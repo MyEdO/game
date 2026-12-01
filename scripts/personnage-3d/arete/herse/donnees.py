@@ -1,5 +1,5 @@
 """Données de la herse (#4471) : le GLB `arete--herse`, les pièces que l'hôte pose sur les arêtes des apparences dont
-`kit` vaut `herse` dans `src/data/structureAppearance.json` : une grille de fer (AA p.120), Structure qui ne s'ouvre
+`kit` vaut `herse` dans `src/data/structureAppearance.json` : une grille de fer (AA 10 l.70), Structure qui ne s'ouvre
 pas mais s'abat (`mur`, `breche`). Sa forme se lit dans ce fichier, au seul champ de forme `door.openingFrac` de
 `HERSE`. Aucune couleur ne s'y lit : chaque surface nomme l'emplacement de palette que l'hôte teint de la couleur de
 l'apparence posée.

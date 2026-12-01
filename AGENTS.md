@@ -120,7 +120,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
 src/noyau/    orchestration sans hôte (cascade, combatFlow, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
-hotes/        affichages : godot/ (pont JSON, CONTRAT.md), texte/ (MCP, sans écran)
+hotes/        affichages : godot/ (pont, CONTRAT.md), texte/ (MCP), pions/ (web)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES
 src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clone) + exceptions manuscrites sourcées
 src/scenes/   scénarios et fixtures du commun

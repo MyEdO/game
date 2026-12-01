@@ -24,7 +24,7 @@ A Gambler-Priest exalts Ranald the Gamester, the aspect which embodies the role 
 
 ## **Career Path**
 
-h **Initiate– Brass 1**
+#### h **Initiate– Brass 1**
 
 **Skills:** Charm, Consume Alcohol, Cool, *Gamble*, Gossip, Intuition, Lore (Ranald), Perception, Pray, Sleight of Hand
 

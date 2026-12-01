@@ -112,7 +112,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Cavalier – Bronze 3**
+#### h **Cavalier – Bronze 3**
 
 **Compétences :***Chevaucher (Cheval)*, Corps à Corps (Base), Esquive, Guérison, Langue (Bataille), Marchandage, Projectiles (Lancer), Résistance, Soin aux animaux, Survie en extérieur
 
@@ -185,7 +185,7 @@ Toutes les villes et villages du Vieux Monde ont leur milice, un effectif d'habi
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Recrue – Bronze 5**
+#### h **Recrue – Bronze 5**
 
 **Compétences :** Athlétisme, *Corps à Corps (Arme d'hast)*, Corps à Corps (Base), Escalade, Esquive, Langue (Bataille), Langue (Tiléen), Pari, Résistance, Résistance à l'alcool **Talents :** Coude-à-coude, Frappe réactive, Guerrier né,
 
@@ -193,7 +193,7 @@ Très fort
 
 **Possessions :** calotte de cuir, pique, plastron de cuir, uniforme aux couleurs de l'unité
 
-**Piquier – Argent 1**
+#### **Piquier – Argent 1**
 
 **Compétences :** Calme, Guérison, Intimidation, Ragot,
 
@@ -203,7 +203,7 @@ Savoir (Guerre), Survie en extérieur
 
 Sans peur (Cavalerie), Savoir-vivre (Mercenaires) **Possessions :** cotte de mailles, dés, heaume ouvert
 
-**Chef de file – Argent 4**
+#### **Chef de file – Argent 4**
 
 **Compétences :** Commandement, Intuition, Marchandage,
 
@@ -211,7 +211,7 @@ Perception **Talents :** Combat instinctif, Pansement de fortune,
 
 Robuste, Vigilance **Possessions :** insigne de rang, plastron de plaques
 
-**Capitaine d'étendard – Or 1**
+#### **Capitaine d'étendard – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Loi)
 
@@ -268,7 +268,7 @@ Assiéger des lieux fortifiés est une activité très courante un peu partout d
 
 ## **Évolution de Carrière**
 
-<sup>h</sup> **Arbalétrier – Argent 1**
+#### h **Arbalétrier – Argent 1**
 
 **Compétences :** Athlétisme, Corps à Corps (Base), Escalade, Langue (Bataille), Pari, *Projectiles (Arbalète)*, Ragot, Résistance, Résistance à l'alcool, Survie en extérieur **Talents :** Infatigable, Rechargement rapide, Savoir-vivre (Mercenaires), Tireur de précision
 

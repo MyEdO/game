@@ -1,3 +1,4 @@
+import { HORS_PROJET } from '../idsDEntites';
 import { describe, it, expect } from 'vitest';
 import {
   CASES_PAR_MORCEAU,
@@ -35,6 +36,9 @@ import { poserLesNavires, poserUnNavire, provenanceDesNavires } from '../../plan
 import { buildOpaque } from '../vision';
 import { capsSolid } from './floors';
 import type { MaterialRef } from '../../../data/schemas/materials.types';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function marche(): Scene {
   const s = emptyScene('scene-test', 2, 1);
@@ -371,7 +375,7 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
     const nu = bassin();
     for (const x of [0, 6, 14, 22]) {
       const pos = { x, y: 2 };
-      expect(poserUnNavire(nu, 'caraque', pos, 0, 'O')).toBeNull();
+      expect(poserUnNavire(nu, HORS_PROJET, 'caraque', pos, 0, 'O')).toBeNull();
       const saisie: Scene = { ...nu, entities: [{ id: 'c1', kind: 'personnage', vehicule: { id: 'caraque' }, pos, facing: 'O' }] };
       expect(poserLesNavires(saisie)).toBe(saisie);
       const { cases, aretes, flottaison } = provenanceDesNavires(saisie);
@@ -382,7 +386,7 @@ describe('volumeDuMonde, les faces hors de la carte (#3948)', () => {
 
   it('au bord exact, chaque case de flottaison a ses triangles, sa teinte et son texel de masque (#3994)', () => {
     for (const [x, bord] of [[7, 0], [13, 23]]) {
-      const s = poserLesNavires(poserUnNavire(bassin(), 'caraque', { x, y: 2 }, 0, 'O')!.scene);
+      const s = poserLesNavires(poserUnNavire(bassin(), HORS_PROJET, 'caraque', { x, y: 2 }, 0, 'O')!.scene);
       const { flottaison } = provenanceDesNavires(s);
       expect([...flottaison.keys()].filter((k) => !surLaCarte(s)(k.split(',').map(Number)))).toEqual([]);
       expect(flottaison.size).toBe(18 * 5);
@@ -486,7 +490,7 @@ describe('la crénelure du volume (#3476)', () => {
 
 
 describe('la tuile effondrée, absente du volume (#4044)', () => {
-  const siege = poserLesNavires(siegeEnceinte.construire(idsDeTest).scene);
+  const siege = poserLesNavires(siegeEnceinte.construire(idsDeTest, CAT).scene);
   const herse = siege.walls!.find((w) => w.x === 14 && w.y === 37 && w.side === 'N' && (w.z ?? 0) === 0)!;
   const abattu = () => parapetTilesAbove(siege, herse).reduce((s, c) => setTileCollapsed(s, c.x, c.y, c.z), setStructureDown(siege, 14, 37, 'N', 0, true));
   const empreintes = (v: VolumeDuMonde) => new Map(v.morceaux.map((m) => [m.cle, m.empreinte]));
@@ -529,8 +533,8 @@ const porteOuverte = (scene: Scene): Scene => {
 /** Les scènes du #4044, chacune avec la famille qu'elle porte (0 : nappes, 1 : couronnes) et ses écritures de
  *  drapeaux : le relais à étage porte des nappes et des portes, breche-au-canon une couronne sur sa porte de ville. */
 const SCENES_RETENUES = [
-  ['relais à étage', relaisCouvert, 0, (s: Scene) => [murAbattu(s, RELAIS_COUVERT.facadeEst), porteOuverte(s)]],
-  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest).scene, 1, (s: Scene) => [murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 })]],
+  ['relais à étage', () => relaisCouvert(CAT), 0, (s: Scene) => [murAbattu(s, RELAIS_COUVERT.facadeEst), porteOuverte(s)]],
+  ['breche-au-canon', () => brecheAuCanon.construire(idsDeTest, CAT).scene, 1, (s: Scene) => [murAbattu(s, { x: 7, y: 9, side: 'N', z: 0 })]],
 ] as const;
 
 describe.each(SCENES_RETENUES)('toits et couronnes retenus sur ce qu’ils lisent (#4044) — %s', (

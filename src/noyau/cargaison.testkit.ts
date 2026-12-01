@@ -82,8 +82,8 @@ export function poserLeDeDuMarchandeur(get: () => Jeu, d100: number): CascadeSte
 }
 
 /** Le d100 du marchandeur dont le DR, `dr.groupe` compris, dépasse de `ecart` celui du jet figé du marchand de l'étape
- *  `etape`, relu nu et `dr.marchand` compris ; à l'écart `0`, le départage se fait sur les Compétences nues. LDB 12
- *  l.160 */
+ *  `etape`, relu nu et `dr.marchand` compris ; à l'écart `0`, le départage se fait sur les Compétences nues.
+ *  LDB 12 l.160 */
 export function deDuMarchandeur(etape: CascadeStep, ecart = 0, dr: { marchand?: number; groupe?: number } = {}): number {
   const { aT } = garanti(etape.meta?.opposed, etape.id, 'opposition figée');
   const cible = garanti(etape.target, etape.id, 'cible du marchandeur');

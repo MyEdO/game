@@ -144,8 +144,8 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
 }
 
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
- *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé. LDB 47
- *  l.15-17 */
+ *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé.
+ *  LDB 47 l.15-17 */
 export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): string | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return libelleDeLaFermeture('jetNonLance');

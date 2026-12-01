@@ -41,6 +41,8 @@ import {
   type SymptomCapabilities,
   type DiseaseDef,
 } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from './ops';
 import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
@@ -147,8 +149,8 @@ export const diseaseDefs = memoParVersion('maladies', (): Record<string, Disease
 const RESISTANCE_DE_CONTRACTION = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** LDB 20 l.25, l.41, l.51, l.64, l.90 ; LDB 16 l.105 */
-export function sujetDeContraction(disease: string): SujetContextualise {
-  return { ...(diseaseDefs()[disease]?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
+export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDuProcessus()): SujetContextualise {
+  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
 /** Construit une instance de maladie (tire incubation/durée → MINUTES). `opts.incubation`/`opts.duration`
@@ -286,8 +288,8 @@ export function symptomOnTick(inst: DiseaseSymptom, severite: 'moderee' | 'grave
 const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } }); // #2097
 
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
- *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE, LDB 20
- *  l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
+ *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
+ *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
 function idsDuNoeud(node: FlowTestNode): TestIds {
   const { skill, characteristic } = node.test;
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };

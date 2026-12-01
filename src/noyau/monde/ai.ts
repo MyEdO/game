@@ -173,8 +173,8 @@ export interface EnemyTurnInput {
    *  que les héros sur ces cases (furtivité). ABSENT = pas de gate (comportement historique / tests purs). */
   perceived?: Set<string>;
   /** Orientation MONDE (`Dir8`) des combattants, lue de `get().facing` par l'appelant (couche impure :
-   *  `ai.ts` est pur, sans store). Sert au bonus de FLANC/DOS du positionnement (`isFlankOrRear`, LDB 14
-   *  l.91). ABSENT = aucun bonus de flanc (graceful : tests purs / scène sans orientation). */
+   *  `ai.ts` est pur, sans store). Sert au bonus de FLANC/DOS du positionnement (`isFlankOrRear`,
+   *  LDB 14 l.62). ABSENT = aucun bonus de flanc (graceful : tests purs / scène sans orientation). */
   facing?: Record<string, Dir8>;
   /** Les alliés posés et en action, hors attaquant, pour la cohésion d'escouade. */
   squad?: Combatant[];
@@ -1247,7 +1247,7 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
     }
   }
 
-  // AA 10 l.94–98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296–300.
+  // AA 10 l.94-98, l.138 ; ADE II 08 l.249, l.258, l.292, l.296-300.
   if (tirPossible) for (const w of armesTirables) for (const st of shootableStructures) {
     if (structureImmune(w, st) || !aPorteeDe(w, st) || input.tirRefuse?.(w, st)) continue;
     candidates.push({

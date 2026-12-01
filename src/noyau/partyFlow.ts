@@ -78,7 +78,7 @@ import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
 import { castingKindOf } from '../engine/combatFeatures/dispatch';
-import { toMoney, Money, formatMoney } from '../engine/money';
+import { toMoney, Money, formatMoney, toBrass } from '../engine/money';
 import { prendUnComposant } from '../engine/magic';
 import { isSorceryDomain } from '../engine/domainAttributes';
 import { itemCapability } from '../engine/capabilities';
@@ -92,12 +92,14 @@ import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
-import { creditBourse, payWithAllocation, refusDeBourse, soloPayer } from './bourseFlow';
+import { creditBourse, patchDuCredit, payWithAllocation, perHead, refusDeBourse, soloPayer, totalDesBourses } from './bourseFlow';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
-import { transmettreLaPossession } from './possessionsFlow';
+import type { FabriqueDId } from '../engine/fabriqueDId';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import { patchAvecIdsNeufs } from './idsDuMonde';
 import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 
-import type { Get, Set } from './flowTypes';
+import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
 import { herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
 import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
@@ -111,7 +113,16 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
-import { compagnieDeLaPlace, compagnieParId, effectifDeLaCompagnie, hommesDeMainDe, membreParId, placeDuHeros } from './compagnies';
+import {
+  compagnieDeLaPlace,
+  compagnieParId,
+  effectifDeLaCompagnie,
+  hommesDeMainDe,
+  membreParId,
+  placeDuHeros,
+  reserveDuHeros,
+  type PlaceDuHeros,
+} from './compagnies';
 import { installerLeMembre } from './lieuDeLaReserve';
 import { garanti } from '../lib/garanti';
 import { nomDe } from '../engine/nom';
@@ -154,7 +165,7 @@ function isCompleted(hero: Combatant): boolean {
 /** Pose `equipped` à `porte` sur un item d'un porteur (héros OU possession, #620) en place : le porter retire d'abord
  *  les conflits de port (armure de même couche, autre cape — LDB 63, échange façon jeu vidéo, journalisé).
  *  `items` est muté EN PLACE (référence du porteur clone) — le retour n'est que le message. */
-function applyEquip(porteur: { items: ItemInstance[] } & Partial<Pick<Combatant, 'loadouts'>>, uid: string, porte: boolean, label: SansMarqueNonAffichable): EntreeDuJournal | null {
+export function applyEquip(porteur: { items: ItemInstance[] } & Partial<Pick<Combatant, 'loadouts'>>, uid: string, porte: boolean, label: SansMarqueNonAffichable): EntreeDuJournal | null {
   let msg: EntreeDuJournal | null = null;
   const it = porteur.items.find((i) => i.uid === uid);
   if (!it || it.equipped === porte) return msg;
@@ -781,8 +792,8 @@ export function changerDeCarriere(get: Get, set: Set, heroId: string, newCareer:
 }
 
 /** Le changement de `heros` vers le niveau `newLevel` de `newCareer` avec ses PX et les refus de l'état `s` : le héros
- *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe). LDB 07 l.137 ; LDB 07
- *  l.144-148 */
+ *  changé, son coût et son message, ou le refus (complétion, niveau cible, surcoût de Classe).
+ *  LDB 07 l.137 ; LDB 07 l.144-148 */
 function resoudreChangementDeCarriere(s: Pick<Jeu, 'battle'>, heros: Combatant, newCareer: string, newLevel: number): ResolutionDAchat {
   const clone: Combatant = structuredClone(heros);
   const completed = isCompleted(clone);
@@ -952,25 +963,61 @@ export function renvoyerLeHeros(get: Get, set: Set, heroId: string): void {
   const s = get();
   const place = placeDuHeros(s, heroId);
   if (!place) return;
-  const hero = place.heros;
-  const compagnie = compagnieDeLaPlace(s, place);
-  const heir = (compagnie === null ? s.party : effectifDeLaCompagnie(s, compagnie)).find((h) => h.id !== heroId && !h.dead);
-  if (heir) {
-    for (const p of get().possessions) {
-      if (p.ownerId === heroId) transmettreLaPossession(get, set, p.uid, heir.id);
-    }
-    const bourse = bourseOf(hero);
-    if (bourse.gold || bourse.silver || bourse.brass) creditBourse(get, set, heir.id, bourse);
+  set(patchDuRenvoi(s, s.forgerUnId, [place], compagnieDeLaPlace(s, place)));
+}
+
+/** MyEdO/game#5219 */
+export type PorteeDeSuccession = PorteeDeCotisation | 'groupe';
+
+export function renvoyerLesHeros(
+  get: Get, set: SetDesClesReservees, ids: readonly string[], portee: PorteeDeSuccession,
+): string | null {
+  const s = get();
+  const places: PlaceDuHeros[] = [];
+  let compagnie: IdDeCompagnie | null | undefined;
+  for (const id of new Set(ids)) {
+    const refus = refusDeRenvoyer(s, id);
+    if (refus) return refus;
+    const place = placeDuHeros(s, id);
+    if (!place) return t('eff.herosInconnu', { id });
+    const compagnieDuPartant = compagnieDeLaPlace(s, place);
+    if (compagnie !== undefined && compagnie !== compagnieDuPartant) return t('coop.intentRefused');
+    compagnie = compagnieDuPartant;
+    places.push(place);
   }
+  if (compagnie !== undefined) set(patchAvecIdsNeufs(s, (idNeuf) => patchDuRenvoi(s, idNeuf, places, compagnie, portee)));
+  return null;
+}
+
+function patchDuRenvoi(
+  s: Jeu, idNeuf: FabriqueDId, places: readonly PlaceDuHeros[], compagnie: IdDeCompagnie | null, parTete?: PorteeDeSuccession,
+) {
+  const ids = new Set(places.map((place) => place.heros.id));
+  const vivantsRestants = (heros: Combatant[]): Combatant[] => heros.filter((h) => !ids.has(h.id) && !h.dead);
+  const effectif = vivantsRestants(compagnie === null ? s.party : effectifDeLaCompagnie(s, compagnie));
+  const engages = parTete === 'groupe' && compagnie === s.compagnieDuGroupe ? vivantsRestants(s.party) : [];
+  const [doyen] = effectif;
+  const total = totalDesBourses(places.map((place) => place.heros));
+  const allocation = parTete ? perHead(engages.length ? engages : effectif, total) : doyen ? soloPayer(doyen.id, total) : {};
+  const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation) : undefined;
+  const compagnies = credit?.compagnies ?? s.compagnies;
   const ownership = { ...s.net.ownership };
-  delete ownership[heroId];
   const rangs = rangsDuGroupe(s);
-  delete rangs[heroId];
-  set((s2) => ({
-    party: s2.party.filter((h) => h.id !== heroId),
-    ...(place.ou === 'reserve' ? { compagnies: avecLaReserve(s2.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId)) } : {}),
-    net: { ...s2.net, ownership, rangs },
-  }));
+  for (const id of ids) {
+    delete ownership[id];
+    delete rangs[id];
+  }
+  return {
+    ...credit,
+    party: (credit?.party ?? s.party).filter((h) => !ids.has(h.id)),
+    compagnies: compagnie !== null && places.some((place) => place.ou === 'reserve')
+      ? avecLaReserve(compagnies, compagnie, (r) => r.filter((m) => !ids.has(m.heros.id)))
+      : compagnies,
+    possessions: doyen
+      ? s.possessions.map((p) => ids.has(p.ownerId) ? { ...p, ownerId: doyen.id } : p)
+      : s.possessions,
+    net: { ...s.net, ownership, rangs },
+  };
 }
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
@@ -1052,12 +1099,19 @@ export function refusDeChangerDeCompagnie(s: Pick<Jeu, 'battle' | 'party' | 'com
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
  *  porte, à aucun lieu (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
-  if (compositionRefusee(get, set, refusDeChangerDeCompagnie(get(), heroId, compagnie))) return;
-  const s = get();
-  const place = garanti(placeDuHeros(s, heroId), heroId, 'héros placé');
-  if (place.ou !== 'reserve') throw new Error(`changerDeCompagnie : ${heroId} hors de toute réserve, que le verdict refuse`);
+  const refus = transfererLeReserviste(get(), set, heroId, compagnie, false);
+  if (refus) compositionRefusee(get, set, refus);
+}
+
+/** LDB 09 l.265 */
+export function transfererLeReserviste(s: Jeu, set: Set, heroId: string, compagnie: IdDeCompagnie, resterAuLieu: boolean): string | null {
+  const refus = refusDeChangerDeCompagnie(s, heroId, compagnie);
+  if (refus) return refus;
+  const place = garanti(reserveDuHeros(s, heroId), heroId, 'héros en réserve');
+  const membre = resterAuLieu ? place.membre : { heros: place.membre.heros, lieu: null };
   const sans = avecLaReserve(s.compagnies, place.compagnie, (r) => r.filter((m) => m.heros.id !== heroId));
-  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, { heros: place.heros, lieu: null }]) });
+  set({ compagnies: avecLaReserve(sans, compagnie, (r) => [...r, membre]) });
+  return null;
 }
 
 /** Remplace ATOMIQUEMENT le héros `heroId` par celui que le noyau bâtit de `heros` (`herosDeLEngagement`) à SA position dans `party` (substitution en
@@ -1088,7 +1142,7 @@ export function remplacerLeHeros(get: Get, set: Set, heroId: string, heros: Hero
 }
 
 /** Raison du refus de lier le héros `heroId` au patron `patronId` (`null` : l'en délier) : composition close, héros ou
- *  patron qui n'est pas placé (`placeDuHeros`), le héros lui-même, un patron qui a lui-même un patron ou un héros qui a
+ *  patron qui n'est pas placé (`placeDuHeros`), le héros lui-même, un patron mort ou qui a lui-même un patron ou un héros qui a
  *  des Hommes de main (`hommesDeMainDe`), un patron d'une autre compagnie (`compagnieDeLaPlace`) ou d'un autre siège
  *  (`siegeDuHeros`), un héros mort qu'on lierait, un lien inchangé ; `null` s'il se lie. Verdict UNIQUE de
  *  `affecterAuPatron`. LDB 75 l.11, CRB 101 l.17 */
@@ -1102,6 +1156,7 @@ export function refusDAffecterAuPatron(s: Pick<Jeu, 'battle' | 'net' | 'party' |
     ?? (duPatron ? null : t('pf.hommeDeMain.horsDesPlaces'))
     ?? (patronId === heroId ? t('pf.hommeDeMain.soiMeme') : null)
     ?? (heros.patron === patronId ? t('pf.hommeDeMain.dejaCePatron') : null)
+    ?? (duPatron!.heros.dead ? t('pf.hommeDeMain.patronMort') : null)
     ?? (duPatron!.heros.patron !== undefined ? t('pf.hommeDeMain.patronLie') : null)
     ?? (hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.aDesHommesDeMain') : null)
     ?? (compagnieDeLaPlace(s, duPatron!) !== compagnieDeLaPlace(s, place) ? t('pf.hommeDeMain.autreCompagnie') : null)
@@ -1195,7 +1250,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     ecrireLHistorique: (heroId, patch) => ecrireLHistorique(get, set, heroId, patch),
     entrainerLaProthese: (uid) => entrainerLaProthese(get, set, uid),
     changerDeCarriere: (heroId, newCareer, newLevel) => changerDeCarriere(get, set, heroId, newCareer, newLevel),
-    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map(porteurALEquipementEffectif), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
+    fixerLeGroupe: (p) => { get().marquerLesIdsPortes(p); set({ party: p.map((porteur) => porteurALEquipementEffectif(porteur)), tailleDuGroupe: Math.max(get().tailleDuGroupe, p.length) }); },
     // Longues Séances de Jeu (LDB 17 l.47) : réutilise l'Effet `restoreFortune` (NE DUPLIQUE PAS la
     // logique — même case que le début de session, qui appelle `engine/fortune.restoreFortune`).
     // Corps de BLOC, retour CONSOMMÉ (#1508) : une flèche à corps expression typée `() => void` avale le

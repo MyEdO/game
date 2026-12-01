@@ -14,12 +14,15 @@ import { combatantLights } from '../noyau/monde/vision';
 import { spellEffectOps } from '../engine/flowCore';
 import { itemFromTrappingById } from '../engine/items';
 import { applyOps } from '../engine/ops';
-import { findSpellById, findTrappingById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
 import { emptyScene, sceneMetresPerTile } from '../noyau/monde/scene';
 import { sceneMer } from './fixtures/volumes.testkit';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+
+const CAT = catalogueDuBanc();
 
 const pos = { x: 3, y: 3 };
 /** Échelle TERRESTRE : celle d'une scène qui ne déclare rien — le défaut du monde (`LDB 15 l.12`). */
@@ -67,7 +70,7 @@ describe('op light — SORT (ActiveEffect.light)', () => {
  */
 describe('op light — le rayon est en MÈTRES dans la donnée, en cases à l’écran', () => {
   const rayonM = (id: string) => {
-    const op = (findTrappingById(id)?.passive ?? []).find((o) => o.op === 'light') as { radiusM: number } | undefined;
+    const op = (entreeDe('trappings', id, CAT)?.passive ?? []).find((o) => o.op === 'light') as { radiusM: number } | undefined;
     return op!.radiusM;
   };
   const portees = (id: string, mpt: number) => {
@@ -92,7 +95,7 @@ describe('op light — le rayon est en MÈTRES dans la donnée, en cases à l’
 
 describe('sort « lumiere » — parité d\'émission', () => {
   it('porte une op `light` (donnée du Flow éditable)', () => {
-    const ops = spellEffectOps(findSpellById('lumiere')!.effects);
+    const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
     const light = ops.find((o) => o.op === 'light') as { op: 'light'; radiusM: number } | undefined;
     expect(light, 'le sort Lumière doit porter une op light').toBeTruthy();
     expect(light!.radiusM).toBe(20); // cohérent avec une lanterne (LDB 74 l.58)
@@ -100,7 +103,7 @@ describe('sort « lumiere » — parité d\'émission', () => {
 
   it('appliquer les ops du sort pousse un ActiveEffect.light (temporisé)', () => {
     const c = target();
-    const ops = spellEffectOps(findSpellById('lumiere')!.effects);
+    const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
     applyOps(c, ops, { idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
     const eff = (c.activeEffects ?? []).find((e) => e.light);
     expect(eff, 'un ActiveEffect.light doit être posé').toBeTruthy();

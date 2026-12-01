@@ -23,8 +23,9 @@ import { testScene } from '../scenes/test-fixture';
 import type { Possession } from '../engine/possession';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
 /** Aldo au siège 0 (l'hôte), Bruna au siège 2. */
 const SIEGES = { [ALDO.id]: 0, [BRUNA.id]: 2 };

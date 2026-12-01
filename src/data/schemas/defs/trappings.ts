@@ -264,13 +264,13 @@ const doc = document(
     prosthesisTraining: z.array(entrainementDeProtheseSchema).optional(),
     /** LDB 61 l.5 */
     enc: z.union([z.number(), z.literal('ND'), z.literal('Variable')]).nullable().optional(),
-    /** ADE II 2 l.753-757 */
+    /** ADE II 2 l.749-753 */
     sizeFor: sizeCategorySchema.optional(),
     /** Arbitrage #4110 (2026-11-16) */
     reserveeA: ref('groupe', undefined, DECLARABLE_PAR_UN_PORTEUR).optional(),
     /** #3045 Q4 ; EDOC 12 l.170-197 */
     groups: refs('groupe', { sousListe: DECLARABLE_PAR_UN_PORTEUR }).optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 44 l.113-119 ; MDG 10 l.112 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 69 l.9 ; LDB 59 l.15 ; LDB 62 l.31 ; LDB 45 l.113-119 ; MDG 10 l.112 */
     availability: z.union([availabilitySchema, z.literal('ND')]).nullable(),
     ammoRangeMod: ammoRangeModSchema.nullable().optional(),
     loc: z.string().nullable().optional(),
@@ -284,7 +284,7 @@ const doc = document(
     niPerGram: z.number().optional(),
     /** VDM 02 l.163-165 */
     niConsumedPerDR: z.number().optional(),
-    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 44 l.113-119 ; MDG 10 l.112 ; MDG 15 l.290 */
+    /** LDB 62 l.28 ; LDB 68 l.11 ; LDB 45 l.113-119 ; MDG 10 l.112 ; MDG 15 l.290 */
     price: z.union([moneySchema, nommerNoeud(z.literal('ND'), { label: 'non disponible' })]).nullable(),
     derivedWeapon: weaponSchema.optional(),
     capabilities: itemCapabilitiesSchema.optional(),
@@ -297,6 +297,8 @@ const doc = document(
     gatedByRule: ref('regleOptionnelle').optional(),
     /** LDB 63 l.97 ; #4208 */
     remplace: refs('weaponGroup', { sousListe: 'armour' }).optional(),
+    /** Lustria 85 l.23-51 */
+    consequences: refs('regle', { min: 1 }).optional(),
   },
   {
     ...metaDesChamps(profilDArmeDeCatalogueSchema, { exigees: true }),
@@ -386,6 +388,7 @@ const doc = document(
       hint: 'Licence dont la Guilde émettrice est identifiée',
     },
     gatedByRule: { label: 'Règle optionnelle requise', hint: 'Présente : l’objet n’est en vente que si cette règle optionnelle est active' },
+    consequences: { label: 'Conséquences du pillage', hint: 'Les règles que déclenche la prise de l’objet sur un site fouillé' },
     remplace: {
       label: 'Types d’armure remplacés',
       hint: 'Quand sa règle est active, cette armure remplace en vente les pièces de ces types',

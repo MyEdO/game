@@ -50,7 +50,7 @@ import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
-import { reserveDuGroupe } from './compagnies';
+import { reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
@@ -139,7 +139,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
 }
 
 /** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
- *  MSRC 07 l.11–17 ; MDG 13 l.18–19. */
+ *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
   const milieu = milieuDeLaCoque(ship, get().travelPlan);
   return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;
@@ -259,10 +259,9 @@ const porteurDuHeros = (h: Combatant, ecrire: () => void): PorteurABord => ({
   ecrire,
 });
 
-/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), puis les membres vivants de la réserve de la
- *  compagnie du groupe, que le repas de leur lieu expose (`runDailyUpkeep`). LDB 66 l.5 ; MyEdO/game#5302 */
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`). LDB 66 l.5 ; MyEdO/game#5302 */
 export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
-  const reserve = reserveDuGroupe(get()).filter((m) => !m.heros.dead)
+  const reserve = reserveSoumiseALEntretien(get()).filter((m) => !m.heros.dead)
     .map((m) => porteurDuHeros(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h))));
   return [...porteursABord(get, set), ...reserve];
 }

@@ -5,10 +5,10 @@
  * `src/noyau/idsDuMonde.ts`) : deux rejeux d'un même fichier forgent les mêmes ids, et un id forgé après un chargement
  * dépasse tous ceux de la save.
  */
-import type { IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
+import { GENRE_DU_HEROS, prefixeDId, type IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 
 /** Les genres d'un id du monde. */
-export const GENRES_D_ID = ['it', 'hero', 'pos', 'favor', 'depot-au-sol', 'assaillant', 'membre-du-bord', 'navire', 'trait', 'plaie', 'compagnie'] as const;
+export const GENRES_D_ID = ['it', GENRE_DU_HEROS, 'pos', 'favor', 'depot-au-sol', 'assaillant', 'membre-du-bord', 'navire', 'trait', 'plaie', 'compagnie', 'scene'] as const;
 /** Le genre d'un id du monde : son préfixe. */
 export type GenreDId = (typeof GENRES_D_ID)[number];
 
@@ -18,12 +18,12 @@ export type FabriqueDId = (genre: GenreDId) => string;
 /** L'entropie de la plateforme, que l'hôte passe au roster (`idDEntropie`, `src/hote/entropie.ts`) : l'id d'un héros de
  *  roster et ceux de ses objets. */
 export interface FabriqueDuRoster {
-  (genre: 'hero'): IdDeHerosDuRoster;
+  (genre: typeof GENRE_DU_HEROS): IdDeHerosDuRoster;
   (genre: GenreDId): string;
 }
 
 /** L'id de rang `n` du genre `genre`. */
-export const idDuGenre = (genre: GenreDId, n: number): string => `${genre}-${n}`;
+export const idDuGenre = (genre: GenreDId, n: number): string => `${prefixeDId(genre)}${n}`;
 
 /** Une fabrique LOCALE, hors de l'état : ce qu'elle forge n'y entre jamais (aperçu de création, galerie). `prefixe` tient
  *  ses ids à l'écart de ceux de l'état. */

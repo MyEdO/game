@@ -495,8 +495,8 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * CIBLE : un multiset par id d'État. L'écart avec les pions DÉJÀ dérivés (`derivedFrom.stacks`) est
  * comblé par `addCondition` / `removeCondition` — jamais par une pose en aveugle.
  *
- * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB, LDB 16
- * l.94, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
+ * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB,
+ * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
  * le sien). Un pion VERROUILLÉ (LDB 18) ne lui résiste PAS : le verrou arrête les retraits natifs, pas
  * la source qui l'a posé (#1695).
  *

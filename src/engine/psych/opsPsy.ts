@@ -5,7 +5,8 @@
  */
 import type { GameOp } from '../ops';
 import type { PsychTrait } from '../psychology';
-import { psychologyLabel } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { t } from '../../i18n';
 import type { PlayerText } from '../../i18n/playerText';
 import { cibleDeRef, libelleDePsy, refDeCible, type CiblePsy } from './ciblage';
@@ -46,9 +47,10 @@ export function traitOctroye(op: OpDe<'grantPsychTrait'>): Pick<PsychTrait, 'typ
   return { type: op.psychType.id, ...(op.cible !== undefined ? { cible: cibleDeRef(op.cible) } : {}) };
 }
 
-/** Le libellé joueur du Trait qu'accorde un `grantPsychTrait` : « Préjugé (Nains) », ou « Préjugé (une personne
- *  choisie) » pour un Trait `envers` (VDM 10 l.327). */
-export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>): PlayerText {
+/** VDM 10 l.327 */
+export function libelleDuTraitOctroye(op: OpDe<'grantPsychTrait'>, cat: Catalogue = catalogueDuProcessus()): PlayerText {
   const { type, cible } = traitOctroye(op);
-  return op.envers ? t('step.sujetPrecision', { sujet: psychologyLabel(type), precision: t('cible.personneChoisie') }) : libelleDePsy(type, cible);
+  return op.envers
+    ? t('step.sujetPrecision', { sujet: libelleDePsy(type, undefined, undefined, cat), precision: t('cible.personneChoisie') })
+    : libelleDePsy(type, cible, undefined, cat);
 }

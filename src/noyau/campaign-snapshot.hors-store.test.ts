@@ -9,7 +9,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc, documentDAuteur } from './banc.testkit';
 import { resetSceneRegistry } from './monde/registreDesScenes';
 import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
 import { etatInitialDuJeu } from './etat';
@@ -26,6 +26,8 @@ import { poserLaCampagne } from './campagne.testkit';
 import { applyEffects } from './combatEffects';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { arriverAuLieu } from './lieuFlow';
+
+const CAT = catalogueDuBanc();
 
 /** Scène minimale (heroStart) chargeable par le chemin RÉEL (`chargerLeProjet`/`quitterLaScene`). */
 function scene(id: string): Scene {
@@ -46,7 +48,7 @@ const narratif: NarratifBlock = {
   affaires: [{ id: 'snap-aff', titre: 'Le Corbeau noir' }],
   indices: [],
   presetsPnj: [{ id: 'snap-pnj', profil: {} }],
-  objets: [objetDeCampagne({ id: OBJET_ID, label: 'Lame maudite' })],
+  objets: [objetDeCampagne({ id: OBJET_ID, label: 'Lame maudite' }, CAT)],
 };
 
 const worldMap: WorldMap = {

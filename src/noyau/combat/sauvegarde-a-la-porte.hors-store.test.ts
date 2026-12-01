@@ -13,8 +13,8 @@
  *  - deux Traits = deux dés, le second n'existant QUE si le premier a raté (grappe dépendante) ;
  *  - AUCUNE scission par kind de porteur : un démon touché par un héros reçoit la MÊME étape ;
  *  - le Projectile magique suspend PAR CIBLE, sans rien rouler en silence ;
- *  - un dé déclaré ARRÊTE la chaîne des modifiers : aucun modifier d'ordre supérieur (Martyr LDB 43
- *    l.107, Perturbante LDB 62 l.272-274) ne mute quoi que ce soit avant le dé, ni deux fois ;
+ *  - un dé déclaré ARRÊTE la chaîne des modifiers : aucun modifier d'ordre supérieur (Martyr
+ *    LDB 43 l.107, Perturbante LDB 62 l.272-274) ne mute quoi que ce soit avant le dé, ni deux fois ;
  *  - ce que l'appelant allait faire APRÈS le coup (maillon de balayage, Action d'une frappe gratuite)
  *    est parqué sur SON étape, par IDENTITÉ, et rendu à la reprise.
  */
@@ -434,8 +434,8 @@ describe('une fenêtre DE PLUS sur le même coup ne perd pas la suite (sauvegard
     // SUSPEND ») : héros TENU (ni `aiControlled`, ni siège distant), armure DÉVIABLE à la localisation,
     // `res` FORGÉ passé DIRECTEMENT à `applyAttackResult` — ce qui court-circuite `maybeOpenDefense`.
     // S'y ajoute la Protection (6+) du porteur : la SAUVEGARDE s'ouvre d'abord, la DÉVIATION ensuite, sur
-    // le MÊME coup. La suite sous contrat est l'Avantage DIFFÉRÉ du Maniement de deux armes (LDB 10
-    // l.767-773) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`ApplicationDuCoup.sousAttaque`).
+    // le MÊME coup. La suite sous contrat est l'Avantage DIFFÉRÉ du Maniement de deux armes
+    // (LDB 10 l.767-773) : c'est la seule dont l'effet se MESURE après les deux fenêtres (`ApplicationDuCoup.sousAttaque`).
     const gourdin = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] } as unknown as Weapon;
     const brute = mk('ennemi', 'brute', { pos: { x: 1, y: 0 }, weapons: [gourdin] });
     const porteur = mk('heros', 'porteur', {

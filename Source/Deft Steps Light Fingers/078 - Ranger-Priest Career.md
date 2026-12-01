@@ -24,7 +24,7 @@ The Ranger-Priests of Taal are men and women who eschew civilisation to devote t
 
 ## **Career Path**
 
-h **Initiate– Brass 2**
+#### h **Initiate– Brass 2**
 
 **Skills:** Athletics, Charm Animal, Cool, Endurance, Intuition, Lore (Theology), Outdoor Survival,
 

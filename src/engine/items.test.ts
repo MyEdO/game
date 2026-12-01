@@ -727,7 +727,7 @@ describe('items — recomputeLoadout / encombrement', () => {
     const c = { characteristics: { force: 30, endurance: 30 }, talents: [{ talentId: 'costaud', times: 1 }] } as unknown as Combatant;
     expect(maxEncumbrance(c)).toBe(3 + 3 + 2); // BF+BE + Costaud×2
   });
-  it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 2 l.651/l.755, valeurs vérifiées contre les tables l.656-701)", () => {
+  it("totalEncumbrance : `sizeFor` ne double JAMAIS l'Enc à l'exécution — le catalogue ogre est déjà saisi à son Enc final (ADE II 2 l.651/l.751, valeurs vérifiées contre les tables l.656-701)", () => {
     const native = { items: [item({ label: 'Massue ogre', enc: 2, sizeFor: 'grande' })] } as unknown as Combatant;
     expect(totalEncumbrance(native)).toBe(2);
     const noSizeFor = { items: [item({ label: 'Épée', enc: 1 })] } as unknown as Combatant;

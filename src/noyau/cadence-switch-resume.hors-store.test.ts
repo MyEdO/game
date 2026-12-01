@@ -7,12 +7,14 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { controlsActive } from './netOwnership';
 import { setCadence } from '../engine/cadence';
-const embuscadeConstruit = embuscade.construire(idsDeTest);
+
+const CAT = catalogueDuBanc();
+const embuscadeConstruit = embuscade.construire(idsDeTest, CAT);
 
 describe('Bascule de Cadence en plein combat', () => {
   let banc: Banc;

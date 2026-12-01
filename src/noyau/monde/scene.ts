@@ -488,7 +488,7 @@ export function layerTiles(scene: Pick<Scene, 'dimensions' | 'layers'>, z = 0): 
 /** Ids des `SceneEntity` ENRÔLÉES dans une rencontre (membres d'un `EncounterDef`) — une entité enrôlée
  *  est un combattant : elle affiche son équipement de combat. SOURCE UNIQUE (rendu iso ET POV). */
 export function enrolledEntityIds(scene: Scene): Set<string> {
-  return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId)));
+  return new Set(scene.encounters.flatMap((e) => (e.members ?? []).map((m) => m.entityId.id)));
 }
 
 /** Position du `heroStart` de la scène (départ par défaut du groupe), ou `null` si absent. */
@@ -723,8 +723,8 @@ export function climbAt(scene: Pick<Scene, 'walls'>, x: number, y: number, side:
 /** Segment ESCALADABLE sur l'arête CANONIQUE (cardinale) séparant deux cases adjacentes `a`/`b`, ou
  *  undefined (non adjacentes cardinales, ou pas de grimpe posée). Réutilise `edgeOf` (arête canonique
  *  partagée avec `wallBetween`). La paroi se pose à la couche du PIED, la plus basse des deux cases :
- *  `(a, b)` et `(b, a)` lisent le même segment, la montée et la descente voient la même arête (LDB 15
- *  l.57). PUR. */
+ *  `(a, b)` et `(b, a)` lisent le même segment, la montée et la descente voient la même arête
+ *  (LDB 15 l.57). PUR. */
 export function climbEdgeBetween(
   scene: Pick<Scene, 'walls'>,
   a: { x: number; y: number; z?: number },

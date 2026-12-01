@@ -12,13 +12,16 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from './apparenceNaissance.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 afterEach(restaurerApparencesDeNaissance);
 
 describe('apparence décidée à la naissance', () => {
   it('la naissance et les candidats lisent le même objet de campagne absent du catalogue', () => {
     poserVariantesDeNaissance(varianteDeNaissance({ forme: { id: 'hache' } }));
-    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] });
+    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const resolve = objetDuNarratif({ ...emptyNarratif(), objets: [objet] });
     const instance = itemFromGive({ trappingId: objet.id }, idsDeTest, undefined, resolve, { espece: 'nains' });
     expect(instance.apparence).toBe('naissance-naine');
@@ -26,7 +29,7 @@ describe('apparence décidée à la naissance', () => {
   });
 
   it('une apparence d’auteur de campagne est jugée sur sa définition de campagne', () => {
-    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] });
+    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const resolve = objetDuNarratif({ ...emptyNarratif(), objets: [objet] });
     expect(itemFromGive({ trappingId: objet.id, apparence: { id: 'hache_naine' } }, idsDeTest, undefined, resolve).apparence).toBe('hache_naine');
   });

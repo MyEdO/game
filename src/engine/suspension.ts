@@ -7,8 +7,8 @@
  * réconciliation (`syncDerivedConditions`) et reviennent d'office à l'expiration (l'effet quitte la
  * liste ; `LDB 16 l.117`).
  *
- * Trois porteurs aujourd'hui, un seul mécanisme : l'op `suppressSymptom` (Racine de terre, `LDB 72
- * l.28`) et l'op `suppressTalents` (Colère des dieux, `LDB 40 l.80`, `l.82`), qui suspendent la source
+ * Trois porteurs aujourd'hui, un seul mécanisme : l'op `suppressSymptom` (Racine de terre,
+ * `LDB 72 l.28`) et l'op `suppressTalents` (Colère des dieux, `LDB 40 l.80`, `l.82`), qui suspendent la source
  * ENTIÈRE — un Talent suspendu manque aussi à la porte de possession `effectiveTalents` —, et la dépense
  * de Détermination sur un État porté (`LDB 17 l.61`, fenêtre `ResolveWindow`), qui ne suspend que l'ÉTAT
  * nommé (`suppressedCondition`).

@@ -301,7 +301,7 @@ describe('Livre de base (LDB 18 « Traumatisme ») — lignes nommées', () => {
     expect(r.traumas.some((t) => t.label.startsWith('Déchirure'))).toBe(true); // + Déchirure musculaire (Majeur)
   });
 
-  // LDB 18 l.180,237–239.
+  // LDB 18 l.180/237-239.
   it('Pied écrasé : la plaie à échéance est posée avant le premier Test', () => {
     const r = resolveCritique('ldb', cible(30), 'jambeD', seq(92, 5)); // 92 crit ; 5 = 1d10 échéance (escalade)
     expect(r.entryId).toBe('pied-ecrase');

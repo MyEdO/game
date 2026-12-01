@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
 import { carteEnVue, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
@@ -8,6 +8,8 @@ import { placeById, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
+
+const CAT = catalogueDuBanc();
 
 /** Le geste de chaque mode de la route `route` vue depuis le lieu `ici` de la carte `carte`. */
 function departs(carte: WorldMap, route: string, ici: string) {
@@ -19,7 +21,7 @@ function departs(carte: WorldMap, route: string, ici: string) {
 
 /** La carte du scénario `voyage`, sa grand-route offerte aussi en selle. */
 function carteAuxTroisModes(): WorldMap {
-  const carte = voyage.construire(idsDeTest).worldMap!;
+  const carte = voyage.construire(idsDeTest, CAT).worldMap!;
   return { ...carte, routes: carte.routes.map((r) => (r.id === 'r-grandroute' ? { ...r, modes: ['pied', 'monture', 'diligence'] } : r)) };
 }
 
@@ -31,11 +33,11 @@ describe('le départ d’un trajet (`trajetsDepuis`) : un geste par mode, sans c
   });
 
   it('en mer', () => {
-    expect(departs(maritime.construire(idsDeTest).worldMap!, 'route-marienburg', 'p-salzenmund')).toEqual([partir('route-marienburg', 'mer')]);
+    expect(departs(maritime.construire(idsDeTest, CAT).worldMap!, 'route-marienburg', 'p-salzenmund')).toEqual([partir('route-marienburg', 'mer')]);
   });
 
   it('au fleuve', () => {
-    const fleuve = fluvial.construire(idsDeTest).worldMap!;
+    const fleuve = fluvial.construire(idsDeTest, CAT).worldMap!;
     const descente = fleuve.routes.find((r) => r.river)!;
     expect(departs(fleuve, descente.id, descente.a.id).find((g) => g.args[1] === 'barge-fluviale'), 'la barge').toEqual(partir(descente.id, 'barge-fluviale'));
   });
@@ -56,7 +58,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
   });
 
   it('en mer, en milles (MDG 13/15 l.57-78)', () => {
-    const carte = maritime.construire(idsDeTest).worldMap!;
+    const carte = maritime.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.id === 'route-marienburg')!;
     expect(trajet(carte, 'route-marienburg', 'p-salzenmund').distance).toEqual({ valeur: route.km, unite: 'milles' });
   });
@@ -66,7 +68,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   /** La carte ouverte au lieu de départ d'un trajet interrompu, au siège `mySeat` d'une table au siège MJ 1. */
   function reprise(mySeat: number) {
     const banc = ouvrirLeBanc();
-    const carte = fluvial.construire(idsDeTest).worldMap!;
+    const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
       worldMap: carte, lieu: route.a.id, mode: 'exploration', battle: null, worldMapOpen: true,

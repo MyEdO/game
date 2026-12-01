@@ -40,7 +40,7 @@ const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missil
 
 const crit = (sl: number): CastResult => ({ cast: true, roll: 44, target: 60, sl, isCritical: true, isFumble: false, log: ligneDeTexte('jet') });
 
-describe('missileDamageSL — axe Dégâts (`VDM 02 l.198,207-215`)', () => {
+describe('missileDamageSL — axe Dégâts (`VDM 02 l.198/207-215`)', () => {
   it('CÂBLAGE : le même appel ne rend pas le même DR ajouté selon l’option', () => {
     expect(missileDamageSL(3, 0, 'arcane', OFF)).toBe(3);
     expect(missileDamageSL(3, 0, 'arcane', ON)).toBe(0);

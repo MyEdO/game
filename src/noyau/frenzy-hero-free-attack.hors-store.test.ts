@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { groupeVitrineDeScenario } from '../scenes/test-scenarios/_heros';
 import { scenario as embuscade } from '../scenes/test-scenarios/embuscade';
 import { aiAvailableFreeAttack } from './combatFlow';
@@ -14,9 +14,11 @@ import { hasFreeWeaponAttack } from './combatManeuvers';
 import { setCadence } from '../engine/cadence';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const embuscadeConstruit = embuscade.construire(idsDeTest);
+const embuscadeConstruit = embuscade.construire(idsDeTest, CAT);
 
 describe('Frénésie — attaque gratuite d’un héros (Auto-combat)', () => {
   beforeEach(() => { banc.getState().ensemencerLeTirage(7); });

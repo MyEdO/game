@@ -65,7 +65,7 @@ def spans(chars):
 
     Un span se coupe au changement de police ou de taille, au saut de ligne (écart de `y0` > 1 pt) et
     à l'écart horizontal supérieur à la taille du corps. Un glyphe SURIMPRIMÉ (même texte à moins de
-    0,5 pt d'un glyphe du span) n'est lu qu'une fois : CRB p.339 imprime l'onglet `XII` deux fois au même
+    0,5 pt d'un glyphe du span) n'est lu qu'une fois : CRB, page 339 imprime l'onglet `XII` deux fois au même
     endroit. Texte débarrassé de ses blancs de bord ; un span vide n'est pas rendu.
     """
     out, cur = [], []

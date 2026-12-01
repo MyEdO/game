@@ -16,7 +16,7 @@
  *  - Récupération (LDB 18 l.296) : Résistance +20 après « une bonne nuit de sommeil » → DR+BE PB,
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
  *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDeLOffre`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
- *  - Offres d'un établissement : ACE 02 l.99 (`PendingRest.offres`) ;
+ *  - Offres d'un établissement : ACE 04 l.247 (`PendingRest.offres`) ;
  *  - Dehors : Exposition (LDB 18 l.327-334 — engine/exposure) selon `activeExposureSeverity` (combatFlow) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
@@ -38,7 +38,14 @@ import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, loseWounds } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { restRecovery, applyRecoveryDay, nuitDuDormeur, applyDiseaseEnd, type RestRoll } from '../engine/rest';
+import {
+  restRecovery,
+  applyRecoveryDay,
+  testDeRecuperation,
+  applyDiseaseEnd,
+  type RestRoll,
+  nuitDuDormeur,
+} from '../engine/rest';
 import { diseaseDefs, contractionDue, applyDiseaseGangrene } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { rule } from '../engine/policy';
@@ -261,14 +268,15 @@ export function sleepParty(
     const jets: RestRoll[] = [];
     const notes: string[] = [];
     const log = restRecovery(h, rng, n, { jets, notes });
+    const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
         id: `${h.id}-${r.kind}-${ri}`,
         actorId: h.id,
-        icon: r.kind === 'recuperation' ? 'repos/lit' : 'creature/hurlement',
-        label: r.kind === 'recuperation' ? t('step.recuperation') : t('rf.nightmaresLabel'),
+        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
+        label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
         // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? 'accessible' : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
+        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test) ?? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
         tone: r.success ? 'reussite' : 'echec',
         reKind: r.kind,
       });
@@ -382,9 +390,9 @@ const UPKEEP_STEP_ICON: Record<string, IconId> = {
 
 /** Convertit les Tests d'entretien DIFFÉRÉS (`runDailyUpkeep` onDeferTest — Faim/Soif/maladie/
  *  convalescence/dessoûlage, nuit d'un membre de la réserve) en étapes de cascade influençables, chacune au porteur de son
- *  dé (`porteurParId`), avec leur enjeu verbatim (`stakes.json`)
+ *  dé (`porteurParId`, héros ou PNJ hébergé), avec leur enjeu verbatim (`stakes.json`)
  *  quand il est documenté. SOURCE UNIQUE partagée par la nuit (`buildNightCascade`) et l'avance
- *  d'horloge (`avancerLeTemps`). `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). */
+ *  d'horloge (`avancerLeTemps`). `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). #5350 */
 export function deferredUpkeepSteps(s: Jeu, deferred: DeferredUpkeepTest[], startIndex = 0): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   for (const t of deferred) {
@@ -496,7 +504,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
-  const banded = nightBands(steps);
+  const banded = nightBands(steps, get);
 
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
@@ -787,8 +795,8 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>): boo
   return !s.pendingRest || toBrass(restCost(s.pendingRest, s.party)) <= toBrass(totalDesBourses(s.party));
 }
 
-/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise (ACE 02
- *  l.99), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
+/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise
+ *  (ACE 04 l.247), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
 export function risquesDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.offre;
   // Chaque offre prise, et la Courante galopante de la qualité à défaut de risque propre (le repas seul, LDB 66 l.5).
@@ -802,7 +810,7 @@ export function risquesDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg
 }
 
 /** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` : chaque risque de ses offres
- *  (`risquesDesOffres`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 02 l.99 */
+ *  (`risquesDesOffres`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
 export function contagionsDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG): ContagionSpec[] {
   return risquesDesOffres(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie)
     ? [{ porteurId: h.id, diseaseName: maladie, difficulty: diseaseDefs()[maladie]?.contractDifficulty ?? 'accessible', nombre: 1 }]
@@ -821,7 +829,7 @@ function dormir(get: Get, set: Set): void {
   if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'auberge', beneficiaires: partsDuRepos(p, get().party) });
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque offre prise expose au risque de son
-  //    établissement (`risquesDesOffres`, ACE 02 l.99), le repas sans risque propre à celui de sa qualité
+  //    établissement (`risquesDesOffres`, ACE 04 l.247), le repas sans risque propre à celui de sa qualité
   //    (`QUALITE_DU_REPOS`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
   //    `party` est relu APRÈS le débit : `payFromGroup` remplace les objets héros des bourses ponctionnées,
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.

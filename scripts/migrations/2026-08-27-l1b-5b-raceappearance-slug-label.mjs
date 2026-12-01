@@ -1,28 +1,23 @@
 /**
  * Migration #1467 L1b V-P4 — `raceAppearance.json` : l'`id` devient un SLUG, l'ancien id devient le
- * `label` ; la race par défaut de `speciesRace.json` suit dans le MÊME passage.
+ * `label`.
  *
  * MOTIF MESURÉ : les 21 races d'apparence portaient un `id` capitalisé en français (« Haut-Elfe »,
  * « Homme-bête », « Guerrier du Chaos »…) — un LIBELLÉ tenant lieu d'identité, et aucune entrée ne
  * portait de `label` (stock des structures, rôle « libellé », motif « clé absente », 21 entrées).
  * L'id passe au slug canonique et le libellé d'affichage prend le champ qui lui revient.
- * `speciesRace.json` (`default`) désigne CES ids : sa valeur est convertie dans le même geste.
  *
  * SLUG : mécanique RECOPIÉE de `slugId` (`src/data/schemas/slug.ts:7-15`) — NFD + retrait des diacritiques,
  * minuscules, œ/æ, `[^a-z0-9]+` → `-`, tirets de bord retirés. Recopiée et non importée : une
  * migration ne dépend d'aucun module du jeu (le TS n'est pas exécutable ici).
  *
- * ENTRÉES : `src/data/raceAppearance.json`, `src/data/speciesRace.json` (les seules données lues et
- * écrites).
+ * ENTRÉES : `src/data/raceAppearance.json` (la seule donnée lue et écrite).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : une entrée dont l'`id` est déjà son propre slug ET qui
- * porte un `label` est reconnue migrée ; une valeur de `speciesRace` déjà slug est reconnue migrée, et une
- * valeur `{ id }` (#2968 L18, `ref('planDeBestiaire')`) est hors de cette migration, qui la laisse ;
- * rejouée sur l'état final, la migration n'écrit rien et sort 0.
+ * porte un `label` est reconnue migrée ; rejouée sur l'état final, la migration n'écrit rien et sort 0.
  * FAIL-FAST : `id` absent/non-chaîne, `label` préexistant en désaccord avec l'id d'origine, slugs en
- * collision, valeur de `speciesRace` ne résolvant vers AUCUN id (ni ancien ni neuf) → rien n'est
- * écrit (pour AUCUN des deux fichiers), sortie 1.
- * FORMATAGE PRÉSERVÉ : chaque fichier est EXACTEMENT `JSON.stringify(doc, null, 2)` (vérifié avant
+ * collision → rien n'est écrit, sortie 1.
+ * FORMATAGE PRÉSERVÉ : le fichier est EXACTEMENT `JSON.stringify(doc, null, 2)` (vérifié avant
  * toute écriture — une forme non canonique fait sortir 1 plutôt que reflower le document en silence).
  */
 import fs from 'node:fs';
@@ -54,14 +49,11 @@ function lire(fichier) {
 }
 
 const races = lire('src/data/raceAppearance.json');
-const pont = lire('src/data/speciesRace.json');
-if (echecs.length || !races || !pont) {
+if (echecs.length || !races) {
   console.error(`ARBITRAGE REQUIS — AUCUNE écriture :\n  ${echecs.join('\n  ')}`);
   process.exit(1);
 }
 
-/** Ancien id (ou label) → id neuf. Sert aussi à convertir `speciesRace.json`. */
-const idNeufPar = new Map();
 const migres = [];
 const dejaMigres = [];
 
@@ -73,8 +65,6 @@ const sortieRaces = races.data.map((e, i) => {
   const aLabel = typeof e.label === 'string' && e.label.length > 0;
   if (aLabel && e.id === slugId(e.label)) {
     // Déjà migrée : l'id EST le slug de son libellé.
-    idNeufPar.set(e.id, e.id);
-    idNeufPar.set(e.label, e.id);
     dejaMigres.push(e.id);
     return e;
   }
@@ -88,7 +78,6 @@ const sortieRaces = races.data.map((e, i) => {
     echecs.push(`raceAppearance #${i} : l'id ${JSON.stringify(ancien)} sluguerait en chaîne vide`);
     return e;
   }
-  idNeufPar.set(ancien, neuf);
   migres.push(`${ancien} → ${neuf}`);
   // `label` prend la place JUSTE APRÈS `id` ; l'ordre des autres champs est préservé.
   return Object.fromEntries(
@@ -99,41 +88,22 @@ const sortieRaces = races.data.map((e, i) => {
 const idsNeufs = sortieRaces.map((e) => e.id);
 if (new Set(idsNeufs).size !== idsNeufs.length) echecs.push(`raceAppearance : ids en collision après slugging (${idsNeufs.join(', ')})`);
 
-/** Convertit une valeur `race` de `speciesRace.json` vers l'id neuf. */
-const convertirRace = (valeur, ou) => {
-  if (typeof valeur !== 'string') return valeur;
-  const neuf = idNeufPar.get(valeur);
-  if (neuf) return neuf;
-  echecs.push(`speciesRace ${ou} : race ${JSON.stringify(valeur)} ne résout vers AUCUN id de raceAppearance (ni ancien, ni neuf)`);
-  return valeur;
-};
-
-const sortiePont = { ...pont.data };
-sortiePont.default = convertirRace(pont.data.default, '`default`');
-
 if (echecs.length) {
-  console.error(`ARBITRAGE REQUIS — ${echecs.length} anomalie(s), AUCUNE écriture (les 2 fichiers restent intacts) :`);
+  console.error(`ARBITRAGE REQUIS — ${echecs.length} anomalie(s), AUCUNE écriture :`);
   for (const m of echecs) console.error(`  ${m}`);
   process.exit(1);
 }
 
-const plans = [
-  { ...races, out: JSON.stringify(sortieRaces, null, 2) },
-  { ...pont, out: JSON.stringify(sortiePont, null, 2) },
-];
-for (const p of plans) if (p.out !== p.brut) fs.writeFileSync(p.chemin, p.out, 'utf8');
+const out = JSON.stringify(sortieRaces, null, 2);
+if (out !== races.brut) fs.writeFileSync(races.chemin, out, 'utf8');
 
-// PREUVE post-écriture : chaque id est le slug de son label, et TOUTE race citée par le pont existe.
-const apresRaces = JSON.parse(plans[0].out);
-const apresPont = JSON.parse(plans[1].out);
+// PREUVE post-écriture : chaque id est le slug de son label.
+const apresRaces = JSON.parse(out);
 const rouges = [];
 for (const e of apresRaces) {
   if (typeof e.label !== 'string' || !e.label) rouges.push(`raceAppearance ${e.id} : \`label\` absent`);
   else if (e.id !== slugId(e.label)) rouges.push(`raceAppearance ${e.id} : id ≠ slugId(label ${JSON.stringify(e.label)})`);
 }
-const existants = new Set(apresRaces.map((e) => e.id));
-for (const [ou, v] of [['default', apresPont.default]])
-  if (typeof v === 'string' && !existants.has(v)) rouges.push(`speciesRace ${ou} : race ${JSON.stringify(v)} absente de raceAppearance`);
 if (rouges.length) {
   console.error(`VÉRIFICATION POST-ÉCRITURE ROUGE :\n  ${rouges.join('\n  ')}`);
   process.exit(1);
@@ -141,5 +111,4 @@ if (rouges.length) {
 
 console.log(`raceAppearance.json — id capitalisé → slug + \`label\` : ${migres.length} ; déjà migrées (no-op) : ${dejaMigres.length}`);
 for (const m of migres) console.log(`  ${m}`);
-console.log(`speciesRace.json : default = ${JSON.stringify(apresPont.default)}, accordée à un id existant`);
-console.log(`Fichiers : raceAppearance ${plans[0].out !== plans[0].brut ? 'réécrit' : 'INCHANGÉ'}, speciesRace ${plans[1].out !== plans[1].brut ? 'réécrit' : 'INCHANGÉ'}`);
+console.log(`raceAppearance.json : ${out !== races.brut ? 'réécrit' : 'INCHANGÉ'}`);

@@ -24,8 +24,6 @@ import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Get, PatchDeFlux, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { Applique, FaitApplique } from '../engine/faits';
-import { sortieDeRencontre } from '../engine/persistence';
-import { ficheDuPnjDeScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import type { Combatant, Difficulty } from '../engine/types';
 import { sommeDesModificateursDR } from '../engine/combat';
@@ -1319,7 +1317,7 @@ export function startCascade(
   });
 }
 
-/** MSRC 16 l.152–158 */
+/** MSRC 16 l.152-158 */
 function echecsDeLEtape(step: CascadeStep): Cloture[] {
   if (step.meta?.noOwnTestFailed) return [];
   const interaction = stepInteraction(step);
@@ -1570,31 +1568,28 @@ export function resumeSuspendedCascade(get: Get, set: Set): boolean {
 }
 
 /** LA REPRISE PARTAGÉE de la pile (#942 L1, #4006) : hors combat et slot libre, la tête de `suspendedCascades`
- *  revient (`resumeSuspendedCascade`), puis le PNJ hébergé que plus rien ne porte sort (`libererLePnjHeberge`). Une
+ *  revient (`resumeSuspendedCascade`), puis les PNJ hébergés que plus rien ne porte sortent (`libererLesPnjsHeberges`). Une
  *  séquence parquée par `lancerLeCombat` reste au teardown du combat (`sortiesDIssueDeCombat`). Lue par la clôture de
  *  cascade (`dispatchCascadeDone`), par la sortie d'hôte (`sortirDeLHote`) et par le pilote immédiat qui vient de
  *  parquer sa séquence sous ce qu'un applier a ouvert (`piloteImmediat`). */
 export function reprendreLaPile(get: Get, set: Set): void {
   if (enSortieDHote.has(get)) return;
   if (!get().battle && !get().pendingCascade) resumeSuspendedCascade(get, set);
-  libererLePnjHeberge(get, set);
+  libererLesPnjsHeberges(get, set);
 }
 
-/** LA SORTIE UNIQUE du PNJ hébergé (`pnjHeberge`) : il quitte les acteurs en jeu quand plus rien ne le porte — ni
- *  l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`), Colère des dieux
- *  et Test qui la suit compris —, et sa fiche se garde (`garderLesFichesDesPnj`) au sortir de cette rencontre
- *  (`sortieDeRencontre`), comme la cible d'une série d'attaques subies (`fermerLaSerieSubie`). #5166 #2333 */
-export function libererLePnjHeberge(get: Get, set: Set): void {
+/** LA SORTIE UNIQUE des PNJ hébergés (`pnjsHeberges`) : chacun quitte les acteurs en jeu quand plus rien ne le porte —
+ *  ni l'incantation (`pendingCast`), ni une étape de la séquence au slot ou en pile (`porteursDeLEtape`),
+ *  Colère des dieux et Test qui la suit compris —, et sa fiche se garde telle quelle sous SA scène
+ *  (`garderLesFichesDesPnj`) : héberger n'est pas une rencontre. #5166 #2333 #5350 */
+export function libererLesPnjsHeberges(get: Get, set: Set): void {
   const s = get();
-  const heberge = s.pnjHeberge?.combattant;
-  if (heberge === undefined || s.pendingCast?.casterId === heberge.id) return;
-  if ([s.pendingCascade, ...s.suspendedCascades].some((c) => c?.participants.some((st) => porteursDeLEtape(st).includes(heberge.id)))) return;
-  set({ pnjHeberge: null });
-  const avant = ficheDuPnjDeScene(get(), heberge.id);
-  if (!avant) return;
-  const sortie: Applique = [];
-  garderLesFichesDesPnj(get, set, [sortieDeRencontre(avant, heberge, sortie)]);
-  if (sortie.length) get().ecrireAuJournal(sortie);
+  const etapes = [s.pendingCascade, ...s.suspendedCascades].flatMap((c) => c?.participants ?? []);
+  const portes = new Set([...(s.pendingCast ? [s.pendingCast.casterId] : []), ...etapes.flatMap((st) => porteursDeLEtape(st))]);
+  const libres = s.pnjsHeberges.filter((h) => !portes.has(h.fiche.id));
+  if (!libres.length) return;
+  set({ pnjsHeberges: s.pnjsHeberges.filter((h) => !libres.includes(h)) });
+  for (const h of libres) garderLesFichesDesPnj(get, set, [h.fiche], h.sceneId);
 }
 
 /** La séquence du slot est celle d'un pilote À CONTEXTE, hors combat (#4075) : la condition sous laquelle
@@ -2037,7 +2032,8 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * choix sans défaut authoré, slot de cascade que CE pilote a écrit (un slot déjà vivant à l'entrée n'en est
  * pas un), groupe anéanti : sa sortie est la clôture hors combat (`clotureHorsCombat`), qui constate la
  * non-viabilité du groupe AVANT tout dénouement. `undefined` : l'appelant n'enchaîne rien ; le dénouement
- * de la séquence parquée passe par la clôture de cascade (`dispatchCascadeDone`).
+ * de la séquence parquée passe par la clôture de cascade (`dispatchCascadeDone`). Allé au bout, il rend au registre
+ * les PNJ hébergés que plus rien ne porte (`libererLesPnjsHeberges`). #5350
  *
  * `ctx` (optionnel) : titre/`purpose` du fragment — nécessaire pour un appelant qui résout un tableau DE
  * PLUSIEURS étapes dont un applier peut ouvrir un combat (`lancerLeCombat`) ou une séquence (Test, choix,
@@ -2068,7 +2064,9 @@ export function runCascadeImmediate(get: Get, set: Set, steps: CascadeStep[], ct
   const r = piloteImmediat(get, set, steps, ctx, 0, steps.length, {}); // un tableau à LUI : son compteur part de sa longueur
   if (!r) return undefined;
   assertBornesPortees(r.collectees);
-  return r.clos ? r.steps : undefined;
+  if (!r.clos) return undefined;
+  libererLesPnjsHeberges(get, set);
+  return r.steps;
 }
 
 type ContexteDuPilote = { title: string; purpose: PendingCascade['purpose']; rowSurface?: RowSurface; arret?: ReprisePilote['arret'] };

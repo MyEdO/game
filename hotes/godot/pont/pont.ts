@@ -24,8 +24,9 @@ import {
   nommerLesRetraits,
   pointDeRepriseAGarder,
   refusDeSauvegarde,
-  ruleOverrides,
+  memesRegles,
   snapshotSave,
+  unpackHouseRules,
   partieEnCours,
   refusDeLancer,
   campagneDuJeu,
@@ -176,7 +177,7 @@ import {
   type ModelesDeLAtelier,
   type PosteMonte,
 } from './atelier';
-import { composerSurLaBase, paletteDesCouleurs, type CompositionSurLaBase } from './composition';
+import { composerSurLaBase, type CompositionSurLaBase } from './composition';
 import { estListeDeChaines } from '../asset/attache';
 import { SAISONS, type Saison } from '../asset/element';
 import type { TableDeClips } from '../asset/clips';
@@ -220,7 +221,8 @@ import { jouerUnReglage, zonesDesReglages } from '../../../src/hote/reglages';
 import { lireUnGesteDuSalon, zonesDuSalon, type OuvertureDuSalon } from '../../../src/hote/salon';
 import { creerLeSalon, type PortsDuSalon } from '../../../src/hote/coop/salon';
 import type { SocketLike } from '../../../src/hote/coop/relay';
-import { reposerLesReglesMaison } from '../../../src/hote/reglesMaison';
+import { reglesDuStockage } from '../../../src/hote/reglesMaison';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 import {
   SANS_ROSTER,
   engagerLeHeros,
@@ -375,10 +377,7 @@ export interface CorpsDuVehicule {
   taille: VehiculeDuCombattant['taille'];
   /** celui de sa projection. */
   cap: VehiculeDuCombattant['cap'];
-  /**
-   * la couleur `#rrggbb` de chaque emplacement de palette que colorent les `couleurs` de sa projection, résolues au
-   * nuancier (`paletteDesCouleurs`, `composition.ts`).
-   */
+  /** celle de sa projection (`VehiculeDuCombattant.palette`, résolue au noyau), vide sans couleur. */
   palette: Record<string, string>;
   /**
    * celui de sa projection si cet élément porte une surface `blason` (`emblemeMonte`, `atelier.ts`, la règle des
@@ -421,7 +420,8 @@ export interface CorpsDuVehicule {
  * engin de `siege-engines.json` (`findFicheDeVehicule`), qui y porte `definition`, l'id de sa fiche,
  * `empreinte`, le côté de son empreinte (`footprintN`), `taille`, `reelle` pour un engin, `empreinte` pour une coque,
  * dont la taille réelle à terre est le plateau de son pont (arbitrage du 2026-11-08, #2987), `cap`, son cap (`facing`
- * de l'état, `N` sans cap, comme au combat), `couleurs`, celles de son apparence (ci-dessous), `postes`, la pièce de
+ * de l'état, `N` sans cap, comme au combat), `palette`, la couleur `#rrggbb` de chaque emplacement que colorent les couleurs de son apparence
+ * d'auteur (`paletteDesCouleurs`), `postes`, la pièce de
  * chacun de ses postes à un bord (`postes` du combattant, MDG 12), dans leur ordre : `definition`, l'id de sa fiche
  * (`trappingId` de la pièce), `bord` (`FIRE_ARCS`) et `teinte`, celle de la pièce (`teinteDeLObjet`), `ameliorations`,
  * les ids des Améliorations de sa coque, celles de sa fiche puis celles installées (`hullNavalTraits`), sans ses Traits
@@ -430,33 +430,35 @@ export interface CorpsDuVehicule {
  * une portée de composition, `null` quand son espèce n'a aucune race de rendu (la race d'apparence d'une espèce
  * jouable, `refChar`, sinon l'espèce si elle est une race de `raceAppearance.json`). Elle porte la tête de sa race ;
  * ses armes tenues, chacune à sa main (`prise`), puis rangées, chacune par ses apparences candidates
- * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ; les
+ * (`apparencesCandidates`), la première et, si elle est une variante, sa racine, sans les attaques naturelles ni les mains nues ; les
  * objets équipés qui revêtent des pièces (`piecesDeLObjet`) ; son armure : ses armures équipées, chacune par ses
  * localisations (`locs`), sinon, si son apparence déclare son armure de statbloc portée (`armurePortee`, de son
  * apparence d'auteur, sinon de sa créature, #774), un objet par Groupe d'armure atteint, couvrant les localisations
  * dont les PA (`armour`) ont ce Groupe pour palier (`palierPA` le plus haut atteint), de la `couche` la plus haute à la
  * plus basse ; chaque objet par le seul assembleur d'objet (`porteesDesObjets`), à sa teinte (`teinte` de l'arme ou de
- * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue de sa carrière (`career`, la tenue de la garde-robe
- * dont elle est une des `carrieres`, `findTenueDeCarriere`, #3456). Une pièce n'y est portée qu'une fois, par le
- * premier qui la revêt (sa pièce racine). Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
+ * l'objet, à défaut celle de son Groupe d'armure) ; puis la tenue et la coiffure de sa carrière et de son culte
+ * (`tenueDeLaCarriere`, #3456, #5408). Une pièce n'y est portée qu'une fois, par le premier qui la revêt
+ * (sa pièce racine). Le couvre-chef de la tenue cède devant un objet de tête ou une armure portée à la tête.
+ * Les mains s'attribuent en un seul lieu (`armesDuCombattant`,
  * `src/noyau/equipementDessine.ts`) : les mains explicites du set passent avant les armes sans main du statbloc, qui
  * prennent `main` puis `secondaire` ; un bouclier demande `secondaire` ; une arme à deux mains réserve les deux mains ; une attaque
- * naturelle n'en réserve aucune ; le surplus est rangé, après les objets des sets non tenus, sans modifier les armes
+ * naturelle ou les mains nues n'en réservent aucune ; le surplus est rangé, après les objets des sets non tenus, sans modifier les armes
  * persistées ni leurs règles de combat. Son emblème est celui de son apparence d'auteur (`EntityAppearance.embleme`,
  * une référence `{ id }` à un emblème de la garde-robe, que le schéma refuse inconnue ou d'une autre catégorie), sinon
  * celui de sa créature (`emblemeDe`). Son sexe est celui de son apparence, `M` par défaut : le corps neutre de la base,
- * clé `feminin` à 0. Ses `couleurs`, absentes si aucune ne colore un emplacement, sont celles de sa race de
- * rendu (`raceAppearance.json › couleurs`, une couleur du nuancier par emplacement de palette, `couleursSchema`), chacune
- * remplacée par celle de l'apparence de sa créature (`EntityAppearance.couleurs`), puis par celle de son apparence
- * d'auteur. Une surface prend la palette de la teinte de l'objet qui l'apporte,
- * sinon ces couleurs, sinon garde la matière du modèle.
+ * clé `feminin` à 0. Sa `palette`, absente si aucune couleur ne colore un emplacement, est la couleur `#rrggbb`
+ * de chaque emplacement que colorent les couleurs de sa race de rendu (`raceAppearance.json › couleurs`, une couleur
+ * du nuancier par emplacement de palette, `couleursSchema`), chacune remplacée par celle de sa tenue, puis de sa
+ * créature et de son apparence d'auteur (`EntityAppearance.couleurs`), résolues une fois au noyau
+ * (`paletteDesCouleurs`). Une surface prend la palette de la teinte de l'objet qui l'apporte, sinon cette palette,
+ * sinon garde la matière du modèle.
  */
 /** Le corps du véhicule `vehicule` (`vehiculeDuCombattant`) sur les modèles servis `servis`, `null` si aucun élément
  *  `vehicule` de sa fiche n'est servi. Le combat (`corpsDe`) et l'atelier (`vehicule`) le composent tous deux ici. */
 function corpsDuVehicule(vehicule: VehiculeDuCombattant, servis: { manifestes: Record<string, unknown>; modeles: ModelesDeLAtelier }): CorpsDuVehicule | null {
   const element = servis.modeles.vehicules[vehicule.definition];
   if (!element) return null;
-  const palette = paletteDesCouleurs(vehicule.couleurs);
+  const palette = { ...vehicule.palette };
   const manifeste = servis.manifestes[element];
   const postes = postesMontes(manifeste, vehicule.ameliorations, vehicule.postes, servis.modeles.vehicules, palette);
   const ameliorations = ameliorationsMontees(manifeste, vehicule.ameliorations, postes, servis.modeles.ameliorations, servis.manifestes);
@@ -800,7 +802,8 @@ export function clicDuCombattant(vue: VueDuPont, id: string): { type: typeof CLI
 const demandeUnHeros = (e: ResultatDeLAppel['evenements'][number]): boolean => e.type === 'emis' && e.evt === 'heros_a_creer';
 
 /** La partie `partie` dont chaque résultat rendu passe d'abord à `verser` : tout résultat entre à la file au moment où
- *  il est rendu. */
+ *  il est rendu. Un instantané reçu recompose d'abord son catalogue sous les règles maison de l'hôte qu'il porte, si
+ *  elles diffèrent des siennes. */
 const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => ResultatDeLAppel): Partie => ({
   etat: partie.etat,
   reprojeterLEquipement: partie.reprojeterLEquipement,
@@ -809,10 +812,18 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   envoyer: (intention) => verser(partie.envoyer(intention)),
   lancer: (lancement) => verser(partie.lancer(lancement)),
   entrer: (entree) => verser(partie.entrer(entree)),
+  jouerLeFlowDeScene: (entree) => verser(partie.jouerLeFlowDeScene(entree)),
+  renouvelerLeReposDuLieu: (sceneId, rest) => verser(partie.renouvelerLeReposDuLieu(sceneId, rest)),
+  installerLeReserviste: (id, sceneId) => verser(partie.installerLeReserviste(id, sceneId)),
+  transfererLeReservisteSurPlace: (id, compagnie) => verser(partie.transfererLeReservisteSurPlace(id, compagnie)),
+  renvoyerLesHeros: (ids, portee) => verser(partie.renvoyerLesHeros(ids, portee)),
+  remettreLesDotations: (remises) => verser(partie.remettreLesDotations(remises)),
   reprendre: (jeton) => verser(partie.reprendre(jeton)),
   abonner: partie.abonner,
   relever: () => verser(partie.relever()),
   recevoir: (instantane) => {
+    const { rules = {} } = unpackHouseRules(instantane);
+    if (!memesRegles(rules, partie.etat().catalogue.regles)) partie.recomposer(composerLeJeu(rules));
     const { neuve, autreScene, ...resultat } = partie.recevoir(instantane);
     return { ...verser(resultat), neuve, autreScene };
   },
@@ -910,13 +921,14 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   const { campagnes } = contenu;
   /** Les entrées des fiches de dossier que le jeu remet, servies à la session d'édition que le pont ouvre. */
   const entreesServies = entreesDesFiches(contenu.dossiers);
-  /** Les réglages du joueur reposés : ses préférences et ses règles maison persistées, que le scénario de test d'un
-   *  `demarrer` ou la sauvegarde d'un `charger` remplacent en mémoire. */
+  /** Les préférences du joueur reposées depuis le stockage. */
   const reposerLesReglages = (): void => {
     chargerLesPreferences(stockage);
-    reposerLesReglesMaison(stockage);
   };
   reposerLesReglages();
+  /** Les règles maison du joueur, lues au stockage, écrites par les réglages : celles des parties qu'il ouvre ou
+   *  rejoint. Sans stockage, elles restent pour la session. */
+  let regles = reglesDuStockage(stockage);
   /** Une partie que le pont tient (`tenir`) ; `miroir` : celle d'un invité assis, reflet de la partie de l'hôte. */
   type Tenue = PartieAuGroupe & {
     file: ResultatDeLAppel[];
@@ -1169,9 +1181,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     o.panneau = { creation: { brouillon, page: pagesDeCreation(brouillon)[0] } };
   };
 
-  /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, ses règles maison en vigueur
+  /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, les règles maison de son catalogue
    *  comprises ; si sa relecture la confirme. */
-  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), ruleOverrides()));
+  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), o.partie.etat().catalogue.regles));
 
   /** Le point de reprise de `o` gardé à l'emplacement automatique, quand le noyau le dit à garder
    *  (`pointDeRepriseAGarder`). */
@@ -1330,7 +1342,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const e = entreeDe('ouvrir', json, ['graine']);
       sansPartie('ouvrir');
       reposerLesReglages();
-      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e));
+      const entrees = entreesDuJeu(graineDUnePartieDuJeu(e), regles);
       return suite((ouverte = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine)));
     },
     /**
@@ -1398,8 +1410,8 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des sauvegardes relues, la partie ouverte écrite à l'emplacement (son état de
      * jeu et ses règles maison, `snapshotSave`, surface du noyau). Refusé (`validation`) sans partie ouverte ou sur un
-     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat, pendant
-     * l'incantation d'un PNJ de scène), ou quand le stockage ne garde pas l'écriture (absent, plein).
+     * autre emplacement ; refusé (`regle`) avec la raison du noyau (`refusDeSauvegarde` : en combat, siège
+     * invité), ou quand le stockage ne garde pas l'écriture (absent, plein).
      */
     sauvegarder(json) {
       const o = demarree();
@@ -1414,10 +1426,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     /**
      * `{ charger }` : un emplacement (`auto`, 1, 2 ou 3), le `jeu` d'un bouton de la zone `sauvegardes.emplacements`
      *
-     * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du noyau),
-     * ses règles maison posées, ses dés repris où la sauvegarde les a laissés ; son `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a
-     * retiré. Refusé (`validation`) quand une partie est ouverte, sur un emplacement inconnu, vide, ou
-     * dont la sauvegarde est d'un autre format ou illisible (retirée du stockage).
+     * @returns une `Suite`, la partie ouverte sur la sauvegarde de l'emplacement (`chargerLaSave`, surface du
+     * noyau), son catalogue composé sous ses règles maison, ses dés repris où la sauvegarde les a laissés ; son
+     * `journal` dit ce que cette version du jeu ne connaît plus et que le chargement a retiré. Refusé (`validation`)
+     * quand une partie est ouverte, sur un emplacement inconnu, vide, ou dont la sauvegarde est d'un autre format
+     * ou illisible (retirée du stockage).
      */
     charger(json) {
       const e = entreeDe('charger', json, ['charger']);
@@ -1908,15 +1921,16 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      *
      * @returns `{ zones }` : les zones des réglages (`ZonesDesReglages`, `src/hote/reglages.ts`), avec ou sans partie
      * ouverte, le geste joué et persisté au stockage de l'hôte d'abord. Les préférences et les règles maison du
-     * stockage sont posées à la création du pont, et reposées par `ouvrir` et `charger`. Refusé (`validation`) sur un geste, un id ou une valeur que la
+     * stockage sont lues à la création du pont, les préférences reposées par `ouvrir` et `charger`. Une règle maison
+     * réglée vaut pour les parties que le pont ouvre ensuite et se compose dans le catalogue de la partie ouverte ; la
+     * zone des règles montre celles de la partie ouverte, sinon celles du joueur. Refusé (`validation`) sur un geste, un id ou une valeur que la
      * table des préférences ou le registre des règles refuse ; refusé (`regle`) avec la raison du noyau quand un
      * combat verrouille les règles maison (`reglesMaisonMutables`).
      */
     reglages(json) {
       const e = entreeDe('reglages', json, (e) => ('type' in e ? ['type', 'args'] : []));
-      const etat = ouverte?.partie.etat() ?? null;
-      if ('type' in e) jouerUnReglage(stockage, etat, { type: e.type, args: e.args }, ouverte?.partie);
-      return { zones: zonesDesReglages(stockage, etat) };
+      if ('type' in e) regles = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null);
+      return { zones: zonesDesReglages(stockage, regles, ouverte?.partie.etat() ?? null) };
     },
     /**
      * aucune, ou un geste que les zones du salon offrent (`ZonesDuSalon`, `src/hote/salon.ts`) : le formulaire
@@ -1929,9 +1943,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * son intention comme `jouer`. Rejoindre, sans partie, pose l'ouverture en cours et tient une partie neuve sans
      * l'ouvrir (la jonction : `jouer` et les autres méthodes de jeu répondent « aucune partie », `ouvrir`, `charger`
      * et `demarrer` se refusent) ; assis, elle devient la partie ouverte, le miroir de celle de l'hôte, que nourrit
-     * chaque instantané reçu. Toute fin d'un miroir ou d'une jonction (son échec, quitter le salon, la session finie
+     * chaque instantané reçu, qui compose son catalogue sous les règles maison de l'hôte. Toute fin d'un miroir ou
+     * d'une jonction (son échec, quitter le salon, la session finie
      * par le réseau, `quitter`) ferme sa partie sans rien sauvegarder ni garder de point de reprise, et repose les
-     * réglages du joueur. Ce que le réseau change ensuite se lit par `nouvelles` ; Godot relit `salon` après
+     * préférences du joueur. Ce que le réseau change ensuite se lit par `nouvelles` ; Godot relit `salon` après
      * chaque `Suite`. Un message illisible du réseau est ignoré sans être dit. Refusé (`validation`) sur un geste que
      * les zones n'offrent pas ou que la lecture ne connaît pas (`{ salon: <booléen> }`, qui ouvre ou ferme le panneau
      * de l'hôte), ou des arguments mal formés ; refusé (`regle`) avec le refus du formulaire offert (sans
@@ -1945,7 +1960,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const leSalon = garanti(salon, 'salon', 'salon du pont');
       if (geste.sorte === 'rejoindre') {
         reposerLesReglages();
-        const entrees = entreesDuJeu(graineDEntropie());
+        const entrees = entreesDuJeu(graineDEntropie(), regles);
         const j = (jonction = tenir(ouvrirAuGroupe(entrees, contenu, persisterLeHeros, premierJeton), entrees.graine));
         const enCours: OuvertureDuSalon = { enCours: 'rejoindre' };
         poserLOuverture(enCours);

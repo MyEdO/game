@@ -33,7 +33,7 @@ const COGUE = 'enemy-enc-naval-0';
  *  attente sur le banc, qui ne les reprend pas : on PILOTE le combat pas à pas (jets déterministes). */
 function launch(seed = 7): BattleState {
   seedBattleRng(seed);
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
   return banc.getState().battle!;
 }

@@ -1,7 +1,7 @@
-"""Données de la baliste (#2987), en mètres : un GLB pour les engins `baliste` (AA p.122) et `baliste-ade2` (ADE II p.88)
+"""Données de la baliste (#2987), en mètres : un GLB pour les engins `baliste` (AA 10 l.152) et `baliste-ade2` (ADE II 08 l.256)
 des `armes-de-siege` de `src/data/trappings.json`. Aucune illustration au corpus : proportions d'adaptation d'après les
 descriptions (« des arbalètes géantes projetant des carreaux à pointe de fer qui ressemblent à des piquets de clôture »,
-AA p.122 ; « attachée à une surface fixe ou est dotée de roues », ADE II p.88) : l'affût fixe à pivot, qui se monte aussi
+AA 10 l.152 ; « attachée à une surface fixe ou est dotée de roues », ADE II 08 l.256) : l'affût fixe à pivot, qui se monte aussi
 sur un pont, deux bras dans des écheveaux de torsion, la corde tendue sur la griffe, le treuil à cliquet et un carreau
 engagé. Repère de `maille.py` : le carreau vers l'avant ; l'emprise est recentrée en x et y, z = 0 reste le sol."""
 

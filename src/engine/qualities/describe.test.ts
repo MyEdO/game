@@ -1,39 +1,36 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describeQuality } from './describe';
-import { qualities } from '../../data';
-import { parseQualityInstance } from '../../data/refFormatLivre';
 
-/** Décrit depuis un libellé/id saisi (authoring) : prose → `QualityInstance` → describe. Inconnu → id brut. */
-const dq = (raw: string) => describeQuality(parseQualityInstance(raw) ?? { id: raw });
+const source = { book: 'livre-de-base', page: 299 } as const;
+const cat = catalogueDeTest({
+  'qualities.json': [
+    { id: 'recharge', type: 'qualities', label: 'Recharge', polarite: 'defaut', subType: 'arme', desc: 'Description de la recharge.', source },
+    { id: 'defensive', type: 'qualities', label: 'Défensive', polarite: 'atout', subType: 'arme', desc: 'Description de la défense.', source },
+  ],
+});
 
-describe('describeQuality (affichage Atouts/Défauts)', () => {
-  it('résout clé + Indice + libellé + description', () => {
-    const r = dq('Recharge 2')!;
-    expect(r.key).toBe('Recharge');
-    expect(r.indice).toBe(2);
-    expect(r.label).toBe('Recharge 2');
-    expect(r.desc).toMatch(/recharger/i);
+describe('describeQuality', () => {
+  it('rend la clé, l’Indice, le libellé et la description de la définition', () => {
+    expect(describeQuality({ id: 'recharge', value: 2 }, cat)).toEqual({
+      key: 'Recharge',
+      indice: 2,
+      label: 'Recharge 2',
+      desc: 'Description de la recharge.',
+      polarite: 'defaut',
+    });
   });
 
-  it('insensible à la casse, sans Indice', () => {
-    const r = dq('précise')!;
-    expect(r.key).toBe('Précise');
-    expect(r.label).toBe('Précise');
-    expect(r.desc).toContain('+10');
+  it('rend la polarité et le libellé d’une qualité sans Indice', () => {
+    expect(describeQuality({ id: 'defensive' }, cat)).toMatchObject({
+      key: 'Défensive',
+      label: 'Défensive',
+      polarite: 'atout',
+    });
+    expect(describeQuality({ id: 'defensive' }, cat)?.indice).toBeUndefined();
   });
 
-  it('renvoie le type Atout/Défaut du registre', () => {
-    expect(dq('Défensive')!.polarite).toBe('atout');
-    expect(dq('Peu Fiable')!.polarite).toBe('defaut');
-  });
-
-  it('qualité inconnue → null', () => {
-    expect(dq('Sortilège bidon')).toBeNull();
-  });
-
-  it('chaque qualité du catalogue a une description SERVIE par son id (anti-régression)', () => {
-    for (const q of qualities) {
-      expect(describeQuality({ id: q.id })?.desc, `description manquante pour « ${q.label} » (${q.id})`).toBeTruthy();
-    }
+  it('renvoie null si l’id est absent du catalogue', () => {
+    expect(describeQuality({ id: 'precise' }, cat)).toBeNull();
   });
 });

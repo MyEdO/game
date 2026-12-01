@@ -67,6 +67,31 @@ schema.safeParse(a);`,
     } finally { session.dispose(); }
   });
 
+  it('relie la collection du catalogue par sa clé et le symbole de sa porte', () => {
+    const sources = {
+      'src/data/schemas/catalogue/catalogue.ts': `export declare function collectionDuCatalogue(cle: 'cargoes', cat: unknown): { valeur: number }[];
+export declare function collectionDuCatalogue(cle: string, cat: unknown): { dynamique: number }[];`,
+      'src/homonyme.ts': 'export declare function collectionDuCatalogue(cle: string, cat: unknown): { homonyme: number }[];',
+      'src/lecteur.ts': `import { collectionDuCatalogue as lire } from './data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue } from './homonyme';
+declare const cat: unknown, cleDynamique: string;
+const cle = 'cargoes';
+lire(cle, cat);
+lire(cleDynamique, cat);
+let cleMutable: string = 'cargoes';
+cleMutable = 'books';
+lire(cleMutable, cat);
+function depuisParametre(cleParDefaut: string = 'cargoes') { return lire(cleParDefaut, cat); }
+collectionDuCatalogue(cle, cat);`,
+    };
+    const session = virtualProgram(sources);
+    try {
+      const schema = z.array(z.object({ valeur: z.number(), dynamique: z.number(), homonyme: z.number() }));
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'cargoes.json', schema }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['cargoes.json:[].dynamique', 'cargoes.json:[].homonyme']);
+    } finally { session.dispose(); }
+  });
+
   it('relie les clés finies d’une boucle sans créditer les clés hors de son domaine', () => {
     const sources = {
       'src/data/a.json': '{"lv":{"1":[{"valeur":1}],"2":[{"valeur":2}],"3":[{"valeur":3}]}}',
@@ -377,8 +402,8 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
-  ['CountSpec', 'fixed', 'src/data/index.ts @count'],
-  ['CountSpec', 'roll', 'src/data/index.ts @count'],
+  ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
+  ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
   ['TravelTableEntry', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
@@ -407,10 +432,9 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   MaterialEntry: [
     'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
   ],
-  PlanDEspece: ['corps', 'echelle', 'famille', 'omis'],
+  PlanDEspece: ['omis'],
   PsychologyData: ['stakeForm'],
   QualityData: ['aspect'],
-  SeaPerilsData: ['tourbillonSwim'],
   SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
   SkillData: ['specsOpen'],
@@ -442,12 +466,11 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
-  'PlanDEspece.echelle': 'lu par `jugerDeclaration` (`scripts/personnage-3d/base/declaration.mjs`), qui juge l’échelle d’art du porteur d’une base',
   'TrappingData.service': 'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.combat': 'lu par clé dynamique : discriminant de l’espace `weaponGroups.json?combat=…` (`grammaire/sourcesDeSpecs.ts`), filtré par `grammaire/cle-d-espace.ts`',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
-  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/index.ts`)',
+  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

@@ -180,8 +180,8 @@ function deAvantLApresCoup(res: AttackResult, arme: Weapon, compte: CompteDesCri
 }
 
 /** L'Avantage du coup `res` au jet (`avantageDuCoup`) : la touche, puis l'après-coup tant qu'aucun dé non tiré ne le
- *  précède (`deAvantLApresCoup`) ; rien d'une mort automatique. `compte` : celui du déroulé des Blessures critiques (`faitsAuJet`). LDB 16
- *  l.113. PUR. */
+ *  précède (`deAvantLApresCoup`) ; rien d'une mort automatique. `compte` : celui du déroulé des Blessures critiques (`faitsAuJet`).
+ *  LDB 16 l.113. PUR. */
 export function avantagesAuJet(
   battle: { advantagePools?: AdvantagePools } | null | undefined, res: AttackResult, arme: Weapon,
   attaquant: Combatant, cible: Combatant, compte: CompteDesCritiques, differe: boolean,

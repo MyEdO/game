@@ -206,10 +206,12 @@ function execute(argv, lectures) {
 }
 
 test('câblage : `--attendre <sha>` lit les courses du sha et SORT sur le code du verdict ; un rouge se juge sur ses jobs', () => {
-  for (const [conclusion, etat] of [['success', 'verte'], ['cancelled', 'annulee']]) {
-    const vu = execute(['--attendre', SHA], { lire: (sha) => lu({ ...course('completed', conclusion), headSha: sha }), echecs: () => assert.fail('seul un rouge lit ses jobs') })
-    assert.equal(vu.code, CODES_DE_CI[etat], vu.erreur)
-    assert.equal(vu.sortie.trim().split('\n').at(-1), ligneDeCi({ etat, course: { databaseId: 41 } }, SHA))
+  const verte = execute(['--attendre', SHA], { lire: (sha) => lu({ ...course('completed', 'success'), headSha: sha }), echecs: () => assert.fail('une course verte ne lit pas ses jobs') })
+  assert.equal(verte.code, CODES_DE_CI.verte, verte.erreur)
+  assert.equal(verte.sortie.trim().split('\n').at(-1), ligneDeCi({ etat: 'verte', course: { databaseId: 41 } }, SHA))
+  for (const [rouges, etat] of [[[], 'annulee'], [['types'], 'rouge']]) {
+    const vu = execute(['--attendre', SHA], { lire: (sha) => lu({ ...course('completed', 'cancelled'), headSha: sha }), echecs: () => ({ disponible: true, valeur: { rouges, annules: ['docs'], lignes: [] } }) })
+    assert.equal(vu.code, CODES_DE_CI[etat], `conclusion cancelled, jobs rouges [${rouges}] : ${vu.erreur}`)
   }
   const annulee = execute(['--attendre', SHA], {
     lire: () => lu(course('completed', 'failure', 41, 1)),

@@ -7,10 +7,12 @@ import { scenePlanDefects } from '../../noyau/planDefects';
 import { portesDeLaPiece } from '../../noyau/monde/decouvertePorteSecrete';
 import { roomFocusAt } from '../../noyau/monde/rooms';
 import { reachableCells } from '../../noyau/mapQC';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { avanceEtapeCascade } from '../../noyau/cascade.testkit';
 import { scenario } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { poserLeGroupe } from '../../noyau/marcheDuGroupe';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,7 +22,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * (EDO 08 l.404) se lisent sur la Scène PRODUITE par `buildScene`, par les coutures du moteur.
  */
 describe('Scénario « La fenêtre sur les écuries »', () => {
-  const scene = scenario.construire(idsDeTest).scene;
+  const scene = scenario.construire(idsDeTest, CAT).scene;
   const couloir = { x: 7, y: 2, z: 1 };
   const ecuries = { x: 8, y: 2 };
   const porte = (): WallSeg => scene.walls!.find((w) => w.x === 3 && w.y === 2 && w.side === 'E' && w.z === 1)!;
@@ -62,7 +64,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
   });
 
   it('le départ du groupe est hors de la zone d’approche ; entrer au bureau en vue de la face ouvre le Test (Complexe)', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scene);
     banc.setState({ lightLevel: 1 });
     expect(startOf(scene)).toEqual({ x: 7, y: 6, z: 1 });
@@ -75,7 +77,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
   });
 
   it('le groupe démarre à l’ÉTAGE du départ authored (`startOf`), par `lancerLaScene` comme par `quitterLaScene`', () => {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scene);
     expect(banc.getState().partyPos).toEqual({ x: 7, y: 6, z: 1 });
     banc.getState().lancerLaScene(emptyScene('depart-sans-etage'));
@@ -86,7 +88,7 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
   it('la rencontre `enc-homme-de-main` s’ouvre par le dialogue de l’homme de main, à l’étage', () => {
     const homme = scene.entities.find((e) => e.id === 'homme-de-main')!;
     expect(homme.z).toBe(1);
-    expect(scene.encounters.find((e) => e.id === 'enc-homme-de-main')?.members).toEqual([{ entityId: 'homme-de-main' }]);
+    expect(scene.encounters.find((e) => e.id === 'enc-homme-de-main')?.members).toEqual([{ entityId: { id: 'homme-de-main' } }]);
     const dlg = scene.dialogues.find((d) => d.id === homme.dialogueId?.id)!;
     expect(JSON.stringify(dlg)).toContain('"encounter":{"id":"enc-homme-de-main"}');
   });
@@ -95,10 +97,10 @@ describe('Scénario « La fenêtre sur les écuries »', () => {
 });
 
 describe('Scénario « La fenêtre sur les écuries » — formation de début de combat', () => {
-  const scene = scenario.construire(idsDeTest).scene;
+  const scene = scenario.construire(idsDeTest, CAT).scene;
   /** Ouvre la rencontre de l'homme de main, le groupe en `partyPos` ; rend les cases des héros. */
   function formation(partyPos: { x: number; y: number; z?: number }) {
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos });
     banc.getState().lancerLeCombat('enc-homme-de-main');
@@ -124,11 +126,11 @@ describe('Scénario « La fenêtre sur les écuries » — formation de début d
 });
 
 describe('Scénario « La fenêtre sur les écuries » — l’homme de main se bat à SON étage (#2139)', () => {
-  const scene = scenario.construire(idsDeTest).scene;
+  const scene = scenario.construire(idsDeTest, CAT).scene;
 
   it('il s’approche sur le plancher de z1 et frappe un héros de l’étage', () => {
     const g = banc.getState;
-    banc.setState({ party: scenario.construire(idsDeTest).party });
+    banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
     g().lancerLaScene(scene);
     banc.setState({ partyPos: { x: 7, y: 6, z: 1 } });
     g().lancerLeCombat('enc-homme-de-main');

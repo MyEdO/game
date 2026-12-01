@@ -37,13 +37,13 @@ export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
-type Porteur = Pick<J.Heros, 'carriere' | 'espece' | 'c'>;
+type Porteur = Pick<J.Heros, 'c'>;
 /** Le gabarit d'un héros. Une arme de mêlée que sa spécialisation nomme hache (« Arme simple (Hache) ») en prend la
  *  forme, que le catalogue ne lui donne pas. */
 export function gabaritDe(h: Porteur) {
   const allure = J.allure(h);
   const tenue = (h.c.loadouts ?? []).map((l) => h.c.items?.find((i) => i.uid === l.main)).find((i) => i?.kind === 'melee');
-  return gabaritDuHeros(h.carriere, h.espece, allure.main && /^hache$/i.test(tenue?.spec ?? '') ? { ...allure, main: { ...allure.main, forme: 'hache' } } : allure, J.dieuDe(h.c), h.c.appearance?.sex);
+  return gabaritDuHeros(h.c.career, h.c.species, allure.main && /^hache$/i.test(tenue?.spec ?? '') ? { ...allure, main: { ...allure.main, forme: 'hache' } } : allure, J.dieuDe(h.c), h.c.appearance?.sex);
 }
 /** Le portrait d'un héros : le buste de sa figurine. */
 export const busteDuHeros = (h: Porteur) => buste(gabaritDe(h), 'heros');
@@ -64,7 +64,7 @@ const SIGNES_DE_VOIE: Record<string, { teinte: string; trace: string }> = {
 /** La voie de lanceur d'un héros, lisible d'un coup d'œil : son `nom` court (la spécialisation, entre parenthèses
  *  dans le libellé du Talent : « Feu », « Ulric »), son `signe`, et son `apercu` (les sorts que le noyau en joue). */
 export function voieLisible(h: Porteur): { nom: string; signe: string; apercu: Apercu } | undefined {
-  const voie = J.voieDe(h.carriere, h.c);
+  const voie = J.voieDe(h.c.career, h.c);
   if (!voie) return undefined;
   const nom = voie.nom.replace(/^[^(]*\(|\)$/g, '');
   const s = SIGNES_DE_VOIE[voie.spec];
@@ -98,13 +98,13 @@ export const sejourDe = ({ ou, reste, total }: J.Sejour) =>
  *  la marque du bâtiment sur son portrait, et son séjour (jours restants, jauge) à la place de sa vie. */
 export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean } = {}) {
   const c = h.c;
-  const role = J.roleDe(h.carriere);
+  const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
   const voie = voieLisible(h);
   const lePortrait = portraitDeHeros(h, 'grand', choisi ? 'choisi' : '', true);
   const identite: Apercu = {
-    nom: c.label, nature: [carriereDe(h), r?.nom, J.nomDEspece(h.espece)].filter(Boolean).join(' · '),
-    texte: [J.deviseDe(h.carriere), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
+    nom: c.label, nature: [carriereDe(h), r?.nom, J.nomDEspece(h.c.species)].filter(Boolean).join(' · '),
+    texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   const s = h.sejour;
   return `<button type="button" class="carte-heros${J.valide(h) ? '' : ' hors'}${s ? ' retrait' : ''}${choisi ? ' choisi' : ''}${o.meilleur ? ' meilleur' : ''}" data-a="${geste}" data-id="${c.id}"${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}${apercuDe(identite)}>
@@ -117,7 +117,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
 /** Le héros qu'un bâtiment sert, en tête de sa page : portrait, nom, rôle et carrière, et sa `mesure` (sa vie, à
  *  défaut d'une autre). */
 export function herosEnTete(h: J.Heros, taille: 'grand' | 'affiche' = 'grand', mesure = ligneDeVie(h.c)): string {
-  const role = J.roleDe(h.carriere);
+  const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
   return `<div class="heros-en-tete${J.valide(h) ? '' : ' hors'}">${portraitDeHeros(h, taille)}<div class="qui"><span class="nom-propre moyen gothique">${esc(h.c.label)}</span>
     <span class="sous-titre">${r ? `${picto(r.picto, 13, 1.8)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}</span>${mesure}</div></div>`;
@@ -131,7 +131,7 @@ export function herosEnLigne(h: J.Heros): string {
 }
 
 /** Ceux qui séjournent au bâtiment `ou` : chacun, ses jours restants et la jauge de son séjour ; un clic ouvre sa fiche. */
-export const sejours = (e: J.Etat, ou: J.LieuDeSejour): string => e.roster.flatMap((h) => (h.sejour?.ou === ou ? [
+export const sejours = (e: J.PartieDuRoguelite, ou: J.LieuDeSejour): string => e.roster.flatMap((h) => (h.sejour?.ou === ou ? [
   `<button type="button" class="sejour" data-a="heros" data-id="${h.c.id}">${portrait(busteDuHeros(h), 'heros', 'petit')}<span class="qui"><span class="nom-propre petit gothique">${esc(h.c.label)}</span>${sejourDe(h.sejour)}</span></button>`] : [])).join('');
 
 /** L'encombrement porté et sa jauge ; au-delà de la capacité, ses pénalités. LDB 61 l.35-40 */
@@ -202,7 +202,7 @@ export const etiquettesDeQualites = (qs: readonly Qualite[]) => qs.map((q) => `<
 export const apercuDeProvision = (id: string): Apercu => { const a = articleDuCatalogue(id); return { nom: a.label, nature: 'Provision', texte: a.desc }; };
 
 /** Le sac d'un héros en cases ; `utilisable` : un clic utilise l'objet (en expédition). */
-export const casesDuSac = (h: J.Heros, utilisable: boolean) => J.provisionsPortees(h).map((q) => caseObjet({
+export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boolean) => J.provisionsPortees(e, h).map((q) => caseObjet({
   icone: iconeDeProvision(q.id), nom: q.label, apercu: apercuDeProvision(q.id), compte: q.nombre,
   ...(utilisable ? { attrs: `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, refus: q.refus } : {}),
 })).join('');

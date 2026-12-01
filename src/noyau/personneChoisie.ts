@@ -34,7 +34,7 @@ export interface Personne {
 const personneDe = (c: Combatant, label: PlayerText, pos?: GridPt): Personne =>
   ({ id: c.id, label, camp: campOf(c), ...(pos ? { pos } : {}) });
 
-type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues' | 'pnjHeberge' | 'fichesDesPnj'>;
+type EtatDesPersonnes = EntreesDeLaConnaissance & Pick<EtatDeJeu, 'battle' | 'party' | 'campaignNarratif' | 'personnesVues' | 'pnjsHeberges' | 'fichesDesPnj'>;
 type Perception = (c: Combatant, enVue: boolean) => Personne | undefined;
 
 function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Perception, retenirEntite: (e: SceneEntity, enVue: boolean) => boolean): Personne[] {
@@ -59,7 +59,7 @@ function personnesRetenues(s: EtatDesPersonnes, cible: Combatant, percevoir: Per
   return retenues;
 }
 
-/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.324,327, #3045). */
+/** Les personnes que le décideur d'office peut désigner pour `cible` (VDM 10 l.324/327, #3045). */
 export function personnesCandidates(s: EtatDesPersonnes, cible: Combatant): Personne[] {
   return personnesRetenues(s, cible, (c, enVue) => personneDe(c, enVue ? nomDe(c) : t('vision.horsDeVue'), c.pos), () => true);
 }

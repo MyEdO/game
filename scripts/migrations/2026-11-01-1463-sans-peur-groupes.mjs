@@ -37,7 +37,7 @@ const FAITS = [
   { id: 'frere-loup-4', avant: sansPeur('hommes-betes'), apres: sansPeur('homme-bete') },
   // ADE I 07 l.117
   { id: 'gardechamps-4', avant: sansPeur('morts-vivants'), apres: sansPeur('mort-vivant') },
-  // LDB 08 l.3184
+  // LDB 08 l.3186
   { id: 'pilleur-de-tombes-4', avant: sansPeur('morts-vivants'), apres: sansPeur('mort-vivant') },
 ];
 

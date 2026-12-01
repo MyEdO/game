@@ -213,7 +213,7 @@ const porteur = () => actorIn(banc.getState(), 'h')!;
 const orteilsPerdus = () => porteur().traumas?.filter((t) => t.traumaId === 'orteil-ampute') ?? [];
 const plaies = () => porteur().traumas?.filter((t) => t.needsSurgery) ?? [];
 
-// LDB 18 l.121,171,180,237–239.
+// LDB 18 l.121/171/180/237-239.
 describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre', () => {
   it.each(['en combat', 'hors combat'])('Doigt sectionné %s : la perte du côté touché précède l’unique Test de plaie', (milieu) => {
     seedBattleRng(1);

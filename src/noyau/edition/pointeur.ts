@@ -5,6 +5,7 @@
  * si elle ouvre un cran d'annulation, la sélection désignée, la case tracée d'une volée) et le geste en cours, que
  * l'hôte repasse au pas suivant.
  */
+import type { IdsDesAutresScenes } from '../monde/idsDEntites';
 import type { RectDeCases } from '../../data/schemas/grammaire/valeurs';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { canonEdge, sceneMetresPerTile, type Scene, type CellSide } from '../monde/scene';
@@ -40,8 +41,8 @@ import { lieuNeuf, poiNeuf, routeLiee } from '../sceneEdit';
 
 /** Ce que l'éditeur tient autour du geste : l'outil, la couche, le pinceau, la rencontre que l'outil de rencontre
  *  complète et la fiche qu'il pose, les calques visibles, la sélection, le rectangle du terrain, le mode
- *  architecture (`null` hors de lui) avec la couche de ses arêtes, son action et son corps, et le catalogue sous lequel
- *  la pose juge sa fiche (`appliquerOutil`). */
+ *  architecture (`null` hors de lui) avec la couche de ses arêtes, son action et son corps, le catalogue sous lequel
+ *  la pose juge sa fiche (`appliquerOutil`), et les ids d'entité des autres scènes du projet, qu'une pose ne reprend pas. */
 export interface ContexteDuPointeur {
   tool: Tool;
   z: number;
@@ -53,6 +54,7 @@ export interface ContexteDuPointeur {
   terrainRect: boolean;
   architecture: { z: number; action: 'selection' | 'facade'; bodyId: string | null } | null;
   catalogue: Catalogue;
+  autres: IdsDesAutresScenes;
 }
 
 /** Un point du plan du document ouvert : la case visée et ses coordonnées fractionnaires de case. Sur la scène, le plan
@@ -124,7 +126,7 @@ export function areteVisee(ctx: ContexteDuPointeur, pt: PointDeCarte): { x: numb
   return canonEdge(p.x, p.y, side);
 }
 
-const gesteDOutil = (ctx: ContexteDuPointeur): GesteDOutil => ({ z: ctx.z, brush: ctx.brush, encId: ctx.encId, encRef: ctx.encRef });
+const gesteDOutil = (ctx: ContexteDuPointeur): GesteDOutil => ({ z: ctx.z, brush: ctx.brush, encId: ctx.encId, encRef: ctx.encRef, autres: ctx.autres });
 
 /** Un pas de pinceau à la case `p` : la gomme ouvre un cran par écriture, les autres pinceaux un seul pour le trait.
  *  Le trait trace l'emprise du pinceau des outils qui la peignent, la seule case `p` de la gomme et des cases d'une

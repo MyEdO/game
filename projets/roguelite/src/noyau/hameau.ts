@@ -1,13 +1,14 @@
 /**
  * Les actes hors combat, joués par le noyau dans une partie d'exploration : achats aux PX, niveau de carrière, objet
- * équipé ou utilisé, prière, nuit de repos, jour qui passe, repas du village.
+ * équipé ou utilisé, prière et repos.
  */
 import {
-  arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos, gesteDeLaisserPasserLeTemps, MINUTES_PER_DAY,
-  fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue, VERBE_DE_SORTIE,
-  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type Main, type Scene,
+  arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos,
+  fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue, VERBE_DE_CHOIX, VERBE_DE_SORTIE,
+  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type FlowDeScene, type Main, type QualiteDeRepos, type Scene,
 } from '../../../../src/noyau';
-import { lignesDuJournal, ouvrirEnAuto } from './partie';
+import type { PartieAuGroupe } from '../../../../src/hote/partie';
+import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
 
 /** Un geste du noyau : l'offre du noyau sur l'état de la partie au moment de la jouer, et son refus ; rien s'il n'y en
  *  a pas. */
@@ -26,51 +27,44 @@ export const gesteDePrendreLaPanoplie = (heroId: string, loadoutId: string): Ges
 export const gesteDIncanter = (lanceurId: string, spellId: string, cibleId: string): Geste => (s) => gesteDIncantation(s, lanceurId, spellId, cibleId);
 /** Le geste qui fait dormir le groupe une nuit là où il se tient (`gesteDuRepos`). LDB 18 l.296 */
 export const gesteDeDormir: Geste = (s) => gesteDuRepos(s);
-/** Le geste qui laisse passer un jour sans nuit de repos (`gesteDeLaisserPasserLeTemps`). LDB 20 */
-export const gesteDUnJour: Geste = (s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY);
 
 /** Où le groupe se tient sur la place. */
 const DEPART = { x: 2, y: 4 };
-/** La table commune du village, au contact du groupe, et son repas (`mealParty`) : le village nourrit chaque héros
- *  présent pour la journée. Valeur d'adaptation, MyEdO/game#5121. */
-const TABLE_COMMUNE = {
-  id: 'table-commune', kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x + 1, y: DEPART.y },
-  usable: { actions: [{ id: 'manger', label: 'Manger', flow: { kind: 'effet', effet: { type: 'mealParty' } }, minutes: 60 }] },
-} satisfies Scene['entities'][number];
-const REPAS = TABLE_COMMUNE.usable.actions[0];
-/** Le geste d'exploration du noyau (`gestesDExploration`) que l'entité `entite` offre seul : son action `action`, ou
- *  sans `action` sa capacité (`commercer` d'un marchand). */
-const gesteSur = (entite: string, action?: string): Geste => (s) => {
-  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === entite && (action === undefined || x.gestes[0].args[1] === action));
+/** Le geste d'exploration qu'offre le marchand `entite`. */
+const gesteSur = (entite: string): Geste => (s) => {
+  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === entite);
   return g && { geste: g.gestes[0], refus: g.refus ?? null };
 };
-/** Le geste qui fait manger le groupe à la table commune. */
-export const gesteDuRepas: Geste = gesteSur(TABLE_COMMUNE.id, REPAS.id);
-/** Une journée au village : le repas à la table commune, puis le reste du jour sans nuit de repos. LDB 18 l.337-343 */
-export const JOURNEE_AU_VILLAGE: readonly Geste[] = [gesteDuRepas, (s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY - REPAS.minutes)];
 
-/** Le Flow d'une action d'entité de lieu. */
-type FlowDAction = NonNullable<NonNullable<Scene['entities'][number]['usable']>['actions']>[number]['flow'];
-/** Ce que le lieu pose pour un geste de la bourse : ses entités, au contact du groupe, et les gestes qui s'y jouent. */
-export interface AuComptoir { entites: Scene['entities']; gestes: Geste[] }
+/** Les ops d'un Effet `ops` de scène. */
+type OpsDUnEffet = Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { type: 'ops' }>['ops'];
 
 /** Le comptoir du lieu : son action fait passer `brass` sous de cuivre par la bourse du groupe (op `money` au groupe),
  *  un gain réparti par tête, un paiement tiré des bourses seulement si le groupe le couvre (`si` `money atLeast`), tout
  *  ou rien. Valeur d'adaptation, MyEdO/game#5219. */
-export function mouvementDeBourse(brass: number): AuComptoir {
-  const effet: FlowDAction = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: true }] } };
-  const flow: FlowDAction = brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass } }, alors: effet } : effet;
-  const comptoir = {
-    id: 'comptoir', kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x - 1, y: DEPART.y },
-    usable: { actions: [{ id: 'regler', label: 'Régler', flow }] },
-  } satisfies Scene['entities'][number];
-  return { entites: [comptoir], gestes: [gesteSur(comptoir.id, 'regler')] };
+export function mouvementDeBourse(brass: number, portee?: 'compagnie'): FlowDeScene {
+  const effet: FlowDeScene = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: portee ?? true }] } };
+  return brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass }, portee }, alors: effet } : effet;
 }
+
+/** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
+export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'giveXp', amount: px } });
+
+/** Le comptoir qui pose les `ops` sur chaque héros du groupe présent (Effet `ops` au groupe). MyEdO/game#5200 */
+export const opsSurLeGroupe = (ops: OpsDUnEffet, heroId?: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: heroId ? 'heros' : 'groupe', heroId, ops } });
+
+/** Les opérations effectuées pour un membre de la compagnie au même comptoir. */
+export const opsSurUnMembre = (heroId: string, ops: OpsDUnEffet): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'heros', heroId, portee: 'compagnie', ops } });
+
+/** Le coût en trophées qu'annonce le chantier du hameau. */
+export const paiementEnTrophees = (count: number, objet: string, portee: 'groupe' | 'compagnie' = 'compagnie'): FlowDeScene => ({
+  kind: 'si', condition: { kind: 'hasItem', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined },
+  alors: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: objet }, count, portee: portee === 'compagnie' ? portee : undefined }] } },
+});
 
 /** L'échoppe du lieu, ce qu'elle vend : l'archétype du marchand (`merchants.json`), les seuls objets qu'il vend,
  *  toujours en stock (`rayon`), et la majoration de leur prix (`prixDAchat`). */
 export interface Echoppe { archetype: string; rayon: readonly string[]; majoration: number }
-const ECHOPPE = 'echoppe';
 /** Le geste de l'échoppe ouverte que `choisi` lit de sa vue (`marchandEnVue`). */
 const gesteDeLEchoppe = (choisi: (v: NonNullable<ReturnType<typeof marchandEnVue>>) => GesteFermable | undefined): Geste => (s) => {
   const v = marchandEnVue(s);
@@ -85,20 +79,28 @@ const gesteDeSortie = (fenetre: GesteDuJeu['fenetre']): Geste => (s) => {
 /** L'achat de l'objet `id` à l'échoppe `echoppe` posée dans le lieu, sans marchandage ni disponibilité : l'ouvrir
  *  (`commercer`), mettre l'objet au panier, le payer par la cotisation du groupe, puis la quitter, ce qui range l'achat
  *  chez le premier héros du groupe. Valeur d'adaptation, MyEdO/game#5219. */
-export function achatALEchoppe(echoppe: Echoppe, id: string): AuComptoir {
+export function achatALEchoppe(echoppe: Echoppe, id: string, beneficiaire?: string, ceder: readonly string[] = []): { entites: Scene['entities']; gestes: Geste[] } {
   const marchand = {
-    id: ECHOPPE, kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x, y: DEPART.y + 1 },
+    id: `echoppe-${echoppe.archetype}`, kind: 'prop', decor: { id: 'table' }, pos: { x: DEPART.x, y: DEPART.y + 1 },
     merchant: {
       archetype: { id: echoppe.archetype }, settlement: 'village', rayon: [...echoppe.rayon], buyMarkup: echoppe.majoration,
-      marketMode: 'sans-disponibilite', tenirComptes: false,
+      marketMode: 'sans-disponibilite', tenirComptes: false, portee: 'compagnie', resaleRate: 0, restockDays: 0,
     },
   } satisfies Scene['entities'][number];
   return {
     entites: [marchand],
     gestes: [
-      gesteSur(ECHOPPE),
+      gesteSur(marchand.id),
       gesteDeLEchoppe((v) => v.etal.flatMap((f) => f.articles).find((a) => a.id === id)?.ajouter),
       gesteDeLEchoppe((v) => v.panier.payer),
+      ...(!beneficiaire ? [] : [(s: Jeu): ReturnType<Geste> => {
+        const achat = s.merchant?.pendingDistribution?.[0];
+        return achat ? { geste: { verbe: VERBE_DE_CHOIX, args: ['marchand', 'repartition', achat.uid, beneficiaire] }, refus: null } : null;
+      }]),
+      ...ceder.map((uid): Geste => (s) => s.merchant?.pendingDistribution?.length
+        ? { geste: { verbe: VERBE_DE_CHOIX, args: ['marchand', 'ajouterALaVente', uid] }, refus: null } : null),
+      ...(!ceder.length ? [] : [gesteDeLEchoppe((v) => v.vente.total.gold || v.vente.total.silver || v.vente.total.brass
+        || v.vente.heros.some((h) => h.possessions.some((o) => o.auLot)) ? v.vente.vendre : undefined)]),
       gesteDeSortie('marchand'),
     ],
   };
@@ -110,33 +112,78 @@ export interface IssueAuHameau { groupe: Combatant[]; journal: string[] }
 export interface Place { label: string; rest?: Scene['rest']; entites?: Scene['entities'] }
 /** Le hameau, la place dégagée. */
 export const HAMEAU: Place = { label: 'Grisefosse' };
-/** Le hameau, la table commune mise : où le héros passe ses jours hors séjour (`JOURNEE_AU_VILLAGE`). */
-export const VILLAGE: Place = { ...HAMEAU, entites: [TABLE_COMMUNE] };
 
-/** Joue `gestes` sur le `groupe` dans une partie du noyau ouverte hors combat sur la `place` (dégagée, en
- *  exploration) : achats aux PX, changement de niveau de carrière, objet utilisé, prière ou sort lancé, nuit de repos,
- *  jour qui passe. Une offre refusée ne se joue pas : son refus va au journal. Rend le groupe tel que le noyau le
- *  laisse, et les lignes que son journal a écrites. */
-export function auHameau(groupe: readonly Combatant[], gestes: readonly Geste[], graine: number, place: Place = HAMEAU): IssueAuHameau {
+const SOURCE_DES_OFFRES = { book: 'livre-de-base', page: 302 };
+export const ID_DE_L_AUBERGE = 'grisefosse-auberge';
+export const ID_DE_L_HOSPICE = 'grisefosse-hospice';
+
+/** LDB 66 l.12-16 ; LDB 18 l.296, l.337-343 ; MyEdO/game#5251 */
+export const reposDeLAuberge = (quality: QualiteDeRepos): NonNullable<Scene['rest']> => ({
+  auberge: true, quality,
+  offres: [
+    { id: 'chambre', prix: { brass: 0 }, source: SOURCE_DES_OFFRES },
+    { id: 'repas', prix: { brass: 0 }, source: SOURCE_DES_OFFRES },
+  ],
+});
+
+export const sceneDeLAuberge = (qualite: QualiteDeRepos): Scene =>
+  sceneDeLaPlace(ID_DE_L_AUBERGE, { label: 'Auberge', rest: reposDeLAuberge(qualite) });
+
+/** LDB 09 l.265 ; MyEdO/game#5121 */
+export function sceneDeLHospice(guerison: number): Scene {
+  return sceneDeLaPlace(ID_DE_L_HOSPICE, {
+    label: 'Hospice',
+    rest: { maison: true },
+    entites: [{
+      kind: 'personnage', id: 'soeur-de-shallya', pos: { x: 4, y: 4 }, veilleLesMalades: true,
+      statblock: { type: 'statblock', label: 'Sœur de Shallya', char: {}, skills: [{ id: 'guerison', value: guerison }] },
+    }],
+  });
+}
+
+/** La scène que le lieu du hameau met au registre. */
+export function sceneDeLaPlace(id: string, place: Place): Scene {
+  const scene = arena({ id, label: place.label, w: 8, h: 8, heroStart: DEPART });
+  return { ...scene, ...(place.rest ? { rest: place.rest } : {}), ...(place.entites ? { entities: [...scene.entities, ...structuredClone(place.entites)] } : {}) };
+}
+
+/** Joue les gestes de la place dans la partie que le roguelite garde. */
+export function agirAuHameau(o: PartieAuGroupe, gestes: readonly Geste[], place?: Place): IssueAuHameau {
   const journal: string[] = [];
-  const place0 = arena({ id: 'hameau', label: place.label, w: 8, h: 8, heroStart: DEPART });
-  const scene = { ...place0, ...(place.rest ? { rest: place.rest } : {}), ...(place.entites ? { entities: [...place0.entities, ...structuredClone(place.entites)] } : {}) };
-  const { partie, envoyer, pomper, jouerDansLaFenetre } = ouvrirEnAuto(
-    graine,
-    () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }),
-    (r) => { journal.push(...lignesDuJournal(r)); },
-  );
+  const ecouter = releverLeHameau(journal);
+  const pilote = place
+    ? entrerEnAuto(o, { scene: sceneDeLaPlace(o.partie.etat().forgerUnId('scene'), place) }, ecouter)
+    : piloterLaPartie(o, ecouter);
+  return jouerAuHameau(pilote, gestes, journal);
+}
+
+/** Joue un flux du comptoir dans la scène d'exploration où le groupe se tient. */
+export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: string): IssueAuHameau {
+  const journal: string[] = [];
+  const { partie, recevoir, pomper, jouerDansLaFenetre } = piloterLaPartie(o, releverLeHameau(journal));
+  pomper();
+  const resultat = partie.jouerLeFlowDeScene({ flow, label });
+  recevoir(resultat);
+  if (resultat.refus) journal.push(resultat.refus);
+  else {
+    pomper();
+    fermerLeBilan(partie.etat, jouerDansLaFenetre, pomper);
+  }
+  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal };
+}
+
+export const releverLeHameau = (journal: string[]) => (r: Resultat): void => { journal.push(...lignesDuJournal(r)); };
+
+export function jouerAuHameau({ partie, envoyer, pomper, jouerDansLaFenetre }: PartieEnAuto, gestes: readonly Geste[], journal: string[]): IssueAuHameau {
   pomper();
   for (const g of gestes) {
-    const offre = g(partie.etat() as Jeu);
+    const offre = g(partie.etat());
     if (offre?.refus) journal.push(offre.refus);
     else if (offre) envoyer(offre.geste.verbe, offre.geste.args);
     pomper();
-    fermerLeBilan(() => partie.etat() as Jeu, jouerDansLaFenetre, pomper);
+    fermerLeBilan(partie.etat, jouerDansLaFenetre, pomper);
   }
-  const rendu = partie.etat().party.map((c) => structuredClone(c));
-  partie.fermer();
-  return { groupe: rendu, journal };
+  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal };
 }
 
 /** Plafond des bilans de cascade que `fermerLeBilan` ferme à la suite. */

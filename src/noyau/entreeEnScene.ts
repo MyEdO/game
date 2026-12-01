@@ -47,18 +47,18 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const start = scene.entities.find((e) => e.kind === 'heroStart');
       const pos = startOf(scene) ?? findFreeTile(scene);
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
-      // conserve QUE l'écran, le groupe (posé par `fixerLeGroupe`), sa taille engagée (`tailleDuGroupe`), le format du contenu (`formatDuContenu`) et ses compagnies, les compteurs de la partie (ids du monde
+      // conserve QUE l'écran, le groupe (posé par `fixerLeGroupe`), sa taille engagée (`tailleDuGroupe`), le format du contenu (`formatDuContenu`), la succession d'un patron (`successionDuPatron`) et ses compagnies, les compteurs de la partie (ids du monde
       // `prochainId`, #2907 ; `lignesAuJournal` et `combatsOuverts`, #3009) et la SESSION COOP (net : héberger une partie
       // PUIS la lancer ne doit pas dissoudre le salon — Jalon 7). L'interface se remet chez son hôte, à
       // l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
-      const { screen, party, tailleDuGroupe, formatDuContenu, compagnies, compagnieDuGroupe, net, prochainId, lignesAuJournal, combatsOuverts } = get();
+      const { screen, party, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe, net, prochainId, lignesAuJournal, combatsOuverts } = get();
       const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const neuf = etatInitialDuJeu();
       set({
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
-        screen, party, tailleDuGroupe, formatDuContenu, compagnies, compagnieDuGroupe, net, prochainId, combatsOuverts,
+        screen, party, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe, net, prochainId, combatsOuverts,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),
         mode: 'exploration',
@@ -179,6 +179,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
     entrerDansLaScene: (scene, combat) => {
       registerScene(scene);
       get().quitterLaScene(scene.id);
+      set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);
     },
   } satisfies FabriqueDuNoyau;

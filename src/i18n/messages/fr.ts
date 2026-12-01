@@ -415,6 +415,7 @@ export const fr = {
   'valeur.activite.repos': 'Repos',
   'valeur.viser.aucun': 'Aucune visée',
   'valeur.payeur.groupe': 'Le groupe, par cotisation',
+  'valeur.payeur.compagnie': 'La compagnie, par cotisation',
   'valeur.achat': 'L’achat',
   'valeur.vente': 'La vente',
   'valeur.porteur': '{nom} · {libre}/{capacite} Enc libres',
@@ -2614,6 +2615,7 @@ export const fr = {
   'mf.marcheRefuse': 'Vous refusez le marché ; le marchand ne marchandera plus (ni achat ni vente) jusqu’à son prochain réassort.',
   'mf.bourseInsuffisante': 'Bourse insuffisante pour {label}.',
   'mf.fourchetteDEstimation': '{min} – {max}',
+  'mf.repartitionSansMembre': 'Aucun membre de la compagnie ne peut recevoir vos achats.',
   'mf.bourseInsuffisantePourLePanier': 'Bourse insuffisante pour payer le panier.',
   'mf.bourseDuPayeurInsuffisante': 'La bourse de {name} ne couvre pas le panier ({cost}).',
   'mf.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
@@ -3044,6 +3046,7 @@ export const fr = {
   'eff.expoFroidTitre': 'Exposition au froid',
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
+  'eff.porteeCompagnieImmediate': 'Un effet sur la compagnie reçoit seulement des opérations immédiates sur ses membres.',
   'eff.opDuNavireHorsNavire': "Effet à « on: {on} » : {ops} ne vise que le navire (« on: navire »).",
   'eff.attaquesSubiesSansCibleUnique': "Effet à « on: {on} » : attaquesSubies vise une cible unique (« on: hero » ou « on: membreAuHasard »).",
   'eff.attaquesSubiesSeuleDansSaFeuille': "Effet à « on: {on} » : attaquesSubies est seule dans sa feuille (ops : {ops}) ; ce qui la suit s'écrit en Effet suivant.",
@@ -3142,7 +3145,6 @@ export const fr = {
   'store.shipTack': '{ship} vire de bord — nouveau cap : {dir}.',
   'store.avancerLeNavire': '{ship} avance de {n} case{s} (cap {dir}).',
   'store.saveInBattle': 'Impossible de sauvegarder en plein combat.',
-  'store.saveIncantation': 'Impossible de sauvegarder pendant l’incantation d’un personnage de la scène.',
   'store.saveInvite': 'Seul l’hôte de la partie sauvegarde.',
   'store.saveOk': 'Partie sauvegardée (emplacement {slot}).',
   'store.saveKo': 'Sauvegarde impossible (stockage indisponible ou plein).',
@@ -4193,6 +4195,13 @@ export const fr = {
   'reserve.lieuPayant': '{lieu} fait payer ce qu’il sert, et personne n’y règle la note d’un membre de la réserve.',
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
   'pf.horsDuGroupe': 'Ce héros n’est pas engagé au groupe.',
+  'site.refus.rangeeInconnue': 'La table des sites n’a pas de rangée « {id} ».',
+  'site.refus.modificateur': 'Le modificateur du dé du site est un nombre entier, positif ou nul.',
+  'site.refus.horsSite': 'Le groupe ne se tient sur aucun site.',
+  'site.refus.fouilleAbsente': 'La rangée {rangee} n’offre pas cette fouille.',
+  'site.refus.horsPiste': 'Cette fouille n’est offerte qu’au groupe entré sur la piste d’une autre expédition.',
+  'site.refus.close': 'Cette fouille a déjà livré sa trouvaille.',
+  'site.refus.horsDEtat': '{name} n’est pas en état de fouiller.',
   'pf.horsDUneReserve': 'Ce héros n’est dans aucune réserve : mettez-le d’abord en réserve.',
   'pf.dejaDeLaCompagnie': 'Ce héros est déjà dans cette compagnie.',
   'pf.hommeDeMain.lie': 'Ce héros est lié à un patron ou à des hommes de main, qui restent dans sa compagnie : déliez-les d’abord.',
@@ -4200,6 +4209,7 @@ export const fr = {
   'pf.hommeDeMain.sansPatron': 'Ce héros n’a pas de patron.',
   'pf.hommeDeMain.soiMeme': 'Un héros ne peut pas être son propre patron.',
   'pf.hommeDeMain.dejaCePatron': 'Ce héros a déjà ce patron.',
+  'pf.hommeDeMain.patronMort': 'Ce patron est mort.',
   'pf.hommeDeMain.patronLie': 'Ce patron est lui-même l’homme de main d’un autre héros.',
   'pf.hommeDeMain.aDesHommesDeMain': 'Ce héros a lui-même des hommes de main.',
   'pf.hommeDeMain.autreCompagnie': 'Ce patron est dans une autre compagnie.',
@@ -4461,7 +4471,7 @@ export const fr = {
   'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
 
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.25/31/33). Le
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
   // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
   'money.gold': "{n} couronne{s} d'or",
   'money.silver': "{n} pistole{s} d'argent",
@@ -4482,8 +4492,8 @@ export const fr = {
   'structCrit.fragCollapse': ' — Effondrement !',
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
 
-  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`, NADJ 16
-  // l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
+  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
+  // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
   'tavern.issueWon': 'gagné',
   'tavern.issueLost': 'perdu',
   'tavern.issueTie': 'égalité',
@@ -4523,8 +4533,8 @@ export const fr = {
   'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
   'trv.fatigue': '{name} termine la journée fourbu sous sa charge : +{n} Exténué (Encombrement).',
 
-  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`, LDB 07
-  // l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
+  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
+  // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
   'adv.notEnoughXp': 'PX insuffisants',
   'adv.talentMax': 'Maxi du Talent atteint',
   'adv.unknownSkill': 'Compétence inconnue',
@@ -5847,6 +5857,8 @@ export const fr = {
   'codex.fiche.carrieresAleatoires': 'Carrières aléatoires (table)',
   'codex.fiche.especesAleatoires': 'Races aléatoires (table)',
   'codex.fiche.cargaisonsAleatoires': 'Cargaisons aléatoires (table)',
+  'codex.fiche.citesTemples': 'Cités-temples (table)',
+  'codex.fiche.fouilles': 'Fouilles',
   'codex.fiche.mutationNature': 'Corps ou esprit de la mutation (table)',
   'codex.fiche.reglesOptionnelles': 'Règles optionnelles',
   'codex.fiche.ref': 'Réf',

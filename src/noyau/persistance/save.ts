@@ -61,6 +61,7 @@ const HORS_SAVE = {
   cadenceHote: 'cadence de table reçue dans la session coop',
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  successionDuPatron: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -159,13 +160,26 @@ const lieuDuMembreSchema = z.strictObject({
   depuis: z.number(),
 });
 
+const sejourDeLaReserveSchema = lieuDuMembreSchema.extend({ jusqua: z.number() })
+  .refine(({ depuis, jusqua }) => depuis < jusqua);
+
+const lieuxDuMembreSchema = z.object({
+  lieu: lieuDuMembreSchema.nullable(),
+  sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
+}).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
+  (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
+ *  (`parseSceneDeProjet`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), ou une entité qu'une
  *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
-  const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
-  if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
+  const membres = (data.compagnies ?? []).flatMap((c) => c.reserve);
+  for (const membre of membres) {
+    const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
+    if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
+      || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)) return true;
+  }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
@@ -183,16 +197,18 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 }
 
 /** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
- *  les réserves de ses compagnies (MyEdO/game#5251) et par les fiches gardées des PNJ de scène (#2333), élagués de ce
- *  que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
+ *  les réserves de ses compagnies (MyEdO/game#5251), par les fiches gardées des PNJ de scène (#2333) et par les PNJ
+ *  hébergés (#5350), élagués de ce que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à
+ *  nommer au joueur. */
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
   const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
   const fichesDesPnj = Array.isArray(save.data.fichesDesPnj) ? save.data.fichesDesPnj : [];
+  const pnjsHeberges = Array.isArray(save.data.pnjsHeberges) ? save.data.pnjsHeberges : [];
   const { regles, porteurs, retraits } = elaguerLePersiste({
     regles: save.rules ?? {},
-    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche)],
+    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche), ...pnjsHeberges.map((h) => h.fiche)],
   });
   const restants = porteurs.slice((party ?? []).length);
   const elaguees = compagnies?.map((c) => {
@@ -200,6 +216,7 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
     return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
   });
   const fichesElaguees = fichesDesPnj.map((g, i) => ({ ...g, fiche: restants[i] }));
+  const hebergesElagues = pnjsHeberges.map((h, i) => ({ ...h, fiche: restants[fichesDesPnj.length + i] }));
   return {
     save: {
       ...save,
@@ -209,6 +226,7 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
         ...(party ? { party: porteurs.slice(0, party.length) } : {}),
         ...(elaguees ? { compagnies: elaguees } : {}),
         fichesDesPnj: fichesElaguees,
+        pnjsHeberges: hebergesElagues,
       },
     },
     retraits,
@@ -298,21 +316,19 @@ function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVe
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, pendant l'incantation d'un PNJ de scène (`pnjHeberge`), dont
- *  la fiche hébergée ne se sauvegarde pas, ou demandée par un autre siège que celui de l'hôte (0, `NetState`), chez
- *  qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'incantation' | 'invite';
+ *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
+ *  `NetState`), chez qui la save vit. */
+export type RefusDeSauvegarde = 'combat' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
-  if (etat.pnjHeberge) return 'incantation';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

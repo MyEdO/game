@@ -47,8 +47,8 @@ describe('Activités d’interlude (LDB 23)', () => {
 
   it('Revenus : modale → jet → Appliquer crédite revenueBrass (crédit DIFFÉRÉ, LDB 23 l.191) et consomme l’Activité', () => {
     // RAW : « Sur un succès, vous gagnez l'argent indiqué » (LDB 08 l.110) ; l'argent « vous est
-    // seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure » (LDB 23
-    // l.191) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.193).
+    // seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure »
+    // (LDB 23 l.191) → jamais dans `money`, seulement `revenueBrass`. Revenus maintient le Statut (l.193).
     // Neutralise un éventuel blocage d'événement pour CE test (on teste le flux, pas l'événement).
     const itl = banc.getState().interlude!;
     itl.perHero[hero().id] = { ...st(), fx: undefined, left: 2 };

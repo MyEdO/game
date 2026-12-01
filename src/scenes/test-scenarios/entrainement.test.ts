@@ -2,7 +2,10 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { scenario } from './entrainement';
 import { layerTiles } from '../../noyau/monde/scene';
-const scenarioConstruit = scenario.construire(idsDeTest);
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * Verrouille la Scene PRODUITE par `buildScene` dans `entrainement.ts` : dimensions, terrain 'sol' plein
@@ -53,7 +56,7 @@ describe('entrainement — Scene produite par buildScene', () => {
     expect(s.encounters).toHaveLength(1);
     const enc = s.encounters[0];
     expect(enc.id).toBe('enc-entrainement');
-    expect(enc.members!.map((m) => m.entityId)).toEqual([
+    expect(enc.members!.map((m) => m.entityId.id)).toEqual([
       'enemy-enc-entrainement-0',
       'enemy-enc-entrainement-1',
       'enemy-enc-entrainement-2',
@@ -74,7 +77,7 @@ describe('entrainement — Scene produite par buildScene', () => {
     expect(ent(4)).toMatchObject({ creature: { id: 'gobelin' }, pos: { x: 16, y: 9 } });
     // cheval : monture alliée
     expect(ent(5)).toMatchObject({ creature: { id: 'cheval-de-monte' }, pos: { x: 5, y: 10 } });
-    const chevalMember = enc.members!.find((m) => m.entityId === 'enemy-enc-entrainement-5');
+    const chevalMember = enc.members!.find((m) => m.entityId.id === 'enemy-enc-entrainement-5');
     expect(chevalMember?.mount).toBe(true);
     expect(chevalMember?.side).toBe('allie');
   });

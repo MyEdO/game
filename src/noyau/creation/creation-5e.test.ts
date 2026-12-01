@@ -4,7 +4,7 @@
  * plafond, héros construit. CRB 005-016
  */
 import { describe, it, expect } from 'vitest';
-import { setRule, resetRule } from '../../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { fortuneMax } from '../../engine/talentEffects';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
@@ -22,9 +22,9 @@ import { fillDraftDefaults } from './defauts';
 
 /** Un brouillon ouvert sous la règle `creation-5e`. */
 const brouillon5e = (seed: number): CreatorDraft => {
-  setRule('creation-5e', true);
+  reglerLaPartie('creation-5e', true);
   const d = newDraft(seed);
-  resetRule('creation-5e');
+  retablirLaPartie('creation-5e');
   return d;
 };
 /** Graine dont le premier tirage d'espèce donne l'Humain et le premier jet de carrière le Garde. */
@@ -75,12 +75,12 @@ describe('premiers tirages gardés', () => {
   });
 
   it('règle carrieres-crb : la Carrière du CRB prise à la place de la jumelle tirée garde le gain du jet (CRB 013 l.9-11)', () => {
-    setRule('carrieres-crb', true);
+    reglerLaPartie('carrieres-crb', true);
     const d = withCareer(tire(GARDE), 'garde-5e');
     expect(gainDeCarriere(d)).toEqual({ dotations: 2 });
     expect(ohFickleFate(rollDraftChars(d))).toBe(1);
     expect(gainDeCarriere(withCareer(d, 'soldat-5e'))).toEqual({});
-    resetRule('carrieres-crb');
+    retablirLaPartie('carrieres-crb');
   });
 
   it('Oh Fickle Fate : +1 Destin quand espèce, carrière et caractéristiques gardent leur premier tirage, méthode A seule (CRB 016 l.69 ; CRB 014 l.5)', () => {

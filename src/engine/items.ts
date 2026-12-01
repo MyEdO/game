@@ -70,10 +70,13 @@ import {
 export type { TrappingResolver } from '../data/apparencesObjets';
 import type { TrappingResolver } from '../data/apparencesObjets';
 import type { EntityAppearance } from './authoringAppearance';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { craftEncDelta } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
@@ -287,7 +290,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.753-757) — propagée vers `Weapon.sizeFor`. */
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée vers `Weapon.sizeFor`. */
   sizeFor?: import('./size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
@@ -603,13 +606,14 @@ export function itemFromGive(give: DonDObjet, idNeuf: FabriqueDId, source?: Effe
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[] };
+type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
 function gabaritDuDon(give: DonDObjet, source: EffectSource | undefined, resolveTrapping: TrappingResolver, contexte?: ContexteDeNaissanceDObjet): GabaritDObjet {
   const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.price) it.price = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
   return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence);
 }
@@ -644,7 +648,7 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label);
 }
 
-/** Limite d'Encombrement = (Bonus de Force + Bonus d'Endurance) × facteur (ogre ADE II 2 l.755 :
+/** Limite d'Encombrement = (Bonus de Force + Bonus d'Endurance) × facteur (ogre ADE II 2 l.751 :
  *  ×2), +2 par niveau de Costaud (LDB ; talent Costaud : « Augmentez les Points d'Encombrement … de
  *  votre niveau × 2 » — le bonus de Costaud n'est PAS multiplié, il s'ajoute après). Le facteur JAMAIS
  *  cumulatif : le PLUS GRAND des Traits raciaux porteurs l'emporte (`traitEncumbranceFactor`, Ogre). */
@@ -662,7 +666,7 @@ export function maxEncumbrance(c: Combatant): number {
 export function itemsEncumbrance(items: readonly GabaritDObjet[]): number {
   return (items ?? []).reduce((s, i) => {
     if (i.inside) return s; // rangé dans un contenant → absorbé par lui (LDB 64 l.5), ne compte pas
-    // Pas de doublement d'Enc à l'exécution (ADE II 2 l.755 : « la version ogre… vaut deux fois
+    // Pas de doublement d'Enc à l'exécution (ADE II 2 l.751 : « la version ogre… vaut deux fois
     // l'Encombrement classique »). Vérifié valeur par valeur contre les tables l.609-654 : le
     // catalogue ogre (`massue-ogre`, `grande-massue-ogre`, `pistolet-ogre`, `pansiere-ogre`…) est
     // DÉJÀ saisi à son Enc final (l.604 : « les points d'Encombrement n'ont donc pas besoin d'être
@@ -747,14 +751,12 @@ export function isOffHandEligible(it: ItemInstance): boolean {
   return hasQuality(it, 'pistolet'); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
 }
 
-/** Couche de PORT d'une pièce d'armure (LDB 63) : le « Cuir souple » « peut être porté sans pénalité
- *  sous n'importe quelle autre Armure » (l.60) ; une armure Flexible « peut être portée sous une
- *  couche d'armure non Flexible » (l.74) ; le reste forme la couche extérieure rigide.
- *  Une seule pièce par couche et par localisation. */
 export type ArmourLayer = 'souple' | 'flexible' | 'rigide';
-export function armourLayer(it: QualityCarrier): ArmourLayer {
-  if (it.subType === 'cuir-souple') return 'souple'; // type d'armure « Cuir souple » (id)
-  if (hasQuality(it, 'flexible')) return 'flexible';
+
+/** LDB 63 l.60, l.74 */
+export function armourLayer(it: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): ArmourLayer {
+  if (it.subType === 'cuir-souple') return 'souple';
+  if (hasQuality(it, 'flexible', cat)) return 'flexible';
   return 'rigide';
 }
 
@@ -994,7 +996,7 @@ export function rederiverLArmeTenue(c: Combatant, weapon: Weapon): void {
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274–276 */
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
 export function lacherLArme(c: Combatant, weapon: Weapon): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
@@ -1129,7 +1131,7 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
   ajustements?: TraitInstance['profilDArme'];
 };
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte): Weapon {
   if (!profil) return arme;
   const { damage, range, traitsConferes, ajustements } = profil;
@@ -1272,6 +1274,7 @@ export function recomputeLoadout(c: Combatant): void {
     if (dw) weapons.push({
       hand: 'main',
       ...appliquerProfilDuTrait(dw, profilDe(i)),
+      ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
       ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
@@ -1573,16 +1576,17 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
   return emplacementDe(items.filter(isCapeItem));
 }
 
-/**
- * PA portés par localisation : somme, par couche (`armourLayer`), de la meilleure pièce équipée.
- * LDB 63 l.60, l.74 ; #4820. `exclude` retire des pièces du calcul (`ignoredArmourAP`).
- */
-export function wornArmourPoints<I extends GabaritDObjet>(items: readonly I[], exclude?: (it: I) => boolean): ArmourPoints {
+/** LDB 63 l.60, l.74 ; #4820 */
+export function wornArmourPoints<I extends GabaritDObjet>(
+  items: readonly I[],
+  exclude?: (it: I) => boolean,
+  cat: Catalogue = catalogueDuProcessus(),
+): ArmourPoints {
   const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     if (exclude?.(it)) continue;
-    const couche = couches[armourLayer(it)];
+    const couche = couches[armourLayer(it, cat)];
     for (const l of it.locs) couche[l] = Math.max(couche[l], paNette(it, l));
   }
   const armour = emptyArmour();
@@ -1667,7 +1671,7 @@ function userLArmurePlate(c: Combatant, loc: HitLocation): boolean {
   return true;
 }
 
-/** LDB 63 l.19–21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
+/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
 function userLArmureSansPiece(c: Combatant, loc: HitLocation): boolean {
   const derivee = armureDerivee(c);
   if (derivee && userLePADeMutation(c, loc, 'deviable')) {
@@ -1775,14 +1779,21 @@ export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], 
 }
 
 function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
-  const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
+  const comptes = refs.filter(estDotationDObjet).map((dotation) => ({
+    dotation,
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
+  }));
+  return comptes.map(({ dotation: { id, spec, qualities, valeur }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }) },
+    ...compte,
+    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
+  }));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Extract<TrappingRef, { id: string; type?: never }>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
   n?: number;
   valeur?: Money;
 }

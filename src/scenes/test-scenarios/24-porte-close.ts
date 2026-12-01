@@ -2,13 +2,14 @@ import { tousLesHerosDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import { toggleDoorIn, type Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « La porte close » (#2898) : un réduit fermé par une porte FERMÉE, en exploration. Le geste démontré est
  * l'ouverture de la porte par le groupe (`actionnerLaPorte`), puis le passage. Prose de FIXTURE (test-scenario dev,
  * pas du contenu de campagne livré).
  */
-const construire = (): Scene => toggleDoorIn(buildScene({
+const construire = (cat: Catalogue): Scene => toggleDoorIn(buildScene({
   id: 'test-porte-close',
   label: 'La porte close',
   desc: 'Arène de test.',
@@ -24,7 +25,7 @@ const construire = (): Scene => toggleDoorIn(buildScene({
   ],
   zoneMap: { z0: ['...AAA', '...AAA', '...AAA'].join('\n') },
   zoneLegend: { A: { id: 'reduit', label: 'Réduit', presentation: 'interior' } },
-}), 2, 1, 'E');
+}, cat), 2, 1, 'E');
 
 export const scenario: TestScenario = {
   id: 'porte-close',
@@ -34,5 +35,5 @@ export const scenario: TestScenario = {
   title: 'La porte close',
   tests: 'Ouverture d’une porte FERMÉE en exploration (`actionnerLaPorte`), puis le passage du groupe : la porte s’ouvre au geste, le pas la franchit.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construire() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construire(cat) }),
 };

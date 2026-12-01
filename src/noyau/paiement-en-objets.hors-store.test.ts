@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene } from './monde/scene';
 import { applyEffects } from './combatEffects';
@@ -14,6 +14,8 @@ import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyNarratif } from './monde/campaignNarratif';
+
+const CAT = catalogueDuBanc();
 
 const TROPHEE = 'trophee';
 
@@ -58,7 +60,7 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   });
 
   it('un objet de campagne se nomme par la campagne dans la ligne du journal', () => {
-    set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' })] } });
+    set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' }, CAT)] } });
     const journal = capterLeJournal(banc);
     applyEffects(get, set, [payer(1, 'cle-du-hameau')]);
     expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 1, item: 'Clé du hameau', stock: 0 }));
@@ -67,6 +69,19 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   it('la Condition `hasItem` compte les unités qu’un paiement prélève, paquet compris', () => {
     expect(evalCondition({ kind: 'hasItem', objet: { id: TROPHEE }, count: 6 }, condCtx(get))).toBe(true);
     expect(evalCondition({ kind: 'hasItem', objet: { id: TROPHEE }, count: 7 }, condCtx(get))).toBe(false);
+  });
+
+  it('l’objet détenu en réserve compte pour la même portée que le paiement', () => {
+    get().creerLaCompagnie('Bande');
+    const id = get().party[2].id;
+    get().mettreEnReserve(id);
+    expect(get().party).toHaveLength(2);
+    const check = { kind: 'hasItem', objet: { id: TROPHEE }, count: 5 } as const;
+    expect(evalCondition(check, condCtx(get))).toBe(false);
+    expect(evalCondition({ ...check, portee: 'compagnie' }, condCtx(get))).toBe(true);
+    applyEffects(get, set, [{ type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 5, portee: 'compagnie' }] }]);
+    expect(stocks()).toEqual([0, 0]);
+    expect(unitesDuTrapping(get().compagnies[0].reserve.map((m) => m.heros), TROPHEE)).toBe(1);
   });
 
   it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {

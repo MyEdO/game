@@ -719,6 +719,12 @@ static func relief_au_facteur(relief: float, facteur: float) -> float:
 	return relief * facteur
 
 
+## La luminosité qui ramène à 1 une image de luminance moyenne `luminance` (`TexturesDeMatiere.neutre_de`) ; 1 pour une
+## image toute noire, qu'aucune luminosité ne relève.
+static func luminosite_de_neutralite(luminance: float) -> float:
+	return 1.0 / luminance if luminance > 0.0 else 1.0
+
+
 ## L'échelle de l'orbite qui cadre un corps de sommet `sommet` comme elle cadre, à l'échelle 1, le corps neutre de sommet
 ## `sommet_neutre`.
 static func echelle_de_cadrage(sommet: float, sommet_neutre: float) -> float:

@@ -717,11 +717,7 @@ Utilisés par les chasseurs ogres pourchassant les grandes bêtes des Montagnes 
 
 ### **Lance-harpon**
 
-Utilisé pour chasser des proies, le lance-harpon tire une énorme flèche de la taille d'une lance, attachée à une longue corde. Il n'est pas doté d'un mécanisme permettant de ramener la corde automatiquement, l'ogre doit donc saisir la corde et tirer sa proie à la main. Le lance-harpon peut être utilisé avec les
-
-
-
-Compétences Projectiles (Arbalète) ou Projectiles (Entraves) sans pénalité. Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante.
+Utilisé pour chasser des proies, le lance-harpon tire une énorme flèche de la taille d'une lance, attachée à une longue corde. Il n'est pas doté d'un mécanisme permettant de ramener la corde automatiquement, l'ogre doit donc saisir la corde et tirer sa proie à la main. Le lance-harpon peut être utilisé avec les Compétences Projectiles (Arbalète) ou Projectiles (Entraves) sans pénalité. Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante.
 
 #### **Massues ogres**
 
@@ -920,7 +916,7 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 ## **Évolution de Carrière**
 
-h **Chair fraîche — Bronze 3**
+#### h **Chair fraîche — Bronze 3**
 
 **Compétences :** Athlétisme, Calme, *Corps à corps (Base)*, Esquive, Intimidation, Langue (Bataille), Pari, Résistance, Résistance à l'alcool, Survie en extérieur
 
@@ -1008,7 +1004,7 @@ Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout �
 
 ## **Évolution de Carrière**
 
-h **Faiseur de bouillie — Bronze 3**
+#### h **Faiseur de bouillie — Bronze 3**
 
 **Compétences :** Corps à corps (Base), Escalade, Intimidation, Langue (Magick), *Métier (Boucher)*, Prière, Ragot, Résistance, Résistance à l'alcool, Survie en extérieur
 

@@ -9,7 +9,7 @@ import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import { cliquerSurLeCombattant } from './combatOrParty';
@@ -50,7 +50,7 @@ describe('Câblage — « Puissance totale » VDM : +dizaines au DR, donc des pa
   });
 
   it('option ON : le lancer 44 porte le DR à 12 → 4 DR dépensables sur la Durée (`VDM 02 l.196`)', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     openCast();
     banc.getState().jetRegler('incantation', 'surincantationDuree', 5); // refusé : surplus épuisé
     expect(banc.getState().pendingCast!.overcast).toBeUndefined();
@@ -59,7 +59,7 @@ describe('Câblage — « Puissance totale » VDM : +dizaines au DR, donc des pa
   });
 
   it('option ON, effet Critique AUTRE que « Puissance totale » : DR 8 = NI 8, aucun pas', () => {
-    setRule(RULE, true);
+    reglerLaPartie(RULE, true);
     openCast();
     banc.getState().jetRegler('incantation', 'effetCritique', 'ineluctable');
     banc.getState().jetRegler('incantation', 'surincantationDuree', 1);

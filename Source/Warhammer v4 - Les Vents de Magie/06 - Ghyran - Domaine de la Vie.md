@@ -66,7 +66,7 @@ Les Sorciers de Jade sont plus appréciés dans les villages de l'Empire que n'i
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Apprenti Druide – Bronze 3**
+#### h **Apprenti Druide – Bronze 3**
 
 **Compétences :** Corps à corps (Arme d'hast), Corps à corps (Base), Emprise sur les animaux, Esquive, Focalisation (*Ghyran*), Intuition, *Langue (Magick)*, Perception, Savoir (Magie), Survie en extérieur
 

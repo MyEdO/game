@@ -2905,5 +2905,173 @@
       "page": 134,
       "note": "MDG 15 « ACTIVITÉS EN MER »"
     }
+  },
+  {
+    "id": "type-de-cite-temple-decouverte",
+    "type": "regles",
+    "label": "Type de cité-temple découverte",
+    "descRef": {
+      "book": "lustria",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-difference-between-defences-and-consequences",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e680c82c8699d181"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 207,
+      "note": "Lustria 84 l.23"
+    }
+  },
+  {
+    "id": "defenses-et-butin-des-cites-temples",
+    "type": "regles",
+    "label": "Défenses et butin des cités-temples",
+    "descRef": {
+      "book": "lustria",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "considerations",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "ba9bbaf3e5024ec8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.42"
+    }
+  },
+  {
+    "id": "consequences-de-l-or",
+    "type": "regles",
+    "label": "Conséquences : l’or",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "01b8854f8f728318"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.27"
+    }
+  },
+  {
+    "id": "consequences-des-gemmes",
+    "type": "regles",
+    "label": "Conséquences : les gemmes",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9a6a89a2a935c807"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.33"
+    }
+  },
+  {
+    "id": "consequences-de-l-obsinite",
+    "type": "regles",
+    "label": "Conséquences : l’obsinite",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsinite",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d6080ae25c09b70f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.39"
+    }
+  },
+  {
+    "id": "consequences-des-restes-de-monstres",
+    "type": "regles",
+    "label": "Conséquences : les restes de monstres",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dcfd803ef437fad3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.45"
+    }
+  },
+  {
+    "id": "consequences-des-tablettes-de-pierre",
+    "type": "regles",
+    "label": "Conséquences : les tablettes de pierre",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7263681bab9f4acc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.51"
+    }
   }
 ]

@@ -58,8 +58,8 @@ describe('#4227 — identité du navire de campagne en combat', () => {
     ],
     dialogues: [], triggers: [], flags: {},
     encounters: [{ id: 'enc-naval', members: [
-      { entityId: 'coque-ennemie', side: 'ennemi' },
-      { entityId: 'coque-campagne', side: 'allie', navireDeCampagne: true },
+      { entityId: { id: 'coque-ennemie' }, side: 'ennemi' },
+      { entityId: { id: 'coque-campagne' }, side: 'allie', navireDeCampagne: true },
     ] }],
   });
 

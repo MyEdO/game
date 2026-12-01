@@ -19,7 +19,7 @@ import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
-import { loadRuleOverrides, ruleOverrides, setRule } from '../engine/policy';
+import { resetRule, setRule } from '../engine/policy';
 import { evaluateTest, resolveOpposed, type TestResult } from '../engine/tests';
 import { schema } from '../data/schemas/defs/tavernGames';
 import type { Combatant } from '../engine/types';
@@ -98,7 +98,6 @@ function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): vo
 }
 
 function validerLancerA107DR(): void {
-  const avant = ruleOverrides();
   setRule('test-plus-de-100', true);
   try {
     const lanceur = evaluateTest(1, 999, 999);
@@ -106,7 +105,7 @@ function validerLancerA107DR(): void {
     expect(resolveOpposed(lanceur, danseur)).toMatchObject({ attackerWins: true, netSL: 107 });
     validerLancer((estDanseur) => estDanseur ? danseur : lanceur);
   } finally {
-    loadRuleOverrides(avant);
+    resetRule('test-plus-de-100');
   }
 }
 

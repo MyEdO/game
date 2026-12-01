@@ -1,4 +1,4 @@
-import { ast } from './dialecte.mjs';
+import { analyserCorpus, ast } from './dialecte.mjs';
 /**
  * VOCABULAIRE des bindings VIVANTS (#1692) — un binding vivant est la collection de la RACINE VIVANTE
  * qu'une clé de dataset désigne (`racines-vivantes.test.ts`) —, dérivé du SEAM lui-même (`src/data/overrides.ts`), jamais
@@ -179,19 +179,62 @@ export function espacesDeNomsDuFichier(src) {
   return [...src.matchAll(/import\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from\s*['"][^'"]+['"]/g)].map((m) => m[1]);
 }
 
-/** Les ACCESSEURS VIVANTS du dépôt : tout `const <nom> = memoParVersion|indexParId|indexParChamp(…)`
- *  déclaré sous `src/`. Les APPELER au niveau module (`const ENGINS = siegeEngines().filter(…)`)
- *  re-fige exactement ce que l'accesseur vient de dévier : la valeur rendue est celle de la version
- *  courante, capturée une fois pour toute la vie du module. Vocabulaire DÉRIVÉ, jamais recopié. */
+/** Les accesseurs mémoïsés et les façades sans argument qui lisent le catalogue du processus. */
+const litLeCatalogue = (src) => src.includes('catalogueDuProcessus');
+
+function accesseursDeclares(chemin, src, sourceFile) {
+  const noms = new Set();
+  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
+    noms.add(m[1]);
+  }
+  if (!litLeCatalogue(src)) return noms;
+  const sf = sourceFile ?? ast({ rel: chemin, text: src });
+  if (!sf) return noms;
+
+  const aliasDuProcessus = new Set();
+  for (const st of sf.statements) {
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const source = st.moduleSpecifier.text;
+    if (!source.startsWith('./') && !source.startsWith('../')) continue;
+    const module = posix.join(posix.dirname(chemin), source).replace(/\.(?:ts|js)$/, '');
+    if (module !== 'src/data/catalogueDuProcessus' || st.importClause?.isTypeOnly) continue;
+    const liaisons = st.importClause?.namedBindings;
+    if (!liaisons || !ts.isNamedImports(liaisons)) continue;
+    for (const spec of liaisons.elements) {
+      if (!spec.isTypeOnly && (spec.propertyName ?? spec.name).text === 'catalogueDuProcessus') {
+        aliasDuProcessus.add(spec.name.text);
+      }
+    }
+  }
+  if (!aliasDuProcessus.size) return noms;
+
+  const litLeProcessus = (n) => ts.isCallExpression(n) && n.arguments.length === 0
+    && ts.isIdentifier(n.expression) && aliasDuProcessus.has(n.expression.text);
+  for (const st of sf.statements) {
+    if (!ts.isVariableStatement(st) || !(st.declarationList.flags & ts.NodeFlags.Const)) continue;
+    for (const { name, initializer } of st.declarationList.declarations) {
+      if (!ts.isIdentifier(name) || !initializer || !ts.isArrowFunction(initializer) || initializer.parameters.length) continue;
+      if (ts.isCallExpression(initializer.body) && initializer.body.arguments.some(litLeProcessus)) noms.add(name.text);
+    }
+  }
+  return noms;
+}
+
+/** Les accesseurs vivants du dépôt sont dérivés des déclarations sous `src/`. Un appel à
+ *  l'initialisation capture la valeur courante pour toute la durée de vie du module. Les sources
+ *  qui lisent le catalogue du processus sont analysées en UN corpus. #5416 */
 let _accesseurs = null;
 export function accesseursVivants() {
   if (_accesseurs) return _accesseurs;
   const out = new Set();
-  for (const chemin of fichiersSources()) {
-    const src = sansCommentaires(readFileSync(join(RACINE, chemin), 'utf8'));
-    for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
-      out.add(m[1]);
-    }
+  const aAnalyser = [];
+  for (const rel of fichiersSources()) {
+    const text = sansCommentaires(readFileSync(join(RACINE, rel), 'utf8'));
+    if (litLeCatalogue(text)) aAnalyser.push({ rel, text });
+    else for (const nom of accesseursDeclares(rel, text)) out.add(nom);
+  }
+  for (const { fichier: { rel, text }, sourceFile } of analyserCorpus(aAnalyser)) {
+    for (const nom of accesseursDeclares(rel, text, sourceFile)) out.add(nom);
   }
   _accesseurs = out;
   return out;
@@ -199,16 +242,13 @@ export function accesseursVivants() {
 
 /** Les noms LOCAUX d'un fichier qui désignent un ACCESSEUR VIVANT — importé (éventuellement renommé) ou
  *  déclaré sur place. Même règle que `nomsVivantsDuFichier` : un homonyme local non vivant n'y entre pas. */
-export function accesseursDuFichier(src, vivants) {
-  const noms = new Set();
+export function accesseursDuFichier(chemin, src, vivants, sourceFile) {
+  const noms = accesseursDeclares(chemin, src, sourceFile);
   for (const m of src.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*['"][^'"]+['"]/g)) {
     for (const spec of m[1].split(',')) {
       const [source, alias] = spec.trim().split(/\s+as\s+/).map((x) => x.trim());
       if (vivants.has(source)) noms.add(alias || source);
     }
-  }
-  for (const m of src.matchAll(/(?:export\s+)?const\s+([A-Za-z_$][\w$]*)\s*=\s*(?:memoParVersion|indexParId|indexParChamp)\s*\(/g)) {
-    noms.add(m[1]);
   }
   return noms;
 }
@@ -417,10 +457,10 @@ function declarateurs(texte) {
  *  vue (`new Map(armes.map(…))`) est nommé lui aussi. Rend des lignes `fichier:ligne — …`.
  *  Ce qu'il ne voit pas, mesuré par injection, avec un site témoin par angle : en-tête de
  *  `src/data/index-vivant-guard.test.ts`, rubrique « CE QUE CETTE GARDE NE VOIT PAS ». */
-export function indexFiges(chemin, src, parBinding, vivants = accesseursVivants()) {
+export function indexFiges(chemin, src, parBinding, vivants = accesseursVivants(), sourceFile) {
   const noms = nomsVivantsDuFichier(chemin, src, parBinding);
   const espaces = espacesDeNomsDuFichier(src);
-  const accesseurs = accesseursDuFichier(src, vivants);
+  const accesseurs = accesseursDuFichier(chemin, src, vivants, sourceFile);
   if (!noms.size && !espaces.length && !accesseurs.size && !/datasetArray|entreesDuDataset/.test(src)) return [];
   const out = [];
   // Motifs COMPILÉS une fois, refaits seulement quand le vocabulaire grandit (contamination par nom
@@ -488,11 +528,11 @@ export function resolveursDentree() {
     for (const forme of FORMES_RESOLVEUR) {
       for (const m of src.matchAll(forme)) if (accesseurs.has(m[2])) out.add(m[1]);
     }
-    fichiers.push({ chemin, text });
+    fichiers.push({ rel: chemin, text });
   }
   if (!out.size) throw new Error('resolveursDentree : aucun résolveur lu — la forme des résolveurs de `src/data` a changé');
   const parBinding = bindingsVivants();
-  const analyses = fichiers.map(({ chemin, text }) => ({ noms: nomsVivantsDuFichier(chemin, text, parBinding), sf: ast({ rel: chemin, text }) }));
+  const analyses = [...analyserCorpus(fichiers)].map(({ fichier: { rel, text }, sourceFile }) => ({ noms: nomsVivantsDuFichier(rel, text, parBinding), sf: sourceFile }));
   for (let taille = -1; taille !== out.size; ) {
     taille = out.size;
     for (const { noms, sf } of analyses) for (const nom of exportsQuiRendentDuVivant(sf, noms, out)) out.add(nom);

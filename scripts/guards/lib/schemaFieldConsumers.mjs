@@ -11,6 +11,7 @@ import { porteDeTousLesProjets } from './porteDesProjets.mjs'
 import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { enfantsDe } from '../../../src/data/schemas/grammaire/descente.ts'
 import { SCHEMA_DEFS } from '../../../src/data/schemas/_registry.generated.ts'
+import { DATASET_DE_L_ESPACE } from '../../../src/data/schemas/_cles-de-dataset.generated.ts'
 import { LIENS_SCHEMA_TYPES } from './fieldConsumerTargets.mjs'
 import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document.ts'
 import { classeDeProduit } from '../../../src/data/schemas/grammaire/produits.ts'
@@ -99,7 +100,8 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
   // Noms sous lesquels une porte peut être appelée : le sien, et ceux que lui donnent les `import`/`export
   // { … as … }` du Program, à point fixe. Un appel sous un autre nom ne la résout pas : le symbole n'est
   // demandé qu'aux appels qui portent l'un de ces noms.
-  const nomsDeLaPorte = new Set(Object.keys(PORTES))
+  const nomCollection = 'collectionDuCatalogue'
+  const nomsDeLaPorte = new Set([...Object.keys(PORTES), nomCollection])
   const renommages = program.getSourceFileNames()
     .filter(file => !/\.d\.[cm]?ts$/.test(file))
     .map(file => program.getSourceFile(file)).filter(sf => !sf.isDeclarationFile).flatMap(sf => sf.statements)
@@ -181,8 +183,19 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
   const porteDuDocument = call => {
     const nom = !ts.isCallExpression(call) ? null : ts.isIdentifier(call.expression) ? call.expression.text : ts.isPropertyAccessExpression(call.expression) ? call.expression.name.text : null
     const fn = nomsDeLaPorte.has(nom) && resolvedSymbol(call.expression)?.declarations?.[0]?.resolve()
-    const porte = fn && ts.isFunctionDeclaration(fn) && Object.hasOwn(PORTES, fn.name?.text) ? PORTES[fn.name.text] : null
-    if (!porte || norm(resolve(fn.getSourceFile().fileName)) !== norm(resolve(root, porte.module))) return null
+    if (!fn || !ts.isFunctionDeclaration(fn) || !fn.name) return null
+    const module = norm(resolve(fn.getSourceFile().fileName))
+    if (fn.name.text === nomCollection) {
+      if (module !== norm(resolve(root, 'src/data/schemas/catalogue/catalogue.ts'))) return null
+      const argument = call.arguments[0]
+      const type = argument && checker.getTypeAtLocation(argument)
+      const cle = type && (type.flags & TypeFlags.StringLiteral) ? type.value : undefined
+      const dataset = cle && Object.values(DATASET_DE_L_ESPACE).find(d => d.cle === cle)
+      if (!dataset || !dataFiles.has(dataset.fichier)) return null
+      return { file: dataset.fichier, path: dataset.chemin.map(pas => 'champ' in pas ? pas.champ : '[]'), rendJson: true }
+    }
+    const porte = Object.hasOwn(PORTES, fn.name.text) ? PORTES[fn.name.text] : null
+    if (!porte || module !== norm(resolve(root, porte.module))) return null
     const racine = origin(call.arguments[0])
     if (!racine) return null
     const champs = porte.champ === null ? [] : call.arguments.length > 1 ? ['[]', porte.champ] : [porte.champ]

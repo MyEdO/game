@@ -285,7 +285,7 @@ test('un solde laisse le quoi à l’octet', () => {
   assert.equal(JSON.parse(texteRegenere(r, { enPlace, lot: null, date: null }).texte).quoi, JSON.parse(enPlace).quoi)
 })
 
-// #1825 : même contrat que `check-folio-continuity.test.mjs` — l'ordre des livres vit dans
+// #1825 : l'ordre des livres vit dans
 // `src/data/books.json`, et aucun artefact commité ne s'y asservit : insérer un livre AU MILIEU du
 // registre ne doit réécrire aucun stock. Registre INJECTÉ (`scanAllBooks(books)`), jamais le fichier.
 test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {

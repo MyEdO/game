@@ -762,7 +762,10 @@ export const ECRIT_LU = {
         '`texteDeBandeau`) sur des textes en mémoire ; `reparer-titres.test.mjs` IMPORTE la réparation des titres ' +
         'd’entrée (#1739), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte `import.meta.main` ET ' +
         '`--apply` (`main` de scripts/raw/reparer-titres.mjs) — le banc n’appelle que son cœur PUR (`reparerLivre`, ' +
-        '`infidelite`) sur un livre forgé en mémoire',
+        '`infidelite`) sur un livre forgé en mémoire ; `reparer-titres-de-niveau.test.mjs` IMPORTE la réparation des ' +
+        'titres de niveau de carrière (#5341), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
+        '`import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-titres-de-niveau.mjs) — le banc n’appelle que ' +
+        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',
@@ -812,8 +815,10 @@ export const ECRIT_LU = {
   },
   'raw:check-code-refs': {
     ecrit: [],
-    lit: ['docs/raw/', ...DOSSIERS_DES_ZONES, 'Source/', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
+    lit: ['docs/', ...DOSSIERS_DES_ZONES, 'Source/', 'scripts/', '.claude/', '.agents/', 'oxlint.config.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
+      'LIT toutes les racines citantes (`RACINES_CITANTES`, scripts/raw/lib/fichiersCitants.mjs) : docs/, scripts/, .claude/, ' +
+      '.agents/ et oxlint.config.mjs en plus des zones (#4397) ; ' +
       'aucune écriture dans l’arbre : `ecritureJsonAtomique.mjs`, `renommageResilient.mjs` et `test/verrou.mjs`, ACQUIS (#2603) par ' +
       '`build-implemente.mjs` → `ecriture-derives.mjs` → `ecrivain-derives.mjs` (l’écrivain unique des dérivés), n’écrivent ' +
       'que sous la porte `import.meta.main` de scripts/raw/build-implemente.mjs, que la gate n’appelle pas ; ' +
@@ -837,7 +842,7 @@ export const ECRIT_LU = {
     lit: ['docs/raw/', 'Source/', 'src/data/books.json', 'src/data/schemas/source/', 'src/lib/regex.ts', 'scripts/raw/', 'scripts/guards/lib/', 'scripts/port-dev.mjs'],
     raison: RETRAIT_WORKTREE_FERME +
       'LIT le registre de livres, le normaliseur de références, ' +
-      'le stock NOMINATIF des sauts de folio (scripts/raw/folio-gaps-stock.json) et les deux stocks des ancres ' +
+      'les chapitres extraits (où tout saut de folio est rouge, sans stock) et les deux stocks des ancres ' +
       'sans contenu (scripts/raw/empty-folios-perdues-stock.json, scripts/raw/empty-folios-benignes-stock.json) ; ' +
       'aucune écriture n’est atteinte',
   },

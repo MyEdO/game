@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Échéance & compte à rebours » (#668) : `setObjective`/`delayedEffect` posés avec une même
@@ -10,7 +11,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * à rebours, `ObjectiveBanner`) à mesure que le joueur DORT (`rest`, aubergiste), jusqu'au tir du
  * `delayedEffect` à l'échéance (journal + flag).
  */
-const construireAuberge = (): Scene => buildScene({
+const construireAuberge = (cat: Catalogue): Scene => buildScene({
   id: 'test-echeance-auberge',
   label: 'Auberge du Cor Fêlé',
   desc: 'Arène de test.',
@@ -64,7 +65,7 @@ const construireAuberge = (): Scene => buildScene({
       ]),
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'echeance',
@@ -78,9 +79,9 @@ export const scenario: TestScenario = {
     'deux résolus par `scheduleAt` (`engine/clock`). Dormir chez l’aubergiste (`rest`, jour par jour) fait ' +
     'avancer le temps et progresser le compte à rebours jusqu’au tir.',
   partyNote: 'Soldat · Tueur nain · Sorcier · Chasseur',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'tueur', 'sorcier', 'chasseur'),
-    scene: construireAuberge(),
+    scene: construireAuberge(cat),
   }),
   money: { gold: 2, silver: 0, brass: 0 }, // #668 : de quoi payer une nuit d'auberge à 4 (2 chambres privées + 4 repas ≈ 24s, LDB 66 l.13/16/28) du premier clic
 };

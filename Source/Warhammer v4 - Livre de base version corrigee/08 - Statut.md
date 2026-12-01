@@ -168,13 +168,13 @@ Le brouillard et les émeutes sont légendaires à Altdorf. Peutêtre est-ce dû
 
 # **Évolution de Carrière**
 
-h **Pamphlétaire – Bronze 1**
+#### h **Pamphlétaire – Bronze 1**
 
 **Compétences :** Art (Écriture), *Charme*, Marchandage, Métier (Imprimerie), Ragot, Résistance à l'alcool, Savoir (Politique), Subornation
 
 **Talents :** Baratiner, Faire la manche, Lire/Écrire, Sociable **Possessions :** nécessaire d'écriture, marteau et clous, pile de prospectus
 
-**Agitateur – Bronze 2**
+#### **Agitateur – Bronze 2**
 
 **Compétences :** Calme, Commandement, Divertissement
 
@@ -282,7 +282,7 @@ Les Bourgeois font partie d'une classe croissante de citoyens disposant à la fo
 
 # **Évolution de Carrière**
 
-h **Employé – Argent 1**
+#### h **Employé – Argent 1**
 
 **Compétences :** Charme, Conduite d'attelage, Escalade, Esquive, *Marchandage*, Pari, Ragot, Résistance à l'alcool
 
@@ -341,7 +341,7 @@ Les Enquêteurs sont quelquefois embauchés afin de résoudre des mystères qu'i
 
 # **Évolution de Carrière**
 
-h **Limier – Argent 1**
+#### h **Limier – Argent 1**
 
 **Compétences :** Calme, Charme, Discrétion (Urbaine),
 
@@ -353,7 +353,7 @@ Vivacité
 
 encre
 
-**Enquêteur – Argent 2**
+#### **Enquêteur – Argent 2**
 
 **Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-
 
@@ -363,7 +363,7 @@ vivre (au choix)
 
 crochetage, veste en cuir
 
-**Maître Enquêteur – Argent 3**
+#### **Maître Enquêteur – Argent 3**
 
 **Compétences :** Commandement, Évaluation, Savoir
 
@@ -373,7 +373,7 @@ crochetage, veste en cuir
 
 **Possessions :** assistant, bureau
 
-**Détective – Argent 5**
+#### **Détective – Argent 5**
 
 **Compétences :** Intimidation, Savoir (au choix)
 
@@ -410,7 +410,7 @@ Les Marchands partagent une certaine affinité avec les aventuriers, et bien sou
 
 # **Évolution de Carrière**
 
-h **Négociant – Argent 2**
+#### h **Négociant – Argent 2**
 
 **Compétences :** Charme, Conduite d'attelage, *Marchandage*, Pari*,* Ragot, Résistance à l'alcool, Soin aux animaux, Subornation
 
@@ -418,7 +418,7 @@ h **Négociant – Argent 2**
 
 **Possessions :** boulier, mule et charrette, bâche de toile, 3d10 pistoles d'argent
 
-**Marchand – Argent 5**
+#### **Marchand – Argent 5**
 
 **Compétences :** Évaluation, Intuition, Langue (au choix), Langue (Guilde), Perception, Savoir (Région).
 
@@ -459,13 +459,13 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 
 # **Évolution de Carrière**
 
-h **Indigent – Bronze 0**
+#### h **Indigent – Bronze 0**
 
 **Compétences :** Athlétisme, Calme, *Charme*, Discrétion (Urbaine), Esquive, Intuition, Résistance, Résistance à l'alcool **Talents :** Brouet, Faire la manche, Résistance (Maladie), Très résistant
 
 **Possessions :** couverture de mauvaise qualité, tasse
 
-**Mendiant – Bronze 2**
+#### **Mendiant – Bronze 2**
 
 **Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage,
 
@@ -477,7 +477,7 @@ vivre (Criminels)
 
 **Possessions :** béquille, bol
 
-### **Maître Mendiant – Bronze 4**
+#### **Maître Mendiant – Bronze 4**
 
 **Compétences :** Commandement, Emprise sur les animaux**,**  Savoir (Région), Signes secrets (Vagabond)
 
@@ -526,7 +526,7 @@ Tous les Miliciens ne sont pas malhonnêtes, mais ceux qui ont une certaine éth
 
 # **Évolution de Carrière**
 
-h **Recrue de la Milice – Bronze 3**
+#### h **Recrue de la Milice – Bronze 3**
 
 **Compétences :** Athlétisme, Corps à corps (au choix), Escalade, Esquive, Pari, *Perception*, Résistance, Résistance à l'alcool
 
@@ -534,13 +534,13 @@ h **Recrue de la Milice – Bronze 3**
 
 **Possessions :** arme simple, veste en cuir, uniforme
 
-**Milicien – Argent 1**
+#### **Milicien – Argent 1**
 
 **Compétences :** Charme, Calme, Intimidation, Intuition,
 
 Ragot, Savoir (Région) **Talents :** Criminel, Effraction, Sprinter, Vision nocturne **Possessions :** lanterne et perche, huile de lampe, insigne en cuivre
 
-**Sergent de la Milice – Argent 3**
+#### **Sergent de la Milice – Argent 3**
 
 **Compétences :** Commandement, Divertissement (Narration),
 
@@ -548,7 +548,7 @@ Marchandage, Savoir (Loi) **Talents :** Désarmer, Flairer les ennuis, Sans peur
 
 **Possessions :** plastron, heaume, symbole de grade
 
-**Capitaine de la Milice – Or 1**
+#### **Capitaine de la Milice – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Politique)
 
@@ -581,7 +581,7 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 # **Évolution de Carrière**
 
-h **Chasseur de Rat – Bronze 3**
+#### h **Chasseur de Rat – Bronze 3**
 
 **Compétences :** Athlétisme, Dressage (Chien), *Corps à corps (Base)*, Discrétion (Urbaine *ou* Souterrains), Emprise sur les animaux, Projectiles (Fronde), Résistance, Résistance à l'alcool
 
@@ -589,7 +589,7 @@ h **Chasseur de Rat – Bronze 3**
 
 **Possessions :** fronde et munitions, sac, petit chien féroce
 
-**Ratier – Argent 1**
+#### **Ratier – Argent 1**
 
 **Compétences :** Marchandage, Perception, Piégeage, Ragot, Savoir (Poison), Soin aux animaux,
 
@@ -597,13 +597,13 @@ h **Chasseur de Rat – Bronze 3**
 
 **Possessions :** piège à animaux, perche pour attraper les rats morts
 
-**Égoutier – Argent 2**
+#### **Égoutier – Argent 2**
 
 **Compétences :** Calme, Escalade, Esquive, Projectiles (Arbalète de poing)
 
 **Talents :** Bonnes jambes, Cœur vaillant, Dur à cuire, Rat d'égout **Possessions :** lanterne darvish, arme simple, veste en cuir
 
-**Exterminateur – Argent 3**
+#### **Exterminateur – Argent 3**
 
 **Compétences :** Commandement, Pistage **Talents :** Menaçant, Obstiné, Robuste, Sans peur
 
@@ -638,19 +638,19 @@ Attirer les mécènes appropriés n'est pas toujours chose facile, et c'est la r
 
 # **Évolution de Carrière**
 
-h **Artiste Apprenti – Argent 1**
+#### h **Artiste Apprenti – Argent 1**
 
 **Compétences :** *Art (au choix)*, Calme, Discrétion (Urbaine), Évaluation, Perception, Ragot, Résistance, Résistance à l'alcool
 
 **Talents :** Artiste, Infatigable, Persévérant, Vivacité **Possessions :** brosse *ou* ciseau *ou* plume d'oie
 
-**Artiste – Argent 3**
+#### **Artiste – Argent 3**
 
 **Compétences :** Escalade, Intuition, Langue (Classique), Marchandage, Métier (Matériel artistique), Pari
 
 **Talents :** Criminel, Doigts de fée, Noctambule, Sociable **Possessions :** besace contenant des outils de la profession (Artiste)
 
-**Artiste de renom – Argent 5**
+#### **Artiste de renom – Argent 5**
 
 **Compétences :** Charme, Commandement, Savoir (Art), Savoir (Héraldique)
 
@@ -658,7 +658,7 @@ h **Artiste Apprenti – Argent 1**
 
 **Possessions :** apprenti, atelier (Artiste), mécène
 
-**Maestro – Or 2**
+#### **Maestro – Or 2**
 
 **Compétences :** Chevaucher (Cheval), Recherche **Talents :** Ambidextre, Caïd, Lire/Écrire, Magnum Opus **Possessions :** 3 étudiants, bibliothèque (Art), grand atelier (Artiste)
 
@@ -687,7 +687,7 @@ Si quelque chose d'anormal ou de dangereux se produit sur le domaine de leur emp
 
 # **Évolution de Carrière**
 
-h **Assistant – Argent 2**
+#### h **Assistant – Argent 2**
 
 **Compétences :** Langue (Classique), Marchandage, Perception, Ragot, Résistance, Résistance à l'alcool, *Savoir* 
 
@@ -697,7 +697,7 @@ Sociable
 
 **Possessions :** nécessaire d'écriture
 
-**Conseiller – Argent 4**
+#### **Conseiller – Argent 4**
 
 **Compétences :** Calme, Charme, Évaluation, Intuition, Pari,
 
@@ -748,7 +748,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 # **Évolution de Carrière**
 
-h **Escrimeur – Argent 3**
+#### h **Escrimeur – Argent 3**
 
 **Compétences :** Athlétisme, *Corps à corps (au choix)*, Esquive, Guérison, Intuition, Langue (Classique), Perception, Résistance
 
@@ -762,7 +762,7 @@ h **Escrimeur – Argent 3**
 
 **Possessions :** main gauche *ou* brise-épée, pistolet avec poudre et munitions
 
-### **Maître duelliste – Or 1**
+#### **Maître duelliste – Or 1**
 
 **Compétences :** Commandement, Corps à corps (Base), Intimidation, Représentation (Acrobatie)
 
@@ -770,7 +770,7 @@ h **Escrimeur – Argent 3**
 
 **Possessions :** arme simple, fidèle main gauche, 2 épées d'entraînement en bois, rapière de qualité
 
-### **Champion de Justice – Or 3**
+#### **Champion de Justice – Or 3**
 
 **Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du
 
@@ -807,7 +807,7 @@ Les Émissaires voyagent énormément, croisent le chemin de très nombreuses pe
 
 # **Évolution de Carrière**
 
-h **Héraut – Argent 2**
+#### h **Héraut – Argent 2**
 
 **Compétences :** Athlétisme, *Charme*, Chevaucher (Cheval), Conduite d'attelage, Esquive, Intuition, Ramer, Résistance **Talents :** Affable, Baratiner, Lire/Écrire, Savoir-vivre
 
@@ -815,7 +815,7 @@ h **Héraut – Argent 2**
 
 **Possessions :** veste en cuir, livrée, étui à parchemin
 
-**Émissaire – Argent 4**
+#### **Émissaire – Argent 4**
 
 **Compétences :** Art (Écriture), Calme, Marchandage, Ragot,
 
@@ -858,13 +858,13 @@ On trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisa
 
 # **Évolution de Carrière**
 
-h **Informateur – Bronze 3**
+#### h **Informateur – Bronze 3**
 
 **Compétences :** Calme, Charme, Discrétion (au choix), Marchandage, Pari, Perception, *Ragot*, Subornation **Talents :** Baratiner, Discret, Noctambule, Sociable
 
 **Possessions :** bâtonnet de fusain, besace contenant 2 tenues vestimentaires différentes et une cape à capuchon
 
-**Espion – Argent 3**
+#### **Espion – Argent 3**
 
 **Compétences :** Corps à corps (Base), Divertissement (Interprétation), Escalade, Escamotage, Intuition, Signes Secrets (au choix)
 
@@ -958,7 +958,7 @@ Le MJ doit bien réfléchir avant de permettre à l'un de ses Joueurs de choisir
 
 # **Évolution de Carrière**
 
-h **Héritier – Or 1**
+#### h **Héritier – Or 1**
 
 **Compétences :** *Commandement*, Corps à corps (Escrime), Intimidation, Musicien (au choix), Pari, Résistance à l'alcool, Savoir (Héraldique), Subornation
 
@@ -1013,7 +1013,7 @@ Un Serviteur peut être réquisitionné pour accompagner son employeur lorsque c
 
 # **Évolution de Carrière**
 
-h **Domestique – Argent 1**
+#### h **Domestique – Argent 1**
 
 **Compétences :** Athlétisme, Conduite d'attelage, Discrétion (au choix), Esquive, Escalade, Intuition, Perception, *Résistance*
 
@@ -1021,7 +1021,7 @@ h **Domestique – Argent 1**
 
 **Possessions :** brosse pour le sol
 
-**Serviteur – Argent 3**
+#### **Serviteur – Argent 3**
 
 **Compétences :** Évaluation, Marchandage, Pari, Ragot,
 
@@ -1031,7 +1031,7 @@ Résistance à l'alcool, Soin aux animaux
 
 (Serviteurs) **Possessions :** livrée
 
-**Valet – Argent 5**
+#### **Valet – Argent 5**
 
 **Compétences :** Calme, Charme, Intimidation, Savoir
 
@@ -1068,7 +1068,7 @@ Un Cavalier en service dans l'Armée impériale ne va pas tout laisser tomber su
 
 # **Évolution de Carrière**
 
-h **Apprenti Cavalier – Argent 2**
+#### h **Apprenti Cavalier – Argent 2**
 
 **Compétences :** *Chevaucher (Cheval)*, Corps à corps (Base), Emprise sur les animaux, Langue (Bataille), Perception, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Réflexes
 
@@ -1076,7 +1076,7 @@ foudroyants, Vigilance
 
 **Possessions :** veste en cuir, cheval de selle avec selle et harnais
 
-**Cavalier – Argent 4**
+#### **Cavalier – Argent 4**
 
 **Compétences :** Calme, Charme, Corps à corps (Cavalerie), Projectiles (Poudre noire), Ragot, Résistance à l'alcool **Talents :** Acrobaties équestres, Artilleur, Savoir-vivre
 
@@ -1084,7 +1084,7 @@ foudroyants, Vigilance
 
 **Possessions :** plastron, heaume, cheval de guerre léger avec selle et harnais, pistolet avec dix munitions, bouclier
 
-**Sergent de Cavalerie légère – Or 1**
+#### **Sergent de Cavalerie légère – Or 1**
 
 **Compétences :** Commandement, Intimidation, Intuition, Savoir (Guerre)
 
@@ -1092,7 +1092,7 @@ foudroyants, Vigilance
 
 **Possessions :** écharpe (Symbole de fonction)
 
-**Officier de Cavalerie légère – Or 2**
+#### **Officier de Cavalerie légère – Or 2**
 
 **Compétences :** Pari, Savoir (Héraldique)
 
@@ -1176,7 +1176,7 @@ Les Gardes peuvent intégrer l'aventure lorsque leur fonction est compromise. To
 
 # **Évolution de Carrière**
 
-h **Sentinelle – Argent 1**
+#### h **Sentinelle – Argent 1**
 
 **Compétences :** Corps à corps (Base), Divertissement (Narration), Intuition, Pari, *Perception,* Ragot, Résistance,
 
@@ -1184,7 +1184,7 @@ Résistance à l'alcool **Talents :** Frappe assommante, Maîtrise des dés, Per
 
 Savoir-vivre (Serviteurs) **Possessions :** targe, veste en cuir, lampe tempête avec huile
 
-### **Garde – Argent 2**
+#### **Garde – Argent 2**
 
 **Compétences :** Athlétisme, Calme, Corps à corps (Arme d'hast), Esquive, Intimidation, Projectiles (Arc)
 
@@ -1194,7 +1194,7 @@ Renversement
 
 **Possessions :** arc avec dix flèches, cotte de mailles, bouclier, lance
 
-### **Garde d'honneur – Argent 3**
+#### **Garde d'honneur – Argent 3**
 
 **Compétences :** Corps à corps (Deux mains), Guérison,
 
@@ -1237,7 +1237,7 @@ Beaucoup de Gladiateurs arrivent dans ce métier parce qu'ils ont du talent ou s
 
 # **Évolution de Carrière**
 
-h **Pugiliste – Bronze 4**
+#### h **Pugiliste – Bronze 4**
 
 **Compétences :** Athlétisme, Calme, *Corps à corps (au choix),* Corps à corps (Bagarre), Esquive, Intimidation, Pari,
 
@@ -1290,7 +1290,7 @@ Bien que beaucoup de Prêtres Guerriers restent dans l'armée, certains servent 
 
 # **Évolution de Carrière**
 
-h **Novice – Bronze 2**
+#### h **Novice – Bronze 2**
 
 **Compétences :** Calme, *Commandement*, Corps à corps (au choix), Esquive, Guérison, Prière, Résistance, Savoir (Théologie) **Talents :** Béni (au choix), Lire/Écrire, Obstiné, Savoir-vivre (Fidèles)
 
@@ -1349,7 +1349,7 @@ Les Soldats ont peu de temps libre, mais ont toujours des opportunités d'aventu
 
 # **Évolution de Carrière**
 
-h **Recrue – Argent 1**
+#### h **Recrue – Argent 1**
 
 **Compétences :** Athlétisme, Calme, *Corps à corps (Base),*  Escalade, Esquive , Langue (Bataille), Musicien (Tambour *ou* Fifre), Résistance
 
@@ -1365,7 +1365,7 @@ rapide, Savoir-vivre (Soldats)
 
 **Possessions :** arme (au choix), heaume, plastron
 
-### **Sergent – Argent 5**
+#### **Sergent – Argent 5**
 
 **Compétences :** Commandement, Guérison, Intuition, Perception
 
@@ -1402,7 +1402,7 @@ Les Spadassins vivent grâce à leur intelligence et leurs muscles et ne sont g�
 
 # **Évolution de Carrière**
 
-h **Matamore – Bronze 2**
+#### h **Matamore – Bronze 2**
 
 **Compétences :** Athlétisme, *Corps à corps (au choix),*  Divertissement (Raillerie), Esquive, Intimidation,
 
@@ -1465,7 +1465,7 @@ Jouer un Tueur est une expérience unique, car votre Personnage veut mourir. Acc
 
 # **Évolution de Carrière**
 
-h **Tueur de Trolls – Bronze 2**
+#### h **Tueur de Trolls – Bronze 2**
 
 **Compétences :** Calme, *Corps à corps (Base),* Esquive, Guérison, Pari, Résistance, Résistance à l'alcool, Savoir (Trolls)
 
@@ -1473,7 +1473,7 @@ h **Tueur de Trolls – Bronze 2**
 
 (Tout), Tueur **Possessions :** flasque d'alcool, hache, honte, tatouages
 
-**Tueur de Géants – Bronze 2**
+#### **Tueur de Géants – Bronze 2**
 
 **Compétences :** Corps à corps (Deux mains), Évaluation, Intimidation, Langue (Bataille), Savoir
 
@@ -1483,7 +1483,7 @@ Renversement
 
 **Possessions :** bijou, grande hache, tête de troll
 
-**Tueur de Dragons – Bronze 2**
+#### **Tueur de Dragons – Bronze 2**
 
 **Compétences :** Divertissement (Narration), Perception, Projectiles (Lancer), Savoir (Dragons)
 
@@ -1491,7 +1491,7 @@ Renversement
 
 **Possessions :** tête de géant, haches de lancer
 
-**Tueur de Démons – Bronze 2**
+#### **Tueur de Démons – Bronze 2**
 
 **Compétences :** Intuition, Savoir (Chaos)
 
@@ -1524,7 +1524,7 @@ Les Chasseurs de primes, en fonction du criminel qu'ils recherchent, doivent que
 
 # **Évolution de Carrière**
 
-h **Chasseur de voleurs – Argent 1**
+#### h **Chasseur de voleurs – Argent 1**
 
 **Compétences :** Charme, *Corps à corps (Base)*, Intuition, Marchandage, Perception, Ragot, Subornation, Survie en extérieur **Talents :** Affable, Discret, Effraction, Frappe assommante
 
@@ -1583,7 +1583,7 @@ Les bons Cochers sont très recherchés pour des demandes inhabituelles, dangere
 
 # **Évolution de Carrière**
 
-### h **Postillon – Argent 1**
+#### h **Postillon – Argent 1**
 
 **Compétences :** Chevaucher (Cheval), *Conduite d'attelage*, Emprise sur les animaux, Escalade, Perception, Projectiles (Entraves), Résistance, Soin aux animaux
 
@@ -1703,7 +1703,7 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 # **Évolution de Carrière**
 
-h **Zélote – Bronze 0**
+#### h **Zélote – Bronze 0**
 
 **Compétences :** *Corps à corps (Fléau)*, Esquive, Guérison, Intimidation, Intuition, Résistance, Savoir (Sigmar), Survie en extérieur
 
@@ -1760,7 +1760,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 # **Évolution de Carrière**
 
-h **Coureur – Bronze 3**
+#### h **Coureur – Bronze 3**
 
 **Compétences :** Athlétisme, Corps à corps (Bagarre), Escalade, Esquive, Orientation, Perception, Ragot, *Résistance*
 
@@ -1768,7 +1768,7 @@ h **Coureur – Bronze 3**
 
 **Possessions :** étui à parchemin
 
-**Messager – Argent 1**
+#### **Messager – Argent 1**
 
 **Compétences :** Calme, Charme, Chevaucher (Cheval), Corps
 
@@ -1778,7 +1778,7 @@ h **Coureur – Bronze 3**
 
 Voyageur aguerri **Possessions :** arme simple, veste en cuir, cheval de selle avec selle et harnais
 
-**Estafette – Argent 3**
+#### **Estafette – Argent 3**
 
 **Compétences :** Emprise sur les animaux, Résistance à
 
@@ -1827,7 +1827,7 @@ Les Patrouilleurs routiers n'ont aucune difficulté à trouver de quoi partir à
 
 # **Évolution de Carrière**
 
-h **Péager – Bronze 5**
+#### h **Péager – Bronze 5**
 
 **Compétences :** Corps à corps (Base), Marchandage, Pari, *Perception*, Projectiles (Arbalète), Ragot, Résistance à l'alcool, Subornation
 
@@ -1845,13 +1845,15 @@ Voyageur aguerri
 
 # avec selle et harnais, corde
 
-**Sergent Patrouilleur – Argent 4 Compétences :** Athlétisme, Charme, Commandement,
+#### **Sergent Patrouilleur – Argent 4**
+
+**Compétences :** Athlétisme, Charme, Commandement,
 
 Projectiles (Poudre noire) **Talents :** Flairer les ennuis, Haine (au choix), Savoir-vivre
 
 (Soldats), Sans peur (Hors-la-loi) **Possessions :** escadrille de Patrouilleurs routiers, pistolet avec 10 munitions, bouclier, symbole de grade
 
-### **Capitaine Patrouilleur – Or 1**
+#### **Capitaine Patrouilleur – Or 1**
 
 **Compétences :** Orientation, Savoir (Empire)
 
@@ -1886,7 +1888,7 @@ L'existence d'un Répurgateur est une aventure permanente au cours de laquelle i
 
 # **Évolution de Carrière**
 
-h **Interrogateur – Argent 1**
+#### h **Interrogateur – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Bagarre), Guérison, *Intimidation*, Intuition, Perception, Résistance à l'alcool, Savoir (Torture)
 
@@ -1935,7 +1937,7 @@ Les Saltimbanques les plus répandus sont les amuseurs de foules, comme les bouf
 
 <span id="page-85-0" data-folio="84"></span># **Évolution de Carrière**
 
-h **Musicien de rues – Bronze 3**
+#### h **Musicien de rues – Bronze 3**
 
 **Compétences :** Athlétisme, Charme, *Divertissement (au choix)*, Escamotage, Marchandage, Musicien (au choix),
 
@@ -2006,7 +2008,7 @@ Les Apothicaires se spécialisent dans la préparation de traitements médicamen
 
 # **Évolution de Carrière**
 
-h **Apprenti Apothicaire – Bronze 3**
+#### h **Apprenti Apothicaire – Bronze 3**
 
 **Compétences :** Guérison, Langue (Classique),
 
@@ -2020,7 +2022,7 @@ h **Apprenti Apothicaire – Bronze 3**
 
 en cuir, pilon et mortier.
 
-**Apothicaire – Argent 1**
+#### **Apothicaire – Argent 1**
 
 **Compétences :** Charme, Langue (guilde), Marchandage,
 
@@ -2075,7 +2077,7 @@ Les Érudits les plus pauvres qui ne peuvent, ou ne veulent pas enseigner auront
 
 # **Évolution de Carrière**
 
-h **Étudiant – Bronze 3**
+#### h **Étudiant – Bronze 3**
 
 **Compétences :** Divertissement (Narration), Langue (Classique), Marchandage, Pari, Ragot, Résistance à l'alcool,
 
@@ -2083,7 +2085,7 @@ Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noct
 
 nécessaire d'écriture
 
-**Érudit – Argent 2**
+#### **Érudit – Argent 2**
 
 **Compétences :** Art (Écriture), Intuition, Langue (au choix),
 
@@ -2124,13 +2126,13 @@ Les Ingénieurs sont capables de concevoir et de fabriquer des appareils ou des 
 
 <span id="page-88-0" data-folio="87"></span># **Évolution de Carrière**
 
-h **Étudiant Ingénieur – Bronze 4**
+#### h **Étudiant Ingénieur – Bronze 4**
 
 **Compétences :** Calme, Langue (Classique), Perception, *Métier (Ingénieur)*, Projectiles (Poudre noire), Résistance*,* Résistance à l'alcool, Savoir (Ingénierie)
 
 **Talents :** Artiste, Artilleur, Lire/Écrire, Bricoleur **Possessions :** livre (Ingénieur), marteau et clous
 
-**Ingénieur – Argent 2**
+#### **Ingénieur – Argent 2**
 
 **Compétences :** Conduite d'attelage, Esquive, Langue (guilde),
 
@@ -2142,7 +2144,7 @@ Sens de l'orientation, Tireur de précision
 
 **Possessions :** licence de guilde, outils de la profession (Ingénieur)
 
-**Maître Ingénieur – Argent 4**
+#### **Maître Ingénieur – Argent 4**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Langue (khazalid), Signes secrets (guilde)
 
@@ -2195,7 +2197,7 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 
 # **Évolution de Carrière**
 
-h **Étudiant en Droit – Bronze 4**
+#### h **Étudiant en Droit – Bronze 4**
 
 **Compétences :** Langue (Classique), Marchandage, Perception, Recherche, Résistance, Résistance à l'alcool, *Savoir (Loi)*, Savoir (Théologie),
 
@@ -2256,7 +2258,7 @@ Il est de notoriété publique que les honoraires de la guilde des Médecins son
 
 # **Évolution de Carrière**
 
-h **Étudiant en Médecine – Bronze 4**
+#### h **Étudiant en Médecine – Bronze 4**
 
 **Compétences :** Calme, Conduite d'attelage, Escamotage, *Guérison*, Perception, Ragot, Résistance, Subornation
 
@@ -2282,7 +2284,7 @@ profession (Médecin)
 
 Savoir-vivre (Érudits) **Possessions :** apprenti, atelier (Remèdes)
 
-### **Médecin de la cour – Or 1**
+#### **Médecin de la cour – Or 1**
 
 **Compétences :** Représentation (Danse), Savoir (Noble) **Talents :** Doigts de fée, Obstiné, Savant (Médecine), Savoirvivre (Nobles)
 
@@ -2313,7 +2315,7 @@ Lorsqu'un ordre religieux découvre de terribles secrets ou une partie d'une pro
 
 # **Évolution de Carrière**
 
-h **Novice – Bronze 1**
+#### h **Novice – Bronze 1**
 
 **Compétences :** Art (Calligraphie), Calme, Divertissement (Narration), Guérison, Prière, Ragot, Résistance, *Savoir (Théologie)* **Talents :** Béni (au choix), Brouet, Faire la manche, Lire/
 
@@ -2382,7 +2384,7 @@ Certains Prêtres, qui doivent normalement rester en service dans des temples, c
 
 # **Évolution de Carrière**
 
-h **Initié – Bronze 2**
+#### h **Initié – Bronze 2**
 
 **Compétences :** Athlétisme, Calme, Intuition, Perception, *Prière*, Recherche, Résistance, Savoir (Théologie),
 
@@ -2390,7 +2392,7 @@ h **Initié – Bronze 2**
 
 **Possessions :** symbole religieux, robes
 
-**Prêtre – Argent 1**
+#### **Prêtre – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Base),
 
@@ -2443,7 +2445,7 @@ Les Sorciers font d'excellents Personnages, car ils ajoutent de la puissance de 
 
 # **Évolution de Carrière**
 
-h **Sorcier novice – Bronze 3**
+#### h **Sorcier novice – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Corps à corps (Arme d'hast), Esquive, Focalisation (Couleur au choix), Intuition, *Langue (Magick)*, Perception, Savoir (Magie) **Talents :** Harmonisation aethyrique, Lire/ Écrire, Magie mineure, Seconde vue **Possessions :** grimoire, bâton de combat
 
@@ -2457,7 +2459,7 @@ d'artefact, Mains agiles, Sixième sens
 
 **Possessions :** licence magique
 
-### **Maître Sorcier – Or 1**
+#### **Maître Sorcier – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Savoir (Guerre), Soin aux animaux
 
@@ -2496,7 +2498,7 @@ Un Batelier n'aura pas besoin d'aller au-devant de l'aventure, car c'est elle qu
 
 # **Évolution de Carrière**
 
-h **Canotier – Argent 1**
+#### h **Canotier – Argent 1**
 
 **Compétences :** Corps à corps (Bagarre), Esquive, Natation, Ragot, Résistance, Ramer, Résistance à l'alcool, *Voile*.
 
@@ -2506,7 +2508,7 @@ Pêcheur
 
 **Possessions :** arme simple (Gaffe), perche, veste en cuir
 
-**Batelier – Argent 2**
+#### **Batelier – Argent 2**
 
 **Compétences :** Athlétisme, Divertissement (Narration), Intuition, Marchandage, Perception, Savoir (Voies fluviales)
 
@@ -2559,7 +2561,7 @@ Bien souvent, les Contrebandiers se retrouvent embarqués dans des aventures mê
 
 # **Évolution de Carrière**
 
-h **Coureur de rivières – Bronze 2**
+#### h **Coureur de rivières – Bronze 2**
 
 **Compétences :** Athlétisme, Calme, *Discrétion (Rurale*  ou *Urbaine)*, Natation, Ramer, Résistance à l'alcool, Subornation, Voile
 
@@ -2569,13 +2571,13 @@ Pêcheur
 
 **Possessions :** grand sac, masque ou écharpe, boîte à amadou, lampe tempête et huile
 
-### **Contrebandier – Bronze 3**
+#### **Contrebandier – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Marchandage, Perception, Ragot, Savoir (Région), Signes secrets (Contrebandier)
 
 **Talents :** Marinier, Négociateur, Savoir-vivre (Criminels), Très fort **Possessions :** deux barils, arme simple, veste en cuir, barque
 
-### **Maître contrebandier – Bronze 5**
+#### **Maître contrebandier – Bronze 5**
 
 **Compétences :** Évaluation, Intimidation, Intuition, Savoir (Voies fluviales)
 
@@ -2616,7 +2618,7 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 # **Évolution de Carrière**
 
-h **Porteur – Bronze 3**
+#### h **Porteur – Bronze 3**
 
 **Compétences :** Athlétisme, Corps à corps (Base), Escalade, Esquive, Natation, Ragot, *Résistance*, Résistance à l'alcool **Talents :** Combat déloyal, Costaud, Infatigable, Très fort
 
@@ -2667,7 +2669,7 @@ Une Femme du fleuve se sent chez elle lorsqu'elle se trouve à proximité d'une 
 
 # **Évolution de Carrière**
 
-h **Alevin – Bronze 2**
+#### h **Alevin – Bronze 2**
 
 **Compétences :** Athlétisme, Esquive, Natation, Ragot, Ramer, *Résistance*, Résistance à l'alcool, Survie en extérieur
 
@@ -2689,7 +2691,7 @@ bateaux), Marinier, Nomade
 
 **Possessions :** piège à anguilles, pourpoint en cuir, filet, lance
 
-### **Sage des rives – Bronze 5**
+#### **Sage des rives – Bronze 5**
 
 **Compétences :** Charme, Corps à corps (Arme d'hast),
 
@@ -2734,7 +2736,7 @@ Une fois Marienburg franchie, c'est le monde entier qui attend le Marin : la dan
 
 # **Évolution de Carrière**
 
-h **Marin d'eau douce – Argent 1**
+#### h **Marin d'eau douce – Argent 1**
 
 **Compétences :** Corps à corps (Bagarre), Escalade, Natation, Pari, Ramer, Résistance à l'alcool, Ragot, *Voile*
 
@@ -2801,7 +2803,7 @@ La préparation et l'exécution d'un naufrage est une aventure en elle-même : �
 
 # **Évolution de Carrière**
 
-h **Pilleur d'épaves – Bronze 2**
+#### h **Pilleur d'épaves – Bronze 2**
 
 **Compétences :** *Corps à corps (Base)*, Escalade, Esquive, Natation, Ramer, Résistance, Résistance à l'alcool, Survie en extérieur
 
@@ -2817,7 +2819,7 @@ Perception, Piégeage, Subornation
 
 tempête et huile
 
-### **Pirate des rivières – Bronze 5**
+#### **Pirate des rivières – Bronze 5**
 
 **Compétences :** Discrétion (Rurale), Intimidation, Projectiles (Arbalète), Ragot
 
@@ -2852,7 +2854,7 @@ Les Nautoniers, experts dans leur domaine, sont souvent embauchés par de riches
 
 # **Évolution de Carrière**
 
-h **Guide fluvial – Bronze 4**
+#### h **Guide fluvial – Bronze 4**
 
 **Compétences :** Intuition, Natation, Perception, Ragot, Ramer, Résistance à l'alcool, Savoir (Région), *Savoir (Voies fluviales)*
 
@@ -2860,7 +2862,7 @@ h **Guide fluvial – Bronze 4**
 
 **Possessions :** arme simple (Gaffe), lampe tempête et huile
 
-**Nautonier – Argent 1**
+#### **Nautonier – Argent 1**
 
 **Compétences :** Calme, Charme, Corps à corps (Base), Divertissement (Narration), Langue (au choix), Orientation **Talents :** Flairer les ennuis, Guide fluvial, Négociateur,
 
@@ -2868,7 +2870,7 @@ Savoir-vivre (guilde)
 
 **Possessions :** pourpoint en cuir, corde, barque
 
-**Pilote – Argent 3**
+#### **Pilote – Argent 3**
 
 **Compétences :** Intimidation, Marchandage, Savoir (Région),
 
@@ -2876,7 +2878,7 @@ Savoir (Épaves) **Talents :** Pied marin, Pilote, Sens aiguisé (Vue), Très fo
 
 **Possessions :** perche, lampe tempête et huile
 
-**Maître nocher – Argent 5**
+#### **Maître nocher – Argent 5**
 
 **Compétences :** Commandement, Voile
 
@@ -2966,7 +2968,7 @@ Pour éviter d'éveiller les soupçons, les Charlatans restent rarement longtemp
 
 # **Évolution de Carrière**
 
-h **Filou – Bronze 3**
+#### h **Filou – Bronze 3**
 
 **Compétences :** *Charme*, Divertissement (Narration), Escamotage, Marchandage, Pari, Ragot, Résistance à l'alcool, Subornation
 
@@ -3027,7 +3029,7 @@ Les Entremetteurs vivant dans les zones urbaines voyagent parfois pour fuir la p
 
 # **Évolution de Carrière**
 
-h **Prostitué – Bronze 1**
+#### h **Prostitué – Bronze 1**
 
 **Compétences :** *Charme*, Divertissement (au choix),
 
@@ -3057,7 +3059,7 @@ Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre
 
 (au choix) **Possessions :** un réseau de prostituées
 
-### **Meneur – Argent 3**
+#### **Meneur – Argent 3**
 
 **Compétences :** Commandement, Savoir (Héraldique) **Talents :** Caïd, Numismate, Perspicace, Suborneur
 
@@ -3092,7 +3094,7 @@ Les bandes de Hors-la-loi ne sont pas toutes constituées de monstres sauvages, 
 
 # **Évolution de Carrière**
 
-h **Bandit – Bronze 1**
+#### h **Bandit – Bronze 1**
 
 **Compétences :** Athlétisme, Calme, Corps à corps (Base), *Intimidation*, Pari, Résistance, Résistance à l'alcool, Survie en extérieur
 
@@ -3100,7 +3102,7 @@ h **Bandit – Bronze 1**
 
 **Possessions :** sac de couchage, arme simple, veste en cuir, boîte à amadou
 
-**Hors-la-loi – Bronze 2**
+#### **Hors-la-loi – Bronze 2**
 
 **Compétences :** Discrétion (Rurale), Esquive, Guérison,
 
@@ -3155,7 +3157,7 @@ Les Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier 
 
 # **Évolution de Carrière**
 
-h **Trafiquant de cadavres – Bronze 2**
+#### h **Trafiquant de cadavres – Bronze 2**
 
 **Compétences :** Calme, *Discrétion (au choix)*, Escalade, Esquive, Intuition, Perception, Ragot, Résistance
 
@@ -3267,11 +3269,11 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 # **Évolution de Carrière**
 
-h **Brocanteur – Argent 1**
+#### h **Brocanteur – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Base), Esquive, *Évaluation*, Marchandage, Pari, Ragot, Résistance à l'alcool **Talents :** Chat de gouttière, Négociateur, Sociable, Tricheur **Possessions :** arme simple, marchandises volées d'une valeur de 3d10 pistoles d'argent
 
-**Receleur – Argent 2**
+#### **Receleur – Argent 2**
 
 **Compétences :** Calme, Intimidation, Intuition, Métier (Graveur), Perception, Signes secrets (Voleur)
 
@@ -3279,7 +3281,7 @@ h **Brocanteur – Argent 1**
 
 **Possessions :** monocle, outils de la profession (Graveur), nécessaire d'écriture
 
-### **Maître receleur – Argent 3**
+#### **Maître receleur – Argent 3**
 
 **Compétences :** Divertissement (Narration), Savoir (Art),
 
@@ -3320,11 +3322,11 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 # **Évolution de Carrière**
 
-h **Ensorceleur – Bronze 1**
+#### h **Ensorceleur – Bronze 1**
 
 **Compétences :** Calme, Discrétion (Rurale), Escamotage, Focalisation, Intimidation, *Langue (Magick)*, Ragot, Résistance **Talents :** Criminel, Diction instinctive, Menaçant, Magie mineure **Possessions :** bougies, craie, poupée, épingles
 
-### **Sorcier dissident – Bronze 2**
+#### **Sorcier dissident – Bronze 2**
 
 **Compétences :** Corps à corps (Arme d'hast), Emprise sur les animaux, Esquive, Intuition, Métier (Herboriste), Perception **Talents :** Attirant, Magie des Arcanes (Sorcellerie), Seconde vue, Sorcier !
 
@@ -3369,7 +3371,7 @@ Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou d
 
 # **Évolution de Carrière**
 
-h **Rôdeur – Bronze 1**
+#### h **Rôdeur – Bronze 1**
 
 **Compétences :** Athlétisme, Calme, *Discrétion (Urbaine)*, Escalade, Esquive, Intuition, Perception, Résistance
 
@@ -3387,7 +3389,7 @@ Savoir (Région), Signes secrets (Voleur) **Talents :** Discret, Effraction, Mai
 
 (Criminels) **Possessions :** outils de la profession (Voleur), corde
 
-### **Maître voleur – Bronze 5**
+#### **Maître voleur – Bronze 5**
 
 **Compétences :** Intimidation, Pari, Projectiles (Arbalète),
 
@@ -3395,7 +3397,7 @@ Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision
 
 nocturne **Possessions :** arbalète de poing avec dix carreaux
 
-### **Cambrioleur – Argent 3**
+#### **Cambrioleur – Argent 3**
 
 **Compétences :** Charme, Piégeage
 
@@ -3428,13 +3430,13 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 # **Évolution de Carrière**
 
-h **Percepteur – Argent 1**
+#### h **Percepteur – Argent 1**
 
 **Compétences :** Calme, Corps à corps (Base), Esquive, *Intimidation*, Marchandage, Perception, Ragot, Résistance **Talents :** Escroquer, Infatigable, Numismate, Persévérant
 
 **Possessions :** arme simple, caissette
 
-**Bailli – Argent 5**
+#### **Bailli – Argent 5**
 
 **Compétences :** Charme, Évaluation, Intuition, Commandement, Savoir (Région), Subornation
 
@@ -3509,7 +3511,9 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 # **Possessions :** arc et dix flèches
 
-**Pisteur – Argent 1 Compétences :** Chevaucher (Cheval), Natation, Orientation, Pistage
+#### **Pisteur – Argent 1**
+
+**Compétences :** Chevaucher (Cheval), Natation, Orientation, Pistage
 
 **Talents :** Sans peur (Animaux), Sens aiguisé (au choix), Tireur d'élite, Tir mortel
 
@@ -3540,7 +3544,7 @@ Les Éclaireurs constituent une aide inestimable pour un groupe d'aventuriers, s
 
 # **Évolution de Carrière**
 
-h **Coureur des bois – Bronze 3**
+#### h **Coureur des bois – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Emprise sur les animaux, Escalade, *Perception*, Ragot, Résistance, Savoir (Région), Survie en extérieur
 
@@ -3554,7 +3558,7 @@ h **Coureur des bois – Bronze 3**
 
 Voyageur aguerri **Possessions :** arc et dix flèches, chemise de mailles
 
-### **Guide – Argent 1**
+#### **Guide – Argent 1**
 
 **Compétences :** Marchandage, Natation, Signes secrets (Chasseur), Soin aux animaux
 
@@ -3638,7 +3642,7 @@ Aux yeux des nains, le travail à la mine n'est pas réservé aux roturiers. Au 
 
 # **Évolution de Carrière**
 
-h **Prospecteur – Bronze 2**
+#### h **Prospecteur – Bronze 2**
 
 **Compétences :** Calme, *Corps à corps (Deux-mains)*, Intuition, Natation, Perception, Résistance, Savoir (Région), Survie en extérieur
 
@@ -3685,7 +3689,7 @@ Il se peut que les Mystiques se retrouvent à emprunter les chemins de l'aventur
 
 # **Évolution de Carrière**
 
-h **Voyant – Bronze 1**
+#### h **Voyant – Bronze 1**
 
 **Compétences :** Charme, Divertissement (Voyance), Escamotage, Esquive, *Intuition*, Marchandage, Perception,
 
@@ -3693,7 +3697,7 @@ Ragot
 
 **Talents :** Affable, Attirant, Chanceux, Seconde vue **Possessions :** bijoux de pacotille, paquet de cartes ou dés
 
-**Mystique – Bronze 2**
+#### **Mystique – Bronze 2**
 
 **Compétences :** Calme, Divertissement (Prophétie), Évaluation, Intimidation, Savoir (Astrologie), Subornation **Talents :** Détection d'artefact, Prévoyant, Sixième sens,
 
@@ -3701,7 +3705,7 @@ Visions sacrées
 
 **Possessions :** assortiment d'amulettes
 
-**Sage – Bronze 3**
+#### **Sage – Bronze 3**
 
 **Compétences :** Art (Écriture), Emprise sur les animaux,
 
@@ -3711,7 +3715,7 @@ Divertissement (Narration), Langue (au choix) **Talents :** Flairer les ennuis, 
 
 **Possessions :** outils de la profession (Écriture)
 
-**Prophète – Bronze 4**
+#### **Prophète – Bronze 4**
 
 **Compétences :** Focalisation (*Azyr*), Savoir
 
@@ -3744,7 +3748,7 @@ Ces Sorciers sont connus sous bien des noms au travers de l'Empire, ce qui ne le
 
 # **Évolution de Carrière**
 
-h **Apprenti Sorcier de Village – Bronze 1**
+#### h **Apprenti Sorcier de Village – Bronze 1**
 
 **Compétences :** Focalisation, *Intuition*, Langue (Magick), Perception, Résistance, Savoir (Folklore), Savoir (Herbes), Survie en extérieur
 
@@ -3805,7 +3809,7 @@ Le calme bucolique d'un village protégé est bien souvent, pour les plus jeunes
 
 # **Évolution de Carrière**
 
-h **Paysan – Bronze 2**
+#### h **Paysan – Bronze 2**
 
 **Compétences :** Athlétisme, Corps à corps (Bagarre), Ragot, *Résistance*, Résistance à l'alcool, Savoir (Région), Soin aux animaux, Survie en extérieur.
 
@@ -3813,7 +3817,7 @@ h **Paysan – Bronze 2**
 
 **Possessions :** aucun
 
-**Villageois – Bronze 3**
+#### **Villageois – Bronze 3**
 
 **Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier
 
@@ -3831,7 +3835,7 @@ Persévérant, Très fort
 
 **Possessions :** mule et charrette, maison de village et atelier
 
-### **Doyen – Argent 2**
+#### **Doyen – Argent 2**
 
 **Compétences :** Intuition, Savoir (Histoire)
 

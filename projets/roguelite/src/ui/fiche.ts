@@ -31,7 +31,7 @@ import {
 
 export type Onglet = 'progression' | 'talents' | 'sorts' | 'equipement';
 /** Ce que la fiche lit de l'interface : l'état du jeu, et le héros dont on confirme le renvoi. */
-export interface Contexte { e: J.Etat; congediement: string | null }
+export interface Contexte { e: J.PartieDuRoguelite; congediement: string | null }
 type Offres = ReturnType<typeof J.offresDeCarriere>;
 
 const CARACS_DU_PROFIL: CharKey[] = ['capacite-de-combat', 'capacite-de-tir', 'force', 'endurance', 'initiative', 'agilite', 'dexterite', 'intelligence', 'force-mentale', 'sociabilite'];
@@ -97,7 +97,7 @@ function exigencesDuNiveau(o: Offres): string {
 
 /** Le niveau suivant : ce qu'il exige (`exigencesDuNiveau`), où le héros en est, et son geste, ouvert par `complet` ;
  *  fermé, il renvoie à ces exigences sans les redire. */
-function niveauSuivant(e: J.Etat, h: J.Heros, o: Offres): string {
+function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres): string {
   const suivant = o.suivant;
   if (!suivant) return glose('Sommet de la carrière.');
   const refus = suivant.niveau > J.niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau : agrandissez-la.' : o.complet ? null : 'Les exigences du niveau ne sont pas toutes remplies.';
@@ -167,7 +167,7 @@ const sort = (id: string, etat: string, action?: string) => { const f = ficheDuS
 /** Les sorts que la voie du héros lui ouvre, à apprendre : chacun avec son prix ; avant le Talent de la voie, ce
  *  qui les ouvrira. */
 function sortsAApprendre(h: J.Heros): string {
-  const voie = J.voieDe(h.carriere, h.c);
+  const voie = J.voieDe(h.c.career, h.c);
   if (!voie) return '';
   const appris = h.c.talents.some((t) => t.talentId === voie.talent);
   const liste = !appris ? glose(`Au niveau 2, le Talent ${esc(voie.nom)} ouvre ces sorts.`) : J.sortsProposes(h).map((id) => {
@@ -180,7 +180,7 @@ function sortsAApprendre(h: J.Heros): string {
 /** Le bloc de progression, unique : à gauche le héros, ses PX, son niveau suivant et le plan conseillé ; puis les
  *  Caractéristiques de carrière et les Talents du niveau ; puis, sur deux colonnes, ses Compétences et les sorts de
  *  sa voie. La salle d'armes et l'onglet Progression de la fiche le posent tel quel. */
-export function progressionDuHeros(e: J.Etat, h: J.Heros): string {
+export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
   const o = J.offresDeCarriere(h);
   return `<div class="progression"><div class="porteur">${herosEnTete(h)}${bourseDePX(h, o)}${niveauSuivant(e, h, o)}${planConseille(h)}</div>
     <div class="colonne"><div class="rub">Caractéristiques</div><div class="caracs">${caracteristiques(h, o, false, true)}</div>
@@ -190,7 +190,7 @@ export function progressionDuHeros(e: J.Etat, h: J.Heros): string {
 
 /** L'onglet des sorts : ceux qu'il connaît, et la voie que la salle d'armes enseigne. */
 function ongletSorts(h: J.Heros): string {
-  const voie = J.voieDe(h.carriere, h.c);
+  const voie = J.voieDe(h.c.career, h.c);
   const connus = `<div class="rub">Connus ${glose('lancés seuls en combat')}</div>${(h.c.spells ?? []).map((id) => sort(id, ficheDuSort(id).nature || 'Connu')).join('') || glose('aucun')}`;
   return `${connus}${voie ? `<div class="rub">${esc(voie.nom)}</div>${glose(`Au hameau, la salle d’armes enseigne ${esc(voie.nom)}.`)}` : ''}`;
 }
@@ -206,13 +206,13 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
     ? `${plaque('Confirmer le renvoi', `data-a="congedier-ok" data-id="${c.id}"`, { taille: 'petite', armee: true })}${plaque('Garder', 'data-a="congedier-non"', { taille: 'petite' })}`
     : `<button type="button" class="lien" data-a="congedier" data-id="${c.id}"${refusDeRenvoi ? ` disabled data-bulle="${esc(refusDeRenvoi)}"` : ''}>Renvoyer de la compagnie</button>`}</div>`;
   return `<div class="tete">${portraitDeHeros(h, 'grand')}<div class="q"><div class="nom-propre moyen gothique">${esc(c.label)}</div>
-    <div class="l">${esc(J.nomDEspece(h.espece))}</div><div class="l">${esc(carriereDe(h))}</div><div class="l">Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}</div></div></div>
-    ${glose(esc(J.deviseDe(h.carriere)))}${ligneDeVie(c)}${h.sejour ? sejourDe(h.sejour) : ''}${etats(c)}${etiquettesDeSequelles(c)}${etiquettesDeSouillure(c)}${progression}${renvoi}`;
+    <div class="l">${esc(J.nomDEspece(h.c.species))}</div><div class="l">${esc(carriereDe(h))}</div><div class="l">Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}</div></div></div>
+    ${glose(esc(J.deviseDe(h.c.career)))}${ligneDeVie(c)}${h.sejour ? sejourDe(h.sejour) : ''}${etats(c)}${etiquettesDeSequelles(c)}${etiquettesDeSouillure(c)}${progression}${renvoi}`;
 }
 
 /** En route : les provisions du héros et sa prière, en entrées. */
-function entreDeuxSalles(e: J.Etat, h: J.Heros) {
-  const provisions = J.provisionsPortees(h).map((q) => entree({
+function entreDeuxSalles(e: J.PartieDuRoguelite, h: J.Heros) {
+  const provisions = J.provisionsPortees(e, h).map((q) => entree({
     icone: iconeDeProvision(q.id), nom: q.label, etat: `×${q.nombre}`, ferme: !!q.refus, apercu: apercuDeProvision(q.id),
     action: plaque('Utiliser', `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') }),
   })).join('');
@@ -228,14 +228,14 @@ function entreDeuxSalles(e: J.Etat, h: J.Heros) {
   return `<div class="rub">Provisions ${glose('utilisables entre deux salles')}</div>${provisions || glose('Aucune provision : le relais en vend au départ.')}${priere}`;
 }
 
-function panneauGauche(e: J.Etat, h: J.Heros, o: Offres, enRoute: boolean, progresse: boolean) {
+function panneauGauche(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, enRoute: boolean, progresse: boolean) {
   if (enRoute) return entreDeuxSalles(e, h);
   if (!progresse) return glose(e.expedition ? 'Ce héros attend au hameau.' : 'Relevez la salle d’armes pour augmenter les Compétences.');
   return `<div class="defile">${competences(h, o, false)}</div>`;
 }
 
 /** Les Talents qu'il porte, seuls ceux qui agissent en combat ; hors du hameau ou salle fermée, où les apprendre. */
-function ongletTalents(e: J.Etat, h: J.Heros, progresse: boolean) {
+function ongletTalents(e: J.PartieDuRoguelite, h: J.Heros, progresse: boolean) {
   const acquis = talentsAcquis(h.c);
   const autres = acquis.filter((t) => !t.combat).length;
   return `<div class="rub">Acquis ${glose('ceux qui agissent en combat')}</div>${acquis.filter((t) => t.combat).map((t) => entree({
@@ -245,12 +245,12 @@ function ongletTalents(e: J.Etat, h: J.Heros, progresse: boolean) {
 }
 
 /** L'équipement : quatre cases (mains, arme à distance, armure), l'encombrement, le sac. */
-function ongletEquipement(e: J.Etat, h: J.Heros) {
+function ongletEquipement(e: J.PartieDuRoguelite, h: J.Heros) {
   const p = J.panoplie(h);
   const deuxMains = p.main?.mains === 2 && !p.secondaire;
   const zones = `PA · ${protection(h.c).map((z) => `${z.zone} ${z.pa}`).join(' · ')}`;
   const piece = (titre: string, x: J.PieceDecrite | undefined, icone: string, mesures = '') => { const a = x && apercuDePiece(titre, x); return caseObjet({ icone: x ? icone : undefined, nom: x ? x.label : titre, apercu: a ? { ...a, texte: [mesures, a.texte].filter(Boolean).join('\n') } : { nom: titre, texte: 'Vide.' }, taille: 'grande' }); };
-  const sac = casesDuSac(h, !!e.expedition?.groupe.includes(h.c.id));
+  const sac = casesDuSac(e, h, !!e.expedition && e.etat.party.some((c) => c.id === h.c.id));
   return `<div class="rub">Porté ${glose('le détail au survol')}</div>
     <div class="cases-equipement">${piece('Main principale', p.main, iconeDArme(p.main?.label ?? ''))}
       ${deuxMains ? caseObjet({ nom: 'Prise à deux mains', apercu: { nom: 'Main secondaire', texte: 'Prise par l’arme à deux mains.' }, taille: 'grande' }) : piece('Main secondaire', p.secondaire, iconeDArme(p.secondaire?.label ?? ''))}
@@ -268,10 +268,10 @@ export function ecranDuHeros(ctx: Contexte, id: string, onglet: Onglet | null): 
   const { e } = ctx;
   const h = e.roster.find((x) => x.c.id === id);
   if (!h) return '';
-  const enRoute = !!e.expedition?.groupe.includes(h.c.id);
+  const enRoute = !!e.expedition && e.etat.party.some((c) => c.id === h.c.id);
   const progresse = !e.expedition && J.niveauMaximal(e) > 0;
   const o = J.offresDeCarriere(h);
-  const lanceur = !!J.voieDe(h.carriere, h.c) || (h.c.spells ?? []).length > 0;
+  const lanceur = !!J.voieDe(h.c.career, h.c) || (h.c.spells ?? []).length > 0;
   const noms: [Onglet, string][] = [...(progresse ? [['progression', 'Progression'] as [Onglet, string]] : []), ['talents', 'Talents'], ...(lanceur ? [['sorts', 'Sorts'] as [Onglet, string]] : []), ['equipement', 'Équipement']];
   const actif: Onglet = onglet && noms.some(([k]) => k === onglet) ? onglet : progresse ? 'progression' : 'equipement';
   const droite = actif === 'talents' ? ongletTalents(e, h, progresse) : actif === 'sorts' ? ongletSorts(h) : ongletEquipement(e, h);

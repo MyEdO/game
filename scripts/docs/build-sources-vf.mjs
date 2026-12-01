@@ -102,7 +102,7 @@ Au moindre doute, **lire le \`.md\` et citer**
   RE-VÉRIFIÉ au \`Source/\` (2026-09-13) : le livre ne porte **aucun bloc de Sort** (zéro \`**NI :**\` sur
   l'ensemble de ses chapitres) **ni de Talent** ; ses seuls blocs de créature sont **Horreur rose / Horreur bleue de
   Tzeentch** (\`EDO 09 l.560-574\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
-  Chaos que l'on croisait attribués « EDO p.7X-8X » sont en réalité **EDOC ch.9** (voir l'entrée suivante).
+  Chaos que l'on croisait attribués « EDO folios 7X-8X » sont en réalité **EDOC 13** (Chapitre 9) (voir l'entrée suivante).
   Nouvelles règles propres à EDO = **Appendice 2** (folios 145-149) : PNJ, portes & serrures, fièvre cérébrale
   pourpre + symptômes, 6 Traits de créature et 5 Mutations (folios 147-148), Anneau d'Opsianon.
   2026-07-11 (#309) : Calendrier Impérial (Annexe 3, folios 149-150 — mois/jours/intercalaires ;
@@ -125,7 +125,7 @@ Au moindre doute, **lire le \`.md\` et citer**
   (ch.15), classe **Côtier** (ch.9) + carrières norses (ch.7), cultes **Manann/Stromfels** + miracles
   (ch.10-11), magie des mers (ch.2), **bestiaire marin** + capitaines nommés (ch.16). Comme AA/ZI : extraction curée à la main.
 - **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **deux passages** :
-  l'**offre d'un établissement d'hébergement** (ACE 02 l.99 : prix absolus et risque de maladie de la salle commune et du
+  l'**offre d'un établissement d'hébergement** (ACE 04 l.247 : prix absolus et risque de maladie de la salle commune et du
   repas de l'asile de nuit, forme de \`PlaceService.rest.offres\`, #4277) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
   Entraînement à une arme inhabituelle, Tester des objets magiques, Mécénat, Recherche universitaire) — cf. \`activities.json\`
   (\`book: "${book('altdorf-couronne-de-l-empire').id}"\`, l'id de \`books.json\` ; \`where: ["altdorf"]\`). Le reste du livre = contenu de campagne (tout passage de

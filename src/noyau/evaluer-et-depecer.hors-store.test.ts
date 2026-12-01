@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resetRule } from '../engine/policy';
 import { dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc, partieDuBanc } from './banc.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { createHero } from '../engine/character';
@@ -19,7 +19,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { fenetreDuButin } from './fenetreDuButin';
 import { gestesDeLObjet } from './gestesDeLObjet';
 import type { LootGear } from './pendings';
-import { surchargerUneRegleMaison } from './reglesMaison';
+import { reglerUneRegleMaison } from '../hote/reglesMaison';
 import { intentAllowedFor } from './netOwnership';
 import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { t } from '../i18n';
@@ -122,7 +122,7 @@ describe.each(['inventaire', 'butin', 'victoire'] as const)('relance d’une Év
       pendingLoot: porteur === 'butin' ? { title: 'Coffre', gear: [butin] } : null,
       pendingVictory: porteur === 'victoire' ? { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [], gear: [butin] } : null,
     });
-    if (delai !== undefined) expect(surchargerUneRegleMaison(g(), regle, delai)).toBe(true);
+    if (delai !== undefined) expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), regle, delai)).toEqual({ [regle]: delai });
     g().ensemencerLeTirage(graine);
     ouvrirEvaluation(null);
     g().jetLancer('evaluation');

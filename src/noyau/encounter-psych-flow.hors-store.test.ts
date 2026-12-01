@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { sceneFearSources, openScriptedPsych } from './encounterPsychFlow';
 import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
@@ -28,6 +28,8 @@ import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * Flux de Psychologie À LA RENCONTRE, hors combat (couture C). Depuis 2026-06-10 : la Peur/Terreur de
@@ -480,7 +482,7 @@ describe('encounterPsychFlow — l’objet porté comme source de rencontre (#30
     categorie: 'trapping',
     subType: { id: 'vetements-et-accessoires' },
     groups: [groupe],
-  });
+  }, CAT);
   const narratif = { ...emptyNarratif(), objets: [symbole] };
   const adversite = () => {
     const h = timoreux('H');

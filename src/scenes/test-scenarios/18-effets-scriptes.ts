@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Effets scriptés » (#96/#97) : cinq moteurs faits+testés Vitest (`fall`+`inflictTrauma`,
@@ -10,7 +11,7 @@ import type { Scene } from '../../noyau/monde/scene';
  * menu — chacun posé ici sur un déclencheur réel (trigger de zone, dialogue, décor interactif) d'un petit village.
  * Cinq interactions indépendantes, une seule chacune : rien à répéter (anti-grind trivial).
  */
-const construireVillage = (): Scene => buildScene({
+const construireVillage = (cat: Catalogue): Scene => buildScene({
   id: 'test-effets-scriptes-village',
   label: 'Ebendorf — place du village',
   desc: 'Arène de test.',
@@ -107,7 +108,7 @@ const construireVillage = (): Scene => buildScene({
       ]),
     },
   ],
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'effets-scriptes',
@@ -124,6 +125,6 @@ export const scenario: TestScenario = {
     'messager), `fall`+`inflictTrauma` (trappe vermoulue, repositionnement), `openCharacterCreator` (avis ' +
     'd’enrôlement : la création s’ouvre sur un héros neuf).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireVillage() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireVillage(cat) }),
   rules: { 'priere-petites': true, 'psycho-acquisition-optionnelle': true },
 };

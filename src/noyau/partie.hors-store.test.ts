@@ -28,8 +28,9 @@ import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 const emis = ({ evenements }: ResultatDeLAppel) => evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
 
@@ -531,17 +532,17 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const partie = creerPartie({ ...initial, net: { ...initial.net, mode: 'hote' } }, ENTREES);
     const regle = 'combat-aa-armement';
     const publications: unknown[] = [];
-    const arreter = partie.abonner((etat) => {
-      publications.push(unpackHouseRules(instantaneDeLaCoop(etat)).rules);
+    const arreter = partie.abonner(() => {
+      publications.push(unpackHouseRules(instantaneDeLaCoop(partie.etat())).rules);
     });
     try {
       expect(partie.etat().party).toEqual([]);
-      reglerUneRegleMaison(null, partie.etat(), 'test-bandes-auto', 'off', partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), 'test-bandes-auto', partie.reprojeterLEquipement);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
+      reglerUneRegleMaison(null, {}, partie, 'test-bandes-auto', 'off');
+      remettreUneRegleMaison(null, {}, partie, 'test-bandes-auto');
+      reglerUneRegleMaison(null, {}, partie, regle, true);
+      reglerUneRegleMaison(null, {}, partie, regle, true);
+      remettreUneRegleMaison(null, {}, partie, regle);
+      remettreUneRegleMaison(null, {}, partie, regle);
       expect(publications).toEqual([{ 'test-bandes-auto': 'off' }, {}, { [regle]: true }, {}]);
     } finally {
       arreter();

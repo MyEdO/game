@@ -5,7 +5,7 @@ import { validateScene } from '../../noyau/validateScene';
 import { isWalkable, layerTiles } from '../../noyau/monde/scene';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import { pathTo } from '../../noyau/monde/path';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { applyEffects, runFlow } from '../../noyau/combatEffects';
 import { testAnnonce } from '../../noyau/dialogue';
 import { condCtx } from '../../noyau/bourseFlow';
@@ -14,9 +14,11 @@ import { scenario } from '../../scenes/test-scenarios/opera';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import type { Difficulty } from '../../engine/types';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * La salle est COMPILÉE depuis un `MapSpec` par `buildScene` (headless-editor) : la grille
@@ -79,7 +81,7 @@ describe('Scénario « Opéra — Théâtre » : Scene produite par buildScene(M
     expect(dlg.nodes[0].choices.some((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee')).toBe(true);
     // la rencontre optionnelle enrôle les DEUX étudiants pré-posés (members → entités existantes)
     const enc = scene.encounters.find((e) => e.id === 'enc-etudiants')!;
-    expect(enc.members?.map((m) => m.entityId)).toEqual(['etudiant-1', 'etudiant-2']);
+    expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
     for (const id of ['etudiant-1', 'etudiant-2']) expect(scene.entities.some((e) => e.id === id)).toBe(true);
   });
 
@@ -215,7 +217,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
 
   it('confronter les étudiants offre un combat optionnel (les arrêter)', () => {
     const enc = scenarioConstruit.scene.encounters.find((e) => e.id === 'enc-etudiants')!;
-    expect(enc.members?.map((m) => m.entityId)).toEqual(['etudiant-1', 'etudiant-2']);
+    expect(enc.members?.map((m) => m.entityId.id)).toEqual(['etudiant-1', 'etudiant-2']);
     const dlg = scenarioConstruit.scene.dialogues.find((d) => d.id === 'dlg-etudiants')!;
     const fight = dlg.nodes.flatMap((n) => n.choices).flatMap((c) => c.flow ? flowEffects(c.flow) : []);
     expect(fight.some((e) => e.type === 'startCombat' && e.encounter.id === 'enc-etudiants')).toBe(true);

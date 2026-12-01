@@ -292,8 +292,8 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
   });
 });
 
-/** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage (LDB 14
- *  l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.767-773). */
+/** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage
+ *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.767-773). */
 describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
   const horsDeCombat = (enemy: Combatant) => { enemy.wounds.current = 0; (enemy as { dead?: boolean }).dead = true; };
 

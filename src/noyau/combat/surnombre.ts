@@ -17,7 +17,7 @@ interface UniteDeCombat {
   membres: Combatant[];
 }
 
-/** Arbitrage #4202 ; LDB 14 l.181–182. */
+/** Arbitrage #4202 ; LDB 14 l.181-182. */
 function unitesDuSurnombre(combattants: readonly Combatant[], ...acteursDuDuel: Combatant[]) {
   const parId = new Map(combattants.map((c) => [c.id, c]));
   for (const c of acteursDuDuel) parId.set(c.id, c);

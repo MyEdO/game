@@ -16,7 +16,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { maybeOpenDefense, openAttackCascade, applyAttackResult, jouerLApresCoup, aiCreatureFreeAttacks } from './combatFlow';
 import { battleRng, seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { resolveMelee, freeAttackWeapon, type AttackResult } from '../engine/combat';
 import { attaqueNaturelle } from '../engine/creatureAttacks';
@@ -151,7 +151,7 @@ const CAS: [Charge, Suspension][] = [
 ];
 
 describe('après-coup — le cas suspendu rejoint le témoin (#1508 T3b-4)', () => {
-  beforeEach(() => { setRule('combat-aa-avantage-groupe', true); });
+  beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it.each(CAS)('%s — suspendu par %s : même trace que le témoin', (charge, susp) => {
     monte(charge, susp, true);

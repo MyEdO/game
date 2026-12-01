@@ -22,6 +22,9 @@ import { file as PAQUET_DE_TEST } from '../data/schemas/defs-scenes/paquet-de-te
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Op-kinds du `passive` d'une mutation, classés. Un op-kind NEUF non classé rougit la garde. */
 const OPS_ACQUISITION = ['grantTrait', 'grantPsychTrait', 'grantTalent'] as const; // (c), (d)
@@ -44,7 +47,7 @@ function opsDe(node: unknown): string[] {
 function tousLesPorteurs(): Porteur[] {
   const out: Porteur[] = [...porteursDuBestiaire(), ...porteursDuPaquet(PAQUET_DE_TEST, parseProject(paquetDeTest))];
   for (const s of SCENARIOS) {
-    const built = s.construire(idsDeTest);
+    const built = s.construire(idsDeTest, CAT);
     out.push(...porteursDuPaquet(`scénario ${s.id}`, { narratif: built.narratif, scenes: [built.scene, ...(built.extraScenes ?? [])] }));
   }
   return out;

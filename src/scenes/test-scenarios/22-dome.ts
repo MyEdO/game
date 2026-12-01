@@ -5,6 +5,7 @@ import { herosDeScenario } from './_heros';
 import { makeSorceress } from './_casters';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * DÔME (`LDB 47 l.410`) — la sauvegarde qu'une ZONE octroie, sous la main du joueur.
@@ -31,8 +32,8 @@ const HERO_START = { x: 3, y: 5 };
 const SORTS_ILYANWE = ['dome', 'bouclier-anti-fleches', 'flechette', 'lumiere'];
 
 /** La Sorcière (lanceuse du Dôme) et la protégée qu'on vient voir encaisser — ou pas. */
-function groupe(idNeuf: FabriqueDId) {
-  const sorciere = makeSorceress(idNeuf, 'sorciere', 'Ilyanwe la Voilée', { ...HERO_START });
+function groupe(idNeuf: FabriqueDId, cat: Catalogue) {
+  const sorciere = makeSorceress(idNeuf, 'sorciere', 'Ilyanwe la Voilée', { ...HERO_START }, cat);
   sorciere.spells = [...SORTS_ILYANWE];
   const protegee = herosDeScenario(idNeuf, 'soldat');
   protegee.id = 'protegee';
@@ -80,6 +81,6 @@ export const scenario: TestScenario = {
     + 'sauvegarde et le journal nomme le Trait qui a sauvé ; un coup de MÊLÉE sous la voûte n’en ouvre '
     + 'aucune ; deux dômes (ou un dôme sur qui porte déjà le Trait) ne donnent qu’UN dé.',
   partyNote: 'Ilyanwe (Haute Sorcière, 4 sorts posés par la scène — le Dôme en tête) · Berta (Soldat), la protégée',
-  construire: (idNeuf) => ({ party: groupe(idNeuf), scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene() }),
   autoCombat: 'enc-dome',
 };

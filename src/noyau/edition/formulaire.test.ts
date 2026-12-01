@@ -117,7 +117,7 @@ const zone = (champs: Partial<Zone> = {}): Zone => ({ ...addEffectZone(emptyScen
 const declencheur = (when?: Condition): Declencheur => ({ ...addTrigger(emptyScene('s', 4, 4), { x: 0, y: 0, w: 1, h: 1 }).scene.triggers[0], ...(when ? { when } : {}) });
 
 it('une condition d’objet combine les choix de la campagne et du catalogue du processus', () => {
-  const objet = objetDeCampagne();
+  const objet = objetDeCampagne({}, CAT);
   const condition = (id: string) => ({ kind: 'hasItem', objet: { id } } as const);
   const local = declencheur(condition(objet.id));
   const cadre = {
@@ -666,7 +666,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
 /** La rencontre `enc` : `cavalier` y chevauche la monture `cheval`, `archer` va à pied ; sa victoire, au seuil de 50 %. */
 const RENCONTRE: EncounterDef = {
   id: 'enc',
-  members: [{ entityId: 'cavalier', ridesEntityId: { id: 'cheval' } }, { entityId: 'cheval', mount: true }, { entityId: 'archer' }],
+  members: [{ entityId: { id: 'cavalier' }, ridesEntityId: { id: 'cheval' } }, { entityId: { id: 'cheval' }, mount: true }, { entityId: { id: 'archer' } }],
   victoryCondition: { type: 'woundsThreshold', atOrBelowPercent: 50 },
 };
 
@@ -696,7 +696,7 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
     const fautes = (enc: EncounterDef) => encounterDefSchema.safeParse(enc).error?.issues.map((i) => i.message) ?? [];
     expect(fautes({ ...RENCONTRE, victoryCondition: { type: 'woundsThreshold', targetId: { id: 'badaud' }, atOrBelowPercent: 50 } }))
       .toEqual([expect.stringContaining('« badaud » est absent du catalogue des membres de la rencontre')]);
-    expect(fautes({ ...RENCONTRE, members: [RENCONTRE.members![0], { entityId: 'cheval' }, RENCONTRE.members![2]] }))
+    expect(fautes({ ...RENCONTRE, members: [RENCONTRE.members![0], { entityId: { id: 'cheval' } }, RENCONTRE.members![2]] }))
       .toEqual([expect.stringContaining('« cheval » est absent du catalogue des montures de la rencontre')]);
     expect(fautes(RENCONTRE)).toEqual([]);
   });
@@ -850,7 +850,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   presetsPnj: [{ id: 'pnj-1', base: { id: creatureSemee() } }],
   documents: [{ id: 'doc', titre: 'L’affiche', prose: 'VOYAGEURS' }],
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
-  objets: [objetDeCampagne()],
+  objets: [objetDeCampagne({}, CAT)],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
 };
@@ -1082,7 +1082,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
   });
 
   it('un objet de campagne offre son profil fixe, avec les champs réservés au catalogue absents', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const champs = cles(formulaireDe('objets', objet, cadre));
     expect(champs).toEqual(expect.arrayContaining(['source', 'qualities', 'damage']));
     expect(champs).not.toContain('variants');

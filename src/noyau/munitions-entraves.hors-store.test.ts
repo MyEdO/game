@@ -12,7 +12,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { parseProject } from './worldMap';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { firedAttackBlock } from './combatFlow';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import type { BattleState } from './etat';
@@ -85,7 +85,7 @@ function ouvrirLeCombat(armeId: string, munitionId?: string, { ancienneSauvegard
   return { banc, arme, cible, tireur, munition, cliquerLaCible, resoudreLAttaque };
 }
 
-describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.734 ; ZI 02 l.176)', () => {
+describe('Entraves sans projectile (LDB 62 l.74-76, l.101 ; ADE II 02 l.730 ; ZI 02 l.176)', () => {
   it('attaque sans munition', () => {
     const { cliquerLaCible, resoudreLAttaque } = ouvrirLeCombat(LIEN);
     cliquerLaCible();
@@ -140,7 +140,7 @@ describe('Arme de campagne qui nomme son projectile (#2967 ; #4360)', () => {
       id: 'arbalete-de-la-campagne',
       label: 'Arbalète de la campagne',
       munitions: [CARREAU],
-    });
+    }, catalogueDuBanc());
     const scene = testScene();
     const projet = parseProject({
       type: 'projet', id: 'munitions-du-projet', label: 'Munitions du projet', versionContenu: 1, maison: 'Objet du test',

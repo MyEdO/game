@@ -1,5 +1,6 @@
 import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
+import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
@@ -87,6 +88,7 @@ import type { NarratifBlock, OuvertureBlock } from '../data/schemas/defs-scenes/
 import type { ChapitreDepuis, ChapterRecap } from './chapitreRecap';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { EtatDeContagion } from './expositionAMaladie';
+import type { EtatDuSite } from './sites';
 
 /** Source unique des écrans valides — `Ecran` en dérive (`typeof SCREENS[number]`) : un id absent
  *  ici échoue à la garde DEV `__wfrp.screen` (state/devtools.ts) au lieu de router silencieusement
@@ -469,11 +471,17 @@ export interface LieuDuMembre {
   depuis: number;
 }
 
+/** Le lieu quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
+export interface SejourDeLaReserve extends LieuDuMembre {
+  jusqua: number;
+}
+
 /** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
  *  l'entretien de son sac). MyEdO/game#5302 */
 export interface MembreDeLaReserve {
   heros: Combatant;
   lieu: LieuDuMembre | null;
+  sejoursPasses?: SejourDeLaReserve[];
 }
 
 /** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
@@ -499,6 +507,10 @@ export interface EtatDeJeu {
   /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
+  /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) : son meilleur Homme de main vivant lui succède (`patronsTombes`, `transitionDuJeu.ts`) ;
+   *  `null` : le patron mort garde ses Hommes de main. LDB 75 l.11 ; MyEdO/game#5276 */
+  successionDuPatron: SujetDuJet | null;
   /** L'état propre du projet (`poserLeContenuDuProjet`), au `formatDuContenu` du jeu, que la save garde et que la
    *  lecture d'une save juge à son format (`lireSave`) ; `null` tant que le projet n'en a posé aucun. MyEdO/game#5300 */
   contenuDuProjet: ContenuDuProjet | null;
@@ -507,6 +519,8 @@ export interface EtatDeJeu {
   compagnies: Compagnie[];
   /** La compagnie dont le groupe engagé (`party`) fait partie ; null sans compagnie. MyEdO/game#5251 */
   compagnieDuGroupe: IdDeCompagnie | null;
+  /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
+  site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
   meneurChoisi: IdDeHeros | null;
   scene: Scene | null;
@@ -610,13 +624,15 @@ export interface EtatDeJeu {
   battle: BattleState | null;
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
-   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série. MDG 15
-   *  l.163-164, l.177-178 */
+   *  qu'il était avant d'entrer dans la rencontre ; `restantes`, les attaques encore dues. `null` hors série.
+   *  MDG 15 l.163-164, l.177-178 */
   serieSubie: SerieSubie | null;
-  /** L'hôte du PNJ DE SCÈNE qui incante hors combat (effet `castSpell`) : sa fiche, hors du groupe, le temps de son
-   *  incantation et des étapes qu'il porte. Lu par `acteursEnJeu`, renouvelé par `touchActors` (le conteneur, jamais
-   *  le combattant muté en place), retiré par `libererLePnjHeberge`. `null` sinon. #5166 */
-  pnjHeberge: { combattant: Combatant } | null;
+  /** Les PNJ DE SCÈNE hébergés hors combat, chacun sous sa scène (`hebergerLePnjGarde`) : celui qui incante (effet
+   *  `castSpell`) et ceux qui doivent un Test d'entretien ou vivent des Rounds écoulés, le temps des étapes qu'ils
+   *  portent. Lus par `acteursEnJeu` et par la lecture des fiches gardées (`ficheGardee`), renouvelés par
+   *  `touchActors` (le conteneur, jamais le combattant muté en place), rendus au registre par `libererLesPnjsHeberges`.
+   *  #5166 #5350 */
+  pnjsHeberges: FicheDePnjGardee[];
   /** Les Blessures critiques suspendues à une étape de la séquence, chacune avec son porteur d'avant le coup. */
   critiquesSuspendus: CritiqueSuspendu[];
   campaignSceneId: string | null;
@@ -856,6 +872,8 @@ export interface EtatDeJeu {
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
   lastUpkeepDay: number;
+  /** Jour de la dernière aube traitée pour la réserve. */
+  derniereAubeDeLaReserve: number;
   /** Fenêtres ouvertes et repères de phase observés chez leurs sources. LDB 20 l.12-13, l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
@@ -906,10 +924,12 @@ export type Jeu = EtatDeJeu & ActionsDuNoyau;
 
 /** Valeurs initiales des champs de jeu (#2817 D5) : un objet neuf à chaque appel. */
 export function etatInitialDuJeu(): EtatDeJeu {
+  const debut = campaignStart();
   return {
     screen: 'menu',
-    gameTime: campaignStart(),
-    lastUpkeepDay: dayIndex(campaignStart()),
+    gameTime: debut,
+    lastUpkeepDay: dayIndex(debut),
+    derniereAubeDeLaReserve: dayIndex(debut) - 1,
     etatDeContagion: { fenetres: [], sources: [] },
     travelDayHours: { day: dayIndex(campaignStart()), foot: 0, mount: 0, marched: false },
     lastNightDay: dayIndex(campaignStart()),
@@ -931,9 +951,11 @@ export function etatInitialDuJeu(): EtatDeJeu {
     party: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
+    successionDuPatron: null,
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,
+    site: null,
     meneurChoisi: null,
     scene: null,
     campaignNarratif: null,
@@ -966,7 +988,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     tavernGames: null,
     battle: null,
     serieSubie: null,
-    pnjHeberge: null,
+    pnjsHeberges: [],
     critiquesSuspendus: [],
     campaignSceneId: null,
     interlude: null,

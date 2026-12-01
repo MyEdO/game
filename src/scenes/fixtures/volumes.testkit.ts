@@ -5,6 +5,7 @@
 import { buildScene, type WallSpec } from '../../noyau/mapSpec';
 import { emptyScene, type Scene } from '../../noyau/monde/scene';
 import { perimeterWallSegs } from '../../noyau/sceneEdit.testkit';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 type Rect = { x: number; y: number; w: number; h: number };
 
@@ -60,7 +61,7 @@ const croisees = (r: Rect): Record<string, typeof CROISEE> => {
   return out;
 };
 
-export function relaisCouvert(): Scene {
+export function relaisCouvert(cat: Catalogue): Scene {
   const { ouest, passage, est, appentis, escalier, tremie } = RELAIS_COUVERT;
   return buildScene({
     id: 'test-relais-a-etage',
@@ -96,7 +97,7 @@ export function relaisCouvert(): Scene {
       R: { id: 'chambre-est', label: 'Chambre est', presentation: 'interior' },
     },
     heroStart: { x: 4, y: 16 },
-  });
+  }, cat);
 }
 
 /** Une scène à l'échelle MER (`MDG 13 l.362`). */

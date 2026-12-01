@@ -380,7 +380,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `/** Une clé de dataset. */\n` +
     `export type CleDeDataset = (typeof CLES_DE_DATASET)[number];\n\n` +
     `/** CATÉGORIE CODEX de chaque fichier qui en déclare exactement une (\`exposition.codex.keys\` de son def) :\n` +
-    ` *  celle où s'ouvre la fiche d'une de ses entrées (\`cibleCodex\`, \`src/data/index.ts\`). */\n` +
+    ` *  celle où s'ouvre la fiche d'une de ses entrées (\`cibleCodex\`, \`src/data/schemas/catalogue/references.ts\`). */\n` +
     `const CATEGORIES = {\n` +
     categories.map(([f, c]) => `  ${litteralJs(f)}: ${litteralJs(c)},\n`).join('') +
     `} as const;\n\n` +

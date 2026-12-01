@@ -4,6 +4,7 @@ import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * PASTILLES D'ENTITÉ (#1411 P2-C, spec HUD combat zone 4) — le banc de recette des gestes qui SORTENT
@@ -38,7 +39,7 @@ const RESERVE = [SOLDAT_POS, { x: 5, y: 5 }, { x: 5, y: 7 }];
 const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, { crewIds: RAM_CREW }, { heading: RAM_HEADING })
   .filter((p) => !RESERVE.some((r) => r.x === p.x && r.y === p.y));
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   return buildScene({
     id: 'pastilles-entite',
     label: 'Pastilles d’entité — les gestes vivent sur ce qui les offre',
@@ -83,7 +84,7 @@ function construireScene(): Scene {
         ],
       },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -101,6 +102,6 @@ export const scenario: TestScenario = {
     'avec sa raison (`equipage-suffisant` si l’Équipe du bélier fond), l’annulation gratuite (Échap, ' +
     're-clic sur « Pousser »), et le picking : cliquer la pastille ne vaut jamais un clic-monde.',
   partyNote: 'Soldat solo, chef de pièce du bélier — cheval et coffre à une case.',
-  construire: (idNeuf) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene() }),
+  construire: (idNeuf, cat) => ({ party: [herosDeScenario(idNeuf, 'soldat')], scene: construireScene(cat) }),
   autoCombat: 'enc-pastilles',
 };

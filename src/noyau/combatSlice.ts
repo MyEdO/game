@@ -1723,7 +1723,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const livingParty = party.filter((h) => !h.dead && !h.outOfRencontre);
       // Les cases des membres de la rencontre ne reçoivent aucun héros (`formationDeCombat`).
       const prises = new Set((enc.members ?? []).flatMap((m) => {
-        const ent = scene.entities.find((e) => e.id === m.entityId);
+        const ent = scene.entities.find((e) => e.id === m.entityId.id);
         return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
       }));
       const formation = formationDeCombat(scene, partyPos, livingParty.length, prises);
@@ -1762,7 +1762,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // pas de figurant dupliqué, et réconciliation post-combat directe (finalizeBattle).
       const byEntity = new Map(scene.entities.map((e) => [e.id, e]));
       const roster = (enc.members ?? [])
-        .map((m) => ({ m, ent: byEntity.get(m.entityId) }))
+        .map((m) => ({ m, ent: byEntity.get(m.entityId.id) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
       // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
       const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree));
@@ -2194,7 +2194,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const sd = byId('skill', skillId);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
-      // (LDB 09 l.305+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
+      // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
       const capChar = sd?.combatAdvantage ? CHAR_LABELS[sd.combatAdvantage.cap] : '';
       set({ battle: { ...battle, action: null } });
       // COUTURE UNIQUE (`openSkillTest`) : l'observateur reste l'acteur imposé (`actorId`), et son

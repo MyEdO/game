@@ -2,7 +2,7 @@
 // capture par étape et par taille d'écran (`parcours-<étape>-<largeur>.png`), et les repères qui se vérifient au DOM
 // (pastille, refus et identité au survol, mort et victoire finale).
 // Usage : node projets/roguelite/recette/parcours.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, lancer, page, recharger, surLaPartieFixe, contenu, membres } from './commun.mjs';
 
 const b = await lancer();
 const echecs = [];
@@ -37,10 +37,10 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
   // 2, 6, 7, 8 : la compagnie au retour — un blessé, une séquelle, un héros à l'hospice, un sans PX.
   {
     const p = await partie(l, h, (e) => {
-      e.roster[0].c.xp = 0;
-      e.roster[1].c.wounds.current = 3;
-      e.roster[2].c.traumas = [{ id: 'fracture-mineure-bras', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
-      e.roster[3].sejour = { ou: 'temple', reste: 3, total: 7 };
+      membres(e)[0].xp = 0;
+      membres(e)[1].wounds.current = 3;
+      membres(e)[2].traumas = [{ id: 'fracture-mineure-bras', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
+      contenu(e).heros[membres(e)[3].id] = { expeditions: 0, victoires: 0, sejour: { ou: 'temple', reste: 3, total: 7 } };
       return e;
     });
     if (l === 1280) {
@@ -86,10 +86,10 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
     let p = await partie(l, h);
     for (const a of ['ouvrir-depart', 'preparer', 'partir']) await clic(p, `[data-a="${a}"]`);
     p = await recharger(p, (e) => {
-      e.expedition.index = e.expedition.salles.length - 1;
-      const s = e.expedition.salles[e.expedition.index];
+      contenu(e).expedition.index = contenu(e).expedition.salles.length - 1;
+      const s = contenu(e).expedition.salles[contenu(e).expedition.index];
       s.ennemis = [...s.ennemis, ...s.ennemis, ...s.ennemis];
-      for (const x of e.roster) { x.c.wounds.current = 1; x.c.fate = 0; }
+      for (const x of membres(e)) { x.wounds.current = 1; x.fate = 0; }
     }, '[data-a="avancer"]');
     await clic(p, '[data-a="avancer"]');
     if (await p.isVisible('#combat')) { await p.click('[data-v="0"]'); await p.click('#combat-fin'); }
@@ -101,7 +101,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
   }
   // 10. La fin : tous les maîtres vaincus, l'Autel compris.
   {
-    const p = await partie(l, h, (e) => { e.bossVaincus = ['reikwald', 'tertres', 'hardes', 'autel']; return e; });
+    const p = await partie(l, h, (e) => { for (const id of ['reikwald', 'tertres', 'hardes', 'autel']) e.data.flags[`boss-vaincu-${id}`] = true; return e; });
     if (l === 1280) constater(await p.isVisible('.bandeau-victoire'), '10 : la victoire finale est annoncée');
     await image(p, '10-victoire', l);
     await p.context().close();

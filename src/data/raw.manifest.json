@@ -65,7 +65,7 @@
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
-    "bloque": "passage de lore (LDB 44 l.101-109), aucune règle mécanique — vérifié au Source le 2026-07-16"
+    "bloque": "passage de lore (LDB 45 l.101-109), aucune règle mécanique — vérifié au Source le 2026-07-16"
   },
   {
     "id": "4e/magie#dissipation-contre-sort",
@@ -255,10 +255,11 @@
     "ticket": "#5064"
   },
   {
-    "id": "4e/lustrie#cites-temples-decouverte-et-defenses",
+    "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
-    "label": "Cités-temples : découverte et défenses",
-    "ticket": "#5274"
+    "label": "Cités-temples : butin et conséquences",
+    "ticket": "#5399",
+    "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
   },
   {
     "id": "4e/lustrie",

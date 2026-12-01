@@ -77,7 +77,7 @@ Ces Sorciers revêtent généralement des vêtements d'un blanc immaculé, une c
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Acolyte de l'Ordre Lumineux – Bronze 3**
+#### h **Acolyte de l'Ordre Lumineux – Bronze 3**
 
 **Compétences :** Corps à Corps (Arme d'hast), Corps à corps (Base), Divertissement (Chant), Esquive, Focalisation (*Hysh*), Intuition, Langue (Magick), Perception, Savoir (Magie), Savoir (Néhékhara)
 

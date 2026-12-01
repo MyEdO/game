@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite, PA_PER_CO } from '../noyau';
-import { avancer, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, recruter, type Etat, type Heros, type Salle } from './index';
+import { opsSurUnMembre, poserLesReglesDuRoguelite, PA_PER_CO, toBrass, unitesDeLObjet, unitesDuTrapping } from '../noyau';
+import { avancer, bourseDe, DESTINATIONS, herosDuGroupe, nouvellePartie, partir, recruter, rentrer, type Heros, type Salle } from './index';
+import { auComptoir } from './outils';
 import { couronnes, gagnerEnRoute, gainEnCouronnes, poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -12,66 +13,145 @@ const SNOTLING: Salle = { type: 'combat', ennemis: ['snotling'], faite: false };
 
 /** Une partie à la graine 1 : deux recrues du relais restées au hameau avec 10 CO chacune, les quatre héros de départ
  *  partis au Reikwald, leur première salle remplacée par `salle`. */
-function enRoute(salle: Salle): { e: Etat; groupe: Heros[]; restes: Heros[] } {
+function enRoute(salle: Salle) {
   const e = nouvellePartie(1);
-  const groupe = [...e.roster];
+  const idsDuGroupe = idsDesHeros(e.roster);
   expect([recruter(e, 0), recruter(e, 0)]).toEqual([null, null]);
-  const restes = e.roster.filter((h) => !groupe.includes(h));
-  poserLaBourse(e, 20, restes);
-  expect(partir(e, 'reikwald', groupe.map((h) => h.c.id))).toBeNull();
+  const idsDesRestes = idsDesHeros(e.roster).filter((id) => !idsDuGroupe.includes(id));
+  const groupe = () => e.roster.filter((h) => idsDuGroupe.includes(h.c.id));
+  const restes = () => idsDesRestes.map((id) => e.heros(id)!);
+  poserLaBourse(e, 20, restes());
+  expect(partir(e, 'reikwald', idsDuGroupe)).toBeNull();
   e.expedition!.salles[0] = salle;
-  return { e, groupe, restes };
+  return { e, idsDuGroupe, idsDesRestes, groupe, restes };
 }
+const idsDesHeros = (hs: readonly Heros[]) => hs.map((h) => h.c.id);
 const bourses = (hs: readonly Heros[]) => hs.map((h) => couronnes([h]));
+const sous = (hs: readonly Heros[]) => toBrass(bourseDe(hs));
 
 describe('le butin de l’expédition va aux bourses de son groupe (#5219)', () => {
-  it('le butin d’une salle se répartit par tête entre les héros du groupe, le reste au premier ; le hameau n’en reçoit rien', () => {
+  it('rend au retour le nombre de flèches manquantes aux seuls héros vivants', () => {
+    const e = nouvellePartie(9);
+    const ids = idsDesHeros(e.roster).slice(0, 2);
+    const [revenant, mort] = ids;
+    const fleches = (id: string) => unitesDuTrapping([e.heros(id)!.c], 'fleche');
+    try {
+      for (const id of ids) auComptoir(e, opsSurUnMembre(id, [{ op: 'giveTrapping', objet: { id: 'fleche' } }]));
+      expect(partir(e, 'reikwald', ids)).toBeNull();
+      const avant = ids.map(fleches);
+      expect(avant.every((quantite) => quantite > 1)).toBe(true);
+      for (const id of ids) {
+        const lot = e.heros(id)!.c.items!.find((objet) => objet.trappingId === 'fleche')!;
+        lot.qty = unitesDeLObjet(lot) - 1;
+      }
+      e.heros(mort)!.c.dead = true;
+      expect(ids.map(fleches)).toEqual(avant.map((quantite) => quantite - 1));
+
+      rentrer(e, false);
+
+      expect(e.etat.scene?.label).toBe('Grisefosse');
+      expect(fleches(revenant)).toBe(avant[0]);
+      expect(fleches(mort)).toBe(avant[1] - 1);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('le butin d’une salle, octroyé par la victoire, se répartit par tête entre les combattants, le reste au premier ; le hameau n’en reçoit rien', () => {
     const { e, groupe, restes } = enRoute(SNOTLING);
-    const avant = bourses(groupe), auHameau = bourses(restes);
+    const avant = bourses(groupe()), auHameau = bourses(restes());
     const r = avancer(e)!;
     expect(r.combat?.issue).toBe('victoire');
     const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
     const part = Math.floor((butin * PA_PER_CO) / 4);
     const parts = [butin * PA_PER_CO - 3 * part, part, part, part].map((s) => s / PA_PER_CO);
-    expect(bourses(groupe)).toEqual(avant.map((co, i) => co + parts[i]));
+    expect(bourses(groupe()).map((co) => Math.round(co * PA_PER_CO)))
+      .toEqual(avant.map((co, i) => Math.round((co + parts[i]) * PA_PER_CO)));
     expect(gainEnCouronnes(e)).toBe(butin);
-    expect(bourses(restes)).toEqual(auHameau);
+    expect(bourses(restes())).toEqual(auHameau);
   });
 
   it('un héros tombé en salle lègue sa bourse au reste du groupe : le gain de l’expédition ne change pas', () => {
-    const { e, groupe } = enRoute(SNOTLING);
+    const { e, idsDuGroupe, groupe } = enRoute(SNOTLING);
     gagnerEnRoute(e, 40);
-    const [mort, ...vivants] = groupe;
-    mort.c.dead = true;
-    const total = couronnes(groupe);
+    const [mort, ...vivants] = idsDuGroupe;
+    e.heros(mort)!.c.dead = true;
+    const total = couronnes(groupe());
     const r = avancer(e)!;
     const butin = Number(/^Butin : (\d+) CO/.exec(r.lignes[0])![1]);
-    expect(e.roster).not.toContain(mort);
-    expect(herosDuGroupe(e)).toEqual(vivants);
-    expect(couronnes(vivants)).toBe(total + butin);
+    expect(idsDesHeros(e.roster)).not.toContain(mort);
+    const survivants = herosDuGroupe(e);
+    expect(idsDesHeros(survivants)).toEqual(vivants);
+    expect(couronnes(survivants)).toBe(total + butin);
     expect(gainEnCouronnes(e)).toBe(40 + butin);
   });
 
   it('la déroute draine le gain de l’expédition ; le héros qui n’en revient pas lègue sa bourse aux survivants', () => {
-    const { e, groupe, restes } = enRoute(SUBMERGE);
+    const { e, idsDuGroupe, groupe, restes } = enRoute(SUBMERGE);
     gagnerEnRoute(e, 40);
-    const [perdu, ...autres] = groupe;
-    perdu.c.fate = 0;
-    const depart = couronnes(groupe) - 40, auHameau = bourses(restes);
+    const [perdu, ...autres] = idsDuGroupe;
+    e.heros(perdu)!.c.fate = 0;
+    const depart = sous(groupe()) - 40 * PA_PER_CO, auHameau = bourses(restes());
     expect(avancer(e)!.fin).toBe('defaite');
     expect(e.expedition).toBeNull();
-    expect(e.roster).not.toContain(perdu);
-    expect(couronnes(autres)).toBe(depart);
-    expect(bourses(restes)).toEqual(auHameau);
+    expect(idsDesHeros(e.roster)).not.toContain(perdu);
+    const survivants = groupe();
+    expect(idsDesHeros(survivants)).toEqual(autres);
+    expect(sous(survivants)).toBe(depart);
+    expect(bourses(restes())).toEqual(auHameau);
+  });
+
+  it('la déroute met chaque héros encore en vie face à la mort : un point de Destin l’en sauve, sans Destin il ne revient pas ; seul celui que le Destin a mis hors de la rencontre ne paie pas de nouveau (LDB 17 l.31-33)', () => {
+    const cas = new Set<string>();
+    for (const sansDestin of [true, false]) {
+      const { e, idsDuGroupe, groupe } = enRoute(SUBMERGE);
+      const [premier, ...autres] = idsDuGroupe;
+      if (sansDestin) e.heros(premier)!.c.fate = 0;
+      const avant = new Map(groupe().map((h) => [h.c.id, h.c.fate ?? 0]));
+      const r = avancer(e)!;
+      expect(r.fin).toBe('defaite');
+      const { destinDepense, sorties } = r.combat!;
+      const survivants = groupe();
+      expect(idsDesHeros(survivants)).toEqual(sansDestin ? autres : idsDuGroupe);
+      for (const h of survivants) {
+        const sorti = sorties[h.c.id] === 'destin';
+        cas.add(sorti ? 'hors de la rencontre' : 'mort certaine');
+        expect(h.c.dead).toBeFalsy();
+        expect(h.c.fate, h.c.label).toBe(avant.get(h.c.id)! - (destinDepense[h.c.id] ?? 0) - (sorti ? 0 : 1));
+      }
+    }
+    expect([...cas].sort()).toEqual(['hors de la rencontre', 'mort certaine']);
   });
 
   it('quand aucun héros du groupe ne revient de la déroute, le gain est perdu et le reste de leurs bourses va par tête à la compagnie', () => {
-    const { e, groupe, restes } = enRoute(SUBMERGE);
+    const { e, idsDesRestes, groupe, restes } = enRoute(SUBMERGE);
     gagnerEnRoute(e, 40);
-    for (const h of groupe) h.c.fate = 0;
-    const depart = couronnes(groupe) - 40, auHameau = bourses(restes);
+    for (const h of groupe()) h.c.fate = 0;
+    const depart = sous(groupe()) - 40 * PA_PER_CO;
+    const auHameau = restes().map((h) => sous([h]));
     expect(avancer(e)!.fin).toBe('defaite');
-    expect(e.roster).toEqual(restes);
-    expect(bourses(restes)).toEqual(auHameau.map((co) => co + depart / 2));
+    expect(idsDesHeros(e.roster)).toEqual(idsDesRestes);
+    const part = Math.floor(depart / 2);
+    expect(restes().map((h) => sous([h]))).toEqual([auHameau[0] + depart - part, auHameau[1] + part]);
+  });
+
+  it('réunit les bourses des morts du groupe et de la réserve avant de diviser leur montant', () => {
+    const e = nouvellePartie(1);
+    const [sortant, premier, second, reserve] = idsDesHeros(e.roster);
+    try {
+      for (const id of [sortant, reserve]) poserLaBourse(e, 1 / PA_PER_CO, [e.heros(id)!]);
+      expect(partir(e, 'reikwald', [sortant, premier, second])).toBeNull();
+      const sortants = [sortant, reserve];
+      for (const id of sortants) e.heros(id)!.c.dead = true;
+      const bourse = (id: string) => sous([e.heros(id)!]);
+      const avant = [bourse(premier), bourse(second)];
+      const ids = idsDesHeros(e.roster);
+      expect(e.renvoyerLesHeros([...sortants, 'absent'], 'groupe')).toHaveProperty('issue', 'refusee');
+      expect(idsDesHeros(e.roster)).toEqual(ids);
+      expect(sortants.map(bourse)).toEqual([1, 1]);
+      expect([bourse(premier), bourse(second)]).toEqual(avant);
+
+      expect(e.renvoyerLesHeros(sortants, 'groupe')).toHaveProperty('issue', 'appliquee');
+      expect(idsDesHeros(e.roster)).toEqual(ids.filter((id) => !sortants.includes(id)));
+      expect([bourse(premier), bourse(second)]).toEqual(avant.map((montant) => montant + 1));
+    } finally { e.session.partie.fermer(); }
   });
 });

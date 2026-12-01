@@ -1,6 +1,6 @@
 /**
- * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep` (EDOC 13
- * l.270-276), pour la feuille `on:'target'` NON-missile (site `runCastFlow` ~combatFlow.ts l.4048) —
+ * Câblage RÉEL du pas de Surincantation « Durée » jusqu'à `rollTable.extraRollsPerStep`
+ * (EDOC 13 l.270-276), pour la feuille `on:'target'` NON-missile (site `runCastFlow` ~combatFlow.ts l.4048) —
  * la 3ᵉ des trois occurrences de `runCastFlow` dans `applyCast`. Passe par le VRAI flux de commit
  * (réglage `incantation.surincantationDuree` + `jetValider('incantation')`, comme la modale) — AUCUN `extras`/`ctx` forgé à la main : si
  * le site d'appel omet `overcastDurationSteps`, ce test doit ÉCHOUER.
@@ -23,6 +23,7 @@ import { withPreRollFixedDie } from './combatFlow';
 import { battleRng } from './battleRng';
 import { draineEtapes } from './cascade.testkit';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
+import { composerLeJeu } from '../hote/catalogue';
 
 let banc: Banc;
 describe('Câblage — pas de Surincantation Durée → rollTable.extraRollsPerStep (feuille on:target, non-missile)', () => {
@@ -119,7 +120,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     h.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }];
     const banc = ouvrirLeBanc({
       desFixes: true,
-      reglesMaison: { 'magie-vdm-incantation': false },
+      catalogue: composerLeJeu({ 'magie-vdm-incantation': false }),
       etat: { party: [h] },
     });
     const jeu = banc.getState;

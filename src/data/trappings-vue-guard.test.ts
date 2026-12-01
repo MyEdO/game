@@ -1,6 +1,7 @@
 /**
  * GARDE — le catalogue BRUT des trappings se lit dans ses modules de référence (#1988) : tout producteur
- * d'ids d'objet lit la vue `trappingsInstanciables` (`data/index.ts`), la sous-liste de schéma
+ * d'ids d'objet lit la vue `trappingsInstanciables` (`src/data/schemas/catalogue/trappingsInstanciables.ts`),
+ * la sous-liste de schéma
  * `INSTANCIABLE_PAR_ID` n'est jamais redéclarée par un filtre. Construction réservée
  * `lectureBruteDeCollection` (`scripts/guards/lib/canonUnique.mjs`), domaine = code de PRODUCTION de
  * `src/` et `scripts/` ; tests hors domaine.
@@ -58,6 +59,7 @@ describe('lecture brute des trappings hors de la vue', () => {
     ['vue', 'collection du dataset', "import { collectionDuDataset } from '../data/overrides';", "collectionDuDataset('trappings');"],
     ['vue', 'racine sérialisée, non littéral', "import { datasetSerializeRoot } from '../data/overrides';", 'datasetSerializeRoot(cle);'],
     ['non vue', 'la vue', "import { trappingsInstanciables } from '../data';", 'trappingsInstanciables();'],
+    ['non vue', 'la vue sous catalogue', "import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';", 'trappingsInstanciables(cat);'],
     ['non vue', 'un autre dataset au seam', "import { datasetArray } from '../data/overrides';", "datasetArray('skills');"],
     ['non vue', 'homonyme d’un autre module', "import { trappings } from './metier';", 'trappings.length;'],
     ['non vue', 'membre d’un objet non importé', 'const carriere = { trappings: [] };', 'carriere.trappings.length;'],

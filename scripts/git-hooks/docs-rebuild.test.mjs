@@ -941,9 +941,10 @@ test('(c) réveil : une demande faite pendant qu’un tenant vit encore lance qu
   const verrou = pathToFileURL(join(RACINE, 'scripts/test/verrou.mjs')).href
   const tenant = spawn(process.execPath, ['--input-type=module', '-e', [
     `import { prendreVerrou } from ${JSON.stringify(verrou)}`,
-    "import { existsSync, writeFileSync } from 'node:fs'",
+    "import { existsSync, renameSync, writeFileSync } from 'node:fs'",
     `const prise = prendreVerrou({ chemin: ${JSON.stringify(chemins.verrou)}, libelle: 'tenant du banc', commande: 'banc', cwd: ${JSON.stringify(racine)} })`,
-    `writeFileSync(${JSON.stringify(pris)}, prise.etat)`,
+    `writeFileSync(${JSON.stringify(`${pris}.part`)}, prise.etat)`,
+    `renameSync(${JSON.stringify(`${pris}.part`)}, ${JSON.stringify(pris)})`,
     'const fin = Date.now() + 30_000',
     `while (!existsSync(${JSON.stringify(liberer)}) && Date.now() < fin) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20)`,
     'prise.liberer()',

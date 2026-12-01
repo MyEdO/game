@@ -190,19 +190,19 @@ export const PROFILS: readonly Profil[] = [
 /** Le dieu d'un héros : la spécialisation de son Talent Béni. */
 export const dieuDe = (c: Pick<Combatant, 'talents'>): string | undefined => c.talents.find((t) => t.talentId === 'beni')?.spec;
 /** La voie de lanceur de la carrière `carriere` ; celle d'une carrière à dieu tiré suit le dieu du héros `c`. */
-export const voieDe = (carriere: string, c: Pick<Combatant, 'talents'>): Voie | undefined => {
+export const voieDe = (carriere: string | undefined, c: Pick<Combatant, 'talents'>): Voie | undefined => {
   const p = profil(carriere);
   const dieu = p?.dieux ? dieuDe(c) : undefined;
   return dieu ? voie('invocation', dieu) : p?.voie;
 };
-export const deviseDe = (carriere: string): string => profil(carriere)?.devise ?? '';
+export const deviseDe = (carriere: string | undefined): string => profil(carriere)?.devise ?? '';
 /** Le rôle d'une carrière, s'il est au roster (`PROFILS`). */
-export const roleDe = (carriere: string): Role | undefined => profil(carriere)?.role;
+export const roleDe = (carriere: string | undefined): Role | undefined => profil(carriere)?.role;
 
 export const ESPECES: Record<string, { nom: string }> = {
   'humains-reiklander': { nom: 'Humain' }, nains: { nom: 'Nain' }, halflings: { nom: 'Halfling' },
 };
-export const nomDEspece = (id: string): string => ESPECES[id]?.nom ?? id;
+export const nomDEspece = (id: string | undefined): string => id ? (ESPECES[id]?.nom ?? id) : '';
 
 /** La prière utilitaire d'un Béni entre deux salles, une fois par expédition. */
 export const PRIERE_DE_SOIN = 'benediction-de-guerison';
@@ -210,22 +210,22 @@ export const PRIERE_DE_SOIN = 'benediction-de-guerison';
 export type TypeDeSalle = 'combat' | 'elite' | 'camp' | 'tresor' | 'rencontre' | 'autel' | 'puits' | 'blesse' | 'boss';
 export interface Destination {
   id: string; nom: string; recit: string; palier: number; salles: number;
-  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string;
+  meutes: string[][]; elites: string[][]; boss: string[]; or: number; lumiere: string; terrain: string;
 }
 export const DESTINATIONS: readonly Destination[] = [
-  { id: 'reikwald', nom: 'Lisière du Reikwald', palier: 0, salles: 4, or: 45, lumiere: 'jour',
+  { id: 'reikwald', nom: 'Lisière du Reikwald', palier: 0, salles: 4, or: 45, lumiere: 'jour', terrain: 'herbe',
     recit: 'Des loups et des peaux-vertes rôdent le long de la route de la diligence.',
     meutes: [['gobelin', 'gobelin'], ['loup'], ['rat-geant', 'rat-geant'], ['brigand'], ['snotling', 'snotling', 'gobelin']],
     elites: [['orc'], ['brigand', 'loup']], boss: ['loup-funeste'] },
-  { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule',
+  { id: 'tertres', nom: 'Tertres de Grisefosse', palier: 1, salles: 5, or: 55, lumiere: 'crepuscule', terrain: 'dalle',
     recit: 'Les morts ne reposent plus sous les vieux tertres. Quelqu’un les réveille.',
     meutes: [['squelette', 'zombie'], ['zombie', 'zombie', 'zombie'], ['goule-de-crypte', 'zombie']],
     elites: [['squelette', 'squelette', 'goule-de-crypte'], ['chevalier-mort-vivant-revenant']], boss: ['necromancien', 'squelette', 'squelette'] },
-  { id: 'hardes', nom: 'Clairière des hardes', palier: 2, salles: 5, or: 75, lumiere: 'couvert',
+  { id: 'hardes', nom: 'Clairière des hardes', palier: 2, salles: 5, or: 75, lumiere: 'couvert', terrain: 'terre',
     recit: 'Les hommes-bêtes se rassemblent autour d’une pierre de harde.',
     meutes: [['ungor', 'ungor'], ['gor', 'ungor'], ['ungor', 'ungor', 'ungor']],
     elites: [['gor', 'gor', 'ungor'], ['gor-combattant', 'ungor']], boss: ['minotaure', 'ungor'] },
-  { id: 'autel', nom: 'Autel du Chaos', palier: 3, salles: 6, or: 100, lumiere: 'crepuscule',
+  { id: 'autel', nom: 'Autel du Chaos', palier: 3, salles: 6, or: 100, lumiere: 'crepuscule', terrain: 'roche',
     recit: 'Un culte a dressé un autel aux Puissances de la Ruine. Il faut l’abattre.',
     meutes: [['cultiste', 'cultiste'], ['mutant', 'cultiste'], ['cultiste', 'cultiste', 'mutant']],
     elites: [['guerrier-du-chaos', 'cultiste'], ['mutant', 'mutant', 'cultiste']], boss: ['guerrier-du-chaos', 'troll'] },
@@ -246,18 +246,17 @@ export interface SalleAChoix<A extends string> {
   passer: { libelle: string; issue: string; recit: string };
 }
 
-/** La lame du piège : sans `on`, l'effet frappe le groupe de l'épreuve, réduit au héros qui la tente. */
-const LAME: FluxDEpreuve['echec'] = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'wounds', amount: 4 }] } };
+/** MyEdO/game#4961 */
+const LAME: FluxDEpreuve['echec'] = { kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'wounds', amount: 4 }] } };
 const RIEN: FluxDEpreuve['echec'] = { kind: 'sequence', etapes: [] };
 const epreuve = (label: string, skill: string, difficulty: NonNullable<FluxDEpreuve['test']['difficulty']>, echec: FluxDEpreuve['echec'] = LAME): Epreuve =>
   ({ label, flux: { kind: 'test', test: { skill: { id: skill }, difficulty }, reussite: RIEN, echec } });
 
-/** Le contact d'un artefact profané : une Influence corruptrice d'Exposition Modérée, de `nature` physique ou
- *  spirituelle, dont le noyau joue le Test. LDB 19 l.29 ; LDB 19 l.48-51 */
+/** LDB 19 l.29 ; LDB 19 l.48-51 */
 const PROFANATION = (nature: 'physique' | 'spirituelle'): FluxDEpreuve['echec'] =>
-  ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'moderee', nature }] } });
-/** L'exposition à la `maladie` (`maladies.json`), dont le noyau joue le Test de Contraction. LDB 20 l.11 */
-const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'exposeDisease', disease: { id: maladie } }] } });
+  ({ kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'corruptionExposure', level: 'moderee', nature }] } });
+/** LDB 20 l.11 */
+const CONTAGION = (maladie: string): FluxDEpreuve['echec'] => ({ kind: 'effet', effet: { type: 'ops', on: 'testeur', ops: [{ op: 'exposeDisease', disease: { id: maladie } }] } });
 
 const DECLENCHE = 'Une pierre bascule et une lame jaillit du mur : le piège se déclenche, la bourse reste hors d’atteinte.';
 /** Valeurs d'adaptation : la cache piégée de la salle `tresor` ; les rencontres (`RENCONTRES`) : les voyageurs de la
@@ -370,10 +369,11 @@ export const ECHELLE_DES_PRIX = 10;
 export const SEMAINE_DE_REPOS = 7;
 /** La Guérison des sœurs et du chirurgien de l'hospice. */
 export const GUERISON_DE_L_HOSPICE = 45;
-/** La qualité de la chambre de l'Auberge relais à chaque palier, que le séjour d'une semaine paie au prix du noyau. */
+/** MyEdO/game#5251 */
 export const CHAMBRE_DU_RELAIS: readonly QualiteDeRepos[] = ['pietre', 'normale', 'grande'];
+export const qualiteDeLaChambre = (e: { batiments: { relais: number } }): QualiteDeRepos => CHAMBRE_DU_RELAIS[e.batiments.relais];
 /** Les bâtiments où un héros séjourne sans partir en expédition : le nom de son séjour, la marque de sa carte. */
-export const LIEUX_DE_SEJOUR = { temple: { nom: 'Hospice', picto: 'soin' }, relais: { nom: 'Auberge', picto: 'chope' } } as const;
+export const LIEUX_DE_SEJOUR = { temple: { nom: 'Hospice', picto: 'soin' } } as const;
 export type LieuDeSejour = keyof typeof LIEUX_DE_SEJOUR;
 
 /** Les Disponibilités (`DISPONIBILITES`) qu'ouvre le palier `palier` de la forge ou de l'hospice : une de plus par palier. */

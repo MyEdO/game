@@ -38,6 +38,8 @@ const ATTENDU = {
     'scripts/gates/testsSansEcriture.test.mjs',
     // #4936 : le dépôt de fixture du corpus sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/projetsLivres.test.mjs',
+    // #5386 : le dépôt forgé du banc (`instanceDeDepot`, os.tmpdir()), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/guards/lib/corpusDesComptes.test.mjs',
     // #5037 : le dépôt de fixture de la porte (`instanceDeDepot`) et les modules lecteurs de la serrure des lectures sous un
     // `mkdtempSync` d'os.tmpdir(), retirés par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/porteDesProjets.test.mjs',
@@ -798,6 +800,10 @@ const ATTENDU = {
     // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
     // que son cœur PUR (`reparerLivre`, `infidelite`) sur un livre forgé en mémoire.
     'scripts/raw/reparer-titres.mjs',
+    // +1 le 2026-11-30 (#5341) : la réparation des titres de niveau de carrière, ACQUISE par l'import de son banc —
+    // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
+    // que ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire, l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-titres-de-niveau.mjs',
   ],
   'raw:check-refs': ['scripts/guards/lib/protectionWorktree.mjs',
     // #2801

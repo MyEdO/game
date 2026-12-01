@@ -1,7 +1,7 @@
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
 import { creditBourse } from './bourseFlow';
 import { ouvrirLeMedecin } from './medicFlow';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -378,7 +378,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.getState().ouvrirLeMedecin(patient.id);
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
 
-    const regler = (valeur: unknown) => jouerUnReglage(null, banc.getState(), { type: 'regle', args: ['chirurgie-dr-cible', valeur] });
+    const regler = (valeur: unknown) => jouerUnReglage(null, {}, { type: 'regle', args: ['chirurgie-dr-cible', valeur] }, partieDuBanc(banc));
     regler(9);
     expect(() => regler(4)).toThrow();
     expect(() => regler(11)).toThrow();
@@ -521,7 +521,7 @@ describe('Guérison — infirmerie (hors combat)', () => {
     banc.setState({ mode: 'exploration', battle: null, party: [doc, patient], pendingHeal: null, pendingSurgery: null, medic: null });
     banc.getState().ouvrirLeMedecin('p');
     expect(banc.getState().pendingHeal!.mode).toBe('reeducation');
-    jouerUnReglage(null, banc.getState(), { type: 'regle', args: ['chirurgie-dr-cible', 9] });
+    jouerUnReglage(null, {}, { type: 'regle', args: ['chirurgie-dr-cible', 9] }, partieDuBanc(banc));
     banc.getState().jetLancer('soins'); // ARME la rééducation et pose la 1re passe
     const sg0 = banc.getState().medic!.surgery!;
     expect(sg0.kind).toBe('reeducation');

@@ -10,7 +10,7 @@ import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import type { ExposureSeverity } from './exposure';
 import { toDate } from './clock';
 
-/** EDOC 08 l.52–59 */
+/** EDOC 08 l.52-59 */
 export type Season = (typeof saisonSchema.options)[number];
 
 /** EDOC 08 l.92 */
@@ -33,12 +33,12 @@ export function seasonOfMonth(monthIndex: number | null): Season {
   return 'hiver';                           // Ulriczeit(10), Vorhexen(11), Nachhexen(0)
 }
 
-/** EDOC 08 l.52–59 */
+/** EDOC 08 l.52-59 */
 export function currentSeason(gameTime: number): Season {
   return seasonOfMonth(toDate(gameTime).mois?.index ?? null);
 }
 
-/** EDOC 08 l.50–59 */
+/** EDOC 08 l.50-59 */
 export type Weather = (typeof weatherIdSchema.options)[number];
 
 export function weatherRef(w: Weather): CodexTarget {
@@ -47,24 +47,24 @@ export function weatherRef(w: Weather): CodexTarget {
 
 type WeatherRange = EntreeDuDataset<'weather'>['entries'][number];
 
-/** EDOC 08 l.52–59 */
+/** EDOC 08 l.52-59 */
 export function weatherRanges(seasonId: string, cat: Catalogue): WeatherRange[] {
   return entreeDe('weather', seasonId, cat)?.entries ?? [];
 }
 
-/** EDOC 08 l.52–59 */
+/** EDOC 08 l.52-59 */
 export function weatherDie(seasonId: string, cat: Catalogue = catalogueDuProcessus()): DeDeTable {
   const saison = entreeDe('weather', seasonId, cat);
   if (!saison) throw new Error(`weatherDie : aucune saison « ${seasonId} » dans weather.json.`);
   return deDeLaTableTiree(saison);
 }
 
-/** EDOC 08 l.52–59 */
+/** EDOC 08 l.52-59 */
 export function weatherFromRoll(roll: number, seasonId: string, cat: Catalogue = catalogueDuProcessus()): Weather {
   return findTableEntry(weatherRanges(seasonId, cat), roll).weather;
 }
 
-/** EDOC 08 l.23–25, l.38–40 */
+/** EDOC 08 l.23-25, l.38-40 */
 export function stageCount(
   distanceKm: number,
   countBonus: number | undefined = undefined,
@@ -160,10 +160,10 @@ export function isPhysicalTestChar(char: CharKey, cat: Catalogue): boolean {
   return cat['weather.json']?.physicalTestChars.includes(char) ?? false;
 }
 
-/** LDB 09 l.560–564 */
+/** LDB 09 l.560-564 */
 export type ForageMethod = 'recherche' | 'chasse' | 'piegeage';
 
-/** LDB 09 l.562–564 */
+/** LDB 09 l.562-564 */
 export function forageYield(slTest: number, method: ForageMethod = 'recherche'): number {
   if (slTest < 0) return 0;
   const dr = Math.max(0, slTest);

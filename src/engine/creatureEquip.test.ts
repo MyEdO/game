@@ -1,7 +1,10 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ajusterTraitsDuProfil, weaponFromTrait, renderWeaponsFromTraits, weaponsFromTraits } from './creatureEquip';
-import { emptyArmour, hydratePoste, itemFromTrappingById, mannedPosteWeapon, recomputeLoadout, formeResolue } from './items';
+import { apparencesCandidates, emptyArmour, hydratePoste, itemFromTrappingById, mannedPosteWeapon, recomputeLoadout, formeResolue } from './items';
+import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
+import { RACINE_D_APPARENCE } from '../data/schemas/grammaire/sousListes';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { Combatant, ItemInstance, Weapon } from './types';
 import { armourPhysiqueAt } from './armourBypass';
 import { LOCALISATIONS_DE_COUP } from './types';
@@ -68,6 +71,15 @@ describe('creatureEquip — dérivation traits → armes (source unique de l’a
     expect(w).not.toBeNull();
     expect(w?.label).toBe('Griffes');
     expect(formeResolue(w!)).toBeUndefined();
+  });
+
+  it('l’arme générique d’un Trait d’arme porte la forme du Trait, sauf l’attaque naturelle (#5409)', () => {
+    const [forme] = idsDeLaSousListe('apparence', RACINE_D_APPARENCE, catalogueDuProcessus());
+    const shape = { id: forme as Id<'apparence', typeof RACINE_D_APPARENCE> };
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', value: 7, shape }))!)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'arme', arg: 'Arme de sonde', value: 7, shape }))!)).toBe(forme);
+    expect(formeResolue(weaponFromTrait(t({ id: 'a-distance', value: 8, range: 50, shape }))!)).toBe(forme);
+    expect(apparencesCandidates(weaponFromTrait(t({ id: 'arme', arg: 'Griffes de sonde', value: 5, natural: true, shape }))!)).toEqual([]);
   });
 
   it('trait non-armement (ex. Vol) → null', () => {
@@ -234,7 +246,7 @@ describe('armement — la projection catalogue → arme est UNE, quel que soit l
     expect(weaponFromTrait(t({ id: 'a-distance', arg: 'lasso', value: 4 }))!.damage).toEqual({ plusBF: false, flat: 4 });
   });
 
-  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 2 l.753-757) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
+  it('Taille PRÉVUE d’une arme ogre (`sizeFor`, ADE II 2 l.749-753) : héritée par le canal TRAIT — un statbloc à massue ogre porte la même arme que la possession', () => {
     expect(weaponFromTrait(t({ id: 'arme', arg: 'massue-ogre', value: 7 }))!.sizeFor).toBe('grande');
     expect(parPossession('massue-ogre')!.sizeFor).toBe('grande');
   });
@@ -264,7 +276,7 @@ describe('statblocs armés au catalogue : Atouts/Allonge du catalogue, Dégâts 
     expect(dangerousNine(weaponFromTrait(t({ id: 'a-distance', arg: 'pistolet-a-malepierre', value: 9 }))!, 91, false)).toBe(true);
   });
 
-  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 13 l.197, l.238–242)', () => {
+  it('le prototype ne subit pas Imprécise au canon et joue les deux Atouts de son poing (ZI 13 l.197, l.238-242)', () => {
     const c = spawnEnemy({ ref: 'prototype-du-clan-skryre' }, 'prototype', undefined);
     const canon = c.weapons.find((a) => a.trappingId === 'canon-ratling')!;
     expect(canon).toMatchObject({ damage: { plusBF: false, flat: 11 }, range: 40, onHitEffects: [expect.any(Object)] });

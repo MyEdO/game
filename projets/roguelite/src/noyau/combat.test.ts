@@ -1,42 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { annonceDuCoupSurUnAllie, jouerLeCombat, nouvelleRecrue, type Coup, type IssueDuCombat, poserLesReglesDuRoguelite } from './index';
-import { estUtile, PROFILS } from '../jeu';
-import { t } from '../../../../src/i18n';
+import { combattreEnAuto, poserLesReglesDuRoguelite, type Pas } from './index';
+import { groupeDeTrois as groupe, recrueDu as recrue } from '../jeu/groupe.testkit';
 import { chebyshev } from '../../../../src/engine/grid';
 import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import type { Combatant } from '../../../../src/engine/types';
+import { groupeAuSeuilDeCorruption, poserLHorreurDeTest, HORREUR_DE_TEST } from '../../../../src/noyau/herosDeRencontre.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-const recrue = (graine: number, carriere: string, nom: string) => ({ ...nouvelleRecrue(graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile), label: nom });
-const groupe = () => [recrue(31, 'soldat', 'Hans'), recrue(32, 'chasseur', 'Greta'), recrue(33, 'ratier', 'Ulli')];
 
-/** Les coups d'arme d'une figure sur une autre de son camp, lu sur le plateau du pas qui les porte. */
-function coupsSurUnAllie(issue: IssueDuCombat): Coup[] {
-  return issue.pas.flatMap((p) => {
-    const camp = (id: string) => p.pions.find((q) => q.id === id)?.camp;
-    return p.coups.filter((c) => c.genre !== 'spell' && c.de !== c.vers && camp(c.de) === camp(c.vers));
-  });
-}
-
-describe('le rejeu d’un coup porté sur son propre camp', () => {
-  it('un tir dévié dans la mêlée : le rejeu annonce la touche et la ligne du noyau, qui en dit la cause (LDB 14 l.116)', () => {
-    const issue = jouerLeCombat(groupe(), ['gobelin'], 5);
-    const [coup] = coupsSurUnAllie(issue);
-    expect(coup).toMatchObject({ genre: 'distance', touche: true });
-    const victime = issue.pas.flatMap((x) => x.pions).find((q) => q.id === coup.vers)!.label;
-    expect(coup.ligne).toContain(t('cf.touchePerdueEnMelee', { name: victime }));
-    expect(annonceDuCoupSurUnAllie(coup, true)).toEqual({ flash: 'Touche un allié !', ruban: coup.ligne });
-  });
-
-  it('deux gobelins qui se battent : le rejeu rend le coup tel que le noyau le journalise, sans cause que le noyau ne porte pas', () => {
-    const issue = jouerLeCombat(groupe(), ['gobelin', 'gobelin'], 1);
-    const coups = coupsSurUnAllie(issue);
-    expect(coups.length).toBeGreaterThan(0);
-    for (const c of coups) expect(annonceDuCoupSurUnAllie(c, true)).toEqual({ flash: c.touche ? 'Touche un allié !' : null, ruban: c.ligne });
-  });
-});
+/** La case du combattant `id` sur le plateau du pas `p`. */
+const caseDe = (p: Pas, id: string): readonly [number, number] => { const [x, y] = p.plateau.find((c) => c.id === id)!.pos!; return [x, y]; };
 
 describe('l’issue d’un combat joué par la couture de la rencontre (#4847)', () => {
   // Fixtures déclarées au seam des datasets : une brute qui, quand elle touche, tue sa victime (op `kill`, que le Destin
@@ -60,7 +35,7 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
 
   it('un héros que le Destin sauve n’est pas compté mort : la rencontre rend son Destin dépensé, lu après la fenêtre du Destin', () => {
     const groupe = [heros()];
-    const issue = jouerLeCombat(groupe, ['brute-de-test'], 1);
+    const issue = combattreEnAuto(groupe, ['brute-de-test'], 1);
     const sauves = Object.entries(issue.destinDepense).filter(([, n]) => n > 0).map(([id]) => id);
     expect(sauves).toEqual(['victime']);
     for (const id of sauves) {
@@ -73,27 +48,37 @@ describe('l’issue d’un combat joué par la couture de la rencontre (#4847)',
 describe('le placement du groupe et la consigne de chaque héros (#4959)', () => {
   it('le noyau pose le groupe en file dans son ordre, tournée vers la ligne des ennemis : le premier en tête', () => {
     const g = groupe();
-    const issue = jouerLeCombat(g, ['gobelin', 'gobelin'], 4);
+    const issue = combattreEnAuto(g, ['gobelin', 'gobelin'], 4);
     const [premier] = issue.pas;
-    const pion = (id: string) => premier.pions.find((p) => p.id === id)!;
-    const ennemis = premier.pions.filter((p) => p.camp === 'ennemi');
-    expect(g.map((h) => pion(h.id).x)).toEqual(g.map(() => pion(g[0].id).x));
-    expect(g.map((h) => pion(h.id).y)).toEqual(g.map((_, i) => pion(g[0].id).y + i));
-    expect(ennemis.every((p) => p.y < pion(g[0].id).y)).toBe(true);
+    const [x, y] = [(id: string) => caseDe(premier, id)[0], (id: string) => caseDe(premier, id)[1]];
+    const ennemis = premier.plateau.filter((c) => c.camp === 'ennemi');
+    expect(g.map((h) => x(h.id))).toEqual(g.map(() => x(g[0].id)));
+    expect(g.map((h) => y(h.id))).toEqual(g.map((_, i) => y(g[0].id) + i));
+    expect(ennemis.every((c) => c.pos![1] < y(g[0].id))).toBe(true);
   });
 
   it('la cadence automatique pilote un héros par la doctrine forcée de son combattant (`aiDoctrine`), comme un ennemi : très entamé, `racaille` le replie au lieu de charger', () => {
     const premierPas = (aiDoctrine?: 'racaille') => {
       const h = recrue(31, 'soldat', 'Hans');
       const c = { ...h, wounds: { ...h.wounds, current: 2 }, ...(aiDoctrine ? { aiDoctrine } : {}) };
-      const issue = jouerLeCombat([c], ['gobelin'], 4);
-      const depart = issue.pas[0].pions.find((p) => p.id === h.id)!;
-      const ennemi = issue.pas[0].pions.find((p) => p.camp === 'ennemi')!;
-      const apres = issue.pas.find((p) => p.pions.some((q) => q.id === h.id && (q.x !== depart.x || q.y !== depart.y)))!.pions.find((q) => q.id === h.id)!;
-      const distance = (p: { x: number; y: number }) => chebyshev(p, ennemi);
+      const issue = combattreEnAuto([c], ['gobelin'], 4);
+      const depart = caseDe(issue.pas[0], h.id);
+      const ennemi = issue.pas[0].plateau.find((c) => c.camp === 'ennemi')!.pos!;
+      const apres = issue.pas.map((p) => caseDe(p, h.id)).find((q) => q[0] !== depart[0] || q[1] !== depart[1])!;
+      const distance = ([x, y]: readonly number[]) => chebyshev({ x, y }, { x: ennemi[0], y: ennemi[1] });
       return distance(apres) - distance(depart);
     };
     expect(premierPas()).toBeLessThan(0);
     expect(premierPas('racaille')).toBeGreaterThan(0);
+  });
+});
+
+describe('« Je te renie ! » à la fin d’un combat (#4904)', () => {
+  poserLHorreurDeTest();
+
+  it('le roguelite répond au choix sans défaut (`choixDuRoguelite`) : le combat va à son issue et la mutation vient', () => {
+    const issue = combattreEnAuto(groupeAuSeuilDeCorruption(), [HORREUR_DE_TEST], 1);
+    expect(issue.issue).toBe('victoire');
+    expect(issue.groupe.find((c) => c.id === 'h1')!.mutations ?? [], 'la mutation n’est pas venue').not.toHaveLength(0);
   });
 });

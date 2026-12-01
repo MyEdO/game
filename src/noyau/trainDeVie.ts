@@ -73,8 +73,8 @@ export function jugerLesTrainsDeVie(get: Get, set: Set, dernierJour: number, jou
 }
 
 /** L'étape de choix qui offre à `h`, à son siège, de régler la semaine en tête de sa file si elle est restée sous le
- *  seuil : compléter ce qui manque, refusé si sa bourse ne le couvre pas, ou renoncer, sans choix par défaut. LDB 08
- *  l.97-99 */
+ *  seuil : compléter ce qui manque, refusé si sa bourse ne le couvre pas, ou renoncer, sans choix par défaut.
+ *  LDB 08 l.97-99 */
 function etapeDuTrainDeVie(h: Combatant): BuiltCascadeStep | undefined {
   const tete = h.trainDeVie?.jugees?.[0];
   if (h.dead || !trainDeVieCompte(h) || tete?.manque === undefined) return undefined;

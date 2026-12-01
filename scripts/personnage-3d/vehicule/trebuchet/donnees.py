@@ -1,4 +1,4 @@
-"""Données du trébuchet à contrepoids (#2987), `trebuchet-ade2` (ADE II p.88), en mètres. Aucune illustration au
+"""Données du trébuchet à contrepoids (#2987), `trebuchet-ade2` (ADE II 08 l.276), en mètres. Aucune illustration au
 corpus : proportions d'adaptation d'après cette description. Repère de `maille.py` : le tir vers l'avant (-y) ;
 l'emprise est recentrée en x et y, z = 0 reste le sol."""
 

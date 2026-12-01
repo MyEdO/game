@@ -220,8 +220,8 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   const party = get().party.filter((h) => !h.dead);
   const w = Math.max(1, Math.floor(weeks));
   const lines: EntreeDuJournal[] = [ligneDeTexte(msg('if.openBanner', { n: w, s: w > 1 ? 's' : '' }))];
-  // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure » (LDB 23 l.209/
-  // 218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
+  // L'aventure qui vient de s'achever purge ses effets « pour la prochaine aventure »
+  // (LDB 23 l.209/218/234 — statusMod de Réputation, jetons d'inversion) : cet interlude EST la borne de fin.
   // (Journalise ses propres lignes — pas de double comptage dans `lines`.)
   purgeAdventureEffects(get, set);
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
@@ -1042,7 +1042,8 @@ function appliquerLActivite(get: Get, set: Set): void {
   const source: EffectSource = { kind: 'activite', id: def.id };
   // Maladresse d'Activité (LDB 12 : double raté) — porte les bandes `on:'maladresse'` (Pénitence :
   // Colère des dieux « à la place », ACE 12 l.15).
-  const fumble = isFumble(garanti(pa.roll, pa.heroId, 'jet de l’Activité'), pa.success);
+  const roll = garanti(pa.roll, pa.heroId, 'jet de l’Activité');
+  const fumble = isFumble(roll, pa.success);
   // Résolveur DIRECT (pas de table d'issues) : Revenus/Artisanat/Apprentissage/Identification —
   // ils agissent/consomment MÊME sur échec (RAW). Les résolveurs de BANDE restent dans la boucle.
   if (def.resolver && !def.outcomes?.length && !def.onSuccess?.length) {
@@ -1053,10 +1054,10 @@ function appliquerLActivite(get: Get, set: Set): void {
   } else {
     // Défs à TABLE d'issues (bandes de DR) ou binaires (`onSuccess`, ex. Convalescence) — même chemin.
     const bands = (def.outcomes?.length
-      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, fumble })
+      ? matchOutcomes(def, { success: pa.success, sl: pa.sl, roll, fumble })
       : pa.success && def.onSuccess?.length ? [{ ops: def.onSuccess }] : [])
       .map((b) => (b.ops ? { ...b, ops: opsCiblees(b.ops, pa.traitPsy) } : b));
-    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(pa.roll) })));
+    if (fumble && def.outcomes?.some((b) => b.on === 'maladresse')) lines.push(ligneDeTexte(msg('if.fumble', { name: nomDe(h), roll: String(roll) })));
     for (const band of bands) {
       if (band.note) lines.push(ligneDeTexte(band.note)); // résultat VERBATIM de la table source
       // L'Activité est un geste délibéré : une issue sans objet pour le héros se DIT, `applyOps` la tait.

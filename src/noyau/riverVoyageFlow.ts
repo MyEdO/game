@@ -916,7 +916,7 @@ const APPLIERS = {
     if (!step.result.success) return { applique: [ligneDeTexte(t('fleuve.sansExposition'), { ton: 'neutre' })] };
     const mode = step.meta?.exposureMode as import('../data').WaterExposureMode;
     const source = step.meta?.exposureSource as string | undefined;
-    return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition') };
+    return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition', get().catalogue) };
   },
   /** Réparation du gréement/avirons (l.78-82 / note 5) : Test de Métier réussi → rend le contrôle. */
   fleuveReparationDeCommande: (get, set, step, hero) => {

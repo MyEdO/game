@@ -4,6 +4,9 @@ import { massFootprintCells } from '../buildings';
 import { effectiveArchitecture } from '../../sceneEdit';
 import { emptyScene, type BuildingMass, type Scene } from '../scene';
 import { relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * SOUS COUVERT (#1176 P2-6) — « cette case est-elle sous un toit ? » n'a qu'UNE réponse dans le
@@ -42,7 +45,7 @@ describe('Couvert bâti — UNE vérité pour le dégagement et pour la météo 
   it.each([
     ['scène-témoin (toit simple)', sceneAvec([masse()])],
     ['deux masses à étages différents', sceneAvec([masse(), masse({ id: 'tour', z: 1, levels: 2, footprint: [{ x: 8, y: 8, w: 2, h: 2 }] })])],
-    ['relais à étage (masses dérivées aux deux niveaux)', relaisCouvert()],
+    ['relais à étage (masses dérivées aux deux niveaux)', relaisCouvert(CAT)],
   ])('%s : `shelterField` couvre EXACTEMENT les colonnes que `massCovers` couvre', (_cas, scene) => {
     const balaye = couvertBalaye(scene);
     const champ = shelterField(scene);

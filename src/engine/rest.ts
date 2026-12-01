@@ -25,7 +25,7 @@
  * (pur) car il réconcilie les États DÉRIVÉS des passifs de maladie (`syncDerivedConditions`), ce qui
  * importe `conditions` — interdit dans `disease.ts` (cycle d'import via characteristics).
  */
-import { Combatant, UpkeepDeferTest } from './types';
+import { Combatant, UpkeepDeferTest, type Difficulty } from './types';
 import { RNG } from './dice';
 import { rollTest } from './tests';
 import { effectiveChar, bonus } from './characteristics';
@@ -48,11 +48,16 @@ import { isStarving, isThirsty, isDeprived } from './provisions';
 import { applyHealWounds } from './healing';
 import { diseaseLabel } from '../data';
 import { t, type MsgKey } from '../i18n';
+import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
 import { garanti } from '../lib/garanti';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
 
-const RESISTANCE_DE_RECUPERATION: TestDesigne = { skill: { id: 'resistance' } }; // LDB 18 l.296
+/** Le Test de récupération de la nuit, tel que le jet d'office, l'étape de cascade et le Test différé d'un PNJ gardé le
+ *  lisent : son enjeu de nuit, son libellé, la compétence testée et sa Difficulté. LDB 18 l.296 */
+export function testDeRecuperation(): { kind: 'recuperation'; label: PlayerText; test: TestDesigne; difficulty: Difficulty } {
+  return { kind: 'recuperation', label: t('step.recuperation'), test: { skill: { id: 'resistance' } }, difficulty: 'accessible' };
+}
 
 /** États qui empêchent un repos réparateur. LDB 16 l.105 */
 function unstable(c: Combatant): boolean {
@@ -255,7 +260,7 @@ export function applyRecoveryDay(c: Combatant, recoveryRoll: { sl: number; succe
 export function nuitDuDormeur(c: Combatant, jet: UpkeepDeferTest): EntreeDuJournal[] {
   const lignes: EntreeDuJournal[] = [];
   if (needsRecoveryRoll(c)) {
-    jet({ kind: 'recuperation', label: t('step.recuperation'), test: RESISTANCE_DE_RECUPERATION, difficulty: 'accessible' });
+    jet(testDeRecuperation());
   } else {
     const avant = c.wounds.current;
     const sans = constatSansRecuperation(c);
@@ -293,8 +298,9 @@ export function restRecovery(c: Combatant, rng: RNG, days = 1, bilan?: { jets: R
     // volet a (LDB 18 l.296) : Test de Résistance Accessible (+20) — lancé seulement si utile (PB < max, non affamé).
     let roll: { sl: number; success: boolean } | null = null;
     if (needsRecoveryRoll(c)) {
-      const base = testValue(c, RESISTANCE_DE_RECUPERATION);
-      const res = rollTest({ porteur: c.id, teste: RESISTANCE_DE_RECUPERATION }, base, 'accessible', rng);
+      const recuperation = testDeRecuperation();
+      const base = testValue(c, recuperation.test);
+      const res = rollTest({ porteur: c.id, teste: recuperation.test }, base, recuperation.difficulty, rng);
       bilan?.jets.push({ kind: 'recuperation', base, target: res.target, roll: res.roll, sl: res.sl, success: res.success });
       roll = { sl: res.sl, success: res.success };
     }
