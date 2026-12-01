@@ -830,6 +830,8 @@ function crewTargetLabel(cible: CibleDeLEquipage, cat: Catalogue): string {
 function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catalogue): CodexItem {
   const ch = e.crewHit;
   const jet: FlowTest | undefined = ch?.test?.test;
+  // lecture déclarée : la fiche décrit le Test tel que la donnée l'authore
+  const difficulte = jet?.difficulty;
   const sujet = jet && (testSkillLabelAuCatalogue(jet, cat) ?? '');
   return depuisEnveloppe(e, {
     sub: de ? bandeAuDe(de, e.min, e.max) : undefined,
@@ -846,7 +848,7 @@ function shipCritEntryItem(e: CritiqueDeNavire, de: DeDeTable | null, cat: Catal
             title: tr('codex.fiche.coupALEquipage'),
             layout: 'list',
             rows: [
-              { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${jet.difficulty ? ` ${DIFFICULTY_LABELS[jet.difficulty]}` : ''}` : tr('codex.fiche.automatiqueAucunTest') } as CodexRow,
+              { t: 'kv', k: tr('codex.fiche.jet'), v: jet ? `${sujet}${difficulte ? ` ${DIFFICULTY_LABELS[difficulte]}` : ''}` : tr('codex.fiche.automatiqueAucunTest') } as CodexRow,
               { t: 'kv', k: tr('codex.fiche.cible'), v: crewTargetLabel(ch.crewTarget, cat) } as CodexRow,
             ],
           }
