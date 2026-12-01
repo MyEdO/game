@@ -7,8 +7,8 @@
 import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu,
-  type ConsequenceEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu, tenueDuLieuEnVue,
+  type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -466,8 +466,23 @@ function lignesDuTrajet(trajet: TrajetEnVue): string[] {
   ];
 }
 
-/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, les trajets depuis le lieu du groupe et
- *  les entités connues hors combat, par page (`depuis`). */
+/** Ce que l'hôte écrit de chaque sorte de tenant. */
+const SORTE_DE_TENANT: Readonly<Record<TenantEnVue['genre'], string>> = { faction: 'faction', compagnie: 'compagnie', pnj: 'PNJ', heros: 'héros' };
+
+/** Le tenant `tenant` : sa sorte, son nom quand il en a un, son id. */
+const ligneDuTenant = (tenant: TenantEnVue | null): string =>
+  (tenant ? `${SORTE_DE_TENANT[tenant.genre]} ${tenant.nom ?? tenant.id} (${tenant.id})` : 'personne');
+
+/** La tenue du lieu du groupe (`tenueDuLieuEnVue`) : son tenant, puis ses factions présentes ; rien d'un lieu sans tenant ni présence. */
+function lignesDeLaTenue(etat: Jeu, lieu: string): string[] {
+  const tenue = tenueDuLieuEnVue(etat);
+  if (!tenue || (!tenue.tenant && !tenue.presentes.length)) return [];
+  const presentes = tenue.presentes.map((f) => `${f.nom ?? f.id} (${f.id})`);
+  return [`Tenant de ${lieu} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
+}
+
+/** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe et les trajets qui en
+ *  partent, et les entités connues hors combat, par page (`depuis`). */
 export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string[] {
   if (!p.combat) {
     const entites = (etat.scene?.entities ?? []).filter((e) => entiteConnue(etat, e));
@@ -479,7 +494,7 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [`Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici.label), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);

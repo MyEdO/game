@@ -6,7 +6,7 @@
  *
  * UN visiteur (`sitesDuProjet`) énumère chaque référence d'un projet, à son chemin complet :
  *  - chaque site de Condition et d'Effet du paquet, par l'énumérateur unique `./sites-de-paquet.ts` —
- *    l'Effet lui-même, chaque nœud de Condition et son sélecteur de héros (`who: {etat}`) ;
+ *    l'Effet lui-même et les ops de son `ops`, chaque nœud de Condition, et leurs sélecteurs de héros (`who: {etat}`, `tenant: { heros: {etat} }`) ;
  *  - scènes : entités (`presetId`) ;
  *  - carte du monde : vendeur du billet marchandé (`worldMap.routes[].billets[mode].marchandage.presetId`) ;
  *  - narratif : `indices[].affaireId` et `indices[].stades[].documentId`.
@@ -112,14 +112,25 @@ function sitesDuPorteur(porteur: Record<string, unknown>, chemin: Chemin, out: S
   }
 }
 
-/** Les références que portent les sites de Condition et d'Effet (`./sites-de-paquet.ts`) : l'Effet, chaque
- *  nœud de Condition, et le sélecteur de héros `who` quand il est un objet. */
+/** Les sélecteurs de héros d'un porteur, quand ils sont des objets : `who` (`partySelectorSchema`) et le héros
+ *  d'un tenant désigné (`tenantDesigneSchema`). */
+function sitesDesSelecteurs(porteur: Record<string, unknown>, chemin: Chemin, out: SiteDeRef[]): void {
+  if (porteur.who && typeof porteur.who === 'object') sitesDuPorteur(objet(porteur.who), [...chemin, 'who'], out);
+  const heros = objet(porteur.tenant).heros;
+  if (heros && typeof heros === 'object') sitesDuPorteur(objet(heros), [...chemin, 'tenant', 'heros'], out);
+}
+
+/** Les références que portent les sites de Condition et d'Effet (`./sites-de-paquet.ts`) : l'Effet et chaque op
+ *  de son `ops`, chaque nœud de Condition, et leurs sélecteurs de héros. */
 function sitesDesPorteurs(sites: SitesDuPaquet, out: SiteDeRef[]): void {
-  for (const e of sites.effets) sitesDuPorteur(e.effet, e.chemin, out);
+  for (const e of sites.effets) {
+    sitesDuPorteur(e.effet, e.chemin, out);
+    liste(e.effet.ops).forEach((op, i) => sitesDesSelecteurs(objet(op), [...e.chemin, 'ops', i], out));
+  }
   for (const c of sites.conditions)
     for (const { noeud, chemin } of noeudsDeCondition(c.condition, c.chemin)) {
       sitesDuPorteur(noeud, chemin, out);
-      if (noeud.who && typeof noeud.who === 'object') sitesDuPorteur(objet(noeud.who), [...chemin, 'who'], out);
+      sitesDesSelecteurs(noeud, chemin, out);
     }
 }
 

@@ -387,6 +387,12 @@
         },
         {
           "files": [
+            "factions.json"
+          ],
+          "desc": "Factions du monde (`relations` : ce qu'une faction pense d'une autre, lues dans un seul sens) ; désignées par `ref('faction')` depuis la carte d'un projet, les ops du monde et les Conditions de campagne"
+        },
+        {
+          "files": [
             "weather.json"
           ],
           "desc": "Saisons / météo terrestre"

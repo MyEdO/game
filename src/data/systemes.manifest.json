@@ -251,7 +251,8 @@
     "modules": [
       "src/noyau/lieuFlow.ts",
       "src/noyau/innFlow.ts",
-      "src/noyau/tavernFlow.ts"
+      "src/noyau/tavernFlow.ts",
+      "src/noyau/tenueFlow.ts"
     ],
     "etat": "partiel",
     "ticket": "#5064 (lieu unique)",
