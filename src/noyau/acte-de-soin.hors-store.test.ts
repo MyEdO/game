@@ -100,7 +100,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
   });
 
   it('aucun chirurgien au groupe : la Chirurgie refusée, dit « Aucun soigneur du groupe n’a le Talent Chirurgie. »', () => {
-    poser([hero({ id: 'doc' }), saignant({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] })]);
+    poser([hero({ id: 'doc' }), saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.getState().jetRegler('soins', 'mode', 'chirurgie');
     expect(banc.getState().pendingHeal?.mode).toBe('hemorragie');
     expect(dernierRefus()).toBe('Aucun soigneur du groupe n’a le Talent Chirurgie.');
@@ -131,7 +131,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
   it('C5 — hors combat, `soins.mode` recalcule le soin : le soigneur de l’acte, sa Difficulté, et le siège qui le lance', () => {
     const doc = hero({ id: 'doc', skills: [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] });
     const chir = hero({ id: 'chir', label: 'Chirurgienne', skills: [{ id: 'guerison', advances: 5, characteristic: 'intelligence' }], talents: [{ talentId: 'chirurgie', times: 1 }] });
-    poser([doc, chir, saignant({ conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }] })]);
+    poser([doc, chir, saignant({ traumas: [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never] })]);
     banc.setState({ net: { ...initialNet(), mode: 'hote', mySeat: 0, gmSeat: undefined, ownership: { doc: 1, chir: 2, p: 0 }, slots: [1, 2, 0, 0], seatNames: { 0: 'Hôte', 1: 'A', 2: 'B' } } } as never);
     expect(banc.getState().pendingHeal).toMatchObject({ mode: 'hemorragie', healerId: 'doc' });
     const lancer = () => [0, 1, 2].map((siege) => intentAllowedFor(banc.getState(), siege, 'jetLancer', ['soins']));
@@ -156,7 +156,7 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
 function poserLeCombat(netMode: 'hote' | 'local'): void {
   seedBattleRng(1);
   const doc = hero({ id: 'doc', pos: { x: 5, y: 5 } });
-  const al = hero({ id: 'al', label: 'Blessé', skills: [], wounds: blessuresDeBase(12, 6), conditions: [{ id: 'hemorragique', value: 1, unlockBy: 'surgery' }], pos: { x: 6, y: 5 } });
+  const al = hero({ id: 'al', label: 'Blessé', skills: [], wounds: blessuresDeBase(12, 6), conditions: [{ id: 'hemorragique', value: 1 }], pos: { x: 6, y: 5 } });
   const order = ['doc', 'al'];
   banc.setState({
     mode: 'battle', scene: testScene(), party: [doc, al],
