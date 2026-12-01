@@ -1378,15 +1378,13 @@ function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** La météo d'un jour en mer (MDG 13 l.164, l.250, l.272) sous les météos imposées au navire (op
- *  `meteoImposee`), dans leur ordre de pose : leurs axes remplacent ceux du tirage, les vents dominants
- *  soufflent à l'opposé (`ventInverse`), et l'aggravation tire son dé ce matin-là. `ventDeLaVeille` absent =
- *  premier jour, sans cran de vent. MDG 15 l.189, l.196-197, l.199, l.219, l.226-227, l.248, l.257 */
+/** MDG 13 l.164,250-272 ; MDG 15 l.189,196-197,199,219,226-227,248,257 */
 function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
-  const verrous = meteosActives(get().vessel?.meteosImposees, get().gameTime);
-  let weather = rollSeaWeather(currentSeason(get().gameTime), rng);
-  if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng) };
-  const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT);
+  const { vessel, gameTime, catalogue } = get();
+  const verrous = meteosActives(vessel?.meteosImposees, gameTime);
+  let weather = rollSeaWeather(currentSeason(gameTime), rng, false, catalogue);
+  if (ventDeLaVeille) weather = { ...weather, vent: tickWindForceDay(ventDeLaVeille, rng, catalogue) };
+  const windFrom = rollWindDirection(rng, verrous.some((v) => v.ventInverse) ? directionOpposee(VENT_DOMINANT) : VENT_DOMINANT, catalogue);
   for (const v of verrous) {
     if (v.meteo) weather = { ...weather, ...axesImposes(v.meteo) };
     if (v.aggravation && resolveFormula(v.aggravation.de, coque, rng) >= v.aggravation.seuil) weather = { ...weather, ...axesImposes(v.aggravation.meteo) };
@@ -1760,10 +1758,8 @@ export function runSeaDay(get: Get, set: Set): void {
     if (sea.fast.pendingFinalize) finalizeFastVoyage(get, set);
     return;
   }
-  // Météo du jour (ch.13 l.164) : déjà TIRÉE (à l'ouverture pour le 1ᵉʳ jour, `buildSeaPlan` — sinon à
-  // la CLÔTURE du jour précédent, `continueSeaDayAfterCascade` — décision 1 #275 Ronde 2 cran 3, aligné
-  // sur le fluvial `tickRiverWindDay`/`finishRiverDay`) — cette ligne l'ANNONCE seulement.
-  tell(get, set, [ligneDeTexte(t('sv.weatherOfDay', { weather: seaWeatherLabel(sea.weather), from: sea.windFrom, heading: sea.heading }))]);
+  // MDG 13 l.164
+  tell(get, set, [ligneDeTexte(t('sv.weatherOfDay', { weather: seaWeatherLabel(sea.weather, get().catalogue), from: sea.windFrom, heading: sea.heading }))]);
   decompterLEvenementDeBord(get, set);
   jouerLesEtapesDuJour(get, set, buildSeaDayCascade(get, set));
 }
@@ -1842,20 +1838,14 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
 /** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
 const isElfSpecies = (species: string | undefined): boolean => groupsFor({ speciesId: species }).includes('elfe');
 
-/** Mal de mer (MDG 14 l.211-222) — DEUX déclencheurs INDÉPENDANTS, cumulables le même jour : premier
- *  jour de CETTE traversée (`daysAtSea === 0` — proxy : le moteur ne porte aucun état par-personnage
- *  « a déjà navigué », le RAW parle de « la première fois qu'ils entreprennent un voyage en mer ») et
- *  mauvais temps (Vent violent ou plus, l.218, `windForces`). Les Personnages elfes sont IMMUNISÉS
- *  (l.215) : jamais testés, aucune étape posée. */
+/** MDG 14 l.215,218 */
 function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
   const firstDay = sea.daysAtSea === 0;
-  const forces = windForces();
+  const forces = windForces(get().catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
   if (!firstDay && !badWeather) return [];
   const appeles = get().party.filter((h) => !h.dead && !isElfSpecies(h.species) && contractionDue(h, 'mal-de-mer'));
   if (!appeles.length) return [];
-  // UNE SITUATION = UNE FENÊTRE : chaque déclencheur est UNE bande dont les Personnages appelés sont
-  // les RANGÉES (jets indépendants), jamais N étapes MONO qui défilent pour le MÊME Test.
   const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
     id, kind: 'mer-mal-de-mer', label,
     stake: voyageStakeRef('mer-mal-de-mer', { disease: diseaseLabel('mal-de-mer') }),

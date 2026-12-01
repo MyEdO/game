@@ -1,8 +1,9 @@
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollSeaWeather, rollWindDirection, windAspect, tickWindForce, tickWindForceDay, windEffect, windAdjustedM,
   visibilityDRPenalty, precipitationTestMods, dailyWaterLitres, windForces, temperatureDef,
-  seaExposureTestsPerDay, precipitationDef,
+  seaExposureTestsPerDay, precipitationDef, VENT_DOMINANT,
 } from './seaWeather';
 import { lignesDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
@@ -11,8 +12,41 @@ import type { RNG } from './dice';
 import { baseTestModLines } from './combat';
 import type { Combatant } from './types';
 import { setRule, resetRule } from './policy';
-import { desEnSuite } from './dice.testkit';
+import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
+
+const source = { book: 'livre-meteo-de-test', page: 1 };
+const die = { n: 1, sides: 10 };
+const effet = { arriere: {}, lateral: {}, face: {} };
+const axe = (id: string) => ({ id, label: id, source });
+const catMeteo = catalogueDeTest({
+  'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'sea-weather.json': {
+    type: 'sea-weather', id: 'meteo-de-test', label: 'Météo de test', source,
+    table: { die, entries: [
+      { min: 1, max: 1, precipitations: { id: 'aucune' }, temperature: { id: 'caniculaire' }, visibilite: { id: 'degage' }, vent: { id: 'calme-plat' }, source },
+      { min: 2, max: 2, precipitations: { id: 'aucune' }, temperature: { id: 'chaude' }, visibilite: { id: 'degage' }, vent: { id: 'legere-brise' }, source },
+      { min: 9, max: 9, precipitations: { id: 'legeres' }, temperature: { id: 'froide' }, visibilite: { id: 'brouillard' }, vent: { id: 'violente-tempete' }, source },
+      { min: 14, max: 14, precipitations: { id: 'aucune' }, temperature: { id: 'glaciale' }, visibilite: { id: 'degage' }, vent: { id: 'calme-plat' }, source },
+    ] },
+    seasonMod: { saisons: { printemps: 2, ete: 0, automne: 2, hiver: 4 }, source },
+    warmSeaMod: -2,
+    precipitations: ['aucune', 'legeres'].map(axe),
+    temperatures: ['caniculaire', 'chaude', 'froide', 'glaciale'].map(axe),
+    visibilites: ['degage', 'brouillard'].map(axe),
+    vents: ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete']
+      .map((id) => ({ ...axe(id), effet, effetClinfoc: effet })),
+    windTickThreshold: 1, windTicksPerDay: 4,
+    roseDesVents: { die, entries: [
+      { min: 1, max: 6, direction: 'dominant', source },
+      { min: 7, max: 7, direction: 'nord', source },
+      { min: 10, max: 10, direction: 'est', source },
+    ] },
+    effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
+    affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
+    encalmine: { currentM: 0, towM: 0, towManDR: 0 },
+  },
+});
 
 /** Somme des lignes du canal Précipitations (MDG 13 l.185-200). */
 const precipMod = (...a: Parameters<typeof precipitationTestMods>): number => precipitationTestMods(...a).reduce((s, m) => s + m.value, 0);
@@ -21,23 +55,32 @@ const precipMod = (...a: Parameters<typeof precipitationTestMods>): number => pr
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
 describe('rollSeaWeather — MÉTÉO DE LA MER DES GRIFFES (MDG 13 l.164-181)', () => {
+  it('nomme le document manquant avant tout tirage', () => {
+    const vide = catalogueDeTest({});
+    expect(() => rollSeaWeather('ete', aucunDe, false, vide)).toThrow('document sea-weather.json');
+    expect(() => rollWindDirection(aucunDe, VENT_DOMINANT, vide)).toThrow('document sea-weather.json');
+    expect(() => tickWindForce('legere-brise', aucunDe, vide)).toThrow('document sea-weather.json');
+    expect(() => tickWindForceDay('legere-brise', aucunDe, vide)).toThrow('document sea-weather.json');
+    expect(() => windForces(vide)).toThrow('document sea-weather.json');
+  });
+
   it('1d10 par aspect, été sans modificateur : 1 → Aucune/Caniculaire/Dégagé/Calme plat', () => {
-    const w = rollSeaWeather('ete', seq(1, 1, 1, 1));
+    const w = rollSeaWeather('ete', seq(1, 1, 1, 1), false, catMeteo);
     expect(w).toEqual({ precipitations: 'aucune', temperature: 'caniculaire', visibilite: 'degage', vent: 'calme-plat' });
   });
 
   it('hiver : +4 au résultat (l.164) — un 10 devient 14 (Aucune/Glaciale/Dégagé/Calme plat)', () => {
-    const w = rollSeaWeather('hiver', seq(10, 10, 10, 10));
+    const w = rollSeaWeather('hiver', seq(10, 10, 10, 10), false, catMeteo);
     expect(w).toEqual({ precipitations: 'aucune', temperature: 'glaciale', visibilite: 'degage', vent: 'calme-plat' });
   });
 
   it('automne/printemps : +2 (l.164) — un 7 devient 9 (Légères/Froide/Brouillard/Violente tempête)', () => {
-    const w = rollSeaWeather('automne', seq(7, 7, 7, 7));
+    const w = rollSeaWeather('automne', seq(7, 7, 7, 7), false, catMeteo);
     expect(w).toEqual({ precipitations: 'legeres', temperature: 'froide', visibilite: 'brouillard', vent: 'violente-tempete' });
   });
 
   it('mer chaude : −2 (min 1) sur Température et Visibilité SEULEMENT (l.166)', () => {
-    const w = rollSeaWeather('ete', seq(2, 2, 2, 2), true);
+    const w = rollSeaWeather('ete', seq(2, 2, 2, 2), true, catMeteo);
     expect(w.precipitations).toBe('aucune'); // 2 (non modifié)
     expect(w.temperature).toBe('caniculaire'); // 2−2 → min 1
     expect(w.visibilite).toBe('degage');
@@ -47,10 +90,10 @@ describe('rollSeaWeather — MÉTÉO DE LA MER DES GRIFFES (MDG 13 l.164-181)', 
 
 describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
   it('rose des vents : 1-6 = dominant (ouest sur la Mer des Griffes), 7 nord, 8 sud, 9 ouest, 10 est', () => {
-    expect(rollWindDirection(seq(3))).toBe('ouest');
-    expect(rollWindDirection(seq(7))).toBe('nord');
-    expect(rollWindDirection(seq(10))).toBe('est');
-    expect(rollWindDirection(seq(4), 'nord')).toBe('nord'); // dominant paramétrable
+    expect(rollWindDirection(seq(3), VENT_DOMINANT, catMeteo)).toBe('ouest');
+    expect(rollWindDirection(seq(7), VENT_DOMINANT, catMeteo)).toBe('nord');
+    expect(rollWindDirection(seq(10), VENT_DOMINANT, catMeteo)).toBe('est');
+    expect(rollWindDirection(seq(4), 'nord', catMeteo)).toBe('nord'); // dominant paramétrable
   });
 
   it('aspect : cap nord + vent du nord = de face ; + vent du sud = arrière ; + vent d’est/ouest = latéral (l.262-270)', () => {
@@ -61,12 +104,12 @@ describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
   });
 
   it('tickWindForce : 1 sur 1d10 → ±1 cran ; bornes Calme plat → Légère brise / Tempête → Vent violent (l.272)', () => {
-    expect(tickWindForce('vent-modere', seq(5))).toBe('vent-modere'); // pas de 1 → inchangé
-    expect(tickWindForce('vent-modere', seq(1, 3))).toBe('vent-violent'); // 1 puis d10 ≤ 5 = forcir
-    expect(tickWindForce('vent-modere', seq(1, 8))).toBe('brise-fraiche'); // mollir
-    expect(tickWindForce('calme-plat', seq(1, 8))).toBe('legere-brise'); // ne peut que forcir
-    expect(tickWindForce('violente-tempete', seq(1, 3))).toBe('vent-violent'); // ne peut que mollir
-    expect(windForces()).toHaveLength(6);
+    expect(tickWindForce('vent-modere', seq(5), catMeteo)).toBe('vent-modere'); // pas de 1 → inchangé
+    expect(tickWindForce('vent-modere', seq(1, 3), catMeteo)).toBe('vent-violent'); // 1 puis d10 ≤ 5 = forcir
+    expect(tickWindForce('vent-modere', seq(1, 8), catMeteo)).toBe('brise-fraiche'); // mollir
+    expect(tickWindForce('calme-plat', seq(1, 8), catMeteo)).toBe('legere-brise'); // ne peut que forcir
+    expect(tickWindForce('violente-tempete', seq(1, 3), catMeteo)).toBe('vent-violent'); // ne peut que mollir
+    expect(windForces(catMeteo)).toHaveLength(6);
   });
 
   /** RNG scripté STRICT : chaque valeur servie une fois, `consumed` compte les d10 tirés. */
@@ -80,20 +123,20 @@ describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
 
   it('tickWindForceDay : aube, midi, crépuscule, minuit = 4 d10 par jour (l.272)', () => {
     const calme = file(5, 7, 2, 10);
-    expect(tickWindForceDay('vent-modere', calme)).toBe('vent-modere');
+    expect(tickWindForceDay('vent-modere', calme, catMeteo)).toBe('vent-modere');
     expect(calme.consumed()).toBe(4);
     const deuxCrans = file(1, 3, 6, 1, 3, 9);
-    expect(tickWindForceDay('brise-fraiche', deuxCrans)).toBe('vent-violent');
+    expect(tickWindForceDay('brise-fraiche', deuxCrans, catMeteo)).toBe('vent-violent');
     expect(deuxCrans.consumed()).toBe(6);
     const mollit = file(4, 1, 8, 4, 4);
-    expect(tickWindForceDay('brise-fraiche', mollit)).toBe('legere-brise');
+    expect(tickWindForceDay('brise-fraiche', mollit, catMeteo)).toBe('legere-brise');
     expect(mollit.consumed()).toBe(5);
   });
 
   it('tickWindForceDay : bornes Calme plat et Violente tempête à chaque moment (l.272)', () => {
-    expect(tickWindForceDay('calme-plat', file(1, 8, 1, 3, 1, 3, 1, 3))).toBe('vent-violent');
-    expect(tickWindForceDay('violente-tempete', file(1, 3, 1, 8, 2, 2))).toBe('vent-modere');
-    expect(tickWindForceDay('violente-tempete', file(1, 8, 1, 3, 1, 3, 1, 3))).toBe('violente-tempete');
+    expect(tickWindForceDay('calme-plat', file(1, 8, 1, 3, 1, 3, 1, 3), catMeteo)).toBe('vent-violent');
+    expect(tickWindForceDay('violente-tempete', file(1, 3, 1, 8, 2, 2), catMeteo)).toBe('vent-modere');
+    expect(tickWindForceDay('violente-tempete', file(1, 8, 1, 3, 1, 3, 1, 3), catMeteo)).toBe('violente-tempete');
   });
 });
 

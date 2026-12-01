@@ -2,11 +2,12 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
-  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade,
+  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion,
   resolvePortArrival, damageVesselHull, healVesselHull,
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
@@ -42,7 +43,7 @@ import { applyVesselCrewLoss, navigationDuNavire, shipboardSouls } from './shipC
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
-import { dayIndex, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, duskMinute, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import {
@@ -85,7 +86,7 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
@@ -147,6 +148,102 @@ function freshState() {
     journal: [],
   } as never);
 }
+
+function cataloguesDuJour() {
+  const origine = get().catalogue;
+  const meteo = origine['sea-weather.json'];
+  const source = { book: 'livre-meteo-de-test', page: 1 };
+  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'];
+  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'];
+  const composer = (version: 'A' | 'B') => {
+    const a = version === 'A';
+    const ordre = a ? ordreA : ordreB;
+    const mod = a ? 0 : 1;
+    const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
+    const cat = catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-weather.json': {
+        ...meteo, source,
+        table: { die: { n: 1, sides: 10 }, entries: [
+          { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' }, source },
+          { min: 7, max: 14, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' }, source },
+        ] },
+        seasonMod: { source, saisons: { ete: mod, automne: mod, hiver: mod, printemps: mod } },
+        roseDesVents: { die: { n: 1, sides: 10 }, entries: [
+          { min: 1, max: 6, direction: a ? 'dominant' : 'est', source },
+          { min: 7, max: 10, direction: a ? 'nord' : 'sud', source },
+        ] },
+        windTickThreshold: a ? 1 : 2,
+        windTicksPerDay: a ? 1 : 2,
+        precipitations: [axe('aucune', 'Aucune'), axe('legeres', 'Légères')],
+        temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')],
+        visibilites: [axe('degage', 'Dégagé'), axe('brume', 'Brume')],
+        vents: ordre.map((id) => {
+          const vent = meteo.vents.find((v) => v.id === id)!;
+          return { ...vent, ...axe(id, vent.label) };
+        }),
+      },
+    });
+    return { version, cat, ordre };
+  };
+  const a = composer('A');
+  return [a, composer('B'), a];
+}
+
+it('le départ, son annonce et les crans du lendemain lisent le catalogue du voyage', () => {
+  const origine = get().catalogue;
+  for (const { version, cat, ordre } of cataloguesDuJour()) {
+    banc.abandonner();
+    freshState();
+    set({
+      pendingSeaActivities: null, vessel: { ...get().vessel!, daysToEvent: 5 },
+      party: get().party.map((h, i) => i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', spec: 'cogue', characteristic: 'agilite' as const, advances: 10 }] } : h),
+    });
+    const getDuVoyage = () => ({ ...get(), catalogue: cat });
+    const a = version === 'A';
+    const weather = a
+      ? { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' }
+      : { precipitations: 'legeres', temperature: 'chaude', visibilite: 'brume', vent: 'brise-fraiche' };
+    const windFrom = a ? 'nord' : 'sud';
+    expect(get().catalogue).toBe(origine);
+    expect(windForces(cat)).toEqual(ordre);
+    const des = vi.spyOn(battleRng(), 'int');
+    try {
+      des.mockImplementation(desEnSuite([6, 8, 2, 6, 7]).int);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      expect(des).toHaveBeenCalledTimes(5);
+      expect(plan.sea).toMatchObject({ weather, windFrom, heading: 'est' });
+      set({ travelPlan: plan });
+      des.mockClear().mockImplementation(aucunDe.int);
+      runSeaDay(getDuVoyage, set);
+      const annonce = t('sv.weatherOfDay', {
+        weather: a ? 'Aucune A · Froide A · Dégagé A · Légère brise A' : 'Légères B · Chaude B · Brume B · Brise fraîche B',
+        from: windFrom, heading: 'est',
+      });
+      expect(get().travelPlan!.sea!.lines.map((l) => texteDe(l))).toEqual([annonce]);
+      const cascade = get().pendingCascade!;
+      const choix = cascade.participants[cascade.cursor];
+      expect(choix).toMatchObject({ id: 'merProgressionChoix', kind: 'merProgressionChoix' });
+      expect(choix.options?.map((option) => option.key)).toEqual(['crew', 'nav']);
+      expect(des).toHaveBeenCalledTimes(0);
+
+      banc.abandonner();
+      set({ pendingCascade: null, travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: joursParSemaine() - 1, milesToday: 0 } } });
+      const faces = a ? [5, 2, 8, 8, 1, 2, 6] : [5, 2, 8, 8, 1, 2, 6, 7];
+      des.mockClear().mockImplementation(desEnSuite(faces).int);
+      continueSeaDayAfterExhaustion(getDuVoyage, set);
+      expect(des).toHaveBeenCalledTimes(faces.length);
+      expect(get().pendingSeaActivities?.day).toMatchObject({ kmFrom: 0, kmTo: 0, sea: { meteo: weather, windFrom, heading: 'est' } });
+      expect(get().travelPlan!.sea).toMatchObject({
+        daysAtSea: joursParSemaine(), windFrom: a ? 'ouest' : 'sud',
+        weather: { precipitations: 'aucune', temperature: 'mediane', visibilite: a ? 'brume' : 'degage', vent: a ? 'brise-fraiche' : 'calme-plat' },
+      });
+    } finally {
+      des.mockRestore();
+    }
+  }
+});
 
 /** Fait avancer LA cascade active d'UNE étape — pilote PARTAGÉ `cascade.testkit › avanceEtapeCascade`. */
 function stepCascade(): void {
@@ -3034,34 +3131,41 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     expect(get().party.flatMap((h) => h.diseases ?? [])).toHaveLength(0);
   });
 
-  it('1er jour de traversée (`daysAtSea === 0`) → UNE bande `mer-mal-de-mer`, une RANGÉE par PJ non-elfe', () => {
-    const [heros, ...autres] = get().party;
-    set({
-      net: mjAuSiege1(get().net),
-      party: [{
-        ...heros,
-        characteristics: { ...heros.characteristics, endurance: 40 },
-        skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
-        activeEffects: [{
-          label: 'Effet contre le mal de mer', bonus: 0, duration: { scale: 'permanent' },
-          diseaseTestMod: { diseases: ['mal-de-mer'], amount: 7 },
-        }],
-      }, ...autres],
-    });
-    const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
-    continueSeaDayAfterCascade(get, set);
-    expect(get().pendingCascade).toBeTruthy();
-    expect(get().pendingCascade!.purpose).toBe('seaScorbut'); // MÊME cascade « Entretien — Maladies » (#460)
-    // UNE SITUATION = UNE FENÊTRE : un seul Test (MDG 14 l.217), donc UNE étape — les PJ appelés y
-    // tiennent chacun leur rangée, jamais N modales pour le même jet.
-    const bandes = get().pendingCascade!.participants.filter((s) => s.kind === 'mer-mal-de-mer');
-    expect(bandes).toHaveLength(1);
-    expect(bandes[0].participants!.map((r) => r.id)).toEqual(get().party.map((h) => h.id));
-    expect(bandes[0].participants![0]).toMatchObject({
-      base: 48, target: 45, difficulty: 'complexe', menace: 'maladie',
-      mods: expect.arrayContaining([expect.objectContaining({ label: 'Effet contre le mal de mer', value: 7 })]),
-    });
+  it('le premier jour appelle chaque PJ non-elfe et ajoute la bande de tempête selon l’ordre du vent', () => {
+    for (const { cat, version } of cataloguesDuJour()) {
+      banc.abandonner();
+      freshState();
+      set({ pendingSeaActivities: null });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      const [heros, ...autres] = get().party;
+      set({
+        net: mjAuSiege1(get().net),
+        party: [{
+          ...heros,
+          characteristics: { ...heros.characteristics, endurance: 40 },
+          skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
+          activeEffects: [{
+            label: 'Effet contre le mal de mer', bonus: 0, duration: { scale: 'permanent' },
+            diseaseTestMod: { diseases: ['mal-de-mer'], amount: 7 },
+          }],
+        }, ...autres],
+      });
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'vent-modere' } } } });
+      continueSeaDayAfterCascade(getDuVoyage, set);
+      expect(get().pendingCascade).toBeTruthy();
+      expect(get().pendingCascade!.purpose).toBe('seaScorbut');
+      const bandes = get().pendingCascade!.participants.filter((s) => s.kind === 'mer-mal-de-mer');
+      expect(bandes.map((b) => b.id)).toEqual(version === 'A' ? ['mer-mal-de-mer-premier'] : ['mer-mal-de-mer-premier', 'mer-mal-de-mer-tempete']);
+      if (version === 'B') {
+        expect(bandes[1].participants?.map((r) => [r.id, r.difficulty])).toEqual(get().party.map((h) => [h.id, 'intermediaire']));
+      }
+      expect(bandes[0].participants!.map((r) => r.id)).toEqual(get().party.map((h) => h.id));
+      expect(bandes[0].participants![0]).toMatchObject({
+        base: 48, target: 45, difficulty: 'complexe', menace: 'maladie',
+        mods: expect.arrayContaining([expect.objectContaining({ label: 'Effet contre le mal de mer', value: 7 })]),
+      });
+    }
   });
 
   it('mauvais temps (Vent violent ou plus, l.218) → une bande `mer-mal-de-mer`, même hors 1er jour', () => {
