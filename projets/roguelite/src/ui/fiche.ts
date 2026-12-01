@@ -22,11 +22,11 @@ import {
   type EtapeDuPlan,
   type Exigence,
 } from '../noyau';
-import { picto, plaque } from '../../../../hotes/kit/kit';
+import { apercuDe, caseObjet, esc, glose, onglets, picto, plaque, type Apercu } from '../../../../hotes/kit/kit';
 import { CADRES, CADRES_DE_L_HOTE, ecran } from './ecran';
 import {
-  achat, apercuDe, apercuDePiece, apercuDeProvision, type Apercu, cadreA, carriereDe, caseObjet, casesDuSac, encombrementDe, entree, esc, essentielDe, etats, herosEnTete, portraitDeHeros,
-  etiquettesDeSequelles, etiquettesDeSouillure, glose, iconeDArme, iconeDeProvision, ligneDeVie, onglets, sejourDe,
+  achat, apercuDePiece, apercuDeProvision, cadreA, carriereDe, casesDuSac, encombrementDe, entree, essentielDe, etats, herosEnTete, portraitDeHeros,
+  etiquettesDeSequelles, etiquettesDeSouillure, iconeDArme, iconeDeProvision, ligneDeVie, sejourDe,
 } from './pieces';
 
 export type Onglet = 'progression' | 'talents' | 'sorts' | 'equipement';

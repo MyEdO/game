@@ -1,6 +1,7 @@
 /**
  * Les primitives du kit d'interface web commun (#5220), en chaînes HTML : cadres, plaques, médaillons, jauges,
- * portraits, textures de matière et pictogrammes. Elles composent le DOM que dessine `kit.css`, à côté ; elles sont nées
+ * portraits, onglets, cases d'objet, cartons, notes, textures de matière et pictogrammes, et l'aperçu qu'une chose porte
+ * au survol (`apercuDe`, posé par `./survols`). Elles composent le DOM que dessine `kit.css`, à côté ; elles sont nées
  * de `hotes/godot/cibles/propositions/sources/gestes.js`.
  */
 const NS = 'http://www.w3.org/2000/svg';
@@ -84,3 +85,46 @@ export const jauge = (part: number, { teinte = 'cire', taille = 'fine' } = {}): 
 /** Le bouton rond du kit, sans libellé : son nom en bulle (les coins). */
 export const rondMuet = (nom: string, libelle: string, attrs: string, taille: 'petit' | 'moyen' | 'grand' = 'grand'): string =>
   `<button type="button" class="bouton-rond laiton ${taille}" ${attrs} aria-label="${libelle}" data-bulle="${libelle}"><div>${picto(nom, { petit: 15, moyen: 20, grand: 24 }[taille])}</div></button>`;
+
+/** Le texte `s` échappé pour le HTML. */
+export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+
+/** La note du kit : une précision, une aide (`courante`), ou un coût, un refus (`avertissement`). */
+export const glose = (texte: string, variante: 'courante' | 'avertissement' = 'courante') => `<span class="glose ${variante}">${texte}</span>`;
+
+/** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
+ *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */
+export interface Apercu { nom: string; nature?: string; texte?: string; planche?: string; pied?: string }
+export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"`;
+
+/** Une case d'objet : son pictogramme, son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
+ *  le ferme et se dit au survol. Sans icône, la case est vide. */
+export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
+  const vide = !o.icone;
+  const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22, 1.6)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
+  const apercu = apercuDe(o.apercu);
+  const boite = o.attrs
+    ? `<button type="button" class="boite-objet" ${o.attrs}${apercu}${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}>${corps}</button>`
+    : `<span class="boite-objet"${apercu}>${corps}</span>`;
+  return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
+}
+
+/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques. */
+export const onglets = (noms: [string, string][], actif: string) => `<div class="onglets">${noms.map(([id, nomme]) => (id === actif ? `<div class="ruban gothique">${nomme}</div>` : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' }))).join('')}</div>`;
+
+/** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
+ *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */
+const PLACES_DU_CARTON = { vignette: [20, 24, 140, 140], tete: [184, 22, 734, 34], texte: [184, 60, 734, 154], gestes: [20, 218, 902, 40] };
+
+/** Le fond d'un carton (récit, confirmation) : sa `vignette` (HTML déjà rendu), son titre et son sur-titre ; `texte`
+ *  défile entre le titre et les gestes, qui restent au pied. Le cadre qui le porte a la classe `carton`. */
+export interface FondDeCarton { vignette: string; titre: string; surTitre: string; texte: string; gestes: string }
+export function fondDeCarton(o: FondDeCarton): string {
+  const ici = (nom: keyof typeof PLACES_DU_CARTON, contenu: string) => {
+    const [x, y, l, h] = PLACES_DU_CARTON[nom];
+    return `<div class="place-carton" data-place="${nom}" style="left:${x}px;top:${y}px;width:${l}px;height:${h}px">${contenu}</div>`;
+  };
+  return ici('vignette', o.vignette)
+    + ici('tete', `<span class="nom-propre grand gothique">${esc(o.titre)}</span><span class="sous-titre">${esc(o.surTitre)}</span>`)
+    + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`);
+}

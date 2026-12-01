@@ -1,9 +1,8 @@
 /**
- * Les pièces communes de l'interface, montées sur le kit (`../kit`) : le texte échappé, la note, la vie, les États,
- * les séquelles, le portrait d'un héros, sa carte, les deux façons de montrer une chose qu'on possède — l'entrée
- * (Talent, sort, provision), la case d'objet (arme, armure, provision) — et le geste d'achat, seule forme d'un prix :
- * une plaque « verbe · prix », fermée avec sa raison au survol. Chaque chose porte son aperçu au survol
- * (`data-apercu`, posé par `./bulles`) : son nom, sa nature, le texte du livre.
+ * Les pièces communes de l'interface, montées sur le kit (`hotes/kit/kit`) : la vie, les États, les séquelles, le
+ * portrait d'un héros, sa carte, l'entrée (Talent, sort, provision), les cases d'objet du sac, et le geste d'achat,
+ * seule forme d'un prix : une plaque « verbe · prix », fermée avec sa raison au survol. Chaque chose porte son aperçu au
+ * survol (`apercuDe`) : son nom, sa nature, le texte du livre.
  */
 import * as J from '../jeu';
 import {
@@ -27,16 +26,7 @@ import {
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
-import { cadre, jauge, medaillon, picto, PICTOS, plaque, portrait } from '../../../../hotes/kit/kit';
-
-export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
-/** La note du kit : une précision, une aide (`courante`), ou un coût, un refus (`avertissement`). */
-export const glose = (texte: string, variante: 'courante' | 'avertissement' = 'courante') => `<span class="glose ${variante}">${texte}</span>`;
-
-/** Ce qu'un aperçu montre : le nom, ce qu'il est, le texte (du livre, ou des chiffres), et au pied un refus ; ou, à la
- *  place du texte, une `planche` que l'interface compose elle-même (HTML déjà échappé), sur bois sombre. */
-export interface Apercu { nom: string; nature?: string; texte?: string; planche?: string; pied?: string }
-export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"`;
+import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, PICTOS, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -190,18 +180,6 @@ export function iconeDArme(arme: Pick<J.PieceDecrite, 'id' | 'forme' | 'bouclier
 }
 export const iconeDeProvision = (id: string) => (id.startsWith('potion') ? 'fiole' : 'pot');
 
-/** Une case d'objet : son pictogramme, son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`
- *  le ferme et se dit au survol. Sans icône, la case est vide. */
-export function caseObjet(o: { icone?: string; nom: string; apercu: Apercu; compte?: number; attrs?: string; refus?: string | null; taille?: 'grande' | 'petite' }) {
-  const vide = !o.icone;
-  const corps = `${vide ? '' : picto(o.icone!, o.taille === 'grande' ? 30 : 22, 1.6)}${o.compte && o.compte > 1 ? `<em class="chiffres">${o.compte}</em>` : ''}`;
-  const apercu = apercuDe(o.apercu);
-  const boite = o.attrs
-    ? `<button type="button" class="boite-objet" ${o.attrs}${apercu}${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}>${corps}</button>`
-    : `<span class="boite-objet"${apercu}>${corps}</span>`;
-  return `<div class="case-objet ${o.taille ?? 'petite'}${vide ? ' vide' : ''}">${boite}<span class="nom-objet">${esc(o.nom)}</span></div>`;
-}
-
 /** L'essentiel d'une pièce portée, en une ligne de chiffres. */
 export const essentielDe = (x: J.PieceDecrite) => [x.degats && `Dégâts ${x.degats}`, x.mains === 2 && 'deux mains', x.allonge && `allonge ${x.allonge.toLowerCase()}`, x.portee && `portée ${x.portee} m`].filter(Boolean).join(' · ');
 /** L'aperçu d'une pièce portée : son nom, ce qu'elle est, ses chiffres et ses qualités. */
@@ -235,5 +213,3 @@ export const place = (rect: readonly number[]) => `data-rect="${rect.join(' ')}"
  *  l'écran laisse au-delà de la vue de référence (`ajusterLaScene`). */
 export const cadreA = (rect: [number, number, number, number], contenu: string, o: { ruban?: string; fond?: string; classe?: string; tete?: string; etire?: boolean } = {}) =>
   `<div class="place-cadre" ${place(rect)}${o.etire ? ' data-etire' : ''}>${cadre(contenu, { fond: o.fond ?? 'parchemin', ruban: o.ruban ?? '', classe: `pan ${o.classe ?? ''}`, balise: 'div', tete: o.tete ?? '' })}</div>`;
-/** Les onglets du kit sur le bord haut d'un cadre : l'actif est le ruban, les autres des plaques. */
-export const onglets = (noms: [string, string][], actif: string) => `<div class="onglets">${noms.map(([id, nomme]) => (id === actif ? `<div class="ruban gothique">${nomme}</div>` : plaque(nomme, `data-a="onglet" data-k="${id}"`, { taille: 'petite' }))).join('')}</div>`;

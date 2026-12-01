@@ -10,11 +10,11 @@ import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
   type Maniement, type Money,
 } from '../noyau';
-import { medaillon, picto, plaque } from '../../../../hotes/kit/kit';
+import { apercuDe, esc, glose, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
-  achat, apercuDe, sejours, apercuDeProvision, cadreA, carriereDe, casesDuSac, encombrementDe, esc, etats, etiquettesDeQualites, etiquettesDeSequelles, glose, herosEnTete,
+  achat, sejours, apercuDeProvision, cadreA, carriereDe, casesDuSac, encombrementDe, etats, etiquettesDeQualites, etiquettesDeSequelles, herosEnTete,
   iconeDArme, iconeDeProvision, portraitDeHeros, voieLisible,
 } from './pieces';
 

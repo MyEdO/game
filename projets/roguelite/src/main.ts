@@ -10,6 +10,7 @@ import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from '../../../hotes/kit/kit';
+import { installerLesSurvols } from '../../../hotes/kit/survols';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {
@@ -24,7 +25,7 @@ import {
   type ChoixDeSalle,
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
-import { gloserDans, installerLesSurvols } from './ui/bulles';
+import { gloserDans, texteDuLivre } from './ui/bulles';
 import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, ouvrirLeRejeu, rejeuOuvert } from './ui/rejeu';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -276,7 +277,7 @@ function demarrer(): void {
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
   });
 
-  installerLesSurvols();
+  installerLesSurvols(texteDuLivre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
   sauver(etat);

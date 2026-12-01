@@ -690,9 +690,12 @@ hotes/pions/                LE PLATEAU DES PIONS (#5200, zone `pions`) : la cart
                             `rejeu.ts` (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à
                             terre hors de combat), `pions.css` (que le projet recolle à sa feuille).
 hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import. `kit.css` (polices,
-                            jetons de teinte, matières et pièces, né du kit des maquettes), `kit.ts` (les primitives
-                            en chaînes HTML), `polices/` (les fichiers et leurs licences). Un projet web le déclare en
-                            affichage, recolle `kit.css` à sa page et sert `polices/` à côté.
+                            jetons de teinte, matières et pièces, né du kit des maquettes), `page.css` (le kit dans une
+                            page web libre, lu après `kit.css` : pièces en flux, plaque en bouton, case d'objet,
+                            carton, survols), `kit.ts` (les primitives en chaînes HTML), `survols.ts` (la bulle,
+                            l'aperçu et le glossaire au survol), `polices/` (les fichiers et leurs licences). Un projet
+                            web le déclare en affichage, recolle `kit.css` et `page.css` à sa page et sert `polices/` à
+                            côté.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

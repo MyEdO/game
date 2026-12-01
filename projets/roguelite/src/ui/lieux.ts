@@ -22,11 +22,11 @@ import { figurine } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
-import { jauge, medaillon, picto, plaque, portrait, rondMuet } from '../../../../hotes/kit/kit';
+import { caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, rondMuet } from '../../../../hotes/kit/kit';
 import type { Vignette } from '../vignettes';
 import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
-import { busteDuHeros, cadreA, caseObjet, casesDuSac, esc, glose, herosEnLigne, place } from './pieces';
+import { busteDuHeros, cadreA, casesDuSac, herosEnLigne, place } from './pieces';
 import { cartouche, PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
 /** Les cases du fond de l'expédition. */
