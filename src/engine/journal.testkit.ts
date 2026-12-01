@@ -44,7 +44,7 @@ const campEnClair = (c: CampDuJet): string =>
 
 /** Le motif d'une entrée de jet qui teste la Compétence `skill` ou la Caractéristique `characteristic`, dont le camp porte
  *  en plus `camp` (nom, dé, cible…) et l'entrée `jet` (issue, situation). */
-export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, camp: { [K in keyof CampDuJet]?: unknown } = {}, jet: { reussi?: boolean } = {}) => expect.objectContaining({
+export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, camp: { [K in keyof CampDuJet]?: unknown } = {}, jet: { reussi?: boolean; contexte?: unknown } = {}) => expect.objectContaining({
   sorte: 'jet',
   ...jet,
   camp: expect.objectContaining({

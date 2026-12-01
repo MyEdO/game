@@ -46,7 +46,7 @@ import {
 } from '../engine/mountTravel';
 import { possessionLabel } from '../engine/possession';
 import {
-  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, forcedPaceBeastCheck, ligneAllureForcee,
+  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, DIFFICULTE_DE_L_ALLURE_FORCEE, forcedPaceBeastCheck, ligneAllureForcee,
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
@@ -1133,7 +1133,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
       // dans `driver.value`) et les crans déjà avalés au pas de course.
-      d: testDetail('Conduite d’attelage', driverLine.base, roll,
+      d: testDetail('Conduite d’attelage', driverLine.base, roll, DIFFICULTE_DE_L_ALLURE_FORCEE,
         [...driverLine.mods, ...(gallopMod ? [gallopMod] : [])]),
       issue: [ligneDeTexte(stupefiant ? t('tf.marcheForceeStupefiante') : t('tf.marcheForceeRetourAuPas'))], tone: 'echec',
     });
@@ -1243,7 +1243,7 @@ function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?
   return monoStep({
     id: `land-forced-${galloped}`, kind: 'rythmeForceATerre', actor: driver.actor, icon: 'voyage/charrette',
     label: t('step.conduiteForcee'), rollLabel: 'Conduite d’attelage',
-    difficulty: 'intermediaire',
+    difficulty: DIFFICULTE_DE_L_ALLURE_FORCEE,
     stake: voyageStakeRef('route-allure-forcee'),
     ligne: {
       test: { skill: { id: 'conduite-d-attelage' } }, valeur: driver.value + (penalty?.value ?? 0), soutien: driver.support,

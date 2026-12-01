@@ -62,8 +62,8 @@ function monte(o: { pbAttaquant: number; important?: boolean; armes?: Weapon[]; 
 const defenseGagnee = (parade: Weapon, roll = 12, success = true): AttackResult => ({
   hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 4, critical: false, advantageTo: 'defenseur', defenderDefeated: false, log: 'Attaquant manque Défenseur.',
   parryWeapon: parade,
-  defenderDetail: { label: 'Corps à corps', base: 60, target: 60, roll, success, sl: success ? 5 : -1, mods: [], mode: 'parade' },
-  attackerDetail: { label: 'Corps à corps', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
+  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll, success, sl: success ? 5 : -1, mods: [], mode: 'parade' },
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
 } as unknown as AttackResult);
 
 const cur = (id: string): Combatant => g().battle!.combatants.find((c) => c.id === id)!;
@@ -172,8 +172,8 @@ describe('frappe passive — Riposte par l’applicateur de la touche', () => {
 /** Test opposé GAGNÉ par une ESQUIVE au jet `roll`, DR opposé `dr`. */
 const esquiveGagnee = (roll = 12, dr = 4): AttackResult => ({
   hit: false, attackerRoll: 64, defenderRoll: roll, netSL: dr, critical: false, advantageTo: 'defenseur', defenderDefeated: false, log: 'Attaquant manque Défenseur.',
-  defenderDetail: { label: 'Esquive', base: 60, target: 60, roll, success: true, sl: 5, mods: [], mode: 'esquive' },
-  attackerDetail: { label: 'Corps à corps', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
+  defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 60, target: 60, roll, success: true, sl: 5, mods: [], mode: 'esquive' },
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 60, target: 60, roll: 64, success: false, sl: -1, mods: [] },
 } as unknown as AttackResult);
 /** Blessures de la frappe de `d` à l'arme `w`, au jet `roll` et au DR `dr`. */
 const blessures = (w: Weapon, dr = 4, roll = 12): number =>

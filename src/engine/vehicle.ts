@@ -170,6 +170,9 @@ export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG): ForcedPaceA
   return { resistance, etats, blessures };
 }
 
+/** La Difficulté du Test de Conduite d'attelage d'un kilomètre au pas de course. EDOC 07 l.229 */
+export const DIFFICULTE_DE_L_ALLURE_FORCEE: Difficulty = 'intermediaire';
+
 /**
  * Le kilomètre suivant au pas de course — EDOC 07 l.229 : « Le conducteur doit effectuer un Test de
  * **Conduite d'attelage Intermédiaire (+0)** tous les kilomètres, avec une pénalité de -10 par
@@ -188,7 +191,7 @@ export function forcedPaceCheck(p: {
 }): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus);
-  const conduite = rollTest(p.jetConduite, p.valeurConduite, 'intermediaire', rng, ligne?.value ?? 0);
+  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0);
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };
 }

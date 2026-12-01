@@ -1117,12 +1117,12 @@ function distanceDeReperageDeLEmbuscade(get: Get, ambush: NonNullable<MapRoute['
     const entite = scene.entities.find((e) => e.id === membre.entityId.id);
     return entite ? [{ membre, entite }] : [];
   });
-  const coques = membres.filter(({ entite }) => estUneCoqueNavale(entite));
+  const { vessel, travelPlan, catalogue } = get();
+  const coques = membres.filter(({ entite }) => estUneCoqueNavale(entite, catalogue));
   const designees = membres.filter(({ membre }) => membre.navireDeCampagne);
   const designee = designees.length === 1 ? designees[0] : undefined;
-  const { vessel, travelPlan } = get();
   const campagne = designee?.membre.side === 'allie'
-    && estUneCoqueNavale(designee.entite)
+    && estUneCoqueNavale(designee.entite, catalogue)
     && estLeNavireDeCampagne(travelPlan?.vehicle, vessel)
     && uidDeCampagnePourLaCoque(designee.entite.vehicule?.id, vessel) !== undefined
     ? designee : undefined;

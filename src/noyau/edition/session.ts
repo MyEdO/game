@@ -668,7 +668,7 @@ export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(scene
 /** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite) };
+  return { catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
@@ -1077,7 +1077,7 @@ function posteePatche(scene: Scene, id: string, patch: PatchDePoste): Scene {
 
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
  *  retiré ; allié, avec son pilotage par l'IA, ou ennemi. */
-function membrePatche(scene: Scene, id: string, patch: PatchDeMembre): Scene {
+function membrePatche(scene: Scene, id: string, patch: PatchDeMembre, cat: Catalogue): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
@@ -1085,7 +1085,7 @@ function membrePatche(scene: Scene, id: string, patch: PatchDeMembre): Scene {
   if (!m) return scene;
   const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
   const ia = allie && (patch.ia ?? m.ai);
-  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined });
+  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined }, cat);
 }
 
 /** Le patch `patch` de l'inspecteur en patch de segment : chaque `null` retire son champ. */
@@ -1234,7 +1234,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const ent = entiteDeLaSelection(scene, s.sel);
       if (!ent) return s;
       const patch = enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif));
-      return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch), (sc) => entiteDeLaSelection(sc, s.sel));
+      return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
     }
     case 'poste': {
       const ent = entiteDeLaSelection(scene, s.sel);
@@ -1247,7 +1247,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'membre': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      return ent?.kind === 'personnage' ? ecrireSurLaSelection(s, membrePatche(scene, ent.id, g.patch), (sc) => sc.encounters) : s;
+      return ent?.kind === 'personnage' ? ecrireSurLaSelection(s, membrePatche(scene, ent.id, g.patch, s.catalogue), (sc) => sc.encounters) : s;
     }
     case 'zone':
       return ecrireSurLaSelection(s, patchZone(scene, s.sel, g.patch), zonesDe);
@@ -1263,7 +1263,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'nommer': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      if (ent) return ecrireSurLaSelection(s, editEntity(scene, ent.id, { label: g.nom || undefined }), (sc) => entiteDeLaSelection(sc, s.sel));
+      if (ent) return ecrireSurLaSelection(s, editEntity(scene, ent.id, { label: g.nom || undefined }, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
       if (s.sel?.type === 'effectZone') return g.nom ? ecrireSurLaSelection(s, patchZone(scene, s.sel, { nom: g.nom }), zonesDe) : s;
       if (s.sel?.type === 'architectureBody') return ecrireSurLaSelection(s, patchArchitectureBody(scene, s.sel.id, { label: g.nom?.trim() || undefined }), (sc) => sc.architecture);
       if (s.sel === null) {

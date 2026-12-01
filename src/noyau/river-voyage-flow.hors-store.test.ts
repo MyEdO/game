@@ -1028,7 +1028,7 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
  */
 describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse SON entrée de dé (aucune fenêtre)', () => {
   /** Les entrées de jet du journal. */
-  const traceLines = () => get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
+  const jetsDuJournal = () => get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
 
   it('aucune fenêtre ne s’ouvre sur le jour, et ses jets sont TRACÉS (un par jet, zéro doublon)', () => {
     launch();
@@ -1037,7 +1037,7 @@ describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse 
     // Route COMMANDÉE : la journée s'est résolue d'un bloc — aucune cascade de JOUR n'est restée ouverte
     // (une halte de nuit peut suivre : c'est une AUTRE surface, elle ne montre pas les dés du jour).
     expect(get().pendingCascade?.purpose ?? null, 'aucune modale de JOUR').not.toBe('travelDay');
-    const lignes = traceLines();
+    const lignes = jetsDuJournal();
     expect(lignes.length, `journal :\n${JSON.stringify(get().journal)}`).toBeGreaterThanOrEqual(2);
     expect(new Set(lignes.map((l) => JSON.stringify(l))).size, 'aucune entrée de dé en DOUBLE (le jet ne se redit pas)').toBe(lignes.length);
     // Chaque entrée porte le dé, la cible ET l'issue — jamais un dé nu.
@@ -1050,7 +1050,7 @@ describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse 
     get().partirEnVoyage('r-reik', 'barge-fluviale', { cadence: 'jourParJour' });
     expect(get().pendingCascade?.purpose).toBe('travelDay');
     draineCascade(get); // le joueur roule chaque étape DANS la fenêtre
-    expect(traceLines(), 'la fenêtre a montré les dés : le journal ne les redit pas').toEqual([]);
+    expect(jetsDuJournal(), 'la fenêtre a montré les dés : le journal ne les redit pas').toEqual([]);
   });
 });
 

@@ -447,8 +447,8 @@ describe('Boucle de jeu (store)', () => {
     // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
     const result = {
       hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
-      defenderDetail: { label: 'Parade', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
+      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
+      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
       log: 'x',
      
     } as any;

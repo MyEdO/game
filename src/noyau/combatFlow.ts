@@ -1415,7 +1415,8 @@ export function resolveAttack(
 function tirDevieDansLaMelee(grille: BattleState, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, inMelee: boolean, withhold?: boolean): { res: AttackResult; victim?: Combatant } {
   const ally = inMelee ? strayShotVictim(res, attacker, target, grille, battleRng()) : null;
   if (!ally) return { res };
-  const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, res.attackerDetail!.target - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee'), { rng: battleRng() }, res.attackerDetail, withhold);
+  const ad = res.attackerDetail!;
+  const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, ad.target - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee'), { rng: battleRng() }, ad, withhold);
   stray.ajouts = [tr('cf.touchePerdueEnMelee', { name: nomDe(ally) })];
   return { res: stray, victim: ally };
 }
@@ -3320,7 +3321,7 @@ function naissanceDuCoupDuMarin(coup: CoupDeTouche, attaquant: Combatant, marin:
   const qui = { attackerId: attaquant.id, marinId: marin.id };
   if (coup.mode === 'melee') {
     const { res, weapon } = coup;
-    const jet = garanti(res.attackerDetail, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
+    const jet = garanti(res.attackerDetail ?? res.jetDePiece, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
     return { ...qui, mode: 'melee', weapon, res: toucheAuJetPose(attaquant, marin, weapon, jet, res.netSL, { rng: battleRng() }, !!res.retenu, res.dmgProxy) };
   }
   const { touche } = coup;

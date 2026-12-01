@@ -83,6 +83,10 @@ import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
+import { massFootprintCells } from '../monde/buildings';
+import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import {
   creatures,
   findCreatureById,
@@ -1051,6 +1055,29 @@ describe('le navire de la scène éditée (#3772)', () => {
     for (const [caseOriginale, id] of empreinte) expect(occupees.get(caseOriginale)).toBe(id);
   });
 
+  it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
+    const fiche = navireDuLivreDeTest();
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      'vehicles.json': [fiche],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
+    const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 2 });
+    const coque = navire('E', { pos: { x: 14, y: 14 } });
+    const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    for (const [cat, nombre] of [[catA, 2], [catB, 1], [catA, 2]] as const) {
+      const session = ouvrirLEdition(projet, { duDepot: false }, cat);
+      const choisie = editer(session, { geste: 'selectionner', porteur: { sorte: 'entite', id: coque.id } });
+      const scene = sceneEditee(editer(choisie, { geste: 'dupliquer' }));
+      expect(scene.entities).toHaveLength(nombre);
+      if (cat === catA) {
+        const rectangles = scene.entities.map((e) => garanti(rectangleDesPonts(scene, e, cat), e.id, 'rectangle de flottaison'));
+        expect(rectangles.map(({ w, h }) => [w, h])).toEqual([[17, 1], [17, 1]]);
+        expect(massFootprintCells(rectangles).size).toBe(34);
+      }
+    }
+  });
+
   it('dupliquer une coque à l’échelle de la mer la pose sur l’eau hors de l’empreinte 4 × 4 de l’original (#3709)', () => {
     const s = coqueSurLEau(10);
     const duplique = editer(s, { geste: 'dupliquer' });
@@ -1443,11 +1470,19 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
   });
 
   describe('#4227 — désignation du navire de campagne', () => {
+    const fiche = vehiculeDuLivreDeTest('navire-du-quai');
+    const routier = vehiculeDuLivreDeTest('charrette');
+    const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
+      'vehicles.json': [{ ...fiche, ship }, routier],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
     const scene: Scene = {
       ...emptyScene('quai', 18, 18),
       entities: [
-        { id: 'coque-a', kind: 'personnage', vehicule: { id: 'barque-fluviale' }, pos: { x: 5, y: 5 } },
-        { id: 'coque-b', kind: 'personnage', vehicule: { id: 'barque-fluviale' }, pos: { x: 12, y: 12 } },
+        { id: 'coque-a', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 5, y: 5 } },
+        { id: 'coque-b', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 12, y: 12 } },
       ],
       encounters: [{ id: 'enc-quai', members: [
         { entityId: { id: 'coque-a' }, side: 'allie', navireDeCampagne: true },
@@ -1455,16 +1490,33 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       ] }],
     };
     const designes = (s: SessionDEdition) => sceneEditee(s).encounters[0].members!.filter((m) => m.navireDeCampagne).map((m) => m.entityId.id);
-    const coqueChoisie = () => jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'coque-a' } });
+    const ouverteAuQuai = (cat = catA) => ouvrirLEdition({ scenes: [scene], narratif: NARRATIF_VIDE } as ProjetDEdition, { duDepot: false }, cat);
+    const coqueChoisie = () => jouer(ouverteAuQuai(), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'coque-a' } });
 
     it('désigner une autre coque transfère la désignation sur un seul cran', () => {
-      const avant = jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'rencontre', id: 'enc-quai' } });
-      const apres = jouer(avant, {
-        geste: 'valeur', porteur: { sorte: 'rencontre', id: 'enc-quai' }, chemin: ['members', 1, 'navireDeCampagne'], valeur: true,
-      });
-      expect(designes(apres)).toEqual(['coque-b']);
-      expect(apres.historique.passe).toHaveLength(avant.historique.passe.length + 1);
-      expect(designes(jouer(apres, { geste: 'annuler' }))).toEqual(['coque-a']);
+      const porteur = { sorte: 'rencontre', id: 'enc-quai' } as const;
+      const transfert = { geste: 'valeur', porteur, chemin: ['members', 1, 'navireDeCampagne'], valeur: true } satisfies GesteDEdition;
+      for (const cat of [catA, catB, catA]) {
+        const avant = jouer(ouverteAuQuai(cat), { geste: 'selectionner', porteur });
+        const permis = cat === catA;
+        expect(refusDeLaValeur(avant, transfert)).toBe(permis ? null : 'nonOffert');
+        const apres = jouer(avant, transfert);
+        expect(designes(apres)).toEqual([permis ? 'coque-b' : 'coque-a']);
+        expect(apres.historique.passe).toHaveLength(avant.historique.passe.length + (permis ? 1 : 0));
+        if (permis) expect(designes(jouer(apres, { geste: 'annuler' }))).toEqual(['coque-a']);
+      }
+    });
+
+    it('dupliquer sur un bassin à 10 m exige une coque navale dans le catalogue de la session', () => {
+      const coque = scene.entities[0];
+      const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 10 });
+      const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
+      for (const [cat, nombre] of [[catA, 2], [catB, 1], [catA, 2]] as const) {
+        const ouverte = ouvrirLEdition(projet, { duDepot: false }, cat);
+        const choisie = jouer(ouverte, { geste: 'selectionner', porteur: { sorte: 'entite', id: coque.id } });
+        const apres = jouer(choisie, { geste: 'dupliquer' });
+        expect(sceneEditee(apres).entities.map((e) => e.vehicule?.id)).toEqual(Array(nombre).fill(fiche.id));
+      }
     });
 
     it('le duplicata, les membres de la troupe et la scène dupliquée ne reprennent pas la désignation', () => {
@@ -1482,14 +1534,16 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
 
     it('un changement de camp ou de véhicule qui disqualifie la coque libère la désignation', () => {
       const avant = coqueChoisie();
+      const pilotee = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', ia: true } });
+      expect(sceneEditee(pilotee).encounters[0].members![0]).toMatchObject({ ai: true, navireDeCampagne: true });
       const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemi' } });
       expect(sceneEditee(hostile).encounters[0].members![0]).toEqual({ entityId: { id: 'coque-a' } });
       const remplacerLaCoque = {
-        geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: 'charrette',
+        geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: routier.id,
       } satisfies GesteDEdition;
       expect(refusDeLaValeur(avant, remplacerLaCoque)).toBeNull();
       const route = jouer(avant, remplacerLaCoque);
-      expect(sceneEditee(route).entities[0].vehicule?.id).toBe('charrette');
+      expect(sceneEditee(route).entities[0].vehicule?.id).toBe(routier.id);
       expect(designes(route)).toEqual([]);
     });
   });
