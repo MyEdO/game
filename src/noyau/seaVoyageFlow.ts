@@ -133,7 +133,7 @@ import { MINUTES_PER_DAY, minutesUntilNext, duskMinute, dayIndex, semainesComple
 import { currentSeason } from '../engine/travelStages';
 import {
   rollSeaWeather, rollWindDirection, directionOpposee, VENT_DOMINANT, windAspect, tickWindForceDay, windEffect, windAdjustedM,
-  seaWeatherLabel, dailyWaterLitres, temperatureDef, seaExposureTestsPerDay, AFFALER_RULES, windForces,
+  seaWeatherLabel, dailyWaterLitres, temperatureDef, seaExposureTestsPerDay, affalerDe, windForces,
   axesImposes, visibilityTestDRMods, type SeaWeather, type WindDirection, type WindAspect,
 } from '../engine/seaWeather';
 import {
@@ -695,9 +695,7 @@ export function refusDuDepartEnMer(get: Get<Jeu>): string | null {
   return refus ? raisonDuRefusDAppareiller(refus) : null;
 }
 
-/** M de VOYAGE du jour (ch.13/15) : M de croisière (`mDeCroisiere`) + Salissures + événement, puis
- *  EFFET DU VENT (%, Clinfoc — ch.13 l.274/ch.12 l.254). `null` = les voiles n'avancent pas
- *  (Encalminé / Affaler) — Propulsion à vapeur : insensible au vent (ch.12 l.311). */
+/** MDG 13 l.262-286 ; MDG 12 l.246-264,311 ; MSRC 12 l.137 */
 function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: PropulsionKind | null; affaler: boolean; avarieBloquante?: true } {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
@@ -722,10 +720,9 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   const modsM = sommeDesModificateurs(vessel?.modificateurs, get().gameTime, 'm');
   const baseM = croisiere + fouling.mMod + modsM + pace + overloadM + entangleM;
   const aspect = windAspect(sea.heading, sea.windFrom);
-  // Gréement de course (MSRC 12 l.137) « inclut un clinfoc … les avantages des deux ne sont pas cumulables »
-  // → il PRIME sur le Clinfoc quand les deux sont présents.
+  // MSRC 12 l.137
   const rigging = shipHasNavalTrait(traits, 'greement-de-course') ? 'greement' : shipHasNavalTrait(traits, 'clinfoc') ? 'clinfoc' : 'none';
-  const cell = windEffect(sea.weather.vent, aspect, rigging);
+  const cell = windEffect(sea.weather.vent, aspect, rigging, get().catalogue);
   const mAuVent = windAdjustedM(Math.max(0, baseM), cell, sail);
   const m = avarieBloquante ? 0 : mAuVent === null ? null : mApresAvarie(mAuVent, propulsion.mode, hull.critEntriesSuffered);
   const affaler = !!(cell.affaler && sail);
@@ -1307,7 +1304,7 @@ function construireLaProgressionDuJour(get: Get, set: Set, proposerLeTravail = t
   }
   if (eff.sail && eff.m === null && eff.affaler) {
     patchSea(get, set, { sailsDown: true });
-    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: AFFALER_RULES.difficulty }); // MDG 13 l.292
+    const st = buildVoyageCrewStep(get, 'affaler', 'equipage-affaler', { difficulty: affalerDe(get().catalogue).difficulty }); // MDG 13 l.292
     pousseSi(steps, st);
   }
   // 3. Progression du jour : MDG 14 l.61-65 ; MDG 15 l.78. Encalminé : MDG 13 l.296-298. Voiles
@@ -1363,7 +1360,7 @@ function poserLaDeriveSousLeVent(get: Get, set: Set): void {
     return;
   }
   const mNormal = mDeCroisiere({ vehicleId: hull.creatureId, upgrades: hull.upgrades });
-  const drift = Math.round(seaMilesPerDay(mNormal, true) * (AFFALER_RULES.driftPctOfSpeed / 100));
+  const drift = Math.round(seaMilesPerDay(mNormal, true) * (affalerDe(get().catalogue).driftPctOfSpeed / 100));
   const sens = DRIFT_ALONG_ROUTE[windAspect(sea.heading, sea.windFrom)];
   const credited = Math.max(-plan.kmDone, sens * drift);
   const effet = t(DRIFT_EFFECT_KEY[sens], { miles: Math.abs(credited) });
@@ -2155,14 +2152,13 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 // ── Appliers des Tests d'équipage de VOYAGE (#275 Ronde 2 cran 3 — PILOTE RÉEL,
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
-/** Conséquence d'Affaler (ch.13 l.288-294) : échec → Critique au Gréement (MDG 14 l.92-96). Appelée par
- *  l'applier de la CASCADE DU JOUR (`'equipage-affaler'`, routine). */
+/** MDG 13 l.288-294 ; MDG 14 l.13,92-96 */
 function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | undefined {
   if (!step.result) return undefined;
   // MDG 13 l.292
   if (step.result.success) { const j = [ligneDeTexte(t('sv.sailsStruckInTime'))]; noteSeaLine(get, set, j); return j; }
   const rng = battleRng();
-  const crit = rollShipCritical(AFFALER_RULES.failCritLocation as ShipCritKey, rng);
+  const crit = rollShipCritical(affalerDe(get().catalogue).failCritLocation as ShipCritKey, rng);
   applyVesselCritical(get, set, crit);
   return undefined;
 }

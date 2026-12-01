@@ -55,7 +55,8 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 export const precipitationDef = (id: string): PrecipitationDef => ficheMer('precipitations', DATA.precipitations, id);
 export const temperatureDef = (id: string): TemperatureDef => ficheMer('temperatures', DATA.temperatures, id);
 export const visibilityDef = (id: string): VisibilityDef => ficheMer('visibilites', DATA.visibilites, id);
-export const AFFALER_RULES = DATA.affaler;
+/** MDG 13 l.288-294 */
+export const affalerDe = (cat: Catalogue) => meteoDeMer(cat).affaler;
 
 /** Les axes qu'une météo imposée fixe, en ids (`SeaWeather`). PUR. */
 export function axesImposes(m: MeteoImposee): Partial<SeaWeather> {
@@ -132,20 +133,17 @@ export function tickWindForceDay(current: string, rng: RNG, cat: Catalogue): str
  *  (MDG 12 l.256-264) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
 export type SailRigging = 'none' | 'clinfoc' | 'greement';
 
-/** Cellule d'EFFET DU VENT pour une force × aspect (l.276-286), selon le `rigging` : `clinfoc` → tableau de
- *  l'Amélioration Clinfoc (MDG 12 l.256-264 — voiles seulement) ; `greement` → Gréement de course
- *  (MSRC 12 l.137), qui ajoute un DELTA de % voiles au tableau standard (+10 % vent arrière ou de côté ;
- *  vent contraire : malus réduit de 5 %) — sans effet quand les voiles ne portent pas (Encalminé/Affaler). PUR. */
-export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none'): WindEffectCell {
-  const vent = ficheMer('vents', DATA.vents, force);
+/** MDG 13 l.274-286 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
+export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none', cat: Catalogue): WindEffectCell {
+  const donnees = meteoDeMer(cat, force);
+  const vent = ficheMer('vents', donnees.vents, force);
   const std = vent.effet[aspect];
   if (rigging === 'greement') {
-    if (std.encalmine || std.affaler || std.pctSail == null) return std; // voiles affalées → le gréement n'aide pas
-    return { ...std, pctSail: std.pctSail + DATA.effetDuVentGreementDelta[aspect] };
+    if (std.encalmine || std.affaler || std.pctSail == null) return std;
+    return { ...std, pctSail: std.pctSail + donnees.effetDuVentGreementDelta[aspect] };
   }
   if (rigging !== 'clinfoc') return std;
   const c = vent.effetClinfoc[aspect];
-  // Le tableau Clinfoc ne donne que la colonne voiles — le % « autres propulsions » reste celui du standard.
   return { ...c, ...(c.pctOther == null && std.pctOther != null && !c.affaler && !c.encalmine ? { pctOther: std.pctOther } : {}) };
 }
 

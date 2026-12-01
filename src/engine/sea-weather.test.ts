@@ -1,4 +1,4 @@
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollSeaWeather, rollWindDirection, windAspect, tickWindForce, tickWindForceDay, windEffect, windAdjustedM,
@@ -17,8 +17,12 @@ import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testki
 
 const source = { book: 'livre-meteo-de-test', page: 1 };
 const die = { n: 1, sides: 10 };
-const effet = { arriere: {}, lateral: {}, face: {} };
+type EffetsDuVent = NonNullable<LivreDeTest['sea-weather.json']>['vents'][number]['effet'];
+const effet: EffetsDuVent = { arriere: {}, lateral: {}, face: {} };
 const axe = (id: string) => ({ id, label: id, source });
+const force = (id: string, standard: EffetsDuVent, clinfoc = effet) => ({
+  ...axe(id), effet: standard, effetClinfoc: clinfoc,
+});
 const catMeteo = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
   'sea-weather.json': {
@@ -34,15 +38,21 @@ const catMeteo = catalogueDeTest({
     precipitations: ['aucune', 'legeres'].map(axe),
     temperatures: ['caniculaire', 'chaude', 'froide', 'glaciale'].map(axe),
     visibilites: ['degage', 'brouillard'].map(axe),
-    vents: ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete']
-      .map((id) => ({ ...axe(id), effet, effetClinfoc: effet })),
+    vents: [
+      force('calme-plat', { ...effet, arriere: { encalmine: true } }),
+      force('legere-brise', { ...effet, arriere: { pctSail: 0, pctOther: 0 }, face: { pctSail: -10 } }, { ...effet, arriere: { pctSail: 10 } }),
+      force('brise-fraiche', { ...effet, lateral: { virement: true, pctSail: 10 } }),
+      force('vent-modere', { arriere: { pctSail: 25, pctOther: 0 }, lateral: { pctSail: 25, virement: true }, face: { pctSail: -50, pctOther: -10 } }),
+      force('vent-violent', { ...effet, lateral: { affaler: true, pctOther: -5 } }, { ...effet, arriere: { pctSail: 50 } }),
+      force('violente-tempete', effet),
+    ],
     windTickThreshold: 1, windTicksPerDay: 4,
     roseDesVents: { die, entries: [
       { min: 1, max: 6, direction: 'dominant', source },
       { min: 7, max: 7, direction: 'nord', source },
       { min: 10, max: 10, direction: 'est', source },
     ] },
-    effetDuVentGreementDelta: { arriere: 0, lateral: 0, face: 0 },
+    effetDuVentGreementDelta: { arriere: 10, lateral: 10, face: 5 },
     affaler: { difficulty: 'intermediaire', failCritLocation: 'coque', driftPctOfSpeed: 0 },
     encalmine: { currentM: 0, towM: 0, towManDR: 0 },
   },
@@ -142,48 +152,48 @@ describe('vents — rose, aspect, mise à jour (MDG 13 l.250-272)', () => {
 
 describe('windEffect / windAdjustedM — EFFET DU VENT (MDG 13 l.276-286 ; Clinfoc ch.12 l.256-264)', () => {
   it('vent modéré arrière : +25 % voiles / +0 % autres ; de face : −50 % / −10 %', () => {
-    expect(windEffect('vent-modere', 'arriere')).toMatchObject({ pctSail: 25, pctOther: 0 });
-    expect(windEffect('vent-modere', 'face')).toMatchObject({ pctSail: -50, pctOther: -10 });
-    expect(windAdjustedM(6, windEffect('vent-modere', 'arriere'), true)).toBe(8); // 6 × 1,25 = 7,5 → 8
-    expect(windAdjustedM(6, windEffect('vent-modere', 'face'), true)).toBe(3);
-    expect(windAdjustedM(6, windEffect('vent-modere', 'face'), false)).toBe(5); // autres : −10 %
+    expect(windEffect('vent-modere', 'arriere', 'none', catMeteo)).toMatchObject({ pctSail: 25, pctOther: 0 });
+    expect(windEffect('vent-modere', 'face', 'none', catMeteo)).toMatchObject({ pctSail: -50, pctOther: -10 });
+    expect(windAdjustedM(6, windEffect('vent-modere', 'arriere', 'none', catMeteo), true)).toBe(8); // 6 × 1,25 = 7,5 → 8
+    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), true)).toBe(3);
+    expect(windAdjustedM(6, windEffect('vent-modere', 'face', 'none', catMeteo), false)).toBe(5); // autres : −10 %
   });
 
   it('calme plat → Encalminé (voiles) ; vent violent latéral → Affaler les voiles (null pour un voilier)', () => {
-    expect(windAdjustedM(6, windEffect('calme-plat', 'arriere'), true)).toBeNull();
-    expect(windEffect('vent-violent', 'lateral').affaler).toBe(true);
-    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral'), true)).toBeNull();
-    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral'), false)).toBe(6); // autres : −5 % → 5,7 → 6
+    expect(windAdjustedM(6, windEffect('calme-plat', 'arriere', 'none', catMeteo), true)).toBeNull();
+    expect(windEffect('vent-violent', 'lateral', 'none', catMeteo).affaler).toBe(true);
+    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), true)).toBeNull();
+    expect(windAdjustedM(6, windEffect('vent-violent', 'lateral', 'none', catMeteo), false)).toBe(6); // autres : −5 % → 5,7 → 6
   });
 
   it('brise fraîche latérale : Virement de bord + 10 % (le bonus exige un Test réussi, l.302-304)', () => {
-    const c = windEffect('brise-fraiche', 'lateral');
+    const c = windEffect('brise-fraiche', 'lateral', 'none', catMeteo);
     expect(c.virement).toBe(true);
     expect(c.pctSail).toBe(10);
   });
 
   it('Clinfoc (ch.12) : vent violent arrière +50 % voiles ; légère brise arrière +10 % au lieu de +0', () => {
-    expect(windEffect('vent-violent', 'arriere', 'clinfoc').pctSail).toBe(50);
-    expect(windEffect('legere-brise', 'arriere', 'clinfoc').pctSail).toBe(10);
-    expect(windEffect('legere-brise', 'arriere').pctSail).toBe(0);
+    expect(windEffect('vent-violent', 'arriere', 'clinfoc', catMeteo).pctSail).toBe(50);
+    expect(windEffect('legere-brise', 'arriere', 'clinfoc', catMeteo).pctSail).toBe(10);
+    expect(windEffect('legere-brise', 'arriere', 'none', catMeteo).pctSail).toBe(0);
     // La colonne « autres propulsions » reste celle du tableau standard.
-    expect(windEffect('legere-brise', 'arriere', 'clinfoc').pctOther).toBe(0);
+    expect(windEffect('legere-brise', 'arriere', 'clinfoc', catMeteo).pctOther).toBe(0);
   });
 
   it('Gréement de course (MSRC 12 l.137) : +10 % voiles vent arrière/de côté ; vent contraire malus réduit de 5 %', () => {
     // Vent arrière : std +25 % → +35 % ; vent de côté : std +25 % (avec Virement conservé) → +35 %.
-    expect(windEffect('vent-modere', 'arriere', 'greement').pctSail).toBe(35);
-    const lat = windEffect('vent-modere', 'lateral', 'greement');
+    expect(windEffect('vent-modere', 'arriere', 'greement', catMeteo).pctSail).toBe(35);
+    const lat = windEffect('vent-modere', 'lateral', 'greement', catMeteo);
     expect(lat.pctSail).toBe(35);
     expect(lat.virement).toBe(true); // le Gréement ne supprime pas la contrainte de Virement de bord
     // Vent contraire : malus réduit de 5 % (std −50 % → −45 %) ; légère brise de face −10 % → −5 %.
-    expect(windEffect('vent-modere', 'face', 'greement').pctSail).toBe(-45);
-    expect(windEffect('legere-brise', 'face', 'greement').pctSail).toBe(-5);
+    expect(windEffect('vent-modere', 'face', 'greement', catMeteo).pctSail).toBe(-45);
+    expect(windEffect('legere-brise', 'face', 'greement', catMeteo).pctSail).toBe(-5);
     // Voiles affalées / Encalminé : le gréement n'aide pas (cellule inchangée).
-    expect(windEffect('vent-violent', 'lateral', 'greement').affaler).toBe(true);
-    expect(windEffect('calme-plat', 'arriere', 'greement').encalmine).toBe(true);
+    expect(windEffect('vent-violent', 'lateral', 'greement', catMeteo).affaler).toBe(true);
+    expect(windEffect('calme-plat', 'arriere', 'greement', catMeteo).encalmine).toBe(true);
     // Le % « autres propulsions » n'est pas touché (voiles seulement).
-    expect(windEffect('vent-modere', 'face', 'greement').pctOther).toBe(-10);
+    expect(windEffect('vent-modere', 'face', 'greement', catMeteo).pctOther).toBe(-10);
   });
 });
 

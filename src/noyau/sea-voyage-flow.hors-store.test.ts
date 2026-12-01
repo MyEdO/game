@@ -1140,6 +1140,77 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     return { milesToday: sea.milesToday, effM: sea.effMToday, signal: sortie?.insert?.find((st) => st.kind === 'equipage-phare') };
   }
 
+  it('la Progression, les voiles affalées et leur Critique lisent le catalogue du voyage', () => {
+    freshLighthouseState(1000);
+    setRule('mer-voguer-de-nuit', false);
+    const origine = get().catalogue;
+    const meteo = origine['sea-weather.json'];
+    const source = { book: 'livre-vent-de-test', page: 1 };
+    const catalogueDuVent = (a: boolean) => catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-weather.json': {
+        ...meteo, source,
+        vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
+          ? { ...vent, source, effet: { ...vent.effet, arriere: { ...vent.effet.arriere, pctSail: a ? 0 : 40 } } }
+          : vent),
+        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: 'greement' },
+      },
+    });
+    const catA = catalogueDuVent(true);
+    const catB = catalogueDuVent(false);
+    const meteoB = catB['sea-weather.json'];
+    const catBEchec = catalogueDeTest({
+      ...catB,
+      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: 'coque' } },
+    });
+    const equipage = structuredClone(get().party);
+    const navire = structuredClone(get().vessel!);
+    const cibles: number[] = [];
+    for (const cat of [catA, catB, catA]) {
+      const a = cat === catA;
+      set({ vessel: structuredClone(navire), party: structuredClone(equipage) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
+      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather, vent: 'legere-brise', precipitations: 'aucune' } };
+      set({ travelPlan: { ...plan, sea } });
+      const contexte = { steps: [], index: 0 };
+      applierDe('equipage-progression')!(getDuVoyage, set, {
+        id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
+        result: { roll: 50, target: 50, sl: 0, success: false },
+      }, undefined, contexte);
+      expect(get().travelPlan!.sea).toMatchObject({ effMToday: a ? 5 : 7, milesToday: a ? 45 : 63 });
+
+      set({ travelPlan: { ...plan, sea: { ...sea, weather: { ...sea.weather, vent: 'violente-tempete' } } } });
+      const suite = applierDe('merProgressionChoix')!(getDuVoyage, set, {
+        id: 'merProgressionApresLesEvenements', kind: 'merProgressionChoix', label: fixtureText('Progression'),
+        meta: { construireLaProgression: true },
+      }, undefined, contexte);
+      const affaler = suite?.insert?.find((st) => st.kind === 'equipage-affaler')!;
+      expect(affaler).toBeDefined();
+      const difficulte = a ? 'intermediaire' : 'difficile';
+      expect(membresHorsDifficulte(affaler, difficulte)).toEqual([]);
+      const timonier = affaler.participants!.find((p) => p.id === equipage[1].id)!;
+      expect(timonier.roleId).toBe('timonier');
+      cibles.push(timonier.target!);
+      expect(get().travelPlan!.sea).toMatchObject({ sailsDown: true, milesToday: a ? 23 : 45 });
+
+      const de = vi.spyOn(battleRng(), 'int').mockReturnValue(1);
+      try {
+        const getALEchec = () => ({ ...get(), catalogue: a ? cat : catBEchec });
+        applierDe('equipage-affaler')!(getALEchec, set, {
+          ...affaler, result: { roll: 80, target: 50, sl: -3, success: false },
+        }, undefined, contexte);
+        expect(get().vessel!.criticals).toEqual([expect.stringMatching(a ? /\/greement\/cordages-rompus$/ : /\/coque\/coque-abimee$/)]);
+      } finally {
+        de.mockRestore();
+      }
+    }
+    expect(cibles[1] - cibles[0]).toBe(DIFFICULTY_MODIFIERS.difficile - DIFFICULTY_MODIFIERS.intermediaire);
+    expect(cibles[2]).toBe(cibles[0]);
+  });
+
   afterEach(() => resetRule('mer-voguer-de-nuit'));
 
   // MDG 15 l.57-78 ; MDG 13 l.339-346, l.351 — #4419 : M 5 sans voguer de nuit à −3 DR = 31,5 milles, arrondis à 32.
