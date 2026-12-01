@@ -24,7 +24,7 @@ export const drapeauDuBoss = (id: string): string => PREFIXE_DU_BOSS + id;
 export const nouveauContenu = (graine: number): ContenuDuProjet => ({
   graine,
   batiments: { relais: 0, temple: 0, salle: 0, forge: 0, cartographe: 0 },
-  expedition: null, tutoriel: { vus: [] }, journal: [], heros: {},
+  expedition: null, journal: [], heros: {},
 });
 
 /** Une partie déjà ouverte. Tout geste et toute mutation du contenu entrent par la partie qu'elle tient. */
@@ -42,7 +42,6 @@ export class PartieDuRoguelite {
 
   get batiments() { return this.contenu.batiments; }
   get expedition() { return this.contenu.expedition; }
-  get tutoriel() { return this.contenu.tutoriel; }
   get journal() { return this.contenu.journal; }
   get bossVaincus() {
     return Object.entries(this.etat.flags).flatMap(([id, pose]) => pose && id.startsWith(PREFIXE_DU_BOSS) ? [id.slice(PREFIXE_DU_BOSS.length)] : []);

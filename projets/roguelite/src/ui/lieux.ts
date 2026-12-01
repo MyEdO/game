@@ -75,21 +75,21 @@ function enseigne(e: J.PartieDuRoguelite, b: J.Batiment) {
   const suivant = b.paliers[e.batiments[b.id] + 1];
   const peutBatir = !!suivant && !refusDuMontant(e.etat, J.enCouronnes(suivant.cout), 'compagnie') && e.trophees >= suivant.trophees;
   const ruine = J.enRuine(e.batiments, b.id);
-  const etape = batimentDeQuete(e) === b.id ? J.etapeEnCours(e)! : null;
+  const etape = batimentDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
   return `<button type="button" class="enseigne${ruine ? ' ruine' : ''}${etape ? ' quete' : ''}"${etape ? ` data-bulle="${esc(etape.titre)}"` : ''} style="left:${(100 * x) / LARGEUR}%;top:${(100 * y) / HAUTEUR}%" data-a="batiment" data-id="${b.id}">
     ${medaillon(PICTO_DU_BATIMENT[b.id], 'petit', ruine)}<span><span class="nom gothique">${esc(b.nom)}</span><span class="sous">${ruine ? 'en ruine' : b.role}</span></span>${peutBatir ? '<i class="pastille-batir" data-bulle="Vous pouvez bâtir"></i>' : ''}${b.id === 'temple' && !ruine && e.roster.some(J.aSoigner) ? '<i class="pastille-soins" data-bulle="Des blessés à soigner"></i>' : ''}</button>`;
 }
 
 /** Le bâtiment où mène l'étape en cours de la quête : le départ se prépare au Cartographe. */
 const batimentDeQuete = (e: J.PartieDuRoguelite): J.IdBatiment | undefined => {
-  const mene = J.etapeEnCours(e)?.mene;
+  const mene = J.etapeCourante(e)?.mene;
   return mene === 'depart' ? 'cartographe' : mene;
 };
 
-/** La quête en cours, au cadre de la note : son nom au ruban, puis son étape en cours (`J.etapeEnCours`), son titre,
+/** La quête en cours, au cadre de la note : son nom au ruban, puis son étape en cours (`J.etapeCourante`), son titre,
  *  sa consigne et, au hameau, le geste qui ouvre son écran ; l'Autel tombé, plus rien n'attend. */
 function noteDeQuete(e: J.PartieDuRoguelite): string {
-  const q = J.etapeEnCours(e);
+  const q = J.etapeCourante(e);
   if (!q) return '';
   const geste = e.expedition ? '' : q.mene === 'depart' ? 'data-a="ouvrir-depart"' : q.mene ? `data-a="batiment" data-id="${q.mene}"` : '';
   const etape = `<div class="tete-quete"><span class="nom-propre moyen gothique">${esc(q.titre)}</span>${geste ? plaque('Y aller', geste, { icone: 'route', taille: 'petite' }) : ''}</div><p class="consigne">${esc(q.consigne)}</p>`;
@@ -326,7 +326,7 @@ export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
     texte: `<div class="rub">Taille de l’interface</div><div class="gestes">${(Object.keys(TAILLES) as Taille[]).map((t) => plaque(noms[t], `data-a="taille" data-k="${t}"`, { armee: t === actuelle, taille: 'petite' })).join('')}</div>
-      <div class="rub">La partie</div><div class="gestes">${e.tutoriel ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: 'route', taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: 'sablier', taille: 'petite' })}</div>`,
+      <div class="rub">La partie</div><div class="gestes">${J.tutorielEnCours(e) ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: 'route', taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: 'sablier', taille: 'petite' })}</div>`,
     gestes: plaque('Fermer', 'data-a="fermer"', { armee: true }),
   });
 }

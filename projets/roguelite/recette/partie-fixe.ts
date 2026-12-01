@@ -13,8 +13,9 @@ function partieFixe() {
     auComptoir(e, opsSurUnMembre(e.roster[0].c.id, [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: 5 }]));
     e.modifierContenu((contenu) => {
       for (const k of Object.keys(contenu.batiments) as J.IdBatiment[]) contenu.batiments[k] = 1;
-      contenu.tutoriel = null;
     });
+    auComptoir(e, J.flowDuSolde((Object.keys(e.batiments) as J.IdBatiment[]).flatMap((k) => J.etapesQueSoldeLePalier(e, k, 1))));
+    J.passerLeTutoriel(e);
     const save = sauvegarderLaPartieDuRoguelite(e.session, '2026-11-30T00:00:00.000Z');
     for (const h of membresDeLaCompagnieDuGroupe(save.data)) h.xp = 400;
     return { cle: CLE_DE_LA_SAUVEGARDE, save };

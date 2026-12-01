@@ -7,6 +7,7 @@ export type {
   Combatant,
   CharKey,
   DoctrineId,
+  ConditionCondCtx,
   FlowDeScene,
   HealMode,
   InitialisationDuRecrute,

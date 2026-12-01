@@ -9,6 +9,7 @@ import { candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, S
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
+import { poserLesQuetes } from './quete';
 
 export type { Salle } from '../../format';
 export type { Sejour };
@@ -23,6 +24,7 @@ export function nouvellePartie(graine: number): PartieDuRoguelite {
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
     for (const p of compagnieDeDepart(e)) placerUneRecrue(e, p);
     agirAuHameau(e.session, [], HAMEAU);
+    poserLesQuetes(e);
     renouvelerLesCandidats(e);
     const refus = installerLesResidents(e);
     if (refus) throw new Error(refus);
