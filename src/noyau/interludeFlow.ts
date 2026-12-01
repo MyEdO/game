@@ -153,6 +153,11 @@ export interface LotDeCloture {
   ctx: OpsCtxGele;
 }
 
+export interface SuiteDuReposDInterlude {
+  lots: { heroId: string; lots: LotDeCloture[] }[];
+  testsDeGain: string[];
+}
+
 export interface InterludeState {
   weeks: number;
   /** Le temps de l'interlude, des Événements aux Activités en passant par les échoppes du lieu. LDB 23 l.15 ; CRB 044 l.23 */
@@ -1490,30 +1495,35 @@ function cloreLInterlude(get: Get, set: Set): void {
   for (const g of devis.gaspillages) debitBourse(get, set, g.heroId, fromBrass(g.brass), { motif: 'gaspillage' });
   for (const r of devis.revenus) creditBourse(get, set, r.heroId, fromBrass(r.brass));
   if (devis.revenu > 0) lines.push(ligneDeTexte(msg('if.revenueAvailable', { money: formatMoney(fromBrass(devis.revenu)) })));
-  const testsDeGain = devis.testsDeGain.flatMap((id) => { const h = get().party.find((x) => x.id === id); return h ? [h] : []; });
   // Faveurs (LDB 23 l.149, #509) : la « consécutivité » se mesure à l'interlude — granularité posée
   // par `Favor.progress` (`favorFlow.ts`), reset AVANT de refermer l'interlude, pendant qu'il est
   // encore lisible.
   resetInterruptedFavorProgress(get, set);
   set({ interlude: null, screen: 'campaign', party: [...get().party] });
   for (const l of lines) get().ecrireAuJournal(l);
-  // Le temps de l'interlude s'écoule par le moteur de nuit unique ; `fedDaily` : le gîte et le couvert
-  // de la période sont payés par l'argent gaspillé. LDB 23 l.15-17
-  sleepParty(get, set, devis.jours, { fedDaily: true });
-  // Issues DIFFÉRÉES à la clôture (ACE 12 l.15) : posées APRÈS le repos de clôture — un État posé avant
-  // serait dissipé par la récupération. Le héros se relit par son id : les bourses ont été réécrites.
-  if (devis.lots.length) {
+  const suite: SuiteDuReposDInterlude = structuredClone({ lots: devis.lots, testsDeGain: devis.testsDeGain });
+  // LDB 23 l.15-17
+  sleepParty(get, set, devis.jours, { fedDaily: true, suite: [{ verbe: 'terminerLInterlude', suite }] });
+}
+
+/** ACE 12 l.15 ; CRB 048 l.19 ; ADE II 8 */
+function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposDInterlude): void {
+  if (suite.lots.length) {
     const after: EntreeDuJournal[] = [];
-    for (const { heroId, lots } of devis.lots) {
+    for (const { heroId, lots } of suite.lots) {
       const h = get().party.find((x) => x.id === heroId);
-      if (!h) continue;
+      if (!h || h.dead) continue;
       for (const lot of lots) after.push(...applyOps(h, lot.ops, { idNeuf: get().forgerUnId, ...lot.ctx, rng: battleRng(), now: get().gameTime }));
     }
     set({ party: [...get().party] });
     for (const l of after) get().ecrireAuJournal(l);
   }
   // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
-  const etapes = testsDeGain.flatMap((h) => { const e = etapeDesChargesDuPouvoir(h); return e ? [e] : []; });
+  const etapes = suite.testsDeGain.flatMap((id) => {
+    const h = get().party.find((acteur) => acteur.id === id);
+    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h) : undefined;
+    return etape ? [etape] : [];
+  });
   if (etapes.length) startCascade(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
   // Bataille en attente de préparation à la clôture de l'interlude (ADE II 8) : la fin de l'interlude
   // ENGAGE la bataille (transition vers les Rounds avec les bonus de prépa acquis). `engagerLaBataille`
@@ -1636,6 +1646,9 @@ const tablesDIntermede = (cat: Catalogue): ReadonlyMap<string, TableStepDef> => 
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
+  clotures: {
+    terminerLInterlude: (get, set, { suite }) => terminerLInterludeApresLeRepos(get, set, suite),
+  },
   appliers: {
     /** La LIGNE tirée résout l'événement régional. */
     evenementRegional: (get, set, step) => {

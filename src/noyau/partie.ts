@@ -15,6 +15,7 @@ import type { EtatDeJeu } from './etat';
 import type { Get } from './flowTypes';
 import type { Jeton } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
+import { rattraperLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
 import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
@@ -204,6 +205,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     enAppel = proprietaire;
     try {
       const issue = jouer();
+      if (!englobant) rattraperLesInstructionsDeDestinee(get(), set);
       capter();
       return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
     } catch (erreur) {

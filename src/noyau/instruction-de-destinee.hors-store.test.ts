@@ -1,0 +1,344 @@
+import { describe, expect, it } from 'vitest';
+import { findEffectTableById } from '../data/effectTables';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { addCondition, COND } from '../engine/conditions';
+import { fortuneMax } from '../engine/talentEffects';
+import { bourseOf, withBourseMoney } from '../engine/bourse';
+import { createHero } from '../engine/character';
+import { aubeApresNuits, dayIndex, joursParSemaine } from '../engine/clock';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { fromBrass, toBrass } from '../engine/money';
+import { t } from '../i18n';
+import { testScene } from '../scenes/test-fixture';
+import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
+import { runCascadeImmediate, toutResoudre } from './cascade';
+import { avanceEtapeCascade, draineEtapes, poseSurDeNonTombe } from './cascade.testkit';
+import { fenetreDuJeu } from './combatAuto';
+import { applyEffects } from './combatEffects';
+import { etatInitialDuJeu, type BattleState, type EtatDeJeu } from './etat';
+import { amorcerLaBataille } from './massBattleFlow';
+import { creerPartie } from './partie';
+import { WORLD_STEP_OWNER } from './pendings';
+import { displayStep } from './rollSeam';
+import { fixtureText } from '../i18n/fixtureText';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { lireSave } from './persistance/save';
+
+const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
+
+function etatDuDernierCoup(): EtatDeJeu {
+  const victime = combattantDeTest({
+    id: 'v', kind: 'heros', progression: '5e', fate: 1,
+    talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+  });
+  const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi' });
+  const battle: BattleState = {
+    combatants: [structuredClone(victime), ennemi], order: ['e', 'v'], baseOrder: ['e', 'v'], turn: 0, round: 1,
+    action: null, selectedSpellId: null, reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,
+  };
+  return {
+    ...etatInitialDuJeu(), screen: 'campaign', mode: 'battle', scene: testScene(), party: [victime], battle,
+    successionDeDestinee: { titulaireParHeros: { v: 0 }, droits: [] },
+    pendingFateSave: { heroId: 'v', source: 'hit', avantLeCoup: structuredClone(victime), cause: { genre: 'coup', assaillantId: 'e' } },
+  };
+}
+
+describe('Instruction de la Destinée (CRB 021 l.203)', () => {
+  it.each([
+    { choix: 'conforme', participantId: 0, droit: [{ defuntId: 'v', participantId: 0 }] },
+    { choix: 'ecartee', participantId: 0, droit: [] },
+    { choix: 'conforme', participantId: undefined, droit: [] },
+  ])('une mort réelle, sauvegarde et verdict $choix pour le participant $participantId', ({ choix, participantId, droit }) => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const allie = combattantDeTest({
+      id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, resistanceUsed: ['maladie'],
+    });
+    addCondition(allie, COND.inconscient);
+    const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
+    const banc = ouvrirLeBanc({ etat: {
+      party: [victime, allie, temoin],
+      successionDeDestinee: { titulaireParHeros: participantId === undefined ? {} : { v: participantId }, droits: [] },
+    } });
+    const { getState, setState } = banc;
+    applyEffects(getState, setState, [
+      { type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] },
+      { type: 'setFlag', flag: 'apres-instruction' },
+    ]);
+
+    expect(getState().party[0]).toMatchObject({ dead: true, deces: { genre: 'effet' } });
+    expect(getState().dossiersDeDestinee.v).toMatchObject({
+      issue: 'attente', prophetie: prediction, cause: { genre: 'effet' }, allies: ['a'],
+    });
+    expect(getState().dossiersDeDestinee.v.participantId).toBe(participantId);
+    expect(getState().party[1].fortune).toBe(0);
+    expect(getState().flags['apres-instruction']).toBeUndefined();
+    toutResoudre(getState, setState);
+    expect(getState().dossiersDeDestinee.v.issue).toBe('attente');
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    const suite = getState().pendingCascade;
+    expect(suite?.participants[suite.cursor]).toMatchObject({ kind: 'choixDeDestinee', actorId: WORLD_STEP_OWNER });
+    expect(suite?.participants.filter((e) => e.kind === 'choixDeDestinee')).toHaveLength(1);
+    avanceEtapeCascade(getState, undefined, () => choix);
+
+    expect(getState().dossiersDeDestinee.v.issue).toBe(choix);
+    expect(getState().party[1]).toMatchObject({
+      fortune: choix === 'conforme' ? fortuneMax(allie) : 0, resistanceUsed: allie.resistanceUsed,
+    });
+    expect(getState().party[2].fortune).toBe(0);
+    expect(getState().successionDeDestinee.droits).toEqual(droit);
+    expect(getState().flags['apres-instruction']).toBe(true);
+    setState({});
+    expect(getState().pendingCascade?.participants.filter((e) => !e.committed && e.kind === 'choixDeDestinee') ?? []).toHaveLength(0);
+    expect(getState().successionDeDestinee.droits).toEqual(droit);
+  });
+
+  it('le pilote immédiat conserve l’action suivante derrière le verdict apposé par la première', () => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const allie = combattantDeTest({ id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2 });
+    const { getState, setState } = ouvrirLeBanc({ etat: { party: [victime, allie] } });
+    const mort = displayStep({
+      id: 'coup-fatal', kind: 'effet', label: fixtureText('Coup fatal'), actorId: WORLD_STEP_OWNER,
+      meta: { apresSuite: [{
+        verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] } },
+      }] },
+    });
+    const suivante = displayStep({
+      id: 'apres', kind: 'effet', label: fixtureText('Après'), actorId: WORLD_STEP_OWNER,
+      meta: { apresSuite: [{ verbe: 'reprendreFlow', flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'apres-verdict' } } }] },
+    });
+
+    expect(runCascadeImmediate(getState, setState, [mort, suivante])).toBeUndefined();
+    expect(getState().party[0].dead).toBe(true);
+    expect(fenetreDuJeu(getState())?.etape?.kind).toBe('choixDeDestinee');
+    expect(getState().flags['apres-verdict']).toBeUndefined();
+    expect(getState().party[1].fortune).toBe(0);
+    avanceEtapeCascade(getState, undefined, () => 'conforme');
+    expect(getState().flags['apres-verdict']).toBe(true);
+    expect(getState().party[1].fortune).toBe(2);
+  });
+
+  it('un décès à la première aube garde les nuits et la clôture de l’interlude après rechargement', () => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const allie = withBourseMoney({
+      ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'tueur-5e', label: 'Allié', seed: 5277 }),
+      careerLevel: 4, progression: '5e', fortune: 0, fortuneDeBase: 2,
+    }, fromBrass(500), idsDeTest);
+    const depart = 12 * 60;
+    const premiereAube = aubeApresNuits(depart, 1);
+    const banc = ouvrirLeBanc({ graine: 5277, etat: {
+      screen: 'interlude', lieu: 'altdorf', party: [victime, allie], gameTime: depart,
+      lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
+      interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
+        v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },
+        [allie.id]: {
+          eventRoll: 1, left: 0, granted: 0, revenueBrass: 145,
+          closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: {} }],
+        },
+      } },
+      scheduledEffects: [{
+        executeAt: premiereAube,
+        flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] } },
+      }],
+    } });
+    const { getState, setState } = banc;
+    amorcerLaBataille(getState, setState, { puissanceAlliee: 60, puissanceEnnemie: 40 });
+    const survivant = () => getState().party.find((h) => h.id === allie.id)!;
+    const lotsPoses = () => survivant().activeEffects?.filter((e) => e.statusMod === 1).length ?? 0;
+    const etape = () => fenetreDuJeu(getState())?.etape;
+
+    banc.actions.fenetreValider('interlude');
+    expect(getState().scheduledEffects).toHaveLength(0);
+    expect(getState().dossiersDeDestinee.v.issue).toBe('attente');
+    expect(getState().gameTime).toBe(premiereAube);
+    expect(etape()?.meta?.apresSuite).toContainEqual(expect.objectContaining({ verbe: 'reprendreLeRepos' }));
+    expect(toBrass(bourseOf(survivant()))).toBe(146);
+    expect(lotsPoses()).toBe(0);
+    expect(getState().massBattle?.phase).toBe('prep');
+
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(etape()?.kind).toBe('choixDeDestinee');
+    avanceEtapeCascade(getState, undefined, () => 'conforme');
+    expect(getState().dossiersDeDestinee.v.issue).toBe('conforme');
+    expect(getState().gameTime).toBe(aubeApresNuits(depart, 3));
+    expect(getState().lastNightDay).toBe(dayIndex(getState().gameTime));
+    expect(getState().lastUpkeepDay).toBe(getState().lastNightDay);
+    expect(toBrass(bourseOf(survivant()))).toBe(146);
+    expect(lotsPoses()).toBe(1);
+    expect(getState().pendingCascade?.participants.map((e) => e.kind)).toContain('chargesDuPouvoir');
+    expect(getState().massBattle?.phase).toBe('round');
+    expect(getState().journal.filter((e) => e.sorte === 'ligne' && e.texte === t('rf.titleDays', { n: 3 }))).toHaveLength(1);
+  });
+
+  it.each([true, false])('un décès à l’auberge garde la nuit réglée après rechargement (allié : %s)', (avecAllie) => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const allie = combattantDeTest({ id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2 });
+    allie.wounds.current -= 3;
+    const blessuresAvant = allie.wounds.current;
+    const payeur = avecAllie ? allie : victime;
+    const finance = withBourseMoney(payeur, fromBrass(500), idsDeTest);
+    const depart = 12 * 60;
+    const premiereAube = aubeApresNuits(depart, 1);
+    const banc = ouvrirLeBanc({ graine: 5277, etat: {
+      party: avecAllie ? [victime, finance] : [finance], gameTime: depart,
+      lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
+      scheduledEffects: [{
+        executeAt: premiereAube,
+        flow: { kind: 'effet', effet: { type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] } },
+      }],
+    } });
+    const { getState } = banc;
+    const etape = () => fenetreDuJeu(getState())?.etape;
+    const blessuresDuSurvivant = () => getState().party.find((h) => h.id === allie.id)?.wounds.current;
+    const bourse = () => toBrass(bourseOf(getState().party.find((h) => h.id === payeur.id)!));
+
+    banc.actions.offrirLeRepos({ lieu: { nom: fixtureText('Auberge') }, places: { auberge: true }, days: 3 });
+    banc.actions.fenetreValider('repos');
+    const soldePaye = bourse();
+    expect(soldePaye).toBeLessThan(500);
+    expect(getState().gameTime).toBe(premiereAube);
+    expect(getState().lastNightDay).toBe(dayIndex(depart));
+    expect(getState().lastUpkeepDay).toBe(dayIndex(depart));
+    expect(getState().partyWiped).toBe(false);
+    expect(etape()?.kind).toBe('choixDeDestinee');
+    expect(etape()?.meta?.apresSuite).toContainEqual(expect.objectContaining({ verbe: 'reprendreLaNuit', nightsLeft: 3 }));
+
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(etape()?.kind).toBe('choixDeDestinee');
+    expect(blessuresDuSurvivant()).toBe(avecAllie ? blessuresAvant : undefined);
+    expect(getState().gameTime).toBe(premiereAube);
+    avanceEtapeCascade(getState, undefined, () => 'conforme');
+    expect(getState().dossiersDeDestinee.v.issue).toBe('conforme');
+    if (avecAllie) {
+      expect(etape()?.kind).toBe('recuperation');
+      expect(blessuresDuSurvivant()).toBe(blessuresAvant);
+      draineEtapes(getState);
+      expect(getState().gameTime).toBe(aubeApresNuits(depart, 3));
+    } else {
+      expect(getState().gameTime).toBe(premiereAube);
+      expect(getState().partyWiped).toBe(true);
+    }
+    expect(bourse()).toBe(soldePaye);
+  });
+
+  it('la rangée tirée porte sa prédiction dans la décision de concordance', () => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0, talents: [{ talentId: 'destinee-5e', times: 1 }],
+    });
+    const allie = combattantDeTest({ id: 'a', kind: 'heros' });
+    const { getState, setState } = ouvrirLeBanc({ desFixes: true, etat: { party: [victime, allie] } });
+    const table = findEffectTableById('tableau-des-destinees-5e');
+    const rangee = table?.entries.find((r) => r.id === 'destinee-5e-01');
+    if (!table || !rangee?.desc) throw new Error('prophétie de la première rangée absente');
+    applyEffects(getState, setState, [{
+      type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'rollTable', table: { id: table.id }, memoriser: 'destinee' }],
+    }]);
+    draineEtapes(getState, 12, poseSurDeNonTombe(1));
+    expect(getState().party[0].destinee).toEqual({ nature: 'table', rangee: rangee.id });
+
+    applyEffects(getState, setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
+    const decision = fenetreDuJeu(getState())?.etape;
+    expect(decision?.outcome?.[0]?.entree).toMatchObject({
+      sorte: 'donnee', cible: { category: 'talents', id: 'destinee-5e' },
+      detail: { nature: 'prophetieDeDestinee', prediction: rangee.desc },
+    });
+  });
+
+  it('la décision reste jouable quand le coup fatal a déjà posé la défaite du combat', () => {
+    const partie = creerPartie(etatDuDernierCoup(), ENTREES_DU_BANC);
+    try {
+      expect(partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
+      expect(partie.etat().battle?.over).toBe('defaite');
+      expect(fenetreDuJeu(partie.etat())?.cle).toBe('cascade');
+      const id = fenetreDuJeu(partie.etat())?.etape?.id;
+      expect(id).toBe('instruction-destinee-v');
+      expect(partie.envoyer({ type: 'jetRegler', args: ['cascade', 'choix', 'conforme', id] }).issue).toBe('appliquee');
+      expect(partie.envoyer({ type: 'jetValider', args: ['cascade'] }).issue).toBe('appliquee');
+      expect(partie.etat().dossiersDeDestinee.v.issue).toBe('conforme');
+      expect(partie.etat().successionDeDestinee.droits).toEqual([{ defuntId: 'v', participantId: 0 }]);
+      if (fenetreDuJeu(partie.etat())?.cle === 'cascade') {
+        expect(partie.envoyer({ type: 'fenetreFermer', args: ['cascade'] }).issue).toBe('appliquee');
+      }
+      expect(fenetreDuJeu(partie.etat())?.cle).toBe('defaite');
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('le repli en bataille de masse rend vivant le personnage sans ouvrir d’instruction', () => {
+    const etat = etatDuDernierCoup();
+    const banc = ouvrirLeBanc({ etat: { party: etat.party } });
+    banc.getState().amorcerLaBataille({ puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3, situations: [['duel']] });
+    const batailleDeMasse = banc.getState().massBattle;
+    if (!batailleDeMasse) throw new Error('bataille de masse absente');
+    const massBattle = { ...batailleDeMasse, combatScene: { sceneId: 'duel', hits: 1, hitters: ['v'] } };
+    const partie = creerPartie({ ...etat, massBattle }, ENTREES_DU_BANC);
+    try {
+      expect(partie.envoyer({ type: 'fenetreChoisir', args: ['destin', 'issue', 'accepter'] }).issue).toBe('appliquee');
+      expect(partie.etat().battle?.over).toBe('defaite');
+      expect(fenetreDuJeu(partie.etat())?.cle).toBe('repli');
+      expect(partie.envoyer({ type: 'fenetreFermer', args: ['repli'] }).issue).toBe('appliquee');
+      expect(partie.etat().party[0].dead).toBe(false);
+      expect(partie.etat().party[0].deces).toBeUndefined();
+      expect(partie.etat().dossiersDeDestinee).toEqual({});
+      expect(partie.etat().successionDeDestinee.droits).toEqual([]);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('la sauvegarde refuse un dossier malformé ou attribué au mauvais participant', () => {
+    const victime = combattantDeTest({
+      id: 'v', kind: 'heros', progression: '5e', fate: 0,
+      talents: [{ talentId: 'destinee-5e', times: 1 }], destinee: prediction,
+    });
+    const banc = ouvrirLeBanc({ etat: {
+      party: [victime, combattantDeTest({ id: 'a', kind: 'heros' })],
+      participantsDeCampagne: [{ id: 1, nom: 'Autre participant' }],
+      successionDeDestinee: { titulaireParHeros: { v: 0 }, droits: [] },
+    } });
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'v', ops: [{ op: 'kill' }] }]);
+    const texte = sauverLeBanc(banc);
+    expect(typeof lireSave(texte, null)).toBe('object');
+    const save = JSON.parse(texte);
+    const dossier = save.data.dossiersDeDestinee.v;
+    const cassures = [
+      null,
+      { '': dossier },
+      { v: { ...dossier, participantId: 1 } },
+      { v: { ...dossier, allies: ['v'] } },
+      { v: { ...dossier, prophetie: { nature: 'proposee', texte: 'En attente' } } },
+      { v: { ...dossier, cause: { genre: 'effet', source: { kind: 'inconnu', id: 'cause' } } } },
+    ];
+    for (const dossiersDeDestinee of cassures) {
+      expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, dossiersDeDestinee } }), null)).toBe('autreFormat');
+    }
+  });
+
+  it('un sauvetage et une prédiction encore proposée n’ouvrent aucun dossier', () => {
+    const talents = [{ talentId: 'destinee-5e', times: 1 }];
+    const sauve = combattantDeTest({ id: 's', fate: 1, kind: 'heros', progression: '5e', talents, destinee: prediction });
+    const propose = combattantDeTest({
+      id: 'p', fate: 0, kind: 'heros', progression: '5e', talents, destinee: { ...prediction, nature: 'proposee' },
+    });
+    const banc = ouvrirLeBanc({ etat: { party: [sauve, propose] } });
+    for (const heroId of ['s', 'p']) {
+      applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId, ops: [{ op: 'kill' }] }]);
+    }
+    expect(banc.getState().party[0].deces).toBeUndefined();
+    expect(banc.getState().party[1].deces).toEqual({ genre: 'effet' });
+    expect(banc.getState().dossiersDeDestinee).toEqual({});
+    expect(banc.getState().pendingCascade).toBeNull();
+  });
+});

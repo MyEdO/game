@@ -1633,7 +1633,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'kill': {
-        lines.push(ligneDeTexte(fateSaveOrDie(target) ? t('op.mort.sauveParLeDestin', { name: nomDe(target) }) : t('op.mort', { name: nomDe(target) })));
+        const source = ctx.source;
+        const cause = source?.kind === 'maladie' && source.id
+          ? { genre: 'maladie' as const, maladieId: source.id }
+          : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
+        const message = fateSaveOrDie(target, cause) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+        lines.push(ligneDeTexte(t(message, { name: nomDe(target) })));
         break;
       }
       case 'cureCriticalWound': {
@@ -1965,7 +1970,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         for (const r of tirerLaTable(o, ctx, rng, de && ((i) => de(champDuTirage(i))))) {
           if (o.table && o.memoriser) {
             const rangee = garanti(r.id, o.table.id, 'rangée de Destinée');
-            target.destinee = rangee;
+            target.destinee = { nature: 'table', rangee };
             lines.push(entreeDeDonnee({ category: 'effectTableRows', id: rangee }, { nature: 'destinee', nom: nomDe(target) }));
           }
           absorber(applyOps(target, r.ops, imbrique({ rolled: r.rolled })));

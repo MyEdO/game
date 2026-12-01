@@ -16,6 +16,9 @@ import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { composerLeJeu } from '../hote/catalogue';
+import { inscrireLeNouveauParticipant, participantDuSiege } from './participantsDeCampagne';
+import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
+import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 
 /** L'hôte d'une room à deux invités, aucun héros attribué. */
 const hoteADeuxInvites = (): NetState => ({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } });
@@ -26,7 +29,7 @@ const solo = (): NetState => initialNet();
 /** Le groupe des tests : un seul héros. */
 const groupe = [{ id: 'soldat-de-test' }];
 /** Le groupe `party` de quatre emplacements, assis sur `net`. */
-const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) => ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST });
+const assis = <N extends Pick<NetState, 'rangs' | 'slots' | 'ownership'>, P extends { id: string } = { id: string }>(net: N, party: P[] = []) => ({ net, party, tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [] });
 
 const SIEGE_INCONNU = t('coop.assign.seatUnknown');
 
@@ -160,6 +163,7 @@ describe('siegesOfferts (#3009)', () => {
     const [genre, cle] = id.split('/');
     if (genre === 'heros') return siegeDuHeros(net, { id: cle }) === siege;
     if (genre === 'emplacement') return (net.slots[Number(cle)] ?? 0) === siege;
+    if (genre === 'participant') return siege !== null && participantDuSiege({ net }, siege) === Number(cle);
     return (net.gmSeat ?? null) === siege;
   };
 
@@ -193,13 +197,16 @@ describe('siegesOfferts (#3009)', () => {
     expect(siegesOfferts(assis(inviteAnna(), HEROS.slice(0, 2)))).toEqual([]);
   });
 
-  it('Z2 : à deux sièges, un héros et trois emplacements vides, une offre par héros, par emplacement vide, et le rôle MJ, chacune jouée', () => {
-    const etat = etatHote({ seatNames: { 0: 'Hôte', 1: 'Anna' } }, HEROS.slice(0, 1));
+  it('Z2 : le participant invité est offert aux autres sièges, le participant local tient déjà le siège 0', () => {
+    const etat = {
+      ...etatHote({ seatNames: { 0: 'Hôte', 1: 'Anna' } }, HEROS.slice(0, 1)),
+      participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
+    };
     const offres = siegesOfferts(etat);
-    expect(offres.map((o) => o.id)).toEqual(['heros/h0', 'emplacement/1', 'emplacement/2', 'emplacement/3', 'mj']);
-    expect(offres.map((o) => o.choix.map((c) => c.siege))).toEqual([[0, 1], [0, 1], [0, 1], [0, 1], [null, 0, 1]]);
+    expect(offres.map((o) => o.id)).toEqual(['heros/h0', 'emplacement/1', 'emplacement/2', 'emplacement/3', 'mj', 'participant/1']);
+    expect(offres.map((o) => o.choix.map((c) => c.siege))).toEqual([[0, 1], [0, 1], [0, 1], [0, 1], [null, 0, 1], [1]]);
     expect(offres.find((o) => o.id === 'mj')!.choix.map((c) => c.tenu)).toEqual([true, false, false]);
-    expect(jouerChaqueChoix(etat, 'Z2')).toBe(11);
+    expect(jouerChaqueChoix(etat, 'Z2')).toBe(12);
   });
 
   it('Z3 : tout choix offert se joue, sur la matrice des tables ; un emplacement occupé ne s’offre pas et se refuse', () => {
@@ -237,10 +244,66 @@ describe('siegesOfferts (#3009)', () => {
     expect(joues).toBe(660);
   });
 
+  it('un siège recyclé au même nom doit recevoir un autre participant ou être rattaché par l’hôte', () => {
+    const depart = etatHote({ seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' }, ownership: { h0: 1 } }, HEROS.slice(0, 1));
+    expect(participantDuSiege(depart, 0)).toBe(0);
+    expect(participantDuSiege({ net: initialNet() }, 0)).toBe(0);
+    expect(inscrireLeNouveauParticipant(depart, 0)).toBeUndefined();
+    expect(depart.net.participantParSiege).toEqual({});
+    const inscription = inscrireLeNouveauParticipant(depart, 1)!;
+    const premiere = { ...depart, ...inscription.patch };
+    expect(inscrireLeNouveauParticipant(premiere, 1)).toBeUndefined();
+    const ferme = fermerLeSiege(premiere.net, 1);
+    const recycle = { ...premiere, net: { ...ferme, seatNames: { ...ferme.seatNames, 1: 'Anna' } } };
+    expect(participantDuSiege(recycle, 1)).toBeUndefined();
+    const nouvelle = inscrireLeNouveauParticipant(recycle, 1)!;
+    expect(nouvelle.participantId).not.toBe(inscription.participantId);
+    expect(nouvelle.patch.participantsDeCampagne.map((p) => p.nom)).toEqual(['Anna', 'Anna']);
+
+    const partie = creerPartie({ ...recycle, ...nouvelle.patch }, ENTREES);
+    try {
+      const avant = partie.etat().net.participantParSiege;
+      partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [0, 2] });
+      partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [inscription.participantId, 0] });
+      expect(partie.etat().net.participantParSiege).toEqual(avant);
+      expect(participantDuSiege(partie.etat(), 0)).toBe(0);
+      expect(participantDuSiege(partie.etat(), 2)).toBeUndefined();
+
+      const offre = siegesOfferts(partie.etat()).find((o) => o.id === `participant/${inscription.participantId}`)!;
+      const choix = offre.choix.find((c) => c.siege === 2)!;
+      expect(partie.envoyer(choix.intention).journal).toEqual([]);
+      const apres = partie.etat();
+      expect(participantDuSiege(apres, 1)).toBe(nouvelle.participantId);
+      expect(participantDuSiege(apres, 2)).toBe(inscription.participantId);
+      expect(apres.net.ownership).toEqual(ferme.ownership);
+
+      const coteInvite = appliquerLInstantane(instantaneDeLaCoop(apres), { ...apres, net: inviteAnna() }).etat;
+      expect(participantDuSiege(coteInvite, 2)).toBe(inscription.participantId);
+      const save = snapshotSave(apres, '2026-12-01T00:00:00Z');
+      const lue = lireSave(JSON.stringify(save), null);
+      if (typeof lue !== 'object') throw new Error(lue);
+      const restaure = chargerLaSave(lue).etat;
+      expect(restaure.participantsDeCampagne).toEqual(apres.participantsDeCampagne);
+      expect(restaure.net.participantParSiege).toEqual({});
+      for (const participantsDeCampagne of [null, [{ id: 2, nom: 'Anna' }], [{ id: 1, nom: ' ' }]]) {
+        expect(lireSave(JSON.stringify({ ...save, data: { ...save.data, participantsDeCampagne } }), null)).toBe('autreFormat');
+      }
+
+      partie.envoyer({ type: 'affecterLeParticipantAuSiege', args: [inscription.participantId, 1] });
+      expect(participantDuSiege(partie.etat(), 2)).toBeUndefined();
+      expect(participantDuSiege(partie.etat(), 1)).toBe(inscription.participantId);
+    } finally {
+      partie.fermer();
+    }
+  });
+
   it('Z5 : chaque intention offerte est d’un verbe de classe `hôte`', () => {
-    const etat = etatHote({ seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } }, HEROS.slice(0, 2));
+    const etat = {
+      ...etatHote({ seatNames: { 0: 'Hôte', 1: 'Anna', 2: 'Bruno' } }, HEROS.slice(0, 2)),
+      participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
+    };
     const verbes = new Set(siegesOfferts(etat).flatMap((o) => o.choix.map((c) => c.intention.type)));
-    expect([...verbes].sort()).toEqual(['affecterLEmplacementAuSiege', 'affecterLeHerosAuSiege', 'affecterLeSiegeMJ']);
+    expect([...verbes].sort()).toEqual(['affecterLEmplacementAuSiege', 'affecterLeHerosAuSiege', 'affecterLeParticipantAuSiege', 'affecterLeSiegeMJ']);
     for (const v of verbes) expect((CLASSE_DES_ACTIONS_DU_NOYAU as Record<string, string>)[v], v).toBe('hôte');
   });
 });

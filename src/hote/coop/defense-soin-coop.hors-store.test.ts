@@ -15,12 +15,12 @@ import { testScene } from '../../scenes/test-fixture';
 import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { fenetreDeDefense } from '../../noyau/fenetreDeDefense';
 import { fenetreDuSoin } from '../../noyau/soin';
-import { etatInitialDuJeu, type BattleState, type Jeu, type NetState } from '../../noyau/etat';
+import { etatInitialDuJeu, initialNet, type BattleState, type Jeu, type NetState } from '../../noyau/etat';
 import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
-  mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
+  ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: { h: 1 }, slots: [1, 1, 0, 0], rangs: {},
 });
 

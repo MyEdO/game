@@ -16,7 +16,10 @@
  * Le refus rendu par `appliquer` est livré au rappel `refuserLIntention` de l'invité auteur.
  * Une ouverture à la fois (`heberger` avant sa session posée, `rejoindre` avant `seated`), que `quitter` achève.
  */
-import { buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, ligneDeTexte, withActingSeat, type Get } from '../../noyau/index';
+import {
+  buildDeLaCoop, fermerLeSiege, GUEST_INTENTS, initialNet, instantaneDeLaCoop, ligneDeTexte, sansParticipantDuSiege,
+  withActingSeat, type Get,
+} from '../../noyau/index';
 import { t } from '../../i18n';
 import { gesteDuVerbe, SANS_PISTE, type Geste } from '../geste';
 import { ErreurDeGeste } from '../partie';
@@ -150,8 +153,10 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
     }, DIFFUSION_MS);
   }
 
-  function presente(get: Get, seat: number, gname: string): void {
-    get().poserLeReseau({ ...get().net, seatNames: { ...get().net.seatNames, [seat]: gname }, presence: { ...get().net.presence, [seat]: 'present' } });
+  function presente(get: Get, seat: number, gname: string, nouveau = false): void {
+    const courant = get().net;
+    const net = nouveau ? sansParticipantDuSiege(courant, seat) : courant;
+    get().poserLeReseau({ ...net, seatNames: { ...net.seatNames, [seat]: gname }, presence: { ...net.presence, [seat]: 'present' } });
   }
 
   function quitter(get: Get): void {
@@ -219,8 +224,8 @@ export function creerLeSalon(ports: PortsDuSalon): Salon {
       quitter(get);
     };
     rh.onJoin = (seat, gname) => {
+      presente(get, seat, gname, true);
       host?.addGuest(rh.seatTransport(seat), seat);
-      presente(get, seat, gname);
     };
     rh.onResume = (seat, gname) => {
       graces.get(seat)?.();

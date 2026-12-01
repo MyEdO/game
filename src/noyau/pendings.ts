@@ -1692,8 +1692,12 @@ export type Cloture =
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
-  /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
-  | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
+  | {
+    verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
+    extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;
+  }
+  | { verbe: 'reprendreLeRepos'; reprise: import('./restFlow').RepriseDuRepos }
+  | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Accostage d'une séquence close par la sortie d'hôte de son Test (`seaVoyageFlow.finalizePortArrival`). */
@@ -1743,7 +1747,7 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
     | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix
-    | import('./verdictsDInterlude').CibleDeDressage | undefined;
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1751,6 +1755,9 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
+  /** CRB 021 l.203 */
+  defuntId?: string;
+  repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
   beteDInterlude?: string;

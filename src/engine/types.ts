@@ -1304,6 +1304,18 @@ export interface MentionDuPorteur {
  *  acquises. CRB 018 l.21-25 */
 export interface CasesDuNiveau { achats: number; dotations: string[] }
 
+/** CRB 021 l.203 */
+export type CauseDuDeces =
+  | { genre: 'coup'; assaillantId?: string }
+  | { genre: 'agonie' }
+  | { genre: 'hemorragie' }
+  | { genre: 'maladie'; maladieId: string }
+  | { genre: 'effet'; source?: EffectSource }
+  | { genre: 'noyade' };
+
+/** CRB 021 l.203 ; CRB 047 l.53 */
+export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
+
 export interface Combatant {
   id: string;
   /** L'id de l'entrée de roster du héros, quand son `id` n'en est pas un (un héros de save ou de scénario édité au
@@ -1568,8 +1580,8 @@ export interface Combatant {
   movement: number;
   // Destin / Résilience (LDB 17 l.9)
   fate?: number;
-  /** Rangée de Destinée en vigueur (CRB 021 l.205-224, CRB 047 l.53). */
-  destinee?: string;
+  /** CRB 021 l.203 ; CRB 047 l.53 */
+  destinee?: Destinee;
   fortune?: number;
   resilience?: number;
   resolve?: number;
@@ -1685,8 +1697,10 @@ export interface Combatant {
   /** A déjà bénéficié d'un soin de Blessures (Guérison) cette rencontre (LDB 09 l.260).
    *  Réinitialisé au début de chaque combat (lancerLeCombat). N'affecte PAS l'arrêt d'Hémorragie. */
   soinRencontreUtilise?: boolean;
-  /** Mort (résultat létal ou mort lente). Hors de combat définitif. */
+  /** Hors de combat définitif. */
   dead?: boolean;
+  /** CRB 021 l.203 */
+  deces?: CauseDuDeces;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;

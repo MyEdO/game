@@ -33,6 +33,15 @@ function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string
   if (detail?.nature === 'prixDesAlimentsSansRegion') return t('if.prixDesAlimentsRegionInconnue');
   const libelle = refLabel(cible.category, { id: cible.id });
   if (detail?.nature === 'destinee') return t('if.destineePredite', { name: detail.nom, label: libelle });
+  if (detail?.nature === 'prophetieDeDestinee') return t('instructionDestinee.prophetie', { prediction: detail.prediction });
+  if (detail?.nature === 'causeDeDestinee') {
+    const source = detail.source && refLabel(detail.source.category, { id: detail.source.id });
+    const { genre, auteur } = detail;
+    const cause = genre === 'coup' && auteur ? t('instructionDestinee.coupAuteur', { auteur })
+      : genre === 'maladie' ? t('instructionDestinee.maladie', { nom: source ?? '' })
+        : genre === 'effet' && source ? t('instructionDestinee.effetSource', { nom: source }) : t(`instructionDestinee.${genre}`);
+    return t('instructionDestinee.cause', { cause });
+  }
   if (detail?.nature === 'disciplineApprise') return t('if.disciplineApprise', { animal: detail.animal, discipline: libelle });
   if (detail?.nature === 'betePerdue') return t(detail.issue === 'perdue' ? 'if.monturePerdue' : 'if.animalMort', { animal: detail.animal });
   if (detail?.nature === 'diviniteTiree') return detail.devots.length

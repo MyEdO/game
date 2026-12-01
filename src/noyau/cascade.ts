@@ -1122,6 +1122,10 @@ function fenetrePour(same: PendingCascade | null, purpose: PendingCascade['purpo
   return f.purpose !== undefined && f.purpose === purpose ? f : null;
 }
 
+export function purposeDeLaCascadeEnCours(s: Pick<Jeu, 'pendingCascade'>): PendingCascade['purpose'] {
+  return fenetreInsertion?.purpose ?? s.pendingCascade?.purpose ?? 'affichage';
+}
+
 /**
  * LE RANG D'UNE ÉTAPE À NAÎTRE (#1852) — DÉRIVATION UNIQUE du compteur de la séquence d'accueil,
  * partagée par l'APPEND (`pushStep`, patron `pushDie`) et par tout mint qui forge son id en amont
@@ -2060,8 +2064,10 @@ export function finalizeCascade(get: Get, set: Set): PendingCascade | null {
  * `'vraisChoix'` (`attendUnVraiChoix`, #3534), `'tenues'` : la surface de CETTE étape n'est pas `'I'`
  * (`rollSeam.surfaceDesEtapes`, #5042), la loi qui a jugé l'ouverture, rejouée à chaque étape de la séquence.
  */
-export function runCascadeImmediate(get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote): CascadeStep[] | undefined {
-  const r = piloteImmediat(get, set, steps, ctx, 0, steps.length, {}); // un tableau à LUI : son compteur part de sa longueur
+export function runCascadeImmediate(
+  get: Get, set: Set, steps: CascadeStep[], ctx?: ContexteDuPilote, finSurArret?: BuiltCascadeStep,
+): CascadeStep[] | undefined {
+  const r = piloteImmediat(get, set, steps, ctx, 0, steps.length, {}, finSurArret); // un tableau à LUI : son compteur part de sa longueur
   if (!r) return undefined;
   assertBornesPortees(r.collectees);
   if (!r.clos) return undefined;
@@ -2118,13 +2124,18 @@ interface PiloteFini { steps: CascadeStep[]; seq: number; collectees: BornesDuFr
  *  ou le combat à sa reprise (`avanceUnPas`, séquence `piloteImmediat`). `bornesInitiales` : celles de
  *  la séquence qu'il prolonge, portées par toute séquence qu'il parque. `undefined` : il l'a parquée,
  *  ou le groupe est anéanti en vol. */
-function piloteImmediat(get: Get, set: Set, steps: CascadeStep[], ctx: ContexteDuPilote | undefined, depuis: number, seqInitial: number, bornesInitiales: BornesDuFragment): PiloteFini | undefined {
+function piloteImmediat(
+  get: Get, set: Set, steps: CascadeStep[], ctx: ContexteDuPilote | undefined, depuis: number, seqInitial: number,
+  bornesInitiales: BornesDuFragment, finSurArret?: BuiltCascadeStep,
+): PiloteFini | undefined {
   let cur = steps;
   let seq = seqInitial;
   let collectees: BornesDuFragment = {}; // celles des fragments collectés par les appliers
+  const purpose = ctx?.purpose ?? 'test';
   const parquee = (cursor: number, title: string): PendingCascade => ({
-    title, purpose: ctx?.purpose ?? 'test', ...fusionnerLesBornes(bornesInitiales, collectees),
-    participants: cur, seq, cursor, piloteImmediat: repriseDe(ctx),
+    title, purpose, ...fusionnerLesBornes(bornesInitiales, collectees),
+    participants: finSurArret ? [...cur, finSurArret] : cur,
+    seq: seq + (finSurArret ? 1 : 0), cursor, piloteImmediat: repriseDe(ctx),
   });
   // PARQUER, c'est OUVRIR le slot : la cascade qui le tient se suspend, comme à `startCascade` (#3892).
   const parquer = (casc: PendingCascade): void => { suspendActiveCascade(get, set); set({ pendingCascade: casc }); };
@@ -2182,7 +2193,7 @@ function piloteImmediat(get: Get, set: Set, steps: CascadeStep[], ctx: ContexteD
       jouerLHoteDOffice(get, cur[i]);
       return undefined;
     }
-    const r = commitStep(get, set, cur, i, { seq, purpose: ctx?.purpose, unwitnessed, rowSurface: ctx?.rowSurface });
+    const r = commitStep(get, set, cur, i, { seq, purpose, unwitnessed, rowSurface: ctx?.rowSurface });
     cur = r.steps;
     seq = r.seq;
     if (r.bornes) collectees = fusionnerLesBornes(collectees, r.bornes);

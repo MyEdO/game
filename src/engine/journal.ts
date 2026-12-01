@@ -2,6 +2,7 @@ import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
+import type { CauseDuDeces } from './types';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -15,6 +16,8 @@ type DetailDeDonnee =
   | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
   | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
   | { nature: 'destinee'; nom: PlayerText }
+  | { nature: 'prophetieDeDestinee'; prediction: string }
+  | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
   | { nature: 'disciplineApprise'; animal: PlayerText }
   | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
   | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };

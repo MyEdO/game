@@ -1,7 +1,7 @@
 import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
 import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
@@ -11,6 +11,7 @@ import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDIntention } from './designations';
 import type { RefusIHM } from './refusVisible';
+import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
@@ -435,6 +436,7 @@ export interface NetState {
   /** Code de room à 6 caractères (affiché/copiable par l'hôte, voyage dans les snapshots). */
   roomCode: string | null;
   seatNames: Record<number, string>;
+  participantParSiege: Partial<Record<number, IdParticipantDeCampagne>>;
   /** Vue HÔTE : sièges en cours de reconnexion (absent = connecté). */
   presence: Record<number, 'present' | 'absent'>;
   /** Vue INVITÉ : sa propre connexion (préservée à l'application des snapshots). */
@@ -450,7 +452,7 @@ export interface NetState {
   gmSeat?: number;
 }
 export const initialNet = (): NetState => ({
-  mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {},
+  mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
@@ -499,12 +501,18 @@ export interface FicheDePnjGardee {
 export interface EtatDeJeu {
   screen: Ecran;
   party: Combatant[];
+  /** CRB 021 l.203 */
+  participantsDeCampagne: ParticipantDeCampagne[];
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
   /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
+  /** CRB 021 l.203 */
+  successionDeDestinee: import('./successionDeDestinee').EtatDeSuccessionDeDestinee;
+  /** CRB 021 l.203 */
+  dossiersDeDestinee: Record<string, import('./instructionDeDestinee').DossierDeDestinee>;
   /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) : son meilleur Homme de main vivant lui succède (`patronsTombes`, `transitionDuJeu.ts`) ;
    *  `null` : le patron mort garde ses Hommes de main. LDB 75 l.11 ; MyEdO/game#5276 */
@@ -795,14 +803,10 @@ export interface EtatDeJeu {
    *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
   preemptAiming: string | null;
   /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
-  pendingFateSave: ({ heroId: string;
-    /** L'auteur du coup direct, dont se lisent les Cibles de l'Animosité acquise si le héros dépense le Destin
-     *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15). */
-    foeId?: string } & (
-    /** Le coup létal : `avantLeCoup`, le porteur tel qu'avant le coup, que « Comment ça a pu rater ? » restaure
-     *  (LDB 17 l.32). */
-    | { source: 'hit'; avantLeCoup: Combatant }
-    | { source: 'slow' })) | null;
+  pendingFateSave: ({ heroId: string } & (
+    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' }> }
+  )) | null;
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
   /** VOL TERRESTRE en cours (#327) : le combat courant est né d'une péripétie dangereuse terrestre —
@@ -947,9 +951,12 @@ export function etatInitialDuJeu(): EtatDeJeu {
     marchandagesDeBillet: {},
     travelRecap: null,
     party: [],
+    participantsDeCampagne: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
+    successionDeDestinee: { titulaireParHeros: {}, droits: [] },
+    dossiersDeDestinee: {},
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,

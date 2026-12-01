@@ -37,6 +37,7 @@ import { TABLES as combatFlow } from './combatFlow';
 import { TABLES as seaActivities } from './seaActivities';
 import { TABLES as activityWorldRolls } from './activityWorldRolls';
 import { TABLES as interludeFlow } from './interludeFlow';
+import { TABLES as instructionDeDestinee } from './instructionDeDestinee';
 import { TABLES as portFlow } from './portFlow';
 import { TABLES as landMarketFlow } from './landMarketFlow';
 import { TABLES as innFlow } from './innFlow';
@@ -82,9 +83,9 @@ function assembler() {
     combatManeuvers.appliers, encounterPsychFlow.appliers, tavernFlow.appliers, pursuitFlow.appliers, combatEffects.appliers,
     corruptionFlow.appliers, shipwreck.appliers, roundHooks.appliers, turnHooks.appliers, combatFlow.appliers,
     seaActivities.appliers, activityWorldRolls.appliers, interludeFlow.appliers, portFlow.appliers, landMarketFlow.appliers,
-    innFlow.appliers, trainDeVie.appliers, sites.appliers);
+    innFlow.appliers, trainDeVie.appliers, sites.appliers, instructionDeDestinee.appliers);
   const clotures = disjointes('clotures', combatEffects.clotures, combatFlow.clotures, conversation.clotures, horloge.clotures,
-    interactionsDExploration.clotures, issueDeCombat.clotures, medicFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
+    interactionsDExploration.clotures, interludeFlow.clotures, issueDeCombat.clotures, medicFlow.clotures, restFlow.clotures, seaVoyageFlow.clotures, testsDeScene.clotures) satisfies { readonly [K in Cloture['verbe']]: ClotureApplier<K> };
   const generateursDEtal = disjointes('generateursDEtal', portFlow.generateursDEtal, landMarketFlow.generateursDEtal) satisfies TablesDuJeu['generateursDEtal'];
   return {
     appliers,

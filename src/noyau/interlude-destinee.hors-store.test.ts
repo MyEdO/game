@@ -10,7 +10,10 @@ import { deFixe } from '../engine/dice.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
 import { demandesDeDes, type GameOp } from '../engine/ops';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ENTREES_DU_BANC, ouvrirLeBanc } from './banc.testkit';
+import { etatInitialDuJeu, initialNet } from './etat';
+import { ficheDuPorteur } from './ficheDuPorteur';
+import { creerPartie } from './partie';
 import { tableStepDef } from './cascade';
 import { avanceEtapeCascade, draineEtapes, type PoseDe } from './cascade.testkit';
 import { poseSansEffet } from './interlude.testkit';
@@ -18,7 +21,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 
 const TALENT = 'destinee-5e';
 const TABLE = 'tableau-des-destinees-5e';
-const PRECEDENTE = 'destinee-5e-01';
+const PRECEDENTE = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
 const NOUVELLE = 'destinee-5e-98';
 
 const poserLeDe: PoseDe = (e) => e.kind === 'evenementDInterlude' ? 52 : poseSansEffet(e);
@@ -40,6 +43,60 @@ function bancDeLaPredictrice(brass: number, avecDestinee = false) {
   }
   return { banc, courant, hero: () => banc.getState().party[0], bourse: () => toBrass(bourseOf(banc.getState().party[0])) };
 }
+
+describe('Destinée (CRB 021 l.203)', () => {
+  it('le propriétaire propose, le monde refuse ou approuve et le texte reste stable jusqu’à sa décision', () => {
+    const heros = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
+    const partie = creerPartie({
+      ...etatInitialDuJeu(),
+      party: [heros],
+      net: { ...initialNet(), mode: 'hote', ownership: { h: 1 }, gmSeat: 2, seatNames: { 0: 'Hôte', 1: 'Joueur', 2: 'Monde' } },
+    }, ENTREES_DU_BANC);
+    try {
+      const proposer = (destinee: string, siege: number) => partie.envoyer({ type: 'ecrireLHistorique', args: ['h', { destinee }], siege });
+      const decider = (texte: string, accord: boolean, siege: number) => partie.envoyer({ type: 'fixerLaDestinee', args: ['h', texte, accord], siege });
+      const prediction = () => partie.etat().party[0].destinee;
+
+      expect(proposer('La cloche sonnera.', 2).issue).toBe('refusee');
+      expect(prediction()).toBeUndefined();
+      proposer('   ', 1);
+      expect(prediction()).toBeUndefined();
+      proposer('  La cloche sonnera.  ', 1);
+      expect(prediction()).toEqual({ nature: 'proposee', texte: 'La cloche sonnera.' });
+      proposer('Le fleuve débordera.', 1);
+      expect(prediction()).toEqual({ nature: 'proposee', texte: 'La cloche sonnera.' });
+      expect(decider('La cloche sonnera.', true, 1).issue).toBe('refusee');
+      expect(prediction()?.nature).toBe('proposee');
+      const ancienAccord = ficheDuPorteur(partie.etat(), 'h')?.destinee?.decision?.accepter.geste;
+      expect(ancienAccord?.args).toEqual(['h', 'La cloche sonnera.', true]);
+
+      decider('La cloche sonnera.', false, 2);
+      expect(prediction()).toBeUndefined();
+      proposer('Le fleuve débordera.', 1);
+      const texteAttendu = ancienAccord?.args[1];
+      if (typeof texteAttendu !== 'string') throw new Error('Un accord doit porter le texte de la prédiction affichée.');
+      expect(decider(texteAttendu, true, 2).refus).toContain('reprenez-le');
+      expect(prediction()).toEqual({ nature: 'proposee', texte: 'Le fleuve débordera.' });
+      decider('  Le fleuve de\u0301bordera. ', true, 2);
+      expect(prediction()).toEqual({ nature: 'convenue', texte: 'Le fleuve débordera.' });
+      proposer('La cloche sonnera.', 1);
+      expect(prediction()).toEqual({ nature: 'convenue', texte: 'Le fleuve débordera.' });
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('en solo, la proposition et son accord traversent séparément la sauvegarde', () => {
+    const h = combattantDeTest({ id: 'h', kind: 'heros', progression: '5e', talents: [{ talentId: TALENT, times: 1 }] });
+    const banc = ouvrirLeBanc({ etat: { party: [h] } });
+    banc.actions.ecrireLHistorique('h', { destinee: PRECEDENTE.texte });
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(banc.getState().party[0].destinee).toEqual({ ...PRECEDENTE, nature: 'proposee' });
+    banc.actions.fixerLaDestinee('h', PRECEDENTE.texte, true);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    expect(banc.getState().party[0].destinee).toEqual(PRECEDENTE);
+  });
+});
 
 describe('Soothsayer (CRB 047 l.53)', () => {
   it('un héros qui refuse garde sa bourse et son talent inchangés', () => {
@@ -76,7 +133,7 @@ describe('Soothsayer (CRB 047 l.53)', () => {
     avanceEtapeCascade(banc.getState, poserLeDe, () => 'oui');
     const etape = courant();
     expect(etape).toMatchObject({ kind: 'operationsDe', actorId: 'h', table: { tableId: TABLE } });
-    expect(hero().destinee).toBe(PRECEDENTE);
+    expect(hero().destinee).toEqual(PRECEDENTE);
 
     const prediction = findEffectTableById(TABLE).entries.find((r) => r.id === NOUVELLE)?.desc;
     expect(prediction).toBeTruthy();
@@ -85,18 +142,18 @@ describe('Soothsayer (CRB 047 l.53)', () => {
       table: { result: { id: NOUVELLE, roll: 100, lines: [prediction] } },
       stake: { key: { entryCategory: 'effectTableRows', entryId: NOUVELLE } },
     });
-    expect(hero().destinee).toBe(PRECEDENTE);
+    expect(hero().destinee).toEqual(PRECEDENTE);
     banc.actions.jetValider('cascade');
     draineEtapes(banc.getState, 20, poserLeDe);
     expect(bourse()).toBe(12);
     expect(hero().talents?.map((t) => t.talentId)).toEqual([TALENT]);
-    expect(hero().destinee).toBe(NOUVELLE);
+    expect(hero().destinee).toEqual({ nature: 'table', rangee: NOUVELLE });
     expect(banc.getState().journal).toContainEqual(expect.objectContaining({
       sorte: 'donnee', cible: { category: 'effectTableRows', id: NOUVELLE }, detail: { nature: 'destinee', nom: 'Héros de test' },
     }));
 
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    expect(hero().destinee).toBe(NOUVELLE);
+    expect(hero().destinee).toEqual({ nature: 'table', rangee: NOUVELLE });
   });
 });
 

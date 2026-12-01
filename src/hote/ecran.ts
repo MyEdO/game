@@ -1369,6 +1369,7 @@ const SECTIONS_DU_STATBLOC = {
   mutations: 'ecran.statbloc.mutations',
   competences: 'ecran.statbloc.competences',
   talents: 'ecran.statbloc.talents',
+  destinee: 'ecran.statbloc.destinee',
   sorts: 'ecran.statbloc.sorts',
   prieres: 'ecran.statbloc.prieres',
   possessions: 'ecran.statbloc.possessions',
@@ -1384,7 +1385,7 @@ const entrees = (id: string, liste: readonly EntreeDeLaFiche[]): Puce[] => liste
  *  Augmentations au détail, par nom ; ses Talents et leur niveau ; ses sorts ; ses prières ; chacune de ses
  *  possessions en bouton qui la nomme, les équipées d'abord : il la choisit (`ouverte.objet`) ; la choisie, pressée,
  *  se laisse ; puis ses mentions, une puce par nature. Le premier paragraphe d'une description au détail. */
-function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, (Puce | Bouton | Entite)[]> {
+function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<keyof typeof SECTIONS_DU_STATBLOC, Element[]> {
   const carac = new Map(f.caracteristiques.map((c) => [c.cle, c]));
   return {
     attaques: f.armes.map((a, i) => ({
@@ -1406,6 +1407,7 @@ function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<key
       })
       .sort((a, b) => a.libelle.localeCompare(b.libelle, 'fr')),
     talents: f.talents.map((x, i) => terme(puce(`talent/${i}`, x.libelle, nombre(x.fois), resume(x.desc)), x)),
+    destinee: elementsDeLaDestinee(f.destinee),
     sorts: entrees('sort', f.sorts),
     prieres: entrees('priere', f.prieres),
     possessions: [
@@ -1419,6 +1421,26 @@ function sectionsDeLaFiche(f: FicheDuPorteur, ouverte: FicheOuverte): Record<key
       ...f.mentions.map((m) => puce(`mention/${m.nature}`, m.titre, m.mentions.map((x) => (x.nombre > 1 ? t('ecran.fiche.possession', { libelle: x.libelle, nombre: x.nombre }) : x.libelle)).join(', '))),
     ],
   };
+}
+
+function elementsDeLaDestinee(destinee: FicheDuPorteur['destinee']): Element[] {
+  if (!destinee) return [];
+  const { prediction, proposer, decision } = destinee;
+  return [
+    ...(prediction ? [puce('destinee/statut', t(`ecran.destinee.${prediction.nature}`), null)] : []),
+    ...(prediction?.ligne ? boutonDuRenvoi(prediction.ligne) : []),
+    ...(prediction?.texte ? [ligne('destinee/prediction', prediction.texte)] : []),
+    ...(proposer ? [formulaireDuNoyau('destinee/proposer', t('ecran.destinee.proposer'), proposer, [{
+      type: 'saisieObjet', id: 'historique', nom: 'patch', libelle: t('ecran.destinee.texte'), ton: 'neutre', optionnel: false,
+      champs: [{
+        type: 'saisieMultiligne', id: 'destinee/saisie', nom: 'destinee', libelle: t('ecran.destinee.texte'),
+        valeur: '', ton: 'neutre', optionnel: false,
+      }],
+    }])] : []),
+    ...(decision ? (['accepter', 'refuser'] as const).map((sens) => boutonDuNoyau(
+      `destinee/${sens}`, { ...decision[sens], libelle: t(`ecran.destinee.${sens}`) },
+    )) : []),
+  ];
 }
 
 /** Un geste du noyau (`GesteDuNoyau`) en bouton, pressé quand il dit l'état courant, refusé avec sa raison. */

@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest';
+import { createHero } from '../engine/character';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
+import { ouvrirLeBanc } from './banc.testkit';
+import { deuxCompagnies } from './compagnies.testkit';
+import { placeDuHeros } from './compagnies';
+import { engage } from './creation/engagement.testkit';
+import { initialNet } from './etat';
+import { ecrireActeur } from './monde/combatants';
+import { withActingSeat } from './netOwnership';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { lireSave, type SaveGame } from './persistance/save';
+
+/** CRB 021 l.203 */
+describe('succession de Destinée', () => {
+  it('un recruté reçoit le point une fois et garde son Destin courant en édition', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    actions.recruterLeHeros(engage('temoin'));
+    actions.lancerLaScene(testScene());
+    const temoin = getState().party[0];
+    const droit = { participantId: 0, defuntId: 'defunt' };
+    banc.setState({ successionDeDestinee: { titulaireParHeros: { temoin: 0, defunt: 0 }, droits: [droit] } });
+
+    actions.recruterLeHeros(engage('successeur'));
+    expect(getState().party[1]).toMatchObject({ fate: (temoin.fate ?? 0) + 1, fortune: temoin.fortune });
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+
+    banc.setState((s) => ecrireActeur(s, 'successeur', (h) => ({ ...h, fate: 0 })));
+    actions.remplacerLeHeros('successeur', engage('successeur', 'Héros édité'));
+    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: 0, label: 'Héros édité' });
+    actions.recruterLeHeros(engage('suivant'));
+    expect(getState().party[2].fate).toBe(temoin.fate);
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+  });
+
+  it('la réserve garde le droit ouvert jusqu’au premier engagement, même après chargement', () => {
+    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1 } });
+    const { actions, getState } = banc;
+    deuxCompagnies(getState);
+    actions.recruterLeHeros(engage('temoin'));
+    actions.lancerLaScene(testScene());
+    const droit = { participantId: 0, defuntId: 'defunt' };
+    banc.setState({ successionDeDestinee: { titulaireParHeros: { temoin: 0, defunt: 0 }, droits: [droit] } });
+
+    actions.recruterLeHeros(engage('reserviste'));
+    const avant = placeDuHeros(getState(), 'reserviste')!.heros;
+    expect(avant.fate).toBe(getState().party[0].fate);
+    expect(getState().successionDeDestinee.droits).toEqual([droit]);
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.setState({ tailleDuGroupe: 1 });
+    actions.mettreEnReserve('temoin');
+    actions.engagerLeHeros('reserviste');
+    const attribue = (avant.fate ?? 0) + 1;
+    expect(getState().party[0]).toMatchObject({ id: 'reserviste', fate: attribue });
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'reserviste' }]);
+
+    actions.mettreEnReserve('reserviste');
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.setState({ tailleDuGroupe: 1 });
+    actions.engagerLeHeros('reserviste');
+    expect(getState().party[0]).toMatchObject({ id: 'reserviste', fate: attribue });
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'reserviste' }]);
+  });
+
+  it('un nouvel invité homonyme puis le participant rattaché au même siège reçoivent leurs propres droits', () => {
+    const droit = { participantId: 1, defuntId: 'defunt' };
+    const banc = ouvrirLeBanc({ etat: {
+      net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 2: 'Anna' }, slots: [0, 2, 2] },
+      participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
+      successionDeDestinee: { titulaireParHeros: { defunt: 1 }, droits: [droit] },
+    } });
+    const { actions, getState } = banc;
+    actions.lancerLaScene(testScene());
+    actions.recruterLeHeros(engage('hote'));
+    const fate = getState().party[0].fate;
+    expect(getState().successionDeDestinee.titulaireParHeros).toEqual({ defunt: 1, hote: 0 });
+
+    withActingSeat(2, () => actions.recruterLeHeros(engage('autre')));
+    expect(getState().party[1]).toMatchObject({ id: 'autre', fate });
+    expect(getState().successionDeDestinee.titulaireParHeros).toEqual({ defunt: 1, hote: 0, autre: 2 });
+    expect(getState().successionDeDestinee.droits).toEqual([droit]);
+
+    actions.affecterLeParticipantAuSiege(1, 2);
+    withActingSeat(2, () => actions.recruterLeHeros(engage('successeur')));
+    expect(getState().party[2]).toMatchObject({ id: 'successeur', fate: (fate ?? 0) + 1 });
+    expect(getState().successionDeDestinee.titulaireParHeros).toEqual({ defunt: 1, hote: 0, autre: 2, successeur: 1 });
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+  });
+
+  it('le lancement attribue le héros préparé au siège de jeu et laisse la réserve hors succession', () => {
+    const droit = { participantId: 1, defuntId: 'defunt' };
+    const banc = ouvrirLeBanc({ etat: {
+      tailleDuGroupe: 1,
+      net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' }, slots: [0] },
+      participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
+      successionDeDestinee: { titulaireParHeros: { defunt: 1 }, droits: [droit] },
+    } });
+    const { actions, getState } = banc;
+    deuxCompagnies(getState);
+    actions.affecterLeParticipantAuSiege(1, 1);
+    actions.recruterLeHeros(engage('prepare'));
+    actions.recruterLeHeros(engage('reserviste'));
+    const fate = getState().party[0].fate ?? 0;
+    expect(getState().successionDeDestinee).toEqual({ titulaireParHeros: { defunt: 1 }, droits: [droit] });
+    expect(placeDuHeros(getState(), 'reserviste')).toMatchObject({ ou: 'reserve' });
+
+    actions.affecterLeHerosAuSiege('prepare', 1);
+    actions.lancerLaScene(testScene());
+    expect(getState().party[0]).toMatchObject({ id: 'prepare', fate: fate + 1 });
+    expect(getState().successionDeDestinee).toEqual({
+      titulaireParHeros: { defunt: 1, prepare: 1 }, droits: [{ ...droit, successeurId: 'prepare' }],
+    });
+    expect(placeDuHeros(getState(), 'reserviste')).toMatchObject({ ou: 'reserve', heros: { fate } });
+  });
+
+  it('le participant local conserve son droit en hébergeant avant l’entrée du successeur', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    actions.recruterLeHeros(engage('temoin'));
+    actions.lancerLaScene(testScene());
+    const fate = getState().party[0].fate ?? 0;
+    const droit = { participantId: 0, defuntId: 'defunt' };
+    banc.setState({ successionDeDestinee: { titulaireParHeros: { temoin: 0, defunt: 0 }, droits: [droit] } });
+    actions.poserLeReseau({ ...initialNet(), mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte' } });
+
+    actions.recruterLeHeros(engage('successeur'));
+    expect(getState().party[1]).toMatchObject({ id: 'successeur', fate: fate + 1 });
+    expect(getState().successionDeDestinee.titulaireParHeros.successeur).toBe(0);
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+  });
+
+  it('le retour du roster reprend le Destin dépensé et la prophétie après renvoi ou remplacement', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    actions.lancerLaScene(testScene());
+    const droit = { participantId: 0, defuntId: 'defunt' };
+    banc.setState({ successionDeDestinee: { titulaireParHeros: { defunt: 0 }, droits: [droit] } });
+    actions.recruterLeHeros(engage('successeur'));
+    const destinee = { nature: 'convenue', texte: 'Lors de la dernière veille.' } as const;
+    banc.setState((s) => ecrireActeur(s, 'successeur', (h) => ({ ...h, fate: 0, destinee })));
+
+    actions.renvoyerLeHeros('successeur');
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.setState({ tailleDuGroupe: 4 });
+    actions.recruterLeHeros(engage('successeur', 'Nom changé'));
+    expect(getState().party[0]).toMatchObject({ id: 'successeur', label: 'Nom changé', fate: 0, destinee });
+
+    actions.remplacerLeHeros('successeur', engage('autre', 'Nom changé'));
+    expect(getState().party[0].destinee).toBe(undefined);
+    actions.remplacerLeHeros('autre', engage('successeur'));
+    expect(getState().party[0]).toMatchObject({ id: 'successeur', fate: 0, destinee });
+    expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'successeur' }]);
+  });
+
+  it('un décès réel interdit l’édition et le retour depuis le roster', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    actions.lancerLaScene(testScene());
+    actions.recruterLeHeros(engage('defunt'));
+    banc.setState((s) => ecrireActeur(s, 'defunt', (h) => ({ ...h, dead: true, deces: { genre: 'noyade' } })));
+    actions.remplacerLeHeros('defunt', engage('defunt'));
+    expect(getState().party[0]).toMatchObject({ id: 'defunt', dead: true });
+
+    actions.remplacerLeHeros('defunt', engage('vivant'));
+    expect(getState().party[0].id).toBe('vivant');
+    chargerSurLeBanc(banc, sauverLeBanc(banc));
+    banc.setState({ tailleDuGroupe: 4 });
+    actions.recruterLeHeros(engage('defunt'));
+    expect(getState().party.map(({ id }) => id)).toEqual(['vivant']);
+    expect(getState().successionDeDestinee.retires?.defunt).toEqual({ decede: true });
+  });
+
+  it('la lecture d’une save exige un droit unique et les titulaires de la même campagne', () => {
+    const banc = ouvrirLeBanc({ etat: { participantsDeCampagne: [{ id: 1, nom: 'Anna' }] } });
+    const base = JSON.parse(sauverLeBanc(banc)) as SaveGame;
+    const droit = { participantId: 1, defuntId: 'defunt', successeurId: 'successeur' };
+    const titulaires = { defunt: 1, successeur: 1, local: 0 };
+    const succession = { titulaireParHeros: titulaires, droits: [droit] };
+    const lire = (valeur: unknown) => lireSave(JSON.stringify({
+      ...base, data: { ...base.data, successionDeDestinee: valeur },
+    }), null, banc.getState().catalogue);
+    expect(lire(succession)).toMatchObject({ data: { successionDeDestinee: succession } });
+    for (const invalide of [
+      null,
+      { ...succession, extra: true },
+      { ...succession, titulaireParHeros: { ...titulaires, inconnu: 2 } },
+      { ...succession, droits: [droit, droit] },
+      { ...succession, droits: [{ ...droit, participantId: 0 }] },
+      { ...succession, droits: [{ ...droit, defuntId: 'absent' }] },
+      { ...succession, droits: [{ ...droit, successeurId: 'local' }] },
+      { ...succession, droits: [{ ...droit, successeurId: 'defunt' }] },
+      { ...succession, retires: { successeur: { fate: -1 } } },
+      { ...succession, retires: { defunt: { fate: 1 } } },
+      { ...succession, retires: { defunt: { decede: true, fate: 1 } } },
+    ]) {
+      expect(lire(invalide)).toBe('autreFormat');
+    }
+  });
+
+  it('le groupe imposé cumule les droits du seul participant puis un remplacement neuf peut succéder', () => {
+    const banc = ouvrirLeBanc();
+    const { actions, getState } = banc;
+    const groupe = [1, 2].map((seed) => createHero({
+      idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Héros ${seed}`, seed,
+    }));
+    const [premier, second] = groupe;
+    const autresDroits = { participantId: 1, defuntId: 'etranger' };
+    const droits = [{ participantId: 0, defuntId: 'defuntA' }, { participantId: 0, defuntId: 'defuntB' }, autresDroits];
+    const titulaires = { defuntA: 0, defuntB: 0, etranger: 1 };
+    banc.setState({
+      participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
+      successionDeDestinee: { titulaireParHeros: titulaires, droits },
+    });
+
+    actions.fixerLeGroupe(groupe);
+    expect(getState().party.map((h) => h.fate)).toEqual([premier.fate, second.fate]);
+    expect(getState().successionDeDestinee.droits).toEqual(droits);
+    actions.lancerLaScene(testScene());
+    expect(getState().party.map((h) => h.fate)).toEqual([(premier.fate ?? 0) + 2, second.fate]);
+    expect(getState().successionDeDestinee.droits).toEqual([
+      { ...droits[0], successeurId: premier.id },
+      { ...droits[1], successeurId: premier.id },
+      autresDroits,
+    ]);
+
+    const succession = getState().successionDeDestinee;
+    expect(getState().participantsDeCampagne).toEqual([{ id: 1, nom: 'Anna' }]);
+    const nouveauDroit = { participantId: 0, defuntId: 'defuntC' };
+    banc.setState({ successionDeDestinee: {
+      titulaireParHeros: { ...succession.titulaireParHeros, defuntC: 0 },
+      droits: [...succession.droits, nouveauDroit],
+    } });
+    actions.remplacerLeHeros(second.id, engage('remplacement'));
+    expect(getState().party[1].id).toBe('remplacement');
+    expect(getState().successionDeDestinee.droits).toEqual([...succession.droits, { ...nouveauDroit, successeurId: 'remplacement' }]);
+  });
+});

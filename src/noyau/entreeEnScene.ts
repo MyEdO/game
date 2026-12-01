@@ -17,6 +17,7 @@ import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
 import { suspendActiveCascade, dropSceneEntrySteps } from './cascade';
 import * as partyFlow from './partyFlow';
+import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
 import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
@@ -47,18 +48,24 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const start = scene.entities.find((e) => e.kind === 'heroStart');
       const pos = startOf(scene) ?? findFreeTile(scene);
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
-      // conserve QUE l'écran, le groupe (posé par `fixerLeGroupe`), sa taille engagée (`tailleDuGroupe`), le format du contenu (`formatDuContenu`), la succession d'un patron (`successionDuPatron`) et ses compagnies, les compteurs de la partie (ids du monde
-      // `prochainId`, #2907 ; `lignesAuJournal` et `combatsOuverts`, #3009) et la SESSION COOP (net : héberger une partie
-      // PUIS la lancer ne doit pas dissoudre le salon — Jalon 7). L'interface se remet chez son hôte, à
-      // l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
-      const { screen, party, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe, net, prochainId, lignesAuJournal, combatsOuverts } = get();
+      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies, les réglages du projet,
+      // les registres de participants et de Destinée, les compteurs du monde et la session coop.
+      // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
+      const s = get();
+      const {
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe,
+        dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts,
+      } = s;
+      const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
       const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const neuf = etatInitialDuJeu();
       set({
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
-        screen, party, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe, net, prochainId, combatsOuverts,
+        ...groupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe,
+        dossiersDeDestinee, prochainId, combatsOuverts,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),
         mode: 'exploration',

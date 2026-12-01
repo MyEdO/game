@@ -67,13 +67,13 @@ import { applyForcedMarch } from '../engine/travel';
 import { startCascade, runCascadeImmediate } from './cascade';
 import { nightBands, bandeDeNuit, nightRowId, genuineExposureFail, nextExposureWave, exposureWaveBand } from './nightBands';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
-import { monoStep, choiceStep, pousseSi } from './rollSeam';
+import { monoStep, choiceStep, displayStep, pousseSi } from './rollSeam';
 import { porteursABord, type PorteurABord } from './shipCrew';
 import { appliquerContagion, bandesDeContagion, type ContagionSpec } from './contagion';
 import { calculerLesTestsDExposition, incubationPendantLeVoyage } from './expositionAMaladie';
 import { WORLD_STEP_OWNER } from './pendings';
 import { type BuiltCascadeStep } from './stepBrand';
-import type { CascadeStepMeta } from './pendings';
+import type { CascadeStep, CascadeStepMeta, Cloture } from './pendings';
 import { isRation, feedFromMeal, applyFaimTest, applySoifTest } from '../engine/provisions';
 import { toBrass, fromBrass, priceToMoney, toMoney, type Money } from '../engine/money';
 import { payFromGroup, totalDesBourses } from './bourseFlow';
@@ -83,7 +83,7 @@ import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep } from './upkeep';
 import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
-import { confierLaSuite, MAIN_RENDUE } from './combatEffects';
+import { comptePorteursDeSuite, confierLaSuite, jouerLesClotures, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { continueTravelAfterNight } from './travelFlow';
 import { activeExposureSeverity } from './combatFlow';
@@ -205,61 +205,101 @@ import { type FragmentDeTables, type PartDeTable } from './tablesPosees';
 const SKILL_RESISTANCE = (): string => refLabel('skills', { id: 'resistance' });
 const SKILL_CALME = (): string => refLabel('skills', { id: 'calme' });
 
-/**
- * LE moteur de nuit (sans modale) : avance l'horloge à l'aube (× days), entretien #T3, récupération
- * + cauchemars, contagion. Renvoie le bilan structuré ; écrit aussi le journal.
- */
+/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
+export interface RepriseDuRepos {
+  nuits: number;
+  rang: number;
+  fedDaily?: boolean;
+  bilan: NightEntry[];
+  suite: Cloture[];
+  phase: { genre: 'aube' } | { genre: 'entretien'; contagion: ContagionSpec[] } | { genre: 'tests'; etapes: BuiltCascadeStep[] };
+}
+
 export function sleepParty(
   get: Get,
   set: Set,
   days = 1,
-  opts: { fedDaily?: boolean } = {},
+  opts: { fedDaily?: boolean; suite?: Cloture[] } = {},
 ): NightEntry[] {
-  if (get().battle) return [];
-  const n = Math.max(1, Math.floor(days));
-  const rng = battleRng();
-  const entries: NightEntry[] = [];
-  const journal: EntreeDuJournal[] = [];
+  return reprendreLeRepos(get, set, {
+    nuits: Math.max(1, Math.floor(days)), rang: 0, fedDaily: opts.fedDaily,
+    bilan: [], suite: opts.suite ?? [], phase: { genre: 'aube' },
+  });
+}
 
-  // La nuit passe — chaque journée de repos se termine à l'AUBE, UNE NUIT À LA FOIS : n nuits dormies
-  // sont n RÉVEILS (`lastNightDay` posé à chaque aube atteinte, avant l'entretien de cette journée-là),
-  // donc n émissions d'`onWake`. Un séjour de 7 nuits qui n'aurait sauté qu'à l'aube finale ne
-  // réveillerait le groupe qu'une fois (Désespoir, VDM 09 l.280).
-  const from = get().gameTime;
-  const firstNight = aubeApresNuits(from, 1) - from;
-  for (let night = 0; night < n; night++) {
-    const minutes = night === 0 ? firstNight : MINUTES_PER_DAY;
-    const dormeurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
-    const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
-    get().avancerLHorloge(minutes);
-    set({ lastNightDay: dayIndex(get().gameTime) }); // nuit JOUÉE (#340) — désamorce la privation de sommeil
-    // Les Tests d'entretien de la journée (faim, soif, maladie, convalescence, dessoûlage) sont MONTÉS
-    // par la porte, comme dans la nuit interactive : ce chemin les résout d'office (`runCascadeImmediate`
-    // — branche I du seam), il ne les roule pas lui-même et ne saute aucune fenêtre qui existerait.
-    const deferred: DeferredUpkeepTest[] = [];
-    const entretien = runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (d) => deferred.push(d), onContagion: (c) => contagion.push(c) });
-    const idsDuGroupe = new Set(membresDeLaCompagnieDuGroupe(get()).map((h) => h.id));
-    for (const { actorId, entree } of entretien) {
-      entries.push({
-        actorId: actorId !== undefined && idsDuGroupe.has(actorId) ? actorId : undefined,
-        icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
+function releverLesContagions(bilan: NightEntry[], etapes: readonly CascadeStep[]): void {
+  for (const step of etapes) {
+    if (step.kind !== 'contagion') continue;
+    for (const row of step.participants ?? []) {
+      if (!row.outcome?.length) continue;
+      bilan.push({
+        actorId: row.id, icon: 'medical/infection', label: garanti(step.label, step.id, 'bande de Contraction'),
+        issue: row.outcome.map((l) => l.entree), tone: 'echec',
       });
     }
-    const steps = nightBands(deferredUpkeepSteps(get(), deferred));
-    steps.push(...bandesDeContagion(get, set, contagion));
-    const resolues = steps.length ? runCascadeImmediate(get, set, steps) : [];
-    if (!resolues) return entries;
-    for (const step of resolues) {
-      if (step.kind !== 'contagion') continue;
-      for (const row of step.participants ?? []) {
-        if (!row.outcome?.length) continue;
-        entries.push({
-          actorId: row.id, icon: 'medical/infection', label: garanti(step.label, step.id, 'bande de Contraction'),
-          issue: row.outcome.map((l) => l.entree), tone: 'echec',
-        });
+  }
+}
+
+/** LDB 18 l.296 ; MSRC 16 l.101 ; CRB 021 l.203 */
+function reprendreLeRepos(get: Get, set: Set, reprise: RepriseDuRepos): NightEntry[] {
+  const entries = [...reprise.bilan];
+  if (get().battle || get().partyWiped) return entries;
+  const n = reprise.nuits;
+  let phase = reprise.phase;
+  const confierLeRepos = (rang: number, attente: RepriseDuRepos['phase']): void =>
+    confierLaSuite(set, [{ verbe: 'reprendreLeRepos', reprise: { ...reprise, rang, bilan: entries, phase: attente } }]);
+
+  for (let rang = reprise.rang; rang < n; rang++) {
+    if (phase.genre === 'aube') {
+      const from = get().gameTime;
+      const minutes = rang === 0 ? aubeApresNuits(from, 1) - from : MINUTES_PER_DAY;
+      const dormeurs = porteursABord(get, set).filter(({ id }) => id !== WORLD_STEP_OWNER);
+      const contagion = calculerLesTestsDExposition(get, set, minutes, [dormeurs]);
+      const avant = comptePorteursDeSuite(get());
+      get().avancerLHorloge(minutes);
+      phase = { genre: 'entretien', contagion };
+      if (comptePorteursDeSuite(get()) > avant) {
+        confierLeRepos(rang, phase);
+        return entries;
       }
     }
+
+    if (phase.genre === 'entretien') {
+      const contagion = [...phase.contagion];
+      const deferred: DeferredUpkeepTest[] = [];
+      const avant = comptePorteursDeSuite(get());
+      set({ lastNightDay: dayIndex(get().gameTime) });
+      const entretien = runDailyUpkeep(get, set, {
+        fedDaily: reprise.fedDaily, onDeferTest: (d) => deferred.push(d), onContagion: (c) => contagion.push(c),
+      });
+      const idsDuGroupe = new Set(membresDeLaCompagnieDuGroupe(get()).map((h) => h.id));
+      for (const { actorId, entree } of entretien) {
+        entries.push({
+          actorId: actorId !== undefined && idsDuGroupe.has(actorId) ? actorId : undefined,
+          icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
+        });
+      }
+      phase = { genre: 'tests', etapes: [...nightBands(deferredUpkeepSteps(get(), deferred)), ...bandesDeContagion(get, set, contagion)] };
+      if (comptePorteursDeSuite(get()) > avant) {
+        confierLeRepos(rang, phase);
+        return entries;
+      }
+    }
+
+    if (phase.etapes.length) {
+      const finSurArret = displayStep({
+        id: `suite-repos-${rang}`, kind: 'suiteDuRepos', label: t('rf.nuit'), worldOwner: true,
+        meta: { repriseDuRepos: { ...reprise, rang: rang + 1, bilan: entries, phase: { genre: 'aube' } } },
+      });
+      const resolues = runCascadeImmediate(get, set, phase.etapes, undefined, finSurArret);
+      if (!resolues) return entries;
+      releverLesContagions(entries, resolues);
+    }
+    phase = { genre: 'aube' };
   }
+
+  const rng = battleRng();
+  const journal: EntreeDuJournal[] = [];
 
   offrirLeTrainDeVie(get, set); // LDB 08 l.97-99 : offert à son siège, jamais tranché d'office
   // Récupération + cauchemars, héros par héros puis bête par bête (jets structurés pour le bilan). LDB 18 l.296 ; #4804
@@ -290,6 +330,7 @@ export function sleepParty(
   set(touchActors(get()));
   get().ecrireAuJournal([ligneDeTexte(title), ...journal]);
   bus.emit(EVT.SCENE_DIRTY);
+  jouerLesClotures(get, set, reprise.suite);
   return entries;
 }
 
@@ -426,27 +467,36 @@ export function deferredUpkeepSteps(s: Jeu, deferred: DeferredUpkeepTest[], star
  * après le repos.
  */
 export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fedDaily?: boolean; extraContagion?: ContagionSpec[] } = {}): { steps: BuiltCascadeStep[]; slept: { from: number; to: number } } {
-  const log: EntreeDuJournal[] = [];
   const from = get().gameTime;
-  // La nuit passe — une journée de repos se termine à l'AUBE.
+  const contagion = passerALaubeDeLaNuitReglee(get, set, p);
+  const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, contagion, opts.extraContagion ?? [], opts.fedDaily);
+  const steps = construireLesEtapesDeLaNuitReglee(get, set, p, entretien);
+  return { steps, slept: { from, to: get().gameTime } };
+}
+
+export type RepriseDeLaNuitReglee =
+  | { phase: 'entretien'; contagion: ContagionSpec[] }
+  | { phase: 'etapes'; entretien: BuiltCascadeStep[] };
+
+function passerALaubeDeLaNuitReglee(get: Get, set: Set, p: PendingRest): ContagionSpec[] {
+  const from = get().gameTime;
   const minutes = aubeApresNuits(from, 1) - from;
   const contagion = calculerLesTestsDExposition(
     get, set, minutes, groupesDeLaNuit(get, set, p), p.travelHalt ? incubationPendantLeVoyage(get) : undefined,
   );
   get().avancerLHorloge(minutes);
-  set({ lastNightDay: dayIndex(get().gameTime) }); // nuit JOUÉE (#340) — désamorce la privation de sommeil
-  // Entretien quotidien (#T3) — la partie SANS jet est eager (rations consommées, jours décomptés) ;
-  // TOUT Test de Résistance (Faim LDB 18 l.342, maladie l.110/135/162, convalescence LDB 18 l.202) est DIFFÉRÉ en
-  // étape influençable (sinon il serait pré-résolu dans le journal AVANT que le joueur n'agisse).
-  const deferred: DeferredUpkeepTest[] = [];
-  // `runDailyUpkeep` journalise ses propres lignes (#216) : `log` ne porte que ce qui suit l'entretien.
-  runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
-  // `party` lu APRÈS l'entretien : `runDailyUpkeep` a pu débiter les gages (`tickCampaignVesselWeek` → clone
-  // `withBourseMoney` du/des héros ponctionnés) — toute la suite (mutations eager de récupération/
-  // cauchemars, `expireOnRespite`) doit opérer sur ces réfs à jour, pas sur celles PÉRIMÉES
-  // d'avant l'entretien (sinon perdues au `set({party:[...get().party]})` de clôture, l.551).
-  const party = get().party;
+  return contagion;
+}
 
+/** LDB 18 l.202, l.342 ; LDB 20 l.110, l.135, l.162 */
+function effectuerLEntretienDeLaNuitReglee(
+  get: Get, set: Set, p: PendingRest, exposition: readonly ContagionSpec[], extraContagion: readonly ContagionSpec[], fedDaily?: boolean,
+): BuiltCascadeStep[] {
+  set({ lastNightDay: dayIndex(get().gameTime) });
+  const contagion = [...exposition];
+  const deferred: DeferredUpkeepTest[] = [];
+  runDailyUpkeep(get, set, { fedDaily, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
+  const party = get().party;
   const steps: BuiltCascadeStep[] = [];
   // MARCHE FORCÉE de la journée de voyage (LDB 51 l.195) : un jet par héros — la chaîne ouvre la cascade.
   for (const id of p.travelMarch ?? []) {
@@ -461,8 +511,16 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
   steps.push(...deferredUpkeepSteps(get(), deferred, steps.length));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
-  steps.push(...bandesDeContagion(get, set, [...contagion, ...(opts.extraContagion ?? [])]));
-  steps.push(...etapesDuTrainDeVie(get)); // LDB 08 l.97-99
+  steps.push(...bandesDeContagion(get, set, [...contagion, ...extraContagion]));
+  return steps;
+}
+
+function construireLesEtapesDeLaNuitReglee(
+  get: Get, set: Set, p: PendingRest, entretien: readonly BuiltCascadeStep[],
+): BuiltCascadeStep[] {
+  const log: EntreeDuJournal[] = [];
+  const party = get().party;
+  const steps = [...entretien, ...etapesDuTrainDeVie(get)]; // LDB 08 l.97-99
   // Campement : Exposition (intempéries) — abri de fortune (STEP) → insère les jets d'Exposition.
   const campers = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
   const severity = activeExposureSeverity(get);
@@ -512,7 +570,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   set({ party: [...get().party] });
   get().ecrireAuJournal([ligneDeTexte(t('rf.titleNight')), ...log]);
   bus.emit(EVT.SCENE_DIRTY);
-  return { steps: banded, slept: { from, to: get().gameTime } };
+  return banded;
 }
 
 /** Prix RAW de l'hébergement et du repas d'auberge (LDB 66 l.12-16) — SOURCE UNIQUE le catalogue
@@ -892,7 +950,10 @@ export const TITRE_DE_LA_NUIT = { auberge: 'rf.nightInn', maison: 'rf.nightHome'
  *  la nuit suivante. `extraContagion` (repas de la qualité à risque) ne s'applique qu'à la nuit d'ARRIVÉE (repas
  *  du soir posé une fois en amont par `dormir`).
  */
-export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[] = [], apresLesRounds?: true): void {
+export function openRestNight(
+  get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[] = [], apresLesRounds?: true,
+  reprise?: RepriseDeLaNuitReglee,
+): void {
   // Les Rounds de la nuit, joués avant elle : LDB 16 l.105.
   if (!apresLesRounds) {
     const minutes = aubeApresNuits(get().gameTime, 1) - get().gameTime;
@@ -901,7 +962,9 @@ export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: nu
       return;
     }
   }
-  const { steps } = buildNightCascade(get, set, p, { extraContagion });
+  if (reprise && checkPartyWiped(get, set)) return;
+  const steps = preparerLaNuitReglee(get, set, p, nightsLeft, extraContagion, reprise);
+  if (!steps) return;
   const remaining = nightsLeft - 1;
   // La halte de voyage (travelHalt) reprend la route à la clôture — SEULEMENT sur la DERNIÈRE nuit du
   // séjour (`remaining === 0`) : une nuit intermédiaire d'un repos multi-jours ne doit PAS re-déclencher
@@ -921,6 +984,33 @@ export function openRestNight(get: Get, set: Set, p: PendingRest, nightsLeft: nu
   } else if (p.travelHalt) {
     continueTravelAfterNight(get, set);
   }
+}
+
+/** CRB 021 l.203 */
+function preparerLaNuitReglee(
+  get: Get, set: Set, p: PendingRest, nightsLeft: number, extraContagion: ContagionSpec[], reprise?: RepriseDeLaNuitReglee,
+): BuiltCascadeStep[] | undefined {
+  const confierLaNuit = (suite: RepriseDeLaNuitReglee): void =>
+    confierLaSuite(set, [{ verbe: 'reprendreLaNuit', p, nightsLeft, extraContagion, reprise: suite }]);
+  if (!reprise) {
+    const avant = comptePorteursDeSuite(get());
+    const contagion = passerALaubeDeLaNuitReglee(get, set, p);
+    reprise = { phase: 'entretien', contagion };
+    if (comptePorteursDeSuite(get()) > avant) {
+      confierLaNuit(reprise);
+      return;
+    }
+  }
+  if (reprise.phase === 'entretien') {
+    const avant = comptePorteursDeSuite(get());
+    const entretien = effectuerLEntretienDeLaNuitReglee(get, set, p, reprise.contagion, extraContagion);
+    reprise = { phase: 'etapes', entretien };
+    if (comptePorteursDeSuite(get()) > avant) {
+      confierLaNuit(reprise);
+      return;
+    }
+  }
+  return construireLesEtapesDeLaNuitReglee(get, set, p, reprise.entretien);
 }
 
 /** Reprend le repos MULTI-JOURS (#347) à la clôture d'une nuit (`dispatchCascadeDone`, `combatSlice.ts`,
@@ -957,15 +1047,24 @@ export function creerActionsDuRepos(get: Get, set: Set) {
 export const GENRES_D_ETAPE = [
   ...EXPOSURE_BAND_KINDS, 'recuperation', 'cauchemar', 'abri-de-fortune', 'exposition-delestage', 'marche-forcee', 'faim',
   'soif', 'dessoulage', 'dessoulage-gueule-de-bois', 'convalescence-fracture', 'maladie-test-quotidien', 'maladie-gangrene',
-  'maladie-persistance', 'contagion',
+  'maladie-persistance', 'contagion', 'suiteDuRepos',
 ] as const;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   clotures: {
-    reprendreLaNuit: (get, set, { p, nightsLeft, extraContagion }) => openRestNight(get, set, p, nightsLeft, extraContagion, true),
+    reprendreLaNuit: (get, set, { p, nightsLeft, extraContagion, reprise }) => openRestNight(get, set, p, nightsLeft, extraContagion, true, reprise),
+    reprendreLeRepos: (get, set, { reprise }) => {
+      if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, reprise);
+    },
   },
   appliers: {
+    suiteDuRepos: (get, set, step, _hero, ctx) => {
+      const reprise = garanti(step.meta?.repriseDuRepos, step.id, 'suite du repos');
+      const bilan = [...reprise.bilan];
+      releverLesContagions(bilan, ctx.steps);
+      if (!checkPartyWiped(get, set)) reprendreLeRepos(get, set, { ...reprise, bilan });
+    },
     ...tableTotale(EXPOSURE_BAND_KINDS, () => appliquerLExposition),
     recuperation: bandeDeNuit((_get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
