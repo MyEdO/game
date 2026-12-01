@@ -316,14 +316,10 @@ export const statutSchema = nommerChamps(
   { tier: { label: 'échelon' }, standing: { label: 'standing' } },
 ) satisfies z.ZodType<Status>;
 
-/**
- * Rareté d'une pièce de créature récoltée (`HarvestRarity`, `src/data/index.ts`) = les paliers de
- * Disponibilité + `'Unique'`. Le 5ᵉ palier est RAW, pas une dérive : la table « COÛT DE BASE POUR
- * 1 ENC DE PIÈCES DE CRÉATURE BRUTES » imprime cinq colonnes (`ZI 13 l.286`).
- */
+/** ZI 13 l.286 */
 export const harvestRaritySchema = enumNomme({ ...LIBELLES_DE_DISPONIBILITE, unique: 'Unique' });
 
-/** Dangerosité d'une créature récoltée (`HarvestDanger`, `src/data/index.ts`). ZI 13 l.286 */
+/** ZI 13 l.298 */
 export const harvestDangerSchema = enumNomme({ inoffensive: 'Inoffensive', inquietante: 'Inquiétante', menacante: 'Menaçante', mortelle: 'Mortelle' });
 
 /**

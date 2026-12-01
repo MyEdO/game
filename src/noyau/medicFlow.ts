@@ -148,7 +148,8 @@ function fermerLOperation(get: Get, set: Set): void {
 }
 
 /** L'opération après le Round de sa passe : fermée quand le patient est mort ou absent, ou le chirurgien d'une fiche
- *  mort, Inconscient ou absent ; réussie à la cible atteinte ; sinon, sa passe suivante posée. Un patient Inconscient
+ *  mort, Inconscient ou absent ; réussie à la cible atteinte ; sinon, armée sans passe posée, sa reprise offerte par le
+ *  brouillon (`brouillonTenu`) parmi les actes immédiats. Un patient Inconscient
  *  ne ferme rien (LDB 10 l.184).
  *  - Chirurgie réussie : Blessure Critique réparée, verrous d'État « par Chirurgie » levés, Test d'infection du PATIENT
  *    (LDB 10 l.184) en ÉTAPE de cascade INFLUENÇABLE (`openContractionCascade`).
@@ -161,7 +162,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.cumDR < sg.drCible) return void set({ pendingSurgery: passeDeLOperation(get()), ...touchActors(get()) });
+  if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {

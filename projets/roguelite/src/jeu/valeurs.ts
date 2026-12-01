@@ -36,12 +36,15 @@ export const candidatsAuPalier = (palier: number): number => TAILLE_DU_GROUPE + 
 const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
   apport('chope', `${candidatsAuPalier(palier)} candidats engagés sans frais${carrieres ? `, ${carrieres}` : ''}`, String(candidatsAuPalier(palier)));
 
-/** Les actes que la sœur de Shallya vend à l'hospice, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
+/** Les actes que l'hospice vend, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
  *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
 export const TARIFS_DE_L_HOSPICE = {
   blessures: [null, 6, 3, 0], hemorragie: [null, 6, 3, 0], munition: [null, 6, 3, 0], traumatisme: [null, 20, 20, 10], chirurgie: [null, null, 60, 30],
 } as const satisfies Partial<Record<HealMode, readonly (number | null)[]>>;
 export type ActeDeLHospice = keyof typeof TARIFS_DE_L_HOSPICE;
+/** Les actes que le chirurgien pratique : l'opération, et entre deux passes l'arrêt de l'Hémorragie et le soin des
+ *  Blessures ; la sœur pratique les autres. MyEdO/game#5485 */
+export const ACTES_DU_CHIRURGIEN: readonly ActeDeLHospice[] = ['chirurgie', 'hemorragie', 'blessures'];
 /** Le prix des Larmes de Shallya de l'hospice à chaque palier ; `null` : l'hospice ne les vend pas à ce palier. */
 export const PRIX_DES_LARMES: readonly (number | null)[] = [null, null, 40, 20];
 /** Le miracle que les sœurs prient sur un héros marqué d'une séquelle. LDB 43 l.93-97 */
@@ -57,7 +60,7 @@ export const BATIMENTS: readonly Batiment[] = [
   { id: 'temple', nom: 'Hospice de Shallya', role: 'Soins, chirurgie et remèdes', paliers: [
     { cout: 0, trophees: 0, apports: [apport('lit', 'Fermée : on ne se repose qu’en chambre à l’auberge')] },
     { cout: 80, trophees: 0, apports: [apport('soin', soinsDuPalier(1), `${TARIFS_DE_L_HOSPICE.blessures[1]} CO`), apport('lit', 'les sœurs soignent les déchirures à l’hospice'), apport('fiole', 'potions et remèdes communs et limités')] },
-    { cout: 220, trophees: 1, apports: [apport('soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('soin', 'les sœurs opèrent et prient les Larmes de Shallya'), apport('fiole', 'remèdes rares')] },
+    { cout: 220, trophees: 1, apports: [apport('soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('soin', 'un chirurgien opère, les sœurs prient les Larmes de Shallya'), apport('fiole', 'remèdes rares')] },
     { cout: 450, trophees: 2, apports: [apport('soin', 'Soins gratuits ; déchirures, opérations et Larmes à moitié prix', 'gratuits'), apport('fiole', 'remèdes exotiques')] },
   ] },
   { id: 'salle', nom: 'Salle d’armes', role: 'Carrières', paliers: [
@@ -374,6 +377,9 @@ export const SEMAINE_DE_REPOS = 7;
 /** La fiche des sœurs de Shallya de l'hospice : Intelligence, Sociabilité, Guérison et Prière. Valeurs d'adaptation,
  *  MyEdO/game#5122. */
 export const SOEUR_DE_L_HOSPICE = { intelligence: 35, sociabilite: 35, guerison: 45, priere: 45 } as const;
+/** La fiche du chirurgien qui opère à l'hospice, aux paliers où il opère : Intelligence, Sociabilité et Guérison.
+ *  Valeurs d'adaptation, choix de laurent du 2026-12-01, MyEdO/game#5485. */
+export const CHIRURGIEN_DE_L_HOSPICE = { intelligence: 35, sociabilite: 35, guerison: 65 } as const;
 /** MyEdO/game#5251 */
 export const CHAMBRE_DU_RELAIS: readonly QualiteDeRepos[] = ['pietre', 'normale', 'grande'];
 export const qualiteDeLaChambre = (e: { batiments: { relais: number } }): QualiteDeRepos => CHAMBRE_DU_RELAIS[e.batiments.relais];

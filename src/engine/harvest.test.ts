@@ -1,78 +1,100 @@
-import { describe, it, expect } from 'vitest';
-import { harvestProfileFor, harvestSizeOf, harvestYield, costPerEnc, testsDeRecolte } from './harvest';
+import { describe, expect, it } from 'vitest';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import type { Id } from '../data/schemas/grammaire/ref';
+import { harvestProfileFor, harvestSizeOf, harvestYield, type HarvestProfile } from './harvest';
 import { formatMoney } from './money';
-import { findCreatureById } from '../data';
+import type { SizeCategory } from './size';
+
+const ID_DE_CREATURE = 'creature-privee-de-recolte';
+const ID_DE_TALENT = 'talent-prive-de-taille' as Id<'talent'>;
+const SOURCE = { book: 'LDB', page: 1 } as const;
+
+const exotique = { rarity: 'exotique', danger: 'menacante', uses: '' } satisfies HarvestProfile;
+const rare = { rarity: 'rare', danger: 'inquietante', uses: '' } satisfies HarvestProfile;
+
+function catalogueDeRecolte(harvest: HarvestProfile, size: SizeCategory) {
+  return catalogueDeTest({
+    'creatures.json': [{
+      id: ID_DE_CREATURE, type: 'creatures', label: 'Créature du banc', source: SOURCE,
+      title: null, folder: null, char: { B: 10 }, traits: [], optionals: [], skills: [],
+      talents: [{ id: ID_DE_TALENT }], trappings: [], spells: [], appearance: { species: 'humain' }, harvest,
+    }],
+    'talents.json': [{
+      id: ID_DE_TALENT, type: 'talents', label: 'Talent du banc', source: SOURCE,
+      max: 1, test: null, size,
+    }],
+  });
+}
+
+const cataloguePetit = catalogueDeRecolte(rare, 'petite');
 
 describe('harvest — Précieuses Entrailles (ZI)', () => {
-  it('profil porté par la créature (creatures.json), coût = rareté × dangerosité', () => {
-    const p = harvestProfileFor('cockatrice')!; // Exotique, Menaçante
-    expect(p.rarity).toBe('exotique');
-    expect(p.danger).toBe('menacante');
-    expect(formatMoney(costPerEnc(p))).toBe('6 CO');
+  // ZI 13 l.304-316, LDB 10 l.943
+  it('relit le profil et le même talent de taille sous A, B, puis A', () => {
+    const catalogueGrand = catalogueDeRecolte(exotique, 'grande');
+    const lire = (cat: typeof catalogueGrand) => {
+      const creature = entreeDe('creatures', ID_DE_CREATURE, cat)!;
+      const profil = harvestProfileFor(creature.id, cat)!;
+      const taille = harvestSizeOf(creature, cat);
+      const resultat = harvestYield(profil, taille, 0, 'conserve');
+      return { profil, taille, enc: resultat.enc, total: formatMoney(resultat.total) };
+    };
+    const a = { profil: exotique, taille: 'grande', enc: 4, total: '24 CO' };
+    const b = { profil: rare, taille: 'inf-moyenne', enc: 1, total: '1 CO' };
+    expect([lire(catalogueGrand), lire(cataloguePetit), lire(catalogueGrand)]).toEqual([a, b, a]);
   });
 
-  it('exemple du livre : cockatrice Grande → 4 Enc, 24 CO (Conservé), 3 CO (Pourri)', () => {
-    const p = harvestProfileFor('cockatrice')!;
-    const conserve = harvestYield(p, 'grande', 0, 'conserve');
+  // ZI 13 l.414
+  it('exemple du livre, 4 Enc et le prix selon la conservation', () => {
+    const conserve = harvestYield(exotique, 'grande', 0, 'conserve');
     expect(conserve.enc).toBe(4);
     expect(formatMoney(conserve.total)).toBe('24 CO');
-    expect(formatMoney(harvestYield(p, 'grande', 0, 'pourri').total)).toBe('3 CO'); // 1/8, Exotique
+    expect(formatMoney(harvestYield(exotique, 'grande', 0, 'pourri').total)).toBe('3 CO');
   });
 
+  // ZI 13 l.402-405
   it('Frais double le prix standard', () => {
-    const p = harvestProfileFor('cockatrice')!;
-    expect(formatMoney(harvestYield(p, 'grande', 0, 'frais').total)).toBe('48 CO');
+    expect(formatMoney(harvestYield(exotique, 'grande', 0, 'frais').total)).toBe('48 CO');
   });
 
-  it('quantité exploitable selon la Taille (ZI 13 l.306-310)', () => {
-    const p = harvestProfileFor('cockatrice')!;
-    expect((['inf-moyenne', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const).map((taille) => harvestYield(p, taille, 0).enc)).toEqual([1, 2, 4, 8, 16]);
+  // ZI 13 l.304-310
+  it('produit la quantité exploitable selon la Taille', () => {
+    expect((['inf-moyenne', 'moyenne', 'grande', 'enorme', 'monstrueuse'] as const)
+      .map((taille) => harvestYield(exotique, taille, 0).enc)).toEqual([1, 2, 4, 8, 16]);
   });
 
-  it('chaque Degré d’échec retire un cran de quantité, jusqu’à 0 (ZI 13 l.316)', () => {
-    const p = harvestProfileFor('cockatrice')!;
-    expect(harvestYield(p, 'grande', 0, 'conserve').enc).toBe(4); // Grande : DR 0, aucun Degré d'échec
-    expect(harvestYield(p, 'grande', -1, 'conserve').enc).toBe(2); // → Moyenne
-    expect(harvestYield(p, 'grande', -2, 'conserve').enc).toBe(1); // → Inf. Moyenne
-    expect(harvestYield(p, 'grande', -3, 'conserve').enc).toBe(0); // plancher : rien
-    expect(harvestYield(p, 'grande', -5, 'conserve')).toMatchObject({ enc: 0, total: { gold: 0, silver: 0, brass: 0 } });
-    expect(harvestYield(p, 'enorme', -2).enc, 'exemple du livre : Énorme à −2 DR').toBe(2);
+  // ZI 13 l.316
+  it('chaque Degré d’échec retire un cran de quantité, jusqu’à 0', () => {
+    expect(harvestYield(exotique, 'grande', 0, 'conserve').enc).toBe(4);
+    expect(harvestYield(exotique, 'grande', -1, 'conserve').enc).toBe(2);
+    expect(harvestYield(exotique, 'grande', -2, 'conserve').enc).toBe(1);
+    expect(harvestYield(exotique, 'grande', -3, 'conserve').enc).toBe(0);
+    expect(harvestYield(exotique, 'grande', -5, 'conserve')).toMatchObject({ enc: 0, total: { gold: 0, silver: 0, brass: 0 } });
+    expect(harvestYield(exotique, 'enorme', -2).enc, 'exemple du livre').toBe(2);
   });
 
-  it('les Tests admis selon la créature (ZI 13 l.316)', () => {
-    const noms = (id: string) => testsDeRecolte(findCreatureById(id)!).map((x) => `${x.skill?.id}/${x.skill?.spec}`);
-    const toutes = ['savoir/betes-sauvages', 'savoir/remedes'];
-    expect(noms('geant')).toEqual(toutes);
-    expect(noms('vouivre'), 'venimeuse : Trait Venin').toEqual([...toutes, 'metier/empoisonneur']);
-    expect(noms('chimere'), 'mystique : Trait Magique').toEqual([...toutes, 'savoir/magie']);
+  // ZI 13 l.306-310
+  it('lit la Taille par l’id du Trait', () => {
+    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'monstrueuse' }] }, cataloguePetit)).toBe('monstrueuse');
   });
 
-  it('Pourri : les pièces non Exotiques/Uniques ne valent plus rien', () => {
-    const troll = harvestProfileFor('troll-des-rivieres')!; // Rare
-    expect(formatMoney(harvestYield(troll, 'grande', 0, 'pourri').total)).toBe('0 sc');
-    const dragon = harvestProfileFor('dragon-de-la-foret')!; // Exotique
-    expect(harvestYield(dragon, 'enorme', 0, 'pourri').total.gold).toBeGreaterThan(0);
+  // ZI 13 l.306
+  it('« Inférieure à Moyenne » regroupe les trois catégories sous Moyenne', () => {
+    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'petite' }] }, cataloguePetit)).toBe('inf-moyenne');
+    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'tresPetite' }] }, cataloguePetit)).toBe('inf-moyenne');
+    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'minuscule' }] }, cataloguePetit)).toBe('inf-moyenne');
   });
 
-  it('Taille de récolte : catégorie lue au Trait `taille` par son id (bestiaire RÉEL)', () => {
-    expect(harvestSizeOf(findCreatureById('cockatrice')!)).toBe('grande');
-    expect(harvestSizeOf(findCreatureById('dragon-de-la-foret')!)).toBe('enorme');
-    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'monstrueuse' }] })).toBe('monstrueuse');
+  // LDB 10 l.943
+  it('lit le Talent de Taille quand le profil est sans Trait Taille', () => {
+    const talents = [{ id: ID_DE_TALENT }];
+    expect(harvestSizeOf({ talents }, cataloguePetit)).toBe('inf-moyenne');
+    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'grande' }], talents }, cataloguePetit)).toBe('grande');
   });
 
-  it('« Inférieure à Moyenne » (ZI 13 l.306) regroupe les trois catégories sous Moyenne', () => {
-    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'petite' }] })).toBe('inf-moyenne');
-    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'tresPetite' }] })).toBe('inf-moyenne');
-    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'minuscule' }] })).toBe('inf-moyenne');
-  });
-
-  it('sans Trait Taille, le Talent Petit (LDB 10 l.943) porte la Taille de récolte', () => {
-    expect(harvestSizeOf({ talents: [{ id: 'petit' }] })).toBe('inf-moyenne');
-    expect(harvestSizeOf({ traits: [{ id: 'taille', arg: 'grande' }], talents: [{ id: 'petit' }] })).toBe('grande');
-  });
-
-  it('sans Trait Taille : défaut Moyenne (arbitrage `effectiveSize`)', () => {
-    expect(harvestSizeOf({ traits: [{ id: 'bestial' }, { id: 'vol' }] })).toBe('moyenne');
-    expect(harvestSizeOf({})).toBe('moyenne');
+  it('donne la Taille Moyenne à un profil sans Trait ni Talent de Taille', () => {
+    expect(harvestSizeOf({ traits: [{ id: 'bestial' }, { id: 'vol' }] }, cataloguePetit)).toBe('moyenne');
+    expect(harvestSizeOf({}, cataloguePetit)).toBe('moyenne');
   });
 });

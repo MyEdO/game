@@ -29,6 +29,10 @@ import {
   membresDeLaCompagnieDuGroupe,
   fenetreDuJeu,
   type FlowDeScene,
+  COND,
+  hasCondition,
+  limiteDeCritiques,
+  refusDeLActeALInfirmerie,
 } from '../../../../src/noyau';
 import type { Visee } from './epreuve';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
@@ -116,12 +120,17 @@ export function viseeDuSoin(soigneur: Combatant, patient: Combatant, monde: Pick
   };
 }
 
-/** Plafond des passes d'une opération que `jouerLeSoin` joue à la suite. */
-const PLAFOND_DE_PASSES = 40;
+/** Les Blessures qu'une passe d'opération peut ôter au plus (1d10). LDB 10 l.184 */
+const DEGATS_MAX_D_UNE_PASSE = 10;
+/** Sous ce seuil de Blessures, le soigneur rend des Blessures entre deux passes : la moyenne d'une passe (1d10). Valeur
+ *  d'adaptation, #5485. */
+const SEUIL_DU_SOIN_DES_BLESSURES = 5;
 
 /** Joue le soin que l'infirmerie tient : son Test lancé puis validé ; une opération, passe après passe, chaque fenêtre
- *  qu'une passe ouvre (critique) refermée, jusqu'à son issue, ou abandonnée quand le patient n'a plus de Blessures ou au
- *  plafond des passes (`PLAFOND_DE_PASSES`). LDB 09 l.30 ; LDB 10 l.182-184 */
+ *  qu'une passe ouvre (critique) refermée, jusqu'à son issue. Entre deux passes, le soigneur arrête l'Hémorragie, rend
+ *  des Blessures au patient affaibli, et n'abandonne que si une Blessure critique de plus pouvait le tuer ; l'opération
+ *  finie, il arrête l'Hémorragie qui reste.
+ *  LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 18 l.34 ; #5485 */
 function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<PartieEnAuto, 'partie' | 'envoyer' | 'pomper' | 'jouerDansLaFenetre'>): void {
   const jouer = (choisi: (g: GesteDuJeu) => boolean) => { jouerDansLaFenetre(choisi); pomper(); };
   const duJet = (flux: string, verbe: 'lancer' | 'valider') => (g: GesteDuJeu) => g.flux === flux && verbeDeJetDe(g.verbe) === verbe;
@@ -130,23 +139,43 @@ function jouerLeSoin({ partie, envoyer, pomper, jouerDansLaFenetre }: Pick<Parti
       jouer((g) => g.fenetre === cle);
     }
   };
-  jouer(duJet('soins', 'lancer'));
-  if (partie.etat().pendingHeal) jouer(duJet('soins', 'valider'));
-  const sansBlessures = () => {
-    const s = partie.etat();
-    return (membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId)?.wounds.current ?? 0) === 0;
-  };
-  for (let n = 0; partie.etat().pendingSurgery; n++) {
+  const lancerLeSoin = () => {
+    jouer(duJet('soins', 'lancer'));
+    if (partie.etat().pendingHeal) jouer(duJet('soins', 'valider'));
     fermerLaPasse();
-    if (!partie.etat().pendingSurgery) break;
-    if (n >= PLAFOND_DE_PASSES || (n > 0 && sansBlessures())) {
+  };
+  /** Règle l'acte et le lance, s'il s'offre (`refusDeLActeALInfirmerie`). */
+  const tenter = (acte: HealMode): boolean => {
+    if (refusDeLActeALInfirmerie(partie.etat(), acte)) return false;
+    envoyer(VERBE_DE_REGLAGE, ['soins', 'mode', acte]);
+    pomper();
+    if (partie.etat().pendingHeal?.mode !== acte) return false;
+    lancerLeSoin();
+    return true;
+  };
+  const patient = () => { const s = partie.etat(); return membresDeLaCompagnieDuGroupe(s).find((c) => c.id === s.medic?.patientId); };
+  lancerLeSoin();
+  const opere = Boolean(partie.etat().medic?.surgery);
+  while (partie.etat().medic?.surgery) {
+    if (partie.etat().pendingSurgery) {
+      jouer(duJet('chirurgie', 'lancer'));
+      jouer(duJet('chirurgie', 'valider'));
+      fermerLaPasse();
+      continue;
+    }
+    const c = patient();
+    const operation = partie.etat().medic?.surgery;
+    if (!c || !operation) break;
+    if (hasCondition(c, COND.hemorragique) && tenter('hemorragie')) continue;
+    if (c.wounds.current <= SEUIL_DU_SOIN_DES_BLESSURES && tenter('blessures')) continue;
+    const critiqueFatale = (c.criticalWounds ?? 0) >= limiteDeCritiques(c) && c.wounds.current < DEGATS_MAX_D_UNE_PASSE;
+    if (critiqueFatale || !tenter(operation.kind)) {
       envoyer(VERBE_DE_CHOIX, ['infirmerie', 'abandon', true]);
       pomper();
       break;
     }
-    jouer(duJet('chirurgie', 'lancer'));
-    jouer(duJet('chirurgie', 'valider'));
   }
+  for (let c = patient(); opere && c && hasCondition(c, COND.hemorragique) && tenter('hemorragie'); c = patient());
   fermerLaPasse();
 }
 

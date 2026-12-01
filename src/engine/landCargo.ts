@@ -28,8 +28,8 @@ export type RumourRow = LandCargoData['rumeurs']['entries'][number];
 
 const LAND = landCargo;
 
-/** Profil COMMERCIAL d'un Lieu terrestre/fluvial (Index géographique, l.183-278) — porté par le LIEU de
- *  la carte du monde (`MapPlace.market`, donnée d'auteur). Reproduit les colonnes de l'Index. */
+/** Profil COMMERCIAL d'un Lieu terrestre/fluvial (Index géographique, l.183-278) — composé du LIEU de la carte du monde
+ *  (`marcheDuLieu` : son marché d'auteur à sa Taille et à sa Richesse). Reproduit les colonnes de l'Index. */
 export interface LandMarketProfile {
   /** Indice de Taille de la communauté (1 Hameau … 4 Grande ville, l.44-50). */
   taille: number;
