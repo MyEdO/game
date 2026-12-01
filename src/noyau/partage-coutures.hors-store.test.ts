@@ -14,7 +14,7 @@ import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { poserLaCampagne } from './campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from './campagneLivree';
 import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
-import { combatHooksOf } from './combatHooks';
+import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';
 import { emptyScene, type Scene } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -140,7 +140,7 @@ describe('coutures donnée → état (#2097)', () => {
     expect(partagesDe(c, [scene])).toEqual([]);
   });
 
-  it('aura — `recompute-auras` : la cible ne reçoit pas les ops du catalogue par référence', () => {
+  it('aura — `aurasDuCombat` : la cible ne reçoit pas les ops du catalogue par référence', () => {
     const src = enJeu(herosDeScenario(idsDeTest, 'soldat'));
     src.id = 'src';
     src.kind = 'ennemi';
@@ -150,9 +150,9 @@ describe('coutures donnée → état (#2097)', () => {
     cible.pos = { x: 2, y: 1 };
     const battle = { combatants: [src, cible], order: ['src', 'cible'], turn: 0, round: 1, log: [], over: null };
     banc.setState({ scene: emptyScene('scene-test', 6, 6), battle } as never);
-    combatHooksOf('onRoundEnd').find((h) => h.id === 'recompute-auras')!.run({ get: banc.getState, set: banc.setState, battle } as never);
-    expect(cible.auraMods?.length).toBeGreaterThan(0);
-    expect(partagesDe(cible)).toEqual([]);
+    const projetee = actorIn(banc.getState(), 'cible')!;
+    expect(projetee.auraMods?.length).toBeGreaterThan(0);
+    expect(partagesDe(projetee)).toEqual([]);
   });
 
   // Un test par lot : le corpus entier dépasse le délai d'un test (`DELAI_DE_TEST_MS`) sous la charge d'un worker

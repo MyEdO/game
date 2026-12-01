@@ -177,11 +177,6 @@ export function traitCharMods(traits: TraitsDesignes | undefined): Partial<Recor
   return out;
 }
 
-/** Somme des `moveMod` du passif (Brutal −1, Rapide +1). */
-export function traitMovementMod(traits: TraitList | undefined): number {
-  return traitPassiveMods(traits).reduce((s, m) => s + (m.op.op === 'moveMod' ? m.op.mod : 0), 0);
-}
-
 /** La créature a-t-elle la CAPACITÉ booléenne `cap` (drapeau de `TraitData.capabilities`, lu PAR ID) ?
  *  SOURCE UNIQUE des helpers de capacité (bestial/stupide/rage/…). Le seuil/type éventuel (Démoniaque 8+,
  *  Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, lu par les helpers dédiés (wardSaves, etc.). */
@@ -245,7 +240,7 @@ export function wardSaves(traits: TraitList | undefined): number[] {
 
 
 /** AURAS de combat déclarées par les traits du porteur (Perturbant : −20 à BE m, LDB 85 l.262 ; toute
- *  future aura). GÉNÉRIQUE — lue par le hook `recompute-auras`, qui projette leurs `passive` sur les
+ *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
  *  combattants à portée. Aucun trait nommé en dur. Le `traitId` ÉMETTEUR voyage avec l'aura : c'est
  *  lui qui nomme la pénalité chez la cible (chip « −20 Perturbant » et son renvoi Codex). */
 export function traitAuras(traits: TraitList | undefined): { traitId: string; aura: NonNullable<TraitData['aura']> }[] {

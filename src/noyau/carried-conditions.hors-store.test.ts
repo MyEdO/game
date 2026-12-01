@@ -41,6 +41,7 @@ import type { Combatant, ActiveEffect } from '../engine/types';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import type { Applique } from '../engine/faits';
+import type { SpellDuration } from '../engine/spellDuration';
 
 const CHAMON = 'transmutation-de-chamon';
 const ETATS = ['aveugle', 'assourdi', 'sonne'] as const;
@@ -356,5 +357,38 @@ describe('pose d’un État porté : la durée dite au journal (#4948)', () => {
     for (const n of [2, 7]) applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, carried: true, durationRounds: n }], { idNeuf: idsDeTest, rng: deFixe(1), label: 'Purifier la chair' });
     c.conditions = c.conditions.filter((x) => x.id !== 'inconscient');
     expect(syncDerivedConditions(c).lignes.map((e) => e.texte).join(' | ')).toContain('(7 Rounds)');
+  });
+});
+
+/** LRCC 23 l.459-467. Le DR compté est celui DU LANCER ; chaque site d'un lancement (effet, zone,
+ *  invocation) reçoit la MÊME durée résolue. BFM 3 et DR 3 : 6 Rounds. */
+describe('Durée au DR du lancer (LRCC 23 l.459-467)', () => {
+  const DUREE_AU_DR: SpellDuration = { kind: 'rounds', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] } };
+  const auDR = (id: string) => ({ ...findSpellById(id)!, duration: DUREE_AU_DR });
+  const aDR3 = (): CastResult => ({ ...cr(), sl: 3 });
+
+  it('les effets d’un Projectile durent BFM + DR Rounds', () => {
+    const spell = auDR(CHAMON);
+    applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
+    expect(porteurs(vue(cible.id))).toHaveLength(3);
+    for (const e of porteurs(vue(cible.id))) expect(e.duration).toEqual({ scale: 'rounds', left: 6 });
+  });
+
+  it('les effets d’un Sort hors Projectile durent BFM + DR Rounds', () => {
+    applyCast(banc.getState, banc.setState, mage, [cible], auDR(CHAMON), aDR3(), false);
+    expect(porteurs(vue(cible.id))).toHaveLength(3);
+    for (const e of porteurs(vue(cible.id))) expect(e.duration).toEqual({ scale: 'rounds', left: 6 });
+  });
+
+  it('la ZONE du Sort dure BFM + DR Rounds', () => {
+    const spell = auDR('grands-feux-d-u-zhul');
+    applyCast(banc.getState, banc.setState, mage, [cible], spell, evaluateMissile(mage, cible, spell, aDR3()), true);
+    expect(banc.getState().battle!.zones![0].rounds).toBe(6);
+  });
+
+  it('l’INVOCATION dure BFM + DR Rounds', () => {
+    applyCast(banc.getState, banc.setState, mage, [cible], auDR('hurlement-du-loup'), aDR3(), false);
+    const invoque = banc.getState().battle!.combatants.find((c) => c.summon);
+    expect(invoque?.summon?.expiresAtRound, 'round 1 + 6 Rounds').toBe(7);
   });
 });

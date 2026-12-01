@@ -476,6 +476,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { scatter } from '../engine/scatter';
+import { dissipateSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findSpell, findSpellById } from '../data/index';
@@ -3606,7 +3607,13 @@ function appliquerLaTouche(
       poserLesZonesALArrivee(get, set, attacker, target, weapon, land);
     }
     const lancee = laisserTomber(attacker, weapon, get().forgerUnId);
-    if (lancee && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
+    // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
+    const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
+    if (sort) {
+      const portes: Applique = { lignes: [], faits: [] };
+      dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
+      log.push(...evLines(portes.lignes, 'etat', attacker.id), ev('etat', ligneDeTexte(tr('cond.effectExpire', { name: nomDe(attacker), label: sort.label })), attacker.id));
+    } else if (lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
   }
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
   log.push(...evLines(critLog, 'critique', attacker.id, target.id), ...drainPendingLog(get, set));
@@ -6704,12 +6711,13 @@ export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCoun
 
 type SortJoue = NonNullable<ReturnType<typeof findSpell>>;
 
-/** Durée par défaut des effets d'un lancement : Rounds `base × mult + bonus`, sinon échéance d'horloge
- *  `base × mult`. LDB 47 ; #1695. */
-function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
-  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng()) : null;
+/** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
+ *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`. LDB 47 ; #1695 ;
+ *  LRCC 23 l.459-467. */
+function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
+  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, sl) : null;
   if (base != null) return { defaultDurationRounds: base * mult + bonusRounds };
-  const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, battleRng());
+  const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, sl, battleRng());
   return minutes != null ? { defaultUntilTime: get().gameTime + minutes * mult } : {};
 }
 
@@ -6765,11 +6773,11 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell), sourceSpell }))
+      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
     : [];
   if (spellOps(spell.effects, 'caster').length) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell), sourceSpell })));
+      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
   }
   return lignes;
 }
@@ -6912,7 +6920,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // durables d'un Projectile (dont ses États PORTÉS) ignoraient les DR dépensés sur la Durée.
     const { mult: ocMult, bonusRounds: ocBonus } = overcastDurationParts(overcastSourceOf(spell), ch.overcastDurationSteps ?? 0);
     lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
-      sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod), duree: dureeDuLancer(get, caster, spell, ocMult, ocBonus),
+      sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod), duree: dureeDuLancer(get, caster, spell, mres.sl, ocMult, ocBonus),
       overcastDurationSteps: ch.overcastDurationSteps, chosenTableRolls: ch.chosenTableRolls,
       sourceSpell: ch.sourceSpell, conjureForm: ch.conjureForm,
     })));
@@ -7157,7 +7165,8 @@ export function applyCast(
   const positionDirecte = ancrage === 'caster' ? caster.pos : ancrage === 'point' ? undefined : ancre?.pos;
   const centreDirect = positionDirecte && { ...positionDirecte };
   const poserLaZone = (): void => {
-    if (!res.cast || res.dispelled) return;
+    const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
+    if (!pz || !res.cast || res.dispelled) return;
     const rayonM = centreDirect ? zoneRadiusMeters(spell, caster) : null;
     const pose = extras?.pose ?? (centreDirect && {
       centre: centreDirect,
@@ -7165,7 +7174,8 @@ export function applyCast(
     });
     if (pose || (ancre && (ancrage !== 'point' || !battle))) {
       const sl = !extras?.pose && ancre ? slFor(ancre) : res.sl;
-      placeSpellZone(get, caster, pose, spell, sl, durationMult, durationBonusRounds, logLines);
+      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? 1;
+      placeSpellZone(get, caster, pose, spell, pz, sl, rounds, logLines);
     }
   };
 
@@ -7228,7 +7238,7 @@ export function applyCast(
       // `{scale:'clock'}` (échéance d'HORLOGE `gameTime`, purgée par l'horloge), pas un nombre de
       // Rounds — on n'en invente PAS. Surincantation « Durée » : ×(1+n) (LDB 47).
       const spec = spell;
-      const duree = dureeDuLancer(get, caster, spell, durationMult, durationBonusRounds);
+      const duree = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds);
       if ((durationMult > 1 || durationBonusRounds > 0) && duree.defaultDurationRounds != null) logLines.push(ligneDeTexte(tr('cf.surincantationDuree', { rounds: String(duree.defaultDurationRounds) })));
       if (durationMult > 1 && duree.defaultUntilTime != null) logLines.push(ligneDeTexte(tr('cf.surincantationDureeMin', { mult: durationMult })));
       for (const t of targets) {
@@ -7361,23 +7371,20 @@ export function applyCast(
     //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, spell, battleRng(), get().forgerUnId));
-    // Effets sur le LANCEUR (op casterOps — Vol de vie « retirez tout État Exténué dont vous
-    // souffrez », buffs de soi d'un sort offensif) : appliqués une seule fois par lancement.
-    const castSpec = spell;
     // INVOCATION (op `summon` du Flow éditable — Nécromancie, Hurlement du loup, Manifestation de démon,
     // Roi de la Nature…) : la/les créature(s) entrent en combat près du lanceur et se dissipent à
     // l'expiration (noyau/summonFlow). Effet IMPUR du Flow résolu ici (grille/initiative) ; les feuilles
     // `on:'caster'` sont par ailleurs jouées par runCastFlow (où `summon` reste inerte → pas de doublon).
-    const sumRounds = castSpec.duration?.kind === 'rounds' ? resolveFormula(castSpec.duration.value, caster, battleRng()) : null;
     for (const sOp of spellOps(spell.effects, 'caster')) {
       if (sOp.op !== 'summon') continue;
-      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds: sumRounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
+      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? null;
+      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
     }
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     if (spellOps(spell.effects, 'caster').length) {
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), ctxDuLancer(get, set, caster, spell, {
-        sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, durationMult, durationBonusRounds),
+        sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
         overcastDurationSteps, chosenTableRolls, sourceSpell, conjureForm: extras?.conjureForm,
       })));
     }
@@ -7417,15 +7424,11 @@ function placeSpellZone(
   caster: Combatant,
   pose: PoseDeZone | undefined,
   spell: SortJoue,
+  pz: Extract<GameOp, { op: 'zone' }>,
   sl: number,
-  durationMult: number,
-  durationBonusRounds: number,
+  rounds: number,
   logLines: EntreeDuJournal[],
 ): void {
-  const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
-  if (!pz) return;
-  const baseRounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng()) : 1;
-  const rounds = baseRounds * durationMult + durationBonusRounds;
   if (!pose) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: spell.label }))); return; }
   placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, sl, logLines, { kind: 'sort', id: spell.id });
 }

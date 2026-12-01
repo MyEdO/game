@@ -782,11 +782,9 @@ export const qualities = datasetDe<typeof qualitiesDef>(qualitiesJson);
 export const TAVERN_GAMES = datasetDe<typeof tavernGamesDef>(tavernGamesJson);
 /** Index des Atouts/Défauts par `id` STABLE (slug) — lookup runtime indépendant de la langue (dispatch). */
 const qualiteParId = indexParId('qualities', qualities);
-/** Qualité MAGIQUE : `capabilities.magic` (Magique, ADE II 04 l.214 ; Maudit, VDM 12 l.786-788). */
-const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.magic === true;
-/** Atouts de Fabrication (LDB 60 l.9-32) — DÉRIVÉS de la donnée : les qualités `atout` d'objet que la
- *  Compétence Métier produit, donc hors qualités MAGIQUES (`capabilities.magic` : Maudit, VDM 12
- *  l.786-788, est un Atout d'objet qu'aucun artisan ne fabrique). */
+/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 04 l.214 ; VDM 12 l.788 */
+const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.objetMagique === true;
+/** Atouts de Fabrication, dérivés de la donnée : qualités `atout` d'objet hors `estQualiteMagique`. LDB 60 l.9-32 ; VDM 12 l.786-788 */
 export const fabricationAtouts = memoParVersion('qualities', (): QualityData['id'][] =>
   qualities.filter((q) => q.polarite === 'atout' && q.subType === 'objet' && !estQualiteMagique(q)).map((q) => q.id),
 );

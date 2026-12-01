@@ -96,8 +96,6 @@ export const FOLIO_RATCHET = new Set([
   'naval-traits.json:propulsion-a-vapeur', // p.97 -> 99
   'naval-traits.json:ralentisseurs-lateraux', // p.97 -> 98
   'naval-traits.json:sabord', // p.97 -> 99
-  // qualities.json
-  'qualities.json:brise-coque', // p.48 -> 44
   // skills.json
   'skills.json:escalade', // p.12 -> 122
   // spells.json

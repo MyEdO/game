@@ -291,9 +291,9 @@ export function hasBladeTrap(w: QualityCarrier | undefined): boolean {
   return resolveQualities(w).some((r) => r.caps?.piegeALame);
 }
 
-/** Arme MAGIQUE : une qualité `capabilities.magic`. ADE II 04 l.214 */
+/** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
 export function isMagicWeapon(w: QualityCarrier | undefined): boolean {
-  return resolveQualities(w).some((r) => r.caps?.magic);
+  return resolveQualities(w).some((r) => r.caps?.magic || r.caps?.objetMagique);
 }
 
 export interface DamageStepCtx {

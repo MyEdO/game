@@ -19,7 +19,7 @@
  * en revanche des colonnes DISTINCTES → Peu maniable porte bien son `skillDRBonus` (Voile/Ramer).
  */
 import { findNavalTrait, findVehicleById } from '../data';
-import type { GameOp } from './ops';
+import type { OpPassive } from './ops';
 import type { Combatant, CoverClass, DeckCoverClass, ModLine, NavalTraitRef } from './types';
 import { couvertLePlusProtecteur } from './cover';
 
@@ -62,8 +62,8 @@ export function shipHasNavalTrait(traits: NavalTraitRef[] | undefined, id: strin
  *  Même FORME que `passiveMods` (un aplatissement → filtres minces) ; vocabulaire `GameOp` PARTAGÉ avec les
  *  passifs de trait/mutation — seul le porteur (réf de coque vs `TraitInstance`) diffère. Les helpers
  *  ci-dessous projettent l'op qui les concerne ; aucun ne ré-itère le catalogue. */
-export function navalPassiveOps(traits: NavalTraitRef[] | undefined): GameOp[] {
-  const out: GameOp[] = [];
+export function navalPassiveOps(traits: NavalTraitRef[] | undefined): OpPassive[] {
+  const out: OpPassive[] = [];
   for (const ref of traits ?? []) {
     const e = findNavalTrait(ref.id);
     if (!e?.passive?.length) continue;

@@ -188,7 +188,7 @@ describe('resolveTrappingChoices — les choix par adresse', () => {
     try {
       setDataset('qualities', [
         fixture('atout-objet-de-fixture'),
-        fixture('atout-magique-de-fixture', { capabilities: { magic: true } }),
+        fixture('atout-magique-de-fixture', { capabilities: { objetMagique: true } }),
         fixture('defaut-objet-de-fixture', { polarite: 'defaut' }),
         fixture('atout-d-arme-de-fixture', { subType: 'arme' }),
       ]);

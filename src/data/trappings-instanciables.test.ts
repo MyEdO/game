@@ -21,6 +21,11 @@ import {
 import { setDataset } from './overrides';
 import { itemFromTrappingById } from '../engine/items';
 import { isMagicWeapon } from '../engine/qualities/dispatch';
+import { resolveMelee, resolveRanged } from '../engine/combat';
+import { weaponFromItem } from '../engine/items';
+import type { RNG } from '../engine/dice';
+import type { Combatant } from '../engine/types';
+import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { dotationsDuHeros, dotationsDuPnj, emplacementsDeDotation, porteurDeLEspece, porteurDuProfil, valeursDeLEmplacement } from '../engine/trappingChoices';
 import { craftCatalog, orderCatalog } from '../engine/activities';
 import { INSTANCIABLE_PAR_ID } from './schemas/grammaire/sousListes';
@@ -123,12 +128,12 @@ describe('Effet `giveTrapping` — la feuille sous portée juge un id PRÉSENT',
 
 describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () => {
   const qualitesMagiques = (id: string): string[] =>
-    (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.magic).map((r) => r.id);
+    (findTrappingById(id)?.qualities ?? []).filter((r) => findQualityById(r.id)?.capabilities?.objetMagique).map((r) => r.id);
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');
 
-  it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.magic`', () => {
+  it('`armesChoisissables` n’offre aucune arme à qualité `capabilities.objetMagique`', () => {
     expect(armesChoisissables().filter((a) => qualitesMagiques(a.id).length > 0).map((a) => a.id)).toEqual([]);
   });
 
@@ -139,6 +144,39 @@ describe('arme au choix — aucune arme magique (ZI 13 l.862 ; VDM 12 l.3)', () 
 
   it.each(['broyeur-d-os', 'silence', 'vision-de-vie', 'baton-enchante'])('%s, instanciée, est une arme magique', (id) => {
     expect(isMagicWeapon(itemFromTrappingById(id, idsDeTest)!)).toBe(true);
+  });
+});
+
+describe('attaque magique sans objet magique : Atout Malepierre (LRCC 21 l.19 ; ADE II 04 l.214 ; LDB 85 l.134)', () => {
+  const combattant = (id: string, over: Partial<Combatant> = {}): Combatant =>
+    (blessuresSurLeProfil({
+      id, label: id, kind: 'heros',
+      characteristics: { 'capacite-de-combat': 50, 'capacite-de-tir': 50, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 },
+      wounds: blessuresDeBase(12), advantage: 0, conditions: [], traumas: [], traits: [], weapons: [], items: [],
+      armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 }, skills: [], talents: [], movement: 4,
+      bodyShape: 'humanoide', size: 'moyenne', pos: { x: 0, y: 0 }, ...over,
+    })) as unknown as Combatant;
+  /** Le d100 de l'attaque vaut 23 (touche sans double) ; tout autre dé prend son minimum. */
+  const des: RNG = { int: (min, max) => (min === 1 && max === 100 ? 23 : min) };
+  const arme = (id: string) => weaponFromItem(itemFromTrappingById(id, idsDeTest)!);
+  const ethere = () => combattant('d', { traits: [{ id: 'ethere' }] });
+
+  it('un Éthéré frappé par `etoile-de-malepierre` subit ses Dégâts', () => {
+    const res = resolveRanged(findTrappingById, combattant('a'), ethere(), arme('etoile-de-malepierre'), des, undefined, undefined, undefined, undefined, 2);
+    expect(res.hit).toBe(true);
+    expect(res.sansPrise).toBeUndefined();
+    expect(res.woundsLost).toBeGreaterThan(0);
+  });
+
+  it('`etoile-de-malepierre` reste une arme choisissable', () => {
+    expect(armesChoisissables().map((a) => a.id)).toContain('etoile-de-malepierre');
+  });
+
+  it('une arme `magique` blesse l’Éthéré et reste hors des armes choisissables', () => {
+    const res = resolveMelee(combattant('a'), ethere(), arme('silence'), des, { defense: 'aucune' });
+    expect(res.sansPrise).toBeUndefined();
+    expect(res.woundsLost).toBeGreaterThan(0);
+    expect(armesChoisissables().map((a) => a.id)).not.toContain('silence');
   });
 });
 

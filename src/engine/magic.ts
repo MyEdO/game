@@ -588,11 +588,11 @@ export function consignerLaPriere(c: PorteurDePrieres, spellId: string, cibleIds
 
 /**
  * Durée d'un sort à l'échelle de l'HORLOGE (LDB 47), en minutes à partir de `now`, depuis la durée
- * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur, `{untilDawn}`
+ * STRUCTURÉE : `{clock}` (« 1 heure », « (Bonus de FM) jours »…) résolu contre le lanceur au DR `sl` du lancer, `{untilDawn}`
  * (« Jusqu'au lever du soleil » = prochaine aube ; à l'aube pile, un cycle entier). Null pour les autres
  * échelles (Rounds / Instantané / Spécial) — l'appelant n'invente RIEN. Zéro parsing de chaîne.
  */
-export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number | null {
+export function durationClockMinutes(duration: SpellDuration | null | undefined, caster: Combatant, now: number, sl: number, rng: RNG, cat: Catalogue = catalogueDuProcessus()): number | null {
   if (!duration) return null;
   if (duration.kind === 'untilDawn') {
     const toDawn = minutesUntilNext(now, dawnMinute());
@@ -600,7 +600,7 @@ export function durationClockMinutes(duration: SpellDuration | null | undefined,
   }
   if (duration.kind !== 'clock') return null;
   const UNIT = { minutes: 1, hours: 60, days: MINUTES_PER_DAY };
-  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, undefined, cat) * UNIT[duration.unit];
+  return resolveFormula(duration.value, caster, rng, undefined, undefined, undefined, undefined, undefined, sl, cat) * UNIT[duration.unit];
 }
 
 /**

@@ -1,6 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { endOfRound, pendingPlusExtensions, resolvePlusExtension, spellDurationPlusSource } from './conditions';
+import { applyActiveEffect } from './effetsActifs';
 import type { ActiveEffect, Combatant } from './types';
 import { desDuTest } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
@@ -22,7 +23,12 @@ const dummy = (p: Partial<Combatant> = {}): Combatant =>
 const plusEffect = (left: number): ActiveEffect => ({
   label: 'Arme aethyrique', bonus: 0, duration: { scale: 'rounds', left }, sourceSpellId: 'arme-aethyrique',
 });
-const noPlusEffect = (left: number): ActiveEffect => ({
+/** Effet posé par l'incantation d'arme-aethyrique (LDB 47 l.319) par `casterId`, marqué `spell` (sort, lanceur). */
+const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']): ActiveEffect => ({
+  label: 'Arme aethyrique', characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
+  sourceSpellId: 'arme-aethyrique', spell: { spellId: 'arme-aethyrique', ni: 4, casterId, label: 'Arme aethyrique' },
+});
+const noPlusEffect =(left: number): ActiveEffect => ({
   label: 'Perturbant', bonus: 0, duration: { scale: 'rounds', left }, sourceSpellId: 'perturbant',
 });
 
@@ -60,21 +66,42 @@ describe('resolvePlusExtension — Test de Force Mentale (#543)', () => {
   it('succès → +1 Round, dégelé', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
     endOfRound(c, desDuTest, idsDeTest);
-    const eff = pendingPlusExtensions(c)[0];
-    const log = resolvePlusExtension(c, eff, true);
+    const offre = pendingPlusExtensions(c)[0];
+    const log = resolvePlusExtension(c, offre, true);
     expect(c.activeEffects).toHaveLength(1);
-    expect(eff.awaitingExtension).toBeUndefined();
-    expect(eff.duration).toEqual({ scale: 'rounds', left: 1 });
+    expect(offre.effets[0].awaitingExtension).toBeUndefined();
+    expect(offre.effets[0].duration).toEqual({ scale: 'rounds', left: 1 });
     expect(log.map((e) => e.texte).join('\n')).toMatch(/prolongé/);
   });
 
   it('échec/refus → expiration NORMALE (retrait effectif)', () => {
     const c = dummy({ activeEffects: [plusEffect(1)] });
     endOfRound(c, desDuTest, idsDeTest);
-    const eff = pendingPlusExtensions(c)[0];
-    const log = resolvePlusExtension(c, eff, false);
+    const log = resolvePlusExtension(c, pendingPlusExtensions(c)[0], false);
     expect(c.activeEffects ?? []).toHaveLength(0);
     expect(log.map((e) => e.texte).join('\n')).toMatch(/se dissipe/);
+  });
+
+  it('un Sort = (sort, lanceur) : deux lanceurs du même sort sur un porteur → deux offres, issues indépendantes', () => {
+    const c = dummy();
+    for (const casterId of ['mage-a', 'mage-b']) applyActiveEffect(c, sortDe(casterId, 'force'));
+    endOfRound(c, desDuTest, idsDeTest);
+    const offres = pendingPlusExtensions(c);
+    expect(offres.map((o) => o.casterId)).toEqual(['mage-a', 'mage-b']);
+    resolvePlusExtension(c, offres[1]!, false); // le Sort de mage-b expire
+    resolvePlusExtension(c, offres[0]!, true); // celui de mage-a est prolongé
+    expect(c.activeEffects!.map((e) => [e.spell!.casterId, e.awaitingExtension, e.duration])).toEqual([['mage-a', undefined, { scale: 'rounds', left: 1 }]]);
+  });
+
+  it('deux effets d’un même (sort, lanceur) → UNE offre qui les règle tous deux', () => {
+    const c = dummy();
+    applyActiveEffect(c, sortDe('mage-a', 'force'));
+    applyActiveEffect(c, sortDe('mage-a', 'agilite'));
+    endOfRound(c, desDuTest, idsDeTest);
+    const offres = pendingPlusExtensions(c);
+    expect(offres.map((o) => [o.casterId, o.effets.length])).toEqual([['mage-a', 2]]);
+    resolvePlusExtension(c, offres[0]!, false);
+    expect(c.activeEffects ?? []).toEqual([]);
   });
 
   it('RÉPÉTABLE : une prolongation réussie ré-offre à l’expiration SUIVANTE (pas de compteur dédié)', () => {

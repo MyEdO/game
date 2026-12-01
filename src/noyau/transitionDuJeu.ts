@@ -8,6 +8,7 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
+import { aurasDuCombat } from './monde/auras';
 
 /**
  * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose six
@@ -16,13 +17,37 @@ import { brouillonTenu } from './acteDeSoin';
  * du panier qui l'a quitté (`payeurParti`), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les quatre
  * premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
+ * Les auras de combat (`aurasSuivies`) se projettent sur le combat que ces écritures rendent.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
+  Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
+}
+
+/**
+ * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette
+ * les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
+ * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
+ * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
+ * l'observation ne rend rien (réentrance structurelle).
+ */
+function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
+  const battle = s.battle;
+  if (!battle || (battle === prev.battle && s.scene === prev.scene)) return {};
+  const auras = aurasDuCombat(s.scene, battle.combatants);
+  let change = false;
+  for (const c of battle.combatants) {
+    const voulu = auras.get(c.id);
+    if (JSON.stringify(voulu) === JSON.stringify(c.auraMods)) continue;
+    c.auraMods = voulu;
+    change = true;
+  }
+  return change ? { battle: { ...battle } } : {};
 }
 
 /**

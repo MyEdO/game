@@ -6,7 +6,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { idDe, ref, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { document } from '../grammaire/document';
-import { mecaniqueDe, passifsDe, porteLaCondition } from '../grammaire/mecanique';
+import { champsDAura, mecaniqueDe, metaDAura, passifsDe, porteLaCondition } from '../grammaire/mecanique';
 
 export const file = 'traits.json';
 export const famille = 'entite';
@@ -186,17 +186,7 @@ const doc = document(
     passive: passifsDe(mecaniqueDe({ 'grantCareerTalent.talent': 'specOuChoixFacultatifs' }).gameOp).optional(),
     capabilities: traitCapabilitiesSchema.optional(),
     suppressesCapabilities: z.array(capaciteDeTraitSchema).optional(),
-    aura: nommerChamps(z
-      .strictObject({
-        rangeChar: charKeySchema,
-        affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
-        passive: passifsDe(),
-      }), {
-      rangeChar: { label: 'Caractéristique de portée' },
-      affects: { label: 'Cibles affectées' },
-      passive: { label: 'Passifs' },
-    })
-      .optional(),
+    aura: nommerChamps(z.strictObject(champsDAura(passifsDe())), metaDAura).optional(),
     standard: z.boolean().optional(),
   },
   {

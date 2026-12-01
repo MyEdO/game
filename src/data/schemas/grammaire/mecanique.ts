@@ -11,7 +11,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import { avecApparenceDObjetDonne, objetDonneSchema, OBJETS_DU_PROJET } from './valeurs';
 import { proseNommee } from './prose';
 import { declarerEnfants, defDe } from './descente';
-import { controlerSousPortee, ouvrirPortees, restreindreSousPortee } from './collection-cle';
+import { controlerSousPortee, ouvrirPortees, restreindreSousPortee, type ControleSousPortee } from './collection-cle';
 import { listeSansCle } from './liste-sans-cle';
 import { marquerProduit } from './interne/produits';
 import { categorieAPool, trousDeLEnjeu } from '../catalogue/enjeux';
@@ -200,6 +200,14 @@ export const perSLSchema = nommerChamps(z.strictObject({ every: z.number(), amou
 export const porteeDAssautSchema = enumNomme({ melee: 'au corps à corps', distance: 'à distance', all: 'au corps à corps et à distance' });
 export type PorteeDAssaut = z.infer<typeof porteeDAssautSchema>;
 
+/** AURA de combat, une définition pour ses deux porteurs : `TraitData.aura` et l'op `aura`. LDB 85 l.262 ; LRCC 23 l.411 */
+export const champsDAura = <P extends z.ZodType>(passive: P) => ({
+  rangeChar: charKeySchema,
+  affects: z.enum(['ennemis', 'allies', 'tous']).optional(),
+  passive,
+});
+export const metaDAura = { rangeChar: { label: 'Caractéristique de portée' }, affects: { label: 'Cibles affectées' }, passive: { label: 'Passifs' } };
+
 /** SENS engagé par un Test (`FlowTest.sense` — Perception : vue ou ouïe) ; le libellé est celui de la
  *  phrase qui le montre au joueur (op `senseLoss` : « perd la vue »). */
 export const senseSchema = enumNomme({ vue: 'la vue', ouie: "l'ouïe" });
@@ -338,6 +346,15 @@ function cleRefuseeDuModPassif(valeur: unknown): CleRefusee | undefined {
       + 'une liste passive ne marque pas ses modificateurs de Caractéristique. Retirer « auTotal ».',
   };
 }
+
+const metaDuModDeMouvement = { op: { label: 'opération' }, mod: { label: 'Mouvement (±)' } } as const;
+/** Passif de trait, mutation, talent ou d'effet posé : un nombre déjà résolu. */
+const modDeMouvementPassifSchema = nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number() }), metaDuModDeMouvement);
+/** Exécuté (sort) : formule et échelle par DR, résolues en nombre à la pose (`applyOps`). LRCC 23 l.467 */
+const modDeMouvementExecuteSchema = nommerChamps(
+  z.strictObject({ op: z.literal('moveMod'), mod: formuleSansTirageSchema, perSL: perSLSchema.optional() }),
+  { ...metaDuModDeMouvement, mod: { label: 'Mouvement (±)', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } }, perSL: { label: 'par DR' } },
+);
 
 const ciblePsyDeGroupe = ref(idDe('groupe', undefined, { nue: true }));
 const ciblePsyIndividuelle = nommerChamps(z.strictObject({ personnage: z.string() }), {
@@ -607,7 +624,7 @@ const DECLARATIONS_D_OPS = {
   sbBonus: nommerChamps(z.strictObject({ op: z.literal('sbBonus'), amount: z.number() }), { op: { label: "opération"  }, amount: { label: "Bonus de Force (±)" } }),
   moveScale: nommerChamps(z.strictObject({ op: z.literal('moveScale'), num: z.number().min(0), den: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, num: { label: "numérateur" }, den: { label: "dénominateur" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
   maxWeaponHands: nommerChamps(z.strictObject({ op: z.literal('maxWeaponHands'), hands: z.number().min(1), durationRounds: formulaSchema.optional() }), { op: { label: "opération"  }, hands: { label: "mains" }, durationRounds: { label: 'durée en Rounds', texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
-  moveMod: nommerChamps(z.strictObject({ op: z.literal('moveMod'), mod: z.number() }), { op: { label: "opération"  }, mod: { label: "Mouvement (±)" } }),
+  moveMod: modDeMouvementExecuteSchema,
   grantNaturalWeapon: nommerChamps(z.strictObject({
     op: z.literal('grantNaturalWeapon'),
     label: z.string(),
@@ -1047,6 +1064,28 @@ const tableDeTirageReferencee = nommerChamps(z.strictObject({
 
 const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number(), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
+/** Champs communs aux deux registres de l'arme invoquée (op `grantWeapon`), neufs à chaque registre. */
+const champsDeLArmeInvoquee = () => ({
+  op: z.literal('grantWeapon'),
+  damage: formulaSchema,
+  damagePlus: z.number().optional(),
+  plusBF: z.boolean().optional(),
+  qualities: refs('quality').optional(),
+  hands: z.union([z.literal(1), z.literal(2)]).optional(),
+  teinte: ref('material', undefined, 'objet').optional(),
+  form: objetDonneSchema.optional(),
+});
+const metaDeLArmeInvoquee = { op: { label: "opération"  }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, damagePlus: { label: "dégâts supplémentaires" }, plusBF: { label: "ajouter le Bonus de Force" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, subType: { label: "sous-type" , texte: { regime: "technique"} }, hands: { label: "mains" }, onHitEffects: { label: "à la touche" }, teinte: { label: "teinte" }, form: { label: "forme" , texte: { regime: "technique"} } } as const;
+
+/** La forme fixe de campagne d'une arme invoquée doit déclarer une forme, et exclut le choix de la forme. */
+const controleDeLaFormeInvoquee: ControleSousPortee = (valeur, entree) => {
+  if (!estObjet(valeur) || !estObjet(valeur.form) || typeof valeur.form.id !== 'string') return [];
+  const modele = entree(valeur.form.id);
+  if (!estObjet(modele)) return [];
+  if (valeur.chooseForm === true) return [{ path: ['form', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
+  return estObjet(modele.shape) ? [] : [{ path: ['form', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
+};
+
 /** Les charges dont le schéma appelle une racine mécanique. Le lien est fermé à la famille générale. */
 const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, D>) => ({
   aggravateSymptom: marquerProduit(nommerChamps(z.strictObject({
@@ -1108,6 +1147,8 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
       : messageDeFormes(iss),
   }).register(diagnosticsDeCharge, { branche: brancheDeRollTable }),
   perRound: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('perRound'), ops: executeesDe(liens.op()) }), { op: { label: "opération"  }, ops: { label: "opérations" } }), 'declarationsDOpsRecursives', 'perRound'),
+  /** LRCC 23 l.411 */
+  aura: marquerProduit(nommerChamps(z.strictObject({ op: z.literal('aura'), ...champsDAura(liens.passifs()) }), { op: { label: "opération" }, ...metaDAura }), 'declarationsDOpsRecursives', 'aura'),
   delayed: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('delayed'),
     afterMinutes: formulaSchema.optional(),
@@ -1147,27 +1188,25 @@ const declarationsDOpsRecursives = <O, P, F, D>(liens: LiensChampsDOps<O, P, F, 
     passive: liens.passifs().optional(),
     onHitEffects: effetsDArmeDe(liens.declenche()).optional(),
   }), { op: { label: "opération"  }, addQualities: { label: "qualités ajoutées" , texte: { regime: "technique"} }, damageBonus: { label: "bonus de dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, bypass: { label: "armure ignorée"  }, requiresWeapon: { label: "formes requises", texte: { regime: "technique" } }, removeQualities: { label: "qualités retirées" , texte: { regime: "technique"} }, removeType: { label: "type retiré"  }, suppressEnchants: { label: "supprimer les enchantements" }, passive: { label: "passifs" }, onHitEffects: { label: "à la touche" } }), 'declarationsDOpsRecursives', 'augmentWeapon'),
-  grantWeapon: nommerChamps(controlerSousPortee(marquerProduit(z.strictObject({
-    op: z.literal('grantWeapon'),
-    label: z.string(),
-    damage: formulaSchema,
-    damagePlus: z.number().optional(),
-    plusBF: z.boolean().optional(),
-    qualities: refs('quality').optional(),
-    subType: ref('weaponGroup').optional(),
-    reach: reachSchema.optional(),
-    hands: z.union([z.literal(1), z.literal(2)]).optional(),
-    onHitEffects: effetsDArmeDe(liens.declenche(), () => ({ genre: 'melee' })).optional(),
-    teinte: ref('material', undefined, 'objet').optional(),
-    form: objetDonneSchema.optional(),
-    chooseForm: z.boolean().optional(),
-  }), 'declarationsDOpsRecursives', 'grantWeapon'), OBJETS_DU_PROJET, (valeur, entree) => {
-    if (!estObjet(valeur) || !estObjet(valeur.form) || typeof valeur.form.id !== 'string') return [];
-    const modele = entree(valeur.form.id);
-    if (!estObjet(modele)) return [];
-    if (valeur.chooseForm === true) return [{ path: ['form', 'id'], message: 'Une forme fixe de campagne est incompatible avec le choix de la forme.' }];
-    return estObjet(modele.shape) ? [] : [{ path: ['form', 'id'], message: 'L’objet de campagne choisi doit déclarer une forme.' }];
-  }), { op: { label: "opération"  }, label: { label: "libellé" , texte: { regime: "designation"} }, damage: { label: "dégâts" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} }, damagePlus: { label: "dégâts supplémentaires" }, plusBF: { label: "ajouter le Bonus de Force" }, qualities: { label: "qualités" , texte: { regime: "technique"} }, subType: { label: "sous-type" , texte: { regime: "technique"} }, reach: { label: "allonge"  }, hands: { label: "mains" }, onHitEffects: { label: "à la touche" }, teinte: { label: "teinte" }, form: { label: "forme" , texte: { regime: "technique"} }, chooseForm: { label: "choisir la forme" } }),
+  /** Le Groupe `subType` de l'arme invoquée fixe son registre : de mêlée (allonge, forme au choix) ou à distance
+   *  (Portée exigée, résolue en mètres à la pose). LRCC 23 l.69 */
+  grantWeapon: controlerSousPortee(z.union([
+    nommerChamps(marquerProduit(z.strictObject({
+      ...champsDeLArmeInvoquee(),
+      label: z.string(),
+      subType: ref('weaponGroup', undefined, 'melee').optional(),
+      reach: reachSchema.optional(),
+      onHitEffects: effetsDArmeDe(liens.declenche(), () => ({ genre: 'melee' })).optional(),
+      chooseForm: z.boolean().optional(),
+    }), 'declarationsDOpsRecursives', 'grantWeapon.melee'), { ...metaDeLArmeInvoquee, label: { label: "libellé" , texte: { regime: "designation"} }, reach: { label: "allonge"  }, chooseForm: { label: "choisir la forme" } }),
+    nommerChamps(marquerProduit(z.strictObject({
+      ...champsDeLArmeInvoquee(),
+      label: z.string(),
+      subType: ref('weaponGroup', undefined, 'distance'),
+      range: formuleSansTirageSchema,
+      onHitEffects: effetsDArmeDe(liens.declenche(), () => ({ genre: 'distance' })).optional(),
+    }), 'declarationsDOpsRecursives', 'grantWeapon.distance'), { ...metaDeLArmeInvoquee, label: { label: "libellé" , texte: { regime: "designation"} }, range: { label: "portée (m)", texte: { regime: "technique", usage: "formule mécanique résolue par la grammaire" } } }),
+  ], { error: () => 'arme invoquée : un Groupe à distance (« subType ») exige sa Portée (« range »), un Groupe de mêlée ou l’absence de Groupe n’en porte pas.' }), OBJETS_DU_PROJET, controleDeLaFormeInvoquee),
   rollThreshold: marquerProduit(nommerChamps(z.strictObject({
     op: z.literal('rollThreshold'),
     sides: z.number(),
@@ -1229,10 +1268,12 @@ export type GameOp = FermerOp<ChargeDOp, false> | ChargePsyExecutee;
 type ModDesBlessures = Extract<SortiesDOps<Regimes>['attrMod'], { attr: 'wounds' }>;
 type ChargePassiveDesBlessures = z.output<typeof modDesBlessuresPassifSchema>;
 type ModPassifDesBlessures = ChargePassiveDesBlessures & { auTotal?: never };
-export type OpPassive = FermerOp<Exclude<ChargeDOp, ModDesBlessures>, false> | ChargePsyExecutee | ModPassifDesBlessures;
+type ModDeMouvementPassif = z.output<typeof modDeMouvementPassifSchema>;
+type ChargesAScission = ModDesBlessures | SortiesDOps<Regimes>['moveMod'];
+export type OpPassive = FermerOp<Exclude<ChargeDOp, ChargesAScission>, false> | ChargePsyExecutee | ModPassifDesBlessures | ModDeMouvementPassif;
 
 type GameOpAuteur<R = Record<never, never>> = FermerOp<SortiesDOps<R>[keyof DeclarationsDOps], true>;
-type PassifAuteur = Exclude<GameOpAuteur, ModDesBlessures> | ChargePassiveDesBlessures;
+type PassifAuteur = Exclude<GameOpAuteur, ChargesAScission> | ChargePassiveDesBlessures | ModDeMouvementPassif;
 type SchemaDeFeuilleAuteur = ReturnType<typeof effetDOperations<z.ZodType<GameOpAuteur>>>;
 type FeuilleAuteur = z.output<SchemaDeFeuilleAuteur>;
 type FlowAuteur = ArbreDeFlow<FeuilleAuteur, z.output<typeof flowTestSchema>, number | typeof INDICE_TEMPLATE, z.output<typeof conditionSchema>>;
@@ -2048,6 +2089,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   charMod: 'Modif. de caractéristique',
   ap: '+PA (Localisation ou toutes)',
   testMod: 'Modif. à tous les Tests',
+  aura: 'Aura (passifs à portée du porteur)',
   skillDRBonus: '+DR à une Compétence',
   charDRBonus: '+DR aux Tests d’une Caractéristique',
   offTerrainMod: 'Hors de son terrain (M imposé, ±DR)',
@@ -2253,14 +2295,14 @@ function nommerCleRefusee(issue: z.core.$ZodIssue, refus: CleRefusee): z.core.$Z
 function unionDesOps<D extends Readonly<Record<string, z.ZodType>>>(
   charges: D,
   groupe?: {
-    particuliere: keyof D & string;
+    particulieres: readonly (keyof D & string)[];
     schema: z.ZodType<z.output<D[keyof D]>>;
     lire: (v: unknown, ctx: z.RefinementCtx) => z.output<D[keyof D]>;
   },
 ) {
   const chargeDe = (v: unknown): D[keyof D] | undefined =>
     estObjet(v) && typeof v.op === 'string' && Object.prototype.hasOwnProperty.call(charges, v.op) ? charges[v.op as keyof D] : undefined;
-  const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && v.op !== groupe.particuliere;
+  const partagee = (v: unknown) => groupe !== undefined && estObjet(v) && !groupe.particulieres.some(op => op === v.op);
   const lire = (v: unknown, ctx: z.RefinementCtx) => {
     const charge = chargeDe(v);
     // Le même contexte garde les repères et la charge pour l'ouvreur de portée englobant.
@@ -2298,7 +2340,7 @@ function unionDesOps<D extends Readonly<Record<string, z.ZodType>>>(
   // Le groupe effectue le même parse au même point de la donnée ; seul `^op` nomme sa charge.
   const enfants = groupe ? [
     { noeud: groupe.schema, segment: '' },
-    { noeud: charges[groupe.particuliere], segment: '^' + groupe.particuliere },
+    ...groupe.particulieres.map(op => ({ noeud: charges[op], segment: '^' + op })),
   ] : Object.entries(charges).map(([op, noeud]) => ({ noeud, segment: '^' + op }));
   declarerEnfants(union, enfants, valeur => {
     const charge = chargeDe(valeur);
@@ -2439,12 +2481,13 @@ function effetDOperations<S extends z.ZodType>(operations: S) {
 function construire<R extends Regimes>(regimes: R) {
   const opDefs = payloadsDe(regimes);
   const condition = conditionDe(regimes);
-  const { attrMod: _particuliere, ...autresOps } = opDefs;
-  const commun = { particuliere: 'attrMod', ...unionDesOps(autresOps) } as const;
+  const { attrMod: _blessures, moveMod: _mouvement, ...autresOps } = opDefs;
+  const commun = { particulieres: ['attrMod', 'moveMod'], ...unionDesOps(autresOps) } as const;
   const { schema: gameOp } = unionDesOps(opDefs, commun);
   const attrModPassif = regimes.formule === 'peche' ? payloadAuPeche(modDAttributPassifSchema, 'attrMod') : modDAttributPassifSchema;
   nommerNoeud(attrModPassif, { label: OP_LABEL.attrMod }).register(diagnosticsDeCharge, { cleRefusee: cleRefuseeDuModPassif });
-  const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif }, commun);
+  const moveModPassif = nommerNoeud(modDeMouvementPassifSchema, { label: OP_LABEL.moveMod });
+  const { schema: gameOpPassif } = unionDesOps({ ...opDefs, attrMod: attrModPassif, moveMod: moveModPassif }, commun);
   const effectOp = effetDOperations(gameOp);
 
   // Coût LITTÉRAL, ou TEMPLATE `$indice` (`engine/flowCore::INDICE_TEMPLATE`) — accepté AU PARSE
@@ -2606,7 +2649,7 @@ export function effetsDArmeDe<E extends z.ZodType>(effet: E, contexte: (porteur:
 /** Liste passive d'un porteur, lue par un collecteur de passifs (`passiveMods`, `weaponPassiveOps`, `navalPassiveOps`,
  *  passifs de maladie) : le marquage `auTotal` d'un `attrMod` de Blessures ne vit que sur le canal exécuté (`applyOps`,
  *  #3060), il est donc refusé ici. */
-type FormePassive<O> = O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O;
+type FormePassive<O> = O extends { op: 'attrMod'; attr: 'wounds' } ? Omit<O, 'auTotal'> : O extends { op: 'moveMod' } ? ModDeMouvementPassif : O;
 
 export function passifsDe(op?: undefined, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<PassifAuteur[]>;
 export function passifsDe<O extends { op: string }>(op: z.ZodType<O>, catalogueSeul?: typeof OBJETS_DU_PROJET): z.ZodType<FormePassive<O>[]>;

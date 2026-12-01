@@ -65,7 +65,10 @@ export function opRow(o: GameOp, ctx?: OpRowCtx): CodexRow {
     // s'affiche COMME une Caractéristique (même entrée codex `characteristics/mouvement`, arbitrage
     // user 2026-07-17) — la sémantique moteur ne change pas, seul l'affichage converge.
     case 'moveMod':
-      return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: `${o.mod >= 0 ? '+' : ''}${o.mod}` };
+      return {
+        t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'),
+        badge: [typeof o.mod === 'number' ? `${o.mod >= 0 ? '+' : ''}${o.mod}` : `+${humanizeFormula(o.mod)}`, o.perSL ? humanizePerSL(o.perSL) : undefined].filter((s): s is string => !!s).join(' · '),
+      };
     case 'moveScale':
       return { t: 'ref', category: 'characteristics', id: 'mouvement', label: t('codex.ligne.mouvement'), show: t('codex.ligne.mouvement'), badge: o.num === 1 && o.den === 2 ? '½' : `×${o.num}/${o.den}` };
     case 'wounds': {

@@ -250,7 +250,7 @@ const doc = document(
     bladed: z.boolean().optional(),
     /** LDB 47 */
     organicProjectile: z.boolean().optional(),
-    /** The Horned Rat Companion 03 l.23-31 ; #4202 */
+    /** LRCC 21 l.51 ; LRCC 21 l.97-105 ; #4202 */
     effects: effetsDObjetPorte.optional(),
     /** ZI 13 l.199 */
     passifDArme: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
