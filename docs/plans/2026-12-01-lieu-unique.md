@@ -1,7 +1,9 @@
 # Design #5064 et #5212 : le lieu unique du noyau, et l'offre commune aux services et aux Activités
 
-Tickets : #5064 (lieu possédé, bâti et développé), #5212 (tenant et factions d'un lieu), conçus ensemble comme
-ces deux tickets le demandent. Voisins : #4277 (établissements, design jugé, lots A à C fusionnés), #5468 (prix sur
+Ticket: #5064, #5212
+
+#5064 porte le lieu possédé, bâti et développé, #5212 le tenant et les factions d'un lieu ; ils se conçoivent
+ensemble, comme ces deux tickets le demandent. Voisins : #4277 (établissements, design jugé, lots A à C fusionnés), #5468 (prix sur
 l'action d'une entité, premier lot de l'offre).
 
 **Statut.** Design v3 mesuré sur `origin/main` à `3257177c50`, le 2026-12-01. Évaluation d'ingénierie, révisable :
