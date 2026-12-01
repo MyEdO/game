@@ -13,7 +13,7 @@ import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const PLACE = paquetDeTest.worldMap.places[0];
-const MARCHE = { richesse: 3, produits: [] };
+const MARCHE = { produits: [] };
 
 const messages = (schema: z.ZodType, doc: unknown): string => {
   const r = parserSousCatalogue(schema, doc, catalogueDuProcessus());

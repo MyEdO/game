@@ -123,6 +123,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     scene: { id: `quai-${e.id}` },
     icon: 'scenario/port',
     taille: e.taille,
+    richesse: e.r!,
     market: reikMarket(e),
   }));
 

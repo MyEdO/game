@@ -282,9 +282,9 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 ### 3.7 Une Richesse unique [C6]
 
-Comme la Taille au lot C de #4277 : `MapPlace.richesse`, fournie par le port du catalogue quand le lieu en référence
-un (domaines disjoints, validateur), lue par une seule fonction `richesseDuLieu`. `port.richesse` en surcharge et
-`market.richesse` disparaissent. Le cas « Misérable » suit l'arbitrage de #1664 (fermé), qui tranche par le numéro.
+Comme la Taille au lot C de #4277 : `MapPlace.richesse` pour un lieu sans port, la Richesse du port pour un lieu à
+port (domaines disjoints, que `mapPlaceSchema` refuse de cumuler), lue par une seule fonction `richesseDuLieu`.
+`market.richesse` disparaît ; le port garde sa Richesse, comme sa Taille. Le cas « Misérable » suit l'arbitrage de #1664 (fermé), qui tranche par le numéro.
 
 ### 3.8 La région
 
