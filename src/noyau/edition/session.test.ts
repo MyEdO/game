@@ -1837,10 +1837,31 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
       { regle: 'Entrée invalide : entier attendu, nombre reçu' },
     ]);
     expect(carte(jouer(ecrit, valeur('lieu', 'x', ['taille']))).places[0].taille, 'un lieu sans marché la retire').toBeUndefined();
-    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, market: { richesse: 3, produits: [] } }, RELIEE.places[1]] };
+    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, richesse: 3, market: { produits: [] } }, RELIEE.places[1]] };
     const surMarche = jouer(ouvert(marchand), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     expect(refusDeLaValeur(surMarche, valeur('lieu', 'x', ['taille'])), 'un marché garde la taille de son lieu').toEqual({ regle: 'un marché exige la taille du lieu : posez « taille », ou un port.' });
     expect(jouer(surMarche, valeur('lieu', 'x', ['taille']))).toBe(surMarche);
+  });
+
+  it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
+    // MSRC 13 l.52-60
+    const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
+    const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
+    expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);
+    expect(carte(jouer(ecrit, { geste: 'annuler' }))).toEqual(RELIEE);
+    expect([0, 6, 2.5].map((n) => refusDeLaValeur(s, valeur('lieu', 'x', ['richesse'], n)))).toEqual([
+      { regle: 'Trop petit : nombre doit être >=1' },
+      { regle: 'Trop grand : nombre doit être <=5' },
+      { regle: 'Entrée invalide : entier attendu, nombre reçu' },
+    ]);
+    expect(carte(jouer(ecrit, valeur('lieu', 'x', ['richesse']))).places[0].richesse, 'un lieu sans marché la retire').toBeUndefined();
+    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, richesse: 3, market: { produits: [] } }, RELIEE.places[1]] };
+    const surMarche = jouer(ouvert(marchand), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
+    expect(refusDeLaValeur(surMarche, valeur('lieu', 'x', ['richesse'])), 'un marché garde la richesse de son lieu').toEqual({ regle: 'un marché exige la richesse du lieu : posez « richesse », ou un port.' });
+    const erreurs = (m: WorldMap) => validateScene(projetEdite(s).scenes, m, NARRATIF_VIDE).filter((w) => w.level === 'error').map((w) => w.message);
+    const aPort = jouer(s, valeur('lieu', 'x', ['port'], portNeuf()));
+    const neuves = erreurs(carte(jouer(aPort, valeur('lieu', 'x', ['richesse'], 3)))).filter((e) => !erreurs(carte(aPort)).includes(e));
+    expect(neuves, 'un lieu à port tient sa richesse de son port').toEqual([expect.stringContaining('un lieu à port tient sa richesse de son port')]);
   });
 
   it('relier deux lieux pose une route depuis le lieu sélectionné vers l’un de ceux qu’il rejoint, sélectionnée sur un cran ; sans lieu offert, c’est sans objet', () => {

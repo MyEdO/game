@@ -35,16 +35,20 @@ export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
+/** Indice de Richesse d'un lieu, `MSRC 13 l.52-60` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte « - », donc
+ *  aucun indice, et n'est pas authorable. Un nœud pour ses deux porteurs, le port (`portProfileSchema`) et le lieu sans
+ *  port (`mapPlaceSchema`). Domaine FERMÉ aux deux bouts : c'est la colonne d'entrée du tableau de la Mise à prix
+ *  (`MSRC 13 l.150-156`) et un terme du Prix d'offre (`MDG 15 l.378-383`), dont la première bande commence à 1 ; mesuré
+ *  2026-09-01, 39/39 ports de `naval-ports.json` dans 1..5. */
+const richesseDuLieuSchema = z.number().int().min(1).max(5);
+
 /** `PortProfile` (`engine/seaVoyage.ts`) en forme AUTHORÉE : SPARSE quand `ref` désigne une
  *  entrée de `naval-ports.json` (les champs présents sont des SURCHARGES locales), COMPLET sinon. */
 export const portProfileSchema = nommerChamps(z
   .strictObject({
     ref: idDe('navalPort').optional(),
     taille: tailleDuLieuSchema.optional(),
-    /** Indice de Richesse du Lieu, `MSRC 13 l.52-60` (1 à 5). Même mesure : 39/39 ports dans 1..5.
-     *  Le domaine est FERMÉ aux deux bouts — c'est lui qui entre dans le tableau du Prix d'offre
-     *  (`MDG 15 l.378-383`), dont la première bande commence à 1. */
-    richesse: z.number().int().min(1).max(5).optional(),
+    richesse: richesseDuLieuSchema.optional(),
     /** Colonne Production : ids de cargaison, `'commerce-mer'`/`'minimum-vital'` compris. */
     production: refs('cargo', { sousListe: 'mer' }).optional(),
     /** Colonne Surplus : id de cargaison → indice. */
@@ -67,13 +71,9 @@ export const portProfileSchema = nommerChamps(z
     }
   }), { ref: { label: "référence" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, production: { label: "production" , texte: { regime: "technique"} }, surplus: { label: "surplus" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, cosmopolite: { label: "cosmopolite" }, signal: { label: "signal du port" } });
 
-/** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille, que porte le lieu (`tailleDuLieu`) — indices de commerce
- *  terrestre/fluvial (`MSRC 13`). */
+/** `LandMarketProfile` (`engine/landCargo.ts`) sans sa Taille ni sa Richesse, que porte le lieu (`tailleDuLieu`,
+ *  `richesseDuLieu`) — indices de commerce terrestre/fluvial (`MSRC 13`). */
 export const landMarketProfileSchema = nommerChamps(z.strictObject({
-  /** Indice de Richesse, `MSRC 13 l.52-60` : la colonne n'imprime QUE 1 à 5 — « Misérable » y porte
-   *  « - », donc aucun indice, et n'est pas authorable. Domaine FERMÉ : c'est la colonne d'entrée du
-   *  tableau de la Mise à prix (`MSRC 13 l.150-156`), qui donne une ligne par indice de 1 à 5. */
-  richesse: z.number().int().min(1).max(5),
   /** Colonne Produits : ids d'entrées de la voie `terre` de `cargoes.json` (marchandises ET marqueurs). */
   produits: refs('cargo', { sousListe: 'terre' }),
   demande: refs('cargo', { sousListe: 'terre' }).optional(),
@@ -83,7 +83,7 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
   wineBonusEchelons: z.number().optional(),
   hostLine: z.string().optional(),
   backdrop: ref('fond').optional(),
-}), { richesse: { label: "richesse" }, produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
+}), { produits: { label: "produits" , texte: { regime: "technique"} }, demande: { label: "demande" , texte: { regime: "technique"} }, commerceRichesse: { label: "richesse commerciale" }, wineBonusEchelons: { label: "bonus du vin" }, hostLine: { label: "ligne d’accueil" , texte: { regime: "narration",horsContrat: { motif: "sans-saisie-campagne",preuve: "src/ui/editor/WorldMapPlacePanel.tsx:WorldMapPlacePanel"}} }, backdrop: { label: "fond" } });
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
@@ -132,8 +132,9 @@ export const placePoiSchema = nommerChamps(z
 /** MSRC 7 l.109-111 */
 const amarrageSchema = enumNomme({ simple: 'Amarrage simple', 'cale-seche': 'Cale sèche' });
 
-/** `MapPlace` — lieu posé sur la carte ; être dans `scene` = être à ce lieu. Sa Taille a UN porteur (`tailleDuLieu`) :
- *  son port, sinon `taille` ; un marché exige l'un des deux. MSRC 13 l.44-50 */
+/** `MapPlace` — lieu posé sur la carte ; être dans `scene` = être à ce lieu. Sa Taille et sa Richesse ont chacune UN
+ *  porteur (`tailleDuLieu`, `richesseDuLieu`) : son port, sinon `taille` et `richesse` ; un marché exige l'un des deux.
+ *  MSRC 13 l.44-60 */
 export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),
@@ -145,6 +146,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   icon: idDIconeSchema.optional(),
   /** Taille d'un lieu SANS port ; absente : le lieu n'est pas une agglomération. */
   taille: tailleDuLieuSchema.optional(),
+  /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 13 l.52-60 et l.150-156. */
+  richesse: richesseDuLieuSchema.optional(),
   port: portProfileSchema.optional(),
   amarrage: amarrageSchema.optional(),
   constructeurDeBateaux: z.number().int().min(1).max(99).optional(),
@@ -158,11 +161,15 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
    *  narratif : la destination n'apparaît qu'une fois révélée. Absente = toujours visible. */
   when: conditionCondCtxSchema.optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, icon: { label: "icône" , texte: { regime: "technique"} }, taille: { label: "taille" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, icon: { label: "icône" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)
     ctx.addIssue({ code: 'custom', path: ['market'], message: 'un marché exige la taille du lieu : posez « taille », ou un port.' });
+  if (lieu.richesse !== undefined && lieu.port !== undefined)
+    ctx.addIssue({ code: 'custom', path: ['richesse'], message: 'un lieu à port tient sa richesse de son port : « richesse » ne s’y pose pas.' });
+  if (lieu.market !== undefined && lieu.richesse === undefined && lieu.port === undefined)
+    ctx.addIssue({ code: 'custom', path: ['market'], message: 'un marché exige la richesse du lieu : posez « richesse », ou un port.' });
   if (lieu.amarrage === 'cale-seche') return;
   for (const cle of ['constructeurDeBateaux', 'materiauxCaleSeche'] as const) {
     if (lieu[cle] === undefined) continue;

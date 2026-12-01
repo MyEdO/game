@@ -45,7 +45,8 @@ import { findNavalPortById, libelleOuAbsence, semencesDeScene } from '../data';
 import { colonneDeLaTaille } from '../engine/disponibilite';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
 
-/** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille, que porte le lieu (`tailleDuLieu`). */
+/** Le marché qu'un auteur pose sur un lieu : le profil du moteur sans sa Taille ni sa Richesse, que porte le lieu
+ *  (`tailleDuLieu`, `richesseDuLieu`). */
 export type MarcheDAuteur = z.output<typeof landMarketProfileSchema>;
 
 type ChampsDAmarrage = Pick<z.output<typeof mapPlaceSchema>, 'amarrage' | 'constructeurDeBateaux' | 'materiauxCaleSeche'>;
@@ -79,9 +80,11 @@ export interface MapPlace extends ChampsDAmarrage {
   port?: PortSansReference | (PortProfile & { ref: string });
   /** Taille d'un lieu SANS port (`tailleDuLieu`), MSRC 13 l.44-50 ; absente : le lieu n'est pas une agglomération. */
   taille?: number;
+  /** Richesse d'un lieu SANS port (`richesseDuLieu`), MSRC 13 l.52-60. */
+  richesse?: number;
   /** Indices de COMMERCE TERRESTRE/FLUVIAL (Index géographique, MSRC 13 l.183-278) — présent = ce Lieu
-   *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Richesse + colonne Produits,
-   *  éditables par l'auteur ; la Taille est celle du lieu (`marcheDuLieu`). */
+   *  offre des opportunités de commerce de cargaison (achat/vente/rumeurs). Colonne Produits,
+   *  éditable par l'auteur ; la Taille et la Richesse sont celles du lieu (`marcheDuLieu`). */
   market?: MarcheDAuteur;
   /** SERVICES EXTENSIBLES du lieu au-delà du port et du marché (#343) — auberge/temple/forgeron/guilde…,
    *  `kind` désigne une entrée du catalogue `lieux-services.json`. Port et marché NE sont PAS dupliqués ici : ils
@@ -277,6 +280,12 @@ export function tailleDuLieu(place: Pick<MapPlace, 'port' | 'taille'>): number |
   return place.port?.taille ?? place.taille;
 }
 
+/** La Richesse du lieu `place`, MSRC 13 l.52-60 : celle de son port résolu, sinon la sienne. SEUL lecteur de la Richesse
+ *  d'un lieu. */
+export function richesseDuLieu(place: Pick<MapPlace, 'port' | 'richesse'>): number | undefined {
+  return place.port?.richesse ?? place.richesse;
+}
+
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
  *  du `lieu` où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute d'auteur que
  *  refuse `validateScene`. SEULE résolution, du hub comme de la scène. */
@@ -286,11 +295,13 @@ export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefin
   return taille === undefined ? undefined : colonneDeLaTaille(taille);
 }
 
-/** Le profil de marché que le moteur reçoit du lieu `place` : son marché d'auteur à la Taille du lieu (`tailleDuLieu`) ;
- *  `undefined` sans marché, ou sans Taille, le document en cours d'édition que refuse `mapPlaceSchema`. */
+/** Le profil de marché que le moteur reçoit du lieu `place` : son marché d'auteur à la Taille et à la Richesse du lieu
+ *  (`tailleDuLieu`, `richesseDuLieu`) ; `undefined` sans marché, ou sans l'une d'elles, le document en cours d'édition que
+ *  refuse `mapPlaceSchema`. */
 export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
   const taille = tailleDuLieu(place);
-  return place.market && taille !== undefined ? { ...place.market, taille } : undefined;
+  const richesse = richesseDuLieu(place);
+  return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
 }
 
 /** Le lieu où se tient le groupe (`lieu`), `undefined` en route ou hors carte. */
@@ -439,7 +450,7 @@ export const SERVICE_CITE = { port: 'port', marche: 'marche', auberge: 'auberge'
  * (`marcheDuLieu`) et les services extensibles du catalogue (`place.services`, `lieux-services.json`),
  * plus l'auberge — l'établissement d'hébergement déclaré, OU, sans lui, dérivée de l'offre de repos de la scène liée. Zéro
  * duplication de vérité : chaque payload RÉFÉRENCE sa donnée d'origine (port/offre de repos), le marché se composant
- * à la Taille du lieu ; il n'en est jamais recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
+ * à la Taille et à la Richesse du lieu ; il n'en est jamais recopié une seconde source. Consommée par le hub de lieu, l'écran du lieu (`lieuEnVue`), le
  * repos (`reposDuLieu`), l'auberge (`recueillirLesRumeurs`), l'échoppe (`ouvrirLaBoutique`) et `validateScene`.
  */
 export function placeServices(place: MapPlace, scene?: Scene, cat: Catalogue = catalogueDuProcessus()): ResolvedPlaceService[] {

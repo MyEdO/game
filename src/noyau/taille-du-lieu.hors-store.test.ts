@@ -10,7 +10,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** La Taille d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 13 l.44-50 */
 
-const MARCHE: MarcheDAuteur = { richesse: 2, produits: ['vivres'] };
+const MARCHE: MarcheDAuteur = { produits: ['vivres'] };
 const lieu = (over: Partial<MapPlace>): MapPlace => ({ id: 'l', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's' }, ...over });
 
 /** Le marché que le jeu ouvre au lieu `place` où se tient le groupe (`currentMarket`). */
@@ -25,21 +25,21 @@ const refus = (place: unknown) => (parserSousCatalogue(mapPlaceSchema, place, ca
 
 describe('Taille du lieu (MSRC 13 l.44-50)', () => {
   it('un lieu sans port à Taille 3 : son marché la reçoit (MSRC 13 l.24-26)', () => {
-    const market = marcheAuLieu(lieu({ taille: 3, market: MARCHE }));
+    const market = marcheAuLieu(lieu({ taille: 3, richesse: 2, market: MARCHE }));
     expect([market?.taille, market && availabilityPct(market)]).toEqual([3, 50]);
   });
 
   it('un lieu à port du catalogue : son marché lit la Taille du port', () => {
     const ref = navalPorts.find((p) => p.taille !== 3)!;
     const market = marcheAuLieu(lieu({ port: resolvePortRef({ ref: ref.id }), market: MARCHE }));
-    expect([market?.taille, market && availabilityPct(market)]).toEqual([ref.taille, (ref.taille + 2) * 10]);
+    expect([market?.taille, market && availabilityPct(market)]).toEqual([ref.taille, (ref.taille + ref.richesse) * 10]);
   });
 
   it('le schéma refuse la Taille posée avec un port, et un marché sans Taille', () => {
     const port = { ref: navalPorts[0].id };
     expect(refus(lieu({ taille: 3, port: port as MapPlace['port'] }))).toContain('taille');
     expect(refus(lieu({ market: MARCHE }))).toContain('market');
-    expect(refus(lieu({ taille: 3, market: MARCHE }))).toEqual([]);
+    expect(refus(lieu({ taille: 3, richesse: 2, market: MARCHE }))).toEqual([]);
     expect(refus(lieu({ port: port as MapPlace['port'], market: MARCHE }))).toEqual([]);
   });
 });
