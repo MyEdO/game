@@ -302,11 +302,11 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   it('les vents de mer ÉDITÉS : `tickWindForce` passe au cran NEUF, `windEffect` lit sa rangée', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
     const [calme, second] = fiche.vents;
-    expect(tickWindForce(calme.id, deFixe(1))).toBe(second.id);
+    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe(second.id);
     setObjectDataset('seaWeather', { ...fiche, vents: fiche.vents.map((v, i) => (i === 1 ? { ...v, id: 'brise-mer-qc' } : v)) });
-    expect(tickWindForce(calme.id, deFixe(1))).toBe('brise-mer-qc');
-    expect(windEffect('brise-mer-qc', 'arriere')).toEqual(second.effet.arriere);
-    expect(windEffect('brise-mer-qc', 'arriere', 'clinfoc').pctSail).toBe(second.effetClinfoc.arriere.pctSail);
+    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('brise-mer-qc');
+    expect(windEffect('brise-mer-qc', 'arriere', 'none', catalogueDuProcessus())).toEqual(second.effet.arriere);
+    expect(windEffect('brise-mer-qc', 'arriere', 'clinfoc', catalogueDuProcessus()).pctSail).toBe(second.effetClinfoc.arriere.pctSail);
   });
 
   it('une force de vent de mer NEUVE : refusée sans toutes ses cellules, servie avec', () => {
@@ -318,16 +318,16 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const vents = [calme, neuve, ...fiche.vents.slice(1)];
     expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents }, catalogueDuProcessus()).success).toBe(true);
     setObjectDataset('seaWeather', { ...fiche, vents });
-    expect(tickWindForce(calme.id, deFixe(1))).toBe('risee-qc');
-    expect(windEffect('risee-qc', 'face')).toEqual(second.effet.face);
+    expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('risee-qc');
+    expect(windEffect('risee-qc', 'face', 'none', catalogueDuProcessus())).toEqual(second.effet.face);
   });
 
   it('la mise à jour du vent de mer ÉDITÉE : `tickWindForceDay` lit le seuil et le nombre de tirages NEUFS', () => {
     const fiche = structuredClone(datasetObject('seaWeather'));
     const [calme, second] = fiche.vents;
-    expect(tickWindForceDay(calme.id, deFixe(2))).toBe(calme.id);
+    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(calme.id);
     setObjectDataset('seaWeather', { ...fiche, windTickThreshold: 2, windTicksPerDay: 1 });
-    expect(tickWindForceDay(calme.id, deFixe(2))).toBe(second.id);
+    expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(second.id);
   });
 
   it('la fiche Disponibilité & Troc ÉDITÉE : `rollAvailability`, `barterRatio` et `colonneDeLaTaille` la lisent', () => {

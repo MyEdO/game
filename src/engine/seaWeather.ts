@@ -1,47 +1,17 @@
-/**
- * MÉTÉO DE LA MER DES GRIFFES — couche PURE de MDG 13 « Navigation maritime » (l.162-306),
- * données verbatim dans `src/data/sea-weather.json`.
- *
- * RAW modélisé :
- *  - Tirage QUOTIDIEN des 4 aspects (Précipitations / Température / Visibilité / Vents) : « Lancez le
- *    dé pour chaque aspect » (l.164), dé de la table (l.170) + saison (« ajoutez 2 au résultat pour les mois d'automne
- *    et de printemps et 4 pour l'hiver », l.164) ; mer chaude : « soustrayez 2 au résultat (minimum
- *    de 1) des lancers pour la Température et la Visibilité » (l.166).
- *  - Rose des vents (l.250-260), au dé de sa table (l.252).
- *  - Vent relatif (l.262-270) : direction du vent COMPARÉE au cap du navire → vent arrière /
- *    latéral (bâbord-tribord) / de face.
- *  - Mise à jour du vent « à l'aube, à midi, au crépuscule et à minuit » (l.272) : 1d10, sur 1 le
- *    vent change d'un cran (autant de chances de forcir que de mollir ; Calme plat ne peut que
- *    devenir Légère brise, Violente tempête que Vent violent).
- *  - Effet du vent (l.276-286) : % ajouté au M AVANT tout autre modificateur (l.274) ; avant la
- *    barre = voiles, après = autres propulsions. Encalminé (l.296-300), Affaler les voiles
- *    (l.288-294 : Test de Navigation Intermédiaire (+0), échec → Critique sur les voiles ; sans
- *    ancre, dérive à 25 % de la vitesse dans le sens du vent), Virement de bord (l.302-304 : le
- *    bonus n'est acquis que sur un Test de Navigation Intermédiaire (+0) réussi).
- *  - **Clinfoc** (MDG 12 l.246-264) : un navire à voiles doté de l'Amélioration utilise le
- *    tableau « EFFET DU VENT (CLINFOC) » à la place — passé par `rigging: 'clinfoc'`.
- *  - **Gréement de course** (MSRC 12 l.137) : DELTA de % voiles sur le tableau standard (+10 % vent
- *    arrière/de côté, malus de vent contraire réduit de 5 %) — passé par `rigging: 'greement'` ; inclut
- *    un clinfoc mais les deux ne se cumulent pas (le Gréement prime).
- *  - Effets des Précipitations (l.187-201), Température (l.203-225 : Tests d'Exposition périodiques
- *    + eau à boire), Visibilité (l.227-243 : −DR aux Tests de Projectiles/Orientation/Perception
- *    basés sur la vue au-delà d'une distance).
- */
+/** MDG 13 l.162-306 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
 import type { z } from 'zod';
 import { seaWeather, type SeaWeatherData } from '../data';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
-import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { d10, rollDice, type RNG } from './dice';
-import { WORK_PERIOD_HOURS } from './seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Season } from './travelStages';
-import { rule } from './policy';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
@@ -67,9 +37,10 @@ type VisibilityDef = SeaWeatherData['visibilites'][number];
 export type WindEffectCell = SeaWeatherData['vents'][number]['effet'][WindAspect];
 
 const DATA: SeaWeatherData = seaWeather;
+const meteoDeMer = (cat: Catalogue, id = 'sea-weather.json') => garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
 
-/** Ordre croissant des forces de vent (pour le cran ±1 de la mise à jour, l.272). */
-export const windForces = memoParVersion('seaWeather', (): string[] => DATA.vents.map((v) => v.id));
+/** MDG 13 l.272 */
+export const windForces = memoParIdentite((cat: Catalogue): string[] => meteoDeMer(cat).vents.map((v) => v.id));
 
 /** Lookup STRICT d'une fiche de `sea-weather.json` — FAIL-FAST NOMINATIF (patron
  *  `data/schemas/rangees.ts::rangeesDe`, frère terrestre `travelStages.ts::weatherCondition`) : un `!`
@@ -81,9 +52,11 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 }
 
 export const precipitationDef = (id: string): PrecipitationDef => ficheMer('precipitations', DATA.precipitations, id);
-export const temperatureDef = (id: string): TemperatureDef => ficheMer('temperatures', DATA.temperatures, id);
+/** MDG 13 l.203-225 */
+export const temperatureDef = (id: string, cat: Catalogue): TemperatureDef => ficheMer('temperatures', meteoDeMer(cat, id).temperatures, id);
 export const visibilityDef = (id: string): VisibilityDef => ficheMer('visibilites', DATA.visibilites, id);
-export const AFFALER_RULES = DATA.affaler;
+/** MDG 13 l.288-294 */
+export const affalerDe = (cat: Catalogue) => meteoDeMer(cat).affaler;
 
 /** Les axes qu'une météo imposée fixe, en ids (`SeaWeather`). PUR. */
 export function axesImposes(m: MeteoImposee): Partial<SeaWeather> {
@@ -96,10 +69,10 @@ export function axesImposes(m: MeteoImposee): Partial<SeaWeather> {
 }
 
 /** MDG 13 l.162-170 */
-export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue = catalogueDuProcessus()): string {
+export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue): string {
   const id = w.precipitations || w.temperature || w.visibilite || w.vent;
   if (!id) return '';
-  const donnees = garanti(cat['sea-weather.json'], id, 'document sea-weather.json');
+  const donnees = meteoDeMer(cat, id);
   return [
     w.precipitations && ficheMer('precipitations', donnees.precipitations, w.precipitations).label,
     w.temperature && ficheMer('temperatures', donnees.temperatures, w.temperature).label,
@@ -108,14 +81,14 @@ export function seaWeatherLabel(w: Partial<SeaWeather>, cat: Catalogue = catalog
   ].filter(Boolean).join(' · ');
 }
 
-/** Tire la météo du jour (l.164-166) : dé de la table + saison PAR ASPECT ; mer chaude → −2 (min 1) sur
- *  Température et Visibilité. PUR (RNG injecté). */
-export function rollSeaWeather(season: Season, rng: RNG, warmSea = false): SeaWeather {
-  const mod = DATA.seasonMod.saisons[season];
+/** MDG 13 l.162-170 */
+export function rollSeaWeather(season: Season, rng: RNG, warmSea = false, cat: Catalogue): SeaWeather {
+  const { seasonMod, warmSeaMod, table } = meteoDeMer(cat);
+  const mod = seasonMod.saisons[season];
   const aspect = (warm: boolean): WeatherRow => {
-    let r = rollDice(deDeLaTableTiree(DATA.table), rng) + mod;
-    if (warm) r = Math.max(1, r + DATA.warmSeaMod);
-    return findTableEntry(DATA.table.entries, r);
+    let r = rollDice(deDeLaTableTiree(table), rng) + mod;
+    if (warm) r = Math.max(1, r + warmSeaMod);
+    return findTableEntry(table.entries, r);
   };
   return {
     precipitations: aspect(false).precipitations.id,
@@ -125,16 +98,16 @@ export function rollSeaWeather(season: Season, rng: RNG, warmSea = false): SeaWe
   };
 }
 
-/** Direction du vent (rose des vents, l.250-260). `dominantDirection` = vents dominants du plan
- *  d'eau (Mer des Griffes : ouest, l.253 — paramétrable par carte). PUR. */
-/** Vents dominants de la Mer des Griffes. MDG 13 l.253-255 */
+/** MDG 13 l.253-255 */
 export const VENT_DOMINANT: WindDirection = 'ouest';
 const OPPOSEE: Record<WindDirection, WindDirection> = { nord: 'sud', sud: 'nord', est: 'ouest', ouest: 'est' };
 /** La direction opposée à `dir`. PUR. */
 export const directionOpposee = (dir: WindDirection): WindDirection => OPPOSEE[dir];
 
-export function rollWindDirection(rng: RNG, dominantDirection: WindDirection = VENT_DOMINANT): WindDirection {
-  const dir = findTableEntry(DATA.roseDesVents.entries, rollDice(deDeLaTableTiree(DATA.roseDesVents), rng)).direction;
+/** MDG 13 l.250-260 */
+export function rollWindDirection(rng: RNG, dominantDirection: WindDirection = VENT_DOMINANT, cat: Catalogue): WindDirection {
+  const { roseDesVents } = meteoDeMer(cat);
+  const dir = findTableEntry(roseDesVents.entries, rollDice(deDeLaTableTiree(roseDesVents), rng)).direction;
   return dir === 'dominant' ? dominantDirection : dir;
 }
 
@@ -145,34 +118,32 @@ export function windAspect(heading: WindDirection, windFrom: WindDirection): Win
   return directionOpposee(heading) === windFrom ? 'arriere' : 'lateral';
 }
 
-/** UNE mise à jour de la force du vent (l.272). PUR. */
-export function tickWindForce(current: string, rng: RNG): string {
-  return basculesDeForce(windForces(), current, DATA.windTickThreshold, 1, () => d10(rng));
+/** MDG 13 l.272 */
+export function tickWindForce(current: string, rng: RNG, cat: Catalogue): string {
+  return basculesDeForce(windForces(cat), current, meteoDeMer(cat).windTickThreshold, 1, () => d10(rng));
 }
 
-/** Force du vent au terme d'une journée : `windTicksPerDay` mises à jour (l.272). PUR. */
-export function tickWindForceDay(current: string, rng: RNG): string {
-  return basculesDeForce(windForces(), current, DATA.windTickThreshold, DATA.windTicksPerDay, () => d10(rng));
+/** MDG 13 l.272 */
+export function tickWindForceDay(current: string, rng: RNG, cat: Catalogue): string {
+  const { windTickThreshold, windTicksPerDay } = meteoDeMer(cat);
+  return basculesDeForce(windForces(cat), current, windTickThreshold, windTicksPerDay, () => d10(rng));
 }
 
 /** Gréement du navire modulant l'EFFET DU VENT : `clinfoc` = tableau ALTERNATIF de l'Amélioration Clinfoc
  *  (MDG 12 l.256-264) ; `greement` = Gréement de course (MSRC 12 l.137), DELTA sur le tableau STANDARD. */
 export type SailRigging = 'none' | 'clinfoc' | 'greement';
 
-/** Cellule d'EFFET DU VENT pour une force × aspect (l.276-286), selon le `rigging` : `clinfoc` → tableau de
- *  l'Amélioration Clinfoc (MDG 12 l.256-264 — voiles seulement) ; `greement` → Gréement de course
- *  (MSRC 12 l.137), qui ajoute un DELTA de % voiles au tableau standard (+10 % vent arrière ou de côté ;
- *  vent contraire : malus réduit de 5 %) — sans effet quand les voiles ne portent pas (Encalminé/Affaler). PUR. */
-export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none'): WindEffectCell {
-  const vent = ficheMer('vents', DATA.vents, force);
+/** MDG 13 l.274-286 ; MDG 12 l.246-264 ; MSRC 12 l.137 */
+export function windEffect(force: string, aspect: WindAspect, rigging: SailRigging = 'none', cat: Catalogue): WindEffectCell {
+  const donnees = meteoDeMer(cat, force);
+  const vent = ficheMer('vents', donnees.vents, force);
   const std = vent.effet[aspect];
   if (rigging === 'greement') {
-    if (std.encalmine || std.affaler || std.pctSail == null) return std; // voiles affalées → le gréement n'aide pas
-    return { ...std, pctSail: std.pctSail + DATA.effetDuVentGreementDelta[aspect] };
+    if (std.encalmine || std.affaler || std.pctSail == null) return std;
+    return { ...std, pctSail: std.pctSail + donnees.effetDuVentGreementDelta[aspect] };
   }
   if (rigging !== 'clinfoc') return std;
   const c = vent.effetClinfoc[aspect];
-  // Le tableau Clinfoc ne donne que la colonne voiles — le % « autres propulsions » reste celui du standard.
   return { ...c, ...(c.pctOther == null && std.pctOther != null && !c.affaler && !c.encalmine ? { pctOther: std.pctOther } : {}) };
 }
 
@@ -218,20 +189,15 @@ export function precipitationTestMods(precip: string | undefined, skill?: RefDes
     : [];
 }
 
-/** Litres d'eau à boire PAR JOUR et par membre d'équipage : la bande de Température (Caniculaire 4 L,
- *  Chaude 3 L — l.209/213), sinon le régime de bord « 2 à 3 litres d'eau par jour » (MDG 14 l.242 —
- *  fourchette, valeur maison, règle `mer-eau-litres-mediane`). PUR. */
-export function dailyWaterLitres(temp: string): number {
-  return temperatureDef(temp).litresParJour ?? Number(rule('mer-eau-litres-mediane'));
+/** MDG 13 l.203-225 ; MDG 14 l.242 */
+export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return temperatureDef(temp, cat).litresParJour ?? regle('mer-eau-litres-mediane', cat);
 }
 
-/** Tests d'Exposition d'une JOURNÉE en mer pour la bande de Température (l.203-225 : « Toutes les
- *  deux/quatre heures, effectuez un Test de Résistance… »). Le jour de voyage ne se simule pas heure
- *  par heure : la période EXPOSÉE sur le pont = UNE Période de travail à la voile (8 h, l.107) →
- *  8 ÷ cadence Tests par jour (bandes 4 h → 2 Tests ; bandes 2 h → 4 — mêmes comptes que la nuit
- *  dehors d'`exposureNight` : difficile 2 / extrême 4). Médiane → 0 (« tolérable », l.217). PUR. */
-export function seaExposureTestsPerDay(temp: string): number {
-  const def = temperatureDef(temp);
+/** MDG 13 l.107/203-225 */
+export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
+  const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;
-  return Math.max(1, Math.round(WORK_PERIOD_HOURS.voile / def.testEveryHours));
+  const navigation = garanti(cat['sea-navigation.json'], temp, 'document sea-navigation.json');
+  return Math.max(1, Math.round(navigation.workPeriodHours.voile / def.testEveryHours));
 }
