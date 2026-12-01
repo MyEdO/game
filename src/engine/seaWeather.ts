@@ -194,7 +194,7 @@ export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProce
   return temperatureDef(temp, cat).litresParJour ?? regle('mer-eau-litres-mediane', cat);
 }
 
-/** MDG 13 l.107,203-225 */
+/** MDG 13 l.107/203-225 */
 export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
   const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;

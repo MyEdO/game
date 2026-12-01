@@ -696,7 +696,7 @@ export function refusDuDepartEnMer(get: Get<Jeu>): string | null {
   return refus ? raisonDuRefusDAppareiller(refus) : null;
 }
 
-/** MDG 13 l.262-286 ; MDG 12 l.246-264,311 ; MSRC 12 l.137 */
+/** MDG 13 l.262-286 ; MDG 12 l.246-264/311 ; MSRC 12 l.137 */
 function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: PropulsionKind | null; affaler: boolean; avarieBloquante?: true } {
   const plan = get().travelPlan!;
   const sea = plan.sea!;
@@ -1376,7 +1376,7 @@ function seaDayAllRoutine(get: Get): boolean {
   return !sea.crisis && !get().vessel?.infestation;
 }
 
-/** MDG 13 l.164,250-272 ; MDG 15 l.189,196-197,199,219,226-227,248,257 */
+/** MDG 13 l.164/250-272 ; MDG 15 l.189/196-197/199/219/226-227/248/257 */
 function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['vent'] | undefined, rng: RNG): { weather: SeaWeather; windFrom: WindDirection } {
   const { vessel, gameTime, catalogue } = get();
   const verrous = meteosActives(vessel?.meteosImposees, gameTime);
@@ -1842,7 +1842,7 @@ function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: Campa
 /** Immunité elfe au mal de mer (MDG 14 l.215) : groupe `elfe` de l'espèce (`grantGroups`). */
 const isElfSpecies = (species: string | undefined): boolean => groupsFor({ speciesId: species }).includes('elfe');
 
-/** MDG 14 l.215,218 */
+/** MDG 14 l.215/218 */
 function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
   const { party, catalogue } = get();
   const firstDay = sea.daysAtSea === 0;
@@ -1988,7 +1988,7 @@ export function continueSeaDayAfterScorbut(get: Get, set: Set, doneSteps?: Casca
   continuerLeTempsEnMer(get, set);
 }
 
-/** MDG 13 l.107,203-225 */
+/** MDG 13 l.107/203-225 */
 function jouerLaTemperatureDuJour(get: Get, set: Set): void {
   const { travelPlan, catalogue } = get();
   const sea = travelPlan?.sea;
@@ -2164,7 +2164,7 @@ export function openSeaHalt(get: Get, set: Set, travelDay: TravelRecapDay): void
 // ── Appliers des Tests d'équipage de VOYAGE (#275 Ronde 2 cran 3 — PILOTE RÉEL,
 //    câblé par `buildSeaDayCascade`/`buildPostProgressionSteps`/`runSeaDay`) ────────────────────
 
-/** MDG 13 l.288-294 ; MDG 14 l.13,92-96 */
+/** MDG 13 l.288-294 ; MDG 14 l.13/92-96 */
 function affalerConsequence(get: Get, set: Set, step: CascadeStep): Applique | undefined {
   if (!step.result) return undefined;
   // MDG 13 l.292
