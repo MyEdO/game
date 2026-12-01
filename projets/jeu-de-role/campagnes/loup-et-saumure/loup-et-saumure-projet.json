@@ -3746,5 +3746,20 @@
     }
    }
   ]
+ },
+ "regions": {
+  "nordland": [
+   "Nordland",
+   [
+    "ls-quai-salzenmund",
+    "ls-epilogue-salzenmund"
+   ]
+  ],
+  "kislev": [
+   "Kislev",
+   [
+    "ls-quai-erengrad"
+   ]
+  ]
  }
 }

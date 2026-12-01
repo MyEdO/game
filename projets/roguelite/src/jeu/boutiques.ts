@@ -138,7 +138,19 @@ function sets(h: Pick<Heros, 'c'>) {
 /** Une pièce portée, décrite : son nom, son article au catalogue (`id`), son Encombrement, et ce que le catalogue ou
  *  la pièce en disent (Dégâts, mains, allonge, portée, qualités) ; pour une arme de tir, les `munitions` qui restent.
  *  Les PA d'une armure se lisent par zone au héros. */
-export interface PieceDecrite { label: string; id?: string; enc: number; degats?: string; mains?: number; allonge?: string; portee?: number; qualites: Qualite[]; munitions?: { label: string; nombre: number } }
+export interface PieceDecrite {
+  label: string;
+  id?: string;
+  forme?: string;
+  bouclier?: boolean;
+  enc: number;
+  degats?: string;
+  mains?: number;
+  allonge?: string;
+  portee?: number;
+  qualites: Qualite[];
+  munitions?: { label: string; nombre: number };
+}
 /** L'équipement du héros : ses deux mains (set de mêlée), son arme à distance (set de tir) et son armure portée. */
 export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDecrite; tir?: PieceDecrite; armure?: PieceDecrite } {
   const { melee, tir } = sets(h);
@@ -149,6 +161,7 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
     const munition = MUNITIONS[it.trappingId ?? ''];
     return {
       label: it.label, enc: Number(it.enc ?? 0), qualites: a?.qualites ?? [], ...(it.trappingId ? { id: it.trappingId } : {}), ...(a?.degats ? { degats: a.degats } : {}), ...(a?.mains ? { mains: a.mains } : {}), ...(a?.allonge ? { allonge: a.allonge } : {}), ...(a?.portee ? { portee: a.portee } : {}),
+      forme: it.shape?.id, bouclier: it.shield ?? a?.bouclier,
       ...(munition ? { munitions: { label: articleDuCatalogue(munition).label, nombre: unitesDuTrapping([h.c], munition) } } : {}),
     };
   };
@@ -161,20 +174,14 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
   };
 }
 
-/** Ce qui se voit du héros équipé : la forme (`shape.id`) de ce que tiennent ses mains (set de mêlée) et combien de
- *  mains prend son arme, la forme de son arme de tir, la plus lourde des armures d'une pièce dans lesquelles se lit son
- *  armure (`armureRapideDe`) et les membres couverts. */
-export interface Allure { main?: { forme: string; mains: number }; secondaire?: string; tir?: string; armure?: { poids: ArmureDeLaForge; bras: boolean; jambes: boolean } }
+/** La plus lourde des armures d'une pièce portées et les membres couverts. */
+export interface Allure { armure?: { poids: ArmureDeLaForge; bras: boolean; jambes: boolean } }
 export function allure(h: Pick<Heros, 'c'>): Allure {
-  const lo = sets(h), main = objetDe(h, lo.melee?.main), secondaire = objetDe(h, lo.melee?.secondaire), tir = objetDe(h, lo.tir?.main);
   const portees = (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped);
   const lues = new Set(portees.map((i) => i.trappingId && armureRapideDe(i.trappingId)));
   const poids = [...ARMURES_DE_LA_FORGE].reverse().find((b) => lues.has(b));
   const couvre = (zone: 'bras' | 'jambe') => portees.some((i) => i.locs?.some((l) => l.startsWith(zone)));
-  return {
-    ...(main?.shape ? { main: { forme: main.shape.id, mains: main.hands ?? 1 } } : {}), ...(secondaire?.shape ? { secondaire: secondaire.shape.id } : {}),
-    ...(tir?.shape ? { tir: tir.shape.id } : {}), ...(poids ? { armure: { poids, bras: couvre('bras'), jambes: couvre('jambe') } } : {}),
-  };
+  return poids ? { armure: { poids, bras: couvre('bras'), jambes: couvre('jambe') } } : {};
 }
 
 /** Les échoppes du hameau, chacune son archétype de marchand du noyau (`merchants.json`) et ce qu'elle vend au palier

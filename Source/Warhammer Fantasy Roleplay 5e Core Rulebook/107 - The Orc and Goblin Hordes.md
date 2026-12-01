@@ -8,23 +8,21 @@ The scourge of civilised peoples, orcs and goblins raid towns and villages, leav
 
 Scrawny, spiteful, nimble, and possessed of a degree of mean cunning, a goblin's instinct for self preservation should never be underestimated. Though cowardly, they readily band together if this secures an overwhelming advantage in numbers. Goblins frequently join with orc armies — not always by choice — opportunistically helping themselves to the spoils of war while others do most of the actual fighting.
 
-# *'Where is they? Where is they? Where is his eyes?'*
+*'Where is they? Where is they? Where is his eyes?'*
 
 — Taunting of a captive by goblins of the Cluster Eye Tribe
 
 #### **GOBLIN**
 
-| M | WS     | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |
-|---|--------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 25     | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |  |  |
+| M | WS     | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|--------|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 25     | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |
 
-**Attacks**
+#### **Attacks**
 
 **Hand Weapon** (30/+7)
 
-**Optional Shortbow and Arrows:**
-
-(35/+6) 40 yards, *Impale*
+**Optional Shortbow and Arrows:** (35/+6) 40 yards, *Impale*
 
 #### **Armour**
 
@@ -60,9 +58,9 @@ Orcs are nasty, brutal, belligerent, and almost immune to pain. Muscular and bro
 
 #### **ORC**
 
-| M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |
-|-----|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4   | 25 | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |  |  |
+| M   | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|-----|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4   | 25 | 30 | 30 | 30 | 20 | 30 | 25  | 20  | 20 | 15  | 11 |
 
 #### **Attacks**
 
@@ -88,9 +86,7 @@ Endurance 50, Melee (Basic) 40, Ranged (Bow) 35
 
 #### **Traits**
 
-#### **Animosity (Orcs and Goblins):**
-
-The creature dislikes orcs and goblins, see page 183
+**Animosity (Orcs and Goblins):** The creature dislikes orcs and goblins, see page 183
 
 **Belligerent:** As long as they possess Advantage and their opponent does not, they are immune to *Fear*
 
@@ -112,9 +108,9 @@ Pea-brained creatures akin to enthusiastic, uncontrolled puppies, snotlings are 
 
 #### **SNOTLING**
 
-| M | WS       | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |  |  |
-|---|----------|----|----|----|----|----|-----|-----|----|-----|---|--|--|
-| 4 | 20       | 20 | 20 | 20 | 20 | 30 | 20  | 10  | 20 | 15  | 4 |  |  |
+| M | WS       | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |
+|---|----------|----|----|----|----|----|-----|-----|----|-----|---|
+| 4 | 20       | 20 | 20 | 20 | 20 | 30 | 20  | 10  | 20 | 15  | 4 |
 
 #### **Attacks**
 
@@ -137,3 +133,5 @@ Pea-brained creatures akin to enthusiastic, uncontrolled puppies, snotlings are 
 **Size (Small):** See page 360 for implications of size
 
 #### **Optional Traits**
+
+*Swarm, Trained (Broken, Fetch, Guard), Venom (Challenging)*

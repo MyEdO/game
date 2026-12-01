@@ -11,7 +11,6 @@ import type * as miscastDef from '../defs/miscast';
 import type * as structureCriticalsDef from '../defs/structure-criticals';
 import type * as artilleryMisfireDef from '../defs/artillery-misfire';
 import type * as crewTestTypesDef from '../defs/crew-test-types';
-import type * as tableauDesEvenements from '../defs/interludeEvents';
 import type * as shipCriticalsDef from '../defs/ship-criticals';
 import type * as riverCriticalsDef from '../defs/river-criticals';
 
@@ -49,7 +48,7 @@ export type CleDEnjeuSaisie = StakeKey & { dataset: Exclude<StakeDataset, 'etat'
  *  (`src/data/index.ts`). */
 const CATEGORIES_NOMMEES_A_POOL = [
   'symptoms', 'seaShanties', 'maladies', 'psychologies', 'maneuvers', 'spells', 'mutations', 'mutationTables',
-  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'regles', 'activities', 'skills',
+  'tavernGames', 'talents', 'traits', 'trappings', 'qualities', 'etats', 'creatures', 'regles', 'activities', 'skills', 'effectTableRows',
 ] as const satisfies readonly CleCodex[];
 
 export type CategorieNommeeAPool = (typeof CATEGORIES_NOMMEES_A_POOL)[number];
@@ -62,7 +61,6 @@ const FICHIERS_DES_TABLES_TIREES: readonly string[] = [
   'structure-criticals.json' satisfies typeof structureCriticalsDef.file,
   'artillery-misfire.json' satisfies typeof artilleryMisfireDef.file,
   'crew-test-types.json' satisfies typeof crewTestTypesDef.file,
-  'interludeEvents.json' satisfies typeof tableauDesEvenements.file,
   'ship-criticals.json' satisfies typeof shipCriticalsDef.file,
   'river-criticals.json' satisfies typeof riverCriticalsDef.file,
 ];

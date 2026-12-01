@@ -4,7 +4,7 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
-import { DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
+import { CHAR_KEYS, DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -141,10 +141,16 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 export function traitPassiveMods(traits: TraitsDesignes | undefined): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
-    const ops = findTraitById(t.id)?.passive; // lecture PAR ID stable (≠ jointure par libellé)
+    const def = findTraitById(t.id);
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'traits', id: t.id } }); // le collecteur affecte le kind (≠ donnée)
+    const src = { category: 'traits', id: t.id } as const;
+    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    const bonus = def?.bonusDeCaracteristiqueAppris;
+    if (bonus && 'value' in t && typeof t.value === 'number') {
+      const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
+      if (characteristic) out.push({ op: { op: 'charMod', characteristic, mod: t.value }, kind: 'intrinseque', src });
+    }
   }
   return out;
 }

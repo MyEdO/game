@@ -2,12 +2,12 @@ import type { Combatant } from '../engine/types';
 import { tableTotale } from '../lib/tableTotale';
 import type { Scene } from './monde/scene';
 import type { Banc } from './banc.testkit';
-import type { NetState } from './etat';
+import { initialNet, type NetState } from './etat';
 import { castSpell } from './combatFlow';
 import { imposerLesD100 } from './battleRng.testkit';
 
 export const netDuTest = (mode: 'hote' | 'invite', mySeat: number, invite: string): NetState => ({
-  mode, mySeat, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
+  ...initialNet(), mode, mySeat, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: { [invite]: 1 }, slots: [1, 1, 0, 0], rangs: {}, gmSeat: 0,
 });
 

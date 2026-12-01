@@ -309,16 +309,19 @@ function opsDeLEchec(node: FlowTestNode): GameOp[] {
  *  MSRC 16 l.101), Blessure directe + État (éclatement du Vers du Reik, l.142). Les ops RICHES à dés/table
  *  (`rollTable`/`charDamage` — table du Vers de carie, l.90) passent par la voie DIFFÉRÉE (`maladie-test-quotidien`
  *  → `applyOps` côté state, vocabulaire complet) ; elles sont IGNORÉES ici (jamais roulées à l'aveugle). */
-function applyOnFailInline(c: Combatant, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique): void {
+function applyOnFailInline(c: Combatant, maladieId: string, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique): void {
   const log = sortie;
   for (const op of onFail) {
     if (op.op === 'aggravateSymptom') {
       const r = aggravateDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity);
       log.push(...r.log.map((x) => ligneDeTexte(x)));
-      if (r.etat === 'deja' && op.otherwise?.length) applyOnFailInline(c, op.otherwise, contractOnce, sortie);
+      if (r.etat === 'deja' && op.otherwise?.length) applyOnFailInline(c, maladieId, op.otherwise, contractOnce, sortie);
     } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity).map((x) => ligneDeTexte(x)));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
-    else if (op.op === 'kill') log.push(ligneDeTexte(fateSaveOrDie(c) ? t('op.mort.sauveParLeDestin', { name: nomDe(c) }) : t('op.mort', { name: nomDe(c) })));
+    else if (op.op === 'kill') {
+      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+      log.push(ligneDeTexte(t(message, { name: nomDe(c) })));
+    }
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
       if (n > 0) { c.wounds.current = Math.max(0, c.wounds.current - n); sortie.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n })); }
@@ -698,7 +701,7 @@ export function tickDisease(
         if (tick.difficulty == null) {
           // Conséquence INCONDITIONNELLE (pas de jet, MSRC 16 l.142) : appliquée DIRECTEMENT ici, via l'interprète inline restreint.
           const sortie: Applique = [];
-          applyOnFailInline(c, tick.onFail, contractOnce, sortie);
+          applyOnFailInline(c, dz.id, tick.onFail, contractOnce, sortie);
           log.push(...sortie);
         } else {
           defer({ kind: 'maladie-test-quotidien', label: t('step.sujetPrecision', { sujet: symptomLabel(inst.symptomId), precision: diseaseLabel(dz.id) }), test: tick.test, difficulty: tick.difficulty, ...(mods.length ? { mods } : {}), meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: tick.onFail } });

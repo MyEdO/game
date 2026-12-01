@@ -47,6 +47,7 @@ import { dayIndex } from '../engine/clock';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { baseWithTalents, poserLaDetermination } from '../engine/talentEffects';
+import { HORS_COMBAT } from './monde/planDuNiveau';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -122,7 +123,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
   it('la Compétence de carrière à acquérir porte la remise du Talent qui l’ajoute : ouverte à son coût remisé, son geste l’achète à ce coût (LDB 10)', () => {
     const base = heros('emissaire', { careerLevel: 2 });
     const emissaire = { ...base, talents: [...base.talents, { talentId: 'artiste', spec: 'ecriture', times: 1 }], xp: 0 };
-    const art = (h: Combatant) => buildAdvancementView({ battle: null, flags: {} }, h).skills.find((s) => !s.known && s.skill.id === 'art' && s.skill.spec === 'ecriture')!;
+    const art = (h: Combatant) => buildAdvancementView(HORS_COMBAT, h).skills.find((s) => !s.known && s.skill.id === 'art' && s.skill.spec === 'ecriture')!;
     const cout = art(emissaire).nextCost!;
     expect(cout, 'témoin : la remise abaisse le coût de la 1re Augmentation').toBe(5);
     avecGroupe([{ ...emissaire, xp: cout }], (partie) => {
@@ -136,7 +137,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 
   it('la Compétence d’un emplacement à désigner, désigné ou non, pas encore apprise, est à acquérir : son geste l’achète', () => {
     const soldat = heros('soldat', { careerLevel: 2, xp: 5000 });
-    const ouvert = buildAdvancementView({ battle: null, flags: {} }, soldat).skillSlotsOpen.find((r) => r.options.some((o) => !o.ownedAdvances))!;
+    const ouvert = buildAdvancementView(HORS_COMBAT, soldat).skillSlotsOpen.find((r) => r.options.some((o) => !o.ownedAdvances))!;
     const { skill, geste, refus } = ouvert.options.find((o) => !o.ownedAdvances)!;
     const apprise = (h: Combatant) => h.skills.find((s) => s.id === skill.id && s.spec === skill.spec)?.advances;
     expect(refus, 'témoin : l’option de l’emplacement non désigné est ouverte').toBeNull();
@@ -157,7 +158,7 @@ describe('buildAdvancementView — chaque rangée achetable est le geste de son 
 
   it('un emplacement « A ou B » non désigné propose ses deux Compétences, et elles seules (Alchimiste, Métier (Forgeron) ou Métier (Orfèvre))', () => {
     const alchimiste = heros('alchimiste', { careerLevel: 2, xp: 0 });
-    const emplacement = buildAdvancementView({ battle: null, flags: {} }, alchimiste).skillSlotsOpen.find((r) => r.options.some((o) => o.skill.id === 'metier'))!;
+    const emplacement = buildAdvancementView(HORS_COMBAT, alchimiste).skillSlotsOpen.find((r) => r.options.some((o) => o.skill.id === 'metier'))!;
     expect(emplacement.options.map((o) => o.skill)).toEqual([{ id: 'metier', spec: 'forgeron' }, { id: 'metier', spec: 'orfevre' }]);
     avecGroupe([alchimiste], (partie) => refuseCommeLeVerbe(partie, emplacement.options[0]));
   });

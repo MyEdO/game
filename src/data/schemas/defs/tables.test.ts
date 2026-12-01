@@ -1,9 +1,12 @@
 /** #1595 — couverture des Tables d'effets (VDM 12 l.435 « 11+ »), patron `structureCriticals.test.ts`. */
 import { describe, expect, it } from 'vitest';
 import { validateDataset } from '../validate';
-import tablesJson from '../../tables.json';
+import tablesServi from '../../tables.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { versDisque } from '../grammaire/prose';
 
+/** La forme DISQUE : le module servi porte la prose matérialisée de ses adresses (`prose-source-plugin`). */
+const tablesJson = versDisque(tablesServi);
 const clone = () => structuredClone(tablesJson);
 
 describe('tables.json — chaque table couvre son dé depuis 1', () => {

@@ -8,7 +8,7 @@ import * as J from './jeu';
 import type { CharKey } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
-import { DEGRADES_DES_FIGURINES } from './figures';
+import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from './kit';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
@@ -213,7 +213,7 @@ function demarrer(): void {
         // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
         // racontent ensuite au carton.
         const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, destination, etat.roster);
+        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, destination);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -239,7 +239,7 @@ function demarrer(): void {
         if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
         const m = ouvert;
         ouvert = null; rendre();
-        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination, etat.roster);
+        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination);
       }
       case 'rentrer': {
         if (!etat.expedition) return;

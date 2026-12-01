@@ -1,7 +1,7 @@
 import type { DocumentRemis } from './campagne';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { Combatant, ItemInstance } from '../engine/types';
+import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
 import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
@@ -11,8 +11,10 @@ import type { Dir8 } from '../geometry/dir8';
 import type { LocalIntent } from './localIntent';
 import type { IdDeCompagnie, IdDeHeros, IdDIntention } from './designations';
 import type { RefusIHM } from './refusVisible';
+import type { IdParticipantDeCampagne, ParticipantDeCampagne } from './participantsDeCampagne';
 import type { EtatDeSequence } from './sequenceContract';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
+import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { MoveSnapshot } from './monde/combatGeometry';
 import type { BattleZone } from './monde/zones';
 import type { InterludeState, BankDeposit, PendingActivity } from './interludeFlow';
@@ -25,6 +27,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
 import type { NavalPossessionState, Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
+import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
 import type { FinDeSeance } from './partyFlow';
 import type { PendingShoreLeave } from './seaVoyageFlow';
 import type * as tavernFlow from './tavernFlow';
@@ -300,6 +303,7 @@ export interface Objective {
 export interface CampaignDoc {
   scenes: Scene[];
   worldMap?: import('./worldMap').WorldMap | null;
+  regions?: RegionsDeProjet;
   narratif: NarratifBlock;
   startSceneId: string;
   /** Identité du document de projet chargé : l'`id` du `ProjectDoc` PARSÉ, jamais la clé d'une entrée
@@ -313,6 +317,7 @@ export interface PaquetALancer {
   scenes: Scene[];
   entryId: string;
   worldMap?: import('./worldMap').WorldMap | null;
+  regions?: RegionsDeProjet;
   narratif?: NarratifBlock;
   projet: CampaignDoc['projet'];
 }
@@ -431,6 +436,7 @@ export interface NetState {
   /** Code de room à 6 caractères (affiché/copiable par l'hôte, voyage dans les snapshots). */
   roomCode: string | null;
   seatNames: Record<number, string>;
+  participantParSiege: Partial<Record<number, IdParticipantDeCampagne>>;
   /** Vue HÔTE : sièges en cours de reconnexion (absent = connecté). */
   presence: Record<number, 'present' | 'absent'>;
   /** Vue INVITÉ : sa propre connexion (préservée à l'application des snapshots). */
@@ -446,7 +452,7 @@ export interface NetState {
   gmSeat?: number;
 }
 export const initialNet = (): NetState => ({
-  mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, presence: {},
+  mode: 'local', mySeat: 0, roomCode: null, seatNames: {}, participantParSiege: {}, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: {}, slots: [], rangs: {},
 });
 
@@ -501,12 +507,18 @@ export interface FicheDePnjGardee {
 export interface EtatDeJeu {
   screen: Ecran;
   party: Combatant[];
+  /** CRB 021 l.203 */
+  participantsDeCampagne: ParticipantDeCampagne[];
   /** Le nombre de héros que le groupe engage, que le jeu déclare et que l'hôte pose à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; 0 tant qu'aucun jeu ne l'a posé. MyEdO/game#5250 */
   tailleDuGroupe: number;
   /** Le format du contenu de projet que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) ; `null` : un jeu sans contenu de projet. MyEdO/game#5300 */
   formatDuContenu: string | null;
+  /** CRB 021 l.203 */
+  successionDeDestinee: import('./successionDeDestinee').EtatDeSuccessionDeDestinee;
+  /** CRB 021 l.203 */
+  dossiersDeDestinee: Record<string, import('./instructionDeDestinee').DossierDeDestinee>;
   /** Le critère de succession d'un patron mort que le jeu déclare, posé par l'hôte à chaque ouverture de la partie
    *  (`ouvrirAuGroupe`) : son meilleur Homme de main vivant lui succède (`patronsTombes`, `transitionDuJeu.ts`) ;
    *  `null` : le patron mort garde ses Hommes de main. LDB 75 l.11 ; MyEdO/game#5276 */
@@ -621,6 +633,8 @@ export interface EtatDeJeu {
    *  `restockDays` écoulés. `rolledAt` = gameTime du dernier tirage. `bargainLocked` = le joueur a négocié
    *  puis quitté SANS payer → plus de Marchandage avec ce marchand jusqu'au prochain réassort. Reset en nouvelle partie. */
   merchantStocks: MerchantStocks;
+  /** Effets des événements sur les achats, jusqu'à l'intermède suivant. CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
+  modificateursDuMarcheDIntermede: ModificateurDuMarcheDIntermede[];
   battle: BattleState | null;
   /** La SÉRIE D'ATTAQUES SUBIES hors bataille (op `attaquesSubies`) : l'assaillant, seul hôte hors du groupe, lu par
    *  `porteurParId` et `touchActors` ; `cibleId`, le héros attaqué, au contact de l'assaillant ; `avant`, ce héros tel
@@ -795,14 +809,10 @@ export interface EtatDeJeu {
    *  frise) — le prochain clic sur un adversaire (carte OU frise) déclenche `declencherLeTirPreventif`. `null` = aucune. */
   preemptAiming: string | null;
   /** Sauvetage par le Destin en attente (LDB 17 l.29-32). */
-  pendingFateSave: ({ heroId: string;
-    /** L'auteur du coup direct, dont se lisent les Cibles de l'Animosité acquise si le héros dépense le Destin
-     *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15). */
-    foeId?: string } & (
-    /** Le coup létal : `avantLeCoup`, le porteur tel qu'avant le coup, que « Comment ça a pu rater ? » restaure
-     *  (LDB 17 l.32). */
-    | { source: 'hit'; avantLeCoup: Combatant }
-    | { source: 'slow' })) | null;
+  pendingFateSave: ({ heroId: string } & (
+    | { source: 'hit'; avantLeCoup: Combatant; cause: Extract<CauseDuDeces, { genre: 'coup' }> }
+    | { source: 'slow'; cause: Extract<CauseDuDeces, { genre: 'agonie' | 'hemorragie' }> }
+  )) | null;
   /** Récompenses de victoire capturées (écran de fin de combat) ; null hors victoire. */
   pendingVictory: PendingVictory | null;
   /** VOL TERRESTRE en cours (#327) : le combat courant est né d'une péripétie dangereuse terrestre —
@@ -822,7 +832,9 @@ export interface EtatDeJeu {
    *  null = « Nouvelle partie » standard (campagne par défaut). `id` (#608) : plombé à la sélection
    *  (builtin/publié) pour que `PartyScreen` surligne par id, jamais par `label`. `projet` : l'id du
    *  DOCUMENT lancé (`CampaignDoc.projet`), distinct de `id` pour une entrée de bibliothèque (#2206). */
-  pendingCampaign: { id: string; label: string; scenes: Scene[]; startSceneId: string; worldMap?: import('./worldMap').WorldMap | null; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string } } | null;
+  pendingCampaign: (Pick<CampaignDoc, 'scenes' | 'startSceneId' | 'worldMap' | 'regions'> & {
+    id: string; label: string; activeAxes?: string[]; narratif?: NarratifBlock; projet: { id: string };
+  }) | null;
   /** Interlude « Entre deux aventures » (LDB 22-23, Jalon 5) — état + dépôts bancaires + commandes. */
   interlude: InterludeState | null;
   bank: BankDeposit[];
@@ -949,9 +961,12 @@ export function etatInitialDuJeu(): EtatDeJeu {
     marchandagesDeBillet: {},
     travelRecap: null,
     party: [],
+    participantsDeCampagne: [],
     tailleDuGroupe: 0,
     formatDuContenu: null,
     successionDuPatron: null,
+    successionDeDestinee: { titulaireParHeros: {}, droits: [] },
+    dossiersDeDestinee: {},
     contenuDuProjet: null,
     compagnies: [],
     compagnieDuGroupe: null,
@@ -985,6 +1000,7 @@ export function etatInitialDuJeu(): EtatDeJeu {
     dialogueHistory: [],
     merchant: null,
     merchantStocks: {},
+    modificateursDuMarcheDIntermede: [],
     tavernGames: null,
     battle: null,
     serieSubie: null,

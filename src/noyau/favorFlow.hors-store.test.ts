@@ -12,6 +12,9 @@ import { fromBrass } from '../engine/money';
 import { creditBourse } from './bourseFlow';
 import { testScene } from '../scenes/test-fixture';
 import { setRule, resetRule } from '../engine/policy';
+import { refusDAcquitterUneFaveur } from './verdictsDInterlude';
+import { interludeEnVue } from './interludeEnVue';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +37,7 @@ function openInterlude(heroId: string, left = 3, granted = left) {
   banc.getState().ouvrirLInterlude(1);
   draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
   const itl = banc.getState().interlude!;
-  itl.perHero[heroId] = { ...itl.perHero[heroId], fx: undefined, left, granted };
+  itl.perHero[heroId] = { ...itl.perHero[heroId], modificateurs: undefined, left, granted };
   banc.setState({ interlude: { ...itl } });
 }
 
@@ -43,7 +46,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('grantFavor : crée une Faveur portée par le héros', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu');
+    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favors = banc.getState().favors;
     expect(favors).toHaveLength(1);
     expect(favors[0]).toMatchObject({ heroId, level: 'mineure', owedTo: 'un aubergiste', progress: 0 });
@@ -51,7 +54,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('Mineure : UNE Activité l’acquitte (LDB 23 l.147)', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu');
+    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favorId = banc.getState().favors[0].id;
     openInterlude(heroId, 3);
     banc.getState().solderLaFaveur(heroId, favorId);
@@ -61,7 +64,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('Majeure : DEUX Activités consécutives l’acquittent, réparties sur deux interludes (LDB 23 l.149)', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète');
+    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète', 'due');
     const favorId = banc.getState().favors[0].id;
 
     openInterlude(heroId, 3);
@@ -76,7 +79,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('Majeure interrompue par CHOIX : un emplacement DISPONIBLE non consacré remet la progression à 0', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète');
+    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète', 'due');
     const favorId = banc.getState().favors[0].id;
 
     openInterlude(heroId, 3);
@@ -92,7 +95,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('Majeure : un interlude SANS aucun emplacement possible ne rompt RIEN (rupture par CHOIX seul, #1040)', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète');
+    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète', 'due');
     const favorId = banc.getState().favors[0].id;
 
     openInterlude(heroId, 3);
@@ -112,7 +115,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('emplacements TOUS dépensés ailleurs : la chaîne casse (le héros POUVAIT consacrer, il ne l’a pas fait)', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète');
+    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un noble', 'Une escorte discrète', 'due');
     const favorId = banc.getState().favors[0].id;
 
     openInterlude(heroId, 3);
@@ -126,7 +129,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
 
   it('Importante : jamais acquittable par Activité (LDB 23 l.151) — no-op, la Faveur demeure', () => {
     const heroId = setup();
-    banc.getState().accorderLaFaveur(heroId, 'importante', 'un seigneur', 'Éliminer un rival');
+    banc.getState().accorderLaFaveur(heroId, 'importante', 'un seigneur', 'Éliminer un rival', 'due');
     const favorId = banc.getState().favors[0].id;
     openInterlude(heroId, 3);
     banc.getState().solderLaFaveur(heroId, favorId);
@@ -135,10 +138,25 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(banc.getState().interlude!.perHero[heroId].left).toBe(3); // aucune Activité consommée
   });
 
+  it('Faveur due AU héros (LDB 22 l.12 ; CRB 047 l.85) : ni acquittée par Activité, ni rompue, ni offerte au volet', () => {
+    const heroId = setup();
+    banc.setState({ party: banc.getState().party.map((h) => (h.id === heroId ? { ...h, careerLevel: 2 } : h)) });
+    banc.getState().accorderLaFaveur(heroId, 'majeure', 'un allié', 'Un allié disculpé', 'acquise');
+    const favorId = banc.getState().favors[0].id;
+    openInterlude(heroId, 3);
+    expect(refusDAcquitterUneFaveur(banc.getState(), heroId, favorId)).toBe(t('favor.acquiseNonDue'));
+    banc.getState().solderLaFaveur(heroId, favorId);
+    banc.getState().rompreLaFaveur(heroId, favorId);
+    expect(banc.getState().favors.map((f) => [f.sens, f.progress])).toEqual([['acquise', 0]]);
+    expect(banc.getState().interlude!.perHero[heroId].left).toBe(3);
+    expect(banc.getState().party.find((h) => h.id === heroId)!.careerLevel).toBe(2);
+    expect(interludeEnVue(banc.getState())!.heros.flatMap((h) => h.activites).some((a) => a.id === 'faveur')).toBe(false);
+  });
+
   it('Rupture : retire la Faveur et réduit le Niveau de Carrière de 1, plancher 0 (LDB 23 l.141)', () => {
     const heroId = setup();
     banc.setState({ party: banc.getState().party.map((h) => (h.id === heroId ? { ...h, careerLevel: 1 } : h)) });
-    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu');
+    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favorId = banc.getState().favors[0].id;
     banc.getState().rompreLaFaveur(heroId, favorId);
     expect(banc.getState().favors).toHaveLength(0);
@@ -146,7 +164,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     expect(hero.careerLevel).toBe(0); // 1 − 1 = 0
 
     // Plancher 0 : rompre une seconde Faveur ne descend pas sous 0.
-    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un autre créancier', 'Un autre service');
+    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un autre créancier', 'Un autre service', 'due');
     const favorId2 = banc.getState().favors[0].id;
     banc.getState().rompreLaFaveur(heroId, favorId2);
     expect(banc.getState().party.find((h) => h.id === heroId)!.careerLevel).toBe(0);
@@ -156,7 +174,7 @@ describe('Faveurs (LDB 23 l.139-151, #509)', () => {
     setRule('faveur-rumeur-se-repand', false);
     const heroId = setup();
     banc.setState({ party: banc.getState().party.map((h) => (h.id === heroId ? { ...h, careerLevel: 2 } : h)) });
-    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu');
+    banc.getState().accorderLaFaveur(heroId, 'mineure', 'un aubergiste', 'Un service rendu', 'due');
     const favorId = banc.getState().favors[0].id;
     banc.getState().rompreLaFaveur(heroId, favorId);
     expect(banc.getState().party.find((h) => h.id === heroId)!.careerLevel).toBe(2);

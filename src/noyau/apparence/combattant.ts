@@ -51,14 +51,16 @@ export type FamilleDeCorps = NonNullable<EntreeDuDataset<'planDeBestiaire'>['fam
  *  générateur construit, s'il n'a pas la base humanoïde. */
 export interface FormeDuCombattant {
   readonly echelle: number;
-  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps };
+  readonly corps?: { readonly id: string; readonly famille: FamilleDeCorps } & Pick<PorteeDeComposition, 'palette'>;
 }
 
 /** La forme du corps de `c` (`FormeDuCombattant`) ; `null` si son espèce n'a aucun plan ou y est omise. */
 export function formeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): FormeDuCombattant | null {
   const plan = planDeLEspece(c.species, cat);
   if (plan?.echelle === undefined) return null;
-  return { echelle: plan.echelle, ...(plan.corps !== undefined && plan.famille !== undefined ? { corps: { id: plan.corps, famille: plan.famille } } : {}) };
+  const echelle = plan.echelle;
+  if (plan.corps === undefined || plan.famille === undefined) return { echelle };
+  return { echelle, corps: { id: plan.corps, famille: plan.famille, ...paletteDuCombattant(c, undefined, undefined, cat) } };
 }
 
 type GroupeDArmure = Extract<EntreeDuDataset<'weaponGroups'>, { kind: 'armour' }>;
@@ -88,10 +90,13 @@ function rangementDerive(w: Weapon, cat: Catalogue): Pick<ObjetPorte, 'rangement
 type Armure = { objet: ObjetPorte; couche: number };
 
 /** L'armure équipée `i` : ses localisations et sa teinte (`teinteDeLObjet`). */
-const armureEquipee = (i: ItemInstance, cat: Catalogue): Armure => ({
-  objet: { nom: i.trappingId ?? i.label, trappingId: i.trappingId, candidats: [], locs: i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), ...saTeinte(i, cat) },
-  couche: groupeDArmureDe(i.subType, cat)?.couche ?? -1,
-});
+function armureEquipee(i: ItemInstance, cat: Catalogue): Armure {
+  const groupe = groupeDArmureDe(i.subType, cat);
+  return {
+    objet: { nom: i.trappingId ?? i.label, trappingId: i.trappingId, candidats: [], locs: i.locs ?? localisationsDeLoc(entreeDe('trappings', i.trappingId, cat)?.loc), ...(groupe ? { groupeDArmure: groupe.id } : {}), ...saTeinte(i, cat) },
+    couche: groupe?.couche ?? -1,
+  };
+}
 
 /** L'armure de statbloc déclarée portée regroupe ses Localisations par palier de PA nets. #774 */
 function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
@@ -104,7 +109,7 @@ function armureDeStatbloc(c: Combatant, cat: Catalogue): Armure[] {
     const groupe = groupeDuPalier(pa, cat);
     parGroupe.set(groupe, [...(parGroupe.get(groupe) ?? []), loc]);
   }
-  return [...parGroupe].map(([groupe, locs]) => ({ objet: { nom: groupe.label, candidats: [], locs, ...(groupe.teinte ? { teinte: groupe.teinte.id } : {}) }, couche: groupe.couche }));
+  return [...parGroupe].map(([groupe, locs]) => ({ objet: { nom: groupe.label, candidats: [], locs, groupeDArmure: groupe.id, ...(groupe.teinte ? { teinte: groupe.teinte.id } : {}) }, couche: groupe.couche }));
 }
 
 /** L'armure de `c` : ses armures équipées qui revêtent des pièces, sinon son armure de statbloc déclarée portée ; de la
@@ -167,7 +172,7 @@ export function porteeDuCombattant(c: Combatant, cat: Catalogue = catalogueDuPro
   const armes = new Set([...tenues.map((t) => t.arme), ...rangees].flatMap((w) => (w.uid ? [w.uid] : [])));
   const armures = armuresDuCombattant(c, armes, cat);
   const objets: ObjetPorte[] = [
-    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme), prise: hand, ...saTeinte(arme, cat) })),
+    ...tenues.filter(({ arme }) => estUneVraieArme(arme)).map(({ arme, hand, mains }) => ({ nom: arme.trappingId ?? arme.label, trappingId: arme.trappingId, candidats: apparencesCandidates(arme), prise: hand, mains, ...saTeinte(arme, cat) })),
     ...rangees.filter(estUneVraieArme).map((w) => ({ nom: w.trappingId ?? w.label, trappingId: w.trappingId, candidats: apparencesCandidates(w), ...rangementDerive(w, cat), ...saTeinte(w, cat) })),
     ...(c.items ?? [])
       .filter((i) => i.equipped && i.kind !== 'armor' && !armes.has(i.uid) && i.trappingId !== undefined && piecesDeLObjet(i.trappingId, undefined, cat).length > 0)

@@ -31,7 +31,7 @@ function setup(careerId: string) {
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
   const itl = banc.getState().interlude!;
-  itl.perHero[h.id] = { ...itl.perHero[h.id], fx: undefined, left: 3 };
+  itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 3 };
   banc.setState({ interlude: { ...itl } });
   return h.id;
 }

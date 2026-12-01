@@ -217,7 +217,7 @@ describe('Jet sans pilote de la passe (design B1b, D1 et D5)', () => {
     const { H: [h], E: [e] } = setup();
     lu(h).causesTerreur = 2;
     lu(e).causesTerreur = 2;
-    banc.setState({ pendingFateSave: { heroId: h, source: 'slow' } });
+    banc.setState({ pendingFateSave: { heroId: h, source: 'slow', cause: { genre: 'agonie' } } });
     openRoundStartPsych(g, banc.setState);
     expect(psy(e, 'peur').map((p) => p.sourceId)).toEqual([h]);
     expect(g().pendingCascade).toBeFalsy();

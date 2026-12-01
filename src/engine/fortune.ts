@@ -1,5 +1,5 @@
 import { fortuneMax } from './talentEffects';
-import type { Combatant } from './types';
+import type { CauseDuDeces, Combatant } from './types';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -41,15 +41,25 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
   return source === 'hit' ? ['survivre', 'eviter'] : ['survivre'];
 }
 
-/** Mort certaine évitée en brûlant 1 Point de Destin (LDB 17 l.29-37) : Destin −1 et la cible
- *  survit à 1 Blessure minimum (true) ; sans Destin, elle meurt (`dead`, false). La prose du
- *  dénouement reste au call-site (contexte : hémorragie, op kill, tick de maladie). */
-export function fateSaveOrDie(c: Combatant): boolean {
-  if ((c.fate ?? 0) > 0) {
-    c.fate = (c.fate ?? 0) - 1;
-    c.wounds.current = Math.max(1, c.wounds.current);
-    return true;
-  }
+/** CRB 021 l.203 */
+export function constaterDeces(c: Combatant, cause: CauseDuDeces): void {
+  if (c.dead) return;
   c.dead = true;
+  c.deces = cause;
+}
+
+/** LDB 17 l.29-37 */
+export function sauverParLeDestin(c: Combatant): boolean {
+  const fate = c.fate ?? 0;
+  if (c.dead || fate <= 0) return false;
+  c.fate = fate - 1;
+  c.wounds.current = Math.max(1, c.wounds.current);
+  return true;
+}
+
+/** LDB 17 l.29-37 */
+export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces): boolean {
+  if (sauverParLeDestin(c)) return true;
+  constaterDeces(c, cause);
   return false;
 }

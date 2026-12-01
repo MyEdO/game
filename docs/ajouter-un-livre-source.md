@@ -532,10 +532,9 @@ Trois points d'enregistrement, dans cet ordre :
    OBLIGATOIRE sur une entrée de fiche, `bloque` seul est refusé. Elle couvre tout topic de la fiche
    qui n'a pas d'entrée propre (la plus spécifique l'emporte), et `raw:reconcile` CRÉDITE les
    chapitres de cœur dont toutes les fiches qui les décrivent sont ainsi déclarées : aucune entrée
-   `B2 <ABRÉV> <ch>` à écrire au stock. L'entrée vit aussi longtemps que son ticket
-   (`scripts/git-hooks/porte-du-commit.mjs`, `evaluateRegistresPorteurs`, qui boucle sur les registres
-   PORTEURS de ticket listés par `scripts/hooks/registres-porteurs.json`) : à la fermeture elle part,
-   et tout topic encore non implémenté redevient orphelin, à ticketer nommément.
+   `B2 <ABRÉV> <ch>` à écrire au stock. Une entrée de fiche exige un ticket ouvert et doit couvrir au
+   moins un topic en B1 ou créditer effectivement un chapitre en B2, `raw:reconcile` refusant les
+   entrées sans couverture et `raw:implemente` les topics orphelins.
 2. **`docs/raw/sources.md`** — la page des sources est TRANSVERSE : elle vit à la racine de l'Atlas et
    porte les livres de TOUS les cœurs, quel que soit le cœur du livre ajouté (ou son absence de cœur).
    Y ajouter une ligne à la table (abrév, titre, dossier, rôle en une phrase), sans aucun compte

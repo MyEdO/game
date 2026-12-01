@@ -95,22 +95,23 @@ describe('seuilDePerteBancaire — le seuil affiché est celui du jet (LDB 23 l.
 
 describe('statusIncome — « Gagner de l’argent grâce au Statut » (LDB 08 l.105-120)', () => {
   it('Bronze N : N × 2d10 sous de cuivre', () => {
-    const m = statusIncome('bronze', 2, seq([3, 4, 5, 6]), 'reussite'); // (3+4)+(5+6) = 18 sc
+    const m = statusIncome('bronze', 2, seq([3, 4, 5, 6])); // (3+4)+(5+6) = 18 sc
     expect(toBrass(m)).toBe(18);
   });
   it('Argent N : N × 1d10 pistoles ; Or N : N couronnes', () => {
-    expect(toBrass(statusIncome('argent', 2, seq([1, 2]), 'reussite'))).toBe(3 * 12);
-    expect(toBrass(statusIncome('or', 3, seq([]), 'reussite'))).toBe(3 * 240);
+    expect(toBrass(statusIncome('argent', 2, seq([1, 2])))).toBe(3 * 12);
+    expect(toBrass(statusIncome('or', 3, seq([])))).toBe(3 * 240);
   });
-  it('échec : la moitié ; Échec Stupéfiant : rien', () => {
-    expect(toBrass(statusIncome('argent', 1, seq([10]), 'echec'))).toBe(Math.floor((10 * 12) / 2));
-    expect(toBrass(statusIncome('or', 5, seq([]), 'echecStupefiant'))).toBe(0);
+  it('la part de la bande, arrondie à l’inférieur : la moitié (échec), rien (Échec Stupéfiant du LDB)', () => {
+    expect(toBrass(statusIncome('argent', 1, seq([10]), 50))).toBe(Math.floor((10 * 12) / 2));
+    expect(toBrass(statusIncome('or', 5, seq([]), 0))).toBe(0);
   });
 });
 
 // ── Catalogues UI (sélecteurs alimentés par la donnée — audit POC→produit) ──────────────────
 import { craftSpecOf, craftCatalog, learnableTalents, learnOptionOf, orderBlockOf, orderCatalog, tutorCostRange, metierOf } from './activities';
 import { createHero } from './character';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import { findTrappingById, skillInstanceLabel, talentConcrete, talents, trappings } from '../data';
 import { priceToMoney } from './money';
 import { desEnSuite } from './dice.testkit';
@@ -214,6 +215,17 @@ describe('learnableTalents — « un Talent en dehors de votre Carrière » (ch.
     for (const { id } of talents) expect(learnOptionOf(hero, id), id).toEqual(liste.find((o) => o.id === id));
     expect(talents.filter(({ id }) => !learnOptionOf(hero, id)).length, 'témoin : des Talents hors liste').toBeGreaterThan(0);
     expect(learnOptionOf(hero, 'talent-inconnu')).toBeUndefined();
+  });
+  it.each([
+    { progression: undefined, offerte: 'destinee', refusee: 'destinee-5e' },
+    { progression: '5e' as const, offerte: 'destinee-5e', refusee: 'destinee' },
+  ])('apprentissage de $offerte et refus de sa jumelle $refusee', ({ progression, offerte, refusee }) => {
+    const h = combattantDeTest({ kind: 'heros', progression });
+    expect(learnOptionOf(h, offerte)?.id).toBe(offerte);
+    expect(learnOptionOf(h, refusee)).toBeUndefined();
+    const ids = learnableTalents(h).map(({ id }) => id);
+    expect(ids).toContain(offerte);
+    expect(ids).not.toContain(refusee);
   });
   it('metierOf : Compétence Métier avec avances seulement', () => {
     expect(metierOf(hero)).toBeUndefined();

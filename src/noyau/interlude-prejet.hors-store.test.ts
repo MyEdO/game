@@ -9,7 +9,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero, skillCharacteristicById, speciesSkillDefaults } from '../engine/character';
 import { withBourseMoney } from '../engine/bourse';
@@ -22,7 +21,7 @@ import { preJetDActivite, type CiblesChoisies } from './verdictsDInterlude';
 import { battleActivityById, battlePrepEntries, preJetDePreparation, refusDePrepaDeBataille } from './massBattleFlow';
 import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
-import { pratiquer } from './interlude.testkit';
+import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
@@ -30,7 +29,7 @@ const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers:
 const COUTEAU_DE_HARALD = { uid: 'arme-1', trappingId: 'couteau-de-harald', label: 'Couteau de Harald', kind: 'melee', qualities: [], enc: 0, equipped: false, requiresMastery: true } as unknown as ItemInstance;
 const AMULETTE = { uid: 'art-1', label: 'Amulette étrange', kind: 'trapping', qualities: [], enc: 0, equipped: false, identified: false } as unknown as ItemInstance;
 /** Les Compétences avancées que le Vétéran instruit a apprises. */
-const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['dressage'], ['projectiles', 'arc'], ['augure']];
+const INSTRUCTION: [string, string?][] = [['priere'], ['recherche'], ['projectiles', 'arc'], ['augure']];
 const SORTS_DE_FEU = spells.filter((sp) => sp.family === 'arcane' && sp.subType === 'Feu').map((sp) => sp.id).slice(0, 4);
 
 /** Le Vétéran (soldat), sorcier du Feu instruit en Savoir (Magie), forgeron, riche de 1000 PX, qui porte une arme inhabituelle, un artefact,
@@ -53,7 +52,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
 function banc(party: Combatant[]): Banc {
   const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party, scene: SCENE, lieu: 'altdorf' } });
   b.actions.ouvrirLInterlude(3);
-  draineCascade(b.getState);
+  tirerSansEffet(b.getState);
   expect(b.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
   return b;
 }
@@ -72,9 +71,10 @@ const CIBLES: Record<string, (b: Banc, heroId: string) => CiblesChoisies> = {
   'recherche-universitaire': (b, id) => ({ spellId: learnableSpells(héros(b, id)).find((x) => x.cost > 0)!.spell.id }),
 };
 
-/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197). */
+/** ORACLES FIGÉS du Vétéran : le Test, sa valeur et sa Difficulté, lus sur sa fiche (gate de Classe LDB 23 l.197 ;
+ *  Revenus et Réputation sur la Compétence de gain du soldat, LDB 08 l.110). */
 const ORACLES: Record<string, { test: string; valeur: number; difficulte: Difficulty }> = {
-  revenus: { test: 'Athlétisme', valeur: 42, difficulte: 'accessible' },
+  revenus: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'accessible' },
   craft: { test: 'Métier (Forgeron)', valeur: 41, difficulte: 'accessible' },
   learn: { test: 'Agilité', valeur: 37, difficulte: 'difficile' },
   identify: { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
@@ -85,7 +85,7 @@ const ORACLES: Record<string, { test: string; valeur: number; difficulte: Diffic
   'entrainement-au-combat': { test: 'Corps à corps', valeur: 41, difficulte: 'intermediaire' },
   'observer-une-cible': { test: 'Perception', valeur: 29, difficulte: 'complexe' },
   'recherche-de-savoir': { test: 'Savoir (Magie)', valeur: 41, difficulte: 'intermediaire' },
-  reputation: { test: 'Athlétisme', valeur: 42, difficulte: 'complexe' },
+  reputation: { test: 'Corps à corps (Base)', valeur: 41, difficulte: 'complexe' },
   'semer-dissension-reperage': { test: 'Ragot', valeur: 36, difficulte: 'intermediaire' },
   leitdorf: { test: 'Corps à corps', valeur: 41, difficulte: 'complexe' },
   alcatani: { test: 'Commandement', valeur: 41, difficulte: 'complexe' },
@@ -99,7 +99,6 @@ const ORACLES_INSTRUIT: Record<string, { test: string; valeur: number; difficult
   penitence: { test: 'Prière', valeur: 41, difficulte: 'accessible' },
   'tester-objets-magiques': { test: 'Recherche', valeur: 41, difficulte: 'complexe' },
   'recherche-universitaire': { test: 'Recherche', valeur: 41, difficulte: 'intermediaire' },
-  dressage: { test: 'Dressage', valeur: 41, difficulte: 'accessible' },
   fanmaris: { test: 'Projectiles (Arc)', valeur: 36, difficulte: 'complexe' },
   augure: { test: 'Augure', valeur: 41, difficulte: 'intermediaire' },
 };
@@ -109,7 +108,6 @@ const REFUS: Record<string, string> = {
   penitence: 'Vétéran ne peut pas tenter le Test de Prière.',
   'tester-objets-magiques': 'Vétéran ne peut pas tenter le Test de Recherche.',
   'recherche-universitaire': 'Vétéran ne peut pas tenter le Test de Recherche.',
-  dressage: 'Vétéran ne peut pas tenter le Test de Dressage.',
   fanmaris: 'Vétéran ne peut pas tenter le Test de Projectiles (Arc).',
   augure: 'Vétéran ne peut pas tenter le Test d’Augure.',
 };
@@ -120,8 +118,8 @@ const CARRIERES = careers.map((c) => c.id);
 let soutenues = 0;
 let combinees = 0;
 
-/** La Compétence de Revenus du conseiller sans Augmentation. */
-const REVENUS_CONSEILLER = 'Marchandage';
+/** Le refus de Revenus du conseiller sans Augmentation : sa Compétence de gain est Avancée (LDB 08 l.110, LDB 09 l.30). */
+const REVENUS_CONSEILLER = 'Conseiller ne peut pas tenter le Test de Savoir (Politique).';
 
 /** Le pré-jet rendu de la Planification soutenue : base et cible. */
 const PLANIF = { base: 46, cible: 56 };
@@ -236,7 +234,7 @@ describe('Pré-jet de préparation de bataille — la cible rendue par le volet 
     const second = instruit(CARRIERES[(i + 17) % CARRIERES.length], 9500 + i);
     const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [a, second], scene: SCENE } });
     b.actions.ouvrirLInterlude(4);
-    draineCascade(b.getState);
+    tirerSansEffet(b.getState);
     b.actions.amorcerLaBataille({ puissanceAlliee: 40 + (i % 30), puissanceEnnemie: 55, plannedRounds: 3 });
     // Réservoir de modificateur posé, comme un Repérage réussi le pose (ADE II 8 l.100).
     if (i % 2) b.setState((s) => ({ massBattle: { ...s.massBattle!, planningBonus: 20 } }));
@@ -275,7 +273,7 @@ describe('Pré-jet d’Activité — les `testMods` de la donnée entrent au pr�
       const { pa, preJet } = ouvrir('revenus');
       expect([pa!.mod, pa!.modLabel]).toEqual([-10, 'Mauvaise saison']);
       expect(preJet!.mods.map((m) => [m.label, m.value])).toEqual([['Mauvaise saison', -10]]);
-      expect(preJet!.target).toBe(42 + 20 - 10);
+      expect(preJet!.target).toBe(41 + 20 - 10);
     });
   });
   it('Revenus au modificateur de situation : la cible lancée est celle que le pré-jet rend', () => {
@@ -284,17 +282,19 @@ describe('Pré-jet d’Activité — les `testMods` de la donnée entrent au pr�
       const { b, preJet } = ouvrir('revenus');
       b.actions.jetLancer('activite');
       expect(b.getState().pendingActivity!.target).toBe(preJet!.ligne.target);
-      expect(preJet!.ligne.target).toBe(42 + 20 - 10);
+      expect(preJet!.ligne.target).toBe(41 + 20 - 10);
     });
   });
 });
 
-describe('Revenus — la Compétence de carrière se tente (LDB 08 l.110, LDB 09 l.30)', () => {
-  it('conseiller sans aucune Augmentation : le Test se joue sur une Compétence de Niveau 1 qu’il possède', () => {
+describe('Revenus — la Compétence de gain se tente (LDB 08 l.110, LDB 09 l.30)', () => {
+  it('conseiller sans aucune Augmentation : sa Compétence de gain, Avancée, ne se tente pas, et Revenus est refusé', () => {
     const h = withBourseMoney(createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'conseiller', label: 'Conseiller', seed: 4001 }), { gold: 5, silver: 0, brass: 0 }, idsDeTest);
     h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
     const b = banc([h]);
+    const journal = b.getState().journal.length;
     pratiquer(b.getState, h.id, 'revenus');
-    expect(b.getState().pendingActivity?.skillLabel).toBe(REVENUS_CONSEILLER);
+    expect(b.getState().pendingActivity, 'aucun jet posé').toBeNull();
+    expect(b.getState().journal.slice(journal).map((e) => texteDe(e))).toEqual([REVENUS_CONSEILLER]);
   });
 });

@@ -35,6 +35,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
 import type * as interludeFlow from './interludeFlow';
+import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as portFlow from './portFlow';
@@ -87,6 +88,7 @@ export type GenreDEtape =
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
+  | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]
   | (typeof portFlow.GENRES_D_ETAPE)[number]

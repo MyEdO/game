@@ -737,5 +737,105 @@
       "book": "mort-sur-le-reik-compagnon",
       "page": 93
     }
+  },
+  {
+    "id": "fievre-5e",
+    "type": "symptoms",
+    "label": "Fièvre (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "fever",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "56d5d84522ea5ab0"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "charDRBonus",
+        "characteristic": "agilite",
+        "bonus": -2
+      },
+      {
+        "op": "charDRBonus",
+        "characteristic": "dexterite",
+        "bonus": -2
+      }
+    ],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 181,
+      "note": "CRB 039 l.163-165"
+    }
+  },
+  {
+    "id": "flux-5e",
+    "type": "symptoms",
+    "label": "Flux",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "flux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f2ab4bffbe2e27d0"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 181,
+      "note": "CRB 039 l.167-169"
+    }
+  },
+  {
+    "id": "malaise-5e",
+    "type": "symptoms",
+    "label": "Malaise (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "039",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "malaise",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "65fbc48a997d66c3"
+        }
+      ]
+    },
+    "passive": [
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "langue"
+        },
+        "bonus": -2
+      },
+      {
+        "op": "skillDRBonus",
+        "skill": {
+          "id": "perception"
+        },
+        "bonus": -2
+      }
+    ],
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 182,
+      "note": "CRB 039 l.185-187"
+    }
   }
 ]

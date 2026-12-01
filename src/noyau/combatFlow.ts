@@ -56,7 +56,17 @@ import { battleRng } from './battleRng';
 import { ev, evDEtat, evLines, journaliser, type CombatEvent, type CombatEventKind } from './combatLog';
 import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t as tr } from '../i18n';
-import { faitsDe, faitDObjet, nomDeSource, type Applique, type FaitApplique, type FaitDEtat, type FaitDObjet, type IssueDObjet } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitsDe,
+  faitDObjet,
+  nomDeSource,
+  type Applique,
+  type FaitApplique,
+  type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
+} from '../engine/faits';
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
@@ -414,7 +424,7 @@ import {
   type AttackKind,
   type CreatureAttack,
 } from '../engine/creatureAttacks';
-import { hasActiveFlag } from '../engine/activeFlags';
+import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** Deux lancers de Blessure Critique, dont le porteur CHOISIT le résultat gardé (LDB 41 l.170) :
  *  Bénédiction de Sauvagerie (drapeau TEMPORAIRE `hasActiveFlag`) OU Frappe blessante — variante AA
@@ -428,6 +438,7 @@ function critRollTwiceFor(c: Combatant | undefined | null): boolean {
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus } from '../engine/domainAttributes';
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, type BattleZone } from './monde/zones';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
+import { constaterDeces } from '../engine/fortune';
 import { contractionDue, applyContraction, hasActiveCapability, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
 import {
   resolveCritique,
@@ -2234,12 +2245,11 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
  *  `foe` : l'auteur du coup direct, d'où se lisent les Cibles d'une Animosité si le Destin est dépensé
  *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15) ; absent pour la mort lente. */
 export function finalizeHeroDeath(_get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, foe?: Combatant): void {
-  // Le vrai gate est la RESSOURCE (`fate > 0`, présente sur tout kind), pas le `kind` : un combattant à
-  // Destin (héros, ou ennemi conduit doté de Destin) est sauvé ; sinon la mort est finalisée.
+  const cause = { genre: 'coup', ...(foe ? { assaillantId: foe.id } : {}) } as const;
   if ((hero.fate ?? 0) > 0) {
-    set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, ...(foe ? { foeId: foe.id } : {}) } });
+    set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, cause } });
   } else {
-    hero.dead = true;
+    constaterDeces(hero, cause);
   }
 }
 
@@ -3769,6 +3779,8 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
  *  Maladresse portant la queue ; sinon, la Maladresse appliquée sur place. Rend `true` quand une fenêtre
  *  tient la main (l'étape, ou le dé de casse de l'arme). */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, jetDeMaladresse: number, suivant: QueueDuCoup): boolean {
+  const ignoree = maladresseIgnoree(get, set, porteur);
+  if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   const incident = incidentDeTir(arme, jetDeMaladresse);
   if (incident) return applyOups(get, set, porteur, arme, incident, new Map(), suivant) === MAIN_RENDUE;
   if (jetSurfaced(get(), porteur)) {
@@ -3776,6 +3788,14 @@ function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weap
     return true;
   }
   return applyOups(get, set, porteur, arme, rollOups(battleRng()), new Map(), suivant) === MAIN_RENDUE;
+}
+
+/** CRB 047 l.21 */
+function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJournal | null {
+  const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
+  if (src === null) return null;
+  set(touchActors(get()));
+  return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), effet: 'maladresseIgnoree', valeur: -1 }, src);
 }
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */
@@ -5516,6 +5536,8 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
       ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
     ];
   }
+  const ignoree = severity === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
+  if (ignoree) return [ignoree];
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity,
     ...(opts?.domainId ? { domainId: opts.domainId } : {}),
@@ -8503,13 +8525,13 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (1) Un mourant à Destin non résolu → suspend : la RESSOURCE en décide, comme au coup (`finalizeHeroDeath`). LDB 17 l.9, l.29
   const dying = battle.combatants.find((c) => (c.fate ?? 0) > 0 && inDeathCondition(c));
   if (dying) {
-    set({ pendingFateSave: { heroId: dying.id, source: 'slow' } });
+    set({ pendingFateSave: { heroId: dying.id, source: 'slow', cause: { genre: 'agonie' } } });
     return;
   }
   // (2) Finaliser les morts lentes restantes (sans Destin) — + effet « à la mort » (onSlain) éventuel.
   for (const c of battle.combatants) {
     if (!inDeathCondition(c)) continue;
-    c.dead = true;
+    constaterDeces(c, { genre: 'agonie' });
     for (const line of notifySlain(get, set, c)) battle.log.push(ev('mort', line, c.id));
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
@@ -8517,8 +8539,15 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     .map((d) => ({ c: inBattleId(battle, d.id), annonce: d.annonce }))
     .filter((d): d is { c: Combatant; annonce: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
   const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
-  if (bleedFate) { set({ pendingFateSave: { heroId: bleedFate.c.id, source: 'slow' } }); return; }
-  for (const d of doomedBleed) { d.c.dead = true; battle.log.push(ev('mort', d.annonce, d.c.id)); for (const line of notifySlain(get, set, d.c)) battle.log.push(ev('mort', line, d.c.id)); }
+  if (bleedFate) {
+    set({ pendingFateSave: { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } } });
+    return;
+  }
+  for (const d of doomedBleed) {
+    constaterDeces(d.c, { genre: 'hemorragie' });
+    battle.log.push(ev('mort', d.annonce, d.c.id));
+    for (const line of notifySlain(get, set, d.c)) battle.log.push(ev('mort', line, d.c.id));
+  }
   battle.bleedDoomed = undefined;
   // (3) Avantage : mode Livre de base → -1 si aucun gagné ce Round (LDB 14 l.219) ; mode « Avantage de
   //     groupe » (AA 11 l.44) → transfert de domination du camp majoritaire (REMPLACE décroissance +

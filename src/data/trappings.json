@@ -5348,6 +5348,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 0,
@@ -5373,6 +5374,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 1,
@@ -5502,6 +5504,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 2,
@@ -5527,6 +5530,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": null,
     "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.923) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
     "source": {
@@ -5653,6 +5657,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": null,
     "maison": "Aucune table d'équipement ne liste cet objet (LDB 05 l.554) : Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20).",
     "source": {
@@ -16906,6 +16911,7 @@
       "isRations": true
     },
     "desc": "Le célèbre biscuit de mer, ou galette de mer, est important car il fournit des calories indispensables, ne coûte pas cher à cuisiner, est compact et léger pour le stockage et ne se gâte pas avant très longtemps. Cependant, il est dur comme de la pierre et doit être trempé dans un liquide avant de pouvoir être mangé facilement. Les charançons qui infestent les biscuits sont juste une source de protéines supplémentaires. Les biscuits de mer suffisent à éviter la famine à bord, mais c'est un régime très médiocre.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 1,
@@ -16935,6 +16941,7 @@
       "isRations": true
     },
     "desc": "Préserver et stocker les grandes quantités de nourriture nécessaires pour un voyage en mer est toujours problématique. Saler la viande est une méthode de préservation efficace. Les légumes sont souvent confits dans du vinaigre, de l'alcool ou du sucre.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 2,
@@ -16965,6 +16972,7 @@
       "scurvyGuard": true
     },
     "desc": "La soupe de chou fermenté a un goût affreux et l'équipage la déteste de tout son cœur. La Marine impériale a récemment décrété que ceux qui ne buvaient pas leur ration quotidienne seraient fouettés. Mais cela n'empêche pas les marins de jeter la leur par-dessus bord quand les officiers ont le dos tourné. Un cuisinier de marine qui sait rendre cette soupe appétissante est très recherché.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 3,
@@ -18838,7 +18846,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2163"
+      "note": "CRB 018 l.2147"
     }
   },
   {
@@ -18860,7 +18868,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3117"
+      "note": "CRB 018 l.3099"
     }
   },
   {
@@ -18882,7 +18890,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3429"
+      "note": "CRB 018 l.3411"
     }
   },
   {

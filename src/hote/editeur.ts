@@ -359,8 +359,8 @@ export interface ZonesDeLEditeur {
   'editeur.presse': Bouton[];
   /**
    * enregistrer, refusé hors du dépôt, pendant un enregistrement en cours, et sur les scènes que le dépôt porte déjà ;
-   * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU` : la scène, la carte du monde, le
-   * narratif), l'ouvert pressé, `{ geste: 'document', document }` ;
+   * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU`), l'ouvert pressé,
+   * `{ geste: 'document', document }` ;
    * « Tester la scène », `{ geste: 'tester' }`, qui passe le projet, ses scènes à jour, par la porte, refusé avec la
    * raison de la porte (`essaiDeLaScene`), et rend `essai: true` : le lancement du projet, la scène éditée à l'entrée,
    * les autres scènes, sa carte et son narratif, joué par le groupe vitrine (`groupeVitrine`), qu'ouvre `demarrer {
@@ -2314,9 +2314,8 @@ export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
   };
 }
 
-/** Les documents du projet que le menu Fichier ouvre (`{ geste: 'document' }`) : la scène, la carte du monde et le
- *  narratif. #3606 */
-const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif'] as const;
+/** Les documents que le menu Fichier ouvre (`{ geste: 'document' }`). #3606 */
+const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif', 'projet'] as const;
 
 /** Les avertissements que la validation montre d'emblée ; au-delà, leur nombre. */
 const AVERTISSEMENTS_MONTRES = 20;

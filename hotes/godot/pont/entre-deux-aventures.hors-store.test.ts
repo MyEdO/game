@@ -23,8 +23,20 @@ describe('l’ouvrage et le dépôt par le pont', () => {
     let suite = drainer(appel, appel('demarrer', { scenario: 'entre-deux-aventures', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'interlude'; pas++) {
       expect(pas, 'les dés d’Événement tombent').toBeLessThan(8);
-      suite = jouer(enFocus(suite.vue)!.jeu);
+      const focus = enFocus(suite.vue);
+      if (focus) {
+        suite = jouer(focus.jeu);
+        continue;
+      }
+      expect(suite.vue.zones['fenetre.titre']).toContainEqual(expect.objectContaining({ texte: 'Allié inculpé' }));
+      const choix = suite.vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix');
+      const renoncer = choix?.valeurs.find((b) => b.libelle === 'Renoncer');
+      expect(renoncer?.refus, 'le groupe peut conserver ses trois Activités').toBeNull();
+      suite = jouer(renoncer!.jeu);
     }
+    const passerAuxActivites = suite.vue.zones['fenetre.gestes'].find((e): e is Bouton =>
+      e.type === 'bouton' && e.libelle === t('verbe.interlude.ouvrirLesActivites'));
+    if (passerAuxActivites) suite = jouer(passerAuxActivites.jeu);
     const durin = parId(heros(suite, 'durin'));
     expect(valeur(durin.activite, 'Artisanat').refus, 'l’ouvrage s’engage').toBeNull();
     const depot = durin['depot/durin'] as Formulaire;

@@ -291,6 +291,8 @@ const doc = document(
     passive: passifsDe(undefined, OBJETS_DU_PROJET).optional(),
     /** LDB 66 l.12-14 */
     service: z.boolean().optional(),
+    /** CRB 046 l.57, l.89 ; LDB 22 l.56, l.64 */
+    aliment: z.literal(true).optional(),
     /** LDB 68 l.25, l.48 */
     licenceDeGuilde: z.literal(true).optional(),
     /** LDB 63 l.95-103 ; #4208 */
@@ -383,6 +385,7 @@ const doc = document(
       label: 'Objet-service',
       hint: 'Marque un tarif de service (chambre, écurie…), pas un objet possédable',
     },
+    aliment: { label: 'Aliment vendu au marché' },
     licenceDeGuilde: {
       label: 'Licence de Guilde identifiée',
       hint: 'Licence dont la Guilde émettrice est identifiée',

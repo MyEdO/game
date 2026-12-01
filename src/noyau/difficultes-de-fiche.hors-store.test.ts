@@ -231,7 +231,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     g().ouvrirLInterlude(3);
     draineCascade(g);
     const itl = g().interlude!;
-    itl.perHero[hero.id] = { ...itl.perHero[hero.id], fx: undefined, left: 3 };
+    itl.perHero[hero.id] = { ...itl.perHero[hero.id], modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl } });
     pratiquer(g, hero.id, 'tester-objets-magiques', { itemUid: 'art1' });
     g().jetLancer('activite');

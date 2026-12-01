@@ -21,7 +21,9 @@ import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { tableTotale } from '../lib/tableTotale';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { activitesNettes } from './verdictsDInterlude';
 
 const ZERO_MONEY: Money = Object.freeze({ gold: 0, silver: 0, brass: 0 }); // #2097
 
@@ -60,11 +62,12 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'> & Partial<Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'> & Partial<Pick<Jeu, 'interlude' | 'compagnies' | 'compagnieDuGroupe'>>;
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
-  const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats });
+  const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
+  const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
   const porteurs = porteursDeLaCotisation({ ...s, compagnies: s.compagnies ?? [], compagnieDuGroupe: s.compagnieDuGroupe ?? null }, 'compagnie');
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) } };
 }
@@ -189,19 +192,22 @@ export function payerEnObjets(get: Get, set: Set, objet: string, nombre: number,
 /** DRAINE le groupe pour une PERTE SCRIPTÉE (`giveMoney` négatif) — GLOUTON PLAFONNÉ, miroir de
  *  `payFromGroup` mais jamais tout-ou-rien : une perte supérieure au total du groupe vide TOUTES les
  *  bourses (jusqu'à 0) au lieu d'être esquivée. Prend `min(cost, total)`, dans l'ORDRE du groupe. */
-export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCotisation): void {
+export function drainGroup(get: Get, set: Set, cost: Money, portee?: PorteeDeCotisation): Record<string, Money> {
   const debits = debitsDesPorteurs(porteursDeLaCotisation(get(), portee), toBrass(cost));
-  if (Object.keys(debits).length) payWithAllocation(get, set, { debits, motif: 'perte' });
+  return Object.keys(debits).length && payWithAllocation(get, set, { debits, motif: 'perte' }) ? debits : {};
 }
 
 /** MOUVEMENT de la BOURSE DU GROUPE de `brass` sous de cuivre, sans bénéficiaire unique : un gain se répartit
  *  par tête (`distributeCredit`), une perte se draine (`drainGroup`, plafonnée). Couture unique de l'Effet
  *  `giveMoney` et de l'op `money` à `groupe`. */
-export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, portee?: PorteeDeCotisation): void {
-  if (brass > 0) {
-    const montant = fromBrass(brass);
-    distributeCredit(get, set, montant, perHead(porteursDeLaCotisation(get(), portee), montant));
-  } else if (brass < 0) drainGroup(get, set, fromBrass(-brass), portee);
+export function mouvementDeLaBourseDuGroupe(get: Get, set: Set, brass: number, portee?: PorteeDeCotisation): Record<string, Money> {
+  if (brass < 0) return drainGroup(get, set, fromBrass(-brass), portee);
+  if (!(brass > 0)) return {};
+  const montant = fromBrass(brass);
+  const parts = perHead(porteursDeLaCotisation(get(), portee), montant);
+  const credits = Object.fromEntries(Object.entries(parts).filter(([, part]) => toBrass(part) > 0));
+  distributeCredit(get, set, montant, credits);
+  return credits;
 }
 
 /** Crédite une somme, répartie par `allocation` (héros→montant) — défaut : PAR TÊTE (`perHead`), reste

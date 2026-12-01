@@ -155,6 +155,7 @@ export function newOp(op: string): Record<string, unknown> {
     case 'corruptionExposure': return { op: 'corruptionExposure', level: 'mineure' };
     case 'castPenalty': return { op: 'castPenalty', mod: -10 };
     case 'money': return { op: 'money', montant: { brass: 1 } };
+    case 'modificateurDuMarche': return { op: 'modificateurDuMarche', disponibiliteNonExotique: true };
     case 'payerEnObjets': return { op: 'payerEnObjets', objet: { id: objetSeme() }, count: 1 };
     case 'statusMod': return { op: 'statusMod', amount: 1 };
     case 'grantReverseToken': return { op: 'grantReverseToken' };
@@ -255,6 +256,15 @@ export function newOp(op: string): Record<string, unknown> {
     case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, equipage: { id: '', nombre: 1 } };
     case 'commission': return { op: 'commission', montant: { brass: 48000 } };
     case 'constructeurDEscale': return { op: 'constructeurDEscale', competence: 68, duree: { dice: { n: 1, sides: 10 } } };
+    // L'op exige l'une de ses deux variations (`pct` ou `standing`) : la neuve naît par la première.
+    case 'revenusDIntermede': return { op: 'revenusDIntermede', pct: -10 };
+    // L'op exige l'un de ses trois effets (`mod`, `dr` ou `pctDuTuteur`) : la neuve naît par le premier.
+    case 'modificateurDActivite': return { op: 'modificateurDActivite', activites: [''], mod: 10 };
+    case 'coutDActivite': return { op: 'coutDActivite', activites: [''], delta: 1 };
+    case 'activiteOfferte': return { op: 'activiteOfferte', activites: [''] };
+    case 'tirageDeDivinite': return { op: 'tirageDeDivinite', dieux: [''], ops: [] };
+    case 'argentParEchelon': return { op: 'argentParEchelon', parEchelon: [{ echelon: 'bronze', montant: { brass: 1 } }] };
+    case 'depotsRestreints': return { op: 'depotsRestreints', genres: ['planque'] };
     case 'rationsDEscale': return { op: 'rationsDEscale', montant: { brass: 3 } };
     case 'infestation': {
       const test = sansReferenceElue(testFixeDEquipageSchema, valeurNeuveDe(testFixeDEquipageSchema));

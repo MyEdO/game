@@ -252,9 +252,9 @@ function ongletEquipement(e: J.PartieDuRoguelite, h: J.Heros) {
   const piece = (titre: string, x: J.PieceDecrite | undefined, icone: string, mesures = '') => { const a = x && apercuDePiece(titre, x); return caseObjet({ icone: x ? icone : undefined, nom: x ? x.label : titre, apercu: a ? { ...a, texte: [mesures, a.texte].filter(Boolean).join('\n') } : { nom: titre, texte: 'Vide.' }, taille: 'grande' }); };
   const sac = casesDuSac(e, h, !!e.expedition && e.etat.party.some((c) => c.id === h.c.id));
   return `<div class="rub">Porté ${glose('le détail au survol')}</div>
-    <div class="cases-equipement">${piece('Main principale', p.main, iconeDArme(p.main?.label ?? ''))}
-      ${deuxMains ? caseObjet({ nom: 'Prise à deux mains', apercu: { nom: 'Main secondaire', texte: 'Prise par l’arme à deux mains.' }, taille: 'grande' }) : piece('Main secondaire', p.secondaire, iconeDArme(p.secondaire?.label ?? ''))}
-      ${piece('À distance', p.tir, iconeDArme(p.tir?.label ?? ''), p.tir?.munitions ? `${p.tir.munitions.label} × ${p.tir.munitions.nombre}` : '')}
+    <div class="cases-equipement">${piece('Main principale', p.main, iconeDArme(p.main))}
+      ${deuxMains ? caseObjet({ nom: 'Prise à deux mains', apercu: { nom: 'Main secondaire', texte: 'Prise par l’arme à deux mains.' }, taille: 'grande' }) : piece('Main secondaire', p.secondaire, iconeDArme(p.secondaire))}
+      ${piece('À distance', p.tir, iconeDArme(p.tir), p.tir?.munitions ? `${p.tir.munitions.label} × ${p.tir.munitions.nombre}` : '')}
       ${piece('Armure', p.armure, 'armure', zones)}</div>
     <div class="essentiels">${[p.main, p.tir].map((x) => (x ? `<span>${esc(`${x.label} · ${essentielDe(x)}`)}</span>` : '')).join('')}<span>${esc(zones)}</span></div>
     ${encombrementDe(h.c)}

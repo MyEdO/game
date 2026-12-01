@@ -12,7 +12,7 @@ import { clotureDImports } from './importGraph.mjs'
 
 const ICI = dirname(fileURLToPath(import.meta.url))
 const DEPOT = join(ICI, '..', '..', '..')
-const MODULE_DU_ROGUELITE = join(DEPOT, 'projets', 'roguelite', 'src', 'figures.ts')
+const MODULE_DU_ROGUELITE = join(DEPOT, 'projets', 'roguelite', 'src', 'ui', 'habillage.ts')
 /** Le refus de la serrure. Ce banc n'importe ni la serrure ni la porte : il serait, sur la pile, un module qui admet. */
 const REFUS = /couvre projets\/ sans passe qui l'admette/
 

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite, progression } from '../noyau';
 import * as J from '../jeu';
-import { carteDeHeros, gabaritDe } from './pieces';
+import { busteDuHeros, carteDeHeros } from './pieces';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -27,7 +27,10 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
 
   it('une naine n’a pas de barbe ; un nain la garde', () => {
     const { h } = soldate();
-    expect(gabaritDe({ ...h, c: { ...h.c, species: 'nains' } }).barbe).toBe(false);
-    expect(gabaritDe({ ...h, c: { ...h.c, species: 'nains', appearance: { ...h.c.appearance!, sex: 'M' } } }).barbe).toBe(true);
+    const naine = { ...h, c: { ...h.c, species: 'nains' } };
+    const nain = { ...naine, c: { ...naine.c, appearance: { ...naine.c.appearance!, sex: 'M' as const } } };
+    const barbe = 'M-6.4,.6C-8.6,10 -5,19';
+    expect(busteDuHeros(naine)).not.toContain(barbe);
+    expect(busteDuHeros(nain)).toContain(barbe);
   });
 });

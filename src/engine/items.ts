@@ -83,7 +83,7 @@ import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSiz
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
-import type { Money } from './money';
+import { priceToMoney, toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { itemCapability } from './capabilities';
 import {
@@ -540,7 +540,7 @@ function gabaritDeLaRef(
     // #657
     it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
   }
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping);
+  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence);
 }
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
@@ -574,6 +574,26 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
     }
   }
   return prises;
+}
+
+/** La valeur d'un objet en sous de cuivre : le prix de son trapping, fois ses unités ; 0 sans prix. */
+const valeurDeLObjet = (i: ItemInstance): number => {
+  const prix = i.trappingId ? findTrappingById(i.trappingId)?.price : undefined;
+  return prix ? toBrass(priceToMoney(prix)) * unitesDeLObjet(i) : 0;
+};
+
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.29, l.69 */
+const objetsAPrix = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i) > 0);
+
+/** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+export function objetLePlusPrecieux(c: Combatant): ItemInstance | undefined {
+  return objetsAPrix(c).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i) > valeurDeLObjet(m) ? i : m), undefined);
+}
+
+/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.29, l.69 */
+export function objetAuHasard(c: Combatant, rng: RNG): ItemInstance | undefined {
+  const objets = objetsAPrix(c);
+  return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
 }
 
 /** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
@@ -1783,8 +1803,8 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
     dotation,
     ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
   }));
-  return comptes.map(({ dotation: { id, spec, qualities, valeur }, ...compte }) => ({
-    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }) },
+  return comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
     ...compte,
     ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
   }));
@@ -1793,7 +1813,7 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'apparence'>;
   n?: number;
   valeur?: Money;
 }

@@ -4,8 +4,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { creatures, profilsStandard, props } from '../data';
-import { capsOfferts, fichesDePersonnage } from './sceneEditLecture';
+import { capsOfferts, DOCUMENTS, fichesDePersonnage, formulaireDe } from './sceneEditLecture';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { champDeLElement, champsDuRecord } from './codex/editFields';
+import { sourceServie } from './edition/adresseDeProse';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { emptyScene } from './monde/scene';
+import { documentDeProjet } from './worldMap';
 
 describe('les lectures de l’édition', () => {
   it('les fiches d’un personnage : les créatures qui ont des Blessures, chacune une fois, les profils standard en tête', () => {
@@ -23,5 +28,32 @@ describe('les lectures de l’édition', () => {
     expect(capsOfferts({ id: 'a', kind: 'prop', decor: { id: props[0].id }, pos }, catalogueDuProcessus())).toEqual(['N', 'E', 'S', 'O']);
     expect(capsOfferts({ id: 'b', kind: 'prop', decor: { id: 'decor-hors-catalogue' }, pos }, catalogueDuProcessus())).toHaveLength(8);
     expect(capsOfferts({ id: 'c', kind: 'personnage', creature: { id: 'humain' }, pos }, catalogueDuProcessus())).toHaveLength(8);
+  });
+
+  it('projette les régions dans les réglages avec les noms du tuple et les choix du projet', () => {
+    const scene = { ...emptyScene('bourg', 4, 4), label: 'Le Bourg' };
+    const relais = { ...emptyScene('relais', 4, 4), label: 'Le Relais' };
+    const projet = documentDeProjet(
+      { type: 'projet', id: 'essai', label: 'Essai', versionContenu: 1, maison: 'fixture de test' },
+      [scene, relais],
+      { narratif: emptyNarratif(), activeAxes: ['melee'], regions: { ouest: ['Ouest', ['bourg']] } },
+    );
+    const catalogue = catalogueDuProcessus();
+    const reglages = DOCUMENTS.projet.lire(projet, scene.id)!;
+    expect(reglages).toStrictEqual({ id: 'essai', activeAxes: ['melee'], regions: { ouest: ['Ouest', ['bourg']] } });
+    const champ = formulaireDe('projet', reglages, { scene, projet, source: sourceServie(null), catalogue }).find(({ key }) => key === 'regions')!;
+    const [region] = champsDuRecord(champ, reglages.regions!, [champ.key], catalogue);
+    expect(champDeLElement(region, 0).label).toBe('Nom');
+    const scenes = champDeLElement(region, 1);
+    expect(scenes.label).toBe('Scènes');
+    expect(champDeLElement(scenes, 0).label).toBe('Scènes 1');
+    expect(scenes.contexte?.choix(['regions', 'ouest', 1, 0])).toEqual([
+      { valeur: 'bourg', libelle: 'Le Bourg', refus: null },
+      { valeur: 'relais', libelle: 'Le Relais', refus: null },
+    ]);
+    const vierge = DOCUMENTS.projet.ecrire(projet, scene.id, { id: projet.id });
+    expect(DOCUMENTS.projet.lire(vierge, scene.id)).toStrictEqual({ id: 'essai' });
+    expect('activeAxes' in vierge || 'regions' in vierge).toBe(false);
+    expect(DOCUMENTS.projet.ecrire(vierge, scene.id, reglages)).toStrictEqual(projet);
   });
 });

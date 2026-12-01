@@ -9,6 +9,7 @@ import { lieuDuGroupe, placeById, visiblePlaces, type WorldMap, type MapPlace } 
 import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
+import { constaterDeces } from '../engine/fortune';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
@@ -115,7 +116,9 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
     if (isOutOfAction({ ...h, outOfRencontre: false })) {
       lignesDesInconscients.push(ligneDeTexte(t('wreck.unconscious', { name: nomDe(h) })));
       inconscients.push(h.id);
-      return { ...h, dead: true };
+      const noye = { ...h };
+      constaterDeces(noye, { genre: 'noyade' });
+      return noye;
     }
     swimmerIds.push(h.id);
     if (humanControlled(get(), h)) pilotes.add(h.id);
@@ -165,7 +168,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
         issue: tr.success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
       })));
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else h.dead = true;
+      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' });
     }
     set({ party: [...get().party] });
     emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
@@ -246,7 +249,7 @@ export const TABLES = {
         name: nomDe(hero), test: swimTestLabel(diff, cat),
         issue: success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
       });
-      if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else hero.dead = true;
+      if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' });
       set({ party: [...get().party] });
       if (ctx.index !== ctx.steps.length - 1) return { applique: [ligneDeTexte(line)] };
       const m = step.meta ?? {};

@@ -13,6 +13,7 @@ import type { CleDeRegistre, GesteDuJeu } from './modalArbiter';
 import type { HostJet } from './slotsDeJet';
 import type { FermetureDuJet } from './rollFlowFactory';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
+import type { Jeu } from './etat';
 
 /** Le texte de la clé `cle`, `null` si le catalogue ne la porte pas. */
 const texte = (cle: string): string | null => (estUneCle(cle) ? t(cle) : null);
@@ -38,7 +39,9 @@ const GESTE_DE_FENETRE: Readonly<Record<string, string>> = { fenetreValider: 'va
  *  le réglage d'un jet, celui du réglage (`libelleDuReglage`), `reglage.<flux>.<reglage>All` pour sa rangée omise ; pour un verbe de jet, la clé propre à son flux
  *  (`verbe.<flux>.<verbe>`, `verbe.<flux>.<verbe>All` pour sa rangée omise), sinon celle du verbe (`verbe.<verbe>`) ;
  *  tout autre geste, celui de son verbe (`libelleDuVerbe`). */
-export function libelleDuGeste(g: GesteDuJeu): string | null {
+export function libelleDuGeste(g: GesteDuJeu, s?: Pick<Jeu, 'interlude'>): string | null {
+  if (g.fenetre === 'interlude' && g.verbe === 'fenetreValider' && s?.interlude?.phase === 'achats')
+    return t('verbe.interlude.ouvrirLesActivites');
   if (g.fenetre) return texte(`verbe.${g.fenetre}.${g.axe ?? GESTE_DE_FENETRE[g.verbe]}`);
   if (g.flux && g.reglage) return g.toutes ? texte(`reglage.${g.flux}.${g.reglage}All`) : libelleDuReglage(g.flux, g.reglage);
   const deJet = verbeDeJetDe(g.verbe);

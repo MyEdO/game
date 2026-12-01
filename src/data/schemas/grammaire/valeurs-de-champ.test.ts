@@ -90,6 +90,12 @@ const NOMMES = [
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
+  // `effetDurableSchema` : les effets durables d'une op `effetDurable` et d'une Activité `sousLEffet`.
+  'accuse-de-sorcellerie',
+  // `incidentDeBete.cible` (#5277) : animal du héros ou monture qu'il sait monter.
+  'monture|animal',
+  // `rollTable.memoriser` (#5277) : la rangée tirée comme Destinée du héros.
+  'destinee',
   // `idDIconeSchema` : les ids du registre d'icônes (`ICON_DEFS`), libellés par leur propre `label`.
   Object.keys(LIBELLES_DES_ICONES).join('|'),
   // `domainCircumstanceSchema` (#1715) : les circonstances (météo, saison, relief, lieu, bâti) qu'un
@@ -191,6 +197,7 @@ const NOMMES = [
   // `difficultySchema` (#1921) : l'échelle canon des Difficultés (LDB 12 l.143-151, EDO App.2), nommée
   // par `DIFFICULTY_LABELS` ; `couvertDifficultySchema` en est le sous-univers de couvert (AA 10 l.28-51).
   'tresFacile|facile|accessible|intermediaire|complexe|difficile|tresDifficile|presqueImpossible|impossible',
+  'trouve|requis|pourAvancee',
   'intermediaire|complexe|difficile|tresDifficile',
   'lame1m|escrime|lourde2m|hampe|lance_cav|fleau|parade|poings|arc|arbalete|arme_feu|fronde|jet|entraves|explosif|cornes',
   // `depuisSchema` (`dispersion.ts`) : l'origine du décalage d'une rangée de Dispersion, LDB 14 l.142-151.
@@ -235,6 +242,12 @@ const NOMMES = [
   ...hasWhatSchema.options,
   'attaque|attaqueReussie|paradeDuDefenseur|paradeAdverse|defenseAdverse|testRate',
   'available|immediate',
+  // `grantReverseToken.sens` (#5277) : l'Avantage ou le Désavantage de Test (CRB 024 l.46-50).
+  'avantage|desavantage',
+  // `objetPerdu.tirage` (#5277) : l'objet perdu d'une rangée d'événement.
+  'plusPrecieux|auHasard',
+  // `depotsRestreints.genres` (#5277) : les dépôts bancaires qu'une rangée permet seuls.
+  'investir|planque|mecenat',
   'frenzied',
   'held|mainHand',
   'magic',

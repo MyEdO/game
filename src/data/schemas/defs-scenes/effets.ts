@@ -14,7 +14,7 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée.
  */
 import { z } from 'zod';
-import { avecApparenceDObjetDonne, objetDonneSchema } from '../grammaire/valeurs';
+import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -23,7 +23,6 @@ import { proseNommee } from '../grammaire/prose';
 import {
   cell2Schema,
   chaosAlignSchema,
-  enumNomme,
   exposureLevelSchema,
   hitLocationSchema,
   moneyPartialSchema,
@@ -76,12 +75,6 @@ export { chaosAlignSchema };
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 16` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modifiers[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
-/** LDB 23 l.145-151 */
-export const favorLevelSchema = enumNomme({
-  mineure: 'Faveur Mineure',
-  majeure: 'Faveur Majeure',
-  importante: 'Faveur Importante',
-});
 /** `CrewHire` (`engine/crewMorale.ts`) — un rôle d'équipage salarié et son effectif. */
 export const crewHireSchema = nommerChamps(z.strictObject({ roleId: idDe('crewRole', undefined, { nue: true }), count: z.number() }), { roleId: { label: "rôle" , texte: { regime: "technique"} }, count: { label: "nombre" } });
 /** LDB 15 l.94. */

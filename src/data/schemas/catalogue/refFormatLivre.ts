@@ -56,8 +56,17 @@ export function parseSkillRef(text: string, lireId: LireId, lireSpec: LireSpec, 
  *  survivent à l'aller-retour d'édition — un niveau absent vaut 1 (jamais écrit). */
 export function parseTalentRef(text: string, lireId: LireId, lireSpec: LireSpec, cat: Catalogue): TalentRef {
   const p = parseStatEntry(text);
-  const id = lireId(p.name, cat);
-  const arg = p.arg?.trim();
+  let id: string | undefined;
+  let arg = p.arg?.trim();
+  if (arg) {
+    const libelleComplet = `${p.name} (${arg})`;
+    const idComplet = lireId(libelleComplet, cat);
+    if (entreeDe('talents', idComplet, cat)) {
+      id = idComplet;
+      arg = p.suites?.[0]?.trim();
+    }
+  }
+  id ??= lireId(p.name, cat);
   return {
     id,
     ...(arg ? { spec: lireSpec(arg, 'talents', id, cat) } : {}),

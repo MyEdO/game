@@ -17,13 +17,12 @@ import {
 } from './possessionsFlow';
 import { heroCombatMount, heroMount, partyFullyMounted } from '../engine/mountTravel';
 import { t } from '../i18n';
-import type { BattleState, SerieSubie } from './etat';
+import { etatInitialDuJeu, initialNet, type BattleState, type SerieSubie } from './etat';
 import { renvoyerLeHeros } from './partyFlow';
 import { creditBourse } from './bourseFlow';
 import { bourseOf } from '../engine/bourse';
 import type { Possession } from '../engine/possession';
 import type { Combatant } from '../engine/types';
-import { initialNet } from './etat';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -41,6 +40,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
     lieu: 'lieu-1',
     ecrireAuJournal: () => {},
     net: initialNet(),
+    successionDeDestinee: etatInitialDuJeu().successionDeDestinee,
     prochainId: 1,
   } as unknown as JeuDuNoyau;
   const get: Get = () => state;

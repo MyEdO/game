@@ -1942,6 +1942,7 @@ function reecritSitesDuProjet(projet: ProjetDEdition, sites: readonly SiteLocal[
     ...projet,
     scenes: projet.scenes.map((scene, rang) => reecritSites(scene, sites, vers, ['scenes', rang])),
     ...(projet.worldMap ? { worldMap: reecritSites(projet.worldMap, sites, vers, ['worldMap']) } : {}),
+    ...(projet.regions ? { regions: reecritSites(projet.regions, sites, vers, ['regions']) } : {}),
     narratif: reecritSites(projet.narratif, sites, vers, ['narratif']),
   };
 }

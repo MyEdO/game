@@ -135,7 +135,7 @@ export interface MachinerieDuNoyau {
   ouvrirLaDesignation: (p: PendingDesignationHeros) => boolean;
   // ── Héros et possessions ──
   /** Accorde une Faveur (Activité à contrepartie / événement du Tableau / Effet `grantFavor`). */
-  accorderLaFaveur: (heroId: IdDeHeros, level: import('../engine/favor').FavorLevel, owedTo: string, desc: string) => void;
+  accorderLaFaveur: (heroId: IdDeHeros, level: import('../engine/favor').FavorLevel, owedTo: string, desc: string, sens: import('../engine/favor').SensDeFaveur) => void;
   /** Octroie des PX à un héros (LDB 07). */
   accorderLesPx: (heroId: IdDeHeros, amount: number) => void;
   /** Dénoue le vol terrestre GRADUÉ (#327) : applique la perte d'Enc du convoi selon l'issue
@@ -146,7 +146,7 @@ export interface MachinerieDuNoyau {
   /** Réaffecte le propriétaire (succession, don, vente). */
   transmettreLaPossession: (uid: IdDePossession, newOwnerId: IdDeHeros) => void;
   /** Ajoute un trait appris (`learnedTraits`, nature `bete`). */
-  apprendreLeTrait: (uid: IdDePossession, traitId: string) => void;
+  apprendreLeTrait: (uid: IdDePossession, traitId: string, valeur?: number) => void;
   // ── Tirage ──
   /** Réensemence le RNG de combat (déterminisme des tests + future coop réseau). */
   ensemencerLeTirage: (seed: number) => void;

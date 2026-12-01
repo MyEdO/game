@@ -3,7 +3,7 @@
  * build compile à part (`dist/noyau.js`). Chaque domaine vit dans son module ; aucun autre module de l'hôte n'importe
  * un module de ce dossier directement.
  */
-export type { Applique, Combatant, CharKey, DoctrineId, FlowDeScene, InitialisationDuRecrute, ItemInstance, RNG, SaveGame, Sexe } from '../../../../src/noyau';
+export type { Applique, Combatant, CharKey, DoctrineId, FlowDeScene, InitialisationDuRecrute, ItemInstance, RNG, SaveGame } from '../../../../src/noyau';
 export {
   couleurDeMatiere,
   dayIndex,
