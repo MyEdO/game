@@ -16,7 +16,7 @@ const doc = document(
     relations: listeCle(relationSchema, { nom: 'faction', de: (r) => r.faction?.id }).optional(),
   },
   {
-    relations: { label: 'Relations', hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
+    relations: { label: 'Relations', inverseCodex: true, hint: 'Ce que la faction pense d’autres factions ; une faction absente est neutre' },
   },
   {
     codex: { keys: ['factions'] },

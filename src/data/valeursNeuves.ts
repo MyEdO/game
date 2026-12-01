@@ -21,8 +21,6 @@ export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
 const ACTEUR = actorRefSchema.options[0];
 /** Héros visé par une Condition de groupe neuve : le premier de `partyWhoSchema`. */
 const HEROS = partyWhoSchema.options[0];
-/** Faction d'une Condition neuve : la première du catalogue (`factionSemee`). */
-const FACTION_SEMEE = factionSemee;
 
 /** Préserve le travail en CHANGEANT de type : composer (ET/OU/NON) ENVELOPPE la condition courante. */
 export function recast(cond: Condition, kind: Condition['kind']): Condition {
@@ -62,9 +60,9 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
-    case 'tenant': return cond.kind === 'tenant' ? cond : { kind: 'tenant', lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id: FACTION_SEMEE() } } };
-    case 'presente': return cond.kind === 'presente' ? cond : { kind: 'presente', lieu: { lieu: { id: LIEU_NEUF } }, faction: { id: FACTION_SEMEE() } };
-    case 'attitude': return cond.kind === 'attitude' ? cond : { kind: 'attitude', faction: { id: FACTION_SEMEE() }, relation: { faction: { id: FACTION_SEMEE() }, attitude: attitudeSchema.options[0] } };
+    case 'tenant': return cond.kind === 'tenant' ? cond : { kind: 'tenant', lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id: factionSemee() } } };
+    case 'presente': return cond.kind === 'presente' ? cond : { kind: 'presente', lieu: { lieu: { id: LIEU_NEUF } }, faction: { id: factionSemee() } };
+    case 'attitude': return cond.kind === 'attitude' ? cond : { kind: 'attitude', faction: { id: factionSemee() }, relation: { faction: { id: factionSemee() }, attitude: attitudeSchema.options[0] } };
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'not': return { kind: 'not', of: cond.kind === 'not' ? cond.of : cond };

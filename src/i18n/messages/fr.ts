@@ -5803,6 +5803,7 @@ export const fr = {
   'codex.fiche.valeur1EncConserve': 'Valeur (1 Enc, conservé)',
   'codex.fiche.lieux': 'Lieux',
   'codex.fiche.factions': 'Factions',
+  'codex.fiche.relations': 'Relations',
   'codex.fiche.livres': 'Livres',
   'codex.fiche.niveauxDeCarriere': 'Niveaux de carrière',
   'codex.fiche.couleurDesYeux': 'Couleur des yeux',

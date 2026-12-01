@@ -44,6 +44,7 @@ import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
+import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   file as fichierActivites,
@@ -1875,8 +1876,14 @@ const CODEX_SPECS = {
   },
   factions: {
     label: 'codex.fiche.factions', group: 'monde',
-    // Les relations d'une faction et ses lieux tenus se lisent en références inverses, clé par id. #5473
-    build: (bibliotheque, cat) => collectionDuCatalogue('factions', cat).map((f) => depuisEnveloppe(f, { sections: sections(...reverseSections('factions', f.id, bibliotheque, cat)) }, cat)),
+    // Ce que la faction pense d'autres factions, puis les factions qui la nomment (références inverses). #5473
+    build: (bibliotheque, cat) => collectionDuCatalogue('factions', cat).map((f) => depuisEnveloppe(f, { sections: sections(
+      {
+        title: tr('codex.fiche.relations'),
+        rows: (f.relations ?? []).map((r) => ({ ...idRefRow('factions', r.faction.id, undefined, undefined, cat), badge: libelleDeValeur(attitudeSchema, r.attitude) } as CodexRow)),
+      },
+      ...reverseSections('factions', f.id, bibliotheque, cat),
+    ) }, cat)),
   },
   books: {
     label: 'codex.fiche.livres', group: 'monde',

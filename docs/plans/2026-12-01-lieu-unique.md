@@ -282,8 +282,8 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 | Condition | Ce qu'elle lit |
 |---|---|
-| `tenant { ref, tenant }` | qui tient le nœud (`tenantDe`) |
-| `presente { ref, faction }` | `factionsPresentes(ref)` |
+| `tenant { lieu, tenant }` | qui tient le nœud (`tenantDe`) |
+| `presente { lieu, faction }` | `factionsPresentes(lieu)` |
 | `niveau { cible, min }` | le niveau d'un établissement ou d'une faction |
 | `etablissements { lieu, sortes?, min }` | le nombre d'établissements d'un lieu, de toutes sortes ou des sortes listées (Lustria 86 l.30, l.64, l.98) **[R13]** |
 | `position { compagnie?, ref }` | une compagnie (celle du groupe par défaut) au nœud |

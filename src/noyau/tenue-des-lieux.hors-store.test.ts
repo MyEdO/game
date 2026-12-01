@@ -10,8 +10,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
-import { createHero } from '../engine/character';
-import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeAvecLesFactions, factionDeTest, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import type { FlowDeScene as Flow } from '../data/schemas/defs-scenes/effets';
@@ -60,7 +59,7 @@ const refusDe = (...ops: GameOp[]) => refusDOuvrirLeFlow(g(), { kind: 'effet', e
 
 beforeEach(() => {
   banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
-  const h = { ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 }), id: 'h-1' };
+  const h = combattantDeTest({ id: 'h-1', label: 'H', kind: 'heros' });
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
     flags: {}, etats: { elu: 'h-1' }, journal: [], pendingTest: null, pendingCascade: null,

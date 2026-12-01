@@ -26,16 +26,11 @@ export type RefDeLieu = { lieu: IdDeLieu; etablissement?: IdDEtablissement };
 /** Le lieu vide d'une référence neuve, que refuse la portée qui la juge : l'auteur y désigne un lieu de la carte. */
 export const LIEU_NEUF = idDeLieuSchema.parse('');
 
-/** L'id d'un établissement désigné hors de son lieu, que le contrôle de `refDeLieuSchema` juge contre les établissements
- *  du lieu désigné. */
-// eslint-disable-next-line murs/marques -- #5473 : la désignation d'un établissement hors de son lieu, jugée sous la portée des lieux (`controlerSousPortee`).
-const etablissementDesigneSchema = z.string() as z.ZodType<string, string> as z.ZodType<IdDEtablissement, string>;
-
 /** Ce qu'un Effet ou une Condition de campagne écrit pour désigner un lieu de la carte du projet, ou l'un de ses
- *  établissements ; un établissement absent du lieu désigné est refusé. */
+ *  établissements ; l'établissement, désigné hors de son lieu, est jugé contre les établissements du lieu désigné. */
 export const refDeLieuSchema = controlerSousPortee(nommerChamps(z.strictObject({
   lieu: ref(LIEUX_DU_PROJET),
-  etablissement: ref(etablissementDesigneSchema).optional(),
+  etablissement: ref(idDEtablissementSchema).optional(),
 }), { lieu: { label: 'lieu', texte: { regime: 'technique' } }, etablissement: { label: 'établissement', texte: { regime: 'technique' } } }), LIEUX_DU_PROJET, (valeur, entree) => {
   const v = valeur as { lieu?: { id?: string }; etablissement?: { id?: string } };
   if (v.etablissement?.id === undefined || v.lieu?.id === undefined) return [];
