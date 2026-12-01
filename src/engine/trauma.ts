@@ -210,12 +210,6 @@ export function traumaById(id: string, opts?: { be?: number; d10?: number }, loc
  *  (qui la pose) et par `stampCriticalEscalation` (qui l'échelonne : `perRound`, `amputateAfterDays`). */
 export const estPlaieAmputation = (t: SequelleNeuve): boolean => !!t.needsSurgery && t.traumaId == null;
 
-/** Libellé d'une fiche de Traumatisme par id, SANS lever si la réf est cassée (contrairement à
- *  `traumaFicheById`) — SOURCE UNIQUE des points d'AFFICHAGE défensifs (Codex, humanisation d'op). */
-export function traumaLabelOf(id: string): string {
-  try { return traumaFicheById(id).label; } catch { return id; }
-}
-
 /**
  * Séquelles PERMANENTES d'une amputation (LDB 18 l.233-286) — distinctes de la plaie chirurgicale : elles
  * survivent à la Chirurgie (le membre reste absent). Instanciées depuis les `sequels` (ids de fiche

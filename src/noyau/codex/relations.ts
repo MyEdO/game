@@ -7,45 +7,38 @@
  * `label` porté par un `Referrer` n'est QUE l'affichage (= `CodexItem.label`). Aucune regex, aucune
  * logique branchée sur du texte.
  *
- * **Fraîcheur** : comme les projections du registre (`makeCategory`), les index (graphe inverse,
- * catalogue par livre, index de libellés, regex d'auto-liage) sont RE-CALCULÉS après une écriture au
- * seam des datasets (`versionDesDatasets`, `memoParVersion`). Les
- * datasets étant mutés EN PLACE (`overrides.ts::setDataset`), re-construire relit la donnée FRAÎCHE —
- * les sections inverses, le contenu des fiches Livre et l'auto-liage suivent une édition sans reload.
+ * Les références inverses, le catalogue par livre et l'auto-liage sont mémoïsés par identité
+ * de la bibliothèque auteur et du catalogue effectif. Une nouvelle composition rebâtit ces index.
  *
  * Le registre (`src/noyau/codex/registry.ts`) en tire les SECTIONS inverses ; les refs AVANT restent projetées par
  * le registre (rendu riche : choix « A ou B », Indices d'instance) — ici, c'est la couche d'INVERSION
  * et d'INDEX, pas une seconde copie des refs avant.
  */
-import {
-  species, careers, skills, talents, trappingsEffectifs, siegeEngines, findSiegeEngineById, libelleDAuteur, creatures, traits, mutations,
-  spells, gods, domains, classes, maneuvers, qualities, characteristics, etats, maladies,
-  locations, stars, mutationTables, careersForSpecies, findCareerById, type CareerLevelData,
-} from '../../data';
 import type { z } from 'zod';
-import { effectiveEntry } from '../../engine/variants';
+import { careersForSpecies } from '../../data/schemas/catalogue/carrieresAleatoires';
 import { deDeLaTableTiree, facesDuDe, fourchette } from '../../engine/tables';
 import { spellEffectOps, type TriggeredEffect } from '../../engine/flowCore';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { memoParVersion } from '../../data/versionDataset';
-import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleDeDataset } from '../../data/schemas/_cles-de-dataset.generated';
-import { RACINES_VIVANTES } from '../../data/_racines-vivantes.generated';
+import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleCodex } from '../../data/schemas/_cles-de-dataset.generated';
 import { SCHEMA_DEFS } from '../../data/schemas/_registry.generated';
 import { rangee as rangeeDeCorruption } from '../../data/schemas/defs/mutationTables';
-import { baseDe, lireCleDEspace } from '../../data/schemas/grammaire/cle-d-espace';
+import { baseDe, lireCleDEspace, suivreLeChemin } from '../../data/schemas/grammaire/cle-d-espace';
 import { ouverts, pasDeDonnee } from '../../data/schemas/grammaire/descente';
 import { espaceDe, reperesDuParse, TYPES, type TypeEntite } from '../../data/schemas/grammaire/ref';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { libelleDAuteur } from '../../data/schemas/catalogue/libelles';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { memoParIdentite } from '../../lib/memoParIdentite';
 import { auChemin } from '../../lib/objet.mjs';
-import { espacesMixtesDeProjectionInverse, projeterInversesCodex } from './projectionInverse';
+import { projeterInversesCodex } from './projectionInverse';
 import { replier } from '../../lib/ordre.mjs';
 import { resolveQualities } from '../../engine/qualities/dispatch';
 
 /** Libellé de la fiche Codex d’un engin, qualifié par son livre. */
-export function libelleDUnEnginAuCodex(id: string): string {
-  const engin = findSiegeEngineById(id);
-  return engin ? libelleDAuteur(engin) : id;
+export function libelleDUnEnginAuCodex(id: string, cat: Catalogue = catalogueDuProcessus()): string {
+  const engin = entreeDe('siegeEngines', id, cat);
+  return engin ? libelleDAuteur(engin, cat) : id;
 }
 
 /** Un référant (entité QUI pointe vers la cible) — ouvrable au Codex via (category, id). */
@@ -67,9 +60,26 @@ export interface ReverseGroup {
   referrers: Referrer[];
 }
 
-/** Accès à une projection RE-CALCULÉE après une écriture au seam des datasets : `memoParVersion` sur
- *  toutes les clés, miroir de `makeCategory` (`src/noyau/codex/registry.ts`). */
-const versionCached = <T,>(build: () => T): (() => T) => memoParVersion(CLES_DE_DATASET, build);
+/** Les documents auteur du Codex, indexés par fichier. */
+export type BibliothequeDuCodex = Readonly<Record<string, unknown>>;
+
+export type PaireDuCodex = [bibliotheque: BibliothequeDuCodex, cat: Catalogue];
+export type ContexteDuCodex = [] | PaireDuCodex;
+
+export function paireDuCodex(contexte: ContexteDuCodex): PaireDuCodex {
+  if (contexte.length) return contexte;
+  const cat = catalogueDuProcessus();
+  return [bibliothequeDe(cat), cat];
+}
+
+/** Une projection par couple d'identités de bibliothèque et de catalogue. */
+export function memoDuCodex<T>(
+  construire: (bibliotheque: BibliothequeDuCodex, cat: Catalogue) => T,
+): (bibliotheque: BibliothequeDuCodex, cat: Catalogue) => T {
+  const parBibliotheque = memoParIdentite((bibliotheque: BibliothequeDuCodex) =>
+    memoParIdentite((cat: Catalogue) => construire(bibliotheque, cat)));
+  return (bibliotheque, cat) => parBibliotheque(bibliotheque)(cat);
+}
 
 // ── Construction du graphe inverse ─────────────────────────────────────────────
 const rkey = (cat: string, id: string): string => `${cat}:${id}`;
@@ -86,43 +96,35 @@ const categorieParType = new Map(
 
 type EntreeNommee = { id: string; label: string };
 
-const equipements = { trappings: trappingsEffectifs, siegeEngines };
-const vuesDEquipement = new Map<string, () => readonly EntreeNommee[]>(Object.entries(equipements));
+type EntreeDAuteur = EntreeNommee & { source?: { book: string; page: number } | null };
 
-const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta }) => {
-  const dataset = DATASET_DE_L_ESPACE[file]?.cle;
-  const categorie = dataset && categorieParDataset.get(dataset);
-  if (!dataset || !categorie || famille !== 'entite' || !Object.values(meta ?? {}).some((champ) => champ.inverseCodex)) return [];
-  const [entree] = pasDeDonnee(ouverts([schema]), 0) as z.ZodType[];
-  const lireEntrees = vuesDEquipement.get(categorie) ?? (() => RACINES_VIVANTES[file] as readonly EntreeNommee[]);
-  const projeter = () => {
-    const entrees = lireEntrees();
-    return { entrees, cibles: projeterInversesCodex(entree, entrees, catalogueDuProcessus()) };
-  };
-  let cache: (() => ReturnType<typeof projeter>) | undefined;
-  const lire = () => {
-    if (!cache) {
-      const cles = new Set<CleDeDataset>([dataset]);
-      if (categorie === 'trappings') cles.add('reglesOptionnelles');
-      // Le seam valide les références globales. Une feuille mixte peut changer de portée sans édition de sa source.
-      for (const espace of espacesMixtesDeProjectionInverse(entree)) {
-        const cle = DATASET_DE_L_ESPACE[baseDe(lireCleDEspace(espace))]?.cle;
-        if (cle) cles.add(cle);
-      }
-      cache = memoParVersion([...cles], projeter);
-    }
-    return cache();
-  };
-  return [{ categorie, lire }];
+function publicationsDAuteur<E extends EntreeNommee = EntreeDAuteur>(
+  categorie: CleCodex,
+  bibliotheque: BibliothequeDuCodex,
+): readonly E[] {
+  const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[categorie];
+  return (suivreLeChemin(bibliotheque[fichier], chemin) as readonly E[] | undefined) ?? [];
+}
+
+const equipementsAuCatalogue = (cat: Catalogue) => ({
+  trappings: collectionDuCatalogue('trappings', cat),
+  siegeEngines: collectionDuCatalogue('siegeEngines', cat),
 });
 
-function referantDe(categorie: string, entree: EntreeNommee): Referrer | undefined {
+const sourcesDesReferences = SCHEMA_DEFS.flatMap(({ file, famille, schema, meta }) => {
+  const categorie = categorieDeLEspace(file);
+  if (!categorie || famille !== 'entite' || !Object.values(meta ?? {}).some((champ) => champ.inverseCodex)) return [];
+  const [entree] = pasDeDonnee(ouverts([schema]), 0) as z.ZodType[];
+  return [{ categorie, fichier: file, schema: entree }];
+});
+
+function referantDe(categorie: string, entree: EntreeNommee, cat: Catalogue): Referrer | undefined {
   if (categorie === 'careerLevels') {
-    const niveau = entree as CareerLevelData;
-    const carriere = findCareerById(niveau.career.id);
+    const niveau = entree as EntreeDuDataset<'careerLevels'>;
+    const carriere = entreeDe('careers', niveau.career.id, cat);
     return carriere && { category: 'careers', id: carriere.id, label: carriere.label, detail: `N${niveau.level}` };
   }
-  const label = categorie === 'siegeEngines' ? libelleDUnEnginAuCodex(entree.id) : entree.label;
+  const label = categorie === 'siegeEngines' ? libelleDUnEnginAuCodex(entree.id, cat) : entree.label;
   return { category: categorie, id: entree.id, label };
 }
 
@@ -130,12 +132,14 @@ function referantDe(categorie: string, entree: EntreeNommee): Referrer | undefin
  *  TriggeredEffect[].flow). On réutilise le walker `spellEffectOps` (zéro parsing maison). */
 const conditionIdsInFlow = (flow: Flow | undefined): string[] =>
   spellEffectOps(flow).flatMap((o) => (o.op === 'condition' ? [o.id.id] : []));
-const conditionIdsInEffects = (effects: TriggeredEffect[] | undefined): string[] =>
+const conditionIdsInEffects = (effects: readonly TriggeredEffect[] | undefined): string[] =>
   (effects ?? []).flatMap((e) => conditionIdsInFlow(e.flow));
 
-/** Graphe des références publiques, recalculé à chaque version des données. */
-const graph = versionCached(() => {
+/** Graphe des références publiques sous la bibliothèque et le catalogue reçus. */
+const graph = memoDuCodex((bibliotheque, cat) => {
   const reverse = new Map<string, Referrer[]>();
+  const equipements = equipementsAuCatalogue(cat);
+  const vuesDEquipement = new Map<string, readonly EntreeNommee[]>(Object.entries(equipements));
   const inverser = (type: TypeEntite, id: string, by: Referrer, detail?: string): void => {
     const categorie = categorieParType.get(type);
     if (!categorie) return;
@@ -145,48 +149,57 @@ const graph = versionCached(() => {
     reverse.set(cle, referants);
   };
 
-  for (const { categorie, lire } of sourcesDesReferences) {
-    const { entrees, cibles: ciblesParEntree } = lire();
+  for (const { categorie, fichier, schema } of sourcesDesReferences) {
+    const entrees = vuesDEquipement.get(categorie) ?? (bibliotheque[fichier] as readonly EntreeNommee[] | undefined) ?? [];
+    const ciblesParEntree = projeterInversesCodex(schema, entrees, cat);
     ciblesParEntree.forEach((cibles, rang) => {
-      const by = referantDe(categorie, entrees[rang]);
+      const by = referantDe(categorie, entrees[rang], cat);
       if (!by) return;
       for (const { type, id, detail } of cibles) inverser(type, id, by, detail);
     });
   }
 
-  for (const s of species) {
+  for (const s of collectionDuCatalogue('species', cat)) {
     const by = { category: 'races', id: s.id, label: s.label };
-    for (const c of careersForSpecies(s)) inverser('career', c.id, by);
+    for (const c of careersForSpecies(s, false, cat)) inverser('career', c.id, by);
   }
 
-  for (const [category, lireObjets] of Object.entries(equipements)) {
-    for (const t of lireObjets()) {
-      const by = referantDe(category, t)!;
-      for (const q of resolveQualities({ qualities: t.qualities, subType: t.subType?.id })) inverser('quality', q.id, by);
+  for (const [category, objets] of Object.entries(equipements)) {
+    for (const t of objets) {
+      const by = referantDe(category, t, cat)!;
+      for (const q of resolveQualities({ qualities: t.qualities, subType: t.subType?.id }, cat)) inverser('quality', q.id, by);
     }
   }
 
+  const talents = publicationsDAuteur<EntreeDuDataset<'talents'>>('talents', bibliotheque);
   for (const t of talents) {
     const by = { category: 'talents', id: t.id, label: t.label };
     for (const op of t.passive ?? []) if (op.op === 'charMod') inverser('characteristic', op.characteristic, by);
   }
 
-  for (const s of spells) {
+  for (const s of collectionDuCatalogue('spells', cat)) {
     const by = { category: 'spells', id: s.id, label: s.label };
-    for (const id of conditionIdsInFlow(effectiveEntry(s).effects)) inverser('etat', id, by);
+    for (const id of conditionIdsInFlow(s.effects)) inverser('etat', id, by);
   }
-  for (const [category, entrees] of Object.entries({ traits, qualities, talents, domains })) {
+  type EntreeAvecEffets = EntreeNommee & { effects?: readonly TriggeredEffect[] };
+  const sourcesDeffets = {
+    traits: publicationsDAuteur<EntreeAvecEffets>('traits', bibliotheque),
+    qualities: publicationsDAuteur<EntreeAvecEffets>('qualities', bibliotheque),
+    talents,
+    domains: publicationsDAuteur<EntreeAvecEffets>('domains', bibliotheque),
+  };
+  for (const [category, entrees] of Object.entries(sourcesDeffets)) {
     for (const e of entrees) {
       const by = { category, id: e.id, label: e.label };
       for (const id of conditionIdsInEffects(e.effects)) inverser('etat', id, by);
     }
   }
 
-  for (const t of mutationTables) {
+  for (const t of publicationsDAuteur<EntreeDuDataset<'mutationTables'>>('mutationTables', bibliotheque)) {
     const by = { category: 'mutationTables', id: t.id, label: t.label };
     const faces = facesDuDe(deDeLaTableTiree(t));
     for (const r of t.entries) {
-      for (const repere of jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(rangeeDeCorruption, r))) {
+      for (const repere of jugerSousCatalogue(cat, () => reperesDuParse(rangeeDeCorruption, r))) {
         const id = auChemin(r, repere.path);
         if (repere.type === 'mutation' && typeof id === 'string') inverser(repere.type, id, by, fourchette(r.min, r.max, faces));
       }
@@ -237,8 +250,12 @@ const orderOf = (cat: string): number => (REF_CAT_ORDER.indexOf(cat) + 1) || 99;
  * (un même référant à plusieurs rangs fusionne ses détails), triées (ordre stable puis alpha).
  * Vide si l'entité n'est référencée nulle part. Source unique des sections « inverses » du Codex.
  */
-export function reverseGroups(category: string, id: string): ReverseGroup[] {
-  const raw = graph().get(rkey(category, id));
+export function reverseGroups(
+  category: string,
+  id: string,
+  ...contexte: ContexteDuCodex
+): ReverseGroup[] {
+  const raw = graph(...paireDuCodex(contexte)).get(rkey(category, id));
   if (!raw?.length) return [];
   const byCat = new Map<string, Map<string, Referrer>>(); // refCat → (id → référant fusionné)
   for (const r of raw) {
@@ -252,9 +269,9 @@ export function reverseGroups(category: string, id: string): ReverseGroup[] {
     byCat.set(r.category, m);
   }
   const groups: ReverseGroup[] = [];
-  for (const cat of [...byCat.keys()].sort((a, b) => orderOf(a) - orderOf(b))) {
-    const referrers = [...byCat.get(cat)!.values()].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
-    groups.push({ category: cat, title: reverseTitle(category, cat), referrers });
+  for (const refCategory of [...byCat.keys()].sort((a, b) => orderOf(a) - orderOf(b))) {
+    const referrers = [...byCat.get(refCategory)!.values()].sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+    groups.push({ category: refCategory, title: reverseTitle(category, refCategory), referrers });
   }
   return groups;
 }
@@ -263,43 +280,42 @@ export function reverseGroups(category: string, id: string): ReverseGroup[] {
 /** Une entité cataloguée : sa catégorie Codex, son identité STABLE, son libellé, son livre/page source. */
 interface CatalogEntry { category: string; id: string; label: string; book?: string; page?: number; }
 
-/** Liste plate de TOUTES les entités cataloguées (pour byBook + labelIndex), RE-CALCULÉE par version. */
-const catalog = versionCached<CatalogEntry[]>(() => {
-  const CATALOG: CatalogEntry[] = [];
-  const pushCatalog = (category: string, items: { id: string; label: string; source?: { book: string; page: number } | null }[]): void => {
-    for (const it of items) CATALOG.push({ category, id: it.id, label: it.label, book: it.source?.book, page: it.source?.page });
-  };
-  pushCatalog('races', species);
-  pushCatalog('careers', careers);
-  pushCatalog('classes', classes);
-  pushCatalog('skills', skills);
-  pushCatalog('talents', talents);
-  pushCatalog('trappings', trappingsEffectifs());
-  pushCatalog('siegeEngines', siegeEngines().map(({ id, source }) => ({ id, source, label: libelleDUnEnginAuCodex(id) })));
-  pushCatalog('qualities', qualities as { id: string; label: string; source?: { book: string; page: number } }[]);
-  pushCatalog('etats', etats);
-  pushCatalog('maneuvers', maneuvers);
-  pushCatalog('domains', domains as { id: string; label: string; source?: { book: string; page: number } }[]);
-  pushCatalog('spells', spells);
-  pushCatalog('creatures', creatures as { id: string; label: string; source?: { book: string; page: number } }[]);
-  pushCatalog('traits', traits);
-  pushCatalog('mutations', mutations);
-  pushCatalog('stars', stars);
-  pushCatalog('locations', locations as { id: string; label: string; source?: { book: string; page: number } }[]);
-  pushCatalog('characteristics', characteristics as { id: string; label: string }[]);
-  CATALOG.push(...gods.map((g) => ({ category: 'gods', id: g.id, label: g.label, book: g.source?.book, page: g.source?.page })));
-  CATALOG.push(...maladies.map((m) => ({ category: 'maladies', id: m.id, label: m.label })));
-  return CATALOG;
+const CATEGORIES_DU_CATALOGUE = [
+  'races', 'careers', 'classes', 'skills', 'talents', 'trappings', 'siegeEngines', 'qualities', 'etats',
+  'maneuvers', 'domains', 'spells', 'creatures', 'traits', 'mutations', 'stars', 'locations', 'characteristics',
+  'gods', 'maladies',
+] as const satisfies readonly CleCodex[];
+
+/** Liste plate partagée par le contenu des livres et l'auto-liage. */
+const catalog = memoDuCodex<CatalogEntry[]>((bibliotheque, cat) => {
+  const { trappings, siegeEngines } = equipementsAuCatalogue(cat);
+  return CATEGORIES_DU_CATALOGUE.flatMap((category): CatalogEntry[] => {
+    switch (category) {
+      case 'maladies':
+        return publicationsDAuteur(category, bibliotheque).map(({ id, label }) => ({ category, id, label }));
+      case 'siegeEngines':
+        return siegeEngines.map(({ id, source }) => ({
+          category, id, label: libelleDUnEnginAuCodex(id, cat), book: source?.book, page: source?.page,
+        }));
+      default: {
+        const entrees = category === 'trappings' ? trappings : publicationsDAuteur(category, bibliotheque);
+        return entrees.map(({ id, label, source }) => ({ category, id, label, book: source?.book, page: source?.page }));
+      }
+    }
+  });
 });
 
 /** Contenu d'un livre, GROUPÉ par catégorie (« par type ») — pour la fiche Livre. Les entités portent
  *  leur livre dans `source.book` = l'`id` STABLE du livre (jamais un libellé) ; on matche par cet id
  *  (relation id-pure, i18n-safe). Trié par catégorie (`orderOf`) puis alpha. */
-export function bookContents(bookId: string | undefined): { category: string; entries: { id: string; label: string }[] }[] {
-  const keys = new Set(bookId ? [bookId] : []);
+export function bookContents(
+  bookId: string | undefined,
+  ...contexte: ContexteDuCodex
+): { category: string; entries: { id: string; label: string }[] }[] {
+  if (!bookId) return [];
   const byCat = new Map<string, { id: string; label: string }[]>();
-  for (const e of catalog()) {
-    if (!e.book || !keys.has(e.book)) continue;
+  for (const e of catalog(...paireDuCodex(contexte))) {
+    if (e.book !== bookId) continue;
     const arr = byCat.get(e.category) ?? [];
     arr.push({ id: e.id, label: e.label });
     byCat.set(e.category, arr);
@@ -314,19 +330,21 @@ export function bookContents(bookId: string | undefined): { category: string; en
  * de l'entité à lier. Construit depuis les libellés de la LOCALE active (ici FR) → 100 %
  * langue-agnostique de principe (dérivé des données, jamais une chaîne FR en dur). Les libellés
  * ambigus (même texte pour 2 entités) et trop courts (< 4) sont ÉCARTÉS pour ne pas sur-lier.
- * RE-CALCULÉ par version (suit une édition Codex).
+ * Mémoïsé par bibliothèque et catalogue.
  */
-const labelIndexCached = versionCached<Map<string, { category: string; label: string }>>(() => {
+const labelIndexCached = memoDuCodex<Map<string, { category: string; label: string }>>((bibliotheque, cat) => {
   const seen = new Map<string, { category: string; label: string } | null>();
-  for (const e of catalog()) {
+  for (const e of catalog(bibliotheque, cat)) {
     const key = replier(e.label);
     if (key.length < 4) continue;
     seen.set(key, seen.has(key) ? null : { category: e.category, label: e.label }); // collision → null (ambigu)
   }
   return new Map([...seen.entries()].filter((x): x is [string, { category: string; label: string }] => x[1] != null));
 });
-export function labelIndex(): Map<string, { category: string; label: string }> {
-  return labelIndexCached();
+export function labelIndex(
+  ...contexte: ContexteDuCodex
+): Map<string, { category: string; label: string }> {
+  return labelIndexCached(...paireDuCodex(contexte));
 }
 
 /** Catégories dont le VOCABULAIRE apparaît en prose (règles) → auto-liées dans les descriptions.
@@ -350,8 +368,7 @@ const LINKABLE_CATS = new Set(['characteristics', 'skills', 'talents', 'etats', 
  *      LIE PAS ; comportement sûr — la forme PRÉFIXÉE cible chaque sens sans ambiguïté, cf.
  *      `prefixedForms`) :
  *      · characteristics⇄traits : `Corruption` — la JAUGE d'âme (LDB 182) ≠ le Trait de créature.
- *        Nu → aucun lien ; « Points de Corruption » → la jauge. (Régression B3 corrigée : l'ancien
- *        `PRIORITY_CAT_ORDER` liait à tort le « Points de Corruption » d'« Âme pure » au TRAIT.)
+ *        Nu → aucun lien ; « Points de Corruption » → la jauge.
  *      · skills⇄talents : `Résistance` — la Compétence ≠ le Talent. Nu → aucun lien ;
  *        « Compétence Résistance »/« Talent Résistance » tranche.
  *      · traits⇄qualities : `Infecté`, `Magique`, `Rapide`, `Taille` — Qualité d'arme ≠ Trait de
@@ -384,9 +401,9 @@ interface LinkCandidate { category: string; id: string; label: string; }
  *  alimentent le matcher : le libellé lui-même + sa forme préfixée par catégorie, dédupliquées,
  *  plus longues d'abord (« Magie des Arcanes » avant « Magie », « Talent Résistance » avant
  *  « Résistance »). */
-const linkRootsCached = versionCached<string[]>(() => {
+const linkRootsCached = memoDuCodex<string[]>((bibliotheque, cat) => {
   const roots = new Set<string>();
-  for (const e of catalog()) {
+  for (const e of catalog(bibliotheque, cat)) {
     if (!LINKABLE_CATS.has(e.category) || e.label.length < 4) continue;
     roots.add(e.label);
     for (const form of prefixedForms(e.category, e.label)) roots.add(form);
@@ -400,8 +417,8 @@ const linkRootsCached = versionCached<string[]>(() => {
  *  (`resolveLink`). Clés : libellé + formes préfixées par catégorie (le pluriel FR régulier est géré
  *  au MATCH par le pattern `linkRe` — chaque mot y accepte un « s » — et ramené au singulier à la
  *  résolution, cf. `lookupCandidates` ; l'index reste keyé au SINGULIER, pas de clés absurdes).
- *  RE-CALCULÉ par version (suit une édition Codex). */
-const linkCandidatesCached = versionCached<Map<string, LinkCandidate[]>>(() => {
+ *  Mémoïsé par bibliothèque et catalogue. */
+const linkCandidatesCached = memoDuCodex<Map<string, LinkCandidate[]>>((bibliotheque, cat) => {
   const idx = new Map<string, LinkCandidate[]>();
   const add = (key: string, c: LinkCandidate): void => {
     if (key.length < 4) return;
@@ -409,7 +426,7 @@ const linkCandidatesCached = versionCached<Map<string, LinkCandidate[]>>(() => {
     if (arr) { if (!arr.some((x) => x.category === c.category && x.id === c.id)) arr.push(c); }
     else idx.set(key, [c]);
   };
-  for (const e of catalog()) {
+  for (const e of catalog(bibliotheque, cat)) {
     if (!LINKABLE_CATS.has(e.category)) continue;
     const c: LinkCandidate = { category: e.category, id: e.id, label: e.label };
     add(replier(e.label), c);
@@ -421,8 +438,7 @@ const linkCandidatesCached = versionCached<Map<string, LinkCandidate[]>>(() => {
 /** Candidats d'un fragment matché : lookup direct, puis repli PLURIEL en retirant un « s » final par
  *  mot — le pattern `linkRe` tolère le pluriel FR régulier par mot ; l'index reste keyé au SINGULIER,
  *  la résolution y ramène (« Attaques caudales » → « attaque caudale »). */
-const lookupCandidates = (rawText: string): LinkCandidate[] | undefined => {
-  const idx = linkCandidatesCached();
+const lookupCandidates = (rawText: string, idx: ReadonlyMap<string, LinkCandidate[]>): LinkCandidate[] | undefined => {
   const key = replier(rawText);
   const direct = idx.get(key);
   if (direct?.length) return direct;
@@ -435,8 +451,12 @@ const lookupCandidates = (rawText: string): LinkCandidate[] | undefined => {
  *  PREMIER (dans une desc de trait, « Vol » → le trait) ; sans contexte, seuls les homonymes de
  *  NATURE A (même concept, deux représentations — `SAME_CONCEPT_GROUPS`) sont liés (représentation
  *  canonique via `PRIORITY_CAT_ORDER`) ; toute autre collision reste NON liée (comportement sûr). */
-const resolveLink = (rawText: string, selfCategory?: string): LinkCandidate | undefined => {
-  const candidates = lookupCandidates(rawText);
+const resolveLink = (
+  rawText: string,
+  index: ReadonlyMap<string, LinkCandidate[]>,
+  selfCategory: string | undefined,
+): LinkCandidate | undefined => {
+  const candidates = lookupCandidates(rawText, index);
   if (!candidates?.length) return undefined;
   if (candidates.length === 1) return candidates[0];
   if (selfCategory) {
@@ -455,11 +475,10 @@ const resolveLink = (rawText: string, selfCategory?: string): LinkCandidate | un
 
 /** Un fragment de prose tokenisé : texte brut, OU une mention d'entité à lier (category+id+label) —
  *  `spec` porte la spécialisation LIBRE absorbée entre parenthèses (« Art (Écriture)» → spec
- *  `Écriture`), non validée contre les données (précédent GAS permissif assumé) ; `text` reste le
- *  VERBATIM affiché (libellé + parenthèse comprise). */
+ *  `Écriture`) ; `text` garde le libellé et sa parenthèse verbatim. */
 export type LinkToken = string | { category: string; id: string; label: string; spec?: string; text: string };
 const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** Regex des racines auto-liables (RE-CALCULÉE par version) : chaque MOT de la racine accepte un
+/** Regex des racines auto-liables : chaque MOT de la racine accepte un
  *  « s » optionnel (pluriel FR régulier par mot ; le singulier est reformé au lookup, cf.
  *  `lookupCandidates`), plus longues d'abord, bornée aux frontières
  *  de mot Unicode (gère accents/apostrophes français). SENSIBLE À LA CASSE (pas de flag `i`) : la
@@ -467,33 +486,40 @@ const escapeRe = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
  *  discrimine le terme de règle du mot commun (« une œuvre d'art » ne doit pas lier « Art »). Le
  *  lookup (`linkCandidatesCached`) reste normalisé côté index ; seule la CAPTURE dans le texte
  *  respecte la casse (et le pluriel réel) de la source. */
-const linkReCached = versionCached<RegExp>(() => {
-  const patterns = linkRootsCached().map((root) => root.split(' ').map((w) => `${escapeRe(w)}s?`).join('\\s+'));
+const linkRe = memoDuCodex<RegExp | undefined>((bibliotheque, cat) => {
+  const racines = linkRootsCached(bibliotheque, cat);
+  if (racines.length === 0) return undefined;
+  const patterns = racines.map((root) => root.split(' ').map((w) => `${escapeRe(w)}s?`).join('\\s+'));
   return new RegExp(`(?<![\\p{L}\\p{N}])(${patterns.join('|')})(?![\\p{L}\\p{N}])`, 'gu');
 });
-const linkRe = (): RegExp => linkReCached();
 
 /** Parenthèse de spécialisation absorbée immédiatement APRÈS un libellé matché (« Art (Écriture) »)
- *  → une SEULE mention (au lieu de couper au milieu). Libre : contenu non validé contre les données
- *  (précédent GAS permissif assumé pour ce lot). */
+ *  → une seule mention, avec un contenu libre. */
 const SPEC_TAIL = /^\s*\(([^()]{1,60})\)/;
 
 /**
- * Tokenise une prose en alternant texte brut et mentions d'entité à LIER (auto-liage du Codex,
- * façon `dev.html`). PUR & locale-scoped (matcher dérivé des libellés de la locale active, jamais
- * une chaîne FR en dur → multilingue de principe). Écarte les liens vers SOI et les libellés
+ * Tokenise une prose en texte brut et mentions d'entité à lier. Les libellés de la locale active
+ * déterminent le vocabulaire liant. Écarte les liens vers SOI et les libellés
  * inconnus/courts — la fiche affichante s'écarte par sa catégorie et son id STABLE (`selfCategory`, `selfId`), jamais par son libellé.
  * `selfCategory` (catégorie de la fiche affichante) tranche les homonymes en priorité — cf.
  * `resolveLink`/`PRIORITY_CAT_ORDER`. Seul le vocabulaire de RÈGLES est lié.
  */
-export function tokenizeLinks(text: string, selfCategory?: string, selfId?: string): LinkToken[] {
-  const re = linkRe();
+export function tokenizeLinks(
+  text: string,
+  selfCategory: string | undefined = undefined,
+  selfId: string | undefined = undefined,
+  ...contexte: ContexteDuCodex
+): LinkToken[] {
+  const paire = paireDuCodex(contexte);
+  const re = linkRe(...paire);
+  if (!re) return text ? [text] : [];
+  const index = linkCandidatesCached(...paire);
   re.lastIndex = 0;
   const out: LinkToken[] = [];
   let last = 0;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
-    const hit = resolveLink(m[1], selfCategory);
+    const hit = resolveLink(m[1], index, selfCategory);
     if (!hit || (hit.id === selfId && hit.category === selfCategory)) continue; // inconnu / auto-référence → laissé en texte
     if (m.index > last) out.push(text.slice(last, m.index));
     let end = m.index + m[1].length;

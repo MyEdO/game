@@ -11,20 +11,26 @@ import {
   raceTalentSection,
   type CodexItem,
 } from './registry';
+import { brancherLeCatalogue } from '../../engine/policy';
+import { tokenizeLinks } from './relations';
 import { woundsForSize } from '../../engine/size';
 import { replier } from '../../lib/ordre.mjs';
 import { enregistrerEntree, isEditableCategory } from '../../data/atelierDuCodex';
-import { creatures, etats, trappings, gods, spells, species, findTraitById, findDomainById, WATER_EXPOSURE, massBattleWarMachines } from '../../data';
-import { windSaturationEffects } from '../../data/arcanePhenomena';
-import { datasetArray, datasetObject, deDeLaTable, setDataset, setEnTete } from '../../data/overrides';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { charAbr } from '../../data/schemas/catalogue/libelles';
+import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
+import { file as fichierDemeures } from '../../data/schemas/defs/astrology';
+import { file as fichierExposition } from '../../data/schemas/defs/water-exposure';
+import { file as fichierPhenomenes } from '../../data/schemas/defs/arcane-phenomena';
+import { idDeFixture } from '../../data/idDeFixture.testkit';
+import { champDEnTete, datasetArray, datasetObject, setDataset, setEnTete } from '../../data/overrides';
 import { raceKeySchema } from '../../data/schemas/grammaire/valeurs';
 import { tableTotale } from '../../lib/tableTotale';
 import { CHAR_KEYS } from '../../engine/types';
 import { deDeLaTableTiree, facesDuDe } from '../../engine/tables';
 import type { DiceSpec } from '../../engine/dice';
-import { charAbr } from '../../data';
-import { MORALE_BANDS } from '../../engine/crewMorale';
-
 /** Les ids ciblés par les cross-réf d'une fiche (lignes 'ref' et options référence d'un choix),
  *  sections + onglets confondus. */
 const refIdsOf = (item: CodexItem): string[] =>
@@ -33,6 +39,43 @@ const refIdsOf = (item: CodexItem): string[] =>
     .flatMap((r) => (r.t === 'ref' ? [r.id] : r.t === 'choice' ? r.advancement.of.flatMap((o) => ('id' in o ? [o.id] : [])) : []));
 
 describe('Codex registry', () => {
+  it('relit la publication du Livre et les termes à lier à chaque branchement', () => {
+    const idLivre = 'atlas-registre-de-test';
+    const idCompetence = 'competence-registre-de-test';
+    const miniature = (titre: string, abbr: string, terme: string) => ({
+      'books.json': [{ id: idLivre, type: 'books', label: titre, abbr, language: 'VF', folder: 'Atlas' }],
+      'skills.json': [{
+        id: idCompetence, type: 'skills', label: terme, desc: '', acces: 'base', characteristic: 'force',
+        source: { book: idLivre, page: 1 },
+      }],
+    } satisfies LivreDeTest);
+    const atlasA = miniature('Atlas A', 'ATA', 'Calibrage');
+    const a = catalogueDeTest(atlasA);
+    const b = catalogueDeTest(miniature('Atlas B', 'ATB', 'Arrimage'));
+    const texte = 'Calibrage puis Arrimage.';
+    try {
+      brancherLeCatalogue(() => a);
+      const livres = categoryByKey('books')!;
+      expect(categoryByKey('books', atlasA, a)).not.toBe(livres);
+      for (const [catalogue, titre, terme] of [
+        [a, 'Atlas A', 'Calibrage'],
+        [b, 'Atlas B', 'Arrimage'],
+        [a, 'Atlas A', 'Calibrage'],
+      ] as const) {
+        brancherLeCatalogue(() => catalogue);
+        expect(livres.items[0]).toMatchObject({
+          id: idLivre, label: titre,
+          sections: [{ layout: 'chips', rows: [{ t: 'ref', category: 'skills', id: idCompetence, label: terme, show: terme }] }],
+        });
+        expect(tokenizeLinks(texte).filter((token) => typeof token !== 'string')).toEqual([
+          { category: 'skills', id: idCompetence, label: terme, text: terme },
+        ]);
+      }
+    } finally {
+      brancherLeCatalogue(null);
+    }
+  });
+
   it('a des catégories, toutes peuplées, à clés uniques', () => {
     expect(CODEX.length).toBeGreaterThan(0);
     const keys = CODEX.map((c) => c.key);
@@ -81,16 +124,17 @@ describe('Codex registry', () => {
   });
 
   it('FRAÎCHEUR après persist : setDataset (mutation en place) → items re-projetés + lookup à jour, sans autre geste', () => {
-    // Le VRAI chemin de `CodexEdit.save` : le dataset source est muté EN PLACE au seam
-    // (`overrides.ts::setDataset`), qui bumpe `versionDesDatasets` — index et projection FRAIS dès là.
     const cat = categoryByKey('etats')!;
-    const before = [...etats]; // snapshot (références d'origine) pour restauration
-    const original = etats[0];
-    const renamed = `${original.label} (renommé-test)`;
+    const before = [...datasetArray('etats')];
+    const original = {
+      id: 'etat-de-fixture', type: 'etats', label: 'État initial', desc: 'Un état de test.', marqueCouleur: '#abcdef',
+      source: { book: 'livre-de-base', page: 1 },
+    } as const;
+    const renamed = 'État renommé';
     try {
-      expect(codexLookupById('etats', original.id)?.label).toBe(original.label); // construit l'index de la catégorie
-      setDataset('etats', etats.map((e, i) => (i === 0 ? { ...e, label: renamed } : e)));
-      // Re-projection : la catégorie reflète le nouveau libellé, l'index rendu par le lookup aussi.
+      setDataset('etats', [...before, original]);
+      expect(codexLookupById('etats', original.id)?.label).toBe(original.label);
+      setDataset('etats', [...before, { ...original, label: renamed }]);
       expect(cat.items.find((i) => i.id === original.id)?.label).toBe(renamed);
       expect(codexLookupById('etats', original.id)?.label).toBe(renamed);
     } finally {
@@ -102,8 +146,9 @@ describe('Codex registry', () => {
 describe('Codex registry — références INVERSES (relations.ts → fiches)', () => {
   it('la fiche d’un trait liste « Créatures ayant ce trait » (inversion bout-en-bout)', () => {
     // Donnée → attendu : une créature réelle + son 1er trait → la fiche du trait DOIT la lister.
-    const c = creatures.find((x) => x.traits.length > 0 && findTraitById(x.traits[0].id))!;
-    const trait = findTraitById(c.traits[0].id)!;
+    const cat = catalogueDuProcessus();
+    const c = collectionDuCatalogue('creatures', cat).find((x) => x.traits.length > 0 && entreeBruteDe('traits', x.traits[0].id, cat))!;
+    const trait = entreeBruteDe('traits', c.traits[0].id, cat)!;
     const item = codexLookupById('traits', trait.id);
     expect(item, trait.label).toBeTruthy();
     const sec = item!.sections?.find((s) => s.title === 'Créatures ayant ce trait');
@@ -118,10 +163,11 @@ describe('Codex registry — références INVERSES (relations.ts → fiches)', (
   });
 
   it('un emplacement « A ou B » de race devient une rangée de choix qui porte SA structure, jamais un texte re-parsé (#1988)', () => {
-    const picks = species.flatMap((s) => s.talents.filter((a) => 'of' in a).map((a) => ({ s, a })));
+    const cat = catalogueDuProcessus();
+    const picks = collectionDuCatalogue('species', cat).flatMap((s) => s.talents.filter((a) => 'of' in a).map((a) => ({ s, a })));
     expect(picks.length, 'la donnée ne porte plus aucun `{pick}` de race : choisir un autre gisement').toBeGreaterThan(0);
     for (const { s, a } of picks) {
-      const choix = raceTalentSection(s)!.rows.filter((r) => r.t === 'choice');
+      const choix = raceTalentSection(s, cat)!.rows.filter((r) => r.t === 'choice');
       expect(choix.map((r) => r.t === 'choice' && r.advancement), s.id).toContainEqual(a);
     }
   });
@@ -172,7 +218,7 @@ describe('Codex registry — dégâts CONDITIONNELS d’une arme à capacité de
   });
 
   it('une arme normale (sans ram/siège) garde son fait « Dégâts » INCHANGÉ — juste le total imprimé', () => {
-    const sword = trappings.find((t) => t.id === 'arme-simple')!;
+    const sword = collectionDuCatalogue('trappings', catalogueDuProcessus()).find((t) => t.id === 'arme-simple')!;
     const item = categoryByKey('trappings')!.items.find((i) => i.id === sword.id)!;
     const damageFact = item.meta?.find((f) => f.label === 'Dégâts');
     expect(damageFact!.value).toBe('+BF+4');
@@ -182,28 +228,36 @@ describe('Codex registry — dégâts CONDITIONNELS d’une arme à capacité de
 
 describe('Codex registry — statbloc bestiaire compact', () => {
   it('chaque créature porte un statbloc (M + 10 caracs + Blessures, traits en chips cross-réf)', () => {
+    const cat = catalogueDuProcessus();
     const items = categoryByKey('creatures')!.items;
     for (const it of items) {
       expect(it.statblock, it.label).toBeTruthy();
-      expect(it.statblock!.profile.map((f) => f.label)).toEqual(['M', ...CHAR_KEYS.map((k) => charAbr(k)), 'B']);
+      expect(it.statblock!.profile.map((f) => f.label)).toEqual(['M', ...CHAR_KEYS.map((k) => charAbr(k, cat)), 'B']);
       for (const f of it.statblock!.profile) expect(f.value, `${it.label} ${f.label}`).toBeTruthy();
     }
     const withTraits = items.find((i) => i.statblock!.traits.length > 0)!;
     expect(withTraits.statblock!.traits.every((r) => r.t === 'ref' && r.category === 'traits')).toBe(true);
   });
 
-  // Taille du profil : Talent Petit (LDB 10 l.943) sans Trait Taille → Blessures de formule en Petite (LDB 85).
-  const blessures = (c: (typeof creatures)[number]): string => creatureStatblock(c).profile.find((f) => f.label === 'B')!.value;
-  const sansB = (talents: (typeof creatures)[number]['talents']): (typeof creatures)[number] => {
-    const base = creatures[0];
-    const { B: _b, ...char } = base.char;
-    return { ...base, char: { ...char, force: 30, endurance: 30, 'force-mentale': 30 }, traits: [], talents };
+  // LDB 10 l.943 ; LDB 85 l.393-398
+  const talent = 'talent-petite-taille-de-fixture';
+  const source = { book: 'livre-de-base', page: 1 } as const;
+  const catalogueDeTaille = catalogueDeTest({
+    'talents.json': [{ id: talent, type: 'talents', label: 'Petit', source, max: 1, test: null, size: 'petite' }],
+  });
+  const blessures = (talents: EntreeDuDataset<'creatures'>['talents']): string => {
+    const creature: EntreeDuDataset<'creatures'> = {
+      id: idDeFixture('creature', 'creature-de-fixture'), type: 'creatures', label: 'Créature de test', source,
+      title: null, folder: null, appearance: { species: 'humain' },
+      char: { force: 30, endurance: 30, 'force-mentale': 30 }, traits: [], optionals: [], skills: [], talents, trappings: [], spells: [],
+    };
+    return creatureStatblock(creature, catalogueDeTaille).profile.find((f) => f.label === 'B')!.value;
   };
   it('Talent Petit sans Trait Taille : Blessures de formule en Petite', () => {
-    expect(blessures(sansB([{ id: 'petit' }]))).toBe(String(woundsForSize(3, 3, 3, 'petite')));
+    expect(blessures([{ id: talent }])).toBe(String(woundsForSize(3, 3, 3, 'petite')));
   });
   it('ni Trait ni Talent de Taille : Blessures de formule en Moyenne', () => {
-    expect(blessures(sansB([]))).toBe(String(woundsForSize(3, 3, 3, 'moyenne')));
+    expect(blessures([])).toBe(String(woundsForSize(3, 3, 3, 'moyenne')));
     expect(woundsForSize(3, 3, 3, 'moyenne')).not.toBe(woundsForSize(3, 3, 3, 'petite'));
   });
 });
@@ -223,7 +277,7 @@ describe('Codex registry — Bataille de masse (ADE II 8, #148)', () => {
     expect(isEditableCategory('massBattleWarMachines')).toBe(false);
     const [vue] = categoryByKey('massBattleWarMachines')!.items;
     const refs = vue.sections!.flatMap((s) => s.rows).filter((r) => r.t === 'ref');
-    expect(refs.map((r) => r.id)).toEqual(massBattleWarMachines);
+    expect(refs.map((r) => r.id)).toEqual(catalogueDuProcessus()[fichierBataille].warMachines);
     expect(refs).toHaveLength(10);
     expect(refs[0]).toMatchObject({ category: 'siegeEngines', id: 'baliste-ade2' });
     expect(refs[1]).toMatchObject({ category: 'siegeEngines', id: 'belier-ade2' });
@@ -298,8 +352,9 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
 
   it('Moral d’équipage — Effets : le dataset PORTE ses `label` (titres de bande MDG 14) et le Codex les projette TELS QUELS — jamais l’`id`', () => {
     const items = categoryByKey('crewMoraleBands')!.items;
-    expect(items).toHaveLength(MORALE_BANDS.length);
-    for (const b of MORALE_BANDS) {
+    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
+    expect(items).toHaveLength(bandes.length);
+    for (const b of bandes) {
       const it = items.find((i) => i.id === b.id)!;
       expect(it, `bande ${b.id} exposée au Codex`).toBeTruthy();
       expect(it.label).toBe(b.label);
@@ -308,13 +363,14 @@ describe('Codex registry — #157 (audit d’exposition : datasets de contenu ma
   });
 
   it('les 4 titres de bande de Moral sont gelés nominativement (verbatim MDG 14) — non vides et distincts de l’id', () => {
-    expect(MORALE_BANDS.map((b) => b.label)).toEqual([
+    const bandes = collectionDuCatalogue('crewMoraleBands', catalogueDuProcessus());
+    expect(bandes.map((b) => b.label)).toEqual([
       'Mené de main de maître !',
       'Un excellent équipage',
       'Un équipage satisfait',
       'Des canailles que je ne parviens pas à mater',
     ]);
-    for (const b of MORALE_BANDS) {
+    for (const b of bandes) {
       expect(b.label.trim()).not.toBe('');
       expect(b.label).not.toBe(b.id);
     }
@@ -411,7 +467,7 @@ describe('Codex registry — #157 (suite) : 5 derniers catalogues de CONTENU (Cr
     expect(isEditableCategory('waterExposure')).toBe(true);
     expect(cat.items).toHaveLength(1); // dataset-objet UNIQUE (mode 'single', comme `details`)
     const item = cat.items[0];
-    expect(item.label).toBe(WATER_EXPOSURE.label);
+    expect(item.label).toBe(catalogueDuProcessus()[fichierExposition].label);
     expect(item.source?.book).toBeTruthy();
     expect(item.meta?.find((f) => f.label === 'Test')?.value).toMatch(/Résistance/);
     const modSec = item.sections?.find((s) => s.title === 'Modificateurs');
@@ -657,11 +713,12 @@ describe('Codex registry — fiche de Carrière étoffée (#378 volet C)', () =>
 
 describe('Codex registry — Effets de Saturation par Vent (libellé de Domaine résolu au registre)', () => {
   it('porte le nom accentué du Domaine (`domains.json`), jamais l’id découpé', () => {
-    const cat = categoryByKey('arcanePhenomena')!;
-    const rows = cat.items.filter((i) => i.group === 'Effets de Saturation par Vent');
+    const cat = catalogueDuProcessus();
+    const { windSaturationEffects } = cat[fichierPhenomenes];
+    const rows = categoryByKey('arcanePhenomena')!.items.filter((i) => i.group === 'Effets de Saturation par Vent');
     expect(rows.length).toBe(windSaturationEffects.length);
     for (const w of windSaturationEffects) {
-      const domain = findDomainById(w.domainId.id)!;
+      const domain = entreeBruteDe('domains', w.domainId.id, cat)!;
       const item = rows.find((i) => i.id === w.id)!;
       expect(item.label).toBe(`${w.wind} — ${domain.label}`);
     }
@@ -672,24 +729,35 @@ describe('Codex — rangées de référence par id (#1897)', () => {
   /** Ids des rangées 'ref' d'une section titrée de la fiche. */
   const refIdsOf = (item: CodexItem | undefined, title: string): string[] =>
     (item?.sections ?? []).filter((s) => s.title === title).flatMap((s) => s.rows).flatMap((r) => (r.t === 'ref' ? [r.id] : []));
-  const HOMONYMES: [string, string][] = [['enchevetrement', 'enchevetrement-2']];
+  const premier = idDeFixture('spell', 'premier-sort-de-fixture');
+  const second = idDeFixture('spell', 'second-sort-de-fixture');
+  const sort = {
+    type: 'spells', label: 'Miracle homonyme', desc: 'Un miracle de test.', source: { book: 'livre-de-base', page: 1 },
+    family: 'invocation', ecole: 'Invocation', subType: null, cn: null, range: null, target: null, duration: null,
+  } as const;
+  const culte = 'culte-de-fixture';
+  const bibliotheque = {
+    'spells.json': [{ ...sort, id: premier }, { ...sort, id: second }],
+    'gods.json': [{ id: culte, type: 'gods', label: 'Culte de test', source: sort.source, blessings: [], miracles: [second] }],
+  } satisfies LivreDeTest;
+  const catalogueDesHomonymes = catalogueDeTest(bibliotheque);
 
-  it('les homonymes de spells.json partagent leur libellé (plié) sous deux ids', () => {
-    for (const [a, b] of HOMONYMES) {
-      const la = spells.find((x) => x.id === a)?.label, lb = spells.find((x) => x.id === b)?.label;
-      expect(la && lb && replier(la) === replier(lb), `${a}/${b}`).toBe(true);
-    }
+  it('les deux sorts homonymes partagent leur libellé plié sous deux ids', () => {
+    const a = entreeBruteDe('spells', premier, catalogueDesHomonymes)!;
+    const b = entreeBruteDe('spells', second, catalogueDesHomonymes)!;
+    expect(a.id).not.toBe(b.id);
+    expect(replier(a.label)).toBe(replier(b.label));
   });
 
-  it('Taal › Miracles › Enchevêtrement pointe enchevetrement-2', () => {
-    const taal = categoryByKey('gods')!.items.find((i) => i.id === 'taal');
-    expect(refIdsOf(taal, 'Miracles')).toContain('enchevetrement-2');
-    expect(refIdsOf(taal, 'Miracles')).not.toContain('enchevetrement');
+  it('la fiche du culte référence le second des deux sorts homonymes', () => {
+    const fiche = codexLookupById('gods', culte, bibliotheque, catalogueDesHomonymes);
+    expect(refIdsOf(fiche, 'Miracles')).toContain(second);
+    expect(refIdsOf(fiche, 'Miracles')).not.toContain(premier);
   });
 
   it('chaque divinité lie EXACTEMENT les ids de sa donnée', () => {
     const cat = categoryByKey('gods')!;
-    for (const g of gods) {
+    for (const g of collectionDuCatalogue('gods', catalogueDuProcessus())) {
       const item = cat.items.find((i) => i.id === g.id);
       expect(refIdsOf(item, 'Bénédictions'), `${g.id} bénédictions`).toEqual(g.blessings);
       expect(refIdsOf(item, 'Miracles'), `${g.id} miracles`).toEqual(g.miracles);
@@ -699,7 +767,7 @@ describe('Codex — rangées de référence par id (#1897)', () => {
 
   it('chaque créature lie EXACTEMENT les ids de ses sorts, compétences et talents', () => {
     const cat = categoryByKey('creatures')!;
-    for (const c of creatures) {
+    for (const c of collectionDuCatalogue('creatures', catalogueDuProcessus())) {
       const item = cat.items.find((i) => i.id === c.id);
       expect(refIdsOf(item, 'Sorts'), `${c.id} sorts`).toEqual(c.spells);
       expect(refIdsOf(item, 'Compétences'), `${c.id} compétences`).toEqual(c.skills.map((r) => r.id));
@@ -722,12 +790,12 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#3578)', () => 
   });
   it('la transaction d’atelier enregistre ensemble le dé et la bande, puis restitue les deux en cas de refus du disque', () => {
     const imprimees = [...datasetArray('eyes')];
-    const deImprime = deDeLaTable('eyes');
+    const deImprime = champDEnTete('eyes', '', 'die');
     const enTete = (sides: number) => [{ ancetre: '', champ: 'die', valeur: { n: 2, sides } }];
     const couleur = { id: 'couleur-test', label: 'Une couleur', min: 2, max: 6, color: tableTotale(raceKeySchema.options, () => 'Gris') };
-    setDataset('eyes', [couleur]);
-    setEnTete('eyes', enTete(3));
     try {
+      setDataset('eyes', [couleur]);
+      setEnTete('eyes', enTete(3));
       const trouve = () => codexLookupById('eyes', couleur.id)?.sub;
       expect(trouve()).toBe('2d3 2–6');
       const ecrit = enregistrerEntree('eyes', { ...couleur, max: 8 }, 0, enTete(4));
@@ -747,16 +815,12 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#3578)', () => 
 
 describe('Codex — Demeures célestes', () => {
   it('la bande authorée reste attachée à sa demeure lors d’une permutation', () => {
-    const imprimees = [...datasetArray('celestialHouses')];
-    const source = { book: 'archives-de-l-empire-2', page: 51 };
+    const source = { book: 'archives-de-l-empire-2', page: 51 } as const;
     const premiere = { id: 'premiere', type: 'astrology', label: 'Première', desc: 'Une demeure.', source, min: 1, max: 3 } as const;
     const suivante = { ...premiere, id: 'suivante', label: 'Suivante', min: 4, max: 10 };
-    setDataset('celestialHouses', [suivante, premiere]);
-    try {
-      expect(codexLookupById('celestialHouses', 'premiere')?.sub).toBe('1–3');
-      expect(codexLookupById('celestialHouses', 'suivante')?.sub).toBe('4–10');
-    } finally {
-      setDataset('celestialHouses', imprimees);
-    }
+    const bibliotheque = { [fichierDemeures]: [suivante, premiere] };
+    const cat = catalogueDeTest(bibliotheque);
+    expect(codexLookupById('celestialHouses', 'premiere', bibliotheque, cat)?.sub).toBe('1–3');
+    expect(codexLookupById('celestialHouses', 'suivante', bibliotheque, cat)?.sub).toBe('4–10');
   });
 });

@@ -88,7 +88,6 @@ import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
   advancementLabel as advancementLabelSousCatalogue,
-  bookAbr as bookAbrSousCatalogue,
   careerLabelFor as careerLabelForSousCatalogue,
   charAbr as charAbrSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
@@ -106,7 +105,6 @@ import {
   talentRefLabel as talentRefLabelSousCatalogue,
   testSkillLabel as testSkillLabelSousCatalogue,
   trappingRefLabel as trappingRefLabelSousCatalogue,
-  weaponGroupLabel as weaponGroupLabelSousCatalogue,
   type AdvancementRef,
   type PorteurDeSexe,
   type TestDeclare,
@@ -707,7 +705,7 @@ export type SpellData = EntreeDe<typeof spellsDef>;
 /** Signe astral (ADE II 3), une rangée du Tableau des Signes astrologiques (`stars.json`). */
 export type StarData = RangeeDe<typeof signesAstrologiques>;
 /** Lieu (Glorieux Reikland, LDB) : hiérarchie par `parent` (label d'un autre lieu). */
-export type LocationData = EntreeDe<typeof locationsDef>;
+type LocationData = EntreeDe<typeof locationsDef>;
 /** Ouvrage WFRP4 référencé (bibliographie). `desc` = présentation en texte/Markdown (règle 5). */
 export type BookData = EntreeDe<typeof booksDef>;
 /** Une espèce du plan de bestiaire (`planDeBestiaire.json`, #2993) : la base humanoïde à sa race de rendu, un corps
@@ -866,7 +864,6 @@ export type FamilleDuKit = StructureAppearanceDef['kit'];
 const massBattle = datasetDe<typeof massBattleDef>(massBattleJson);
 export const massBattlePowerEstimate = massBattle.powerEstimate;
 export const massBattleMightModifiers = massBattle.mightModifiers;
-export const massBattleWarMachines = massBattle.warMachines;
 export const massBattleStructures = massBattle.structures;
 export const massBattleHazards = massBattle.hazards.entries;
 /** Le dé des Facteurs environnementaux (ADE II 08 l.311), lu sur leur nœud à l'appel. */
@@ -1220,12 +1217,7 @@ export const piecesDeLObjet = (trappingId: string | undefined, locs?: readonly H
 /** Presets de personnage entier (`presets-de-personnage.json`, #3086). */
 export const presetsDePersonnage = datasetDe<typeof presetsDePersonnageDef>(presetsDePersonnageJson);
 export const findPresetDePersonnageById = indexParId('presetsDePersonnage', presetsDePersonnage);
-export const locations = datasetDe<typeof locationsDef>(locationsJson);
-const lieuParId = indexParId('locations', locations);
-/** Résout un Lieu par son `id` STABLE (cible de `LocationData.parent`). Le libellé ne sert qu'à l'affichage. */
-export function findLocationById(id: string | null | undefined): LocationData | undefined {
-  return lieuParId(id);
-}
+export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1236,10 +1228,6 @@ export function findBookById(id: string | null | undefined): BookData | undefine
  *  par son `id` (l'id si inconnu), puis la page. */
 export function sourceRefLabel(ref: Pick<SourceRef, 'book' | 'page'>): PlayerText {
   return t('ref.sourcePage', { livre: dataLabel(livreParId(ref.book)?.label, ref.book), page: ref.page });
-}
-/** Acronyme d'un livre depuis l'`id` porté par `source.book` (fallback = l'id si inconnu). */
-export function bookAbr(id: string | null | undefined): PlayerText {
-  return bookAbrSousCatalogue(id, catalogueDuProcessus());
 }
 /** Le libellé d'AUTHORING d'une entrée : son libellé marqué du sigle de son livre (forme de `bookMarker.ts`, « Baliste
  *  (AA) »), qui distingue deux entrées homonymes de livres différents ; jamais rendu au joueur. */
@@ -1279,9 +1267,6 @@ export const colonneDeCarrieres = (id: string) =>
 /** MDG 09 l.9 */
 export const portionDeLaColonne = (colonne: string) =>
   carrieresSousCatalogue.portionDeLaColonne(colonne, catalogueDuProcessus());
-/** MDG 09 l.9 */
-export const porteurDuDeDeCarrieres = (d: (typeof carrieresAleatoires)[number]) =>
-  carrieresSousCatalogue.porteurDuDeDeCarrieres(d, catalogueDuProcessus());
 /** LDB 05 l.210-214 ; MDG 09 l.9 */
 export function tableDeCarrieres(colonne: string, avecPortion: boolean): { die: DeDeTable; entries: RangeeDe<typeof tableDesCarrieresAleatoires>[] } {
   return carrieresSousCatalogue.tableDeCarrieres(colonne, avecPortion, catalogueDuProcessus());
@@ -1528,10 +1513,6 @@ const sousTypeQualiteParId = indexParId('qualitySubtypes', qualitySubtypes);
 export function findQualitySubtypeById(id: string | null | undefined): QualitySubtypeData | undefined {
   return sousTypeQualiteParId(id);
 }
-/** Libellé d'affichage d'un sous-type de Qualité par son id (repli sur l'id). SOURCE UNIQUE du nom. */
-export function qualitySubtypeLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? sousTypeQualiteParId(id)?.label : '', id ?? '');
-}
 /** Type d'une QUALITÉ : Atout (bénéfique) / Défaut (handicap) — classification RAW (LDB 62/63). */
 export type QualityTypeData = EntreeDe<typeof qualityTypesDef>;
 export const qualityTypes = datasetDe<typeof qualityTypesDef>(qualityTypesJson);
@@ -1539,10 +1520,6 @@ const typeQualiteParId = indexParId('qualityTypes', qualityTypes);
 /** Résout un type de Qualité par son `id` STABLE (= `QualityData.polarite`). */
 export function findQualityTypeById(id: string | null | undefined): QualityTypeData | undefined {
   return typeQualiteParId(id);
-}
-/** Libellé d'affichage d'un type de Qualité par son id (repli sur l'id). SOURCE UNIQUE du nom. */
-export function qualityTypeLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? typeQualiteParId(id)?.label : '', id ?? '');
 }
 export const weaponGroupBrutParId = (id: string | null | undefined): WeaponGroupData | undefined =>
   entreeBruteDe('weaponGroups', id, catalogueDuProcessus());
@@ -1553,10 +1530,6 @@ export function findWeaponGroupById(id: string | null | undefined): WeaponGroupD
 /** Matière du Groupe d'armure `id` (`material`), `undefined` hors d'un Groupe d'armure. LDB 63 l.41-58 */
 export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure | undefined {
   return objetsSousCatalogue.matiereDuGroupe(id, catalogueDuProcessus());
-}
-/** Libellé d'affichage d'un Groupe d'objet par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
-export function weaponGroupLabel(id: string | null | undefined): PlayerText {
-  return weaponGroupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */
