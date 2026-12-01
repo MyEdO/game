@@ -319,7 +319,7 @@ montrant les zones contrôlées par des nobles. Même si on a pas de règle pré
 **La forme.** Une région est un nœud de la carte, au-dessus des agglomérations, déclarée dans la `WorldMap` :
 
 `Region = { id: IdDeRegion; label; parent?: IdDeRegion; tenue?: Tenue; milieux?: IdDeMilieu[]; decalageMeteo?: number;
-merChaude?: true; terreTenue?: true; contour?: Point[] }`
+merChaude?: true; terreTenue?: true; etendue?: 'localite' | 'province' | 'grande-province'; contour?: Point[] }`
 
 - **Imbriquée** par `parent` (province, domaine, fief). Un `MapPlace` appartient à une région par `region`, une
   `MapRoute` traverse une région par `region`. Une seule lecture, `regionDe`, rend la région **la plus interne** d'un
@@ -351,6 +351,12 @@ merChaude?: true; terreTenue?: true; contour?: Point[] }`
 - **État régional** : les modificateurs du marché « à la région du tirage »
   (`modificateursDuMarcheDIntermede`, `src/noyau/opsDIntermede.ts:79-118`) se clés par `IdDeRegion`. La Saturation
   des Vents a sa place ici, sans ticket de ce design (§ 6).
+- **Étendue** : `etendue` dit si une région couvre « a single city or handful of villages », « a province » ou
+  « a grand province » ; c'est ce que lit le bonus de voyage du *Courier Service* (+20, +40 ou +60 selon l'étendue,
+  ADE3 10 l.21, l.27), au lot L6. Le reste de la géopolitique (obligations militaires d'un Domaine, LDB 54 l.86 ;
+  du domaine noble, ADE3 17 l.27 ; impôts, guerres entre maisons) n'a pas de règle chiffrée : il vit dans les
+  factions, leurs relations et le contenu des campagnes. Province, Province Électrice et Empire sont des régions
+  parentes, sans forme de plus.
 - **Terre tenue** : `terreTenue` marque une région où « land is held securely » (ADE3 17 l.49, le Reikland en
   exemple l.51) ; c'est une valeur d'adaptation de la campagne. L6 la lit pour fonder un domaine noble (§ 4).
 - **Le Codex** garde sa propre arborescence (`locations.json`, 55 entrées, chacune avec un `parent` : les sections
@@ -419,7 +425,7 @@ Chaque lot migre ses consommateurs et donne un écrivain à chaque champ neuf (�
 | L3 Compagnies posées | #5212 | § 3.5 avec l'amendement A1 ; `EtatDeJeu.lieu`, `SceneDuLieu` et `'avec-le-groupe'` disparaissent ; `PlaceService.scene` ; rencontre entre compagnies au même lieu ; sauver et recharger | L2 |
 | L4 Niveau | #5064 | § 3.3 ; `developper`, `batir`, `niveau`, `etablissements`, `niveauDe` ; le hameau du roguelite migré | L3, O2, #5218 |
 | L5 Colonie | #5064 | sortes de Lustria, Activités *Deforestation* et *Construction*, les croissances et la croissance `colonie`, la règle optionnelle « Règles de colonie hors du Nouveau Monde », `suspendu`, table d'événements | L4, O3 |
-| L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` (la plus interne, par la position du groupe) et la correspondance par parents ; tenue de la région, couleurs d'affichage de la faction, zone dessinée sur la carte Godot ; `decalageMeteo` (`travelFlow.ts:778-823`), `merChaude` (`seaVoyageFlow.ts:1387`), `terreTenue` ; éditeur de la carte. Disparaissent, avec leurs écrivains et lecteurs **[R9]** : `campaignDoc.regions` (`projet.ts:50-80`, `src/noyau/lancementDeScenario.ts:34`, `:66`, `:85`, `:88-89`, `src/noyau/etat.ts:306`, `:320`, `src/noyau/persistance/save.ts:253`, `src/noyau/sceneEditLecture.ts:601-611`, `src/noyau/sceneEdit.ts:1945`), les quatre lectures de `worldMap.ts:301-326` et leurs appelants (`opsDIntermede.ts:82`, `:100`, `:105`, `restFlow.ts:821`, `negoceDeCargaison.ts:35`), `ancreRegionaleDesHaltes` ; l'arène (`generate.mjs` l.80, l.132, lieu au départ) et *Loup et saumure* (l.755) migrées. Sondes : `git grep -nE "ancreRegionaleDesHaltes\|RegionsDeProjet\|regionsDuPaquetSchema\|regionDuLieu\|regionDeLaHalte\|regionDuGroupe"` vide ; pour les 17 scènes rattachées aujourd'hui, la région d'avant égale celle d'après **[R7]** | L2 |
+| L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` (la plus interne, par la position du groupe) et la correspondance par parents ; tenue de la région, couleurs d'affichage de la faction, zone dessinée sur la carte Godot ; `decalageMeteo` (`travelFlow.ts:778-823`), `merChaude` (`seaVoyageFlow.ts:1387`), `terreTenue`, `etendue` ; éditeur de la carte. Disparaissent, avec leurs écrivains et lecteurs **[R9]** : `campaignDoc.regions` (`projet.ts:50-80`, `src/noyau/lancementDeScenario.ts:34`, `:66`, `:85`, `:88-89`, `src/noyau/etat.ts:306`, `:320`, `src/noyau/persistance/save.ts:253`, `src/noyau/sceneEditLecture.ts:601-611`, `src/noyau/sceneEdit.ts:1945`), les quatre lectures de `worldMap.ts:301-326` et leurs appelants (`opsDIntermede.ts:82`, `:100`, `:105`, `restFlow.ts:821`, `negoceDeCargaison.ts:35`), `ancreRegionaleDesHaltes` ; l'arène (`generate.mjs` l.80, l.132, lieu au départ) et *Loup et saumure* (l.755) migrées. Sondes : `git grep -nE "ancreRegionaleDesHaltes\|RegionsDeProjet\|regionsDuPaquetSchema\|regionDuLieu\|regionDeLaHalte\|regionDuGroupe"` vide ; pour les 17 scènes rattachées aujourd'hui, la région d'avant égale celle d'après **[R7]** | L2 |
 | L9 Milieux | #5064 | catalogue des milieux ; milieux et Difficulté des ingrédients des potions (#890), milieux et saisons des herbes ; `Region.milieux` ; la Condition de saison ; *Réunir des ingrédients* (VDM 02 l.800, VDM 12 l.364) avec la règle optionnelle de proximité, et *Récolter* (MSRC 04 l.61-70) à une journée de voyage **[R5, R6]** | L8, O3 |
 | L6 Entreprise | #5064 | sortes d'ADE3 (établissement et organisation), `fonder`, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
 | L7 Gang | #5064 | sorte d'organisation DSLF, `fonder` (s'il n'est pas né en L6), entretien, Activités du gang, Gang War | L4, O3 |
