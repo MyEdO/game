@@ -29,8 +29,8 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Le héros `h` portant `n` Trophées, un objet par unité ; `paquet` en ajoute un seul de cette quantité. */
 function porteur(h: Combatant, n: number, paquet?: number): Combatant {
   let c = h;
-  for (let i = 0; i < n; i++) c = avecObjet(c, itemFromTrappingById(TROPHEE, idsDeTest)!);
-  if (paquet) c = avecObjet(c, { ...itemFromTrappingById(TROPHEE, idsDeTest)!, qty: paquet });
+  for (let i = 0; i < n; i++) c = avecObjet(c, itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!, CAT);
+  if (paquet) c = avecObjet(c, { ...itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!, qty: paquet }, CAT);
   return c;
 }
 
