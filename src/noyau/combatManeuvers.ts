@@ -637,7 +637,8 @@ function openManeuverDefenseCascade(
       rollLabel: maneuverDefenseLabel(h, def.defense!),
       teste: maneuverDefenseTest(h, def.defense!),
       base,
-      target: base, // Test opposé Intermédiaire (+0) → cible = valeur nue ; l'issue vient de resolveOpposed(aT)
+      difficulty: 'intermediaire',
+      target: base, // cible = valeur nue ; l'issue vient de resolveOpposed(aT)
       label: attackerLabel,
       stake: combatStakeRef('combat-manoeuvre-defense', { entryId: def.id, ...(def.enjeu ? { values: def.enjeu } : {}) }),
       meta: {

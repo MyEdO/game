@@ -24,7 +24,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { traitCapability } from './traits/dispatch';
 import { itemCapability } from './capabilities';
 import { bonus, effectiveChar, effectiveArmourAt } from './characteristics';
-import { effectiveSkillCharKey, skillBaseValue, soutienBonus } from './skills';
+import { effectiveSkillCharKey, skillBaseValue, soutienBonus, type TestDesigne } from './skills';
 import { effectivelyHostile } from './relations';
 import { hitLocationByShape, phraseDeTouche, type ToucheDuJournal } from './combat';
 import { nomDe } from './nom';
@@ -60,9 +60,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
-import { traceLineOf } from './traceLine';
 import { spellOps, type Flow } from './flowCore';
-import { ligneDeTexte, type EntreeLigne } from './journal';
+import { ligneDeTexte, type EntreeDuJournal, type EntreeLigne } from './journal';
 
 type TestMatch = NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number];
 
@@ -986,7 +985,7 @@ export interface CounterspellOutcome {
   counter: TestResult;
   /** « le Sort utilise le DR du Test opposé » : DR NET (signé) du lanceur si non dissipé. */
   casterNetSL: number;
-  log: EntreeLigne;
+  log: EntreeDuJournal;
 }
 
 /** L'exclusion des Prières (Bénédictions/Miracles) est une INFÉRENCE maison du mot « Sort » de
@@ -1007,6 +1006,10 @@ export function isDispellableSpell(spell: SpellLike): boolean {
  * (l.150, −1 DR/PA) et +1 DR par Talent lié réussi (LDB 10 l.19 — Diction instinctive).
  * Égalité du Test opposé : personne ne gagne → pas de dissipation, DR net 0 appliqué au NI.
  */
+/** Le Test du Contre-sort et sa Difficulté. LDB 46 l.156 */
+export const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
+const DIFFICULTE_DU_CONTRE_SORT: Difficulty = 'intermediaire';
+
 /** Reconstruit le Test d'Incantation FIGÉ d'un résultat d'incantation, pour l'opposition du
  *  Contre-sort (LDB 46 l.156). Source unique. La valeur NUE (`base`) traverse : c'est elle que le
  *  départage à DR égal compare (LDB 12 l.160). */
@@ -1029,12 +1032,13 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
     dispelled,
     counter: nue,
     casterNetSL: net,
-    // Le jet du contre-lanceur n'a AUCUNE rangée : sa ligne se DÉRIVE (`traceLineOf`), au patron unique.
-    log: ligneDeTexte(traceLineOf({
-      label: t('contreSort.trace', { name: nomDe(counter) }),
-      roll: counterT.roll, target: counterT.target, sl: counterT.sl, success: dispelled,
-      issue: dispelled ? t('contreSort.dissipe') : t('contreSort.insuffisant', { dr: net }),
-    })),
+    // Le jet du contre-lanceur n'a AUCUNE rangée : le journal est sa seule surface.
+    log: {
+      sorte: 'jet',
+      camp: { nom: nomDe(counter), sujet: { teste: TEST_DU_CONTRE_SORT, difficulte: DIFFICULTE_DU_CONTRE_SORT }, roll: counterT.roll, cible: counterT.target, dr: counterT.sl },
+      reussi: dispelled,
+      contexte: { id: 'contreSort', net },
+    },
   };
 }
 
@@ -1044,7 +1048,7 @@ export function counterspellOutcomeFrom(counter: Combatant, counterT: TestResult
  *  avant le dé (Soutien du groupe uni, LDB 12 l.189 — cf. `soutenuBonusOf`). */
 export function resolveCounterspell(counter: Combatant, castT: TestResult, rng: RNG, env: MagicEnvironment = {}, extraMod = 0, cat: Catalogue = catalogueDuProcessus()): CounterspellOutcome {
   const value = counterspellValue(counter, cat) + extraMod;
-  const t = rollTest({ porteur: counter.id, teste: { skill: incantationArcane().skill } }, value, 'intermediaire', rng);
+  const t = rollTest({ porteur: counter.id, teste: TEST_DU_CONTRE_SORT }, value, DIFFICULTE_DU_CONTRE_SORT, rng);
   return counterspellOutcomeFrom(counter, withCastTestDRMods(counter, 'dissipation', t, { env }, cat), castT, cat);
 }
 

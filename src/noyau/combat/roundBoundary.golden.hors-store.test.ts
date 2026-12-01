@@ -41,7 +41,7 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
       lines: [
         ['round', '— Round 2 —'],
         ['etat', expect.objectContaining({ genre: 'blessures', cible: enemy.id, valeur: -1, mitigation: 'sans' })],
-        ['etat', 'Dider Rudlos — Test de Résistance (Résistance à l’Empoisonné) Intermédiaire (+0) : 13/20, réussi (DR +1).'],
+        ['etat', { sorte: 'jet', camp: { nom: 'Dider Rudlos', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire', precision: 'Résistance à l’Empoisonné' }, roll: 13, cible: 20, dr: 1 }, reussi: true }],
         ['etat', faitDEtat(enemy.id, COND.empoisonne, -1)],
         ['etat', faitDEtat(enemy.id, COND.extenue)],
       ],
@@ -65,7 +65,7 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     advanceTurn(banc.getState, banc.setState);
     expect(banc.getState().battle!.log.slice(beforeLen).map((e) => donneeDe(e.entree))).toEqual([
       '— Round 2 —',
-      'Dider Rudlos — Test de Résistance (Résistance au Sonné) Intermédiaire (+0) : 13/20, réussi (DR +1).',
+      { sorte: 'jet', camp: { nom: 'Dider Rudlos', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire', precision: 'Résistance au Sonné' }, roll: 13, cible: 20, dr: 1 }, reussi: true },
       faitDEtat(enemy.id, COND.sonne, -1),
       faitDEtat(enemy.id, COND.extenue),
     ]);

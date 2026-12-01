@@ -219,6 +219,7 @@ import {
   talentTestSLBonus,
   resolveCounterspell,
   counterspellOutcomeFrom,
+  TEST_DU_CONTRE_SORT,
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
@@ -228,7 +229,6 @@ import {
   malepierreReserveOf,
   castingNumberOf,
   castInfo,
-  incantationArcane,
   focalisationTestee,
   focusValueOf,
   type CastResult,
@@ -974,9 +974,6 @@ export function refusDAnnulerLAttaque(pa: PendingAttack): string | null {
 
 /** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
 const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
-
-/** Le Test de Contre-sort : Langue (Magick). LDB 46 l.156 */
-const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
 
 /** Test de Force Mentale contre une Bénédiction de Protection — LDB 41 l.142. */
 const JET_DE_PROTECTION = { test: { characteristic: 'force-mentale' }, difficulty: 'accessible' } as const;

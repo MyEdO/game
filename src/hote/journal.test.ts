@@ -5,6 +5,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
+import { fixtureText } from '../i18n/fixtureText';
+import { swimTestLabel } from '../noyau/index';
+import type { CampDuJet, ContexteDuJet, EntreeDuJournal, SujetDuCamp } from '../engine/journal';
+import type { CharKey, Difficulty } from '../engine/types';
+import type { VainqueurOppose } from '../engine/tests';
 import { redigerLEntree, tonDeLEntree } from './journal';
 
 const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
@@ -26,5 +31,81 @@ describe('le journal rédige l’acquisition et la donnée désignée', () => {
       expect(redigerLEntree(entree), r.id).toBe(r.label);
       expect(tonDeLEntree(entree), r.id).toBe('neutre');
     }
+  });
+});
+
+/** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
+const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = 'intermediaire'): CampDuJet =>
+  ({ nom: fixtureText('Brawn'), sujet: { teste: { characteristic }, difficulte }, roll: 45, cible: 60, dr: 2, ...extra });
+
+const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): EntreeDuJournal => ({ sorte: 'jet', camp, reussi, ...(contexte ? { contexte } : {}) });
+
+describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)', () => {
+  it('un Test : « qui — Test de <sujet> <Difficulté> : dé/cible, issue (DR) », la préposition élidée devant voyelle', () => {
+    expect(redigerLEntree(jet(campDe('endurance'), true))).toBe('Brawn — Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
+    expect(redigerLEntree(jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false))).toBe('Brawn — Test de Force Difficile (−20) : 78/60, échec (DR -5).');
+  });
+
+  it('la précision de la donnée qui déclenche le Test se lit entre parenthèses', () => {
+    const camp = { ...campDe('force-mentale'), sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire', precision: fixtureText('Racine') } } as const;
+    expect(redigerLEntree(jet(camp, false))).toBe('Brawn — Test de Force Mentale (Racine) Intermédiaire (+0) : 45/60, échec (DR +2).');
+  });
+
+  it('sans porteur et sans DR : le libellé seul', () => {
+    expect(redigerLEntree(jet({ nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 30, cible: 25 }, false, { id: 'seuil', verdict: fixtureText('la route cède') })))
+      .toBe('Péril : 30/25, la route cède.');
+    expect(redigerLEntree(jet({ ...campDe('endurance'), nom: null }, true))).toBe('Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
+  });
+
+  it('une opposition : les deux jets sur une ligne, l’issue vue du défenseur sur les trois verdicts (LDB 12 l.160)', () => {
+    const attaquant = { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 };
+    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: fixtureText('Étreinte') }, roll: 21, cible: 55, dr: 3 } as const;
+    const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
+      ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
+    expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
+    expect(redigerLEntree(opposition('attaquant'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — l’emporte.');
+    expect(redigerLEntree(opposition('egalite'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — égalité, rien ne se passe.');
+    // LDB 62 l.280
+    expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — résiste.');
+  });
+
+  it('un dé nu : son total, avec son unité, porteur ou non', () => {
+    expect(redigerLEntree({ sorte: 'de', nom: fixtureText('Brawn'), libelle: fixtureText('Hauteur de chute'), roll: 7, total: 7, unite: 'm' })).toBe('Brawn — Hauteur de chute : dé 7, soit 7 m.');
+    expect(redigerLEntree({ sorte: 'de', nom: null, roll: 4, total: 6 })).toBe('Tirage : dé 4, soit 6.');
+  });
+
+  it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
+    const cas: [ContexteDuJet, CampDuJet, string, string][] = [
+      [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
+      [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
+      [{ id: 'marcheForcee', extenue: 2 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +2 Exténué (surchargé) (DR +2).'],
+      [{ id: 'marcheForcee', extenue: 1 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +1 Exténué (DR +2).'],
+      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
+      [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
+      [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
+      [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
+      [{ id: 'ragot', cargaison: 'cargaison-de-test', relation: 'surplus' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en regorge) (DR +2).'],
+      [{ id: 'disponibilite', quantite: 3 }, { nom: null, sujet: { libelle: fixtureText('Corde') }, roll: 33, cible: 70 }, 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
+      [{ id: 'seuil', verdict: fixtureText('verdict') }, { nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 33, cible: 70 }, 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
+    ];
+    for (const [contexte, camp, reussi, rate] of cas) {
+      expect(redigerLEntree(jet(camp, true, contexte)), `${contexte.id} réussi`).toBe(reussi);
+      expect(redigerLEntree(jet(camp, false, contexte)), `${contexte.id} raté`).toBe(rate);
+    }
+  });
+
+  it('un dé est au ton neutre', () => {
+    expect(tonDeLEntree(jet(campDe('force'), false))).toBe('neutre');
+    expect(tonDeLEntree({ sorte: 'de', nom: null, roll: 1, total: 1 })).toBe('neutre');
+  });
+
+  it('la forme refuse une charge étrangère à son id, un id hors vocabulaire, une chaîne brute en libellé', () => {
+    // @ts-expect-error une charge étrangère à son id
+    const charge: ContexteDuJet = { id: 'naufrage', malus: 1 };
+    // @ts-expect-error un id hors du vocabulaire fermé
+    const horsVocabulaire: ContexteDuJet = { id: 'resisteALaFaim' };
+    // @ts-expect-error un libellé brut ne se pose pas sur un champ `PlayerText`
+    const brut: SujetDuCamp = { libelle: 'Résistance' };
+    expect([charge, horsVocabulaire, brut]).toHaveLength(3);
   });
 });

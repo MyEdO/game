@@ -2532,15 +2532,15 @@ export function applyCriticalToTarget(
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
     // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
-    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute ligne va au journal ; la modale porte les
-    // faits, et ne reprend que les entrées `ligne`.
+    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute entrée va au journal ; la modale porte les
+    // faits, et reprend les autres entrées.
     const avant = [...(target.activeEffects ?? [])];
     const applique = appliquerLesOpsDuCritique(target, crit.ops, { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: loc, ...crochetDuSol(get, set) });
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) });
     for (const l of applique) log.push({ ...l, rattache: true });
-    for (const l of applique.filter((e) => e.sorte === 'ligne')) {
+    for (const l of applique.filter((e) => e.sorte !== 'fait')) {
       revealLines.push({ ...l, rattache: true });
-      details.push({ text: l.texte });
+      if (l.sorte === 'ligne') details.push({ text: l.texte });
     }
     faits.push(...faitsDe(applique));
     if (crit.desc) {
@@ -5578,11 +5578,11 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, m: MiscastResult): { applique: Applique; affichee: boolean } {
   const { severity } = ctx;
   const lines: EntreeDuJournal[] = [m.log];
-  // La révélation porte les faits, et seules les entrées `ligne`.
-  const revealLines = [m.log];
+  // La révélation porte les faits, et les autres entrées.
+  const revealLines: EntreeDuJournal[] = [m.log];
   const absorber = (a: Applique): void => {
     lines.push(...a);
-    revealLines.push(...a.filter((e) => e.sorte === 'ligne'));
+    revealLines.push(...a.filter((e) => e.sorte !== 'fait'));
   };
   // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché
   // de 1, jusqu'à un minimum de 0 » (LDB 40 l.46). Le total DÉCROÎT depuis sa valeur VIVANTE : un

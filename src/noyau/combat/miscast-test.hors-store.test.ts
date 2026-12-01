@@ -13,7 +13,7 @@ import { nomDe } from '../../engine/nom';
 
 import { testScene } from '../../scenes/test-fixture';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
+import { jetDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -56,8 +56,8 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
       avanceEtapeCascade(banc.getState); // le dé du Tableau tombe à SON étape : la ligne n'existe qu'après
       const casc = banc.getState().pendingCascade;
       const hasTestStep = !!casc?.participants.some((p) => p.kind === 'testDeclenche');
-      // Héros : une étape influençable (suspendue) ; Ennemi : ligne « Résistance » dans la file différée.
-      const inlineTest = banc.getState().pendingLogQueue.some((q) => /Résistance/.test(texteDe(q.entree)));
+      // Héros : une étape influençable (suspendue) ; Ennemi : entrée du Test de Résistance dans la file différée.
+      const inlineTest = banc.getState().pendingLogQueue.some((q) => jetDe({ skill: 'resistance' }).asymmetricMatch(q.entree));
       if (who === 'heros' ? hasTestStep : inlineTest) return s;
     }
     throw new Error('aucune graine ne produit une entrée de Colère à Test');
@@ -102,8 +102,8 @@ describe('Maladresse — Test imbriqué routé cadence-aware (Lot 4d)', () => {
     expect(banc.getState().pendingCascade!.participants[0].table!.result).toBeTruthy();
     avanceEtapeCascade(banc.getState);
     expect(banc.getState().pendingCascade?.participants.some((p) => p.kind === 'testDeclenche') ?? false).toBe(false);
-    // La ligne de parité du Test (traceLineOf) part dans la file différée.
-    expect(banc.getState().pendingLogQueue.some((q) => /Résistance/.test(texteDe(q.entree)))).toBe(true);
+    // L'entrée du Test part dans la file différée.
+    expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toContainEqual(jetDe({ skill: 'resistance' }));
   });
 
   it('Incantation imparfaite mineure ignorée pendant la prochaine aventure (CRB 047 l.21) : la première seulement, l’effet consommé', () => {
