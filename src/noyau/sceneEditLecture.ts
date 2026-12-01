@@ -102,7 +102,6 @@ import {
   findSiegeEngineById,
   findTrappingById,
   libelleDAuteur,
-  profilsStandardDe,
   refEstVolumique,
   siegeEngines,
   spells,
@@ -112,6 +111,7 @@ import {
   traits,
   type CreatureData,
 } from '../data';
+import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { listesDeSorts, refusDesSortsChoisis, sortsImprimes } from '../engine/sortsDuPnj';
 import { ficheDuPersonnage, nomDEntite } from './monde/sceneNpc';
 import { t } from '../i18n';

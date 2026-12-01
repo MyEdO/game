@@ -14,6 +14,9 @@ import { refusDuPatient } from './acteDeSoin';
 import { findMoraleFactor, payChoices } from '../engine/crewMorale';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { Get, Set } from './flowTypes';
 import { DESIGNATIONS } from './designations';
 import { libelleDeLaFermeture, libelleDuChoix, libelleDuLitteral, libelleDuParametre } from './libelles';
@@ -112,9 +115,9 @@ const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && 
   ? s.party.find((h) => h.id === pid && !h.dead && !h.outOfRencontre) : undefined);
 /** Le choix du héros `pid` pour la semaine en mer, et l'Activité qu'il a choisie. */
 const choixDuHeros = (s: Jeu, pid: IdDeHeros | undefined) => (pid === undefined ? undefined : s.pendingSeaActivities?.picks[pid] ?? undefined);
-const activiteChoisie = (s: Jeu, pid: IdDeHeros) => {
+const activiteChoisie = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros) => {
   const id = choixDuHeros(s, pid)?.activityId;
-  return id === undefined ? undefined : activityById(id);
+  return id === undefined ? undefined : activityById(id, catalogueDu(s));
 };
 
 /** La fin de séance ouverte, sur le héros `pid` d'une case de héros (hors de toute rangée : tout héros). */
@@ -172,14 +175,14 @@ const combattant = (s: Jeu, id: string): ValeurDuReglage => ouverte(id, nomDuPor
 /** Les Activités que compose le héros `h` de l'interlude : celles de son catalogue en ce lieu (`interludeCatalog`), hors
  *  de la préparation de bataille (`menerLActionDeBataille`), du Mécénat, une Opération bancaire, et de ce qu'un verbe joue
  *  hors du catalogue (`ouvertureDe`). LDB 23 l.5 */
-export const activitesComposables = (s: Jeu, h: Combatant): ActivityDef[] => interludeCatalog(s, h).filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
+export const activitesComposables = (s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant): ActivityDef[] => interludeCatalog(s, h).filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand ce que lit `lue` (le
  *  résolveur de l'Activité, et l'Artisanat en cours) la retient. */
-const composee = (s: Jeu, pid: IdDeHeros | undefined, lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean) => {
+const composee = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros | undefined, lue: (resolver: ActivityResolver | undefined, h: Combatant) => boolean) => {
   const c = pid === undefined ? undefined : s.interlude?.perHero[pid]?.composition;
   const h = c && s.party.find((x) => x.id === pid);
-  const def = c && activityById(c.activite);
+  const def = c && activityById(c.activite, catalogueDu(s));
   return h && c && def && lue(def.resolver, h) ? { h, c, def } : null;
 };
 /** Une Activité du catalogue, hors de ce que l'Artisanat, l'Apprentissage et l'Entraînement composent à part. */
@@ -228,13 +231,14 @@ const coutsDe = <T>(c: CibleACout<T>) => (s: Jeu, pid: IdDeHeros): ReadonlyMap<s
   return new Map(lu ? c.liste(lu.h, lu.def, s, lu.c).map((x) => [c.valeur(x), c.cout(x)] as const) : []);
 };
 /** Un Atout ou un Défaut d'Artisanat, nommé. */
-const qualite = (id: string): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }), id, 'qualité d’artisanat').label);
+const qualite = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(describeQuality({ id }, cat), id, 'qualité d’artisanat').label);
 /** Les qualités que vise l'ouvrage composé (`retenue`), parmi les Atouts puis les Défauts. LDB 23 l.95 */
 const qualitesDeLOuvrage = (axe: 'ajouterLaQualite' | 'retirerLaQualite', retenue: (c: CompositionDActivite, q: string) => boolean) =>
-  reglage('interlude', axe, (s, pid) => {
+  reglage('interlude', axe, (s: Jeu & Partial<CatalogueDeLaPartie>, pid) => {
     const lu = composee(s, pid, aEngager);
-    const { atouts, defauts } = qualitesDArtisanat();
-    return lu ? [...atouts, ...defauts].filter((q) => retenue(lu.c, q)).map(qualite) : [];
+    const cat = catalogueDu(s);
+    const { atouts, defauts } = qualitesDArtisanat(cat);
+    return lu ? [...atouts, ...defauts].filter((q) => retenue(lu.c, q)).map((id) => qualite(id, cat)) : [];
   });
 const visee = (c: CompositionDActivite, q: string): boolean => c.atouts.includes(q) || c.defauts.includes(q);
 /** Les choix du marché de cargaison `fenetre` ouvert : chaque offre, et sur l'achat en composition (`cargaison.ts`) chaque
@@ -276,11 +280,11 @@ const choixDuMarche = (fenetre: FenetreDuMarche) => {
 const enRoundDeBataille = (s: Jeu): boolean => s.massBattle?.phase === 'round';
 /** Chaque poste de la bataille (`postesDeBataille`) que `retenu` garde pour le héros `pid` qui se poste
  *  (`herosQuiSePostent`), lu sur les PJ qui y sont postés ; hors de toute rangée, ce qu'il garde pour l'un d'eux. */
-const postesDuHeros = (s: Jeu, pid: IdDeHeros | undefined, retenu: (postes: readonly string[], heroId: string) => boolean): ValeurDuReglage[] => {
+const postesDuHeros = (s: Jeu & Partial<CatalogueDeLaPartie>, pid: IdDeHeros | undefined, retenu: (postes: readonly string[], heroId: string) => boolean): ValeurDuReglage[] => {
   const mb = s.massBattle;
   if (!mb) return [];
   const heros = herosQuiSePostent(mb, s.party).map((h) => h.id).filter((id) => pid === undefined || id === pid);
-  return postesDeBataille(mb).filter((def) => heros.some((h) => retenu(mb.assignment[def.id] ?? [], h))).map((def) => ouverte(def.id, def.label));
+  return postesDeBataille(mb, catalogueDu(s)).filter((def) => heros.some((h) => retenu(mb.assignment[def.id] ?? [], h))).map((def) => ouverte(def.id, def.label));
 };
 
 /** L'issue du Sauvetage par le Destin, dans l'ordre de la fenêtre : celles que sa source offre (`fateSaveOptions`), puis
@@ -326,10 +330,10 @@ export const OUVERTS_DU_CHOIX = {
   // MDG 15 l.268 : une Activité par héros, ou aucune ; fermée pour tous (`seaActivityBlocked`), ou pour ce héros seul
   // (`seaActivityRefus`, LDB 09 l.30). Hors de toute rangée, chaque Activité avec ce qui la ferme pour tous.
   activitesEnMer: {
-    activite: reglage('activitesEnMer', 'activite', (s, pid) => {
+    activite: reglage('activitesEnMer', 'activite', (s: Jeu & Partial<CatalogueDeLaPartie>, pid) => {
       const hero = pid === undefined ? undefined : herosDeLaSemaine(s, pid);
       if (!s.pendingSeaActivities || activitesDuNavireEnResolution(s.pendingSeaActivities) || (pid !== undefined && !hero)) return [];
-      return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(hero, def)) ?? null))];
+      return [ouverte(null, t('valeur.activite.repos')), ...seaActivitiesCatalog(s.pendingSeaActivities.escale, catalogueDu(s)).map((def) => ouverte(def.id, def.label, seaActivityBlocked(s, def) ?? (hero && seaActivityRefus(hero, def)) ?? null))];
     }, (s, pid) => choixDuHeros(s, pid)?.activityId ?? null),
     investir: quantite('activitesEnMer', 'investir', (s, pid) => (herosDeLaSemaine(s, pid) && activiteChoisie(s, pid)?.resolver === 'opportunityTrade' ? plafondDeMiseDOpportunite(s, pid) : null), (s, pid) => choixDuHeros(s, pid)?.investGold ?? 0),
     cacher: quantite('activitesEnMer', 'cacher', (s, pid) => {
@@ -465,7 +469,11 @@ export const OUVERTS_DU_CHOIX = {
   },
   // ADE II 08 l.81, l.116-124, l.309 : la Scène et le Test spectaculaire au Round ; les postes en préparation aussi.
   batailleDeMasse: {
-    scene: reglage('batailleDeMasse', 'scene', (s) => (enRoundDeBataille(s) ? s.massBattle!.situation.map((id) => ouverte(id, garanti(battleSceneById(id), id, 'Scène de bataille').label, refusDeSceneDeBataille(s, id))) : [])),
+    scene: reglage('batailleDeMasse', 'scene', (s: Jeu & Partial<CatalogueDeLaPartie>) => {
+      if (!enRoundDeBataille(s)) return [];
+      const cat = catalogueDu(s);
+      return s.massBattle!.situation.map((id) => ouverte(id, garanti(battleSceneById(id, cat), id, 'Scène de bataille').label, refusDeSceneDeBataille(s, id, cat)));
+    }),
     engager: reglage('batailleDeMasse', 'engager', (s) => (enRoundDeBataille(s) ? [ouverte(true, libelleDuChoix('batailleDeMasse', 'engager'), refusDeMelee(s))] : [])),
     rallier: reglage('batailleDeMasse', 'rallier', (s) => (s.massBattle ? [ouverte(true, libelleDuChoix('batailleDeMasse', 'rallier'), refusDeRassemblement(s))] : [])),
     ajouterAuPoste: reglage('batailleDeMasse', 'ajouterAuPoste', (s, pid) => postesDuHeros(s, pid, (postes, h) => !postes.includes(h))),

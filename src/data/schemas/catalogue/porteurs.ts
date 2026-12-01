@@ -28,3 +28,7 @@ export function levelsForCareer(careerId: string, cat: Catalogue): EntreeDuDatas
 export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
   return c.named === true;
 }
+
+/** LDB 77 l.7 */
+export const profilsStandardDe = (especes: readonly Pick<EntreeDuDataset<'species'>, 'profilStandard'>[]): string[] =>
+  [...new Set(especes.flatMap((s) => (s.profilStandard ? [s.profilStandard.id] : [])))];
