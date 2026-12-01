@@ -1,5 +1,5 @@
 import type { CombatantAvecMilieuNaval } from '../../engine/vehicle';
-import { findVehicleById } from '../../data';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { CampaignVessel } from '../etat';
 import type { SceneEntity } from './scene';
 
@@ -8,9 +8,8 @@ export type CombattantDeRencontreOuTrajet = CombatantAvecMilieuNaval & {
   navireDeCampagneUid?: string;
 };
 
-export function estUneCoqueNavale(entite: Pick<SceneEntity, 'vehicule'> | undefined): boolean {
-  const ref = entite?.vehicule?.id;
-  const fiche = ref ? findVehicleById(ref) : undefined;
+export function estUneCoqueNavale(entite: Pick<SceneEntity, 'vehicule'> | undefined, cat: Catalogue): boolean {
+  const fiche = entreeDe('vehicles', entite?.vehicule?.id, cat);
   return !!fiche?.ship && !!fiche.hull;
 }
 
