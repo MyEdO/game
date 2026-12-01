@@ -10,7 +10,9 @@ import { type GabaritDObjet, damageScore, paNette, isShieldItem, isUnarmed, dama
 import { effectiveRange } from './weaponDamage';
 import { bonusDeForce } from './characteristics';
 import { resolveQualities } from './qualities/dispatch';
-import { qualityRefLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { ZONES_D_ARMURE } from './classementDeTrait';
 
 export type Trend = 'up' | 'down' | 'same';
@@ -31,7 +33,9 @@ const trendOf = (n: number): Trend => (n > 0 ? 'up' : n < 0 ? 'down' : 'same');
 /** Indice de l'Atout « Protectrice N » (PA d'un bouclier en parade, LDB 62 l.296) — lecture structurée. */
 const protectrice = (q: QualityInstance[]): number => q.find((x) => x.id === 'protectrice')?.value ?? 0;
 
-export function compareEquip(item: GabaritDObjet, hero: Combatant): EquipComparison {
+export function compareEquip(
+  item: GabaritDObjet, hero: Combatant, cat: Catalogue = catalogueDuProcessus(),
+): EquipComparison {
   const items = hero.items ?? [];
   // « Actuellement équipé » pour une ARME = l'arme tenue dans le set actif (les Weapon dérivés `hero.weapons`).
   // L'armure, elle, est pilotée par `equipped`.
@@ -50,25 +54,26 @@ export function compareEquip(item: GabaritDObjet, hero: Combatant): EquipCompari
 
   if (item.kind === 'melee' || item.kind === 'distance') {
     const cur = wielded.find((w) => w.type === item.kind && !isShieldItem(w));
-    const baseline: WeaponDamageSpec | undefined = item.kind === 'melee' ? unarmedWeapon().damage : undefined; // mains nues, LDB 62 l.28
+    const mainsNues = item.kind === 'melee' ? unarmedWeapon(undefined, cat) : undefined;
+    const baseline: WeaponDamageSpec | undefined = mainsNues?.damage; // mains nues, LDB 62 l.28
     const curDmg = cur?.damage ?? baseline;
     const rows: CompareRow[] = [
       { label: 'Dégâts', current: cur ? damageString(cur.damage) : (baseline ? `${damageString(baseline)} (mains nues)` : '—'), next: item.damage ? damageString(item.damage) : '—', trend: trendOf(damageScore(item.damage) - damageScore(curDmg)) },
     ];
     if (item.kind === 'melee') {
       // Rien de tenu → base = mains nues, comme pour les Dégâts (Allonge Personnelle, LDB 62 l.28/l.158).
-      const curReach = cur ? cur.reach ?? null : unarmedWeapon().reach ?? null;
+      const curReach = cur ? cur.reach ?? null : mainsNues?.reach ?? null;
       const cr = reachRankOf(curReach), nr = reachRankOf(item.reach);
       // Une Allonge hors de l'axe (« Variable », LDB 62 l.31) ou absente ne se compare pas : aucun sens affirmé.
       const trend: Trend = cr != null && nr != null ? trendOf(nr - cr) : 'same';
       rows.push({ label: 'Allonge', current: curReach ? (cur ? curReach : `${curReach} (mains nues)`) : '—', next: item.reach ?? '—', trend });
     } else {
-      const bf = () => bonusDeForce(hero); // BF du porteur, évalué SEULEMENT pour une Portée de jet `{bf}`
+      const bf = () => bonusDeForce(hero, cat); // BF du porteur, évalué SEULEMENT pour une Portée de jet `{bf}`
       const curR = effectiveRange(cur?.range, bf), nextR = effectiveRange(item.range, bf);
       rows.push({ label: 'Portée', current: curR != null ? `${curR} m` : '—', next: nextR != null ? `${nextR} m` : '—', trend: trendOf((nextR ?? 0) - (curR ?? 0)) });
     }
-    const cq = cur ? resolveQualities(cur).map((r) => qualityRefLabel(r.instance)) : [];
-    const nq = resolveQualities(item).map((r) => qualityRefLabel(r.instance));
+    const cq = cur ? resolveQualities(cur, cat).map((r) => qualityRefLabel(r.instance, cat)) : [];
+    const nq = resolveQualities(item, cat).map((r) => qualityRefLabel(r.instance, cat));
     rows.push({ label: 'Qualités', current: cq.length ? cq.join(', ') : '—', next: nq.length ? nq.join(', ') : '—', trend: 'same' });
     return { slot: item.kind, currentName: cur?.label ?? null, rows };
   }

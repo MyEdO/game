@@ -7,10 +7,12 @@
  */
 import { EMPTY_FLOW, type Condition } from '../engine/flowCore';
 import type { CustomStatblock } from '../engine/statblock';
-import { objetSeme, semencesDeScene, type CreatureData } from './index';
+import { factionSemee, objetSeme, semencesDeScene, type CreatureData } from './index';
 import type { FlowDeScene } from './schemas/defs-scenes/effets';
 import { actorRefSchema, partyWhoSchema, startleCauseSchema } from './schemas/grammaire/mecanique';
 import { hitLocationSchema } from './schemas/grammaire/valeurs';
+import { LIEU_NEUF } from './schemas/grammaire/lieu';
+import { attitudeSchema } from './schemas/grammaire/faction';
 
 /** La Condition « Toujours » : l'absence de condition d'un `when`. */
 export const CONDITION_TOUJOURS: Condition = { kind: 'always' };
@@ -58,6 +60,9 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'career': return cond.kind === 'career' ? cond : { kind: 'career', id: '', who: HEROS };
     case 'species': return cond.kind === 'species' ? cond : { kind: 'species', id: '', who: HEROS };
     case 'status': return cond.kind === 'status' ? cond : { kind: 'status', atLeast: { tier: 'bronze', standing: 1 }, who: HEROS };
+    case 'tenant': return cond.kind === 'tenant' ? cond : { kind: 'tenant', lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id: factionSemee() } } };
+    case 'presente': return cond.kind === 'presente' ? cond : { kind: 'presente', lieu: { lieu: { id: LIEU_NEUF } }, faction: { id: factionSemee() } };
+    case 'attitude': return cond.kind === 'attitude' ? cond : { kind: 'attitude', faction: { id: factionSemee() }, relation: { faction: { id: factionSemee() }, attitude: attitudeSchema.options[0] } };
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'not': return { kind: 'not', of: cond.kind === 'not' ? cond.of : cond };

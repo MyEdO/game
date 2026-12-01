@@ -868,6 +868,12 @@ export interface EtatDeJeu {
   // ── Voyage & nourriture (#T2) ──
   /** Carte du monde du projet courant (graphe de lieux/routes, éditable) — null si le projet n'en a pas. */
   worldMap: import('./worldMap').WorldMap | null;
+  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` ont posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
+   *  le reste se lit à la carte (`tenantDe`). #5473 */
+  tenants: import('../engine/factions').TenantsPoses;
+  /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
+   *  catalogue de la partie (`attitudeEnvers`). #5473 */
+  attitudes: import('../engine/factions').AttitudesPosees;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
   /** Le lieu de la carte où se tient le groupe (id de `worldMap.places`), posé à l'arrivée et au chargement du
@@ -956,6 +962,8 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     alterationsDuMarche: [],
     landMarket: null,
     worldMap: null,
+    tenants: {},
+    attitudes: {},
     worldMapOpen: false,
     lieu: null,
     lieuOuvert: false,

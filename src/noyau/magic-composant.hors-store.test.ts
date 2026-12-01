@@ -3,6 +3,9 @@
  * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.113, LDB 49 l.5) ; liaison
  * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.769).
  */
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -130,6 +133,34 @@ describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
     const { avant, apres } = acheter(SPELL);
     expect(composants(apres).map((it) => it.sortLie)).toEqual([SPELL]);
     expect(toBrass(bourseOf(avant)) - toBrass(bourseOf(apres))).toBe(toBrass(toMoney({ silver: 6 })));
+  });
+
+  it('débite le NI du sort privé en cuivre selon le Domaine du catalogue de la partie', () => {
+    const fond = banc.getState().catalogue;
+    const modele = entreeDe('spells', SPELL, fond)!;
+    const sort = { ...modele, id: 'sort-du-banc', cn: 3 };
+    const composantId = 'composant-d-incantation';
+    const libelle = 'Composant du banc de Sorcellerie';
+    const catalogue = catalogueDeTest({
+      ...fond,
+      'trappings.json': fond['trappings.json'].map((objet) =>
+        objet.id === composantId ? { ...objet, label: libelle } : objet),
+      'spells.json': [...fond['spells.json'], sort],
+      'domains.json': fond['domains.json'].map((domaine) =>
+        domaine.id === modele.domainId!.id ? { ...domaine, sorcery: true } : domaine),
+    });
+    const ambiant = ouvrirLeBanc();
+    banc.recomposer(catalogue);
+    expect(catalogueDuProcessus()).toBe(ambiant.getState().catalogue);
+    expect(entreeDe('spells', sort.id, catalogueDuProcessus())).toBeUndefined();
+    expect(entreeDe('trappings', composantId, catalogueDuProcessus())!.label).not.toBe(libelle);
+    const avant = { ...withBourseMoney(mage(), toMoney({ brass: 3 }), idsDeTest, catalogue), spells: [sort.id] };
+    banc.setState({ party: [avant] });
+    expect(toBrass(bourseOf(avant))).toBe(3);
+    banc.getState().acheterLaComposante(avant.id, sort.id);
+    const apres = banc.getState().party[0];
+    expect(composants(apres)).toMatchObject([{ trappingId: composantId, label: libelle, sortLie: sort.id }]);
+    expect(toBrass(bourseOf(avant)) - toBrass(bourseOf(apres))).toBe(3);
   });
 
   it('Sorcellerie : le NI en sous de cuivre', () => {

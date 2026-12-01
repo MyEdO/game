@@ -6,6 +6,8 @@
  * réutilisation de leur mécanique, ni de la Qualité `arme-d-equipe` (qui porterait leur courbe à elles).
  * L'Équipe requise vit en DONNÉE sur l'arme via la Qualité `equipe` (Indice = effectif requis).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon } from './types';
 import { qualityIndice } from './qualities/dispatch';
 
@@ -26,18 +28,14 @@ export function warMachineCrewPenalty(present: number, required: number): WarMac
   return { incomplete: p < required, unusable: p < required / 2 };
 }
 
-/** Équipe REQUISE d'une machine de guerre (Indice de la Qualité `equipe`), 0 si l'arme n'en porte pas
- *  (arme normale, ou machine de guerre sans Équipe déclarée). PUR. */
-export function warMachineCrewRequired(w: Pick<Weapon, 'qualities'> | undefined): number {
-  return qualityIndice(w, 'equipe') ?? 0;
+/** ADE II 08 l.233 */
+export function warMachineCrewRequired(w: Pick<Weapon, 'qualities'> | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return qualityIndice(w, 'equipe', cat) ?? 0;
 }
 
-/** Arme de machine de guerre effectivement tirée/maniée : marque l'Équipe incomplète (l.233) par
- *  `crewTeamIncomplete` (lu par `attackModifiers`, DISTINCT de `crewedTohitPenalty` d'AA). N'altère PAS les
- *  Qualités/la Recharge (RAW ADE II ne prévoit ni Défaut ajouté ni recharge doublée, à la différence d'AA) —
- *  seul le malus au toucher, PLAT. Arme sans Qualité `equipe` → inchangée. PUR. */
-export function warMachineFireWeapon(weapon: Weapon, present: number): Weapon {
-  const required = warMachineCrewRequired(weapon);
+/** ADE II 08 l.233 */
+export function warMachineFireWeapon(weapon: Weapon, present: number, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const required = warMachineCrewRequired(weapon, cat);
   if (required <= 0) return weapon;
   return warMachineCrewPenalty(present, required).incomplete ? { ...weapon, crewTeamIncomplete: true } : weapon;
 }

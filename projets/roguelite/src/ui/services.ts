@@ -10,7 +10,7 @@ import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
   type Maniement, type Money,
 } from '../noyau';
-import { medaillon, picto, plaque } from '../kit';
+import { medaillon, picto, plaque } from '../../../../hotes/kit/kit';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {

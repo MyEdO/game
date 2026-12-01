@@ -131,8 +131,10 @@ export function volatileCharLines(c: Combatant, key: CharKey, cat: Catalogue = c
 }
 
 /** LDB 47 ; VDM 05 ; LDB 85 l.39. */
-export function effectiveArmourAt(c: Combatant, location: keyof Combatant['armour']): number {
-  let ap = armourPhysiqueAt(c, location);
+export function effectiveArmourAt(
+  c: Combatant, location: keyof Combatant['armour'], cat: Catalogue = catalogueDuProcessus(),
+): number {
+  let ap = armourPhysiqueAt(c, location, cat);
   for (const e of c.activeEffects ?? []) ap += (e.apAll ?? 0) + (e.apAt?.[location] ?? 0);
   // Plancher 0 du TOTAL : un `apAll`/`apAt` NÉGATIF (op `ap` de retrait — VDM 05) érode l'armure portée
   // sans jamais la rendre négative.

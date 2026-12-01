@@ -15,7 +15,7 @@
 .talent.acquis { background: rgba(201,161,74,.16); }
 .talent{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--filet-encre);border-radius:3px;background:rgba(255,246,218,.28);margin-top:7px}
 .talent .t{flex:1;min-width:0}
-.talent .t i{display:block;font-family:"IM Fell English SC";font-style:normal;font-size:10.5px;line-height:14px;letter-spacing:.8px;color:var(--rouille)}
+.talent .t i{display:block;font-family:"Fell SC";font-style:normal;font-size:10.5px;line-height:14px;letter-spacing:.8px;color:var(--rouille)}
 .talent .plaque{flex:none}
 .talent.clos .nom-propre{color:rgba(42,29,18,.6)}
 .case-objet { display: grid; justify-items: center; gap: 3px; min-width: 0; }
@@ -26,7 +26,7 @@ button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 
 .boite-objet:disabled { cursor: default; opacity: .5; filter: grayscale(.6); }
 .case-objet.vide .boite-objet { border: 1.5px dashed var(--trait-encre); background: rgba(60,40,20,.06); box-shadow: none; }
 .boite-objet em { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 18px; color: var(--ivoire); background: #5a1a10; box-shadow: 0 0 0 1px var(--contour); }
-.nom-objet { max-width: 100%; font: 11px "IM Fell English SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nom-objet { max-width: 100%; font: 11px "Fell SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .case-objet.grande .nom-objet { font-size: 12px; white-space: normal; line-height: 14px; }
 .cases-sac { display: flex; flex-wrap: wrap; gap: 10px 8px; align-items: flex-start; }
 .cases-sac .case-objet { width: 66px; }
@@ -126,6 +126,6 @@ abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-u
 .portrait > .voie-au-portrait { position: absolute; left: -5px; bottom: -5px; display: flex; align-items: center; font-size: 15px; }
 .portrait.affiche > .voie-au-portrait { font-size: 22px; left: -7px; bottom: -7px; }
 .portrait.petit > .voie-au-portrait { font-size: 11px; left: -4px; bottom: -4px; }
-.voie-au-portrait b { margin-left: -9px; padding: 0 6px 0 11px; border-radius: 0 9px 9px 0; font: 400 10.5px/16px "IM Fell English SC", serif; letter-spacing: .3px; white-space: nowrap; color: var(--ivoire); background: rgba(24,14,9,.94); box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or-vif), 0 2px 4px var(--ombre-forte); }
+.voie-au-portrait b { margin-left: -9px; padding: 0 6px 0 11px; border-radius: 0 9px 9px 0; font: 400 10.5px/16px "Fell SC", serif; letter-spacing: .3px; white-space: nowrap; color: var(--ivoire); background: rgba(24,14,9,.94); box-shadow: 0 0 0 1px var(--contour), inset 0 0 0 1px var(--filet-or-vif), 0 2px 4px var(--ombre-forte); }
 .rang-heros.serre .voie-au-portrait b, .au-batiment .voie-au-portrait b { display: none; }
 .heros-en-tete .portrait > .voie-au-portrait { left: 0; }
