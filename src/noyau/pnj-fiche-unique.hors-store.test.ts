@@ -22,6 +22,9 @@ import { findCreatureById, findVehicleById } from '../data';
 import { sceneEntitySchema } from '../data/schemas/defs-scenes/scene';
 import { validateScene } from './validateScene';
 import { presetDuNarratif } from './monde/resolveursDuNarratif';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,7 +65,7 @@ describe('#1882 — un PNJ, une fiche, UN nom', () => {
 describe('#1882 — la porte et la fiche disent la MÊME chose d’un porteur', () => {
   it('un `presetId` VIDE n’est pas un porteur : l’entité que le schéma et `validateScene` acceptent, `ficheDEntite` la joue', () => {
     const ent = { id: 'p', kind: 'personnage', pos: { x: 1, y: 1 }, creature: { id: 'humain' }, presetId: '' } as SceneEntity;
-    expect(sceneEntitySchema.safeParse(ent).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, ent, catalogueDuProcessus()).success).toBe(true);
     const sc = emptyScene('scene-test', 8, 8); sc.entities.push(ent);
     expect(validateScene([sc]).filter((w) => w.level === 'error')).toEqual([]);
     expect(ficheDEntite(ent, presetPnjById).creatureId).toBe('humain');
@@ -92,7 +95,7 @@ describe('#1882 — réf. de personnage MORTE : aucun mannequin, nulle part', ()
     pose([MORT]);
     applyEffects(get, set, [{ type: 'medicalAid', entityId: { id: 'fantome' }, acts: [{ act: 'blessures', cost: { silver: 5 } }] }]);
     expect(get().medic).toBeFalsy();
-    expect(get().journal.some((l) => l.texte.includes('« fantome »'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes('« fantome »'))).toBe(true);
   });
 });
 
@@ -100,19 +103,19 @@ describe('#1882 — adversaire de poursuite et possession : une réf. RÉSOLUE, 
   const poursuite = (creatureId: string) => ({ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: creatureId }] });
 
   it('le schéma refuse une créature vide ou morte, accepte une créature du bestiaire', () => {
-    expect(startPursuitSchema.safeParse(poursuite('')).success).toBe(false);
-    expect(startPursuitSchema.safeParse(poursuite('creature-fantome-xyz')).success).toBe(false);
-    expect(startPursuitSchema.safeParse(poursuite('loup')).success).toBe(true);
-    expect(givePossessionSchema.safeParse({ type: 'givePossession', nature: 'vehicule', ref: { id: '', type: 'vehicle' } }).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite(''), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite('creature-fantome-xyz'), catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(startPursuitSchema, poursuite('loup'), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(givePossessionSchema, { type: 'givePossession', nature: 'vehicule', ref: { id: '', type: 'vehicle' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('un effet NEUF sème le premier offert du catalogue, et passe son propre schéma', () => {
     const p = EFFECT_HANDLERS.startPursuit.make() as ReturnType<typeof poursuite>;
     expect(findCreatureById(p.foes[0].id)).toBeDefined();
-    expect(startPursuitSchema.safeParse(p).success).toBe(true);
+    expect(parserSousCatalogue(startPursuitSchema, p, catalogueDuProcessus()).success).toBe(true);
     const g = EFFECT_HANDLERS.givePossession.make() as { ref: { id: string } };
     expect(findCreatureById(g.ref.id)).toBeDefined();
-    expect(givePossessionSchema.safeParse(g).success).toBe(true);
+    expect(parserSousCatalogue(givePossessionSchema, g, catalogueDuProcessus()).success).toBe(true);
     expect(findVehicleById('')).toBeUndefined();
   });
 });

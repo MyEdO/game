@@ -1,7 +1,7 @@
 import { findTrappingById } from '../../data';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/42-belier-porte';
 import { resolveAttack, firedWeapon, firedAttackBlock, attackPlan } from '../../noyau/combatFlow';
 import { placeCombatant } from '../../noyau/monde/spawn';
@@ -14,13 +14,15 @@ import { hoverTargeting } from '../../noyau/targeting';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
- * BÉLIER — PORTE : consommateur LIVE du modèle ENGIN DE SIÈGE CREWÉ (poste `ShipPoste`, ADE II 8
- * l.233) sur la Scène PRODUITE par le scénario réel (`42-belier-porte.ts`) — le Soldat SERT le bélier
+ * BÉLIER — PORTE : consommateur LIVE du modèle ENGIN DE SIÈGE CREWÉ (poste `ShipPoste`,
+ * ADE II 8 l.233) sur la Scène PRODUITE par le scénario réel (`42-belier-porte.ts`) — le Soldat SERT le bélier
  * (chef de pièce), 5 servants PNJ complètent l'Équipe de 6. `war-machine-crew.test.ts` couvre déjà la
  * mécanique PURE (`warMachineCrewPenalty`) ; ici on prouve qu'elle est bien CÂBLÉE au scénario : poste
  * authoré, `crewIds` réels (dont un HÉROS chef), résolution par Force contre une vraie porte, les 3
@@ -28,7 +30,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
  * (ADE II 8 l.258, Lot 2 #156) : mouvement simple plafonné, formation rigide, seuil de pousseurs.
  */
 function startBelier(): { soldat: Combatant; crew: Combatant[]; ram: Combatant; porte: Combatant } {
-  banc.setState({ party: scenario.construire(idsDeTest).party });
+  banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('siege-belier');
   banc.getState().fenetreValider('debutDuRound');

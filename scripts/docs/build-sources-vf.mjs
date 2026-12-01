@@ -60,13 +60,15 @@ datés, méthodologie d'extraction) est de l'ÉDITORIAL fixé dans ce script, no
 décision de périmètre qui change se corrige ICI, à la main, comme tout arbitrage.
 
 Tout est en **français** sous \`Source/\`, dossiers préfixés **\`Warhammer v4 - …\`**. Les dossiers
-SANS ce préfixe (Enemy Within…, Altdorf…, Archives of the Empire…) sont la **VO** (base de
+SANS ce préfixe (Enemy Within…, Altdorf…) sont la **VO** (base de
 connaissance MJ du dépôt parent) — **ne jamais les lire/citer** ici (la donnée du jeu est FR :
 CC/CT/F/E…). **Exceptions** (\`AGENTS.md\` § *Sources VF*) : \`Source/Warhammer Fantasy Roleplay 5e Core Rulebook/\`,
 livre VO AUTORISÉ ; la VO de L'Ennemi Intérieur se lit pour comprendre, fiche
 \`user-doctrine-lecture-vo-campagne-pour-comprendre\` ; une donnée MÉCANIQUE absente de la VF se prend à la
 VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO réel), fiche
-\`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf\`. Au moindre doute, **lire le \`.md\` et citer**
+\`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf\` ; un SYSTÈME qu'aucun livre VF ne couvre se
+prend au livre VO qui le décrit, inscrit ci-dessous, fiche \`user-doctrine-vo-autorisee-pour-tout-systeme-manquant\`.
+Au moindre doute, **lire le \`.md\` et citer**
 \`LDB <chap> l.<ligne>\` / \`ADE…\`.
 
 > **Couche de lecture consolidée = l'Atlas [\`docs/raw/\`](raw/00-index.md)** : il agrège
@@ -100,7 +102,7 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   RE-VÉRIFIÉ au \`Source/\` (2026-09-13) : le livre ne porte **aucun bloc de Sort** (zéro \`**NI :**\` sur
   l'ensemble de ses chapitres) **ni de Talent** ; ses seuls blocs de créature sont **Horreur rose / Horreur bleue de
   Tzeentch** (\`EDO 09 l.560-574\`, folio 114) — les **Furies du Chaos**, les 3 Talents de culte et les Sorts du
-  Chaos que l'on croisait attribués « EDO p.7X-8X » sont en réalité **EDOC ch.9** (voir l'entrée suivante).
+  Chaos que l'on croisait attribués « EDO folios 7X-8X » sont en réalité **EDOC 13** (Chapitre 9) (voir l'entrée suivante).
   Nouvelles règles propres à EDO = **Appendice 2** (folios 145-149) : PNJ, portes & serrures, fièvre cérébrale
   pourpre + symptômes, 6 Traits de créature et 5 Mutations (folios 147-148), Anneau d'Opsianon.
   2026-07-11 (#309) : Calendrier Impérial (Annexe 3, folios 149-150 — mois/jours/intercalaires ;
@@ -123,7 +125,7 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   (ch.15), classe **Côtier** (ch.9) + carrières norses (ch.7), cultes **Manann/Stromfels** + miracles
   (ch.10-11), magie des mers (ch.2), **bestiaire marin** + capitaines nommés (ch.16). Comme AA/ZI : extraction curée à la main.
 - **${abbr('altdorf-couronne-de-l-empire')}** (Altdorf – Couronne de l'Empire) = \`${dir('altdorf-couronne-de-l-empire')}\` — **deux passages** :
-  l'**offre d'un établissement d'hébergement** (ACE 02 l.99 : prix absolus et risque de maladie de la salle commune et du
+  l'**offre d'un établissement d'hébergement** (ACE 04 l.247 : prix absolus et risque de maladie de la salle commune et du
   repas de l'asile de nuit, forme de \`PlaceService.rest.offres\`, #4277) ; l'**Annexe I « Activités à Altdorf » (ch.12)** : les Activités « entre deux aventures » gated par lieu (Pénitence,
   Entraînement à une arme inhabituelle, Tester des objets magiques, Mécénat, Recherche universitaire) — cf. \`activities.json\`
   (\`book: "${book('altdorf-couronne-de-l-empire').id}"\`, l'id de \`books.json\` ; \`where: ["altdorf"]\`). Le reste du livre = contenu de campagne (tout passage de
@@ -169,8 +171,8 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   élémentaires incarnés, Fabriqués, familiers jouables) ; **sites, lignes de force & saturation
   environnementale** (ch.14). Ch.1 (histoire de la magie) & ch.15 (némésis/aventures) = majoritairement
   cadre. Curation \`src/data\` à la main (tag \`source.book: "${book('vents-de-la-magie').id}"\`), comme AA/ZI/MDG.
-- **${abbr('core-rulebook-5e')}** (*Warhammer Fantasy Roleplay*, **5th Edition** — livre **VO**, l'exception
-  unique) = \`${dir('core-rulebook-5e')}\` — **cœur des règles de la 5e édition**, VO autorisée (#1816,
+- **${abbr('core-rulebook-5e')}** (*Warhammer Fantasy Roleplay*, **5th Edition** — livre **VO**, cœur de
+  la 5e) = \`${dir('core-rulebook-5e')}\` — **cœur des règles de la 5e édition**, VO autorisée (#1816,
   fiche \`user-doctrine-edition-5e-coeur-remplace-ldb-raw-sauf-errata\`). L'application gère la VO et la VF,
   sans traduction. Extraction Marker ; chapitres de CONTENU : 04 Introduction ·
   05 Character Building · 06 Class and Careers · 07 Skills and Talents · **08 Rules** (tests, combat,
@@ -180,6 +182,24 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   17 Index · 18 Character Sheet.
   Le texte reste en ANGLAIS, verbatim — **aucune traduction** dans \`Source/\`. Périmètre par passage et
   curation \`src/data\` (tag \`source.book: "${book('core-rulebook-5e').id}"\`) : phases suivantes de #1816.
+- **Livres VO pour un système manquant** — autorisés le 2026-11-25 sur #5064 (fiche
+  \`user-doctrine-vo-autorisee-pour-tout-systeme-manquant\`, « la VF garde la priorité »), intégrés par #5224 :
+  texte ANGLAIS verbatim, extraction Marker paginée, découpe \`scripts/raw/decoupes/<id>.json\`.
+  - **${abbr('archives-de-l-empire-3')}** (*Archives of the Empire, Volume III*) = \`${dir('archives-de-l-empire-3')}\` —
+    périmètre : **Entreprises** (ch.I, fichiers 05-21 : fondation, créanciers, intérêts, Expansion, table
+    d'Événements d'Entreprise, types dont *Criminal Gang* et ses *Turf Wars*) — Atlas \`docs/raw/4e/entreprises.md\`.
+    Le reste (ch.II armures, ch.III-V cultes de Handrich, dieux mineurs et Rhya, ch.VI familiers, ch.VII Altdorf,
+    ch.VIII canalisation alternative, ch.IX PNJ) = hors périmètre de #5224, citable par passage.
+  - **${abbr('deft-steps-light-fingers')}** (*Deft Steps, Light Fingers*) = \`${dir('deft-steps-light-fingers')}\` —
+    périmètre : **crime organisé** (ch.IV « Organised Crime », fichiers 056-067 : *Running a Gang*, *Criminal Events*, *Large Scale Crime*) —
+    Atlas \`docs/raw/4e/crime-organise.md\`. Le reste (ch.I Ranald, ch.II cambriolage et escroquerie, ch.III
+    contacts, ch.V Taal, ch.VI lois et chasseurs de primes, ch.VII voyage en terre sauvage, ch.VIII chasse) =
+    citable par passage.
+  - **${abbr('lustria')}** (*Lustria*) = \`${dir('lustria')}\` — périmètre : **campagne en Lustrie** (ch.X
+    « Campaigning in Lustria », fichiers 80-88 : expédition, exploration et pillage des cités-temples, colonies,
+    événements lustriens) —
+    Atlas \`docs/raw/4e/lustrie.md\`. Le reste (ch.I-VII géographie, puissances et histoire, ch.VIII-IX
+    serviteurs des Anciens et bestiaire, ch.XI aventures) = citable par passage.
 - **Tomes de campagne (règles ponctuelles)** : **${abbr('mort-sur-le-reik')}** (T2 base) — statblocs (\`creatures.json\`) ;
   **${abbr('pouvoir-derriere-le-trone')}** (T3 base) — 1 entrée de compétence (\`skills.json\`). Admis par l'arbitrage 2026-07-10, chaque
   entrée taguée à sa \`source\`.

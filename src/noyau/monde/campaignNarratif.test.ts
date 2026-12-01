@@ -12,7 +12,10 @@ import { presetDuNarratif, resolvePresetCreature } from './resolveursDuNarratif'
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 import { objetDeCampagne } from '../../scenes/fixtures/objetDeCampagne.testkit';
 import { emptyScene } from './scene';
-import { CATALOGUE_DES_SPECS as cat, CREEE, FERMEE, LIBELLE, OUVERTE } from '../../data/schemas/grammaire/specs.testkit';
+import { CATALOGUE_DES_SPECS as cat, CREEE, FERMEE, LIBELLE, OUVERTE } from '../../data/specs.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 // ids RÉELS de la règle globale (`src/data`) — base de preset valide + cible de collision.
 const GLOBAL_CREATURE = 'humain';
@@ -36,7 +39,7 @@ const validNarratif = (): NarratifBlock => ({
     { id: 'ru-taverne', affaireId: 'af-sel', kind: 'rumeur', titre: 'On chuchote', stades: [{ id: 'st1', prose: 'Une rumeur.' }], refs: ['in-quai'] },
   ],
   presetsPnj: [{ id: 'pnj-marin', base: { id: GLOBAL_CREATURE } }],
-  objets: [objetDeCampagne({ id: 'obj-lettre', label: 'Lettre cachetée' })],
+  objets: [objetDeCampagne({ id: 'obj-lettre', label: 'Lettre cachetée' }, CAT)],
 });
 
 describe('paquet de campagne — bloc narratif', () => {

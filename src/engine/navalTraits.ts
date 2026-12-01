@@ -31,8 +31,8 @@ export function navalTraitLevel(traits: NavalTraitRef[] | undefined, id: string)
 }
 
 /**
- * FOYER UNIQUE de la concaténation « Traits du TYPE puis Améliorations de l'INSTANCE » que MDG 12
- * l.81/169 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
+ * FOYER UNIQUE de la concaténation « Traits du TYPE puis Améliorations de l'INSTANCE » que
+ * MDG 12 l.81/169 distingue (« intégrés à la construction » vs « ajoutées plus tard »). L'ORDRE est porteur :
  * `navalTraitLevel` rend la PREMIÈRE réf trouvée, donc le Trait du type prime sur une Amélioration
  * de même id. Les deux porteurs du repo se réduisent au même couple (id de véhicule, améliorations)
  * et n'ont chacun qu'un ADAPTATEUR ci-dessous — aucun site ne réécrit ce spread. PUR.
@@ -156,8 +156,8 @@ export function navalNavTestDR(traits: NavalTraitRef[] | undefined): number {
 }
 
 /** COUVERT de pont conféré par les Traits/Améliorations d'une coque — champ de domaine `deckCover` GRADUÉ
- *  (`DeckCoverClass`, migré du booléen) : **Sabord** et **Murs blindés** = `totale` (MDG 12 l.364 / MSRC 12
- *  l.85), **Plat-bord** = `moyenne` (MSRC 12 l.111, « couverture moyenne … tirs Difficiles »). Retourne le
+ *  (`DeckCoverClass`, migré du booléen) : **Sabord** et **Murs blindés** = `totale` (MDG 12 l.364 /
+ *  MSRC 12 l.85), **Plat-bord** = `moyenne` (MSRC 12 l.111, « couverture moyenne … tirs Difficiles »). Retourne le
  *  MEILLEUR couvert offert (`none` si aucun). DATA-DRIVEN (pas de nom littéral codé). PUR. */
 export function navalDeckCover(traits: NavalTraitRef[] | undefined): DeckCoverClass | 'none' {
   let best: DeckCoverClass | 'none' = 'none';
@@ -169,7 +169,7 @@ export function navalDeckCover(traits: NavalTraitRef[] | undefined): DeckCoverCl
 }
 
 /** Couvert du servant d'un poste : le plus protecteur entre celui du poste (gun-port authoré) et celui des
- *  Améliorations de sa coque (`navalDeckCover`). MDG 12 l.362-364 ; MSRC 12 l.85,111. PUR. */
+ *  Améliorations de sa coque (`navalDeckCover`). MDG 12 l.362-364 ; MSRC 12 l.85/111. PUR. */
 export function couvertDuPoste(hull: Combatant, poste: { cover?: DeckCoverClass }): CoverClass {
   return couvertLePlusProtecteur(poste.cover ?? 'none', navalDeckCover(hullNavalTraits(hull)));
 }

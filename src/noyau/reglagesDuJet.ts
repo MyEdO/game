@@ -51,7 +51,7 @@ export interface ReglagesDuJet {
     deuxArmes: boolean;
     /** AA 07 l.59-61 */
     retenirSesCoups: boolean;
-    /** ADE II 02 l.724 */
+    /** ADE II 02 l.720 */
     sansLaCorde: boolean;
     /** LDB 14 l.159 */
     empoigner: boolean;
@@ -71,7 +71,7 @@ export interface ReglagesDuJet {
     effetCritique: 'critique' | 'puissance' | 'ineluctable';
     /** LDB 47 */
     formeConjuree: IdDeFormeConjuree;
-    /** VDM 09 l.346–354 */
+    /** VDM 09 l.346-354 */
     choixDeCibles: IdDeChoixDeCibles;
     /** LDB 40 l.42 */
     discret: boolean;

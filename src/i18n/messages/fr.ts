@@ -212,6 +212,7 @@ export const fr = {
   'parcours.refus.valeur': '« {valeur} » n’est pas une valeur de l’emplacement de dotation « {adresse} ».',
   // Ce qui refuse les sorts choisis pour un PNJ (`refusDesSortsChoisis`, `engine/sortsDuPnj.ts`).
   'sortsDuPnj.refus.imprimes': 'Le profil imprime ses sorts : ils font foi, sans choix d’auteur.',
+  'sortsDuPnj.refus.horsImprimes': '« {sort} » n’est pas des sorts qu’imprime le profil du PNJ.',
   'sortsDuPnj.refus.horsListes': '« {sort} » n’est d’aucune liste qu’ouvrent les Talents et Traits de lanceur du PNJ.',
   'sortsDuPnj.refus.quota': '« {sort} » dépasse le nombre de Sorts que donne {liste} : {n}.',
   'choix.refus.rangee': 'Ce choix ne vise pas la bonne rangée de la fenêtre.',
@@ -414,6 +415,7 @@ export const fr = {
   'valeur.activite.repos': 'Repos',
   'valeur.viser.aucun': 'Aucune visée',
   'valeur.payeur.groupe': 'Le groupe, par cotisation',
+  'valeur.payeur.compagnie': 'La compagnie, par cotisation',
   'valeur.achat': 'L’achat',
   'valeur.vente': 'La vente',
   'valeur.porteur': '{nom} · {libre}/{capacite} Enc libres',
@@ -541,6 +543,8 @@ export const fr = {
   'ecran.avantage': 'Avantage',
   'ecran.corruption': 'Corruption',
   'ecran.argent': 'Argent',
+  'ecran.standing': 'Statut perçu',
+  'ecran.trainDeVie': 'Train de vie',
   'ecran.prix.achat': 'Prix d’achat',
   'ecran.prix.vente': 'Prix de vente',
   'ecran.prix.pourcent': '{variation} %',
@@ -1307,6 +1311,7 @@ export const fr = {
   // Écran d'équipe (PartyScreen) — Phase D.
   'party.title': "Votre groupe d'aventuriers",
   'party.pretireInconnu': 'Aucun pré-tiré ne porte l’id « {id} ».',
+  'party.niveauHorsCarriere': 'La carrière « {carriere} » n’a pas de niveau {niveau}.',
   'party.back.menu': '← Menu',
   'party.back.quit': '← Quitter',
   'party.campaign.change': 'Changer',
@@ -1445,6 +1450,7 @@ export const fr = {
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
+  'saveload.error.autreContenu': '{emplacement} : sauvegarde dont le contenu du jeu est d’un autre format, retirée.',
   'saveload.error.unreadable': '{emplacement} : sauvegarde illisible, retirée.',
   'saveload.error.sceneInvalide': '{emplacement} : sauvegarde dont une scène n’est plus valide, retirée.',
   // Lobby coop (CoopLobby) — Phase D.
@@ -1556,7 +1562,7 @@ export const fr = {
   'cond.unconscious': '{name} perd connaissance (0 PB depuis {rounds} Rounds).',
   'cond.hemorragieInconscient': '{name} défaille à cause de la perte de sang (Résistance ratée) — Inconscient.',
   'cond.aaBleedHold': '{name} lutte contre la perte de sang et reste conscient.',
-  'upkeep.fateSaved': "{name} est sauvé in extremis (Point de Destin) — l'hémorragie est jugulée.",
+  'upkeep.fateSaved': '{name} est sauvé in extremis (Point de Destin).',
   'upkeep.succumb': '{name} succombe à ses blessures.',
   // ── Phase C : narration moteur (GameOp/applyOps). Patrons byte-identiques. ──
   'op.ligneDeCaracteristique': '{name} : {label} ({parts}, {dur}).',
@@ -1795,6 +1801,8 @@ export const fr = {
   'eff.recuperationSansHeros': 'Personne ne récupère {item} : aucun héros dans le groupe.',
   'eff.bourse': 'Bourse : {sign}{parts}.',
   'eff.bourseDuGroupe': 'Bourse du groupe : {sens}{montant}.',
+  'eff.paiementEnObjets': 'Le groupe paie {n}× {item}.',
+  'eff.paiementEnObjetsRefuse': 'Il faut {n}× {item} ; le groupe n’en porte que {stock}.',
   'eff.commission': '{label} : un colis à livrer à {port} contre {montant}.',
   'eff.commissionSansPort': '{label} : aucun autre port sur la carte, la commission tombe.',
   'eff.constructeurDEscale': '{label} : jusqu’à l’appareillage, la réparation au port se teste à Métier (Constructeur de navires) {competence}, et chaque réparation ou Amélioration prend {duree} jour(s).',
@@ -1824,7 +1832,6 @@ export const fr = {
   'eff.sortSansApprenti': 'Personne ne peut apprendre {spell} (déjà connu ou Talent manquant).',
   'eff.fortuneRestauree': 'Début de session : Points de Chance regagnés (jusqu’au maximum).',
   'eff.navirePossede': 'Le groupe prend possession du navire : {name}.',
-  'eff.souffleDeZone': 'Souffle de zone : {lines}.',
   // Ce QU'UN tombant encaisse, dit à la résolution de son dé de chute (applier `chuteDe`, #1508) —
   // même forme que la ligne de l'op `fall`.
   'eff.chuteDeLaCible': '{name} — chute de {m} m : {lost} Blessure(s).',
@@ -2610,6 +2617,7 @@ export const fr = {
   'mf.marcheRefuse': 'Vous refusez le marché ; le marchand ne marchandera plus (ni achat ni vente) jusqu’à son prochain réassort.',
   'mf.bourseInsuffisante': 'Bourse insuffisante pour {label}.',
   'mf.fourchetteDEstimation': '{min} – {max}',
+  'mf.repartitionSansMembre': 'Aucun membre de la compagnie ne peut recevoir vos achats.',
   'mf.bourseInsuffisantePourLePanier': 'Bourse insuffisante pour payer le panier.',
   'mf.bourseDuPayeurInsuffisante': 'La bourse de {name} ne couvre pas le panier ({cost}).',
   'mf.rienAVendre': 'Rien à vendre : aucun objet du panier ne trouve preneur ici.',
@@ -3040,6 +3048,7 @@ export const fr = {
   'eff.expoFroidTitre': 'Exposition au froid',
   'eff.expoChaleurTitre': 'Exposition à la chaleur',
   'eff.sceneDePsychologie': 'Scène',
+  'eff.porteeCompagnieImmediate': 'Un effet sur la compagnie reçoit seulement des opérations immédiates sur ses membres.',
   'eff.opDuNavireHorsNavire': "Effet à « on: {on} » : {ops} ne vise que le navire (« on: navire »).",
   'eff.attaquesSubiesSansCibleUnique': "Effet à « on: {on} » : attaquesSubies vise une cible unique (« on: hero » ou « on: membreAuHasard »).",
   'eff.attaquesSubiesSeuleDansSaFeuille': "Effet à « on: {on} » : attaquesSubies est seule dans sa feuille (ops : {ops}) ; ce qui la suit s'écrit en Effet suivant.",
@@ -3122,6 +3131,15 @@ export const fr = {
   'carte.refus.enCombat': 'Pas de carte du monde en combat.',
   'carte.refus.sansCarte': 'Aucune carte du monde dans cette partie.',
   'combat.refus.rencontreInconnue': 'Rencontre « {id} » introuvable dans cette scène.',
+  'combat.refus.adversaireAttendu': 'La rencontre « {id} » attend une compagnie adverse, nommée au lancement.',
+  'combat.refus.adversaireSansEmplacement': 'La rencontre « {id} » n’a pas d’emplacement adverse : aucune compagnie ne peut l’y tenir.',
+  'combat.refus.compagnieInconnue': 'Compagnie « {id} » inconnue.',
+  'combat.refus.compagnieDuGroupe': 'La compagnie « {id} » est celle du groupe : elle ne tient pas le camp adverse.',
+  'combat.refus.adversaireVide': 'La compagnie adverse n’engage aucun membre.',
+  'combat.refus.adversaireTropNombreux': 'La compagnie adverse engage {n} membres, plus que la taille du groupe ({max}).',
+  'combat.refus.membreHorsReserve': '« {id} » n’est pas dans la réserve de la compagnie « {compagnie} ».',
+  'combat.refus.membreEnDouble': '{name} est engagé deux fois.',
+  'combat.refus.membreMort': '{name} est mort : il ne combat pas.',
   'mf.marchandAbsent': 'Aucun marchand « {id} » dans cette scène.',
 
   // ── #1318 V8c₂ — STORE (`store.*`) : les lignes de journal des actions du jeu et du store
@@ -3971,6 +3989,14 @@ export const fr = {
   'upkeep.sobering': 'Dessoûlage',
   'upkeep.sleepDeprived': '{name} — privation de sommeil ({n} nuit{s} sans dormir) :',
   'upkeep.rationsUsed': 'Le groupe entame ses provisions ({n} ration{s}).',
+  'trainDeVie.titre': 'Conserver les apparences',
+  'trainDeVie.effet': 'Apparences négligées',
+  'trainDeVie.manque': '{name} n’a pas tenu son rang cette semaine : il manque {cost}.',
+  'trainDeVie.perdu': '{name} est perçu d’un Statut inférieur : {statut}.',
+  'trainDeVie.regagne': '{name} retrouve un Point de Standing : {statut}.',
+  'trainDeVie.refusBourse': '{name} n’a pas {cost} en bourse.',
+  'step.reglementDuTrainDeVie': '{name} : tenir son rang cette semaine',
+  'opt.completerLeTrainDeVie': 'Compléter ({cost})',
   'upkeep.holdUsed': "Le groupe mange à la cale : −{n} (reste {left} jour{s}-homme).",
 
   // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).
@@ -3994,8 +4020,7 @@ export const fr = {
   'medic.verbSurgery': 'opère',
   'medic.pass': '{healer} {verb} {patient} — passe : DR {dr} (total {cum}/{target}){suite}',
   'medic.fragPassEnd': '.',
-  'medic.fragPassHarm': ', {harm} PB + 1 Hémorragie.',
-  'medic.patientSinks': "{patient} sombre sur la table — l'opération est interrompue (stabilisez-le d'abord).",
+  'medic.fragPassHarm': ', {harm} PB.',
   'medic.afterSurgery': 'Suites de l’opération',
   'medic.interrupted': "{healer} interrompt l'opération — le travail est à refaire.",
   'medic.plaie': '{plaie} · {localisation}',
@@ -4003,6 +4028,7 @@ export const fr = {
   // ── #1318 V8c₄ — COOP EN LIGNE (`state/netFlow.ts`, `coop.*` — le namespace du salon, déjà posé).
   'coop.intentRefused': 'Action refusée : elle ne revient pas au joueur qui l’a demandée.',
   'coop.hoteSeul': 'L’hôte seul fait ce geste.',
+  'contenuDuProjet.sansFormat': 'Ce jeu ne déclare aucun contenu de projet.',
   'coop.siegeHoteSeul': 'L’hôte seul joue au nom d’un siège.',
   'coop.hote.lienPerdu': 'Connexion au service coop perdue — session terminée.',
   'coop.alreadyInSession': 'Déjà en session.',
@@ -4016,6 +4042,7 @@ export const fr = {
   'coop.seatClosed': "Un joueur a quitté — ses héros reviennent à l'hôte.",
   'coop.assign.seatUnknown': 'Ce siège n’est pas à la table.',
   'coop.assign.heroAbsent': 'Ce héros ne fait pas partie du groupe.',
+  'coop.assign.hommeDeMain': 'Cet homme de main suit le siège de son patron.',
   'coop.assign.slotUnknown': 'Cet emplacement n’existe pas.',
   'coop.assign.slotTaken': 'Cet emplacement est déjà occupé.',
 
@@ -4163,6 +4190,33 @@ export const fr = {
   'sheet.tab.histoire': 'Histoire',
   'pf.partyInCombat': 'La composition du groupe ne change pas en combat.',
   'pf.partyFull': 'Le groupe est complet ({max} héros).',
+  'pf.compagnieInconnue': 'Cette compagnie n’existe pas.',
+  'pf.horsDeLaReserve': 'Ce héros n’est pas dans la réserve de la compagnie du groupe.',
+  'pf.sansCompagnie': 'Le groupe n’a pas de compagnie où mettre un héros en réserve.',
+  'reserve.lieuInconnu': 'Aucune scène « {scene} » où installer ce membre de la réserve.',
+  'reserve.lieuPayant': '{lieu} fait payer ce qu’il sert, et personne n’y règle la note d’un membre de la réserve.',
+  'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
+  'pf.horsDuGroupe': 'Ce héros n’est pas engagé au groupe.',
+  'site.refus.rangeeInconnue': 'La table des sites n’a pas de rangée « {id} ».',
+  'site.refus.modificateur': 'Le modificateur du dé du site est un nombre entier, positif ou nul.',
+  'site.refus.horsSite': 'Le groupe ne se tient sur aucun site.',
+  'site.refus.fouilleAbsente': 'La rangée {rangee} n’offre pas cette fouille.',
+  'site.refus.horsPiste': 'Cette fouille n’est offerte qu’au groupe entré sur la piste d’une autre expédition.',
+  'site.refus.close': 'Cette fouille a déjà livré sa trouvaille.',
+  'site.refus.horsDEtat': '{name} n’est pas en état de fouiller.',
+  'pf.horsDUneReserve': 'Ce héros n’est dans aucune réserve : mettez-le d’abord en réserve.',
+  'pf.dejaDeLaCompagnie': 'Ce héros est déjà dans cette compagnie.',
+  'pf.hommeDeMain.lie': 'Ce héros est lié à un patron ou à des hommes de main, qui restent dans sa compagnie : déliez-les d’abord.',
+  'pf.hommeDeMain.horsDesPlaces': 'Ce héros n’est ni au groupe ni dans une réserve.',
+  'pf.hommeDeMain.sansPatron': 'Ce héros n’a pas de patron.',
+  'pf.hommeDeMain.soiMeme': 'Un héros ne peut pas être son propre patron.',
+  'pf.hommeDeMain.dejaCePatron': 'Ce héros a déjà ce patron.',
+  'pf.hommeDeMain.patronMort': 'Ce patron est mort.',
+  'pf.hommeDeMain.patronLie': 'Ce patron est lui-même l’homme de main d’un autre héros.',
+  'pf.hommeDeMain.aDesHommesDeMain': 'Ce héros a lui-même des hommes de main.',
+  'pf.hommeDeMain.autreCompagnie': 'Ce patron est dans une autre compagnie.',
+  'pf.hommeDeMain.autreSiege': 'Ce patron revient à un autre joueur.',
+  'pf.hommeDeMain.mort': 'Un héros mort ne devient pas homme de main.',
   'pf.partyDuplicate': '{name} fait déjà partie du groupe.',
   'pf.seatSlotsSpent': 'Tous vos emplacements du groupe sont remplis.',
   'pf.heroOfAnotherSeat': 'Ce héros revient à un autre joueur.',
@@ -4419,7 +4473,7 @@ export const fr = {
   'ammo.fronde': 'Billes',
   'ammo.generic': 'munitions',
 
-  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.25/31/33). Le
+  // ── #1318 V8c₅ — ÉPELLATION de la monnaie (`engine/money.ts`, `money.*`, LDB 57 l.11/13). Le
   // pluriel est porté par l'appelant (`{s}`), comme `op.corruptionAjoutee`.
   'money.gold': "{n} couronne{s} d'or",
   'money.silver': "{n} pistole{s} d'argent",
@@ -4440,8 +4494,8 @@ export const fr = {
   'structCrit.fragCollapse': ' — Effondrement !',
   'structCrit.collapse': "{name} s'effondre — une brèche s'ouvre.",
 
-  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`, NADJ 16
-  // l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
+  // ── #1318 V8c₅ — JEUX DE TAVERNE : issue d'une manche/partie (`engine/tavernGame.ts`,
+  // NADJ 16 l.11/34). Le nom du jeu vient d'`activities.json` (donnée), l'issue est une clé.
   'tavern.issueWon': 'gagné',
   'tavern.issueLost': 'perdu',
   'tavern.issueTie': 'égalité',
@@ -4481,8 +4535,8 @@ export const fr = {
   'trv.issueFail': 'ÉCHEC, +{n} Exténué{over}',
   'trv.fatigue': '{name} termine la journée fourbu sous sa charge : +{n} Exténué (Encombrement).',
 
-  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`, LDB 07
-  // l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
+  // ── #1318 V8c₅ — AVANCEMENT : raisons de refus (`engine/advancement.ts`, `adv.*`,
+  // LDB 07 l.89/135-148). Ces `reason` remontent à l'écran via `pf.refused`/`pf.careerRefused`.
   'adv.notEnoughXp': 'PX insuffisants',
   'adv.talentMax': 'Maxi du Talent atteint',
   'adv.unknownSkill': 'Compétence inconnue',
@@ -4519,6 +4573,7 @@ export const fr = {
   'ref.valant': '{base} valant {somme}',
   // Réf de source d'une entrée (`data/index.ts#sourceRefLabel`) : titre du livre, puis la page.
   'ref.sourcePage': '{livre} p. {page}',
+  'ref.libelleAvecSigle': '{label} ({sigle})',
   'slot.notCovered': "ce choix n'est pas couvert par cet emplacement",
   'slot.alreadyDesignated': 'emplacement déjà désigné',
   'slot.takenByOther': 'déjà pris par un autre emplacement de ce Niveau de Carrière',
@@ -5003,6 +5058,7 @@ export const fr = {
   'codex.op.modificateurDeTest.car.subit': 'subit {mod} aux Tests de {car}',
   'codex.op.protectionContreLaMeteo': 'est immunisé aux intempéries',
   'codex.op.remiseDObjet': 'reçoit {fois}{objet}',
+  'codex.op.depenseDObjet': 'le groupe paie {n}× {objet}, prélevés dans les inventaires des héros',
   'codex.op.octroiDArme': 'invoque {nom} (Dégâts {bf}{degats})',
   'codex.op.octroiDArmeNaturelle': "gagne l'arme naturelle {nom} ({bf}{degats})",
   'codex.op.attaqueGratuite': 'peut porter une attaque gratuite',
@@ -5806,6 +5862,8 @@ export const fr = {
   'codex.fiche.carrieresAleatoires': 'Carrières aléatoires (table)',
   'codex.fiche.especesAleatoires': 'Races aléatoires (table)',
   'codex.fiche.cargaisonsAleatoires': 'Cargaisons aléatoires (table)',
+  'codex.fiche.citesTemples': 'Cités-temples (table)',
+  'codex.fiche.fouilles': 'Fouilles',
   'codex.fiche.mutationNature': 'Corps ou esprit de la mutation (table)',
   'codex.fiche.reglesOptionnelles': 'Règles optionnelles',
   'codex.fiche.ref': 'Réf',

@@ -12,8 +12,7 @@
  * LIBELLÉS des éléments d'un espace (`!libellés=champ,…` : lus aux champs nommés, le premier non vide).
  *
  * FEUILLE : aucun import exécutable (le type de la marque s'efface à la compilation) —
- * `grammaire/ref.ts` et `grammaire/idsVivants.ts` l'atteignent sans passer par les defs
- * (`idsVivants.ts`, en-tête).
+ * `grammaire/ref.ts` l'atteint sans passer par les defs, que le registre généré importe.
  */
 import type { EspaceDeNoms, MarqueDeCollection } from './collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';

@@ -4,19 +4,22 @@
  * l'échelle de sa scène (`empreinteDuProp`, #1509). Chaque projet le vérifie sur ses paquets dans sa suite.
  */
 import { describe, it, expect } from 'vitest';
-import { findPropById } from '../../data/index';
 import { empreinteDuProp } from '../../data/schemas/props.types';
 import { normalizeScene, emptyScene, sceneMetresPerTile, type Scene, type SceneEntity } from '../../noyau/monde/scene';
 import { entityBlockedAt } from '../../noyau/monde/sceneRules';
 import { buildOperaFloorplan } from './floorplan';
 import { scenarioEntities } from './furnished';
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+import { entreeDe } from '../../data/schemas/catalogue/catalogue';
+
+const CAT = catalogueDuBanc();
 
 /** Empreinte EFFECTIVE d'une instance de l'Opéra : sa ref et les cases que le catalogue lui donne AU CAP ET À
  *  L'ÉCHELLE de la scène — `foot` déclaré pour un billboard, corps tourné pour un décor à recette (`empreinteDuProp`).
  *  Lire le seul `foot` rendrait 1×1 pour les trois tables. */
 function empreinteOpera(id: string): [string, number, number] {
   const ent = scenarioEntities().find((e) => e.id === id)!;
-  const { w, h } = empreinteDuProp(findPropById(ent.decor?.id), ent.facing, sceneMetresPerTile(buildOperaFloorplan()));
+  const { w, h } = empreinteDuProp(entreeDe('props', ent.decor?.id, CAT), ent.facing, sceneMetresPerTile(buildOperaFloorplan(CAT)));
   return [ent.decor!.id, w, h];
 }
 

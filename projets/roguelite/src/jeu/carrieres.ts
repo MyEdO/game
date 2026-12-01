@@ -20,16 +20,16 @@ import {
 } from '../noyau';
 
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
-import { Etat, Heros } from './etat';
+import { PartieDuRoguelite, Heros } from './etat';
 import { auNoyau, heros } from './outils';
 import { panoplie, prendreSesArmes } from './boutiques';
 
 /** Le plus haut niveau de carrière que la salle d'armes ouvre (0 : fermée). */
-export const niveauMaximal = (e: Etat): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
+export const niveauMaximal = (e: PartieDuRoguelite): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
 
 
 function talentsDeCombatOfferts(h: Heros, offres: readonly OffreDeTalent[]): OffreDeTalent[] {
-  const voie = voieDe(h.carriere, h.c);
+  const voie = voieDe(h.c.career, h.c);
   return offres.flatMap((t) => {
     if (voie && t.ref.id === voie.talent) return memeSpecialisation(t.ref.spec, voie.spec) ? [{ ...t, label: voie.nom }] : [];
     return !talentDeCombat(t.ref.id) || TALENTS_HORS_DU_COMBAT.has(t.ref.id) ? [] : [t];
@@ -46,13 +46,13 @@ export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & {
  *  (`SORTS_DES_VOIES`) que le noyau le laisse apprendre (`prixDuSort`). */
 export function sortsProposes(h: Heros): string[] {
   const niveau = h.c.careerLevel ?? 1;
-  return (voieDe(h.carriere, h.c)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);
+  return (voieDe(h.c.career, h.c)?.sorts ?? []).filter((s) => s.niveau <= niveau && prixDuSort(h.c, s.id) !== null).map((s) => s.id);
 }
 
 /** Le héros peut-il acheter un avancement maintenant (au hameau, salle d'armes ouverte, assez de PX pour la moins
  *  chère de ses Caractéristiques, de ses Compétences de carrière, ou son niveau suivant) ? */
-export function peutProgresser(e: Etat, h: Heros): boolean {
-  if (!niveauMaximal(e) || e.expedition?.groupe.includes(h.c.id)) return false;
+export function peutProgresser(e: PartieDuRoguelite, h: Heros): boolean {
+  if (!niveauMaximal(e) || e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return false;
   const p = progression(h.c);
   const couts = [...p.caracs.map((x) => x.cout), ...p.competences.map((x) => x.cout), ...(p.complet && p.suivant && p.suivant.niveau <= niveauMaximal(e) ? [p.suivant.cout] : [])].filter((x) => x !== null);
   return couts.length > 0 && (h.c.xp ?? 0) >= Math.min(...couts);
@@ -61,17 +61,17 @@ export function peutProgresser(e: Etat, h: Heros): boolean {
 export type Achat = Exclude<AchatAuNoyau, { genre: 'niveau' }> | { genre: 'niveau' };
 
 /** Le niveau suivant de la carrière du héros, à acheter, si la salle d'armes l'enseigne ; sinon pourquoi pas. */
-function niveauEnseigne(e: Etat, h: Heros): AchatAuNoyau | string {
+function niveauEnseigne(e: PartieDuRoguelite, h: Heros): AchatAuNoyau | string {
   const suivant = progression(h.c).suivant;
   if (!suivant) return 'Sommet de la carrière.';
   return suivant.niveau > niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau.' : { genre: 'niveau', niveau: suivant.niveau };
 }
 
-export function acheter(e: Etat, id: string, a: Achat): string | null {
+export function acheter(e: PartieDuRoguelite, id: string, a: Achat): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   if (!niveauMaximal(e)) return 'La salle d’armes est fermée.';
-  if (e.expedition?.groupe.includes(id)) return 'Ce héros est en expédition.';
+  if (e.expedition && e.etat.party.some((c) => c.id === id)) return 'Ce héros est en expédition.';
   const achat = a.genre === 'niveau' ? niveauEnseigne(e, h) : a;
   if (typeof achat === 'string') return achat;
   if (achat.genre === 'sort' && !sortsProposes(h).includes(achat.id)) return 'La salle d’armes n’enseigne pas ce sort à ce héros.';
@@ -79,7 +79,7 @@ export function acheter(e: Etat, id: string, a: Achat): string | null {
   auNoyau(e, h, [(s) => (lu.offre = offreDAchat(s, h.c.id, achat))]);
   if (!lu.offre) return 'Sa carrière ne l’offre pas.';
   if (lu.offre.refus) return lu.offre.refus;
-  if (a.genre === 'talent') prendreSesArmes(e, h);
+  if (a.genre === 'talent') prendreSesArmes(e, heros(e, id)!);
   return null;
 }
 
@@ -88,12 +88,13 @@ export type { CibleDuPas };
 export interface Achete { fois: number; cout: number; refus: string | null }
 
 /** Achète `a` jusqu'à `fois` fois, une par une par `acheter`, et s'arrête au premier refus. */
-function repeter(e: Etat, h: Heros, a: Achat, fois: number): Achete {
+function repeter(e: PartieDuRoguelite, h: Heros, a: Achat, fois: number): Achete {
+  const id = h.c.id;
   const xp = h.c.xp ?? 0;
   let n = 0;
   let refus: string | null = null;
-  while (n < fois && !(refus = acheter(e, h.c.id, a))) n++;
-  return { fois: n, cout: xp - (h.c.xp ?? 0), refus };
+  while (n < fois && !(refus = acheter(e, id, a))) n++;
+  return { fois: n, cout: xp - (heros(e, id)!.c.xp ?? 0), refus };
 }
 
 /** Le pas de `cible` et le prix de ses Augmentations. */
@@ -107,7 +108,7 @@ export const prixDuPas = (h: Heros, cible: CibleDuPas): number | null => pasDe(h
 
 /** Un pas : les Augmentations de `cible` jusqu'au prochain multiple de cinq points (`pasDe`), achetées une par une ;
  *  s'arrête net quand le noyau refuse. */
-export function acheterUnPas(e: Etat, heroId: string, cible: CibleDuPas): Achete {
+export function acheterUnPas(e: PartieDuRoguelite, heroId: string, cible: CibleDuPas): Achete {
   const h = heros(e, heroId);
   const pas = h && pasDe(h, cible);
   if (!h) return { fois: 0, cout: 0, refus: 'Héros introuvable.' };
@@ -137,23 +138,24 @@ export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarrie
 /** Le plan conseillé, avec priorité aux Compétences utiles et aux Talents de combat. */
 export function planVersLeNiveau(h: Heros): { etapes: EtapeDuPlan[]; total: number } {
   const p = progression(h.c);
-  const etapes = planDuNiveau(h.c, { ...p, talents: [...talentsDeCombatOfferts(h, p.talents), ...p.talents] }, estUtile);
+  const etapes = planDuNiveau(h.c, [...talentsDeCombatOfferts(h, p.talents), ...p.talents], estUtile);
   return { etapes, total: etapes.reduce((s, x) => s + x.cout, 0) };
 }
 
 /** Suit le plan conseillé dans l'ordre tant que le noyau accepte : les étapes prises (la dernière peut l'être en
  *  partie), les PX débités, et le refus qui l'a arrêté. */
-export function suivreLePlan(e: Etat, heroId: string): { achats: EtapeDuPlan[]; cout: number; refus: string | null } {
+export function suivreLePlan(e: PartieDuRoguelite, heroId: string): { achats: EtapeDuPlan[]; cout: number; refus: string | null } {
   const h = heros(e, heroId);
   if (!h) return { achats: [], cout: 0, refus: 'Héros introuvable.' };
   const achats: EtapeDuPlan[] = [];
   for (const etape of planVersLeNiveau(h).etapes) {
-    const avant = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(h.c, etape) : 0;
-    const r = repeter(e, h, etape, etape.fois);
-    if (r.fois) achats.push({ ...etape, fois: r.fois, cout: r.cout, ...(etape.genre === 'carac' || etape.genre === 'competence' ? { points: pointsDe(h.c, etape) - avant } : {}) });
+    const membre = heros(e, heroId)!;
+    const avant = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(membre.c, etape) : 0;
+    const r = repeter(e, membre, etape, etape.fois);
+    if (r.fois) achats.push({ ...etape, fois: r.fois, cout: r.cout, ...(etape.genre === 'carac' || etape.genre === 'competence' ? { points: pointsDe(heros(e, heroId)!.c, etape) - avant } : {}) });
     if (r.refus) return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus: r.refus };
   }
   const estPasse = achats.some((a) => a.genre === 'niveau');
-  const refus = estPasse ? null : progression(h.c).suivant?.refus ?? null;
+  const refus = estPasse ? null : progression(heros(e, heroId)!.c).suivant?.refus ?? null;
   return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus };
 }

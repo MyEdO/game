@@ -11,7 +11,7 @@
  * (`netOwnership.ROUTES`) et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #5287) ; `monde`
  * = la décision de groupe qui n'appartient à aucun combattant, que joue le siège du monde (`worldSeat`), hôte ou invité,
  * et que tout autre siège se voit refuser avant tout effet (`refusDeLIntention`, #4813) ; `hôte` = l'administration de la
- * partie (attribution des sièges) ; `local` = état d'écran du client, jamais un intent. La
+ * partie (attribution des sièges, contenu du projet) ; `local` = état d'écran du client, jamais un intent. La
  * machinerie (`MachinerieDuNoyau`) n'est pas un verbe et n'a pas de classe (#3370).
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -83,6 +83,11 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // héros (1ᵉʳ argument) : son Activité de marche (EDOC 05), sa mise à la table de jeu. ═══
   recruterLeHeros: 'invité', renvoyerLeHeros: 'invité', remplacerLeHeros: 'invité', epinglerLIndice: 'invité',
   marquerLesIndices: 'invité', affecterAuRoleDeMarche: 'invité', jouerALaTaverne: 'invité',
+  engagerLeHeros: 'invité', mettreEnReserve: 'invité',
+  // Le lien d'un Homme de main à son patron (LDB 75 l.11) : le siège qui tient l'Homme de main (1ᵉʳ argument).
+  affecterAuPatron: 'invité',
+  // La fouille d'un site (Lustria 84 l.44) : le siège qui tient le héros qui fouille (1ᵉʳ argument).
+  fouillerLeSite: 'invité',
   // ═══ invité : INTERLUDE (LDB 23) — chaque Activité vise un héros (1er argument ou pending/dépôt),
   // possession validée par `intentAllowedFor`. Composer et pratiquer une Activité : `fenetreChoisir('interlude', …)`. ═══
   commanderLObjet: 'invité', deposerALaBanque: 'invité', retirerDeLaBanque: 'invité', solderLaFaveur: 'invité',
@@ -109,6 +114,11 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
   designerLeMeneur: 'monde',
+  // L'entrée du groupe sur un site (Lustria 84 l.9-11).
+  entrerAuSite: 'monde',
+  // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
+  // de la réserve (MyEdO/game#5302) : des décisions de groupe, celles du siège du monde.
+  creerLaCompagnie: 'monde', changerDeCompagnie: 'monde', installerLeMembre: 'monde',
   // Lieu et bourse du groupe : médecin, échoppe, marché terrestre, cale, port, navire, rumeurs.
   ouvrirLeMedecin: 'monde', ouvrirLaBoutique: 'monde', ouvrirLeMarche: 'monde', evaluerLeVin: 'monde',
   deplacerLaCargaison: 'monde', ouvrirLePort: 'monde', ouvrirEntretienDuNavire: 'monde', reparerLeNavire: 'monde',
@@ -126,6 +136,8 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   designerLeSupport: 'local',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
   affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
+  // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
+  poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.
   armerLIntention: 'local',
 } as const satisfies TableDesClasses;

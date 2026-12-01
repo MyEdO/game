@@ -13135,7 +13135,7 @@
       "kind": "special",
       "text": "Spécial"
     },
-    "desc": "Vous faites appel à Shallya avec passion pour qu'elle épargne une pauvre âme blessée, alors que les larmes coulent librement sur vos joues. Vous priez pendant 10 – (votre Bonus de Sociabilité) rounds, et vous guérissez la cible d'1 Blessure Critique. Pour chaque +2 DR, vous pouvez guérir une autre Blessure Critique. Si vos Prières sont interrompues, la cible ne reçoit aucun bénéfice. Ce Miracle ne peut pas rattacher des membres amputés.",
+    "desc": "Vous faites appel à Shallya avec passion pour qu'elle épargne une pauvre âme blessée, alors que les larmes coulent librement sur vos joues. Vous priez pendant 10 – (votre Bonus de Sociabilité) Rounds, et vous guérissez la cible d'1 Blessure Critique. Pour chaque +2 DR, vous pouvez guérir une autre Blessure Critique. Si vos Prières sont interrompues, la cible ne reçoit aucun bénéfice. Ce Miracle ne peut pas rattacher des membres amputés.",
     "effects": {
       "kind": "sequence",
       "etapes": [
@@ -13152,10 +13152,6 @@
                   "every": 2,
                   "amount": 1
                 }
-              },
-              {
-                "op": "narrative",
-                "text": "Larmes de Shallya : exige 10 − BSoc Rounds de Prière ininterrompue — arbitrage MJ."
               }
             ]
           }

@@ -19,6 +19,8 @@ import { couleurHexSchema } from './valeurs';
 import { refOuSpec } from './ref';
 import { detenteur } from '../../../lib/detenteur.testkit';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const SOURCE = { book: 'ennemi-dans-l-ombre', page: 12 };
 const ADAPTE = { book: 'ennemi-dans-l-ombre', page: 14 };
@@ -137,7 +139,7 @@ describe('prose nommée — déclaration et provenance locales', () => {
       oui: { kind: 'effet', effet: { type: 'journal', desc: 'Journal maison.' } },
       non: { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'narrative', text: 'Narration maison.' }] } },
     };
-    expect(sceneFlowSchema.safeParse(flow).error?.issues).toBeUndefined();
+    expect(parserSousCatalogue(sceneFlowSchema, flow, catalogueDuProcessus()).error?.issues).toBeUndefined();
     const trouves: string[] = [];
     coDescendre(sceneFlowSchema, flow, p => {
       if (p.valeur === 'Journal maison.' || p.valeur === 'Narration maison.') {
@@ -157,27 +159,27 @@ describe('prose nommée — déclaration et provenance locales', () => {
       expect(declarationProseNommee(schema)).toBe(definition);
     });
     it(`${chemin} accepte Maison et la copie sourcée par folio`, () => {
-      expect(schema.safeParse(nu).success).toBe(true);
-      expect(schema.safeParse({ ...nu, source: SOURCE }).success).toBe(definition.porteur === 'folio');
+      expect(parserSousCatalogue(schema, nu, catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(schema, { ...nu, source: SOURCE }, catalogueDuProcessus()).success).toBe(definition.porteur === 'folio');
     });
     it(`${chemin} applique son régime d’adaptation`, () => {
-      const adapte = schema.safeParse({ ...nu, adapteDe: ADAPTE });
+      const adapte = parserSousCatalogue(schema, { ...nu, adapteDe: ADAPTE }, catalogueDuProcessus());
       expect(adapte.success).toBe(definition.regime === 'narration');
-      const double = schema.safeParse({ ...nu, source: SOURCE, adapteDe: ADAPTE });
+      const double = parserSousCatalogue(schema, { ...nu, source: SOURCE, adapteDe: ADAPTE }, catalogueDuProcessus());
       expect(double.success).toBe(false);
       if (definition.regime === 'narration' && definition.porteur === 'folio') expect(double.error?.issues.map((i) => i.path)).toEqual([['adapteDe']]);
     });
     it(`${chemin} conserve la présence du champ`, () => {
       const sansTexte: Record<string, unknown> = { ...nu };
       delete sansTexte[definition.champ];
-      expect(schema.safeParse(sansTexte).success).toBe(definition.presence === 'optionnel');
-      expect(schema.safeParse({ ...nu, [definition.champ]: '' }).success).toBe(definition.presence === 'optionnel');
+      expect(parserSousCatalogue(schema, sansTexte, catalogueDuProcessus()).success).toBe(definition.presence === 'optionnel');
+      expect(parserSousCatalogue(schema, { ...nu, [definition.champ]: '' }, catalogueDuProcessus()).success).toBe(definition.presence === 'optionnel');
     });
   }
 
   it('un nouvel objet narratif reçoit automatiquement l’exclusivité', () => {
     const schema = proseNommee(nommerChamps(z.strictObject({ id: z.literal('fixture') }), { id: { label: 'identifiant' } }), 'massBattle.terrain');
-    const r = schema.safeParse({ id: 'fixture', terrain: 'Texte.', source: SOURCE, adapteDe: ADAPTE });
+    const r = parserSousCatalogue(schema, { id: 'fixture', terrain: 'Texte.', source: SOURCE, adapteDe: ADAPTE }, catalogueDuProcessus());
     expect(r.error?.issues.map((i) => i.path)).toEqual([['adapteDe']]);
   });
 
@@ -193,8 +195,8 @@ describe('prose nommée — déclaration et provenance locales', () => {
       if (trouvee) declarations.push(trouvee);
     });
     expect(declarations).toEqual([definition]);
-    const adapte = clone.safeParse({ ...nu, adapteDe: ADAPTE });
+    const adapte = parserSousCatalogue(clone, { ...nu, adapteDe: ADAPTE }, catalogueDuProcessus());
     expect(adapte.success).toBe(definition.regime === 'narration');
-    expect(clone.safeParse({ ...nu, source: SOURCE, adapteDe: ADAPTE }).success).toBe(false);
+    expect(parserSousCatalogue(clone, { ...nu, source: SOURCE, adapteDe: ADAPTE }, catalogueDuProcessus()).success).toBe(false);
   });
 });

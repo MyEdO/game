@@ -12,6 +12,8 @@ import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { schema as merchantsSchema } from '../data/schemas/defs/merchants';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -62,11 +64,11 @@ describe('curated — `refs(\'trapping\', { sousListe: INSTANCIABLE_PAR_ID })`, 
     const doc = structuredClone(MERCHANT_ARCHETYPES).map((m) =>
       m.id === 'taverniere' ? { ...m, curated: [...(m.curated ?? []), service] } : m,
     );
-    const r = merchantsSchema.safeParse(doc);
+    const r = parserSousCatalogue(merchantsSchema, doc, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error!.issues.map((i) => i.message)).toContain(
       `« ${service} » porte le marqueur « service » : cette référence l'exclut du catalogue des objets (trappings.json).`,
     );
-    expect(merchantsSchema.safeParse(MERCHANT_ARCHETYPES).success, 'le registre réel passe').toBe(true);
+    expect(parserSousCatalogue(merchantsSchema, MERCHANT_ARCHETYPES, catalogueDuProcessus()).success, 'le registre réel passe').toBe(true);
   });
 });

@@ -16,7 +16,7 @@
  *  - Récupération (LDB 18 l.296) : Résistance +20 après « une bonne nuit de sommeil » → DR+BE PB,
  *    + BE/jour inconditionnel — le canon ne module PAS la récupération par la qualité du lit ;
  *  - Prix et chambres : LDB 66 l.12-16, l.28 (`CHAMBRES`, `prixDeLOffre`) ; qualité : `QUALITE_DU_REPOS` (LDB 66 l.5) ;
- *  - Offres d'un établissement : ACE 02 l.99 (`PendingRest.offres`) ;
+ *  - Offres d'un établissement : ACE 04 l.247 (`PendingRest.offres`) ;
  *  - Dehors : Exposition (LDB 18 l.327-334 — engine/exposure) selon `activeExposureSeverity` (combatFlow) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
@@ -24,11 +24,13 @@ import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
 import type { Combatant } from '../engine/types';
+import type { RNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
 import type { RollBreakdown } from '../engine/combat';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { battleRng } from './battleRng';
-import { betesHorsRencontre } from './monde/combatants';
+import { betesHorsRencontre, porteurParId } from './monde/combatants';
+import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { touchActors } from './combatOrParty';
 import { reposDeLaScene } from './monde/scene';
 import { partyAssisted } from '../engine/skills';
@@ -36,7 +38,14 @@ import { designeGaranti } from './ligneDeJet';
 import { soberUpDissipate, soberUpHangover } from '../engine/drunkenness';
 import { addCondition, loseWounds } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
-import { restRecovery, applyRecoveryDay, needsRecoveryRoll, applyDiseaseEnd, constatSansRecuperation, type RestRoll } from '../engine/rest';
+import {
+  restRecovery,
+  applyRecoveryDay,
+  testDeRecuperation,
+  applyDiseaseEnd,
+  type RestRoll,
+  nuitDuDormeur,
+} from '../engine/rest';
 import { diseaseDefs, contractionDue, applyDiseaseGangrene } from '../engine/disease';
 import { applyOps } from '../engine/ops';
 import { rule } from '../engine/policy';
@@ -72,6 +81,7 @@ import { findTrappingById, nightStakeRef, refLabel, testSkillLabel, libelleOuAbs
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { aubeApresNuits, MINUTES_PER_DAY, dayIndex } from '../engine/clock';
 import { runDailyUpkeep } from './upkeep';
+import { etapesDuTrainDeVie, offrirLeTrainDeVie } from './trainDeVie';
 import { jouerLEntretienDesRoundsEcoules } from './outOfCombatUpkeep';
 import { confierLaSuite, MAIN_RENDUE } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
@@ -226,15 +236,15 @@ export function sleepParty(
     // par la porte, comme dans la nuit interactive : ce chemin les résout d'office (`runCascadeImmediate`
     // — branche I du seam), il ne les roule pas lui-même et ne saute aucune fenêtre qui existerait.
     const deferred: DeferredUpkeepTest[] = [];
-    const entretien = runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (d) => deferred.push(d) });
-    const idsDuGroupe = new Set(get().party.map((h) => h.id));
+    const entretien = runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (d) => deferred.push(d), onContagion: (c) => contagion.push(c) });
+    const idsDuGroupe = new Set(membresDeLaCompagnieDuGroupe(get()).map((h) => h.id));
     for (const { actorId, entree } of entretien) {
       entries.push({
         actorId: actorId !== undefined && idsDuGroupe.has(actorId) ? actorId : undefined,
         icon: 'temps/calendrier', label: 'Entretien quotidien', issue: [entree], tone: 'neutre',
       });
     }
-    const steps = nightBands(deferredUpkeepSteps(get().party, deferred));
+    const steps = nightBands(deferredUpkeepSteps(get(), deferred));
     steps.push(...bandesDeContagion(get, set, contagion));
     const resolues = steps.length ? runCascadeImmediate(get, set, steps) : [];
     if (!resolues) return entries;
@@ -250,6 +260,7 @@ export function sleepParty(
     }
   }
 
+  offrirLeTrainDeVie(get, set); // LDB 08 l.97-99 : offert à son siège, jamais tranché d'office
   // Récupération + cauchemars, héros par héros puis bête par bête (jets structurés pour le bilan). LDB 18 l.296 ; #4804
   const dormeurs = [...get().party, ...betesHorsRencontre(get())];
   for (const h of dormeurs) {
@@ -257,14 +268,15 @@ export function sleepParty(
     const jets: RestRoll[] = [];
     const notes: string[] = [];
     const log = restRecovery(h, rng, n, { jets, notes });
+    const recuperation = testDeRecuperation();
     jets.forEach((r, ri) => {
       entries.push({
         id: `${h.id}-${r.kind}-${ri}`,
         actorId: h.id,
-        icon: r.kind === 'recuperation' ? 'repos/lit' : 'creature/hurlement',
-        label: r.kind === 'recuperation' ? t('step.recuperation') : t('rf.nightmaresLabel'),
+        icon: r.kind === 'recuperation' ? UPKEEP_STEP_ICON[recuperation.kind] : 'creature/hurlement',
+        label: r.kind === 'recuperation' ? recuperation.label : t('rf.nightmaresLabel'),
         // Mêmes Difficultés que les étapes de la cascade de nuit (chemin influençable) — la ligne les DIT.
-        d: { label: r.kind === 'recuperation' ? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? 'accessible' : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
+        d: { label: r.kind === 'recuperation' ? testSkillLabel(recuperation.test) ?? SKILL_RESISTANCE() : SKILL_CALME(), base: r.base, difficulty: r.kind === 'recuperation' ? recuperation.difficulty : 'facile', modifier: r.target - r.base, target: r.target, roll: r.roll, success: r.success, sl: r.sl },
         tone: r.success ? 'reussite' : 'echec',
         reKind: r.kind,
       });
@@ -334,9 +346,9 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   const kind = (band.meta?.kind as ExposureKind) ?? 'froid';
   if (!genuineExposureFail(hero, kind, row.result)) {
     const held = !row.result!.success; // échec de justesse tenu par la peau de phoque
-    return { applique: { lignes: [ligneDeTexte(held
+    return { applique: [ligneDeTexte(held
       ? t('rf.sealskinHeld', { name: nomDe(hero) })
-      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))], faits: [] } };
+      : t('rf.exposureEndured', { name: nomDe(hero), what: kind === 'froid' ? t('rf.cold') : t('rf.heat') }))] };
   }
   // Escalade CUMULATIVE (l.330/334) : le rang de l'échec est une DONNÉE DE LA RANGÉE, dotée à la
   // construction de la vague (`nextExposureWave`) — donc APRÈS les délestages de la vague précédente.
@@ -356,11 +368,11 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
   }) : undefined;
   if (heavy && drop) {
     return {
-      applique: { lignes: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))], faits: [] },
+      applique: [ligneDeTexte(t('rf.heatFailDrop', { name: nomDe(hero), item: heavy.label }))],
       insert: [drop],
     };
   }
-  return { applique: { lignes: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log, faits: [] } };
+  return { applique: applyExposureFailure(hero, priorFails + 1, battleRng(), kind).log };
 }, (get, _set, band, ctx, drops) => {
   // Les délestages restent MONO (un CHOIX ne se joue pas en rangée) et la vague SUIVANTE ne se
   // construit qu'APRÈS eux — c'est le dernier délestage qui la déclenche (`meta.nextWaveOf`).
@@ -373,17 +385,18 @@ const appliquerLExposition = bandeDeNuit((_get, _set, band, row, hero) => {
 /** Icône d'étape de cascade par `kind` de Test d'entretien différé. */
 const UPKEEP_STEP_ICON: Record<string, IconId> = {
   faim: 'repos/repas-fait-maison', 'maladie-test-quotidien': 'medical/infection', 'maladie-gangrene': 'medical/infection', 'maladie-persistance': 'medical/infection',
-  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection',
+  'convalescence-fracture': 'medical/bequille', contagion: 'medical/infection', recuperation: 'repos/lit', cauchemar: 'creature/hurlement',
 };
 
 /** Convertit les Tests d'entretien DIFFÉRÉS (`runDailyUpkeep` onDeferTest — Faim/Soif/maladie/
- *  convalescence/dessoûlage) en étapes de cascade influençables, avec leur enjeu verbatim (`stakes.json`)
+ *  convalescence/dessoûlage, nuit d'un membre de la réserve) en étapes de cascade influençables, chacune au porteur de son
+ *  dé (`porteurParId`, héros ou PNJ hébergé), avec leur enjeu verbatim (`stakes.json`)
  *  quand il est documenté. SOURCE UNIQUE partagée par la nuit (`buildNightCascade`) et l'avance
- *  d'horloge (`avancerLeTemps`). `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). */
-export function deferredUpkeepSteps(party: Combatant[], deferred: DeferredUpkeepTest[], startIndex = 0): BuiltCascadeStep[] {
+ *  d'horloge (`avancerLeTemps`). `startIndex` = décalage d'id quand d'autres étapes précèdent (marche forcée). #5350 */
+export function deferredUpkeepSteps(s: Jeu, deferred: DeferredUpkeepTest[], startIndex = 0): BuiltCascadeStep[] {
   const steps: BuiltCascadeStep[] = [];
   for (const t of deferred) {
-    const h = party.find((x) => x.id === t.heroId);
+    const h = porteurParId(s, t.heroId);
     if (!h || h.dead) continue;
     const st = monoStep({ id: `${t.kind}-${t.heroId}-${startIndex + steps.length}`, kind: t.kind, actor: h, label: dataLabel(t.label),
       // La compétence se DÉRIVE des ids quand le producteur les porte (Dessoûlage = Résistance à
@@ -426,7 +439,7 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
   // étape influençable (sinon il serait pré-résolu dans le journal AVANT que le joueur n'agisse).
   const deferred: DeferredUpkeepTest[] = [];
   // `runDailyUpkeep` journalise ses propres lignes (#216) : `log` ne porte que ce qui suit l'entretien.
-  runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (t) => deferred.push(t) });
+  runDailyUpkeep(get, set, { fedDaily: opts.fedDaily, onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) });
   // `party` lu APRÈS l'entretien : `runDailyUpkeep` a pu débiter les gages (`tickCampaignVesselWeek` → clone
   // `withBourseMoney` du/des héros ponctionnés) — toute la suite (mutations eager de récupération/
   // cauchemars, `expireOnRespite`) doit opérer sur ces réfs à jour, pas sur celles PÉRIMÉES
@@ -445,9 +458,10 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
     pousseSi(steps, st);
   }
   // Tests d'entretien DIFFÉRÉS (faim, soif, maladie, convalescence, dessoûlage) → étapes influençables.
-  steps.push(...deferredUpkeepSteps(party, deferred, steps.length));
+  steps.push(...deferredUpkeepSteps(get(), deferred, steps.length));
   // LDB 20 l.206 ; MDG 14 l.208 ; LDB 66 l.5
   steps.push(...bandesDeContagion(get, set, [...contagion, ...(opts.extraContagion ?? [])]));
+  steps.push(...etapesDuTrainDeVie(get)); // LDB 08 l.97-99
   // Campement : Exposition (intempéries) — abri de fortune (STEP) → insère les jets d'Exposition.
   const campers = party.filter((h) => !h.dead && p.perHero[h.id]?.lodging === 'dehors');
   const severity = activeExposureSeverity(get);
@@ -476,40 +490,21 @@ export function buildNightCascade(get: Get, set: Set, p: PendingRest, opts: { fe
     for (const h of campers) expireOnRespite(h, get().gameTime + Number(rule('exposition-dissipation-heures')) * 60); // dissipation maison
   }
 
-  // Récupération + cauchemars : un jet = une étape ; sans jet (PB plein/affamé/instable) → eager, et la nuit dit
-  // pourquoi un dormeur ne récupère pas (`constatSansRecuperation`).
+  // Récupération + cauchemars (`nuitDuDormeur`) : un jet = une étape ; sans jet, la récupération s'applique et la nuit
+  // dit pourquoi un dormeur ne récupère pas.
   for (const h of [...party, ...betesHorsRencontre(get())]) {
     if (h.dead) continue;
-    if (needsRecoveryRoll(h)) {
-      // Récupération = « Test de Résistance Accessible (+20) » (`LDB 18 l.296`) : valeur de la porte.
-      const st = monoStep({ id: `recov-${h.id}`, kind: 'recuperation', actor: h, label: t('step.recuperation'), icon: 'repos/lit',
-        rollLabel: SKILL_RESISTANCE(), difficulty: 'accessible',
-        stake: nightStakeRef('recuperation'),
-        ligne: { test: { skill: { id: 'resistance' } } } });
-      pousseSi(steps, st);
-    } else {
-      const before = h.wounds.current;
-      const sans = constatSansRecuperation(h);
-      const sortie: Applique = { lignes: [], faits: [] };
-      const { wokeUp } = applyRecoveryDay(h, null, sortie);
-      if (h.wounds.current - before > 0) log.push(ligneDeTexte(t('rf.recovered', { name: nomDe(h), n: h.wounds.current - before })));
-      if (wokeUp) log.push(ligneDeTexte(t('heal.awake', { name: nomDe(h) })));
-      log.push(...sortie.lignes);
-      if (sans) log.push(ligneDeTexte(t(sans.cle, { ...sans.params, name: nomDe(h) })));
-    }
-    if (h.nightmares) {
-      const st = monoStep({ id: `nm-${h.id}`, kind: 'cauchemar', actor: h, label: t('step.cauchemars'), icon: 'creature/hurlement',
-        rollLabel: SKILL_CALME(), difficulty: 'facile',
-        stake: nightStakeRef('cauchemar'),
-        // Cauchemars = « Test de Calme Facile (+40) » (`LDB 21 l.95`) : valeur de la porte, États compris.
-        ligne: { test: { skill: { id: 'calme' } } } });
-      pousseSi(steps, st);
-    }
+    log.push(...nuitDuDormeur(h, (spec) => {
+      const test = garanti(spec.test, spec.kind, 'Test du dormeur');
+      pousseSi(steps, monoStep({ id: `${spec.kind}-${h.id}`, kind: spec.kind, actor: h, label: dataLabel(spec.label), icon: garanti(UPKEEP_STEP_ICON[spec.kind], spec.kind, 'icône du Test du dormeur'),
+        rollLabel: garanti(testSkillLabel(test), spec.kind, 'compétence du Test du dormeur'), difficulty: spec.difficulty, stake: nightStakeRef(spec.kind),
+        ligne: { test } }));
+    }));
   }
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
-  const banded = nightBands(steps);
+  const banded = nightBands(steps, get);
 
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).
@@ -650,7 +645,7 @@ export function lodgingOptions(p: Pick<PendingRest, 'places' | 'offres'>): Couch
 }
 
 /** Pitances qu'offre la nuit (repas d'auberge, table de la maison), communes à toute la troupe. */
-const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'offres'>): RestFood[] => [...(offreDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
+export const pitancesDuLieu = (p: Pick<PendingRest, 'places' | 'offres'>): Extract<RestFood, 'repas' | 'maison'>[] => [...(offreDuRepos(p, 'repas') ? ['repas' as const] : []), ...(p.places.maison ? ['maison' as const] : [])];
 
 /** Pitances proposées à un héros (orthogonales au couchage : manger à l'auberge et dormir dehors est permis).
  *  « ration » seulement si le héros en a une. */
@@ -800,9 +795,9 @@ export function noteDAubergeCouverte(s: Pick<Jeu, 'pendingRest' | 'party'>): boo
   return !s.pendingRest || toBrass(restCost(s.pendingRest, s.party)) <= toBrass(totalDesBourses(s.party));
 }
 
-/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise (ACE 02
- *  l.99), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
-function risquesDesOffres(p: PendingRest, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
+/** Les risques d'exposition des offres que prend un dormeur réglé `cfg` : le `risque` de chaque offre prise
+ *  (ACE 04 l.247), le repas sans risque propre exposant à la Courante galopante de la qualité (LDB 66 l.5). PUR. */
+export function risquesDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg: PendingRest['perHero'][string]): { maladie: string; pourcent: number }[] {
   const couchage = cfg.lodging === 'commune' ? 'commune' : lireLaChambre(cfg.lodging)?.offre;
   // Chaque offre prise, et la Courante galopante de la qualité à défaut de risque propre (le repas seul, LDB 66 l.5).
   const prises: [OffreDuRepos['id'] | undefined, number][] = [[cfg.food === 'repas' ? 'repas' : undefined, QUALITE_DU_REPOS[p.quality].courante], [couchage, 0]];
@@ -814,19 +809,27 @@ function risquesDesOffres(p: PendingRest, cfg: PendingRest['perHero'][string]): 
   });
 }
 
+/** Les Contractions qu'une pitance et un couchage réglés `cfg` font devoir au héros `h` : chaque risque de ses offres
+ *  (`risquesDesOffres`) tiré au d100, si la maladie lui est due. LDB 66 l.5 ; ACE 04 l.247 */
+export function contagionsDesOffres(p: Pick<PendingRest, 'offres' | 'quality'>, cfg: PendingRest['perHero'][string], h: Combatant, rng: RNG): ContagionSpec[] {
+  return risquesDesOffres(p, cfg).flatMap(({ maladie, pourcent }) => (rng.int(1, 100) <= pourcent && contractionDue(h, maladie)
+    ? [{ porteurId: h.id, diseaseName: maladie, difficulty: diseaseDefs()[maladie]?.contractDifficulty ?? 'accessible', nombre: 1 }]
+    : []));
+}
+
 /** Dormir : paie (RAW ch.66), nourrit, puis ouvre la CHAÎNE de cascades de nuit (#347, `openRestNight`). Corps de la
  *  validation du repos (`fenetreValider('repos')`), que l'hôte joue au quorum, la note couverte. */
 function dormir(get: Get, set: Set): void {
   const p = get().pendingRest!;
   const rng = battleRng();
 
-  // 1. La note d'auberge (LDB 66) — dépense de BANDE (aucun bénéficiaire unique) tirée gloutonnement des
-  //    bourses, couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`).
+  // 1. La note d'auberge (LDB 66) — dépense de BANDE tirée gloutonnement des bourses, au profit de chaque dormeur
+  //    pour sa part (`partsDuRepos`), couverte par la validation (`FERMETURES_DE_LA_VALIDATION.rest`).
   const cost = restCost(p, get().party);
-  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { purpose: 'auberge' });
+  if (toBrass(cost) > 0) payFromGroup(get, set, cost, { motif: 'auberge', beneficiaires: partsDuRepos(p, get().party) });
 
   // 2. Pitance AVANT la nuit (un héros nourri n'est plus affamé). Chaque offre prise expose au risque de son
-  //    établissement (`risquesDesOffres`, ACE 02 l.99), le repas sans risque propre à celui de sa qualité
+  //    établissement (`risquesDesOffres`, ACE 04 l.247), le repas sans risque propre à celui de sa qualité
   //    (`QUALITE_DU_REPOS`, LDB 66 l.5) — Test DIFFÉRÉ en étape de cascade.
   //    `party` est relu APRÈS le débit : `payFromGroup` remplace les objets héros des bourses ponctionnées,
   //    et `feedFromMeal` mute EN PLACE — nourrir un objet héros périmé laisserait le dormeur affamé.
@@ -837,11 +840,7 @@ function dormir(get: Get, set: Set): void {
     if (!cfg || h.dead) continue;
     if (cfg.food === 'repas' || cfg.food === 'maison') feedFromMeal(h);
     // 'ration' : consommée par l'entretien quotidien (#T3) ; 'rien' : la Faim suivra son cours.
-    for (const { maladie, pourcent } of risquesDesOffres(p, cfg)) {
-      if (rng.int(1, 100) <= pourcent && contractionDue(h, maladie)) {
-        extraContagion.push({ porteurId: h.id, diseaseName: maladie, difficulty: diseaseDefs()[maladie]?.contractDifficulty ?? 'accessible', nombre: 1 });
-      }
-    }
+    extraContagion.push(...contagionsDesOffres(p, cfg, h, rng));
   }
 
   // 3. Nuit(s) → CHAÎNE de cascades séquentielles influençables (#347, patron #253) : CHAQUE jet subi
@@ -956,20 +955,20 @@ export const TABLES = {
     ...tableTotale(EXPOSURE_BAND_KINDS, () => appliquerLExposition),
     recuperation: bandeDeNuit((_get, _set, _band, row, hero) => {
       const before = hero.wounds.current;
-      const sortie: Applique = { lignes: [], faits: [] };
+      const sortie: Applique = [];
       const { wokeUp } = applyRecoveryDay(hero, { sl: row.result!.sl, success: row.result!.success }, sortie);
       const j: EntreeDuJournal[] = [];
       const healed = hero.wounds.current - before;
       if (healed > 0) j.push(ligneDeTexte(t('rf.recovered', { name: nomDe(hero), n: healed })));
       else j.push(ligneDeTexte(t('rf.noRecovery', { name: nomDe(hero) })));
       if (wokeUp) j.push(ligneDeTexte(t('heal.awake', { name: nomDe(hero) })));
-      j.push(...sortie.lignes);
-      return { applique: { lignes: j, faits: [] } };
+      j.push(...sortie);
+      return { applique: j };
     }),
     cauchemar: bandeDeNuit((_get, _set, _band, row, hero) => {
-      if (row.result!.success) return { applique: { lignes: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))], faits: [] } };
+      if (row.result!.success) return { applique: [ligneDeTexte(t('rf.dreamless', { name: nomDe(hero) }))] };
       addCondition(hero, 'extenue'); // LDB 21 l.95 : Calme +40 raté → Exténué
-      return { applique: { lignes: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))], faits: [] } };
+      return { applique: [ligneDeTexte(t('rf.nightmareFail', { name: nomDe(hero) }))] };
     }),
     'abri-de-fortune': bandeDeNuit((get, _set, _band, row, hero) => {
       const sheltered = row.result!.success; // Survie en extérieur réussie → abri qui tient (ch.09 l.559)
@@ -977,7 +976,7 @@ export const TABLES = {
       const camperIds = String(row.meta?.campers ?? '').split(',').filter(Boolean);
       const count = exposureTestCount(severity, sheltered);
       return {
-        applique: { lignes: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))], faits: [] },
+        applique: [ligneDeTexte(sheltered ? t('rf.shelterOk', { name: nomDe(hero) }) : t('rf.shelterKo'))],
         insert: count > 0 ? buildExposureBand(get().party, camperIds, count) : [],
       };
     }),
@@ -988,24 +987,24 @@ export const TABLES = {
       if (step.chosen === 'jeter') {
         const name = dropHeaviestPossession(hero);
         // LDB 18 l.332
-        return { applique: { lignes: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], faits: [] }, insert };
+        return { applique: [ligneDeTexte(t('rf.dropped', { name: nomDe(hero), what: name ?? t('rf.fragHeaviest') }))], insert };
       }
-      return { applique: { lignes: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, faits: [] }, insert };
+      return { applique: applyExposureFailure(hero, Number(step.meta?.failNumber ?? 1), battleRng(), 'chaleur').log, insert };
     },
     'marche-forcee': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)], faits: [] } }; // LDB 51 l.195 : échec → +Exténué
+      return { applique: [ligneDeTexte(applyForcedMarch(hero, row.result!.success).line)] }; // LDB 51 l.195 : échec → +Exténué
     }),
     faim: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      const consequences: Applique = { lignes: [], faits: [] };
+      const consequences: Applique = [];
       loseWounds(hero, r.damage, consequences); // LDB 18 l.342
-      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
+      return { applique: [...r.log, ...consequences] };
     }),
     soif: bandeDeNuit((_get, _set, _band, row, hero) => {
       const r = applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance')), battleRng());
-      const consequences: Applique = { lignes: [], faits: [] };
+      const consequences: Applique = [];
       loseWounds(hero, r.damage, consequences); // LDB 18 l.340
-      return { applique: { lignes: [...r.log, ...consequences.lignes], faits: [] } };
+      return { applique: [...r.log, ...consequences] };
     }),
     dessoulage: bandeDeNuit((_get, _set, band, row, hero) => {
       // Dessoûlage (LDB 09 l.485) : le 1ᵉʳ Test INFLUENÇABLE fixe la dissipation (10−DR h). Le 2ᵉ Test — « Une
@@ -1021,14 +1020,14 @@ export const TABLES = {
         ligne: { test: alcool },
         ...(band.meta?.day !== undefined ? { meta: { day: band.meta.day } } : {}),
       });
-      return { applique: { lignes: d.log.map((x) => ligneDeTexte(x)), faits: [] }, insert: hangover ? [hangover] : [] };
+      return { applique: d.log.map((x) => ligneDeTexte(x)), insert: hangover ? [hangover] : [] };
     }),
     'dessoulage-gueule-de-bois': bandeDeNuit((get, _set, _band, row, hero) => {
       // 2ᵉ Test du dessoûlage (l.485), désormais influençable : le DR fixe la durée de la gueule de bois.
-      return { applique: { lignes: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: soberUpHangover(hero, get().gameTime, row.result!.sl).log.map((x) => ligneDeTexte(x)) };
     }),
     'convalescence-fracture': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)), faits: [] } };
+      return { applique: applyFractureEnd(hero, row.result!.success, String(row.meta?.severity ?? 'mineur'), String(row.meta?.location ?? ''), String(row.meta?.traumaLabel ?? t('rf.fractureFallback'))).map((x) => ligneDeTexte(x)) };
     }),
     'maladie-test-quotidien': bandeDeNuit((get, _set, _band, row, hero) => {
       // Échec d'un Test de cycle quotidien → applique ses ops d'échec (`meta.opsEchec`), via applyOps. Couvre
@@ -1042,15 +1041,15 @@ export const TABLES = {
       // La MALADIE est l'entité SOURCE de ce qu'elle inflige : tout effet actif posé par ces ops (Trait
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
-      return { applique: { lignes: applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }).lignes, faits: [] } };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: get().forgerUnId, rng: battleRng(), sl: row.result!.sl, source }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
-      return { applique: { lignes: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)), faits: [] } };
+      return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };
     }),
     'maladie-persistance': bandeDeNuit((_get, _set, _band, row, hero) => {
       // Fin de Durée : résolution ET réconciliation des États portés par un passif (LDB 20 l.188) en UN geste —
       // `applyDiseaseEnd` (engine/rest) est le foyer unique, ici comme dans toute autre voie.
-      return { applique: { lignes: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng()), faits: [] } };
+      return { applique: applyDiseaseEnd(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, row.result!.sl, battleRng()) };
     }),
     contagion: appliquerContagion,
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

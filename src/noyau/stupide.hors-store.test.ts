@@ -5,7 +5,7 @@
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { advanceTurn } from './combatFlow';
@@ -20,6 +20,8 @@ import { scenario } from '../scenes/test-scenarios/entrainement';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { placeCombatant } from './monde/spawn';
 import type { Combatant } from '../engine/types';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -196,9 +198,9 @@ describe('Stupide : l’IA qui perd son tour ne joue aucun geste de son budget (
   });
 
   it('à côté d’une monture libre, elle n’enfourche pas', () => {
-    const contenu = scenario.construire(idsDeTest);
+    const contenu = scenario.construire(idsDeTest, CAT);
     const enc = contenu.scene.encounters!.find((e) => e.id === 'enc-entrainement')!;
-    const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId)?.creature?.id === 'gobelin')!;
+    const gobelin = enc.members!.find((m) => contenu.scene.entities.find((x) => x.id === m.entityId.id)?.creature?.id === 'gobelin')!;
     Object.assign(gobelin, { side: 'allie', ai: true });
     ouvrirLeCombat(banc, contenu.scene, contenu.party, 'enc-entrainement');
     const b = g().battle!;

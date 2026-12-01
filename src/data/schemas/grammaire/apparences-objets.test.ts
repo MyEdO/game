@@ -10,6 +10,7 @@ import spells from '../../spells.json';
 import presets from '../../presets-de-personnage.json';
 import creatures from '../../creatures.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue } from '../catalogue/references';
 
 const scene = (apparences: Record<string, string>) => ({
   ...emptyScene('scene-test', 2, 2),
@@ -23,22 +24,22 @@ describe('apparences d’objets d’auteur : références validées au parse de 
 
   it('préserve les ids de trapping et d’apparence dans un aller-retour JSON de scène', () => {
     const document = scene({ 'arme-simple': 'hache_naine' });
-    const resultat = sceneSchema.safeParse(JSON.parse(JSON.stringify(document)));
+    const resultat = parserSousCatalogue(sceneSchema, JSON.parse(JSON.stringify(document)), catalogueDuProcessus());
     expect(resultat.success, JSON.stringify(resultat.error?.issues)).toBe(true);
     if (resultat.success) expect(resultat.data).toMatchObject({ entities: document.entities });
   });
 
   it('refuse une apparence inconnue à la porte de scène', () => {
-    const resultat = sceneSchema.safeParse(scene({ 'arme-simple': 'apparence-inconnue' }));
+    const resultat = parserSousCatalogue(sceneSchema, scene({ 'arme-simple': 'apparence-inconnue' }), catalogueDuProcessus());
     expect(resultat.success).toBe(false);
     expect(JSON.stringify(resultat.error?.issues)).toContain('apparence-inconnue');
   });
 
   it('refuse les apparences connues étrangères à leur objet dans les trois formes d’auteur', () => {
     const refus = [
-      giveTrappingSchema.safeParse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }),
-      gameOpSchema.safeParse({ op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }),
-      sceneSchema.safeParse(scene({ 'arme-simple': 'cape' })),
+      parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }, catalogueDuProcessus()),
+      parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: 'cape' } }, catalogueDuProcessus()),
+      parserSousCatalogue(sceneSchema, scene({ 'arme-simple': 'cape' }), catalogueDuProcessus()),
     ];
     for (const r of refus) {
       expect(r.success).toBe(false);
@@ -51,16 +52,16 @@ describe('apparences d’objets d’auteur : références validées au parse de 
 
   it('les trois portes acceptent exactement la liste canonique pour un objet', () => {
     for (const apparence of apparencesAdmissiblesDObjet({ trappingId: 'arme-simple' })) {
-      expect(giveTrappingSchema.safeParse({ type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }).success).toBe(true);
-      expect(gameOpSchema.safeParse({ op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }).success).toBe(true);
-      expect(entityAppearanceSchema.safeParse({ apparencesObjets: { 'arme-simple': { id: apparence.id } } }).success).toBe(true);
+      expect(parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' }, apparence: { id: apparence.id } }, catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(entityAppearanceSchema, { apparencesObjets: { 'arme-simple': { id: apparence.id } } }, catalogueDuProcessus()).success).toBe(true);
     }
   });
 
   it('un custom sans identité de catalogue n’admet aucune apparence', () => {
     for (const [schema, discriminant] of [[giveTrappingSchema, { type: 'giveTrapping' }], [gameOpSchema, { op: 'giveTrapping' }]] as const) {
-      expect(schema.safeParse({ ...discriminant, custom: 'Souvenir' }).success).toBe(true);
-      const refus = schema.safeParse({ ...discriminant, custom: 'Souvenir', apparence: { id: 'cape' } });
+      expect(parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir' }, catalogueDuProcessus()).success).toBe(true);
+      const refus = parserSousCatalogue(schema, { ...discriminant, custom: 'Souvenir', apparence: { id: 'cape' } }, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       if (!refus.success) expect(refus.error.message).toContain('custom');
     }

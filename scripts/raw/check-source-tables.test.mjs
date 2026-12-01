@@ -270,7 +270,7 @@ test('un solde laisse le quoi à l’octet', () => {
   assert.equal(JSON.parse(texteRegenere(r, { enPlace, lot: null, date: null }).texte).quoi, JSON.parse(enPlace).quoi)
 })
 
-// #1825 : même contrat que `check-folio-continuity.test.mjs` — l'ordre des livres vit dans
+// #1825 : l'ordre des livres vit dans
 // `src/data/books.json`, et aucun artefact commité ne s'y asservit : insérer un livre AU MILIEU du
 // registre ne doit réécrire aucun stock. Registre INJECTÉ (`scanAllBooks(books)`), jamais le fichier.
 test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {
@@ -357,6 +357,66 @@ const SITES_PROUVES = [
     famille: 'donnee-en-tete',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/036 - Attacking.md',
     ref: 'scatter#1 :: 1|2|3',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Deft Steps Light Fingers/096 - Bribery.md',
+    ref: 'bribery#1 :: d10|integrity|price',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md',
+    ref: 'wilderness-travel-events#1 :: d10|result',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Deft Steps Light Fingers/113 - Wilderness Travel Events.md',
+    ref: 'wilderness-travel-events#1 :: d10|result',
+    occurrence: 2
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Deft Steps Light Fingers/114 - Sites in the Wilds.md',
+    ref: 'ancient-tombs#1 :: d10|entrance|inhabitants|loot|features',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Lustria/55 - Roleplaying Lizardmen.md',
+    ref: 'lizardmen-and-injury#1 :: old one influence|skink temperament|saurus temperament',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Lustria/56 - Skinks.md',
+    ref: 'using-skinks-in-your-game#1 :: caste|description|example roles|profile changes|traits, skills, talents',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Lustria/62 - Skills, Talents, and Traits.md',
+    ref: 'marks-of-the-old-ones#1 :: sacred marking|marking|portent|profile|traits|talents',
+    occurrence: 1
+  },
+  {
+    famille: 'cle-de-ligne-ambigue',
+    fichier: 'Source/Archives of the Empire - Volume III/24 - Repairing Armour.md',
+    ref: 'repairing-armour-with-the-trade-skill#1 :: plate',
+    occurrence: 1
+  },
+  {
+    famille: 'cle-de-ligne-ambigue',
+    fichier: 'Source/Deft Steps Light Fingers/100 - Building an Outlaw Fiefdom.md',
+    ref: 'outlaw-chief#1 :: 4',
+    occurrence: 1
+  },
+  {
+    famille: 'donnee-en-tete',
+    fichier: 'Source/Lustria/26 - Sites within Quetza.md',
+    ref: 'the-cauldron-of-a-thousand-poxes#1 :: 01-11|black plague (see wfrp page 186)',
     occurrence: 1
   }
 ]

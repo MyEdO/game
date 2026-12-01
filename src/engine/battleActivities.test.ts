@@ -6,19 +6,21 @@ import {
   activityById, activitiesFor, matchBattleOutcomes, battleOutcomeAmount, battleCondMet, testsDeLActivite,
   type ActivityDef, type BattleResolution,
 } from './activities';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 /** Résolution de Test (Scène de Test / Activité de préparation). `generalDown` est EXPLICITE ici (la
  *  condition — Succès simple vs Stupéfiant — est déclarée par Scène côté flux, `def.generalDownOn`). */
 function testRes(success: boolean, sl: number, generalDown = false): BattleResolution {
-  return { success, sl, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
+  return { success, sl, roll: 42, hits: 0, kills: 0, generalDown, intervention: false, combat: false };
 }
 /** Résolution de COMBAT victorieuse (touches/kills, général tombé, intervention si > 1 frappeur). */
 function combatWin(hits: number, kills: number, hitters: number): BattleResolution {
-  return { success: true, sl: 0, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
+  return { success: true, sl: 0, roll: null, hits, kills, generalDown: true, intervention: hitters > 1, combat: true };
 }
 /** Résolution de COMBAT perdue. */
 function combatLoss(hits: number, hitters: number): BattleResolution {
-  return { success: false, sl: 0, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
+  return { success: false, sl: 0, roll: null, hits, kills: 0, generalDown: false, intervention: hitters > 1, combat: true };
 }
 
 /** Somme des deltas de Puissance (`might`/`startMight`) appliqués par une résolution, agrégée par camp. */
@@ -98,9 +100,9 @@ describe('références des enchaînements de bataille', () => {
     : a);
 
   it('un enchaînement désigne une Scène de Round au parse', () => {
-    expect(activitesSchema.safeParse(enchainement('motivation')).success).toBe(true);
+    expect(parserSousCatalogue(activitesSchema, enchainement('motivation'), catalogueDuProcessus()).success).toBe(true);
     for (const id of ['activite-inconnue-1615', 'planification']) {
-      const r = activitesSchema.safeParse(enchainement(id));
+      const r = parserSousCatalogue(activitesSchema, enchainement(id), catalogueDuProcessus());
       expect(r.error?.issues).toEqual([
         expect.objectContaining({ path: [expect.any(Number), 'outcomes', 0, 'chains', 0], message: expect.stringContaining(id) }),
       ]);
@@ -109,7 +111,7 @@ describe('références des enchaînements de bataille', () => {
 
   it('le contexte de Round et la nature de Scène déclarent le même domaine', () => {
     const sansNature = doc.map((a) => a.id === 'compte-a-rebours' ? { ...a, sceneKind: undefined } : a);
-    const r = activitesSchema.safeParse(sansNature);
+    const r = parserSousCatalogue(activitesSchema, sansNature, catalogueDuProcessus());
     expect(r.error?.issues).toEqual([
       expect.objectContaining({ path: [expect.any(Number), 'sceneKind'], message: expect.stringContaining('compte-a-rebours') }),
     ]);

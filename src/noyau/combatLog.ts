@@ -120,7 +120,7 @@ const IMPORTANT: Set<CombatEventKind> = new Set([
  *  retrouve dans son texte (`conditionIdInText`, scan partagé avec la bannière, stock de
  *  `condition-event-counter.test.ts`, #1330). */
 function isImportantCondition(e: CombatEvent): boolean {
-  const id = e.etat ?? conditionIdInText(e.entree.texte);
+  const id = e.etat ?? (e.entree.sorte === 'fait' ? (e.entree.fait.genre === 'etat' ? e.entree.fait.id : undefined) : e.entree.sorte === 'ligne' ? conditionIdInText(e.entree.texte) : undefined);
   return id !== undefined && conditionSeverity(id) >= 50;
 }
 

@@ -1,5 +1,5 @@
 /**
- * #61 — Équipement des ogres (ADE II 2 l.647-750) + fidélité des 4 PNJ ogres nommés (ADE II 1 l.217/231 / ADE II 2 l.531/539).
+ * #61 — Équipement des ogres (ADE II 2 l.647-746) + fidélité des 4 PNJ ogres nommés (ADE II 1 l.217/231 / ADE II 2 l.531/539).
  * La table « Armes à distance des ogres » du .md étant mutilée par l'extraction, les valeurs ont été
  * reconstituées depuis le PDF (p.29) — ce test fige les stats imprimées.
  */

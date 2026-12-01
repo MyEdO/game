@@ -70,7 +70,7 @@ const ADVERSAIRES_SEULS = [
 
 /** ZdE dont la source ne réserve RIEN (`LDB 47 l.28` : tout le monde dans la zone). */
 const SANS_FILTRE = [
-  'festin-des-damnes', // ADE II 02 l.812 « créatures de votre choix » — choix du lanceur, hors vocabulaire
+  'festin-des-damnes', // ADE II 02 l.808 « créatures de votre choix » — choix du lanceur, hors vocabulaire
 ];
 
 describe("`affects` — ZdE réservées aux ALLIÉS du lanceur", () => {
@@ -158,10 +158,10 @@ describe('narrative — ce que le champ `affects` modélise ne se journalise plu
       expect(fautives).toEqual([]);
     });
 
-  /** Les sorts dont la SEULE part « au jugement » était la restriction de ciblage : celle-ci
-   *  modélisée, il ne reste rien à arbitrer — la mention deviendrait un aveu faux. */
+  /** Les sorts où il ne reste rien à arbitrer : leur part « au jugement » modélisée (la restriction de ciblage), ou
+   *  inscrite en dette à `raw.manifest.json` (Larmes de Shallya, LDB 43 l.97) — la mention deviendrait un aveu faux. */
   const PLUS_RIEN_A_ARBITRER = ['les-lunes-du-chasseur', 'obstination-du-boeuf', 'regiment-monstrueux-de-merciw',
-    'ironie-du-destin', 'en-bon-ordre', 'en-terrain-dangereux', 'distorsion-temporelle'];
+    'ironie-du-destin', 'en-bon-ordre', 'en-terrain-dangereux', 'distorsion-temporelle', 'larmes-de-shallya'];
 
   it.each(PLUS_RIEN_A_ARBITRER)('%s : plus aucune narrative ne dit « arbitrage MJ »', (id) => {
     expect(textes(id).filter((t) => /arbitrage MJ/i.test(t))).toEqual([]);

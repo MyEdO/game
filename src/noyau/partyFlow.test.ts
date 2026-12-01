@@ -22,12 +22,15 @@ import type { Possession } from '../engine/possession';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Harnais MINIMAL (get/set) sur un état réduit à `party`+`possessions` — `resolveCarrier` (#620) lit
  *  les deux ; `poserLApparence` (loadout, héros seul) ne lit/écrit que `party` (via mutLoadout). Le `set`
  *  fonctionnel de Zustand est miroité (merge du partiel renvoyé). */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
-  let state = { party, possessions, campaignNarratif: emptyNarratif(), ecrireAuJournal: () => {} } as unknown as JeuDuNoyau;
+  let state = { party, compagnies: [], possessions, campaignNarratif: emptyNarratif(), ecrireAuJournal: () => {} } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };
@@ -81,7 +84,7 @@ describe('poserLApparence — apparence d’un objet', () => {
 
   it('admet la variante de l’objet de campagne puis retire son défaut local', () => {
     const hero = heroWithArmeSimple();
-    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] });
+    const objet = objetDeCampagne({ id: 'hache-de-campagne', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [objet] };
     hero.items = [{ ...itemFromTrappingById(objet.id, idsDeTest, objetDuNarratif(narratif))!, uid: hero.items![0].uid, equipped: true }];
     recomputeLoadout(hero);

@@ -7,9 +7,20 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, relative } from 'node:path'
 import {
-  mdsDeMarker, mdsDeRestitutions, pagesDeMarker, pagesManquantes, pagesVides, pagesPerdues,
-  restituerPages, verifierExtraction, commandeRestitution, couperAuxTitres, tranchesDeListe,
-  blocsPerdus, ligneDeBlocPerdu,
+  mdsDeMarker,
+  mdsDeRestitutions,
+  pagesDeMarker,
+  pagesManquantes,
+  pagesVides,
+  pagesPerdues,
+  restituerPages,
+  verifierExtraction,
+  commandeRestitution,
+  couperAuxTitres,
+  tranchesDeListe,
+  blocsPerdus,
+  ligneDeBlocPerdu,
+  racineDExtraction,
 } from './marker-pages.mjs'
 import { deballerSup, estLigneDeTitre, lecturesDeTitre, motsDe, ouvreSur } from './titres.mjs'
 
@@ -141,6 +152,15 @@ test('restitutions/ : IGNORÉ par les tranches, rendu par `mdsDeRestitutions`', 
   const base = arbre('restit', ['0-39/p/p.md', 'restitutions/16/p/p.md'])
   assert.deepEqual(mdsDeMarker(base), [join(base, '0-39', 'p', 'p.md')])
   assert.deepEqual(mdsDeRestitutions(base), [join(base, 'restitutions', '16', 'p', 'p.md')])
+})
+
+test("racineDExtraction : `<sortie>/slices` par tranches, la sortie elle-même d'un tenant", () => {
+  const tranches = arbre('racine-tranches', ['slices/0-39/p/p.md'])
+  assert.equal(racineDExtraction(tranches), join(tranches, 'slices'))
+  assert.deepEqual(mdsDeMarker(racineDExtraction(tranches)), [join(tranches, 'slices', '0-39', 'p', 'p.md')])
+  const tenant = arbre('racine-tenant', ['livre/livre.md'])
+  assert.equal(racineDExtraction(tenant), tenant)
+  assert.deepEqual(mdsDeMarker(racineDExtraction(tenant)), [join(tenant, 'livre', 'livre.md')])
 })
 
 test("mdsDeRestitutions : `[]` quand le dossier `restitutions/` n'existe pas", () => {

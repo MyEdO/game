@@ -1,5 +1,5 @@
 """Données de `humanoide--rigide--baton` (le Sorcier, #3743) : le bâton de combat (`src/data/apparences.json`, maniement
-`hampe`), possession `baton-de-combat` de Sorcier novice (LDB 08 l.2448).
+`hampe`), possession `baton-de-combat` de Sorcier novice (LDB 08 l.2450).
 
 Repère de la prise `main` de la base : origine sur la paume, +Y le long du fût vers la seconde prise, +X l'axe de la paume,
 +Z du poignet vers les jointures. Toute dimension est en mètres et dit d'où elle vient ; l'illustration du Sorcier

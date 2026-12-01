@@ -1,25 +1,51 @@
 /**
  * La partie du noyau ouverte par l'hôte en cadence automatique, la pompe de ses jetons programmés, et la fenêtre qui
- * tient la main : son drive, à défaut sa validation.
+ * tient la main : son drive, à défaut sa validation, à défaut le choix que le roguelite tranche.
  */
 import { redigerLEntree } from '../../../../src/hote/journal';
-import { ouvrirLeLancement, type PartieOuverte as PartieDuLancement } from '../../../../src/hote/partie';
+import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../../../src/hote/combat';
+import type { LotAuSol } from '../../../../src/hote/rencontre';
+import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+import {
+  nouvellesEntrees,
+  ouvrirAuGroupe,
+  ouvrirLeLancement,
+  rouvrirLaSauvegarde,
+  type PartieAuGroupe,
+  type PartieOuverte as PartieDuLancement,
+} from '../../../../src/hote/partie';
 import {
   cleDuGeste,
+  effacerLesSurcharges,
+  emptyNarratif,
+  etatInitialDuJeu,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
+  FORMAT_DES_CONTENUS_DE_PROJET,
   type Intention,
-  poserLesReglesMaisonPersistees,
-  ruleOverrides,
+  type EntreeEnScene,
+  type SaveGame,
+  type Scene,
+  snapshotSave,
+  type RegleOptionnelleId,
+  type RuleValue,
+  stepInteraction,
+  surchargerUneSaisie,
+  surchargesHorsPartie,
   VERBE_DE_CHOIX,
+  VERBE_DE_REGLAGE,
   VERBE_DE_VALIDATION,
+  verbeDeJetDe,
+  type Combatant,
+  type FenetreDuJeu,
+  type FlowDeScene,
   type GesteDuJeu,
+  type Jeu,
 } from '../../../../src/noyau';
 
 export type PartieOuverte = PartieDuLancement['partie'];
 export type Resultat = PartieDuLancement['lancement'];
 type Lancement = Parameters<typeof ouvrirLeLancement>[2];
-type Programme = ReturnType<PartieDuLancement['jetons']['programmes']>[number];
 
 /** Les lignes qu'un résultat écrit au journal, celles du journal et le texte des évènements. */
 export const lignesDuJournal = (r: Resultat): string[] =>
@@ -29,57 +55,183 @@ export const lignesDuJournal = (r: Resultat): string[] =>
  *  jetons en file et joue la fenêtre qui tient la main jusqu'à ce qu'il n'y ait plus rien à jouer. */
 export interface PartieEnAuto {
   partie: PartieOuverte;
+  recevoir: (r: Resultat) => void;
   envoyer: (type: string, args: readonly unknown[]) => void;
   pomper: () => void;
   /** Joue le premier geste de la fenêtre qui tient la main que `choisi` retient (`fenetreDuJeu`), s'il y en a un. */
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
 }
 
-/** Les règles optionnelles du noyau que le roguelite pose à son démarrage (`poserLesReglesDuRoguelite`), et sous
- *  lesquelles chacune de ses parties s'ouvre (`ouvrirEcoutee`) : création, combat, hameau et épreuve. MyEdO/game#4947.
+/** Les règles optionnelles du noyau que le roguelite pose hors partie à son démarrage (`poserLesReglesDuRoguelite`), sous
+ *  lesquelles il calcule hors partie et chacune de ses parties s'ouvre (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
  *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
  *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
  *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121. */
-export const REGLES_DU_ROGUELITE: Readonly<Record<string, unknown>> = {
+export const REGLES_DU_ROGUELITE: Readonly<Record<string, RuleValue>> = {
   'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
 };
 
-/** Pose `REGLES_DU_ROGUELITE` au registre des règles du noyau (`poserLesReglesMaisonPersistees`), aux `ecarts` près
- *  (une mesure qui compare le jeu avec et sans une règle) : le démarrage du roguelite, avant toute recrue. */
-export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, unknown>> = {}): void {
-  poserLesReglesMaisonPersistees({ ...REGLES_DU_ROGUELITE, ...ecarts });
+/** Pose hors partie `REGLES_DU_ROGUELITE`, aux `ecarts` près (une mesure qui compare le jeu avec et sans une règle), à la
+ *  place des règles posées avant (`surchargerUneSaisie`) : le démarrage du roguelite, avant toute recrue. */
+export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, RuleValue>> = {}): void {
+  effacerLesSurcharges();
+  for (const [id, valeur] of Object.entries({ ...REGLES_DU_ROGUELITE, ...ecarts })) surchargerUneSaisie(id as RegleOptionnelleId, valeur);
 }
 
-/** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirEcoutee`). MyEdO/game#4947 */
+/** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirLaPartieAuto`). MyEdO/game#4947 */
 export const TAILLE_DU_GROUPE = 4;
 
-/** Le choix qui laisse venir la mutation d'un « Je te renie ! » ouvert (`pendingRenounce`) : le roguelite ne gère pas
- *  la Résilience (MyEdO/game#4947). LDB 17 l.67 */
-const RENIER = { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
+/** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251 */
+export const JEU_DU_ROGUELITE = {
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null,
+};
+const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
+const sansPersistance = (): void => {};
+
+/** La partie neuve ou rouverte, avec son catalogue et ses dés. */
+export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
+  if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
+  const { graine, scenesDeSejour } = entree;
+  const etat = etatInitialDuJeu();
+  etat.campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, etat);
+}
+
+/** L'instantané de la partie et des règles de son catalogue ouvert. */
+export function sauvegarderLaPartieDuRoguelite(o: PartieAuGroupe, date: string): SaveGame {
+  const s = o.partie.etat();
+  return snapshotSave(s, date, s.catalogue.regles);
+}
+
+/** Entre dans une scène de la même partie et joue ses automates jusqu'à ce qu'ils rendent la main. */
+export function entrerEnAuto(o: PartieAuGroupe, entree: EntreeEnScene, ecouter: (r: Resultat) => void): PartieEnAuto {
+  const p = piloterLaPartie(o, ecouter);
+  p.recevoir(p.partie.entrer(entree));
+  p.pomper();
+  return p;
+}
+
+function choixDuRoguelite(f: FenetreDuJeu, s: Jeu): Intention | null {
+  // LDB 17 l.67
+  if (f.cle === 'renier') return { type: VERBE_DE_CHOIX, args: ['renier', 'renier', false] } as unknown as Intention;
+  if (f.cle !== 'cascade') return null;
+  const fermetures = fermeturesDeLaFenetre(s, f);
+  const validation = f.gestes.find((g) =>
+    g.flux === 'cascade' && verbeDeJetDe(g.verbe) === 'valider' && !fermetures.get(cleDuGeste(g)),
+  );
+  if (validation) return intentionDuGeste(validation);
+
+  const etape = f.etape;
+  if (!etape || stepInteraction(etape) !== 'choix' || etape.chosen != null || etape.defaultChoice == null) return null;
+  const reglage = f.gestes.find((g) =>
+    g.verbe === VERBE_DE_REGLAGE && g.flux === 'cascade' && g.reglage === 'choix' && !fermetures.get(cleDuGeste(g)),
+  );
+  return reglage ? { type: VERBE_DE_REGLAGE, args: ['cascade', 'choix', etape.defaultChoice, etape.id] } : null;
+}
 
 /** Plafond de tours de `pomper` : une partie qui rend toujours la main s'arrête plutôt que de boucler. */
 const PLAFOND_DE_POMPE = 200;
 
 /** Ouvre la partie du noyau en cadence automatique à la graine `graine` sur ce que `lancement` construit
- *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE`, sous les règles en vigueur au registre (`poserLesReglesDuRoguelite`). Sa tenue des jetons passe chaque résultat
- *  qu'elle reçoit à `ecouter`, puis laisse venir la mutation d'un « Je te renie ! » ouvert (`RENIER`) et en programme
- *  aussi les jetons. */
-export function ouvrirEcoutee(graine: number, lancement: Lancement, ecouter: (r: Resultat) => void = () => {}): PartieDuLancement {
-  const o = ouvrirLeLancement({ graine, regles: ruleOverrides(), cadence: 'auto', desFixes: false }, TAILLE_DU_GROUPE, lancement, () => {});
-  const { partie, jetons } = o;
-  const programmes = (r: Resultat): Programme[] => {
-    ecouter(r);
-    const suite = jetons.programmes(r);
-    return partie.etat().pendingRenounce ? [...suite, ...programmes(partie.envoyer(RENIER))] : suite;
-  };
-  return { ...o, jetons: { ...jetons, programmes } };
+ *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE` et sans contenu de projet, sous les règles
+ *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
+function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
+  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null }, lancement, () => {});
 }
 
-/** Ouvre la partie écoutée (`ouvrirEcoutee`) et en file les jetons de son lancement. */
+/** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant
+ *  Inconscient, l'arme de jet lancée) : le groupe vainqueur les reprend avant que la partie jetable ne se ferme, chaque
+ *  pièce dans la main où elle était avant la rencontre (`avant`). MyEdO/game#5251 */
+function ramasser(avant: readonly Combatant[], apres: Combatant[], auSol: readonly LotAuSol[]): Combatant[] {
+  return apres.map((c) => {
+    const a = avant.find((x) => x.id === c.id);
+    const perdues = auSol.filter((l) => l.porteur === c.id).flatMap((l) => l.objets);
+    if (!a || !perdues.length) return c;
+    const revient = (uid?: string | null) => !!uid && perdues.some((i) => i.uid === uid);
+    const loadouts = (c.loadouts ?? []).map((l) => {
+      const la = (a.loadouts ?? []).find((x) => x.id === l.id);
+      return la ? { ...l, main: l.main ?? (revient(la.main) ? la.main : l.main), secondaire: l.secondaire ?? (revient(la.secondaire) ? la.secondaire : l.secondaire) } : l;
+    });
+    return { ...c, items: [...(c.items ?? []), ...perdues], loadouts };
+  });
+}
+
+/** Joue le combat du `groupe` contre les créatures `ennemis` (ids du Bestiaire) à la graine `graine`, par la capacité
+ *  commune de combat (`areneDuCombat`, `jouerLeCombat`) dans la partie ouverte (`ouvrirLaPartieAuto`), au `lieu` : sous
+ *  sa lumière (id d'un `lightLevels`, sans laquelle le premier jour de l'arène tomberait de nuit), sur son terrain (id
+ *  d'un terrain ; sans lui, celui de l'arène). La `victoire` octroie ce qu'elle porte au groupe vainqueur, qui reprend ce
+ *  qu'il a laissé au sol (`ramasser`). */
+export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly string[], graine: number, lieu: { lumiere: string; terrain?: string } = { lumiere: 'jour' }, victoire?: FlowDeScene): IssueDuCombat {
+  const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, victoire });
+  const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
+  try {
+    const issue = jouerLeCombat(o, [o.lancement], choixDuRoguelite);
+    return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
+  } finally {
+    o.partie.fermer();
+  }
+}
+
+/** Les adversaires de la salle entrent dans la partie de la compagnie, et la victoire y joue son Flow. */
+export function combattreDansLaPartie(o: PartieAuGroupe, ennemis: readonly string[], lieu: { lumiere: string; terrain?: string }, victoire?: FlowDeScene): IssueDuCombat {
+  const etat = o.partie.etat();
+  const panopliesAvant = new Map(etat.party.map((h) => [
+    h.id, (h.loadouts ?? []).map(({ id, main, secondaire }) => ({ id, main, secondaire })),
+  ]));
+  const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
+  const scene = { ...arene, id: etat.forgerUnId('scene') };
+  const entree = o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
+  const issue = jouerLeCombat(o, [entree], choixDuRoguelite);
+  if (issue.issue !== 'victoire') return issue;
+  const pilote = piloterLaPartie(o, () => {});
+  for (const lot of issue.auSol) {
+    const { battle, scene: sceneCourante } = o.partie.etat();
+    const decor = sceneCourante?.entities.find((e) => e.id === lot.decor);
+    const [objet] = lot.objets;
+    if (battle || !decor || !objet) continue;
+    pilote.envoyer(NOM_DE_VERBE.cliquerLaCase, [{ ...decor.pos, z: decor.z }]);
+    pilote.pomper();
+
+    const apresMarche = o.partie.etat();
+    if (apresMarche.battle) continue;
+    const porteurAvant = apresMarche.party.find((h) => h.id === lot.porteur);
+    const uidsAvant = new Set(porteurAvant?.items?.map((i) => i.uid));
+    pilote.envoyer(NOM_DE_VERBE.ramasserLObjet, [lot.decor, objet.uid, lot.porteur]);
+    pilote.pomper();
+
+    const porteur = o.partie.etat().party.find((h) => h.id === lot.porteur);
+    const uidsRecus = new Set(lot.objets
+      .filter(({ uid }) => !uidsAvant.has(uid) && porteur?.items?.some((i) => i.uid === uid))
+      .map((i) => i.uid));
+    for (const avant of panopliesAvant.get(lot.porteur) ?? []) {
+      for (const main of ['main', 'secondaire'] as const) {
+        const uid = avant[main];
+        if (!uid || !uidsRecus.has(uid)) continue;
+        const panoplie = o.partie.etat().party.find((h) => h.id === lot.porteur)?.loadouts?.find((l) => l.id === avant.id);
+        if (!panoplie || panoplie[main]) continue;
+        const autre = panoplie[main === 'main' ? 'secondaire' : 'main'];
+        if (autre === uid || (main === 'main' && autre && autre !== avant.secondaire)) continue;
+        pilote.envoyer(NOM_DE_VERBE.garnirLaPanoplie, [lot.porteur, panoplie.id, main, uid]);
+        pilote.pomper();
+      }
+    }
+  }
+  return { ...issue, groupe: o.partie.etat().party };
+}
+
+/** Ouvre la partie (`ouvrirLaPartieAuto`) et en file les jetons de son lancement ; chaque résultat reçu passe d'abord à
+ *  `ecouter`. */
 export function ouvrirEnAuto(graine: number, lancement: Lancement, ecouter: (r: Resultat) => void = () => {}): PartieEnAuto {
-  const { partie, jetons, lancement: premier } = ouvrirEcoutee(graine, lancement, ecouter);
+  const { partie, jetons, lancement: premier } = ouvrirLaPartieAuto(graine, lancement);
+  const pilote = piloterLaPartie({ partie, jetons }, ecouter);
+  pilote.recevoir(premier);
+  return pilote;
+}
+
+/** Le pilote des jetons et des fenêtres d'une partie ouverte. */
+export function piloterLaPartie({ partie, jetons }: PartieAuGroupe, ecouter: (r: Resultat) => void): PartieEnAuto {
   const file: number[] = [];
-  const recevoir = (r: Resultat) => { file.push(...jetons.programmes(r).map((p) => p.id)); };
+  const recevoir = (r: Resultat) => { ecouter(r); file.push(...jetons.programmes(r).map((p) => p.id)); };
   const vider = () => { while (file.length) recevoir(jetons.reprendre(file.shift()!)); };
   const envoyer = (type: string, args: readonly unknown[]) => recevoir(partie.envoyer({ type, args } as unknown as Intention));
   const pomper = () => {
@@ -92,22 +244,25 @@ export function ouvrirEnAuto(graine: number, lancement: Lancement, ecouter: (r: 
     const g = fenetreDuJeu(partie.etat() as never)?.gestes.find(choisi);
     if (g) recevoir(partie.envoyer(intentionDuGeste(g)));
   };
-  recevoir(premier);
-  return { partie, envoyer, pomper, jouerDansLaFenetre };
+  return { partie, recevoir, envoyer, pomper, jouerDansLaFenetre };
 }
 
 /** L'intention qui joue le geste `g` d'une fenêtre : son verbe, sur le flux ou la fenêtre qu'il vise. */
 const intentionDuGeste = (g: GesteDuJeu): Intention => ({ type: g.verbe, args: g.flux ? [g.flux] : g.fenetre ? [g.fenetre] : [] }) as unknown as Intention;
 
 /** Joue la fenêtre qui tient la main : son drive, à défaut sa validation, si rien ne la ferme
- *  (`fermeturesDeLaFenetre`). Faux s'il n'y a rien à jouer (aucune fenêtre, ou une fenêtre qui attend un choix sans
- *  défaut). */
+ *  (`fermeturesDeLaFenetre`), à défaut le choix que le roguelite tranche (`choixDuRoguelite`). Faux s'il n'y a rien à
+ *  jouer (aucune fenêtre, ou une fenêtre qui attend un autre choix sans défaut). */
 function jouerLaFenetre(partie: PartieOuverte, recevoir: (r: Resultat) => void): boolean {
-  const s = partie.etat() as never;
+  const s = partie.etat();
   const f = fenetreDuJeu(s);
-  if (!f) return false;
+  if (!f || f.cle === 'marchand') return false;
   const suite = f.drive?.length ? f.drive : f.gestes.filter((g) => g.verbe === VERBE_DE_VALIDATION && !fermeturesDeLaFenetre(s, f).get(cleDuGeste(g)));
-  if (!suite.length) return false;
-  for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));
-  return true;
+  if (suite.length) {
+    for (const g of suite) recevoir(partie.envoyer(intentionDuGeste(g)));
+    return true;
+  }
+  const choix = choixDuRoguelite(f, s);
+  if (choix) recevoir(partie.envoyer(choix));
+  return !!choix;
 }

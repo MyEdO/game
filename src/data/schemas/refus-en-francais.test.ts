@@ -3,10 +3,8 @@
  * ce que l'auteur lit quand le Compendium ou l'éditeur rejettent sa saisie. La carte d'erreurs FR de
  * zod est posée UNE fois (`src/lib/zodEnFrancais.ts`).
  *
- * Trois volets, chacun sur le chemin RÉEL de son cas :
+ * Deux volets, chacun sur le chemin RÉEL de son cas :
  *  - la porte par FICHIER (`validateDataset`) — le refus que le Compendium rend au save ;
- *  - la porte de la modale « Avancé » de l'éditeur (`lireBlocsAvances`, `src/data/schemas/blocsAvances.ts`), qui
- *    ne passe PAS par le registre de documents ;
  *  - la GARDE DE CLASSE : tout fichier de PRODUCTION de `src/**` qui importe zod en VALEUR atteint la
  *    locale transitivement. Sans elle, un schéma futur bâti hors de la grammaire parlerait anglais
  *    sans qu'aucun banc ne bouge.
@@ -19,7 +17,6 @@ import { resolve } from 'node:path';
 import { clotureDImports, sourceALExecution, type Arc } from '../../../scripts/guards/lib/importGraph.mjs';
 import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { validateDataset } from './validate';
-import { lireBlocsAvances } from './blocsAvances';
 import weatherJson from '../weather.json';
 import { catalogueDuProcessus } from '../catalogueDuProcessus';
 
@@ -44,22 +41,7 @@ describe('les refus de schéma parlent français (#1588)', () => {
   });
 
   /**
-   * La modale « Avancé » colle un JSON de trois blocs de logique. Le cas MESURÉ à l'écran le
-   * 2026-09-21 (`{"dialogues": 42}`) : c'est le rapport de `lireBlocsAvances` que `saveAdvanced` pose dans
-   * `advError`, et rien d'autre ne transforme le texte entre là et le `role="alert"`.
-   */
-  it('porte de la modale « Avancé » — un bloc au MAUVAIS TYPE : refus français, au chemin', () => {
-    const porte = lireBlocsAvances({ dialogues: 42 }, catalogueDuProcessus());
-
-    expect(porte.ok, 'un bloc au mauvais type doit être refusé').toBe(false);
-    const dit = porte.ok ? '' : porte.rapport;
-
-    expect(dit).not.toMatch(ANGLAIS);
-    expect(dit).toBe('Blocs de logique — JSON invalide contre son schéma :\n  - dialogues: Entrée invalide : tableau attendu, nombre reçu');
-  });
-
-  /**
-   * GARDE DE CLASSE — la question n'est pas « ces deux cas parlent-ils français ? » mais « un schéma
+   * GARDE DE CLASSE — la question n'est pas « ce cas parle-t-il français ? » mais « un schéma
    * PEUT-IL naître hors de la locale ? ». Réponse mesurée sur le source À L'EXÉCUTION : un import que
    * la compilation efface ne porte aucun effet de module, il ne compte donc ni comme porteur de zod ni
    * comme atteinte (`sourceALExecution`, `scripts/guards/lib/importGraph.mjs`).

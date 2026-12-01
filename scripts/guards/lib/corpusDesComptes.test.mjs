@@ -1,0 +1,77 @@
+// Bancs de la PORTE DE PLAGE (`scripts/guards/lib/corpusDesComptes.mts`, #5386) sur un dépôt forgé : une plage qui
+// renomme se mesure sous le détecteur de chaque borne, par `comptes-plage.mts --index` comme la porte du commit.
+// Le détecteur forgé (`POINT_D_ENTREE`) rend ses comptes sur l'image où il tourne.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { envDeDepotForge, instanceDeDepot } from './depotGabarit.mjs'
+import { gitDe } from '../../test/gitDeBanc.mjs'
+
+const RACINE = fileURLToPath(new URL('../../..', import.meta.url))
+const POINT = 'scripts/guards/lib/corpusDesComptes.mts'
+/** Ce que l'image exige du détecteur hors de sa mesure : ses modules ESM, sa génération et sa déclaration des modules générés. */
+const SOCLE_DU_DETECTEUR = {
+  'package.json': '{ "type": "module" }\n',
+  'scripts/docs/build-all.mjs': 'export async function genererCode() { return 0 }\n',
+  'scripts/docs/lib/cibles-registres.mjs': 'export {}\n',
+}
+
+/** `comptes-plage.mts --index --base <base>` dans `racine` : la plage de la base à l'index. */
+function jugerLIndex(racine, base) {
+  const vu = spawnSync(process.execPath, [`${RACINE}node_modules/tsx/dist/cli.mjs`, `${RACINE}scripts/guards/comptes-plage.mts`, '--index', '--base', base], {
+    cwd: racine, env: envDeDepotForge(), input: 'refs #5386\n', encoding: 'utf8', maxBuffer: 1 << 26,
+  })
+  return { status: vu.status, texte: `${vu.stdout}${vu.stderr}` }
+}
+
+/** Un dépôt forgé de `fichiers`, la plage `renommer` posée dans l'index, jugée. */
+function jugerUnRenommage(fichiers, renommer) {
+  const { racine, sha } = instanceDeDepot({ fichiers: { ...SOCLE_DU_DETECTEUR, ...fichiers }, message: 'socle' })
+  try {
+    renommer(gitDe(racine), racine)
+    return jugerLIndex(racine, sha)
+  } finally { rmSync(racine, { recursive: true, force: true }) }
+}
+
+test('#5386 un dossier de Source/ RENUMÉROTÉ ne fait naître aucun site largeur-de-numero : aucun fichier n’est posé à l’ancien chemin, la clé du site se traduit', () => {
+  // Famille `largeur-de-numero` (`scripts/raw/check-source-format.mjs`, (8)) : tout préfixe a la largeur du plus grand du dossier.
+  const detecteur = [
+    "import { readdirSync } from 'node:fs'",
+    "const livre = 'Source/Livre'",
+    'const noms = readdirSync(livre)',
+    "const largeur = (n) => n.split(' - ')[0].length",
+    'const max = Math.max(...noms.map(largeur))',
+    "const sites = noms.filter((n) => largeur(n) !== max).map((n) => ({ famille: 'largeur-de-numero', fichier: `${livre}/${n}`, ref: 'hors largeur', nombre: 1, occurrence: 1 }))",
+    "process.stdout.write(JSON.stringify([['scripts/raw/source-format-stock.json', sites]]))",
+    '',
+  ].join('\n')
+  const verdict = jugerUnRenommage({
+    [POINT]: detecteur,
+    'Source/Livre/01 - Credits.md': '# Crédits\n\nLe texte du premier chapitre.\n',
+    'Source/Livre/02 - Introduction.md': '# Introduction\n\nLe texte du deuxième chapitre.\n',
+    'Source/Livre/3 - Suite.md': '# Suite\n\nLe texte du troisième chapitre, hors largeur.\n',
+  }, (git) => {
+    git('mv', 'Source/Livre/01 - Credits.md', 'Source/Livre/001 - Credits.md')
+    git('mv', 'Source/Livre/02 - Introduction.md', 'Source/Livre/002 - Introduction.md')
+    git('mv', 'Source/Livre/3 - Suite.md', 'Source/Livre/03 - Suite.md')
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})
+
+test('#5386 un module de src/ DÉPLACÉ qu’importe le détecteur se lit aux deux bornes : chaque paire se lie', () => {
+  const detecteurQuiLit = (chemin) => `import { N } from '../../../${chemin}'\nprocess.stdout.write(JSON.stringify(N === 1 ? [] : null))\n`
+  const verdict = jugerUnRenommage({
+    [POINT]: detecteurQuiLit('src/data/module.ts'),
+    'src/data/module.ts': 'export const N = 1\n',
+  }, (git, racine) => {
+    git('mv', 'src/data/module.ts', 'src/data/deplace.ts')
+    writeFileSync(join(racine, POINT), detecteurQuiLit('src/data/deplace.ts'))
+    git('add', POINT)
+  })
+  assert.equal(verdict.status, 0, verdict.texte)
+  assert.doesNotMatch(verdict.texte, /paire sautée/, verdict.texte)
+})

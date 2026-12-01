@@ -111,6 +111,14 @@ test('plage l.X-Y : vide seulement si TOUTE la plage est blanche', () => {
   })
 })
 
+test('liste l.X+Y ou l.X/Y : chaque ANCRE se juge seule, la boîte englobante ne couvre pas l’ancre blanche', () => {
+  for (const sep of ['+', '/']) {
+    withTempSrcDir('a.ts', `// liste LDB 6 l.1${sep}2 dont l'ancre 2 est blanche\n`, (dir) => {
+      assert.deepEqual(scanEmptyLineCodeRefs(dir).map((v) => [v.ref, v.lo, v.hi]), [['LDB 6 l.2', 2, 2]])
+    })
+  }
+})
+
 test('sitesDeCode : le site d’une réf du code est son fichier et sa réf, rien d’autre de la mesure', () => {
   const mesure = { fichier: 'src/a.ts', row: 3, ref: 'LDB 6 l.2', abbr: 'LDB', nn: '06', hi: 2, chapterFile: 'x.md' }
   assert.deepEqual(sitesDeCode([mesure]), [{ fichier: 'src/a.ts', ref: 'LDB 6 l.2' }])

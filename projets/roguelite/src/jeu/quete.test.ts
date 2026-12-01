@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { drapeauDuBoss, poserLesReglesDuRoguelite } from '../noyau';
 import {
   acheterUneProvision,
   agirDansLaSalle,
@@ -15,14 +15,14 @@ import {
   solderLeTutoriel,
   TAILLE_DU_GROUPE,
   voir,
-  type Etat,
+  type PartieDuRoguelite,
 } from './index';
 import { poserLaBourse } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-const quete = (e: Etat) => etapeEnCours(e)?.id ?? null;
-const groupe = (e: Etat) => e.roster.filter(disponible).slice(0, TAILLE_DU_GROUPE).map((h) => h.c.id);
+const quete = (e: PartieDuRoguelite) => etapeEnCours(e)?.id ?? null;
+const groupe = (e: PartieDuRoguelite) => e.roster.filter(disponible).slice(0, TAILLE_DU_GROUPE).map((h) => h.c.id);
 
 describe('la quête d’une partie neuve : le tutoriel, puis les routes jusqu’à l’Autel (#5129)', () => {
   it('le tutoriel mène du hameau à la première expédition, puis à la ruine relevée, et s’efface devant le premier maître', () => {
@@ -94,7 +94,7 @@ describe('la quête des routes (#5129)', () => {
     for (const d of ['reikwald', 'tertres', 'hardes', 'autel']) {
       suite.push(quete(e));
       if (d !== 'reikwald') { e.batiments.cartographe++; suite.push(quete(e)); }
-      e.bossVaincus.push(d);
+      e.etat.flags[drapeauDuBoss(d)] = true;
     }
     suite.push(quete(e));
     expect(suite).toEqual(['maitre-reikwald', 'ouvrir-tertres', 'maitre-tertres', 'ouvrir-hardes', 'maitre-hardes', 'ouvrir-autel', 'maitre-autel', null]);
@@ -108,7 +108,7 @@ describe('les noms des quêtes (#5129)', () => {
     passerLeTutoriel(e);
     expect(etapeEnCours(e)!.quete).toBe('Lisière du Reikwald');
     e.batiments.cartographe = 3;
-    e.bossVaincus.push('reikwald', 'tertres', 'hardes');
+    for (const d of ['reikwald', 'tertres', 'hardes']) e.etat.flags[drapeauDuBoss(d)] = true;
     expect(etapeEnCours(e)!.quete).toBe('Abattre l’Autel du Chaos');
   });
 });

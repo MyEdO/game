@@ -9,11 +9,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { sceneSchema } from './scene';
-import { lireBlocsAvances } from '../blocsAvances';
 import { mesureDuParse } from '../grammaire/ref';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 /** La première scène du paquet de test, à trois dialogues (dont un de marchand) et un marchand. */
 const HUB = {
@@ -40,7 +40,7 @@ type Choix = { next?: unknown; flow?: { etapes: Record<string, unknown>[] } };
 const RANG_ENTITE = HUB.entities.findIndex((e) => e.id === 'adversaire-de-test');
 
 const messages = (scene: unknown): string[] => {
-  const r = sceneSchema.safeParse(scene);
+  const r = parserSousCatalogue(sceneSchema, scene, catalogueDuProcessus());
   expect(r.success, 'la scène a parsé alors qu’elle devait être REFUSÉE').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
 };
@@ -95,14 +95,14 @@ const PORTEURS = [
 
 describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () => {
   it('le hub parse, et ses références sont des slots `local:nodes` / `local:dialogues` au parse de mesure', () => {
-    expect(sceneSchema.safeParse(HUB).success).toBe(true);
-    const reperes = mesureDuParse(sceneSchema, HUB).reperes;
+    expect(parserSousCatalogue(sceneSchema, HUB, catalogueDuProcessus()).success).toBe(true);
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(sceneSchema, HUB)).reperes;
     expect(reperes.filter((r) => r.type === 'local:nodes').length, 'trois `start` et un `next`').toBe(4);
     expect(reperes.filter((r) => r.type === 'local:dialogues').length, 'deux `dialogueId`').toBe(2);
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ avec, connue }) => {
-    expect(sceneSchema.safeParse(avec({ id: connue })).success).toBe(true);
+    expect(parserSousCatalogue(sceneSchema, avec({ id: connue }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, sa collection et son id nommés', ({ avec, chemin, catalogue, collection }) => {
@@ -112,7 +112,7 @@ describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () =>
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ avec, connue }) => {
-    expect(sceneSchema.safeParse(avec(connue)).success).toBe(false);
+    expect(parserSousCatalogue(sceneSchema, avec(connue), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(PORTEURS)('$porteur : l’id d’une portée ÉTRANGÈRE (autre dialogue, autre scène) est refusé', ({ avec, etrangere, catalogue }) => {
@@ -128,18 +128,9 @@ describe('#2968 L15 — dialogues et nœuds désignés par `ref(portee)`', () =>
       Object.assign(c.dialogues[0], { nodes: [...c.dialogues[0].nodes, { id: 'nœud-neuf', desc: 'Réplique.', choices: [] }] });
       Object.assign(c.dialogues[0].nodes[0].choices[0], { next: { id: 'nœud-neuf' } });
     });
-    expect(sceneSchema.safeParse(ajoute).success).toBe(true);
+    expect(parserSousCatalogue(sceneSchema, ajoute, catalogueDuProcessus()).success).toBe(true);
     const sansMarchand = { ...structuredClone(HUB), dialogues: HUB.dialogues.filter((d) => d.id !== 'dialogue-marchand') };
     expect(messages(sansMarchand).join(' ')).toContain('« dialogue-marchand » est absent du catalogue des dialogues de la scène');
-  });
-
-  it('la modale « Avancé » juge les nœuds de chaque dialogue collé, sans la scène', () => {
-    expect(lireBlocsAvances({ dialogues: structuredClone(HUB.dialogues) }, catalogueDuProcessus()).ok).toBe(true);
-    const casse = structuredClone(HUB.dialogues);
-    casse[0].start = { id: 'ailleurs' };
-    const lu = lireBlocsAvances({ dialogues: casse }, catalogueDuProcessus());
-    expect(lu.ok).toBe(false);
-    expect(lu.ok ? '' : lu.rapport).toContain('« ailleurs » est absent du catalogue des nœuds du dialogue');
   });
 
   it('un id local n’entre dans aucun espace de l’INDEX DES IDS', () => {

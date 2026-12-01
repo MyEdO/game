@@ -1,4 +1,4 @@
-/** LDB 46 l.16-20 ; LDB 47 l.21,33-34 ; LDB 10 */
+/** LDB 46 l.16-20 ; LDB 47 l.21/34 ; LDB 10 */
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import {

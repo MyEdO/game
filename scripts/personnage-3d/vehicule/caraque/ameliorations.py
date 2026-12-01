@@ -361,7 +361,7 @@ def bouteur(D, C):
 
 
 def proue_idole(D):
-    """Proue-idole de Stromfels : idole du Dieu Requin taillée dans le bois et peinte de rouge sombre (MDG p.97), posée
+    """Proue-idole de Stromfels : idole du Dieu Requin taillée dans le bois et peinte de rouge sombre (amélioration maison `proue-idole-de-stromfels` de `src/data/naval-traits.json`), posée
     comme une figure de proue sur l'étrave, sous le beaupré et au-dessus du bélier : corps dressé et penché vers l'avant,
     nageoires en bras rabattus, tête de requin à la gueule ouverte, caudale contre l'étrave."""
     mats = habillage.materiaux(D["MATERIAUX_DES_AMELIORATIONS"])
@@ -438,7 +438,7 @@ def fourquines(D):
 
 def propulsion(D):
     """Propulsion à vapeur : chaudière couchée sur ses berceaux au milieu du pont, deux cheminées cerclées (la Belle
-    Fregar, MDG p.157)."""
+    Fregar, MDG 16 l.427)."""
     mats = habillage.materiaux(D["MATERIAUX_DES_AMELIORATIONS"])
     m = Maille(list(mats.values()))
     N.fuseau(m, Vector((0, -1.4, 0.95)), Vector((0, 1.4, 0.95)), [(0, 0), (0, 0.6), (0.04, 0.85), (0.96, 0.85), (1, 0.6), (1, 0)], 12, "fer")

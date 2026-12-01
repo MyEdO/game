@@ -3,10 +3,12 @@
  * (`creerActionsDuNoyau`), le catalogue de la partie (`CatalogueDeLaPartie`), l'écriture de zustand suivie de la transition du jeu (`transitionDuJeu`) et du tick
  * automatique (`planifierLeTickAuto`), l'abonnement, le branchement (`brancherLeJeu`), les entrées de D8 et une
  * plateforme dont l'appel différé rend un jeton, signalé à `surProgramme` et rejoué par `reprendre`. La partie
- * (`partie.ts`) et le banc de test (`banc.testkit.ts`) le composent. Plusieurs peuvent être ouverts dans un contexte
- * JS, un seul branché (`branchement.ts`, #4862) : l'ouverture et `brancher` suspendent celui qui l'est, qui garde ses
- * singletons de module (RNG de combat, cadence, dés fixés, règles maison, registre des scènes, plateforme, écoutes) et
- * les repose à son propre `brancher`.
+ * (`partie.ts`) et le banc de test (`banc.testkit.ts`) le composent. Le catalogue de la partie est celui de ses entrées
+ * (`EntreesDeLaPartie.catalogue`), remplacé par `recomposer` ; tant qu'il est branché, le propriétaire en branche le
+ * lecteur au moteur (`brancherLeCatalogue`) et en signale les règles (`signalerLesRegles`). Plusieurs peuvent être
+ * ouverts dans un contexte JS, un seul branché (`branchement.ts`, #4862) : l'ouverture et `brancher` suspendent celui
+ * qui l'est, qui garde ses singletons de module (RNG de combat, cadence, dés fixés, registre des scènes, plateforme,
+ * écoutes) et les repose à son propre `brancher`.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
@@ -22,15 +24,15 @@ import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { planifierLeTickAuto } from './combatAuto';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
-import { loadRuleOverrides, memesRegles, ruleOverrides } from '../engine/policy';
+import { brancherLeCatalogue, signalerLesRegles, surchargesHorsPartie } from '../engine/policy';
 import { cadence, setCadence, type Cadence } from '../engine/cadence';
 import { desFixes, setDesFixes } from '../engine/fixedDie';
-import type { RNG } from '../engine/dice';
+import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { abonnerAuxDatasets, versionDeLaBibliotheque } from '../data/versionDataset';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
@@ -58,10 +60,9 @@ export interface ProprietaireDuJeu {
 
 /** Ce qu'un propriétaire suspendu garde des singletons de module qu'il pose hors du branchement. */
 interface Garde {
-  rng: RNG;
+  rng: RNGAGraine;
   cadence: Cadence;
   desFixes: boolean;
-  regles: Readonly<Record<string, unknown>>;
   scenes: Record<string, Scene>;
 }
 
@@ -86,6 +87,7 @@ export function ouvrirLeProprietaire(
     const prev = etat;
     if (Object.is(patch, prev)) return;
     etat = preparerLaPublication({ ...prev, ...patch });
+    if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.regles);
     for (const fn of abonnes) fn(etat, prev);
     const transition = transitionDuJeu(prev, etat);
     if (transition) ecrire(transition);
@@ -93,10 +95,17 @@ export function ouvrirLeProprietaire(
   };
   const set = ecrire as SetDesClesReservees;
   const actions = creerActionsDuNoyau(get, set);
-  loadRuleOverrides(entrees.reglesMaison);
-  let etat = preparerLaPublication({ ...etatInitial, ...patchDeLEquipement(etatInitial), ...actions, catalogue: catalogueDuProcessus() });
-  /** Ce dont le catalogue de la partie est composé : la version des documents et les règles maison. */
-  let composeSur = { bibliotheque: versionDeLaBibliotheque(), regles: ruleOverrides() };
+  let etat: JeuDuNoyau = { ...etatInitial, ...actions, catalogue: entrees.catalogue };
+  /** Branche au moteur le lecteur du catalogue de la partie et en signale les règles. */
+  const brancherSonCatalogue = (): void => {
+    brancherLeCatalogue(() => etat.catalogue);
+    signalerLesRegles(etat.catalogue.regles);
+  };
+  // L'équipement se projette sous les règles des entrées (`armuresRapides`).
+  brancherSonCatalogue();
+  etat = preparerLaPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
+  /** La version des documents de la bibliothèque sur laquelle le catalogue de la partie est composé. */
+  let composeSur = versionDeLaBibliotheque();
 
   const plateforme: Plateforme = {
     programmer: (suite, delai, apresDeplacement) => {
@@ -111,20 +120,23 @@ export function ouvrirLeProprietaire(
   /** Les écoutes posées tant que le propriétaire est branché, et leurs coupures quand elles le sont. */
   const ecoutes: (() => () => void)[] = [];
   let coupures: (() => void)[] = [];
-  /** Le fossile 5 (#5069) : le catalogue du processus, reposé au branchement et à chaque écriture au seam tant que le
-   *  propriétaire est branché, si la version des documents ou les règles maison diffèrent de `composeSur`. */
+  /** Le fossile 5 (#5069) : le catalogue recomposé sur la base vivante sous les règles de la partie, au branchement et à
+   *  chaque écriture au seam tant que le propriétaire est branché, si la version des documents diffère de `composeSur`. */
   const reposerLeCatalogue = (): void => {
     const bibliotheque = versionDeLaBibliotheque();
-    const regles = ruleOverrides();
-    if (bibliotheque === composeSur.bibliotheque && memesRegles(regles, composeSur.regles)) return;
-    composeSur = { bibliotheque, regles };
-    const catalogue = catalogueDuProcessus();
-    if (catalogue !== etat.catalogue) ecrire({ catalogue });
+    if (bibliotheque === composeSur) return;
+    composeSur = bibliotheque;
+    ecrire({ catalogue: composer(BIBLIOTHEQUE, { regles: etat.catalogue.regles }) });
   };
   ecoutes.push(() => abonnerAuxDatasets(reposerLeCatalogue));
   const couper = (): void => {
     for (const c of coupures) c();
     coupures = [];
+  };
+  /** Retire du moteur le lecteur du catalogue de la partie et signale les règles posées hors partie. */
+  const debrancherSonCatalogue = (): void => {
+    brancherLeCatalogue(null);
+    signalerLesRegles(surchargesHorsPartie());
   };
   /** Ce que le propriétaire a gardé à sa suspension ; `null` tant qu'il est branché. */
   let garde: Garde | null = null;
@@ -132,7 +144,8 @@ export function ouvrirLeProprietaire(
     get,
     set,
     suspendre: () => {
-      garde = { rng: battleRng(), cadence: cadence(), desFixes: desFixes(), regles: ruleOverrides(), scenes: retirerLeRegistre() };
+      garde = { rng: battleRng(), cadence: cadence(), desFixes: desFixes(), scenes: retirerLeRegistre() };
+      debrancherSonCatalogue();
       retirerLaPlateforme();
       couper();
     },
@@ -141,6 +154,7 @@ export function ouvrirLeProprietaire(
     poserLaPlateforme(plateforme);
     coupures = ecoutes.map((e) => e());
     brancherLeJeu(branchement, tablesDuJeu());
+    brancherSonCatalogue();
     reposerLeCatalogue();
   };
   seedBattleRng(entrees.graine);
@@ -172,7 +186,6 @@ export function ouvrirLeProprietaire(
       const g = garde;
       suspendreLeJeuBranche();
       garde = null;
-      loadRuleOverrides(g.regles);
       poserBattleRng(g.rng);
       setCadence(g.cadence);
       setDesFixes(g.desFixes);
@@ -185,6 +198,7 @@ export function ouvrirLeProprietaire(
     },
     fermer: () => {
       if (jeuBranche() === branchement) {
+        debrancherSonCatalogue();
         retirerLaPlateforme();
         debrancherLeJeu();
         couper();

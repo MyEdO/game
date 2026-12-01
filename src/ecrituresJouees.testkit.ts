@@ -256,6 +256,9 @@ const ENROLE = { fiche: 'sergent-du-guet', branches: ['valeur/appearance/ajouter
  *  son inspecteur pressés avant son jeu : la zone d'effet barre le passage (`zone/barrier`). */
 const ZONES = [['effect', 2, 3, ['zone/barrier']], ['trigger', 0, 1, []]] as const;
 
+/** La case du point d'entrée posé avant l'inspecteur de la rencontre, que son adversaire ancre (#5252). */
+const ANCRE = { x: 1, y: 8 } as const;
+
 /** Le dialogue que la zone Logique ajoute, renommé (`renommer`) après chacun de ses éléments (`identifierChaque`). */
 const DIALOGUE_RENOMME = 'dialogue-joue';
 
@@ -353,7 +356,8 @@ function tracerLaZoneJouable(s: SessionDEdition, out: EcritureJouee[]): void {
 /** Les écritures jouées sur l'inspecteur d'une scène neuve du projet de test sans sélection, puis sur une zone d'effet neuve qui barre le passage, un déclencheur neuf (`ZONES`), la zone jouable tracée (`tracerLaZoneJouable`) et un personnage de chacune des `FICHES` d'une
  *  scène neuve du projet de test, le manifeste du `Source/` servi, chacun posé à son outil (Zone,
  *  Personnage), un dialogue que la zone Logique y ajoute, dont l'adresse de prose d'un nœud se compose, une réponse ajoutée à chaque nœud (`REPONSE_AJOUTEE`), puis chacun de ses nœuds et de leurs réponses renommé (`identifierChaque`), une rencontre que la zone Logique y ajoute, où un
- *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), le second fait monture et chevauché
+ *  personnage d'`ENROLE` et un de la première des `FICHES` s'enrôlent (`enroler`), joués à son inspecteur après un point
+ *  d'entrée posé (`ANCRE`), que son adversaire ancre, le second fait monture et chevauché
  *  par le premier (`MONTURE`, `CHEVAUCHEE`), puis chacun de ses objectifs de victoire (`VICTOIRE`), et un navire que
  *  l'outil navire y pose (`NAVIRE_NEUF`) ; puis sur un
  *  personnage de la
@@ -390,7 +394,7 @@ export function ecrituresJouees(): EcritureJouee[] {
   const rencontre = selectionne(s);
   s = jouerLInspecteur(enroler(s, rencontre, ENROLE.fiche, 5 + FICHES.length, 5), out, ENROLE.branches);
   s = enroler(s, rencontre, FICHES[0][0], 6 + FICHES.length, 5);
-  s = jouerLInspecteur(presser(s, `logique/rencontre/${rencontre}`), out);
+  s = jouerLInspecteur(presser(presser(cliquer(presser(s, 'outil/entry'), ANCRE.x, ANCRE.y), 'outil/select'), `logique/rencontre/${rencontre}`), out);
   jouerLInspecteur(jouer(s, gesteDuChoix(s, MONTURE, (v) => v === true)), out, [CHEVAUCHEE]);
   jouerLesVariantes(s, VICTOIRE, out);
   const navire = poserUnNavire(s, NAVIRE_NEUF.x, NAVIRE_NEUF.y, out);
@@ -478,6 +482,7 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
     ['designerHeros', ['etat']],
     ['startMassBattle', ['battle/sceneEncounters']],
     ['startDialogue', ['dialogue/id', 'speakerId']],
+    ['castSpell', ['casterId', 'targetId']],
     ['revealClue', ['indiceId', 'stade']],
     ['discreditClue', ['indiceId']],
     ['startPursuit', ['encounter']],

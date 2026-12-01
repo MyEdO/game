@@ -76,7 +76,7 @@ describe('maison sans source — collections nominatives', () => {
       'lightTones', 'materials', 'merchantFamilies', 'merchants', 'names', 'planDeBestiaire',
       'primitives.manifest', 'progression-schemas.derived', 'props',
       'raceAppearance', 'raw.manifest', 'rendus',
-      'semences-de-scene', 'speciesRace', 'structureAppearance',
+      'semences-de-scene', 'structureAppearance',
       'systemes.manifest', 'terrains',
     ]);
 

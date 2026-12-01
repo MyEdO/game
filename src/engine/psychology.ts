@@ -6,7 +6,8 @@
  */
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
-import { lecturesDuProcessus, type Id, type RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
+import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
 import { RNG } from './dice';
@@ -185,9 +186,9 @@ export function agressifEnvers(
     || !!source.attackedThisRound?.includes(cible.id);
 }
 
-/** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille (LDB 85
- *  l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) » LDB 85
- *  l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
+/** Source de Peur/Terreur que la source `s` représente pour `self` — TROIS portes distinctes : la Taille
+ *  (LDB 85 l.381-383), l'Indice inspiré au statbloc (`causesPeur`/`causesTerreur`, Trait « Peur (Indice) »
+ *  LDB 85 l.264-266 : « engendre de la Peur surnaturelle chez les autres créatures »), et le Trait psy CIBLÉ de
  *  `self` déclaré `targetCauses` (Phobie, LDB 21 l.87). Elles DIFFÈRENT : le Trait de statbloc ne connaît ni
  *  camp ni condition, la Taille passe par `agressifEnvers`, la Phobie vit sur l'OBSERVATEUR et matche le
  *  Groupe de `s`. Terreur prime ; sinon le plus haut Indice. Pur.

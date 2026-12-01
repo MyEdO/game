@@ -71,6 +71,8 @@
     "type": "books",
     "label": "Archives de l'Empire Vol. III",
     "abbr": "ADE3",
+    "dir": "Source/Archives of the Empire - Volume III",
+    "pdf": "Archives of the Empire - Volume III.pdf",
     "language": "VO",
     "folder": "Cadre de campagne"
   },
@@ -127,6 +129,8 @@
     "type": "books",
     "label": "Lustria",
     "abbr": "Lustria",
+    "dir": "Source/Lustria",
+    "pdf": "Lustria.pdf",
     "language": "VO",
     "folder": "Cadre de campagne"
   },
@@ -159,6 +163,8 @@
     "type": "books",
     "label": "Deft Steps, Light Fingers",
     "abbr": "DSLF",
+    "dir": "Source/Deft Steps Light Fingers",
+    "pdf": "Deft Steps Light Fingers.pdf",
     "language": "VO",
     "folder": "Cadre de campagne"
   },

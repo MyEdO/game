@@ -405,7 +405,7 @@ export function resolveCritique(
   // portent leur `kind` → on instancie à la localisation du coup.
   const traumas = traumaRefs.map((id) =>
     traumaById(id, { be, d10: traumaFicheById(id).kind === 'fracture' ? d10(rng) : undefined }, location));
-  // LDB 18 l.124,171,180,237 ; AA 07 l.129,171,180.
+  // LDB 18 l.124/171/180/237 ; AA 07 l.129/171/180.
   if (!entry.lethal && entry.amputation) {
     const { flow, timing } = entry.amputation;
     const amputation = situerAmputation(flow, enjeu, location);

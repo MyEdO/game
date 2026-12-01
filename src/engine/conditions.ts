@@ -23,8 +23,8 @@ import { indexParId } from '../data/versionDataset';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { acteDeDeverrouillageSchema, type GatingDeStatut } from '../data/schemas/grammaire/valeurs';
 import { t } from '../i18n';
-import { absorberDans, constaterDans, emettreDans, type Applique, type FaitDEtat } from './faits';
-import { campOf } from './relations';
+import { type Applique, type FaitDEtat, entreeDeFait } from './faits';
+import { campOf, estUnHeros } from './relations';
 import { rule } from './policy';
 import { groupAdvantage } from './advantagePool';
 import { bonus, effectiveChar, effectPool, retenirParPool, blessuresReconciliees } from './characteristics';
@@ -312,18 +312,18 @@ export function aUnVerrouLevePar(c: Combatant, act: import('./types').ConditionU
  *  « ne peut être retiré QUE par [acte] » ⇒ l'acte est ce qui le soigne). SOURCE UNIQUE appelée à chaque point
  *  de soin (`receiveMedicalAid`/soin magique → medicalAid/magic ; fin de Chirurgie → surgery). Pur ; renvoie le journal. */
 export function releaseConditionLocks(c: Combatant, act: import('./types').ConditionUnlock): Applique {
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   for (const inst of [...c.conditions]) {
     const acte = acteQuiLeve(inst);
     if (acte == null || !actLifts(acte, act)) continue;
     delete inst.unlockBy; // le verrou tombe → removeCondition n'est plus inerte
     delete inst.finDeRencontre;
     const avant = inst.value;
-    const consequences: Applique = { lignes: [], faits: [] };
+    const consequences: Applique = [];
     removeCondition(c, inst.id, avant, consequences); // l'acte SOIGNE l'État (LDB 18 : retiré par cet acte)
     const apres = c.conditions.find((x) => x.id === inst.id)?.value ?? 0;
-    emettreDans(sortie, c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true });
-    absorberDans(sortie, consequences);
+    sortie.push(entreeDeFait(c, { genre: 'etat', cible: c.id, camp: campOf(c), id: inst.id, valeur: apres - avant, verrouLeve: true }));
+    sortie.push(...consequences);
   }
   return sortie;
 }
@@ -382,7 +382,7 @@ function sortirEtats(c: Combatant, ids: readonly string[], portesAvant: Readonly
     if (id === COND.hemorragique) delete c.handGates;
     for (const pose of posesDeSortie(id, portesAvant)) {
       if (!garde({ id: pose, value: 1 })) continue;
-      for (const f of faitsDesPoses(c, [pose], () => addCondition(c, pose))) emettreDans(a, c, f);
+      for (const f of faitsDesPoses(c, [pose], () => addCondition(c, pose))) a.push(entreeDeFait(c, f));
     }
   }
 }
@@ -496,8 +496,8 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * CIBLE : un multiset par id d'État. L'écart avec les pions DÉJÀ dérivés (`derivedFrom.stacks`) est
  * comblé par `addCondition` / `removeCondition` — jamais par une pose en aveugle.
  *
- * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB, LDB 16
- * l.94, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
+ * Ce que la réconciliation NE touche PAS : les pions NON marqués (un Inconscient de KO à 0 PB,
+ * LDB 16 l.113, coexiste avec celui d'une Fièvre (Grave), LDB 20 l.170 — la fièvre qui redescend n'emporte que
  * le sien). Un pion VERROUILLÉ (LDB 18) ne lui résiste PAS : le verrou arrête les retraits natifs, pas
  * la source qui l'a posé (#1695).
  *
@@ -505,7 +505,7 @@ const reconciliationEnCours = new WeakSet<Combatant>();
  * Mute `c`, renvoie le journal et ses faits.
  */
 export function syncDerivedConditions(c: Combatant): Applique {
-  if (reconciliationEnCours.has(c)) return { lignes: [], faits: [] };
+  if (reconciliationEnCours.has(c)) return [];
   reconciliationEnCours.add(c);
   try {
     return reconcilierEtatsDerives(c);
@@ -525,7 +525,7 @@ function reconcilierEtatsDerives(c: Combatant): Applique {
     if (e) { e.stacks += n; e.rounds = e.rounds == null || r == null ? null : Math.max(e.rounds, r); }
     else cible.set(m.op.id.id, { stacks: n, ...(m.src ? { src: m.src } : {}), rounds: r });
   }
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   // `?? []` : un porteur FORGÉ (coque de navire, sonde de test) peut n'avoir aucune liste d'États — la
   // réconciliation reste inerte sur lui, elle ne lève pas.
   const portees = c.conditions ?? [];
@@ -556,15 +556,15 @@ function reconcilierEtatsDerives(c: Combatant): Applique {
       poserEtat(c, id, cibleN - porteN, { derivedFrom: { stacks: cibleN, ...(src ? { src } : {}) } });
       // #4948
       const r = voulu?.rounds;
-      emettreDans(sortie, c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) });
+      sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN, ...(r != null ? { duree: { rounds: r } } : {}) }));
       continue;
     }
-    const consequences: Applique = { lignes: [], faits: [] };
+    const consequences: Applique = [];
     retireEtat(c, id, porteN - cibleN, true, consequences); // la réconciliation EST la source du pion marqué : rien ne l'arrête
     const apres = c.conditions.find((x) => x.id === id);
     if (apres) apres.derivedFrom = cibleN > 0 ? { stacks: cibleN, ...(src ? { src } : {}) } : undefined;
-    emettreDans(sortie, c, { ...fait, valeur: cibleN - porteN });
-    absorberDans(sortie, consequences);
+    sortie.push(entreeDeFait(c, { ...fait, valeur: cibleN - porteN }));
+    sortie.push(...consequences);
   }
   return sortie;
 }
@@ -941,12 +941,17 @@ export function endOfRound(c: Combatant, rng: RNG, idNeuf: FabriqueDId, resolveT
     // il ne se reconstruit pas.
     applyOps(c, e.opsPerRound, {
       label: e.label, rng, idNeuf, resolveTrapping, source: e.source, sourceSpellId: e.sourceSpellId, effectId: e.effectId,
-    }).lignes.forEach((l) => log.push(l));
+    }).forEach((l) => log.push(l));
   }
   // Décrément des durées (effets/États de sort/contrecoups) — SOURCE UNIQUE extraite, même emplacement
   // qu'avant (fin d'`endOfRound`, après les ops récurrentes). RNG-free.
   log.push(...tickDurations(c));
   return log;
+}
+
+/** L'effet actif de `c` d'id `effectId`. */
+export function effetActif(c: Pick<Combatant, 'activeEffects'>, effectId: string): ActiveEffect | undefined {
+  return c.activeEffects?.find((e) => e.effectId === effectId);
 }
 
 /** Retire d'un combattant les ActiveEffect satisfaisant `pred`, en RÉVERSANT proprement leurs octrois
@@ -970,7 +975,7 @@ export function removeActiveEffects(c: Combatant, pred: (e: ActiveEffect) => boo
   // États PORTÉS par l'effet (#1695) : ils partent au MÊME geste. IDEMPOTENTE. La réconciliation est
   // INCONDITIONNELLE — un `log?.push(...sync())` l'aurait court-circuitée chez tout appelant sans journal.
   const portes = syncDerivedConditions(c);
-  if (recueil) absorberDans(recueil, portes);
+  if (recueil) recueil.push(...portes);
   c.wounds = blessuresReconciliees(c);
   return removed;
 }
@@ -1032,9 +1037,9 @@ export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente,
     }
     return [ligneDeTexte(t('cond.effectExtended', { name: nomDe(c), label: offre.label }))];
   }
-  const porte: Applique = { lignes: [], faits: [] }; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
+  const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
   const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte);
-  return [...removed.map((x) => ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: x.label }))), ...porte.lignes];
+  return [...removed.map((x) => ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: x.label }))), ...porte];
 }
 
 /**
@@ -1060,19 +1065,19 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
     for (const e of c.activeEffects) {
       if (e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension && spellDurationPlusSource(e)) e.awaitingExtension = true;
     }
-    const porte: Applique = { lignes: [], faits: [] }; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
+    const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte);
     for (const e of expired) log.push(ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: e.label })));
-    log.push(...porte.lignes);
+    log.push(...porte);
   }
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
   if (c.conditions.some((x) => x.roundsLeft != null)) {
     for (const x of c.conditions) if (x.roundsLeft != null) x.roundsLeft -= 1;
     const echu = (x: ConditionInstance) => x.roundsLeft != null && x.roundsLeft <= 0;
     for (const x of c.conditions.filter(echu)) log.push(ligneDeTexte(t('cond.spellCondExpire', { name: nomDe(c), cond: conditionLabel(x.id) })));
-    const sortie: Applique = { lignes: [], faits: [] };
+    const sortie: Applique = [];
     purgerEtats(c, echu, sortie);
-    log.push(...sortie.lignes);
+    log.push(...sortie);
   }
   // Contrecoups d'incantation à durée en Rounds (tables d'Imparfaites/Colère, LDB 46/40).
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
@@ -1084,7 +1089,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de
   // Détermination de LDB 20 l.170 se referme ici, et l'État repart. Point d'appel de la frontière de
   // Round (`endOfRound` chaîne ici) ET de toute expiration en Rounds — jamais une copie de la logique.
-  log.push(...syncDerivedConditions(c).lignes);
+  log.push(...syncDerivedConditions(c));
   return log;
 }
 
@@ -1119,9 +1124,9 @@ export function bleedDeathRoll(c: Combatant, rng: RNG): { died: boolean; log: En
   if (!eligible) return { died: false, log: [] };
   const r = d100(rng);
   if (isDoubleRoll(r)) {
-    const sortie: Applique = { lignes: [ligneDeTexte(t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))], faits: [] }; // le double prime sur la mort
+    const sortie: Applique = [ligneDeTexte(t('cond.coagulate', { name: nomDe(c), roll: r === 100 ? '00' : r }))]; // le double prime sur la mort
     removeCondition(c, COND.hemorragique, 1, sortie);
-    return { died: false, log: sortie.lignes };
+    return { died: false, log: sortie };
   }
   if (r <= 10 * n) return { died: true, log: [ligneDeTexte(t('cond.bleedDeath', { name: nomDe(c), roll: r, threshold: 10 * n }))] };
   return { died: false, log: [ligneDeTexte(t('cond.bleedSurvive', { name: nomDe(c), roll: r, threshold: 10 * n }))] };
@@ -1133,7 +1138,7 @@ export function bleedDeathRoll(c: Combatant, rng: RNG): { died: boolean; log: En
  *  inanimé : AA 10 l.114, MDG 13 l.656, MSRC 07 l.74, EDOC 07 l.334. SOURCE UNIQUE (consommée par
  *  `isOutOfAction`, `endState` et la résolution de Blessure critique). */
 export function usesSuddenDeath(c: Combatant): boolean {
-  if (c.kind === 'heros') return false; // LDB 18 l.46 ; AA 07 l.67
+  if (estUnHeros(c) || campOf(c) === 'groupe') return false; // LDB 18 l.46 (PJ ; adversaires) ; AA 07 l.67
   if (isInanimate(c)) return false;
   const mode = rule('combat-mort-subite');
   if (mode === 'off') return false;
@@ -1205,7 +1210,7 @@ export function applyZeroWounds(c: Combatant, a: Applique): void {
     if (c.wounds.current <= 0 && !hasCondition(c, COND.aTerre)) addCondition(c, COND.aTerre);
     if (c.wounds.current <= 0 && stacks(c, COND.hemorragique) > 0 && rule('combat-aa-blessures') !== 'aa') poserInconscientDeSaignement(c);
   });
-  for (const f of faits) emettreDans(a, c, f);
+  for (const f of faits) a.push(entreeDeFait(c, f));
 }
 
 /** Les faits d'État que `poser` a produits sur `c`, pour les États `ids` : la variation de leurs pions, sans ligne. */
@@ -1248,7 +1253,7 @@ export function loseWounds(c: Combatant, amount: number, a: Applique): number {
   const avantage = c.advantage ?? 0;
   if (!groupAdvantage()) {
     c.advantage = 0; // LDB 14 l.219
-    if (avantage > 0) constaterDans(a, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 });
+    if (avantage > 0) a.push(entreeDeFait(c, { genre: 'avantage', cible: c.id, camp: campOf(c), valeur: -avantage, total: 0 }));
   }
   if (c.wounds.current <= 0 && !c.dead) applyZeroWounds(c, a);
   return perdues;

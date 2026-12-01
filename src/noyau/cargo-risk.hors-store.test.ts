@@ -17,6 +17,7 @@ import { vehicleCombatant } from '../engine/vehicle';
 import { findCreatureById, findVehicleById } from '../data';
 import { COMPETENCE_DU_MODE } from '../engine/propulsion';
 import { voileSansProfil } from '../engine/seaNavigation';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -125,7 +126,7 @@ describe('Voie d’eau — la coque percée/heurtée gâte 1d10 Enc (#327 D)', (
     const removed = 100 - cargoTotalEnc(get().vessel!.cargo!);
     expect(removed).toBeGreaterThanOrEqual(1);
     expect(removed).toBeLessThanOrEqual(10);
-    expect(lines.map((e) => e.texte).join(' ')).toContain('voie d\'eau');
+    expect(lines.map((e) => texteDe(e)).join(' ')).toContain('voie d\'eau');
   });
 
   it('cale vide : rien à gâter, aucune ligne', () => {
@@ -250,6 +251,6 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
     get().jetValider('cascade');
     expect(get().battle).toBeNull();
-    expect(get().journal.map((e) => e.texte).join(' ')).toContain('aucune donnée d’abordage');
+    expect(get().journal.map((e) => texteDe(e)).join(' ')).toContain('aucune donnée d’abordage');
   });
 });

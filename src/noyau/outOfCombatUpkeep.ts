@@ -2,7 +2,12 @@
 import type { Combatant } from '../engine/types';
 import type { TriggeredEffect } from '../engine/flowCore';
 import { flowHasTest, spellOps } from '../engine/flowCore';
-import { endOfRound, bleedDeathRoll, tickDeath } from '../engine/conditions';
+import {
+  endOfRound,
+  bleedDeathRoll,
+  tickDeath,
+  inDeathCondition,
+} from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { t } from '../i18n';
 import { battleRng } from './battleRng';
@@ -11,6 +16,9 @@ import { touchActors } from './combatOrParty';
 import { comptePorteursDeSuite, confierLaSuite, drainPendingLog, MAIN_RENDUE, type SignalDeSuite } from './combatEffects';
 import { applyTriggeredEffects, sourcesDEtats } from './triggeredEffects';
 import { actorIn } from './monde/combatants';
+import { ficheGardee, fichesGardees } from './monde/sceneNpc';
+import { hebergerLePnjGarde } from './combatPlacement';
+import { libererLesPnjsHeberges } from './cascade';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Get, Set } from './flowTypes';
 import { nomDe } from '../engine/nom';
@@ -27,9 +35,15 @@ interface EntretienDuPorteur {
   effetsRestants?: EffetDEtatEnFinDeRound[];
 }
 
+/** Un porteur des Rounds écoulés : un héros du groupe, ou la fiche gardée d'un PNJ sous sa scène (`sceneId`). */
+interface PorteurDesRounds {
+  id: string;
+  sceneId?: string;
+}
+
 export interface RepriseEntretienDesRounds {
   rounds: number;
-  porteurs: string[];
+  porteurs: PorteurDesRounds[];
   index: number;
   roundActif: boolean;
   entretien?: EntretienDuPorteur;
@@ -44,29 +58,42 @@ function infligeDesDegats({ effet }: EffetDEtatEnFinDeRound): boolean {
   return spellOps(effet.flow, 'target').some((op) => op.op === 'wounds');
 }
 
-function faitPasserUnRound(c: Combatant): boolean {
-  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && (e.opsPerRound != null || e.duration.scale === 'rounds'))
+/** `c` porte-t-il une durée en Rounds que `tickDurations` décompte ? */
+function porteUneDureeEnRounds(c: Combatant): boolean {
+  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && e.duration.scale === 'rounds')
     || c.conditions.some((x) => x.roundsLeft != null)
     || (c.castPenalties ?? []).some((p) => p.roundsLeft != null);
+}
+
+function faitPasserUnRound(c: Combatant): boolean {
+  return (c.activeEffects ?? []).some((e) => !e.awaitingExtension && e.opsPerRound != null) || porteUneDureeEnRounds(c);
 }
 
 function direLEntretien(get: Get, set: Set, c: Combatant, lignes: readonly EntreeDuJournal[]): void {
   journaliser(get, set, [...lignes, ...drainPendingLog(get, set).map((event) => event.entree)], 'etat', { actorId: c.id });
 }
 
-/** LDB 16 l.105 ; LDB 18 l.15 */
+/** LDB 16 l.105 ; LDB 18 l.15, l.34 */
 function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
-  if (!died) return [...log, ...tickDeath(c)];
+  const lignes = died ? log : [...log, ...tickDeath(c)];
+  if (!died && !inDeathCondition(c)) return lignes;
   const nom = fateSaveOrDie(c) ? 'upkeep.fateSaved' : 'upkeep.succumb';
-  return [...log, ligneDeTexte(t(nom, { name: nomDe(c) }))];
+  return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 
-/** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe. */
+/** Les Rounds que `minutes` font passer hors combat, joués par l'entretien du groupe puis des fiches gardées des PNJ de
+ *  scène (`fichesGardees`), où que soit leur scène. #5350 */
 export function jouerLEntretienDesRoundsEcoules(get: Get, set: Set, minutes: number): SignalDeSuite {
   const rounds = Math.floor(minutes / TIME_COST.combatRound);
   if (get().battle || rounds <= 0) return undefined;
-  return reprendreEntretienDesRounds(get, set, { rounds, porteurs: get().party.map((c) => c.id), index: 0, roundActif: false });
+  const porteurs = [...get().party.map((c) => ({ id: c.id })), ...fichesGardees(get()).map((g) => ({ id: g.fiche.id, sceneId: g.sceneId }))];
+  return reprendreEntretienDesRounds(get, set, { rounds, porteurs, index: 0, roundActif: false });
+}
+
+/** Le porteur `p` : le héros en jeu (`actorIn`), ou la fiche gardée du PNJ (`ficheGardee`), lue sans copie. */
+function porteurDesRounds(get: Get, p: PorteurDesRounds): Readonly<Combatant> | undefined {
+  return p.sceneId === undefined ? actorIn(get(), p.id) : ficheGardee(get(), p.sceneId, p.id);
 }
 
 /** Les étapes reprennent après la dernière conséquence jouée, avec le lot d'effets du porteur déjà entamé. */
@@ -75,14 +102,20 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
   let { rounds, index, roundActif, entretien } = reprise;
   while (rounds > 0) {
     for (; index < porteurs.length; index++, entretien = undefined) {
-      const c = actorIn(get(), porteurs[index]);
-      if (!c || c.dead) continue;
+      const p = porteurs[index];
+      const lu = porteurDesRounds(get, p);
+      if (!lu || lu.dead) continue;
+      const neuf = !entretien;
       if (!entretien) {
-        const effets = effetsDEtatEnFinDeRound(get, c);
-        const avecAgonie = c.wounds.current <= 0 || effets.some(infligeDesDegats);
+        const effets = effetsDEtatEnFinDeRound(get, lu);
+        const avecAgonie = lu.wounds.current <= 0 || effets.some(infligeDesDegats);
         const aUnTest = effets.some(({ effet }) => flowHasTest(effet.flow));
-        if (!avecAgonie && !aUnTest && !faitPasserUnRound(c)) continue;
+        if (!avecAgonie && !aUnTest && !faitPasserUnRound(lu)) continue;
         entretien = { avecAgonie };
+      }
+      // Le PNJ qui vit ce Round entre parmi les acteurs en jeu, comme un héros. #5350
+      const c = p.sceneId === undefined ? lu as Combatant : hebergerLePnjGarde(get, set, p.sceneId, lu);
+      if (neuf) {
         roundActif = true;
         const avant = comptePorteursDeSuite(get());
         const { forgerUnId, campaignNarratif } = get();
@@ -116,5 +149,6 @@ export function reprendreEntretienDesRounds(get: Get, set: Set, reprise: Reprise
     index = 0;
     roundActif = false;
   }
+  libererLesPnjsHeberges(get, set);
   return undefined;
 }

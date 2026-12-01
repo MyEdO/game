@@ -16,10 +16,10 @@ import { EMPTY_FLOW } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
 import { aPorteeDe, cheminsDuGroupe, exploreMovePlan, exploreSeatPlan, type ExploreMovePlan } from './monde/exploreNav';
-import { ficheDEntite, nomDEntite } from './monde/sceneNpc';
+import { ficheExigeeDuPnjDeScene, nomDEntite } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import { entityBlockedAt } from './monde/sceneRules';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
+import { presetDuNarratif } from './monde/resolveursDuNarratif';
 import { enEmbuscade, entiteConnue } from './visionDuGroupe';
 import { TIME_COST } from '../engine/timeCost';
 import { refuserGeste } from './refusVisible';
@@ -172,7 +172,7 @@ export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string 
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
   }
   if (ent?.kind === 'personnage') {
-    if (aPorteeDe(s.partyPos, ent)) return { kind: 'dire', message: t('exploration.figurantMuet', { who: nomDe(ficheDEntite(ent, presetDe, objetDuNarratif(s.campaignNarratif))) }) };
+    if (aPorteeDe(s.partyPos, ent)) return { kind: 'dire', message: t('exploration.figurantMuet', { who: nomDe(ficheExigeeDuPnjDeScene(s, ent)) }) };
     return marcherOu(sansChemin);
   }
   // DÉCOR qui OCCUPE sa case (`entityBlockedAt`, la règle d'`isWalkable`) : on s'en approche, sinon on le dit. Un décor

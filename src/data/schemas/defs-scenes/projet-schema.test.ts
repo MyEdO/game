@@ -32,6 +32,13 @@ import { sitesDeLaPortee } from '../grammaire/collection-cle';
 import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
 import { SCENES_DU_PROJET } from './communs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { garanti } from '../../../lib/garanti';
+import { GENRE_DU_HEROS, PREFIXE_DU_PRETIRE } from '../../../lib/idDeHerosDuRoster';
+import { idDuGenre } from '../../../engine/fabriqueDId';
+import { catalogueDuBanc } from '../../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 type Jouet = Record<string, unknown>;
 
@@ -84,7 +91,7 @@ const fautes = (valeur: unknown, schema: typeof projetSchema | typeof narratifSc
  * MAISON, que le dépôt écrit et tient.
  */
 const fautesCodees = (valeur: unknown, schema: typeof projetSchema = projetSchema) => {
-  const res = schema.safeParse(valeur);
+  const res = parserSousCatalogue(schema, valeur, catalogueDuProcessus());
   expect(res.success).toBe(false);
   return res.success ? [] : res.error.issues.map((i) => {
     const brut = i as unknown as Record<string, unknown>;
@@ -95,7 +102,7 @@ const fautesCodees = (valeur: unknown, schema: typeof projetSchema = projetSchem
 
 describe('apparence des objets de campagne', () => {
   type Surface = 'action' | 'op' | 'apparencesObjets';
-  const objet = objetDeCampagne({ id: 'hache-du-projet', label: 'Hache du projet', shape: { id: 'hache' }, formChoices: ['hache'] });
+  const objet = objetDeCampagne({ id: 'hache-du-projet', label: 'Hache du projet', shape: { id: 'hache' }, formChoices: ['hache'] }, CAT);
   /** Le coffre qui référence `apparence` par la `surface` donnée : action directe, op, ou apparence d'entité. */
   const coffre = (surface: Surface, apparence: string): Jouet => {
     const lieu = { id: 'coffre', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 1, y: 1 } };
@@ -109,19 +116,19 @@ describe('apparence des objets de campagne', () => {
     scenes: [sceneMinimale({ entities: [coffre(surface, apparence)] })],
   });
   it('le document juge la référence donnée avec ses propres objets', () => {
-    const result = projetSchema.safeParse(document('hache_naine'));
+    const result = parserSousCatalogue(projetSchema, document('hache_naine'), catalogueDuProcessus());
     expect(result.success, result.success ? '' : JSON.stringify(result.error.issues)).toBe(true);
   });
   it.each<Surface>(['op', 'apparencesObjets'])('%s emploie aussi les objets du document', (surface) => {
-    const result = projetSchema.safeParse(document('hache_naine', { surface }));
+    const result = parserSousCatalogue(projetSchema, document('hache_naine', { surface }), catalogueDuProcessus());
     expect(result.success, result.success ? '' : JSON.stringify(result.error.issues)).toBe(true);
-    expect(projetSchema.safeParse(document('cape', { surface })).success).toBe(false);
+    expect(parserSousCatalogue(projetSchema, document('cape', { surface }), catalogueDuProcessus()).success).toBe(false);
   });
   it('la forme du registre narratif compose la référence fermée du catalogue', () => {
     for (const shape of ['hache', { id: 'forme-inconnue' }]) {
-      expect(projetSchema.safeParse(document('hache_naine', { registre: { shape } })).success, JSON.stringify(shape)).toBe(false);
+      expect(parserSousCatalogue(projetSchema, document('hache_naine', { registre: { shape } }), catalogueDuProcessus()).success, JSON.stringify(shape)).toBe(false);
     }
-    expect(projetSchema.safeParse(document('hache_naine', { registre: { formChoices: ['forme-inconnue'] } })).success).toBe(false);
+    expect(parserSousCatalogue(projetSchema, document('hache_naine', { registre: { formChoices: ['forme-inconnue'] } }), catalogueDuProcessus()).success).toBe(false);
   });
   it('une apparence étrangère reste refusée et nomme les deux ids', () => {
     expect(fautes(document('cape')).join('\n')).toContain('hache-du-projet');
@@ -130,7 +137,7 @@ describe('apparence des objets de campagne', () => {
 });
 
 describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `narratif.objets`', () => {
-  const objet = objetDeCampagne();
+  const objet = objetDeCampagne({}, CAT);
   const DU_CATALOGUE = 'arme-simple';
   const CHEMIN_D_OP = 'scenes.0.entities.0.usable.actions.1.flow.effet.ops.0';
   /** Le projet qui référence `id` aux quatre positions : Effet et GameOp `giveTrapping`, clé `apparencesObjets` d'une
@@ -153,13 +160,13 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   ] as const;
   /** Les repères du parse de mesure vers `id`, aux quatre positions. */
   const reperesVers = (id: string) =>
-    mesureDuParse(projetSchema, document(id)).reperes
+    jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, document(id))).reperes
       .filter((r) => POSITIONS.some(([chemin]) => r.path.join('.') === chemin.replace('@', id)))
       .map((r) => [r.path.join('.'), r.type, r.parCle])
       .sort();
 
   it('un objet de la campagne : le projet parse, et chaque position rend un repère LOCAL (`parCle` pour les clés)', () => {
-    const r = projetSchema.safeParse(document(objet.id));
+    const r = parserSousCatalogue(projetSchema, document(objet.id), catalogueDuProcessus());
     expect(r.success, r.success ? '' : JSON.stringify(r.error.issues)).toBe(true);
     expect(reperesVers(objet.id)).toEqual(POSITIONS.map(([chemin, parCle]) => [chemin.replace('@', objet.id), 'local:narratif.objets', parCle]).sort());
   });
@@ -179,7 +186,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   it('une clé d’apparence par objet ni au catalogue ni dans la campagne est refusée au parse, à sa clé', () => {
     const doc = document(objet.id) as { scenes: { entities: { appearance?: { apparencesObjets: Record<string, unknown> } }[] }[] };
     doc.scenes[0].entities[1].appearance!.apparencesObjets = { 'objet-fantome': { id: 'epee' } };
-    const r = projetSchema.safeParse(doc);
+    const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
       'scenes.0.entities.1.appearance.apparencesObjets.objet-fantome :: « objet-fantome » est absent du catalogue des objets de la campagne (collection « narratif.objets » du document).',
     ]);
@@ -188,7 +195,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   it('un objet de la campagne donné avec une apparence qu’il n’admet pas : refusé avec le message d’apparence', () => {
     const doc = document(objet.id) as { scenes: { entities: { usable?: { actions: { flow: { effet: Record<string, unknown> } }[] } }[] }[] };
     doc.scenes[0].entities[0].usable!.actions[0].flow.effet.apparence = { id: 'cape' };
-    const r = projetSchema.safeParse(doc);
+    const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
       `scenes.0.entities.0.usable.actions.0.flow.effet.apparence.id :: L’objet « ${objet.id} » n’admet pas l’apparence « cape ».`,
@@ -205,7 +212,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     const [coffre, pnj] = doc.scenes[0].entities as [{ usable: { actions: { flow: Record<string, unknown> }[] } }, Record<string, unknown>];
     if ('effet' in malforme) coffre.usable.actions[0].flow.effet = malforme.effet;
     else pnj.appearance = malforme.appearance;
-    const r = projetSchema.safeParse(doc);
+    const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([attendue]);
   });
 
@@ -220,12 +227,12 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     const doc = document(objet.id) as { narratif: { objets: unknown[] }; scenes: { entities: { usable?: { actions: { flow: { effet: Record<string, unknown> } }[] } }[] }[] };
     doc.narratif.objets = [malforme];
     doc.scenes[0].entities[0].usable!.actions[0].flow.effet.apparence = { id: 'cape' };
-    const r = projetSchema.safeParse(doc);
+    const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect((r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).sort()).toEqual([...attendues].sort());
   });
 
   /** Les sites de `OBJETS_DU_PROJET` d'un projet, lus par `sitesDeLaPortee`, au format des repères. */
-  const sitesDe = (doc: unknown) => sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET).map((s) => [s.chemin.join('.'), s.parCle] as const).sort();
+  const sitesDe = (doc: unknown) => jugerSousCatalogue(catalogueDuProcessus(), () => sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET)).map((s) => [s.chemin.join('.'), s.parCle] as const).sort();
   const SITES_DE_L_OBJET = POSITIONS.map(([chemin, parCle]) => [chemin.replace('@', objet.id), parCle] as const).sort();
   type Doc = {
     narratif: { objets: Record<string, unknown>[]; etats: unknown[] };
@@ -234,13 +241,13 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
 
   it('`sitesDeLaPortee` rend, sur un projet valide, les repères locaux du parse de mesure : mêmes chemins, mêmes `parCle`', () => {
     const doc = document(objet.id);
-    const reperes = mesureDuParse(projetSchema, doc).reperes.filter((r) => r.type === 'local:narratif.objets').map((r) => [r.path.join('.'), r.parCle] as const).sort();
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.type === 'local:narratif.objets').map((r) => [r.path.join('.'), r.parCle] as const).sort();
     expect(sitesDe(doc)).toEqual(reperes);
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
   });
 
   const mesureDeLOp = (doc: unknown) => {
-    const { reperes, ops } = mesureDuParse(projetSchema, doc);
+    const { reperes, ops } = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc));
     return {
       reperes: reperes.map((r) => [r.path.join('.'), r.type, r.parCle] as const).filter(([chemin]) => chemin.startsWith(`${CHEMIN_D_OP}.`)).sort(),
       ops: ops.map((chemin) => chemin.join('.')),
@@ -278,7 +285,7 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
   ] as const)('projet fautif (%s) : `sitesDeLaPortee` rend les mêmes sites, sans parse', (_cas, fauter) => {
     const doc = structuredClone(document(objet.id)) as unknown as Doc;
     fauter(doc);
-    expect(projetSchema.safeParse(doc).success).toBe(false);
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(false);
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
   });
 
@@ -297,9 +304,9 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
     ['un id inconnu', 'objet-fantome'],
   ])('sous un objet de la campagne, l’ouvreur intérieur juge seul (%s) : aucun site, une faute, celle du catalogue', (_cas, vise) => {
     const doc = structuredClone(document(objet.id)) as unknown as Doc;
-    doc.narratif.objets = [{ ...objet, passive: [{ op: 'giveTrapping', objet: { id: vise } }] }, objetDeCampagne({ id: 'autre-objet' })];
+    doc.narratif.objets = [{ ...objet, passive: [{ op: 'giveTrapping', objet: { id: vise } }] }, objetDeCampagne({ id: 'autre-objet' }, CAT)];
     expect(sitesDe(doc)).toEqual(SITES_DE_L_OBJET);
-    const r = projetSchema.safeParse(doc);
+    const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} :: ${i.message}`)).toEqual([
       `narratif.objets.0.passive.0.objet.id :: « ${vise} » est absent du catalogue des objets (trappings.json).`,
     ]);
@@ -307,15 +314,15 @@ describe('portée des objets du projet (`OBJETS_DU_PROJET`) : catalogue ∪ `nar
 
   it('`sitesDeLaPortee` lit toute portée : les scènes du paquet de test sont ses repères locaux `scenes`', () => {
     const doc = versDisque(paquetDeTest);
-    const reperes = mesureDuParse(projetSchema, doc).reperes.filter((r) => r.type === 'local:scenes').map((r) => r.path.join('.')).sort();
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.type === 'local:scenes').map((r) => r.path.join('.')).sort();
     expect(reperes.length).toBeGreaterThan(0);
     expect(sitesDeLaPortee(projetSchema, doc, SCENES_DU_PROJET).map((s) => s.chemin.join('.')).sort()).toEqual(reperes);
   });
 });
 
 describe('références de campagne dans la scène, les dotations et les objets embarqués', () => {
-  const objet = objetDeCampagne();
-  const arme = objetDeCampagne({ id: 'arme-enchantee' });
+  const objet = objetDeCampagne({}, CAT);
+  const arme = objetDeCampagne({ id: 'arme-enchantee' }, CAT);
   const don = (id: string) => ({ op: 'giveTrapping', objet: { id: id } });
   const feuille = (effet: Jouet) => ({ kind: 'effet', effet });
   const ops = (...operations: Jouet[]) => ({ type: 'ops', ops: operations });
@@ -342,7 +349,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   ];
 
   const lire = (doc: unknown) =>
-    sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET).slice().sort((a, b) => a.chemin.join('.').localeCompare(b.chemin.join('.')));
+    jugerSousCatalogue(catalogueDuProcessus(), () => sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET)).slice().sort((a, b) => a.chemin.join('.').localeCompare(b.chemin.join('.')));
 
   it('les quatre références sont suivies au renommage et refusent un retrait, y compris la clé d’inventaire', () => {
     const edite = parseProject(document(objet.id));
@@ -362,7 +369,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     const service = document(objet.id);
     (service.narratif as { objets: Jouet[] }).objets[0] = { ...objet, service: true };
     for (const [id, doc] of [[fantome, document(fantome)], [objet.id, service]] as const) {
-      const r = projetSchema.safeParse(doc);
+      const r = parserSousCatalogue(projetSchema, doc, catalogueDuProcessus());
       expect(r.success).toBe(false);
       expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.')).sort()).toEqual(sites(id).map((s) => s.chemin.join('.')));
     }
@@ -371,7 +378,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   it('le Bestiaire et le preset mesurent la possession typée et la dotation directe dans leurs portées propres', () => {
     const monture = { type: 'creature', id: 'cheval-de-guerre-leger' };
     const fiche = { ...findCreatureById('humain')!, trappings: [monture, { id: 'arme-simple' }] };
-    const reperes = mesureDuParse(bestiaire, [fiche]).reperes.filter((r) => r.path.includes('trappings'));
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(bestiaire, [fiche])).reperes.filter((r) => r.path.includes('trappings'));
     expect(reperes.map((r) => r.type)).toEqual(['creature', 'trapping']);
 
     const prefixe = ['narratif', 'presetsPnj', 0, 'profil', 'trappings'] as const;
@@ -379,25 +386,25 @@ describe('références de campagne dans la scène, les dotations et les objets e
       narratif: { ...emptyNarratif(), objets: [objet], presetsPnj: [{ id: 'preset', base: { id: 'humain' }, profil: { trappings: [monture, dotation] } }] },
     });
     const doc = paquet({ id: objet.id });
-    expect(mesureDuParse(projetSchema, doc).reperes.filter((r) => r.path.includes('trappings')).map((r) => r.type))
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes.filter((r) => r.path.includes('trappings')).map((r) => r.type))
       .toEqual(['creature', 'local:narratif.objets']);
     const noeudsDeMonture = noeudsAuChemin(projetSchema, doc, [...prefixe, 0, 'id']);
     expect(noeudsDeMonture.map(declarationDeFeuilleDId).filter((d) => d !== undefined)).toEqual([{ type: 'creature' }]);
     const choixDeMonture = noeudsDeMonture.flatMap((n) => (choixDuNoeud(n) ?? []).map((c) => c.valeur));
     expect(choixDeMonture).toContain(monture.id);
     expect(choixDeMonture).not.toContain('arme-simple');
-    const r = projetSchema.safeParse(paquet({ id: 'possession-pendante' }));
+    const r = parserSousCatalogue(projetSchema, paquet({ id: 'possession-pendante' }), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([[...prefixe, 1, 'id']]);
     const armure = paquet({ id: objet.id, decritLeTraitArmure: true });
-    expect(projetSchema.safeParse(armure).success).toBe(false);
+    expect(parserSousCatalogue(projetSchema, armure, catalogueDuProcessus()).success).toBe(false);
     expect(sitesDeLaPortee(projetSchema, armure, OBJETS_DU_PROJET)).toEqual([]);
   });
 
   it('la même entrée dans le catalogue autonome refuse un don local dans son effet à la touche', () => {
     const local = { ...arme, onHitEffects: [touche(don(objet.id))] };
     const global = { ...arme, onHitEffects: [touche(don('arme-simple'))] };
-    expect(catalogueDesObjets.safeParse([global]).success).toBe(true);
-    const r = catalogueDesObjets.safeParse([local, objet]);
+    expect(parserSousCatalogue(catalogueDesObjets, [global], catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(catalogueDesObjets, [local, objet], catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => i.path)).toEqual([[0, 'onHitEffects', 0, 'flow', 'effet', 'ops', 0, 'objet', 'id']]);
   });
@@ -407,7 +414,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     ['passifDArme', [don(objet.id)]],
     ['onHitEffects', [touche({ op: 'augmentWeapon', passive: [don(objet.id)] })]],
   ] as const)('la référence dans %s garde le catalogue seul pour un canal passif', (champ, contenu) => {
-    const r = projetSchema.safeParse(projet({ narratif: { ...emptyNarratif(), objets: [objet, { ...arme, [champ]: contenu }] } }));
+    const r = parserSousCatalogue(projetSchema, projet({ narratif: { ...emptyNarratif(), objets: [objet, { ...arme, [champ]: contenu }] } }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => [i.path.slice(0, 4), i.message])).toEqual([
       [['narratif', 'objets', 1, champ], expect.stringContaining('est absent du catalogue des objets (trappings.json)')],
@@ -417,7 +424,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
   it('les flux d’un objet porté suivent le renommage et refusent le retrait dans le projet seul', () => {
     const porteuse = { ...arme, effects: [touche(don(objet.id))], consumable: feuille(ops(don(objet.id))) };
     const edite = parseProject(projet({ narratif: { ...emptyNarratif(), objets: [objet, porteuse] } }));
-    const positions = (doc: unknown) => sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET)
+    const positions = (doc: unknown) => jugerSousCatalogue(catalogueDuProcessus(), () => sitesDeLaPortee(projetSchema, doc, OBJETS_DU_PROJET))
       .map(({ chemin, id }) => ({ chemin: chemin.join('.'), id })).sort((a, b) => a.chemin.localeCompare(b.chemin));
     const sites = (id: string) => [
       { chemin: 'narratif.objets.1.consumable.effet.ops.0.objet.id', id },
@@ -430,7 +437,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
     expect(positions(renomme)).toEqual(sites(nouveau));
     expect(() => parseProject(renomme)).not.toThrow();
 
-    const catalogue = catalogueDesObjets.safeParse([porteuse, objet]);
+    const catalogue = parserSousCatalogue(catalogueDesObjets, [porteuse, objet], catalogueDuProcessus());
     expect(catalogue.success ? [] : catalogue.error.issues.map((issue) => issue.path.join('.')).sort()).toEqual([
       '0.consumable.effet.ops.0.objet.id', '0.effects.0.flow.effet.ops.0.objet.id',
     ]);
@@ -447,14 +454,14 @@ describe('références de campagne dans la scène, les dotations et les objets e
     const documentPorteur = (flow: typeof racine) => projet({
       narratif: { ...emptyNarratif(), objets: [porteur(flow)] },
     });
-    expect(catalogueDesObjets.safeParse([porteur(racine)]).success).toBe(true);
-    const r = projetSchema.safeParse(documentPorteur(racine));
+    expect(parserSousCatalogue(catalogueDesObjets, [porteur(racine)], catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, documentPorteur(racine), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
       [champ === 'effects' ? 'narratif.objets.0.effects.0.flow.test.stake' : 'narratif.objets.0.consumable.test.stake',
         expect.stringContaining('déclarer son enjeu')],
     ]);
     const testNomme = { ...racine.test, stake: { authored: 'Obtenir l’arme promise.' } };
-    expect(projetSchema.safeParse(documentPorteur({ ...racine, test: testNomme })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, documentPorteur({ ...racine, test: testNomme }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('le Test d’un Flow porté par un effet du consumable nomme aussi son enjeu', () => {
@@ -465,11 +472,11 @@ describe('références de campagne dans la scène, les dotations et les objets e
         objets: [{ ...arme, consumable: feuille(ops({ op: 'augmentWeapon', onHitEffects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'test', test, reussite: vide, echec: vide } }] })) }],
       },
     });
-    const r = projetSchema.safeParse(porteur({ characteristic: 'endurance' }));
+    const r = parserSousCatalogue(projetSchema, porteur({ characteristic: 'endurance' }), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
       ['narratif.objets.0.consumable.effet.ops.0.onHitEffects.0.flow.test.stake', 'Le Test d’un objet de campagne doit déclarer son enjeu.'],
     ]);
-    expect(projetSchema.safeParse(porteur({ characteristic: 'endurance', stake: { authored: 'Frapper juste.' } })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, porteur({ characteristic: 'endurance', stake: { authored: 'Frapper juste.' } }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un Test imbriqué reste hors portée pour un effet d’objet en fin de Round', () => {
@@ -480,8 +487,8 @@ describe('références de campagne dans la scène, les dotations et les objets e
     const withRoundEnd = (flow: unknown) => projet({
       narratif: { ...emptyNarratif(), objets: [objet, { ...arme, effects: [{ trigger: 'onRoundEnd', on: 'soi', flow }] }] },
     });
-    expect(projetSchema.safeParse(withRoundEnd(test)).success).toBe(true);
-    const r = projetSchema.safeParse(withRoundEnd({ kind: 'sequence', etapes: [test] }));
+    expect(parserSousCatalogue(projetSchema, withRoundEnd(test), catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, withRoundEnd({ kind: 'sequence', etapes: [test] }), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
       ['narratif.objets.1.effects.0.flow.etapes.0.reussite.effet.ops.0.objet.id', expect.stringContaining('Test à la racine')],
     ]);
@@ -502,21 +509,21 @@ describe('références de campagne dans la scène, les dotations et les objets e
       ['onTurnStart', false, true, 'n’ouvre pas d’attaque gratuite'],
       ['onCrit', false, true, 'n’ouvre pas d’attaque gratuite'],
     ] as const)('%s refuse la référence sans chemin de jeu (facultatif=%s, gratuite=%s)', (trigger, optional, gratuite, motif) => {
-      const r = projetSchema.safeParse(documentPorteur(avecDon(trigger, objet.id, optional, gratuite)));
+      const r = parserSousCatalogue(projetSchema, documentPorteur(avecDon(trigger, objet.id, optional, gratuite)), catalogueDuProcessus());
       expect(r.success ? [] : r.error.issues.map((issue) => [issue.path.join('.'), issue.message])).toEqual([
         ['narratif.objets.1.effects.0.flow.effet.ops.0.objet.id', expect.stringContaining(motif)],
       ]);
       const global = avecDon(trigger, 'arme-simple', optional, gratuite);
-      expect(projetSchema.safeParse(documentPorteur(global)).success).toBe(true);
-      expect(catalogueDesObjets.safeParse([{ ...arme, effects: [global] }]).success).toBe(true);
+      expect(parserSousCatalogue(projetSchema, documentPorteur(global), catalogueDuProcessus()).success).toBe(true);
+      expect(parserSousCatalogue(catalogueDesObjets, [{ ...arme, effects: [global] }], catalogueDuProcessus()).success).toBe(true);
     });
 
     it.each(['onHit', 'onCharged'] as const)('%s admet le don local et la réaction gratuite', (trigger) => {
-      expect(projetSchema.safeParse(documentPorteur(avecDon(trigger, objet.id, false, true))).success).toBe(true);
+      expect(parserSousCatalogue(projetSchema, documentPorteur(avecDon(trigger, objet.id, false, true)), catalogueDuProcessus()).success).toBe(true);
     });
 
     it('le début du Tour peut donner directement ou laisser le porteur choisir avant un Test', () => {
-      expect(projetSchema.safeParse(documentPorteur(avecDon('onTurnStart', objet.id, false, false))).success).toBe(true);
+      expect(parserSousCatalogue(projetSchema, documentPorteur(avecDon('onTurnStart', objet.id, false, false)), catalogueDuProcessus()).success).toBe(true);
       const avecTest = {
         trigger: 'onTurnStart', on: 'soi', optional: true,
         flow: {
@@ -524,7 +531,7 @@ describe('références de campagne dans la scène, les dotations et les objets e
           reussite: feuille(ops(don(objet.id))), echec: { kind: 'sequence', etapes: [] },
         },
       };
-      expect(projetSchema.safeParse(documentPorteur(avecTest)).success).toBe(true);
+      expect(parserSousCatalogue(projetSchema, documentPorteur(avecTest), catalogueDuProcessus()).success).toBe(true);
     });
   });
 
@@ -538,8 +545,8 @@ describe('références de campagne dans la scène, les dotations et les objets e
     const projetAvecDon = (id: string) => projet({
       narratif: { ...emptyNarratif(), objets: [objet, { ...arme, ...champs, onHitEffects: [{ ...touche(don(id)), trigger }] }] },
     });
-    expect(projetSchema.safeParse(projetAvecDon('arme-simple')).success).toBe(true);
-    const r = projetSchema.safeParse(projetAvecDon(objet.id));
+    expect(parserSousCatalogue(projetSchema, projetAvecDon('arme-simple'), catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, projetAvecDon(objet.id), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.path, i.message])).toEqual([
       [sites(objet.id)[0].chemin, expect.stringContaining(refus)],
     ]);
@@ -560,8 +567,8 @@ describe('références de campagne dans la scène, les dotations et les objets e
     const projetAvecDon = (id: string) => projet({
       narratif: { ...emptyNarratif(), objets: [objet, { ...arme, onHitEffects: [effet(id)] }] },
     });
-    expect(projetSchema.safeParse(projetAvecDon('arme-simple')).success).toBe(true);
-    const r = projetSchema.safeParse(projetAvecDon(objet.id));
+    expect(parserSousCatalogue(projetSchema, projetAvecDon('arme-simple'), catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, projetAvecDon(objet.id), catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => [i.path.slice(-1)[0], i.message])).toEqual([
       ['id', expect.stringContaining(cause)],
     ]);
@@ -572,9 +579,9 @@ describe('références de campagne dans la scène, les dotations et les objets e
     { pick: 1, of: [{ lot: [{ id: objet.id }, { id: 'arme-simple' }] }, { id: 'arme-simple' }] },
     { id: objet.id, decritLeTraitArmure: true },
   ])('une dotation de choix, de lot ou liée au Trait Armure conserve sa référence fermée (%j)', (dotation) => {
-    const r = projetSchema.safeParse(projet({
+    const r = parserSousCatalogue(projetSchema, projet({
       narratif: { ...emptyNarratif(), objets: [objet], presetsPnj: [{ id: 'preset', base: { id: 'humain' }, profil: { trappings: [dotation] } }] },
-    }));
+    }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => i.path.slice(0, 5))).toContainEqual(['narratif', 'presetsPnj', 0, 'profil', 'trappings']);
   });
@@ -583,10 +590,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
     [objet, true, 'Une forme fixe de campagne est incompatible avec le choix de la forme.'],
     [{ ...objet, shape: undefined }, false, 'L’objet de campagne choisi doit déclarer une forme.'],
   ] as const)('une forme locale fixe déclare une apparence réellement appliquée (%j)', (modele, chooseForm, refus) => {
-    const r = projetSchema.safeParse(projet({
+    const r = parserSousCatalogue(projetSchema, projet({
       narratif: { ...emptyNarratif(), objets: [modele] },
       scenes: [sceneMinimale({ entities: [action(ops(invocation(modele.id, chooseForm)))] })],
-    }));
+    }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => i.message)).toEqual([refus]);
   });
@@ -601,10 +608,10 @@ describe('références de campagne dans la scène, les dotations et les objets e
     [action(ops({ op: 'provisions', rations: 1, vivre: { id: objet.id } })), 'usable.actions.0.flow.effet.ops.0.vivre.id', 'trappings.json'],
     [action(ops({ op: 'provisions', jours: 1, vivre: { id: objet.id } })), 'usable.actions.0.flow.effet.ops.0.vivre.id', 'trappings.json'],
   ] as const)('les postes, corps de siège et vivres gardent leurs catalogues (%j)', (entite, suffixe, catalogue) => {
-    const r = projetSchema.safeParse(projet({
+    const r = parserSousCatalogue(projetSchema, projet({
       narratif: { ...emptyNarratif(), objets: [objet] },
       scenes: [sceneMinimale({ entities: [entite] })],
-    }));
+    }), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.success ? [] : r.error.issues.map((i) => [i.path.join('.'), i.message]))
       .toContainEqual([`scenes.0.entities.0.${suffixe}`, expect.stringContaining(catalogue)]);
@@ -626,8 +633,8 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
   it('l’étage et la façade désignent les pièces intérieures de leur scène', () => {
     const doc = avecUnePiece(['salle']);
-    expect(projetSchema.safeParse(doc).success).toBe(true);
-    const paths = mesureDuParse(projetSchema, doc).reperes
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
+    const paths = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, doc)).reperes
       .filter((repere) => repere.type === 'local:effectZones').map((repere) => repere.path.join('.')).sort();
     expect(paths).toEqual([
       'scenes.0.architecture.0.facades.0.roomZoneIds.0',
@@ -636,7 +643,7 @@ describe('références des bâtiments et des ancres de bataille', () => {
   });
 
   it.each(['inconnue-1615', 'cour'])('refuse la référence de pièce %s sur ses deux porteurs', (id) => {
-    const r = projetSchema.safeParse(avecUnePiece([id]));
+    const r = parserSousCatalogue(projetSchema, avecUnePiece([id]), catalogueDuProcessus());
     expect(r.error?.issues).toEqual([
       expect.objectContaining({ path: ['scenes', 0, 'architecture', 0, 'storeys', 0, 'roomZoneIds', 0], message: expect.stringContaining(id) }),
       expect.objectContaining({ path: ['scenes', 0, 'architecture', 0, 'facades', 0, 'roomZoneIds', 0], message: expect.stringContaining(id) }),
@@ -651,10 +658,10 @@ describe('références des bâtiments et des ancres de bataille', () => {
       }],
     })] });
     const doc = avecBataille({ scenes: ['charge'], situations: [['motivation']] });
-    expect(projetSchema.safeParse(doc).success).toBe(true);
-    const r = projetSchema.safeParse(avecBataille({
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, avecBataille({
       scenes: ['planification'], situations: [['inconnue-1615']], sceneEncounters: { planification: { id: 'milice' } },
-    }));
+    }), catalogueDuProcessus());
     expect(r.error?.issues.map((issue) => issue.path.slice(-3).join('.'))).toEqual(
       expect.arrayContaining(['battle.scenes.0', 'situations.0.0', 'battle.sceneEncounters.planification']),
     );
@@ -662,8 +669,8 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
   it('une ancre résout une Scène de Round, pas une autre activité', () => {
     const avecAncre = (sceneId: string) => projet({ scenes: [sceneMinimale({ stations: [{ sceneId, pos: { x: 0, y: 0 } }] })] });
-    expect(projetSchema.safeParse(avecAncre('charge')).success).toBe(true);
-    const r = projetSchema.safeParse(avecAncre('planification'));
+    expect(parserSousCatalogue(projetSchema, avecAncre('charge'), catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(projetSchema, avecAncre('planification'), catalogueDuProcessus());
     expect(r.error?.issues).toEqual([
       expect.objectContaining({ path: ['scenes', 0, 'stations', 0, 'sceneId'], message: expect.stringContaining('activities.json?sceneKind') }),
     ]);
@@ -672,12 +679,12 @@ describe('références des bâtiments et des ancres de bataille', () => {
 
 describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resolvePortRef)', () => {
   it('un projet minimal parse : les collections que `normalizeScene` comble sont OPTIONNELLES', () => {
-    const res = projetSchema.safeParse(projet());
+    const res = parserSousCatalogue(projetSchema, projet(), catalogueDuProcessus());
     expect(res.success, res.success ? '' : JSON.stringify(res.error.issues.slice(0, 3))).toBe(true);
   });
 
   it('une scène SANS `entities` (document antérieur, comblé par `normalizeScene`) est VALIDE', () => {
-    expect(projetSchema.safeParse(projet()).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet(), catalogueDuProcessus()).success).toBe(true);
     expect('entities' in sceneMinimale()).toBe(false);
   });
 
@@ -690,7 +697,7 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
     const FLOW = { kind: 'sequence', etapes: [] };
     const entite = (over: Jouet) => [sceneMinimale({ entities: [{ id: 'coffre', kind: 'prop', pos: { x: 1, y: 1 }, decor: { id: 'coffre' }, ...over }] })];
 
-    expect(projetSchema.safeParse(projet({ scenes: entite({ usable: { assise: true, actions: [{ id: 'fouiller', flow: FLOW, unique: true }] } }) })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ scenes: entite({ usable: { assise: true, actions: [{ id: 'fouiller', flow: FLOW, unique: true }] } }) }), catalogueDuProcessus()).success).toBe(true);
     expect(fautesCodees(projet({ scenes: entite({ interact: { flow: FLOW } }) })))
       .toEqual(['scenes.0.entities.0 :: unrecognized_keys ["interact"]']);
     expect(fautes(projet({ scenes: entite({ usable: { actions: [{ id: 'fouiller', flow: FLOW }, { id: 'fouiller', flow: FLOW }] } }) })))
@@ -706,7 +713,7 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
       places: [{ id: 'lieu-1', label: 'Port', pos: { x: 1, y: 2 }, scene: { id: 'scene-1' }, port }],
       routes: [],
     });
-    expect(projetSchema.safeParse(projet({ worldMap: carte({ ref: 'marienburg', signal: 'phare' }) })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ worldMap: carte({ ref: 'marienburg', signal: 'phare' }) }), catalogueDuProcessus()).success).toBe(true);
     expect(fautes(projet({ worldMap: carte({ taille: 3 }) }))).toEqual([
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › richesse'),
       expect.stringContaining('Carte du monde › lieux « lieu-1 » › port › production'),
@@ -726,7 +733,7 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
     const pente = (deg: number) => fautesCodees(projet({ scenes: [sceneMinimale({ roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: deg, riseMaxStoreys: 1 } })] }));
     expect(pente(90)).toEqual([`scenes.0.roofDefaults.pitchDeg :: too_big ${PENTE_TOIT_DEG.max}`]);
     expect(pente(0)).toEqual([`scenes.0.roofDefaults.pitchDeg :: too_small ${PENTE_TOIT_DEG.min}`]);
-    expect(projetSchema.safeParse(projet({ scenes: [sceneMinimale({ roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: PENTE_TOIT_DEG.max, riseMaxStoreys: 1 } })] })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ scenes: [sceneMinimale({ roofDefaults: { material: { id: 'toit-ardoise' }, pitchDeg: PENTE_TOIT_DEG.max, riseMaxStoreys: 1 } })] }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une pente POSÉE sur un CORPS suit la même plage, au chemin du corps', () => {
@@ -754,8 +761,8 @@ describe('projetSchema — la FORME que voit le seam (avant normalizeScene/resol
 
   it('le statbloc embarqué : `char` n’accepte QUE les 10 Caractéristiques ∪ M ∪ B', () => {
     // Témoin POSITIF : les clés du canon passent, et `char` reste PARTIEL (aucune n'est exigée).
-    expect(projetSchema.safeParse(avecStatbloc(statblocMinimal({ char: { 'capacite-de-combat': 30, M: 4, B: 5 } }))).success).toBe(true);
-    expect(projetSchema.safeParse(avecStatbloc(statblocMinimal({ char: {} }))).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecStatbloc(statblocMinimal({ char: { 'capacite-de-combat': 30, M: 4, B: 5 } })), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecStatbloc(statblocMinimal({ char: {} })), catalogueDuProcessus()).success).toBe(true);
     // Une clé HORS canon est nommée, jamais avalée.
     expect(fautesCodees(avecStatbloc(statblocMinimal({ char: { ZZZZ: 7 } })))).toEqual([
       'scenes.0.entities.0.statblock.char :: unrecognized_keys ["ZZZZ"]',
@@ -794,20 +801,43 @@ describe('sceneSchema — une arête `x,y,side,z` ne porte qu’un segment', () 
   });
 
   it('deux arêtes de la MÊME case sur des `side` différents sont acceptées', () => {
-    expect(projetSchema.safeParse(avecMurs([{ x: 3, y: 3, side: 'N' }, { x: 3, y: 3, side: 'E' }])).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecMurs([{ x: 3, y: 3, side: 'N' }, { x: 3, y: 3, side: 'E' }]), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('la même clé à des ÉTAGES différents est acceptée (`z` fait partie de l’arête)', () => {
-    expect(projetSchema.safeParse(avecMurs([{ x: 3, y: 3, side: 'N' }, { x: 3, y: 3, side: 'N', z: 1 }])).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecMurs([{ x: 3, y: 3, side: 'N' }, { x: 3, y: 3, side: 'N', z: 1 }]), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('l’arête est unique DANS sa scène : la même clé dans deux scènes du paquet de test est acceptée', () => {
     const mur = { x: 1, y: 1, side: 'N' };
     const doc = structuredClone(paquetDeTest) as unknown as { scenes: Jouet[] };
     for (const scene of doc.scenes) scene.walls = [mur];
-    expect(projetSchema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     doc.scenes[1].walls = [mur, mur];
     expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › murs « 1,1,N,0 » :: « 1,1,N,0 » dupliqué : « x,y,side,z » identifie l’élément dans sa liste, il y est unique.']);
+  });
+});
+
+/** Un personnage, un id dans la campagne (#5350) : sa fiche gardée et l'acteur en jeu qu'il devient hors de sa scène se
+ *  lisent par cet id. */
+describe('projetSchema — un id de personnage ne se répète pas entre les scènes du projet', () => {
+  it('le même personnage posé dans une seconde scène est refusé, à son entité, la première scène nommée', () => {
+    const doc = structuredClone(paquetDeTest) as unknown as { scenes: { id: string; entities: Jouet[] }[] };
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
+    const [a, b] = doc.scenes;
+    const { dialogueId: _dialogueDeSaScene, ...personnage } = structuredClone(garanti(a.entities.find((e) => e.kind === 'personnage'), 'personnage', 'paquet de test'));
+    b.entities.push(personnage);
+    expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › entité « adversaire-de-test » :: « adversaire-de-test » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « scene-de-test-a » le porte déjà.']);
+  });
+
+  it('un personnage qui prend le préfixe d’un id de héros est refusé, pour chaque fabrique de héros', () => {
+    const forges = [idDuGenre(GENRE_DU_HEROS, 1), `${PREFIXE_DU_PRETIRE}de-fixture`];
+    for (const id of forges) {
+      const doc = structuredClone(paquetDeTest) as unknown as { scenes: { id: string; entities: Jouet[] }[] };
+      const personnage = garanti(doc.scenes[0].entities.find((e) => e.kind === 'personnage'), 'personnage', 'paquet de test');
+      personnage.id = id;
+      expect(fautes(doc).filter((f) => f.includes('préfixe l’id d’un héros')), id).toHaveLength(1);
+    }
   });
 });
 
@@ -842,14 +872,14 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
     expect(fautes(avecCouches([{ z: 0, tiles: pleine(16), crenellated: Array.from({ length: 4 }, () => null) }]))).toEqual([
       'scène « scene-1 » › couches « 0 » › créneaux :: `crenellated` porte 4 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16',
     ]);
-    expect(projetSchema.safeParse(avecCouches([{ z: 0, tiles: pleine(16), height: Array.from({ length: 16 }, () => 0), crenellated: Array.from({ length: 16 }, () => null) }])).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16), height: Array.from({ length: 16 }, () => 0), crenellated: Array.from({ length: 16 }, () => null) }]), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une cellule crénelée désigne une apparence à parapet et conserve les autres cellules nulles', () => {
     const avecCrete = (id: string) => avecCouches([{ z: 0, tiles: pleine(16), crenellated: [id, ...Array<null>(15).fill(null)] }]);
-    expect(projetSchema.safeParse(avecCrete('mur-en-pierre')).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecCrete('mur-en-pierre'), catalogueDuProcessus()).success).toBe(true);
     for (const id of ['inconnue-1615', 'cloison-bois']) {
-      const r = projetSchema.safeParse(avecCrete(id));
+      const r = parserSousCatalogue(projetSchema, avecCrete(id), catalogueDuProcessus());
       expect(r.error?.issues).toEqual([
         expect.objectContaining({ path: ['scenes', 0, 'layers', 0, 'crenellated', 0], message: expect.stringContaining('structureAppearance.json?parapet') }),
       ]);
@@ -857,14 +887,14 @@ describe('sceneSchema — chaque tableau parallèle d’une couche porte EXACTEM
   });
 
   it('les couches EXACTES passent, et une scène sans couche du tout n’invente rien', () => {
-    expect(projetSchema.safeParse(avecCouches([{ z: 0, tiles: pleine(16) }, { z: 1, tiles: pleine(16, 'vide') }])).success).toBe(true);
-    expect(projetSchema.safeParse(projet({ scenes: [sceneMinimale()] })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecCouches([{ z: 0, tiles: pleine(16) }, { z: 1, tiles: pleine(16, 'vide') }]), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ scenes: [sceneMinimale()] }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('le paquet de test traverse : chacune de ses couches porte `w×h` cases, une case retirée le refuse', () => {
     const doc = structuredClone(paquetDeTest) as unknown as { scenes: { dimensions: { w: number; h: number }; layers: { tiles: string[] }[] }[] };
     for (const { dimensions, layers } of doc.scenes) expect(layers.map((c) => c.tiles.length)).toEqual(layers.map(() => dimensions.w * dimensions.h));
-    expect(projetSchema.safeParse(doc).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success).toBe(true);
     doc.scenes[1].layers[0].tiles.pop();
     expect(fautes(doc)).toEqual(['scène « scene-de-test-b » › couches « 0 » › cases :: `tiles` porte 15 entrée(s) pour une grille 4×4 — il en faut EXACTEMENT 16']);
   });
@@ -929,7 +959,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
       documents: [],
       etats: [],
     };
-    expect(projetSchema.safeParse(projet({ scenes, narratif })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, projet({ scenes, narratif }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('(d) identité PLATE : `label` vide → rouge nommant le champ à la RACINE', () => {
@@ -952,7 +982,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
     // Les ACCESSOIRES, eux, restent facultatifs — sur un document par ailleurs identifié.
     for (const accessoire of [{ icon: 'scenario/village' }, { desc: 'Une prose.' }, { auteur: 'Une autrice' }]) {
       const nom = Object.keys(accessoire)[0];
-      expect(projetSchema.safeParse(projet(accessoire)).success, `« ${nom} » est un accessoire, jamais une exigence`).toBe(true);
+      expect(parserSousCatalogue(projetSchema, projet(accessoire), catalogueDuProcessus()).success, `« ${nom} » est un accessoire, jamais une exigence`).toBe(true);
     }
   });
 
@@ -969,7 +999,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
     // elle doit DIRE pourquoi.
     expect(fautes(sans('maison'))).toEqual([expect.stringMatching(/^Source :: /)]);
     const avecSource = { ...sans('maison'), source: { book: 'ennemi-dans-l-ombre', page: 12 } };
-    expect(projetSchema.safeParse(avecSource).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avecSource, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('(d ter) la poche `meta` et le `version` RACINE sont REFUSÉS par le SCEAU de l’enveloppe plate', () => {
@@ -988,7 +1018,7 @@ describe('projetSchema — les quatre sémantiques du seam, chacune NOMMÉE', ()
  */
 describe('projetSchema — le paquet de test, ses FK et son enveloppe (sondes du juge #1552)', () => {
   const complet = () => versDisque(JSON.parse(JSON.stringify(paquetDeTest))) as Jouet;
-  const ok = (doc: Jouet) => projetSchema.safeParse(doc).success;
+  const ok = (doc: Jouet) => parserSousCatalogue(projetSchema, doc, catalogueDuProcessus()).success;
   const sansCle = (cle: string) => { const d = complet(); delete d[cle]; return d; };
 
   it('le paquet de test PARSE tel quel — et le handle déclare bien ce qu’il dit déclarer', () => {
@@ -1078,7 +1108,7 @@ describe('narratifSchema — un id VIDE est refusé dans les QUATRE registres, c
   });
 
   it('objet : `id` vide', () => {
-    expect(fautes(narratif({ objets: [{ ...objetDeCampagne(), id: '' }] }), narratifSchema)).toEqual([
+    expect(fautes(narratif({ objets: [{ ...objetDeCampagne({}, CAT), id: '' }] }), narratifSchema)).toEqual([
       'objets 1 › Identifiant :: Trop petit : chaîne de caractères doit avoir >=1 caractères',
     ]);
   });
@@ -1113,7 +1143,7 @@ describe('`couvre` (#2290) — sur chaque porteur du projet', () => {
 
   for (const [nom, doc] of Object.entries(PORTEURS)) {
     it(`${nom} : des identifiants globaux passent ; hors format, puis en double, refusés au chemin`, () => {
-      const ok = projetSchema.safeParse(doc(['EDO-01#b3', 'EDO-02#pnj1']));
+      const ok = parserSousCatalogue(projetSchema, doc(['EDO-01#b3', 'EDO-02#pnj1']), catalogueDuProcessus());
       expect(ok.success, ok.success ? '' : JSON.stringify(ok.error.issues.slice(0, 3))).toBe(true);
       expect(fautes(doc(['EDO-01-b3']))).toEqual([expect.stringMatching(/entrées couvertes « EDO-01-b3 » :: entrée de fiche : « <ABBR>-<NN>#<id> » attendu\.$/)]);
       expect(fautes(doc(['EDO-01#b3', 'EDO-01#b3']))).toEqual([expect.stringMatching(/entrées couvertes « EDO-01#b3 » :: « EDO-01#b3 » dupliqué : « entrée de fiche » identifie l’élément dans sa liste, il y est unique\.$/)]);

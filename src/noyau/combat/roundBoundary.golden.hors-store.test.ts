@@ -6,6 +6,7 @@ import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
 import { addCondition, COND } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
+import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,20 +35,18 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });
     advanceTurn(banc.getState, banc.setState);
     const after = banc.getState().battle!;
-    const lines = after.log.slice(beforeLen).map((e) => `${e.kind}:${e.entree.texte}`);
+    const lines = after.log.slice(beforeLen).map((e) => [e.kind, donneeDe(e.entree)]);
     const rngProbe = battleRng().int(1, 100);
-    expect({ lines, rngProbe }).toMatchInlineSnapshot(`
-      {
-        "lines": [
-          "round:— Round 2 —",
-          "etat:Dider Rudlos subit 1 Blessure(s) (ignorant BE et PA).",
-          "etat:Dider Rudlos — Test de Résistance (Résistance à l’Empoisonné) Intermédiaire (+0) : 13/20, réussi (DR +1).",
-          "etat:Dider Rudlos retire 1 État Empoisonné.",
-          "etat:Dider Rudlos reçoit 1 État Exténué.",
-        ],
-        "rngProbe": 24,
-      }
-    `);
+    expect({ lines, rngProbe }).toEqual({
+      lines: [
+        ['round', '— Round 2 —'],
+        ['etat', expect.objectContaining({ genre: 'blessures', cible: enemy.id, valeur: -1, mitigation: 'sans' })],
+        ['etat', 'Dider Rudlos — Test de Résistance (Résistance à l’Empoisonné) Intermédiaire (+0) : 13/20, réussi (DR +1).'],
+        ['etat', faitDEtat(enemy.id, COND.empoisonne, -1)],
+        ['etat', faitDEtat(enemy.id, COND.extenue)],
+      ],
+      rngProbe: 24,
+    });
   });
 
   it('le Test de fin de Round d’un État nomme la situation que sa donnée lui donne (#4911, etats.json « Résistance au Sonné »)', () => {
@@ -64,11 +63,11 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     seedBattleRng(424242);
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });
     advanceTurn(banc.getState, banc.setState);
-    expect(banc.getState().battle!.log.slice(beforeLen).map((e) => e.entree.texte)).toEqual([
+    expect(banc.getState().battle!.log.slice(beforeLen).map((e) => donneeDe(e.entree))).toEqual([
       '— Round 2 —',
       'Dider Rudlos — Test de Résistance (Résistance au Sonné) Intermédiaire (+0) : 13/20, réussi (DR +1).',
-      'Dider Rudlos retire 1 État Sonné.',
-      'Dider Rudlos reçoit 1 État Exténué.',
+      faitDEtat(enemy.id, COND.sonne, -1),
+      faitDEtat(enemy.id, COND.extenue),
     ]);
   });
 });

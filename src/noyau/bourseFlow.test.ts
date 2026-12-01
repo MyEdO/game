@@ -23,7 +23,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 
 /** Harnais MINIMAL (get/set) sur un état réduit à `party` — même patron que `partyFlow.test.ts`. */
 function makeHarness(party: Combatant[]): { get: Get; set: Set } {
-  let state = { party, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
+  let state = { party, compagnies: [], flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };
@@ -68,9 +68,9 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
     const hero = ensureBourse(makeHero('h1'), idsDeTest);
     bourseInstanceOf(hero)!.money = M(0, 5, 0);
     const { get, set } = makeHarness([hero]);
-    expect(debitBourse(get, set, 'h1', M(0, 3, 0))).toBe(true);
+    expect(debitBourse(get, set, 'h1', M(0, 3, 0), { motif: 'achat' })).toBe(true);
     expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0));
-    expect(debitBourse(get, set, 'h1', M(0, 10, 0))).toBe(false);
+    expect(debitBourse(get, set, 'h1', M(0, 10, 0), { motif: 'achat' })).toBe(false);
     expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // inchangé
   });
 
@@ -89,8 +89,8 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const { get, set } = makeHarness([a, b]);
       const ok = payWithAllocation(get, set, {
         debits: { a: M(0, 5, 0), b: M(0, 10, 0) },
-        recipient: 'a',
-        purpose: 'Arme de A',
+        motif: 'achat',
+        beneficiaires: { a: M(0, 15, 0) },
       });
       expect(ok).toBe(true);
       expect(bourseOf(get().party[0])).toEqual(M(0, 5, 0));
@@ -101,7 +101,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const a = ensureBourse(makeHero('a'), idsDeTest); bourseInstanceOf(a)!.money = M(0, 10, 0);
       const b = ensureBourse(makeHero('b'), idsDeTest); bourseInstanceOf(b)!.money = M(0, 2, 0);
       const { get, set } = makeHarness([a, b]);
-      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 10, 0) } });
+      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 10, 0) }, motif: 'achat' });
       expect(ok).toBe(false);
       expect(bourseOf(get().party[0])).toEqual(M(0, 10, 0)); // A INTACT malgré sa solvabilité
       expect(bourseOf(get().party[1])).toEqual(M(0, 2, 0));
@@ -113,6 +113,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const { get, set } = makeHarness([a, b]);
       const ok = payWithAllocation(get, set, {
         debits: { a: M(0, 5, 0), b: M(0, 5, 0) },
+        motif: 'achat',
         consent: (id) => id !== 'b',
       });
       expect(ok).toBe(false);
@@ -125,7 +126,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const b = ensureBourse(makeHero('b'), idsDeTest); bourseInstanceOf(b)!.money = M(0, 10, 0);
       const { get, set } = makeHarness([a, b]);
       expect(canDebitBourse('b')).toBe(true);
-      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 5, 0) } });
+      const ok = payWithAllocation(get, set, { debits: { a: M(0, 5, 0), b: M(0, 5, 0) }, motif: 'achat' });
       expect(ok).toBe(true);
       expect(bourseOf(get().party[0])).toEqual(M(0, 5, 0));
       expect(bourseOf(get().party[1])).toEqual(M(0, 5, 0));
@@ -140,7 +141,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const { get, set } = makeHarness([a, b, c]);
       const before = partyMoneyTotal(get); // 96 sc = M(0,8,0)
       const cost = M(0, 6, 0);              // 72 sc
-      const ok = payFromGroup(get, set, cost, { purpose: 'Péage du pont' });
+      const ok = payFromGroup(get, set, cost, { motif: 'passage' });
       expect(ok).toBe(true);
       // Glouton dans l'ordre : a vidé (60), b sauté (0), c ponctionné du reste (12 = 1 pistole).
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0)); // a
@@ -157,7 +158,7 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       const b = makeHero('b');                                                        // 0 sc
       const c = ensureBourse(makeHero('c'), idsDeTest); bourseInstanceOf(c)!.money = M(0, 1, 0); // 12 sc
       const { get, set } = makeHarness([a, b, c]);                                    // total 36 sc
-      const ok = payFromGroup(get, set, M(0, 5, 0), { purpose: 'Cargaison' });        // 60 sc > 36
+      const ok = payFromGroup(get, set, M(0, 5, 0), { motif: 'cargaison' });        // 60 sc > 36
       expect(ok).toBe(false);
       expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // intact
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));

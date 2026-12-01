@@ -92,6 +92,7 @@ import { trappingRefSchema } from '../../data/schemas/grammaire/reference';
 import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditionSchema } from '../../data/schemas/defs-scenes/scene';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -114,6 +115,25 @@ const zone = (champs: Partial<Zone> = {}): Zone => ({ ...addEffectZone(emptyScen
 
 /** Un déclencheur neuf, sa condition d'entrée `when` posée. */
 const declencheur = (when?: Condition): Declencheur => ({ ...addTrigger(emptyScene('s', 4, 4), { x: 0, y: 0, w: 1, h: 1 }).scene.triggers[0], ...(when ? { when } : {}) });
+
+it('une condition d’objet combine les choix de la campagne et du catalogue du processus', () => {
+  const objet = objetDeCampagne({}, CAT);
+  const condition = (id: string) => ({ kind: 'hasItem', objet: { id } } as const);
+  const local = declencheur(condition(objet.id));
+  const cadre = {
+    ...CADRE_VIDE,
+    projet: { ...CADRE_VIDE.projet, narratif: { ...NARRATIF_VIDE, objets: [objet] } },
+  };
+  const chemin = ['when', 'objet', 'id'];
+  const choix = choixDuChamp('declencheur', local, chemin, cadre)!;
+  expect(choix).toContainEqual({ valeur: objet.id, libelle: objet.label, refus: null });
+  expect(choix).toContainEqual({ valeur: 'corde', libelle: 'Corde', refus: null });
+  const catalogue = avecLaValeurDuPorteur('declencheur', local, chemin, 'corde', cadre);
+  expect(catalogue).toMatchObject({ ok: true, valeur: { when: condition('corde') } });
+  if (!catalogue.ok) throw new Error('Le formulaire doit permettre de choisir un objet du catalogue.');
+  expect(avecLaValeurDuPorteur('declencheur', catalogue.valeur, chemin, objet.id, cadre))
+    .toMatchObject({ ok: true, valeur: { when: condition(objet.id) } });
+});
 
 /** Le champ au chemin `[cle, ...reste]` de la donnée `donnee`, décrit comme l'hôte le descend : l'élément d'une liste à
  *  son rang (`champDeLElement`), les champs d'un objet ou de la variante courante d'une union (`formeAuPoint`,
@@ -169,7 +189,7 @@ describe('la description du formulaire d’une zone d’effet', () => {
     const schema = z.strictObject({ groupe: idDe('groupe', CIBLE_D_APPARTENANCE) });
     const hors = [...idsDe('groupe', catalogueDuProcessus())].find((id) => !idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus()).includes(id))!;
     expect(valeurNeuveDe(schema)).toEqual({ groupe: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, catalogueDuProcessus())[0] });
-    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: schema.shape.groupe.safeParse(hors).error?.issues[0].message } });
+    expect(avecLaValeur(schema, { groupe: 'x' }, ['groupe'], hors, () => undefined, CAT), 'hors de la sous-liste, refusée par le message de sa feuille').toEqual({ ok: false, refus: { regle: parserSousCatalogue(schema.shape.groupe, hors, catalogueDuProcessus()).error?.issues[0].message } });
   });
 
   it('une spécialisation nue d’une entrée fermée se choisit au catalogue de son entrée, celle d’une entrée ouverte se saisit (LDB 10 l.1014-1020)', () => {
@@ -180,13 +200,13 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect([entreeOuverte('skill', 'metier', catalogueDuProcessus()), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
   });
 
-  it('les 135 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
+  it('les 136 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
     const z = zone({ onCross: [{ op: 'charMod', characteristic: 'force', mod: -10 }] as never });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes).toHaveLength(135);
+    expect(variantes).toHaveLength(136);
     expect(variantes.map((v) => v.cle).sort()).toEqual(Object.keys(OP_DEFS).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
@@ -332,15 +352,15 @@ describe('l’écriture bornée par le formulaire', () => {
   it('un retrait refuse la faute qu’il fait naître au parse de l’objet, dite ; un retrait sans faute neuve et un ajout incomplet s’écrivent (#3606, décision 3)', () => {
     const noeud = (id: string, next?: string) => ({ ...(valeurNeuveDe(dialogueNodeSchema) as object), id, desc: `Réplique ${id}.`, choices: next ? [{ id: `${id}-suite`, label: 'suite', next: { id: next } }] : [] });
     const dialogue = { id: 'd', start: { id: 'a' }, nodes: [noeud('a', 'c'), noeud('b'), noeud('c', 'mort')] };
-    const deja = dialogueSchema.safeParse(dialogue).error?.issues.map((i) => i.path.slice(0, 5));
+    const deja = parserSousCatalogue(dialogueSchema, dialogue, catalogueDuProcessus()).error?.issues.map((i) => i.path.slice(0, 5));
     expect(deja, 'la référence morte du nœud `c` est une faute préexistante').toEqual([['nodes', 2, 'choices', 0, 'next']]);
     const [sansA, sansB, sansC] = dialogue.nodes.map((_, rang) => dialogue.nodes.filter((_, i) => i !== rang));
-    const fauteAu = (nodes: unknown[], chemin: Segment[]) => dialogueSchema.safeParse({ ...dialogue, nodes }).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
+    const fauteAu = (nodes: unknown[], chemin: Segment[]) => parserSousCatalogue(dialogueSchema, { ...dialogue, nodes }, catalogueDuProcessus()).error!.issues.find((i) => jsonCanonique(i.path.slice(0, chemin.length)) === jsonCanonique(chemin))!.message;
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 0], undefined, () => undefined, CAT), 'le nœud de départ').toEqual({ ok: false, refus: { regle: fauteAu(sansA, ['start']) } });
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 2], undefined, () => undefined, CAT), 'le nœud suivant d’une réponse').toEqual({ ok: false, refus: { regle: fauteAu(sansC, ['nodes', 0, 'choices', 0, 'next']) } });
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', 1], undefined, () => undefined, CAT), 'non référencé : la faute de `c` passe du rang 2 au rang 1, déjà là').toEqual({ ok: true, valeur: { ...dialogue, nodes: sansB } });
     const ajoutes = [...dialogue.nodes, valeurNeuveDe(dialogueNodeSchema)];
-    expect(dialogueSchema.safeParse({ ...dialogue, nodes: ajoutes }).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
+    expect(parserSousCatalogue(dialogueSchema, { ...dialogue, nodes: ajoutes }, catalogueDuProcessus()).error?.issues.length, 'le nœud neuf porte une faute neuve').toBeGreaterThan(deja!.length);
     expect(avecLaValeur(dialogueSchema, dialogue, ['nodes', dialogue.nodes.length], valeurNeuveDe(dialogueNodeSchema), () => undefined, CAT)).toEqual({ ok: true, valeur: { ...dialogue, nodes: ajoutes } });
   });
 });
@@ -547,12 +567,12 @@ describe('une union sans discriminant se lit à la forme de ses branches : la Bo
     expect(u.variantes.map((v) => [v.cle, v.libelle])).toEqual([['0', 'Créature ou véhicule'], ['1', 'profil personnalisé']]);
     expect(unionDuNoeud(u.variantes[0].noeud)?.discriminant, 'la référence se choisit encore par son type').toBe('type');
     expect([effet.ref, statbloc].map((r) => varianteCourante(u, r)?.cle)).toEqual(['0', '1']);
-    expect(givePossessionSchema.safeParse(parStatbloc).success, 'le statbloc réel parse').toBe(true);
+    expect(parserSousCatalogue(givePossessionSchema, parStatbloc, catalogueDuProcessus()).success, 'le statbloc réel parse').toBe(true);
     for (const [actuelle, vers] of [[effet, '1'], [parStatbloc, '0']] as const) {
       const choisie = variantesAChoisir(noeud(actuelle), actuelle.ref)!.find((v) => v.cle === vers)!;
       const ecrite = avecLaValeur(givePossessionSchema, actuelle, ['ref'], choisie.valeur, () => undefined, CAT);
       if (!ecrite.ok) throw new Error(`${vers} : ${ecrite.refus}`);
-      expect([varianteCourante(u, ecrite.valeur.ref)?.cle, givePossessionSchema.safeParse(ecrite.valeur).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
+      expect([varianteCourante(u, ecrite.valeur.ref)?.cle, parserSousCatalogue(givePossessionSchema, ecrite.valeur, catalogueDuProcessus()).success], `${vers} : courante et admise par le parse`).toEqual([vers, true]);
     }
   });
 });
@@ -646,7 +666,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
 /** La rencontre `enc` : `cavalier` y chevauche la monture `cheval`, `archer` va à pied ; sa victoire, au seuil de 50 %. */
 const RENCONTRE: EncounterDef = {
   id: 'enc',
-  members: [{ entityId: 'cavalier', ridesEntityId: { id: 'cheval' } }, { entityId: 'cheval', mount: true }, { entityId: 'archer' }],
+  members: [{ entityId: { id: 'cavalier' }, ridesEntityId: { id: 'cheval' } }, { entityId: { id: 'cheval' }, mount: true }, { entityId: { id: 'archer' } }],
   victoryCondition: { type: 'woundsThreshold', atOrBelowPercent: 50 },
 };
 
@@ -663,7 +683,7 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'couvre', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'couvre', 'adversaire', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
     const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);
@@ -676,9 +696,14 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
     const fautes = (enc: EncounterDef) => encounterDefSchema.safeParse(enc).error?.issues.map((i) => i.message) ?? [];
     expect(fautes({ ...RENCONTRE, victoryCondition: { type: 'woundsThreshold', targetId: { id: 'badaud' }, atOrBelowPercent: 50 } }))
       .toEqual([expect.stringContaining('« badaud » est absent du catalogue des membres de la rencontre')]);
-    expect(fautes({ ...RENCONTRE, members: [RENCONTRE.members![0], { entityId: 'cheval' }, RENCONTRE.members![2]] }))
+    expect(fautes({ ...RENCONTRE, members: [RENCONTRE.members![0], { entityId: { id: 'cheval' } }, RENCONTRE.members![2]] }))
       .toEqual([expect.stringContaining('« cheval » est absent du catalogue des montures de la rencontre')]);
     expect(fautes(RENCONTRE)).toEqual([]);
+  });
+
+  it('l’ancre de l’adversaire se choisit parmi les points d’entrée de la scène, posée `{ id }` (#5252)', () => {
+    const cadre = { ...CADRE_DE_LA_RENCONTRE, scene: { ...CADRE_DE_LA_RENCONTRE.scene, entryPoints: { adverse: { x: 3, y: 0 }, porte: { x: 0, y: 3 } } } };
+    expect(choixDuChamp('rencontre', RENCONTRE, ['adversaire'], cadre)?.map((c) => c.valeur)).toEqual([{ id: 'adverse' }, { id: 'porte' }]);
   });
 
   it('une écriture sur le chemin d’un champ offert descend une liste élément par élément : la liste des membres et un membre entiers ne sont pas offerts, sa monture l’est (#3606)', () => {
@@ -825,7 +850,7 @@ const PORTEURS: { readonly [S in SorteDePorteur]: readonly DonneeDuPorteur[S][] 
   presetsPnj: [{ id: 'pnj-1', base: { id: creatureSemee() } }],
   documents: [{ id: 'doc', titre: 'L’affiche', prose: 'VOYAGEURS' }],
   etats: [{ id: 'humeur', label: 'Humeur', maison: 'fixture', forme: { kind: 'enum', valeurs: [{ id: 'calme', label: 'Calme' }] } }],
-  objets: [objetDeCampagne()],
+  objets: [objetDeCampagne({}, CAT)],
   ecart: [{ entree: 'EDO-01#x', motif: 'm' }],
   narratif: [NARRATIF_VIDE],
 };
@@ -923,12 +948,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
   it('la carrière et l’espèce d’une Condition, le son d’un effet refusent au parse un id hors de leur catalogue (#4234)', () => {
     const [son] = idsDe('son', catalogueDuProcessus());
     expect([
-      conditionSchema.safeParse({ kind: 'career', id: 'soldat' }).success,
-      conditionSchema.safeParse({ kind: 'career', id: 'inconnue' }).success,
-      conditionSchema.safeParse({ kind: 'species', id: 'halflings' }).success,
-      conditionSchema.safeParse({ kind: 'species', id: 'inconnue' }).success,
-      playSfxSchema.safeParse({ type: 'playSfx', id: son }).success,
-      playSfxSchema.safeParse({ type: 'playSfx', id: 'inconnu' }).success,
+      parserSousCatalogue(conditionSchema, { kind: 'career', id: 'soldat' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'career', id: 'inconnue' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'species', id: 'halflings' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(conditionSchema, { kind: 'species', id: 'inconnue' }, catalogueDuProcessus()).success,
+      parserSousCatalogue(playSfxSchema, { type: 'playSfx', id: son }, catalogueDuProcessus()).success,
+      parserSousCatalogue(playSfxSchema, { type: 'playSfx', id: 'inconnu' }, catalogueDuProcessus()).success,
     ]).toEqual([true, false, true, false, true, false]);
   });
 
@@ -1057,7 +1082,7 @@ describe('les porteurs du narratif : une entrée de chaque registre créable, un
   });
 
   it('un objet de campagne offre son profil fixe, avec les champs réservés au catalogue absents', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const champs = cles(formulaireDe('objets', objet, cadre));
     expect(champs).toEqual(expect.arrayContaining(['source', 'qualities', 'damage']));
     expect(champs).not.toContain('variants');

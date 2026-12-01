@@ -1,6 +1,6 @@
 /**
  * LECTURES de la GARDE-ROBE sous un catalogue (#5070) : la variante, l'ensemble qui habille un objet ou une tenue, et
- * les pièces que revêt un objet porté (#3456).
+ * les pièces que revêt un objet porté (#3456), et la tenue d'une carrière ou de son culte (#5408).
  */
 import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { cleDHabille, type HabilleDEnsemble, type PieceId } from '../defs/garde-robe';
@@ -26,6 +26,15 @@ export function ensembleDe(habille: HabilleDEnsemble, cat: Catalogue): LigneDeNa
   const index = ensemblesParHabille(collection, [cat], () =>
     new Map(collection.flatMap((e) => (e.kind === 'ensemble' ? [[cleDHabille(e.habille), e] as const] : []))));
   return index.get(cleDHabille(habille));
+}
+
+/** La tenue de la carrière pour son culte, à défaut sa tenue de base. */
+export function tenueDeLaCarriere(carriere: string | null | undefined, dieu: string | undefined, cat: Catalogue): LigneDeNature<'tenue'> | undefined {
+  if (carriere == null) return undefined;
+  const tenues = collectionDuCatalogue('gardeRobe', cat).filter(
+    (e): e is LigneDeNature<'tenue'> => e.kind === 'tenue' && (e.carrieres ?? []).some((id) => id === carriere),
+  );
+  return tenues.find((e) => e.dieux?.some((id) => id === dieu)) ?? tenues.find((e) => e.dieux === undefined);
 }
 
 /** Les pièces d'armure de la garde-robe de `cat` qui couvrent une des localisations `locs` (`localisations`, #3456),

@@ -23,8 +23,9 @@ import type { AttackResult, RollBreakdown } from '../engine/combat';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Le duel ouvert, au tour du héros. */
 function leDuel() {

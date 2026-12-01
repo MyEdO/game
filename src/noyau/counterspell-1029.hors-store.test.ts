@@ -14,6 +14,7 @@ import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -86,7 +87,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     freeze(E, heroes[0], { ...CRIT, cast: true }, { missile: false, critChoice: 'ineluctable' });
     expect(routeCounterspell(banc.getState, banc.setState)).toBe(false);
     expect(banc.getState().pendingCounterspell).toBeNull();
-    expect(banc.getState().pendingCast!.result!.log.texte, 'aucun Contre-sort inline non plus').toBe('x');
+    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucun Contre-sort inline non plus').toBe('x');
     expect(heroes[0].dispelledThisRound).toBeFalsy();
     // Le MÊME choix sans le DR (« si vous obtenez suffisamment de DR ») ne verrouille rien.
     const SORT: SpellLike = { label: 'Carreau', ecole: 'Sort', family: 'arcane', cn: 4, duration: null };
@@ -114,7 +115,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     expect(routeCounterspell(banc.getState, banc.setState), 'la Dissipation attend le choix').toBe(false);
     expect(banc.getState().pendingCounterspell).toBeNull();
     expect(banc.getState().pendingCast!.counterspellRouted, 'le moment n’est pas consommé').toBeFalsy();
-    expect(banc.getState().pendingCast!.result!.log.texte, 'aucune Dissipation avant le choix').toBe('x');
+    expect(texteDe(banc.getState().pendingCast!.result!.log), 'aucune Dissipation avant le choix').toBe('x');
     expect(E.dispelledThisRound).toBeFalsy();
     // AUCUN clic : « Appliquer » n'applique RIEN (LDB 46 l.28 — sans choix, l'effet retenu n'est aucun
     // des trois) ; la situation reste ouverte au lieu d'avancer sur un défaut lu en douce.
@@ -128,7 +129,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     // lieu, et APRÈS le choix : le moment du Contre-sort suit la résolution du Critique.
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.dispelledThisRound,
       'la Dissipation s’est jouée une fois le choix d’effet tranché').toBe(true);
-    expect(banc.getState().battle!.log.some((e) => e.entree.texte.includes('Contre-sort de'))).toBe(true);
+    expect(banc.getState().battle!.log.some((e) => texteDe(e.entree).includes('Contre-sort de'))).toBe(true);
   });
 
   it('HOSTILITÉ (arbitrage 2026-08-03) : un ennemi ne contre pas le Sort d’un ennemi ; le héros, si', () => {
@@ -179,7 +180,7 @@ describe('#1029/#1040 — le Contre-sort au RAW : moment, verrous, hostilité, N
     banc.getState().jetValider('contreSort');
     const res = banc.getState().pendingCast!.result!;
     expect(res.dispelled, 'un succès quelconque dissipe (LDB 46 l.156)').toBe(true);
-    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, e.entree.texte])).toEqual([[E2.id, 'DISSIPÉ']]);
+    expect(entreesDuContreSort(banc.getState, h1.id).map((e) => [e.actorId, texteDe(e.entree)])).toEqual([[E2.id, 'DISSIPÉ']]);
   });
 
   it('« Laisser passer » APRÈS un chant GAGNANT est INERTE : le Sort dissipé ne se résout pas quand même', () => {

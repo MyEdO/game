@@ -85,6 +85,8 @@ const jumeauxMuets = (vocabulaires: Map<string, CompteDeNoeuds>): string[] =>
 
 /** Les vocabulaires NOMMÉS, par leurs options — un par `enumNomme` atteint depuis le registre. */
 const NOMMES = [
+  // Portée des cotisations et de la répartition d’un marchand. MyEdO/game#5251
+  'compagnie',
   // `sexeSchema` (#1897) : le sexe d'une apparence, porté par `entityAppearanceSchema` et `pregens`.
   'M|F',
   'N|NE|E|SE|S|SO|O|NO',
@@ -110,6 +112,8 @@ const NOMMES = [
   'hip|gable|shed|flat',
   'mineure|majeure|importante',
   'mineure|moderee|majeure',
+  // `palierDeBandeSchema` (#5274) : le palier du jet qui ouvre une bande d'issue d'Activité (`activities.outcomes[].palier`).
+  'minime|normal|impressionnant|stupefiant',
   'minuscule|tres-petite|petite|moyenne|grande|enorme|monstrueuse',
   // `sizeCategorySchema` (#1688) : la porte UNIQUE des defs qui nomment une catégorie de Taille
   // (`structures.taille`, `trappings.sizeFor`, `talents.size`, `CustomStatblock.size`), nommée avec
@@ -269,6 +273,8 @@ const NOMMES = [
   'tete|coiffure|tenue|emplacement|piece|variante|ensemble|embleme',
   'vetement|armure|accessoire',
   'trapping|tenue',
+  // `garde-robe.couvreChef` (#5408) : la pièce principale et ses ornements.
+  'principal|ornement',
   // `mainSchema` (`grammaire/valeurs.ts`) : la main d'un objet tenu (`prises`) ou d'une arme (`weaponHand`).
   'main|secondaire',
   // `acteDeDeverrouillageSchema` (#3606 M2a2) : l'acte de soin qui lève le verrou d'un État (LDB 18).

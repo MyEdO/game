@@ -126,8 +126,8 @@ export interface TavernRoundOutcome {
 }
 
 /**
- * `drBonus` = Bonus de Caractéristique AJOUTÉ au DR de la manche, PAR CAMP (Bras de fer NADJ 16
- * l.34 : « à chaque tour, ajoutez votre Bonus de Force au nombre de DR que vous avez obtenus »).
+ * `drBonus` = Bonus de Caractéristique AJOUTÉ au DR de la manche, PAR CAMP (Bras de fer
+ * NADJ 16 l.34 : « à chaque tour, ajoutez votre Bonus de Force au nombre de DR que vous avez obtenus »).
  * Son ORDRE vis-à-vis du plafond de manche (`drCap`) est une DÉCISION D'INGÉNIERIE, pas une règle :
  * aucune entrée du catalogue ne porte les deux à la fois, l'écart est donc inobservable en jeu. Le
  * choix retenu — plafonner le DR OBTENU au Test, puis ajouter le Bonus — suit la seule entrée qui
@@ -161,8 +161,8 @@ export function specialsApplicables(game: TavernGame, actor: Combatant | undefin
   return (game.specials ?? []).filter((s) => hasTalent(actor, s.hasTalent));
 }
 
-/** La Difficulté DE BASE d'un Test du jeu : celle de l'option retenue, sinon celle du jeu (NADJ 16
- *  l.90, l.105, l.125, l.145), sinon Intermédiaire (LDB 12 l.166). PUR. */
+/** La Difficulté DE BASE d'un Test du jeu : celle de l'option retenue, sinon celle du jeu
+ *  (NADJ 16 l.90, l.105, l.125, l.145), sinon Intermédiaire (LDB 12 l.166). PUR. */
 export function difficulteDeBase(game: TavernGame, choix?: number): Difficulty {
   return game.options?.[choix ?? 0]?.test.difficulty ?? game.difficulty ?? TAVERN_TEST_DIFFICULTY;
 }

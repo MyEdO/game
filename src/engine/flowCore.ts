@@ -33,6 +33,7 @@ import type {
   effectTriggerSchema,
   flowTestSchema,
   testFixeSchema,
+  testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
@@ -43,6 +44,7 @@ import {
   estOpDeLaBourseDuGroupe,
   estOpDuMarche,
   estOpDuNavire,
+  estOpDuPaiementEnObjets,
   opDemandeUnDe,
 } from './faitsDOp';
 import { valeurNonLiee } from './formule';
@@ -55,6 +57,7 @@ import type { StakeRef } from '../data';
 import { actorStatus, statusMeets, type PorteurDeStatut } from './social';
 import { gelerLaConstante } from '../lib/gelerProfond';
 import { estObjet } from '../lib/objet.mjs';
+import { unitesDuTrapping } from './items';
 
 export { poserEnjeu } from './enjeuDuTest';
 
@@ -78,6 +81,8 @@ export interface EffectOp {
   ops: GameOp[];
   on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
+  /** Cible de scène explicite portant sur les membres hors scène. */
+  portee?: 'compagnie';
   /** Échéance d'HORLOGE (minute `gameTime`) des effets DURABLES posés par ces ops — BAKÉE sur la feuille
    *  (durée d'un consommable résolue AU BOIRE, `bakeConsumableFlow`) pour SURVIVRE aux suspensions (une
    *  branche de `test` voyage sérialisée dans un pending/meta, jamais une closure). Lue par `leafOpsCtx`
@@ -180,7 +185,7 @@ export type { Condition } from '../data/schemas/grammaire/mecanique';
 export interface ConditionCtx {
   flags: Record<string, boolean>;
   gameTime: number;
-  party?: { id?: string; dead?: boolean; items?: { trappingId?: string }[];
+  party?: { id?: string; dead?: boolean; items?: { trappingId?: string; qty?: number }[];
     /** Compétences possédées (#711 `skill`) — instances brutes, comme `Combatant.skills`. */
     skills?: { id: string; spec?: string; advances?: number }[];
     /** Talents possédés (`talent`) — instances brutes, comme `Combatant.talents`. */
@@ -191,6 +196,8 @@ export interface ConditionCtx {
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
     activeEffects?: PorteurDeStatut['activeEffects'] }[];
   money?: Purse;
+  /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
+  compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
@@ -282,13 +289,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
-      const have = (ctx.party ?? []).reduce((n, h) => n + (h.items ?? []).filter((it) => it.trappingId === id).length, 0);
-      return have >= need;
+      const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
+      return unitesDuTrapping(porteurs ?? [], id) >= need;
     }
     case 'money': {
       const seuil = seuilDeBourse(cond.atLeast);
       if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
-      return ctx.money ? brassValue(ctx.money) >= brassValue(seuil.montant) : false;
+      const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
+      return bourse !== undefined && brassValue(bourse) >= brassValue(seuil.montant);
     }
     case 'partyDead': {
       if (typeof cond.who === 'object') return membreDesigne(ctx, cond.who.etat)?.dead === true;
@@ -380,6 +388,8 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
 export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
+  testeur?: z.output<typeof testDeSceneSchema>['testeur'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
@@ -597,8 +607,8 @@ const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlad
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
  *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`) ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDAttaquesSubies(o);
+ *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`) ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */

@@ -9,8 +9,9 @@ import { scenarioEntities } from '../../src/scenes/opera/furnished';
 import { sceneMetresPerTile, tileAt } from '../../src/noyau/monde/scene';
 import { propFootTiles } from '../../src/noyau/monde/footprint';
 import { terrainWalkable } from '../../src/noyau/monde/terrain';
+import { composerLeJeu } from '../../src/hote/catalogue';
 
-const scene = buildOperaFloorplan();
+const scene = buildOperaFloorplan(composerLeJeu({}));
 const W = scene.dimensions.w, H = scene.dimensions.h;
 const seatSet = new Set(parterreSeatCells().map((c) => `${c.x},${c.y}`));
 const bad: string[] = [];

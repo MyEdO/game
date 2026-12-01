@@ -1,72 +1,113 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { tableTotale } from '../lib/tableTotale';
 import { makeRNG } from './dice';
+import { deFixe } from './dice.testkit';
 import { AVAILABILITIES } from './types';
 import {
   rollAvailability, rollStock, fullStock, dispoPct, type CatalogItem,
   barterRatio, barterRatios, availabilityAfterHalvings, priceAfterHalvings, availabilitySearchBonus,
-  isTradable, outOfTradeReason,
+  isTradable, outOfTradeReason, colonneDeLaTaille,
 } from './disponibilite';
-import dispoJson from '../data/disponibilite.json';
-import { setRule, resetRule } from './policy';
+
+const sourceDesSeuils = { book: 'livre-de-base', page: 290 };
+const sourceDesRatios = { book: 'livre-de-base', page: 291 };
+const ratio = (give: number, get: number) => ({ give, get });
+type RatioDeTroc = ReturnType<typeof ratio>;
+const ratiosDe = (...ratios: [RatioDeTroc, RatioDeTroc, RatioDeTroc, RatioDeTroc]) =>
+  tableTotale(AVAILABILITIES, (_palier, index) => ratios[index]);
+const marche: NonNullable<LivreDeTest['disponibilite.json']> = {
+  id: 'disponibilite',
+  type: 'disponibilite',
+  label: 'Disponibilité et troc',
+  dispoPct: [
+    { availability: 'limitee', pct: { village: 30, ville: 60, cite: 90 }, source: sourceDesSeuils },
+    { availability: 'rare', pct: { village: 15, ville: 30, cite: 45 }, source: sourceDesSeuils },
+  ],
+  barterRatios: [
+    { give: 'commune', ratios: ratiosDe(ratio(1, 1), ratio(2, 1), ratio(4, 1), ratio(8, 1)), source: sourceDesRatios },
+    { give: 'limitee', ratios: ratiosDe(ratio(1, 2), ratio(1, 1), ratio(2, 1), ratio(4, 1)), source: sourceDesRatios },
+    { give: 'rare', ratios: ratiosDe(ratio(1, 4), ratio(1, 2), ratio(1, 1), ratio(2, 1)), source: sourceDesRatios },
+    { give: 'exotique', ratios: ratiosDe(ratio(1, 8), ratio(1, 4), ratio(1, 2), ratio(1, 1)), source: sourceDesRatios },
+  ],
+  colonneParTaille: { 1: 'village', 2: 'village', 3: 'ville', 4: 'cite' },
+  provenanceDeColonneParTaille: { maison: 'Configuration des colonnes de la fixture.' },
+};
+
+const catalogue = catalogueDeTest({
+  'disponibilite.json': marche,
+  'reglesOptionnelles.json': [{
+    id: 'marche-cite-stock',
+    type: 'reglesOptionnelles',
+    label: 'Stock de cité',
+    ref: 'LDB 59 l.34',
+    maison: 'Quantité de base dans la fixture.',
+    group: 'Marché',
+    kind: 'param',
+    default: 99,
+    min: 1,
+    max: 999,
+  }],
+});
 
 describe('disponibilite — Disponibilité RAW (LDB 59 l.13-34, p.290-291)', () => {
   it('table RAW : Limitée 30/60/90, Rare 15/30/45', () => {
-    expect(dispoPct().limitee).toEqual({ village: 30, ville: 60, cite: 90 });
-    expect(dispoPct().rare).toEqual({ village: 15, ville: 30, cite: 45 });
+    expect(dispoPct(catalogue).limitee).toEqual({ village: 30, ville: 60, cite: 90 });
+    expect(dispoPct(catalogue).rare).toEqual({ village: 15, ville: 30, cite: 45 });
   });
   it('Commune → toujours en stock (sans Test)', () => {
-    const r = rollAvailability('commune', 'village', makeRNG(1));
+    const r = rollAvailability('commune', 'village', makeRNG(1), 0, catalogue);
     expect(r.inStock).toBe(true);
     expect(r.test).toBeUndefined();
-    expect(r.qty).toBe(2); // base 1 × 2 (Commune)
+    expect(r.qty).toBe(2); // LDB 59 l.34
   });
   it('Exotique → jamais en stock', () => {
-    expect(rollAvailability('exotique', 'cite', makeRNG(1)).inStock).toBe(false);
+    expect(rollAvailability('exotique', 'cite', makeRNG(1), 0, catalogue).inStock).toBe(false);
   });
   it('Limitée à la Ville : un seed réussit, un autre échoue ; Test exposé', () => {
     let win = -1, lose = -1;
     for (let s = 1; s < 50 && (win < 0 || lose < 0); s++) {
-      const r = rollAvailability('limitee', 'ville', makeRNG(s));
+      const r = rollAvailability('limitee', 'ville', makeRNG(s), 0, catalogue);
       if (r.inStock && win < 0) win = s;
       if (!r.inStock && lose < 0) lose = s;
     }
     expect(win).toBeGreaterThan(0);
     expect(lose).toBeGreaterThan(0);
-    const r = rollAvailability('limitee', 'ville', makeRNG(win));
+    const r = rollAvailability('limitee', 'ville', makeRNG(win), 0, catalogue);
     expect(r.test).toMatchObject({ target: 60 });
-    expect(r.qty).toBeGreaterThanOrEqual(1); // Ville 1d10, Limitée = base
+    expect(r.qty).toBeGreaterThanOrEqual(1); // LDB 59 l.34
   });
   it('Rare en stock : quantité = ceil(base/2) (÷2 arrondi sup.)', () => {
     let s = 1;
-    while (!rollAvailability('rare', 'village', makeRNG(s)).inStock && s < 200) s++;
-    expect(rollAvailability('rare', 'village', makeRNG(s)).qty).toBe(1);
+    while (!rollAvailability('rare', 'village', makeRNG(s), 0, catalogue).inStock && s < 200) s++;
+    expect(rollAvailability('rare', 'village', makeRNG(s), 0, catalogue).qty).toBe(1);
   });
   it('rollStock : déterministe (même seed → même stock), filtre Exotique, curaté forcé', () => {
-    const cat: CatalogItem[] = [
+    const articles: CatalogItem[] = [
       { id: 'epee', label: 'Épée', availability: 'commune' },
       { id: 'arquebuse', label: 'Arquebuse', availability: 'rare' },
       { id: 'clavecin', label: 'Clavecin', availability: 'exotique' },
     ];
-    const a = rollStock(cat, 'ville', makeRNG(7));
-    const b = rollStock(cat, 'ville', makeRNG(7));
+    const a = rollStock(articles, 'ville', makeRNG(7), [], 0, catalogue);
+    const b = rollStock(articles, 'ville', makeRNG(7), [], 0, catalogue);
     expect(a).toEqual(b); // déterministe
-    expect(a.stock.find((l) => l.id === 'epee')!.qty).toBeGreaterThan(0); // Commune toujours
-    expect(a.stock.find((l) => l.id === 'clavecin')).toBeUndefined(); // Exotique exclu
-    const withCurated = rollStock(cat, 'ville', makeRNG(7), ['clavecin']); // curated = ids stables
+    expect(a.stock.find((l) => l.id === 'epee')!.qty).toBeGreaterThan(0); // LDB 59 l.17
+    expect(a.stock.find((l) => l.id === 'clavecin')).toBeUndefined(); // LDB 59 l.21
+    const withCurated = rollStock(articles, 'ville', makeRNG(7), ['clavecin'], 0, catalogue); // curated = ids stables
     expect(withCurated.stock.find((l) => l.id === 'clavecin')!.qty).toBeGreaterThan(0); // curaté forcé
   });
   it('fullStock (système simplifié, LDB 59 l.15) : tout sauf Exotique/null en stock sans Test', () => {
-    const cat: CatalogItem[] = [
+    const articles: CatalogItem[] = [
       { id: 'epee', label: 'Épée', availability: 'commune' },
       { id: 'arquebuse', label: 'Arquebuse', availability: 'rare' },
       { id: 'clavecin', label: 'Clavecin', availability: 'exotique' },
       { id: 'nd', label: 'Inconnu', availability: null },
     ];
-    const s = fullStock(cat, 'ville', makeRNG(7));
+    const s = fullStock(articles, 'ville', makeRNG(7), [], catalogue);
     expect(s.find((l) => l.id === 'epee')!.qty).toBeGreaterThan(0);
-    expect(s.find((l) => l.id === 'arquebuse')!.qty).toBeGreaterThan(0); // Rare présente SANS Test de Disponibilité
+    expect(s.find((l) => l.id === 'arquebuse')!.qty).toBeGreaterThan(0);
     expect(s.every((l) => l.test === undefined)).toBe(true); // aucun Test de Disponibilité
-    expect(s.find((l) => l.id === 'clavecin')).toBeUndefined(); // Exotique exclu
+    expect(s.find((l) => l.id === 'clavecin')).toBeUndefined(); // LDB 59 l.21
     expect(s.find((l) => l.id === 'nd')).toBeUndefined(); // availability nulle exclue
   });
 });
@@ -76,18 +117,18 @@ describe('disponibilite — recherche active (LDB 59 l.50)', () => {
     expect(availabilitySearchBonus({})).toBe(0);
     expect(availabilitySearchBonus({ coherentCareer: true })).toBe(10);
     expect(availabilitySearchBonus({ diligent: true, coherentCareer: true })).toBe(20);
-    expect(availabilitySearchBonus({ diligent: true, coherentCareer: true, gossipDay: true })).toBe(20); // plafond
+    expect(availabilitySearchBonus({ diligent: true, coherentCareer: true, gossipDay: true })).toBe(20); // LDB 59 l.50
   });
   it('rollAvailability : +bonus élève la cible du Test (Rare Village 15 % → 35 % à +20)', () => {
     // Un seed qui échoue à 15 % mais réussit à 35 % prouve que le bonus a bougé la cible.
     let s = 1;
     for (; s < 300; s++) {
-      const base = rollAvailability('rare', 'village', makeRNG(s));
-      const boosted = rollAvailability('rare', 'village', makeRNG(s), 20);
+      const base = rollAvailability('rare', 'village', makeRNG(s), 0, catalogue);
+      const boosted = rollAvailability('rare', 'village', makeRNG(s), 20, catalogue);
       if (!base.inStock && boosted.inStock) break;
     }
     expect(s).toBeLessThan(300);
-    expect(rollAvailability('rare', 'village', makeRNG(s), 20).test).toMatchObject({ target: 35 }); // 15 + 20
+    expect(rollAvailability('rare', 'village', makeRNG(s), 20, catalogue).test).toMatchObject({ target: 35 }); // LDB 59 l.50
   });
 });
 
@@ -95,8 +136,8 @@ describe('disponibilite — Baisse des prix : Disponibilité acheteur (LDB 59 l.
   it('chaque division par deux monte la Disponibilité d’un cran (Exotique + 2 = Limitée)', () => {
     expect(availabilityAfterHalvings('exotique', 0)).toBe('exotique');
     expect(availabilityAfterHalvings('exotique', 1)).toBe('rare');
-    expect(availabilityAfterHalvings('exotique', 2)).toBe('limitee'); // exemple canon (l.62)
-    expect(availabilityAfterHalvings('exotique', 5)).toBe('commune'); // borné à Commune
+    expect(availabilityAfterHalvings('exotique', 2)).toBe('limitee'); // LDB 59 l.62
+    expect(availabilityAfterHalvings('exotique', 5)).toBe('commune');
     expect(availabilityAfterHalvings('commune', 3)).toBe('commune');
   });
   it('priceAfterHalvings : base ÷ 2^n (100 CO → 25 CO après 2 baisses)', () => {
@@ -107,77 +148,81 @@ describe('disponibilite — Baisse des prix : Disponibilité acheteur (LDB 59 l.
 
 describe('disponibilite — Troc (LDB 59 l.64-76)', () => {
   it('table RATIOS DE TROC recopiée verbatim', () => {
-    expect(barterRatios().commune.exotique).toEqual([8, 1]);
-    expect(barterRatios().exotique.commune).toEqual([1, 8]);
-    expect(barterRatios().limitee.rare).toEqual([2, 1]);
-    expect(barterRatios().rare.limitee).toEqual([1, 2]);
+    expect(barterRatios(catalogue).commune.exotique).toEqual([8, 1]);
+    expect(barterRatios(catalogue).exotique.commune).toEqual([1, 8]);
+    expect(barterRatios(catalogue).limitee.rare).toEqual([2, 1]);
+    expect(barterRatios(catalogue).rare.limitee).toEqual([1, 2]);
   });
   it('barterRatio : 8 unités communes contre 1 exotique ; réflexivité même Disponibilité = 1:1', () => {
-    expect(barterRatio('commune', 'exotique')).toEqual({ give: 8, get: 1 });
-    expect(barterRatio('exotique', 'commune')).toEqual({ give: 1, get: 8 });
-    expect(barterRatio('rare', 'rare')).toEqual({ give: 1, get: 1 });
+    expect(barterRatio('commune', 'exotique', catalogue)).toEqual({ give: 8, get: 1 });
+    expect(barterRatio('exotique', 'commune', catalogue)).toEqual({ give: 1, get: 8 });
+    expect(barterRatio('rare', 'rare', catalogue)).toEqual({ give: 1, get: 1 });
   });
 });
 
-describe('disponibilite — donnée éditable (src/data/disponibilite.json, #366)', () => {
-  it('chaque entrée migrée porte sa source (book + page)', () => {
-    const entries = [...dispoJson.dispoPct, ...dispoJson.barterRatios];
-    expect(entries.length).toBe(6); // 2 lignes de %, 4 lignes de troc
-    for (const e of entries) {
-      expect(e.source.book).toBe('livre-de-base');
-      expect(typeof e.source.page).toBe('number');
-      expect(e.source.page).toBeGreaterThan(0);
-    }
+it('retrouve les seuils, le stock de cité, la colonne et le troc propres à chaque catalogue', () => {
+  const autreCatalogue = catalogueDeTest({
+    ...catalogue,
+    'disponibilite.json': {
+      ...marche,
+      dispoPct: marche.dispoPct.map((ligne) => ligne.availability === 'limitee'
+        ? { ...ligne, pct: { ...ligne.pct, village: 65 } }
+        : ligne),
+      barterRatios: marche.barterRatios.map((ligne) => ligne.give === 'commune'
+        ? { ...ligne, ratios: { ...ligne.ratios, exotique: ratio(13, 2) } }
+        : ligne),
+      colonneParTaille: { ...marche.colonneParTaille, 2: 'ville' },
+    },
+    regles: { 'marche-cite-stock': 3 },
   });
+  const articles: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
+  const lecture = (cat: typeof catalogue) => ({
+    test: rollAvailability('limitee', 'village', deFixe(45), 0, cat),
+    colonne: colonneDeLaTaille(2, cat),
+    stock: fullStock(articles, 'cite', deFixe(1), [], cat)[0].qty,
+    troc: barterRatio('commune', 'exotique', cat),
+  });
+
+  const premiere = {
+    test: { inStock: false, qty: 0, test: { roll: 45, target: 30 } },
+    colonne: 'village',
+    stock: 198,
+    troc: { give: 8, get: 1 },
+  };
+  expect(lecture(catalogue)).toEqual(premiere);
+  expect(lecture(autreCatalogue)).toEqual({
+    test: { inStock: true, qty: 1, test: { roll: 45, target: 65 } },
+    colonne: 'ville',
+    stock: 6,
+    troc: { give: 13, get: 2 },
+  });
+  expect(lecture(catalogue)).toEqual(premiere);
 });
 
-/**
- * Quantité en CITÉ — LDB 59 l.34 : « les cités en possèdent autant que le MJ le juge approprié ». Le RAW
- * ne chiffre rien : la valeur est MAISON, donc éditable comme les autres (règle `marche-cite-stock`).
- */
-describe('quantité en Cité — règle éditable `marche-cite-stock` (LDB 59 l.34, non chiffré)', () => {
-  afterEach(() => resetRule('marche-cite-stock'));
-
-  it('défaut 99 (stock pratiquement illimité), ×2 pour un objet Commun', () => {
-    const cat: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
-    expect(fullStock(cat, 'cite', makeRNG(1))[0].qty).toBe(198);
-  });
-
-  it('surchargée : la Cité suit la valeur éditée (cité rationnée)', () => {
-    setRule('marche-cite-stock', 3);
-    const cat: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
-    expect(fullStock(cat, 'cite', makeRNG(1))[0].qty).toBe(6);
-  });
+it('applique le stock de cité par défaut si la quantité du catalogue est non numérique', () => {
+  const catalogueBooleen = catalogueDeTest({ ...catalogue, regles: { 'marche-cite-stock': true } });
+  const articles: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
+  expect(fullStock(articles, 'cite', deFixe(1), [], catalogueBooleen)[0].qty).toBe(198);
 });
 
-/**
- * `curated` (« Articles garantis en stock […] Disponibilité ignorée », `data/schemas/merchants.types.ts`) est
- * un contrat de l'ARCHÉTYPE, pas du mode de marché : les deux instantanés de stock l'honorent.
- */
 describe('fullStock — le stock garanti (`curated`) passe outre la Disponibilité', () => {
-  const cat: CatalogItem[] = [
+  const articles: CatalogItem[] = [
     { id: 'clavecin', label: 'Clavecin', availability: 'exotique' },
     { id: 'nd', label: 'Inconnu', availability: null },
   ];
 
   it('sans curated : Exotique et absence restent exclus', () => {
-    expect(fullStock(cat, 'ville', makeRNG(7)).map((l) => l.id)).toEqual([]);
+    expect(fullStock(articles, 'ville', makeRNG(7), [], catalogue).map((l) => l.id)).toEqual([]);
   });
 
   it('avec curated : les deux entrent en stock, quantité ≥ 1', () => {
-    const s = fullStock(cat, 'ville', makeRNG(7), ['clavecin', 'nd']);
+    const s = fullStock(articles, 'ville', makeRNG(7), ['clavecin', 'nd'], catalogue);
     expect(s.map((l) => l.id)).toEqual(['clavecin', 'nd']);
     expect(s.every((l) => l.qty >= 1)).toBe(true);
   });
 });
 
-/**
- * HORS COMMERCE (LDB 59 l.15) — les quatre classes forment l'ensemble FERMÉ des Possessions du commerce
- * ordinaire. Une ligne qui n'en porte aucune (marque « ND » de LDB 62 l.31 / LDB 68 l.11, ou aucune
- * valeur imprimée : tiret de LDB 62 l.28, entrée hors table) n'est pas mal classée — elle est hors du
- * commerce. Contrat du chemin ACHAT : elle n'a pas de Test de Disponibilité, donc pas de stock — sauf
- * déclaration nommée du marchand (`curated`).
- */
+/** LDB 59 l.15 ; LDB 62 l.28, l.31 ; LDB 68 l.11 */
 describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
   it('les 4 classes RAW sont commerçables ; « ND », null et undefined ne le sont pas', () => {
     for (const av of AVAILABILITIES) expect(isTradable(av)).toBe(true);
@@ -192,20 +237,20 @@ describe('hors commerce — `isTradable` et le chemin ACHAT', () => {
   });
 
   it('ACHAT : ni « ND » ni l’absence n’entrent en stock (rollStock comme fullStock)', () => {
-    const cat: CatalogItem[] = [
+    const articles: CatalogItem[] = [
       { id: 'epee', label: 'Épée', availability: 'commune' },
       { id: 'licence', label: 'Licence de Guilde', availability: 'ND' as unknown as null },
       { id: 'mains', label: 'Mains nues', availability: null },
     ];
-    expect(rollStock(cat, 'cite', makeRNG(3)).stock.map((l) => l.id)).toEqual(['epee']);
-    expect(fullStock(cat, 'cite', makeRNG(3)).map((l) => l.id)).toEqual(['epee']);
+    expect(rollStock(articles, 'cite', makeRNG(3), [], 0, catalogue).stock.map((l) => l.id)).toEqual(['epee']);
+    expect(fullStock(articles, 'cite', makeRNG(3), [], catalogue).map((l) => l.id)).toEqual(['epee']);
   });
 
   it('CONTRE-ÉPREUVE : nommément `curated`, le marchand les tient — sans modulation de classe', () => {
-    const cat: CatalogItem[] = [{ id: 'licence', label: 'Licence de Guilde', availability: null }];
-    const s = fullStock(cat, 'village', makeRNG(3), ['licence']);
+    const articles: CatalogItem[] = [{ id: 'licence', label: 'Licence de Guilde', availability: null }];
+    const s = fullStock(articles, 'village', makeRNG(3), ['licence'], catalogue);
     expect(s.map((l) => l.id)).toEqual(['licence']);
-    expect(s[0].qty).toBe(1); // Village = 1, aucun ×2 de classe Commune inventé
-    expect(rollStock(cat, 'village', makeRNG(3), ['licence']).stock.map((l) => l.id)).toEqual(['licence']);
+    expect(s[0].qty).toBe(1); // LDB 59 l.34
+    expect(rollStock(articles, 'village', makeRNG(3), ['licence'], 0, catalogue).stock.map((l) => l.id)).toEqual(['licence']);
   });
 });

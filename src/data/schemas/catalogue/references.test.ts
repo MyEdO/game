@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { parserSousCatalogue } from './references';
-import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
+import { parserSousCatalogue, traitProjectingManeuver } from './references';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from './catalogueDeTest.testkit';
 import {
   idDe,
   recordDIds,
@@ -16,15 +16,14 @@ import {
 } from '../grammaire/ref';
 import { catalogueSpecs, idsDe, idsDeLEspaceSous, refusDeLEntree, refusDeSpec } from './ids';
 import { traitInstanceSchema } from '../grammaire/reference';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { listeCle, ouvrirPortees } from '../grammaire/collection-cle';
 import { CIBLE_D_APPARTENANCE } from '../grammaire/sousListes';
 import { schema as schemaDesGroupes } from '../defs/groups';
 import { schema as schemaDesNiveaux } from '../defs/careerLevels';
 import { licencesDeGuildeSchema } from '../defs/merchants';
-import { idDeFixture } from '../../idDeFixture.testkit';
 
-const LIVRE = idDeFixture('book', 'livre-de-test');
+const CAT_VIDE = catalogueDeTest({});
+const LIVRE = idDeFixtureSousCatalogue('book', 'livre-de-test', undefined, CAT_VIDE);
 const GROUPE = 'groupe-du-livre-de-test';
 const GROUPE_RELATIF = 'groupe-relatif-du-livre-de-test';
 const ARME = 'arme-du-livre-de-test';
@@ -37,11 +36,14 @@ const GROUPES: LivreDeTest['groups.json'] = [
 ];
 
 const GROUPES_D_ARMES: LivreDeTest['weaponGroups.json'] = [
-  { id: ARME, type: 'weaponGroups', label: 'Arme du livre de test', kind: 'weapon', combat: 'melee', maniement: 'hampe', rendu: { id: idDeFixture('rendu', 'arme-blanche') }, source: { book: LIVRE, page: 1 } },
+  { id: ARME, type: 'weaponGroups', label: 'Arme du livre de test', kind: 'weapon', combat: 'melee', maniement: 'hampe', rendu: { id: idDeFixtureSousCatalogue('rendu', 'arme-blanche', undefined, CAT_VIDE) }, source: { book: LIVRE, page: 1 } },
   { id: INVENTAIRE, type: 'weaponGroups', label: 'Inventaire du livre de test', kind: 'inventory', source: { book: LIVRE, page: 1 } },
 ];
 
 const CAT = catalogueDeTest({ 'groups.json': GROUPES, 'weaponGroups.json': GROUPES_D_ARMES });
+
+/** La levée d'une lecture d'ids hors de la fenêtre d'un catalogue (`grammaire/ref.ts`). */
+const HORS_FENETRE = /Lecture d’ids hors de la fenêtre d’un catalogue/;
 
 /** Les fautes d'un parse refusé, en `{ path, message }`. */
 function fautes(r: z.ZodSafeParseResult<unknown>) {
@@ -92,15 +94,15 @@ describe('parserSousCatalogue — le parse, chaque id jugé contre le catalogue 
     expect(parserSousCatalogue(union, { x: ID_MORT }, CAT).success).toBe(false);
   });
 
-  it('le lecteur est BORNÉ à l’appel : le parse ordinaire juge encore à l’index, après un parse, une imbrication et une levée', () => {
+  it('le lecteur est BORNÉ à l’appel : hors de lui le parse ordinaire LÈVE, après un parse, une imbrication et une levée', () => {
     const feuille = idDe('groupe');
     expect(parserSousCatalogue(feuille, GROUPE, CAT).success).toBe(true);
-    expect(feuille.safeParse(GROUPE).success).toBe(false);
+    expect(() => feuille.safeParse(GROUPE)).toThrow(HORS_FENETRE);
     const vide = catalogueDeTest({ 'groups.json': [] });
     expect(sousLeCatalogue(() => new Set([GROUPE]), CAT, () => [parserSousCatalogue(feuille, GROUPE, vide).success, feuille.safeParse(GROUPE).success])).toEqual([false, true]);
-    const indexe = [...idsDe('groupe', catalogueDuProcessus())][0];
+    expect(() => feuille.safeParse(GROUPE)).toThrow(HORS_FENETRE);
     expect(() => sousLeCatalogue(() => new Set(), CAT, () => { throw new Error('levée du livre de test'); })).toThrow('levée du livre de test');
-    expect(feuille.safeParse(indexe).success, 'l’id de l’index est admis après la levée').toBe(true);
+    expect(() => feuille.safeParse(GROUPE), 'hors fenêtre après la levée').toThrow(HORS_FENETRE);
   });
 
   it('une faute de FORME reste refusée, à son path', () => {
@@ -108,8 +110,8 @@ describe('parserSousCatalogue — le parse, chaque id jugé contre le catalogue 
   });
 
   it('une entrée et une seconde qui la référence, créées sur une bibliothèque candidate, sont acceptées sans `npm run gen`', () => {
-    const candidate: LivreDeTest['groups.json'] = [...GROUPES, { id: 'groupe-composite-du-livre-de-test', type: 'groups', label: 'Composite', inclut: [idDeFixture('groupe', GROUPE)] }];
-    expect(schemaDesGroupes.safeParse(candidate).success, 'l’index des ids généré ne connaît pas l’entrée neuve').toBe(false);
+    const candidate: LivreDeTest['groups.json'] = [...GROUPES, { id: 'groupe-composite-du-livre-de-test', type: 'groups', label: 'Composite', inclut: [idDeFixtureSousCatalogue('groupe', GROUPE, undefined, CAT_VIDE)] }];
+    expect(parserSousCatalogue(schemaDesGroupes, candidate, CAT_VIDE).success, 'le catalogue vide ne déclare pas le groupe inclus').toBe(false);
     expect(parserSousCatalogue(schemaDesGroupes, candidate, catalogueDeTest({ 'groups.json': candidate })).success).toBe(true);
   });
 });
@@ -125,10 +127,10 @@ const ELEMENTS: PorteeLocale = { collection: 'elements', catalogue: 'éléments 
 
 describe('parserSousCatalogue — les lectures d’ids des defs et les décisions de portée suivent le catalogue passé', () => {
   it('`lire.catalogue(…).ids()` d’un def voit une carrière présente SEULEMENT au catalogue', () => {
-    const cat = catalogueDeTest({ 'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du livre de test', class: { id: idDeFixture('classe', 'classe-du-livre-de-test') }, source: { book: LIVRE, page: 1 } }] });
+    const cat = catalogueDeTest({ 'careers.json': [{ id: CARRIERE, type: 'careers', label: 'Carrière du livre de test', class: { id: idDeFixtureSousCatalogue('classe', 'classe-du-livre-de-test', undefined, CAT_VIDE) }, source: { book: LIVRE, page: 1 } }] });
     const fautesDeLaCarriere = (r: z.ZodSafeParseResult<unknown>) => (r.success ? [] : r.error.issues.filter((i) => i.message.includes(`« ${CARRIERE} »`)));
     expect(fautesDeLaCarriere(parserSousCatalogue(schemaDesNiveaux, [], cat))).toHaveLength(1);
-    expect(fautesDeLaCarriere(schemaDesNiveaux.safeParse([])), 'hors fenêtre, l’index ignore la carrière').toEqual([]);
+    expect(fautesDeLaCarriere(parserSousCatalogue(schemaDesNiveaux, [], CAT_VIDE)), 'le catalogue vide ne déclare aucune carrière').toEqual([]);
   });
 
   it('`lire.catalogue(…).ids()` d’un marchand voit un objet présent SEULEMENT au catalogue', () => {
@@ -138,9 +140,9 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
     ]);
   });
 
-  it('`idsDe` lit le catalogue passé : sous le livre de test, son Groupe ; sous le catalogue du processus, l’index', () => {
+  it('`idsDe` trouve le groupe uniquement dans le catalogue qui le déclare', () => {
     expect(idsDe('groupe', CAT).has(GROUPE)).toBe(true);
-    expect(idsDe('groupe', catalogueDuProcessus()).has(GROUPE)).toBe(false);
+    expect(idsDe('groupe', CAT_VIDE).has(GROUPE)).toBe(false);
   });
 
   it('une spécialisation et une capacité de Trait se jugent sur les entrées du catalogue passé, absentes de l’index', () => {
@@ -174,8 +176,26 @@ describe('parserSousCatalogue — les lectures d’ids des defs et les décision
   });
 });
 
+it('traitProjectingManeuver retrouve le trait et sa prose dans chaque catalogue', () => {
+  const id = idDeFixtureSousCatalogue('maneuver', 'manoeuvre-du-livre-de-test', undefined, CAT_VIDE);
+  const source = { book: LIVRE, page: 1 };
+  const manoeuvres: LivreDeTest['maneuvers.json'] = [
+    { id, type: 'maneuvers', label: 'Manœuvre du livre', kind: 'arme', activation: 'action', coutEnAvantage: 0, stat: 'capacite-de-combat', defense: 'auto', ciblage: 'melee', effects: [], stake: 'Enjeu de la manœuvre.', source },
+  ];
+  const catalogueAvecTrait = (idTrait: string, desc: string) => catalogueDeTest({
+    'maneuvers.json': manoeuvres,
+    'traits.json': [{ id: idTrait, type: 'traits', label: 'Trait du livre', desc, grantsManeuvers: [{ id }], source }],
+  });
+  const a = catalogueAvecTrait('trait-du-livre-a', 'Prose du livre A.');
+  const b = catalogueAvecTrait('trait-du-livre-b', 'Prose du livre B.');
+  expect(traitProjectingManeuver(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
+  expect(traitProjectingManeuver(id, b)).toMatchObject({ id: 'trait-du-livre-b', desc: 'Prose du livre B.' });
+  expect(traitProjectingManeuver(id, a)).toMatchObject({ id: 'trait-du-livre-a', desc: 'Prose du livre A.' });
+  expect(traitProjectingManeuver(id, catalogueDeTest({ 'maneuvers.json': manoeuvres }))).toBeUndefined();
+});
+
 describe('lecteurDe — une suite nichée d’un vocabulaire n’est aucun espace (#5256)', () => {
-  const SON = idDeFixture('son', 'son-de-la-fixture-5256');
+  const SON = idDeFixtureSousCatalogue('son', 'son-de-la-fixture-5256', undefined, CAT_VIDE);
   it('les `specs` d’un id d’un vocabulaire se lisent `undefined`, sans lever', () => {
     expect(idsDeLEspaceSous(`vocabulaire:sons#[${SON}].specs`, CAT)).toBeUndefined();
   });

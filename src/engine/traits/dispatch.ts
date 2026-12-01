@@ -13,7 +13,6 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import {
   findTraitById,
-  findQualityById,
   findDamageTypeById,
   findConditionById,
   findCreatureById,
@@ -28,9 +27,7 @@ import type { PassiveMod } from '../ops';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
 
-/** Inverse : `id` → libellé FR canonique (affichage : inspecteur/Codex/éditeur). Même couverture —
- *  l'id d'un trait EST le slug de son libellé (`engine/traits/parity.test.ts`). */
-export const traitLabelById = (id: string): string => findTraitById(id)?.label ?? id;
+export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => entreeDe('traits', id, cat)?.label ?? id;
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
  *  `SPEC_SOURCES` de sa def : « poison » → « Poison », « sigmar » → « Sigmar ». Sans `specsSource`
@@ -45,19 +42,8 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
-/** Traits dont la valeur est un BONUS de Dégâts signé (« Morsure +9 », « À distance +8 ») — affichés
- *  « +N » et, pour les attaques typées, « Nom +N (Type) » (l'ordre du livre). Les autres traits à
- *  Indice gardent « Nom (Spec) N » (« Immunité (Poison) »), les sauvegardes « Nom N+ » (« Démoniaque 8+ »). */
-/** Rendu lisible et FIDÈLE d'un trait structuré (inverse exact de `parseTraitInstance`, `data/refFormatLivre.ts`)
- *  — inspecteur / Codex / éditeur / libellé d'attaque. Restitue le signe « + » des Dégâts (attaques),
- *  le « + » de seuil des sauvegardes, sinon l'Indice nu ; un Indice relatif entre parenthèses (« Arme (BF
- *  +4) », Middenheim 04 l.29), une autre formule omise. La NATURE est lue en DONNÉE (jamais une liste en
- *  dur) : un Trait d'attaque (`attaque`) affiche « +Dégâts », puis chaque Trait qu'il confère entre
- *  parenthèses (« Attaque caudale +12 (Venin) », ZI 03 l.77). La Difficulté suit l'Aspect (« Souffle +10
- *  (Poison, Difficulté Difficile (–20)) », MDG 16 l.226). Forme d'ALLER-RETOUR de l'éditeur : l'affichage
- *  passe par `traitLisible`. */
-export function formatTrait(t: TraitPose): string {
-  const cat = catalogueDuProcessus();
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.29 ; ZI 03 l.77 ; MDG 16 l.226 */
+export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
 
@@ -70,7 +56,7 @@ export function traitLisible(
 ): string {
   return formaterTrait(t, (id, def, arg) => {
     const cible = cibleDeLArg(id, arg, cat);
-    return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu);
+    return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu, cat);
   }, cat);
 }
 
@@ -95,15 +81,9 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
   return isAttack ? `${head}${val}${rel}${arg}${range}${conferes}` : `${head}${arg}${rel}${val}${range}`;
 }
 
-/** Libellé d'un OPTIONNEL (LDB 76) : un `TraitInstance` ordinaire est dit par `traitLisible` ; une
- *  NOTE composée (joker « Tous les traits », variante « swap ») affiche son `label` source VERBATIM.
- *  SOURCE UNIQUE d'affichage des `optionals` — jamais `traitLisible` sur une note (sinon libellé `undefined`). */
-export const optionalLabel = (e: OptionalEntry): string =>
-  isOptionalNote(e) ? e.label : traitLisible(e);
-
-/** Liste d'optionnels → libellés affichables (Codex/picker), notes composées incluses. */
-export const optionalLabels = (list: OptionalEntry[] | undefined): string[] =>
-  (list ?? []).map(optionalLabel);
+/** LDB 76 l.45 */
+export const optionalLabels = (list: OptionalEntry[] | undefined, cat: Catalogue = catalogueDuProcessus()): string[] =>
+  (list ?? []).map((e) => isOptionalNote(e) ? e.label : traitLisible(e, undefined, cat));
 
 /** Nom du POOL d'une `specsSource` (le TYPE d'argument attendu, pas une valeur) — pour le squelette
  *  d'argument d'un trait (sous-titre du Codex). La carte porte des CLÉS de catalogue, résolues à
@@ -221,12 +201,9 @@ export interface SourceDeSauvegarde {
   id: string;
 }
 
-/** NOTATION RAW d'une sauvegarde « 1d10 ≥ Indice » — `LDB 47 l.410` écrit « Protection (6+) »,
- *  `LDB 60 l.32` « Solide 3 […] un Test de Sauvegarde de 7+ ». GRAPHIE UNIQUE du seuil, partout où il
- *  s'affiche (journal de combat, Codex, atelier d'op) : le nom de la SOURCE, son Indice, le « + ».
- *  L'Indice peut être une `Formula` déjà résumée (atelier). */
-export function formatWardSave(source: SourceDeSauvegarde, indice: number | string): string {
-  const label = source.kind === 'trait' ? traitLabelById(source.id) : (findQualityById(source.id)?.label ?? source.id);
+/** LDB 47 l.410 ; LDB 60 l.30-32 */
+export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {
+  const label = source.kind === 'trait' ? traitLabelById(source.id, cat) : (entreeDe('qualities', source.id, cat)?.label ?? source.id);
   return `${label} (${indice}+)`;
 }
 

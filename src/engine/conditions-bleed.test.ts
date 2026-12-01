@@ -7,6 +7,8 @@ import { setRule, resetRule } from './policy';
 import type { Combatant } from './types';
 import { deFixe, desDuTest } from './dice.testkit';
 import { combattantDeTest, blessuresDeBase } from './combattantDeTest.testkit';
+import { texteDe } from './journal.testkit';
+import { faitsDe, type Applique } from './faits';
 
 const fixed = deFixe;
 /** Porteur à 0 PB et Inconscient (LDB 16 l.105), ou à `pb` PB conscient. */
@@ -35,7 +37,7 @@ describe('bleedDeathRoll — mort par Hémorragique (LDB 16 l.105)', () => {
   it('jet non-double > 10×pions → survit, et le jet se lit au journal', () => {
     const r = bleedDeathRoll(mk(3), fixed(50)); // 50 > 30
     expect(r.died).toBe(false);
-    expect(r.log.map((e) => e.texte)).toEqual(["X survit à l'hémorragie (50 > 30)."]);
+    expect(r.log.map((e) => texteDe(e))).toEqual(["X survit à l'hémorragie (50 > 30)."]);
     expect(bleedDeathRoll(mk(1), fixed(45)).died).toBe(false); // 45 > 10
   });
 
@@ -54,9 +56,9 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
 
   it('atteindre 0 par un coup → Inconscient (et À Terre)', () => {
     const c = ilyanweSaignee();
-    const a = { lignes: [], faits: [] };
+    const a: Applique = [];
     expect(loseWounds(c, 10, a)).toBe(3);
-    expect(a.faits).toEqual([
+    expect(faitsDe(a)).toEqual([
       { genre: 'etat', cible: c.id, camp: 'groupe', id: 'a-terre', valeur: 1 },
       { genre: 'etat', cible: c.id, camp: 'groupe', id: 'inconscient', valeur: 1 },
     ]);
@@ -73,13 +75,13 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
 
   it('coup critique déjà décompté (PB posés à 0 par le flux d\'attaque) → Inconscient à `applyZeroWounds`', () => {
     const c = ilyanweSaignee(0);
-    applyZeroWounds(c, { lignes: [], faits: [] });
+    applyZeroWounds(c, []);
     expect(hasCondition(c, 'inconscient')).toBe(true);
   });
 
   it('sans Hémorragique, 0 PB ne fait pas perdre connaissance (LDB 18 l.15)', () => {
     const c = { ...ilyanweSaignee(), conditions: [] } as Combatant;
-    loseWounds(c, 10, { lignes: [], faits: [] });
+    loseWounds(c, 10, []);
     expect(hasCondition(c, 'a-terre')).toBe(true);
     expect(hasCondition(c, 'inconscient')).toBe(false);
   });
@@ -87,18 +89,19 @@ describe('Hémorragique à 0 Blessure (LDB 16 l.105)', () => {
   it("variante Aux Armes : le Test d'AA 07 l.5 décide, 0 PB seul ne pose pas l'Inconscient", () => {
     setRule('combat-aa-blessures', 'aa');
     const c = ilyanweSaignee();
-    loseWounds(c, 10, { lignes: [], faits: [] });
+    loseWounds(c, 10, []);
     expect(hasCondition(c, 'inconscient')).toBe(false);
   });
 
   it('journal de l\'op `wounds` : les Blessures réellement perdues, puis les États posés ; rien de plus à 0 PB', () => {
     const c = ilyanweSaignee(1);
-    expect(applyOps(c, [{ op: 'wounds', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes.map((e) => e.texte)).toEqual([
-      'Ilyanwe subit 1 Blessure(s) (ignorant BE et PA).',
-      'Ilyanwe reçoit 1 État À Terre.',
-      'Ilyanwe reçoit 1 État Inconscient.',
+    const sur = { cible: c.id, camp: 'groupe' } as const;
+    expect(faitsDe(applyOps(c, [{ op: 'wounds', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest }))).toEqual([
+      { genre: 'blessures', ...sur, valeur: -1, mitigation: 'sans' },
+      { genre: 'etat', ...sur, id: 'a-terre', valeur: 1 },
+      { genre: 'etat', ...sur, id: 'inconscient', valeur: 1 },
     ]);
-    expect(applyOps(c, [{ op: 'wounds', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(c, [{ op: 'wounds', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest })).toEqual([]);
   });
 });
 
@@ -107,20 +110,20 @@ describe('Inconscient du saignement : verrou et jet de mort (LDB 16 l.105 ; AA 0
 
   it('un soin ne réveille pas le porteur tant qu’un État Hémorragique reste', () => {
     const c = ilyanweSaignee();
-    loseWounds(c, 10, { lignes: [], faits: [] });
+    loseWounds(c, 10, []);
     const log = applyHealWounds(c, 2);
     expect(c.wounds.current).toBe(2);
     expect(hasCondition(c, 'inconscient'), 'verrou : Hémorragique encore porté').toBe(true);
-    expect(log.map((e) => e.texte)).toEqual(['Ilyanwe : +2 PB (2/18).']);
-    removeCondition(c, 'hemorragique', 2, { lignes: [], faits: [] });
-    expect(applyHealWounds(c, 1).map((e) => e.texte)).toContain('Ilyanwe reprend connaissance.');
+    expect(log.map((e) => texteDe(e))).toEqual(['Ilyanwe : +2 PB (2/18).']);
+    removeCondition(c, 'hemorragique', 2, []);
+    expect(applyHealWounds(c, 1).map((e) => texteDe(e))).toContain('Ilyanwe reprend connaissance.');
     expect(hasCondition(c, 'inconscient')).toBe(false);
   });
 
   /** Soignée à 1 PB, toujours Inconsciente sous le verrou, 2 Hémorragique. */
   function soigneeA1PB(): Combatant {
     const c = ilyanweSaignee();
-    loseWounds(c, 10, { lignes: [], faits: [] });
+    loseWounds(c, 10, []);
     applyHealWounds(c, 1);
     expect(hasCondition(c, 'inconscient')).toBe(true);
     return c;

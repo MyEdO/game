@@ -38,11 +38,13 @@ import {
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './upkeep';
 import { determinationWindowId } from './combatSlice';
-import { rule, setRule } from '../engine/policy';
+import { rule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant } from '../engine/types';
 import type { RNG } from '../engine/dice';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -138,7 +140,7 @@ describe('Détermination et État porté par un passif (LDB 20 l.170)', () => {
     const c0 = banc.getState().party[0];
     expect(c0.activeEffects?.some((e) => e.effectId === determinationWindowId('inconscient')) ?? false, 'la fenêtre a survécu à son échéance').toBe(false);
     expect(stacks(c0, 'inconscient'), 'l’Inconscient n’est pas revenu à l’échéance').toBe(1);
-    expect(banc.getState().journal.map((e) => e.texte).join(' | '), 'la dissipation n’est pas journalisée').toMatch(/Inconscient|Fièvre|Malade/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join(' | '), 'la dissipation n’est pas journalisée').toMatch(/Inconscient|Fièvre|Malade/);
   });
 
   it('sur un État NON dérivé, la dépense reste le retrait d’UN pion (LDB 17 l.61) — aucune fenêtre', () => {
@@ -280,7 +282,7 @@ describe('la fenêtre de Détermination est celle que l’op PORTEUSE déclare (
    *  toucher au code — c'est le sens du champ éditable (LDB 20 l.170 ne chiffre pas les minutes). */
   it('la règle maison PARAMÈTRE la fenêtre : à 7, la fenêtre dure 7 minutes', () => {
     const h = malade();
-    setRule('maladie-conscience-determination-minutes', 7);
+    reglerLaPartie('maladie-conscience-determination-minutes', 7);
     expect(fenetreDetermination(h, 'inconscient', 10_000, desDuTest)).toEqual({ scale: 'clock', until: 10_007 });
   });
 

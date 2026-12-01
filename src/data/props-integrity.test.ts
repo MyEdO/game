@@ -18,6 +18,8 @@ import {
   type PropVolumeRecipe,
 } from './schemas/props.types';
 import { sceneMetresPerTile } from '../noyau/monde/scene';
+import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /** Les polygones LOCAUX d'une primitive, réduits aux triplets que mesure `aretesNonAppariees` : la
  *  fermeture est TOPOLOGIQUE, elle ignore le repère — c'est l'appelant qui DIT lequel il mesure. */
@@ -39,21 +41,21 @@ describe('props.json — formes strictes de la recette volumique et des places a
   it('refuse une primitive inconnue, un matériau absent et un matériau d’un AUTRE domaine — au PARSE', () => {
     // Le `type` d'enveloppe est POSÉ sur chaque sonde négative : sans lui, elles sortiraient rouges
     // pour un `type` manquant et ne mordraient plus la forme qu'elles visent.
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'sphere' }] } }])).toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'sphere' }] } }]))).toThrow(/primitives[\s\S]*kind[\s\S]*Entrée invalide/);
     const avecMatiere = (material: string) => [{
       id: 'x', type: 'props', label: 'X d’épreuve',
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material }] },
     }];
     // La RÉFÉRENCE est tenue par le SCHÉMA (`idDe('material', 'prop')`) : un id absent du document…
-    expect(() => propsSchema.parse(avecMatiere('absent'))).toThrow(/absent/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse(avecMatiere('absent')))).toThrow(/absent/);
     // …et un id BIEN PRÉSENT mais d'un AUTRE domaine (`tuile` couvre un toit) sont refusés tous deux,
     // nommément — c'est ce que la sous-liste discriminée achète sur un simple `z.string()`.
-    expect(() => propsSchema.parse(avecMatiere('tuile'))).toThrow(/tuile/);
-    expect(() => propsSchema.parse(avecMatiere('bois-chene'))).not.toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse(avecMatiere('tuile')))).toThrow(/tuile/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse(avecMatiere('bois-chene')))).not.toThrow();
   });
 
   it('accepte une recette et des places assises bien formées', () => {
-    expect(() => propsSchema.parse([{
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{
       id: 'x',
       type: 'props',
       label: 'X d’épreuve',
@@ -67,7 +69,7 @@ describe('props.json — formes strictes de la recette volumique et des places a
         ],
       },
       seatSlots: [{ id: 'place-1', anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
-    }])).not.toThrow();
+    }]))).not.toThrow();
   });
 
   /**
@@ -76,16 +78,16 @@ describe('props.json — formes strictes de la recette volumique et des places a
    */
   it('refuse un décor sans recette volumique, et une empreinte déclarée à côté de la sienne', () => {
     const decor = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true };
-    expect(propsSchema.safeParse([decor]).success, 'sans recette').toBe(false);
-    expect(propsSchema.safeParse([{ ...decor, volume: RECETTE_MINIMALE }]).success, 'avec recette').toBe(true);
-    expect(propsSchema.safeParse([{ ...decor, volume: RECETTE_MINIMALE, foot: { w: 2, h: 1 } }]).success, 'empreinte déclarée').toBe(false);
+    expect(parserSousCatalogue(propsSchema, [decor], catalogueDuProcessus()).success, 'sans recette').toBe(false);
+    expect(parserSousCatalogue(propsSchema, [{ ...decor, volume: RECETTE_MINIMALE }], catalogueDuProcessus()).success, 'avec recette').toBe(true);
+    expect(parserSousCatalogue(propsSchema, [{ ...decor, volume: RECETTE_MINIMALE, foot: { w: 2, h: 1 } }], catalogueDuProcessus()).success, 'empreinte déclarée').toBe(false);
   });
 
   it('refuse une face de cylindre hors barème et une pente inconnue', () => {
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.2 }, axis: 'h', radiusM: 0.1, longueurM: 0.4, sides: 10, material: 'fer-noirci' }] } }])).toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.2 }, axis: 'h', radiusM: 0.1, longueurM: 0.4, sides: 10, material: 'fer-noirci' }] } }]))).toThrow(/sides[\s\S]*parmi 8\|16 attendue/);
     // 12 côtés : quatre normales latérales à ±45°, l'arête de couteau du modelé de forme (#1680 ligne 9).
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.2 }, axis: 'h', radiusM: 0.1, longueurM: 0.4, sides: 12, material: 'fer-noirci' }] } }])).toThrow();
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'prism', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, slope: 'z+', material: 'bois-chene' }] } }])).toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.2 }, axis: 'h', radiusM: 0.1, longueurM: 0.4, sides: 12, material: 'fer-noirci' }] } }]))).toThrow(/sides[\s\S]*parmi 8\|16 attendue/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives: [{ kind: 'prism', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, slope: 'z+', material: 'bois-chene' }] } }]))).toThrow(/slope[\s\S]*Option invalide/);
   });
 
   /**
@@ -105,10 +107,10 @@ describe('props.json — formes strictes de la recette volumique et des places a
       seatSlots: [{ id, anchor: { xM: 0, yM: -0.35, hM: 0.48 }, facing: 'S', approach: { x: 0, y: -1 } }],
     }];
     for (const cote of ['place-nord', 'place-sud', 'place-est', 'place-ouest', 'place-gauche', 'place-droite'])
-      expect(propsSchema.safeParse(place(cote)).success, cote).toBe(false);
-    expect(propsSchema.safeParse(place('nord')).success, 'sans le préfixe').toBe(false);
-    expect(propsSchema.safeParse(place('place-1')).success, 'place-1').toBe(true);
-    expect(propsSchema.safeParse(place('place-12')).success, 'place-12').toBe(true);
+      expect(parserSousCatalogue(propsSchema, place(cote), catalogueDuProcessus()).success, cote).toBe(false);
+    expect(parserSousCatalogue(propsSchema, place('nord'), catalogueDuProcessus()).success, 'sans le préfixe').toBe(false);
+    expect(parserSousCatalogue(propsSchema, place('place-1'), catalogueDuProcessus()).success, 'place-1').toBe(true);
+    expect(parserSousCatalogue(propsSchema, place('place-12'), catalogueDuProcessus()).success, 'place-12').toBe(true);
   });
 
   /**
@@ -120,21 +122,21 @@ describe('props.json — formes strictes de la recette volumique et des places a
   it('refuse une cote de recette en CASES (`x`/`y`/`h`, `radius`) — pas d’alias, c’est le verrou d’unité', () => {
     const recette = (primitives: unknown[]) => [{ id: 'x', type: 'props', label: 'X d’épreuve', volume: { capIdentite: 'S', primitives } }];
     const metrique = { kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' };
-    expect(propsSchema.safeParse(recette([metrique])).success, 'la forme MÉTRIQUE entre').toBe(true);
-    expect(propsSchema.safeParse(recette([{ ...metrique, center: { x: 0, y: 0, h: 0.5 } }])).success, 'centre en cases').toBe(false);
-    expect(propsSchema.safeParse(recette([{ ...metrique, size: { x: 1, y: 1, h: 1 } }])).success, 'dimensions en cases').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette([metrique]), catalogueDuProcessus()).success, 'la forme MÉTRIQUE entre').toBe(true);
+    expect(parserSousCatalogue(propsSchema, recette([{ ...metrique, center: { x: 0, y: 0, h: 0.5 } }]), catalogueDuProcessus()).success, 'centre en cases').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette([{ ...metrique, size: { x: 1, y: 1, h: 1 } }]), catalogueDuProcessus()).success, 'dimensions en cases').toBe(false);
     // …et une cote de plus, ajoutée « en douce » à côté de la métrique, ne passe pas davantage.
-    expect(propsSchema.safeParse(recette([{ ...metrique, center: { xM: 0, yM: 0, hM: 0.5, x: 0 } }])).success, 'les deux graphies').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette([{ ...metrique, center: { xM: 0, yM: 0, hM: 0.5, x: 0 } }]), catalogueDuProcessus()).success, 'les deux graphies').toBe(false);
     const cylindre = { kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.5 }, axis: 'h', longueurM: 1, sides: 8, material: 'fer-noirci' };
-    expect(propsSchema.safeParse(recette([{ ...cylindre, radiusM: 0.3 }])).success, '`radiusM`').toBe(true);
-    expect(propsSchema.safeParse(recette([{ ...cylindre, radius: 0.3 }])).success, '`radius` en cases').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette([{ ...cylindre, radiusM: 0.3 }]), catalogueDuProcessus()).success, '`radiusM`').toBe(true);
+    expect(parserSousCatalogue(propsSchema, recette([{ ...cylindre, radius: 0.3 }]), catalogueDuProcessus()).success, '`radius` en cases').toBe(false);
     // L'ANCRE d'une place suit la même règle ; son APPROCHE, elle, reste un offset de CASE.
     const place = (anchor: unknown) => [{
       id: 'x', type: 'props', label: 'X d’épreuve', volume: RECETTE_MINIMALE,
       seatSlots: [{ id: 'place-1', anchor, facing: 'S', approach: { x: 0, y: -1 } }],
     }];
-    expect(propsSchema.safeParse(place({ xM: 0, yM: -0.7, hM: 0.48 })).success, 'ancre métrique').toBe(true);
-    expect(propsSchema.safeParse(place({ x: 0, y: -0.35, h: 0.48 })).success, 'ancre en cases').toBe(false);
+    expect(parserSousCatalogue(propsSchema, place({ xM: 0, yM: -0.7, hM: 0.48 }), catalogueDuProcessus()).success, 'ancre métrique').toBe(true);
+    expect(parserSousCatalogue(propsSchema, place({ x: 0, y: -0.35, h: 0.48 }), catalogueDuProcessus()).success, 'ancre en cases').toBe(false);
   });
 
   /** La POPULATION livrée le respecte : aucune cote de plan hors des clés à suffixe `M`. */
@@ -162,9 +164,9 @@ describe('props.json — formes strictes de la recette volumique et des places a
   it('refuse une recette SANS repère déclaré, et une recette restée au repère `N`', () => {
     const recette = (volume: unknown) => [{ id: 'x', type: 'props', label: 'X d’épreuve', volume }];
     const primitives = [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.5 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'bois-chene' }];
-    expect(propsSchema.safeParse(recette({ primitives })).success, 'sans `capIdentite`').toBe(false);
-    expect(propsSchema.safeParse(recette({ capIdentite: 'N', primitives })).success, 'repère `N`').toBe(false);
-    expect(propsSchema.safeParse(recette({ capIdentite: 'S', primitives })).success, 'repère `S`').toBe(true);
+    expect(parserSousCatalogue(propsSchema, recette({ primitives }), catalogueDuProcessus()).success, 'sans `capIdentite`').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette({ capIdentite: 'N', primitives }), catalogueDuProcessus()).success, 'repère `N`').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette({ capIdentite: 'S', primitives }), catalogueDuProcessus()).success, 'repère `S`').toBe(true);
   });
 });
 
@@ -290,17 +292,17 @@ describe('validatePropCatalog — invariants de données du décor', () => {
   it.each(['light', 'cover', 'opaque'] as const)('refuse une entrée qui porte `%s` SANS provenance', (champ) => {
     const valeur = { light: { radiusM: 4 }, cover: 'moyenne', opaque: true }[champ];
     const nu = { id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE, [champ]: valeur, ...(champ === 'opaque' ? { cover: 'totale' } : {}) };
-    expect(() => propsSchema.parse([nu])).toThrow(/sans provenance/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([nu]))).toThrow(/sans provenance/);
     // Les DEUX régimes passent : le folio quand il en existe un, l'arbitrage sinon.
-    expect(() => propsSchema.parse([{ ...nu, maison: 'valeur maison d’épreuve' }])).not.toThrow();
-    expect(() => propsSchema.parse([{ ...nu, source: { book: 'livre-de-base', page: 308 } }])).not.toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: 'valeur maison d’épreuve' }]))).not.toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, source: { book: 'livre-de-base', page: 308 } }]))).not.toThrow();
     // Un `maison` VIDE ne dit aucune raison : il ne vaut pas provenance.
-    expect(() => propsSchema.parse([{ ...nu, maison: '' }])).toThrow(/sans provenance/);
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ ...nu, maison: '' }]))).toThrow(/sans provenance/);
   });
 
   it('un décor SANS champ de règle n’exige AUCUNE provenance (le document reste de l’art)', () => {
     // `solid` est un fait physique de l'objet : aucune table ne chiffre qu'un tonneau bloque le pas.
-    expect(() => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE }])).not.toThrow();
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{ id: 'x', type: 'props', label: 'X d’épreuve', solid: true, volume: RECETTE_MINIMALE }]))).not.toThrow();
   });
 
   /**
@@ -329,10 +331,10 @@ describe('validatePropCatalog — invariants de données du décor', () => {
   });
 
   it('`emet: false` n’entre pas — l’absence dit déjà l’absence', () => {
-    expect(() => propsSchema.parse([{
+    expect(() => jugerSousCatalogue(catalogueDuProcessus(), () => propsSchema.parse([{
       id: 'x', type: 'props', label: 'X d’épreuve',
       volume: { capIdentite: 'S', primitives: [{ kind: 'box', center: { xM: 0, yM: 0, hM: 0.2 }, size: { xM: 1, yM: 1, hM: 1 }, material: 'braises', emet: false }] },
-    }])).toThrow();
+    }]))).toThrow(/emet[\s\S]*true attendu/);
   });
 
   /**
@@ -450,13 +452,13 @@ describe('AXE — un cylindre dit son axe, et un cylindre couché ne passe pas s
   const debout = { kind: 'cylinder', center: { xM: 0, yM: 0, hM: 0.5 }, axis: 'h', radiusM: 0.3, longueurM: 1, sides: 8, material: 'fer-noirci' };
 
   it('le schéma exige `axis` parmi les clés de la table et refuse l’ancienne cote `heightM`', () => {
-    expect(propsSchema.safeParse(recette(debout)).success, 'la forme REQUISE entre').toBe(true);
-    for (const axis of ['x', 'y']) expect(propsSchema.safeParse(recette({ ...debout, axis })).success, `axe ${axis}`).toBe(true);
+    expect(parserSousCatalogue(propsSchema, recette(debout), catalogueDuProcessus()).success, 'la forme REQUISE entre').toBe(true);
+    for (const axis of ['x', 'y']) expect(parserSousCatalogue(propsSchema, recette({ ...debout, axis }), catalogueDuProcessus()).success, `axe ${axis}`).toBe(true);
     const sansAxe = Object.fromEntries(Object.entries(debout).filter(([cle]) => cle !== 'axis'));
-    expect(propsSchema.safeParse(recette(sansAxe)).success, 'sans axe').toBe(false);
-    expect(propsSchema.safeParse(recette({ ...debout, axis: 'z' })).success, 'axe inconnu').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette(sansAxe), catalogueDuProcessus()).success, 'sans axe').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette({ ...debout, axis: 'z' }), catalogueDuProcessus()).success, 'axe inconnu').toBe(false);
     const { longueurM, ...sansLongueur } = debout;
-    expect(propsSchema.safeParse(recette({ ...sansLongueur, heightM: longueurM })).success, '`heightM`').toBe(false);
+    expect(parserSousCatalogue(propsSchema, recette({ ...sansLongueur, heightM: longueurM }), catalogueDuProcessus()).success, '`heightM`').toBe(false);
   });
 
   it('le validateur refuse un axe inconnu arrivé par la DONNÉE (le JSON n’est pas typé à l’exécution)', () => {
@@ -511,7 +513,7 @@ describe('materials.json, domaine `prop` — les matières du décor', () => {
   it('ne laisse voir à travers elle que la matière qui porte une opacité, strictement entre 0 et 1', () => {
     expect(matieresDe('prop').filter((m) => m.opacity !== undefined).map((m) => [m.id, m.opacity])).toEqual([['verre', 0.16]]);
     const brut = JSON.parse(readFileSync(new URL('./materials.json', import.meta.url), 'utf8')) as { id: string; opacity?: number }[];
-    const avec = (opacity: number | undefined) => materialsSchema.safeParse(brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e))).success;
+    const avec = (opacity: number | undefined) => parserSousCatalogue(materialsSchema, brut.map((e) => (e.id === 'verre' ? { ...e, opacity } : e)), catalogueDuProcessus()).success;
     for (const opacity of [0, 1, 1.2]) expect(avec(opacity), String(opacity)).toBe(false);
     expect(avec(0.5)).toBe(true);
     expect(avec(undefined)).toBe(true);

@@ -105,7 +105,7 @@ describe('un argument qui désigne un élément de l’état se choisit parmi se
   it.each([
     ['conseil', 'paie', 'IdDeChoixDePaie'],
     ['cibleDeMonture', 'cible', 'IdDuCoupleMonte'],
-    ['infirmerie', 'patient', 'IdDeHeros'],
+    ['infirmerie', 'patient', 'IdDeMembre'],
     ['victoire', 'depecer', 'IdDeCreatureADepecer'],
     ['debutDuRound', 'promouvoir', 'IdDeCombattantPromouvable'],
     ['debutDuRound', 'viser', 'IdDeTireurRapide'],

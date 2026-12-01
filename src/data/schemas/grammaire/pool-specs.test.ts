@@ -4,7 +4,7 @@
  *
  *  1. une entrée à `specsSource` expose l'UNIVERS de sa source (`SOURCES_DE_SPECS`, déclaration unique
  *     lue par le générateur et par `SPEC_SOURCES`), qui contient son POOL de choix : un statbloc porte
- *     une spécialisation réelle hors du pool joueur (le Triton, `MDG 16 l.283`) ;
+ *     une spécialisation réelle hors du pool joueur (le Triton, `MDG 16 l.301`) ;
  *  2. toute spécialisation AUTHORÉE sur une entrée FERMÉE à `specsSource` appartient à cet univers —
  *     donc passe `specRef`.
  */
@@ -18,6 +18,7 @@ import { entreeOuverte } from '../catalogue/marqueurs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { SOURCES_DE_SPECS } from './sourcesDeSpecs';
 import { skills, talents, traits, creatures, specCatalogOf, type SpecsSource } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
 
 const DATASETS: { fichier: string; type: TypeEntite; entrees: { id: string; specsSource?: SpecsSource }[] }[] = [
   { fichier: 'skills.json', type: 'skill', entrees: skills as never },
@@ -42,14 +43,14 @@ describe('catalogue de spécialisations — le registre généré et le catalogu
     expect(compares).toBeGreaterThan(0);
   });
 
-  it('le Triton (`MDG 16 l.283`) focalise « magie-des-mers-de-triton », hors du pool des Vents : admis ; une spec hors univers est refusée', () => {
+  it('le Triton (`MDG 16 l.301`) focalise « magie-des-mers-de-triton », hors du pool des Vents : admis ; une spec hors univers est refusée', () => {
     const triton = (creatures as unknown as { id: string; skills: { id: string; spec?: string }[] }[]).find((c) => c.id === 'triton')!;
     const focalisation = triton.skills.find((s) => s.id === 'focalisation')!;
     expect(focalisation.spec).toBe('magie-des-mers-de-triton');
     expect(specCatalogOf(skills.find((s) => s.id === 'focalisation')!)).not.toContain(focalisation.spec);
-    expect(specRef('skill').safeParse({ id: 'focalisation', spec: focalisation.spec }).success).toBe(true);
-    expect(specRef('skill').safeParse({ id: 'focalisation', spec: 'plate' }).success).toBe(false);
-    expect(specRef('skill').safeParse({ id: 'corps-a-corps', spec: 'plate' }).success).toBe(false);
+    expect(parserSousCatalogue(specRef('skill'), { id: 'focalisation', spec: focalisation.spec }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(specRef('skill'), { id: 'focalisation', spec: 'plate' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(specRef('skill'), { id: 'corps-a-corps', spec: 'plate' }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('rend le MÊME catalogue que `specCatalogOf` pour une entrée à `specs[]` inline', () => {
@@ -117,7 +118,7 @@ describe('pool DÉRIVÉ — la donnée authorée passe la porte `specRef`', () =
       const specs = [...(authorees.get(id) ?? [])];
       expect(specs.length, `aucune spec authorée pour « ${id} »`).toBeGreaterThan(0);
       for (const spec of specs) {
-        expect(specRef('talent').safeParse({ id, spec }).success, `${id} :: ${spec}`).toBe(true);
+        expect(parserSousCatalogue(specRef('talent'), { id, spec }, catalogueDuProcessus()).success, `${id} :: ${spec}`).toBe(true);
       }
     }
   });

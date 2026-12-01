@@ -11,6 +11,8 @@ import { mesureDuParse } from '../grammaire/ref';
 import { versDisque } from '../grammaire/prose';
 import { IDS_PAR_ESPACE } from '../../_ids.generated';
 import paquetDeTest from '../../../scenes/fixtures/paquet-de-test.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Projet = typeof paquetDeTest;
 
@@ -19,7 +21,7 @@ const RANG_SCENE_DU_DECLENCHEUR = 0;
 const RANG_DECLENCHEUR = 0;
 
 const messages = (projet: unknown): string[] => {
-  const r = projetSchema.safeParse(projet);
+  const r = parserSousCatalogue(projetSchema, projet, catalogueDuProcessus());
   expect(r.success, 'le projet a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? [] : r.error.issues.map((i) => `${i.path.join('.')} ${i.message}`);
 };
@@ -61,13 +63,13 @@ const PORTEURS = [
 
 describe('#2968 L14 — scènes visées désignées par `ref(portee)`', () => {
   it('le paquet de test parse', () => {
-    for (const lu of [paquetDeTest]) expect(projetSchema.safeParse(versDisque(lu)).success).toBe(true);
+    for (const lu of [paquetDeTest]) expect(parserSousCatalogue(projetSchema, versDisque(lu), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('chaque scène visée est un slot `local:scenes` au parse de mesure, à son path', () => {
     const complet = projet((c) => Object.assign(c.worldMap.routes[0], { perils: [{ label: 'Dérive', chancePct: 10, effects: [{ type: 'transition', scene: { id: 'scene-de-test-a' } }] }] }));
-    expect(projetSchema.safeParse(complet).success).toBe(true);
-    const reperes = mesureDuParse(projetSchema, complet).reperes.filter((r) => r.type === 'local:scenes').map((r) => r.path.join('.')).sort();
+    expect(parserSousCatalogue(projetSchema, complet, catalogueDuProcessus()).success).toBe(true);
+    const reperes = jugerSousCatalogue(catalogueDuProcessus(), () => mesureDuParse(projetSchema, complet)).reperes.filter((r) => r.type === 'local:scenes').map((r) => r.path.join('.')).sort();
     const duPaquet = [
       ...complet.worldMap.places.flatMap((_, i) => (i ? [`worldMap.places.${i}.scene.id`] : [])),
       ...complet.worldMap.routes.flatMap((r, i) => (i && 'ambush' in r ? [`worldMap.routes.${i}.ambush.scene.id`] : [])),
@@ -76,7 +78,7 @@ describe('#2968 L14 — scènes visées désignées par `ref(portee)`', () => {
   });
 
   it.each(PORTEURS)('$porteur : une référence connue parse', ({ avec }) => {
-    expect(projetSchema.safeParse(avec({ id: 'scene-de-test-b' })).success).toBe(true);
+    expect(parserSousCatalogue(projetSchema, avec({ id: 'scene-de-test-b' }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each(PORTEURS)('$porteur : une référence inconnue est refusée à son path, sa collection et son id nommés', ({ avec, chemin }) => {
@@ -86,7 +88,7 @@ describe('#2968 L14 — scènes visées désignées par `ref(portee)`', () => {
   });
 
   it.each(PORTEURS)('$porteur : une référence écrite en id nu est refusée', ({ avec }) => {
-    expect(projetSchema.safeParse(avec('scene-de-test-b')).success).toBe(false);
+    expect(parserSousCatalogue(projetSchema, avec('scene-de-test-b'), catalogueDuProcessus()).success).toBe(false);
   });
 
   it.each(PORTEURS)('$porteur : la scène d’un AUTRE projet est refusée', ({ avec }) => {

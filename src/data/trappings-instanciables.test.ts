@@ -33,6 +33,7 @@ import { idsDeLaSousListe } from './schemas/catalogue/ids';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { giveTrappingSchema } from './schemas/defs-scenes/effets';
 import { gameOpSchema } from './schemas/grammaire/mecanique';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 
 const LIVRES: TrappingData[] = [...trappings];
 afterEach(() => setDataset('trappings', LIVRES));
@@ -40,9 +41,9 @@ afterEach(() => setDataset('trappings', LIVRES));
 const idsDeLaVue = (): string[] => trappingsInstanciables().map((t) => t.id);
 const horsDeLaVue = (): string[] => trappings.filter((t) => !idsDeLaVue().includes(t.id)).map((t) => t.id);
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string => (r.error?.issues ?? []).map((i) => i.message).join('\n');
-const effet = (trappingId: string) => giveTrappingSchema.safeParse({ type: 'giveTrapping', objet: { id: trappingId } });
-const op = (trappingId: string) => gameOpSchema.safeParse({ op: 'giveTrapping', objet: { id: trappingId } });
-const forme = (id: string) => gameOpSchema.safeParse({ op: 'grantWeapon', label: 'Arme', damage: 1, form: { id } });
+const effet = (trappingId: string) => parserSousCatalogue(giveTrappingSchema, { type: 'giveTrapping', objet: { id: trappingId } }, catalogueDuProcessus());
+const op = (trappingId: string) => parserSousCatalogue(gameOpSchema, { op: 'giveTrapping', objet: { id: trappingId } }, catalogueDuProcessus());
+const forme = (id: string) => parserSousCatalogue(gameOpSchema, { op: 'grantWeapon', label: 'Arme', damage: 1, form: { id } }, catalogueDuProcessus());
 
 describe('vue `trappingsInstanciables`', () => {
   it('tout id de la vue s’instancie sans lever', () => {
@@ -180,7 +181,7 @@ describe('attaque magique sans objet magique : Atout Malepierre (LRCC 21 l.19 ; 
   });
 });
 
-describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.757 ; arbitrage #4110)', () => {
+describe('arme au choix — à la Taille du porteur (ADE II 2 l.651 ; ADE II 2 l.753 ; arbitrage #4110)', () => {
   const jokers = careers
     .flatMap((c) => emplacementsDeDotation([...dotationsDuHeros(c.id), ...dotationsDuPnj(c.id, 4)]))
     .filter((e) => e.sorte === 'joker');

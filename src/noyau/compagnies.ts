@@ -1,0 +1,90 @@
+/**
+ * LES COMPAGNIES (MyEdO/game#5251, design D1 de #5199) : une compagnie tient une réserve de héros hors du groupe
+ * engagé (`party`). L'effectif d'une compagnie est sa réserve, plus `party` pour la compagnie du groupe
+ * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
+ */
+import type { Combatant } from '../engine/types';
+import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
+import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
+import { actorIn } from './monde/combatants';
+
+/** Ce qu'une lecture des compagnies lit de l'état. */
+export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
+
+/** La compagnie qui tient le camp adverse d'une rencontre à `adversaire` (`lancerLeCombat`), et ceux de sa réserve qu'elle y
+ *  engage. #5252, D3 de #5199 */
+export interface AdversaireDuCombat {
+  compagnie: IdDeCompagnie;
+  membres: readonly IdDeHerosPlace[];
+}
+
+/** La compagnie d'id `id` de `s`. */
+export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie | null): Compagnie | undefined =>
+  (id === null ? undefined : s.compagnies.find((c) => c.id === id));
+
+/** Les héros de la réserve de la compagnie `c`. */
+export const herosDeLaReserve = (c: Compagnie): Combatant[] => c.reserve.map((m) => m.heros);
+
+/** L'effectif de la compagnie `id` : sa réserve, précédée du groupe engagé pour la compagnie du groupe. */
+export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): Combatant[] {
+  const c = compagnieParId(s, id);
+  const reserve = c ? herosDeLaReserve(c) : [];
+  return id === s.compagnieDuGroupe ? [...s.party, ...reserve] : reserve;
+}
+
+/** MyEdO/game#5302 */
+export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] =>
+  compagnieParId(s, s.compagnieDuGroupe)?.reserve ?? [];
+
+/** MyEdO/game#5251 */
+export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {
+  for (const { id: compagnie, reserve } of s.compagnies) {
+    const membre = reserve.find((m) => m.heros.id === id);
+    if (membre) return { compagnie, membre };
+  }
+  return undefined;
+}
+
+/** LDB 18 l.296 ; LDB 18 l.338-342 ; LDB 66 l.12-16 */
+export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] {
+  return [
+    ...reserveDuGroupe(s),
+    ...s.compagnies.flatMap((c) => (c.id === s.compagnieDuGroupe ? [] : c.reserve.filter((m) => m.lieu || m.sejoursPasses?.length))),
+  ];
+}
+
+/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve ; le groupe seul sans compagnie. Ce que
+ *  désigne `IdDeMembre`, l'argument des verbes hors scène. */
+export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] =>
+  (s.compagnieDuGroupe === null ? s.party : effectifDeLaCompagnie(s, s.compagnieDuGroupe));
+
+/** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
+ *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */
+export const herosHorsScene = (s: EtatDesCompagnies & Pick<Jeu, 'battle'>): Combatant[] =>
+  (s.battle ? s.party : membresDeLaCompagnieDuGroupe(s));
+
+/** Les héros placés : le groupe engagé, puis la réserve de chaque compagnie. Ce que désigne `IdDeHerosPlace`.
+ *  MyEdO/game#5251 */
+export const herosPlaces = (s: Pick<Jeu, 'party' | 'compagnies'>): Combatant[] => [...s.party, ...s.compagnies.flatMap(herosDeLaReserve)];
+
+/** La place d'un héros : engagé au groupe, ou dans la réserve d'une compagnie. */
+export type PlaceDuHeros = { heros: Combatant } & ({ ou: 'groupe' } | { ou: 'reserve'; compagnie: IdDeCompagnie });
+
+/** La place du héros `id` dans `s`, l'accès unique d'un verbe hors scène à son héros ; `undefined` s'il n'en a pas. */
+export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): PlaceDuHeros | undefined {
+  const engage = s.party.find((h) => h.id === id);
+  if (engage) return { ou: 'groupe', heros: engage };
+  const reserve = reserveDuHeros(s, id);
+  return reserve && { ou: 'reserve', compagnie: reserve.compagnie, heros: reserve.membre.heros };
+}
+
+/** Les Hommes de main du héros `patron` : les héros placés (`herosPlaces`) dont il est le patron.
+ *  LDB 75 l.11, CRB 101 l.17 */
+export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
+
+/** La compagnie d'une place : celle de la réserve, celle du groupe pour un engagé. */
+export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie | null =>
+  (place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe);
+
+/** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
+export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;

@@ -106,7 +106,7 @@ describe('coop : parité hôte / invité', () => {
     const net = mode === 'hote' ? { mode, mySeat: 0 } : { mode, mySeat: 1, gmSeat: 1 };
     poser(banc, couloir('couloir'), { gameTime: MIDI, lightLevel: 0, net: { ...initialNet(), ...net } });
     const instantanes: Record<string, unknown>[] = [];
-    banc.subscribe((etat) => { instantanes.push(instantaneDeLaCoop(etat)); });
+    banc.subscribe(() => { instantanes.push(instantaneDeLaCoop(banc.getState())); });
     banc.actions.cliquerLaCase({ x: 6, y: 0, z: 0 });
     return { explore: explore(banc, 'couloir'), instantanes };
   });

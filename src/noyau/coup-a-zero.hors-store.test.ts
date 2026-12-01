@@ -1,4 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
@@ -17,6 +18,7 @@ import { setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { makeRNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -59,7 +61,7 @@ const vider = (): void => {
   banc.getState().fenetreFermer('cascade');
 };
 const enJeu = (id: string): Combatant | undefined => banc.getState().battle?.combatants.find((c) => c.id === id);
-const journal = (): string => (banc.getState().battle?.log ?? []).map((e) => e.entree.texte).join('\n')
+const journal = (): string => (banc.getState().battle?.log ?? []).map((e) => texteDe(e.entree)).join('\n')
   + '\n' + JSON.stringify(banc.getState().pendingCascade ?? null);
 
 describe('coup sur une coque à 0 Blessure', () => {
@@ -122,7 +124,7 @@ describe('Personnage : Critique par les Blessures et Mort subite selon combat-aa
 
   const figurant = (current: number): Combatant => {
     const f = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Figurant', seed: 2 });
-    f.id = 'fig'; f.kind = 'ennemi'; f.important = false; f.pos = { x: 6, y: 5 };
+    f.id = 'fig'; f.kind = 'ennemi'; f.porteurDeFiche = FICHE_DE_TEST; f.important = false; f.pos = { x: 6, y: 5 };
     f.items = []; f.loadouts = undefined; f.activeLoadoutId = undefined; recomputeLoadout(f); // sans armure : aucune Déviation (LDB 63 l.30)
     f.wounds = { ...f.wounds, current };
     return f;

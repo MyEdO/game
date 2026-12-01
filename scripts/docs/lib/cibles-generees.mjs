@@ -13,8 +13,9 @@ import {
 export const ciblesLitterales = (cibles) => cibles.filter((cible) => !cible.includes('*'))
 
 /** Les dossiers hors de `src/` que le vérificateur de types résout pour un générateur : `scripts/gen-noyau-godot.mjs`
- *  lit `hotes/godot/pont/pont.ts`, qui importe `hotes/godot/asset`. Un export qui rejoue `GENERATORS` les porte. */
-export const LUS_PAR_LES_GENERATEURS = Object.freeze(['hotes/godot/pont', 'hotes/godot/asset'])
+ *  lit `hotes/godot/pont/pont.ts`, qui importe `hotes/godot/asset`. `scripts/gen-formats.mjs` lit le `format.ts` de chaque projet
+ *  et résout leurs imports de types. Un export qui rejoue `GENERATORS` les porte. */
+export const LUS_PAR_LES_GENERATEURS = Object.freeze(['hotes/godot/pont', 'hotes/godot/asset', 'projets'])
 
 /** La forme fermée d'une déclaration de générateur, commune au registre et au lanceur. */
 export function validerDeclaration(g) {
@@ -63,7 +64,6 @@ export const GENERATORS = Object.freeze([
   { runner: 'node', script: 'scripts/docs/build-sort.mjs', targets: ['docs/ajouter-un-sort.md'] },
   { runner: 'node', script: 'scripts/docs/build-ajouter-donnee.mjs', targets: ['docs/ajouter-une-donnee.md'] },
   { runner: 'node', script: 'scripts/docs/build-regles-optionnelles.mjs', targets: ['docs/regles-optionnelles.md'] },
-  { runner: 'node', script: 'scripts/docs/build-doctrines.mjs', targets: ['docs/doctrines.md'] },
   { runner: 'node', script: 'scripts/docs/build-dossiers-de-chapitre.mjs', targets: ['docs/projets/*/dossiers-de-chapitre.md'] },
   { runner: 'node', script: 'scripts/docs/build-hote-texte.mjs', targets: ['docs/hote-texte.md'] },
   { runner: 'node', script: 'scripts/docs/build-contrat-du-pont.mjs', targets: ['hotes/godot/pont/CONTRAT.md'] },

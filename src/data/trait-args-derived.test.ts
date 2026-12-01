@@ -37,6 +37,11 @@ import type { Scene } from '../noyau/monde/scene';
 import { fileURLToPath } from 'node:url';
 import { scanDuCorpus } from '../../scripts/docs/lib/structures-scan.mjs';
 import { customStatblockSchema } from './schemas/defs-scenes/communs';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Entrées partielles embarquées du corpus des DEUX racines (`scanDuCorpus`), mesurées UNE fois. */
 const RACINE = fileURLToPath(new URL('../..', import.meta.url));
@@ -55,7 +60,7 @@ interface Row { inst: RawTraitInstance; def: TraitData | undefined; where: strin
  *  d'instance qu'un scénario de test). Un projet d'éditeur reste une SOURCE de données comme un
  *  scénario ou le bestiaire : la même dérive (libellé tapé à la main au lieu de l'id) s'y produit
  *  (#146, même classe que #145/#142) — plus d'exclusion par nature de fichier. */
-const scenesToScan: Scene[] = [...testScenarios.map((s) => s.construire(idsDeTest).scene), ...parseProject(paquetDeTest).scenes];
+const scenesToScan: Scene[] = [...testScenarios.map((s) => s.construire(idsDeTest, CAT).scene), ...parseProject(paquetDeTest).scenes];
 
 /** Statblocs D'AUTEUR des scénarios de test/projets d'éditeur — même schéma d'instance que le
  *  bestiaire (id-based), soumis au même invariant #1. Balaie
@@ -126,7 +131,7 @@ describe('Souffle — son Type est un id du registre des Types de Souffle', () =
   const statblocAvecSouffle = (arg: string) => ({ type: 'statblock', label: 'Wyrm de sonde', char: {}, traits: [{ id: 'souffle', value: 5, arg }] });
 
   it('un statbloc dont le Souffle porte un Type hors registre est refusé au parse, sur son `arg`', () => {
-    const r = customStatblockSchema.safeParse(statblocAvecSouffle('Bidule'));
+    const r = parserSousCatalogue(customStatblockSchema, statblocAvecSouffle('Bidule'), catalogueDuProcessus());
     expect(r.success).toBe(false);
     expect(r.error?.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
       ['traits.0.arg', 'Trait « souffle » : « Bidule » ne résout aucune entrée de son registre — un id du registre, jamais un libellé.'],
@@ -134,7 +139,7 @@ describe('Souffle — son Type est un id du registre des Types de Souffle', () =
   });
 
   it('le même statbloc passe avec un id du registre', () => {
-    expect(customStatblockSchema.safeParse(statblocAvecSouffle('feu')).success).toBe(true);
+    expect(parserSousCatalogue(customStatblockSchema, statblocAvecSouffle('feu'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('le choix imprimé « Souffle (acide ou gaz) » du squig des cavernes est deux Traits facultatifs, un par Type', () => {

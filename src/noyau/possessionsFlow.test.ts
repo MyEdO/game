@@ -34,6 +34,8 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
   let state = {
     party,
     possessions,
+    compagnies: [],
+    compagnieDuGroupe: null,
     flags: {},
     gameTime: 0,
     lieu: 'lieu-1',

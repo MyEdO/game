@@ -61,6 +61,9 @@ import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes
 import { chargerLaSave, snapshotSave } from './persistance/save';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { nomDe } from '../engine/nom';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -383,7 +386,7 @@ describe('Navire et climat en grammaire (#1652 lot 2 — MDG 15)', () => {
   it('Chance du navigateur sans Capitaine : personne ne la reçoit, et le journal le dit', () => {
     jour('chance-du-navigateur');
     expect(get().party.some((h) => (h.activeEffects ?? []).some((e) => e.grantedTalent?.talentId === 'chanceux'))).toBe(false);
-    expect(get().journal.some((l) => l.texte.includes('Capitaine'))).toBe(true);
+    expect(get().journal.some((l) => texteDe(l).includes('Capitaine'))).toBe(true);
   });
 });
 
@@ -461,55 +464,55 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   it('manne de Manann jouée en mer : des vivres frais entrent en cale et le Moral monte (l.235-236)', () => {
     set({ vessel: { ...get().vessel!, provisions: vivres({}) } });
     jour('manne-de-manann');
-    const ligne = get().journal.map((e) => e.texte).find((l) => l.startsWith('Provisions de bord'));
+    const ligne = get().journal.map((e) => texteDe(e)).find((l) => l.startsWith('Provisions de bord'));
     expect(ligne).toContain('Nourriture, courses/journée');
     expect(get().vessel!.morale.score).toBeGreaterThan(75);
   });
 
   it('un vivre hors de la liste de la cale est refusé au parse, op comme effet de scène (MDG 14 l.245-252)', () => {
-    expect(gameOpSchema.safeParse({ op: 'provisions', jours: 2, vivre: { id: FRAIS } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'provisions', jours: 2, vivre: { id: 'tonneau-d-eau-douce' } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'provisions', rations: 2, vivre: { id: 'ration' } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'provisions', rations: 2 }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: FRAIS } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: 'tonneau-d-eau-douce' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2, vivre: { id: 'ration' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2 }, get().catalogue).success).toBe(false);
     for (const id of ['diligence', 'navire-inconnu']) {
-      const r = setVesselSchema.safeParse({ type: 'setVessel', navire: { id } });
+      const r = parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id } }, catalogueDuProcessus());
       expect(r.error?.issues).toEqual([expect.objectContaining({
         path: ['navire', 'id'], message: expect.stringContaining('catalogue des navires'),
       })]);
     }
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 10 }).success).toBe(true);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'tonneau-d-eau-douce' }, provisions: 10 }).success).toBe(false);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'biscuits-de-mre' }, provisions: 10 }).success).toBe(false);
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', vivre: { id: 'tonneau-d-eau-douce' }, provisions: 10 }).success).toBe(false);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'ration' }, provisions: 10 }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'provisions', jours: 3, vivre: { id: 'nourriture-course-journee' } }).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 10 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'tonneau-d-eau-douce' }, provisions: 10 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'biscuits-de-mre' }, provisions: 10 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: 'tonneau-d-eau-douce' }, provisions: 10 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: 'ration' }, provisions: 10 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 3, vivre: { id: 'nourriture-course-journee' } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('un effet de navire pose un vivre ET ses rations : l’un sans l’autre est refusé et nomme le champ manquant (MDG 14 l.245-252)', () => {
-    const sansVivre = setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, provisions: 40 });
+    const sansVivre = parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, provisions: 40 }, catalogueDuProcessus());
     expect(sansVivre.success).toBe(false);
     expect(sansVivre.error!.issues.map((i) => i.message).join(' ')).toContain('« vivre »');
-    const sansRations = adjustVesselSchema.safeParse({ type: 'adjustVessel', vivre: { id: FRAIS } });
+    const sansRations = parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: FRAIS } }, catalogueDuProcessus());
     expect(sansRations.success).toBe(false);
     expect(sansRations.error!.issues.map((i) => i.message).join(' ')).toContain('« provisions »');
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', provisions: 3 }).success).toBe(false);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS } }).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', provisions: 3 }, get().catalogue).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une op `provisions` hors de sa forme est refusée au parse, et `jours` sans `vivre` nomme le champ manquant', () => {
-    const sansVivre = gameOpSchema.safeParse({ op: 'provisions', jours: 3 });
+    const sansVivre = parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 3 }, get().catalogue);
     expect(sansVivre.success).toBe(false);
     expect(sansVivre.error!.issues.map((i) => i.message).join(' ')).toContain('« vivre »');
-    expect(gameOpSchema.safeParse({ op: 'provisions', gateesPct: 50, vivre: { id: BISCUITS } }).success).toBe(false);
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: 'dix' }).success).toBe(false);
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: { [BISCUITS]: 30 } }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', gateesPct: 50, vivre: { id: BISCUITS } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: 'dix' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: BISCUITS }, provisions: { [BISCUITS]: 30 } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('les vivres posés par setVessel/adjustVessel sont des rations entières, jamais négatives (MDG 14 l.245-252)', () => {
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 0 }).success).toBe(true);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: -5 }).success).toBe(false);
-    expect(setVesselSchema.safeParse({ type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 2.5 }).success).toBe(false);
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', vivre: { id: FRAIS }, provisions: -1 }).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 0 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: -5 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS }, provisions: 2.5 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: FRAIS }, provisions: -1 }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('setVessel pose un vivre, l’op `rations` en ajoute un autre, adjustVessel pose la valeur du seul vivre nommé', () => {
@@ -520,7 +523,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 40, [FRAIS]: 12 });
     applyEffects(get, set, [{ type: 'adjustVessel', vivre: { id: FRAIS }, provisions: 3 } as never]);
     expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [BISCUITS]: 40, [FRAIS]: 3 });
-    expect(get().journal.map((e) => e.texte)).toContain(t('eff.navireModifie', { parts: t('eff.navireProvisions', { n: 43 }) }));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.navireModifie', { parts: t('eff.navireProvisions', { n: 43 }) }));
   });
 
   it('setVessel au lieu portuaire du groupe pose le navire à quai : l’embauche y est acceptée (MDG 15 l.129)', () => {
@@ -563,7 +566,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   it('manne de Manann sans vivres d’équipage suivis : le journal le dit, le Moral monte quand même', () => {
     jour('manne-de-manann');
     expect(get().vessel!.provisions).toBeUndefined();
-    expect(get().journal.map((e) => e.texte)).toContain(t('eff.provisionsSansSuivi'));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.provisionsSansSuivi'));
     expect(get().vessel!.morale.score).toBeGreaterThan(75);
   });
 });
@@ -605,7 +608,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     applyEffects(get, set, [surLeNavire([{ op: 'equipage', delta: 1, role: { id: 'navigateur' }, sansSolde: 'jusquAuPort' }])]);
     expect(get().vessel!.crewLost ?? 0).toBe(0);
     expect(get().vessel!.recueillisSansSolde).toBeUndefined();
-    expect(get().journal.map((e) => e.texte)).toContain(t('eff.equipageComplet'));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.equipageComplet'));
   });
 
   it('recueil multiple : le registre reçoit seulement les marins qui ont pu embarquer', () => {
@@ -689,7 +692,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     get().avancerLHorloge(1);
     draineCascade(get);
     expect(get().vessel!.crewLost).toBe(1);
-    expect(get().journal.map((e) => e.texte)).toContain('vous découvrez sa présence');
+    expect(get().journal.map((e) => texteDe(e))).toContain('vous découvrez sa présence');
   });
 
   it('Gangs des quais : 2d10 Enc perdus au prochain déchargement, levés à l’accostage suivant (l.250)', () => {
@@ -715,7 +718,7 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
   const consequence = (id: string) => BOARD_EVENTS.find((e) => e.id === id)?.consequence;
   const surLeNavire = (ops: unknown[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'navire', ops } as never });
   const hail = () => get().pendingCascade?.participants.find((s) => s.kind === 'merPiratesSommation');
-  const journal = () => get().journal.map((e) => e.texte).join('\n');
+  const journal = () => get().journal.map((e) => texteDe(e)).join('\n');
 
   it('la donnée porte la RAW : tourbillons, Rocher, équipages et grands canons, Vents favorables M +1, Marsouin 1d10 jours', () => {
     expect(consequence('maelstrom')).toEqual(surLeNavire([{ op: 'perilDeMer', tourbillon: { id: 'maelstrom' } }])); // l.140-141
@@ -845,7 +848,7 @@ describe('Voyage rapide en grammaire (#1652 lot 5 — MDG 15 l.33-37, l.49-51)',
     set({ vessel: { ...get().vessel!, cargo: [{ uid: 'a', cargoId: 'bois-mer', enc: 100, basePriceGold: 1 }, { uid: 'b', cargoId: 'bois-mer', enc: 20, basePriceGold: 1 }] } });
     applyEffects(get, set, [surLeNavire([{ op: 'cargaison', perduePct: 25 }])]);
     expect(get().vessel!.cargo!.reduce((s, l) => s + l.enc, 0)).toBe(90);
-    expect(get().journal.map((e) => e.texte)).toContain(t('eff.cargaisonPerdue', { pct: 25, enc: 30 }));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.cargaisonPerdue', { pct: 25, enc: 30 }));
   });
 
   it('`{blessuresMax}` : les Blessures maximales de la coque visée, 75 % arrondis à l’inférieur', () => {
@@ -910,14 +913,14 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     finance(10);
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: -480 }, groupe: true }])]);
     expect(enSous()).toBe(10 * 240 - 480);
-    expect(get().journal.map((e) => e.texte)).toContain(t('eff.bourseDuGroupe', { sens: '−', montant: '2 CO' }));
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.bourseDuGroupe', { sens: '−', montant: '2 CO' }));
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: 240 }, groupe: true }])]);
     expect(enSous()).toBe(9 * 240);
   });
 
   it('`money.groupe` est inerte dans `applyOps` (la bourse du groupe se résout à la feuille d’Effet)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'money', montant: { brass: 240 }, groupe: true }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(h, [{ op: 'money', montant: { brass: 240 }, groupe: true }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never).map((e) => texteDe(e))).toEqual([]);
   });
 
   it('Prêtre de Manann : la donnée porte la RAW (1d10 CO + Taille en pistoles, ou Humeur −4d10)', () => {
@@ -1170,7 +1173,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     expect(bande?.participants?.map((p) => p.id)).toEqual([WORLD_STEP_OWNER]);
     draineCascade(get, 20, (_e, rangee) => (rangee ? 100 : undefined));
     expect(maladiesDeLEquipage()).toEqual(['fievre-du-rongeur']);
-    expect(get().journal.map((e) => e.texte)).not.toContain(t('eff.membreAuHasardMarin'));
+    expect(get().journal.map((e) => texteDe(e))).not.toContain(t('eff.membreAuHasardMarin'));
   });
 
   it('un marin tiré, dé 1-30 : sa réussite le laisse sain (MDG 15 l.161)', () => {
@@ -1186,7 +1189,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     imposerLesD100(100, 31);
     feuilleAuHasard([fievreA30]);
     expect(get().pendingCascade).toBeNull();
-    expect(get().journal.map((e) => e.texte).slice(avant)).toEqual([]);
+    expect(get().journal.map((e) => texteDe(e)).slice(avant)).toEqual([]);
   });
 
   it('aucune âme à bord : ni bande ni ligne « marin »', () => {
@@ -1195,7 +1198,7 @@ describe('Nœuds hors combat (#1652 lot 7 — MDG 15 l.159-164, l.174-178, l.194
     const avant = get().journal.length;
     feuilleAuHasard([fievreA30]);
     expect(get().pendingCascade).toBeNull();
-    expect(get().journal.map((e) => e.texte).slice(avant)).toEqual([]);
+    expect(get().journal.map((e) => texteDe(e)).slice(avant)).toEqual([]);
   });
 
   it('une table à `addNegativeSL` se lit pareil sur un héros et sur l’équipage (MSRC 16 l.90)', () => {
@@ -1388,7 +1391,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
     const ecart = Math.abs(get().vessel!.manann!.score - avant);
     expect(ecart).toBeGreaterThanOrEqual(2);
     expect(ecart).toBeLessThanOrEqual(20);
-    expect(get().journal.map((e) => e.texte).join('\n')).toContain('Humeur');
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain('Humeur');
   });
 
   it('Triton non vaincu (défaite) : l’Humeur ne bouge pas', () => {
@@ -1438,7 +1441,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
   it('sans navire de campagne en mer, aucun combat ne s’ouvre et le journal le dit', () => {
     jouerFlowEntier(runFlow(get, set, surLeNavire([{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }]), 'Monstre marin'));
     expect(get().battle).toBeNull();
-    expect(get().journal.map((e) => e.texte).join('\n')).toContain(t('sv.combatEnMerSansPont', { label: 'Monstre marin' }));
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('sv.combatEnMerSansPont', { label: 'Monstre marin' }));
   });
 
   it('la fiche Codex dit le combat, le repli et la suite de la victoire', () => {
@@ -1452,7 +1455,7 @@ describe('Combat en mer à issue (#1652 lot 8 — MDG 15 l.136-139, l.142-143, l
 
   it('`combatEnMer` est inerte dans `applyOps` (op de navire)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(h, [{ op: 'combatEnMer', adversaire: { id: 'kharibde', nombre: 1 } }], { idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteDe(e))).toEqual([]);
   });
 });
 
@@ -1499,7 +1502,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
       set({ journal: [] });
       jour('culte-de-la-personnalite');
       draineCascade(get);
-      const j = get().journal.map((e) => e.texte).join('\n');
+      const j = get().journal.map((e) => texteDe(e)).join('\n');
       expect(['millénarisme', 'contrebande', 'Stromfels', 'Tzeentch'].some((mot) => j.includes(mot)), j).toBe(true);
     }
   });
@@ -1510,8 +1513,8 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
       set({ journal: [] });
       jour('culte-de-la-personnalite');
       draineCascade(get);
-      const annonces = get().journal.map((e) => e.texte).filter((l) => Array.from({ length: 10 }, (_, i) => t('op.nombreNarratif', { text: "combien d'initiés sensibles à ses paroles il a rassemblés", n: i + 1 })).some((a) => a === l));
-      expect(annonces, get().journal.map((e) => e.texte).join('\n')).toHaveLength(1);
+      const annonces = get().journal.map((e) => texteDe(e)).filter((l) => Array.from({ length: 10 }, (_, i) => t('op.nombreNarratif', { text: "combien d'initiés sensibles à ses paroles il a rassemblés", n: i + 1 })).some((a) => a === l));
+      expect(annonces, get().journal.map((e) => texteDe(e)).join('\n')).toHaveLength(1);
     }
   });
 
@@ -1550,7 +1553,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     creditBourse(get, set, get().party[0].id, { gold: 100, silver: 0, brass: 0 });
     const avant = { bourse: toBrass(partyMoneyTotal(get)), temps: get().gameTime };
     seedBattleRng(graine);
-    const lignes = portRepairVessel(get, set).map((e) => e.texte);
+    const lignes = portRepairVessel(get, set).map((e) => texteDe(e));
     return { lignes, paye: avant.bourse - toBrass(partyMoneyTotal(get)), duree: get().gameTime - avant.temps };
   };
   /** La ligne de journal d'une réparation de 40 Blessures non lissée, faite des `passes` à `competence` en `duree`. */
@@ -1593,7 +1596,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const poser = (traitId: string, d100: number) => {
       imposerLesD100(d100);
       const avant = get().gameTime;
-      const lignes = installerLAmelioration(get, set, traitId).map((e) => e.texte);
+      const lignes = installerLAmelioration(get, set, traitId).map((e) => texteDe(e));
       vi.restoreAllMocks();
       return { lignes, jours: (get().gameTime - avant) / MINUTES_PER_DAY };
     };
@@ -1634,7 +1637,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const avant = cale();
     get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0);
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => e.texte)).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
   });
 
   it('Avitaillement hors quai : refus nommé, rien ne change', () => {
@@ -1642,7 +1645,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const avant = cale();
     get().avitaillerLeNavire(commande({ [PRESERVEE]: 5 }), 2);
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => e.texte)).toEqual([t('port.pasAQuai')]);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.pasAQuai')]);
   });
 
   it('Avitaillement à bourse courte : refus nommé, rien ne change', () => {
@@ -1652,7 +1655,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const rations = Math.floor(avant.bourse / RATION_PRESERVEE) + 1;
     get().avitaillerLeNavire(commande({ [PRESERVEE]: rations }), 0);
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => e.texte)).toEqual([t('port.avitaillementTropCher', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) })]);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.avitaillementTropCher', { cost: formatMoney(fromBrass(rations * RATION_PRESERVEE)) })]);
   });
 
   it('Bonne pêche : le frais s’achète à 3 sous de cuivre la ration-jour à l’escale, plus après l’appareillage ; la préservée garde son prix (MDG 15 l.262)', () => {
@@ -1668,7 +1671,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     avant = cale();
     get().avitaillerLeNavire(commande({ [FRAIS]: 4 }), 0);
     expect(cale()).toEqual(avant);
-    expect(get().journal.map((e) => e.texte)).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' })]);
   });
 
   it('l’accostage met le navire à quai, l’appareillage l’en retire', () => {
@@ -1777,12 +1780,12 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     set({ journal: [], pendingCascade: null });
     jour('collision-soudaine');
     draineCascade(get);
-    expect(get().journal.map((e) => e.texte).join('\n')).toContain(t('sv.perilEvite', { hazard: findSeaHazard('rocher')!.label, label: deBord('autres-voyageurs').label }));
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('sv.perilEvite', { hazard: findSeaHazard('rocher')!.label, label: deBord('autres-voyageurs').label }));
   });
 
   it('un `navireMod` qui évite un péril jusqu’au prochain événement de bord est refusé à la donnée', () => {
-    expect(gameOpSchema.safeParse({ op: 'navireMod', evite: ['rocher'], jusqua: 'evenementDeBord' }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'navireMod', evite: ['rocher'], jusqua: { jours: 3 } }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'navireMod', evite: ['rocher'], jusqua: 'evenementDeBord' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'navireMod', evite: ['rocher'], jusqua: { jours: 3 } }, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('Autres voyageurs : le tenir à distance ne change rien', () => {
@@ -1810,13 +1813,13 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('`marcheDuPort` est inerte dans `applyOps` (op du monde)', () => {
     const h = get().party[0];
-    expect(applyOps(h, [{ op: 'marcheDuPort', colonnes: 'penurie' }], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(h, [{ op: 'marcheDuPort', colonnes: 'penurie' }], { idNeuf: idsDeTest, rng: makeRNG(1) }).map((e) => texteDe(e))).toEqual([]);
   });
 
   it('hors escale, les colonnes ne changent nulle part et le journal le dit', () => {
     applyEffects(get, set, [{ type: 'ops', ops: [{ op: 'marcheDuPort', colonnes: 'saturation' }] } as never]);
     expect(get().alterationsDuMarche).toEqual([]);
-    expect(get().journal.map((e) => e.texte).join('\n')).toContain(t('eff.marcheHorsPort', { label: nomDeSource(undefined) }));
+    expect(get().journal.map((e) => texteDe(e)).join('\n')).toContain(t('eff.marcheHorsPort', { label: nomDeSource(undefined) }));
   });
 
   it('la fiche Codex dit chaque altération', () => {

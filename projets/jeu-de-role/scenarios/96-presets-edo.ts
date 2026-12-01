@@ -1,5 +1,5 @@
 import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Scene } from '../../../src/noyau';
+import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Catalogue, type Scene } from '../../../src/noyau';
 import type { NarratifBlock, PresetPnj } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
@@ -56,7 +56,7 @@ function construireNarratif(): NarratifBlock {
 }
 
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   const dialogues: Dialogue[] = [
     {
       id: 'dlg-phillipe',
@@ -151,7 +151,7 @@ function construireScene(): Scene {
         ]),
       },
     ],
-  });
+  }, cat);
   return scene;
 }
 
@@ -166,9 +166,9 @@ export const scenario: TestScenario = {
     'au chargement du narratif. Spawn (Josef), dialogue avec portrait de preset (Phillipe), et combat ' +
     '(Knud Cratinx) déclenché depuis le dialogue.',
   partyNote: 'Soldat · Chasseur · Prêtre',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'pretre'),
-    scene: construireScene(),
+    scene: construireScene(cat),
     narratif: construireNarratif(),
   }),
 };

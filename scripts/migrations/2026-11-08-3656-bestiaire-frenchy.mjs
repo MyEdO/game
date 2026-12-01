@@ -159,7 +159,7 @@ const SPEC_DE_COMPETENCE = {
   'savoir:Province d’Exercice': { spec: 'region' },
   // LDB 08 l.1089
   'savoir:Bataille': { spec: 'guerre' },
-  // LDB 08 l.1897
+  // LDB 08 l.1899
   'savoir:Sorcellerie': { spec: 'sorcieres' },
   // HCVM p.268
   'savoir:Divinité': { choix: true },

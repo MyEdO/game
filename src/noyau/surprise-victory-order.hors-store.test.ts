@@ -6,7 +6,7 @@ import { seedBattleRng } from './battleRng';
 import { pickActiveModalKey } from './modalArbiter';
 import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
-import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -28,7 +28,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Ennemi GÉNÉRIQUE (ne suit PAS les règles de Personnage) : sa mort n'ouvre AUCUNE cascade de fin de
  *  combat — on isole ainsi la SEULE cascade de Surprise. Vivant (embusqueur) au moment d'`applySurprise`. */
 const ambusher = (over: Partial<Combatant> = {}): Combatant =>
-  combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit',
+  combattantDeTest({ id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Bandit',
     characteristics: { agilite: 40, perception: 30, endurance: 30, initiative: 30 } as never,
     wounds: blessuresDeBase(10), dead: false, conditions: [], skills: [], items: [], weapons: [],
     movement: 4, advantage: 0, traits: [], ...over });

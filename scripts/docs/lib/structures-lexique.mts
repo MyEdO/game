@@ -177,7 +177,7 @@ export const TERMES_COLLECTION_A_CLE: readonly (readonly [terme: string, definit
   ],
   [
     'régime vivant',
-    'le second régime de lecture des ids (`src/data/schemas/grammaire/idsVivants.ts`) : les ids d’un espace calculés sur les racines vivantes par le calcul de la phase 2 (`idsDeLEspace`), posé par la couche donnée (`src/data/overrides.ts`) et daté par la version des clés de dataset du fichier (`memoParVersion`) — une entité créée ou renommée à l’atelier est référençable avant tout `npm run gen`. Sans régime posé (scripts, gardes), ou pour un espace d’un fichier hors des racines vivantes, l’INDEX DES IDS généré fait foi.',
+    'le régime que lit d’abord un appelant sans catalogue (`lecturesDuProcessus`, `src/data/lecturesDuProcessus.ts`) : les ids d’un espace calculés sur les racines vivantes par le calcul de la phase 2 (`idsDeLEspace`), posé par la couche donnée (`src/data/overrides.ts`) et daté par la version des clés de dataset du fichier (`memoParVersion`) — une entité créée ou renommée à l’atelier est référençable avant tout `npm run gen`. Sans régime posé (scripts, gardes), ou pour un espace d’un fichier hors des racines vivantes, l’INDEX DES IDS généré fait foi.',
   ],
   [
     'clé de dataset',
@@ -612,7 +612,7 @@ export const CONCEPTS: readonly Concept[] = [
     noyau: ['repere', 'valeur'],
   },
   // AVANT `billet-de-route` (même clé `prix`, l'offre porte `id`), et l'ordre décide. Porte : `offreDAubergeSchema`
-  // (`src/data/schemas/grammaire/hebergement.ts`). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 02 l.99. #4277.
+  // (`src/data/schemas/grammaire/hebergement.ts`). LDB 66 l.12-16 ; LDB 66 l.28 ; ACE 04 l.247. #4277.
   {
     id: 'offre-d-auberge',
     label: 'offre d’auberge d’un établissement (`OffreDAuberge`)',

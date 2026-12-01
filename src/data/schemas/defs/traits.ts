@@ -90,13 +90,13 @@ export const traitCapabilitiesSchema = nommerChamps(z.strictObject({
   darkSightTiles: z.number().nullable().optional(),
   /** MSRC 15 */
   wakelessBite: z.boolean().optional(),
-  /** ADE II 2 l.755 */
+  /** ADE II 2 l.751 */
   encumbranceFactor: z.number().optional(),
-  /** ADE II 2 l.755 */
+  /** ADE II 2 l.751 */
   consumptionFactor: z.number().optional(),
-  /** ADE II 2 l.775 */
+  /** ADE II 2 l.771 */
   castingChar: charKeySchema.optional(),
-  /** ADE II 2 l.773 */
+  /** ADE II 2 l.769 */
   castingHunger: z.boolean().optional(),
 }), {
   bonusWoundsBE: { label: 'Bonus de Blessures par Bonus d’Endurance' },

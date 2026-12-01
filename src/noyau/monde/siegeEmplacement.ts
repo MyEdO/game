@@ -2,7 +2,8 @@
 import type { SceneEntity } from './scene';
 import type { Dir8 } from '../../geometry/dir8';
 import type { FireArc, AuthoredShipPoste } from '../../engine/types';
-import { findSiegeEngineById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 export interface SiegeEmplacementOpts {
   /** Équipage du poste (ORDRE = chef de pièce en tête → `crewIds[0]`). Vide par défaut (assigné ensuite). */
@@ -15,17 +16,18 @@ export interface SiegeEmplacementOpts {
 
 /**
  * Construit la `SceneEntity` d'un emplacement de siège (id FOURNI par l'appelant — éditeur via
- * `nextEntityId`, scénario via id fixe). `null` si `trappingId` est absent du catalogue des engins.
+ * `nextEntityId`, scénario via id fixe). `null` si `trappingId` est absent de `cat`.
  */
 export function siegeEmplacementEntity(
   id: string,
   trappingId: string,
   pos: { x: number; y: number },
   opts: SiegeEmplacementOpts = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): SceneEntity | null {
-  const t = findSiegeEngineById(trappingId);
+  const t = entreeDe('siegeEngines', trappingId, cat);
   if (!t) return null;
-  // #222 — réf catalogue AUTHORÉE (base hydratée au spawn), jamais une `ItemInstance` de base matérialisée.
+  // #222
   const poste: AuthoredShipPoste = { engin: { id: trappingId }, crewIds: opts.crewIds ?? [], ...(opts.side ? { side: opts.side } : {}) };
   const ent: SceneEntity = {
     id,

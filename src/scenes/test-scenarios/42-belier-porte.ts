@@ -3,6 +3,7 @@ import { buildScene } from '../../noyau/mapSpec';
 import { crewFormationSlots } from '../../noyau/monde/shipPostes';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * BÉLIER — PORTE (ADE II 8 « Le théâtre de la guerre » l.233) : consommateur LIVE du modèle ENGIN DE
@@ -16,8 +17,8 @@ import type { Scene } from '../../noyau/monde/scene';
  * de MÊLÉE servie se mesure depuis l'EMPREINTE DE LA COQUE (#210, `meleeWarMachineHullOf`), désormais 2×2
  * (`t.siegeFootprint`) — c'est l'affût qui doit toucher la porte, pas seulement le chef qui le sert.
  *
- * Carte (10×15, pavée) : la formation (chef + bélier 2×2 + 5 servants, `crewFormationSlots`, ADE II 8
- * l.258 : « on pousse par les flancs/l'arrière ») démarre ALIGNÉE en x avec la porte (arête N de (5,4),
+ * Carte (10×15, pavée) : la formation (chef + bélier 2×2 + 5 servants, `crewFormationSlots`,
+ * servants sur les flancs et l'arrière, #210) démarre ALIGNÉE en x avec la porte (arête N de (5,4),
  * colonne x=5 comprise dans l'empreinte 2×2 dès le départ), à 3 cases de la porte — DISTANCE À TRAVERSER
  * (Lot 2 #156, MOBILITÉ) : « roues, se déplace sur le champ de bataille » (l.256/258, vitesse non chiffrée
  * → `engin-de-siege-vitesse-de-poussee`, plafond maison 2 cases/poussée) — EXACTEMENT 2 poussées plein Nord (2 cases
@@ -46,7 +47,7 @@ const HERO_COLUMN_X = 3; // heroStart=[4,8] → colonne du groupe (partyPos.x−
 const SERVANT_SLOTS = crewFormationSlots({ pos: RAM_POS, footprint: 2 }, { crewIds: RAM_CREW }, { heading: RAM_HEADING })
   .filter((p) => p.x !== HERO_COLUMN_X); // écarte tout le flanc gauche (colonne des héros, dont le Soldat)
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   return buildScene({
     id: 'belier-porte',
     label: 'Bélier — porte',
@@ -87,7 +88,7 @@ function construireScene(): Scene {
         ],
       },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -104,9 +105,9 @@ export const scenario: TestScenario = {
     "jusqu'à une VRAIE porte (structure brèchable, `Weapon.resolveChar`) puis l'assène : le jet se résout " +
     "sur sa Force, jamais sa CC ; seule la porte encaisse des Dégâts (Atout Bélier).",
   partyNote: 'Le Soldat sert le bélier (chef de pièce) ; 5 servants PNJ complètent l’Équipe requise.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: groupeDeScenario(idNeuf, 'soldat', 'chasseur', 'sorcier', 'tueur'),
-    scene: construireScene(),
+    scene: construireScene(cat),
   }),
   autoCombat: 'siege-belier',
 };

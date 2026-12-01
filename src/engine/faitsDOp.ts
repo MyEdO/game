@@ -14,7 +14,11 @@ export const estOpDuNavire = (o: GameOp): o is OpDuNavire => (OPS_DU_NAVIRE as r
 
 /** Op de la BOURSE DU GROUPE (`money` à `groupe`) : résolue une fois par la feuille de scène qui la porte
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
-export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe === true;
+export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe !== undefined;
+
+/** Op du PAIEMENT EN OBJETS du groupe : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
+ *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
+export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';
 
 /** Op du MARCHÉ D'UN PORT : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */

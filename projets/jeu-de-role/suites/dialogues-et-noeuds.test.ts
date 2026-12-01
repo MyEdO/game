@@ -7,13 +7,17 @@ import { sceneSchema } from '../../../src/data/schemas/defs-scenes/scene';
 import { mesureDuParse } from '../../../src/data/schemas/grammaire/ref';
 import areneProjet from '../campagnes/arene/arene-projet.json';
 import loupEtSaumureProjet from '../campagnes/loup-et-saumure/loup-et-saumure-projet.json';
+import { parserSousCatalogue, jugerSousCatalogue } from '../../../src/data/schemas/catalogue/references';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 describe('#2968 L15 — dialogues et nœuds des paquets du jeu', () => {
   it('les scènes réelles parsent, et leurs références sont des slots `local:nodes` / `local:dialogues` au parse de mesure', () => {
     const compte = (projet: { scenes: readonly unknown[] }, cible: string) =>
       projet.scenes.flatMap((s) => {
-        expect(sceneSchema.safeParse(s).success).toBe(true);
-        return mesureDuParse(sceneSchema, s).reperes.filter((r) => r.type === cible);
+        expect(parserSousCatalogue(sceneSchema, s, CAT).success).toBe(true);
+        return jugerSousCatalogue(CAT, () => mesureDuParse(sceneSchema, s)).reperes.filter((r) => r.type === cible);
       }).length;
     /** Les références de nœud écrites dans la donnée : le `start` de chaque dialogue et chaque `choices[].next`. */
     const nodesEcrits = (projet: { scenes: readonly unknown[] }) =>

@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { erreurDe, modelesCommites, servirLesModeles, suiteDe, table } from './pont.testkit';
 import type { VehiculeDeLAtelier } from './pont';
-import { findCouleurById } from '../../../src/noyau/index';
+import { cataloguesDeComposition } from '../../../src/noyau/index';
 
 const COMMITES = await modelesCommites();
 
@@ -74,8 +74,9 @@ describe('le véhicule de l’atelier (`vehicule`)', () => {
   });
 
     it('la palette et l’emblème de son apparence', () => {
-    const { vehicule } = reponse({ definition: 'caraque', couleurs: { vet1: { id: 'peau-brune' } }, embleme: { id: 'taureau-rouge' } });
-    expect([vehicule.palette, vehicule.embleme]).toEqual([{ vet1: findCouleurById('peau-brune')!.color }, { id: 'taureau-rouge' }]);
+    const [couleur] = cataloguesDeComposition().nuancier;
+    const { vehicule } = reponse({ definition: 'caraque', couleurs: { vet1: { id: couleur.id } }, embleme: { id: 'taureau-rouge' } });
+    expect([vehicule.palette, vehicule.embleme]).toEqual([{ vet1: couleur.couleur }, { id: 'taureau-rouge' }]);
   });
 
   it('se refuse sur une fiche non servie, une pièce qui ne se monte pas, un bord inconnu, une Amélioration non servie ou une couleur inconnue', () => {

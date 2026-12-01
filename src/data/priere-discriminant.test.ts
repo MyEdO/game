@@ -14,6 +14,8 @@ import { describe, it, expect } from 'vitest';
 import { schema as spellsSchema } from './schemas/defs/spells';
 import { spells } from './index';
 import { castInfo, isDispellableSpell, type SpellLike } from '../engine/magic';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const FAMILLES_PRIERE = ['beni', 'invocation'];
 
@@ -73,11 +75,11 @@ describe('schéma — le doublon ne peut PAS ressusciter', () => {
   };
 
   it('l’entrée réelle valide', () => {
-    const parsed = spellsSchema.safeParse([entree()]);
+    const parsed = parserSousCatalogue(spellsSchema, [entree()], catalogueDuProcessus());
     expect(parsed.error?.message ?? 'ok').toBe('ok');
   });
 
   it('la MÊME entrée re-taguée `isPrayer` est REFUSÉE par le `strictObject`', () => {
-    expect(spellsSchema.safeParse([{ ...entree(), isPrayer: true }]).success).toBe(false);
+    expect(parserSousCatalogue(spellsSchema, [{ ...entree(), isPrayer: true }], catalogueDuProcessus()).success).toBe(false);
   });
 });

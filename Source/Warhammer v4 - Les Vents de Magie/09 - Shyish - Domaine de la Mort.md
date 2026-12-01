@@ -69,7 +69,7 @@ Les sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, 
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Apprenti Spirite – Bronze 2**
+#### h **Apprenti Spirite – Bronze 2**
 
 **Compétences :** Calme, Corps à corps (Arme d'hast), Corps à corps (Base), Esquive, Focalisation (*Shyish*), Intimidation, Intuition, *Langue (Magick)*, Perception, Savoir (Magie)
 
@@ -77,7 +77,7 @@ Les sorciers du Collège d'Améthyste, contrairement à ceux du Collège Doré, 
 
 **Possessions :** grimoire, bâton de bois pétrifié
 
-**Spirite – Argent 3**
+#### **Spirite – Argent 3**
 
 **Compétences :** Art (Gravure), Évaluation, Langue (Bataille), Recherche, Résistance, Savoir (Mort-vivant) **Talents :** Détection d'artefact, Magie des Arcanes
 

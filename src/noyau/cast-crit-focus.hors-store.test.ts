@@ -14,11 +14,12 @@ import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { createHero } from '../engine/character';
 import { findEffectTableById, refLabel, findSpellById } from '../data';
 import { testDeRegle } from '../engine/reglesChiffrees';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { reluDans } from './combatDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({ party: [w] as Combatant[] });
     const armure = findSpellById('armure-aethyrique')!; // NI 2 — DR 0 insuffisant
     applyCast(banc.getState, banc.setState, w, [w], armure, critRes(false, 0), false, 'puissance');
-    expect(banc.getState().journal.map((e) => e.texte).join('\n')).toMatch(/Puissance totale/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Puissance totale/);
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
@@ -142,7 +143,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
   // Sous `VDM 02 l.145` (`focusCriticalDR`) : un DR bonus = BFM s'ajoute, SANS compléter au NI —
   // mesuré ici sur un Sort de NI 8 pour distinguer le delta du comportement LDB par défaut (ci-dessus).
   it('option VDM : DR bonus = Bonus de Force Mentale, sort NON complété au NI', () => {
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     const w = wiz();
     w.spells = ['manifestation-de-demon-mineur', ...(w.spells ?? [])];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
@@ -155,7 +156,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const ni = findSpellById('manifestation-de-demon-mineur')!.cn ?? 0;
     expect(after.focus?.dr).toBe(1 + 3); // 1 (DR déjà accumulé) + 3 (BFM), loin sous le NI 8
     expect(after.focus!.dr).toBeLessThan(ni);
-    resetRule('magie-vdm-incantation');
+    retablirLaPartie('magie-vdm-incantation');
   });
 
   it('Harmonisation aethyrique : pas de contrecoup sur la Focalisation Critique', () => {
@@ -175,7 +176,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
   // Domaine que l'incantation — la rangée « Marqué par la Magie » doit atteindre les Marques du Vent
   // FOCALISÉ. Jet figé : la graine 143 donne 88 au premier d100 (rangée 86-90 du tableau VDM).
   it('option VDM : la Focalisation Critique d’un Sort de Feu marque le lanceur (Marques d’Aqshy)', () => {
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     const w = wiz();
     w.spells = ['cauteriser'];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
@@ -188,7 +189,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     const marques = findEffectTableById('vdm-marques-arcaniques-feu').entries;
     const tiree = marques.filter((r) => j.includes((r.ops[0] as { text: string }).text));
     expect(tiree, 'aucune Marque d’Aqshy dans le journal').toHaveLength(1);
-    resetRule('magie-vdm-incantation');
+    retablirLaPartie('magie-vdm-incantation');
   });
 });
 

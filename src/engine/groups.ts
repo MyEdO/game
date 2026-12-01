@@ -8,6 +8,8 @@
  * normalisées en id de Groupe (cf. `psych/registry.ts`) et mises en correspondance avec ces ids. Pur.
  * Cf. spec : docs/superpowers/specs/2026-06-07-psychologie-design.md (§3).
  */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, ConditionInstance } from './types';
 import { maladieDeclaree, type Disease } from './disease';
@@ -16,9 +18,7 @@ import {
   findCareerById,
   findClassById,
   findConditionById,
-  findCreatureById,
   findGroupById,
-  findSpeciesById,
   findTalentById,
   findTraitById,
   groups,
@@ -39,14 +39,17 @@ const GROUPE_DES_MALADES = 'maladie';
 /** Groupes DÉCLARÉS, posés une fois sur `Combatant.groups` : espèce (`SpeciesData.grantGroups`) ∪ entrée du
  *  bestiaire (`CreatureData.grantGroups`, puis ceux de son `genre`, de genre en genre) ∪ extras
  *  (déjà des ids — `groups` d'un statbloc, saisie d'éditeur). Dédupliqué par id EXACT, ordre stable. */
-export function groupsFor(src: { speciesId?: string; creature?: Pick<CreatureData, 'grantGroups' | 'genre'>; extras?: readonly string[] }): string[] {
+export function groupsFor(
+  src: { speciesId?: string; creature?: Pick<CreatureData, 'grantGroups' | 'genre'>; extras?: readonly string[] },
+  cat: Catalogue = catalogueDuProcessus(),
+): string[] {
   const out: string[] = [];
   const pushAll = (gs?: readonly string[]) => {
     for (const g of gs ?? []) if (!out.includes(g)) out.push(g);
   };
-  pushAll(findSpeciesById(src.speciesId)?.grantGroups);
+  pushAll(entreeDe('species', src.speciesId, cat)?.grantGroups);
   const genres = new Set<string>();
-  for (let e = src.creature; e; e = e.genre && !genres.has(e.genre.id) ? (genres.add(e.genre.id), findCreatureById(e.genre.id)) : undefined) pushAll(e.grantGroups);
+  for (let e = src.creature; e; e = e.genre && !genres.has(e.genre.id) ? (genres.add(e.genre.id), entreeDe('creatures', e.genre.id, cat)) : undefined) pushAll(e.grantGroups);
   pushAll(src.extras);
   return out;
 }

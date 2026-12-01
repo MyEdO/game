@@ -8,7 +8,7 @@ import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
   CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu,
-  type ConsequenceEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type TrajetEnVue,
+  type ConsequenceEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -191,11 +191,17 @@ function lignesDeFenetre(f: FenetreTexte): string[] {
 
 const signe = (n: number): string => (n > 0 ? `+${n}` : String(n));
 
-/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme, avec son issue), sa valeur signée ou
- *  l'id qu'elle désigne. */
+/** L'objet qu'une conséquence nomme : l'arme ou l'armure, avec son issue ; l'objet reçu. */
+function texteDeLObjet(d: Extract<NonNullable<ConsequenceEnVue['detail']>, { objet: unknown }>): string {
+  if ('issue' in d) return `${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}`;
+  return 'trapping' in d.objet ? d.objet.trapping : d.objet.custom;
+}
+
+/** Une conséquence : qui la subit, son genre (et l'État ou l'objet qu'elle nomme), sa valeur signée ou l'id qu'elle
+ *  désigne. */
 function texteDeConsequence(c: ConsequenceEnVue): string {
   const d = c.detail;
-  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${'arme' in d.objet ? d.objet.arme : `armure ${d.objet.armure}`} ${d.issue}` : '';
+  const nomme = !d ? '' : 'id' in d ? ` ${d.id}` : 'objet' in d ? ` ${texteDeLObjet(d)}` : '';
   return `${c.qui ?? 'hors de vue'} ${c.genre}${nomme} ${typeof c.valeur === 'number' ? signe(c.valeur) : c.valeur}`;
 }
 
@@ -260,6 +266,7 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
       const x = p.exploration;
       lignes.push(`groupe ${pos(x.groupe)}${x.etage === null ? '' : ` étage ${x.etage}`}${x.cap ? ` · cap ${x.cap}` : ''} : ${x.heros.map((h) => h.nom).join(', ')}`);
     }
+    if (p.site) lignes.push(...lignesDuSite(p.site));
     const g = p.gestes;
     if (g && (p.exploration || g.liste.length)) {
       lignes.push(...(g.liste.length ? g.liste.flatMap(ligneDeGeste) : ['gestes : aucun depuis cette case']));
@@ -270,8 +277,18 @@ export function rendreLaVue(p: ProjectionTexte): string[] {
   return borner(lignes, 'vue');
 }
 
-/** Le texte d'une ligne de journal. */
-const texteDe = (l: LigneNumerotee): string => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
+/** Le site où se tient le groupe : sa rangée et les règles que ses fouilles désignent, puis chaque fouille, ses jours, et les héros qui la mènent ou son refus. */
+function lignesDuSite(v: SiteEnVue): string[] {
+  const fouilles = v.fouilles.map((f) => {
+    const ouverts = f.gestes.filter((g) => g.refus === null).map((g) => g.heros);
+    const etat = ouverts.length ? `fouillerLeSite par ${ouverts.join(', ')}` : (f.gestes[0]?.refus ?? 'aucun héros');
+    return `  fouille ${f.activite} « ${f.nom} » · ${f.jours} j${f.repetable ? ' · répétable' : ''}${f.close ? ' · close' : ''} : ${etat}`;
+  });
+  return [`site ${v.rangee.id} « ${v.rangee.nom} »${v.surPiste ? ' · sur la piste' : ''}${v.regles.length ? ` · règles ${v.regles.join(', ')}` : ''}`, ...fouilles];
+}
+
+/** Le texte d'une ligne de journal ; `null` pour une entrée muette. */
+const texteDe = (l: LigneNumerotee): string | null => redigerLEntree(l.ligne.de === 'journal' ? l.ligne.entree : l.ligne.evenement.entree);
 
 /** Une page d'une liste : `BORNES.page` éléments depuis `depuis` (par défaut la fin, ou le début), et la suite. */
 function page<T>(liste: readonly T[], depuis: number | undefined, defaut: 'debut' | 'fin', suite: (k: number) => string): { elements: T[]; suite: string[] } {
@@ -297,8 +314,11 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
   // plus haute que la page se lit seule, page après page de ses lignes (`ligne`).
   const lignes: string[] = [];
   let hauteur = 0;
+  let lues = 0;
   for (const [i, l] of elements.entries()) {
-    const texte = `${l.n} [pas ${l.pas}] ${texteDe(l)}`.split('\n').slice(i === 0 ? ligne : 0);
+    const redige = texteDe(l);
+    if (redige === null) { lues++; continue; }
+    const texte = `${l.n} [pas ${l.pas}] ${redige}`.split('\n').slice(i === 0 ? ligne : 0);
     if (i === 0 && texte.length > place) {
       const vues = texte.slice(0, place - 1);
       const reste = texte.length - vues.length;
@@ -307,8 +327,9 @@ export function rendreLeJournal(journal: readonly LigneNumerotee[], depuis?: num
     if (hauteur + texte.length > place) break;
     lignes.push(texte.join('\n'));
     hauteur += texte.length;
+    lues++;
   }
-  const k = (elements[0]?.n ?? 0) + lignes.length;
+  const k = (elements[0]?.n ?? 0) + lues;
   const suite = k < journal.length ? [`+${journal.length - k} : ${appelEcrit('lire', { quoi: 'journal', depuis: k })}`] : [];
   return borner(lignes.length ? [...lignes, ...suite] : ['journal vide'], 'journal');
 }
@@ -319,10 +340,12 @@ function condenser(lignes: readonly LigneNumerotee[]): { n: number; texte: strin
   const sortie: { n: number; texte: string; acteur?: string; plus: number }[] = [];
   for (const l of lignes) {
     if (l.ligne.de === 'combat' && l.ligne.evenement.kind === 'detail') continue;
+    const texte = texteDe(l);
+    if (texte === null) continue;
     const acteur = l.differee && l.ligne.de === 'combat' ? l.ligne.evenement.actorId : undefined;
     const prec = sortie[sortie.length - 1];
     if (acteur && prec?.acteur === acteur) prec.plus++;
-    else sortie.push({ n: l.n, texte: texteDe(l), acteur, plus: 0 });
+    else sortie.push({ n: l.n, texte, acteur, plus: 0 });
   }
   return sortie.map((s) => ({ n: s.n, texte: s.plus ? `${s.texte} (+${s.plus})` : s.texte }));
 }

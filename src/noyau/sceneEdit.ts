@@ -76,6 +76,7 @@ import {
 } from './worldMapEdit';
 import { t as tr, type MsgKey } from '../i18n';
 import { nextEntityId } from '../lib/entityId';
+import { idDEntiteNeuf, idsDesAutresScenes, type IdsDesAutresScenes } from './monde/idsDEntites';
 import { creatures, findCreatureById, findPropById, findSiegeEngineById, refEstVolumique, semencesDeScene } from '../data';
 import { siegeEmplacementEntity } from './monde/siegeEmplacement';
 import { stairFlightCells, interiorCells } from './planDefects';
@@ -93,8 +94,10 @@ import {
 } from './monde/seating';
 import { METRES_PER_LEVEL } from './monde/relief';
 import {
+  encounterDefSchema,
   entityKindSchema,
   PIECES_DE_LA_SCENE,
+  PORTEES_DE_LA_RENCONTRE,
   refusDeLEntite,
   sceneSchema,
   typeNonNomme,
@@ -102,6 +105,7 @@ import {
   type SceneRoofDefaults,
   type ReliefDefaults,
   PENTE_TOIT_DEG,
+  POINTS_D_ENTREE_DE_LA_SCENE,
 } from '../data/schemas/defs-scenes/scene';
 import {
   champ,
@@ -126,7 +130,7 @@ import { appuiSous, emporterLesObjets, normaliserLesAppuis, poseDeLAncre } from 
 import { entitesEnCaseEtage } from './monde/decorIndex';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { sitesDeLaPortee } from '../data/schemas/grammaire/collection-cle';
-import { DIALOGUES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
+import { DIALOGUES_DE_LA_SCENE, PORTEES_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE, SCENES_DU_PROJET } from '../data/schemas/defs-scenes/communs';
 import { projetSchema } from '../data/schemas/defs-scenes/projet';
 import { SOUS_ENTREES, ajouteEntree, etatCouvert, indiceCouple, type CorpsNeuf, type RegistreCreable } from '../data/schemas/defs-scenes/ecritures-du-narratif';
 import { ecritAuChemin, type CibleNarrative, type SiteLocal } from '../data/schemas/defs-scenes/refs-narratives';
@@ -602,8 +606,8 @@ export function paintCrenellated(scene: Scene, p: Pt, apparence: string | null, 
 
 /** Pose à p un emplacement via `siegeEmplacementEntity` : sa référence et son poste désignent le
  *  catalogue des engins de siège. */
-export function placeEmplacement(scene: Scene, trappingId: string, p: Pt, z = 0, facing?: Dir8): { scene: Scene; id: string } | null {
-  const id = nextEntityId('personnage', scene.entities.map((e) => e.id));
+export function placeEmplacement(scene: Scene, autres: IdsDesAutresScenes, trappingId: string, p: Pt, z = 0, facing?: Dir8): { scene: Scene; id: string } | null {
+  const id = idDEntiteNeuf('personnage', scene, autres);
   const ent = siegeEmplacementEntity(id, trappingId, p, facing ? { facing } : {});
   if (!ent) return null;
   return { scene: addEntity(scene, ent, z), id };
@@ -823,7 +827,7 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
 export function deleteSel(scene: Scene, sel: Sel): Scene {
   if (sel?.type === 'entity') {
     const encounters = scene.encounters.map((e) => {
-      const members = (e.members ?? []).filter((m) => m.entityId !== sel.id);
+      const members = (e.members ?? []).filter((m) => m.entityId.id !== sel.id);
       if (members.length === (e.members ?? []).length) return e;
       return { ...e, members: members.map((m) => (m.ridesEntityId?.id === sel.id ? { ...m, ridesEntityId: undefined } : m)) };
     });
@@ -886,8 +890,8 @@ export function changePropRef(scene: Scene, propId: string, ref: string): Scene 
  *  (empreinte, interactif si fouillable) et se posent au point visé `point` (`poseAuPoint` : case, calage, appui) ;
  *  un personnage porte sa fiche en `creature` et le libellé de la fiche, son apparence se dérive du record (#1882). Une
  *  fiche que `cat` ne porte pas (`ficheDePersonnage`), ou nulle, lève. */
-export function placeEntity(scene: Scene, outil: EntityTool, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } {
-  const id = nextEntityId(outil.kind, scene.entities.map((e) => e.id));
+export function placeEntity(scene: Scene, autres: IdsDesAutresScenes, outil: EntityTool, p: Pt, z = 0, point: Pt = p, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } {
+  const id = idDEntiteNeuf(outil.kind, scene, autres);
   const base: SceneEntity = { id, kind: outil.kind, pos: borneALaCarte(scene, p, outil.kind === 'heroStart') };
   // #1463 S3 · #1882 : `nomDEntite`.
   const decor = (ref: string): SceneEntity => {
@@ -953,33 +957,35 @@ export function propRefPatch(ref: string, avant: Pick<SceneEntity, 'usable' | 'f
 /** Colle une copie de `data` (id frais) à la case p plafonnée selon son rôle (`borneALaCarte`, comme
  *  `moveSel`), sur la couche `z` (défaut 0 — jamais le z SOURCE de l'entité copiée, cf. #835 FU-3 :
  *  coller reprend la couche ACTIVE de l'éditeur). */
-export function pasteEntity(scene: Scene, data: SceneEntity, p: Pt, z = 0): { scene: Scene; id: string } {
-  const id = nextEntityId(data.kind, scene.entities.map((e) => e.id));
+export function pasteEntity(scene: Scene, autres: IdsDesAutresScenes, data: SceneEntity, p: Pt, z = 0): { scene: Scene; id: string } {
+  const id = idDEntiteNeuf(data.kind, scene, autres);
   const ent: SceneEntity = { ...(JSON.parse(JSON.stringify(data)) as SceneEntity), id, pos: borneALaCarte(scene, p, aUnRoleEnJeu(scene, data)) };
   return { scene: addEntity(scene, ent, z), id };
 }
 
-/** La géométrie de l'éditeur : une vue où l'on marche et l'empreinte de flottaison des plans de navire. */
-interface ContexteDesCopies {
-  vue: Scene;
-  flottaison: (entite: SceneEntity) => readonly Pt[] | undefined;
+/** La géométrie de l'éditeur : une vue où l'on marche et l'empreinte de flottaison des plans de navire ; et les ids
+ *  d'entité des autres scènes du projet, que les copies ne reprennent pas. */
+export interface ContexteDesCopies {
+  autres: IdsDesAutresScenes;
+  vue?: Scene;
+  flottaison?: (entite: SceneEntity) => readonly Pt[] | undefined;
 }
 
 /** Place les copies sur la couche du modèle, de proche en proche, où toute leur empreinte tient hors des cases
  *  occupées. On marche sur la vue, ponts compris. Une coque occupe sa flottaison sur la carte d'auteur et peut
  *  se poser sur l'eau. Les copies s'écrivent à la scène d'auteur. */
-function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, contexte?: ContexteDesCopies, priorite?: Pt): { scene: Scene; ids: string[] } {
+function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, contexte: ContexteDesCopies, priorite?: Pt): { scene: Scene; ids: string[] } {
   const z = modele.z ?? 0;
   const mpt = sceneMetresPerTile(scene);
-  const flottaison = contexte?.flottaison(modele);
+  const flottaison = contexte.flottaison?.(modele);
   const navire = flottaison !== undefined || (isMerScene(scene) && estUneCoqueNavale(modele));
-  const carte = navire ? scene : (contexte?.vue ?? scene);
+  const carte = navire ? scene : (contexte.vue ?? scene);
   const empreinte = flottaison ?? entiteFootTiles(modele, mpt);
   const decalages = empreinte.map((t) => ({ x: t.x - modele.pos.x, y: t.y - modele.pos.y }));
   const cle = (t: Pt) => tileKey(t.x, t.y, z);
   const casesTenues = (e: SceneEntity) => {
     if (e.id === modele.id) return empreinte.map(cle);
-    const plan = navire ? contexte?.flottaison(e) : undefined;
+    const plan = navire ? contexte.flottaison?.(e) : undefined;
     return (plan ?? entiteFootTiles(e, mpt)).map(cle);
   };
   const tenues = new Set(carte.entities.filter((e) => (e.z ?? 0) === z).flatMap(casesTenues));
@@ -996,7 +1002,7 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
     const p = priorite && accepte(priorite.x, priorite.y) ? priorite : premiereCaseEnAnneaux(modele.pos, 1, portee, accepte);
     if (!p) break;
     for (const d of decalages) tenues.add(tileKey(p.x + d.x, p.y + d.y, z));
-    const copie = pasteEntity(posee, modele, p, z);
+    const copie = pasteEntity(posee, contexte.autres, modele, p, z);
     posee = copie.scene;
     ids.push(copie.id);
   }
@@ -1005,7 +1011,7 @@ function placerDesCopies(scene: Scene, modele: SceneEntity, nombre: number, cont
 
 /** Duplique l'entité sur sa couche, en préférant la case sud-est du premier anneau si son empreinte y tient.
  *  Sans place, garde la scène et l'identifiant de l'entité sélectionnée. */
-export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte?: ContexteDesCopies): { scene: Scene; id: string } {
+export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte: ContexteDesCopies): { scene: Scene; id: string } {
   const posee = placerDesCopies(scene, ent, 1, contexte, { x: ent.pos.x + 1, y: ent.pos.y + 1 });
   return { scene: posee.scene, id: posee.ids[0] ?? ent.id };
 }
@@ -1013,14 +1019,14 @@ export function dupliquerLEntite(scene: Scene, ent: SceneEntity, contexte?: Cont
 /** Pose une troupe de `n` copies du personnage `ent` (`placerDesCopies`). Chaque copie tire ses Caractéristiques
  *  au hasard (LDB 77 l.108) et entre dans chaque rencontre de `ent` au même titre, sans la monture qu'il chevauche ni
  *  la désignation du navire de campagne. Moins de `n` copies quand la couche manque de cases. */
-export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte?: ContexteDesCopies): { scene: Scene; ids: string[] } {
+export function poserUneTroupe(scene: Scene, ent: SceneEntity, n: number, contexte: ContexteDesCopies): { scene: Scene; ids: string[] } {
   const modele: SceneEntity = { ...ent, combat: { ...ent.combat, randomChars: true } };
   const { scene: posee, ids } = placerDesCopies(scene, modele, n, contexte);
   if (!ids.length) return { scene, ids };
   const encounters = posee.encounters.map((enc) => {
-    const m = enc.members?.find((mm) => mm.entityId === ent.id);
-    return m ? { ...enc, members: [...enc.members!, ...ids.map((entityId) => champs(m, {
-      entityId, ridesEntityId: undefined, navireDeCampagne: undefined,
+    const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
+    return m ? { ...enc, members: [...enc.members!, ...ids.map((id) => champs(m, {
+      entityId: { id }, ridesEntityId: undefined, navireDeCampagne: undefined,
     }))] } : enc;
   });
   return { scene: { ...posee, encounters }, ids };
@@ -1047,12 +1053,14 @@ export function renameEntry(scene: Scene, from: string, to: string): Scene {
   return { ...scene, entryPoints };
 }
 
-/** Renomme une entrée et tous les points d'arrivée qui la désignent avec sa scène. */
+/** Renomme une entrée, ses références dans la portée des points d'entrée de sa scène, jugées sous `cat` (#5252), et tous
+ *  les points d'arrivée qui la désignent avec sa scène. */
 export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, de: string, vers: string, cat: Catalogue): ProjetDEdition {
   const scene = DOCUMENTS.scene.lire(projet, sceneId);
   if (!scene) return projet;
   const renommee = renameEntry(scene, de, vers);
   if (renommee === scene) return projet;
+  const ancres = jugerSousCatalogue(cat, () => sitesDeLaPortee(sceneSchema, scene, POINTS_D_ENTREE_DE_LA_SCENE)).filter((site) => site.id === de);
   const sites = sitesVisantLaScene(projet, sceneId, cat).flatMap(({ chemin, parCle }) => {
     const [champ, identifiant] = chemin.slice(-2);
     if (parCle || champ !== 'scene' || identifiant !== 'id') return [];
@@ -1062,7 +1070,7 @@ export function renommeEntreeDuProjet(projet: ProjetDEdition, sceneId: string, d
       ? [{ chemin: [...parent, 'entry'], parCle: false, id: de }]
       : [];
   });
-  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, sceneId, renommee), sites, vers.trim());
+  return reecritSitesDuProjet(DOCUMENTS.scene.ecrire(projet, sceneId, reecritSites(renommee, ancres, vers.trim())), sites, vers.trim());
 }
 
 /** Crée un trigger sur `rect`, à l'étage `z` (id frais). */
@@ -1166,7 +1174,7 @@ export function addEncounter(scene: Scene): { scene: Scene; id: string } {
 /** #4227 */
 function sansDesignationDuNavire(rencontre: EncounterDef, entityId?: string): EncounterDef {
   const membres = rencontre.members;
-  const aRetirer = (m: EncounterMember) => m.navireDeCampagne !== undefined && (entityId === undefined || m.entityId === entityId);
+  const aRetirer = (m: EncounterMember) => m.navireDeCampagne !== undefined && (entityId === undefined || m.entityId.id === entityId);
   return membres?.some(aRetirer)
     ? { ...rencontre, members: membres.map((m) => aRetirer(m) ? champ(m, 'navireDeCampagne', undefined) : m) }
     : rencontre;
@@ -1178,11 +1186,11 @@ export function patchEncounter(scene: Scene, id: string, patch: Partial<Encounte
     if (avant.id !== id) return avant;
     const apres = champs(avant, patch);
     if (avant.members === apres.members || !apres.members?.some((m) => m.navireDeCampagne !== undefined)) return apres;
-    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId));
-    const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId));
-    const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId) && eligible(m));
+    const eligible = (m: EncounterMember) => m.side === 'allie' && estUneCoqueNavale(scene.entities.find((e) => e.id === m.entityId.id));
+    const dejaDesignes = new Set(avant.members?.filter((m) => m.navireDeCampagne && eligible(m)).map((m) => m.entityId.id));
+    const designe = apres.members.find((m) => m.navireDeCampagne && !dejaDesignes.has(m.entityId.id) && eligible(m));
     const members = apres.members.map((m) => m.navireDeCampagne === undefined
-      || (m.navireDeCampagne && eligible(m) && (!designe || m.entityId === designe.entityId))
+      || (m.navireDeCampagne && eligible(m) && (!designe || m.entityId.id === designe.entityId.id))
       ? m : champ(m, 'navireDeCampagne', undefined));
     return { ...apres, members };
   }) };
@@ -1815,7 +1823,7 @@ export function addMember(scene: Scene, encId: string, entityId: string): { scen
     target = { id: encId || nextEntityId('enc', scene.encounters.map((e) => e.id)), members: [] };
     encs.push(target);
   }
-  if (!target.members!.some((m) => m.entityId === entityId)) target.members!.push({ entityId });
+  if (!target.members!.some((m) => m.entityId.id === entityId)) target.members!.push({ entityId: { id: entityId } });
   return { scene: { ...scene, encounters: encs }, encId: target.id };
 }
 
@@ -1828,7 +1836,7 @@ export function removeMember(scene: Scene, encId: string, entityId: string): Sce
       return {
         ...e,
         members: (e.members ?? [])
-          .filter((m) => m.entityId !== entityId)
+          .filter((m) => m.entityId.id !== entityId)
           .map((m) => (m.ridesEntityId?.id === entityId ? { ...m, ridesEntityId: undefined } : m)),
       };
     }),
@@ -1839,7 +1847,7 @@ export function removeMember(scene: Scene, encId: string, entityId: string): Sce
 export function patchMember(scene: Scene, encId: string, entityId: string, patch: Partial<EncounterMember>): Scene {
   const rencontre = scene.encounters.find((e) => e.id === encId);
   if (!rencontre) return scene;
-  const members = (rencontre.members ?? []).map((m) => m.entityId === entityId ? { ...m, ...patch } : m);
+  const members = (rencontre.members ?? []).map((m) => m.entityId.id === entityId ? { ...m, ...patch } : m);
   return patchEncounter(scene, encId, { members });
 }
 
@@ -1851,7 +1859,7 @@ export function patchMember(scene: Scene, encId: string, entityId: string, patch
  *  affiché se lit par `nomDEntite` (`sceneNpc.ts`).
  *  Une entité DÉJÀ posée à (p,z) est réutilisée (enrôlée) plutôt que dupliquée — même garde que les
  *  outils `entity`/`emplacement` (`entityAt`, #835 FU-3). */
-export function addEnemyMember(scene: Scene, encId: string, ref: string, p: Pt, z = 0): { scene: Scene; encId: string; entityId: string } {
+export function addEnemyMember(scene: Scene, autres: IdsDesAutresScenes, encId: string, ref: string, p: Pt, z = 0): { scene: Scene; encId: string; entityId: string } {
   const existing = entitesEnCaseEtage(scene, p.x, p.y, z).find((e) => e.kind === 'personnage');
   if (existing) {
     const { scene: out, encId: usedEnc } = addMember(scene, encId, existing.id);
@@ -1859,7 +1867,7 @@ export function addEnemyMember(scene: Scene, encId: string, ref: string, p: Pt, 
   }
   if (!findCreatureById(ref))
     throw new Error(`addEnemyMember : « ${ref} » n'est pas un id de créature du bestiaire — une entité de scène se réfère par id STABLE (le libellé est de l'affichage)`);
-  const id = nextEntityId('personnage', scene.entities.map((e) => e.id));
+  const id = idDEntiteNeuf('personnage', scene, autres);
   const ent: SceneEntity = {
     id,
     kind: 'personnage',
@@ -2075,7 +2083,7 @@ function rebaseSeatedBodies(scene: Scene): Scene {
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
       if (occupant.kind !== 'entite') continue;
       const place = places.find((candidate) => candidate.slotId === slotId);
-      if (place) cibles.set(occupant.entityId, { x: place.approach.x, y: place.approach.y });
+      if (place) cibles.set(occupant.entityId.id, { x: place.approach.x, y: place.approach.y });
     }
   }
   if (!cibles.size) return scene;
@@ -2182,7 +2190,7 @@ export function removeEntity(scene: Scene, id: string): Scene {
  *  attablés quand c'est le MEUBLE qui bouge, et lève les places devenues inoccupables). */
 export function moveEntityTo(scene: Scene, id: string, to: Pt): Scene {
   const deplacee = emporterLesObjets(scene, { ...scene, entities: scene.entities.map((e) => (e.id === id ? { ...e, pos: { ...e.pos, x: to.x, y: to.y } } : e)) }, id);
-  const occupant: SeatOccupant = { kind: 'entite', entityId: id };
+  const occupant: SeatOccupant = { kind: 'entite', entityId: { id } };
   const pose = seatPoseOf(scene, occupant);
   const quitte = !!pose && (pose.approach.x !== to.x || pose.approach.y !== to.y);
   return normaliserLaPose(quitte ? releaseSeat(deplacee, occupant) : deplacee);
@@ -2792,9 +2800,9 @@ export function rederiveRoofMasses(scene: Scene): Scene {
 }
 
 /** Ce qu'un geste d'outil porte en plus de sa case : la couche active, la taille du pinceau, la
- *  rencontre que l'outil de rencontre complète et la fiche qu'il pose, l'arête visée par l'outil murs, et le point
+ *  rencontre que l'outil de rencontre complète et la fiche qu'il pose, les ids d'entité des autres scènes du projet, l'arête visée par l'outil murs, et le point
  *  visé en cases continues (défaut le centre de la case), où la palette pose un décor et que la gomme désigne. */
-export type GesteDOutil = { z: number; brush: number; encId: string; encRef: string; side?: CellSide; point?: Pt };
+export type GesteDOutil = { z: number; brush: number; encId: string; encRef: string; autres: IdsDesAutresScenes; side?: CellSide; point?: Pt };
 /** Ce qu'un geste rend : la scène, la sélection qu'il désigne, et la rencontre qu'il a complétée. */
 export type EffetDOutil = { scene: Scene; sel?: Sel; encId?: string };
 
@@ -2815,12 +2823,12 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
     case 'entite':
     case 'emplacement': {
       if (tool.mode === 'entite' && tool.kind === 'prop') {
-        const out = placeEntity(scene, tool, p, z, geste.point);
+        const out = placeEntity(scene, geste.autres, tool, p, z, geste.point);
         return { scene: out.scene, sel: { type: 'entity', id: out.id } };
       }
       const existing = entityAt(scene, p, z, geste.point);
       if (existing) return { scene, sel: { type: 'entity', id: existing.id } };
-      const out = tool.mode === 'entite' ? placeEntity(scene, tool, p, z, p, cat) : placeEmplacement(scene, tool.trappingId, p, z);
+      const out = tool.mode === 'entite' ? placeEntity(scene, geste.autres, tool, p, z, p, cat) : placeEmplacement(scene, geste.autres, tool.trappingId, p, z);
       return out && { scene: out.scene, sel: { type: 'entity', id: out.id } };
     }
     case 'entree': {
@@ -2828,7 +2836,7 @@ export function appliquerOutil(scene: Scene, tool: Tool, p: Pt, geste: GesteDOut
       return { scene: out.scene, sel: { type: 'entry', id: out.id } };
     }
     case 'rencontre': {
-      const out = addEnemyMember(scene, geste.encId, geste.encRef, p, z);
+      const out = addEnemyMember(scene, geste.autres, geste.encId, geste.encRef, p, z);
       return { scene: out.scene, sel: { type: 'entity', id: out.entityId }, encId: out.encId };
     }
     case 'arete': {
@@ -2877,11 +2885,39 @@ export function addProjectScene(p: ProjectScenes, id: string): ProjectScenes {
   return versLaFin(p, { ...emptyScene(id), label: 'Nouvelle scène' });
 }
 
-/** Copie la scène éditée sous l'id `id`, en fin de projet, et édite la copie. */
-export function duplicateProjectScene(p: ProjectScenes, id: string): ProjectScenes {
+/** Les sites de `scene` qui désignent l'une de ses entités : ceux des portées de la scène sur ses entités, et ceux des
+ *  portées de chaque rencontre sur ses membres, que l'id de leur personnage identifie. */
+function sitesDesEntites(scene: Scene, cat: Catalogue): SiteLocal[] {
+  return jugerSousCatalogue(cat, () => [
+    ...PORTEES_DE_LA_SCENE.filter((portee) => portee.collection === 'entities').flatMap((portee) => sitesDeLaPortee(sceneSchema, scene, portee)),
+    ...scene.encounters.flatMap((rencontre, rang) => PORTEES_DE_LA_RENCONTRE.flatMap((portee) =>
+      sitesDeLaPortee(encounterDefSchema, rencontre, portee).map((site) => ({ ...site, chemin: ['encounters', rang, ...site.chemin] })))),
+  ]);
+}
+
+/** `scene` où chaque personnage prend un id neuf, dérivé du sien, qu'aucune entité de `scene` ni des autres scènes
+ *  `autres` ne porte, et chaque site qui le désigne le suit (`sitesDesEntites`). */
+function reidentifierLesPersonnages(scene: Scene, autres: IdsDesAutresScenes, cat: Catalogue): Scene {
+  const pris = new Set([...autres, ...scene.entities.map((e) => e.id)]);
+  const ids = new Map<string, string>();
+  for (const e of scene.entities) {
+    if (e.kind !== 'personnage') continue;
+    const neuf = nextEntityId(e.id, pris);
+    pris.add(neuf);
+    ids.set(e.id, neuf);
+  }
+  const sites = sitesDesEntites(scene, cat);
+  const renvoyee = [...ids].reduce((sc, [de, vers]) => reecritSites(sc, sites.filter((site) => site.id === de), vers), scene);
+  return { ...renvoyee, entities: renvoyee.entities.map((e) => ({ ...e, id: ids.get(e.id) ?? e.id })) };
+}
+
+/** Copie la scène éditée sous l'id `id`, en fin de projet, et édite la copie, ses personnages ré-identifiés dans le projet
+ *  (`reidentifierLesPersonnages`). */
+export function duplicateProjectScene(p: ProjectScenes, id: string, cat: Catalogue): ProjectScenes {
   const copie = JSON.parse(JSON.stringify(p.scene)) as Scene;
   const encounters = copie.encounters.map((r) => sansDesignationDuNavire(r));
-  return versLaFin(p, { ...copie, id, label: `${p.scene.label || p.scene.id} (copie)`, encounters });
+  const projet = versLaFin(p, { ...copie, id, label: `${p.scene.label || p.scene.id} (copie)`, encounters });
+  return { ...projet, scene: reidentifierLesPersonnages(projet.scene, idsDesAutresScenes(projet), cat) };
 }
 
 /** Retire la scène éditée et édite sa suivante, sinon sa précédente. null pour la seule scène du projet. */

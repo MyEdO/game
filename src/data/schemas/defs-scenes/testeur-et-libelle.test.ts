@@ -7,13 +7,15 @@ import { describe, it, expect } from 'vitest';
 import { sceneFlowSchema } from './effets';
 import { actionAuthoreeSchema } from './scene';
 import { routePerilSchema } from './worldmap';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const blesse = (on: string, heroId?: string) =>
   ({ kind: 'effet', effet: { type: 'ops', on, ...(heroId ? { heroId } : {}), ops: [{ op: 'wounds', amount: 1 }] } });
 const test = (echec: unknown, crewTestType?: string) =>
   ({ kind: 'test', test: { ...(crewTestType ? { crewTestType, stake: { authored: 'Le navire tient.' } } : { skill: { id: 'perception' } }), difficulty: 'difficile' }, reussite: { kind: 'sequence', etapes: [] }, echec });
 const chemins = (flow: unknown): string[] => {
-  const r = sceneFlowSchema.safeParse(flow);
+  const r = parserSousCatalogue(sceneFlowSchema, flow, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.map((i) => i.path.join('.'));
 };
 
@@ -38,7 +40,7 @@ describe('cible « testeur » : la branche d’un Test à testeur unique', () =>
   });
 
   it('refusée dans les effets d’une péripétie de route, joués hors de tout Test', () => {
-    const r = routePerilSchema.safeParse({ label: 'Chute', chancePct: 100, effects: [blesse('testeur').effet] });
+    const r = parserSousCatalogue(routePerilSchema, { label: 'Chute', chancePct: 100, effects: [blesse('testeur').effet] }, catalogueDuProcessus());
     expect(r.success ? [] : r.error.issues.map((i) => i.path.join('.'))).toEqual(['effects.0.on']);
   });
 

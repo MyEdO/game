@@ -27,6 +27,7 @@ import {
 } from '../sceneEdit';
 import { canonEdge, emptyScene, setStructureDown, type CellSide, type Scene, type WallSeg, type WallSide } from './scene';
 import { memoByDeps } from '../../lib/memoParIdentite';
+import { HORS_PROJET } from './idsDEntites';
 import { METRES_PER_LEVEL, STEP_MAX_M } from './relief';
 import { estAbsent, terrainBuilt, terrainKitDEscalier, terrainSolidHeightM } from './terrain';
 import { aretesDeLaScene, plateauDeLaScene, type AreteDessinee } from './aretes';
@@ -72,7 +73,7 @@ function sceneDuDecor(id: string): Scene {
   const { w, h } = empreinteDuProp(findPropById(id), undefined, semencesDeScene.metresPerTile);
   const taillee = sceneVide(w + 2 * BORD, h + 2 * BORD);
   const centre = { x: (taillee.dimensions.w - 1) / 2, y: (taillee.dimensions.h - 1) / 2 };
-  return placeEntity(taillee, { mode: 'entite', kind: 'prop', ref: id }, { x: BORD, y: BORD }, 0, centre).scene;
+  return placeEntity(taillee, HORS_PROJET, { mode: 'entite', kind: 'prop', ref: id }, { x: BORD, y: BORD }, 0, centre).scene;
 }
 
 /** Les cases de la volée d'un sol à marches, montant d'un cran franchissable (`STEP_MAX_M`) chacune vers le nord, du

@@ -19,13 +19,16 @@ import { findTavernGameById } from '../engine/tavernGame';
 import { sequenceTableRow } from './sequenceCore';
 import { tavernParams } from './tavernFlow';
 import { testValue } from '../engine/skills';
-import { loadRuleOverrides, ruleOverrides, setRule } from '../engine/policy';
+import { resetRule, setRule } from '../engine/policy';
 import { evaluateTest, resolveOpposed, type TestResult } from '../engine/tests';
 import { schema } from '../data/schemas/defs/tavernGames';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,7 +48,7 @@ const recit: string[] = [];
 function capterLeRecit(): void {
   recit.length = 0;
   banc.setState({
-    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => { recit.push(...[msg].flat().map((e) => e.texte)); PUITS(msg); },
+    ecrireAuJournal: (msg: Parameters<JeuDuNoyau['ecrireAuJournal']>[0]) => { recit.push(...[msg].flat().map((e) => texteDe(e))); PUITS(msg); },
   } as never);
 }
 
@@ -95,7 +98,6 @@ function poseLancer(drLanceur: number, drDanseur: number, drAlcool?: number): vo
 }
 
 function validerLancerA107DR(): void {
-  const avant = ruleOverrides();
   setRule('test-plus-de-100', true);
   try {
     const lanceur = evaluateTest(1, 999, 999);
@@ -103,7 +105,7 @@ function validerLancerA107DR(): void {
     expect(resolveOpposed(lanceur, danseur)).toMatchObject({ attackerWins: true, netSL: 107 });
     validerLancer((estDanseur) => estDanseur ? danseur : lanceur);
   } finally {
-    loadRuleOverrides(avant);
+    resetRule('test-plus-de-100');
   }
 }
 
@@ -123,19 +125,19 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
 
   it('construit le barème depuis 0 jusqu’à une borne haute ouverte, dans tout ordre', () => {
     const table = [...TORCHON.table!].reverse();
-    expect(schema.safeParse([{ ...TORCHON, table }]).success).toBe(true);
-    expect(schema.safeParse([{ ...TORCHON, table: undefined }]).success).toBe(false);
-    expect(schema.safeParse([{ ...TORCHON, table, roundShape: undefined }]).success).toBe(true);
+    expect(parserSousCatalogue(schema, [{ ...TORCHON, table }], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, [{ ...TORCHON, table: undefined }], catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(schema, [{ ...TORCHON, table, roundShape: undefined }], catalogueDuProcessus()).success).toBe(true);
   });
 
   it('refuse une borne haute finie sur la dernière rangée du barème de lancer', () => {
     const table = TORCHON.table!.map((ligne) => ligne.max === null ? { ...ligne, max: 8 } : ligne);
     const entree = { ...TORCHON, table };
-    const parse = schema.safeParse([entree]);
+    const parse = parserSousCatalogue(schema, [entree], catalogueDuProcessus());
     expect(parse.error?.issues).toContainEqual(expect.objectContaining({
       path: [0, 'table'], message: expect.stringMatching(/torchon.*rangée 3.*max: null/),
     }));
-    expect(schema.safeParse([{ ...entree, roundShape: undefined }]).success).toBe(true);
+    expect(parserSousCatalogue(schema, [{ ...entree, roundShape: undefined }], catalogueDuProcessus()).success).toBe(true);
   });
 
   /** LA SANCTION DU RATÉ est en DONNÉE (famille 10, `NADJ 16 l.111` — la règle vit à l'Atlas et dans
@@ -215,7 +217,7 @@ describe('Le torchon trempé (NADJ 16 l.109-111)', () => {
     ancienne.version = '225fba0c9c76d245';
     ancienne.data.sequence.parametres.table[0].min = -99;
     ancienne.data.sequence.parametres.table[2].max = 99;
-    expect(lireSave(JSON.stringify(ancienne))).toBe('autreFormat');
+    expect(lireSave(JSON.stringify(ancienne), null)).toBe('autreFormat');
   });
 
   const tableFermee = TORCHON.table!.map((ligne) => ligne.max === null ? { ...ligne, max: 105 } : ligne);
@@ -394,7 +396,7 @@ describe('famille (10) — un 2ᵉ jeu à lanceurs est une ENTRÉE JSON, récit 
   };
 
   it('(a) la fixture est une entrée JSON VALIDE au schéma du fichier', () => {
-    const parse = schema.safeParse([FIXTURE]);
+    const parse = parserSousCatalogue(schema, [FIXTURE], catalogueDuProcessus());
     expect(parse.success, parse.success ? '' : JSON.stringify(parse.error.issues.slice(0, 3))).toBe(true);
   });
 

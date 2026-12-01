@@ -7,9 +7,20 @@
  * `partieDeTest.ts`, que ce module n'importe pas (#4836).
  */
 import {
-  chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, ruleOverrides, valeurDEntree,
-  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type SaveGame,
+  chargerLaSave, creerPartie, etatInitialDuJeu, preferenceDef, refusDesSurcharges, valeurDEntree,
+  type Cadence, type EntreesDeLaPartie, type EtatDeJeu, type FabriqueDId, type LancementDeScenario, type IdDePreference, type PrefValue, type Jeton, type Partie, type Programme, type ResultatDeLAppel, type RuleValue, type SaveGame, type SujetDuJet,
 } from '../noyau/index';
+import { composerLeJeu } from './catalogue';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+
+/** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
+ *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, et le critère de
+ *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession. */
+export interface JeuOuvert {
+  readonly tailleDuGroupe: number;
+  readonly formatDuContenu: string | null;
+  readonly successionDuPatron: SujetDuJet | null;
+}
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
 export type CategorieDErreur = 'validation' | 'permission' | 'regle';
@@ -29,7 +40,7 @@ export const valider = (condition: unknown, message: string): void => {
 /** Les entrées d'une partie, hors de ce qu'elle lance (D8). */
 export interface EntreesDeLEntete {
   graine: number;
-  regles: Record<string, unknown>;
+  regles: Readonly<Record<string, RuleValue>>;
   cadence: Cadence;
   desFixes: boolean;
 }
@@ -43,15 +54,15 @@ export function nouvellesEntrees(options: { graine?: number; cadence?: unknown; 
   const refus = refusDesSurcharges(regles);
   valider(refus.length === 0, `règles refusées : ${refus.map((r) => r.raison).join(' ; ')}`);
   return {
-    graine, regles,
+    graine, regles: regles as Readonly<Record<string, RuleValue>>,
     cadence: preference('combat-cadence', options.cadence) as Cadence,
     desFixes: preference('des-fixes', options.desFixes) as boolean,
   };
 }
 
-/** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, à défaut celles en vigueur, et
- *  la cadence et les dés fixés en vigueur aux préférences de l'hôte, que l'ouverture de la partie repose. */
-export function entreesDuJeu(graine: number, regles: Record<string, unknown> = ruleOverrides()): EntreesDeLEntete {
+/** Les entrées d'une partie du jeu à la graine `graine` : les règles maison `regles`, et la cadence et les dés fixés
+ *  en vigueur aux préférences de l'hôte, que l'ouverture de la partie repose. */
+export function entreesDuJeu(graine: number, regles: Readonly<Record<string, RuleValue>>): EntreesDeLEntete {
   return nouvellesEntrees({ graine, regles, cadence: preferenceDef('combat-cadence')!.get(), desFixes: preferenceDef('des-fixes')!.get() });
 }
 
@@ -109,14 +120,16 @@ export interface PartieOuverte extends PartieAuGroupe {
 
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
- *  sauvegarde chargée (`chargerLaSave`). Le groupe engage les `tailleDuGroupe` héros que le jeu déclare, un entier d'au
- *  moins 1. Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
+ *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
+ *  format du contenu de son projet et la succession d'un patron mort. Son catalogue est la bibliothèque sous les règles
+ *  des entrées (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
-export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat: EtatDeJeu = etatInitialDuJeu()): PartieAuGroupe {
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const partie = creerPartie({ ...etat, tailleDuGroupe }, {
+  const partie = creerPartie({ ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
     graine: entrees.graine,
-    reglesMaison: entrees.regles,
+    catalogue: composerLeJeu(entrees.regles),
     cadence: entrees.cadence,
     desFixes: entrees.desFixes,
     persisterLeHeros,
@@ -124,20 +137,27 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, tailleDuGroupe: number
   return { partie, jetons: tenueDesJetons(partie, premierJeton) };
 }
 
-/** Rouvre au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
- *  ses règles maison, aux dés de la graine `graine` ; `retraits` : ce que cette version du jeu ne connaît plus et que le
- *  chargement a retiré. */
-export function rouvrirLaSauvegarde(save: SaveGame, graine: number, tailleDuGroupe: number, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'retraits'> {
-  const { etat, regles, retraits } = chargerLaSave(save);
-  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), tailleDuGroupe, persisterLeHeros, premierJeton, etat), retraits };
+/** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
+ *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; `retraits` : ce que cette version du
+ *  jeu ne connaît plus et que le chargement a retiré. */
+export function rouvrirLaSauvegarde(
+  save: SaveGame,
+  jeu: JeuOuvert,
+  persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
+  premierJeton = 0,
+  pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
+): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
+  const { etat, regles, graine, retraits } = chargerLaSave(save);
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
+  return { ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, etat), graine, retraits };
 }
 
-/** Ouvre la partie des entrées `entrees` au groupe de `tailleDuGroupe` héros (`ouvrirAuGroupe`), puis lance ce que
- *  `lancement` construit aux ids de la partie (`forgerUnId`). Un lancement qui lève ferme la partie. */
-export function ouvrirLeLancement(entrees: EntreesDeLEntete, tailleDuGroupe: number, lancement: (idNeuf: FabriqueDId) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
-  const o = ouvrirAuGroupe(entrees, tailleDuGroupe, persisterLeHeros, premierJeton);
+/** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que
+ *  `lancement` construit aux ids de la partie (`forgerUnId`) sous son catalogue. Un lancement qui lève ferme la partie. */
+export function ouvrirLeLancement(entrees: EntreesDeLEntete, jeu: JeuOuvert, lancement: (idNeuf: FabriqueDId, cat: Catalogue) => LancementDeScenario, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieOuverte {
+  const o = ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton);
   try {
-    return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId)) };
+    return { ...o, lancement: o.partie.lancer(lancement(o.partie.etat().forgerUnId, o.partie.etat().catalogue)) };
   } catch (erreur) {
     o.partie.fermer();
     throw erreur;

@@ -10,6 +10,7 @@ import { addCondition, hasCondition, loseWounds, stacks, COND } from '../../engi
 import { testScene } from '../../scenes/test-fixture';
 import type { Combatant } from '../../engine/types';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,7 +58,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
   function saigneInconscient(c: Combatant, n: number) {
     c.wounds = { ...c.wounds, current: 3 };
     addCondition(c, COND.hemorragique, n);
-    loseWounds(c, 10, { lignes: [], faits: [] });
+    loseWounds(c, 10, []);
     expect(hasCondition(c, COND.inconscient), 'Inconscient posé par la règle, pas par la fixture').toBe(true);
   }
 
@@ -98,7 +99,7 @@ describe('Mort par Hémorragique en combat (LDB 16 l.105) — hook bleed-death +
     seedBattleRng(1); // 1ᵉʳ d100 > 30, non-double → survie
     saigneInconscient(E, 3);
     endRound();
-    expect(banc.getState().battle!.log.some((l) => /survit à l'hémorragie/.test(l.entree.texte))).toBe(true);
+    expect(banc.getState().battle!.log.some((l) => /survit à l'hémorragie/.test(texteDe(l.entree)))).toBe(true);
   });
 
   it('coagulation : un DOUBLE retire 1 pion d’Hémorragique (pas de mort)', () => {

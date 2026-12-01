@@ -3,7 +3,7 @@
  * la chaîne (anti-backtracking), et producteurs des drapeaux que la carte et la clôture lisent.
  * Aucune donnée de fixture — la campagne committée est le sujet.
  */
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
@@ -11,7 +11,6 @@ import { routesEtat, routesFrom, visiblePlaces } from '../../../src/noyau/worldM
 import { reachableCells } from '../../../src/noyau/mapQC';
 import { aPorteeDe } from '../../../src/noyau/monde/exploreNav';
 import { startOf } from '../../../src/noyau/monde/scene';
-import type { ConditionCtx } from '../../../src/engine/flowCore';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { diligenceCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
@@ -158,7 +157,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     poserLeGroupe(banc.getState, banc.setState, { x: 7, y: 9 });
     expect(get().flags[CLOS]).toBe(true);
     expect(get().pendingChapterRecap?.titre).toBe(paquet.narratif!.cloture!.titre);
-    expect(get().pendingChapterRecap?.chronique.map((c) => c.entree.texte))
+    expect(get().pendingChapterRecap?.chronique.map((c) => (c.entree.sorte === 'ligne' ? c.entree.texte : null)))
       .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.']);
   });
 });

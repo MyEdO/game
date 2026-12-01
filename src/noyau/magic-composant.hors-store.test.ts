@@ -1,7 +1,7 @@
 /**
  * Composants d'incantation, règle courante (LDB 46 l.107-113 ; arbitrage #4132 du 2026-11-16) : objet
  * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.113, LDB 49 l.5) ; liaison
- * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.773).
+ * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.769).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
@@ -25,6 +25,7 @@ import type { CastResult } from '../engine/magic';
 import type { Combatant } from '../engine/types';
 import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
@@ -61,7 +62,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(true);
     expect(composants(hero)).toEqual([]);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'majeure', { componentDowngrade: used });
-    expect(out.some((e) => /Majeure → Mineure/.test(e.texte))).toBe(true);
+    expect(out.some((e) => /Majeure → Mineure/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade!.participants[0].table!.tableId).toBe('miscast-mineure');
     avanceEtapeCascade(banc.getState);
     expect(banc.getState().pendingCascade?.participants.find((s) => s.kind === 'incantationImparfaite')?.label).toBe('Imparfaite');
@@ -73,7 +74,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     banc.setState({ pendingCascade: null });
     const used = useSpellComponent(hero, SPELL, []);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(e.texte))).toBe(true);
+    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(true);
     expect(banc.getState().pendingCascade).toBeNull();
   });
 
@@ -93,7 +94,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
     expect(used).toBe(false);
     expect(composants(hero).map((it) => it.sortLie)).toEqual(['un-autre-sort']);
     const out = applyMiscast(banc.getState, banc.setState, hero, 'mineure', { componentDowngrade: used });
-    expect(out.some((e) => /aucun effet/.test(e.texte))).toBe(false);
+    expect(out.some((e) => /aucun effet/.test(texteDe(e)))).toBe(false);
   });
 
   it('un composant à lier n’est jamais consumé', () => {
@@ -113,7 +114,7 @@ describe('composant d’incantation au point d’incantation (LDB 46 l.111)', ()
   it('la Colère des dieux n’est jamais dégradée', () => {
     const hero = mageInBattle();
     const out = applyMiscast(banc.getState, banc.setState, hero, 'colere', { componentDowngrade: true });
-    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(e.texte))).toBe(false);
+    expect(out.some((e) => /Majeure → Mineure|aucun effet/.test(texteDe(e)))).toBe(false);
   });
 });
 
@@ -181,7 +182,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
     banc.setState({ party: [mage()] });
     banc.getState().lancerLaScene(scene);
     banc.getState().lancerLeCombat(encounter.id);
-    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === encounter.members![0].entityId)!;
+    const c = banc.getState().battle!.combatants.find((personnage) => personnage.id === encounter.members![0].entityId.id)!;
     expect(composants(c).map((it) => it.sortLie)).toEqual([
       'flot-de-corruption', 'malediction-de-douleur-paralysante', 'menace-rampante', 'infecte-benediction',
     ]);
@@ -193,7 +194,7 @@ describe('liaison d’un PNJ au spawn : ses Sorts connus dans l’ordre, en cycl
   });
 });
 
-describe('lanceur ogre sans ingrédient (ADE II 02 l.773)', () => {
+describe('lanceur ogre sans ingrédient (ADE II 02 l.769)', () => {
   function ogre(...items: ReturnType<typeof objetDeTest>[]): Combatant {
     const o = createHero({ idNeuf: idsDeTest, speciesId: 'ogres', careerId: 'boucher-ogre', label: 'Ogre', seed: 5 });
     o.items = [...(o.items ?? []).filter((it) => !itemCapability(it, 'isRations') && !itemCapability(it, 'isSpellComponent')), ...items];

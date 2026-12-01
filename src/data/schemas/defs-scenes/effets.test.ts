@@ -38,6 +38,8 @@ import type { MassBattleSpec } from '../../../engine/massBattle';
 import type { FavorLevel } from '../../../engine/favor';
 import type { CrewHire } from '../../../engine/crewMorale';
 import { auChemin } from '../../../lib/objet.mjs';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const ROOT = join(__dirname, '../../../..');
 
@@ -112,10 +114,10 @@ const effetsDuDataset = (chemin: string): { noeud: z.ZodType; valeur: unknown } 
 
 /** Un effet posé parse contre `effectSchema` ; une feuille `ops` d'un dataset, avec les `effects` qui la portent. */
 function parseDuPose(p: { chemin: string; noeud: unknown }): z.ZodSafeParseResult<unknown> {
-  const r = effectSchema.safeParse(p.noeud);
+  const r = parserSousCatalogue(effectSchema, p.noeud, catalogueDuProcessus());
   if (r.success || (p.noeud as { type?: unknown }).type !== 'ops') return r;
   const effets = effetsDuDataset(p.chemin);
-  return effets ? effets.noeud.safeParse(effets.valeur) : r;
+  return effets ? parserSousCatalogue(effets.noeud, effets.valeur, catalogueDuProcessus()) : r;
 }
 
 describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines authorées', () => {
@@ -139,7 +141,7 @@ describe('effectSchema — le corpus RÉELLEMENT posé dans les deux racines aut
     // porter à `effectSchema` une issue sur `type` lui-même, là où un champ manquant la porte ailleurs.
     const parType = new Set(poses.map((p) => (p.noeud as { type: string }).type));
     const inconnus = [...parType].filter((t) => {
-      const r = effectSchema.safeParse({ type: t });
+      const r = parserSousCatalogue(effectSchema, { type: t }, catalogueDuProcessus());
       return !r.success && r.error.issues.some((i) => i.path.length === 1 && i.path[0] === 'type');
     });
     expect(inconnus, 'type(s) posé(s) qu’aucune variante de l’union ne discrimine').toEqual([]);
@@ -208,14 +210,14 @@ describe('sceneFlowSchema — le MÊME arbre que la grammaire, feuille `do` = `E
 
   it('la RÉCURSION tient dans les deux sens (un Flow sous un Effect sous un Flow)', () => {
     expect(
-      sceneFlowSchema.safeParse({
+      parserSousCatalogue(sceneFlowSchema, {
         kind: 'effet',
         effet: {
           type: 'delayedEffect',
           afterMinutes: 60,
           flow: { kind: 'sequence', etapes: [{ kind: 'effet', effet: { type: 'journal', desc: 'boum' } }] },
         },
-      }).success,
+      }, catalogueDuProcessus()).success,
     ).toBe(true);
   });
 });
@@ -269,6 +271,6 @@ describe('les schémas DESCENDUS au moteur SONT le type moteur nommé (identité
 
   it('un adversaire de poursuite saisi EST une référence de vivant : son identité de course est posée par le runtime (#4234)', () => {
     expect(startPursuitSchema.shape.foes.element).toBe(livingRefSchema);
-    expect(startPursuitSchema.safeParse({ type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }).success).toBe(true);
+    expect(parserSousCatalogue(startPursuitSchema, { type: 'startPursuit', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'loup' }] }, catalogueDuProcessus()).success).toBe(true);
   });
 });

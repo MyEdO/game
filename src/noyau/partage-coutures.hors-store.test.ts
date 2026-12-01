@@ -17,13 +17,15 @@ import { applyEffects, EFFECT_HANDLERS } from './combatEffects';
 import { actorIn } from './monde/combatants';
 import { memoByRef } from './monde/sceneMemo';
 import { emptyScene, type Scene } from './monde/scene';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { etatInitialDuJeu } from './etat';
 import { scenesDuRegistre } from './monde/registreDesScenes';
 import { atteignables, objetsDuCatalogue, partagesDeLEtat } from '../scenes/partage.testkit';
 import { gelerProfond } from '../lib/gelerProfond';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
 import { desDuTest, desEnSuite } from '../engine/dice.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -159,7 +161,7 @@ describe('coutures donnée → état (#2097)', () => {
   // partagé (#3412). Les comptes s'accumulent sur les lots, et le dernier test les juge.
   const lots: { nom: string; scenes: Scene[]; narratif: NarratifBlock | null }[] = [
     ...testScenarios.map((s) => {
-      const b = s.construire(idsDeTest);
+      const b = s.construire(idsDeTest, CAT);
       return { nom: `scénario ${s.id}`, scenes: [b.scene, ...(b.extraScenes ?? [])], narratif: b.narratif ?? null };
     }),
     { nom: `campagne ${campagneDeTest.id}`, scenes: paquetDuJeu(campagneDeTest).scenes, narratif: paquetDuJeu(campagneDeTest).narratif ?? null },

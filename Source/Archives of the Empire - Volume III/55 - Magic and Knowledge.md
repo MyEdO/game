@@ -1,0 +1,53 @@
+*Pages PDF 60-61*
+
+## <span id="page-59-0" data-folio="60"></span>**MAGIC AND KNOWLEDGE**
+
+There are no formal schools for the Lore of Hedgecraft. It is a magical tradition passed from teacher to pupil, shared between friends, and traded with trusted acquaintances. Often, a hedge witch comes from a long line of hedge witches, with knowledge handed down, parent to child, generation after generation. Hedge witches without heirs look to siblings' children or trustworthy and capable offspring from well-liked local families.
+
+Inevitably, exceptions exist: the hedge witch who saw and understood the Winds of Magic from childhood; one befriended and taught by a spirit of the fields; another who badgered their local wise woman and proved themself worthy.
+
+Effective hedge witches never stop learning. When paths cross, and if they recognise a kindred spirit, they learn from each other, taking the opportunity to share local information and knowledge, both mundane and magical. Hedge witches are wary and careful, but also practical, grasping lucky chances when they appear.
+
+Mundane knowledge and lore are as important to hedge witches as any spell, frequently more so. People visit hedge witches — and, importantly, trust them — for practical wisdom and advice on many matters, such as farming, herb lore, and child and animal care. They're often the local historian for events going back generations; they know where the forgotten graveyard is, who was the product of an affair two generations back, and why the old mill was closed down seventy-four summers ago. They enthusiastically grasp any opportunity to learn more about where they live and anything their communities might be exposed to. Imperial wizards often proclaim that knowledge is power; hedge witches know that knowledge is survival.
+
+Hedge witches are often first to speak to pedlars and travellers, seeking to know who's visiting and what news they're bringing. They are the last to speak to visitors when they leave, keeping up with what everyone has said and bought. They always buy something from vendors, cultivating friendly, trusting relationships, and thereby learning things folk wouldn't tell just anyone. Consequently, hedge witches often know all about nearby towns, the state of the roads, and noteworthy or infamous folk. (It also means their homes are often full of small items they don't need and are happy to sell.) However, a good hedge witch seeks to distinguish truth, exaggeration, and outright nonsense in all of their dealings.
+
+Keeping an eye and ear open means hedge witches quickly learn of trouble heading for their community. A dishonest trader, a company of greedy soldiers, or an incognito Imperial wizard and entourage searching for potential apprentices: all bring problems with them and are better known of *before* they arrive.
+
+### **History of the Hedge Witches**
+
+When the Belthani, the early tribes, first arrived in the lands that would become the Empire, there were hedge witches among the people. Such folk practised their arts openly, brewing potions, crafting charms, and advising tribal chiefs. As the tribes settled in different regions, distinct traditions evolved. In Averland, hedge witches are thought to arise from the rites practised by Brigundian priest-kings; in Nordland and Ostland, there is evidence to suggest that the worship of a nearly forgotten goddess, Halétha the Guardian, gave rise to the customs local hedge witches follow; in nearby Middenland, a divine 'Chieftain of Cats', presumed by many to be an antecedent of Ranald, is credited as a divine progenitor; and in Wissenland, folk have come to believe that hedge witches were inspired by Verena, who blessed them with a gift of wisdom and arcane knowledge.
+
+The common threads explain the belief among many hedge witches that they are the beneficiaries of divine favour, carrying down through the centuries a blessing bestowed on them by a deity. They therefore tend to regard themselves as being more like priests than witches.
+
+The cults of Ulric, Taal, and, later, Sigmar, always viewed hedge witches with suspicion. The Taluten tribe of Talabecland were evangelical about their devotion to Taal, and tended to regard hedge witches as rivals. Many practitioners of Hedgecraft claimed that the wilds were full of dangers only they could confront, which deepened the divisions between hedge witches and the devotees of Taal. The Teutogens of Middenland worshipped Ulric, God of Wolves, Battle, and Winter. The values of the warrior god clashed with those who resorted to the tricksy ways of the Chieftain of Cats. They too came to distrust the hedge witches.
+
+But it was when the worship of Sigmar spread throughout the Empire that hedge witches began to suffer true persecution. There are hedge witches who claim the trouble grew out of a form of professional jealousy, that Sigmarites were envious of the reputation hedge witches had earned for themselves as guardians of communities. Sigmarites, for their part, simply claim that hedge witches are true witches, twisted by Chaos, and that the wages of Witchcraft are to be burned at the stake. The genuine affection that many rural communities held towards practitioners of Hedgecraft stalled their persecution, but by the Age of Three Emperors in 1547 IC, hedge witches were regularly executed in areas of the Empire where Sigmar or Ulric held sway.
+
+By the time of the Great War Against Chaos, witch hunters drew scant distinction between hedge witches and any other sorcerer. Even in Middenheim, where other wizards enjoyed a degree of freedom, hedge witches were persecuted, and across the Empire, Hedgecraft had degenerated into a forbidden, furtive practice.
+
+## <span id="page-60-0" data-folio="61"></span>IN THE CITY, ON THE ROAD
+
+While the word 'hedge' suggests countryside, hedge witches are not limited to villages and forest hermitages. Plenty travel the roads and waterways, working the inns and safe harbours. They become pedlars selling herbs and charms. They travel with carnivals, regaling audiences with tales from folklore. They tend the Reik's sailors with healing and bone-setting. This is a good and often safe life for a hedge witch. While it exposes them to people who regard them as outsiders, it also keeps them moving, one step ahead of anyone following them.
+
+Others establish themselves in towns, even cities, where their skills are just as valuable. With poor sanitation and crowded streets, there are many more sick people than in the fresh air of the countryside. There are plenty of horses that need doctoring, too. City hedge witches know which houses are growing useful herbs in their guttering and which wells are unsafe to drink from. They know the layout of the streets and alleys, the history of the local gangs, and who's on the rise in the Teamsters' Guild. Even the Cult of Shallya calls on them. The witch hunter threat remains, but the Physicians' Guild can be a bigger problem; at least they threaten fines rather than fire.
+
+Those few remaining hedge witches who followed their traditions did themselves no favours in 2304 IC, when Magnus the Pious, at the urging of Teclis, announced amnesties for 'hedge wizards' who would be willing to abide by Teclis's program of tuition. Many hedge witches regarded the broad term, lumping them in together with a motley assortment of seers, illusionists, and conjurors, as an insult, and the imposition of an Elven understanding of magic as unjust. Many of them rejected Teclis's offer, and as a result they have remained targets of fear and oppression.
+
+## **Avoiding Persecution**
+
+Magic taught outside the Imperial Colleges is outlawed. Even easy-going communities can be turned against a well-liked hedge witch when the crops fail *again*, or by charismatic, manipulative figures out to cause trouble. For this reason, hedge witches are very cautious when using spellcraft. Instead, they prefer to work magic in the least obvious manner possible. The key to this is their mundane skills: lore, healing, and herbalism.
+
+Petty magic can be disguised as honest knowledge and experience: *Purify Water* can be seemingly accomplished by the addition of herbs; *Spring* by dowsing or professed local knowledge and application of a shovel; *Animal Friend* is down to your likeable nature; *Careful Step* is simply being comfortable in the wilds; *Bearings* comes through knowing where the sun rose this morning. Hedge witches are always wise to be ready with a natural explanation for anything they do.
+
+A hedge witch is rarely called a 'hedge witch', because hedge witches get burnt. Even 'wise woman' or 'cunning man' are risky prospects, though often ignored even by witch hunters. Instead, they are known as the herbalist, midwife, or horse-doctor. This is not just local folk being discreet to avoid accusations of harbouring a witch. Sometimes they are honestly unaware magic is at work.
+
+A sensible hedge witch is more than happy with that, as long as their skills are trusted, respected, and called upon. However, common folk who are entirely in the dark are more likely to turn on a hedge witch should the truth emerge. It's often better that local folk know the truth, but be able to easily brush it aside. A supportive village is better than any secret society.
+
+While some hedge witches live outside their communities, in nearby caves and forests, most hide in plain sight. They are farmers, working the land, tending their animals. They may only have a small field or a handful of goats, or just work the baron's land, but they fit in. Their other skills, while important, are secondary to who they officially are: just another peasant.
+
+Alternatively, they could marry a well-established or important figure, usually someone respected and trusted, such as the blacksmith or a farmer known for their honesty and fairness; the pairing combines skills, local usefulness, and popularity, offering greater protection. Practical hedge witches agree that marrying for love is very nice, but mutual fondness and respect are far more valuable in every way.
+
+## HEDGE MOOTS
+
+Hedge witches isolate themselves from one another to avoid attention, but it was not always so. Upon a time, hedge witches scattered around a region gathered at seasonal hedge moots under a full Mannslieb to share knowledge, gossip, cake, and a few jugs of cider. They celebrated the season and paid respect to local gods and spirits. Moots often took place at sites connected to the Old Faith: stone circles, dolmens, and barrows. Rarely known to outsiders even in the past, such gatherings are unheard of nowadays. There are many hedge witches who seek a way to safely reinstate the tradition.

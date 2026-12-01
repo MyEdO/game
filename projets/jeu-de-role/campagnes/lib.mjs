@@ -13,19 +13,10 @@
  * que les VALIDER exactement (fail-fast, doctrine « labels interdits »).
  */
 import { buildScene, documentDeProjet, emptyNarratif, idDuCorps } from '../../../src/noyau/index.ts';
-import {
-  findCreatureById,
-  byId,
-  findSiegeEngineById,
-  findSpellById,
-  findTraitById,
-  findTrappingById,
-  findVehicleById,
-  species as SPECIES_CATALOG,
-} from '../../../src/data/index.ts';
 import { especeDApparenceSchema, messageDEspeceInconnue, messageDeTenueInconnue, tenueFermeeSchema } from '../../../src/data/schemas/grammaire/valeurs.ts';
 import { parserSousCatalogue } from '../../../src/data/schemas/catalogue/references.ts';
-import { catalogueDuProcessus } from '../../../src/data/catalogueDuProcessus.ts';
+import { entreeDe } from '../../../src/data/schemas/catalogue/catalogue.ts';
+import { composerLeJeu } from '../../../src/hote/catalogue.ts';
 import { estObjet } from '../../../src/lib/objet.mjs';
 
 // ── VALIDATION id-only, à l'AUTHORING ───────────────────────────────────────────────────────
@@ -34,44 +25,47 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 // un id valide passe tel quel, TOUT le reste → throw en pointant où trouver les ids (Compendium/
 // catalogue). Les pickers de l'éditeur/Compendium aident à trouver l'id à la saisie.
 
+/** Le catalogue de l'outil, hors de toute partie : la bibliothèque vivante sans règle maison (`composerLeJeu`). */
+const CATALOGUE = () => composerLeJeu({});
+
 /** Corps d'entité, chacun dans son catalogue : `creature` (bestiaire), `vehicule` (coque, `vehicles.json`, MDG 13),
  *  posés en `enemies[]` terse comme en `entities`. Valide → passe ; inconnu → throw (chercher au Compendium). */
 const CORPS = {
-  creature: { trouve: (id) => findCreatureById(id), catalogue: 'Bestiaire' },
-  vehicule: { trouve: findVehicleById, catalogue: 'Véhicules' },
-  engin: { trouve: findSiegeEngineById, catalogue: 'Engins de siège' },
+  creature: { cle: 'creatures', catalogue: 'Bestiaire' },
+  vehicule: { cle: 'vehicles', catalogue: 'Véhicules' },
+  engin: { cle: 'siegeEngines', catalogue: 'Engins de siège' },
 };
 function corpsValide(e) {
-  for (const [cle, { trouve, catalogue }] of Object.entries(CORPS))
-    if (e[cle] && !trouve(e[cle].id)) throw new Error(`campagne : ${cle} introuvable « ${e[cle].id} » (Compendium → ${catalogue}).`);
+  for (const [cle, { cle: dataset, catalogue }] of Object.entries(CORPS))
+    if (e[cle] && !entreeDe(dataset, e[cle].id, CATALOGUE())) throw new Error(`campagne : ${cle} introuvable « ${e[cle].id} » (Compendium → ${catalogue}).`);
 }
 /** Compétence : skillId STABLE. Valide → passe ; inconnu → throw. */
 function skillId(id) {
-  if (byId('skill', id)) return id;
+  if (entreeDe('skills', id, CATALOGUE())) return id;
   throw new Error(`campagne : compétence introuvable « ${id} » — attendu un id de skills.json (Compendium → Compétences).`);
 }
 /** Sort : id STABLE. Valide → passe ; inconnu → throw. */
 function spellId(id) {
-  if (findSpellById(id)) return id;
+  if (entreeDe('spells', id, CATALOGUE())) return id;
   throw new Error(`campagne : sort introuvable « ${id} » — attendu un id de spells.json (Compendium → Sorts).`);
 }
-/** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`), jugée sous le catalogue du processus. Valide →
+/** `appearance.species` : espèce d'apparence (`especeDApparenceSchema`), jugée sous le catalogue de l'outil. Valide →
  *  passe ; tout le reste → throw. */
 function speciesId(id) {
-  if (parserSousCatalogue(especeDApparenceSchema, id, catalogueDuProcessus()).success) return id;
+  if (parserSousCatalogue(especeDApparenceSchema, id, CATALOGUE()).success) return id;
   throw new Error(`campagne : appearance.species — ${messageDEspeceInconnue(id)}`);
 }
-/** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`), jugée sous le catalogue du processus.
+/** `appearance.tenue` : tenue qui se ferme sur la donnée (`tenueFermeeSchema`), jugée sous le catalogue de l'outil.
  *  Valide → passe ; tout le reste → throw (Compendium → Carrières). */
 function tenueId(id) {
-  if (parserSousCatalogue(tenueFermeeSchema, id, catalogueDuProcessus()).success) return id;
+  if (parserSousCatalogue(tenueFermeeSchema, id, CATALOGUE()).success) return id;
   throw new Error(`campagne : appearance.tenue — ${messageDeTenueInconnue(id)}`);
 }
 /** `inventaire` d'entité de scène : chaque clé est un `trappingId` STABLE du catalogue. Valide → passe ; tout le
  *  reste → throw (chercher au Compendium → Objets). */
 function inventaire(objets) {
   for (const id of Object.keys(objets)) {
-    if (!findTrappingById(id)) throw new Error(`campagne : objet d'inventaire introuvable « ${id} » — attendu un trappingId du catalogue (Compendium → Objets).`);
+    if (!entreeDe('trappings', id, CATALOGUE())) throw new Error(`campagne : objet d'inventaire introuvable « ${id} » — attendu un trappingId du catalogue (Compendium → Objets).`);
   }
   return objets;
 }
@@ -80,7 +74,7 @@ function traitInstance(entry, field) {
   if (!estObjet(entry) || typeof entry.id !== 'string') {
     throw new Error(`campagne : ${field} — attendu un TraitInstance à id structuré, jamais un libellé.`);
   }
-  if (!findTraitById(entry.id)) {
+  if (!entreeDe('traits', entry.id, CATALOGUE())) {
     throw new Error(`campagne : ${field} — trait introuvable « ${entry.id} » (attendu un id de traits.json).`);
   }
   return { ...entry };
@@ -90,7 +84,7 @@ function optionalEntry(entry) {
   if (estObjet(entry) && typeof entry.note === 'string') {
     if (entry.note === 'swap') {
       for (const id of entry.remove ?? []) {
-        if (!findTraitById(id)) throw new Error(`campagne : optionals.remove — trait introuvable « ${id} » (attendu un id de traits.json).`);
+        if (!entreeDe('traits', id, CATALOGUE())) throw new Error(`campagne : optionals.remove — trait introuvable « ${id} » (attendu un id de traits.json).`);
       }
     }
     return { ...entry };
@@ -181,7 +175,7 @@ export function scene({ id, label, desc, ambiance = 'exterieur', weather, music,
   // Compétences/sorts des flows (tests, corruption, learnSpell) → ids : dialogues, triggers, onVictory des
   // rencontres, ET les flows des actions authorées (`entities[].usable.actions[]` — décor piégé).
   validateFlowRefs({ dialogues, triggers, entities, encounters: spec.encounters });
-  return buildScene(spec);
+  return buildScene(spec, CATALOGUE());
 }
 
 /** Le document de projet d'un générateur : DÉLÈGUE au constructeur `documentDeProjet`
@@ -219,7 +213,7 @@ export function NPC(id, x, y, label, opts = {}, knownPresetIds) {
 
 /** Profil standard (`LDB 77 l.7`) de l'espèce d'un PNJ sans fiche — throw si l'espèce n'en porte pas. */
 function profilStandardDe(id, speciesId) {
-  const profil = SPECIES_CATALOG.find((s) => s.id === speciesId)?.profilStandard?.id;
+  const profil = entreeDe('species', speciesId, CATALOGUE())?.profilStandard?.id;
   if (profil) return profil;
   throw new Error(`campagne : PNJ « ${id} » sans fiche — ni corps, ni statblock, ni presetId, et l'espèce « ${speciesId} » ne porte aucun profil standard (species.json › profilStandard, LDB 77 l.7).`);
 }
@@ -235,7 +229,7 @@ export function hero(x, y) {
  *  `crewIds`
  *  vide par défaut : aucun id de héros n'est connu à l'authoring, le poste est servable en jeu (`serveAtPoste`). */
 export function poste(trappingId, side, crewIds = []) {
-  if (!findSiegeEngineById(trappingId)) throw new Error(`campagne : poste « ${trappingId} » — attendu un engin du catalogue (Compendium → Engins de siège).`);
+  if (!entreeDe('siegeEngines', trappingId, CATALOGUE())) throw new Error(`campagne : poste « ${trappingId} » — attendu un engin du catalogue (Compendium → Engins de siège).`);
   return { engin: { id: trappingId }, side, crewIds };
 }
 

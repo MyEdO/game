@@ -21,6 +21,8 @@ import { appliquerLIntentionDUnSiege } from './intentionsDeSiege';
 import { catalogEntryOf } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const MEDECIN = 'medecin-du-bourg';
 const LICENCE = 'licence-guilde-des-medecins';
@@ -59,9 +61,9 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
   banc.setState({ party: [hote, porteur], scene, gameTime: JOUR, net });
   setRule('marche-membres-de-guildes', actif);
   if (licence !== null) {
-    applyEffects(g, banc.setState, [giveTrappingSchema.parse({
+    applyEffects(g, banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({
       type: 'giveTrapping', objet: { id: licence }, heroId: PORTEUR,
-    })]);
+    }))]);
     expect(g().party.find((h) => h.id === PORTEUR)?.items?.map((i) => i.trappingId)).toContain(licence);
   }
 
@@ -120,7 +122,7 @@ function ouvrirChoix(g: Lire, id: string) {
 
 const jouerDe = (g: Lire) => g().jetLancer('cascade', etape(g)!.id);
 
-describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46–48)', () => {
+describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () => {
   it.each([
     { actif: false, licence: LICENCE, motif: 'option désactivée' },
     { actif: true, licence: null, motif: 'sans licence' },

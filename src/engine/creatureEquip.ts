@@ -84,7 +84,7 @@ function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: T
     if (t.value == null) return null; // « À distance » sans Indice de Dégâts : pas une arme jouable (RAW)
     const it = t.natural ? undefined : catalogItem(t.arg, source, resolveTrapping);
     if (it) return weaponFromItem({ ...it, uid });
-    return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, uid });
+    return buildWeapon({ label: t.arg || 'Attaque à distance', type: 'distance', damage: dmg, natural: t.natural, shape: t.shape, uid });
   }
   if (source === 'weaponsMelee') {
     // Attaque naturelle de corps (flag DONNÉE `natural`) → aucune arme dessinée (aucune forme résolue).
@@ -92,12 +92,12 @@ function armeDuTrait(t: TraitInstance, dmg: WeaponDamageSpec, resolveTrapping: T
     const it = catalogItem(t.arg, source, resolveTrapping);
     if (it) return weaponFromItem({ ...it, uid });
     // Arme manufacturée hors catalogue, ou descripteur naturel non flaggé : générique, mêlée par
-    // défaut.
+    // défaut, dessinée par la `shape` du Trait (#5409).
     // `sizeless` (≠ `natural`, qui viderait les mains) : le trait « Arme +N » SANS objet identifié au
-    // catalogue n'est jamais une POSSESSION dont la Taille pourrait ne pas convenir (ADE II 2
-    // l.604-710 vise un objet manufacturé réel, ex. une massue-ogre) — sa taille effective EST celle
+    // catalogue n'est jamais une POSSESSION dont la Taille pourrait ne pas convenir
+    // (ADE II 2 l.604-710 vise un objet manufacturé réel, ex. une massue-ogre) — sa taille effective EST celle
     // du porteur (LDB 85 l.33), exemptée du mismatch (`combat.ts`) sans toucher au rendu.
-    return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, uid });
+    return buildWeapon({ label: t.arg ?? 'Arme', damage: dmg, sizeless: true, shape: t.shape, uid });
   }
   // Attaque naturelle TYPÉE (Morsure, Cornes, Tentacules…) : reconnue par la CAPACITÉ du trait
   // (`capabilities.naturalWeapon`, donnée). L'arme reste UNE (l'Action d'attaque) ; le compte joue sur
@@ -134,7 +134,7 @@ function passifDeLArmeNaturelleDuTrait(t: TraitInstance, passifs = passifsArmant
     : undefined;
 }
 
-/** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31–35, l.405 */
+/** Les armes qu'un Trait projette, principales et passives. LDB 85 l.9, l.31-35, l.405 */
 export function armesDUnTrait(t: TraitInstance, resolveTrapping: TrappingResolver = findTrappingById): Weapon[] {
   const principale = uidDeLArmeDuTrait(t) ? null : weaponFromTrait(t, resolveTrapping);
   const passifs = passifsArmants(t);

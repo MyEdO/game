@@ -16,8 +16,15 @@ import { join } from 'node:path';
 import { validateDataset } from './schemas/validate';
 import { weatherIdSchema } from './schemas/defs/weather';
 import { setDataset } from './overrides';
-import { weatherConditions } from './index';
-import { weatherCondition } from '../engine/travelStages';
+import { weather, weatherConditions } from './index';
+import { activityById } from '../engine/activities';
+import { totalDuDe } from '../engine/dice';
+import {
+  weatherCondition, weatherDie, weatherFromRoll, weatherLightningNervous, weatherMovementWalkOnly,
+  weatherPowderUseless, weatherRanges, weatherRangedMod, weatherRangedUseless,
+  weatherResistanceTest, weatherVisibiliteM,
+} from '../engine/travelStages';
+import { saisonSchema } from './schemas/grammaire/valeurs';
 import { t } from '../i18n';
 import { weatherTestMods } from '../engine/weatherTestMod';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -63,8 +70,6 @@ describe('weather.json — COMPLÉTUDE des conditions (l’alphabet vit au SCHÉ
   });
 
   it('un id EN DOUBLE est refusé, l’id dupliqué NOMMÉ', () => {
-    // Le `find` de `weatherCondition` prend la PREMIÈRE : un doublon rend la seconde fiche inerte, et
-    // l'édition d'une météo au Codex resterait sans effet à l'écran — muet, jamais rouge.
     const double = disque();
     double.conditions = [...double.conditions, { ...double.conditions[0] }];
     const err = validateDataset('weather.json', double, catalogueDuProcessus());
@@ -87,28 +92,164 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
               : c,
         ),
       );
-      expect(weatherCondition('pluie').label).toBe('Bruine de Reikland');
+      expect(weatherCondition('pluie', catalogueDuProcessus()).label).toBe('Bruine de Reikland');
       // SITE RÉEL : la pénalité -10 aux Tests physiques (EDOC 8 l.82) sous pluie diluvienne, sur une
       // carac physique (`force`) — la ligne porte le libellé de la DONNÉE, pas une carte FR.
-      const mods = weatherTestMods('pluie-diluvienne', 'force');
+      const mods = weatherTestMods('pluie-diluvienne', 'force', catalogueDuProcessus());
       expect(mods).toHaveLength(1);
       expect(mods[0].label).toBe(t('tp.modWeather', { weather: 'Déluge de Morrslieb' }));
       expect(mods[0].value).toBe(-10);
     } finally {
       setDataset('weatherConditions', orig);
     }
-    expect(weatherCondition('pluie').label).toBe(orig.find((c) => c.id === 'pluie')!.label);
-    expect(weatherTestMods('pluie-diluvienne', 'force')[0].label).toBe(t('tp.modWeather', { weather: weatherCondition('pluie-diluvienne').label }));
+    expect(weatherCondition('pluie', catalogueDuProcessus()).label).toBe(orig.find((c) => c.id === 'pluie')!.label);
+    expect(weatherTestMods('pluie-diluvienne', 'force', catalogueDuProcessus())[0].label).toBe(t('tp.modWeather', { weather: weatherCondition('pluie-diluvienne', catalogueDuProcessus()).label }));
   });
 
   it('CEINTURE : une condition absente de la donnée fait ÉCHOUER la porte en NOMMANT l’id', () => {
     const orig = weatherConditions.map((c) => structuredClone(c));
     try {
       setDataset('weatherConditions', weatherConditions.filter((c) => c.id !== 'neige'));
-      expect(() => weatherCondition('neige')).toThrow(/neige/);
+      expect(() => weatherCondition('neige', catalogueDuProcessus())).toThrow(/neige/);
     } finally {
       setDataset('weatherConditions', orig);
     }
-    expect(weatherCondition('neige').label).toBe('Neige');
+    expect(weatherCondition('neige', catalogueDuProcessus()).label).toBe('Neige');
+  });
+});
+
+describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
+  // Plages bornes (max inclus) — lit la table telle que transcrite.
+  it('printemps : 01-10 sec, 11-30 beau, 31-90 pluie, 91-95 diluvienne, 96-00 neige', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherFromRoll(1, 'printemps', cat)).toBe('sec');
+    expect(weatherFromRoll(10, 'printemps', cat)).toBe('sec');
+    expect(weatherFromRoll(11, 'printemps', cat)).toBe('beau');
+    expect(weatherFromRoll(30, 'printemps', cat)).toBe('beau');
+    expect(weatherFromRoll(31, 'printemps', cat)).toBe('pluie');
+    expect(weatherFromRoll(90, 'printemps', cat)).toBe('pluie');
+    expect(weatherFromRoll(91, 'printemps', cat)).toBe('pluie-diluvienne');
+    expect(weatherFromRoll(95, 'printemps', cat)).toBe('pluie-diluvienne');
+    expect(weatherFromRoll(96, 'printemps', cat)).toBe('neige');
+    expect(weatherFromRoll(100, 'printemps', cat)).toBe('neige');
+  });
+  it('été : pas de neige ni blizzard (01-40 sec, 41-70 beau, 71-95 pluie, 96-00 diluvienne)', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherFromRoll(40, 'ete', cat)).toBe('sec');
+    expect(weatherFromRoll(70, 'ete', cat)).toBe('beau');
+    expect(weatherFromRoll(95, 'ete', cat)).toBe('pluie');
+    expect(weatherFromRoll(96, 'ete', cat)).toBe('pluie-diluvienne');
+    expect(weatherFromRoll(100, 'ete', cat)).toBe('pluie-diluvienne');
+    const weathers = weatherRanges('ete', cat).map((r) => r.weather);
+    expect(weathers).not.toContain('neige');
+    expect(weathers).not.toContain('blizzard');
+  });
+  it('automne : 01-30 sec, 31-60 beau, 61-90 pluie, 91-98 diluvienne, 99-00 neige', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherFromRoll(30, 'automne', cat)).toBe('sec');
+    expect(weatherFromRoll(60, 'automne', cat)).toBe('beau');
+    expect(weatherFromRoll(90, 'automne', cat)).toBe('pluie');
+    expect(weatherFromRoll(98, 'automne', cat)).toBe('pluie-diluvienne');
+    expect(weatherFromRoll(99, 'automne', cat)).toBe('neige');
+    expect(weatherFromRoll(100, 'automne', cat)).toBe('neige');
+  });
+  it('hiver : pas de temps sec (01-10 beau, 11-60 pluie, 61-65 diluvienne, 66-90 neige, 91-00 blizzard)', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherFromRoll(10, 'hiver', cat)).toBe('beau');
+    expect(weatherFromRoll(60, 'hiver', cat)).toBe('pluie');
+    expect(weatherFromRoll(65, 'hiver', cat)).toBe('pluie-diluvienne');
+    expect(weatherFromRoll(90, 'hiver', cat)).toBe('neige');
+    expect(weatherFromRoll(91, 'hiver', cat)).toBe('blizzard');
+    expect(weatherFromRoll(100, 'hiver', cat)).toBe('blizzard');
+    expect(weatherRanges('hiver', cat).map((r) => r.weather)).not.toContain('sec');
+  });
+  it('une édition de la table se relit pour le même id de saison et le même jet', () => {
+    const saison = 'printemps';
+    const jet = 50;
+    const originale = structuredClone(weather);
+    const avant = weatherFromRoll(jet, saison);
+    expect(avant).toBe('pluie');
+    try {
+      setDataset('weather', originale.map((s) =>
+        s.id === saison ? { ...s, entries: [{ min: 1, max: 100, weather: 'blizzard' }] } : s,
+      ));
+      expect(weatherFromRoll(jet, saison)).toBe('blizzard');
+    } finally {
+      setDataset('weather', originale);
+    }
+    expect(weatherFromRoll(jet, saison)).toBe(avant);
+  });
+  it('chaque saison couvre son dé EXACTEMENT une fois — aucun trou, aucun chevauchement', () => {
+    const cat = catalogueDuProcessus();
+    // Le comptage des rangées révèle aussi les chevauchements : `weatherFromRoll` lit la
+    // première rangée qui contient le jet.
+    for (const s of saisonSchema.options) {
+      const ranges = weatherRanges(s, cat);
+      const de = weatherDie(s, cat);
+      const fautifs = Array.from({ length: de.n * (de.sides - 1) + 1 }, (_, i) => totalDuDe(de, de.n + i))
+        .map((jet) => ({ jet, couvert: ranges.filter((r) => jet >= r.min && jet <= r.max).length }))
+        .filter((c) => c.couvert !== 1);
+      expect(fautifs, `saison ${s} : des jets couverts 0 fois (trou) ou 2 fois (chevauchement)`).toEqual([]);
+    }
+  });
+});
+
+describe('modificateurs météo d’Activité — DONNÉE (ActivityDef.weatherMod, EDOC 8 l.141/l.68)', () => {
+  it('Plein Air : -10 par degré de temps éloigné de Beau temps', () => {
+    const wm = activityById('plein-air')!.weatherMod!;
+    expect(wm.beau).toBe(0);
+    expect(wm.pluie).toBe(-10);
+    expect(wm.neige).toBe(-20);
+    expect(wm.blizzard).toBe(-30);
+  });
+  it('Approvisionnement : -10 par temps sec (eau plus rare), 0 sinon', () => {
+    const wm = activityById('approvisionnement')!.weatherMod!;
+    expect(wm.sec).toBe(-10);
+    expect(wm.beau).toBeUndefined();
+    expect(wm.pluie).toBeUndefined();
+  });
+});
+
+describe('effets météo TERRESTRES en DONNÉE (EDOC 8 « conditions »)', () => {
+  it('Pluie : visibilité 25 m, tir -10, aucune poudre/mouvement/Résistance', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherVisibiliteM('pluie', cat)).toBe(25);
+    expect(weatherRangedMod('pluie', cat)).toBe(-10);
+    expect(weatherPowderUseless('pluie', cat)).toBe(false);
+    expect(weatherMovementWalkOnly('pluie', cat)).toBe(false);
+    expect(weatherResistanceTest('pluie', cat)).toBeUndefined();
+  });
+  it('Pluie diluvienne : visibilité ~0, tir -20, poudre morte, Tests physiques -10, éclairs Nerveux', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherVisibiliteM('pluie-diluvienne', cat)).toBe(0);
+    expect(weatherRangedMod('pluie-diluvienne', cat)).toBe(-20);
+    expect(weatherPowderUseless('pluie-diluvienne', cat)).toBe(true);
+    expect(weatherLightningNervous('pluie-diluvienne', cat)).toBe(true);
+    expect(weatherTestMods('pluie-diluvienne', 'force', cat).map((l) => l.value)).toEqual([-10]);
+    expect(weatherTestMods('pluie-diluvienne', 'capacite-de-tir', cat).map((l) => l.value)).toEqual([-10]);
+    // I / FM / Soc ne sont PAS physiques (liste maison) → aucun malus.
+    expect(weatherTestMods('pluie-diluvienne', 'intelligence', cat).map((l) => l.value)).toEqual([]);
+    expect(weatherTestMods('pluie-diluvienne', 'sociabilite', cat).map((l) => l.value)).toEqual([]);
+  });
+  it('Neige : visibilité 45 m, marche seule, Résistance Accessible ou Exténué', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherVisibiliteM('neige', cat)).toBe(45);
+    expect(weatherMovementWalkOnly('neige', cat)).toBe(true);
+    expect(weatherResistanceTest('neige', cat)).toMatchObject({ difficulty: 'accessible', onFail: 'extenue' });
+    expect(weatherResistanceTest('neige', cat)?.enjeu).toContain('Résistance Accessible (+20)'); // enjeu verbatim EDOC 8 l.86
+  });
+  it('Blizzard : visibilité ~0, tir inutile, marche seule, Résistance Intermédiaire ou Exténué', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherVisibiliteM('blizzard', cat)).toBe(0);
+    expect(weatherRangedUseless('blizzard', cat)).toBe(true);
+    expect(weatherMovementWalkOnly('blizzard', cat)).toBe(true);
+    expect(weatherResistanceTest('blizzard', cat)).toMatchObject({ difficulty: 'intermediaire', onFail: 'extenue' });
+    expect(weatherResistanceTest('blizzard', cat)?.enjeu).toContain('Résistance Intermédiaire (+0)'); // enjeu verbatim EDOC 8 l.127
+  });
+  it('Temps sec / beau : aucun effet de combat/mouvement', () => {
+    const cat = catalogueDuProcessus();
+    expect(weatherRangedMod('sec', cat)).toBe(0);
+    expect(weatherRangedMod('beau', cat)).toBe(0);
+    expect(weatherTestMods('pluie', 'force', cat).map((l) => l.value)).toEqual([]);
   });
 });

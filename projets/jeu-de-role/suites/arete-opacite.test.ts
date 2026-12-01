@@ -1,8 +1,7 @@
 /** L'opacité des arêtes sur la carte livrée de La Diligence (`src/scenes/arete-opacite.test.ts` pour les contrats). */
 import { describe, it, expect } from 'vitest';
 import { wallBetween, wallOnSight, type Scene } from '../../../src/noyau/monde/scene';
-import { couvertDArete } from '../../../src/noyau/monde/lineOfSight';
-import { cranDeCouvertEnMoins } from '../../../src/engine/cover';
+import { couvertDuTir } from '../../../src/noyau/monde/lineOfSight';
 import { findStructureById } from '../../../src/data';
 import { paquetDuJeu } from '../../../src/noyau/index';
 import { diligenceCampaign } from '../campagnes';
@@ -33,7 +32,7 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
     // Tireur et cible de part et d'autre de l'arête (29,35,E) — le couple exact que l'arête sépare.
     const from = { x: 29, y: 35 };
     const to = { x: 30, y: 35 };
-    expect(couvertDArete(scene, { pos: from }, { pos: to }, cranDeCouvertEnMoins)).toBe('none');
+    expect(couvertDuTir(scene, 'none', { pos: from }, { pos: to })).toBe('none');
     expect(wallOnSight(scene, from, to, 0)).toBe(false);
   });
 
@@ -47,9 +46,9 @@ describe('La Diligence — les six box migrées prennent le profil AA du clayonn
     };
     const from = { x: 29, y: 35 };
     const to = { x: 30, y: 35 };
-    expect(couvertDArete(avant, { pos: from }, { pos: to }, cranDeCouvertEnMoins)).toBe('imparfaite');
+    expect(couvertDuTir(avant, 'none', { pos: from }, { pos: to })).toBe('imparfaite');
     expect(wallOnSight(avant, from, to, 0)).toBe(true);
-    // Et la Structure d'avant était deux fois plus solide, avec une Limite d'Encombrement.
+    // AA 10 l.41, AA 10 l.44
     const mur = findStructureById('mur-a-ossature-en-bois')!;
     expect({ char: mur.char, encLimit: mur.encLimit }).toEqual({ char: { BE: 4, B: 20 }, encLimit: 30 });
   });

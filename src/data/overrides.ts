@@ -17,7 +17,7 @@ import {
   catalogueDesEngins, characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
   qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, books, raceAppearance, planDeBestiaire, gods, structures,
   materials, terrains, buildings, apparences, gabarits, gardeRobe, presetsDePersonnage,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, details, semencesDeScene, defautsDeCompilation, names, allAxes,
+  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, rangeesDesSites, mutationNature, especesCrb, details, semencesDeScene, defautsDeCompilation, names, allAxes,
   calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms,
   massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
   vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, NAVAL_TRAITS,
@@ -34,23 +34,19 @@ import {
 import { TRAUMA_FICHES } from '../engine/trauma';
 import type { DiceSpec } from '../engine/dice';
 import { versDisque } from './schemas/grammaire/prose';
-import { MOUNT_PROFILES } from '../engine/mountTravel';
 import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS, encounterTable } from '../engine/travelTables';
 import { OBSESSIONS } from './obsessions';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
-import { CARGO_ENTRIES } from '../engine/cargo';
-import { MANANN_FACTORS, BOARD_EVENTS, PORT_EVENTS, FAST_VOYAGE_PALIERS } from '../engine/seaVoyage';
-import { RIVER_PERILS } from '../engine/riverNavigation';
-import { MORALE_FACTORS, MORALE_BANDS } from '../engine/crewMorale';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
-import { poserRegimeVivant } from './schemas/grammaire/idsVivants';
+import { poserRegimeVivant } from './lecturesDuProcessus';
 import { atteindre, elementDeLaListe, idsDeLEspace, lectureDeLEspace, renvoiDeLEspace, type AccesAuxDocuments } from './schemas/grammaire/collection-cle';
-import { estPrefixeDeSuite, lireCleDEspace, pasDeLaSuite, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
+import { estPrefixeDeSuite, lireCleDEspace, pasDeLaSuite, suivreLeChemin, suiteAvecPas } from './schemas/grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from './schemas/grammaire/vocabulaires';
 import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
-import { CLES_DE_DATASET, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
-import { bumperDataset, memoParVersion } from './versionDataset';
+import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
+import type { CollectionDuDataset } from './schemas/_catalogue.generated';
+import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
 import { critiqueEntries, type CritEntry } from './criticals';
 import { SHIP_CRITICAL_TABLES, RIVER_CRIT_SET } from './shipCriticals';
@@ -108,6 +104,25 @@ const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 const rencontresPositives = encounterTable('positives');
 const rencontresFortuites = encounterTable('fortuites');
 const rencontresDangereuses = encounterTable('dangereuses');
+
+type CleDeCollectionDeVoyage =
+  | 'cargoes' | 'montures' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
+  | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
+
+function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): CollectionDuDataset[K] {
+  const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[cle];
+  return suivreLeChemin(RACINES_VIVANTES[fichier], chemin) as CollectionDuDataset[K];
+}
+
+const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
+const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
+const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');
+const MORALE_FACTORS = collectionVivanteDeVoyage('crewMoraleFactors');
+const MORALE_BANDS = collectionVivanteDeVoyage('crewMoraleBands');
+const MANANN_FACTORS = collectionVivanteDeVoyage('seaManannFactors');
+const BOARD_EVENTS = collectionVivanteDeVoyage('seaBoardEvents');
+const PORT_EVENTS = collectionVivanteDeVoyage('seaPortEvents');
+const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 
 /** Datasets-tableaux mutables (clé éditeur → MÊME référence d'array que l'export de la façade). */
 const ARRAYS = {
@@ -201,6 +216,7 @@ const ARRAYS = {
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+  citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,
@@ -579,7 +595,12 @@ export function repriseDuDatasetObjet(cle: ObjectDatasetKey): () => void {
   };
 }
 
-/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned). */
+/** La version de chaque dataset-tableau à sa dernière pose du seed : toute écriture de son contenu passe par le
+ *  seam, qui le versionne. #5416 */
+const versionAuSeed = new Map<DatasetKey, number>(DATASET_KEYS.map((k) => [k, versionDuDataset(k)]));
+
+/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset-tableau
+ *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
   for (const [fichier, graine] of GRAINE_EN_TETE)
     for (const [ancetre, champs] of graine) {
@@ -588,10 +609,12 @@ export function resetData(): void {
       for (const [c, v] of Object.entries(champs)) poserEnPlace(noeud, c, structuredClone(v));
     }
   for (const k of DATASET_KEYS) {
+    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
     const arr = ARRAYS[k] as unknown[];
     arr.splice(0, arr.length, ...structuredClone(SEED[k]));
     gelerLesEntrees(arr);
     bumperDataset(k);
+    versionAuSeed.set(k, versionDuDataset(k));
   }
   for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(OBJECT_SEED[k]) as never);
 }

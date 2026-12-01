@@ -24,6 +24,7 @@ import evenementsDeMer from '../../sea-events.json';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 const champ = (noeud: unknown, cle: string): unknown => enfantsDe(noeudObjet(noeud)).find((e) => e.cle === cle)?.noeud;
 const CLES = ['skill', 'characteristic', 'difficulty'] as const;
@@ -53,7 +54,7 @@ describe('decisionDuTestSchema — une décision, deux porteurs', () => {
 
   it('le Test étendu exige le même sujet que le Test de flux (LDB 12 l.7, l.172-174)', () => {
     const effet = { type: 'extendedTest', label: 'Test étendu', difficulty: 'intermediaire', drCible: 5 };
-    expect(extendedTestSchema.safeParse({ ...effet, skill: { id: 'crochetage' } }).success).toBe(true);
+    expect(parserSousCatalogue(extendedTestSchema, { ...effet, skill: { id: 'crochetage' } }, catalogueDuProcessus()).success).toBe(true);
     expect(extendedTestSchema.safeParse(effet).error?.issues).toContainEqual(
       expect.objectContaining({ code: 'custom', path: ['skill'] }),
     );
@@ -95,11 +96,11 @@ const auChemin = (donnee: unknown, chemin: readonly (string | number)[]): unknow
 
 describe('testFixeSchema — aucun champ de décision', () => {
   it('un Test fixe minimal refuse chaque champ de `CHAMPS_DE_DECISION` que le Test de flux accepte', () => {
-    expect(testFixeSchema.safeParse(TEST_MINIMAL).success).toBe(true);
+    expect(parserSousCatalogue(testFixeSchema, TEST_MINIMAL, catalogueDuProcessus()).success).toBe(true);
     for (const cle of CHAMPS_DE_DECISION) {
       const avec = { ...TEST_MINIMAL, [cle]: DECISION_VALIDE[cle] };
-      expect(flowTestSchema.safeParse(avec).success, `Test de flux + ${cle}`).toBe(true);
-      expect(testFixeSchema.safeParse(avec).success, `Test fixe + ${cle}`).toBe(false);
+      expect(parserSousCatalogue(flowTestSchema, avec, catalogueDuProcessus()).success, `Test de flux + ${cle}`).toBe(true);
+      expect(parserSousCatalogue(testFixeSchema, avec, catalogueDuProcessus()).success, `Test fixe + ${cle}`).toBe(false);
     }
   });
 
@@ -130,18 +131,18 @@ describe('Test fixe d’équipage (MDG 14 l.98-104, MDG 15 l.159-164, l.174-178)
     ['infestation-de-rats', 'intermediaire', 10],
   ])('%s compose le Test fixe et garde ses Flows', (id, difficulty, drCible) => {
     const evenement = evenementsDeMer.boardEvents.entries.find((e) => e.id === id);
-    const op = gameOpSchema.parse(evenement?.consequence?.effet?.ops?.find((o) => o.op === 'infestation'));
+    const op = jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(evenement?.consequence?.effet?.ops?.find((o) => o.op === 'infestation')));
     if (op.op !== 'infestation') throw new Error('opération d’infestation introuvable');
     expect(op).toMatchObject({
       test: { crewTestType: 'extermination-nuisibles', difficulty }, drCible, chaqueNuit: {}, surDRNegatif: {},
     });
 
     const { test, ...charge } = op;
-    expect(gameOpSchema.safeParse({ ...charge, crewTestType: { id: test.crewTestType }, difficulty }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ ...op, test: { crewTestType: test.crewTestType } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ ...op, test: { ...test, crewTestType: 'inconnu' } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ ...op, test: { ...test, gate: DECISION_VALIDE.gate } }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...charge, crewTestType: { id: test.crewTestType }, difficulty }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, crewTestType: { id: test.crewTestType } } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { crewTestType: test.crewTestType } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, crewTestType: 'inconnu' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { ...op, test: { ...test, gate: DECISION_VALIDE.gate } }, catalogueDuProcessus()).success).toBe(false);
   });
 });
 

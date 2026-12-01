@@ -150,8 +150,8 @@ export interface PendingTest {
   psychMod?: number;
   /** Libellé lisible du malus psy social (« Animosité −20 envers Elfe ») pour la modale de Test. */
   psychDetail?: string;
-  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre, ACE 12
-   *  l.60-62) — lu par l'inversion (LDB 12 l.42). */
+  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
+   *  ACE 12 l.60-62) — lu par l'inversion (LDB 12 l.42). */
   contexte?: ContexteDeTest;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
@@ -426,7 +426,7 @@ export interface PendingAttack {
    *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (cf. jetValider('attaque')). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
-  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.724) : le joueur choisit de tirer sans la
+  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : le joueur choisit de tirer sans la
    *  corde AVANT le jet — `weaponContextOf` en dérive `WeaponContext.harpoonRopeCut` (Portée 60, perte de
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
@@ -521,11 +521,11 @@ export interface PendingCleave {
   attackerId: string;
   hitIds: string[];
   count: number;
-  /** Mode Frappe Mortelle (option, hors Taille) : la poursuite EXIGE de tuer chaque cible (LDB 14
-   *  l.9). Absent/false = balayage de Taille (enchaîne sur une simple touche, LDB 85 l.362). */
+  /** Mode Frappe Mortelle (option, hors Taille) : la poursuite EXIGE de tuer chaque cible
+   *  (LDB 14 l.9). Absent/false = balayage de Taille (enchaîne sur une simple touche, LDB 85 l.362). */
   fm?: boolean;
-  /** La restitution du coup qui a ouvert la chaîne (`SuiteDeCoup.restitution`, LDB 85 l.43, LDB 21
-   *  l.33) : versée dans la suite de chaque maillon, jouée à la fermeture de la chaîne. */
+  /** La restitution du coup qui a ouvert la chaîne (`SuiteDeCoup.restitution`, LDB 85 l.43,
+   *  LDB 21 l.33) : versée dans la suite de chaque maillon, jouée à la fermeture de la chaîne. */
   restitution?: SuiteDeCoup['restitution'];
 }
 /** Sélection de la 2ᵉ cible du Maniement de deux armes, calquée sur PendingCleave (renoncer :
@@ -890,8 +890,8 @@ export type CoupDeTouche =
       coupDuMarin?: never;
     };
 
-/** Le coup qu'encaisse le marin d'un Critique de coque à l'Équipage, sa touche calculée contre LUI : MDG 13
- *  l.584 ; LDB 85 l.360-361. Donnée SÉRIALISABLE, que le pipeline du marin ré-entre. */
+/** Le coup qu'encaisse le marin d'un Critique de coque à l'Équipage, sa touche calculée contre LUI :
+ *  MDG 13 l.584 ; LDB 85 l.360-361. Donnée SÉRIALISABLE, que le pipeline du marin ré-entre. */
 export type CoupDuMarin = CoupDeTouche & { attackerId: string; marinId: string };
 
 /** Déviation Critique en attente (LDB 63 l.30) : une victime a subi une Blessure Critique — Coup
@@ -1394,14 +1394,14 @@ export interface PendingCast {
   choixDeCibles?: IdDeChoixDeCibles;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet
    *  d'UN pas est SOURCE-AWARE (`engine/overcast.ts`) — Sort/Miracle : +valeur initiale (×initial,
-   *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE, LDB 41
-   *  l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
+   *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,
+   *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
    *  des Dégâts au Projectile magique sous le Tableau de Surincantation VDM (`VDM 02 l.198`) —
    *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). */
   overcast?: { range: number; zone: number; duration: number; targets: number; damage: number };
-  /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration` (EDOC 13
-   *  l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
+  /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
+   *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
   chosenTableRolls?: number;
   extraTargetIds?: string[];
@@ -1684,6 +1684,8 @@ export type Cloture =
   | { verbe: 'effetsProgrammes'; restants: ScheduledEffect[] }
   | { verbe: 'reprendreEntretienDesRounds'; reprise: import('./outOfCombatUpkeep').RepriseEntretienDesRounds }
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
+  /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
+  | { verbe: 'poursuivreLOperation' }
   /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
   | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
   /** Suite du pas maritime déjà écoulé. */
@@ -1795,6 +1797,9 @@ export interface CascadeStepMeta {
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
+  /** Semaine du train de vie (`SemaineJugee.semaine`) qu'une étape `reglementDuTrainDeVie` offre de régler
+   *  (`noyau/trainDeVie.ts`). LDB 08 l.97-99 */
+  semaineARegler?: number;
   /** Feuille d'ops SUSPENDUE d'une étape `personneChoisie` (VDM 10 l.327) : jouée, Traits psy `envers` la
    *  personne désignée (`noyau/personneChoisie.fluxDEnvers`), quand le décideur a choisi. */
   feuilleEnvers?: Flow;
@@ -1983,8 +1988,8 @@ export interface CascadeDeTirage {
   forcedRoll?: number;
   /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
    *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).
-   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux, LDB 40
-   *  l.53 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
+   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux,
+   *  LDB 40 l.46 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
    *  pour chaque Point de Péché que vous avez déjà accumulé. » Figer cette valeur à l'OUVERTURE de
    *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
    *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */

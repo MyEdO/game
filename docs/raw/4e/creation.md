@@ -448,9 +448,9 @@ Le Guide de l'équipement traite les acquisitions qui suivent la dotation de dé
 > « Tous les Personnages ont une Ambition à court terme et une Ambition à long terme. »
 > — LDB 05 l.732
 
-- **Court terme :** objectif en quelques jours ou semaines (≥ 2–3 sessions). Réalisé → **+50 PX**. `LDB 05 l.738-740, 795`
-- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX** ou retraite du Personnage. `LDB 05 l.779-781, 799-800`
-- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**. `LDB 05 l.810-812, 837, 841`
+- **Court terme :** objectif en quelques jours ou semaines (≥ 2–3 sessions). Réalisé → **+50 PX**. `LDB 05 l.738-740/795`
+- **Long terme :** objectif de plusieurs mois ou années. Réalisé → **+500 PX** ou retraite du Personnage. `LDB 05 l.779-781/799-800`
+- **Ambitions de groupe** : court terme réalisé → **+50 PX chacun** ; long terme réalisé → **+500 PX chacun**. `LDB 05 l.810-812/837/841`
 
 ---
 
@@ -764,6 +764,12 @@ Les compagnons de campagne et *Le Zoo impérial* impriment des Personnages prêt
 
 Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 16 l.493`, Musicien (Mandoline) `EDOC 16 l.1110`, Savoir (Ostermark) `ZI 14 l.761`.
 
+**Statut du niveau atteint et Richesse de départ.** Les prétirés du *Zoo impérial* sont au niveau 2 de leur carrière (1000 PX dépensés), et leur Richesse de départ se tire au Statut de ce niveau, au barème de la création (`LDB 05 l.578-583`) : Erich Massenbach, Artiste, Argent 3, 3d10 pistoles d'argent (`ZI 14 l.57-62`, `ZI 14 l.97-99`) ; Jorunn Gromsdottir, Apothicaire, Argent 1, 1d10 pistoles (`ZI 14 l.223-225`, `ZI 14 l.269`) ; Lynathryn Chantenuit, Chasseur, Bronze 4, 8d10 sous de cuivre (`ZI 14 l.390-392`, `ZI 14 l.432`) ; Theodosius Schreiber, Érudit, Argent 2, 2d10 pistoles d'argent (`ZI 14 l.529-531`, `ZI 14 l.632`).
+
+### Jeu sans MJ (règle 7) — entrée d'un héros au niveau N
+
+Le RAW ne dit pas comment un héros entre au-delà du niveau 1. Arbitrage du 2026-11-29, verbatim au ticket #5303 : créé au niveau 1, le héros reçoit les PX qu'il faut et les dépense selon le plan conseillé du noyau, en 4e comme en 5e, comme les prétirés du Zoo impérial. Sa Richesse de départ se tire au Statut du niveau atteint, comme celle des prétirés ci-dessus ; ses possessions sont celles de la création au niveau 1 seulement, sans dotation des niveaux suivants (même arbitrage). Code : `porterAuNiveau` et `planDuNiveau` (`src/noyau/monde/planDuNiveau.ts`), `richesseDeLEngagement` (`src/noyau/creation/engagement.ts`).
+
 ---
 
 ## Sources RAW
@@ -802,7 +808,7 @@ Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 16 l.493
 
 | Mécanique | Fichier(s) code |
 |-----------|----------------|
-| Tirage espèce d100 / +20 PX | `src/engine/creation.ts l.31, 62` — `LDB 04 l.91, 93` |
+| Tirage espèce d100 / +20 PX | `src/engine/creation.ts l.31, 62` — `LDB 04 l.91/93` |
 | Tirage carrière d100 / +50/+25 PX | `src/engine/creation.ts l.32-33, 74` — `LDB 05 l.210-211` |
 | Tirage 2d10 Caractéristiques / +50/+25 PX | `src/engine/creation.ts l.34-35` · `src/engine/character.ts l.315` — `LDB 05 l.337-385` |
 | Profils d'espèce (bonus de Caractéristique) | `src/data/species.json` |
@@ -812,7 +818,7 @@ Spécialisations imprimées par ces fiches : Bon marcheur (Rural) `EDOC 16 l.493
 | Taille par espèce (145+5d10 cm / …) | `src/engine/creation.ts l.114` — `LDB 05 l.728` |
 | Couleur des yeux (choix ou 2d10, deux lancers chez les elfes) | `src/engine/creation.ts` · `src/noyau/creation/brouillon.ts` — `LDB 05 l.703, l.716, l.742-754` |
 | Couleur des cheveux (2d10, table par espèce) | `src/engine/creation.ts l.124` — `LDB 05 l.756-768` |
-| 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 05 l.459, 463` |
+| 5 Augmentations gratuites sur 3 Caractéristiques de carrière | `src/engine/character.ts l.256, 263` — `LDB 05 l.459/463` |
 | 40 Augmentations de Compétences de carrière (max 10 / Comp.) | `src/engine/character.ts` (`CAREER_SKILL_ADVANCES`) · `src/noyau/creation/brouillon.ts` |
 | Magie mineure : BFM sorts mémorisés à la création | `src/noyau/creation/brouillon.ts` (`pettySpellQuota`) — `LDB 10 l.714` |
 | Compétences/Talents des Races LDB | `src/data/species.json` |

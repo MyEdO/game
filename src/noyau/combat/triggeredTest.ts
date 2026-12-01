@@ -138,8 +138,8 @@ const conditionsDuFlow = (ctx: ExecCtx): ConditionCtx => combatConditionCtx(ctx.
  *    d'affichage « lame brisée ») → return vide. Détectée par `flowHasImpureOp` (≠ « freeAttack présent » :
  *    tout marqueur à hook). Le contexte `exec` (get/set [+ freeAttack/piegeALame pour cibler le TIERS]) est
  *    requis. La continuation `after` est jouée À PART (`playAfter`), APRÈS les lignes de branche → ordre correct.
- *  - Branche à SECOND JET (nœud `test` enfoui — la Vigilance interposée par l'échec de la Surprise, LDB 13
- *    l.67) → `runCombatFlow` AUSSI : lui seul route un `test` en jet cadence-aware (`resolveFlowTest`, qui
+ *  - Branche à SECOND JET (nœud `test` enfoui — la Vigilance interposée par l'échec de la Surprise,
+ *    LDB 13 l.67) → `runCombatFlow` AUSSI : lui seul route un `test` en jet cadence-aware (`resolveFlowTest`, qui
  *    APPEND son étape à la MÊME cascade). `runPureFlowLines` LÈVE sur un tel nœud (garde anti-jet-silencieux) —
  *    l'y envoyer serait une exception en pleine résolution. */
 export function applyTriggeredTestBranch(
@@ -887,7 +887,7 @@ export const TABLES = {
       // plus là, la file de combat non plus. La branche d'échec ne peut pas être calculée (la hauteur de
       // chute se lit sur la Taille du bateau) : le refus est JOURNALISÉ et NOMMÉ, jamais joué à moitié —
       // même régime que les gardes d'entrée ci-dessus (l'applier ne lève pas en pleine résolution).
-      if (hullId && !hull) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (hullId && !hull) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const journal: EntreeDuJournal[] = [];
       for (const part of step.participants) {
         const hero = actorIn(get(), part.id);
@@ -897,7 +897,7 @@ export const TABLES = {
         set(touchActors(get()));
         journal.push(...suiteDEtape(get, set, hero, step.meta?.after, nomDeSource(step), oc));
       }
-      return { applique: { lignes: journal, faits: [] } };
+      return { applique: journal };
     },
     /**
      * Étape de cascade GÉNÉRIQUE `testDeclenche` — UN applier pour TOUTE mécanique (zéro applier par
@@ -921,7 +921,7 @@ export const TABLES = {
       // d'épines LDB 48 l.749 : « qui utilise VOTRE Force Mentale »), retrouvé combat OU groupe
       // (`actorIn`), l'entité porteuse (#1262 V2 L6d), l'horloge et les durées du Flow d'origine.
       const repris = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!repris) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!repris) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const { rng: _rng, ...oc } = repris;
       const exec = {
         get, set, opsCtx: oc,
@@ -934,7 +934,7 @@ export const TABLES = {
       set(touchActors(get())); // refléter la mutation du héros (États) dans party/battle
       // Continuation `after` (le reste du `sequence` qui suivait le `test`) — peut ré-appender une étape
       // `testDeclenche` à la MÊME cascade (commitStep `liveMerge` repart des participants courants).
-      return { applique: { lignes: [...journal, ...suiteDEtape(get, set, hero, step.meta?.after, nomDeSource(step), oc)], faits: [] } };
+      return { applique: [...journal, ...suiteDEtape(get, set, hero, step.meta?.after, nomDeSource(step), oc)] };
     },
     /**
      * Étape de cascade GÉNÉRIQUE `choixDeclenche` — UN applier pour TOUTE décision opt-in (zéro applier par
@@ -960,11 +960,11 @@ export const TABLES = {
       const tid = typeof step.meta?.choiceTargetId === 'string' ? step.meta.choiceTargetId : undefined;
       const branchTarget = (tid ? porteurParId(get(), tid) : undefined) ?? hero;
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!oc) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!oc) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const ctx: ExecCtx = { get, set, target: branchTarget, caster: hero, label: step.label ?? 'Réaction', opsCtx: oc, ...(freeAttack ? { freeAttack } : {}) };
       const branche = can ? (yesFlow ?? EMPTY_FLOW) : (noFlow ?? EMPTY_FLOW);
       runCombatFlow(ctx, { kind: 'sequence', etapes: [branche, step.meta?.after ?? EMPTY_FLOW] });
-      return { applique: { lignes: drainPendingLog(get, set).map((e) => e.entree), faits: [] } };
+      return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**
      * Étape `personneChoisie` (VDM 10 l.327, « nommer ou désigner la personne ») : le décideur a désigné la
@@ -977,9 +977,9 @@ export const TABLES = {
       const tid = step.meta?.choiceTargetId;
       if (!hero || feuille?.kind !== 'effet' || feuille.effet.type !== 'ops' || typeof tid !== 'string') return;
       const cible = actorIn(get(), tid);
-      if (!cible || cible.dead) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!cible || cible.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const oc = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
-      if (!oc) return { applique: { lignes: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!oc) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const etat = get();
       const options = step.meta?.personnesEnOption;
       const rang = step.options?.findIndex((option) => option.key === step.chosen) ?? -1;
@@ -988,7 +988,7 @@ export const TABLES = {
       const ctx: ExecCtx = { get, set, target: cible, caster: oc.caster ?? hero, label: nomDeSource(oc), opsCtx: oc };
       enfilerAuJournal(get, set, [ligneDeDesignation(cible, personne, oc)], cible.id);
       runCombatFlow(ctx, { kind: 'sequence', etapes: [fluxDEnvers(feuille.effet, personne, !!personne && sontAmis(cible, personne)), step.meta?.after ?? EMPTY_FLOW] });
-      return { applique: { lignes: drainPendingLog(get, set).map((e) => e.entree), faits: [] } };
+      return { applique: drainPendingLog(get, set).map((e) => e.entree) };
     },
     /**
      * Étape `cibleAcquise` (ADE II 09 l.9, l.15 ; #3045) : le porteur a choisi (`chosen`), parmi les options de
@@ -999,12 +999,12 @@ export const TABLES = {
     cibleAcquise: (get, set, step, hero) => {
       const type = step.meta?.psychAcquis;
       if (!type) return;
-      if (!hero || hero.dead) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero || hero.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const choisie = step.options?.find((o) => o.key === step.chosen)?.key;
       const cible = choisie === undefined ? undefined : ciblePsyLue(choisie);
       const ligne = cible ? poserLeTraitAcquis(get, hero, type, cible) : t('op.cibleAcquiseAbsente', { name: nomDe(hero) });
       set(touchActors(get()));
-      return { applique: { lignes: [ligneDeTexte(ligne)], faits: [] } };
+      return { applique: [ligneDeTexte(ligne)] };
     },
     /**
      * Étape `traitDeTraumatisme` (ADE II 09 l.21 ; LDB 21 l.93 ; #4056) : le porteur a choisi (`chosen`) le Trait de son
@@ -1013,9 +1013,9 @@ export const TABLES = {
      * hors des options laisse le Trauma sans effet, et le journal le dit.
      */
     traitDeTraumatisme: (get, set, step, hero) => {
-      if (!hero || hero.dead) return { applique: { lignes: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))], faits: [] } };
+      if (!hero || hero.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const type = TRAITS_DE_TRAUMA.find((p) => p === step.chosen);
-      if (!type) return { applique: { lignes: [ligneDeTexte(t('op.traumatismeSansTrait', { name: nomDe(hero) }))], faits: [] } };
+      if (!type) return { applique: [ligneDeTexte(t('op.traumatismeSansTrait', { name: nomDe(hero) }))] };
       acquerirLeTrait(get, set, hero, type, ciblesDeTrauma());
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

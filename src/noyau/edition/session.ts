@@ -136,6 +136,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
+import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
 import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema, sceneWeatherSchema } from '../../data/schemas/defs-scenes/scene';
@@ -664,10 +665,10 @@ export const sceneEditee = (s: SessionDEdition): Scene => sceneDuCran(s.historiq
  *  éditée, qui ne porte de chaque navire que son entité. */
 export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s));
 
-/** La vue sur laquelle on marche et la flottaison des coques éditées. */
+/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite) };
+  return { autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite) };
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
@@ -791,7 +792,7 @@ export const etageActif = (s: SessionDEdition): ArchitectureStorey | null => cor
 function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
   const architecture = outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue };
+  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -915,7 +916,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
     }
     const pointee = { ...point.case, z: s.z };
     if (s.outil.mode === 'navire') {
-      const pose = poserUnNavire(scene, s.outil.ref, point.case, s.z, s.outil.cap);
+      const pose = poserUnNavire(scene, idsDesAutresScenes(scenesEnProjet(s)), s.outil.ref, point.case, s.z, s.outil.cap);
       return pose ? { ...ecrire(s, pose.scene, { type: 'entity', id: pose.id }), pointee } : { ...s, pointee };
     }
     if (enExclusion(s)) return { ...s, geste: { sorte: 'rectangle', depart: point.case, rect: rectFrom(point.case, point.case) }, pointee };
@@ -1080,7 +1081,7 @@ function membrePatche(scene: Scene, id: string, patch: PatchDeMembre): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
-  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId === id);
+  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId.id === id);
   if (!m) return scene;
   const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
   const ia = allie && (patch.ia ?? m.ai);
@@ -1345,7 +1346,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'scenes':
       return g.quoi === 'aller' ? allerALaScene(s, g.id)
         : g.quoi === 'retirer' ? versLaScene(s, deleteProjectScene(scenesEnProjet(s)))
-          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : duplicateProjectScene)(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
+          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : (p: ProjectScenes, id: string) => duplicateProjectScene(p, id, s.catalogue))(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
     case 'avertissement': {
       const w = avertissementsDeLaSession(s)[g.rang];
       return w && versLaFautive(s, w) ? versLAvertissement(s, scene, w) : s;
@@ -1382,7 +1383,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'coller': {
       if (!s.presse || s.pointee?.z !== s.z) return s;
-      const out = pasteEntity(scene, s.presse, s.pointee, s.z);
+      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z);
       return ecrire(s, out.scene, { type: 'entity', id: out.id });
     }
     case 'dupliquer': {

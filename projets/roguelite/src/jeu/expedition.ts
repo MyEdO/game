@@ -3,22 +3,29 @@
  */
 import {
   epreuveTentable,
-  etatInitialDuJeu,
-  jouerLeCombat,
-  jouerLEpreuve,
+  agirAuHameau,
+  drapeauDuBoss,
+  HAMEAU,
+  TROPHEE,
+  unitesDuTrapping,
+  paiementEnTrophees,
+  opsSurLeGroupe,
+  type FlowDeScene,
+  combattreDansLaPartie,
+  jouerLEpreuveDans,
   partiesDuTest,
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
   gesteDeDetermination,
-  auHameau,
   gesteDeDormir,
-  gesteDUnJour,
-  JOURNEE_AU_VILLAGE,
-  VILLAGE,
+  gesteDeLaisserPasserLeTemps,
+  gainDePX,
+  aubeApresNuits,
+  MINUTES_PER_DAY,
+  NOM_DE_VERBE,
   gesteDeLObjet,
   gesteDIncanter,
-  recevoirDesObjets,
   saitSoigner,
   soignerUnCompagnon,
   verdictDuSoin,
@@ -27,8 +34,6 @@ import {
   purgerEtats,
   type Applique,
   type IssueDuCombat,
-  type Place,
-  type Geste,
   type Visee,
   deElide,
   maladies,
@@ -36,6 +41,7 @@ import {
   formatMoney,
   fromBrass,
   toBrass,
+  unitesDeLObjet,
   PA_PER_CO,
   type Combatant,
   type Money,
@@ -47,9 +53,7 @@ import {
   DESTINATIONS,
   EPREUVES,
   type IdActionAJet,
-  GUERISON_DE_L_HOSPICE,
   LIEUX_DE_SEJOUR,
-  type LieuDeSejour,
   MUNITIONS,
   PRIERE_DE_SOIN,
   PX_PAR_SALLE,
@@ -66,13 +70,13 @@ import {
   type Rang,
   roleDe,
 } from './valeurs';
-import { Etat, Heros, Salle, renouvelerLesCandidats } from './etat';
-import { auNoyau, auNoyauSur, bourseDe, choisir, enCouronnes, heros, mouvoirLaBourse, noter, remplacer, tirer } from './outils';
+import { PartieDuRoguelite, Heros, Salle, renouvelerLesCandidats } from './etat';
+import { auComptoir, auNoyau, bourseDe, choisir, enCouronnes, heros, jouerDesGestes, mouvoirLaBourse, noter, tirer } from './outils';
 import { voir } from './quete';
-import { qualiteDeLaChambre } from './village';
+import { installerLesResidents, suivreLesSejours } from './sejours';
 import { redigerLEntree } from '../../../../src/hote/journal';
 
-export const destinationsOuvertes = (e: Etat) => DESTINATIONS.filter((d) => d.palier <= e.batiments.cartographe);
+export const destinationsOuvertes = (e: PartieDuRoguelite) => DESTINATIONS.filter((d) => d.palier <= e.batiments.cartographe);
 /** Le héros porte-t-il un À Terre verrouillé ? LDB 18 l.15 */
 export const aTerre = (h: Heros): boolean => h.c.conditions.some((x) => x.id === 'a-terre' && isConditionLocked(x, h.c));
 export const valide = (h: Heros): boolean => !isOutOfAction(h.c) && !aTerre(h);
@@ -86,16 +90,16 @@ export const refusDeDepart = (h: Heros): string | null => sejourDit(h) ?? (!vali
 
 const estUneRencontre = (t: TypeDeSalle): boolean => (RENCONTRES as readonly TypeDeSalle[]).includes(t);
 /** Le rang du héros à l'entrée d'une rencontre : celui où le joueur l'a placé, sinon celui du rôle de sa carrière. */
-export const rangDe = (h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.carriere) ?? 'front'];
+export const rangDe = (h: Heros): Rang => h.rang ?? RANG_DU_ROLE[roleDe(h.c.career) ?? 'front'];
 /** Le groupe dans l'ordre où il entre en rencontre : ceux qui vont devant, puis ceux qui vont derrière. */
 export const ordreDEntree = (groupe: readonly Heros[]): Heros[] => [...groupe.filter((h) => rangDe(h) === 'devant'), ...groupe.filter((h) => rangDe(h) === 'derriere')];
 /** Place le héros `id` au rang `rang`. */
-export function placer(e: Etat, id: string, rang: Rang): void {
+export function placer(e: PartieDuRoguelite, id: string, rang: Rang): void {
   const h = heros(e, id);
-  if (h) h.rang = rang;
+  if (h) e.modifierLeSuivi(id, (suivi) => { suivi.rang = rang; });
 }
 /** Donne au héros `id` la consigne de combat de doctrine `doctrine` (`CONSIGNES`) ; `null` rend la doctrine au noyau. */
-export function consigner(e: Etat, id: string, doctrine: string | null): void {
+export function consigner(e: PartieDuRoguelite, id: string, doctrine: string | null): void {
   const h = heros(e, id);
   const c = CONSIGNES.find((x) => x.doctrine === doctrine);
   if (!h || !c) return;
@@ -107,10 +111,10 @@ export const consigneDe = (h: Heros) => CONSIGNES.find((x) => x.doctrine === (h.
 
 /** Part vers `destinationId` avec le `groupe` : un combat d'abord, des salles tirées, un camp, puis le maître. Valeurs
  *  d'adaptation, #5051. */
-export function partir(e: Etat, destinationId: string, groupe: string[]): string | null {
+export function partir(e: PartieDuRoguelite, destinationId: string, groupe: string[]): string | null {
   const d = DESTINATIONS.find((x) => x.id === destinationId);
   if (!d || d.palier > e.batiments.cartographe) return 'Destination inconnue.';
-  const choisis = groupe.map((id) => heros(e, id)).filter((h): h is Heros => !!h && disponible(h));
+  const choisis = Array.from(new Set(groupe), (id) => heros(e, id)).filter((h): h is Heros => !!h && disponible(h));
   if (!choisis.length) return 'Choisissez au moins un héros valide.';
   if (choisis.length > TAILLE_DU_GROUPE) return `${TAILLE_DU_GROUPE} héros au plus.`;
   const rng = tirer(e);
@@ -122,46 +126,62 @@ export function partir(e: Etat, destinationId: string, groupe: string[]): string
     salles.push({ type, ennemis: type === 'combat' ? choisir(rng, d.meutes) : type === 'elite' ? choisir(rng, d.elites) : [], faite: false });
   }
   salles.push({ type: 'boss', ennemis: d.boss, faite: false });
-  e.expedition = {
-    destination: d.id, salles, index: 0, groupe: choisis.map((h) => h.c.id), bourseAuDepart: bourseDe(choisis), trophees: 0, px: 0, prieres: [],
-    munitions: Object.fromEntries(choisis.map((h) => [h.c.id, munitionsDe(h)])),
-  };
-  return null;
+  composerLeGroupe(e, ordreDEntree(choisis).map((h) => h.c.id));
+  const engages = e.engages;
+  e.modifierContenu((contenu) => { contenu.expedition = {
+    destination: d.id, salles, index: 0, bourseAuDepart: bourseDe(engages), tropheesAuDepart: tropheesDuGroupe(e), px: 0, prieres: [],
+    munitions: Object.fromEntries(engages.map((h) => [h.c.id, munitionsDe(h)])),
+  }; });
+  return installerLesResidents(e);
 }
 
 const TYPES_DE_MUNITION = new Set(Object.values(MUNITIONS));
 /** Les munitions que porte un héros, par objet du catalogue. */
 function munitionsDe(h: Heros): Record<string, number> {
   const n: Record<string, number> = {};
-  for (const i of h.c.items ?? []) if (i.trappingId && TYPES_DE_MUNITION.has(i.trappingId)) n[i.trappingId] = (n[i.trappingId] ?? 0) + (i.qty ?? 1);
+  for (const i of h.c.items ?? []) if (i.trappingId && TYPES_DE_MUNITION.has(i.trappingId)) n[i.trappingId] = (n[i.trappingId] ?? 0) + unitesDeLObjet(i);
   return n;
 }
 /** Valeur d'adaptation : au retour, chacun ramasse ses flèches, carreaux et pierres ; il repart avec ce qu'il avait. */
-function ramasserLesMunitions(e: Etat): void {
-  for (const h of herosDuGroupe(e)) {
-    const avant = e.expedition?.munitions?.[h.c.id] ?? {};
+function ramasserLesMunitions(
+  e: PartieDuRoguelite, voyageurs: readonly string[], munitions: NonNullable<PartieDuRoguelite['expedition']>['munitions'],
+): string | null {
+  const remises = Object.fromEntries(voyageurs.flatMap((idDuHeros) => {
+    const h = e.heros(idDuHeros);
+    if (!h || h.c.dead) return [];
+    const avant = munitions?.[idDuHeros] ?? {};
     const maintenant = munitionsDe(h);
-    for (const [id, n] of Object.entries(avant)) {
+    const dotations = Object.entries(avant).flatMap(([id, n]) => {
       const manque = n - (maintenant[id] ?? 0);
-      if (manque <= 0) continue;
-      const tenu = h.c.items?.find((i) => i.trappingId === id);
-      if (tenu) tenu.qty = (tenu.qty ?? 1) + manque;
-      else h.c = recevoirDesObjets(h.c, [{ id, count: { fixed: manque } }], `retour${e.graine++}`).heros;
-    }
-  }
+      return manque > 0 ? [{ ref: { id }, n: manque }] : [];
+    });
+    return dotations.length ? [[idDuHeros, dotations] as const] : [];
+  }));
+  return Object.keys(remises).length ? e.remettreLesDotations(remises).refus ?? null : null;
 }
 
-export const herosDuGroupe = (e: Etat): Heros[] => (e.expedition?.groupe ?? []).map((id) => heros(e, id)).filter((h): h is Heros => !!h);
-export const destinationCourante = (e: Etat) => DESTINATIONS.find((d) => d.id === e.expedition?.destination);
+export const herosDuGroupe = (e: PartieDuRoguelite): Heros[] => e.expedition ? e.engages : [];
+const tropheesDuGroupe = (e: PartieDuRoguelite): number => unitesDuTrapping(e.etat.party, TROPHEE);
+export const tropheesDeLExpedition = (e: PartieDuRoguelite): number => Math.max(0, tropheesDuGroupe(e) - (e.expedition?.tropheesAuDepart ?? 0));
+
+/** MyEdO/game#5251 */
+function composerLeGroupe(e: PartieDuRoguelite, ids: readonly string[]): void {
+  const avant = e.etat.party.map((h) => h.id);
+  if (avant.length === ids.length && ids.every((id, i) => avant[i] === id)) return;
+  for (const id of avant) e.envoyer({ type: NOM_DE_VERBE.mettreEnReserve, args: [id] });
+  for (const id of ids) e.envoyer({ type: NOM_DE_VERBE.engagerLeHeros, args: [id] });
+}
+
+export const destinationCourante = (e: PartieDuRoguelite) => DESTINATIONS.find((d) => d.id === e.expedition?.destination);
 /** Le gain de l'expédition : ce que les bourses du groupe portent au-delà de leur somme au départ, rien hors
  *  expédition. */
-export const gainDeLExpedition = (e: Etat): Money =>
+export const gainDeLExpedition = (e: PartieDuRoguelite): Money =>
   fromBrass(e.expedition ? Math.max(0, toBrass(bourseDe(herosDuGroupe(e))) - toBrass(e.expedition.bourseAuDepart)) : 0);
 /** Fait passer `somme` par la bourse du groupe de l'expédition, là où il se tient (`mouvoirLaBourse`). */
-const mouvoirLaBourseDuGroupe = (e: Etat, somme: Money, signe: 1 | -1): void => mouvoirLaBourse(e, herosDuGroupe(e), somme, signe, destinationCourante(e)!.nom);
+const mouvoirLaBourseDuGroupe = (e: PartieDuRoguelite, somme: Money, signe: 1 | -1): void => mouvoirLaBourse(e, herosDuGroupe(e), somme, signe, destinationCourante(e)!.nom);
 
 /** Utilise, entre deux salles, la provision `uid` du héros `id` : le noyau applique l'objet ou dit pourquoi il le garde. */
-export function utiliserUneProvision(e: Etat, id: string, uid: string): string {
+export function utiliserUneProvision(e: PartieDuRoguelite, id: string, uid: string): string {
   const h = herosDuGroupe(e).find((x) => x.c.id === id);
   return h ? auNoyau(e, h, [gesteDeLObjet(h.c.id, uid, 'utiliser')]) : 'Héros introuvable.';
 }
@@ -171,23 +191,23 @@ export const refusDeSeRelever = (h: Heros): string | null => refusDeDeterminatio
 
 /** Entre deux salles, le héros `id` dépense un point de Détermination pour retirer son À Terre
  *  (`depenserLaDetermination`), ou dit pourquoi il ne le peut pas (`refusDeSeRelever`). LDB 17 l.61 */
-export function seRelever(e: Etat, id: string): string {
+export function seRelever(e: PartieDuRoguelite, id: string): string {
   const h = herosDuGroupe(e).find((x) => x.c.id === id);
   if (!h) return 'Héros introuvable.';
   return refusDeSeRelever(h) ?? auNoyau(e, h, [(s) => gesteDeDetermination(s, id, 'retirerUnEtat', 'a-terre')]);
 }
 
 /** Le Béni `id` peut-il encore prier pour soigner pendant cette expédition ? */
-export const peutPrier = (e: Etat, h: Heros): boolean =>
+export const peutPrier = (e: PartieDuRoguelite, h: Heros): boolean =>
   !!e.expedition && !e.expedition.prieres.includes(h.c.id) && valide(h) && (h.c.spells ?? []).includes(PRIERE_DE_SOIN);
 
 /** La prière de soin du Béni `id` sur le compagnon `cibleId`, une fois par expédition : le noyau lance la Bénédiction. */
-export function prier(e: Etat, id: string, cibleId: string): string {
+export function prier(e: PartieDuRoguelite, id: string, cibleId: string): string {
   const groupe = herosDuGroupe(e);
   const pretre = groupe.find((h) => h.c.id === id);
   if (!pretre || !peutPrier(e, pretre)) return 'Pas de prière possible.';
-  e.expedition!.prieres.push(id);
-  return auNoyauSur(e, groupe, [gesteDIncanter(id, PRIERE_DE_SOIN, cibleId)]).journal.slice(-2).join(' ');
+  e.modifierContenu((c) => { c.expedition!.prieres.push(id); });
+  return jouerDesGestes(e, [gesteDIncanter(id, PRIERE_DE_SOIN, cibleId)]).journal.slice(-2).join(' ');
 }
 
 /** Ce qu'une épreuve laisse sur un héros : ses Blessures avant et après s'il en a perdu, sa Corruption avant et après
@@ -230,7 +250,7 @@ export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueD
 /** Une action d'une salle à choix : une action à jet, passer son chemin, ou au camp se reposer. */
 export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
 /** La salle courante attend-elle le choix d'une action ? */
-export const salleAChoisir = (e: Etat): boolean => !!e.expedition?.salles[e.expedition.index]?.ouverte;
+export const salleAChoisir = (e: PartieDuRoguelite): boolean => !!e.expedition?.salles[e.expedition.index]?.ouverte;
 
 /** Pourquoi le héros `h` ne peut pas tenter l'`action`, ou `null` s'il le peut. LDB 09 l.30 */
 export function refusDAction(h: Heros, action: IdActionAJet): string | null {
@@ -240,11 +260,11 @@ export function refusDAction(h: Heros, action: IdActionAJet): string | null {
 }
 
 /** Visée du Test de l'action pour ce héros. */
-export function viseeDAction(h: Heros, action: IdActionAJet): Visee | undefined {
+export function viseeDAction(e: PartieDuRoguelite, h: Heros, action: IdActionAJet): Visee | undefined {
   if (!valide(h)) return undefined;
   const ep = epreuveTentable(h.c, ACTIONS_A_JET[action].epreuves);
   if (!ep) return undefined;
-  const apercu = previsualiserLeTest({ ...etatInitialDuJeu(), party: [h.c] }, h.c.id, ep.flux);
+  const apercu = previsualiserLeTest(e.etat, h.c.id, { test: { ...ep.flux.test, testeur: h.c.id, noSupport: true } });
   if (!apercu) return undefined;
   return {
     competence: partiesDuTest(ep.flux).competence,
@@ -254,16 +274,16 @@ export function viseeDAction(h: Heros, action: IdActionAJet): Visee | undefined 
 }
 
 /** Ce que le `soigneur` viserait au soin du héros `h` (`viseeDuSoin`), ou `undefined` sur un refus (`refusDuPatient`). */
-const viseeDuSoinDe = (soigneur: Heros, h: Heros): Visee | undefined => {
-  if (refusDuPatient(soigneur, h)) return undefined;
-  const v = viseeDuSoin(soigneur.c, h.c);
+const viseeDuSoinDe = (e: PartieDuRoguelite, soigneur: Heros, h: Heros): Visee | undefined => {
+  if (refusDuPatient(soigneur, h, e)) return undefined;
+  const v = viseeDuSoin(soigneur.c, h.c, e.etat);
   return 'refus' in v ? undefined : v;
 };
 
 /** Ce que le héros `h` viserait au mieux en soignant : sa meilleure visée parmi les blessés du groupe qu'il peut soigner
  *  (`viseeDuSoinDe`), ou `undefined`. */
-export const viseeDuSoigneur = (e: Etat, h: Heros): Visee | undefined =>
-  herosDuGroupe(e).map((p) => viseeDuSoinDe(h, p)).reduce<Visee | undefined>((m, v) => (v && (!m || v.chances > m.chances) ? v : m), undefined);
+export const viseeDuSoigneur = (e: PartieDuRoguelite, h: Heros): Visee | undefined =>
+  herosDuGroupe(e).map((p) => viseeDuSoinDe(e, h, p)).reduce<Visee | undefined>((m, v) => (v && (!m || v.chances > m.chances) ? v : m), undefined);
 
 /** Pourquoi le héros `h` ne sait pas soigner, ou `null` s'il le sait. LDB 09 l.30 */
 const refusDeLaGuerison = (h: Heros): string | null =>
@@ -271,30 +291,29 @@ const refusDeLaGuerison = (h: Heros): string | null =>
 
 /** Pourquoi le héros `h` ne peut pas soigner entre deux salles, ou `null` s'il le peut : il sait soigner, et un autre
  *  héros du groupe peut recevoir son soin (`refusDuPatient`). LDB 09 l.30 */
-export const refusDuSoigneur = (e: Etat, h: Heros): string | null =>
-  refusDeLaGuerison(h) ?? (herosDuGroupe(e).some((p) => !refusDuPatient(h, p)) ? null : 'Personne à soigner.');
+export const refusDuSoigneur = (e: PartieDuRoguelite, h: Heros): string | null =>
+  refusDeLaGuerison(h) ?? (herosDuGroupe(e).some((p) => !refusDuPatient(h, p, e)) ? null : 'Personne à soigner.');
 
 /** Pourquoi le `soigneur` ne peut pas soigner le héros `h`, ou `null` s'il le peut : le soigneur, un autre héros que
  *  lui, puis le verdict de l'infirmerie du noyau (`verdictDuSoin`), un jet de Guérison par patient et par rencontre
  *  compris. LDB 09 l.260 */
-export function refusDuPatient(soigneur: Heros, h: Heros): string | null {
+export function refusDuPatient(soigneur: Heros, h: Heros, e: PartieDuRoguelite): string | null {
   const refus = refusDeLaGuerison(soigneur) ?? (h.c.id === soigneur.c.id ? 'Le soigneur soigne un autre héros.' : null);
   if (refus) return refus;
-  const verdict = verdictDuSoin(soigneur.c, h.c);
+  const verdict = verdictDuSoin(soigneur.c, h.c, e.etat);
   return 'refus' in verdict ? verdict.refus : null;
 }
 
 /** Entre deux salles, le héros `soigneurId` soigne le héros `patientId` par l'infirmerie du noyau
  *  (`soignerUnCompagnon`) : rend le récit du soin, ou pourquoi il est refusé (`refusDuPatient`). */
-export function soignerEnRoute(e: Etat, soigneurId: string, patientId: string): RecitDeSalle | string {
+export function soignerEnRoute(e: PartieDuRoguelite, soigneurId: string, patientId: string): RecitDeSalle | string {
   const groupe = herosDuGroupe(e);
   const soigneur = groupe.find((g) => g.c.id === soigneurId);
   const patient = groupe.find((g) => g.c.id === patientId);
   if (!soigneur || !patient) return 'Choisissez le soigneur et le blessé.';
-  const refus = refusDuPatient(soigneur, patient);
+  const refus = refusDuPatient(soigneur, patient, e);
   if (refus) return refus;
-  const r = soignerUnCompagnon(soigneur.c, patient.c, e.graine++);
-  remplacer(groupe, r.groupe);
+  const r = soignerUnCompagnon(e.session, soigneur.c, patient.c);
   if ('refus' in r) return r.refus;
   return { titre: SOIN_EN_ROUTE.titre, lignes: r.journal.length ? r.journal : [`${patient.c.label} : le soin n’apporte rien.`] };
 }
@@ -303,15 +322,18 @@ export function soignerEnRoute(e: Etat, soigneurId: string, patientId: string): 
  *  cible de l'échec ; « passer » et « se reposer » ne jouent aucun Test. Rend le récit, ou pourquoi l'action est refusée. Un Test
  *  que le noyau ne joue pas (`IssueDEpreuve`, `refus`) laisse la salle ouverte : le héros revient tel que le noyau le
  *  laisse, et le choix reste au joueur. */
-export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string): RecitDeSalle | string {
+export function agirDansLaSalle(e: PartieDuRoguelite, action: ActionDeSalle, herosId?: string): RecitDeSalle | string {
   const x = e.expedition;
   const salle = x?.salles[x.index];
   if (!x || !salle?.ouverte) return 'Aucune action en attente.';
   const groupe = herosDuGroupe(e);
   if (salle.type === 'camp') {
     if (action === 'reposer') {
-      const r = auHameau(groupe.map((h) => h.c), [gesteDeDormir], e.graine++, { label: CAMP.titre });
-      return franchir(e, { titre: CAMP.titre, lignes: [CAMP.reposer.recit, ...r.journal, ...rendreAuGroupe(e, groupe, r.groupe)] }, 'nuit');
+      const avant = e.etat.gameTime;
+      const r = jouerDesGestes(e, [gesteDeDormir], { label: CAMP.titre });
+      if (e.etat.gameTime <= avant) return r.journal[r.journal.length - 1] ?? 'Le groupe n’a pas pu se reposer.';
+      const refus = suivreLesSejours(e, avant, e.etat.gameTime);
+      return franchir(e, { titre: CAMP.titre, lignes: [CAMP.reposer.recit, ...r.journal, ...(refus ? [refus] : []), ...releverLesMorts(e)] }, 'nuit');
     }
     return 'Action inconnue ici.';
   }
@@ -325,13 +347,16 @@ export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string
   if (refus) return refus;
   const a = ACTIONS_A_JET[id];
   const ep = epreuveTentable(h.c, a.epreuves)!;
-  const avant = h.c;
-  const r = jouerLEpreuve([h.c], ep, e.graine++);
-  h.c = r.groupe[0];
+  const avant = structuredClone(h.c);
+  const heure = e.etat.gameTime;
+  const r = jouerLEpreuveDans(e.session, h.c.id, ep);
+  const refusDeSejour = suivreLesSejours(e, heure, e.etat.gameTime);
+  const apres = e.heros(h.c.id)?.c ?? avant;
+  if (refusDeSejour) noter(e, refusDeSejour);
   if ('refus' in r) return { titre: s.titre, lignes: r.journal.includes(r.refus) ? r.journal : [...r.journal, r.refus] };
   const { competence, difficulte } = partiesDuTest(ep.flux);
   const nom = h.c.label;
-  const victimes = [marques(avant, h.c)].filter((v): v is Victime => !!v);
+  const victimes = [marques(avant, apres)].filter((v): v is Victime => !!v);
   const d = destinationCourante(e)!;
   const perte = !r.reussite && a.consequence?.type === 'bourse' ? Math.min(Math.floor(toBrass(gainDeLExpedition(e)) / PA_PER_CO), Math.round(a.consequence.part * d.or)) : 0;
   const or = r.reussite ? Math.round(s.gain.part * (d.or + tirer(e).int(0, d.or))) : perte ? -perte : 0;
@@ -342,26 +367,30 @@ export function agirDansLaSalle(e: Etat, action: ActionDeSalle, herosId?: string
     ...(or > 0 ? [`${s.gain.libelle} : ${or} CO.`] : or < 0 ? [`Perdu : ${-or} CO.`] : [])];
   const epreuve: EpreuveDuRecit = { testeur: r.testeur, nom, competence, difficulte, reussite: r.reussite, dr: r.dr, victimes, or, bourse: s.gain.libelle, dit };
   if (r.reussite || a.consequence?.type !== 'combat') return franchir(e, { titre: s.titre, lignes, epreuve });
-  salle.ennemis = [...a.consequence.adversaires];
-  delete salle.ouverte;
+  const adversaires = a.consequence.adversaires;
+  e.modifierContenu((c) => {
+    const courante = c.expedition!.salles[c.expedition!.index];
+    courante.ennemis = [...adversaires];
+    delete courante.ouverte;
+  });
   return { titre: s.titre, lignes, epreuve, combatAVenir: true };
 }
 
-/** Le groupe valide combat les `ennemis` (`jouerLeCombat`) : chacun revient tel que le noyau le laisse, les morts sont
- *  enterrés. Une impasse ou une défaite ramène le groupe au hameau : `fin` est alors le récit de la rencontre. */
-function combattre(e: Etat, ennemis: string[]): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
+/** Le groupe valide combat les `ennemis` (`combattreEnAuto`), la victoire lui octroyant son `butin` : chacun revient tel
+ *  que le noyau le laisse, les morts sont enterrés. Une impasse ou une défaite ramène le groupe au hameau : `fin` est
+ *  alors le récit de la rencontre. */
+function combattre(e: PartieDuRoguelite, ennemis: string[], victoire?: FlowDeScene): { issue: IssueDuCombat; lignes: string[]; fin?: RecitDeSalle } {
   const d = destinationCourante(e)!;
-  const groupe = herosDuGroupe(e);
-  const issue = jouerLeCombat(ordreDEntree(groupe.filter(valide)).map((h) => h.c), ennemis, e.graine++, d.lumiere);
-  remplacer(groupe, issue.groupe);
-  for (const h of groupe) if (issue.morts.includes(h.c.id)) h.c.dead = true;
+  composerLeGroupe(e, ordreDEntree(herosDuGroupe(e)).map((h) => h.c.id));
+  const heure = e.etat.gameTime;
+  const issue = combattreDansLaPartie(e.session, ennemis, d, victoire);
+  const refusDeSejour = suivreLesSejours(e, heure, e.etat.gameTime);
+  if (refusDeSejour) noter(e, refusDeSejour);
   if (issue.issue === 'impasse') {
     return { issue, lignes: [], fin: { titre: 'Retraite', combat: issue, fin: 'defaite', lignes: ['Le combat s’enlise ; le groupe décroche en bon ordre.', ...rentrer(e, false)] } };
   }
-  if (issue.issue === 'defaite') return { issue, lignes: [], fin: { titre: 'Déroute', combat: issue, fin: 'defaite', lignes: terminerEnDeroute(e, issue.destinDepense) } };
-  const morts = groupe.filter((h) => h.c.dead);
-  enterrer(e, morts);
-  return { issue, lignes: morts.map((h) => `${h.c.label} est tombé·e. Son corps est ramené au hameau.`) };
+  if (issue.issue === 'defaite') return { issue, lignes: [], fin: { titre: 'Déroute', combat: issue, fin: 'defaite', lignes: terminerEnDeroute(e, issue) } };
+  return { issue, lignes: releverLesMorts(e) };
 }
 
 /** Les salles à choix : le camp (`CAMP`) et celles de `EPREUVES`. */
@@ -370,109 +399,112 @@ const SALLES_A_CHOIX: ReadonlySet<TypeDeSalle> = new Set<TypeDeSalle>(['camp', .
 /** Entre dans la salle courante et la franchit, la journée de la précédente passée (`passerLaJournee`) ; une salle à
  *  choix s'ouvre et attend son action (`agirDansLaSalle`) : rend alors `null` ; celle dont l'épreuve a tourné au combat
  *  livre ce combat, sans butin. Chaque salle prend une journée. */
-export function avancer(e: Etat): RecitDeSalle | null {
-  passerLaJournee(e);
+export function avancer(e: PartieDuRoguelite): RecitDeSalle | null {
+  const refus = passerLaJournee(e);
+  if (refus) return { titre: 'Halte', lignes: [refus] };
   if (!herosDuGroupe(e).length) return { titre: destinationCourante(e)!.nom, lignes: rentrer(e, false), fin: 'defaite' };
   const x = e.expedition!;
   const d = destinationCourante(e)!;
   const salle = x.salles[x.index];
   if (SALLES_A_CHOIX.has(salle.type)) {
     if (!salle.ennemis.length) {
-      salle.ouverte = true;
+      e.modifierContenu((c) => { c.expedition!.salles[x.index].ouverte = true; });
       return null;
     }
     const c = combattre(e, salle.ennemis);
     return c.fin ?? franchir(e, { titre: EPREUVES[salle.type as SalleAJet].titre, lignes: c.lignes, combat: c.issue });
   }
   const rng = tirer(e);
-  const c = combattre(e, salle.ennemis);
-  if (c.fin) return c.fin;
   const { facteur, ecart } = BUTIN_DES_SALLES;
   const or = Math.round((d.or * facteur[salle.type as keyof typeof facteur] * rng.int(ecart.min, ecart.max)) / 100);
-  mouvoirLaBourseDuGroupe(e, enCouronnes(or), 1);
-  if (salle.type === 'elite') x.trophees += rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
+  const etapes: FlowDeScene[] = or ? [{ kind: 'effet', effet: { type: 'giveMoney', montant: enCouronnes(or) } }] : [];
+  const victoireDuBoss = salle.type === 'boss';
+  const trophees = victoireDuBoss ? TROPHEES.boss + (e.bossVaincus.includes(d.id) ? 0 : TROPHEES.premiereVictoire)
+    : salle.type === 'elite' && rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;
+  if (trophees) etapes.push({ kind: 'effet', effet: { type: 'ops', on: 'heros', ops: [{ op: 'giveTrapping', objet: { id: TROPHEE }, count: trophees }] } });
+  if (victoireDuBoss) etapes.push({ kind: 'effet', effet: { type: 'setFlag', flag: drapeauDuBoss(d.id) } });
+  const c = combattre(e, salle.ennemis, { kind: 'sequence', etapes });
+  if (c.fin) return c.fin;
   const lignes = [`Butin : ${or} CO · ${PX_PAR_SALLE[salle.type]} PX chacun.`, ...c.lignes];
   return franchir(e, { titre: salle.type === 'boss' ? 'Le cœur du mal' : salle.type === 'elite' ? 'Un adversaire redoutable' : 'Embuscade', lignes, combat: c.issue });
 }
 
 /** La salle courante est franchie : ses PX, la suivante ; le maître vaincu ramène le groupe au hameau. Sa journée passe
  *  quand le groupe repart (`passerLaJournee`), sauf celle que le camp a passée à dormir (`nuit`). */
-function franchir(e: Etat, recit: RecitDeSalle, journee: 'a-passer' | 'nuit' = 'a-passer'): RecitDeSalle {
+function franchir(e: PartieDuRoguelite, recit: RecitDeSalle, journee: 'a-passer' | 'nuit' = 'a-passer'): RecitDeSalle {
   const x = e.expedition!;
   const d = destinationCourante(e)!;
   const salle = x.salles[x.index];
   const px = PX_PAR_SALLE[salle.type];
-  x.px += px;
-  for (const h of herosDuGroupe(e)) h.c.xp = (h.c.xp ?? 0) + px;
-  salle.faite = true;
-  delete salle.ouverte;
-  x.index++;
-  if (journee === 'a-passer') x.jourAPasser = true;
+  if (px && herosDuGroupe(e).length) auComptoir(e, gainDePX(px), d.nom);
+  e.modifierContenu((c) => {
+    const exp = c.expedition!;
+    exp.px += px;
+    exp.salles[exp.index].faite = true;
+    delete exp.salles[exp.index].ouverte;
+    exp.index++;
+    if (journee === 'a-passer') exp.jourAPasser = MINUTES_PER_DAY;
+  });
   if (!herosDuGroupe(e).length) {
     recit.lignes.push(...rentrer(e, false));
     recit.fin = 'defaite';
     return recit;
   }
   if (salle.type === 'boss') {
-    x.trophees += TROPHEES.boss + (e.bossVaincus.includes(d.id) ? 0 : TROPHEES.premiereVictoire);
-    if (!e.bossVaincus.includes(d.id)) e.bossVaincus.push(d.id);
     recit.lignes.push(...rentrer(e, true));
     recit.fin = 'succes';
   }
   return recit;
 }
 
-/** La journée de la dernière salle franchie passe pour le groupe quand il repart vers la suivante ou rentre, après les
- *  gestes d'entre-salles : un jour du noyau sans nuit de repos (`gesteDUnJour`), que la chronique raconte. MyEdO/game#5121 */
-function passerLaJournee(e: Etat): void {
-  const x = e.expedition!;
-  if (!x.jourAPasser) return;
-  delete x.jourAPasser;
-  const groupe = herosDuGroupe(e);
-  if (!groupe.length) return;
-  const r = auHameau(groupe.map((h) => h.c), [gesteDUnJour], e.graine++, { label: destinationCourante(e)!.nom });
-  const lignes = [...r.journal, ...rendreAuGroupe(e, groupe, r.groupe)];
+/** La journée de la dernière salle franchie passe quand le groupe repart ou rentre. MyEdO/game#5121 */
+function passerLaJournee(e: PartieDuRoguelite): string | null {
+  const duree = e.expedition?.jourAPasser;
+  if (duree === undefined || !herosDuGroupe(e).length) return null;
+  const avant = e.etat.gameTime;
+  const { journal, refus } = passerLeTemps(e, duree);
+  const reste = Math.max(0, duree - (e.etat.gameTime - avant));
+  const lignes = [...journal, ...releverLesMorts(e)];
   if (lignes.length) noter(e, lignes.join(' '));
+  e.modifierContenu((c) => {
+    if (reste > 0 || refus) c.expedition!.jourAPasser = reste;
+    else delete c.expedition!.jourAPasser;
+  });
+  return refus;
 }
 
-/** Chaque héros du `groupe` revient tel que le noyau le `rendu` ; ceux qui n'ont pas survécu sont enterrés, et dits. */
-function rendreAuGroupe(e: Etat, groupe: readonly Heros[], rendu: readonly Combatant[]): string[] {
-  remplacer(groupe, rendu);
-  const morts = groupe.filter((h) => h.c.dead);
-  enterrer(e, morts);
-  return morts.map((h) => `${h.c.label} succombe.`);
+/** Les morts sont sortis de la compagnie par le noyau et sa succession. */
+function releverLesMorts(e: PartieDuRoguelite, annoncer = true): string[] {
+  const morts = e.roster.filter((h) => h.c.dead);
+  if (!morts.length) return [];
+  const ids = morts.map((h) => h.c.id);
+  const resultat = e.renvoyerLesHeros(ids, e.expedition ? 'groupe' : 'compagnie');
+  if (resultat.refus) return [resultat.refus];
+  e.modifierContenu((c) => { for (const id of ids) delete c.heros[id]; });
+  return annoncer ? morts.map((h) => `${h.c.label} succombe.`) : [];
 }
 
-/** Retire les `morts` de la compagnie. Leurs bourses vont par tête au reste du groupe de l'expédition, ou, hors
- *  expédition, au reste de la compagnie ; quand aucun héros du groupe ne survit, le gain de l'expédition
- *  (`gainDeLExpedition`) est perdu avec eux et le reste va à la compagnie. */
-function enterrer(e: Etat, morts: readonly Heros[]): void {
-  if (!morts.length) return;
-  const x = e.expedition;
-  const survivants = herosDuGroupe(e).filter((h) => !morts.includes(h));
-  const perdu = x && !survivants.length ? toBrass(gainDeLExpedition(e)) : 0;
-  const lieu = x ? destinationCourante(e)!.nom : undefined;
-  e.roster = e.roster.filter((h) => !morts.includes(h));
-  if (x) x.groupe = x.groupe.filter((id) => !morts.some((h) => h.c.id === id));
-  mouvoirLaBourse(e, survivants.length ? survivants : e.roster, fromBrass(toBrass(bourseDe(morts)) - perdu), 1, lieu);
-}
-
-/** Déroute : le butin est perdu. Chaque héros laissé pour mort brûle un point de Destin pour en réchapper ; sans
- *  Destin, il ne revient pas. Qui en a déjà brûlé un pendant la rencontre (« Meurs un autre jour ») ne paie pas deux
- *  fois. Les perdus enterrés (`enterrer`), le groupe rend le gain de l'expédition (`gainDeLExpedition`). LDB 17 l.31. */
-function terminerEnDeroute(e: Etat, destinDepense: Readonly<Record<string, number>>): string[] {
+/** Déroute : le butin est perdu. Chaque héros encore en vie fait face à la mort (op `kill`), sauf celui que le Destin a
+ *  déjà mis hors de la rencontre (sortie `destin`) ; les perdus enterrés (`enterrer`), le groupe rend le gain de
+ *  l'expédition (`gainDeLExpedition`). LDB 17 l.31-33 */
+function terminerEnDeroute(e: PartieDuRoguelite, issue: Pick<IssueDuCombat, 'destinDepense' | 'sorties'>): string[] {
   const lignes = ['Le groupe est submergé. Le butin de l’expédition est perdu.'];
-  const perdus: Heros[] = [];
-  for (const h of herosDuGroupe(e)) {
-    if (h.c.dead) { lignes.push(`${h.c.label} ne revient pas.`); perdus.push(h); continue; }
-    if ((destinDepense[h.c.id] ?? 0) > 0) { lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −1, reste ${h.c.fate}).`); continue; }
-    if ((h.c.fate ?? 0) <= 0) { lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`); perdus.push(h); continue; }
-    h.c.fate = (h.c.fate ?? 0) - 1;
-    lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −1, reste ${h.c.fate}).`);
+  const groupe = herosDuGroupe(e);
+  const tombes = groupe.filter((h) => h.c.dead);
+  const sauves = groupe.filter((h) => !h.c.dead && issue.sorties[h.c.id] === 'destin');
+  const laisses = groupe.filter((h) => !tombes.includes(h) && !sauves.includes(h));
+  const label = destinationCourante(e)!.nom;
+  for (const h of laisses) auComptoir(e, opsSurLeGroupe([{ op: 'kill' }], h.c.id), label);
+  for (const h of groupe) {
+    const brule = (issue.destinDepense[h.c.id] ?? 0) + (laisses.includes(h) ? 1 : 0);
+    if (tombes.includes(h)) lignes.push(`${h.c.label} ne revient pas.`);
+    else if (sauves.includes(h)) lignes.push(`${h.c.label} a échappé à la mort pendant le combat (Destin −${brule}, reste ${h.c.fate}).`);
+    else if (e.heros(h.c.id)?.c.dead) lignes.push(`${h.c.label}, sans plus de Destin, ne revient pas.`);
+    else lignes.push(`${h.c.label} échappe de peu à la mort et rampe jusqu’au hameau (Destin −${brule}, reste ${h.c.fate}).`);
   }
-  enterrer(e, perdus);
+  if (tropheesDeLExpedition(e)) auComptoir(e, paiementEnTrophees(tropheesDeLExpedition(e), TROPHEE, 'groupe'), label);
   mouvoirLaBourseDuGroupe(e, gainDeLExpedition(e), -1);
-  e.expedition!.trophees = 0;
+  lignes.push(...releverLesMorts(e, false));
   lignes.push(...rentrer(e, false));
   return lignes;
 }
@@ -480,88 +512,68 @@ function terminerEnDeroute(e: Etat, destinDepense: Readonly<Record<string, numbe
 /** Retour au hameau, le butin en poche. Chaque salle franchie a pris un jour, que les héros en séjour ont passé à se
  *  reposer ; ceux qui rentrent portent leurs blessures. Rentrer sans avoir franchi une salle ne fait passer aucun
  *  jour. */
-export function rentrer(e: Etat, reussie: boolean): string[] {
-  passerLaJournee(e);
+export function rentrer(e: PartieDuRoguelite, reussie: boolean): string[] {
+  const refus = passerLaJournee(e);
+  if (refus) return [refus];
   const x = e.expedition!;
   const d = destinationCourante(e)!;
   const gain = gainDeLExpedition(e);
-  e.trophees += x.trophees;
-  for (const h of herosDuGroupe(e)) { h.expeditions++; if (reussie) h.victoires++; }
-  ramasserLesMunitions(e);
+  const trophees = tropheesDeLExpedition(e);
+  const groupe = herosDuGroupe(e);
+  for (const h of groupe) e.modifierLeSuivi(h.c.id, (suivi) => { suivi.expeditions++; if (reussie) suivi.victoires++; });
   const jours = x.index;
-  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${x.trophees ? `, ${x.trophees} trophée${x.trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
+  const lignes = [`Retour à Grisefosse${jours ? ` après ${jours} jour${jours > 1 ? 's' : ''}` : ', sans avoir franchi une salle'} : ${formatMoney(gain)}${trophees ? `, ${trophees} trophée${trophees > 1 ? 's' : ''}` : ''}${x.px ? ` ; ${x.px} PX chacun` : ''}.`];
   noter(e, `${d.nom} : ${reussie ? 'expédition réussie' : toBrass(gain) ? 'retour prudent' : 'déroute'}. ${lignes[0]}`);
-  const partis = new Set(x.groupe);
-  const sortie: Applique = { lignes: [], faits: [] };
+  const sortie: Applique = [];
   for (const h of herosDuGroupe(e)) purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
-  lignes.push(...sortie.lignes.map((l) => redigerLEntree(l)));
-  e.expedition = null;
-  if (jours) passerDesJours(e, jours, partis);
+  lignes.push(...sortie.flatMap((l) => redigerLEntree(l) ?? []));
+  e.modifierContenu((c) => { c.expedition = null; });
+  agirAuHameau(e.session, [], HAMEAU);
+  const refusDesMunitions = ramasserLesMunitions(e, groupe.map((h) => h.c.id), x.munitions);
+  if (refusDesMunitions) lignes.push(refusDesMunitions);
+  const refusDuRetour = installerLesResidents(e);
+  if (refusDuRetour) lignes.push(refusDuRetour);
+  if (jours) renouvelerLesCandidats(e);
   voir(e, 'retour');
   return lignes;
 }
 
 /** Quand personne n'est plus en état de partir (hors de combat, ou sous la moitié de ses Blessures), la compagnie
  *  attend une semaine : ceux en séjour s'y reposent. */
-export const compagnieEpuisee = (e: Etat): boolean => e.roster.length > 0 && !e.roster.some((h) => disponible(h) && h.c.wounds.current * 2 >= h.c.wounds.max);
-export function attendreUneSemaine(e: Etat): string | null {
+export const compagnieEpuisee = (e: PartieDuRoguelite): boolean => e.roster.length > 0 && !e.roster.some((h) => disponible(h) && h.c.wounds.current * 2 >= h.c.wounds.max);
+export function attendreUneSemaine(e: PartieDuRoguelite): string | null {
+  if (e.expedition) return 'La compagnie est en expédition.';
   if (!compagnieEpuisee(e)) return 'Il reste des héros en état de partir.';
+  const refusDInstallation = installerLesResidents(e);
+  if (refusDInstallation) return refusDInstallation;
   noter(e, 'Personne n’est en état de partir : la compagnie attend une semaine.');
-  passerDesJours(e, SEMAINE_DE_REPOS, new Set());
+  const { journal, refus } = passerLeTemps(e, SEMAINE_DE_REPOS * MINUTES_PER_DAY);
+  const lignes = [...journal, ...releverLesMorts(e)];
+  if (lignes.length) noter(e, lignes.join(' '));
+  if (refus) return refus;
+  renouvelerLesCandidats(e);
   return null;
 }
 
 /** Les États qui survivent à la rencontre une fois le héros ramené au hameau ; les autres retombent avec elle, sauf verrou qui tient (LDB 18 l.15). */
 const DURABLES = new Set(['extenue', 'inconscient']);
 
-/** La source des offres de la chambre de l'Auberge relais. LDB 66 l.12-16 */
-const SOURCE_DE_LA_CHAMBRE = { book: 'livre-de-base', page: 302 };
-/** Où dort le héros en séjour `ou` : la chambre de l'Auberge relais à la qualité du palier (`qualiteDeLaChambre`), sa
- *  chambre et son repas à prix nul, la semaine payée en or du hameau par `prendreUneChambre` (valeur d'adaptation,
- *  MyEdO/game#5121) ; ou l'hospice, où les sœurs nourrissent leurs patients (valeur d'adaptation, MyEdO/game#5121) et
- *  où une sœur de Shallya à Guérison `GUERISON_DE_L_HOSPICE` veille les malades. LDB 66 l.5 ; LDB 09 l.265 */
-function placeDuSejour(e: Etat, ou: LieuDeSejour): Place {
-  if (ou === 'relais') {
-    return {
-      label: LIEUX_DE_SEJOUR.relais.nom,
-      rest: {
-        auberge: true, quality: qualiteDeLaChambre(e),
-        offres: [{ id: 'chambre', prix: { brass: 0 }, source: SOURCE_DE_LA_CHAMBRE }, { id: 'repas', prix: { brass: 0 }, source: SOURCE_DE_LA_CHAMBRE }],
-      },
-    };
+/** Joue les journées par l'horloge du noyau, avec une halte à l'aube tant qu'un membre séjourne. MyEdO/game#5121 */
+function passerLeTemps(e: PartieDuRoguelite, minutes: number): { journal: string[]; refus: string | null } {
+  const journal: string[] = [];
+  const debut = e.etat.gameTime;
+  const fin = debut + minutes;
+  let refus = suivreLesSejours(e, debut, debut);
+  for (let avant = debut; !refus && avant < fin; avant = e.etat.gameTime) {
+    const sejourEnCours = Object.values(e.contenu.heros).some((h) => h.sejour?.ou === 'temple');
+    const borne = Math.min(fin, avant + MINUTES_PER_DAY, sejourEnCours ? aubeApresNuits(avant, 1) : fin);
+    const r = jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, borne - avant)]);
+    journal.push(...r.journal);
+    const apres = e.etat.gameTime;
+    if (apres <= avant) return { journal, refus: r.journal[r.journal.length - 1] ?? 'Le temps n’a pas avancé.' };
+    refus = suivreLesSejours(e, avant, apres);
   }
-  return {
-    label: LIEUX_DE_SEJOUR.temple.nom, rest: { maison: true },
-    entites: [{
-      kind: 'personnage', id: 'soeur-de-shallya', pos: { x: 4, y: 4 }, veilleLesMalades: true,
-      statblock: { type: 'statblock', label: 'Sœur de Shallya', char: {}, skills: [{ id: 'guerison', value: GUERISON_DE_L_HOSPICE }] },
-    }],
-  };
+  return { journal, refus };
 }
 
-/** `jours` journées passent : chez les héros restés au hameau (hors `absents`), les États de la rencontre retombent
- *  (verrou qui tient excepté, LDB 18 l.15). Le héros en séjour dort chaque nuit du noyau qui reste à son séjour
- *  (`gesteDeDormir`) à sa place (`placeDuSejour`) ; ses autres jours, il les passe au village (`JOURNEE_AU_VILLAGE`).
- *  De nouveaux voyageurs arrivent. */
-function passerDesJours(e: Etat, jours: number, absents: Set<string>): void {
-  e.jour += jours;
-  for (const h of [...e.roster]) {
-    if (absents.has(h.c.id)) continue;
-    const sortie: Applique = { lignes: [], faits: [] };
-    purgerEtats(h.c, (c) => !DURABLES.has(c.id) && !isConditionLocked(c, h.c), sortie);
-    if (sortie.lignes.length) noter(e, sortie.lignes.map((l) => redigerLEntree(l)).join(' '));
-    const nuits = Math.min(jours, h.sejour?.reste ?? 0);
-    const lignes: string[] = [];
-    const auNoyauAu = (gestes: Geste[], place: Place) => { if (gestes.length) lignes.push(...auNoyauSur(e, [h], gestes, place).journal); };
-    if (h.sejour) auNoyauAu(Array.from({ length: nuits }, () => gesteDeDormir), placeDuSejour(e, h.sejour.ou));
-    auNoyauAu(Array.from({ length: jours - nuits }, () => JOURNEE_AU_VILLAGE).flat(), VILLAGE);
-    if (lignes.length) noter(e, lignes.join(' '));
-    if (h.c.dead) { noter(e, `${h.c.label} succombe.`); enterrer(e, [h]); continue; }
-    if (!h.sejour) continue;
-    h.sejour.reste -= jours;
-    if (h.sejour.reste <= 0) delete h.sejour;
-  }
-  renouvelerLesCandidats(e);
-}
-
-export const victoireFinale = (e: Etat): boolean => e.bossVaincus.includes('autel');
+export const victoireFinale = (e: PartieDuRoguelite): boolean => e.bossVaincus.includes('autel');

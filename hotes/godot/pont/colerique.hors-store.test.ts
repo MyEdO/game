@@ -9,6 +9,7 @@ import { combattantEnVue } from '../../../src/noyau/visionDuGroupe';
 import { lancementDuScenario } from '../../../src/scenes/test-scenarios/_shared';
 import { testScenarios } from '../../../src/scenes/test-scenarios';
 import { ecrireLaSauvegarde } from '../../../src/hote/sauvegardes';
+import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import { clicDuCombattant } from './pont';
 import { suiteDe, table } from './pont.testkit';
 
@@ -17,7 +18,7 @@ const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},$
 it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle, puis le champ peut encore viser à l’aveugle', () => {
   const { avant, horsFenetre, pendant, pendantCibleVisible, idCache, caseCachee, caseVue, idVisible, positionVisible, nomVu } = surUnBancHorsTest((banc) => {
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     const jeu = banc.getState;
     jeu().fenetreValider('debutDuRound');
     banc.abandonner();
@@ -64,8 +65,8 @@ it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle,
 
   const { appel, stockage } = table();
   const vueDeLaSauvegarde = (save: SaveGame) => {
-    expect(ecrireLaSauvegarde(stockage, 1, save)).toBe(true);
-    const { vue } = suiteDe(appel('charger', { charger: 1, graine: 1 }));
+    expect(ecrireLaSauvegarde(stockage, contenuDeTest, 1, save)).toBe(true);
+    const { vue } = suiteDe(appel('charger', { charger: 1 }));
     expect(appel('quitter')).toMatchObject({ ok: true });
     return vue;
   };

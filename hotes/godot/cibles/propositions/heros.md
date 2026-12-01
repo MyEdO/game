@@ -50,7 +50,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 ## creation-caracteristiques (3/10)
 - `creation-caracteristiques` : la méthode en trois plaques avec leur gain (`geste('methode', m)` : « Garder les
   jets +50 PX », « Réassigner les jets +25 PX », « Répartir 100 points » ; LDB 05 l.337-341), « Relancer les dix
-  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 05 l.460) et les points
+  2d10 » (`relancerLesCaracteristiques`, sans PX), les cinq Augmentations de carrière (LDB 05 l.459) et les points
   de Destin et de Résilience en clous réglés par − et + (`geste('compteur', c, v)`) ; au centre le profil, le dé au-dessus
   de chaque valeur, et la page de la Caractéristique pressée. Vue : `src/noyau/creation/vueDeLaCreation.ts:222-244`.
 - État `reassigner` : sous la Caractéristique pressée, les dix jets en sceaux avec celle qui porte chacun ; en
@@ -123,11 +123,11 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
 - Changement voulu de l'image : le panneau de droite porte les onglets « Talents | Sorts » à la place du ruban « Talents ».
 - État `creneaux` (`progression-depense-d-experience-creneaux`) : niveau 2, l'emplacement « (Au choix) » pressé déplie
   ses spécialisations en pastilles ; la retenue en laiton ; « Désigner » la retient sans rien acheter
-  (`designerLeCreneau(heroId, slotKey, option)`), la plaque de prix l'achète (LDB 09 l.38 ;
+  (`designerLeCreneau(membreId, slotKey, option)`), la plaque de prix l'achète (LDB 09 l.38 ;
   `src/noyau/monde/advancement.ts:196-249`).
-- État `sorts` (`-sorts`) : onglet « Sorts » ; un Sort à apprendre montre son prix (`acheterLeSort(heroId, spellId)` :
+- État `sorts` (`-sorts`) : onglet « Sorts » ; un Sort à apprendre montre son prix (`acheterLeSort(membreId, spellId)` :
   mineure 50 PX par tranche de Bonus de FM, Arcanes 100 PX par tranche de Bonus d'Int, LDB 10 l.680-696, l.714-722 ;
-  `src/engine/grimoire.ts:176-193`) ; un Sort connu offre son composant (`acheterLaComposante(heroId, spellId)`, payé de
+  `src/engine/grimoire.ts:176-193`) ; un Sort connu offre son composant (`acheterLaComposante(membreId, spellId)`, payé de
   la bourse du héros, NI en pistoles d'argent, LDB 46 l.107-113).
 - À valider (#4585) : la rangée des valeurs d'arrivée de « Autre carrière » garde sa hauteur, vide sans elles ; les
   Compétences à augmenter défilent sous leur tête ; le pied de l'identité qui progresse prend toute sa place ; les
@@ -144,7 +144,7 @@ rangées 2 et 3 ; `corps` (352) et `pied` (53), la liste et son compte. Une plac
   requise) » (texte du noyau, `src/engine/advancement.ts:230-253`).
 - État `saut` (`progression-changement-de-carriere-saut`) : règle optionnelle `progression-saut-de-niveau` active
   (`src/data/reglesOptionnelles.json:818` ; LDB 07 l.140, l.148) : toute station se presse, la page est celle du
-  niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(heroId, newCareer, newLevel)`).
+  niveau visé, « Autre carrière » offre le choix du niveau d'arrivée (`changerDeCarriere(membreId, newCareer, newLevel)`).
 - À valider : seules les carrières du Livre de base listées ; la restriction des Sorciers (LDB 07 l.148) n'est pas
   vérifiée par le noyau, donc pas dessinée ; plaque de confirmation de la colonne Carrière non dessinée.
 
@@ -158,8 +158,8 @@ cartouche de la ligne pressée. Les gestes sont ceux de `src/noyau/gestesDeLObje
   dossier, les réserves sous un filet à hauteur fixe : celles du héros en jetons de la primitive `reserves` (pictogramme et
   disque, nom au survol, comme la fenêtre du bas), les compteurs d'un dossier nommés en toutes lettres.
 - `fiche-possessions` (état `arme`) : la rangée des sets d'armes, celui en main cerné ; « + » crée un set
-  (`creerLaPanoplie(heroId)`), une main pressée se garnit (`garnirLaPanoplie(heroId, loadoutId, slot, uid)`), la croix
-  le supprime (`supprimerLaPanoplie(heroId, loadoutId)`), presser un set le prend (`prendreLaPanoplie`). Refus au
+  (`creerLaPanoplie(membreId)`), une main pressée se garnit (`garnirLaPanoplie(membreId, loadoutId, slot, uid)`), la croix
+  le supprime (`supprimerLaPanoplie(membreId, loadoutId)`), presser un set le prend (`prendreLaPanoplie`). Refus au
   survol : « Arme à deux mains — pas de seconde main. » (texte du noyau), « Dernière panoplie — un héros en garde
   toujours une. » (`src/noyau/partyFlow.ts:264-309` ; LDB 14 l.138). Listes « Porté », « En vrac et rangé ».
 - `fiche-possessions-composant` : un composant « À lier » ouvre les Sorts connus ; en presser un le lie

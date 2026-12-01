@@ -62,7 +62,7 @@ import { effectiveTalents, talentPassiveMods } from './talentEffects';
 import { casterTalents, ritualReduction, canCastFromGrimoire, GRIMOIRE_NI_MODS, type RitualReduced } from './grimoire';
 import { traceLineOf } from './traceLine';
 import { spellOps, type Flow } from './flowCore';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type EntreeLigne } from './journal';
 
 type TestMatch = NonNullable<EntreeDuDataset<'talents'>['test']>['matches'][number];
 
@@ -102,7 +102,7 @@ export function hasTalent(c: Combatant, talentId: string, cat: Catalogue = catal
 }
 
 /** Test de la famille Incantation : sa Compétence, et si la Caractéristique d'incantation que porte un Trait du
- *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.775 */
+ *  lanceur la remplace (`TraitCapabilities.castingChar`). ADE II 2 l.771 */
 export interface TestDIncantation {
   skill: RefDesignee;
   caracDuLanceur?: true;
@@ -269,7 +269,7 @@ export function prayerTalentMissing(c: Combatant, spell: SpellLike, cat: Catalog
  * Caractéristique d'un Test d'incantation — POINT UNIQUE, lu par la valeur du Test (`castingValue`)
  * comme par le plafond de Soutien (LDB 12 l.198). Carac d'instance (data-driven, `skills.ts`) sinon
  * celle de `skills.json`. Surcharge par un Trait du lanceur quand le Test la déclare (`caracDuLanceur`) :
- * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.775
+ * capacité `castingChar` du Trait, aucun sniff d'espèce. ADE II 2 l.771
  */
 export function castingCharKey(c: Combatant, test: TestDIncantation, cat: Catalogue = catalogueDuProcessus()): CharKey {
   const duTrait = test.caracDuLanceur ? (c.traits ?? []).map((t) => entreeDe('traits', t.id, cat)?.capabilities?.castingChar).find((k) => k !== undefined) : undefined;
@@ -306,25 +306,12 @@ export function focalisationValue(c: Combatant, skill: { id: 'focalisation'; spe
   return castingBaseValue(c, { skill }, cat) + castPenaltyMod(c, skill.id, cat);
 }
 
-/**
- * « Repousser les Vents » (LDB 46 l.150) : −1 DR aux Tests d'Incantation et de
- * Focalisation par PA (net) sur la Localisation la mieux protégée par une ARMURE
- * PORTÉE (les PA naturels d'une mutation ne sont pas une armure). Exemptions
- * (LDB 46 l.150-152, inconditionnelles) : Magie des Arcanes (Métal) ignore les armures
- * métalliques, (Bêtes) ignore les armures de cuir. Troisième exemption, GATÉE par
- * `magie-vdm-incantation` (VDM 02 l.5, VDM 02 l.169) : le Sorcier du Chaos (Talent
- * Magie du Chaos, `castingKindOf(...) === 'chaos'`) ignore les armures du Chaos.
- */
+/** LDB 46 l.150-152 ; VDM 02 l.5 ; VDM 02 l.169 ; #1463 */
 export function armourCastDRPenalty(
   c: Combatant,
   items: readonly GabaritDObjet[] = c.items ?? [],
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  // Domaine d'Arcane par ID STABLE (`arcaneDomainIdOf`) + matière TYPÉE de la source (Groupe de la pièce,
-  // `matiere` du Trait) — aucune devinette par regex. Métal ignore le métal, Bête le cuir (LDB 46 l.150-152,
-  // inconditionnel). Sorcier du Chaos ignore le Chaos (VDM 02 l.169) — GATÉ par `magie-vdm-incantation`
-  // (VDM 02 l.5) : prédicat = PRÉSENCE du Talent Magie du Chaos (`castingKindOf === 'chaos'`), pas sa
-  // spécialisation (`chaosDomainOf` renverrait undefined pour un porteur non spécialisé).
   const domId = arcaneDomainIdOf(c, cat);
   const ignorees = new Set<MatiereDArmure>([
     ...(domId === 'metal' ? ['metal' as const] : []),
@@ -335,10 +322,9 @@ export function armourCastDRPenalty(
   const pieces = wornArmourPoints(items, (i) => {
     const groupe = entreeDe('weaponGroups', i.subType, cat);
     return groupe?.kind === 'armour' && exemptee(groupe.material);
-  });
-  // LDB 46 l.150 ; VDM 02 l.169 ; #1463
+  }, cat);
   return Math.max(0, ...LOCALISATIONS_DE_COUP.map((loc) => {
-    const trait = sourceDuTraitA(c, loc);
+    const trait = sourceDuTraitA(c, loc, cat);
     return pieces[loc] + (trait?.portee && !exemptee(trait.matiere) ? trait.pa : 0);
   }));
 }
@@ -668,7 +654,7 @@ export interface CastResult {
    *  lancement (`LDB 10 l.1026`) — posé par le site qui connaît la zone (state), lu par
    *  `spellDRModFor`/`evaluateMissile`. Absent = la cible est sa propre zone. */
   zoneSpellDRMod?: number;
-  log: EntreeDuJournal;
+  log: EntreeLigne;
 }
 
 /**
@@ -1000,7 +986,7 @@ export interface CounterspellOutcome {
   counter: TestResult;
   /** « le Sort utilise le DR du Test opposé » : DR NET (signé) du lanceur si non dissipé. */
   casterNetSL: number;
-  log: EntreeDuJournal;
+  log: EntreeLigne;
 }
 
 /** L'exclusion des Prières (Bénédictions/Miracles) est une INFÉRENCE maison du mot « Sort » de
@@ -1138,8 +1124,8 @@ export function resolveMagicMissile(
 
 /** Part du DR d'Incantation ajoutée aux Dégâts d'un Projectile magique (LDB 46 l.101) — sous
  *  `VDM 02 l.68` : « Pour calculer les Dégâts, ajoutez le Bonus de Force Mentale du lanceur aux
- *  Dégâts du Sort. » Le DR retiré peut être regagné en Dégâts par la Surincantation (`VDM 02
- *  l.198`, `missileOvercastDamageBonus`). Point de lecture UNIQUE du delta (option
+ *  Dégâts du Sort. » Le DR retiré peut être regagné en Dégâts par la Surincantation
+ *  (`VDM 02 l.198`, `missileOvercastDamageBonus`). Point de lecture UNIQUE du delta (option
  *  `magie-vdm-incantation`). */
 export function missileDamageSL(sl: number, overcastDamageSteps = 0, source: OvercastSource = 'arcane', cat: Catalogue = catalogueDuProcessus()): number {
   return regle('magie-vdm-incantation', cat) === true
@@ -1288,7 +1274,7 @@ export interface FocusResult {
    *  absent/0 si aucun doublement (aucun objet, ou réserve épuisée). Écriture de la réserve
    *  (`consumeMalepierre`) déférée au site de résolution (state layer). */
   malepierreConsumed?: number;
-  log: EntreeDuJournal;
+  log: EntreeLigne;
 }
 
 /** DR qu'un jet de Focalisation DÉJÀ obtenu ajoute à la Focalisation de `caster` : source unique de

@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { idsDeTest } from '../../../src/noyau/moteur.testkit';
 import type { Scene } from '../../../src/noyau/monde/scene';
 import { scenario } from './ecuries-clayonnage';
 import { scenario as diligence } from './diligence';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
 
-const diligenceConstruit = diligence.construire(idsDeTest);
-const scenarioConstruit = scenario.construire(idsDeTest);
+const CAT = catalogueDuBanc();
+
+const diligenceConstruit = diligence.construire(idsDeTest, CAT);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * Le SCÉNARIO de recette, lui, ne se mesure que sur ce qu'il promet au menu : il arme son tireur, et
@@ -14,7 +17,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
  */
 describe('scénario de recette « écuries » — armement du tireur et non-contamination', () => {
   it('arme le tireur du groupe d’une arme à DISTANCE (l’arc en main, pas la fronde rangée)', () => {
-    const tireur = scenario.construire(idsDeTest).party[0];
+    const tireur = scenario.construire(idsDeTest, CAT).party[0];
     expect(tireur.weapons.some((w) => w.type === 'distance')).toBe(true);
   });
 

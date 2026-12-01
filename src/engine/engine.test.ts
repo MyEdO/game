@@ -349,6 +349,7 @@ import {
 } from './magic';
 import { rollMiscast } from './miscast';
 import { deFixe, desDuTest } from './dice.testkit';
+import { texteDe } from './journal.testkit';
 
 describe('Tests & DR', () => {
   it('réussite si jet ≤ cible, DR = différence des dizaines', () => {
@@ -783,7 +784,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     const c = caster({ intelligence: 95 }); // aucune compétence Langue
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
     expect(res.cast).toBe(false);
-    expect(res.log.texte).toContain('ne maîtrise pas');
+    expect(texteDe(res.log)).toContain('ne maîtrise pas');
   });
   it('Talents liés au Test (LDB 10 l.19) : +1 DR par acquisition sur Test d’incantation RÉUSSI (Diction instinctive)', () => {
     const skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence' as const, advances: 10 }];
@@ -854,7 +855,7 @@ describe('Magie — compétences Avancées (gating)', () => {
     c.traits = [{ id: 'lanceur-de-sorts', arg: 'Sorcellerie' }];
     expect(knowsCastingSkill(c, { id: 'langue', spec: 'magick' })).toBe(true);
     const res = resolveCasting(c, FLECHETTE, makeRNG(1));
-    expect(res.log.texte).not.toContain('ne maîtrise pas'); // le Test se fait sur Int seule
+    expect(texteDe(res.log)).not.toContain('ne maîtrise pas'); // le Test se fait sur Int seule
   });
 });
 
@@ -864,7 +865,7 @@ describe('Magie — Incantations Imparfaites & Colère des dieux', () => {
       for (let seed = 0; seed < 30; seed++) {
         const r = rollMiscast(sev, makeRNG(seed), 0, undefined, undefined, catalogueDuProcessus());
         expect(r.label.length).toBeGreaterThan(0);
-        expect(r.log.texte).toContain(sev === 'colere' ? 'Colère des dieux' : 'Incantation Imparfaite');
+        expect(texteDe(r.log)).toContain(sev === 'colere' ? 'Colère des dieux' : 'Incantation Imparfaite');
       }
     }
   });

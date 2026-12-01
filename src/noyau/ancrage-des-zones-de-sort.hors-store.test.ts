@@ -14,6 +14,8 @@ import { emptyScene } from './monde/scene';
 import { spawnEnemy } from './monde/spawn';
 import { zoneCovers } from './monde/zones';
 import type { Pt } from './monde/path';
+import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 const foret = findSpellById('foret-d-epines')!;
 const feu = findSpellById('grands-feux-d-u-zhul')!;
@@ -68,7 +70,7 @@ function ouvrir(sort: Pick<EntreeVivante<SpellData>, 'id'>, { dissipation = fals
     combatants, order, baseOrder: order, turn: 0, round: 1, action: null, selectedSpellId: null,
     reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null, zones: [],
   };
-  const banc = ouvrirLeBanc({ desFixes: true, reglesMaison: { 'magie-vdm-incantation': false } });
+  const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ 'magie-vdm-incantation': false }) });
   const jeu = banc.getState;
   banc.setState({ mode: 'battle', scene, battle, party: [lanceur, allie] });
   if (dissipation) banc.setState({ net: { ...jeu().net, gmSeat: 0 } });
@@ -186,7 +188,7 @@ describe('ancrage des zones persistantes (LDB 47 l.28 ; LDB 48 l.252, l.389, l.7
 
     expect(jeu().pendingCast).toBeNull();
     expect(jeu().battle).toBeNull();
-    expect(jeu().journal.map((e) => e.texte)).toContain(t('cf.zonePersiste', { spell: point.label }));
+    expect(jeu().journal.map((e) => texteDe(e))).toContain(t('cf.zonePersiste', { spell: point.label }));
   });
 
   it('un jet d’Incantation raté clôt le lancement sans rendre de pose', () => {

@@ -18,6 +18,7 @@ import { hasCondition } from '../engine/conditions';
 import { devisDeCloture } from './verdictsDInterlude';
 import { refusDeLaValidationNommee } from './validationDeFenetre';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -97,7 +98,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual([refusAuSiegeDuMonde(banc.getState())]);
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual([refusAuSiegeDuMonde(banc.getState())]);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 
@@ -109,7 +110,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
     const avant = JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime]);
     const journal = banc.getState().journal.length;
     banc.actions.fenetreValider('interlude');
-    expect(banc.getState().journal.map((e) => e.texte).slice(journal)).toEqual(['L’interlude ne se clôt pas tant que les Événements de la période ne sont pas tirés.']);
+    expect(banc.getState().journal.map((e) => texteDe(e)).slice(journal)).toEqual(['L’interlude ne se clôt pas tant que les Événements de la période ne sont pas tirés.']);
     expect(JSON.stringify([banc.getState().interlude, banc.getState().party, banc.getState().gameTime])).toBe(avant);
   });
 

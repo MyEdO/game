@@ -2,16 +2,22 @@
 // vs NARRATIF (doctrine `user-doctrine-campagne-json-portable-frontiere-reference-narratif`) : le narratif
 // d'un paquet de campagne (`state.campaignNarratif`, posé par `chargerLeProjet` ; ou celui du projet ÉDITÉ) est
 // lu ICI par id STABLE, jamais copié dans `src/data` global. Les résolveurs d'indice/preset/document
-// n'existent QUE dans la couche ; seul `objetDuNarratif` chaîne campagne-d'abord puis règle globale
+// n'existent QUE dans la couche ; seul `objetDuNarratif` chaîne campagne-d'abord puis catalogue reçu
 // (`trappingDesObjetsPuisDuCatalogue`). Aucune lecture du store : l'appelant passe son narratif.
 import { memoByRef } from './sceneMemo';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
-import type { TrappingResolver } from '../../engine/items';
+import type { TrappingResolver } from '../../data/schemas/trappings.types';
 import type { DocumentNarratif, Indice, NarratifBlock, PresetPnj, ProfilDePreset } from '../../data/schemas/defs-scenes/narratif';
 import { REGISTRES_NARRATIFS, type CleDeRegistreNarratif } from '../../data/schemas/defs-scenes/registres-narratifs';
-import { findCreatureById, findTrappingById, trappingDesObjetsPuisDuCatalogue, trappingsInstanciables, type CreatureData } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { trappingDesObjetsPuisDuCatalogue } from '../../data/schemas/catalogue/objets';
+import { trappingsInstanciables } from '../../data/schemas/catalogue/trappingsInstanciables';
 import { dansLaSousListe } from '../../data/schemas/grammaire/ref';
 import { INSTANCIABLE_PAR_ID } from '../../data/schemas/grammaire/sousListes';
+import { memoParIdentiteEtDeps } from '../../lib/memoParIdentite';
+
+type CreatureData = EntreeDuDataset<'creatures'>;
 
 /** Le narratif résolu : celui de la partie (`campaignNarratif`, `null` hors campagne) ou celui du projet édité. */
 type Narratif = NarratifBlock | null | undefined;
@@ -42,15 +48,18 @@ export const indiceDuNarratif = (n: Narratif) => (id: string): Indice | undefine
 /** Le résolveur de document remis au joueur (#679) d'un narratif donné. */
 export const documentDuNarratif = (n: Narratif) => (id: string): DocumentNarratif | undefined => tablesDuNarratif(n).documents.get(id);
 
-/** Le résolveur de Possession d'un narratif donné, campagne-D'ABORD (`narratif.objets`) puis règle globale
- *  (`trappingDesObjetsPuisDuCatalogue`). Les ids narratifs ne collisionnent jamais avec le global (garde
- *  `narratifSchema`, #765) → chaîne déterministe. */
-const objetsDuNarratifConnu = memoByRef<NarratifBlock, TrappingResolver>((n) => (id) => trappingDesObjetsPuisDuCatalogue(tablesDuNarratif(n).objets, id));
-export const objetDuNarratif = (n: Narratif): TrappingResolver => n ? objetsDuNarratifConnu(n) : findTrappingById;
+const memoDuResolveurDObjets = memoParIdentiteEtDeps<TablesDuNarratif['objets'], TrappingResolver>();
+
+/** #767 ; #2817 */
+export function objetDuNarratif(n: Narratif, cat?: Catalogue): TrappingResolver {
+  const objets = tablesDuNarratif(n).objets;
+  const lire = cat ?? catalogueDuProcessus;
+  return memoDuResolveurDObjets(objets, [lire], () => (id) => trappingDesObjetsPuisDuCatalogue(objets, id, lire));
+}
 
 /** Les objets qu'une fiche d'auteur peut matérialiser pendant l'édition ou sa validation. #4257 */
-export function objetInstanciableDuNarratif(narratif: Narratif): TrappingResolver {
-  const resoudre = objetDuNarratif(narratif);
+export function objetInstanciableDuNarratif(narratif: Narratif, cat?: Catalogue): TrappingResolver {
+  const resoudre = objetDuNarratif(narratif, cat);
   return (id) => {
     const objet = resoudre(id);
     return objet && dansLaSousListe(INSTANCIABLE_PAR_ID, objet) ? objet : undefined;
@@ -58,14 +67,14 @@ export function objetInstanciableDuNarratif(narratif: Narratif): TrappingResolve
 }
 
 /** #4257 */
-export function objetsInstanciablesDuProjet(narratif: NarratifBlock) {
-  return [...trappingsInstanciables(), ...narratif.objets.filter((objet) => dansLaSousListe(INSTANCIABLE_PAR_ID, objet))];
+export function objetsInstanciablesDuProjet(narratif: NarratifBlock, cat: Catalogue = catalogueDuProcessus()) {
+  return [...trappingsInstanciables(cat), ...narratif.objets.filter((objet) => dansLaSousListe(INSTANCIABLE_PAR_ID, objet))];
 }
 
 /** Le NOM d'un preset : celui de son profil, sinon celui de sa créature de base, comme `mergeCreatureProfile`
  *  le pose ; `undefined` sans l'un ni l'autre. */
-export function nomDePreset(p: PresetPnj): string | undefined {
-  return p.profil?.label ?? (p.base ? findCreatureById(p.base.id)?.label : undefined);
+export function nomDePreset(p: PresetPnj, cat: Catalogue = catalogueDuProcessus()): string | undefined {
+  return p.profil?.label ?? entreeDe('creatures', p.base?.id, cat)?.label;
 }
 
 /**
@@ -88,15 +97,17 @@ export function mergeCreatureProfile(base: CreatureData, profil?: ProfilDePreset
 }
 
 /** Résout un preset de PNJ nommé en une `CreatureData` prête à spawner + son apparence embarquée.
- *  `base` présente → créature globale surchargée (`mergeCreatureProfile`) ; sinon `profil` sert de
+ *  `base` présente → créature du catalogue surchargée (`mergeCreatureProfile`) ; sinon `profil` sert de
  *  profil ad hoc complet, sous l'identité du preset (son id ne collisionne avec aucune créature,
  *  `narratifSchema`). `undefined` si le preset est inconnu OU si sa `base` est introuvable
  *  (fail-doux : `narratifSchema` a déjà rejeté un projet à base invalide au parse). */
-export function resolvePresetCreature(presetId: string, presetDe: ResolveurDePreset): { creature: CreatureData; apparence?: EntityAppearance } | undefined {
+export function resolvePresetCreature(
+  presetId: string, presetDe: ResolveurDePreset, cat: Catalogue = catalogueDuProcessus(),
+): { creature: CreatureData; apparence?: EntityAppearance } | undefined {
   const preset = presetDe(presetId);
   if (!preset) return undefined;
   if (preset.base) {
-    const base = findCreatureById(preset.base.id);
+    const base = entreeDe('creatures', preset.base.id, cat);
     if (!base) return undefined;
     return { creature: mergeCreatureProfile(base, preset.profil), apparence: preset.apparence };
   }

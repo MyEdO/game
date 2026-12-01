@@ -10,6 +10,7 @@ import { setRule } from '../engine/policy';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -29,14 +30,14 @@ describe('applyCriticalToTarget — la Localisation fournie est utilisée verbat
     seedBattleRng(1);
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mk(), 'tete', 0, log, () => {}, { get: banc.getState });
-    expect(log.some((l) => l.texte.includes('(Tête)'))).toBe(true); // localisation affichée en FR via locationLabel(loc, shape)
+    expect(log.some((l) => texteDe(l).includes('(Tête)'))).toBe(true); // localisation affichée en FR via locationLabel(loc, shape)
   });
 
   it('un Critique est bien appliqué à la localisation donnée', () => {
     seedBattleRng(1);
     const log: EntreeDuJournal[] = [];
     applyCriticalToTarget(mk(), 'corps', 0, log, () => {}, { get: banc.getState });
-    expect(log.some((l) => l.texte.includes('Blessure critique'))).toBe(true);
+    expect(log.some((l) => texteDe(l).includes('Blessure critique'))).toBe(true);
   });
 });
 
@@ -47,8 +48,8 @@ describe('applyCriticalToTarget — libellé de localisation adapté à la forme
     const t = mk();
     t.bodyShape = 'quadrupede';
     applyCriticalToTarget(t, 'brasD', 0, log, () => {}, { get: banc.getState }); // localisation fournie pour le déterminisme
-    expect(log.some((l) => l.texte.includes('(Membre antérieur droit)'))).toBe(true);
-    expect(log.some((l) => l.texte.includes('(Bras droit)'))).toBe(false);
+    expect(log.some((l) => texteDe(l).includes('(Membre antérieur droit)'))).toBe(true);
+    expect(log.some((l) => texteDe(l).includes('(Bras droit)'))).toBe(false);
   });
 });
 describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! » sous (B) (LDB 17 l.68 ; #1595 c.6226467544, c.6228496170 R1)", () => {
@@ -110,7 +111,7 @@ describe("réglage attack.localisationDuCritique — « Je ne faillirai pas ! »
       banc.getState().jetRegler('attaque', 'localisationDuCritique', 'jambeG');
       expect(res.critLocation, 'aucun d100 de Localisation à choisir').toBeUndefined();
       banc.getState().jetValider('attaque');
-      const critiques = (banc.getState().battle?.log ?? []).map((l) => l.entree.texte).filter((t) => t.startsWith('Blessure critique'));
+      const critiques = (banc.getState().battle?.log ?? []).map((l) => texteDe(l.entree)).filter((t) => t.startsWith('Blessure critique'));
       return { res, cible: E, critiques };
     };
     const nu = coup(0);

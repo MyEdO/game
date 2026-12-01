@@ -1,7 +1,7 @@
 import { tableTotale } from '../lib/tableTotale';
 import { describe, it, expect, afterEach } from 'vitest';
 import { testValue } from './skills';
-import { setRule, surchargerUneSaisie, resetRule, ruleDef } from './policy';
+import { ruleDef, setRule, resetRule, surchargerUneSaisie } from './policy';
 import type { Combatant } from './types';
 
 /** Combattant nu : seules les caractéristiques comptent (pas d'avances, états, passifs). */
@@ -29,7 +29,7 @@ describe('testValue — Métier (Savoir) : Int au lieu de Dex (LDB 09 l.358, rè
 describe('testValue — Intimidation : caractéristique alternative (LDB 09 l.294, règle optionnelle)', () => {
   afterEach(() => resetRule('test-intimidation-carac'));
   // Les valeurs jouées ici sont EXACTEMENT les `options` de l'entrée `test-intimidation-carac`
-  // (`reglesOptionnelles.json`) — celles que le panneau in-game écrit réellement par `setRule`.
+  // (`reglesOptionnelles.json`) — celles que le panneau in-game écrit réellement par `hote/reglesMaison`.
   it('défaut F : Intimidation utilise la Force', () => {
     expect(testValue(c(), { skill: { id: 'intimidation' } })).toBe(30);
   });
@@ -45,7 +45,7 @@ describe('testValue — Intimidation : caractéristique alternative (LDB 09 l.29
     setRule('test-intimidation-carac', 'max');
     expect(testValue(c(), { skill: { id: 'intimidation' } })).toBe(60);
   });
-  it('AUCUNE option du panneau n’est MORTE : chaque option écrite par `setRule` change réellement le Test', () => {
+  it('AUCUNE option du panneau n’est MORTE : chaque option réglée change réellement le Test', () => {
     // Le stock d'options vient du registre, jamais d'une liste recopiée : une 5ᵉ option non déclarée sur
     // l'entrée `skills.json` rougit ICI (c'est ainsi que « FM »/« Int » ont été trouvées inertes).
     const regle = ruleDef('test-intimidation-carac')!;

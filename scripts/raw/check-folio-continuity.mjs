@@ -14,13 +14,9 @@
 // folios 88/89 collés : la carrière de Juriste manque). Cf. `emptyFolioAnchorsInText` et ses DEUX
 // stocks nominatifs triés au PDF (`empty-folios-perdues-stock.json`, `empty-folios-benignes-stock.json`,
 // générés par `lib/empty-folios-stock.mjs`).
-// Stock NOMINATIF des sauts (`scripts/raw/folio-gaps-stock.json`, écart `ecartDuVolet` de
-// `scripts/guards/lib/stock.mjs`, clé `chapitre extrait :: '<ABBR NN> <from>→<to>' :: occurrence`) : un saut
-// MESURÉ hors du stock échoue, une entrée sans saut mesuré (extraction réparée) échoue aussi et se
-// retire. Les folios de la clé sont ceux du PDF, stables là où un numéro de ligne dériverait.
+// Volet des sauts SANS stock (#4397) : tout saut mesuré est une régression nominative
+// (`<chapitre extrait> :: <ABBR NN> <from>→<to>`, folios du PDF) et la sortie est non nulle.
 // Re-run : node scripts/raw/check-folio-continuity.mjs
-// Régénération (`regenerations`, politique `DECROISSANT`) :
-//   npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-folio-continuity.mjs
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -29,12 +25,11 @@ import { BOOKS, readText } from './_lib.mjs'
 // son numéro d'extraction (`AA 0 folio -2`). D'où `estNomDExtraction` / `numeroDExtraction`, et non
 // le prédicat de CHAPITRE.
 import { estNomDExtraction, numeroDExtraction, plageDeLigne1 } from '../../src/data/schemas/source/decoupe.ts'
-import { cleDeSite, ecartDuVolet, sitesEnEntrees } from '../guards/lib/stock.mjs'
-import { DECROISSANT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
+import { cleDeSite, sitesEnEntrees } from '../guards/lib/stock.mjs'
+import { lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 const ICI = dirname(fileURLToPath(import.meta.url))
-export const STOCK_PATH = join(ICI, 'folio-gaps-stock.json')
 export const EMPTY_PERDUES_PATH = join(ICI, 'empty-folios-perdues-stock.json')
 export const EMPTY_BENIGNES_PATH = join(ICI, 'empty-folios-benignes-stock.json')
 const ANCHOR_RE = /id="page-(\d+)-0" data-folio="(-?\d+)"/g
@@ -80,14 +75,12 @@ export function chapterTexts(dir) {
 
 // Balaie un dossier de livre (fichiers `NN - *.md`) → `[{ abbr, nn, file, fichier, from, to, delta, kind, ref }]`.
 // `ref` = le chapitre cité (`ABBR NN`) ; `fichier` = le CHEMIN du chapitre extrait depuis la racine du
-// dépôt (`Source/<livre>/NN - X.md`, POSIX), le seul nom que le stock et la porte de plage
-// partagent — le nom NU à espaces ne nomme aucun fichier pour `stocksNominatifs.mjs`. Deux familles :
+// dépôt (`Source/<livre>/NN - X.md`, POSIX), même nom que `scanEmptyFoliosInBook#fichier`. Deux familles :
 //   `kind:'saut'` — trou ENTRE deux ancres du fichier (`folioGapsInText`) ;
 //   `kind:'fin'`  — folios attendus APRÈS la dernière ancre du fichier, et ancrés NULLE PART dans le
 //                   livre. Un folio de fin ancré dans le fichier SUIVANT est une page partagée entre
 //                   deux chapitres (le split Marker suit les titres, pas les pages), pas un trou :
-//                   la mesure se fait donc au niveau du LIVRE. Sans ce volet, un folio manquant en
-//                   fin de fichier échappait au cliquet (VDM 15, folio 224).
+//                   la mesure se fait donc au niveau du LIVRE (VDM 15, folio 224).
 export function scanBookDir(abbr, dir) {
   const texts = chapterTexts(dir)
   const files = [...texts.keys()]
@@ -109,13 +102,14 @@ export function scanBookDir(abbr, dir) {
   return out
 }
 
-/** Sauts mesurés → sites du stock : le CHAPITRE EXTRAIT et le saut lui-même (`<ABBR NN> <from>→<to>`,
- *  des folios du PDF). Un chapitre porte souvent plusieurs sauts — c'est le saut, pas le chapitre,
- *  qui est l'unité du cliquet.
- * @param {readonly (import('../guards/lib/stock.mjs').Site & { from: number, to: number })[]} gaps
- * @returns {import('../guards/lib/stock.mjs').Site[]}
- */
-export const sitesDeSauts = (gaps) => gaps.map((g) => ({ fichier: g.fichier, ref: `${g.ref} ${g.from}→${g.to}` }))
+/** Sauts mesurés → régressions nominatives, une par saut : `<chapitre extrait> :: <ABBR NN> <from>→<to>`
+ *  et ce qui manque. Liste non vide = sortie non nulle (`reportGaps`). */
+export const regressionsDeSauts = (gaps) => gaps.map((g) => {
+  const what = g.kind === 'fin'
+    ? `folios ${g.from + 1}–${g.to} attendus après la dernière ancre (folio ${g.from}), ancrés nulle part dans le livre`
+    : `folio ${g.from} → ${g.to} (Δ${g.delta})`
+  return `${g.fichier} :: ${g.ref} ${g.from}→${g.to} — ${what}`
+})
 
 /** Balaie tous les livres de `books` (BOOKS par défaut) → sauts de folios agrégés. */
 export function scanAllBooks(books = BOOKS) {
@@ -179,36 +173,8 @@ export function scanAllEmptyFolios(books = BOOKS) {
   return out
 }
 
-const QUOI =
-  "Sauts de la séquence `data-folio` des chapitres extraits : une ENTRÉE par saut mesuré (`<ABBR NN> " +
-  "<from>→<to>`, des folios du PDF), sous le chapitre qui le porte. Dette d'EXTRACTION, pas de " +
-  "rédaction : une entrée se solde en ré-extrayant la ou les pages manquantes. Mise à la forme " +
-  "nominative le 2026-09-12 (#1711 T4) par conversion du compte par chapitre qui le précédait, à " +
-  "somme égale chapitre par chapitre (76 sites, 46 chapitres). Ce fichier EST le rendu de " +
-  "regenerations() de scripts/raw/check-folio-continuity.mjs, clé pour clé et dans l'ORDRE CANONIQUE " +
-  "de la clé (parCleDeSite) — jamais dans l'ordre du balayage, donc réordonner src/data/books.json ne " +
-  "le réécrit pas. Après une ré-extraction Marker il se réécrit par `npx tsx " +
-  "scripts/guards/lib/regenStock.mts scripts/raw/check-folio-continuity.mjs`, qui refuse d'entériner " +
-  "un saut NEUF (refusDeCroissance) et fait survivre les échéances posées à la main — il n'en pose " +
-  "donc jamais lui-même ; scripts/raw/check-folio-continuity.test.mjs le vérifie."
-
-/** La RÉGÉNÉRATION du stock des sauts (`RegenerationDeStock`, `stockDeSites.mjs`), sur des sauts (par
- *  défaut, ceux de tous les livres).
- * @returns {import('../guards/lib/stockDeSites.mjs').RegenerationDeStock[]}
- */
-export const regenerations = (gaps = scanAllBooks()) => [{
-  chemin: STOCK_PATH,
-  politique: DECROISSANT,
-  horsCollections: QUOI,
-  collections: [{
-    nom: 'entrees',
-    sites: sitesDeSauts(gaps),
-    motif: 'Un saut NEUF se corrige en ré-extrayant la ou les pages manquantes ; le déclarer exige un `CLIQUET:` au message de commit.',
-  }],
-}]
-
 /** Le SITE d'une ancre sans contenu, seule écriture de sa réf : le LIEU est le chapitre extrait, le
- *  FAIT est le folio (`<ABBR NN> folio <F>`) — même partage que `sitesDeSauts`, où `ref` porte le saut.
+ *  FAIT est le folio (`<ABBR NN> folio <F>`).
  * @param {import('../guards/lib/stock.mjs').Site & { folio: number }} ancre
  * @returns {import('../guards/lib/stock.mjs').Site}
  */
@@ -276,34 +242,17 @@ export function assertEmptyFoliosAgainstStock(measured, stock) {
   return { inconnues, restituees, benignesDisparues, malClassees }
 }
 
-// Passe 1 — séquence de folios (stock nominatif des sauts). Retourne `true` si anomalie.
-function reportGaps() {
-  const gaps = scanAllBooks()
-  const { neuves, perimees } = ecartDuVolet({
-    sites: sitesDeSauts(gaps), stock: lireEntreesDeSite(STOCK_PATH), ou: 'folio-gaps-stock.json',
-  })
-
+/** Passe 1 — séquence de folios, sans stock (#4397). Retourne `true` si anomalie. */
+export function reportGaps(books = BOOKS) {
+  const gaps = scanAllBooks(books)
   console.log(`sauts de folio (data-folio non consécutif) : ${gaps.length} site(s) sur ${new Set(gaps.map((g) => g.ref)).size} chapitre(s)-réf`)
-
-  if (neuves.length) {
-    console.log('RÉGRESSION — saut(s) de folio hors du stock :')
-    for (const o of neuves) console.log(`  ${o}`)
-  }
-  if (perimees.length) {
-    console.log('Entrée(s) SOLDÉE(s) (sauts réparés) :')
-    for (const s of perimees) console.log(`  ${s}`)
-  }
-  if (!neuves.length && !perimees.length) {
-    console.log('OK — cliquet aligné, aucune régression.')
+  const regressions = regressionsDeSauts(gaps)
+  if (!regressions.length) {
+    console.log('OK — aucun saut.')
     return false
   }
-  console.log('Détail (fichier — saut de folio N→M, ou folios de fin sans ancre dans le livre) :')
-  for (const g of gaps) {
-    const what = g.kind === 'fin'
-      ? `folios ${g.from + 1}–${g.to} attendus après la dernière ancre (folio ${g.from}), ancrés nulle part dans le livre`
-      : `folio ${g.from} → ${g.to} (Δ${g.delta})`
-    console.log(`${g.abbr} ${g.nn} (${g.file}) — ${what}`)
-  }
+  console.log('RÉGRESSION — saut(s) de folio : ré-extraire la ou les pages manquantes :')
+  for (const r of regressions) console.log(`  ${r}`)
   return true
 }
 

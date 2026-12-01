@@ -9,6 +9,8 @@ import { schema } from './gabarits';
 import { schema as schemaRaces } from './raceAppearance';
 import gabaritsJson from '../../gabarits.json';
 import raceAppearanceJson from '../../raceAppearance.json';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 type Entree = { id: string; [k: string]: unknown };
 const races = (): Entree[] => structuredClone(raceAppearanceJson);
@@ -20,14 +22,14 @@ const avecRace = (champs: Record<string, unknown>): Entree[] => {
   return doc;
 };
 const refus = (s: z.ZodType, doc: unknown): string => {
-  const r = s.safeParse(doc);
+  const r = parserSousCatalogue(s, doc, catalogueDuProcessus());
   expect(r.success, 'le document a parsé alors qu’il devait être REFUSÉ').toBe(false);
   return r.success ? '' : r.error.issues.map((i) => i.message).join(' ');
 };
 
 describe('gabarits.json — facteurs de carrure (#2972)', () => {
   it('le document réel parse', () => {
-    expect(schema.safeParse(gabaritsJson).success).toBe(true);
+    expect(parserSousCatalogue(schema, gabaritsJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un facteur requis absent ou non positif est refusé', () => {
@@ -41,7 +43,7 @@ describe('gabarits.json — facteurs de carrure (#2972)', () => {
 
 describe('raceAppearance.json — gabarit par référence, surcharge fermée (#2972)', () => {
   it('le document réel parse', () => {
-    expect(schemaRaces.safeParse(raceAppearanceJson).success).toBe(true);
+    expect(parserSousCatalogue(schemaRaces, raceAppearanceJson, catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un id de gabarit inconnu est refusé, nommément', () => {
@@ -49,7 +51,7 @@ describe('raceAppearance.json — gabarit par référence, surcharge fermée (#2
   });
 
   it('une surcharge partielle des facteurs parse', () => {
-    expect(schemaRaces.safeParse(avecRace({ gabaritOverride: { legs: 0.9, head: 1.1 } })).success).toBe(true);
+    expect(parserSousCatalogue(schemaRaces, avecRace({ gabaritOverride: { legs: 0.9, head: 1.1 } }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('une clé de surcharge inconnue ou un facteur non positif est refusé', () => {

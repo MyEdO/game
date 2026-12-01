@@ -191,8 +191,8 @@ describe('G5 — postures et KIND du tireur (parité stricte avec `attackEnv`)',
 });
 
 /**
- * « TIRER DANS LE TAS » — `LDB 14 l.106` (bonus +20/+40/+60, succès appliqué au hasard) et `LDB 14
- * l.116` (verbatim : « Si vous n'avez cure de savoir sur qui vous tirez, vous gagnez un bonus allant
+ * « TIRER DANS LE TAS » — `LDB 14 l.106` (bonus +20/+40/+60, succès appliqué au hasard) et
+ * `LDB 14 l.116` (verbatim : « Si vous n'avez cure de savoir sur qui vous tirez, vous gagnez un bonus allant
  * de +20 à +60 ») : c'est un CHOIX, donc une posture de console au patron de `posture-tir`.
  */
 describe('G5 — posture « Dans le tas » (`dansLeTas`)', () => {

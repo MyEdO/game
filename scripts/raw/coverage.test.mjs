@@ -218,6 +218,13 @@ test('refSpansFor : suffixe "-N" (intervalle continu) recoupe toute section chev
   assert.equal(ann[0].refs, 1)
 })
 
+test('refSpansFor : suffixe mixte "-N/M-P" = une plage par ancre, l’entre-deux non recoupé', () => {
+  const spans = refSpansFor('LDB', '9', [{ file: 'x.md', text: 'LDB 09 l.193-198/277-285 — deux passages.' }])
+  assert.deepEqual(spans.map((s) => [s.lo, s.hi]), [[193, 198], [277, 285]])
+  const ann = annotateSections([{ title: 'entre les deux plages', lo: 200, hi: 270, enfoui: false, isIntro: false }], spans)
+  assert.equal(ann[0].refs, 0)
+})
+
 test('annotateSections : la section "(intro)" (avant le premier H2) est TOUJOURS écartée du détail', () => {
   const sections = sectionsOf(['*Folio 6+*', '', '# • TITRE •', '', '## Seule section', 'texte.'].join('\n'))
   assert.ok(sections.some((s) => s.isIntro))
@@ -246,6 +253,14 @@ test('refSpansFor (#606) : un folio qui resout vers un AUTRE chapitre (frontiere
   const spans = refSpansFor('LDB', '49', docs, stats, registre)
   assert.deepEqual(spans, [])
   assert.equal(stats.ignoredFolios, 1)
+}))
+
+test('refSpansFor (#4397) : une ref FOLIO crédite ANCRE PAR ANCRE — `/` et `+` ouvrent une ancre, `-` clôt la plage, le folio d’entre-deux non crédité', () => avecLivreFixture('LDB', { 10: [132, 133, 134] }, (registre) => {
+  const spans = (text) => refSpansFor('LDB', '10', [{ file: 'x.md', text }], {}, registre).map((s) => [s.lo, s.hi])
+  assert.deepEqual(spans('LDB 10 p.132/134'), [[2, 4], [6, 8]])
+  assert.deepEqual(spans('LDB 10 p.132+134'), [[2, 4], [6, 8]])
+  assert.deepEqual(spans('LDB 10 p.132-134'), [[2, 8]])
+  assert.deepEqual(spans('LDB 10 p.132/20 p.5'), [[2, 4]])
 }))
 
 // --- #604 : granularité adaptative (`niveauDeSection` du registre) ---
@@ -537,10 +552,14 @@ test('chapterTitleOf : un nom de fichier ORDINAIRE n\'est jamais réécrit', () 
 test('#1279 intégration (disque RÉEL) : aucun chapitre écarté en « artefact OCR » ne porte de contenu de source', () => {
   const md = coverageRendu()
   const menteurs = []
+  const sigles = new Set([...BOOKS].map(([ab]) => ab))
   let livre = null
   for (const l of md.split('\n')) {
-    const h = /^## ([A-Z][A-Z0-9 ]*?) — /.exec(l)
-    if (h) { livre = h[1].trim(); continue }
+    if (l.startsWith('## ')) {
+      const h = /^## (.+?) — /.exec(l)
+      livre = h && sigles.has(h[1]) ? h[1] : null
+      continue
+    }
     const row = /^\| (\d+) \| \*\(artefact OCR\)\* \|/.exec(l)
     if (!row || !livre) continue
     const info = chapterFile(livre, row[1])

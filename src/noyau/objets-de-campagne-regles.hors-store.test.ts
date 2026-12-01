@@ -10,7 +10,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { auContact, MELEE } from './combatDeTest.testkit';
 import { applyEffects, runFlow } from './combatEffects';
 import { applyAttackResult } from './combatFlow';
@@ -22,6 +22,9 @@ import { emptyScene, sceneMetresPerTile, type Scene } from './monde/scene';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sceneLightSources } from './visionState';
 import { parseProject } from './worldMap';
+import { composerLeJeu } from '../hote/catalogue';
+
+const CAT = catalogueDuBanc();
 
 function ouvrir(banc: Banc, objets: NarratifBlock['objets'], scene: Scene = emptyScene('objets-portes', 6, 6)): void {
   const projet = parseProject({
@@ -66,7 +69,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
         { op: 'skillDRBonus', skill: { id: 'orientation' }, bonus: 1 },
         { op: 'light', radiusM: 20, tone: { id: 'lanterne' } },
       ],
-    });
+    }, CAT);
     const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
     ouvrir(banc, [lampe]);
     const sansLampe = orienter(banc);
@@ -96,7 +99,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
   it('l’outil déclaré par la campagne ôte le malus de Crochetage, même rangé', () => {
     const outil = objetDeCampagne({
       ...findTrappingById('outils-de-crochetage')!, id: 'rossignols-du-projet', label: 'Rossignols',
-    });
+    }, CAT);
     const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros' })] } });
     ouvrir(banc, [outil]);
     const sujet = { skill: { id: 'crochetage' } };
@@ -108,15 +111,15 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     expect(valeurDuTest()).toBe(sansMalus);
   });
 
-  /** LDB 46 l.173 ; VDM 02 l.163–165 */
+  /** LDB 46 l.173 ; VDM 02 l.163-165 */
   it('une incantation puise dans la réserve du fragment de campagne seulement à la validation', () => {
     const pierre = objetDeCampagne({
       ...findTrappingById('malepierre-brute')!, id: 'fragment-du-projet', label: 'Fragment de malepierre',
       niConsumedPerDR: 2, maison: 'Taux de consommation de la pierre de test',
-    });
+    }, CAT);
     const sorcier = herosDeScenario(idsDeTest, 'sorcier');
     sorcier.characteristics.intelligence = 85;
-    const banc = ouvrirLeBanc({ desFixes: true, reglesMaison: { 'magie-vdm-incantation': true }, etat: { party: [sorcier] } });
+    const banc = ouvrirLeBanc({ desFixes: true, catalogue: composerLeJeu({ 'magie-vdm-incantation': true }), etat: { party: [sorcier] } });
     ouvrir(banc, [pierre]);
     expect(malepierreReserveOf(porteur(banc))).toBe(0);
     const { uid } = donner(banc, pierre.id);
@@ -136,7 +139,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
   it('joue le Crochet de campagne comme arme et permet son entraînement seulement lorsqu’il est équipé', () => {
     const crochet = objetDeCampagne({
       ...findTrappingById('crochet')!, id: 'crochet-du-projet',
-    });
+    }, CAT);
     const banc = ouvrirLeBanc({ etat: { party: [combattantDeTest({ kind: 'heros', xp: 400 })] } });
     ouvrir(banc, [crochet]);
     const { uid } = donner(banc, crochet.id);
@@ -161,8 +164,8 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     { parade: 'bouclier', perdue: false, avantage: 1 },
     { parade: 'lame Protectrice', perdue: true, avantage: 0 },
   ])('Porte-bouclier avec $parade, défense perdue : $perdue, Avantages : $avantage', ({ parade, perdue, avantage }) => {
-    const bouclier = objetDeCampagne({ ...findTrappingById('bouclier')!, id: 'bouclier-du-projet' });
-    const lame = objetDeCampagne({ id: 'lame-protectrice-du-projet', qualities: [{ id: 'protectrice', value: 2 }] });
+    const bouclier = objetDeCampagne({ ...findTrappingById('bouclier')!, id: 'bouclier-du-projet' }, CAT);
+    const lame = objetDeCampagne({ id: 'lame-protectrice-du-projet', qualities: [{ id: 'protectrice', value: 2 }] }, CAT);
     const hero = combattantDeTest({ kind: 'heros', talents: [{ talentId: 'porte-bouclier', times: 2 }] });
     const banc = ouvrirLeBanc({ etat: { party: [hero] } });
     ouvrir(banc, [bouclier, lame], testScene());

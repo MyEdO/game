@@ -27,6 +27,7 @@ import { RNG, roll, rollDice, formatDice } from './dice';
 import { MINUTES_PER_DAY, dureeEnJours, minutesParSemaine } from './clock';
 import { findTableEntry } from './tables';
 import { spellOps, type FlowTestNode } from './flowCore';
+import { entreeDeFait, type Applique } from './faits';
 // Table de Localisation CANONIQUE (`tablesDeLocalisation`, humanoïde) via la primitive `findTableEntry` — MÊME
 // source/lookup que `engine/combat.hitLocation`, lue à l'appel.
 const rollBlisterLocation = (rng: RNG): HitLocation => findTableEntry(tablesDeLocalisation.personnage.shapes.humanoide, roll(1, 100, rng)).loc;
@@ -40,6 +41,8 @@ import {
   type SymptomCapabilities,
   type DiseaseDef,
 } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { GameOp } from './ops';
 import type { PsychTrait } from './psychology';
 import { traitOctroye } from './psych/opsPsy';
@@ -47,7 +50,6 @@ import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { fateSaveOrDie } from './fortune';
 import { addCondition, faitsDesPoses } from './conditions';
-import { emettreDans, type Applique } from './faits';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
@@ -147,8 +149,8 @@ export const diseaseDefs = memoParVersion('maladies', (): Record<string, Disease
 const RESISTANCE_DE_CONTRACTION = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** LDB 20 l.25, l.41, l.51, l.64, l.90 ; LDB 16 l.105 */
-export function sujetDeContraction(disease: string): SujetContextualise {
-  return { ...(diseaseDefs()[disease]?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
+export function sujetDeContraction(disease: string, cat: Catalogue = catalogueDuProcessus()): SujetContextualise {
+  return { ...(entreeDe('maladies', disease, cat)?.testDeContraction ?? RESISTANCE_DE_CONTRACTION), disease };
 }
 
 /** Construit une instance de maladie (tire incubation/durée → MINUTES). `opts.incubation`/`opts.duration`
@@ -286,8 +288,8 @@ export function symptomOnTick(inst: DiseaseSymptom, severite: 'moderee' | 'grave
 const TEST_RESISTANCE: TestIds = Object.freeze({ skill: { id: 'resistance' } }); // #2097
 
 /** Ce que le nœud NOMME comme testé — la forme que le producteur DIT à la porte (`UpkeepDeferTest.test`),
- *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE, LDB 20
- *  l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
+ *  qui en tire la valeur (`testValue`). MSRC 16 l.90 : le ver de carie teste l'Endurance NUE,
+ *  LDB 20 l.145/l.212 : Blessé et Toxine testent la Compétence Résistance. */
 function idsDuNoeud(node: FlowTestNode): TestIds {
   const { skill, characteristic } = node.test;
   if (skill) return { skill, ...(characteristic ? { characteristic } : {}) };
@@ -308,7 +310,7 @@ function opsDeLEchec(node: FlowTestNode): GameOp[] {
  *  (`rollTable`/`charDamage` — table du Vers de carie, l.90) passent par la voie DIFFÉRÉE (`maladie-test-quotidien`
  *  → `applyOps` côté state, vocabulaire complet) ; elles sont IGNORÉES ici (jamais roulées à l'aveugle). */
 function applyOnFailInline(c: Combatant, onFail: GameOp[], contractOnce: (name: string) => boolean, sortie: Applique): void {
-  const log = sortie.lignes;
+  const log = sortie;
   for (const op of onFail) {
     if (op.op === 'aggravateSymptom') {
       const r = aggravateDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity);
@@ -319,11 +321,11 @@ function applyOnFailInline(c: Combatant, onFail: GameOp[], contractOnce: (name: 
     else if (op.op === 'kill') log.push(ligneDeTexte(fateSaveOrDie(c) ? t('op.mort.sauveParLeDestin', { name: nomDe(c) }) : t('op.mort', { name: nomDe(c) })));
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
-      if (n > 0) { c.wounds.current = Math.max(0, c.wounds.current - n); emettreDans(sortie, c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n }); }
+      if (n > 0) { c.wounds.current = Math.max(0, c.wounds.current - n); sortie.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n })); }
     } else if (op.op === 'condition') {
       // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
       const valeur = typeof op.value === 'number' ? op.value : 1;
-      for (const f of faitsDesPoses(c, [op.id.id], () => addCondition(c, op.id.id, valeur))) emettreDans(sortie, c, f);
+      for (const f of faitsDesPoses(c, [op.id.id], () => addCondition(c, op.id.id, valeur))) sortie.push(entreeDeFait(c, f));
     }
   }
 }
@@ -695,9 +697,9 @@ export function tickDisease(
         if (tick.once && activeDay !== tick.afterDays) continue;
         if (tick.difficulty == null) {
           // Conséquence INCONDITIONNELLE (pas de jet, MSRC 16 l.142) : appliquée DIRECTEMENT ici, via l'interprète inline restreint.
-          const sortie: Applique = { lignes: [], faits: [] };
+          const sortie: Applique = [];
           applyOnFailInline(c, tick.onFail, contractOnce, sortie);
-          log.push(...sortie.lignes);
+          log.push(...sortie);
         } else {
           defer({ kind: 'maladie-test-quotidien', label: t('step.sujetPrecision', { sujet: symptomLabel(inst.symptomId), precision: diseaseLabel(dz.id) }), test: tick.test, difficulty: tick.difficulty, ...(mods.length ? { mods } : {}), meta: { diseaseName: dz.id, symptomId: inst.symptomId, opsEchec: tick.onFail } });
         }

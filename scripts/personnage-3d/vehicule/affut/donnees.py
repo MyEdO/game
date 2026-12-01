@@ -1,4 +1,4 @@
-"""Données des pièces sur l'affût de campagne (#2987), en mètres : l'affût et ses roues (canon de AA p.121, illustration
+"""Données des pièces sur l'affût de campagne (#2987), en mètres : l'affût et ses roues (canon de AA 10 l.156, illustration
 directrice, lot V3), puis la pièce que chacun porte sur ses tourillons, un GLB par pièce pour les engins `armes-de-siege`
 de `src/data/trappings.json` que nomment ses `definitions`, (x, y, z) d'une pièce relatifs à l'axe des tourillons. Les
 photographies citées sont rangées hors dépôt avec leur source (`vehicules-3d/references-armes-de-siege/` du dossier du
@@ -22,7 +22,7 @@ TRAINS = {"": {
 # Temps du coup de chaque tir (`clips.coup`) : départ, tenue, remise en batterie par les servants, en secondes.
 TIR = (0.06, 0.05, 0.90)
 
-# Le canon (AA p.121) ; `canon-ade2` (ADE II p.88) est le même engin.
+# Le canon (AA 10 l.156) ; `canon-ade2` (ADE II 08 l.264) est le même engin.
 CANON = {
     "definitions": ("canon-grand", "canon-moyen", "canon-petit", "canon-ade2"),
     "segments": 16,
@@ -66,7 +66,7 @@ AFFUT = {
     "mascaron": (0.100, 0.040, 0.065, 0.013),     # rayon, saillie, rayon de l'anneau, rayon de section de l'anneau
 }
 
-# AA p.123 ; ADE II p.88 ; d'après la photographie des Cannons & Mortars de Games Workshop : fût court et large,
+# AA 10 l.171 ; ADE II 08 l.278 ; d'après la photographie des Cannons & Mortars de Games Workshop : fût court et large,
 # bouche presque à la verticale, sur l'affût à roues.
 MORTIER = {
     "definitions": ("mortier", "mortier-ade2"),
@@ -87,7 +87,7 @@ MORTIER = {
     "tir": {"recul": 0.15, "ressaut": 3},
 }
 
-# AA p.123 ; ADE II p.88 ; d'après la photographie du Helblaster Volley Gun de Games Workshop : trois rangées de trois
+# AA 10 l.167 ; ADE II 08 l.262 ; d'après la photographie du Helblaster Volley Gun de Games Workshop : trois rangées de trois
 # canons autour de l'arbre de la manivelle.
 FEU_D_ENFER = {
     "definitions": ("canon-a-repetition-feu-d-enfer", "canon-a-repetition-feu-d-enfer-ade2"),
@@ -108,7 +108,7 @@ FEU_D_ENFER = {
     "tir": {"recul": 0.12, "ressaut": 1, "tourne": "barillet", "tours": 1},   # le barillet tourne à la manivelle
 }
 
-# AA p.122 ; ADE II p.88 ; d'après l'illustration de AA p.129 (scène du gnome artilleur, INDEX.md des illustrations)
+# AA 10 l.154 ; ADE II 08 l.260 ; d'après l'illustration de AA, page 129 (scène du gnome artilleur, INDEX.md des illustrations)
 # et la photographie du Helstorm Rocket Battery de Games Workshop : neuf fusées à ogive rouge sur un cadre levé.
 BATTERIE = {
     "definitions": ("batterie-tonnerre-de-feu", "batterie-tonnerre-de-feu-ade2"),
@@ -128,7 +128,7 @@ BATTERIE = {
     "tir": {"recul": 0.08, "ressaut": 2},
 }
 
-# ADE II p.88 ; la photographie du Flame Cannon de Games Workshop montre un réservoir de cuivre à manomètres sur
+# ADE II 08 l.270 ; la photographie du Flame Cannon de Games Workshop montre un réservoir de cuivre à manomètres sur
 # l'affût : proportions d'adaptation.
 FLAMMES = {
     "definitions": ("canon-a-flammes-nain-ade2",),

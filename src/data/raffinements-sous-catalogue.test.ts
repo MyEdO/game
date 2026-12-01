@@ -133,6 +133,42 @@ describe('le Trait posé (`traitInstanceSchema`) se lit dans le catalogue passé
   });
 });
 
+describe('la forme d’un Trait d’arme (`traitInstanceSchema.shape`) se lit dans le catalogue passé (#5409)', () => {
+  const TRAIT_D_ARME = 'arme-du-livre-de-test';
+  const ARME = 'arme-du-catalogue-du-livre-de-test';
+  const RACINE = 'forme-d-arme-du-livre-de-test';
+  const VARIANTE = 'variante-d-arme-du-livre-de-test';
+  const CAT_DES_ARMES = catalogueDeTest({
+    'books.json': LIVRES,
+    'traits.json': [
+      { id: TRAIT_D_ARME, type: 'traits', label: 'Arme du livre de test', specsSource: 'weaponsMelee', specsOpen: true, source: SOURCE },
+      { id: TRAIT, type: 'traits', label: 'Lanceur du livre', capabilities: { spellcaster: true }, source: SOURCE },
+    ],
+    'apparences.json': [
+      { id: RACINE, type: 'apparences', label: 'Forme d’arme du livre de test' },
+      { id: VARIANTE, type: 'apparences', label: 'Variante d’arme du livre de test', forme: { id: idDeFixture('apparence', RACINE) } },
+    ],
+    'trappings.json': [{ id: ARME, type: 'trappings', label: 'Arme du catalogue du livre de test', categorie: 'melee', subType: null, availability: null, qualities: [], price: null, source: SOURCE }],
+  });
+  const shape = { id: RACINE };
+  const refus = (trait: object) => messages(traitInstanceSchema, trait, CAT_DES_ARMES);
+
+  it('l’arme générique d’un Trait d’arme du seul catalogue admet une forme racine, son arme libre aussi', () => {
+    expect(refus({ id: TRAIT_D_ARME, value: 7, shape })).toEqual([]);
+    expect(refus({ id: TRAIT_D_ARME, arg: 'Arme libre', value: 7, shape })).toEqual([]);
+  });
+
+  it('refuse la forme d’un Trait qui ne définit pas d’arme, d’une attaque naturelle, d’un objet du catalogue', () => {
+    expect(refus({ id: TRAIT, shape })).toContain(`Trait « ${TRAIT} » : Ce Trait ne définit pas d’arme.`);
+    expect(refus({ id: TRAIT_D_ARME, arg: 'Griffes', natural: true, shape })).toContain(`Trait « ${TRAIT_D_ARME} » : Une attaque naturelle ne porte pas de forme.`);
+    expect(refus({ id: TRAIT_D_ARME, arg: ARME, value: 7, shape })).toContain(`Trait « ${TRAIT_D_ARME} » : « ${ARME} » est un objet du catalogue : sa forme est la sienne.`);
+  });
+
+  it('refuse une variante, qui n’est pas une forme racine', () => {
+    expect(refus({ id: TRAIT_D_ARME, value: 7, shape: { id: VARIANTE } })).not.toEqual([]);
+  });
+});
+
 describe('la Cible d’individu d’une péripétie de route (`refuserLesIndividus`) se lit dans le catalogue passé', () => {
   /** L'entrée minimale qui fait de l'`arg` d'un Trait une Cible psy, sa `specsSource`, et les champs qu'exige son type. */
   const TRAIT_A_CIBLE = 'trait-a-cible-du-livre-de-test';
@@ -156,7 +192,7 @@ describe('la prose d’un livre extrait (`refineProse`) se lit dans le registre 
     const valeur = { id: 'a', descRef: { book: LIVRE, ch: '01', parts: [{ kind: 'blocs', sec: 's', secOcc: 1, b0: 1, b1: 1, sum: '0123456789abcdef' }] } };
     const introuvable = `passage introuvable : le livre « ${LIVRE} » n’est pas extrait.`;
     expect(messages(schema, valeur)).not.toContain(introuvable);
-    expect(schema.safeParse(valeur).error?.issues.map((i) => i.message)).toContain(introuvable);
+    expect(parserSousCatalogue(schema, valeur, catalogueDuProcessus()).error?.issues.map((i) => i.message)).toContain(introuvable);
   });
 });
 

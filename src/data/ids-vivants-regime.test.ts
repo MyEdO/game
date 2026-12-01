@@ -7,7 +7,8 @@ import { idDeFixture } from './idDeFixture.testkit';
 import { idsDeLEspaceSous, refusDeSpec, specAuCatalogue } from './schemas/catalogue/ids';
 import { entreeOuverte } from './schemas/catalogue/marqueurs';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { poserRegimeVivant } from './schemas/grammaire/idsVivants';
+import { lecturesDuProcessus, poserRegimeVivant } from './lecturesDuProcessus';
+import { parserSousCatalogue } from './schemas/catalogue/references';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 
 /**
@@ -37,10 +38,10 @@ describe('régime vivant — `props.json` sans route d’édition', () => {
   it('un décor posé par `setDataset` est accepté par `idDe(\'prop\')` et par le schéma d’entité', () => {
     const base = props.find((p) => p.id === 'tonneau')!;
     const noeud = idDe('prop');
-    expect(noeud.safeParse('decor-neuf').success).toBe(false);
+    expect(parserSousCatalogue(noeud, 'decor-neuf', catalogueDuProcessus()).success).toBe(false);
     setDataset('props', [...DECORS_LIVRES, { ...base, id: 'decor-neuf', label: 'Décor neuf' }]);
-    expect(noeud.safeParse('decor-neuf').success).toBe(true);
-    expect(sceneEntitySchema.safeParse(entite('decor-neuf')).success).toBe(true);
+    expect(parserSousCatalogue(noeud, 'decor-neuf', catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(sceneEntitySchema, entite('decor-neuf'), catalogueDuProcessus()).success).toBe(true);
   });
 
   it('un décor posé par `setDataset` porte aussitôt sa recette : son cap diagonal est refusé', () => {
@@ -48,8 +49,8 @@ describe('régime vivant — `props.json` sans route d’édition', () => {
     expect(refEstVolumique('decor-neuf')).toBe(false);
     setDataset('props', [...DECORS_LIVRES, { ...base, id: 'decor-neuf', label: 'Décor neuf' }]);
     expect(refEstVolumique('decor-neuf')).toBe(true);
-    expect(sceneEntitySchema.safeParse(entite('decor-neuf', 'E')).success).toBe(true);
-    const verdict = sceneEntitySchema.safeParse(entite('decor-neuf', 'NE'));
+    expect(parserSousCatalogue(sceneEntitySchema, entite('decor-neuf', 'E'), catalogueDuProcessus()).success).toBe(true);
+    const verdict = parserSousCatalogue(sceneEntitySchema, entite('decor-neuf', 'NE'), catalogueDuProcessus());
     expect(verdict.success).toBe(false);
     expect(verdict.error?.issues.map((i) => i.message).join('\n')).toMatch(/cap cardinal/);
   });
@@ -89,15 +90,15 @@ describe('régime vivant — l’admission d’une spécialisation suit l’ENTR
 describe('catalogue du processus — un Trait édité au seam se juge aussitôt sous `catalogueDuProcessus()` (#5070, G1)', () => {
   const ouvert = traits.find((t) => t.specsOpen === true && !!t.specsSource)!;
 
-  it('décocher « Spécialisation ouverte » d’un Trait FERME l’entrée : `entreeOuverte`, `refusDeSpec` et le parse hors fenêtre changent aussitôt', () => {
+  it('décocher « Spécialisation ouverte » d’un Trait FERME l’entrée : `entreeOuverte`, le `refusDeSpec` de `lecturesDuProcessus()` et le parse sous `catalogueDuProcessus()` changent aussitôt', () => {
     const libre = { id: ouvert.id, spec: 'texte-libre' };
     expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(true);
-    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus())).toBeNull();
-    expect(refOuSpec('trait').safeParse(libre).success).toBe(true);
+    expect(lecturesDuProcessus().refusDeSpec('trait', ouvert.id, 'texte-libre')).toBeNull();
+    expect(parserSousCatalogue(refOuSpec('trait'), libre, catalogueDuProcessus()).success).toBe(true);
     setDataset('traits', TRAITS_LIVRES.map((t) => (t.id === ouvert.id ? { ...t, specsOpen: false } : t)));
     expect(entreeOuverte('trait', ouvert.id, catalogueDuProcessus())).toBe(false);
-    expect(refusDeSpec('trait', ouvert.id, 'texte-libre', catalogueDuProcessus())).toBe('horsCatalogue');
-    expect(refOuSpec('trait').safeParse(libre).success, 'hors fenêtre, sous le catalogue du processus recomposé').toBe(false);
+    expect(lecturesDuProcessus().refusDeSpec('trait', ouvert.id, 'texte-libre'), 'lu sous le catalogue du processus recomposé').toBe('horsCatalogue');
+    expect(parserSousCatalogue(refOuSpec('trait'), libre, catalogueDuProcessus()).success, 'sous le catalogue du processus recomposé').toBe(false);
   });
 
   it('les lectures liées à une même lecture d’ids suivent chacune leur catalogue : le mémo se clé par la lecture ET le catalogue', () => {
@@ -131,16 +132,16 @@ describe('régime vivant — un espace NICHÉ se lit sur la racine vivante de so
 });
 
 describe('régime vivant — reposé par un test', () => {
-  it('un régime posé se lit aussitôt, et le régime reposé reprend la main', () => {
-    const noeud = idDe('etat');
-    expect(noeud.safeParse('etat-synthetique').success).toBe(false);
+  it('un régime posé se lit aussitôt par `lecturesDuProcessus()`, et le régime reposé reprend la main', () => {
+    const lu = () => lecturesDuProcessus().idsDe('etat').has('etat-synthetique');
+    expect(lu()).toBe(false);
     const vrai = poserRegimeVivant(undefined)!;
     poserRegimeVivant((cle) => (cle === 'etats.json' ? new Set([...vrai(cle)!, 'etat-synthetique']) : vrai(cle)));
     try {
-      expect(noeud.safeParse('etat-synthetique').success).toBe(true);
+      expect(lu()).toBe(true);
     } finally {
       poserRegimeVivant(vrai);
     }
-    expect(noeud.safeParse('etat-synthetique').success).toBe(false);
+    expect(lu()).toBe(false);
   });
 });

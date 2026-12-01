@@ -8,9 +8,8 @@
  * tout hôte qui montre la partie.
  */
 import type { Jeu } from './etat';
-import { porteurParId, rencontreEngagee } from './monde/combatants';
-import { objetDuNarratif, presetDuNarratif } from './monde/resolveursDuNarratif';
-import { ficheDuPersonnage, nomDIndividu } from './monde/sceneNpc';
+import { porteurParId } from './monde/combatants';
+import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
 import {
   entiteConnue,
@@ -27,7 +26,7 @@ import { isPrayerFamily } from '../engine/combatFeatures/types';
 import { effectiveSkillCharKey, testValue } from '../engine/skills';
 import { effectiveTalents, reservesPropres } from '../engine/talentEffects';
 import { effectiveEntry } from '../engine/variants';
-import { isWearable, itemLabel } from '../engine/items';
+import { isWearable, itemLabel, unitesDeLObjet } from '../engine/items';
 import { isHeld, isWeaponActive } from '../engine/weaponLoad';
 import { attackTestOf } from '../engine/combat';
 import { profilDArme, type ProfilDArme } from '../engine/weaponStats';
@@ -175,9 +174,9 @@ const enTeteDuCombattant = (c: Combatant, nom: PlayerText): EnTeteDeFiche => ({
 /** Le porteur de la fiche : le combattant de la partie ou le personnage de la scène en vue hors rencontre. */
 function porteurDeLaFiche(s: Jeu, id: string): Combatant | undefined {
   const porteur = porteurParId(s, id);
-  if (porteur || rencontreEngagee(s)) return porteur;
-  const entite = s.scene?.entities.find((e) => e.id === id && e.kind === 'personnage');
-  return entite && entiteConnue(s, entite) ? ficheDuPersonnage(entite, presetDuNarratif(s.campaignNarratif), objetDuNarratif(s.campaignNarratif)) : undefined;
+  if (porteur) return porteur;
+  const entite = s.scene?.entities.find((e) => e.id === id);
+  return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
 }
 
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
@@ -203,12 +202,12 @@ export function ficheDuCombattant(c: Combatant, nom: NomDIndividu): FicheDuPorte
     const cle = it.money || it.container ? null : `${equipee}|${jsonCanonique({ ...it, uid: undefined, qty: undefined })}`;
     const meme = cle === null ? undefined : empilables.get(cle);
     if (meme) {
-      meme.nombre += it.qty ?? 1;
+      meme.nombre += unitesDeLObjet(it);
       continue;
     }
     const sac = it.inside ? items.find((i) => i.uid === it.inside) : undefined;
     const possession = {
-      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it)), equipee, nombre: it.qty ?? 1,
+      uid: it.uid, ...renvoyable('trappings', it.trappingId, itemLabel(it)), equipee, nombre: unitesDeLObjet(it),
       argent: it.money ?? null, contenant: sac ? { uid: sac.uid, nom: itemLabel(sac) } : null,
     };
     possessions.push(possession);

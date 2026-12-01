@@ -25,9 +25,9 @@ import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import { isNightTestKind } from '../engine/types';
 import { denouerLaRangee, type CascadeApplier } from './cascade';
-import { actorIn, porteurParId } from './monde/combatants';
+import { actorIn, estReservisteHorsGroupe, porteurParId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
-import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, refusePorte, type BandSpec } from './rollSeam';
+import { bandStep, bandRowOfStep, bandCommonMeta, makeBandFactory, refusePorte, surfaceOf, surfaceRow, type BandSpec } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { EXPOSURE_BAND_KINDS } from './bandesDExposition';
 import { sealskinDR, type ExposureKind } from '../engine/exposure';
@@ -71,7 +71,7 @@ function bandable(step: CascadeStep): boolean {
  * laisse passer garde la marque de son propre mint — la fabrique n'est donc pas une porte dérobée par
  * où une étape manuscrite rejoindrait une séquence.
  */
-export const nightBands = makeBandFactory<BuiltCascadeStep>({
+const grouperLesJetsDeNuit = makeBandFactory<BuiltCascadeStep>({
   passe: (step) => (bandable(step) ? null : step),
   cle: nightBandKey,
   rangee: bandRowOfStep,
@@ -96,6 +96,21 @@ export const nightBands = makeBandFactory<BuiltCascadeStep>({
   }),
   meta: (steps) => bandCommonMeta(steps.map((s) => s.meta)),
 });
+
+/** LDB 18 l.296 */
+export function nightBands(steps: readonly BuiltCascadeStep[], get?: Get): BuiltCascadeStep[] {
+  const bandes = grouperLesJetsDeNuit(steps);
+  if (!get || get().battle) return bandes;
+  const etat = get();
+  const entrantes = new Set(steps);
+  return bandes.map((bande) => {
+    const rangs = bande.participants;
+    if (entrantes.has(bande) || !rangs?.some((r) => r.interactive && surfaceOf(get, r.id))) return bande;
+    const estTemoin = (r: BatchParticipant) => r.interactive && estReservisteHorsGroupe(etat, r.id);
+    if (!rangs.some(estTemoin)) return bande;
+    return bandStep(bandSpecOf(bande), rangs.map((r) => (estTemoin(r) ? surfaceRow(get, r.id, r) : r))) ?? bande;
+  });
+}
 
 /** Conséquence d'UNE RANGÉE de bande de nuit — calque de `CascadeApplier`, joué par porteur : `row`
  *  porte le jet ET la charge utile propre au héros (`row.meta`), la bande porte l'entrée de règle. */
@@ -135,12 +150,13 @@ export function bandeDeNuit(rowFn: NightRowApplier, bandFn?: NightBandApplier): 
       const hero = porteurParId(get(), row.id);
       if (!hero || !row.result) { row.outcome = []; continue; }
       const out = rowFn(get, set, step, row, hero, ctx);
-      const lines = denouerLaRangee(row, out?.applique ?? { lignes: [], faits: [] });
+      const lines = denouerLaRangee(row, out?.applique ?? []);
       for (const l of lines) get().ecrireAuJournal(l.entree);
       if (out?.insert?.length) insert.push(...out.insert);
     }
     set(touchActors(get()));
-    return { insert: bandFn ? bandFn(get, set, step, ctx, insert) : nightBands(insert) };
+    const bandeEnCours = get().pendingCascade?.participants === ctx.steps;
+    return { insert: bandFn ? bandFn(get, set, step, ctx, insert) : nightBands(insert, bandeEnCours ? get : undefined) };
   };
 }
 

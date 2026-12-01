@@ -1,5 +1,14 @@
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type DialogueChoice, type DialogueNode, type Scene } from '../../../src/noyau';
+import {
+  buildScene,
+  emptyNarratif,
+  flowFromEffects,
+  paquetDuJeu,
+  type DialogueChoice,
+  type DialogueNode,
+  type Catalogue,
+  type Scene,
+} from '../../../src/noyau';
 import type { DocumentNarratif, NarratifBlock } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
@@ -64,7 +73,7 @@ function construireNarratif(documents: DocumentNarratif[]): NarratifBlock {
 /** Un titre entre guillemets, sauf s'il porte déjà les siens (Document 9, « Tout se passe bien »). */
 const cite = (titre: string): string => (/^[«“"].*[»”"]$/u.test(titre) ? titre : `« ${titre} »`);
 
-function construireScene(documents: readonly DocumentNarratif[]): Scene {
+function construireScene(documents: readonly DocumentNarratif[], cat: Catalogue): Scene {
   const titreDe = (id: string): string => {
     const doc = documents.find((d) => d.id === id);
     if (!doc) throw new Error(`documents-edo : document « ${id} » absent du paquet EDO.`);
@@ -118,7 +127,7 @@ function construireScene(documents: readonly DocumentNarratif[]): Scene {
         ],
       },
     ],
-  });
+  }, cat);
 }
 
 export const scenario: TestScenario = {
@@ -133,8 +142,8 @@ export const scenario: TestScenario = {
     'à la liasse ; deux stades d’un indice de fixture croisent les Documents 8 et 9 (`IndiceStade.documentId`) ' +
     'et sont révélés au Carnet par `revealClue`.',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => {
+  construire: (idNeuf, cat) => {
     const { documents } = paquetDuJeu(diligenceCampaign).narratif;
-    return { party: tousLesHerosDeScenario(idNeuf), scene: construireScene(documents), narratif: construireNarratif(documents) };
+    return { party: tousLesHerosDeScenario(idNeuf), scene: construireScene(documents, cat), narratif: construireNarratif(documents) };
   },
 };

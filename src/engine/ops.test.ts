@@ -20,6 +20,8 @@ import { deFixe, desDuTest, desEnSuite } from './dice.testkit';
 import { opPsy } from './psych/opsPsy';
 import { ciblePsy } from './psych/ciblage';
 import { ligneDeTexte } from './journal';
+import { faitsDe } from './faits';
+import { texteDe } from './journal.testkit';
 
 function hero(p: Partial<Combatant> = {}): Combatant {
   return blessuresSurLeProfil({
@@ -186,11 +188,11 @@ describe("op:'wounds' mode COUP D'ARME (S1) — délègue à woundsFromHit (qual
 describe('applyOps — opérations unitaires', () => {
   it('wounds : perte directe centralisée (Avantage purgé, À Terre à 0 PB)', () => {
     const c = hero({ advantage: 2, wounds: blessuresDeBase(12, 3) });
-    const lines = applyOps(c, [{ op: 'wounds', amount: 5 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
+    const lines = applyOps(c, [{ op: 'wounds', amount: 5 }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds.current).toBe(0);
     expect(c.advantage).toBe(0);
     expect(c.conditions.some((x) => x.id === 'a-terre')).toBe(true);
-    expect(lines[0].texte, 'le journal compte les Blessures réellement perdues (#2915)').toMatch(/subit 3 Blessure/);
+    expect(faitsDe(lines)[0], 'le journal compte les Blessures réellement perdues (#2915)').toMatchObject({ genre: 'blessures', valeur: -3 });
   });
 
   it('wounds extraAP : PA situationnels du coup déduits AVEC les PA de Localisation (poupe/Bélier de collision)', () => {
@@ -231,9 +233,9 @@ describe('applyOps — opérations unitaires', () => {
 
   it('heal : munition Empaleuse logée bloque le soin (LDB 62 l.250, plafonné SOURCE UNIQUE `applyHealWounds`)', () => {
     const c = hero({ wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] });
-    const lines = applyOps(c, [{ op: 'heal', amount: 5 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
+    const lines = applyOps(c, [{ op: 'heal', amount: 5 }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds.current).toBe(11); // 12 − 1 munition logée, pas 13→12
-    expect(lines.map((e) => e.texte).join(' ')).toMatch(/regagne 3 Blessure/); // libellé porte le montant EFFECTIF (post-plafond), pas les 5 demandés
+    expect(faitsDe(lines)).toContainEqual(expect.objectContaining({ genre: 'blessures', cible: c.id, valeur: 3 })); // le fait porte le montant EFFECTIF (post-plafond), pas les 5 demandés
   });
 
   it('healCaster : munition Empaleuse logée sur le LANCEUR bloque son propre soin', () => {
@@ -247,9 +249,9 @@ describe('applyOps — opérations unitaires', () => {
   it('lifeSteal : munition Empaleuse logée sur le drainEUR bloque le PV rendu par le vol de vie', () => {
     const drainer = hero({ id: 'd', wounds: blessuresDeBase(12, 8), conditions: [{ id: 'munition-logee', value: 1 }] });
     const victim = hero({ id: 'v' });
-    const lines = applyOps(victim, [{ op: 'lifeSteal', num: 1, den: 1 }], { idNeuf: idsDeTest, rng: desDuTest, caster: drainer, woundsDealt: 6 }).lignes;
+    const lines = applyOps(victim, [{ op: 'lifeSteal', num: 1, den: 1 }], { idNeuf: idsDeTest, rng: desDuTest, caster: drainer, woundsDealt: 6 });
     expect(drainer.wounds.current).toBe(11); // 8+6=14 → plafonné à 12−1=11
-    expect(lines.map((e) => e.texte).join(' ')).toMatch(/draine 3 Blessure/); // 11−8 = 3 réellement rendues, pas les 6 « dealt »
+    expect(faitsDe(lines)).toContainEqual(expect.objectContaining({ genre: 'blessures', cible: drainer.id, valeur: 3, vol: true })); // 11−8 = 3 réellement rendues, pas les 6 « dealt »
   });
 
   it('lifeSteal : sans munition logée, le montant rendu reste inchangé (non-régression)', () => {
@@ -265,6 +267,12 @@ describe('applyOps — opérations unitaires', () => {
     applyOps(c, [{ op: 'giveTrapping', objet: { id: 'ration' }, perSL: { every: 2, amount: 1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
     const rations = (c.items ?? []).filter((it) => it.trappingId === 'ration');
     expect(rations.length).toBe(3);
+  });
+
+  it('giveTrapping : le prix tiré à la remise est posé sur l’objet reçu', () => {
+    const c = hero({ items: [] });
+    applyOps(c, [{ op: 'giveTrapping', custom: 'Ornement', price: { gold: { dice: { n: 1, sides: 10 } }, silver: 0, brass: 0 } }], { idNeuf: idsDeTest, rng: deFixe(3) });
+    expect(c.items?.find((it) => it.label === 'Ornement')?.price).toEqual({ gold: 3, silver: 0, brass: 0 });
   });
 
   it('giveTrapping : nom inconnu → objet CUSTOM (jamais null, comme l’Effet de scène)', () => {
@@ -301,11 +309,11 @@ describe('applyOps — opérations unitaires', () => {
 
   it('removeCondition sans nom : retire le 1er État porté ; sans État, sans objet : ni effet ni ligne', () => {
     const c = hero({ conditions: [{ id: 'extenue', value: 2 }] });
-    const lines = applyOps(c, [{ op: 'removeCondition' }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
+    const lines = applyOps(c, [{ op: 'removeCondition' }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.conditions.find((x) => x.id === 'extenue')?.value).toBe(1);
-    expect(lines[0].texte).toMatch(/retire 1 État Exténué/);
+    expect(faitsDe(lines)).toEqual([expect.objectContaining({ genre: 'etat', id: 'extenue', valeur: -1 })]);
     const sain = hero();
-    expect(applyOps(sain, [{ op: 'removeCondition' }], { idNeuf: idsDeTest, rng: desDuTest }).lignes.map((e) => e.texte)).toEqual([]);
+    expect(applyOps(sain, [{ op: 'removeCondition' }], { idNeuf: idsDeTest, rng: desDuTest }).map((e) => texteDe(e))).toEqual([]);
   });
 
   it('charMod : durée du contexte (sort), agrégé en UNE ligne de journal', () => {
@@ -317,11 +325,11 @@ describe('applyOps — opérations unitaires', () => {
         { op: 'charMod', characteristic: 'dexterite', mod: -10 },
       ],
       { idNeuf: idsDeTest, rng: desDuTest, label: 'Écorce', defaultDurationRounds: 6 },
-    ).lignes;
+    );
     expect(c.activeEffects).toHaveLength(2);
     expect(c.activeEffects![0]).toMatchObject({ label: 'Écorce', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 6 } });
     expect(lines).toHaveLength(1);
-    expect(lines[0].texte).toBe('Cobaye : Écorce (-10 Agilité, -10 Dextérité, 6 rounds).');
+    expect(texteDe(lines[0])).toBe('Cobaye : Écorce (-10 Agilité, -10 Dextérité, 6 rounds).');
   });
 
   it('sourceSpell : marque les ActiveEffect POSÉS du sort (NI/identité), pas les pré-existants (Dissipation LDB 46)', () => {
@@ -336,9 +344,9 @@ describe('applyOps — opérations unitaires', () => {
 
   it('charMod : durée permanente par défaut → « durée hors combat » au journal', () => {
     const c = hero();
-    const lines = applyOps(c, [{ op: 'charMod', characteristic: 'endurance', mod: 20 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Armure' }).lignes;
+    const lines = applyOps(c, [{ op: 'charMod', characteristic: 'endurance', mod: 20 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Armure' });
     expect(c.activeEffects![0].duration).toEqual({ scale: "permanent" });
-    expect(lines[0].texte).toMatch(/durée hors combat/);
+    expect(texteDe(lines[0])).toMatch(/durée hors combat/);
   });
 
   // #125 — Aux Armes « main/bras inutilisable Nd10[-BE] Rounds » (l.2557/2562/2588) : effet TEMPORAIRE,
@@ -449,9 +457,9 @@ describe('applyOps — opérations unitaires', () => {
 
     it("ctx.location='brasD' (convention DROITIER) → lâche l'arme tenue en MAIN (loadout.main vidé)", () => {
       const c = withWeapon();
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBeUndefined();
-      expect(lines[0].texte).toMatch(/Épée/);
+      expect(texteDe(lines[0])).toMatch(/Épée/);
     });
 
     it("ctx.location='brasG' → cible la main SECONDAIRE (off), la MAIN n'est pas touchée", () => {
@@ -462,8 +470,8 @@ describe('applyOps — opérations unitaires', () => {
 
     it('aucun objet tenu dans cette main → inerte, journalisé (ne plante pas)', () => {
       const c = hero();
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
-      expect(lines[0].texte).toMatch(/ne tenait rien/);
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
+      expect(texteDe(lines[0])).toMatch(/ne tenait rien/);
     });
 
     it("localisation 'corps' (« au hasard l'un de vos deux bras ») → tirage aléatoire via ctx.rng", () => {
@@ -473,23 +481,23 @@ describe('applyOps — opérations unitaires', () => {
       expect(c.loadouts![0].main).toBeUndefined();
     });
 
-    // #476 — Poing de fer ogre (ADE II 02 l.741-745) : capacité `disarmImmune` (`ItemCapabilities`).
-    it("capacité disarmImmune (Poing de fer, ADE II 02 l.741-745) → refuse le désarmement, l'arme reste tenue", () => {
+    // #476 — Poing de fer ogre (ADE II 02 l.737-741) : capacité `disarmImmune` (`ItemCapabilities`).
+    it("capacité disarmImmune (Poing de fer, ADE II 02 l.737-741) → refuse le désarmement, l'arme reste tenue", () => {
       const c = hero({ items: [{ ...itemFromTrappingById('poing-de-fer', idsDeTest)!, uid: 'w1', equipped: true }] });
       c.loadouts = [{ id: 'l1', main: 'w1' }];
       c.activeLoadoutId = 'l1';
       recomputeLoadout(c);
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBe('w1'); // toujours tenu
-      expect(lines[0].texte).toMatch(/impossible de le désarmer/);
+      expect(texteDe(lines[0])).toMatch(/impossible de le désarmer/);
     });
 
     // L'op `disarm` est l'entrée DONNÉE de `items.lacherLArme` : l'arme TENUE se lit dans `c.weapons`.
     it('statbloc (armes sans objet) : l’épée quitte les mains, les Mains nues la remplacent, le journal la nomme', () => {
       const c = hero({ kind: 'ennemi', items: [], weapons: [{ uid: 'sb-epee', label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon] });
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.weapons.map(isUnarmed)).toEqual([true]);
-      expect(lines[0].texte).toMatch(/lâche Épée/);
+      expect(texteDe(lines[0])).toMatch(/lâche Épée/);
     });
 
     it('héros à DEUX sets tenant la même lame : aucun set ne la référence plus, elle reste lâchée après recomputeLoadout', () => {
@@ -509,8 +517,8 @@ describe('applyOps — opérations unitaires', () => {
       const c = hero({ items: [{ ...itemFromTrappingById('crochet', idsDeTest)!, uid: 'crochet-1', equipped: true }] });
       recomputeLoadout(c);
       expect(c.weapons.some((w) => w.label === 'Crochet')).toBe(true);
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
-      expect(lines.some((l) => /lâche Crochet/.test(l.texte)), lines.map((e) => e.texte).join(' | ')).toBe(false);
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
+      expect(lines.some((l) => /lâche Crochet/.test(texteDe(l))), lines.map((e) => texteDe(e)).join(' | ')).toBe(false);
       recomputeLoadout(c);
       expect(c.weapons.some((w) => w.label === 'Crochet')).toBe(true);
     });
@@ -522,16 +530,16 @@ describe('applyOps — opérations unitaires', () => {
       c.activeLoadoutId = 'l1';
       recomputeLoadout(c);
       expect(c.weapons.find((w) => w.uid === 'h1')?.hands).toBe(2);
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasG' }).lignes;
-      expect(lines[0].texte).toMatch(/lâche Hallebarde/);
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasG' });
+      expect(texteDe(lines[0])).toMatch(/lâche Hallebarde/);
       expect(c.weapons.some((w) => w.uid === 'h1')).toBe(false);
     });
 
     it('une arme ORDINAIRE (sans disarmImmune) reste désarmable normalement', () => {
       const c = withWeapon();
-      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' }).lignes;
+      const lines = applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: 'brasD' });
       expect(c.loadouts![0].main).toBeUndefined();
-      expect(lines[0].texte).toMatch(/lâche/);
+      expect(texteDe(lines[0])).toMatch(/lâche/);
     });
   });
 
@@ -578,7 +586,7 @@ describe('applyActiveEffect — pose réelle (applyOps charMod) puis effectiveCh
   const sort = (id: string, casterId = 'm') => ({ source: { kind: 'sort' as const, id }, sourceSpell: { spellId: id, ni: 5, casterId, label: id } });
   /** ctx de `runCastFlow` (`src/noyau/combatFlow.ts`) : `source.kind` vaut `sort` pour TOUT lancement. */
   const priere = (id: string) => ({ source: { kind: 'sort' as const, id }, sourceSpellId: id });
-  const pose = (c: Combatant, mod: number, ctx: object) => applyOps(c, [{ op: 'charMod', characteristic: 'force', mod }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Effet', defaultDurationRounds: 6, ...ctx }).lignes;
+  const pose = (c: Combatant, mod: number, ctx: object) => applyOps(c, [{ op: 'charMod', characteristic: 'force', mod }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Effet', defaultDurationRounds: 6, ...ctx });
   it('deux Prières DIFFÉRENTES se somment ; la MÊME Prière ne se cumule pas (LDB 40 l.19)', () => {
     const c = hero(); pose(c, 10, priere('benediction-de-bataille')); pose(c, 10, priere('prouesses-martiales'));
     expect(effectiveChar(c, 'force')).toBe(50);
@@ -647,7 +655,7 @@ describe("op:'grantPsychTrait' / op:'removePsychTrait' — Traits psychologiques
     const c = hero({ psychTraits: [{ type: 'animosite', cible: ciblePsy.groupe('elfe') }] });
     applyOps(c, [opPsy.retrait()], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.psychTraits).toEqual([]);
-    expect(() => applyOps(c, [opPsy.retrait()], { idNeuf: idsDeTest, rng: desDuTest }).lignes).not.toThrow();
+    expect(() => applyOps(c, [opPsy.retrait()], { idNeuf: idsDeTest, rng: desDuTest })).not.toThrow();
     expect(c.psychTraits).toEqual([]);
   });
 });
@@ -661,9 +669,9 @@ describe("op:'sinMod' — Points de Péché ± (LDB 40 l.36 ; ACE Annexe I « P�
     expect(c.sinPoints).toBe(2);
     applyOps(c, [{ op: 'sinMod', amount: -5 }], { idNeuf: idsDeTest, rng: desDuTest }); // « enlevez … » ne descend jamais sous 0
     expect(c.sinPoints).toBe(0);
-    const lines = applyOps(c, [{ op: 'sinMod', amount: -1 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes; // à 0 : sans objet
+    const lines = applyOps(c, [{ op: 'sinMod', amount: -1 }], { idNeuf: idsDeTest, rng: desDuTest }); // à 0 : sans objet
     expect(c.sinPoints).toBe(0);
-    expect(lines.map((e) => e.texte)).toEqual([]);
+    expect(lines.map((e) => texteDe(e))).toEqual([]);
   });
 });
 
@@ -673,13 +681,13 @@ describe("op:'corruptionExposure' — Test d'Exposition (LDB 19 l.29)", () => {
     const seen: unknown[] = [];
     const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'mineure', nature: 'physique' }], { idNeuf: idsDeTest, rng: desDuTest,
       onCorruptionExposure: (cible, level, nature) => { seen.push([cible, level, nature]); return [ligneDeTexte('ouvert')]; },
-    }).lignes;
+    });
     expect(seen).toEqual([[c, 'mineure', 'physique']]);
     expect(lines).toEqual([ligneDeTexte('ouvert')]);
   });
   it('sans contexte (moteur pur) : journalisée inerte, niveau libellé, aucune Corruption ajoutée', () => {
     const c = hero();
-    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
+    const lines = applyOps(c, [{ op: 'corruptionExposure', level: 'moderee' }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(lines).toEqual(["Cobaye doit réaliser un Test d'Exposition Modérée à la Corruption."].map((x) => ligneDeTexte(x)));
     expect(c.corruption ?? 0).toBe(0);
   });
@@ -690,25 +698,25 @@ describe("op:'corruption' amount négatif — Absolution (LDB 19 l.167-182, #97 
     const c = hero({ corruption: 3 });
     let onCorruptionCalls = 0;
     const lines = applyOps(c, [{ op: 'corruption', amount: -2 }], { idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: () => { onCorruptionCalls++; return { lignes: [ligneDeTexte('ne devrait jamais apparaître')], faits: [] }; },
-    }).lignes;
+      onCorruption: () => { onCorruptionCalls++; return [ligneDeTexte('ne devrait jamais apparaître')]; },
+    });
     expect(c.corruption).toBe(1);
     expect(onCorruptionCalls).toBe(0);
-    expect(lines).toEqual(['Cobaye : -2 Point(s) de Corruption (total 1).'].map((x) => ligneDeTexte(x)));
+    expect(faitsDe(lines)).toEqual([{ genre: 'corruption', cible: c.id, camp: 'groupe', valeur: -2, total: 1 }]);
   });
 
   it('plancher 0 : jamais négatif même si amount dépasse le total courant', () => {
     const c = hero({ corruption: 1 });
-    const lines = applyOps(c, [{ op: 'corruption', amount: -5 }], { idNeuf: idsDeTest, rng: desDuTest }).lignes;
+    const lines = applyOps(c, [{ op: 'corruption', amount: -5 }], { idNeuf: idsDeTest, rng: desDuTest });
     expect(c.corruption).toBe(0);
-    expect(lines).toEqual(['Cobaye : -1 Point(s) de Corruption (total 0).'].map((x) => ligneDeTexte(x)));
+    expect(faitsDe(lines)).toEqual([{ genre: 'corruption', cible: c.id, camp: 'groupe', valeur: -1, total: 0 }]);
   });
 
   it('amount positif : passe par ctx.onCorruption, qui reçoit la CIBLE de l’op', () => {
     const c = hero();
     const seen: unknown[] = [];
     applyOps(c, [{ op: 'corruption', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest,
-      onCorruption: (cible, n) => { seen.push([cible, n]); return { lignes: [ligneDeTexte('gain')], faits: [] }; },
+      onCorruption: (cible, n) => { seen.push([cible, n]); return [ligneDeTexte('gain')]; },
     });
     expect(seen).toEqual([[c, 2]]);
     expect(c.corruption ?? 0).toBe(0); // le hook gère le total lui-même (store) — non simulé ici
@@ -772,7 +780,7 @@ describe("op:'rollTable' — tirage sur table par fourchette (findTableEntry, so
   it('signale le jet modifié hors de la table sans appliquer la rangée « Mort »', () => {
     const c = hero();
     const ctx = { idNeuf: idsDeTest, rng: deFixe(10) };
-    expect(() => applyOps(c, [table({ mod: 90 })], ctx).lignes).toThrow('[rangée de table] « 100 » introuvable');
+    expect(() => applyOps(c, [table({ mod: 90 })], ctx)).toThrow('[rangée de table] « 100 » introuvable');
     expect(c.dead).not.toBe(true);
   });
 
@@ -806,15 +814,15 @@ describe('op `gainResource` — un `amount` NÉGATIF retire (Dague voleuse de ch
   });
   it('le retrait est JOURNALISÉ avec le nombre RETIRÉ (jamais un no-op silencieux)', () => {
     const c = hero({ fortune: 2 });
-    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes;
-    expect(lines.map((e) => e.texte).join(' ')).toContain('−1 Point de Chance');
-    expect(lines.map((e) => e.texte).join(' ')).toContain('(total 1)');
+    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { idNeuf: idsDeTest, rng: makeRNG(1) });
+    expect(lines.map((e) => texteDe(e)).join(' ')).toContain('−1 Point de Chance');
+    expect(lines.map((e) => texteDe(e)).join(' ')).toContain('(total 1)');
   });
   it('le PLANCHER est celui du compteur, pas de l’argument : 0 − 1 → 0, et RIEN n’est journalisé', () => {
     const c = hero({ fortune: 0 });
-    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { idNeuf: idsDeTest, rng: makeRNG(1) }).lignes;
+    const lines = applyOps(c, [{ op: 'gainResource', resource: 'fortune', amount: -1 }], { idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(c.fortune).toBe(0);
-    expect(lines.map((e) => e.texte)).toEqual([]);
+    expect(lines.map((e) => texteDe(e))).toEqual([]);
   });
   it('Destin suit la même règle', () => {
     const c = hero({ fate: 3 });
@@ -841,7 +849,7 @@ describe('augmentWeapon — l’arme tenue est celle du set actif résolu', () =
     loadoutSetSlot(c, lo.id, 'main', 'grande-hache');
     loadoutSetSlot(c, lo.id, 'secondaire', 'dague');
     recomputeLoadout(c);
-    const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: ['dague'] }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 }).lignes;
+    const lignes = applyOps(c, [{ op: 'augmentWeapon', addQualities: ['magique'], requiresWeapon: ['dague'] }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Sonde', defaultDurationRounds: 2 });
     expect(lignes).toEqual(['Cobaye : aucune arme en main à enchanter (Sonde).'].map((x) => ligneDeTexte(x)));
     expect(c.items!.find((i) => i.uid === 'dague')!.enchants).toBeUndefined();
   });

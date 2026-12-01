@@ -50,6 +50,7 @@ import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import { equipageApte, ecrireActeur, inBattleId } from './monde/combatants';
+import { reserveSoumiseALEntretien } from './compagnies';
 import { garanti } from '../lib/garanti';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { estCompetenceDePropulsion } from '../engine/propulsion';
@@ -138,7 +139,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
 }
 
 /** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
- *  MSRC 07 l.11–17 ; MDG 13 l.18–19. */
+ *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
   const milieu = milieuDeLaCoque(ship, get().travelPlan);
   return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;
@@ -249,6 +250,22 @@ function avecLEquipage(vessel: CampaignVessel, equipage: CampaignVessel['porteur
   };
 }
 
+/** Le héros vivant `h` en porteur de maladies : sa rangée de Résistance, sa Contraction, l'écriture de son état. */
+const porteurDuHeros = (h: Combatant, ecrire: () => void): PorteurABord => ({
+  id: h.id,
+  porteur: h,
+  rangee: { actor: h, ligne: { test: RESISTANCE } },
+  contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId) }),
+  ecrire,
+});
+
+/** Les porteurs qu'une Contraction connaît : ceux à bord (`porteursABord`), puis les réservistes vivants suivis, que le repas de leur lieu expose (`runDailyUpkeep`). LDB 66 l.5 ; MyEdO/game#5302 */
+export function porteursDeMaladies(get: Get, set: SetFn): PorteurABord[] {
+  const reserve = reserveSoumiseALEntretien(get()).filter((m) => !m.heros.dead)
+    .map((m) => porteurDuHeros(m.heros, () => set(ecrireActeur(get(), m.heros.id, (h) => h))));
+  return [...porteursABord(get, set), ...reserve];
+}
+
 /**
  * Les PORTEURS DE MALADIES à bord du navire de campagne : les PJ vivants, puis l'équipage PNJ collectif
  * (`CampaignVessel.porteurDeLEquipage`) tant que son effectif présent (`shipboardSouls`) n'est pas nul. Chacun dit sa
@@ -261,13 +278,7 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
     party: [...e.party],
     ...(equipage && e.vessel ? { vessel: avecLEquipage(e.vessel, equipage) } : {}),
   }));
-  const pjs = s.party.filter((h) => !h.dead).map((h): PorteurABord => ({
-    id: h.id,
-    porteur: h,
-    rangee: { actor: h, ligne: { test: RESISTANCE } },
-    contraction: (diseaseId) => enContraction({ actor: h, ligne: ligneDeContraction(h, diseaseId) }),
-    ecrire: ecrire(),
-  }));
+  const pjs = s.party.filter((h) => !h.dead).map((h) => porteurDuHeros(h, ecrire()));
   if (!s.vessel || !shipboardSouls(s).crew) return pjs;
   const equipage: PorteurDeMaladies = { label: t('crew.lEquipage'), ...structuredClone(s.vessel.porteurDeLEquipage ?? {}) };
   const rangee: BandPorteur = { monde: true, ligne: { test: RESISTANCE, valeur: rule('mer-resistance-de-l-equipage') } };
@@ -280,13 +291,13 @@ export function porteursABord(get: Get, set: SetFn): PorteurABord[] {
   }];
 }
 
-/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur à bord
- *  (`porteursABord`) contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
+/** Le verdict de la rangée `row` d'une bande de Contraction contre `diseaseId` : son porteur (`porteursDeMaladies`)
+ *  contracte sur échec, puis son état s'écrit. Rend le porteur et les lignes de la contraction ;
  *  rien sans porteur ni dé. LDB 20 l.25 ; MDG 14 l.208-209 */
 export function contracterABord(
   get: Get, set: SetFn, row: BatchParticipant, diseaseId: string, rng: RNG, opts?: { instant?: boolean },
 ): { porteur: PorteurDeMaladies; lignes: string[] } | undefined {
-  const aLui = porteursABord(get, set).find((p) => p.id === row.id);
+  const aLui = porteursDeMaladies(get, set).find((p) => p.id === row.id);
   if (!aLui || !row.result) return undefined;
   const lignes = applyContraction(aLui.porteur, diseaseId, row.result.success, rng, opts);
   aLui.ecrire();
@@ -372,11 +383,11 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const combatants = get().battle?.combatants ?? get().party;
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
   const lines: EntreeDuJournal[] = [ligneDeTexte(t('crew.shantyStart', { name: nomDe(singer), shanty: shanty.label, min: minutes }))];
-  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }).lignes);
+  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
   if (shanty.captainOps?.length) {
     const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship));
     const captain = crew.find((c) => roles.get(c.id) === 'capitaine');
-    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }).lignes);
+    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
     else lines.push(ligneDeTexte(t('crew.noCaptain')));
   }
   singer.singingShanty = { shantyId, label };
@@ -393,9 +404,9 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
   if (!song) return [];
   delete singer.singingShanty;
   const combatants = get().battle?.combatants ?? get().party;
-  const porte: Applique = { lignes: [], faits: [] }; // États PORTÉS par la chanson (#1695) : ils partent avec elle, et ça se dit
+  const porte: Applique = []; // États PORTÉS par la chanson (#1695) : ils partent avec elle, et ça se dit
   for (const c of combatants) removeActiveEffects(c, (e) => e.effectId === song.shantyId, porte);
-  return [ligneDeTexte(t('crew.shantyEnd', { name: nomDe(singer) })), ...porte.lignes];
+  return [ligneDeTexte(t('crew.shantyEnd', { name: nomDe(singer) })), ...porte];
 }
 
 /**
@@ -636,7 +647,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
     const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng);
-    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { purpose: 'gages équipage' });
+    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { motif: 'gagesDEquipage' });
     vessel = out.vessel;
     set({ vessel });
     bloc.factorRolls.push(...out.factorRolls);

@@ -27,8 +27,10 @@ import { ligneDeTexte } from '../engine/journal';
 import { bus, EVT } from './bus';
 import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { unpackHouseRules } from './persistance/save';
+import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 const emis = ({ evenements }: ResultatDeLAppel) => evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));
 
@@ -159,7 +161,8 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
   const horsJournal = (partie: Partie): string => JSON.stringify({ ...partie.etat(), journal: undefined, lignesAuJournal: undefined });
 
   it('chez un invité, hors combat, chaque verbe `hôte` se refuse au journal sans rien jouer ni envoyer', () => {
-    expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration des sièges, rien d’autre (#5287)').toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ']);
+    expect(VERBES_D_HOTE, 'la classe `hôte` est l’administration de la partie : ses sièges (#5287) et le contenu de son projet (MyEdO/game#5300), rien d’autre')
+      .toEqual(['affecterLeHerosAuSiege', 'affecterLEmplacementAuSiege', 'affecterLeSiegeMJ', 'poserLeContenuDuProjet']);
     const partie = creerPartie(chezLInvite(etatAttable()), ENTREES);
     try {
       const envoi = vi.fn();
@@ -260,7 +263,7 @@ describe('creerPartie — l’intention sans siège joue l’action de l’état
 });
 
 describe('creerPartie — le journal de l’appel, capté à ses écrivains', () => {
-  const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
+  const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 
   it('une scène où l’on entre deux fois rend deux fois sa ligne d’entrée, une par appel', () => {
     const scene = { ...testScene(), startMessage: { texte: 'Vous entrez dans la salle.' } };
@@ -343,7 +346,7 @@ describe('creerPartie — le `set` du propriétaire', () => {
 
 /** L'instantané que l'hôte diffuse, copié comme le réseau le porte. */
 const instantane = (hote: Partie): Record<string, unknown> => JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.etat()))) as Record<string, unknown>;
-const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [l.entree.texte] : []));
+const textes = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 const deCombat = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'combat' ? [l.evenement] : []));
 const etatsGagnesDe = ({ evenements }: ResultatDeLAppel) => evenements.filter((e) => e.type === 'etatGagne');
 
@@ -529,17 +532,17 @@ describe('Partie.recevoir — l’instantané de l’hôte entre par un appel (#
     const partie = creerPartie({ ...initial, net: { ...initial.net, mode: 'hote' } }, ENTREES);
     const regle = 'combat-aa-armement';
     const publications: unknown[] = [];
-    const arreter = partie.abonner((etat) => {
-      publications.push(unpackHouseRules(instantaneDeLaCoop(etat)).rules);
+    const arreter = partie.abonner(() => {
+      publications.push(unpackHouseRules(instantaneDeLaCoop(partie.etat())).rules);
     });
     try {
       expect(partie.etat().party).toEqual([]);
-      reglerUneRegleMaison(null, partie.etat(), 'test-bandes-auto', 'off', partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), 'test-bandes-auto', partie.reprojeterLEquipement);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
-      reglerUneRegleMaison(null, partie.etat(), regle, true, partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
-      remettreUneRegleMaison(null, partie.etat(), regle, partie.reprojeterLEquipement);
+      reglerUneRegleMaison(null, {}, partie, 'test-bandes-auto', 'off');
+      remettreUneRegleMaison(null, {}, partie, 'test-bandes-auto');
+      reglerUneRegleMaison(null, {}, partie, regle, true);
+      reglerUneRegleMaison(null, {}, partie, regle, true);
+      remettreUneRegleMaison(null, {}, partie, regle);
+      remettreUneRegleMaison(null, {}, partie, regle);
       expect(publications).toEqual([{ 'test-bandes-auto': 'off' }, {}, { [regle]: true }, {}]);
     } finally {
       arreter();

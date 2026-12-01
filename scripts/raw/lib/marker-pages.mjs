@@ -4,8 +4,9 @@
 // `scripts/raw/split-livre.mjs` (livre neuf) et `scripts/raw/marker-split.mjs` (ré-extraction
 // alignée sur une structure ancienne).
 //
-// Marker est lancé PAR TRANCHES (`--page_range a-b`, une sous-arborescence
-// `slices/<a>-<b>/<pdf>/<pdf>.md` par run : une extraction d'un tenant est tuée faute de mémoire).
+// Marker est lancé d'un tenant (`<pdf>/<pdf>.md`) ou PAR TRANCHES (`--page_range a-b`, une
+// sous-arborescence `slices/<a>-<b>/<pdf>/<pdf>.md` par run : un gros livre d'un tenant est tué
+// faute de mémoire).
 // Le séparateur `{N}----` porte l'index ABSOLU 0-based de la page quelle que soit la tranche
 // (mesuré : tranche 40-79 → séparateurs {40}…{79}), donc page PDF 1-based = N + 1.
 import { statSync } from 'node:fs'
@@ -18,6 +19,15 @@ import { estLigneDeTitre, ouvreSur } from './titres.mjs'
 /** Séparateur de page de la sortie paginée de Marker : `{N}----` seul sur sa ligne.
  *  Mesuré sur le CRB 5e : 378/378 séparateurs portent 48 tirets — aucun cas à 4. */
 const SEP_PAGE = /^\{(\d+)\}-{5,}\s*$/m
+
+/** Racine de l'extraction Marker d'un livre, à passer à `mdsDeMarker`, `mdsDeRestitutions` et
+ *  `commandeRestitution` : `<sortie>/slices` pour une extraction par tranches, la sortie elle-même
+ *  pour une extraction d'un tenant.
+ *  @param {string} sortie dossier de sortie du livre (`sortieMarkerDe`) @returns {string} */
+export function racineDExtraction(sortie) {
+  const tranches = join(sortie, 'slices')
+  return estDossier(tranches) ? tranches : sortie
+}
 
 /** Les `.md` d'une arborescence de sortie Marker, dans l'ordre des pages.
  *  @param {string} chemin fichier `.md`, dossier de TRANCHES (`<a>-<b>/<pdf>/<pdf>.md`), ou dossier
@@ -166,7 +176,7 @@ const cleDeRepetition = (l) => l.normalize('NFKC').toLowerCase().replace(/\d+/g,
  *  de la page Marker ou de ses deux voisines (Marker range un paragraphe à cheval sur une page d'un
  *  seul côté) : la comparaison ignore les blancs, donc la césure de fin de ligne, le mot composé
  *  recollé par Marker et le blanc de crénage du PDF (« interf ère »), et l'ordre des lignes entre
- *  elles. Le sac de mots ne suffit pas (mesuré LRCC p.33 : les puces « … le clan Moulder » ont tous
+ *  elles. Le sac de mots ne suffit pas (mesuré LRCC 18 l.102-103 : les puces « … le clan Moulder » ont tous
  *  leurs mots ailleurs sur la page). Une ligne de moins de deux mots est NEUTRE (elle n'ouvre ni ne
  *  coupe un run, et compte dans celui qu'elle traverse) : une cellule de table d'un mot se retrouve
  *  presque toujours ailleurs. Écartés : le nombre nu (folio) et la ligne répétée sur `REPETEE` pages

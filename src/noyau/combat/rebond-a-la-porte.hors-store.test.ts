@@ -22,7 +22,8 @@ import { draineCascade } from '../cascade.testkit';
 import { emptyScene } from '../monde/scene';
 import { findSpellById } from '../../data';
 import type { Combatant } from '../../engine/types';
-import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
+import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,7 +32,7 @@ const CHARS = { 'capacite-de-combat': 45, 'capacite-de-tir': 45, force: 40, endu
 
 const mk = (kind: Combatant['kind'], id: string, over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
-    id, label: id, kind, characteristics: { ...CHARS },
+    id, label: id, kind, ...(kind === 'heros' ? {} : { porteurDeFiche: FICHE_DE_TEST }), characteristics: { ...CHARS },
     wounds: blessuresDeBase(30), advantage: 0, conditions: [], traumas: [], criticalWounds: 0,
     weapons: [], items: [], skills: [], talents: [], traits: [], movement: 4, bodyShape: 'humanoide',
     pos: { x: 0, y: 0 }, fate: 0, engagedWith: [], size: 'moyenne',
@@ -73,7 +74,7 @@ function poserLeDe(actorId: string, n: number): void {
   banc.getState().jetImposerLeResultat('cascadeTirage', n, st!.id);
 }
 
-const lu = (): string => (banc.getState().battle?.log ?? []).map((e) => e.entree.texte).join(' | ');
+const lu = (): string => (banc.getState().battle?.log ?? []).map((e) => texteDe(e.entree)).join(' | ');
 const rebonds = (): number => lu().match(/rebondit sur/g)?.length ?? 0;
 
 describe('LDB 47 l.340 — le rebond attend la fenêtre de SAUVEGARDE de la cible', () => {

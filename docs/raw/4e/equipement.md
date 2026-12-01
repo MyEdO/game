@@ -489,7 +489,7 @@ Utilisé avec Corde (Enc 1, 8/4 la corde de 10 m). Test d'Athlétisme selon MJ.
 
 Prix absolus et risque de maladie propres à un établissement, distincts des prix listés.
 
-> ACE 02 l.99 : « **Prix :** chambre, commune 5 sc par nuit(5 % de risque d'exposition à la vérole urticante) ; repas, auberge 3 sc (5 % de risque d'exposition à la courante galopante). »
+> ACE 04 l.247 : « **Prix :** chambre, commune 5 sc par nuit(5 % de risque d'exposition à la vérole urticante) ; repas, auberge 3 sc (5 % de risque d'exposition à la courante galopante). »
 
 **Implémente :** [État calculé](../implemente.generated.md#4eequipementoffre-d-un-etablissement-asile-de-nuit-ace)
 
@@ -507,7 +507,6 @@ Les chapitres suivants contiennent essentiellement des **listes de prix** sans r
 | **68** — Livres et documents | Cartes, parchemins, journaux intimes… | Catalogue banal |
 | **69** — Outils professionnels et Ateliers | Kits par métier (Forgeron, Herboriste…) | Catalogue — requis pour les Activités (voir `activites.md`) |
 | **74** — Possessions diverses | Objet courant (corde, tente, sac de couchage…) | Catalogue — exceptions à effet listées ci-dessus |
-| **75** — Mercenaires | Coût journalier / hebdomadaire + bonus | Catalogue de PNJ recrutables |
 | **70** — Animaux et véhicules | Montures, véhicules, animaux de trait + Contenu | Catalogue + règles montures → [`deplacement.md`](deplacement.md) |
 
 ---

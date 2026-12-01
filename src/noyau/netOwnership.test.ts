@@ -32,6 +32,7 @@ const base = (over: Partial<Jeu>): Jeu =>
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
     party: [{ id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }],
     possessions: [],
+    compagnies: [], compagnieDuGroupe: null,
     battle: { order: ['h1', 'h2'], turn: 0, combatants: [
       { id: 'h1', kind: 'heros' }, { id: 'h2', kind: 'heros' }, { id: 'e1', kind: 'ennemi' },
     ] },
@@ -239,6 +240,12 @@ describe('possession réseau (netOwnership)', () => {
       expect(intentAllowedFor(s, 1, verbe, ['h2'])).toBe(true);
       expect(intentAllowedFor(s, 1, verbe, ['h1'])).toBe(true);
     }
+  });
+
+  it('fouillerLeSite (Lustria 84 l.44) : le siège qui tient le héros qui fouille, et lui seul', () => {
+    const s = base({ battle: null } as unknown as Partial<Jeu>);
+    expect([intentAllowedFor(s, 1, 'fouillerLeSite', ['h2', 'fouiller-la-cite']), intentAllowedFor(s, 1, 'fouillerLeSite', ['h1', 'fouiller-la-cite'])]).toEqual([true, false]);
+    expect([intentAllowedFor(s, 0, 'fouillerLeSite', ['h1', 'fouiller-la-cite']), intentAllowedFor(s, 0, 'fouillerLeSite', ['h2', 'fouiller-la-cite'])]).toEqual([true, false]);
   });
 
   it('carnet d’enquête (#2415) : l’invité épingle et marque vu hors combat sans modale, en combat aussi', () => {

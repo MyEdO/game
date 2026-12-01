@@ -78,7 +78,7 @@ L'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membr
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Mousse artilleur – Bronze 3**
+#### h **Mousse artilleur – Bronze 3**
 
 **Compétences :** Athlétisme, Corps à corps (Bagarre), Escalade, Esquive, Langue (Bataille), Natation, Perception, *Projectiles (Poudre noire)*, Ramer, Résistance
 
@@ -86,7 +86,7 @@ L'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membr
 
 Rechargement rapide **Possessions :** hamac, seau
 
-**Artilleur de navire – Argent 3**
+#### **Artilleur de navire – Argent 3**
 
 **Compétences :** Calme, Corps à corps (Base), Pari, Ragot,
 
@@ -164,7 +164,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 # **Évolution de Carrière**
 
-### <sup>h</sup> **Chanteur – Argent 1**
+#### h **Chanteur – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Bagarre), *Divertissement (Chant)*, Esquive, Musicien (Accordéon, Flûtiau *ou* Violon), Natation, Ragot, Ramer, Résistance à l'alcool, Voile
 
@@ -274,7 +274,7 @@ Mais après avoir acquis les rudiments de l'art de prendre le vent et de s'orien
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Mousse – Argent 1**
+#### h **Mousse – Argent 1**
 
 **Compétences :** Corps à corps (Bagarre), Escalade,
 
@@ -360,7 +360,7 @@ Des bandes de Naufrageurs sévissent autour des côtes de toutes les nations du 
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Pilleur d'épaves – Bronze 2**
+#### h **Pilleur d'épaves – Bronze 2**
 
 **Compétences :** *Corps à corps (Base)*, Escalade, Esquive,
 
@@ -475,7 +475,7 @@ Les Nautoniers sont connus pour travailler sur les fleuves de l'Empire, mais év
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Guide portuaire – Bronze 4**
+#### h **Guide portuaire – Bronze 4**
 
 **Compétences :** Corps à corps (Base), Intuition, Natation, *Orientation*, Perception, Ragot, Ramer, Résistance à l'alcool, Savoir (Océans), Savoir (Région) **Talents :** Marinier, Pêcheur, Sens de l'orientation,
 
@@ -571,7 +571,7 @@ Les Officiers de navire, surtout les capitaines, sont l'autorité suprême à bo
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Enseigne – Argent 1**
+#### h **Enseigne – Argent 1**
 
 **Compétences :** Athlétisme, *Commandement*, Corps à corps (Base), Escalade, Natation, Perception, Ragot,
 
@@ -581,7 +581,7 @@ Sens de l'orientation
 
 **Possessions :** arme simple, uniforme
 
-**Officier – Argent 5**
+#### **Officier – Argent 5**
 
 **Compétences :** Calme, Intimidation, Orientation, Projectiles (Poudre noire), Résistance, Savoir
 
@@ -595,7 +595,7 @@ Loup de mer, Pilote
 
 bonne qualité
 
-**Capitaine – Or 2**
+#### **Capitaine – Or 2**
 
 **Compétences :** Art (Cartographie), Charme,
 
@@ -609,7 +609,7 @@ Voyageur aguerri
 
 journal du capitaine
 
-**Amiral – Or 5**
+#### **Amiral – Or 5**
 
 **Compétences :** Langue (Au choix), Savoir (Au choix)
 
@@ -671,7 +671,7 @@ Les prêtres de Manann travaillent et prêchent à bord des navires aussi souven
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Initié – Bronze 2**
+#### h **Initié – Bronze 2**
 
 **Compétences :** Athlétisme, Calme, Langue (Classique), Natation, *Prière*, Ramer, Résistance, Résistance à l'alcool, Savoir (Manann), Voile
 
@@ -754,7 +754,7 @@ Les Ratisseurs de plages subsistent sur le littoral grâce à leur astuce, car i
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Récupérateur – Bronze 1**
+#### h **Récupérateur – Bronze 1**
 
 **Compétences :** Corps à corps (Base), Discrétion (Rurale), Escalade, Esquive, Marchandage, *Perception*, Ragot, Ramer, Savoir (Côtes et marées), Survie en extérieur
 
@@ -762,7 +762,7 @@ Les Ratisseurs de plages subsistent sur le littoral grâce à leur astuce, car i
 
 Pêcheur, Sens de l'orientation **Possessions :** filet de pêche, sac à cordons
 
-**Ratisseur de plages – Bronze 3**
+#### **Ratisseur de plages – Bronze 3**
 
 **Compétences :** Natation, Piégeage, Projectiles (Fronde), Résistance, Résistance à l'alcool, Savoir (Au choix) **Talents :** Brouet, Fuite !, Imperturbable, Nomade **Possessions :** bottes trouvées, chapeau de pluie, justaucorps de cuir
 

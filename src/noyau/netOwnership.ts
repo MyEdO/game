@@ -115,7 +115,7 @@ export function siegesRequis(s: Pick<Jeu, 'party' | 'net'>): number[] {
   const requis = new Set<number>([0]);
   for (const h of s.party) {
     if (h.dead || h.outOfRencontre) continue;
-    const owner = s.net.ownership[h.id] ?? 0;
+    const owner = siegeDuHeros(s.net, h);
     if (s.net.seatNames[owner] != null) requis.add(owner);
   }
   return [...requis].sort((a, b) => a - b);
@@ -193,7 +193,7 @@ export function decidingSeat(s: Pick<Jeu, 'net'>): number {
  * Pendant l'application d'un intent, « local » = le siège AGISSANT (cf. `withActingSeat`) — c'est ce
  * qui permet aux gardes d'action de `combatSlice` de servir l'invité sans une ligne de code par flux.
  */
-export function ownsLocal(state: Jeu, combatantId: string | undefined): boolean {
+export function ownsLocal(state: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>, combatantId: string | undefined): boolean {
   const { mode, mySeat } = state.net;
   if (mode === 'local') return true;
   return seatOwns(state, actionDuSiege?.siege ?? mySeat, combatantId);
@@ -207,13 +207,13 @@ export function ownsLocal(state: Jeu, combatantId: string | undefined): boolean 
  * refus local (`refusDeLIntention`) et l'intention routée (`ROUTE_DU_MONDE`) répondent par la même table de vérité.
  * SOLO : toujours vrai.
  */
-export function ownsGroupDecision(s: Jeu): boolean {
+export function ownsGroupDecision(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): boolean {
   return ownsLocal(s, WORLD_STEP_OWNER);
 }
 
 /** Le refus d'une décision de groupe que ce siège ne tient pas (`ownsGroupDecision`), nommant le siège du monde qui la
  *  tient (`worldSeat`) ; `null` s'il la tient. #4530 */
-export function refusDeDecisionDeGroupe(s: Jeu): string | null {
+export function refusDeDecisionDeGroupe(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' | 'possessions'>): string | null {
   return ownsGroupDecision(s) ? null : t('groupe.refus.siege', { siege: nomDuSiege(s.net, worldSeat(s)) });
 }
 
@@ -232,7 +232,7 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && ownsLocal(s, c.id);
+  if (c.kind === 'heros') return jetSurfaced(s, c) && ownsLocal(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null; // conduit par le MJ (bac-à-sable) sinon IA
   return false;
 }
@@ -373,7 +373,7 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   if (!c) return false;
   const solo = s.net.mode === 'local';
-  if (c.kind === 'heros') return !c.aiControlled && (solo || seatOwns(s, seat, c.id));
+  if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
   return false;
 }
@@ -425,7 +425,7 @@ export function controlsActive(state: Jeu): boolean {
  *  l'hôte tient tout emplacement non attribué) − héros possédés. */
 export function seatSlotsRemaining(s: Pick<Jeu, 'net' | 'party' | 'tailleDuGroupe'>, seat: number): number {
   const slots = Array.from({ length: s.tailleDuGroupe }, (_, rang) => s.net.slots[rang] ?? 0).filter((x) => x === seat).length;
-  const owned = s.party.filter((h) => siegeDuHeros(s.net, h.id) === seat).length;
+  const owned = s.party.filter((h) => siegeDuHeros(s.net, h) === seat).length;
   return slots - owned;
 }
 
@@ -665,13 +665,21 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     ['epinglerLIndice', TOUJOURS],
     ['marquerLesIndices', TOUJOURS],
     // Composition du groupe : tranchée par le geste, une fois — l'ajout par `refusDAjoutAuGroupe`, le retrait et le
-    // remplacement par `refusDeComposerLeHeros` (`partyFlow.ts`).
+    // remplacement par `refusDeComposerLeHeros`, l'engagement et la mise en réserve par `refusDEngager` et
+    // `refusDeMettreEnReserve` (`partyFlow.ts`).
     ['recruterLeHeros', TOUJOURS],
     ['renvoyerLeHeros', TOUJOURS],
     ['remplacerLeHeros', TOUJOURS],
-    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu.
+    ['engagerLeHeros', TOUJOURS],
+    ['mettreEnReserve', TOUJOURS],
+    // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
+    // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
+    ['affecterAuPatron', PAR_ARG0],
+    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
+    // d'un site (Lustria 84 l.44).
     ['affecterAuRoleDeMarche', PAR_ARG0],
     ['jouerALaTaverne', PAR_ARG0],
+    ['fouillerLeSite', PAR_ARG0],
     // Activités d'interlude (audit M7) : le 1er argument est le héros visé — son propriétaire agit ; composer et
     // pratiquer une Activité se choisit au siège du héros de la rangée (`fenetreChoisir('interlude', …)`).
     ['commanderLObjet', PAR_ARG0],

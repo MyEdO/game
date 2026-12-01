@@ -57,6 +57,8 @@ import { conditionSchema, extendedTestSchema, flowTestSchema, gameOpSchema, suje
 import { coDescendre } from './schemas/grammaire/descente';
 import { estObjet } from '../lib/objet.mjs';
 import paquetDeTest from '../scenes/fixtures/paquet-de-test.json';
+import { jugerSousCatalogue, parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 /**
  * EN-TÊTE STRUCTURÉ de la garde (#1475).
@@ -174,7 +176,7 @@ describe('structures de la donnée — stock nominatif décroissant (#1463 L0)',
         .map(([cle, occurrence]) => `${occurrence.champ}.${cle}`),
     );
     expect(lignes(references)).toEqual(['copies.op', 'refusees.op']);
-    expect(reperesDuParse(gameOpSchema, expose)).toContainEqual(
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => reperesDuParse(gameOpSchema, expose))).toContainEqual(
       expect.objectContaining({ path: ['disease', 'id'], type: 'maladie' }),
     );
   });
@@ -518,7 +520,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
     ['criticals.json', 'id', 'id', 'etats.json'],
     ['maladies.json', 'symptoms', 'symptomId', 'symptoms.json'],
     ['activities.json', 'table', 'id', 'tables.json'],
-    [PAQUET_DE_TEST, 'members', 'entityId+…', PAQUET_DE_TEST],
+    [PAQUET_DE_TEST, 'ambush', 'encounter,scene', PAQUET_DE_TEST],
   ])('%s › %s {%s} est une occurrence de référence dont la cible résout vers %s', (dataset, champ, sig, cible) => {
     const f = occurrence(dataset, champ, sig);
     expect(f, `aucune occurrence de référence mesurée sous \`${dataset} › ${champ} {${sig}}\` — le champ porteur est MESURÉ, pas déclaré.`).toBeTruthy();
@@ -531,7 +533,7 @@ describe('la référence est ANCRÉE sur l’index des ids (contrats positifs)',
       scan.champsDeReference,
       '`specs` est devenu un champ porteur de références : le contre-exemple canonique du lexique (`{id,label}` = un DOCUMENT embarqué) a basculé — c’est la circularité que la passe 4 supprime.',
     ).not.toContain('specs');
-    for (const champ of ['skills', 'ops', 'members', 'symptoms'])
+    for (const champ of ['skills', 'ops', 'symptoms'])
       expect(scan.champsDeReference, `le champ \`${champ}\` porte des références mesurées et devrait être vu.`).toContain(champ);
     expect(
       CONCEPTS.filter((c) => 'vocabulaire' in c || 'marqueurs' in c || 'champsPorteurs' in c || 'seuil' in c).map((c) => c.id),
@@ -754,12 +756,12 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
 
     const classement = (effet: Record<string, unknown>, poses?: ReadonlySet<IdConceptPose>) =>
       classerValeur(signature(Object.keys(effet)), Object.keys(effet), { dataset, champ, poses });
-    expect(extendedTestSchema.safeParse(o).success).toBe(true);
+    expect(parserSousCatalogue(extendedTestSchema, o, catalogueDuProcessus()).success).toBe(true);
     expect(classement(o, poses.get(o))).toMatchObject({ concept: 'test', statut: 'cible' });
     expect(classement(o)).toMatchObject({ concept: 'test', statut: 'divergente' });
 
     const contrePoses = posesDesObjets([def], new Map([[dataset, projet]]));
-    expect(extendedTestSchema.safeParse(effetAvecCleEtrangere).error?.issues).toContainEqual(
+    expect(parserSousCatalogue(extendedTestSchema, effetAvecCleEtrangere, catalogueDuProcessus()).error?.issues).toContainEqual(
       expect.objectContaining({ code: 'unrecognized_keys', keys: ['argDifficulty'] }),
     );
     expect(contrePoses.get(effetAvecCleEtrangere)?.has('test-etendu')).toBe(false);
@@ -783,14 +785,14 @@ describe('le lexique reconnaît un concept à sa POSE de grammaire (#3012)', () 
     if (!test) throw new Error('Test d’équipage d’Ouragan introuvable');
     const cles = Object.keys(test);
     const pose = posesDesObjets([def], new Map([[dataset, evenements]])).get(test);
-    expect(flowTestSchema.safeParse(test).success).toBe(true);
+    expect(parserSousCatalogue(flowTestSchema, test, catalogueDuProcessus()).success).toBe(true);
     expect(pose?.has('test')).toBe(true);
     expect(classerValeur(signature(cles), cles, { dataset, champ: 'test', poses: pose })).toMatchObject({
       concept: 'test', signature: 'crewTestType+…', statut: 'cible',
     });
     const sansEnjeu = { ...test };
     delete sansEnjeu.stake;
-    expect(flowTestSchema.safeParse(sansEnjeu).error?.issues).toContainEqual(
+    expect(parserSousCatalogue(flowTestSchema, sansEnjeu, catalogueDuProcessus()).error?.issues).toContainEqual(
       expect.objectContaining({ code: 'custom', path: ['stake'] }),
     );
   });
@@ -1271,19 +1273,17 @@ describe('contrôle POSITIF côté DONNÉE : le détecteur MORD (#1465 F21)', ()
     }
   });
 
-  it('un membre de rencontre de plus fait monter le site de l’inventaire du paquet de test, nommé avec sa cible', { timeout: 60_000 }, () => {
+  it('une embuscade de route de plus fait monter le site de l’inventaire du paquet de test, nommé avec sa cible', { timeout: 60_000 }, () => {
     const copie = mkdtempSync(join(tmpdir(), 'structures-croissance-'));
     try {
       for (const racine of ['src/data', 'src/scenes']) cpSync(join(ROOT, racine), join(copie, racine), { recursive: true });
       const chemin = join(copie, PAQUETS.find((rel) => rel.endsWith('/paquet-de-test.json'))!);
       const paquet = JSON.parse(readFileSync(chemin, 'utf8'));
-      const [scene] = paquet.scenes;
-      const adversaire = scene.entities.find((e: { id: string }) => e.id === scene.encounters[0].members[0].entityId);
-      scene.entities.push({ ...adversaire, id: 'adversaire-de-croissance', pos: { x: adversaire.pos.x, y: adversaire.pos.y + 1 } });
-      scene.encounters[0].members.push({ ...scene.encounters[0].members[0], entityId: 'adversaire-de-croissance' });
+      const route = paquet.worldMap.routes.find((r: { ambush?: unknown }) => r.ambush);
+      paquet.worldMap.routes.push({ ...route, id: 'route-de-croissance' });
       writeFileSync(chemin, JSON.stringify(paquet), 'utf8');
       const apres = scannerDonnees(copie, DEFS, CHOIX, CHOIX_OPS, PAQUETS);
-      const ligne = (inv: typeof INVENTAIRE) => inv.find((l) => l.collection === 'CASES_DE_REFERENCE' && l.site === 'paquet-de-test.json | members')!;
+      const ligne = (inv: typeof INVENTAIRE) => inv.find((l) => l.collection === 'CASES_DE_REFERENCE' && l.site === 'paquet-de-test.json | ambush')!;
       const hausse = ligne(inventaireDe({ scan: apres, defs: DEFS, declares: DECLARES }));
       expect(hausse.occurrences, 'la hausse d’un site connu se lit à l’inventaire, sur la même ligne.').toBe(ligne(INVENTAIRE).occurrences! + 1);
       expect(hausse.cible, 'le seul remède d’une hausse est la migration vers la CIBLE du site.').toContain('Migrer ce site vers une forme CIBLE du lexique (`id`');

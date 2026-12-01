@@ -2,284 +2,308 @@ import { describe, it, expect } from 'vitest';
 import {
   atoutChoisi,
   dotationsDuHeros,
-  dotationsDuPnj,
   emplacementsDeDotation,
   emplacementTranche,
   estEmplacementDeDotation,
   estEmplacementRacine,
   libelleDeLaValeur,
+  porteurDeLEspece,
   resolveTrappingChoices,
   valeurParDefaut,
   valeursDeLEmplacement,
   type ChoixDeDotation,
 } from './trappingChoices';
 import { desDuTest } from './dice.testkit';
-import { possessionGrantsFromRefs } from './possessionGrants';
-import { possessionLabel } from './possession';
+import { profilDeTest } from './combattantDeTest.testkit';
+import { buildInventory } from './items';
 import { craftAtoutCount } from './qualities/craftEconomy';
 import { adresseDeCreation } from './adresseDeCreation';
-import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../data/dotations.fixture';
-import {
-  careerLevels,
-  findSiegeEngineById,
-  siegeEngines,
-  findTrappingById,
-  groupeDeLArme,
-  trappingRefLabel,
-  fabricationAtouts,
-  qualities,
-  qualityInstance,
-  trappings,
-  type BrancheDeDotation,
-  type JokerDArme,
-  type QualityData,
-  type QualityRef,
-  type TrappingRef,
-} from '../data/index';
-import { setDataset } from '../data/overrides';
-import type { EntreeVivante } from '../data/schemas/datasets';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { trappingRefLabel } from '../data/schemas/catalogue/libelles';
+import { fabricationAtouts, groupeDeLArme, qualityInstance } from '../data/schemas/catalogue/objets';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { idDe } from '../data/schemas/grammaire/ref';
+import type { QualityRef, TrappingRef } from '../data/schemas/grammaire/reference';
 
 const dot = adresseDeCreation.dotation;
-const avecFixture = <T>(fn: () => T): T => avecDotations(CARRIERE_FIXTURE, DOTATIONS_FIXTURE, fn);
-const resoudre = (choices: ChoixDeDotation): TrappingRef[] => resolveTrappingChoices(dotationsDuHeros(CARRIERE_FIXTURE), choices);
+const CARRIERE_FIXTURE = 'artiste';
+const DOTATIONS_FIXTURE: { classe: EntreeDuDataset<'classes'>['trappings']; niveau: EntreeDuDataset<'careerLevels'>['trappings'] } = {
+  classe: [{ pick: 1, of: [{ id: 'miroir-a-main' }, { id: 'fleuret', qualityChoice: 'qualite' }] }],
+  niveau: [
+    { wildcard: 'arme' },
+    { id: 'pinceau' },
+    { pick: 1, of: [{ pick: 1, of: [{ id: 'dague' }, { wildcard: 'arme' }] }, { id: 'grande-hache' }] },
+    { id: 'fleuret', qualityChoice: 'qualite' },
+    { pick: 1, of: [{ id: 'dague' }, { lot: [{ id: 'arc' }, { id: 'fleche', count: { fixed: 10 } }] }] },
+    { wildcard: 'arme', groupe: { id: 'deux-mains' } },
+    { wildcard: 'arme', qualityChoice: 'qualite' },
+  ],
+};
+
+const source = { book: 'livre-de-base', page: 292 } as const;
+type QualiteDeTest = NonNullable<LivreDeTest['qualities.json']>[number];
+function qualite(id: string, patch: Partial<QualiteDeTest> = {}): QualiteDeTest {
+  return { id, type: 'qualities', label: id, polarite: 'atout', subType: 'objet', desc: 'Qualité de test.', source, ...patch };
+}
+
+type ObjetDeTest = NonNullable<LivreDeTest['trappings.json']>[number];
+const objet = {
+  type: 'trappings', categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source,
+} satisfies Pick<ObjetDeTest, 'type' | 'categorie' | 'subType' | 'availability' | 'qualities' | 'price' | 'source'>;
+const arme = { ...objet, categorie: 'melee', damage: { plusBF: true, flat: 0 } } as const;
+const trappings: readonly ObjetDeTest[] = [
+  { ...arme, id: 'baton-de-combat', label: 'Bâton de combat' },
+  { ...arme, id: 'dague', label: 'Dague' },
+  { ...arme, id: 'fleuret', label: 'Fleuret' },
+  { ...arme, id: 'grande-hache', label: 'Grande hache', subType: { id: 'deux-mains' } },
+  { ...arme, id: 'rapiere', label: 'Rapière' },
+  { ...objet, id: 'costume-de-cour', label: 'Habit de cour', enc: 1 },
+  { ...objet, id: 'fleche', label: 'Flèche', categorie: 'ammunition' },
+];
+const construireCatalogue = ({
+  objets = trappings,
+  qualites,
+}: { objets?: LivreDeTest['trappings.json']; qualites?: LivreDeTest['qualities.json'] } = {}) => catalogueDeTest({
+  'classes.json': [{ id: 'courtisans', type: 'classes', label: 'Classe de test', desc: 'Classe de test.', source, trappings: DOTATIONS_FIXTURE.classe }],
+  'careers.json': [{ id: CARRIERE_FIXTURE, type: 'careers', label: 'Carrière de test', desc: 'Carrière de test.', source, class: { id: 'courtisans' } }],
+  'careerLevels.json': [{
+    id: 'artiste-1', type: 'careerLevels', label: 'Niveau de test', source,
+    career: { id: CARRIERE_FIXTURE }, level: 1, skills: [], talents: [], characteristics: [],
+    status: { tier: 'argent', standing: 1 }, trappings: DOTATIONS_FIXTURE.niveau,
+  }],
+  'trappings.json': objets,
+  'siege-engines.json': [{
+    ...arme, type: 'siege-engines', id: 'engin-prive-dotation', label: 'Engin de test', subType: { id: 'armes-de-siege' },
+    availability: 'commune', price: { gold: 0, silver: 0, brass: 0 },
+  }],
+  'qualities.json': qualites ?? [
+    qualite('raffine', { label: 'Raffiné', capabilities: { repetable: true } }),
+    qualite('solide', { label: 'Solide', indice: { label: 'Indice' }, capabilities: { repetable: true } }),
+    qualite('leger'),
+    qualite('pratique'),
+    qualite('maudit', { capabilities: { objetMagique: true } }),
+  ],
+});
+const cat = construireCatalogue();
+const catAtouts = construireCatalogue({
+  qualites: [
+    qualite('raffine', { capabilities: { repetable: true } }),
+    qualite('zeta-unique'),
+    qualite('alpha-indice', { indice: { label: 'Indice' }, capabilities: { repetable: true } }),
+  ],
+});
+
+const dotations = (catalogue: Catalogue) => dotationsDuHeros(CARRIERE_FIXTURE, 1, catalogue);
+const resoudre = (choices: ChoixDeDotation, catalogue: Catalogue = cat): TrappingRef[] =>
+  resolveTrappingChoices(dotations(catalogue), choices, catalogue);
 
 describe('emplacementsDeDotation — énumération canonique (classe PUIS niveau, chemin des branches)', () => {
   it('adresse chaque emplacement par sa position dans les dotations (classe puis niveau), puis ses indices de branche', () => {
-    avecFixture(() => {
-      expect(emplacementsDeDotation(dotationsDuHeros(CARRIERE_FIXTURE)).map((e) => [e.adresse, e.sorte])).toEqual([
-        [dot([0]), 'branches'],
-        [dot([0, 1]), 'atout'],
-        [dot([1]), 'joker'],
-        [dot([3]), 'branches'],
-        [dot([3, 0]), 'branches'],
-        [dot([3, 0, 1]), 'joker'],
-        [dot([4]), 'atout'],
-        [dot([5]), 'branches'],
-        [dot([6]), 'joker'],
-        [dot([7]), 'joker'],
-        [dot([7, 0]), 'atout'],
-      ]);
-      expect(emplacementsDeDotation(dotationsDuHeros(CARRIERE_FIXTURE)).filter(estEmplacementRacine).map((e) => e.adresse)).toEqual([dot([0]), dot([1]), dot([3]), dot([4]), dot([5]), dot([6]), dot([7])]);
-    });
+    expect(emplacementsDeDotation(dotations(cat)).map((e) => [e.adresse, e.sorte])).toEqual([
+      [dot([0]), 'branches'],
+      [dot([0, 1]), 'atout'],
+      [dot([1]), 'joker'],
+      [dot([3]), 'branches'],
+      [dot([3, 0]), 'branches'],
+      [dot([3, 0, 1]), 'joker'],
+      [dot([4]), 'atout'],
+      [dot([5]), 'branches'],
+      [dot([6]), 'joker'],
+      [dot([7]), 'joker'],
+      [dot([7, 0]), 'atout'],
+    ]);
+    expect(emplacementsDeDotation(dotations(cat)).filter(estEmplacementRacine).map((e) => e.adresse)).toEqual([dot([0]), dot([1]), dot([3]), dot([4]), dot([5]), dot([6]), dot([7])]);
   });
 
   it('`estEmplacementDeDotation` : `{pick, of}`, `{wildcard}`, `{id, qualityChoice}` ; une ref concrète n\'en est pas un', () => {
     expect([{ pick: 1, of: [] }, { wildcard: 'arme' }, { wildcard: 'arme', groupe: { id: 'lancer' } }, { id: 'fleuret', qualityChoice: 'qualite' }].map((r) => estEmplacementDeDotation(r as TrappingRef))).toEqual([true, true, true, true]);
     expect(([{ id: 'dague' }, { text: 'Toges' }, { id: 'cheval', type: 'creature' }, { id: 'charrette', type: 'vehicle' }, { id: 'canon-petit', type: 'engin' }] as TrappingRef[]).map(estEmplacementDeDotation)).toEqual([false, false, false, false, false]);
   });
-
-  it('le Maître artilleur choisit sa pièce d’artillerie parmi les douze engins d’AA, résolue en engin possédé (AA 02 l.339 ; AA 10 l.175-193 ; #4053)', () => {
-    const dotations = dotationsDuPnj('artilleur', 4);
-    const piece = emplacementsDeDotation(dotations).find((e) => e.sorte === 'branches' && e.ref.of.every((b) => 'type' in b && b.type === 'engin'))!;
-    expect(valeursDeLEmplacement(piece, { size: 'moyenne' }).map((v) => libelleDeLaValeur(piece, v))).toEqual([
-      'Baliste', 'Catapulte (petite)', 'Catapulte (moyenne)', 'Catapulte (grande)', 'Batterie tonnerre de feu', 'Canon à répétition',
-      'Canon à répétition feu d\'enfer', 'Canon (petit)', 'Canon (moyen)', 'Canon (grand)', 'Mortier', 'Pierrier',
-    ]);
-    const choixAA = siegeEngines().filter((engin) => engin.source.book === 'aux-armes').map((engin) => engin.id);
-    const octroyes = valeursDeLEmplacement(piece, { size: 'moyenne' }).map((index) => {
-      const resolues = resolveTrappingChoices(dotations, { [piece.adresse]: index });
-      expect(resolues).toContainEqual({ label: 'Affût', nature: 'vehicule' });
-      const possessions = possessionGrantsFromRefs(resolues, 'artilleur', desDuTest).filter((p) => p.nature === 'engin');
-      expect(possessions).toHaveLength(1);
-      const [p] = possessions;
-      expect(p).toMatchObject({ ownerId: 'artilleur', items: [] });
-      expect(possessionLabel({ ...p, uid: 'piece' })).toBe(findSiegeEngineById(p.trappingId)?.label);
-      return p.trappingId;
-    });
-    expect(octroyes).toEqual(choixAA);
-  });
 });
 
 describe('resolveTrappingChoices — les choix par adresse', () => {
+  it('résout et matérialise une arme privée dans un joker sous A, conserve le joker sous B, puis retrouve A', () => {
+    const id = 'arme-privee-choix-dotation';
+    const label = 'Arme de dotation privée';
+    const a = catalogueDeTest({ 'trappings.json': [{ ...arme, id, label }] });
+    const b = catalogueDeTest({});
+    const refs: TrappingRef[] = [{ wildcard: 'arme' }];
+    const choix = { [dot([0])]: id };
+    const inventaire = (catalogue: Catalogue, resolues: TrappingRef[]) =>
+      buildInventory(resolues, desDuTest, () => 'arme-dotee', undefined, (id) => entreeDe('trappings', id, catalogue));
+
+    const premier = resolveTrappingChoices(refs, choix, a);
+    expect(premier).toEqual([{ id }]);
+    expect(inventaire(a, premier)).toMatchObject([{ trappingId: id, label }]);
+
+    const autre = resolveTrappingChoices(refs, choix, b);
+    expect(autre).toEqual(refs);
+    expect(inventaire(b, autre)).toEqual([]);
+
+    const retour = resolveTrappingChoices(refs, choix, a);
+    expect(retour).toEqual(premier);
+    expect(inventaire(a, retour)).toEqual(inventaire(a, premier));
+  });
+
   it('contrat positif : branche B d\'un `{pick, of}`, arme d\'un `{wildcard}`, Atout d\'un `{id, qualityChoice}`', () => {
-    avecFixture(() => {
-      expect(resoudre({ [dot([0])]: 1, [dot([0, 1])]: 'solide', [dot([1])]: 'baton-de-combat', [dot([3])]: 1, [dot([4])]: 'leger' })).toEqual([
-        { id: 'fleuret', qualities: [{ id: 'solide', value: 1 }] },
-        { id: 'baton-de-combat' },
-        { id: 'pinceau' },
-        { id: 'grande-hache' },
-        { id: 'fleuret', qualities: [{ id: 'leger' }] },
-        DOTATIONS_FIXTURE.niveau[4],
-        DOTATIONS_FIXTURE.niveau[5],
-        DOTATIONS_FIXTURE.niveau[6],
-      ]);
-    });
+    expect(resoudre({ [dot([0])]: 1, [dot([0, 1])]: 'solide', [dot([1])]: 'baton-de-combat', [dot([3])]: 1, [dot([4])]: 'leger' })).toEqual([
+      { id: 'fleuret', qualities: [{ id: 'solide', value: 1 }] },
+      { id: 'baton-de-combat' },
+      { id: 'pinceau' },
+      { id: 'grande-hache' },
+      { id: 'fleuret', qualities: [{ id: 'leger' }] },
+      DOTATIONS_FIXTURE.niveau[4],
+      DOTATIONS_FIXTURE.niveau[5],
+      DOTATIONS_FIXTURE.niveau[6],
+    ]);
   });
 
   it('un lot choisi rend ses membres à sa place ; un joker de groupe rend son arme ; un joker à Atout rend son arme et l’Atout choisi', () => {
-    avecFixture(() => {
-      expect(resoudre({ [dot([5])]: 1, [dot([6])]: 'grande-hache', [dot([7])]: 'rapiere', [dot([7, 0])]: 'solide' }).slice(4)).toEqual([
-        { id: 'fleuret', qualities: [{ id: 'raffine' }] },
-        { id: 'arc' },
-        { id: 'fleche', count: { fixed: 10 } },
-        { id: 'grande-hache' },
-        { id: 'rapiere', qualities: [{ id: 'solide', value: 1 }] },
-      ]);
-      expect(resoudre({ [dot([5])]: 0, [dot([7])]: 'rapiere' }).slice(5), 'l’Atout non choisi du joker prend son défaut').toEqual([
-        { id: 'dague' },
-        DOTATIONS_FIXTURE.niveau[5],
-        { id: 'rapiere', qualities: [{ id: 'raffine' }] },
-      ]);
-    });
+    expect(resoudre({ [dot([5])]: 1, [dot([6])]: 'grande-hache', [dot([7])]: 'rapiere', [dot([7, 0])]: 'solide' }).slice(4)).toEqual([
+      { id: 'fleuret', qualities: [{ id: 'raffine' }] },
+      { id: 'arc' },
+      { id: 'fleche', count: { fixed: 10 } },
+      { id: 'grande-hache' },
+      { id: 'rapiere', qualities: [{ id: 'solide', value: 1 }] },
+    ]);
+    expect(resoudre({ [dot([5])]: 0, [dot([7])]: 'rapiere' }).slice(5), 'l’Atout non choisi du joker prend son défaut').toEqual([
+      { id: 'dague' },
+      DOTATIONS_FIXTURE.niveau[5],
+      { id: 'rapiere', qualities: [{ id: 'raffine' }] },
+    ]);
   });
 
   it('un `{pick, of}` imbriqué se résout par le chemin de ses branches', () => {
-    avecFixture(() => {
-      expect(resoudre({ [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' })[3]).toEqual({ id: 'dague' });
-    });
+    expect(resoudre({ [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' })[3]).toEqual({ id: 'dague' });
   });
 
   it('sans choix : `{pick, of}` et joker restent tels quels, l’Atout prend son défaut (raffine)', () => {
-    avecFixture(() => {
-      expect(resoudre({})).toEqual([
-        DOTATIONS_FIXTURE.classe[0],
-        { wildcard: 'arme' },
-        { id: 'pinceau' },
-        DOTATIONS_FIXTURE.niveau[2],
-        { id: 'fleuret', qualities: [{ id: 'raffine' }] },
-        DOTATIONS_FIXTURE.niveau[4],
-        DOTATIONS_FIXTURE.niveau[5],
-        DOTATIONS_FIXTURE.niveau[6],
-      ]);
-    });
+    expect(resoudre({})).toEqual([
+      DOTATIONS_FIXTURE.classe[0],
+      { wildcard: 'arme' },
+      { id: 'pinceau' },
+      DOTATIONS_FIXTURE.niveau[2],
+      { id: 'fleuret', qualities: [{ id: 'raffine' }] },
+      DOTATIONS_FIXTURE.niveau[4],
+      DOTATIONS_FIXTURE.niveau[5],
+      DOTATIONS_FIXTURE.niveau[6],
+    ]);
   });
 
   it('une branche choisie dont le `{pick, of}` imbriqué n’est pas tranché rend ce `{pick, of}` tel quel', () => {
-    avecFixture(() => {
-      expect(resoudre({ [dot([3])]: 0 })[3]).toEqual({ pick: 1, of: [{ id: 'dague' }, { wildcard: 'arme' }] });
-    });
+    expect(resoudre({ [dot([3])]: 0 })[3]).toEqual({ pick: 1, of: [{ id: 'dague' }, { wildcard: 'arme' }] });
   });
 
   it('les MÊMES choix survivent à un renommage du `label` des objets dans la donnée', () => {
-    avecFixture(() => {
-      const choix = { [dot([0])]: 1, [dot([1])]: 'baton-de-combat', [dot([3])]: 1 };
-      const avant = resoudre(choix);
-      const origine = [...trappings];
-      setDataset('trappings', origine.map((t) => ({ ...t, label: `${t.label} (renommé)` })));
-      try {
-        expect(trappingRefLabel({ id: 'grande-hache' })).toMatch(/renommé/);
-        expect(resoudre(choix)).toEqual(avant);
-      } finally {
-        setDataset('trappings', origine);
-      }
+    const choix = { [dot([0])]: 1, [dot([1])]: 'baton-de-combat', [dot([3])]: 1 };
+    const avant = resoudre(choix);
+    const renomme = construireCatalogue({
+      objets: trappings.map((t) => ({ ...t, label: `${t.label} (renommé)` })),
     });
+    expect(trappingRefLabel({ id: 'grande-hache' }, renomme)).toMatch(/renommé/);
+    expect(resoudre(choix, renomme)).toEqual(avant);
   });
 
   it('une valeur hors des branches laisse le `{pick, of}` tel quel', () => {
-    avecFixture(() => {
-      expect(resoudre({ [dot([3])]: 9 })[3]).toEqual(DOTATIONS_FIXTURE.niveau[2]);
-    });
+    expect(resoudre({ [dot([3])]: 9 })[3]).toEqual(DOTATIONS_FIXTURE.niveau[2]);
   });
 
   it('trappingRefLabel({pick, of}) joint les branches par " ou "', () => {
-    expect(trappingRefLabel({ pick: 1, of: [{ text: 'A' }, { text: 'B' }] })).toBe('A ou B');
+    expect(trappingRefLabel({ pick: 1, of: [{ text: 'A' }, { text: 'B' }] }, cat)).toBe('A ou B');
   });
 
   it('trappingRefLabel affiche « (qualité au choix) » / les Atouts attachés', () => {
-    expect(trappingRefLabel({ id: 'fleuret', qualityChoice: 'qualite' })).toBe('Fleuret (qualité au choix)');
-    expect(trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' })).toBe('Habit de cour (Haute Qualité au choix)');
-    expect(trappingRefLabel({ id: 'fleuret', qualities: [{ id: 'solide' }] })).toBe('Fleuret (Solide)');
+    expect(trappingRefLabel({ id: 'fleuret', qualityChoice: 'qualite' }, cat)).toBe('Fleuret (qualité au choix)');
+    expect(trappingRefLabel({ id: 'costume-de-cour', qualityChoice: 'haute' }, cat)).toBe('Habit de cour (Haute Qualité au choix)');
+    expect(trappingRefLabel({ id: 'fleuret', qualities: [{ id: 'solide' }] }, cat)).toBe('Fleuret (Solide)');
   });
 
   it('fabricationAtouts() est DÉRIVÉ de qualities.json (atout/objet, hors magie), pas une liste codée', () => {
-    const modele = qualities.find((q) => q.polarite === 'atout' && q.subType === 'objet')!;
-    const fixture = (id: string, patch: Partial<QualityData> = {}): EntreeVivante<QualityData> => ({ ...modele, id, label: id, capabilities: undefined, ...patch });
-    const initiales = qualities.slice();
-    try {
-      setDataset('qualities', [
-        fixture('atout-objet-de-fixture'),
-        fixture('atout-magique-de-fixture', { capabilities: { objetMagique: true } }),
-        fixture('defaut-objet-de-fixture', { polarite: 'defaut' }),
-        fixture('atout-d-arme-de-fixture', { subType: 'arme' }),
-      ]);
-      expect(fabricationAtouts()).toEqual(['atout-objet-de-fixture']);
-    } finally {
-      setDataset('qualities', initiales);
-    }
+    const catQualites = catalogueDeTest({
+      'qualities.json': [
+        qualite('atout-objet-de-fixture'),
+        qualite('atout-magique-de-fixture', { capabilities: { objetMagique: true } }),
+        qualite('defaut-objet-de-fixture', { polarite: 'defaut' }),
+        qualite('atout-d-arme-de-fixture', { subType: 'arme' }),
+      ],
+    });
+    expect(fabricationAtouts(catQualites)).toEqual(['atout-objet-de-fixture']);
   });
 });
 
 describe('emplacementTranche — le joueur a-t-il tranché ?', () => {
-  const emplacement = (adresse: string) => emplacementsDeDotation(dotationsDuHeros(CARRIERE_FIXTURE)).find((e) => e.adresse === adresse)!;
+  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat)).find((e) => e.adresse === adresse)!;
 
   it('un `{pick, of}` exige sa branche, et le choix de l\'emplacement que porte cette branche', () => {
-    avecFixture(() => {
-      const e = emplacement(dot([3]));
-      expect(emplacementTranche(e, {})).toBe(false);
-      expect(emplacementTranche(e, { [dot([3])]: 1 })).toBe(true);
-      expect(emplacementTranche(e, { [dot([3])]: 0 })).toBe(false);
-      expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1 })).toBe(false);
-      expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' })).toBe(true);
-      expect(emplacementTranche(e, { [dot([3])]: 7 })).toBe(false);
-    });
+    const e = emplacement(dot([3]));
+    expect(emplacementTranche(e, {})).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 1 })).toBe(true);
+    expect(emplacementTranche(e, { [dot([3])]: 0 })).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1 })).toBe(false);
+    expect(emplacementTranche(e, { [dot([3])]: 0, [dot([3, 0])]: 1, [dot([3, 0, 1])]: 'dague' })).toBe(true);
+    expect(emplacementTranche(e, { [dot([3])]: 7 })).toBe(false);
   });
 
   it('un `{wildcard}` exige un objet ; un `{id, qualityChoice}` l\'est toujours, seul ou sous une branche', () => {
-    avecFixture(() => {
-      expect(emplacementTranche(emplacement(dot([1])), {})).toBe(false);
-      expect(emplacementTranche(emplacement(dot([1])), { [dot([1])]: 'dague' })).toBe(true);
-      expect(emplacementTranche(emplacement(dot([4])), {})).toBe(true);
-      expect(emplacementTranche(emplacement(dot([0])), { [dot([0])]: 1 })).toBe(true);
-    });
+    expect(emplacementTranche(emplacement(dot([1])), {})).toBe(false);
+    expect(emplacementTranche(emplacement(dot([1])), { [dot([1])]: 'dague' })).toBe(true);
+    expect(emplacementTranche(emplacement(dot([4])), {})).toBe(true);
+    expect(emplacementTranche(emplacement(dot([0])), { [dot([0])]: 1 })).toBe(true);
   });
 
   it('un joker à Atout exige son arme, son Atout l’est toujours ; un lot choisi l’est', () => {
-    avecFixture(() => {
-      expect(emplacementTranche(emplacement(dot([7])), {})).toBe(false);
-      expect(emplacementTranche(emplacement(dot([7])), { [dot([7])]: 'rapiere' })).toBe(true);
-      expect(emplacementTranche(emplacement(dot([5])), { [dot([5])]: 1 })).toBe(true);
-    });
+    expect(emplacementTranche(emplacement(dot([7])), {})).toBe(false);
+    expect(emplacementTranche(emplacement(dot([7])), { [dot([7])]: 'rapiere' })).toBe(true);
+    expect(emplacementTranche(emplacement(dot([5])), { [dot([5])]: 1 })).toBe(true);
   });
 });
 
 describe('valeursDeLEmplacement — le domaine d’une arme au choix', () => {
-  const emplacement = (adresse: string) => emplacementsDeDotation(dotationsDuHeros(CARRIERE_FIXTURE)).find((e) => e.adresse === adresse)!;
-  const groupeDe = (id: string) => groupeDeLArme(findTrappingById(id)!)?.id;
+  const emplacement = (adresse: string) => emplacementsDeDotation(dotations(cat)).find((e) => e.adresse === adresse)!;
+  const groupeDe = (id: string) => groupeDeLArme(entreeDe('trappings', id, cat)!)?.id;
 
   it('aucune pièce de siège ni munition parmi les armes d’un joker, nu ou de groupe (#156)', () => {
-    avecFixture(() => {
-      for (const adresse of [dot([1]), dot([6]), dot([7])]) {
-        const objets = valeursDeLEmplacement(emplacement(adresse), { size: 'moyenne' }).map((id) => findTrappingById(String(id))!);
-        expect(objets.filter((t) => t.subType?.id === 'armes-de-siege' || t.categorie === 'ammunition').map((t) => t.id), adresse).toEqual([]);
-      }
-    });
+    for (const adresse of [dot([1]), dot([6]), dot([7])]) {
+      const ids = valeursDeLEmplacement(emplacement(adresse), { size: 'moyenne' }, cat);
+      expect(ids, adresse).not.toContain('engin-prive-dotation');
+      const objets = ids.map((id) => entreeDe('trappings', String(id), cat)!);
+      expect(objets.filter((t) => t.subType?.id === 'armes-de-siege' || t.categorie === 'ammunition').map((t) => t.id), adresse).toEqual([]);
+    }
   });
 
   it('un joker de groupe ne rend que les armes de son Groupe, et l’Atout de son joker les Atouts de Fabrication', () => {
-    avecFixture(() => {
-      const armes = valeursDeLEmplacement(emplacement(dot([6])), { size: 'moyenne' });
-      expect(armes.length).toBeGreaterThan(0);
-      expect([...new Set(armes.map((id) => groupeDe(String(id))))]).toEqual(['deux-mains']);
-      expect(valeursDeLEmplacement(emplacement(dot([7, 0])), { size: 'moyenne' })).toEqual(fabricationAtouts());
-    });
+    const armes = valeursDeLEmplacement(emplacement(dot([6])), { size: 'moyenne' }, cat);
+    expect(armes.length).toBeGreaterThan(0);
+    expect([...new Set(armes.map((id) => groupeDe(String(id))))]).toEqual(['deux-mains']);
+    expect(valeursDeLEmplacement(emplacement(dot([7, 0])), { size: 'moyenne' }, cat)).toEqual(fabricationAtouts(cat));
   });
 
-  it('chaque Groupe d’armes nommé par un joker de la donnée offre au moins une arme', () => {
-    const groupes = new Set<NonNullable<JokerDArme['groupe']>['id']>();
-    const lire = (refs: readonly BrancheDeDotation[]): void => refs.forEach((r) => ('pick' in r ? lire(r.of) : 'wildcard' in r && r.groupe && groupes.add(r.groupe.id)));
-    careerLevels.forEach((l) => lire(l.trappings));
-    expect(groupes.size).toBeGreaterThan(0);
-    for (const g of groupes) expect(valeursDeLEmplacement({ adresse: dot([0]), chemin: [0], sorte: 'joker', ref: { wildcard: 'arme', groupe: { id: g } } }, { size: 'moyenne' }).length, g).toBeGreaterThan(0);
+  it('offre l’arme réservée si le catalogue accorde son Groupe à l’espèce du porteur', () => {
+    const ficheGroupe = { id: 'groupe-prive-de-dotation', type: 'groups' as const, label: 'Groupe de test', source };
+    const catalogueDuGroupe = catalogueDeTest({ 'groups.json': [ficheGroupe] });
+    const groupe = jugerSousCatalogue(catalogueDuGroupe, () => idDe('groupe').parse(ficheGroupe.id));
+    const id = 'arme-reservee-de-dotation';
+    const espece: NonNullable<LivreDeTest['species.json']>[number] = {
+      id: 'espece-de-dotation', type: 'species', label: 'Espèce de test', source,
+      family: 'humain', refChar: 'humain', refCareer: 'humain', movement: 4,
+      fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: profilDeTest(),
+      skills: [], talents: [], grantGroups: [],
+    };
+    const catalogueAvecGroupes = (grantGroups: typeof espece.grantGroups) => catalogueDeTest({
+      'groups.json': [ficheGroupe],
+      'trappings.json': [{ ...arme, id, label: 'Arme réservée de test', reserveeA: { id: groupe } }],
+      'species.json': [{ ...espece, grantGroups }],
+    });
+    const a = catalogueAvecGroupes([groupe]);
+    const b = catalogueAvecGroupes(espece.grantGroups);
+    const fiche = entreeDe('species', espece.id, a)!;
+    const joker = emplacement(dot([1]));
+    const choix = (catalogue: Catalogue) => valeursDeLEmplacement(joker, porteurDeLEspece(fiche, catalogue), catalogue);
+
+    expect([a, b, a].map(choix)).toEqual([[id], [], [id]]);
   });
 });
-
-/** Trois Atouts de Fabrication de fixture, dans un ordre de donnée qui n'est pas celui des ids : `raffine`
- *  (`DEFAULT_FABRICATION_ATOUT`) et `alpha-indice` (indicé) peuvent être pris plusieurs fois, `zeta-unique` non. */
-function avecAtoutsDeFixture<T>(fn: () => T): T {
-  const modele = qualities.find((q) => q.polarite === 'atout' && q.subType === 'objet')!;
-  const atout = (id: string, patch: Partial<QualityData> = {}): EntreeVivante<QualityData> => ({ ...modele, id, label: id, capabilities: undefined, indice: undefined, ...patch });
-  const qualitesAvant = qualities.slice();
-  setDataset('qualities', [
-    atout('raffine', { capabilities: { repetable: true } }),
-    atout('zeta-unique'),
-    atout('alpha-indice', { indice: { label: 'Indice' }, capabilities: { repetable: true } }),
-  ]);
-  try {
-    return fn();
-  } finally {
-    setDataset('qualities', qualitesAvant);
-  }
-}
 
 describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qualité (LDB 60 l.7 ; LDB 60 l.11)', () => {
   const atoutDe = (ref: TrappingRef) => {
@@ -289,70 +313,59 @@ describe('emplacement `atout` : les combinaisons d’Atouts de sa classe de qual
   };
   const deQualite = () => atoutDe({ id: 'costume-de-cour', qualityChoice: 'qualite' });
   const deHauteQualite = () => atoutDe({ id: 'costume-de-cour', qualityChoice: 'haute' });
-  const resolu = (ref: TrappingRef, v?: string) => resolveTrappingChoices([ref], v === undefined ? {} : { [dot([0])]: v })[0];
+  const resolu = (ref: TrappingRef, v?: string, catalogue: Catalogue = catAtouts) =>
+    resolveTrappingChoices([ref], v === undefined ? {} : { [dot([0])]: v }, catalogue)[0];
 
   it('de Qualité : chaque Atout de Fabrication seul, dans l’ordre de la donnée', () => {
-    avecAtoutsDeFixture(() => {
-      expect(valeursDeLEmplacement(deQualite(), { size: 'moyenne' })).toEqual(['raffine', 'zeta-unique', 'alpha-indice']);
-    });
+    expect(valeursDeLEmplacement(deQualite(), { size: 'moyenne' }, catAtouts)).toEqual(['raffine', 'zeta-unique', 'alpha-indice']);
   });
 
   it('de Haute Qualité sur un objet d’Encombrement 1 : toutes les paires, un doublon pour le seul Atout qui peut être pris plusieurs fois (LDB 60 l.26 ; LDB 60 l.30)', () => {
-    avecAtoutsDeFixture(() => {
-      expect(valeursDeLEmplacement(deHauteQualite(), { size: 'moyenne' })).toEqual(['raffine+raffine', 'raffine+zeta-unique', 'alpha-indice+raffine', 'alpha-indice+zeta-unique', 'alpha-indice+alpha-indice']);
-    });
+    expect(valeursDeLEmplacement(deHauteQualite(), { size: 'moyenne' }, catAtouts)).toEqual(['raffine+raffine', 'raffine+zeta-unique', 'alpha-indice+raffine', 'alpha-indice+zeta-unique', 'alpha-indice+alpha-indice']);
   });
 
   it('sans choix, l’emplacement pose sa combinaison par défaut : autant de Raffiné que d’Atouts', () => {
-    avecAtoutsDeFixture(() => {
-      expect(valeurParDefaut(deQualite())).toBe('raffine');
-      expect(valeurParDefaut(deHauteQualite())).toBe('raffine+raffine');
-      expect(resolu({ id: 'costume-de-cour', qualityChoice: 'haute' })).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
-    });
+    expect(valeurParDefaut(deQualite(), catAtouts)).toBe('raffine');
+    expect(valeurParDefaut(deHauteQualite(), catAtouts)).toBe('raffine+raffine');
+    expect(resolu({ id: 'costume-de-cour', qualityChoice: 'haute' })).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
   });
 
   it('un Atout indicé pris deux fois est une entrée d’Indice 2, un autre deux entrées ; une paire mixte, une entrée par Atout (LDB 60 l.30-32)', () => {
-    avecAtoutsDeFixture(() => {
-      const habit: TrappingRef = { id: 'costume-de-cour', count: { fixed: 4 }, qualityChoice: 'haute' };
-      expect(resolu(habit, 'alpha-indice+alpha-indice')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'alpha-indice', value: 2 }] });
-      expect(resolu(habit, 'raffine+raffine')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
-      expect(resolu(habit, 'alpha-indice+raffine')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'raffine' }, { id: 'alpha-indice', value: 1 }] });
-    });
+    const habit: TrappingRef = { id: 'costume-de-cour', count: { fixed: 4 }, qualityChoice: 'haute' };
+    expect(resolu(habit, 'alpha-indice+alpha-indice')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'alpha-indice', value: 2 }] });
+    expect(resolu(habit, 'raffine+raffine')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
+    expect(resolu(habit, 'alpha-indice+raffine')).toEqual({ id: 'costume-de-cour', count: { fixed: 4 }, qualities: [{ id: 'raffine' }, { id: 'alpha-indice', value: 1 }] });
   });
 
   it('une valeur hors des combinaisons offertes prend la valeur par défaut, jamais un Atout découpé ou étranger', () => {
-    avecAtoutsDeFixture(() => {
-      const habit: TrappingRef = { id: 'costume-de-cour', qualityChoice: 'haute' };
-      for (const v of ['zeta-unique+zeta-unique', 'zeta-unique+raffine', 'raffine', 'maudit', 'raffine+raffine+raffine']) {
-        expect(atoutChoisi(deHauteQualite(), { [dot([0])]: v }), v).toBe('raffine+raffine');
-        expect(resolu(habit, v)!, v).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
-      }
-      expect(resolu({ id: 'costume-de-cour', qualityChoice: 'qualite' }, 'raffine+raffine')).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }] });
-    });
+    const habit: TrappingRef = { id: 'costume-de-cour', qualityChoice: 'haute' };
+    for (const v of ['zeta-unique+zeta-unique', 'zeta-unique+raffine', 'raffine', 'maudit', 'raffine+raffine+raffine']) {
+      expect(atoutChoisi(deHauteQualite(), { [dot([0])]: v }, catAtouts), v).toBe('raffine+raffine');
+      expect(resolu(habit, v)!, v).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }, { id: 'raffine' }] });
+    }
+    expect(resolu({ id: 'costume-de-cour', qualityChoice: 'qualite' }, 'raffine+raffine')).toEqual({ id: 'costume-de-cour', qualities: [{ id: 'raffine' }] });
   });
 
   it('le libellé d’une combinaison nomme chacune de ses prises, celui d’un Atout seul son Atout', () => {
-    avecAtoutsDeFixture(() => {
-      expect(libelleDeLaValeur(deHauteQualite(), 'alpha-indice+raffine')).toBe('raffine, alpha-indice');
-      expect(libelleDeLaValeur(deHauteQualite(), 'raffine+raffine')).toBe('raffine, raffine');
-      expect(libelleDeLaValeur(deQualite(), 'zeta-unique')).toBe('zeta-unique');
-    });
+    expect(libelleDeLaValeur(deHauteQualite(), 'alpha-indice+raffine', catAtouts)).toBe('raffine, alpha-indice');
+    expect(libelleDeLaValeur(deHauteQualite(), 'raffine+raffine', catAtouts)).toBe('raffine, raffine');
+    expect(libelleDeLaValeur(deQualite(), 'zeta-unique', catAtouts)).toBe('zeta-unique');
   });
 
   it('le choix « maudit » sur des vêtements de qualité pose le défaut : Maudit n’est pas un Atout de Fabrication', () => {
-    expect(resolveTrappingChoices([{ id: 'vetements', qualityChoice: 'qualite' }], { [dot([0])]: 'maudit' })).toEqual([{ id: 'vetements', qualities: [{ id: 'raffine' }] }]);
+    expect(resolveTrappingChoices([{ id: 'vetements', qualityChoice: 'qualite' }], { [dot([0])]: 'maudit' }, cat)).toEqual([{ id: 'vetements', qualities: [{ id: 'raffine' }] }]);
   });
 
   it('un Habit de cour de Haute Qualité (LDB 65 l.21, Encombrement 1) offre huit paires d’Atouts, chacune de deux prises (arbitrage #4053)', () => {
     const habit: TrappingRef = { id: 'costume-de-cour', qualityChoice: 'haute' };
-    const valeurs = valeursDeLEmplacement(atoutDe(habit), { size: 'moyenne' }).map(String);
+    const valeurs = valeursDeLEmplacement(atoutDe(habit), { size: 'moyenne' }, cat).map(String);
     expect(valeurs).toHaveLength(8);
     expect(valeurs).toEqual(expect.arrayContaining(['raffine+raffine', 'solide+solide', 'leger+pratique']));
     expect(valeurs).not.toEqual(expect.arrayContaining(['leger+leger']));
     expect(valeurs).not.toEqual(expect.arrayContaining(['pratique+pratique']));
     for (const v of valeurs) {
-      const qs = (resolu(habit, v) as { qualities: QualityRef[] }).qualities;
-      expect(craftAtoutCount({ qualities: qs.map(qualityInstance) }), v).toBe(2);
+      const qs = (resolu(habit, v, cat) as { qualities: QualityRef[] }).qualities;
+      expect(craftAtoutCount({ qualities: qs.map(qualityInstance) }, cat), v).toBe(2);
     }
   });
 });

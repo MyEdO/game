@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLaDetermination } from '../../../../src/engine/talentEffects';
 import * as J from '../jeu';
-import { poserLaBourse } from '../jeu/bourse.testkit';
+import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import { installerLesSurvols } from './bulles';
@@ -16,10 +16,10 @@ beforeAll(installerLesSurvols);
 
 /** Une partie où presque tout se ferme : la bourse vide, les bâtiments au premier palier, le Cartographe et l'hospice
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
-function partieFermee(ruines: boolean): J.Etat {
+function partieFermee(ruines: boolean): J.PartieDuRoguelite {
   const e = J.nouvellePartie(3);
   poserLaBourse(e, 0);
-  e.trophees = 0;
+  poserLesTrophees(e, 0);
   for (const k of Object.keys(e.batiments) as J.IdBatiment[]) e.batiments[k] = ruines ? 0 : 1;
   e.roster[1].sejour = { ou: 'temple', reste: 3, total: 7 };
   tombeDeTest(e.roster[2].c);
@@ -33,7 +33,7 @@ const ONGLETS: Onglet[] = ['progression', 'talents', 'sorts', 'equipement'];
 
 /** Chaque écran du hameau sur la partie `e` : chaque service pour chaque héros servi (la forge à chaque emplacement),
  *  le départ, et chaque onglet de la fiche de chaque héros. */
-function ecransDuHameau(e: J.Etat): [string, string][] {
+function ecransDuHameau(e: J.PartieDuRoguelite): [string, string][] {
   const ctx = (client: string, emplacement: Emplacement = 'main') => ({ e, client, emplacement, dest: J.DESTINATIONS[0].id, choix: new Set([e.roster[0].c.id]), congediement: null });
   return e.roster.flatMap((h) => [
     ...SERVICES.flatMap((s) => (s === 'forge' ? EMPLACEMENTS : ['main' as const]).map((k): [string, string] => [`${s} ${k} · ${h.c.label}`, ecranDuHameau(e, '', panneauDeService(ctx(h.c.id, k), s), '')])),
@@ -44,7 +44,7 @@ function ecransDuHameau(e: J.Etat): [string, string][] {
 /** La fiche du dernier héros d'une compagnie, qui ne se renvoie pas. */
 function ficheDuDernier(): [string, string] {
   const e = J.nouvellePartie(3);
-  e.roster = e.roster.slice(0, 1);
+  for (const h of e.roster.slice(1)) e.envoyer({ type: 'renvoyerLeHeros', args: [h.c.id] });
   return ['fiche · dernier héros', ecranDuHameau(e, ecranDuHeros({ e, congediement: null }, e.roster[0].c.id, 'talents'), null, '')];
 }
 
@@ -131,9 +131,9 @@ describe('entre deux salles, la Guérison refusée dit la raison du noyau au sur
     const blesse = groupe.find((h) => h !== soigneur)!;
     blesse.c.wounds.current = 1;
     hote.innerHTML = ecranDeLExpedition(e, '', null, '', { action: 'soigner', soigneur: soigneur.c.id });
-    const refuses = groupe.filter((h) => J.refusDuPatient(soigneur, h));
+    const refuses = groupe.filter((h) => J.refusDuPatient(soigneur, h, e));
     expect(refuses.map((h) => h.c.id)).toEqual(groupe.filter((h) => h !== blesse).map((h) => h.c.id));
-    for (const h of refuses) expect(survol(`.socle-compagnie [data-a="tenter"][data-id="${h.c.id}"]`), h.c.label).toBe(J.refusDuPatient(soigneur, h));
+    for (const h of refuses) expect(survol(`.socle-compagnie [data-a="tenter"][data-id="${h.c.id}"]`), h.c.label).toBe(J.refusDuPatient(soigneur, h, e));
     hote.remove();
   });
 });

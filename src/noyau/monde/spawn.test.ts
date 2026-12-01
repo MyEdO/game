@@ -1,3 +1,4 @@
+import { HORS_PROJET } from './idsDEntites';
 import { describe, it, expect } from 'vitest';
 import { creatureToCombatant, statblockToCombatant, skillsFromBook, spawnEnemy } from './spawn';
 import { entiteFootTiles, entitySize, footprintN, footprintTiles } from './footprint';
@@ -13,7 +14,7 @@ import { armourCastDRPenalty, knowsCastingSkill, castingValue, incantationArcane
 import { armourPhysiqueAt, sourcesDArmureA } from '../../engine/armourBypass';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { domainMissileMods } from '../../engine/domainAttributes';
-import { resetRule, setRule } from '../../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from '../reglesDeLaPartie.testkit';
 import { woundsFromHit } from '../../engine/woundsCalc';
 import { ficheDEntite, nomDEntite } from './sceneNpc';
 import { actorStatus } from '../../engine/social';
@@ -24,6 +25,8 @@ import { poserUneTroupe } from '../sceneEdit';
 import { bourseOf } from '../../engine/bourse';
 import { toBrass } from '../../engine/money';
 import { tableTotale } from '../../lib/tableTotale';
+import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
 
@@ -169,7 +172,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     expect(effectiveArmourAt(c, 'corps')).toBe(6);
   });
 
-  it('LDB 62 l.270 et LDB 48 l.106,399 : Perforante ignore les 6 PA du Chaos', () => {
+  it('LDB 62 l.270 et LDB 48 l.106/399 : Perforante ignore les 6 PA du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined);
     const loc = 'corps';
     const blessures = (perfore: boolean) => woundsFromHit(perfore ? armePerforante : undefined, c, loc, 30, 0, 1, undefined);
@@ -182,20 +185,20 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
 
   it('VDM 02 l.169 : les 6 PA du Chaos pénalisent l’incantation sauf avec Magie du Chaos', () => {
     const c = spawnEnemy({ ref: 'guerrier-du-chaos-chef-de-guerre' }, 'chef', undefined);
-    setRule('magie-vdm-incantation', true);
+    reglerLaPartie('magie-vdm-incantation', true);
     try {
       expect(armourCastDRPenalty(c)).toBe(6);
       c.talents.push({ talentId: 'magie-du-chaos', spec: 'nurgle', times: 1 });
       expect(armourCastDRPenalty(c)).toBe(0);
     } finally {
-      resetRule('magie-vdm-incantation');
+      retablirLaPartie('magie-vdm-incantation');
     }
   });
 
   it.each([
     { loc: 'tete', pieces: ['heaume'], pa: 2 },
     { loc: 'corps', pieces: ['cotte-de-mailles', 'plastron'], pa: 4 },
-  ] as const)('MDG 16 l.497,499,506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc', ({
+  ] as const)('MDG 16 l.497/499/506 : les pièces de Vrisk donnent $pa PA métalliques à la Localisation $loc', ({
     loc, pieces, pa,
   }) => {
     const vrisk = spawnEnemy({ ref: 'vrisk-gratte-le-fer' }, 'vrisk', undefined);
@@ -264,7 +267,7 @@ describe('possessions de fiche à l’apparition (#4348)', () => {
     ]);
   });
 
-  it('MDG 16 l.305-307,325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
+  it('MDG 16 l.305-307/325 : le Triton a +16 avec son trident, le trident lâché garde la valeur catalogue', () => {
     const c = spawnEnemy({ ref: 'triton' }, 'triton', undefined);
     const trident = c.weapons.find((w) => w.trappingId === 'trident-de-triton')!;
     expect(trident.damage).toMatchObject({ plusBF: false, flat: 16 });
@@ -663,8 +666,8 @@ describe('PNJ de carrière : la fiche d’une entité portée à son parcours (E
   });
 
   it('le schéma refuse un parcours sans profil du Bestiaire, avec une tenue d’auteur, ou à un Niveau absent', () => {
-    expect(sceneEntitySchema.safeParse(langstrasse).success).toBe(true);
-    const faute = (ent: object) => sceneEntitySchema.safeParse({ ...langstrasse, ...ent }).error?.issues.map((i) => i.message);
+    expect(parserSousCatalogue(sceneEntitySchema, langstrasse, catalogueDuProcessus()).success).toBe(true);
+    const faute = (ent: object) => parserSousCatalogue(sceneEntitySchema, { ...langstrasse, ...ent }, catalogueDuProcessus()).error?.issues.map((i) => i.message);
     expect(faute({ creature: undefined, statblock: { type: 'statblock', label: 'X', char: {} } })).toEqual([expect.stringMatching(/Bestiaire/)]);
     expect(faute({ appearance: { tenue: 'medecin' } })).toEqual([expect.stringMatching(/tenue/)]);
     expect(faute({ carrieres: { medecin: 5 } })).toEqual([expect.stringMatching(/Niveau 5/)]);
@@ -752,7 +755,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
     const scene = emptyScene('troupe', 8, 8);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5);
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset).details))).size).toBeGreaterThan(1);

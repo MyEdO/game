@@ -12,7 +12,7 @@
  * Débrancher `effectiveEntry` de l'un de ces sites rend le volet correspondant.
  */
 import { describe, it, expect, afterEach } from 'vitest';
-import { setRule, resetRule } from '../engine/policy';
+import { resetRule, setRule } from '../engine/policy';
 import { activeVariant } from '../engine/variants';
 import { findSpellById, spells, traits } from './index';
 import { schema as spellsSchema, VARIANT_RESOLVED_FIELDS } from './schemas/defs/spells';
@@ -23,6 +23,8 @@ import { learnableSpells } from '../engine/grimoire';
 import type { Combatant } from '../engine/types';
 import { estObjet } from '../lib/objet.mjs';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { parserSousCatalogue } from './schemas/catalogue/references';
+import { catalogueDuProcessus } from './catalogueDuProcessus';
 
 const RULE = 'magie-vdm-incantation';
 
@@ -59,10 +61,10 @@ describe('donnée — 18 Sorts révisés par VDM, gatés par la RÈGLE (jamais p
   });
 
   it('le schéma accepte la donnée réelle et REFUSE un champ hors liste blanche', () => {
-    expect(spellsSchema.safeParse(versDisque(spells)).success).toBe(true);
+    expect(parserSousCatalogue(spellsSchema, versDisque(spells), catalogueDuProcessus()).success).toBe(true);
     const porteur = JSON.parse(JSON.stringify(spells.find((s) => s.id === 'caresse-de-laniph')));
     porteur.variants[0].missile = false; // `missile` n'est pas résolu → le schéma le rejette
-    expect(spellsSchema.safeParse([porteur]).success).toBe(false);
+    expect(parserSousCatalogue(spellsSchema, [porteur], catalogueDuProcessus()).success).toBe(false);
     expect(VARIANT_RESOLVED_FIELDS).toEqual(['desc', 'source', 'cn', 'duration', 'effects']);
   });
 

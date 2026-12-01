@@ -27,6 +27,8 @@ import { testerLaTraverseeDeZone } from './combat/triggeredTest';
 import { normaliserLesAppuis } from './monde/poseDuDecor';
 import { placeCombatant } from './monde/spawn';
 import { nomDe } from '../engine/nom';
+import { registreAvecLesFiches } from './monde/sceneNpc';
+import { garanti } from '../lib/garanti';
 
 /** Perturbante (LDB 62 l.272-274) : le recul de `target` d'au plus `tiles` cases dans la direction opposée à
  *  l'attaquant (cases praticables et libres seulement), sans le poser : sa case d'arrivée et les cases reculées. PUR. */
@@ -93,7 +95,8 @@ function nearestFreeOutside(scene: Scene, battle: BattleState, c: Combatant, mov
  *  FUNNEL PARTAGÉ de toute suppression d'entité : l'assise (`Scene.seatAssignments`) et les appuis
  *  (`normaliserLesAppuis`) y sont renormalisés DANS LA MÊME écriture de scène — un meuble ou un PNJ qui disparaît ne
  *  laisse pas sa place derrière lui, ce qui était posé dessus retombe au sol, et aucun appelant n'a à s'en souvenir.
- *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré part dans la même écriture. */
+ *  L'entrée des objets au sol (`objetsAuSol`) d'un décor retiré et la fiche gardée d'un PNJ retiré (`fichesDesPnj`) partent
+ *  dans la même écriture. */
 export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const scene = get().scene;
   if (!scene || !ids.length) return;
@@ -103,8 +106,61 @@ export function removeEntities(get: Get, set: SetFn, ids: string[]) {
   const elague: Scene = normaliserLesAppuis({ ...scene, entities: next });
   const seatAssignments = pruneSeatAssignments(elague, get().party.length);
   const objetsAuSol = Object.fromEntries(Object.entries(get().objetsAuSol).filter(([id]) => !drop.has(id)));
-  set({ scene: scene.seatAssignments === undefined && !Object.keys(seatAssignments).length ? elague : { ...elague, seatAssignments }, objetsAuSol });
+  const fichesDesPnj = get().fichesDesPnj.filter((g) => g.sceneId !== scene.id || !drop.has(g.fiche.id));
+  set({
+    scene: scene.seatAssignments === undefined && !Object.keys(seatAssignments).length ? elague : { ...elague, seatAssignments },
+    objetsAuSol,
+    fichesDesPnj,
+  });
   bus.emit(EVT.SCENE_DIRTY);
+}
+
+/** L'ÉCRITURE UNIQUE de la fiche d'un PNJ de scène (#2333) : chaque fiche de `fiches` se garde au registre (`fichesDesPnj`)
+ *  sous la scène `sceneId`, la scène courante par défaut, et devient celle du PNJ s'il est hébergé (`pnjsHeberges`),
+ *  que lit `ficheGardee`. Un PNJ mort quitte sa scène, courante (`removeEntities`) ou quittée (`retirerDeLaSceneQuittee`).
+ *  Un PNJ Inconscient reste, ses États courent. LDB 40 l.75 ; LDB 18 l.15 ; #5350 */
+export function garderLesFichesDesPnj(get: Get, set: SetFn, fiches: readonly Combatant[], sceneId = get().scene?.id): void {
+  if (sceneId === undefined) return;
+  const mortes = fiches.filter((c) => c.dead).map((c) => c.id);
+  const gardees = fiches.filter((c) => !c.dead);
+  if (gardees.length) {
+    set({
+      fichesDesPnj: registreAvecLesFiches(get().fichesDesPnj, sceneId, gardees),
+      pnjsHeberges: get().pnjsHeberges.map((h) => (h.sceneId === sceneId ? { ...h, fiche: gardees.find((c) => c.id === h.fiche.id) ?? h.fiche } : h)),
+    });
+  }
+  if (sceneId === get().scene?.id) removeEntities(get, set, mortes);
+  else retirerDeLaSceneQuittee(get, set, sceneId, mortes);
+}
+
+/** Les entités `ids` retirées de la scène quittée `sceneId` : son instance (`sceneInstances`) les compte retirées au
+ *  revisit, et leurs fiches gardées quittent le registre, comme `removeEntities` le fait pour la scène courante. #707 #5350 */
+function retirerDeLaSceneQuittee(get: Get, set: SetFn, sceneId: string, ids: readonly string[]): void {
+  if (!ids.length) return;
+  const avant = get().sceneInstances[sceneId];
+  set({
+    sceneInstances: {
+      ...get().sceneInstances,
+      [sceneId]: {
+        ...avant,
+        removedEntityIds: [...new Set([...(avant?.removedEntityIds ?? []), ...ids])],
+        flags: avant?.flags ?? {},
+        ...(avant?.entitesChangees ? { entitesChangees: avant.entitesChangees.filter((e) => !ids.includes(e.id)) } : {}),
+      },
+    },
+    fichesDesPnj: get().fichesDesPnj.filter((g) => g.sceneId !== sceneId || !ids.includes(g.fiche.id)),
+  });
+}
+
+/** L'ENTRÉE UNIQUE d'un PNJ de scène parmi les acteurs en jeu : l'acteur `c.id` déjà en jeu (`actorIn`), sinon une copie
+ *  de `c`, sa fiche gardée sous la scène `sceneId`, exigée pour l'héberger (`pnjsHeberges`) jusqu'à
+ *  `libererLesPnjsHeberges`. #5166 #5350 */
+export function hebergerLePnjGarde(get: Get, set: SetFn, sceneId: string | undefined, c: Readonly<Combatant>): Combatant {
+  const enJeu = actorIn(get(), c.id);
+  if (enJeu) return enJeu;
+  const fiche = structuredClone(c) as Combatant;
+  set({ pnjsHeberges: [...get().pnjsHeberges, { sceneId: garanti(sceneId, c.id, 'scène du PNJ hébergé'), fiche }] });
+  return fiche;
 }
 
 export function removeEntity(get: Get, set: SetFn, id: string) {

@@ -10,10 +10,13 @@ import { fieldHeightAt, resolveNappes } from './noyau/monde/volume/toits';
 import { SCENARIOS } from './scenes/test-scenarios/_registry.generated';
 import paquetDeTest from './scenes/fixtures/paquet-de-test.json';
 import { decorsQuiTraversent } from './noyau/monde/decorSousPlafond.testkit';
+import { catalogueDuBanc } from './noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 
 /** Les scènes du commun : les scénarios de test et le paquet de test ; un projet joue les siennes dans sa suite. */
-const SCENES: Scene[] = [...SCENARIOS.map((sc) => sc.construire(idsDeTest).scene), ...parseProject(paquetDeTest).scenes];
+const SCENES: Scene[] = [...SCENARIOS.map((sc) => sc.construire(idsDeTest, CAT).scene), ...parseProject(paquetDeTest).scenes];
 
 describe('aucun décor volumique ne traverse une dalle ni un toit (#1343)', () => {
   it('le corpus porte des scènes à étage ET des scènes coiffées de toits', () => {

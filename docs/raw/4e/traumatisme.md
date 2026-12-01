@@ -134,6 +134,8 @@ Résultat **00** dans l'un des quatre tableaux = **mort instantanée** (Décapit
 
 > « Lorsque votre cible subit plus de Dégâts qu'elle ne possède de Points de Blessure, elle meurt de façon dramatique ou gagne immédiatement l'État *Inconscient*. » — `LDB 18 l.46`
 
+Jeu sans MJ (règle 7) : un héros qui combat dans le camp adverse reste un PJ au sens de cette option et n'y est jamais soumis. Arbitrage au ticket #5252 (commentaire 7262284927, 2026-11-29).
+
 **Sources RAW** : `LDB 18 l.44-46`.
 
 **Implémente :** [État calculé](../implemente.generated.md#4etraumatisme6-option-mort-subite)

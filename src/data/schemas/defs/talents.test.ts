@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './talents';
 import talentsJson from '../../talents.json';
 import { talents } from '../../index';
+import { parserSousCatalogue } from '../catalogue/references';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 const TALENTS = talents;
 
@@ -13,14 +15,14 @@ const SPEC_FIXE = { raw: RAW, matches: [{ skill: { id: 'corps-a-corps', spec: 'b
 
 describe('talents.json — `TestMatch` : un seul régime de spécialisation', () => {
   it('la donnée réelle passe, et le témoin de ce fichier EST la donnée réelle', () => {
-    expect(schema.safeParse(talentsJson).success).toBe(true);
-    expect(schema.safeParse(avec(SPEC_FIXE)).success).toBe(true);
+    expect(parserSousCatalogue(schema, talentsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec(SPEC_FIXE), catalogueDuProcessus()).success).toBe(true);
     expect(TALENTS.find((t) => t.id === 'combat-deloyal')?.test).toEqual(SPEC_FIXE);
   });
 
   it('admet la spécialisation de l’instance ou une spécialisation à exclure', () => {
-    expect(schema.safeParse(avec({ raw: RAW, matches: [{ skill: { id: 'corps-a-corps' }, specFromInstance: true }] })).success).toBe(true);
-    expect(schema.safeParse(avec({ raw: RAW, matches: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' }, sauf: true }] })).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ raw: RAW, matches: [{ skill: { id: 'corps-a-corps' }, specFromInstance: true }] }), catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, avec({ raw: RAW, matches: [{ skill: { id: 'corps-a-corps', spec: 'bagarre' }, sauf: true }] }), catalogueDuProcessus()).success).toBe(true);
   });
 
   it.each([
@@ -30,7 +32,7 @@ describe('talents.json — `TestMatch` : un seul régime de spécialisation', ()
     ['une spécialisation existe pour une autre compétence', { skill: { id: 'langue', spec: 'bagarre' }, sauf: true }, /absente des spécialisations de « langue »/],
     ['la référence a une spécialisation déclarée à plat', { skill: { id: 'langue' }, exceptSpec: 'magick' }, /exceptSpec/],
   ])('refuse le test si %s', (_cas, match, message) => {
-    const result = schema.safeParse(avec({ raw: RAW, matches: [match] }));
+    const result = parserSousCatalogue(schema, avec({ raw: RAW, matches: [match] }), catalogueDuProcessus());
     expect(result.success).toBe(false);
     expect(result.error!.issues.map((issue) => issue.message).join('\n')).toMatch(message);
   });

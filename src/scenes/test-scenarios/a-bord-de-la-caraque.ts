@@ -20,7 +20,7 @@ export const scenario: TestScenario = {
     'cale, gaillard, passerelle et plage arrière parcourus à pied, chaque pièce de la légende nommée, ses cabines, cale et réserves meublées, les ponts reliés par leurs échelles de trappe ; ' +
     'ses Améliorations à bord : sabords clos de la batterie et du château, hune du Nid-de-pie, canot de l’Embarcation de bord.',
   partyNote: 'Explorez librement : les cabines du château, puis descendez en cale, ou montez sur la plage arrière et à la hune par les échelles.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: tousLesHerosDeScenario(idNeuf),
     scene: buildScene({
       id: 'a-bord-de-la-caraque',
@@ -29,6 +29,6 @@ export const scenario: TestScenario = {
       terrain: 'eau',
       entities: [{ id: 'caraque', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 9, y: 2 }, facing: 'E', label: 'La caraque', upgrades: [{ id: 'sabord' }, { id: 'nid-de-pie' }, { id: 'embarcation-de-bord' }] }],
       heroStart: { x: 14, y: 4, z: 2 },
-    }),
+    }, cat),
   }),
 };

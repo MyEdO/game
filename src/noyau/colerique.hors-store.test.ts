@@ -24,6 +24,7 @@ import { MINUTES_PER_DAY } from '../engine/clock';
 import { ciblePsy } from '../engine/psych/ciblage';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
+import { texteDe } from '../engine/journal.testkit';
 
 const SOURCE = { kind: 'sort', id: 'colerique' } as const;
 const HEURE = 60;
@@ -193,7 +194,7 @@ describe('Colérique en combat', () => {
     castSpell(banc.getState, banc.setState, e0, S, 'colerique');
     reussirEtJouer(banc, 9);
     expect(accordes(S)).toEqual({ traits: [], echeances: [] });
-    expect(banc.getState().battle!.log.map((l) => l.entree.texte)).toContain('Colérique : aucune personne à désigner pour Soldat, sans effet.');
+    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree))).toContain('Colérique : aucune personne à désigner pour Soldat, sans effet.');
   });
 });
 
@@ -234,7 +235,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
   it('en cadence auto, le lanceur tenu par un joueur délègue son choix parmi les personnes connues', () => {
     const banc = ouvrirLeBanc({ cadence: 'auto' });
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     banc.abandonner();
     const etat = banc.getState();
     const battle = etat.battle!;
@@ -259,7 +260,7 @@ describe('Colérique — la personne désignée par le groupe (#4017)', () => {
   it('offre le dernier nom vu et une clé de choix sans lien avec la case de combat', () => {
     const banc = ouvrirLeBanc();
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     const jeu = banc.getState;
     const parId = (id: string) => jeu().battle!.combatants.find((c) => c.id === id)!;
     const sorcier = parId('sorcier-de-test');

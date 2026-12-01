@@ -1297,8 +1297,10 @@ func choisir_l_embleme(id: String, embleme: String) -> String:
 ## blanc : sa texture neutre, `<matiere>.neutre.jpg`, si la palette colore la surface et qu'elle est au projet, sa
 ## texture sinon (#4313) ; lue aux UV du GLB, en mètres, sur une surface qui n'est pas `blason` d'un élément monté ou de
 ## la base, projetée sur les trois axes du repère du mesh sur une surface `blason` et sur un véhicule ou une pièce
-## d'Amélioration (section « Corps d'un combattant »). La couleur y remplace l'albédo du GLB, texture comprise, pour
-## que la tête et le corps d'une même peau aient la même couleur, ou teint la texture de sa matière ; l'emblème en
+## d'Amélioration (section « Corps d'un combattant »). La couleur y teint la texture neutre de l'albédo du GLB,
+## désaturée et ramenée à une luminance moyenne de 1 une fois par texture (`TexturesDeMatiere.neutre_de`), ou le
+## remplace s'il n'en porte pas, pour que la tête et le corps d'une même peau aient la même couleur moyenne et
+## gardent leur modelé, ou teint la texture de sa matière ; l'emblème en
 ## devient la couche *detail* (`detail_enabled`, `detail_albedo`, `detail_blend_mode` mix), lue aux UV du GLB :
 ## `detail_uv_layer` UV1, ou UV2 sur une surface à matière texturée, dont la matière projette l'UV1, la pièce recevant
 ## alors une copie de son mesh dont ces surfaces portent leurs UV en UV2. Ni le mesh ni le matériau partagé ne
@@ -1355,8 +1357,9 @@ func habiller_la_base() -> void:
 ## `reliefs` donne à ce nom un facteur autre que 1, qui multiplie son `normal_scale` (#4002) : celle-ci
 ## l'habille comme le monde (`VolumeDeScene.texturer`), l'albédo à blanc, de sa texture neutre si `palette` colore la
 ## surface et qu'elle est au projet (#4313), lue aux UV du mesh si `par_uv` et que la surface n'est pas `blason`,
-## projetée sur les trois axes sinon ; la couleur remplace l'albédo du GLB, texture comprise, son opacité gardée,
-## pour que la tête et le corps d'une même peau aient la même couleur, ou teint la texture de sa matière ; `texture`
+## projetée sur les trois axes sinon ; la couleur teint la texture neutre de l'albédo du GLB s'il en porte une
+## (`TexturesDeMatiere.neutre_de`), le remplace sinon, son opacité gardée, pour que la tête et le corps d'une même peau
+## aient la même couleur moyenne, ou teint la texture de sa matière ; `texture`
 ## devient la couche de détail, en mélange, lue aux UV du GLB : l'UV1, ou l'UV2 où la matière projette l'UV1 sur les
 ## trois axes (`_uv2_des_emblemes`). Toute autre surface garde le matériau du GLB. Rend si `texture` est posée sur une
 ## surface au moins. Chaque matériau propre se tient dans `locaux`, ceux du porteur, qui lâche ceux d'avant de chaque mesh.
@@ -1397,8 +1400,8 @@ static func peindre(meshes: Array, surfaces: Array, texture: ImageTexture, palet
 						albedo = neutre
 				VolumeDeScene.texturer(local, surface.matiere, albedo, surface.get("blason", false) or not par_uv, motif)
 				local.albedo_color = Color(Color.WHITE, local.albedo_color.a)
-			elif couleur != null:
-				local.albedo_texture = null
+			elif couleur != null and local.albedo_texture != null:
+				local.albedo_texture = TexturesDeMatiere.neutre_de(local.albedo_texture)
 			if couleur != null:
 				local.albedo_color = Color(Color(couleur), local.albedo_color.a)
 			local.normal_scale = MiseEnPage.relief_au_facteur(local.normal_scale, relief)

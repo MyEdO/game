@@ -9,8 +9,9 @@ import { buildScene } from '../../noyau/mapSpec';
 import { flowFromEffects } from '../../noyau/monde/flow';
 import { herosDeScenario } from './_heros';
 import type { TestScenario } from './_shared';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { t } from '../../i18n';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * SANDBOX combat « un terrain bien agencé, des mannequins bien placés » : un seul lieu qui exerce une
@@ -35,7 +36,7 @@ const MANNEQUIN: CustomStatblock = { type: 'statblock',
 };
 
 /** Tireur humain : arbalète (Recharge 1 → modale de rechargement) + carreaux + LANTERNE portée (halo). */
-function tireur(idNeuf: FabriqueDId): Combatant {
+function tireur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const h = createHero({ idNeuf,
     speciesId: 'humains-reiklander',
     careerId: 'soldat',
@@ -53,7 +54,7 @@ function tireur(idNeuf: FabriqueDId): Combatant {
   h.activeLoadoutId = undefined;
   recomputeLoadout(h);
   // Tir rapide (LDB 10) : interruption à distance pendant la pause de début de Round (badge de la frise d'Initiative).
-  if (!h.talents.some((t) => t.talentId === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' });
+  if (!h.talents.some((t) => t.talentId === 'tir-rapide')) acquerirTalent(h, { id: 'tir-rapide' }, cat);
   h.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
   return h;
 }
@@ -62,11 +63,11 @@ function tireur(idNeuf: FabriqueDId): Combatant {
 const BRETTEUR = 'Bretteur (entraînement)';
 
 /** Bretteur : deux armes de mêlée 1 main (Arme simple à FORME changeable + Dague) + talent dédié. */
-function bretteur(idNeuf: FabriqueDId): Combatant {
+function bretteur(idNeuf: FabriqueDId, cat: Catalogue): Combatant {
   const h = herosDeScenario(idNeuf, 'soldat');
   h.label = BRETTEUR;
   if (!h.talents.some((t) => t.talentId === 'maniement-de-deux-armes')) {
-    acquerirTalent(h, { id: 'maniement-de-deux-armes' });
+    acquerirTalent(h, { id: 'maniement-de-deux-armes' }, cat);
   }
   const main = itemFromTrappingById('arme-simple', idNeuf, undefined, contexteDeNaissanceDObjet(h)); // formChoices (épée→hache/masse/…), forme résolue au catalogue
   const off = itemFromTrappingById('dague', idNeuf, undefined, contexteDeNaissanceDObjet(h));
@@ -87,7 +88,7 @@ const W = 24, H = 14;
  * (colonne x=11, rangées 3-6) posé en tuiles 'mur' (`#`) via la grille `z0` — casse la ligne de vue vers
  * le mannequin tapi derrière. Braséros = props (halos de lumière). La lice (bande x=7) lance l'exercice.
  */
-const construireScene = (): Scene => buildScene({
+const construireScene = (cat: Catalogue): Scene => buildScene({
   id: 'terrain-entrainement',
   label: "Terrain d'entraînement",
   desc: 'Arène de test.',
@@ -152,7 +153,7 @@ const construireScene = (): Scene => buildScene({
     "l'exercice. Cibles à tirer/recharger (une derrière un muret = hors LdV, une au loin dans le brouillard), " +
     "deux sparring-partners (charge / Engagé / désengagement / deux armes), une monture libre à enfourcher, " +
     "l'Explosion de la Sorcière en zone." },
-});
+}, cat);
 
 export const scenario: TestScenario = {
   id: 'entrainement',
@@ -166,9 +167,9 @@ export const scenario: TestScenario = {
     `désengagement & deux armes sur sparring-partners, forme d’arme (fiche « ${BRETTEUR} »), combat monté (monture ` +
     'libre, +20 vs plus petit), Explosion en zone (Sorcière).',
   partyNote: 'Tireur (arbalète + lanterne) · Bretteur (deux armes, forme changeable) · Tueur nain (vision nocturne) · Sorcière (Lumière/Explosion)',
-  construire: (idNeuf) => {
+  construire: (idNeuf, cat) => {
     const sorciere = herosDeScenario(idNeuf, 'sorcier');
     sorciere.spells = ['lumiere', 'explosion', 'bouclier-magique', ...(sorciere.spells ?? [])];
-    return { party: [tireur(idNeuf), bretteur(idNeuf), herosDeScenario(idNeuf, 'tueur'), sorciere], scene: construireScene() };
+    return { party: [tireur(idNeuf, cat), bretteur(idNeuf, cat), herosDeScenario(idNeuf, 'tueur'), sorciere], scene: construireScene(cat) };
   },
 };

@@ -6,8 +6,8 @@
 // `lib/marker-pages.mjs`, CONSIGNE de `deballerSup`).
 //
 // Le livre qu'il découpe est son ARGUMENT (id de `src/data/books.json`) ; tout le reste est de la
-// DONNÉE — liste de découpe, dossier et titre du livre, extraction Marker par tranches sous
-// `sortieMarkerDe(id)/slices`.
+// DONNÉE — liste de découpe, dossier et titre du livre, extraction Marker sous `sortieMarkerDe(id)`,
+// d'un tenant ou par tranches (`racineDExtraction`).
 //
 // La sortie Marker ne porte PAS les réparations de contenu faites aux `.md` en service : rejouer ce
 // découpeur les ÉCRASE (§ 7 de `docs/ajouter-un-livre-source.md`). Re-couper un livre DÉJÀ servi se
@@ -16,8 +16,14 @@
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import {
-  mdsDeMarker, mdsDeRestitutions, pagesDeMarker, verifierExtraction, commandeRestitution, ligneDeBlocPerdu,
+  mdsDeMarker,
+  mdsDeRestitutions,
+  pagesDeMarker,
+  verifierExtraction,
+  commandeRestitution,
+  ligneDeBlocPerdu,
   tranchesDeListe,
+  racineDExtraction,
 } from './lib/marker-pages.mjs'
 import { deballerSup } from './lib/titres.mjs'
 import { nomAscii } from '../source/nom-ascii.mjs'
@@ -38,7 +44,7 @@ if (!LIVRE) { console.error('Usage : node scripts/raw/split-livre.mjs <id> [--dr
 const livre = livreExtraitDe(LIVRE)
 if (!livre) { console.error(`LIVRE INCONNU AU REGISTRE : ${LIVRE}`); process.exit(1) }
 let MARKER_DIR
-try { MARKER_DIR = join(sortieMarkerDe(LIVRE), 'slices') } catch (e) { console.error(e.message); process.exit(1) }
+try { MARKER_DIR = racineDExtraction(sortieMarkerDe(LIVRE)) } catch (e) { console.error(e.message); process.exit(1) }
 // PDF de référence des VÉRIFICATIONS (`verifierExtraction` : caractères affichés des pages que Marker
 // a rendues vides, lignes affichées des autres).
 let PDF

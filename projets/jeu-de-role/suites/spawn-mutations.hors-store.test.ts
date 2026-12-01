@@ -5,10 +5,8 @@ import { listerProjetsLivres } from '../../../scripts/guards/lib/projetsLivres.m
 import { lireProjetLivre } from '../../../scripts/source/projetLivre.mjs';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { mutationById } from '../../../src/data/mutations';
-import { attachMutation } from '../../../src/engine/corruption';
-import { effectiveChar } from '../../../src/engine/characteristics';
-import { weaponFromTrait } from '../../../src/engine/creatureEquip';
-import { makeRNG } from '../../../src/engine/dice';
+import { makeRNG } from '../../../src/noyau/index';
+import { attachMutation, effectiveChar, weaponFromTrait } from '../../../src/noyau/moteur.testkit';
 import { fautesDuPorteur, porteursDuPaquet } from '../../../src/noyau/spawnMutations.testkit';
 
 describe('mutations au spawn — garde de propriété sur les paquets livrés (#1853)', () => {

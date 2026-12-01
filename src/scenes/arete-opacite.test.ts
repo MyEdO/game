@@ -13,9 +13,14 @@
 import { describe, it, expect } from 'vitest';
 import { emptyScene, areteOcculte, wallBetween, wallIsOpen, setDoorOpen, setStructureDown, wallOnSight, type Scene, type WallSeg } from '../noyau/monde/scene';
 import { buildOpaque } from '../noyau/monde/vision';
-import { structures } from '../data';
 import { schema as schemaStructures } from '../data/schemas/defs/structures';
 import { refsInLine } from '../../scripts/guards/lib/rawRefIntegrity.mjs';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuBanc } from '../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
+const structures = collectionDuCatalogue('structures', CAT);
 
 /** Scène 3×3 avec UNE arête `E` en (0,1) — l'arête qui sépare (0,1) de (1,1). */
 const sceneAvec = (seg: Partial<WallSeg>): Scene => {
@@ -126,7 +131,7 @@ describe('structures.json — le schéma n’accepte qu’une graphie par état 
     taille: 'grande', maison: 'banc — Taille et raison hors sujet ici',
   };
   const { maison: _raison, ...sansMaison } = base;
-  const parse = (e: unknown) => (schemaStructures as { safeParse: (v: unknown) => { success: boolean; error?: { issues: { path: (string | number)[]; message: string }[] } } }).safeParse([e]);
+  const parse = (e: unknown) => parserSousCatalogue(schemaStructures, [e], CAT);
   const refus = (e: unknown) => JSON.stringify(parse(e).error?.issues.map((i) => `${i.path.join('.')}: ${i.message}`));
 
   it('l’absence du champ est l’état occultant, et elle est ACCEPTÉE telle quelle', () => {

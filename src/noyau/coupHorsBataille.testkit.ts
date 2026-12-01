@@ -8,20 +8,19 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
-import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { combattantDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
 import { resolveMelee } from '../engine/combat';
 import type { Combatant, Weapon } from '../engine/types';
 import type { Scene } from './monde/scene';
 
 /** Le héros du groupe, `scene` lancée (la scène de fixture, que le noyau n'importe pas), aucune bataille ; l'assaillant,
- *  un combattant par valeur. `reglesMaison` : les règles que le banc charge à son ouverture (`loadRuleOverrides`), qui
- *  efface toute surcharge posée avant lui. */
-export function horsBataille(scene: Scene, reglesMaison: EntreesDuBanc['reglesMaison'] = {}): { banc: Banc; H: Combatant; E: Combatant } {
-  const banc = ouvrirLeBanc({ reglesMaison });
+ *  un combattant par valeur. `catalogue` : le catalogue de la partie du banc, à défaut celui de `ENTREES_DU_BANC`. */
+export function horsBataille(scene: Scene, catalogue?: EntreesDuBanc['catalogue']): { banc: Banc; H: Combatant; E: Combatant } {
+  const banc = ouvrirLeBanc({ catalogue });
   banc.setState({ party: [heroDuDuel()] });
   banc.getState().lancerLaScene(scene);
   expect(banc.getState().battle).toBeNull();
-  return { banc, H: banc.getState().party[0], E: combattantDeTest({ id: 'assaillant', kind: 'ennemi', label: 'Assaillant' }) };
+  return { banc, H: banc.getState().party[0], E: combattantDeTest({ id: 'assaillant', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, label: 'Assaillant' }) };
 }
 
 /** Le coup de `attaquant` sur `cible`, résolu par le moteur aux d100 imposés, puis appliqué ; l'arme, celle du héros par défaut. */

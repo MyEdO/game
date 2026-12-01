@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { entreeDe, ouvertParSaRegle, regle } from './catalogue';
+import { collectionDuCatalogue, entreeBruteDe, entreeDe, ouvertParSaRegle, regle, type CleDeListe } from './catalogue';
+import { idDObjet } from './objets';
+import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import { catalogueDeTest, type LivreDeTest } from './catalogueDeTest.testkit';
 import { idDeFixture } from '../../idDeFixture.testkit';
 
@@ -32,8 +34,13 @@ describe('entreeDe — lecture par id dans le catalogue passé', () => {
     expect(entreeDe('reglesOptionnelles', undefined, cat)).toBeUndefined();
   });
 
-  it('un document absent se lit comme une collection vide', () => {
-    expect(entreeDe('trappings', 'quelconque', catalogueDeTest({}))).toBeUndefined();
+  it('un catalogue sans document rend une collection vide à chaque clé', () => {
+    const vide = catalogueDeTest({});
+    // Chaque rangée de l'espace nomme une collection-liste : c'est la table que lit `collectionDuCatalogue`.
+    const cles = Object.values(DATASET_DE_L_ESPACE).map((d) => d.cle as CleDeListe);
+    expect(cles.length, 'les clés de dataset du catalogue').toBeGreaterThan(0);
+    expect(cles.filter((cle) => collectionDuCatalogue(cle, vide).length > 0)).toEqual([]);
+    expect(entreeDe('trappings', 'quelconque', vide)).toBeUndefined();
   });
 });
 
@@ -70,5 +77,47 @@ describe('composer — les entrées effectives sous les règles de la compositio
     expect(apres).not.toBe(avant);
     expect(regle(REGLE, avant)).toBe(false);
     expect(regle(REGLE, apres)).toBe(true);
+  });
+});
+
+describe('profils d’objet sous le catalogue reçu', () => {
+  const OBJET = 'objet-prive-de-la-composition';
+  const fiche = (page: number, pageRevisee: number): NonNullable<LivreDeTest['trappings.json']>[number] => ({
+    id: OBJET, type: 'trappings', label: 'Objet privé de test', categorie: 'trapping',
+    subType: null, availability: null, qualities: [], price: null,
+    source: { book: LIVRE, page },
+    variants: [{ when: { rule: REGLE }, source: { book: LIVRE, page: pageRevisee } }],
+  });
+
+  it('retrouve l’origine de chaque profil effectif malgré un id commun', () => {
+    const origineA = fiche(1, 2);
+    const origineB = fiche(3, 4);
+    const a = catalogueDeTest({ ...LIVRE_DE_TEST, 'trappings.json': [origineA], regles: { [REGLE]: true } });
+    const b = catalogueDeTest({ ...LIVRE_DE_TEST, 'trappings.json': [origineB], regles: { [REGLE]: true } });
+    const effectiveA = entreeDe('trappings', OBJET, a);
+    const effectiveB = entreeDe('trappings', OBJET, b);
+
+    expect(effectiveA?.source.page).toBe(2);
+    expect(effectiveB?.source.page).toBe(4);
+    expect(effectiveA).not.toBe(origineA);
+    expect(effectiveB).not.toBe(origineB);
+    expect(entreeBruteDe('trappings', OBJET, a)).toBe(origineA);
+    expect(entreeBruteDe('trappings', OBJET, b)).toBe(origineB);
+    expect(entreeBruteDe('trappings', OBJET, a)).toBe(origineA);
+    expect(entreeBruteDe('trappings', OBJET, { ...a })).toBe(origineA);
+
+    const sansVarianteActive = catalogueDeTest({ ...LIVRE_DE_TEST, 'trappings.json': [origineA] });
+    expect(entreeBruteDe('trappings', OBJET, sansVarianteActive)).toBe(entreeDe('trappings', OBJET, sansVarianteActive));
+    expect(entreeBruteDe('trappings', OBJET, sansVarianteActive)).toBe(origineA);
+    expect(entreeBruteDe('trappings', 'objet-inconnu', a)).toBeUndefined();
+  });
+
+  it('valide un id privé seulement dans le catalogue qui le déclare', () => {
+    const present = catalogueDeTest({ ...LIVRE_DE_TEST, 'trappings.json': [fiche(1, 2)] });
+    const absent = catalogueDeTest(LIVRE_DE_TEST);
+    expect(idDObjet(OBJET, present)).toBe(OBJET);
+    expect(idDObjet(OBJET, absent)).toBeUndefined();
+    expect(idDObjet(undefined, present)).toBeUndefined();
+    expect(idDObjet(OBJET, present)).toBe(OBJET);
   });
 });

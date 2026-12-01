@@ -140,6 +140,7 @@ export interface TalentAChoisir extends RangeeDeTalent {
 }
 export type TalentSlotRow = TalentDesigne | TalentAChoisir;
 export interface CareerTarget extends GesteFermable {
+  geste: GesteDAchatDeProgression<'changerDeCarriere'>;
   career: string;
   level: number;
   label: string;

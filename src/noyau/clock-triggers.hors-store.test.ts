@@ -15,6 +15,10 @@ import { triggeredEffectSchema } from '../data/schemas/grammaire/mecanique';
 import type { Combatant } from '../engine/types';
 import type { Mutation } from '../engine/corruption';
 import { desDuTest } from '../engine/dice.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -79,9 +83,9 @@ describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', (
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
     atDays([h], 0, 3);
 
-    const lines = runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    const lines = runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
-    const gains = lines.filter(({ entree }) => entree.texte.includes('gagne le Trait'));
+    const gains = lines.filter(({ entree }) => texteDe(entree).includes('gagne le Trait'));
     expect(gains).toHaveLength(3); // un par jour franchi — jamais « un seul pour tout le saut »
   });
 
@@ -90,7 +94,7 @@ describe('onDayStart — une émission PAR JOUR franchi (rattrapage compris)', (
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(7));
     atDays([h], 3, 3);
 
-    expect(runDailyUpkeep(get, set, { onDeferTest: () => {} })).toEqual([]);
+    expect(runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} })).toEqual([]);
   });
 });
 
@@ -101,7 +105,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
     expect(haineTraits(h)).toHaveLength(1); // attache : la mutation confère le Trait immédiatement
     atDays([h], 0, 3);
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
     const porte = get().party[0];
     expect(haineTraits(porte)).toHaveLength(1);
@@ -114,7 +118,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
     attachMutation(h, mutFromCatalog(HAINE_SPORADIQUE), makeRNG(3));
     atDays([h], 0, 1);
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
     expect(haineTraits(get().party[0])[0].arg).toBeTruthy();
   });
@@ -127,7 +131,7 @@ describe('Re-ciblage sans EMPILEMENT — [removeTrait, grantTrait]', () => {
     expect(haineTraits(h)).toHaveLength(4); // 3 du prêtre + 1 de la mutation
     atDays([h], 0, 1);
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
     const args = haineTraits(get().party[0]).map((t) => t.arg);
     expect(args, 'le re-ciblage quotidien de la mutation a purgé les Haine d’un TIERS.').toContain('peau-verte');
@@ -142,7 +146,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('24 h franchies SANS nuit jouée → aucun État Exténué du réveil (Désespoir, VDM 09 l.280)', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 0); // lastNightDay = 0 : la nuit du jour 1 n'a pas été jouée
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
     expect(ecart()).toBe(0);
   });
@@ -150,7 +154,7 @@ describe('onWake — le RÉVEIL n’est pas le franchissement de jour', () => {
   it('nuit JOUÉE le jour franchi (`lastNightDay`) → l’État Exténué du réveil est posé', () => {
     atDays([desespere(), hero('Témoin', 2)], 0, 1, 1); // restFlow a posé lastNightDay = 1 avant l'entretien
 
-    runDailyUpkeep(get, set, { onDeferTest: () => {} });
+    runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
 
     expect(ecart()).toBe(1);
   });
@@ -184,7 +188,7 @@ describe('BORNE du Trait accordé — la semaine du Désespoir (VDM 09 l.280) vi
     for (let d = 1; d <= 30; d++) {
       const avant = ecart();
       set({ lastUpkeepDay: d - 1, lastNightDay: d, gameTime: d * 24 * 60 + 8 * 60 });
-      runDailyUpkeep(get, set, { onDeferTest: () => {} });
+      runDailyUpkeep(get, set, { onDeferTest: () => {}, onContagion: () => {} });
       if (ecart() > avant) matins++;
     }
 
@@ -201,9 +205,10 @@ describe('n nuits DORMÍES = n réveils (`sleepParty`)', () => {
     const entries = sleepParty(get, set, 3);
 
     // La récupération de la nuit retire l'État (LDB 16) : ce qui se compte est l'ÉMISSION, ligne à ligne.
-    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).map((x) => x.texte).join(' ').includes('Exténué'));
+    const extenue = (x: EntreeDuJournal) => (x.sorte === 'fait' ? x.fait.genre === 'etat' && x.fait.id === 'extenue' : x.sorte === 'ligne' && x.texte.includes('Exténué'));
+    const matins = entries.filter((e) => e.actorId === victime.id && (e.issue ?? []).some(extenue));
     expect(matins, 'trois nuits dormies n’ont pas produit trois réveils.').toHaveLength(3);
-    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).map((x) => x.texte).join(' ').includes('Exténué'))).toHaveLength(0);
+    expect(entries.filter((e) => e.actorId === get().party[1].id && (e.issue ?? []).some(extenue))).toHaveLength(0);
   });
 });
 
@@ -213,9 +218,9 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
     h.mutations = [mutInstance(HAINE_SPORADIQUE)]; // instance nue : aucun `effects` porté
     set({ party: [h] });
 
-    const lines = fireClockTriggers(get, 'onDayStart', { rng: desDuTest });
+    const lines = fireClockTriggers(get, 'onDayStart', { rng: desDuTest }, get().party);
 
-    expect(lines.some(({ entree, actorId }) => actorId === h.id && entree.texte.includes('gagne le Trait'))).toBe(true);
+    expect(lines.some(({ entree, actorId }) => actorId === h.id && texteDe(entree).includes('gagne le Trait'))).toBe(true);
     expect(findMutationById(HAINE_SPORADIQUE)?.effects?.[0].trigger).toBe('onDayStart');
   });
 
@@ -226,7 +231,7 @@ describe('Effets de mutation lus AU REGISTRE (jamais sur l’instance)', () => {
     }), makeRNG(1));
     set({ party: [h] });
 
-    expect(fireClockTriggers(get, 'onDayStart', { rng: desDuTest })).toEqual([]);
+    expect(fireClockTriggers(get, 'onDayStart', { rng: desDuTest }, get().party)).toEqual([]);
     expect(haineTraits(get().party[0])).toHaveLength(0);
   });
 });
@@ -273,8 +278,8 @@ describe('CADENCE — aucun jet authoré sous un déclencheur d’horloge tant q
 
 describe('Grammaire — les deux sites de l’énumération acceptent les déclencheurs d’horloge', () => {
   it('le schéma de donnée valide les `effects` RÉELS de Haine sporadique et de Désespoir', () => {
-    expect(triggeredEffectSchema.safeParse(findMutationById(HAINE_SPORADIQUE)!.effects![0]).success).toBe(true);
-    expect(triggeredEffectSchema.safeParse(findTraitById('desespoir')!.effects![0]).success).toBe(true);
+    expect(parserSousCatalogue(triggeredEffectSchema, findMutationById(HAINE_SPORADIQUE)!.effects![0], catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(triggeredEffectSchema, findTraitById('desespoir')!.effects![0], catalogueDuProcessus()).success).toBe(true);
     expect(findTraitById('desespoir')!.effects![0].trigger).toBe('onWake');
   });
 });

@@ -380,8 +380,8 @@ export function resolveOpposed(attacker: TestResult, defender: TestResult): Oppo
  *
  * `defenderMustWin` dit quel camp le RAW nomme « vous » — celui qui doit REMPORTER pour que la
  * conséquence tombe :
- *  - ABSENT (défaut) : le jeteur RÉSISTE, la conséquence est portée par `fail` (Assommante, `LDB 62
- *    l.235` : « Si vous remportez le Test, votre adversaire gagne un État Sonné » — « vous » = l'opposant) ;
+ *  - ABSENT (défaut) : le jeteur RÉSISTE, la conséquence est portée par `fail` (Assommante,
+ *    `LDB 62 l.235` : « Si vous remportez le Test, votre adversaire gagne un État Sonné » — « vous » = l'opposant) ;
  *  - `true` : le jeteur doit L'EMPORTER, la conséquence est portée par `success` (Piège-lame,
  *    `LDB 62 l.280` : « Si vous l'emportez, votre adversaire laisse tomber la lame »).
  *
@@ -520,6 +520,11 @@ export function slTier(sl: number): SLTier {
   if (m >= SL_IMPRESSIVE) return 'impressionnant';
   if (m >= 2) return 'normal';
   return 'minime';
+}
+
+/** Le palier d'un jet de DR `sl` et de d100 `roll` (`null` : une résolution sans dé). LDB 12 l.127 */
+export function palierDuJet(sl: number, roll: number | null): SLTier {
+  return roll !== null && rule('test-critiques-doubles') && isDoubleRoll(roll) ? 'stupefiant' : slTier(sl);
 }
 
 /** « Succès Impressionnant ou mieux » (DR ≥ +4 sur une réussite, LDB 12 l.108/107). */

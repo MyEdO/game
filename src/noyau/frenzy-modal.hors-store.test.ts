@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
 import { isFrenzied } from '../engine/psychology';
 import { resetRule } from '../engine/policy';
 import { jouerUnReglage } from '../hote/reglages';
@@ -31,7 +31,7 @@ describe('Entrée en Frénésie du héros — modale (Test de FM)', () => {
     { difficulte: 'difficile', geste: 'jetLancer', cible: 35 },
     { difficulte: 'difficile', geste: 'jetForcerLaReussite', cible: 35 },
   ] as const)('Frénésie $difficulte : $geste utilise la cible annoncée', ({ difficulte, geste, cible }) => {
-    const regler = (valeur: string) => jouerUnReglage(null, banc.getState(), { type: 'regle', args: ['frenesie-difficulte', valeur] });
+    const regler = (valeur: string) => jouerUnReglage(null, {}, { type: 'regle', args: ['frenesie-difficulte', valeur] }, partieDuBanc(banc));
     if (difficulte !== 'intermediaire') regler(difficulte);
     expect(() => regler('Difficile')).toThrow();
 

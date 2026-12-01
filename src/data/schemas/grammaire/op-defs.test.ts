@@ -3,6 +3,7 @@
  */
 import { idsDeTest } from '../../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import type { z } from 'zod';
 import { conditionSchema, gameOpSchema, OP_DEFS, mecaniqueDe } from './mecanique';
 import { defDe, enfantsDe, ouverts, valeursAdmises } from './descente';
 import { unionDuNoeud } from '../../../noyau/codex/editFields';
@@ -14,6 +15,9 @@ import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
 import { validateDataset } from '../validate';
 import { MISCAST_TABLES } from '../../../engine/miscast';
+import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
+import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
 const premiereCondition = (doc: typeof MISCAST_TABLES) => {
@@ -21,8 +25,6 @@ const premiereCondition = (doc: typeof MISCAST_TABLES) => {
   if (op === undefined) throw new Error('aucune op `condition` dans miscast.json : la sonde ne mesure rien.');
   return op;
 };
-import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
-import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
 describe('OP_DEFS — payload strict par op, refus au site', () => {
   it('chaque famille garde les slots directs et confie les opérations imbriquées à leur propre entrée', () => {
@@ -65,8 +67,8 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('narrative est typée : texte et provenance locaux, aucun champ étranger', () => {
     expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit' }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', source: { book: 'ennemi-dans-l-ombre', page: 12 } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', adapteDe: { book: 'ennemi-dans-l-ombre', page: 14 } }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', source: { book: 'ennemi-dans-l-ombre', page: 12 } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'narrative', text: 'un récit', adapteDe: { book: 'ennemi-dans-l-ombre', page: 14 } }, catalogueDuProcessus()).success).toBe(true);
     expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', nombre: { dice: { n: 1, sides: 10 } } }).success).toBe(true);
     expect(gameOpSchema.safeParse({ op: 'narrative', text: 'un récit', quoiQueCeSoit: 3 }).success).toBe(false);
   });
@@ -74,9 +76,9 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   /** La combinaison que `applyOps` lève en plein combat (récurrence comptée en Rounds vs durée d'HORLOGE)
    *  se refuse déjà AU PARSE, du MÊME message. */
   it('`condition` à `perRound` + durée d’horloge est refusée au PARSE', () => {
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'inconscient' }, perRound: true, durationRounds: 3 }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'inconscient' }, perRound: true, durationRounds: 3 }, catalogueDuProcessus()).success).toBe(true);
     for (const duree of [{ durationHours: 1 }, { durationMinutes: 30 }]) {
-      const res = gameOpSchema.safeParse({ op: 'condition', id: { id: 'inconscient' }, perRound: true, ...duree });
+      const res = parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'inconscient' }, perRound: true, ...duree }, catalogueDuProcessus());
       expect(res.success, JSON.stringify(duree)).toBe(false);
       expect(res.error!.issues.map((i) => i.path.join('.'))).toContain('perRound');
       expect(res.error!.issues[0].message).toBe(`GameOp « condition » : ${messageRecurrenceHorloge('inconscient')}`);
@@ -90,16 +92,16 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('une op `condition`/`removeCondition` qui nomme un État hors du registre est refusée AU CHAMP (#1463 LD.1)', () => {
     const connu = conditionIds()[0];
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: connu }, onlyIfCondition: { id: connu }, unlessCondition: { id: connu } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'removeCondition', id: { id: connu } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'condition', id: { id: 'petrifie' } }).success, 'un marqueur narratif est un État connu').toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: connu }, onlyIfCondition: { id: connu }, unlessCondition: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'removeCondition', id: { id: connu } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'condition', id: { id: 'petrifie' } }, catalogueDuProcessus()).success, 'un marqueur narratif est un État connu').toBe(true);
     for (const op of [
       { op: 'condition', id: { id: 'etat-hors-registre' } },
       { op: 'condition', id: { id: connu }, onlyIfCondition: { id: 'etat-hors-registre' } },
       { op: 'condition', id: { id: connu }, unlessCondition: { id: 'etat-hors-registre' } },
       { op: 'removeCondition', id: { id: 'etat-hors-registre' } },
     ]) {
-      const res = gameOpSchema.safeParse(op);
+      const res = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
       expect(res.success, JSON.stringify(op)).toBe(false);
       const champ = Object.keys(op).find((k) => ((op as Record<string, unknown>)[k] as { id?: string }).id === 'etat-hors-registre')!;
       expect(res.error!.issues.map((i) => i.path.join('.'))).toContain(`${champ}.id`);
@@ -108,13 +110,13 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('un `onlyGroups` de `condition` est jugé AU CHAMP : liste d’ids de Groupe connus (#1473)', () => {
     for (const base of [{ op: 'condition', id: { id: conditionIds()[0] } }]) {
-      expect(gameOpSchema.safeParse({ ...base, onlyGroups: ['demon'] }).success, base.op).toBe(true);
+      expect(parserSousCatalogue(gameOpSchema, { ...base, onlyGroups: ['demon'] }, catalogueDuProcessus()).success, base.op).toBe(true);
       for (const [onlyGroups, chemin, message] of [
         [['groupe-fantome'], 'onlyGroups.0', '« groupe-fantome » est absent du catalogue des groupes (groups.json).'],
         ['groupe-fantome', 'onlyGroups', undefined],
         [[42], 'onlyGroups.0', undefined],
       ] as const) {
-        const res = gameOpSchema.safeParse({ ...base, onlyGroups });
+        const res = parserSousCatalogue(gameOpSchema, { ...base, onlyGroups }, catalogueDuProcessus());
         expect(res.success, `${base.op} ${JSON.stringify(onlyGroups)}`).toBe(false);
         const issue = res.error!.issues.find((i) => i.path.join('.') === chemin);
         expect(issue, `${base.op} ${JSON.stringify(onlyGroups)}`).toBeDefined();
@@ -168,35 +170,35 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('`skillDRBonus` : cible EXCLUSIVE — `skill` OU `testType`, jamais les deux, jamais aucune, refus NOMMÉ', () => {
-    expect(gameOpSchema.safeParse({ op: 'skillDRBonus', skill: { id: 'calme' }, bonus: 1 }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'skillDRBonus', testType: { id: 'progression-poursuite' }, bonus: 1 }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', skill: { id: 'calme' }, bonus: 1 }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', testType: { id: 'progression-poursuite' }, bonus: 1 }, catalogueDuProcessus()).success).toBe(true);
     for (const cible of [{ skill: { id: 'calme' }, testType: { id: 'progression-poursuite' } }, {}]) {
-      const res = gameOpSchema.safeParse({ op: 'skillDRBonus', ...cible, bonus: 1 });
+      const res = parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', ...cible, bonus: 1 }, catalogueDuProcessus());
       expect(res.success).toBe(false);
       expect(res.error!.issues.map((i) => i.code)).toEqual(['invalid_union']);
       expect(res.error!.issues[0].message).toMatch(/GameOp « skillDRBonus » : cible EXCLUSIVE : « skill » .* OU « testType »/);
     }
     // Une cible UNIQUE mais fausse garde le refus de sa FEUILLE, pas celui de l'exclusivité.
-    const fantome = gameOpSchema.safeParse({ op: 'skillDRBonus', skill: { id: 'id-fantome' }, bonus: 1 });
+    const fantome = parserSousCatalogue(gameOpSchema, { op: 'skillDRBonus', skill: { id: 'id-fantome' }, bonus: 1 }, catalogueDuProcessus());
     expect(fantome.error!.issues.map((i) => i.path.join('.'))).toEqual(['skill.id']);
   });
 
   it('`rollTable` : table EXCLUSIVE — `entries` OU `table`, jamais les deux, jamais aucune, refus NOMMÉ', () => {
     const entries = [{ min: 1, max: 10, ops: [{ op: 'kill' }] }];
     expect(gameOpSchema.safeParse({ op: 'rollTable', die: { n: 1, sides: 10 }, entries }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'rollTable', table: { id: 'mendier-ennuis' } }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id: 'mendier-ennuis' } }, catalogueDuProcessus()).success).toBe(true);
     for (const table of [{ die: { n: 1, sides: 10 }, entries, table: { id: 'mendier-ennuis' } }, {}]) {
-      const res = gameOpSchema.safeParse({ op: 'rollTable', ...table });
+      const res = parserSousCatalogue(gameOpSchema, { op: 'rollTable', ...table }, catalogueDuProcessus());
       expect(res.success).toBe(false);
       expect(res.error!.issues.map((i) => i.code)).toEqual(['invalid_union']);
       expect(res.error!.issues[0].message).toMatch(/GameOp « rollTable » : table EXCLUSIVE : « entries » .* OU « table »/);
     }
-    const fantome = gameOpSchema.safeParse({ op: 'rollTable', table: { id: 'table-fantome' } });
+    const fantome = parserSousCatalogue(gameOpSchema, { op: 'rollTable', table: { id: 'table-fantome' } }, catalogueDuProcessus());
     expect(fantome.error!.issues.map((i) => [i.path.join('.'), i.message])).toEqual([
       ['table.id', 'GameOp « rollTable » : « table-fantome » est absent du catalogue des tables (tables.json).'],
     ]);
     // Le diagnostic de la référence d’une op de rangée garde son chemin complet.
-    const imbriquee = gameOpSchema.safeParse({ op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'contractDisease', disease: { id: 'maladie-fantome' } }] }] });
+    const imbriquee = parserSousCatalogue(gameOpSchema, { op: 'rollTable', die: { n: 1, sides: 10 }, entries: [{ min: 1, max: 10, ops: [{ op: 'contractDisease', disease: { id: 'maladie-fantome' } }] }] }, catalogueDuProcessus());
     expect(imbriquee.error!.issues.map((i) => [i.code, i.path.join('.'), i.message])).toEqual([
       ['custom', 'entries.0.ops.0.disease.id', 'GameOp « rollTable » : GameOp « contractDisease » : « maladie-fantome » est absent du catalogue des maladies (maladies.json).'],
     ]);
@@ -206,7 +208,7 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   it('`rollTable` à `table` ne porte pas de `die`, au type comme au schéma', () => {
     // @ts-expect-error -- `die?: never` sur la variante `table`.
     const op: GameOp = { op: 'rollTable', die: { n: 1, sides: 10 }, table: { id: 'vdm-maladie-coups-de-poing-maudits' } };
-    const res = gameOpSchema.safeParse(op);
+    const res = parserSousCatalogue(gameOpSchema, op, catalogueDuProcessus());
     expect(res.success).toBe(false);
     expect(JSON.stringify(res.error!.issues)).toMatch(/die/);
   });
@@ -216,14 +218,14 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   it('un champ d’op qui admet un gabarit d’instance (`$arg`, `$indice`) est requis', () => {
     const porteurs: string[] = [];
     for (const [op, def] of Object.entries(OP_DEFS)) {
-      const shape = (def as { shape?: Record<string, { safeParse: (v: unknown) => { success: boolean } }> }).shape ?? {};
+      const shape = (def as { shape?: Record<string, z.ZodType> }).shape ?? {};
       for (const [champ, schema] of Object.entries(shape)) {
         const formeReservee = [
           (id: string) => id,
           (id: string) => ({ id }),
         ].some((forme) =>
-          [ARG_TEMPLATE, INDICE_TEMPLATE].some((g) => schema.safeParse(forme(g)).success) &&
-          !schema.safeParse(forme('$non-reserve')).success);
+          [ARG_TEMPLATE, INDICE_TEMPLATE].some((g) => parserSousCatalogue(schema, forme(g), catalogueDuProcessus()).success) &&
+          !parserSousCatalogue(schema, forme('$non-reserve'), catalogueDuProcessus()).success);
         if (!formeReservee) continue;
         porteurs.push(`${op}.${champ}`);
         expect(schema.safeParse(undefined).success, `${op}.${champ}`).toBe(false);
@@ -233,17 +235,17 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('valeur RÉSERVÉE au même nœud que la feuille : acceptée sur SON champ seul, et le refus garde le message nommé d’`idDe`', () => {
-    expect(gameOpSchema.safeParse({ op: 'exposeDisease', disease: { id: ARG_TEMPLATE } }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'scheduleRespawn', creature: { id: SELF_REF }, delayDays: 1 }).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'exposeDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'scheduleRespawn', creature: { id: SELF_REF }, delayDays: 1 }, catalogueDuProcessus()).success).toBe(true);
     // Hors du champ qui la déclare, la valeur réservée est un id comme un autre : refusé.
-    expect(gameOpSchema.safeParse({ op: 'contractDisease', disease: { id: ARG_TEMPLATE } }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'summon', creature: { id: SELF_REF }, count: 1 }).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'exposeDisease', disease: { id: INDICE_TEMPLATE } }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'contractDisease', disease: { id: ARG_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'summon', creature: { id: SELF_REF }, count: 1 }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'exposeDisease', disease: { id: INDICE_TEMPLATE } }, catalogueDuProcessus()).success).toBe(false);
     for (const [op, champ, catalogue, dataset, reste] of [
       ['exposeDisease', 'disease', 'maladies', 'maladies.json', {}],
       ['scheduleRespawn', 'creature', 'créatures', 'creatures.json', { delayDays: 1 }],
     ] as const) {
-      const res = gameOpSchema.safeParse({ op, [champ]: { id: 'entite-fantome' }, ...reste });
+      const res = parserSousCatalogue(gameOpSchema, { op, [champ]: { id: 'entite-fantome' }, ...reste }, catalogueDuProcessus());
       expect(res.success, `${op}.${champ}`).toBe(false);
       expect(res.error!.issues.map((i) => [i.path.join('.'), i.message]), `${op}.${champ}`).toEqual([
         [`${champ}.id`, `GameOp « ${op} » : « entite-fantome » est absent du catalogue des ${catalogue} (${dataset}).`],
@@ -253,8 +255,8 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('le facteur de Manann est jugé dans le catalogue au chemin facteur.id', () => {
     const op = { op: 'manann', facteur: { id: 'vaincre-stromfels' } };
-    expect(gameOpSchema.parse(op)).toEqual(op);
-    const fantome = gameOpSchema.safeParse({ ...op, facteur: { id: 'facteur-fantome-1468' } });
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(op))).toEqual(op);
+    const fantome = parserSousCatalogue(gameOpSchema, { ...op, facteur: { id: 'facteur-fantome-1468' } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['facteur', 'id'],
       message: 'GameOp « manann » : « facteur-fantome-1468 » est absent du catalogue des facteurs de l’humeur de Manann (sea-events.json#manann.factors).',
@@ -263,8 +265,8 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
 
   it('la table de hauteur de chute est jugée dans le catalogue au chemin hauteur.table.id', () => {
     const op = { op: 'fall', hauteur: { table: { id: 'tomberDuGreement' } } };
-    expect(gameOpSchema.parse(op)).toEqual(op);
-    const fantome = gameOpSchema.safeParse({ ...op, hauteur: { table: { id: 'table-fantome-1468' } } });
+    expect(jugerSousCatalogue(catalogueDuProcessus(), () => gameOpSchema.parse(op))).toEqual(op);
+    const fantome = parserSousCatalogue(gameOpSchema, { ...op, hauteur: { table: { id: 'table-fantome-1468' } } }, catalogueDuProcessus());
     expect(fantome.error?.issues).toContainEqual(expect.objectContaining({
       path: ['hauteur', 'table', 'id'],
       message: 'GameOp « fall » : « table-fantome-1468 » est absent du catalogue des tables de hauteur de chute (ship-criticals.json#tablesDeChute).',
@@ -272,8 +274,8 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('`testMod.exceptSkills` exempte des Compétences ENTIÈRES (LDB 16 l.52) : `{ id }` strict, une spécialisation est refusée', () => {
-    expect(gameOpSchema.safeParse({ op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue' }] }).success).toBe(true);
-    expect(gameOpSchema.safeParse({ op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue' }] }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'testMod', amount: -10, exceptSkills: [{ id: 'langue', spec: 'bretonnien' }] }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('les CHAMPS D’OP À SLOT se lisent sur `OP_DEFS` : feuille `idDe` du champ, jamais celles d’une op imbriquée', () => {

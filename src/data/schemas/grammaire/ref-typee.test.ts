@@ -15,10 +15,11 @@ import { classeDeProduit } from './produits';
 import { conceptDe } from './concepts';
 import { descendre } from './descente';
 import { dotationDePossessionSchema } from './reference';
+import { parserSousCatalogue } from '../catalogue/references';
 
 /** Les messages du refus, joints — `null` si la valeur passe. */
 function refus(valeur: unknown): string | null {
-  const r = foyerDeRegleSchema.safeParse(valeur);
+  const r = parserSousCatalogue(foyerDeRegleSchema, valeur, catalogueDuProcessus());
   return r.success ? null : r.error.issues.map((i) => i.message).join(' | ');
 }
 
@@ -56,8 +57,8 @@ describe('refTypee — une valeur hors des types nomme la sous-liste d’un espa
   const [piece] = idsDeLaSousListe('gardeRobe', 'piece', catalogueDuProcessus());
 
   it('l’id d’une branche de sous-liste résout dans cette sous-liste, et elle seule', () => {
-    expect(habille.safeParse({ id: tenue, type: 'tenue' }).success).toBe(true);
-    const r = habille.safeParse({ id: piece, type: 'tenue' });
+    expect(parserSousCatalogue(habille, { id: tenue, type: 'tenue' }, catalogueDuProcessus()).success).toBe(true);
+    const r = parserSousCatalogue(habille, { id: piece, type: 'tenue' }, catalogueDuProcessus());
     expect(r.success ? '' : r.error.issues.map((i) => i.message).join(' | ')).toContain(`« ${piece} » est hors de la sous-liste « tenue »`);
   });
 
@@ -93,10 +94,10 @@ describe('refTypee — `extra` compose les champs du porteur dans chaque branche
 
   it('sans `extra`, la branche est un produit nu ; avec, elle porte ses clés, son concept compris', () => {
     const nue = refTypee(enumNomme({ creature: 'Créature', vehicle: 'Véhicule' }));
-    expect(nue.safeParse({ id: 'mule', type: 'creature', count: { fixed: 1 } }).success).toBe(false);
+    expect(parserSousCatalogue(nue, { id: 'mule', type: 'creature', count: { fixed: 1 } }, catalogueDuProcessus()).success).toBe(false);
     const avec = refTypee(enumNomme({ creature: 'Créature' }), {}, { count: nommerNoeud(countSpecSchema.optional(), { nom: 'nombre' }) });
-    expect(avec.safeParse({ id: 'mule', type: 'creature', count: { fixed: 2 } }).success).toBe(true);
-    expect(avec.safeParse({ id: 'mule', type: 'creature', x: 1 }).success).toBe(false);
+    expect(parserSousCatalogue(avec, { id: 'mule', type: 'creature', count: { fixed: 2 } }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(avec, { id: 'mule', type: 'creature', x: 1 }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('la dotation de possession : chaque branche est la classe `objetDeRef:refTypee:{count,label}`, posée `dotation`', () => {
@@ -105,14 +106,14 @@ describe('refTypee — `extra` compose les champs du porteur dans chaque branche
   });
 
   it('l’id résout dans le catalogue de son type : une mule n’est pas un véhicule', () => {
-    expect(dotationDePossessionSchema.safeParse({ id: 'mule', type: 'creature', label: 'Grisette' }).success).toBe(true);
-    expect(dotationDePossessionSchema.safeParse({ id: 'mule', type: 'vehicle' }).success).toBe(false);
+    expect(parserSousCatalogue(dotationDePossessionSchema, { id: 'mule', type: 'creature', label: 'Grisette' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(dotationDePossessionSchema, { id: 'mule', type: 'vehicle' }, catalogueDuProcessus()).success).toBe(false);
     expect(dotationDePossessionSchema.safeParse({ creatureId: 'mule' }).success).toBe(false);
   });
 
   it('un engin résout dans le catalogue des engins de siège : ni un objet de sac, ni un véhicule (#4143)', () => {
-    expect(dotationDePossessionSchema.safeParse({ id: 'canon-petit', type: 'engin' }).success).toBe(true);
-    expect(dotationDePossessionSchema.safeParse({ id: 'cape', type: 'engin' }).success).toBe(false);
-    expect(dotationDePossessionSchema.safeParse({ id: 'chariot-leger', type: 'engin' }).success).toBe(false);
+    expect(parserSousCatalogue(dotationDePossessionSchema, { id: 'canon-petit', type: 'engin' }, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(dotationDePossessionSchema, { id: 'cape', type: 'engin' }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(dotationDePossessionSchema, { id: 'chariot-leger', type: 'engin' }, catalogueDuProcessus()).success).toBe(false);
   });
 });

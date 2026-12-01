@@ -13,6 +13,7 @@ import { applierDe } from './cascade';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant } from './pendings';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -85,6 +86,6 @@ describe('Voyage — poste Cartographie (Établir des cartes, test étendu)', ()
     const nextBatch = next.find((s) => s.kind === 'etapePosteEnBande');
     expect(nextBatch?.participants?.some((p) => p.id === 'h') ?? false).toBe(false);
     const done = next.find((s) => s.kind === 'etapePosteFini');
-    expect(done?.outcome?.[0]?.entree.texte).toContain(`${drTarget}/${drTarget} DR`);
+    expect(texteDe(done?.outcome?.[0]?.entree)).toContain(`${drTarget}/${drTarget} DR`);
   });
 });

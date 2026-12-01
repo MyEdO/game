@@ -71,7 +71,7 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 # **Évolution de Carrière**
 
-<sup>h</sup> **Apprenti Chamane – Bronze 3**
+#### h **Apprenti Chamane – Bronze 3**
 
 **Compétences :** Calme, Corps à corps (Arme d'hast), Esquive, Focalisation (*Ghur*), Intuition, *Langue (Magick)*, Perception, Savoir (Magie), Soin aux animaux, Survie en extérieur
 
@@ -79,7 +79,7 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 **Possessions :** grimoire (souvent sous forme d'os ou de dents gravés), bâton
 
-**Chamane – Argent 3**
+#### **Chamane – Argent 3**
 
 **Compétences :** Discrétion (Rurale), Dressage (au choix), Emprise sur les animaux, Pistage, Projectiles (Arc), Savoir (Bêtes)
 

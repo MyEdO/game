@@ -28,11 +28,12 @@ import { addCondition, hasCondition } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
+import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { poserLesPretires(); banc = ouvrirLeBanc(); seedBattleRng(7); });
 const get = () => banc.getState();
-const dernier = () => get().journal[get().journal.length - 1]?.texte;
+const dernier = () => texteDe(get().journal[get().journal.length - 1]);
 
 const heros = (n: number): Combatant[] =>
   groupeDeScenario(idsDeTest, 'soldat', 'tueur', 'sorcier', 'pretre', 'chasseur').slice(0, n).map((h) => ensureBourse(h, idsDeTest));
@@ -43,7 +44,7 @@ describe('composition du groupe — `refusDAjoutAuGroupe`', () => {
   it('hôte coop au quota épuisé, groupe 1/4 : le verdict et le geste disent le quota', () => {
     const [a] = heros(1);
     banc.setState({ party: [a], net: { ...initialNet(), mode: 'hote', slots: [0, 1, 1, 1], ownership: { [a.id]: 0 } } });
-    expect(refusDAjoutAuGroupe(get(), undefined, 0)).toBe('Tous vos emplacements du groupe sont remplis.');
+    expect(refusDAjoutAuGroupe(get(), 0)).toBe('Tous vos emplacements du groupe sont remplis.');
     get().recruterLeHeros(engagement);
     expect(get().party.map((h) => h.id)).toEqual([a.id]);
     expect(dernier()).toBe('Tous vos emplacements du groupe sont remplis.');
@@ -155,7 +156,7 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
     a.wounds = { ...a.wounds, current: 0 };
     addCondition(a, 'empoisonne', 1);
     addCondition(a, 'extenue', 1);
-    applyRecoveryDay(a, { sl: 3, success: true }, { lignes: [], faits: [] });
+    applyRecoveryDay(a, { sl: 3, success: true }, []);
     expect(a.wounds.current).toBe(0);
     expect(hasCondition(a, 'extenue')).toBe(false);
   });

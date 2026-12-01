@@ -10,9 +10,8 @@ import { parseProject, type ProjectDoc } from '../../../src/noyau/worldMap';
 import { validateScene } from '../../../src/noyau/validateScene';
 import { idDuCorps } from '../../../src/noyau/monde/scene';
 import { books, findCrewRoleById, findVehicleById } from '../../../src/data';
-import { findManannFactor } from '../../../src/engine/seaVoyage';
+import { carriedFlows, findManannFactor, racinesDeFlow, walkFlow } from '../../../src/noyau/moteur.testkit';
 import type { Effect, Flow } from '../../../src/data/schemas/defs-scenes/effets';
-import { carriedFlows, racinesDeFlow, walkFlow } from '../../../src/engine/flowCore';
 import { coupeAuMot } from '../../../src/lib/coupeAuMot.mjs';
 import { coDescendre, type PointDeDonnee } from '../../../src/data/schemas/grammaire/descente';
 import { declarationProseNommee } from '../../../src/data/schemas/grammaire/prose';
@@ -147,7 +146,7 @@ describe('paquets de campagne bundlés — se relisent tous dans le modèle COUR
 
   /**
    * EFFETS DE CAMPAGNE, relus par glob — chacun est une RÉFÉRENCE, jamais une valeur devinée :
-   * l'op `manann` porte un facteur du catalogue (`MANANN_FACTORS`, jamais un delta brut),
+   * l'op `manann` référence une entrée de `seaManannFactors`,
    * `setVessel` un véhicule du catalogue et un roster de rôles réels en effectif non nul,
    * `setObjective` un id d'objectif non vide (la pile est keyée par id STABLE).
    */
