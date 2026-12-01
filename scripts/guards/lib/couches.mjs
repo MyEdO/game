@@ -53,7 +53,6 @@ export const DROITS_D_UN_PROJET = dictionnaireFige({
 
 const AUCUNE_OUVERTURE = dictionnaireFige({});
 const OUVERTURES_DES_PROJETS = dictionnaireFige({
-  'projets/roguelite': dictionnaireFige({ engine: 4932 }),
   'projets/jeu-de-role': dictionnaireFige({ data: 5007, schemas: 5007, scenes: 5007 }),
 });
 const LIGNES_DE_PROJET = new WeakSet();

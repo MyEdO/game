@@ -45,12 +45,14 @@ export {
   locationLabel,
   type Difficulty,
 } from '../engine/types';
-export { formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
+export { canAfford, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
 export { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 export { formatSpellDuration, formatSpellRange, formatSpellTarget } from '../engine/spellRangeFormat';
 export {
+  aubeApresNuits,
   campaignStart,
+  dawnMinute,
   dayIndex,
   dayPhase,
   formatImperial,
