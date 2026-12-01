@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { crewedPenalty, crewedFireWeapon } from './crewedWeapon';
 import { attackModifiers } from './combat';
 import { ligneDe } from './modLine.testkit';
@@ -31,6 +32,14 @@ describe('crewedPenalty — table de sous-effectif d’une Arme d’équipe (MDG
   });
 });
 
+const armeDEquipe = {
+  type: 'qualities', id: 'arme-d-equipe', label: 'Arme d’équipe', subType: 'arme', polarite: 'defaut',
+  desc: 'Qualité de la fixture.', source: { book: 'livre-fixture', page: 1 }, indice: { label: 'Indice' },
+} as const;
+const catalogueAvecEquipage = catalogueDeTest({
+  'qualities.json': [{ ...armeDEquipe, capabilities: { crewedTeam: -10 } }],
+});
+
 const cannon = (over: Partial<Weapon> = {}): Weapon =>
   ({ label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 9 }, range: 100,
     qualities: [{ id: 'arme-d-equipe', value: 3 }], subType: 'poudre-noire', reload: 3, ...over }) as Weapon;
@@ -38,7 +47,7 @@ const hasQ = (w: Weapon, id: string) => w.qualities.some((q) => q.id === id);
 
 describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tirée (MDG 12 l.448-460)', () => {
   it('équipage complet (présents ≥ Indice) → arme NETTE : Arme d’équipe retirée, aucun Défaut, recharge normale', () => {
-    const w = crewedFireWeapon(cannon(), 3); // Indice 3, 3 servants
+    const w = crewedFireWeapon(cannon(), 3, catalogueAvecEquipage); // Indice 3, 3 servants
     expect(hasQ(w, 'arme-d-equipe')).toBe(false); // retirée → dispatch ne re-pénalise pas en « solo »
     expect(hasQ(w, 'imprecise')).toBe(false);
     expect(hasQ(w, 'dangereuse')).toBe(false);
@@ -46,42 +55,63 @@ describe('crewedFireWeapon — Défauts de sous-effectif BAKÉS sur l’arme tir
   });
 
   it('1 servant manquant → recharge ×2, aucun Défaut', () => {
-    const w = crewedFireWeapon(cannon(), 2); // déficit 1
+    const w = crewedFireWeapon(cannon(), 2, catalogueAvecEquipage); // déficit 1
     expect(w.reload).toBe(6);
     expect(hasQ(w, 'imprecise')).toBe(false);
   });
 
   it('2 manquants → recharge ×2 + Imprécise', () => {
-    const w = crewedFireWeapon(cannon(), 1); // déficit 2
+    const w = crewedFireWeapon(cannon(), 1, catalogueAvecEquipage); // déficit 2
     expect(w.reload).toBe(6);
     expect(hasQ(w, 'imprecise')).toBe(true);
     expect(hasQ(w, 'dangereuse')).toBe(false);
   });
 
   it('Indice 4 manié seul → recharge ×2 + Imprécise + Dangereuse', () => {
-    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 4 }] }), 1); // déficit 3
+    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 4 }] }), 1, catalogueAvecEquipage); // déficit 3
     expect(hasQ(w, 'imprecise')).toBe(true);
     expect(hasQ(w, 'dangereuse')).toBe(true);
   });
 
   it('un Défaut DÉJÀ porté n’est pas redoublé → −10 plat au tir au lieu de doubler (MDG 12 l.460)', () => {
-    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1); // déficit 2 → « ajoute » Imprécise, déjà là
+    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1, catalogueAvecEquipage); // déficit 2 → « ajoute » Imprécise, déjà là
     expect(w.qualities.filter((q) => q.id === 'imprecise').length).toBe(1); // pas de doublon (−1 DR ne double pas)
     expect(w.crewedTohitPenalty).toBe(-10); // … mais −10 au Test de tir
   });
 
+  it('applique les pénalités selon le catalogue reçu pour le même canon', () => {
+    const catalogueEquipageFixture = catalogueDeTest({
+      'qualities.json': [{ ...armeDEquipe, capabilities: { crewedTeam: -17 } }],
+    });
+    const catalogueSansEquipage = catalogueDeTest({ 'qualities.json': [armeDEquipe] });
+    const canon = cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] });
+    const avant = structuredClone(canon);
+
+    const premierTir = crewedFireWeapon(canon, 1, catalogueEquipageFixture);
+    expect(premierTir.reload).toBe(6);
+    expect(premierTir.crewedTohitPenalty).toBe(-17);
+    expect(premierTir.qualities).toEqual([{ id: 'imprecise' }]);
+    expect(canon).toEqual(avant);
+
+    expect(crewedFireWeapon(canon, 1, catalogueSansEquipage)).toBe(canon);
+    expect(canon).toEqual(avant);
+
+    expect(crewedFireWeapon(canon, 1, catalogueEquipageFixture)).toEqual(premierTir);
+    expect(canon).toEqual(avant);
+  });
+
   it('deux Défauts déjà portés et redoublés → −20 cumulatif', () => {
-    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 4 }, { id: 'imprecise' }, { id: 'dangereuse' }] }), 1); // déficit 3
+    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 4 }, { id: 'imprecise' }, { id: 'dangereuse' }] }), 1, catalogueAvecEquipage); // déficit 3
     expect(w.crewedTohitPenalty).toBe(-20);
   });
 
   it('Défaut ajouté NON déjà porté → aucune pénalité −10', () => {
-    expect(crewedFireWeapon(cannon(), 1).crewedTohitPenalty).toBeUndefined(); // Imprécise ajoutée pour de bon
+    expect(crewedFireWeapon(cannon(), 1, catalogueAvecEquipage).crewedTohitPenalty).toBeUndefined(); // Imprécise ajoutée pour de bon
   });
 
   it('arme NON Arme d’équipe → inchangée', () => {
     const arc = cannon({ qualities: [], reload: 0 });
-    expect(crewedFireWeapon(arc, 1)).toEqual(arc);
+    expect(crewedFireWeapon(arc, 1, catalogueAvecEquipage)).toEqual(arc);
   });
 });
 
@@ -92,13 +122,13 @@ describe('attackModifiers — le −10 du Défaut redoublé apparaît sur le Tes
   const sousEffectif = { category: 'qualities', id: 'arme-d-equipe' };
 
   it('un canon Imprécise manié seul → ligne « Sous-effectif » à −10 dans les modificateurs de touche', () => {
-    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1);
+    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 1, catalogueAvecEquipage);
     const line = ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif);
     expect(line?.value).toBe(-10);
   });
 
   it('équipage complet → aucune ligne « Sous-effectif »', () => {
-    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 3);
+    const w = crewedFireWeapon(cannon({ qualities: [{ id: 'arme-d-equipe', value: 3 }, { id: 'imprecise' }] }), 3, catalogueAvecEquipage);
     expect(ligneDe(attackModifiers(shooter(), mark(), w, { kind: 'distance' }), sousEffectif)).toBeUndefined();
   });
 });

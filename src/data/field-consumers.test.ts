@@ -92,6 +92,66 @@ collectionDuCatalogue(cle, cat);`,
     } finally { session.dispose(); }
   });
 
+  it('relie la bibliothèque générée à l’import JSON qui alimente chaque propriété', () => {
+    const sources = {
+      'src/data/a.json': '{}',
+      'src/data/b.json': '{}',
+      'src/data/_racines-vivantes.generated.ts': `import a from './a.json';
+import b from './b.json';
+export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = { 'a.json': a, 'autre.json': b };`,
+      'src/data/homonyme.ts': `import a from './a.json';
+export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = { 'a.json': a };`,
+      'src/data/schemas/datasets.ts': 'export declare function datasetDe<D>(racine: object): D;',
+      'src/lecteur.ts': `import { BIBLIOTHEQUE as bibliotheque } from './data/_racines-vivantes.generated';
+import { BIBLIOTHEQUE } from './data/homonyme';
+import { datasetDe } from './data/schemas/datasets';
+declare const cle: string;
+let mutable: string = 'a.json';
+mutable = 'autre.json';
+datasetDe<{ direct: string }>(bibliotheque['a.json'] as object);
+datasetDe<{ redirige: string }>(bibliotheque['autre.json'] as object);
+datasetDe<{ homonyme: string }>(BIBLIOTHEQUE['a.json'] as object);
+datasetDe<{ dynamique: string }>(bibliotheque[cle] as object);
+datasetDe<{ mutable: string }>(bibliotheque[mutable] as object);`,
+    };
+    const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
+    try {
+      const a = z.object({ direct: z.string(), redirige: z.string(), homonyme: z.string(), dynamique: z.string(), mutable: z.string() });
+      const b = z.object({ redirige: z.string() });
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'a.json', schema: a }, { file: 'b.json', schema: b }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['a.json:dynamique', 'a.json:homonyme', 'a.json:mutable', 'a.json:redirige']);
+    } finally { session.dispose(); }
+  });
+
+  it('relie les lectures d’un document du Catalogue déclaré au module généré', () => {
+    const sources = {
+      'src/data/schemas/_catalogue.generated.ts': `export interface Famille { match: { unit: boolean }; homonyme: string; union: string; index: string; dynamique: string; nu: string }
+export interface Catalogue { origine: 'canonique'; readonly 'merchantFamilies.json': readonly Famille[] }`,
+      'src/homonyme.ts': `import type { Famille } from './data/schemas/_catalogue.generated';
+export interface Catalogue { origine: 'autre'; readonly 'merchantFamilies.json': readonly Famille[] }`,
+      'src/lecteur.ts': `import type { Catalogue } from './data/schemas/_catalogue.generated';
+import type { Catalogue as Autre } from './homonyme';
+declare const cat: Catalogue, autre: Autre, melange: Catalogue | Autre;
+declare const dictionnaire: Record<string, Catalogue['merchantFamilies.json']>, cleInconnue: string;
+declare const mixIndex: Catalogue | typeof dictionnaire;
+const familles = cat['merchantFamilies.json'];
+familles.find(f => f.match.unit);
+autre['merchantFamilies.json'].find(f => f.homonyme);
+melange['merchantFamilies.json'].find(f => f.union);
+mixIndex['merchantFamilies.json'].map(f => f.index);
+const cle = 'merchantFamilies.json';
+cat[cle].find(f => f.dynamique);
+dictionnaire[cleInconnue].find(f => f.dynamique);
+dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
+    };
+    const session = virtualProgram(sources);
+    try {
+      const schema = z.array(z.object({ match: z.object({ unit: z.boolean() }), homonyme: z.string(), union: z.string(), index: z.string(), dynamique: z.string(), nu: z.string() }));
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'merchantFamilies.json', schema }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['merchantFamilies.json:[].dynamique', 'merchantFamilies.json:[].homonyme', 'merchantFamilies.json:[].index', 'merchantFamilies.json:[].nu', 'merchantFamilies.json:[].union']);
+    } finally { session.dispose(); }
+  });
+
   it('relie les clés finies d’une boucle sans créditer les clés hors de son domaine', () => {
     const sources = {
       'src/data/a.json': '{"lv":{"1":[{"valeur":1}],"2":[{"valeur":2}],"3":[{"valeur":3}]}}',
