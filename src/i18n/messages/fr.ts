@@ -114,7 +114,7 @@ export const fr = {
   'touche.manque': '{attaquant} manque {cible}.',
   'touche.horsDePortee': '{attaquant} : cible hors de portée.',
   'touche.ethere': '{attaquant} touche {cible}… mais le coup passe au travers (seules les attaques magiques la blessent).',
-  // La ligne du Contre-sort (`counterspellOutcomeFrom`, `engine/magic.ts`). LDB 46 l.156.
+  // La ligne du Contre-sort (contexte `contreSort`, `redigerLEntree`, `hote/journal.ts`). LDB 46 l.156.
   'contreSort.trace': 'Contre-sort de {name}',
   'contreSort.dissipe': 'le Sort est DISSIPÉ',
   'contreSort.insuffisant': "insuffisant — l'incantation se résout à DR {dr}",
@@ -2326,9 +2326,9 @@ export const fr = {
   'cf.colereDeclenchee': 'Le dé des unités ({units}) trahit les Péchés de {name} ({sin}) — Colère des dieux !',
   'cf.zonePersiste': '{spell} : impossible de placer la zone.',
   'cf.resisteALInfection': '{name} résiste à l’infection.',
-  // PATRON UNIQUE de la ligne de dé du journal (`engine/traceLine.ts`) — la fenêtre qui l'aurait
-  // montré ne s'est pas ouverte : la ligne porte le dé, la cible, l'issue et le DR. `issue` vient de
-  // `casc.autoRowHit|autoRowMiss` par défaut, du domaine quand il en a une plus précise.
+  // PATRON UNIQUE de la ligne de dé du journal (`redigerLEntree`, `hote/journal.ts`) — la fenêtre qui
+  // l'aurait montré ne s'est pas ouverte : la ligne porte le dé, la cible, l'issue et le DR. `issue` vient
+  // de `casc.autoRowHit|autoRowMiss` par défaut, de la situation du jet quand il en a une.
   'casc.autoRowTrace': '{who} — {label} : {roll}/{target}, {issue} (DR {dr}).',
   // Variante SANS porteur (le libellé nomme déjà qui lance) et variante SANS DR (le jet n'en porte pas).
   'casc.rowTraceAnon': '{label} : {roll}/{target}, {issue} (DR {dr}).',
@@ -2342,15 +2342,16 @@ export const fr = {
   'casc.dieTraceLabel': 'Tirage',
   'casc.autoRowHit': 'réussi',
   'casc.autoRowMiss': 'échec',
-  'casc.autoRowFallbackLabel': 'Test',
   // Libellé de ligne d'un Test résolu sans fenêtre : la Compétence lancée AVEC sa Difficulté.
   'casc.traceTestLabel': 'Test {sujet} {diff}',
   // Forme OPPOSÉE (#1294) : les DEUX jets d'une même opposition sur UNE ligne — `issue` vient des trois
-  // verdicts de `resolveOpposed` par défaut (vue du DÉFENSEUR), du domaine sinon.
+  // verdicts de `resolveOpposed` (vue du DÉFENSEUR).
   'casc.opposedTrace': '{who} ({label}) {roll}/{target} (DR {dr}) vs {who2} ({label2}) {roll2}/{target2} (DR {dr2}) — {issue}.',
   'casc.opposedResists': 'résiste',
   'casc.opposedPrevails': 'l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
+  // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
+  'casc.dansLeDos': 'dans le dos',
   'cf.defaite': 'Défaite…',
   'cf.victoire': 'Victoire !',
   'cf.lameBrisee': 'La lame de {name} ({weapon}) est BRISÉE par la manœuvre !',
@@ -2810,7 +2811,6 @@ export const fr = {
   'pursuit.titreManche': 'Poursuite — manche {n}',
   'pursuit.titreRattrapes': 'Poursuite — rattrapés !',
   'pursuit.titreDistance': 'Distance {distance}/{evasion}',
-  'pursuit.dr': '{dr} DR',
   'seq.borne': 'La partie s’arrête sur sa borne de {max} tours.',
   'seq.abandonDemande': 'Abandon demandé : il prend effet à la fin de la manche.',
   'seq.abandonEntreDeuxTests': 'Abandon possible entre deux Tests.',

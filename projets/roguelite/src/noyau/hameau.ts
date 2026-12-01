@@ -131,24 +131,37 @@ export const sceneDeLAuberge = (qualite: QualiteDeRepos): Scene =>
   sceneDeLaPlace(ID_DE_L_AUBERGE, { label: 'Auberge', rest: reposDeLAuberge(qualite) });
 
 export const ID_DE_LA_SOEUR = 'soeur-de-shallya';
+export const ID_DU_CHIRURGIEN = 'chirurgien-de-l-hospice';
 type ActionDUnPnj = NonNullable<NonNullable<Scene['entities'][number]['usable']>['actions']>[number];
+type FicheDeSoigneur = { intelligence: number; sociabilite: number; guerison: number };
 
-/** La sœur de Shallya de l'hospice, entité à fiche (`fiche` : Intelligence, Sociabilité, Guérison et Prière ; Talents
- *  Chirurgie et Invocation), au contact de la place : elle veille les malades qui y séjournent, et joue les `actions`
- *  que l'hospice vend. LDB 09 l.265 ; LDB 75 ; MyEdO/game#5121 ; MyEdO/game#5122 */
-export function soeurDeShallya(
-  fiche: { intelligence: number; sociabilite: number; guerison: number; priere: number },
-  actions: readonly ActionDUnPnj[] = [],
+/** Le soigneur `id` de l'hospice, entité à fiche au contact de la place (`colonne` à droite du départ), qui joue les
+ *  `actions` que l'hospice vend. */
+function soigneurDeLHospice(
+  id: string, label: string, colonne: number, fiche: FicheDeSoigneur, extra: { skills: { id: string; value: number }[]; talents: { id: string }[] },
+  actions: readonly ActionDUnPnj[],
 ): Scene['entities'][number] {
   return {
-    kind: 'personnage', id: ID_DE_LA_SOEUR, pos: { x: DEPART.x, y: DEPART.y + 1 }, veilleLesMalades: true,
+    kind: 'personnage', id, pos: { x: DEPART.x + colonne, y: DEPART.y + 1 },
     statblock: {
-      type: 'statblock', label: 'Sœur de Shallya', char: { intelligence: fiche.intelligence, sociabilite: fiche.sociabilite },
-      skills: [{ id: 'guerison', value: fiche.guerison }, { id: 'priere', value: fiche.priere }], talents: [{ id: 'chirurgie' }, { id: 'invocation' }],
+      type: 'statblock', label, char: { intelligence: fiche.intelligence, sociabilite: fiche.sociabilite },
+      skills: [{ id: 'guerison', value: fiche.guerison }, ...extra.skills], talents: extra.talents,
     },
     ...(actions.length ? { usable: { actions: [...actions] } } : {}),
   };
 }
+
+/** La sœur de Shallya de l'hospice (`fiche` : Intelligence, Sociabilité, Guérison et Prière ; Talents Chirurgie et
+ *  Invocation) : elle veille les malades qui y séjournent. LDB 09 l.265 ; LDB 75 ; MyEdO/game#5121 ; MyEdO/game#5122 */
+export const soeurDeShallya = (fiche: FicheDeSoigneur & { priere: number }, actions: readonly ActionDUnPnj[] = []): Scene['entities'][number] => ({
+  ...soigneurDeLHospice(ID_DE_LA_SOEUR, 'Sœur de Shallya', 0, fiche, { skills: [{ id: 'priere', value: fiche.priere }], talents: [{ id: 'chirurgie' }, { id: 'invocation' }] }, actions),
+  veilleLesMalades: true,
+});
+
+/** Le chirurgien de l'hospice (`fiche` : Intelligence, Sociabilité, Guérison ; Talent Chirurgie). LDB 10 l.184 ;
+ *  MyEdO/game#5485 */
+export const chirurgienDeLHospice = (fiche: FicheDeSoigneur, actions: readonly ActionDUnPnj[]): Scene['entities'][number] =>
+  soigneurDeLHospice(ID_DU_CHIRURGIEN, 'Chirurgien', 1, fiche, { skills: [], talents: [{ id: 'chirurgie' }] }, actions);
 
 /** L'hospice où séjournent les malades, que la sœur `soeur` veille. */
 export const sceneDeLHospice = (soeur: Scene['entities'][number]): Scene => sceneDeLaPlace(ID_DE_L_HOSPICE, { label: 'Hospice', rest: { maison: true }, entites: [soeur] });

@@ -12,7 +12,6 @@ import { avecLesTables, cleDeFixture } from './noyau.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
 import type { CascadeStep } from './pendings';
 import { deDeLaTableTiree } from '../engine/tables';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -106,9 +105,8 @@ describe('Étape à DÉ NU — le tirage dont le total est la conséquence (#150
     const out = runCascadeImmediate(banc.getState, banc.setState, [chute('d3', { forcedRoll: 13 })])!;
     expect(out[0].de!.result).toEqual({ roll: 13, total: 13 });
     expect(tombes).toEqual([{ roll: 13, total: 13 }]);
-    const lignes = banc.getState().journal.map((e) => texteDe(e)).filter((l) => /Hauteur de chute/.test(l));
-    expect(lignes, 'le journal est la SEULE surface de ce dé : il porte le dé ET le total en mètres').toEqual(
-      ['Hauteur de chute : dé 13, soit 13 m.'],
+    expect(banc.getState().journal.filter((e) => e.sorte === 'de'), 'le journal est la SEULE surface de ce dé : il porte le dé ET le total en mètres').toEqual(
+      [{ sorte: 'de', nom: null, libelle: 'Hauteur de chute', roll: 13, total: 13, unite: 'm' }],
     );
   });
 

@@ -33,7 +33,7 @@ import { jouerLesClotures, pushReveal } from './combatEffects';
 import type { CascadeStep, BatchParticipant } from './pendings';
 import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -63,7 +63,7 @@ describe('Cascade séquentielle influençable', () => {
     return h;
   }
   const step = (id: string, actorId: string, target = 55): CascadeStep =>
-    ({ teste: TESTE_DE_TEST, id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', base: target, target, result: null});
+    ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', base: target, target, result: null});
 
   it('présente une étape à la fois, applique chaque conséquence dans l’ordre, puis finalise', () => {
     banc.getState().ensemencerLeTirage(3);
@@ -104,7 +104,7 @@ describe('Cascade séquentielle influençable', () => {
       return monoStep({ id, kind: cleDeFixture('tally'), actor, label: fixtureText(id), rollLabel: 'Résistance', difficulty: 'intermediaire', stake: combatStakeRef('combat-fatigue'), ligne: { valeur: 40, valeurEtrangere: true }, teste: TESTE_DE_TEST })!;
     }
     // Abri FORCÉ raté (dé 99) → insère 2 étapes d'Exposition.
-    const shelter: CascadeStep = { teste: TESTE_DE_TEST, id: 'abri', kind: 'abri-de-fortune', actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: -5, success: false }};
+    const shelter: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'abri', kind: 'abri-de-fortune', actorId: h.id, label: fixtureText('Abri'), rollLabel: 'Survie', base: 40, target: 40, result: { roll: 99, target: 40, sl: -5, success: false }};
     startCascade(banc.getState, banc.setState, { title: 'Camp', purpose: 'test', steps: [shelter] });
     expect(banc.getState().pendingCascade!.participants).toHaveLength(1);
     banc.getState().jetValider('cascade'); // valide l'abri raté → +2 étapes
@@ -128,7 +128,7 @@ describe('Cascade séquentielle influençable', () => {
 
   it('mêmes verbes d’influence : la Chance relance une étape propre ratée', () => {
     const h = hero();
-    const failed: CascadeStep = { teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('tally'), actorId: h.id, label: fixtureText('s1'), rollLabel: 'Résistance', base: 30, target: 30, result: { roll: 88, target: 30, sl: -5, success: false }, rerolled: false};
+    const failed: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 's1', kind: cleDeFixture('tally'), actorId: h.id, label: fixtureText('s1'), rollLabel: 'Résistance', base: 30, target: 30, result: { roll: 88, target: 30, sl: -5, success: false }, rerolled: false};
     startCascade(banc.getState, banc.setState, { title: 'Nuit', purpose: 'test', steps: [failed] });
     banc.getState().jetRelancer('cascade', 's1');
     expect(banc.getState().party[0].fortune).toBe(1); // 1 Point de Chance dépensé
@@ -139,7 +139,7 @@ describe('Cascade séquentielle influençable', () => {
   });
 
   it('stepInteraction / stepReady : type d’interaction inféré des champs', () => {
-    const jet: CascadeStep = { teste: TESTE_DE_TEST, id: 'j', kind: cleDeFixture('tally'), actorId: 'x', rollLabel: 'R', base: 30, target: 30, result: null};
+    const jet: CascadeStep = { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'j', kind: cleDeFixture('tally'), actorId: 'x', rollLabel: 'R', base: 30, target: 30, result: null};
     const choix: CascadeStep = { id: 'c', kind: cleDeFixture('pick'), actorId: 'x', options: [{ key: 'a', label: fixtureText('A') }, { key: 'b', label: fixtureText('B') }]};
     const aff: CascadeStep = { id: 'd', kind: cleDeFixture('note'), actorId: 'x'};
     expect(stepInteraction(jet)).toBe('jet');
@@ -383,8 +383,8 @@ describe('Cascade séquentielle influençable', () => {
     banc.setState({ party: [h1, h2] });
     appliers['crew-batch'] = spyApplier(applied, (step) => ({ kind: step.kind, success: !!step.result?.success }), (step) => ({ applique: [ligneDeTexte(`${step.label} → DR ${step.result?.sl}`)] }));
     const participants: BatchParticipant[] = [
-      { teste: TESTE_DE_TEST, id: h1.id, label: 'Timonier', essential: true, interactive: true, base: 40, target: 40, result: null },
-      { teste: TESTE_DE_TEST, id: h2.id, label: 'Vigie', essential: false, interactive: true, base: 40, target: 40, result: null },
+      { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h1.id, label: 'Timonier', essential: true, interactive: true, base: 40, target: 40, result: null },
+      { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h2.id, label: 'Vigie', essential: false, interactive: true, base: 40, target: 40, result: null },
     ];
     // Deux porteurs → possession de GROUPE (`bandStep`/`buildBatchStep`) : une bande anonyme n'entre
     // plus dans une séquence (#1262 V2 L4, `assertBandeDeclarePossession`).
@@ -717,7 +717,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;
   /** Les bandes au compte rendu du trajet, nommées par leur rubrique. */
   const auProcesVerbal = () => (g().travelPlan!.procesVerbal ?? []).map((e) => String(e.group));
-  const desDeBrawnAuJournal = () => g().journal.filter((l) => texteDe(l).includes('Brawn'));
+  const desDeBrawnAuJournal = () => g().journal.filter((l) => texteOuNomDe(l).includes('Brawn'));
   const combat = (): CascadeStep => ({ id: 'combat', kind: cleDeFixture('repriseCombat'), label: fixtureText('Combat') });
 
   it('`rowSurface` déclarée au lancement, parquée au slot sur un choix sans défaut : « Suivant » écrit la bande au compte rendu du trajet à son commit, sans redire ses dés au journal', () => {

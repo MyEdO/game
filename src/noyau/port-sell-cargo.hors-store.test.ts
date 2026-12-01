@@ -74,9 +74,8 @@ describe('la vente de cargaison au port — cascade Ragot → acheteur → March
     get().fenetreChoisir('port', 'vendre', 'lot-1');
     await drain();
     expect(get().pendingCascade).toBeNull();
-    const j = get().journal.map((e) => texteDe(e)).join('\n');
-    const gossipOutcome = /Ragot.*échoue|acheteur potentiel est approché/.test(j);
-    expect(gossipOutcome).toBe(true);
+    const issues = get().journal.filter((e) => (e.sorte === 'jet' && e.contexte?.id === 'ragot') || /Ragot.*échoue/.test(texteDe(e)));
+    expect(issues, JSON.stringify(get().journal)).toHaveLength(1);
   });
 
   it('port SANS relation au bien (gossip nul), acheteur GARANTI (Taille énorme → cible ≥ 100), groupe INCONSCIENT (aucun marchandeur) → vente conclue au prix d’offre', async () => {

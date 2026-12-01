@@ -254,7 +254,7 @@ function pageDeLaChapelle({ e, servi: h }: Lecture): Page {
       <div class="etal ample" style="--colonnes:4">
       ${soin({ icone: 'soin', nom: 'Soigner', effet: 'Les sœurs soignent les Blessures, arrêtent le saignement, retirent une munition logée.', duree: test, gestes: [acte('blessures', 'Blessures'), acte('hemorragie', 'Hémorragie'), acte('munition', 'Munition')] })}
       ${soin({ icone: 'lit', nom: 'Soigner la déchirure', effet: 'Une déchirure mineure guérit plus vite, une fracture est réduite.', duree: test, gestes: [acte('traumatisme', 'Soigner')] })}
-      ${soin({ icone: 'dague', nom: 'Opérer', effet: 'Les sœurs opèrent les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: 'une semaine à l’hospice', gestes: [acte('chirurgie', 'Opérer')] })}
+      ${soin({ icone: 'dague', nom: 'Opérer', effet: 'Le chirurgien opère les blessures qui l’exigent : plaie d’amputation, fracture majeure, artère.', duree: `Test de Guérison du chirurgien (${J.CHIRURGIEN_DE_L_HOSPICE.guerison}), une semaine à l’hospice`, gestes: [acte('chirurgie', 'Opérer')] })}
       ${soin({ icone: 'etoile', nom: 'Larmes de Shallya', effet: 'Le miracle guérit une Blessure critique de convalescence, jamais une amputation.', duree: `Test de Prière des sœurs (${J.SOEUR_DE_L_HOSPICE.priere})`, gestes: [{ verbe: 'Prier', prix: J.prixDesLarmes(e), attrs: `data-a="larmes" ${id}`, refus: J.refusDesLarmes(e, h) }] })}
       ${remedes}</div>`,
   };

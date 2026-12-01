@@ -149,8 +149,10 @@ export function effectiveTarget(actor: Combatant | undefined, test: RollRequest[
  * Dériver d'abord écraserait l'authoré à chaque fois : un `FlowTest.opposed` nomme TOUJOURS sa
  * Caractéristique (`attacker` est requis).
  */
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): string | undefined {
-  return opp?.attackerLabel ?? (opp?.test ? testSkillLabel(opp.test) : undefined);
+export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }): PlayerText;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined {
+  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test) : undefined;
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un

@@ -70,7 +70,6 @@ import type { CascadeStep, CascadeStepMeta } from './pendings';
 import { openPartyTest, openWorldTest, ouvrirLEtape } from './rollSeam';
 import { actorIn } from './monde/combatants';
 import { garanti } from '../lib/garanti';
-import { traceLineOf } from '../engine/traceLine';
 import type { Get, Set } from './flowTypes';
 import type { Combatant } from '../engine/types';
 import type { CampaignVessel, Jeu } from './etat';
@@ -755,19 +754,19 @@ export const TABLES = {
       const cale = lotALaCale(get(), lotId);
       if (!cale) return {};
       const { st, lot } = cale;
-      const label = findCargoById(lot.cargoId)?.label ?? lot.cargoId;
       const actor = garanti(step.actorId ? actorIn(get(), step.actorId) : undefined, step.actorId, 'ragot au port');
-      // Le Test de Ragot n'a pas de rangée propre : sa ligne se DÉRIVE (`traceLineOf`), jamais ré-imprimée à la main.
+      const relation = sellRelation(st.port, lot.cargoId) === 'surplus' ? 'surplus' : 'produit';
+      // Le Test de Ragot n'a pas de rangée propre : le journal est sa seule surface.
       // Né sans jet (LDB 09 l.30 ; #2588 Q1), il n'a ni dé ni cible à tracer : l'échec se dit sans eux.
-      const gossip = (issue: string): Applique => ([ligneDeTexte(estJete(jet) ? traceLineOf({
-        who: nomDe(actor), label: t('port.gossipRow', { skill: refLabel('skills', { id: 'ragot' }), label }),
-        roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success, issue,
-      }) : t('port.gossipSansJet', { name: nomDe(actor), issue }))]);
-      if (!jet.success) {
-        return { applique: gossip(t('port.gossipFail', { relation: sellRelation(st.port, lot.cargoId) === 'surplus' ? t('port.hasSurplus') : t('port.produces') })) };
-      }
+      const gossip: Applique = [estJete(jet) && step.target != null && step.evaluation !== 'seuil' ? {
+        sorte: 'jet',
+        camp: { nom: nomDe(actor), sujet: { teste: step.teste, difficulte: step.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+        reussi: jet.success,
+        contexte: { id: 'ragot', cargaison: lot.cargoId, ...(jet.success ? {} : { relation }) },
+      } : ligneDeTexte(t('port.gossipSansJet', { name: nomDe(actor), issue: t('port.gossipFail', { relation: t(relation === 'surplus' ? 'port.hasSurplus' : 'port.produces') }) }))];
+      if (!jet.success) return { applique: gossip };
       chainStep(get, () => openPortSellBuyerStep(get, set, lotId, lot.enc, false, 1));
-      return { applique: gossip(t('port.gossipOk')) };
+      return { applique: gossip };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
   annonces: {

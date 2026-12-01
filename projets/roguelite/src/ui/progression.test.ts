@@ -8,6 +8,7 @@ import {
   progression,
   poserLesReglesDuRoguelite,
 } from '../noyau';
+import { createHero } from '../../../../src/engine/character';
 import { casesDuNiveau, testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
@@ -30,7 +31,7 @@ function salle() {
 function salle4e(carriere: string, palier: number, xp: number) {
   const e = J.nouvellePartie(3);
   e.batiments.salle = palier;
-  const h = heros4e(carriere, 3, xp);
+  const h = heros4e(carriere, 3, xp, createHero);
   e.etat.fixerLeGroupe([...e.etat.party, h.c]);
   return { e, h: e.heros(h.c.id)! };
 }
@@ -143,7 +144,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
     const e = J.nouvellePartie(3);
     e.batiments.salle = 2;
-    const h = alchimiste4eAvecMetiers(10);
+    const h = alchimiste4eAvecMetiers(10, createHero);
     const html = progressionDuHeros(e, h);
     expect(progression(h.c).competencesDeCompletionValidees).toBe(6);
     expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');

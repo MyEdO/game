@@ -154,13 +154,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/crewedWeapon.ts",
-    motif: "désormais",
-    ancre: "RETIRE la qualité `arme-d-equipe` — l'équipage RÉEL étant désormais résolu, l'hypothèse « maniée en solo »",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/death.test.ts",
     motif: "désormais",
     ancre: "// la finalisation est désormais portée par le store",

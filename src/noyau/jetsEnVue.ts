@@ -49,7 +49,7 @@ import { attackWeaponOf, faitsPrevusDeLaFuite, faitsPrevusDeLaRangee, faitsPrevu
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
-import { opposedAttackerLabel } from './rollSeam';
+import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
@@ -332,7 +332,7 @@ function testFixeDeCaracteristique(id: CharKey) {
 
 const TESTS_FIXES = {
   'corps-a-corps': testFixeDeCompetence({ id: 'corps-a-corps' }),
-  'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, () => `${refLabel('skills', { id: 'corps-a-corps' })} (dans le dos)`),
+  'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, () => stepPrecision(refLabel('skills', { id: 'corps-a-corps' }), t('casc.dansLeDos'))),
   esquive: testFixeDeCompetence({ id: 'esquive' }),
   athletisme: testFixeDeCompetence({ id: 'athletisme' }),
   calme: testFixeDeCompetence({ id: 'calme' }),
@@ -356,7 +356,7 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 export const libelleDeTest = (cle: TestFixe): string => TESTS_FIXES[cle].libelle();
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
-export const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
+const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
 
 /** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;

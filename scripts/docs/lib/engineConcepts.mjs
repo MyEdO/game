@@ -179,7 +179,6 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/testPolicy.ts', 'Politique de test'],
   ['src/engine/tests.ts', 'Tests (jets de caractéristique)'],
   ['src/engine/timeCost.ts', 'Coût en temps'],
-  ['src/engine/traceLine.ts', 'Ligne de dé du journal (dériveur)'],
   ['src/engine/trainDeVie.ts', 'Train de vie : conserver les apparences'],
   ['src/engine/traitOctroye.ts', 'Trait octroyé : résolution (Indice formulé, Cible tirée)'],
   ['src/engine/traits/dispatch.ts', 'Aiguillage des traits'],

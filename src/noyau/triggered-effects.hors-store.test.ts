@@ -325,7 +325,7 @@ describe('Affamé — Test de trigger onKill routé (cadence-aware)', () => {
     const live = banc.getState().battle!.combatants.find((c) => c.id === hungry.id)!;
     expect(live.loseNextAction).toBe(true);   // échec FM → festoie (op loseTurn)
     expect(live.loseNextMovement).toBe(true);
-    expect(banc.getState().pendingLogQueue.some((q) => /Force Mentale/.test(texteDe(q.entree)))).toBe(true);
+    expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toContainEqual(jetDe({ characteristic: 'force-mentale' }));
   });
 });
 
@@ -457,7 +457,7 @@ describe('onOwnTestFailed — cadence-aware + seam central de cascade (correctio
     banc.setState({
       party: [hero], battle: null,
       pendingCascade: cascadeDeTest([
-        { teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { diseaseName: 'x' } },
+        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'dt', kind: 'maladie-test-quotidien', actorId: hero.id, base: 0, target: 5, rollLabel: 'Endurance', result: null, meta: { diseaseName: 'x' } },
       ], { title: 'Entretien' }),
     });
     banc.getState().jetLancer('cascade');
@@ -471,7 +471,7 @@ import type { AttackResult } from '../engine/combat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   function combat() {
@@ -489,7 +489,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     return { H, E: E[0] };
   }
   const wpn = (c: Combatant): Weapon => c.weapons?.[0] ?? ({ label: 'Poing', type: 'melee', damage: { plusBF: true, flat: 0 }, qualities: [] } as Weapon);
-  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 99, success: false, sl });
+  const missDetail = (sl: number) => ({ label: 'CC', base: 40, modifier: 0, target: 40, roll: 99, success: false, sl, difficulty: 'intermediaire' as const });
 
   it('ATTAQUANT porteur qui RATE son jet d’attaque (CC) → Crampes (Sonné)', () => {
     seedBattleRng(1);

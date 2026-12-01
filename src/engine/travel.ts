@@ -37,13 +37,13 @@ import {
   type Allure, ALLURE_KMH_PER_M, mountedSpeedKmh, partyMounts, mountProfileById, lameLedCapKmh,
 } from './mountTravel';
 import { VehicleData } from './types';
-import { traceLineOf } from './traceLine';
 import { memoParVersion } from '../data/versionDataset';
 import { findVehicleById, refLabel, vehicles } from '../data';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
 import { t } from '../i18n';
+import type { EntreeDuJournal } from './journal';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
 export const travelVehicles = memoParVersion('vehicles', (): VehicleData[] => vehicles.filter((v) => v.travel));
@@ -210,13 +210,13 @@ export function transportCost(tarif: TarifDePassage, classeId: string, passenger
 }
 
 /** Résultat STRUCTURÉ de la marche forcée : le jet s'affiche en RollLine (recap de voyage),
- *  la ligne au journal — même donnée, deux présentations. */
+ *  l'entrée au journal — même donnée, deux présentations. */
 export interface ForcedMarchResult {
-  line: string;
+  entree: EntreeDuJournal;
   /** Exténué gagnés (0 = a tenu l'allure). */
   gained: number;
   /** Détail du Test pour la ligne de jet (base + mod = cible · d100 · DR). */
-  d: { label: string; base: number; modifier: number; target: number; roll: number; success: boolean; sl: number };
+  d: ReturnType<typeof testDetail>;
 }
 
 const RESISTANCE_DE_MARCHE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
@@ -242,17 +242,16 @@ export function applyForcedMarch(c: Combatant, success: boolean): { line: string
 export function forcedMarchTest(c: Combatant, rng: RNG): ForcedMarchResult | null {
   if (c.dead) return null;
   const base = forcedMarchTarget(c);
-  const tr = rollTest({ porteur: c.id, teste: { skill: RESISTANCE_DE_MARCHE.skill } }, base, 'intermediaire', rng);
-  const skill = refLabel('skills', RESISTANCE_DE_MARCHE.skill);
-  const d = testDetail(skill, base, tr);
+  const sujet = { teste: { skill: RESISTANCE_DE_MARCHE.skill }, difficulte: 'intermediaire' } as const;
+  const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
+  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill), base, tr, sujet.difficulte);
   const r = applyForcedMarch(c, tr.success);
-  // Test résolu SANS fenêtre (jour de marche) : sa ligne se DÉRIVE (`traceLineOf`).
-  const line = traceLineOf({
-    who: nomDe(c), label: t('trv.forcedMarchLabel', { skill }),
-    roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success,
-    issue: tr.success ? t('trv.issueHold') : t('trv.issueFail', { n: r.gained, over: r.gained > 1 ? t('trv.fragOverloaded') : '' }),
-  });
-  return { line, gained: r.gained, d };
+  // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
+  const entree: EntreeDuJournal = {
+    sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
+    contexte: { id: 'marcheForcee', extenue: r.gained },
+  };
+  return { entree, gained: r.gained, d };
 }
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (LDB 61 l.35-48 — `travelFatigue` enfin

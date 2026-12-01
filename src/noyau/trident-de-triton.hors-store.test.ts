@@ -13,7 +13,7 @@ import { spawnEnemy } from './monde/spawn';
 import { seedBattleRng } from './battleRng';
 import { applyAttackResult } from './combatFlow';
 import { emptyScene } from './monde/scene';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +47,7 @@ const poser = (combatants: Combatant[]): void => {
   } as never);
 };
 /** CC réussi, DR 2 : 43 sans double, 44 en double (Coup Critique, LDB 13). */
-const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2 });
+const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2, difficulty: 'intermediaire' as const });
 /** Graines du dé de Localisation du Critique de navire : 3 → Équipements ; 7 → Équipage. */
 const SEED_COQUE = 3;
 const SEED_EQUIPAGE = 7;
@@ -67,13 +67,15 @@ const frapper = (cible: Combatant, roll: number, seed: number, autres: Combatant
   return banc.getState().battle!.combatants.find((c) => c.id === cible.id)!;
 };
 const journal = (): string[] => banc.getState().battle!.log.map((e) => texteDe(e.entree));
-const testsDEndurance = (): string[] => journal().filter((l) => /Test d’Endurance/.test(l)).map((l) => (/Difficile/.test(l) ? 'difficile' : /Complexe/.test(l) ? 'complexe' : l));
+/** Les Difficultés des Tests d'Endurance du journal de combat, dans leur ordre. */
+const testsDEndurance = (): string[] => banc.getState().battle!.log.flatMap(({ entree: e }) =>
+  (jetDe({ characteristic: 'endurance' }).asymmetricMatch(e) && e.sorte === 'jet' && 'teste' in e.camp.sujet ? [e.camp.sujet.difficulte] : []));
 
 describe('Naufrageuse (MDG 16 l.327) — coque ennemie, jets résolus', () => {
   it('touche avec Dégâts : un Test Complexe, échec → Voie d’eau 1', () => {
     const nav = frapper(cogue(), 43, SEED_COQUE);
     expect(testsDEndurance()).toEqual(['complexe']);
-    expect(journal().find((l) => /Test d’Endurance/.test(l)), 'le testeur est nommé par son label').toMatch(/^Cogue — Test d’Endurance Complexe/);
+    expect(banc.getState().battle!.log.map((e) => e.entree), 'le testeur est nommé par son label').toContainEqual(jetDe({ characteristic: 'endurance' }, { nom: 'Cogue' }));
     expect(stacks(nav, 'voie-d-eau')).toBe(1);
   });
 

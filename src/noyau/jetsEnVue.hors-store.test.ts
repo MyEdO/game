@@ -43,7 +43,7 @@ const { H, E, etat: BASE } = leDuel();
 const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, target), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {
   const t = evaluateTest(roll, target);
-  return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success };
+  return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
 const jet = (roll: number, target: number) => { const t = evaluateTest(roll, target); return { roll, target, sl: t.sl, success: t.success }; };
 const RESISTANCE = { skill: { id: 'resistance' } };
@@ -186,13 +186,13 @@ const FUITE: Fixture = {
   flux: ['fuite'],
 };
 
-const PART = { id: H.id, teste: { skill: { id: 'calme' } }, base: 40, target: 40, result: jet(25, 40) };
+const PART = { id: H.id, difficulty: 'intermediaire' as const, teste: { skill: { id: 'calme' } }, base: 40, target: 40, result: jet(25, 40) };
 
 /** Les interactions de cascade qui lancent un dé, hors étape hôte. */
 const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'table' | 'de' | 'bilan', Fixture> = {
-  jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
+  jet: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45) }) }, flux: ['cascade'] },
   jetOppose: {
-    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: true }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
+    patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: { ...jet(30, 45), success: true }, meta: { opposed: { aT: tr(40, 50), attackerId: E.id, attackerName: fixtureText(E.label) } } }) },
     flux: ['cascade'],
     oppose: true,
   },
@@ -204,7 +204,7 @@ const INTERACTIONS: Record<'jet' | 'jetOppose' | 'batch' | 'batchOppose' | 'tabl
   },
   table: { patch: () => ({ pendingCascade: cascade(tableJetee()) }), flux: ['cascadeTirage'] },
   de: { patch: { pendingCascade: cascade({ id: 'd', kind: 'testDeclenche', actorId: H.id, de: { spec: { n: 2, sides: 10 }, unite: 'm', result: { roll: 7, total: 7 } } }) }, flux: ['cascadeTirage'] },
-  bilan: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45), committed: true }, 1) }, flux: ['cascade'] },
+  bilan: { patch: { pendingCascade: cascade({ id: 'j', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: jet(30, 45), committed: true }, 1) }, flux: ['cascade'] },
 };
 
 function tableJetee(): CascadeStep {
@@ -294,7 +294,7 @@ describe('jetsEnVue — la classe des fenêtres à jet', () => {
 
   it('une réussite forcée de cascade porte son verdict propre sans inventer un gagnant par comparaison', () => {
     const etape: CascadeStep = {
-      id: 'force', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', teste: RESISTANCE,
+      id: 'force', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE,
       target: 45, base: 45, forcee: true, result: jet(1, 45),
       meta: { opposed: { aT: tr(1, 90), attackerId: E.id, attackerName: fixtureText(E.label) } },
     };
@@ -316,7 +316,7 @@ describe('jetsEnVue — les deux témoins du dôme, par la surface de la partie'
   const partieSur = (pendingCascade: PendingCascade) => creerPartie({ ...(BASE as EtatDeJeu), pendingCascade }, ENTREES);
 
   it('« Résistance au Sonné » : après `jetLancer@cascade` puis `jetImposerLeResultat@cascade` à 30, la ligne dit Test, cible, dé, DR et verdict', () => {
-    const partie = partieSur(cascade({ id: 'sonne', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', teste: RESISTANCE, target: 45, base: 45, result: null }));
+    const partie = partieSur(cascade({ id: 'sonne', kind: 'testDeclenche', actorId: H.id, rollLabel: 'Résistance', difficulty: 'intermediaire', teste: RESISTANCE, target: 45, base: 45, result: null }));
     try {
       partie.envoyer({ type: 'jetLancer', args: ['cascade', 'sonne'] });
       partie.envoyer({ type: 'jetImposerLeResultat', args: ['cascade', 30, 'sonne'] });

@@ -206,7 +206,7 @@ export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount,
     const { skill, characteristic, difficulty = DIFFICULTE_PAR_DEFAUT } = eff.riderTest.test;
     const base = Math.max(0, testValue(mount.hero, { skill, characteristic }) + carried);
     const tst = rollTest({ porteur: mount.hero.id, teste: { skill } }, base, difficulty, rng);
-    out.riderTest = testDetail(testSkillLabel({ skill, characteristic }) ?? 'Test', base, tst);
+    out.riderTest = testDetail(testSkillLabel({ skill, characteristic }) ?? 'Test', base, tst, difficulty);
     if (!tst.success) {
       out.riderFallM = eff.riderTest.fallM;
       out.lines.push(t('mt.riderFalls', { name: nomDe(mount.hero), metres: `${eff.riderTest.fallM}` }));
@@ -277,7 +277,7 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
       o.extenue += 1; // « il gagne un État Exténué » (l.146)
       const base = Math.max(0, p.e - 10 * o.extenue); // -10 par État Exténué (LDB 16)
       const tst = rollTest(RESISTANCE_DE_LA_BETE, base, 'intermediaire', rng);
-      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), base, tst));
+      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), base, tst, 'intermediaire'));
       if (!tst.success) {
         o.extenue += 1; // « l'animal prend un nouvel État Exténué » (l.146)
         const inc = resolveMountIncident(rollMountIncident(rollDice(mountIncidentDie(), rng)), mount, rng);
@@ -289,7 +289,7 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
       if (o.extenue > be) {
         o.collapsed = true; // Sonné + À Terre (l.146)
         const t2 = rollTest(RESISTANCE_DE_LA_BETE, p.e, 'intermediaire', rng); // « sans aucun modificateur »
-        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), p.e, t2));
+        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), p.e, t2, 'intermediaire'));
         o.dead = !t2.success;
         o.lines.push(o.dead
           ? t('mt.collapseDead', { mount: possessionLabel(mount.possession) })

@@ -1415,7 +1415,8 @@ export function resolveAttack(
 function tirDevieDansLaMelee(grille: BattleState, attacker: Combatant, target: Combatant, weapon: Weapon, res: AttackResult, inMelee: boolean, withhold?: boolean): { res: AttackResult; victim?: Combatant } {
   const ally = inMelee ? strayShotVictim(res, attacker, target, grille, battleRng()) : null;
   if (!ally) return { res };
-  const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, res.attackerDetail!.target - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee'), { rng: battleRng() }, res.attackerDetail, withhold);
+  const ad = res.attackerDetail!;
+  const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, ad.target - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee'), { rng: battleRng() }, ad, withhold);
   stray.ajouts = [tr('cf.touchePerdueEnMelee', { name: nomDe(ally) })];
   return { res: stray, victim: ally };
 }
@@ -2534,15 +2535,15 @@ export function applyCriticalToTarget(
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
     // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
-    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute ligne va au journal ; la modale porte les
-    // faits, et ne reprend que les entrées `ligne`.
+    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute entrée va au journal ; la modale porte les
+    // faits, et reprend les autres entrées.
     const avant = [...(target.activeEffects ?? [])];
     const applique = appliquerLesOpsDuCritique(target, crit.ops, { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: loc, ...crochetDuSol(get, set) });
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) });
     for (const l of applique) log.push({ ...l, rattache: true });
-    for (const l of applique.filter((e) => e.sorte === 'ligne')) {
+    for (const l of applique.filter((e) => e.sorte !== 'fait')) {
       revealLines.push({ ...l, rattache: true });
-      details.push({ text: l.texte });
+      if (l.sorte === 'ligne') details.push({ text: l.texte });
     }
     faits.push(...faitsDe(applique));
     if (crit.desc) {
@@ -3320,7 +3321,7 @@ function naissanceDuCoupDuMarin(coup: CoupDeTouche, attaquant: Combatant, marin:
   const qui = { attackerId: attaquant.id, marinId: marin.id };
   if (coup.mode === 'melee') {
     const { res, weapon } = coup;
-    const jet = garanti(res.attackerDetail, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
+    const jet = garanti(res.attackerDetail ?? res.jetDePiece, attaquant.id, "jet d'attaque du coup qui porte le Critique d'Équipage (MDG 13 l.584)");
     return { ...qui, mode: 'melee', weapon, res: toucheAuJetPose(attaquant, marin, weapon, jet, res.netSL, { rng: battleRng() }, !!res.retenu, res.dmgProxy) };
   }
   const { touche } = coup;
@@ -5586,11 +5587,11 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, m: MiscastResult): { applique: Applique; affichee: boolean } {
   const { severity } = ctx;
   const lines: EntreeDuJournal[] = [m.log];
-  // La révélation porte les faits, et seules les entrées `ligne`.
-  const revealLines = [m.log];
+  // La révélation porte les faits, et les autres entrées.
+  const revealLines: EntreeDuJournal[] = [m.log];
   const absorber = (a: Applique): void => {
     lines.push(...a);
-    revealLines.push(...a.filter((e) => e.sorte === 'ligne'));
+    revealLines.push(...a.filter((e) => e.sorte !== 'fait'));
   };
   // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché
   // de 1, jusqu'à un minimum de 0 » (LDB 40 l.46). Le total DÉCROÎT depuis sa valeur VIVANTE : un
