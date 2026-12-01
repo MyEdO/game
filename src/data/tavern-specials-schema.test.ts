@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { schema } from './schemas/defs/tavernGames';
 import { sceneEntitySchema } from './schemas/defs-scenes/scene';
 import tavernGames from './tavernGames.json';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -18,6 +19,19 @@ function refus(id: string, specials: unknown[]): string[] {
   const r = parserSousCatalogue(schema, jeux, catalogueDuProcessus());
   return r.success ? [] : r.error.issues.filter((i) => i.path[0] === rang).map((i) => i.path.slice(1).join('.'));
 }
+
+describe('catalogue des jeux de taverne (NADJ 16)', () => {
+  it('chaque jeu a une description servie, une source et la forme de son régime', () => {
+    const jeux = collectionDuCatalogue('tavernGames', catalogueDuProcessus());
+    expect(jeux.length).toBeGreaterThan(0);
+    for (const jeu of jeux) {
+      expect(jeu.desc?.length).toBeGreaterThan(30);
+      expect(jeu.source.book).toBe('nuits-agitees-et-dures-journees');
+      if (jeu.pot) expect(jeu.mode).toBeUndefined();
+      else expect(['oppose', 'etendu']).toContain(jeu.mode);
+    }
+  });
+});
 
 describe('tavernGames › specials — NADJ 16 l.82', () => {
   it('le catalogue tel qu’il est se parse, Spécial de l’Arène compris', () => {

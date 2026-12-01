@@ -71,6 +71,57 @@ const entite = (s: SessionDEdition) => entiteDeLaSelection(sceneEditee(s), s.sel
 /** Les ids des éléments de l'inspecteur de l'hôte, et de leurs valeurs. */
 const idsDeLInspecteur = (s: SessionDEdition) => inspecteurDeLaSession(s).flatMap((el) => [el.id, ...('valeurs' in el ? el.valeurs.map((v) => v.id) : [])]);
 
+it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalogue qui la contient', () => {
+  const id = 'chemise-de-mailles-de-la-suite';
+  const ficheDuPorteur = fiche('porteur-de-la-suite');
+  const porteur = { id: 'p', kind: 'personnage', creature: { id: ficheDuPorteur.id }, pos: { x: 1, y: 1 } } satisfies SceneEntity;
+  const source = { book: 'livre-de-base', page: 300 };
+  const commun = { 'creatures.json': [ficheDuPorteur] };
+  const a = catalogueDeTest({
+    ...commun,
+    'weaponGroups.json': [{ id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, seuil: 2, source }],
+    'trappings.json': [
+      {
+        id: 'mains-nues', type: 'trappings', label: 'Mains nues de la fixture', categorie: 'melee',
+        subType: null, availability: null, qualities: [], price: null, unarmed: true,
+        damage: { plusBF: true, flat: 0 }, source: { ...source, page: 294 },
+      },
+      {
+        id, type: 'trappings', label: 'Chemise de mailles de la suite', categorie: 'armor', subType: { id: 'mailles' },
+        loc: 'Corps', pa: 2, availability: null, qualities: [], price: null, source,
+      },
+    ],
+  });
+  const b = catalogueDeTest(commun);
+  const ajouter = { geste: 'entite', patch: { objet: { ajouter: id } } } as const;
+  const porter = { geste: 'entite', patch: { objet: { porter: id } } } as const;
+  const bouton = (s: SessionDEdition, geste: GesteDEdition) =>
+    boutonDeLEdition({ 'editeur.inspecteur': inspecteurDeLaSession(s) }, geste);
+  const presser = (s: SessionDEdition, geste: GesteDEdition) => {
+    const action = bouton(s, geste);
+    if (!action || !('edition' in action.jeu)) throw new Error('Bouton d’édition absent');
+    expect(action.refus).toBeNull();
+    return editer(s, action.jeu.edition);
+  };
+
+  const sousA = ouverteSous(a, bassin(porteur), porteur.id);
+  expect(bouton(sousA, ajouter)?.id).toBe(`inventaire/ajouter/${id}`);
+  const ajoutee = presser(sousA, ajouter);
+  expect(entite(ajoutee).inventaire).toEqual({ [id]: false });
+  expect(entite(presser(ajoutee, porter)).inventaire).toEqual({ [id]: true });
+
+  const videSousB = sessionSousLeCatalogue(sousA, b);
+  expect(bouton(videSousB, ajouter)).toBeUndefined();
+  const ajouteeSousB = sessionSousLeCatalogue(ajoutee, b);
+  expect(bouton(ajouteeSousB, porter)).toBeUndefined();
+  expect(editer(ajouteeSousB, porter)).toBe(ajouteeSousB);
+
+  expect(bouton(sessionSousLeCatalogue(videSousB, a), ajouter)?.id).toBe(`inventaire/ajouter/${id}`);
+  const portee = presser(sessionSousLeCatalogue(ajouteeSousB, a), porter);
+  expect(entite(portee).inventaire).toEqual({ [id]: true });
+  expect(bouton(portee, porter)?.presse).toBe(true);
+});
+
 describe('la session écrit et pose un navire sous son catalogue', () => {
   it('la table d’écriture juge le véhicule écrit sous le catalogue de la session : le navire au cap NE, refusé sous le processus où il a ses ponts, s’écrit sous un catalogue où il n’en a pas', () => {
     setDataset('vehicles', [...datasetArray('vehicles'), vehiculeDuLivreDeTest(CHARRETTE), navireDuLivreDeTest()]);

@@ -3,11 +3,11 @@
  * la Difficulté des Tests du SEUL joueur qui a le Talent — jamais celle de son vis-à-vis.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { datasetArray, setDataset } from '../data/overrides';
+import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import type { TavernPayload } from './tavernFlow';
@@ -80,13 +80,12 @@ describe('L’Arène — Tireur d’élite, « un cran plus facile » (NADJ 16 l
 });
 
 describe('Manche opposée contre la salle — la Difficulté du challenger ne s’impose pas à l’habitué', () => {
-  const avant = datasetArray('tavernGames').slice();
-  afterEach(() => setDataset('tavernGames', avant));
-
   it('un Spécial posé aux Dominos (Codex) : le tireur joue Facile, l’habitué reste Accessible', () => {
-    setDataset('tavernGames', avant.map((g) => (g.id === 'dominos'
+    const cat = get().catalogue;
+    const jeux = collectionDuCatalogue('tavernGames', cat).map((g) => (g.id === 'dominos'
       ? { ...g, specials: [{ effet: 'cran' as const, hasTalent: 'tireur-d-elite', steps: 1, source: { book: 'nuits-agitees-et-dures-journees', page: 94 } }] }
-      : g)));
+      : g));
+    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, { regles: cat.regles }));
     const a = heros(0, true);
     banc.setState({ party: [a] });
     get().jouerALaTaverne(a.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'humain' } });

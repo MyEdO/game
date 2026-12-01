@@ -1115,8 +1115,8 @@ function poste(s: SessionDEdition, ent: Scene['entities'][number], p: NonNullabl
 function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Ligne)[] {
   const { narratif } = projetEdite(s);
   const objets = ent.inventaire ?? {};
-  const resolveTrapping = objetDuNarratif(narratif);
-  const instances = new Map(objetsDeLInventaire(objets, String, undefined, resolveTrapping).map((objet) => [objet.uid, objet]));
+  const resolveTrapping = objetDuNarratif(narratif, s.catalogue);
+  const instances = new Map(objetsDeLInventaire(objets, String, undefined, resolveTrapping, undefined, s.catalogue).map((objet) => [objet.uid, objet]));
   const ids = Object.keys(objets);
   const ecrire = (objet: NonNullable<PatchDEntite['objet']>): GesteDEdition => ({ geste: 'entite', patch: { objet } });
   return [
@@ -1131,7 +1131,7 @@ function inventaire(s: SessionDEdition, ent: Scene['entities'][number]): (Choix 
       })
       : [ligne('inventaire', t('ecran.editeur.inventaire.aucun'))]),
     choix('inventaire/ajouter', t('ecran.editeur.inventaire.ajouter'),
-      objetsInstanciablesDuProjet(narratif).filter((tr) => !(tr.id in objets)).map((tr) => boutonDEdition(`inventaire/ajouter/${tr.id}`, tr.label, ecrire({ ajouter: tr.id }))), 'liste'),
+      objetsInstanciablesDuProjet(narratif, s.catalogue).filter((tr) => !(tr.id in objets)).map((tr) => boutonDEdition(`inventaire/ajouter/${tr.id}`, tr.label, ecrire({ ajouter: tr.id }))), 'liste'),
   ];
 }
 
