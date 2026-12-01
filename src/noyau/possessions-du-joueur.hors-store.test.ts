@@ -23,8 +23,9 @@ import { testScene } from '../scenes/test-fixture';
 import type { Possession } from '../engine/possession';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
 /** Aldo au siège 0 (l'hôte), Bruna au siège 2. */
 const SIEGES = { [ALDO.id]: 0, [BRUNA.id]: 2 };
@@ -166,7 +167,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
     draineCascade(banc.getState);
     const itl = banc.getState().interlude!;
     banc.setState({
-      interlude: { ...itl, perHero: { ...itl.perHero, [h.id]: { ...itl.perHero[h.id], fx: undefined, left: 2 } } },
+      interlude: { ...itl, modificateurs: undefined, perHero: { ...itl.perHero, [h.id]: { ...itl.perHero[h.id], modificateurs: undefined, left: 2 } } },
       net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [h.id]: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' }, roomCode: 'ABCDEF' },
     });
     const partie = creerPartie(banc.getState(), ENTREES);

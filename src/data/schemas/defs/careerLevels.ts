@@ -2,9 +2,9 @@
 import { z } from 'zod';
 import { charKeySchema, statutSchema } from '../grammaire/valeurs';
 import { trappingRefSchema } from '../grammaire/reference';
-import { avancement } from '../grammaire/avancement';
+import { avancement, rangDeLEmplacement } from '../grammaire/avancement';
 import { document } from '../grammaire/document';
-import { raffinementDeCatalogue, ref } from '../grammaire/ref';
+import { raffinementDeCatalogue, ref, refOuSpec, type RefASpecialisation } from '../grammaire/ref';
 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
@@ -40,6 +40,8 @@ const doc = document(
     career: ref('career'),
     level: z.number(),
     skills: z.array(avancement('skill')),
+    /** Compétence de gain, l'une des `skills` du Niveau 1. LDB 07 l.86 ; CRB 018 l.65 */
+    gain: refOuSpec('skill', undefined, 'specOuChoixFacultatifs').optional(),
     talents: z.array(avancement('talent')),
     trappings: z.array(trappingRefSchema),
     characteristics: z.array(charKeySchema),
@@ -52,8 +54,9 @@ const doc = document(
     skills: {
       label: 'Compétences du Niveau',
       inverseCodex: true,
-      hint: 'Compétences ouvertes à l’Augmentation par ce Niveau (cumul des Niveaux ≤ courant ; l’italique du N1 sert à Gagner de l’argent)',
+      hint: 'Compétences ouvertes à l’Augmentation par ce Niveau (cumul des Niveaux ≤ courant)',
     },
+    gain: { label: 'Compétence de gain', hint: 'Au Niveau 1 seulement : la Compétence de ce Niveau qui sert à Gagner de l’argent' },
     talents: {
       label: 'Talents du Niveau',
       inverseCodex: true,
@@ -75,17 +78,21 @@ const doc = document(
     codex: { keys: ['careerLevels'] },
     edit: { dataset: 'careerLevels' },
   },
-  // LDB 07 l.30 ; LDB 07 l.45-47.
+  // LDB 07 l.30 ; LDB 07 l.45-47 ; LDB 07 l.86.
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {
-        const n = v as { id: string; career: { id: string }; level: number; characteristics: readonly string[] };
+        const n = v as { id: string; career: { id: string }; level: number; characteristics: readonly string[]; skills: readonly object[]; gain?: RefASpecialisation };
         const attendu = `${n.career.id}-${n.level}`;
         if (n.id !== attendu)
           ctx.addIssue({ code: 'custom', path: ['id'], message: `careerLevels.json : l’id « ${n.id} » est désaccordé de la paire carrière+niveau qui le compose — attendu « ${attendu} ».` });
         const marques = MARQUES_PAR_NIVEAU[n.level];
         if (marques !== undefined && n.characteristics.length !== marques)
           ctx.addIssue({ code: 'custom', path: ['characteristics'], message: `careerLevels.json : « ${n.id} » ouvre ${n.characteristics.length} caractéristique(s) — le Schéma de Progression en ouvre ${marques} au niveau ${n.level}.` });
+        if (n.gain && n.level !== 1)
+          ctx.addIssue({ code: 'custom', path: ['gain'], message: `careerLevels.json : « ${n.id} » porte une compétence de gain — seul le Niveau 1 en porte une.` });
+        else if (n.gain && rangDeLEmplacement(n.skills, n.gain) < 0)
+          ctx.addIssue({ code: 'custom', path: ['gain'], message: `careerLevels.json : la compétence de gain de « ${n.id} » (${JSON.stringify(n.gain)}) n’est pas une compétence de ce Niveau.` });
       }),
     affinerDataset: (dataset) => dataset.check(verifierLesNiveaux),
   },

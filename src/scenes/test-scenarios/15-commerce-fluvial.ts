@@ -7,8 +7,10 @@ import type { Scene } from '../../noyau/monde/scene';
 import type { MapPlace, MapRoute, WorldMap } from '../../noyau/worldMap';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import { REIK_INDEX, hasTradeGoods, reikMarket, type ReikEntry } from './_reik-index';
-import { firstLevel, especeDApparence, findVehicleById } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { levelsForCareer } from '../../data/schemas/catalogue/porteurs';
 
 /**
  * « Commerce fluvial sur le Reik » — le commerce de cargaison de Mort sur le Reik Compagnon (ch.11
@@ -29,32 +31,32 @@ import { adresseDeCreation } from '../../engine/adresseDeCreation';
 /** Quatre marchands ambulants. Berta tient le commerce : Marchandage (négocier l'achat/la vente),
  *  Ragot (dénicher une rumeur commerciale au marché, l.180) et Évaluation + Résistance à l'alcool
  *  (jauger la qualité secrète d'une cargaison de vin, l.95). Les trois autres sont l'équipage de barge. */
-function traders(idNeuf: FabriqueDId): Combatant[] {
+function traders(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   const berta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'marchand', label: 'Berta Kaufmann', motivation: 'Test', seed: 1501, id: 'com-berta' });
-  renforcerCompetence(berta, 'marchandage', 65);
-  renforcerCompetence(berta, 'ragot', 55);
-  renforcerCompetence(berta, 'evaluation', 50);
-  renforcerCompetence(berta, 'resistance-a-l-alcool', 45);
+  renforcerCompetence(berta, 'marchandage', 65, undefined, cat);
+  renforcerCompetence(berta, 'ragot', 55, undefined, cat);
+  renforcerCompetence(berta, 'evaluation', 50, undefined, cat);
+  renforcerCompetence(berta, 'resistance-a-l-alcool', 45, undefined, cat);
   // #327
   const convoi: ItemInstance = { uid: 'com-convoi', label: 'Chariot de convoi', trappingId: 'diligence', kind: 'misc', qualities: [], enc: 0, equipped: false };
   berta.items = [...(berta.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(berta))!, convoi];
   berta.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   // Spécialisation Chaland de la Voile (Au choix) du Batelier : valeur d'ADAPTATION du scénario. LDB 09 l.40
-  const voileDeCarriere = adresseDeCreation.carriereCompetence(firstLevel('batelier')!.skills.findIndex((r) => 'id' in r && r.id === 'voile'));
+  const voileDeCarriere = adresseDeCreation.carriereCompetence(levelsForCareer('batelier', cat)[0]!.skills.findIndex((r) => 'id' in r && r.id === 'voile'));
   const gunnar = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'Gunnar le Batelier', motivation: 'Test', seed: 1502, id: 'com-gunnar', specChoices: { [voileDeCarriere]: 'chaland' } });
-  renforcerCompetence(gunnar, 'ramer', 50);
-  renforcerCompetence(gunnar, 'voile', 40, 'chaland');
+  renforcerCompetence(gunnar, 'ramer', 50, undefined, cat);
+  renforcerCompetence(gunnar, 'voile', 40, 'chaland', cat);
   // Adaptation du scénario. Gunnar a 40 Avancements de Charpentier. MSRC 7 l.109
-  renforcerCompetence(gunnar, 'metier', 40, 'charpentier');
+  renforcerCompetence(gunnar, 'metier', 40, 'charpentier', cat);
   gunnar.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const otto = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'garde', label: 'Otto le Garde', motivation: 'Test', seed: 1503, id: 'com-otto' });
-  renforcerCompetence(otto, 'intimidation', 40);
+  renforcerCompetence(otto, 'intimidation', 40, undefined, cat);
   otto.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   const lise = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Lise la Scribe', motivation: 'Test', seed: 1504, id: 'com-lise' });
-  renforcerCompetence(lise, 'metier', 40, 'cartographe');
+  renforcerCompetence(lise, 'metier', 40, 'cartographe', cat);
   lise.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   return [berta, gunnar, otto, lise];
@@ -87,7 +89,7 @@ const byId = (id: string): ReikEntry => {
 
 /** Scène-quai générée pour un Lieu (petit débarcadère de planches). Le port de DÉPART porte le message
  *  d'accueil qui explique la boucle ; les autres, un rappel bref. */
-function quay(e: ReikEntry, start: boolean): Scene {
+function quay(e: ReikEntry, start: boolean, cat: Catalogue): Scene {
   const size: [number, number] = [12, 7];
   return buildScene({
     id: `quai-${e.id}`,
@@ -105,13 +107,13 @@ function quay(e: ReikEntry, start: boolean): Scene {
         ? 'Vous êtes aux quais d’Altdorf. Ouvrez le marché pour vendre la cargaison et le lieu pour utiliser la cale sèche. ' +
           'Le constructeur peut réparer la coque, ou Gunnar peut se servir du matériel de l’atelier.'
         : `${e.label}, sur le Reik. (Le marché pour acheter ou vendre, la carte du monde pour reprendre la barge.)` },
-  });
+  }, cat);
 }
 
 // ── Génère lieux + scènes + routes depuis l'Index (RIVER_ORDER) ──────────────────────────────────────
-function construireReik(): { scenes: Scene[]; carte: WorldMap } {
+function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   const entries = RIVER_ORDER.map(byId);
-  const scenes: Scene[] = entries.map((e) => quay(e, e.id === START_ID));
+  const scenes: Scene[] = entries.map((e) => quay(e, e.id === START_ID, cat));
 
   const places: MapPlace[] = entries.map((e, i) => ({
     id: `p-${e.id}`,
@@ -121,6 +123,7 @@ function construireReik(): { scenes: Scene[]; carte: WorldMap } {
     scene: { id: `quai-${e.id}` },
     icon: 'scenario/port',
     taille: e.taille,
+    richesse: e.r!,
     market: reikMarket(e),
   }));
 
@@ -197,12 +200,12 @@ export const scenario: TestScenario = {
     // MSRC 16
     'En approchant d’Altdorf, l’équipage risque une maladie de l’eau.',
   partyNote: 'Berta (Marchande — Marchandage/Ragot/Évaluation) · Gunnar (batelier et charpentier) · Otto (garde) · Lise (scribe)',
-  construire: (idNeuf) => {
-    const { scenes, carte } = construireReik();
-    const barge = findVehicleById('barge-fluviale')!;
+  construire: (idNeuf, cat) => {
+    const { scenes, carte } = construireReik(cat);
+    const barge = entreeDe('vehicles', 'barge-fluviale', cat)!;
     const max = barge.hull!.char.B;
     return {
-      party: traders(idNeuf),
+      party: traders(idNeuf, cat),
       scene: scenes.find((s) => s.id === `quai-${START_ID}`)!,
       extraScenes: scenes.filter((s) => s.id !== `quai-${START_ID}`),
       worldMap: carte,

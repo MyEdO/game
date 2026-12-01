@@ -14,6 +14,8 @@ import {
   syncDerivedConditions,
   stacks,
   faitsDesPoses,
+  pionsRetirables,
+  raisonVerrouDe,
 } from './conditions';
 import { hasTreatableTrauma, hasSurgeryTrauma, hasRecoverableTrauma, hasLimbAwaitingAid } from './trauma';
 import { contractDisease } from './disease';
@@ -28,6 +30,8 @@ import { nomDe } from './nom';
 import { groupMatch, groupesDe } from './groups';
 import type { Applique } from './faits';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Id STABLE de la Compétence des actes de soin — source unique des sites qui la testent ou la lisent. */
 export const HEAL_SKILL = 'guerison';
@@ -99,8 +103,7 @@ export function soinDOuverture(soigneur: Combatant, mode: HealMode, patient: Com
   return options.find((p) => refusDuTestDeSoin(soigneur, mode, p, patient) === null) ?? null;
 }
 
-/** Difficulté du Test de soin déclaré : Guérison, `healDifficulty` ; Soin aux animaux, `healDifficulty`, arbitrage
- *  utilisateur (2026-11-25, #4804) ; Dextérité, décision de l'orchestrateur (2026-11-03, #3059, maison) : Intermédiaire (+0). */
+/** MyEdO/game#4804 ; MyEdO/game#3059 */
 export function difficulteDuSoin(test: TestDeSoin, mode: HealMode): Difficulty {
   return test === 'dexterite' ? 'intermediaire' : healDifficulty(mode);
 }
@@ -136,7 +139,7 @@ export const HEAL_MODES: readonly HealMode[] = ['blessures', 'hemorragie', 'muni
 export function besoinDuMode(target: Combatant, mode: HealMode): boolean {
   switch (mode) {
     case 'blessures': return target.wounds.current < target.wounds.max;
-    case 'hemorragie': return stacks(target, 'hemorragique') > 0;
+    case 'hemorragie': return pionsRetirables(target, 'hemorragique') > 0; // LDB 18
     case 'traumatisme': return hasTreatableTrauma(target);
     case 'chirurgie': return hasSurgeryTrauma(target) || hasSurgeryLockedCondition(target); // LDB 10 l.184, LDB 18
     case 'reeducation': return hasRecoverableTrauma(target) || hasLimbAwaitingAid(target); // LDB 18 l.120/179
@@ -153,7 +156,7 @@ const SANS_BESOIN = {
 /** Pourquoi `target` n'offre pas le mode de soin `mode` : la raison affichée, ou `null` (le mode s'offre).
  *  Verdict du PATIENT seul — le soigneur, l'offre et la bourse relèvent de `refusDeLActeALInfirmerie` (noyau). */
 export function raisonDeModeDeSoin(target: Combatant, mode: HealMode): string | null {
-  if (!besoinDuMode(target, mode)) return t(SANS_BESOIN[mode]);
+  if (!besoinDuMode(target, mode)) return (mode === 'hemorragie' ? raisonVerrouDe(target, 'hemorragique') : undefined) ?? t(SANS_BESOIN[mode]);
   return mode === 'blessures' && target.soinRencontreUtilise ? t('heal.raisonSoinDejaRecu') : null; // LDB 09 l.260
 }
 
@@ -166,8 +169,8 @@ export function availableHealModes(target: Combatant): HealMode[] {
 /** Difficulté du Test de Guérison selon le mode de soin. Blessures : Intermédiaire (+0, LDB 09 l.269)
  *  toujours. Hémorragie : Accessible (+20) en variante `combat-aa-blessures: 'aa'` (AA 07 l.9,
  *  applicable en et hors combat — le texte ne borne pas au combat), Intermédiaire (+0) sinon
- *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours (LDB 62
- *  l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
+ *  (LDB, comportement par défaut inchangé). Munition logée : Intermédiaire (+0) toujours
+ *  (LDB 62 l.250 — aucune variante AA ne couvre le retrait). SOURCE UNIQUE — combat (`combatSlice`) ET
  *  Infirmerie (`medicFlow`). */
 export function healDifficulty(mode: HealMode): Difficulty {
   return mode === 'hemorragie' && rule('combat-aa-blessures') === 'aa' ? 'accessible' : 'intermediaire';
@@ -245,7 +248,10 @@ export function cappedHealAmount(target: Combatant, delta: number): number {
  *  Plafonné par les munitions Empaleuses logées, sans exception de chemin : « Chaque flèche ou
  *  balle non retirée vous empêche de guérir 1 de vos Blessures » (LDB 62 l.250 — formulation
  *  générale, aucune restriction au Test de Guérison). Renvoie un journal. */
-export function applyHealWounds(target: Combatant, delta: number, opts: HealWoundsOptions = {}): EntreeDuJournal[] {
+export function applyHealWounds(
+  target: Combatant, delta: number, opts: HealWoundsOptions = {},
+  cat: Catalogue = catalogueDuProcessus(),
+): EntreeDuJournal[] {
   const { wake = true, log: customLog } = opts;
   if (delta < 0) {
     const consequences: Applique = [];
@@ -257,7 +263,7 @@ export function applyHealWounds(target: Combatant, delta: number, opts: HealWoun
   target.wounds.current = before + cappedHealAmount(target, delta);
   const healed = target.wounds.current - before;
   const sortie: Applique = [];
-  const reveil = wake && target.wounds.current > 0 && reprendreConnaissance(target, sortie) ? sortie : undefined;
+  const reveil = wake && target.wounds.current > 0 && reprendreConnaissance(target, sortie, cat) ? sortie : undefined;
   if (wake && target.wounds.current > 0) target.roundsAtZero = 0;
   const log = customLog ? customLog(healed, reveil) : [
     ligneDeTexte(healed > 0 ? t('heal.gain', { name: nomDe(target), n: healed, cur: target.wounds.current, max: target.wounds.max }) : t('heal.lodgedBlocks', { name: nomDe(target) })),
@@ -265,7 +271,7 @@ export function applyHealWounds(target: Combatant, delta: number, opts: HealWoun
   ];
   // Le réveil ci-dessus retire TOUT l'Inconscient : celui qu'un fait toujours vivant PORTE (Fièvre
   // (Grave), LDB 20 l.170) revient par la réconciliation — un soin ne guérit pas la fièvre.
-  log.push(...syncDerivedConditions(target));
+  log.push(...syncDerivedConditions(target, cat));
   return log;
 }
 
@@ -294,8 +300,8 @@ export function plaieAPanser(c: Pick<Combatant, 'tookCriticalThisFight' | 'wound
  *  Blessure Critique de la rencontre est pansée (`plaieAPanser`). Soin aux animaux (LDB 09 l.527) : le succès seul.
  *  Renvoie le journal + le nombre de PB rendus. */
 export function resolveWoundsHeal(target: Combatant, intBonus: number, sl: number, success: boolean, rng: RNG, p: ParametresDeSoin): { log: EntreeDuJournal[]; healed: number } {
-  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre » (LDB 09
-  // l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
+  // « Un patient ne peut bénéficier que d'UN JET de Guérison après chaque rencontre »
+  // (LDB 09 l.260) : le jet est consommé même raté — sans MJ, on relancerait gratuitement jusqu'au succès.
   target.soinRencontreUtilise = true;
   const guerison = p.test === 'guerison';
   const healed = healWoundsDelta(intBonus, sl, success, p.test);

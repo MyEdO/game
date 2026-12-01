@@ -9,7 +9,7 @@ import {
   parseFiche, renderBlock, rendre, RAPPORT, etatsDuRapport, referenceImplementation, validerDette, estHorsImplementation, indexCode, isDeadExport,
   GUARD_LEAK_RE, GEN_TAG, NOT_IMPL,
   buildAbbrMap, folioCitationsFromJson, orphelinsDeDette, etatsDesTopics, etatDuTopic,
-  libelleDe, MANIFEST_PATH, ordreDesPuces, registresDeFiches, dettesDeFicheSansObjet,
+  libelleDe, MANIFEST_PATH, ordreDesPuces, registresDeFiches, couvertureDe,
 } from './build-implemente.mjs'
 import { closureOf } from '../guards/lib/importGraph.mjs'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
@@ -162,6 +162,13 @@ test('refsWithSpans : LDB + autre livre avec suffixe de plage déplié', () => {
   assert.deepEqual(refsWithSpans('`LDB 13 l.21-38`'), [{ book: 'LDB', ch: 13, lo: 21, hi: 38, ponctuelle: false }])
   assert.deepEqual(refsWithSpans('`MDG 13 l.68-75`'), [{ book: 'MDG', ch: 13, lo: 68, hi: 75, ponctuelle: false }])
   assert.deepEqual(refsWithSpans('`AA l.4395` sans chapitre'), []) // pas de chapitre → skip
+})
+
+test('refsWithSpans : une liste de plages se déplie en UNE réf par ancre, jamais en boîte englobante', () => {
+  const refs = refsWithSpans('`LDB 09 l.192-198/275-285`')
+  assert.deepEqual(refs.map(({ lo, hi }) => [lo, hi]), [[192, 198], [275, 285]])
+  const cit = { book: 'LDB', ch: 9, lo: 240, hi: 240 }
+  assert.deepEqual(refs.map((r) => refMatches(r, cit)), [false, false])
 })
 
 test('refMatches : fenêtre ±10 (dedans / dehors / chevauchement partiel)', () => {
@@ -684,21 +691,18 @@ test('#1825 renderBlock : la dette de FICHE ne se rend PAS sous un topic implém
   assert.equal(parFiche.dette.detteDe('a#impl-topic', { implemente: false }).ticket, '#1825')
 })
 
-// Dual de l'orphelin : la dette de fiche DOIT décroître. Une entrée qui ne couvre plus aucun topic
-// ne masque plus rien — elle survivrait muette jusqu'à la fermeture de son ticket.
-test('#1825 dettesDeFicheSansObjet : entrée de fiche qui ne couvre plus AUCUN topic → refusée, nommée', () => {
+test('#1825 la couverture B1 d’une fiche écarte les topics implémentés et ceux qui ont leur propre entrée', () => {
+  const couverts = (ctx) => couvertureDe(ctx.dette.detteDeFiche('a'), etatsDesTopics(ctx).perTopic, ctx.dette).map((t) => t.topic)
   const couvrante = ctxTroisTopics([{ id: 'a', ticket: '#1825' }])
-  assert.deepEqual(dettesDeFicheSansObjet(couvrante), [], '2 topics non implémentés : l’entrée a un objet')
-  // les deux topics non implémentés prennent leur entrée PROPRE : la fiche ne couvre plus rien
+  assert.deepEqual(couverts(couvrante), ['a#non-tickete', 'a#orphelin'])
+
   const vide = ctxTroisTopics([
     { id: 'a', ticket: '#1825' },
     { id: 'a#non-tickete', ticket: '#1' },
     { id: 'a#orphelin', bloque: 'attente VF' },
   ])
-  const sansObjet = dettesDeFicheSansObjet(vide)
-  assert.deepEqual(sansObjet.map((s) => [s.entree.id, s.entree.ticket, s.couverts, s.total]), [['a', '#1825', 0, 3]])
-  // une entrée de TOPIC sur un topic implémenté reste VIVANTE (elle nomme un reste) — jamais sans objet
-  assert.deepEqual(dettesDeFicheSansObjet(ctxTroisTopics([{ id: 'a#impl-topic', ticket: '#511' }])), [])
+  assert.deepEqual(couverts(vide), [])
+  assert.deepEqual(orphelinsDeDette(vide), [])
 })
 
 test('le manifest éditorial n’IMPLÉMENTE rien : ses réfs n’entrent pas dans l’index de code', () => {

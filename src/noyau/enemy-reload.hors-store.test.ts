@@ -12,6 +12,7 @@ import { emptyScene } from './monde/scene';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -49,7 +50,7 @@ function heroAt(x: number, y: number): Combatant {
 
 const hitResult: AttackResult = {
   hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
 describe('#126 — Rechargement des ennemis (parité héros, LDB 62 l.333-335)', () => {

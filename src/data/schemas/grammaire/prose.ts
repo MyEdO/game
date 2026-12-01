@@ -219,8 +219,8 @@ export function sourceHeritee(p: PointDeDonnee): Record<string | number, unknown
  * l'enveloppe, une déclaration de plus. À composer par le schéma de rangée d'une famille dont la
  * prose vit en rangée, AU MOMENT de sa migration (`defs/criticals.ts`, Lot C).
  */
-export function proseAdressable<S extends z.ZodObject<z.ZodRawShape>>(schema: S, ctx: ContexteProse): z.ZodObject<z.ZodRawShape> {
-  return marquerProduit(schema.extend(champsProse()), 'proseAdressable', ctx.type, schema.shape).check(refineProse(ctx)) as unknown as z.ZodObject<z.ZodRawShape>;
+export function proseAdressable<S extends z.ZodRawShape, C extends z.core.$ZodObjectConfig>(schema: z.ZodObject<S, C>, ctx: ContexteProse) {
+  return marquerProduit(schema.extend(champsProse()), 'proseAdressable', ctx.type, schema.shape).check(refineProse(ctx));
 }
 
 /**

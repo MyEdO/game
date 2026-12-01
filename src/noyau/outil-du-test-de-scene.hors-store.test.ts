@@ -12,8 +12,9 @@ import { flowFromEffects } from './monde/flow';
 import { evaluateTest } from '../engine/tests';
 import { itemFromTrappingById } from '../engine/items';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Un établi dont l'action `ouvrager` teste la Dextérité au marteau (`trappingId` du catalogue) avec `requireSL` ; le
  *  héros porte un marteau de qualité `qualite` (aucun marteau à `null`). Branche de réussite → drapeau `reussi`, d'échec

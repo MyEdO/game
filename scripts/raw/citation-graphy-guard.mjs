@@ -2,21 +2,40 @@
 // Dans les CITANTS (`RACINES_CITANTES`, `lib/fichiersCitants.mjs`), une réf au livre s'écrit
 // `<ABRÉV> <chap> l.<ligne>` (AGENTS.md règle 1). Deux classes y lisent TOUTE ligne — commentaire en
 // tête ou en fin de ligne de code, titre de test, chaîne affichée, champ JSON :
-// - (a′) graphie chapitre-relative `NN-Nom l.X` (ex. `18-Traumatisme l.417-422`) : INVISIBLE de
+// - (a′) graphie chapitre-relative `NN-Nom l.X` (bancs : `citation-graphy-guard.test.mjs`) : INVISIBLE de
 //   `refRe` (_lib.mjs — il exige le livre AVANT le numéro de chapitre), donc jamais comptée par
 //   `reconcile.mjs`, jamais ré-ancrée. Zéro tolérance, PAS de stock ;
+// - (k) SÉPARATEUR ÉTRANGER au suffixe de ligne (`SEPARATEUR_ETRANGER_RE`, _lib.mjs) : `l.651,710`, `l.417–422` —
+//   le nombre qu'il porte n'est ni borné ni ré-ancré. Une liste s'écrit `/` (#1318), une plage `-`. Zéro
+//   tolérance, PAS de stock ; lit aussi les fiches ;
+// - (l) RÉF COUPÉE par un saut de ligne en tout point de la réf (`detecteRefCoupee`) : une réf tient sur UNE
+//   ligne, sinon `refRe` ne la voit pas, et ni les bornes ni le ré-ancrage ne la lisent. Zéro tolérance, PAS de
+//   stock ; lit aussi les fiches ;
 // - (j) réf au FOLIO `<ABRÉV> [<chap>] p.<folio>` (`refFolioRe`, _lib.mjs, chapitre présent ou non).
 //   Invariant zéro ; cliquet NOMINATIF à double sens dans `graphy-stock.json`, qui ne porte que des
 //   sites différés ; soldé, il est ABSENT, lu comme zéro entrée (`lireEntreesDeSite`). Les graphies
 //   du folio que `refFolioRe` ne voit pas relèvent de #1912.
-// Les fiches `docs/raw/*.md` ont leurs classes propres (a/c/d/f/h/i) ; (b), (e) et (g) lisent les
-// deux corpus. Toute occurrence hors stock fait échouer le run avec la liste `fichier:ligne`.
+// Les fiches `docs/raw/*.md` ont leurs classes propres (b/c/d/f/h/i) ; (b), (e), (g), (k) et (l) lisent
+// les deux corpus. Toute occurrence hors stock fait échouer le run avec la liste `fichier:ligne`.
 // Re-run : node scripts/raw/citation-graphy-guard.mjs
 import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { join, dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fieldBlockMask } from './build-implemente.mjs'
-import { REGISTRE_LIVRES, allAbbrAlternation, bookOf, chapterBoundaryRiskFor, folioRange, pagesDeLAtlas, readText, refFolioRe } from './_lib.mjs'
+import {
+  REGISTRE_LIVRES,
+  SEPARATEUR_ETRANGER_RE,
+  allAbbrAlternation,
+  bookOf,
+  chapterBoundaryRiskFor,
+  folioRange,
+  pagesDeLAtlas,
+  readText,
+  refFolioRe,
+  refFolioReDe,
+  refRe,
+  refReDe,
+} from './_lib.mjs'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { EXTS_CITANTES, RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -32,9 +51,6 @@ export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'graphy-
 export const CLASSES = ['fiche', 'catalogue', 'auteur']
 export const CLASSES_PROSE = ['fiche', 'catalogue']
 
-// (a) Plage de lignes à tiret CADRATIN/demi-cadratin : `l.417–422` / `l.417—422`. Forme canonique =
-// tiret-moins `l.417-422` (dépliée par `span`) ; en/em-dash est INVISIBLE de `span` → jamais dépliée.
-export const EMDASH_RANGE_RE = () => /l\.\d+[–—]/g
 // (b) Réf de livre SANS chapitre : `<ABRÉV> l.<n>` — le chapitre manquant, ni `check-refs` ni
 // `check-code-refs` n'ont de fichier à borner : la réf n'est jamais comptée. TOUS les livres de
 // `BOOKS`, les livres de cœur compris : la graphie est UNE (`refRe`, _lib.mjs), la classe l'est aussi.
@@ -49,8 +65,8 @@ export const BACKTICK_FILE_RE = () => /`\d+ - [^`]*\.md` l\.\d/g
 
 // `\b\d+-[A-Za-zÀ-ÿ]+ l\.\d+` : un numéro de chapitre (de LARGEUR QUELCONQUE, comme partout où un
 // chapitre est lu) collé par un tiret à un nom (lettres accentuées comprises — `\w` seul EXCLUT les
-// accents hors mode Unicode, d'où la classe explicite), suivi d'une réf `l.<ligne>` — ex.
-// `15-Déplacement l.79`, `18-Traumatisme l.417`, `15-Dépl l.87`. Les dates (`2026-07-15`) et ids
+// accents hors mode Unicode, d'où la classe explicite), suivi d'une réf `l.<ligne>` — nom entier
+// ou abrégé. Les dates (`2026-07-15`) et ids
 // (`ticket-42`) ne matchent pas : le motif exige des chiffres puis un TIRET puis une LETTRE (jamais
 // un second groupe de chiffres, jamais un id nu sans " l.<n>" collé juste après le nom).
 export const GRAPHY_RE = () => /\b\d+-[A-Za-zÀ-ÿ]+ l\.\d+/g
@@ -92,7 +108,7 @@ export const UNKNOWN_ABBR_RE = () => /\b[A-Z]{2,6}(?:\s+I{1,2})? \d+ [lp]\.\d+/g
 export const MULTI_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternation()}) (\\d+) p\\.(\\d+)((?:[/,-]\\d+)+)`, 'g')
 
 // (i) Folio SIMPLE `<ABRÉV> N p.X` d'une fiche cité au DERNIER folio du chapitre N alors que le
-// chapitre N+1 s'ouvre sur X ou X+1 (#454 juge adversarial, cas prouvé `LDB 48 p.255` — voir
+// chapitre N+1 s'ouvre sur X ou X+1 (#454 juge adversarial, cas prouvé `LDB 48`, folio 255 — voir
 // `chapterBoundaryRisk`, _lib.mjs). Négation `(?!\d|[/,-]\d)` : un folio suivi d'un autre (`p.X/Y`,
 // `p.X-Y`, `p.X,Y`) n'est pas un folio simple : la classe (h) le juge ; le `\d` interdit au retour
 // arrière de relire un multi-folio en folio simple TRONQUÉ (`p.2550/2551` lu `p.255`). AVERTISSEMENT cliqueté (jamais bloquant à l'aveugle) :
@@ -113,8 +129,8 @@ export const CHAPTER_BOUNDARY_FOLIO_RE = () => new RegExp(`\\b(${allAbbrAlternat
 // d'appelant ne peut pas s'écrire dans le mémo.
 // LECTEUR : la marche reste `fichiersCitants` (sur `listerArbre`) et non `readCorpus`, parce que ce garde
 // scanne des corpus que ce dernier ne sait pas dire — une base à 0 fichier (il la refuse, par base)
-// et un arbre dont `node_modules` est exclu (il n'expose pas `descendre` ; le contrat est verrouillé
-// par le test « node_modules ignoré » de `citation-graphy-guard.test.mjs`).
+// et un arbre dont les ignorés de git sont exclus (il n'expose pas `descendre` ; le contrat est verrouillé
+// par le test « node_modules, ignoré de git, non lu » de `citation-graphy-guard.test.mjs`).
 
 /** Occurrences de la fabrique de RegExp `/g` dans `ln` (fabrique FRAÎCHE : état `lastIndex` jamais
  *  partagé d'une ligne à l'autre). Pur. */
@@ -123,15 +139,46 @@ const occurrences = (fabrique, ln) => { const re = fabrique(); let n = 0; while 
 /** Classe chapitre-relative (`GRAPHY_RE`) : la ligne porte-t-elle la graphie ? Pur. */
 export const detecteGraphy = (ln) => GRAPHY_RE().test(ln)
 
-/** Graphies de FICHE d'une ligne, dans l'ordre du rapport : (a) plage à tiret cadratin,
- *  (b) réf de livre sans chapitre, (c) nom de fichier de chapitre en backticks. Une occurrence AU
- *  PLUS par `kind` et par ligne. Pur. */
+/** Graphies de FICHE d'une ligne, dans l'ordre du rapport : (b) réf de livre sans chapitre, (c) nom
+ *  de fichier de chapitre en backticks. Une occurrence AU PLUS par `kind` et par ligne. Pur. */
 export function detecteFiche(ln) {
   const kinds = []
-  if (EMDASH_RANGE_RE().test(ln)) kinds.push('emdash-range')
   if (BOOK_NO_CHAPTER_RE().test(ln)) kinds.push('book-no-chapter')
   if (BACKTICK_FILE_RE().test(ln)) kinds.push('backtick-file')
   return kinds
+}
+
+/** (k) SÉPARATEURS ÉTRANGERS au suffixe de ligne (`SEPARATEUR_ETRANGER_RE`, _lib.mjs) : le texte de chaque
+ *  correspondance. La ligne se lit depuis sa première réf de livre (`refRe`), d'où partent ses continuations nues
+ *  (`continuations`, reanchor.mjs) : un `l.N` d'un fichier de code qui la précède n'est pas une réf au livre. Pur. */
+export function detecteSeparateurEtranger(ln) {
+  const debut = refRe().exec(ln)?.index
+  return debut === undefined ? [] : [...ln.slice(debut).matchAll(SEPARATEUR_ETRANGER_RE())].map((m) => m[0])
+}
+
+// Marque de tête d'une ligne suivante : commentaire, puce, citation, cellule de table, liste numérotée.
+const MARQUE_DE_SUITE_RE = /^\s*(?:\/\*\*|\/\/\/?|\*|#+|-|>|\||\d+\.(?=\s))?\s*/
+// Fin de ligne À L'INTÉRIEUR d'un mot de réf : après `l.`, `p.`, `ch.`, ou un séparateur de suffixe pendant.
+const COUPE_DANS_LE_MOT_RE = /(?:\b[lp]\.|\bch\.|\d[-+/])$/
+
+/** (l) RÉF COUPÉE : `ln` recollée à `suivante` (marque de tête ôtée, `MARQUE_DE_SUITE_RE`) — par une espace, ou bout
+ *  à bout quand la coupure tombe dans un mot de réf (`COUPE_DANS_LE_MOT_RE`) — porte une réf (`refReDe`,
+ *  `refFolioReDe`) qui ENJAMBE la coupure et diffère de celle que `ln` tient seule : la réf est sa part tenue par
+ *  `ln`. Pur. */
+export function detecteRefCoupee(ln, suivante = '') {
+  const tete = ln.trimEnd()
+  const suite = suivante.replace(MARQUE_DE_SUITE_RE, '')
+  const alt = allAbbrAlternation()
+  for (const colle of COUPE_DANS_LE_MOT_RE.test(tete) ? [' ', ''] : [' ']) {
+    const joint = `${tete}${colle}${suite}`
+    for (const re of [refReDe(alt), refFolioReDe(alt)]) {
+      const seules = new Map([...tete.matchAll(re)].map((m) => [m.index, m[0]]))
+      for (const m of joint.matchAll(re)) {
+        if (m.index < tete.length && m.index + m[0].length > tete.length + colle.length && seules.get(m.index) !== m[0]) return [joint.slice(m.index, tete.length)]
+      }
+    }
+  }
+  return []
 }
 
 /** (d) Prose d'état d'implémentation (`NONIMPL_RE`) — la frontière du bloc de champ généré
@@ -214,9 +261,9 @@ function fichesScannees(rawDir) {
   }))
 }
 
-const FAMILLES = ['graphy', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'multiFolioSplit', 'chapterBoundaryFolio']
+const FAMILLES = ['graphy', 'separateurEtranger', 'refCoupee', 'folioSrc', 'docsRaw', 'implProse', 'chDot', 'bareFolio', 'bookNoChapterSrc', 'unknownAbbr', 'multiFolioSplit', 'chapterBoundaryFolio']
 const vide = () => tableTotale(FAMILLES, () => [])
-/** Gèle les dix familles et leur porteur : ce que rend une passe est IMMUABLE. */
+/** Gèle les douze familles et leur porteur : ce que rend une passe est IMMUABLE. */
 const geler = (familles) => {
   for (const f of FAMILLES) Object.freeze(familles[f])
   return Object.freeze(familles)
@@ -231,16 +278,18 @@ const memoise = (cle, calcul) => {
 }
 
 /** Passe unique sur les citants (`RACINES_CITANTES`) : chaque fichier lu UNE fois, chaque ligne ENTIÈRE offerte à tous les
- *  détecteurs dont la classe couvre ce corpus — (a′), (b), (e), (g), (j). Pur. */
+ *  détecteurs dont la classe couvre ce corpus — (a′), (b), (e), (g), (j), (k). Pur. */
 function passeSrc(racines, exts) {
   return memoise(JSON.stringify(['src', [racines].flat().map((r) => resolve(r)), exts]), () => {
     const out = vide()
     for (const f of fichiersCitants(racines, exts)) {
       const fichier = f.replace(/\\/g, '/')
-      readText(f).split('\n').forEach((ln, i) => {
+      readText(f).split('\n').forEach((ln, i, lignes) => {
         const row = i + 1
         const text = ln.trim().slice(0, 160)
         if (detecteGraphy(ln)) out.graphy.push({ fichier, row, text })
+        for (const ref of detecteSeparateurEtranger(ln)) out.separateurEtranger.push({ fichier, row, ref, text })
+        for (const ref of detecteRefCoupee(ln, lignes[i + 1])) out.refCoupee.push({ fichier, row, ref, text })
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBookNoChapter(ln); n > 0; n--) out.bookNoChapterSrc.push({ fichier, row, text })
         for (const abbr of detecteUnknownAbbr(ln)) out.unknownAbbr.push({ fichier, row, abbr, text })
@@ -262,6 +311,8 @@ function passeFiches(rawDir, registre = REGISTRE_LIVRES) {
         const row = i + 1
         const text = ln.trim().slice(0, 160)
         for (const kind of detecteFiche(ln)) out.docsRaw.push({ fichier, row, kind, text })
+        for (const ref of detecteSeparateurEtranger(ln)) out.separateurEtranger.push({ fichier, row, ref, text })
+        for (const ref of detecteRefCoupee(ln, lignes[i + 1])) out.refCoupee.push({ fichier, row, ref, text })
         if (prose && !inFieldBlock[i] && detecteImplProse(ln)) out.implProse.push({ fichier, row, text })
         for (let n = detecteChDot(ln); n > 0; n--) out.chDot.push({ fichier, row, text })
         for (let n = detecteBareFolio(ln); n > 0; n--) out.bareFolio.push({ fichier, row, text })
@@ -275,7 +326,7 @@ function passeFiches(rawDir, registre = REGISTRE_LIVRES) {
   })
 }
 
-/** Les dix familles du garde, citants (`RACINES_CITANTES`) PUIS fiches `docs/raw/*.md` (l'ordre des deux passes
+/** Les douze familles du garde, citants (`RACINES_CITANTES`) PUIS fiches `docs/raw/*.md` (l'ordre des deux passes
  *  décide de l'ordre du rapport). Pur (aucune écriture). */
 export function scanTout(racines = RACINES_CITANTES, exts = EXTS_CITANTES, rawDir = RAWDIR, registre = REGISTRE_LIVRES) {
   const src = passeSrc(racines, exts)
@@ -309,9 +360,9 @@ export function scanGraphyViolations(racines = RACINES_CITANTES, exts = EXTS_CIT
   return passeSrc(racines, exts).graphy
 }
 
-/** Scans (a)/(b)/(c) des fiches `docs/raw/*.md` (hors rapports/épreuves) : plage à tiret cadratin,
- *  réf de livre sans chapitre, nom de fichier de chapitre en backticks. Retourne
- *  `{ fichier, row, kind, text }[]` (`kind` ∈ `emdash-range` | `book-no-chapter` | `backtick-file`). */
+/** Scans (b)/(c) des fiches `docs/raw/*.md` (hors rapports/épreuves) : réf de livre sans chapitre, nom de
+ *  fichier de chapitre en backticks. Retourne `{ fichier, row, kind, text }[]` (`kind` ∈ `book-no-chapter` |
+ *  `backtick-file`). */
 export function scanDocsRawViolations(rawDir = RAWDIR) {
   return passeFiches(rawDir).docsRaw
 }
@@ -420,6 +471,8 @@ export const regenerations = (passe = scanTout()) => [{
 function main() {
   const passe = scanTout()
   const src = passe.graphy
+  const separateurs = passe.separateurEtranger
+  const coupees = passe.refCoupee
   const docs = passe.docsRaw
   const implProse = passe.implProse
   const unknownAbbr = passe.unknownAbbr
@@ -431,6 +484,18 @@ function main() {
     for (const { fichier, row, text } of src) console.log(`  ${fichier}:${row}  ${text}`)
   } else {
     console.log('citation-graphy-guard : 0 graphie chapitre-relative (citants) — classe verrouillée à zéro.')
+  }
+  if (separateurs.length) {
+    console.log(`citation-graphy-guard : ${separateurs.length} séparateur(s) étranger(s) au suffixe de ligne (citants+docs/raw, zéro tolérance) :`)
+    for (const { fichier, row, ref } of separateurs) console.log(`  ${fichier}:${row}  [${ref}]`)
+  } else {
+    console.log('citation-graphy-guard : 0 séparateur étranger au suffixe de ligne (citants+docs/raw) — classe verrouillée à zéro.')
+  }
+  if (coupees.length) {
+    console.log(`citation-graphy-guard : ${coupees.length} réf(s) coupée(s) par un saut de ligne (citants+docs/raw, zéro tolérance) :`)
+    for (const { fichier, row, ref } of coupees) console.log(`  ${fichier}:${row}  [${ref} ⏎]`)
+  } else {
+    console.log('citation-graphy-guard : 0 réf coupée par un saut de ligne (citants+docs/raw) — classe verrouillée à zéro.')
   }
   if (docs.length) {
     console.log(`citation-graphy-guard : ${docs.length} graphie(s) de fiche (docs/raw/) :`)
@@ -447,7 +512,7 @@ function main() {
 
   // (#454 juge adversarial) La famille AVERTISSEMENT n'est PAS bloquante à l'aveugle sur ses sites
   // déclarés : un candidat structurel (dernier folio de N, N+1 s'ouvre sur X/X+1) n'est PAS une preuve
-  // verbatim (cas prouvé unique `LDB 48 p.255` sur 48 candidats structurels du repo). Un site NEUF ou
+  // verbatim (cas prouvé unique `LDB 48`, folio 255 sur 48 candidats structurels du repo). Un site NEUF ou
   // une entrée SOLDÉE échoue quand même, même cliquet que les autres familles.
   for (const { label, violations, avertissement } of juges) {
     console.log(`citation-graphy-guard : ${label} — ${violations.length} site(s) mesuré(s).`)
@@ -482,7 +547,7 @@ function main() {
     console.log('citation-graphy-guard (#522) : 0 multi-folio à cheval sur un autre chapitre (docs/raw/) — classe verrouillée à zéro.')
   }
 
-  if (src.length || docs.length || implProse.length || stockFail || unknownAbbr.length || multiFolioSplit.length) process.exitCode = 1
+  if (src.length || separateurs.length || coupees.length || docs.length || implProse.length || stockFail || unknownAbbr.length || multiFolioSplit.length) process.exitCode = 1
 }
 
 if (import.meta.main) {

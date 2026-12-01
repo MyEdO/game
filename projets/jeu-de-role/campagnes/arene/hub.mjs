@@ -209,6 +209,7 @@ const dlgTaverne = {
           label: 'Repas chaud pour le groupe.',
           icon: 'repos/ragout',
           cost: { silver: 4 },
+          aliment: true,
           flow: flowOf([{ type: 'mealParty' }, { type: 'journal', desc: 'Ragoût, pain noir et bière : le groupe est nourri pour la journée.' }]),
         },
         {

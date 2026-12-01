@@ -10,7 +10,7 @@ import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { Combatant, ConditionId, HitLocation } from './types';
+import type { CharKey, Combatant, ConditionId, HitLocation } from './types';
 
 /** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
  *  ou la rencontre. */
@@ -89,6 +89,8 @@ export interface FaitDeStanding extends FaitSurUneCible {
   valeur: 1 | -1;
   /** Le Statut perçu après le fait (`actorStatus`). */
   statut: Status;
+  /** LDB 08 l.110-118 */
+  raison?: 'revenus';
 }
 
 /** Une semaine de train de vie manquée. LDB 08 l.97 */
@@ -96,6 +98,28 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   genre: 'trainDeVie';
   /** Le manque de la semaine, en sous de cuivre, négatif : ce qu'il a manqué à la dépense pour tenir son rang. */
   valeur: number;
+}
+
+/** Points d'Expérience reçus ou perdus. */
+export interface FaitDePx extends FaitSurUneCible {
+  genre: 'px';
+  /** Variation signée. */
+  valeur: number;
+}
+
+/** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
+export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura';
+
+/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect` dont la source
+ *  (`OpsCtx.label`) dit l'origine. */
+export interface FaitDEffet extends FaitSurUneCible {
+  genre: 'effet';
+  effet: NatureDEffetNomme;
+  valeur: 1 | -1;
+  /** La Caractéristique que l'effet vise. */
+  caracteristique?: CharKey;
+  /** Le modificateur signé que l'effet porte. */
+  modificateur?: number;
 }
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -139,10 +163,28 @@ export interface FaitDObjet extends FaitSurUneCible {
   issue: IssueDObjet;
 }
 
+/** Un objet reçu. */
+export interface FaitDAcquisition extends FaitSurUneCible {
+  genre: 'acquisition';
+  /** L'objet reçu par son id (catalogue ou campagne) et son nom tel que le résolveur du don le connaît à sa naissance,
+   *  comme le `nom` de l'entrée ; ou le profil personnalisé. */
+  objet: { trapping: string; nom: string } | { custom: string };
+  /** Le nombre d'objets reçus. */
+  valeur: number;
+}
+
+/** CRB 048 l.165, l.169 */
+export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
+  & ({ valeur: 1; bonus: number } | { valeur: -1 });
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
+  | FaitDeTrainDeVie | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
+
+/** Un bien entré : un objet reçu ou de l'argent gagné. */
+export const estUnGain = (f: FaitApplique): boolean => f.genre === 'acquisition' || (f.genre === 'argent' && f.valeur > 0);
 
 /** Le fait d'objet `issue` sur l'objet `objet` de `cible`. */
 export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDObjet['objet'], issue: IssueDObjet): FaitDObjet =>
@@ -152,6 +194,10 @@ export const faitDObjet = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDOb
  *  avant Marchandage au prix conclu s'il en porte un. */
 export const faitDePrix = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, sens: SensDuPrix, prix?: FaitDePrix['prix']): FaitDePrix =>
   ({ genre: 'prix', cible: cible.id, camp: campOf(cible), valeur, sens, ...(prix ? { prix } : {}) });
+
+/** Le fait d'acquisition de `valeur` objets `objet` par `cible`. */
+export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: FaitDAcquisition['objet'], valeur: number): FaitDAcquisition =>
+  ({ genre: 'acquisition', cible: cible.id, camp: campOf(cible), objet, valeur });
 
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>

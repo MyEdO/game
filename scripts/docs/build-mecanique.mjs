@@ -39,6 +39,7 @@ function rendu() {
   const INDEX = 'src/data/index.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
+  const SYMPTOMES = `${DEFS}/symptoms.ts`
   const DATA = 'src/data'
 
   function abandon(msg) {
@@ -101,7 +102,7 @@ function rendu() {
 
   // ── INDICE numérique d'une qualité : porté par l'INSTANCE, pas par la capacité ────────────────────
   const INDICE_RUNTIME = declaration('src/engine/qualities/dispatch.ts', 'resolveQualities')
-  const INDICE_AUTHORING = declaration('src/data/refFormatLivre.ts', 'parseQuality')
+  const INDICE_AUTHORING = declaration('src/data/schemas/catalogue/refFormatLivre.ts', 'parseQuality')
   const INDICE_TYPE = declaration('src/engine/types.ts', 'QualityInstance')
   if (!INDICE_RUNTIME.noeud.body?.getText(INDICE_RUNTIME.sf).includes('indice: q.value'))
     abandon(`\`${INDICE_RUNTIME.nom}\` ne dérive plus l'Indice de \`QualityInstance.value\` (${INDICE_RUNTIME.fichier})`)
@@ -183,18 +184,19 @@ function rendu() {
   /** Les champs du schéma `nom` (`z.infer<typeof nom>`) déclaré sous `DEFS`. */
   const champsDuSchema = (nom) => listerDossier(DEFS).filter((f) => f.endsWith('.ts') && !f.includes('.test.'))
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
-  const CAPACITES = ['TraitCapabilities', 'QualityCapabilities', 'ItemCapabilities', 'SymptomCapabilities']
-    .map((n) => ({ n, fichier: [INDEX, OBJETS].find((f) => new RegExp(`(interface|type) ${n}\\b`).test(readFileSync(f, 'utf8'))) }))
-    .filter(({ fichier }) => fichier)
-    .map(({ n, fichier }) => {
-      const d = declaration(fichier, n)
-      if (ts.isInterfaceDeclaration(d.noeud)) return { ...d, drapeaux: d.noeud.members.filter(ts.isPropertySignatureDeclaration).length }
-      const schema = schemaInfere(d.noeud, d.sf)
-      const champs = schema && champsDuSchema(schema)
-      if (!champs) abandon(`\`${n}\` n'est ni une interface ni l'inférence d'un schéma objet de \`${DEFS}\``)
-      return { ...d, drapeaux: champs.length }
-    })
-  if (CAPACITES.length < 3) abandon(`moins de 3 types de capacités dans ${INDEX} et ${OBJETS} — le canal a changé de forme`)
+  const CAPACITES = [
+    ['TraitCapabilities', INDEX],
+    ['QualityCapabilities', INDEX],
+    ['ItemCapabilities', OBJETS],
+    ['SymptomCapabilities', SYMPTOMES],
+  ].map(([n, fichier]) => {
+    const d = declaration(fichier, n)
+    if (ts.isInterfaceDeclaration(d.noeud)) return { ...d, drapeaux: d.noeud.members.filter(ts.isPropertySignatureDeclaration).length }
+    const schema = schemaInfere(d.noeud, d.sf)
+    const champs = schema && champsDuSchema(schema)
+    if (!champs) abandon(`\`${n}\` n'est ni une interface ni l'inférence d'un schéma objet de \`${DEFS}\``)
+    return { ...d, drapeaux: champs.length }
+  })
 
   // ── Documents PORTEURS, par canal — def zod + population réelle ──────────────────────────────────
 

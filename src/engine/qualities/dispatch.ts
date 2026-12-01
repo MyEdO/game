@@ -11,8 +11,13 @@
 import type { Weapon, QualityInstance, ArmourBypass, ModLine } from '../types';
 import type { QualityId } from './ids';
 import type { QualityDef } from './types';
-import { findQualityById, findWeaponGroupById, groupeDeLArme, qualityInstance, type QualityCapabilities, type QualityData } from '../../data';
+import type { QualityCapabilities } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { groupeDeLArme, qualityInstance } from '../../data/schemas/catalogue/objets';
 import type { GameOp, OpPassive } from '../ops';
+
+type QualityData = EntreeDuDataset<'qualities'>;
 
 /** Tout porteur de qualités (Weapon ou ItemInstance) — seul `qualities` est requis ; `weaponGroup`/
  *  `subType` (`groupeDeLArme` = Groupe d'objet) donnent accès aux qualités de FAMILLE.
@@ -46,32 +51,30 @@ export interface ResolvedQuality {
 }
 
 /** Ops passives de la qualité (lecture par id dans la donnée). */
-const passiveOf = (id: string): GameOp[] => findQualityById(id)?.passive ?? [];
+const passiveOf = (id: string, cat: Catalogue): GameOp[] => entreeDe('qualities', id, cat)?.passive ?? [];
 
 /** SOURCE UNIQUE des ops PASSIVES d'ARME à consulter : celles des qualités présentes (registre, par id),
  *  celles conférées par une ALTÉRATION de l'arme (`Weapon.passive`, op `augmentWeapon.passive` — VDM 05
  *  *Défaut*) et celles de l'arme de catalogue (`Weapon.passifDArme`, ZI 13 l.199). Tout lecteur de passif
  *  d'arme passe ICI. */
-export function weaponPassiveOps(w: QualityCarrier | undefined): GameOp[] {
+export function weaponPassiveOps(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): GameOp[] {
   if (!w) return [];
-  return [...resolveQualities(w).flatMap((r) => passiveOf(r.id)), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
+  return [...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat)), ...(w.passive ?? []), ...(w.passifDArme ?? [])];
 }
 
-/** Qualités du registre présentes sur l'objet (normalisées, avec id/donnée/Indice). Chaînes inconnues
- *  ignorées. Applique la PRÉSÉANCE `capabilities.beats` (ids) : une qualité vaincue par une autre présente
- *  est retirée (« Imprécise prend le dessus » sur Précise, LDB 62 l.323 ; Lente sur Rapide, LDB 62 l.302). */
-export function resolveQualities(w: QualityCarrier | undefined): ResolvedQuality[] {
+/** Qualités présentes sur l'objet, avec sa définition du catalogue si elle existe. LDB 62 l.302, l.323 */
+export function resolveQualities(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ResolvedQuality[] {
   if (!w) return [];
   const own = w.qualities ?? [];
   const ownIds = new Set(own.map((q) => q.id));
-  const familyQualities = w.noFamilyQualities ? [] : (findWeaponGroupById(groupeDeLArme(w))?.qualities ?? []);
+  const familyQualities = w.noFamilyQualities ? [] : (entreeDe('weaponGroups', groupeDeLArme(w), cat)?.qualities ?? []);
   const merged = [...own, ...familyQualities.filter((q) => !ownIds.has(q.id)).map(qualityInstance)];
   // VDM 05 ; ZI 13 l.224, l.240
   const removedIds = w.removedQualities?.length ? new Set(w.removedQualities) : undefined;
   const removedTypes = w.removedTypes?.length ? new Set(w.removedTypes) : undefined;
   const out: ResolvedQuality[] = [];
   for (const q of merged) {
-    const data = findQualityById(q.id);
+    const data = entreeDe('qualities', q.id, cat);
     if (removedIds?.has(q.id) || (data?.polarite != null && removedTypes?.has(data.polarite))) continue;
     out.push({ def: { key: data?.label ?? q.id }, id: q.id, data, caps: data?.capabilities, indice: q.value, instance: { ...q } });
   }
@@ -80,38 +83,38 @@ export function resolveQualities(w: QualityCarrier | undefined): ResolvedQuality
 }
 
 /** L'objet possède-t-il la qualité d'`id` STABLE (`QualityId`) ? Compare par id (≠ littéral FR). */
-export function hasQuality(w: QualityCarrier | undefined, id: QualityId): boolean {
-  return resolveQualities(w).some((r) => r.id === id);
+export function hasQuality(w: QualityCarrier | undefined, id: QualityId, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.id === id);
 }
 
 /** La qualité d'`id` est-elle un Atout (≠ Défaut) ? Lu dans la DONNÉE (`qualities.json` champ `polarite`). Qualité
- *  inconnue → false (pas un Atout). LDB 62 l.184,188 */
-export function isAtoutQuality(id: string): boolean {
-  return findQualityById(id)?.polarite === 'atout';
+ *  inconnue → false (pas un Atout). LDB 62 l.184/188 */
+export function isAtoutQuality(id: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return entreeDe('qualities', id, cat)?.polarite === 'atout';
 }
 
 /** Indice de la qualité d'`id` sur l'objet (ex. Solide/Recharge → N), ou undefined si absente/sans Indice. */
-export function qualityIndice(w: QualityCarrier | undefined, id: QualityId): number | undefined {
-  return resolveQualities(w).find((r) => r.id === id)?.indice;
+export function qualityIndice(w: QualityCarrier | undefined, id: QualityId, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  return resolveQualities(w, cat).find((r) => r.id === id)?.indice;
 }
 
 /** Somme d'un modificateur numérique sur les qualités présentes (0 si aucune) — lu dans les ops PASSIVES
  *  de la donnée. `attackMod` = `weaponRollMod{phase:'attaque'}.flatMod` (Précise +10) ; `armourReduction` =
  *  `armourPierce.amount` (Perforante 1). */
-export function qualitySum(w: QualityCarrier | undefined, field: 'attackMod' | 'armourReduction'): number {
+export function qualitySum(w: QualityCarrier | undefined, field: 'attackMod' | 'armourReduction', cat: Catalogue = catalogueDuProcessus()): number {
   let n = 0;
-  for (const op of weaponPassiveOps(w)) {
+  for (const op of weaponPassiveOps(w, cat)) {
     if (field === 'attackMod' && op.op === 'weaponRollMod' && op.phase === 'attaque') n += op.flatMod ?? 0;
     else if (field === 'armourReduction' && op.op === 'armourPierce') n += op.amount;
   }
   return n;
 }
 
-/** Bypass d'armure déclarés par les qualités PRÉSENTES sur l'objet (Perforante `bypass:'nonMetal'`, LDB
- *  62 l.270) — lu via `weaponPassiveOps` (altérations d'arme comprises). Un objet peut cumuler plusieurs
+/** Bypass d'armure déclarés par les qualités PRÉSENTES sur l'objet (Perforante `bypass:'nonMetal'`,
+ *  LDB 62 l.270) — lu via `weaponPassiveOps` (altérations d'arme comprises). Un objet peut cumuler plusieurs
  *  bypass (qualité + `Weapon.bypass` d'enchantement) : chacun est appliqué au reliquat, cf. `woundsCalc`. */
-export function qualityArmourBypasses(w: QualityCarrier | undefined): ArmourBypass[] {
-  return weaponPassiveOps(w)
+export function qualityArmourBypasses(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): ArmourBypass[] {
+  return weaponPassiveOps(w, cat)
     .filter((op): op is Extract<GameOp, { op: 'armourPierce' }> => op.op === 'armourPierce' && op.bypass != null)
     .map((op) => op.bypass!);
 }
@@ -120,180 +123,188 @@ export function qualityArmourBypasses(w: QualityCarrier | undefined): ArmourBypa
  *  `attackMod` de `qualitySum`) — permet au site d'affichage de lier le modificateur à SA qualité au
  *  Codex. Une altération d'arme (`Weapon.passive`, op `augmentWeapon`) n'est pas une qualité de
  *  registre : elle n'a pas d'id et n'apparaît donc pas ici. */
-export function attackModQualityIds(w: QualityCarrier | undefined): string[] {
-  return resolveQualities(w)
+export function attackModQualityIds(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): string[] {
+  return resolveQualities(w, cat)
     .filter((r) => (r.data?.passive ?? []).some((op) => op.op === 'weaponRollMod' && op.phase === 'attaque' && (op.flatMod ?? 0) !== 0))
     .map((r) => r.id);
 }
 
 /** Une qualité de l'arme déclenche-t-elle un Critique pour ce jet ? (Empaleuse `critOnRoll` multiple de 10). */
-export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number): boolean {
-  for (const op of weaponPassiveOps(w)) if (op.op === 'critOnRoll' && roll % op.mod === op.equals) return true;
+export function qualityCritTriggered(w: QualityCarrier | undefined, roll: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'critOnRoll' && roll % op.mod === op.equals) return true;
   return false;
 }
 
 type RollPhase = Extract<GameOp, { op: 'weaponRollMod' }>['phase'];
 /** Somme des `weaponRollMod` d'une PHASE de jet de combat sur les qualités présentes (DR par défaut). */
-function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, kind: 'drMod' | 'flatMod' = 'drMod'): number {
+function rollModSum(w: QualityCarrier | undefined, phase: RollPhase, cat: Catalogue, kind: 'drMod' | 'flatMod' = 'drMod'): number {
   let n = 0;
-  for (const op of weaponPassiveOps(w)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
+  for (const op of weaponPassiveOps(w, cat)) if (op.op === 'weaponRollMod' && op.phase === phase) n += (kind === 'drMod' ? op.drMod : op.flatMod) ?? 0;
   return n;
 }
 
 /** Ajustement de DR de la PARADE (Test opposé) : Défensive (arme du défenseur) +1, À Enroulement (arme de l'attaquant) -1. */
-export function parryDRAdjust(defenderWeapon: QualityCarrier | undefined, attackerWeapon: QualityCarrier | undefined): number {
-  return rollModSum(defenderWeapon, 'paradeDuDefenseur') + rollModSum(attackerWeapon, 'paradeAdverse');
+export function parryDRAdjust(
+  defenderWeapon: QualityCarrier | undefined,
+  attackerWeapon: QualityCarrier | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
+  return rollModSum(defenderWeapon, 'paradeDuDefenseur', cat) + rollModSum(attackerWeapon, 'paradeAdverse', cat);
 }
 
 /** ±DR au Test d'ATTAQUE avec l'arme. La phase `attack` s'applique que le Test soit réussi ou raté
  *  (Imprécise -1, LDB 62 l.323) ; la phase `attaqueReussie` n'entre QUE sur un Test réussi (Pointue +1,
  *  LDB 62 l.288) — d'où `success`. Inclut le sous-effectif d'une Arme d'équipe d'Indice ≥ 3 (Imprécise,
  *  Aux Armes p.124). */
-export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean): number {
-  return rollModSum(w, 'attaque') + (success ? rollModSum(w, 'attaqueReussie') : 0) + (crewedTeamIndice(w) >= 3 ? -1 : 0);
+export function attackDRAdjust(w: QualityCarrier | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollModSum(w, 'attaque', cat) + (success ? rollModSum(w, 'attaqueReussie', cat) : 0) + (crewedTeamIndice(w, cat) >= 3 ? -1 : 0);
 }
 
 /** +DR à TOUT Test de défense (Parade ET Esquive) contre l'arme de l'attaquant (Lente +1, LDB 62 l.331). */
-export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined): number {
-  return rollModSum(attackerWeapon, 'defenseAdverse');
+export function vsDefenseDRAdjust(attackerWeapon: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return rollModSum(attackerWeapon, 'defenseAdverse', cat);
 }
 
 /** L'arme peut-elle tirer au Combat rapproché (Atout Pistolet) ? */
-export function canFireWhileEngaged(w: Weapon | undefined): boolean {
-  return !!w && w.type === 'distance' && resolveQualities(w).some((r) => r.caps?.canFireWhileEngaged);
+export function canFireWhileEngaged(w: Weapon | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !!w && w.type === 'distance' && resolveQualities(w, cat).some((r) => r.caps?.canFireWhileEngaged);
 }
 
 /** L'objet est-il insensible aux dégâts/destruction (Incassable) ? (remplace les regex /incassable/i). */
-export function isUnbreakable(w: QualityCarrier | undefined): boolean {
-  return resolveQualities(w).some((r) => r.caps?.unbreakable);
+export function isUnbreakable(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.unbreakable);
 }
 
 /** Les lignes de DR d'un Test raté utilisant l'objet `w` (LDB 60 l.22, l.58) : chaque passif `weaponRollMod` de phase
  *  `testRate` des sources de `weaponPassiveOps`, nommé par sa qualité, sinon par l'objet ; aucune si le Test est réussi. */
-export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean): ModLine[] {
+export function lignesDuTestRateALObjet(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): ModLine[] {
   if (success || !w) return [];
   const ligne = (op: GameOp, label: string, ref: ModLine['ref']): ModLine[] =>
     (op.op === 'weaponRollMod' && op.phase === 'testRate' && op.drMod ? [{ label, famille: 'jet', value: op.drMod, ref }] : []);
   const objet = w.trappingId ? { category: 'trappings', id: w.trappingId } : undefined;
   return [
-    ...resolveQualities(w).flatMap((r) => passiveOf(r.id).flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
+    ...resolveQualities(w, cat).flatMap((r) => passiveOf(r.id, cat).flatMap((op) => ligne(op, r.def.key, { category: 'qualities', id: r.id }))),
     ...[...(w.passive ?? []), ...(w.passifDArme ?? [])].flatMap((op) => ligne(op, w.label, objet)),
   ];
 }
 
 /** Ajustement de DR d'un Test utilisant l'objet : la somme de `lignesDuTestRateALObjet`. */
-export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean): number {
-  return lignesDuTestRateALObjet(w, success).reduce((n, l) => n + l.value, 0);
+export function craftTestDRAdjust(w: ObjetALignes | undefined, success: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  return lignesDuTestRateALObjet(w, success, cat).reduce((n, l) => n + l.value, 0);
 }
 
 /** Somme des modificateurs de Sociabilité (Laid -10, LDB 60 l.54) des qualités du porteur — lus dans la DONNÉE
  *  éditable (`qualities.json` → `QualityData.passive`, op `testMod{Soc}`), extraits comme `traitCharMods`. */
-export function qualitySocMods(w: QualityCarrier | undefined): { id: string; amount: number }[] {
+export function qualitySocMods(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): { id: string; amount: number }[] {
   const out: { id: string; amount: number }[] = [];
-  for (const r of resolveQualities(w))
-    for (const op of passiveOf(r.id)) if (op.op === 'testMod' && op.characteristic === 'sociabilite') out.push({ id: r.id, amount: op.amount });
+  for (const r of resolveQualities(w, cat))
+    for (const op of passiveOf(r.id, cat)) if (op.op === 'testMod' && op.characteristic === 'sociabilite') out.push({ id: r.id, amount: op.amount });
   return out;
 }
 
 /** Somme de `qualitySocMods` — SOURCE UNIQUE, pour les sites qui n'ont qu'un nombre à porter. */
-export function qualitySocMod(w: QualityCarrier | undefined): number {
-  return qualitySocMods(w).reduce((s, q) => s + q.amount, 0);
+export function qualitySocMod(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return qualitySocMods(w, cat).reduce((s, q) => s + q.amount, 0);
 }
 
 /** Indice d'équipage requis d'une Arme d'équipe (la valeur de la qualité `crewedTeam`), 0 si l'arme n'en a
  *  pas. PUR. Quand l'équipage RÉEL est modélisé (poste servi), `crewedFireWeapon` bake les Défauts effectifs
  *  et RETIRE la qualité → ces helpers ne voient plus d'Indice ici (déficit déjà appliqué). À défaut d'équipage
  *  modélisé (héros qui sert seul une pièce), l'Indice subsiste et l'arme est traitée comme maniée en solo. */
-export function crewedTeamIndice(w: QualityCarrier | undefined): number {
-  return resolveQualities(w).find((r) => r.caps?.crewedTeam !== undefined)?.indice ?? 0;
+export function crewedTeamIndice(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.indice ?? 0;
 }
 
 /** Pénalité par Défaut redoublé de la qualité d'Arme d'équipe de `w` (MDG 12 l.460) ; `undefined` sans elle. */
-export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined): QualityCapabilities['crewedTeam'] {
-  return resolveQualities(w).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
+export function crewedTeamRedoublePenalty(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): QualityCapabilities['crewedTeam'] {
+  return resolveQualities(w, cat).find((r) => r.caps?.crewedTeam !== undefined)?.caps?.crewedTeam;
 }
 
 /** DR cible du rechargement (Recharge Indice), DOUBLÉ pour une Arme d'équipe maniée seul
  *  (sous-effectif, Aux Armes p.124). 0 si l'arme n'a pas le Défaut Recharge. */
-export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined): number {
-  return (w?.reload ?? 0) * (crewedTeamIndice(w) >= 2 ? 2 : 1);
+export function reloadDRTarget(w: (QualityCarrier & { reload?: number }) | undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return (w?.reload ?? 0) * (crewedTeamIndice(w, cat) >= 2 ? 2 : 1);
 }
 
 /** Rapide (LDB 62 l.302) : −10 à la PARADE contre une arme Rapide si l'arme de parade n'est
  *  pas Rapide elle-même. 0 sinon (l'Esquive et les autres Compétences défendent normalement). */
-export function rapideParryMod(attackerWeapon: QualityCarrier | undefined, parryWeapon: QualityCarrier | undefined): number {
-  if (!resolveQualities(attackerWeapon).some((r) => r.caps?.fastStrike)) return 0;
-  return resolveQualities(parryWeapon).some((r) => r.caps?.fastStrike) ? 0 : -10;
+export function rapideParryMod(
+  attackerWeapon: QualityCarrier | undefined,
+  parryWeapon: QualityCarrier | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
+  if (!resolveQualities(attackerWeapon, cat).some((r) => r.caps?.fastStrike)) return 0;
+  return resolveQualities(parryWeapon, cat).some((r) => r.caps?.fastStrike) ? 0 : -10;
 }
 
 /** Lente (LDB 62 l.331) : le porteur d'une arme Lente (active) frappe en dernier dans le Round. */
-export function strikesLast(weapons: QualityCarrier[] | undefined): boolean {
-  return (weapons ?? []).some((w) => resolveQualities(w).some((r) => r.caps?.slowStrike));
+export function strikesLast(weapons: QualityCarrier[] | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.slowStrike));
 }
 
 /** Rapide (LDB 62 l.298-300) : le porteur peut attaquer hors de l'ordre d'Initiative (pré-emption gratuite). */
-export function canStrikeFirst(weapons: QualityCarrier[] | undefined): boolean {
-  return (weapons ?? []).some((w) => resolveQualities(w).some((r) => r.caps?.fastStrike));
+export function canStrikeFirst(weapons: QualityCarrier[] | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (weapons ?? []).some((w) => resolveQualities(w, cat).some((r) => r.caps?.fastStrike));
 }
 
 /** Dangereuse (LDB 62 l.315) : ce jet RATÉ avec cette arme inclut-il un chiffre de Maladresse
  *  (dizaines ou unités) ? Une Arme d'équipe d'Indice ≥ 4 maniée en sous-effectif devient Dangereuse
  *  (Aux Armes p.124) — seuil {9}. La Poudre imprégnée d'Aqshy (AA 08 l.542) élargit le seuil à {8,9}
  *  via `fumbleDigits` ; le seuil effectif est l'UNION des digits de toutes les qualités résolues. */
-export function dangerousNine(w: QualityCarrier | undefined, roll: number, success: boolean): boolean {
+export function dangerousNine(w: QualityCarrier | undefined, roll: number, success: boolean, cat: Catalogue = catalogueDuProcessus()): boolean {
   const digits = new Set<number>();
-  for (const r of resolveQualities(w)) {
+  for (const r of resolveQualities(w, cat)) {
     if (r.caps?.fumbleOn9) digits.add(9);
     for (const d of r.caps?.fumbleDigits ?? []) digits.add(d);
   }
-  if (crewedTeamIndice(w) >= 4) digits.add(9);
+  if (crewedTeamIndice(w, cat) >= 4) digits.add(9);
   if (success || digits.size === 0) return false;
   return digits.has(roll % 10) || digits.has(Math.floor(roll / 10) % 10);
 }
 
 /** Chargeur (Indice) avant rechargement complet : À répétition (LDB 62 l.229/231) ou Salve (Aux Armes
  *  p.126) — l'arme tire Indice fois avant d'exiger un rechargement. undefined si l'arme n'en a pas. */
-export function magazineSize(w: QualityCarrier | undefined): number | undefined {
-  const r = resolveQualities(w).find((x) => x.caps?.magazine || x.caps?.salvo !== undefined);
+export function magazineSize(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): number | undefined {
+  const r = resolveQualities(w, cat).find((x) => x.caps?.magazine || x.caps?.salvo !== undefined);
   return r ? r.indice ?? 1 : undefined;
 }
 
 /** Indice de Protectrice de `w` (LDB 62 l.296), 0 si la qualité est absente. */
-function indiceDeProtectrice(w: QualityCarrier | undefined): number {
-  const r = resolveQualities(w).find((x) => x.caps?.parryAP);
+function indiceDeProtectrice(w: QualityCarrier | undefined, cat: Catalogue): number {
+  const r = resolveQualities(w, cat).find((x) => x.caps?.parryAP);
   return r ? r.indice ?? 1 : 0;
 }
 
 /** Protectrice (Indice) : PA conférés à TOUTES les localisations quand on OPPOSE l'attaque avec
  *  cette arme (LDB 62 l.296), ou au plus haut du bouclier du binôme (`bouclierDuBinome`, ZI 13 l.193). 0 si la
  *  qualité est absente des deux. */
-export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome?: QualityCarrier): number {
-  return Math.max(indiceDeProtectrice(parryWeapon), indiceDeProtectrice(bouclierDuBinome));
+export function protectriceAP(parryWeapon: QualityCarrier | undefined, bouclierDuBinome?: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.max(indiceDeProtectrice(parryWeapon, cat), indiceDeProtectrice(bouclierDuBinome, cat));
 }
 
 /** Protectrice ≥ 2 : `w` permet d'OPPOSER les projectiles tirés en Ligne de Vue (LDB 62 l.296). */
-export function pareLesTirs(w: QualityCarrier | undefined): boolean {
-  return indiceDeProtectrice(w) >= 2;
+export function pareLesTirs(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return indiceDeProtectrice(w, cat) >= 2;
 }
 
 /** L'arme de `weapons` qui pare les tirs (`pareLesTirs`), ou undefined. */
-export function rangedOpposeWeapon(weapons: Weapon[] | undefined): Weapon | undefined {
-  return (weapons ?? []).find(pareLesTirs);
+export function rangedOpposeWeapon(weapons: Weapon[] | undefined, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
+  return (weapons ?? []).find((w) => pareLesTirs(w, cat));
 }
 
 /** Perturbante (LDB 62 l.272-274) : l'arme peut repousser au lieu de blesser. */
-export function canPushback(w: QualityCarrier | undefined): boolean {
-  return resolveQualities(w).some((r) => r.caps?.pushback);
+export function canPushback(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.pushback);
 }
 
 /** Piège-lame (LDB 62 l.278) : l'arme peut piéger une lame sur un Critique défensif. */
-export function hasBladeTrap(w: QualityCarrier | undefined): boolean {
-  return resolveQualities(w).some((r) => r.caps?.piegeALame);
+export function hasBladeTrap(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.piegeALame);
 }
 
-/** Arme MAGIQUE : une qualité `capabilities.magic`. ADE II 04 l.214 */
-export function isMagicWeapon(w: QualityCarrier | undefined): boolean {
-  return resolveQualities(w).some((r) => r.caps?.magic);
+/** Attaque d'arme MAGIQUE : une qualité `capabilities.magic` ou `capabilities.objetMagique`. LRCC 21 l.19 ; ADE II 04 l.214 ; VDM 12 l.788 */
+export function isMagicWeapon(w: QualityCarrier | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return resolveQualities(w, cat).some((r) => r.caps?.magic || r.caps?.objetMagique);
 }
 
 export interface DamageStepCtx {
@@ -315,18 +326,23 @@ export interface DamageStep {
  *  des unités)), Percutante (+ dé des unités) ; **annulés** si une qualité Inoffensive est présente. `extra` =
  *  qualités conférées hors arme (ex. par la Taille, LDB 85 l.360). Épuisante (`chargeGated`, LDB 62 l.319) :
  *  les Atouts de Dégâts DE L'ARME ne valent qu'en Charge (`ctx.charged`) — pas ceux conférés par la Taille. Pur. */
-export function qualityDamageStep(w: QualityCarrier | undefined, ctx: DamageStepCtx, extra: string[] = []): DamageStep {
+export function qualityDamageStep(
+  w: QualityCarrier | undefined,
+  ctx: DamageStepCtx,
+  extra: string[] = [],
+  cat: Catalogue = catalogueDuProcessus(),
+): DamageStep {
   // Ops `weaponDamageMod` de l'ARME (id → passif). Épuisante : hors Charge, on retire les Atouts de Dégâts
   // de l'arme (maxUnits / plusUnits) — pas ceux conférés par la Taille (`extra`).
-  const tiring = resolveQualities(w).some((r) => passiveOf(r.id).some((op) => op.op === 'weaponDamageMod' && op.chargeGated)) && !ctx.charged;
+  const tiring = resolveQualities(w, cat).some((r) => passiveOf(r.id, cat).some((op) => op.op === 'weaponDamageMod' && op.chargeGated)) && !ctx.charged;
   const armOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
-  for (const r of resolveQualities(w))
-    for (const op of passiveOf(r.id))
+  for (const r of resolveQualities(w, cat))
+    for (const op of passiveOf(r.id, cat))
       if (op.op === 'weaponDamageMod' && !(tiring && (op.mode === 'maxUnits' || op.plusUnits))) armOps.push(op);
   // Qualités conférées hors arme (Taille → Percutante, etc.) : non gatées par Épuisante. `extra` = ids stables.
   const extraOps: Extract<GameOp, { op: 'weaponDamageMod' }>[] = [];
   for (const id of extra)
-    for (const op of passiveOf(id)) if (op.op === 'weaponDamageMod') extraOps.push(op);
+    for (const op of passiveOf(id, cat)) if (op.op === 'weaponDamageMod') extraOps.push(op);
   const ops = [...armOps, ...extraOps];
   if (ops.some((op) => op.negateAtouts)) return { dmgDR: ctx.effDR, bonus: 0 };
   const dmgDR = ops.some((op) => op.mode === 'maxUnits') ? Math.max(ctx.effDR, ctx.units) : ctx.effDR;

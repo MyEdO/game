@@ -2,24 +2,24 @@
  * VERROU des règles optionnelles pendant un combat (#564, #1049) — garde d'INGÉNIERIE : elle ne dit
  * rien des règles du jeu, elle empêche des états applicatifs incohérents.
  *
- * Le moteur lit `rule(id)` EN DIRECT : muter une entrée alors qu'une bataille est en cours rétroagit
+ * Le moteur lit la règle EN DIRECT : muter une entrée alors qu'une bataille est en cours rétroagit
  * sur un état déjà construit à l'ouverture. Cas mesuré (#564) : activer « Avantage de groupe » en plein
  * combat faisait naître la réserve de camp À ZÉRO au premier `poolsOf`, et `mirrorPools` écrasait
  * l'Avantage individuel de TOUS les combattants. La porte vit au point d'ÉCRITURE joueur
- * (`noyau/reglesMaison`, lu par `hote/reglesMaison`), pas dans l'UI, et vaut pour la CLASSE entière (aucun id nommé).
+ * (`noyau/reglesMaison`, consulté par `hote/reglesMaison`), pas dans l'UI, et vaut pour la CLASSE entière (aucun id nommé).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { reglesMaisonMutables, retablirUneRegleMaison, surchargerUneRegleMaison } from './reglesMaison';
+import { reglesMaisonMutables } from './reglesMaison';
+import { reglerUneRegleMaison, remettreUneRegleMaison } from '../hote/reglesMaison';
 import { resetRule, setRule, OPTIONAL_RULES } from '../engine/policy';
 import { resolveRoundBoundary } from './combatFlow';
 import { createHero } from '../engine/character';
 import { findTrappingById } from '../data';
 import { itemFromTrappingById, itemFromTrappingRef, loadedAmmo, loadWeapon, recomputeLoadout, weaponFromItem, weaponWithAmmo } from '../engine/items';
-import { patchDeLEquipement } from './monde/carrier';
 import { seedBattleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc, partieDuBanc } from './banc.testkit';
 import { t } from '../i18n';
 
 let banc: Banc;
@@ -74,7 +74,7 @@ describe('Règles optionnelles — verrouillées tant qu’un combat est en cour
     const foe = battle.combatants.find((c) => c.kind === 'ennemi')!;
     hero.advantage = 4;
     foe.advantage = 2;
-    surchargerUneRegleMaison(banc.getState(), 'combat-aa-avantage-groupe', true); // le joueur bascule au menu système, en plein combat
+    expect(reglerUneRegleMaison(null, {}, partieDuBanc(banc), 'combat-aa-avantage-groupe', true)).toBeNull(); // le joueur bascule au menu système, en plein combat
     resolveRoundBoundary(banc.getState, banc.setState);
     const after = banc.getState().battle!;
     expect(after.advantagePools).toBeUndefined(); // aucune réserve née à zéro
@@ -125,13 +125,13 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     banc.getState().fixerLeGroupe([hero]);
     const porteur = () => banc.getState().party[0];
     const tir = () => weaponWithAmmo(porteur().weapons[0], loadedAmmo(findTrappingById, porteur(), porteur().weapons[0])!);
-    const reprojeter = () => banc.setState(patchDeLEquipement(banc.getState()) ?? {});
     const ajout = { id: 'a-poudre-noire' };
     expect(tir().qualities).toContainEqual({ id: 'a-explosion', value: 4 });
     expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });
 
-    expect(surchargerUneRegleMaison(banc.getState(), ARMEMENT_AA, true, reprojeter)).toBe(true);
+    const reglees = reglerUneRegleMaison(null, {}, partieDuBanc(banc), ARMEMENT_AA, true);
+    expect(reglees).toEqual({ [ARMEMENT_AA]: true });
     expect(porteur().items).toBe(hero.items);
     expect(loadedAmmo(findTrappingById, porteur(), porteur().weapons[0])).toBe(poudre);
     expect(tir().qualities).toEqual(expect.arrayContaining([{ id: 'tir-de-zone', value: 3 }, { id: 'a-explosion', value: 1 }, { id: 'precise' }]));
@@ -141,7 +141,7 @@ describe('L’armement du groupe suit l’option Aux Armes', () => {
     expect(itemFromTrappingById('fleche-elfique', idsDeTest, findTrappingById)!.qualities).toContainEqual({ id: 'precise' });
     expect(fleche.qualities).toContainEqual({ id: 'precise' });
 
-    expect(retablirUneRegleMaison(banc.getState(), ARMEMENT_AA, reprojeter)).toBe(true);
+    expect(remettreUneRegleMaison(null, reglees!, partieDuBanc(banc), ARMEMENT_AA)).toEqual({});
     expect(tir().qualities).toContainEqual({ id: 'a-explosion', value: 4 });
     expect(tir().qualities.filter((q) => q.id === ajout.id)).toEqual([ajout, ajout]);
     expect(weaponWithAmmo(arc, fleche).qualities).toContainEqual({ id: 'precise' });

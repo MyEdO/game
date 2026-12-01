@@ -1,6 +1,6 @@
 // LES ZONES DU DÉPÔT ET LEURS SENS D'IMPORT (#2882, #2928 ; AGENTS.md règle 3). Une seule source : les murs de
-// `couchesLint.mjs`, la suite du noyau (`racinesDeLaSuite.mjs`), les couches CSS (`cssCouches.mjs`) et les racines
-// que l'arbre porte (`racinesPresentes.mjs`) la lisent, `docs/architecture.md` (§ Couches) la décrit.
+// `couchesLint.mjs`, les couches CSS (`cssCouches.mjs`) et les racines que l'arbre porte (`racinesPresentes.mjs`) la
+// lisent, `docs/architecture.md` (§ Couches) la décrit.
 //
 // Une zone est un dossier : `dossier`, `src/<zone>` par défaut ; `racine` désigne les fichiers posés à même `src/`
 // (tests transverses). Hors de `src/`, chaque dossier de `hotes/` est un affichage et chaque dossier de `projets/` un
@@ -28,8 +28,8 @@ import { posix as cheminPosix } from 'node:path';
  *  `couchesLint.mjs`). */
 export const SURFACES_DU_NOYAU = Object.freeze(['src/noyau/index.ts', 'src/noyau/vocabulaireDesModeles.ts']);
 
-/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, `murs/reexportation`). */
-export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes']);
+/** Les zones dont la production ne réexporte rien hors de `SURFACES_DU_NOYAU` (#2817 D2, #5081, `murs/reexportation`). */
+export const ZONES_SANS_REEXPORTATION = Object.freeze(['noyau', 'scenes', 'hote']);
 
 /** Les paquets de l'hôte web (#2817 D9) : aucune zone qui survit à la bascule (`survit`) ne les charge. */
 export const PAQUETS_DE_L_HOTE_WEB = Object.freeze(['react', 'react-dom', 'zustand', 'three']);
@@ -53,7 +53,6 @@ export const DROITS_D_UN_PROJET = dictionnaireFige({
 
 const AUCUNE_OUVERTURE = dictionnaireFige({});
 const OUVERTURES_DES_PROJETS = dictionnaireFige({
-  'projets/roguelite': dictionnaireFige({ engine: 4932 }),
   'projets/jeu-de-role': dictionnaireFige({ data: 5007, schemas: 5007, scenes: 5007 }),
 });
 const LIGNES_DE_PROJET = new WeakSet();
@@ -102,8 +101,9 @@ export const COUCHES = Object.freeze({
     outillage: { 'src/noyau/noeudsDeTest.testkit.ts': ['scripts/guards/lib/lister.mjs'] },
   },
   schemas: { dossier: 'src/data/schemas', importe: ['engine', ...FEUILLES], survit: true },
-  hote: DROITS_D_HOTE,
+  hote: { ...DROITS_D_HOTE, importe: [...DROITS_D_HOTE.importe, 'data', 'schemas'] },
   texte: { dossier: 'hotes/texte', ...DROITS_DES_HOTES },
+  pions: { dossier: 'hotes/pions', importe: ['hote', ...FEUILLES], survit: true },
   godot: {
     dossier: 'hotes/godot',
     ...DROITS_DES_HOTES,
@@ -125,6 +125,7 @@ export const COUCHES = Object.freeze({
     paquetsDOutillage: { 'hotes/godot/asset/evaluateur/': ['three'] },
   },
   roguelite: ligneDeProjet('projets/roguelite', {
+    affichages: ['pions'],
     outillage: {
       'projets/roguelite/recette/commun.mjs': ['scripts/recette/navigateur.mjs'],
       'projets/roguelite/recette/images.mjs': ['scripts/recette/ecart.mjs'],

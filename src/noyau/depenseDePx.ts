@@ -5,7 +5,7 @@
 import { coutDeLAugmentation, mentorBlocks, validateCareerChange, type CareerChangeContext, type CibleDAugmentation } from '../engine/advancement';
 import { rule } from '../engine/policy';
 import { talentMaxReached, arcaneDomainGate } from '../engine/careerSlots';
-import { findTalentById, refLabel, findCareerById, levelsForCareer, byId, findSpellById, type SpellData } from '../data/index';
+import { findTalentById, refLabel, findCareerById, findSpeciesById, levelsForCareer, byId, findSpellById, type SpellData } from '../data/index';
 import { eligibleTalent, spellCost, verdictApprentissage } from '../engine/grimoire';
 import { modeleDe } from '../engine/modeleDeProgression';
 import { t } from '../i18n';
@@ -87,6 +87,14 @@ export function refusDAchatDuSort(hero: Combatant, spellId: string, opts: { disc
   return talent.kind === 'chaos' && prix.full > 0 && talentMaxReached(hero, talent.talentId, talent.spec) ? t('adv.talentMax') : null;
 }
 
+/** La donnée de la Carrière `careerId` (`races`) la ferme-t-elle à l'Espèce de `hero` ? Valeur maison de l'accord du MJ :
+ *  toute carrière que la donnée ouvre à l'Espèce est permise. CRB 048 l.72 */
+function especeFermee(hero: Combatant, careerId: string): boolean {
+  const races = findCareerById(careerId)?.races;
+  const race = findSpeciesById(hero.species)?.refChar;
+  return races !== undefined && race !== undefined && !races.includes(race);
+}
+
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
  *  l'appelant), même Classe, niveau cible existant, Saut de Niveau (`regleDeProgression`). LDB 07 l.141-152 */
 export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean): CareerChangeContext {
@@ -95,6 +103,7 @@ export function contexteDeChangement(hero: Combatant, newCareer: string, newLeve
     sameClass: findCareerById(hero.career ?? '')?.class.id === findCareerById(newCareer)?.class.id,
     targetLevelExists: levelsForCareer(newCareer).some((l) => l.level === newLevel),
     gmJump: regleDeProgression(hero, 'progression-saut-de-niveau'),
+    especeFermee: especeFermee(hero, newCareer),
   };
 }
 

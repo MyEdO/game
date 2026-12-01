@@ -118,7 +118,7 @@ describe('weather.json — le LIBELLÉ est la donnée, jusqu’au site affiché'
   });
 });
 
-describe('table de Météo VERBATIM (EDOC 08 l.50–59)', () => {
+describe('table de Météo VERBATIM (EDOC 08 l.50-59)', () => {
   // Plages bornes (max inclus) — lit la table telle que transcrite.
   it('printemps : 01-10 sec, 11-30 beau, 31-90 pluie, 91-95 diluvienne, 96-00 neige', () => {
     const cat = catalogueDuProcessus();

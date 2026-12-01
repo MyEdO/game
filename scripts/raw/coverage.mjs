@@ -18,11 +18,27 @@
 // Sortie : docs/raw/coverage.md  ·  `--check` : comparaison au disque.
 import { existsSync } from 'node:fs'
 import { listerDossier, parUnitesDeCode } from '../guards/lib/lister.mjs'
-import { BOOKS, REGISTRE_LIVRES, coeurDe, chapterFile, estHorsRegle, folioSpan, motifHorsRegle, niveauDeSectionDe, readText, teneurDe } from './_lib.mjs'
+import {
+  BOOKS,
+  REGISTRE_LIVRES,
+  coeurDe,
+  chapterFile,
+  estHorsRegle,
+  livresDeCatalogue,
+  motifHorsRegle,
+  niveauDeSectionDe,
+  readText,
+  teneurDe,
+  SUFFIXE_DE_LIGNE,
+  ancresDuSuffixe,
+  ancresDuFolio,
+  SUFFIXE_DE_FOLIO,
+  NOTE_DE_PAGE_PARTAGEE,
+} from './_lib.mjs'
 import { echapperRegex } from '../../src/lib/regex.ts'
 import { graphieDuFichier, numeroDuFichier, plageDeLigne1, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
-import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
+import { idsDeCatalogue, pagesDeLAtlasRendues } from './build-catalogs.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 export const RAWDIR = 'docs/raw'
 // Acceptation DÉCLARÉE à la couture (`pagesDeLAtlasRendues`) : tout sauf les rapports générés — l'épreuve
@@ -47,13 +63,12 @@ export function cleanTitle(t) {
 //
 // Le VRAI artefact a une signature de CONTENU, posée par l'extraction elle-même : le fichier ne
 // contient que la note de page partagée, sans une ligne de source. PURE (testée).
-const SPLIT_NOTE = /page \d+ partagée avec un chapitre voisin/i
 export function markerSplitStub(text) {
   const reste = text.split('\n')
     .filter((l) => l.trim())
     .filter((l) => plageDeLigne1(l) == null)          // en-tête de découpe
     .filter((l) => !/^#{1,6}\s/.test(l))              // titre (l'ancre Marker elle-même)
-    .filter((l) => !SPLIT_NOTE.test(l))               // la note de page partagée
+    .filter((l) => !NOTE_DE_PAGE_PARTAGEE.test(l))   // la note de page partagée
   return reste.length === 0
 }
 
@@ -155,38 +170,27 @@ export function sectionsOf(text, splitLevel = 2) {
 
 // Plages de ligne `{ lo, hi, file }` de toutes les refs `ABBR NN l.X[suffixe]` ET `ABBR NN p.folio[suffixe]`
 // (#606 : la graphie folio des fiches de l'Atlas etait invisible ici) d'un chapitre, dans DOCS.
-// ⚠ N'utilise PAS `span()` de `_lib.mjs` : cette derniere reduit un suffixe `+N+M` (points DISCRETS,
-// « et aussi l.N, l.M ») a une bbox `[X, max(N,M)]` — correct pour son usage (borne « dans le
-// chapitre »), mais ici cette bbox fabrique un FAUX chevauchement de section (mesure : `AA 09
-// l.157+228` couvrait a tort 4 sections entre l.157 et l.228 qui ne contiennent RIEN de ces deux
-// points). On emet un span PAR POINT DISCRET (`+N` = son propre point) ; seul `-N` reste un
-// intervalle continu — meme granularite appliquee aux refs folio, converties en lignes via
-// `folioSpan` (accès disque UNIQUEMENT si des refs `p.` sont presentes dans `docs`). `stats`
+// Un span PAR ANCRE de `ancresDuSuffixe` (`+N` et `/N` ouvrent leur ancre, `-N` clôt
+// l'ancre précédente en intervalle continu) — meme granularite appliquee aux refs folio, converties en lignes via
+// `ancresDuFolio` (accès disque UNIQUEMENT si des refs `p.` sont presentes dans `docs`). `stats`
 // (optionnel, `{ ignoredFolios }`) accumule les folios ignores proprement (ancre absente,
 // ambigue, ou resolue vers un AUTRE chapitre — jamais un throw, #606). `registre` (fixture) dit où lire
 // les folios.
 export function refSpansFor(ab, nn, docs, stats, registre = REGISTRE_LIVRES) {
-  const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
-  const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
+  const reLine = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
+  const rePage = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} p\\.(\\d+)(${SUFFIXE_DE_FOLIO})`, 'g')
   const spans = []
   for (const d of docs) {
     reLine.lastIndex = 0
     let m
     while ((m = reLine.exec(d.text))) {
-      const line = Number(m[1]); const suffix = m[2]
-      const range = suffix.match(/^-(\d+)/)
-      if (range) { spans.push({ lo: line, hi: Number(range[1]), file: d.file }); continue }
-      spans.push({ lo: line, hi: line, file: d.file })
-      for (const p of (suffix.match(/\+(\d+)/g) || [])) {
-        const n = Number(p.slice(1))
-        spans.push({ lo: n, hi: n, file: d.file })
-      }
+      for (const [lo, hi] of ancresDuSuffixe(m[1], m[2])) spans.push({ lo, hi, file: d.file })
     }
     rePage.lastIndex = 0
     while ((m = rePage.exec(d.text))) {
-      const resolved = folioSpan(ab, nn, m[1], m[2], registre)
-      if (!resolved) { if (stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1; continue }
-      spans.push({ lo: resolved[0], hi: resolved[1], file: d.file })
+      const ancres = ancresDuFolio(ab, nn, m[1], m[2], registre)
+      if (!ancres.length && stats) stats.ignoredFolios = (stats.ignoredFolios || 0) + 1
+      for (const [lo, hi] of ancres) spans.push({ lo, hi, file: d.file })
     }
   }
   return spans
@@ -208,17 +212,61 @@ export function annotateSections(sections, spans) {
 //     par construction, quel que soit le contenu de la section.
 //   - 'catalogue'  : le chapitre est crédité par un `catalogue-*.md` (transcription verbatim au chapitre,
 //     jamais en ligne) — la section n'est pas TRAITÉE, elle est RECOPIÉE (#604 : transcrit ≠ traité).
+//     `plage` : la section s'ouvre dans la PLAGE d'une entrée `enCatalogue` (#5330) — transcrite par
+//     déclaration explicite, elle prime sur le hors-règle du chapitre.
 //   - 'scenario'   : livre de teneur `scenario` (campagne pure) — bruit de scénario, jamais une règle propre.
 //   - 'trou'       : candidat trou de RÈGLE — aucune des exemptions ci-dessus ne s'applique.
 /** Campagne PURE (#454) : seule teneur dont une section sans fiche est du bruit, jamais un trou de règle. */
 export const estCampagnePure = (ab) => teneurDe(ab) === 'scenario'
 
-export function classifyHole(refs, { cat = false, horsRegle = false, isPur = false } = {}) {
+export function classifyHole(refs, { cat = false, plage = false, horsRegle = false, isPur = false } = {}) {
   if (refs > 0) return 'fiche'
+  if (plage) return 'catalogue'
   if (horsRegle) return 'hors-regle'
   if (cat) return 'catalogue'
   if (isPur) return 'scenario'
   return 'trou'
+}
+
+/** Les entrées `enCatalogue` de tous les catalogues, par chapitre : `Map("ABBR NN" -> [{ from?, to? }])`. */
+export function plagesCataloguees() {
+  const plages = new Map()
+  for (const id of idsDeCatalogue()) for (const [ab, chaps] of livresDeCatalogue(id)) for (const { ch, from, to } of chaps) {
+    const key = `${ab} ${Number(ch)}`
+    plages.set(key, (plages.get(key) || []).concat({ from, to }))
+  }
+  return plages
+}
+
+/** Les bornes `[{ lo, hi }]` des plages dues d'un chapitre, par la découpe de `build-catalogs.mjs` ;
+ *  `null` = le chapitre entier (aucune entrée, ou une entrée sans `from`). */
+export function bornesDues(ab, nn, entrees = []) {
+  if (!entrees.length || entrees.some((e) => !e.from)) return null
+  return entrees.map(({ from, to }) => chapterFile(ab, nn, { from, to }))
+}
+
+/** La borne de `bornes` où la section `s` s'ouvre (`hi` exclusif), ou `undefined`. */
+const plageOuvrante = (s, bornes) => bornes.find(({ lo, hi }) => s.lo >= lo && s.lo < hi)
+
+/** Une section est due au catalogue si elle s'ouvre DANS l'une des `bornes` ; `null` = chapitre entier. */
+export const sectionDue = (s, bornes) => !bornes || plageOuvrante(s, bornes) !== undefined
+
+/** Une section due qui déborde le `hi` de sa plage se coupe : `[lo, hi)` due, le reste se rejuge. */
+const tranchesDues = (s, bornes) => {
+  const p = plageOuvrante(s, bornes)
+  if (!p) return [{ ...s, due: false }]
+  if (s.hi <= p.hi) return [{ ...s, due: true }]
+  return [{ ...s, hi: p.hi, due: true }, ...tranchesDues({ ...s, lo: p.hi }, bornes)]
+}
+
+/** Sections non-fiche d'un chapitre, hors enfouies, chacune ÉTIQUETÉE par `classifyHole`. Sous `bornes`
+ *  (plages `enCatalogue`), seule la tranche due d'une section est catalogue ; le reste se classe comme sans l'entrée. */
+export function holesOf(annotated, { cat = false, bornes = null, horsRegle = false, isPur = false } = {}) {
+  return annotated
+    .filter((s) => !s.enfoui)
+    .flatMap((s) => (bornes ? tranchesDues(s, bornes) : [{ ...s, due: cat }]))
+    .map(({ due, ...s }) => ({ ...s, hole: classifyHole(s.refs, { ...(bornes ? { plage: due } : { cat: due }), horsRegle, isPur }) }))
+    .filter((s) => s.hole !== 'fiche')
 }
 
 // Classe un chapitre : ✅ fiche (propriétaire ≥3 refs ligne) · 📖 catalogue SEUL (transcrit, pas traité) ·
@@ -226,7 +274,7 @@ export function classifyHole(refs, { cat = false, horsRegle = false, isPur = fal
 // `sections` : détail section-granulaire (trous ET chapitres enfouis), calculé quel que soit le mark
 // chapitre — un chapitre ✅ peut enfouir une section SANS AUCUNE réf (#454) : ne JAMAIS gater le détail
 // par le mark chapitre.
-function classify(ab, nn, horsRegle, isPur, docs, catalogCh) {
+function classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages) {
   // (l|p) : les deux graphies canoniques de citation d'un chapitre comptent pour sa couverture (#606)
   const re = new RegExp(`\\b${echapperRegex(ab)} 0*${Number(nn)} (?:l|p)\\.`, 'g')
   let total = 0, owner = '', ownerN = 0
@@ -256,10 +304,8 @@ function classify(ab, nn, horsRegle, isPur, docs, catalogCh) {
     // à teneur déclarée mais crédité ✅ par des refs de règle embarquées (ex. NADJ 16 « Jeux de taverne »,
     // crédité pour PRÉCISÉMENT ce contenu, #454) n'y perd rien : `isPur` (book-level, PAS
     // `horsRegle`) ventile alors ses sections vides en 'scenario' seulement pour les campagnes PURES.
-    holes = annotated
-      .filter((s) => !s.enfoui)
-      .map((s) => ({ ...s, hole: classifyHole(s.refs, { cat, horsRegle, isPur }) }))
-      .filter((s) => s.hole !== 'fiche')
+    const bornes = bornesDues(ab, nn, plages.get(`${ab} ${Number(nn)}`))
+    holes = holesOf(annotated, { cat, bornes, horsRegle, isPur })
   }
   return { total, owner, ownerN, mark, cat, holes, enfoui, ignoredFolios: folioStats.ignoredFolios }
 }
@@ -280,6 +326,7 @@ function rendu(rawDir = RAWDIR) {
   // Chapitres crédités par un catalogue : source unique `catalogChaptersOf` (#604 —
   // extraite pour être réutilisée par `check-catalogue-complete.mjs`, jamais une resaisie).
   const catalogCh = catalogChaptersOf(docs)
+  const plages = plagesCataloguees()
 
   const SUMMARY_PLACEHOLDER = '__SUMMARY_LINE__'
   const out = ['# Atlas RAW — Registre de couverture', '',
@@ -290,8 +337,8 @@ function rendu(rawDir = RAWDIR) {
     '> Régénéré par `node scripts/raw/coverage.mjs`. Détail **section-granulaire** (niveau de heading',
     '> ADAPTATIF par livre, #604) sous la table d\'un chapitre qui enfouit ou troue une section :',
     '> `⬜` = section sans aucune réf de fiche dans sa plage (`trou` = candidate règle non couverte,',
-    '> `scénario` = bruit de campagne pure) · `📖` = section 0-réf d\'un chapitre catalogué (transcrite,',
-    '> jamais traitée — plus jamais masquée) · `🔻 enfoui` = titre orné (`•`) rétrogradé par l\'extraction',
+    '> `scénario` = bruit de campagne pure) · `📖` = section 0-réf d\'un chapitre catalogué, dans sa plage s\'il en a une',
+    '> (transcrite, jamais traitée — plus jamais masquée) · `🔻 enfoui` = titre orné (`•`) rétrogradé par l\'extraction',
     '> — un défaut d\'extraction, pas une section ordinaire (#454).', '',
     SUMMARY_PLACEHOLDER, '']
 
@@ -330,7 +377,7 @@ function rendu(rawDir = RAWDIR) {
       const shown = chapterTitleOf(title, chText)
       const horsRegle = estHorsRegle(ab, nn) || isFrontMatter(title)
       const narrative = horsRegle || teneurDe(ab) != null
-      const c = classify(ab, nn, horsRegle, isPur, docs, catalogCh)
+      const c = classify(ab, nn, horsRegle, isPur, docs, catalogCh, plages)
       // Un stub de découpe sort du registre — MAIS seulement s'il n'est cité par personne. Un stub
       // CITÉ par l'Atlas est une anomalie qui doit HURLER : ses réfs `ABBR NN l.X` pointent dans un
       // fichier sans une ligne de source (mesuré : `LDB 06` « Classes », 6 réfs, fichier vide). Le

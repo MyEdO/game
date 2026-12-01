@@ -1,9 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   achatALEchoppe,
-  auHameau,
+  agirAuComptoir,
   mouvementDeBourse,
-  nouvelleRecrue,
   poserLesReglesDuRoguelite,
   prixDAchat,
   toBrass,
@@ -11,17 +10,26 @@ import {
   HAMEAU,
   type Combatant,
 } from './index';
-import { estUtile, PROFILS } from '../jeu';
+import { piloterLaPartie } from './partie';
+import { auHameau, ouvrirLeBancDuHameau } from '../../recette/noyau.testkit';
+import { groupeDeTrois } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-const recrueDu = (graine: number, carriere: string) => nouvelleRecrue(graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile);
-const groupe = () => [recrueDu(41, 'soldat'), recrueDu(42, 'chasseur'), recrueDu(43, 'ratier')];
+const groupe = () => groupeDeTrois(41);
 /** Les sous de cuivre de la bourse du héros `c`. */
 const sous = (c: Combatant) => toBrass(totalDesBourses([c]));
 /** Le `groupe` tel que le comptoir du hameau le rend après un mouvement de `brass` sous de sa bourse. */
-const auComptoir = (g: Combatant[], brass: number) => { const c = mouvementDeBourse(brass); return auHameau(g, c.gestes, 1, { ...HAMEAU, entites: c.entites }).groupe; };
+function auComptoir(g: Combatant[], brass: number): Combatant[] {
+  const o = ouvrirLeBancDuHameau(g);
+  try {
+    const pilote = piloterLaPartie(o, () => {});
+    pilote.recevoir(o.lancement);
+    pilote.pomper();
+    return agirAuComptoir(o, mouvementDeBourse(brass)).groupe;
+  } finally { o.partie.fermer(); }
+}
 
 describe('le comptoir du hameau (op `money` au groupe)', () => {
   it('un gain se répartit par tête, le reste au premier du groupe', () => {

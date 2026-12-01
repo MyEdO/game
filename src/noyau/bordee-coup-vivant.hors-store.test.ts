@@ -8,7 +8,7 @@ import { setRule } from '../engine/policy';
 import type { Combatant, ShipPoste } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -50,7 +50,7 @@ function bordee(cible: Combatant, graine: number): string[] {
   const tirs = resolveVolley(ship, ship.postes!, 3, true, [artilleur('g1'), artilleur('g2')], fixe(34));
   jouerLesTirsDeBordee(banc.getState, banc.setState, { targetId: 'target', actedAvant: false, tirs: tirs.map((s) => ({ tireurId: s.tireur.id, weapon: s.weapon, jet: s.jet })) });
   draineCascade(banc.getState);
-  return banc.getState().battle!.log.map((l) => texteDe(l.entree)).filter((l) => l.includes(' touche Pirate'));
+  return banc.getState().battle!.log.map((l) => texteRedige(l.entree)).filter((l) => l.includes(' touche Pirate'));
 }
 
 describe('bordée : chaque coup naît sur la cible vivante (MDG 14 l.128)', () => {

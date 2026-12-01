@@ -8,13 +8,18 @@
  * (`ProprietaireDuJeu.brancher`), et la partie suspendue garde son état, ses jetons en vol et ses singletons.
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
+import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
+import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
-import type { EtatDeJeu } from './etat';
+import type { EtatDeJeu, Jeu } from './etat';
+import type { Scene } from './monde/scene';
 import type { Get } from './flowTypes';
 import type { Jeton } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
+import { rattraperLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { appliquerLInstantane, type InstantaneApplique } from './coop';
 import { appliquerLIntentionDUnSiege, refusDeLIntention, type IssueDIntention } from './intentionsDeSiege';
 import { refuserGeste } from './refusVisible';
@@ -23,9 +28,36 @@ import { bus, EVT, type ChargesDuBus, type TestJete } from './bus';
 import { verbeDeJetDe, type RollVerb } from './flowVerbs';
 import type { Cadence } from '../engine/cadence';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
+import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { surfaceTientLaMain } from './modalArbiter';
+import { refusComposition, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
+import { gabaritDObjet, type DotationResolue } from '../engine/items';
+import { membresDeLaCompagnieDuGroupe } from './compagnies';
+import { patchAvecIdsNeufs } from './idsDuMonde';
+import { ecrireActeur } from './monde/combatants';
+import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
+import { installerLeReserviste, preparerLeReposDuLieu, renouvelerLeReposDuLieu } from './lieuDeLaReserve';
+
+function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
+  if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
+  if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
+  return refusComposition(s) ?? (s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null);
+}
+
+function preparerLeRenouvellementDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>) {
+  const refus = s.scene?.id === sceneId ? t('coop.intentRefused') : refusDeGererUnLieuDeReserve(s);
+  return refus ? { refus } : preparerLeReposDuLieu(s, sceneId, rest);
+}
+
+/** Le verdict du renouvellement d'un lieu annexe, lu avant l'action qui le finance. */
+export function refusDeRenouvelerLeReposDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>): string | null {
+  const renouvellement = preparerLeRenouvellementDuLieu(s, sceneId, rest);
+  return 'refus' in renouvellement ? renouvellement.refus : null;
+}
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
 export type Intention = {
@@ -43,11 +75,11 @@ export type Evenement =
   | { type: 'programme'; jeton: Jeton; delai: number; apresDeplacement?: readonly string[] }
   | { type: 'etatGagne'; porteur: string; etat: string };
 
-/** Les entrées que l'hôte fournit (D8) : la graine des dés, les règles maison, la cadence, les dés fixés,
- *  et la persistance d'un héros. */
+/** Les entrées que l'hôte fournit (D8) : la graine des dés, le catalogue de la partie que l'hôte compose (règles maison
+ *  comprises), la cadence, les dés fixés, et la persistance d'un héros. */
 export interface EntreesDeLaPartie {
   graine: number;
-  reglesMaison: Readonly<Record<string, unknown>>;
+  catalogue: Catalogue;
   cadence: Cadence;
   desFixes: boolean;
   persisterLeHeros: (heros: Combatant) => void;
@@ -67,9 +99,13 @@ export interface ResultatDeLAppel {
   issue: IssueDeLAppel;
   evenements: Evenement[];
   journal: LigneDuJournal[];
-  /** Verdict destiné au seul siège distant dont l'intention a été jugée. */
+  /** Motif d'un refus adressé à l'appelant. */
   refus?: string;
 }
+
+type DemandeDeDotation = Omit<DotationResolue, 'ref'> & {
+  ref: Omit<DotationResolue['ref'], 'id'> & { id: string };
+};
 
 export interface Partie {
   /** L'état de la partie, branchée d'abord tant qu'elle est ouverte. */
@@ -91,6 +127,13 @@ export interface Partie {
   /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
    *  tout appel. */
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
+  /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante. */
+  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number }) => ResultatDeLAppel;
+  renouvelerLeReposDuLieu: (sceneId: string, rest: NonNullable<Scene['rest']>) => ResultatDeLAppel;
+  installerLeReserviste: (id: string, sceneId: string) => ResultatDeLAppel;
+  transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
+  renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
+  remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
   reprendre: (jeton: Jeton) => ResultatDeLAppel;
   /** L'abonnement du propriétaire (`ProprietaireDuJeu.abonner`) : `fn` après chaque écriture, appel ou réseau ;
    *  rend le désabonnement. `fn` ne rappelle pas la partie. */
@@ -195,6 +238,16 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     retenus = encore;
     return vus;
   };
+  const agirSurUnLieuDeReserve = (geste: string, agir: (s: Jeu) => string | null): ResultatDeLAppel => {
+    let refus: string | null = null;
+    const resultat = appeler(geste, () => {
+      const s = get();
+      refus = refusDeGererUnLieuDeReserve(s) ?? agir(s);
+      return refus ? 'refusee' : 'appliquee';
+    });
+    return refus === null ? resultat : { ...resultat, refus };
+  };
+
   /** Un appel qui lève ne retire que les événements et les lignes venus après son entrée. */
   const appeler = (geste: string, jouer: () => IssueDeLAppel): ResultatDeLAppel => {
     brancheePour(geste);
@@ -204,6 +257,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     enAppel = proprietaire;
     try {
       const issue = jouer();
+      if (!englobant) rattraperLesInstructionsDeDestinee(get(), set);
       capter();
       return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
     } catch (erreur) {
@@ -280,6 +334,87 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       entrerDansLaSceneConstruite(get, entree);
       return 'appliquee';
     }),
+    jouerLeFlowDeScene: ({ flow, label, minutes }) => {
+      let refus: string | null = null;
+      const resultat = appeler('jouerLeFlowDeScene', () => {
+        const s = get();
+        if (!detientLAutoriteDuJeu(s)) refus = t('coop.intentRefused');
+        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
+        else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
+        else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
+        else refus = refusDOuvrirLeFlow(s, flow);
+        if (refus) return 'refusee';
+
+        const suite = runFlow(get, set, flow, label);
+        if (minutes === undefined) jouerFlowEntier(suite);
+        else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);
+        return 'appliquee';
+      });
+      return refus === null ? resultat : { ...resultat, refus };
+    },
+    renouvelerLeReposDuLieu: (sceneId, rest) => {
+      let refus: string | undefined;
+      const resultat = appeler('renouvelerLeReposDuLieu', () => {
+        const s = get();
+        const renouvellement = preparerLeRenouvellementDuLieu(s, sceneId, rest);
+        if ('refus' in renouvellement) {
+          refus = renouvellement.refus;
+          return 'refusee';
+        }
+        renouvelerLeReposDuLieu(s, set, renouvellement);
+        return 'appliquee';
+      });
+      return refus === undefined ? resultat : { ...resultat, refus };
+    },
+    installerLeReserviste: (id, sceneId) => agirSurUnLieuDeReserve('installerLeReserviste',
+      () => installerLeReserviste(get, set, id, sceneId, 'toutes')),
+    transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
+      (s) => transfererLeReserviste(s, set, id, compagnie, true)),
+    renvoyerLesHeros: (ids, portee) => {
+      let refus: string | null = null;
+      const resultat = appeler('renvoyerLesHeros', () => {
+        refus = detientLAutoriteDuJeu(get()) ? renvoyerLesHeros(get, set, ids, portee) : t('coop.intentRefused');
+        return refus ? 'refusee' : 'appliquee';
+      });
+      return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
+    },
+    remettreLesDotations: (remises) => {
+      let refus: string | null = null;
+      const resultat = appeler('remettreLesDotations', () => {
+        const s = get();
+        if (!detientLAutoriteDuJeu(s)) refus = t('coop.intentRefused');
+        else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
+        else refus = refusComposition(s) ?? (!s.scene || s.mode !== 'exploration' ? t('coop.intentRefused') : null);
+        if (refus) return 'refusee';
+
+        const destinataires = new Map(membresDeLaCompagnieDuGroupe(s).filter((h) => !h.dead).map((h) => [h.id, h]));
+        const demandes = new Map<Combatant, readonly DotationResolue[]>();
+        for (const [id, dotations] of Object.entries(remises)) {
+          const heros = destinataires.get(id);
+          if (!heros) {
+            refus = t('eff.herosInconnu', { id });
+            return 'refusee';
+          }
+          const catalogue: DotationResolue[] = [];
+          for (const { ref, ...dotation } of dotations) {
+            const objet = parserSousCatalogue(objetDeCatalogueSchema, ref, s.catalogue);
+            if (!objet.success || !gabaritDObjet(objet.data.id)) {
+              refus = t('coop.intentRefused');
+              return 'refusee';
+            }
+            catalogue.push({ ...dotation, ref: objet.data });
+          }
+          if (catalogue.length) demandes.set(heros, catalogue);
+        }
+        if (demandes.size) set(patchAvecIdsNeufs(s, (idNeuf) => {
+          const porteurs = new Map(Array.from(demandes, ([heros, dotations]) =>
+            [heros.id, recevoirLesObjetsDuCatalogue(heros, dotations, idNeuf).heros] as const));
+          return ecrireActeur(s, [...porteurs.keys()], (heros) => porteurs.get(heros.id)!);
+        }));
+        return 'appliquee';
+      });
+      return resultat.issue === 'refusee' ? { ...resultat, refus: refus ?? undefined } : resultat;
+    },
     reprendre: (jeton) => appeler('reprendre', () => (proprietaire.reprendre(jeton) ? 'appliquee' : 'jeton-inconnu')),
     abonner: proprietaire.abonner,
     relever: () => appeler('relever', () => 'appliquee'),

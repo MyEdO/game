@@ -45,7 +45,7 @@ import {
 } from '../engine/mountTravel';
 import { possessionLabel } from '../engine/possession';
 import {
-  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, forcedPaceBeastCheck, ligneAllureForcee,
+  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, forcedPaceBeastCheck, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
@@ -54,10 +54,12 @@ import { applyOps } from '../engine/ops';
 import { ouvrirChute, jouerFlowEntier, applyEffectsLoot } from './combatEffects';
 import { applyHealWounds } from '../engine/healing';
 import { declareDisease } from '../engine/disease';
-import { findVehicleById, voyageStakeRef, weather } from '../data';
+import { findVehicleById, voyageStakeRef } from '../data';
 import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { PERIPETIES, peripetieDie, peripetieSeuilDie } from '../data/peripeties';
-import { rollTest, testDetail } from '../engine/tests';
+import { rollTest, testDetail, type TestResult } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -89,10 +91,9 @@ import {
 } from './seaVoyageFlow';
 import { buildRiverPlan, coqueDeDescente, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
-import { traceLineOf } from '../engine/traceLine';
 import { refLabel } from '../data';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -789,16 +790,15 @@ const stageWeatherTableId = (season: Season): string => `stage-weather-${season}
 export const stageWeatherRows = (entries: { min: number; max: number; weather: string }[]): TableStepRow[] =>
   entries.map((r) => ({ id: r.weather, min: r.min, max: r.max }));
 
-/** Les tables de météo par saison — FAMILLE dérivée de `weather` (#1692) : la Map se refait à la
- *  première lecture des tables qui suit une édition, donc une saison ajoutée au Codex a sa table et
- *  une saison retirée n'en a plus — pour TOUS les lecteurs, y compris une cascade reprise d'une
- *  sauvegarde, jamais seulement pour celui qui ouvre l'étape. */
-const tablesDeMeteo = memoParVersion('weather', () => new Map<string, TableStepDef>(
-  weather.map((saison) => [stageWeatherTableId(saison.id as Season), {
+/** Les tables de météo par saison — FAMILLE dérivée de `weather` du catalogue lu (#1692) : chaque catalogue a les
+ *  siennes, donc une saison ajoutée au Codex a sa table et une saison retirée n'en a plus — pour TOUS les lecteurs, y
+ *  compris une cascade reprise d'une sauvegarde, jamais seulement pour celui qui ouvre l'étape. */
+const tablesDeMeteo = memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+  collectionDuCatalogue('weather', cat).map((saison) => [stageWeatherTableId(saison.id as Season), {
     label: t('step.stageWeather'),
-    die: weatherDie(saison.id as Season),
+    die: weatherDie(saison.id, cat),
     rows: stageWeatherRows(saison.entries),
-    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id as Season)).label })],
+    lines: (die) => [t('out.stageWeather', { weather: weatherCondition(weatherFromRoll(die, saison.id, cat), cat).label })],
   }]),
 ));
 
@@ -912,7 +912,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
       const r = forcedMarchTest(h, battleRng());
-      if (r) { log(get, set, [ligneDeTexte(r.line)]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
+      if (r) { log(get, set, [r.entree]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -1076,14 +1076,14 @@ function draftAnimals(count: number, endurance: number): ForcedPaceAnimal[] {
   return Array.from({ length: count }, () => ({ valeurResistance: endurance, be: bonus(endurance) }));
 }
 
-/** Journal des bêtes éprouvées après l'échec du conducteur — SURFACE UNIQUE des deux surfaces (repli
+/** Journal des bêtes de l'attelage après l'échec du conducteur — SURFACE UNIQUE des deux surfaces (repli
  *  synchrone et cascade joueur). Les bêtes de l'attelage n'ont AUCUNE rangée dédiée (transport sans
  *  identité) : le journal PORTE seul leur jet et l'aggravation de `EDOC 07 l.253`. */
 function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJournal[] {
   const out: EntreeDuJournal[] = [];
   for (const a of animaux) {
-    if (!a.etats.length && !a.blessures) continue;
-    out.push(ligneDeTexte(t('tf.betesEpuisees', { roll: a.resistance.roll, target: a.resistance.target })));
+    const r = a.resistance;
+    out.push({ sorte: 'jet', camp: { nom: null, sujet: { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, roll: r.roll, cible: r.target, dr: r.sl }, reussi: r.success, contexte: { id: 'beteExtenuee' } });
     if (a.etats.length > 1) out.push(ligneDeTexte(t('tf.betesEpuiseesPlus')));
     if (a.blessures) out.push(ligneDeTexte(t('tf.betesBlessees', { n: a.blessures })));
   }
@@ -1132,7 +1132,7 @@ function forcedPaceDay(get: Get, set: Set, kmLeft: number, driver: NonNullable<R
       actorId: driver.actor.id, icon: 'voyage/charrette', label: 'Conduite d’attelage (allure forcée)',
       // La rangée du récap NOMME ce qui compose la valeur : le Soutien des passagers (LDB 12, fondu
       // dans `driver.value`) et les crans déjà avalés au pas de course.
-      d: testDetail('Conduite d’attelage', driverLine.base, roll,
+      d: testDetail('Conduite d’attelage', driverLine.base, roll, DIFFICULTE_DE_L_ALLURE_FORCEE,
         [...driverLine.mods, ...(gallopMod ? [gallopMod] : [])]),
       issue: [ligneDeTexte(stupefiant ? t('tf.marcheForceeStupefiante') : t('tf.marcheForceeRetourAuPas'))], tone: 'echec',
     });
@@ -1172,15 +1172,10 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
     const driver = forcedPaceDriver(get);
     out.lines.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
     if (driver) {
-      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, 'intermediaire', battleRng());
+      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
       // Repli IA/synchrone (`forcedPaceDay`) : aucune rangée nulle part pour ce jet — le journal est
-      // la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`), porteur fondu dans le libellé (la phrase
-      // NOMME déjà le conducteur).
-      out.lines.push(ligneDeTexte(traceLineOf({
-        label: t('tf.repriseDeControle', { name: nomDe(driver.actor) }),
-        roll: rt.roll, target: rt.target, success: rt.success,
-        issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-      })));
+      // la SEULE surface.
+      out.lines.push(entreeDeRepriseDeControle(driver.actor, rt));
       if (rt.success) return { vehicleOut: false, vehicleLame: false };
     } else out.lines.push(ligneDeTexte(t('tf.sansConducteur')));
     entry = rollVehicleProblem(96); // 96-00 = Accident (table verbatim)
@@ -1223,6 +1218,16 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
  *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
 const CONDUITE_D_ATTELAGE: TestDesigne = { skill: { id: 'conduite-d-attelage' } };
+/** La Difficulté de la reprise de contrôle d'un attelage incontrôlable. EDOC 07 l.284 */
+const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
+
+/** L'entrée de la reprise de contrôle de `conducteur`, résolue sans fenêtre : le journal est sa seule surface. */
+function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): EntreeDuJournal {
+  return {
+    sorte: 'jet', camp: { nom: nomDe(conducteur), sujet: { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+    reussi: jet.success, contexte: { id: 'repriseDeControle' },
+  };
+}
 
 function forcedPaceDriver(get: Get) {
   return partyAssisted(get().party, CONDUITE_D_ATTELAGE);
@@ -1237,7 +1242,7 @@ function buildForcedPaceStep(driver: { actor: Combatant; value: number; support?
   return monoStep({
     id: `land-forced-${galloped}`, kind: 'rythmeForceATerre', actor: driver.actor, icon: 'voyage/charrette',
     label: t('step.conduiteForcee'), rollLabel: 'Conduite d’attelage',
-    difficulty: 'intermediaire',
+    difficulty: DIFFICULTE_DE_L_ALLURE_FORCEE,
     stake: voyageStakeRef('route-allure-forcee'),
     ligne: {
       test: { skill: { id: 'conduite-d-attelage' } }, valeur: driver.value + (penalty?.value ?? 0), soutien: driver.support,
@@ -1553,7 +1558,7 @@ export const TABLES = {
           const st = monoStep({
             id: `${step.id}-control`, kind: 'rythmeForceATerreControle', actor: driver.actor, icon: 'voyage/charrette',
             label: t('step.reprendreControle'), rollLabel: 'Conduite d’attelage',
-            difficulty: 'intermediaire',
+            difficulty: DIFFICULTE_DE_REPRISE,
             stake: voyageStakeRef('route-allure-forcee-controle'),
             // MÊME jet que le km (Conduite d'attelage soutenue, `LDB 12 l.189`) : ni la pénalité de km
             // (`EDOC 07 l.253` ne la reconduit pas), ni une valeur figée. Les deux surfaces — étape
@@ -1564,15 +1569,11 @@ export const TABLES = {
           if (st) return { applique: j, insert: [st] };
         }
         // Repli SANS acteur joueur (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce jet
-        // — le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`). MÊME valeur que la
-        // surface influençable : le conducteur soutenu (`forcedPaceDriver`), jamais une grandeur seconde.
+        // — le journal est la SEULE surface. MÊME valeur que la surface influençable : le conducteur soutenu
+        // (`forcedPaceDriver`), jamais une grandeur seconde.
         if (driver) {
-          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, 'intermediaire', battleRng());
-          j.push(ligneDeTexte(traceLineOf({
-            label: t('tf.repriseDeControle', { name }),
-            roll: rt.roll, target: rt.target, success: rt.success,
-            issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-          })));
+          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
+          j.push(entreeDeRepriseDeControle(driver.actor, rt));
           if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
         } else j.push(ligneDeTexte(t('tf.sansConducteur')));
         entry = rollVehicleProblem(96);

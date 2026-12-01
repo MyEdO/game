@@ -4,6 +4,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
+import { emptyNarratif } from './monde/campaignNarratif';
 import type { WorldMap } from './worldMap';
 import { applyEffects, jouerFlowEntier, runFlow } from './combatEffects';
 import {
@@ -46,14 +47,14 @@ import { PORT_A_CHANTIER } from '../data/navalPorts.testkit';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import { faitsDe, nomDeSource } from '../engine/faits';
 import { findSeaHazard } from '../engine/seaPerils';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
 import { rule, setRule, resetRule } from '../engine/policy';
 import { checkBattleOver } from './combatFlow';
 import { humanizeFlow } from './codex/humanize';
-import { currentPort, devisDAchatEnPort, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
+import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
 import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import type { QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
@@ -473,7 +474,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: FRAIS } }, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 2, vivre: { id: 'tonneau-d-eau-douce' } }, catalogueDuProcessus()).success).toBe(false);
     expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2, vivre: { id: 'ration' } }, catalogueDuProcessus()).success).toBe(false);
-    expect(gameOpSchema.safeParse({ op: 'provisions', rations: 2 }).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', rations: 2 }, get().catalogue).success).toBe(false);
     for (const id of ['diligence', 'navire-inconnu']) {
       const r = parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id } }, catalogueDuProcessus());
       expect(r.error?.issues).toEqual([expect.objectContaining({
@@ -495,12 +496,12 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
     const sansRations = parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', vivre: { id: FRAIS } }, catalogueDuProcessus());
     expect(sansRations.success).toBe(false);
     expect(sansRations.error!.issues.map((i) => i.message).join(' ')).toContain('« provisions »');
-    expect(adjustVesselSchema.safeParse({ type: 'adjustVessel', provisions: 3 }).success).toBe(false);
+    expect(parserSousCatalogue(adjustVesselSchema, { type: 'adjustVessel', provisions: 3 }, get().catalogue).success).toBe(false);
     expect(parserSousCatalogue(setVesselSchema, { type: 'setVessel', navire: { id: 'cogue' }, vivre: { id: BISCUITS } }, catalogueDuProcessus()).success).toBe(false);
   });
 
   it('une op `provisions` hors de sa forme est refusée au parse, et `jours` sans `vivre` nomme le champ manquant', () => {
-    const sansVivre = gameOpSchema.safeParse({ op: 'provisions', jours: 3 });
+    const sansVivre = parserSousCatalogue(gameOpSchema, { op: 'provisions', jours: 3 }, get().catalogue);
     expect(sansVivre.success).toBe(false);
     expect(sansVivre.error!.issues.map((i) => i.message).join(' ')).toContain('« vivre »');
     expect(parserSousCatalogue(gameOpSchema, { op: 'provisions', gateesPct: 50, vivre: { id: BISCUITS } }, catalogueDuProcessus()).success).toBe(false);
@@ -910,12 +911,19 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
   });
 
   it('`money.groupe` débite puis crédite la bourse du GROUPE, et le journal dit le mouvement', () => {
+    const heros = get().party.map((h) => h.id);
+    const mouvements = () => faitsDe(get().journal).flatMap((f) =>
+      f.genre === 'argent' ? [{ cible: f.cible, valeur: f.valeur }] : []);
     finance(10);
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: -480 }, groupe: true }])]);
     expect(enSous()).toBe(10 * 240 - 480);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.bourseDuGroupe', { sens: '−', montant: '2 CO' }));
+    expect(mouvements()).toEqual([{ cible: heros[0], valeur: -480 }]);
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: 240 }, groupe: true }])]);
     expect(enSous()).toBe(9 * 240);
+    expect(mouvements()).toEqual([
+      { cible: heros[0], valeur: -480 },
+      ...heros.map((cible) => ({ cible, valeur: 80 })),
+    ]);
   });
 
   it('`money.groupe` est inerte dans `applyOps` (la bourse du groupe se résout à la feuille d’Effet)', () => {
@@ -1623,6 +1631,68 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
       provisions: { [PRESERVEE]: 15, [BISCUITS]: 3 },
       eau: avant.eau! + 2 * 145,
       bourse: avant.bourse - (3 * RATION_BISCUITS + 5 * RATION_PRESERVEE + 2 * TONNEAU),
+    });
+  });
+
+  it.each([
+    ['ostland', 2],
+    ['nordland', 1],
+  ] as const)('avitaille à Erengrad avec une mauvaise récolte en %s', (region, facteur) => {
+    aQuai('bonne-peche');
+    const scenes = deuxPorts.places.map(({ scene }) => emptyScene(scene.id, 2, 2));
+    set({
+      campaignDoc: {
+        scenes, regions: { nordland: ['Nordland', [scenes[0].id]], ostland: ['Ostland', [scenes[1].id]] },
+        startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: null, worldMap: deuxPorts,
+      },
+      modificateursDuMarcheDIntermede: [{ source: 'mauvaise-recolte', region, prixDesAlimentsPct: 100 }],
+    });
+    const quantites = commande({ [FRAIS]: 4, [PRESERVEE]: 1, [BISCUITS]: 2 });
+    const devis = devisDAvitaillement(get(), quantites, 1);
+    const total = (4 * 3 + RATION_PRESERVEE + 2 * RATION_BISCUITS) * facteur + TONNEAU;
+    expect(devis.refus).toBeNull();
+    expect(toBrass(devis.tonneau)).toBe(TONNEAU);
+    expect(toBrass(devis.total)).toBe(total);
+    expect(devis.vivres.find((v) => v.id === FRAIS)?.prix).toEqual(fromBrass(3 * facteur));
+    expect(devis.vivres.find((v) => v.id === PRESERVEE)?.prix).toEqual(fromBrass(RATION_PRESERVEE * facteur));
+
+    const avant = cale();
+    get().avitaillerLeNavire(quantites, 1);
+    expect(cale()).toEqual({
+      provisions: { [PRESERVEE]: 11, [FRAIS]: 4, [BISCUITS]: 2 },
+      eau: avant.eau! + 145,
+      bourse: avant.bourse - total,
+    });
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('port.avitaille', { rations: 7, tonneaux: 1, cost: formatMoney(devis.total) }));
+  });
+
+  it('à quai en région inconnue les vivres payants sont refusés, les vivres gratuits et l’eau restent accessibles', () => {
+    aQuai(null);
+    set({ campaignDoc: null, journal: [], modificateursDuMarcheDIntermede: [
+      { source: 'mauvaise-recolte', region: 'ostland', prixDesAlimentsPct: 100 },
+    ] });
+    const avant = cale();
+    const raison = t('if.prixDesAlimentsRegionInconnue');
+    const achat = commande({ [PRESERVEE]: 1 });
+    expect(devisDAvitaillement({ ...get(), lieu: null }, achat, 0).refus).toBe(t('port.pasAQuai'));
+    expect(devisDAvitaillement(get(), achat, -1).refus).toBe(t('port.avitaillementVide'));
+    expect(devisDAvitaillement(get(), commande({ [FRAIS]: 1 }), 0).refus)
+      .toBe(t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }));
+    expect(devisDAvitaillement(get(), achat, 0).refus).toBe(raison);
+    get().avitaillerLeNavire(achat, 0);
+    expect(cale()).toEqual(avant);
+    expect(get().journal.map((e) => texteDe(e))).toEqual([raison]);
+
+    expect(devisDAvitaillement(get(), commande({}), 1).refus).toBeNull();
+    get().avitaillerLeNavire(commande({}), 1);
+    expect(cale()).toEqual({ ...avant, eau: avant.eau! + 145, bourse: avant.bourse - TONNEAU });
+
+    set({ vessel: { ...get().vessel!, rationsDEscale: 0 } });
+    const gratuits = commande({ [FRAIS]: 2 });
+    expect(devisDAvitaillement(get(), gratuits, 0)).toMatchObject({ total: fromBrass(0), refus: null });
+    get().avitaillerLeNavire(gratuits, 0);
+    expect(cale()).toEqual({
+      provisions: { [PRESERVEE]: 10, [FRAIS]: 2 }, eau: avant.eau! + 145, bourse: avant.bourse - TONNEAU,
     });
   });
 

@@ -5,6 +5,7 @@ import { seedBattleRng } from './battleRng';
 import { bestForcedRoll, evaluateTest } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -46,8 +47,8 @@ function setupAttack() {
       attackerId: 'A', targetId: 'B', location: null,
       result: {
         hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
-        defenderDefeated: false, log: 'raté',
-        attackerDetail: { label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
+        defenderDefeated: false, issue: TOUCHE_DE_TEST,
+        attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 88, success: false, sl: -4 },
       } as never,
     },
   });
@@ -84,9 +85,9 @@ describe('défense — même dé par défaut, plancher opposé conservé (LDB 17
         location: null, atk, mode: 'esquive',
         def: { roll: 95, target: 50, success: false, sl: -4, isDouble: false },
         result: {
-          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
-          attackerDetail: { label: 'Corps à corps', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
-          defenderDetail: { label: 'Esquive', base: 50, modifier: 0, target: 50, roll: 95, success: false, sl: -4 },
+          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
+          attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
+          defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 50, modifier: 0, target: 50, roll: 95, success: false, sl: -4 },
         },
         suite: { mode: 'machine', coup: {} },
       } as never,

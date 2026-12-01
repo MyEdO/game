@@ -99,7 +99,7 @@ const BASELINES: Record<string, number> = {
   'src/noyau/monde/ai.ts': 6, // dont #411 : recover/retreat par-nom en-flammes (l.526) + empetre (l.682,1098)
   'src/noyau/combatManeuvers.ts': 1, // #402 : hasTraitKey(mort-vivant) littéral → capabilities.undead (Trait), reste isBestial (défense)
   // #411 (2026-07-13) — stock révélé par l'extension aux littéraux, GELÉ, à résorber (doctrine #295)
-  'src/engine/rest.ts': 8, // #413 : gate repos (l.13), soin d'Empoisonné à 0 (LDB 16 l.74) + fatigue/veille extenue+a-terre ; le réveil passe par `reprendreConnaissance` (#2915)
+  'src/engine/rest.ts': 7, // #413 : gate repos (l.13), soin d'Empoisonné à 0 (LDB 16 l.74) + fatigue/veille extenue ; le réveil passe par `reprendreConnaissance` (#2915)
   'src/engine/combat.ts': 1, // isHelplessTarget — hasCondition(c, 'inconscient') (l.651)
   // TABLE de références Codex (#1078) : `determination: { category: 'characteristics', id: 'determination' }`
   // matche la signature textuelle `id: 'determination` de TRAIT_TALENT_RX. Ce n'est PAS une réaction
@@ -112,7 +112,7 @@ const BASELINES: Record<string, number> = {
   'src/noyau/travelFlow.ts': 1, // instrumentation voyage — stacks(h, 'extenue') (l.687)
   'src/noyau/travelPostes.ts': 1, // retrait d'Exténué lors de la Rencontre « Voyage tranquille »
   // #3059 — stock révélé par le retrait du helper local `condStacks`, qui échappait au scan, GELÉ
-  'src/engine/healing.ts': 3, // stacks(_, 'hemorragique') ×2 (besoinDuMode, applyStopBleed) + stacks(_, 'munition-logee') (lodgedAmmoCount)
+  'src/engine/healing.ts': 2, // stacks(_, 'hemorragique') (arretDHemorragie) + stacks(_, 'munition-logee') (lodgedAmmoCount)
 };
 
 /** Nombre de sites réactifs par-nom, par fichier relatif (uniquement les fichiers non-vides). */

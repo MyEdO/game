@@ -3,25 +3,27 @@ import { nommerChamps } from '../grammaire/meta';
  * Schéma de `activities.json` — catalogue UNIQUE des Activités (LDB 23, EDOC 8, MDG 15,
  * ADE II 8 Bataille de masse), miroir strict de `ActivityDef` (`src/engine/activities.ts`)
  * + `OutcomeBand`/`BattleOutcome`/`BattleCond`
- * (`.../activities.ts`). Inventaire réel (40 entrées, script node) : tous les champs déclarés
- * ci-dessous sont observés au moins une fois ; aucun champ de l'interface n'est ABSENT du JSON.
+ * (`.../activities.ts`) : aucun champ de l'interface n'est ABSENT du JSON.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import {
   blocageDeLivraison,
   difficultySchema,
+  effetDurableSchema,
   enumNomme,
   equipeSchema,
   formulaSchema,
   formuleSansTirageSchema,
+  favorLevelSchema,
   foyerDeRegleSchema,
   moneyPartialSchema,
   stakeFormSchema,
 } from '../grammaire/valeurs';
 import { conditionSchema, executeesDe, stageOutcomeSchema, testFixeSchema } from '../grammaire/mecanique';
 import { weatherIdSchema } from './weather';
-import { refOuSpec, refs } from '../grammaire/ref';
+import { recordDIds, refOuSpec, refs } from '../grammaire/ref';
+import type { SLTier } from '../../../engine/tests';
 
 type TestFixe = z.output<typeof testFixeSchema>;
 /** Un Test au choix d'une Activité, FIXE : sa Compétence OU sa Caractéristique (#1657 B3-3). */
@@ -84,7 +86,9 @@ const activityResolverSchema = z.enum([
   // Interlude — bespoke
   'ritualFocus', 'masterWeapon', 'identifyByResearch', 'memorizeDiscount', 'combatTraining',
   'punchausen', 'knowledgeResearch', 'reputation', 'wrathOfTheGods', 'dissensionScout',
-  'dissensionEmeute', 'contremaitre',
+  'dissensionEmeute', 'contremaitre', 'invention', 'dressageAnimal',
+  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
+  'passageDeNiveau', 'changementDeCarriere', 'commande', 'rachatDeFaveur',
   // Voyage (EDOC 8) · Mer (MDG)
   'forage', 'seaChart', 'opportunityTrade', 'crewTraining', 'shipMaintenance',
 ]);
@@ -101,10 +105,15 @@ export const sceneKindSchema = enumNomme({
 /** Issue du Test qui ouvre une bande (absente = toute issue). */
 export const outcomeOnSchema = enumNomme({ reussite: 'Succès', echec: 'Échec', maladresse: 'Maladresse' });
 
+/** Palier du jet qui ouvre une bande (`palierDuJet`, `engine/tests.ts`). */
+const palierDeBandeSchema = enumNomme({ minime: 'Minime', normal: 'Normal', impressionnant: 'Impressionnant', stupefiant: 'Stupéfiant' } satisfies Record<SLTier, string>);
+
 const outcomeBandSchema = nommerChamps(z.strictObject({
   on: outcomeOnSchema.optional(),
   minSL: z.number().optional(),
   maxSL: z.number().optional(),
+  palier: palierDeBandeSchema.optional(),
+  jet: z.number().int().min(1).max(100).optional(),
   ops: executeesDe().optional(),
   resolver: activityResolverSchema.optional(),
   payoutPct: z.number().optional(),
@@ -112,7 +121,7 @@ const outcomeBandSchema = nommerChamps(z.strictObject({
   battle: z.array(battleOutcomeSchema).optional(),
   when: battleCondSchema.optional(),
   chains: refs('sceneDeBataille').optional(),
-}), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
+}).refine((b) => b.palier === undefined || (b.minSL === undefined && b.maxSL === undefined), { path: ['palier'], message: 'Une bande d’issue se borne par son palier ou par ses DR minimum et maximum, jamais les deux.' }), { on: { label: "issue du Test" }, minSL: { label: "DR minimum" }, maxSL: { label: "DR maximum" }, palier: { label: "palier du jet" }, jet: { label: "résultat du d100" }, ops: { label: "opérations" }, resolver: { label: "résolveur" }, payoutPct: { label: "pourcentage de paiement" }, note: { label: "note" }, battle: { label: "bataille" }, when: { label: "condition" }, chains: { label: "enchaînements" } });
 
 const doc = document(
   'activities',
@@ -151,6 +160,29 @@ const doc = document(
     outcomes: z.array(outcomeBandSchema).optional(),
     where: z.array(z.string()).optional(),
     minInvest: moneyPartialSchema.optional(),
+    /** Activités que coûte cette Activité d'interlude ; absent : une. CRB 048 l.131 */
+    endeavours: z.number().int().min(0).optional(),
+    /** Carrières pour qui cette Activité compte comme les Revenus (gain et devoirs du rang). CRB 048 l.131 */
+    compteCommeRevenus: refs('career', { min: 1 }).optional(),
+    /** L'expert de l'Activité d'interlude (`Combatant.expertConnu`) : `trouve`, sa réussite le fait connaître et son Test
+     *  se passe quand il est connu ; `requis`, elle exige de le connaître ; `pourAvancee`, elle l'exige pour une Compétence
+     *  avancée. CRB 048 l.80, l.88-90, l.216 ; CRB 046 l.21 */
+    expert: enumNomme({ trouve: 'le fait connaître', requis: 'l’exige', pourAvancee: 'l’exige pour une Compétence avancée' }).optional(),
+    /** L'expert connu (`Combatant.expertConnu`) se consulte sans dépenser d'Activité. LDB 23 l.126 */
+    consultationLibre: z.literal(true).optional(),
+    /** L'effet durable (`effetDurable`, `ActiveEffect.effectId`) que le héros doit porter pour que l'Activité lui soit
+     *  offerte (`offertSousSonEffet`). CRB 047 l.89 */
+    sousLEffet: effetDurableSchema.optional(),
+    /** Faveur que le héros doit à l'expert à chaque réussite de cette Activité. CRB 048 l.92 */
+    faveurDue: favorLevelSchema.optional(),
+    /** Les inventions que l'Activité planifie, par Trapping produite : ses composants. CRB 048 l.161-165 */
+    recettes: recordDIds('trapping', refs('trapping', { min: 2 })).optional(),
+    /** Difficulté imposée de l'Artisanat qui construit une invention planifiée. CRB 048 l.169 */
+    difficulteDeConstruction: difficultySchema.optional(),
+    /** Matériaux de la Construction par l'Artisanat, en multiple du prix cumulé des composants. CRB 048 l.169 */
+    materiauxDeConstruction: z.number().int().min(1).optional(),
+    /** Prix de la Construction par la Commission, en multiple du prix cumulé des composants. CRB 048 l.170 */
+    commandeDeConstruction: z.number().int().min(1).optional(),
     stageOutcome: stageOutcomeSchema.optional(),
     unavailableIfExtenue: z.boolean().optional(),
     // ── Bataille de masse (ADE II 8) ──
@@ -168,6 +200,8 @@ const doc = document(
     }), { gap: { label: "écart" }, roundTo: { label: "arrondi" } }).optional(),
     sceneKind: sceneKindSchema.optional(),
     rounds: z.number().optional(),
+    /** Lustria 84 l.44 */
+    jours: z.number().int().min(1).optional(),
     hold: nommerChamps(z.strictObject({
       breakpoint: z.number(),
       maxRounds: z.number(),
@@ -230,6 +264,16 @@ const doc = document(
       hint: 'Pourcentages roulés après le Test ; une condition d’exemption peut en dispenser l’acteur',
     },
     minInvest: { label: 'Mise minimale', hint: 'Montant minimal engagé (dépôt bancaire…)' },
+    endeavours: { label: 'Coût en Activités', hint: 'Activités d’interlude que coûte cette Activité ; absent, une' },
+    compteCommeRevenus: { label: 'Compte comme les Revenus', hint: 'Carrières pour qui cette Activité vaut les Revenus' },
+    expert: { label: 'Expert', hint: 'Ce que l’Activité fait de l’expert que le héros connaît' },
+    consultationLibre: { label: 'Consultation libre', hint: 'L’expert connu se consulte sans dépenser d’Activité' },
+    sousLEffet: { label: 'Sous l’effet durable', hint: 'Offerte au seul héros qui porte cet effet durable' },
+    faveurDue: { label: 'Faveur due à l’expert', hint: 'Faveur que le héros doit à l’expert à chaque réussite' },
+    recettes: { label: 'Recettes d’invention', hint: 'Par Trapping produite, ses composants' },
+    difficulteDeConstruction: { label: 'Difficulté de la Construction', hint: 'Difficulté imposée de l’Artisanat qui construit une invention planifiée' },
+    materiauxDeConstruction: { label: 'Matériaux de la Construction', hint: 'Multiple du prix cumulé des composants, payé par l’Artisanat' },
+    commandeDeConstruction: { label: 'Commission de la Construction', hint: 'Multiple du prix cumulé des composants, payé à la Commission' },
     stageOutcome: { label: 'Issue par Étape', hint: 'Effet de portée Étape, pour les Activités de voyage' },
     unavailableIfExtenue: { label: 'Indisponible si Exténué' },
     assisted: { label: 'Test à soutien', hint: 'Les assistants capables ajoutent un bonus au meneur du Test' },
@@ -251,6 +295,7 @@ const doc = document(
       hint: 'Nature de la Scène de Round (test/combat/menace/tenue de position/rassemblement)',
     },
     rounds: { label: 'Durée en Rounds', hint: 'Durée indicative de la Scène' },
+    jours: { label: 'Durée en jours', hint: 'Les jours que l’Activité fait passer' },
     hold: {
       label: 'Tenue de position',
       hint: 'Seuil de rupture, Rounds max, bonus d’opposition cumulatif par Round tenu',

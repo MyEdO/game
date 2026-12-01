@@ -24,7 +24,7 @@ const INVITE = 1;
 const hero = (id: string): Combatant =>
   combattantDeTest({ id, label: id.toUpperCase(), kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [], movement: 4 });
 
-const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: id });
+const pris = (id: string): SeatOccupant => ({ kind: 'entite', entityId: { id: id } });
 const occupants = (sc: Scene) => Object.values(sc.seatAssignments ?? {}).flatMap((m) => Object.values(m));
 
 let banc: Banc;

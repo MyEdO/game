@@ -1,6 +1,6 @@
 // CLIQUET du ruleset `main` (node --test, sans réseau) : le corps est PUR, et les contextes de check
 // se lisent DANS `ci.yml` — jamais recopiés. Le corps POSÉ lit le `ci.yml` du TRONC ; les gardes de
-// forme des jobs (aucun check requis sautable, plafond par job) lisent l'arbre,
+// forme des jobs (chacun requis, condition de course, plafond par job) lisent l'arbre,
 // là où la forme se change. Lancé par `npm run test:ops`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -14,7 +14,7 @@ import {
   REQUETE_DE_FILE, corpsDuRuleset, ciALaRef, entreesDeFile, executer, refDe, refusDeFile, refusDeFileOccupee, refusDeRefLocale, refusGh,
 } from './ruleset-main.mjs'
 import {
-  JOB_DE_BRANCHE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
+  JOB_DE_BRANCHE, SI_DE_COURSE, TIMEOUT_JOB_MINUTES, courseDuJob, blocsDeJobs, contextesDuJob, contextesRequis, jobsCi, jobsRequis, matriceDe,
 } from '../gates/gatesDeCi.mjs'
 import { declencheursDe, stepsDu } from '../gates/workflowsDuDepot.mjs'
 import { gabaritDeDepot } from '../guards/lib/depotGabarit.mjs'
@@ -187,10 +187,10 @@ test('un job NEUF devient un check requis sans qu’on touche au script', () => 
   assert.deepEqual(contextesRequis({ fichier }), ['verif', 'securite'])
 })
 
-test('un job à `if:` ou `needs:` de niveau JOB n’est PAS un contexte requis : sauté, il rapporte « Success »', () => {
+test('un job à `needs:`, ou à `if:` de niveau JOB autre qu’une condition de course, n’est PAS un contexte requis : sauté, il rapporte « Success »', () => {
   const texte =
     'on:\n  push:\n  merge_group:\njobs:\n' +
-    '  docs:\n    runs-on: x\n    steps:\n      - if: ${{ always() }}\n        run: y\n' +
+    `  docs:\n    if: ${SI_DE_COURSE.file}\n    runs-on: x\n    steps:\n      - if: \${{ always() }}\n        run: y\n` +
     '  types:\n    runs-on: x\n  suite:\n    runs-on: x\n  migrations:\n    runs-on: x\n' +
     "  fermetures:\n    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}\n    needs: [docs, types, suite, migrations]\n    runs-on: x\n" +
     '  seul-si:\n    if: always()\n    runs-on: x\n  seul-needs:\n    needs: docs\n    runs-on: x\n'
@@ -204,39 +204,54 @@ test('un ci.yml sans bloc `jobs:` LÈVE au lieu de rendre une règle vide', () =
 
 // ── Forme des jobs de `ci.yml` ───────────────────────────────────────────────────────────────────
 // « A job that is skipped will report its status as "Success". It will not prevent a pull request
-// from merging, even if it is a required check. » (docs GitHub, control-jobs-with-conditions.md:42) ;
-// « A job depends on a failed job | The dependent job is skipped and may not block merging »
-// (troubleshooting-required-status-checks.md:78).
+// from merging, even if it is a required check. » (docs GitHub, control-jobs-with-conditions.md:42).
+// Chaque job de l'arbre est requis (premier test de ce fichier) : aucun `needs:`, aucun `if:` de niveau job
+// hors des conditions de course.
 
 const JOBS = blocsDeJobs({ cwd: RACINE })
 
-test('aucun job de `ci.yml` n’est sautable : ni `if:` ni `needs:` de niveau job', () => {
-  const sautables = JOBS
-    .flatMap((b) => ['if', 'needs'].filter((c) => c in b.cles).map((c) => `${b.job} porte \`${c}: ${b.cles[c]}\``))
-  assert.deepEqual(sautables, [], 'un check requis SAUTÉ rend « Success » et laisse entrer un rouge')
-})
-
-// #3412 : un job saute ses gates hors de sa course parce que son checkout et son prologue y sont sautés.
-// Une condition fausse sur l'un d'eux rend des checks requis VERTS VIDES, sur la file ou sur la branche.
-const ecartsDeCourse = (jobs) => jobs.flatMap(({ job, texte }) => {
-  const attendue = SI_DE_COURSE[job === JOB_DE_BRANCHE ? 'branche' : 'file']
+// #3412, #5041 : un job est sauté hors de sa course par l'`if:` de niveau job de `SI_DE_COURSE`. Une condition
+// fausse rend des checks requis VERTS SANS JEU, sur la file ou sur la branche ; une condition d'événement sur
+// le checkout ou le prologue d'un job joué fait de même pour ses gates.
+// Un job matrice sauté au niveau job ne déplie pas sa matrice : ses checks requis, nommés par partie, manquent.
+const ecartsDeCourse = (jobs) => jobs.flatMap((bloc) => {
+  const { job, cles, texte } = bloc
+  const attendue = SI_DE_COURSE[courseDuJob(job)]
   const [checkout, prologue] = stepsDu(texte)
-  return [['checkout', checkout], ['prologue', prologue]]
-    .filter(([, step]) => step?.si !== attendue)
-    .map(([nom, step]) => `${job} / ${nom} : \`if: ${step?.si ?? '(absent)'}\``)
+  return [
+    ...((cles.if ?? null) === attendue ? [] : [`${job} : \`if: ${cles.if ?? '(absent)'}\``]),
+    ...(matriceDe(bloc) && 'if' in cles ? [`${job} : job matrice à \`if:\` de niveau job`] : []),
+    ...[['checkout', checkout], ['prologue', prologue]]
+      .filter(([, step]) => !step || step.si !== null)
+      .map(([nom, step]) => `${job} / ${nom} : ${step ? `\`if: ${step.si}\`` : 'absent'}`),
+  ]
 })
 
-test('le checkout et le prologue de chaque job de `ci.yml` portent EXACTEMENT la condition de sa course (`SI_DE_COURSE`)', () => {
+test('chaque job de `ci.yml` porte au niveau JOB EXACTEMENT la condition de sa course (`SI_DE_COURSE`), son checkout et son prologue aucune', () => {
   assert.ok(JOBS.some((b) => b.job === JOB_DE_BRANCHE), `le job de branche « ${JOB_DE_BRANCHE} » est absent de ci.yml`)
   assert.deepEqual(ecartsDeCourse(JOBS), [])
 })
 
-test('une course INVERSÉE sur un job de file, ou une condition absente, est un écart nommé', () => {
+test('une course INVERSÉE sur un job de file, une condition absente, ou une course restreinte sur un job des deux courses, est un écart nommé', () => {
   const texte = readFileSync(join(RACINE, '.github/workflows/ci.yml'), 'utf8')
-  const inverse = texte.replace(/(\n {2}docs:\n[\s\S]*?)merge_group/, '$1push')
-  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte: inverse })), [`docs / checkout : \`if: ${SI_DE_COURSE.branche}\``])
-  const sans = texte.replace(`      - id: prologue\n        if: ${SI_DE_COURSE.branche}\n`, '      - id: prologue\n')
-  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte: sans })), [`${JOB_DE_BRANCHE} / prologue : \`if: (absent)\``])
+  const variante = (motif, remplacement) => {
+    const rendu = texte.replace(motif, remplacement)
+    assert.notEqual(rendu, texte, `fixture sans effet : ${motif}`)
+    return ecartsDeCourse(blocsDeJobs({ texte: rendu }))
+  }
+  assert.deepEqual(variante(/(\n {2}docs:\n[\s\S]*?)merge_group/, '$1push'), [`docs : \`if: ${SI_DE_COURSE.branche}\``])
+  assert.deepEqual(variante(`\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n    if: ${SI_DE_COURSE.branche}\n`, `\n  ${JOB_DE_BRANCHE}:\n    runs-on: ubuntu-latest\n`),
+    [`${JOB_DE_BRANCHE} : \`if: (absent)\``])
+  assert.deepEqual(variante('\n  suite:\n', `\n  suite:\n    if: ${SI_DE_COURSE.file}\n`),
+    [`suite : \`if: ${SI_DE_COURSE.file}\``, 'suite : job matrice à `if:` de niveau job'])
+  assert.deepEqual(variante(/(\n {2}suite:\n[\s\S]*?) {6}- uses: actions\/checkout@v4\n/, `$1      - if: ${SI_DE_COURSE.file}\n        uses: actions/checkout@v4\n`),
+    [`suite / checkout : \`if: ${SI_DE_COURSE.file}\``])
+})
+
+test('un job matrice de la course de FILE à `if:` de niveau job est un écart nommé', () => {
+  const texte = `on:\n  merge_group:\njobs:\n  lot:\n    runs-on: x\n    if: ${SI_DE_COURSE.file}\n${MATRICE}    steps:\n` +
+    '      - uses: actions/checkout@v4\n      - id: prologue\n        uses: ./.github/actions/prologue\n'
+  assert.deepEqual(ecartsDeCourse(blocsDeJobs({ texte })), ['lot : job matrice à `if:` de niveau job'])
 })
 
 test(`chaque job de ci.yml porte \`timeout-minutes: ${TIMEOUT_JOB_MINUTES}\` au niveau JOB`, () => {

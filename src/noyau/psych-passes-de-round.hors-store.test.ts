@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych, openRoundEndCascade } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -25,6 +25,8 @@ import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * Passes de Round de la psychologie de combat, héros (rangée surfacée) ET IA (jet sans pilote), par le
@@ -215,7 +217,7 @@ describe('Jet sans pilote de la passe (design B1b, D1 et D5)', () => {
     const { H: [h], E: [e] } = setup();
     lu(h).causesTerreur = 2;
     lu(e).causesTerreur = 2;
-    banc.setState({ pendingFateSave: { heroId: h, source: 'slow' } });
+    banc.setState({ pendingFateSave: { heroId: h, source: 'slow', cause: { genre: 'agonie' } } });
     openRoundStartPsych(g, banc.setState);
     expect(psy(e, 'peur').map((p) => p.sourceId)).toEqual([h]);
     expect(g().pendingCascade).toBeFalsy();
@@ -327,7 +329,7 @@ describe('Objet porté en combat : présence et re-test de la Haine (#3045)', ()
 
   it('le Round reconnaît l’arme tenue, ignore le set inactif et maintient la Haine tant que l’arme reste visible', () => {
     const { H: [h], E: [e] } = setup();
-    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groups: [groupe] });
+    const sceau = objetDeCampagne({ id: 'lame-assermentee', label: 'Lame assermentée', groups: [groupe] }, CAT);
     const narratif = { ...emptyNarratif(), objets: [sceau] };
     const porteur = lu(e);
     const arme = itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!;
@@ -388,7 +390,7 @@ describe('Effrayé par un objet : nom conservé au Test de fin du Round (#3045)'
         categorie: 'trapping',
         subType: { id: 'vetements-et-accessoires' },
         groups: [groupe],
-      });
+      }, CAT);
       const narratif = { ...emptyNarratif(), objets: [sceau] };
       const objet = { ...itemFromTrappingById(sceau.id, idsDeTest, objetDuNarratif(narratif))!, equipped: true };
       lu(e).items = [objet];

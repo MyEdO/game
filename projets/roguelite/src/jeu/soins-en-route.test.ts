@@ -11,7 +11,7 @@ import {
   soignerEnRoute,
   PROFILS,
   SOIN_EN_ROUTE,
-  type Etat,
+  type PartieDuRoguelite,
   type Heros,
   type Salle,
 } from './index';
@@ -20,7 +20,7 @@ import { blessures, enRoute, recit } from './salles.testkit';
 beforeAll(() => poserLesReglesDuRoguelite());
 
 const MEDECIN = PROFILS.find((p) => p.id === 'medecin')!;
-const du = (e: Etat, carriere: string, n = 0): Heros => herosDuGroupe(e).filter((h) => h.carriere === carriere)[n];
+const du = (e: PartieDuRoguelite, carriere: string, n = 0): Heros => herosDuGroupe(e).filter((h) => h.c.career === carriere)[n];
 const DEJA_SOIGNE = 'A déjà reçu son soin de Blessures (une fois par rencontre)';
 /** Une embuscade d'un snotling, une cache, puis une autre embuscade d'un snotling. */
 const ROUTE: Salle[] = [
@@ -55,26 +55,26 @@ describe('la Guérison entre deux salles', () => {
       soldat().c.wounds.current = 2;
       recit(soignerEnRoute(e, medecin().c.id, soldat().c.id));
       soldat().c.wounds.current = 2;
-      expect(refusDuPatient(medecin(), soldat())).toBe(DEJA_SOIGNE);
+      expect(refusDuPatient(medecin(), soldat(), e)).toBe(DEJA_SOIGNE);
       expect(soignerEnRoute(e, medecin().c.id, soldat().c.id)).toBe(DEJA_SOIGNE);
 
       expect(avancer(e)).toBeNull();
       recit(agirDansLaSalle(e, 'passer'));
-      expect(refusDuPatient(medecin(), soldat())).toBe(DEJA_SOIGNE);
+      expect(refusDuPatient(medecin(), soldat(), e)).toBe(DEJA_SOIGNE);
 
       expect(recit(avancer(e)!).combat?.issue, `graine ${graine}`).toBe('victoire');
       soldat().c.wounds.current = 2;
-      expect(refusDuPatient(medecin(), soldat())).toBeNull();
+      expect(refusDuPatient(medecin(), soldat(), e)).toBeNull();
       recit(soignerEnRoute(e, medecin().c.id, soldat().c.id));
       soldat().c.wounds.current = 2;
-      expect(refusDuPatient(medecin(), soldat())).toBe(DEJA_SOIGNE);
+      expect(refusDuPatient(medecin(), soldat(), e)).toBe(DEJA_SOIGNE);
     }
   }, 60_000);
 
   it('le noyau rend le soigneur, le patient et l’acte qu’il a joués', () => {
     const e = route(2, [MEDECIN.id]);
     du(e, 'soldat').c.wounds.current = 2;
-    const r = soignerUnCompagnon(du(e, 'medecin').c, du(e, 'soldat').c, 5);
+    const r = soignerUnCompagnon(e.session, du(e, 'medecin').c, du(e, 'soldat').c);
     expect('refus' in r ? r.refus : [r.soigneur, r.patient, r.acte]).toEqual([du(e, 'medecin').c.id, du(e, 'soldat').c.id, 'blessures']);
   });
 
@@ -92,7 +92,7 @@ describe('la Guérison entre deux salles', () => {
     const [soigneur, patient] = [du(e, 'medecin', 0), du(e, 'medecin', 1)];
     patient.c.wounds.current = 2;
     patient.c.skills.find((s) => s.id === HEAL_SKILL)!.advances += 40;
-    const refus = refusDuPatient(soigneur, patient);
+    const refus = refusDuPatient(soigneur, patient, e);
     expect(refus).toBe(`${patient.c.label} est meilleur·e en Guérison : à lui ou à elle de soigner.`);
     expect(soignerEnRoute(e, soigneur.c.id, patient.c.id)).toBe(refus);
     expect(du(e, 'medecin', 1).c.wounds.current).toBe(2);

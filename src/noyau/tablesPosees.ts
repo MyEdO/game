@@ -22,6 +22,7 @@ import type { SequenceScore, SequenceTieBreak, SequenceTieSide, SequencePotEffec
 import type { PerilInterruptHandler } from './authorPerils';
 import type { EtalGenerateur, CibleDEtal } from './etalLotFlow';
 import type * as activityWorldRolls from './activityWorldRolls';
+import type * as sites from './sites';
 import type * as authorPerils from './authorPerils';
 import type * as roundHooks from './combat/roundHooks';
 import type * as triggeredTest from './combat/triggeredTest';
@@ -34,6 +35,7 @@ import type * as corruptionFlow from './corruptionFlow';
 import type * as encounterPsychFlow from './encounterPsychFlow';
 import type * as innFlow from './innFlow';
 import type * as interludeFlow from './interludeFlow';
+import type * as instructionDeDestinee from './instructionDeDestinee';
 import type * as landMarketFlow from './landMarketFlow';
 import type * as merchantFlow from './merchantFlow';
 import type * as portFlow from './portFlow';
@@ -74,6 +76,7 @@ export interface EntreeDEtal {
  *  le lecteur du socle reste ouvert (`TablesDuJeu`), ce qu'une fixture de test nomme y entre. */
 export type GenreDEtape =
   | (typeof activityWorldRolls.GENRES_D_ETAPE)[number]
+  | (typeof sites.GENRES_D_ETAPE)[number]
   | (typeof authorPerils.GENRES_D_ETAPE)[number]
   | (typeof roundHooks.GENRES_D_ETAPE)[number]
   | (typeof triggeredTest.GENRES_D_ETAPE)[number]
@@ -85,6 +88,7 @@ export type GenreDEtape =
   | (typeof encounterPsychFlow.GENRES_D_ETAPE)[number]
   | (typeof innFlow.GENRES_D_ETAPE)[number]
   | (typeof interludeFlow.GENRES_D_ETAPE)[number]
+  | (typeof instructionDeDestinee.GENRES_D_ETAPE)[number]
   | (typeof landMarketFlow.GENRES_D_ETAPE)[number]
   | (typeof merchantFlow.GENRES_D_ETAPE)[number]
   | (typeof portFlow.GENRES_D_ETAPE)[number]

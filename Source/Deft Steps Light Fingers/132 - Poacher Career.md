@@ -58,9 +58,7 @@ Criminal, Fast Shot
 
 **Talents:** Briber, Dealmaker, Kingpin, Menacing **Trappings:** Riding Horse with Saddle and Tack
 
-<span id="page-140-0" data-folio="141"></span>VIII
-
-Poachers can be driven to their career through poverty and desperation, risking punishment to feed their family. Or they could see it as a test of their skill, the battle of wits between poacher and gamekeeper, just like the battle of wits with their quarry. This is not a decision taken lightly, every citizen of the Empire is warned to keep away from the wilds at night for fear of Ungor raiders, Giant Spiders, roving Razorgor and other threats.
+<span id="page-140-0" data-folio="141"></span>Poachers can be driven to their career through poverty and desperation, risking punishment to feed their family. Or they could see it as a test of their skill, the battle of wits between poacher and gamekeeper, just like the battle of wits with their quarry. This is not a decision taken lightly, every citizen of the Empire is warned to keep away from the wilds at night for fear of Ungor raiders, Giant Spiders, roving Razorgor and other threats.
 
 Poachers make a living by catching food from the estates of their betters. Small scale poaching is a common enough activity across the Empire, as it is not usually seen as proper theft among the peasantry. This does not mean that the consequences are not serious and landowners who wish to can bring terrible punishments upon poachers who are caught but it is hardly the sort of criminality that sees the miscreants condemned by their neighbours though.
 

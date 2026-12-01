@@ -74,6 +74,8 @@ export const TYPES = {
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  // CRB 046 l.9
+  god: { espace: 'gods.json', catalogue: 'dieux' },
   species: { espace: 'species.json', catalogue: 'espèces' },
   // LDB 05 l.214 : `species.json › refCareer` nomme sa colonne du Tableau des Classes et Carrières aléatoires.
   carrieresAleatoires: { espace: 'carrieres-aleatoires.json', catalogue: 'colonnes du Tableau des Classes et Carrières aléatoires' },
@@ -894,6 +896,20 @@ function objetDeRef<F extends z.ZodType, E extends Record<string, z.ZodType>>(
 function feuilleLocale(portee: PorteeLocale): z.ZodString {
   const feuille = z.string();
   FEUILLES_LOCALES.set(feuille, portee);
+  return feuille;
+}
+
+/** Les feuilles locales OUVERTES (`idDActeur`). */
+const FEUILLES_OUVERTES = new WeakSet<object>();
+
+/** `noeud` est une feuille locale OUVERTE (`idDActeur`) : un id absent de la collection de sa portée y est admis. */
+export const estFeuilleOuverte = (noeud: unknown): boolean => typeof noeud === 'object' && noeud !== null && FEUILLES_OUVERTES.has(noeud);
+
+/** L'id nu d'un ACTEUR : une entrée de la portée `portee`, que l'objet qui l'ouvre rend parmi ses sites
+ *  (`sitesDeLaPortee`), ou un acteur hors du document, un héros du groupe, admis sans refus. #5403 */
+export function idDActeur(portee: PorteeLocale): z.ZodString {
+  const feuille = feuilleLocale(portee);
+  FEUILLES_OUVERTES.add(feuille);
   return feuille;
 }
 

@@ -151,10 +151,8 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import { fateSaveOrDie, type FateSaveSource } from '../engine/fortune';
+import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
-import { traceLineOf, testTraceLabel } from '../engine/traceLine';
-import { libelleDeTest, libelleDuTestNomme } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -175,7 +173,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
-import { backstabWeapon, issueAuJet, coupAApplique, sommeDesModificateursDR } from '../engine/combat';
+import { backstabWeapon, coupAuJet, coupAApplique, sommeDesModificateursDR } from '../engine/combat';
 import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
@@ -644,8 +642,8 @@ function sortirDuDesengagement(get: Get, set: Set, suite: Parameters<typeof sort
   maybeRunEnemyTurn(get, set);
 }
 
-/** Lignes de dé (`traceLineOf`) des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne
- *  les a montrés, le journal est leur seule surface. */
+/** Entrées des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne les a montrés, le journal est
+ *  leur seule surface. */
 function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jets: { dos: boolean; touche: boolean }): void {
   const pd = get().pendingDisengage;
   if (!pd) return;
@@ -653,8 +651,17 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   const slot = jets.touche ? fleeTouche(pd) : undefined;
   const jet = slot?.jet;
   journaliser(get, set, [
-    ...(d ? [ligneDeTexte(traceLineOf({ who: nomDe(foe), label: libelleDeTest('dans-le-dos'), roll: d.roll, target: d.target, sl: d.sl, success: d.success }))] : []),
-    ...(slot && jet?.target != null ? [ligneDeTexte(traceLineOf({ who: nomDe(mover), label: testTraceLabel(libelleDuTestNomme(slot.test), slot.test.difficulty), roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success }))] : []),
+    ...(d ? [{
+      sorte: 'jet' as const,
+      camp: { nom: nomDe(foe), sujet: { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, roll: d.roll, cible: d.target, dr: d.sl },
+      reussi: d.success,
+      contexte: { id: 'dansLeDos' as const },
+    }] : []),
+    ...(slot && jet?.target != null ? [{
+      sorte: 'jet' as const,
+      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      reussi: jet.success,
+    }] : []),
   ], 'information', { actorId: mover.id });
 }
 
@@ -1516,7 +1523,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // ── Action Viser (LDB table des Difficultés, 14 - _GoBack.md l.90 : +20 au prochain tir, sans jet) ──
+    // ── Action Viser (LDB table des Difficultés, 14 - Critiques et Maladresses.md l.90 : +20 au prochain tir, sans jet) ──
     prendreLaVisee: () => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
@@ -1723,7 +1730,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const livingParty = party.filter((h) => !h.dead && !h.outOfRencontre);
       // Les cases des membres de la rencontre ne reçoivent aucun héros (`formationDeCombat`).
       const prises = new Set((enc.members ?? []).flatMap((m) => {
-        const ent = scene.entities.find((e) => e.id === m.entityId);
+        const ent = scene.entities.find((e) => e.id === m.entityId.id);
         return ent?.pos ? [tileKey(ent.pos.x, ent.pos.y, ent.z ?? 0)] : [];
       }));
       const formation = formationDeCombat(scene, partyPos, livingParty.length, prises);
@@ -1762,7 +1769,7 @@ export function createCombatSlice(get: Get, set: Set) {
       // pas de figurant dupliqué, et réconciliation post-combat directe (finalizeBattle).
       const byEntity = new Map(scene.entities.map((e) => [e.id, e]));
       const roster = (enc.members ?? [])
-        .map((m) => ({ m, ent: byEntity.get(m.entityId) }))
+        .map((m) => ({ m, ent: byEntity.get(m.entityId.id) }))
         .filter((r): r is { m: typeof r.m; ent: SceneEntity } => !!r.ent);
       // La fiche du membre (`ficheExigeeDuPnjDeScene`) entre en rencontre comme un héros (`entreeEnRencontre`). #2333
       const enemies = roster.map(({ ent }) => entreeEnRencontre(ficheExigeeDuPnjDeScene(get(), ent), sortieALEntree));
@@ -2194,7 +2201,7 @@ export function createCombatSlice(get: Get, set: Set) {
       const sd = byId('skill', skillId);
       // Le plafond est une DONNÉE PAR COMPÉTENCE (`SkillData.combatAdvantage.cap`, appliquée par
       // `skillAdvantageCap`) : Intuition relève de l'Initiative mais plafonne au Bonus d'Intelligence
-      // (LDB 09 l.305+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
+      // (LDB 09 l.304+308). L'enjeu nomme donc CETTE Caractéristique — id en donnée, label à l'affichage.
       const capChar = sd?.combatAdvantage ? CHAR_LABELS[sd.combatAdvantage.cap] : '';
       set({ battle: { ...battle, action: null } });
       // COUTURE UNIQUE (`openSkillTest`) : l'observateur reste l'acteur imposé (`actorId`), et son
@@ -2232,7 +2239,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         for (const o of vivants) lier(hero, o);
       }
       hero.fate = (hero.fate ?? 0) - 1;
-      const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
+      const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2248,9 +2255,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         hero.fate = (hero.fate ?? 0) - 1;
         hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
         hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
-      } else fateSaveOrDie(hero); // LDB 17 l.31 ; LDB 18 l.34
+      } else if (!sauverParLeDestin(hero)) return; // LDB 17 l.31 ; LDB 18 l.34
       if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
-      const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
+      const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2262,7 +2269,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (hero) {
-        hero.dead = true;
+        constaterDeces(hero, p.cause);
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2395,7 +2402,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const attaquant = pa ? inBattleId(battle, pa.attackerId) : undefined;
         if (!battle || !pa || !pa.forcee || !pa.result || !cible || !attaquant) return;
         const victime = victimeDuCoup(battle, cible, pa);
-        if (!issueAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), attackWeaponOf(objetDuNarratif(get().campaignNarratif), get().scene, battle, attaquant, cible, pa), attaquant).compte.relance) return;
+        if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), attackWeaponOf(objetDuNarratif(get().campaignNarratif), get().scene, battle, attaquant, cible, pa), attaquant).compte.relance) return;
         set({ pendingAttack: { ...pa, result: { ...pa.result, critLocation: loc } } });
       },
     },
@@ -3094,9 +3101,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingWard: null });
       if (!attacker || !target) return;
       const ok = lance.success;
-      const log = [...battle.log, ev('information', ligneDeTexte(ok
-        ? t('cs.shameOvercome', { name: nomDe(attacker), roll: lance.roll, target: String(lance.target ?? '?'), foe: nomDe(target) })
-        : t('cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
+      const log = [...battle.log, ev('information', ligneDeTexte(t(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
       set({ battle: { ...get().battle!, log } });
       // Succès : relance la déclaration d'attaque (le gate est franchi pour CE clic via `wardCleared`).
       if (ok) get().cliquerLeCombattant(pw.targetId, { confirm: true, wardCleared: true, intentionId: pw.intentionId });
@@ -3559,10 +3564,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const caster = actorIn(get(), pd.casterId);
       set({ pendingDispel: null });
       if (!caster) return;
-      const res = garanti(pd.result, pd.casterId, 'jet de Dissipation');
-      const { sl: ownSl, step } = progresDeDissipation(pd, caster);
+      const { step } = progresDeDissipation(pd, caster);
       const { total, done } = garanti(step, pd.spellId, 'jet de Dissipation');
-      const logLines: EntreeDuJournal[] = [ligneDeTexte(t('cs.dispelRoll', { name: nomDe(caster), spell: pd.label, roll: res.roll, target: res.target, sl: `${ownSl >= 0 ? '+' : ''}${ownSl}`, total, ni: pd.ni }))];
+      const logLines: EntreeDuJournal[] = [];
       if (done) {
         // Réussite (DR cumulé ≥ NI, LDB 46 l.160) : retire les effets du sort de tous ses porteurs.
         // Dissipation COMMUNE combat/hors-combat (couture D, #461) : le porteur du sort peut être
@@ -3578,6 +3582,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
         logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
       } else {
         caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
+        logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));
       }
       finishPlayerAction(get, set, logLines, 'sort'); // Action consommée (catégorie magie au journal)
     },

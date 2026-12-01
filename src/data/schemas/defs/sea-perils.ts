@@ -51,7 +51,7 @@ const seaHazardDef = nommerChamps(z.strictObject({
   source: { label: 'Source' },
 });
 
-/** `SeaPerilsData['detroits']` (`src/data/index.ts`). */
+/** MDG 13 l.503-511 */
 const straitDef = nommerChamps(z.strictObject({
   id: z.string(),
   label: z.string(),

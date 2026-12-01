@@ -22,7 +22,7 @@ import type { CastResult, MissileResult } from '../engine/magic';
 import { desEnSuite } from '../engine/dice.testkit';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -144,7 +144,7 @@ describe('L13 — gates & redirections', () => {
     priest.armour.corps = 0;
     priest.wounds = blessuresDeBase(12, 12, priest);
     const heroBefore = hero.wounds.current;
-    const res = { hit: true, damage: 10, woundsLost: 7, location: 'corps', critical: false, log: 'touche.' } as unknown as AttackResult;
+    const res = { hit: true, damage: 10, woundsLost: 7, location: 'corps', critical: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
     applyAttackResult(banc.getState, banc.setState, E, hero, weapon, res);
     expect(hero.wounds.current).toBe(heroBefore); // la cible reste indemne (dégâts renvoyés au Martyr)
@@ -163,7 +163,7 @@ describe('L13 — gates & redirections', () => {
     const e2Before = E2.wounds.current;
     const res: CastResult & Partial<MissileResult> = {
       cast: true, roll: 30, target: 70, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('lance Attaques en chaîne'),
-      hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false,
+      hit: true, woundsLost: 5, damage: 10, location: 'corps', defenderDefeated: false, issue: { ...TOUCHE_DE_TEST, sort: { id: 'attaques-en-chaine' } },
     };
     applyCast(banc.getState, banc.setState, hero, [E1], findSpellById('attaques-en-chaine')!, res, true);
     const log = banc.getState().battle!.log.map((e) => texteDe(e.entree)).join('\n');

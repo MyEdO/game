@@ -20,7 +20,7 @@ export const scenario: TestScenario = {
     'cale, plates-formes de proue et de poupe, passerelle et toits du rouf parcourus à pied et par leurs échelles ; ' +
     'son décor à bord : fanaux, pile de tonneaux et cargaison bâchée des deux bords.',
   partyNote: 'Explorez librement : les cabines du rouf, la cale par l’échelle de sa trappe, puis les plates-formes de proue et de poupe par leurs échelles, la passerelle et les toits.',
-  construire: (idNeuf) => ({
+  construire: (idNeuf, cat) => ({
     party: tousLesHerosDeScenario(idNeuf),
     scene: buildScene({
       id: 'a-bord-de-la-barge',
@@ -29,6 +29,6 @@ export const scenario: TestScenario = {
       terrain: 'eau',
       entities: [{ id: 'barge', kind: 'personnage', vehicule: { id: 'barge-fluviale' }, pos: { x: 6, y: 2 }, facing: 'E', label: 'La barge' }],
       heroStart: { x: 8, y: 3, z: 1 },
-    }),
+    }, cat),
   }),
 };

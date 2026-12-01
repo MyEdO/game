@@ -809,7 +809,7 @@ Le *Lancer pour Toucher* de Corps à corps étant un Test opposé, le **défense
 
 ## Combat à Distance : restrictions et règles de tir
 
-Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - _GoBack.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
+Le combat à distance utilise la Compétence **Projectiles** (pour l'arme employée). Il diffère du Corps à corps sur trois points structurants : ce n'est **pas** un Test opposé par défaut, le défenseur ne gagne **aucun Avantage**, et plusieurs **restrictions** encadrent quand et comment on peut tirer. Cette entrée consolide les règles du chapitre Combat du Livre de base (résumé de l'attaque à distance + section « Combat À Distance » + cas spéciaux), réparties entre deux fichiers source (`13 - Combat.md`, pages PDF 158-161, et `14 - Critiques et Maladresses.md`, pages PDF 162-165) qui forment un seul et même chapitre Combat.
 
 ### Prérequis et résolution de base d'un tir
 
@@ -1261,7 +1261,7 @@ L'Empoignade fonctionne entièrement via l'État _Empêtré_ infligé. Sa défin
 - Vous pouvez utiliser votre **Action** pour retirer l'État _Empêtré_ en réussissant un **Test opposé de Force contre la source de cet empêtrement**, et **chaque DR obtenu permet de retirer un État _Empêtré_ supplémentaire**.
 
 **Sources RAW** :
-- `LDB 14 l.153-155` — Combat À Mains Nues : un Test de Corps à corps (Bagarre) réussi à mains nues se gère comme tout Test de Combat, mais ouvre l'option Empoignade. (Note d'édition : le combat couvre les chapitres « 13 » et « 14 » du découpage ; tout le bloc Empoignade vit dans le fichier `14 - _GoBack.md` — le chapitre « 13 - Combat.md » n'en contient rien.)
+- `LDB 14 l.153-155` — Combat À Mains Nues : un Test de Corps à corps (Bagarre) réussi à mains nues se gère comme tout Test de Combat, mais ouvre l'option Empoignade. (Note d'édition : le combat couvre les chapitres « 13 » et « 14 » du découpage ; tout le bloc Empoignade vit dans le fichier `14 - Critiques et Maladresses.md` — le chapitre « 13 - Combat.md » n'en contient rien.)
 - `LDB 14 l.159` — Empoignade : déclarée avant le lancer pour toucher ; victoire au Test opposé → les deux sont Empoignés et l'adversaire gagne l'État _Empêtré_.
 - `LDB 14 l.161` — Début de tour Empoigné : briser si Avantage supérieur (et non considéré _Engagé_ pour le Mouvement) ; sinon Test opposé de Force pour l'Action.
 - `LDB 14 l.163` — Succès option A : BF + DR Dégâts, lancer de Force = Localisation, ignore tous les PA (clefs de bras).
@@ -2006,7 +2006,7 @@ Synthèse des règles du combat d'honneur (`NADJ 06 l.176-191`) :
 - `NADJ 11 l.23-32` — Statbloc des espions *Marqués* (Trait *Arme (Griffes de Tigre) +5*) — l'arme en usage par des PNJ.
 - `NADJ 06 l.176-191` — Duel Judiciaire (jugement par combat) : « premier sang » = première attaque > 3 Blessures (≤ 3 = estafilade), « incapable de continuer » = 0 Blessure ; issue selon sévérité de la charge ; libre choix des armes mais projectiles interdits par la plupart des lois locales ; serment de véracité + inspection des armes (poison/sorcellerie) + prière de Verena avant le combat.
 
-> NB : l'entrée *Les ogres* (ADE II 02 l.708-752) décrit des armes propres au bestiaire ogre (Massue ogre personnalisable, Poing de fer, Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre) qui **renvoient explicitement à ce schéma LDB 62** (« Voir WFJDR p. 297 pour ces Atouts ») mais ne font pas partie des tables de Groupe LDB — elles relèvent de l'équipement de créature, hors périmètre de cette entrée. De même, le Trait *Arme (Griffes de Tigre) +5* des PNJ Marqués est un Trait de créature, distinct du profil d'arme transportable ci-dessus.
+> NB : l'entrée *Les ogres* (ADE II 02 l.708-748) décrit des armes propres au bestiaire ogre (Massue ogre personnalisable, Poing de fer, Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre) qui **renvoient explicitement à ce schéma LDB 62** (« Voir WFJDR p. 297 pour ces Atouts ») mais ne font pas partie des tables de Groupe LDB — elles relèvent de l'équipement de créature, hors périmètre de cette entrée. De même, le Trait *Arme (Griffes de Tigre) +5* des PNJ Marqués est un Trait de créature, distinct du profil d'arme transportable ci-dessus.
 
 **Voir aussi** : Atouts et Défauts d'arme (LDB) ; Allonge d'arme et fourchettes de portée (LDB) ; Armes à distance (LDB) : groupes et tables ; Le Combat (Test de Corps à corps, Parade, Esquive) ; Résolution d'une attaque (corps à corps / distance) ; Compétences groupées (Corps à corps / Projectiles).
 
@@ -2901,7 +2901,7 @@ Sept catégories de Taille (`LDB 85 l.344-355`) :
 
 **Peur et Terreur de Taille** (`LDB 85 l.383`) : une créature agressive cause **Peur** à toute créature plus petite, **Terreur** à toute créature plus petite d'au moins 2 catégories ; le niveau = la **différence de catégories** (ex. Grande vs Petite = Terreur 2).
 
-**Mouvement / Piétinement** (`LDB 85 l.374, 320-321`) : une créature plus grande ignore le Désengagement (elle écarte les petits combattants) ; **Piétinement** = Action gratuite **(coût 1 Avantage)** contre un plus petit, Dégâts = **bonus de F + 0**, Compétence **Corps à corps (Bagarre)**.
+**Mouvement / Piétinement** (`LDB 85 l.374/385-387`) : une créature plus grande ignore le Désengagement (elle écarte les petits combattants) ; **Piétinement** = Action gratuite **(coût 1 Avantage)** contre un plus petit, Dégâts = **bonus de F + 0**, Compétence **Corps à corps (Bagarre)**.
 
 **Blessures par Taille** (`LDB 85 l.391-406`, table reconstituée du texte OCRisé) :
 
@@ -3280,7 +3280,7 @@ Ces Traits de créature (LDB chap. 85, *Traits de créature*) régissent **comme
 **Armure (Indice).** « La créature est protégée par une armure ou une peau épaisse. Elle a *Indice* **PA** à toutes ses Localisations. » L'Indice est un nombre de **Points d'Armure appliqué à TOUTES les localisations** (Tête, Bras, Corps, Jambes), contrairement à une armure portée qui ne couvre que certaines parties. Il se cumule avec une armure éventuellement portée par la créature. — `LDB 85 l.38-39`
 
 **Parenthèse de l'Armure dans les profils.** Les profils imprimés précisent souvent l'Armure entre parenthèses, et la parenthèse y désigne des Localisations, des pièces d'armure ou une matière :
-- des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2043` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
+- des Localisations sous un seul Indice : « Arme (Épée +7, Lance +7), Armure (Poitrine) 3 » — `ACE 05 l.2041` ; « Armure (Corps, Bras, Tête) 2 » — `PDT 09 l.536` ;
 - un Indice par zone : « Armure (Corps 2, Bras 4, Tête 2) » — `PDT 09 l.52` ; « Armure (Pattes arrières 1, Tête, Corps et Pattes avant 3) » — `AA 09 l.184` ;
 - un Indice par pièce : « Armure (Heaume) 2, (Plates) 3 » — `MCLB 02 l.698` ;
 - des pièces de la table des armures : « Armure (Plastron et Heaume) 2 » — `MCLB 02 l.101` ; « Armure (Calotte et veste de cuir) 1 » — `EDO 03 l.303` ; « Armure (veste en cuir) 1 » — `EDOC 11 l.169` ; « Armure (Veste et jambières de cuir) 1 » — `ADE II 06 l.108` ; « Armure (Casque, Chemise de mailles, Chausses de mailles) 2 » — `MSR 09 l.1504` ;
@@ -3298,7 +3298,7 @@ Matière de l'Armure du Trait, lue par Perforante (« Les PA ne provenant pas de
 - Nature du corps (peau, écailles, fourrure, chitine) : ni métal ni cuir, ignorée par Perforante — lecture recommandée, révisable (#1463).
 - Ni pièce ni Aspect de matière (Indice seul, Divers, zones seules) : matière inconnue, qu'aucune règle ne contourne par matière, sauf quand le profil la dit ailleurs, lue par les règles des pièces et des Aspects ci-dessus : une armure nommée (« Un familier de combat commence avec une armure de plates complète » — `VDM 13 l.497`) ; un Aspect des règles rapides en Possessions ; des pièces de métal dont les PA atteignent l'Indice à chaque Localisation (« pansière, cotte de mailles et chausses, coiffe de mailles » — `ADE II 01 l.229`). Des Possessions qui laissent une Localisation sous l'Indice en métal, mêlent les matières ou nomment une armure hors table laissent la matière inconnue si le livre n'identifie aucune matière — lecture recommandée, révisable (#1463).
 - Wulfrik (`MDG 16 l.464`) porte « armure lourde » : « **Alors plaque et maille** » (13 novembre 2026, #4053), plaques et mailles sans casque, 4 PA métalliques là où les pièces couvrent, selon #773.
-- Vrisk (`MDG 16 l.497,499,506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
+- Vrisk (`MDG 16 l.497/499/506`) porte la même combinaison avec un heaume. Les pièces portées donnent 2 PA à la tête et 4 ailleurs (#773). Arbitrage du 19 novembre 2026 (#4210) : « Métal enrichi de malepierre. Cieux et Métal ignorent les PA des plaques et de la maille. Perforante ignore 1 PA. »
 - Le chef de guerre du Chaos (`HCVM p.265`) porte l'armure du Chaos, qu'un guerrier s'oblige à ne jamais ôter (`LDB 84 l.7`). Le Trait joue son Indice 6 à toutes les Localisations (13 novembre 2026, #4053) avec la matière Chaos (`VDM 02 l.169`). Les références de pièces en Possessions décrivent cette armure unique.
 - « Tout Lanceur de Sorts portant une armure » (`LDB 46 l.150`) : le Trait Armure de métal ou de cuir est une armure portée et compte ; celui de matière Chaos aussi, que seuls les Sorciers du Chaos portent sans pénalité (`VDM 02 l.169`) ; la peau et la matière inconnue ne comptent pas — lecture recommandée, révisable (#1463).
 
@@ -4270,9 +4270,9 @@ Les armes de base sont maniées à une main et nécessitent relativement peu d'e
 
 > **\*** Les Atouts d'arme *Empaleuse* et *Précise* (dague ballock) ne s'appliquent que si la cible subit l'État *Surpris* ou *À Terre*. — `AA 08 l.147`
 
-Notes : le **marteau de guerre** porte un Atout au CHOIX (*Assommante* — tête plate — OU *Perforante* — pointes) en plus de *Déséquilibrée* (`AA 08 l.140-142+245`). Le **cimeterre** a une Allonge Courte malgré une longueur comparable à l'épée (forme courbe → estoc réduit). Une **épée brisée** sert de dague mais reçoit le Défaut *Dangereuse* si elle n'a plus de garde complète. La **massue** peut être ramassée gratuitement en milieu boisé via un Test étendu de Survie en extérieur Intermédiaire (+0), total 7 DR. (`AA 08 l.130-153`)
+Notes : le **marteau de guerre** porte un Atout au CHOIX (*Assommante* — tête plate — OU *Perforante* — pointes) en plus de *Déséquilibrée* (`AA 08 l.142+151`). Le **cimeterre** a une Allonge Courte malgré une longueur comparable à l'épée (forme courbe → estoc réduit). Une **épée brisée** sert de dague mais reçoit le Défaut *Dangereuse* si elle n'a plus de garde complète. La **massue** peut être ramassée gratuitement en milieu boisé via un Test étendu de Survie en extérieur Intermédiaire (+0), total 7 DR. (`AA 08 l.130-153`)
 
-La **Pique d'armes** est une pioche du groupe des Armes de Base (`AA 08 l.145,153`). La **Pique** est une lance très longue et lourde du groupe des Armes d'Hast (`AA 08 l.305,335`).
+La **Pique d'armes** est une pioche du groupe des Armes de Base (`AA 08 l.145/153`). La **Pique** est une lance très longue et lourde du groupe des Armes d'Hast (`AA 08 l.305/335`).
 
 ### [AA 01] Règles du Pavois et Tableau des Boucliers
 
@@ -4314,7 +4314,7 @@ Pour employer pleinement une arme d'escrime, l'utilisateur doit maîtriser la te
 | Fleuret | 5 CO | 1 | Limitée | Moyenne | +BF +3 | Empaleuse, Inoffensive, Précise, Rapide |
 | Rapière | 5 CO | 1 | Limitée | Longue | +BF +4 | Empaleuse, Rapide |
 
-Note : les épées de cour à pointe boutonnée / lame émoussée (usage sportif) ont le Défaut *Inoffensive*. (`AA 08 l.192-200+303-309`)
+Note : les épées de cour à pointe boutonnée / lame émoussée (usage sportif) ont le Défaut *Inoffensive*. (`AA 08 l.196`)
 
 ### [AA 01] Règle Gantelet verrouillé + Lacet étrangleur + Tableau des Armes de Bagarre
 
@@ -4332,7 +4332,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 
 **Règle Gantelet verrouillé** : gantelet d'acier maintenu fermé par une vis ou un loquet ; il s'achète en complément d'une armure de plates pour un bras (ajouter son prix à celui de l'armure, sans Encombrement supplémentaire). Un personnage équipé d'un gantelet verrouillé **ne lâche pas** l'objet tenu dans cette main même quand les circonstances l'y obligeraient normalement (Désarmer, Critique *Cassure nette*, etc.). À la place, il subit **−20 sur tous les Tests** effectués avec cet objet (y compris Corps à Corps) **tant que** la circonstance persiste, et **pendant un Round minimum**. Si pendant cette période un **nouvel** événement survient qui aurait à nouveau dû le faire lâcher l'objet, il le **lâche** malgré le gantelet. (`AA 08 l.233-240`)
 
-**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 08 l.242+341-347`)
+**Lacet étrangleur — règles spéciales** : longueur de corde/fil passée autour du cou de l'adversaire et serrée à la main. Fabrication possible (relais de poste ou lieu urbain) via un Test étendu de **Métier (Cirier, Ingénieur, Tailleur ou Tanneur) Intermédiaire (+0)**, total **5 DR**. C'est une arme à deux mains (2M) ; ses Atouts/Défauts sont **Déséquilibrée, Enchevêtrement, Inoffensive, Lente** (l'Atout *Enchevêtrement* en fait une arme d'entrave). (`AA 08 l.242+253+258`)
 
 ### [AA 01] Fléaux sans formation + Tableau des Fléaux
 
@@ -4342,7 +4342,7 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 | Fléau à grain | 10/– | 1 | Commune | Moyenne | +BF +3 | À Enroulement, Imprécise, Perturbante |
 | (2M) Fléau d'armes | 3 CO | 2 | Rare | Longue | +BF +6 | À Enroulement, Épuisante, Percutante, Perturbante |
 
-**Règle Fléaux sans formation** : un personnage **dépourvu de la Compétence Corps à Corps (Fléau)** qui manie un fléau **ajoute le Défaut d'arme *Dangereuse*** à son arme **ET perd tout autre Atout d'arme** que le fléau possède (donc *À Enroulement*, *Percutante*, etc. disparaissent ; seuls subsistent les Défauts + *Dangereuse*). (`AA 08 l.262-264+365-371`)
+**Règle Fléaux sans formation** : un personnage **dépourvu de la Compétence Corps à Corps (Fléau)** qui manie un fléau **ajoute le Défaut d'arme *Dangereuse*** à son arme **ET perd tout autre Atout d'arme** que le fléau possède (donc *À Enroulement*, *Percutante*, etc. disparaissent ; seuls subsistent les Défauts + *Dangereuse*). (`AA 08 l.262-264+280-282`)
 
 ### [AA 01] Armes de Parade (pénalité main secondaire) + Cape/Filet (Force d'entrave) + Tableau
 
@@ -4375,11 +4375,11 @@ Beaucoup d'armes de bagarre peuvent être bricolées à partir d'objets adéquat
 | (2M) Pique | 18/– | 4 | Rare | Considérable | +BF +4 | Empaleuse |
 | (2M) Serpe de guerre | 2 CO | 3 | Limitée | Longue | +BF +4 | Défensive, Taille ou Déstabilisante |
 
-Notes : la **hache d'armes** choisit **Taille OU Empaleuse OU Assommante** (+ *Défensive*) ; **hallebarde**, **pertuisane/fauchard** et **serpe de guerre** offrent un choix d'Atout au moment de l'attaque ; le **bâton** peut être ramassé gratuitement en milieu boisé (Survie en extérieur Intermédiaire (+0), total 20 DR). **Attrape-coquin** : certains modèles à **mécanisme à ressort** coûtent **4 CO** et donnent **+20 sur tous les Tests de Force** pour empêtrer une cible. (`AA 08 l.294-306+406-433`)
+Notes : la **hache d'armes** choisit **Taille OU Empaleuse OU Assommante** (+ *Défensive*) ; **hallebarde**, **pertuisane/fauchard** et **serpe de guerre** offrent un choix d'Atout au moment de l'attaque ; le **bâton** peut être ramassé gratuitement en milieu boisé (Survie en extérieur Intermédiaire (+0), total 20 DR). **Attrape-coquin** : certains modèles à **mécanisme à ressort** coûtent **4 CO** et donnent **+20 sur tous les Tests de Force** pour empêtrer une cible. (`AA 08 l.294-306+322-324`)
 
-La ligne **Pertuisane/Fauchard** donne un profil commun. La pertuisane est une lance à lame épaisse en forme de feuille. Le fauchard est une arme d'hast à lame de coupe ou d'épée (`AA 08 l.304,333`).
+La ligne **Pertuisane/Fauchard** donne un profil commun. La pertuisane est une lance à lame épaisse en forme de feuille. Le fauchard est une arme d'hast à lame de coupe ou d'épée (`AA 08 l.304/333`).
 
-La **Hallebarde** a son propre profil et peut s'employer comme une lance ou comme une hache (`AA 08 l.302,329`).
+La **Hallebarde** a son propre profil et peut s'employer comme une lance ou comme une hache (`AA 08 l.302/329`).
 
 ### [AA 01] Tableau des Armes à Deux Mains
 
@@ -5732,7 +5732,7 @@ Note spéciale : le **Canon à flammes nain** inflige **2 + DR États *En flamme
 
 Les ogres forgent et utilisent leurs **propres armes et armures**, distinctes des versions « taille ogre » des possessions ordinaires. Ces créations — immenses massues, lance-harpons, canons crache-plomb, pansières — sont **réservées aux ogres** ([ADE II 02 l.651]). Trois conséquences mécaniques majeures les distinguent de l'équipement standard de cette entrée du domaine Combat :
 
-- **L'Encombrement n'est PAS doublé.** Contrairement aux versions « taille ogre » des possessions humaines (qui valent deux fois l'Enc. classique et coûtent deux fois plus cher), ces armes propres aux ogres portent l'Enc. tel qu'indiqué dans les tables ci-dessous — pas de doublement ([ADE II 02 l.651], cf. l.755).
+- **L'Encombrement n'est PAS doublé.** Contrairement aux versions « taille ogre » des possessions humaines (qui valent deux fois l'Enc. classique et coûtent deux fois plus cher), ces armes propres aux ogres portent l'Enc. tel qu'indiqué dans les tables ci-dessous — pas de doublement ([ADE II 02 l.651], cf. l.751).
 - **Inutilisables par les races Moyennes et Petites.** « Ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et […] la plupart des Petites créatures auront même du mal à les soulever. » ([ADE II 02 l.651]).
 - **La disponibilité indiquée vaut pour l'Empire**, où certaines de ces armes sont plus rares que dans les Montagnes des Larmes ([ADE II 02 l.664], l.680).
 
@@ -5803,24 +5803,24 @@ Une **massue ogre** ou une **grande massue ogre** peut être personnalisée d'un
 - **Pointes rouillées** : l'arme gagne l'Atout **Perforante**.
 - **Lames récupérées** : l'arme gagne l'Atout **Taille**.
 
-— `ADE II 02 l.728-730`
+— `ADE II 02 l.724-726`
 
 ### Règles spéciales par arme
 
-- **Poing de fer** — « énorme gantelet » d'art du combat de fosse. **Solidement fixé** au poing de l'ogre : il **ne pourra pas en être désarmé**. La main équipée du poing de fer peut tout de même tenir une arme ou effectuer des actions simples ([ADE II 02 l.742]).
-- **Pistolet ogre** — version améliorée de l'équivalent Impérial, utilise les mêmes munitions et la même poudre qu'une arme typique à poudre noire (**WFJDR** p. 297). Suffisamment solide pour **servir d'arme simple** ; il **ne se brise qu'en cas de Maladresse** ([ADE II 02 l.738]).
-- **Lance-harpon** — tire une énorme flèche de la taille d'une lance attachée à une longue corde, sans mécanisme de rappel (l'ogre saisit la corde et tire sa proie à la main). Il peut être utilisé avec les Compétences **Projectiles (Arbalète)** ou **Projectiles (Entraves)** sans pénalité. **Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante** ([ADE II 02 l.720-724]).
-- **Piège à chaînes** — mâchoires métalliques à ressort au bout d'une longue chaîne robuste ; outil de chasse lancé sur la cible puis ramené ([ADE II 02 l.734]).
+- **Poing de fer** — « énorme gantelet » d'art du combat de fosse. **Solidement fixé** au poing de l'ogre : il **ne pourra pas en être désarmé**. La main équipée du poing de fer peut tout de même tenir une arme ou effectuer des actions simples ([ADE II 02 l.738]).
+- **Pistolet ogre** — version améliorée de l'équivalent Impérial, utilise les mêmes munitions et la même poudre qu'une arme typique à poudre noire (**WFJDR** p. 297). Suffisamment solide pour **servir d'arme simple** ; il **ne se brise qu'en cas de Maladresse** ([ADE II 02 l.734]).
+- **Lance-harpon** — tire une énorme flèche de la taille d'une lance attachée à une longue corde, sans mécanisme de rappel (l'ogre saisit la corde et tire sa proie à la main). Il peut être utilisé avec les Compétences **Projectiles (Arbalète)** ou **Projectiles (Entraves)** sans pénalité. **Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante** ([ADE II 02 l.720]).
+- **Piège à chaînes** — mâchoires métalliques à ressort au bout d'une longue chaîne robuste ; outil de chasse lancé sur la cible puis ramené ([ADE II 02 l.730]).
 - **Grande lance** — javelots massifs et rudimentaires des chasseurs ogres pourchassant les grandes bêtes des Montagnes des Larmes ([ADE II 02 l.716]).
 - **Canon crache-plomb** — summum de l'ingénierie ogre, chargé par la culasse, déclenché par une mèche ; bombarde tout ce que le porteur a sous la main (chaînes, briques, grenailles de plomb, pierres, clous rouillés) ou de véritables boulets de canon récupérés sur le champ de bataille ([ADE II 02 l.712]).
-- **Massues ogres** — les armes les plus simples ; les ogres parcourent champs de bataille, forêts et cimetières pour trouver une bonne massue solide et les matériaux pour l'adapter (cf. Personnalisations ci-dessus) ([ADE II 02 l.728]).
-- **Pansière** — faite de métal, bois dur, os ou cuir ; protège le ventre, siège de la plupart des organes vitaux de l'ogre, et sert de support aux symboles militaires/religieux (souvent la Gueule, un anneau de dents déchiquetées) ([ADE II 02 l.750]).
+- **Massues ogres** — les armes les plus simples ; les ogres parcourent champs de bataille, forêts et cimetières pour trouver une bonne massue solide et les matériaux pour l'adapter (cf. Personnalisations ci-dessus) ([ADE II 02 l.724]).
+- **Pansière** — faite de métal, bois dur, os ou cuir ; protège le ventre, siège de la plupart des organes vitaux de l'ogre, et sert de support aux symboles militaires/religieux (souvent la Gueule, un anneau de dents déchiquetées) ([ADE II 02 l.746]).
 
 ### Versions « taille ogre » des possessions ordinaires (Un Lourd Fardeau)
 
-À distinguer des armes propres ci-dessus : la version ogre de la plupart des possessions humaines **vaut deux fois l'Encombrement classique et coûte deux fois plus cher**. De plus, un ogre mange et boit au moins deux fois plus qu'un humain par jour, et ne ressent aucun effet des drogues/poisons « à moins qu'on lui administre deux fois la dose standard ». En contrepartie, **un ogre peut porter deux fois l'Encombrement normal d'un humain : (Bonus de Force + Bonus d'Endurance) × 2** ([ADE II 02 l.755]).
+À distinguer des armes propres ci-dessus : la version ogre de la plupart des possessions humaines **vaut deux fois l'Encombrement classique et coûte deux fois plus cher**. De plus, un ogre mange et boit au moins deux fois plus qu'un humain par jour, et ne ressent aucun effet des drogues/poisons « à moins qu'on lui administre deux fois la dose standard ». En contrepartie, **un ogre peut porter deux fois l'Encombrement normal d'un humain : (Bonus de Force + Bonus d'Endurance) × 2** ([ADE II 02 l.751]).
 
-Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessions non prévues pour sa taille, « en plus de trouver certaines choses impossibles à faire » (ex. un doigt d'ogre ne peut presser la détente d'un pistolet à répétition humain) ([ADE II 02 l.757]).
+Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessions non prévues pour sa taille, « en plus de trouver certaines choses impossibles à faire » (ex. un doigt d'ogre ne peut presser la détente d'un pistolet à répétition humain) ([ADE II 02 l.753]).
 
 **Sources RAW** :
 - `ADE II 02 l.649-651` — Équipement des ogres : armes/armures propres aux ogres, réservées aux ogres, Enc. non doublé, inutilisables par Moyens/Petits (CONSOLIDE).
@@ -5828,15 +5828,15 @@ Un ogre subit **-20 à tous les Tests** lorsqu'il tente d'utiliser des possessio
 - `ADE II 02 l.666-680` — Table « Armes à distance des ogres » verbatim (Lance-harpon, Piège à chaînes, Grande lance, Canon crache-plomb 2M, Pistolet ogre).
 - `ADE II 02 l.682-692` — Table « Munitions des ogres » verbatim (Harpon, Balle crache-plomb, Boulet crache-plomb) + note de récupération du boulet.
 - `ADE II 02 l.694-701` — Table « Armures des ogres » verbatim (Pansière ogre, PA 3, Impénétrable).
-- `ADE II 02 l.724` — Lance-harpon : Projectiles (Arbalète/Entraves) sans pénalité ; corde séparée → portée 60 et perte de l'Atout Immobilisante.
-- `ADE II 02 l.728-730` — Description des massues + 3 personnalisations (Plaques de métal → Assommante ; Pointes rouillées → Perforante ; Lames récupérées → Taille).
-- `ADE II 02 l.714-742` — Règles spéciales par arme (Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre incassable sauf Maladresse, Poing de fer non désarmable).
-- `ADE II 02 l.744-750` — Description des armures (seule la pansière vise la protection ; anatomie ogre).
-- `ADE II 02 l.753-757` — Un Lourd Fardeau : versions « taille ogre » (Enc. ×2, prix ×2, port ×2, dose poison ×2, -20 hors-taille).
+- `ADE II 02 l.720` — Lance-harpon : Projectiles (Arbalète/Entraves) sans pénalité ; corde séparée → portée 60 et perte de l'Atout Immobilisante.
+- `ADE II 02 l.724-726` — Description des massues + 3 personnalisations (Plaques de métal → Assommante ; Pointes rouillées → Perforante ; Lames récupérées → Taille).
+- `ADE II 02 l.714-738` — Règles spéciales par arme (Grande lance, Piège à chaînes, Lance-harpon, Pistolet ogre incassable sauf Maladresse, Poing de fer non désarmable).
+- `ADE II 02 l.740-746` — Description des armures (seule la pansière vise la protection ; anatomie ogre).
+- `ADE II 02 l.749-753` — Un Lourd Fardeau : versions « taille ogre » (Enc. ×2, prix ×2, port ×2, dose poison ×2, -20 hors-taille).
 
-> « Toutefois, il est suffisamment solide pour servir d'arme simple et ne se brise qu'en cas de Maladresse. » — `ADE II 02 l.738` (Pistolet ogre)
+> « Toutefois, il est suffisamment solide pour servir d'arme simple et ne se brise qu'en cas de Maladresse. » — `ADE II 02 l.734` (Pistolet ogre)
 
-> « Le poing de fer est solidement fixé à celui de l'ogre, de sorte qu'il ne pourra pas en être désarmé. » — `ADE II 02 l.742`
+> « Le poing de fer est solidement fixé à celui de l'ogre, de sorte qu'il ne pourra pas en être désarmé. » — `ADE II 02 l.738`
 
 **Voir aussi** : armes-melee-tables ; armes-distance-munitions-tables ; armures-tables ; atouts-defauts-armes ; ogres-regles-de-taille (Frappe Mortelle / Peur / Désengagement)
 
@@ -6332,7 +6332,7 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 - Vol (LDB 85 l.437) : la source dit « une Longue Distance devient une Distance Extrême » ; le topic dit « une Longue Distance devient Extrême » (suppression du deuxième « Distance ») — différence mineure de formulation.
 
 ### Taille : catégories et modificateurs de combat ⚠
-- ZI 'Se cabrer' vs Piétinement dans Taille — RÉSOLU (#474a) : les deux entrées ZI coexistent bien côte à côte avec des économies d'action DISTINCTES (Se cabrer = Action de Mouvement, ZI 14 l.1070/l.1162 ; Piétinement générique = 1 Avantage, ZI 14 l.1075, LDB 85 l.386-387) — ce ne sont PAS deux formulations d'un même coût. Le markdown (corps l.3752 + Récapitulatif l.3793) a été corrigé pour ne plus dire 'même effet' et citer l'Action de Mouvement. Le Trait `se-cabrer` (`src/data/traits.json`) encode désormais ce coût : `freeAttackCost` (`src/noyau/combatManeuvers.ts`), lu par `availableAttacks` et `aiCreatureFreeAttacks`, fait consommer `movementUsed` (plein Mouvement) au lieu de l'Avantage quand le Trait est présent.
+- ZI 'Se cabrer' vs Piétinement dans Taille — RÉSOLU (#474a) : les deux entrées ZI coexistent bien côte à côte avec des économies d'action DISTINCTES (Se cabrer = Action de Mouvement, ZI 14 l.1070/l.1162 ; Piétinement générique = 1 Avantage, ZI 14 l.1075, LDB 85 l.386-387) — ce ne sont PAS deux formulations d'un même coût. Le markdown (corps l.3872 + Récapitulatif l.3913) a été corrigé pour ne plus dire 'même effet' et citer l'Action de Mouvement. Le Trait `se-cabrer` (`src/data/traits.json`) encode désormais ce coût : `freeAttackCost` (`src/noyau/combatManeuvers.ts`), lu par `availableAttacks` et `aiCreatureFreeAttacks`, fait consommer `movementUsed` (plein Mouvement) au lieu de l'Avantage quand le Trait est présent.
 - Parenthèse éditoriale non sourcée — 'donc avant l'absorption Endurance + Armure' : le LDB (l.297) dit uniquement 'cette multiplication est calculée après l'application des modificateurs' sans préciser la relation avec l'absorption BE/PA. L'ajout '(donc avant l'absorption Endurance + Armure)' est une inférence de l'auteur absente du texte RAW. Correcte sur le plan des règles mais non attestée à cette ligne.
 - Inversion des modificateurs non verbatim : la section 'Utiliser les Tailles' du LDB (l.277) dit seulement 'Inversez le procédé si vous voulez rendre une créature plus petite', sans énoncer explicitement '−10 F/E, +5 Ag'. Le Récapitulatif 'Sources RAW' donne ces valeurs chiffrées comme si elles étaient dans la source — il s'agit d'une inférence correcte mais pas d'une citation verbatim.
 - ADE II 2 l.617 — règle supplémentaire omise : ADE II dit qu'un ogre (Taille Grande) peut 'utiliser soit le nombre indiqué sur le dé, soit le DR pour déterminer les Dégâts'. Cette option spécifique aux ogres n'est pas mentionnée dans le markdown. Omission bénigne (le contexte traite la Taille en général, pas les ogres spécifiquement) mais signalable pour exhaustivité.
@@ -6400,7 +6400,7 @@ Une arme à *Tir de zone* projette **un nuage de projectiles** qui se déploie e
 Passages de combat repérés au survey mais hors des topics ci-dessus (à reclasser) :
 
 - `ADE II 02 l.623-624` (ADE II) — Si un ogre touche créature de Taille inférieure, peut charger dans son espace et attaquer créature adjacente supplémentaire (max = Bonus Capacité Combat). Pas nécessaire que cible initiale meure.
-- `ADE II 02 l.757` (ADE II) — Ogre subit -20 à tous Tests utilisant possessions non adaptées sa taille. Exemple : doigt ogre ne peut pas presser détente pistolet à répétition.
+- `ADE II 02 l.753` (ADE II) — Ogre subit -20 à tous Tests utilisant possessions non adaptées sa taille. Exemple : doigt ogre ne peut pas presser détente pistolet à répétition.
 - `ADE II 08 l.52-64` (ADE II) — Puissance de Bataille : Attribut 0-100 représentant taille + force armée. Modificateurs : Mal équipée -10, Bien équipée +10, Lanceurs sorts +10, Vétérans +10, Élites +20, Taille Petite -10, Taille Grande +10, Taille Énorme +20, Taille Monstrueuse +30.
 - `ADE II 08 l.69-71` (ADE II) — Discours Inspirant : Test Commandement difficulté = différence Puissance arrondie dizaine. Succès = armée gagne +10 Test Puissance Round 1 bataille.
 - `ADE II 08 l.138-141` (ADE II) — Charge au combat : 1+ Personnages chargent max 2 Rounds. Côté chargeant débute avec 1 Avantage. Chaque ennemi touché = Puissance ennemie -1, chaque ennemi neutralisé/tué = -2.
@@ -6421,6 +6421,9 @@ Passages de combat repérés au survey mais hors des topics ci-dessus (à reclas
 - `EDO 11 l.157-165` (EDO) — Suggestion : deux niveaux de Difficulté supplémentaires — Presque Impossible (-40) et Impossible (-50) — à ajouter au tableau LDB standard. Plafond combiné reste -50. Recommandé d'utiliser avec les règles d'Échec/Réussite automatique (01-05 = succès minimum même sous 0). Ces difficultés s'appliquent aussi aux tests de combat (Calme vs Terreur 3-5, crochetage de serrures ultra-complexes). topicId suggéré : 'difficultes-combat-taille-surnombre' ou 'autre'.
 - `MSRC 15 l.138-163` (MSRC) — Traits de créatures nouveaux : Aquatique (respire sous eau, pleine vitesse en immersion), S'accrocher Pour Se Nourrir (perte 1 BF/Round jusqu'au KO), Hallucinogène (test FM Accessible +20 ou États Sonné), Rampant (pas d'Action Course), Salive Analgésique/Anticoagulante, Capricieux (1d10 ±0-2 DR modifier), Engloutir (État Empêtré+1/Round, perte 1 BF).
 - `MSRC 12 l.16-48` (MSRC) — Tactiques des naufrageurs : Balisage Trompeur (nuit), Faux Pilote (test Intuition opposé), Dangers Artificiels (récifs, barrières à chaînes) ; dégâts de naufrage décrits p.30 du livre (ref externe).
+- Plat-bord, poids (MSRC) : « +5 Points d'Encombrement (barque) ; +20 Points d'Encombrement (esquif de pêche) ; +35 Points d'Encombrement (barge moyenne ou bateau de patrouille) ; +60 Points d'Encombrement (grande barge). » (`MSRC 12 l.109`)
+- Plat-bord, couvert (MSRC) : « le plat-bord offre une couverture moyenne à un Personnage ou PNJ s'accroupissant sur le pont » (`MSRC 12 l.111`)
+- Gréement de course (MSRC) : « ce qui impose un malus de –10 à tous les Tests de **Navigation**, pour piloter le bateau. De plus, tous les coups infligés au gréement causent le double de Dégâts. » (`MSRC 12 l.140`)
 - `MSRC 12 l.163-171` (MSRC) — Scénario Attaque Pirate : 2 pirates/personnage combatif + 1/autre, grappins à couper (BE 3, BF 8, 4 Rounds), tirs aux Projectiles pendant rapprochement ; chef Test Commandement Accessible +20 après mort/magie (abandon si raté).
 - `NADJ 06 l.176-186` (NADJ) — Règles du Duel Judiciaire (jugement par combat) : 'premier sang' = première attaque causant >3 Blessures (coups moindres = estafilades) ; 'incapable de continuer' = réduit à 0 Blessure. Serment de véracité obligatoire, inspection des armes, arbitrage par prêtresse de Verena. Pas de projectiles (règle générale des lois locales). Armes au libre choix des champions. Suggestion topicId : 'duel-judiciaire-combat-honneur'.
 - `NADJ 11 l.21-29` (NADJ) — Griffes de Tigre (nouvelle arme) : même profil que la Dague mais utilisent Corps à corps (Bagarre) ; sur un Test réussi, les blessures semblent causées par un gros félin. Suggestion topicId : 'armes-melee-tables' (ou 'aa-armes-melee-tables' si le topic vise les nouvelles armes des suppléments).

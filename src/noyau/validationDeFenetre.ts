@@ -6,10 +6,12 @@
  * `fabriquesDuNoyau.ts`.
  */
 import { t } from '../i18n';
+import { catalogueDu } from '../engine/catalogueDu';
 import { refusDeDecisionDeGroupe } from './netOwnership';
 import { garanti } from '../lib/garanti';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { libelleDeLaFermeture } from './libelles';
 import { estFenetreAValider, seanceDuChapitre, validationDeLaFenetre, type FenetreAValider } from './modalArbiter';
@@ -29,13 +31,20 @@ export const VERBE_DE_VALIDATION = 'fenetreValider' as const satisfies keyof Pic
  *  déclare sa `validation` sans corps ne compile pas. */
 export type ValidationsDeFenetre = { readonly [F in FenetreAValider]: () => void };
 
+type JeuAValider = Jeu & Partial<CatalogueDeLaPartie>;
+
 /** Ce qui ferme maintenant la validation d'une fenêtre ouverte, au-delà de son quorum : la note de la halte que les
  *  bourses du groupe ne couvrent pas (LDB 66), les Événements de la période encore à tirer (LDB 22 l.5), une échoppe sans
  *  achat à répartir, la fin de séance que le récap de chapitre termine, la semaine en mer dont un choix n'est plus ouvert
  *  (`semaineAReprendre`), le Round de bataille dont le Test spectaculaire reste à jouer (`fermetureDuRoundSuivant`). */
-export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: Jeu) => FermetureDuJet | null } = {
-  repos: (s) => (noteDAubergeCouverte(s) ? null : 'noteNonCouverte'),
-  interlude: (s) => (interludeDrawPending(s) ? 'evenementsATirer' : null),
+export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s: JeuAValider) => FermetureDuJet | null } = {
+  repos: (s) => (noteDAubergeCouverte(s, catalogueDu(s)) ? null : 'noteNonCouverte'),
+  interlude: (s) => {
+    if (interludeDrawPending(s)) return 'evenementsATirer';
+    const cascade = s.pendingCascade?.purpose;
+    return s.merchant || cascade === 'interlude' || (s.interlude?.phase === 'achats' && cascade === 'test')
+      ? 'actionEngagee' : null;
+  },
   marchand: (s) => (s.merchant?.pendingDistribution?.length ? null : 'rienARepartir'),
   finDeSeance: seanceDuChapitre,
   activitesEnMer: (s) => {
@@ -47,7 +56,7 @@ export const FERMETURES_DE_LA_VALIDATION: { readonly [F in FenetreAValider]?: (s
 
 /** Ce qui ferme la validation de `fenetre` maintenant : son verdict (`FERMETURES_DE_LA_VALIDATION`), puis son quorum
  *  (`fermetureDuQuorum`). */
-export function fermetureDeLaValidation(s: Jeu, fenetre: FenetreAValider): FermetureDuJet | null {
+export function fermetureDeLaValidation(s: JeuAValider, fenetre: FenetreAValider): FermetureDuJet | null {
   const validation = validationDeLaFenetre(fenetre);
   return validation ? FERMETURES_DE_LA_VALIDATION[fenetre]?.(s) ?? fermetureDuQuorum(s, validation) : null;
 }
@@ -55,12 +64,12 @@ export function fermetureDeLaValidation(s: Jeu, fenetre: FenetreAValider): Ferme
 /** Ce qui refuse la validation de `fenetre` venue d'une frontière (JSON d'un hôte, intention d'un siège) : une fenêtre
  *  qui ne se valide pas, une fenêtre fermée, la validation du monde au siège qui ne la tient pas (`refusDeDecisionDeGroupe`), ce qui ferme sa validation
  *  maintenant (`fermetureDeLaValidation`) ; `null` : elle se joue. */
-export function refusDeLaValidation(s: Jeu, fenetre: unknown): string | null {
+export function refusDeLaValidation(s: JeuAValider, fenetre: unknown): string | null {
   return estFenetreAValider(fenetre) ? refusDeLaValidationNommee(s, fenetre) : t('validation.refus.inconnue');
 }
 
 /** Ce qui refuse la validation de `fenetre` maintenant (`refusDeLaValidation`) ; `null` : elle se joue. */
-export function refusDeLaValidationNommee(s: Jeu, fenetre: FenetreAValider): string | null {
+export function refusDeLaValidationNommee(s: JeuAValider, fenetre: FenetreAValider): string | null {
   const validation = garanti(validationDeLaFenetre(fenetre), fenetre, 'validation déclarée');
   if (!validation.ouverte(s)) return t('validation.refus.fermee');
   const duMonde = validation.qui === 'monde' ? refusDeDecisionDeGroupe(s) : null;

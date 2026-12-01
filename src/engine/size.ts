@@ -1,7 +1,7 @@
 /**
  * Trait de créature **Taille** (LDB `85 - Traits de creature.md` l.342-344). Modélisé en INDEX ordinal
  * (0..6) car la mécanique est une COMPARAISON d'écart entre combattants, pas une valeur testée. Mod
- * d'à-toucher au TIR selon la Taille de la CIBLE : `14 - _GoBack.md` l.118-131 (folio 162). « Moyenne »
+ * d'à-toucher au TIR selon la Taille de la CIBLE : `14 - Critiques et Maladresses.md` l.118-131 (folio 162). « Moyenne »
  * = standard implicite des espèces jouables (l.128), sans Trait. Cf. analyse :
  * docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *
@@ -67,7 +67,7 @@ export const SIZE_LABEL: Record<SizeCategory, string> = {
 export const effectiveSize = (size?: SizeCategory): SizeCategory => size ?? 'moyenne';
 
 /** Une possession taillée pour `sizeFor` (absent : objet ordinaire du catalogue) est-elle à la Taille de son porteur
- *  `porteur` ? ADE II 2 l.651 ; ADE II 2 l.757 ; LDB 10 l.939-943 */
+ *  `porteur` ? ADE II 2 l.651 ; ADE II 2 l.753 ; LDB 10 l.939-943 */
 export const possessionASaTaille = (sizeFor: SizeCategory | undefined, porteur: SizeCategory | undefined): boolean =>
   sizeFor === undefined ? SIZE_ORDER[effectiveSize(porteur)] <= SIZE_ORDER.moyenne : sizeFor === effectiveSize(porteur);
 

@@ -36,7 +36,10 @@ import type { FlowTestNode } from './flowCore';
 import { poserEnjeu } from './enjeuDuTest';
 import type { StakeRef } from '../data';
 import { isPainless, traitPassiveMods } from './traits/dispatch';
-import { findById, findConditionById, findPsychologyById, refLabel } from '../data';
+import { findById, findPsychologyById, refLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
 import { talentPassiveMods } from './talentsPossedes';
 import { diseasePassiveOps } from './passifsDeMaladie';
@@ -209,12 +212,6 @@ export function traumaById(id: string, opts?: { be?: number; d10?: number }, loc
  *  donc SANS `traumaId` — au plus UNE par membre. SOURCE UNIQUE du prédicat, partagée par l'op `amputer`
  *  (qui la pose) et par `stampCriticalEscalation` (qui l'échelonne : `perRound`, `amputateAfterDays`). */
 export const estPlaieAmputation = (t: SequelleNeuve): boolean => !!t.needsSurgery && t.traumaId == null;
-
-/** Libellé d'une fiche de Traumatisme par id, SANS lever si la réf est cassée (contrairement à
- *  `traumaFicheById`) — SOURCE UNIQUE des points d'AFFICHAGE défensifs (Codex, humanisation d'op). */
-export function traumaLabelOf(id: string): string {
-  try { return traumaFicheById(id).label; } catch { return id; }
-}
 
 /**
  * Séquelles PERMANENTES d'une amputation (LDB 18 l.233-286) — distinctes de la plaie chirurgicale : elles
@@ -948,12 +945,12 @@ export function aPassifVisible(c: Combatant): boolean {
   return passiveMods(c).some((m) => m.visible === true);
 }
 
-export function passiveMods(c: Combatant): PassiveMod[] {
+export function passiveMods(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   const out: PassiveMod[] = [];
   out.push(...traumaPassiveMods(c));
-  // LDB 20 l.157–159 ; LDB 18 l.340, l.342
+  // LDB 20 l.157-159 ; LDB 18 l.340, l.342
   if (c.diseases?.length && modSurvives(c, 'maladie')) {
-    out.push(...diseasePassiveOps(c)); // déjà kind `maladie` + `src` = le symptôme émetteur
+    out.push(...diseasePassiveOps(c, cat));
   }
   const faim = { kind: 'faim' as const, src: RULE_REF['faim-et-soif'] };
   if (c.hunger && modSurvives(c, 'faim')) {
@@ -972,7 +969,7 @@ export function passiveMods(c: Combatant): PassiveMod[] {
   // La magnitude d'un `testMod` est multipliée par les pions quand l'entrée porte `perStack` (LDB 16 l.11) ;
   // le gate de combat `ignoreStatePenalties` est appliqué au point de LECTURE (combatTestPenalty).
   for (const cond of c.conditions ?? []) {
-    const ed = findConditionById(cond.id);
+    const ed = entreeDe('etats', cond.id, cat);
     if (!ed?.passive?.length) continue;
     const mult = ed.perStack ? Math.max(1, cond.value ?? 1) : 1; // Exténué −10/pion (LDB 16 l.90)
     for (const op of ed.passive) out.push({ op: scaleEtatOp(op, mult), kind: 'etat', src: { category: 'etats', id: cond.id } });
@@ -1007,7 +1004,7 @@ export function passiveMods(c: Combatant): PassiveMod[] {
   if (c.liveTraits?.length) out.push(...traitPassiveMods(c.liveTraits));
   // Talents POSSÉDÉS (LDB 10) : leur `passive: OpPassive[]` (Coup puissant, Dur à cuire… ou Frénésie →
   // grantFreeAttack) émis kind `intrinseque`, par niveau — comme les traits. Disjoint → zéro double-compte.
-  out.push(...talentPassiveMods(c));
+  out.push(...talentPassiveMods(c, cat));
   for (const e of c.activeEffects ?? []) {
     // `src`/`label` = L'EFFET émetteur : un `skillMod` de SORT doit s'annoncer au nom de son sort, pas
     // au repli de famille de son seau (`kind:'magique'` tombe côté volatil, donc « Séquelle » —
@@ -1028,13 +1025,13 @@ export function passiveMods(c: Combatant): PassiveMod[] {
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
  *  absent → toutes (pour les op-types dont la combinaison ne dépend pas du kind : moveScale/maxWeaponHands). */
-function pmodsFull(c: Combatant, op: GameOp['op'], additive?: boolean): PassiveMod[] {
-  return passiveMods(c).filter((m) => m.op.op === op && (additive == null || isAdditiveKind(m.kind) === additive));
+function pmodsFull(c: Combatant, op: OpPassive['op'], additive: boolean | undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return passiveMods(c, cat).filter((m) => m.op.op === op && (additive == null || isAdditiveKind(m.kind) === additive));
 }
 
 /** Idem, réduit aux OPS seules — pour les lectures qui n'ont que faire de la provenance (`src`). */
-function pmods<K extends GameOp['op']>(c: Combatant, op: K, additive?: boolean): Extract<GameOp, { op: K }>[] {
-  return pmodsFull(c, op, additive).map((m) => m.op as Extract<GameOp, { op: K }>);
+function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive: boolean | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): Extract<OpPassive, { op: K }>[] {
+  return pmodsFull(c, op, additive, cat).map((m) => m.op as Extract<OpPassive, { op: K }>);
 }
 
 /** Le Mouvement est-il réduit de moitié (séquelle de jambe ou autre source `moveScale`) ? Lu par `effectiveMovement`. */
@@ -1050,8 +1047,8 @@ export function sommeAttrMods(mods: readonly PassiveMod[], attr: 'wounds' | 'for
 
 /** Σ des `charMod` ADDITIFS (mutation/qualité, kind `intrinseque`) pour la Caractéristique `key` — sommés
  *  dans la BASE par `effectiveChar` (un corps transformé n'est pas un bonus magique : hors pool des Sorts). */
-export function passiveCharSum(c: Combatant, key: CharKey): number {
-  return pmods(c, 'charMod', true).filter((o) => o.characteristic === key).reduce((s, o) => s + o.mod, 0);
+export function passiveCharSum(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return pmods(c, 'charMod', true, cat).filter((o) => o.characteristic === key).reduce((s, o) => s + o.mod, 0);
 }
 
 /** Σ de TOUS les `moveMod` (modif ADDITIVE de Mouvement — mutation `intrinseque` + sort `magique`), additifs
@@ -1063,14 +1060,14 @@ export function passiveMoveMod(c: Combatant): number {
 /** Σ des `skillMod` ADDITIFS (mutation/qualité/port d'armure, kind `intrinseque`) s'appliquant au Test `skill`
  *  (skillId STABLE) — match EXACT par id. Lu par `testValue` ; distinct des pénalités de séquelles
  *  (`traumaSkillPenalty`). */
-export function passiveSkillParts(c: Combatant, skill?: string): PassiveMod[] {
+export function passiveSkillParts(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
   if (!skill) return [];
-  return pmodsFull(c, 'skillMod', true).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
+  return pmodsFull(c, 'skillMod', true, cat).filter((m) => (m.op as Extract<GameOp, { op: 'skillMod' }>).skill.id === skill);
 }
 
 /** Σ de `passiveSkillParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveSkillSum(c: Combatant, skill?: string): number {
-  return passiveSkillParts(c, skill).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
+export function passiveSkillSum(c: Combatant, skill: string | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): number {
+  return passiveSkillParts(c, skill, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, 0);
 }
 
 /** Modificateurs de TEST char-qualifiés PASSIFS (`testMod{characteristic}`) pour la Caractéristique `charKey` — mutation
@@ -1078,13 +1075,13 @@ export function passiveSkillSum(c: Combatant, skill?: string): number {
  *  N'altèrent PAS la Caractéristique (≠ charMod, donc hors stats dérivées) : sommés au seul Test
  *  (LDB 14 l.95). Hors les pools États (LDB 16 l.13) et Sorts (LDB 46 l.119). Lus par `testValue` et
  *  `combatValueModParts`. */
-export function passiveTestModParts(c: Combatant, charKey: CharKey): PassiveMod[] {
-  return passiveMods(c).filter((m) => m.op.op === 'testMod' && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique');
+export function passiveTestModParts(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return passiveMods(c, cat).filter((m) => m.op.op === 'testMod' && m.op.characteristic === charKey && m.kind !== 'etat' && m.kind !== 'magique');
 }
 
 /** Σ de `passiveTestModParts` — SOURCE UNIQUE (l'affichage et le jet lisent les mêmes composantes). */
-export function passiveTestMod(c: Combatant, charKey: CharKey): number {
-  return passiveTestModParts(c, charKey).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
+export function passiveTestMod(c: Combatant, charKey: CharKey, cat: Catalogue = catalogueDuProcessus()): number {
+  return passiveTestModParts(c, charKey, cat).reduce((s, m) => s + (m.op as Extract<GameOp, { op: 'testMod' }>).amount, 0);
 }
 
 /** Les `testMod` GLOBAUX (sans `characteristic`) portés par les MALADIES actives (kind `maladie`), UN PAR
@@ -1093,8 +1090,8 @@ export function passiveTestMod(c: Combatant, charKey: CharKey): number {
  *  CUMULATIVE avec les États (LDB 16 l.13).
  *  SOURCE UNIQUE de la Σ (`passiveGlobalTestMod`) ET des lignes NOMMÉES du détail de jet
  *  (`combatTestPenaltyParts`, conditions.ts) : le `src` de chaque `PassiveMod` porte le symptôme. */
-export function passiveGlobalTestParts(c: Combatant): PassiveMod[] {
-  return passiveMods(c)
+export function passiveGlobalTestParts(c: Combatant, cat: Catalogue = catalogueDuProcessus()): PassiveMod[] {
+  return passiveMods(c, cat)
     .filter((m) => m.kind === 'maladie' && m.op.op === 'testMod' && (m.op as Extract<GameOp, { op: 'testMod' }>).characteristic == null);
 }
 
@@ -1120,22 +1117,26 @@ export function passiveGlobalTestMod(c: Combatant): number {
  * `mod` pour `skillMod`/`charMod`, `amount` pour `testMod`). Libellé VIDE = l'émetteur n'a ni entité
  * ni id.
  */
-export function passivePartLine(m: PassiveMod, amount: number): { label: string; value: number; famille: ModFamille; ref?: CodexTarget } {
-  const ref = m.src && findById(m.src.category, m.src.id) ? m.src : undefined;
-  return { label: m.label ?? (m.src ? refLabel(m.src.category, { id: m.src.id }) : ''), value: amount, famille: 'jet', ref };
+export function passivePartLine(m: PassiveMod, amount: number, cat: Catalogue = catalogueDuProcessus()): { label: string; value: number; famille: ModFamille; ref?: CodexTarget } {
+  const { src } = m;
+  const entree = src && (src.category === 'symptoms' || src.category === 'maladies' || src.category === 'etats'
+    ? entreeDe(src.category, src.id, cat)
+    : findById(src.category, src.id));
+  const ref = entree ? src : undefined;
+  return { label: m.label ?? (src ? libelleDeRef(src.category, { id: src.id }, undefined, cat) : ''), value: amount, famille: 'jet', ref };
 }
 
 /** Variante ÉTIQUETÉE de `traumaCharPenalties` : mêmes valeurs, NOMMÉES par leur octroyeur via le
  *  convertisseur UNIQUE `passivePartLine` (une séquelle s'appelle « Fracture », pas « Séquelle » — le
  *  canal `charMod` dit désormais la MÊME chose que le canal `skillMod`, #1153). `ref` accompagne le nom
  *  jusqu'à la modale d'attaque (`volatileCharLines`). Source UNIQUE : `traumaCharPenalties` en dérive. */
-export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey): { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget }[] {
-  return passiveMods(c)
+export function traumaCharPenaltiesLabeled(c: Combatant, key: CharKey, cat: Catalogue = catalogueDuProcessus()): { kind: PassiveKind; label: string; mod: number; ref?: CodexTarget; src?: CodexTarget }[] {
+  return passiveMods(c, cat)
     .filter((m) => m.op.op === 'charMod' && !isAdditiveKind(m.kind) && m.op.characteristic === key && m.op.mod < 0)
     .map((m) => {
       const kind = m.kind ?? 'intrinseque';
       const mod = (m.op as Extract<GameOp, { op: 'charMod' }>).mod;
-      const part = passivePartLine(m, mod);
+      const part = passivePartLine(m, mod, cat);
       return { kind, label: part.label || kind, mod, ref: part.ref, src: m.src };
     });
 }
@@ -1173,8 +1174,8 @@ function senseMatches(opSense: PairedSense | undefined, testSense: PairedSense |
   return opSense == null || testSense == null || opSense === testSense;
 }
 
-/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture, LDB 18
- *  l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
+/** Pénalités permanentes à une Compétence nommée dues aux traumatismes (séquelle de fracture,
+ *  LDB 18 l.202/212 — ex. −5/−10 « Langue » après une fracture à la Tête). `testSense` restreint les `skillMod`
  *  qui portent un `sense` (Surdité, LDB 18 : Perception auditive seulement — `senseMatches`) au Test COURANT ;
  *  transmis par `testValue`. Sommées (LDB 14 l.95) ; ≤ 0. */
 export function traumaSkillPenaltyParts(c: Combatant, skill?: string, testSense?: PairedSense): PassiveMod[] {

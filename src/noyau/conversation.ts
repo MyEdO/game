@@ -3,10 +3,10 @@ import { ligneDeTexte } from '../engine/journal';
 import type { DialogueTransition } from './pendings';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, cloturer } from './combatEffects';
-import { nomDeLInterlocuteur } from './dialogue';
+import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { garanti } from '../lib/garanti';
 import { t } from '../i18n';
-import { toMoney } from '../engine/money';
+import { toBrass } from '../engine/money';
 import { payFromGroup } from './bourseFlow';
 import { type DialogueTurn, recordTurn } from './monde/dialogueHistory';
 import type { Get, Set } from './flowTypes';
@@ -39,11 +39,11 @@ function repondre(get: Get, set: Set, choix: string): void {
   const etat = garanti(st.dialogue, choix, 'conversation ouverte');
   const node = garanti(etat.dialogue.nodes.find((n) => n.id === etat.nodeId), etat.nodeId, 'nœud de la conversation');
   const choice = garanti(node.choices.find((c) => c.id === choix), choix, 'réponse du nœud');
-  // Option payante (auberge, péage, pot-de-vin) : dépense de groupe (aucun bénéficiaire héros
-  // unique) débitée AVANT les effets ; refus si le total du groupe ne couvre pas.
-  if (choice.cost) {
-    const cost = toMoney(choice.cost);
-    if (!payFromGroup(get, set, cost, { motif: 'dialogue' })) { get().ecrireAuJournal(ligneDeTexte(t('store.dialogueNoMoney'))); return; }
+  const { cost, refus } = devisDeReponse(st, choice);
+  if (refus) return;
+  if (cost && toBrass(cost) > 0 && !payFromGroup(get, set, cost, { motif: 'dialogue' })) {
+    get().ecrireAuJournal(ligneDeTexte(t('store.dialogueNoMoney')));
+    return;
   }
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec

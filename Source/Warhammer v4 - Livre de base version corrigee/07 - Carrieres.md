@@ -1,4 +1,4 @@
-*Pages PDF 48-50*
+*Pages PDF 48-51*
 
 # <span id="page-47-0" data-folio="46"></span>• CLASSES ET CARRIÈRES •
 

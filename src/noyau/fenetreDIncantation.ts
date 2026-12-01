@@ -32,6 +32,8 @@ import {
 import { extraTargetCapacity, missileOvercastDamageBonus, overcastSourceOf, overcastStepCost, type OvercastAxis } from '../engine/overcast';
 import type { ModLine } from '../engine/types';
 import { t } from '../i18n';
+import type { EntreeDuCoup } from '../engine/journal';
+import { coupDuProjectile } from '../engine/combat';
 
 type EtatDIncantation = Jeu & Partial<CatalogueDeLaPartie>;
 
@@ -95,8 +97,8 @@ export interface FenetreDIncantation {
   fermetures: FermeturesDuJet;
   /** Pourquoi l'annulation est refusée (`fermetures.cancel`), `null` si elle est offerte. */
   annulation: string | null;
-  /** L'issue du jet (`issueDeLIncantation`), `''` avant le jet ou quand l'opposition l'annule. */
-  issue: string;
+  /** L'issue du jet (`issueDeLIncantation`), `null` avant le jet ou quand l'opposition l'annule. */
+  issue: IssueDuLancer | null;
 }
 
 /** Ce que refuse le réglage `reglage` de l'incantation maintenant, en mots du joueur ; `null` : ouvert. La fermeture
@@ -144,8 +146,8 @@ function etatDeLaSurincantation(s: Jeu, cat: Catalogue) {
 }
 
 /** Ce qui refuse `pas` pas alloués à la Surincantation sur `axe` (la valeur de son réglage, `REGLAGE_DE_L_AXE`) : jet
- *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé. LDB 47
- *  l.15-17 */
+ *  non lancé, lanceur d'un autre siège, axe que le Sort n'ouvre pas, aucun pas à rendre, budget dépassé.
+ *  LDB 47 l.15-17 */
 export function refusDuPasDeSurincantation(s: EtatDIncantation, axe: OvercastAxis, pas: number): string | null {
   const e = etatDeLaSurincantation(s, catalogueDu(s));
   if (!e) return libelleDeLaFermeture('jetNonLance');
@@ -292,21 +294,27 @@ export function fenetreDIncantation(s: EtatDIncantation): FenetreDIncantation | 
   };
 }
 
-/** Issue de l'incantation : le Sort lancé (la ligne de touche du moteur pour un Projectile qui touche), la Maladresse, la
- *  réussite sous le NI, l'échec. `''` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
+/** L'issue d'une incantation telle que sa fenêtre la montre : le Sort lancé, critique ou non, la touche d'un Projectile
+ *  (son entrée de coup), la Maladresse, la réussite sous le NI, l'échec. LDB 46 l.22-32 */
+export type IssueDuLancer =
+  | { id: 'lance' | 'lanceCritique' | 'maladresse' | 'echec' }
+  | { id: 'tropFaible'; dr: number; ni: number }
+  | { id: 'touche'; coup: EntreeDuCoup };
+
+/** Issue de l'incantation ; `null` avant le jet, et pour un Sort lancé que l'opposition peut encore annuler ou a
  *  annulé : un Contre-sort à jouer ou qui dissipe, la cible principale qui résiste (#1004). LDB 46 l.22-32, l.156 */
-function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition' | 'pendingCounterspell'>): string {
+function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition' | 'pendingCounterspell'>): IssueDuLancer | null {
   const pc = s.pendingCast;
   const res = pc?.result;
-  if (!pc || !res) return '';
+  if (!pc || !res) return null;
   const contre = s.pendingCounterspell;
   const primaire = s.pendingCastOpposition?.participants.find((p) => p.id === pc.targetId);
   const annule = res.cast && (
     (!!contre && contre.participants.some((p) => !p.result || p.result.dispelled))
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
-  if (annule) return '';
-  if (res.cast) return pc.missile && res.hit ? res.log.texte : t(res.isCritical ? 'incantation.issue.lanceCritique' : 'incantation.issue.lance');
+  if (annule) return null;
+  if (res.cast) return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
   return res.isFumble
-    ? t('incantation.issue.maladresse')
-    : evaluateTest(res.roll, res.target).success ? t('incantation.issue.tropFaible', { dr: res.sl, ni: res.niRequired ?? 0 }) : t('incantation.issue.echec');
+    ? { id: 'maladresse' }
+    : evaluateTest(res.roll, res.target).success ? { id: 'tropFaible', dr: res.sl, ni: res.niRequired ?? 0 } : { id: 'echec' };
 }

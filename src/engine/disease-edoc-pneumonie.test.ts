@@ -13,8 +13,59 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { desDuTest, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { texteDe } from './journal.testkit';
+
+const vide = catalogueDeTest({});
+const symptome = (id: string) => idDeFixtureSousCatalogue('symptome', id, undefined, vide);
+const pneumonie = idDeFixtureSousCatalogue('maladie', 'pneumonie', undefined, vide);
+const resistance = idDeFixtureSousCatalogue('skill', 'resistance', undefined, vide);
+const extenue = idDeFixtureSousCatalogue('etat', 'extenue', undefined, vide);
+const edoc = { book: 'ennemi-dans-l-ombre-compagnon', page: 33 };
+const ldb = { book: 'livre-de-base', page: 189 };
+const rhume: NonNullable<LivreDeTest['maladies.json']>[number] = {
+  id: 'rhume-commun', type: 'maladies', label: 'Rhume commun', source: edoc,
+  contractDifficulty: 'intermediaire',
+  incubation: { dice: { n: 4, sides: 10, plus: 20 }, unit: 'hours' },
+  duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+  symptoms: [{ symptomId: symptome('touxEternuements') }, { symptomId: symptome('malaise') }],
+  mutation: { afterDays: 14, into: pneumonie },
+  reExposition: { prolonge: { dice: { n: 1, sides: 10 }, unit: 'days' } },
+};
+const cat = catalogueDeTest({
+  'maladies.json': [
+    rhume,
+    {
+      id: pneumonie, type: 'maladies', label: 'Pneumonie', source: edoc, contractDifficulty: 'intermediaire',
+      incubation: { dice: { n: 0, sides: 0 }, unit: 'hours' },
+      duration: { dice: { n: 3, sides: 10 }, unit: 'days' },
+      symptoms: [...rhume.symptoms, { symptomId: symptome('fievre') }],
+      dailyTest: {
+        symptomId: symptome('fievre'),
+        test: {
+          kind: 'test', test: { skill: { id: resistance }, difficulty: 'intermediaire' },
+          reussite: { kind: 'sequence', etapes: [] },
+          echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{
+            op: 'aggravateSymptom', disease: { id: pneumonie }, symptom: { id: symptome('fievre') }, severity: 'grave',
+            otherwise: [{ op: 'grantSymptom', disease: { id: pneumonie }, symptom: { id: symptome('toxine') } }],
+          }] } },
+        },
+      },
+    },
+  ],
+  'symptoms.json': [
+    { type: 'symptoms', id: 'fievre', label: 'Fièvre', source: ldb },
+    { type: 'symptoms', id: 'malaise', label: 'Malaise', source: ldb, passive: [
+      { op: 'condition', id: { id: extenue }, resolveWindow: 'none' },
+    ] },
+    { type: 'symptoms', id: 'touxEternuements', label: 'Toux et éternuements', source: ldb },
+    { type: 'symptoms', id: 'toxine', label: 'Toxine', source: { ...ldb, page: 190 } },
+  ],
+  'etats.json': [
+    { type: 'etats', id: extenue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { ...ldb, page: 169 } },
+  ],
+});
 
 /** La porte, quand le Test différé n'est pas le sujet du test. */const ignore: UpkeepDeferTest = () => {};
 
@@ -38,21 +89,21 @@ const fievre = (c: Combatant) => c.diseases!.find((d) => d.id === 'pneumonie')!.
 
 describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () => {
   it('14 jours de symptômes : le rhume tient encore ; le 15ᵉ : il se transforme en pneumonie', () => {
-    const c = hero({ diseases: [contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 })!] });
+    const c = hero({ diseases: [contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 }, cat)!] });
     // Le rhume ne porte aucun Test de cycle (Toux et éternuements / Malaise n'ont pas d'`onTick`) : rien n'est tiré.
-    tickDisease(c, 14 * MINUTES_PER_DAY, seq([]), ignore);
+    tickDisease(c, 14 * MINUTES_PER_DAY, seq([]), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
     expect(c.diseases![0].activeDaysElapsed).toBe(14);
 
     // 15ᵉ jour : la durée de la PNEUMONIE contractée est 3d10 → 4+4+4 = 12 jours.
-    const log = tickDisease(c, MINUTES_PER_DAY, seq([4, 4, 4]), ignore);
+    const log = tickDisease(c, MINUTES_PER_DAY, seq([4, 4, 4]), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id)).toEqual(['pneumonie']);
     expect(log.some((l) => /se transforme en/.test(texteDe(l)))).toBe(true);
   });
 
   it('la pneumonie née de la mue démarre ACTIVE avec ses symptômes RAW (l.100-102)', () => {
-    const c = hero({ diseases: [contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 })!] });
-    tickDisease(c, 15 * MINUTES_PER_DAY, seq([4, 4, 4]), ignore);
+    const c = hero({ diseases: [contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 }, cat)!] });
+    tickDisease(c, 15 * MINUTES_PER_DAY, seq([4, 4, 4]), ignore, undefined, undefined, cat);
     const pn = c.diseases![0];
     expect(pn.phase).toBe('active');
     expect(pn.minutesLeft).toBe(12 * MINUTES_PER_DAY);
@@ -60,21 +111,27 @@ describe('Rhume commun → Pneumonie : la mue à 14 jours (EDOC 08 l.122)', () =
   });
 
   it('la mue est portée par la DONNÉE (aucun id de maladie codé dans le moteur)', () => {
-    expect(diseaseDefs()['rhume-commun'].mutation).toEqual({ afterDays: 14, into: 'pneumonie' });
+    const sansMue = catalogueDeTest({
+      ...bibliothequeDe(cat),
+      'maladies.json': cat['maladies.json']!.map((m) => m.id === rhume.id ? { ...rhume, mutation: undefined } : m),
+    });
+    const c = hero({ diseases: [contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 }, sansMue)!] });
+    tickDisease(c, 15 * MINUTES_PER_DAY, seq([]), ignore, undefined, undefined, sansMue);
+    expect(c.diseases!.map((d) => d.id)).toEqual(['rhume-commun']);
   });
 });
 
 describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () => {
   it('échec → le symptôme Fièvre devient Grave ; nouvel échec (Fièvre Grave en vigueur) → symptôme Toxine', () => {
     // incubation « Instantanée » (l.100) → phase active d'emblée ; durée 3d10 → 5+5+5 = 15 jours.
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     expect(c.diseases![0].phase).toBe('active');
 
     // Le Test part à la porte ; l'issue est INJECTÉE (échec), la conséquence passe par l'applier.
     const jour = (success: boolean) => {
       const { specs, defer } = porteEntretien();
-      tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
-      for (const s of specs) applique(c, s, { success }, desDuTest);
+      tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, cat);
+      for (const s of specs) applique(c, s, { success }, desDuTest, cat);
     };
     jour(false);
     expect(fievre(c).severity).toBe('grave');
@@ -85,30 +142,30 @@ describe('Pneumonie : le Test de Résistance quotidien (EDOC 08 l.104-108)', () 
   });
 
   it('réussite → rien ne s’aggrave (la Fièvre reste au palier de base)', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
-    for (const s of specs) applique(c, s, { success: true }, desDuTest); // issue INJECTÉE : réussite
+    tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, cat);
+    for (const s of specs) applique(c, s, { success: true }, desDuTest, cat); // issue INJECTÉE : réussite
     expect(fievre(c).severity).toBeUndefined();
     expect(symptomIds(c)).toEqual(['fievre', 'malaise', 'touxEternuements']);
   });
 
   it('l’aggravation ne touche QUE l’instance portée (le catalogue partagé reste intact)', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
-    for (const s of specs) applique(c, s, { success: false }, desDuTest);
+    tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, cat);
+    for (const s of specs) applique(c, s, { success: false }, desDuTest, cat);
     expect(fievre(c).severity).toBe('grave');
-    expect(diseaseDefs()['pneumonie'].symptoms.find((s) => s.symptomId === 'fievre')!.severity).toBeUndefined();
+    expect(diseaseDefs(cat)['pneumonie'].symptoms.find((s) => s.symptomId === 'fievre')!.severity).toBeUndefined();
   });
 });
 
 describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’entretien', () => {
   it('tickDisease(defer) : le Test est DIFFÉRÉ en étape `maladie-test-quotidien` et n’est PAS roulé', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
     // seq([]) : un seul jet tiré renverrait `undefined` — le moteur ne DOIT rien rouler.
-    tickDisease(c, MINUTES_PER_DAY, seq([]), defer);
+    tickDisease(c, MINUTES_PER_DAY, seq([]), defer, undefined, undefined, cat);
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien']);
     expect(specs[0].difficulty).toBe('intermediaire');
     expect(specs[0].test, 'EDOC 08 l.104 — « Test de Résistance Intermédiaire (+0) »').toEqual({ skill: { id: 'resistance' } });
@@ -119,61 +176,61 @@ describe('Pneumonie : le Test quotidien passe par le canal INFLUENÇABLE de l’
   });
 
   it('dailyDiseaseUpkeep(defer) : la même étape remonte depuis l’entretien quotidien', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const { specs, defer } = porteEntretien();
-    dailyDiseaseUpkeep(c, seq([]), defer);
+    dailyDiseaseUpkeep(c, seq([]), defer, undefined, undefined, cat);
     expect(specs.map((s) => s.kind)).toEqual(['maladie-test-quotidien']);
   });
 
   it('l’applicateur de l’étape (applyOps sur `onFail`) produit la MÊME échelle d’aggravation', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
-    const onFail = spellOps(diseaseDefs()['pneumonie'].dailyTest!.test.echec, 'target');
-    applyOps(c, onFail, { idNeuf: idsDeTest, rng: seq([]) });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
+    const onFail = spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
+    applyOps(c, onFail, { idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(fievre(c).severity).toBe('grave');
-    applyOps(c, onFail, { idNeuf: idsDeTest, rng: seq([]) });
+    applyOps(c, onFail, { idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
 });
 
 describe('`aggravateSymptom` : TROIS issues distinctes, jamais un booléen (EDOC 08 l.104-108)', () => {
-  const onFail = () => spellOps(diseaseDefs()['pneumonie'].dailyTest!.test.echec, 'target');
+  const onFail = () => spellOps(diseaseDefs(cat)['pneumonie'].dailyTest!.test.echec, 'target');
 
   it('symptôme présent, PAS encore à cette sévérité → `aggrave` (et rien de l’échelon suivant)', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave').etat).toBe('aggrave');
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
+    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('aggrave');
     expect(symptomIds(c)).not.toContain('toxine');
   });
 
   it('symptôme DÉJÀ à cette sévérité → `deja` : c’est CE cas, et lui seul, qui ouvre l’échelon suivant', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
-    applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]) }); // Fièvre → Grave
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave').etat).toBe('deja');
-    applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]) });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
+    applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]), catalogue: cat }); // Fièvre → Grave
+    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('deja');
+    applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(symptomIds(c)).toContain('toxine');
   });
 
   it('symptôme ABSENT → `absent` : l’échelon `otherwise` ne s’ouvre PAS (le Toxine ne tombe pas)', () => {
-    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]))!] });
+    const c = hero({ diseases: [contractDisease('pneumonie', seq([5, 5, 5]), undefined, cat)!] });
     const dz = c.diseases![0];
     dz.symptoms = dz.symptoms.filter((s) => s.symptomId !== 'fievre'); // aucune Fièvre portée
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave').etat).toBe('absent');
+    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('absent');
     // L'État *Exténué* que le Malaise PORTE (LDB 20 l.188) est posé d'avance : il n'appartient pas à
     // la chaîne d'aggravation, et ce test-ci ne juge QU'elle.
-    syncDerivedConditions(c);
-    const log = applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]) });
+    syncDerivedConditions(c, cat);
+    const log = applyOps(c, onFail(), { idNeuf: idsDeTest, rng: seq([]), catalogue: cat });
     expect(symptomIds(c), 'sans Fièvre, la chaîne ne descend pas jusqu’à Toxine').not.toContain('toxine');
     expect(log.map((e) => texteDe(e)), 'rien à journaliser non plus').toEqual([]);
   });
 
   it('maladie non portée → `absent` (même verdict, même silence)', () => {
     const c = hero({ diseases: [] });
-    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave').etat).toBe('absent');
+    expect(aggravateDiseaseSymptom(c, 'pneumonie', 'fievre', 'grave', cat).etat).toBe('absent');
   });
 });
 
 describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)', () => {
   const op = (patch: Record<string, unknown>) =>
-    parserSousCatalogue(gameOpSchema, { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave', ...patch }, catalogueDuProcessus());
+    parserSousCatalogue(gameOpSchema, { op: 'aggravateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'fievre' }, severity: 'grave', ...patch }, cat);
 
   it('la forme JUSTE passe', () => {
     expect(op({}).success).toBe(true);
@@ -188,9 +245,9 @@ describe('FK des ops de symptôme : une coquille est REFUSÉE AU PARSE (#674 M1)
   });
 
   it('`grantSymptom` porte les MÊMES deux clés étrangères', () => {
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }, catalogueDuProcessus()).success).toBe(true);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxin' } }, catalogueDuProcessus()).success).toBe(false);
-    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumoni' }, symptom: { id: 'toxine' } }, catalogueDuProcessus()).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }, cat).success).toBe(true);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxin' } }, cat).success).toBe(false);
+    expect(parserSousCatalogue(gameOpSchema, { op: 'grantSymptom', disease: { id: 'pneumoni' }, symptom: { id: 'toxine' } }, cat).success).toBe(false);
   });
 });
 
@@ -198,12 +255,12 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
   it('pneumonie déjà contractée → aucune ligne « se transforme en », et le rhume cède quand même la place', () => {
     const c = hero({
       diseases: [
-        contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 })!,
-        contractDisease('pneumonie', seq([]), { duration: 60 })!,
+        contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 40 }, cat)!,
+        contractDisease('pneumonie', seq([]), { duration: 60 }, cat)!,
       ],
     });
     // Aucun jet n'est roulé par le moteur (ils partent à la porte) : seule la MUE du 15ᵉ jour bouge la liste.
-    const log = tickDisease(c, 15 * MINUTES_PER_DAY, seq([]), ignore);
+    const log = tickDisease(c, 15 * MINUTES_PER_DAY, seq([]), ignore, undefined, undefined, cat);
     expect(c.diseases!.map((d) => d.id), 'le rhume disparaît (la mue a bien eu lieu)').toEqual(['pneumonie']);
     expect(log.some((l) => /se transforme en/.test(texteDe(l))), 'aucune 2ᵉ pneumonie n’a été contractée').toBe(false);
     expect(log.some((l) => /cède la place/.test(texteDe(l))), 'la mue est journalisée pour ce qu’elle est').toBe(true);
@@ -212,11 +269,11 @@ describe('MUE vers une maladie DÉJÀ portée : le journal ne ment pas (#674 R2)
 
 describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposition`, EDOC 08 l.122)', () => {
   it('porteur d’une maladie qui porte `reExposition` → durée prolongée du temps authoré + ligne rendue', () => {
-    const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 })!;
+    const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 }, cat)!;
     dz.phase = 'active';
     dz.minutesLeft = dz.durationMinutes;
     const c = hero({ diseases: [dz] });
-    const log = contractDiseaseOnce(c, 'rhume-commun', seq([7])); // 1d10 → 7 jours
+    const log = contractDiseaseOnce(c, 'rhume-commun', seq([7]), undefined, cat); // 1d10 → 7 jours
     expect(c.diseases!.length, 'aucune 2ᵉ instance contractée').toBe(1);
     expect(dz.durationMinutes).toBe((5 + 7) * MINUTES_PER_DAY);
     expect(dz.minutesLeft).toBe((5 + 7) * MINUTES_PER_DAY);
@@ -224,20 +281,20 @@ describe('RÉ-EXPOSITION : la prolongation est portée par la DONNÉE (`reExposi
   });
 
   it('porteur d’une maladie SANS `reExposition` → rien (aucune prolongation inventée)', () => {
-    expect(diseaseDefs()['pneumonie'].reExposition, 'la pneumonie n’en porte pas').toBeUndefined();
-    const dz = contractDisease('pneumonie', seq([]), { incubation: 0, duration: 5 })!;
+    expect(diseaseDefs(cat)['pneumonie'].reExposition, 'la pneumonie n’en porte pas').toBeUndefined();
+    const dz = contractDisease('pneumonie', seq([]), { incubation: 0, duration: 5 }, cat)!;
     const c = hero({ diseases: [dz] });
-    expect(contractDiseaseOnce(c, 'pneumonie', seq([7]))).toEqual([]);
+    expect(contractDiseaseOnce(c, 'pneumonie', seq([7]), undefined, cat)).toEqual([]);
     expect(dz.durationMinutes).toBe(5 * MINUTES_PER_DAY);
   });
 
   it('`contraction: false` : un héros SAIN ne contracte rien, la ré-exposition d’un porteur agit quand même', () => {
     const sain = hero({ diseases: [] });
-    expect(contractDiseaseOnce(sain, 'rhume-commun', seq([7]), { contraction: false })).toEqual([]);
+    expect(contractDiseaseOnce(sain, 'rhume-commun', seq([7]), { contraction: false }, cat)).toEqual([]);
     expect(sain.diseases!.length).toBe(0);
-    const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 })!;
+    const dz = contractDisease('rhume-commun', seq([]), { incubation: 0, duration: 5 }, cat)!;
     const porteur = hero({ diseases: [dz] });
-    expect(contractDiseaseOnce(porteur, 'rhume-commun', seq([3]), { contraction: false }).length).toBe(1);
+    expect(contractDiseaseOnce(porteur, 'rhume-commun', seq([3]), { contraction: false }, cat).length).toBe(1);
     expect(dz.durationMinutes).toBe((5 + 3) * MINUTES_PER_DAY);
   });
 });

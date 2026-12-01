@@ -11,7 +11,7 @@ import type { BattleState } from './etat';
 import { applyAttackResult } from './combatFlow';
 import { shieldReactionCost } from '../engine/combatFeatures/dispatch';
 import { seedBattleRng } from './battleRng';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { isOutOfAction } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import type { ReactionDeBouclier } from './pendings';
@@ -19,6 +19,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,18 +55,18 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
 
 /** Parade au Bouclier, Test opposé GAGNÉ par la défense au jet `roll`, DR opposé 3. */
 const defenseGagnee = (roll = 24): AttackResult => ({
-  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 3, critical: false, advantageTo: 'defenseur', defenderDefeated: false, log: 'Attaquant manque Défenseur.',
+  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 3, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   parryWeapon: SHIELD,
-  defenderDetail: { label: 'Corps à corps', base: 50, target: 50, roll, success: true, sl: 2, mods: [], mode: 'parade' },
-  attackerDetail: { label: 'Corps à corps', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [] },
+  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll, success: true, sl: 2, mods: [], mode: 'parade' },
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [] },
 } as unknown as AttackResult);
 
 /** Parade au Bouclier, Test opposé PERDU : l'attaquant touche. */
 const defensePerdue = (): AttackResult => ({
   hit: true, attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
-  log: 'Attaquant touche Défenseur.', parryWeapon: SHIELD,
-  defenderDetail: { label: 'Corps à corps', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
-  attackerDetail: { label: 'Corps à corps', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] },
+  issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
+  defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
+  attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] },
 } as unknown as AttackResult);
 
 const G = () => banc.getState();
@@ -77,7 +78,7 @@ const coup = (res: AttackResult, reaction: ReactionDeBouclier, suite: Record<str
   applyAttackResult(G, S, cur('a1'), cur('d1'), SWORD, res, { suite: { enchainement: { mode: 'aucun' }, reaction, ...suite } });
 
 describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () => {
-  beforeEach(() => { setRule('combat-aa-avantage-groupe', true); });
+  beforeEach(() => { reglerLaPartie('combat-aa-avantage-groupe', true); });
 
   it('offre la réaction (coût 2) au Bouclier + talent ; ni à l’Épée, ni sans le talent', () => {
     setup({ reserve: 3 });
@@ -129,7 +130,7 @@ describe('Porte-bouclier — réaction à coût d’Avantages (AA 13 l.84)', () 
   });
 
   it('B5 — mode Livre de base : réaction absente, aucune frappe', () => {
-    resetRule('combat-aa-avantage-groupe');
+    retablirLaPartie('combat-aa-avantage-groupe');
     setup({ reserve: 3 });
     expect(shieldReactionCost(cur('d1'), SHIELD)).toBe(0);
     coup(defenseGagnee(), 'degats'); draine();

@@ -8,6 +8,9 @@ import { isRoomZone, occupiedRoomIds, roomsByTile } from './rooms';
 import { PIECES_DU_RELAIS, relaisAEtage } from '../../scenes/fixtures/plans.testkit';
 import { scenario as fenetreEcuries } from '../../scenes/test-scenarios/23-fenetre-ecuries';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 function sceneWithRooms(
   walls: WallSeg[] = [],
@@ -272,7 +275,7 @@ describe('roomPortals — graphe dérivé des pièces', () => {
  * jour, ce test tombe avec elle.
  */
 describe('portalsForParty — mêmes sorties que la recherche de chemin, sur le relais à étage', () => {
-  const scene = relaisAEtage();
+  const scene = relaisAEtage(CAT);
 
   /** Signature COMPLÈTE d'un accès, hors `id` — lequel est dérivé de champs tous présents ici
    *  (arête, étage, zone de rattachement) : deux accès de même signature portent le même `id`. */
@@ -390,7 +393,7 @@ describe('roomPortals — mémoïsé par scène, et rafraîchi dès qu’elle ch
  * largeur plein-carte. Deux contrats verrouillent l'échange : le résultat est le MÊME (équivalence
  * avec l'exploration, gardée ici comme ORACLE), et son coût ne vit plus dans le pas.
  */
-const relais = relaisAEtage();
+const relais = relaisAEtage(CAT);
 
 /** L'ANCIENNE formulation, gardée comme oracle : une exploration en largeur par appel. */
 function parExplorationEnLargeur(scene: Scene, from: Pt, occupiedZoneIds: ReadonlySet<string>): RoomPortal[] {
@@ -426,7 +429,7 @@ const signature = ({ id: _id, ...reste }: RoomPortal) => JSON.stringify(reste);
 describe('portalsForParty — mêmes sorties que l’exploration en largeur, sur des plans bâtis', () => {
   const cartes: [string, Scene][] = [
     ['relais à étage', relais],
-    ['fenêtre sur les écuries', fenetreEcuries.construire(idsDeTest).scene],
+    ['fenêtre sur les écuries', fenetreEcuries.construire(idsDeTest, CAT).scene],
   ];
 
   /** Échantillon de positions : cases MARCHABLES réparties sur toute la carte (toutes couches) ET

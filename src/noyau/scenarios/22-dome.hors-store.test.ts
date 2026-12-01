@@ -1,7 +1,7 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { applyAttackResult, runEnemyAI, applyCast } from '../../noyau/combatFlow';
 import { findSpellById } from '../../data';
@@ -11,11 +11,13 @@ import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
-import { texteDe } from '../../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * DÔME (`LDB 47 l.410`) : preuve LIVE sur la scène RÉELLE du scénario — le sort du CATALOGUE (ses ops,
@@ -25,7 +27,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
 
 const tir = (): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
-  critical: false, advantageTo: null, defenderDefeated: false, log: '',
+  critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
 });
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;
@@ -33,7 +35,7 @@ const epee = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 0 }
 
 /** Ouvre le combat du scénario et POSE le Dôme par les ops du sort CURÉ (jamais une aura à la main). */
 function startDome(): { sorciere: Combatant; protegee: Combatant; archer: Combatant; orc: Combatant } {
-  banc.setState({ battle: null, party: scenario.construire(idsDeTest).party });
+  banc.setState({ battle: null, party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('enc-dome');
   banc.getState().fenetreValider('debutDuRound');

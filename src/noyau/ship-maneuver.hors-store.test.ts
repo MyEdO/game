@@ -94,7 +94,7 @@ describe('virerLeNavire (action store) — vire le cap, branché aux arcs', () =
 });
 
 it('la barge de l’embuscade garde le cap de ses ponts pendant un geste d’orientation ou de navigation (#3835)', () => {
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(embuscadeFluviale, idsDeTest, banc.getState().catalogue));
   const id = 'enemy-enc-fluvial-5';
   const avant = banc.getState();
   expect(avant.facing[id]).toBeUndefined();
@@ -152,7 +152,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
       routeId: 'traversee', fromPlaceId: 'a', toPlaceId: 'b', mode: 'mer',
       km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge,
       sea: {
-        heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1)), windFrom: 'est',
+        heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1), false, banc.getState().catalogue), windFrom: 'est',
         daysAtSea: 1, lines: [], milesToday: 0, hullAtDayStart: barge.wounds.current,
       },
     };

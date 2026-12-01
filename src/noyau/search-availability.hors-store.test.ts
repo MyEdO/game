@@ -5,7 +5,6 @@
  * Disponibilité (LDB 59 l.50) — cumulable avec la Carrière cohérente jusqu'au plafond +20 %.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
@@ -15,12 +14,11 @@ import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { partyAssisted } from '../engine/skills';
-import { traceLineOf } from '../engine/traceLine';
 import { stepDetail } from './rollSeam';
-import { dataLabel, refLabel } from '../data';
+import { dataLabel } from '../data';
 import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { donneeDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -57,9 +55,9 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     expect(banc.getState().merchant).not.toBeNull(); // le marchand reste ouvert, stock rafraîchi
   });
 
-  // Journal : le jet au patron UNIQUE des Tests nommés (`traceLineOf`, dérivé par le socle de cascade),
-  // puis la conséquence, qui ne redit pas le dé — jamais « (Ragot dé) », où le dé se lit comme un niveau.
-  it('le journal porte la ligne de dé du Ragot, puis la journée aux marchés', () => {
+  // Journal : l'entrée du jet (posée par le socle de cascade), puis la conséquence, qui ne redit pas le dé — jamais
+  // « (Ragot dé) », où le dé se lit comme un niveau.
+  it('le journal porte l’entrée de dé du Ragot, puis la journée aux marchés', () => {
     const h = { ...gossiper(90), label: 'Colporteur' } as Combatant;
     banc.setState({ party: [h], scene: merchantScene(), merchantStocks: {}, gameTime: 8 * 60, journal: [] });
     banc.getState().ouvrirLeMarchand('pnj');
@@ -69,10 +67,12 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
     des.mockRestore();
     expect(d100, 'un seul d100 : le Ragot').toHaveLength(1);
     const jet = evaluateTest(d100[0], cibleDuTest(partyAssisted([h], { skill: { id: 'ragot' }, characteristic: 'sociabilite' })!.value));
-    const journal = banc.getState().journal.map((e) => texteDe(e));
-    const de = journal.indexOf(traceLineOf({ who: fixtureText(h.label), label: refLabel('skills', { id: 'ragot' }), roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success }));
-    expect(de, journal.join(' | ')).toBeGreaterThanOrEqual(0);
-    expect(journal.slice(de + 1), journal.join(' | ')).toContain(String(stepDetail(dataLabel(h.label), t(jet.success ? 'mf.rechercheReussie' : 'mf.rechercheRatee'))));
+    const journal = banc.getState().journal;
+    const dit = JSON.stringify(journal);
+    const de = journal.findIndex((e) => e.sorte === 'jet' && e.camp.nom === h.label && 'teste' in e.camp.sujet && e.camp.sujet.teste.skill?.id === 'ragot'
+      && e.camp.roll === jet.roll && e.camp.cible === jet.target && e.camp.dr === jet.sl && e.reussi === jet.success);
+    expect(de, dit).toBeGreaterThanOrEqual(0);
+    expect(journal.slice(de + 1).map((e) => donneeDe(e)), dit).toContain(String(stepDetail(dataLabel(h.label), t(jet.success ? 'mf.rechercheReussie' : 'mf.rechercheRatee'))));
   });
 
   it('Ragot réussi → réassort AVEC le bonus ; échoué → réassort SANS (stocks distincts)', () => {

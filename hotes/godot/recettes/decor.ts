@@ -29,6 +29,7 @@ import {
 import type { Dir4 } from '../../../src/geometry/dir8';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { buildOperaFloorplan } from '../../../src/scenes/opera/floorplan';
+import { composerLeJeu } from '../../../src/hote/catalogue';
 
 /** Les entrées de `echantillon` que l'atelier envoie, dans l'ordre des gestes de la recette : un décor, la mer, une
  *  matière de relief, une matière de toit et `MUR_CRENELE`, dont la brèche abat la couronne et dont la case crénelée
@@ -158,7 +159,7 @@ export function figerLeDecor(listage: Listage) {
     volee: appel('echantillon', { famille: 'sol', id: SOL_A_MARCHES }),
     toit: {
       ...tableTotale(PLATEAUX_DU_TOIT.map(String), (_, i) => echantillonDessine({ ...sceneDEchantillon('toit', TOIT), metresPerTile: PLATEAUX_DU_TOIT[i] })),
-      opera: sansMorceaux(echantillonDessine(buildOperaFloorplan())),
+      opera: sansMorceaux(echantillonDessine(buildOperaFloorplan(composerLeJeu({})))),
     },
   };
 }

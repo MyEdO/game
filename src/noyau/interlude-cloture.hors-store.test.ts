@@ -8,6 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
+import { jetSansEffet } from './interlude.testkit';
 import { emptyScene } from './monde/scene';
 import { createHero } from '../engine/character';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -22,8 +23,8 @@ import { texteDe } from '../engine/journal.testkit';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
-/** Dés d'Événement choisis dans la donnée (`interludeEvents.json`). */
-const SANS_EFFET = 1; // « Allié inculpé » : aucun effet chiffré
+/** Dés d'Événement choisis dans la donnée (Tableau des Événements, `tables.json`). */
+const SANS_EFFET = jetSansEffet('tableau-des-evenements');
 const PREVOT = 22; // « Le Prévôt arrive »
 const KLEPTO = 83; // « Kleptomane »
 
@@ -78,6 +79,7 @@ describe('Clôture — le devis est ce que le geste applique', () => {
       conserve: 1200,
       commandes: ['dague'],
       ouvrages: [],
+      testsDeGain: [],
       lots: [{ heroId: c, lots: [{ ops: [{ op: 'condition', id: { id: 'extenue' }, value: 1 }], ctx: { label: 'Faire jaser la cour' } }] }],
       jours: 16,
       reprise: 21900, // aube (05:00) au terme de la seizième nuit

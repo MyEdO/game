@@ -191,7 +191,7 @@ test('écart : un stock qui décrit EXACTEMENT les sites observés ne dit rien',
   assert.deepEqual([neuves, perimees], [[], []])
 })
 
-// SURVIE (#1820) : une régénération de stock ne rajeunit pas une dette. Contrat tenu ICI parce que
+// SURVIE : une régénération de stock ne rajeunit pas une dette. Contrat tenu ICI parce que
 // toute régénération le lit (`entreesRegenerees`, `stockDeSites.mjs`), sous toute politique.
 const MESUREES = () => sitesEnEntrees([
   { famille: 'f', fichier: 'Source/L/01 - A.md', ref: 'r1' },

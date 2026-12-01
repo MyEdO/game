@@ -1,8 +1,8 @@
 /**
  * La dépense d'expérience (#4411), au gabarit de la fiche (`../../heros.md`, section `progression-depense-d-experience`) :
- * coûts LDB 07 l.55-60, hors carrière l.91, Talent l.105, achèvement l.124-131, niveau suivant l.137, autre carrière
- * l.118 et l.144 ; emplacement « (Au choix) » LDB 09 l.38 ; Sorts LDB 10 l.680-696, l.714-722, composant LDB 46
- * l.107-113. Vue `src/noyau/monde/advancement.ts:143-317`, `src/engine/grimoire.ts:176-193`.
+ * coûts LDB 07 l.55-60, hors carrière l.95, Talent l.109, achèvement l.128-135, niveau suivant l.141, autre carrière
+ * l.118 et l.144 ; emplacement « (Au choix) » LDB 09 l.38 ; Sorts LDB 10 l.680-696, l.714-722, composant
+ * LDB 46 l.107-113. Vue `src/noyau/monde/advancement.ts:143-317`, `src/engine/grimoire.ts:176-193`.
  */
 import type { Carac, CompetenceAAugmenter, DepenseDExperience, Ecran, IdentiteQuiProgresse } from './maquette.ts';
 

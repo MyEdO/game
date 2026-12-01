@@ -52,9 +52,9 @@ export interface MachinerieDuNoyau {
   /** Change de scène vers `sceneId` du registre, au point d'entrée `entry` ou à la case `pos` (`transitionBack`) ;
    *  appelé par les Effets de scène, l'arrivée d'un trajet, la mer et l'entrée à un point d'intérêt du lieu. */
   quitterLaScene: (sceneId: string, entry?: string, pos?: Pt) => void;
-  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), puis
-   *  lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont d'un combat en mer et l'entrée de la
-   *  porte de l'hôte (`entrerDansLaSceneConstruite`). */
+  /** Enregistre la scène construite `scene` et y fait entrer le groupe en gardant le monde (`quitterLaScene`), la met à
+   *  l'écran (`screen: 'campaign'`), puis lance le combat direct `combat` s'il est donné (`lancerLeCombat`) : le pont
+   *  d'un combat en mer et l'entrée de la porte de l'hôte (`entrerDansLaSceneConstruite`). */
   entrerDansLaScene: (scene: Scene, combat?: Parameters<MachinerieDuNoyau['lancerLeCombat']>) => void;
   /** Ouvre un interlude de N semaines (Effet d'éditeur `interlude` ou appel direct). */
   ouvrirLInterlude: (weeks?: number) => void;
@@ -135,7 +135,7 @@ export interface MachinerieDuNoyau {
   ouvrirLaDesignation: (p: PendingDesignationHeros) => boolean;
   // ── Héros et possessions ──
   /** Accorde une Faveur (Activité à contrepartie / événement du Tableau / Effet `grantFavor`). */
-  accorderLaFaveur: (heroId: IdDeHeros, level: import('../engine/favor').FavorLevel, owedTo: string, desc: string) => void;
+  accorderLaFaveur: (heroId: IdDeHeros, level: import('../engine/favor').FavorLevel, owedTo: string, desc: string, sens: import('../engine/favor').SensDeFaveur) => void;
   /** Octroie des PX à un héros (LDB 07). */
   accorderLesPx: (heroId: IdDeHeros, amount: number) => void;
   /** Dénoue le vol terrestre GRADUÉ (#327) : applique la perte d'Enc du convoi selon l'issue
@@ -146,7 +146,7 @@ export interface MachinerieDuNoyau {
   /** Réaffecte le propriétaire (succession, don, vente). */
   transmettreLaPossession: (uid: IdDePossession, newOwnerId: IdDeHeros) => void;
   /** Ajoute un trait appris (`learnedTraits`, nature `bete`). */
-  apprendreLeTrait: (uid: IdDePossession, traitId: string) => void;
+  apprendreLeTrait: (uid: IdDePossession, traitId: string, valeur?: number) => void;
   // ── Tirage ──
   /** Réensemence le RNG de combat (déterminisme des tests + future coop réseau). */
   ensemencerLeTirage: (seed: number) => void;

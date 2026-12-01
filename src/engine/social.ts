@@ -12,14 +12,14 @@ import { findCareerById, levelsForCareer } from '../data';
 import { t } from '../i18n';
 import type { FlowTest } from './flowCore';
 import { RULE_REF } from './ruleRefs';
-import type { ModLine } from './types';
+import type { ActiveEffect, Combatant, EffectSource, ModLine } from './types';
 
 /** Ce que lisent les Statuts d'un personnage : carrière, niveau, effets actifs (forme structurelle, que la
  *  Condition PARTY-level `status` de `flowCore.ts` partage avec `Combatant`). */
 export interface PorteurDeStatut {
   career?: string;
   careerLevel?: number;
-  activeEffects?: readonly { statusMod?: number }[];
+  activeEffects?: readonly { statusMod?: number; echelonMod?: number }[];
 }
 
 /** Statut d'un personnage dont la carrière ou le niveau est introuvable dans la donnée. */
@@ -48,10 +48,42 @@ export function decalerLeStatut(statut: Status, delta: number): Status {
   return { tier, standing };
 }
 
-/** Statut PERÇU : le Statut tenu (`statutTenu`) décalé de la SOMME des `statusMod` actifs. SEUL lecteur du
- *  Statut perçu d'un personnage. LDB 08 l.93-101, LDB 23 l.234 */
+/** Statut EFFECTIF : le Statut de carrière décalé de la SOMME des `statusMod` actifs, puis des Échelons perdus
+ *  (`echelonMod`), jusqu'au plus bas. SEUL lecteur du Statut d'un personnage. LDB 08 l.101, LDB 23 l.234 ; CRB 048 l.206 */
 export function actorStatus(c: PorteurDeStatut): Status {
-  return decalerLeStatut(statutTenu(c), (c.activeEffects ?? []).reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  const effets = c.activeEffects ?? [];
+  const { tier, standing } = decalerLeStatut(statutTenu(c), effets.reduce((s, e) => s + (e.statusMod ?? 0), 0));
+  const rang = Math.max(0, ECHELONS_DE_STATUT.indexOf(tier) + effets.reduce((s, e) => s + (e.echelonMod ?? 0), 0));
+  return { tier: ECHELONS_DE_STATUT[rang], standing };
+}
+
+/** Source des Standings perdus aux devoirs du rang (`perdreUnStanding`). CRB 048 l.19 */
+export const CHARGES_DU_POUVOIR: EffectSource = { kind: 'regle', id: 'charges-du-pouvoir' };
+
+const standingPerdu = (e: ActiveEffect): boolean => e.source?.kind === CHARGES_DU_POUVOIR.kind && e.source.id === CHARGES_DU_POUVOIR.id;
+
+/** Les Standings que `c` a perdus aux devoirs du rang, et qu'il n'a pas regagnés. CRB 048 l.19 */
+export const standingsPerdus = (c: Pick<Combatant, 'activeEffects'>): number => (c.activeEffects ?? []).filter(standingPerdu).length;
+
+/** `c` perd un Standing pour de bon dans son Échelon ; le perdre jusqu'à 0 le fait redescendre d'un Niveau de sa
+ *  carrière, sans PX, et la perte est soldée. Rend le Niveau d'arrivée d'une redescente, sinon `null`. Mute `c`.
+ *  CRB 048 l.19-25 */
+export function perdreUnStanding(c: Combatant, label: string): number | null {
+  if (statutTenu(c).standing - standingsPerdus(c) - 1 > 0) {
+    c.activeEffects = [...(c.activeEffects ?? []), { label, bonus: 0, duration: { scale: 'permanent' }, statusMod: -1, source: { ...CHARGES_DU_POUVOIR } }];
+    return null;
+  }
+  c.activeEffects = (c.activeEffects ?? []).filter((e) => !standingPerdu(e));
+  c.careerLevel = Math.max(1, (c.careerLevel ?? 1) - 1);
+  return c.careerLevel;
+}
+
+/** `c` regagne un des Standings perdus aux devoirs du rang, s'il en a perdu. Mute `c`. CRB 048 l.19 */
+export function regagnerUnStanding(c: Combatant): boolean {
+  const i = (c.activeEffects ?? []).findIndex(standingPerdu);
+  if (i < 0) return false;
+  c.activeEffects = c.activeEffects!.filter((_, j) => j !== i);
+  return true;
 }
 
 function ecartDEchelon(actor: Status, target: Status): number {
@@ -99,7 +131,7 @@ type ModDeBase = (actor: Status, target: Status, mendicite: boolean) => number;
 const PAS_DU_STATUT = 10;
 
 const MOD_DE_BASE_DU_STATUT = {
-  /** LDB 08 l.57,63. */
+  /** LDB 08 l.57/63. */
   charme: (actor, target, mendicite) => {
     if (mendicite) return PAS_DU_STATUT;
     const ecart = rule('social-statut-meme-echelon') ? ecartDeStatut(actor, target) : ecartDEchelon(actor, target);
@@ -119,7 +151,7 @@ export function estUneCompetenceDeStatut(id: IdDeCompetence | undefined): id is 
   return id !== undefined && Object.prototype.hasOwnProperty.call(MOD_DE_BASE_DU_STATUT, id);
 }
 
-/** LDB 08 l.44-46,59. */
+/** LDB 08 l.44-46/59. */
 const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: CompetenceDeStatut, avis: AvisSurLeStatut) => number> = {
   'braver-le-statut': () => 0,
   'reactions-classiques': (base) => base,
@@ -132,7 +164,7 @@ const MOD_SOUS_LA_REACTION: Record<IssueDeReaction, (base: number, competence: C
   },
 };
 
-/** LDB 08 l.46,57,59,63,73,77,83. */
+/** LDB 08 l.46/57/59/63/73/77/83. */
 export function ligneDeStatut(
   competence: CompetenceDeStatut,
   actor: Status,

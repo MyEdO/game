@@ -52,8 +52,8 @@ export interface BattleZone {
   /** BARRIÈRE : les cases sont infranchissables pour les créatures gatées (cf. `SceneEffectZone.barrier`) —
    *  injectées dans `occupied()`, donc respectées par TOUT déplacement (joueur, IA, poussée, téléport). */
   barrier?: { blockGroups?: string[] };
-  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ, LDB 48
-   *  p.249 : « les créatures profanes ne peuvent pas entrer… celles déjà à l'intérieur gagnent Brisé »). */
+  /** GATE de la zone (barrière + `perRound`) restreint aux créatures PROFANES (Protection de Phâ,
+   *  LDB 48 l.387/393). */
   gate?: 'profane';
   /** Aucun gain de Corruption pour les occupants tant que la zone est active (Protection de Phâ). */
   noCorruption?: boolean;

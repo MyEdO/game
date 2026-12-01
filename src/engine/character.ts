@@ -36,10 +36,10 @@ import {
   specPoolOf,
   findTalentById,
   tableDeTalents,
-  especeDApparence,
   findSpellById,
   type AdvancementRef,
 } from '../data';
+import { especeDApparence } from './authoringAppearance';
 import type { RefDesignee, RefASpecialisation } from '../data/schemas/grammaire/ref';
 import {
   refKey,
@@ -354,8 +354,8 @@ export interface CreateHeroOptions extends ChoixDeCreation {
   /** Signe astral choisi (ADE II) — `id` STABLE (≠ libellé) ; son `effect` (charMod / grantTalent) est
    *  appliqué aux attributs de départ via applyStarOps. Absent = pas de signe. */
   starId?: string;
-  /** Les 5 Augmentations gratuites réparties sur les 3 Caractéristiques de carrière (LDB 05
-   * l.459). Défaut : 2/2/1 sur les 3 Caractéristiques du Niveau 1. */
+  /** Les 5 Augmentations gratuites réparties sur les 3 Caractéristiques de carrière
+   * (LDB 05 l.459). Défaut : 2/2/1 sur les 3 Caractéristiques du Niveau 1. */
   charAdvancesAlloc?: Partial<Record<CharKey, number>>;
   /** Répartition des points supplémentaires Destin/Résilience. */
   fateSplit?: { fate: number; resilience: number };

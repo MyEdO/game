@@ -85,61 +85,63 @@ describe('composeur — canal journal: déprécié des CascadeApplier (#295, ver
  * d'une liste opt-in de 10 fichiers — l'audit de couverture a trouvé le symptôme EXACT vivant hors
  * liste (merchantFlow:206,226 ; portFlow:361,364 ; engine/magic ; engine/provisions ; engine/travel),
  * qu'un nouveau flow aurait franchi en silence. Tout nouveau fichier naît couvert. ABSOLUE : aucun
- * fichier de CODE ne re-printe un jet ; le jet rendu passe par le dériveur (`traceLineOf`, forme
- * OPPOSÉE `casc.opposedTrace` — #1262 V3 Lj, #1294), et les re-prints IRRÉDUCTIBLES au dériveur
- * vivent au CATALOGUE, comptés par `CATALOG_BASELINE` ci-dessous (#295, #1318) — une migration i18n
+ * fichier de CODE ne re-printe un jet ; le jet est une entrée `jet`/`opposition`/`de` du journal que
+ * l'hôte rédige (`redigerLEntree`, `src/hote/journal.ts` — #1262 V3 Lj, #1294, #4574), et les re-prints
+ * IRRÉDUCTIBLES au rédacteur vivent au CATALOGUE, comptés par `CATALOG_BASELINE` ci-dessous (#295, #1318) — une migration i18n
  * ne fait donc pas DISPARAÎTRE un site du compte.
  *
  * CE QUE CE SCAN NE VOIT PAS, dit sans détour (il ne lit qu'un motif de TEXTE `${x.roll}/${x.target}`) :
  * une recopie du dé par un autre gabarit (`${roll} sur ${target}`, concaténation, `join`), une recopie
  * routée par une clé de catalogue (`t('out.…')` — le garde i18n ne fait que compter des littéraux FR
- * par fichier, il ne juge AUCUN contenu), et tout re-print hors `CONTENT_DIRS`. Le dériveur
+ * par fichier, il ne juge AUCUN contenu), et tout re-print hors `CONTENT_DIRS`. Le rédacteur
  * lui-même échappe au motif par construction : c'est le volet « canal » (lint AST) plus bas qui tient
  * la porte d'entrée, pas ce compteur.
  */
-const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine']);
+const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
 
 /**
  * VOLET CATALOGUE (#1318 V8c₂) — le compteur ci-dessus lit du CODE ; depuis que la narration passe par
- * `t()`, un re-print de jet vit dans une VALEUR du catalogue (`{roll}/{target}`), hors de sa portée. Un
+ * `t()`, un re-print de jet vit dans une VALEUR du catalogue (`{roll}` et `{target}`), hors de sa portée. Un
  * compte qui décroît pour cette seule raison est une FAUSSE résorption : le texte joueur n'a pas
  * changé, seul l'endroit où il est écrit. Ce volet rend les sites visibles à nouveau.
  *
- * ALLOWLIST NOMINATIVE : les patrons du DÉRIVEUR (`traceLineOf`/`casc.*`) SONT la forme canonique du
- * jet rendu — c'est par eux qu'on résorbe les autres. Ils sont donc exemptés NOMMÉMENT, jamais par
- * préfixe fourre-tout : une clé neuve n'entre pas dans l'exemption sans qu'on l'écrive ici.
+ * Seul le RÉDACTEUR des jets (`redigerLEntree`, `src/hote/journal.ts`) dit un dé et sa cible : les clés
+ * qu'il nomme se DÉRIVENT de son source, aucune liste écrite à la main. Toute autre clé dont la valeur
+ * porte `{roll}` et `{target}` est refusée, hors `CATALOG_BASELINE`.
  *
- * CIBLE : `CATALOG_BASELINE` décroît par RÉSORPTION (le site repasse au dériveur), jamais par
+ * CIBLE : `CATALOG_BASELINE` décroît par RÉSORPTION (le site devient une entrée de jet), jamais par
  * déplacement. Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
 const CATALOG_FILE = 'src/i18n/messages/fr.ts';
-/** Patrons du DÉRIVEUR (forme canonique du jet rendu) — exemptés NOMMÉMENT. */
-const DERIVEUR_KEYS = new Set([
-  'casc.autoRowTrace', 'casc.rowTraceAnon', 'casc.rowTraceNoDr', 'casc.rowTraceAnonNoDr', 'casc.opposedTrace',
-]);
-/** Clés de catalogue qui RE-PRINTENT un jet hors dériveur, avec leur raison — cible de résorption. */
+const REDACTEUR_FILE = 'src/hote/journal.ts';
+/** Clés de catalogue qui RE-PRINTENT un jet hors rédacteur, avec leur raison — cible de résorption. */
 const CATALOG_BASELINE = [
-  'cf.testDeProtectionRate', 'cf.mainEnsanglanteeRatee', 'cf.mainEnsanglanteeReussie', // #410 : Tests de gate, journal = seule surface
-  'cs.shameOvercome', 'cs.dispelRoll', // #410 : jet incisé dans la narration
-  // #1318 V8c₂ — narrations de voyage (travelFlow/riverVoyageFlow) :
-  'tf.betesEpuisees', // bêtes de l'attelage : porteur SANS identité, dé parenthétique en justification
-  'fleuve.coquePerceeEnLigne', 'fleuve.fragmentDeRenflouage', // calfatage / renflouage IA : idem
-  // #1318 V8c₃, #295 — `seaVoyageFlow.runRestart` : la ligne porte le DR CUMULÉ du Test étendu
-  // (`lastDR`), que le patron du dériveur ne saurait dire.
+  // #3002 — `seaVoyageFlow.runRestart` : le Test de redémarrage se relance jusqu'à la réussite (MDG 12 l.329-338) et
+  // la ligne ne dit que le dernier jet ; sa forme attend la règle.
   'sv.engineRestart',
 ].sort();
 
-/** Clés du catalogue dont la VALEUR re-printe un jet (`{roll}/{target}`), dériveur exclu. */
-function catalogJetEchoKeys(): string[] {
+/** Une valeur de catalogue dit-elle un dé ET sa cible ? */
+const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);
+
+/** Les entrées clé → valeur du catalogue, valeurs sur plusieurs lignes comprises. */
+function entreesDuCatalogue(): Map<string, string> {
   const src = readFileSync(join(ROOT, CATALOG_FILE), 'utf8');
-  const out: string[] = [];
-  for (const m of src.matchAll(/^\s*'([\w.]+)':\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/gm)) {
-    const [, key, , value] = m;
-    if (DERIVEUR_KEYS.has(key)) continue;
-    if (/\{roll\}\/\{target\}/.test(value)) out.push(key);
-  }
-  return out.sort();
+  return new Map([...src.matchAll(/^\s*'([\w.]+)':\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/gm)].map((m) => [m[1], m[3]] as const));
+}
+
+/** Les clés que nomme le rédacteur des jets : chaque littéral de son source qui est une clé du catalogue. */
+function clesDuRedacteur(catalogue: ReadonlyMap<string, string>): Set<string> {
+  const src = readFileSync(join(ROOT, REDACTEUR_FILE), 'utf8');
+  return new Set([...src.matchAll(/'([\w.]+)'/g)].map((m) => m[1]).filter((k) => catalogue.has(k)));
+}
+
+/** Clés du catalogue dont la VALEUR re-printe un jet (`{roll}` et `{target}`), rédacteur exclu. */
+function catalogJetEchoKeys(): string[] {
+  const catalogue = entreesDuCatalogue();
+  const redacteur = clesDuRedacteur(catalogue);
+  return [...catalogue].filter(([cle, valeur]) => !redacteur.has(cle) && porteUnJet(valeur)).map(([cle]) => cle).sort();
 }
 
 function jetEchoCount(src: string): number {
@@ -161,22 +163,20 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
     expect(over, `Régression — re-print roll/target hors rangée (#295 Lot 5) :\n${over.join('\n')}`).toEqual([]);
   });
 
-  it('CATALOGUE : les clés qui re-printent un jet sont EXACTEMENT celles déclarées (dériveur exempté)', () => {
+  it('CATALOGUE : les clés qui re-printent un jet sont EXACTEMENT celles déclarées (rédacteur exempté)', () => {
     const mesure = catalogJetEchoKeys();
     const nouvelles = mesure.filter((k) => !CATALOG_BASELINE.includes(k));
     const disparues = CATALOG_BASELINE.filter((k) => !mesure.includes(k));
-    expect(nouvelles, 'NOUVEAU re-print de jet au catalogue — passer par le dériveur (`traceLineOf`)').toEqual([]);
+    expect(nouvelles, 'NOUVEAU re-print de jet au catalogue — émettre une entrée `jet` (`EntreeDuJournal`), que l’hôte rédige').toEqual([]);
     expect(disparues, 'clé RÉSORBÉE : retire-la de CATALOG_BASELINE (le cliquet ne fait que décroître)').toEqual([]);
   });
 
-  it('fail-closed : le volet catalogue MESURE (une clé synthétique à `{roll}/{target}` est vue, le dériveur non)', () => {
-    // Contre-preuve du scan : la forme qu'il cherche, et l'exemption qu'il applique.
-    expect(/\{roll\}\/\{target\}/.test("'x.y': 'Test : {roll}/{target} → {issue}'")).toBe(true);
-    expect(DERIVEUR_KEYS.has('casc.rowTraceAnon')).toBe(true);
-    // …et le compte réel n'est pas vide (un scan cassé rendrait la garde verte pour rien).
-    // Plancher 10 → 9 (#1657 B3-2) : `rv.splinterDodgedRoll`/`rv.fragDodgeFailed` sont MORTES avec le
-    // double applier d'éclats — le stock de résorption décroît, le plancher de la sonde le suit.
-    expect(catalogJetEchoKeys().length).toBeGreaterThanOrEqual(9);
+  it('fail-closed : le volet catalogue MESURE (une valeur à `{roll}` et `{target}` est vue, le rédacteur non)', () => {
+    expect(porteUnJet('Test : {roll} → {issue} (sur {target})')).toBe(true);
+    expect(porteUnJet('Test : {roll} → {issue}')).toBe(false);
+    const catalogue = entreesDuCatalogue();
+    expect(clesDuRedacteur(catalogue).has('casc.autoRowTrace'), 'le rédacteur nomme son gabarit de jet').toBe(true);
+    expect(porteUnJet(catalogue.get('casc.autoRowTrace') ?? ''), 'le gabarit du rédacteur porte un jet').toBe(true);
   });
 
   it('fail-closed : le compteur détecte un re-print roll/target SYNTHÉTIQUE hors littéral journal:', () => {

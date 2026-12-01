@@ -37,15 +37,16 @@ function rendu() {
     ['Avantage', /avantage/i],
     ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force/i],
-    ['Compétences, Talents, Carrières : octroyer, modifier', /comp[ée]tence|talent|carri[èe]re/i],
+    ['Compétences, Talents, Carrières : octroyer, modifier', /^px\b|comp[ée]tence|talent|carri[èe]re/i],
     ['Composition : séquence d\'ops, palier, tableau, récurrence', /tableau|\btable\b|paliers?\b|jet [àa] paliers|r[ée]current|tirage sur/i],
     ['Corruption, Chaos, mutation, Péché', /corruption|chaos|\bmutations?\b|p[ée]ch[ée]|damnation|d[ée]moniaque/i],
-    ['Durée, horloge, effet différé, expiration', /dur[ée]e|temporis|diff[ée]r[ée]e?s?\b|[ée]ch[ée]ance|horloge|expiration|multi-rounds/i],
+    ['Durée, horloge, effet différé, expiration', /dur[ée]e|temporis|diff[ée]r[ée]e?s?\b|[ée]ch[ée]ance|horloge|expiration|multi-rounds|^(?:leverL)?effetDurable\b/i],
     ['Empoignade, entrave, immobilisation', /empoign|emp[êe]tr|entrav|immobilis|grapple|escapeStrength|entangle/i],
     ['États (LDB 16) : poser, retirer, ignorer une pénalité d\'État', /[ÉéEe]tats?\b|condition/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|manger|\bboire\b|provision|\brations?\b|alcool|ivresse|boisson/i],
+    ['Intermède : activités, événements et marchés', /^(?:rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|incidentDeBete|activitesDIntermede|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise)\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],
-    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re/i],
+    ['Magie, incantation, prière, miracle, contrecoup', /incantation|magi|\bsorts?\b|pri[èe]re|focalisation|imparfaite|mirac|b[ée]n[ée]diction|aethyr|sorci[èe]re|^tirageDeDivinite\b/i],
     ['Maladies : exposer, contracter, guérir, symptômes', /maladies?\b|sympt[ôo]me|infect/i],
     ['Mort, retrait du jeu, bannissement', /\bmort\b|mourr|banni|retrait du jeu|[àa] la mort/i],
     ['Monnaie, bourse, argent', /monnaie|bourse|sous? de cuivre|pistole|couronne d'or/i],
@@ -60,7 +61,7 @@ function rendu() {
     ['Soin, guérison, régénération, aide médicale', /\bsoins?\b|soign|gu[ée]ri|convalescence|blessures rendues|aide m[ée]dicale/i],
     ['Statut social, Réputation, Standing', /standing|r[ée]putation|statut/i],
     ['Suffocation, respiration, exposition météo', /suffocation|suffoqu|respirer|m[ée]t[ée]o|exposition m[ée]t[ée]o|intemp[ée]ries/i],
-    ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests/i],
+    ['Tests : modificateur, DR, relance, inversion, gate', /modificateur de test|modificateur au test|\bDR\b|relanc|inversion|\bgate\b|tests? (?:du|de la|d'|li[ée]s|par)|tous les tests|^maladresseIgnoree\b/i],
     ['Traits de créature : octroyer, retirer', /\btraits?\b/i],
     ['Transformation, métamorphose, forme alternative', /m[ée]tamorphose|transformation|forme bestiale|forme alternative/i],
     ['Tour de jeu : perdre son Action / son Mouvement', /perd(?:re| sa prochaine) (?:action|mouvement)|test par action|gate d'action|perte de tour/i],
@@ -305,7 +306,7 @@ function rendu() {
   out += `familles, que cette colonne ne distingue pas (elle ne mesure pas la sémantique) :\n\n`
   out += `- les effets **IMPURS** (grille, initiative, file d'horloge — \`summon\`, \`zone\`, \`push\`, \`teleport\`, \`delayed\`…),\n`
   out += `  résolus par la couche \`src/noyau\` ;\n`
-  out += `- les **PASSIFS** (\`weaponRollMod\`, \`incomingAttackMod\`, \`offTerrainMod\`…), jamais « lancés », LUS au point de\n`
+  out += `- les **PASSIFS** (\`weaponRollMod\`, \`attackKeyword\`, \`offTerrainMod\`…), jamais « lancés », LUS au point de\n`
   out += `  calcul par un collecteur.\n\n`
   out += `La colonne « Résolveurs » dit où ça se joue vraiment — c'est elle qui tranche entre les deux familles.\n\n`
   out += `**Colonne « Résolveurs »** — modules de \`src/engine\`/\`src/noyau\` (hors tests, hors \`ops.ts\`) qui nomment l'op.\n`

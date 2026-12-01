@@ -1,4 +1,4 @@
-*Pages PDF 53-69*
+*Pages PDF 53-70*
 
 ## <span id="page-52-0" data-folio="51"></span>UN PEU DE MAGIE OBJETS MAGIQUES ET ENCHANTEMENTS • •
 

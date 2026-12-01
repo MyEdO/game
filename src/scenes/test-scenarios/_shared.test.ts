@@ -3,6 +3,9 @@ import { describe, it, expect } from 'vitest';
 import { renforcerCompetence } from './_shared';
 import type { Combatant } from '../../engine/types';
 import { isWalkable } from '../../noyau/monde/scene';
+import { catalogueDuBanc } from '../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 describe('arena (helper scénarios de test)', () => {
   it('produit une scène dégagée avec un point de départ héros', () => {
@@ -20,16 +23,16 @@ describe('renforcerCompetence (helper scénarios de test)', () => {
 
   it('pose la Caractéristique de la donnée et renforce l’instance existante', () => {
     const h = heros();
-    renforcerCompetence(h, 'perception', 30);
-    renforcerCompetence(h, 'perception', 50);
+    renforcerCompetence(h, 'perception', 30, undefined, CAT);
+    renforcerCompetence(h, 'perception', 50, undefined, CAT);
     expect(h.skills).toEqual([{ id: 'perception', characteristic: 'initiative', advances: 50 }]);
   });
 
   it('une Compétence groupée se possède par spécialisation, désignée par son id (LDB 09 l.40)', () => {
     const h = heros();
-    expect(() => renforcerCompetence(h, 'voile', 40)).toThrow(/groupée/);
-    expect(() => renforcerCompetence(h, 'voile', 40, 'Cogue')).toThrow(/horsCatalogue/);
-    renforcerCompetence(h, 'voile', 40, 'cogue');
+    expect(() => renforcerCompetence(h, 'voile', 40, undefined, CAT)).toThrow(/groupée/);
+    expect(() => renforcerCompetence(h, 'voile', 40, 'Cogue', CAT)).toThrow(/horsCatalogue/);
+    renforcerCompetence(h, 'voile', 40, 'cogue', CAT);
     expect(h.skills).toEqual([{ id: 'voile', spec: 'cogue', characteristic: 'agilite', advances: 40 }]);
   });
 });

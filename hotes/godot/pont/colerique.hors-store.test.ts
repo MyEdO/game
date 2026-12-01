@@ -18,7 +18,7 @@ const cleDeLaCase = ({ x, y, z }: NonNullable<Combatant['pos']>) => `${x},${y},$
 it('le choix Colérique garde le nom déjà vu et le pont tait la case actuelle, puis le champ peut encore viser à l’aveugle', () => {
   const { avant, horsFenetre, pendant, pendantCibleVisible, idCache, caseCachee, caseVue, idVisible, positionVisible, nomVu } = surUnBancHorsTest((banc) => {
     const scenario = testScenarios.find((s) => s.id === 'siege-enceinte')!;
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     const jeu = banc.getState;
     jeu().fenetreValider('debutDuRound');
     banc.abandonner();

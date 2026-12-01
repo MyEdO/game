@@ -3,9 +3,10 @@
  * la lit, la compare et l'affiche dans le moteur. Deux variantes : un Groupe de `groups.json` (id nu), ou un
  * individu, un combattant par son `Combatant.id` (`@id`). Le préfixe ne se lit qu'ici. #1463 #3045
  */
-import { dataLabel, groupLabel, psychologyLabel } from '../../data';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { refLabel } from '../../data/schemas/catalogue/libelles';
+import { dataLabel } from '../../data/schemas/dataLabel';
 import type { VarianteDeCible } from '../../data/schemas/grammaire/valeurs';
 import { t } from '../../i18n';
 import type { NonAffichable, PlayerText, SansMarqueNonAffichable } from '../../i18n/playerText';
@@ -130,9 +131,13 @@ export type NomDIndividu = (id: string) => SansMarqueNonAffichable | undefined;
 
 /** Le libellé joueur d'une Cible : le libellé du Groupe, ou le nom de l'individu, à défaut « une personne de
  *  la scène ». */
-export function libelleDeCible(cible: CiblePsy, nomDIndividu?: NomDIndividu): PlayerText {
+export function libelleDeCible(
+  cible: CiblePsy,
+  nomDIndividu: NomDIndividu | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): PlayerText {
   return selonCible(cible, {
-    groupe: groupLabel,
+    groupe: (id) => refLabel('groups', { id }, undefined, cat),
     individu: (id) => {
       const nom = nomDIndividu?.(id);
       return nom ? dataLabel(nom) : t('cible.personneDeLaScene');
@@ -141,9 +146,14 @@ export function libelleDeCible(cible: CiblePsy, nomDIndividu?: NomDIndividu): Pl
 }
 
 /** Le libellé joueur d'une psychologie et de sa Cible, « Haine (Nains) » ; le type seul sans Cible. */
-export function libelleDePsy(type: string, cible?: CiblePsy, nomDIndividu?: NomDIndividu): PlayerText {
-  const psy = psychologyLabel(type);
-  return cible === undefined ? psy : t('step.sujetPrecision', { sujet: psy, precision: libelleDeCible(cible, nomDIndividu) });
+export function libelleDePsy(
+  type: string,
+  cible: CiblePsy | undefined = undefined,
+  nomDIndividu: NomDIndividu | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): PlayerText {
+  const psy = refLabel('psychologies', { id: type }, undefined, cat);
+  return cible === undefined ? psy : t('step.sujetPrecision', { sujet: psy, precision: libelleDeCible(cible, nomDIndividu, cat) });
 }
 
 /** Le type de psychologie `type` de `cat` vise-t-il une Cible (`psychology.json`, `cibles`) ? */

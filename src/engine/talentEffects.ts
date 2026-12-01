@@ -84,7 +84,7 @@ function activeAttrSum(hero: Combatant, attr: 'fortune' | 'resolve'): number {
 
 type Reserve = 'fortune' | 'resolve';
 
-/** Champ de la réserve que gonfle un `attrMod{attr}` de `hero` (CRB 116 l.36). */
+/** Champ de la réserve que gonfle un `attrMod{attr}` de `hero` (CRB 116 l.35). */
 const champDeLaReserve = (hero: Combatant, attr: Reserve): Reserve => (attr === 'fortune' ? 'fortune' : modeleDe(hero).reserves.determination);
 
 /** Maximum de la réserve `champ` : sa base (Fortune : `baseDeLaFortune` ; Détermination : la Résilience), plus les
@@ -96,39 +96,39 @@ function maxDeLaReserve(hero: Combatant, champ: Reserve): number {
     .reduce((s, attr) => s + sommeAttrMods(passiveMods(hero), attr, hero) + activeAttrSum(hero, attr), base);
 }
 
-/** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.36 */
+/** Maximum de Points de Chance (de Fortune). LDB 17 l.41 ; LDB 10 l.160 ; CRB 116 l.35 */
 export function fortuneMax(hero: Combatant): number {
   return maxDeLaReserve(hero, 'fortune');
 }
 
-/** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.36 */
+/** Maximum de Détermination. LDB 17 l.53 ; CRB 116 l.35 */
 export function resolveMax(hero: Combatant): number {
   return maxDeLaReserve(hero, modeleDe(hero).reserves.determination);
 }
 
-/** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.36 */
+/** Résilience de `hero`. LDB 17 l.49-53 ; CRB 116 l.35 */
 export function resilienceDe(hero: Combatant): number {
   return hero[modeleDe(hero).reserves.resilience] ?? 0;
 }
 
-/** Détermination de `hero`. LDB 17 l.53 ; CRB 116 l.36 */
+/** Détermination de `hero`. LDB 17 l.53 ; CRB 116 l.35 */
 export function determinationDe(hero: Combatant): number {
   return hero[modeleDe(hero).reserves.determination] ?? 0;
 }
 
-/** Pose la Détermination de `hero` à `points`. LDB 17 l.55-61, l.81 ; CRB 116 l.36 */
+/** Pose la Détermination de `hero` à `points`. LDB 17 l.55-61, l.81 ; CRB 116 l.35 */
 export function poserLaDetermination(hero: Combatant, points: number): void {
   hero[modeleDe(hero).reserves.determination] = points;
 }
 
-/** Perte permanente d'un Point de Résilience. LDB 17 l.7, l.63-68 ; CRB 116 l.36 */
+/** Perte permanente d'un Point de Résilience. LDB 17 l.7, l.63-68 ; CRB 116 l.35 */
 export function perdreUnPointDeResilience(hero: Combatant): void {
   const champ = modeleDe(hero).reserves.perteDeResilience;
   hero[champ] = (hero[champ] ?? 0) - 1;
 }
 
 /** La Résilience et la Détermination PROPRES de `hero` à afficher, `null` pour celle qui se lit sur le Destin ou la
- *  Fortune. CRB 116 l.36 */
+ *  Fortune. CRB 116 l.35 */
 export function reservesPropres(hero: Combatant): { resilience: number | null; determination: number | null } {
   const { resilience, determination } = modeleDe(hero).reserves;
   return {

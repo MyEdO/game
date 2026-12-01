@@ -7,13 +7,13 @@
  * campagnes : l'hôte construit le lancement (`lancementDuScenario`, `scenes/test-scenarios/_shared.ts` ;
  * celui d'une campagne ou d'un projet par `lancementDuProjet`).
  */
-import { poserLesRegles, type JeuDeRegles } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { MassBattleSpec } from '../engine/massBattle';
 import type { Money } from '../engine/money';
 import type { Scene } from './monde/scene';
-import { quaiDuGroupe, type WorldMap } from './worldMap';
+import { exigerLesRegionsDuPaquet, quaiDuGroupe, type WorldMap } from './worldMap';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import type { RegionsDeProjet } from '../data/schemas/defs-scenes/projet';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { CampaignDoc, CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
@@ -31,6 +31,7 @@ export interface ContenuDeScenario {
   extraScenes?: Scene[];
   /** Carte du monde du scénario (#T2 Voyage). */
   worldMap?: WorldMap;
+  regions?: RegionsDeProjet;
   /** Bloc narratif du scénario (presets de PNJ/affaires/indices) — posé au chargement (`chargerLeProjet`)
    *  pour que les `presetId` des entités de scène résolvent (#671). */
   narratif?: NarratifBlock;
@@ -41,14 +42,12 @@ export interface ContenuDeScenario {
   vessel?: Omit<CampaignVessel, 'escale' | 'uid'>;
 }
 
-/** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, les règles
- *  optionnelles pré-activées, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
+/** Le contenu construit, plus ce que le lancement règle : l'identité du document de projet lancé, la bourse du meneur, le combat direct et les semaines d'interlude ouvertes avant la
  *  bataille de masse (ADE II 8 l.65). */
 export interface LancementDeScenario extends ContenuDeScenario {
   /** L'identité du document de projet lancé (`CampaignDoc.projet`) : celle d'une campagne, `null` pour un scénario de
    *  test ou l'essai d'une scène éditée. */
   projet: CampaignDoc['projet'];
-  regles?: JeuDeRegles;
   bourse?: Money;
   combatDirect?: string;
   semainesDInterlude?: number;
@@ -58,12 +57,14 @@ export interface LancementDeScenario extends ContenuDeScenario {
  *  `identite` (`LancementDeScenario.projet`) : constructeur UNIQUE du lancement d'un paquet de scènes, celui d'une
  *  campagne lancée (`campagneDuJeu`, lancée par le pont d'un hôte) comme celui de l'essai d'une scène éditée
  *  (`essaiDeLaScene`, `edition/session.ts`). */
-export function lancementDuProjet(projet: { scenes: Scene[]; worldMap?: WorldMap | null; narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
+export function lancementDuProjet(projet: Pick<CampaignDoc, 'scenes' | 'worldMap' | 'regions'> & { narratif?: NarratifBlock }, party: Combatant[], entree: string, identite: CampaignDoc['projet']): LancementDeScenario {
   const scene = projet.scenes.find((s) => s.id === entree);
   if (!scene) throw new Error(`lancementDuProjet : scène d’entrée « ${entree} » absente (${projet.scenes.map((s) => s.id).join(', ')})`);
   return {
     party, scene, extraScenes: projet.scenes.filter((s) => s !== scene),
-    ...(projet.worldMap ? { worldMap: projet.worldMap } : {}), narratif: projet.narratif, projet: identite,
+    ...(projet.worldMap ? { worldMap: projet.worldMap } : {}),
+    ...(projet.regions ? { regions: projet.regions } : {}),
+    narratif: projet.narratif, projet: identite,
   };
 }
 
@@ -76,13 +77,17 @@ function exigerLeCombatDirect(get: Get, scene: Scene, rencontre: string | undefi
 }
 
 /** POSE du lancement : la porte du projet joué (`exigerUnProjetJouable`) et celle de son combat direct
- *  (`exigerLeCombatDirect`), avant toute écriture, puis règles, groupe, projet ou scène. */
+ *  (`exigerLeCombatDirect`), avant toute écriture, puis groupe, projet ou scène. */
 export function poserLeLancement(get: Get, l: LancementDeScenario): void {
-  exigerUnProjetJouable([l.scene, ...(l.extraScenes ?? [])], l.worldMap, l.narratif, get().catalogue);
+  const scenes = [l.scene, ...(l.extraScenes ?? [])];
+  const { catalogue } = get();
+  exigerUnProjetJouable(scenes, l.worldMap, l.narratif, catalogue);
+  exigerLesRegionsDuPaquet(scenes, l.regions, catalogue);
   exigerLeCombatDirect(get, l.scene, l.combatDirect);
-  if (l.regles) poserLesRegles(l.regles);
   get().fixerLeGroupe(l.party);
-  if (l.projet || l.extraScenes?.length || l.worldMap || l.narratif) get().chargerLeProjet({ scenes: [l.scene, ...(l.extraScenes ?? [])], entryId: l.scene.id, worldMap: l.worldMap ?? null, narratif: l.narratif, projet: l.projet });
+  if (l.projet || l.extraScenes?.length || l.worldMap || l.regions || l.narratif) {
+    get().chargerLeProjet({ scenes, entryId: l.scene.id, worldMap: l.worldMap ?? null, regions: l.regions, narratif: l.narratif, projet: l.projet });
+  }
   else get().lancerLaScene(l.scene);
 }
 
@@ -93,11 +98,11 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
   const lead = get().party[0];
   if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
   // Le Moral et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
-  const now = get().gameTime;
+  const { gameTime: now, catalogue } = get();
   if (l.vessel) set({ vessel: {
     ...l.vessel,
     uid: get().forgerUnId('navire'),
-    morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now)) },
+    morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now), catalogue) },
     ...(l.vessel.provisions ? { provisions: l.vessel.provisions.map((lot) => ({ ...lot, entre: now })) } : {}),
     ...quaiDuGroupe(get(), l.vessel),
   } });

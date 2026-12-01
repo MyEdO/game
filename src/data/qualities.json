@@ -420,11 +420,24 @@
     "label": "Déroutante",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Déroutante : de puissants enchantements de confusion et d'inattention sont tissés dans cette arme. Les individus qu'elle blesse subissent l'État Surpris.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "55–57",
+          "col": "Capacité",
+          "sum": "f532a0fd5dfa274a"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 58,
-      "note": "ch.4 l.230"
+      "page": 59,
+      "note": "ADE II 04 l.230"
     },
     "effects": [
       {
@@ -821,10 +834,24 @@
     "label": "Arme d'équipe",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Une arme possédant le Défaut Arme d'équipe est si imposante, lourde et complexe qu'elle ne fonctionne bien que si elle est gérée par une équipe et non par une seule personne. Tous les membres de cette équipe doivent posséder la Compétence Projectiles appropriée pour participer au maniement de l'arme. Cependant, ils peuvent nommer l'un d'entre eux pour effectuer le Test de Projectiles pertinent visant à savoir à quel point l'arme est efficace quand elle est déclenchée.\n\nLa plupart des armes ont une équipe de 2, 3 ou 4 personnes. L'équipe assemblée pour manier une arme est souvent plus nombreuse, mais les membres supplémentaires n'ont aucun impact sur l'efficacité de l'arme elle-même. En revanche, ils peuvent aider à la déplacer ou compenser les pertes en plein milieu d'un combat.\n\nSi une arme nécessitant une équipe n'est pas maniée par le nombre de personnes nécessaires, elle subit les inconvénients du tableau qui suit :\n\n| Équipe présente | Arme d'équipe 2 | Arme d'équipe 3 | Arme d'équipe 4 |\n| --- | --- | --- | --- |\n| 4 | N/A | N/A | N/A |\n| 3 | N/A | N/A | Temps de recharge doublé |\n| 2 | N/A | Temps de recharge doublé | Reçoit le Défaut Imprécise |\n| 1 | Temps de recharge doublé | Reçoit le Défaut Imprécise | Reçoit le Défaut Dangereuse |\n\nLes pénalités infligées par un sous-nombre de l'équipe Arme d'équipe sont cumulatives, ce qui signifie qu'une arme dotée d'Arme d'équipe 4, mais qui n'est maniée que par une seule personne, voit son temps de recharge doublé et reçoit les Défauts Imprécise et Dangereuse.\n\nSi une arme reçoit un Défaut qu'elle possède déjà, imposez une pénalité supplémentaire de -10 sur tous les Tests de Projectiles effectués pour tirer avec cette arme.\n\nPour recharger une arme possédant le Défaut Arme d'équipe, l'un des membres de l'équipe peut apporter son Soutien sur tous les Tests effectués pour déterminer combien de temps prend le processus de recharge.\n\nSi une arme dotée du Défaut Arme d'équipe subit un Incident de tir, tous les membres de son équipe sont affectés.",
+    "descRef": {
+      "book": "aux-armes",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "nouveaux-atouts-et-defauts-d-arme-arme-d-equipe",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "f45392ccb0c8ca9d"
+        }
+      ]
+    },
     "source": {
       "book": "aux-armes",
-      "page": 124
+      "page": 125,
+      "note": "AA 10 l.230"
     },
     "capabilities": {
       "crewedTeam": -10
@@ -1029,7 +1056,20 @@
     "label": "Léger",
     "polarite": "atout",
     "subType": "objet",
-    "desc": "Fabriqué pour le transport : -1 Point d'Encombrement.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "leger",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "6f6704570891e7d4"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 292
@@ -1044,7 +1084,20 @@
     "label": "Pratique",
     "polarite": "atout",
     "subType": "objet",
-    "desc": "+1 DR à un Test raté avec l'objet ; pour une armure, les pénalités de port sont réduites d'un niveau.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "pratique",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5cbdeca03d4b01dd"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 292
@@ -1063,7 +1116,20 @@
     "label": "Raffiné",
     "polarite": "atout",
     "subType": "objet",
-    "desc": "Travail soigné : signe de statut social (cumulable).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "raffine",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "8496b0817cb157f6"
+        }
+      ]
+    },
     "aspect": true,
     "source": {
       "book": "livre-de-base",
@@ -1097,7 +1163,20 @@
     "label": "Bâclé",
     "polarite": "defaut",
     "subType": "objet",
-    "desc": "Fait à la hâte : se casse sur tout Test raté obtenant un double (pour une armure : casse sur un Coup Critique à sa Localisation).",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "bacle",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f398410e38871899"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 292
@@ -1109,7 +1188,20 @@
     "label": "Laid",
     "polarite": "defaut",
     "subType": "objet",
-    "desc": "Sans esthétique : jusqu'à -10 aux Tests de Sociabilité associés.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "laid",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "f764046963da12b2"
+        }
+      ]
+    },
     "aspect": true,
     "source": {
       "book": "livre-de-base",
@@ -1129,7 +1221,20 @@
     "label": "Peu Fiable",
     "polarite": "defaut",
     "subType": "objet",
-    "desc": "-1 DR à un Test raté avec l'objet ; pour une armure, les pénalités de port sont doublées.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "peu-fiable",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "207d263ecda4601b"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 292
@@ -1148,7 +1253,20 @@
     "label": "Volumineux",
     "polarite": "defaut",
     "subType": "objet",
-    "desc": "+1 Encombrement (1 même porté, pour les vêtements et armures) ; les pénalités de Fatigue sont doublées.",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "60",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "volumineux",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "31fdf4bfd6a9740a"
+        }
+      ]
+    },
     "source": {
       "book": "livre-de-base",
       "page": 292
@@ -1169,7 +1287,7 @@
       "page": 58
     },
     "capabilities": {
-      "magic": true
+      "objetMagique": true
     }
   },
   {
@@ -1178,10 +1296,24 @@
     "label": "De plaies atroces",
     "polarite": "atout",
     "subType": "arme",
-    "desc": "Qualité magique : les Dégâts prennent le plus haut résultat entre le DR et le dé des unités (comme Dévastatrice).",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "cellule",
+          "sec": "atouts-d-armes-magiques",
+          "secOcc": 1,
+          "row": "70–72",
+          "col": "Capacité",
+          "sum": "64e27ea8b155ebf5"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
-      "page": 76
+      "page": 59,
+      "note": "ADE II 04 l.239"
     },
     "passive": [
       {
@@ -1190,7 +1322,7 @@
       }
     ],
     "capabilities": {
-      "magic": true
+      "objetMagique": true
     }
   },
   {
@@ -1199,11 +1331,37 @@
     "label": "Infecté",
     "polarite": "defaut",
     "subType": "arme",
-    "desc": "Munition souillée (ferraille, débris) : un héros blessé par cette munition est exposé à l'infection et devra effectuer un Test de Contraction après le combat (LDB 18).",
-    "source": {
-      "book": "aux-armes",
-      "page": 102
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "infecte",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "da7037047f8c88b5"
+        }
+      ]
     },
+    "source": {
+      "book": "livre-de-base",
+      "page": 340,
+      "note": "LDB 85 l.187"
+    },
+    "alsoIn": [
+      {
+        "book": "aux-armes",
+        "page": 102,
+        "note": "AA 08 l.496"
+      },
+      {
+        "book": "aux-armes",
+        "page": 104,
+        "note": "AA 08 l.532"
+      }
+    ],
     "effects": [
       {
         "trigger": "onHit",
@@ -1243,7 +1401,8 @@
     "desc": "Cette munition est conçue pour traverser les structures en bois en y laissant de gros trous. Quand elle touche une structure en bois, par exemple un bateau, elle inflige +2 Dégâts et gagne l'atout Dévastatrice.",
     "source": {
       "book": "mer-des-griffes",
-      "page": 48
+      "page": 44,
+      "note": "MDG 06 l.164"
     }
   },
   {
@@ -1253,44 +1412,62 @@
     "polarite": "atout",
     "subType": "arme",
     "descRef": {
-      "book": "mer-des-griffes",
-      "ch": "16",
+      "book": "rat-cornu-compagnon",
+      "ch": "21",
       "parts": [
         {
           "kind": "blocs",
-          "sec": "archiseigneur-des-mers-vrisk-gratte-le-fer",
+          "sec": "malepierre",
           "secOcc": 1,
-          "b0": 16,
-          "b1": 16,
-          "sum": "3a78e4233660e80a"
+          "b0": 0,
+          "b1": 0,
+          "sum": "f289b79ce15daa1b"
         }
       ]
     },
     "source": {
-      "book": "mer-des-griffes",
-      "page": 157,
-      "note": "MDG 16 l.515 — l'Atout vaut pour toute arme qui le porte : MDG 16 l.534 le donne au canon naval à malefoudre, et la VO (Le Rat Cornu – Compagnon, p.32) dit « any attack »."
+      "book": "rat-cornu-compagnon",
+      "page": 32,
+      "note": "LRCC 21 l.19"
     },
+    "alsoIn": [
+      {
+        "book": "mer-des-griffes",
+        "page": 157,
+        "note": "MDG 16 l.515 ; MDG 16 l.534"
+      }
+    ],
     "effects": [
       {
-        "trigger": "onCrit",
+        "trigger": "onHit",
         "on": "victime",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "corruptionExposure",
-                "level": "mineure",
-                "nature": "physique"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "woundsDealt",
+            "op": ">",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "corruptionExposure",
+                  "level": "mineure",
+                  "nature": "physique"
+                }
+              ]
+            }
           }
         }
       }
-    ]
+    ],
+    "capabilities": {
+      "magic": true
+    }
   },
   {
     "id": "armure-de-malepierre",
@@ -1363,6 +1540,14 @@
       "page": 157,
       "note": "MDG 16 l.536"
     },
+    "alsoIn": [
+      {
+        "book": "rat-cornu-compagnon",
+        "page": 32,
+        "note": "LRCC 21 l.13",
+        "quote": "ZZAP !"
+      }
+    ],
     "passive": [
       {
         "op": "armourPierce",
@@ -1413,7 +1598,7 @@
       "page": 170
     },
     "capabilities": {
-      "magic": true
+      "objetMagique": true
     }
   }
 ]

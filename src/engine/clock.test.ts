@@ -1,176 +1,149 @@
-import { describe, it, expect } from 'vitest';
+import { describe, expect, it } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
-  IMPERIAL_MONTHS,
-  INTERCALARY,
-  WEEKDAYS,
-  daysPerYear,
-  MINUTES_PER_DAY,
-  toDate,
-  fromDate,
-  formatImperial,
-  jourImperial,
-  campaignStart,
-  dayPhase,
-  isNight,
-  minutesUntilNext,
-  dawnMinute,
-  duskMinute,
-  DAY_PHASES,
   ancreDePhase,
+  aubeApresNuits,
+  campaignStart,
+  dawnMinute,
+  dayPhase,
+  daysPerYear,
+  dureeEnJours,
+  duskMinute,
+  formatImperial,
+  formatJourImperial,
+  fromDate,
+  isNight,
+  isTravelDaylight,
+  MINUTES_PER_DAY,
+  minutesParSemaine,
+  minutesUntilNext,
+  scheduleAt,
+  semainesCompletes,
+  termineUneSemaine,
+  toDate,
   type ImperialDate,
 } from './clock';
-import { setDataset } from '../data/overrides';
-import { calendarMonths } from '../data';
 
-describe('clock — calendrier impérial', () => {
-  it('a 12 mois, 6 intercalaires, 8 jours de semaine ; année auto-cohérente', () => {
-    expect(IMPERIAL_MONTHS).toHaveLength(12);
-    expect(IMPERIAL_MONTHS[0]).toMatchObject({ label: 'Nachhexen', days: 32 });
-    expect(INTERCALARY).toHaveLength(6);
-    expect(WEEKDAYS).toHaveLength(8);
-    expect(daysPerYear()).toBe(IMPERIAL_MONTHS.reduce((s, m) => s + m.days, 0) + INTERCALARY.length); // 394 + 6 = 400
+const source = { book: 'livre-du-banc', page: 1 } as const;
+
+function calendrier(version: 'A' | 'B') {
+  const varianteA = version === 'A';
+  const phases = [
+    { id: 'nuit', type: 'calendarPhases', label: `Nuit ${version}`, seuil: 1300, icon: 'temps/nuit', source },
+    { id: 'crepuscule', type: 'calendarPhases', label: `Crépuscule ${version}`, seuil: varianteA ? 1000 : 1100, icon: 'temps/crepuscule', source },
+    { id: 'aube', type: 'calendarPhases', label: `Aube ${version}`, seuil: varianteA ? 350 : 430, icon: 'temps/aube', source },
+  ] as const;
+  return catalogueDeTest({
+    'calendarMonths.json': [
+      { id: 'gel', type: 'calendarMonths', label: `Gel ${version}`, days: varianteA ? 2 : 3, source },
+      { id: 'pluie', type: 'calendarMonths', label: `Pluie ${version}`, days: varianteA ? 3 : 4, source },
+    ],
+    'calendarIntercalary.json': [
+      { id: 'an-neuf', type: 'calendarIntercalary', label: `An neuf ${version}`, afterMonth: -1, source },
+      { id: 'fete', type: 'calendarIntercalary', label: `Fête ${version}`, afterMonth: 0, source },
+    ],
+    'calendarWeekdays.json': (varianteA ? ['atelier', 'foire', 'marche'] : ['atelier', 'foire', 'marche', 'repos'])
+      .map((id) => ({ id, type: 'calendarWeekdays' as const, label: `${id} ${version}`, source })),
+    'calendarPhases.json': varianteA ? phases : [phases[1], phases[2], phases[0]],
+  });
+}
+
+const catA = calendrier('A');
+const catB = calendrier('B');
+const jour = MINUTES_PER_DAY;
+
+describe('calendrier impérial sous catalogue', () => {
+  it('dérive l’année, le début de campagne et les semaines de chaque catalogue', () => {
+    expect([catA, catB, catA].map((cat) => ({
+      annee: daysPerYear(cat),
+      debut: campaignStart(cat),
+      jours: dureeEnJours({ semaines: 2 }, cat),
+      minutes: minutesParSemaine(cat),
+      completes: semainesCompletes(7, cat),
+      semaineEntiere: termineUneSemaine(6, cat),
+    }))).toEqual([
+      { annee: 7, debut: 6 * jour + 480, jours: 6, minutes: 3 * jour, completes: 2, semaineEntiere: true },
+      { annee: 9, debut: 8 * jour + 480, jours: 8, minutes: 4 * jour, completes: 1, semaineEntiere: false },
+      { annee: 7, debut: 6 * jour + 480, jours: 6, minutes: 3 * jour, completes: 2, semaineEntiere: true },
+    ]);
   });
 
-  it('année = 400 jours (canon EiS Annexe 3 l.20/68) ; mois = 394 = 2×32 + 10×33', () => {
-    expect(daysPerYear()).toBe(400);
-    expect(IMPERIAL_MONTHS.reduce((s, m) => s + m.days, 0)).toBe(394);
-    expect(IMPERIAL_MONTHS.filter((m) => m.days === 32).map((m) => m.label)).toEqual(['Nachhexen', 'Nachgeheim']);
-  });
-
-  it('édition LIVE au Codex : éditer une table (setDataset) recalcule l’année à la volée', () => {
-    const orig = calendarMonths.map((m) => ({ ...m }));
-    const before = daysPerYear();
-    setDataset('calendarMonths', [{ ...calendarMonths[0], days: calendarMonths[0].days + 5 }, ...calendarMonths.slice(1)]);
-    expect(daysPerYear()).toBe(before + 5); // la dérivation (mémoïsée sur signature) se recalcule depuis la donnée éditée
-    setDataset('calendarMonths', orig); // restaurer pour l’isolation des autres tests
-    expect(daysPerYear()).toBe(before);
-  });
-
-  it('toDate/fromDate font un aller-retour (époque = Hexenstag 2512 00:00)', () => {
-    const retour = (d: ImperialDate): number => fromDate(d.intercalaire
-      ? { year: d.year, hour: d.hour, minute: d.minute, intercalaire: d.intercalaire.id }
-      : { year: d.year, hour: d.hour, minute: d.minute, mois: d.mois.index, day: d.day });
-    for (const min of [0, 1440, 33 * 1440, 66 * 1440, 400 * 1440, 400 * 1440 + 17 * 60 + 30, campaignStart()]) {
-      expect(retour(toDate(min))).toBe(min);
+  it('convertit la date et les minutes dans les deux sens, y compris avant l’époque', () => {
+    for (const cat of [catA, catB, catA]) {
+      const retour = (d: ImperialDate): number => fromDate(d.intercalaire
+        ? { year: d.year, hour: d.hour, minute: d.minute, intercalaire: d.intercalaire.id }
+        : { year: d.year, hour: d.hour, minute: d.minute, mois: d.mois.index, day: d.day }, cat);
+      for (const min of [-2 * jour, -1, 0, jour, 3 * jour, 4 * jour, 8 * jour + 90, campaignStart(cat)]) {
+        expect(retour(toDate(min, cat))).toBe(min);
+      }
     }
   });
 
-  it('les jours intercalaires sont HORS du cycle hebdomadaire (semaine = null)', () => {
-    expect(toDate(0).semaine).toBeNull(); // Hexenstag
-    expect(toDate(66 * MINUTES_PER_DAY).semaine).toBeNull(); // Mitterfruhl
-    expect(toDate(MINUTES_PER_DAY).semaine).toEqual({ id: 'wellentag', nom: 'Wellentag' }); // 1 Nachhexen 2512 (ancre)
+  it('place les intercalaires hors mois et enchaîne les jours de semaine de part et d’autre', () => {
+    expect(toDate(0, catA)).toEqual({
+      year: 2512, hour: 0, minute: 0, intercalaire: { id: 'an-neuf', nom: 'An neuf A' },
+      mois: null, day: null, semaine: null,
+    });
+    expect(toDate(2 * jour, catA).semaine).toEqual({ id: 'foire', nom: 'foire A' });
+    expect(toDate(3 * jour, catA)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête A' }, semaine: null });
+    expect(toDate(4 * jour, catA)).toMatchObject({
+      mois: { id: 'pluie', nom: 'Pluie A', index: 1 }, day: 1, semaine: { id: 'marche', nom: 'marche A' },
+    });
+    expect(toDate(4 * jour, catB)).toMatchObject({ intercalaire: { id: 'fete', nom: 'Fête B' }, semaine: null });
   });
 
-  it('la semaine enjambe les intercalaires sans les compter (canon : « bridge uninterrupted »)', () => {
-    // Hexenstag(0) Nachhexen(1..32) Jahrdrung(33..65) Mitterfruhl(66) Pflugzeit(67..)
-    const lastJahrdrung = toDate(65 * MINUTES_PER_DAY); // 33 Jahrdrung
-    const festival = toDate(66 * MINUTES_PER_DAY); // Mitterfruhl
-    const firstPflugzeit = toDate(67 * MINUTES_PER_DAY); // 1 Pflugzeit
-    expect(festival.semaine).toBeNull();
-    // Les deux jours de mois de part et d'autre de la fête ont des jours de semaine CONSÉCUTIFS.
-    const i = WEEKDAYS.findIndex((w) => w.id === lastJahrdrung.semaine?.id);
-    expect(WEEKDAYS[(i + 1) % WEEKDAYS.length].id).toBe(firstPflugzeit.semaine?.id);
+  it('formate les noms et le cycle de la date que porte le catalogue', () => {
+    const midi = 4 * jour + 14 * 60 + 30;
+    expect(formatImperial(midi, catA)).toBe('1 Pluie A 2512 CI · 14:30');
+    expect(formatImperial(midi, catB)).toBe('Fête B 2512 CI · 14:30');
+    expect(formatJourImperial(midi, catA)).toBe('marche A · 1 Pluie A 2512 CI');
+    expect(formatJourImperial(midi, catB)).toBe('Fête B 2512 CI');
   });
 
-  it('minute 0 = Hexenstag 2512 (jour intercalaire de Nouvel An)', () => {
-    const d = toDate(0);
-    expect(d.year).toBe(2512);
-    expect(d.intercalaire?.id).toBe('hexenstag');
-    expect(d.mois).toBeNull();
-    expect(d.semaine).toBeNull();
-    expect(jourImperial(d)).toBe('Hexenstag 2512 CI');
-  });
-
-  it('le 1er jour après Hexenstag = 1 Nachhexen 2512, 00:00', () => {
-    const d = toDate(1 * MINUTES_PER_DAY);
-    expect(d).toMatchObject({ year: 2512, mois: { id: 'nachhexen', nom: 'Nachhexen', index: 0 }, day: 1, hour: 0, minute: 0, intercalaire: null });
-  });
-
-  it('franchit l’intercalaire Mitterfruhl entre Jahrdrung et Pflugzeit', () => {
-    // Hexenstag(1) + Nachhexen(32) + Jahrdrung(33) = 66 jours → jour 66 = Mitterfruhl
-    const d = toDate(66 * MINUTES_PER_DAY);
-    expect(d.intercalaire).toEqual({ id: 'mitterfruhl', nom: 'Mitterfruhl' });
-  });
-
-  it('formatImperial affiche date + heure françaises', () => {
-    // 32 j Nachhexen + 30e jour de Jahrdrung = totalDays 62 (Hexenstag = jour 0, déjà compté par l'époque).
-    const min = (32 + 30) * MINUTES_PER_DAY + 14 * 60 + 30; // 30 Jahrdrung 2512, 14:30
-    expect(formatImperial(min)).toMatch(/30 Jahrdrung 2512 CI · 14:30/);
-  });
-
-  it('campaignStart() = fin Jahrdrung 2512 08:00', () => {
-    const d = toDate(campaignStart());
-    expect(d).toMatchObject({ year: 2512, mois: { id: 'jahrdrung', index: 1 }, day: 33, hour: 8, minute: 0 });
-    expect(d.semaine?.id).toBe('wellentag');
+  it('programme une date absolue dans l’année courante du catalogue', () => {
+    const spec = { atDate: { month: 1, day: 2, hour: 12, minute: 15 } };
+    expect(scheduleAt(8 * jour, spec, catA)).toBe(12 * jour + 12 * 60 + 15);
+    expect(scheduleAt(8 * jour, spec, catB)).toBe(6 * jour + 12 * 60 + 15);
   });
 });
 
-describe('clock — phases du jour & obscurité (#T1c)', () => {
-  const at = (h: number, m = 0) => h * 60 + m;
-  it('dayPhase : 7 phases aux frontières (la nuit enjambe minuit)', () => {
-    expect(dayPhase(at(4, 59)).id).toBe('nuit');
-    expect(dayPhase(at(5)).id).toBe('aube');
-    expect(dayPhase(at(8)).id).toBe('matin');
-    expect(dayPhase(at(11)).id).toBe('midi');
-    expect(dayPhase(at(14)).id).toBe('apresmidi');
-    expect(dayPhase(at(18)).id).toBe('crepuscule');
-    expect(dayPhase(at(20)).id).toBe('soir');
-    expect(dayPhase(at(22)).id).toBe('nuit');
-    expect(dayPhase(at(0)).id).toBe('nuit');
-  });
-  it('isNight = obscurité 22:00–05:00 (enjambe minuit), découplé des phases', () => {
-    expect(isNight(at(22))).toBe(true);
-    expect(isNight(at(2))).toBe(true);
-    expect(isNight(at(4, 59))).toBe(true);
-    expect(isNight(at(5))).toBe(false);
-    expect(isNight(at(12))).toBe(false);
-    expect(isNight(at(21, 59))).toBe(false);
-  });
-  it('dayPhase expose label/icon et isNight', () => {
-    expect(dayPhase(at(12))).toMatchObject({ id: 'midi', icon: 'temps/midi', isNight: false });
-    expect(dayPhase(at(23))).toMatchObject({ id: 'nuit', isNight: true });
-  });
-  it('`dayPhase` ne dépend pas de l’ordre d’authoring des phases', () => {
-    const avant = [0, 300, 479, 480, 700, 1079, 1080, 1250, 1439].map((m) => dayPhase(m).id);
-    const ordre = [...DAY_PHASES];
-    DAY_PHASES.reverse();
-    try {
-      expect([0, 300, 479, 480, 700, 1079, 1080, 1250, 1439].map((m) => dayPhase(m).id)).toEqual(avant);
-    } finally {
-      DAY_PHASES.splice(0, DAY_PHASES.length, ...ordre);
-    }
+describe('phases du jour sous catalogue', () => {
+  it('résout le palier par son seuil, même avant le premier palier après minuit', () => {
+    expect(dayPhase(0, catA)).toEqual({ id: 'nuit', label: 'Nuit A', icon: 'temps/nuit', isNight: true });
+    expect(dayPhase(380, catA)).toEqual({ id: 'aube', label: 'Aube A', icon: 'temps/aube', isNight: false });
+    expect(dayPhase(380, catB)).toEqual({ id: 'nuit', label: 'Nuit B', icon: 'temps/nuit', isNight: false });
+    expect(dayPhase(1000, catA).id).toBe('crepuscule');
+    expect(dayPhase(1000, catB).id).toBe('aube');
   });
 
-  // #1467 L1b V-P1 : les deux ancres se RÉSOLVENT par id sur la donnée réelle. Elles s'écrivaient
-  // l'une en POSITIONNEL (`DAY_PHASES[0]`), l'autre avec un REPLI (`[length - 2]`, qui désigne
-  // 'soir' — 20:00, pas 18:00) : deux heures fausses en silence si la donnée bougeait.
-  it('ancres DAWN/DUSK : résolues par id sur `calendarPhases.json`, valeurs du dataset réel', () => {
-    expect(dawnMinute()).toBe(300); // 05:00
-    expect(duskMinute()).toBe(1080); // 18:00
-    // Chaque ancre est bien LA phase demandée, pas sa voisine de position.
-    expect(DAY_PHASES.find((p) => p.id === 'aube')?.seuil).toBe(dawnMinute());
-    expect(DAY_PHASES.find((p) => p.id === 'crepuscule')?.seuil).toBe(duskMinute());
-    // TÉMOIN du repli mort : 'soir' (l'ancienne cible de `[length - 2]`) n'est PAS le crépuscule.
-    expect(DAY_PHASES.find((p) => p.id === 'soir')?.seuil).not.toBe(duskMinute());
+  it('résout par id les ancres de voyage et l’aube qui clôt le repos', () => {
+    expect([catA, catB, catA].map((cat) => [dawnMinute(cat), duskMinute(cat), aubeApresNuits(380, 2, cat)])).toEqual([
+      [350, 1000, 2 * jour + 350],
+      [430, 1100, jour + 430],
+      [350, 1000, 2 * jour + 350],
+    ]);
+    expect(aubeApresNuits(350, 1, catA)).toBe(jour + 350);
+    expect(isTravelDaylight(380, catA)).toBe(true);
+    expect(isTravelDaylight(380, catB)).toBe(false);
+    expect(isTravelDaylight(1000, catA)).toBe(false);
+    expect(isTravelDaylight(1000, catB)).toBe(true);
   });
 
-  it('`ancreDePhase` : une ancre absente FAIL-FAST, et le message nomme donnée + id + ids présents', () => {
-    const forgees = [
-      { id: 'aube', seuil: 300 },
-      { id: 'soir', seuil: 1200 },
-    ];
-    expect(ancreDePhase(forgees, 'aube')).toBe(300);
-    // La branche d'erreur est ATTEIGNABLE (résolveur pur) : elle n'est pas du texte mort.
-    expect(() => ancreDePhase(forgees, 'crepuscule')).toThrow(
-      /phase d'ancre « crepuscule » absente de calendarPhases\.json \(ids présents : aube, soir\)/,
-    );
-    // Donnée VIDE : le message reste lisible, jamais une liste d'ids muette.
-    expect(() => ancreDePhase([], 'aube')).toThrow(/ids présents : \(aucun\)/);
+  it('signale une phase d’ancre absente du catalogue', () => {
+    const catalogueSansPhases = catalogueDeTest({});
+    expect(() => aubeApresNuits(380, 2, catalogueSansPhases)).toThrow(/phase d'ancre « aube ».*ids présents : \(aucun\)/);
+    const phases = [{ id: 'aube', seuil: 350 }, { id: 'soir', seuil: 1200 }];
+    expect(ancreDePhase(phases, 'aube')).toBe(350);
+    expect(() => ancreDePhase(phases, 'crepuscule')).toThrow(/phase d'ancre « crepuscule ».*ids présents : aube, soir/);
   });
 
-  it('minutesUntilNext : plus tard / déjà passé → demain / pile = 0', () => {
-    expect(minutesUntilNext(at(14), at(22))).toBe(8 * 60); // 14:00 → 22:00
-    expect(minutesUntilNext(at(23), at(22))).toBe(23 * 60); // 23:00 → prochaine 22:00
-    expect(minutesUntilNext(at(22), at(22))).toBe(0);
+  it('détermine l’obscurité à sa propre frontière', () => {
+    expect([0, 299, 300, 1319, 1320].map((minute) => isNight(minute))).toEqual([true, true, false, false, true]);
+  });
+
+  it('calcule l’attente jusqu’à une minute du jour, éventuellement le lendemain', () => {
+    expect(minutesUntilNext(14 * 60, 22 * 60)).toBe(8 * 60);
+    expect(minutesUntilNext(23 * 60, 22 * 60)).toBe(23 * 60);
+    expect(minutesUntilNext(22 * 60, 22 * 60)).toBe(0);
   });
 });

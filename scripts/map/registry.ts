@@ -18,6 +18,7 @@ import { parseProject } from '../../src/noyau/worldMap';
 import { materialiser } from '../source/resoudre.mjs';
 import { buildOperaFloorplan, operaZoneLayers, OPERA_ZONE_SEEDS } from '../../src/scenes/opera/floorplan';
 import { REZ_ASCII, ETAGE_ASCII } from '../../src/scenes/opera/floorplan.ascii';
+import { composerLeJeu } from '../../src/hote/catalogue';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const sceneDir = (name: string) => join(HERE, '../../src/scenes', name);
@@ -59,7 +60,7 @@ export const MAP_REGISTRY: MapEntry[] = [
   {
     key: 'opera',
     label: 'Théâtre Staatsoper',
-    build: buildOperaFloorplan,
+    build: () => buildOperaFloorplan(composerLeJeu({})),
     source: {
       sourceDir: sceneDir('opera'),
       walledGrids: { z0: REZ_ASCII, z1: ETAGE_ASCII },

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { addCondition, COND } from '../../../../src/engine/conditions';
-import { epreuveTentable, jouerLEpreuve, poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
+import { epreuveTentable, poserLesReglesDuRoguelite, probabiliteDeReussite } from '../noyau';
+import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDeLExpedition } from '../ui/lieux';
 import { ACTIONS_A_JET, agirDansLaSalle, herosDuGroupe, refusDAction, refusDuPatient, SOIN_EN_ROUTE, viseeDuSoigneur } from './index';
 import { devant, recit } from './salles.testkit';
@@ -40,7 +41,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     const e = devant('camp', 2, ['medecin']);
     recit(agirDansLaSalle(e, 'reposer'));
     const groupe = herosDuGroupe(e);
-    const medecin = groupe.find((h) => h.carriere === 'medecin')!;
+    const medecin = groupe.find((h) => h.c.career === 'medecin')!;
     groupe[0].c.wounds.current = 2;
     const v = viseeDuSoigneur(e, medecin)!;
     expect(ecranDeLExpedition(e, '', null, '', null)).toContain(`${v.chances} % au mieux`);
@@ -48,7 +49,7 @@ describe('le socle dit les chances de chaque héros avant de choisir', () => {
     expect(html).toContain(SOIN_EN_ROUTE.patient);
     let soignables = 0;
     for (const h of groupe) {
-      const refus = refusDuPatient(medecin, h);
+      const refus = refusDuPatient(medecin, h, e);
       if (refus) { expect(carte(html, h.c.id)).toContain(refus); continue; }
       soignables++;
     }

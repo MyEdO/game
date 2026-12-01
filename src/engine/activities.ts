@@ -17,7 +17,7 @@ import { bestSkilledOption, peutTenter, refusNePeutTenter, testValue, type TestD
 import { maxBy } from './pick';
 import type { PlayerText } from '../i18n/playerText';
 import { refCouvre, type RefDesignee, memeSpecialisation } from '../data/schemas/grammaire/ref';
-import { easeDifficulty, estJete, clampTarget, cibleDuTest, ECHEC_SANS_JET, type EchecSansJet } from './tests';
+import { easeDifficulty, estJete, clampTarget, cibleDuTest, palierDuJet, ECHEC_SANS_JET, type EchecSansJet } from './tests';
 import {
   trappingsEnVente,
   talents,
@@ -28,15 +28,16 @@ import {
   refLabel,
   findCareerById,
   findTalentById,
-  qualities,
+  offertASonEdition,
   type TalentData,
   type TrappingData,
-  ACTIVITIES,
 } from '../data';
-import { memoParVersion } from '../data/versionDataset';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
-import { modeleDe } from './modeleDeProgression';
+import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
 import { isTradable } from './disponibilite';
@@ -111,7 +112,9 @@ export type ActivityResolver =
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
-  | 'dissensionEmeute' | 'contremaitre'
+  | 'dissensionEmeute' | 'contremaitre' | 'invention' | 'dressageAnimal'
+  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
+  | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
   // Voyage (EDOC 8) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
@@ -137,7 +140,8 @@ export const RESOLVER_OWNER = {
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  contremaitre: 'interlude',
+  contremaitre: 'interlude', invention: 'interlude', dressageAnimal: 'interlude',
+  passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
 } as const satisfies Record<ActivityResolver, ResolverOwner>;
@@ -153,8 +157,8 @@ export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOL
 /** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 12 l.31-65) :
  *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
- *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire d'un
- *  retrait de dépôt (Mécénat : 120/100/50/0) ; `note` = texte de résultat VERBATIM de la source. */
+ *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire en pour cent :
+ *  d'un retrait de dépôt (Mécénat : 120/100/50/0), ou des Revenus de la bande (LDB 08 l.110-118 ; CRB 048 l.153) ; `note` = texte de résultat VERBATIM de la source. */
 export type OutcomeBand = NonNullable<ActivityDef['outcomes']>[number];
 
 /** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
@@ -165,16 +169,19 @@ export type BattleCond =
 /** Bandes d'issue applicables à un jet résolu. Maladresse : les bandes `on:'maladresse'` REMPLACENT toute
  *  autre issue (« réalisez un Test sur le Tableau de la Colère des Dieux […] à la place », ACE 12 l.15) ;
  *  sans bande de Maladresse déclarée, la Maladresse reste un échec ordinaire. Une bande sans `on`
- *  matche par DR seul. PUR. */
-export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; fumble?: boolean }): OutcomeBand[] {
+ *  matche par DR seul. Une bande `palier` matche le palier du jet (`palierDuJet`), une bande `jet` son d100 exact ;
+ *  `roll` `null` : une résolution sans dé (Scène de combat), qu'aucune bande `jet` ne matche. PUR. */
+export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: number; roll: number | null; fumble?: boolean }): OutcomeBand[] {
   const bands = def.outcomes ?? [];
   if (res.fumble) {
     const fb = bands.filter((b) => b.on === 'maladresse');
     if (fb.length) return fb;
   }
   const on = res.success ? 'reussite' : 'echec';
+  const palier = palierDuJet(res.sl, res.roll);
   return bands.filter((b) => b.on !== 'maladresse' && (b.on == null || b.on === on)
-    && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL));
+    && (b.minSL == null || res.sl >= b.minSL) && (b.maxSL == null || res.sl <= b.maxSL)
+    && (b.palier == null || b.palier === palier) && (b.jet == null || b.jet === res.roll));
 }
 
 /** Résolution d'une Scène/Activité de BATAILLE (ADE II 8) : issue du Test/Combat + compteurs qui
@@ -185,6 +192,8 @@ export function matchOutcomes(def: ActivityDef, res: { success: boolean; sl: num
 export interface BattleResolution {
   success: boolean;
   sl: number;
+  /** Le d100 du Test ; `null` pour une Scène de COMBAT. */
+  roll: number | null;
   hits: number;
   kills: number;
   generalDown: boolean;
@@ -292,15 +301,20 @@ export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[]
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interludeFlow.ts`) : leur Activité n'a donc pas de `tests` en donnée, mais elle LANCE.
- *  SOURCE UNIQUE consommée par `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
+ *  `src/noyau/interludeFlow.ts`) : leur Activité n'a donc pas de `tests` en donnée ; elle LANCE quand elle déclare la
+ *  Difficulté du Test (`difficulty`), ou quand sa cible la porte (`DIFFICULTE_DE_LA_CIBLE`). SOURCE UNIQUE consommée par
+ *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation', 'ritualFocus']);
+/** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
+const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
 /** L'Activité LANCE-t-elle un Test ? `tests`/`freeSkill` déclarés, ou résolveur qui dérive sa
- *  compétence du héros. Une Activité sans Test (Récupérer, Entraînement, Scènes de COMBAT tactique
- *  d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver'>): boolean {
-  return !!(def.tests?.length || def.freeSkill || (def.resolver && SKILL_DERIVING_RESOLVERS.has(def.resolver)));
+ *  compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation
+ *  CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
+export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty'>): boolean {
+  if (def.tests?.length || def.freeSkill) return true;
+  const r = def.resolver;
+  return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 8 l.219`,
@@ -350,11 +364,11 @@ export function statusIncomeMax(tier: StatusTier, standing: number): Money {
 }
 
 /** Activité par `id` STABLE. */
-export const activityById = (id: string): ActivityDef | undefined => ACTIVITIES.find((a) => a.id === id);
+export const activityById = (id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined => entreeDe('activities', id, cat);
 /** Activités proposables dans un contexte donné (interlude / voyage / mer) — porte UNIQUE des
  *  catalogues jouables : les Activités à dette `blocked` en sont retirées. */
-export function activitiesFor(context: ActivityContext): ActivityDef[] {
-  return ACTIVITIES.filter((a) => a.contexts.includes(context) && !a.blocked);
+export function activitiesFor(context: ActivityContext, cat: Catalogue = catalogueDuProcessus()): ActivityDef[] {
+  return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked);
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
@@ -369,7 +383,7 @@ export interface TravelActivityResult {
   target?: number;
   sl: number;
   success: boolean;
-  /** Effets mécaniques de réussite (GameOp) à passer à `applyOps`. */
+  /** Effets mécaniques (GameOp) à passer à `applyOps` : `onSuccess` sur réussite, puis les bandes `outcomes` du jet. */
   ops: GameOp[];
   /** Issue de portée Étape, interprétée par la boucle de voyage. */
   stageOutcome?: StageOutcome;
@@ -456,8 +470,8 @@ function competenceOfferte(def: Pick<ActivityDef, 'freeSkill'>, ref: RefDesignee
   return (def.freeSkill ?? []).some((r) => refCouvre(r, ref));
 }
 
-/** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence, EDOC 8
- *  l.172), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
+/** Compétences offertes au choix d'une Activité à compétence LIBRE (Pratiquer une Compétence,
+ *  EDOC 8 l.172), dans sa liste `freeSkill` : celles de la fiche de l'acteur, puis les Compétences de BASE du
  *  catalogue absentes de sa fiche — une Compétence GROUPÉE par chacune de ses Spécialisations
  *  (`specPoolOf`), jamais nue (LDB 09 l.25, l.30, l.36, l.44, l.46) —, chacune FERMÉE avec son refus
  *  nommé s'il ne peut pas la tenter (`peutTenter` ; #2588). PUR. */
@@ -484,6 +498,7 @@ export function refusCandidatActivite(actor: Combatant, def: ActivityDef): Playe
 
 /** Issue d'une Activité de voyage à partir d'un JET DÉJÀ résolu par la cascade : `success`/`sl` viennent
  *  de l'étape. `roll==null` (Activité sans Test) → issue directe (Récupérer), sauf spec FERMÉE (`refus`).
+ *  Les ops des bandes `outcomes` que `matchOutcomes` retient pour le jet suivent celles d'`onSuccess`.
  *  Un Test que le héros ne peut pas tenter (`EchecSansJet`) est un échec : ni dé ni cible, conséquence
  *  d'échec (LDB 09 l.30 ; #2588 Q1). PUR. */
 export function applyTravelActivityResult(
@@ -504,7 +519,8 @@ export function applyTravelActivityResult(
   }
   out.sl = issue.sl;
   out.success = issue.success;
-  out.ops = issue.success ? (def.onSuccess ?? []) : [];
+  const bandes = matchOutcomes(def, { success: issue.success, sl: issue.sl, roll: estJete(issue) ? issue.roll : null }).flatMap((o) => o.ops ?? []);
+  out.ops = [...(issue.success ? (def.onSuccess ?? []) : []), ...bandes];
   out.extenue = !issue.success && !!def.failExtenue;
   return out;
 }
@@ -656,10 +672,13 @@ export function entrainementTutorCost(hero: Combatant, opt: Pick<EntrainementOpt
 
 /** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les qualités d'Objet de la donnée (`qualities.json`), par
  *  polarité. LDB 60 l.9-62, LDB 23 l.78 */
-export const qualitesDArtisanat = memoParVersion('qualities', () => ({
-  atouts: qualities.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
-  defauts: qualities.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
-}));
+export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => {
+  const qualites = collectionDuCatalogue('qualities', cat);
+  return {
+    atouts: qualites.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
+    defauts: qualites.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
+  };
+});
 
 /** Fourchette du prix du tuteur d'Entraînement (`entrainementTutorCost`), pour afficher le risque AVANT de s'engager.
  *  LDB 23 l.136 ; CRB 048 l.216 */
@@ -860,7 +879,9 @@ export function learnOptionOf(hero: Combatant, talentId: string): LearnOption | 
 function learnOptionWith(hero: Combatant): (t: TalentData) => LearnOption | undefined {
   const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? ''), hero.careerLevel ?? 1);
   const desig = designationsFor(hero, hero.career ?? '');
+  const edition = cleDeProgression(hero);
   return (t) => {
+    if (t.editionExclusive && !offertASonEdition(t, edition)) return undefined;
     if (specCatalogOf(t).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined) != null) return undefined; // de carrière → Avancement
     if (talentMaxReached(hero, t.id)) return undefined;
@@ -898,16 +919,9 @@ export function orderCatalog(): { id: string; label: string; categorie: string; 
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
 
-/** Revenus d'une semaine de travail par Statut (LDB 08 l.105-120). */
-export function statusIncome(
-  tier: StatusTier,
-  standing: number,
-  rng: RNG,
-  outcome: 'reussite' | 'echec' | 'echecStupefiant' = 'reussite',
-): Money {
-  if (outcome === 'echecStupefiant') return fromBrass(0);
+/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
+ *  CRB 048 l.145-153 */
+export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  let brass = toBrass(enPieces(unite, rollDice(de, rng)));
-  if (outcome === 'echec') brass = Math.floor(brass / 2); // « la moitié de la somme »
-  return fromBrass(brass);
+  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
 }

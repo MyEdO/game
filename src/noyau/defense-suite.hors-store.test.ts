@@ -9,6 +9,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { MAIN_RENDUE } from './combatEffects';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -89,7 +90,7 @@ describe('Fenêtre de défense — ce que la fermeture joue (#1858)', () => {
 });
 
 /** Touche qui BALAIE (LDB 85 l.362 : « Toutes les frappes réussies… ») — de quoi lancer `autoCleave`. */
-const toucheQuiBalaie = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '' } as unknown as AttackResult);
+const toucheQuiBalaie = (): AttackResult => ({ hit: true, cleave: true, attackerRoll: 10, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } as unknown as AttackResult);
 
 describe('Suite de la fenêtre de défense — UNE valeur, posée à l’ouverture (#1858)', () => {
   // K1 — chaque producteur déclare EXACTEMENT ce que la fenêtre porte.
@@ -292,8 +293,8 @@ describe('Gratuite qui balaie : l’Action d’origine au bout de la chaîne (#1
   });
 });
 
-/** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage (LDB 14
- *  l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.767-773). */
+/** Un attaquant mis HORS DE COMBAT pendant son propre coup n'enchaîne rien : ni balayage
+ *  (LDB 14 l.9, LDB 85 l.362), ni 2ᵉ frappe (LDB 10 l.767-773). */
 describe('Suite d’un coup dont l’attaquant est hors de combat', () => {
   const horsDeCombat = (enemy: Combatant) => { enemy.wounds.current = 0; (enemy as { dead?: boolean }).dead = true; };
 

@@ -28,7 +28,7 @@ import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks 
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
-import { toMoney } from '../engine/money';
+import { fromBrass, toBrass, toMoney } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
@@ -47,16 +47,15 @@ import {
   refusDeLActeALInfirmerie,
   refusDuPatient,
   type ActeOperatoire,
-  type MedicCost,
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
-import { flowStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import type { PendingHeal } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { GesteFermable } from './actionsDuNoyau';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { FabriqueDuNoyau, JeuDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables } from './tablesPosees';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ChoixDesFenetres, CorpsDesChoix } from './choixDesFenetres';
@@ -124,7 +123,9 @@ function appliquerLaPasse(get: Get, set: Set): void {
   const avant = comptePorteursDeSuite(get());
   if (!recovery) { // LDB 10 l.184
     const avantLaPasse = instantaneAvantLeCoup(patient);
-    for (const f of faitsDesPoses(patient, ['hemorragique'], () => addCondition(patient, 'hemorragique'))) log.push(entreeDeFait(patient, f));
+    const { catalogue } = get();
+    const poserHemorragie = () => addCondition(patient, COND.hemorragique, 1, undefined, undefined, undefined, undefined, undefined, undefined, undefined, catalogue);
+    for (const f of faitsDesPoses(patient, [COND.hemorragique], poserHemorragie)) log.push(entreeDeFait(patient, f));
     const plaie = patient.traumas?.find((x) => x.uid === sg.traumaUid);
     perdreDesBlessures(get, set, patient, harm, plaie?.location ?? 'corps', log, avantLaPasse); // #5173 c.7261759180 Q2
   }
@@ -149,7 +150,8 @@ function fermerLOperation(get: Get, set: Set): void {
 }
 
 /** L'opération après le Round de sa passe : fermée quand le patient est mort ou absent, ou le chirurgien d'une fiche
- *  mort, Inconscient ou absent ; réussie à la cible atteinte ; sinon, sa passe suivante posée. Un patient Inconscient
+ *  mort, Inconscient ou absent ; réussie à la cible atteinte ; sinon, armée sans passe posée, sa reprise offerte par le
+ *  brouillon (`brouillonTenu`) parmi les actes immédiats. Un patient Inconscient
  *  ne ferme rien (LDB 10 l.184).
  *  - Chirurgie réussie : Blessure Critique réparée, verrous d'État « par Chirurgie » levés, Test d'infection du PATIENT
  *    (LDB 10 l.184) en ÉTAPE de cascade INFLUENÇABLE (`openContractionCascade`).
@@ -162,7 +164,7 @@ function poursuivreLOperation(get: Get, set: Set): void {
   const chirurgien = m.npc ? undefined : patientDe(get(), sg.healerId ?? null);
   const chirurgienHorsDEtat = !m.npc && (!chirurgien || chirurgien.dead || hasCondition(chirurgien, COND.inconscient));
   if (!patient || patient.dead || chirurgienHorsDEtat) return fermerLOperation(get, set);
-  if (sg.cumDR < sg.drCible) return void set({ pendingSurgery: passeDeLOperation(get()), ...touchActors(get()) });
+  if (sg.cumDR < sg.drCible) return void set(touchActors(get()));
   const log: EntreeDuJournal[] = [];
   set({ medic: { ...m, surgery: undefined } });
   if (sg.kind === 'reeducation') {
@@ -170,13 +172,16 @@ function poursuivreLOperation(get: Get, set: Set): void {
     log.push(...recLog.map((l) => ligneDeTexte(l)));
     // `defaultUntilTime` : la même échéance à toutes les ops sans durée propre.
     if (penalty.length) {
-      const now = get().gameTime;
-      log.push(...applyOps(patient, penalty, { idNeuf: get().forgerUnId, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60 }));
+      const { gameTime: now, forgerUnId: idNeuf, catalogue } = get();
+      log.push(...applyOps(patient, penalty, {
+        idNeuf, rng: battleRng(), now, defaultUntilTime: now + d10(battleRng()) * 24 * 60, catalogue,
+        source: { kind: 'regle', id: 'blessures-critiques' },
+      }));
     }
     return finishPlayerAction(get, set, log, 'soin');
   }
   if (sg.traumaUid) log.push(...removeSurgicalTrauma(patient, sg.traumaUid).map((l) => ligneDeTexte(l)));
-  log.push(...releaseConditionLocks(patient, 'surgery')); // LDB 18
+  log.push(...releaseConditionLocks(patient, 'surgery', get().catalogue)); // LDB 18
   finishPlayerAction(get, set, log, 'soin');
   openContractionCascade(get, set, patient, 'infection-mineure', 'accessible', t('medic.afterSurgery'));
 }
@@ -198,17 +203,20 @@ function abandonnerLOperation(get: Get, set: Set): void {
   const m = get().medic;
   const sg = m?.surgery;
   if (!m || !sg) { set({ pendingSurgery: null }); return; }
-  if (!sg.last && sg.paidCost && m.patientId) distributeCredit(get, set, toMoney(sg.paidCost), undefined, { motif: 'soins', beneficiaires: { [m.patientId]: toMoney(sg.paidCost) } }); // remboursé au groupe (payeur), symétrique du débit `payFromGroup`
+  if (!sg.last && sg.debits && m.patientId) {
+    const tarif = fromBrass(Object.values(sg.debits).reduce((n, d) => n + toBrass(d), 0));
+    distributeCredit(get, set, tarif, sg.debits, { motif: 'soins', beneficiaires: { [m.patientId]: tarif } });
+  }
   fermerLOperation(get, set);
 }
 
-/** L'opération que le brouillon `p` arme, son prix `paidCost` débité. */
-function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, kind: ActeOperatoire, paidCost: MedicCost | undefined): NonNullable<MedicState['surgery']> {
-  const drCible = cibleDeLOperation(s, p, kind);
+/** L'opération que le brouillon `p` arme. */
+function operationArmee(s: Pick<JeuDuNoyau, 'party' | 'compagnies' | 'catalogue'>, p: PendingHeal, kind: ActeOperatoire): NonNullable<MedicState['surgery']> {
+  const drCible = cibleDeLOperation(s, p, kind, s.catalogue);
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,
-    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0, paidCost,
-    stake: flowStakeRef(HEAL_STAKE[kind], { values: { drCible } }),
+    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0,
+    stake: stakeRef('flux', HEAL_STAKE[kind], { values: { drCible } }, s.catalogue),
   };
 }
 
@@ -219,17 +227,20 @@ function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, ki
  * sa passe à la place du brouillon. Rend `true` quand le jet du soin reste à tirer.
  */
 export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
-  const refus = refusDeLActeALInfirmerie(get(), p.mode);
+  const etat = get();
+  const refus = refusDeLActeALInfirmerie(etat, p.mode);
   if (refus) {
     refuserGesteDuSiege(get, set, refus);
     return false;
   }
-  const m = garanti(get().medic, p.mode, 'infirmerie du lancer');
-  const reprise = m.surgery?.kind === p.mode;
+  const m = garanti(etat.medic, p.mode, 'infirmerie du lancer');
+  const reprise = m.surgery?.kind === p.mode ? m.surgery : undefined;
+  const nouvelle = !reprise && estOperation(p.mode) ? operationArmee(etat, p, p.mode) : undefined;
   const cout = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.cost;
-  if (cout) payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) });
-  if (!estOperation(p.mode)) return true;
-  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery: reprise ? m.surgery : operationArmee(get(), p, p.mode, cout) };
+  const debits = cout ? payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) }, m.npc?.portee) : null;
+  const surgery = reprise ?? (nouvelle && (debits ? { ...nouvelle, debits } : nouvelle));
+  if (!surgery) return true;
+  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery };
   set({ medic, pendingHeal: null, pendingSurgery: passeDeLOperation({ ...get(), medic }) });
   return false;
 }

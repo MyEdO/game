@@ -23,7 +23,7 @@ const worst = couvertLePlusProtecteur;
 
 /** Couvert d'un terrain partiel. */
 const TERRAIN_COVER: Record<string, CoverClass> = { bois: 'imparfaite' };
-/** LDB 14 l.72,81,86. */
+/** LDB 14 l.72/81/86. */
 function decorCover(ref: string | undefined): CoverClass | undefined {
   const prop = findPropById(ref);
   return prop?.opaque ? undefined : prop?.cover;

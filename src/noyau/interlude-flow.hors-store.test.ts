@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { applyEffects } from './combatEffects';
-import { interludeEventFor } from '../data/interludeEvents';
+import { evenementDuJet } from './verdictsDInterlude';
 import { toBrass, fromBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
 import { createHero } from '../engine/character';
@@ -25,8 +25,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  *  — un `eventRoll` absent ici signifierait un tirage resté en attente, jamais un défaut de type. */
 function eventOf(st: { eventRoll?: number }) {
   expect(st.eventRoll, 'dé d’Événement non tiré à l’ouverture').toBeDefined();
-  return interludeEventFor(st.eventRoll!);
+  return evenementDuJet('tableau-des-evenements', st.eventRoll!);
 }
+
+/** Les Activités qu'ôtent les ops de la ligne tirée. LDB 22 l.52, l.87, l.123 */
+const perteDe = (ev: ReturnType<typeof evenementDuJet>): number => -ev.ops.reduce((n, o) => n + (o.op === 'activitesDIntermede' ? o.delta : 0), 0);
 describe('Interlude — flux start/end', () => {
   beforeEach(() => {
     const a = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 1 });
@@ -49,8 +52,8 @@ describe('Interlude — flux start/end', () => {
       expect(st.eventRoll).toBeGreaterThanOrEqual(1);
       expect(st.eventRoll).toBeLessThanOrEqual(100);
       const ev = eventOf(st);
-      // Activités : 2 semaines → 2, moins l'éventuelle perte d'événement (cohérence roll↔fx).
-      expect(st.left).toBe(Math.max(0, 2 - (ev.fx?.loseActivity ? 1 : 0)));
+      // Activités : 2 semaines → 2, moins l'éventuelle perte d'événement (cohérence roll↔ops).
+      expect(st.left).toBe(Math.max(0, 2 - perteDe(ev)));
       // Le journal porte l'événement (verbatim).
       expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toContain(ev.label);
     }
@@ -61,7 +64,7 @@ describe('Interlude — flux start/end', () => {
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     for (const st of Object.values(banc.getState().interlude!.perHero)) {
       const ev = eventOf(st);
-      expect(st.left).toBe(Math.max(0, 3 - (ev.fx?.loseActivity ? 1 : 0)));
+      expect(st.left).toBe(Math.max(0, 3 - perteDe(ev)));
     }
   });
 
@@ -106,7 +109,8 @@ describe('Interlude — flux start/end', () => {
     banc.getState().fenetreValider('interlude'); // 21 jours — sans le couvert, la Faim RAW tuerait le groupe
     const party = banc.getState().party;
     party.forEach((h, i) => expect(h.wounds.current, h.label).toBeGreaterThanOrEqual(before[i]));
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/dépérit|Faim :/);
+    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).not.toMatch(/dépérit/);
+    expect(banc.getState().journal.filter((e) => e.sorte === 'jet' && e.contexte?.id === 'faim'), 'aucun Test de Faim').toEqual([]);
   });
 
   it('« Avec le pouvoir » : Niveau 3 sans Revenus → retombe au Niveau 2 (LDB 23 l.33)', () => {
@@ -148,7 +152,7 @@ describe('Interlude — flux start/end', () => {
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const st = banc.getState().interlude!.perHero[elf.id];
     const ev = eventOf(st);
-    expect(st.left).toBe(Math.max(0, 3 - (ev.fx?.loseActivity ? 1 : 0) - 1)); // −1 devoir elfique
+    expect(st.left).toBe(Math.max(0, 3 - perteDe(ev) - 1)); // −1 devoir elfique
   });
 
   it('interlude-devoir-elfique OFF : l’elfe garde son Activité', () => {
@@ -160,7 +164,7 @@ describe('Interlude — flux start/end', () => {
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     const st = banc.getState().interlude!.perHero[elf.id];
     const ev = eventOf(st);
-    expect(st.left).toBe(Math.max(0, 3 - (ev.fx?.loseActivity ? 1 : 0))); // pas de devoir
+    expect(st.left).toBe(Math.max(0, 3 - perteDe(ev))); // pas de devoir
     resetRule('interlude-devoir-elfique');
   });
 
@@ -174,6 +178,22 @@ describe('Interlude — flux start/end', () => {
     const st = banc.getState().interlude!.perHero[elf.id];
     const ev = eventOf(st);
     resetData();
-    expect(st.left).toBe(Math.max(0, 3 - (ev.fx?.loseActivity ? 1 : 0)));
+    expect(st.left).toBe(Math.max(0, 3 - perteDe(ev)));
+  });
+});
+
+describe('Intermède — toutes les Blessures rendues à l’ouverture en 5e (CRB 044 l.19)', () => {
+  it('le héros 5e repart plein, le héros 4e garde ses Blessures', () => {
+    const blesse = (label: string, seed: number) => {
+      const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed });
+      return { ...h, wounds: { ...h.wounds, current: 1 } };
+    };
+    banc.setState({ party: [{ ...blesse('Cinq', 1), progression: '5e' as const }, blesse('Quatre', 2)] });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().ensemencerLeTirage(11);
+    banc.getState().ouvrirLInterlude(1);
+    const [cinq, quatre] = banc.getState().party;
+    expect(cinq.wounds.current).toBe(cinq.wounds.max);
+    expect(quatre.wounds.current).toBe(1);
   });
 });

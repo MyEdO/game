@@ -39,7 +39,10 @@ import type { Combatant } from '../engine/types';
 import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
-import { texteDe } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+
+/** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -218,10 +221,9 @@ describe('#1479 — PARITÉ DE TRACE : le dé posé d’office par le curseur a 
     const finalisee = advanceCascade(get, set);
     expect(finalisee, 'la séquence se dénoue — le curseur ne reste pas bloqué').toBeTruthy();
     expect(finalisee!.participants[0].result?.roll, 'le BILAN montre le dé qui a été joué').toBe(de);
-    // La ligne dérivée par le socle porte le couple dé/cible (`traceLineOf`) — assez précis pour
-    // qu'une ligne de journal quelconque ne la simule pas.
-    const trace = get().journal.filter((l) => texteDe(l).includes(`${de}/${pose.result!.target}`));
-    expect(trace.length, `aucune ligne de journal pour le dé ${de} — un jet roulé par le socle serait muet`).toBe(1);
+    // L'entrée posée par le socle porte le couple dé/cible.
+    const trace = get().journal.filter((e) => e.sorte === 'jet' && e.camp.roll === de && e.camp.cible === pose.result!.target);
+    expect(trace.length, `aucune entrée de journal pour le dé ${de} — un jet roulé par le socle serait muet`).toBe(1);
   });
 });
 
@@ -846,7 +848,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.getState().jetValider('incantation');
   }
 
-  const journal = () => banc.getState().battle!.log.map((l) => texteDe(l.entree));
+  const journal = () => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
   const etapes = () => banc.getState().pendingCascade!.participants.map((p) => `${p.kind}${p.committed ? '[C]' : ''}${p.table?.result ? '[R]' : ''}`);
 
   it('lanceur héros : l’étape d’incantation est validée et son Imparfaite reste montrée au joueur', () => {
@@ -1026,7 +1028,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
         pendingDisengage: {
           moverId: heros.id, foeId: ennemi.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
           fuir: { participants: [
-            { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, log: 'dans le dos' } },
+            { id: ennemi.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: critique ? 11 : 30, netSL: 1, location: 'corps', damage: critique ? 50 : 4, woundsLost: critique ? 50 : 4, critical: critique, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: heros.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -2 } },
           ] },
         },

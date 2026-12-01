@@ -2,12 +2,12 @@
 // Pour chaque réf `<ABRÉV> NN l.X[-Y]` ATTACHÉE à une citation verbatim « … », on relocalise la
 // citation par MATCH EXACT (normalisé, accents conservés) dans le `.md` source courant, et on
 // vérifie/répare le numéro de ligne (une ré-extraction Marker fait dériver les lignes). La réf est
-// attachée APRÈS la citation (`« … » LDB 6 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
+// attachée APRÈS la citation (`« … » LDB 7 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
 //   node scripts/raw/reanchor.mjs            → rapport + GATE (exit 1 sur dérive/ambigu/hausse ❌)
 //   node scripts/raw/reanchor.mjs --apply    → réécrit dans les fiches les dérives HIGH (citation unique)
 //   node scripts/raw/reanchor.mjs --check    → même GATE, puis comparaison du rapport au disque
 //     (refusé avec `--apply`/`--remap`, qui réécrivent les FICHES et, pour `--remap`, les réfs des
-//     racines citantes `RACINES_CITANTES` : `src`, `projets`, dossiers de fiches des projets). Le rapport décrit les fiches TELLES
+//     racines citantes `RACINES_CITANTES`, `lib/fichiersCitants.mjs`). Le rapport décrit les fiches TELLES
 //     QUE LE DISQUE LES PORTE : après `--apply`/`--remap`, il se rend d'un balayage de plus, sans mode.
 // ✅ ligne juste · 🔧 dérive HIGH (auto) · 🟡 ambigu (MEDIUM, manuel) · ❌ introuvable (LOW) ·
 // ➖ synthèse (réf sans citation).
@@ -54,15 +54,22 @@ import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
 import { lancerDepuisCLI } from '../docs/lib/ecriture-derives.mjs'
 import { carteDuFichier, destinEnTexte } from './lib/carte-lignes.mjs'
+import { depotDe, etatDeLArbre, imageDeHead, lireEnLot } from '../guards/lib/gitPorte.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 import { parUnitesDeCode } from '../../src/lib/ordre.mjs'
 import { alternationDe } from '../../src/lib/regex.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
-// --remap : ré-ancre les réfs de SYNTHÈSE (sans citation) de l'Atlas, les réfs du CODE (`RACINES_CITANTES`,
+// --remap : ré-ancre les réfs de SYNTHÈSE (sans citation) de l'Atlas, les réfs des citants (`RACINES_CITANTES`,
 // `remapperLesCitants`) et leurs CONTINUATIONS nues par la carte de lignes EXACTE `git HEAD` → arbre
-// de travail (`lib/carte-lignes.mjs`). Migration ONE-SHOT à lancer AVANT de committer la Source (une fois committée, HEAD == arbre → carte identité → no-op).
+// de travail (`lib/carte-lignes.mjs`), à lancer AVANT de committer la Source (une fois committée, HEAD == arbre → carte identité → no-op).
 // Une réf dont la ligne est supprimée ou tombe dans un hunk ambigu est RAPPORTÉE, jamais réécrite.
+// REJEU : rien ne se réécrit, et une réf non portable reste rapportée tant que sa ligne reste reconnaissable (#4397).
+// Un citant modifié ou non suivi, fiche d'Atlas comprise, se confronte par POSITION à son texte `HEAD` et au texte exact
+// que la passe y écrit (`etatsDuCitant`) : une ligne de `HEAD` se porte ; une ligne déjà portée ne s'écrit plus et
+// rapporte ce que sa ligne `HEAD` rapporte ; toute autre ligne est modifiée, jamais réécrite, et se juge contre SA ligne
+// `HEAD` alignée : seule une réf restée celle-là qui bougerait, et que la passe n'écrit nulle part sur son bloc, est
+// RAPPORTÉE ; toute autre se tait.
 const MIN_QUOTE_LEN = 24   // ancre verbatim < 24 car. → trop générique, on n'ancre pas
 export const RAWDIR = 'docs/raw'
 export const LOW_STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'reanchor-low-stock.json')
@@ -83,10 +90,10 @@ const QUOI =
 // jamais des citations vivantes à ré-ancrer.
 export const CLASSES = ['fiche', 'catalogue']
 
-// Réf de chapitre `<ABRÉV> NN l.X[-Y][+n]` sur `allAbbrAlternation` (`_lib.mjs`) : capture sigle,
+// Réf de chapitre `<ABRÉV> NN l.X<suffixe>` (`SUFFIXE_DE_LIGNE`) sur `allAbbrAlternation` (`_lib.mjs`) : capture sigle,
 // chapitre, ligne et suffixe.
 const ABBR_ALT = allAbbrAlternation()
-const refRe = () => new RegExp(`\\b(${ABBR_ALT}) (\\d+) l\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
+const refRe = () => new RegExp(`\\b(${ABBR_ALT}) (\\d+) l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
 
 // ---------- index ligne↔offset d'un chapitre source ----------
 // `buildIndex` est PUR (aucun accès fichier) — testable en fixture. `lineIndex` l'enrobe de la
@@ -149,13 +156,150 @@ export function remapperRef(carte, depart, suffix = '') {
 
 const SUFFIXE_DE_REF_RE = new RegExp(`l\\.\\d+${SUFFIXE_DE_LIGNE}$`)
 
+/** Le PORTAGE d'une ligne, règle des citants : chaque réf `<ABRÉV> NN l.X…` et ses continuations nues, de droite à
+ *  gauche, réécrites quand `porter(site)` (`porterSite`, `porterSousGarde`) rend un `change` sans `raison`.
+ *  `{ texte, sites: [{ s, r }] }`. */
+export function porterLaLigne(ligne, porter) {
+  const sites = [...ligne.matchAll(refReDesCitants())]
+    .filter((m) => m[2] != null && bookOf(m[1]))
+    .map((m) => ({ index: m.index, full: m[0], abbr: bookOf(m[1]), ch: m[2], depart: Number(m[3]), suffix: m[4] }))
+  sites.push(...continuations(ligne))
+  let texte = ligne
+  const portes = sites.sort((a, b) => b.index - a.index).map((s) => {
+    const r = porter(s)
+    if (!r.raison && r.change) texte = texte.slice(0, s.index) + s.full.replace(SUFFIXE_DE_REF_RE, r.texte) + texte.slice(s.index + s.full.length)
+    return { s, r }
+  })
+  return { texte, sites: portes }
+}
+
+// ---------- rejeu (#4397) : un citant modifié depuis HEAD ----------
+export const LIGNE_MODIFIEE = 'ligne modifiée, réf à porter à la main'
+const sansCr = (s) => s.replace(/\r$/, '')
+
+/** Un citant modifié, de texte `HEAD` `texteHead` : `{ lignesHead }`. PUR. */
+export const citantDeHead = (texteHead) => ({ lignesHead: texteHead.split('\n').map(sansCr) })
+
+/** Les citants du DÉPÔT : `(chemin) => null` pour un fichier identique à `HEAD`, sinon `citantDeHead` ; un fichier
+ *  absent de `HEAD` n'a aucune ligne. Les fichiers modifiés ou non suivis (`etatDeLArbre`) se lisent UNE fois, au
+ *  premier appel : un rejeu se juge contre l'état d'avant son passage. */
+export function citantsDuDepot() {
+  let depot = null, modifies = null
+  return (chemin) => {
+    const posix = String(chemin).split('\\').join('/')
+    depot ??= depotDe(process.cwd())
+    modifies ??= new Set(etatDeLArbre(depot).map((e) => e.chemins[0]))
+    if (!modifies.has(posix)) return null
+    return citantDeHead(lireEnLot(depot, imageDeHead(depot), [posix]).get(posix) ?? '')
+  }
+}
+
+/** Pour chaque ligne de `a`, l'indice de sa vis-à-vis dans `b` le long d'une plus longue sous-suite commune de `a` et
+ *  `b`, appariée par POSITION, ou `-1` : préfixe et suffixe communs, puis table des suffixes du milieu, parcourue
+ *  depuis son début. PUR. */
+export function apparieesALaSuite(a, b) {
+  const vis = a.map(() => -1)
+  let debut = 0
+  while (debut < a.length && debut < b.length && a[debut] === b[debut]) {
+    vis[debut] = debut
+    debut++
+  }
+  let finA = a.length, finB = b.length
+  while (finA > debut && finB > debut && a[finA - 1] === b[finB - 1]) vis[--finA] = --finB
+  const n = finA - debut, m = finB - debut
+  const table = new Uint32Array((n + 1) * (m + 1))
+  const cle = (i, j) => i * (m + 1) + j
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) {
+    table[cle(i, j)] = a[debut + i] === b[debut + j] ? table[cle(i + 1, j + 1)] + 1 : Math.max(table[cle(i + 1, j)], table[cle(i, j + 1)])
+  }
+  for (let i = 0, j = 0; i < n && j < m;) {
+    if (a[debut + i] === b[debut + j] && table[cle(i, j)] === table[cle(i + 1, j + 1)] + 1) {
+      vis[debut + i++] = debut + j++
+    } else if (table[cle(i + 1, j)] >= table[cle(i, j + 1)]) i++
+    else j++
+  }
+  return vis
+}
+
+/** L'ÉTAT de rejeu des lignes `lignes` d'un citant (`citantsDuDepot`), `(n) => { etat, raisons?, head? }` de la ligne
+ *  n° `n`. Le citant se confronte, ligne à ligne par POSITION (`apparieesALaSuite`), à son texte `HEAD` et à son IMAGE
+ *  PORTÉE `image` (`{ lignes, raisons }` : le texte que la passe écrit sur ce texte `HEAD`, et les réfs qu'elle y
+ *  rapporte, par ligne `HEAD`). L'image qui apparie le plus de lignes est l'état du citant : `HEAD`, ses lignes
+ *  appariées se portent (`porter`) ; portée, elles ne s'écrivent plus et rapportent les `raisons` de leur ligne `HEAD`
+ *  (`portee`). Toute autre ligne est `modifiee`, avec `head`, SA ligne `HEAD` alignée : sa vis-à-vis, ou, dans un bloc
+ *  non apparié qui garde son nombre de lignes, la ligne `HEAD` de même rang, et `ecrites`, les réfs que la passe ÉCRIT
+ *  sur une ligne du bloc (celles de l'image portée qui diffèrent de leur réf `HEAD`). Un bloc qui gagne ou perd des
+ *  lignes n'aligne aucune ligne (`head` vide). Un rapport n'est émis que sans ambiguïté (`porterSousGarde`), sinon
+ *  silence, et la première passe a déjà rapporté. À égalité d'images distinctes, rien ne tranche : toute ligne est
+ *  `modifiee`, alignée sur `HEAD`, et une ligne appariée reçoit pour `ecrites` les réfs que la passe écrit sur tout le
+ *  fichier. */
+export function etatsDuCitant(citant, lignes, image) {
+  if (!citant) return () => ({ etat: 'porter' })
+  const arbre = lignes.map(sansCr)
+  const head = citant.lignesHead
+  const dansHead = apparieesALaSuite(arbre, head)
+  const dansImage = apparieesALaSuite(arbre, image.lignes.map(sansCr))
+  const compte = (vis) => vis.filter((j) => j >= 0).length
+  const memes = image.lignes.length === head.length && image.lignes.every((l, i) => sansCr(l) === head[i])
+  const [vis, etat] = memes || compte(dansHead) > compte(dansImage) ? [dansHead, 'porter']
+    : compte(dansImage) > compte(dansHead) ? [dansImage, 'portee'] : [dansHead, 'modifiee']
+  // Les réfs que la passe ÉCRIT sur les lignes `HEAD` [debut, fin) : celles de l'image qui diffèrent, position par
+  // position, de leur réf `HEAD`.
+  const ecritesEntre = (debut, fin) => {
+    const ecrites = new Set()
+    for (let k = debut; k < fin; k++) {
+      const avantPortage = refsDeLaLigne(head[k])
+      refsDeLaLigne(sansCr(image.lignes[k])).forEach((cle, i) => { if (cle !== avantPortage[i]) ecrites.add(cle) })
+    }
+    return ecrites
+  }
+  return (n) => {
+    const j = vis[n - 1]
+    if (j >= 0 && etat !== 'modifiee') return etat === 'portee' ? { etat, raisons: image.raisons[j] } : { etat }
+    if (j >= 0) return { etat, head: [head[j]], ecrites: ecritesEntre(0, head.length) }
+    let avant = n - 2
+    while (avant >= 0 && vis[avant] < 0) avant--
+    let apres = n
+    while (apres < vis.length && vis[apres] < 0) apres++
+    const debutHead = avant >= 0 ? vis[avant] + 1 : 0
+    const finHead = apres < vis.length ? vis[apres] : head.length
+    if (finHead - debutHead !== apres - (avant + 1)) return { etat: 'modifiee', head: [] }
+    return { etat: 'modifiee', head: [head[debutHead + n - 1 - (avant + 1)]], ecrites: ecritesEntre(debutHead, finHead) }
+  }
+}
+
+/** L'IMAGE PORTÉE d'un citant de code (`etatsDuCitant`) : ce que `remapperLesCitants` écrit et rapporte sur son texte `HEAD`. */
+function imageDuCitant(citant, carteDe) {
+  const portages = citant.lignesHead.map((l) => porterLaLigne(l, (s) => porterSite(s, carteDe)))
+  return {
+    lignes: portages.map((p) => p.texte),
+    raisons: portages.map((p) => p.sites.filter(({ r }) => r.raison).map(({ s, r }) => ({ full: s.full, detail: r.raison }))),
+  }
+}
+
+// Clé d'une réf d'une ligne : chapitre, ligne et suffixe, quel que soit le sigle écrit.
+const cleDeRef = (s) => `${Number(s.ch)} l.${s.depart}${s.suffix ?? ''}`
+const refsDeLaLigne = (ligne) => porterLaLigne(ligne, () => ({ change: false })).sites.map(({ s }) => cleDeRef(s))
+
+/** Porte le site `s` d'une ligne d'état `ligne` (`etatsDuCitant`) : portée, elle ne s'écrit plus ; modifiée, une réf
+ *  restée celle de SA ligne `HEAD` alignée, que le portage changerait ou ne saurait porter, et égale à aucune réf que la
+ *  passe écrit sur son bloc (`ecrites`), est RAPPORTÉE (`LIGNE_MODIFIEE`) ; toute autre réf, ambiguë ou corrigée à la
+ *  main, se tait ; jamais réécrite. */
+export function porterSousGarde({ etat, head, ecrites = new Set() }, s, carteDe) {
+  if (etat === 'portee') return { change: false }
+  if (etat === 'porter') return porterSite(s, carteDe)
+  if (!head.some((l) => refsDeLaLigne(l).includes(cleDeRef(s))) || ecrites.has(cleDeRef(s))) return { change: false }
+  const r = porterSite(s, carteDe)
+  return r.raison || r.change ? { raison: LIGNE_MODIFIEE } : r
+}
+
 /**
- * `--remap` sur les réfs du CODE (`RACINES_CITANTES`) : chaque réf `<ABRÉV> NN l.X…` et ses continuations
- * nues se portent par la carte de leur chapitre, réécrites en place ; une réf que la carte ne porte pas
- * est RAPPORTÉE avec son site, jamais réécrite. Une réf de code ne cite pas de verbatim : le diff seul
- * la porte. `{ remappees, nonRemappees: [{ doc, ligne, full, detail }] }`.
+ * `--remap` sur les réfs des citants (`RACINES_CITANTES`) : chaque réf `<ABRÉV> NN l.X…` et ses continuations
+ * nues se portent par la carte de leur chapitre (`porterLaLigne`, sous `porterSousGarde`), réécrites en place ;
+ * une réf que la carte ne porte pas est RAPPORTÉE avec son site, jamais réécrite. Une réf de code ne cite pas
+ * de verbatim : le diff seul la porte. `{ remappees, nonRemappees: [{ doc, ligne, full, detail }] }`.
  */
-export function remapperLesCitants({ racines = RACINES_CITANTES, carteDe = carteDuChapitre } = {}) {
+export function remapperLesCitants({ racines = RACINES_CITANTES, carteDe = carteDuChapitre, citantDe = citantsDuDepot() } = {}) {
   let remappees = 0
   const nonRemappees = []
   for (const fichier of fichiersCitants(racines)) {
@@ -163,21 +307,18 @@ export function remapperLesCitants({ racines = RACINES_CITANTES, carteDe = carte
     if (!texte.includes(' l.')) continue
     const doc = fichier.split('\\').join('/')
     let modifie = false
-    const lignes = texte.split('\n').map((ligne, i) => {
-      const sites = [...ligne.matchAll(refReDesCitants())]
-        .filter((m) => m[2] != null && bookOf(m[1]))
-        .map((m) => ({ index: m.index, full: m[0], abbr: bookOf(m[1]), ch: m[2], depart: Number(m[3]), suffix: m[4] }))
-      sites.push(...continuations(ligne))
-      let out = ligne
-      for (const s of sites.sort((a, b) => b.index - a.index)) {
-        const r = porterSite(s, carteDe)
-        if (r.raison) { nonRemappees.push({ doc, ligne: i + 1, full: s.full, detail: r.raison }); continue }
-        if (!r.change) continue
-        out = out.slice(0, s.index) + s.full.replace(SUFFIXE_DE_REF_RE, r.texte) + out.slice(s.index + s.full.length)
-        remappees++
-        modifie = true
+    const avant = texte.split('\n')
+    const citant = citantDe(doc)
+    const etatDe = etatsDuCitant(citant, avant, citant && imageDuCitant(citant, carteDe))
+    const lignes = avant.map((ligne, i) => {
+      const etat = etatDe(i + 1)
+      const portage = porterLaLigne(ligne, (s) => porterSousGarde(etat, s, carteDe))
+      for (const { s, r } of portage.sites) {
+        if (r.raison) nonRemappees.push({ doc, ligne: i + 1, full: s.full, detail: r.raison })
+        else if (r.change) { remappees++; modifie = true }
       }
-      return out
+      for (const { full, detail } of etat.raisons ?? []) nonRemappees.push({ doc, ligne: i + 1, full, detail })
+      return portage.texte
     })
     if (modifie) ecrireTexteAtomique(fichier, lignes.join('\n'))
   }
@@ -206,7 +347,7 @@ export function porterSite(s, carteDe) {
 // `App.2 `, `Nain 30, `, `–18, `) et toute SOURCE nommée (sigle de `BOOKS`, dossier `Source/<livre>/`,
 // `VO`) rendent le rattachement INCERTAIN, et les continuations suivantes de la ligne en héritent.
 // Candidats `{ abbr, ch }` : l'hôte, puis la dernière source nommée de l'écart avec chaque numéro qui la
-// suit (`NADJ (…) « 15 - _GoBack.md »`) — sans source nommée, l'hôte avec le numéro collé au `l.`.
+// suit (`NADJ (…) « 15 - Le Peuple des Landes.md »`) — sans source nommée, l'hôte avec le numéro collé au `l.`.
 const MULTI_CHAPITRES_RE = /^\s*\/\s*(?:ch\.)?(\d+)\s+$/
 const NUMERO_COLLE_RE = /(\d+)\s+$/
 const SIGLE_DU_DOSSIER = new Map(BOOKS.map(([abbr, dir]) => [`${dir}/`, abbr]))
@@ -281,7 +422,7 @@ function extractQuote(preceding) {
 // RAW » de la section (`chapitresDeLaSection`), puis dans le texte qui la précède depuis le titre qui
 // ouvre sa section. Un lien DÉDUIT — simple blanc entre réf et citation (`lienDeduit`), ou chapitre pris
 // à ce dernier repli — ne se répare jamais seul : sa dérive sort à trancher (🟡), hors de `--apply`. PUR.
-const REF_TETE = () => new RegExp(`(?:\\b(${ABBR_ALT}) (\\d+) )?\\bl\\.(\\d+)((?:[-+]\\d+)*)`, 'g')
+const REF_TETE = () => new RegExp(`(?:\\b(${ABBR_ALT}) (\\d+) )?\\bl\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
 const LIEN_DE_GROUPE = /^[\s`]*(?:,|·|et|→)[\s`]*$/
 const FIN_DE_TETE = /^(?:,\s*\*[^*«»]+\*)?[\s)`]*(:|[—–]|\.\*\*\s*\*)?\s*(?=«)/
 export function citationsEnTete(ligne, suite = []) {
@@ -385,177 +526,197 @@ export function classifyQuote(li, citedStart, rawQuote, findCross) {
 // à charge de l'appelant), et renvoie tally + lignes de rapport + les réfs LOW (pour le cliquet) +
 // les réfs que --remap n'a pas pu porter (`nonRemappees`). `carteDe(abbr, ch)` fournit la carte de
 // lignes d'un chapitre (injectable en banc), `catalogues` la source des catalogues (`pagesDeLAtlasRendues`).
-export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = CLASSES, carteDe = carteDuChapitre, catalogues } = {}) {
+/** Les constats d'un balayage de pages, vierges. */
+const bilanJetable = () => ({
+  tally: { OK: 0, DRIFT: 0, MEDIUM: 0, LOW: 0, RANGE: 0, 'PAST-EOF': 0, 'NO-SOURCE': 0 },
+  compte: { refs: 0, quotes: 0, applied: 0, remapped: 0 },
+  rows: [],
+  lowRows: [],
+  nonRemappees: [],
+})
+
+export function scan(rawDir = RAWDIR, { apply = false, remap = false, classes = CLASSES, carteDe = carteDuChapitre, citantDe = citantsDuDepot(), catalogues } = {}) {
   const DOCS = pagesDeLAtlasRendues(rawDir, { classes }, catalogues)
-  const tally = { OK: 0, DRIFT: 0, MEDIUM: 0, LOW: 0, RANGE: 0, 'PAST-EOF': 0, 'NO-SOURCE': 0 }
-  let totalRefs = 0, totalQuotes = 0, appliedTotal = 0, remappedTotal = 0
+  const { tally, compte } = bilanJetable()
   const lowRows = []   // [{ fichier: chemin de la FICHE, full, detail }] — un SITE = une unité du cliquet
   const nonRemappees = []   // [{ doc, ligne, full, detail }] — réf sur une ligne supprimée ou ambiguë
   const sections = []  // [{ file, classe, rows }] pour le rapport
 
   for (const { relatif: file, chemin: path, classe, texte } of DOCS) {
     const fiche = classe === 'fiche'
-    const lines = texte.split('\n')
-    const rows = []
-    const edits = new Map()   // lineIdx -> [{start,end,replacement}]
-    const consumed = new Set()  // lignes (index i) dont la citation a déjà été prise (cf. clé ci-dessous)
-    // Porte UNE réf (directe ou continuation) par la carte : réécriture planifiée, ou site RAPPORTÉ.
-    const remapperSite = (i, site) => {
-      const { index, full } = site
-      const r = porterSite(site, carteDe)
-      const raison = r.raison ?? (r.change && !fiche ? 'référence à corriger dans la source de cette page' : null)
-      if (raison) {
-        rows.push({ full, status: 'NON-REMAP', detail: raison })
-        nonRemappees.push({ doc: path.split('\\').join('/'), ligne: i + 1, full, detail: raison })
-        return { raison }
+    // Le texte que la passe écrit pour les lignes `lignesDeLaPage` d'état `etatDe` (`etatsDuCitant`), constats versés
+    // dans `acc` ; une page de catalogue n'est jamais réécrite. PUR, hors `acc`.
+    const traiterLaPage = (lignesDeLaPage, etatDe, acc) => {
+      const lines = [...lignesDeLaPage]
+      const edits = new Map()   // lineIdx -> [{start,end,replacement}]
+      const consumed = new Set()  // lignes (index i) dont la citation a déjà été prise (cf. clé ci-dessous)
+      const rapporter = (i, full, raison) => {
+        acc.rows.push({ full, status: 'NON-REMAP', detail: raison })
+        acc.nonRemappees.push({ doc: path.split('\\').join('/'), ligne: i + 1, full, detail: raison })
       }
-      if (r.change) {
-        if (!edits.has(i)) edits.set(i, [])
-        edits.get(i).push({ start: index, end: index + full.length, replacement: full.replace(SUFFIXE_DE_REF_RE, r.texte) })
-        remappedTotal++
+      // Porte UNE réf (directe ou continuation) par la carte : réécriture planifiée, ou site RAPPORTÉ.
+      const remapperSite = (i, site) => {
+        const { index, full } = site
+        const r = porterSousGarde(etatDe(i + 1), site, carteDe)
+        const raison = r.raison ?? (r.change && !fiche ? 'référence à corriger dans la source de cette page' : null)
+        if (raison) {
+          rapporter(i, full, raison)
+          return { raison }
+        }
+        if (r.change) {
+          if (!edits.has(i)) edits.set(i, [])
+          edits.get(i).push({ start: index, end: index + full.length, replacement: full.replace(SUFFIXE_DE_REF_RE, r.texte) })
+          acc.compte.remapped++
+        }
+        return r
       }
-      return r
-    }
 
-    for (let i = 0; i < lines.length; i++) {
-      const line = lines[i]
-      const suite = []
-      for (let j = i + 1; j < lines.length && isBQ(line) && isBQ(lines[j]) && !line.slice(line.lastIndexOf('«')).includes('»') && suite.length < 4; j++) {
-        suite.push(lines[j])
-        if (lines[j].includes('»')) break
-      }
-      const enTete = citationsEnTete(line, suite)
-      const aSigleEnTete = new Set(enTete.filter((c) => c.ecrit !== `l.${c.depart}${c.suffix}`).map((c) => c.index))
-      if (enTete.length) consumed.add(i)
-      for (const c of enTete) {
-        totalRefs++
-        // Ancre trop courte pour être un verbatim discriminant (`headAnchor`) : la réf reste de synthèse.
-        if (normalize(c.citation).split(SENT)[0].trim().length < MIN_QUOTE_LEN) { tally.RANGE++; continue }
-        totalQuotes++
-        const deSection = chapitreDuParagraphe(lines, i, c.index, true)
-        const candidats = c.abbr ? [{ abbr: c.abbr, ch: c.ch }]
-          : [chapitreDuParagraphe(lines, i, c.index), ...chapitresDeLaSection(lines, i), deSection && { ...deSection, deduit: true }].filter(Boolean)
-              .filter((x, n, t) => t.findIndex((y) => y.abbr === x.abbr && y.ch === x.ch) === n)
-        const lu = c.abbr ? c.ecrit : `${c.ecrit} [${candidats.map((x) => `${x.abbr} ${x.ch}`).join(' | ') || '?'}]`
-        if (!candidats.length) { rows.push({ full: lu, status: 'NO-SOURCE', detail: 'réf nue sans chapitre : ni réf à sigle dans son paragraphe, ni en-tête « Sources RAW » dans sa section' }); tally['NO-SOURCE']++; continue }
-        const verdicts = candidats.map((x) => {
-          const li = lineIndex(x.abbr, x.ch)
-          return { ...(li ? classifyQuote(li, c.depart, c.citation, null) : { status: 'NO-SOURCE' }), deduit: c.lienDeduit || !!x.deduit }
-        })
-        const v = ['OK', 'DRIFT', 'MEDIUM', 'LOW'].map((st) => verdicts.find((w) => w.status === st)).find(Boolean) ?? verdicts[0]
-        const r = v.status === 'DRIFT' && v.deduit
-          ? { ...v, status: 'MEDIUM', candidates: [v.foundStart], aTrancher: true }
-          : v
-        const snippet = coupeAuMot(r.norm || normalize(c.citation), 46)
-        if (r.status === 'OK') { tally.OK++; continue }
-        tally[r.status]++
-        if (r.status === 'DRIFT') {
-          rows.push({ full: lu, status: 'DRIFT', cited: c.depart, found: r.foundStart, detail: `« ${snippet} » → l.${r.foundStart}` + (r.edited ? ' (ancre partielle)' : '') })
-          if (apply && fiche) {
-            const rg = c.suffix.match(/^-(\d+)/)
-            const neuf = `l.${r.foundStart}` + (rg ? `-${r.foundStart + (Number(rg[1]) - c.depart)}` + c.suffix.slice(rg[0].length) : c.suffix)
-            if (!edits.has(i)) edits.set(i, [])
-            edits.get(i).push({ start: c.index, end: c.fin, replacement: c.ecrit.replace(`l.${c.depart}${c.suffix}`, neuf) })
-            appliedTotal++
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i]
+        const suite = []
+        for (let j = i + 1; j < lines.length && isBQ(line) && isBQ(lines[j]) && !line.slice(line.lastIndexOf('«')).includes('»') && suite.length < 4; j++) {
+          suite.push(lines[j])
+          if (lines[j].includes('»')) break
+        }
+        const enTete = citationsEnTete(line, suite)
+        const aSigleEnTete = new Set(enTete.filter((c) => c.ecrit !== `l.${c.depart}${c.suffix}`).map((c) => c.index))
+        if (enTete.length) consumed.add(i)
+        for (const c of enTete) {
+          acc.compte.refs++
+          // Ancre trop courte pour être un verbatim discriminant (`headAnchor`) : la réf reste de synthèse.
+          if (normalize(c.citation).split(SENT)[0].trim().length < MIN_QUOTE_LEN) { acc.tally.RANGE++; continue }
+          acc.compte.quotes++
+          const deSection = chapitreDuParagraphe(lines, i, c.index, true)
+          const candidats = c.abbr ? [{ abbr: c.abbr, ch: c.ch }]
+            : [chapitreDuParagraphe(lines, i, c.index), ...chapitresDeLaSection(lines, i), deSection && { ...deSection, deduit: true }].filter(Boolean)
+                .filter((x, n, t) => t.findIndex((y) => y.abbr === x.abbr && y.ch === x.ch) === n)
+          const lu = c.abbr ? c.ecrit : `${c.ecrit} [${candidats.map((x) => `${x.abbr} ${x.ch}`).join(' | ') || '?'}]`
+          if (!candidats.length) { acc.rows.push({ full: lu, status: 'NO-SOURCE', detail: 'réf nue sans chapitre : ni réf à sigle dans son paragraphe, ni en-tête « Sources RAW » dans sa section' }); acc.tally['NO-SOURCE']++; continue }
+          const verdicts = candidats.map((x) => {
+            const li = lineIndex(x.abbr, x.ch)
+            return { ...(li ? classifyQuote(li, c.depart, c.citation, null) : { status: 'NO-SOURCE' }), deduit: c.lienDeduit || !!x.deduit }
+          })
+          const v = ['OK', 'DRIFT', 'MEDIUM', 'LOW'].map((st) => verdicts.find((w) => w.status === st)).find(Boolean) ?? verdicts[0]
+          const r = v.status === 'DRIFT' && v.deduit
+            ? { ...v, status: 'MEDIUM', candidates: [v.foundStart], aTrancher: true }
+            : v
+          const snippet = coupeAuMot(r.norm || normalize(c.citation), 46)
+          if (r.status === 'OK') { acc.tally.OK++; continue }
+          acc.tally[r.status]++
+          if (r.status === 'DRIFT') {
+            acc.rows.push({ full: lu, status: 'DRIFT', cited: c.depart, found: r.foundStart, detail: `« ${snippet} » → l.${r.foundStart}` + (r.edited ? ' (ancre partielle)' : '') })
+            if (apply && fiche) {
+              const rg = c.suffix.match(/^-(\d+)/)
+              const neuf = `l.${r.foundStart}` + (rg ? `-${r.foundStart + (Number(rg[1]) - c.depart)}` + c.suffix.slice(rg[0].length) : c.suffix)
+              if (!edits.has(i)) edits.set(i, [])
+              edits.get(i).push({ start: c.index, end: c.fin, replacement: c.ecrit.replace(`l.${c.depart}${c.suffix}`, neuf) })
+              acc.compte.applied++
+            }
+          } else if (r.status === 'MEDIUM') {
+            acc.rows.push({ full: lu, status: 'MEDIUM', cited: c.depart, found: r.foundStart, detail: r.aTrancher
+              ? `« ${snippet} » → l.${r.foundStart} par un lien DÉDUIT (blanc seul ou chapitre de section) : à trancher au Source, jamais par --apply`
+              : `« ${snippet} » candidats l.${r.candidates.join('/')} → plus proche l.${r.foundStart}` })
+          } else if (r.status === 'LOW') {
+            const detail = `« ${snippet} » — ${r.reason}`
+            acc.rows.push({ full: lu, status: 'LOW', cited: c.depart, detail })
+            acc.lowRows.push({ fichier: path.split('\\').join('/'), full: lu, detail })
+          } else {
+            acc.rows.push({ full: lu, status: 'NO-SOURCE', detail: 'chapitre source introuvable' })
+            acc.tally['NO-SOURCE']++
           }
-        } else if (r.status === 'MEDIUM') {
-          rows.push({ full: lu, status: 'MEDIUM', cited: c.depart, found: r.foundStart, detail: r.aTrancher
-            ? `« ${snippet} » → l.${r.foundStart} par un lien DÉDUIT (blanc seul ou chapitre de section) : à trancher au Source, jamais par --apply`
-            : `« ${snippet} » candidats l.${r.candidates.join('/')} → plus proche l.${r.foundStart}` })
-        } else if (r.status === 'LOW') {
-          const detail = `« ${snippet} » — ${r.reason}`
-          rows.push({ full: lu, status: 'LOW', cited: c.depart, detail })
-          lowRows.push({ fichier: path.split('\\').join('/'), full: lu, detail })
-        } else {
-          rows.push({ full: lu, status: 'NO-SOURCE', detail: 'chapitre source introuvable' })
-          tally['NO-SOURCE']++
         }
-      }
-      const re = refRe(); let m
-      while ((m = re.exec(line))) {
-        const [full, abbr, ch, startStr, suffix] = m
-        if (aSigleEnTete.has(m.index)) continue
-        const citedStart = Number(startStr)
-        totalRefs++
-        // texte précédant la réf (bloc blockquote replié, ou ligne courante)
-        let preceding
-        if (isBQ(line)) {
-          let j = i; while (j - 1 >= 0 && isBQ(lines[j - 1])) j--
-          const prefixText = lines.slice(j, i).map(stripBQ).join(' ')
-          const prefixLen = line.length - stripBQ(line).length
-          preceding = (prefixText ? prefixText + ' ' : '') + stripBQ(line).slice(0, Math.max(0, m.index - prefixLen))
-        } else {
-          preceding = line.slice(0, m.index)
-        }
-        // Clé de consommation = la LIGNE de la réf (le `»` de fermeture est toujours sur cette ligne) :
-        // une 2ᵉ réf sur la MÊME ligne ne re-prend pas la citation, mais deux lignes-citations empilées
-        // dans un même bloc sont vérifiées chacune.
-        const rawQuote = consumed.has(i) ? null : extractQuote(preceding)
+        const re = refRe(); let m
+        while ((m = re.exec(line))) {
+          const [full, abbr, ch, startStr, suffix] = m
+          if (aSigleEnTete.has(m.index)) continue
+          const citedStart = Number(startStr)
+          acc.compte.refs++
+          // texte précédant la réf (bloc blockquote replié, ou ligne courante)
+          let preceding
+          if (isBQ(line)) {
+            let j = i; while (j - 1 >= 0 && isBQ(lines[j - 1])) j--
+            const prefixText = lines.slice(j, i).map(stripBQ).join(' ')
+            const prefixLen = line.length - stripBQ(line).length
+            preceding = (prefixText ? prefixText + ' ' : '') + stripBQ(line).slice(0, Math.max(0, m.index - prefixLen))
+          } else {
+            preceding = line.slice(0, m.index)
+          }
+          // Clé de consommation = la LIGNE de la réf (le `»` de fermeture est toujours sur cette ligne) :
+          // une 2ᵉ réf sur la MÊME ligne ne re-prend pas la citation, mais deux lignes-citations empilées
+          // dans un même bloc sont vérifiées chacune.
+          const rawQuote = consumed.has(i) ? null : extractQuote(preceding)
 
-        if (!rawQuote) {
-          // réf de synthèse (sans citation à ancrer) : vérifier la plage + ré-ancrer par diff (--remap)
+          if (!rawQuote) {
+            // réf de synthèse (sans citation à ancrer) : vérifier la plage + ré-ancrer par diff (--remap)
+            const li = lineIndex(abbr, ch)
+            if (!li) { acc.rows.push({ full, status: 'NO-SOURCE', detail: 'chapitre source introuvable' }); acc.tally['NO-SOURCE']++; continue }
+            const eof = citedStart > li.count
+            if (eof) acc.tally['PAST-EOF']++; else acc.tally.RANGE++
+            if (remap) {
+              const r = remapperSite(i, { index: m.index, full, abbr, ch, depart: citedStart, suffix })
+              if (eof) acc.rows.push({ full, status: 'PAST-EOF', detail: r?.change ? `→ ${r.texte} (ré-ancré par diff)` : `l.${citedStart} > ${li.count} lignes (non ré-ancré)` })
+            } else if (eof) acc.rows.push({ full, status: 'PAST-EOF', detail: `l.${citedStart} > ${li.count} lignes` })
+            continue
+          }
+          consumed.add(i)
+          acc.compte.quotes++
           const li = lineIndex(abbr, ch)
-          if (!li) { rows.push({ full, status: 'NO-SOURCE', detail: 'chapitre source introuvable' }); tally['NO-SOURCE']++; continue }
-          const eof = citedStart > li.count
-          if (eof) tally['PAST-EOF']++; else tally.RANGE++
-          if (remap) {
-            const r = remapperSite(i, { index: m.index, full, abbr, ch, depart: citedStart, suffix })
-            if (eof) rows.push({ full, status: 'PAST-EOF', detail: r?.change ? `→ ${r.texte} (ré-ancré par diff)` : `l.${citedStart} > ${li.count} lignes (non ré-ancré)` })
-          } else if (eof) rows.push({ full, status: 'PAST-EOF', detail: `l.${citedStart} > ${li.count} lignes` })
-          continue
-        }
-        consumed.add(i)
-        totalQuotes++
-        const li = lineIndex(abbr, ch)
-        const findCross = (head) => {
-          const xc = crossChapter(abbr, head, ch)
-          return xc ? { label: `${abbr} ${xc.ch} l.${xc.line}` } : null
-        }
-        const r = li ? classifyQuote(li, citedStart, rawQuote, findCross) : { status: 'NO-SOURCE' }
-        const snippet = coupeAuMot(r.norm || normalize(rawQuote), 46)
-        if (r.status === 'OK') { tally.OK++; continue }
-        tally[r.status]++
-        if (r.status === 'DRIFT') {
-          const detail = `« ${snippet} » → l.${r.foundStart}` + (r.edited ? ' (ancre partielle)' : '')
-          rows.push({ full, status: 'DRIFT', cited: citedStart, found: r.foundStart, detail })
-          if (apply && fiche) {
-            // réécrit l.X→l.found ; plage -Y : largeur préservée (translatée du même décalage)
-            let newSuffix = suffix || ''
-            const rg = (suffix || '').match(/^-(\d+)/)
-            if (rg) newSuffix = `-${r.foundStart + (Number(rg[1]) - citedStart)}` + suffix.slice(rg[0].length)
-            const newFull = full.replace(`l.${startStr}${suffix || ''}`, `l.${r.foundStart}${newSuffix}`)
-            if (!edits.has(i)) edits.set(i, [])
-            edits.get(i).push({ start: m.index, end: m.index + full.length, replacement: newFull })
-            appliedTotal++
+          const findCross = (head) => {
+            const xc = crossChapter(abbr, head, ch)
+            return xc ? { label: `${abbr} ${xc.ch} l.${xc.line}` } : null
           }
-        } else if (r.status === 'MEDIUM') {
-          rows.push({ full, status: 'MEDIUM', cited: citedStart, found: r.foundStart, detail: `« ${snippet} » candidats l.${r.candidates.join('/')} → plus proche l.${r.foundStart}` })
-        } else if (r.status === 'LOW') {
-          const detail = `« ${snippet} » — ${r.reason}`
-          rows.push({ full, status: 'LOW', cited: citedStart, detail })
-          lowRows.push({ fichier: path.split('\\').join('/'), full, detail })
-        } else if (r.status === 'NO-SOURCE') {
-          rows.push({ full, status: 'NO-SOURCE', detail: 'chapitre source introuvable' })
+          const r = li ? classifyQuote(li, citedStart, rawQuote, findCross) : { status: 'NO-SOURCE' }
+          const snippet = coupeAuMot(r.norm || normalize(rawQuote), 46)
+          if (r.status === 'OK') { acc.tally.OK++; continue }
+          acc.tally[r.status]++
+          if (r.status === 'DRIFT') {
+            const detail = `« ${snippet} » → l.${r.foundStart}` + (r.edited ? ' (ancre partielle)' : '')
+            acc.rows.push({ full, status: 'DRIFT', cited: citedStart, found: r.foundStart, detail })
+            if (apply && fiche) {
+              // réécrit l.X→l.found ; plage -Y : largeur préservée (translatée du même décalage)
+              let newSuffix = suffix || ''
+              const rg = (suffix || '').match(/^-(\d+)/)
+              if (rg) newSuffix = `-${r.foundStart + (Number(rg[1]) - citedStart)}` + suffix.slice(rg[0].length)
+              const newFull = full.replace(`l.${startStr}${suffix || ''}`, `l.${r.foundStart}${newSuffix}`)
+              if (!edits.has(i)) edits.set(i, [])
+              edits.get(i).push({ start: m.index, end: m.index + full.length, replacement: newFull })
+              acc.compte.applied++
+            }
+          } else if (r.status === 'MEDIUM') {
+            acc.rows.push({ full, status: 'MEDIUM', cited: citedStart, found: r.foundStart, detail: `« ${snippet} » candidats l.${r.candidates.join('/')} → plus proche l.${r.foundStart}` })
+          } else if (r.status === 'LOW') {
+            const detail = `« ${snippet} » — ${r.reason}`
+            acc.rows.push({ full, status: 'LOW', cited: citedStart, detail })
+            acc.lowRows.push({ fichier: path.split('\\').join('/'), full, detail })
+          } else if (r.status === 'NO-SOURCE') {
+            acc.rows.push({ full, status: 'NO-SOURCE', detail: 'chapitre source introuvable' })
+          }
         }
+        if (remap) for (const c of continuations(line)) remapperSite(i, c)
+        if (remap) for (const { full, detail } of etatDe(i + 1).raisons ?? []) rapporter(i, full, detail)
       }
-      if (remap) for (const c of continuations(line)) remapperSite(i, c)
-    }
 
-    // applique les réécritures (droite→gauche par ligne pour ne pas décaler les offsets)
-    if (fiche && edits.size) {
       for (const [li, es] of edits) {
         es.sort((a, b) => b.start - a.start)
-        let s = lines[li]
-        for (const e of es) s = s.slice(0, e.start) + e.replacement + s.slice(e.end)
-        lines[li] = s
+        for (const e of es) lines[li] = lines[li].slice(0, e.start) + e.replacement + lines[li].slice(e.end)
       }
-      sousLEpoque(path, () => ecrireTexteAtomique(path, lines.join('\n')))
+      return lines
     }
-
+    const lignes = texte.split('\n')
+    const citant = remap && fiche ? citantDe(path) : null
+    // L'IMAGE PORTÉE d'une fiche modifiée (`etatsDuCitant`) : ce que la passe écrit et rapporte sur son texte `HEAD`.
+    const bilanDeLImage = bilanJetable()
+    const image = citant && {
+      lignes: traiterLaPage(citant.lignesHead, () => ({ etat: 'porter' }), bilanDeLImage),
+      raisons: citant.lignesHead.map((_, j) => bilanDeLImage.nonRemappees.filter((n) => n.ligne === j + 1).map(({ full, detail }) => ({ full, detail }))),
+    }
+    const rows = []
+    const ecrites = traiterLaPage(lignes, etatsDuCitant(citant, lignes, image), { tally, rows, lowRows, nonRemappees, compte })
+    if (fiche && ecrites.some((l, i) => l !== lignes[i])) sousLEpoque(path, () => ecrireTexteAtomique(path, ecrites.join('\n')))
     if (rows.length) sections.push({ file, classe, rows })
   }
 
-  return { DOCS, tally, sections, lowRows, nonRemappees, totalRefs, totalQuotes, appliedTotal, remappedTotal }
+  return { DOCS, tally, sections, lowRows, nonRemappees, totalRefs: compte.refs, totalQuotes: compte.quotes, appliedTotal: compte.applied, remappedTotal: compte.remapped }
 }
 
 /** La RÉGÉNÉRATION du stock des réfs FAUSSES (`RegenerationDeStock`, `stockDeSites.mjs`), sur des
@@ -609,12 +770,13 @@ export function* produire({ check }) {
   const apply = process.argv.includes('--apply')
   const remap = process.argv.includes('--remap')
   if (check && (apply || remap)) {
-    console.error('raw:reanchor — REFUS : `--check` compare sans écrire, `--apply` réécrit les fiches de l’Atlas, `--remap` aussi les réfs des racines citantes (`src`, `projets`, dossiers de fiches des projets) — jamais les deux ensemble.')
+    console.error('raw:reanchor — REFUS : `--check` compare sans écrire, `--apply` réécrit les fiches de l’Atlas, `--remap` aussi les réfs des racines citantes (`RACINES_CITANTES`) — jamais les deux ensemble.')
     process.exitCode = 1
     return
   }
-  const code = remap ? remapperLesCitants() : { remappees: 0, nonRemappees: [] }
-  const result = scan(RAWDIR, { apply, remap })
+  const citantDe = citantsDuDepot()
+  const code = remap ? remapperLesCitants({ citantDe }) : { remappees: 0, nonRemappees: [] }
+  const result = scan(RAWDIR, { apply, remap, citantDe })
   const { tally, totalRefs, totalQuotes, appliedTotal, remappedTotal, DOCS, sections, lowRows } = result
   const nonRemappees = [...code.nonRemappees, ...result.nonRemappees]
 

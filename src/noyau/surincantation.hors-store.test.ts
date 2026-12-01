@@ -17,8 +17,10 @@ import { castAfterCrit, castOvercastBudget } from '../engine/magic';
 import { castOvercastAxes, aiOvercastPlan } from './combatFlow';
 import { REGLAGE_DE_L_AXE } from './reglagesDuJet';
 import type { EntreeVivante } from '../data/schemas/datasets';
+import { composerLeJeu } from '../hote/catalogue';
+import type { RuleValue } from '../engine/policy';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Sort d'épreuve : seuls Portée, Cible, Durée, famille et NI comptent ici. */
 const sort = (id: string, champs: Pick<SpellData, 'family' | 'range' | 'target' | 'duration' | 'cn'>): EntreeVivante<SpellData> => ({
@@ -59,12 +61,12 @@ function lanceur() {
 
 /** Ouvre l'incantation de `spell` hors combat, pose le jet par ses coutures (`jetLancer('incantation')`, dé fixé `de`),
  *  joue `corps` puis ferme la partie. */
-function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: { grimoire?: true } = {}, de = 3, reglesMaison: Record<string, unknown> = {}): void {
+function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void, extra: { grimoire?: true } = {}, de = 3, regles: Readonly<Record<string, RuleValue>> = {}): void {
   const L = lanceur();
   const partie = creerPartie({
     ...etatInitialDuJeu(), party: [L],
     pendingCast: { casterId: L.id, targetId: L.id, spellId: spell.id, missile: false, result: null, ...extra },
-  }, { ...ENTREES, reglesMaison });
+  }, { ...ENTREES, catalogue: composerLeJeu(regles) });
   try {
     partie.envoyer({ type: 'jetLancer', args: ['incantation'] });
     partie.envoyer({ type: 'jetImposerLeResultat', args: ['incantation', de] });

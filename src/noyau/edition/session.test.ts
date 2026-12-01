@@ -83,6 +83,10 @@ import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
+import { massFootprintCells } from '../monde/buildings';
+import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
 import {
   creatures,
   findCreatureById,
@@ -104,6 +108,9 @@ import { ficheDEntite } from '../monde/sceneNpc';
 import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { catalogueDuBanc } from '../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** Un narratif vide : aucun preset de PNJ, aucune entrée à référencer. */
 const NARRATIF_VIDE = emptyNarratif();
@@ -339,11 +346,11 @@ describe('session d’édition', () => {
     expect(ent(ouverte)?.usable).toEqual({ ...ent(table)?.usable, assise: true });
     expect(ent(jouer(ouverte, { geste: 'entite', patch: { assise: false } }))?.usable, 'les actions restent').toEqual(ent(table)?.usable);
     const [p1, p2] = seatSlotsOf(sceneEditee(table), tableId).map((p) => p.slotId);
-    const assis = jouer(table, { geste: 'place', place: p1, occupant: { kind: 'entite', entityId: pnjId } });
-    expect(sceneEditee(assis).seatAssignments?.[tableId]).toEqual({ [p1]: { kind: 'entite', entityId: pnjId } });
+    const assis = jouer(table, { geste: 'place', place: p1, occupant: { kind: 'entite', entityId: { id: pnjId } } });
+    expect(sceneEditee(assis).seatAssignments?.[tableId]).toEqual({ [p1]: { kind: 'entite', entityId: { id: pnjId } } });
     expect(ent(assis, pnjId)?.pos, 'le corps se tient sur l’abord de sa place').not.toEqual({ x: 6, y: 6 });
-    const deplace = jouer(assis, { geste: 'place', place: p2, occupant: { kind: 'entite', entityId: pnjId } });
-    expect(sceneEditee(deplace).seatAssignments?.[tableId], 'un corps, une place').toEqual({ [p2]: { kind: 'entite', entityId: pnjId } });
+    const deplace = jouer(assis, { geste: 'place', place: p2, occupant: { kind: 'entite', entityId: { id: pnjId } } });
+    expect(sceneEditee(deplace).seatAssignments?.[tableId], 'un corps, une place').toEqual({ [p2]: { kind: 'entite', entityId: { id: pnjId } } });
     const heros = jouer(deplace, { geste: 'place', place: p2, occupant: { kind: 'groupe', rang: 1 } });
     expect(sceneEditee(heros).seatAssignments?.[tableId], 'le tenant cède sa place').toEqual({ [p2]: { kind: 'groupe', rang: 1 } });
     expect(sceneEditee(jouer(heros, { geste: 'place', place: p2, occupant: null })).seatAssignments?.[tableId] ?? {}).toEqual({});
@@ -374,12 +381,12 @@ describe('session d’édition', () => {
     const jouer = (s: SessionDEdition, ...gestes: GesteDEdition[]) => gestes.reduce(editer, s);
     const pose = jouer(ouverte(), { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'humain' } }, { geste: 'appui', point: point(1, 1) });
     const id = pose.sel?.type === 'entity' ? pose.sel.id : '';
-    const membre = (s: SessionDEdition) => sceneEditee(s).encounters[0]?.members?.find((m) => m.entityId === id);
+    const membre = (s: SessionDEdition) => sceneEditee(s).encounters[0]?.members?.find((m) => m.entityId.id === id);
     const embusque = jouer(pose, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['combat'], valeur: {} }, { geste: 'valeur', porteur: { sorte: 'entite', id }, chemin: ['combat', 'hiddenUntilCombat'], valeur: true });
     expect(entiteDeLaSelection(sceneEditee(embusque), pose.sel)?.combat).toEqual({ hiddenUntilCombat: true });
     const enrole = jouer(pose, { geste: 'membre', patch: { rencontre: null, enrole: true } });
     const enc = sceneEditee(enrole).encounters[0].id;
-    expect(membre(enrole)).toEqual({ entityId: id });
+    expect(membre(enrole)).toEqual({ entityId: { id: id } });
     const allie = jouer(enrole, { geste: 'membre', patch: { rencontre: enc, camp: 'allie' } }, { geste: 'membre', patch: { rencontre: enc, ia: true } });
     expect(membre(allie)).toMatchObject({ side: 'allie', ai: true });
     expect(membre(jouer(allie, { geste: 'membre', patch: { rencontre: enc, camp: 'ennemi' } })), 'un ennemi n’est pas piloté').toMatchObject({ side: undefined, ai: undefined });
@@ -397,8 +404,8 @@ describe('session d’édition', () => {
   });
 
   it('l’inspecteur ajoute, fait porter et retire une armure de la campagne', () => {
-    const armure = objetDeCampagne({ ...findTrappingById('chemise-de-mailles'), id: 'mailles-du-relais', label: 'Mailles du relais' });
-    const service = objetDeCampagne({ id: 'prix-du-relais', service: true });
+    const armure = objetDeCampagne({ ...findTrappingById('chemise-de-mailles'), id: 'mailles-du-relais', label: 'Mailles du relais' }, CAT);
+    const service = objetDeCampagne({ id: 'prix-du-relais', service: true }, CAT);
     let s = ouverteSur(emptyScene('session', 4, 4), false, { ...NARRATIF_VIDE, objets: [armure, service] });
     s = editer(s, { geste: 'outil', outil: { mode: 'entite', kind: 'personnage', ref: 'humain' } });
     s = editer(s, { geste: 'appui', point: point(1, 1) });
@@ -425,7 +432,7 @@ describe('session d’édition', () => {
   });
 
   it('un objet devenu service reste retirable de l’inventaire du brouillon et ne naît plus dans sa fiche', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const scene = emptyScene('inventaire-service', 4, 4);
     scene.entities.push({ id: 'pnj', kind: 'personnage', pos: { x: 1, y: 1 }, presetId: 'pnj-du-relais', inventaire: { [objet.id]: true } });
     const projet = parseProject({
@@ -461,7 +468,7 @@ describe('session d’édition', () => {
   });
 
   it('une apparence locale caduque garde son diagnostic et la fiche projette la silhouette par défaut', () => {
-    const objet = objetDeCampagne();
+    const objet = objetDeCampagne({}, CAT);
     const scene = emptyScene('inventaire-apparence', 4, 4);
     const apparence = { id: 'hache_naine' };
     const pnj = { id: 'pnj', kind: 'personnage' as const, pos: { x: 1, y: 1 }, creature: { id: 'humain' },
@@ -555,7 +562,7 @@ describe('session d’édition', () => {
     expect(copies.every((c) => c.creature?.id === 'humain' && c.inventaire?.['arme-simple'] && c.combat?.randomChars)).toBe(true);
     const profils = [original, ...copies].map((c) => JSON.stringify(ficheDEntite(c, () => undefined).characteristics));
     expect(new Set(profils).size, 'chaque copie tire son profil sur son id').toBe(6);
-    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
+    expect(scene.encounters[0].members?.filter((m) => copies.some((c) => c.id === m.entityId.id)).map((m) => m.side)).toEqual(Array(5).fill('allie'));
     expect(troupe.sel, 'l’original reste sélectionné').toEqual(allie.sel);
     expect(sceneEditee(jouer(troupe, { geste: 'annuler' })), 'une annulation défait la troupe entière').toBe(sceneEditee(allie));
     const serree = jouer(ouverte(), ...poser({ mode: 'entite', kind: 'personnage', ref: 'humain' }, 1, 1), { geste: 'troupe', nombre: 30 });
@@ -1047,6 +1054,29 @@ describe('le navire de la scène éditée (#3772)', () => {
     for (const [caseOriginale, id] of empreinte) expect(occupees.get(caseOriginale)).toBe(id);
   });
 
+  it('le duplicata sur l’eau réserve les ponts du véhicule sous le catalogue de la session', () => {
+    const fiche = navireDuLivreDeTest();
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
+      'vehicles.json': [fiche],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
+    const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 2 });
+    const coque = navire('E', { pos: { x: 14, y: 14 } });
+    const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
+    for (const [cat, nombre] of [[catA, 2], [catB, 1], [catA, 2]] as const) {
+      const session = ouvrirLEdition(projet, { duDepot: false }, cat);
+      const choisie = editer(session, { geste: 'selectionner', porteur: { sorte: 'entite', id: coque.id } });
+      const scene = sceneEditee(editer(choisie, { geste: 'dupliquer' }));
+      expect(scene.entities).toHaveLength(nombre);
+      if (cat === catA) {
+        const rectangles = scene.entities.map((e) => garanti(rectangleDesPonts(scene, e, cat), e.id, 'rectangle de flottaison'));
+        expect(rectangles.map(({ w, h }) => [w, h])).toEqual([[17, 1], [17, 1]]);
+        expect(massFootprintCells(rectangles).size).toBe(34);
+      }
+    }
+  });
+
   it('dupliquer une coque à l’échelle de la mer la pose sur l’eau hors de l’empreinte 4 × 4 de l’original (#3709)', () => {
     const s = coqueSurLEau(10);
     const duplique = editer(s, { geste: 'dupliquer' });
@@ -1109,7 +1139,7 @@ describe('le navire de la scène éditée (#3772)', () => {
     expect(validateScene([depart({ x: bx, y: by })]).filter((w) => w.refId === 'depart').map((w) => w.message), 'une case barrée du pont se dit')
       .toEqual([expect.stringContaining("la case n'est pas marchable")]);
     const abordage = (p: { x: number; y: number }) => validateScene([{ ...bassin(), entities: [caraque, { id: 'marin', kind: 'personnage', creature: { id: 'humain' }, pos: p, z: 2 }],
-      encounters: [{ id: 'abordage', members: [{ entityId: 'marin' }] }] } as Scene]).filter((w) => w.refId === 'marin' && w.message.includes('non marchable'));
+      encounters: [{ id: 'abordage', members: [{ entityId: { id: 'marin' } }] }] } as Scene]).filter((w) => w.refId === 'marin' && w.message.includes('non marchable'));
     expect([abordage({ x, y }).length, abordage({ x: bx, y: by }).length], 'l’empreinte d’un membre se juge sur le pont').toEqual([0, 1]);
     const chute = (to: { x: number; y: number }) => validateScene([{ ...bassin(), entities: [caraque],
       triggers: [{ id: 'saut', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'fall', target: 'groupe', metres: 2, to: { ...to, z: 2 } }] as Effect[]) }] } as Scene])
@@ -1348,7 +1378,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       { id: 'pont', rect: { x: 1, y: 0, w: 1, h: 1 }, flow: flowFromEffects([{ type: 'startPursuit', partyRole: 'fleeing', distance: 4, skill: { id: 'athletisme' }, foes: [{ id: 'humain' }], encounter: { id: 'enc-pont' } }] as Effect[]) },
     ],
     encounters: [
-      { id: 'enc-bois', members: [{ entityId: 'cavalier', ridesEntityId: { id: 'cheval' } }, { entityId: 'cheval', mount: true }, { entityId: 'archer' }] },
+      { id: 'enc-bois', members: [{ entityId: { id: 'cavalier' }, ridesEntityId: { id: 'cheval' } }, { entityId: { id: 'cheval' }, mount: true }, { entityId: { id: 'archer' } }] },
       { id: 'enc-pont', members: [] },
       { id: 'enc-libre', members: [] },
     ],
@@ -1431,36 +1461,61 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
     const seuil = jouer(s, valeur(['victoryCondition'], { type: 'woundsThreshold', atOrBelowPercent: 50 }), valeur(['victoryCondition', 'targetId'], { id: 'archer' }));
     expect(sceneEditee(seuil).encounters[0].victoryCondition).toEqual({ type: 'woundsThreshold', targetId: { id: 'archer' }, atOrBelowPercent: 50 });
     expect(refusDeLaValeur(seuil, valeur(['victoryCondition', 'targetId'], { id: 'badaud' })), 'un personnage hors de la rencontre').toBe('horsSorte');
-    expect(sceneEditee(jouer(s, valeur(['members', 2, 'ridesEntityId'], { id: 'cheval' }))).encounters[0].members![2]).toEqual({ entityId: 'archer', ridesEntityId: { id: 'cheval' } });
+    expect(sceneEditee(jouer(s, valeur(['members', 2, 'ridesEntityId'], { id: 'cheval' }))).encounters[0].members![2]).toEqual({ entityId: { id: 'archer' }, ridesEntityId: { id: 'cheval' } });
     const membres = sceneEditee(s).encounters[0].members!;
-    expect(refusDeLaValeur(s, valeur(['members'], [...membres, { entityId: 'badaud' }])), 'enrôler passe par `addMember`').toBe('nonOffert');
+    expect(refusDeLaValeur(s, valeur(['members'], [...membres, { entityId: { id: 'badaud' } }])), 'enrôler passe par `addMember`').toBe('nonOffert');
     expect(refusDeLaValeur(s, valeur(['members'], [])), 'retirer passe par `removeMember`').toBe('nonOffert');
     expect(refusDeLaValeur(s, valeur(['members', 0, 'entityId'], 'badaud'))).toBe('nonOffert');
   });
 
   describe('#4227 — désignation du navire de campagne', () => {
+    const fiche = vehiculeDuLivreDeTest('navire-du-quai');
+    const routier = vehiculeDuLivreDeTest('charrette');
+    const ship = { crew: 1, manoeuvre: 0, lengthM: 5, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
+      'vehicles.json': [{ ...fiche, ship }, routier],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
     const scene: Scene = {
       ...emptyScene('quai', 18, 18),
       entities: [
-        { id: 'coque-a', kind: 'personnage', vehicule: { id: 'barque-fluviale' }, pos: { x: 5, y: 5 } },
-        { id: 'coque-b', kind: 'personnage', vehicule: { id: 'barque-fluviale' }, pos: { x: 12, y: 12 } },
+        { id: 'coque-a', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 5, y: 5 } },
+        { id: 'coque-b', kind: 'personnage', vehicule: { id: fiche.id }, pos: { x: 12, y: 12 } },
       ],
       encounters: [{ id: 'enc-quai', members: [
-        { entityId: 'coque-a', side: 'allie', navireDeCampagne: true },
-        { entityId: 'coque-b', side: 'allie' },
+        { entityId: { id: 'coque-a' }, side: 'allie', navireDeCampagne: true },
+        { entityId: { id: 'coque-b' }, side: 'allie' },
       ] }],
     };
-    const designes = (s: SessionDEdition) => sceneEditee(s).encounters[0].members!.filter((m) => m.navireDeCampagne).map((m) => m.entityId);
-    const coqueChoisie = () => jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'coque-a' } });
+    const designes = (s: SessionDEdition) => sceneEditee(s).encounters[0].members!.filter((m) => m.navireDeCampagne).map((m) => m.entityId.id);
+    const ouverteAuQuai = (cat = catA) => ouvrirLEdition({ scenes: [scene], narratif: NARRATIF_VIDE } as ProjetDEdition, { duDepot: false }, cat);
+    const coqueChoisie = () => jouer(ouverteAuQuai(), { geste: 'selectionner', porteur: { sorte: 'entite', id: 'coque-a' } });
 
     it('désigner une autre coque transfère la désignation sur un seul cran', () => {
-      const avant = jouer(ouverteSur(scene), { geste: 'selectionner', porteur: { sorte: 'rencontre', id: 'enc-quai' } });
-      const apres = jouer(avant, {
-        geste: 'valeur', porteur: { sorte: 'rencontre', id: 'enc-quai' }, chemin: ['members', 1, 'navireDeCampagne'], valeur: true,
-      });
-      expect(designes(apres)).toEqual(['coque-b']);
-      expect(apres.historique.passe).toHaveLength(avant.historique.passe.length + 1);
-      expect(designes(jouer(apres, { geste: 'annuler' }))).toEqual(['coque-a']);
+      const porteur = { sorte: 'rencontre', id: 'enc-quai' } as const;
+      const transfert = { geste: 'valeur', porteur, chemin: ['members', 1, 'navireDeCampagne'], valeur: true } satisfies GesteDEdition;
+      for (const cat of [catA, catB, catA]) {
+        const avant = jouer(ouverteAuQuai(cat), { geste: 'selectionner', porteur });
+        const permis = cat === catA;
+        expect(refusDeLaValeur(avant, transfert)).toBe(permis ? null : 'nonOffert');
+        const apres = jouer(avant, transfert);
+        expect(designes(apres)).toEqual([permis ? 'coque-b' : 'coque-a']);
+        expect(apres.historique.passe).toHaveLength(avant.historique.passe.length + (permis ? 1 : 0));
+        if (permis) expect(designes(jouer(apres, { geste: 'annuler' }))).toEqual(['coque-a']);
+      }
+    });
+
+    it('dupliquer sur un bassin à 10 m exige une coque navale dans le catalogue de la session', () => {
+      const coque = scene.entities[0];
+      const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 10 });
+      const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
+      for (const [cat, nombre] of [[catA, 2], [catB, 1], [catA, 2]] as const) {
+        const ouverte = ouvrirLEdition(projet, { duDepot: false }, cat);
+        const choisie = jouer(ouverte, { geste: 'selectionner', porteur: { sorte: 'entite', id: coque.id } });
+        const apres = jouer(choisie, { geste: 'dupliquer' });
+        expect(sceneEditee(apres).entities.map((e) => e.vehicule?.id)).toEqual(Array(nombre).fill(fiche.id));
+      }
     });
 
     it('le duplicata, les membres de la troupe et la scène dupliquée ne reprennent pas la désignation', () => {
@@ -1478,20 +1533,22 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
 
     it('un changement de camp ou de véhicule qui disqualifie la coque libère la désignation', () => {
       const avant = coqueChoisie();
+      const pilotee = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', ia: true } });
+      expect(sceneEditee(pilotee).encounters[0].members![0]).toMatchObject({ ai: true, navireDeCampagne: true });
       const hostile = jouer(avant, { geste: 'membre', patch: { rencontre: 'enc-quai', camp: 'ennemi' } });
-      expect(sceneEditee(hostile).encounters[0].members![0]).toEqual({ entityId: 'coque-a' });
+      expect(sceneEditee(hostile).encounters[0].members![0]).toEqual({ entityId: { id: 'coque-a' } });
       const remplacerLaCoque = {
-        geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: 'charrette',
+        geste: 'valeur', porteur: { sorte: 'entite', id: 'coque-a' }, chemin: ['vehicule', 'id'], valeur: routier.id,
       } satisfies GesteDEdition;
       expect(refusDeLaValeur(avant, remplacerLaCoque)).toBeNull();
       const route = jouer(avant, remplacerLaCoque);
-      expect(sceneEditee(route).entities[0].vehicule?.id).toBe('charrette');
+      expect(sceneEditee(route).entities[0].vehicule?.id).toBe(routier.id);
       expect(designes(route)).toEqual([]);
     });
   });
 
   it('un avertissement d’une rencontre sélectionne cette rencontre', () => {
-    const casse = { ...CLAIRIERE, encounters: [...CLAIRIERE.encounters, { id: 'enc-casse', members: [{ entityId: 'fantome' }] }] };
+    const casse = { ...CLAIRIERE, encounters: [...CLAIRIERE.encounters, { id: 'enc-casse', members: [{ entityId: { id: 'fantome' } }] }] };
     const s = ouverteSur(casse);
     const rang = avertissementsDeLaSession(s).findIndex((w) => w.scope === 'encounter' && w.refId === 'enc-casse');
     expect(rang).toBeGreaterThanOrEqual(0);
@@ -1618,7 +1675,7 @@ describe('l’historique de l’éditeur tient le projet et sa scène montrée (
 describe('les renommages de scène, d’entrée et de dialogue du projet (#3483)', () => {
   const transition = (id: string, entry = 'quai'): Effect => ({ type: 'transition', scene: { id }, entry });
   const dialogue = (id: string) => ({ id, start: { id: 'debut' }, nodes: [{ id: 'debut', desc: 'Bienvenue sur les deux rives.', choices: [] }] });
-  const objet = objetDeCampagne();
+  const objet = objetDeCampagne({}, CAT);
   const bourg: Scene = {
     ...emptyScene('charge', 4, 4),
     entryPoints: { quai: { x: 1, y: 1 }, porte: { x: 1, y: 2 } },
@@ -1834,10 +1891,31 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
       { regle: 'Entrée invalide : entier attendu, nombre reçu' },
     ]);
     expect(carte(jouer(ecrit, valeur('lieu', 'x', ['taille']))).places[0].taille, 'un lieu sans marché la retire').toBeUndefined();
-    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, market: { richesse: 3, produits: [] } }, RELIEE.places[1]] };
+    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, richesse: 3, market: { produits: [] } }, RELIEE.places[1]] };
     const surMarche = jouer(ouvert(marchand), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
     expect(refusDeLaValeur(surMarche, valeur('lieu', 'x', ['taille'])), 'un marché garde la taille de son lieu').toEqual({ regle: 'un marché exige la taille du lieu : posez « taille », ou un port.' });
     expect(jouer(surMarche, valeur('lieu', 'x', ['taille']))).toBe(surMarche);
+  });
+
+  it('un lieu écrit sa richesse, de 1 à 5, et l’écriture s’annule ; un marché la garde ; posée sous un port, la validation la refuse', () => {
+    // MSRC 13 l.52-60
+    const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
+    const ecrit = jouer(s, valeur('lieu', 'x', ['richesse'], 5));
+    expect([carte(ecrit).places[0].richesse, ecrit.historique.passe.length]).toEqual([5, s.historique.passe.length + 1]);
+    expect(carte(jouer(ecrit, { geste: 'annuler' }))).toEqual(RELIEE);
+    expect([0, 6, 2.5].map((n) => refusDeLaValeur(s, valeur('lieu', 'x', ['richesse'], n)))).toEqual([
+      { regle: 'Trop petit : nombre doit être >=1' },
+      { regle: 'Trop grand : nombre doit être <=5' },
+      { regle: 'Entrée invalide : entier attendu, nombre reçu' },
+    ]);
+    expect(carte(jouer(ecrit, valeur('lieu', 'x', ['richesse']))).places[0].richesse, 'un lieu sans marché la retire').toBeUndefined();
+    const marchand = { ...RELIEE, places: [{ ...RELIEE.places[0], taille: 3, richesse: 3, market: { produits: [] } }, RELIEE.places[1]] };
+    const surMarche = jouer(ouvert(marchand), { geste: 'document', document: 'carte' }, { geste: 'selectionner', porteur: { sorte: 'lieu', id: 'x' } });
+    expect(refusDeLaValeur(surMarche, valeur('lieu', 'x', ['richesse'])), 'un marché garde la richesse de son lieu').toEqual({ regle: 'un marché exige la richesse du lieu : posez « richesse », ou un port.' });
+    const erreurs = (m: WorldMap) => validateScene(projetEdite(s).scenes, m, NARRATIF_VIDE).filter((w) => w.level === 'error').map((w) => w.message);
+    const aPort = jouer(s, valeur('lieu', 'x', ['port'], portNeuf()));
+    const neuves = erreurs(carte(jouer(aPort, valeur('lieu', 'x', ['richesse'], 3)))).filter((e) => !erreurs(carte(aPort)).includes(e));
+    expect(neuves, 'un lieu à port tient sa richesse de son port').toEqual([expect.stringContaining('un lieu à port tient sa richesse de son port')]);
   });
 
   it('relier deux lieux pose une route depuis le lieu sélectionné vers l’un de ceux qu’il rejoint, sélectionnée sur un cran ; sans lieu offert, c’est sans objet', () => {
@@ -2374,7 +2452,7 @@ describe('le narratif, document ouvert du menu Fichier, ses registres par la tab
   /** Le cas canonique de #4171 : l'objet de campagne référencé aux quatre positions (Effet et GameOp `giveTrapping`
    *  d'un décor, clé `apparencesObjets` d'un personnage, devant une clé du catalogue, et du PNJ `pnj-de-sonde`), plus un
    *  état neuf sans provenance : le projet est FAUTIF. */
-  const OBJET = objetDeCampagne();
+  const OBJET = objetDeCampagne({}, CAT);
   const apparencesVers = (id: string) => ({ [id]: { id: 'epee' }, 'arme-simple': { id: 'epee' } });
   const CAMPAGNE = {
     type: 'projet', id: 'campagne', label: 'Campagne', versionContenu: 1, maison: 'fixture de test — aucun livre ne publie cette campagne',

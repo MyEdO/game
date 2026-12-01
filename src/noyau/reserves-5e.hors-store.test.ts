@@ -1,7 +1,7 @@
 /**
  * Réserves d'un héros 5e : la Résilience se lit sur le Destin, la Détermination sur la Fortune, la perte permanente
  * d'un Point de Résilience retire 1 à la Fortune maximale ; la Fortune revient à son maximum en début de séance.
- * CRB 116 l.36 ; CRB 025 l.15 ; CRB 008 l.71 ; LDB 17 l.7, l.53-81
+ * CRB 116 l.35 ; CRB 025 l.15 ; CRB 008 l.71 ; LDB 17 l.7, l.53-81
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -44,7 +44,7 @@ function enCombat(pose: (h: Combatant) => void): Combatant {
   return h;
 }
 
-describe('Réserves d\'un héros 5e (CRB 116 l.36)', () => {
+describe('Réserves d\'un héros 5e (CRB 116 l.35)', () => {
   it('une dépense de Détermination (retirer un État) consomme la Fortune', () => {
     const h = enCombat((c) => { en5e(c); c.conditions = [{ id: 'sonne', value: 2 }] as ConditionInstance[]; });
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'sonne');

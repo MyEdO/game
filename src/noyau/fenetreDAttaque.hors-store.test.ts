@@ -7,8 +7,9 @@ import { describe, it, expect } from 'vitest';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, LOCALISATIONS_DE_COUP, type EntreesDeLaPartie, type FenetreDAttaque, type Partie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Le duel ouvert, le tour au héros, gardé puis repris par une seconde partie. */
 function duel() {
@@ -73,7 +74,7 @@ describe('fenetreDAttaque — la modale d’attaque lue par la seule surface du 
       const res = partie.etat().pendingAttack!.result!;
       expect(apres.opposition).toEqual({ gagnante: 0, drNet: res.netSL });
       expect(apres.issue).toMatchObject({ genre: 'degats' });
-      expect(apres.issue!.ligne.length).toBeGreaterThan(0);
+      expect(apres.issue!.coup.sorte).toBe('coup');
     } finally {
       partie.fermer();
     }

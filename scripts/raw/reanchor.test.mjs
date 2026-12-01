@@ -13,9 +13,11 @@ import {
   buildIndex,
   chapitreDuParagraphe,
   chapitresDeLaSection,
+  citantDeHead,
   citationsEnTete,
   classifyQuote,
   continuations,
+  LIGNE_MODIFIEE,
   regenerations,
   porterSite,
   remapperLesCitants,
@@ -78,12 +80,12 @@ test('citation dupliquée (occurrences multiples) → MEDIUM, jamais auto-résol
   assert.deepEqual(r.candidates, [1, 3])
 })
 
-// ---------- scan() bout en bout (docs/raw temporaire + chapitre RÉEL LDB 6, patron check-refs.test.mjs) ----------
+// ---------- scan() bout en bout (docs/raw temporaire + chapitre RÉEL LDB 7, patron check-refs.test.mjs) ----------
 
-const LDB6_LINE5 = "*(Page 48 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*"
+const LDB7_LINE9 = "Votre Carrière correspond à votre travail lorsque vous n'êtes pas en expédition (ou qu'une aventure vous est tombée dessus, comme cela arrive souvent). Elle représente votre entraînement, votre classe sociale et vos perspectives futures. Warhammer Fantasy (**WFJDR)** regroupe les Carrières similaires en Classes."
 
 test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRows)', () => {
-  const md = `Une note.\n> « ${LDB6_LINE5} »\n> \`LDB 6 l.5\`\n`
+  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.OK, 1)
@@ -93,20 +95,20 @@ test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRow
 })
 
 test('scan() : citation introuvable dans le chapitre cité → LOW, alimente lowRows (unité du cliquet)', () => {
-  const md = `Une note.\n> « Une phrase qui n'existe nulle part dans ce chapitre source. »\n> \`LDB 6 l.5\`\n`
+  const md = `Une note.\n> « Une phrase qui n'existe nulle part dans ce chapitre source. »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir, relatif) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.LOW, 1)
     assert.equal(r.lowRows.length, 1)
     assert.equal(basename(r.lowRows[0].fichier), 'fixture.md', 'le site NOMME la fiche où la réf est lue')
     assert.equal(r.lowRows[0].fichier, `${dir.split('\\').join('/')}/${relatif}`, 'chemin de la fiche depuis la racine du balayage, CŒUR COMPRIS, en séparateurs /')
-    assert.equal(r.lowRows[0].full, 'LDB 6 l.5', 'et la RÉF CITÉE telle qu’écrite')
-    assert.deepEqual(sitesLow(r.lowRows), [{ fichier: r.lowRows[0].fichier, ref: 'LDB 6 l.5' }])
+    assert.equal(r.lowRows[0].full, 'LDB 7 l.9', 'et la RÉF CITÉE telle qu’écrite')
+    assert.deepEqual(sitesLow(r.lowRows), [{ fichier: r.lowRows[0].fichier, ref: 'LDB 7 l.9' }])
   })
 })
 
 test('scan() : citation présente mais à une autre ligne du chapitre RÉEL → DRIFT (réparable, jamais silencieux)', () => {
-  const md = `Une note.\n> « ${LDB6_LINE5} »\n> \`LDB 6 l.3\`\n`
+  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.3\`\n`
   withTempRawDir(md, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.DRIFT, 1)
@@ -223,19 +225,19 @@ test('scan() : un lien DÉDUIT ne se répare jamais seul — 🟡 à trancher, p
 })
 
 test('scan() : `> **Verbatim** (l.X)` nue, chapitre lu à l’en-tête — juste → OK, décalée → DRIFT réécrite par --apply, sans chapitre → NO-SOURCE', () => {
-  const juste = `## S\n\n**Sources RAW :** \`LDB 6 l.5\`\n\n> **Verbatim** (l.5) : « ${LDB6_LINE5} »\n`
+  const juste = `## S\n\n**Sources RAW :** \`LDB 7 l.9\`\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`
   withTempRawDir(juste, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.OK, 1)
     assert.equal(r.tally.DRIFT, 0)
   })
-  withTempRawDir(juste.replace('(l.5)', '(l.3)'), (dir, relatif) => {
+  withTempRawDir(juste.replace('(l.9)', '(l.3)'), (dir, relatif) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.DRIFT, 1, 'la citation n’est pas à la ligne annoncée')
     scan(dir, { catalogues: AUCUN_CATALOGUE, apply: true })
-    assert.match(readFileSync(join(dir, relatif), 'utf8'), /\(l\.5\) : «/)
+    assert.match(readFileSync(join(dir, relatif), 'utf8'), /\(l\.9\) : «/)
   })
-  withTempRawDir(`## S\n\n> **Verbatim** (l.5) : « ${LDB6_LINE5} »\n`, (dir) => {
+  withTempRawDir(`## S\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`, (dir) => {
     assert.equal(scan(dir, { catalogues: AUCUN_CATALOGUE }).tally['NO-SOURCE'], 1)
   })
 })
@@ -264,7 +266,7 @@ test('continuations : la forme `/NN l.` change de chapitre ; tout autre chiffre 
 test('continuations : une SOURCE nommée dans l’écart (sigle, dossier `Source/`, VO) rend le rattachement INCERTAIN et entre aux candidats', () => {
   const candidats = (ligne) => continuations(ligne).map((c) => [c.depart, c.candidats?.map(({ abbr, ch }) => `${abbr} ${ch}`)])
   assert.deepEqual(candidats('MDG 12 l.432-433 / VO l.315-317'), [[315, ['MDG 12']]], 'la VO : l’hôte seul pour candidat')
-  assert.deepEqual(candidats('LDB 05 l.758-768 ; colonne gnome = NADJ (Nuits) « 15 - _GoBack.md » l.99-104, puis l.105'),
+  assert.deepEqual(candidats('LDB 05 l.758-768 ; colonne gnome = NADJ (Nuits) « 15 - Le Peuple des Landes.md » l.99-104, puis l.105'),
     [[99, ['LDB 05', 'NADJ 15']], [105, ['LDB 05', 'NADJ 15']]], 'sigle suivi du numéro de son fichier, hérité par la suite de la ligne')
   assert.deepEqual(candidats('LDB 18 l.30 ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES.md` l.12)'), [[12, ['LDB 18', 'AA 07']]])
 })
@@ -296,6 +298,14 @@ test('--remap : réf directe ET continuation nue réécrites par la carte', () =
   })
 })
 
+test('--remap sur l’ATLAS : un suffixe mixte (plages et forme compacte) se porte numéro par numéro', () => {
+  withTempRawDir('- CRB 075 l.24-26/28-29 — synthèse\n', (dir, relatif) => {
+    const r = scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE })
+    assert.deepEqual([r.nonRemappees, r.remappedTotal], [[], 1])
+    assert.equal(readFileSync(join(dir, relatif), 'utf8'), '- CRB 075 l.23-25/27-28 — synthèse\n')
+  })
+})
+
 test('remapperRef : chaque numéro du suffixe est une ligne citée, plage, point ou forme compacte', () => {
   assert.deepEqual(remapperRef(CARTE_FORGEE, 24, '-26+28/29'), { texte: 'l.23-25+27/28', change: true })
   assert.deepEqual(remapperRef(CARTE_FORGEE, 24, '+30'), { raison: 'l.30 (ligne citée) : ligne supprimée' })
@@ -314,6 +324,189 @@ test('--remap sur le CODE : réfs, plages, points et continuations portés en pl
   } finally {
     rmSync(racine, { recursive: true, force: true })
   }
+})
+
+// ---------- rejeu de --remap (#4397) : le citant modifié se juge contre son texte HEAD ----------
+
+test('--remap rejoué : lignes voisines de même gabarit, table de réfs consécutives, ligne insérée sans réf — rien de réécrit ni de rapporté', () => {
+  // Chaque cas : texte HEAD, geste posé à la main après le premier passage, texte porté attendu.
+  const CAS_DE_REJEU = [
+    ['voisines.ts', '// CRB 075 l.24\n// CRB 075 l.25\n', (t) => t, '// CRB 075 l.23\n// CRB 075 l.24\n'],
+    ['table.md', '| a | CRB 075 l.33 |\n| a | CRB 075 l.34 |\n| a | CRB 075 l.35 |\n', (t) => t, '| a | CRB 075 l.32 |\n| a | CRB 075 l.33 |\n| a | CRB 075 l.34 |\n'],
+    ['inseree.ts', '// CRB 075 l.24\nconst a = 1\n', (t) => t.replace('\n', '\n// note neuve\n'), '// CRB 075 l.23\n// note neuve\nconst a = 1\n'],
+  ]
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-gabarit-'))
+  try {
+    for (const [nom, head] of CAS_DE_REJEU) writeFileSync(join(racine, nom), head)
+    const heads = new Map(CAS_DE_REJEU.map(([nom, head]) => [nom, head]))
+    const passer = (citantDe) => remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe })
+    assert.deepEqual(passer(() => null), { remappees: 6, nonRemappees: [] })
+    for (const [nom, , geste] of CAS_DE_REJEU) writeFileSync(join(racine, nom), geste(readFileSync(join(racine, nom), 'utf8')))
+    assert.deepEqual(passer((doc) => citantDeHead(heads.get(basename(doc)))), { remappees: 0, nonRemappees: [] })
+    assert.deepEqual(CAS_DE_REJEU.map(([nom]) => readFileSync(join(racine, nom), 'utf8')), CAS_DE_REJEU.map(([, , , porte]) => porte))
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('--remap rejoué : une réf RAPPORTÉE se rapporte de nouveau tant qu’elle n’est pas corrigée, corrigée à la main elle se tait, rien n’est réécrit — CODE et ATLAS', () => {
+  const voisines = '// CRB 075 l.24\n// CRB 075 l.30\n// CRB 075 l.32\n'
+  const mixte = '// CRB 075 l.24 et CRB 075 l.30\n'
+  const heads = new Map([['voisines.ts', voisines], ['mixte.ts', mixte]])
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-rapportee-'))
+  try {
+    for (const [nom, head] of heads) writeFileSync(join(racine, nom), head)
+    const passer = (citantDe) => remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe })
+    const resume = (p) => [p.remappees, p.nonRemappees.map((n) => [basename(n.doc), n.ligne, n.full])]
+    const rapportees = [['mixte.ts', 1, 'CRB 075 l.30'], ['voisines.ts', 2, 'CRB 075 l.30'], ['voisines.ts', 3, 'CRB 075 l.32']]
+    assert.deepEqual(resume(passer(() => null)), [2, rapportees])
+    const portes = ['// CRB 075 l.23\n// CRB 075 l.30\n// CRB 075 l.32\n', '// CRB 075 l.23 et CRB 075 l.30\n']
+    const lire = () => ['voisines.ts', 'mixte.ts'].map((nom) => readFileSync(join(racine, nom), 'utf8'))
+    const rejeu = () => passer((doc) => citantDeHead(heads.get(basename(doc))))
+    assert.deepEqual(resume(rejeu()), [0, rapportees], 'rejeu sans geste : les mêmes réfs, rien de réécrit')
+    assert.deepEqual(lire(), portes)
+    const corriges = [portes[0].replace('l.30', 'l.29'), portes[1].replace('l.30', 'l.29')]
+    writeFileSync(join(racine, 'voisines.ts'), corriges[0])
+    writeFileSync(join(racine, 'mixte.ts'), corriges[1])
+    assert.deepEqual(resume(rejeu()), [0, [['voisines.ts', 3, 'CRB 075 l.32']]], 'rejeu après correction : la seule réf non corrigée')
+    assert.deepEqual(lire(), corriges)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+  const page = voisines.replace(/\/\/ /g, '- ')
+  withTempRawDir(page, (dir, relatif) => {
+    const fichier = join(dir, relatif)
+    const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+    const resume = (p) => [p.remappedTotal, p.nonRemappees.map((n) => [n.ligne, n.full])]
+    assert.deepEqual(resume(passer(() => null)), [1, [[2, 'CRB 075 l.30'], [3, 'CRB 075 l.32']]])
+    const porte = '- CRB 075 l.23\n- CRB 075 l.30\n- CRB 075 l.32\n'
+    assert.deepEqual([resume(passer(() => citantDeHead(page))), readFileSync(fichier, 'utf8')], [[0, [[2, 'CRB 075 l.30'], [3, 'CRB 075 l.32']]], porte])
+    const corrige = porte.replace('l.30', 'l.29')
+    writeFileSync(fichier, corrige)
+    assert.deepEqual([resume(passer(() => citantDeHead(page))), readFileSync(fichier, 'utf8')], [[0, [[3, 'CRB 075 l.32']]], corrige])
+  })
+})
+
+test('--remap rejoué sur un BLOC de lignes retouchées : seule une réf sans ambiguïté (restée celle de SA ligne HEAD de même rang, que la passe n’écrit nulle part sur le bloc) est rapportée — CODE et ATLAS', () => {
+  const nonPortable = ['const x = 1\n// Charge : CRB 075 l.30\n// Fuite : CRB 075 l.33\nconst y = 2\n', [[2, 'CRB 075 l.30']]]
+  // Passe 1 : l.34 → l.33, l.35 → l.34, la valeur ÉCRITE sur Fuite est la valeur HEAD de Charge.
+  const portable = ['const x = 1\n// Charge : CRB 075 l.34\n// Fuite : CRB 075 l.35\nconst y = 2\n', []]
+  const serie = ['// Voir CRB 075 l.34\n// Voir CRB 075 l.35\n// Voir CRB 075 l.36\n', []]
+  const gestes = {
+    'corrigée en la valeur HEAD de la voisine': [nonPortable, (t) => t.replace('Charge : CRB 075 l.30', 'Charge : CRB 075 l.33').replace('Fuite :', 'Fuite (voir) :'), []],
+    'restée HEAD, prose retouchée': [nonPortable, (t) => t.replace('Charge :', 'Charge (revue) :').replace('Fuite :', 'Fuite (voir) :'), [[2, 'CRB 075 l.30', LIGNE_MODIFIEE]]],
+    'bloc agrandi, sans ligne alignée': [nonPortable, (t) => t.replace('Charge : CRB 075 l.30', 'Charge (revue) : CRB 075 l.30\n// Note : CRB 075 l.33').replace('Fuite :', 'Fuite (voir) :'), []],
+    'A. lignes permutées, prose retouchée': [portable, (t) => t.replace('// Charge : CRB 075 l.33\n// Fuite : CRB 075 l.34', '// Fuite (voir) : CRB 075 l.34\n// Charge (voir) : CRB 075 l.33'), []],
+    'B. 1re ligne remplacée, 2e retouchée en tête': [portable, (t) => t.replace('// Charge : CRB 075 l.33\n// Fuite : CRB 075 l.34', '// Fuite (voir) : CRB 075 l.34\n// Note neuve'), []],
+    // Chaque ligne portée égale la ligne HEAD suivante : une retouche fait l'ÉGALITÉ d'images, alignée sur HEAD.
+    'série décalée, 1re ligne retouchée': [serie, (t) => t.replace('// Voir CRB 075 l.33', '// Voir aussi CRB 075 l.33'), []],
+  }
+  const obtenus = {}, attendus = {}
+  for (const [nom, [[head, passe1], geste, attendu]] of Object.entries(gestes)) {
+    attendus[`CODE — ${nom}`] = attendus[`ATLAS — ${nom}`] = [0, attendu, true]
+    const racine = mkdtempSync(join(tmpdir(), 'reanchor-bloc-'))
+    try {
+      const fichier = join(racine, 'regle.ts')
+      writeFileSync(fichier, head)
+      const passer = (citantDe) => remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe })
+      assert.deepEqual(passer(() => null).nonRemappees.map((n) => [n.ligne, n.full]), passe1)
+      const arbre = geste(readFileSync(fichier, 'utf8'))
+      writeFileSync(fichier, arbre)
+      const r = passer(() => citantDeHead(head))
+      obtenus[`CODE — ${nom}`] = [r.remappees, r.nonRemappees.map((n) => [n.ligne, n.full, n.detail]), readFileSync(fichier, 'utf8') === arbre]
+    } finally {
+      rmSync(racine, { recursive: true, force: true })
+    }
+    const page = head.replace(/\/\/ /g, '- ')
+    withTempRawDir(page, (dir, relatif) => {
+      const fichier = join(dir, relatif)
+      const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+      assert.deepEqual(passer(() => null).nonRemappees.map((n) => [n.ligne, n.full]), passe1)
+      const arbre = geste(readFileSync(fichier, 'utf8').replace(/^- /gm, '// ')).replace(/^\/\/ /gm, '- ')
+      writeFileSync(fichier, arbre)
+      const r = passer(() => citantDeHead(page))
+      obtenus[`ATLAS — ${nom}`] = [r.remappedTotal, r.nonRemappees.map((n) => [n.ligne, n.full, n.detail]), readFileSync(fichier, 'utf8') === arbre]
+    })
+  }
+  assert.deepEqual(obtenus, attendus)
+})
+
+test('--remap : une retouche qui reproduit le texte HEAD d’une AUTRE ligne n’est jamais réécrite — sa réf corrigée se tait, la ligne intacte se porte', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-retouche-'))
+  try {
+    writeFileSync(join(racine, 'regle.ts'), '// CRB 075 l.41\n// CRB 075 l.41\n')
+    const r = remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe: () => citantDeHead('// CRB 075 l.40\n// CRB 075 l.41\n') })
+    assert.deepEqual([r.remappees, r.nonRemappees], [1, []])
+    assert.equal(readFileSync(join(racine, 'regle.ts'), 'utf8'), '// CRB 075 l.41\n// CRB 075 l.40\n')
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('--remap : un citant qui apparie AUTANT de lignes à HEAD qu’à l’image portée ne tranche pas — rien n’est réécrit, la réf restée celle de HEAD est rapportée', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-egalite-'))
+  try {
+    const arbre = '// CRB 075 l.24\n// CRB 075 l.23\n'
+    writeFileSync(join(racine, 'regle.ts'), arbre)
+    const r = remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe: () => citantDeHead('// CRB 075 l.24\n// CRB 075 l.24\n') })
+    assert.deepEqual([r.remappees, r.nonRemappees.map((n) => [n.ligne, n.full, n.detail])], [0, [[1, 'CRB 075 l.24', LIGNE_MODIFIEE]]])
+    assert.equal(readFileSync(join(racine, 'regle.ts'), 'utf8'), arbre)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('--remap sur un citant modifié pas encore porté : ses lignes HEAD se portent, la ligne ajoutée reste', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-avant-'))
+  try {
+    const head = '// CRB 075 l.24\n// CRB 075 l.25\n'
+    writeFileSync(join(racine, 'regle.ts'), `${head}// note neuve\n`)
+    const r = remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe: () => citantDeHead(head) })
+    assert.deepEqual(r, { remappees: 2, nonRemappees: [] })
+    assert.equal(readFileSync(join(racine, 'regle.ts'), 'utf8'), '// CRB 075 l.23\n// CRB 075 l.24\n// note neuve\n')
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('--remap rejoué sur le CODE : premier passage porté, rejeu sans réécriture ni rapport, ligne retouchée à la main RAPPORTÉE', () => {
+  const racine = mkdtempSync(join(tmpdir(), 'reanchor-rejeu-'))
+  try {
+    const fichier = join(racine, 'regle.ts')
+    const head = "// CRB 075 l.24-26, l.28\nconst ref = 'CRB 075 l.31'\n// CRB 075 l.40\n"
+    const porte = "// CRB 075 l.23-25, l.27\nconst ref = 'CRB 075 l.30'\n// CRB 075 l.39\n"
+    writeFileSync(fichier, head)
+    const passer = (citantDe) => remapperLesCitants({ racines: [racine], carteDe: () => CARTE_FORGEE, citantDe })
+    assert.deepEqual(passer(() => null), { remappees: 4, nonRemappees: [] })
+    assert.equal(readFileSync(fichier, 'utf8'), porte)
+    const rejeu = () => passer(() => citantDeHead(head))
+    assert.deepEqual(rejeu(), { remappees: 0, nonRemappees: [] }, 'rejeu : rien de réécrit ni de rapporté')
+    assert.equal(readFileSync(fichier, 'utf8'), porte)
+    const retouche = porte.replace('// CRB 075 l.39', '// CRB 075 l.40, revue')
+    writeFileSync(fichier, retouche)
+    const r = rejeu()
+    assert.deepEqual([r.remappees, r.nonRemappees.map((n) => [basename(n.doc), n.ligne, n.full, n.detail])], [0, [['regle.ts', 3, 'CRB 075 l.40', LIGNE_MODIFIEE]]])
+    assert.equal(readFileSync(fichier, 'utf8'), retouche)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
+})
+
+test('--remap rejoué sur l’ATLAS : premier passage porté, rejeu sans réécriture ni rapport, ligne retouchée à la main RAPPORTÉE', () => {
+  const head = '- `CRB 075 l.24`, `l.26` — synthèse\n'
+  const porte = '- `CRB 075 l.23`, `l.25` — synthèse\n'
+  withTempRawDir(head, (dir, relatif) => {
+    const fichier = join(dir, relatif)
+    const passer = (citantDe) => scan(dir, { catalogues: AUCUN_CATALOGUE, remap: true, carteDe: () => CARTE_FORGEE, citantDe })
+    assert.deepEqual([passer(() => null).remappedTotal, readFileSync(fichier, 'utf8')], [2, porte])
+    const rejeu = () => passer(() => citantDeHead(head))
+    const r = rejeu()
+    assert.deepEqual([r.remappedTotal, r.nonRemappees, readFileSync(fichier, 'utf8')], [0, [], porte], 'rejeu : rien de réécrit ni de rapporté')
+    writeFileSync(fichier, '- `CRB 075 l.24`, `l.25` — synthèse revue\n')
+    const retouche = rejeu()
+    assert.deepEqual([retouche.remappedTotal, retouche.nonRemappees.map((n) => [n.ligne, n.full, n.detail])], [0, [[1, 'CRB 075 l.24', LIGNE_MODIFIEE]]])
+    assert.equal(readFileSync(fichier, 'utf8'), '- `CRB 075 l.24`, `l.25` — synthèse revue\n')
+  })
 })
 
 test('--apply et --remap modifient les fiches et signalent les références périmées du catalogue', () => {

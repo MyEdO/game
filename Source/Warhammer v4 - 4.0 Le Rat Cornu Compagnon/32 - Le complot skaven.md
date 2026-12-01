@@ -1,0 +1,7 @@
+*Pages PDF 60*
+
+# <span id="page-59-0" data-folio="56"></span>CHAPITRE VII LE COMPLOT SKAVEN
+
+*« Des rats ! Des hommes-rats vivant sous la ville ! Mais vous êtes fou ? N'en dites pas plus, ou vous risquez de vous retrouver derrière les barreaux, ou pire encore. Allons-nous-en avant que quelqu'un ne nous entende. »*
+
+Des villages les plus reculés de l'Empire aux villes populeuses et fourmillantes du glorieux Reikland, et dans les longs et sombres couloirs du pouvoir, leurs espions surveillent les moindres faits et gestes des humains, attendant le moment fatidique pour frapper. Leurs assassins font chanter et exécutent des notables partout dans l'Empire. La plupart de ces atrocités ne laissent aucune trace. Des villages entiers disparaissent du jour au lendemain. Les armées impériales les ont même affrontés dans des guerres ouvertes. Et pourtant, la majorité des habitants de l'Empire nie l'existence des skavens. On est alors en droit de se demander comment une menace d'une telle ampleur peut passer inaperçue (et non seulement survivre, mais prospérer et se développer) pendant si longtemps ? Ceux qui savent se retrouvent généralement soit morts, soit contraints de taire le secret de l'existence des hommes-rats après avoir été témoins de l'humiliation publique et de l'élimination de leurs pairs qui n'ont pas su garder le silence. Le déni et la peur sont des émotions mortelles, et réunies, elles créent les conditions optimales pour que les skavens puissent agir librement.

@@ -20,7 +20,6 @@ import miscast from '../../miscast.json';
 import arcanePhenomena from '../../arcane-phenomena.json';
 import ventsTourbillonnants from '../../vents-tourbillonnants.json';
 import tables from '../../tables.json';
-import interludeEvents from '../../interludeEvents.json';
 import drunkenness from '../../drunkenness.json';
 import weather from '../../weather.json';
 import tavernGames from '../../tavernGames.json';
@@ -50,6 +49,7 @@ import { CRITIQUE_DOCS } from '../../criticals';
 import { auChemin } from '../../../lib/objet.mjs';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue } from '../catalogue/references';
+import { versDisque } from './prose';
 
 
 /** Les paths de DONNÉE des fautes de `valeur` au schéma de `fichier` — le LIEU rendu nomme un élément
@@ -234,8 +234,7 @@ describe('plageSchema — fourchette PARTAGÉE des rangées de table', () => {
     ['miscast.json', miscast],
     ['arcane-phenomena.json', arcanePhenomena],
     ['vents-tourbillonnants.json', ventsTourbillonnants],
-    ['tables.json', tables],
-    ['interludeEvents.json', interludeEvents],
+    ['tables.json', versDisque(tables)],
     ['drunkenness.json', drunkenness],
     ['weather.json', weather],
     // Deux sites de rangée y composent (`table` d'un jeu à score par plage, `pot.rows` d'un jeu à mises) ;

@@ -1,13 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combatFlow';
-import { applyEffects } from './combatEffects';
+import { applyEffects, refusDOuvrirLeFlow } from './combatEffects';
 import { contractDisease } from '../engine/disease';
 import { seedBattleRng, battleRng } from './battleRng';
 import { setRule } from '../engine/policy';
 import { spawnEnemy } from './monde/spawn';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { texteDe } from '../engine/journal.testkit';
+import { t } from '../i18n';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -245,16 +248,33 @@ describe('Fin de combat — #152 : bestiaire humain rétro-flagué (CreatureData
 describe('Effet d’éditeur inflictDisease (LDB 20)', () => {
   beforeEach(() => { banc.setState({ battle: null, mode: 'exploration', journal: [] }); });
 
-  it('contracte la maladie nommée sur le premier héros', () => {
-    banc.setState({ party: [hero({ id: 'a' })] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictDisease', disease: 'blessure-purulente' }]);
-    expect(banc.getState().party[0].diseases?.map((d) => d.id)).toEqual(['blessure-purulente']);
-  });
+  it.each([
+    { maladie: 'Fièvre grise', incubation: 17 },
+    { maladie: 'Fièvre rouge', incubation: 43 },
+  ])('contracte et nomme $maladie sous le catalogue reçu', ({ maladie, incubation }) => {
+    const catalogue = catalogueDeTest({
+      'maladies.json': [{
+        id: 'fievre-du-banc', type: 'maladies', label: maladie, desc: 'Une fièvre.',
+        source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
+        incubation: { dice: { n: 0, sides: 0, plus: incubation }, unit: 'minutes' },
+        duration: { dice: { n: 0, sides: 0, plus: 120 }, unit: 'minutes' },
+        symptoms: [],
+      }],
+    });
+    const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
+    const effet = { type: 'inflictDisease', disease: 'fievre-du-banc' } as const;
+    const flow = { kind: 'effet', effet } as const;
+    banc.setState({ party: [hero({ id: 'a' }), hero({ id: 'b' })] });
 
-  it('dédoublonne : pas deux fois la même maladie', () => {
-    const a = hero({ id: 'a', diseases: [contractDisease('blessure-purulente', battleRng(), { incubation: 1, duration: 5 })!] });
-    banc.setState({ party: [a] });
-    applyEffects(banc.getState, banc.setState, [{ type: 'inflictDisease', disease: 'blessure-purulente' }]);
-    expect(banc.getState().party[0].diseases).toHaveLength(1);
+    expect(refusDOuvrirLeFlow(get(), flow)).toBeNull();
+    applyEffects(get, banc.setState, [effet]);
+    expect(get().party[0].diseases).toMatchObject([{ id: effet.disease, phase: 'incubation', minutesLeft: incubation }]);
+    expect(get().party[1].diseases).toBeUndefined();
+    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.maladieContractee', { name: 'A', disease: maladie }));
+    expect(get().pendingCascade?.title).toBe(t('eff.titreDeMaladie', { disease: maladie }));
+    expect(refusDOuvrirLeFlow(get(), flow)).toBe(t('eff.maladieDejaPortee', { name: 'A', disease: maladie }));
+
+    applyEffects(get, banc.setState, [effet]);
+    expect(get().party[0].diseases).toHaveLength(1);
   });
 });

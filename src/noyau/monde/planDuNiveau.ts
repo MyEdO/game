@@ -12,8 +12,8 @@ import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammai
 import { simulerAchatsDeProgression, type GesteDAchatDeProgression } from '../partyFlow';
 import { buildAdvancementView, type EtatDAvancement } from './advancement';
 
-/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau. */
-export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {} };
+/** L'état d'un achat simulé hors de toute partie : hors combat, aucun drapeau, aucune Activité d'interlude à dépenser. */
+export const HORS_COMBAT: EtatDAvancement = { battle: null, flags: {}, interlude: null, party: [], horsPartie: true };
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
 
@@ -202,8 +202,8 @@ export function planDuNiveau(
 
 /** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau, les PX exactement nécessaires à son plan
  *  conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris
- *  (`simulerAchatsDeProgression`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent. LDB 07
- *  l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303 */
+ *  (`simulerAchatsDeProgression`). Lève si un niveau n'est pas atteint ou si des PX restent ou manquent.
+ *  LDB 07 l.122-135 ; CRB 048 l.45 ; MyEdO/game#5303 */
 export function porterAuNiveau(c: Combatant, niveau: number): Combatant {
   let porte = c;
   const xp = c.xp ?? 0;

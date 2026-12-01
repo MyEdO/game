@@ -2,8 +2,8 @@
  * LA COMPOSITION D'UN PERSONNAGE SUR UNE BASE (#3086, D2 et son amendement ; `CONTRAT.md`, section « Composition d'un
  * personnage ») : ce que porte un corps (`PorteeDeComposition`, d'une composition ou d'un combattant, surface du noyau),
  * résolu en éléments de la base sur ses lignes et ses points (`modelesDeLAtelier`), avec la pose de son gabarit (`poseDuGabarit`), les poids de ses
- * silhouettes (`poidsDeSilhouettes`), ses matériaux par sexe (`parSexe` des surfaces de la base, #3188) et sa palette
- * résolue au nuancier (`findCouleurById`), chaque élément monté à la palette de sa teinte (`findTeinteById`, #3456).
+ * silhouettes (`poidsDeSilhouettes`), ses matériaux par sexe (`parSexe` des surfaces de la base, #3188) et la palette
+ * de sa portée (`PorteeDeComposition.palette`), chaque élément monté à la palette de sa teinte (`findTeinteById`, #3456).
  */
 import type { ManifesteDeBase } from '../asset/manifesteDeBase';
 import { poidsDeSilhouettes, poseDuGabarit, type PoseDuGabarit } from '../asset/gabarit';
@@ -11,7 +11,6 @@ import { CORPULENCE } from '../asset/silhouettes';
 import { ligneAuRang } from '../asset/attache';
 import { BUILD_NEUTRE } from '../../../src/lib/corpulence';
 import {
-  findCouleurById,
   findTeinteById,
   pieceRacine,
   emblemeDuPorteur,
@@ -43,7 +42,7 @@ import { emblemeMonte, cleDe, type BaseDeLAtelier, type LigneDePiece } from './a
  * `objets`), à défaut le `rangement` du trapping (`trappings.json`) ; sans l'un ni l'autre, il va à `rapport`, sans
  * point. Chaque objet porte sa teinte (`teinteDeLObjet`, `Portee.teinte`) : celle de son Groupe d'armure (`teinte` de
  * `weaponGroups.json`) s'il en est un. Cette portée (`PorteeDeComposition`) porte aussi le corps qu'elle habille,
- * `sex`, `build?`, `couleurs?` et `formesDeTete?`, que `composerSurLaBase` lit sans relire la composition ;
+ * `sex`, `build?`, `palette?` et `formesDeTete?`, que `composerSurLaBase` lit sans relire la composition ;
  * `porteeDuCombattant` (`src/noyau/apparence/combattant.ts`) en est le second producteur, par le même assembleur d'objet
  * (`porteesDesObjets`), les formes de la tête d'un combattant étant celles de ses Mutations (`formesDeTete` de
  * `mutations.json`).
@@ -86,9 +85,9 @@ export interface CompositionSurLaBase {
    *  `reliefDeCorpulence` du manifeste et `w` le poids de `corpulence` dans `morphes` (#4002) ; vide sans
    *  `reliefDeCorpulence` ou à poids nul. Godot le multiplie au `normal_scale` du matériau de la surface. */
   reliefs: Record<string, number>;
-  /** la couleur `#rrggbb` de chaque emplacement de palette que la race de rendu ou la composition colore (`couleurs`), résolue au
-   *  nuancier (`findCouleurById`, surface du noyau), vide sans couleur. La composition ne porte que des ids
-   *  (#2966) ; Godot ne lit aucun catalogue pour colorer. */
+  /** la palette de la portée (`PorteeDeComposition.palette`, résolue au noyau par `paletteDesCouleurs`) : la couleur
+   *  `#rrggbb` de chaque emplacement, dans l'ordre de priorité de la portée : race de rendu, tenue, composition ou
+   *  apparences du combattant ; vide sans couleur. Godot ne lit aucun catalogue pour colorer. */
   palette: Record<string, string>;
 }
 
@@ -140,10 +139,6 @@ function ouMonter({ cle, point }: Portee): string {
   return point === undefined ? cleDuPanneau('piece', pieceRacine(cle.id)?.id ?? cle.id) : cleDuPanneau('emplacement', point);
 }
 
-/** La couleur `#rrggbb` de chaque emplacement de palette que `couleurs` colore, résolue au nuancier (`findCouleurById`). */
-export const paletteDesCouleurs = (couleurs: PorteeDeComposition['couleurs']): Record<string, string> =>
-  Object.fromEntries(Object.entries(couleurs ?? {}).map(([slot, { id }]) => [slot, findCouleurById(id)!.color]));
-
 /**
  * @contrat Atelier 3D
  * La composition accepte aussi `embleme?: { id }`, validé par le même schéma que l’apparence d’auteur. `composer`
@@ -190,6 +185,6 @@ export function composerSurLaBase(base: BaseDeLAtelier, manifestes: Readonly<Rec
     morphes: { ...silhouettes, ...portee.formesDeTete },
     materiaux: Object.fromEntries(surfaces.flatMap(({ nom, parSexe }) => (parSexe?.[portee.sex] ? [[nom, parSexe[portee.sex]!]] : []))),
     reliefs: relief === undefined ? {} : Object.fromEntries(surfaces.flatMap(({ nom, palette }) => (palette === 'peau' ? [[nom, relief]] : []))),
-    palette: paletteDesCouleurs(portee.couleurs),
+    palette: { ...portee.palette },
   };
 }

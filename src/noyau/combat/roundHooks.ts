@@ -10,7 +10,7 @@ import { type BuiltCascadeStep } from '../stepBrand';
 import { battleRng } from '../battleRng';
 import { rollTest } from '../../engine/tests';
 import { testValue, type TestDesigne } from '../../engine/skills';
-import { bonus, bonusDe, effectiveChar } from '../../engine/characteristics';
+import { bonus, effectiveChar } from '../../engine/characteristics';
 import {
   addCondition,
   isOutOfAction,
@@ -22,6 +22,7 @@ import {
   endOfRound,
   pendingPlusExtensions,
   resolvePlusExtension,
+  type ProlongationEnAttente,
 } from '../../engine/conditions';
 import { suffocationTick } from '../../engine/suffocation';
 import { tickTraumaEscalation } from '../../engine/trauma';
@@ -36,17 +37,14 @@ import type { CombatHookCtx } from '../combatHooks';
 import { inBattleId } from '../monde/combatants';
 import { collectRoundEndTestSteps } from './triggeredTest';
 import { touchActors } from '../combatOrParty';
-import { traitAuras } from '../../engine/traits/dispatch';
 import { surnombreSubi } from './surnombre';
-import { distanceDeCombat } from '../monde/footprint';
-import { sceneMetresPerTile } from '../monde/scene';
 import { rule } from '../../engine/policy';
 import { rollWindsOfMagic, hasSecondeVue } from '../../engine/windsOfMagic';
 import { groupAdvantage } from '../../engine/advantagePool';
 import { avantageApresPerte } from '../../engine/advantage';
 import { combatStakeRef } from '../../data';
 import { t, deElide } from '../../i18n';
-import type { Combatant, ActiveEffect } from '../../engine/types';
+import type { Combatant } from '../../engine/types';
 import type { BattleState } from '../etat';
 import type { CascadeStep } from '../pendings';
 import type { Get, Set as SetFn } from '../flowTypes';
@@ -170,16 +168,15 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
   // 4) Durée « + » (LDB 47 l.311) : effets GELÉS (spell source marqué) — « vous POUVEZ effectuer un Test
   //    de Force Mentale pour prolonger » = décision OPT-IN, étape de CHOIX (Oui/Renoncer) ; sur Oui,
   //    l'applier `sortProlongeChoix` pousse le Test dans la MÊME cascade (`sortProlongeTest`). En QUEUE (le
-  //    plus optionnel), comme le reste des effets `optional` ci-dessus.
-  for (const e of pendingPlusExtensions(c)) {
-    const spellId = e.spell?.spellId ?? e.sourceSpellId;
-    if (!spellId) continue; // pas de sort source identifiable — jamais atteint (spellDurationPlusSource l'exige déjà)
+  //    plus optionnel), comme le reste des effets `optional` ci-dessus. Une étape par SORT (sort, lanceur), qui vaut pour tous ses effets.
+  for (const offre of pendingPlusExtensions(c)) {
+    const { sourceSpellId, casterId, label } = offre;
     const choix = choiceStep({
-      id: `sortProlongeChoix-${c.id}-${spellId}`, kind: 'sortProlongeChoix', actorId: c.id,
-      icon: 'interface/reflexion', label: stepProlonger(dataLabel(e.label), true),
-      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION)!), quoi: e.label }) }, { key: 'non', label: t('opt.renoncer') }],
+      id: `sortProlongeChoix-${c.id}-${cleDuSort(offre)}`, kind: 'sortProlongeChoix', actorId: c.id,
+      icon: 'interface/reflexion', label: stepProlonger(dataLabel(label), true),
+      options: [{ key: 'oui', label: t('opt.tenterProlonger', { de: deElide(testSkillLabel(TEST_PROLONGATION)!), quoi: label }) }, { key: 'non', label: t('opt.renoncer') }],
       defaultChoice: 'non',
-      meta: { sourceSpellId: spellId },
+      meta: { sourceSpellId, casterId },
     });
     pousseSi(steps, choix);
   }
@@ -194,12 +191,18 @@ export function collectHeroRoundEndUpkeep(get: Get, c: Combatant): BuiltCascadeS
 //  résolue par l'applier `testDeclenche` de la brique cadence-aware — la branche `success`/`fail` de la donnée
 //  (retire 1+DR, puis Exténué si vidé) y est rejouée.)
 
-/** Retrouve l'effet GELÉ (`awaitingExtension`) visé par une étape « Durée + », par son id STABLE
- *  (`sourceSpellId`/`spell.spellId`, #142 — jamais le `label`, affichage). */
-function findAwaitingExtension(hero: Combatant, step: CascadeStep): ActiveEffect | undefined {
+/** Clé d'id d'étape d'UN Sort (sort, lanceur), au séparateur de `dispellableSpellsOn` (`engine/dispel`). */
+function cleDuSort(o: ProlongationEnAttente): string {
+  return o.casterId !== undefined ? `${o.sourceSpellId}@${o.casterId}` : o.sourceSpellId;
+}
+
+/** Retrouve l'offre de prolongation (effets GELÉS d'un Sort) visée par une étape « Durée + », par les ids STABLES
+ *  du sort et de son lanceur (`sourceSpellId`, `casterId`, #142 — jamais le `label`, affichage). */
+function findAwaitingExtension(hero: Combatant, step: CascadeStep): ProlongationEnAttente | undefined {
   const spellId = typeof step.meta?.sourceSpellId === 'string' ? step.meta.sourceSpellId : undefined;
   if (!spellId) return undefined;
-  return pendingPlusExtensions(hero).find((e) => (e.spell?.spellId ?? e.sourceSpellId) === spellId);
+  const casterId = typeof step.meta?.casterId === 'string' ? step.meta.casterId : undefined;
+  return pendingPlusExtensions(hero).find((o) => o.sourceSpellId === spellId && o.casterId === casterId);
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
@@ -222,28 +225,28 @@ export const TABLES = {
     },
     /** Étape de CHOIX « Durée + » (LDB 47 l.311, #543) — « vous POUVEZ effectuer un Test de Force Mentale » :
      *  sur Oui, pousse le Test dans la MÊME cascade (`sortProlongeTest`, réappendu = `liveMerge`) ; sur Renoncer
-     *  (défaut), l'effet expire NORMALEMENT (`resolvePlusExtension(…, false)` — mêmes réversions que
-     *  `removeActiveEffects`). L'effet est retrouvé par son id STABLE (`sourceSpellId`, #142) parmi les
-     *  effets GELÉS (`awaitingExtension`) du héros — jamais de closure sur l'`ActiveEffect` (coop). */
+     *  (défaut), les effets du sort expirent NORMALEMENT (`resolvePlusExtension(…, false)` — mêmes réversions que
+     *  `removeActiveEffects`). L'offre est retrouvée par l'id STABLE du sort (`sourceSpellId`, #142) parmi les
+     *  effets GELÉS (`awaitingExtension`) du héros, avec son lanceur (`casterId`) — jamais de closure sur l'`ActiveEffect` (coop). */
     sortProlongeChoix: (get, set, step, hero) => {
       if (!hero) return;
-      const effect = findAwaitingExtension(hero, step);
-      if (!effect) return;
-      const spellId = effect.spell?.spellId ?? effect.sourceSpellId;
+      const offre = findAwaitingExtension(hero, step);
+      if (!offre) return;
+      const { sourceSpellId: spellId, casterId } = offre;
       if (step.chosen === 'oui') {
         // Ligne montée par le MONTEUR CANONIQUE, canal HORS combat (`testValue`) comme son jumeau inline
         // (hook `end-of-round`) : les pénalités que le canal `combat` ajouterait visent les Tests de combat
         // qui engagent la perception (`LDB 16 l.45`), ce qu'un Test de Force Mentale de prolongation n'est
         // pas. Difficulté : aucune n'est indiquée (LDB 47 l.311) → Intermédiaire.
         pushMono(set, {
-          id: `sortProlongeTest-${hero.id}-${spellId}`, kind: 'sortProlongeTest',
+          id: `sortProlongeTest-${hero.id}-${cleDuSort(offre)}`, kind: 'sortProlongeTest',
           actor: hero, ligne: { test: TEST_PROLONGATION }, difficulty: 'intermediaire',
-          icon: 'navigation/des', label: stepProlonger(dataLabel(effect.label)),
-          meta: { sourceSpellId: spellId }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }),
+          icon: 'navigation/des', label: stepProlonger(dataLabel(offre.label)),
+          meta: { sourceSpellId: spellId, casterId }, stake: combatStakeRef('combat-sort-prolonge', { entryId: spellId }),
         });
         return;
       }
-      const lines = resolvePlusExtension(hero, effect, false);
+      const lines = resolvePlusExtension(hero, offre, false);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -252,9 +255,9 @@ export const TABLES = {
      *  résolution PNJ inline (hook `end-of-round`) — `resolvePlusExtension`. */
     sortProlongeTest: (get, set, step, hero) => {
       if (!hero || !step.result) return;
-      const effect = findAwaitingExtension(hero, step);
-      if (!effect) return;
-      const lines = resolvePlusExtension(hero, effect, step.result.success);
+      const offre = findAwaitingExtension(hero, step);
+      if (!offre) return;
+      const lines = resolvePlusExtension(hero, offre, step.result.success);
       set(touchActors(get()));
       return { applique: lines };
     },
@@ -290,9 +293,9 @@ export const TABLES = {
           // QUELCONQUE le tient, cadence manuelle) : différé en étape de cascade influençable (Chance/
           // Résilience), collectée par `collectHeroRoundEndUpkeep` — MIROIR strict de son prédicat.
           if (!surfaceOf(get, c.id)) {
-            for (const e of pendingPlusExtensions(c)) {
+            for (const offre of pendingPlusExtensions(c)) {
               const res = rollSansPilote(get, c, TEST_PROLONGATION, testValue(c, TEST_PROLONGATION), 'intermediaire', battleRng());
-              resolvePlusExtension(c, e, res.success).forEach((l) => sink(l, c));
+              resolvePlusExtension(c, offre, res.success).forEach((l) => sink(l, c));
             }
           }
         }
@@ -323,39 +326,6 @@ export const TABLES = {
       phase: 'onRoundEnd',
       order: 25,
       run: ({ get, set, battle, sink }) => fireRoundStartTriggers(get, set, battle, sink),
-    },
-    {
-      // Auras de combat — machinerie GÉOMÉTRIQUE GÉNÉRIQUE : projette les `passive` de toute `TraitData.aura`
-      // (Perturbant : −20 aux Tests à BE mètres, LDB 85 l.260-262) sur les combattants à portée, accumulés dans
-      // `auraMods` (lus par `combatTestPenaltyParts` — pool des auras, LDB 85 l.262 — et par `skillDRBonus`/
-      // `charDRBonusOf`, qui les SOMMENT). Aucun trait nommé en dur ; recalcul/Round.
-      id: 'recompute-auras',
-      phase: 'onRoundEnd',
-      order: 50,
-      run: ({ get, battle }) => {
-        // Portée de l'aura : `distanceDeCombat` (footprint.ts), relief compris (#805).
-        const scene = get().scene;
-        const mpt = sceneMetresPerTile(scene);
-        for (const c of battle.combatants) c.auraMods = undefined; // recalcul intégral chaque Round
-        for (const src of battle.combatants) {
-          if (isOutOfAction(src) || !src.pos) continue;
-          for (const { traitId, aura } of traitAuras(src.traits)) {
-            const rangeM = bonusDe(src, aura.rangeChar);
-            // Le TRAIT émetteur voyage avec chaque op projetée (`PassiveMod.src`) : la pénalité arrive
-            // chez la cible avec son nom et son renvoi Codex, jamais en modificateur anonyme.
-            const projected = structuredClone(aura.passive).map((op) => ({ op, src: { category: 'traits', id: traitId } })); // #2097
-            for (const c of battle.combatants) {
-              if (isOutOfAction(c) || !c.pos) continue;
-              if (c.id === src.id) continue;
-              const sameCamp = c.kind === src.kind;
-              // `affects` absent ou `all` = aucun filtre de camp (Perturbant, LDB 85 l.262 : « Toute personne »).
-              if (aura.affects === 'ennemis' && sameCamp) continue;
-              if (aura.affects === 'allies' && !sameCamp) continue;
-              if (distanceDeCombat(scene, src, c) * mpt <= rangeM) c.auraMods = [...(c.auraMods ?? []), ...projected];
-            }
-          }
-        }
-      },
     },
     {
       id: 'outnumbered', // LDB 14 l.110

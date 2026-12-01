@@ -17,9 +17,11 @@ import {
   wildcardSpecs,
   prisParLesAutres,
   talentSlotsUpTo,
+  competenceDeGain,
   type EmplacementsDuNiveau,
 } from './careerSlots';
-import { levelsForCareer, specLabel, type CareerLevelData } from '../data';
+import { careerLevels, levelsForCareer, specLabel, type CareerLevelData } from '../data';
+import { setDataset } from '../data/overrides';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -419,5 +421,35 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
   it('`wildcardSpecs` lit le pool d’une `specsSource` sous le catalogue passé', () => {
     expect(wildcardSpecs({ optionId: 'cs-source' }, 'skill', CAT)).toEqual(['cs-groupe-neuf']);
     expect(wildcardSpecs({ optionId: 'cs-fermee' }, 'skill', CAT)).toEqual(['cs-neuve']);
+  });
+});
+
+describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.86 ; CRB 018 l.65)', () => {
+  const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
+  const competence = (id: string) => ({ id: idDeFixture('skill', id) });
+  const niveau = (level: number, skills: CareerLevelData['skills'], gain?: CareerLevelData['gain']): CareerLevelData => ({ ...careerLevels[0], career, level, skills, gain });
+  const avecNiveaux = <T>(niveaux: CareerLevelData[], fn: () => T): T => {
+    const avant = [...careerLevels];
+    setDataset('careerLevels', [...avant, ...niveaux]);
+    try {
+      return fn();
+    } finally {
+      setDataset('careerLevels', avant);
+    }
+  };
+
+  it('rend l’emplacement désigné du Niveau 1, joker compris, à sa clé de désignation', () => {
+    const joker = { ...competence('cs-b'), choix: true as const };
+    const n1 = niveau(1, [competence('cs-a'), competence('cs-b'), joker, competence('cs-c')], joker);
+    const n2 = niveau(2, [competence('cs-d')]);
+    avecNiveaux([n2, n1], () => {
+      expect(competenceDeGain({ career: career.id })).toEqual(skillSlots([n1], 1)[2]);
+    });
+  });
+  it('rien sans `gain` au Niveau 1, ni sans carrière', () => {
+    avecNiveaux([niveau(1, [competence('cs-a')])], () => {
+      expect(competenceDeGain({ career: career.id })).toBeUndefined();
+    });
+    expect(competenceDeGain({})).toBeUndefined();
   });
 });

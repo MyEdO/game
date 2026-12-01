@@ -39,7 +39,6 @@ import { porteeEnCases } from '../monde/combatGeometry';
 import { reculPerturbant, poserLeRecul } from '../combatPlacement';
 import { sceneMetresPerTile, type Scene } from '../monde/scene';
 import { actorIn } from '../monde/combatants';
-import { t } from '../../i18n';
 import type { FragmentDeTables } from '../tablesPosees';
 import { nomDe } from '../../engine/nom';
 
@@ -133,8 +132,8 @@ export function seuilsDeSauvegarde(
 }
 
 /**
- * CE QUE SAUVER FAIT À UNE TOUCHE — « le coup est ignoré, même s'il s'agit d'un critique » (LDB 85
- * l.98, LDB 85 l.278). ÉCRITURE UNIQUE lue par TOUS les sites qui jugent la touche : les modificateurs à la
+ * CE QUE SAUVER FAIT À UNE TOUCHE — « le coup est ignoré, même s'il s'agit d'un critique »
+ * (LDB 85 l.98, LDB 85 l.278). ÉCRITURE UNIQUE lue par TOUS les sites qui jugent la touche : les modificateurs à la
  * ré-entrée, les effets d'une attaque gratuite, la reprise d'un maillon de balayage. PURE.
  *
  * CE QUI EST IGNORÉ est ce que le livre nomme : les Dégâts, les Blessures, le Critique, les effets de
@@ -143,8 +142,8 @@ export function seuilsDeSauvegarde(
  *
  * CE QUI RESTE VRAI : la touche a bien EU LIEU (`hit`). Le livre lie le gain d'Avantage au Test, pas
  * aux Blessures — « Si vous remportez le Test, vous touchez votre adversaire et gagnez +1 Avantage »
- * (LDB 13 l.123), « Sur un succès, vous touchez votre adversaire et gagnez +1 Avantage » (LDB 13
- * l.125) : un coup sauvé garde donc son Avantage, son Engagement et sa ligne de journal.
+ * (LDB 13 l.123), « Sur un succès, vous touchez votre adversaire et gagnez +1 Avantage »
+ * (LDB 13 l.125) : un coup sauvé garde donc son Avantage, son Engagement et sa ligne de journal.
  */
 export function toucheSauvee(res: AttackResult): AttackResult {
   return { ...res, woundsLost: 0, damage: 0, autoKill: false, sansPrise: 'sauvegarde' };
@@ -159,7 +158,7 @@ export function organicProjectile(w: Weapon): boolean {
 // ── Registre ──────────────────────────────────────────────────────────────────────────────────────
 
 /** Contexte de l'application de la chaîne : la lecture de l'état, les protagonistes et le `res` COURANT ; les
- *  lignes d'un modifier vont dans `res.ajouts`. */
+ *  incidents d'un modifier vont dans `res.incidents`. */
 export interface HitModifierCtx {
   get: Get;
   attacker: Combatant;
@@ -294,7 +293,7 @@ export const TABLES = {
       toucher: ({ attacker, target, res }) => {
         if (!res.hit || !isMagicallyAsleep(target) || traitCapability(attacker.traits, 'wakelessBite')) return { res };
         return {
-          res: { ...res, autoKill: false, ajouts: [...(res.ajouts ?? []), t('cf.reveilDuDormeur', { name: nomDe(attacker), foe: nomDe(target) })] },
+          res: { ...res, autoKill: false, incidents: [...(res.incidents ?? []), { id: 'reveil' }] },
           ecrire: () => { const sortie: Applique = []; wakeSleeper(target, sortie); return sortie; },
         };
       },
@@ -330,7 +329,7 @@ export const TABLES = {
       toucher: ({ etat, attacker, target, weapon, attaque, res }) => {
         if (res.hit && attaque === 'distance' && weapon && organicProjectile(weapon)
           && wardedAgainst(etat.battle?.combatants ?? [], attacker, target, 'arrowWard', etat.scene)) {
-          return { res: { ...res, woundsLost: 0, damage: 0, sansPrise: 'bouclier-anti-fleches', touche: undefined, log: t('cf.bouclierAntiFlechesDesagrege', { name: nomDe(target) }) } };
+          return { res: { ...res, woundsLost: 0, damage: 0, sansPrise: 'bouclier-anti-fleches' } };
         }
         return { res };
       },
@@ -346,7 +345,7 @@ export const TABLES = {
         // LDB 13 l.159, LDB 43 l.107.
         const taken = woundsFromHit(weapon, priest, res.location ?? 'corps', raw - bonus(effectiveChar(priest, 'endurance')), 0, 1, attacker.size);
         return {
-          res: { ...res, woundsLost: 0, degatsTransferes: true, ajouts: [...(res.ajouts ?? []), t('cf.martyrEncaisse', { priest: nomDe(priest), name: nomDe(target), taken })] },
+          res: { ...res, woundsLost: 0, degatsTransferes: true, incidents: [...(res.incidents ?? []), { id: 'martyr', pretre: nomDe(priest), encaisses: taken }] },
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
@@ -371,8 +370,8 @@ export const TABLES = {
         const moved = recul?.moved ?? 0;
         return {
           res: {
-            ...res, woundsLost: 0, damage: 0, touche: undefined, // #1595 c.6221792068 Q2 : le Coup Critique demeure
-            log: t('cf.repoussement', { name: nomDe(attacker), foe: nomDe(target), meters, bloque: moved < wanted ? t('cf.repoussementBloque') : '' }),
+            ...res, woundsLost: 0, damage: 0, // #1595 c.6221792068 Q2 : le Coup Critique demeure
+            issue: { id: 'repoussement', attaquant: nomDe(attacker), cible: nomDe(target), metres: meters, bloque: moved < wanted },
           },
           ecrire: () => {
             const lignes = consommer();

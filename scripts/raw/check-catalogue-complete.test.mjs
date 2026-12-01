@@ -84,3 +84,23 @@ test('#604 stock réel (Disque RÉEL, tolérance zéro) : 0 violation sur les ch
   assert.deepEqual(violations, [], `stock mesuré : ${violations.length} violation(s) — attendu 0 (tolérance zéro, pas de baseline)`)
   assert.ok(catalogCh.size > 100, 'sanity check : le stock de chapitres catalogués doit rester substantiel')
 })
+
+// Plage `from`/`to` d'une entrée `enCatalogue` (seam `plages`, fixture) sur PDTC 76, chapitre réel du disque :
+// un sort encadré par une aventure. Le bloc ne porte que la plage, mesurée par la découpe de `build-catalogs`.
+const PLAGE_MOUCHARD = new Map([['PDTC 76', [{ from: 'NOUVEAU SORT : MOUCHARD', to: 'GROGNARD : OÙ EST PASSÉ KURT ?' }]]])
+
+test('scanIncompleteChapters : entrée à PLAGE → seules les sections ouvertes dans la plage sont dues', () => {
+  const blocks = new Map([['PDTC 76', ['mouchard', normalizeLoose(cleanTitle('NOUVEAU SORT : MOUCHARD'))]]])
+  assert.deepEqual(scanIncompleteChapters(new Set(['PDTC 76']), blocks, PLAGE_MOUCHARD), [])
+})
+
+test('scanIncompleteChapters : entrée à PLAGE dont la section de plage manque au bloc → détectée', () => {
+  const violations = scanIncompleteChapters(new Set(['PDTC 76']), new Map([['PDTC 76', ['mouchard']]]), PLAGE_MOUCHARD)
+  assert.deepEqual(violations.map((v) => v.title), ['NOUVEAU SORT : MOUCHARD'])
+})
+
+test('scanIncompleteChapters : une entrée SANS plage à côté d\'une plage → le chapitre est dû EN ENTIER', () => {
+  const plages = new Map([['PDTC 76', [...PLAGE_MOUCHARD.get('PDTC 76'), {}]]])
+  const blocks = new Map([['PDTC 76', [normalizeLoose(cleanTitle('NOUVEAU SORT : MOUCHARD'))]]])
+  assert.ok(scanIncompleteChapters(new Set(['PDTC 76']), blocks, plages).length > 0)
+})

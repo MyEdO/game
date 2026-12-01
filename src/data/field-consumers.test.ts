@@ -67,6 +67,91 @@ schema.safeParse(a);`,
     } finally { session.dispose(); }
   });
 
+  it('relie la collection du catalogue par sa clé et le symbole de sa porte', () => {
+    const sources = {
+      'src/data/schemas/catalogue/catalogue.ts': `export declare function collectionDuCatalogue(cle: 'cargoes', cat: unknown): { valeur: number }[];
+export declare function collectionDuCatalogue(cle: string, cat: unknown): { dynamique: number }[];`,
+      'src/homonyme.ts': 'export declare function collectionDuCatalogue(cle: string, cat: unknown): { homonyme: number }[];',
+      'src/lecteur.ts': `import { collectionDuCatalogue as lire } from './data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue } from './homonyme';
+declare const cat: unknown, cleDynamique: string;
+const cle = 'cargoes';
+lire(cle, cat);
+lire(cleDynamique, cat);
+let cleMutable: string = 'cargoes';
+cleMutable = 'books';
+lire(cleMutable, cat);
+function depuisParametre(cleParDefaut: string = 'cargoes') { return lire(cleParDefaut, cat); }
+collectionDuCatalogue(cle, cat);`,
+    };
+    const session = virtualProgram(sources);
+    try {
+      const schema = z.array(z.object({ valeur: z.number(), dynamique: z.number(), homonyme: z.number() }));
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'cargoes.json', schema }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['cargoes.json:[].dynamique', 'cargoes.json:[].homonyme']);
+    } finally { session.dispose(); }
+  });
+
+  it('relie la bibliothèque générée à l’import JSON qui alimente chaque propriété', () => {
+    const sources = {
+      'src/data/a.json': '{}',
+      'src/data/b.json': '{}',
+      'src/data/_racines-vivantes.generated.ts': `import a from './a.json';
+import b from './b.json';
+export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = { 'a.json': a, 'autre.json': b };`,
+      'src/data/homonyme.ts': `import a from './a.json';
+export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = { 'a.json': a };`,
+      'src/data/schemas/datasets.ts': 'export declare function datasetDe<D>(racine: object): D;',
+      'src/lecteur.ts': `import { BIBLIOTHEQUE as bibliotheque } from './data/_racines-vivantes.generated';
+import { BIBLIOTHEQUE } from './data/homonyme';
+import { datasetDe } from './data/schemas/datasets';
+declare const cle: string;
+let mutable: string = 'a.json';
+mutable = 'autre.json';
+datasetDe<{ direct: string }>(bibliotheque['a.json'] as object);
+datasetDe<{ redirige: string }>(bibliotheque['autre.json'] as object);
+datasetDe<{ homonyme: string }>(BIBLIOTHEQUE['a.json'] as object);
+datasetDe<{ dynamique: string }>(bibliotheque[cle] as object);
+datasetDe<{ mutable: string }>(bibliotheque[mutable] as object);`,
+    };
+    const session = virtualProgram(sources, { resolveJsonModule: true, allowSyntheticDefaultImports: true });
+    try {
+      const a = z.object({ direct: z.string(), redirige: z.string(), homonyme: z.string(), dynamique: z.string(), mutable: z.string() });
+      const b = z.object({ redirige: z.string() });
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'a.json', schema: a }, { file: 'b.json', schema: b }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['a.json:dynamique', 'a.json:homonyme', 'a.json:mutable', 'a.json:redirige']);
+    } finally { session.dispose(); }
+  });
+
+  it('relie les lectures d’un document du Catalogue déclaré au module généré', () => {
+    const sources = {
+      'src/data/schemas/_catalogue.generated.ts': `export interface Famille { match: { unit: boolean }; homonyme: string; union: string; index: string; dynamique: string; nu: string }
+export interface Catalogue { origine: 'canonique'; readonly 'merchantFamilies.json': readonly Famille[] }`,
+      'src/homonyme.ts': `import type { Famille } from './data/schemas/_catalogue.generated';
+export interface Catalogue { origine: 'autre'; readonly 'merchantFamilies.json': readonly Famille[] }`,
+      'src/lecteur.ts': `import type { Catalogue } from './data/schemas/_catalogue.generated';
+import type { Catalogue as Autre } from './homonyme';
+declare const cat: Catalogue, autre: Autre, melange: Catalogue | Autre;
+declare const dictionnaire: Record<string, Catalogue['merchantFamilies.json']>, cleInconnue: string;
+declare const mixIndex: Catalogue | typeof dictionnaire;
+const familles = cat['merchantFamilies.json'];
+familles.find(f => f.match.unit);
+autre['merchantFamilies.json'].find(f => f.homonyme);
+melange['merchantFamilies.json'].find(f => f.union);
+mixIndex['merchantFamilies.json'].map(f => f.index);
+const cle = 'merchantFamilies.json';
+cat[cle].find(f => f.dynamique);
+dictionnaire[cleInconnue].find(f => f.dynamique);
+dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
+    };
+    const session = virtualProgram(sources);
+    try {
+      const schema = z.array(z.object({ match: z.object({ unit: z.boolean() }), homonyme: z.string(), union: z.string(), index: z.string(), dynamique: z.string(), nu: z.string() }));
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'merchantFamilies.json', schema }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['merchantFamilies.json:[].dynamique', 'merchantFamilies.json:[].homonyme', 'merchantFamilies.json:[].index', 'merchantFamilies.json:[].nu', 'merchantFamilies.json:[].union']);
+    } finally { session.dispose(); }
+  });
+
   it('relie les clés finies d’une boucle sans créditer les clés hors de son domaine', () => {
     const sources = {
       'src/data/a.json': '{"lv":{"1":[{"valeur":1}],"2":[{"valeur":2}],"3":[{"valeur":3}]}}',
@@ -377,8 +462,8 @@ const RECOUVRES: readonly (readonly [string, string, string])[] = [
   ['EntityAppearance', 'armurePortee', 'src/noyau/apparence/combattant.ts @armureDeStatbloc'],
   ['CritEscalation', 'onRepeat', 'src/engine/critical.ts @repeat'],
   ['FlowTest', 'opposed', 'src/noyau/combat/triggeredTest.ts @opp'],
-  ['CountSpec', 'fixed', 'src/data/index.ts @count'],
-  ['CountSpec', 'roll', 'src/data/index.ts @count'],
+  ['CountSpec', 'fixed', 'src/data/schemas/catalogue/libelles.ts @count'],
+  ['CountSpec', 'roll', 'src/data/schemas/catalogue/libelles.ts @count'],
   ['TrappingRef', 'label', 'src/engine/possessionGrants.ts @commun'],
   ['FlowTest', 'argDifficulty', 'src/noyau/triggeredEffects.ts @visit'],
   ['TravelTableEntry', 'stageOutcome', 'src/noyau/travelPostes.ts @etapeRencontre'],
@@ -407,10 +492,9 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   MaterialEntry: [
     'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
   ],
-  PlanDEspece: ['corps', 'echelle', 'famille', 'omis'],
+  PlanDEspece: ['omis'],
   PsychologyData: ['stakeForm'],
   QualityData: ['aspect'],
-  SeaPerilsData: ['tourbillonSwim'],
   SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
   SkillData: ['specsOpen'],
@@ -422,7 +506,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
     'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
     'organicProjectile', 'perteSansEquipe', 'requiresMastery', 'service',
   ],
-  WeaponGroupData: ['combat', 'lancee', 'poudre', 'siege'],
+  WeaponGroupData: ['lancee', 'poudre', 'siege'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -442,12 +526,10 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
-  'PlanDEspece.echelle': 'lu par `jugerDeclaration` (`scripts/personnage-3d/base/declaration.mjs`), qui juge l’échelle d’art du porteur d’une base',
   'TrappingData.service': 'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
-  'WeaponGroupData.combat': 'lu par clé dynamique : discriminant de l’espace `weaponGroups.json?combat=…` (`grammaire/sourcesDeSpecs.ts`), filtré par `grammaire/cle-d-espace.ts`',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
-  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/index.ts`)',
+  'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };
 
 /** CLIQUET des champs du SCHÉMA ABSENTS du type TS de leur cible (divergence schéma↔type), hors clés

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { armesChoisissables, findCreatureById } from '../../data';
+import { armesChoisissables, findCreatureById, findTrappingById } from '../../data';
 import { attackModifiers, combatBaseValue } from '../../engine/combat';
 import { meleeReachRank, reachTiles } from '../../engine/engagement';
 import { loadoutSetActive, recomputeLoadout } from '../../engine/items';
@@ -105,7 +105,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur(id), 'arme-simple'), indice, ['inoffensive'], 'Courte');
   });
 
-  // MDG 16 l.362,364,405,407 ; LDB 73 l.19
+  // MDG 16 l.362/364/405/407 ; LDB 73 l.19
   it.each([
     ['jaego-roth', 6],
     ['long-drong-silver', 8],
@@ -130,7 +130,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(effectiveWeaponRange(arme, undefined, 0)).toBe(portee);
   });
 
-  // Guide de Frenchy, chap. 26, lignes 219, 221, 223, 253, 255, 257 ; LDB 62 l.25,88
+  // Guide de Frenchy, chap. 26, lignes 219, 221, 223, 253, 255, 257 ; LDB 62 l.25/88
   it.each([
     ['riverain', []],
     ['riverain-respecte', ['empaleuse']],
@@ -182,27 +182,27 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(reachTiles(arme, 2)).toBe(cases);
   });
 
-  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188,209)', () => {
+  it('les trois armes de Moritz ont une panoplie (MCLB 02 l.698 ; LDB 62 l.39-40 ; AA 08 l.188/209)', () => {
     const c = porteur('moritz-valgeir');
     verifierProfil(armeDuCatalogue(c, 'arme-simple'), 8, [], 'Moyenne');
     verifierProfil(armeDuCatalogue(c, 'marteau-a-bec-de-corbin'), 9, ['assommante'], 'Longue');
     verifierProfil(armeDuCatalogue(c, 'lance-de-cavalerie'), 10, ['empaleuse', 'percutante'], 'Très longue');
   });
 
-  it('Grosse chope : arme simple (ZI 04 l.46,48)', () => {
+  it('Grosse chope : arme simple (ZI 04 l.46/48)', () => {
     const arme = armeDuCatalogue(porteur('l-abominable-halagrundsor'), 'grosse-chope');
     verifierProfil(arme, 10, [], 'Moyenne');
     expect(arme.sizeFor).toBe('enorme');
   });
 
-  // ZI 01 l.153,167 ; ZI 05 l.122,138 ; VDM 13 l.24,26
+  // ZI 01 l.153/167 ; ZI 05 l.122/138 ; VDM 13 l.24/26
   it.each(armesSansDegatsDeCatalogue)('L’arme de profil %s garde l’Indice imprimé et son Allonge indéterminée', (id, trapping, indice) => {
     const arme = armeDuCatalogue(porteur(id), trapping);
     verifierProfil(arme, indice, []);
     expect(meleeReachRank(arme)).toBeNull();
   });
 
-  // ZI 04 l.46,48 ; ZI 05 l.122,138 ; VDM 13 l.24,26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651,757
+  // ZI 04 l.46/48 ; ZI 05 l.122/138 ; VDM 13 l.24/26 ; Guide de Frenchy, chap. 51, lignes 272, 350 ; ADE II 02 l.651/753
   it.each([
     ['troll-des-rivieres', 'merlin-grossier'],
     ['sorciere-troll-des-rivieres', 'baton-en-bois-mort'],
@@ -215,12 +215,12 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(modDeTaille(c, armeDuCatalogue(c, trapping))).toBeUndefined();
   });
 
-  it('une dague de taille ordinaire inflige encore le malus à un grand porteur (ADE II 02 l.757)', () => {
+  it('une dague de taille ordinaire inflige encore le malus à un grand porteur (ADE II 02 l.753)', () => {
     const c = spawnEnemy({ ref: 'troll-des-rivieres' }, 'troll-dague', undefined, { inventaire: { dague: true } });
     expect(modDeTaille(c, armeDuCatalogue(c, 'dague'))).toBe(-20);
   });
 
-  // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39,127
+  // ZI 02 l.163 ; ZI 04 l.174-176 ; LDB 62 l.39/127
   it.each([
     ['gobelin-de-la-nuit', 7],
     ['chef-de-meute-du-clan-moulder', 8],
@@ -238,13 +238,13 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     verifierProfil(armeDuCatalogue(porteur('gobelin-de-la-nuit'), 'arme-simple'), 7, [], 'Moyenne');
   });
 
-  // The Horned Rat Companion 04 l.40,43,73-77 ; Guide de Frenchy, chap. 57, lignes 42, 53, 92, 122, 193, 229, 307, 343
+  // LRCC 21 l.95, l.109 ; Guide de Frenchy, chap. 57, lignes 42, 53, 92, 122, 193, 229, 307, 343
   it.each([
     ['coureur-nocturne', 50],
     ['coureur-d-egouts', 80],
     ['assassin', 100],
     ['maitre-assassin', 120],
-  ] as const)('Griffes de Poing : %s', (id, bagarre) => {
+  ] as const)('Griffes de rat : %s', (id, bagarre) => {
     const c = porteur(id);
     const arme = armeDuCatalogue(c, 'griffes-de-poing');
     verifierProfil(arme, 6, ['defensive', 'rapide'], 'Très courte');
@@ -253,7 +253,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(rapideParryMod(arme, armeDuCatalogue(porteur('skaven'), 'arme-simple'))).toBe(-10);
   });
 
-  it('la possession des Griffes de Poing ajoute +10 aux Tests d’Escalade (The Horned Rat Companion 04 l.43)', () => {
+  it('la possession des Griffes de rat ajoute +10 aux Tests d’Escalade (LRCC 21 l.109)', () => {
     const sans = porteur('coureur-nocturne');
     const avec = spawnEnemy({ ref: 'coureur-nocturne' }, 'porteur-griffes', undefined, {
       inventaire: { 'griffes-de-poing': true },
@@ -263,7 +263,7 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     expect(testValue(avec, escalade) - testValue(sans, escalade)).toBe(10);
   });
 
-  it('le joker exclut les armes sans Dégâts de catalogue et réserve les Griffes au clan Eshin (The Horned Rat Companion 04 l.40,77)', () => {
+  it('le joker exclut les armes sans Dégâts de catalogue et réserve les Griffes de rat au clan Eshin (LRCC 21 l.95)', () => {
     const armes = armesChoisissables();
     expect(armes.find(({ id }) => id === 'griffes-de-poing')).toMatchObject({ reserveeA: 'clan-eshin' });
     expect(armesSansDegatsDeCatalogue.some(([, id]) => armes.some((arme) => arme.id === id))).toBe(false);
@@ -273,6 +273,15 @@ describe('Armes de catalogue des statblocs (#4382)', () => {
     const skaven = porteurDuProfil(findCreatureById('skaven')!);
     expect(valeursDeLEmplacement(joker, eshin)).toContain('griffes-de-poing');
     expect(valeursDeLEmplacement(joker, skaven)).not.toContain('griffes-de-poing');
+  });
+
+  it('l’Étoile de jet à malepierre et le Fumigène sont réservés au clan Eshin (LRCC 21 l.258, l.259)', () => {
+    const [joker] = emplacementsDeDotation([{ wildcard: 'arme' }]);
+    const eshin = porteurDuProfil(findCreatureById('coureur-nocturne')!);
+    const skaven = porteurDuProfil(findCreatureById('skaven')!);
+    expect(valeursDeLEmplacement(joker, eshin)).toContain('etoile-de-malepierre');
+    expect(valeursDeLEmplacement(joker, skaven)).not.toContain('etoile-de-malepierre');
+    expect(findTrappingById('bombe-fumigene')!.reserveeA).toEqual({ id: 'clan-eshin' });
   });
 
   it('Griffes & Crocs restent une attaque naturelle qui coexiste avec l’arme tenue', () => {

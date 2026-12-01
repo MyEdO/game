@@ -58,8 +58,8 @@ function tradeMap(): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
-      { id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'marche-a' }, taille: 4, market: { richesse: 4, produits: ['commerce-terre', 'vin-eau-de-vie'] } },
-      { id: 'B', label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'marche-b' }, taille: 4, market: { richesse: 4, produits: ['commerce-terre', 'vin-eau-de-vie'] } },
+      { id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'marche-a' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
+      { id: 'B', label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
     ],
     routes: [],
   };

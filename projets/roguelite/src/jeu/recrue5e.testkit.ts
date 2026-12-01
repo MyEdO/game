@@ -4,39 +4,44 @@
  * (`heros4e`) et le jeu de leurs achats en Partie.
  */
 import { expect } from 'vitest';
-import { ameliorer, nouvellePartie, recrue, PROFILS, type Etat, type Heros } from './index';
+import { ameliorer, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
 import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
-import { createHero } from '../../../../src/engine/character';
-import { byId, creerPartie, etatInitialDuJeu, fabriqueLocale, ruleOverrides, type Combatant, type Intention } from '../../../../src/noyau';
-import { poserLaBourse } from './bourse.testkit';
+import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
+import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
+import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */
-export function recrue5e(xp: number): { e: Etat; h: Heros } {
+export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   const e = nouvellePartie(7);
-  poserLaBourse(e, 10_000); e.trophees = 10;
+  poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === 'soldat')!);
   h.c.xp = xp;
   expect(h.c.progression).toBe('5e');
-  e.roster.push(h);
   return { e, h };
 }
 
-/** Un héros 4e de la carrière `carriere` créé par le moteur (`createHero`) à la graine `graine`, son Talent et ses Sorts
- *  mineurs d'identité, sans Augmentation de création, `xp` PX à dépenser. */
-export function heros4e(carriere: string, graine: number, xp: number): Heros {
+function optionsDuHeros4e(carriere: string, graine: number) {
   const p = PROFILS.find((x) => x.id === carriere)!;
-  const c = createHero({
+  return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: p.identite.talent,
     ...(p.identite.sortsMineurs ? { pettySpells: [...p.identite.sortsMineurs] } : {}),
-  });
-  return { c: { ...c, xp }, carriere, espece: 'humains-reiklander', expeditions: 0, victoires: 0 };
+  };
+}
+
+type CreerHeros4e = (options: ReturnType<typeof optionsDuHeros4e>) => Combatant;
+
+/** Un héros 4e de la carrière `carriere` créé par le moteur (`createHero`) à la graine `graine`, son Talent et ses Sorts
+ *  mineurs d'identité, sans Augmentation de création, `xp` PX à dépenser. */
+export function heros4e(carriere: string, graine: number, xp: number, createHero: CreerHeros4e): Heros {
+  const c = createHero(optionsDuHeros4e(carriere, graine));
+  return { c: { ...c, xp }, expeditions: 0, victoires: 0 };
 }
 
 /** VDM 05 l.84. */
-export function alchimiste4eAvecMetiers(pointsDesMetiers: number): Heros {
-  const h = heros4e('alchimiste', 3, 10_000);
+export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: CreerHeros4e): Heros {
+  const h = heros4e('alchimiste', 3, 10_000, createHero);
   const c = h.c;
   c.careerLevel = 2;
   c.careerSlotChoices = {};
@@ -57,9 +62,7 @@ type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: s
 
 /** Joue chaque achat dans une partie et mesure le débit par étape. */
 export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[]) {
-  const partie = creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, reglesMaison: ruleOverrides(), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
-  });
+  const partie = ouvrirLeBancDesAchats(c);
   const couts: number[] = [];
   const heros = () => partie.etat().party[0];
   try {

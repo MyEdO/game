@@ -258,7 +258,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     },
     {
       cas: 'qui devient un marqueur sans prix',
-      modifier: ({ price: _prix, ...cargaison }: CargoEntry) => ({ ...cargaison, echangeable: false }),
+      modifier: ({ price: _prix, aliment: _aliment, ...cargaison }: CargoEntry) => ({ ...cargaison, echangeable: false }),
       message: 'ne porte aucun prix',
     },
   ];

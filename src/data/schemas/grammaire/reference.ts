@@ -7,6 +7,7 @@ import { libelleDeValeur, metaDesChamps, nommerChamps, nommerNoeud } from './met
  */
 import { z } from 'zod';
 import {
+  avecApparenceDObjetDonne,
   caracteristiqueChiffreeSchema,
   countSpecSchema,
   monnaieSchema,
@@ -43,11 +44,13 @@ import {
   refOuSpec,
   refs,
   refTypee,
+  specDe,
   type LecturesDuRaffinement,
   type RefusDeSpec,
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
@@ -76,6 +79,9 @@ export function refusDArgDeTrait(id: string, arg: string, lireForme: (id: string
 const CAPACITES_DE_TRAIT = { plage: 'indice', parLocalisation: 'parLocalisation', matiere: 'parLocalisation', confere: 'attaque', difficulte: 'difficulte' } as const;
 type CapaciteDuTrait = keyof typeof CAPACITES_DE_TRAIT;
 const CHAMPS_A_CAPACITE = Object.keys(CAPACITES_DE_TRAIT) as CapaciteDuTrait[];
+
+/** LDB 09 l.200-202 ; CRB 020 l.61-65 */
+export const specialisationDeDressageSchema = specDe('skill', 'dressage');
 
 export const lireLaCapaciteDuTrait = (lire: LecturesDuRaffinement, champ: CapaciteDuTrait) =>
   lire.catalogue('trait').porteLeMarqueur(CAPACITES_DE_TRAIT[champ]);
@@ -162,7 +168,7 @@ const refIndicee = <T extends 'quality' | 'navalTrait'>(type: T) => ref(type, { 
 export const qualityRefSchema = refIndicee('quality');
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   retire: refs('quality', { min: 1 }).optional(),
@@ -182,7 +188,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
 });
 
 /** Les libellés des champs du Trait posé. */
-const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
+const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
@@ -200,9 +206,10 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       const refus = t[champ] === undefined ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
+    const source = t.profilDArme === undefined && t.shape === undefined ? undefined : entreeDe('traits', t.id, cat())?.specsSource;
+    const armant = source === 'weaponsMelee' || source === 'weaponsRanged';
     if (t.profilDArme !== undefined) {
-      const source = entreeDe('traits', t.id, cat())?.specsSource;
-      if (source !== 'weaponsMelee' && source !== 'weaponsRanged')
+      if (!armant)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)
@@ -210,6 +217,13 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
         if (t.profilDArme.groupesDeManiement !== undefined)
           ctx.addIssue({ code: 'custom', path: ['profilDArme', 'groupesDeManiement'], message: 'Les Groupes de maniement alternatifs se posent sur un profil de mêlée.' });
       }
+    }
+    if (t.shape !== undefined) {
+      const refus = !armant ? 'Ce Trait ne définit pas d’arme.'
+        : t.natural ? 'Une attaque naturelle ne porte pas de forme.'
+        : t.arg !== undefined && specialisations.specAuCatalogue(t.id, t.arg) ? `« ${t.arg} » est un objet du catalogue : sa forme est la sienne.`
+        : null;
+      if (refus) ctx.addIssue({ code: 'custom', path: ['shape'], message: `Trait « ${t.id} » : ${refus}` });
     }
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
@@ -239,6 +253,8 @@ const champsDuTraitPose = {
    *  si la def la déclare. */
   difficulte: difficultySchema.optional(),
   profilDArme: ajustementsDArmeSchema.optional(),
+  /** Forme racine de l'arme générique du Trait d'arme, lue au dessin par `armeDuTrait`. #5409 */
+  shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
   natural: z.boolean().optional(),
   hidden: z.boolean().optional(),
   /** PROVENANCE de la valeur posée, quand elle ne vient pas du passage de l'entrée qui la porte : la
@@ -290,8 +306,8 @@ export const optionalSwapSchema = nommerNoeud(nommerChamps(z.strictObject({
   wounds: z.number().optional(),
 }), { note: { label: "note" }, label: { label: "libellé" }, remove: { label: "retirer" }, grant: { label: "ajouts" }, size: { label: "Taille" }, wounds: { label: "Blessures" } }), { label: 'remplacement de Traits' });
 
-/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`, EDOC 11
- *  l.648), dont `validateScene` juge l'existence. #3045 */
+/** Le Trait posé du statbloc d'une SCÈNE : la Cible d'un Trait psy y est aussi un individu (`@id`,
+ *  EDOC 11 l.648), dont `validateScene` juge l'existence. #3045 */
 export const traitPoseDeSceneSchema = poseDeTrait('scene');
 
 /** `TalentRef` (`src/data/index.ts`) — référence au catalogue (`idDe`) + niveau facultatif (« Maîtrise du combat 2 »).
@@ -397,15 +413,26 @@ export const weaponSchema = nommerChamps(z.strictObject({
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
 export type Somme = z.infer<typeof sommeSchema>;
 
+const idDObjetDeCatalogue = idDe('trapping');
+
 /** Objet du catalogue doté tel quel, sans emplacement : sa `spec` est la précision de la dotation, pas une
  *  Spécialisation. Membre d'un lot (`lotDeDotationSchema`). */
-export const objetDeCatalogueSchema = nommerNoeud(nommerChamps(z.strictObject({
-  id: idDe('trapping'),
+const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.strictObject({
+  id: idDObjetDeCatalogue,
   spec: z.string().optional(),
   count: countSpecSchema.optional(),
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   valeur: sommeSchema.optional(),
-}), { id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' } }), { label: 'objet du catalogue' });
+}), 'dotationDObjet', 'objet', { id: idDObjetDeCatalogue }), {
+  id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' },
+}), { label: 'objet du catalogue' });
+
+const avecApparenceDeDotation = <N extends z.ZodType<{ apparence?: { id: string } }>>(noeud: N): N =>
+  avecApparenceDObjetDonne(noeud, (valeur) => valeur);
+
+export const objetDeCatalogueSchema = nommerNoeud(nommerChamps(avecApparenceDeDotation(
+  objetDeCatalogueSansApparence.extend({ apparence: ref('apparence').optional() }),
+), { ...metaDesChamps(objetDeCatalogueSansApparence, { exigees: true }), apparence: { label: 'apparence' } }), { label: 'objet du catalogue' });
 
 /** HCVM p.265 ; LDB 84 l.7 ; #4053. */
 export const armureDecriteParLeTraitSchema = nommerNoeud(ref('trapping', {
@@ -419,12 +446,20 @@ export type ClasseDeQualite = z.infer<typeof classeDeQualiteSchema>;
 
 /** Dotation d'un objet du catalogue : l'objet, et son emplacement « Atouts au choix » (`qualityChoice`), sa classe de
  *  qualité. LDB 60 */
-const dotationDObjet = (id = objetDeCatalogueSchema.shape.id) => marquerProduit(nommerNoeud(nommerChamps(z.strictObject({
-  ...objetDeCatalogueSchema.shape,
-  id,
-  qualityChoice: classeDeQualiteSchema.optional(),
-}), { ...metaDesChamps(objetDeCatalogueSchema, { exigees: true }), qualityChoice: { label: 'qualité au choix' } }), { label: 'objet du catalogue' }), 'dotationDObjet', 'objet', { id });
-export const dotationDeCatalogueSchema = dotationDObjet();
+const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(objet: z.ZodObject<S>, id = objet.shape.id) =>
+  marquerProduit(z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional() }), 'dotationDObjet', 'objet', { id });
+
+function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
+  objet: z.ZodObject<S>,
+  id = objet.shape.id,
+  controler?: (forme: ReturnType<typeof formeDObjetDote<S>>) => ReturnType<typeof formeDObjetDote<S>>,
+) {
+  const forme = formeDObjetDote(objet, id);
+  return nommerNoeud(nommerChamps(controler?.(forme) ?? forme, {
+    ...metaDesChamps(objet, { exigees: true }), qualityChoice: { label: 'qualité au choix' },
+  }), { label: 'objet du catalogue' });
+}
+export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
 
 /** Dotation d'une MENTION : un bien imprimé que la fiche porte sous sa nature, sans mécanique. #4053 */
 export const dotationDeMentionSchema = nommerNoeud(nommerChamps(z.strictObject({
@@ -450,14 +485,15 @@ export const dotationDePossessionSchema = nommerNoeud(refTypee(typeDeDotationDeP
 }), { label: 'possession' });
 export type DotationDePossession = z.infer<typeof dotationDePossessionSchema>;
 export type ObjetDeCatalogue = z.infer<typeof objetDeCatalogueSchema>;
-type FormeSansTexte =
-  | (ObjetDeCatalogue & { qualityChoice?: ClasseDeQualite })
+type ObjetDeCreature = z.infer<typeof objetDeCatalogueSansApparence>;
+type FormeSansTexte<O = ObjetDeCatalogue> =
+  | (O & { qualityChoice?: ClasseDeQualite })
   | DotationDePossession
   | Somme;
-type LotDeDotation = { lot: (ObjetDeCatalogue | DotationDePossession)[] };
+type LotDeDotation = { lot: (ObjetDeCreature | DotationDePossession)[] };
 type DotationSansTexte = FormeSansTexte | Parmi<1, FormeSansTexte>;
 type DotationDeTexte = z.infer<typeof dotationDeTexteSchema>;
-type FormeDeDotation = FormeSansTexte | JokerDeDotation | DotationDeTexte | DotationDeMention;
+type FormeDeDotation<O = ObjetDeCatalogue> = FormeSansTexte<O> | JokerDeDotation | DotationDeTexte | DotationDeMention;
 
 /** Une arme au choix, de tout le catalogue ou du seul Groupe d'armes `groupe` ; `qualityChoice`, l'emplacement de son
  *  Atout au choix. LDB 62 ; LDB 60 */
@@ -470,7 +506,7 @@ type JokerDeDotation = z.infer<typeof jokerDeDotationSchema>;
 
 /** Plusieurs objets ou possessions dotés ENSEMBLE, option d'un « 1 parmi » : ni emplacement, ni somme, ni mention, ni texte. */
 const lotDeDotationSchema = nommerNoeud(nommerChamps(z.strictObject({
-  lot: listeSansCle(z.array(z.union([objetDeCatalogueSchema, dotationDePossessionSchema], { error: messageDeFormes })).min(2)),
+  lot: listeSansCle(z.array(z.union([objetDeCatalogueSansApparence, dotationDePossessionSchema], { error: messageDeFormes })).min(2)),
 }), { lot: { label: 'lot' } }), { label: 'lot' });
 
 /** Les formes d'une dotation et son « 1 parmi ». HCVM p.265 ; #4210. */
@@ -491,19 +527,18 @@ export type TrappingRef = FormeDeDotation | Parmi<1, FormeDeDotation | LotDeDota
 const autresFormesDesPossessions = [
   dotationDeTexteSchema, dotationDeMentionSchema, dotationDePossessionSchema, sommeSchema, jokerDeDotationSchema,
 ];
-const formesDesPossessions: readonly z.ZodType<FormeDeDotation>[] = [dotationDeCatalogueSchema, ...autresFormesDesPossessions];
-
 /** Dotation de `careerLevels.json`. */
 export const trappingRefSchema: z.ZodType<TrappingRef> = formesDeDotation<FormeDeDotation, LotDeDotation>(
-  formesDesPossessions, [lotDeDotationSchema],
+  [dotationDeCatalogueSchema, ...autresFormesDesPossessions], [lotDeDotationSchema],
 );
 
-const dotationDirecteDeCreature = dotationDObjet(idDe('trapping', undefined, { portee: OBJETS_DU_PROJET }));
+const dotationDObjetDeCreature = dotationDObjet(objetDeCatalogueSansApparence);
+const dotationDirecteDeCreature = dotationDObjet(objetDeCatalogueSansApparence, idDe('trapping', undefined, { portee: OBJETS_DU_PROJET }));
 
 /** HCVM p.265 ; LDB 84 l.7 ; #4210. */
-export const possessionDeCreatureSchema = formesDeDotation<FormeDeDotation, LotDeDotation, z.infer<typeof armureDecriteParLeTraitSchema>>(
+export const possessionDeCreatureSchema = formesDeDotation<FormeDeDotation<ObjetDeCreature>, LotDeDotation, z.infer<typeof armureDecriteParLeTraitSchema>>(
   [dotationDirecteDeCreature, ...autresFormesDesPossessions],
-  [lotDeDotationSchema], [armureDecriteParLeTraitSchema], formesDesPossessions,
+  [lotDeDotationSchema], [armureDecriteParLeTraitSchema], [dotationDObjetDeCreature, ...autresFormesDesPossessions],
 ).meta({
   retientBrancheDeLUnion: (branche: unknown, valeur: unknown) => {
     if (!estObjet(valeur)) return true;

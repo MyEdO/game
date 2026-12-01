@@ -4,12 +4,13 @@
  *
  * Le CATALOGUE (libellé, aide, groupe, forme du contrôle, défaut, bornes, action attachée) vit en
  * DONNÉE : `src/data/reglesOptionnelles.json` (schéma `src/data/schemas/defs/reglesOptionnelles.ts`,
- * éditable au Compendium). Ce module ne garde que les TYPES et la lecture : `rule(id)` = surcharge
- * runtime ⊕ défaut de la donnée. Le panneau in-game (`hote/reglesMaison`) écrit la
- * surcharge par `setRule` et la PERSISTE ; il se RÉ-GÉNÈRE depuis le registre (un contrôle par entrée
- * selon `kind`), donc ajouter une règle = ajouter une entrée au JSON, et elle apparaît
- * automatiquement en jeu. Module FEUILLE pur : aucune dépendance store/UI (la persistance vit dans
- * hote/, pas ici — le moteur reste pur).
+ * éditable au Compendium). Ce module garde les TYPES et la lecture : `rule(id)` = surcharge posée hors partie (tests,
+ * démarrage d'un projet) ⊕ règle du catalogue de la partie branchée ⊕ défaut de la donnée. Les règles d'une partie vivent dans son catalogue, que l'hôte
+ * compose et remet (`EntreesDeLaPartie.catalogue`, `Partie.recomposer`) ; le propriétaire du jeu branche ici le lecteur
+ * de ce catalogue (`brancherLeCatalogue`) et signale ses règles (`signalerLesRegles`), fossile 4 de
+ * `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1. Hors partie, les règles sont les surcharges posées hors partie
+ * (`setRule`, `resetRule`, `surchargerUneSaisie`, lues par `surchargesHorsPartie`), que posent les tests et le démarrage
+ * d'un projet qui calcule hors partie. Module FEUILLE pur : aucune dépendance store/UI.
  *
  * Réf. : la citation de chaque règle est portée par son champ `ref` (livre + chapitre, et la ligne
  * quand le passage en porte une) ; les formes réelles sont mesurées au schéma de la donnée.
@@ -20,6 +21,7 @@ import type * as reglesOptionnellesDef from '../data/schemas/defs/reglesOptionne
 import { valeurConforme } from '../data/schemas/grammaire/formeDeControle';
 import { bumperLesRegles, indexParId } from '../data/versionDataset';
 import type { IdsParEspace, ValeurDeRegle } from '../data/schemas/_ids.generated';
+import { regle as regleDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t } from '../i18n';
 
 /** Id d'une règle optionnelle : l'espace `reglesOptionnelles.json` de `IdsParEspace` — un id retiré du dataset ne compile plus. */
@@ -46,6 +48,29 @@ export const OPTIONAL_RULES = datasetDe<typeof reglesOptionnellesDef>(reglesOpti
 
 const regleParId = indexParId('reglesOptionnelles', OPTIONAL_RULES);
 const overrides = new Map<string, RuleValue>();
+/** Le lecteur du catalogue de la partie branchée, `null` hors partie. */
+let lireLeCatalogue: (() => Catalogue) | null = null;
+/** Les dernières règles signalées (`signalerLesRegles`), `null` après une écriture des surcharges (`surchargesChangees`). */
+let reglesSignalees: Readonly<Record<string, unknown>> | null = {};
+
+/** Branche le lecteur `lire` du catalogue de la partie branchée, ou le retire (`null`) : écrit par le seul propriétaire
+ *  du jeu (`noyau/proprietaireDuJeu.ts`). */
+export function brancherLeCatalogue(lire: (() => Catalogue) | null): void {
+  lireLeCatalogue = lire;
+}
+
+/** Le catalogue de la partie branchée, `null` hors partie. */
+export function catalogueBranche(): Catalogue | null {
+  return lireLeCatalogue?.() ?? null;
+}
+
+/** Signale les règles `regles` du catalogue branché : les mémos clés sur les règles se recalculent (`bumperLesRegles`)
+ *  si elles diffèrent des dernières signalées. */
+export function signalerLesRegles(regles: Readonly<Record<string, unknown>>): void {
+  if (reglesSignalees && memesRegles(regles, reglesSignalees)) return;
+  reglesSignalees = regles;
+  bumperLesRegles();
+}
 
 /** Définition d'une règle (métadonnée pour l'auto-rendu du panneau). */
 export function ruleDef(id: string): OptionalRule | undefined {
@@ -59,21 +84,24 @@ function regleExigee(id: string): OptionalRule {
   return regle;
 }
 
-/** Valeur EFFECTIVE d'une règle, au type de SA règle (`ValeurDeRegle`) : surcharge runtime si présente, sinon défaut.
- *  Toute surcharge passe `valeurConforme` (`setRule`, `loadRuleOverrides`), tout défaut le schéma de la donnée. */
+/** Valeur EFFECTIVE d'une règle, au type de SA règle (`ValeurDeRegle`) : surcharge posée hors partie (tests, démarrage
+ *  d'un projet) si présente, sinon sa valeur sous le catalogue branché (`regle`), sinon son défaut. Toute surcharge passe
+ *  `valeurConforme` (`setRule`), tout défaut le schéma de la donnée. */
 export function rule<I extends RegleOptionnelleId>(id: I): ValeurDeRegle[I];
 export function rule(id: RegleOptionnelleId): RuleValue {
   const regle = regleExigee(id);
-  return overrides.has(id) ? overrides.get(id)! : regle.default;
+  if (overrides.has(id)) return overrides.get(id)!;
+  const cat = catalogueBranche();
+  return cat ? regleDuCatalogue(id, cat) : regle.default;
 }
 
-/** Surcharge runtime écrite par le CODE, au type de SA règle (`ValeurDeRegle`). */
+/** Surcharge posée hors partie, au type de SA règle (`ValeurDeRegle`). */
 export function setRule<I extends RegleOptionnelleId>(id: I, value: ValeurDeRegle[I]): void {
   surcharger(id, value);
 }
 
-/** Surcharge runtime d'une valeur SAISIE hors du code (panneau in-game, harnais de recette), que seul le runtime
- *  juge contre sa règle. */
+/** Surcharge d'une valeur SAISIE hors du code, posée hors partie (démarrage d'un projet, test), que seul le runtime juge
+ *  contre sa règle. */
 export function surchargerUneSaisie(id: RegleOptionnelleId, value: RuleValue): void {
   surcharger(id, value);
 }
@@ -84,38 +112,43 @@ function surcharger(id: RegleOptionnelleId, value: RuleValue): void {
   const refus = refusDeSurcharge(id, value);
   if (refus) throw new Error(refus);
   overrides.set(id, value);
+  surchargesChangees();
+}
+
+/** Retire la surcharge de la règle `id`. */
+export function resetRule(id: RegleOptionnelleId): void {
+  regleExigee(id);
+  if (overrides.delete(id)) surchargesChangees();
+}
+
+/** Les surcharges posées hors partie, en instantané. */
+export function surchargesHorsPartie(): Readonly<Record<string, RuleValue>> {
+  return Object.fromEntries(overrides);
+}
+
+/** Retire toutes les surcharges. */
+export function effacerLesSurcharges(): void {
+  if (!overrides.size) return;
+  overrides.clear();
+  surchargesChangees();
+}
+
+/** Les mémos clés sur les règles se recalculent, et le prochain signal aussi : ils ont lu les surcharges écrites. */
+function surchargesChangees(): void {
+  reglesSignalees = null;
   bumperLesRegles();
 }
 
-/** Retire la surcharge → retour au défaut. */
-export function resetRule(id: RegleOptionnelleId): void {
-  regleExigee(id);
-  if (overrides.delete(id)) bumperLesRegles();
-}
-
-/** Un jeu de règles typé par id du registre, chaque valeur au type de SA règle (scénario, lancement). */
+/** Un jeu de règles typé par id du registre, chaque valeur au type de SA règle (scénario, entrées d'une partie). */
 export type JeuDeRegles = { readonly [I in RegleOptionnelleId]?: ValeurDeRegle[I] };
-
-/** Les ids d'un jeu de règles. */
-export const idsDuJeu = (regles: JeuDeRegles): RegleOptionnelleId[] => Object.keys(regles) as RegleOptionnelleId[];
-
-/** Pose chaque règle d'un jeu de règles (`setRule`). */
-export function poserLesRegles(regles: JeuDeRegles): void {
-  for (const id of idsDuJeu(regles)) setRule(id, regles[id]!);
-}
 
 /** Deux jeux de règles maison portent-ils les mêmes valeurs ? */
 export const memesRegles = (a: Readonly<Record<string, unknown>>, b: Readonly<Record<string, unknown>>): boolean =>
   Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([id, v]) => b[id] === v);
 
-/** Snapshot des surcharges (pour persistance). */
-export function ruleOverrides(): Record<string, RuleValue> {
-  return Object.fromEntries(overrides);
-}
-
 /** Pourquoi la surcharge `v` de la règle `id` ne se pose pas — un id hors du registre, ou une valeur non conforme à
- *  sa règle (`valeurConforme`) —, `undefined` si elle se pose. SEUL juge d'une surcharge : écriture (`setRule`),
- *  chargement (`loadRuleOverrides`) et documents persistés (`refusDesSurcharges`). */
+ *  sa règle (`valeurConforme`) —, `undefined` si elle se pose. SEUL juge d'une surcharge : écriture (`setRule`) et
+ *  documents persistés (`refusDesSurcharges`). */
 function refusDeSurcharge(id: string, v: unknown): string | undefined {
   const regle = regleParId(id);
   if (!regle) return t('houseRules.refus.inconnue', { id });
@@ -135,15 +168,4 @@ export function refusDesSurcharges(o: Readonly<Record<string, unknown>>): RefusD
     const raison = refusDeSurcharge(id, v);
     return raison ? [{ id, raison }] : [];
   });
-}
-
-/** Remplace les surcharges (depuis la persistance). Un jeu que `refusDesSurcharges` refuse LÈVE, sans rien
- *  remplacer : l'appelant élague d'abord (`noyau/persistance/elagage`) (#1463 LD.1). */
-export function loadRuleOverrides(o: Readonly<Record<string, unknown>>): void {
-  const refus = refusDesSurcharges(o);
-  if (refus.length) throw new Error(refus.map((r) => r.raison).join(' ; '));
-  if (memesRegles(o, ruleOverrides())) return;
-  overrides.clear();
-  for (const [id, valeur] of Object.entries(o)) overrides.set(id, valeur as RuleValue);
-  bumperLesRegles();
 }

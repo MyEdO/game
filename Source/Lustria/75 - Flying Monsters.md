@@ -1,4 +1,4 @@
-*Pages PDF 176-177*
+*Pages PDF 176*
 
 # <span id="page-175-0" data-folio="176"></span>**FLYING MONSTERS**
 

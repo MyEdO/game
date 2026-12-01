@@ -8,6 +8,8 @@
  * tout hôte qui montre la partie.
  */
 import type { Jeu } from './etat';
+import { gestesDeLaDestinee, type GestesDeLaDestinee } from './partyFlow';
+import { rangeesNommees } from '../data/effectTables';
 import { porteurParId } from './monde/combatants';
 import { nomDIndividu, pnjDeSceneHorsRencontre } from './monde/sceneNpc';
 import { nomDe } from '../engine/nom';
@@ -17,7 +19,7 @@ import {
   nomObserve,
 } from './visionDuGroupe';
 import type { NomDIndividu } from '../engine/psych/ciblage';
-import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type HitLocation } from '../engine/types';
+import { CHAR_KEYS, CHAR_LABELS, LOCALISATIONS_DE_COUP, locationLabel, type CharKey, type Combatant, type Destinee, type HitLocation } from '../engine/types';
 import { effectiveArmourAt, effectiveChar, forceDuPorteur } from '../engine/characteristics';
 import { effectiveMovement } from '../engine/encumbrance';
 import { isVehicle } from '../engine/coque';
@@ -99,8 +101,13 @@ export interface PossessionDeLaFiche extends Renvoyable {
  *  nombre. */
 export interface MentionsDeLaFiche { nature: NatureDeMention; titre: string; mentions: { libelle: string; nombre: number }[] }
 
+interface DestineeDeLaFiche extends GestesDeLaDestinee {
+  prediction: { nature: Destinee['nature']; texte: string | null; ligne: Renvoyable | null } | null;
+}
+
 /** La fiche d'un porteur. */
 export interface FicheDuPorteur {
+  destinee?: DestineeDeLaFiche;
   id: string;
   nom: PlayerText;
   espece: Renvoyable | null;
@@ -179,10 +186,32 @@ function porteurDeLaFiche(s: Jeu, id: string): Combatant | undefined {
   return entite && entiteConnue(s, entite) ? pnjDeSceneHorsRencontre(s, id) : undefined;
 }
 
+function predictionDeLaFiche(destinee: Destinee): NonNullable<DestineeDeLaFiche['prediction']> {
+  const { nature } = destinee;
+  if (nature !== 'table') return { nature, texte: destinee.texte, ligne: null };
+  const rangee = rangeesNommees().find((r) => r.rangee.id === destinee.rangee)?.rangee;
+  return {
+    nature,
+    texte: rangee?.desc ?? null,
+    ligne: rangee ? renvoyable('effectTableRows', rangee.id, rangee.label ?? rangee.id) : null,
+  };
+}
+
 /** La fiche du porteur `id`, `null` sans porteur ou pour une coque (`ficheDuCombattant`). PUR. */
 export function ficheDuPorteur(s: Jeu, id: string): FicheDuPorteur | null {
   const c = porteurDeLaFiche(s, id);
-  return c ? ficheDuCombattant(c, nomDIndividu(s)) : null;
+  const fiche = c && ficheDuCombattant(c, nomDIndividu(s));
+  if (!c || !fiche) return null;
+  const gestes = gestesDeLaDestinee(s, id);
+  if (!c.destinee && !gestes) return fiche;
+  return {
+    ...fiche,
+    destinee: {
+      prediction: c.destinee ? predictionDeLaFiche(c.destinee) : null,
+      proposer: gestes?.proposer ?? null,
+      decision: gestes?.decision ?? null,
+    },
+  };
 }
 
 /** L'en-tête de la fiche du porteur `id`, au domaine de `ficheDuPorteur` : `null` sans lui ou pour une coque. PUR. */

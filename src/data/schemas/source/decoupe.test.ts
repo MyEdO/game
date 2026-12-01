@@ -135,7 +135,7 @@ describe('parseChapitre — blocs, folios, sections', () => {
     expect(ecarts.slice(0, 20), `${ecarts.length} écart(s)`).toEqual([]);
   });
 
-  // `05 - _gjdgxs.md:438-441` : le bloc précédent finit par `…protéger une autre.*` (ponctuation
+  // `05 - Humains (Reiklanders).md:438-441` : le bloc précédent finit par `…protéger une autre.*` (ponctuation
   // masquée sous l'emphase) et le suivant OUVRE sur `**Exemple :**` — deux paragraphes logiques.
   it('D1 : pas de recollage quand la ponctuation finale est sous l\'emphase et que le suivant ouvre sur `**`', () => {
     const sec = sectionOf('05', 'choisir-la-motivation');
@@ -181,7 +181,7 @@ describe('parseChapitre — blocs, folios, sections', () => {
     expect((blocs('21', 'terreur-indice', 0, 0) as Resolu).folios).toEqual([191]);
   });
 
-  // `05 - _gjdgxs.md:13` et `05 - _gjdgxs.md:99` : « Sur les nains… » ×4, `secOcc` seul les distingue.
+  // `05 - Humains (Reiklanders).md:13` et `05 - Humains (Reiklanders).md:99` : « Sur les nains… » ×4, `secOcc` seul les distingue.
   it('titres dupliqués : occ=2 résout une section différente d\'occ=1', () => {
     const s1 = sectionOf('05', 'sur-les-nains', 1);
     const s2 = sectionOf('05', 'sur-les-nains', 2);

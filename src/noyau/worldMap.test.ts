@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseProject,
   parseSceneDeProjet,
+  documentDeProjet,
   projetVersDepot,
   declutterPositions,
   resolvePortRef,
@@ -24,6 +25,8 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
 
 const scene = (id: string): Scene => ({ ...emptyScene('scene-test', 3, 3), id, label: id });
 
@@ -92,6 +95,43 @@ describe('parseProject — validation du format projet', () => {
   it('worldMap optionnel : présent → restitué ; absent → undefined', () => {
     expect(parseProject(projet([scene('s1')], { worldMap: wm })).worldMap).toEqual(wm);
     expect(parseProject(projet([scene('s1')])).worldMap).toBeUndefined();
+  });
+
+  it('la région rattache les scènes d’un lieu cartographié et d’un lieu hors carte et survit à l’export', () => {
+    const scenes = [scene('s1'), scene('s2')];
+    const regions = { ouest: ['Ouest', ['s1', 's2']] };
+    const { scenes: lues, worldMap, narratif, regions: regionsLues, ...identite } = parseProject(projet(scenes, {
+      worldMap: { ...wm, places: [place('s1')] },
+      regions,
+    }));
+    expect(regionsLues).toEqual(regions);
+    const exporte = projetVersDepot(documentDeProjet(identite, lues, { worldMap, narratif, regions: regionsLues }));
+    expect(parseProject(JSON.parse(JSON.stringify(exporte))).regions).toEqual(regions);
+    expect(documentDeProjet(identite, lues, { worldMap, narratif })).not.toHaveProperty('regions');
+  });
+
+  it('une région refuse une scène inconnue et une scène déjà rattachée', () => {
+    const scenes = [scene('s1'), scene('s2')];
+    const ouest = ['Ouest', ['s1']];
+    expect(() => parseProject(projet(scenes, {
+      regions: { ouest, est: ['Est', ['s-inconnue']] },
+    }))).toThrow(/s-inconnue/);
+    expect(() => parseProject(projet(scenes, {
+      regions: { ouest, est: ['Est', ['s2', 's1']] },
+    }))).toThrow(/La scène « s1 » est déjà rattachée à la région « ouest »/);
+  });
+
+  it.each(['constructor', 'prototype', 'avec espace'])('le projet refuse la clé de région « %s »', (id) => {
+    const regions = { [id]: ['Ouest', ['s1']] };
+    expect(() => parseProject(projet([scene('s1')], { regions }))).toThrow(`« ${id} »: Clé invalide dans record`);
+  });
+
+  it('le paquet refuse la clé __proto__ avant le filtrage des clés du record', () => {
+    const scenes = [scene('s1')];
+    const regions = { ['__proto__']: ['Ouest', ['s1']] };
+    expect(() => parseProject(projet(scenes, { regions }))).toThrow();
+    const res = parserSousCatalogue(regionsDuPaquetSchema, { scenes, regions }, catalogueAvec({}));
+    expect(res.error?.issues).toContainEqual(expect.objectContaining({ path: ['regions', '__proto__'], message: 'Clé de région « __proto__ » invalide.' }));
   });
 
   it('un numéro de forme `schema` (autre format) → refus EXPLICITE, nommé à la racine', () => {
@@ -308,15 +348,15 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   const place = (patch: Partial<MapPlace>): MapPlace =>
     ({ id: 'l1', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
-  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et offres RÉFÉRENCÉS, marché à la Taille du port', () => {
+  it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et offres RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
     const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
-    const market: NonNullable<MapPlace['market']> = { richesse: 4, produits: ['vin-eau-de-vie'] };
+    const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
     const offres = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
     const p = place({ port, market, services: [{ id: 'auberge', kind: { id: 'auberge' }, rest: { quality: 'grande', offres } }] });
     const svc = placeServices(p);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
-    expect(svc[1].market, 'le marché à la Taille du port').toEqual({ ...market, taille: 4 });
+    expect(svc[1].market, 'le marché à la Taille et à la Richesse du port').toEqual({ ...market, taille: 4, richesse: 5 });
     expect(svc[2].rest).toEqual({ places: { auberge: true }, quality: 'grande', offres });
     expect(svc[2].rest?.offres).toBe(offres);
     expect(svc[2].label).toBe('Auberge'); // libellé du catalogue lieux-services.json

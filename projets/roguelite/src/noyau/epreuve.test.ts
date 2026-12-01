@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { epreuveTentable, jouerLeCombat, jouerLEpreuve, nouvelleRecrue, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
-import { EPREUVES, estUtile, PROFILS } from '../jeu';
+import { epreuveTentable, combattreEnAuto, type Epreuve, type IssueDEpreuve, poserLesReglesDuRoguelite } from './index';
+import { jouerLEpreuve } from '../../recette/noyau.testkit';
+import { EPREUVES } from '../jeu';
+import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { addCondition, COND, hasCondition } from '../../../../src/engine/conditions';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -8,8 +10,6 @@ beforeAll(() => poserLesReglesDuRoguelite());
 const { fouiller, desarmer } = EPREUVES.tresor.actions;
 const FOUILLE = fouiller.epreuves[0];
 const DESARMER = desarmer.epreuves[0];
-const recrueDu = (graine: number, carriere: string, nom: string) => ({ ...nouvelleRecrue(graine, carriere, 'humains-reiklander', PROFILS.find((p) => p.id === carriere)!.identite, estUtile), label: nom });
-const groupe = () => [recrueDu(31, 'soldat', 'Hans'), recrueDu(32, 'chasseur', 'Greta'), recrueDu(33, 'ratier', 'Ulli')];
 
 /** Les Blessures que la branche d'échec de la table retire, lues sur la table. */
 function blessuresDuPiege(ep: Epreuve): number {
@@ -36,10 +36,14 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     for (const g of [1, 7]) expect(jouerLEpreuve(seul(), FOUILLE, g)).toEqual(jouerLEpreuve(seul(), FOUILLE, g));
   });
 
-  it('la lame sans `on` frappe tout le groupe de l’épreuve', () => {
+  it('sur un Test raté, la lame retire 4 Blessures au seul testeur', () => {
     const avant = groupe();
-    const r = jouerLEpreuve(avant, FOUILLE, graineOu(false, (g) => jouerLEpreuve(groupe(), FOUILLE, g)));
-    expect(r.groupe.map((c, i) => avant[i].wounds.current - c.wounds.current)).toEqual(avant.map(() => blessuresDuPiege(FOUILLE)));
+    const blessuresAvant = new Map(avant.map((c) => [c.id, c.wounds.current]));
+    const r = resolue(jouerLEpreuve(avant, FOUILLE, graineOu(false, (g) => jouerLEpreuve(groupe(), FOUILLE, g))));
+    expect(r.reussite).toBe(false);
+    expect(blessuresAvant.has(r.testeur)).toBe(true);
+    const blessuresAttendues = new Map([...blessuresAvant].map(([id, pb]) => [id, pb - (id === r.testeur ? 4 : 0)]));
+    expect(new Map(r.groupe.map((c) => [c.id, c.wounds.current]))).toEqual(blessuresAttendues);
   });
 
   it('un héros seul : il jette, et le piège ne frappe que lui, même à 2 Blessures', () => {
@@ -61,7 +65,7 @@ describe('jouerLEpreuve — la cache piégée jouée par le noyau', () => {
     const seul = () => [groupe()[0]];
     const rendu = jouerLEpreuve(seul(), FOUILLE, graineOu(false, (g) => jouerLEpreuve(seul(), FOUILLE, g))).groupe;
     const temoin = seul().map((c, i) => ({ ...c, wounds: rendu[i].wounds }));
-    expect(jouerLeCombat(rendu, ['gobelin'], 3)).toEqual(jouerLeCombat(temoin, ['gobelin'], 3));
+    expect(combattreEnAuto(rendu, ['gobelin'], 3)).toEqual(combattreEnAuto(temoin, ['gobelin'], 3));
   });
 
   it('epreuveTentable : Piégeage pour qui le possède, rien pour qui n’a ni Piégeage ni Crochetage (LDB 09 l.30)', () => {

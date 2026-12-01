@@ -12,7 +12,7 @@ describe('TestOutcome — scellement (#275 Décision 2)', () => {
   });
 
   it('seal() transporte un RollBreakdown réel quand fourni', () => {
-    const detail = { label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: 12, success: true, sl: 3 };
+    const detail = { label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: 12, success: true, sl: 3, difficulty: 'intermediaire' as const };
     const out = TestOutcome.seal({ roll: 12, target: 45, success: true, sl: 3, isDouble: false }, detail);
     expect(out.detail).toBe(detail);
   });

@@ -419,15 +419,15 @@ scenes.push(scene({
       // à 50 % de ses Blessures ou moins — la victoire se déclenche à la reddition, pas au naufrage.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'cogue' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: 'grimm', side: 'allie', navireDeCampagne: true },
-        { entityId: 'aldo-crew', side: 'allie' },
-        { entityId: 'griet-crew', side: 'allie' },
-        { entityId: 'cogue', side: 'ennemi' },
-        { entityId: 'pirate-1', side: 'ennemi' },
-        { entityId: 'pirate-2', side: 'ennemi' },
-        { entityId: 'chef-cogue', side: 'ennemi' },
-        { entityId: 'cogue-helm', side: 'ennemi' },
-        { entityId: 'cogue-gun', side: 'ennemi' },
+        { entityId: { id: 'grimm' }, side: 'allie', navireDeCampagne: true },
+        { entityId: { id: 'aldo-crew' }, side: 'allie' },
+        { entityId: { id: 'griet-crew' }, side: 'allie' },
+        { entityId: { id: 'cogue' }, side: 'ennemi' },
+        { entityId: { id: 'pirate-1' }, side: 'ennemi' },
+        { entityId: { id: 'pirate-2' }, side: 'ennemi' },
+        { entityId: { id: 'chef-cogue' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-helm' }, side: 'ennemi' },
+        { entityId: { id: 'cogue-gun' }, side: 'ennemi' },
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
@@ -598,15 +598,15 @@ scenes.push(scene({
       // pas le naufrage. `targetId` référence la coque ENNEMIE réelle enrôlée dans cette scène.
       victoryCondition: { type: 'woundsThreshold', targetId: { id: 'serpent-de-sel' }, atOrBelowPercent: 50 },
       members: [
-        { entityId: 'grimm2', side: 'allie', navireDeCampagne: true },
-        { entityId: 'aldo-crew-2', side: 'allie' },
-        { entityId: 'griet-crew-2', side: 'allie' },
-        { entityId: 'serpent-de-sel', side: 'ennemi' },
-        { entityId: 'norse-1', side: 'ennemi' },
-        { entityId: 'norse-2', side: 'ennemi' },
-        { entityId: 'olg', side: 'ennemi' },
-        { entityId: 'serpent-helm', side: 'ennemi' },
-        { entityId: 'serpent-gun', side: 'ennemi' },
+        { entityId: { id: 'grimm2' }, side: 'allie', navireDeCampagne: true },
+        { entityId: { id: 'aldo-crew-2' }, side: 'allie' },
+        { entityId: { id: 'griet-crew-2' }, side: 'allie' },
+        { entityId: { id: 'serpent-de-sel' }, side: 'ennemi' },
+        { entityId: { id: 'norse-1' }, side: 'ennemi' },
+        { entityId: { id: 'norse-2' }, side: 'ennemi' },
+        { entityId: { id: 'olg' }, side: 'ennemi' },
+        { entityId: { id: 'serpent-helm' }, side: 'ennemi' },
+        { entityId: { id: 'serpent-gun' }, side: 'ennemi' },
       ],
       threat: { camp: 'ennemis', tier: 'dangereuse' },
       onVictory: flowOf([
@@ -751,6 +751,11 @@ return projectDoc({
   identite: { id: 'loup-et-saumure', label: 'Le Loup et la Saumure', icon: 'scenario/naval', versionContenu: 1, maison: "scénario naval authoré pour le jeu — aucun livre ne le publie (mesuré : absent de `Source/`) ; il compose des règles de la Mer des Griffes, qui portent leur source à leur foyer" },
   scenes,
   worldMap,
+  // MDG 15 l.452, l.461
+  regions: {
+    nordland: ['Nordland', ['ls-quai-salzenmund', 'ls-epilogue-salzenmund']],
+    kislev: ['Kislev', ['ls-quai-erengrad']],
+  },
   narratif: { ...emptyNarratif(), documents: Object.values(DOCUMENTS) },
 });
 }

@@ -46,8 +46,8 @@ POLICE_FOLIO_DU_LIVRE = {"core-rulebook-5e": "caslonantique", "lustria": "caslon
 # Nuanciers MESURÉS des marques de niveau, par livre — un `LTRect` est une marque s'il tombe à moins
 # de `SWATCH_MAX` d'un de ces échantillons. Deux familles cohabitent : les livres qui impriment les
 # trois marques en GRIS (LDB/VDM/ADE/Middenheim) et ceux qui les impriment en COULEUR (Aux Armes).
-# Le seuil serré est ce qui écarte les fonds de rangée des tableaux (gris 0.917 LDB p.121, 0.928 MDG
-# folio 63) : une borne large les prenait pour de l'argent.
+# Le seuil serré est ce qui écarte les fonds de rangée des tableaux (gris 0.917 LDB, page 121, 0.928 MDG,
+# page 63) : une borne large les prenait pour de l'argent.
 SWATCHES = [
     (2, (0.357, 0.357, 0.357), "cuivre gris (LDB folio 76, VDM folio 38)"),
     (2, (0.346, 0.346, 0.346), "cuivre gris (ADE I folio 88)"),

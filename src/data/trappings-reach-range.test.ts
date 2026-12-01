@@ -139,7 +139,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
     );
   });
 
-  it.each(LICENCES)('une licence de Guilde est hors commerce et n’a pas de prix d’achat (%s, LDB 68 l.11,25)', (id) => {
+  it.each(LICENCES)('une licence de Guilde est hors commerce et n’a pas de prix d’achat (%s, LDB 68 l.11/25)', (id) => {
     const licence = rows.find((t) => t.id === id)!;
     expect(isTradable(licence.availability)).toBe(false);
     expect(licence).toMatchObject({ price: 'ND', enc: 0 });
@@ -151,7 +151,7 @@ describe('trappings — Disponibilité : les 4 classes, la marque « ND », ou r
       [
         // Tiret en colonne Disponibilité (LDB 62 l.28) : le livre n'imprime AUCUNE valeur.
         'mains-nues',
-        // Hors table d'équipement : malepierre (LDB 44 l.113-119, ch.46 l.164-173 — le livre ne lui
+        // Hors table d'équipement : malepierre (LDB 45 l.113-119, ch.46 l.164-173 — le livre ne lui
         // donne ni prix ni Disponibilité nulle part), sel sacré (MDG 10 l.112-122, prose seule),
         // carte marine (MDG 15 l.290 — produite par une Activité, sa valeur est PAR INSTANCE).
         'malepierre-brute', 'malepierre-raffinee', 'sel-sacre', 'carte-marine',

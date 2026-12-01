@@ -71,6 +71,10 @@ persistance — chaque combat spawn une coque fraîche.
 - `sea: true` → voyage joué sur le navire de campagne (`src/noyau/seaVoyageFlow.ts`, cap `seaHeading`) ;
   `river: true` → descente jouée jour par jour (`src/noyau/riverVoyageFlow.ts`, `riverPerils`/
   `riverExposure`). Terrestre = table de péripéties + `inns` (relais d'auberge).
+- Dans **Fichier → Réglages du projet**, `regions` associe à chaque identifiant de région son nom affiché
+  et la liste des scènes qui en font partie. Sur une route, `ancreRegionaleDesHaltes: { id }` désigne
+  une scène qui partage la région des haltes. Le tarif d’un repas au relais utilise la région de cette
+  scène. Sans ancre rattachée à une région, le relais garde une région indéterminée.
 - `billets[véhicule]` (`RouteBillet`) — BILLET d'auteur d'un passage payant, posé sur la PREMIÈRE route du
   trajet : `prix` par classe du véhicule (sous par place, forfait du trajet), `suite` (routes suivantes
   couvertes, contiguës, dans le mode), `depuis` (exigé si la route n'a pas de `from`), `marchandage`
@@ -81,7 +85,7 @@ persistance — chaque combat spawn une coque fraîche.
 - Une route `sea: true` REQUIERT un `seaHeading` explicite d'auteur — aucun défaut silencieux :
   `buildSeaPlan` jette si absent (#416). L'éditeur pose `'est'` (neutre) à l'activation du toggle
   « mer » ; à l'auteur de régler le vrai cap. Rappel RAW : la dominante de la Mer des Griffes souffle
-  DE l'OUEST (MDG ch.13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
+  DE l'OUEST (MDG 13 l.253) — poser `'ouest'` en cap plein donne un vent de face ~60 % des jours
   (pit #408, traversées interminables).
 - `when` (`Condition`) — PRATICABILITÉ du trajet, axe ARÊTE du gating narratif (anti-backtracking) :
   absent = toujours praticable ; faux = le trajet reste À L'ÉCRAN (le lieu déjà visité ne disparaît pas)
@@ -105,7 +109,7 @@ persistance — chaque combat spawn une coque fraîche.
   améliorations d'INSTANCE (ex. `proue-idole-de-stromfels`). `upgrades: NavalTraitRef[]` sur l'entité-coque
   accepte l'id de l'un OU l'autre kind : `findNavalTrait()`/`navalPassiveOps()` sont KIND-AGNOSTIQUES (ils
   résolvent tout id du catalogue et lisent son `passive` — un Trait intrinsèque posé en amélioration
-  d'instance est licite, ex. `renforce` — MDG p.97 — sur la coque pirate de la Barge du Sel).
+  d'instance est licite, ex. `renforce` — MDG 12 l.177 — sur la coque pirate de la Barge du Sel).
 - `src/data/naval-ports.json` — Index des ports (Taille/Richesse/Production/Surplus/Demande RAW).
 - `src/data/crew-roles.json` — rôles d'équipage salarié (`wage` hebdomadaire) ; `src/data/crew-test-types.json`
   — types de Tests d'équipage (`progression`, `manoeuvre`, `perception`, `orientation`…).
@@ -127,8 +131,8 @@ Avec `crewIds` vide, un héros adjacent peut servir le poste (`serveAtPoste()`, 
 Garde-fou : les projets ne portent AUCUN poste en forme ancienne (base copiée), cf. la garde #222 de
 `src/data/refs-migrated.test.ts`.
 Formation des servants (#210) : un servant posé SUR la case de l'engin (ou sans position propre) est
-AUTO-FORMÉ au spawn en anneau autour de l'empreinte (`autoFormCrews` — jamais l'avant, ADE II ch.08
-l.258) ; une position de scène DISTINCTE prime toujours (placement d'auteur respecté).
+AUTO-FORMÉ au spawn en anneau autour de l'empreinte (`autoFormCrews` — jamais l'avant, face qui
+frappe : formation d'interface (#210)) ; une position de scène DISTINCTE prime toujours (placement d'auteur respecté).
 
 ## 7. Entités-coque (`vehicule`)
 
@@ -313,13 +317,13 @@ les objectifs acte par acte (passage dédié) — l'auteur n'a rien à coder en 
 
 `ScheduleSpec` (`src/engine/clock.ts`) est le vocabulaire UNIQUE d'échéance, partagé par `delayedEffect`
 (déclenche un `Flow` à l'échéance) et `setObjective` (pose `Objective.deadline`, compte à rebours). Résolu
-en minute absolue par `scheduleAt(now, spec)` — priorité `atDate` > `afterDays` > `afterMinutes` >
+en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la partie. Priorité `atDate` > `afterDays` > `afterMinutes` >
 `atHour`/`atMinute` seuls (prochaine occurrence) :
 
 - `afterMinutes` — dans N minutes depuis maintenant.
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
 - `atDate: { year?, month, day, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
-  courante de la partie. ⚠ `month` est **0-based** (index de `IMPERIAL_MONTHS`, `src/engine/clock.ts`) —
+  courante de la partie. ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du catalogue de la partie) —
   utiliser le formulaire de l’éditeur Godot pour la saisie.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 

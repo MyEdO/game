@@ -716,22 +716,34 @@
      "id": "enc-zone1",
      "members": [
       {
-       "entityId": "enemy-enc-zone1-0"
+       "entityId": {
+        "id": "enemy-enc-zone1-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone1-1"
+       "entityId": {
+        "id": "enemy-enc-zone1-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone1-2"
+       "entityId": {
+        "id": "enemy-enc-zone1-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone1-3"
+       "entityId": {
+        "id": "enemy-enc-zone1-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone1-4"
+       "entityId": {
+        "id": "enemy-enc-zone1-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone1-5"
+       "entityId": {
+        "id": "enemy-enc-zone1-5"
+       }
       }
      ],
      "onVictory": {
@@ -4761,6 +4773,7 @@
          "cost": {
           "silver": 4
          },
+         "aliment": true,
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -7661,19 +7674,29 @@
      "id": "enc-zone2",
      "members": [
       {
-       "entityId": "enemy-enc-zone2-0"
+       "entityId": {
+        "id": "enemy-enc-zone2-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone2-1"
+       "entityId": {
+        "id": "enemy-enc-zone2-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone2-2"
+       "entityId": {
+        "id": "enemy-enc-zone2-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone2-3"
+       "entityId": {
+        "id": "enemy-enc-zone2-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone2-4"
+       "entityId": {
+        "id": "enemy-enc-zone2-4"
+       }
       }
      ],
      "onVictory": {
@@ -7726,13 +7749,19 @@
      "id": "enc-ruines-tresor",
      "members": [
       {
-       "entityId": "enemy-enc-ruines-tresor-0"
+       "entityId": {
+        "id": "enemy-enc-ruines-tresor-0"
+       }
       },
       {
-       "entityId": "enemy-enc-ruines-tresor-1"
+       "entityId": {
+        "id": "enemy-enc-ruines-tresor-1"
+       }
       },
       {
-       "entityId": "enemy-enc-ruines-tresor-2"
+       "entityId": {
+        "id": "enemy-enc-ruines-tresor-2"
+       }
       }
      ],
      "surprise": "ennemis",
@@ -8689,22 +8718,34 @@
      "id": "enc-zone3",
      "members": [
       {
-       "entityId": "enemy-enc-zone3-0"
+       "entityId": {
+        "id": "enemy-enc-zone3-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone3-1"
+       "entityId": {
+        "id": "enemy-enc-zone3-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone3-2"
+       "entityId": {
+        "id": "enemy-enc-zone3-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone3-3"
+       "entityId": {
+        "id": "enemy-enc-zone3-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone3-4"
+       "entityId": {
+        "id": "enemy-enc-zone3-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone3-5"
+       "entityId": {
+        "id": "enemy-enc-zone3-5"
+       }
       }
      ],
      "onVictory": {
@@ -9783,25 +9824,39 @@
      "id": "enc-zone4",
      "members": [
       {
-       "entityId": "enemy-enc-zone4-0"
+       "entityId": {
+        "id": "enemy-enc-zone4-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-1"
+       "entityId": {
+        "id": "enemy-enc-zone4-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-2"
+       "entityId": {
+        "id": "enemy-enc-zone4-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-3"
+       "entityId": {
+        "id": "enemy-enc-zone4-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-4"
+       "entityId": {
+        "id": "enemy-enc-zone4-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-5"
+       "entityId": {
+        "id": "enemy-enc-zone4-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone4-6"
+       "entityId": {
+        "id": "enemy-enc-zone4-6"
+       }
       }
      ],
      "surprise": "groupe",
@@ -10739,32 +10794,44 @@
      "id": "enc-zone5",
      "members": [
       {
-       "entityId": "enemy-enc-zone5-0",
+       "entityId": {
+        "id": "enemy-enc-zone5-0"
+       },
        "side": "allie",
        "mount": true
       },
       {
-       "entityId": "enemy-enc-zone5-1",
+       "entityId": {
+        "id": "enemy-enc-zone5-1"
+       },
        "mount": true
       },
       {
-       "entityId": "enemy-enc-zone5-2",
+       "entityId": {
+        "id": "enemy-enc-zone5-2"
+       },
        "ridesEntityId": {
         "id": "enemy-enc-zone5-1"
        }
       },
       {
-       "entityId": "enemy-enc-zone5-3",
+       "entityId": {
+        "id": "enemy-enc-zone5-3"
+       },
        "mount": true
       },
       {
-       "entityId": "enemy-enc-zone5-4",
+       "entityId": {
+        "id": "enemy-enc-zone5-4"
+       },
        "ridesEntityId": {
         "id": "enemy-enc-zone5-3"
        }
       },
       {
-       "entityId": "enemy-enc-zone5-5"
+       "entityId": {
+        "id": "enemy-enc-zone5-5"
+       }
       }
      ],
      "onVictory": {
@@ -12048,25 +12115,39 @@
      "id": "enc-zone6",
      "members": [
       {
-       "entityId": "enemy-enc-zone6-0"
+       "entityId": {
+        "id": "enemy-enc-zone6-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-1"
+       "entityId": {
+        "id": "enemy-enc-zone6-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-2"
+       "entityId": {
+        "id": "enemy-enc-zone6-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-3"
+       "entityId": {
+        "id": "enemy-enc-zone6-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-4"
+       "entityId": {
+        "id": "enemy-enc-zone6-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-5"
+       "entityId": {
+        "id": "enemy-enc-zone6-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone6-6"
+       "entityId": {
+        "id": "enemy-enc-zone6-6"
+       }
       }
      ],
      "surprise": "groupe",
@@ -13269,25 +13350,39 @@
      "id": "enc-zone7",
      "members": [
       {
-       "entityId": "enemy-enc-zone7-0"
+       "entityId": {
+        "id": "enemy-enc-zone7-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-1"
+       "entityId": {
+        "id": "enemy-enc-zone7-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-2"
+       "entityId": {
+        "id": "enemy-enc-zone7-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-3"
+       "entityId": {
+        "id": "enemy-enc-zone7-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-4"
+       "entityId": {
+        "id": "enemy-enc-zone7-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-5"
+       "entityId": {
+        "id": "enemy-enc-zone7-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone7-6"
+       "entityId": {
+        "id": "enemy-enc-zone7-6"
+       }
       }
      ],
      "onVictory": {
@@ -14280,26 +14375,40 @@
      "id": "enc-zone8",
      "members": [
       {
-       "entityId": "enemy-enc-zone8-0",
+       "entityId": {
+        "id": "enemy-enc-zone8-0"
+       },
        "side": "allie"
       },
       {
-       "entityId": "enemy-enc-zone8-1"
+       "entityId": {
+        "id": "enemy-enc-zone8-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone8-2"
+       "entityId": {
+        "id": "enemy-enc-zone8-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone8-3"
+       "entityId": {
+        "id": "enemy-enc-zone8-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone8-4"
+       "entityId": {
+        "id": "enemy-enc-zone8-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone8-5"
+       "entityId": {
+        "id": "enemy-enc-zone8-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone8-6"
+       "entityId": {
+        "id": "enemy-enc-zone8-6"
+       }
       }
      ],
      "onVictory": {
@@ -15445,16 +15554,24 @@
      "id": "enc-zone9",
      "members": [
       {
-       "entityId": "enemy-enc-zone9-0"
+       "entityId": {
+        "id": "enemy-enc-zone9-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone9-1"
+       "entityId": {
+        "id": "enemy-enc-zone9-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone9-2"
+       "entityId": {
+        "id": "enemy-enc-zone9-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone9-3"
+       "entityId": {
+        "id": "enemy-enc-zone9-3"
+       }
       }
      ],
      "onVictory": {
@@ -15508,7 +15625,9 @@
      "id": "enc-caverne-ogre",
      "members": [
       {
-       "entityId": "enemy-enc-caverne-ogre-0"
+       "entityId": {
+        "id": "enemy-enc-caverne-ogre-0"
+       }
       }
      ],
      "onVictory": {
@@ -16923,31 +17042,49 @@
      "id": "enc-zone10",
      "members": [
       {
-       "entityId": "enemy-enc-zone10-0"
+       "entityId": {
+        "id": "enemy-enc-zone10-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-1"
+       "entityId": {
+        "id": "enemy-enc-zone10-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-2"
+       "entityId": {
+        "id": "enemy-enc-zone10-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-3"
+       "entityId": {
+        "id": "enemy-enc-zone10-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-4"
+       "entityId": {
+        "id": "enemy-enc-zone10-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-5"
+       "entityId": {
+        "id": "enemy-enc-zone10-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-6"
+       "entityId": {
+        "id": "enemy-enc-zone10-6"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-7"
+       "entityId": {
+        "id": "enemy-enc-zone10-7"
+       }
       },
       {
-       "entityId": "enemy-enc-zone10-8"
+       "entityId": {
+        "id": "enemy-enc-zone10-8"
+       }
       }
      ],
      "onVictory": {
@@ -18192,31 +18329,49 @@
      "id": "enc-zone11",
      "members": [
       {
-       "entityId": "enemy-enc-zone11-0"
+       "entityId": {
+        "id": "enemy-enc-zone11-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-1"
+       "entityId": {
+        "id": "enemy-enc-zone11-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-2"
+       "entityId": {
+        "id": "enemy-enc-zone11-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-3"
+       "entityId": {
+        "id": "enemy-enc-zone11-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-4"
+       "entityId": {
+        "id": "enemy-enc-zone11-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-5"
+       "entityId": {
+        "id": "enemy-enc-zone11-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-6"
+       "entityId": {
+        "id": "enemy-enc-zone11-6"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-7"
+       "entityId": {
+        "id": "enemy-enc-zone11-7"
+       }
       },
       {
-       "entityId": "enemy-enc-zone11-8"
+       "entityId": {
+        "id": "enemy-enc-zone11-8"
+       }
       }
      ],
      "onVictory": {
@@ -19340,25 +19495,39 @@
      "id": "enc-zone12",
      "members": [
       {
-       "entityId": "enemy-enc-zone12-0"
+       "entityId": {
+        "id": "enemy-enc-zone12-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-1"
+       "entityId": {
+        "id": "enemy-enc-zone12-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-2"
+       "entityId": {
+        "id": "enemy-enc-zone12-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-3"
+       "entityId": {
+        "id": "enemy-enc-zone12-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-4"
+       "entityId": {
+        "id": "enemy-enc-zone12-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-5"
+       "entityId": {
+        "id": "enemy-enc-zone12-5"
+       }
       },
       {
-       "entityId": "enemy-enc-zone12-6"
+       "entityId": {
+        "id": "enemy-enc-zone12-6"
+       }
       }
      ],
      "onVictory": {
@@ -21028,22 +21197,34 @@
      "id": "enc-zone13",
      "members": [
       {
-       "entityId": "enemy-enc-zone13-0"
+       "entityId": {
+        "id": "enemy-enc-zone13-0"
+       }
       },
       {
-       "entityId": "enemy-enc-zone13-1"
+       "entityId": {
+        "id": "enemy-enc-zone13-1"
+       }
       },
       {
-       "entityId": "enemy-enc-zone13-2"
+       "entityId": {
+        "id": "enemy-enc-zone13-2"
+       }
       },
       {
-       "entityId": "enemy-enc-zone13-3"
+       "entityId": {
+        "id": "enemy-enc-zone13-3"
+       }
       },
       {
-       "entityId": "enemy-enc-zone13-4"
+       "entityId": {
+        "id": "enemy-enc-zone13-4"
+       }
       },
       {
-       "entityId": "enemy-enc-zone13-5"
+       "entityId": {
+        "id": "enemy-enc-zone13-5"
+       }
       }
      ],
      "onVictory": {
@@ -22822,28 +23003,44 @@
      "id": "enc-foret-harde",
      "members": [
       {
-       "entityId": "enemy-enc-foret-harde-0"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-0"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-1"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-1"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-2"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-2"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-3"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-3"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-4"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-4"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-5"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-5"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-6"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-6"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-harde-7"
+       "entityId": {
+        "id": "enemy-enc-foret-harde-7"
+       }
       }
      ],
      "surprise": "groupe",
@@ -22871,16 +23068,24 @@
      "id": "enc-foret-bande",
      "members": [
       {
-       "entityId": "enemy-enc-foret-bande-0"
+       "entityId": {
+        "id": "enemy-enc-foret-bande-0"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-bande-1"
+       "entityId": {
+        "id": "enemy-enc-foret-bande-1"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-bande-2"
+       "entityId": {
+        "id": "enemy-enc-foret-bande-2"
+       }
       },
       {
-       "entityId": "enemy-enc-foret-bande-3"
+       "entityId": {
+        "id": "enemy-enc-foret-bande-3"
+       }
       }
      ],
      "onVictory": {
@@ -24257,16 +24462,24 @@
      "id": "enc-marais",
      "members": [
       {
-       "entityId": "enemy-enc-marais-0"
+       "entityId": {
+        "id": "enemy-enc-marais-0"
+       }
       },
       {
-       "entityId": "enemy-enc-marais-1"
+       "entityId": {
+        "id": "enemy-enc-marais-1"
+       }
       },
       {
-       "entityId": "enemy-enc-marais-2"
+       "entityId": {
+        "id": "enemy-enc-marais-2"
+       }
       },
       {
-       "entityId": "enemy-enc-marais-3"
+       "entityId": {
+        "id": "enemy-enc-marais-3"
+       }
       }
      ],
      "surprise": "groupe",
@@ -25556,22 +25769,34 @@
      "id": "enc-village",
      "members": [
       {
-       "entityId": "enemy-enc-village-0"
+       "entityId": {
+        "id": "enemy-enc-village-0"
+       }
       },
       {
-       "entityId": "enemy-enc-village-1"
+       "entityId": {
+        "id": "enemy-enc-village-1"
+       }
       },
       {
-       "entityId": "enemy-enc-village-2"
+       "entityId": {
+        "id": "enemy-enc-village-2"
+       }
       },
       {
-       "entityId": "enemy-enc-village-3"
+       "entityId": {
+        "id": "enemy-enc-village-3"
+       }
       },
       {
-       "entityId": "enemy-enc-village-4"
+       "entityId": {
+        "id": "enemy-enc-village-4"
+       }
       },
       {
-       "entityId": "enemy-enc-village-5"
+       "entityId": {
+        "id": "enemy-enc-village-5"
+       }
       }
      ],
      "onVictory": {
@@ -26898,16 +27123,24 @@
      "id": "enc-embuscade",
      "members": [
       {
-       "entityId": "enemy-enc-embuscade-0"
+       "entityId": {
+        "id": "enemy-enc-embuscade-0"
+       }
       },
       {
-       "entityId": "enemy-enc-embuscade-1"
+       "entityId": {
+        "id": "enemy-enc-embuscade-1"
+       }
       },
       {
-       "entityId": "enemy-enc-embuscade-2"
+       "entityId": {
+        "id": "enemy-enc-embuscade-2"
+       }
       },
       {
-       "entityId": "enemy-enc-embuscade-3"
+       "entityId": {
+        "id": "enemy-enc-embuscade-3"
+       }
       }
      ],
      "surprise": "groupe",
@@ -27049,6 +27282,9 @@
      "diligence"
     ],
     "inns": true,
+    "ancreRegionaleDesHaltes": {
+     "id": "arene-hub"
+    },
     "perils": [
      {
       "label": "Charrette de réfugiés",
@@ -27124,6 +27360,30 @@
      "encounter": "enc-embuscade"
     }
    }
+  ]
+ },
+ "regions": {
+  "terres-de-l-arene": [
+   "Les Terres de l’Arène",
+   [
+    "arene-hub",
+    "arene-exp-foret",
+    "arene-exp-marais",
+    "arene-exp-village",
+    "arene-zone1",
+    "arene-zone2",
+    "arene-zone3",
+    "arene-zone4",
+    "arene-zone5",
+    "arene-zone6",
+    "arene-zone7",
+    "arene-zone8",
+    "arene-zone9",
+    "arene-zone10",
+    "arene-zone11",
+    "arene-zone12",
+    "arene-zone13"
+   ]
   ]
  }
 }

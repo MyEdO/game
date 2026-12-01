@@ -15,8 +15,9 @@
 import type { NavalTraitRef } from '../engine/types';
 import { findNavalTrait } from '../data';
 import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { nextEntityId } from '../lib/entityId';
+import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
 import { DIR4_ORDER, rotateDir8, type Dir4, type Dir8 } from '../geometry/dir8';
@@ -250,9 +251,9 @@ export const poserLesNavires = memoByRef((scene: Scene): Scene =>
   naviresPoses(scene).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose), scene));
 
 /** Pose à la case demandée le navire et son cap, si toute sa flottaison tient dans la carte. */
-export function poserUnNavire(scene: Scene, ref: string, p: Pt, z: number, cap: Dir4): { scene: Scene; id: string } | null {
+export function poserUnNavire(scene: Scene, autres: IdsDesAutresScenes, ref: string, p: Pt, z: number, cap: Dir4): { scene: Scene; id: string } | null {
   if (!aLEchelleDesPonts(scene)) return null;
-  const id = nextEntityId('navire', scene.entities.map((e) => e.id));
+  const id = idDEntiteNeuf('navire', scene, autres);
   const { label } = garanti(planDe(ref), ref, 'plan de navire').ponts;
   const entite: SceneEntity = { id, kind: 'personnage', vehicule: { id: ref }, pos: { x: p.x, y: p.y }, facing: cap, label };
   return poseDe(scene, entite) ? { scene: addEntity(scene, entite, z), id } : null;
@@ -269,8 +270,8 @@ function casesDeFlottaison({ x, y, w, h, cap }: NonNullable<ReturnType<typeof re
 }
 
 /** L'empreinte de flottaison du type et du cap de l'entité, y compris pour chercher où la reposer dans l'éditeur. */
-export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: SceneEntity): Pt[] | undefined {
-  const rectangle = rectangleDesPonts(scene, entite, catalogueDuProcessus());
+export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: SceneEntity, cat: Catalogue): Pt[] | undefined {
+  const rectangle = rectangleDesPonts(scene, entite, cat);
   return rectangle ? casesDeFlottaison(rectangle, entite.z ?? 0) : undefined;
 }
 

@@ -92,7 +92,7 @@ describe('#3610 — refusDuGeste : l’offre est la projection du refus de son g
   it.each(testScenarios.filter((sc) => sc.autoCombat).map((sc) => [sc.id] as const))('scénario %s : chaque tour piloté', (id) => {
     const banc = ouvrirLeBanc();
     seedBattleRng(1);
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === id)!, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((sc) => sc.id === id)!, idsDeTest, banc.getState().catalogue));
     const ecarts: string[] = [];
     for (let pas = 0; pas < 8 && banc.getState().battle && !banc.getState().battle!.over; pas++) {
       const s = banc.getState();

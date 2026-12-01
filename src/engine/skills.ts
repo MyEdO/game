@@ -5,7 +5,7 @@
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { Combatant, CharKey } from './types';
-import { byId, psychologies, refLabel, testSkillLabel } from '../data';
+import { psychologies, refLabel, testSkillLabel } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { t, deElide } from '../i18n';
@@ -94,13 +94,13 @@ export function testValue(
   // Caractéristique : POINT UNIQUE partagé avec castingValue (carac d'instance data-driven + carac alternative).
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const base = effectiveChar(c, ck, cat);
-  const states = testStatePenalty(c, skill, { sense, disease });
+  const states = testStatePenalty(c, skill, { sense, disease }, cat);
   const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0; // charge : couche d'ÉTAT orthogonale (≠ passif d'élément)
   const traumaSkill = traumaSkillPenalty(c, skill, sense); // séquelle permanente (fracture Langue l.300 ; Surdité l.363)
   // Passifs INTRINSÈQUES d'élément (Σ), tous via le collecteur unifié : compétence nommée + port d'armure
   // (`passiveSkillSum` : Groin poilu +10 Pistage, −N% en X du port d'armure) + mods de Test char-qualifiés
   // (`passiveTestMod` : mutation Visage inversé −20 Soc, objet Laid −Soc).
-  const passive = passiveSkillSum(c, skill) + passiveTestMod(c, ck);
+  const passive = passiveSkillSum(c, skill, cat) + passiveTestMod(c, ck, cat);
   // Mods de Test char-QUALIFIÉS d'effets ACTIFS (op `testMod{characteristic}` exécutée — Mystracine « +10 aux
   // Tests d'E et de FM, −10 Ag/I/Int », LDB 71 l.33) : sommés pour la seule carac testée ; les mods
   // GLOBAUX (sans char) sont déjà comptés via `testStatePenalty`. `movementOnly`
@@ -136,14 +136,14 @@ export function testValueParts(
   const skill = ref?.id;
   const ck = effectiveSkillCharKey(c, sujet, undefined, cat);
   const out: ModLine[] = [];
-  out.push(...testStatePenaltyParts(c, skill, { sense, disease })); // LDB 16 l.13, l.105
+  out.push(...testStatePenaltyParts(c, skill, { sense, disease }, cat)); // LDB 16 l.13, l.105
   // Encombrement (LDB 61 « Surchargé ») : ne pèse QUE sur un Test d'Agilité — aucune source d'entité à
   // nommer (la charge est un état du sac, pas un élément), d'où la règle elle-même en renvoi Codex.
   const enc = ck === 'agilite' ? agilityTestPenalty(c) : 0;
   if (enc) out.push({ label: 'Encombrement', value: enc, famille: 'jet', ref: RULE_REF.encombrement });
-  for (const m of traumaSkillPenaltyParts(c, skill, sense)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod));
-  for (const m of passiveSkillParts(c, skill)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod));
-  for (const m of passiveTestModParts(c, ck)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount));
+  for (const m of traumaSkillPenaltyParts(c, skill, sense)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  for (const m of passiveSkillParts(c, skill, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'skillMod' }>).mod, cat));
+  for (const m of passiveTestModParts(c, ck, cat)) out.push(passivePartLine(m, (m.op as Extract<GameOp, { op: 'testMod' }>).amount, cat));
   out.push(...activeCharTestModParts(c, ck, { movement: isMovementSkill(skill) }));
   // Outil manquant (LDB 09 l.168) : c'est la DONNÉE de la Compétence qui déclare l'outil requis
   // (`SkillData.tool` — `capability`/`withoutMod`, sans libellé d'affichage), donc le renvoi Codex est
@@ -203,8 +203,8 @@ export function actorHasSkill(c: Pick<Combatant, 'skills'>, ref: RefDesignee): b
  *  LDB 09 l.25, LDB 09 l.30. `spec` cible une spécialisation précise (sinon la première instance de l'id,
  *  comme `skillBaseValue`). Une Compétence `specsSoeursDeBase` dont le porteur a augmenté UNE
  *  Spécialisation est de Base dans toutes les autres : LDB 09 l.571. */
-export function possesses(c: Combatant, ref: RefDesignee): boolean {
-  const sd = byId('skill', ref.id);
+export function possesses(c: Combatant, ref: RefDesignee, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const sd = entreeDe('skills', ref.id, cat);
   if (!sd) return false;
   const inst = c.skills?.find((s) => refCouvre(ref, s));
   const soeurAugmentee = sd.specsSoeursDeBase === true && (c.skills ?? []).some((s) => refCouvre({ id: ref.id }, s) && (s.advances ?? 0) > 0);
@@ -214,8 +214,8 @@ export function possesses(c: Combatant, ref: RefDesignee): boolean {
 /** Qui peut TENTER un Test ACTIF — le mener, le soutenir, s'y porter candidat. LDB 09 l.30, LDB 16 l.113.
  *  Contrat : Test ACTIF seulement ; un Test SUBI (LDB 16 l.74) ne le lit pas. Sans `skill` (Test de
  *  Caractéristique), seule la mise hors d'action compte. */
-export function peutTenter(c: Combatant, sujet: SujetDuJet = {}): boolean {
-  return !isOutOfAction(c) && (!sujet.skill || possesses(c, sujet.skill));
+export function peutTenter(c: Combatant, sujet: SujetDuJet = {}, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !isOutOfAction(c) && (!sujet.skill || possesses(c, sujet.skill, cat));
 }
 
 /** Ce que nomme un refus : le Test d'une Compétence (spécialisation comprise) ou d'une Caractéristique, ou une action. */
@@ -292,10 +292,20 @@ export function socialPsychLabel(tester: Combatant, targetGroups: string[]): str
 
 /** Un Test (compétence ou caractéristique) relève-t-il de la **Sociabilité** (LDB 21 : malus psy −20/−10) ?
  *  Vrai si la caractéristique sous-jacente est `sociabilite` (Charme, Marchandage, Intimidation, Commérage…). */
-export function isSocialTest({ skill, characteristic }: SujetDuJet): boolean {
-  if (characteristic) return characteristic === 'sociabilite';
-  if (skill) return skillCharKeyById(skill.id) === 'sociabilite';
-  return false;
+export function isSocialTest(sujet: SujetDuJet): boolean {
+  return caracteristiqueDuSujet(sujet) === 'sociabilite';
+}
+
+/** La Caractéristique d'un Test : la sienne, ou celle de sa Compétence ; `undefined` sans l'une ni l'autre. */
+function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet): CharKey | undefined {
+  return characteristic ?? (skill ? skillCharKeyById(skill.id) : undefined);
+}
+
+/** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
+ *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet): boolean {
+  const car = caracteristiqueDuSujet(sujet);
+  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
 }
 
 /** Meilleur membre du groupe pour un test donné, parmi ceux qui peuvent le tenter (`peutTenter`). `extraMod` ajoute un modificateur PAR acteur (ex. malus
@@ -304,10 +314,11 @@ export function isSocialTest({ skill, characteristic }: SujetDuJet): boolean {
 export function partyBest(
   party: Combatant[],
   sujet: SujetDuJet,
-  extraMod?: (c: Combatant) => number,
-  sense?: PairedSense,
+  extraMod: ((c: Combatant) => number) | undefined = undefined,
+  sense: PairedSense | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number } | null {
-  const r = maxBy(party.filter((c) => peutTenter(c, sujet)), (c) => testValue(c, sujet, sense) + (extraMod?.(c) ?? 0));
+  const r = maxBy(party.filter((c) => peutTenter(c, sujet, cat)), (c) => testValue(c, sujet, sense, cat) + (extraMod?.(c) ?? 0));
   return r ? { actor: r.item, value: r.value } : null;
 }
 
@@ -448,10 +459,11 @@ export function testValueSplit(
 export function partyAssisted(
   party: Combatant[],
   sujet: SujetDuJet,
-  extraMod?: (c: Combatant) => number,
-  eligible?: (c: Combatant) => boolean,
+  extraMod: ((c: Combatant) => number) | undefined = undefined,
+  eligible: ((c: Combatant) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number; base: number; support: SupportDetail } | null {
-  return soutenuPar(party, partyBest(party, sujet, extraMod), sujet, eligible);
+  return soutenuPar(party, partyBest(party, sujet, extraMod, undefined, cat), sujet, eligible, cat);
 }
 
 /** Le Test SOUTENU d'un meneur déjà retenu (`leader`, sa valeur seule) : `partyAssisted` sans le choix du meneur. */
@@ -459,14 +471,15 @@ export function soutenuPar(
   party: Combatant[],
   leader: { actor: Combatant; value: number } | null,
   sujet: SujetDuJet,
-  eligible?: (c: Combatant) => boolean,
+  eligible: ((c: Combatant) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number; base: number; support: SupportDetail } | null {
   if (!leader) return null;
-  const support = soutienDetail(party, leader.actor, sujet, eligible);
+  const support = soutienDetail(party, leader.actor, sujet, eligible, cat);
   return {
     actor: leader.actor,
     value: leader.value + support.bonus,
-    base: skillBaseValue(leader.actor, sujet),
+    base: skillBaseValue(leader.actor, sujet, cat),
     support,
   };
 }
@@ -483,14 +496,15 @@ export function soutienDetail(
   party: Combatant[],
   leader: Combatant,
   sujet: SujetDuJet,
-  eligible?: (c: Combatant) => boolean,
+  eligible: ((c: Combatant) => boolean) | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): SupportDetail {
   const ref = sujet.skill;
-  const elig = party.filter((c) => c.id !== leader.id && peutTenter(c)
+  const elig = party.filter((c) => c.id !== leader.id && peutTenter(c, undefined, cat)
     && (ref ? hasSkillAdvance(c, ref) : true) // LDB 12 l.195
     && (eligible ? eligible(c) : true));
-  const ck = effectiveSkillCharKey(leader, sujet);
-  const b = assistBonus(elig.length, bonusDe(leader, ck));
+  const ck = effectiveSkillCharKey(leader, sujet, undefined, cat);
+  const b = assistBonus(elig.length, bonusDe(leader, ck, undefined, cat));
   return { count: b / 10, bonus: b, ids: elig.slice(0, b / 10).map((c) => c.id) };
 }
 

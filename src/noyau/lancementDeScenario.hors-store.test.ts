@@ -13,8 +13,10 @@ import { campagneDeTest } from '../scenes/fixtures/contenuDuCommun';
 import { campagneDuJeu } from './campagneLivree';
 import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.testkit';
 import { resetRule, setRule } from '../engine/policy';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { dayIndex } from '../engine/clock';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => {
@@ -24,7 +26,7 @@ beforeEach(() => {
 
 /** Lance le scénario `id` par l'unique séquence que joue aussi le menu. */
 function lancer(id: string): void {
-  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === id)!, idsDeTest));
+  lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(testScenarios.find((s) => s.id === id)!, idsDeTest, banc.getState().catalogue));
 }
 
 describe('menu des scénarios de test → lancerScenario', () => {
@@ -36,7 +38,7 @@ describe('menu des scénarios de test → lancerScenario', () => {
     expect(s.interlude?.weeks).toBe(3);
     expect(s.screen).toBe('interlude');
     expect(s.massBattle?.round).toBe(1);
-    expect(s.party.map((h) => h.id)).toEqual(sc.construire(idsDeTest).party.map((h) => h.id));
+    expect(s.party.map((h) => h.id)).toEqual(sc.construire(idsDeTest, CAT).party.map((h) => h.id));
     expect(s.scene?.id).toBe('test-bataille-de-masse');
   });
 

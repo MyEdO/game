@@ -24,10 +24,11 @@ import { fabriqueLocale } from '../engine/fabriqueDId';
 import { testScenarios } from '../scenes/test-scenarios';
 import { DESIGNATIONS } from './designations';
 import { catalogueDeLaPartie } from '../hote/contenu';
+import { composerLeJeu } from '../hote/catalogue';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, reglesMaison: {} };
+const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({}); } };
 const HEROS = { id: 'h', label: 'H', kind: 'heros', conditions: [], items: [] } as unknown as Combatant;
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);
@@ -62,7 +63,7 @@ describe('le compteur voyage dans l’instantané coop (#2907)', () => {
     try {
       const idNeuf = hote.etat().forgerUnId;
       const objets = [itemFromTrappingById('dague', idNeuf)!, itemFromTrappingById('lance', idNeuf)!];
-      const etat: EtatDeJeu = { ...hote.etat(), party: [{ ...HEROS, items: objets }] };
+      const etat = { ...hote.etat(), party: [{ ...HEROS, items: objets }] };
       const instantane = instantaneDeLaCoop(etat);
       const invite = appliquerLInstantane(instantane, etatInitialDuJeu()).etat;
       expect(invite.prochainId).toBe(hote.etat().prochainId);

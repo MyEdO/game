@@ -14,18 +14,103 @@
 import { tableTotale } from '../lib/tableTotale';
 import { GELER_LA_DONNEE, gelerProfond } from '../lib/gelerProfond';
 import {
-  catalogueDesEngins, characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, books, raceAppearance, planDeBestiaire, gods, structures,
-  materials, terrains, buildings, apparences, gabarits, gardeRobe, presetsDePersonnage,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, details, semencesDeScene, defautsDeCompilation, names, allAxes,
-  calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases, weather, weatherConditions, symptoms,
-  massBattleStructures, massBattleHazards, massBattleMightModifiers, massBattlePowerEstimate,
-  vehicles, celestialHouses, groups, psychologies, seaShanties, crewRoles, crewTestTypes, shipStations, NAVAL_TRAITS,
-  WATER_EXPOSURE, navalPorts, STEAM_BREAKDOWNS,
-  seaNavigation, seaPerils, seaWeather, shipConstruction,
-  disponibilite, riverNavigation, seaCargo, landCargo,
-  GRAPPLE, STAKES,
-  regles, MERCHANT_ARCHETYPES, TAVERN_GAMES, ACTIVITIES,
+  catalogueDesEngins,
+  characteristics,
+  species,
+  classes,
+  careers,
+  careerLevels,
+  skills,
+  talents,
+  etats,
+  maladies,
+  traits,
+  qualities,
+  qualitySubtypes,
+  qualityTypes,
+  mutations,
+  mutationTables,
+  effectTables,
+  trappings,
+  weaponGroups,
+  breathTypes,
+  damageTypes,
+  creatures,
+  spells,
+  maneuvers,
+  domains,
+  lightLevels,
+  lightTones,
+  rendus,
+  props,
+  eyes,
+  hairs,
+  stars,
+  locations,
+  books,
+  raceAppearance,
+  planDeBestiaire,
+  gods,
+  structures,
+  materials,
+  terrains,
+  buildings,
+  apparences,
+  gabarits,
+  gardeRobe,
+  presetsDePersonnage,
+  pregens,
+  oups,
+  peripeties,
+  talentsAleatoires,
+  carrieresAleatoires,
+  especesAleatoires,
+  cargaisonsAleatoires,
+  mutationNature,
+  especesCrb,
+  details,
+  semencesDeScene,
+  defautsDeCompilation,
+  names,
+  allAxes,
+  calendarMonths,
+  calendarIntercalary,
+  calendarWeekdays,
+  calendarPhases,
+  weather,
+  weatherConditions,
+  symptoms,
+  massBattleStructures,
+  massBattleHazards,
+  massBattleMightModifiers,
+  massBattlePowerEstimate,
+  vehicles,
+  celestialHouses,
+  groups,
+  psychologies,
+  seaShanties,
+  crewRoles,
+  crewTestTypes,
+  shipStations,
+  NAVAL_TRAITS,
+  WATER_EXPOSURE,
+  navalPorts,
+  STEAM_BREAKDOWNS,
+  seaNavigation,
+  seaPerils,
+  seaWeather,
+  shipConstruction,
+  disponibilite,
+  riverNavigation,
+  seaCargo,
+  landCargo,
+  GRAPPLE,
+  STAKES,
+  regles,
+  MERCHANT_ARCHETYPES,
+  TAVERN_GAMES,
+  ACTIVITIES,
+  rangeesDesSites,
 } from './index';
 // #157 : catalogues de CONTENU déjà chargés par un module dédié (`src/data/*.ts` ou `src/engine/*.ts`,
 // pas la façade `index.ts`) — importés DIRECTEMENT ici (même patron que `massBattle*` ci-dessus, qui
@@ -46,9 +131,9 @@ import { SCHEMA_DEFS } from './schemas/_registry.generated';
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { CLES_DE_DATASET, DATASET_DE_LA_CATEGORIE, ESPACES_DU_FICHIER, type CleDeDataset } from './schemas/_cles-de-dataset.generated';
 import type { CollectionDuDataset } from './schemas/_catalogue.generated';
-import { bumperDataset, memoParVersion } from './versionDataset';
+import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
-import { critiqueEntries, type CritEntry } from './criticals';
+import { critiqueEntries } from './criticals';
 import { SHIP_CRITICAL_TABLES, RIVER_CRIT_SET } from './shipCriticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
@@ -86,8 +171,6 @@ import { estObjet } from '../lib/objet.mjs';
  *  Péché non lié (`opsAuPecheSchema`), projetés par un renderer DÉDIÉ côté Codex (jamais `passiveSection`). */
 export type MiscastRowEntry = RangeeDe<typeof imparfaites>;
 
-/** Entrée de table de Blessures critiques (LDB 18 ; AA 07), partagée avec le moteur. */
-export type CritTableEntry = CritEntry;
 // Les 8 documents-tables de `criticals.json` (4 Localisations × 2 jeux) — rangées LIVE par id de
 // DOCUMENT (`critiqueEntries`, même référence que le moteur, patron `rangeesDe`).
 const criticalsTete = critiqueEntries('criticals-ldb-tete');
@@ -145,7 +228,7 @@ const ARRAYS = {
   // `src/noyau/monde/buildings` reconstruit son index au témoin de VERSION du dataset, si bien
   // qu'une entrée éditée au Codex se voit dans l'éditeur et au rendu sans rechargement.
   buildings,
-  pregens, oups, interludeEvents, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, names,
+  pregens, oups, peripeties, talentsAleatoires, carrieresAleatoires, especesAleatoires, cargaisonsAleatoires, mutationNature, especesCrb, names,
   // Axes de forces/faiblesses (#409) — mécanique MAISON, éditable au Codex comme tout catalogue.
   axes: allAxes,
   // Apparences d'objet (#2948) : catalogue d'art, édité au fichier.
@@ -216,6 +299,7 @@ const ARRAYS = {
   imparfaiteMineureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-mineure-vdm'),
   imparfaiteMajeureVdm: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-majeure-vdm'),
   colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+  citesTemples: rangeesDesSites,
   // Enjeux des cascades (`stakes.json`, tableau RACINE, #1681) : le fichier disque est DÉRIVÉ de
   // l'`exposition.edit` du def.
   stakes: STAKES,
@@ -594,7 +678,12 @@ export function repriseDuDatasetObjet(cle: ObjectDatasetKey): () => void {
   };
 }
 
-/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned). */
+/** La version de chaque dataset-tableau à sa dernière pose du seed : toute écriture de son contenu passe par le
+ *  seam, qui le versionne. #5416 */
+const versionAuSeed = new Map<DatasetKey, number>(DATASET_KEYS.map((k) => [k, versionDuDataset(k)]));
+
+/** Réinitialise tous les datasets (tableaux ET objets) au seed d'origine (JSON app-owned) ; un dataset-tableau
+ *  qu'aucune écriture n'a versionné depuis sa dernière pose du seed le porte déjà, et reste en place. */
 export function resetData(): void {
   for (const [fichier, graine] of GRAINE_EN_TETE)
     for (const [ancetre, champs] of graine) {
@@ -603,10 +692,12 @@ export function resetData(): void {
       for (const [c, v] of Object.entries(champs)) poserEnPlace(noeud, c, structuredClone(v));
     }
   for (const k of DATASET_KEYS) {
+    if (versionDuDataset(k) === versionAuSeed.get(k)) continue;
     const arr = ARRAYS[k] as unknown[];
     arr.splice(0, arr.length, ...structuredClone(SEED[k]));
     gelerLesEntrees(arr);
     bumperDataset(k);
+    versionAuSeed.set(k, versionDuDataset(k));
   }
   for (const k of OBJECT_DATASET_KEYS) setObjectDataset(k, structuredClone(OBJECT_SEED[k]) as never);
 }

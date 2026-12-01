@@ -1,7 +1,7 @@
 /**
  * Conserver les apparences : le compte de la semaine d'un héros, ce que coûte un jour de son Statut tenu, et le
- * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ; LDB 57
- * l.26-36 ; LDB 59 l.11 ; EDO 12 l.21-30
+ * Standing perçu qu'il perd ou regagne. Règle optionnelle `conserver-les-apparences`. LDB 08 l.93-101 ;
+ * LDB 57 l.26-36 ; LDB 59 l.11 ; EDO 12 l.21-30
  */
 import type { ActiveEffect, Combatant } from './types';
 import { rule } from './policy';

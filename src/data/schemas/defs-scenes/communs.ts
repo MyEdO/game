@@ -6,7 +6,7 @@ import { nommerChamps, nommerNoeud } from '../grammaire/meta';
  * `scene ⇄ effets` n'ait pas lieu — la scène porte des Flows, les effets portent des cases).
  */
 import { z } from 'zod';
-import { talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
+import { specialisationDeDressageSchema, talentRefSchema, traitPoseDeSceneSchema } from '../grammaire/reference';
 import { refOuSpec, refs, type PorteeLocale, type RefDesignee } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { listeCle } from '../grammaire/collection-cle';
@@ -21,15 +21,18 @@ export const SCENES_DU_PROJET = { collection: 'scenes', catalogue: 'scènes du p
 export const DIALOGUES_DE_LA_SCENE = { collection: 'dialogues', catalogue: 'dialogues de la scène' } as const satisfies PorteeLocale;
 /** Un personnage, parmi les entités de la scène. */
 const PERSONNAGE = { champ: 'kind', vaut: 'personnage' } as const;
-/** Les personnages de la scène, que désignent le locuteur de l'effet `startDialogue` et le soigneur de l'effet
- *  `medicalAid`. */
+/** Les personnages de la scène, que désignent le locuteur de l'effet `startDialogue`, le soigneur de l'effet
+ *  `medicalAid`, un membre de rencontre et l'occupant d'une place assise ; le lanceur et la cible de l'effet `castSpell` et
+ *  les servants d'un navire ou d'un poste la désignent, ou désignent un héros du groupe (`idDActeur`, #5403). */
 export const PERSONNAGES_DE_LA_SCENE = { collection: 'entities', catalogue: 'personnages de la scène', retient: [PERSONNAGE] } as const satisfies PorteeLocale;
+/** Les entités de la scène, de tout genre, que désigne l'effet `moveEntity`. */
+export const ENTITES_DE_LA_SCENE = { collection: 'entities', catalogue: 'entités de la scène' } as const satisfies PorteeLocale;
 /** Les marchands de la scène, les personnages qui portent `merchant`, que désigne l'effet `openMerchant`. */
 export const MARCHANDS_DE_LA_SCENE = { collection: 'entities', catalogue: 'marchands de la scène', retient: [PERSONNAGE, { champ: 'merchant' }] } as const satisfies PorteeLocale;
 /** Les rencontres de la scène, que désignent les effets `startCombat`, `startPursuit` et `startMassBattle`. */
 export const RENCONTRES_DE_LA_SCENE = { collection: 'encounters', catalogue: 'rencontres de la scène' } as const satisfies PorteeLocale;
 /** Les portées locales qu'ouvre la scène (`sceneSchema`). */
-export const PORTEES_DE_LA_SCENE: readonly PorteeLocale[] = [DIALOGUES_DE_LA_SCENE, PERSONNAGES_DE_LA_SCENE, MARCHANDS_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE];
+export const PORTEES_DE_LA_SCENE: readonly PorteeLocale[] = [DIALOGUES_DE_LA_SCENE, ENTITES_DE_LA_SCENE, PERSONNAGES_DE_LA_SCENE, MARCHANDS_DE_LA_SCENE, RENCONTRES_DE_LA_SCENE];
 
 /** `Pt` (`noyau/monde/path.ts`) — case, `z` = couche d'empilement (absent = base). */
 export const ptSchema = nommerChamps(z.strictObject({ x: z.number(), y: z.number(), z: z.number().optional() }), { x: { label: "abscisse" }, y: { label: "ordonnée" }, z: { label: "étage" } });
@@ -85,6 +88,7 @@ export const customStatblockSchema = nommerChamps(z.strictObject({
   talents: listeSansCle(z.array(talentRefSchema)).optional(),
   /** AA/MDG 12 : un affût servi, sans réaction de combat ni tour propre (`isInanimate`). */
   inert: z.boolean().optional(),
+  specialisationDeDressage: specialisationDeDressageSchema.optional(),
   /** #143 : propagé au spawn (`Combatant.followsCharacterRules`, `engine/relations.ts`). */
   followsCharacterRules: z.boolean().optional(),
-}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, inert: { label: "inerte" }, followsCharacterRules: { label: "règles de personnage" } });
+}), { type: { label: "type"  }, label: { label: "libellé" , texte: { regime: "designation"} }, char: { label: "caractéristiques" }, traits: { label: "Traits" }, size: { label: "Taille"  }, groups: { label: "groupes" , texte: { regime: "technique"} }, spells: { label: "sorts" , texte: { regime: "technique"} }, skills: { label: "Compétences" }, talents: { label: "Talents" }, inert: { label: "inerte" }, specialisationDeDressage: { label: "Spécialisation du dresseur", texte: { regime: 'technique', usage: 'référence mécanique résolue au catalogue' } }, followsCharacterRules: { label: "règles de personnage" } });

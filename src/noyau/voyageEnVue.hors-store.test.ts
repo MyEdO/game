@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { voyageEnVue } from './voyageEnVue';
 import type { RecapEvent, RecapLine } from './recapLine';
 import { encounterTable } from '../engine/travelTables';
@@ -8,10 +8,12 @@ import { weatherCondition } from '../engine/travelStages';
 import { scenario } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { ligneDeTexte } from '../engine/journal';
 
+const CAT = catalogueDuBanc();
+
 describe('la voie d’un trajet en vue', () => {
   it('un passage payé suit le milieu de son véhicule : la barge descend le fleuve, le marcheur de la même carte tient la route', () => {
     const banc = ouvrirLeBanc();
-    const carte = scenario.construire(idsDeTest).worldMap!;
+    const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const voie = (mode: string) => {
       const route = carte.routes.find((r) => r.modes.includes(mode))!;
       banc.setState({ worldMap: carte, travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode, departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 12, interrupted: false } });
@@ -24,7 +26,7 @@ describe('la voie d’un trajet en vue', () => {
 describe('la distance d’un trajet en vue', () => {
   it('à terre, en km exacts : la distance du trajet et la part faite, sans arrondi', () => {
     const banc = ouvrirLeBanc();
-    const carte = scenario.construire(idsDeTest).worldMap!;
+    const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({ worldMap: carte, travelPlan: {
       routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: 30, kmDone: 24.5, interrupted: false,
@@ -36,7 +38,7 @@ describe('la distance d’un trajet en vue', () => {
 describe('les journées closes d’un trajet en vue (#4574)', () => {
   it('à terre : chaque jour clos en données, ses bornes exactes, sa météo par id et nom sans le jet, ses lignes, ses jets et ses événements avec le dé de leur table', () => {
     const banc = ouvrirLeBanc();
-    const carte = scenario.construire(idsDeTest).worldMap!;
+    const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     const rencontre = encounterTable('dangereuses')[0];
     const evenement: RecapEvent = {
@@ -59,7 +61,7 @@ describe('la cadence d’un trajet en vue', () => {
   /** La cadence du trajet à pied de la carte fluviale, ses `orders` posés tels quels, en mode `mode`. */
   function cadence(orders: { cadence: 'commande' | 'jourParJour' } | undefined, mode: 'local' | 'hote' = 'local') {
     const banc = ouvrirLeBanc();
-    const carte = scenario.construire(idsDeTest).worldMap!;
+    const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
       worldMap: carte, net: { ...banc.getState().net, mode },

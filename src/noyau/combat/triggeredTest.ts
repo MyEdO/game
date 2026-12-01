@@ -26,8 +26,7 @@ import { combatTestPenalty } from '../../engine/conditions';
 import { testValue, rawCombatTestBase, skillBaseValue, type TestDesigne } from '../../engine/skills';
 import { type OpsCtx } from '../../engine/ops';
 import { nomDeSource } from '../../engine/faits';
-import { traceLineOf, testTraceLabel } from '../../engine/traceLine';
-import type { Combatant, Difficulty, EffectSource } from '../../engine/types';
+import type { CharKey, Combatant, Difficulty, EffectSource } from '../../engine/types';
 import { dataLabel, derivedStake, testSkillLabel } from '../../data';
 import type { Effect, Flow } from '../../data/schemas/defs-scenes/effets';
 import {
@@ -56,7 +55,7 @@ import { ancreDeLaCascade, pushStep } from '../cascade';
 import type { Jeu } from '../etat';
 
 
-import { rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi, opposedAttackerLabel, stepDetail, stepPrecision } from '../rollSeam';
+import { rollStep, surfaceOf, bandStep, monoStep, choiceStep, pushChoice, pousseSi, opposedAttackerLabel } from '../rollSeam';
 import { designeGaranti, rollLine } from '../ligneDeJet';
 import { type BuiltCascadeStep } from '../stepBrand';
 import { geometrieDuBrise, effectSourcesOf, fireOwnTestFailed } from '../triggeredEffects';
@@ -83,7 +82,7 @@ import { campSpend, spendableAdvantage } from './advantagePool';
 import { t } from '../../i18n';
 import type { FragmentDeTables, PartDeTable } from '../tablesPosees';
 import { accorderLAttaqueGratuite, applyFocusInterruption, applyBladeTrap } from '../combatFlow';
-import { ligneDeTexte, type EntreeDuJournal } from '../../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal, type SujetDuCamp } from '../../engine/journal';
 
 const ancreDuDeclencheur = (s: Jeu) => ancreDeLaCascade(s) ?? (rencontreEngagee(s) ? 'combat' : 'sequence');
 
@@ -138,8 +137,8 @@ const conditionsDuFlow = (ctx: ExecCtx): ConditionCtx => combatConditionCtx(ctx.
  *    d'affichage « lame brisée ») → return vide. Détectée par `flowHasImpureOp` (≠ « freeAttack présent » :
  *    tout marqueur à hook). Le contexte `exec` (get/set [+ freeAttack/piegeALame pour cibler le TIERS]) est
  *    requis. La continuation `after` est jouée À PART (`playAfter`), APRÈS les lignes de branche → ordre correct.
- *  - Branche à SECOND JET (nœud `test` enfoui — la Vigilance interposée par l'échec de la Surprise, LDB 13
- *    l.67) → `runCombatFlow` AUSSI : lui seul route un `test` en jet cadence-aware (`resolveFlowTest`, qui
+ *  - Branche à SECOND JET (nœud `test` enfoui — la Vigilance interposée par l'échec de la Surprise,
+ *    LDB 13 l.67) → `runCombatFlow` AUSSI : lui seul route un `test` en jet cadence-aware (`resolveFlowTest`, qui
  *    APPEND son étape à la MÊME cascade). `runPureFlowLines` LÈVE sur un tel nœud (garde anti-jet-silencieux) —
  *    l'y envoyer serait une exception en pleine résolution. */
 export function applyTriggeredTestBranch(
@@ -195,11 +194,15 @@ export function withDerivedStake(ft: FlowTest, source: EffectSource | undefined)
   return poserEnjeu(ft, derivedStake(source));
 }
 
-/** Le sujet de la trace d'un Test de donnée : sa compétence, précisée du `label` de la donnée quand elle en porte un
- *  (#4911 ; patron `turnHooks.ts`), par `former` : `stepPrecision` en trace simple, `stepDetail` dans la parenthèse
- *  de la trace opposée (`casc.opposedTrace`). */
-export function sujetDeTrace(ft: FlowTest, skillLabel: string, former: typeof stepPrecision): string {
-  return ft.label ? former(dataLabel(skillLabel), dataLabel(ft.label)) : skillLabel;
+/** Le sujet d'un Test de donnée : ce qu'il teste à sa Difficulté, précisé du `label` de la donnée quand elle en porte
+ *  un (#4911). */
+function sujetDuTestDeclenche(teste: TestDesigne, ft: FlowTest, difficulte: Difficulty): SujetDuCamp {
+  return { teste, difficulte, ...(ft.label ? { precision: dataLabel(ft.label) } : {}) };
+}
+
+/** L'entrée du Test de donnée de `c` résolu sans fenêtre : le journal est sa seule surface. */
+export function entreeDuTestDeclenche(c: Combatant, teste: TestDesigne, ft: FlowTest, difficulte: Difficulty, jet: TestResult): EntreeDuJournal {
+  return { sorte: 'jet', camp: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulte), roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success };
 }
 
 /** SOURCE UNIQUE du squelette d'étape `testDeclenche` d'un Test SIMPLE (non opposé) : ligne montée par
@@ -257,7 +260,7 @@ export function rollFrozenOpposedAttacker(attacker: Combatant, opp: NonNullable<
  * (`FlowTest.opposed.attackerLabel` : « Force/Athlétisme », une alternative). Aucun libellé n'est
  * composé ici : un flux déclare, le renderer écrit.
  */
-function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'test' | 'attackerLabel'> {
+function opposedAttackerFreeze(opp: NonNullable<FlowTest['opposed']>): Pick<OpposedFreeze, 'attackerLabel'> & { test: { characteristic: CharKey; skill?: { id: string } } } {
   return {
     test: { characteristic: opp.attacker, ...(opp.attackerSkill ? { skill: { id: opp.attackerSkill } } : {}) },
     ...(opp.attackerLabel ? { attackerLabel: opp.attackerLabel } : {}),
@@ -581,7 +584,8 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
   const exec = { get: ctx.get, set: ctx.set, opsCtx: oc, ...(ctx.freeAttack ? { freeAttack: ctx.freeAttack } : {}), ...(btFreeze ? { piegeALame: btFreeze } : {}) };
   // Ennemi OU héros rapide/auto : jet INLINE + branche + continuation ; ligne de parité.
   // `skillLabel` = la Compétence/Caractéristique RÉELLE (cadre de jet), distincte du `label` de situation.
-  const t = rollTest({ porteur: c.id, teste: designeGaranti(ft, label) }, base, difficulty, battleRng(), penalty);
+  const teste = designeGaranti(ft, label);
+  const t = rollTest({ porteur: c.id, teste }, base, difficulty, battleRng(), penalty);
   if (opp && aT && attacker) {
     // Test OPPOSÉ inline : l'attaquant figé (1ʳᵉ position) vs le jet du défenseur. `t.success`/`t.sl` du
     // jet simple sont REMPLACÉS par l'issue opposée ; la BRANCHE se lit au socle (`opposedBranchSuccess`
@@ -594,15 +598,16 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     const branchSuccess = opposedBranchSuccess(o, opp.defenderMustWin);
     // Chemin INLINE (défenseur non piloté par un humain — l.358) : ni l'attaquant ni le défenseur
     // n'ont de rangée `CascadeModal`/RollLine — le journal de combat est la SEULE surface des DEUX
-    // jets de ce Test opposé, il les PORTE : la ligne se DÉRIVE (`traceLineOf`, forme OPPOSÉE). Le
-    // côté attaquant y est nommé par la MÊME source que la fenêtre (`opposedAttackerFreeze`) et dans
-    // le MÊME ordre : le libellé AUTHORÉ d'abord, la STRUCTURE au catalogue ensuite.
+    // jets de ce Test opposé, il les PORTE sur une entrée d'opposition. Le côté attaquant y est nommé par la
+    // MÊME source que la fenêtre (`opposedAttackerFreeze`) et dans le MÊME ordre : le libellé AUTHORÉ
+    // d'abord, la STRUCTURE au catalogue ensuite.
     const gel = opposedAttackerFreeze(opp);
-    enfilerAuJournal(ctx.get, ctx.set, [ligneDeTexte(traceLineOf({
-      attacker: { who: nomDe(attacker), label: opposedAttackerLabel(gel) ?? '', roll: aT.roll, target: aT.target, sl: aT.sl },
-      defender: { who: nomDe(c), label: sujetDeTrace(ft, skillLabel, stepDetail), roll: t.roll, target: t.target, sl: t.sl, ...(bonusSL ? { slBonus: bonusSL } : {}) },
-      winner: o.winner,
-    }))], c.id);
+    enfilerAuJournal(ctx.get, ctx.set, [{
+      sorte: 'opposition',
+      attaquant: { nom: nomDe(attacker), sujet: { libelle: opposedAttackerLabel(gel) }, roll: aT.roll, cible: aT.target, dr: aT.sl },
+      defenseur: { nom: nomDe(c), sujet: sujetDuTestDeclenche(teste, ft, difficulty), roll: t.roll, cible: t.target, dr: t.sl, ...(bonusSL ? { drAccorde: bonusSL } : {}) },
+      vainqueur: o.winner,
+    }], c.id);
     const lines = applyTriggeredTestBranch(c, { success: branchSuccess, sl: t.sl }, { onSuccess: node.reussite, onFail: node.echec }, exec);
     // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test OPPOSÉ PERDU par le porteur). Une
     // égalité parfaite n'est pas un échec (statu quo) : le trigger ne part que si l'attaquant l'emporte.
@@ -612,7 +617,7 @@ export function resolveFlowTest(ctx: ExecCtx, node: Extract<Flow, { kind: 'test'
     playAfter(ctx.get, ctx.set, c, after, ctx.label, oc);
     return;
   }
-  enfilerAuJournal(ctx.get, ctx.set, [ligneDeTexte(traceLineOf({ who: nomDe(c), label: testTraceLabel(sujetDeTrace(ft, skillLabel, stepPrecision), difficulty), ...t }))], c.id);
+  enfilerAuJournal(ctx.get, ctx.set, [entreeDuTestDeclenche(c, teste, ft, difficulty, t)], c.id);
   const lines = applyTriggeredTestBranch(c, t, { onSuccess: node.reussite, onFail: node.echec }, exec);
   // SEAM `onOwnTestFailed` (combat, jet inline ennemi/auto — Test SIMPLE raté par le porteur).
   if (!t.success && !oc.noReentryOwnTestFailed) lines.push(...fireOwnTestFailed(ctx.get, c, { rng: battleRng(), sl: t.sl }));

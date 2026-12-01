@@ -1,4 +1,4 @@
-*Pages PDF 292*
+*Pages PDF 292-293*
 
 # <span id="page-291-0" data-folio="290"></span>**FAIRE SON MARCHÉ**
 

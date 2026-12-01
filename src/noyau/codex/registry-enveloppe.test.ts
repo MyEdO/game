@@ -4,7 +4,10 @@ import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { CODEX, depuisEnveloppe } from './registry';
-import { books } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { file as fichierDesLivres } from '../../data/schemas/defs/books';
 import { EXEMPTS } from '../../data/schemas/exposition-derivee';
 
 /**
@@ -75,6 +78,7 @@ const CLES: Record<string, string> = {
   "carrieresAleatoires": '0efad77909a216b4',
   "especesAleatoires": '0efad77909a216b4',
   "cargaisonsAleatoires": '15b1ab79bf407e8a',
+  "citesTemples": 'a50455b751b0e7c9',
   "axes": 'c5ccf60afbeb7d87',
   "trappings": 'd9e8aa7d2011471d',
   "siegeEngines": '8f583e09b7e35f6e',
@@ -87,7 +91,8 @@ const CLES: Record<string, string> = {
   "materials": '5e54bf1063ade837',
   "mutationNature": '15b1ab79bf407e8a',
   "mutationTables": '15b1ab79bf407e8a',
-  "effectTables": '0efad77909a216b4',
+  "effectTableRows": '72598e897c12cd55',
+  "effectTables": '5b3070e8702b2e77',
   "maneuvers": '8f583e09b7e35f6e',
   "psychologie": 'bbc92b778bdff0c9',
   "domains": 'de1aa7f76f613e28',
@@ -110,9 +115,8 @@ const CLES: Record<string, string> = {
   "raceAppearance": '42a66dc2ab19b49c',
   "pregens": '75ef39049b87be63',
   "oups": '865800cac699c951',
-  "interludeEvents": 'd8970b82531d0dd6',
   "peripeties": 'd8970b82531d0dd6',
-  "activities": '603115f165e3cb6c',
+  "activities": 'd9e8aa7d2011471d',
   "massBattlePowerEstimate": '632aa0a2a519310f',
   "massBattleMightModifiers": '632aa0a2a519310f',
   "massBattleWarMachines": '8617635e65741ec9',
@@ -221,6 +225,7 @@ const FORME: Record<string, string> = {
   "carrieresAleatoires": 'id label maison sections source sub',
   "especesAleatoires": 'id label maison sections source sub',
   "cargaisonsAleatoires": 'id label sections source sub',
+  "citesTemples": 'desc id label maison sections sub',
   "axes": 'desc id label maison meta sections',
   "trappings": 'desc id label maison meta sections source sub',
   "siegeEngines": 'desc id label meta sections source sub',
@@ -233,7 +238,8 @@ const FORME: Record<string, string> = {
   "materials": 'group id label meta sub',
   "mutationNature": 'id label sections source sub',
   "mutationTables": 'id label sections source sub',
-  "effectTables": 'id label maison sections source sub',
+  "effectTableRows": 'desc group id label maison sections source sub',
+  "effectTables": 'desc id label maison sections source sub',
   "maneuvers": 'desc id label meta sections source sub',
   "psychologie": 'desc group id label meta sections source sub',
   "domains": 'desc id label maison meta sections source',
@@ -256,7 +262,6 @@ const FORME: Record<string, string> = {
   "raceAppearance": 'id label',
   "pregens": 'desc id label maison meta source sub',
   "oups": 'id label meta source sub',
-  "interludeEvents": 'desc id label source sub',
   "peripeties": 'desc id label source sub',
   "activities": 'desc id label maison meta sections source sub',
   "massBattlePowerEstimate": 'desc id label meta source',
@@ -439,7 +444,7 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
   });
 
   it('la VALEUR de `source.book` est une ABRÉVIATION du catalogue, jamais l’id brut du livre', () => {
-    const abreviations = new Set(books.map((b) => b.abbr));
+    const abreviations = new Set(collectionDuCatalogue('books', catalogueDuProcessus()).map((b) => b.abbr));
     const bruts = CODEX.flatMap((c) =>
       c.items
         .filter((i) => i.source && !abreviations.has(i.source.book))
@@ -491,25 +496,27 @@ describe('Codex — défaut d’enveloppe (#1467 L1b)', () => {
 });
 
 describe('depuisEnveloppe — le défaut lui-même', () => {
-  const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: 'livre-de-base', page: 42 } };
+  const livre = { id: 'livre-de-test-enveloppe', type: 'books', label: 'Livre de test', abbr: 'LTE', language: null, folder: null } as const;
+  const cat = catalogueDeTest({ [fichierDesLivres]: [livre] });
+  const enveloppe = { id: 'x', label: 'X', desc: 'prose', source: { book: livre.id, page: 42 } };
 
   it('la source passe par src() : ABRÉVIATION du livre, jamais son id', () => {
-    expect(depuisEnveloppe(enveloppe).source).toEqual({ book: 'LDB', page: 42 });
+    expect(depuisEnveloppe(enveloppe, undefined, cat).source).toEqual({ book: 'LTE', page: 42 });
   });
 
   it('les extras l’emportent sur le défaut (le renommage reste visible au site)', () => {
-    expect(depuisEnveloppe(enveloppe, { desc: 'enjeu', label: 'Autre' })).toMatchObject({ desc: 'enjeu', label: 'Autre' });
+    expect(depuisEnveloppe(enveloppe, { desc: 'enjeu', label: 'Autre' }, cat)).toMatchObject({ desc: 'enjeu', label: 'Autre' });
   });
 
   it('desc ET source absentes restent ABSENTES — ni chaîne vide, ni null', () => {
-    const item = depuisEnveloppe({ id: 'x', label: 'X' });
+    const item = depuisEnveloppe({ id: 'x', label: 'X' }, undefined, cat);
     expect(Object.keys(item)).toEqual(['id', 'label']);
   });
 
   it('`maison` est projetée telle quelle quand la donnée la porte, et sa CLÉ reste absente sinon', () => {
     const raison = 'aucun folio n’imprime de catalogue de sols';
-    expect(depuisEnveloppe({ ...enveloppe, maison: raison }).maison).toBe(raison);
-    expect(Object.keys(depuisEnveloppe({ id: 'x', label: 'X' }))).not.toContain('maison');
+    expect(depuisEnveloppe({ ...enveloppe, maison: raison }, undefined, cat).maison).toBe(raison);
+    expect(Object.keys(depuisEnveloppe({ id: 'x', label: 'X' }, undefined, cat))).not.toContain('maison');
   });
 
   it('la donnée RÉELLE arrive à l’item : toute entrée de `src/data/*.json` portant `maison` le porte au Codex', () => {

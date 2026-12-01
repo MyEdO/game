@@ -21,6 +21,9 @@ import type { Entite } from '../../../src/hote/elements';
 import type { ZonesDesScenarios } from '../../../src/hote/scenarios';
 import { baseDeTest, elementSchema3 } from '../asset/modeles.testkit.ts';
 import * as projection from '../../../src/hote/projection';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /** La page témoin : son `addEventListener`, posé avant le pont, reçoit les erreurs que le test y émet ; rendu à la fin
  *  du fichier, le graphe étant partagé avec les fichiers suivants du worker. */
@@ -111,7 +114,7 @@ describe('le pont et sa partie', () => {
 
   it('la vue porte le plateau de la scène, chaque verbe de sa fenêtre en geste, et les clics du champ', () => {
     const v = vue();
-    const depart = scenario.construire(idsDeTest);
+    const depart = scenario.construire(idsDeTest, CAT);
     expect(v.plateau, 'le plateau de la scène du scénario, sans toit à lever').toEqual(plateauDeLaScene(depart.scene, [], 'tactique'));
     expect(plateauDeLaScene({ ...depart.scene, metresPerTile: 1.5 }, [], 'tactique').metresParCase, 'l’échelle que la scène déclare').toBe(1.5);
     expect(fautesDeLaFenetre(v), 'chaque verbe de la fenêtre ouverte, dessinable').toEqual([]);

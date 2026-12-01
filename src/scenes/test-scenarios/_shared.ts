@@ -1,16 +1,15 @@
 import { Combatant, type SkillInstance } from '../../engine/types';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { byId, findSiegeEngineById, type SkillRef } from '../../data';
+import type { SkillRef } from '../../data';
 import { estSpecialisable, refusDeSpec } from '../../data/schemas/catalogue/ids';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { ContenuDeScenario, LancementDeScenario } from '../../noyau/lancementDeScenario';
 import type { IconIdGenerated } from '../../data/schemas/icones.generated';
 
 /** Ajoute ou renforce une Compétence d'un héros de scénario, à la Caractéristique de la donnée. Une
  *  Compétence groupée se possède par spécialisation, désignée par son id — LDB 09 l.40, LDB 09 l.44. */
-export function renforcerCompetence(c: Combatant, skillId: string, advances: number, spec?: string, cat: Catalogue = catalogueDuProcessus()): void {
-  const def = byId('skill', skillId);
+export function renforcerCompetence(c: Combatant, skillId: string, advances: number, spec: string | undefined, cat: Catalogue): void {
+  const def = entreeDe('skills', skillId, cat);
   if (!def) throw new Error(`[scénario] Compétence inconnue : ${skillId}`);
   if (spec == null && estSpecialisable('skill', skillId, cat)) throw new Error(`[scénario] ${skillId} est groupée : sa spécialisation manque`);
   const refus = spec == null ? null : refusDeSpec('skill', skillId, spec, cat);
@@ -22,8 +21,8 @@ export function renforcerCompetence(c: Combatant, skillId: string, advances: num
 
 /** Projectiles du Groupe de l'engin servi, que possède un servant compté dans l'équipe — AA 10 l.230, AA 10 l.253.
  *  Spé = id du `weaponGroup` de l’engin. */
-export const projForPiece = (trappingId: string): SkillRef[] => {
-  const g = findSiegeEngineById(trappingId)?.weaponGroup?.id;
+export const projForPiece = (trappingId: string, cat: Catalogue): SkillRef[] => {
+  const g = entreeDe('siegeEngines', trappingId, cat)?.weaponGroup?.id;
   return g ? [{ id: 'projectiles', spec: g, value: 40 }] : [];
 };
 
@@ -54,13 +53,13 @@ export interface TestScenario {
   tests: string; // une ligne : « ce que ça vérifie »
   partyNote: string; // ex. « Arbalétrier solo »
   /** Rien de ce qui lit un dataset ne se calcule au niveau module d'un fichier de scénario (#1692). `idNeuf` : la fabrique
-   *  d'ids de la partie qui le lance (#2907). */
-  construire: (idNeuf: FabriqueDId) => ContenuDeScenario;
+   *  d'ids de la partie qui le lance (#2907) ; `cat` : son catalogue, seul lu (#5081). */
+  construire: (idNeuf: FabriqueDId, cat: Catalogue) => ContenuDeScenario;
   autoCombat?: string; // id d'encounter → démarre le combat directement
   /** Bourse de départ (le lancement écrase la richesse par défaut) — ex. payer la diligence. */
   money?: { gold: number; silver: number; brass: number };
-  /** Règles optionnelles pré-activées au lancement (mêmes ids que le panneau Règles maison, donc
-   *  modifiables en jeu) — ex. `{ 'voyage-etapes': true }` pour le Voyage par Étapes EDOC. */
+  /** Règles optionnelles sous lesquelles la partie du scénario s'ouvre, que son hôte compose dans le catalogue de la
+   *  partie (`ouvrirLaPartie`, `hote/partieDeTest.ts`) — ex. `{ 'voyage-etapes': true }` pour le Voyage par Étapes EDOC. */
   rules?: import('../../engine/policy').JeuDeRegles;
   /** Ouvre un interlude (« Entre deux aventures », LDB 23) au lancement, AVANT la bataille de masse quand il y en
    *  a une — le budget d'Activités (max 3) qu'il alloue est CELUI dans lequel puise la préparation (ADE II 8 l.65).
@@ -69,7 +68,7 @@ export interface TestScenario {
 }
 
 /** LE lancement d'un scénario (#2898), constructeur UNIQUE que partagent tous les
- *  hôtes du noyau : le contenu construit à neuf aux ids de la partie (`idNeuf`), et les réglages de la fiche. */
-export function lancementDuScenario(sc: TestScenario, idNeuf: FabriqueDId): LancementDeScenario {
-  return { ...sc.construire(idNeuf), projet: null, regles: sc.rules, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks };
+ *  hôtes du noyau : le contenu construit à neuf aux ids de la partie (`idNeuf`) sous son catalogue (`cat`), et les réglages de la fiche. */
+export function lancementDuScenario(sc: TestScenario, idNeuf: FabriqueDId, cat: Catalogue): LancementDeScenario {
+  return { ...sc.construire(idNeuf, cat), projet: null, bourse: sc.money, combatDirect: sc.autoCombat, semainesDInterlude: sc.interludeWeeks };
 }

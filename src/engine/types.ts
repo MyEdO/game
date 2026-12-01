@@ -36,8 +36,8 @@ declare const MAXIMUM_DES_BLESSURES: unique symbol;
  */
 export type MaximumDesBlessures = number & { readonly [MAXIMUM_DES_BLESSURES]: true };
 
-/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items.ts` — LDB 62
- *  l.156-164). Toute LOGIQUE d'Allonge passe par `reachIdOf`/`reachRankOf`, jamais par ce libellé. */
+/** Libellés d'AFFICHAGE de l'axe d'Allonge, PAR id d'axe (`ReachId`, `engine/items.ts` —
+ *  LDB 62 l.156-164). Toute LOGIQUE d'Allonge passe par `reachIdOf`/`reachRankOf`, jamais par ce libellé. */
 export const REACH_LABELS = {
   personnelle: 'Personnelle',
   'tres-courte': 'Très courte',
@@ -148,8 +148,12 @@ export function locationLabel(loc: HitLocation, shape: BodyShape = 'humanoide'):
 export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as const;
 /** Disponibilité d'un objet/équipement (LDB 59 « Disponibilité ») — FOYER UNIQUE du concept :
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
- *  décalage par qualité (`craftEconomy`). `HarvestRarity` l'étend de `'unique'` (récolte/trophées). */
+ *  décalage par qualité (`craftEconomy`). */
 export type Availability = (typeof AVAILABILITIES)[number];
+/** CRB 048 l.163-170 */
+export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;
+/** CRB 048 l.163-170 */
+export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_INVENTION];
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
  *  SEUL site qui nomme ce couple, et `unions-canon.test.ts` verrouille son égalité avec le schéma zod
@@ -383,7 +387,7 @@ export interface Weapon extends ProprietesIntrinsequesDArme {
   /** Attaque NATURELLE de corps (morsure/griffes/cornes…) : aucune arme tenue : ce que porte
    *  un combattant l'écarte (`porteeDuCombattant`). Stampé au spawn depuis `TraitInstance.natural` / la capacité `naturalWeapon`. */
   natural?: boolean;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.753-757) — propagée depuis `ItemInstance.sizeFor`. Différente
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée depuis `ItemInstance.sizeFor`. Différente
    *  de la Taille du porteur → −20 à tous les Tests avec cette arme (`attackModifiers`). */
   sizeFor?: import('./size').SizeCategory;
   /** Trait « Arme +N » générique SANS objet de catalogue identifié (`creatureEquip.weaponFromTrait`) :
@@ -742,6 +746,8 @@ export interface ActiveEffect {
    *  `{scale:'adventure'}` (LDB 23 l.228-234) ; Standing perdu à conserver les apparences, `{scale:'permanent'}`
    *  (`EFFET_DES_APPARENCES`, LDB 08 l.97-101). */
   statusMod?: number;
+  /** Échelons de Statut perdus (négatif), le Standing gardé, jusqu'au plus bas. CRB 048 l.206 */
+  echelonMod?: number;
   /** Jeton d'INVERSION de Test CONSOMMABLE « pour votre prochaine aventure » (op `grantReverseToken` —
    *  LDB 23 l.209 « Entraînement au Combat »/l.218 « Observer une cible ») : une UTILISATION, retirée à
    *  la consommation (`consumeReverseToken`) — sinon expire à l'interlude suivant comme `statusMod`
@@ -757,8 +763,8 @@ export interface ActiveEffect {
   /** Trait PSYCHOLOGIQUE accordé par cet effet (op `grantPsychTrait` à durée, VDM 10 l.327-330) : l'instance
    *  exacte posée dans `c.psychTraits`, retirée à l'expiration (`dropExpiredGrantedPsych`). */
   grantedPsychTrait?: import('./psychology').PsychTrait;
-  /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque, EDOC 13
-   *  l.276-277) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
+  /** Mutation TEMPORISÉE accordée par cet effet (op `rollMutation` à durée — Allure démoniaque,
+   *  EDOC 13 l.276-277) : la `Mutation` exacte posée dans `c.mutations`, DÉTACHÉE à l'expiration
    *  (`dropExpiredGrantedMutations`, engine/corruption). Une mutation de CORRUPTION (permanente) n'a pas
    *  d'effet porteur — elle vit seule dans `c.mutations`, jamais détachée. */
   grantedMutation?: import('./corruption').Mutation;
@@ -789,6 +795,10 @@ export interface ActiveEffect {
   /** « Peut relancer le prochain Test auquel elle échoue » (Bénédiction de Chance, LDB 41) —
    *  consommé à l'usage au point de relance des flux de jet (engine/activeFlags). */
   freeReroll?: boolean;
+  /** La relance gratuite (`freeReroll`) ne vaut que pour un Test de ces Compétences (ids). CRB 048 l.76, l.96 */
+  competencesDeRelance?: string[];
+  /** La relance gratuite (`freeReroll`) ne vaut qu'en aventure, jamais entre deux aventures. CRB 048 l.76 */
+  relanceEnAventure?: true;
   /** « Deux lancers, choisissez le meilleur » quand le PORTEUR inflige une Blessure Critique
    *  (Bénédiction de Sauvagerie, LDB 41) — lu par `resolveCritique` via l'attaquant. */
   critRollTwice?: boolean;
@@ -801,7 +811,13 @@ export interface ActiveEffect {
   /** +DR temporisés (ops `skillDRBonus`/`charDRBonus` exécutées — chansons de marin, MDG 09) : par
    *  Compétence (`skill`, Spécialisation comprise) OU par Caractéristique (`characteristic`), `bonus` déjà résolu numérique.
    *  Lus par `skillDRBonus`/`charDRBonusOf` (engine/ops) sur un Test RÉUSSI. */
-  drBonus?: ({ skill?: RefDesignee; bonus: number } | { characteristic: CharKey; bonus: number })[];
+  drBonus?: ({ skill?: RefDesignee; domaine?: string; bonus: number } | { characteristic: CharKey; bonus: number })[];
+  /** Aucun point de Chance aux Tests de cette Caractéristique, sa Compétence comprise (op `chanceInterdite`). Lu par
+   *  `chanceInterdite` (engine/skills) à la dépense de Chance de la porte des jets. CRB 047 l.77 */
+  chanceInterdite?: CharKey;
+  /** La première Maladresse du porteur est ignorée, et l'effet consommé (op `maladresseIgnoree`). Consommé à la
+   *  Maladresse d'arme et à l'Incantation imparfaite mineure (`maladresseIgnoree`, noyau/combatFlow). CRB 047 l.21 */
+  maladresseIgnoree?: true;
   /** Modificateur aux Tests INDIVIDUELS d'un Test d'équipage (op `crewTestMod` — « Naviguons tous
    *  ensemble », MDG 09 l.224 : +10). Lu par `crewRoleValue` (engine/crewMorale). */
   crewTestMod?: number;
@@ -817,6 +833,8 @@ export interface ActiveEffect {
   /** Aura anti-Sort (op `castWard`, LDB 42) : tout SORT (Langue (Magick)) ciblant quelqu'un à
    *  `radiusMeters` du porteur subit `mod` au Test d'incantation. */
   castWard?: { radiusMeters: number; mod: number };
+  /** Aura de combat posée par l'op `aura` (LRCC 23 l.411), projetée par `aurasDuCombat` comme celle d'un Trait. */
+  aura?: Omit<Extract<import('./ops').GameOp, { op: 'aura' }>, 'op'>;
   /** Le porteur SUFFOQUE (Noyade et Suffocation, LDB 18 l.346 — Ombres étrangleuses,
    *  Transmutation de Chamon) : −1 PB/Round, 0 PB → Inconscient, mort après BE Rounds. */
   suffocates?: boolean;
@@ -859,8 +877,8 @@ export interface ActiveEffect {
   /** SOURCE passive SUSPENDUE (identité Codex) : tout ce qu'elle émet est ignoré tant que l'effet dure
    *  — mécanisme général `engine/suspension.ts` (`sourceSuspended`/`suspendSource`), lu par le
    *  collecteur `passiveMods`, par les cycles de maladie (`symptomSuppressed`) et, pour un Talent, par la
-   *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre, LDB 72
-   *  l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
+   *  porte de possession `effectiveTalents`. Porteurs : ops `suppressSymptom` (Racine de terre,
+   *  LDB 72 l.28) et `suppressTalents` (LDB 40 l.80, l.82), fenêtre de Détermination (LDB 17 l.61). */
   suppressedSource?: CodexTarget;
   /** RESTREINT la suspension ci-dessus au SEUL État nommé (#1695) : « Retirez un État » (LDB 17 l.61)
    *  n'écarte qu'UN pion, même quand la source en porte plusieurs (Transmutation de Chamon : Aveuglé,
@@ -1074,7 +1092,7 @@ export interface ItemInstance extends ProprietesIntrinsequesDObjet {
    *  objet non-bourse. Compte de pièces (pas la valeur en sous) : `totalEncumbrance` en dérive l'Enc
    *  (1 Enc / 200 pièces, LDB 61 l.29). Manipulé par les primitives `noyau/bourseFlow.ts`. */
   money?: import('./money').Money;
-  /** Taille PRÉVUE pour l'objet (ADE II 2 l.753-757 : « la version ogre de la plupart des possessions
+  /** Taille PRÉVUE pour l'objet (ADE II 2 l.749-753 : « la version ogre de la plupart des possessions
    *  vaut deux fois l'Encombrement classique ») — copiée du catalogue (`TrappingData.sizeFor`), propagée
    *  à `Weapon.sizeFor`. Absent = taille Moyenne (le standard implicite, `effectiveSize`). Plus grande que
    *  Moyenne → Enc effectif ×2 (`totalEncumbrance`) ; manié/porté par un combattant d'une AUTRE taille →
@@ -1287,6 +1305,18 @@ export interface MentionDuPorteur {
 /** Cases d'un niveau de carrière : Augmentations et Talents de carrière achetés, ids des dotations du niveau suivant
  *  acquises. CRB 018 l.21-25 */
 export interface CasesDuNiveau { achats: number; dotations: string[] }
+
+/** CRB 021 l.203 */
+export type CauseDuDeces =
+  | { genre: 'coup'; assaillantId?: string }
+  | { genre: 'agonie' }
+  | { genre: 'hemorragie' }
+  | { genre: 'maladie'; maladieId: string }
+  | { genre: 'effet'; source?: EffectSource }
+  | { genre: 'noyade' };
+
+/** CRB 021 l.203 ; CRB 047 l.53 */
+export type Destinee = { nature: 'proposee' | 'convenue'; texte: string } | { nature: 'table'; rangee: string };
 
 export interface Combatant {
   id: string;
@@ -1516,9 +1546,12 @@ export interface Combatant {
   sinPoints?: number;
   /** Armes INHABITUELLES maîtrisées (ids de trapping, `TrappingData.id`) — ACE 12 l.17
    *  « Entraînement avec une arme inhabituelle ». Tant qu'une arme `requiresMastery` n'est pas
-   *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute, LDB 09
-   *  l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
+   *  maîtrisée, son porteur est traité comme SANS la Compétence du Groupe (carac brute,
+   *  LDB 09 l.44 ; Défauts contextuels du Groupe — cf. `weaponUnmastered`). */
   masteredWeapons?: string[];
+  /** Le héros connaît un expert : le Test pour en trouver un ne se tente plus, ce qui l'exige s'ouvre (`ActivityDef.expert`).
+   *  CRB 048 l.80, l.88 */
+  expertConnu?: true;
   /** Effets magiques actifs et temporisés (buffs de Bénédiction/Sort). */
   activeEffects?: ActiveEffect[];
   /** Pénalités/blocages d'incantation temporisés (contrecoups des tables d'Imparfaites/Colère,
@@ -1535,8 +1568,10 @@ export interface Combatant {
   /** Artisanat en cours (« Tout travail inachevé peut être conservé », LDB 23 l.102) — DONNÉE
    *  PERSISTÉE AU HÉROS (survit à la clôture d'un interlude — `InterludeState.perHero` est
    *  reconstruit à neuf à CHAQUE ouverture, `ouvrirLInterlude`). `trappingId` = id de l'objet
-   *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). */
-  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty };
+   *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
+   *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
+   *  d'Artisanat. CRB 048 l.163-170 */
+  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/
@@ -1547,10 +1582,12 @@ export interface Combatant {
   movement: number;
   // Destin / Résilience (LDB 17 l.9)
   fate?: number;
+  /** CRB 021 l.203 ; CRB 047 l.53 */
+  destinee?: Destinee;
   fortune?: number;
   resilience?: number;
   resolve?: number;
-  /** Base de la Fortune maximale d'un héros 5e (CRB 116 l.36), lue par `fortuneMax`. */
+  /** Base de la Fortune maximale d'un héros 5e (CRB 116 l.35), lue par `fortuneMax`. */
   fortuneDeBase?: number;
   /** Talent Résistance (Menace), LDB 10 l.1016-1020 : specs (normalisées) dont l'auto-succès « premier
    *  Test pour résister à la menace » a DÉJÀ servi cette séance de jeu. Remis à zéro par la couture de
@@ -1662,8 +1699,10 @@ export interface Combatant {
   /** A déjà bénéficié d'un soin de Blessures (Guérison) cette rencontre (LDB 09 l.260).
    *  Réinitialisé au début de chaque combat (lancerLeCombat). N'affecte PAS l'arrêt d'Hémorragie. */
   soinRencontreUtilise?: boolean;
-  /** Mort (résultat létal ou mort lente). Hors de combat définitif. */
+  /** Hors de combat définitif. */
   dead?: boolean;
+  /** CRB 021 l.203 */
+  deces?: CauseDuDeces;
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;
@@ -1693,18 +1732,17 @@ export interface Combatant {
   /** Perturbante (LDB 62 l.272-274) : mode « Repousser » armé — la prochaine attaque réussie repousse
    *  d'1 m par DR au lieu de causer des Dégâts. Consommé par l'attaque (héros uniquement). */
   pushbackMode?: boolean;
-  /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (Perturbant :
-   *  −20 aux Tests, LDB 85 l.262) — recalculé chaque Round par le hook `recompute-auras` à partir des
-   *  `TraitData.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
+  /** `passive` des AURAS de combat à portée desquelles ce combattant se trouve (LDB 85 l.262 ; LRCC 23 l.411),
+   *  projetés par `aurasDuCombat` (`noyau/monde/auras.ts`) depuis les `TraitData.aura` et `ActiveEffect.aura` voisines, lu par `combatTestPenaltyParts` (pool des auras,
    *  LDB 85 l.262) et par `skillDRBonus`/`charDRBonusOf`. Générique (toute aura). Chaque op voyage
-   *  emballée en `PassiveMod` : son `src` porte le TRAIT émetteur, ce qui NOMME la chip du jet. */
+   *  emballée en `PassiveMod` : son `src` porte le trait ou l'effet émetteur, ce qui NOMME la chip du jet. */
   auraMods?: import('./ops').PassiveMod[];
   // Avancement par Points d'Expérience (héros uniquement, LDB Carrières)
   /** PX disponibles à dépenser. */
   xp?: number;
   /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante) ; le
-   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine. LDB 07
-   *  l.45 ; CRB 045 l.15 */
+   *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine.
+   *  LDB 07 l.49 ; CRB 045 l.15 */
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Modèle de progression (`MODELES_DE_PROGRESSION`, `engine/modeleDeProgression.ts`) ; absent = `'4e'`. */
   progression?: '5e';
@@ -1853,11 +1891,22 @@ export type ContexteDeTest = 'psych' | 'perilDesEaux' | 'bandages' | Amateur;
 /** Le Test qu'une inversion vise : Compétence (`skill` absent = Test de Caractéristique `characteristic`, ou
  *  jeton « tout Test »), Caractéristique et contexte. `horsAventure` : Test joué entre deux aventures, où aucun
  *  jeton « pour votre prochaine aventure » ne vaut (LDB 23 l.209/218). */
-export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true }
+export interface ReverseQuery extends SujetDuJet { contexte?: ContexteDeTest; horsAventure?: true; activite?: string }
 
-/** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique) ; `illimite` :
- *  jamais consommé (ACE 12 l.60 « tout Test »). */
-export interface JetonDInversion extends SujetDuJet { contexte?: ContexteDeTest; illimite?: true }
+/** Polarité d'une source d'Avantage de Test : Avantage ou Désavantage. CRB 024 l.46-50 */
+export type SensDuJeton = 'avantage' | 'desavantage';
+
+/** Jeton d'inversion : le Test qu'il couvre (`characteristic` : tout Test de cette Caractéristique ; `activite` : les seuls
+ *  Tests de cette Activité) ; `illimite` : jamais consommé (ACE 12 l.60 « tout Test »). Sans `sens`, l'inversion est
+ *  offerte au joueur (LDB 23 l.209/218) ; avec `sens`, c'est une source d'Avantage ou de Désavantage que la porte des
+ *  jets applique d'office (CRB 024 l.46-50). `entreDeuxAventures` : il ne vaut qu'entre deux aventures (CRB 046 l.41). */
+export interface JetonDInversion extends SujetDuJet {
+  contexte?: ContexteDeTest;
+  illimite?: true;
+  sens?: SensDuJeton;
+  activite?: string;
+  entreDeuxAventures?: true;
+}
 
 export const STAKE_FORMS = ['verbatim', 'descripteur'] as const;
 /** Forme déclarée d'un enjeu — union FERMÉE dérivée de `STAKE_FORMS`. */

@@ -219,7 +219,7 @@ describe('#1050 — Résistance (Menace) d’une étape de cascade : routée sur
     setup();
     banc.setState({
       pendingCascade: cascadeDeTest([
-        { teste: TESTE_DE_TEST, id: 'st0', kind: 'maladieDeFinDeCombat', actorId: 'h2', groupOwner: true, menace: 'magie', label: fixtureText('Menace'), target: 40, rollLabel: 'Résistance' },
+        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st0', kind: 'maladieDeFinDeCombat', actorId: 'h2', groupOwner: true, menace: 'magie', label: fixtureText('Menace'), target: 40, rollLabel: 'Résistance' },
       ]),
     });
   };

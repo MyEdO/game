@@ -74,7 +74,8 @@
     "label": "Clan Eshin",
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 32
+      "page": 17,
+      "note": "LRCC 14 l.3"
     }
   },
   {
@@ -622,7 +623,7 @@
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.974"
+      "note": "ADE II 02 l.970"
     }
   },
   {
@@ -820,7 +821,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 98,
-      "note": "CRB 018 l.3363"
+      "note": "CRB 018 l.3345"
     }
   }
 ]

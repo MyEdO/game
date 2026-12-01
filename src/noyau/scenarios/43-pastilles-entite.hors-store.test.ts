@@ -1,15 +1,17 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/43-pastilles-entite';
 import { offresDeLActif, offresParPorteur, type Offre } from '../actionRegistry';
 import { activeCombatant } from '../combatFlow';
 import type { Jeu } from '../etat';
 import { chebyshev } from '../../engine/grid';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * PASTILLES D'ENTITÉ — le scénario COUVRE-T-IL vraiment les gestes qu'il annonce ? (#1411 P2-C, R3)
@@ -20,7 +22,7 @@ const scenarioConstruit = scenario.construire(idsDeTest);
  * familles d'entités offrent bien leurs gestes à l'actif, à une case, sans un pas de déplacement.
  */
 function ouvrir() {
-  banc.setState({ party: scenario.construire(idsDeTest).party });
+  banc.setState({ party: scenario.construire(idsDeTest, banc.getState().catalogue).party });
   banc.getState().lancerLaScene(scenarioConstruit.scene);
   banc.getState().lancerLeCombat('enc-pastilles');
   banc.getState().fenetreValider('debutDuRound');

@@ -269,8 +269,9 @@ cette clé est jugé chapitre par chapitre. Lue par l'unique `_lib.mjs#sansFolio
 `[{ chiffre, pages: [a, b] }]`, le chiffre romain imprimé en onglet et l'ÉTENDUE de pages PDF, de la
 première à la dernière qui l'IMPRIMENT (une page paire en frontière de chapitre n'est rattachée à
 aucun chiffre) ; `null` DÉCLARÉ pour un livre qui n'en imprime aucun. Son voisin `gabaritOnglet` =
-`{ police, taille, bandeHaute }`, MESURÉ au PDF (police sans préfixe de sous-ensemble, corps en pt, pt
-sous le haut de page que le HAUT de l'onglet ne dépasse pas), `null` avec `onglets` : un livre de plus reste UN fichier de
+`{ police, tailles, bandeHaute }`, MESURÉ au PDF (police sans préfixe de sous-ensemble, `tailles` = les
+corps en pt que le livre imprime, liste non vide, croissante, sans doublon, pt sous le haut de page
+que le HAUT de l'onglet ne dépasse pas), `null` avec `onglets` : un livre de plus reste UN fichier de
 donnée. `onglets` se LIT au PDF, jamais à la main : `python scripts/raw/onglets.py <id>` l'écrit,
 `--check` la relit sans rien écrire et rapporte les pages impaires sans onglet ; un livre sans
 `gabaritOnglet` est refusé et nommé. La sonde passe par le **lecteur géométrique**
@@ -442,7 +443,10 @@ servi est `recouper-source.mjs` (ci-dessus). Selon que le livre a ou non une str
 sortir **vide** (son seul contenu est un saut de ligne) alors que la couche texte du PDF en porte
 des milliers de caractères. Une page vide est INVISIBLE pour un simple inventaire des pages
 absentes : les deux découpeurs la mesurent (`pagesPerdues` de `scripts/raw/lib/marker-pages.mjs` —
-page vide ou absente chez Marker **et** plus de 200 caractères lus par pypdf) et **refusent de
+page vide ou absente chez Marker **et** plus de 200 caractères **affichés** par la page du PDF :
+`scripts/raw/lib/pdf-affiche.py`, les caractères pdfminer dont le centre tombe dans la page — un texte
+dessiné hors page, comme la 4e de couverture posée à x < 0 sur la couverture à plat du *Rat Cornu*,
+ne compte pas) et **refusent de
 découper** en imprimant, pour chaque page, la commande de **ré-extraction ciblée** à jouer
 (`--disable_ocr --force_layout_block Text --page_range <k>` sur cette page seule, sortie dans
 `restitutions/<k>/` à côté des tranches). Au run suivant, `restituerPages` fusionne ces restitutions
@@ -452,6 +456,20 @@ déjà pleine, elle lève. Mesuré sur le *WFRP 5e Core Rulebook* : pages PDF 17
 `--force_ocr` n'y change RIEN (même page vide) : c'est la mise en page qui gate, pas la couche texte ;
 `--force_layout_block Text` la saute et rend le texte à plat (titres et paragraphes non séparés, à
 recoller au PDF si la page est citée).
+
+**Blocs perdus** — la même mise en page jette aussi des BLOCS d'une page qu'elle rend par ailleurs :
+encadré de puces, table, légende de plan (*Le Rat Cornu Compagnon* p.27 et p.33, motivations de
+clan ; p.90, table des difficultés du crochetage). Les deux découpeurs les mesurent (`blocsPerdus`
+de `scripts/raw/lib/marker-pages.mjs`, lignes lues par `pdf-affiche.py --lignes`) : pour chaque page
+non vide, les lignes **affichées** du PDF dont les mots, mis bout à bout sans blancs, ne se
+retrouvent ni dans la page Marker ni dans ses deux voisines ; une ligne d'un seul mot ne tranche
+pas, le folio et toute ligne répétée sur trois pages ou plus (titre courant, filigrane) sont
+écartés. Ils impriment `BLOCS PERDUS : page N, k ligne(s), m mot(s)` par run de lignes absentes
+consécutives, **sans refuser la découpe** : le bloc se répare au `.md` découpé (§ 7). Bruit mesuré
+(#5330) : 8 runs au *Rat Cornu Compagnon*, 14 au *Rat Cornu*, 19 au *Pouvoir derrière le Trône
+Compagnon*, 56 au *Core Rulebook* ; un run d'une ligne est souvent un titre rendu autrement par
+Marker, mais le titre seul d'une table jetée aussi (p.90 ci-dessus : ses cellules d'un mot ne
+tranchent pas) — chaque run se vérifie au PDF.
 
 Les noms de dossier et de chapitre sont **ASCII** : les scripts de découpe écrivent par `nomAscii`
 (`scripts/source/nom-ascii.mjs`, la seule translittération du dépôt) et la garde
@@ -541,15 +559,13 @@ Trois points d'enregistrement, dans cet ordre :
    OBLIGATOIRE sur une entrée de fiche, `bloque` seul est refusé. Elle couvre tout topic de la fiche
    qui n'a pas d'entrée propre (la plus spécifique l'emporte), et `raw:reconcile` CRÉDITE les
    chapitres de cœur dont toutes les fiches qui les décrivent sont ainsi déclarées : aucune entrée
-   `B2 <ABRÉV> <ch>` à écrire au stock. L'entrée vit aussi longtemps que son ticket
-   (`scripts/git-hooks/porte-du-commit.mjs`, `evaluateRegistresPorteurs`, qui boucle sur les registres
-   PORTEURS de ticket listés par `scripts/hooks/registres-porteurs.json`) : à la fermeture elle part,
-   et tout topic encore non implémenté redevient orphelin, à ticketer nommément.
+   `B2 <ABRÉV> <ch>` à écrire au stock. Une entrée de fiche exige un ticket ouvert et doit couvrir au
+   moins un topic en B1 ou créditer effectivement un chapitre en B2, `raw:reconcile` refusant les
+   entrées sans couverture et `raw:implemente` les topics orphelins.
 2. **`docs/raw/sources.md`** — la page des sources est TRANSVERSE : elle vit à la racine de l'Atlas et
    porte les livres de TOUS les cœurs, quel que soit le cœur du livre ajouté (ou son absence de cœur).
-   Y ajouter une ligne à la table *Les N livres* (abrév, titre, dossier,
-   rôle en une phrase) et incrémenter le compte en tête de fichier (« Le **RAW** du projet = ces
-   **N livres** »). Si le livre a des chapitres purement narratifs/de cadre (gazetteer), documenter
+   Y ajouter une ligne à la table (abrév, titre, dossier, rôle en une phrase), sans aucun compte
+   écrit à la main (garde `scripts/raw/check-atlas-counts.mjs`). Si le livre a des chapitres purement narratifs/de cadre (gazetteer), documenter
    le partage règles/cadre ici ou dans `AGENTS.md`.
 3. **`AGENTS.md`** (§ *Sources VF*) — ajouter l'entrée abrév + dossier + **périmètre par passage** dans
    la liste **RÈGLES & STATS** de `docs/sources-vf.md` (arbitrage 2026-07-10 : tout livre FR peut fournir
@@ -583,7 +599,10 @@ Ce qu'on sait des CHAPITRES d'un livre y vit, en DEUX listes d'objets qui désig
 - **`enCatalogue`** — `{ book, ch, catalogue, from?, to?, title? }` par chapitre de DONNÉES que
   l'Atlas transcrit verbatim (§ 4), **une entrée par chapitre ET par catalogue** : un chapitre qui
   alimente deux catalogues porte deux entrées. `from`/`to`/`title` n'y servent qu'à n'en transcrire
-  qu'une PLAGE de sous-section, pour un chapitre trop large pour le catalogue.
+  qu'une PLAGE de sous-section, pour un chapitre trop large pour le catalogue. La garde
+  `scripts/raw/check-catalogue-complete.mjs` n'exige alors au bloc que les sections ouvertes dans la
+  plage, découpée par `chapterFile` comme dans `build-catalogs.mjs` ; une entrée sans plage du même
+  chapitre le rend dû en entier.
 
 L'ORDRE des entrées est celui du registre des livres, puis du numéro de chapitre — c'est aussi
 l'ordre des blocs dans les catalogues produits (rien n'est retrié à la lecture).
@@ -803,7 +822,39 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   condition que l'appariement soit unique et garde l'ordre des lignes ; une ancienne ligne non appariée est
   supprimée si toutes les nouvelles sont appariées. Une réf vers une ligne supprimée ou non appariable
   est RAPPORTÉE (sortie en échec), jamais réécrite : après une ré-extraction COMPLÈTE, la plupart des
-  réfs de synthèse sortent donc rapportées, à reprendre à la main, au lieu d'être devinées. Il ne doit être lancé
+  réfs de synthèse sortent donc rapportées, à reprendre à la main, au lieu d'être devinées. Les racines citantes
+  sont `src`, `projets`, `hotes`, `scripts`, `docs`, `.claude`, `.agents` et `oxlint.config.mjs`, hors l'Atlas
+  (`docs/raw`, ré-ancré par ses propres fiches), les archives datées (`docs/plans`, `docs/superpowers`,
+  `docs/retours`, `.claude/soldes`) ou figées (`scripts/migrations`, `scripts/ops/sondes`), les bancs de
+  l'outillage (`scripts/test`, tout `fixtures/` et tout `*.test.*` sous `scripts/`) et tout chemin ignoré par git
+  (cache, doc généré, sortie, `node_modules`), plus les dossiers de fiches des projets. Chaque numéro d'une réf se porte : une liste s'écrit
+  `l.N/M`, une plage `l.N-M`, et les deux se mêlent en liste de plages (`l.192-198/275-285` : `/` et `+` ouvrent
+  une ancre, `-` clôt la précédente, `ancresDuSuffixe` de `scripts/raw/_lib.mjs`) ; une réf au folio suit la même
+  grammaire (`p.196/199`, `ancresDuFolio`). Ce qu'une réf couvre se juge
+  ancre par ancre, jamais en boîte englobante, au folio comme à la ligne et dans le code comme dans l'Atlas :
+  couverture (`coverage.mjs`), réconciliation (`reconcile.mjs`),
+  rapport Implémente (`build-implemente.mjs`), ligne vide (`check-code-refs.mjs`), intégrité
+  (`rawRefIntegrity.mjs`, `audit-refs-chapitre.mjs`) et ré-ancrage ; seule la borne de chapitre lit la borne haute
+  de la réf entière (`borneHaute`, `check-refs.mjs` et `check-code-refs.mjs`). Une virgule ou un tiret cadratin collé au suffixe est refusé (`citation-graphy-guard.mjs`,
+  classe (k)), car son nombre ne serait ni borné ni ré-ancré ; un ` — ` entouré d'espaces puis une valeur
+  (`LDB 12 l.28 — 01-05 réussit`) est de la prose, acceptée. Une réf tient sur UNE ligne : coupée en tout point
+  de la réf (entre deux mots de son sigle, entre sigle et chapitre, après `ch.`, `l.` ou `p.`, ou après un
+  séparateur de suffixe `-`, `/` ou `+` pendant), elle est refusée (classe (l)), car aucun scanner ne la lirait.
+  La commande documentée est `--apply --remap`. Un REJEU ne réécrit rien, et une réf non portable y reste
+  rapportée tant que sa ligne reste reconnaissable ; les pages de l'Atlas passent par le même rejeu.
+  Un fichier citant modifié ou non suivi se confronte, ligne à ligne par POSITION (plus longue sous-suite commune),
+  à deux images entières : son texte `HEAD` et le texte exact que la passe y écrit. Celle qui apparie le plus de
+  ses lignes dit son état ; à égalité, l'alignement se fait sur `HEAD` et toute ligne est modifiée. Une ligne de
+  `HEAD` se porte. Une ligne déjà portée n'est jamais réécrite : le portage est rejoué sur sa ligne `HEAD` alignée
+  et ses seules raisons se rapportent, si bien qu'une réf encore non portable reste rapportée. Une ligne non
+  appariée est modifiée à la main et n'est jamais réécrite ; elle se compare à SA seule ligne `HEAD` : sa
+  vis-à-vis, ou, dans un bloc de lignes non appariées qui garde son nombre de lignes, la ligne `HEAD` de même rang.
+  Un bloc qui gagne ou perd des lignes n'aligne aucune ligne. Un rapport n'est émis que sans ambiguïté, sinon
+  silence, et la première passe a déjà rapporté : une réf est RAPPORTÉE, avec le motif « ligne modifiée, réf à
+  porter à la main », seulement si elle est identique à une réf de SA ligne `HEAD` alignée que le portage
+  changerait ou ne saurait porter, ET si elle n'égale aucune valeur que la passe écrit sur une ligne de son bloc
+  (une réf de l'image portée du bloc qui diffère de sa réf `HEAD`) ; à égalité d'images, le bloc d'une ligne
+  appariée à `HEAD` est le fichier entier. Toute autre réf se tait. Il ne doit être lancé
   **qu'avant de committer** une nouvelle extraction de la Source — une fois committée, `git HEAD`
   == l'arbre de travail et la carte devient un no-op. Ne jamais lancer `--remap` sur une Source déjà
   committée : il recalerait aussi les réfs des autres livres via le diff `git HEAD`↔arbre.
@@ -814,10 +865,13 @@ node scripts/raw/reconcile.mjs            # code ↔ Atlas : Sens A (règle cod�
   pour les autres livres (dont un nouveau livre comme MDG), il ne fait qu'un comptage global des
   mentions par livre (section *Autres livres* du rapport), sans le calcul de trou fin par ligne.
 
-## 7. Corriger un défaut d'extraction (table cassée, césure, chapitre mal titré, page perdue)
+## 7. Corriger un défaut d'extraction (table cassée, césure, chapitre mal titré, page ou bloc perdu)
 
 Un `.md` de `Source/` n'est pas figé : une table recollée de travers, un paragraphe coupé par une
-césure, une page que Marker a sautée se corrigent **à la main**, au PDF. Ce geste **déplace du
+césure, une page que Marker a sautée, un bloc qu'il a jeté (`BLOCS PERDUS` du découpeur, § « Blocs
+perdus ») se corrigent **à la main**, au PDF. Un bloc perdu se COPIE verbatim depuis le PDF et
+s'insère à SA place dans le flux : après le paragraphe que le PDF lit juste avant lui, dans le
+fichier qui porte ce paragraphe. Ce geste **déplace du
 texte**, donc il déplace ce qui le cite : les numéros de ligne des réfs de l'Atlas et du code, et les
 **adresses** `descRef` de la donnée. Tout se rejoue en une passe, et **tout part dans le MÊME
 commit** (Source corrigée + réfs recalées + adresses recalées). Les rapports purs d’index et d’implémentation sont produits là où on les lit (`npm run docs:build`, CI comprise) ; les fiches manuscrites portent leurs liens fixes.
@@ -831,7 +885,7 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
 1. **Éditer** `Source/<livre>/NN - X.md`, la page PDF ouverte à côté — verbatim, y compris les
    coquilles du livre. Les marqueurs `<span … data-folio="N">` sont l'ancrage de page : on les
    déplace avec leur texte, on n'en invente pas.
-2. `node scripts/raw/reanchor.mjs --apply --remap` — **avant** de committer la Source. La clause de
+2. `node scripts/raw/reanchor.mjs --apply --remap` — **avant** de committer la Source, rejouable sans réécriture sur le même état, ses réfs non portables rapportées de nouveau (§6). La clause de
    `--remap` est écrite plus haut (§6, « Ne jamais lancer `--remap` sur une Source déjà committée ») :
    la carte de recalage se lit du diff `git HEAD`↔arbre, elle n'existe donc que tant que la
    correction n'est pas commitée. Les stocks keyés par section (`slug#occ :: …`) suivent la MÊME
@@ -936,6 +990,16 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   `HTML_TAG` vit dans `src/data/schemas/source/normalize.ts` et sert AUSSI au volet E de
   `src/data/prose-resolution.test.ts` : la prose **adressée** ne rend pas plus de HTML que la prose
   copiée — un `<br>` resté dans une cellule du `Source/` ne peut donc pas atteindre le joueur.
+- `node scripts/raw/check-folio-continuity.mjs` (`npm run raw:check-folio-continuity`) — continuité
+  des folios `data-folio`, refus DUR sans stock, chaque site nommé avec son geste : un **saut** dans un
+  fichier ; une **jonction**, quand le 1er folio d'un chapitre dépasse de plus de 1 le plus grand folio
+  ancré par tous les chapitres précédents du livre ; un **doublon**, folio ancré dans deux chapitres
+  dont l'ancre de l'antérieur n'ouvre aucun contenu, ni texte ni titre (l'ancre se retire ; un fichier
+  bouchon de page partagée n'ouvre aucun contenu, il se supprime) ; une **ligne 1** `*Pages PDF a[-b]*`
+  dont `a` et `b` ne valent pas la plus petite et la plus grande page ancrée (id `page-K-0` → page K+1 ;
+  la plage se recale aussi à la liste de découpe du livre s'il en a une). Une page réellement partagée, texte
+  des deux côtés, est légitime. L'index `00` est hors des volets entre chapitres. Seconde passe : les
+  ancres sans contenu, triées au PDF (`empty-folios-perdues-stock.json`, `empty-folios-benignes-stock.json`).
 - `node scripts/raw/check-source-tables.mjs` — tables cassées du `Source/` (cinq familles, stock
   nominatif décroissant `scripts/raw/source-tables-stock.json`) ; le geste est le tableau
   « défaut de table → geste » du §7. `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-tables.mjs` régénère le stock après une

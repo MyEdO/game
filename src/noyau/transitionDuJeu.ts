@@ -8,26 +8,52 @@ import { computeStateVisible, exploreAvec } from './visionState';
 import { memoriserLesPersonnesVues } from './visionDuGroupe';
 import type { EtatDeJeu } from './etat';
 import { brouillonTenu } from './acteDeSoin';
-import { herosPlaces, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { aurasDuCombat } from './monde/auras';
+import { herosPlaces, hommesDeMainDe, membresDeLaCompagnieDuGroupe, placeDuHeros } from './compagnies';
+import { maxBy } from '../engine/pick';
+import { testValue } from '../engine/skills';
 import { ecrireActeur } from './monde/combatants';
 import { siegeDuHeros } from './sieges';
 
 /**
- * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose sept
+ * Rend l'écriture que la transition de `prev` à `s` appelle, ou `null`. Elle compose huit
  * observations de la même écriture : les Blessures des combattants touchés (`blessuresSuivies`),
  * l'occupation des sièges (`chaisesLevees`), le meneur désigné qui a quitté le groupe (`meneurParti`), le payeur désigné
- * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place (`patronParti`, sur les Blessures
- * réconciliées), puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les cinq
- * premières rendent : la vision qu'elles changent est celle que le
+ * du panier qui l'a quitté (`payeurParti`), le patron qui a quitté sa place ou qui est mort (`patronsTombes`, sur les
+ * Blessures réconciliées), les auras de combat (`aurasSuivies`), projetées sur le combat que ces écritures rendent,
+ * puis la mémoire de la vue (`memoireDeLaVue`), lue sur l'état que les six premières rendent : la vision qu'elles changent est celle que le
  * propriétaire va poser ; enfin le brouillon du soin de l'infirmerie (`brouillonTenu`), sur les Blessures réconciliées.
  */
 export function transitionDuJeu(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   const scene = chaisesLevees(prev, s);
   const ecriture = { ...blessuresSuivies(prev, s), ...(scene ? { scene } : {}), ...meneurParti(prev, s), ...payeurParti(prev, s) };
-  Object.assign(ecriture, patronParti(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, patronsTombes(prev, { ...s, ...ecriture }));
+  Object.assign(ecriture, aurasSuivies(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, memoireDeLaVue(prev, { ...s, ...ecriture }));
   Object.assign(ecriture, brouillonTenu({ ...s, ...ecriture }));
   return Object.keys(ecriture).length ? ecriture : null;
+}
+
+/**
+ * L'AURA SUIT SON PORTEUR (LDB 85 l.262 ; LRCC 23 l.411) : toute écriture qui remplace le combat ou la scène reprojette
+ * les auras (`aurasDuCombat`) sur la position, les États et les effets qu'elle rend, sans s'accrocher à aucun écrivain
+ * (déplacement, lancer, dissipation, fin de Round). Les `auraMods` se posent EN PLACE sur le combattant : un flux qui tient
+ * un combattant le garde, l'aura changeant à chaque pas près d'une source. Le combat n'est rendu, copié en surface sans
+ * copier son tableau `combatants` (à la différence de `touchActors`), que si une aura a bougé ; rejouée sans changement,
+ * l'observation ne rend rien (réentrance structurelle).
+ */
+function aurasSuivies(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> {
+  const battle = s.battle;
+  if (!battle || (battle === prev.battle && s.scene === prev.scene)) return {};
+  const auras = aurasDuCombat(s.scene, battle.combatants);
+  let change = false;
+  for (const c of battle.combatants) {
+    const voulu = auras.get(c.id);
+    if (JSON.stringify(voulu) === JSON.stringify(c.auraMods)) continue;
+    c.auraMods = voulu;
+    change = true;
+  }
+  return change ? { battle: { ...battle } } : {};
 }
 
 /**
@@ -111,17 +137,38 @@ function payeurParti(prev: EtatDeJeu, s: EtatDeJeu): Pick<EtatDeJeu, 'merchant'>
   return memes || !m?.payeur || membresDeLaCompagnieDuGroupe(s).some((h) => h.id === m.payeur) ? null : { merchant: { ...m, payeur: undefined } };
 }
 
-/** L'HOMME DE MAIN DONT LE PATRON A QUITTÉ SA PLACE (renvoyé, remplacé sous un autre id) N'EN A PLUS, par la même
- *  observation que `meneurParti`, sur les héros placés (`placeDuHeros`) : il reprend le siège que tenait son patron
- *  (`net.ownership` de `prev`). Un patron mort reste placé et garde ses Hommes de main. LDB 75 l.11 */
-function patronParti(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
+/** LES HOMMES DE MAIN D'UN PATRON TOMBÉ, par la même observation que `meneurParti`, sur les héros placés
+ *  (`placeDuHeros`) :
+ *  - le patron qui a quitté sa place (renvoyé, remplacé sous un autre id) n'a plus d'Hommes de main : chacun reprend le
+ *    siège que son patron tenait (`net.ownership` de `prev`) ;
+ *  - sous la succession que le jeu déclare (`successionDuPatron`), le patron mort n'en a plus : son meilleur Homme de
+ *    main vivant pour ce critère (`testValue`, l'ordre des héros placés départageant) lui succède à son siège, et les
+ *    autres le prennent pour patron. Sans déclaration, le patron mort garde ses Hommes de main.
+ *  La succession se lit sur l'état, jamais sur la différence avec `prev` : une mort s'écrit en place sur le héros placé
+ *  (`touchActors`), que `prev` porte déjà. LDB 75 l.11 ; MyEdO/game#5276 */
+function patronsTombes(prev: EtatDeJeu, s: EtatDeJeu): Partial<EtatDeJeu> | null {
   if (s.party === prev.party && s.compagnies === prev.compagnies) return null;
-  const orphelins = herosPlaces(s).filter((h) => h.patron !== undefined && !placeDuHeros(s, h.patron));
-  if (!orphelins.length) return null;
+  const places = herosPlaces(s);
   const ownership = { ...s.net.ownership };
-  for (const h of orphelins) ownership[h.id] = siegeDuHeros(prev.net, h);
+  const patrons = new Map<string, string | undefined>();
+  for (const h of places.filter((x) => x.patron !== undefined && !placeDuHeros(s, x.patron))) {
+    ownership[h.id] = siegeDuHeros(prev.net, h);
+    patrons.set(h.id, undefined);
+  }
+  const critere = s.successionDuPatron;
+  for (const mort of critere === null ? [] : places.filter((p) => p.dead)) {
+    const hommes = hommesDeMainDe(s, mort.id);
+    const successeur = maxBy(hommes.filter((h) => !h.dead), (h) => testValue(h, critere!))?.item;
+    if (!successeur) continue;
+    ownership[successeur.id] = siegeDuHeros(s.net, mort);
+    for (const h of hommes) patrons.set(h.id, h === successeur ? undefined : successeur.id);
+  }
+  if (!patrons.size) return null;
   return {
-    ...ecrireActeur(s, orphelins.map((h) => h.id), ({ patron: _ancien, ...h }) => h),
+    ...ecrireActeur(s, [...patrons.keys()], ({ patron: _ancien, ...h }) => {
+      const patron = patrons.get(h.id);
+      return patron === undefined ? h : { ...h, patron };
+    }),
     net: { ...s.net, ownership },
   };
 }

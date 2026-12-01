@@ -62,9 +62,7 @@ Etiquette (Servants), Read/Write
 
 **Trappings:** Estate Cottage, Quality Clothing
 
-<span id="page-138-0" data-folio="139"></span>VIII
-
-While some gamekeepers show their love of the outdoors and their respect for wildlife, some are just bullies who love their authority and the chance to lord it over fellow common folk. They meet any incursion upon the estates they view as their own, with brutal violence.
+<span id="page-138-0" data-folio="139"></span>While some gamekeepers show their love of the outdoors and their respect for wildlife, some are just bullies who love their authority and the chance to lord it over fellow common folk. They meet any incursion upon the estates they view as their own, with brutal violence.
 
 As the aristocracy increasingly turns towards having managed hunting grounds on their expansive estates, there is an increasing need for people to do the managing. Gamekeepers are responsible for this and spend more of their time out in the fields and woodland making sure it can attract and support as many animals as possible, and making sure none of these stocks are stolen by poachers.
 

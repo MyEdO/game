@@ -17,7 +17,7 @@ import type { Dialogue } from './monde/scene';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import type { GameOp, OpsCtx, OpsCtxGele, PairedSense } from '../engine/ops';
 import type { TestResult, OpposedResult, EchecSansJet, JetPose } from '../engine/tests';
-import type { AttackComposition, AttackResult, DefenseMode, ModLine, RollBreakdown } from '../engine/combat';
+import type { AttackComposition, AttackResult, DefenseMode, JetDePiece, ModLine } from '../engine/combat';
 import type { AttackKind, ManoeuvreComposee } from '../engine/creatureAttacks';
 import type { CriticalResolved, OrigineCritique } from '../engine/critical';
 import type { OupsResolved } from '../engine/oups';
@@ -117,9 +117,15 @@ export interface EtatDialogue {
  *  session CONSERVÉS — on avance DANS la conversation, on n'en ouvre pas une autre), ou clôture. */
 export type DialogueTransition = EtatDialogue | 'close';
 
+/** Le héros qui porte un Flow tiré d'une rangée de table (`runFlow`), et la rangée qui l'a tiré (`source`, id stable) :
+ *  les ops du monde de ses branches s'écrivent sous elle (`jouerLesOpsDuMonde`). LDB 22 l.5 ; CRB 046 l.5 ; CRB 047 l.5 */
+export interface PorteurDuFlow { heroId: string; source?: string }
+
 /** Test de compétence interactif en attente d'acquittement par le joueur. */
 export interface PendingTest {
   actorId: string;
+  /** Le héros qui porte le Flow du Test (`runFlow`) et sa rangée : ses branches se jouent portées par lui. */
+  porteur?: PorteurDuFlow;
   /** Intitulé de la SITUATION (« Esquiver les piques de la dalle ») → titre de la modale. */
   label: string;
   /** Compétence/Caractéristique RÉELLE testée (« Athlétisme », « Dextérité ») → libellé du cadre de
@@ -150,8 +156,8 @@ export interface PendingTest {
   psychMod?: number;
   /** Libellé lisible du malus psy social (« Animosité −20 envers Elfe ») pour la modale de Test. */
   psychDetail?: string;
-  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre, ACE 12
-   *  l.60-62) — lu par l'inversion (LDB 12 l.42). */
+  /** CONTEXTE du Test que l'interlocuteur déclare (sa fiche : amateur d'art ou de théâtre,
+   *  ACE 12 l.60-62) — lu par l'inversion (LDB 12 l.42). */
   contexte?: ContexteDeTest;
   /** Jet de la table Capricieux tiré par l'interlocuteur (MSRC 15 l.149-159), UNE fois par Test, seedé —
    *  porté pour l'affichage (la table est celle de la créature, pas un mod de l'acteur). */
@@ -426,7 +432,7 @@ export interface PendingAttack {
    *  en bougeant » (LDB 14 l.70) MAIS consomme son Mouvement (cf. jetValider('attaque')). Proposé seulement s'il
    *  n'a pas déjà bougé. */
   tirImmobile?: boolean;
-  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.724) : le joueur choisit de tirer sans la
+  /** Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : le joueur choisit de tirer sans la
    *  corde AVANT le jet — `weaponContextOf` en dérive `WeaponContext.harpoonRopeCut` (Portée 60, perte de
    *  l'Atout Immobilisante, cf. `effectiveWeapon`). Proposé seulement si l'arme tirée porte la capacité
    *  `ItemCapabilities.ropeMode` (arbitrage user « mode de tir choisi », #476). */
@@ -521,11 +527,11 @@ export interface PendingCleave {
   attackerId: string;
   hitIds: string[];
   count: number;
-  /** Mode Frappe Mortelle (option, hors Taille) : la poursuite EXIGE de tuer chaque cible (LDB 14
-   *  l.9). Absent/false = balayage de Taille (enchaîne sur une simple touche, LDB 85 l.362). */
+  /** Mode Frappe Mortelle (option, hors Taille) : la poursuite EXIGE de tuer chaque cible
+   *  (LDB 14 l.9). Absent/false = balayage de Taille (enchaîne sur une simple touche, LDB 85 l.362). */
   fm?: boolean;
-  /** La restitution du coup qui a ouvert la chaîne (`SuiteDeCoup.restitution`, LDB 85 l.43, LDB 21
-   *  l.33) : versée dans la suite de chaque maillon, jouée à la fermeture de la chaîne. */
+  /** La restitution du coup qui a ouvert la chaîne (`SuiteDeCoup.restitution`, LDB 85 l.43,
+   *  LDB 21 l.33) : versée dans la suite de chaque maillon, jouée à la fermeture de la chaîne. */
   restitution?: SuiteDeCoup['restitution'];
 }
 /** Sélection de la 2ᵉ cible du Maniement de deux armes, calquée sur PendingCleave (renoncer :
@@ -890,8 +896,8 @@ export type CoupDeTouche =
       coupDuMarin?: never;
     };
 
-/** Le coup qu'encaisse le marin d'un Critique de coque à l'Équipage, sa touche calculée contre LUI : MDG 13
- *  l.584 ; LDB 85 l.360-361. Donnée SÉRIALISABLE, que le pipeline du marin ré-entre. */
+/** Le coup qu'encaisse le marin d'un Critique de coque à l'Équipage, sa touche calculée contre LUI :
+ *  MDG 13 l.584 ; LDB 85 l.360-361. Donnée SÉRIALISABLE, que le pipeline du marin ré-entre. */
 export type CoupDuMarin = CoupDeTouche & { attackerId: string; marinId: string };
 
 /** Déviation Critique en attente (LDB 63 l.30) : une victime a subi une Blessure Critique — Coup
@@ -1034,7 +1040,7 @@ export type EnchainementDuCoup =
 
 /** Tirs d'une bordée dont le coup reste à faire naître, dans l'ordre des pièces (MDG 14 l.128). `actedAvant` : l'`acted` du
  *  navire avant la bordée, rendu après chaque coup — la bordée est une tâche d'équipage (MDG 14 l.37). */
-export interface TirsDeBordee { targetId: string; actedAvant: boolean; tirs: { tireurId: string; weapon: Weapon; jet: RollBreakdown }[] }
+export interface TirsDeBordee { targetId: string; actedAvant: boolean; tirs: { tireurId: string; weapon: Weapon; jet: JetDePiece }[] }
 
 /** État d'une chaîne de BALAYAGE en cours (Frappe Mortelle/Taille, LDB 14 l.9 / 85 l.299) : cibles
  *  déjà frappées, enchaînements consommés, borne BCC, mode (Taille vs Frappe Mortelle). */
@@ -1394,14 +1400,14 @@ export interface PendingCast {
   choixDeCibles?: IdDeChoixDeCibles;
   /** Surincantation : nombre de PAS alloués à chaque axe (chaque pas = +2 DR du surplus). L'effet
    *  d'UN pas est SOURCE-AWARE (`engine/overcast.ts`) — Sort/Miracle : +valeur initiale (×initial,
-   *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE, LDB 41
-   *  l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
+   *  LDB 47 l.13-17 / 42 l.7-13) ; Bénédiction : +6 m Portée / +1 Cible / +6 Rounds (FIXE,
+   *  LDB 41 l.21-27, pas de ZdE). `range`/`zone`/`duration` étendent Portée/gabarit/durée ; `targets` débloque
    *  des cibles SUPPLÉMENTAIRES (`extraTargetIds`, capacité = `extraTargetCapacity`). `damage` regagne
    *  des Dégâts au Projectile magique sous le Tableau de Surincantation VDM (`VDM 02 l.198`) —
    *  absent des sources non-missile / hors option (`overcastAxes` ne l'expose alors pas). */
   overcast?: { range: number; zone: number; duration: number; targets: number; damage: number };
-  /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration` (EDOC 13
-   *  l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
+  /** Jets sur le Tableau CHOISIS par le lanceur, borné aux pas alloués à `overcast.duration`
+   *  (EDOC 13 l.276 : « vous POUVEZ » — le jet sur le Tableau est déclinable, jamais forcé). Absent = tous les pas
    *  (le paquet complet reste le geste zéro-clic) — clampé par réglage `cast.surincantation*` si la Durée redescend. */
   chosenTableRolls?: number;
   extraTargetIds?: string[];
@@ -1686,8 +1692,12 @@ export type Cloture =
   | { verbe: 'reprendreEntretienDeLHorloge'; minutes: number; apresLesRounds?: true }
   /** L'opération armée après le Round de sa passe (`medicFlow.poursuivreLOperation`, LDB 12 l.172). */
   | { verbe: 'poursuivreLOperation' }
-  /** Suite d'une nuit de repos dont les Rounds sont joués (`openRestNight`). */
-  | { verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number; extraContagion: import('./contagion').ContagionSpec[] }
+  | {
+    verbe: 'reprendreLaNuit'; p: import('./restFlow').PendingRest; nightsLeft: number;
+    extraContagion: import('./contagion').ContagionSpec[]; reprise?: import('./restFlow').RepriseDeLaNuitReglee;
+  }
+  | { verbe: 'reprendreLeRepos'; reprise: import('./restFlow').RepriseDuRepos }
+  | { verbe: 'terminerLInterlude'; suite: import('./interludeFlow').SuiteDuReposDInterlude }
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Accostage d'une séquence close par la sortie d'hôte de son Test (`seaVoyageFlow.finalizePortArrival`). */
@@ -1698,7 +1708,7 @@ export type Cloture =
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */
-  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number }
+  | { verbe: 'reprendreFlow'; flow: Flow; label?: string; sl?: number; porteur?: PorteurDuFlow }
   /** Reste d'une pile de Flow d'effet déclenché, rejoué par le walker de COMBAT (`runCombatFlow`) sur
    *  sa cible et avec le contexte porté de sa pile. */
   | { verbe: 'reprendreFlowDeCombat'; flow: Flow; cibleId: string; ctx: OpsCtxPorte; label: string }
@@ -1736,7 +1746,8 @@ type IdentitesDuChoix = { sceneId: string | null; ids: string[] };
 
 export interface CascadeStepMeta {
   [key: string]: number | string | boolean | string[] | ModLine[] | Flow | GameOp[] | OpsCtxPorte | Cloture[]
-    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix | undefined;
+    | OpposedFreeze | FreeAttackFreeze | BladeTrapFreeze | ManeuverDefenseFreeze | IdentitesDuChoix
+    | import('./verdictsDInterlude').CibleDeDressage | import('./restFlow').RepriseDuRepos | undefined;
   /** DÉCLARE que cette étape fait ATTENDRE sa conséquence à un jet ou à un choix (#1508, #4011) : le lot, la pile,
    *  le coup ou l'étape dont l'application l'a poussée lui confie SA SUITE (`apresSuite`) au lieu de continuer
    *  par-dessus. Posé par les mints (`operationsDe`, `chuteDe`, `nombreDAttaquesSubies`, `testDeclenche`,
@@ -1744,6 +1755,15 @@ export interface CascadeStepMeta {
    *  et `cascade.commitStep` (`combatEffects.comptePorteursDeSuite`), qui n'ont ainsi aucune liste de `kind` à tenir —
    *  un kind de plus déclare le même champ et il est servi. */
   differeLaSuite?: boolean;
+  /** CRB 021 l.203 */
+  defuntId?: string;
+  repriseDuRepos?: import('./restFlow').RepriseDuRepos;
+  /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
+  incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
+  beteDInterlude?: string;
+  rangeeDeLIncident?: string;
+  /** LDB 85 l.106 ; CRB 115 l.338 */
+  apprentissageDeDressage?: import('./verdictsDInterlude').CibleDeDressage;
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];
@@ -1792,6 +1812,9 @@ export interface CascadeStepMeta {
   /** Libellé et DR du Flow de SCÈNE qu'une étape `choixDeFlux` reprend (`combatEffects.ouvrirLeChoixDuFlow`). */
   flowLabel?: string;
   flowSl?: number;
+  /** Le héros qui porte le Flow qu'une étape `choixDeFlux` reprend, et sa rangée (`PorteurDuFlow`). */
+  flowPorteur?: string;
+  flowSource?: string;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
@@ -1923,6 +1946,8 @@ export interface BatchParticipant extends RollParticipant {
    *  propriétaire — naval : `crewRoleValue().used`) : son jet le nomme (#4848), la ligne de jet NOMME la
    *  Compétence (Z5), le rôle tenu n'étant que la PROVENANCE. */
   teste: TestDesigne;
+  /** Difficulté du Test de la rangée : elle est dans `target`, la ligne la dit (`RollParticipant.difficulty`). */
+  difficulty: Difficulty;
   /** RÔLE tenu (id stable de `crew-roles`) — PROVENANCE de la rangée, jamais son libellé de ligne. */
   roleId?: string;
   /** Contribue DOUBLE à l'agrégat sommé (rôle essentiel MDG 14 l.19 — « compte double », générique). */
@@ -1988,8 +2013,8 @@ export interface CascadeDeTirage {
   forcedRoll?: number;
   /** Modificateur VIVANT : `factor` × le COMPTEUR `counter` de l'ACTEUR de l'étape, lu à l'instant du
    *  TIRAGE et versé dans `mod` par `liveTableDecl` (le seul site qui compose une déclaration).
-   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux, LDB 40
-   *  l.53 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
+   *  Déclaré par les tables dont le RAW date le modificateur du LANCER — Colère des dieux,
+   *  LDB 40 l.46 : « Lorsque vous effectuez un lancer sur le tableau de la Colère des dieux, ajoutez-y +10
    *  pour chaque Point de Péché que vous avez déjà accumulé. » Figer cette valeur à l'OUVERTURE de
    *  l'étape ferait tirer une rafale de Colères au compteur périmé (la 1ʳᵉ expie, la 2ᵉ garderait
    *  l'ancien total). Le `mod` posé à la construction reste ADDITIF (les deux se cumulent). */
@@ -2307,10 +2332,11 @@ export type CascadeStepBase = CascadeStepCore & LectureDuDe;
 /** Étape qui LANCE un dé : `target` (cible effective) et `rollLabel` (compétence lancée) vont
  *  ENSEMBLE — la ligne de jet a besoin des deux (`RollLine`, contrat d'affichage `docs/ajouter-un-flux-de-jet.md`). */
 export type CascadeRollStep = CascadeStepCore & { target: number; rollLabel: string } & (
-  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848) : son jet le nomme, l'inversion (Talent,
-   *  jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test. */
-  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne })
-  | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined }));
+  /** CE QUE TESTE l'étape, Compétence ou Caractéristique (#4848), et à quelle Difficulté : son jet le nomme, l'inversion
+   *  (Talent, jeton) le lit, comme `BatchParticipant.teste`. Un pourcentage pur (`'seuil'`) n'est pas un Test : son
+   *  libellé nomme ce qui se joue. */
+  | (Extract<LectureDuDe, { evaluation?: 'test' }> & { teste: TestDesigne; difficulty: Difficulty })
+  | (Extract<LectureDuDe, { evaluation: 'seuil' }> & { teste?: undefined; label: PlayerText }));
 
 /** Étape qui lance un dé LU EN TEST (`LectureDuDe` `'test'`, LDB 12 l.28). */
 export type CascadeTestStep = Extract<CascadeRollStep, { evaluation?: 'test' }>;

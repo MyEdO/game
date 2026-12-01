@@ -23,7 +23,7 @@ import {
   woundsFromHit,
 } from './combat';
 
-describe('Portée des tirs (table des Difficultés, 14 - _GoBack.md l.82-118 ; 1 case = 2 m)', () => {
+describe('Portée des tirs (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118 ; 1 case = 2 m)', () => {
   it('Bout portant +40, Courte +20, Moyenne +0, Longue −10, Extrême −30, au-delà = null', () => {
     const R = 50; // Arc : Portée 50 m
     expect(rangeBandModifier(2, R, 2)).toBe(40); // 4 m ≤ 5 (÷10) — Bout portant
@@ -345,6 +345,7 @@ import {
   resolveCounterspell,
   isDispellableSpell,
   type SpellLike,
+  type SortNomme,
   incantationArcane,
 } from './magic';
 import { rollMiscast } from './miscast';
@@ -665,7 +666,7 @@ describe('Magie — Projectile magique', () => {
   it('Dégâts = Dégâts du sort + DR + BFM, Localisation = jet inversé', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 30 }, [], 15);
-    const spell: SpellLike = { ...FLECHETTE, damage: 4 };
+    const spell: SortNomme = { ...FLECHETTE, id: 'flechette', damage: 4 };
     const res = resolveMagicMissile(c, target, spell, makeRNG(5));
     if (res.hit) {
       expect(res.location).toBe(hitLocation(reverseRoll(res.roll)));
@@ -726,7 +727,8 @@ describe('Magie — correctifs de fidélité (audit)', () => {
   it('B1 : un Projectile « ignore le Bonus d’Endurance » ne déduit pas le BE', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 30 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 39 }, [], 20); // BE 3
-    const spell: SpellLike = {
+    const spell: SortNomme = {
+      id: 'vortex-d-ames',
       label: 'Vortex d’âmes',
       ecole: 'Magie des Arcanes',
       cn: 0,
@@ -747,22 +749,27 @@ describe('Magie — correctifs de fidélité (audit)', () => {
   // durée STRUCTURÉE. (L'échelle Rounds est portée par `{kind:'rounds'}`, hors de durationClockMinutes.)
   it('durationClockMinutes : clock littéral/(Bonus de X)/(X), untilDawn ; null hors-horloge', () => {
     const c = caster({ 'force-mentale': 45, intelligence: 38 }); // BFM 4 ; Int 38
-    expect(durationClockMinutes({ kind: 'clock', value: 1, unit: 'hours' }, c, 0, desDuTest)).toBe(60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' }, c, 0, desDuTest)).toBe(4 * 24 * 60);
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' }, c, 0, desDuTest)).toBe(4);
-    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unit: 'minutes' }, c, 0, desDuTest)).toBe(38); // carac PLEINE
+    expect(durationClockMinutes({ kind: 'clock', value: 1, unit: 'hours' }, c, 0, 0, desDuTest)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'days' }, c, 0, 0, desDuTest)).toBe(4 * 24 * 60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'minutes' }, c, 0, 0, desDuTest)).toBe(4);
+    expect(durationClockMinutes({ kind: 'clock', value: { charOf: 'intelligence' }, unit: 'minutes' }, c, 0, 0, desDuTest)).toBe(38); // carac PLEINE
     // « Jusqu'au lever du soleil » : prochaine aube (05:00) ; à l'aube pile → un cycle entier.
-    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 0, desDuTest)).toBe(5 * 60);
-    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 5 * 60, desDuTest)).toBe(24 * 60);
+    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 0, 0, desDuTest)).toBe(5 * 60);
+    expect(durationClockMinutes({ kind: 'untilDawn' }, c, 5 * 60, 0, desDuTest)).toBe(24 * 60);
     // Hors-horloge : Rounds (échelle tactique), Instantané, Spécial → null (rien d'inventé).
-    expect(durationClockMinutes({ kind: 'rounds', value: 6 }, c, 0, desDuTest)).toBeNull();
-    expect(durationClockMinutes({ kind: 'instant' }, c, 0, desDuTest)).toBeNull();
-    expect(durationClockMinutes({ kind: 'special', text: 'Spécial' }, c, 0, desDuTest)).toBeNull();
+    expect(durationClockMinutes({ kind: 'rounds', value: 6 }, c, 0, 0, desDuTest)).toBeNull();
+    expect(durationClockMinutes({ kind: 'instant' }, c, 0, 0, desDuTest)).toBeNull();
+    expect(durationClockMinutes({ kind: 'special', text: 'Spécial' }, c, 0, 0, desDuTest)).toBeNull();
     // AUCUN plancher moteur : à BFM 0, « (Bonus de FM) heures » vaut 0 minute — comme la même formule
     // en Rounds. Un minimum vit dans la FORMULE du sort (`{minimum, of}`), jamais ici.
     const faible = caster({ 'force-mentale': 9 });
-    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' }, faible, 0, desDuTest)).toBe(0);
-    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unit: 'hours' }, faible, 0, desDuTest)).toBe(60);
+    expect(durationClockMinutes({ kind: 'clock', value: { bonusOf: 'force-mentale' }, unit: 'hours' }, faible, 0, 0, desDuTest)).toBe(0);
+    expect(durationClockMinutes({ kind: 'clock', value: { minimum: 1, of: { bonusOf: 'force-mentale' } }, unit: 'hours' }, faible, 0, 0, desDuTest)).toBe(60);
+  });
+
+  it('durationClockMinutes : une durée qui porte le DR compte le DR du lancer (LRCC 23 l.459-467)', () => {
+    const c = caster({ 'force-mentale': 45 }); // BFM 4
+    expect(durationClockMinutes({ kind: 'clock', value: { sum: [{ bonusOf: 'force-mentale' }, { sl: true }] }, unit: 'minutes' }, c, 0, 3, desDuTest)).toBe(7);
   });
 });
 

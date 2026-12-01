@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { structureImmune } from '../../engine/structures';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { scenario } from '../../scenes/test-scenarios/42-belier-porte';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { bus, EVT, type ChargeDAttaque } from '../bus';
 import { buildAiInput, runEnemyAI } from '../combatFlow';
 import type { BattleState } from '../etat';
@@ -10,6 +10,8 @@ import { chooseEnemyAction } from '../monde/ai';
 import { distanceDeContact } from '../monde/footprint';
 import { leaveChef, serveAtPoste, translaterFormation } from '../monde/shipPostes';
 import { placeCombatant } from '../monde/spawn';
+
+const CAT = catalogueDuBanc();
 
 const GRAINE = 2;
 
@@ -22,7 +24,7 @@ function donnerLeTour(banc: Banc, id: string, round?: number): void {
 
 function ouvrirLeSiege(auContact = false) {
   const banc = ouvrirLeBanc({ graine: GRAINE });
-  const { party, scene } = scenario.construire(idsDeTest);
+  const { party, scene } = scenario.construire(idsDeTest, CAT);
   banc.setState({ party });
   banc.actions.lancerLaScene(scene);
   banc.actions.lancerLeCombat(scenario.autoCombat!);

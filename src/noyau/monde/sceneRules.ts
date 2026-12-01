@@ -1,6 +1,6 @@
 /**
  * Modificateurs de combat dérivés de la SCÈNE (obscurité / météo) et empreinte des décors.
- * Source : LDB `14 - _GoBack.md` l.75, l.76, l.82. Vit au noyau (lit la Scène) ;
+ * Source : LDB `14 - Critiques et Maladresses.md` l.75, l.76, l.82. Vit au noyau (lit la Scène) ;
  * les valeurs sont injectées dans `attackModifiers`/`defenseModifiers` via `env` (cf. combatFlow).
  */
 import type { Scene, SceneDuVolume, SceneEntity } from './scene';

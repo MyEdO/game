@@ -1,7 +1,7 @@
 import { nommerChamps, metaDesChamps } from '../grammaire/meta';
 /**
- * Schéma de `artillery-misfire.json` — Incidents de Tir d'Artillerie par Salve (Aux Armes, AA
- * l.3940-3946). Type de `ArtilleryMisfireEntry` (`src/data/artilleryMisfire.ts`), table SŒUR de
+ * Schéma de `artillery-misfire.json` — Incidents de Tir d'Artillerie par Salve (Aux Armes,
+ * AA 10 l.270-277). Type de `ArtilleryMisfireEntry` (`src/data/artilleryMisfire.ts`), table SŒUR de
  * `structure-criticals.json` (même patron `{enveloppe, die, entries}`).
  */
 import { z } from 'zod';

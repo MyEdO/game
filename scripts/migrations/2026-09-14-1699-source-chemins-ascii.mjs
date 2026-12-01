@@ -35,7 +35,7 @@
  *     gitignorés, absents d'un worktree lié, et VIDERAIT le stock. Le pas rend 0 geste quand ce fichier
  *     est ABSENT de l'arbre — c'est le cas depuis que les ancres sans contenu vivent en deux stocks
  *     nominatifs à chemins COMPLETS (`empty-folios-perdues-stock.json`, `…-benignes-stock.json`),
- *     couverts par le pas 5 comme `scripts/raw/folio-gaps-stock.json` l'est déjà.
+ *     couverts par le pas 5.
  *
  * `--dry` PAR DÉFAUT (rien n'est écrit, le plan est imprimé) ; `--apply` écrit.
  * PÉRIMÈTRE DU REJEU : `PERIMETRE` (`scripts/migrations/replay.mjs`) ne couvre PAS `Source/` — l'idempotence de
@@ -231,7 +231,7 @@ export function couplesTextuels(mappe) {
  * même nom).
  *
  * N'entre sinon qu'un basename UNIQUE sur tout `Source/`. Un basename porté par plusieurs livres
- * (`00 - Index.md`, `01 - _GoBack.md`…) est AMBIGU : le réécrire à l'aveugle choisirait un livre au
+ * (`00 - Index.md`, `02 - Introduction.md`…) est AMBIGU : le réécrire à l'aveugle choisirait un livre au
  * hasard. Ceux-là sont rendus à part, NOMMÉS, et se corrigent à la main avec leur contexte.
  * @param {readonly string[]} suivis @param {Map<string,string>} mappe
  * @returns {{ uniques: [string, string][], ambigus: [string, string][] }}

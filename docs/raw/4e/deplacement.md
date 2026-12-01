@@ -286,8 +286,8 @@ Au-delà de la limite :
 **Boiteux** : max ½ vitesse de marche ; impossible d'être monté, portée ou tirée. Prolonger le
 trajet augmente la durée d'une Étape. EDOC 07 l.157-159.
 
-**Patte brisée** : Fracture (Majeure) + immobilisation. M divisé par 2 si guérison. EDOC 07
-l.145-147.
+**Patte brisée** : Fracture (Majeure) + immobilisation. M divisé par 2 si guérison.
+EDOC 07 l.161-163.
 
 **Perte d'un fer** : Test **Chevaucher Complexe (-10)** ou chute (2 m). Déplacement au pas jusqu'au
 maréchal-ferrant. EDOC 07 l.165-167.

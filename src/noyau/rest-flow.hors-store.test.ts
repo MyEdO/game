@@ -19,7 +19,9 @@ import { makeRNG } from '../engine/dice';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import { addRestZone } from './sceneEdit';
 import { restSchema } from '../data/schemas/defs-scenes/effets';
-import { resolveStake } from '../data';
+import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { categorieDeLEntreeDeLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { contractDisease, tickDisease, diseaseDefs } from '../engine/disease';
 import { spellOps } from '../engine/flowCore';
 import { battleRng as battleRngFor } from './battleRng';
@@ -34,7 +36,6 @@ import type { Combatant, ItemInstance } from '../engine/types';
 import { WORLD_STEP_OWNER, type CascadeStep } from './pendings';
 import { deFixe } from '../engine/dice.testkit';
 import { setCadence } from '../engine/cadence';
-import { setRule } from '../engine/policy';
 import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -43,7 +44,9 @@ import { texteDe } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
+const ration = (uid: string): ItemInstance => ({
+  ...itemFromTrappingById('ration', idsDeTest, undefined, undefined, banc.getState().catalogue)!, uid, enc: 0,
+});
 
 /** Pose la bourse de la BANDE à un montant EXACT : purge toute bourse existante, puis crédite le doyen
  *  (les tests de repos ne vérifient que le TOTAL du groupe, qu'il tienne sur une ou plusieurs bourses). */
@@ -174,13 +177,13 @@ describe('ouvrirLeRepos / choix par héros', () => {
   it('cascade : valider un TEST QUOTIDIEN de maladie raté applique son `onFail` (applicateur maladie-test-quotidien, #674)', () => {
     // DERNIER maillon de prod : la bande est verrouillée par `jetValider('cascade')`, l'applier `maladie-test-quotidien`
     // lit `row.meta.onFail` et le passe à `applyOps`. Aucun appel direct au moteur ici.
-    const h = banc.getState().party[0];
-    h.diseases = [contractDisease('pneumonie', battleRngFor())!];
+    const { party: [h], catalogue } = banc.getState();
+    h.diseases = [contractDisease('pneumonie', battleRngFor(), undefined, catalogue)!];
     banc.setState((s) => ({ party: [...s.party] }));
-    const onFail = spellOps(diseaseDefs()['pneumonie'].dailyTest!.test.echec, 'target');
+    const onFail = spellOps(diseaseDefs(catalogue)['pneumonie'].dailyTest!.test.echec, 'target');
     const bande = (id: string) => cascadeDeTest([
       { id, kind: 'maladie-test-quotidien', label: fixtureText('Fièvre (Pneumonie)'), aggregate: 'none',
-        participants: [{ teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
+        participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 30, target: 30,
           meta: { diseaseName: 'pneumonie', symptomId: 'fievre', opsEchec: onFail },
           result: { roll: 99, target: 30, sl: -6, success: false } }] },
     ], { title: 'Entretien', purpose: 'travel' });
@@ -202,7 +205,7 @@ describe('ouvrirLeRepos / choix par héros', () => {
     // Cascade à une BANDE de marche forcée (#1117 L3), jet de la rangée figé sur un ÉCHEC.
     banc.setState({ pendingCascade: cascadeDeTest([
       { id: 'bande-m1', kind: 'marche-forcee', label: fixtureText('Marche forcée'), aggregate: 'none',
-        participants: [{ teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: -4, success: false } }] },
+        participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: h.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 99, target: 40, sl: -4, success: false } }] },
     ], { title: 'Marche', purpose: 'travel' }) });
     banc.getState().jetValider('cascade'); // verrouille l'échec → +Exténué (applyForcedMarch)
     expect(stacks(banc.getState().party[0], 'extenue')).toBe(exten0 + 1);
@@ -213,7 +216,8 @@ describe('ouvrirLeRepos / choix par héros', () => {
     const sc = emptyScene('scene-test', 10, 10);
     sc.weather = 'pluie';
     banc.setState({ scene: sc });
-    banc.getState().party[1].items!.push({ ...itemFromTrappingById('tente', idsDeTest)!, uid: 't', enc: 2, equipped: false });
+    const { party, catalogue } = banc.getState();
+    party[1].items!.push({ ...itemFromTrappingById('tente', idsDeTest, undefined, undefined, catalogue)!, uid: 't', enc: 2, equipped: false });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { camp: true } });
     banc.getState().fenetreValider('repos');
     const cas = banc.getState().pendingCascade!;
@@ -273,7 +277,7 @@ describe('couchage À BORD (MDG) — le navire n’est pas un bivouac', () => {
 
   it('à terre SANS navire : offre inchangée (pas de couchage `bord`)', () => {
     expect(lodgingOptions({ places: { camp: true }, offres: [] })).toEqual(['dehors']);
-    expect(lodgingOptions({ places: { auberge: true }, offres: offresDeLAubergeDeScene() })).toEqual(['commune', 'dehors']);
+    expect(lodgingOptions({ places: { auberge: true }, offres: offresDeLAubergeDeScene(banc.getState().catalogue) })).toEqual(['commune', 'dehors']);
   });
 });
 
@@ -352,9 +356,10 @@ describe('qualité de l’hébergement — prix et Courante galopante (LDB 66 l.
     expect(Object.values(banc.getState().pendingRest!.perHero)).toEqual([{ lodging: 'chambre-1', food: 'repas' }, { lodging: 'chambre-1', food: 'repas' }]);
     banc.getState().fenetreValider('repos');
   };
-  const prixListes = toBrass(prixDeLOffre({ id: 'chambre' }, 'normale')) + 2 * toBrass(prixDeLOffre({ id: 'repas' }, 'normale'));
-
   it('piètre : la moitié des prix listés ; normale : les prix listés ; grande : le double', () => {
+    const { catalogue } = banc.getState();
+    const prixListes = toBrass(prixDeLOffre({ id: 'chambre' }, 'normale', 1, catalogue))
+      + 2 * toBrass(prixDeLOffre({ id: 'repas' }, 'normale', 1, catalogue));
     const payes = (['pietre', 'normale', 'grande'] as const).map((q) => {
       setGroupPurse({ gold: 2, silver: 0, brass: 0 });
       nuitALAuberge(q);
@@ -480,12 +485,12 @@ describe('effet `rest` (éditeur)', () => {
  */
 describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMPTÔME (#1117)', () => {
   function malade(): Combatant {
-    const h = banc.getState().party[0]!;
+    const { party: [h], catalogue } = banc.getState();
     seedBattleRng(7);
-    const dz = contractDisease('blessure-purulente', battleRngFor())!;
+    const dz = contractDisease('blessure-purulente', battleRngFor(), undefined, catalogue)!;
     h.diseases = [...(h.diseases ?? []), dz];
     // Comme le helper de recette `__wfrp.disease(..., { phase:'active' })` : on AVANCE le vrai cycle.
-    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, battleRngFor(), () => {});
+    if (dz.phase === 'incubation') tickDisease(h, dz.minutesLeft, battleRngFor(), () => {}, undefined, undefined, catalogue);
     banc.setState((s) => ({ party: [...s.party] }));
     return h;
   }
@@ -495,27 +500,35 @@ describe('CHEMIN RÉEL — la règle d’une étape de maladie est celle du SYMP
     setGroupPurse({ gold: 5, silver: 0, brass: 0 });
     banc.getState().offrirLeRepos({ lieu: { nom: fixtureText('Ici') }, places: { auberge: true } });
     banc.getState().fenetreValider('repos');
-    const p = banc.getState().pendingCascade;
+    const { pendingCascade: p, catalogue } = banc.getState();
     expect(p, 'la cascade de nuit s’ouvre').toBeTruthy();
     const step = p!.participants.find((s) => s.kind === 'maladie-test-quotidien');
     expect(step, 'la nuit d’un malade porte le Test de cycle du symptôme').toBeTruthy();
     expect(step!.meta?.symptomId, 'le symptôme voyage jusqu’à l’étape').toBe('blesse');
-    expect(step!.stake, 'la clé d’enjeu NOMME l’entrée jouée').toHaveProperty('key.entryId', 'blesse');
-    expect(resolveStake(step!.stake!).rule, 'le renvoi pointe la fiche du SYMPTÔME').toEqual({ category: 'symptoms', id: 'blesse' });
+    const stake = step?.stake;
+    if (!stake || !('key' in stake)) throw new Error('Clé d’enjeu du symptôme absente');
+    expect({
+      category: categorieDeLEntreeDeLEnjeu(stake.key, catalogue), id: stake.key.entryId,
+    }, 'le renvoi pointe la fiche du symptôme').toEqual({ category: 'symptoms', id: 'blesse' });
+    expect(entreeDe('symptoms', stake.key.entryId, catalogue)?.id).toBe('blesse');
     // REPLI prouvé AU BÂTISSEUR, sur le MÊME chemin réel : une étape SANS entrée jouée (Récupération)
     // ne fabrique aucun `entryId` et garde la fiche de son `kind`.
     const recovery = p!.participants.find((s) => s.kind === 'recuperation');
     expect(recovery, 'la nuit porte aussi le Test de Récupération').toBeTruthy();
-    expect(recovery!.stake).toHaveProperty('key');
-    expect(recovery!.stake, 'aucune entrée jouée : pas d’entryId fabriqué').not.toHaveProperty('key.entryId');
-    expect(resolveStake(recovery!.stake!).rule).toEqual({ category: 'regles', id: 'guerison-des-blessures' });
+    const enjeu = recovery?.stake;
+    if (!enjeu || !('key' in enjeu)) throw new Error('Clé d’enjeu de la Récupération absente');
+    expect(enjeu.key).not.toHaveProperty('entryId');
+    expect(texteDeLEnjeu(enjeu.key, catalogue)?.foyer).toEqual({ type: 'regle', id: 'guerison-des-blessures' });
   });
 });
 
 describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
-  const verole = () => contractDisease('verole-urticante', deFixe(1), { incubation: 0, duration: 5 })!;
+  const verole = () => contractDisease('verole-urticante', deFixe(1), { incubation: 0, duration: 5 }, banc.getState().catalogue)!;
 
-  const aube = () => (dayIndex(banc.getState().gameTime) + 1) * MINUTES_PER_DAY + dawnMinute();
+  const aube = () => {
+    const { gameTime, catalogue } = banc.getState();
+    return (dayIndex(gameTime) + 1) * MINUTES_PER_DAY + dawnMinute(catalogue);
+  };
 
   function draineContagion(de = 1): string[] {
     const etapes = draineEtapes(banc.getState, 80, (etape) => (etape.kind === 'contagion' ? de : undefined));
@@ -571,7 +584,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
 
   it('90 min de marche, 330 min de halte et 30 min de reprise exposent huit heures entamées', () => {
     const get = banc.getState;
-    setRule('voyage-heure-de-depart', false);
+    banc.recomposer(catalogueDeTest({ ...bibliothequeDe(get().catalogue), regles: { 'voyage-heure-de-depart': false } }));
     const carte: WorldMap = {
       id: 'contagion', label: 'Contagion', places: [
         { id: 'a', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } },

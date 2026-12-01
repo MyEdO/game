@@ -100,7 +100,7 @@ Combat Aware, Combat Reflexes, Resolute
 
 This creature displays some magical talent and has a small suite of spells with which to confound their foes. This template may help represent a Goblin Shaman, Ogre Butcher, or Necromancer.
 
-### **SPELLCASTER**
+#### **SPELLCASTER**
 
 | M | WS | BS | S | T | I   | Ag | Dex | Int | WP  | Fel | W |
 |---|----|----|---|---|-----|----|-----|-----|-----|-----|---|

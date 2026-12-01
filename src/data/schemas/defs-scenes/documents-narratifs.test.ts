@@ -16,6 +16,9 @@ import { cheminLisible, validateDocument } from '../validate';
 import { emptyNarratif } from '../../../noyau/monde/campaignNarratif';
 import { objetDeCampagne } from '../../../scenes/fixtures/objetDeCampagne.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { catalogueDuBanc } from '../../../noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 type Jouet = Record<string, unknown>;
 
@@ -27,7 +30,7 @@ const ENTREE_DE: { readonly [K in CleDeRegistreNarratif]: (id: string) => Jouet 
   affaires: (id) => ({ id, titre: 'Une affaire' }),
   indices: (id) => ({ id, affaireId: 'aff-socle', kind: 'indice', titre: 'Un indice', stades: [{ id: 's1', prose: 'Un indice.' }] }),
   presetsPnj: (id) => ({ id, base: { id: 'gobelin' } }),
-  objets: (id) => objetDeCampagne({ id }),
+  objets: (id) => objetDeCampagne({ id }, CAT),
   documents: (id) => ({ id, titre: 'Un document', prose: 'Un texte.' }),
   etats: (id) => ({ id, label: 'Un état', source: { book: 'ennemi-dans-l-ombre', page: 26, note: 'EDO 02 l.91' }, forme: { kind: 'heros' } }),
 };

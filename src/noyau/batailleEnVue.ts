@@ -7,6 +7,9 @@
  * (`hote/ecran.ts`).
  */
 import type { Equipe } from '../engine/relations';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import {
@@ -72,10 +75,10 @@ function positionDe(mb: MassBattleState, id: string, rupture: number): string {
 }
 
 /** Les Scènes de la situation du Round, chacune avec ses postes et son engagement. ADE II 8 l.114-118 */
-function scenesDuRound(s: Jeu, mb: MassBattleState): SceneEnVue[] {
+function scenesDuRound(s: Jeu, mb: MassBattleState, cat: Catalogue): SceneEnVue[] {
   const libres = herosLibres(mb, s.party);
   return mb.situation.map((id): SceneEnVue => {
-    const sc = garanti(battleSceneById(id), id, 'Scène de bataille');
+    const sc = garanti(battleSceneById(id, cat), id, 'Scène de bataille');
     const combat = sc.sceneKind === 'combat' || sc.sceneKind === 'threat';
     const postes = mb.assignment[id] ?? [];
     const resolue = mb.resolvedScenes.includes(id);
@@ -92,9 +95,10 @@ function scenesDuRound(s: Jeu, mb: MassBattleState): SceneEnVue[] {
 }
 
 /** La bataille de masse qui tient la main (`fenetreDuJeu`) ; `null` sinon. PUR. */
-export function batailleEnVue(s: Jeu): BatailleEnVue | null {
+export function batailleEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): BatailleEnVue | null {
   const mb = s.massBattle;
   if (!mb || fenetreDuJeu(s)?.cle !== 'batailleDeMasse') return null;
+  const cat = catalogueDu(s);
   const enRound = mb.phase === 'round';
   const armee = (camp: Equipe, bonus: number): ArmeeEnVue => {
     const a = camp === 'allie' ? mb.allie : mb.ennemi;
@@ -105,8 +109,8 @@ export function batailleEnVue(s: Jeu): BatailleEnVue | null {
     round: mb.phase === 'over' ? null : t('mbf.round', { n: mb.round, total: mb.plannedRounds }),
     armees: [armee('allie', enRound ? mb.modificateurAllie + (mb.round === 1 ? mb.firstRoundBonus : 0) : 0), armee('ennemi', 0)],
     terrain: enRound ? mb.terrain ?? null : null,
-    menace: enRound ? massBattleThreatPenalty(mb) : 0,
-    scenes: enRound ? scenesDuRound(s, mb) : [],
+    menace: enRound ? massBattleThreatPenalty(mb, cat) : 0,
+    scenes: enRound ? scenesDuRound(s, mb, cat) : [],
     alea: mb.hazard ? { libelle: mb.hazard.label, texte: mb.hazard.text } : null,
     tirerAlea: aleaOuvert ? gesteDeBataille(s, t('mbf.tirerAlea', { die: formatDice(massBattleHazardsDie()) }), { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', null] }) : null,
     choisirAlea: aleaOuvert ? BATTLE_HAZARDS.map((h) => gesteDeBataille(s, h.label, { verbe: 'fenetreChoisir', args: ['batailleDeMasse', 'alea', h.id] })) : [],

@@ -501,6 +501,7 @@
     "type": "traits",
     "label": "Dressé (Guerre)",
     "desc": "L'animal est entraîné pour la guerre, il gagne +10 en CC. Il ignore également son trait Nerveux pour les bruits forts.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -523,6 +524,7 @@
     "type": "traits",
     "label": "Dressé (Magie)",
     "desc": "L'animal est entraîné à ignorer son trait Nerveux en présence de magie, ce qui est nécessaire à la plupart des chevaux utilisés par les Sorciers.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -538,6 +540,13 @@
     "type": "traits",
     "label": "Dressé (Dompté)",
     "desc": "L'animal est entraîné à ignorer son Trait Bestial. Il reçoit 2d10 en Sociabilité.",
+    "disciplineDeDressage": true,
+    "bonusDeCaracteristiqueAppris": {
+      "sociabilite": {
+        "n": 2,
+        "sides": 10
+      }
+    },
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -556,6 +565,7 @@
     "type": "traits",
     "label": "Dressé (Monture)",
     "desc": "L'animal est entraîné à accepter un cavalier. Certaines créatures sont particulièrement belliqueuses, et n'accepteront jamais de cavalier sans la Compétence adaptée.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -572,6 +582,7 @@
     "type": "traits",
     "label": "Dressé (Garde)",
     "desc": "L'animal est entraîné à rester à la même place ou à patrouiller autour comme un garde. Il gagne le Trait de créature Territorial.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -588,6 +599,7 @@
     "type": "traits",
     "label": "Dressé (Rapporteur)",
     "desc": "L'animal est entraîné à rapporter. Cette discipline est normalement réservée aux chiens et autres animaux similaires.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -603,6 +615,7 @@
     "type": "traits",
     "label": "Dressé (Revenir à la maison)",
     "desc": "L'animal est entraîné à revenir chez lui s'il est relâché ou perdu.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -3127,6 +3140,7 @@
     "type": "traits",
     "label": "Dressé (Divertir)",
     "desc": "L'animal est entraîné à divertir les autres. Vous ajoutez un bonus de +10 aux Tests appropriés de Divertissement, Musicien et Représentation.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339
@@ -3165,6 +3179,7 @@
     "type": "traits",
     "label": "Dressé (Trait)",
     "desc": "L'animal est entraîné à tirer un carrosse, un chariot, une charrue, une carriole ou similaire.",
+    "disciplineDeDressage": true,
     "source": {
       "book": "livre-de-base",
       "page": 339

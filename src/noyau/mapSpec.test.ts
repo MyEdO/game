@@ -14,7 +14,10 @@ import { tousLesTerrains } from './monde/terrain';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-const zonesPiecesConstruit = zonesPieces.construire(idsDeTest);
+import { catalogueDuBanc } from './banc.testkit';
+
+const CAT = catalogueDuBanc();
+const zonesPiecesConstruit = zonesPieces.construire(idsDeTest, CAT);
 
 /** GOLDEN = spécification exécutable du format `MapSpec`. Chaque bloc verrouille une section de la
  *  compilation `buildScene` (headless-editor). L'ordre de compilation est figé par ces attentes. */
@@ -578,7 +581,7 @@ describe('buildScene — encounters (terse → entités + members)', () => {
   it('expanse les ennemis en entités + rencontre (VISIBLES par défaut, RAW)', () => {
     expect(s.encounters).toHaveLength(1);
     expect(s.encounters[0].id).toBe('enc');
-    expect(s.encounters[0].members).toEqual([{ entityId: 'enemy-enc-0' }]);
+    expect(s.encounters[0].members).toEqual([{ entityId: { id: 'enemy-enc-0' } }]);
     const gob = s.entities.find((e) => e.id === 'enemy-enc-0');
     expect(gob?.creature?.id).toBe('gobelin');
     expect(gob?.pos).toEqual({ x: 8, y: 3 });
@@ -654,7 +657,7 @@ describe('buildScene — markerFill + emplacement hérite du z du marqueur', () 
     expect(empl.z).toBe(1); // sur le rempart, pas au sol
     expect(empl.facing).toBe('N');
     expect(layerTiles(s, 1)[0]).toBe('pierre'); // case sous B = pierre (pas 'vide')
-    expect(s.encounters.find((e) => e.id === 'def')!.members).toContainEqual({ entityId: empl.id, side: 'allie' });
+    expect(s.encounters.find((e) => e.id === 'def')!.members).toContainEqual({ entityId: { id: empl.id }, side: 'allie' });
   });
 });
 
@@ -676,8 +679,8 @@ describe('buildScene — bind enrôle les entités posées dans une rencontre', 
     const def = s.encounters.find((e) => e.id === 'def')!;
     expect(def.members).toEqual(
       expect.arrayContaining([
-        { entityId: empl.id, side: 'allie' },
-        { entityId: garde.id, side: 'allie', ai: true },
+        { entityId: { id: empl.id }, side: 'allie' },
+        { entityId: { id: garde.id }, side: 'allie', ai: true },
       ]),
     );
   });
@@ -689,13 +692,13 @@ describe('buildScene — encounters à membres PRÉ-DÉCLARÉS (roster mixte)', 
     entities: [{ id: 'pnj-1', kind: 'personnage', pos: { x: 5, y: 3 }, creature: { id: 'brute' }, label: 'Garde' }],
     encounters: [
       // terse (entité fraîche cachée) + membre référençant une entité DÉJÀ posée (visible, dialogue…)
-      { id: 'mix', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }], members: [{ entityId: 'pnj-1', side: 'allie', ai: true }] },
+      { id: 'mix', enemies: [{ creature: { id: 'gobelin' }, pos: { x: 8, y: 3 } }], members: [{ entityId: { id: 'pnj-1' }, side: 'allie', ai: true }] },
     ],
   });
   it('fusionne les members terse et les members pré-déclarés, sans dupliquer l’entité existante', () => {
     expect(s.encounters[0].members).toEqual([
-      { entityId: 'enemy-mix-0' },
-      { entityId: 'pnj-1', side: 'allie', ai: true },
+      { entityId: { id: 'enemy-mix-0' } },
+      { entityId: { id: 'pnj-1' }, side: 'allie', ai: true },
     ]);
     expect(s.entities.find((e) => e.id === 'enemy-mix-0')?.creature?.id).toBe('gobelin');
     const pnj = s.entities.filter((e) => e.id === 'pnj-1');
@@ -1371,7 +1374,7 @@ describe('buildScene — couverture PAR ÉTAGE et COMPLÉTUDE de scène (#1158)'
 
 describe('vitrine des bâtiments — chaque corps porte SON toit (#1158)', () => {
   it('la vitrine intacte compile, et chaque corps garde sa seule masse authorée', () => {
-    const scene = buildVitrineScene();
+    const scene = buildVitrineScene(CAT);
     for (const body of scene.architecture!) {
       expect(body.masses).toHaveLength(1);
       expect(body.masses[0].id).toBe(`toit-${body.id}`);

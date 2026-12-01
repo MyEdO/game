@@ -1,6 +1,6 @@
 /**
- * La maladresse (#4411) : l'attaque d'Ilyanwe échoue sur un double, le Tableau des Oups ! à tirer puis tiré (LDB 14
- * l.17-20), sur la cour (`../../combat-suite.md`, sections `maladresse`).
+ * La maladresse (#4411) : l'attaque d'Ilyanwe échoue sur un double, le Tableau des Oups ! à tirer puis tiré
+ * (LDB 14 l.17-20), sur la cour (`../../combat-suite.md`, sections `maladresse`).
  */
 import { COMBATTANTS, DIT, TOUR_D_ILYANWE } from './dome.ts';
 import type { Ecran, EtatDeCombat, Fenetre } from './maquette.ts';

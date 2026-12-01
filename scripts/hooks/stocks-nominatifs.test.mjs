@@ -377,17 +377,16 @@ test('stock NOMINATIF de l Atlas RAW — une entrée qui nomme une FICHE (docs/r
 // ── RACINE `Source/` : le chapitre EXTRAIT, nom à ESPACES (#1711 T4) ─────────────────────────────
 
 // Trois chapitres, VRAIS chemins du dépôt, pris à trois familles de répertoires : sans apostrophe
-// ASCII (LDB), et avec (ADE I, ACE — sept répertoires de `Source/` en portent une, et 36 des 76
-// entrées du stock des sauts de folio tombent sous elles). Trois CONSTANTES de chaîne plutôt qu'un
-// tableau : en portée de module, un tableau de chemins serait lui-même un stock nominatif de trois
-// entrées — la règle que ce fichier mesure.
+// ASCII (LDB), et avec (ADE I, ACE — sept répertoires de `Source/` en portent une). Trois
+// CONSTANTES de chaîne plutôt qu'un tableau : en portée de module, un tableau de chemins serait
+// lui-même un stock nominatif de trois entrées — la règle que ce fichier mesure.
 const CHAPITRE = 'Source/Warhammer v4 - Livre de base version corrigee/08 - Statut.md'
 const CHAPITRE_ADE = "Source/Warhammer v4 - Les archives de l'Empire volume 1/01 - LES GRANDES PROVINCES.md"
 const CHAPITRE_ACE = "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/12 - Activites.md"
 
 const casDuChapitre = (chapitre) => {
   test(`stock NOMINATIF de l Atlas RAW — l entrée qui nomme « ${chapitre.split('/')[1]} » est vue (espaces et apostrophe admis)`, () => {
-    const f = 'scripts/raw/folio-gaps-stock.json'
+    const f = 'scripts/raw/empty-folios-benignes-stock.json'
     assert.equal(estPorteurDeStock(f), true)
     const entree = (ref) => [
       '    {',
@@ -399,9 +398,9 @@ const casDuChapitre = (chapitre) => {
       '    }',
     ]
     const enveloppe = (corps) => ['{', '  "quoi": "fixture",', '  "entrees": [', ...corps, '  ]', '}', ''].join('\n')
-    const ajoutee = entree('LDB 8 69→71')
-    const avant = enveloppe(entree('LDB 8 65→67'))
-    const apres = enveloppe([...entree('LDB 8 65→67').map((l, i) => (i === 6 ? '    },' : l)), ...ajoutee])
+    const ajoutee = entree('LDB 8 folio 69')
+    const avant = enveloppe(entree('LDB 8 folio 65'))
+    const apres = enveloppe([...entree('LDB 8 folio 65').map((l, i) => (i === 6 ? '    },' : l)), ...ajoutee])
     assert.equal(
       entreesNominatives(apres, f).length, 2,
       'les deux entrées sont lues : un nom de chapitre à espaces — apostrophe ASCII comprise — nomme un fichier',
@@ -410,9 +409,9 @@ const casDuChapitre = (chapitre) => {
       diffAuxLignes(f, 11, ajoutee, []),
       { lirePostImage: () => apres, lirePreImage: () => avant },
     )
-    assert.ok(c, `un saut de folio ajouté sous « ${chapitre} » doit être une croissance rendue`)
+    assert.ok(c, `une ancre sans contenu ajoutée sous « ${chapitre} » doit être une croissance rendue`)
     assert.equal(c.fichier, f)
-    assert.equal(c.net, 1, 'un saut de folio déclaré est une entrée de plus, visible à la porte de plage')
+    assert.equal(c.net, 1, 'une ancre sans contenu déclarée est une entrée de plus, visible à la porte de plage')
     assert.equal(
       c.exemples[0], ajoutee[1].trim(),
       'l’exemple cité est la ligne qui NOMME le chapitre',
@@ -424,7 +423,7 @@ casDuChapitre(CHAPITRE_ADE)
 casDuChapitre(CHAPITRE_ACE)
 
 test('racine `Source/` — ce qui n en est PAS : prose à espaces, dossier sans `.md`, extension étrangère', () => {
-  const f = 'scripts/raw/folio-gaps-stock.json'
+  const f = 'scripts/raw/empty-folios-benignes-stock.json'
   const stock = (valeur) => ['{', '  "entrees": [', `    { "fichier": ${JSON.stringify(valeur)}, "occurrence": 1 }`, '  ]', '}', ''].join('\n')
   assert.equal(entreesNominatives(stock(CHAPITRE), f).length, 1, 'témoin : le chapitre extrait EST une entrée')
   for (const valeur of [
@@ -443,7 +442,7 @@ test('racine `Source/` — ce qui n en est PAS : prose à espaces, dossier sans 
 // de sept lignes ne doit PAS rendre, là où un compte de lignes naïf verrait des croissances.
 // Chaque cas ANCRE ses hunks : il affirme d'abord où `entreesNominatives` pose les entrées de chaque
 // image, sans quoi un numéro de hunk faux rendrait un vert qui ne mesure rien.
-const FOLIO = 'scripts/raw/folio-gaps-stock.json'
+const FOLIO = 'scripts/raw/empty-folios-benignes-stock.json'
 
 const entreeFolio = (chapitre, ref, date = '2026-09-12') => [
   '    {',
@@ -474,9 +473,9 @@ const diffHunks = (fichier, hunks) => [
 const lignesDEntree = (image) => entreesNominatives(image, FOLIO).map((e) => e.ligne)
 
 test('entrée MULTILIGNE — une entrée DÉPLACÉE dans son stock ne rend RIEN', () => {
-  const a = entreeFolio(CHAPITRE, 'LDB 8 65→67')
-  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 3→5')
-  const c = entreeFolio(CHAPITRE, 'LDB 8 90→92')
+  const a = entreeFolio(CHAPITRE, 'LDB 8 folio 65')
+  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 folio 3')
+  const c = entreeFolio(CHAPITRE, 'LDB 8 folio 90')
   const avant = stockFolio(a, b, c)
   const apres = stockFolio(b, a, c)
   assert.deepEqual(lignesDEntree(avant), [4, 11, 18], 'ancrage : enveloppe de 3 lignes, puis trois entrées de 7')
@@ -492,10 +491,10 @@ test('entrée MULTILIGNE — une entrée DÉPLACÉE dans son stock ne rend RIEN'
 })
 
 test('entrée MULTILIGNE — un champ NON nommant modifié (la date) ne rend RIEN', () => {
-  const a = entreeFolio(CHAPITRE, 'LDB 8 65→67')
-  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 3→5')
+  const a = entreeFolio(CHAPITRE, 'LDB 8 folio 65')
+  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 folio 3')
   const avant = stockFolio(a, b)
-  const apres = stockFolio(entreeFolio(CHAPITRE, 'LDB 8 65→67', '2026-10-01'), b)
+  const apres = stockFolio(entreeFolio(CHAPITRE, 'LDB 8 folio 65', '2026-10-01'), b)
   assert.deepEqual(lignesDEntree(avant), [4, 11], 'ancrage : la première entrée vit à la ligne 4, sa date à la 9')
   assert.deepEqual(lignesDEntree(apres), [4, 11])
   const diff = diffHunks(FOLIO, [
@@ -509,10 +508,10 @@ test('entrée MULTILIGNE — un champ NON nommant modifié (la date) ne rend RIE
 
 // #2472
 test('entrée MULTILIGNE — remplacer la ligne fichier échange une entrée à net nul', () => {
-  const a = entreeFolio(CHAPITRE, 'LDB 8 65→67')
-  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 3→5')
+  const a = entreeFolio(CHAPITRE, 'LDB 8 folio 65')
+  const b = entreeFolio(CHAPITRE_ACE, 'ACE 12 folio 3')
   const avant = stockFolio(a, b)
-  const apres = stockFolio(entreeFolio(CHAPITRE_ACE, 'LDB 8 65→67'), b)
+  const apres = stockFolio(entreeFolio(CHAPITRE_ACE, 'LDB 8 folio 65'), b)
   assert.deepEqual(lignesDEntree(avant), [4, 11], 'ancrage : la ligne NOMMANTE de la première entrée est la 5')
   assert.deepEqual(lignesDEntree(apres), [4, 11])
   const diff = diffHunks(FOLIO, [{
@@ -1040,9 +1039,9 @@ test('porteurs réels — l’image lit des entrées, et jamais moins que le rep
 })
 
 // STOCKS NOMINATIFS DE L'ATLAS RAW : la porte les voit-elle EN ENTIER ? Un stock à moitié vu est
-// pire qu'un stock invisible — il donne un compte qui a l'air juste (sans `CHEMIN_SOURCE`, 36 des 76
-// entrées des sauts de folio seraient muettes à la porte de plage, sous les seuls répertoires de
-// `Source/` à apostrophe ASCII, et y ajouter un saut vaudrait `net 0`). Le corpus est un GLOB,
+// pire qu'un stock invisible — il donne un compte qui a l'air juste (sans `CHEMIN_SOURCE`, les entrées
+// qui nomment un chapitre extrait seraient muettes à la porte de plage, et y en ajouter une vaudrait
+// `net 0`). Le corpus est un GLOB,
 // jamais une liste : un stock neuf tombe sous la mesure le jour où il naît. Les ancres sans contenu
 // y sont entrées par ce chemin (#1727 T2) : `empty-folios-perdues-stock.json` et son pendant bénin
 // nomment leur chapitre par `Source/…md`, et ce corpus les compte sans qu'une ligne ait à les citer.

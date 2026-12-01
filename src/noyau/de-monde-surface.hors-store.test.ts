@@ -241,7 +241,7 @@ const marche = (id: string, label: string) => buildScene({ id, label, desc: '.',
 function carte(): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
-    places: [{ id: 'B', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'marche-b' }, taille: 4, market: { richesse: 4, produits: ['commerce-terre', 'vin-eau-de-vie'] } }],
+    places: [{ id: 'B', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } }],
     routes: [],
   };
 }
@@ -505,7 +505,10 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
       expect(st.evaluation, 'un pourcentage RAW n’est pas un Test').toBe('seuil');
       expect(st.result!.sl, 'et un seuil n’a aucun Degré de Réussite').toBe(0);
     }
-    for (const l of get().journal) expect(texteDe(l)).not.toMatch(/\bDR\b/);
+    for (const l of get().journal) {
+      expect(texteDe(l)).not.toMatch(/\bDR\b/);
+      expect(l.sorte === 'jet' ? l.camp.dr : undefined, JSON.stringify(l)).toBeUndefined();
+    }
   });
 
   it('la TRACE d’un seuil résolu sans fenêtre dit le VERDICT de l’étape, jamais « réussi/échec » (#2389)', () => {
@@ -514,10 +517,11 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
     const verdict = { reussite: t('seuil.sousLeSeuil'), echec: t('seuil.auDessus') };
     const st = worldStep({ id: 'w', kind: cleDeFixture('sonde-seuil-trace'), label: fixtureText('Désertion'), rollLabel: 'Désertion', cible: 50, verdict });
     const [joue] = runCascadeImmediate(get, set, [st])!;
-    const ligne = texteDe(get().journal.find((x) => texteDe(x).includes('Désertion')));
-    expect(ligne, 'le dé sans fenêtre a sa trace').toBeTruthy();
-    expect(ligne).toContain(String(joue!.result!.success ? verdict.reussite : verdict.echec));
-    expect(ligne).not.toContain(t(joue!.result!.success ? 'casc.autoRowHit' : 'casc.autoRowMiss'));
+    const traces = get().journal.filter((x) => x.sorte === 'jet');
+    expect(traces, 'le dé sans fenêtre a sa trace, au verdict de l’étape').toEqual([{
+      sorte: 'jet', camp: { nom: null, sujet: { libelle: 'Désertion' }, roll: joue!.result!.roll, cible: 50 },
+      reussi: joue!.result!.success, contexte: { id: 'seuil', verdict: joue!.result!.success ? verdict.reussite : verdict.echec },
+    }]);
   });
 });
 

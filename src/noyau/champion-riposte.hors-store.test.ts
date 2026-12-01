@@ -6,7 +6,10 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+
+/** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,7 +48,7 @@ function setup(targetTraits: { id: string }[], heroArmourCorps = 0): { hero: Com
 /** Résultat d'attaque où le DÉFENSEUR a gagné le Test opposé (advantageTo 'defenseur', netSL > 0). */
 const defenderWins: AttackResult = {
   hit: false, attackerRoll: 70, defenderRoll: 25, netSL: 2, location: 'corps', damage: 0, woundsLost: 0,
-  critical: false, advantageTo: 'defenseur', defenderDefeated: false, log: '',
+  critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   defenderDetail: { target: 50, roll: 25, dr: 2 } as never,
 };
 
@@ -57,7 +60,7 @@ describe('Défense du champion / Riposte — contre-attaque (PINNING avant migra
     applyAttackResult(banc.getState, banc.setState, hero, enemy, hero.weapons[0], { ...defenderWins, parryWeapon: enemy.weapons[0] });
     const h = banc.getState().battle!.combatants.find((c) => c.id === hero.id)!;
     expect(h.wounds.current).toBeLessThan(before); // l'attaquant a encaissé la contre-attaque
-    expect(banc.getState().battle!.log.some((e) => /riposte|champion|contre/i.test(texteDe(e.entree)))).toBe(true);
+    expect(banc.getState().battle!.log.some((e) => /riposte|champion|contre/i.test(texteRedige(e.entree)))).toBe(true);
   });
 
   it('sans le Trait Champion → AUCUNE contre-attaque (l’attaquant est intact)', () => {

@@ -10,7 +10,8 @@ import type { NetState } from './etat';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { refuserGesteDuSiege } from './refusVisible';
 import {
-  attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, refusDAttribuerLEmplacement, refusDAttribuerLeHeros, refusDuSiegeMJ,
+  attribuerLEmplacement, attribuerLeHeros, poserLeSiegeMJ, rattacherLeParticipant, refusDAttribuerLEmplacement,
+  refusDAttribuerLeHeros, refusDeRattacherUnParticipant, refusDuSiegeMJ,
 } from './sieges';
 import { argsAvecIntentionLocale, preparerLIntentLocal } from './localIntent';
 import { intentEluLocalement } from './targetingModes';
@@ -76,6 +77,10 @@ export function creerActionsDuReseau(get: Get, set: Set) {
     affecterLeHerosAuSiege: (heroId, siege) => {
       const { net, party } = get();
       affecter(refusDAttribuerLeHeros(net, party, heroId, siege), (n) => attribuerLeHeros(n, party, heroId, siege));
+    },
+    affecterLeParticipantAuSiege: (participantId, siege) => {
+      const s = get();
+      affecter(refusDeRattacherUnParticipant(s, participantId, siege), () => rattacherLeParticipant(s, participantId, siege));
     },
     affecterLEmplacementAuSiege: (emplacement, siege) => {
       const s = get();

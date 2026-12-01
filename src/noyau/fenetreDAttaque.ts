@@ -8,6 +8,8 @@
  */
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { FLOWS, refusDAnnulerLAttaque } from './rollFlowSpecs';
 import { composeRollLabel, type RollLabelRef } from './rollSeam';
 import { oppositionDuCoup, type OppositionEnVue } from './jetsEnVue';
@@ -31,7 +33,7 @@ import {
   peutRetenirSesCoups,
   attackTestOf,
   isHelplessTarget,
-  issueAuJet,
+  coupAuJet,
   coupAApplique,
   penaliteDeMainSecondaire,
 } from '../engine/combat';
@@ -51,6 +53,7 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
+import type { EntreeDuCoup } from '../engine/journal';
 
 const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 /** Les 6 localisations dans l'ordre des fenêtres de coup : la liste du moteur, permutée. */
@@ -126,9 +129,9 @@ export interface FenetreDAttaque {
   };
   /** Test opposé tranché (`oppositionDuCoup`). */
   opposition: OppositionEnVue | null;
-  /** L'issue du coup, la ligne de touche du moteur (`issueAuJet`) et ses faits prévus (`faitsAuJet`) ;
+  /** L'issue du coup, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
    *  `null` avant le jet ou quand une Défense surfacée va s'interposer (#1004). */
-  issue: { genre: 'critique' | 'degats' | 'attaque'; ligne: string; faits: FaitApplique[] } | null;
+  issue: { genre: 'critique' | 'degats' | 'attaque'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
   /** Une Défense surfacée va s'interposer avant l'application (`surfacedDefensePending`). */
   defenseAttendue: boolean;
   attente: string | null;
@@ -149,7 +152,7 @@ function refDuNomDuJet(attaquant: Combatant, arme: Weapon | undefined, kind: 'me
 }
 
 /** La fenêtre d'attaque ouverte (`pendingAttack`), `null` sans attaque en attente. PUR. */
-export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
+export function fenetreDAttaque(s: Jeu & Partial<CatalogueDeLaPartie>): FenetreDAttaque | null {
   const pa = s.pendingAttack;
   const battle = s.battle;
   if (!pa || !battle) return null;
@@ -169,7 +172,7 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
   const penaliteSecondaire = penaliteDeMainSecondaire(attaquant);
   const victime = victimeDuCoup(battle, cible, pa);
   const auJet = res && coupAApplique(res, pa.grapple, victime);
-  const coup = auJet ? issueAuJet(victime, auJet, arme, attaquant) : null;
+  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant) : null;
   // AA 10 l.169, l.171
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
@@ -186,7 +189,7 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
   const tasALaConsole = !!battle.stances?.[attaquant.id]?.dansLeTas;
   const raisonTas = !res && tir ? intoCrowdStanceBlock(s.scene, battle, attaquant, arme, cible) : null;
   const tasSansObjet = !pa.dansLeTas && tasALaConsole && !!raisonTas;
-  // ADE II 02 l.724
+  // ADE II 02 l.720
   const objetSource = objetSourceDeLArme(attaquant, arme);
   const corde = !res && tir && heros && !!objetSource && itemCapability(objetSource, 'ropeMode');
   // LDB 18 l.30 ; AA 07 l.59, l.61
@@ -197,11 +200,12 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
   // LDB 13 l.135
   const defenseAuTir = !res && tir ? bestRangedDefense(resolveTrapping, attaquant, cible, arme, distanceDeLAttaque(s, attaquant, cible, arme), true, sceneMetresPerTile(s.scene), bouclierDuBinomeEnJeu(s, cible)) : undefined;
   const esquive = defenseDodgeMods(s, cible);
+  const cat = catalogueDu(s);
   const annonce = res
     ? undefined
     : tir
-      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }) : undefined)
-      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive });
+      ? (defenseAuTir ? previewDefense(cible, { mode: defenseAuTir.mode, parryWeapon: defenseAuTir.parryWeapon, vsWeapon: arme, dodgeMods: esquive }, cat) : undefined)
+      : isInanimate(cible) ? undefined : previewDefense(cible, { vsWeapon: arme, dodgeMods: esquive }, cat);
   const defenseAnnoncee: DefenseAnnoncee | undefined = annonce && { ...annonce, difficulte: difficultyText(annonce.difficulty) };
   const inversion = FLOWS.attaque.reverseAvailable(get) ? { apercu: FLOWS.attaque.reversePreview(get) } : null;
   const bloque = apercu && (apercu.blocked || !apercu.inRange) ? t(apercu.blocked ? 'attaque.sansLigneDeVue' : 'attaque.horsDePortee') : null;
@@ -293,8 +297,8 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
       inversion,
     },
     opposition: res ? oppositionDuCoup(res) : null,
-    issue: res && !defenseAttendue
-      ? { genre: coup?.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', ligne: coup?.ligne ?? res.log, faits }
+    issue: res && coup && !defenseAttendue
+      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coup.entree, faits }
       : null,
     defenseAttendue,
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,

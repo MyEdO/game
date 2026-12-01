@@ -38,8 +38,8 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const contact = (A: Combatant, B: Combatant) => distanceDeContact(banc.getState().scene, A, B);
 const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
-  ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest), encId, tiers);
-const duelALaCour = () => ouvrirLeDuel(banc, { scene: courDeFerme(), party: [heroDuDuel()] }, COUR.rencontre);
+  ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);
+const duelALaCour = () => ouvrirLeDuel(banc, { scene: courDeFerme(banc.getState().catalogue), party: [heroDuDuel()] }, COUR.rencontre);
 
 type Case = { x: number; y: number };
 /** Les deux cases que sépare l'arête cardinale `w` de l'étage 0 (`edgeOf`), ou null. */

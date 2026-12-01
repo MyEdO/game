@@ -21,7 +21,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { fenetreDAttaque } from './fenetreDAttaque';
 import { ciblesDeLaDoubleFrappe, paireDesDeuxArmes } from './combatFlow';
 import type { ItemInstance } from '../engine/types';
-import { texteDe } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -113,7 +114,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
     h.advantage = 0;
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', log: 'x' } as unknown as AttackResult;
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res, { suite: { deferAttackerAdvantage: true } });
     expect(h.advantage).toBe(0);
   });
@@ -121,7 +122,7 @@ describe('applyAttackResult : defer de l’Avantage de l’attaquant', () => {
     const { h, f1 } = setupBattle();
     h.advantage = 0;
     const res = { hit: true, attackerRoll: 10, netSL: 2, critical: false, advantageTo: 'attaquant',
-      defenderDefeated: false, woundsLost: 0, location: 'corps', log: 'x' } as unknown as AttackResult;
+      defenderDefeated: false, woundsLost: 0, location: 'corps', issue: TOUCHE_DE_TEST } as unknown as AttackResult;
     applyAttackResult(banc.getState, banc.setState, h, f1, h.weapons[0], res);
     expect(h.advantage).toBe(1);
   });
@@ -146,7 +147,7 @@ describe('−10 à toutes les défenses du dual-wield (LDB 10 l.767-773)', () =>
 
 const hitRes = (over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false,
-  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, log: 'touche', ...over,
+  woundsLost: 0, location: 'corps', attackerDetail: { roll: 30, target: 50, success: true, sl: 2 }, issue: TOUCHE_DE_TEST, ...over,
 } as unknown as AttackResult);
 
 /** L'Action « des deux armes » est celle du talent (LDB 10 l.773). */
@@ -551,7 +552,8 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   const charges = (id: string) => { const c = vivant(id); return c.weapons.filter((w) => w.type === 'distance').map((w) => weaponLoaded(c, w)); };
 
   const deuxPistolets = () => [objet('pistolet', 'p1'), objet('pistolet', 'p2')] as const;
-  const coupsPortes = (id: string) => g().battle!.log.filter((l) => l.actorId === id && /touche|manque|rate son attaque/.test(texteDe(l.entree)));
+  const coupsPortes = (id: string) => g().battle!.log.filter((l) => l.actorId === id && l.entree.sorte === 'coup');
+  const aTouche = (l: { entree: EntreeDuJournal }) => l.entree.sorte === 'coup' && l.entree.issue.id === 'touche';
 
   it('ennemi à deux pistolets contre des héros non surfacés : deux tirs, les deux pistolets déchargés, −10 aux défenses, +1 Avantage quand les deux touchent', () => {
     arene(ennemiAuTalent(), ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 1);
@@ -561,14 +563,14 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     expect(g().pendingDualStrike, 'la machine ne tient aucune fenêtre').toBeNull();
     expect(charges('e')).toEqual([false, false]);
     expect(e.dualStrikeDefensePenalty).toBe(-10);
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true, true]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([true, true]);
     expect(e.advantage).toBe(1);
   });
 
   it('la 2e frappe manque : aucun Avantage (LDB 10 l.773)', () => {
     arene(ennemiAuTalent(), ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 5);
     jouerLeTour('e');
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true, false]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([true, false]);
     expect(charges('e')).toEqual([false, false]);
     expect(vivant('e').advantage).toBe(0);
   });
@@ -576,7 +578,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   it('la 1re frappe manque : pas de 2e frappe, le pistolet secondaire reste chargé, −10 aux défenses quand même', () => {
     arene(ennemiAuTalent(), ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 36);
     jouerLeTour('e');
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([false]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([false]);
     expect(charges('e')).toEqual([false, true]);
     expect(vivant('e').dualStrikeDefensePenalty).toBe(-10);
     expect(aLaMain('e')).toBe(false);
@@ -610,7 +612,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
   it('épée et pistolet : la mêlée, puis le tir de la main secondaire', () => {
     arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('pistolet', 'p2'), [herosAuto('h1', { x: 6, y: 5 }), herosAuto('h2', { x: 5, y: 8 })], 2);
     jouerLeTour('e');
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true, true]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([true, true]);
     expect(charges('e'), 'le pistolet secondaire a tiré').toEqual([false]);
     expect(vivant('e').dualStrikeDefensePenalty).toBe(-10);
     expect(vivant('e').advantage).toBe(1);
@@ -631,7 +633,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
         g().jetValider('defense');
         poursuivre('e');
       }
-      expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree))), surface ? 'surfacé' : 'non surfacé').toEqual([true, true, true]);
+      expect(coupsPortes('e').map(aTouche), surface ? 'surfacé' : 'non surfacé').toEqual([true, true, true]);
       expect(aLaMain('e')).toBe(false);
     }
   });
@@ -642,7 +644,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     h.conditions = [{ id: 'sonne', stacks: 1 } as any];
     arene(ennemiAuTalent(), objet('arme-simple', 'e1'), objet('dague', 'd2'), [h], 2);
     jouerLeTour('e');
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true, true]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([true, true]);
     expect(vivant('e').advantage, 'Sonnée ×2, les deux touchent ×1').toBe(3);
   });
 
@@ -652,7 +654,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     arene(e, ...deuxPistolets(), [herosAuto('h1', { x: 5, y: 8 }), herosAuto('h2', { x: 6, y: 8 })], 2);
     vivant('e').characteristics.dexterite = 0;
     jouerLeTour('e');
-    expect(coupsPortes('e').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true]);
+    expect(coupsPortes('e').map(aTouche)).toEqual([true]);
     expect(vivant('e').loadouts![0].secondaire).toBeUndefined();
     expect(aLaMain('e')).toBe(false);
   });
@@ -665,7 +667,7 @@ describe('Maniement de deux armes de la machine (LDB 10 l.767-773 ; LDB 14 l.138
     arene(mkHero({ pos: { x: 5, y: 5 } }), ...deuxPistolets(), [f1, f2], 1, [objet('balle-et-poudre', 'bp', { equipped: false, qty: 5 })]);
     jouerLeTour('h');
     expect(g().pendingDualStrike).toBeNull();
-    expect(coupsPortes('h').map((l) => /touche/.test(texteDe(l.entree)))).toEqual([true, true]);
+    expect(coupsPortes('h').map(aTouche)).toEqual([true, true]);
     expect(charges('h')).toEqual([false, false]);
     expect(vivant('h').items!.find((i) => i.uid === 'bp')?.qty).toBe(3);
   });

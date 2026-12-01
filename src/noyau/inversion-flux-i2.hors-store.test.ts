@@ -143,7 +143,7 @@ describe('Battement : le Test de Corps à corps s’inverse', () => {
 });
 
 describe('À sang-froid sur une rangée de Psychologie PILOTÉE (LDB 85 l.13)', () => {
-  const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
+  const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
   const bande = (banc: Banc, h: Combatant) => banc.setState({
     battle: { combatants: [h], log: [] } as never,
     pendingCascade: cascadeDeTest([{ id: 'b1', kind: cleDeFixture('psychologieDeCombat'), contexte: 'psych', aggregate: 'none', participants: [{ ...RANGEE }] }]),

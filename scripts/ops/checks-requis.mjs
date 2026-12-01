@@ -4,13 +4,14 @@
 // `fermetures.yml` ne joue que sur `push` de `main`, où `ci.yml` ne court pas : les checks requis du
 // sha poussé sont ceux de son commit de file (`merge_group`), lus par l'API
 // (`GET /repos/{owner}/{repo}/commits/{ref}/check-runs`, `filter=latest`). Les contextes attendus sont
-// ceux du ruleset, lus au `ci.yml` de ce sha (`contextesRequis`, scripts/gates/gatesDeCi.mjs).
+// ceux du ruleset que joue la course de file, lus au `ci.yml` de ce sha (`contextesDeFile`) : le job de la
+// course de branche y est sauté.
 //
 // Usage : SHA=<sha> node scripts/ops/checks-requis.mjs — sortie 1, chaque check manquant ou non vert
 // NOMMÉ : aucun ticket ne se ferme alors, et le step « Se nommer en rougissant » du workflow le signale.
 import { spawnSync } from 'node:child_process'
 import { env, exit, stderr, stdout } from 'node:process'
-import { contextesRequis } from '../gates/gatesDeCi.mjs'
+import { contextesDuJob, courseDuJob, jobsRequis } from '../gates/gatesDeCi.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 
 /**
@@ -35,6 +36,10 @@ export function refusDesChecks({ checks, contextes, sha }) {
   return refus
 }
 
+/** Les contextes requis que juge la course de FILE, lus au `ci.yml` de `source` (`blocsDeJobs`). PUR sur `texte`. */
+export const contextesDeFile = (source) =>
+  jobsRequis(source).filter((b) => courseDuJob(b.job) !== 'branche').flatMap(contextesDuJob)
+
 /** Les check-runs d'un sha, une ligne JSON par course (`gh api --paginate --jq`). */
 function checksDe(sha) {
   const vu = spawnSync('gh', [
@@ -57,7 +62,7 @@ if (import.meta.main) {
     stderr.write(`[checks-requis] check-runs de ${sha} illisibles : ${lu.raison}\n`)
     exit(1)
   }
-  const contextes = contextesRequis({ cwd: process.cwd() })
+  const contextes = contextesDeFile({ cwd: process.cwd() })
   const refus = refusDesChecks({ checks: lu.checks, contextes, sha })
   if (refus.length) {
     stderr.write(`[checks-requis] REFUS — aucun ticket ne se ferme :\n${refus.map((r) => `  ${r}`).join('\n')}\n`)

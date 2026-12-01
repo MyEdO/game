@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { schema } from './talents';
-import talentsJson from '../../talents.json';
+import talentsJson from '../../talents.json?raw';
 import { talents } from '../../index';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 
-const TALENTS = talents;
+const TALENTS = JSON.parse(talentsJson) as { id: string }[];
 
 /** Le document réel, avec le `test` d'UN talent porteur de spec fixe remplacé. */
 const avec = (test: unknown) => TALENTS.map((t) => (t.id === 'combat-deloyal' ? { ...t, test } : t));
@@ -15,9 +15,9 @@ const SPEC_FIXE = { raw: RAW, matches: [{ skill: { id: 'corps-a-corps', spec: 'b
 
 describe('talents.json — `TestMatch` : un seul régime de spécialisation', () => {
   it('la donnée réelle passe, et le témoin de ce fichier EST la donnée réelle', () => {
-    expect(parserSousCatalogue(schema, talentsJson, catalogueDuProcessus()).success).toBe(true);
+    expect(parserSousCatalogue(schema, TALENTS, catalogueDuProcessus()).success).toBe(true);
     expect(parserSousCatalogue(schema, avec(SPEC_FIXE), catalogueDuProcessus()).success).toBe(true);
-    expect(TALENTS.find((t) => t.id === 'combat-deloyal')?.test).toEqual(SPEC_FIXE);
+    expect(talents.find((t) => t.id === 'combat-deloyal')?.test).toEqual(SPEC_FIXE);
   });
 
   it('admet la spécialisation de l’instance ou une spécialisation à exclure', () => {

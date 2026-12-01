@@ -11,7 +11,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { activityRolls } from '../engine/activities';
-import { ACTIVITIES } from './index';
+import { ACTIVITIES, rangeesDesSites } from './index';
 import {
   resolveStake, activityStakeRef, hasActivityStake,
   regles, skills, symptoms, etats, talents, qualities, spells, characteristics, psychologies,
@@ -76,9 +76,11 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     // porter sa `desc` verbatim.
     const creuses = ACTIVITIES.filter((a) => a.stake && !a.rule && !a.desc).map((a) => a.id);
     expect(creuses, 'enjeu renvoyant à une fiche d’Activité SANS desc verbatim — le ⓘ n’ouvrirait sur aucune règle').toEqual([]);
-    // Le seul foyer DÉPORTÉ mesuré : l'Augure, dont la règle jouée est la table des Symboles.
-    expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])))
-      .toEqual(['augure → regle:tableau-augure']);
+    // Les foyers DÉPORTÉS mesurés : l'Augure, dont la règle jouée est la table des Symboles ; chaque fouille d'une rangée
+    // de site, dont la règle jouée est la table des défenses et du butin (Lustria 84 l.40-51).
+    const fouilles = new Set(rangeesDesSites.flatMap((r) => r.fouilles));
+    expect(ACTIVITIES.flatMap((a) => (a.rule ? [`${a.id} → ${a.rule.type}:${a.rule.id}`] : [])).sort())
+      .toEqual(['augure → regle:tableau-augure', ...[...fouilles].map((id) => `${id} → regle:defenses-et-butin-des-cites-temples`)].sort());
   });
 
   it('FAIL-CLOSED : la porte refuse une Activité sans enjeu et un id inconnu', () => {
@@ -88,11 +90,14 @@ describe('cliquet — une Activité à JET dit son ENJEU (#1117 L3)', () => {
     expect(() => activityStakeRef('id-qui-n-existe-pas')).toThrow(/aucune entrée d'enjeu/);
   });
 
-  it('FAIL-CLOSED : le prédicat de jet voit les 4 formes, et ne voit pas une Activité sans Test', () => {
+  it('FAIL-CLOSED : le prédicat de jet voit les 5 formes, et ne voit pas une Activité sans Test', () => {
     expect(activityRolls({ tests: [{ skill: { id: 'ragot' } }] })).toBe(true);
     expect(activityRolls({ tests: [{ characteristic: 'intelligence' }] })).toBe(true);
     expect(activityRolls({ freeSkill: [{ id: 'orientation' }] })).toBe(true);
-    expect(activityRolls({ resolver: 'income' })).toBe(true); // compétence dérivée du héros
+    expect(activityRolls({ resolver: 'income', difficulty: 'accessible' })).toBe(true); // compétence dérivée du héros
+    expect(activityRolls({ resolver: 'craftExtended' })).toBe(true); // Difficulté portée par l'ouvrage
+    // Une compétence dérivée sans Difficulté déclarée ne lance pas : Raise Reputation (CRB 048 l.188).
+    expect(activityRolls({ resolver: 'reputation' })).toBe(false);
     // Un résolveur QUELCONQUE ne suffit pas : seuls ceux qui DÉRIVENT la compétence comptent
     // (`identify` lance par ses `tests` authorés, pas par son résolveur).
     expect(activityRolls({ resolver: 'identify' })).toBe(false);

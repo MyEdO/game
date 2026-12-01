@@ -3,11 +3,11 @@
  * corps, pas par plan ») : par espèce de rendu, la base humanoïde à une race de rendu (`race`), un corps d'un
  * générateur (`corps`, sa `famille`), ou ni l'un ni l'autre et le motif de son omission (`omis`) ; et l'échelle d'art de qui
  * porte un corps (`echelle`). Il fait le domaine des espèces d'apparence (`especeDApparenceSchema`,
- * `grammaire/valeurs.ts`).
+ * `grammaire/valeurs.ts`). Une race employée comme base humanoïde a sa tête dans la garde-robe.
  */
 import { z } from 'zod';
 import { document } from '../grammaire/document';
-import { ref } from '../grammaire/ref';
+import { affinerAvecCatalogues, ref } from '../grammaire/ref';
 import { enumNomme } from '../grammaire/valeurs';
 
 export const file = 'planDeBestiaire.json';
@@ -58,12 +58,19 @@ const doc = document(
   },
   {
     affinerEntree: (entree) =>
-      entree.superRefine((v, ctx) => {
+      affinerAvecCatalogues(entree.superRefine((v, ctx) => {
         const { race, corps, famille: generateur, omis, echelle } = v as { race?: unknown; corps?: unknown; famille?: unknown; omis?: unknown; echelle?: unknown };
         if ((corps === undefined) !== (generateur === undefined)) ctx.addIssue({ code: 'custom', path: ['famille'], message: 'plan de bestiaire : un `corps` nomme sa `famille` de générateur, et seul un corps en a une.' });
         if ([race, corps, omis].filter((x) => x !== undefined).length !== 1) ctx.addIssue({ code: 'custom', message: 'plan de bestiaire : une espèce porte exactement un de `race`, `corps` ou `omis`.' });
         const porte = omis === undefined;
         if (porte !== (echelle !== undefined)) ctx.addIssue({ code: 'custom', path: ['echelle'], message: 'plan de bestiaire : une espèce qui porte un corps a son `echelle`, une espèce omise n’en a aucune.' });
+      }), (lire) => {
+        const { refus } = lire.catalogue('gardeRobe');
+        return (v, ctx) => {
+          const { race } = v as { race?: { id: string } };
+          if (race && refus(race.id, 'tete'))
+            ctx.addIssue({ code: 'custom', path: ['race'], message: `plan de bestiaire : aucune tête dans la garde-robe pour la race de rendu « ${race.id} ».` });
+        };
       }),
   },
 );

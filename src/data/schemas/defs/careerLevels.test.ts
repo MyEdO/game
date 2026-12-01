@@ -8,6 +8,12 @@ import { validateDataset } from '../validate';
 import careerLevelsJson from '../../careerLevels.json';
 import { CHAR_KEYS } from '../../../engine/types';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+import { findBookById, refLabel, specLabel } from '../../index';
+import { rangDeLEmplacement } from '../grammaire/avancement';
+import type { RefASpecialisation } from '../grammaire/ref';
+// @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
+import { cheminChapitre, readText } from '../../../../scripts/source/lecteur-fs.mjs';
+import { parseLineCitation } from '../../../../scripts/guards/lib/folioLineAlign.mjs';
 
 type Niveau = { id: string; status: unknown; [k: string]: unknown };
 /** Le document réel, dont le PREMIER Niveau porte le Statut `status`. */
@@ -68,5 +74,92 @@ describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma
     const i = doc.findIndex((n) => n.career.id === n1.career.id && n.level === 2);
     doc[i] = { ...doc[i], characteristics: [n1.characteristics[0]] };
     expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la carrière « ${n1.career.id} » ouvre deux fois [${n1.characteristics[0]}]`);
+  });
+});
+
+describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.86 ; CRB 018 l.65)', () => {
+  it('un `gain` hors du Niveau 1 est refusé, nommé', () => {
+    const doc = reel();
+    const i = doc.findIndex((n) => n.level === 2);
+    doc[i] = { ...doc[i], gain: doc[i].skills[0] } as (typeof doc)[number];
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`« ${doc[i].id} » porte une compétence de gain — seul le Niveau 1 en porte une`);
+  });
+  it('un `gain` qui ne désigne aucune Compétence du Niveau est refusé, nommé', () => {
+    const doc = reel();
+    const i = doc.findIndex((n) => n.level === 1 && 'gain' in n);
+    const absente = doc.find((n) => n.level === 2 && n.career.id === doc[i].career.id)!.skills[0];
+    doc[i] = { ...doc[i], gain: absente } as (typeof doc)[number];
+    expect(validateDataset('careerLevels.json', doc, catalogueDuProcessus())).toContain(`la compétence de gain de « ${doc[i].id} »`);
+  });
+});
+
+type NiveauCite = { id: string; level: number; skills: RefASpecialisation[]; gain?: RefASpecialisation; source: { book: string; note?: string } };
+
+/** Les entrées de la ligne des Compétences (`**Skills:**`, `**Compétences :**`) qui suit la ligne `ligne` (1-based) :
+ *  la ligne se recolle par-dessus ses coupures (fin en `,` ou `**or**`, suite qui s'ouvre sur une parenthèse) jusqu'au
+ *  bloc des Talents ; une virgule happée par l'emphase (`*X,*`) se rend à la liste ; la liste se coupe aux virgules
+ *  hors parenthèses. */
+function competencesDuSource(lignes: readonly string[], ligne: number): string[] {
+  const ENTETE = /^\s*\*\*(Compétences|Skills)\s*:\s*\*\*/;
+  let i = ligne - 1;
+  while (!ENTETE.test(lignes[i])) i++;
+  const [tete, ...talents] = lignes[i].replace(ENTETE, '').split('**Talents');
+  let texte = tete.trim();
+  let close = talents.length > 0;
+  for (let j = i + 1; !close; j++) {
+    while (!lignes[j].trim()) j++;
+    if (!/(,|\*\*or\*\*)$/.test(texte) && !/^\*?\(/.test(lignes[j].trim())) break;
+    const [suite, ...fin] = lignes[j].trim().split('**Talents');
+    texte += ` ${suite.trim()}`;
+    close = fin.length > 0;
+  }
+  texte = texte.split('*,*').join(',').split(',*').join('*,').replace(/\*\s+\*/g, ' ').replace(/[.,\s]+$/, '');
+  const entrees: string[] = [];
+  let profondeur = 0;
+  let courante = '';
+  for (const c of texte) {
+    if (c === ',' && profondeur === 0) {
+      entrees.push(courante.trim());
+      courante = '';
+      continue;
+    }
+    if (c === '(') profondeur++;
+    if (c === ')') profondeur--;
+    courante += c;
+  }
+  return [...entrees, courante.trim()].filter(Boolean);
+}
+
+/** Clé de comparaison d'un libellé : casse, accents, traits d'union, apostrophes et pluriels effacés. */
+const cleDeLibelle = (s: string): string =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[-'’]/g, ' ').split(/\s+/).filter(Boolean).map((m) => m.replace(/s$/, '')).join(' ');
+
+/** L'entrée imprimée `imprimee` (VF) nomme-t-elle la référence `r` : même Compétence, même spécialisation désignée ; un
+ *  emplacement `choix` admet toute parenthèse. */
+function nomme(imprimee: string, r: RefASpecialisation): boolean {
+  const [, base, parenthese] = /^(.*?)\s*(?:\((.*)\))?$/.exec(imprimee.replace(/\*/g, '').trim())!;
+  if (cleDeLibelle(base) !== cleDeLibelle(String(refLabel('skills', { id: r.id })))) return false;
+  if (r.spec !== undefined) return parenthese !== undefined && cleDeLibelle(parenthese) === cleDeLibelle(String(specLabel('skills', r.id, r.spec)));
+  return r.choix !== undefined || parenthese === undefined;
+}
+
+describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que le Source marque (LDB 07 l.86 ; CRB 018 l.65)', () => {
+  it('chaque Niveau 1 cite sa ligne, et son `gain` est l’unique entrée en emphase de sa ligne des Compétences', () => {
+    const niveaux = (careerLevelsJson as unknown as NiveauCite[]).filter((n) => n.level === 1);
+    const ecarts = niveaux.flatMap((n) => {
+      const cite = parseLineCitation(n.source.note) as { chapter: number; line: number } | null;
+      if (!cite) return [`${n.id} : aucune citation à la ligne (« ${n.source.note ?? ''} »)`];
+      const source = competencesDuSource((readText(cheminChapitre(n.source.book, cite.chapter)) as string).split('\n'), cite.line);
+      const marquees = source.flatMap((e, k) => (e.startsWith('*') ? [k] : []));
+      const dit = `${n.id} : Source [${source.join(' | ')}], gain ${JSON.stringify(n.gain)}`;
+      if (source.length !== n.skills.length || marquees.length > 1) return [dit];
+      if (!n.gain) return marquees.length === 0 ? [] : [dit];
+      if (marquees.length === 0) return [dit];
+      const vo = findBookById(n.source.book)?.language === 'VO';
+      const juste = vo ? rangDeLEmplacement(n.skills, n.gain) === marquees[0] : nomme(source[marquees[0]], n.gain);
+      return juste ? [] : [dit];
+    });
+    expect(niveaux.length, 'Niveaux 1').toBeGreaterThan(0);
+    expect(ecarts).toEqual([]);
   });
 });

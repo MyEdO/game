@@ -1,13 +1,13 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { poserBattleRng, seedBattleRng } from './battleRng';
 import { t } from '../i18n';
 import { deDeLaPartie, deSelonLaPlage } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { avecSequelles, dechirureFractureFicheId, traumaById } from '../engine/trauma';
-import { hasCondition, inDeathCondition } from '../engine/conditions';
-import { setRule, resetRule } from '../engine/policy';
+import { addCondition, hasCondition, inDeathCondition, raisonVerrouEtat } from '../engine/conditions';
+import { raisonDeModeDeSoin } from '../engine/healing';
 import { TIME_COST } from '../engine/timeCost';
 import { ligneDeTexte } from '../engine/journal';
 import type { Combatant } from '../engine/types';
@@ -41,7 +41,7 @@ beforeEach(() => {
   des.d100 = 50;
   poserBattleRng(deDeLaPartie(deSelonLaPlage((min, max) => (max === 10 ? des.d10 : max === 100 ? des.d100 : min))));
 });
-afterEach(() => { seedBattleRng(1); resetRule('chirurgie-dr-cible'); });
+afterEach(() => seedBattleRng(1));
 
 const s = () => banc.getState();
 const lePatient = () => s().party.find((c) => c.id === 'p')!;
@@ -62,8 +62,60 @@ function passe(jet: number): void {
   s().jetValider('chirurgie');
 }
 
+/** L'opération reste armée sans passe posée : le brouillon de l'infirmerie en offre la reprise. */
+function attendLaReprise(): void {
+  expect(s().medic?.surgery, 'l’opération reste armée').toBeDefined();
+  expect(s().pendingSurgery, 'aucune passe posée entre deux passes').toBeNull();
+  expect(s().pendingHeal?.mode, 'le brouillon offre la reprise de l’opération').toBe('chirurgie');
+}
+
+/** Joue l'acte immédiat `mode` au jet imposé `jet`, entre deux passes. */
+function soigner(mode: 'hemorragie' | 'blessures', jet: number): void {
+  s().jetRegler('soins', 'mode', mode);
+  s().jetLancer('soins');
+  s().jetImposerLeResultat('soins', jet);
+  s().jetValider('soins');
+  draineCascade(s);
+}
+
+describe('#5470 — entre deux passes, les actes immédiats sans perdre le cumul (LDB 09 l.258-259 ; LDB 10 l.184 ; LDB 12 l.172)', () => {
+  it('l’Hémorragie arrêtée puis des Blessures rendues entre deux passes : le cumul gardé, l’opération réussie à sa reprise', () => {
+    opererUnePasse(patient(12), 30);
+    draineCascade(s);
+    const cumul = s().medic?.surgery?.cumDR;
+    expect(cumul).toBeGreaterThan(0);
+    expect(lePatient().wounds.current, '1d10 de la passe, puis 1 de l’Hémorragique au Round').toBe(6);
+    expect(hasCondition(lePatient(), 'hemorragique')).toBe(true);
+    attendLaReprise();
+    soigner('hemorragie', 20);
+    expect(hasCondition(lePatient(), 'hemorragique'), 'la Guérison retire l’Hémorragique (LDB 09 l.259)').toBe(false);
+    soigner('blessures', 20);
+    expect(lePatient().wounds.current, 'BI + DR, au plafond').toBe(12);
+    expect(s().medic?.surgery?.cumDR, 'le cumul du Test étendu est gardé').toBe(cumul);
+    s().jetRegler('soins', 'mode', 'blessures');
+    expect(s().pendingHeal?.mode, 'un seul jet de soin des Blessures par rencontre (LDB 09 l.258)').not.toBe('blessures');
+    s().jetRegler('soins', 'mode', 'chirurgie');
+    s().jetLancer('soins');
+    passe(30);
+    draineCascade(s);
+    expect(s().medic?.surgery, 'la cible atteinte clôt l’opération').toBeUndefined();
+    expect(lePatient().traumas?.some((x) => x.needsSurgery), 'la Fracture opérée').toBe(false);
+  });
+});
+
+describe('#5470 — une Hémorragie que seule la Chirurgie lève (LDB 18)', () => {
+  it('ne s’offre pas au soin, qui dit son verrou', () => {
+    const p = patient(12);
+    addCondition(p, 'hemorragique');
+    const bleed = p.conditions.find((x) => x.id === 'hemorragique')!;
+    bleed.unlockBy = 'surgery';
+    expect(raisonDeModeDeSoin(p, 'hemorragie')).toBe(raisonVerrouEtat(bleed, p));
+    expect(raisonDeModeDeSoin(p, 'hemorragie')).not.toBeNull();
+  });
+});
+
 describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
-  it('passe manquée à 3 PB, 5 Blessures : Critique à la plaie opérée −20 sous le BE, un Round joué, la passe suivante posée sur le patient Inconscient', () => {
+  it('passe manquée à 3 PB, 5 Blessures : Critique à la plaie opérée −20 sous le BE, un Round joué, l’opération armée attend sa reprise sur le patient Inconscient', () => {
     opererUnePasse(patient(3), 85);
     const p = lePatient();
     expect(p.wounds.current).toBe(0);
@@ -75,11 +127,11 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().gameTime, 'un Round s’écoule après la passe (LDB 12 l.172)').toBe(TIME_COST.combatRound);
     expect(s().journal, 'le Round joue l’Hémorragique').toContainEqual(ligneDeTexte(t('cond.bleedSurvive', { name: 'Patient', roll: 50, threshold: 10 })));
     expect(s().medic?.surgery?.cumDR).toBe(0);
-    expect(s().pendingSurgery?.roll, 'la passe suivante s’ouvre (LDB 10 l.184)').toBeNull();
+    attendLaReprise();
   });
 
   it('la passe qui atteint la cible réussit même à 0 PB : la Critique de l’excédent, le Round, puis la Blessure réparée et le Test d’infection', () => {
-    setRule('chirurgie-dr-cible', 5);
+    banc.recomposer(catalogueDuBanc({ 'chirurgie-dr-cible': 5 }));
     opererUnePasse(patient(3), 1);
     const plaie = 'plaie-1';
     expect(lePatient().traumas!.map((x) => x.uid)).toContain(plaie);
@@ -114,7 +166,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(s().pendingSurgery).toBeNull();
   });
 
-  it('une Critique létale ouvre le Destin ; « Comment ça a pu rater ? » rend le patient d’avant la passe, puis joue le Round et la passe suivante', () => {
+  it('une Critique létale ouvre le Destin ; « Comment ça a pu rater ? » rend le patient d’avant la passe, puis joue le Round, l’opération armée attend sa reprise', () => {
     des.d10 = 10;
     des.d100 = 100;
     opererUnePasse(patient(1, { fate: 1 }), 85);
@@ -127,11 +179,11 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
     expect(p.criticalWounds ?? 0).toBe(0);
     expect(hasCondition(p, 'hemorragique')).toBe(false);
     expect(s().gameTime).toBe(TIME_COST.combatRound);
-    expect(s().pendingSurgery?.roll).toBeNull();
+    attendLaReprise();
   });
 
   it('« Comment ça a pu rater ? » sur la passe qui atteint la cible : la reprise clôt l’opération (Blessure réparée, Test d’infection)', () => {
-    setRule('chirurgie-dr-cible', 5);
+    banc.recomposer(catalogueDuBanc({ 'chirurgie-dr-cible': 5 }));
     des.d10 = 10;
     des.d100 = 100;
     opererUnePasse(patient(1, { fate: 1 }), 1);
@@ -166,7 +218,7 @@ describe('#5173 — une passe de Chirurgie poursuivie à 0 Blessures', () => {
 describe('#5173 — Destin et mort lente hors combat (LDB 17 l.31 ; LDB 18 l.34)', () => {
   it('« Meurs un autre jour » hors bataille sort le héros de la mort lente : le Round suivant ne le tue pas', () => {
     const p = heros({ id: 'p', label: 'Patient', fate: 2, wounds: blessuresDeBase(12, 0), criticalWounds: 5, conditions: [{ id: 'inconscient', value: 1 }] });
-    banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [], pendingFateSave: { heroId: 'p', source: 'hit', avantLeCoup: structuredClone(p) } });
+    banc.setState({ mode: 'exploration', battle: null, party: [p], pendingCascade: null, journal: [], pendingFateSave: { heroId: 'p', source: 'hit', cause: { genre: 'coup' }, avantLeCoup: structuredClone(p) } });
     s().fenetreChoisir('destin', 'issue', 'survivre');
     expect(lePatient().fate).toBe(1);
     expect(inDeathCondition(lePatient())).toBe(false);

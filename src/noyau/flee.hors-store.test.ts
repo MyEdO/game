@@ -12,7 +12,7 @@ import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import { intentAllowedFor } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -106,7 +106,7 @@ describe('Fuite intégrée à la modale (store)', () => {
         moverId: H.id, foeId: E.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
         fuir: {
           participants: [
-            { id: E.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'dans le dos' } },
+            { id: E.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: H.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -2 } },
           ],
         },
@@ -202,7 +202,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
         phase: 'fuir',
         fuir: {
           participants: [
-            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'dans le dos' } },
+            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 5, woundsLost: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: true, roll: 10, target: 50, sl: 2 } },
           ],
         },
@@ -276,9 +276,9 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     expect(banc.getState().battle!.log.some((e) => e.kind === 'attaque' && e.actorId === E2.id)).toBe(true);
     expect(live(E1.id).engagedWith).toEqual([]); // fuite complétée
     // Lancés et clos dans le même geste, aucune rangée ne les a montrés : le journal porte leurs dés.
-    const textes = banc.getState().battle!.log.map((e) => texteDe(e.entree));
-    expect(textes.some((l) => l.startsWith(`${E2.label} — Corps à corps (dans le dos) : `) && /\d+\/\d+, .* \(DR [+-]\d+\)\.$/.test(l)), 'le coup dans le dos').toBe(true);
-    expect(textes.some((l) => l.startsWith(`${E1.label} — `) && /\d+\/\d+, .* \(DR [+-]\d+\)\.$/.test(l)), 'le Test `fuite`').toBe(true);
+    const entrees = banc.getState().battle!.log.map((e) => e.entree);
+    expect(entrees, 'le coup dans le dos').toContainEqual(jetDe({ skill: 'corps-a-corps' }, { nom: E2.label, dr: expect.any(Number) }, { contexte: { id: 'dansLeDos' } }));
+    expect(entrees, 'le Test `fuite`').toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ nom: E1.label, dr: expect.any(Number) }) }));
   });
 
   // LDB 14 l.9 ; LDB 85 l.362.
@@ -383,7 +383,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
         phase: 'fuir',
         fuir: {
           participants: [
-            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'dans le dos' } },
+            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -1 } },
           ],
         },

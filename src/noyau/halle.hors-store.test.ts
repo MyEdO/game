@@ -21,6 +21,7 @@ import type { CargoLot } from '../engine/cargo';
 import { t } from '../i18n';
 import { acheterAuMarche } from './cargaison.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 /** Achète par les choix de la halle, chacun envoyé comme un hôte l'envoie. */
 const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) =>
@@ -28,7 +29,7 @@ const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) 
 
 const carte: WorldMap = {
   id: 'm', label: 'Reikland',
-  places: [{ id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'ville-a' }, taille: 4, market: { richesse: 4, produits: ['vivres', 'vin-eau-de-vie', 'metal', 'commerce-terre'] } }],
+  places: [{ id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'ville-a' }, taille: 4, richesse: 4, market: { produits: ['vivres', 'vin-eau-de-vie', 'metal', 'commerce-terre'] } }],
   routes: [],
 };
 
@@ -38,7 +39,7 @@ function ouvrir(avecPorteur: boolean, bourseDuMeneur = 0): Partie {
   const possessions: Possession[] = avecPorteur
     ? [{ uid: 'convoi', ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }]
     : [];
-  const entrees: EntreesDeLaPartie = { graine: 3, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
     party, possessions, worldMap: carte, lieu: 'A', gameTime: 8 * 60,
@@ -100,7 +101,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
  *  qui mène donc le Marchandage du groupe (`partyAssisted`). `mode` : siège local ou invité. */
 function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits = carte.places[0].market!.produits): Partie {
   const heros = { ...tousLesHerosDeScenario(idsDeTest)[0], talents: [] };
-  const entrees: EntreesDeLaPartie = { graine: 3, reglesMaison: {}, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   return creerPartie({
     ...etatInitialDuJeu(),
     party: [heros], worldMap: carte, lieu: 'A', gameTime: 8 * 60,

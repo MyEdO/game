@@ -45,3 +45,8 @@ export function poolDeSpecs(def: { readonly specsSource?: SpecsSource; readonly 
   const source: { readonly univers: string; readonly pool?: string } = SOURCES_DE_SPECS[def.specsSource];
   return [...(idsDeLEspaceSous(source.pool ?? source.univers, cat) ?? [])];
 }
+
+/** LDB 09 l.40 */
+export function specCatalogOf(def: { specsSource?: SpecsSource; specs?: readonly { readonly id: string }[] }, cat: Catalogue): string[] {
+  return def.specsSource ? poolDeSpecs(def, cat) : (def.specs ?? []).map((e) => e.id);
+}

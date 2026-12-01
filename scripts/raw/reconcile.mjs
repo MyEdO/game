@@ -40,7 +40,7 @@ import { parUnitesDeCode } from '../guards/lib/lister.mjs'
 import { ecartsDeStock } from '../guards/lib/stock.mjs'
 import {
   refReDe, refFolioReDe, bookOfDe, booksDe, coeursDe, coeurDe, livresDeCoeur, looseReDe,
-  REGISTRE_LIVRES, folioSpan, span,
+  REGISTRE_LIVRES, ancresDuFolio, ancresDuSuffixe,
 } from './_lib.mjs'
 import { alternationDe } from '../../src/lib/regex.ts'
 import { lireStockJson } from '../guards/lib/stockDeSites.mjs'
@@ -147,7 +147,7 @@ const texteDuCode = (f) => {
 }
 
 // Clé de chapitre canonique du Sens A (#434, #1156) : le code écrit le numéro
-// zéro-préfixé (`AA 02`, `ADE II ch.03`, `LDB 08`), l'Atlas écrit les titres sans préfixe
+// zéro-préfixé (`AA 02`, `ADE II 03`, `LDB 08`), l'Atlas écrit les titres sans préfixe
 // (`## [AA 2]`, `## [LDB 8]`) — comparaison textuelle brute = faux trou, et exemption catalogue
 // morte pour toute réf zéro-préfixée. Normalise aux DEUX collectes (code ET Atlas) et pour TOUS
 // les livres, miroir de `String(Number(nn))` déjà appliqué par `chapterFile` (_lib.mjs).
@@ -182,14 +182,14 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
   // Miroir FOLIO (#606) : la graphie folio des fiches de l'Atlas (`ABBR NN p.folio`) est aussi une
   // citation de chapitre valide côté ATLAS (jamais côté CODE — le code cite des lignes, la donnée
   // cite déjà son folio via `source:{book,page}`, traité par le crédit `codeFolioCh` plus bas) ; convertie en
-  // plage de LIGNES via `folioSpan`, fusionnée aux spans d'`atlas` — la couverture ne doit voir
+  // plage de LIGNES via `ancresDuFolio`, fusionnée aux spans d'`atlas` — la couverture ne doit voir
   // qu'UNE mesure, jamais un chemin parallèle qui recompte différemment.
   const REF_FOLIO_RE = refFolioReDe(ALT)
   let folioIgnored = 0 // folios cités en Atlas sans ancre `data-folio` résoluble dans le bon chapitre
 
   // === collecte CODE ===
   const code = new Map()      // book -> ch -> [{line, file, row, text}]  (réfs ligne strictes)
-  const codeNoCh = new Map()  // book -> [{line, file, row, text}]  (réfs SANS chapitre : `AA l.4395`)
+  const codeNoCh = new Map()  // book -> [{line, file, row, text}]  (réfs SANS chapitre : `<ABRÉV> l.<n>`)
   const codeLoose = new Map() // book -> Set(ch)  — tout chapitre mentionné (lâche)
   for (const f of SRC) {
     const text = texteDuCode(f)
@@ -201,12 +201,14 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
       while ((m = REF_RE.exec(ln))) {
         const book = bookOf(m[1].replace(/\s+/g, ' ').trim())
         if (!book) continue
-        const rec = { line: Number(m[3]), file: f.replace(/\\/g, '/'), row: i + 1, text: ln.trim().slice(0, 160) }
-        if (m[2] == null) {
-          if (!codeNoCh.has(book)) codeNoCh.set(book, [])
-          codeNoCh.get(book).push(rec)
-        } else {
-          enChapitre(code, book, chKey(m[2]), rec)
+        for (const [line] of ancresDuSuffixe(m[3], m[4])) {
+          const rec = { line, file: f.replace(/\\/g, '/'), row: i + 1, text: ln.trim().slice(0, 160) }
+          if (m[2] == null) {
+            if (!codeNoCh.has(book)) codeNoCh.set(book, [])
+            codeNoCh.get(book).push(rec)
+          } else {
+            enChapitre(code, book, chKey(m[2]), rec)
+          }
         }
       }
     })
@@ -264,9 +266,9 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
         }
       }
     }
-    // Pine le span et désigne le doc PROPRIÉTAIRE du chapitre — pour TOUT livre.
-    const piner = (book, ch, sp) => {
-      enChapitre(atlas, book, ch, sp)
+    // Pine les spans d'UNE réf (un par ancre) et désigne le doc PROPRIÉTAIRE du chapitre — pour TOUT livre.
+    const piner = (book, ch, spans) => {
+      for (const sp of spans) enChapitre(atlas, book, ch, sp)
       const cle = `${book}|${ch}`
       const key = `${cle}|${nom}`
       ownerCount.set(key, (ownerCount.get(key) || 0) + 1)
@@ -279,7 +281,7 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
       if (m[2] == null) continue // réf Atlas sans chapitre : pas d'unité chapitre à indexer
       const book = bookOf(m[1].replace(/\s+/g, ' ').trim())
       if (!book) continue
-      piner(book, chKey(m[2]), span(m[3], m[4]))
+      piner(book, chKey(m[2]), ancresDuSuffixe(m[3], m[4]))
     }
     REF_FOLIO_RE.lastIndex = 0
     while ((m = REF_FOLIO_RE.exec(text))) {
@@ -287,9 +289,9 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
       const book = bookOf(m[1].replace(/\s+/g, ' ').trim())
       if (!book) continue
       const ch = chKey(m[2])
-      const resolved = folioSpan(book, ch, m[3], m[4])
-      if (!resolved) { folioIgnored++; continue }
-      piner(book, ch, resolved)
+      const ancres = ancresDuFolio(book, ch, m[3], m[4])
+      if (!ancres.length) { folioIgnored++; continue }
+      piner(book, ch, ancres)
     }
   }
 
@@ -393,6 +395,12 @@ export function computeReconciliation({ racines = RACINES_DU_CODE, rawDir = RAWD
     hardA, softA, nonImpl, dettesDeFiche, b2, codeNoCh, bookStats, codeBooks, atlasBooks, folioIgnored, coeurs,
     etrangers: coeursEtrangers(etrangersParFiche), fichesJugees: DOCS.filter((p) => p.classe === 'fiche').length,
   }
+}
+
+/** Une dette de fiche reste pertinente si elle couvre un topic en B1 ou un chapitre en B2 (#1825). */
+export function dettesDeFicheSansObjet({ dettesDeFiche, b2 }) {
+  const fichesSousDette = new Set(b2.flatMap(({ sousDette }) => sousDette.flatMap(({ fiches }) => fiches)))
+  return dettesDeFiche.filter(({ fiche, couverts }) => couverts === 0 && !fichesSousDette.has(fiche))
 }
 
 /** Les fiches qui citent le livre de cœur d'un AUTRE cœur que celui de leur CHEMIN, triées — PUR
@@ -603,6 +611,14 @@ export async function* produire() {
     console.log(`Cœur étranger : aucune des ${data.fichesJugees} fiche(s) ne cite le livre de cœur d'un autre cœur que le sien.`)
   }
 
+  const sansObjet = dettesDeFicheSansObjet(data)
+  if (sansObjet.length) {
+    console.error(`raw:reconcile — ${sansObjet.length} entrée(s) de FICHE SANS OBJET (aucun topic couvert en B1 ni chapitre en B2) :`)
+    for (const { fiche, ticket, total } of sansObjet)
+      console.error(`  ${fiche} (${ticket}) — 0/${total} topic(s), aucun chapitre couvert`)
+    console.error('  → retirer l’entrée de src/data/raw.manifest.json ; fermer ou re-scoper son ticket.')
+  }
+
   const entrees = trousDurs(data)
   const stock = lireStock()
   const { neuves, perimees, coeur } = ecartsTrousDurs(entrees, stock)
@@ -620,7 +636,7 @@ export async function* produire() {
     console.log(`STOCK À DÉCROÎTRE — ${perimees.length} entrée(s) de \`scripts/raw/reconciliation-stock.json\` sans trou mesuré : retirer l'entrée.`)
     for (const p of perimees) console.log(`  ${p}`)
   }
-  if (neuves.length || perimees.length || coeur.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
+  if (neuves.length || perimees.length || coeur.length || sansObjet.length || data.etrangers.length || data.fichesJugees === 0) process.exitCode = 1
   else console.log(`Cliquet des trous durs : ${entrees.length} trou(s) dur(s), tous au stock (${Object.keys(stock).length} entrée(s)) — aucun neuf, aucun périmé, aucun livre de cœur.`)
   yield {
     out: (await rendre(data)).get(RAPPORT),

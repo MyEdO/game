@@ -26,6 +26,9 @@ import { encloseRect, perimeterWallSegs } from '../../sceneEdit.testkit';
 import { RELAIS_COUVERT, relaisCouvert } from '../../../scenes/fixtures/volumes.testkit';
 import { ornementsDuBati } from './ornements';
 import { piecesDeToitDeLaScene } from '../piecesDeToit';
+import { catalogueDuBanc } from '../../banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 /**
  * Builder de TOITS du pivot : on teste la FUSION EN PANS CONTINUS (le fix de la cause racine « toit
@@ -605,7 +608,7 @@ describe('buildRoofs — masses de bâtiment (#823)', () => {
    *  son emprise, à un niveau qu'elle couvre. Aucune déclaration de zone n'entre ici — l'auteur
    *  déclare ce qui est à ciel ouvert, plus ce qui est bâti (#881). */
   const traveesDuRelais = () => {
-    const carte = relaisCouvert();
+    const carte = relaisCouvert(CAT);
     const masses = effectiveArchitecture(carte)
       .flatMap((corps) => corps.masses.map((masse) => ({ masse, cells: massFootprintCells(masse.footprint) })));
     const postes = masses.map(({ masse, cells }) => {
@@ -1495,7 +1498,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
   };
 
   it.each([
-    ['relais à étage (demi-pas d’un groupe dérivé)', relaisCouvert, RELAIS_COUVERT.corps],
+    ['relais à étage (demi-pas d’un groupe dérivé)', () => relaisCouvert(CAT), RELAIS_COUVERT.corps],
     ['aile d’étage dérivée qui bute contre une croupe', aileDEtage, 'corps'],
     ['deux `gable` authorés à faîtages croisés', tAuthore, 'corps'],
     ['deux `gable` authorés de même faîtage', deuxTravees, 'corps'],
@@ -1508,7 +1511,7 @@ describe('groupe de nappes — étanchéité de la couverture (#4471)', () => {
   });
 
   it('le relais EXERCE le demi-pas : le groupe de son étage pave au demi-pas', () => {
-    const groupe = [...resolveNappes(relaisCouvert()).values()].filter((n) => n.groupId === groupeDe(relaisCouvert(), RELAIS_COUVERT.corps));
+    const groupe = [...resolveNappes(relaisCouvert(CAT)).values()].filter((n) => n.groupId === groupeDe(relaisCouvert(CAT), RELAIS_COUVERT.corps));
     expect(groupe.length).toBeGreaterThan(1);
     expect(groupe.every((n) => n.field.demiPas)).toBe(true);
   });

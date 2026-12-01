@@ -14,7 +14,7 @@ import type {
   IdDeChoixDePaie, IdDeCombattantPromouvable, IdDeCreatureADepecer, IdDeHeros, IdDeMembre, IdDeLigneDeButin, IdDeRangee, IdDeLigneDeRepartition, IdDePlaieDeLOperation,
   IdDeQualiteDArtisanat, IdDeReponseDeDialogue, IdDEntrainement, IdDeSort, IdDeTalent, IdDeTireurRapide, IdDeTraitPsyPorte, IdDObjet, IdDObjetDuCatalogue, IdDuCoupleMonte,
   IdDePosteDeBataille, IdDeSceneDeBataille,
-  IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage,
+  IdDOffreDeCargaison, IdDePorteurDeCargaison, IdDeCargaison, IdDePointDInteret, IdDeCouchage, IdDePossession, IdDeDisciplineDeDressage,
 } from './designations';
 import type { RestFood } from './restFlow';
 import type { ModeDeMarche } from './merchantFlow';
@@ -91,6 +91,9 @@ export interface ChoixDesFenetres {
     repartition: IdDeLigneDeRepartition;
     /** Le membre dont la bourse paie le panier ; `null` : la cotisation du groupe. */
     payeur: IdDeMembre | null;
+    /** Titulaire du rabais de l'intermède et article auquel il s'applique. CRB 047 l.41 */
+    beneficiaireDuRabais: IdDeMembre | null;
+    articleAuRabais: IdDArticle | null;
     /** Le panier d'achat se paie. */
     payer: true;
     /** Le panier de vente se vend (LDB 59 l.52). */
@@ -152,6 +155,9 @@ export interface ChoixDesFenetres {
     sort: IdDeSort;
     /** Le Trait psychologique à éliminer. */
     traitPsychologique: IdDeTraitPsyPorte;
+    /** LDB 23 l.130 ; CRB 048 l.49 */
+    animal: IdDePossession;
+    discipline: IdDeDisciplineDeDressage;
     /** LDB 23 l.5 : l'Activité composée se pratique. */
     pratiquer: true;
   };
@@ -256,6 +262,7 @@ export const CHOIX_DES_FENETRES = {
     ajouterAuPanier: reprenable, oterDuPanier: reprenable, retirerDuPanier: reprenable, viderLePanier: reprenable,
     ajouterALaVente: reprenable, retirerDeLaVente: reprenable, viderLaVente: reprenable,
     baisserLePrix: reprenable, releverLePrix: reprenable, repartition: duHerosParLeMonde,
+    beneficiaireDuRabais: reprenable, articleAuRabais: reprenable,
     payeur: reprenable, payer: figeParLeMonde, vendre: figeParLeMonde, refuser: figeParLeMonde, marchander: figeParLeMonde, chercher: figeParLeMonde, reparer: figeParLeMonde,
     trocCeder: reprenable, trocRecevoir: reprenable, trocQuantite: reprenable, troquer: figeParLeMonde,
   },
@@ -270,7 +277,7 @@ export const CHOIX_DES_FENETRES = {
   // Chaque héros compose son Activité et la pratique, à son siège.
   interlude: {
     activite: duHeros, talent: duHeros, entrainement: duHeros, ouvrage: duHeros, ajouterLaQualite: duHeros, retirerLaQualite: duHeros,
-    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, pratiquer: figeDuHeros,
+    objet: duHeros, sort: duHeros, traitPsychologique: duHeros, animal: duHeros, discipline: duHeros, pratiquer: figeDuHeros,
   },
   batailleDeMasse: { scene: figeParLeMonde, engager: figeParLeMonde, rallier: figeParLeMonde, ajouterAuPoste: duHerosParLeMonde, retirerDuPoste: duHerosParLeMonde, alea: figeParLeMonde },
   // La bourse, la cale et les porteurs du groupe sont au siège du monde.

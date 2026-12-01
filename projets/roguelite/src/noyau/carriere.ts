@@ -9,9 +9,7 @@ import {
   emplacementsDeDotation,
   valeursDeLEmplacement,
   preparerLesObjetsDuCatalogue,
-  recevoirLesObjetsDuCatalogue,
   type ChoixDeDotation,
-  fabriqueLocale,
   makeRNG,
   bonusDe,
   effectiveMaxWounds,
@@ -23,6 +21,7 @@ import {
   type Combatant,
   type CharKey,
   characteristics,
+  findCreatureById,
   findSpellById,
   findTalentById,
   levelsForCareer,
@@ -31,6 +30,7 @@ import {
   memeSpecialisation,
   buildAdvancementView,
   gesteDAchatDuSort,
+  membreParId,
   simulerAchatsDeProgression,
   budgetDeDevis,
   butDuPas,
@@ -217,6 +217,9 @@ export const prixDuSort = (c: Combatant, id: string): number | null => { const s
 /** Libellé d'un sort ou d'un miracle (`spells.json`). */
 export const nomDeSort = (id: string): string => findSpellById(id)?.label ?? id;
 
+/** Libellé du Bestiaire d'une créature. */
+export const nomDeCreature = (id: string): string => findCreatureById(id)?.label ?? id;
+
 /** Un achat que le noyau offre : une Augmentation de Caractéristique ou de Compétence, un Talent, le niveau `niveau` de
  *  sa carrière, ou un sort. */
 export type AchatAuNoyau = { genre: 'carac'; id: string } | { genre: 'competence'; ref: RefDesignee } | { genre: 'talent'; ref: RefDesignee } | { genre: 'niveau'; niveau: number } | { genre: 'sort'; id: string };
@@ -225,7 +228,7 @@ export type AchatAuNoyau = { genre: 'carac'; id: string } | { genre: 'competence
  *  (`buildAdvancementView`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
 export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFermable | null {
   if (a.genre === 'sort') return gesteDAchatDuSort(s, heroId, a.id);
-  const c = s.party.find((h) => h.id === heroId);
+  const c = membreParId(s, heroId);
   if (!c) return null;
   const vue = buildAdvancementView(s, c);
   switch (a.genre) {
@@ -244,7 +247,7 @@ export const sortsDeLaVoie = (talent: 'magie-des-arcanes' | 'invocation', spec: 
 };
 
 /** Les possessions sélectionnées par le profil de recrutement, avec les branches tirées à la graine `graine`. */
-export function preparerLesPossessionsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number) {
+export function dotationsDeCarriere(c: Combatant, niveaux: readonly number[], graine: number) {
   const dotations = levelsForCareer(c.career ?? '').filter((l) => niveaux.includes(l.level)).flatMap((l) => l.trappings);
   const rng = makeRNG(graine);
   const choix: ChoixDeDotation = {};
@@ -252,6 +255,5 @@ export function preparerLesPossessionsDeCarriere(c: Combatant, niveaux: readonly
     const valeurs = e.sorte === 'branches' ? valeursDeLEmplacement(e, c) : [];
     if (valeurs.length) choix[e.adresse] = valeurs[rng.int(0, valeurs.length - 1)];
   }
-  const objets = preparerLesObjetsDuCatalogue(dotations, choix, rng);
-  return recevoirLesObjetsDuCatalogue(c, objets, fabriqueLocale(`n${graine}`));
+  return preparerLesObjetsDuCatalogue(dotations, choix, rng);
 }

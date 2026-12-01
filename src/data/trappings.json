@@ -2246,6 +2246,9 @@
     },
     "shape": {
       "id": "rocher"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -4902,11 +4905,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.1015) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.1011) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 37,
-      "note": "ADE II 02 l.1015"
+      "note": "ADE II 02 l.1011"
     }
   },
   {
@@ -5094,11 +5097,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.976) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 02 l.755).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.972) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 02 l.751).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.976"
+      "note": "ADE II 02 l.972"
     }
   },
   {
@@ -5345,6 +5348,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 0,
@@ -5370,6 +5374,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 1,
@@ -5499,6 +5504,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 2,
@@ -5524,12 +5530,13 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.927) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.923) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.927"
+      "note": "ADE II 02 l.923"
     }
   },
   {
@@ -5650,6 +5657,7 @@
     "pa": null,
     "damage": null,
     "qualities": [],
+    "aliment": true,
     "price": null,
     "maison": "Aucune table d'équipement ne liste cet objet (LDB 05 l.554) : Encombrement posé sur le repère Vivres, 1 jour, Enc 0 (LDB 66 l.20).",
     "source": {
@@ -8018,11 +8026,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.947) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.943) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.947"
+      "note": "ADE II 02 l.943"
     }
   },
   {
@@ -10180,6 +10188,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
+    },
+    "shape": {
+      "id": "gantelet_pointes"
     }
   },
   {
@@ -12126,6 +12137,9 @@
       "book": "aux-armes",
       "page": 94,
       "note": "AA 08 l.255"
+    },
+    "shape": {
+      "id": "massue"
     }
   },
   {
@@ -13646,6 +13660,12 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.153"
+    },
+    "shape": {
+      "id": "lance"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -13665,6 +13685,9 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.167"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13684,6 +13707,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.122"
+    },
+    "shape": {
+      "id": "marteau_guerre"
     }
   },
   {
@@ -13703,6 +13729,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.138"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13750,6 +13779,9 @@
       "book": "zoo-imperial",
       "page": 35,
       "note": "ZI 04 l.46, l.48 ; LDB 62 l.32, l.127"
+    },
+    "shape": {
+      "id": "improvisee"
     }
   },
   {
@@ -13913,7 +13945,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.197 ; Enc : VO Le Rat Cornu – Compagnon, p.34 (Ratling Gun, 3*, part du tireur principal)."
+      "note": "ZI 13 l.197 ; Enc : LRCC 21 l.254 (Mitrailleuse ratling, 3*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -14016,7 +14048,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.201 ; Enc et Groupe : VO Le Rat Cornu – Compagnon, p.34 (Warpfire Thrower, 2*, part du tireur principal)."
+      "note": "ZI 13 l.201 ; Enc et Groupe : LRCC 21 l.253 (Lance-maleflamme, 2*, part du tireur principal)."
     },
     "descRef": {
       "book": "zoo-imperial",
@@ -14352,6 +14384,9 @@
       "book": "mer-des-griffes",
       "page": 149,
       "note": "MDG 16 l.321-327"
+    },
+    "shape": {
+      "id": "pertuisane"
     }
   },
   {
@@ -14452,6 +14487,9 @@
       },
       {
         "id": "taille"
+      },
+      {
+        "id": "zap"
       }
     ],
     "onHitEffects": [
@@ -14496,13 +14534,6 @@
         }
       }
     ],
-    "passifDArme": [
-      {
-        "op": "armourPierce",
-        "amount": 0,
-        "bypass": "metal"
-      }
-    ],
     "descRef": {
       "book": "zoo-imperial",
       "ch": "13",
@@ -14520,7 +14551,7 @@
     "source": {
       "book": "zoo-imperial",
       "page": 94,
-      "note": "ZI 13 l.199 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge et Dégâts (hallebarde, +1 Dégâts) : VO Le Rat Cornu – Compagnon, p.35. « Peuvent libérer » lu comme permanent (passifDArme)."
+      "note": "ZI 13 l.199 ; « Assommé » = État Sonné (VO Stunned). Groupe, Enc, Allonge, Dégâts et Atout Zzap ! (hallebarde, +1 Dégâts) : LRCC 21 l.73."
     },
     "shape": {
       "id": "hallebarde"
@@ -14576,7 +14607,13 @@
         "amount": 0,
         "bypass": "metal"
       }
-    ]
+    ],
+    "shape": {
+      "id": "hallebarde"
+    },
+    "rangement": {
+      "id": "dos"
+    }
   },
   {
     "id": "malelame-a-une-main",
@@ -14606,8 +14643,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 35,
-      "note": "Arme simple, +1 Dégâts et Atout ZAP ! (VO Warp-Blades). Folio relevé aux renvois internes du livre (« Warp-blades (see page 35) »), l'extraction n'ayant aucune ancre de folio."
+      "page": 33,
+      "note": "LRCC 21 l.73"
     },
     "shape": {
       "id": "epee"
@@ -14625,7 +14662,7 @@
     "subType": {
       "id": "poudre-noire"
     },
-    "enc": 2,
+    "enc": 1,
     "reserveeA": {
       "id": "skaven"
     },
@@ -14650,8 +14687,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nom VF : Altdorf, la Couronne de l'Empire, chapitre « La Cité souterraine », profil du tireur skaven (« mousquet à malepierre »). Nombres : VO Warpmusket. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.264"
     },
     "shape": {
       "id": "arquebuse"
@@ -14663,14 +14700,14 @@
   {
     "id": "etoile-de-malepierre",
     "type": "trappings",
-    "label": "Étoile de malepierre",
+    "label": "Étoile de jet à malepierre",
     "categorie": "distance",
     "subType": {
       "id": "lancer"
     },
     "enc": 0,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-eshin"
     },
     "availability": null,
     "price": null,
@@ -14694,8 +14731,11 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nombres : VO Warpstone Star. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.258"
+    },
+    "shape": {
+      "id": "couteau_lancer"
     },
     "rangement": {
       "id": "ceinture_d"
@@ -14704,14 +14744,14 @@
   {
     "id": "bombe-fumigene",
     "type": "trappings",
-    "label": "Bombe fumigène",
+    "label": "Fumigène",
     "categorie": "distance",
     "subType": {
       "id": "lancer"
     },
     "enc": 0,
     "reserveeA": {
-      "id": "skaven"
+      "id": "clan-eshin"
     },
     "availability": null,
     "price": null,
@@ -14757,8 +14797,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 34,
-      "note": "Nombres : VO Smoke Bomb. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 38,
+      "note": "LRCC 21 l.259 ; zone (2 m, 1d10 Rounds) : LRCC 21 l.157."
     },
     "shape": {
       "id": "bombe"
@@ -14773,7 +14813,7 @@
   {
     "id": "griffes-de-poing",
     "type": "trappings",
-    "label": "Griffes de Poing",
+    "label": "Griffes de rat",
     "categorie": "melee",
     "subType": {
       "id": "base"
@@ -14813,14 +14853,17 @@
     },
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 32,
-      "note": "The Horned Rat Companion 04 l.40, l.43, l.77"
+      "page": 34,
+      "note": "LRCC 21 l.95 ; +10 Escalade : LRCC 21 l.109."
+    },
+    "shape": {
+      "id": "griffe_tigre"
     }
   },
   {
     "id": "encensoir-de-la-peste",
     "type": "trappings",
-    "label": "Encensoir de la peste",
+    "label": "Encensoir à peste",
     "categorie": "melee",
     "subType": {
       "id": "fleau"
@@ -14857,8 +14900,8 @@
     ],
     "source": {
       "book": "rat-cornu-compagnon",
-      "page": 32,
-      "note": "Nombres : VO Plague Censer. Folio : début de section « Melee Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
+      "page": 34,
+      "note": "LRCC 21 l.97"
     },
     "shape": {
       "id": "fleau"
@@ -16868,6 +16911,7 @@
       "isRations": true
     },
     "desc": "Le célèbre biscuit de mer, ou galette de mer, est important car il fournit des calories indispensables, ne coûte pas cher à cuisiner, est compact et léger pour le stockage et ne se gâte pas avant très longtemps. Cependant, il est dur comme de la pierre et doit être trempé dans un liquide avant de pouvoir être mangé facilement. Les charançons qui infestent les biscuits sont juste une source de protéines supplémentaires. Les biscuits de mer suffisent à éviter la famine à bord, mais c'est un régime très médiocre.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 1,
@@ -16897,6 +16941,7 @@
       "isRations": true
     },
     "desc": "Préserver et stocker les grandes quantités de nourriture nécessaires pour un voyage en mer est toujours problématique. Saler la viande est une méthode de préservation efficace. Les légumes sont souvent confits dans du vinaigre, de l'alcool ou du sucre.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 2,
@@ -16927,6 +16972,7 @@
       "scurvyGuard": true
     },
     "desc": "La soupe de chou fermenté a un goût affreux et l'équipage la déteste de tout son cœur. La Marine impériale a récemment décrété que ceux qui ne buvaient pas leur ration quotidienne seraient fouettés. Mais cela n'empêche pas les marins de jeter la leur par-dessus bord quand les officiers ont le dos tourné. Un cuisinier de marine qui sait rendre cette soupe appétissante est très recherché.",
+    "aliment": true,
     "price": {
       "gold": 0,
       "silver": 3,
@@ -18800,7 +18846,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 79,
-      "note": "CRB 018 l.2163"
+      "note": "CRB 018 l.2147"
     }
   },
   {
@@ -18822,7 +18868,7 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 94,
-      "note": "CRB 018 l.3117"
+      "note": "CRB 018 l.3099"
     }
   },
   {
@@ -18844,7 +18890,392 @@
     "source": {
       "book": "core-rulebook-5e",
       "page": 99,
-      "note": "CRB 018 l.3429"
+      "note": "CRB 018 l.3411"
     }
+  },
+  {
+    "id": "or-plat-decoratif",
+    "type": "trappings",
+    "label": "Or (plat décoratif)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 25,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.15"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe9c15ab86db5e62"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or"
+    ]
+  },
+  {
+    "id": "ornements-d-or",
+    "type": "trappings",
+    "label": "Ornements d’or",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": null,
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.25"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "fe9c15ab86db5e62"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or"
+    ]
+  },
+  {
+    "id": "gemmes-douze-joyaux",
+    "type": "trappings",
+    "label": "Gemmes (douze joyaux)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 36,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.16"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "725f79f41a0a78c1"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or",
+      "consequences-des-gemmes"
+    ]
+  },
+  {
+    "id": "joyau",
+    "type": "trappings",
+    "label": "Joyau",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 0,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 3,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.31"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "725f79f41a0a78c1"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-or",
+      "consequences-des-gemmes"
+    ]
+  },
+  {
+    "id": "obsinite-bloc",
+    "type": "trappings",
+    "label": "Obsinite (bloc)",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 4,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 40,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.17"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsinite",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ec38b600f6710fbb"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-de-l-obsinite"
+    ]
+  },
+  {
+    "id": "crane-de-stegadon",
+    "type": "trappings",
+    "label": "Crâne de Stégadon",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.18"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "277c8f577af59b4e"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-restes-de-monstres"
+    ]
+  },
+  {
+    "id": "oeuf-de-sang-froid",
+    "type": "trappings",
+    "label": "Œuf de Sang-froid",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 15,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.19"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "277c8f577af59b4e"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-restes-de-monstres"
+    ]
+  },
+  {
+    "id": "pierre-de-stele",
+    "type": "trappings",
+    "label": "Pierre de stèle",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 2,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 5,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.20"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "765c09605017a241"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-tablettes-de-pierre"
+    ]
+  },
+  {
+    "id": "plaque-sacree",
+    "type": "trappings",
+    "label": "Plaque sacrée",
+    "categorie": "trapping",
+    "subType": {
+      "id": "possessions-diverses"
+    },
+    "enc": 1,
+    "availability": null,
+    "reach": null,
+    "loc": null,
+    "pa": null,
+    "damage": null,
+    "qualities": [],
+    "price": {
+      "gold": 20,
+      "silver": 0,
+      "brass": 0
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.21"
+    },
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "765c09605017a241"
+        }
+      ]
+    },
+    "consequences": [
+      "consequences-des-tablettes-de-pierre"
+    ]
   }
 ]

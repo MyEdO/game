@@ -60,7 +60,7 @@ export const libelleSection = (s: Section) => `${cleSection(s.slug, s.occ)} — 
 /** Sections TITRÉES d'abord, préambule en dernier — l'ordre du document est conservé dans chaque groupe. */
 export const sectionsOrdonnees = (l: Section[]): Section[] => [...l.filter((s) => s.title), ...l.filter((s) => !s.title)];
 
-/** Libellé d'un chapitre : son TITRE, jamais le nom de fichier de l'extraction (`17 - _GoBack.md`). */
+/** Libellé d'un chapitre : son TITRE, jamais le nom de fichier de l'extraction (`21 - Psychologie.md`). */
 export const libelleChapitre = (c: ChapitreManifeste) => `${c.ch} — ${c.titre || '(chapitre sans titre)'}`;
 
 /** Ce que l'éditeur tient du `Source/` : l'index des chapitres servis (`null` : le poste ne le sert pas), et chaque

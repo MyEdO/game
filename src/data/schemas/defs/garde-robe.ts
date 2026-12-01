@@ -7,11 +7,11 @@
  *   aucune autre ligne ne porte un id de race.
  * - `coiffure` : une coiffure, non sexuée (#3113).
  * - `tenue` : une tenue portée sur le corps, que revêt l'ensemble qui l'habille (#3116), et les `carrieres` dont elle est
- *   la tenue (#3456), une carrière dans une tenue au plus.
- * - `emplacement` : un point d'accroche d'accessoire.
- * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement`,
- *   toute autre n'en porte aucun ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre (LDB 13
- *   l.140-145), qu'une armure portée qui les couvre revêt (#3456).
+ *   la tenue de base ou de leur culte (#3456, #5408), avec ses couleurs et sa coiffure.
+ * - `emplacement` : un point d'accroche d'accessoire, avec son rôle éventuel dans le couvre-chef.
+ * - `piece` : une pièce d'habit (`categorie`) ; une pièce d'`accessoire` nomme son `emplacement` de montage,
+ *   un vêtement peut nommer l'emplacement qu'il habille ; une pièce d'`armure` peut nommer les `localisations` qu'elle couvre
+ *   (LDB 13 l.140-145), qu'une armure portée qui les couvre revêt (#3456).
  * - `variante` (#3446) : une autre apparence de la `piece` qu'elle nomme, sans en recopier la catégorie ni
  *   l'emplacement ; un élément 3D de variante porte la clé `{ piece: <id de variante> }`.
  * - `ensemble` : ce qu'`habille` (référence typée `{ id, type }` : un objet ou une tenue de cette garde-robe) revêt, la liste ordonnée de ses `pieces` ; un même `habille` ne figure qu'une fois.
@@ -25,7 +25,7 @@
 import { z } from 'zod';
 import { document } from '../grammaire/document';
 import { affinerAvecCatalogues, ref, refMorte, refs, refTypee } from '../grammaire/ref';
-import { enumNomme, hitLocationSchema } from '../grammaire/valeurs';
+import { couleursSchema, enumNomme, hitLocationSchema } from '../grammaire/valeurs';
 import type { IdsParEspace } from '../_ids.generated';
 import { estObjet } from '../../../lib/objet.mjs';
 
@@ -62,8 +62,8 @@ export type CategorieDePiece = keyof typeof LIBELLES_DE_CATEGORIE;
 const chargeParDiscriminant = {
   tete: [],
   coiffure: [],
-  tenue: ['carrieres'],
-  emplacement: [],
+  tenue: ['carrieres', 'dieux', 'couleurs', 'coiffure'],
+  emplacement: ['couvreChef'],
   piece: ['categorie', 'emplacement', 'localisations'],
   variante: ['piece'],
   ensemble: ['habille', 'pieces'],
@@ -74,6 +74,7 @@ const chargeParDiscriminant = {
  *  y est optionnel. */
 const requisesParDiscriminant = {
   tenue: [],
+  emplacement: [],
   piece: ['categorie'],
 } as const satisfies { readonly [K in keyof typeof chargeParDiscriminant]?: readonly (typeof chargeParDiscriminant)[K][number][] };
 
@@ -136,9 +137,13 @@ const doc = document(
     kind: enumNomme(LIBELLES_DE_KIND),
     categorie: enumNomme(LIBELLES_DE_CATEGORIE).optional(),
     emplacement: ref('gardeRobe', undefined, 'emplacement').optional(),
+    couvreChef: enumNomme({ principal: 'Principal', ornement: 'Ornement' }).optional(),
     piece: ref('gardeRobe', undefined, 'piece').optional(),
     localisations: z.array(hitLocationSchema).min(1).optional(),
     carrieres: refs('career', { min: 1 }).optional(),
+    dieux: refs('god', { min: 1 }).optional(),
+    couleurs: couleursSchema.optional(),
+    coiffure: ref('gardeRobe', undefined, 'coiffure').optional(),
     habille: habilleSchema.optional(),
     pieces: refs('gardeRobe', { min: 1, sousListe: 'piece' }).optional(),
     svg: z.string().optional(),
@@ -146,10 +151,14 @@ const doc = document(
   {
     kind: { label: 'Nature', hint: 'Tête, coiffure, tenue, emplacement d’accessoire, pièce d’habit, variante de pièce, ensemble ou emblème — les clés admises en dépendent' },
     categorie: { label: 'Catégorie', hint: 'Vêtement, armure ou accessoire' },
-    emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’une pièce d’accessoire' },
+    emplacement: { label: 'Emplacement', hint: 'Point d’accroche d’un accessoire ou emplacement habillé par un vêtement' },
+    couvreChef: { label: 'Rôle dans le couvre-chef', hint: 'Le point principal occupe la tête. Le point d’ornement cède avec le couvre-chef de la tenue.' },
     piece: { label: 'Pièce', hint: 'La pièce dont la variante est une autre apparence' },
     localisations: { label: 'Localisations', hint: 'Localisations que couvre une pièce d’armure, revêtue par l’armure portée qui les couvre' },
     carrieres: { label: 'Carrières', hint: 'Carrières dont c’est la tenue' },
+    dieux: { label: 'Dieux', hint: 'Cultes qui portent cette tenue de carrière' },
+    couleurs: { label: 'Couleurs', hint: 'Couleurs de la tenue par emplacement de palette' },
+    coiffure: { label: 'Coiffure', hint: 'Coiffure portée avec la tenue' },
     habille: { label: 'Habille', hint: 'L’objet ou la tenue que l’ensemble revêt' },
     pieces: { label: 'Pièces', hint: 'Pièces de l’ensemble, dans l’ordre' },
     svg: { label: 'Dessin', hint: 'Document SVG de l’emblème, à viewBox carré, fond transparent' },
@@ -174,14 +183,14 @@ const doc = document(
             error: (iss) => `garde-robe : la pièce « ${idLu(iss.input)} » n’est pas une armure — elle ne couvre aucune localisation.`,
           })
           .refine(
-            (e): e is HorsPiece | { categorie: 'accessoire'; emplacement: object } | { categorie: Exclude<CategorieDePiece, 'accessoire'>; emplacement?: undefined } =>
-              e.kind !== 'piece' || (e.categorie === 'accessoire') === (e.emplacement !== undefined),
+            (e): e is HorsPiece | { categorie: 'accessoire'; emplacement: object } | { categorie: 'vetement' } | { categorie: 'armure'; emplacement?: undefined } =>
+              e.kind !== 'piece' || e.categorie === 'vetement' || (e.categorie === 'accessoire') === (e.emplacement !== undefined),
             {
               path: ['emplacement'],
               error: (iss) =>
                 estObjet(iss.input) && iss.input.categorie === 'accessoire'
                   ? `garde-robe : la pièce d’accessoire « ${idLu(iss.input)} » EXIGE son emplacement.`
-                  : `garde-robe : la pièce « ${idLu(iss.input)} » n’est pas un accessoire — elle ne porte aucun emplacement.`,
+                  : `garde-robe : la pièce d’armure « ${idLu(iss.input)} » ne porte aucun emplacement.`,
             },
           ),
         (lire) => {
@@ -206,6 +215,8 @@ const doc = document(
               const refus = refusDeSvg(e.svg);
               if (refus) ctx.addIssue({ code: 'custom', path: ['svg'], message: `garde-robe : l’emblème « ${e.id} » ${refus}.` });
             }
+            if (e.kind === 'tenue' && e.dieux !== undefined && e.carrieres === undefined)
+              ctx.addIssue({ code: 'custom', path: ['dieux'], message: `garde-robe : la tenue « ${e.id} » porte un culte sans carrière.` });
             if (e.kind === 'ensemble') {
               const pieces = (e.pieces ?? []) as readonly string[];
               const doublons = pieces.filter((p, i) => pieces.indexOf(p) !== i);
@@ -215,25 +226,41 @@ const doc = document(
           };
         },
       ),
-    affinerDataset: (dataset) =>
-      dataset.superRefine((v, ctx) => {
-        const vus = new Map<string, string>();
-        const tenues = new Map<string, string>();
-        (v as readonly { id: string; kind: string; carrieres?: readonly string[] }[]).forEach((e, i) =>
-          (e.carrieres ?? []).forEach((carriere, j) => {
-            const premiere = tenues.get(carriere);
-            if (premiere === undefined) tenues.set(carriere, e.id);
-            else ctx.addIssue({ code: 'custom', path: [i, 'carrieres', j], message: `garde-robe : la carrière « ${carriere} » est la tenue de « ${premiere} » et de « ${e.id} ».` });
-          }),
-        );
-        (v as readonly { id: string; kind: string; habille?: HabilleDEnsemble }[]).forEach((e, i) => {
-          if (e.kind !== 'ensemble' || e.habille === undefined) return;
+    affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
+      const lignes = v as readonly {
+        id: string;
+        kind: Kind;
+        carrieres?: readonly string[];
+        dieux?: readonly string[];
+        habille?: HabilleDEnsemble;
+      }[];
+      const ensembles = new Map<string, string>();
+      const tenues = new Map<string, string>();
+      for (const [i, e] of lignes.entries()) {
+        if (e.kind === 'ensemble' && e.habille !== undefined) {
           const cle = cleDHabille(e.habille);
-          const premier = vus.get(cle);
-          if (premier === undefined) vus.set(cle, e.id);
+          const premier = ensembles.get(cle);
+          if (premier === undefined) ensembles.set(cle, e.id);
           else ctx.addIssue({ code: 'custom', path: [i, 'habille'], message: `garde-robe : les ensembles « ${premier} » et « ${e.id} » habillent tous deux { id: « ${e.habille.id} », type: « ${e.habille.type} » }.` });
-        });
-      }),
+        }
+        if (e.kind !== 'tenue') continue;
+        for (const [j, carriere] of (e.carrieres ?? []).entries()) {
+          for (const dieu of e.dieux ?? [null]) {
+            const cle = JSON.stringify([carriere, dieu]);
+            const premiere = tenues.get(cle);
+            if (premiere === undefined) tenues.set(cle, e.id);
+            else {
+              const culte = dieu === null ? '' : ` au culte « ${dieu} »`;
+              ctx.addIssue({ code: 'custom', path: [i, 'carrieres', j], message: `garde-robe : la carrière « ${carriere} »${culte} a deux tenues, « ${premiere} » et « ${e.id} ».` });
+            }
+          }
+        }
+      }
+      for (const [i, e] of lignes.entries()) {
+        if (e.kind === 'tenue' && !ensembles.has(cleDHabille({ type: 'tenue', id: e.id as TenueId })))
+          ctx.addIssue({ code: 'custom', path: [i, 'id'], message: `garde-robe : aucun ensemble n’habille la tenue « ${e.id} ».` });
+      }
+    }),
   },
 );
 

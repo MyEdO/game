@@ -7,12 +7,14 @@ import { heroDuDuel } from './combatDeTest.testkit';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { blesseDeTest, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
-import { ligneDuCoup } from '../engine/combat';
+import { coupApplique } from '../engine/combat';
 import { addCondition, hasCondition, isOutOfAction } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+
+/** Une entrée du journal telle que l'hôte la rédige. */
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -29,7 +31,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const res = frapper(banc, E, H, [23, 95]);
     expect(res.hit && !!res.woundsLost).toBe(true);
     expect(H.wounds.current).toBe(avant - res.woundsLost!);
-    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
+    expect(banc.getState().journal).toContainEqual(coupApplique(res));
     expect(banc.getState().party).not.toBe(groupe);
   });
 
@@ -45,7 +47,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const { banc, H, E } = horsBataille(testScene());
     expect(H.fate ?? 0).toBeGreaterThan(0);
     frapper(banc, E, H, [22, 12, 1, 100]);
-    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', foeId: E.id });
+    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
     expect(H.dead).toBeFalsy();
   });
 
@@ -72,7 +74,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     addCondition(H, 'inconscient');
     const res = frapper(banc, E, H, [23]);
     expect(res.autoKill).toBe(true);
-    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, foeId: E.id });
+    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: E.id } });
   });
 
   it('mort-auto d’un héros Inconscient sans Destin : mort, `slainNotified` : LDB 16 l.113', () => {
@@ -100,7 +102,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     expect(H.wounds.current).toBe(hAvant);
     const encaisse = pAvant - pretre.wounds.current;
     expect(encaisse).toBeGreaterThan(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H), taken: encaisse }));
+    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain(tr('cf.martyrEncaisse', { priest: nomDe(pretre), name: nomDe(H), taken: encaisse }));
   });
 });
 

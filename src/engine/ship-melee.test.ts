@@ -89,13 +89,13 @@ describe('applyHit contre une coque (résolution complète)', () => {
     expect(res.woundsLost).toBe(0);
     expect(res.critical).toBe(true);
     expect(res.sansPrise).toBe('coque-bloquee');
-    expect(res.log).toContain('petites armes');
+    expect(res.issue).toMatchObject({ id: 'touche', coque: 'petites-armes' });
   });
   it('mêlée d’un humain sur une coque Énorme → touche sans AUCUN Dégât (case « – »)', () => {
     const res = rederivePassiveAttack(bruiser(), hull('galion-bretonnien'), hache, { roll: 21, target: 60, success: true, sl: 3, isDouble: false }, 'melee', { rng: makeRNG(1595) });
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBe(0);
-    expect(res.log).toContain('trop petit');
+    expect(res.issue).toMatchObject({ id: 'touche', coque: 'taille' });
   });
   it('mêlée sur un coracle (Minuscule) : BE doublé, plancher 0 (le coup peut ricocher)', () => {
     const h = hull('coracle', 40); // BE 4 → mitigation 8

@@ -3,16 +3,36 @@
  * build compile à part (`dist/noyau.js`). Chaque domaine vit dans son module ; aucun autre module de l'hôte n'importe
  * un module de ce dossier directement.
  */
-export type { Applique, Combatant, CharKey, DoctrineId, ItemInstance, RNG, Sexe } from '../../../../src/noyau';
+export type {
+  Combatant,
+  CharKey,
+  DoctrineId,
+  FlowDeScene,
+  HealMode,
+  InitialisationDuRecrute,
+  ItemInstance,
+  RNG,
+  SaveGame,
+} from '../../../../src/noyau';
 export {
+  aubeApresNuits,
+  canAfford,
+  couleurDeMatiere,
+  dayIndex,
+  gesteDeLaisserPasserLeTemps,
+  MINUTES_PER_DAY,
   memeSpecialisation,
   parseTable,
   gesteDeDetermination,
   makeRNG,
+  idDObjet,
   isConditionLocked,
   isOutOfAction,
   refusDeDetermination,
-  etatInitialDuJeu,
+  refusDeMettreEnReserve,
+  reserveDuGroupe,
+  refusEmplacementDeMain,
+  refusDeRenouvelerLeReposDuLieu,
   previsualiserLeTest,
   probabiliteDeReussite,
   formatMoney,
@@ -25,14 +45,25 @@ export {
   PA_PER_CO,
   type Money,
 } from '../../../../src/noyau';
-export { canAfford } from '../../../../src/engine/money';
-export { purgerEtats } from '../../../../src/engine/conditions';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';
-export * from './combat';
 export * from './hameau';
 export * from './soins';
 export * from './equipement';
 export * from './carriere';
 export * from './epreuve';
-export { poserLesReglesDuRoguelite, TAILLE_DU_GROUPE } from './partie';
+export {
+  combattreEnAuto,
+  combattreDansLaPartie,
+  poserLesReglesDuRoguelite,
+  TAILLE_DU_GROUPE,
+  JEU_DU_ROGUELITE,
+  ouvrirLaPartieDuRoguelite,
+  sauvegarderLaPartieDuRoguelite,
+} from './partie';
+export { drapeauDuBoss, nouveauContenu, PartieDuRoguelite, TROPHEE, type HerosEnVue, type Sejour } from './etatDuProjet';
+export type { Coup, IssueDuCombat, Pas } from '../../../../src/hote/combat';
+export { redigerLEntree } from '../../../../src/hote/journal';
+export { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
+
+export { AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, retirerLaSauvegarde } from '../../../../src/hote/sauvegardes';

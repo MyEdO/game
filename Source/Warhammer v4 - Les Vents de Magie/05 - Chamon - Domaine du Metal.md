@@ -1,4 +1,4 @@
-*Pages PDF 70-82*
+*Pages PDF 70-81*
 
 # CHAMON • •
 

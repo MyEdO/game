@@ -668,7 +668,7 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | Prix                                             | Enc.<br>Disponibilité*<br>Portée |          |                    | Dégâts                                              | Atouts et Défauts      |  |  |  |
 |--------------------------------------------------|----------------------------------|----------|--------------------|-----------------------------------------------------|------------------------|--|--|--|
 |                                                  |                                  |          |                    |                                                     |                        |  |  |  |
-| 8 CO                                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |  |  |  |
+| Lance-harpon<br>8 CO                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |  |  |  |
 | 1 CO                                             | 2                                |          |                    | Entraves                                            |                        |  |  |  |
 |                                                  |                                  |          |                    |                                                     |                        |  |  |  |
 | Grande lance                                     |                                  | BF+4     | Empaleuse          |                                                     |                        |  |  |  |
@@ -717,11 +717,7 @@ Utilisés par les chasseurs ogres pourchassant les grandes bêtes des Montagnes 
 
 ### **Lance-harpon**
 
-Utilisé pour chasser des proies, le lance-harpon tire une énorme flèche de la taille d'une lance, attachée à une longue corde. Il n'est pas doté d'un mécanisme permettant de ramener la corde automatiquement, l'ogre doit donc saisir la corde et tirer sa proie à la main. Le lance-harpon peut être utilisé avec les
-
-
-
-Compétences Projectiles (Arbalète) ou Projectiles (Entraves) sans pénalité. Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante.
+Utilisé pour chasser des proies, le lance-harpon tire une énorme flèche de la taille d'une lance, attachée à une longue corde. Il n'est pas doté d'un mécanisme permettant de ramener la corde automatiquement, l'ogre doit donc saisir la corde et tirer sa proie à la main. Le lance-harpon peut être utilisé avec les Compétences Projectiles (Arbalète) ou Projectiles (Entraves) sans pénalité. Si la corde est séparée de la flèche, la portée passe à 60 et l'arme ne possède plus l'Atout Immobilisante.
 
 #### **Massues ogres**
 

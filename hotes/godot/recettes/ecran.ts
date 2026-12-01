@@ -29,7 +29,7 @@
  */
 import { clicDuCombattant, creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
 import { enFocus, gestesDessines } from '../pont/dessines';
-import { CLIC_DU_CHAMP, horlogeVirtuelle } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle } from '../../../src/noyau/index';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
 import {
@@ -170,6 +170,19 @@ function telQueDessine(f: Formulaire): Jeu {
 /** Chaque formulaire de `elements` et des entités qu'ils portent. */
 const formulaires = (elements: readonly Element[]): Formulaire[] =>
   elements.flatMap((e) => (e.type === 'formulaire' ? [e] : e.type === 'entite' ? formulaires(e.elements) : []));
+
+// LDB 22 l.10-12
+export function renoncerAuChoixDInterlude(vue: Suite['vue']): Bouton | undefined {
+  const fenetre = vue.projection.fenetre;
+  if (!fenetre?.etape?.choix.includes('non')) return undefined;
+  const { etape } = fenetre;
+  const geste = fenetre.gestes.find((g) => g.verbe === VERBE_DE_REGLAGE && g.reglage === 'choix');
+  if (!geste) return undefined;
+  const cle = cleDuGeste(geste);
+  const choix = vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === cle);
+  return choix?.valeurs.find(({ jeu, refus }) => !refus && 'type' in jeu && jeu.type === geste.verbe
+    && jeu.args[2] === 'non' && jeu.args[3] === etape.id);
+}
 
 /** Les vues figées de l'écran, et la planche de chacune de celles qu'une partie montre ; avec `listage`, chaque pont
  *  indexe d'abord ses modèles (`modeles`), et chaque planche porte les corps de ses combattants (`vue.corps`). */
@@ -371,7 +384,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = repit.jouer('demarrer', { scenario: 'bataille-de-masse', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
     if (pas > 12) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
-    s = repit.jouer('jouer', focus(s));
+    s = repit.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(repit, 'repit', 'entre deux aventures, un onglet par héros', s);
   s = repit.jouer('jouer', focus(s));
@@ -389,7 +402,7 @@ function figerLEcran(listage: Listage | null): { vues: VueFigee[]; planches: Pla
   s = forge.jouer('demarrer', { scenario: 'entre-deux-aventures', graine: 7 });
   for (let pas = 0; !s.vue.zones['fenetre.corps'].some((e) => e.id === 'repit/semaines'); pas++) {
     if (pas > 8) throw new Error(`aucun répit entre deux aventures après ${pas} gestes : ${JSON.stringify(s.vue.zones['fenetre.titre'])}`);
-    s = forge.jouer('jouer', focus(s));
+    s = forge.jouer('jouer', enFocus(s.vue)?.jeu ?? renoncerAuChoixDInterlude(s.vue)?.jeu ?? focus(s));
   }
   figer(forge, 'repit-ouvrage', 'entre deux aventures, l’ouvrage et le dépôt du forgeron', s);
   forge.fermer();

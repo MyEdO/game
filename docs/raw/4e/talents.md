@@ -8,7 +8,7 @@
 
 ## SECTION A --- LDB Talents (Livre de Base)
 
-> Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - _3znysh7.md`
+> Source : `Source/Warhammer v4 - Livre de base version corrigee/10 - Talents.md` + `11 - Sens de l'orientation.md`
 > Chapitres PDF p.134-150. 169 talents LDB dans talents.json.
 
 ### Presentation
@@ -1192,7 +1192,7 @@ Si vous obtenez un 9 à un Test d'Incantation ou de Focalisation effectué dans 
 
 ### NADJ --- Nuits Agitées & Dures Journées
 
-> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/15 - _GoBack.md` (section Gnomes, Nouveau Talent)
+> Source : `Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md` (section Gnomes, Nouveau Talent)
 
 #### Empreint d'Ulgu
 **Source :** NADJ 15 p.88 l.47 (section Peuple des Landes / Sorciers Gnomes)  
@@ -1571,7 +1571,7 @@ Le fichier ne contient pas de refs `LDB N l.N` en annotation inline. Les regles 
 |---|---|
 | `src/data/talents.json` | SOURCE app-owned : 177 entrées (id, label, max, test, desc, addSkill, addTalent, addCharacteristic, specs, rand, source) |
 | `src/engine/talentEffects.ts` | Acquisition (applyTalentAcquisition) : +5 carac de départ (CharKey), +1 Mouvement (Véloce), Béni → 6 Bénédictions auto ; calculs Chance/Détermination (fortuneMax, resolveMax) ; addSkill → careerSkillAdditions ; passifs (talentPassiveMods → collecteur passiveMods) |
-| `src/data/index.ts` | findTalent / findTalentById — lookup par libellé ou id stable |
+| `src/data/index.ts` | `talentIdByLabel` — aide à la saisie par libellé ; `findTalentById` — lecture par id stable |
 | `src/engine/careerSlots.ts` | splitLabel / concreteLabel — résolution spec « (Au choix) » pour addSkill |
 | `src/engine/characteristics.ts` | bonus ; maximum des Blessures (`effectiveMaxWounds` : Dur à cuire et +5 de Talent lus par `passiveMods`) |
 | `src/engine/trauma.ts` | passiveMods(c) — collecteur UNIQUE (talents + traits + mutations + maladies…) |

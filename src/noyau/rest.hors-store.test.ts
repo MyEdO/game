@@ -4,7 +4,7 @@ import { sleepParty } from './restFlow';
 import { poserLeNommeur } from '../engine/nom';
 import { fixtureText } from '../i18n/fixtureText';
 import { itemFromTrappingById } from '../engine/items';
-import { restRecovery, dailyDiseaseUpkeep } from '../engine/rest';
+import { applyRecoveryDay, restRecovery, dailyDiseaseUpkeep } from '../engine/rest';
 import { traumaById, dechirureFractureFicheId, avecSequelles } from '../engine/trauma';
 import type { HitLocation } from '../engine/types';
 const tk = (k: 'dechirure' | 'fracture', s: 'mineur' | 'majeur', loc: HitLocation, opts?: { be?: number; d10?: number }) => traumaById(dechirureFractureFicheId(k, s, loc), opts, loc);
@@ -14,8 +14,9 @@ import { dayPhase, MINUTES_PER_DAY } from '../engine/clock';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { catalogueDeTest, idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,6 +48,36 @@ describe('restRecovery — repos d’une nuit (LDB 16 l.92 / 18 l.380 / 21 l.95)
     const c = hero({ wounds: blessuresDeBase(20, 4) });
     restRecovery(c, deFixe(95)); // 95 > 60 → Test raté → volet a = 0
     expect(c.wounds.current).toBe(8); // 4 + 4 (volet b uniquement)
+  });
+
+  /** LDB 16 l.7 ; LDB 18 l.15 ; LDB 20 l.188 */
+  it.each([
+    { malaisePoseLEtat: false, etats: [], avantage: 3 },
+    { malaisePoseLEtat: true, etats: [{ id: 'extenue', value: 1 }], avantage: 0 },
+  ])('le soin du repos réconcilie le Malaise sous le catalogue reçu ($malaisePoseLEtat)', ({ malaisePoseLEtat, etats, avantage }) => {
+    const fatigue = idDeFixtureSousCatalogue('etat', 'extenue', undefined, catalogueDeTest({}));
+    const catalogue = catalogueDeTest({
+      'etats.json': [{
+        type: 'etats', id: fatigue, label: 'Exténué', marqueCouleur: '#6a6a90', source: { book: 'livre-de-base', page: 168 },
+      }],
+      'symptoms.json': [{
+        type: 'symptoms', id: 'malaise', label: 'Malaise', source: { book: 'livre-de-base', page: 189 },
+        passive: malaisePoseLEtat ? [{ op: 'condition', id: { id: fatigue }, resolveWindow: 'none' }] : undefined,
+      }],
+    });
+    const c = combattantDeTest({
+      kind: 'heros', characteristics: { endurance: 40 }, wounds: blessuresDeBase(12, 4), advantage: 3,
+      diseases: [{
+        id: 'mal-de-repos', phase: 'active', symptoms: [{ symptomId: 'malaise' }],
+        minutesLeft: MINUTES_PER_DAY, durationMinutes: MINUTES_PER_DAY,
+      }],
+    });
+
+    applyRecoveryDay(c, null, [], catalogue);
+
+    expect(c.wounds.current).toBe(8);
+    expect(c.conditions).toMatchObject(etats);
+    expect(c.advantage).toBe(avantage);
   });
 
   it('repos de plusieurs jours : volet a + volet b cumulés CHAQUE jour (LDB 18 l.296)', () => {

@@ -28,6 +28,14 @@ function rendu() {
     }
   }
 
+  // --- tout flux du noyau est déclaré par un système : une closure d'import ne vaut pas déclaration (#5501) ---
+  const declares = new Set(SYSTEMES.flatMap((s) => s.modules))
+  for (const f of listerDossier('src/noyau')) {
+    if (/Flow\.ts$/.test(f) && !estSuiteVitest(f) && !declares.has(`src/noyau/${f}`)) {
+      errors.push(`flux src/noyau/${f} : déclaré par aucun système (src/data/systemes.manifest.json)`)
+    }
+  }
+
   const cache = new Map()
   const closures = new Map(SYSTEMES.map((s) => [s.id, closureOf(s.modules, { cache })]))
 

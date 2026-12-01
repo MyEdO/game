@@ -49,14 +49,22 @@ import { attackWeaponOf, faitsPrevusDeLaFuite, faitsPrevusDeLaRangee, faitsPrevu
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FENETRE_DU_JET, fenetreDuJeu } from './combatAuto';
 import { faitsAnnonces, maladresseCourante, resoudreOppositionDeCascade, stepOpposedFreeze, tableStepDef } from './cascade';
-import { opposedAttackerLabel } from './rollSeam';
+import { opposedAttackerLabel, stepPrecision } from './rollSeam';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { ligneDeFrenesie, ligneDuTestNomme, parryWeaponOf } from './rollFlowSpecs';
 import { JET_FIGE, jetFigeRevele } from './netOwnership';
 import { tonDuFait } from './recapLine';
 import type { RecapTone } from '../engine/journal';
-import { faitDePrix, type DureeDEtat, type FaitApplique, type IssueDObjet, type MitigationDesBlessures, type PrixDuNegoce } from '../engine/faits';
+import {
+  faitDePrix,
+  type DureeDEtat,
+  type FaitApplique,
+  type IssueDObjet,
+  type MitigationDesBlessures,
+  type NatureDEffetNomme,
+  type PrixDuNegoce,
+} from '../engine/faits';
 import { issueDuMarchandage, variationDuMarchandage, type SensDuPrix } from '../engine/bargain';
 import { faitDuGainDeCorruption, gainDeLExposition } from './corruptionFlow';
 import { actorIn } from './monde/combatants';
@@ -186,11 +194,44 @@ export interface DetailDObjet {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `effet`.
+ */
+export interface DetailDEffet {
+  /** La nature de l'effet nommé posé ou retiré. */
+  effet: NatureDEffetNomme;
+  /** La Caractéristique que l'effet vise. */
+  caracteristique?: CharKey;
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `acquisition`.
+ */
+export interface DetailDAcquisition {
+  /** L'objet reçu : `trapping` (son id au catalogue), ou `custom` (le nom de son profil personnalisé). */
+  objet: { trapping: string } | { custom: string };
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `standing`.
  */
 export interface DetailDeStanding {
   /** Le Statut perçu après le fait. */
   statut: Status;
+  /** Présent si les Revenus ont rétabli le Standing. */
+  raison?: 'revenus';
+}
+
+/**
+ * @contrat Vue
+ * Le détail d'une conséquence de genre `planDInvention`.
+ */
+export interface DetailDePlanDInvention {
+  /** L'identifiant de l'objet dont le plan a été tenté. */
+  ouvrage: string;
+  /** Le bonus à la Construction lorsque le plan est achevé. */
+  bonus?: number;
 }
 
 /**
@@ -213,7 +254,13 @@ export type DetailDeConsequence =
   /** Genre `objet`. */
   | DetailDObjet
   /** Genre `standing`. */
-  | DetailDeStanding;
+  | DetailDeStanding
+  /** Genre `acquisition`. */
+  | DetailDAcquisition
+  /** Genre `planDInvention`. */
+  | DetailDePlanDInvention
+  /** Genre `effet`. */
+  | DetailDEffet;
 
 /**
  * @contrat Vue
@@ -223,11 +270,11 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
-   *  `localisation`, `prix` ou `objet`. */
+   *  `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
-   *  brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
+   *  brisé, nombre d'objets reçus), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
    *  Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
@@ -285,7 +332,7 @@ function testFixeDeCaracteristique(id: CharKey) {
 
 const TESTS_FIXES = {
   'corps-a-corps': testFixeDeCompetence({ id: 'corps-a-corps' }),
-  'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, () => `${refLabel('skills', { id: 'corps-a-corps' })} (dans le dos)`),
+  'dans-le-dos': testFixeDeCompetence({ id: 'corps-a-corps' }, () => stepPrecision(refLabel('skills', { id: 'corps-a-corps' }), t('casc.dansLeDos'))),
   esquive: testFixeDeCompetence({ id: 'esquive' }),
   athletisme: testFixeDeCompetence({ id: 'athletisme' }),
   calme: testFixeDeCompetence({ id: 'calme' }),
@@ -309,7 +356,7 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 export const libelleDeTest = (cle: TestFixe): string => TESTS_FIXES[cle].libelle();
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
-export const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
+const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
 
 /** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;

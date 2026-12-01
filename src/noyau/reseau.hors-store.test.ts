@@ -23,6 +23,7 @@ import { spawnEnemy } from './monde/spawn';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { texteDe } from '../engine/journal.testkit';
+import { composerLeJeu } from '../hote/catalogue';
 
 const caseDe = (banc: Banc, id: string) => ({ ...banc.getState().battle!.combatants.find((c) => c.id === id)!.pos! });
 
@@ -159,13 +160,14 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
     const { banc, espion } = invite({}, ouvrirLeBanc({ cadence: 'auto' }));
     const instantane = instantaneDeLaCoop({
       ...etatInitialDuJeu(),
+      catalogue: composerLeJeu({}),
       ...tableDeDissipation('hote', {}),
-      pendingFateSave: { heroId: 'h2', source: 'slow' },
+      pendingFateSave: { heroId: 'h2', source: 'slow', cause: { genre: 'agonie' } },
     });
     banc.setState(appliquerLInstantane(instantane, banc.getState()).etat);
     const recu = banc.getState();
     const ecritures = compterLesEcritures(banc);
-    expect(recu.pendingFateSave).toMatchObject({ heroId: 'h2', source: 'slow' });
+    expect(recu.pendingFateSave).toMatchObject({ heroId: 'h2', source: 'slow', cause: { genre: 'agonie' } });
     expect(banc.enAttente()).toBe(0);
     expect(banc.jusquALaProchaine()).toBe(0);
     expect(espion).not.toHaveBeenCalled();

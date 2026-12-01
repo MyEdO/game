@@ -1,19 +1,35 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
 import { evaluateTest } from '../engine/tests';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
-import { massBattleTrackHit, armyMight, armyStartMight, battleActivityById, peutTenterAction, type MassBattleState } from './massBattleFlow';
+import {
+  amorcerLaBataille,
+  armyMight,
+  armyStartMight,
+  battleActivityById,
+  choixDeLaBataille,
+  fermetureDuRoundSuivant,
+  massBattleTrackHit,
+  peutTenterAction,
+  refusDeSceneDeBataille,
+  validationsDeBatailleDeMasse,
+  type MassBattleState,
+} from './massBattleFlow';
 import { BATTLE_HAZARDS, type MassBattleSpec } from '../engine/massBattle';
 import { t } from '../i18n';
 import { initialNet } from './etat';
 import { intentAllowedFor } from './netOwnership';
 import { refusDuChoixNomme } from './choixDeFenetre';
 import { fenetreDuJeu } from './combatAuto';
-import type { PendingActivity } from './interludeFlow';
+import { batailleEnVue } from './batailleEnVue';
+import { cloturesDInterlude, type PendingActivity } from './interludeFlow';
 import { setRule, resetRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { addCondition } from '../engine/conditions';
@@ -21,6 +37,8 @@ import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
+import { applyEffects } from './combatEffects';
+import { imposerLesD100 } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -279,6 +297,19 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     expect(mbState().planningBonus).toBe(10);
   });
 
+  it('Avantage de Test : le dé du Test combiné est modulé pour ses DEUX Tests (CRB 024 l.46-50 ; LDB 12 l.206)', () => {
+    start();
+    prep('reperage');
+    const pa = pending()!;
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken', sens: 'avantage', entreDeuxAventures: true, illimite: true }] }]);
+    expect(Math.min(pa.target, pa.target2!), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
+    expect(Math.min(pa.target, pa.target2!)).toBeLessThan(71);
+    imposerLesD100(71);
+    banc.getState().jetLancer('activite');
+    vi.restoreAllMocks();
+    expect(pending()).toMatchObject({ roll: 17, success: true, success2: true, combinedLevel: 'full' });
+  });
+
   it('Infiltration combinée : partial (une seule) NE réussit PAS l\'Activité', () => {
     start({}, partyWithWarLore());
     prep('planification');
@@ -339,15 +370,43 @@ describe('Scènes cinématiques — MULTI-PJ en Soutien (l.116-118)', () => {
   });
 
   it('Survol : Échec Stupéfiant impose une Charge au Round suivant (l.217)', () => {
-    start({ situations: [['survol'], ['motivation']] });
-    auRound();
-    banc.getState().fenetreChoisir('batailleDeMasse', 'scene', 'survol');
-    resolveBattleTest({ roll: 3, success: false, sl: -6 });
-    expect(mbState().imposed).toContain('charge');
+    const origine = banc.getState().catalogue;
+    const survol = entreeDe('activities', 'survol', origine)!;
+    const charge = entreeDe('activities', 'charge', origine)!;
+    const idSurvol = idDeFixtureSousCatalogue('sceneDeBataille', 'survol-prive', undefined, origine);
+    const idCharge = idDeFixtureSousCatalogue('sceneDeBataille', 'charge-privee', undefined, origine);
+    const nomCharge = 'Charge de la réserve';
+    const catalogue = catalogueAvec({ 'activities.json': [
+      { ...survol, id: idSurvol, outcomes: survol.outcomes!.map((bande) => bande.chains
+        ? { ...bande, chains: bande.chains.map((id) => id === charge.id ? idCharge : id) } : bande) },
+      { ...charge, id: idCharge, label: nomCharge },
+    ] });
+    seedBattleRng(1234);
+    banc.setState({ party: groupeDeScenario(idsDeTest, 'soldat', 'chasseur'), battle: null, interlude: null });
+    const get = () => ({ ...banc.getState(), catalogue });
+    amorcerLaBataille(get, banc.setState, {
+      puissanceAlliee: 50, puissanceEnnemie: 55, plannedRounds: 3,
+      scenes: [idSurvol, idCharge], situations: [[idSurvol], ['motivation']],
+    });
+    expect(mbState().pool).toEqual([idSurvol, idCharge]);
+    expect(mbState().situation).toEqual([idSurvol]);
+    expect(batailleEnVue(get())?.scenes).toMatchObject([{ id: idSurvol, libelle: survol.label, engager: { refus: null } }]);
+    expect(banc.getState().catalogue).toBe(origine);
+    expect(refusDeSceneDeBataille(banc.getState(), idSurvol, origine)).toBe(t('mbf.sceneHorsSituation'));
+    expect(refusDuChoixNomme(get(), 'batailleDeMasse', 'scene', idSurvol)).toBeNull();
+    const choix = choixDeLaBataille(get, banc.setState).batailleDeMasse;
+    choix.scene(idSurvol);
+    const pa = get().pendingActivity!;
+    expect(pa.activityId).toBe(idSurvol);
+    banc.setState({ pendingActivity: { ...pa, roll: 3, success: false, sl: -6 } });
+    cloturesDInterlude(get, banc.setState).activite();
+    expect(mbState().imposed).toContain(idCharge);
+    expect(banc.getState().journal.map((e) => texteDe(e))).toContain(t('mbf.chain', { scene: nomCharge }));
     seedBattleRng(7);
-    banc.getState().fenetreChoisir('batailleDeMasse', 'engager', true);
-    banc.getState().fenetreValider('batailleDeMasse');
-    expect(mbState().situation).toContain('charge');
+    choix.engager();
+    expect(fermetureDuRoundSuivant(get())).toBeNull();
+    validationsDeBatailleDeMasse(get, banc.setState).batailleDeMasse();
+    expect(mbState().situation).toContain(idCharge);
   });
 });
 

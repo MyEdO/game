@@ -28,6 +28,9 @@ import { facadeFeatureViz } from '../../../src/noyau/monde/facades';
 import { findPropById } from '../../../src/data';
 import { scenario as rueOrnee } from '../../../src/scenes/test-scenarios/rue-ornee';
 import { idsDeTest } from '../../../src/engine/idsDeTest.testkit';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
+
+const CAT = catalogueDuBanc();
 
 const COMMITES = await modelesCommites();
 const { appel, pont } = table();
@@ -112,7 +115,7 @@ describe('les ornements du bâti de la scène en cours (#4471)', () => {
     const { appel: jeu } = table();
     suiteDe(jeu('demarrer', { scenario: 'rue-ornee', graine: 7 }));
     try {
-      const { architecture, entities } = rueOrnee.construire(idsDeTest).scene;
+      const { architecture, entities } = rueOrnee.construire(idsDeTest, CAT).scene;
       const enseignes = (architecture ?? []).flatMap((corps) => corps.facades.flatMap((section) =>
         (section.features ?? [])
           .filter((f) => {

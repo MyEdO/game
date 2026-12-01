@@ -15,6 +15,7 @@ import { spawnEnemy } from './monde/spawn';
 import { creerPartie, etatInitialDuJeu, fenetreDAttaque, type EntreesDeLaPartie } from './index';
 import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
+import { composerLeJeu } from '../hote/catalogue';
 
 const JEZAIL = 'jezail-a-malepierre';
 
@@ -88,7 +89,7 @@ describe.each([
   });
 });
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, reglesMaison: {}, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l.193', () => {
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {

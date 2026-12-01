@@ -11,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combatStakeRef, refLabel, resolveStake, testSkillLabel, voyageStakeRef, weather } from '../data';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -57,8 +57,11 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe, faitDEtat } from '../engine/journal.testkit';
+import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,6 +86,17 @@ function sceneA(surprise?: 'groupe' | 'ennemis'): Scene {
   }]);
 }
 function sceneB(): Scene { const s = emptyScene('scene-test', 10, 10); s.id = 'lieu-b-scene'; s.label = 'B'; return s; }
+/** La scène B portant la Rencontre de A, ses personnages renommés : un id de personnage ne se répète pas entre les scènes
+ *  d'une campagne. #5350 */
+function sceneBAvecLaRencontre(surprise?: 'groupe' | 'ennemis'): Scene {
+  const a = sceneA(surprise);
+  const deB = (id: string): string => `${id}-b`;
+  return {
+    ...a, id: 'lieu-b-scene', label: 'B',
+    entities: a.entities.map((e) => (e.kind === 'personnage' ? { ...e, id: deB(e.id) } : e)),
+    encounters: a.encounters.map((enc) => ({ ...enc, members: enc.members?.map((m) => ({ ...m, entityId: { id: deB(m.entityId.id) } })) })),
+  };
+}
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {
   return { id: 'c', label: 'c', places: [
     { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
@@ -411,7 +425,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   });
 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
-    setRule('voyage-etapes', etapes);
+    banc.recomposer(catalogueDuBanc({ 'voyage-etapes': etapes }));
     seedBattleRng(1);
     const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
@@ -694,22 +708,24 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
    * du joueur — la cascade `rythmeForceATerre` — et non seulement depuis le résolveur pur. Le dé
    * des bêtes vit dans `battleRng` : on cherche la graine qui produit le cas, sans stub.
    */
-  function consequencesSurEchecDuConducteur(seed: number): string[] {
+  function consequencesSurEchecDuConducteur(seed: number): EntreeDuJournal[] {
     seedBattleRng(seed);
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     // Échec SIMPLE (−1 DR) : pas de Problème de véhicule (l.253 côté conducteur), seules les bêtes jouent.
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -1, success: false } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-    return lignesDeLApplier(out);
+    return out?.applique ?? [];
   }
 
   it('l.253 — Échec Impressionnant d’une bête : l’État Exténué SUPPLÉMENTAIRE est atteignable depuis la cascade', () => {
     ouvreJournee();
+    let entrees: EntreeDuJournal[] = [];
     let lignes: string[] = [];
     for (let seed = 1; seed <= 300 && !lignes.some((l) => l.includes('supplémentaire')); seed++) {
-      lignes = consequencesSurEchecDuConducteur(seed);
+      entrees = consequencesSurEchecDuConducteur(seed);
+      lignes = entrees.map((e) => texteDe(e));
     }
-    expect(lignes.some((l) => l.includes('Exténuée')), 'la bête rate sa Résistance (l.229)').toBe(true);
+    expect(entrees, 'la bête rate sa Résistance (l.229)').toContainEqual(jetDe({ skill: 'resistance' }, { nom: null }, { reussi: false, contexte: { id: 'beteExtenuee' } }));
     expect(
       lignes.some((l) => l.includes('Échec Impressionnant ou pire') && l.includes('supplémentaire')),
       'l.253 : État Exténué supplémentaire, sur le chemin JOUEUR',
@@ -720,7 +736,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     let lignes: string[] = [];
     for (let seed = 1; seed <= 4000 && !lignes.some((l) => l.includes('Blessures de plus')); seed++) {
-      lignes = consequencesSurEchecDuConducteur(seed);
+      lignes = consequencesSurEchecDuConducteur(seed).map((e) => texteDe(e));
     }
     const blessee = lignes.find((l) => l.includes('Blessures de plus'));
     expect(blessee, 'l.253 : 1d10 Blessures à la bête, sur le chemin JOUEUR').toBeTruthy();
@@ -878,9 +894,26 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
 // le pilote joue l'étape lui-même (`combatEffects.ts › pushReveal`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur qui émet une révélation, seule étape du jour tenu au slot : sa carte se montre (#4075)', () => {
-  const MALADIE = 'blessure-purulente';
-  const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+  const MALADIE = 'fievre-de-route';
+  const label = 'Fièvre de route';
+  const titreDeMaladie = t('eff.titreDeMaladie', { disease: label });
   const maladie = { type: 'inflictDisease', disease: MALADIE } as const;
+  beforeEach(() => {
+    const { catalogue } = get();
+    banc.recomposer(catalogueDeTest({
+      ...bibliothequeDe(catalogue),
+      'maladies.json': [
+        ...catalogue['maladies.json'] ?? [],
+        {
+          id: MALADIE, type: 'maladies', label, desc: 'Une fièvre.',
+          source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
+          incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
+          duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+          symptoms: [],
+        },
+      ],
+    }));
+  });
   const exposition = { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' };
   const jours = () => get().travelPlan?.log?.length ?? 0;
   const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}` : '-'} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest}`; };
@@ -1067,7 +1100,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     ['h3', 'Elsa', 'recueillir-informations', 'ragot'],
     ['h4', 'Bruno', 'rester-aux-aguets', 'perception'],
   ] as const).map(([id, label, activityId, skill]) => hero({ id, label, travelRole: { activityId }, items: [ration(`${id}-r`)], skills: [{ id: skill, advances: 20 } as any] }));
-  const traceDe = (label: string) => get().journal.map((e) => texteDe(e)).filter((l) => new RegExp(`^${label} — .+ : \\d+/\\d+, `).test(l));
+  const traceDe = (label: string) => get().journal.filter((e) => e.sorte === 'jet' && e.camp.nom === label);
   /** Route à « Attaqués ! » (graine 326, péripétie au d8) dont l'embuscade est configurée. */
   const routeAEmbuscade = () => map({ km: 30, perilDie: 8, ambush: { scene: { id: 'lieu-a-scene' }, encounter: 'enc-test' } });
   /** Draine la cascade de nuit ; s'arrête sur celle du jour suivant si elle s'ouvre. */
@@ -1106,7 +1139,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     expect(get().pendingCascade, 'le Test de la péripétie n’ouvre aucune fenêtre').toBeNull();
     expect(get().lieu).toBe('pb');
-    expect(get().journal.map((e) => texteDe(e))).toContain('Hilda — Survie en extérieur : 29/70, réussi (DR +5).');
+    expect(get().journal).toContainEqual(jetDe({ skill: 'survie-en-exterieur' }, { nom: 'Hilda', roll: 29, cible: 70, dr: 5 }, { reussi: true }));
     expect(get().journal.map((e) => texteDe(e))).toContain('Hilda — Survie en extérieur (+20) : un itinéraire de substitution est trouvé.');
   });
 
@@ -1232,7 +1265,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
   const embuscade = { perilDie: 8, ambush: { scene: transition.scene, encounter: combat.encounter.id } };
   const miseEnPlace = (route: Partial<MapRouteTrace>, surpris: 'groupe' | 'ennemis' = 'groupe') => {
     seedBattleRng(1);
-    const scenes = [sceneA(surpris), { ...sceneA(surpris), id: 'lieu-b-scene', label: 'B' }];
+    const scenes = [sceneA(surpris), sceneBAvecLaRencontre(surpris)];
     const worldMap = map({ provenances: { perilDie: { maison: 'Seuil du banc de voyage.' } }, ...route });
     const identite = { type: 'projet', id: 'voyage-aux-aguets', label: 'Voyage aux aguets', versionContenu: 1, maison: 'Banc de voyage.' } as const;
     const projet = parseProject(documentDeProjet(identite, scenes, { worldMap, narratif: emptyNarratif() }));
@@ -1312,7 +1345,11 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     draineCascade(get, 40, poser(21));
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
-    expect(get().battle!.log.map((e) => texteDe(e.entree))).toContainEqual(expect.stringMatching(/Hilda \(Discrétion\).*Brigand \(Perception — Surprise\) /));
+    expect(get().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
+      sorte: 'opposition',
+      attaquant: expect.objectContaining({ nom: 'Hilda', sujet: { libelle: 'Discrétion' } }),
+      defenseur: expect.objectContaining({ nom: 'Brigand', sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'perception' }) }, precision: 'Surprise' }) }),
+    }));
   });
 
   it('après la halte, la réussite de l’Étape précédente ne couvre plus le groupe', () => {

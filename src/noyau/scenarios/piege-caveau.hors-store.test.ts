@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { evalCondition, flowHasTest, type ConditionCtx } from '../../engine/flowCore';
 import { validateScene } from '../../noyau/validateScene';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { runFlow } from '../../noyau/combatEffects';
 import { layerTiles } from '../../noyau/monde/scene';
 import { scenario } from '../../scenes/test-scenarios/piege-caveau';
@@ -11,9 +11,11 @@ import { condCtx } from '../bourseFlow';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { draineCascade } from '../cascade.testkit';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**
  * « Le Caveau piégé » est du CONTENU pur (données éditeur), produit par `buildScene(MapSpec)`
@@ -61,7 +63,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
   });
 
   it('le levier pose son drapeau (runtime)', () => {
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(scenario, idsDeTest, banc.getState().catalogue));
     expect(draineCascade(banc.getState), 'la séquence d’entrée en scène, avant tout geste').toEqual(['entreeEnScene']);
     banc.setState({ partyPos: { x: 2, y: 3 } });
     banc.getState().jouerAction('levier', 'fouiller');
@@ -69,7 +71,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
   });
 
   it('ramasser la clé ouvre la herse, même si son libellé a changé', () => {
-    const lancement = lancementDuScenario(scenario, idsDeTest);
+    const lancement = lancementDuScenario(scenario, idsDeTest, CAT);
     const narratif = lancement.narratif!;
     const cleRenommee = { ...narratif.objets[0], label: 'Clé ternie' };
     lancerLeScenario(banc.getState, banc.setState, { ...lancement, narratif: { ...narratif, objets: [cleRenommee] } });
@@ -92,7 +94,7 @@ describe('Scénario « Le Caveau piégé » : vitrine Flow + Condition', () => {
 
   it('le coffre donne une ARME de catalogue (LDB 62 l.125-127), Précise et non identifiée, tenable en main', () => {
     const tresor = scene.entities.find((e) => e.id === 'tresor')!;
-    banc.setState({ battle: null, flags: {}, party: scenario.construire(idsDeTest).party, scene, pendingLoot: null });
+    banc.setState({ battle: null, flags: {}, party: scenario.construire(idsDeTest, banc.getState().catalogue).party, scene, pendingLoot: null });
     runFlow(banc.getState, banc.setState, tresor.usable!.actions![0].flow);
     const gear = banc.getState().pendingLoot!.gear;
     expect(gear.length).toBe(1);

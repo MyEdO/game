@@ -6,6 +6,7 @@ import { flowFromEffects, testFlow } from '../../noyau/monde/flow';
 import { type Condition } from '../../engine/flowCore';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Le Caveau piégé » — VITRINE du système Flow + Condition en DONNÉES pures (zéro code applicatif).
@@ -54,7 +55,7 @@ function construireNarratif(): NarratifBlock {
   };
 }
 
-function construireScene(): Scene {
+function construireScene(cat: Catalogue): Scene {
   const HERSE_WHEN: Condition = {
     kind: 'all',
     of: [
@@ -125,7 +126,7 @@ function construireScene(): Scene {
         ]),
       },
     ],
-  });
+  }, cat);
   return scene;
 }
 
@@ -137,5 +138,5 @@ export const scenario: TestScenario = {
   title: 'Le Caveau piégé',
   tests: 'Vitrine Flow+Condition : interactions (levier → drapeau, clé → inventaire), condition composée (clé OU levier) ET NON alarme pour la herse, dalle piégée = Test d’Athlétisme à branches (esquive / piques + À Terre + alarme).',
   partyNote: 'Pré-tirés',
-  construire: (idNeuf) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(), narratif: construireNarratif() }),
+  construire: (idNeuf, cat) => ({ party: tousLesHerosDeScenario(idNeuf), scene: construireScene(cat), narratif: construireNarratif() }),
 };

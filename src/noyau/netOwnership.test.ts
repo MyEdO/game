@@ -19,14 +19,14 @@ import { spectatorSeatOfModal } from './combatAuto';
 import { modalOwnerOf } from './modalArbiter';
 import { fermerLeSiege, seatOwns } from './sieges';
 import { setCadence, resetCadence } from '../engine/cadence';
-import type { Jeu } from './etat';
+import { initialNet, type Jeu } from './etat';
 import { cascadeDeTest } from './cascade.testkit';
 import { GUEST_INTENTS } from './intentionsDeSiege';
 import { TAILLE_DU_GROUPE_DE_TEST } from './banc.testkit';
 
 const base = (over: Partial<Jeu>): Jeu =>
   ({
-    net: { mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
+    net: { ...initialNet(), mode: 'hote', mySeat: 0, seatNames: { 0: 'Hôte', 1: 'Antoine' }, ownership: { h2: 1 }, slots: [0, 0, 0, 0] },
     tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST,
     // `kind` PORTÉ par le groupe (comme tout héros réel, `createHero`) : hors combat, `seatInfluences`
     // résout le porteur d'un jet dans `party` et distingue héros ⇄ ennemi sur ce champ.
@@ -240,6 +240,12 @@ describe('possession réseau (netOwnership)', () => {
       expect(intentAllowedFor(s, 1, verbe, ['h2'])).toBe(true);
       expect(intentAllowedFor(s, 1, verbe, ['h1'])).toBe(true);
     }
+  });
+
+  it('fouillerLeSite (Lustria 84 l.44) : le siège qui tient le héros qui fouille, et lui seul', () => {
+    const s = base({ battle: null } as unknown as Partial<Jeu>);
+    expect([intentAllowedFor(s, 1, 'fouillerLeSite', ['h2', 'fouiller-la-cite']), intentAllowedFor(s, 1, 'fouillerLeSite', ['h1', 'fouiller-la-cite'])]).toEqual([true, false]);
+    expect([intentAllowedFor(s, 0, 'fouillerLeSite', ['h1', 'fouiller-la-cite']), intentAllowedFor(s, 0, 'fouillerLeSite', ['h2', 'fouiller-la-cite'])]).toEqual([true, false]);
   });
 
   it('carnet d’enquête (#2415) : l’invité épingle et marque vu hors combat sans modale, en combat aussi', () => {

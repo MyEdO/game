@@ -1,4 +1,4 @@
-*Pages PDF 327*
+*Pages PDF 327-328*
 
 # <span id="page-326-0" data-folio="325"></span>**LES HORDES DE PEAUX-VERTES**
 

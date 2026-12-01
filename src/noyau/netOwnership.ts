@@ -232,7 +232,7 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && ownsLocal(s, c.id);
+  if (c.kind === 'heros') return jetSurfaced(s, c) && ownsLocal(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null; // conduit par le MJ (bac-à-sable) sinon IA
   return false;
 }
@@ -373,7 +373,7 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   if (!c) return false;
   const solo = s.net.mode === 'local';
-  if (c.kind === 'heros') return !c.aiControlled && (solo || seatOwns(s, seat, c.id));
+  if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
   return false;
 }
@@ -675,9 +675,11 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
     // Le lien d'un Homme de main à son patron : le siège qui tient l'Homme de main (1ᵉʳ argument), le verdict du geste
     // refusant un patron d'un autre siège (`refusDAffecterAuPatron`, `partyFlow.ts`).
     ['affecterAuPatron', PAR_ARG0],
-    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu.
+    // Le geste d'un héros du groupe hors combat : son Activité de marche (EDOC 05), sa mise à la table de jeu, sa fouille
+    // d'un site (Lustria 84 l.44).
     ['affecterAuRoleDeMarche', PAR_ARG0],
     ['jouerALaTaverne', PAR_ARG0],
+    ['fouillerLeSite', PAR_ARG0],
     // Activités d'interlude (audit M7) : le 1er argument est le héros visé — son propriétaire agit ; composer et
     // pratiquer une Activité se choisit au siège du héros de la rangée (`fenetreChoisir('interlude', …)`).
     ['commanderLObjet', PAR_ARG0],

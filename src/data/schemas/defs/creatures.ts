@@ -16,7 +16,14 @@ import {
   moneySchema,
   profilChiffreSchema,
 } from '../grammaire/valeurs';
-import { optionalSwapSchema, possessionDeCreatureSchema, talentRefSchema, lireLaCapaciteDuTrait, traitInstanceSchema } from '../grammaire/reference';
+import {
+  lireLaCapaciteDuTrait,
+  optionalSwapSchema,
+  possessionDeCreatureSchema,
+  specialisationDeDressageSchema,
+  talentRefSchema,
+  traitInstanceSchema,
+} from '../grammaire/reference';
 import { affinerAvecCatalogues, ref, refOuSpec, refs } from '../grammaire/ref';
 import { DECLARABLE_PAR_UN_PORTEUR } from '../grammaire/sousListes';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -89,6 +96,7 @@ const champs = {
     embauche: baremeDEmbaucheSchema.optional(),
     /** LDB 85 l.112 */
     competenceDuCavalier: refOuSpec('skill').optional(),
+    specialisationDeDressage: specialisationDeDressageSchema.optional(),
 };
 
 const doc = document(
@@ -130,6 +138,7 @@ const doc = document(
     corruption: { label: 'Points de Corruption', hint: 'Points de Corruption imprimés par le profil (LDB 19)' },
     purchase: { label: 'Facette Achat', hint: 'Prix et Disponibilité à l’achat (montures)' },
     embauche: { label: 'Facette Embauche', hint: 'Coût quotidien et hebdomadaire de ce profil embauché comme mercenaire' },
+    specialisationDeDressage: { label: 'Spécialisation du dresseur' },
     competenceDuCavalier: {
       label: 'Compétence exigée du cavalier',
       hint: 'Monture belliqueuse : elle n’accepte qu’un cavalier qui possède cette Compétence',

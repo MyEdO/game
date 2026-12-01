@@ -1,4 +1,5 @@
-import { diseaseLabel, nightStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { contractionDue } from '../engine/disease';
 import type { Difficulty } from '../engine/types';
 import { t } from '../i18n';
@@ -37,12 +38,13 @@ function bandeDeContagion(
     }];
   });
   if (!rangees.length) return undefined;
+  const { catalogue } = get();
   return buildBand(get, {
     id: vague === 0 ? id : `${id}#w${vague}`,
     kind: 'contagion',
     icon: 'medical/infection',
-    label: stepPrecision(t('step.contagion'), diseaseLabel(diseaseName)),
-    stake: nightStakeRef('contagion'),
+    label: stepPrecision(t('step.contagion'), refLabel('maladies', { id: diseaseName }, undefined, catalogue)),
+    stake: stakeRef('nuit', 'contagion', undefined, catalogue),
     meta: { diseaseName, vagueContagion: vague },
     difficulty: rangees[0].difficulty,
     porteurs: rangees,

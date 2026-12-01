@@ -9,7 +9,7 @@
 // Un livre de CŒUR n'a pas de voie de stock : son sens A est à tolérance ZÉRO, dans la GATE
 // (`ecartsTrousDurs`, volet `coeur`) et verrouillé ici en régime, jamais en nombre.
 // Les tests suivants fixent le vocabulaire de couverture : une fiche qui ne cite QU'en graphie folio
-// des fiches de l'Atlas (`ABBR NN p.X`, #606) crédite son chapitre via `folioSpan`/`folioRange`, à
+// des fiches de l'Atlas (`ABBR NN p.X`, #606) crédite son chapitre via `ancresDuFolio`/`folioRange`, à
 // l'égal d'une réf ligne.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -27,6 +27,7 @@ import {
   PREFIXE_B2,
   decodeCle,
   coeursEtrangers,
+  dettesDeFicheSansObjet,
 } from './reconcile.mjs'
 import { BOOKS, coeurDe, coeursDe } from './_lib.mjs'
 import {
@@ -74,7 +75,7 @@ test('non-régression : Sens A des livres de CŒUR sur le vrai repo = 0 chapitre
 })
 
 test("Sens A LDB (#606) : une fiche qui ne cite QU'en folio (`ABBR NN p.X`) credite bien son chapitre", () => {
-  // `folioSpan`/`folioRange` resolvent contre le VRAI `Source/` (via `books.json`, pas les dirs isolés
+  // `ancresDuFolio`/`folioRange` resolvent contre le VRAI `Source/` (via `books.json`, pas les dirs isolés
   // de `withFixtures`) : le folio 132 du LDB tombe reellement dans le chapitre 10 (Talents), l.3-89 --
   // un code fixture citant une ligne DANS cette plage doit se retrouver couvert par la seule ref folio.
   withFixtures(
@@ -161,6 +162,37 @@ test('Sens B2 : chapitre de cœur dont la SEULE fiche est sous dette de fiche �
     },
     [{ id: stem('fiche'), ticket: '#1825' }],
   )
+})
+
+test('caducité : compte zéro en B1 et un chapitre en B2, la dette de fiche reste', () => {
+  const fiche = stem('fiche')
+  const dette = [{ id: fiche, ticket: '#1825' }, { id: `${fiche}#sujet`, ticket: '#1900' }]
+  withFixturesDuRegistre({ 'a.ts': '// rien\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.dettesDeFiche, [{ fiche, ticket: '#1825', couverts: 0, total: 1 }])
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette.map((s) => s.ch), ['7'])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [])
+  }, dette)
+})
+
+test('caducité : compte zéro en B1 et B2, la dette de fiche est nommée avec son ticket', () => {
+  const fiche = stem('fiche')
+  const dette = [{ id: fiche, ticket: '#1825' }, { id: `${fiche}#sujet`, ticket: '#1900' }]
+  withFixturesDuRegistre({ 'a.ts': '// QQA 7 l.90\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette, [])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [{ fiche, ticket: '#1825', couverts: 0, total: 1 }])
+  }, dette)
+})
+
+test('caducité : compte un topic en B1 et zéro chapitre en B2, la dette de fiche reste', () => {
+  const fiche = stem('fiche')
+  withFixturesDuRegistre({ 'a.ts': '// QQA 7 l.90\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.dettesDeFiche, [{ fiche, ticket: '#1825', couverts: 1, total: 1 }])
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette, [])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [])
+  }, [{ id: fiche, ticket: '#1825' }])
 })
 
 test('Sens B2 : le MÊME chapitre sans entrée de dette → trou dur B2 neuf', () => {
@@ -346,6 +378,28 @@ test('Sens A LDB : chapitre cité, ligne dans ±TOL → couvert', () => {
       const data = computeReconciliation(opts)
       assert.equal(data.hardA.length, 0)
       assert.equal(data.softA.length, 0)
+    },
+  )
+})
+
+test('Sens A LDB : une liste de plages pine CHAQUE ancre, la ligne entre deux ancres reste un trou fin', () => {
+  withFixtures(
+    { 'a.ts': '// règle LDB 6 l.240\n' },
+    { 'fiche.md': 'LDB 6 l.192-198/275-285\n' },
+    (opts) => {
+      const data = computeReconciliation(opts)
+      assert.deepEqual([data.hardA.length, data.softA.length, data.softA[0]?.missCount], [0, 1, 1])
+    },
+  )
+})
+
+test('Sens A LDB (#4397) : une réf de CODE se juge ANCRE PAR ANCRE — la seconde ancre non couverte est un trou fin', () => {
+  withFixtures(
+    { 'a.ts': '// règle LDB 6 l.3/500\n' },
+    { 'fiche.md': 'LDB 6 l.3\n' },
+    (opts) => {
+      const data = computeReconciliation(opts)
+      assert.deepEqual([data.hardA.length, data.softA.length, data.softA[0]?.missCount, data.softA[0]?.ex.map((e) => e.line)], [0, 1, 1, [500]])
     },
   )
 })

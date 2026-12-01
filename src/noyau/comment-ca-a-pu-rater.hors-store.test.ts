@@ -43,7 +43,7 @@ function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => 
   expect(avanceEtapeCascade(banc.getState, poseSurDeNonTombe(100), () => 'subir')).toBe('deviation');
   expect(H.critEntriesSuffered, 'chemin : les deux Critiques subis').toHaveLength(2);
   expect(H.traumas?.length, 'chemin : la séquelle du premier posée').toBeGreaterThan(0);
-  expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit', foeId: E.id });
+  expect(banc.getState().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
   return { banc, H, E, avant, apresLeCoup: etatDuPorteur(H) };
 }
 

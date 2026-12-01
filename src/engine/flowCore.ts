@@ -33,6 +33,7 @@ import type {
   effectTriggerSchema,
   flowTestSchema,
   testFixeSchema,
+  testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
@@ -41,6 +42,8 @@ import { groupMatch } from './groups';
 import {
   estOpDAttaquesSubies,
   estOpDeLaBourseDuGroupe,
+  estOpDIntermede,
+  estOpDeTirageDeDivinite,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
@@ -80,6 +83,8 @@ export interface EffectOp {
   ops: GameOp[];
   on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
+  /** Cible de scène explicite portant sur les membres hors scène. */
+  portee?: 'compagnie';
   /** Échéance d'HORLOGE (minute `gameTime`) des effets DURABLES posés par ces ops — BAKÉE sur la feuille
    *  (durée d'un consommable résolue AU BOIRE, `bakeConsumableFlow`) pour SURVIVRE aux suspensions (une
    *  branche de `test` voyage sérialisée dans un pending/meta, jamais une closure). Lue par `leafOpsCtx`
@@ -193,6 +198,11 @@ export interface ConditionCtx {
     /** Effets actifs (`statusMod` : Standing temporaire lu par `actorStatus`). */
     activeEffects?: PorteurDeStatut['activeEffects'] }[];
   money?: Purse;
+  /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
+   *  `activitesDuGroupe`. Absent hors intermède. */
+  activites?: Readonly<Record<string, number>>;
+  /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
+  compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
@@ -284,12 +294,19 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
-      return unitesDuTrapping(ctx.party ?? [], id) >= need;
+      const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
+      return unitesDuTrapping(porteurs ?? [], id) >= need;
     }
     case 'money': {
       const seuil = seuilDeBourse(cond.atLeast);
       if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
-      return ctx.money ? brassValue(ctx.money) >= brassValue(seuil.montant) : false;
+      const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
+      return bourse !== undefined && brassValue(bourse) >= brassValue(seuil.montant);
+    }
+    case 'activitesDuGroupe': {
+      const budget = ctx.activites ?? {};
+      if (cond.who) return matchParty(ctx, cond.who, (m) => m.id !== undefined && (budget[m.id] ?? 0) >= cond.atLeast);
+      return Object.values(budget).reduce((n, k) => n + k, 0) >= cond.atLeast;
     }
     case 'partyDead': {
       if (typeof cond.who === 'object') return membreDesigne(ctx, cond.who.etat)?.dead === true;
@@ -371,8 +388,8 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
 
 /** Construit le contexte d'évaluation depuis l'état de jeu (drapeaux/horloge/groupe/bourse) — source
  *  UNIQUE pour que tous les sites (triggers, `si`, choix de dialogue) lisent le MÊME état. */
-export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string> }): ConditionCtx {
-  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats };
+export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: number; party?: ConditionCtx['party']; money?: Purse; etats?: Record<string, string>; activites?: Readonly<Record<string, number>> }): ConditionCtx {
+  return { flags: s.flags, gameTime: s.gameTime, party: s.party, money: s.money, etats: s.etats, ...(s.activites !== undefined ? { activites: s.activites } : {}) };
 }
 
 /** Spécification d'un jet de compétence/caractéristique différé (→ modale) : la sortie de `flowTestSchema`
@@ -381,6 +398,8 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
 export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
+  testeur?: z.output<typeof testDeSceneSchema>['testeur'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */
@@ -598,8 +617,9 @@ const HOOK_BACKED_OPS = new Set(['grantFreeAttack', 'interruptFocus', 'breakBlad
 
 /** Op IMPURE : de `HOOK_BACKED_OPS`, de NAVIRE (`estOpDuNavire`), résolue sur la cible `navire` par
  *  `noyau/navireOps.ts`, de la BOURSE DU GROUPE (`estOpDeLaBourseDuGroupe`), du MARCHÉ D'UN PORT
- *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`) ou des ATTAQUES SUBIES (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
-const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDAttaquesSubies(o);
+ *  (`estOpDuMarche`), du PAIEMENT EN OBJETS (`estOpDuPaiementEnObjets`), d'INTERMÈDE (`estOpDIntermede`), du DIEU TIRÉ (`estOpDeTirageDeDivinite`) ou des ATTAQUES SUBIES
+ *  (`estOpDAttaquesSubies`) — `applyOps` les laisse toutes inertes. */
+const estOpImpure = (o: GameOp): boolean => HOOK_BACKED_OPS.has(o.op) || estOpDuNavire(o) || estOpDeLaBourseDuGroupe(o) || estOpDuMarche(o) || estOpDuPaiementEnObjets(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDAttaquesSubies(o);
 
 /** Le Flow porte-t-il une op IMPURE (cf. `estOpImpure`) ? Si oui, son exécution ne passe jamais par
  *  `runPureFlowLines`, qui l'avalerait. */
@@ -770,6 +790,18 @@ export function avecLeTesteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId:
     case 'choix': return { ...flow, oui: avecLeTesteur(flow.oui, heroId), ...(flow.non ? { non: avecLeTesteur(flow.non, heroId) } : {}) };
     case 'test': return flow;
     case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'testeur' ? { ...flow, effet: { ...flow.effet, on: 'heros', heroId } } : flow;
+  }
+}
+
+/** `flow` porté par le héros `heroId` : chaque feuille `on:'heros'` qui ne désigne personne le vise, à toute profondeur
+ *  (branches de Test et de choix comprises). Immuable. CRB 047 l.5 ; LDB 22 l.5 */
+export function avecLePorteur<E, T, C, D>(flow: ArbreDeFlow<E, T, C, D>, heroId: string): ArbreDeFlow<E, T, C, D> {
+  switch (flow.kind) {
+    case 'sequence': return { ...flow, etapes: flow.etapes.map((s) => avecLePorteur(s, heroId)) };
+    case 'si': return { ...flow, alors: avecLePorteur(flow.alors, heroId), ...(flow.sinon ? { sinon: avecLePorteur(flow.sinon, heroId) } : {}) };
+    case 'choix': return { ...flow, oui: avecLePorteur(flow.oui, heroId), ...(flow.non ? { non: avecLePorteur(flow.non, heroId) } : {}) };
+    case 'test': return { ...flow, reussite: avecLePorteur(flow.reussite, heroId), echec: avecLePorteur(flow.echec, heroId) };
+    case 'effet': return isEffectOp(flow.effet) && flow.effet.on === 'heros' && !flow.effet.heroId ? { ...flow, effet: { ...flow.effet, heroId } } : flow;
   }
 }
 

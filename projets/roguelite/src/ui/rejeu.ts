@@ -1,51 +1,73 @@
 /**
- * Le rejeu d'un combat, pas à pas, depuis les relevés du noyau (`IssueDuCombat`) : la cour du terrain, les figurines
- * à leurs cases, les coups (fente ou trait, touche, parade, esquive, Critique, sort), l'ordre du round, le journal et
+ * Le rejeu d'un combat, pas à pas, depuis les relevés du noyau (`IssueDuCombat`) : le plateau des pions habillé de la
+ * destination (`poserLePas`, `./habillage`), les coups (fente ou trait, touche, parade, esquive, Critique, sort), l'ordre du round, le journal et
  * la vitesse. Le combat est déjà joué : ce module ne fait que le montrer.
  */
-import type * as J from '../jeu';
-import { annonceDuCoupSurUnAllie, libelleDEtat, type Coup, type IssueDuCombat, type Pas, type PionDuPlateau } from '../noyau';
-import { dessinerLaCour, type Cour } from '../cour';
-import { buste, figurine, gabaritDeCreature } from '../figures';
+import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
+import { buste } from '../../../../hotes/pions/figures';
+import type { CombattantProjete } from '../../../../src/hote/projection';
 import { cadre, jauge, medaillon, picto, plaque, portrait } from '../kit';
+import { gisant, pionsDu as pionsDuPas, poserLePas as poserLesPions } from '../../../../hotes/pions/rejeu';
+import { ECHELLE_DES_FIGURINES, type Habillage, type Plateau } from '../../../../hotes/pions/plateau';
 import { gloserDans } from './bulles';
-import { busteDuHeros, esc, gabaritDe } from './pieces';
+import { habillageDe } from './habillage';
+import { esc } from './pieces';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
-/** Les héros du groupe, pour les figurines et les portraits du rejeu. */
-let roster: J.Heros[] = [];
-let rejeu: { issue: IssueDuCombat; suite: string; i: number; vitesse: number; minuteur: number; fin: () => void } | null = null;
+let rejeu: { issue: IssueDuCombat; suite: string; i: number; vitesse: number; minuteur: number; fin: () => void; habillage: Habillage } | null = null;
 
-function gabaritDuPion(q: PionDuPlateau) {
-  if (q.camp === 'heros') {
-    const h = roster.find((x) => x.c.id === q.id);
-    if (h) return gabaritDe(h);
-  }
-  return gabaritDeCreature(q.creature ?? '');
+/** Un pion du plateau : un combattant projeté posé sur une case (`CombattantProjete`), gisant s'il est hors du combat
+ *  ou Inconscient ; `cases` : le côté de son empreinte. */
+interface PionDuPlateau extends Pick<CombattantProjete, 'portee' | 'forme'> {
+  id: string;
+  label: string;
+  camp: 'heros' | 'ennemi';
+  pv: number;
+  max: number;
+  x: number;
+  y: number;
+  hors: boolean;
 }
 
-let cour: Cour | null = null;
+/** Les pions du plateau d'un pas (`pionsDu` des pions), du camp des héros ou de leurs adversaires. */
+function pionsDu(p: Pas): PionDuPlateau[] {
+  return pionsDuPas(p).map((c) => ({
+    id: c.id, label: c.nom, camp: c.camp === 'heros' ? 'heros' : 'ennemi', pv: Math.max(0, c.pb[0]), max: c.pb[1],
+    x: c.pos![0], y: c.pos![1], hors: gisant(c), portee: c.portee, forme: c.forme,
+  }));
+}
 
-/** L'échelle de la cour : elle tient dans l'écran sur un bureau ; sur un écran étroit, elle garde une taille lisible et défile. */
+/** Ce que le rejeu annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
+ *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
+ *  dévié…). */
+export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
+  const ruban = c.coup && redigerLEntree(c.coup);
+  if (!allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
+  return { flash: c.touche ? 'Touche un allié !' : null, ruban };
+}
+
+/** Le plateau posé du rejeu ouvert. */
+let plateau: Plateau | null = null;
+
+/** L'échelle du plateau : il tient dans l'écran sur un bureau ; sur un écran étroit, il garde une taille lisible et défile. */
 export function mettreALEchelle() {
-  const cadreCour = document.querySelector<HTMLElement>('#combat .cour-cadre');
-  if (!cadreCour || !cour) return;
-  const { x, y, largeur, hauteur } = cour.cadrage;
+  const cadrePlateau = document.querySelector<HTMLElement>('#combat .plateau-cadre');
+  if (!cadrePlateau || !plateau) return;
+  const { x, y, largeur, hauteur } = plateau.cadrage;
   const dispo = Math.max(240, window.innerHeight - 290);
-  const k = Math.max(0.62, Math.min(1.25, (window.innerWidth - 32) / largeur, dispo / hauteur));
-  cadreCour.style.setProperty('--k', String(k));
-  cadreCour.style.width = `${largeur * k}px`;
-  cadreCour.style.height = `${hauteur * k}px`;
-  cadreCour.querySelector<HTMLElement>('.cour')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
+  const k = Math.max(0.62 / ECHELLE_DES_FIGURINES, Math.min(1.25 / ECHELLE_DES_FIGURINES, (window.innerWidth - 32) / largeur, dispo / hauteur));
+  cadrePlateau.style.setProperty('--k', String(k));
+  cadrePlateau.style.width = `${largeur * k}px`;
+  cadrePlateau.style.height = `${hauteur * k}px`;
+  cadrePlateau.querySelector<HTMLElement>('.plateau')!.style.transform = `scale(${k}) translate(${-x}px, ${-y}px)`;
 }
 
-/** Ouvre le rejeu de `issue` ; `suite` dit ce que l'issue laisse (le butin), sous sa bannière ; `fin` rend la main. */
-export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => void, terrain: string, heros: J.Heros[]) {
-  roster = heros;
+/** Ouvre le rejeu de `issue`, habillé de la destination `destination` ; `suite` dit ce que l'issue laisse (le butin),
+ *  sous sa bannière ; `fin` rend la main. */
+export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => void, destination: string) {
   const scene = $('#combat');
   scene.hidden = false;
-  cour = dessinerLaCour(issue.largeur, issue.hauteur, terrain);
   scene.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
       ${cadre(`<div class="cartouche">${medaillon('epee', 'grand')}<div><div class="titre gothique">Combat</div><div class="sous-titre" id="round">Round 1</div></div></div>`, { balise: 'div', classe: 'cartouche-combat' })}
@@ -53,22 +75,22 @@ export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => vo
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
     </header>
     <div class="tour" id="tour" aria-live="polite"></div>
-    <div class="champ"><div class="cour-cadre"><div class="cour" style="width:${cour.largeur}px;height:${cour.hauteur}px">${cour.svg}<div class="figures"></div></div></div></div>
+    <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     <div class="combat-pied">
       ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto('livre', 16, 1.7)}</button><ol class="journal"></ol>`, { fond: 'parchemin', balise: 'div', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
     <div class="issue-place" id="combat-fin-place"></div>
   </div>`;
-  mettreALEchelle();
-  rejeu = { issue, suite, i: 0, vitesse: 1, minuteur: 0, fin };
+  rejeu = { issue, suite, i: 0, vitesse: 1, minuteur: 0, fin, habillage: habillageDe(destination) };
   poserLePas(issue.pas[0]);
+  mettreALEchelle();
   planifier();
 }
 
 /** La durée d'un pas : le temps de ses coups, un mouvement, ou un battement bref. */
 function dureeDuPas(p: Pas, avant: Pas | null): number {
-  const bouge = !!avant && p.pions.some((q) => { const a = avant.pions.find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
+  const bouge = !!avant && pionsDu(p).some((q) => { const a = pionsDu(avant).find((x) => x.id === q.id); return a && (a.x !== q.x || a.y !== q.y); });
   const base = p.coups.length ? 380 + p.coups.length * 720 : bouge ? 520 : p.etats.length ? 520 : p.actif !== avant?.actif ? 420 : 160;
   return base / (rejeu?.vitesse ?? 1);
 }
@@ -86,7 +108,7 @@ function planifier() {
   }, dureeDuPas(p, rejeu.issue.pas[rejeu.i - 1] ?? null));
 }
 
-/** Joue une animation de figurine : efface les autres, la pose, la retire à sa fin. */
+/** Joue une animation de pion : efface les autres, la pose, la retire à sa fin. */
 function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive') {
   el.classList.remove('fente', 'tire', 'frappe', 'esquive');
   void el.offsetWidth;
@@ -94,7 +116,7 @@ function animer(el: HTMLElement, classe: 'fente' | 'tire' | 'frappe' | 'esquive'
   el.addEventListener('animationend', () => el.classList.remove(classe), { once: true });
 }
 
-const figureDe = (id: string) => document.querySelector<HTMLElement>(`#combat .fig[data-id="${CSS.escape(id)}"]`);
+const figureDe = (id: string) => document.querySelector<HTMLElement>(`#combat .pion[data-id="${CSS.escape(id)}"]`);
 
 function flotter(el: HTMLElement | null, texte: string, genre: string) {
   if (!el) return;
@@ -138,7 +160,7 @@ function jouerLeCoup(c: Coup, vitesse: number) {
   }
   setTimeout(() => {
     if (c.touche && allie && c.genre === 'spell') {
-      flotter(vers, c.sort ?? 'Sort', 'etat');
+      flotter(vers, c.sort ? nomDeSort(c.sort) : 'Sort', 'etat');
     } else if (c.touche) {
       animer(vers, 'frappe');
       flotter(vers, c.blessures ? `−${c.blessures}` : 'Touché', c.critique ? 'degat critique' : 'degat');
@@ -152,30 +174,18 @@ function jouerLeCoup(c: Coup, vitesse: number) {
   }, impact);
 }
 
-/** Pose un pas sur le plateau ; `anime` faux le pose sans jouer ses coups (« Passer »). */
+/** Pose un pas sur le plateau des pions, chaque pion avec sa jauge de Blessures et sa marque d'actif ; `anime` faux le
+ *  pose sans jouer ses coups (« Passer »). */
 function poserLePas(p: Pas, anime = true) {
-  const zone = $('#combat .figures');
+  const pions = pionsDu(p);
   const vitesse = rejeu?.vitesse ?? 1;
-  for (const q of p.pions) {
-    let el = figureDe(q.id);
-    if (!el) {
-      const g = gabaritDuPion(q);
-      el = document.createElement('div');
-      el.dataset.id = q.id;
-      el.className = `fig camp-${q.camp}`;
-      el.dataset.bulle = q.label;
-      el.style.setProperty('--s', String(q.cases > 1 ? 1.5 : 1));
-      el.style.setProperty('--haut', `${(g.bete ? 46 : 74) * g.taille + 14}px`);
-      el.innerHTML = `${figurine(g, q.camp)}<span class="pv-fig"><i></i></span>`;
-      zone.append(el);
-    }
-    const [px, py] = cour!.centre(q.x, q.y, q.cases);
-    el.dataset.px = String(px);
-    el.dataset.py = String(py);
-    el.style.left = `${px - 50}px`;
-    el.style.top = `${py - 130}px`;
-    el.style.zIndex = String(Math.round(py));
-    el.classList.toggle('hors', q.hors);
+  plateau = poserLesPions($('#combat .plateau'), p, rejeu!.habillage);
+  for (const q of pions) {
+    const el = figureDe(q.id)!;
+    el.dataset.bulle = q.label;
+    const haut = (q.forme?.corps ? 46 : 74) * (q.forme?.echelle ?? 1) + 14;
+    el.style.setProperty('--haut', `${haut}px`);
+    if (!el.querySelector('.pv-fig')) el.insertAdjacentHTML('beforeend', '<span class="pv-fig"><i></i></span>');
     el.classList.toggle('actif', q.id === p.actif);
     (el.querySelector('.pv-fig i') as HTMLElement).style.width = `${(100 * q.pv) / Math.max(1, q.max)}%`;
   }
@@ -184,25 +194,24 @@ function poserLePas(p: Pas, anime = true) {
     const apres = (p.coups.length * 720 + 200) / vitesse;
     p.etats.forEach((e, k) => setTimeout(() => flotter(figureDe(e.porteur), libelleDEtat(e.etat, 1), 'etat'), apres + k * 160));
   }
-  const actif = p.pions.find((q) => q.id === p.actif);
+  const actif = pions.find((q) => q.id === p.actif);
   const champ = document.querySelector<HTMLElement>('#combat .champ');
   if (actif && champ && champ.scrollWidth > champ.clientWidth) {
-    const k = Number(document.querySelector<HTMLElement>('#combat .cour-cadre')?.style.getPropertyValue('--k')) || 1;
-    champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - cour!.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });
+    const k = Number(document.querySelector<HTMLElement>('#combat .plateau-cadre')?.style.getPropertyValue('--k')) || 1;
+    champ.scrollTo({ left: (Number(figureDe(actif.id)!.dataset.px) - plateau.cadrage.x) * k - champ.clientWidth / 2, behavior: anime ? 'smooth' : 'auto' });
   }
   $('#round').textContent = `Round ${p.round}`;
   $('#tour').innerHTML = actif ? `<span class="ruban gothique">${actif.camp === 'heros' ? 'Au tour de' : 'Tour adverse :'} ${esc(actif.label)}</span>` : '';
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
-  const parId = new Map(p.pions.map((q) => [q.id, q]));
+  const parId = new Map(pions.map((q) => [q.id, q]));
   $('#combat .ordre').innerHTML = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q).map((q) => {
-    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(gabaritDuPion(q), q.camp), q.camp, 'petit')}</li>`;
+    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(q, q.camp), q.camp, 'petit')}</li>`;
   }).join('');
-  $('#combat .rang-heros').innerHTML = p.pions.filter((q) => q.camp === 'heros').map((q) => {
-    const h = roster.find((x) => x.c.id === q.id);
-    return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(h ? busteDuHeros(h) : buste(gabaritDuPion(q), q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
+  $('#combat .rang-heros').innerHTML = pions.filter((q) => q.camp === 'heros').map((q) => {
+    return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(buste(q, q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
   }).join('');
   const j = $('#combat .journal');
-  for (const l of p.lignes) {
+  for (const l of p.journal.flatMap((e) => redigerLEntree(e) ?? [])) {
     const li = document.createElement('li');
     li.textContent = l;
     if (/Victoire|Défaite/.test(l)) li.className = 'fort';

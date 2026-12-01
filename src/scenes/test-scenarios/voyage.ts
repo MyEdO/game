@@ -5,11 +5,12 @@ import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
-import { especeDApparence } from '../../data';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { WorldMap } from '../../noyau/worldMap';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /**
  * « Voyage & temps long » : tout le temps long en un trajet. Réunit le Voyage & Nourriture (carte du
@@ -19,24 +20,24 @@ import type { Scene } from '../../noyau/monde/scene';
  */
 /** Quatre héros, chacun à son POSTE de voyage (Étapes EDOC) ; Greta cumule le « mauvais état » qui fait
  *  parler le bilan de nuit (blessée, sans rations, Vérole contagieuse, cauchemars). */
-function groupe(idNeuf: FabriqueDId): Combatant[] {
+function groupe(idNeuf: FabriqueDId, cat: Catalogue): Combatant[] {
   // Chasseur — Plein air (Survie) : sa réussite dispense le groupe d'Exposition. Porte les rations du groupe.
   const bjorn = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'chasseur', label: 'Bjorn (test)', motivation: 'Test', seed: 2401, id: 'bjorn' });
   bjorn.travelRole = { activityId: 'plein-air' };
-  renforcerCompetence(bjorn, 'survie-en-exterieur', 60);
+  renforcerCompetence(bjorn, 'survie-en-exterieur', 60, undefined, cat);
   bjorn.items = [...(bjorn.items ?? []), itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!, itemFromTrappingById('ration', idNeuf, undefined, contexteDeNaissanceDObjet(bjorn))!];
   bjorn.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
   // Éclaireuse — Rester aux aguets (Perception) : le groupe ne peut être surpris cette Étape.
   const mira = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'eclaireur', label: 'Mira (test)', motivation: 'Test', seed: 2402, id: 'mira' });
   mira.travelRole = { activityId: 'rester-aux-aguets' };
-  renforcerCompetence(mira, 'perception', 50);
+  renforcerCompetence(mira, 'perception', 50, undefined, cat);
   mira.appearance = { species: especeDApparence('humains-reiklander'), sex: 'F' };
 
   // Érudit — Établir des cartes (Métier Cartographe) : Test étendu cumulé ; PX pour l'Apprentissage (interlude).
   const aldric = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'erudit', label: 'Aldric (test)', motivation: 'Test', seed: 2403, id: 'aldric' });
   aldric.travelRole = { activityId: 'etablir-cartes' };
-  renforcerCompetence(aldric, 'metier', 70, 'cartographe');
+  renforcerCompetence(aldric, 'metier', 70, 'cartographe', cat);
   aldric.xp = 300;
   aldric.appearance = { species: especeDApparence('humains-reiklander'), sex: 'M' };
 
@@ -44,7 +45,7 @@ function groupe(idNeuf: FabriqueDId): Combatant[] {
   // SANS rations (faim RAW), Vérole Urticante contagieuse (LDB 20), cauchemars (Test de Calme/nuit).
   const greta = createHero({ idNeuf, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Greta Hartmann', motivation: 'Ramener sa compagnie vivante — quel qu’en soit le prix.', seed: 1502, id: 'greta' });
   greta.travelRole = { activityId: 'approvisionnement' };
-  renforcerCompetence(greta, 'survie-en-exterieur', 0);
+  renforcerCompetence(greta, 'survie-en-exterieur', 0, undefined, cat);
   greta.wounds.current = Math.max(1, greta.wounds.max - 6);
   greta.nightmares = true;
   greta.diseases = [contractDisease('verole-urticante', makeRNG(1503), { incubation: 0, duration: 5 })!];
@@ -55,7 +56,7 @@ function groupe(idNeuf: FabriqueDId): Combatant[] {
 }
 
 // ── Scènes : village de départ (auberge), hameau, bourg, cité d'arrivée (interlude), embuscade ──
-const construireVillage = (): Scene => buildScene({
+const construireVillage = (cat: Catalogue): Scene => buildScene({
   id: 'test-voyage-village',
   label: 'Village de Weiler',
   desc: 'Arène de test.',
@@ -84,16 +85,16 @@ const construireVillage = (): Scene => buildScene({
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
           choices: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, flow: flowFromEffects([{ type: 'mealParty' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },
       ],
     },
   ],
-});
+}, cat);
 
-const construireHameau = (): Scene => buildScene({
+const construireHameau = (cat: Catalogue): Scene => buildScene({
   id: 'test-voyage-hameau',
   label: 'Hameau de Federholz',
   desc: 'Arène de test.',
@@ -102,9 +103,9 @@ const construireHameau = (): Scene => buildScene({
   heroStart: [3, 4],
   weather: 'pluie', // la longue route part d'ici : camper sous la pluie expose
   startMessage: { texte: 'Vous voilà à Federholz. (Reprenez la carte pour repartir — la LONGUE route d’Altdorf part d’ici.)' },
-});
+}, cat);
 
-const construireBourg = (): Scene => buildScene({
+const construireBourg = (cat: Catalogue): Scene => buildScene({
   id: 'test-voyage-bourg',
   label: 'Bourg de Steinbruck',
   desc: 'Arène de test.',
@@ -112,10 +113,10 @@ const construireBourg = (): Scene => buildScene({
   terrain: 'herbe',
   heroStart: [3, 4],
   startMessage: { texte: 'Steinbruck, ses quais et sa halle. (Reprenez la carte pour repartir.)' },
-});
+}, cat);
 
 // Cité d'arrivée + INTERLUDE (Entre deux aventures) : marcher sur le cercle ouvre les Activités.
-const construireCite = (): Scene => buildScene({
+const construireCite = (cat: Catalogue): Scene => buildScene({
   id: 'test-voyage-cite',
   label: 'Altdorf, la capitale',
   desc: 'Arène de test.',
@@ -138,9 +139,9 @@ const construireCite = (): Scene => buildScene({
       ]),
     },
   ],
-});
+}, cat);
 
-const construireEmbuscade = (): Scene => buildScene({
+const construireEmbuscade = (cat: Catalogue): Scene => buildScene({
   id: 'test-voyage-embuscade',
   label: 'Sous-bois — embuscade',
   desc: 'Arène de test.',
@@ -168,7 +169,7 @@ const construireEmbuscade = (): Scene => buildScene({
     ],
     surprise: 'groupe', // annulée si la Perception du voyage est réussie (« le groupe les voit venir »)
   }],
-});
+}, cat);
 
 // ── Carte du monde : Weiler ↔ Federholz (piste dangereuse), Weiler ↔ Steinbruck (diligence), longue route ──
 const construireCarte = (): WorldMap => ({
@@ -238,10 +239,10 @@ export const scenario: TestScenario = {
     'les Activités d’Altdorf (ACE Annexe I : Pénitence, Entraînement inhabituel, Tester des objets, Mécénat, ' +
     'Recherche universitaire), gatées `where`, y deviennent atteignables.',
   partyNote: 'Bjorn (plein air) · Mira (aguets) · Aldric (cartographe, 300 PX) · Greta (fourrage faible, blessée, Vérole, cauchemars)',
-  construire: (idNeuf) => ({
-    party: groupe(idNeuf),
-    scene: construireVillage(),
-    extraScenes: [construireHameau(), construireBourg(), construireCite(), construireEmbuscade()],
+  construire: (idNeuf, cat) => ({
+    party: groupe(idNeuf, cat),
+    scene: construireVillage(cat),
+    extraScenes: [construireHameau(cat), construireBourg(cat), construireCite(cat), construireEmbuscade(cat)],
     worldMap: construireCarte(),
   }),
   rules: { 'voyage-etapes': true }, // mode Étapes EDOC pré-activé (coupable au panneau Règles maison)

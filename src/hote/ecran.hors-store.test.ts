@@ -100,7 +100,7 @@ describe('la pastille d’une offre par candidat (`combat.offres`)', () => {
   });
 });
 
-describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234–243)', () => {
+describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-243)', () => {
   const brouillard = { type: 'puce', libelle: 'Brouillard', valeur: '−2 DR' };
   const vessel = (): CampaignVessel => ({
     vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
@@ -175,7 +175,10 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
     try {
       const heros = partie.etat().battle!.combatants.find((c) => c.kind === 'heros')!;
       const ecran = (source: NonNullable<Jeu['pendingFateSave']>['source']) => {
-        const etat: Jeu = { ...partie.etat(), pendingFateSave: source === 'hit' ? { heroId: heros.id, source, avantLeCoup: structuredClone(heros) } : { heroId: heros.id, source } };
+        const pendingFateSave: NonNullable<Jeu['pendingFateSave']> = source === 'hit'
+          ? { heroId: heros.id, source, cause: { genre: 'coup' }, avantLeCoup: structuredClone(heros) }
+          : { heroId: heros.id, source, cause: { genre: 'agonie' } };
+        const etat: Jeu = { ...partie.etat(), pendingFateSave };
         const fenetre = fenetreADessiner(etat);
         return zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetre, null, SANS_ROSTER, []);
       };
@@ -194,7 +197,7 @@ describe('la fenêtre du Destin (`fenetre.corps`, `fenetre.gestes`)', () => {
 describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () => {
   it.each([['hors de vue', false], ['en vue', true]] as const)('un Griffon vaincu %s : la ligne et la valeur de « Dépecer » le nomment comme la vue (#4017)', (_cas, enVue) => {
     const banc = ouvrirLeBanc();
-    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest));
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(CATALOGUE.find((s) => s.id === 'melee-dans-le-noir')!, idsDeTest, banc.getState().catalogue));
     const battle = banc.getState().battle!;
     const pres = battle.combatants.find((c) => (enVue ? c.kind !== 'ennemi' : c.kind === 'ennemi'))!;
     const griffon = combattantDeTest({ id: 'griffon-de-test', label: 'Griffon', kind: 'ennemi', creatureId: 'griffon', pos: { ...pres.pos! } });

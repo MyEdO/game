@@ -1,5 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   effectiveWeaponDamage,
   effectiveRange,
@@ -15,35 +17,71 @@ import { recomputeLoadout, damageString, itemFromTrappingById, weaponFromItem } 
 import type { Weapon, Combatant } from './types';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
 
+const sourceLdb = { book: 'livre-de-base', page: 294 } as const;
+const cavalerie = {
+  type: 'trappings', categorie: 'melee', subType: { id: 'cavalerie' },
+  capabilities: { improvisedWithoutCharge: true },
+  availability: null, price: null,
+} as const;
+const cat = catalogueDeTest({
+  'trappings.json': [
+    {
+      id: 'arme-improvisee', type: 'trappings', label: 'Arme improvisée', categorie: 'melee',
+      subType: { id: 'base' }, damage: { plusBF: true, flat: 1 }, qualities: [{ id: 'inoffensive' }],
+      reach: 'Variable', enc: 'Variable', improvised: true, source: sourceLdb,
+      availability: null, price: null,
+    },
+    {
+      ...cavalerie, id: 'lance-de-cavalerie', label: 'Lance de cavalerie', damage: { plusBF: true, flat: 6 },
+      qualities: [{ id: 'empaleuse' }, { id: 'percutante' }], reach: 'Très longue', enc: 3, source: sourceLdb,
+    },
+    {
+      ...cavalerie, id: 'demi-lance-de-cavalerie', label: 'Demi-lance de cavalerie', damage: { plusBF: true, flat: 5 },
+      qualities: [{ id: 'empaleuse' }, { id: 'percutante' }], reach: 'Longue', enc: 2, source: { book: 'aux-armes', page: 90 },
+    },
+  ],
+  'qualities.json': [
+    {
+      id: 'solide', type: 'qualities', label: 'Solide', polarite: 'atout', subType: 'objet', desc: 'Qualité de la fixture.',
+      source: { ...sourceLdb, page: 292 }, capabilities: { repetable: true }, indice: { label: 'Indice' },
+    },
+    {
+      id: 'incassable', type: 'qualities', label: 'Incassable', polarite: 'atout', subType: 'arme',
+      desc: 'Qualité de la fixture.', source: { ...sourceLdb, page: 298 }, capabilities: { unbreakable: true },
+    },
+  ],
+});
+const trapping = (id: string) => entreeDe('trappings', id, cat);
+
 const sword = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [], ...over });
 const bow = (over: Partial<Weapon> = {}): Weapon => ({ label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 9 }, qualities: [], range: 30, ...over });
 
 /** LDB 62 l.58 ; AA 08 l.212 */
 describe('profil hors Charge des armes nées au catalogue', () => {
   it.each(['lance-de-cavalerie', 'demi-lance-de-cavalerie'])('%s déclare sa capacité et la projette', (id) => {
-    const item = itemFromTrappingById(id, idsDeTest)!;
+    const item = itemFromTrappingById(id, idsDeTest, trapping)!;
     const arme = weaponFromItem(item);
     expect(item.capabilities?.improvisedWithoutCharge).toBe(true);
     expect(arme.capabilities?.improvisedWithoutCharge).toBe(true);
-    expect(effectiveWeapon(arme, { charged: false }).damage).toEqual({ plusBF: true, flat: 1 });
-    expect(effectiveWeapon(arme, { charged: true })).toBe(arme);
+    expect(effectiveWeapon(arme, { charged: false }, cat).damage).toEqual({ plusBF: true, flat: 1 });
+    expect(effectiveWeapon(arme, { charged: true }, cat)).toBe(arme);
   });
 });
 
 describe('effectiveWeaponDamage (LDB 62 l.135)', () => {
   it('réduit les Dégâts de damageTaken', () => {
-    expect(effectiveWeaponDamage(sword({ damageTaken: 2 }), { bf: 3, passif: 0 })).toBe(5); // BF3 + (4-2)
-    expect(effectiveWeaponDamage(bow({ damageTaken: 3 }), { bf: 3, passif: 0 })).toBe(6);   // 9-3, pas de BF
+    expect(effectiveWeaponDamage(sword({ damageTaken: 2 }), { bf: 3, passif: 0 }, cat)).toBe(5); // BF3 + (4-2)
+    expect(effectiveWeaponDamage(bow({ damageTaken: 3 }), { bf: 3, passif: 0 }, cat)).toBe(6);   // 9-3, pas de BF
   });
   it('plancher +0 (BF+0) → improvisée, ne descend pas sous BF', () => {
-    expect(effectiveWeaponDamage(sword({ damageTaken: 9 }), { bf: 3, passif: 0 })).toBe(3); // BF+0
-    expect(isImprovised(sword({ damageTaken: 4 }))).toBe(true);
-    expect(isImprovised(sword({ damageTaken: 3 }))).toBe(false);
-    expect(isImprovised(bow({ damageTaken: 9 }))).toBe(true);
+    expect(effectiveWeaponDamage(sword({ damageTaken: 9 }), { bf: 3, passif: 0 }, cat)).toBe(3); // BF+0
+    expect(isImprovised(sword({ damageTaken: 4 }), cat)).toBe(true);
+    expect(isImprovised(sword({ damageTaken: 3 }), cat)).toBe(false);
+    expect(isImprovised(bow({ damageTaken: 9 }), cat)).toBe(true);
   });
   it("préserve une arme non endommagée (dégâts inchangés)", () => {
     const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };
-    expect(effectiveWeaponDamage(hache, { bf: 3, passif: 0 })).toBe(7); // BF3 + 4, arme intacte
+    expect(effectiveWeaponDamage(hache, { bf: 3, passif: 0 }, cat)).toBe(7); // BF3 + 4, arme intacte
   });
 });
 
@@ -92,37 +130,37 @@ describe('recomputeLoadout — Portée = SPEC COPIÉE (résolue à l’usage, pa
 
 describe('effectiveWeapon — bascule Arme improvisée à +0 (LDB 62 l.135)', () => {
   it('arme usée à +0 → +BF+1, Inoffensive, sans Atout (Empaleuse/Perforante perdus)', () => {
-    const w = effectiveWeapon(sword({ damageTaken: 4, qualities: [{ id: 'empaleuse' }, { id: 'perforante' }] }));
+    const w = effectiveWeapon(sword({ damageTaken: 4, qualities: [{ id: 'empaleuse' }, { id: 'perforante' }] }), undefined, cat);
     expect(damageString(w.damage)).toBe('+BF+1');
     expect(w.qualities).toEqual([{ id: 'inoffensive' }]);
-    expect(effectiveWeaponDamage(w, { bf: 3, passif: 0 })).toBe(4); // BF3 + 1
+    expect(effectiveWeaponDamage(w, { bf: 3, passif: 0 }, cat)).toBe(4); // BF3 + 1
   });
   it('arme non usée renvoyée telle quelle (même référence)', () => {
     const w = sword({ damageTaken: 2, qualities: [{ id: 'empaleuse' }] });
-    expect(effectiveWeapon(w)).toBe(w);
+    expect(effectiveWeapon(w, undefined, cat)).toBe(w);
   });
 });
 
 describe('Solide (Indice) — absorption des Dégâts d’arme + sauvegarde (LDB 60 l.30-32)', () => {
   it('Solide(N) absorbe les N premiers points de damageTaken (pas de pénalité)', () => {
-    expect(effectiveWeaponDamage(sword({ damageTaken: 3, qualities: [{ id: 'solide', value: 3 }] }), { bf: 3, passif: 0 })).toBe(7); // BF3+4 (3 absorbés)
-    expect(effectiveWeaponDamage(sword({ damageTaken: 4, qualities: [{ id: 'solide', value: 3 }] }), { bf: 3, passif: 0 })).toBe(6); // BF3 + (4 - max(0,4-3))
-    expect(isImprovised(sword({ damageTaken: 4, qualities: [{ id: 'solide', value: 3 }] }))).toBe(false);
-    expect(isImprovised(sword({ damageTaken: 7, qualities: [{ id: 'solide', value: 3 }] }))).toBe(true);
+    expect(effectiveWeaponDamage(sword({ damageTaken: 3, qualities: [{ id: 'solide', value: 3 }] }), { bf: 3, passif: 0 }, cat)).toBe(7); // BF3+4 (3 absorbés)
+    expect(effectiveWeaponDamage(sword({ damageTaken: 4, qualities: [{ id: 'solide', value: 3 }] }), { bf: 3, passif: 0 }, cat)).toBe(6); // BF3 + (4 - max(0,4-3))
+    expect(isImprovised(sword({ damageTaken: 4, qualities: [{ id: 'solide', value: 3 }] }), cat)).toBe(false);
+    expect(isImprovised(sword({ damageTaken: 7, qualities: [{ id: 'solide', value: 3 }] }), cat)).toBe(true);
   });
   it('seuil de sauvegarde : 9+ (Solide 1), 8+ (Solide 2), null sans Solide', () => {
-    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 1 }] }))).toBe(9);
-    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 2 }] }))).toBe(8);
-    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 4 }] }))).toBe(6);
-    expect(solideSaveThreshold(sword())).toBeNull();
+    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 1 }] }), cat)).toBe(9);
+    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 2 }] }), cat)).toBe(8);
+    expect(solideSaveThreshold(sword({ qualities: [{ id: 'solide', value: 4 }] }), cat)).toBe(6);
+    expect(solideSaveThreshold(sword(), cat)).toBeNull();
   });
 });
 
 describe('damageWeapon', () => {
-  it('incrémente damageTaken', () => { const w = sword(); damageWeapon(w); expect(w.damageTaken).toBe(1); });
+  it('incrémente damageTaken', () => { const w = sword(); damageWeapon(w, cat); expect(w.damageTaken).toBe(1); });
   it('Incassable exempte des dégâts', () => {
     const w = sword({ qualities: [{ id: 'incassable' }] });
-    damageWeapon(w); expect(w.damageTaken ?? 0).toBe(0);
+    damageWeapon(w, cat); expect(w.damageTaken ?? 0).toBe(0);
   });
 });
 
@@ -151,71 +189,110 @@ describe("recomputeLoadout — propagation des Dégâts d'arme", () => {
   });
 });
 
-describe('effectiveWeapon — Lance-harpon, corde séparée (ADE II 02 l.724, mode de tir choisi #476)', () => {
+describe('effectiveWeapon — Lance-harpon, corde séparée (ADE II 02 l.720, mode de tir choisi #476)', () => {
   const harpoon = (): Weapon => ({
     label: 'Lance-harpon', type: 'distance', damage: { plusBF: false, flat: 10 }, range: 20,
     qualities: [{ id: 'immobilisante' }, { id: 'recharge', value: 2 }],
   });
   it('sans ctx.harpoonRopeCut : profil de base inchangé (Portée 20, Immobilisante conservée)', () => {
     const w = harpoon();
-    const eff = effectiveWeapon(w);
+    const eff = effectiveWeapon(w, undefined, cat);
     expect(eff.range).toBe(20);
     expect(eff.qualities).toEqual([{ id: 'immobilisante' }, { id: 'recharge', value: 2 }]);
   });
   it('ctx.harpoonRopeCut : Portée → 60, Immobilisante perdue, Recharge(2) conservée', () => {
-    const eff = effectiveWeapon(harpoon(), { harpoonRopeCut: true });
+    const eff = effectiveWeapon(harpoon(), { harpoonRopeCut: true }, cat);
     expect(eff.range).toBe(60);
     expect(eff.qualities).toEqual([{ id: 'recharge', value: 2 }]);
   });
 });
 
-/**
- * Test de CÂBLAGE — le profil d'Arme improvisée est LU dans l'entrée `arme-improvisee` de
- * `trappings.json` (LDB 62 l.31), pas recopié en dur. La preuve n'est pas l'égalité des valeurs (elle
- * passerait aussi avec des littéraux) : c'est qu'un RÉSOLVEUR injecté portant d'AUTRES valeurs déplace
- * le profil rendu. Débrancher la lecture fait échouer ce test.
- */
-describe('improvisedProfile — profil LU dans la donnée (`arme-improvisee`)', () => {
-  const fakeTrapping = (over: Record<string, unknown>) =>
-    ({ id: 'arme-improvisee', label: 'Arme improvisée', type: 'melee', qualities: [], ...over }) as never;
-
-  it('suit la donnée : dégâts, Atouts et Allonge viennent de l’entrée résolue', () => {
-    const resolver = () => fakeTrapping({
-      damage: { plusBF: true, flat: 7 }, qualities: [{ id: 'assommante' }], reach: 'Longue',
-    });
-    const eff = improvisedProfile(sword(), resolver);
+describe('improvisedProfile — profil de l’Arme improvisée', () => {
+  it('suit le résolveur injecté pour les dégâts, les Atouts et l’Allonge', () => {
+    const resolver = (id: string) => {
+      const profil = trapping(id);
+      return profil && { ...profil, damage: { plusBF: true, flat: 7 } as const, qualities: [{ id: 'assommante' as const }], reach: 'Longue' as const };
+    };
+    const eff = improvisedProfile(sword(), resolver, cat);
     expect(eff.damage).toEqual({ plusBF: true, flat: 7 });
     expect(eff.qualities).toEqual([{ id: 'assommante' }]);
     expect(eff.reach).toBe('Longue');
   });
 
-  it('donnée réelle (LDB 62 l.31) : +BF+1, Inoffensive, Allonge Variable', () => {
-    const eff = improvisedProfile(sword());
+  it('profil du livre (LDB 62 l.31) : +BF+1, Inoffensive, Allonge Variable', () => {
+    const eff = improvisedProfile(sword(), undefined, cat);
     expect(eff.damage).toEqual({ plusBF: true, flat: 1 });
     expect(eff.qualities).toEqual([{ id: 'inoffensive' }]);
     expect(eff.reach).toBe('Variable');
   });
 
   it('mécaniques de dérivation conservées : `subType` intact, usure remise à 0, familles bloquées', () => {
-    const eff = improvisedProfile(sword({ subType: 'escrime', damageTaken: 5 }));
+    const eff = improvisedProfile(sword({ subType: 'escrime', damageTaken: 5 }), undefined, cat);
     expect(eff.subType).toBe('escrime'); // la Spé de Groupe survit à l'improvisation
     expect(eff.damageTaken).toBe(0);
     expect(eff.noFamilyQualities).toBe(true);
   });
 
   it('entrée absente = donnée cassée, BRUYANTE — jamais un profil deviné', () => {
-    expect(() => improvisedProfile(sword(), () => undefined)).toThrow(/arme-improvisee/);
+    expect(() => improvisedProfile(sword(), () => undefined, cat)).toThrow(/arme-improvisee/);
   });
 
   it('les 4 branches improvisées d’`effectiveWeapon` rendent TOUTES ce même profil de donnée', () => {
-    const ref = improvisedProfile(sword());
-    const usure = effectiveWeapon(sword({ damageTaken: 9 }));                                   // l.178
-    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest)!), { charged: false }); // l.59
-    const contact = effectiveWeapon(sword({ reach: 'Longue' }), { auContact: true });            // l.176
-    const funnel = effectiveWeapon(sword(), { improvised: true });                               // ADE II 8 l.249
+    const ref = improvisedProfile(sword(), undefined, cat);
+    const usure = effectiveWeapon(sword({ damageTaken: 9 }), undefined, cat);                                   // l.178
+    const lance = effectiveWeapon(weaponFromItem(itemFromTrappingById('lance-de-cavalerie', idsDeTest, trapping)!), { charged: false }, cat); // l.59
+    const contact = effectiveWeapon(sword({ reach: 'Longue' }), { auContact: true }, cat);            // l.176
+    const funnel = effectiveWeapon(sword(), { improvised: true }, cat);                               // ADE II 8 l.249
     for (const eff of [usure, lance, contact, funnel]) {
       expect({ damage: eff.damage, qualities: eff.qualities, reach: eff.reach, noFamilyQualities: eff.noFamilyQualities })
         .toEqual({ damage: ref.damage, qualities: ref.qualities, reach: ref.reach, noFamilyQualities: true });
     }
   });
+});
+
+
+it('effectiveWeapon lit le profil improvisé et les Atouts optionnels dans le catalogue reçu', () => {
+  const id = 'arme-privee-a-options';
+  const profil = {
+    id, type: 'trappings', label: 'Arme de la fixture', categorie: 'melee', subType: null, source: sourceLdb,
+    availability: null, price: null,
+  } as const;
+  const impro = trapping('arme-improvisee')!;
+  const a = catalogueDeTest({
+    ...cat,
+    'trappings.json': [
+      impro,
+      { ...profil, qualities: [{ id: 'precise' }, { id: 'defensive' }, { id: 'empaleuse' }], qualitesAuChoix: ['precise', 'defensive'] },
+    ],
+  });
+  const b = catalogueDeTest({
+    ...cat,
+    'trappings.json': [
+      { ...impro, damage: { plusBF: true, flat: 7 }, qualities: [{ id: 'assommante' }], reach: 'Longue' },
+      { ...profil, qualities: [{ id: 'precise' }, { id: 'defensive' }, { id: 'empaleuse' }], qualitesAuChoix: ['defensive', 'empaleuse'] },
+    ],
+  });
+  const arme = sword({ trappingId: id, qualities: [{ id: 'precise' }, { id: 'defensive' }, { id: 'empaleuse' }] });
+  function lire(catalogue: Catalogue) {
+    const ordinaire = effectiveWeapon(arme, undefined, catalogue);
+    const improvisee = effectiveWeapon(arme, { improvised: true }, catalogue);
+    return {
+      atout: ordinaire.atoutOptionnel,
+      qualites: ordinaire.qualities.map((q) => q.id),
+      degats: damageString(improvisee.damage),
+      allonge: improvisee.reach,
+      qualitesImprovisees: improvisee.qualities.map((q) => q.id),
+    };
+  }
+
+  const premier = {
+    atout: 'precise', qualites: ['precise', 'empaleuse'], degats: '+BF+1',
+    allonge: 'Variable', qualitesImprovisees: ['inoffensive'],
+  };
+  expect(lire(a)).toEqual(premier);
+  expect(lire(b)).toEqual({
+    atout: 'defensive', qualites: ['precise', 'defensive'], degats: '+BF+7',
+    allonge: 'Longue', qualitesImprovisees: ['assommante'],
+  });
+  expect(lire(a)).toEqual(premier);
 });

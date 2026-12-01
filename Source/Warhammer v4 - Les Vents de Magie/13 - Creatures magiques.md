@@ -1,4 +1,4 @@
-*Pages PDF 177-193*
+*Pages PDF 177-192*
 
 # • CRÉATURES MAGIQUES •
 

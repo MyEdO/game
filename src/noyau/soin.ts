@@ -62,7 +62,7 @@ export function refusDuTestDuSoin(s: Pick<Jeu, 'pendingHeal' | 'battle' | 'party
 /** Pourquoi le héros `soigneurId` ne peut pas prendre le soin en cours, `null` s'il le peut : seuls les héros soignent
  *  à l'infirmerie, avant le jet, hors d'une opération armée (son chirurgien est figé) ; et il doit pouvoir tenter l'acte
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.soigneur` et de la fenêtre. */
-export function refusDuSoigneur(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies'>, soigneurId: IdDeHeros): string | null {
+export function refusDuSoigneur(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, soigneurId: IdDeHeros): string | null {
   const ph = garanti(s.pendingHeal, soigneurId, 'soin du soigneur');
   if (ph.roll != null) return t('heal.testJetFait');
   if (s.battle || !s.medic) return t('heal.soigneurEnCombat');
@@ -74,7 +74,7 @@ export function refusDuSoigneur(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 
 /** Pourquoi l'acte `mode` est refusé au soin en cours, `null` s'il s'offre : en combat, le patient
  *  (`raisonDeModeDeSoinEnCombat`) puis le Test déclaré (`refusDuTestDeSoin`) ; hors combat, l'infirmerie
  *  (`refusDeLActeALInfirmerie`). VERDICT UNIQUE du réglage `soins.mode`, de son lancer et de la fenêtre. */
-export function refusDuModeDuSoin(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies'>, mode: HealMode): string | null {
+export function refusDuModeDuSoin(s: Pick<Jeu, 'pendingHeal' | 'pendingSurgery' | 'medic' | 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe'>, mode: HealMode): string | null {
   const ph = garanti(s.pendingHeal, mode, 'soin de l’acte');
   if (ph.roll != null) return t('heal.testJetFait');
   if (!s.battle) return refusDeLActeALInfirmerie(s, mode);

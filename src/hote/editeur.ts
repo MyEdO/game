@@ -359,8 +359,8 @@ export interface ZonesDeLEditeur {
   'editeur.presse': Bouton[];
   /**
    * enregistrer, refusé hors du dépôt, pendant un enregistrement en cours, et sur les scènes que le dépôt porte déjà ;
-   * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU` : la scène, la carte du monde, le
-   * narratif), l'ouvert pressé, `{ geste: 'document', document }` ;
+   * chaque document que le menu ouvre, `document/<document>` (`DOCUMENTS_DU_MENU`), l'ouvert pressé,
+   * `{ geste: 'document', document }` ;
    * « Tester la scène », `{ geste: 'tester' }`, qui passe le projet, ses scènes à jour, par la porte, refusé avec la
    * raison de la porte (`essaiDeLaScene`), et rend `essai: true` : le lancement du projet, la scène éditée à l'entrée,
    * les autres scènes, sa carte et son narratif, joué par le groupe vitrine (`groupeVitrine`), qu'ouvre `demarrer {
@@ -443,8 +443,8 @@ export interface ZonesDeLEditeur {
    * `equipConflicts`), et « Retirer », ou une ligne qui dit qu'il n'en a aucun, puis, en liste, chaque objet du
    * catalogue et du narratif (`objetsInstanciablesDuProjet`) qu'il n'a pas, à ajouter, non porté ;
    *
-   * d'un personnage d'une fiche du bestiaire sans profil d'auteur ni préréglage, son parcours de carrière (EDO 11
-   * l.17-21, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
+   * d'un personnage d'une fiche du bestiaire sans profil d'auteur ni préréglage, son parcours de carrière
+   * (EDO 11 l.17-21, `porterAuParcours`) : chaque carrière portée, la dernière l'actuelle, ses Niveaux en boutons
    * `carriere/<carrière>/niveau/<n>`, l'atteint pressé, et « Retirer », la carrière actuelle retirée avec ses dotations
    * choisies ; pour chaque Niveau atteint, en liste, chaque Talent qu'il offre (`talentsDuParcours` : ses emplacements,
    * et ce qu'ajoute un Talent désigné à un Niveau antérieur), pressé s'il est désigné ; chaque emplacement de
@@ -1054,7 +1054,7 @@ function equipe(s: SessionDEdition, ent: Scene['entities'][number], id: keyof ty
 }
 
 /** Les clés d'un occupant de place, sa nature en tête. */
-const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId);
+const cleDeLOccupant = (o: SeatOccupant): string => (o.kind === 'groupe' ? `heros-${o.rang}` : o.entityId.id);
 
 /** Le rang le plus haut qu'assied une place de `scene`, 0 sans emplacement du groupe assis. */
 const rangLePlusHaut = (scene: Scene): number =>
@@ -1070,7 +1070,7 @@ function places(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bo
   if (!slots.length) return [];
   const tenues = scene.seatAssignments?.[ent.id] ?? {};
   const occupants: { occupant: SeatOccupant; nom: string }[] = [
-    ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: e.id }, nom: nomALEcran(s, e) })),
+    ...scene.entities.filter((e) => e.kind === 'personnage').map((e) => ({ occupant: { kind: 'entite' as const, entityId: { id: e.id } }, nom: nomALEcran(s, e) })),
     ...Array.from({ length: rangLePlusHaut(scene) + 1 }, (_, i) => ({ occupant: { kind: 'groupe' as const, rang: i + 1 }, nom: labelEmplacement(i + 1) })),
   ];
   return [
@@ -1246,7 +1246,7 @@ function sorts(s: SessionDEdition, ent: Scene['entities'][number]): Ligne[] {
 function rencontres(s: SessionDEdition, ent: Scene['entities'][number]): (Choix | Bouton)[] {
   return [
     ...sceneEditee(s).encounters.map((enc) => {
-      const m = enc.members?.find((mm) => mm.entityId === ent.id);
+      const m = enc.members?.find((mm) => mm.entityId.id === ent.id);
       const membre = (patch: Omit<Extract<GesteDEdition, { geste: 'membre' }>['patch'], 'rencontre'>): GesteDEdition => ({ geste: 'membre', patch: { rencontre: enc.id, ...patch } });
       const id = `rencontre/${enc.id}`;
       return choix(id, t('ecran.editeur.rencontre', { id: enc.id }), [
@@ -1755,9 +1755,9 @@ function membresDeLaRencontre(s: SessionDEdition, enc: DonneeDuPorteur['rencontr
   return [
     ligne('rencontre/membres', t('ecran.editeur.rencontre.membres', { n: membres.length })),
     ...membres.map((m) => {
-      const ent = entites.find((e) => e.id === m.entityId);
-      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId, cote: t(`ecran.editeur.rencontre.${m.side === 'allie' ? 'allie' : 'ennemi'}`) };
-      return ligne(`rencontre/membre/${m.entityId}`, t(m.mount ? 'ecran.editeur.rencontre.membre.monture' : 'ecran.editeur.rencontre.membre', valeurs));
+      const ent = entites.find((e) => e.id === m.entityId.id);
+      const valeurs = { nom: ent ? nomALEcran(s, ent) : m.entityId.id, cote: t(`ecran.editeur.rencontre.${m.side === 'allie' ? 'allie' : 'ennemi'}`) };
+      return ligne(`rencontre/membre/${m.entityId.id}`, t(m.mount ? 'ecran.editeur.rencontre.membre.monture' : 'ecran.editeur.rencontre.membre', valeurs));
     }),
   ];
 }
@@ -2314,9 +2314,8 @@ export function zonesDeLEditeur(s: SessionDEdition): ZonesDeLEditeur {
   };
 }
 
-/** Les documents du projet que le menu Fichier ouvre (`{ geste: 'document' }`) : la scène, la carte du monde et le
- *  narratif. #3606 */
-const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif'] as const;
+/** Les documents que le menu Fichier ouvre (`{ geste: 'document' }`). #3606 */
+const DOCUMENTS_DU_MENU = ['scene', 'carte', 'narratif', 'projet'] as const;
 
 /** Les avertissements que la validation montre d'emblée ; au-delà, leur nombre. */
 const AVERTISSEMENTS_MONTRES = 20;

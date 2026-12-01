@@ -55,7 +55,6 @@ import { ligneDExposition, type OpsCtx } from '../engine/ops';
 import { type Applique, type FaitDeCorruption, entreeDeFait } from '../engine/faits';
 import { campOf } from '../engine/relations';
 import { nomDe } from '../engine/nom';
-import { traceLineOf, testTraceLabel } from '../engine/traceLine';
 import { pushReveal } from './combatEffects';
 import { checkPartyWiped } from './partyWipe';
 import { journaliser } from './combatLog';
@@ -125,7 +124,7 @@ export function crochetsDeCorruption(get: Get, set: Set): Required<Pick<OpsCtx, 
       const { test } = testDExposition(nature ?? NATURES_D_INFLUENCE[0], difficulty, cat);
       const tst = rollSansPilote(get, cible, { skill: test.skill }, testValue(cible, test, undefined, cat), test.difficulty, battleRng());
       return [
-        ligneDeTexte(traceLineOf({ who: nomDe(cible), label: testTraceLabel(refLabel('skills', test.skill, undefined, cat), test.difficulty), ...tst })),
+        { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: { skill: test.skill }, difficulte: test.difficulty }, roll: tst.roll, cible: tst.target, dr: tst.sl }, reussi: tst.success },
         ...denouementDExposition(get, set, cible, corruptionGain(level, tst.success, tst.sl)),
       ];
     },
@@ -140,8 +139,8 @@ function denouementDExposition(get: Get, set: Set, hero: Combatant, gain: number
   return gainCorruption(get, set, hero, gain, align);
 }
 
-/** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil. LDB 19
- *  l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
+/** Les Points que doit le Test d'Exposition jeté de la fenêtre `pc` (`corruptionGain`) ; 0 pour un Test de seuil.
+ *  LDB 19 l.35 ; LDB 19 l.48 ; LDB 19 l.58 */
 export function gainDeLExposition(pc: PendingCorruption): number {
   return pc.kind === 'seuil' || pc.roll == null ? 0 : corruptionGain(pc.level ?? 'mineure', !!pc.success, pc.sl ?? 0);
 }

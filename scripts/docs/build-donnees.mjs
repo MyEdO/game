@@ -236,7 +236,8 @@ function rendu() {
   out += `  \`src/data/schemas/grammaire/valeurs.ts\`), \`when.equals\` défaut \`true\` ; \`desc\`/\`source\` PROPRES\n`
   out += `  portent la règle 5 **par variante** (le walk \`citedEntriesOf\` de \`folioIntegrity.mjs\` la découvre\n`
   out += `  déjà, structurellement identique à une entrée) ; \`combat\` réutilise \`CombatFeature\` tel quel.\n`
-  out += `  Résolution : \`effectiveEntry(entry)\` (\`src/engine/variants.ts\`) — PRIMITIVE UNIQUE, applique la\n`
+  out += `  Le Codex lit les entrées que \`composer\` a rendues effectives avec \`entreeEffective\`.\n`
+  out += `  Côté moteur, \`effectiveEntry(entry)\` (\`src/engine/variants.ts\`) applique la\n`
   out += `  première variante active (\`activeVariant\`) en REPLACE par champ DÉCLARÉ au premier niveau, sinon\n`
   out += `  rend la forme LDB de base. Une variante ne peut republier QUE les champs que son dataset **résout**\n`
   out += `  effectivement (liste blanche \`VARIANT_RESOLVED_FIELDS\` de la def, passée à \`variantOf\` — schéma\n`
@@ -247,7 +248,7 @@ function rendu() {
 `
   out += `
 `
-  out += `  - \`desc\`/\`source\` — Codex, \`effectiveEntry\`, \`${citeLigne('src/noyau/codex/registry.ts', 'const e = effectiveEntry(t);')}\`
+  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('talents', cat).map")}\`
 `
   out += `  - \`test\` — \`talentTestSLBonus\`, \`${citeLigne('src/engine/magic.ts', 'export function talentTestSLBonus(')}\`
 `
@@ -263,7 +264,7 @@ function rendu() {
 `
   out += `
 `
-  out += `  - \`desc\`/\`source\` — Codex, \`effectiveEntry\`, \`${citeLigne('src/noyau/codex/registry.ts', 'const t = effectiveEntry(t0);')}\`
+  out += `  - \`desc\`/\`source\` — Codex, \`collectionDuCatalogue\`, \`${citeLigne('src/noyau/codex/registry.ts', "collectionDuCatalogue('traits', cat).map((t) => traitItem")}\`
 `
   out += `
 `
@@ -460,8 +461,7 @@ function rendu() {
   out += `Les races JOUABLES ont UN seul espace de clés : l'id \`RaceKey\` (\`raceKeySchema\`,\n`
   out += `\`src/data/schemas/grammaire/valeurs.ts\`). \`species.refChar\` le porte côté données de personnage,\n`
   out += `chaque document de \`names.json\` le porte, et \`raceAppearance.json\` (keyé par le slug de son libellé)\n`
-  out += `donne aux 7 races jouables exactement leur \`RaceKey\` pour id. \`speciesRace.json\` ne porte que l'espèce\n`
-  out += `d'apparence par défaut (\`default\`, une entrée du plan de bestiaire, lue en \`DEFAULT_RACE_ID\` de \`src/data/index.ts\`). Garde :\n`
+  out += `donne aux 7 races jouables exactement leur \`RaceKey\` pour id. Garde :\n`
   out += `\`src/data/names-species-keyspaces.test.ts\`.\n\n`
 
   out += `## §F — À COLLER DANS UN BRIEF D'AGENT « DONNÉE »\n\n`

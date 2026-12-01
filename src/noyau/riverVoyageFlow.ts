@@ -55,7 +55,7 @@ import type { StakeRef } from '../data';
 import { partyCargoTotalEnc, nomDuNavire } from './carriers';
 import { partyAssisted, possesses, refusPersonneNePeutTenter } from '../engine/skills';
 import { maxBy } from '../engine/pick';
-import { rollTest, ECHEC_SANS_JET, type TestResult } from '../engine/tests';
+import { rollTest, ECHEC_SANS_JET } from '../engine/tests';
 import type { ModLine } from '../engine/combat';
 import { RULE_REF } from '../engine/ruleRefs';
 import { testValue, type TestDesigne } from '../engine/skills';
@@ -71,7 +71,7 @@ import {
   CAPSIZE, TEMPORARY_REPAIR, riverForceLabel,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { DIFFICULTY_LABELS, type Combatant, type Difficulty, type VehicleData } from '../engine/types';
+import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
 import { jouerLaJournee, type CascadeApplier } from './cascade';
 import { checkPartyWiped } from './partyWipe';
 import { composeRollLabel, monoStep, choiceStep, displayStep, refusePorte, surfaceOf, pousseSi, worldStep, type LigneNommee } from './rollSeam';
@@ -698,7 +698,10 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
     // Repli SANS pilote humain (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce
     // jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
     const res = rollTest({ porteur: repair.actor.id, teste: repair.teste }, repair.value, difficulty, rng);
-    tell([ligneDeTexte(t('fleuve.coquePerceeEnLigne', { min: minutes, diff: DIFFICULTY_LABELS[difficulty], roll: res.roll, target: res.target, issue: t(res.success ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate') }))]);
+    tell([
+      ligneDeTexte(t('fleuve.coquePercee', { min: minutes })),
+      { sorte: 'jet', camp: { nom: nomDe(repair.actor), sujet: { teste: repair.teste, difficulte: difficulty }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success, contexte: { id: 'calfatage' }, rattache: true },
+    ]);
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
       const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(TEMPORARY_REPAIR.woundsPerRepair, rng));
@@ -759,9 +762,12 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: NonNullable<Ret
       });
       pousseSi(insert, st);
     } else {
-      const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE), 'intermediaire', rng) : { success: false };
-      j.push(ligneDeTexte(t('fleuve.ligneDeDetection', { peril: peril.label, roll: 'roll' in detect ? (detect as TestResult).roll : t('fleuve.fragmentSansJet'), issue: t(detect.success ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee') })));
-      if (!detect.success) {
+      const difficulte: Difficulty = 'intermediaire';
+      const detect = pilot ? rollTest({ porteur: pilot.id, teste: AGILITE }, testValue(pilot, AGILITE), difficulte, rng) : null;
+      j.push(pilot && detect
+        ? { sorte: 'jet', camp: { nom: nomDe(pilot), sujet: { teste: AGILITE, difficulte, precision: dataLabel(peril.label) }, roll: detect.roll, cible: detect.target, dr: detect.sl }, reussi: detect.success, contexte: { id: 'detection' } }
+        : ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label })));
+      if (!detect?.success) {
         const impact = resolveRiverImpact(peril.onHit, rng);
         damageHull(impact.hullDamage, '');
         if (impact.echoue) insert.push(...applyEchouageSteps(get, set, step.id, j));
@@ -778,12 +784,18 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: NonNullable<Ret
 export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void): void {
   const coque = get().travelPlan!.vehicle!;
   damageVesselHull(get, set, coque, echouageDamage());
-  const { penalite, encTxt } = echouagePenalty(get);
+  const { penalite, encombrement } = echouagePenalty(get);
   // Chemin IA/synchrone (`fleuveEchouageForce` gate l'acteur JOUEUR ci-dessus) : aucune rangée nulle
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
   const force = partyAssisted(get().party, FORCE_DE_RENFLOUAGE);
   const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0) : null;
-  tell([ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage(), suite: res ? t('fleuve.fragmentDeRenflouage', { diff: DIFFICULTY_LABELS[ECHOUAGE_DIFFICULTY], enc: encTxt, roll: res.roll, target: res.target, issue: t(res.success ? 'fleuve.renflouageReussi' : 'fleuve.renflouageRate') }) : t('fleuve.fragmentDePoint') }))]);
+  tell([
+    ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage() })),
+    ...(force && res ? [{
+      sorte: 'jet' as const, camp: { nom: nomDe(force.actor), sujet: { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success,
+      contexte: { id: 'renflouage' as const, ...(penalite ? { encombrement } : {}) }, rattache: true as const,
+    }] : []),
+  ]);
 }
 
 /** MSRC 7 l.99 ; LDB 12 l.148. */
@@ -793,14 +805,12 @@ const FORCE_DE_RENFLOUAGE: TestDesigne = { characteristic: 'force' };
 
 /** Pénalité du renflouage (MSRC 7 l.99), dérivée au jet de `strandingPenalty` — partagée par le renflouage
  *  IA/synchrone (`applyEchouage`) et l'étape-jet JOUEUR (`fleuveEchouageForce`, #270). */
-function echouagePenalty(get: Get): { penalite: ModLine | null; encTxt: string } {
+function echouagePenalty(get: Get): { penalite: ModLine | null; encombrement: { bateau: number; cargaison: number } } {
   const coque = get().travelPlan!.vehicle!;
-  const bateau = findVehicleById(coque.creatureId ?? '');
-  const boatEnc = bateau?.ship?.fluvialEnc ?? bateau?.enc ?? 0;
-  const cargoEnc = partyCargoTotalEnc(get());
-  const penalite = strandingPenaltyLine(boatEnc, cargoEnc, RULE_REF['navigation-echouage']);
-  const encTxt: string = penalite ? t('fleuve.malusDEncombrement', { total: -penalite.value, boat: boatEnc, cargo: cargoEnc }) : '';
-  return { penalite, encTxt };
+  const vehicule = findVehicleById(coque.creatureId ?? '');
+  const bateau = vehicule?.ship?.fluvialEnc ?? vehicule?.enc ?? 0;
+  const cargaison = partyCargoTotalEnc(get());
+  return { penalite: strandingPenaltyLine(bateau, cargaison, RULE_REF['navigation-echouage']), encombrement: { bateau, cargaison } };
 }
 
 /** ÉCHOUAGE (#270) : Dégâts fixes appliqués immédiatement (non-jetés) ; le renflouage (Test de Force)
@@ -815,7 +825,7 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
   const coque = get().travelPlan!.vehicle!;
   damageVesselHull(get, set, coque, echouageDamage());
   const { penalite } = echouagePenalty(get);
-  j.push(ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage(), suite: t('fleuve.fragmentDePoint') })));
+  j.push(ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage() })));
   const st = monoStep({
     id: `${idPrefix}-echouage`, kind: 'fleuveEchouageForce', actor: force.actor, icon: 'voyage/reparer',
     label: t('step.riverEchouage'), rollLabel: t('char.force'), difficulty: ECHOUAGE_DIFFICULTY,
@@ -916,7 +926,7 @@ const APPLIERS = {
     if (!step.result.success) return { applique: [ligneDeTexte(t('fleuve.sansExposition'), { ton: 'neutre' })] };
     const mode = step.meta?.exposureMode as import('../data').WaterExposureMode;
     const source = step.meta?.exposureSource as string | undefined;
-    return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition') };
+    return { insert: etapesDExpositionHydrique(effectTargets(get(), 'groupe'), { mode, source }, 'fleuveExposition', get().catalogue) };
   },
   /** Réparation du gréement/avirons (l.78-82 / note 5) : Test de Métier réussi → rend le contrôle. */
   fleuveReparationDeCommande: (get, set, step, hero) => {

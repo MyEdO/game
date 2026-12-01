@@ -5,8 +5,9 @@
  * n'est épinglé ici.
  */
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { OPTIONAL_RULES, rule, setRule, surchargerUneSaisie, resetRule, loadRuleOverrides, refusDesSurcharges, ruleOverrides } from './policy';
+import { OPTIONAL_RULES, brancherLeCatalogue, rule, setRule, surchargerUneSaisie, resetRule, effacerLesSurcharges, refusDesSurcharges } from './policy';
 import {
   addCondition,
   addTimedCondition,
@@ -15,6 +16,8 @@ import {
   hasCondition,
   stacks,
   derivedStacks,
+  etatConnu,
+  etatExige,
   etatNonCumulable,
   soinDeDetermination,
   etatsPortesInconnus,
@@ -31,7 +34,7 @@ const porteur = (conditions: { id: string; value: number }[] = []): Combatant =>
 
 describe('policy — un id de règle hors du registre lève', () => {
   const connue = OPTIONAL_RULES[0];
-  afterEach(() => loadRuleOverrides({}));
+  afterEach(() => effacerLesSurcharges());
 
   it.each([
     ['rule', () => rule(INCONNU)],
@@ -45,14 +48,11 @@ describe('policy — un id de règle hors du registre lève', () => {
     surchargerUneSaisie(connue.id, connue.default);
     expect(rule(connue.id)).toBe(connue.default);
     resetRule(connue.id);
-    expect(ruleOverrides()).toEqual({});
+    expect(rule(connue.id)).toBe(connue.default);
   });
 
-  it('loadRuleOverrides lève sur un jeu refusé, sans toucher aux surcharges en place', () => {
-    surchargerUneSaisie(connue.id, connue.default);
+  it('refusDesSurcharges refuse un jeu qui nomme un id hors du registre', () => {
     expect(refusDesSurcharges({ [INCONNU]: true })).toEqual([{ id: INCONNU, raison: REGLE_INCONNUE }]);
-    expect(() => loadRuleOverrides({ [INCONNU]: true })).toThrow(REGLE_INCONNUE);
-    expect(ruleOverrides()).toEqual({ [connue.id]: connue.default });
   });
 
   it('refusDesSurcharges et surchargerUneSaisie refusent une valeur non conforme à la forme de sa règle', () => {
@@ -62,7 +62,7 @@ describe('policy — un id de règle hors du registre lève', () => {
       expect(refusDesSurcharges({ [r.id]: nonConforme }), r.id).toEqual([{ id: r.id, raison }]);
       expect(refusDesSurcharges({ [r.id]: r.default }), r.id).toEqual([]);
       expect(() => surchargerUneSaisie(r.id, nonConforme), r.id).toThrow(raison);
-      expect(ruleOverrides(), r.id).toEqual({});
+      expect(rule(r.id), r.id).toBe(r.default);
     }
   });
 });
@@ -92,6 +92,22 @@ describe('conditions — un id d’État hors du registre lève', () => {
     expect(stacks(c, connu)).toBe(1);
     removeCondition(c, connu, 1, []);
     expect(hasCondition(c, connu)).toBe(false);
+  });
+
+  it('un catalogue partiel laisse sonder un État du registre sans catalogue explicite', () => {
+    const catalogue = catalogueDeTest({});
+    brancherLeCatalogue(() => catalogue);
+    try {
+      const c = porteur([{ id: connu, value: 1 }]);
+      expect(hasCondition(c, connu)).toBe(true);
+      expect(stacks(c, connu)).toBe(1);
+      expect(() => hasCondition(c, INCONNU)).toThrow(ETAT_INCONNU);
+      expect(() => stacks(c, INCONNU)).toThrow(ETAT_INCONNU);
+      expect(etatConnu(connu, catalogue)).toBeUndefined();
+      expect(() => etatExige(connu, catalogue)).toThrow(t('etats.inconnu', { id: connu }));
+    } finally {
+      brancherLeCatalogue(null);
+    }
   });
 
   it('etatsPortesInconnus nomme les États persistés hors du registre, et rien d’autre', () => {

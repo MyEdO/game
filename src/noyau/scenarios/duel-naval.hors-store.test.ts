@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { scenario } from '../../scenes/test-scenarios/duel-naval';
 import { targetArc, headingToBear } from '../../noyau/monde/fireArc';
@@ -15,17 +15,20 @@ import type { Combatant, ShipPoste } from '../../engine/types';
 import { fr } from '../../i18n/messages/fr';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { texteRedige } from '../../hote/journal.testkit';
+
+const CAT = catalogueDuBanc();
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-const scenarioConstruit = scenario.construire(idsDeTest);
+const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /** Lance le scénario duel dans le store (comme `__wfrp.scenario`), Round 1 acquitté, RNG SEMÉE. */
 function launch(seed: number) {
   const g = banc.getState();
   g.ensemencerLeTirage(seed);
   seedBattleRng(seed);
-  g.fixerLeGroupe(scenario.construire(idsDeTest).party);
+  g.fixerLeGroupe(scenario.construire(idsDeTest, CAT).party);
   g.lancerLaScene(scenarioConstruit.scene);
   g.lancerLeCombat('duel');
   if (banc.getState().pendingRoundStart) banc.getState().fenetreValider('debutDuRound');
@@ -171,7 +174,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, turn: b.order.indexOf('cogue-duel') } });
     const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
-    const tirs = () => banc.getState().battle!.log.filter((l) => texteDe(l.entree).includes(`touche ${grimm.label}`)).length;
+    const tirs = () => banc.getState().battle!.log.filter((l) => texteRedige(l.entree).includes(`touche ${grimm.label}`)).length;
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');

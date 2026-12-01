@@ -89,7 +89,7 @@ SANS ce préfixe sont la VO, lue par exception seulement : le **CRB**
 (`user-doctrine-lecture-vo-campagne-pour-comprendre`) ; et ce qui manque à la VF, donnée MÉCANIQUE sans prose
 (`user-doctrine-vo-fournit-la-donnee-mecanique-absente-de-la-vf`) ou SYSTÈME, par livre
 (`user-doctrine-vo-autorisee-pour-tout-systeme-manquant`). Livres : **LDB** ·
-**ADE I/II** · **EDO/EDOC** · **PDTP** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
+**ADE I/II** · **EDO/EDOC** · **PDTC/PDTP** · **LRC/LRCC** · **Middenheim** · **AA** · **ZI** · **MDG** · **ACE** · **MSRC** ·
 **NADJ** · **VDM** · **HCVM** · **BNO** (bestiaires fan) · VO d’un système : **ADE3** · **DSLF** · **Lustria**, chacun pour son périmètre (tout livre FR peut fournir une règle, par PASSAGE) —
 chemins et chapitres : `docs/sources-vf.md`. `src/data/*.json`, source APP-OWNED, s'édite au
 Compendium Godot, chaque entrée taguée à sa `source`.
@@ -120,7 +120,7 @@ Régime de push, `package-lock` : `docs/reprise-apres-pause.md`.
 src/engine/   règles WFRP4 PURES + testées (types, tests/DR, combat, ops.ts = GameOp, magic…)
 src/noyau/    orchestration sans hôte (cascade, combatFlow, rollFlow…) ; monde/ (scene.ts = SCHÉMA)
 src/hote/     commun aux hôtes du noyau (projection, sauvegardes, coop, réglages)
-hotes/        affichages : godot/ (pont JSON, CONTRAT.md), texte/ (MCP, sans écran)
+hotes/        affichages : godot/ (pont, CONTRAT.md), texte/ (MCP), pions/ (web)
 projets/      un dossier par projet (jeu ou outil), sa zone de COUCHES
 src/data/     base APP-OWNED (JSON commité, rien à régénérer après un clone) + exceptions manuscrites sourcées
 src/scenes/   scénarios et fixtures du commun

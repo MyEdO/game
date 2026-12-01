@@ -71,6 +71,9 @@ import { WORLD_STEP_OWNER } from './pendings';
 import { cadenceAuto } from '../engine/cadence';
 import { resoluSousOrdres } from './voyageCadence';
 import { dataLabel, testSkillLabel, type StakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { testSkillLabel as testSkillLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { rollTest, clampTarget, cibleDuTest, ligneSansJet, refusSansJet, type CeQueTeste, type EchecSansJet } from '../engine/tests';
 import { type RNG, type DiceSpec } from '../engine/dice';
@@ -146,8 +149,10 @@ export function effectiveTarget(actor: Combatant | undefined, test: RollRequest[
  * Dériver d'abord écraserait l'authoré à chaque fois : un `FlowTest.opposed` nomme TOUJOURS sa
  * Caractéristique (`attacker` est requis).
  */
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): string | undefined {
-  return opp?.attackerLabel ?? (opp?.test ? testSkillLabel(opp.test) : undefined);
+export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }): PlayerText;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined {
+  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test) : undefined;
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un
@@ -167,10 +172,9 @@ export interface RollLabelRef {
  *  `RollLine`). L'écrire aussi dans ce sous-titre serait le double rendu de classe #352.
  *
  *  MINTEUR (c) de `PlayerText` (#1318 V8a₀) — la FABRIQUE DE FORME du seam : elle est déjà l'unique
- *  composeur de ce sous-titre, elle en devient donc l'unique origine typée. Le texte `action` qu'on
- *  lui passe reste `string` pour ce lot : c'est lui que V8a₁ marque à son tour, minteur par minteur. */
-export function composeRollLabel(actor: Combatant | undefined, action: string, test: RollRequest['test']): PlayerText {
-  const detail = testSkillLabel(test);
+ *  composeur de ce sous-titre, elle en devient donc l'unique origine typée. */
+export function composeRollLabel(actor: Combatant | undefined, action: string, test: RollRequest['test'], cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  const detail = testSkillLabelSousCatalogue(test, cat);
   // eslint-disable-next-line murs/marques -- #1318 : minteur de `PlayerText` — composer le libellé de jet est le corps de `composeRollLabel`.
   return `${actor ? `${nomDe(actor)} — ` : ''}${action}${detail ? ` (${detail})` : ''}` as PlayerText;
 }
@@ -238,9 +242,9 @@ export function rollTitle(get: Get, req: RollRequest): string {
  *   - `actorId` : l'acteur désigné, valeur = `testValue` (calculée par `effectiveTarget`, pas ici) ;
  *   - `partyBest` : le meilleur PJ du groupe pour la compétence/carac (`partyAssisted` par défaut —
  *     LDB 12, soutien — `assisted:false` pour `partyBest` nu), valeur DÉJÀ résolue (inclut le soutien). */
-function resolveMonoSide(get: Get, req: RollRequest): { actorId?: string; actor?: Combatant; baseValue?: number; support?: SupportDetail } {
+function resolveMonoSide(state: ReturnType<Get>, req: RollRequest): { actorId?: string; actor?: Combatant; baseValue?: number; support?: SupportDetail } {
   if ('actorId' in req.side) {
-    return { actorId: req.side.actorId, actor: porteurParId(get(), req.side.actorId) };
+    return { actorId: req.side.actorId, actor: porteurParId(state, req.side.actorId) };
   }
   if ('partyBest' in req.side) {
     const { assisted } = req.side.partyBest;
@@ -251,10 +255,10 @@ function resolveMonoSide(get: Get, req: RollRequest): { actorId?: string; actor?
     // `noSupport` (LDB 12 l.197) : Test de résistance déclaré sur le spec → jamais de Soutien, même si
     // `assisted` n'a pas été mis à `false` au call-site.
     if (assisted === false || req.test.noSupport) {
-      const solo = partyBest(get().party, req.test, undefined, req.test.sense);
+      const solo = partyBest(state.party, req.test, undefined, req.test.sense, state.catalogue);
       return solo ? { actorId: solo.actor.id, actor: solo.actor, baseValue: solo.value } : {};
     }
-    const picked = partyAssisted(get().party, req.test);
+    const picked = partyAssisted(state.party, req.test, undefined, undefined, state.catalogue);
     if (!picked) return {};
     // Le DÉTAIL du Soutien remonte avec la valeur : la porte le pose sur l'étape (`buildMonoStep`),
     // la modale l'affiche en ligne de mod — un Soutien fondu sans détail est un bonus invisible.
@@ -583,8 +587,8 @@ export type LigneMontee = { base: number; mods?: ModLine[]; target: number; clam
  *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
  *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
  *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
-export function rollStep(spec: RollLineSpec): LigneMontee {
-  const line = rollLine(spec);
+export function rollStep(spec: RollLineSpec, cat?: Catalogue): LigneMontee {
+  const line = rollLine(spec, cat);
   return {
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
@@ -604,24 +608,27 @@ function refusSansSujet(ou: string): undefined {
  *  prêt pour `startCascade`/`runCascadeImmediate` — calque `openSkillTest` (`combatEffects.ts:308-392`)
  *  réduit au cas générique (pas de candidats/mod social : hors périmètre du seam Ronde 0). */
 function buildMonoStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep | undefined {
+  const state = get();
+  const { catalogue: cat } = state;
+  const { actorId, actor, baseValue, support } = resolveMonoSide(state, req);
+  if ('partyBest' in req.side && !actor) return undefined;
   const teste = designeDuSujet(req.test);
   if (!teste) return refusSansSujet(`mono « ${kind} »`);
-  const { actorId, actor, baseValue, support } = resolveMonoSide(get, req);
   // Ligne montée par le MONTEUR CANONIQUE : la cible reste dérivée de la valeur FONDUE (`testValue`
   // pour un acteur désigné, la valeur SOUTENUE de `partyAssisted` sinon).
   const line = rollLine(baseValue != null
     ? { actor, test: req.test, difficulty: req.difficulty, valeur: baseValue, soutien: support }
-    : { actor, test: req.test, difficulty: req.difficulty });
+    : { actor, test: req.test, difficulty: req.difficulty }, cat);
   return {
     id: kind,
     kind,
     actorId,
-    label: composeRollLabel(actor, req.actionLabel, req.test),
+    label: composeRollLabel(actor, req.actionLabel, req.test, cat),
     // Difficulté en donnée de LIGNE (#1072) : la modale la rend en texte + valeur sur la rangée ; sa
     // valeur est déjà comprise dans `target` (`rollLine`).
     difficulty: req.difficulty,
     // Compétence DÉRIVÉE du catalogue (`testSkillLabel`) — jamais `req.actionLabel` sauf repli.
-    rollLabel: testSkillLabel(req.test) ?? req.actionLabel,
+    rollLabel: testSkillLabelSousCatalogue(req.test, cat) ?? req.actionLabel,
     teste,
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),
@@ -671,10 +678,6 @@ function buildBatchStep(get: Get, req: RollRequest, kind: GenreDEtape, meta?: Ca
  * interrompu, aucun candidat) — l'appelant qui ENCHAÎNE lit CE retour, jamais le slot.
  */
 export function openRoll(get: Get, set: Set, req: RollRequest, kind: GenreDEtape, meta?: CascadeStepMeta): CascadeStep[] | undefined {
-  // Côté `partyBest` sans candidat (aucun PJ éligible à la compétence/carac visée) : rien à ouvrir —
-  // même garde que l'ancien `if (best)` des call-sites (mandat coordinateur : la porte résout, donc
-  // c'est ICI que le silence se décide, plus au call-site).
-  if ('partyBest' in req.side && !resolveMonoSide(get, req).actor) return undefined;
   // BANDE ou MONO : le NOMBRE de porteurs déclarés, jamais une classe (#1479) — le mono EST la bande à
   // N=1, et une requête qui déclare ses contributeurs monte ses rangées.
   const step = 'participants' in req.side ? buildBatchStep(get, req, kind, meta) : buildMonoStep(get, req, kind, meta);
@@ -814,19 +817,19 @@ interface BandPorteurBase {
 
 /** Monte la rangée d'un porteur — ligne par le monteur canonique (`rollStep`), Compétence dérivée du
  *  catalogue. `interactive` est posé par `surfaceRow`, jamais ici. */
-function bandRow(p: BandPorteur, difficulty: Difficulty): BatchParticipant | undefined {
+function bandRow(p: BandPorteur, difficulty: Difficulty, cat: Catalogue): BatchParticipant | undefined {
   const diff = p.difficulty ?? difficulty;
   const test = p.ligne?.test;
   const teste = designeDuSujet(test);
   const id = p.monde ? WORLD_STEP_OWNER : p.actor.id;
   if (!teste) return refusSansSujet(`rangée « ${id} »`);
-  const label = p.label ?? testSkillLabel(test ?? {});
+  const label = p.label ?? testSkillLabelSousCatalogue(test ?? {}, cat);
   return {
     id,
     result: null,
     interactive: true,
     difficulty: diff,
-    ...rollStep({ ...(p.ligne ?? {}), actor: p.actor, difficulty: diff }),
+    ...rollStep({ ...(p.ligne ?? {}), actor: p.actor, difficulty: diff }, cat),
     ...(label ? { label } : {}),
     ...(p.menace ? { menace: p.menace } : {}),
     teste,
@@ -881,8 +884,9 @@ function rowSurfacee(get: Get, r: Omit<BatchParticipant, 'interactive'>, cle: st
  * Zéro rangée : `undefined` — rien n'est mis en jeu.
  */
 export function buildBand(get: Get, spec: BandRowsSpec): BuiltCascadeStep | undefined {
+  const { catalogue: cat } = get();
   const rows = spec.porteurs
-    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty); return row ? [surfaceRow(get, row.id, row)] : []; })
+    ? spec.porteurs.flatMap((p) => { const row = bandRow(p, spec.difficulty, cat); return row ? [surfaceRow(get, row.id, row)] : []; })
     : (spec.rows ?? []).flatMap((r) => rowSurfacee(get, r, spec.id) ?? []);
   return bandStep(spec, rows);
 }
@@ -1146,12 +1150,12 @@ type LigneMonde = Omit<Extract<BandLigne, { valeur: number }>, 'valeurEtrangere'
  * muette (DEV : throw ; PROD : journalisée, la fenêtre s'ouvre sans phrase plutôt que de perdre le
  * jet — la dégradation est visible, jamais silencieuse).
  */
-export function monoStep(spec: MonoSpec): BuiltCascadeStep | undefined {
+export function monoStep(spec: MonoSpec, cat: Catalogue = catalogueDuProcessus()): BuiltCascadeStep | undefined {
   const actor = spec.monde ? undefined : spec.actor;
   const teste = spec.teste ?? designeDuSujet(spec.ligne?.test);
   if (!teste) return refusSansSujet(`mono « ${spec.id} » (${spec.kind})`);
   const parts = spec.montee
-    ?? rollStep({ ...(spec.ligne ?? {}), actor, difficulty: spec.difficulty } as RollLineSpec);
+    ?? rollStep({ ...(spec.ligne ?? {}), actor, difficulty: spec.difficulty } as RollLineSpec, cat);
   if (!Number.isFinite(parts.target)) {
     refusePorte(`mono « ${spec.id} » (${spec.kind}) : cible non calculable pour « ${actor?.label ?? WORLD_STEP_OWNER} » `
       + '— l\'étape serait un pur affichage, validé sans qu\'aucun dé ne tombe. Aucun jet ouvert.');
@@ -1168,7 +1172,7 @@ export function monoStep(spec: MonoSpec): BuiltCascadeStep | undefined {
     ...(spec.icon ? { icon: spec.icon } : {}),
     ...(actor ? { actorId: actor.id } : { worldOwner: true }),
     difficulty: spec.difficulty,
-    rollLabel: spec.rollLabel ?? testSkillLabel(spec.ligne?.test ?? {}) ?? spec.label,
+    rollLabel: spec.rollLabel ?? testSkillLabelSousCatalogue(spec.ligne?.test ?? {}, cat) ?? spec.label,
     teste,
     ...parts,
     result: parts.result ?? null,

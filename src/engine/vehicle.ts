@@ -25,9 +25,10 @@ import { rollVehicleProblem, type TravelTableEntry } from './travelTables';
 import { rollTest, isImpressiveFailure, isAstoundingFailure, type JetDeTest, type TestResult } from './tests';
 import { COND } from './conditions';
 import type { MilieuDeNavigation } from './shipBuild';
+import type { TestDesigne } from './skills';
 
 export type CombatantAvecMilieuNaval = Combatant & {
-  /** MSRC 07 l.48–58, l.72–94 ; MDG 13 l.571–582, l.656–664. */
+  /** MSRC 07 l.48-58, l.72-94 ; MDG 13 l.571-582, l.656-664. */
   milieuNaval?: MilieuDeNavigation;
 };
 
@@ -146,7 +147,11 @@ export function ligneAllureForcee(kmDejaCourus = 0): ModLine | null {
 }
 
 /** Le jet de Résistance d'une bête de trait, sans fiche de combattant. EDOC 07 l.229 */
-const RESISTANCE_DE_LA_BETE: JetDeTest = { porteur: null, teste: { skill: { id: 'resistance' } } };
+export const RESISTANCE_DE_LA_BETE: TestDesigne = { skill: { id: 'resistance' } };
+const JET_DE_LA_BETE: JetDeTest = { porteur: null, teste: RESISTANCE_DE_LA_BETE };
+
+/** EDOC 07 l.229 */
+export const DIFFICULTE_DE_LA_BETE: Difficulty = 'intermediaire';
 
 /**
  * Le Test de Résistance d'UNE bête de l'attelage, une fois le conducteur en échec — EDOC 07 l.229 :
@@ -160,7 +165,7 @@ const RESISTANCE_DE_LA_BETE: JetDeTest = { porteur: null, teste: { skill: { id: 
  * sont RENDUS, l'appelant les applique).
  */
 export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG): ForcedPaceAnimalOutcome {
-  const resistance = rollTest(RESISTANCE_DE_LA_BETE, a.valeurResistance, 'intermediaire', rng);
+  const resistance = rollTest(JET_DE_LA_BETE, a.valeurResistance, DIFFICULTE_DE_LA_BETE, rng);
   const etats: string[] = [];
   if (!resistance.success) etats.push(COND.extenue);
   if (isImpressiveFailure(resistance.success, resistance.sl)) etats.push(COND.extenue);
@@ -169,6 +174,9 @@ export function forcedPaceBeastCheck(a: ForcedPaceAnimal, rng: RNG): ForcedPaceA
     : 0;
   return { resistance, etats, blessures };
 }
+
+/** La Difficulté du Test de Conduite d'attelage d'un kilomètre au pas de course. EDOC 07 l.229 */
+export const DIFFICULTE_DE_L_ALLURE_FORCEE: Difficulty = 'intermediaire';
 
 /**
  * Le kilomètre suivant au pas de course — EDOC 07 l.229 : « Le conducteur doit effectuer un Test de
@@ -188,7 +196,7 @@ export function forcedPaceCheck(p: {
 }): ForcedPaceResult {
   const rng = p.rng;
   const ligne = ligneAllureForcee(p.kmDejaCourus);
-  const conduite = rollTest(p.jetConduite, p.valeurConduite, 'intermediaire', rng, ligne?.value ?? 0);
+  const conduite = rollTest(p.jetConduite, p.valeurConduite, DIFFICULTE_DE_L_ALLURE_FORCEE, rng, ligne?.value ?? 0);
   if (conduite.success) return { conduite, ligne, retourAuPas: false, animaux: [] };
   return { conduite, ligne, retourAuPas: true, animaux: p.animaux.map((a) => forcedPaceBeastCheck(a, rng)) };
 }

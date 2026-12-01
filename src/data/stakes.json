@@ -2186,7 +2186,75 @@
     "cascade": "combat",
     "template": "Avant de choisir vos Activités, lancez d'abord 1d100 sur le tableau des Événements ci-après. Certains Événements n'affecteront que vous, alors que d'autres concerneront le groupe tout entier.",
     "form": "verbatim",
-    "entryCategory": "interludeEvents",
+    "rule": {
+      "id": "evenements-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 192,
+      "note": "LDB 22 l.5"
+    }
+  },
+  {
+    "id": "interlude-evenement-regional",
+    "type": "stakes",
+    "label": "Événement régional",
+    "cascade": "combat",
+    "template": "L'événement de la région pour cette période, tiré une fois pour tous les héros qui y passent l'intermède, avant leurs événements de personnage.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-regionaux-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "CRB 046 l.5"
+    }
+  },
+  {
+    "id": "tirer-une-destinee-5e",
+    "type": "stakes",
+    "label": "Tirer une Destinée",
+    "cascade": "combat",
+    "template": "La prédiction tirée remplace celle qui est en vigueur.",
+    "form": "descripteur",
+    "rule": {
+      "id": "destinee-5e",
+      "type": "talent"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 118,
+      "note": "CRB 021 l.203 ; CRB 047 l.53"
+    }
+  },
+  {
+    "id": "interlude-evenement-de-personnage",
+    "type": "stakes",
+    "label": "Événement de personnage",
+    "cascade": "combat",
+    "template": "Ce qui vous est arrivé pendant la période : certains événements touchent vos Activités, d'autres pèsent sur la prochaine aventure.",
+    "form": "descripteur",
+    "rule": {
+      "id": "evenements-de-personnage-d-intermede",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CRB 047 l.5"
+    }
+  },
+  {
+    "id": "interlude-rangee-test",
+    "type": "stakes",
+    "label": "Test d'un événement de la période",
+    "cascade": "combat",
+    "template": "Le Test que l'événement tiré exige : sa fiche dit ce que valent la réussite et l'échec.",
+    "form": "descripteur",
+    "entryCategory": "effectTableRows",
     "source": {
       "book": "livre-de-base",
       "page": 192,
@@ -2507,6 +2575,40 @@
       "book": "mer-des-griffes",
       "page": 136,
       "note": "MDG 15 l.366-372"
+    }
+  },
+  {
+    "id": "charges-du-pouvoir",
+    "type": "stakes",
+    "label": "Burdens of Power",
+    "cascade": "combat",
+    "template": "Réussite : rien de perdu, rien de gagné. Échec : un Standing perdu pour de bon dans ton Échelon ; à 0, ta carrière redescend d'un Niveau.",
+    "form": "descripteur",
+    "rule": {
+      "id": "charges-du-pouvoir",
+      "type": "regle"
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.19-21"
+    }
+  },
+  {
+    "id": "site-decouverte",
+    "type": "stakes",
+    "label": "Ce qu’est devenu le site",
+    "cascade": "flux",
+    "template": "Le dé du site, plus son modificateur, désigne la rangée : ce qu’est devenu le site et les fouilles qu’il offre.",
+    "form": "descripteur",
+    "rule": {
+      "id": "type-de-cite-temple-decouverte",
+      "type": "regle"
+    },
+    "source": {
+      "book": "lustria",
+      "page": 207,
+      "note": "Lustria 84 l.11"
     }
   }
 ]

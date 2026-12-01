@@ -45,6 +45,8 @@ import { t } from '../i18n';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { makeRNG } from '../engine/dice';
+import { applyOps } from '../engine/ops';
+import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -53,7 +55,10 @@ import { nomDe } from '../engine/nom';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
-import { texteDe } from '../engine/journal.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
+
+/** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
 beforeEach(() => {
@@ -185,7 +190,7 @@ describe('Boucle de jeu (store)', () => {
       // emplacement blindé du héros) pour un test déterministe — la Déviation (LDB 63 l.30-32) sacrifie 1 PA
       // « à la localisation » du Critique, donc à corps. Sans pin, le re-tirage tomberait sur un emplacement nu.
       critLocation: 'corps',
-      critical: true, advantageTo: null, defenderDefeated: false, log: 'Coup Critique (corps)',
+      critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     const suspended = applyAttackResult(banc.getState, banc.setState, enemy, hero, weapon, res);
     return { enemy, hero, weapon, res, suspended };
@@ -267,14 +272,14 @@ describe('Boucle de jeu (store)', () => {
   }
 
   it('Attaque (jet = étape 0) : une touche simple clôt la séquence (jet seul → resume)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'Touché' });
+    mkAttackSeq({ hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
     banc.getState().jetValider('attaque');
     expect(banc.getState().pendingAttack).toBeNull();
     expect(banc.getState().pendingCascade).toBeNull(); // aucune conséquence empilée → séquence finalisée
   });
 
   it('Attaque (jet = étape 0) : un Coup Critique s’empile DANS la même séquence (pas de 2ᵉ fenêtre)', () => {
-    mkAttackSeq({ hit: true, attackerRoll: 24, netSL: 4, location: 'corps', critLocation: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'Coup Critique' });
+    mkAttackSeq({ hit: true, attackerRoll: 24, netSL: 4, location: 'corps', critLocation: 'corps', damage: 9, woundsLost: 4, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST });
     banc.getState().jetValider('attaque');
     const seq = banc.getState().pendingCascade;
     expect(seq?.purpose).toBe('combat');
@@ -445,9 +450,9 @@ describe('Boucle de jeu (store)', () => {
     // Résultat d'un Test opposé où la DÉFENSE du héros est ratée sur un double (33).
     const result = {
       hit: false, attackerRoll: 50, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false,
-      attackerDetail: { label: 'CC', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
-      defenderDetail: { label: 'Parade', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
-      log: 'x',
+      attackerDetail: { label: 'CC', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 50, success: false, sl: -1 },
+      defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 33, success: false, sl: 0 },
+      issue: TOUCHE_DE_TEST,
      
     } as any;
     banc.setState({
@@ -492,7 +497,7 @@ describe('Boucle de jeu (store)', () => {
     const e = b.combatants.find((c) => c.kind === 'ennemi')!;
     const result = {
       hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
-      critical: true, advantageTo: null, defenderDefeated: false, log: 'Coup Critique (corps)',
+      critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     } as any; // critLocation figée sur la zone armée (LDB 18 l.55, #80) → la Déviation #43.2 y est offerte
     banc.setState({
       battle: { ...b },
@@ -602,7 +607,7 @@ describe('Boucle de jeu (store)', () => {
     // L'action est consommée, l'incantation journalisée, et la modale fermée.
     expect(st.battle!.acted).toBe(true);
     expect(st.battle!.action).toBeNull();
-    expect(st.battle!.log.some((l) => texteDe(l.entree).includes('Fléchette'))).toBe(true);
+    expect(st.battle!.log.some((l) => texteRedige(l.entree).includes('Fléchette'))).toBe(true);
     expect(st.pendingCast).toBeNull();
   });
 
@@ -623,7 +628,7 @@ describe('Boucle de jeu (store)', () => {
     banc.getState().jetValider('incantation'); // « Appliquer »
     st = banc.getState();
     const after = st.battle!.combatants.find((c) => c.id === heroC.id)!;
-    const failed = st.battle!.log.some((l) => texteDe(l.entree).includes('échoue'));
+    const failed = st.battle!.log.some((l) => texteRedige(l.entree).includes('échoue'));
     if (!failed) {
       expect(after.activeEffects?.some((e) => e.characteristic === 'capacite-de-combat' && e.bonus === 10)).toBe(true);
     }
@@ -1744,7 +1749,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   it('le journal NOMME le geste joué (et non « Vous fouillez » pour toute action)', () => {
     poser([{ id: 'ouvrir', label: 'Ouvrir', flow: don(1) }]);
     banc.getState().jouerAction('coffre', 'ouvrir');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join(' ')).toContain('Coffre : Ouvrir…');
+    expect(banc.getState().journal.map((e) => texteRedige(e)).join(' ')).toContain('Coffre : Ouvrir…');
   });
 
   /**
@@ -1761,7 +1766,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
     banc.setState({ scene: { ...scene, entities: scene.entities.map((e) => (e.id === 'coffre' ? { ...e, z: 1 } : e)) }, journal: [] });
     banc.getState().jouerAction('coffre', 'fouiller');
     expect(or(), 'aucun butin : le geste n’a pas été joué').toBe(0);
-    expect(banc.getState().journal.map((e) => texteDe(e)), 'le refus est dit, et lui seul').toEqual([t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
+    expect(banc.getState().journal.map((e) => texteRedige(e)), 'le refus est dit, et lui seul').toEqual([t('jouerAction.refus.horsDePortee', { action: 'Fouiller' })]);
     expect(banc.getState().flags[cleActionJouee('coffre', 'fouiller')], 'ni drapeau d’épuisement').toBeUndefined();
 
     // TÉMOIN — le MÊME ordre, le décor ramené de plain-pied : rien d'autre n'a changé.
@@ -1920,7 +1925,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
     expect([line.effect.detectTriedBy, line.effect.identified]).toEqual([['a'], false]);
     banc.getState().evaluerLObjet(uid, 'detection');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
+    expect(banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0]).toBe(t('mf.detectionDejaTentee', { label: line.label }));
   });
 
   it('Détection d’artefact (LDB 10 l.336) : un second détecteur tente le même artefact ; DR≥1 → identifié', () => {
@@ -2144,6 +2149,39 @@ describe('Chance : relance 1×/Test et seulement sur jet propre raté (LDB 12 l.
     banc.getState().jetAjouterUnDR('test');
     expect(banc.getState().pendingTest!.sl).toBe(-4); // le DR monte
     expect(banc.getState().pendingTest!.success).toBe(false); // l'échec du dé tient
+  });
+});
+
+describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 047 l.77)', () => {
+  beforeEach(() => reset());
+
+  /** Un héros à 2 points de Chance, la Chance interdite aux Tests de Sociabilité par l'op de la rangée, devant son Test
+   *  `sujet` raté à 95 contre 50. */
+  function rate(sujet: TestDesigne): Combatant {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
+    hero.fortune = 2;
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    banc.setState({
+      party: [hero],
+      pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',
+        requireSL: 0, target: 50, roll: 95, success: false, sl: -5, rerolled: false, onSuccess: EMPTY_FLOW, onFailure: EMPTY_FLOW },
+    });
+    return hero;
+  }
+
+  it('Test de Compétence de Sociabilité : ni relance ni +1 DR, aucun point dépensé', () => {
+    rate({ skill: { id: 'charme' } });
+    banc.getState().jetRelancer('test');
+    banc.getState().jetAjouterUnDR('test');
+    expect(banc.getState().party[0].fortune).toBe(2);
+    expect(banc.getState().pendingTest).toMatchObject({ roll: 95, sl: -5, rerolled: false });
+  });
+
+  it('Test d’une autre Caractéristique : la Chance reste ouverte', () => {
+    rate(TESTE_DE_TEST);
+    banc.getState().jetRelancer('test');
+    expect(banc.getState().party[0].fortune).toBe(1);
+    expect(banc.getState().pendingTest!.rerolled).toBe(true);
   });
 });
 
@@ -2429,7 +2467,7 @@ describe('Chance — 3e usage : pré-emption d’initiative en début de Round (
     const e1 = st.battle!.combatants.find((c) => c.id === E.id)!;
     expect(e1.loseNextAction).toBe(true);      // a tiré → tour normal épuisé (Action + Mouvement)
     expect(e1.loseNextMovement).toBe(true);
-    expect(st.battle!.log.some((l) => /Tir rapide/.test(texteDe(l.entree)))).toBe(true); // interruption journalisée
+    expect(st.battle!.log.some((l) => /Tir rapide/.test(texteRedige(l.entree)))).toBe(true); // interruption journalisée
   });
 });
 
@@ -3512,7 +3550,7 @@ describe('Marchand — ouvrirLeMarchand / achat et vente au panier (#2)', () => 
     banc.getState().ouvrirLeMarchand('pnj');
     banc.getState().evaluerLObjet('m');
     expect(banc.getState().pendingAppraise).toBeNull();
-    expect(banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
+    expect(banc.getState().journal.map((e) => texteRedige(e)).slice(-1)[0]).toBe('Personne dans le groupe ne peut tenter le Test d’Évaluation.');
   });
 
   it('jetValider@evaluation : succès → identified=true (révèle l’objet) (#2e)', () => {

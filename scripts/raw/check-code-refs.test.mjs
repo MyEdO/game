@@ -11,7 +11,7 @@ import { join } from 'node:path'
 import { scanDeadCodeRefs, scanEmptyLineCodeRefs, regenerations, sitesDeCode } from './check-code-refs.mjs'
 import { ecartDeRegeneration, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 
-// LDB 06 (Source/…/06 - Classes.md) fait 6 lignes (split('\n').length) — chapitre réel, court, stable :
+// LDB 07 (Source/…/07 - Carrieres.md) fait moins de 999 lignes — chapitre réel, court, stable :
 // sert d'ancrage pour planter une réf hors borne sans toucher au vrai src/.
 function withTempSrcDir(name, content, fn) {
   const dir = mkdtempSync(join(tmpdir(), 'check-code-refs-'))
@@ -20,7 +20,7 @@ function withTempSrcDir(name, content, fn) {
 }
 
 test('réf morte de code (ligne hors borne du chapitre résolu) → détectée', () => {
-  withTempSrcDir('x.ts', '// règle LDB 6 l.999 hors borne\n', (dir) => {
+  withTempSrcDir('x.ts', '// règle LDB 7 l.999 hors borne\n', (dir) => {
     const dead = scanDeadCodeRefs(dir)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].kind, 'out-of-bounds')
@@ -30,7 +30,7 @@ test('réf morte de code (ligne hors borne du chapitre résolu) → détectée',
 })
 
 test('réf valide (ligne dans les bornes du chapitre résolu) → silence', () => {
-  withTempSrcDir('x.ts', '// règle LDB 6 l.2 dans les bornes\n', (dir) => {
+  withTempSrcDir('x.ts', '// règle LDB 7 l.2 dans les bornes\n', (dir) => {
     assert.equal(scanDeadCodeRefs(dir).length, 0)
   })
 })
@@ -44,7 +44,7 @@ test('chapitre INTROUVABLE → détecté (kind chapter-not-found) — la garde d
 })
 
 test('plage l.X-Y : la borne HAUTE est vérifiée', () => {
-  withTempSrcDir('x.ts', '// plage LDB 6 l.1-999 qui déborde\n', (dir) => {
+  withTempSrcDir('x.ts', '// plage LDB 7 l.1-999 qui déborde\n', (dir) => {
     const dead = scanDeadCodeRefs(dir)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].hi, 999)
@@ -69,7 +69,7 @@ test('réf « autre livre » en PLAGE (MSRC 13 l.5-9999) : la borne HAUTE de la 
 })
 
 test('.json scanné comme .ts/.tsx', () => {
-  withTempSrcDir('data.json', '{ "note": "LDB 6 l.999" }\n', (dir) => {
+  withTempSrcDir('data.json', '{ "note": "LDB 7 l.999" }\n', (dir) => {
     assert.equal(scanDeadCodeRefs(dir).length, 1)
   })
 })
@@ -81,9 +81,9 @@ test('non-régression : les VRAIS citants n’ont aucune réf morte ni aucune r�
   assert.deepEqual(vides.map((v) => `${v.fichier}:${v.row} — ${v.ref}`), [], 'réf(s) de code sur ligne VIDE')
 })
 
-// LDB 06 l.1 porte `*Pages PDF 48*`, LDB 06 l.2 est BLANCHE — ancrage réel du contrôle « ligne non vide ».
+// LDB 07 l.1 porte `*Pages PDF 48-51*`, LDB 07 l.2 est BLANCHE — ancrage réel du contrôle « ligne non vide ».
 test('réf dans les bornes mais sur une ligne VIDE → détectée', () => {
-  withTempSrcDir('x.ts', '// règle LDB 6 l.2 tombe sur du blanc\n', (dir) => {
+  withTempSrcDir('x.ts', '// règle LDB 7 l.2 tombe sur du blanc\n', (dir) => {
     const vides = scanEmptyLineCodeRefs(dir)
     assert.equal(vides.length, 1)
     assert.equal(vides[0].lo, 2)
@@ -93,22 +93,30 @@ test('réf dans les bornes mais sur une ligne VIDE → détectée', () => {
 })
 
 test('réf sur une ligne NON vide → silence du contrôle « ligne non vide »', () => {
-  withTempSrcDir('x.ts', '// règle LDB 6 l.1 porte du texte\n', (dir) => {
+  withTempSrcDir('x.ts', '// règle LDB 7 l.1 porte du texte\n', (dir) => {
     assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
   })
 })
 
 test('réf HORS BORNE : affaire du contrôle de bornes, jamais comptée deux fois par « ligne vide »', () => {
-  withTempSrcDir('x.ts', '// règle LDB 6 l.999 hors borne\n', (dir) => {
+  withTempSrcDir('x.ts', '// règle LDB 7 l.999 hors borne\n', (dir) => {
     assert.equal(scanDeadCodeRefs(dir).length, 1)
     assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
   })
 })
 
 test('plage l.X-Y : vide seulement si TOUTE la plage est blanche', () => {
-  withTempSrcDir('a.ts', '// plage LDB 6 l.1-2 dont une ligne porte du texte\n', (dir) => {
+  withTempSrcDir('a.ts', '// plage LDB 7 l.1-2 dont une ligne porte du texte\n', (dir) => {
     assert.equal(scanEmptyLineCodeRefs(dir).length, 0)
   })
+})
+
+test('liste l.X+Y ou l.X/Y : chaque ANCRE se juge seule, la boîte englobante ne couvre pas l’ancre blanche', () => {
+  for (const sep of ['+', '/']) {
+    withTempSrcDir('a.ts', `// liste LDB 7 l.1${sep}2 dont l'ancre 2 est blanche\n`, (dir) => {
+      assert.deepEqual(scanEmptyLineCodeRefs(dir).map((v) => [v.ref, v.lo, v.hi]), [['LDB 7 l.2', 2, 2]])
+    })
+  }
 })
 
 test('sitesDeCode : le site d’une réf du code est son fichier et sa réf, rien d’autre de la mesure', () => {

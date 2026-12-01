@@ -16,6 +16,7 @@ import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { reecrireLesOps, walkFlow } from '../../engine/flowCore';
 import { PORT_EVENTS } from '../../engine/seaVoyage';
+import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import type { StakeRef } from '../../data';
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import { etatInitialDuJeu, initialNet, type CampaignVessel, type EtatDeJeu } from '../etat';
@@ -30,6 +31,7 @@ import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { z } from 'zod';
 import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
@@ -61,6 +63,7 @@ const HORS_SAVE = {
   cadenceHote: 'cadence de table reçue dans la session coop',
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  successionDuPatron: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -72,7 +75,7 @@ export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
  *  JSON, et l'état de son tirage (`battleRng`). */
 export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<Record<string, RuleValue>> = {}): SaveGame {
   const data: Record<string, unknown> = {};
-  for (const k of Object.keys(etatInitialDuJeu()) as (keyof EtatDeJeu)[]) {
+  for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
     const v = etat[k];
     data[k] = v === undefined ? null : v;
@@ -119,6 +122,76 @@ export function unpackHouseRules(data: Record<string, unknown>): { game: Record<
   return { game, rules: rules as Record<string, RuleValue> | undefined };
 }
 
+const participantsDeCampagneSchema = z.array(z.strictObject({ id: z.int().positive(), nom: z.string().refine((nom) => nom.trim().length > 0) }))
+  .refine((participants) => participants.every(({ id }, index) => id === index + 1));
+
+const idParticipantDeSuccession = z.int().nonnegative();
+const idHerosDeSuccession = z.string().min(1);
+const prophetieDeSuccessionSchema = z.union([
+  z.strictObject({ nature: z.enum(['proposee', 'convenue']), texte: z.string().min(1) }),
+  z.strictObject({ nature: z.literal('table'), rangee: z.string().min(1) }),
+]);
+const herosRetireSchema = z.union([
+  z.strictObject({ decede: z.literal(true) }),
+  z.strictObject({ destinee: prophetieDeSuccessionSchema.optional(), fate: z.int().nonnegative().optional() })
+    .refine(({ destinee, fate }) => destinee !== undefined || fate !== undefined),
+]);
+const successionDeDestineeSchema = z.strictObject({
+  titulaireParHeros: z.record(idHerosDeSuccession, idParticipantDeSuccession),
+  droits: z.array(z.strictObject({
+    defuntId: idHerosDeSuccession,
+    participantId: idParticipantDeSuccession,
+    successeurId: idHerosDeSuccession.optional(),
+  })),
+  retires: z.record(idHerosDeSuccession, herosRetireSchema).optional(),
+});
+
+function successionDeDestineeValide(valeur: unknown, nombreParticipants: number): boolean {
+  const lue = successionDeDestineeSchema.safeParse(valeur);
+  if (!lue.success) return false;
+  const { titulaireParHeros, droits, retires } = lue.data;
+  const titulaires = new Map(Object.entries(titulaireParHeros));
+  if ([...titulaires.values()].some((participant) => participant > nombreParticipants)) return false;
+  const successeurs = new Set(droits.map(({ successeurId }) => successeurId));
+  return new Set(droits.map(({ defuntId }) => defuntId)).size === droits.length
+    && droits.every(({ defuntId, participantId, successeurId }) =>
+      titulaires.get(defuntId) === participantId
+      && (successeurId === undefined || (successeurId !== defuntId && titulaires.get(successeurId) === participantId)))
+    && Object.entries(retires ?? {}).every(([id, retire]) => !('fate' in retire) || successeurs.has(id));
+}
+
+const causeDuDecesSchema = z.discriminatedUnion('genre', [
+  z.strictObject({ genre: z.literal('coup'), assaillantId: idHerosDeSuccession.optional() }),
+  z.strictObject({ genre: z.literal('agonie') }),
+  z.strictObject({ genre: z.literal('hemorragie') }),
+  z.strictObject({ genre: z.literal('maladie'), maladieId: z.string().min(1) }),
+  z.strictObject({
+    genre: z.literal('effet'),
+    source: z.strictObject({ kind: z.enum(Object.keys(CATEGORY_BY_SOURCE_KIND)), id: z.string().min(1) }).optional(),
+  }),
+  z.strictObject({ genre: z.literal('noyade') }),
+]);
+
+const dossiersDeDestineeSchema = z.record(idHerosDeSuccession, z.strictObject({
+  nom: z.string().min(1),
+  prophetie: prophetieDeSuccessionSchema.refine((p) => p.nature !== 'proposee'),
+  cause: causeDuDecesSchema,
+  allies: z.array(idHerosDeSuccession),
+  participantId: idParticipantDeSuccession.optional(),
+  issue: z.enum(['attente', 'conforme', 'ecartee']),
+}));
+
+function dossiersDeDestineeValides(data: DonneesDeSave): boolean {
+  const lus = dossiersDeDestineeSchema.safeParse(data.dossiersDeDestinee);
+  if (!lus.success) return false;
+  const dossiers = Object.entries(lus.data);
+  const titulaires = new Map(Object.entries(data.successionDeDestinee.titulaireParHeros));
+  return dossiers.length === Object.keys(data.dossiersDeDestinee).length
+    && dossiers.every(([defunt, d]) => !d.allies.includes(defunt) && new Set(d.allies).size === d.allies.length
+      && (d.participantId === undefined
+        || (d.participantId <= data.participantsDeCampagne.length && titulaires.get(defunt) === d.participantId)));
+}
+
 /** Validation de l'enveloppe de sauvegarde à la lecture. */
 function isValidSave(s: unknown): s is SaveGame {
   if (!s || typeof s !== 'object') return false;
@@ -126,6 +199,9 @@ function isValidSave(s: unknown): s is SaveGame {
   return version === FORMAT_SAVE
     && typeof savedAt === 'string'
     && !!data && typeof data === 'object'
+    && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
+    && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)
+    && dossiersDeDestineeValides(data)
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 
@@ -159,13 +235,28 @@ const lieuDuMembreSchema = z.strictObject({
   depuis: z.number(),
 });
 
+const sejourDeLaReserveSchema = lieuDuMembreSchema.extend({ jusqua: z.number() })
+  .refine(({ depuis, jusqua }) => depuis < jusqua);
+
+const lieuxDuMembreSchema = z.object({
+  lieu: lieuDuMembreSchema.nullable(),
+  sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
+}).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
+  (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
+
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), le lieu d'un membre de réserve par la sienne (`lieuDuMembreSchema`), ou une entité qu'une
+ *  (`parseSceneDeProjet`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), ou une entité qu'une
  *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
-  const scenes = [...(data.scene ? [data.scene] : []), ...(data.campaignDoc?.scenes ?? [])];
-  const lieux = (data.compagnies ?? []).flatMap((c) => c.reserve.flatMap((m) => (m.lieu ? [m.lieu] : [])));
-  if (!lieux.every((l) => parserSousCatalogue(lieuDuMembreSchema, l, cat).success)) return true;
+  const paquet = data.campaignDoc;
+  const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
+  if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
+  const membres = (data.compagnies ?? []).flatMap((c) => c.reserve);
+  for (const membre of membres) {
+    const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
+    if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
+      || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)) return true;
+  }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;
   try {
@@ -183,16 +274,18 @@ export function exporterLaSauvegarde(save: SaveGame): string {
 }
 
 /** La save prête à charger : ses surcharges de règles, les États et Traits psychologiques portés par son groupe, par
- *  les réserves de ses compagnies (MyEdO/game#5251) et par les fiches gardées des PNJ de scène (#2333), élagués de ce
- *  que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à nommer au joueur. */
+ *  les réserves de ses compagnies (MyEdO/game#5251), par les fiches gardées des PNJ de scène (#2333) et par les PNJ
+ *  hébergés (#5350), élagués de ce que le registre courant ne connaît plus (`elaguerLePersiste`), et les ids retirés, à
+ *  nommer au joueur. */
 function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElagage } {
   const party = Array.isArray(save.data.party) ? save.data.party : undefined;
   const compagnies = Array.isArray(save.data.compagnies) ? save.data.compagnies : undefined;
   const reserves = (compagnies ?? []).map((c) => c.reserve.map((m) => m.heros));
   const fichesDesPnj = Array.isArray(save.data.fichesDesPnj) ? save.data.fichesDesPnj : [];
+  const pnjsHeberges = Array.isArray(save.data.pnjsHeberges) ? save.data.pnjsHeberges : [];
   const { regles, porteurs, retraits } = elaguerLePersiste({
     regles: save.rules ?? {},
-    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche)],
+    porteurs: [...(party ?? []), ...reserves.flat(), ...fichesDesPnj.map((g) => g.fiche), ...pnjsHeberges.map((h) => h.fiche)],
   });
   const restants = porteurs.slice((party ?? []).length);
   const elaguees = compagnies?.map((c) => {
@@ -200,6 +293,7 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
     return { ...c, reserve: c.reserve.map((m, i) => ({ ...m, heros: heros[i] })) };
   });
   const fichesElaguees = fichesDesPnj.map((g, i) => ({ ...g, fiche: restants[i] }));
+  const hebergesElagues = pnjsHeberges.map((h, i) => ({ ...h, fiche: restants[fichesDesPnj.length + i] }));
   return {
     save: {
       ...save,
@@ -209,6 +303,7 @@ function elaguerSave(save: SaveGame): { save: SaveGame; retraits: RetraitsDElaga
         ...(party ? { party: porteurs.slice(0, party.length) } : {}),
         ...(elaguees ? { compagnies: elaguees } : {}),
         fichesDesPnj: fichesElaguees,
+        pnjsHeberges: hebergesElagues,
       },
     },
     retraits,
@@ -238,13 +333,13 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
   const scene = data.scene?.seatAssignments
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length) }
     : data.scene;
-  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel) : null;
+  const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
   const reprise = data.vessel && vessel && vessel !== data.vessel ? reprendreUnRetourDEquipageAncien(data, data.vessel, vessel, cat) : {};
   const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
     ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew) }
     : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
-    ...etatInitialDuJeu(),
+    ...etatInitialDuJeu(save.gameTime),
     ...data,
     ...reprise,
     ...(scene ? { scene } : {}),
@@ -298,21 +393,19 @@ function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVe
 export const estUnPointDeReprise = (e: Evenement): boolean => e.type === 'emis' && e.evt === EVT.ARRIVEE_EN_SCENE && !e.payload.neuve;
 
 /** Pourquoi une save ne s'écrit pas : en combat ou pendant une série d'attaques subies (`serieSubie`) — l'état
- *  tactique suspendu n'est pas un point de reprise sûr —, pendant l'incantation d'un PNJ de scène (`pnjHeberge`), dont
- *  la fiche hébergée ne se sauvegarde pas, ou demandée par un autre siège que celui de l'hôte (0, `NetState`), chez
- *  qui la save vit. */
-export type RefusDeSauvegarde = 'combat' | 'incantation' | 'invite';
+ *  tactique suspendu n'est pas un point de reprise sûr —, ou demandée par un autre siège que celui de l'hôte (0,
+ *  `NetState`), chez qui la save vit. */
+export type RefusDeSauvegarde = 'combat' | 'invite';
 
 /** La raison de ne pas écrire la save de `etat` à la demande du siège `siege`, `null` si elle s'écrit. */
-export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge'>, siege: number): RefusDeSauvegarde | null {
+export function refusDeSauvegarde(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie'>, siege: number): RefusDeSauvegarde | null {
   if (rencontreEngagee(etat)) return 'combat';
-  if (etat.pnjHeberge) return 'incantation';
   return siege === 0 ? null : 'invite';
 }
 
 /** Si le point de reprise de `etat` se garde pour le siège `siege` : la partie d'une campagne lancée
  *  (`CampaignDoc.projet`), jamais celle d'un scénario de test ni d'un essai, et que rien ne refuse d'écrire
  *  (`refusDeSauvegarde`). */
-export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'pnjHeberge' | 'campaignDoc'>, siege: number): boolean {
+export function pointDeRepriseAGarder(etat: Pick<EtatDeJeu, 'battle' | 'serieSubie' | 'campaignDoc'>, siege: number): boolean {
   return etat.campaignDoc?.projet != null && refusDeSauvegarde(etat, siege) === null;
 }

@@ -6,6 +6,7 @@ import { idDeFixture } from '../data/idDeFixture.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { evaluateTest } from '../engine/tests';
+import type { RollBreakdown } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import { seedBattleRng } from './battleRng';
 import { FLOWS } from './rollFlowSpecs';
@@ -17,6 +18,7 @@ import { t } from '../i18n';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 const sort: SpellData = {
   id: idDeFixture('spell', 'sort-fixture-resilience'), type: 'spells', label: 'Sort de test', ecole: 'sort', subType: null,
@@ -79,7 +81,7 @@ const LOSE = { roll: 95, target: 40, success: false, sl: -5, isDouble: false };
 const WIN = { roll: 8, target: 40, success: true, sl: 3, isDouble: false };
 
 /** Détail d'attaquant/défenseur (attaque/défense/piétinement). */
-const atkDetail = (win: boolean) => ({ label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: win, sl: win ? 2 : -4 });
+const atkDetail = (win: boolean): RollBreakdown => ({ label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: win ? 20 : 88, success: win, sl: win ? 2 : -4 });
 
 const fortuneOfA = (): number | undefined => {
   const s = banc.getState();
@@ -121,7 +123,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   // ── Attaque / défense / piétinement (issue = `attackerDetail.success` / `def.success`) ──
   attaque: { make: (win) => ({
     battle: arena(), scene: testScene(), // resolveAttack (re-résolution) lit la scène (LdV/couvert) sans garde
-    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, log: '', attackerDetail: atkDetail(win) } },
+    pendingAttack: { attackerId: 'A', targetId: 'B', location: null, result: { hit: win, attackerRoll: win ? 20 : 88, netSL: win ? 2 : -4, critical: false, advantageTo: win ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(win) } },
   }) },
   defense: { plancherOppose: 2, make: (win) => ({
     battle: { combatants: [hero({ pos: { x: 1, y: 0 } }), foe({ pos: { x: 0, y: 0 } })], log: [] },
@@ -129,7 +131,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
       attackerId: 'B', defenderId: 'A', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
       location: null, atk: { roll: 30, target: 45, success: true, sl: 1, isDouble: false }, mode: 'esquive',
       def: win ? WIN : LOSE,
-      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, log: '', attackerDetail: { label: 'Corps à corps', base: 45, modifier: 0, target: 45, roll: 30, success: true, sl: 1 }, defenderDetail: { label: 'Esquive', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: win, sl: win ? 3 : -5 } },
+      result: { hit: !win, attackerRoll: 30, netSL: win ? -1 : 5, critical: false, advantageTo: win ? 'defenseur' : 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 30, success: true, sl: 1 }, defenderDetail: { label: 'Esquive', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: win ? 8 : 95, success: win, sl: win ? 3 : -5 } },
       suite: { mode: 'machine', coup: {} },
     },
   }) },
@@ -162,7 +164,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   fuite: { pid: 'A', make: (win) => ({
     battle: arena(),
     pendingDisengage: { moverId: 'A', foeId: 'B', fuir: { participants: [
-      { id: 'B', kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '', attackerDetail: atkDetail(true) } },
+      { id: 'B', kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 30, netSL: 1, location: 'corps', damage: 4, woundsLost: 4, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail(true) } },
       { id: 'A', kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: win ? WIN : LOSE },
     ] } },
   }) },
@@ -207,7 +209,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
   }) },
   cascade: { pid: 'st1', make: (win) => ({
     battle: arena(),
-    pendingCascade: cascadeDeTest([{ teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }], { purpose: 'combat' }),
+    pendingCascade: cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'st1', kind: cleDeFixture('test'), actorId: 'A', target: 40, rollLabel: 'Test', result: { roll: win ? 8 : 95, target: 40, sl: win ? 3 : -5, success: win } }], { purpose: 'combat' }),
   }) },
   testEtendu: { pid: 'r1', make: (win) => ({
     battle: arena(),
@@ -234,7 +236,7 @@ const FIXTURES: Partial<Record<FlowKey, Fix>> = {
     pendingCascade: cascadeDeTest([{
       id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
       meta: { opposed: { aT: { roll: 20, target: 60, success: true, sl: 4, isDouble: false, base: 60 }, attackerName: fixtureText('B') } },
-      participants: [{ teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: win ? 9 : 1, success: win } }],
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: { roll: 8, target: 40, sl: win ? 9 : 1, success: win } }],
     }], { purpose: 'combat' }),
   }) },
 };
@@ -423,7 +425,7 @@ describe.each([{ rapide: true, mode: 'rapide' }, { rapide: false, mode: 'standar
         battle: arena() as never,
         pendingCascade: cascadeDeTest([{
           id: 'b1', kind: 'testDeclencheEnBande', aggregate: 'none',
-          participants: [{ teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: LOSE }],
+          participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'A', interactive: true, base: 40, target: 40, result: LOSE }],
         }], { purpose: 'combat' }),
       });
       banc.getState().jetForcerLaReussite('cascadeEnBande', 'A');

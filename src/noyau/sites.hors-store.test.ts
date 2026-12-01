@@ -1,0 +1,141 @@
+/**
+ * Les sites à fouiller, sans store : l'entrée par rangée désignée et par le dé du site, les fouilles à Test et sans Test,
+ * répétables ou closes, de piste, leurs trouvailles en faits d'acquisition, les conséquences d'un objet reçu, chaque
+ * refus, et le site rendu par la sauvegarde. Lustria 84 l.9-51 ; Lustria 85 l.27.
+ */
+import { describe, expect, it } from 'vitest';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { createHero } from '../engine/character';
+import { MINUTES_PER_DAY } from '../engine/clock';
+import type { EntreeDuJournal } from '../engine/journal';
+import { t } from '../i18n';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { draineCascade, poseSurDeNonTombe } from './cascade.testkit';
+import { snapshotSave } from './persistance/save';
+import { siteEnVue } from './sites';
+import { CONSEQUENCES, FOUILLES, OBJETS, RANGEES, REGLE_DU_SITE, poserLaTableDesSites } from './sites.testkit';
+
+poserLaTableDesSites();
+
+const HEROS = 'h1';
+const groupe = () => [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 }), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'B', seed: 4 })]
+  .map((h, i) => ({ ...h, id: `h${i + 1}` }));
+const banc = (): Banc => ouvrirLeBanc({ etat: { party: groupe(), flags: {} } });
+
+const journal = (b: Banc): EntreeDuJournal[] => b.getState().journal;
+const objetsRecus = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'fait' && e.fait.genre === 'acquisition' && 'trapping' in e.fait.objet ? [e.fait.objet.trapping] : []));
+const donnees = (b: Banc): string[] => journal(b).flatMap((e) => (e.sorte === 'donnee' ? [`${e.cible.category}:${e.cible.id}`] : []));
+/** Hors combat, le refus d'un geste se dit au journal (`refuserGeste`). */
+const dernierRefus = (b: Banc): string | undefined => {
+  const e = journal(b)[journal(b).length - 1];
+  return e?.sorte === 'ligne' ? e.texte : undefined;
+};
+/** Le d100 `n` posé sur le Test de la fouille ouverte, puis la séquence drainée. */
+const poser = (b: Banc, n: number) => draineCascade(b.getState, 10, () => n);
+
+describe('entrer au site (Lustria 84 l.9-11)', () => {
+  it('par rangée désignée : le site est posé, le journal désigne la rangée par id', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.ensevelie);
+    expect(b.getState().site).toEqual({ rangee: RANGEES.ensevelie, surPiste: false, closes: [] });
+    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.ensevelie}`]);
+    expect(siteEnVue(b.getState())?.regles).toEqual([REGLE_DU_SITE]);
+  });
+
+  it('par le dé du site, plus son modificateur : la rangée ouverte prend le dé qui dépasse 100', () => {
+    const b = banc();
+    b.actions.entrerAuSite(undefined, 30, true);
+    expect(draineCascade(b.getState, 5, poseSurDeNonTombe(80))).toEqual(['entreeAuSite']);
+    expect(b.getState().site).toEqual({ rangee: RANGEES.vivante, surPiste: true, closes: [] });
+    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.vivante}`]);
+  });
+
+  it.each<[[string?, number?], string]>([
+    [['inconnue'], t('site.refus.rangeeInconnue', { id: 'inconnue' })],
+    [[undefined, -5], t('site.refus.modificateur')],
+  ])('refus %j', (args, refus) => {
+    const b = banc();
+    b.actions.entrerAuSite(...args);
+    expect(dernierRefus(b)).toBe(refus);
+    expect(b.getState().site).toBeNull();
+  });
+});
+
+describe('fouiller le site (Lustria 84 l.44-51)', () => {
+  it('sans Test, 0 jour : les objets sont des faits d’acquisition, la fouille se close, les conséquences se disent une fois', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.profanee);
+    const avant = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
+    expect(b.getState().site?.closes).toEqual([FOUILLES.sansTest]);
+    expect(b.getState().gameTime).toBe(avant);
+    expect(b.getState().flags).toMatchObject({ [CONSEQUENCES.or]: true, [CONSEQUENCES.stele]: true });
+    expect(donnees(b)).toEqual([`citesTemples:${RANGEES.profanee}`, `regles:${CONSEQUENCES.or}`, `regles:${CONSEQUENCES.stele}`]);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    expect(dernierRefus(b)).toBe(t('site.refus.close'));
+  });
+
+  it('à Test, non répétable : un échec coûte son jour sans clore ; le 01 donne aussi la bande `jet` ; la réussite close', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.ensevelie);
+    const t0 = b.getState().gameTime;
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
+    expect(poser(b, 99)[0]).toBe('fouilleDuSite');
+    expect(objetsRecus(b)).toEqual([]);
+    expect(b.getState().site?.closes).toEqual([]);
+    expect(b.getState().gameTime).toBe(t0 + MINUTES_PER_DAY);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTest);
+    poser(b, 1);
+    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.stele]);
+    expect(b.getState().site?.closes).toEqual([FOUILLES.aTest]);
+    expect(b.getState().gameTime).toBe(t0 + 2 * MINUTES_PER_DAY);
+  });
+
+  it('à Test, répétable : chaque réussite rapporte, la fouille reste ouverte', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.vivante);
+    for (let i = 0; i < 2; i++) {
+      b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
+      poser(b, 2);
+    }
+    expect(objetsRecus(b)).toEqual([OBJETS.or, OBJETS.or]);
+    expect(b.getState().site?.closes).toEqual([]);
+    expect(b.getState().flags[CONSEQUENCES.or]).toBe(true);
+    expect(donnees(b).filter((d) => d === `regles:${CONSEQUENCES.or}`)).toHaveLength(1);
+  });
+
+  it('de piste : refusée hors piste, offerte au groupe entré sur la piste, sa trouvaille d’argent la close', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.piste);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    expect(dernierRefus(b)).toBe(t('site.refus.horsPiste'));
+    b.actions.entrerAuSite(RANGEES.piste, 0, true);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.dePiste);
+    poser(b, 2);
+    expect(journal(b).some((e) => e.sorte === 'fait' && e.fait.genre === 'argent' && e.fait.valeur > 0)).toBe(true);
+    expect(b.getState().site?.closes).toEqual([FOUILLES.dePiste]);
+  });
+
+  it('refus : hors site, fouille absente de la rangée, héros hors du groupe, héros mort', () => {
+    const b = banc();
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
+    expect(dernierRefus(b)).toBe(t('site.refus.horsSite'));
+    b.actions.entrerAuSite(RANGEES.vivante);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    expect(dernierRefus(b)).toBe(t('site.refus.fouilleAbsente', { rangee: 'Vivante' }));
+    b.actions.fouillerLeSite('inconnu', FOUILLES.aTestRepetable);
+    expect(dernierRefus(b)).toBe(t('pf.horsDuGroupe'));
+    b.setState({ party: b.getState().party.map((h) => (h.id === HEROS ? { ...h, dead: true } : h)) });
+    b.actions.fouillerLeSite(HEROS, FOUILLES.aTestRepetable);
+    expect(dernierRefus(b)).toBe(t('site.refus.horsDEtat', { name: 'A' }));
+    expect(siteEnVue(b.getState())?.fouilles[0].gestes.map((g) => g.refus)).toEqual([t('site.refus.horsDEtat', { name: 'A' }), null]);
+  });
+
+  it('la sauvegarde rend le site et ses fouilles closes', () => {
+    const b = banc();
+    b.actions.entrerAuSite(RANGEES.profanee);
+    b.actions.fouillerLeSite(HEROS, FOUILLES.sansTest);
+    expect(snapshotSave(b.getState(), 'maintenant').data.site).toEqual({ rangee: RANGEES.profanee, surPiste: false, closes: [FOUILLES.sansTest] });
+  });
+});

@@ -81,7 +81,7 @@ function meublerDeGens(depart: Scene): Scene {
         appearance: { species: convive.species, sex: convive.sex, tenue: convive.tenue },
       };
       scene = { ...scene, entities: [...scene.entities, pnj] };
-      const res = assoirALaPlace(scene, propId, slot.slotId, { kind: 'entite', entityId: convive.id });
+      const res = assoirALaPlace(scene, propId, slot.slotId, { kind: 'entite', entityId: { id: convive.id } });
       if (!res.ok) throw new Error(`La Diligence — salle pleine : ${convive.id} refusé à ${propId}/${slot.slotId} (${res.reason})`);
       scene = res.scene;
     }

@@ -1,5 +1,5 @@
 /**
- * Migration #1467 L1b V-FLIP-CONFIG — les 24 documents que le lot passe en famille `config` (23 déjà
+ * Migration #1467 L1b V-FLIP-CONFIG — les 23 documents que le lot passe en famille `config` (22 déjà
  * `config`, plus `localisation` re-étiqueté `record` → `config`) reçoivent leur ENVELOPPE
  * d'identité : `id`, `type`, `label`.
  *
@@ -8,12 +8,12 @@
  * identité, son type et son libellé, comme une entité. Les VALEURS de réglage ne bougent pas : la
  * migration n'ajoute que trois clés scalaires en TÊTE.
  *
- * CONVENTION DE POSITION (unique, appliquée aux 24 documents du lot) : `id`, `type`, `label` en tête
+ * CONVENTION DE POSITION (unique, appliquée aux 23 documents du lot) : `id`, `type`, `label` en tête
  * dans CET ordre, puis TOUTES les clés existantes dans leur ordre existant — une `source` de racine
  * garde donc exactement sa place. `water-exposure.json` porte déjà `id` et `label` : seul `type` lui
- * est INSÉRÉ, et l'ordre de tête s'harmonise sur les 23 autres.
+ * est INSÉRÉ, et l'ordre de tête s'harmonise sur les 22 autres.
  *
- * ENTRÉES : les 24 `src/data/*.json` nommés dans `IDENTITES` (les seules données lues et écrites).
+ * ENTRÉES : les 23 `src/data/*.json` nommés dans `IDENTITES` (les seules données lues et écrites).
  *
  * IDEMPOTENT / NO-OP TOLÉRANT À LA FORME : un document portant déjà les trois clés AUX BONNES VALEURS
  * est reconnu migré ; rejouée sur l'état final, la migration n'écrit rien et sort 0.
@@ -55,7 +55,6 @@ const IDENTITES = {
   'sea-weather.json': { id: 'sea-weather', type: 'sea-weather', label: 'Météo de la Mer des Griffes' },
   'ship-construction.json': { id: 'ship-construction', type: 'ship-construction', label: 'Construction navale' },
   'sizes.json': { id: 'sizes', type: 'sizes', label: 'Barèmes par Taille' },
-  'speciesRace.json': { id: 'species-race', type: 'speciesRace', label: 'Race d’apparence par défaut' },
   // id ET label EXISTANTS, gardés tels quels : le label est le titre du chapitre Source (MSRC 16).
   'water-exposure.json': { id: 'maladies-hydriques', type: 'water-exposure', label: "Maladies transmises par l'eau" },
   'weather.json': { id: 'weather', type: 'weather', label: 'Météo de voyage' },

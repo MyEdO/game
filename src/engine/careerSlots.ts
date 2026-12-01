@@ -21,6 +21,7 @@ import { CHAR_LABELS, type CharKey, type Combatant } from './types';
 import { bonus } from './characteristics';
 import {
   levelsForCareer,
+  firstLevel,
   findTalentById,
   findDomainById,
   findSpeciesById,
@@ -30,6 +31,7 @@ import {
   type AdvancementRef,
 } from '../data';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
+import { rangDeLEmplacement } from '../data/schemas/grammaire/avancement';
 import { entreeOuverte } from '../data/schemas/catalogue/marqueurs';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { poolDeSpecs, refusDeSpec } from '../data/schemas/catalogue/ids';
@@ -145,6 +147,12 @@ function resumeDesOptions(options: SlotOption[]): string {
 /** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.80). */
 export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
   return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill'));
+}
+
+/** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.86 ; CRB 018 l.65 */
+export function competenceDeGain(hero: Pick<Combatant, 'career'>): CareerSlot | undefined {
+  const niveau = hero.career ? firstLevel(hero.career) : undefined;
+  return niveau?.gain ? slotsOfLevel(niveau, 'skill')[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
 /** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.107). */

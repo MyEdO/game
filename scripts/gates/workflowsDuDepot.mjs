@@ -51,6 +51,12 @@ export const WORKFLOWS = Object.freeze({
     etat: 'autosignale',
     raison: `le step sous !cancelled() exécute ${SIGNALEUR} avec job.status ; les refus de fusion sont visibles sur la PR et ses tickets par reprendre-file.mjs`,
   },
+  'file-ejectee.yml': {
+    etat: 'autosignale',
+    raison:
+      'le step « Se nommer en rougissant » (`if: ${{ !cancelled() }}`) nomme le run, la PR sortie de file et son ' +
+      `\`job.status\` par \`${SIGNALEUR}\` : une course de file éjectée qui ne s’annule plus a son canal`,
+  },
   'facteur.yml': {
     etat: 'autosignale',
     raison: `le step sous !cancelled() && (failure() || relais posé) exécute ${SIGNALEUR} avec job.status ; un relais refusé fait sortir facteur.mjs en code non nul, un run sans relais ne rend aucun verdict`,

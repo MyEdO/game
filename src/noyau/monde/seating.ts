@@ -52,7 +52,7 @@ import { piedDuDecor } from './poseDuDecor';
  */
 export type SeatOccupant =
   | { kind: 'groupe'; rang: number }
-  | { kind: 'entite'; entityId: string };
+  | { kind: 'entite'; entityId: { id: string } };
 
 /** Emplacement du MENEUR corporel — le seul héros qui ait un corps en exploration aujourd'hui. */
 export const RANG_MENEUR = 1;
@@ -92,7 +92,7 @@ export type SeatAssignmentResult =
 /** Deux occupants désignent-ils le même corps ? */
 function sameOccupant(a: SeatOccupant, b: SeatOccupant): boolean {
   if (a.kind !== b.kind) return false;
-  return a.kind === 'groupe' ? a.rang === (b as { rang: number }).rang : a.entityId === (b as { entityId: string }).entityId;
+  return a.kind === 'groupe' ? a.rang === (b as { rang: number }).rang : a.entityId.id === (b as { entityId: { id: string } }).entityId.id;
 }
 
 /** Le meuble POSÉ (entité `prop` de la scène) qui porte les places de `propId`. */
@@ -329,7 +329,7 @@ export const rangDeGroupeValide = (rang: number): boolean =>
 function occupantExiste(scene: Scene, occupant: SeatOccupant, partySize: number): boolean {
   return occupant.kind === 'groupe'
     ? rangDeGroupeValide(occupant.rang) && occupant.rang <= partySize
-    : scene.entities.some((e) => e.id === occupant.entityId && e.kind === 'personnage');
+    : scene.entities.some((e) => e.id === occupant.entityId.id && e.kind === 'personnage');
 }
 
 /**
@@ -439,7 +439,7 @@ export function seatAssignmentDefects(scene: Scene): SeatAssignmentDefect[] {
     const places = seatSlotsOf(scene, propId);
     const propPose = !!propEntity(scene, propId);
     for (const [slotId, occupant] of Object.entries(parMeuble)) {
-      const occupantId = occupant.kind === 'groupe' ? labelEmplacement(occupant.rang) : occupant.entityId;
+      const occupantId = occupant.kind === 'groupe' ? labelEmplacement(occupant.rang) : occupant.entityId.id;
       if (!propPose) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » (« ${occupantId} ») : aucun décor « ${propId} » dans la scène` }); continue; }
       const place = places.find((p) => p.slotId === slotId);
       if (!place) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » (« ${occupantId} ») : le décor « ${propId} » n'offre pas de place « ${slotId} »` }); continue; }
@@ -455,11 +455,11 @@ export function seatAssignmentDefects(scene: Scene): SeatAssignmentDefect[] {
           out.push({ at: propId, message: `Assise « ${propId}/${slotId} » : l'emplacement « ${labelEmplacement(occupant.rang)} » n'existe pas (les emplacements du groupe partent de « ${labelEmplacement(1)} »)` });
         continue;
       }
-      const pnj = scene.entities.find((e) => e.id === occupant.entityId && e.kind === 'personnage');
+      const pnj = scene.entities.find((e) => e.id === occupant.entityId.id && e.kind === 'personnage');
       if (!pnj) { out.push({ at: propId, message: `Assise « ${propId}/${slotId} » : aucun personnage « ${occupantId} » dans la scène` }); continue; }
       const { x: ax, y: ay } = place.approach;
       if (pnj.pos.x !== ax || pnj.pos.y !== ay)
-        out.push({ at: occupant.entityId, message: `Assise « ${propId}/${slotId} » : « ${occupantId} » est posé en (${pnj.pos.x},${pnj.pos.y}) alors que l’abord de sa place est en (${ax},${ay})` });
+        out.push({ at: occupant.entityId.id, message: `Assise « ${propId}/${slotId} » : « ${occupantId} » est posé en (${pnj.pos.x},${pnj.pos.y}) alors que l’abord de sa place est en (${ax},${ay})` });
     }
   }
   return out;

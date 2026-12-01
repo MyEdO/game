@@ -9,7 +9,7 @@ import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { advanceTurn } from './combatFlow';
 import { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
-import { texteDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
 
 const PIECES = ['plastron', 'brassards', 'jambieres-d-acier', 'heaume'];
 const ID_DU_PORTEUR = 'enemy-enc-armure-0';
@@ -28,7 +28,7 @@ function installerLeCombat(ref: string, inventaire?: Record<string, boolean>, ad
   banc.getState().lancerLaScene(scene);
   banc.getState().lancerLeCombat(encounter.id, undefined, { noSurprise: true });
   const battle = banc.getState().battle!;
-  const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId)];
+  const order = [...party.map((h) => h.id), ...encounter.members!.map((m) => m.entityId.id)];
   banc.setState({ battle: { ...battle, order, baseOrder: order } });
   const combattant = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!;
   return {
@@ -110,8 +110,9 @@ describe('Armure de malepierre — MDG 16 l.506, arbitrage du 2026-11-16 (#4372)
     engage(cible, porteur());
     finDuDernierTour(banc);
     expect(expositions(banc)).toEqual([]);
+    const test = jetDe({ skill: 'resistance' }, { nom: cible.label });
     const lignes = banc.getState().battle!.log.filter((e) =>
-      e.actorId === porteur().id && texteDe(e.entree).includes(cible.label) && texteDe(e.entree).includes('Test de Résistance Intermédiaire (+0)'),
+      e.actorId === porteur().id && test.asymmetricMatch(e.entree) && e.entree.sorte === 'jet' && 'teste' in e.entree.camp.sujet && e.entree.camp.sujet.difficulte === 'intermediaire',
     );
     expect(lignes).toHaveLength(1);
   });

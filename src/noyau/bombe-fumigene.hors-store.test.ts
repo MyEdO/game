@@ -17,9 +17,10 @@ import { deMin } from '../engine/dice.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade, type PoseDe } from './cascade.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 /**
- * Bombe fumigène (#4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
+ * Fumigène (LRCC 21 l.157, #4202) : lancée par le chemin d'attaque à distance ordinaire, Dégâts « – » ;
  * le nuage (rayon 2 m, 1d10 Rounds, masque la vue) naît du jet — sur la victime touchée, au point d'arrivée de la
  * Dispersion sur un raté (LDB 14 l.142). La Bombe (LDB 62 l.79) reste inchangée. Dégâts « – » : Lasso (LDB 62 l.76),
  * Mortier (AA 10 l.192) ; Boulet des fanatiques : +10 (ZI 02 l.171).
@@ -66,7 +67,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   const avant = e.wounds.current;
   const res: AttackResult = touche
     ? resolveRanged(findTrappingById, h, e, w, deMin, 6, undefined, [], undefined, 1)
-    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, log: 'manque sa cible.' };
+    : { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
   if (touche) expect(res.hit).toBe(true);
   const zones: ChargeDeZone[] = [];
   const off = bus.on(EVT.ANIM_AOE, (d) => { zones.push(d); });
@@ -77,7 +78,7 @@ function lancer(w: Weapon, touche: boolean): { zones: ChargeDeZone[]; avant: num
   return { zones, avant };
 }
 
-describe('Bombe fumigène — le nuage naît du jet (#4202)', () => {
+describe('Fumigène — le nuage naît du jet (#4202)', () => {
   it('touche : nuage de 2 m centré sur la victime, masquant, 1d10 Rounds tirés à la porte, rendu recopié et émis ; aucun PB perdu', () => {
     const w = arme('bombe-fumigene');
     expect(damageString(w.damage)).toBe('–');

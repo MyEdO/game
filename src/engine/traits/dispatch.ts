@@ -4,7 +4,7 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
-import { DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
+import { CHAR_KEYS, DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -13,7 +13,6 @@ import { actorHasSkill } from '../skills';
 import { formaterIndiceRelatif, formaterParLocalisation } from '../classementDeTrait';
 import {
   findTraitById,
-  findQualityById,
   findDamageTypeById,
   findConditionById,
   findCreatureById,
@@ -28,9 +27,7 @@ import type { PassiveMod } from '../ops';
 import { t, type MsgKey } from '../../i18n';
 import { cibleDeLArg, libelleDeCible, type NomDIndividu } from '../psych/ciblage';
 
-/** Inverse : `id` → libellé FR canonique (affichage : inspecteur/Codex/éditeur). Même couverture —
- *  l'id d'un trait EST le slug de son libellé (`engine/traits/parity.test.ts`). */
-export const traitLabelById = (id: string): string => findTraitById(id)?.label ?? id;
+export const traitLabelById = (id: string, cat: Catalogue = catalogueDuProcessus()): string => entreeDe('traits', id, cat)?.label ?? id;
 
 /** Résout l'ARGUMENT `arg` d'une instance de trait en LIBELLÉ d'affichage via le catalogue partagé
  *  `SPEC_SOURCES` de sa def : « poison » → « Poison », « sigmar » → « Sigmar ». Sans `specsSource`
@@ -45,19 +42,8 @@ function resolveTraitArg(def: TraitData | undefined, arg: string, cat: Catalogue
   return dieu?.chaosSpells?.length ? dieu.label : libelleDeSpecSource(source, cle, cat);
 }
 
-/** Traits dont la valeur est un BONUS de Dégâts signé (« Morsure +9 », « À distance +8 ») — affichés
- *  « +N » et, pour les attaques typées, « Nom +N (Type) » (l'ordre du livre). Les autres traits à
- *  Indice gardent « Nom (Spec) N » (« Immunité (Poison) »), les sauvegardes « Nom N+ » (« Démoniaque 8+ »). */
-/** Rendu lisible et FIDÈLE d'un trait structuré (inverse exact de `parseTraitInstance`, `data/refFormatLivre.ts`)
- *  — inspecteur / Codex / éditeur / libellé d'attaque. Restitue le signe « + » des Dégâts (attaques),
- *  le « + » de seuil des sauvegardes, sinon l'Indice nu ; un Indice relatif entre parenthèses (« Arme (BF
- *  +4) », Middenheim 04 l.29), une autre formule omise. La NATURE est lue en DONNÉE (jamais une liste en
- *  dur) : un Trait d'attaque (`attaque`) affiche « +Dégâts », puis chaque Trait qu'il confère entre
- *  parenthèses (« Attaque caudale +12 (Venin) », ZI 03 l.77). La Difficulté suit l'Aspect (« Souffle +10
- *  (Poison, Difficulté Difficile (–20)) », MDG 16 l.226). Forme d'ALLER-RETOUR de l'éditeur : l'affichage
- *  passe par `traitLisible`. */
-export function formatTrait(t: TraitPose): string {
-  const cat = catalogueDuProcessus();
+/** LDB 85 l.7, l.94, l.235 ; Middenheim 04 l.29 ; ZI 03 l.77 ; MDG 16 l.226 */
+export function formatTrait(t: TraitPose, cat: Catalogue = catalogueDuProcessus()): string {
   return formaterTrait(t, (_id, def, arg) => resolveTraitArg(def, arg, cat), cat);
 }
 
@@ -70,7 +56,7 @@ export function traitLisible(
 ): string {
   return formaterTrait(t, (id, def, arg) => {
     const cible = cibleDeLArg(id, arg, cat);
-    return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu);
+    return cible === undefined ? resolveTraitArg(def, arg, cat) : libelleDeCible(cible, nomDIndividu, cat);
   }, cat);
 }
 
@@ -95,15 +81,9 @@ function formaterTrait(t: TraitPose, lireArg: (id: string, def: TraitData | unde
   return isAttack ? `${head}${val}${rel}${arg}${range}${conferes}` : `${head}${arg}${rel}${val}${range}`;
 }
 
-/** Libellé d'un OPTIONNEL (LDB 76) : un `TraitInstance` ordinaire est dit par `traitLisible` ; une
- *  NOTE composée (joker « Tous les traits », variante « swap ») affiche son `label` source VERBATIM.
- *  SOURCE UNIQUE d'affichage des `optionals` — jamais `traitLisible` sur une note (sinon libellé `undefined`). */
-export const optionalLabel = (e: OptionalEntry): string =>
-  isOptionalNote(e) ? e.label : traitLisible(e);
-
-/** Liste d'optionnels → libellés affichables (Codex/picker), notes composées incluses. */
-export const optionalLabels = (list: OptionalEntry[] | undefined): string[] =>
-  (list ?? []).map(optionalLabel);
+/** LDB 76 l.45 */
+export const optionalLabels = (list: OptionalEntry[] | undefined, cat: Catalogue = catalogueDuProcessus()): string[] =>
+  (list ?? []).map((e) => isOptionalNote(e) ? e.label : traitLisible(e, undefined, cat));
 
 /** Nom du POOL d'une `specsSource` (le TYPE d'argument attendu, pas une valeur) — pour le squelette
  *  d'argument d'un trait (sous-titre du Codex). La carte porte des CLÉS de catalogue, résolues à
@@ -161,10 +141,16 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 export function traitPassiveMods(traits: TraitsDesignes | undefined): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
-    const ops = findTraitById(t.id)?.passive; // lecture PAR ID stable (≠ jointure par libellé)
+    const def = findTraitById(t.id);
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'traits', id: t.id } }); // le collecteur affecte le kind (≠ donnée)
+    const src = { category: 'traits', id: t.id } as const;
+    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    const bonus = def?.bonusDeCaracteristiqueAppris;
+    if (bonus && 'value' in t && typeof t.value === 'number') {
+      const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
+      if (characteristic) out.push({ op: { op: 'charMod', characteristic, mod: t.value }, kind: 'intrinseque', src });
+    }
   }
   return out;
 }
@@ -175,11 +161,6 @@ export function traitCharMods(traits: TraitsDesignes | undefined): Partial<Recor
   const out: Partial<Record<CharKey, number>> = {};
   for (const m of traitPassiveMods(traits)) if (m.op.op === 'charMod') out[m.op.characteristic] = (out[m.op.characteristic] ?? 0) + m.op.mod;
   return out;
-}
-
-/** Somme des `moveMod` du passif (Brutal −1, Rapide +1). */
-export function traitMovementMod(traits: TraitList | undefined): number {
-  return traitPassiveMods(traits).reduce((s, m) => s + (m.op.op === 'moveMod' ? m.op.mod : 0), 0);
 }
 
 /** La créature a-t-elle la CAPACITÉ booléenne `cap` (drapeau de `TraitData.capabilities`, lu PAR ID) ?
@@ -226,12 +207,9 @@ export interface SourceDeSauvegarde {
   id: string;
 }
 
-/** NOTATION RAW d'une sauvegarde « 1d10 ≥ Indice » — `LDB 47 l.410` écrit « Protection (6+) »,
- *  `LDB 60 l.32` « Solide 3 […] un Test de Sauvegarde de 7+ ». GRAPHIE UNIQUE du seuil, partout où il
- *  s'affiche (journal de combat, Codex, atelier d'op) : le nom de la SOURCE, son Indice, le « + ».
- *  L'Indice peut être une `Formula` déjà résumée (atelier). */
-export function formatWardSave(source: SourceDeSauvegarde, indice: number | string): string {
-  const label = source.kind === 'trait' ? traitLabelById(source.id) : (findQualityById(source.id)?.label ?? source.id);
+/** LDB 47 l.410 ; LDB 60 l.30-32 */
+export function formatWardSave(source: SourceDeSauvegarde, indice: number | string, cat: Catalogue = catalogueDuProcessus()): string {
+  const label = source.kind === 'trait' ? traitLabelById(source.id, cat) : (entreeDe('qualities', source.id, cat)?.label ?? source.id);
   return `${label} (${indice}+)`;
 }
 
@@ -245,7 +223,7 @@ export function wardSaves(traits: TraitList | undefined): number[] {
 
 
 /** AURAS de combat déclarées par les traits du porteur (Perturbant : −20 à BE m, LDB 85 l.262 ; toute
- *  future aura). GÉNÉRIQUE — lue par le hook `recompute-auras`, qui projette leurs `passive` sur les
+ *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
  *  combattants à portée. Aucun trait nommé en dur. Le `traitId` ÉMETTEUR voyage avec l'aura : c'est
  *  lui qui nomme la pénalité chez la cible (chip « −20 Perturbant » et son renvoi Codex). */
 export function traitAuras(traits: TraitList | undefined): { traitId: string; aura: NonNullable<TraitData['aura']> }[] {

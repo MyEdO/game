@@ -5,14 +5,15 @@
  * (`./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
-import { poserLesReglesDuRoguelite, type CharKey } from './noyau';
+import type { CharKey } from './noyau';
+import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
-import { DEGRADES_DES_FIGURINES } from './figures';
+import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
 import { poserLesTextures } from './kit';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {
-  ajusterLesTableaux,
+  ajusterLeFond,
   ecranDeLExpedition,
   ecranDuHameau,
   NOM_DE_SALLE,
@@ -28,9 +29,9 @@ import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, ouvrirLeRejeu, reje
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
-let etat: J.Etat;
+let etat: J.PartieDuRoguelite;
 let panneau: Panneau | null = null;
-type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; terrain: string };
+type Recit = { type: 'recit'; recit: J.RecitDeSalle; ruban: string; vignette: Vignette; surTitre: string; destination: string };
 let ouvert: Recit | { type: 'reset' } | { type: 'reglages' } | null = null;
 /** Le récit de la dernière salle de l'expédition en cours, qu'on rouvre pour relire ses lignes et revoir son combat. */
 let derniereSalle: Recit | null = null;
@@ -57,7 +58,7 @@ function agir(f: () => string | null | void) {
   const avant = etat.journal[0];
   const err = f();
   J.solderLeTutoriel(etat);
-  J.sauver(etat);
+  sauver(etat);
   rendre();
   const fin = etat.journal.indexOf(avant);
   toast(err || etat.journal.slice(0, fin < 0 ? undefined : fin).reverse().join(' ') || null);
@@ -69,13 +70,13 @@ function agir(f: () => string | null | void) {
 function raconterLAction(action: J.ActionDeSalle, herosId?: string) {
   const x = etat.expedition!;
   const type = x.salles[x.index].type;
-  const terrain = x.destination;
+  const destination = x.destination;
   const route = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`;
   const r = J.agirDansLaSalle(etat, action, herosId);
   if (typeof r === 'string') return toast(r);
   choixDAction = null;
-  J.sauver(etat);
-  derniereSalle = { type: 'recit', recit: r, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: J.salleAChoisir(etat) || r.combatAVenir ? route : `${route} franchie`, terrain };
+  sauver(etat);
+  derniereSalle = { type: 'recit', recit: r, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre: J.salleAChoisir(etat) || r.combatAVenir ? route : `${route} franchie`, destination };
   ouvert = derniereSalle;
   rendre();
 }
@@ -101,7 +102,7 @@ function rendre() {
     else { pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42; panoramaCentre = true; }
   }
   ajusterLaScene();
-  ajusterLesTableaux();
+  ajusterLeFond();
   gloserDans($('#jeu'));
 }
 
@@ -110,7 +111,7 @@ function rendre() {
 /** L'écran ouvert, noté pour le tutoriel (`J.voir`), puis rendu. */
 function voir(ecran: J.EcranVu) {
   J.voir(etat, ecran);
-  J.sauver(etat);
+  sauver(etat);
   rendre();
 }
 
@@ -121,11 +122,9 @@ const basculer = (p: Panneau) => {
   rendre();
 };
 
-/** Pose les règles du roguelite (`poserLesReglesDuRoguelite`), ouvre la partie sauvegardée, sinon une neuve, pose les
- *  gestes et les survols sur la page, et la rend. */
+/** Rouvre la partie sauvegardée ou ouvre une partie neuve, puis branche les gestes de l’hôte. */
 function demarrer(): void {
-  poserLesReglesDuRoguelite();
-  etat = J.charger() ?? J.nouvellePartie(Date.now() % 100000);
+  etat = charger() ?? J.nouvellePartie(Date.now() % 100000);
   document.addEventListener('click', (ev) => {
     const cible = ev.target as Element;
     if (cliquerDansLeRejeu(cible)) return;
@@ -141,10 +140,8 @@ function demarrer(): void {
       case 'fermer-panneau': panneau = null; congediement = null; return rendre();
       case 'ameliorer': return agir(() => J.ameliorer(etat, id as J.IdBatiment));
       case 'recruter': return agir(() => J.recruter(etat, Number(i)));
-      case 'soigner': client = id; return agir(() => J.soignerAuTemple(etat, id));
-      case 'sequelle': client = id; return agir(() => J.guerirUneSequelle(etat, id));
-      case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDHospice));
-      case 'chambre': client = id; return agir(() => J.prendreUneChambre(etat, id));
+      case 'larmes': client = id; return agir(() => J.prierLesLarmes(etat, id));
+      case 'hospice': client = id; return agir(() => J.confierALHospice(etat, id, k as J.ActeDeLHospice));
       case 'client': client = id; return rendre();
       case 'emplacement': emplacement = k as Emplacement; return rendre();
       case 'arme': return agir(() => J.acheterUneArme(etat, id, k!));
@@ -167,9 +164,9 @@ function demarrer(): void {
         const ref = h && J.offresDeCarriere(h).talents[Number(i)]?.ref;
         return ref ? agir(() => J.acheter(etat, id, { genre: 'talent', ref })) : undefined;
       }
-      case 'utiliser': { const ligne = J.utiliserUneProvision(etat, id, k!); J.sauver(etat); rendre(); return toast(ligne); }
-      case 'relever': { const ligne = J.seRelever(etat, id); J.sauver(etat); rendre(); return toast(ligne); }
-      case 'prier': { const ligne = J.prier(etat, id, k!); J.sauver(etat); rendre(); return toast(ligne); }
+      case 'utiliser': { const ligne = J.utiliserUneProvision(etat, id, k!); sauver(etat); rendre(); return toast(ligne); }
+      case 'relever': { const ligne = J.seRelever(etat, id); sauver(etat); rendre(); return toast(ligne); }
+      case 'prier': { const ligne = J.prier(etat, id, k!); sauver(etat); rendre(); return toast(ligne); }
       case 'congedier': congediement = id; return rendre();
       case 'congedier-non': congediement = null; return rendre();
       case 'congedier-ok': congediement = null; if (panneau?.type === 'heros') panneau = null; if (client === id) client = null; return agir(() => J.congedier(etat, id));
@@ -187,8 +184,8 @@ function demarrer(): void {
         else panneau.choix.add(id);
         return rendre();
       }
-      case 'rang': J.placer(etat, id, k as J.Rang); J.sauver(etat); return rendre();
-      case 'consigne': J.consigner(etat, id, k || null); J.sauver(etat); return rendre();
+      case 'rang': J.placer(etat, id, k as J.Rang); sauver(etat); return rendre();
+      case 'consigne': J.consigner(etat, id, k || null); sauver(etat); return rendre();
       case 'partir': {
         if (panneau?.type !== 'depart') return;
         const p = panneau;
@@ -202,20 +199,20 @@ function demarrer(): void {
         ouvert = null;
         choixDAction = null;
         const x = etat.expedition;
-        const terrain = x.destination;
+        const destination = x.destination;
         const type = x.salles[x.index].type;
         const surTitre = `${J.destinationCourante(etat)!.nom} · salle ${x.index + 1} sur ${x.salles.length} franchie`;
         const recit = J.avancer(etat);
-        J.sauver(etat);
+        sauver(etat);
         if (!recit) return rendre();
-        derniereSalle = { type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre, terrain };
+        derniereSalle = { type: 'recit', recit, ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], surTitre, destination };
         const montrer = () => { ouvert = derniereSalle; rendre(); };
         if (!recit.combat) return montrer();
         rendre();
         // Une victoire se clôt à son issue, qui dit le butin ; une mort, une déroute, une retraite ou le maître vaincu se
         // racontent ensuite au carton.
         const raconter = !!recit.fin || recit.lignes.length > 1;
-        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, terrain, etat.roster);
+        return ouvrirLeRejeu(recit.combat, recit.fin ? '' : recit.lignes[0], raconter ? montrer : rendre, destination);
       }
       case 'action': {
         const action = k as J.ActionDeSalle;
@@ -233,25 +230,25 @@ function demarrer(): void {
         const r = J.soignerEnRoute(etat, choixDAction.soigneur, id);
         if (typeof r === 'string') return toast(r);
         choixDAction = null;
-        J.sauver(etat);
-        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, terrain: etat.expedition!.destination };
+        sauver(etat);
+        ouvert = { type: 'recit', recit: r, ruban: J.SOIN_EN_ROUTE.libelle, vignette: VIGNETTE_DE_SALLE.camp, surTitre: J.destinationCourante(etat)!.nom, destination: etat.expedition!.destination };
         return rendre();
       }
       case 'revoir': {
         if (ouvert?.type !== 'recit' || !ouvert.recit.combat) return;
         const m = ouvert;
         ouvert = null; rendre();
-        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.terrain, etat.roster);
+        return ouvrirLeRejeu(m.recit.combat!, '', () => { ouvert = m; rendre(); }, m.destination);
       }
       case 'rentrer': {
         if (!etat.expedition) return;
         panneau = null;
         choixDAction = null;
-        const terrain = etat.expedition.destination;
+        const destination = etat.expedition.destination;
         const surTitre = J.destinationCourante(etat)!.nom;
         const lignes = J.rentrer(etat, false);
-        J.sauver(etat);
-        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, terrain };
+        sauver(etat);
+        ouvert = { type: 'recit', recit: { titre: 'Retour au hameau', lignes }, ruban: 'Retour', vignette: 'retour', surTitre, destination };
         return rendre();
       }
       case 'attendre': return agir(() => J.attendreUneSemaine(etat));
@@ -259,9 +256,9 @@ function demarrer(): void {
       case 'relire': if (derniereSalle) ouvert = derniereSalle; return rendre();
       case 'reset': ouvert = { type: 'reset' }; return rendre();
       case 'reglages': ouvert = { type: 'reglages' }; return rendre();
-      case 'passer-tutoriel': J.passerLeTutoriel(etat); ouvert = null; J.sauver(etat); return rendre();
+      case 'passer-tutoriel': J.passerLeTutoriel(etat); ouvert = null; sauver(etat); return rendre();
       case 'taille': choisirLaTaille(k as Taille); mettreALEchelle(); return rendre();
-      case 'reset-ok': J.effacer(); etat = J.nouvellePartie(Date.now() % 100000); ouvert = null; panneau = null; congediement = null; return agir(() => null);
+      case 'reset-ok': etat.session.partie.fermer(); effacer(); etat = J.nouvellePartie(Date.now() % 100000); ouvert = null; panneau = null; congediement = null; return agir(() => null);
     }
   });
 
@@ -275,7 +272,7 @@ function demarrer(): void {
   window.addEventListener('resize', () => {
     mettreALEchelle();
     ajusterLaScene();
-    ajusterLesTableaux();
+    ajusterLeFond();
     const pano = document.querySelector<HTMLElement>('.panorama');
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
   });
@@ -283,7 +280,7 @@ function demarrer(): void {
   installerLesSurvols();
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
-  J.sauver(etat);
+  sauver(etat);
   rendre();
 }
 

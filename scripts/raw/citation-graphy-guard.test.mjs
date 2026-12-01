@@ -17,6 +17,7 @@ import { CHAMPS_DE_CLE, CHAMPS_D_ECHEANCE } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace, texteRegenere } from '../guards/lib/stockDeSites.mjs'
 import { allAbbrAlternation, chapterBoundaryRisk, siglesDeCoeur } from './_lib.mjs'
 import { avecAtlasFixture, avecLivreFixture } from './atlasFixture.mjs'
+import { gitDe } from '../test/gitDeBanc.mjs'
 
 // Des sigles RÉELS, pris au registre par leur RÉGIME (livre de cœur) — jamais recopiés : la classe se
 // juge sur ce que la graphie VOIT, pas sur l'identité d'un livre. Résolveur PARTAGÉ avec les autres
@@ -93,9 +94,11 @@ test('plusieurs fichiers, tous les CITANTS scannés (`EXTS_CITANTES`, fichiersCi
   }
 })
 
-test('node_modules ignoré', () => {
+test('node_modules, ignoré de git, non lu', () => {
   const dir = mkdtempSync(join(tmpdir(), 'graphy-guard-nm-'))
   mkdirSync(join(dir, 'src', 'node_modules'), { recursive: true })
+  writeFileSync(join(dir, '.gitignore'), 'node_modules/\n', 'utf8')
+  gitDe(dir)('init', '-q')
   writeFileSync(join(dir, 'src', 'node_modules', 'x.ts'), '// 18-Traumatisme l.417\n', 'utf8')
   try {
     const v = scanGraphyViolations(join(dir, 'src'))
@@ -105,7 +108,7 @@ test('node_modules ignoré', () => {
   }
 })
 
-// --- scans docs/raw (#434) : plage à tiret cadratin (a) + réf de livre sans chapitre (b) ---
+// --- scans docs/raw (#434) : réf de livre sans chapitre (b) ; séparateur étranger au suffixe (k), deux corpus ---
 // Les pages vivent SOUS un cœur : un Atlas est PARTITIONNÉ, et la couture refuse une page de règles
 // posée à sa racine. Fabrique PARTAGÉE avec les autres bancs de lecteurs (`atlasFixture.mjs`).
 const withTempRawDir = (files, fn) => avecAtlasFixture(files, (dir) => fn(dir), { prefixe: 'graphy-docs-' })
@@ -115,16 +118,93 @@ const withTempRawDir = (files, fn) => avecAtlasFixture(files, (dir) => fn(dir), 
  *  gardes de réf du dépôt, qui ne distinguent pas un spécimen de test d'une citation vivante. */
 const spec = (sigle, ch, tail) => [sigle, String(ch), `l.${tail}`].join(' ')
 
-test('docs/raw (a) : plage à tiret cadratin (l.417–422 / l.417—422) → détectée, tiret-moins silencieux', () => {
+// (k) #4397 : une ligne par graphie, la même dans les deux corpus. Le contrat est la liste EXACTE des séparateurs
+// relevés : ce que `SUFFIXE_DE_LIGNE` lit (`/`, `-`), la réf d'un autre chapitre, une valeur après `:` et le `l.N`
+// d'un fichier de code qui précède la réf de livre restent silencieux.
+const lignesSeparateurs = (sigle) => [
+  `Liste à virgule (${spec(sigle, 2, '651,710')})`,                        // 1  relevé
+  `Liste à virgule espacée (${spec(sigle, 4, '91, 93, 95')})`,             // 2  relevé, une fois
+  `Plage en demi-cadratin (${spec(sigle, 18, '417–422')})`,                // 3  relevé
+  `Plage en cadratin (${spec(sigle, 18, '417—422')})`,                     // 4  relevé
+  `Continuation nue (${spec(sigle, 5, '459')}, l.463,470)`,                // 5  relevé sur la continuation
+  `Compacte et plage (${spec(sigle, 2, '651/710')}, ${spec(sigle, 18, '417-422')})`, // 6  silence
+  `Autre chapitre (${spec(sigle, 85, '374')}, 16 l.7)`,                    // 7  silence
+  `Valeur (${spec(sigle, 74, '43')} : 10 m)`,                              // 8  silence
+  `\`creation.ts l.31, 62\` — ${spec(sigle, 4, '91')}`,                    // 9  silence
+].join('\n') + '\n'
+const SEPARATEURS_RELEVES = [[1, 'l.651,7'], [2, 'l.91, 9'], [3, 'l.417–4'], [4, 'l.417—4'], [5, 'l.463,4']]
+
+test('(k) séparateur étranger au suffixe : relevé EXACTEMENT, citants et fiches', () => {
   for (const sigle of SIGLES_COEUR) {
-    withTempRawDir({
-      'en.md': `Faim (${spec(sigle, 18, '417–422')}) en cadratin\n`,   // en-dash U+2013
-      'em.md': `Soif (${spec(sigle, 18, '417—422')}) em-cadratin\n`,    // em-dash U+2014
-      'ok.md': `Faim (${spec(sigle, 18, '417-422')}) tiret-moins\n`,     // hyphen-minus → canonique
-    }, (raw) => {
-      const v = scanDocsRawViolations(raw).filter((x) => x.kind === 'emdash-range')
-      assert.equal(v.length, 2, `livre de cœur ${sigle}`)
-      assert.deepEqual(v.map((x) => x.fichier.split('/').pop()).sort(), ['em.md', 'en.md'])
+    withTempSrcAndRawDir({ 'x.ts': lignesSeparateurs(sigle).replace(/^/gm, '// ') }, { 'combat.md': lignesSeparateurs(sigle) }, (srcDir, rawDir) => {
+      const releves = scanTout(srcDir, ['.ts'], rawDir).separateurEtranger.map((v) => [v.fichier.split('/').pop(), v.row, v.ref])
+      const attendu = (fichier) => SEPARATEURS_RELEVES.map(([row, ref]) => [fichier, row, ref])
+      assert.deepEqual(releves, [...attendu('x.ts'), ...attendu('combat.md')], `livre de cœur ${sigle}`)
+    })
+  }
+})
+
+// (l) #4397 : une réf tient sur UNE ligne. Le contrat est la liste EXACTE des coupures relevées, sous marque de
+// commentaire, de liste, ou nue ; une réf entière, un chapitre suivi d'autre chose que `l.N` et un nombre qui n'est
+// pas un chapitre de livre restent silencieux.
+const lignesCoupees = (sigle) => [
+  `Coupée nue ${sigle} 08`,              // 1  relevé
+  'l.258 suite',                         // 2
+  `Coupée en commentaire (${sigle} ch.5`, // 3  relevé
+  '// l.12)',                            // 4
+  `Coupée en liste ${sigle} 12`,         // 5  relevé
+  '- l.28-30',                           // 6
+  `Entière (${spec(sigle, 4, '91')})`,   // 7  silence
+  `Chapitre puis prose ${sigle} 08`,     // 8  silence
+  'la ligne suivante',                   // 9
+  'Un nombre nu 08',                     // 10 silence
+  'l.3 ne suit aucun livre',             // 11
+  `Coupée après le sigle ${sigle}`,      // 12 relevé
+  ' * 62 l.270',                         // 13
+  `Coupée avant ch. ${sigle}`,           // 14 relevé
+  '// ch.13 l.471-473',                  // 15
+  `Coupée en folio ${sigle} 09`,         // 16 relevé
+  'p.12',                                // 17
+  `Sigle puis prose ${sigle}`,           // 18 silence
+  '62 pistoles',                         // 19
+  `Après l. ${sigle} 12 l.`,             // 20 relevé
+  '40 suite',                            // 21
+  `Après p. ${sigle} 12 p.`,             // 22 relevé
+  '40 suite',                            // 23
+  `Après ch. ${sigle} ch.`,              // 24 relevé
+  '12 l.40',                             // 25
+  `Plage pendante ${sigle} 12 l.40-`,    // 26 relevé
+  '45 suite',                            // 27
+  `Liste pendante ${sigle} 12 l.40/`,    // 28 relevé
+  '45 suite',                            // 29
+  `Point pendant ${sigle} 12 l.40+`,     // 30 relevé
+  '45 suite',                            // 31
+  `Marque /** ${sigle}`,                 // 32 relevé
+  '/** 12 l.40',                         // 33
+  `Marque /// ${sigle}`,                 // 34 relevé
+  '/// 12 l.40',                         // 35
+  `Citation ${sigle}`,                   // 36 relevé
+  '> 12 l.40',                           // 37
+  `Cellule ${sigle}`,                    // 38 relevé
+  '| 12 l.40 |',                         // 39
+  `Numérotée ${sigle}`,                  // 40 relevé
+  '2. 12 l.40',                          // 41
+  `Entière puis tiret ${sigle} 12 l.40`, // 42 silence
+  '-45 points',                          // 43
+  `Entière puis barre ${sigle} 12 l.40`, // 44 silence
+  '/45 suite',                           // 45
+  `Livre nommé ${sigle}`,                // 46 silence
+  '- 12 lances, l.5 du tableau',         // 47
+].join('\n') + '\n'
+
+test('(l) réf coupée par un saut de ligne : relevée EXACTEMENT, citants et fiches', () => {
+  for (const sigle of SIGLES_COEUR) {
+    withTempSrcAndRawDir({ 'x.ts': lignesCoupees(sigle) }, { 'combat.md': lignesCoupees(sigle) }, (srcDir, rawDir) => {
+      const releves = scanTout(srcDir, ['.ts'], rawDir).refCoupee.map((v) => [v.fichier.split('/').pop(), v.row, v.ref])
+      const attendu = (fichier) => [[fichier, 1, `${sigle} 08`], [fichier, 3, `${sigle} ch.5`], [fichier, 5, `${sigle} 12`], [fichier, 12, sigle], [fichier, 14, sigle], [fichier, 16, `${sigle} 09`],
+        [fichier, 20, `${sigle} 12 l.`], [fichier, 22, `${sigle} 12 p.`], [fichier, 24, `${sigle} ch.`], [fichier, 26, `${sigle} 12 l.40-`],
+        [fichier, 28, `${sigle} 12 l.40/`], [fichier, 30, `${sigle} 12 l.40+`], ...[32, 34, 36, 38, 40].map((n) => [fichier, n, sigle])]
+      assert.deepEqual(releves, [...attendu('x.ts'), ...attendu('combat.md')], `livre de cœur ${sigle}`)
     })
   }
 })
@@ -354,7 +434,7 @@ test('(f)/(h)/(i) : un arbre src/ portant un folio nu, un multi-folio et un foli
       assert.deepEqual(passe.bareFolio, [])
       assert.deepEqual(passe.chapterBoundaryFolio, [])
       assert.deepEqual(passe.multiFolioSplit, [])
-      assert.deepEqual(passe.folioSrc.map((v) => v.ref), ['LDB p.338', 'LDB 48 p.255', 'LDB 64 p.301'])
+      assert.deepEqual(passe.folioSrc.map((v) => v.ref), ['LDB p.338', 'LDB 48 p.255', 'LDB 64 p.301/303'])
     }),
   )
 })
@@ -631,7 +711,7 @@ test('(j) cliquet : un site DU stock ne fait pas échouer, un site NEUF et une e
   })
 })
 
-// --- (#925) la PASSE UNIQUE nourrit les dix classes : un corpus jouet portant UNE ligne fautive
+// --- (#925) la PASSE UNIQUE nourrit les douze classes : un corpus jouet portant UNE ligne fautive
 // par famille, UN seul `scanTout`, chaque détecteur voit la sienne. Un détecteur débranché de la
 // passe rougit ici en nommant sa classe (le rapport du garde, lui, resterait muet sur elle).
 const JOUET_SRC = [
@@ -640,9 +720,12 @@ const JOUET_SRC = [
   '// EDOC l.172 : réf de livre sans chapitre',                          // 3  bookNoChapterSrc
   '// RAW 16 l.105 : abréviation inconnue',                              // 4  unknownAbbr
   'const x = 1 // Amphibie (LDB p.338) : réf au folio',                  // 5  folioSrc
+  `// ${spec('LDB', 2, '651,710')} : séparateur étranger`,               // 6  separateurEtranger
+  '// réf coupée LDB 12',                                                // 7  refCoupee
+  '// l.28 : sur la ligne suivante',                                     // 8
 ].join('\n') + '\n'
 const jouetFiche = (sigle) => [
-  `Faim (${spec(sigle, 18, '417–422')}) plage à tiret cadratin`,           // 1  docsRaw emdash-range
+  `Faim (${spec(sigle, 18, '417–422')}) plage à tiret cadratin`,           // 1  separateurEtranger
   'ogres : Langue Magick (ADE II l.653)',                                // 2  docsRaw book-no-chapter + bookNoChapterSrc
   '**Source :** ADE II `08 - Le theatre de la guerre.md` l.89-131.',      // 3  docsRaw backtick-file
   "Ce passage n'est pas implémenté.",                                    // 4  implProse
@@ -666,13 +749,15 @@ test('(#925) passe UNIQUE : une ligne fautive par classe, un seul scanTout, chaq
       bareFolio: ['combat.md:6'],
       chapterBoundaryFolio: ['combat.md:7'],
       multiFolioSplit: ['combat.md:8'],
-      docsRaw: ['combat.md:1', 'combat.md:2', 'combat.md:3'],
+      separateurEtranger: ['x.ts:6', 'combat.md:1'], // les DEUX corpus de la même passe
+      refCoupee: ['x.ts:7'],
+      docsRaw: ['combat.md:2', 'combat.md:3'],
       implProse: ['combat.md:4'],
     }
     for (const [famille, sitesAttendus] of Object.entries(attendu)) {
       assert.deepEqual(sites(famille), sitesAttendus, `classe ${famille} : la passe unique ne la nourrit pas comme attendu`)
     }
-    assert.deepEqual(passe.docsRaw.map((v) => v.kind), ['emdash-range', 'book-no-chapter', 'backtick-file'])
+    assert.deepEqual(passe.docsRaw.map((v) => v.kind), ['book-no-chapter', 'backtick-file'])
     assert.equal(passe.unknownAbbr[0].abbr, 'RAW')
     assert.equal(passe.folioSrc[0].ref, 'LDB p.338')
     assert.deepEqual(passe.multiFolioSplit[0].folios.map((f) => f.folio), [301, 303])

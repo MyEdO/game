@@ -33,7 +33,7 @@ const perso = (id: string, over: Partial<Combatant> = {}): Combatant => (blessur
 })) as unknown as Combatant;
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as unknown as Weapon;
 /** CC réussi, DR 2 ; 43 sans double, 44 en double (Coup Critique, LDB 13). */
-const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2 });
+const jet = (roll: number) => ({ label: 'CC', base: 60, modifier: 0, target: 60, roll, success: true, sl: 2, difficulty: 'intermediaire' as const });
 
 const navire = (marin: Combatant): Combatant => {
   const c = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });

@@ -178,7 +178,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(st.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
     // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
-    expect(st.journal.some((l) => texteDe(l).includes('marche forcée'))).toBe(true);
+    expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: expect.objectContaining({ id: 'marcheForcee' }) }));
   });
 });
 
@@ -414,7 +414,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
     return 10 - rationCount(banc.getState().party[0]);
   };
 
-  it('Ogre (ADE II 2 l.755) : 3 nuits × 2 = 6 rations', () => {
+  it('Ogre (ADE II 2 l.751) : 3 nuits × 2 = 6 rations', () => {
     expect(nuitsConsommees(hero({ items: dixRations(), traits: [{ id: 'ogre' }] }))).toBe(6);
   });
 

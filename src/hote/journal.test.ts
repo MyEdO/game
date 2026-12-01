@@ -1,0 +1,189 @@
+import { describe, it, expect } from 'vitest';
+import { applyOps } from '../engine/ops';
+import { entreeDeDonnee } from '../engine/journal';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { desDuTest } from '../engine/dice.testkit';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { regles, refLabel } from '../data';
+import { fixtureText } from '../i18n/fixtureText';
+import { swimTestLabel } from '../noyau/index';
+import type { CampDuJet, ChiffresDuCoup, ContexteDuJet, EntreeDuCoup, EntreeDuJournal, SujetDuCamp } from '../engine/journal';
+import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
+import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
+import type { VainqueurOppose } from '../engine/tests';
+import { redigerLEntree, tonDeLEntree } from './journal';
+
+const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', items: [] });
+
+describe('le journal rédige l’acquisition et la donnée désignée', () => {
+  it('l’objet reçu par `giveTrapping` se dit par son libellé au catalogue, son nombre et sa source', () => {
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Générosité' });
+    expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
+  });
+
+  it('le profil personnalisé reçu se dit par son nom', () => {
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
+    expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');
+  });
+
+  it('une entrée `donnee` se dit par le libellé de l’entrée qu’elle désigne, au ton neutre', () => {
+    for (const r of regles) {
+      const entree = entreeDeDonnee({ category: 'regles', id: r.id });
+      expect(redigerLEntree(entree), r.id).toBe(r.label);
+      expect(tonDeLEntree(entree), r.id).toBe('neutre');
+    }
+  });
+});
+
+/** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
+const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
+  ({ nom: fixtureText('Brawn'), sujet: { teste: { characteristic }, difficulte }, roll: 45, cible: 60, dr: 2, ...extra });
+
+const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): EntreeDuJournal => ({ sorte: 'jet', camp, reussi, ...(contexte ? { contexte } : {}) });
+
+describe('le journal rédige un dé qu’aucune fenêtre n’a montré (#4574)', () => {
+  it('un Test : « qui — Test de <sujet> <Difficulté> : dé/cible, issue (DR) », la préposition élidée devant voyelle', () => {
+    expect(redigerLEntree(jet(campDe('endurance'), true))).toBe('Brawn — Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
+    expect(redigerLEntree(jet(campDe('force', { roll: 78, dr: -5 }, 'difficile'), false))).toBe('Brawn — Test de Force Difficile (−20) : 78/60, échec (DR -5).');
+  });
+
+  it('la précision de la donnée qui déclenche le Test se lit entre parenthèses', () => {
+    const camp = { ...campDe('force-mentale'), sujet: { teste: { characteristic: 'force-mentale' }, difficulte: 'intermediaire', precision: fixtureText('Racine') } } as const;
+    expect(redigerLEntree(jet(camp, false))).toBe('Brawn — Test de Force Mentale (Racine) Intermédiaire (+0) : 45/60, échec (DR +2).');
+  });
+
+  it('sans porteur et sans DR : le libellé seul', () => {
+    expect(redigerLEntree(jet({ nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 30, cible: 25 }, false, { id: 'seuil', verdict: fixtureText('la route cède') })))
+      .toBe('Péril : 30/25, la route cède.');
+    expect(redigerLEntree(jet({ ...campDe('endurance'), nom: null }, true))).toBe('Test d’Endurance Intermédiaire (+0) : 45/60, réussi (DR +2).');
+  });
+
+  it('une opposition : les deux jets sur une ligne, l’issue vue du défenseur sur les trois verdicts (LDB 12 l.160)', () => {
+    const attaquant = { nom: fixtureText('Gobelin'), sujet: { libelle: fixtureText('Force/Athlétisme') }, roll: 33, cible: 40, dr: 0 };
+    const defenseur = { nom: fixtureText('Brawn'), sujet: { teste: { characteristic: 'endurance' }, difficulte: 'intermediaire', precision: fixtureText('Étreinte') }, roll: 21, cible: 55, dr: 3 } as const;
+    const opposition = (vainqueur: VainqueurOppose, drAccorde?: number): EntreeDuJournal =>
+      ({ sorte: 'opposition', attaquant, defenseur: { ...defenseur, ...(drAccorde ? { drAccorde } : {}) }, vainqueur });
+    expect(redigerLEntree(opposition('defenseur'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — résiste.');
+    expect(redigerLEntree(opposition('attaquant'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — l’emporte.');
+    expect(redigerLEntree(opposition('egalite'))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3) — égalité, rien ne se passe.');
+    // LDB 62 l.280
+    expect(redigerLEntree(opposition('defenseur', 1))).toBe('Gobelin (Force/Athlétisme) 33/40 (DR +0) vs Brawn (Endurance — Étreinte) 21/55 (DR +3+1) — résiste.');
+  });
+
+  it('un dé nu : son total, avec son unité, porteur ou non', () => {
+    expect(redigerLEntree({ sorte: 'de', nom: fixtureText('Brawn'), libelle: fixtureText('Hauteur de chute'), roll: 7, total: 7, unite: 'm' })).toBe('Brawn — Hauteur de chute : dé 7, soit 7 m.');
+    expect(redigerLEntree({ sorte: 'de', nom: null, roll: 4, total: 6 })).toBe('Tirage : dé 4, soit 6.');
+  });
+
+  it('chaque situation de domaine dit son libellé et son issue selon le jet', () => {
+    const cas: [ContexteDuJet, CampDuJet, string, string][] = [
+      [{ id: 'faim', malus: 10 }, campDe('force'), 'Brawn — Faim : Test de Force (−10) : 45/60, il tient bon (DR +2).', 'Brawn — Faim : Test de Force (−10) : 45/60, ÉCHEC (DR +2).'],
+      [{ id: 'soif', malus: 0 }, campDe('force'), 'Brawn — Soif : Test de Force : 45/60, il tient bon (DR +2).', 'Brawn — Soif : Test de Force : 45/60, ÉCHEC (DR +2).'],
+      [{ id: 'marcheForcee', extenue: 2 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +2 Exténué (surchargé) (DR +2).'],
+      [{ id: 'marcheForcee', extenue: 1 }, campDe('force'), "Brawn — marche forcée : Test de Force : 45/60, il tient l'allure (DR +2).", 'Brawn — marche forcée : Test de Force : 45/60, ÉCHEC, +1 Exténué (DR +2).'],
+      [{ id: 'naufrage' }, campDe('force', {}, 'difficile'), `Brawn — ${swimTestLabel('difficile')} : 45/60, rejoint la surface et nage vers la côte.`, `Brawn — ${swimTestLabel('difficile')} : 45/60, emporté par les flots (noyé).`],
+      [{ id: 'dansLeDos' }, campDe('force'), 'Brawn — Force (dans le dos) : 45/60, réussi (DR +2).', 'Brawn — Force (dans le dos) : 45/60, échec (DR +2).'],
+      [{ id: 'mainEnsanglantee' }, campDe('dexterite', {}, 'accessible'), 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, réussite, il garde sa prise (DR +2).', 'Brawn — Main ensanglantée, Test de Dextérité Accessible (+20) : 45/60, échec (DR +2).'],
+      [{ id: 'ambitionAneantie' }, campDe('force-mentale'), 'Brawn — Ambition anéantie (Force Mentale) : 45/60, réussite, sans sombrer (DR +2).', 'Brawn — Ambition anéantie (Force Mentale) : 45/60, échec : il développe un Trauma psychologique, un Trait à choisir (DR +2).'],
+      [{ id: 'beteExtenuee' }, campDe('endurance', { nom: null }), "Une bête de l'attelage (Endurance) : 45/60, elle tient bon (DR +2).", "Une bête de l'attelage (Endurance) : 45/60, Exténuée (DR +2)."],
+      [{ id: 'calfatage' }, campDe('dexterite', {}, 'difficile'), "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, la voie d'eau est colmatée (DR +2).", "calfatage d'urgence (Dextérité Difficile (−20)) : 45/60, le calfatage ne tient pas (DR +2)."],
+      [{ id: 'renflouage', encombrement: { bateau: 20, cargaison: 4 } }, campDe('force'), 'renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0) (malus −24 Enc : 20 bateau + 4 cargaison)) : 45/60, il faudra s'y reprendre (DR +2)."],
+      [{ id: 'renflouage' }, campDe('force'), 'renflouage (Force Intermédiaire (+0)) : 45/60, remis à flot (DR +2).', "renflouage (Force Intermédiaire (+0)) : 45/60, il faudra s'y reprendre (DR +2)."],
+      [{ id: 'detection' }, { ...campDe('agilite'), sujet: { teste: { characteristic: 'agilite' }, difficulte: 'intermediaire', precision: fixtureText('Rochers') } }, 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, évité (DR +2).', 'Rochers — détection (Agilité Intermédiaire (+0)) : 45/60, impact ! (DR +2).'],
+      [{ id: 'repriseDeControle' }, campDe('force'), 'Brawn tente de reprendre le contrôle : 45/60, l’attelage est maîtrisé.', 'Brawn tente de reprendre le contrôle : 45/60, ACCIDENT.'],
+      [{ id: 'contreSort', net: -1 }, campDe('force'), 'Contre-sort de Brawn : 45/60, le Sort est DISSIPÉ (DR +2).', "Contre-sort de Brawn : 45/60, insuffisant — l'incantation se résout à DR -1 (DR +2)."],
+      [{ id: 'ragot', cargaison: 'cargaison-de-test' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en produit) (DR +2).'],
+      [{ id: 'ragot', cargaison: 'cargaison-de-test', relation: 'surplus' }, campDe('force'), 'Brawn — Force — cargaison-de-test : 45/60, un acheteur potentiel est approché (DR +2).', 'Brawn — Force — cargaison-de-test : 45/60, échoue — aucun acheteur trouvé (ce port en regorge) (DR +2).'],
+      [{ id: 'disponibilite', quantite: 3 }, { nom: null, sujet: { libelle: fixtureText('Corde') }, roll: 33, cible: 70 }, 'Corde — Disponibilité : 33/70, disponible ×3.', 'Corde — Disponibilité : 33/70, disponible ×3.'],
+      [{ id: 'seuil', verdict: fixtureText('verdict') }, { nom: null, sujet: { libelle: fixtureText('Péril') }, roll: 33, cible: 70 }, 'Péril : 33/70, verdict.', 'Péril : 33/70, verdict.'],
+    ];
+    for (const [contexte, camp, reussi, rate] of cas) {
+      expect(redigerLEntree(jet(camp, true, contexte)), `${contexte.id} réussi`).toBe(reussi);
+      expect(redigerLEntree(jet(camp, false, contexte)), `${contexte.id} raté`).toBe(rate);
+    }
+  });
+
+  it('un dé est au ton neutre', () => {
+    expect(tonDeLEntree(jet(campDe('force'), false))).toBe('neutre');
+    expect(tonDeLEntree({ sorte: 'de', nom: null, roll: 1, total: 1 })).toBe('neutre');
+  });
+
+  it('la forme refuse une charge étrangère à son id, un id hors vocabulaire, une chaîne brute en libellé', () => {
+    // @ts-expect-error une charge étrangère à son id
+    const charge: ContexteDuJet = { id: 'naufrage', malus: 1 };
+    // @ts-expect-error un id hors du vocabulaire fermé
+    const horsVocabulaire: ContexteDuJet = { id: 'resisteALaFaim' };
+    // @ts-expect-error un libellé brut ne se pose pas sur un champ `PlayerText`
+    const brut: SujetDuCamp = { libelle: 'Résistance' };
+    expect([charge, horsVocabulaire, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige un coup (#4574)', () => {
+  const camps: CampsDuCoup = { attaquant: fixtureText('Brawn'), cible: fixtureText('Gobelin') };
+  const touche: ToucheDuCoup = { id: 'touche', ...camps, forme: 'humanoide', mitigation: { pa: 'touches', be: 'deduit' } };
+  const chiffres = (c: Partial<ChiffresDuCoup> = {}): ChiffresDuCoup => ({ lieu: 'corps', relance: false, critique: false, degats: 9, blessures: 5, ...c });
+  const coup = (issue: ToucheDuCoup = touche, c: Partial<ChiffresDuCoup> = {}, plus: Partial<Extract<EntreeDuCoup, { chiffres: unknown }>> = {}): EntreeDuCoup =>
+    ({ sorte: 'coup', issue, chiffres: chiffres(c), ...plus });
+
+  it('un coup sans touche se dit par son issue', () => {
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps } })).toBe('Brawn manque Gobelin.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'rateEtAvantage', ...camps } })).toBe('Brawn rate son attaque ; Gobelin gagne +1 Avantage.');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'echangeNeutre', ...camps } })).toBe("Échange neutre : ni Brawn ni Gobelin ne prend l'avantage.");
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'horsDePortee', attaquant: camps.attaquant } })).toBe('Brawn : cible hors de portée.');
+    // LDB 62 l.272
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 2, bloque: false } })).toBe('Brawn repousse Gobelin de 2 m (Perturbante).');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'repoussement', ...camps, metres: 3, bloque: true } })).toBe('Brawn repousse Gobelin de 3 m (Perturbante — recul bloqué).');
+  });
+
+  it('une touche dit sa Localisation, ses Dégâts, ce qui les a mitigés et ses Blessures (LDB 18 l.53, l.55)', () => {
+    expect(redigerLEntree(coup(touche, { lieu: 'brasD' }))).toBe('Brawn touche Gobelin (Bras droit) : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
+    expect(redigerLEntree(coup(touche, { lieu: 'tete', relance: true, critique: true }))).toBe('Brawn touche Gobelin (nouvelle Localisation : Tête) : 9 dégâts − 4 (BE+PA) = 5 Blessures — CRITIQUE !');
+    expect(redigerLEntree({ sorte: 'coup', issue: touche, chiffres: { relance: false, critique: false, degats: 9, blessures: 5 } })).toBe('Brawn touche Gobelin : 9 dégâts − 4 (BE+PA) = 5 Blessures.');
+  });
+
+  it('les termes d’une touche : Structure, Atout Siège, coque, Sort (AA 10 l.98 ; ADE II 08 l.292 ; MDG 13 l.605 ; LDB 46 l.30)', () => {
+    const structure = { ...touche, structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } } as const;
+    expect(redigerLEntree(coup(structure, { lieu: undefined, degats: 25, blessures: 7 }))).toBe('Brawn touche Gobelin : 25 dégâts − 18 (BE 6 × 3 (Taille Énorme contre Moyenne) = 18, +PA) = 7 Blessures.');
+    expect(redigerLEntree(coup({ ...touche, siege: 2 }, { lieu: undefined, degats: 7, blessures: 10 }))).toBe('Brawn touche Gobelin : 7, doublés (Atout Siège), soit 14 dégâts − 4 (BE+PA) = 10 Blessures.');
+    expect(redigerLEntree(coup({ ...touche, coque: 'petites-armes' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau).');
+    expect(redigerLEntree(coup({ ...touche, coque: 'taille' }))).toBe('Brawn touche Gobelin, sans effet sur la coque (trop petit pour entamer cette coque).');
+    const sort = { ...touche, sort: { id: 'sort-de-test' }, mitigation: { pa: 'ignores', be: 'deduit' } } as const;
+    expect(redigerLEntree(coup(sort, { degats: 8, blessures: 5 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 3 (BE) = 5 Blessures.`);
+    expect(redigerLEntree(coup({ ...sort, mitigation: { pa: 'ignores', be: 'ignore' } }, { degats: 8, blessures: 8 }))).toBe(`Brawn lance ${refLabel('spells', { id: 'sort-de-test' })} sur Gobelin (Corps) : 8 dégâts − 0 (rien) = 8 Blessures.`);
+  });
+
+  it('une touche sans prise ne chiffre rien ; l’Éthéré, le Bouclier anti-flèches et l’Empoignade se disent (LDB 85 l.134 ; LDB 14 l.159)', () => {
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'sauvegarde' }))).toBe('Brawn touche Gobelin (Corps).');
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'ethere' }))).toBe('Brawn touche Gobelin… mais le coup passe au travers (seules les attaques magiques la blessent).');
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'bouclier-anti-fleches' }))).toBe('Le projectile se désagrège en entrant dans la zone — Gobelin est indemne (Bouclier anti-flèches).');
+    expect(redigerLEntree(coup(touche, {}, { sansPrise: 'empoignade' }))).toBe('Brawn touche Gobelin (Corps). Brawn empoigne Gobelin : ils sont Empoignés et Gobelin gagne l’État Empêtré.');
+  });
+
+  it('chaque incident suit la ligne du coup, sur les noms du coup (LDB 14 l.106, l.116 ; LDB 43 l.107)', () => {
+    const avec = (incidents: IncidentDuCoup[]) => redigerLEntree(coup(touche, {}, { incidents }));
+    const tete = 'Brawn touche Gobelin (Corps) : 9 dégâts − 4 (BE+PA) = 5 Blessures.';
+    expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: true }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard (succès dû au bonus → 0 DR).`);
+    expect(avec([{ id: 'tirDansLeTas', reussiteDueAuBonus: false }])).toBe(`${tete} Tir dans le tas : Gobelin est touché au hasard.`);
+    expect(avec([{ id: 'tirDevieDansLaMelee' }])).toBe(`${tete} Le tir dévie dans la mêlée et touche Gobelin !`);
+    expect(avec([{ id: 'riposte' }])).toBe(`${tete} Brawn contre-attaque en défendant.`);
+    expect(avec([{ id: 'reactionDeBouclier' }])).toBe(`${tete} Brawn riposte du bouclier comme si c’était son Action.`);
+    expect(avec([{ id: 'reveil' }, { id: 'riposte' }])).toBe(`${tete} Brawn réveille Gobelin en l’attaquant — le sommeil se rompt. Brawn contre-attaque en défendant.`);
+    expect(avec([{ id: 'martyr', pretre: fixtureText('Prêtre'), encaisses: 6 }])).toBe('Brawn touche Gobelin (Corps). Martyr : Prêtre reçoit les Dégâts à la place de Gobelin (6 PB, BE doublé).');
+    expect(redigerLEntree({ sorte: 'coup', issue: { id: 'manque', ...camps }, incidents: [{ id: 'riposte' }] })).toBe('Brawn manque Gobelin. Brawn contre-attaque en défendant.');
+  });
+
+  it('un coup est au ton neutre', () => {
+    expect(tonDeLEntree(coup())).toBe('neutre');
+  });
+
+  it('la forme refuse un id hors vocabulaire, une charge étrangère, une chaîne brute en nom', () => {
+    // @ts-expect-error un id hors du vocabulaire fermé
+    const horsVocabulaire: IncidentDuCoup = { id: 'parade' };
+    // @ts-expect-error une charge étrangère à son id
+    const charge: IncidentDuCoup = { id: 'riposte', encaisses: 2 };
+    // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
+    const brut: CampsDuCoup = { attaquant: 'Brawn', cible: camps.cible };
+    expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});

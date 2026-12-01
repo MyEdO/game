@@ -34,54 +34,37 @@ import { groupeAPoudre, groupeLance, maniementRetenu, type ManiementRetenu } fro
 import type { TriggeredEffect } from './flowCore';
 import { cannotWieldTwoHanded, handAmputated } from './trauma';
 import { mutationArmourBonus, nonDeviatableMutationAP, userLePADeMutation } from './corruption';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeBruteDe, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import {
-  findApparenceById,
-  findCareerById,
-  findCreatureById,
-  findSiegeEngineById,
-  findTrappingById,
-  trappingBrutParId,
-  weaponGroupBrutParId,
-  groupeDeLArme,
-  matiereDuGroupe,
-  groupeDeSiege,
-  qualityInstance,
-  refLabel,
-  estDotationDObjet,
-  bandeDe,
-  qualitesDesPiecesDuLivre,
-  type TrappingRef,
-  type TrappingData,
-  type ArmeDerivee,
-  type ItemCapabilities,
-} from '../data';
+  bandeDe, estDotationDObjet, groupeDeLArme, groupeDeSiege, matiereDuGroupe,
+  qualitesDesPiecesDuLivre, qualityInstance,
+} from '../data/schemas/catalogue/objets';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import type { ArmeDerivee, ItemCapabilities, TrappingData, TrappingResolver } from '../data/schemas/trappings.types';
+import type { TrappingRef } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import {
   candidatsDApparenceDObjet,
   apparencesAdmissiblesDObjet,
   messageDApparenceDObjet,
   referenceDApparenceDObjet,
-  munitionsReservees,
-} from '../data/apparencesObjets';
-
-/** Résolveur d'une Possession par id STABLE — signature de `findTrappingById`. Injecté aux coutures
- *  d'objet (défaut = règle GLOBALE) pour que le state route la couche de campagne (`objetDuNarratif`,
- *  #767) SANS que le moteur importe le store : il reçoit la fonction, reste PUR (règle stricte 3). */
-export type { TrappingResolver } from '../data/apparencesObjets';
-import type { TrappingResolver } from '../data/apparencesObjets';
+} from '../data/schemas/catalogue/apparences';
 import type { EntityAppearance } from './authoringAppearance';
 import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { craftEncDelta } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
-import type { Money } from './money';
+import { priceToMoney, toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { itemCapability } from './capabilities';
 import {
   loadRegister, objetSourceDeLArme, traitSourceDeLArme, modifierEtatDArmeDuTrait, aRecharger, chambrePleine, type WeaponLoadState,
@@ -101,6 +84,11 @@ import { faitDObjet, type FaitDObjet } from './faits';
 import { cocherLaDotation } from './casesDeCarriere';
 import type { InventaireDAuteur } from '../data/schemas/defs-scenes/scene';
 
+export type { TrappingResolver } from '../data/schemas/trappings.types';
+
+const trappingDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeDe('trappings', id, cat);
+const trappingBrutDuCatalogue = (cat: Catalogue): TrappingResolver => (id) => entreeBruteDe('trappings', id, cat);
+
 /** Fiche d'un objet déjà né pour les règles qui la consultent à l'usage. #2967 */
 export function ficheDObjetPorte(objet: { trappingId?: string }, resolveTrapping: TrappingResolver): TrappingData | undefined {
   return objet.trappingId ? resolveTrapping(objet.trappingId) : undefined;
@@ -113,25 +101,30 @@ export interface ContexteDeNaissanceDObjet {
 }
 
 /** Contexte du destinataire au moment de la naissance, sans lecture d’état global. */
-export function contexteDeNaissanceDObjet(porteur: Pick<Combatant, 'species' | 'career'>): ContexteDeNaissanceDObjet {
-  return { espece: porteur.species, classe: findCareerById(porteur.career)?.class.id };
+export function contexteDeNaissanceDObjet(
+  porteur: Pick<Combatant, 'species' | 'career'>,
+  cat: Catalogue = catalogueDuProcessus(),
+): ContexteDeNaissanceDObjet {
+  return { espece: porteur.species, classe: entreeDe('careers', porteur.career, cat)?.class.id };
 }
 
 function deciderApparenceALaNaissance<T extends GabaritDObjet>(
   objet: T,
   contexte: ContexteDeNaissanceDObjet | undefined,
-  resolveTrapping: TrappingResolver,
-  auteur?: { id: string },
+  resolveTrapping: TrappingResolver | undefined,
+  auteur: { id: string } | undefined,
+  cat: Catalogue,
 ): T {
+  const resoudre = resolveTrapping ?? trappingBrutDuCatalogue(cat);
   if (auteur) {
-    if (!choisirApparenceDObjet(objet, auteur.id, resolveTrapping))
-      throw new Error(messageDApparenceDObjet(objet.trappingId, auteur.id, resolveTrapping));
+    if (!choisirApparenceDObjet(objet, auteur.id, resoudre, cat))
+      throw new Error(messageDApparenceDObjet(objet.trappingId, auteur.id, resoudre, cat));
     return objet;
   }
   if (!contexte || !objet.trappingId) return objet;
   const forme = objet.shape?.id;
   const qualites = objet.qualities.map((q) => q.id);
-  const candidates = apparencesAdmissiblesDObjet(objet, resolveTrapping).flatMap((a) => {
+  const candidates = apparencesAdmissiblesDObjet(objet, resoudre, cat).flatMap((a) => {
     if (!a.forme || a.forme.id !== forme) return [];
     const criteres: [string[] | undefined, readonly string[]][] = [
       [a.especes, contexte.espece ? [contexte.espece] : []],
@@ -143,7 +136,7 @@ function deciderApparenceALaNaissance<T extends GabaritDObjet>(
     return [{ id: a.id, specificite: axes.length }];
   });
   candidates.sort((a, b) => b.specificite - a.specificite || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (candidates[0]) choisirApparenceDObjet(objet, candidates[0].id, resolveTrapping);
+  if (candidates[0]) choisirApparenceDObjet(objet, candidates[0].id, resoudre, cat);
   return objet;
 }
 
@@ -287,7 +280,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.753-757) — propagée vers `Weapon.sizeFor`. */
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée vers `Weapon.sizeFor`. */
   sizeFor?: import('./size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
@@ -336,8 +329,8 @@ function construireLeProfilDArme(spec: Omit<WeaponSpec, 'uid'> & { uid?: string 
 
 /** L'entrée de catalogue `id` est-elle DÉCLARÉE « Bouclier » (`TrappingData.shield`) ? LDB 62 l.33-35 ;
  *  AA 08 l.156 ; ZI 13 l.911. ≠ l'Atout Protectrice (AA 08 l.290 ; ADE II 02 l.660). */
-export const isShieldTrapping = (id: string | undefined, resolveTrapping: TrappingResolver = findTrappingById): boolean =>
-  !!(id && resolveTrapping(id)?.shield);
+export const isShieldTrapping = (id: string | undefined, resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !!(id && (resolveTrapping ?? trappingDuCatalogue(cat))(id)?.shield);
 
 /** LDB 62 l.33-35 */
 export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === true;
@@ -346,9 +339,9 @@ export const isShieldItem = (x: { shield?: boolean }): boolean => x.shield === t
 export type SourceDeForme = Pick<Weapon, 'shape' | 'apparence' | 'natural' | 'trappingId'>;
 
 /** #2967 */
-export function apparencesCandidates(x: SourceDeForme): string[] {
+export function apparencesCandidates(x: SourceDeForme, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (x.natural || !x.shape) return [];
-  const apparence = findApparenceById(x.apparence);
+  const apparence = entreeDe('apparences', x.apparence, cat);
   const racine = apparence?.forme?.id ?? apparence?.id;
   return apparence && racine === x.shape.id && apparence.id !== racine
     ? [apparence.id, x.shape.id] : [x.shape.id];
@@ -357,13 +350,14 @@ export function apparencesCandidates(x: SourceDeForme): string[] {
 /** #2967 */
 export function choisirApparenceDObjet<T extends Pick<ItemInstance, 'trappingId' | 'apparence' | 'shape'>>(
   objet: T, apparence: string, resolveTrapping: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const candidats = candidatsDApparenceDObjet(objet.trappingId, apparence, resolveTrapping);
+  const candidats = candidatsDApparenceDObjet(objet.trappingId, apparence, resolveTrapping, cat);
   if (candidats[0] !== apparence) return false;
   const racine = racineDesCandidats(candidats);
   if (!racine) return false;
   objet.shape = { id: racine };
-  const reference = referenceDApparenceDObjet(objet.trappingId, apparence, resolveTrapping);
+  const reference = referenceDApparenceDObjet(objet.trappingId, apparence, resolveTrapping, cat);
   if (reference) objet.apparence = reference.id;
   else delete objet.apparence;
   return true;
@@ -371,17 +365,28 @@ export function choisirApparenceDObjet<T extends Pick<ItemInstance, 'trappingId'
 
 /** Les apparences d'objet choisies pour un porteur, keyées par trapping : celle de l'auteur (`override`), sinon celle
  *  de sa créature. #2967 */
-export const apparencesObjetsDe = (override: Pick<EntityAppearance, 'apparencesObjets'> | undefined, creatureId: string | undefined): NonNullable<EntityAppearance['apparencesObjets']> =>
-  ({ ...findCreatureById(creatureId)?.appearance?.apparencesObjets, ...override?.apparencesObjets });
+export const apparencesObjetsDe = (
+  override: Pick<EntityAppearance, 'apparencesObjets'> | undefined,
+  creatureId: string | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): NonNullable<EntityAppearance['apparencesObjets']> =>
+  ({ ...entreeDe('creatures', creatureId, cat)?.appearance?.apparencesObjets, ...override?.apparencesObjets });
 
 /** #2967 */
-export function deciderApparencesDesArmes(resolveTrapping: TrappingResolver, weapons: Weapon[], override: Pick<EntityAppearance, 'apparencesObjets'> | undefined, creatureId: string | undefined, instances: readonly ItemInstance[] = []): void {
-  const choisies = apparencesObjetsDe(override, creatureId);
+export function deciderApparencesDesArmes(
+  resolveTrapping: TrappingResolver,
+  weapons: Weapon[],
+  override: Pick<EntityAppearance, 'apparencesObjets'> | undefined,
+  creatureId: string | undefined,
+  instances: readonly ItemInstance[] = [],
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
+  const choisies = apparencesObjetsDe(override, creatureId, cat);
   const uids = new Set(instances.map((i) => i.uid));
   for (const w of weapons) {
     if (!w.trappingId || (w.uid !== undefined && uids.has(w.uid))) continue;
     const apparence = choisies[w.trappingId]?.id;
-    if (apparence !== undefined) choisirApparenceDObjet(w, apparence, resolveTrapping);
+    if (apparence !== undefined) choisirApparenceDObjet(w, apparence, resolveTrapping, cat);
   }
 }
 
@@ -389,7 +394,10 @@ export function deciderApparencesDesArmes(resolveTrapping: TrappingResolver, wea
 export const racineDesCandidats = (candidats: readonly string[]): string | undefined => candidats[candidats.length - 1];
 
 /** Forme résolue d'une SourceDeForme : racine de ses apparences candidates. */
-export const formeResolue = (x: SourceDeForme): string | undefined => racineDesCandidats(apparencesCandidates(x));
+export const formeResolue = (
+  x: SourceDeForme,
+  cat: Catalogue = catalogueDuProcessus(),
+): string | undefined => racineDesCandidats(apparencesCandidates(x, cat));
 
 /** LDB 62 l.28 */
 export const isUnarmed = (w: { unarmed?: boolean }): boolean => w.unarmed === true;
@@ -436,21 +444,26 @@ function kindOf(categorie: string): ItemKind {
 export type GabaritDObjet = Omit<ItemInstance, 'uid'>;
 
 /** Les objets locaux gardent leur fiche. Une fiche globale active est ramenée à son profil de base à la naissance. */
-function fichePourLeGabarit(id: string, resolveTrapping: TrappingResolver): TrappingData | undefined {
+function fichePourLeGabarit(id: string, resolveTrapping: TrappingResolver | undefined, cat: Catalogue): TrappingData | undefined {
+  if (!resolveTrapping) return entreeBruteDe('trappings', id, cat);
   const fiche = resolveTrapping(id);
-  const brut = trappingBrutParId(id);
-  return brut?.variants?.length && fiche !== brut && fiche === findTrappingById(id) ? brut : fiche;
+  return fiche && fiche === entreeDe('trappings', id, cat) ? entreeBruteDe('trappings', id, cat) : fiche;
 }
 
 /** Gabarit d'objet depuis le catalogue par son `id` STABLE, PUR. Pose `trappingId` (réf de re-dérivation).
  *  Id inconnu → null (objet hors-base → `customTrapping`). L'entrée RÉSOLUE hors de `INSTANCIABLE_PAR_ID`
  *  lève (`dansLaSousListe`). */
-export function gabaritDObjet(id: string, resolveTrapping: TrappingResolver = trappingBrutParId, contexte?: ContexteDeNaissanceDObjet): GabaritDObjet | null {
-  const resolu = fichePourLeGabarit(id, resolveTrapping);
+export function gabaritDObjet(
+  id: string,
+  resolveTrapping?: TrappingResolver,
+  contexte?: ContexteDeNaissanceDObjet,
+  cat: Catalogue = catalogueDuProcessus(),
+): GabaritDObjet | null {
+  const resolu = fichePourLeGabarit(id, resolveTrapping, cat);
   if (!resolu) return null;
   if (!dansLaSousListe(INSTANCIABLE_PAR_ID, resolu))
     throw new Error(`gabaritDObjet: "${resolu.id}" porte un marqueur hors de INSTANCIABLE_PAR_ID (${INSTANCIABLE_PAR_ID.horsMarqueurs.join(', ')}) : pas un objet possédable.`);
-  return deciderApparenceALaNaissance(gabaritDuCatalogue(resolu), contexte, resolveTrapping);
+  return deciderApparenceALaNaissance(gabaritDuCatalogue(resolu), contexte, resolveTrapping, undefined, cat);
 }
 
 /** Projection commune d’une fiche d’objet ou d’engin vers le gabarit du moteur. */
@@ -484,8 +497,14 @@ const instanceDuGabarit = (g: GabaritDObjet, uid: string): ItemInstance => ({ ui
 
 /** Instance d'objet depuis le catalogue par son `id` STABLE : le gabarit (`gabaritDObjet`) qui entre dans
  *  l'état sous un uid neuf. Id inconnu → null. */
-export function itemFromTrappingById(id: string, idNeuf: FabriqueDId, resolveTrapping: TrappingResolver = trappingBrutParId, contexte?: ContexteDeNaissanceDObjet): ItemInstance | null {
-  const g = gabaritDObjet(id, resolveTrapping, contexte);
+export function itemFromTrappingById(
+  id: string,
+  idNeuf: FabriqueDId,
+  resolveTrapping?: TrappingResolver,
+  contexte?: ContexteDeNaissanceDObjet,
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance | null {
+  const g = gabaritDObjet(id, resolveTrapping, contexte, cat);
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
 }
 
@@ -494,15 +513,17 @@ export function objetsDeLInventaire(
   inventaire: InventaireDAuteur,
   uid: (trappingId: string) => string,
   apparences: EntityAppearance['apparencesObjets'] = {},
-  resolveTrapping: TrappingResolver = trappingBrutParId,
+  resolveTrapping?: TrappingResolver,
   contexte?: ContexteDeNaissanceDObjet,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
+  const resoudre = resolveTrapping ?? trappingBrutDuCatalogue(cat);
   return Object.entries(inventaire).flatMap(([id, porte]) => {
-    const fiche = fichePourLeGabarit(id, resolveTrapping);
+    const fiche = fichePourLeGabarit(id, resolveTrapping, cat);
     if (!fiche || !dansLaSousListe(INSTANCIABLE_PAR_ID, fiche)) return [];
     const choix = apparences[id];
-    const apparence = choix && !messageDApparenceDObjet(id, choix.id, resolveTrapping) ? choix : undefined;
-    const gabarit = deciderApparenceALaNaissance(gabaritDuCatalogue(fiche), contexte, resolveTrapping, apparence);
+    const apparence = choix && !messageDApparenceDObjet(id, choix.id, resoudre, cat) ? choix : undefined;
+    const gabarit = deciderApparenceALaNaissance(gabaritDuCatalogue(fiche), contexte, resoudre, apparence, cat);
     return [{ ...instanceDuGabarit(gabarit, uid(id)), equipped: porte === true }];
   });
 }
@@ -517,27 +538,29 @@ export function objetsDeLInventaire(
 export function itemFromTrappingRef(
   ref: Extract<TrappingRef, { id: string; type?: never }>,
   idNeuf: FabriqueDId,
-  resolveTrapping: TrappingResolver = trappingBrutParId,
+  resolveTrapping?: TrappingResolver,
   contexte?: ContexteDeNaissanceDObjet,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance | null {
-  const g = gabaritDeLaRef(ref, resolveTrapping, contexte);
+  const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
   return g ? instanceDuGabarit(g, idNeuf('it')) : null;
 }
 
 /** Le gabarit (`GabaritDObjet`) d'une `TrappingRef` résolue : la couture de `itemFromTrappingRef`, sans uid. */
 function gabaritDeLaRef(
   ref: Extract<TrappingRef, { id: string; type?: never }>,
-  resolveTrapping: TrappingResolver,
+  resolveTrapping: TrappingResolver | undefined,
   contexte: ContexteDeNaissanceDObjet | undefined,
+  cat: Catalogue,
 ): GabaritDObjet | null {
-  const it = gabaritDObjet(ref.id, resolveTrapping);
+  const it = gabaritDObjet(ref.id, resolveTrapping, undefined, cat);
   if (!it) return null;
   if (ref.spec) it.spec = ref.spec;
   if (ref.qualities?.length) {
     // #657
     it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
   }
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping);
+  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence, cat);
 }
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
@@ -573,16 +596,36 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
   return prises;
 }
 
+/** La valeur d'un objet en sous de cuivre : le prix de son trapping, fois ses unités ; 0 sans prix. */
+const valeurDeLObjet = (i: ItemInstance, cat: Catalogue): number => {
+  const prix = entreeDe('trappings', i.trappingId, cat)?.price;
+  return prix ? toBrass(priceToMoney(prix)) * unitesDeLObjet(i) : 0;
+};
+
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.29, l.69 */
+const objetsAPrix = (c: Combatant, cat: Catalogue): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i, cat) > 0);
+
+/** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+export function objetLePlusPrecieux(c: Combatant, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  return objetsAPrix(c, cat).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i, cat) > valeurDeLObjet(m, cat) ? i : m), undefined);
+}
+
+/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.29, l.69 */
+export function objetAuHasard(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  const objets = objetsAPrix(c, cat);
+  return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
+}
+
 /** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
  *  re-dérive. Mute `c`. */
-export function retirerLesUnites(c: Combatant, prises: Readonly<Record<string, number>>): void {
+export function retirerLesUnites(c: Combatant, prises: Readonly<Record<string, number>>, cat: Catalogue = catalogueDuProcessus()): void {
   c.items = (c.items ?? []).flatMap((i) => {
     const m = prises[i.uid];
     if (!m) return [i];
     const reste = unitesDeLObjet(i) - m;
     return reste > 0 ? [{ ...i, qty: reste }] : [];
   });
-  recomputeLoadout(c);
+  recomputeLoadout(c, cat);
 }
 
 /** Objet « custom » minimal (trinket / objet de quête) quand le nom n'est PAS un vrai trapping de la
@@ -598,20 +641,34 @@ const gabaritCustom = (name: string): GabaritDObjet => ({ label: name, kind: 'mi
 /** Résout l'ItemInstance d'un don : objet du catalogue (`trappingId`) ou objet personnalisé
  *  (`custom`, nom libre hors-base). SOURCE UNIQUE (applyEffects + ramassage de prop). `source` (optionnel) =
  *  entité déclenchante (sort/talent/…) — stampée sur l'instance pour l'ancrage de règle (`ItemInstance.source`). */
-export function itemFromGive(give: DonDObjet, idNeuf: FabriqueDId, source?: EffectSource, resolveTrapping: TrappingResolver = trappingBrutParId, contexte?: ContexteDeNaissanceDObjet): ItemInstance {
-  return instanceDuGabarit(gabaritDuDon(give, source, resolveTrapping, contexte), idNeuf('it'));
+export function itemFromGive(
+  give: DonDObjet,
+  idNeuf: FabriqueDId,
+  source?: EffectSource,
+  resolveTrapping?: TrappingResolver,
+  contexte?: ContexteDeNaissanceDObjet,
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance {
+  return instanceDuGabarit(gabaritDuDon(give, source, resolveTrapping, contexte, cat), idNeuf('it'));
 }
 
 /** Paramètres de construction d'une instance d'objet. */
-type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[] };
+type DonDObjet = { trappingId?: string; custom?: string; teinte?: { id: string }; apparence?: { id: string }; qualities?: string[]; price?: Money };
 
 /** Le gabarit de l'objet d'un Effet `giveTrapping` : la couture de `itemFromGive`, sans uid. */
-function gabaritDuDon(give: DonDObjet, source: EffectSource | undefined, resolveTrapping: TrappingResolver, contexte?: ContexteDeNaissanceDObjet): GabaritDObjet {
-  const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
+function gabaritDuDon(
+  give: DonDObjet,
+  source: EffectSource | undefined,
+  resolveTrapping: TrappingResolver | undefined,
+  contexte: ContexteDeNaissanceDObjet | undefined,
+  cat: Catalogue,
+): GabaritDObjet {
+  const it = (give.trappingId ? gabaritDObjet(give.trappingId, resolveTrapping, undefined, cat) : null) ?? gabaritCustom(give.custom ?? give.trappingId ?? 'Objet');
   if (source) it.source = source;
   if (give.teinte) it.teinte = give.teinte.id;
+  if (give.price) it.price = give.price;
   it.qualities = withGiveQualities(it.qualities, give);
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence);
+  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, give.apparence, cat);
 }
 
 /** Fusionne les qualités MAGIQUES ajoutées d'un `giveTrapping` (`give.qualities` = ids de scène) aux
@@ -623,14 +680,23 @@ export function withGiveQualities(base: QualityInstance[], give: { qualities?: s
 /** Qualités RÉSOLUES d'un `giveTrapping` = qualités de la def du catalogue (`itemFromGive`) + qualités
  *  magiques ajoutées. Même liste que l'objet effectivement reçu (apply) → sert l'AFFICHAGE des chips de
  *  butin, qu'elles vivent dans la def (objet catalogué) ou sur l'Effet (magique). */
-export function giveTrappingQualities(give: { objet?: { id: string }; custom?: string; qualities?: string[] }, resolveTrapping: TrappingResolver = findTrappingById): QualityInstance[] {
-  return resolveQualities(objetAuProfilEffectif(gabaritDuDon({ ...give, trappingId: give.objet?.id }, undefined, resolveTrapping))).map((r) => r.instance);
+export function giveTrappingQualities(
+  give: { objet?: { id: string }; custom?: string; qualities?: string[] },
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
+): QualityInstance[] {
+  const gabarit = gabaritDuDon({ ...give, trappingId: give.objet?.id }, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
+  return resolveQualities(objetAuProfilEffectif(gabarit, cat), cat).map((r) => r.instance);
 }
 
 /** Libellé d'affichage d'un Effet `giveTrapping` (catalogue → label, sinon nom custom). */
-export function giveTrappingLabel(give: { objet?: { id: string }; custom?: string }, resolveTrapping: TrappingResolver = findTrappingById): string {
+export function giveTrappingLabel(
+  give: { objet?: { id: string }; custom?: string },
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
+): string {
   const id = give.objet?.id;
-  return id ? (resolveTrapping(id)?.label ?? id) : (give.custom ?? 'Objet');
+  return id ? ((resolveTrapping ?? trappingDuCatalogue(cat))(id)?.label ?? id) : (give.custom ?? 'Objet');
 }
 
 /** Libellé D'AFFICHAGE d'une instance d'objet, DÉRIVÉ de son id STABLE (`trappingId` → libellé FR du
@@ -638,53 +704,34 @@ export function giveTrappingLabel(give: { objet?: { id: string }; custom?: strin
  *  pour les objets du narratif et les objets personnalisés. SOURCE UNIQUE de l'affichage
  *  du nom d'un objet catalogué (fiche/sac/pickers) : un objet CATALOGUÉ ne rend jamais son id brut, même si
  *  son champ `label` a dérivé (save ancienne, donnée fautive). */
-export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType'>): string {
+export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec' | 'subType'>, cat: Catalogue = catalogueDuProcessus()): string {
   if (!it.trappingId) return it.label;
-  const categorie = groupeDeSiege(it.subType) ? 'siegeEngines' : 'trappings';
-  return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label);
+  const categorie = groupeDeSiege(it.subType, cat) ? 'siegeEngines' : 'trappings';
+  return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label, cat);
 }
 
-/** Limite d'Encombrement = (Bonus de Force + Bonus d'Endurance) × facteur (ogre ADE II 2 l.755 :
- *  ×2), +2 par niveau de Costaud (LDB ; talent Costaud : « Augmentez les Points d'Encombrement … de
- *  votre niveau × 2 » — le bonus de Costaud n'est PAS multiplié, il s'ajoute après). Le facteur JAMAIS
- *  cumulatif : le PLUS GRAND des Traits raciaux porteurs l'emporte (`traitEncumbranceFactor`, Ogre). */
+/** LDB 61 l.5 · LDB 10 l.271 · ADE II 02 l.751 */
 export function maxEncumbrance(c: Combatant): number {
   const factor = traitEncumbranceFactor(c);
   return (bonus(baseWithTraits(c, 'force')) + bonus(baseWithTraits(c, 'endurance'))) * factor + talentEncumbranceBonus(c);
 }
 
-/** Encombrement transporté par une liste d'`ItemInstance` — PUR, sans porteur. Les objets PORTÉS
- *  sur le corps (armure ET accessoire) voient leur Encombrement réduit de 1 — souvent 0 une fois
- *  portés (LDB 61 l.21). Les armes tenues et le matériel simplement transporté gardent leur
- *  Encombrement plein ; un objet RANGÉ dans un contenant est absorbé par celui-ci (LDB 64 l.5) et ne
- *  compte pas au total. Réutilisée par `totalEncumbrance` (héros) ET `possessionTotalEnc` (§5,
- *  SOCLE POSSESSIONS #616) — SOURCE UNIQUE de la sommation d'items, jamais un `Combatant` factice. */
-export function itemsEncumbrance(items: readonly GabaritDObjet[]): number {
+/** LDB 60 l.18, l.62 · LDB 61 l.21, l.29 · LDB 64 l.5 · ADE II 02 l.751 · #616 */
+export function itemsEncumbrance(items: readonly GabaritDObjet[], cat: Catalogue = catalogueDuProcessus()): number {
   return (items ?? []).reduce((s, i) => {
-    if (i.inside) return s; // rangé dans un contenant → absorbé par lui (LDB 64 l.5), ne compte pas
-    // Pas de doublement d'Enc à l'exécution (ADE II 2 l.755 : « la version ogre… vaut deux fois
-    // l'Encombrement classique »). Vérifié valeur par valeur contre les tables l.609-654 : le
-    // catalogue ogre (`massue-ogre`, `grande-massue-ogre`, `pistolet-ogre`, `pansiere-ogre`…) est
-    // DÉJÀ saisi à son Enc final (l.604 : « les points d'Encombrement n'ont donc pas besoin d'être
-    // doublés »). Toute future « version ogre » d'une possession courante se catalogue de la MÊME
-    // façon : une entrée `trappings.json` dédiée à Enc/prix déjà ×2, pas un multiplicateur ici —
-    // `sizeFor` reste réservé au malus de Taille hors-gabarit (`combat.ts` l.507).
-    const enc = (i.enc || 0) + craftEncDelta(i); // Léger -1 / Volumineux +1 (LDB 60)
-    if (!!i.equipped && i.subType === 'protheses') return s; // prothèse portée = Enc 0 (LDB 73)
-    // Objet PORTÉ sur le corps (`isWearable`) : -1 (LDB 61 l.21) ;
-    // armure Volumineux portée = 1 (LDB 60 l.62).
+    if (i.inside) return s;
+    const enc = (i.enc || 0) + craftEncDelta(i, cat);
+    if (!!i.equipped && i.subType === 'protheses') return s; // LDB 73
     const worn = !!i.equipped && isWearable(i);
-    const eff = worn ? (i.kind === 'armor' && hasQuality(i, 'volumineux') ? 1 : enc - 1) : enc;
-    // Monnaie PERSONNELLE portée par l'instance (Bourse) : 1 Enc / 200 PIÈCES (LDB 61 l.29) — le NOMBRE
-    // de pièces, pas leur valeur en sous.
+    const eff = worn ? (i.kind === 'armor' && hasQuality(i, 'volumineux', cat) ? 1 : enc - 1) : enc;
     const moneyEnc = i.money ? Math.floor((i.money.gold + i.money.silver + i.money.brass) / 200) : 0;
     return s + Math.max(0, eff) + moneyEnc;
   }, 0);
 }
 
 /** Encombrement transporté par un héros — délègue à `itemsEncumbrance` (§A, #616). */
-export function totalEncumbrance(c: Combatant): number {
-  return itemsEncumbrance(c.items ?? []);
+export function totalEncumbrance(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return itemsEncumbrance(c.items ?? [], cat);
 }
 
 /** Armure vide : PA uniforme `ap` sur toutes les localisations (0 par défaut). */
@@ -717,44 +764,38 @@ type ArmePortee = Pick<ItemInstance, 'trappingId' | 'hands' | 'subType' | 'manie
 
 /** Contexte de maniement de l'arme `it` tenue par `c` : son fait monté (`c.mountId`) et le maniement
  *  retenu ; `uneSeuleMain` : une seule main peut la tenir (l'autre occupée ou perdue). */
-function contexteDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain = false): ContexteDeManiement {
-  const brut = ficheDObjetPorte(it, trappingBrutParId);
-  const arme = { ...it, manieAussi: maniementDuProfil(it, brut, findTrappingById(brut?.id)) };
-  return { mounted: !!c.mountId, maniement: maniementRetenu(c, arme, uneSeuleMain ? 1 : undefined) };
+function contexteDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain: boolean, cat: Catalogue): ContexteDeManiement {
+  const brut = entreeBruteDe('trappings', it.trappingId, cat);
+  const arme = { ...it, manieAussi: maniementDuProfil(it, brut, entreeDe('trappings', brut?.id, cat)) };
+  return { mounted: !!c.mountId, maniement: maniementRetenu(c, arme, uneSeuleMain ? 1 : undefined, cat) };
 }
 
 /** Mains qu'occupe l'arme `it` tenue par `c` (`contexteDuPorteur`). LDB 62 l.143 ; AA 08 l.343 */
-export function mainsDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain = false): 1 | 2 {
-  return weaponHands(it, contexteDuPorteur(c, it, uneSeuleMain));
+export function mainsDuPorteur(c: Combatant, it: ArmePortee, uneSeuleMain = false, cat: Catalogue = catalogueDuProcessus()): 1 | 2 {
+  return weaponHands(it, contexteDuPorteur(c, it, uneSeuleMain, cat));
 }
 
 /** La main principale du set `lo` tient, pour son porteur `c`, une arme qu'aucun maniement ne tient à une
  *  main (plus de main secondaire). */
-export function setADeuxMains(c: Combatant, lo: WeaponLoadout): boolean {
+export function setADeuxMains(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): boolean {
   const main = lo.main ? (c.items ?? []).find((i) => i.uid === lo.main) : undefined;
-  return !!main && mainsDuPorteur(c, main, true) === 2;
+  return !!main && mainsDuPorteur(c, main, true, cat) === 2;
 }
 
-/** Arme éligible à la MAIN SECONDAIRE (LDB 14 l.138 : « une arme de combat rapproché à une main OU un
- *  pistolet ») : arme de mêlée à UNE main, ou une arme à distance portant l'Atout Pistolet (qualité
- *  `pistolet` — « peut attaquer en Combat rapproché », inclut l'Arbalète de poing). Exclut donc les
- *  arcs/arbalètes ordinaires et toute arme à deux mains. Détection du pistolet par la QUALITÉ (id stable,
- *  multilangue-safe), pas par le nom. */
-export function isOffHandEligible(it: ItemInstance): boolean {
+/** LDB 14 l.138 */
+export function isOffHandEligible(it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (it.kind !== 'melee' && it.kind !== 'distance') return false;
   if (weaponHands(it) !== 1) return false;
   if (it.kind === 'melee') return true;
-  return hasQuality(it, 'pistolet'); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
+  return hasQuality(it, 'pistolet', cat); // Atout Pistolet (qualities.json id) — seule arme à distance utilisable de la 2nde main
 }
 
-/** Couche de PORT d'une pièce d'armure (LDB 63) : le « Cuir souple » « peut être porté sans pénalité
- *  sous n'importe quelle autre Armure » (l.60) ; une armure Flexible « peut être portée sous une
- *  couche d'armure non Flexible » (l.74) ; le reste forme la couche extérieure rigide.
- *  Une seule pièce par couche et par localisation. */
-export type ArmourLayer = 'souple' | 'flexible' | 'rigide';
-export function armourLayer(it: QualityCarrier): ArmourLayer {
+type ArmourLayer = 'souple' | 'flexible' | 'rigide';
+
+/** LDB 63 l.60, l.74 */
+export function armourLayer(it: QualityCarrier, cat: Catalogue = catalogueDuProcessus()): ArmourLayer {
   if (it.subType === 'cuir-souple') return 'souple'; // type d'armure « Cuir souple » (id)
-  if (hasQuality(it, 'flexible')) return 'flexible';
+  if (hasQuality(it, 'flexible', cat)) return 'flexible';
   return 'rigide';
 }
 
@@ -775,20 +816,20 @@ export function isWearable(it: GabaritDObjet): boolean {
 }
 
 /** Remplissage actuel d'un contenant (LDB 64) : somme de l'Enc des objets rangés DEDANS (`inside === containerUid`). PUR. */
-export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: string): number {
+export function containerFillEnc(c: Pick<Combatant, 'items'>, containerUid: string, cat: Catalogue = catalogueDuProcessus()): number {
   return (c.items ?? [])
     .filter((i) => i.inside === containerUid)
-    .reduce((s, i) => s + (i.enc || 0) + craftEncDelta(i), 0);
+    .reduce((s, i) => s + (i.enc || 0) + craftEncDelta(i, cat), 0);
 }
 
 /** Peut-on ranger `it` dans le contenant `containerUid` (LDB 64) ? Le contenant existe et a une capacité ;
  *  `it` n'est ni le contenant lui-même ni un contenant (pas d'imbrication) ; le Contenu restant suffit. PUR. */
-export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, containerUid: string): boolean {
+export function canStow(c: Pick<Combatant, 'items'>, it: ItemInstance, containerUid: string, cat: Catalogue = catalogueDuProcessus()): boolean {
   const container = (c.items ?? []).find((i) => i.uid === containerUid);
   const capacity = container?.container?.capacity;
   if (capacity == null) return false;
   if (it.uid === containerUid || it.container) return false; // pas d'auto-rangement ni d'imbrication de sacs
-  return containerFillEnc(c, containerUid) + ((it.enc || 0) + craftEncDelta(it)) <= capacity;
+  return containerFillEnc(c, containerUid, cat) + ((it.enc || 0) + craftEncDelta(it, cat)) <= capacity;
 }
 
 /** Ce que l'auteur fait d'un objet de l'inventaire d'un personnage de scène : porter ou ôter l'objet posé, le retirer,
@@ -797,13 +838,18 @@ export type IntentionDObjet = { porter: string } | { retirer: string } | { ajout
 
 /** L'inventaire d'auteur `inventaire` après l'intention `objet` : l'objet ajouté, non porté ; retiré ; ou porté s'il ne
  *  l'était pas, en ôtant ceux qui sont en conflit de port avec lui (`equipConflicts`), ôté sinon. #3684 */
-export function inventaireApres(inventaire: InventaireDAuteur, objet: IntentionDObjet, resolveTrapping: TrappingResolver = findTrappingById): InventaireDAuteur {
+export function inventaireApres(
+  inventaire: InventaireDAuteur,
+  objet: IntentionDObjet,
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
+): InventaireDAuteur {
   if ('ajouter' in objet) return { ...inventaire, [objet.ajouter]: false };
   if ('retirer' in objet) return Object.fromEntries(Object.entries(inventaire).filter(([id]) => id !== objet.retirer));
-  const instances = objetsDeLInventaire(inventaire, String, undefined, resolveTrapping);
+  const instances = objetsDeLInventaire(inventaire, String, undefined, resolveTrapping ?? trappingDuCatalogue(cat), undefined, cat);
   const porte = instances.find((o) => o.uid === objet.porter);
   if (!porte) return inventaire;
-  const otes = new Set(porte.equipped ? [] : equipConflicts({ items: instances }, porte).map((o) => o.uid));
+  const otes = new Set(porte.equipped ? [] : equipConflicts({ items: instances }, porte, cat).map((o) => o.uid));
   return Object.fromEntries(Object.entries(inventaire).map(([id, p]) => [id, id === objet.porter ? !p : p && !otes.has(id)]));
 }
 
@@ -812,13 +858,13 @@ export function inventaireApres(inventaire: InventaireDAuteur, objet: IntentionD
  *  `canStow` écarte déjà l'auto-rangement/l'imbrication, donc un objet qui EST lui-même un contenant ne
  *  reçoit jamais de cible. `null` = aucun contenant compatible → `it` reste porté/en vrac. Départage
  *  déterministe : premier contenant rencontré (ordre de `c.items`) à égalité de place libre. PUR. */
-export function defaultContainerFor(c: Combatant, it: ItemInstance): string | null {
+export function defaultContainerFor(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): string | null {
   let best: string | null = null;
   let bestFree = -Infinity;
   for (const cand of c.items ?? []) {
     if (!cand.container) continue;
-    if (!canStow(c, it, cand.uid)) continue;
-    const free = cand.container.capacity - containerFillEnc(c, cand.uid);
+    if (!canStow(c, it, cand.uid, cat)) continue;
+    const free = cand.container.capacity - containerFillEnc(c, cand.uid, cat);
     if (free > bestFree) { bestFree = free; best = cand.uid; }
   }
   return best;
@@ -827,17 +873,21 @@ export function defaultContainerFor(c: Combatant, it: ItemInstance): string | nu
 /** Objets ÉQUIPÉS en conflit de port avec `it` : armure de MÊME couche sur ≥1 localisation commune
  *  (pas deux justaucorps de cuir l'un sur l'autre), ou autre cape déjà portée. Équiper `it` doit
  *  d'abord les retirer (échange façon jeu vidéo). */
-export function equipConflicts(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, it: GabaritDObjet & { uid?: string }): ItemInstance[] {
+export function equipConflicts(
+  c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
+  it: GabaritDObjet & { uid?: string },
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance[] {
   const others = (c.items ?? []).filter((o) => o.uid !== it.uid && o.equipped);
   if (it.kind === 'armor' && it.locs?.length) {
-    const layer = armourLayer(it);
+    const layer = armourLayer(it, cat);
     return others.filter(
-      (o) => o.kind === 'armor' && armourLayer(o) === layer && (o.locs ?? []).some((l) => it.locs!.includes(l)),
+      (o) => o.kind === 'armor' && armourLayer(o, cat) === layer && (o.locs ?? []).some((l) => it.locs!.includes(l)),
     );
   }
   if (isCapeItem(it)) return others.filter(isCapeItem);
   if (estUnGanteletVerrouille(it)) {
-    const { tenus, portes } = ganteletsAuxMains(c, it);
+    const { tenus, portes } = ganteletsAuxMains(c, it, cat);
     return portes.slice(0, Math.max(0, tenus + portes.length + 1 - MAINS.length));
   }
   return [];
@@ -847,12 +897,12 @@ export function equipConflicts(c: Pick<Combatant, 'items'> & Partial<Pick<Combat
 const RETENUE = 'retenue-du-gantelet-verrouille' satisfies RuleId;
 
 /** La retenue d'un gantelet verrouillé, reconnue à sa source : un objet qui empêche le lâcher forcé. AA 08 l.236 */
-function estUneRetenue(e: ActiveEffect): boolean {
-  const objet = e.source?.kind === 'objet' ? gabaritDObjet(e.source.id) : null;
+function estUneRetenue(e: ActiveEffect, cat: Catalogue): boolean {
+  const objet = e.source?.kind === 'objet' ? gabaritDObjet(e.source.id, undefined, undefined, cat) : null;
   return !!objet && estUnGanteletVerrouille(objet);
 }
 
-/** Rounds de la retenue, décomptés en fin de Round (`tickDurations`) : le Round entamé, puis un Round entier. AA 08 l.236, l.238 */
+/** AA 08 l.236, l.238 */
 const ROUNDS_DE_RETENUE = 2;
 
 /** Gantelet verrouillé, lu par sa capacité `preventForcedDrop`. AA 08 l.234 */
@@ -862,43 +912,45 @@ export function estUnGanteletVerrouille(it: GabaritDObjet): boolean {
 
 /** Les gantelets verrouillés aux mains de `c`, `sauf` excepté : les portés, et le plus de gantelets que tient l'un de ses
  *  sets (`peutEtreTenu` rend porté et tenu exclusifs). Chacun couvre une main, quel que soit le set pris. AA 08 l.234 */
-export function ganteletsAuxMains(c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>, sauf?: { uid?: string }): { tenus: number; portes: ItemInstance[] } {
+export function ganteletsAuxMains(
+  c: Pick<Combatant, 'items'> & Partial<Pick<Combatant, 'loadouts'>>,
+  sauf?: { uid?: string },
+  cat: Catalogue = catalogueDuProcessus(),
+): { tenus: number; portes: ItemInstance[] } {
   const gantelets = (c.items ?? []).filter((g) => g.uid !== sauf?.uid && estUnGanteletVerrouille(g));
-  const tenus = (c.loadouts ?? []).map((lo) => MAINS.filter((m) => gantelets.some((g) => g.uid === lo[m] && peutEtreTenu(g))).length);
+  const tenus = (c.loadouts ?? []).map((lo) => MAINS.filter((m) => gantelets.some((g) => g.uid === lo[m] && peutEtreTenu(g, cat))).length);
   return { tenus: Math.max(0, ...tenus), portes: gantelets.filter((g) => g.equipped) };
 }
 
 /** Le gantelet verrouillé qui couvre chaque main de `c` : un gantelet tenu couvre sa main, les portés couvrent les mains
  *  restantes, main d'arme d'abord (convention droitier de l'op `disarm`). AA 08 l.234 */
-function mainsGantelees(c: Combatant): Map<Main, ItemInstance> {
+function mainsGantelees(c: Combatant, cat: Catalogue): Map<Main, ItemInstance> {
   const couvertes = new Map<Main, ItemInstance>();
   for (const w of c.weapons) {
     const tenu = (c.items ?? []).find((g) => g.uid === w.uid && estUnGanteletVerrouille(g));
     if (tenu) couvertes.set(w.hand ?? 'main', tenu);
   }
-  const { portes } = ganteletsAuxMains(c);
+  const { portes } = ganteletsAuxMains(c, undefined, cat);
   let suivant = 0;
   for (const main of MAINS) if (!couvertes.has(main) && suivant < portes.length) couvertes.set(main, portes[suivant++]);
   return couvertes;
 }
 
-/** Le gantelet verrouillé de `c` retient-il l'arme `tenue` qu'un évènement lui ferait lâcher ? S'il couvre l'une de ses
- *  mains et qu'aucune retenue n'y court, la retenue se pose sur `c` en effet actif, rendu ; sinon `undefined` : l'arme
- *  tombe, et au second évènement de la période la retenue part avec elle. AA 08 l.236 */
-export function ganteletRetient(c: Combatant, tenue: Weapon): (ActiveEffect & { testMod: number }) | undefined {
-  const couvertes = mainsGantelees(c);
+/** AA 08 l.236 */
+export function ganteletRetient(c: Combatant, tenue: Weapon, cat: Catalogue = catalogueDuProcessus()): (ActiveEffect & { testMod: number }) | undefined {
+  const couvertes = mainsGantelees(c, cat);
   const gantelet = (tenue.hands === 2 ? MAINS : [tenue.hand ?? 'main']).map((m) => couvertes.get(m)).find((g) => g != null);
   if (!gantelet) return undefined;
   const main = tenue.hand ?? 'main';
   const source: EffectSource = { kind: 'objet', id: garanti(gantelet.trappingId, gantelet.uid, 'gantelet verrouillé sans trapping') };
-  const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e) && e.testModHand === main);
+  const courante = (c.activeEffects ?? []).find((e) => estUneRetenue(e, cat) && e.testModHand === main);
   if (courante) {
     c.activeEffects = c.activeEffects!.filter((e) => e !== courante);
     return undefined;
   }
   const retenue = {
     label: gantelet.label, bonus: 0, duration: { scale: 'rounds', left: ROUNDS_DE_RETENUE },
-    testMod: modDeRegle(RETENUE, 'retenue'),
+    testMod: modDeRegle(RETENUE, 'retenue', cat),
     testModChar: tenue.type === 'distance' ? 'capacite-de-tir' : 'capacite-de-combat',
     testModHand: main, source,
   } satisfies ActiveEffect;
@@ -908,9 +960,14 @@ export function ganteletRetient(c: Combatant, tenue: Weapon): (ActiveEffect & { 
 
 /** La retenue que `c` vient de recevoir (absente d'`avant`) dure tant que dure sa `cause`, et au moins autant que les
  *  effets en Rounds posés avec elle. AA 08 l.236 */
-export function lierLaRetenue(c: Combatant, avant: readonly ActiveEffect[], cause: NonNullable<ActiveEffect['tantQue']>): void {
+export function lierLaRetenue(
+  c: Combatant,
+  avant: readonly ActiveEffect[],
+  cause: NonNullable<ActiveEffect['tantQue']>,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
   const neufs = (c.activeEffects ?? []).filter((e) => !avant.includes(e));
-  const retenue = neufs.find(estUneRetenue);
+  const retenue = neufs.find((e) => estUneRetenue(e, cat));
   if (retenue?.duration.scale !== 'rounds') return;
   if (!('sequelles' in cause) || cause.sequelles.length) retenue.tantQue = cause;
   retenue.duration = { scale: 'rounds', left: Math.max(retenue.duration.left, ...neufs.map((e) => (e.duration.scale === 'rounds' ? e.duration.left : 0))) };
@@ -919,20 +976,21 @@ export function lierLaRetenue(c: Combatant, avant: readonly ActiveEffect[], caus
 /** Id de catalogue des Mains nues, qui est aussi l'uid de leur arme (`unarmedWeapon`). LDB 62 l.28 */
 const MAINS_NUES = 'mains-nues';
 
-let _unarmed: Weapon | null = null;
-/** Arme « Mains nues » canonique, DÉRIVÉE de l'entrée de catalogue `mains-nues` (LDB 62 l.28) : Dégâts,
- *  Allonge, Atouts et Groupe viennent tous de la donnée. Entrée absente ou sans profil d'arme = donnée
- *  cassée, BRUYANTE — jamais un profil deviné. Lazy + mémoïsé sur le résolveur par défaut ; un résolveur
- *  INJECTÉ (campagne, test de câblage) est lu à chaque appel. Copie fraîche à chaque appel. */
-export function unarmedWeapon(resolveTrapping: TrappingResolver = findTrappingById): Weapon {
-  const build = (): Weapon => {
-    const it = gabaritDObjet(MAINS_NUES, resolveTrapping);
-    if (!it?.damage) throw new Error('unarmedWeapon : entrée de catalogue « mains-nues » absente ou sans profil d’arme (src/data/trappings.json).');
-    return buildWeapon({ ...copierIntrinseques(it, true), label: it.label, damage: it.damage, qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo, builtinId: MAINS_NUES, uid: MAINS_NUES });
-  };
-  if (resolveTrapping !== findTrappingById) return { ...build(), hand: 'main' };
-  if (!_unarmed) _unarmed = build();
-  return { ..._unarmed, hand: 'main' };
+function construireMainsNues(resolveTrapping: TrappingResolver | undefined, cat: Catalogue): Weapon {
+  const it = gabaritDObjet(MAINS_NUES, resolveTrapping, undefined, cat);
+  if (!it?.damage) throw new Error('unarmedWeapon : entrée de catalogue « mains-nues » absente ou sans profil d’arme (src/data/trappings.json).');
+  return buildWeapon({
+    ...copierIntrinseques(it, true), label: it.label, damage: it.damage, qualities: it.qualities,
+    subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo, builtinId: MAINS_NUES, uid: MAINS_NUES,
+  });
+}
+
+const mainsNuesDuCatalogue = memoParIdentite((cat: Catalogue) => construireMainsNues(undefined, cat));
+
+/** LDB 62 l.28 */
+export function unarmedWeapon(resolveTrapping?: TrappingResolver, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const arme = resolveTrapping ? construireMainsNues(resolveTrapping, cat) : mainsNuesDuCatalogue(cat);
+  return { ...arme, hand: 'main' };
 }
 
 /** L'arme NATURELLE (`Weapon.natural`) d'un op `grantNaturalWeapon`, pour ses deux sources : passive
@@ -976,26 +1034,26 @@ export function tientUneArme(weapons: Weapon[]): boolean {
 
 /** Mains nues (`LDB 62 l.28`) du combattant qui PERD son arme (`lacherLArme`) ou dont le set n'en tient
  *  aucune (`recomputeLoadout`). `tenue` : le prédicat, évalué par l'appelant sur les armes TENUES. */
-export function mainsNuesSiDesarme(weapons: Weapon[], tenue: boolean = tientUneArme(weapons)): void {
-  if (!tenue && !weapons.some(isUnarmed)) weapons.push(unarmedWeapon());
+export function mainsNuesSiDesarme(weapons: Weapon[], tenue: boolean = tientUneArme(weapons), cat: Catalogue = catalogueDuProcessus()): void {
+  if (!tenue && !weapons.some(isUnarmed)) weapons.push(unarmedWeapon(undefined, cat));
 }
 
 /** RE-DÉRIVE l'arme TENUE depuis son OBJET SOURCE (`objetSourceDeLArme`) après une mutation de cet objet —
  *  chemin UNIQUE : objet détruit → `lacherLArme` ; objet de l'inventaire → `recomputeLoadout` ; pièce du
  *  poste servi → `mannedPosteWeapon` remplace la SEULE arme de la pièce, jamais un recalcul qui écraserait
  *  les armes d'un statbloc. Arme sans objet : rien à re-dériver. */
-export function rederiverLArmeTenue(c: Combatant, weapon: Weapon): void {
+export function rederiverLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   const it = objetSourceDeLArme(c, weapon);
   if (!it) return;
-  if (it.destroyed) { lacherLArme(c, weapon); return; }
-  if ((c.items ?? []).includes(it)) { recomputeLoadout(c); return; }
-  const w = c.mannedPoste ? mannedPosteWeapon(c, c.mannedPoste) : undefined;
-  if (!w) { lacherLArme(c, weapon); return; }
+  if (it.destroyed) { lacherLArme(c, weapon, cat); return; }
+  if ((c.items ?? []).includes(it)) { recomputeLoadout(c, cat); return; }
+  const w = c.mannedPoste ? mannedPosteWeapon(c, c.mannedPoste, cat) : undefined;
+  if (!w) { lacherLArme(c, weapon, cat); return; }
   c.weapons = c.weapons.map((x) => (x.uid === w.uid ? w : x));
 }
 
-/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274–276 */
-export function lacherLArme(c: Combatant, weapon: Weapon): void {
+/** LDB 60 l.50 ; LDB 14 l.34 ; LDB 62 l.280 ; AA 10 l.274-276 */
+export function lacherLArme(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): void {
   if (weapon.natural) return;
   const it = objetSourceDeLArme(c, weapon);
   if (it && (c.items ?? []).includes(it)) {
@@ -1003,38 +1061,38 @@ export function lacherLArme(c: Combatant, weapon: Weapon): void {
       if (lo.main === it.uid) lo.main = undefined;
       if (lo.secondaire === it.uid) lo.secondaire = undefined;
     }
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     return;
   }
   const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
   if (trait) modifierEtatDArmeDuTrait(c, trait).lachee = true;
   c.weapons = c.weapons.filter((w) => w !== weapon && (weapon.uid == null || w.uid !== weapon.uid));
-  mainsNuesSiDesarme(c.weapons);
+  mainsNuesSiDesarme(c.weapons, undefined, cat);
 }
 
 /**
  * Rend l'objet abandonné, avec son état de charge et son usure, à déposer au sol par l'appelant.
  * LDB 60 l.50 ; LDB 62 l.280 ; CRB 036 l.80 ; LDB 14 l.142 ; LDB 85 l.31 ; #4330
  */
-export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId): ItemInstance | undefined {
+export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
   if (weapon.natural) return undefined;
   const it = objetSourceDeLArme(c, weapon);
   if (it && (c.items ?? []).includes(it)) {
-    lacherLArme(c, weapon);
+    lacherLArme(c, weapon, cat);
     c.items = c.items!.filter((i) => i !== it);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     return it;
   }
   const trait = !it ? traitSourceDeLArme(c, weapon) : undefined;
   const catalogue = trait && !trait.etatDArme?.lachee && weapon.trappingId
-    ? itemFromTrappingById(weapon.trappingId, idNeuf, trappingBrutParId, contexteDeNaissanceDObjet(c))
+    ? itemFromTrappingById(weapon.trappingId, idNeuf, undefined, contexteDeNaissanceDObjet(c, cat), cat)
     : undefined;
   if (!trait || !catalogue) {
-    lacherLArme(c, weapon);
+    lacherLArme(c, weapon, cat);
     return undefined;
   }
-  const apparence = apparencesObjetsDe(c.appearanceOverride, c.creatureId)[weapon.trappingId!]?.id;
-  if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, findTrappingById);
+  const apparence = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat)[weapon.trappingId!]?.id;
+  if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, trappingDuCatalogue(cat), cat);
   Object.assign(catalogue, trait.etatDArme);
   const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait));
   if (!efface.length) removeGrantedTrait(c, trait);
@@ -1044,11 +1102,11 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId)
 /** Libellé AUTO d'un set d'armes, DÉRIVÉ de son CONTENU (façon Dragon Age / Pillars) : nom de l'arme
  *  `main` (+ « + » nom de l'`secondaire` quand il y en a une), ou « Mains nues » si le set est vide. Les noms sont
  *  lus dans l'inventaire du combattant (`c.items`). Remplace l'affichage du champ `name` (« Set I/II »). PUR. */
-export function loadoutLabel(lo: WeaponLoadout, c: Combatant): string {
+export function loadoutLabel(lo: WeaponLoadout, c: Combatant, cat: Catalogue = catalogueDuProcessus()): string {
   const items = c.items ?? [];
   const nameOf = (uid?: string) => {
     const it = uid ? items.find((i) => i.uid === uid) : undefined;
-    return it ? itemLabel(it) : undefined;
+    return it ? itemLabel(it, cat) : undefined;
   };
   const main = nameOf(lo.main);
   const off = nameOf(lo.secondaire);
@@ -1065,11 +1123,11 @@ export function activeLoadout(c: Combatant): WeaponLoadout | null {
 /** Un SET porte-t-il une arme à distance à recharger (`aRecharger`) ? Chaque objet du set est projeté par
  *  `weaponFromItem`, dont l'`uid` retombe sur le registre de charge de l'objet possédé : un set NON ACTIF, dont
  *  les armes ne sont pas dans `c.weapons`, dit aussi son état. PUR. */
-export function setNonCharge(c: Combatant, lo: WeaponLoadout): boolean {
+export function setNonCharge(c: Combatant, lo: WeaponLoadout, cat: Catalogue = catalogueDuProcessus()): boolean {
   const items = c.items ?? [];
   return [lo.main, lo.secondaire].some((uid) => {
     const it = uid ? items.find((i) => i.uid === uid) : undefined;
-    return !!it && it.kind === 'distance' && aRecharger(c, weaponFromItem(it));
+    return !!it && it.kind === 'distance' && aRecharger(c, weaponFromItem(it, undefined, undefined, undefined, cat));
   });
 }
 
@@ -1083,8 +1141,8 @@ function warMachineResolveChar(it: Pick<ItemInstance, 'kind' | 'weaponGroup'>): 
 
 /** Machine de guerre nécessitant une ÉQUIPE (ADE II 8 l.233, Qualité `equipe` ; Groupe d'engins de siège) :
  *  n'occupe aucun slot de set (`objetDeSlot`) ; elle se sert en poste (`mannedPosteWeapon`/`serveAtPoste`). */
-function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>): boolean {
-  return groupeDeSiege(it.subType) || hasQuality(it, 'equipe');
+function requiresCrewedPoste(it: Pick<ItemInstance, 'subType' | 'qualities'>, cat: Catalogue): boolean {
+  return groupeDeSiege(it.subType, cat) || hasQuality(it, 'equipe', cat);
 }
 
 type ChampsDuProfilDObjet = Pick<GabaritDObjet, 'trappingId' | 'qualities' | 'damage' | 'manieAussi'>;
@@ -1108,10 +1166,10 @@ function qualitesHorsGabarit(qualites: QualityInstance[], imprimees: TrappingDat
 }
 
 /** Profil à la lecture d'une instance dont le gabarit de base est porté en état. AA 02 l.17, l.21 ; AA 08 l.65 */
-export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T): T {
-  const brut = ficheDObjetPorte(it, trappingBrutParId);
+export function objetAuProfilEffectif<T extends ChampsDuProfilDObjet>(it: T, cat: Catalogue = catalogueDuProcessus()): T {
+  const brut = entreeBruteDe('trappings', it.trappingId, cat);
   if (!brut?.variants?.length) return it;
-  const effectif = findTrappingById(brut.id) ?? brut;
+  const effectif = entreeDe('trappings', brut.id, cat) ?? brut;
   const manieAussi = maniementDuProfil(it, brut, effectif);
   if (effectif === brut && manieAussi === it.manieAussi) return it;
   return {
@@ -1129,8 +1187,8 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
   ajustements?: TraitInstance['profilDArme'];
 };
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
-export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte): Weapon {
+/** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte, cat: Catalogue = catalogueDuProcessus()): Weapon {
   if (!profil) return arme;
   const { damage, range, traitsConferes, ajustements } = profil;
   const w: Weapon = {
@@ -1156,7 +1214,7 @@ export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte):
     ...[...ajoutees.values()].filter((q) => !retirees.has(q.id)),
   ];
   if (retirees.size) w.removedQualities = [...new Set([...(w.removedQualities ?? []), ...retirees])];
-  w.reload = qualityIndice(w, 'recharge') ?? 0;
+  w.reload = qualityIndice(w, 'recharge', cat) ?? 0;
   return w;
 }
 
@@ -1171,46 +1229,55 @@ export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte):
  * Les VETOS de port restent chez l'appelant : arme détruite et machine à Équipe (`objetDeSlot`),
  * amputation (`recomputeLoadout`, `mannedPosteWeapon`).
  */
-export function weaponFromItem(objet: ItemInstance, hand?: Main, ctx?: ContexteDeManiement, profil?: ProfilDArmePorte): Weapon {
-  return projeterLArmeDeLObjet(objet, objet.uid, hand, ctx, profil);
+export function weaponFromItem(
+  objet: ItemInstance,
+  hand?: Main,
+  ctx?: ContexteDeManiement,
+  profil?: ProfilDArmePorte,
+  cat: Catalogue = catalogueDuProcessus(),
+): Weapon {
+  return projeterLArmeDeLObjet(objet, objet.uid, hand, ctx, profil, cat);
 }
 
 /** Profil de lecture d'un gabarit du catalogue, sans identité d'instance. */
-export function profilDArmeDuGabarit(objet: GabaritDObjet): Weapon {
-  return projeterLArmeDeLObjet(objet);
+export function profilDArmeDuGabarit(objet: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  return projeterLArmeDeLObjet(objet, undefined, undefined, undefined, undefined, cat);
 }
 
-function projeterLArmeDeLObjet(objet: GabaritDObjet, uid?: string, hand?: Main, ctx?: ContexteDeManiement, profil?: ProfilDArmePorte): Weapon {
-  const it = objetAuProfilEffectif(objet);
+function projeterLArmeDeLObjet(
+  objet: GabaritDObjet, uid: string | undefined, hand: Main | undefined,
+  ctx: ContexteDeManiement | undefined, profil: ProfilDArmePorte | undefined, cat: Catalogue,
+): Weapon {
+  const it = objetAuProfilEffectif(objet, cat);
   const arme = construireLeProfilDArme({
     ...copierIntrinseques(it, true),
-    label: itemLabel(it), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
+    label: itemLabel(it, cat), trappingId: it.trappingId, type: it.kind as 'melee' | 'distance',
     // Possession de catalogue SANS profil de Dégâts (munitions de trait) : Dégâts « – ».
     // Convention UNIQUE du profil d'arme — elle vit ICI, plus aucun appelant ne la redéclare.
     damage: it.damage ?? { aucun: true },
     qualities: it.qualities, subType: it.subType, weaponGroup: it.weaponGroup, defaultAmmo: it.defaultAmmo,
-    reload: qualityIndice(it, 'recharge') ?? 0, damageTaken: it.damageTaken,
+    reload: qualityIndice(it, 'recharge', cat) ?? 0, damageTaken: it.damageTaken,
     ...(it.teinte ? { teinte: it.teinte } : {}), apparence: it.apparence, hands: weaponHands(it, ctx), hand, uid,
     mountSide: it.mountSide, resolveChar: warMachineResolveChar(it),
   });
-  return applyEnchants(appliquerProfilDuTrait(arme, profil), it.enchants ?? []);
+  return applyEnchants(appliquerProfilDuTrait(arme, profil, cat), it.enchants ?? []);
 }
 
 /** Objet qu'un slot `main`/`secondaire` d'un set désigne par `uid`, s'il peut y être : présent dans l'inventaire,
  *  non DÉTRUIT (LDB 14/62), hors contenant (`inside`), arme de mêlée ou à distance, sans Équipe
  *  (`requiresCrewedPoste`, ADE II 8 l.233). Lu par l'amorce des sets (`ensureDefaultLoadout`), leur auto-élagage,
  *  les mains du set actif (`recomputeLoadout`) et les armes RANGÉES d'un combattant (`armesDuCombattant`). */
-export function objetDeSlot(c: Combatant, uid?: string): ItemInstance | undefined {
-  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i));
+export function objetDeSlot(c: Combatant, uid?: string, cat: Catalogue = catalogueDuProcessus()): ItemInstance | undefined {
+  return uid == null ? undefined : (c.items ?? []).find((i) => i.uid === uid && peutEtreTenu(i, cat));
 }
 
 /** L'objet peut-il occuper un slot de set (`objetDeSlot`) : non détruit, hors contenant, non porté sur le corps, arme de
  *  mêlée ou à distance, sans Équipe. LDB 14 ; LDB 62 ; ADE II 8 l.233 ; AA 08 l.234 */
-export const peutEtreTenu = (i: GabaritDObjet): boolean =>
-  !i.destroyed && !i.inside && !(i.equipped && isWearable(i)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i);
+export const peutEtreTenu = (i: GabaritDObjet, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  !i.destroyed && !i.inside && !(i.equipped && isWearable(i)) && (i.kind === 'melee' || i.kind === 'distance') && !requiresCrewedPoste(i, cat);
 
 /** Recalcule armes actives, PA des pièces et des mutations, et encombrement depuis leurs sources. #3684, #3693 */
-export function recomputeLoadout(c: Combatant): void {
+export function recomputeLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   const items = c.items ?? [];
   const armesDeFiche = new Map<string, TraitInstance>();
   if (c.traits) {
@@ -1225,33 +1292,31 @@ export function recomputeLoadout(c: Combatant): void {
   }
   const profilDe = (it: ItemInstance): ProfilDArmePorte | undefined => {
     const t = armesDeFiche.get(it.uid);
-    return t && profilDArmeDuTrait(t);
+    return t && profilDArmeDuTrait(t, cat);
   };
   // Auto-prune : un slot dont l'objet ne peut plus y être (`objetDeSlot`) est vidé, sur TOUS les loadouts.
-  const slotDead = (uid?: string) => uid != null && !objetDeSlot(c, uid);
+  const slotDead = (uid?: string) => uid != null && !objetDeSlot(c, uid, cat);
   for (const lo of c.loadouts ?? []) {
     if (slotDead(lo.main)) lo.main = undefined;
     if (slotDead(lo.secondaire)) lo.secondaire = undefined;
   }
   // `uneSeuleMain` : l'autre main tient un objet ; l'amputation (LDB 18 l.263) en laisse une seule aussi.
   const toWeapon = (it: ItemInstance, hand: Main, uneSeuleMain = false): Weapon | null => {
-    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c));
+    const ctx = contexteDuPorteur(c, it, uneSeuleMain || cannotWieldTwoHanded(c), cat);
     if (weaponHands(it, ctx) === 2 && cannotWieldTwoHanded(c)) return null; // LDB 18 l.263
-    return weaponFromItem(it, hand, ctx, profilDe(it));
+    return weaponFromItem(it, hand, ctx, profilDe(it), cat);
   };
 
   // UN SEUL modèle : tout combattant porteur d'armes passe par un loadout (auto-généré si absent).
-  if (!activeLoadout(c)) ensureDefaultLoadout(c);
+  if (!activeLoadout(c)) ensureDefaultLoadout(c, cat);
   const weapons: Weapon[] = [];
   const lo = activeLoadout(c);
   if (lo) {
-    // Mains amputées (LDB 18) : une main perdue ne tient rien. L'arme DIRECTRICE reste tenue tant qu'il reste
-    // une main (le −20 CC/CT de l'amputation est porté par la séquelle) ; l'objet de main SECONDAIRE
-    // (bouclier / 2e arme) tombe dès qu'une main manque. Les DEUX mains perdues → Mains nues.
+    // LDB 18 l.263
     const mainLost = handAmputated(c, 'main');
     const offLost = handAmputated(c, 'secondaire');
-    const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main) : undefined;
-    const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire) : undefined;
+    const mainIt = !(mainLost && offLost) ? objetDeSlot(c, lo.main, cat) : undefined;
+    const offIt = !mainLost && !offLost ? objetDeSlot(c, lo.secondaire, cat) : undefined;
     const mainW = mainIt ? toWeapon(mainIt, 'main', !!offIt) : null;
     if (mainW) weapons.push(mainW);
     const mainTwoHanded = mainW?.hands === 2;
@@ -1265,20 +1330,20 @@ export function recomputeLoadout(c: Combatant): void {
   // les armes naturelles/dérivées/de poste ajoutées plus bas ne « désarment » ni n'« arment » un set.)
   const setHoldsWeapon = tientUneArme(weapons);
 
-  // Armes DÉRIVÉES d'un objet ÉQUIPÉ (prothèse-arme, LDB 73 : le Crochet « est considéré comme une
-  // Dague » en mêlée) — DÉCLARATIF sur le trapping (`derivedWeapon`).
+  // LDB 73 l.19
   for (const i of items) {
     const dw = i.equipped && !i.destroyed ? i.derivedWeapon : undefined;
     if (dw) weapons.push({
       hand: 'main',
-      ...appliquerProfilDuTrait(dw, profilDe(i)),
+      ...appliquerProfilDuTrait(dw, profilDe(i), cat),
+      ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
       ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
     });
   }
-  const profil = armesDuProfil(c.traits ?? []);
-  deciderApparencesDesArmes(findTrappingById, profil, c.appearanceOverride, c.creatureId);
+  const profil = armesDuProfil(c.traits ?? [], cat);
+  deciderApparencesDesArmes(trappingDuCatalogue(cat), profil, c.appearanceOverride, c.creatureId, undefined, cat);
   weapons.push(...profil);
   for (const mutation of c.mutations ?? []) for (const op of mutation.passive ?? []) {
     if (op.op !== 'grantNaturalWeapon') continue;
@@ -1303,46 +1368,40 @@ export function recomputeLoadout(c: Combatant): void {
   // membres SUPPORT (`crewIds[1..]`, Arme d'équipe) occupent la pièce (lien `mannedPoste`, comptés dans l'Indice)
   // mais ne TIRENT pas → pas d'arme. Le canon reste la pièce de la coque (vérité = la coque). KIND-AGNOSTIQUE.
   if (c.mannedPoste && c.mannedPoste.crewIds?.[0] === c.id) {
-    const w = mannedPosteWeapon(c, c.mannedPoste);
+    const w = mannedPosteWeapon(c, c.mannedPoste, cat);
     if (w) weapons.push(w);
   }
 
-  // Mains nues (stats canoniques du trapping, LDB 62 l.28) : arme du seul combattant DÉSARMÉ de fait —
-  // set actif ne tenant AUCUNE arme (set vide, arme détruite/inutilisable, amputation). Un set ARMÉ (même
-  // d'une seule arme à distance, même avec une main libre) n'en porte PAS : l'attaque passe par les armes
-  // du set, le joueur commute lui-même (arbitrage user 2026-08-17, #1348 —
-  // `docs/plans/2026-08-16-spec-hud-combat.md` § « ARBITRAGE SET STRICT », verbatim au ticket).
-  // Une vraie arme d'un Trait (Arme, À distance) arme le porteur comme un set armé. LDB 85 l.31
-  mainsNuesSiDesarme(weapons, setHoldsWeapon || tientUneArme(profil));
+  // LDB 62 l.28 · LDB 85 l.31 · #1348
+  mainsNuesSiDesarme(weapons, setHoldsWeapon || tientUneArme(profil), cat);
 
-  const armour = wornArmourPoints(items);
-  // Mutations de Corruption (LDB 19) : PA NATURELS additifs (Peau d'acier +2 partout,
-  // Écailles épineuses +1 partout, Cornes asymétriques +1 Tête) — par-dessus l'armure portée.
+  const armour = wornArmourPoints(items, undefined, cat);
+  // LDB 19
   for (const loc of LOCALISATIONS_DE_COUP) armour[loc] += mutationArmourBonus(c, loc);
 
   c.weapons = weapons;
   c.armour = armour;
-  c.encumbrance = totalEncumbrance(c);
+  c.encumbrance = totalEncumbrance(c, cat);
 }
 
 /** AA 02 l.17, l.21 ; AA 08 l.65 */
-export function armementDuPorteurVariable(c: Combatant): boolean {
+export function armementDuPorteurVariable(c: Combatant, cat: Catalogue = catalogueDuProcessus()): boolean {
   const set = activeLoadout(c);
   return (c.items ?? []).some((it) => {
     if (it.kind !== 'melee' && it.kind !== 'distance') return false;
     if (set && set.main !== it.uid && set.secondaire !== it.uid) return false;
-    const variante = ficheDObjetPorte(it, trappingBrutParId)?.variants?.some((v) =>
+    const variante = entreeBruteDe('trappings', it.trappingId, cat)?.variants?.some((v) =>
       v.when.rule === 'combat-aa-armement' && (v.qualities !== undefined || v.damage !== undefined || v.manieAussi !== undefined));
-    return variante || weaponGroupBrutParId(groupeDeLArme(it))?.variants?.some((v) =>
+    return variante || entreeBruteDe('weaponGroups', groupeDeLArme(it), cat)?.variants?.some((v) =>
       v.when.rule === 'combat-aa-armement' && v.manieAussi !== undefined);
   });
 }
 
 /** Rejoue les mains du set sans recréer les instances que le porteur détient. AA 02 l.17, l.21 ; AA 08 l.65 */
-export function porteurAvecArmementEffectif(c: Combatant): Combatant {
-  if (!armementDuPorteurVariable(c)) return c;
+export function porteurAvecArmementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  if (!armementDuPorteurVariable(c, cat)) return c;
   const calcul = { ...c, loadouts: c.loadouts?.map((set) => ({ ...set })) };
-  recomputeLoadout(calcul);
+  recomputeLoadout(calcul, cat);
   const objetsPortes = new Set((c.items ?? []).map((it) => it.uid));
   const enMain = calcul.weapons.filter((w) => w.uid != null && objetsPortes.has(w.uid));
   const synthetiques = c.weapons.filter((w) => (w.uid == null || !objetsPortes.has(w.uid)) && !isUnarmed(w));
@@ -1356,13 +1415,13 @@ export function porteurAvecArmementEffectif(c: Combatant): Combatant {
 
 /** Le porteur `c` sous les règles optionnelles d'équipement : ses armures d'une pièce (`armuresRapides`), ses PA
  *  re-dérivés, puis son armement (`porteurAvecArmementEffectif`) ; `c` quand rien ne change. #4208 ; AA 02 l.17 */
-export function porteurALEquipementEffectif(c: Combatant): Combatant {
+export function porteurALEquipementEffectif(c: Combatant, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const avant = c.items ?? [];
-  const items = armuresRapides(avant);
-  if (items === avant) return porteurAvecArmementEffectif(c);
+  const items = armuresRapides(avant, cat);
+  if (items === avant) return porteurAvecArmementEffectif(c, cat);
   const calcul: Combatant = { ...c, items, loadouts: c.loadouts?.map((set) => ({ ...set })) };
-  recomputeLoadout(calcul);
-  return porteurAvecArmementEffectif({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance });
+  recomputeLoadout(calcul, cat);
+  return porteurAvecArmementEffectif({ ...c, items, armour: calcul.armour, encumbrance: calcul.encumbrance }, cat);
 }
 
 /**
@@ -1371,26 +1430,26 @@ export function porteurALEquipementEffectif(c: Combatant): Combatant {
  * `recomputeLoadout` (chefs héros) ET `applyShipPostes` (octroi DIRECT aux chefs à statbloc qui ne recomputent
  * pas) → le canon apparaît de la MÊME façon quel que soit le `kind`. PUR.
  */
-export function mannedPosteWeapon(c: Combatant, poste: ShipPoste): Weapon | undefined {
+export function mannedPosteWeapon(c: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): Weapon | undefined {
   const it: ItemInstance = { ...poste.item, mountSide: poste.side };
   if (it.destroyed) return undefined;
   if (weaponHands(it) === 2 && cannotWieldTwoHanded(c)) return undefined;
-  return weaponFromItem(it, 'main');
+  return weaponFromItem(it, 'main', undefined, undefined, cat);
 }
 
 /**
  * Hydrate un poste de scène au spawn (#222) : profil du catalogue des engins et munitions du catalogue des objets.
  * La pièce reçoit `uidDeLaPlace` et chaque munition `<uidDeLaPlace>-<id>` (#2907).
  */
-export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string): ShipPoste {
+export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string, cat: Catalogue = catalogueDuProcessus()): ShipPoste {
   const { engin: { id: trappingId }, ammo, selectedAmmo, ...etat } = a;
-  const fiche = findSiegeEngineById(trappingId);
+  const fiche = entreeDe('siegeEngines', trappingId, cat);
   if (!fiche) throw new Error(`[poste] Engin de siège inconnu « ${trappingId} » (#222)`);
   const poste: ShipPoste = { ...etat, item: instanceDuGabarit(gabaritDuCatalogue(fiche), uidDeLaPlace) };
   const uidDeLaMunition = (id: string) => `${uidDeLaPlace}-${id}`;
   if (ammo) {
     poste.ammo = Object.entries(ammo).map(([id, qty]) => {
-      const munition = itemFromTrappingById(id, () => uidDeLaMunition(id));
+      const munition = itemFromTrappingById(id, () => uidDeLaMunition(id), undefined, undefined, cat);
       if (!munition) throw new Error(`[poste] munition inconnue « ${id} » au coffre de « ${trappingId} » (#222)`);
       return { ...munition, qty };
     });
@@ -1406,25 +1465,25 @@ export function hydratePoste(a: AuthoredShipPoste, uidDeLaPlace: string): ShipPo
  *  secondaire (LDB 14 l.138).
  *  Chaque arme restante nommée par le profil reçoit son propre set. Idempotent.
  *  Le libellé d'un set est DÉRIVÉ de son contenu à l'affichage (`loadoutLabel`). */
-export function ensureDefaultLoadout(c: Combatant): void {
+export function ensureDefaultLoadout(c: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
   if (c.loadouts?.length) return;
-  const items = (c.items ?? []).filter((i) => objetDeSlot(c, i.uid) === i);
+  const items = (c.items ?? []).filter((i) => objetDeSlot(c, i.uid, cat) === i);
   const melee = items.filter((i) => i.kind === 'melee');
   const ranged = items.filter((i) => i.kind === 'distance');
 
   const set1: WeaponLoadout = { id: newLoadoutId(c) };
   if (melee.length) {
-    const main = [...melee].sort((a, b) => damageScore(objetAuProfilEffectif(b).damage) - damageScore(objetAuProfilEffectif(a).damage))[0];
+    const main = [...melee].sort((a, b) => damageScore(objetAuProfilEffectif(b, cat).damage) - damageScore(objetAuProfilEffectif(a, cat).damage))[0];
     set1.main = main.uid;
-    if (mainsDuPorteur(c, main) === 1) {
-      const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i));
+    if (mainsDuPorteur(c, main, undefined, cat) === 1) {
+      const secondaires = items.filter((i) => i.uid !== main.uid && isOffHandEligible(i, cat));
       set1.secondaire = (secondaires.find(isShieldItem) ?? secondaires[0])?.uid;
     }
   }
   const tir = ranged[0];
   const set2: WeaponLoadout = { id: nextEntityId(PREFIXE_DE_SET, [set1.id]), main: tir?.uid };
-  if (tir && mainsDuPorteur(c, tir) === 1 && isOffHandEligible(tir)) {
-    const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i));
+  if (tir && mainsDuPorteur(c, tir, undefined, cat) === 1 && isOffHandEligible(tir, cat)) {
+    const secondaire = ranged.find((i) => i.uid !== tir.uid && isOffHandEligible(i, cat));
     if (secondaire) set2.secondaire = secondaire.uid;
   }
   c.loadouts = [set1, set2];
@@ -1468,7 +1527,7 @@ export function loadoutSetActive(c: Combatant, id: string): void {
  *  une même arme ne peut occuper les DEUX mains (l'assigner à une main la retire de l'autre). L'objet mis
  *  en main sort de son contenant (`inside`), comme à l'équipement (`partyFlow.applyEquip`) : un objet
  *  rangé n'est pas en main (`recomputeLoadout`, `slotDead`). */
-export function loadoutSetSlot(c: Combatant, id: string, slot: Main, uid: string | null): void {
+export function loadoutSetSlot(c: Combatant, id: string, slot: Main, uid: string | null, cat: Catalogue = catalogueDuProcessus()): void {
   const lo = c.loadouts?.find((l) => l.id === id);
   if (!lo) return;
   lo[slot] = uid ?? undefined;
@@ -1477,7 +1536,7 @@ export function loadoutSetSlot(c: Combatant, id: string, slot: Main, uid: string
     if (it) it.inside = undefined;
     const other = slot === 'main' ? 'secondaire' : 'main';
     if (lo[other] === uid) lo[other] = undefined; // une arme ne peut pas être tenue des deux mains à la fois
-    if (slot === 'main' && setADeuxMains(c, lo)) lo.secondaire = undefined; // 2 mains → pas de secondaire
+    if (slot === 'main' && setADeuxMains(c, lo, cat)) lo.secondaire = undefined; // 2 mains → pas de secondaire
   }
 }
 
@@ -1485,9 +1544,9 @@ export function loadoutSetSlot(c: Combatant, id: string, slot: Main, uid: string
  *  (`defaultContainerFor`) s'il y en a un — sinon `it` reste porté/en vrac. JAMAIS pour un objet ÉQUIPÉ
  *  explicitement par l'appelant (le port choisi prime). SOURCE UNIQUE : à appeler juste après avoir
  *  poussé `it` dans `c.items`, avant `recomputeLoadout`. */
-export function autoStowNewItem(c: Combatant, it: ItemInstance): void {
+export function autoStowNewItem(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   if (it.equipped) return;
-  const uid = defaultContainerFor(c, it);
+  const uid = defaultContainerFor(c, it, cat);
   if (uid) it.inside = uid;
 }
 
@@ -1497,25 +1556,25 @@ export function autoStowNewItem(c: Combatant, it: ItemInstance): void {
  * d'une dotation du niveau suivant cochée (`cocherLesDotationsRecues`). Mute `c` ; l'appelant crée l'instance UNE fois
  * (`itemFromTrappingById`, `itemFromGive`). CRB 018 l.25 ; #4208
  */
-export function recevoirLObjet(c: Combatant, it: ItemInstance): void {
+export function recevoirLObjet(c: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): void {
   c.items = [...(c.items ?? []), it];
-  autoStowNewItem(c, it);
-  c.items = armuresRapides(c.items);
-  recomputeLoadout(c);
-  cocherLesDotationsRecues(c, [it]);
+  autoStowNewItem(c, it, cat);
+  c.items = armuresRapides(c.items, cat);
+  recomputeLoadout(c, cat);
+  cocherLesDotationsRecues(c, [it], cat);
 }
 
 /** Coche la dotation de carrière de chaque objet de `recus` (`cocherLaDotation`), lu dans l'armure d'une pièce qui le
  *  remplace (`bandeDe`). CRB 018 l.25 ; #4208 */
-export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[]): void {
-  for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId)?.id ?? it.trappingId));
+export function cocherLesDotationsRecues(c: Combatant, recus: readonly ItemInstance[], cat: Catalogue = catalogueDuProcessus()): void {
+  for (const it of recus) cocherLaDotation(c, it.trappingId && (bandeDe(it.trappingId, cat)?.id ?? it.trappingId));
 }
 
 /** `recevoirLObjet` sur un CLONE du héros et une COPIE de `it` : la même instance s'écrit sur chaque copie de l'acteur
  *  (`ecrireActeur`, #2312). */
-export function avecObjet(hero: Combatant, it: ItemInstance): Combatant {
+export function avecObjet(hero: Combatant, it: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Combatant {
   const clone: Combatant = structuredClone(hero);
-  recevoirLObjet(clone, structuredClone(it));
+  recevoirLObjet(clone, structuredClone(it), cat);
   return clone;
 }
 
@@ -1526,7 +1585,12 @@ export function encDeLaCapacite(porteurs: readonly Pick<Combatant, 'items'>[], c
 
 /** Retire des inventaires de `porteurs`, dans leur ordre, des objets portant la capacité `cap` jusqu'à `enc` Enc au
  *  moins, puis re-dérive l'équipement des porteurs touchés. Mute les porteurs. */
-export function consommerLaCapacite(porteurs: readonly Combatant[], cap: keyof ItemCapabilities, enc: number): void {
+export function consommerLaCapacite(
+  porteurs: readonly Combatant[],
+  cap: keyof ItemCapabilities,
+  enc: number,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
   let reste = enc;
   for (const c of porteurs) {
     if (reste <= 0) return;
@@ -1539,7 +1603,7 @@ export function consommerLaCapacite(porteurs: readonly Combatant[], cap: keyof I
     }
     if (!pris.size) continue;
     c.items = (c.items ?? []).filter((i) => !pris.has(i.uid));
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
   }
 }
 
@@ -1564,8 +1628,13 @@ const emplacementDe = (pieces: ItemInstance[]): EmplacementPorte =>
 
 /** L'emplacement d'armure de la couche `couche` sur les localisations `locs` : les armures de `items`
  *  qui couvrent l'une d'elles dans cette couche. LDB 63 l.60, l.74 */
-export function emplacementDArmure(items: ItemInstance[], locs: readonly HitLocation[], couche: ArmourLayer): EmplacementPorte {
-  return emplacementDe(items.filter((i) => i.kind === 'armor' && (i.locs ?? []).some((l) => locs.includes(l)) && armourLayer(i) === couche));
+export function emplacementDArmure(
+  items: ItemInstance[],
+  locs: readonly HitLocation[],
+  couche: ArmourLayer,
+  cat: Catalogue = catalogueDuProcessus(),
+): EmplacementPorte {
+  return emplacementDe(items.filter((i) => i.kind === 'armor' && (i.locs ?? []).some((l) => locs.includes(l)) && armourLayer(i, cat) === couche));
 }
 
 /** L'emplacement Cape : une seule cape portée à la fois (`isCapeItem`). */
@@ -1573,16 +1642,17 @@ export function emplacementDeCape(items: ItemInstance[]): EmplacementPorte {
   return emplacementDe(items.filter(isCapeItem));
 }
 
-/**
- * PA portés par localisation : somme, par couche (`armourLayer`), de la meilleure pièce équipée.
- * LDB 63 l.60, l.74 ; #4820. `exclude` retire des pièces du calcul (`ignoredArmourAP`).
- */
-export function wornArmourPoints<I extends GabaritDObjet>(items: readonly I[], exclude?: (it: I) => boolean): ArmourPoints {
+/** LDB 63 l.60, l.74 ; #4820 */
+export function wornArmourPoints<I extends GabaritDObjet>(
+  items: readonly I[],
+  exclude?: (it: I) => boolean,
+  cat: Catalogue = catalogueDuProcessus(),
+): ArmourPoints {
   const couches: Record<ArmourLayer, ArmourPoints> = { souple: emptyArmour(), flexible: emptyArmour(), rigide: emptyArmour() };
   for (const it of items) {
     if (!it.equipped || it.kind !== 'armor' || !it.pa || !it.locs || it.destroyed) continue;
     if (exclude?.(it)) continue;
-    const couche = couches[armourLayer(it)];
+    const couche = couches[armourLayer(it, cat)];
     for (const l of it.locs) couche[l] = Math.max(couche[l], paNette(it, l));
   }
   const armour = emptyArmour();
@@ -1594,20 +1664,25 @@ export function wornArmourPoints<I extends GabaritDObjet>(items: readonly I[], e
  * PA portés à `loc` IGNORÉS par cette touche : LDB 63 l.86 (Partielle), l.90 (Points faibles).
  * Différence entre les PA dérivés avec et sans les pièces ignorées.
  */
-export function ignoredArmourAP(c: Combatant, loc: HitLocation, hit: { roll: number; critical: boolean; empaleuse: boolean }): number {
+export function ignoredArmourAP(
+  c: Combatant,
+  loc: HitLocation,
+  hit: { roll: number; critical: boolean; empaleuse: boolean },
+  cat: Catalogue = catalogueDuProcessus(),
+): number {
   const items = c.items ?? [];
   if (!items.length) return 0;
   const even = hit.roll % 2 === 0;
   const ignored = (it: ItemInstance): boolean =>
-    (hasQuality(it, 'partielle') && (even || hit.critical)) ||
-    (hasQuality(it, 'points-faibles') && hit.critical && hit.empaleuse);
+    (hasQuality(it, 'partielle', cat) && (even || hit.critical)) ||
+    (hasQuality(it, 'points-faibles', cat) && hit.critical && hit.empaleuse);
   if (!items.some((it) => it.equipped && it.kind === 'armor' && it.locs?.includes(loc) && ignored(it))) return 0;
-  return Math.max(0, wornArmourPoints(items)[loc] - wornArmourPoints(items, ignored)[loc]);
+  return Math.max(0, wornArmourPoints(items, undefined, cat)[loc] - wornArmourPoints(items, ignored, cat)[loc]);
 }
 
 /** La localisation `loc` est-elle protégée par une pièce Impénétrable ? LDB 63 l.78. */
-export function impenetrableAt(c: Combatant, loc: HitLocation): boolean {
-  return piecesPorteesA(c, loc).some((i) => hasQuality(i, 'impenetrable'));
+export function impenetrableAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return piecesPorteesA(c, loc).some((i) => hasQuality(i, 'impenetrable', cat));
 }
 
 /** La pièce d'armure `i` est-elle utilisable à `loc` : PA nette ≥ 0 à cet Emplacement. LDB 63 l.19, l.21 */
@@ -1626,33 +1701,29 @@ export function piecesPorteesA(c: Combatant, loc: HitLocation): ItemInstance[] {
 }
 
 /** LDB 60 l.50 ; LDB 63 l.21. */
-export function casserLaPieceBaclee(c: Combatant, loc: HitLocation): boolean {
-  const piece = piecesPorteesA(c, loc).find((i) => hasQuality(i, 'bacle'));
+export function casserLaPieceBaclee(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const piece = piecesPorteesA(c, loc).find((i) => hasQuality(i, 'bacle', cat));
   if (!piece) return false;
   piece.usure = tableTotale(piece.locs ?? [], () => (piece.pa ?? 0) + 1);
-  recomputeLoadout(c);
+  recomputeLoadout(c, cat);
   return true;
 }
 
-/** `loc` est-elle « protégée par une armure » pour la Déviation Critique (LDB 63 l.30) ? Une pièce portée
- *  utilisable, même à 0 PA (LDB 63 l.19, l.21) ; à défaut de pièce, la PA plate (statbloc, Trait Armure, PA de
- *  mutation) MOINS les PA hors Déviation (EDO App.2 l.196), > 0. Le PA de sort (activeEffects) n'entre pas. */
-export function deviatableArmourAt(c: Combatant, loc: HitLocation): boolean {
-  return piecesPorteesA(c, loc).length > 0 || armourPhysiqueAt(c, loc) - nonDeviatableMutationAP(c, loc) > 0;
+/** LDB 63 l.19, l.21, l.30 · EDO App.2 l.196 */
+export function deviatableArmourAt(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return piecesPorteesA(c, loc).length > 0 || armourPhysiqueAt(c, loc, cat) - nonDeviatableMutationAP(c, loc) > 0;
 }
 
-/** Endommage de 1 PA l'armure de `c` à `loc` : la pièce portée la plus solide à `loc` puis
- *  re-dérivation, sinon `userLArmureSansPiece`. Rend le fait d'objet (`brisee` : la pièce devient inutilisable), ou
- *  `null` si aucun PA ne tombe. LDB 63 l.19-21 */
-export function damageArmour(c: Combatant, loc: HitLocation): FaitDObjet | null {
+/** LDB 63 l.19-21 */
+export function damageArmour(c: Combatant, loc: HitLocation, cat: Catalogue = catalogueDuProcessus()): FaitDObjet | null {
   const pieces = piecesPorteesA(c, loc);
   if (pieces.length) {
     const piece = pieces.sort((a, b) => paNette(b, loc) - paNette(a, loc))[0];
     endommagerLaPieceA(piece, loc);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     return faitDObjet(c, { armure: loc }, armureUtilisableA(piece, loc) ? 'usee' : 'brisee');
   }
-  return userLArmureSansPiece(c, loc) ? faitDObjet(c, { armure: loc }, 'usee') : null;
+  return userLArmureSansPiece(c, loc, cat) ? faitDObjet(c, { armure: loc }, 'usee') : null;
 }
 
 /** `c.armour` est-elle re-dérivée par `recomputeLoadout` (pièces portées + PA de mutation) ? Vrai dès que `c` a
@@ -1667,91 +1738,91 @@ function userLArmurePlate(c: Combatant, loc: HitLocation): boolean {
   return true;
 }
 
-/** LDB 63 l.19–21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
-function userLArmureSansPiece(c: Combatant, loc: HitLocation): boolean {
+/** LDB 63 l.19-21, l.30 ; LDB 85 l.39 ; EDO App.2 l.196 */
+function userLArmureSansPiece(c: Combatant, loc: HitLocation, cat: Catalogue): boolean {
   const derivee = armureDerivee(c);
   if (derivee && userLePADeMutation(c, loc, 'deviable')) {
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     return true;
   }
-  if (userLePADuTrait(c, loc)) return true;
+  if (userLePADuTrait(c, loc, cat)) return true;
   if (!derivee) return userLArmurePlate(c, loc);
   if (!userLePADeMutation(c, loc)) return false;
-  recomputeLoadout(c);
+  recomputeLoadout(c, cat);
   return true;
 }
 
 /** LDB 85 l.325, l.447 */
-export function endommagerLEquipementPorte(c: Combatant): { localisations: number; armes: number } {
+export function endommagerLEquipementPorte(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { localisations: number; armes: number } {
   const locs = LOCALISATIONS_DE_COUP;
   const portees = locs.map((loc) => ({ loc, pieces: piecesPorteesA(c, loc) }));
   for (const { loc, pieces } of portees) for (const piece of pieces) endommagerLaPieceA(piece, loc);
   const pieces = new Set(portees.flatMap((x) => x.pieces));
   const enSet = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
   const objets = (c.items ?? []).filter((i) => (i.kind === 'melee' || i.kind === 'distance') && !i.inside && !i.destroyed && (i.equipped || enSet.has(i.uid)));
-  let armes = objets.filter((it) => endommagerLObjetArme(it) !== 'intacte').length;
+  let armes = objets.filter((it) => endommagerLObjetArme(it, cat) !== 'intacte').length;
   armes += c.weapons.filter((x) => estUneVraieArme(x) && !objetSourceDeLArme(c, x))
-    .filter((arme) => endommagerLArmeTenue(c, arme) !== 'intacte').length;
+    .filter((arme) => endommagerLArmeTenue(c, arme, cat) !== 'intacte').length;
 
   const derivee = armureDerivee(c);
   let mutationUsee = false;
   let localisations = 0;
   for (const { loc, pieces: aCetteLoc } of portees) {
-    const traitPorteUse = sourceDuTraitA(c, loc)?.portee && userLePADuTrait(c, loc);
+    const traitPorteUse = sourceDuTraitA(c, loc, cat)?.portee && userLePADuTrait(c, loc, cat);
     if (aCetteLoc.length || traitPorteUse) {
       localisations++;
     } else if (derivee && userLePADeMutation(c, loc)) {
       mutationUsee = true;
       localisations++;
-    } else if (userLePADuTrait(c, loc) || (!derivee && userLArmurePlate(c, loc))) {
+    } else if (userLePADuTrait(c, loc, cat) || (!derivee && userLArmurePlate(c, loc))) {
       localisations++;
     }
   }
-  if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c);
+  if (pieces.size || objets.length || mutationUsee) recomputeLoadout(c, cat);
   return { localisations, armes };
 }
 
 /** 1 Dégât à l'objet d'arme `it` (LDB 62 l.135, l.262). L'appelant re-dérive les armes tenues. */
-function endommagerLObjetArme(it: ItemInstance): 'intacte' | 'usee' | 'brisee' {
-  if (isUnbreakable(it)) return 'intacte';
+function endommagerLObjetArme(it: ItemInstance, cat: Catalogue): 'intacte' | 'usee' | 'brisee' {
+  if (isUnbreakable(it, cat)) return 'intacte';
   const deja = !!it.destroyed;
-  if (it.improvised || isImprovised({ ...weaponFromItem(it), damageTaken: it.damageTaken ?? 0 })) it.destroyed = true;
+  if (it.improvised || isImprovised({ ...weaponFromItem(it, undefined, undefined, undefined, cat), damageTaken: it.damageTaken ?? 0 }, cat)) it.destroyed = true;
   it.damageTaken = (it.damageTaken ?? 0) + 1;
   return !deja && it.destroyed ? 'brisee' : 'usee';
 }
 
 /** LDB 62 l.135, l.262 */
-export function endommagerLArmeTenue(c: Combatant, weapon: Weapon): 'intacte' | 'usee' | 'brisee' {
+export function endommagerLArmeTenue(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): 'intacte' | 'usee' | 'brisee' {
   if (weapon.natural) return 'intacte';
   const it = objetSourceDeLArme(c, weapon);
   if (it) {
-    const issue = endommagerLObjetArme(it);
-    if (issue !== 'intacte') rederiverLArmeTenue(c, weapon);
+    const issue = endommagerLObjetArme(it, cat);
+    if (issue !== 'intacte') rederiverLArmeTenue(c, weapon, cat);
     return issue;
   }
   const actif = weapon.uid === undefined ? weapon : (c.weapons ?? []).find((w) => w.uid === weapon.uid) ?? weapon;
   const trait = traitSourceDeLArme(c, weapon);
-  if (!trait) return damageWeapon(actif) ? 'usee' : 'intacte';
+  if (!trait) return damageWeapon(actif, cat) ? 'usee' : 'intacte';
   if (trait.etatDArme?.lachee) return 'intacte';
   const usee = { ...actif, damageTaken: trait.etatDArme?.damageTaken };
-  if (!damageWeapon(usee)) return 'intacte';
+  if (!damageWeapon(usee, cat)) return 'intacte';
   modifierEtatDArmeDuTrait(c, trait).damageTaken = usee.damageTaken;
   actif.damageTaken = usee.damageTaken;
   return 'usee';
 }
 
 /** LDB 47 l.238 */
-export function damageLeatherArmour(c: Combatant): HitLocation | null {
+export function damageLeatherArmour(c: Combatant, cat: Catalogue = catalogueDuProcessus()): HitLocation | null {
   for (const piece of c.items ?? []) {
-    if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType) !== 'leather') continue;
+    if (!piece.equipped || piece.kind !== 'armor' || matiereDuGroupe(piece.subType, cat) !== 'leather') continue;
     const loc = (piece.locs ?? []).find((l) => armureUtilisableA(piece, l) && paNette(piece, l) > 0);
     if (!loc) continue;
     endommagerLaPieceA(piece, loc);
-    recomputeLoadout(c);
+    recomputeLoadout(c, cat);
     return loc;
   }
   for (const loc of LOCALISATIONS_DE_COUP) {
-    if (sourceDuTraitA(c, loc)?.matiere === 'leather' && userLePADuTrait(c, loc)) return loc;
+    if (sourceDuTraitA(c, loc, cat)?.matiere === 'leather' && userLePADuTrait(c, loc, cat)) return loc;
   }
   return null;
 }
@@ -1765,24 +1836,43 @@ export function damageScore(d?: WeaponDamageSpec): number {
  *  (`compteDeLaDotation`, tiré sur `rng`) se résout ici, puis sa `valeur` (`sommeTiree`, tirée après tous les
  *  comptes), puis `inventaireDesDotations`. Une dotation de texte, de possession, d'argent, une mention ou un
  *  emplacement non tranché (`trappingChoices.ts`) ne donne aucun objet. */
-export function buildInventory(refs: TrappingRef[], rng: RNG, idNeuf: FabriqueDId, contexte?: ContexteDeNaissanceDObjet, resolveTrapping?: TrappingResolver): ItemInstance[] {
-  return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping);
+export function buildInventory(
+  refs: TrappingRef[],
+  rng: RNG,
+  idNeuf: FabriqueDId,
+  contexte?: ContexteDeNaissanceDObjet,
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance[] {
+  return inventaireDesDotations(resoudreLesDotationsDObjet(refs, rng), idNeuf, contexte, resolveTrapping, cat);
 }
 
 /** Prépare les choix, quantités et valeurs des objets du profil avant leur remise. */
-export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], choix: ChoixDeDotation, rng: RNG): DotationResolue[] {
-  return resoudreLesDotationsDObjet(resolveTrappingChoices(dotations, choix), rng);
+export function preparerLesObjetsDuCatalogue(
+  dotations: readonly TrappingRef[],
+  choix: ChoixDeDotation,
+  rng: RNG,
+  cat: Catalogue = catalogueDuProcessus(),
+): DotationResolue[] {
+  return resoudreLesDotationsDObjet(resolveTrappingChoices(dotations, choix, cat), rng);
 }
 
 function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
-  const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
+  const comptes = refs.filter(estDotationDObjet).map((dotation) => ({
+    dotation,
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
+  }));
+  return comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
+    ...compte,
+    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
+  }));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Extract<TrappingRef, { id: string; type?: never }>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'apparence'>;
   n?: number;
   valeur?: Money;
 }
@@ -1794,12 +1884,13 @@ export function inventaireDesDotations(
   dotations: readonly DotationResolue[],
   idNeuf: FabriqueDId,
   contexte?: ContexteDeNaissanceDObjet,
-  resolveTrapping: TrappingResolver = trappingBrutParId,
+  resolveTrapping?: TrappingResolver,
+  cat: Catalogue = catalogueDuProcessus(),
 ): ItemInstance[] {
   const items: ItemInstance[] = [];
   for (const { ref, n, valeur } of dotations) {
     const objet = (): ItemInstance | null => {
-      const g = gabaritDeLaRef(ref, resolveTrapping, contexte);
+      const g = gabaritDeLaRef(ref, resolveTrapping, contexte, cat);
       return g ? { ...instanceDuGabarit(g, idNeuf('it')), ...(valeur ? { price: { ...valeur } } : {}) } : null;
     };
     const it = objet();
@@ -1812,13 +1903,11 @@ export function inventaireDesDotations(
     items.push(it);
     for (let i = 1; i < (n ?? 1); i++) items.push(garanti(objet(), ref.id, 'unité de dotation'));
   }
-  // Port par défaut : les armures SANS conflit de couche (max une pièce par couche × localisation, meilleure PA
-  // d'abord — LDB 63 : pas de « 2 armures de cuir ») ; les doublons restent dans l'inventaire. Une arme de dotation se tient
-  // par la panoplie (`ensureDefaultLoadout`) : elle ne naît pas portée, sauf si elle se porte (`isWearable`).
+  // LDB 63 l.60, l.74
   const holder = { items } as Combatant; // equipConflicts lit c.items (équipés au fil de l'eau)
-  porterLesArmures(holder, items.filter(estUneArmureDuPorteur));
+  porterLesArmures(holder, items.filter(estUneArmureDuPorteur), cat);
   // LDB 61 l.21
-  for (const it of items) if (it.kind !== 'armor' && isWearable(it) && !equipConflicts(holder, it).length) it.equipped = true;
+  for (const it of items) if (it.kind !== 'armor' && isWearable(it) && !equipConflicts(holder, it, cat).length) it.equipped = true;
   return items;
 }
 
@@ -1827,8 +1916,8 @@ const estUneArmureDuPorteur = (i: ItemInstance): boolean => i.kind === 'armor' &
 
 /** Porte chaque armure de `candidates` sans conflit de port chez `tenant` (`equipConflicts`), meilleure PA d'abord.
  *  LDB 63 l.60, l.74 */
-function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly ItemInstance[]): void {
-  for (const a of [...candidates].sort((x, y) => (y.pa ?? 0) - (x.pa ?? 0))) if (!equipConflicts(tenant, a).length) a.equipped = true;
+function porterLesArmures(tenant: Pick<Combatant, 'items'>, candidates: readonly ItemInstance[], cat: Catalogue): void {
+  for (const a of [...candidates].sort((x, y) => (y.pa ?? 0) - (x.pa ?? 0))) if (!equipConflicts(tenant, a, cat).length) a.equipped = true;
 }
 
 /** Dégâts de l'armure d'une pièce de PA `pa` née de la fonte de `pieces`. #4208 */
@@ -1845,13 +1934,13 @@ function usureDeLaFonte(pa: number, pieces: readonly ItemInstance[]): ItemInstan
 /** L'armure d'une pièce `id` qui fond `fondues` sous l'uid de `reprise` (`fondues[0]`) : les qualités qu'aucune pièce
  *  de son livre ne porte à leur type (`qualitesDesPiecesDuLivre`), l'état d'identification d'une pièce non identifiée.
  *  LDB 63 l.97 ; #4208 */
-function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemInstance[]]): ItemInstance {
+function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemInstance[]], cat: Catalogue): ItemInstance {
   const [reprise] = fondues;
-  const bande = instanceDuGabarit(garanti(gabaritDObjet(id), id, 'armure d’une pièce'), reprise.uid);
-  const livre = garanti(findTrappingById(id), id, 'armure d’une pièce').source.book;
+  const bande = instanceDuGabarit(garanti(gabaritDObjet(id, undefined, undefined, cat), id, 'armure d’une pièce'), reprise.uid);
+  const livre = garanti(entreeDe('trappings', id, cat), id, 'armure d’une pièce').source.book;
   const qualites = new Set(bande.qualities.map((q) => q.id));
   for (const p of fondues) {
-    const communes = qualitesDesPiecesDuLivre(livre, p.subType);
+    const communes = qualitesDesPiecesDuLivre(livre, p.subType, cat);
     for (const q of p.qualities) if (!qualites.has(q.id) && !communes.has(q.id)) {
       qualites.add(q.id);
       bande.qualities.push({ ...q });
@@ -1874,17 +1963,17 @@ function armureDeLaFonte(id: string, fondues: readonly [ItemInstance, ...ItemIns
     ...(inconnue?.appraiseTriedDay != null ? { appraiseTriedDay: inconnue.appraiseTriedDay } : {}),
     ...(inconnue?.suspectedQualities ? { suspectedQualities: [...inconnue.suspectedQualities] } : {}),
   };
-  if (reprise.apparence) choisirApparenceDObjet(resultat, reprise.apparence, trappingBrutParId);
+  if (reprise.apparence) choisirApparenceDObjet(resultat, reprise.apparence, trappingBrutDuCatalogue(cat), cat);
   return resultat;
 }
 
 /** Les objets `items`, chaque pièce d'armure fondue dans l'armure d'une pièce qui la remplace (`bandeDe`) : une par
  *  armure, celle déjà possédée d'abord, puis la pièce portée ; les armures portées se reportent (`porterLesArmures`).
  *  Même référence sans pièce à fondre. LDB 63 l.95-103 ; #4208 */
-export function armuresRapides(items: ItemInstance[]): ItemInstance[] {
+export function armuresRapides(items: ItemInstance[], cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
   const pieces = new Map<string, ItemInstance[]>();
   for (const it of items) {
-    const bande = it.trappingId ? bandeDe(it.trappingId) : undefined;
+    const bande = it.trappingId ? bandeDe(it.trappingId, cat) : undefined;
     if (bande) pieces.set(bande.id, [...(pieces.get(bande.id) ?? []), it]);
   }
   if (!pieces.size) return items;
@@ -1895,7 +1984,7 @@ export function armuresRapides(items: ItemInstance[]): ItemInstance[] {
     const possedees = items.filter((i) => i.trappingId === id);
     const reprise = premiere(possedees.length ? possedees : liste);
     const fonte: [ItemInstance, ...ItemInstance[]] = [reprise, ...liste.filter((p) => p !== reprise)];
-    remplacees.set(reprise.uid, armureDeLaFonte(id, fonte));
+    remplacees.set(reprise.uid, armureDeLaFonte(id, fonte, cat));
     for (const p of fonte) fondues.add(p.uid);
   }
   const portees: ItemInstance[] = [];
@@ -1907,17 +1996,17 @@ export function armuresRapides(items: ItemInstance[]): ItemInstance[] {
     portees.push(otee);
     return [otee];
   });
-  porterLesArmures({ items: resultat }, portees);
+  porterLesArmures({ items: resultat }, portees, cat);
   return resultat;
 }
 
 /** Famille générique de munitions. LDB 14 l.142 ; LDB 62 l.74-76, l.99, l.101, l.106-131. */
-export function ammoFamily(subType?: string): string {
+export function ammoFamily(subType?: string, cat: Catalogue = catalogueDuProcessus()): string {
   const s = subType ?? ''; // `subType` = id de Groupe
-  if (groupeLance(s) || s === 'entraves') return '';
-  if (groupeAPoudre(s)) return 'poudre-ingenierie';
+  if (groupeLance(s, cat) || s === 'entraves') return '';
+  if (groupeAPoudre(s, cat)) return 'poudre-ingenierie';
   // AA 10 l.150 ; MDG 12 l.410-424
-  if (groupeDeSiege(s) || s === 'munition-de-siege') return 'artillerie';
+  if (groupeDeSiege(s, cat) || s === 'munition-de-siege') return 'artillerie';
   return s;
 }
 
@@ -1926,12 +2015,17 @@ export function ammoFamily(subType?: string): string {
  *  (`defaultAmmo`, résolu par id) si connue, sinon celle de la famille générique (`ammoFamily`) —
  *  `armes-de-siege` seul ne discrimine pas pierrier/canon/baliste/mortier (MDG 12 l.410-424), d'où le
  *  besoin du `defaultAmmo` par arme. Affichage FR pur (aide de saisie), jamais un id de logique. */
-export function ammoFamilyLabel(resolveTrapping: TrappingResolver, subType?: string, defaultAmmo?: string): string {
+export function ammoFamilyLabel(
+  resolveTrapping: TrappingResolver,
+  subType?: string,
+  defaultAmmo?: string,
+  cat: Catalogue = catalogueDuProcessus(),
+): string {
   if (defaultAmmo) {
     const label = resolveTrapping(defaultAmmo)?.label;
     if (label) return label;
   }
-  switch (ammoFamily(subType)) {
+  switch (ammoFamily(subType, cat)) {
     case 'artillerie': return t('ammo.artillerie');
     case 'poudre-ingenierie': return t('ammo.poudreIngenierie');
     case 'arc': return t('ammo.arc');
@@ -1943,25 +2037,40 @@ export function ammoFamilyLabel(resolveTrapping: TrappingResolver, subType?: str
 
 type ArmePourMunitions = Pick<Weapon, 'trappingId' | 'subType' | 'defaultAmmo'>;
 
-function munitionsDeLArme(resolveTrapping: TrappingResolver, arme: ArmePourMunitions): readonly string[] | string {
-  const fiche = ficheDObjetPorte(arme, groupeDeSiege(arme.subType) ? findSiegeEngineById : resolveTrapping);
-  return fiche?.munitions ?? ammoFamily(arme.subType);
+function munitionsDeLArme(resolveTrapping: TrappingResolver, arme: ArmePourMunitions, cat: Catalogue): readonly string[] | string {
+  const fiche = groupeDeSiege(arme.subType, cat)
+    ? entreeDe('siegeEngines', arme.trappingId, cat)
+    : ficheDObjetPorte(arme, resolveTrapping);
+  return fiche?.munitions ?? ammoFamily(arme.subType, cat);
 }
 
 /** Libellé du projectile requis au tir, ou `undefined` pour une arme qui s'utilise seule. */
-export function libelleMunitionRequise(resolveTrapping: TrappingResolver, arme: ArmePourMunitions): string | undefined {
-  const munitions = munitionsDeLArme(resolveTrapping, arme);
+export function libelleMunitionRequise(
+  resolveTrapping: TrappingResolver,
+  arme: ArmePourMunitions,
+  cat: Catalogue = catalogueDuProcessus(),
+): string | undefined {
+  const munitions = munitionsDeLArme(resolveTrapping, arme, cat);
   if (!munitions.length) return undefined;
-  return ammoFamilyLabel(resolveTrapping, arme.subType, typeof munitions === 'string' ? arme.defaultAmmo : munitions[0]);
+  return ammoFamilyLabel(resolveTrapping, arme.subType, typeof munitions === 'string' ? arme.defaultAmmo : munitions[0], cat);
 }
 
-/** La munition `munition` charge-t-elle l'arme `arme` ? Une arme qui nomme ses munitions (`munitions`), celles-là
- *  seules ; toute autre arme, celles de sa famille (`ammoFamily`) qu'aucune arme ne nomme (`munitionsReservees`).
- *  LDB 62 l.131 ; AA 08 l.517, l.521, l.534 ; AA 10 l.150 ; MDG 12 l.410-424 ; ADE II 02 l.686-687, l.712, l.720 ; #4360 */
-export function chargeLArme(resolveTrapping: TrappingResolver, munition: { trappingId?: string; subType?: string }, arme: ArmePourMunitions): boolean {
-  const munitions = munitionsDeLArme(resolveTrapping, arme);
+/** LDB 62 l.129-131 ; AA 10 l.150, l.198-221 ; #4360 */
+const munitionsReservees = memoParIdentite((cat: Catalogue) =>
+  new Set<string>([...collectionDuCatalogue('trappings', cat), ...collectionDuCatalogue('siegeEngines', cat)]
+    .flatMap((arme) => arme.munitions ?? [])),
+);
+
+/** LDB 62 l.131 · AA 08 l.517, l.521, l.534 · AA 10 l.150 · MDG 12 l.410-424 · ADE II 02 l.686-687, l.712, l.720 · #4360 */
+export function chargeLArme(
+  resolveTrapping: TrappingResolver,
+  munition: { trappingId?: string; subType?: string },
+  arme: ArmePourMunitions,
+  cat: Catalogue = catalogueDuProcessus(),
+): boolean {
+  const munitions = munitionsDeLArme(resolveTrapping, arme, cat);
   if (typeof munitions !== 'string') return munition.trappingId !== undefined && munitions.includes(munition.trappingId);
-  return munitions !== '' && ammoFamily(munition.subType) === munitions && !munitionsReservees().has(munition.trappingId ?? '');
+  return munitions !== '' && ammoFamily(munition.subType, cat) === munitions && !munitionsReservees(cat).has(munition.trappingId ?? '');
 }
 
 /** Munitions disponibles : le coffre de la pièce servie, puis l'inventaire du porteur. MDG 12 l.410-424 */
@@ -1973,8 +2082,8 @@ function munitionsDisponibles(c: Combatant, weapon: Weapon): ItemInstance[] {
 }
 
 /** Munitions disponibles qui chargent cette arme (`chargeLArme`). */
-export function compatibleAmmo(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon): ItemInstance[] {
-  return munitionsDisponibles(c, weapon).filter((i) => chargeLArme(resolveTrapping, i, weapon));
+export function compatibleAmmo(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): ItemInstance[] {
+  return munitionsDisponibles(c, weapon).filter((i) => chargeLArme(resolveTrapping, i, weapon, cat));
 }
 
 // Les LECTEURS du cycle de charge (`loadRegister`/`weaponLoaded`/`reloadProgressOf`) vivent dans le module
@@ -1984,8 +2093,13 @@ export function compatibleAmmo(resolveTrapping: TrappingResolver, c: Combatant, 
  *  hotbar) s'il est compatible, sinon la sélection PERSISTANTE du poste servi (`poste.ammoUid`, fiche du
  *  navire — MDG 12 : boulet/mitraille), sinon la 1re compatible. PUR (inventaire/famille). Ce qui part au
  *  coup suivant, ce n'est PAS ce choix mais la munition CAPTURÉE (`loadedAmmo`). `undefined` = pas de munition. */
-export function selectedAmmo(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon): ItemInstance | undefined {
-  const compat = compatibleAmmo(resolveTrapping, c, weapon);
+export function selectedAmmo(
+  resolveTrapping: TrappingResolver,
+  c: Combatant,
+  weapon: Weapon,
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance | undefined {
+  const compat = compatibleAmmo(resolveTrapping, c, weapon, cat);
   const reg = loadRegister(c, weapon);
   const poste = c.mannedPoste;
   const posteUid = poste && poste.item.uid === weapon.uid ? poste.ammoUid : undefined;
@@ -1997,31 +2111,42 @@ export function selectedAmmo(resolveTrapping: TrappingResolver, c: Combatant, we
  *  `docs/plans/2026-08-16-hud-combat.md` §1.
  *  La capture reste le coup courant tant que sa pile est disponible. La compatibilité gouverne le prochain
  *  chargement. Sans cycle de chargement, sans capture ou si sa pile a disparu, le choix courant vaut coup. */
-export function loadedAmmo(resolveTrapping: TrappingResolver, c: Combatant, weapon: Weapon): ItemInstance | undefined {
+export function loadedAmmo(
+  resolveTrapping: TrappingResolver,
+  c: Combatant,
+  weapon: Weapon,
+  cat: Catalogue = catalogueDuProcessus(),
+): ItemInstance | undefined {
   const uid = (weapon.reload ?? 0) > 0 ? loadRegister(c, weapon).loadedAmmoUid : undefined;
   const capture = uid !== undefined ? munitionsDisponibles(c, weapon).find((munition) => munition.uid === uid) : undefined;
-  return capture ?? selectedAmmo(resolveTrapping, c, weapon);
+  return capture ?? selectedAmmo(resolveTrapping, c, weapon, cat);
 }
 
 /** Portée de TIR de l'arme `w` aux mains de `c` (mètres) : sa munition chargée (`loadedAmmo`) et le BF
  *  courant du tireur (paresseux). SOURCE UNIQUE des sites de combat (bandes, gates, IA, rendu). LDB 62. */
-export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon): number | null {
-  return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w)?.ammoRangeMod, () => bonusDeForce(c));
+export function porteeDeTir(resolveTrapping: TrappingResolver, c: Combatant, w: Weapon, cat: Catalogue = catalogueDuProcessus()): number | null {
+  return effectiveWeaponRange(w, loadedAmmo(resolveTrapping, c, w, cat)?.ammoRangeMod, () => bonusDeForce(c, cat));
 }
 
 /** CHARGE une arme : pose ENSEMBLE, DANS SON REGISTRE, l'état de charge (`loaded`, `reloadProgress`,
  *  `chambered`) et la munition CAPTURÉE (`loadedAmmoUid`). PROPRIÉTAIRE UNIQUE de la pose : fin de rechargement
  *  (joueur ET IA), début de combat, spawn, prise d'une pièce. Mute en place. */
-export function loadWeapon(resolveTrapping: TrappingResolver, c: Combatant, weapon?: Weapon, poste?: ShipPoste): void {
+export function loadWeapon(
+  resolveTrapping: TrappingResolver,
+  c: Combatant,
+  weapon?: Weapon,
+  poste?: ShipPoste,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
   if (!weapon && !poste) return;
   // Munition capturée : celle choisie pour CETTE arme ; pour une pièce dont l'arme n'est pas résolue
   // (équipage sans arme dérivée), la sélection persistante de la pièce fait foi (MDG 12).
-  const captured = weapon ? selectedAmmo(resolveTrapping, c, weapon)?.uid : poste?.ammoUid;
+  const captured = weapon ? selectedAmmo(resolveTrapping, c, weapon, cat)?.uid : poste?.ammoUid;
   const reg: WeaponLoadState = poste ?? loadRegister(c, weapon!, 'ecriture');
   reg.loaded = true;
   reg.reloadProgress = 0;
   reg.loadedAmmoUid = captured;
-  if (weapon) reg.chambered = magazineSize(weapon); // À répétition (Indice) : chargeur rempli (LDB 62 l.229/231)
+  if (weapon) reg.chambered = magazineSize(weapon, cat); // LDB 62 l.229, l.231
 }
 
 /** DÉCHARGE une arme : efface ENSEMBLE, DANS SON REGISTRE, l'état de charge et la munition capturée.
@@ -2053,21 +2178,26 @@ export function setReloadProgress(c: Combatant | undefined, weapon: Weapon | und
 }
 
 /** LDB 62 l.335 ; MDG 12 l.410-424 ; `docs/plans/2026-08-16-hud-combat.md` §1. */
-export function choisirLaMunition(resolveTrapping: TrappingResolver, c: Combatant | undefined, weapon: Weapon | undefined, uid: string | undefined, poste?: ShipPoste): void {
+export function choisirLaMunition(
+  resolveTrapping: TrappingResolver,
+  c: Combatant | undefined,
+  weapon: Weapon | undefined,
+  uid: string | undefined,
+  poste?: ShipPoste,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
   const arme = c && weapon ? { c, weapon } : undefined;
   const reg: WeaponLoadState | undefined = poste ?? (arme ? loadRegister(arme.c, arme.weapon, 'ecriture') : undefined);
   if (!reg) return;
   const chargee = arme ? chambrePleine(arme.c, arme.weapon) : reg.loaded !== false;
-  const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
+  const coup = arme ? loadedAmmo(resolveTrapping, arme.c, arme.weapon, cat)?.uid : reg.loadedAmmoUid ?? reg.ammoUid;
   reg.ammoUid = uid;
   if (chargee && coup !== uid) unloadWeapon(c, weapon, poste);
 }
 
-/** Consomme UN coup du chargeur d'une arme À répétition (Indice) (LDB 62 l.229/231) — écrivain UNIQUE de
- *  `chambered`. Renvoie `true` s'il reste des munitions chargées (l'arme reste prête), `false` quand le
- *  chargeur est vide (ou que l'arme n'en a pas) : l'appelant décharge alors par `unloadWeapon`. */
-export function spendChamberedRound(c: Combatant, weapon: Weapon): boolean {
-  const mag = magazineSize(weapon);
+/** LDB 62 l.229, l.231 */
+export function spendChamberedRound(c: Combatant, weapon: Weapon, cat: Catalogue = catalogueDuProcessus()): boolean {
+  const mag = magazineSize(weapon, cat);
   if (mag == null) return false; // pas de chargeur : un coup = l'arme est vide
   const reg = loadRegister(c, weapon, 'ecriture');
   reg.chambered = (reg.chambered ?? mag) - 1;
@@ -2090,8 +2220,8 @@ export function consumeAmmo(c: Combatant, used: ItemInstance): void {
  *  de la Flèche). Qualité de la munition : majorée, l'Indice de l'arme + `majoration` (`majoration` si l'arme ne
  *  l'a pas) ; à Indice, il remplace celui de l'arme ; sans Indice, ajoutée si l'arme ne l'a pas. #4346 ; #4361 ;
  *  `reload` se redérive de la Recharge fusionnée. LDB 62 l.123, l.335 ; AA 08 l.496-497 */
-export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance): Weapon {
-  const ammo = objetAuProfilEffectif(munition);
+export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const ammo = objetAuProfilEffectif(munition, cat);
   const w = weapon.damage;
   const a = ammo.damage;
   const qualities: QualityInstance[] = weapon.qualities.map((q) => ({ ...q }));
@@ -2108,5 +2238,5 @@ export function weaponWithAmmo(weapon: Weapon, munition: ItemInstance): Weapon {
     ? { plusBF: w.plusBF || (a != null && 'plusBF' in a && a.plusBF), flat: w.flat + (a != null && 'flat' in a ? a.flat : 0) }
     : 'aucun' in w ? (a ?? w) : w; // arme « Spécial » (literal) → inchangée
   const fusionnee: Weapon = { ...weapon, damage, qualities };
-  return { ...fusionnee, reload: qualityIndice(fusionnee, 'recharge') ?? 0 };
+  return { ...fusionnee, reload: qualityIndice(fusionnee, 'recharge', cat) ?? 0 };
 }

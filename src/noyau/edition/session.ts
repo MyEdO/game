@@ -136,6 +136,7 @@ import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { nextEntityId } from '../../lib/entityId';
+import { idsDesAutresScenes } from '../monde/idsDEntites';
 import { groupeVitrine } from '../../data/pregens';
 import { lancementDuProjet, type LancementDeScenario } from '../lancementDeScenario';
 import { facadeFeatureKindSchema, roofProfileSchema, sceneSchema, sceneWeatherSchema } from '../../data/schemas/defs-scenes/scene';
@@ -664,10 +665,10 @@ export const sceneEditee = (s: SessionDEdition): Scene => sceneDuCran(s.historiq
  *  éditée, qui ne porte de chaque navire que son entité. */
 export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s));
 
-/** La vue sur laquelle on marche et la flottaison des coques éditées. */
+/** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
 function contexteDesCopies(s: SessionDEdition) {
   const scene = sceneEditee(s);
-  return { vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite) };
+  return { catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)), vue: vueDeLaScene(s), flottaison: (entite: SceneEntity) => flottaisonDuNavire(scene, entite, s.catalogue) };
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
@@ -739,8 +740,8 @@ export const projetDuDepot = (lu: unknown, cat: Catalogue = catalogueDuProcessus
 
 /** Le document du projet édité de la session `s` (`documentDeProjet`). */
 function documentEdite(s: SessionDEdition): ProjectDoc {
-  const { scenes, worldMap, activeAxes, narratif, ...identite } = projetEdite(s);
-  return documentDeProjet(identite, scenes, { worldMap, activeAxes, narratif });
+  const { scenes, worldMap, activeAxes, regions, narratif, ...identite } = projetEdite(s);
+  return documentDeProjet(identite, scenes, { worldMap, activeAxes, regions, narratif });
 }
 
 /** Le texte que l'enregistrement de la session `s` écrit au dépôt : son projet édité, passé par la porte, en forme
@@ -791,7 +792,7 @@ export const etageActif = (s: SessionDEdition): ArchitectureStorey | null => cor
 function contexte(s: SessionDEdition): ContexteDuPointeur {
   const outil = s.outil;
   const architecture = outil.mode === 'architecture' ? { z: s.z, action: outil.action === 'facade' ? 'facade' as const : 'selection' as const, bodyId: corpsActif(s)?.id ?? null } : null;
-  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue };
+  return { tool: outil.mode === 'architecture' || outil.mode === 'navire' || outil.mode === 'lieu' || outil.mode === 'chemin' || outil.mode === 'epingler' ? { mode: 'selection' } : outil, z: s.z, brush: s.pinceau, encId: '', encRef: '', layers: TOUS_LES_CALQUES, sel: s.sel, terrainRect: s.rectangle, architecture, catalogue: s.catalogue, autres: idsDesAutresScenes(scenesEnProjet(s)) };
 }
 
 /** Si le clic de la session `s` tire une exclusion de toiture du corps actif. */
@@ -915,7 +916,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
     }
     const pointee = { ...point.case, z: s.z };
     if (s.outil.mode === 'navire') {
-      const pose = poserUnNavire(scene, s.outil.ref, point.case, s.z, s.outil.cap);
+      const pose = poserUnNavire(scene, idsDesAutresScenes(scenesEnProjet(s)), s.outil.ref, point.case, s.z, s.outil.cap);
       return pose ? { ...ecrire(s, pose.scene, { type: 'entity', id: pose.id }), pointee } : { ...s, pointee };
     }
     if (enExclusion(s)) return { ...s, geste: { sorte: 'rectangle', depart: point.case, rect: rectFrom(point.case, point.case) }, pointee };
@@ -1076,15 +1077,15 @@ function posteePatche(scene: Scene, id: string, patch: PatchDePoste): Scene {
 
 /** L'appartenance du personnage `id` de `scene` patchée de `patch` : enrôlé dans la rencontre (neuve si `null`) ou
  *  retiré ; allié, avec son pilotage par l'IA, ou ennemi. */
-function membrePatche(scene: Scene, id: string, patch: PatchDeMembre): Scene {
+function membrePatche(scene: Scene, id: string, patch: PatchDeMembre, cat: Catalogue): Scene {
   if (patch.enrole === false) return patch.rencontre === null ? scene : removeMember(scene, patch.rencontre, id);
   const enrole = patch.enrole ? addMember(scene, patch.rencontre ?? '', id) : { scene, encId: patch.rencontre };
   if (enrole.encId === null) return scene;
-  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId === id);
+  const m = enrole.scene.encounters.find((e) => e.id === enrole.encId)?.members?.find((mm) => mm.entityId.id === id);
   if (!m) return scene;
   const allie = patch.camp === undefined ? m.side === 'allie' : patch.camp === 'allie';
   const ia = allie && (patch.ia ?? m.ai);
-  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined });
+  return patch.camp === undefined && patch.ia === undefined ? enrole.scene : patchMember(enrole.scene, enrole.encId, id, { side: allie ? 'allie' : undefined, ai: ia || undefined }, cat);
 }
 
 /** Le patch `patch` de l'inspecteur en patch de segment : chaque `null` retire son champ. */
@@ -1233,7 +1234,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
       const ent = entiteDeLaSelection(scene, s.sel);
       if (!ent) return s;
       const patch = enPatchDEntite(ent, g.patch, objetDuNarratif(projetEdite(s).narratif));
-      return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch), (sc) => entiteDeLaSelection(sc, s.sel));
+      return ecrireSurLaSelection(s, editEntity(scene, ent.id, patch, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
     }
     case 'poste': {
       const ent = entiteDeLaSelection(scene, s.sel);
@@ -1246,7 +1247,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'membre': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      return ent?.kind === 'personnage' ? ecrireSurLaSelection(s, membrePatche(scene, ent.id, g.patch), (sc) => sc.encounters) : s;
+      return ent?.kind === 'personnage' ? ecrireSurLaSelection(s, membrePatche(scene, ent.id, g.patch, s.catalogue), (sc) => sc.encounters) : s;
     }
     case 'zone':
       return ecrireSurLaSelection(s, patchZone(scene, s.sel, g.patch), zonesDe);
@@ -1262,7 +1263,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'nommer': {
       const ent = entiteDeLaSelection(scene, s.sel);
-      if (ent) return ecrireSurLaSelection(s, editEntity(scene, ent.id, { label: g.nom || undefined }), (sc) => entiteDeLaSelection(sc, s.sel));
+      if (ent) return ecrireSurLaSelection(s, editEntity(scene, ent.id, { label: g.nom || undefined }, s.catalogue), (sc) => entiteDeLaSelection(sc, s.sel));
       if (s.sel?.type === 'effectZone') return g.nom ? ecrireSurLaSelection(s, patchZone(scene, s.sel, { nom: g.nom }), zonesDe) : s;
       if (s.sel?.type === 'architectureBody') return ecrireSurLaSelection(s, patchArchitectureBody(scene, s.sel.id, { label: g.nom?.trim() || undefined }), (sc) => sc.architecture);
       if (s.sel === null) {
@@ -1345,7 +1346,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'scenes':
       return g.quoi === 'aller' ? allerALaScene(s, g.id)
         : g.quoi === 'retirer' ? versLaScene(s, deleteProjectScene(scenesEnProjet(s)))
-          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : duplicateProjectScene)(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
+          : versLaScene(s, (g.quoi === 'ajouter' ? addProjectScene : (p: ProjectScenes, id: string) => duplicateProjectScene(p, id, s.catalogue))(scenesEnProjet(s), nextEntityId('scene', racinesDeLHistorique(s.historique).map((r) => r.id))));
     case 'avertissement': {
       const w = avertissementsDeLaSession(s)[g.rang];
       return w && versLaFautive(s, w) ? versLAvertissement(s, scene, w) : s;
@@ -1382,7 +1383,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     }
     case 'coller': {
       if (!s.presse || s.pointee?.z !== s.z) return s;
-      const out = pasteEntity(scene, s.presse, s.pointee, s.z);
+      const out = pasteEntity(scene, idsDesAutresScenes(scenesEnProjet(s)), s.presse, s.pointee, s.z);
       return ecrire(s, out.scene, { type: 'entity', id: out.id });
     }
     case 'dupliquer': {

@@ -21,7 +21,7 @@ import { estModule } from '../guards/lib/importGraph.mjs'
 import { lancerDepuisCLI } from './lib/ecriture-derives.mjs'
 import { PLAFOND_PAQUET_NODE_MS, maxWorkersMono } from '../test/partition.mjs'
 import { ECRIT_LU, lanesDeCi } from '../gates/toutes.mjs'
-import { JOB_DE_BRANCHE, gatesDeCi } from '../gates/gatesDeCi.mjs'
+import { JOBS_DES_DEUX_COURSES, JOB_DE_BRANCHE, gatesDeCi } from '../gates/gatesDeCi.mjs'
 import { ETATS as ETATS_PORTE, PORTE, WORKFLOWS as REGISTRE_WORKFLOWS, corpsRun, declencheursDe } from '../gates/workflowsDuDepot.mjs'
 import { DOCUMENTAIRE, gatesSautables } from '../gates/classerPush.mjs'
 import { REGEN_RECIPE } from '../guards/lib/npmLockHoisted.mjs'
@@ -425,7 +425,7 @@ branche poussée s'attend de même, en fond : \`npm run ops:ci -- --attendre [<s
 attend la course \`CI\` du sha poussé et sort sur son verdict, un code par verdict (verte 0, rouge 1, annulée,
 absente, borne dépassée), en nommant sur un rouge les tests en échec de chaque job rouge ; \`--echecs <run>\`
 rend cette extraction pour une course nommée. Le train POUSSE la branche
-de chantier et ouvre sa PR vers \`main\` à l’étape \`pr\`. L’étape \`file\` attend que la course de branche de la tête soit verte, donc son job \`${JOB_DE_BRANCHE}\` conclu \`success\`, et que GitHub ait jugé sa fusionnabilité (\`mergeable_state\` connu), avant d’ARMER l’auto-merge. Une PR entrée en file avant l’un ou l’autre en ressort en \`INVALID_MERGE_COMMIT\` sans course (#5103, #5037), et une course de branche rouge n’arme rien. \`ops:ruleset\` active \`allow_auto_merge: true\` sur le dépôt.
+de chantier et ouvre sa PR vers \`main\` à l’étape \`pr\`. L’étape \`file\` attend que la course de branche de la tête soit verte, donc conclue \`success\` (\`verdictJuge\`), et que GitHub ait jugé sa fusionnabilité (\`mergeable_state\` connu), avant d’ARMER l’auto-merge. Une PR entrée en file avant l’un ou l’autre en ressort en \`INVALID_MERGE_COMMIT\` sans course (#5103, #5037), et une course de branche rouge n’arme rien. \`ops:ruleset\` active \`allow_auto_merge: true\` sur le dépôt.
 
 Sur le poste, le train utilise \`gh pr merge --auto --match-head-commit <sha>\` et, après un refus explicite journalisé, \`enqueuePullRequest\`. En session distante Claude Code, il lit la PR par REST et arme l’auto-merge par \`PUT /repos/{owner}/{repo}/pulls/{n}/ccr/auto_merge\`, en vérifiant la tête juste avant et après la demande. Le suivi distant observe les courses \`merge_group\` de la PR lorsque l’API REST masque l’entrée de file. La FILE DE FUSION du serveur juge la PR sur son commit de file et la fusionne, et le train attend cette fusion (borné par \`--file-timeout-min\`). L'étape \`file\`
 journalise le compte fourni par l’API. Une course de branche ANNULÉE s'attend, sa relance appartenant à
@@ -438,7 +438,7 @@ ATTRIBUÉE ; sa finalisation régénère alors les stocks de sites (\`npm run st
 manuelle d'un lot amorcé se reprend sans nouvelle fusion. Les miroirs de configuration seuls sont commis ;
 une sortie par clé doit conserver le reste de son texte de HEAD. La base finalisée évite de remesurer les
 stocks à chaque reprise ; un stock resali reste contrôlé. Un refus sans conflit reste rouge ; une PR éjectée par une course de file
-ANNULÉE se redemande sur la même tête, sans fusion, dans la même borne ; un run neuf rotationne le log
+ANNULÉE sans job rouge se redemande sur la même tête, sans fusion, dans la même borne ; un run neuf rotationne le log
 précédent en \`<branche>.<AAAAMMJJ-HHMMSS>.log\` (péremption 7 jours) — ce n'est pas une archive, le
 \`npm ci\` d'\`ops:chantier\` efface \`node_modules/.cache/\`.
 
@@ -482,8 +482,8 @@ la mémoire en porte, à l'empreinte d'un worker de son régime (\`EMPREINTES_WO
 (\`PARENT_MO\`) déduite par processus Vitest. Les variables
 d'environnement \`WFRP_TEST_COEURS\` et \`WFRP_TEST_MEMOIRE_MO\` forcent ces deux mesures pour éprouver les limites d’admission.
 
-Le périmètre Node utilise \`paquetsDeLancement\` : chemins triés, durées séquentielles estimées sous le budget
-local plafonné à ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes, puis limite d'argv. Une durée inconnue, nulle ou trop longue reste seule.
+Le périmètre Node utilise \`paquetsDeLancement\` : chemins triés, durées séquentielles estimées sous le plafond
+de ${PLAFOND_PAQUET_NODE_MS / 60_000} minutes par paquet, hors du budget, puis limite d'argv. Une durée inconnue, nulle ou trop longue reste seule.
 Plan et exécution partagent ces paquets ; leurs parents s'enchaînent, chacun avec son surcoût. Les profils
 de \`profilsDuLancement\` identifient les acquisitions estimées sur un worker ; l'admission mémoire fraîche
 reste souveraine. \`lancerNodeMesure\` rend la concurrence réellement servie pour apprendre le surcoût.
@@ -607,7 +607,7 @@ et son journal sépare le temps machine LOCAL du temps d'ATTENTE de GitHub.
 
 **Régime** (\`scripts/ops/ruleset-main.mjs\`, #2178) : une branche \`chantier/**\` se
 pousse **LIBREMENT**, aussi souvent qu'on veut — c'est le push qui déclenche la course de BRANCHE,
-un sous-ensemble des gates (le job \`branche\` : \`typecheck\`, puis \`test:perimetre\`) ; la course de
+un sous-ensemble des gates (le job \`${JOB_DE_BRANCHE}\` et ${JOBS_DES_DEUX_COURSES.map((j) => `\`${j}\``).join(', ')}, que les deux courses jouent) ; la course de
 FILE les joue toutes (#3412, en tête de \`.github/workflows/ci.yml\`). \`main\` n'avance que par la **FILE DE FUSION**, et c'est le SERVEUR qui la
 tient et la SÉRIALISE : le ruleset \`main\` (\`${script('ops:ruleset')}\`, mode \`active\`) exige une PR,
 la file (méthode MERGE) et les checks requis sur chaque commit de file, refuse le non-fast-forward et la

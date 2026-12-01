@@ -145,6 +145,14 @@ interface DocumentDeLaBibliotheque extends DocumentDeDataset {
   readonly def: string;
 }
 
+function documentsDeLaBibliotheque(): DocumentDeLaBibliotheque[] {
+  return lireDefs(REGISTRE_DES_DOCUMENTS.dir, ['file'])
+    .flatMap(({ file, module }) => typeof file === 'string'
+      ? [{ fichier: file, chemin: join(RACINE_DES_CATALOGUES, file), def: join(REGISTRE_DES_DOCUMENTS.dir, module.replace(/\.tsx?$/, '')) }]
+      : [])
+    .sort((a, b) => parUnitesDeCode(a.fichier, b.fichier));
+}
+
 /** La collection d'une catégorie Codex lue par la porte `entreeDeCategorie` : sa clé de dataset, son
  *  fichier et le chemin RÉSOLU de sa suite dans la racine vivante de ce fichier. */
 interface CollectionDeCategorie {
@@ -251,13 +259,7 @@ export async function indexDesIds(): Promise<{ table: Map<string, readonly strin
   }
   for (const cle of libellesDesEntreesOuvertes(table)) poser(cle);
   const defParNom = new Map(SCHEMA_DEFS.map((d) => [d.file, d]));
-  const moduleDuDef = new Map(lireDefs(REGISTRE_DES_DOCUMENTS.dir, ['file']).flatMap((d) => (typeof d.file === 'string' ? [[d.file, d.module] as const] : [])));
-  const documents = SCHEMA_DEFS.map((d) => d.file).sort(parUnitesDeCode).map((fichier): DocumentDeLaBibliotheque => {
-    const def = defParNom.get(fichier)!;
-    const module = moduleDuDef.get(fichier);
-    if (!module) throw new Error(`gen-espaces: « ${fichier} » n'est le \`file\` d'aucun module de ${REGISTRE_DES_DOCUMENTS.dir}.`);
-    return { fichier, chemin: join(def.root, def.file), def: join(REGISTRE_DES_DOCUMENTS.dir, module.replace(/\.tsx?$/, '')) };
-  });
+  const documents = documentsDeLaBibliotheque();
   const racines = [...new Set(Object.values(DATASET_FICHIER_DERIVE))].sort(parUnitesDeCode).map((fichier) => {
     const def = defParNom.get(fichier);
     if (!def) throw new Error(`gen-espaces: DATASET_FICHIER_DERIVE désigne « ${fichier} », qu'aucun def de SCHEMA_DEFS ne porte.`);
@@ -340,10 +342,22 @@ function specificateur(sortie: string, chemin: string): string {
   return rel.startsWith('.') ? rel : `./${rel}`;
 }
 
+const GENERE = `// GÉNÉRÉ par scripts/gen-espaces.mts (phase 2 de \`npm run gen\`) — NE PAS ÉDITER À LA MAIN.\n`;
+
+function prefixeDeLaBibliotheque(documents: readonly DocumentDeDataset[]): string {
+  return GENERE +
+    `// Régénérer : \`npm run gen\` (un import par document de \`SCHEMA_DEFS\`).\n` +
+    documents.map((d, i) => `import r${i} from ${litteralJs(specificateur(SORTIE_RACINES, d.chemin))};\n`).join('') +
+    `\n` +
+    `/** BIBLIOTHÈQUE : fichier → racine du document, pour chaque document de \`SCHEMA_DEFS\` (#5069). */\n` +
+    `export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = {\n` +
+    documents.map((d, i) => `  ${litteralJs(d.fichier)}: r${i},\n`).join('') +
+    `};\n\n`;
+}
+
 /** Les sorties de la phase 2, rendues sans écrire, et ce dont leurs statistiques sont faites. */
 async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string, readonly string[]>; clesDeDataset: string[]; racines: DocumentDeDataset[]; documents: DocumentDeLaBibliotheque[] }> {
   const { table, clesDeDataset, categories, clesCodex, collections, datasetsDeLEspace, racines, documents, fichiersDeLAtelier, valeursDeRegle, espacesDuFichier } = await indexDesIds();
-  const GENERE = `// GÉNÉRÉ par scripts/gen-espaces.mts (phase 2 de \`npm run gen\`) — NE PAS ÉDITER À LA MAIN.\n`;
   const banniere =
     GENERE +
     `// Régénérer : \`npm run gen\` (deux exécutions successives rendent le même octet).\n\n`;
@@ -380,7 +394,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `/** Une clé de dataset. */\n` +
     `export type CleDeDataset = (typeof CLES_DE_DATASET)[number];\n\n` +
     `/** CATÉGORIE CODEX de chaque fichier qui en déclare exactement une (\`exposition.codex.keys\` de son def) :\n` +
-    ` *  celle où s'ouvre la fiche d'une de ses entrées (\`cibleCodex\`, \`src/data/index.ts\`). */\n` +
+    ` *  celle où s'ouvre la fiche d'une de ses entrées (\`cibleCodex\`, \`src/data/schemas/catalogue/references.ts\`). */\n` +
     `const CATEGORIES = {\n` +
     categories.map(([f, c]) => `  ${litteralJs(f)}: ${litteralJs(c)},\n`).join('') +
     `} as const;\n\n` +
@@ -414,14 +428,7 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     `};\n`;
   const rang = new Map(documents.map((d, i) => [d.fichier, i]));
   const modRacines =
-    GENERE +
-    `// Régénérer : \`npm run gen\` (un import par document de \`SCHEMA_DEFS\`).\n` +
-    documents.map((d, i) => `import r${i} from ${litteralJs(specificateur(SORTIE_RACINES, d.chemin))};\n`).join('') +
-    `\n` +
-    `/** BIBLIOTHÈQUE : fichier → racine du document, pour chaque document de \`SCHEMA_DEFS\` (#5069). */\n` +
-    `export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = {\n` +
-    documents.map((d, i) => `  ${litteralJs(d.fichier)}: r${i},\n`).join('') +
-    `};\n\n` +
+    prefixeDeLaBibliotheque(documents) +
     `/** RACINES VIVANTES : fichier → racine du document, pour chaque document qui porte une clé de dataset\n` +
     ` *  (l'image de \`DATASET_FICHIER_DERIVE\`, \`exposition-derivee.ts\`) — le module JSON singleton que le\n` +
     ` *  seam mute EN PLACE (\`src/data/overrides.ts\`). */\n` +
@@ -465,13 +472,12 @@ function indexSurDisque(chemin: string): string {
  */
 export const AMORCAGE_EN_DEUX_TEMPS = 'amorçage en deux temps de la phase 2 (TABLE_VIDE, puis rendu)';
 
-/** Les deux autres modules de la phase 2, importés par `src/data/overrides.ts`,
- *  `src/data/versionDataset.ts` et `src/data/index.ts` que la phase 2 charge : posés VIDES quand ils
- *  manquent (clone neuf, #2203 A2) ou ne se chargent pas (`moduleChargeable`, #4161), puis rendus. */
-const AMORCES_DES_MODULES = [
-  { chemin: SORTIE_CLES, amorce: TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {};\n' },
-  { chemin: SORTIE_RACINES, amorce: 'export const BIBLIOTHEQUE: Readonly<Record<string, unknown>> = {};\nexport const RACINES_VIVANTES: Readonly<Record<string, unknown>> = {};\n' },
-];
+const AMORCE_DES_CLES = TYPE_DATASET_DE_CATEGORIE + 'export const CLES_DE_DATASET = [] as const;\nexport type CleDeDataset = (typeof CLES_DE_DATASET)[number];\nconst CATEGORIES = {} as const;\nexport const CATEGORIE_CODEX_DU_FICHIER: Readonly<Record<string, string>> = CATEGORIES;\nexport type CategorieCodexDuFichier = typeof CATEGORIES;\nexport const CLES_CODEX = [] as const;\nexport type CleCodex = (typeof CLES_CODEX)[number];\nexport const DATASET_DE_LA_CATEGORIE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const DATASET_DE_L_ESPACE: Readonly<Record<string, DatasetDeCategorie>> = {};\nexport const ESPACES_DU_FICHIER: Readonly<Record<string, readonly EspaceDuDocument[]>> = {};\n';
+
+export function amorceDesRacines() {
+  const prefixe = prefixeDeLaBibliotheque(documentsDeLaBibliotheque());
+  return { prefixe, texte: prefixe + 'export const RACINES_VIVANTES: Readonly<Record<string, unknown>> = {};\n' };
+}
 
 /** Les noms exportés d'un module en texte (`export const|type <nom>`). */
 const exportsDe = (texte: string): Set<string> => new Set([...texte.matchAll(/^export (?:const|type) (\w+)/gm)].map((m) => m[1]));
@@ -479,18 +485,24 @@ const exportsDe = (texte: string): Set<string> => new Set([...texte.matchAll(/^e
 /** Le module en texte se charge-t-il : il porte chaque export de son `amorce` (module rendu avant que la phase 2
  *  n'en rende un de plus), et chaque document JSON qu'il importe `existe` encore, au chemin relatif à lui (dataset
  *  supprimé depuis son rendu) ? */
-export function moduleChargeable(texte: string, amorce: string, existe: (relatif: string) => boolean): boolean {
+export function moduleChargeable(texte: string, amorce: { texte: string; prefixe?: string }, existe: (relatif: string) => boolean): boolean {
   const presents = exportsDe(texte);
-  return [...exportsDe(amorce)].every((nom) => presents.has(nom))
+  return texte.startsWith(amorce.prefixe ?? '')
+    && [...exportsDe(amorce.texte)].every((nom) => presents.has(nom))
     && [...texte.matchAll(/^import \w+ from '([^']+\.json)';$/gm)].every((m) => existe(m[1]));
 }
 
-function amorcesNecessaires(): [string, string][] {
-  const amorces: [string, string][] = [];
-  if (!indexChargeable(indexSurDisque(SORTIE))) amorces.push([SORTIE, TABLE_VIDE]);
-  for (const { chemin, amorce } of AMORCES_DES_MODULES) {
-    const present = existsSync(chemin) && moduleChargeable(readFileSync(chemin, 'utf8'), amorce, (relatif) => existsSync(join(dirname(chemin), relatif)));
-    if (!present) amorces.push([chemin, amorce]);
+function amorcesNecessaires(): [string, () => string][] {
+  const amorces: [string, () => string][] = [];
+  if (!indexChargeable(indexSurDisque(SORTIE))) amorces.push([SORTIE, () => TABLE_VIDE]);
+  for (const [chemin, rendreAmorce] of [[SORTIE_CLES, () => ({ texte: AMORCE_DES_CLES })], [SORTIE_RACINES, amorceDesRacines]] as const) {
+    const texte = indexSurDisque(chemin);
+    if (!texte) {
+      amorces.push([chemin, () => rendreAmorce().texte]);
+      continue;
+    }
+    const amorce = rendreAmorce();
+    if (!moduleChargeable(texte, amorce, (relatif) => existsSync(join(dirname(chemin), relatif)))) amorces.push([chemin, () => amorce.texte]);
   }
   return amorces;
 }
@@ -510,10 +522,10 @@ export async function* produire(
   messagesDe: (chemin: string) => Pick<CibleRendue, 'staleMsg' | 'rerunMsg'>,
 ): AsyncGenerator<CibleRendue, void, boolean> {
   const amorces = amorcesNecessaires();
-  for (const [path, out] of amorces) {
+  for (const [path, rendreAmorce] of amorces) {
     yield {
       path,
-      out,
+      out: rendreAmorce(),
       amorce: true,
       staleMsg: `gen-espaces — ${path} est illisible ou absent (${AMORCAGE_EN_DEUX_TEMPS}).`,
       rerunMsg: messagesDe(path).rerunMsg,

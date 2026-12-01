@@ -10,6 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { herosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildAdvancementView } from './monde/advancement';
 import type { Combatant } from '../engine/types';
+import { HORS_COMBAT } from './monde/planDuNiveau';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -30,7 +31,7 @@ describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 13 l.524)',
   it('porteur de la Marque de Tzeentch : la rangée d’avancement s’ACHÈTE — PX débités, Talent acquis', () => {
     const h = soldat({ traits: [...(herosDeScenario(idsDeTest, 'soldat').traits ?? []), ...MARQUE] });
     expect(h.talents.some((t) => t.talentId === 'magie-des-arcanes')).toBe(false);
-    expect(buildAdvancementView({ battle: null, flags: {} }, h).talents.some((r) => r.talentId === 'magie-des-arcanes' && r.spec === 'feu')).toBe(true);
+    expect(buildAdvancementView(HORS_COMBAT, h).talents.some((r) => r.talentId === 'magie-des-arcanes' && r.spec === 'feu')).toBe(true);
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });
     const apres = banc.getState().party[0];
@@ -40,7 +41,7 @@ describe('acheterLeTalent — ajouts de carrière d’un Trait (EDOC 13 l.524)',
 
   it('sans la Marque : ni rangée, ni achat — refus « hors carrière », PX intacts', () => {
     const h = soldat();
-    expect(buildAdvancementView({ battle: null, flags: {} }, h).talents.some((r) => r.talentId === 'magie-des-arcanes')).toBe(false);
+    expect(buildAdvancementView(HORS_COMBAT, h).talents.some((r) => r.talentId === 'magie-des-arcanes')).toBe(false);
     banc.setState({ party: [h] });
     banc.getState().acheterLeTalent(h.id, { id: 'magie-des-arcanes', spec: 'feu' });
     const apres = banc.getState().party[0];

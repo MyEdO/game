@@ -11,7 +11,7 @@ valeur est une **catégorie** parmi 7 (`85 - Traits de créature.md` l.342-344).
 implicite des espèces jouables (humain/nain/elfe), **sans Trait**, mod 0. Quasiment tous les effets
 se résolvent par **comparaison d'écart de catégories** entre deux combattants — jamais en valeur
 absolue. ⇒ modèle = **champ ordinal `size` (index 0–6)**, pas un `CharKey` : il ne se *teste* pas,
-il se *compare*. La taille métrique d'un PJ (145+5d10 cm, `05 - _gjdgxs.md` l.704-707) est cosmétique.
+il se *compare*. La taille métrique d'un PJ (145+5d10 cm, `05 - Humains (Reiklanders).md` l.704-707) est cosmétique.
 Ambiguïté Halfling : exemple de « Petite » (l.161/286) mais jouable Moyen ; le code pose déjà
 `sp.small` (`character.ts` l.210) → Petite **pour les Blessures uniquement**.
 
@@ -27,7 +27,7 @@ Ambiguïté Halfling : exemple de « Petite » (l.161/286) mais jouable Moyen ; 
 | Énorme | 5 | +40 | griffon, vouivre, manticore (≤ 6 m) |
 | Monstrueuse | 6 | +60 | dragon, géant, prince démon (> 6 m) |
 
-Source : `14 - _GoBack.md` l.138-139, l.151-170 + table Difficultés de Combat l.79-118.
+Source : `14 - Critiques et Maladresses.md` l.138-139, l.151-170 + table Difficultés de Combat l.79-118.
 
 ## Inventaire d'effets
 

@@ -10,9 +10,9 @@ Some of the most pitiable creatures of the Old World, crypt ghouls are ugly, sto
 
 #### **CRYPT GHOUL**
 
-| M | WS          | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |
-|---|-------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 30          | –  | 35 | 40 | 30 | 35 | 25  | 20  | 20 | 5   | 13 |  |  |
+| M | WS          | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|-------------|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 30          | –  | 35 | 40 | 30 | 35 | 25  | 20  | 20 | 5   | 13 |
 
 #### **Attacks**
 
@@ -44,15 +44,15 @@ Skeletons are the fleshless bones of those long dead, reanimated by dark magic t
 
 #### **SKELETON**
 
-| M        | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |
-|----------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4        | 25 | 25 | 30 | 30 | 20 | 20 | 25  | –   | –  | –   | 12 |  |
+| M        | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|----------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4        | 25 | 25 | 30 | 30 | 20 | 20 | 25  | –   | –  | –   | 12 |
 
-**Attacks**
+#### **Attacks**
 
 **Hand Weapon:** (30/+7) *Magical*
 
-**Armour**
+#### **Armour**
 
 **Toughness Bonus:** 3
 
@@ -60,11 +60,9 @@ Skeletons are the fleshless bones of those long dead, reanimated by dark magic t
 
 **Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
+**Optional Shield:** +2 AP when Opposing an attack with *Dodge* or *Melee*
 
-*Dodge* or *Melee*
-
-**Skills**
+#### **Skills**
 
 Melee (Basic) 30
 
@@ -86,7 +84,7 @@ Melee (Basic) 30
 
 *Corruption (Minor), Infected, Territorial*
 
-# **IT'S ALIVE! ALIVE!**
+### **IT'S ALIVE! ALIVE!**
 
 Necromancers can raise and command the undead, but they are, themselves, living mortals (albeit creepily morbid ones obsessed with conquering mortality). Use the Human profile on page 319 and add the Spellcaster or Spellcaster Lord template from page 354 to create a Necromancer.
 
@@ -124,23 +122,15 @@ Melee (Basic) 25, Melee (Brawling) 30
 
 #### **Traits**
 
-**Construct:** Never Test Int, WP, or Fel; use T for WP if
-
-needed, see page 357 for details
+**Construct:** Never Test Int, WP, or Fel; use T for WP if needed, see page 357 for details
 
 **Dark Vision:** See in the dark as daylight
 
 **Fear:** The creature causes Fear, see page 183 for details
 
-**Infected:** Wounded opponents must take an
+**Infected:** Wounded opponents must take an Easy (+4 SL) Endurance Test to avoid a Festering Wound
 
-Easy (+4 SL)
-
-Endurance Test to avoid a Festering Wound
-
-**Painless:** All non-amputation penalties suffered from
-
-Critical Wounds are ignored
+**Painless:** All non-amputation penalties suffered from Critical Wounds are ignored
 
 **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect Undead only
 
@@ -164,13 +154,13 @@ When the earth gives up the dead, it is not only humans who rise. Macabre parodi
 
 **Claws:** (40/+7)
 
-**Hide:** +1 AP
-
 **Bite:** (40/+6) Lose Momentum to make this Free Attack
 
 #### **Armour**
 
 **Toughness Bonus:** 3
+
+**Hide:** +1 AP
 
 #### **Skills**
 
@@ -254,7 +244,7 @@ Cairn wraiths are especially potent spirits, the spectral remains of aspiring ne
 
 #### **Armour**
 
-#### **Toughness Bonus:** 3
+**Toughness Bonus:** 3
 
 #### **Skills**
 
@@ -284,7 +274,7 @@ Melee (Brawling) 40, Melee (Two-handed) 45
 
 Tomb banshees are the spectral remains of once-powerful witches whose spirits are steeped in the foetid energies of Dhar. Their restless afterlife is tormented by loss and bitterness, a yawning void in their souls that drives them to unleash soul-rending howls, powerful enough to drive the living insane — or stop their hearts outright.
 
-### **TOMB BANSHEE**
+#### **TOMB BANSHEE**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -298,7 +288,7 @@ Tomb banshees are the spectral remains of once-powerful witches whose spirits ar
 
 #### **Armour**
 
-#### **Toughness Bonus:** 3
+**Toughness Bonus:** 3
 
 #### **Skills**
 
@@ -342,11 +332,11 @@ Vampires see themselves as the rulers of the night. Newly-turned vampires begin 
 
 **Toughness Bonus:** 4
 
-**Optional Medium Armour:** +3 AP **Optional Heavy Armour:** +5 AP
+**Optional Medium Armour:** +3 AP
 
-**Optional Shield:** +2 AP when Opposing an attack with
+**Optional Heavy Armour:** +5 AP
 
-Dodge or Melee
+**Optional Shield:** +2 AP when Opposing an attack with Dodge or Melee
 
 #### **Skills**
 
@@ -406,7 +396,9 @@ Climb 65, Melee (Brawling) 65, Perception 30, Stealth (Rural) 60, Stealth (Urban
 
 **Size (Large):** See page 360 for implications of size
 
-**Terror 3:** The creature causes *Terror*, see page 184 for details **Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
+**Terror 3:** The creature causes *Terror*, see page 184 for details
+
+**Undead:** Not reliant on air, food, water, and other things needed to sustain life, affected by spells, miracles, or other abilities that affect *Undead* only
 
 **Vampiric:** Whenever the creature performs a successful Bite attack against an appropriate opponent, they heal as many Wounds as the opponent loses. Drinking blood in this way is the only way they can heal damage from fire.
 

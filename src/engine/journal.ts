@@ -1,6 +1,11 @@
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
 import type { FaitApplique } from './faits';
+import type { CodexTarget } from './ruleRefs';
+import type { TestDesigne } from './skills';
+import type { VainqueurOppose } from './tests';
+import type { CauseDuDeces, Difficulty, HitLocation } from './types';
+import type { IncidentDuCoup, IssueDuCoup, SansPrise, ToucheDuCoup } from './combat';
 
 /** Le TON d'une ligne (#349) : le trio de `NightEntry.tone` (noyau/restFlow.ts) et des tons d'un hôte (`Ton`,
  *  src/hote/elements.ts), jamais un second vocabulaire. */
@@ -10,14 +15,78 @@ export type RecapTone = 'reussite' | 'echec' | 'neutre';
  *  `rattache`, l'entrée détaille celle qui la précède (#4574). */
 type HabitCommun = { deFixe?: true; rattache?: true };
 
+type DetailDeDonnee =
+  | { nature: 'evenementRegional'; jet: number; libelle: PlayerText }
+  | { nature: 'recolteSansRegion' | 'prixDesAlimentsSansRegion' }
+  | { nature: 'destinee'; nom: PlayerText }
+  | { nature: 'prophetieDeDestinee'; prediction: string }
+  | { nature: 'causeDeDestinee'; genre: CauseDuDeces['genre']; auteur?: PlayerText; source?: CodexTarget }
+  | { nature: 'disciplineApprise'; animal: PlayerText }
+  | { nature: 'betePerdue'; animal: PlayerText; issue: 'perdue' | 'morte' }
+  | { nature: 'diviniteTiree'; devots: readonly PlayerText[] };
+
+/** Ce qu'un camp jette : un Test, sa Compétence ou sa Caractéristique à sa Difficulté, précisé du libellé de la donnée
+ *  qui le déclenche ; ou le libellé d'un dé qui n'est pas un Test (pourcentage pur, Disponibilité, attaquant authoré). */
+export type SujetDuCamp =
+  | { teste: TestDesigne; difficulte: Difficulty; precision?: PlayerText }
+  | { libelle: PlayerText };
+
+/** Un camp d'un jet, tel que le groupe le voit à sa naissance : `nom` par `nomDe`, `null` sans porteur. */
+export interface CampDuJet {
+  nom: PlayerText | null;
+  sujet: SujetDuCamp;
+  roll: number;
+  cible: number;
+  /** Absent : le dé n'en porte pas (pourcentage pur, Disponibilité). */
+  dr?: number;
+  /** LDB 62 l.280 */
+  drAccorde?: number;
+}
+
+/** Un camp d'un Test opposé : nommé, son DR toujours dit. */
+type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
+
+/** La situation d'un jet de domaine : id fermé, charge typée. L'hôte en dérive libellé et issue selon `reussi` ;
+ *  `cargaison`, l'id de la cargaison. */
+export type ContexteDuJet =
+  | { id: 'faim' | 'soif'; malus: number }
+  | { id: 'marcheForcee'; extenue: number }
+  | { id: 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
+  | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
+  | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
+  | { id: 'contreSort'; net: number }
+  | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
+  | { id: 'disponibilite'; quantite: number }
+  | { id: 'seuil'; verdict: PlayerText };
+
+/** Les chiffres d'une touche : Localisation (relancée ou non), marque Critique, Dégâts bruts et Blessures. LDB 18 l.53, l.55 */
+export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique: boolean; degats: number; blessures: number }
+
+type Incidents = { incidents?: readonly IncidentDuCoup[] };
+
+/** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
+type Coup =
+  | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
+  | ({ sorte: 'coup'; issue: ToucheDuCoup; chiffres: ChiffresDuCoup; sansPrise?: SansPrise } & Incidents);
+
 /** Une entrée du journal du noyau : une donnée que chaque hôte rédige (#4574). `ligne` : texte déjà rédigé par le
  *  noyau, stock à résorber (#4574), avec le ton et l'icône AUTHORÉS de sa ligne. `fait` : ce qu'une op a fait, sans
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
- *  qui l'applique. */
+ *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
+ *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
+ *  fait. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
+  | { sorte: 'donnee'; cible: CodexTarget; detail?: DetailDeDonnee }
+  | { sorte: 'jet'; camp: CampDuJet; reussi: boolean; contexte?: ContexteDuJet }
+  | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
+  | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string }
+  | Coup
 );
+
+/** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */
+export type EntreeDuCoup = Extract<EntreeDuJournal, { sorte: 'coup' }>;
 
 /** Une entrée `ligne` : un texte que le noyau a rédigé. */
 export type EntreeLigne = Extract<EntreeDuJournal, { sorte: 'ligne' }>;
@@ -33,3 +102,7 @@ export const ligneDeTexte = (texte: string, habit: HabitDeLEntree = {}): EntreeL
   ...(habit.icone ? { icone: habit.icone } : {}),
   ...(habit.rattache ? { rattache: true } : {}),
 });
+
+/** L'entrée qui désigne la donnée `cible`. */
+export const entreeDeDonnee = (cible: CodexTarget, detail?: DetailDeDonnee): EntreeDuJournal =>
+  ({ sorte: 'donnee', cible, ...(detail ? { detail } : {}) });

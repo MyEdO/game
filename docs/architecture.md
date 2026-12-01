@@ -118,7 +118,8 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), et les ouvertures déclarées dans `COUCHES` |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus et les pions d'un combat rejoué | `hote` et les feuilles |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
@@ -138,7 +139,7 @@ déclare les seules zones du dépôt.
   (`COUCHES[zone].ouvertures.noyau`). Une zone entre dans le périmètre de la garde au retrait de cette ouverture.
 
 - **Le noyau ne lit de l'hôte que ce que l'hôte lui fournit** (mur `murs/sans-hote`) : la graine du RNG de
-  bataille, la cadence, les règles maison, l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
+  bataille, la cadence, le catalogue de la partie (règles maison comprises), l'appel différé (`programmer`, `src/noyau/plateforme.ts`), le héros
   persisté (`persisterLeHeros`, le roster de l'hôte qui a un stockage : `src/hote/roster.ts`), et,
   pour `validateScene`, les pistes de musique que l'hôte sait jouer.
 - **La cadence après une approche** (#3839) dépend du parcours présenté. L'autorité du combat arme le geste
@@ -198,16 +199,16 @@ dossier listé (`listerEntrees`) entrent dans la clôture jusqu'au point fixe ; 
 un chargeur que la lecture ne suit pas (renommé, déstructuré, atteint par un espace, ou qui fuit) sont rouges. Ces murs lisent le
 code. La configuration unique de Vitest prépare le noyau par `src/test-setup-noyau.ts`.
 `murs/suite-jouee` refuse une suite absente de cette configuration (`racinesDeLaSuite.mjs`).
-`murs/reexportation` refuse, en production de `src/noyau/` et `src/scenes/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors des surfaces
+`murs/reexportation` refuse, en production de `src/noyau/`, `src/scenes/` et `src/hote/` (`ZONES_SANS_REEXPORTATION`), toute réexportation hors des surfaces
 du noyau (`SURFACES_DU_NOYAU`) ; `murs/quarantaine` refuse, aux fichiers que la config nomme, tout arc vers une cible de ses `cibles`
 (le batch générique de cascade et le domaine naval, #328). Banc : `src/eslint-ordre-total-et-purete.test.ts`. Les outils qui lisent le code des zones en dérivent :
 les murs d'oxlint, le périmètre des gardes et les lectures des gates (`RACINES_PRESENTES`, les racines que l'arbre
 porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-des-zones-json-guard.test.ts`.
 
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
-importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes` et les
-feuilles ; un affichage (`texte`, `godot`) a ces mêmes droits plus `hote`, lus d'une seule constante de
-`COUCHES` (`DROITS_DES_HOTES`). Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
+importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
+feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
+droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; l'affichage `pions` ne lit que `hote` et les feuilles, sans le noyau. Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
 leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
 outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
 `npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
@@ -437,8 +438,7 @@ src/noyau/                  ORCHESTRATION du jeu, sans hôte : la fermeture d'im
                             `cascade.ts`, `rollSeam.ts`, `sieges.ts`, `slotsDeJet.ts`, `stepBrand.ts`,
                             `fixedDieMark.ts`, `recapLine.ts`, `partyWipe.ts`, `voyageCadence.ts`,
                             `battleRng.ts`, `bus.ts`, `combat/flowEval.ts`, `combat/advantagePool.ts`,
-                            `reglesMaison.ts` (verrou des règles maison en partie, lu par tout hôte, et leur pose : jeu
-                            persisté élagué, surcharge sous le verrou), `preferences.ts` (la table des préférences
+                            `reglesMaison.ts` (verrou des règles maison en partie, lu par tout hôte), `preferences.ts` (la table des préférences
                             de confort : forme, défaut, lecture et écriture de leur valeur du moteur), et les flux
                             de jeu ci-dessous. Outils d'auteur purs, lus par l'éditeur et par les tests du
                             contenu : `validateScene.ts` (un projet avant le runtime ; l'hôte y passe ses
@@ -635,9 +635,11 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             `engagerLeHeros` écrit l'entrée du héros créé et rend l'intention que le noyau en bâtit ;
                             `fichierDuHeros` rend le fichier d'export d'un héros, `importerAuRoster` en importe un),
                             `reglesMaison.ts` et `preferences.ts` (leur persistance sur le même
-                            `Stockage` ; un chargement de règles maison qui élague cumule son témoin sous sa propre
-                            clé, que `prendreLeTemoinDesReglesMaison` consomme au montage du panneau des règles ;
-                            `reposerLesReglesMaison` repose celles du joueur avant une partie du jeu),
+                            `Stockage` ; les règles maison du joueur, que l'hôte tient en valeur, lues par
+                            `reglesDuStockage`, dont la lecture qui élague cumule son témoin sous sa propre clé, que
+                            `prendreLeTemoinDesReglesMaison` consomme au montage du panneau des règles ; une règle
+                            réglée en partie recompose son catalogue), `catalogue.ts` (`composerLeJeu` : la
+                            bibliothèque sous les règles d'un jeu, le catalogue que l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
                             rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une et
                             la persiste), `accueil.ts` (les entrées de l'hôte avant toute partie, zone
@@ -680,6 +682,12 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
                             virtuelle), `vue.ts` (projection à ses bornes et rendus bornés), `outils.ts` (les trois
                             outils et leur schéma), `serveur.ts` (ce qu'ils font) ; servi par
                             `scripts/hote-texte.mjs` (SDK MCP, stdio), déclaré par `.mcp.json`.
+hotes/pions/                LE PLATEAU DES PIONS (#5200, zone `pions`) : la carte tactique d'une page web, sans le noyau
+                            (`hote` et les feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu,
+                            `terrainEnVue` de `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce,
+                            décors ; l'`Habillage` du projet dessine le décor hors des cases et les figurines),
+                            `rejeu.ts` (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à
+                            terre hors de combat), `pions.css` (que le projet recolle à sa feuille).
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

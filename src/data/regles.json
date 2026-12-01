@@ -2859,6 +2859,30 @@
     }
   },
   {
+    "id": "evenements-d-intermede",
+    "type": "regles",
+    "label": "Événements (Entre deux aventures)",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "evenements",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "bebb0aacaae48601"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 192,
+      "note": "LDB 22 l.5"
+    }
+  },
+  {
     "id": "disponibilite-des-biens",
     "type": "regles",
     "label": "Disponibilité des biens",
@@ -2904,6 +2928,246 @@
       "book": "mer-des-griffes",
       "page": 134,
       "note": "MDG 15 « ACTIVITÉS EN MER »"
+    }
+  },
+  {
+    "id": "charges-du-pouvoir",
+    "type": "regles",
+    "label": "Burdens of Power",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "burdens-of-power",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "9b8de2720c9fc56f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.17-25"
+    }
+  },
+  {
+    "id": "evenements-regionaux-d-intermede",
+    "type": "regles",
+    "label": "Regional Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "046",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "regional-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "40fd818d8542d3fe"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 192,
+      "note": "CRB 046 l.5"
+    }
+  },
+  {
+    "id": "evenements-de-personnage-d-intermede",
+    "type": "regles",
+    "label": "Character Events",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "character-events",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "409e0ae81942dfdd"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 194,
+      "note": "CRB 047 l.5"
+    }
+  },
+  {
+    "id": "type-de-cite-temple-decouverte",
+    "type": "regles",
+    "label": "Type de cité-temple découverte",
+    "descRef": {
+      "book": "lustria",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-difference-between-defences-and-consequences",
+          "secOcc": 1,
+          "b0": 3,
+          "b1": 4,
+          "sum": "e680c82c8699d181"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 207,
+      "note": "Lustria 84 l.23"
+    }
+  },
+  {
+    "id": "defenses-et-butin-des-cites-temples",
+    "type": "regles",
+    "label": "Défenses et butin des cités-temples",
+    "descRef": {
+      "book": "lustria",
+      "ch": "84",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "considerations",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "ba9bbaf3e5024ec8"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 208,
+      "note": "Lustria 84 l.42"
+    }
+  },
+  {
+    "id": "consequences-de-l-or",
+    "type": "regles",
+    "label": "Conséquences : l’or",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gold",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "01b8854f8f728318"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.27"
+    }
+  },
+  {
+    "id": "consequences-des-gemmes",
+    "type": "regles",
+    "label": "Conséquences : les gemmes",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "gemstones",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "9a6a89a2a935c807"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.33"
+    }
+  },
+  {
+    "id": "consequences-de-l-obsinite",
+    "type": "regles",
+    "label": "Conséquences : l’obsinite",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "obsinite",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "d6080ae25c09b70f"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.39"
+    }
+  },
+  {
+    "id": "consequences-des-restes-de-monstres",
+    "type": "regles",
+    "label": "Conséquences : les restes de monstres",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "monster-parts",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "dcfd803ef437fad3"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.45"
+    }
+  },
+  {
+    "id": "consequences-des-tablettes-de-pierre",
+    "type": "regles",
+    "label": "Conséquences : les tablettes de pierre",
+    "descRef": {
+      "book": "lustria",
+      "ch": "85",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "stone-tablets",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7263681bab9f4acc"
+        }
+      ]
+    },
+    "source": {
+      "book": "lustria",
+      "page": 209,
+      "note": "Lustria 85 l.51"
     }
   }
 ]

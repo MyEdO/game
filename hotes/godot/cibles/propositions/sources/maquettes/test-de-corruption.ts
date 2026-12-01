@@ -1,7 +1,7 @@
 /**
  * Le Test de Corruption (#4411) : Berta face à une Influence corruptrice modérée, hors combat (LDB 19 l.29, l.47-53),
- * la nature de l'Influence avant le dé, le jet tombé sans puis avec le Talent Résistance (Corruption) (LDB 10
- * l.1016-1020), puis le résultat choisi par la Résilience (LDB 17 l.68), sur la cour vidée de ses adversaires
+ * la nature de l'Influence avant le dé, le jet tombé sans puis avec le Talent Résistance (Corruption)
+ * (LDB 10 l.1016-1020), puis le résultat choisi par la Résilience (LDB 17 l.68), sur la cour vidée de ses adversaires
  * (`../../combat-suite.md`, sections `test-de-corruption`).
  */
 import { apresLeDe, avantLeDe, COMBATTANTS, RESERVES, reserves } from './dome.ts';

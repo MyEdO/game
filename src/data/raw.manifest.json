@@ -65,7 +65,7 @@
     "id": "4e/magie#magie-elfique-qhaysh",
     "type": "raw.manifest",
     "label": "Magie Elfique (Qhaysh)",
-    "bloque": "passage de lore (LDB 44 l.101-109), aucune règle mécanique — vérifié au Source le 2026-07-16"
+    "bloque": "passage de lore (LDB 45 l.101-109), aucune règle mécanique — vérifié au Source le 2026-07-16"
   },
   {
     "id": "4e/magie#dissipation-contre-sort",
@@ -96,7 +96,7 @@
     "id": "5e/tests",
     "type": "raw.manifest",
     "label": "Atlas RAW — Tests & Success Levels (SL)",
-    "ticket": "#1873"
+    "ticket": "#1816"
   },
   {
     "id": "4e/deplacement#navigation-fluviale-tests-de-navigation-msrc",
@@ -120,82 +120,16 @@
     "bloque": "Maladie (Pourriture de Nurgle) du Tableau des effets de l'Allure démoniaque (EDOC 13 l.239) posée sans Type : la maladie est absente de la VF, sa définition VO (Compagnon du Rat Cornu, Aventures à Ubersreik III : livres non extraits au registre `books.json`) n'entre pas dans `maladies.json` (prose d'une entrée VO non extraite, Durée jusqu'à la mort, symptômes par paliers d'un Test hebdomadaire, Difficulté de Contraction par source)"
   },
   {
-    "id": "4e/activites#tableau-des-evenements-d100",
-    "type": "raw.manifest",
-    "label": "Tableau des Événements (d100)",
-    "bloque": "Mercenaires particuliers (LDB 22 l.135) : −20 % des coûts d'Entraînement et d'Apprentissage particulier pour les Compétences et Talents martiaux, +20 % aux Tests adaptés d'Entraînement au Combat — aucune classification « martial » des Compétences et Talents dans la donnée"
-  },
-  {
-    "id": "4e/activites#allie-inculpe",
-    "type": "raw.manifest",
-    "label": "Allié inculpé",
-    "bloque": "Allié inculpé (LDB 22 l.12) : ni le Test de Savoir (Loi) Accessible (+20) au prix d'une Activité, ni les trois Activités de groupe qui disculpent, ni la Faveur Majeure gagnée ou la pendaison de l'allié — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni Test, ni dépense d'Activité, ni Faveur"
-  },
-  {
-    "id": "4e/activites#encheres-esoteriques",
-    "type": "raw.manifest",
-    "label": "Enchères ésotériques",
-    "bloque": "Enchères ésotériques (LDB 22 l.16) : ni l'achat du vieux livre à 10 CO, ni le +20 des Lettrés à l'Activité Recherche de Savoir — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni achat ni bonus d'Activité"
-  },
-  {
-    "id": "4e/activites#imprevu",
-    "type": "raw.manifest",
-    "label": "Imprévu",
-    "bloque": "Imprévu (LDB 22 l.24) : ni le Test de Dressage (Cheval) Accessible (+20) pour rattraper la monture, ni sa perte à l'échec — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni Test ni perte de monture"
-  },
-  {
     "id": "4e/activites#meteo-defavorable",
     "type": "raw.manifest",
     "label": "Météo défavorable",
-    "bloque": "Météo défavorable (LDB 22 l.56) : ni le −10 aux Tests de Compétences sociales, ni le +20 % au prix des aliments pour la prochaine aventure — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte aucun effet différé à la prochaine aventure"
-  },
-  {
-    "id": "4e/activites#maladie-pernicieuse",
-    "type": "raw.manifest",
-    "label": "Maladie pernicieuse",
-    "bloque": "Maladie pernicieuse (LDB 22 l.68) : ni le Test d'Endurance Facile (+40), ni le Flux Sanglant contracté à l'échec — la maladie existe (`flux-sanglant`, `src/data/maladies.json`) mais `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni Test ni contagion"
-  },
-  {
-    "id": "4e/activites#colporteur",
-    "type": "raw.manifest",
-    "label": "Colporteur",
-    "bloque": "Colporteur (LDB 22 l.99) : ni la dépense de 3 sc, ni le +10 à toutes les Activités Dernières nouvelles — l'Activité existe (`dernieres-nouvelles`, `src/data/activities.json`) mais `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni dépense ni bonus d'Activité"
-  },
-  {
-    "id": "4e/activites#animal-domestique-malade",
-    "type": "raw.manifest",
-    "label": "Animal domestique malade",
-    "bloque": "Animal domestique malade (LDB 22 l.103) : ni le Test de Soin aux animaux Intermédiaire (+0), ni la mort de l'animal à l'échec — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni Test ni perte d'animal"
-  },
-  {
-    "id": "4e/activites#soupconne-d-heresie",
-    "type": "raw.manifest",
-    "label": "Soupçonné d'hérésie",
-    "bloque": "Soupçonné d'hérésie (LDB 22 l.119) : ni le Test de Charme Très Difficile (−30), ni la némésis Répurgateur gagnée à l'échec — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte ni Test ni némésis"
-  },
-  {
-    "id": "4e/activites#consideration-inattendue",
-    "type": "raw.manifest",
-    "label": "Considération inattendue",
-    "bloque": "Considération inattendue (LDB 22 l.131) : aucun don (objet de grande qualité ou bourse, disponible au début de la prochaine aventure) — `fx` du Tableau des Événements (`src/data/schemas/defs/interludeEvents.ts`) ne porte aucun don, et la nature du dédommagement, laissée au MJ par le RAW, attend son arbitrage maison"
-  },
-  {
-    "id": "4e/activites#dressage",
-    "type": "raw.manifest",
-    "label": "Dressage",
-    "bloque": "Dressage (LDB 23 l.130) : la réussite ajoute une Compétence à un animal du héros — aucun animal possédé par un héros n'existe en donnée ni en entité de jeu : l'Activité se joue et se consomme, la Compétence apprise n'a aucun porteur"
+    "bloque": "Météo défavorable (LDB 22 l.56) : le −10 aux Tests de Compétences sociales pour la prochaine aventure attend un `GameOp` de Test filtré par groupe de Compétences. Le marché applique le +20 % au prix des aliments."
   },
   {
     "id": "4e/activites#activites-de-guerrier-aa-annexe-ii",
     "type": "raw.manifest",
     "label": "Activités de Guerrier — AA Annexe II",
     "bloque": "Tir parfait de Fanmaris (AA 12 l.9), Défense de Leitdorf (AA 12 l.28-30) et Méthode Alcatani (AA 12 l.41-43) : leur bénéfice « pour la prochaine aventure » n'est pas appliqué — aucune manœuvre de combat déclarée une fois par aventure (Tir parfait, attaque opposée de Leitdorf) ni octroi temporaire de rangs de Coude-à-coude à d'autres Personnages ; l'Activité se joue et se consomme sans effet"
-  },
-  {
-    "id": "4e/activites#revenus",
-    "type": "raw.manifest",
-    "label": "Revenus",
-    "bloque": "`careers.json` ne porte pas la Compétence en italique du Niveau 1 (LDB 07 l.86, LDB 08 l.110) : `incomeSkillOf` prend la première Compétence du Niveau 1 que le héros possède"
   },
   {
     "id": "4e/combat#autres-options",
@@ -255,10 +189,11 @@
     "ticket": "#5064"
   },
   {
-    "id": "4e/lustrie#cites-temples-decouverte-et-defenses",
+    "id": "4e/lustrie#cites-temples-butin-et-consequences",
     "type": "raw.manifest",
-    "label": "Cités-temples : découverte et défenses",
-    "ticket": "#5274"
+    "label": "Cités-temples : butin et conséquences",
+    "ticket": "#5399",
+    "bloque": "Lustria 85 l.7 : l’acheteur préféré ; le marchand n’a aucune catégorie d’acheteur"
   },
   {
     "id": "4e/lustrie",

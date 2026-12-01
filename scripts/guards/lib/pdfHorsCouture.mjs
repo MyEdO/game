@@ -79,7 +79,7 @@ export const estShell = (f) => /\.(sh|ps1)$/.test(f)
 // #2175 #2235
 const RAISON_1699 = "migration DATÉE #1699, rejouée telle qu’écrite (`migrations:replay`) : "
 const RAISON_PDF_FACTICE = "banc de la migration datée 1699 : PDF FACTICES d’un `Source/` jetable, qu’elle renomme par extension"
-const RAISON_EXTRACTION_INJECTEE = "chemin FACTICE passé à un extracteur INJECTÉ (`pagesPerdues`, `verifierExtraction`) — jamais ouvert"
+const RAISON_EXTRACTION_INJECTEE = "chemin FACTICE passé à une mesure INJECTÉE (`pagesPerdues`, `verifierExtraction`) — jamais ouvert"
 const RAISON_RESTITUTION = "chaîne ATTENDUE du formateur pur `commandeRestitution`"
 const RAISON_SOUS_DOSSIER = "nom de SOUS-DOSSIER de sortie Marker factice, pas une extension"
 const RAISON_AUCUN_SUIVI = "commentaire citant la mesure « aucun PDF suivi »"
@@ -212,25 +212,25 @@ export const EXEMPTIONS = [
   },
   {
     fichier: "scripts/raw/lib/marker-pages.test.mjs",
-    ancre: "assert.deepEqual(pagesPerdues(pages, 'x.\u0070df', { extraire }),",
+    ancre: "assert.deepEqual(pagesPerdues(pages, 'x.\u0070df', { mesurer }),",
     raison: RAISON_EXTRACTION_INJECTEE,
     date: "2026-09-23",
   },
   {
     fichier: "scripts/raw/lib/marker-pages.test.mjs",
-    ancre: "assert.deepEqual(pagesPerdues(new Map([[1, 'Du texte\\n']]), 'x.\u0070df', { extraire }), [])",
+    ancre: "assert.deepEqual(pagesPerdues(new Map([[1, 'Du texte\\n']]), 'x.\u0070df', { mesurer }), [])",
     raison: RAISON_EXTRACTION_INJECTEE,
     date: "2026-09-23",
   },
   {
     fichier: "scripts/raw/lib/marker-pages.test.mjs",
-    ancre: "assert.deepEqual(verifierExtraction(pages, { pdfPath: 'x.\u0070df', extraire }).perdues, [{ page: 2, pypdf: 1461 }])",
+    ancre: "assert.deepEqual(verifierExtraction(pages, { pdfPath: 'x.\u0070df', mesurer }).perdues, [{ page: 2, affiches: 1461 }])",
     raison: RAISON_EXTRACTION_INJECTEE,
     date: "2026-09-23",
   },
   {
     fichier: "scripts/raw/lib/marker-pages.test.mjs",
-    ancre: "const v = verifierExtraction(pages, { pdfPath: 'x.\u0070df', extraire, restitutions: new Map([[2, 'Planche\\n']]) })",
+    ancre: "const v = verifierExtraction(pages, { pdfPath: 'x.\u0070df', mesurer, restitutions: new Map([[2, 'Planche\\n']]) })",
     raison: RAISON_EXTRACTION_INJECTEE,
     date: "2026-09-23",
   },

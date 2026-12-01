@@ -1,7 +1,8 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { acheterAuMarche } from '../cargaison.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { jetDe } from '../../engine/journal.testkit';
 import { lancerLeScenario } from '../lancementDeScenario';
 import { lancementDuScenario } from '../../scenes/test-scenarios/_shared';
 import { testScenarios } from '../../scenes/test-scenarios/index';
@@ -21,6 +22,8 @@ import { carrierFreeEnc } from '../../engine/cargo';
 import { REIK_INDEX } from '../../scenes/test-scenarios/_reik-index';
 import type { VoyageCadence } from '../voyageCadence';
 
+const CAT = catalogueDuBanc();
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -31,12 +34,12 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * → revendre à Altdorf (Florissant R 5, +10 %) avec PROFIT (l.11-13, l.150-156).
  */
 const scen = testScenarios.find((s) => s.id === 'commerce-fluvial')!;
-const scenConstruit = scen.construire(idsDeTest);
+const scenConstruit = scen.construire(idsDeTest, CAT);
 const get = () => banc.getState();
 
 /** Lance le scénario par le lanceur du menu (`lancerLeScenario`). */
 function launch() {
-  lancerLeScenario(get, banc.setState, lancementDuScenario(scen, idsDeTest));
+  lancerLeScenario(get, banc.setState, lancementDuScenario(scen, idsDeTest, banc.getState().catalogue));
 }
 
 /** Descend le fleuve par une route de barge jusqu'à l'arrivée (travelPlan retombé à null). Route directe
@@ -66,10 +69,10 @@ describe('Scénario Commerce fluvial — carte fidèle à l’Index géographiqu
     const places = scenConstruit.worldMap!.places;
     const place = (id: string) => places.find((p) => p.id === `p-${id}`)!;
     // Indices recopiés de l'Index (l.187 Altdorf, l.227 Kemperbad, l.221 Grünburg, l.237 Ubersreik).
-    expect(place('altdorf')).toMatchObject({ taille: 4, market: { richesse: 5, produits: ['commerce-terre'] } });
-    expect(place('kemperbad')).toMatchObject({ taille: 3, market: { richesse: 4, wineBonusEchelons: 2 } });
-    expect(place('grunburg')).toMatchObject({ taille: 3, market: { richesse: 2, produits: ['commerce-terre'] } });
-    expect(place('ubersreik')).toMatchObject({ taille: 3, market: { richesse: 4 } });
+    expect(place('altdorf')).toMatchObject({ taille: 4, richesse: 5, market: { produits: ['commerce-terre'] } });
+    expect(place('kemperbad')).toMatchObject({ taille: 3, richesse: 4, market: { wineBonusEchelons: 2 } });
+    expect(place('grunburg')).toMatchObject({ taille: 3, richesse: 2, market: { produits: ['commerce-terre'] } });
+    expect(place('ubersreik')).toMatchObject({ taille: 3, richesse: 4 });
     // Chaque Lieu de la carte a un marché (LandMarketProfile) et est relié par barge.
     expect(places.every((p) => p.market)).toBe(true);
     expect(scenConstruit.worldMap!.routes.every((r) => r.modes.includes('barge-fluviale'))).toBe(true);
@@ -167,7 +170,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
   beforeEach(() => {
     setDesFixes(true);
     onTestFinished(resetDesFixes);
-    const lancement = lancementDuScenario(scen, idsDeTest);
+    const lancement = lancementDuScenario(scen, idsDeTest, CAT);
     const carte = lancement.worldMap!;
     const routes = carte.routes.map((r) => r.id === ROUTE ? { ...r, riverPerils: [], riverExposure: undefined } : r);
     lancerLeScenario(get, banc.setState, {
@@ -318,7 +321,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     arriverAAltdorf();
     const avant = etatDeLaReparation();
     const coutAnnonce = toBrass({ gold: 2, silver: 0, brass: 0 });
-    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).toBe(true);
+    expect(payFromGroup(get, banc.setState, fromBrass(avant.cuivre - coutAnnonce), { motif: 'perte' })).not.toBeNull();
     jouerLOffre('reparerLeNavire');
     distributeCredit(get, banc.setState, { gold: 10, silver: 0, brass: 0 });
     const cuivreAvantTravaux = toBrass(partyMoneyTotal(get));
@@ -414,6 +417,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     // Le journal du store est plafonné : chaque ligne se capte à son puits (`ecrireAuJournal`), le temps de la descente.
     const puits = get().ecrireAuJournal;
     const journal = capterLeJournal(banc);
+    const entrees = capterLesEntrees(banc);
     const decisions: string[] = [];
     try {
       expect(descendre('commande', decisions), 'aucune fenêtre de jet sur la descente').toEqual([]);
@@ -426,12 +430,14 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.
-    expect(journal.filter((l) => /^Exposition hydrique : \d+\/\d+, /.test(l)).length).toBe(jours);
-    const expositions = journal.filter((l) => /^Exposition hydrique : \d+\/\d+, exposition\.$/.test(l)).length;
+    const jets = entrees.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
+    const desDExposition = jets.filter((e) => 'libelle' in e.camp.sujet && e.camp.sujet.libelle === 'Exposition hydrique');
+    expect(desDExposition.length).toBe(jours);
+    const expositions = desDExposition.filter((e) => e.contexte?.id === 'seuil' && e.contexte.verdict === 'exposition').length;
     expect(expositions).toBeGreaterThan(0);
-    expect(journal.filter((l) => / — Résistance : \d+\/\d+, /.test(l)).length).toBe(expositions * get().party.length);
+    expect(jets.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e)).length).toBe(expositions * get().party.length);
     // MSRC 5 l.13, l.17 ; #2588 (issuecomment-6124973279).
-    expect(journal.filter((l) => / — Agilité : \d+\/\d+, /.test(l)), 'le barreur a Voile : aucune Agilité').toEqual([]);
+    expect(jets.filter((e) => jetDe({ characteristic: 'agilite' }).asymmetricMatch(e)), 'le barreur a Voile : aucune Agilité').toEqual([]);
   });
 
   it('graine 7, JOUR-PAR-JOUR : le même jour ouvre sa fenêtre', () => {
