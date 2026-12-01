@@ -98,11 +98,11 @@ export function demarrerLeLancement(get: Get, set: Set, l: LancementDeScenario):
   const lead = get().party[0];
   if (l.bourse && lead) creditBourse(get, set, lead.id, l.bourse);
   // Le Moral et les vivres de la cale partent du lancement. MDG 14 l.143, l.238
-  const now = get().gameTime;
+  const { gameTime: now, catalogue } = get();
   if (l.vessel) set({ vessel: {
     ...l.vessel,
     uid: get().forgerUnId('navire'),
-    morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now)) },
+    morale: { ...l.vessel.morale, lastMoraleWeek: semainesCompletes(dayIndex(now), catalogue) },
     ...(l.vessel.provisions ? { provisions: l.vessel.provisions.map((lot) => ({ ...lot, entre: now })) } : {}),
     ...quaiDuGroupe(get(), l.vessel),
   } });

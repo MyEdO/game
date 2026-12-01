@@ -75,9 +75,10 @@ import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
  *  contrats, jamais recopié en littéral. */
 export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { sceneMetresPerTile, type Scene, type VictoryCondition } from './monde/scene';
-import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
-import { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { buildScene } from './mapSpec';
@@ -95,7 +96,6 @@ import {
   findCrewTestTypeById,
   findNavalTrait,
   NAVAL_TRAITS,
-  diseaseLabel,
   refLabel,
   libelleOuAbsence,
   testSkillLabel,
@@ -450,13 +450,12 @@ const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'enduran
  * MDG 14 l.143, l.156, l.166, l.171, l.230-232, l.238, l.263 ; #245 ; #1652 ; #4058 ; #4243
  */
 function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJournal[] {
-  const vessel = get().vessel;
+  const { vessel, gameTime: now, catalogue } = get();
   if (!vessel) return [];
   const crew = shipboardSouls(get()).crew;
   const need = crew * Math.max(0, days);
   if (vessel.provisions == null || need <= 0) return [];
-  const now = get().gameTime;
-  const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, crew, days, now);
+  const { lots: provisions, manque, repas } = mangerLaCale(vessel.provisions, crew, days, now, catalogue);
   const left = rationsDeCale(provisions);
   const short = manque > 0;
   const vivre = repas[repas.length - 1];
@@ -470,7 +469,7 @@ function consumeCrewProvisions(get: Get, set: Set, days: number): EntreeDuJourna
   set({ vessel: { ...vessel, provisions, morale: { ...vessel.morale, factors } } });
   const equipage = porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER);
   if (equipage) {
-    for (const r of repas) noterLeRepas(equipage.porteur, r);
+    for (const r of repas) noterLeRepas(equipage.porteur, r, catalogue);
     equipage.ecrire();
   }
   return [ligneDeTexte(short
@@ -1546,9 +1545,9 @@ function accosterApresLeVoyageRapide(get: Get, set: Set, plan: TravelPlan, jours
 }
 
 /** LDB 20 l.12-13, l.206 ; MDG 14 l.208 */
-function contagionPossibleABord(porteurs: ReturnType<typeof porteursABord>): boolean {
-  return rule('maladie-mode') !== 'off' && porteurs.some((source) =>
-    source.porteur.diseases?.some((maladie) => diseaseHasCapability(maladie, 'contagious')));
+function contagionPossibleABord(porteurs: ReturnType<typeof porteursABord>, catalogue: Catalogue): boolean {
+  return regle('maladie-mode', catalogue) !== 'off' && porteurs.some((source) =>
+    source.porteur.diseases?.some((maladie) => diseaseHasCapability(maladie, 'contagious', catalogue)));
 }
 
 /** Minutes jusqu'au jour où le premier porteur à bord atteint un multiple de `JOURS_DU_MOIS` jours sans vivre
@@ -1563,11 +1562,11 @@ function prochaineEcheance(s: Jeu, maximum: number): number {
 }
 
 /** LDB 20 l.12-13 ; EDOC 08 l.122 */
-function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>, debut: number, maximum: number): number {
+function bornerParLeCycleDeLEquipage(porteurs: ReturnType<typeof porteursABord>, debut: number, maximum: number, catalogue: Catalogue): number {
   const equipage = porteurs.find(({ id }) => id === WORLD_STEP_OWNER)?.porteur;
   for (const maladie of equipage?.diseases ?? []) {
-    if (!diseaseHasCapability(maladie, 'contagious')) continue;
-    const def = diseaseDefs()[maladie.id];
+    if (!diseaseHasCapability(maladie, 'contagious', catalogue)) continue;
+    const def = diseaseDefs(catalogue)[maladie.id];
     if (maladie.minutesLeft > 0 && (!maladieDeclaree(maladie) || !def?.dureeAuFrais)) {
       const reste = debut + maladie.minutesLeft === debut ? 1 : maladie.minutesLeft;
       maximum = Math.min(maximum, reste);
@@ -1649,12 +1648,13 @@ export function continuerLeTempsEnMer(get: Get, set: Set, doneSteps?: CascadeSte
 
     let fin = temps.finDuPas;
     if (fin === undefined) {
+      const { catalogue, vessel } = get();
       const porteurs = porteursABord(get, set);
       const restantes = temps.fin - debut;
-      const avantEntretien = sea.fast && (contagionPossibleABord(porteurs) || get().vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
+      const avantEntretien = sea.fast && (contagionPossibleABord(porteurs, catalogue) || vessel?.provisions != null) ? minutesUntilNext(debut, 0) || MINUTES_PER_DAY : restantes;
       const avantEcheance = prochaineEcheance(get(), restantes);
       const avantScorbut = sea.fast ? avantLeProchainMoisSansFrais(porteurs, debut) : restantes;
-      const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut));
+      const maximum = bornerParLeCycleDeLEquipage(porteurs, debut, Math.min(restantes, avantEntretien, avantEcheance, avantScorbut), catalogue);
       const pas = calculerLePasDExposition(get, set, maximum, [porteurs]);
       fin = debut + pas.minutes;
       const steps = bandesDeContagion(get, set, pas.tests);
@@ -1811,24 +1811,29 @@ function applySeaProgress(get: Get, set: Set, progressionDR: number): EntreeDuJo
  *  DÉCLARÉE qui `contaminatesWaterBarrel` (`maladies.json`). Ne lit QUE `vessel.waterLitres`. MDG 14 l.209 */
 function buildBarrelSteps(get: Get, set: Set, sea: SeaVoyageState, vessel: CampaignVessel | null): BuiltCascadeStep[] {
   if (vessel?.waterLitres == null) return [];
+  const { catalogue } = get();
+  const maladies = diseaseDefs(catalogue);
   const aBord = porteursABord(get, set);
   if (sea.waterContaminated) {
     const diseaseId = sea.waterContaminated.diseaseId;
+    const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue);
     const bande = buildBand(get, {
       id: 'mer-tonneau-expose', kind: 'mer-tonneau-expose', label: t('sv.waterBarrelTainted'),
-      stake: voyageStakeRef('mer-tonneau-expose', { disease: diseaseLabel(diseaseId) }), meta: { diseaseId },
-      difficulty: diseaseDefs()[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
+      stake: stakeRef('voyage', 'mer-tonneau-expose', { values: { disease } }, catalogue), meta: { diseaseId },
+      difficulty: maladies[diseaseId]?.contractDifficulty ?? DIFFICULTE_PAR_DEFAUT,
       porteurs: aBord.filter(({ porteur }) => contractionDue(porteur, diseaseId)).map((p) => p.contraction(diseaseId)),
     });
     return bande ? [bande] : [];
   }
   const porteurs = aBord.flatMap(({ porteur, rangee }) => {
-    const dz = (porteur.diseases ?? []).find((d) => maladieDeclaree(d) && diseaseDefs()[d.id]?.contaminatesWaterBarrel);
+    const dz = (porteur.diseases ?? []).find((d) => maladieDeclaree(d) && maladies[d.id]?.contaminatesWaterBarrel);
     return dz ? [{ ...rangee, meta: { diseaseId: dz.id } }] : [];
   });
+  const disease = [...new Set(porteurs.map((r) =>
+    refLabelDuCatalogue('maladies', { id: r.meta.diseaseId }, undefined, catalogue)))].join(', ');
   const bande = buildBand(get, {
     id: 'mer-tonneau-contamine', kind: 'mer-tonneau-contamine', label: t('sv.waterBarrel'),
-    stake: voyageStakeRef('mer-tonneau-contamine', { disease: [...new Set(porteurs.map((r) => diseaseLabel(r.meta.diseaseId)))].join(', ') }),
+    stake: stakeRef('voyage', 'mer-tonneau-contamine', { values: { disease } }, catalogue),
     difficulty: 'intermediaire', porteurs,
   });
   return bande ? [bande] : [];
@@ -1839,17 +1844,19 @@ const isElfSpecies = (species: string | undefined): boolean => groupsFor({ speci
 
 /** MDG 14 l.215,218 */
 function buildSeasicknessSteps(get: Get, sea: SeaVoyageState): BuiltCascadeStep[] {
+  const { party, catalogue } = get();
   const firstDay = sea.daysAtSea === 0;
-  const forces = windForces(get().catalogue);
+  const forces = windForces(catalogue);
   const badWeather = forces.indexOf(sea.weather.vent) >= forces.indexOf('vent-violent');
   if (!firstDay && !badWeather) return [];
-  const appeles = get().party.filter((h) => !h.dead && !isElfSpecies(h.species) && contractionDue(h, 'mal-de-mer'));
+  const appeles = party.filter((h) => !h.dead && !isElfSpecies(h.species) && contractionDue(h, 'mal-de-mer'));
   if (!appeles.length) return [];
+  const disease = refLabelDuCatalogue('maladies', { id: 'mal-de-mer' }, undefined, catalogue);
   const bande = (id: string, label: PlayerText, difficulty: Difficulty): BuiltCascadeStep | undefined => buildBand(get, {
     id, kind: 'mer-mal-de-mer', label,
-    stake: voyageStakeRef('mer-mal-de-mer', { disease: diseaseLabel('mal-de-mer') }),
+    stake: stakeRef('voyage', 'mer-mal-de-mer', { values: { disease } }, catalogue),
     difficulty,
-    porteurs: appeles.map((h) => ({ actor: h, ligne: ligneDeContraction(h, 'mal-de-mer'), menace: 'maladie' })),
+    porteurs: appeles.map((h) => ({ actor: h, ligne: ligneDeContraction(h, 'mal-de-mer', catalogue), menace: 'maladie' })),
   });
   const out: BuiltCascadeStep[] = [];
   if (firstDay) pousseSi(out, bande('mer-mal-de-mer-premier', t('sv.seasickFirst'), 'complexe'));
@@ -1874,9 +1881,11 @@ function buildScurvySteps(get: Get, set: Set, avant?: ReadonlyMap<string, number
     return jours > 0 && jours % JOURS_DU_MOIS === 0 && avant?.get(id) !== jours && contractionDue(porteur, 'scorbut');
   });
   if (!appeles.length) return [];
+  const { catalogue } = get();
+  const disease = refLabelDuCatalogue('maladies', { id: 'scorbut' }, undefined, catalogue);
   const bande = buildBand(get, {
     id: 'mer-scorbut', kind: 'mer-scorbut', label: t('sv.scurvy'),
-    stake: voyageStakeRef('mer-scorbut', { disease: diseaseLabel('scorbut') }),
+    stake: stakeRef('voyage', 'mer-scorbut', { values: { disease } }, catalogue),
     difficulty: 'intermediaire',
     porteurs: appeles.map(({ porteur, contraction }) => {
       const soup = (porteur.regimeDeBord?.joursDeSoupe ?? 0) >= JOURS_DE_SOUPE_REGULIERS;
@@ -2012,7 +2021,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
       // formule, rien à décomposer) — la faire remonter par le mint la décomposerait.
       const st = monoStep({
         id: `merExposition-${h.id}`, kind: 'merExposition', actor: h, icon: 'repos/froid',
-        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelSousCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
+        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelDuCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
         difficulty: expDiff,
         teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
         montee: rollStep(valeur === brut
@@ -2055,11 +2064,13 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   // gouverne les deux répits. Elle tourne ICI — APRÈS l'application des échecs du jour (l'applier de
   // cascade a déjà couru, chemin immédiat comme chemin surfacé) et à CHAQUE jour de mer, y compris les
   // jours cléments : sinon une pénalité prise un jour froid resterait PERMANENTE faute d'horloge posée.
-  for (const h of get().party) {
+  const { catalogue, gameTime, party } = get();
+  const echeance = gameTime + regle('exposition-dissipation-heures', catalogue) * 60;
+  for (const h of party) {
     if (h.dead) continue;
-    expireOnRespite(h, get().gameTime + Number(rule('exposition-dissipation-heures')) * 60);
+    expireOnRespite(h, echeance);
   }
-  set({ party: [...get().party] });
+  set({ party: [...party] });
 
   // ÉPUISEMENT : MDG 13 l.62, l.111 ; #1595.
   const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday).competence) : [];
@@ -3285,6 +3296,7 @@ export const TABLES = {
      *  chaque rangée retrouve son porteur à bord (`porteursABord`), dont le mois de soupe repart à zéro. */
     'mer-scorbut': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
+      const { catalogue } = get();
       const aBord = porteursABord(get, set);
       for (const row of step.participants ?? []) {
         const aLui = aBord.find((p) => p.id === row.id);
@@ -3292,7 +3304,7 @@ export const TABLES = {
         const { porteur } = aLui;
         if (porteur.regimeDeBord) porteur.regimeDeBord = { ...porteur.regimeDeBord, joursDeSoupe: 0 };
         // Le jet est DÉJÀ affiché par la rangée de l'étape — pas de re-print (#295 Lot 5).
-        if (applyContraction(porteur, 'scorbut', row.result.success, battleRng()).length) {
+        if (applyContraction(porteur, 'scorbut', row.result.success, battleRng(), undefined, catalogue).length) {
           lignes.push(ligneDeTexte(t('sv.scurvyGot', { name: nomDuPorteurDeMaladies(porteur), soup: row.meta?.soup ? t('sv.fragSoup') : '' }), { ton: 'echec' }));
         }
         aLui.ecrire();
@@ -3304,12 +3316,13 @@ export const TABLES = {
      *  `buildSeasicknessSteps`). */
     'mer-mal-de-mer': (get, set, step) => {
       const lignes: EntreeDuJournal[] = [];
+      const { catalogue } = get();
       // BANDE : le verdict se lit RANGÉE PAR RANGÉE, dans l'ordre de la partie — le dé de contraction
       // d'un porteur qui échoue tombe au rang de SA rangée.
       for (const row of step.participants ?? []) {
         const hero = actorIn(get(), row.id);
         if (!hero || !row.result || row.result.success) continue;
-        if (applyContraction(hero, 'mal-de-mer', false, battleRng()).length) lignes.push(ligneDeTexte(t('sv.seasickGot', { name: nomDe(hero) }), { ton: 'echec' }));
+        if (applyContraction(hero, 'mal-de-mer', false, battleRng(), undefined, catalogue).length) lignes.push(ligneDeTexte(t('sv.seasickGot', { name: nomDe(hero) }), { ton: 'echec' }));
       }
       touchParty(get, set);
       return { applique: lignes };
@@ -3318,10 +3331,12 @@ export const TABLES = {
      *  (`contracterABord`) ; l'échec contracte la maladie qui a contaminé le tonneau. */
     'mer-tonneau-expose': (get, set, step) => {
       const diseaseId = String(step.meta?.diseaseId ?? '');
+      const { catalogue } = get();
+      const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, catalogue);
       const lignes: EntreeDuJournal[] = [];
       for (const row of step.participants ?? []) {
         const verdict = contracterABord(get, set, row, diseaseId, battleRng());
-        if (verdict?.lignes.length) lignes.push(ligneDeTexte(t('sv.waterDiseaseGot', { name: nomDuPorteurDeMaladies(verdict.porteur), disease: diseaseLabel(diseaseId) }), { ton: 'echec' }));
+        if (verdict?.lignes.length) lignes.push(ligneDeTexte(t('sv.waterDiseaseGot', { name: nomDuPorteurDeMaladies(verdict.porteur), disease }), { ton: 'echec' }));
       }
       return { applique: lignes };
     },
@@ -3331,8 +3346,9 @@ export const TABLES = {
       const echec = (step.participants ?? []).find((row) => row.result && !row.result.success);
       if (!echec || get().travelPlan?.sea?.waterContaminated) return { applique: [] };
       const diseaseId = String(echec.meta?.diseaseId ?? '');
+      const disease = refLabelDuCatalogue('maladies', { id: diseaseId }, undefined, get().catalogue);
       patchSea(get, set, { waterContaminated: { diseaseId } });
-      return { applique: [ligneDeTexte(t('sv.waterContaminated', { disease: diseaseLabel(diseaseId) }), { ton: 'echec' })] };
+      return { applique: [ligneDeTexte(t('sv.waterContaminated', { disease }), { ton: 'echec' })] };
     },
     /** Épuisement (MDG 13 l.111) : BANDE, verdict lu rangée par rangée (patron Scorbut ci-dessus). */
     'mer-epuisement': (get, set, step) => {

@@ -161,13 +161,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/disease-noeud-test.test.ts",
-    motif: "désormais",
-    ancre: "cas prouve est la COUVERTURE, et elle est désormais ASSERTÉE à partir de la DONNÉE (tout porteur",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/effect-rule-anchor.test.ts",
     motif: "désormais",
     ancre: "talents, qualités, symptômes, États, psychologie, via `effectSourcesOf` — sont désormais ancrés). La",

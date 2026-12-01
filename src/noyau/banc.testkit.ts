@@ -16,6 +16,7 @@ import { onTestFinished } from 'vitest';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { JeuDuNoyau, MachinerieDuNoyau } from './machinerieDuNoyau';
 import { CADENCE_DEFAULT } from '../engine/cadence';
+import { campaignStart } from '../engine/clock';
 import { DES_FIXES_DEFAULT } from '../engine/fixedDie';
 import { effacerLesSurcharges } from '../engine/policy';
 import { etatInitialDuJeu, type EtatDeJeu, type Jeu } from './etat';
@@ -137,7 +138,8 @@ function poserLeBanc({ etat, catalogue = catalogueDuBanc(), ...entrees }: Entree
     proprietaire.reprendre(jeton);
     return [];
   });
-  const proprietaire = ouvrirLeProprietaire({ ...etatInitialDuJeu(), screen: 'campaign', tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, ...etat }, { ...DEFAUTS_DU_BANC, ...entrees, catalogue }, (jeton, delai) => {
+  const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
+  const proprietaire = ouvrirLeProprietaire({ ...initial, screen: 'campaign', tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, ...etat }, { ...DEFAUTS_DU_BANC, ...entrees, catalogue }, (jeton, delai) => {
     const id = suivant++;
     jetons.set(id, jeton);
     horloge.armer([{ id, delai }]);

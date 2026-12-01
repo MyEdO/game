@@ -11,7 +11,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combatStakeRef, refLabel, resolveStake, testSkillLabel, voyageStakeRef, weather } from '../data';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -59,6 +59,8 @@ import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -422,7 +424,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
   });
 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
-    setRule('voyage-etapes', etapes);
+    banc.recomposer(catalogueDuBanc({ 'voyage-etapes': etapes }));
     seedBattleRng(1);
     const rhume = () => contractDisease('rhume-commun', makeRNG(2), { incubation: 1, duration: 5 })!;
     const auDepart = hero({ id: 'ancien', diseases: [rhume()], items: [ration('ancien')] });
@@ -889,9 +891,26 @@ describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’eff
 // le pilote joue l'étape lui-même (`combatEffects.ts › pushReveal`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur qui émet une révélation, seule étape du jour tenu au slot : sa carte se montre (#4075)', () => {
-  const MALADIE = 'blessure-purulente';
-  const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+  const MALADIE = 'fievre-de-route';
+  const label = 'Fièvre de route';
+  const titreDeMaladie = t('eff.titreDeMaladie', { disease: label });
   const maladie = { type: 'inflictDisease', disease: MALADIE } as const;
+  beforeEach(() => {
+    const { catalogue } = get();
+    banc.recomposer(catalogueDeTest({
+      ...bibliothequeDe(catalogue),
+      'maladies.json': [
+        ...catalogue['maladies.json'] ?? [],
+        {
+          id: MALADIE, type: 'maladies', label, desc: 'Une fièvre.',
+          source: { book: 'livre-du-banc', page: 1 }, contractDifficulty: 'intermediaire',
+          incubation: { dice: { n: 1, sides: 10 }, unit: 'days' },
+          duration: { dice: { n: 1, sides: 10 }, unit: 'days' },
+          symptoms: [],
+        },
+      ],
+    }));
+  });
   const exposition = { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' };
   const jours = () => get().travelPlan?.log?.length ?? 0;
   const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}` : '-'} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest}`; };

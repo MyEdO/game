@@ -18,7 +18,6 @@ import {
   cleDuGeste,
   effacerLesSurcharges,
   emptyNarratif,
-  etatInitialDuJeu,
   fenetreDuJeu,
   fermeturesDeLaFenetre,
   FORMAT_DES_CONTENUS_DE_PROJET,
@@ -95,9 +94,8 @@ const sansPersistance = (): void => {};
 export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
   const { graine, scenesDeSejour } = entree;
-  const etat = etatInitialDuJeu();
-  etat.campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, etat);
+  const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */

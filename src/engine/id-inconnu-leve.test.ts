@@ -5,8 +5,9 @@
  * n'est épinglé ici.
  */
 import { idDeFixture } from '../data/idDeFixture.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect, afterEach } from 'vitest';
-import { OPTIONAL_RULES, rule, setRule, surchargerUneSaisie, resetRule, effacerLesSurcharges, refusDesSurcharges } from './policy';
+import { OPTIONAL_RULES, brancherLeCatalogue, rule, setRule, surchargerUneSaisie, resetRule, effacerLesSurcharges, refusDesSurcharges } from './policy';
 import {
   addCondition,
   addTimedCondition,
@@ -15,6 +16,8 @@ import {
   hasCondition,
   stacks,
   derivedStacks,
+  etatConnu,
+  etatExige,
   etatNonCumulable,
   soinDeDetermination,
   etatsPortesInconnus,
@@ -89,6 +92,22 @@ describe('conditions — un id d’État hors du registre lève', () => {
     expect(stacks(c, connu)).toBe(1);
     removeCondition(c, connu, 1, []);
     expect(hasCondition(c, connu)).toBe(false);
+  });
+
+  it('un catalogue partiel laisse sonder un État du registre sans catalogue explicite', () => {
+    const catalogue = catalogueDeTest({});
+    brancherLeCatalogue(() => catalogue);
+    try {
+      const c = porteur([{ id: connu, value: 1 }]);
+      expect(hasCondition(c, connu)).toBe(true);
+      expect(stacks(c, connu)).toBe(1);
+      expect(() => hasCondition(c, INCONNU)).toThrow(ETAT_INCONNU);
+      expect(() => stacks(c, INCONNU)).toThrow(ETAT_INCONNU);
+      expect(etatConnu(connu, catalogue)).toBeUndefined();
+      expect(() => etatExige(connu, catalogue)).toThrow(t('etats.inconnu', { id: connu }));
+    } finally {
+      brancherLeCatalogue(null);
+    }
   });
 
   it('etatsPortesInconnus nomme les États persistés hors du registre, et rien d’autre', () => {

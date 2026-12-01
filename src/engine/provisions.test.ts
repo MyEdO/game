@@ -1,5 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
+import { catalogueDu } from './catalogueDu';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { itemFromTrappingById } from './items';
 import { Characteristics, Combatant, ItemInstance, type UpkeepDeferTest } from './types';
 import { makeRNG, RNG } from './dice';
@@ -18,7 +20,9 @@ import {
   isDeprived,
   thirstCharPenalties,
   feedFromMeal,
+  lotPerime,
   mangerLaCale,
+  vivrePerissable,
 } from './provisions';
 import type { Id } from '../data/schemas/grammaire/ref';
 import { lotsDeCale } from './caleDeTest.testkit';
@@ -29,15 +33,62 @@ import { restRecovery, needsRecoveryRoll } from './rest';
 import { addCondition, stacks } from './conditions';
 import { deSelonLaPlage } from './dice.testkit';
 import { texteDe } from './journal.testkit';
+import { MINUTES_PER_DAY } from './clock';
 
 /** Le Test d'un jour sans vivres ni eau. LDB 18 l.338 */
 const RESISTANCE = { teste: { skill: { id: 'resistance' } }, difficulte: 'intermediaire' };
+
+const RATION = 'ration';
+const SOUPE = 'ration-soupe-chou-fermente' as Id<'trapping'>;
+const FRAIS = 'nourriture-courses-journee' as Id<'trapping'>;
+const BISCUITS = 'ration-biscuits-de-mer' as Id<'trapping'>;
+const PEREMPTION = 'mer-vivres-frais-peremption-jours';
+const source = { book: 'livre-de-base', page: 1 } as const;
+const livreDeNavigation = catalogueDu({})['sea-navigation.json']!;
+
+type VivreDuBanc = NonNullable<LivreDeTest['trappings.json']>[number];
+const vivre = (id: string, label: string, capabilities?: VivreDuBanc['capabilities']): VivreDuBanc => ({
+  id, type: 'trappings', label, categorie: 'trapping', subType: null, enc: 0,
+  availability: null, price: null, qualities: [], capabilities, source,
+});
+
+function catalogueDeProvisions(jours = 7, biscuitsPerissables = false) {
+  return catalogueDeTest({
+    'trappings.json': [
+      vivre(RATION, 'Ration du banc', { isRations: true }),
+      vivre('grimoire', 'Livre du banc'),
+      vivre(FRAIS, 'Vivres frais du banc'),
+      vivre(SOUPE, 'Soupe du banc', { isRations: true, scurvyGuard: true }),
+      vivre(BISCUITS, 'Biscuits du banc', { isRations: !biscuitsPerissables }),
+    ],
+    'traits.json': [{ id: 'ogre', type: 'traits', label: 'Ogre du banc', capabilities: { consumptionFactor: 2 }, source }],
+    'skills.json': [{ id: 'resistance', type: 'skills', label: 'Résistance', characteristic: 'endurance', acces: 'base', source }],
+    'etats.json': [{
+      id: 'extenue', type: 'etats', label: 'Exténué', marqueCouleur: '#aa1100',
+      perStack: true, passive: [{ op: 'testMod', amount: -10 }], source,
+    }],
+    'sea-navigation.json': {
+      ...livreDeNavigation,
+      longsVoyages: {
+        ...livreDeNavigation.longsVoyages,
+        vivresDeCale: [FRAIS, SOUPE, BISCUITS].map((id) => ({ id })),
+      },
+    },
+    'reglesOptionnelles.json': [{
+      id: PEREMPTION, type: 'reglesOptionnelles', label: 'Péremption des vivres du banc',
+      group: 'Voyage', kind: 'param', default: 7, min: 1, max: 30, ref: 'MDG 14 l.238',
+    }],
+    regles: { [PEREMPTION]: jours },
+  });
+}
+
+const catalogue = catalogueDeProvisions();
 
 const chars = (E = 30): Characteristics => ({
   'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: E, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30,
 });
 
-const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid, enc: 0 });
+const ration = (uid: string): ItemInstance => ({ ...itemFromTrappingById(RATION, idsDeTest, undefined, undefined, catalogue)!, uid });
 
 function hero(opts: { endurance?: number; rations?: number; brouet?: boolean; traits?: { id: string }[] } = {}): Combatant {
   return blessuresSurLeProfil({
@@ -55,13 +106,14 @@ function hero(opts: { endurance?: number; rations?: number; brouet?: boolean; tr
 const fixed = (roll: number): RNG => deSelonLaPlage((_min, max) => (max === 100 ? roll : max));
 
 describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () => {
-  it('la ration du catalogue porte le libellé du livre (LDB 66 l.20)', () => {
-    expect(ration('r').label).toBe('Vivres, 1 jour');
+  it('le corpus livré donne à la ration le libellé du livre (LDB 66 l.20)', () => {
+    const stock = itemFromTrappingById(RATION, idsDeTest, undefined, undefined, catalogueDu({}));
+    expect(stock?.label).toBe('Vivres, 1 jour');
   });
 
   it('consomme 1 ration/jour ; nourri = pas de faim', () => {
     const c = hero({ rations: 2 });
-    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
     expect(r.rationConsumed).toBe(true);
     expect(rationCount(c)).toBe(1);
@@ -70,11 +122,11 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
 
   it('#513 — ogre (ADE II 2 l.751) : consomme 2 rations/jour, insuffisant si une seule dispo', () => {
     const c = hero({ rations: 2, traits: [{ id: 'ogre' }] });
-    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
     expect(rationCount(c)).toBe(0); // les 2 rations consommées d'un coup
     const c2 = hero({ rations: 1, traits: [{ id: 'ogre' }] });
-    const r2 = dailyFoodUpkeep(c2, rationsDuSac(c2), 30, 3, fixed(95));
+    const r2 = dailyFoodUpkeep(c2, rationsDuSac(c2), 30, 3, fixed(95), undefined, catalogue);
     expect(r2.ate).toBe(false); // 1 ration ne suffit pas à un ogre (facteur ×2)
     expect(rationCount(c2)).toBe(1); // rien consommé faute du compte
   });
@@ -83,7 +135,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     const c = hero({ rations: 0 });
     c.hunger = { days: 3, tests: 2, failures: 1 }; // affamé avant le Sort
     c.activeEffects = [{ label: 'Graisse de la terre', bonus: 0, duration: { scale: 'permanent' }, noHunger: true }];
-    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
+    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(r.ate).toBe(true);
     expect(r.rationConsumed).toBe(false); // rien à consommer (sustentation magique)
     expect(r.damage).toBe(0);
@@ -92,80 +144,80 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
 
   it('sans nourriture : Test de Résistance tous les 2 jours seulement', () => {
     const c = hero({ rations: 0 });
-    const d1 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
+    const d1 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(d1.log).toEqual([]); // jour 1 : pas encore de Test
     expect(isStarving(c)).toBe(true);
-    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
+    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
     expect(d2.log).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: RESISTANCE }), contexte: { id: 'faim', malus: 0 } }));
   });
 
   it('1ᵉʳ échec → −10 F et E (effectiveChar) ; 2ᵉ échec → dégâts ignorant les PA (min 1) + −10 ailleurs', () => {
     const c = hero({ rations: 0, endurance: 30 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // j1
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // j2 : Test raté → 1ᵉʳ échec
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // j1
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // j2 : Test raté → 1ᵉʳ échec
     expect(c.hunger?.failures).toBe(1);
-    expect(effectiveChar(c, 'force')).toBe(20);
-    expect(effectiveChar(c, 'endurance')).toBe(20);
-    expect(effectiveChar(c, 'agilite')).toBe(30); // pas encore
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // j3
-    const d4 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // j4 : 2ᵉ échec
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20);
+    expect(effectiveChar(c, 'endurance', catalogue)).toBe(20);
+    expect(effectiveChar(c, 'agilite', catalogue)).toBe(30); // pas encore
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // j3
+    const d4 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // j4 : 2ᵉ échec
     expect(c.hunger?.failures).toBe(2);
     expect(d4.damage).toBe(7); // d10 forcé à 10 − BE 3 = 7
-    expect(effectiveChar(c, 'agilite')).toBe(20);
+    expect(effectiveChar(c, 'agilite', catalogue)).toBe(20);
     expect(hungerCharPenalties(c, 'intelligence')).toEqual([-10]);
   });
 
   it('les Tests sont de plus en plus difficiles : −10 par Test déjà tenté (LDB 18 l.338)', () => {
     const c = hero({ rations: 0 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
-    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // 1ᵉʳ Test : cible 30
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
+    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // 1ᵉʳ Test : cible 30
     expect(d2.log[0]).toMatchObject({ sorte: 'jet', camp: { cible: 30 }, contexte: { id: 'faim', malus: 0 } });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
-    const d4 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // 2ᵉ Test : cible 30 − 10 = 20
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
+    const d4 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // 2ᵉ Test : cible 30 − 10 = 20
     expect(d4.log[0]).toMatchObject({ sorte: 'jet', camp: { cible: 20 }, contexte: { id: 'faim', malus: 10 } });
   });
 
   it('manger à nouveau efface compteurs et malus (choix documenté)', () => {
     const c = hero({ rations: 0 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95));
-    expect(effectiveChar(c, 'force')).toBe(20);
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue);
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20);
     c.items!.push(ration('r9'));
-    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
     expect(r.log.map((x) => texteDe(x)).join(' ')).toContain('mange enfin à sa faim');
     expect(isStarving(c)).toBe(false);
-    expect(effectiveChar(c, 'force')).toBe(30);
+    expect(effectiveChar(c, 'force', catalogue)).toBe(30);
   });
 
   it('Brouet (LDB 10 l.139) : 1 ration couvre 2 jours, Test de faim tous les 3 jours', () => {
     const c = hero({ rations: 1, brouet: true });
-    const d1 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    const d1 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(d1.rationConsumed).toBe(true);
-    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1)); // jour « gratuit »
+    const d2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue); // jour « gratuit »
     expect(d2.ate).toBe(true);
     expect(d2.rationConsumed).toBe(false);
     // Puis plus rien : Test au 3ᵉ jour de jeûne (pas au 2ᵉ).
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // jeûne j1
-    const j2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // jeûne j2 : pas de Test
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // jeûne j1
+    const j2 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // jeûne j2 : pas de Test
     expect(j2.log).toEqual([]);
-    const j3 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // jeûne j3 : Test
+    const j3 = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // jeûne j3 : Test
     expect(j3.log).toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ sujet: RESISTANCE }), contexte: { id: 'faim', malus: 0 } }));
   });
 
   it('isRation : capacité intrinsèque par-OBJET `isRations`, indépendante du libellé', () => {
     expect(isRation(ration('r'))).toBe(true);
     // Objet non-ration (autre trapping) et objet custom (sans trappingId) → false.
-    expect(isRation({ ...itemFromTrappingById('grimoire', idsDeTest)!, uid: 'g', enc: 1 })).toBe(false);
+    expect(isRation({ ...itemFromTrappingById('grimoire', idsDeTest, undefined, undefined, catalogue)!, uid: 'g', enc: 1 })).toBe(false);
     expect(isRation({ uid: 'x', label: 'Caillou', kind: 'misc', qualities: [], enc: 0, equipped: false })).toBe(false);
   });
 
   it('deferTest (cascade de nuit) : un Test de Faim DÛ est DIFFÉRÉ, pas roulé ici', () => {
     const c = hero({ rations: 0 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95)); // jeûne j1 (pas de Test)
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), undefined, catalogue); // jeûne j1 (pas de Test)
     let kind = '';
     let mods: Parameters<UpkeepDeferTest>[0]['mods'];
-    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), (spec) => { kind = spec.kind; mods = spec.mods; }); // j2 : Test DÛ → différé
+    const r = dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(95), (spec) => { kind = spec.kind; mods = spec.mods; }, catalogue); // j2 : Test DÛ → différé
     expect(kind).toBe('faim');
     // La pénalité voyage NOMMÉE avec sa règle depuis le producteur (jamais étiquetée à la couture d'entretien).
     expect(mods).toEqual([{ value: 0, label: 'Tests déjà subis', famille: 'jet', ref: RULE_REF['faim-et-soif'] }]); // 1ᵉʳ Test → pénalité 0
@@ -181,7 +233,7 @@ describe('dailyFoodUpkeep — rations (LDB 66 l.20) et faim (LDB 18 l.342)', () 
     expect(c.hunger?.tests).toBe(1);
     expect(c.hunger?.failures).toBe(1);
     expect(r1.damage).toBe(0);
-    expect(effectiveChar(c, 'force')).toBe(20);
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20);
     const r2 = applyFaimTest(c, false, 3, fixed(95)); // 2ᵉ échec → −10 autres + 1d10 − BE
     expect(c.hunger?.failures).toBe(2);
     expect(r2.damage).toBe(7); // d10 forcé 10 − BE 3
@@ -198,7 +250,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     c.hunger = { days: 2, tests: 1, failures: 0 };
     c.wounds.current = 5;
     addCondition(c, 'extenue', 2);
-    const log = restRecovery(c, makeRNG(1));
+    const log = restRecovery(c, makeRNG(1), 1, undefined, catalogue);
     expect(c.wounds.current).toBe(5);
     expect(stacks(c, 'extenue')).toBe(2);
     expect(log.map((e) => texteDe(e)).join(' ')).toContain('affamé');
@@ -208,7 +260,7 @@ describe('Faim & repos (LDB 18 l.338) : pas de récupération naturelle sans pro
     const c = hero({ rations: 1 });
     c.wounds.current = 5;
     addCondition(c, 'extenue', 2);
-    restRecovery(c, makeRNG(1));
+    restRecovery(c, makeRNG(1), 1, undefined, catalogue);
     expect(c.wounds.current).toBeGreaterThan(5);
     expect(stacks(c, 'extenue')).toBe(0);
   });
@@ -230,10 +282,10 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     expect(c.thirst?.days).toBe(1);
     expect(c.thirst?.failures).toBe(1);
     expect(w.damage).toBe(0);
-    expect(effectiveChar(c, 'intelligence')).toBe(20);
-    expect(effectiveChar(c, 'force-mentale')).toBe(20);
-    expect(effectiveChar(c, 'sociabilite')).toBe(20);
-    expect(effectiveChar(c, 'force')).toBe(30); // F reste intacte au 1ᵉʳ échec
+    expect(effectiveChar(c, 'intelligence', catalogue)).toBe(20);
+    expect(effectiveChar(c, 'force-mentale', catalogue)).toBe(20);
+    expect(effectiveChar(c, 'sociabilite', catalogue)).toBe(20);
+    expect(effectiveChar(c, 'force', catalogue)).toBe(30); // F reste intacte au 1ᵉʳ échec
   });
 
   it('2ᵉ échec : −10 aux autres Caractéristiques + 1d10 − BE (min 1) Dégâts', () => {
@@ -242,7 +294,7 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
     const w2 = dailyWaterUpkeep(c, false, 30, 3, fixed(95)); // j2 : Test plus dur, 2ᵉ échec
     expect(c.thirst?.failures).toBe(2);
     expect(w2.damage).toBe(7); // d10 forcé 10 − BE 3
-    expect(effectiveChar(c, 'force')).toBe(20); // « toutes les autres » désormais touchées
+    expect(effectiveChar(c, 'force', catalogue)).toBe(20); // « toutes les autres » désormais touchées
     expect(thirstCharPenalties(c, 'capacite-de-combat')).toEqual([-10]);
   });
 
@@ -285,23 +337,21 @@ describe('dailyWaterUpkeep — Soif / privation d’eau (LDB 18 l.340)', () => {
 
 /** Régime de bord : manger l'écrit, pour le PJ (`dailyFoodUpkeep`) comme pour l'équipage (`mangerLaCale`). MDG 14 l.230-232 ; #4243 */
 describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
-  const SOUPE = 'ration-soupe-chou-fermente' as Id<'trapping'>, FRAIS = 'nourriture-courses-journee' as Id<'trapping'>;
-  const BISCUITS = 'ration-biscuits-de-mer' as Id<'trapping'>;
-  const soupe = (uid: string): ItemInstance => ({ ...itemFromTrappingById(SOUPE, idsDeTest)!, uid });
+  const soupe = (uid: string): ItemInstance => ({ ...itemFromTrappingById(SOUPE, idsDeTest, undefined, undefined, catalogue)!, uid });
 
   it('une ration ordinaire : un jour de plus sans frais ; une ration de soupe : et un jour de soupe', () => {
     const c = hero({ rations: 1 });
     c.items = [...c.items!, soupe('s1')];
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 1, joursDeSoupe: 0 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 2, joursDeSoupe: 1 });
   });
 
   it('porter de la soupe sans la manger ne compte pas : seul le vivre mangé fait le jour', () => {
     const c = hero({ rations: 1 });
     c.items = [...c.items!, soupe('s1')];
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(c.items!.map((it) => it.trappingId)).toEqual([SOUPE]);
     expect(c.regimeDeBord!.joursDeSoupe).toBe(0);
   });
@@ -310,33 +360,33 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
     const c = hero({ rations: 0 });
     c.regimeDeBord = { joursSansVivreFrais: 12, joursDeSoupe: 7 };
     feedFromMeal(c);
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
   });
 
   it('Brouet (LDB 10 l.139) : le jour couvert par la demi-ration est fait du même vivre, jamais du frais', () => {
     const c = hero({ rations: 0, brouet: true });
     c.items = [soupe('s1')];
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, makeRNG(1), undefined, catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 2, joursDeSoupe: 2 });
   });
 
   it('un jour sans manger : un jour de plus sans frais', () => {
     const c = hero({ rations: 0 });
-    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(1));
+    dailyFoodUpkeep(c, rationsDuSac(c), 30, 3, fixed(1), undefined, catalogue);
     expect(c.regimeDeBord).toEqual({ joursSansVivreFrais: 1, joursDeSoupe: 0 });
   });
 
   it('la cale comme garde-manger : prend le besoin entier et laisse le sac, ou rien quand elle est à court (MDG 14 l.238 ; #4453)', () => {
     const ogre = hero({ rations: 2, traits: [{ id: 'ogre' }] });
     const cale = { lots: lotsDeCale({ [FRAIS]: 3 }, 0) };
-    const r = dailyFoodUpkeep(ogre, rationsDeLaCale(cale, 0), 30, 3, makeRNG(1));
+    const r = dailyFoodUpkeep(ogre, rationsDeLaCale(cale, 0, catalogue), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r.ate).toBe(true);
     expect(rationCount(ogre)).toBe(2);
     expect(cale.lots.map((l) => l.rations)).toEqual([1]);
     expect(ogre.regimeDeBord).toEqual({ joursSansVivreFrais: 0, joursDeSoupe: 0 });
-    const r2 = dailyFoodUpkeep(ogre, rationsDeLaCale(cale, 0), 30, 3, makeRNG(1));
+    const r2 = dailyFoodUpkeep(ogre, rationsDeLaCale(cale, 0, catalogue), 30, 3, makeRNG(1), undefined, catalogue);
     expect(r2.ate).toBe(false);
     expect(cale.lots.map((l) => l.rations)).toEqual([1]);
     expect(rationCount(ogre)).toBe(2);
@@ -344,6 +394,26 @@ describe('régime de bord — écrit en mangeant (MDG 14 l.230-232)', () => {
 
   it('mangerLaCale rend le repas de chaque jour : le vivre qui a nourri seul toutes les bouches, absent si mêlé ou à court', () => {
     const cale = lotsDeCale({ [FRAIS]: 4, [SOUPE]: 5, [BISCUITS]: 2 }, 0);
-    expect(mangerLaCale(cale, 3, 4, 0).repas).toEqual([FRAIS, undefined, SOUPE, undefined]);
+    expect(mangerLaCale(cale, 3, 4, 0, catalogue).repas).toEqual([FRAIS, undefined, SOUPE, undefined]);
+  });
+
+  it('les mêmes lots suivent la péremption et les vivres du catalogue à bord (MDG 14 l.238, l.263)', () => {
+    const a = catalogueDeProvisions(1);
+    const b = catalogueDeProvisions(3, true);
+    const cale = lotsDeCale({ [FRAIS]: 1, [BISCUITS]: 1 }, 0);
+    const processus = catalogueDu({});
+
+    expect(vivrePerissable(BISCUITS, a)).toBe(false);
+    expect(vivrePerissable(BISCUITS, b)).toBe(true);
+    expect(vivrePerissable(BISCUITS, processus)).toBe(false);
+    expect(lotPerime(cale[0], MINUTES_PER_DAY, a)).toBe(true);
+    expect(lotPerime(cale[0], MINUTES_PER_DAY, b)).toBe(false);
+    expect(lotPerime(cale[0], 3 * MINUTES_PER_DAY, processus)).toBe(false);
+
+    expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
+    expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, b).repas).toEqual([FRAIS]);
+    expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
+    expect(mangerLaCale(cale, 1, 1, 3 * MINUTES_PER_DAY, b)).toMatchObject({ repas: [undefined], manque: 1 });
+    expect(mangerLaCale(cale, 1, 1, MINUTES_PER_DAY, a).repas).toEqual([BISCUITS]);
   });
 });
