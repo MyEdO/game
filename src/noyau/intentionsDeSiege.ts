@@ -107,7 +107,7 @@ const OUVERTURE_DES_FLUX = {
   protection: { parInvite: ['cliquerLaCase'] }, // ciblage (targetingModes.attackClickCommit)
   // Combat : ciblage (targetingModes). Infirmerie : le brouillon de l'ouverture et du patient choisi (`brouillonTenu`).
   soins: { parInvite: ['cliquerLaCase', 'fenetreChoisir'], parMonde: ['ouvrirLeMedecin'] },
-  chirurgie: { interne: 'acteDeSoin.lancerLActeDeSoin (jetLancer d’un acte d’opération) et medicFlow.appliquerLaPasse (passe suivante)' },
+  chirurgie: { interne: 'medicFlow.lancerLActeDeSoin (jetLancer d’un acte d’opération ou de sa reprise)' },
   corruption: { interne: 'exposition/seuil : combatEffects (Effect) et corruptionFlow.gainCorruption' },
   test: { parMonde: ['tenterLeTest'], interne: 'combatEffects.openSkillTest (Effet de scène, dialogue, consommable)' },
   fuiteDeVapeur: { interne: 'panne de vapeur : seaVoyageFlow.openSteamSave' },
