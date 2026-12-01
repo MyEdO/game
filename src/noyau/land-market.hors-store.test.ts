@@ -10,7 +10,7 @@ import { draineCascadeDifferee } from './cascade.testkit';
 import { imposerLesD100, lesDesA } from './battleRng.testkit';
 import { toBrass } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { datasetObject, setObjectDataset } from '../data/overrides';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
 import { marcheEnVue } from './marcheEnVue';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { carrierById, persistCarriersCargo } from './carriers';
@@ -235,7 +235,8 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
   });
 
   it('un vin Bon reste Bon après sauvegarde et changement d’unité du prix (MSRC 13 l.95, l.166)', () => {
-    const fiche = structuredClone(datasetObject('landCargo'));
+    const catalogue = get().catalogue;
+    const fiche = catalogue['land-cargo.json'];
     const id = 'vin-eau-de-vie';
     seedBattleRng(3);
     const rng = battleRng();
@@ -249,10 +250,14 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
       expect(marcheEnVue(get())?.offres.find((o) => o.id === id)?.qualite).toBeNull();
       const save = exporterLaSauvegarde(snapshotSave(get(), '2026-11-21T00:00:00.000Z'));
 
-      setObjectDataset('landCargo', { ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: 5 } });
-      const relue = lireSave(save, null);
+      const edition = composer({
+        ...bibliothequeDe(catalogue),
+        'land-cargo.json': { ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: 5 } },
+      }, { regles: catalogue.regles });
+      banc.recomposer(edition);
+      const relue = lireSave(save, null, edition);
       if (typeof relue === 'string') throw new Error(relue);
-      set(chargerLaSave(relue).etat);
+      set(chargerLaSave(relue, edition).etat);
       get().evaluerLeVin(id);
       drainCascade();
 
@@ -262,7 +267,6 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
       expect(carrierCargo()).toMatchObject([{ cargoId: id, enc: 10, basePriceGold: 0.3 }]);
     } finally {
       rng.int = tirer;
-      setObjectDataset('landCargo', fiche);
     }
   });
 

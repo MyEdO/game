@@ -2,8 +2,11 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineCascade, draineCascadeDifferee } from './cascade.testkit';
-import { ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
+import { devisDAchatDeCargaison, ouvrirLeMarche, vendreALaHalle } from './landMarketFlow';
 import { persistCarriersCargo } from './carriers';
+import { marcheEnVue } from './marcheEnVue';
+import { bibliothequeDe, composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { buildScene } from './mapSpec';
@@ -50,7 +53,7 @@ function trader(): Combatant {
 }
 
 /** Possession véhicule de convoi (diligence, chargement 80) — SOURCE unique de la cargaison du marché. */
-const convoi = (ownerId: string): Possession =>
+const convoi = (ownerId: string): Extract<Possession, { nature: 'vehicule' }> =>
   ({ uid: CARRIER_ID, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] });
 
 const profile = (extra: Partial<LandMarketProfile> = {}): LandMarketProfile => ({ taille: 4, richesse: 4, produits: ['commerce-terre', 'vin-eau-de-vie'], ...extra });
@@ -81,6 +84,47 @@ function launchAtA(): void {
 
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
 const rumourB: TradeRumour = { placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, text: 'Le vin manque à Altdorf.', heardDay: 0 };
+
+it('le devis et la projection lisent le véhicule du catalogue de la halle', () => {
+  const sansVehicule = get().catalogue;
+  const vehicleId = 'chariot-prive-de-la-halle';
+  const avecVehicule = composer({
+    ...bibliothequeDe(sansVehicule),
+    'vehicles.json': [{
+      id: vehicleId, type: 'vehicles', label: 'Chariot de la suite', chargement: 64,
+      source: { book: 'ennemi-dans-l-ombre-compagnon', page: 58 },
+    }],
+  }, { regles: sansVehicule.regles });
+  const ambiant = ouvrirLeBanc({ catalogue: sansVehicule });
+  const h = combattantDeTest();
+  set({
+    party: [h],
+    possessions: [{ ...convoi(h.id), vehicleId, cargo: [lot] }],
+    landMarket: {
+      placeId: lieuDeTest('halle-privee'),
+      label: 'Halle',
+      market: profile(),
+      offers: [{ cargoId: lot.cargoId, label: 'Vin de la suite', enc: 20, basePrice: 1, wine: true }],
+    },
+  });
+
+  const lire = (cat: Catalogue) => {
+    banc.recomposer(cat);
+    const s = get();
+    expect(s.catalogue).toBe(cat);
+    expect(ambiant.getState().catalogue).toBe(sansVehicule);
+    const devis = devisDAchatDeCargaison(s, CARRIER_ID, lot.cargoId, 20, cat);
+    const porteur = marcheEnVue(s, cat)?.cargaison.find((p) => p.id === CARRIER_ID);
+    return {
+      capaciteDuDevis: devis.porteur?.capacity ?? null,
+      nomEnVue: porteur?.nom ?? null,
+      libreEnVue: porteur?.libre ?? null,
+    };
+  };
+  const visible = { capaciteDuDevis: 64, nomEnVue: 'Chariot de la suite', libreEnVue: 24 };
+  const absent = { capaciteDuDevis: null, nomEnVue: null, libreEnVue: null };
+  expect([lire(avecVehicule), lire(sansVehicule), lire(avecVehicule)]).toEqual([visible, absent, visible]);
+});
 
 /** Vend le lot 0 à Altdorf (place B) avec le board donné et renvoie le gain en brass : l'argent du groupe après la vente,
  *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.419). */
