@@ -94,6 +94,7 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -840,8 +841,8 @@ const segmentsDe = (chemin: string): Segment[] => chemin.replace(/<[^>]*>|\{\d*\
 /** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence. */
 const CARTE_DES_PORTEURS: WorldMap = {
   ...emptyWorldMap('monde'),
-  places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
-  routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied', 'diligence'] }],
+  places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
+  routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied', 'diligence'] }],
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -986,7 +987,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 describe('l’accès d’un porteur à son document du projet (#3606)', () => {
   const MURS = [{ x: 1, y: 2, side: 'N' as const }, { x: 3, y: 0, side: 'E' as const, z: 1 }];
   const SCENE: Scene = { ...emptyScene('salle', 4, 4), walls: MURS };
-  const CARTE: WorldMap = { ...emptyWorldMap('carte'), routes: [{ id: 'route', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }] };
+  const CARTE: WorldMap = { ...emptyWorldMap('carte'), routes: [{ id: 'route', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }] };
   const projet = (worldMap?: WorldMap) => ({ scenes: [SCENE], narratif: NARRATIF_VIDE, ...(worldMap ? { worldMap } : {}) }) as ProjetDEdition;
   type Route = WorldMap['routes'][number];
   type Mur = NonNullable<Scene['walls']>[number];
@@ -1024,8 +1025,8 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   const POI = { id: 'temple', label: 'Temple', pos: { x: 1, y: 1 }, sceneId: { id: 'salle' } };
   const CARTE: WorldMap = {
     ...emptyWorldMap('monde'),
-    places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
-    routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }],
+    places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }],
   };
   const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as ProjetDEdition;
   const cadre: CadreDuPorteur = { ...CADRE_VIDE, scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
@@ -1044,7 +1045,7 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecCale = champsDuLieu({ ...lieuDeLaCarte, amarrage: 'cale-seche' });
     expect(avecCale.filter((cle) => !champsDeBase.includes(cle))).toEqual(['constructeurDeBateaux', 'materiauxCaleSeche']);
-    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: 'auberge', kind: { id: 'auberge' } }], poi: [POI, { id: 'forge', pos: { x: 2, y: 2 }, service: { id: 'auberge' } }] };
+    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }], poi: [POI, { id: 'forge', pos: { x: 2, y: 2 }, service: { id: 'auberge' } }] };
     const offert = (c: Segment[], v: unknown) => avecLaValeurDuPorteur('lieu', lieu, c, v, cadre).ok;
     expect([offert(['poi', 0, 'label'], 'Chapelle'), offert(['poi', 1, 'label'], 'Forge'), offert(['poi', 0, 'pos'], { x: 2, y: 2 }), offert(['poi', 0, 'id'], 'x'), offert(['poi', 0, 'sceneId'], { id: 'salle' }), offert(['poi'], [])]).toEqual([true, false, false, false, false, false]);
     expect([offert(['services', 0, 'label'], 'Le Cerf'), offert(['services', 0, 'rest'], {}), offert(['services', 0, 'id'], 'x'), offert(['services', 0, 'kind'], { id: 'temple' }), offert(['services'], [])]).toEqual([true, true, false, false, false]);
@@ -1064,9 +1065,9 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {
-    const sensUnique = { ...CARTE.routes[0], from: { id: 'y' }, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: 'y' } } } };
+    const sensUnique = { ...CARTE.routes[0], from: { id: lieuDeTest('y') }, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('y') } } } };
     expect(choixDuChamp('route', sensUnique, ['billets', 'diligence', 'depuis'], cadre)?.map((c) => [c.valeur, c.libelle])).toEqual([[{ id: 'y' }, 'Y']]);
-    const horsCarte = { ...sensUnique, from: { id: 'w' } };
+    const horsCarte = { ...sensUnique, from: { id: lieuDeTest('w') } };
     expect(choixDuChamp('route', horsCarte, ['billets', 'diligence', 'depuis'], cadre), 'un départ que la carte n’a pas ne s’offre pas').toEqual([]);
   });
 

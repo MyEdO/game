@@ -19,8 +19,9 @@ import {
 import {
   BORNES_DE_CARTE, ajouterLieu, basculerMode, ciblerPoi, etablissementAjoute, etablissementRetire, lierLieux, majCarte, majLieu, majRoute, offreAjoutee, offresAuChoix, offresChangees, offresDeLaScene, offresDeLEtablissement, offreRetiree, supprimerLieu, supprimerRoute, typesDEtablissement,
 } from './worldMapEdit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const lieu = (id: string, x: number, y = 50): MapPlace => ({ id, label: id, pos: { x, y }, scene: { id: 's' } });
+const lieu = (id: string, x: number, y = 50): MapPlace => ({ id: lieuDeTest(id), label: id, pos: { x, y }, scene: { id: 's' } });
 const route = (id: string, a: string, b: string, plus: Partial<MapRoute> = {}): MapRoute => ({ id, a: { id: a }, b: { id: b }, km: 5, modes: ['pied'], ...plus }) as MapRoute;
 const carte = (places: MapPlace[] = [], routes: MapRoute[] = []): WorldMap => ({ id: 'm', label: 'Carte', places, routes });
 
@@ -74,16 +75,16 @@ describe('lierLieux', () => {
   });
 
   it('une paire reliée dans un seul sens reçoit la route de l’autre sens', () => {
-    const m = carte(deux.places, [route('aller', 'a', 'b', { from: { id: 'a' } })]);
+    const m = carte(deux.places, [route('aller', 'a', 'b', { from: { id: lieuDeTest('a') } })]);
     const r = lierLieux(m, 'retour', 'a', 'b').routes.find((x) => x.id === 'retour');
     expect(r?.from).toEqual({ id: 'b' });
     const apres = lierLieux(m, 'retour', 'a', 'b');
-    expect(routesFrom(apres, 'a').map((x) => x.id)).toEqual(['aller']);
-    expect(routesFrom(apres, 'b').map((x) => x.id)).toEqual(['retour']);
+    expect(routesFrom(apres, lieuDeTest('a')).map((x) => x.id)).toEqual(['aller']);
+    expect(routesFrom(apres, lieuDeTest('b')).map((x) => x.id)).toEqual(['retour']);
   });
 
   it('refuse une paire reliée dans ses deux sens par deux routes à sens unique', () => {
-    const m = carte(deux.places, [route('aller', 'a', 'b', { from: { id: 'a' } }), route('retour', 'b', 'a', { from: { id: 'b' } })]);
+    const m = carte(deux.places, [route('aller', 'a', 'b', { from: { id: lieuDeTest('a') } }), route('retour', 'b', 'a', { from: { id: lieuDeTest('b') } })]);
     expect(lierLieux(m, 'r3', 'a', 'b')).toBe(m);
   });
 
@@ -105,9 +106,9 @@ describe('suppressions', () => {
 
   it('supprimer une route coupe la suite des billets qui la couvrent', () => {
     const m = carte([lieu('a', 10), lieu('b', 50), lieu('c', 90), lieu('d', 70, 20)], [
-      route('ab', 'a', 'b', { from: { id: 'a' }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc', 'cd'] } } }),
+      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc', 'cd'] } } }),
       route('bc', 'b', 'c', { modes: ['diligence'] }),
-      route('cd', 'c', 'd', { modes: ['diligence'], billets: { diligence: { prix: {}, depuis: { id: 'c' }, suite: ['bc'] } } }),
+      route('cd', 'c', 'd', { modes: ['diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('c') }, suite: ['bc'] } } }),
     ]);
     const apres = supprimerRoute(m, 'cd');
     expect(apres.routes.map((r) => r.id)).toEqual(['ab', 'bc']);
@@ -119,10 +120,10 @@ describe('suppressions', () => {
 
   it('supprimer un lieu coupe aussi la suite des billets qui couvraient ses routes', () => {
     const m = carte([lieu('a', 10), lieu('b', 50), lieu('c', 90)], [
-      route('ab', 'a', 'b', { from: { id: 'a' }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc'] } } }),
+      route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {}, suite: ['bc'] } } }),
       route('bc', 'b', 'c', { modes: ['diligence'] }),
     ]);
-    expect(supprimerLieu(m, 'c').routes).toEqual([route('ab', 'a', 'b', { from: { id: 'a' }, modes: ['diligence'], billets: { diligence: { prix: {} } } })]);
+    expect(supprimerLieu(m, 'c').routes).toEqual([route('ab', 'a', 'b', { from: { id: lieuDeTest('a') }, modes: ['diligence'], billets: { diligence: { prix: {} } } })]);
   });
 });
 
@@ -195,8 +196,8 @@ describe('offres d’auberge d’un établissement (#4277)', () => {
     { id: 'repas', prix: { brass: 3 }, risque: { maladie: { id: 'courante-galopante' }, pourcent: 5 }, source: ACE },
   ];
   const avec = (...services: PlaceService[]): MapPlace => ({ ...lieu('a', 10), services });
-  const auberge: PlaceService = { id: 'auberge', kind: { id: 'auberge' } };
-  const asile: PlaceService = { id: 'asile', kind: { id: 'auberge' }, rest: { quality: 'pietre', offres: ASILE } };
+  const auberge: PlaceService = { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } };
+  const asile: PlaceService = { id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'pietre', offres: ASILE } };
   const offresDe = (patch: ReturnType<typeof offreAjoutee>, id: string) => patch?.services?.find((sv) => sv.id === id)?.rest?.offres?.map((o) => o.id);
 
   it('retirer le repas d’une auberge qui vend les offres du livre lui laisse les trois autres, à leur source', () => {
@@ -218,7 +219,7 @@ describe('offres d’auberge d’un établissement (#4277)', () => {
   });
 
   it('une offre déjà vendue ne s’ajoute pas, une offre non vendue ne se retire pas, un établissement absent ou qui n’héberge pas ne vend rien', () => {
-    const forge: PlaceService = { id: 'forge', kind: { id: 'forgeron' } };
+    const forge: PlaceService = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' } };
     expect([
       offreAjoutee(avec(auberge), 'auberge', 'repas'),
       offreRetiree(avec(asile), 'asile', 'grande'),

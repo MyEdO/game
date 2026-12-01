@@ -5,6 +5,7 @@
  * l'attend cette nuit ; enfin la note de la halte et la bourse qui la paie. Lecteur PUR, lu par la projection des hôtes
  * (`hote/projection.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
@@ -49,7 +50,7 @@ interface DormeurEnVue {
  *  toit, ses nuits et sa qualité ; le temps qu'il fait (sa sévérité, le Plein air qui en dispense, la tente qui en
  *  abrite) ; ses dormeurs ; sa note (`null` : gratuite), la bourse du groupe et si elle la couvre. */
 export interface ReposEnVue {
-  lieu: { nom: PlayerText } | { route: { de: string; vers: string; deNom: PlayerText; versNom: PlayerText } };
+  lieu: { nom: PlayerText } | { route: { de: IdDeLieu; vers: IdDeLieu; deNom: PlayerText; versNom: PlayerText } };
   toit: ToitDeLaNuit;
   nuits: number;
   qualite: QualiteDeRepos;
@@ -76,7 +77,7 @@ export function reposEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): ReposEnVue | 
   const expositions = exposureTestCount(severite, abrite);
   const cat = catalogueDu(s);
   const cout = restCost(p, s.party, cat);
-  const nom = (id: string) => nomDuLieu(s.worldMap, id);
+  const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);
   return {
     lieu: 'nom' in p.lieu ? { nom: p.lieu.nom } : { route: { ...p.lieu.route, deNom: nom(p.lieu.route.de), versNom: nom(p.lieu.route.vers) } },
     toit: toitDeLaNuit(p, s.party),

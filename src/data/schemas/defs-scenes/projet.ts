@@ -12,7 +12,8 @@
  * OUVRE la portée des scènes (`ouvrirPortees`, `SCENES_DU_PROJET`) : une scène visée est un `ref(portee)`,
  * jugé contre les `scenes` du MÊME projet, hors de l'index des ids ; et celle des objets de la campagne
  * (`OBJETS_DU_PROJET`) : les références de cette portée absentes du catalogue sont jugées
- * contre `narratif.objets`.
+ * contre `narratif.objets` ; et celle des lieux de la carte (`LIEUX_DU_PROJET`) : le lieu d'un Effet `openPort` est jugé
+ * contre les `worldMap.places` du MÊME projet (#5473).
  *
  * L'ENVELOPPE est PLATE (#1467 L1b) : les champs d'identité vivent à la RACINE, sans poche `meta`.
  * L'identité n'est plus facultative (arbitrage utilisateur 2026-08-31, AskUser verbatim : « Un projet
@@ -29,6 +30,7 @@ import { OBJETS_DU_PROJET } from '../grammaire/valeurs';
 import { listeCle, marquerCollection, marqueDeRecord, ouvrirPortees } from '../grammaire/collection-cle';
 import { slugId } from '../slug';
 import { SCENES_DU_PROJET } from './communs';
+import { LIEUX_DU_PROJET } from '../grammaire/route';
 import { sceneSchema } from './scene';
 import { worldMapSchema } from './worldmap';
 import { narratifSchema, type NarratifBlock } from './narratif';
@@ -145,7 +147,7 @@ export const projetDoc = document(
           else if (premiere !== scene.id) ctx.addIssue({ code: 'custom', path: ['scenes', i, 'entities', j], message: `« ${ent.id} » dupliqué : « id » identifie le personnage dans toute la campagne, la scène « ${premiere} » le porte déjà.` });
         }));
         refuserLesAffiliationsDoubles(doc, ctx);
-      }), [SCENES_DU_PROJET, OBJETS_DU_PROJET]),
+      }), [SCENES_DU_PROJET, OBJETS_DU_PROJET, LIEUX_DU_PROJET]),
   },
 );
 

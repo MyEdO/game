@@ -110,6 +110,8 @@ import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicCost, type MedicNpc 
 import { contagionsDues, crochetDeZone, ouvrirLeNombreDAttaquesSubies, ouvrirLesContagions, refusDuLancer } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
+import { LIEU_NEUF } from '../data/schemas/grammaire/lieu';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { exposesALaPsychologie, openScriptedPsych } from './encounterPsychFlow';
 import { refusDOuvrirLaTaverne, tavernNpcOffers } from './tavernFlow';
 import { motifDuReposClos, ouvrirLeRepos, placesOfKind, sceneLieu } from './restFlow';
@@ -1846,7 +1848,7 @@ function meneurDuTestEtendu(s: Jeu, e: Extract<Effect, { type: 'extendedTest' }>
 const enfonceursDeLaPorte = (s: Pick<Jeu, 'party'>): string[] => s.party.filter((h) => !h.dead).map((h) => h.id);
 
 /** Le lieu de la carte où l'effet `openPort` ouvre le port. */
-const lieuDuPort = (s: Pick<Jeu, 'worldMap'>, placeId: string) => (s.worldMap ? placeById(s.worldMap, placeId) : undefined);
+const lieuDuPort = (s: Pick<Jeu, 'worldMap'>, lieu: IdDeLieu) => (s.worldMap ? placeById(s.worldMap, lieu) : undefined);
 
 /** L'atterrissage de la chute `e` refusé : un `to` où le groupe ne se pose pas. PUR. */
 const refusDeLaChute = (s: Pick<Jeu, 'scene'>, e: Extract<Effect, { type: 'fall' }>): string | null =>
@@ -2763,15 +2765,14 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
   openPort: {
     group: 'Navigation', label: libelleEffet('openPort'), icon: 'voyage/ancre',
-    make: () => ({ type: 'openPort', placeId: '' }),
-    refusDOuverture: (e, s) => (lieuDuPort(s, e.placeId) ? null : t('eff.portInconnu', { lieu: e.placeId })),
+    make: () => ({ type: 'openPort', lieu: { id: LIEU_NEUF } }),
+    refusDOuverture: (e, s) => (lieuDuPort(s, e.lieu.id) ? null : t('eff.portInconnu', { lieu: e.lieu.id })),
     apply: (e, env) => {
       // SOURCE UNIQUE avec l'accostage en mer (`finishSeaDay`) : `openPortAt` (noyau/seaVoyageFlow).
-      const place = lieuDuPort(env.get(), e.placeId);
+      const place = lieuDuPort(env.get(), e.lieu.id);
       if (!place) return;
       openPortAt(env.get, env.set, place);
     },
-    refs: (e) => (e.placeId ? [] : [{ level: 'error', message: 'Effet → Ouvrir un port : lieu manquant' }]),
   },
   openTavernGames: {
     group: 'Combat & social', label: libelleEffet('openTavernGames'), icon: 'navigation/des',

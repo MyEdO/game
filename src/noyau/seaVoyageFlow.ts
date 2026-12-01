@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
@@ -1393,7 +1394,7 @@ function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['ven
 /** Construit le TravelPlan d'une TRAVERSÉE (route `sea`) sur le navire de campagne — `null` si aucun
  *  navire ; une coque à 0 Blessure navigue (MDG 13 l.656, l.674). La coque de trajet repart des Blessures PERSISTÉES (#30). */
 export function buildSeaPlan(
-  get: Get, routeId: string, fromPlaceId: string, toPlaceId: string,
+  get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: { km: number; seaHeading?: WindDirection },
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
@@ -1465,7 +1466,7 @@ const TEST_DU_VOYAGE_RAPIDE = 'rude-epreuve';
  *  Rude épreuve (modale existante). Sans équipage apte : palier au DR 0, résolution immédiate. `false`
  *  = aucun navire en état (l'appelant journalise). */
 export function startFastVoyage(
-  get: Get, set: Set, routeId: string, fromPlaceId: string, toPlaceId: string,
+  get: Get, set: Set, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: { km: number; seaHeading?: WindDirection }, opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
@@ -3183,7 +3184,7 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
 
 /** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde rejoignent
  *  l'équipage pour une paie normale, la perte au déchargement est levée. MDG 15 l.129, l.213-218, l.250 */
-function accosterLeNavire(get: Get, set: Set, placeId: string): EntreeDuJournal[] {
+function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) return [];
   const recueillis = vessel.recueillisSansSolde ?? [];

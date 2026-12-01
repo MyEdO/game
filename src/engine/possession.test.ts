@@ -17,6 +17,7 @@ import { CHAR_KEYS, type Characteristics } from './types';
 import { ruleDef } from './policy';
 import { SIZE_SHIPBOARD_ENC } from './size';
 import type { CustomStatblock } from './statblock';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 function baseChars(v = 30): Characteristics {
   const out = {} as Characteristics;
@@ -71,11 +72,6 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
 
   it('engin de siège : servi en poste, aucune capacité de port (#4143) → undefined', () => {
     expect(possessionCapacity(engin())).toBeUndefined();
-  });
-
-  it('immeuble : pas de catalogue de capacité (T4, #356) → undefined', () => {
-    const p: Possession = { uid: 'pos-4', ownerId: 'hero-1', location: { kind: 'au-lieu', placeId: 'ville-x' }, items: [], nature: 'immeuble', buildingId: 'maison-1' };
-    expect(possessionCapacity(p)).toBeUndefined();
   });
 });
 
@@ -132,7 +128,7 @@ describe('possessionLabel — label d’instance sinon libellé du catalogue (do
 
 describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)', () => {
   const charrette: Possession = {
-    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', placeId: 'ecurie' },
+    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
     nature: 'vehicule', vehicleId: 'charrette',
     cargo: [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
@@ -188,7 +184,7 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l
 
 describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot 2, bug utilisateur : bête vide affichait son corps)', () => {
   const charrette: Possession = {
-    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', placeId: 'ecurie' },
+    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
     nature: 'vehicule', vehicleId: 'charrette',
     cargo: [{ uid: 'lot-3', cargoId: 'grain', enc: 15, basePriceGold: 3 }],

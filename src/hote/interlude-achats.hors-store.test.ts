@@ -16,11 +16,12 @@ import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { SANS_ROSTER } from './roster';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const LIEU = 'bourg';
-const FORGE = { id: 'forge', kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
+const LIEU = lieuDeTest('bourg');
+const FORGE = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
 const FORGE_FERMEE = {
-  id: 'forge-fermee', kind: { id: 'forgeron' }, label: 'Forge de la Guilde',
+  id: etablissementDeTest('forge-fermee'), kind: { id: 'forgeron' }, label: 'Forge de la Guilde',
   when: { kind: 'flag', expr: 'invitation-de-la-guilde' }, refus: { texte: 'Réservée aux membres de la guilde.' },
 } satisfies PlaceService;
 
@@ -74,7 +75,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       jouer(partie, bouton(zones['fenetre.corps'], FORGE.label));
       const magasin = partie.etat().merchant!;
       expect(rendre(partie).fenetre?.disposition).toBe('marchand');
-      expect(magasin.entityId).toBe(placeServiceMerchantId(LIEU, FORGE.id));
+      expect(magasin.entityId).toBe(placeServiceMerchantId({ lieu: LIEU, etablissement: FORGE.id }));
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
 

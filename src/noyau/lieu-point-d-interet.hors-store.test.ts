@@ -15,6 +15,7 @@ import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 function scene(id: string): Scene {
   const s = emptyScene('scene-test', 6, 6);
@@ -27,7 +28,7 @@ function scene(id: string): Scene {
 const worldMap: WorldMap = {
   id: 'poi-carte', label: 'Carte', routes: [],
   places: [{
-    id: 'bourg', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'poi-place' },
+    id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'poi-place' },
     poi: [
       { id: 'poi-cave', label: 'La cave', pos: { x: 10, y: 10 }, sceneId: { id: 'poi-cave' } },
       { id: 'poi-perdu', label: 'Le puits', pos: { x: 20, y: 20 }, sceneId: { id: 'nulle-part' } },

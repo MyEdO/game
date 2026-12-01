@@ -1,4 +1,5 @@
 import type { DocumentRemis } from './campagne';
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -396,10 +397,10 @@ export interface CampaignVessel {
   recueillisSansSolde?: import('../engine/crewMorale').CrewHire[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
-  escale?: string;
+  escale?: IdDeLieu;
   /** Colis à livrer (op `commission`) : le lieu de destination (`placeId`), le montant reçu à l'accostage dans ce
    *  lieu (sous de cuivre) et la source ; chaque commission tombe à sa livraison. MDG 15 l.261 */
-  commissions?: { label: string; placeId: string; brass: number }[];
+  commissions?: { label: string; placeId: IdDeLieu; brass: number }[];
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
    *  MDG 15 l.255 */
@@ -868,7 +869,7 @@ export interface EtatDeJeu {
   worldMapOpen: boolean;
   /** Le lieu de la carte où se tient le groupe (id de `worldMap.places`), posé à l'arrivée et au chargement du
    *  projet, `null` en route ou hors carte. Ses scènes, celle du lieu et celles où l'on y entre, ne le changent pas. */
-  lieu: string | null;
+  lieu: IdDeLieu | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
   /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
@@ -903,7 +904,7 @@ export interface EtatDeJeu {
    *  semaine par l'entretien quotidien via `tickCampaignVesselWeek`). `null` hors campagne navale. */
   vessel: CampaignVessel | null;
   /** Registre UNIQUE des Possessions (#615, SOCLE POSSESSIONS §6) — bêtes/serviteurs/véhicules/navires/
-   *  immeubles, hors héros de `party`. Aucun mirroir par kind ; `possessionsFlow.ts` en est la plomberie. */
+   *  engins, hors héros de `party`. Aucun mirroir par kind ; `possessionsFlow.ts` en est la plomberie. */
   possessions: Possession[];
   /** Les objets posés au sol (#3741), par l'id du décor de la scène qui les montre (`poserLObjet`) : l'objet posé puis le
    *  contenu de son contenant, uids et état intacts. Le funnel de retrait des entités (`removeEntities`) retire l'entrée

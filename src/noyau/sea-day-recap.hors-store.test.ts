@@ -13,15 +13,16 @@ import { emptyScene } from './monde/scene';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const carte: WorldMap = {
   id: 'carte-test', label: 'Traversée',
   places: [
-    { id: 'A', label: 'Port A', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Port B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
+    { id: lieuDeTest('A'), label: 'Port A', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+    { id: lieuDeTest('B'), label: 'Port B', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
   routes: [{
-    id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est',
+    id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est',
     ambush: { scene: { id: 'abordage' }, encounter: 'ecumeurs', at: 0.5 },
   }],
 };
@@ -63,7 +64,7 @@ it.each([
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);
-  const plan = buildSeaPlan(get, 'r1', 'A', 'B', carte.routes[0], { cadence: 'commande' })!;
+  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), carte.routes[0], { cadence: 'commande' })!;
   const compteur = 5;
   set({ travelPlan: { ...plan, kmDone: 270 } });
 
@@ -171,7 +172,7 @@ it('#4574 — au recap du jour de mer, la contraction du mal de mer garde le ton
     gameTime: 8 * 60, lastUpkeepDay: 0,
   });
   seedBattleRng(7);
-  set({ travelPlan: buildSeaPlan(get, 'r1', 'A', 'B', traversee.routes[0], { cadence: 'commande' })! });
+  set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), traversee.routes[0], { cadence: 'commande' })! });
   const rng = battleRng();
   const tirer = rng.int;
   vi.spyOn(rng, 'int').mockImplementation((min, max) => (min === 1 && max === 100 ? 96 : tirer(min, max)));

@@ -27,6 +27,7 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { creerFabriqueDIds } from './idsDuMonde';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Harnais MINIMAL (get/set) — même patron que `bourseFlow.test.ts`/`partyFlow.test.ts`. */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
@@ -141,7 +142,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid = ajouterLaPossession(get, set, mule('h1'));
     remiserLaPossession(get, set, uid);
-    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'au-lieu', placeId: 'lieu-1' });
+    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('lieu-1') } });
     recupererLaPossession(get, set, uid);
     expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-le-groupe' });
   });
@@ -210,7 +211,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
   it('possessionsByLocation filtre par localisation et exclut les détruites', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid1 = ajouterLaPossession(get, set, mule('h1'));
-    ajouterLaPossession(get, set, { ...mule('h1'), location: { kind: 'au-lieu', placeId: 'l1' } });
+    ajouterLaPossession(get, set, { ...mule('h1'), location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('l1') } } });
     cederLaPossession(get, set, uid1);
     expect(possessionsByLocation(get, 'avec-le-groupe')).toHaveLength(0); // uid1 détruite, exclue
     expect(possessionsByLocation(get, 'au-lieu')).toHaveLength(1);

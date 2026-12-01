@@ -20,6 +20,7 @@ import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -135,7 +136,7 @@ describe('#4813 — chaque verbe de la classe `monde`, par régime de la table',
 });
 
 describe('#4813 — les gestes de fenêtre déclarés au monde', () => {
-  const MARCHE = { landMarket: { placeId: 'A', label: 'Halle', market: { taille: 4, richesse: 4, produits: [] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] } };
+  const MARCHE = { landMarket: { placeId: lieuDeTest('A'), label: 'Halle', market: { taille: 4, richesse: 4, produits: [] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] } };
   const CHOIX = ['marcheDeTerre', 'offre', 'metal'];
 
   it('le choix d’un marché ouvert : refusé à l’hôte quand un siège MJ existe, admis au siège MJ', () => {

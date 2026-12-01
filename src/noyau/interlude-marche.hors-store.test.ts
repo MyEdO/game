@@ -32,9 +32,10 @@ import { creerPartie, type EntreesDeLaPartie, type Partie } from './partie';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { tableDIntermede } from './verdictsDInterlude';
 import type { PlaceService } from './worldMap';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
-const LIEU = 'bourg';
-const FORGE = { id: 'forge', kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
+const LIEU = lieuDeTest('bourg');
+const FORGE = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
 const TITULAIRE = 'titulaire-du-rabais';
 const PAYEUR = 'payeur-du-panier';
 
@@ -160,9 +161,9 @@ describe('conditions du marché pour la prochaine aventure', () => {
   const EXOTIQUE = 'miroir-a-main';
   const PREMIER = 'marchand-du-bourg';
   const SECOND = 'autre-marchand-du-bourg';
-  const AUTRE_BOURG = 'autre-bourg';
-  const HORS_REGION = 'hors-region';
-  const ICI_INCONNU = 'lieu-sans-region';
+  const AUTRE_BOURG = lieuDeTest('autre-bourg');
+  const HORS_REGION = lieuDeTest('hors-region');
+  const ICI_INCONNU = lieuDeTest('lieu-sans-region');
   const ANNEXE = 'annexe';
 
   const commerceDe = (id: string) => `commerce-${id}`;
@@ -192,7 +193,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       ...autresLieux.map((id) => ({ ...bourg, id, scene: { id } })),
     ] };
     return creerPartie({
-      ...etat, party, scene, lieu, lieuOuvert: lieu !== null, worldMap,
+      ...etat, party, scene, lieu: lieu === null ? null : lieuDeTest(lieu), lieuOuvert: lieu !== null, worldMap,
       campaignDoc: {
         scenes: [scene, ...[...autresLieux, ANNEXE].map((id) => ({
           ...emptyScene(id, 2, 2), ambientLight: 'jour' as const,

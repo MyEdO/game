@@ -44,6 +44,7 @@ import {
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
+import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
@@ -277,9 +278,9 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
- *  directe. `placeId` = id d'un `MapPlace` de `state.worldMap`. */
+ *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). */
 /** MDG 15 l.127-129 */
-export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), placeId: z.string() }), { type: { label: "type"  }, placeId: { label: "lieu" , texte: { regime: "technique"} } });
+export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
 /** LDB 75 l.19 */
 /** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */

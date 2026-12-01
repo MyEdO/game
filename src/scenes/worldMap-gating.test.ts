@@ -10,6 +10,7 @@ import { emptyNarratif } from '../noyau/monde/campaignNarratif';
 import { emptyScene } from '../noyau/monde/scene';
 import type { ConditionCtx } from '../engine/flowCore';
 import paquetDeTest from './fixtures/paquet-de-test.json';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ctx = (flags: Record<string, boolean> = {}): ConditionCtx => ({ flags, gameTime: 0 });
 
@@ -32,13 +33,13 @@ const carteBarge: WorldMap = {
   id: 'fixture-barge',
   label: 'Fixture — le cap donné au quai',
   places: [
-    { id: 'quai', label: 'Le Quai', pos: { x: 10, y: 10 }, scene: { id: 's-quai' } },
-    { id: 'ilot', label: 'L’Îlot', pos: { x: 40, y: 20 }, scene: { id: 's-ilot' }, when: { kind: 'flag', expr: CAP_SEL } },
+    { id: lieuDeTest('quai'), label: 'Le Quai', pos: { x: 10, y: 10 }, scene: { id: 's-quai' } },
+    { id: lieuDeTest('ilot'), label: 'L’Îlot', pos: { x: 40, y: 20 }, scene: { id: 's-ilot' }, when: { kind: 'flag', expr: CAP_SEL } },
   ],
   routes: [{
     id: 'route-quai-ilot',
-    a: { id: 'quai' },
-    b: { id: 'ilot' },
+    a: { id: lieuDeTest('quai') },
+    b: { id: lieuDeTest('ilot') },
     km: 30,
     modes: ['mer'],
     when: { kind: 'flag', expr: CAP_SEL },
@@ -67,23 +68,23 @@ describe('cartes RÉELLES sans `when` — l’offre est identique avec et sans c
 describe('les DEUX axes sur un MÊME flag — le cap donné au quai révèle l’îlot ET sa traversée', () => {
   it('sans le cap : un seul lieu offert, aucune route ; avec : les deux lieux et la traversée', () => {
     expect(visiblePlaces(carteBarge, ctx()).map((p) => p.id)).toEqual(['quai']);
-    expect(routesFrom(carteBarge, 'quai', ctx())).toEqual([]);
+    expect(routesFrom(carteBarge, lieuDeTest('quai'), ctx())).toEqual([]);
 
     const cap = ctx({ [CAP_SEL]: true });
     expect(visiblePlaces(carteBarge, cap).map((p) => p.id)).toEqual(['quai', 'ilot']);
-    expect(routesFrom(carteBarge, 'quai', cap).map((r) => r.id)).toEqual(['route-quai-ilot']);
+    expect(routesFrom(carteBarge, lieuDeTest('quai'), cap).map((r) => r.id)).toEqual(['route-quai-ilot']);
   });
 
   it('la traversée fermée reste CONSULTABLE, avec sa raison joueur (`routesEtat` + `refus`)', () => {
-    const etat = routesEtat(carteBarge, 'quai', ctx());
+    const etat = routesEtat(carteBarge, lieuDeTest('quai'), ctx());
     expect(etat.map((e) => [e.route.id, e.ouverte])).toEqual([['route-quai-ilot', false]]);
     expect(etat[0].route.refus).toBeTruthy();
   });
 
   it('`routesCliquables` : une route vers un lieu non révélé n’est ni tracée ni cliquable, même offerte fermée', () => {
-    expect(routesEtat(carteBarge, 'quai', ctx())).toHaveLength(1);
-    expect(routesCliquables(carteBarge, 'quai', ctx())).toEqual([]);
-    expect(routesCliquables(carteBarge, 'quai', ctx({ [CAP_SEL]: true })).map((e) => [e.route.id, e.ouverte])).toEqual([['route-quai-ilot', true]]);
+    expect(routesEtat(carteBarge, lieuDeTest('quai'), ctx())).toHaveLength(1);
+    expect(routesCliquables(carteBarge, lieuDeTest('quai'), ctx())).toEqual([]);
+    expect(routesCliquables(carteBarge, lieuDeTest('quai'), ctx({ [CAP_SEL]: true })).map((e) => [e.route.id, e.ouverte])).toEqual([['route-quai-ilot', true]]);
   });
 });
 
@@ -91,10 +92,10 @@ const carteGatee: WorldMap = {
   id: 'ch1',
   label: 'Chapitre 1',
   places: [
-    { id: 'auberge', label: 'La Diligence', pos: { x: 10, y: 30 }, scene: { id: 's-auberge' } },
-    { id: 'altdorf', label: 'Altdorf', pos: { x: 60, y: 30 }, scene: { id: 's-altdorf' } },
+    { id: lieuDeTest('auberge'), label: 'La Diligence', pos: { x: 10, y: 30 }, scene: { id: 's-auberge' } },
+    { id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 60, y: 30 }, scene: { id: 's-altdorf' } },
     {
-      id: 'bogenhafen',
+      id: lieuDeTest('bogenhafen'),
       label: 'Bögenhafen',
       pos: { x: 20, y: 70 },
       scene: { id: 's-bogenhafen' },
@@ -102,12 +103,12 @@ const carteGatee: WorldMap = {
     },
   ],
   routes: [
-    { id: 'auberge-altdorf', a: { id: 'auberge' }, b: { id: 'altdorf' }, km: 100, modes: ['pied'] },
+    { id: 'auberge-altdorf', a: { id: lieuDeTest('auberge') }, b: { id: lieuDeTest('altdorf') }, km: 100, modes: ['pied'] },
     {
       id: 'altdorf-auberge-retour',
-      a: { id: 'altdorf' },
-      b: { id: 'auberge' },
-      from: { id: 'altdorf' },
+      a: { id: lieuDeTest('altdorf') },
+      b: { id: lieuDeTest('auberge') },
+      from: { id: lieuDeTest('altdorf') },
       km: 100,
       modes: ['pied'],
       when: { kind: 'not', of: { kind: 'flag', expr: 'edo-ch1-clos' } },
@@ -128,7 +129,7 @@ describe('axe NŒUD — `MapPlace.when` retire le lieu tant que le récit ne l�
 
   it('sans ctx → carte intégralement ouverte (contrat de non-régression)', () => {
     expect(visiblePlaces(carteGatee)).toEqual(carteGatee.places);
-    expect(routesFrom(carteGatee, 'altdorf').map((r) => r.id)).toEqual([
+    expect(routesFrom(carteGatee, lieuDeTest('altdorf')).map((r) => r.id)).toEqual([
       'auberge-altdorf',
       'altdorf-auberge-retour',
     ]);
@@ -138,52 +139,52 @@ describe('axe NŒUD — `MapPlace.when` retire le lieu tant que le récit ne l�
 describe('axe ARÊTE — `MapRoute.when` ferme le trajet SANS effacer le lieu', () => {
   it('chapitre clos → la route de retour disparaît, l’auberge reste visible', () => {
     const clos = ctx({ 'edo-ch1-clos': true });
-    expect(routesFrom(carteGatee, 'altdorf', clos).map((r) => r.id)).toEqual(['auberge-altdorf']);
+    expect(routesFrom(carteGatee, lieuDeTest('altdorf'), clos).map((r) => r.id)).toEqual(['auberge-altdorf']);
     expect(visiblePlaces(carteGatee, clos).map((p) => p.id)).toContain('auberge');
   });
 
   it('chapitre ouvert → la route de retour est offerte depuis Altdorf seulement (`from` conservé)', () => {
     const ouvert = ctx();
-    expect(routesFrom(carteGatee, 'altdorf', ouvert).map((r) => r.id)).toEqual([
+    expect(routesFrom(carteGatee, lieuDeTest('altdorf'), ouvert).map((r) => r.id)).toEqual([
       'auberge-altdorf',
       'altdorf-auberge-retour',
     ]);
-    expect(routesFrom(carteGatee, 'auberge', ouvert).map((r) => r.id)).toEqual(['auberge-altdorf']);
+    expect(routesFrom(carteGatee, lieuDeTest('auberge'), ouvert).map((r) => r.id)).toEqual(['auberge-altdorf']);
   });
 
   it('les deux axes sont indépendants : un lieu masqué ne ferme pas les routes de ses voisins', () => {
     const c = ctx();
     expect(visiblePlaces(carteGatee, c).map((p) => p.id)).not.toContain('bogenhafen');
-    expect(routesFrom(carteGatee, 'auberge', c).map((r) => r.id)).toEqual(['auberge-altdorf']);
+    expect(routesFrom(carteGatee, lieuDeTest('auberge'), c).map((r) => r.id)).toEqual(['auberge-altdorf']);
   });
 });
 
 describe('`routesEtat` — lecteur de la VUE : TOUTES les routes du lieu, chacune avec son verdict (#684 L2)', () => {
   it('chapitre clos → la route de retour est RENDUE, marquée fermée (elle disparaît de `routesFrom`)', () => {
     const clos = ctx({ 'edo-ch1-clos': true });
-    expect(routesEtat(carteGatee, 'altdorf', clos).map((e) => [e.route.id, e.ouverte])).toEqual([
+    expect(routesEtat(carteGatee, lieuDeTest('altdorf'), clos).map((e) => [e.route.id, e.ouverte])).toEqual([
       ['auberge-altdorf', true],
       ['altdorf-auberge-retour', false],
     ]);
     // Le VOYAGE ne propose que l'ouverte : les deux lecteurs ne disent pas la même chose.
-    expect(routesFrom(carteGatee, 'altdorf', clos).map((r) => r.id)).toEqual(['auberge-altdorf']);
+    expect(routesFrom(carteGatee, lieuDeTest('altdorf'), clos).map((r) => r.id)).toEqual(['auberge-altdorf']);
   });
 
   it('chapitre ouvert → mêmes routes que `routesFrom`, toutes ouvertes', () => {
     const ouvert = ctx();
-    expect(routesEtat(carteGatee, 'altdorf', ouvert).map((e) => e.route.id)).toEqual(
-      routesFrom(carteGatee, 'altdorf', ouvert).map((r) => r.id),
+    expect(routesEtat(carteGatee, lieuDeTest('altdorf'), ouvert).map((e) => e.route.id)).toEqual(
+      routesFrom(carteGatee, lieuDeTest('altdorf'), ouvert).map((r) => r.id),
     );
-    expect(routesEtat(carteGatee, 'altdorf', ouvert).every((e) => e.ouverte)).toBe(true);
+    expect(routesEtat(carteGatee, lieuDeTest('altdorf'), ouvert).every((e) => e.ouverte)).toBe(true);
   });
 
   it('mêmes prédicats a/b/from que `routesFrom` : la jumelle `from` reste hors du sens inverse', () => {
     const clos = ctx({ 'edo-ch1-clos': true });
-    expect(routesEtat(carteGatee, 'auberge', clos).map((e) => e.route.id)).toEqual(['auberge-altdorf']);
+    expect(routesEtat(carteGatee, lieuDeTest('auberge'), clos).map((e) => e.route.id)).toEqual(['auberge-altdorf']);
   });
 
   it('sans ctx → tout est ouvert, et l’offre est celle de `routesFrom` (non-régression)', () => {
-    expect(routesEtat(carteGatee, 'altdorf').map((e) => [e.route.id, e.ouverte])).toEqual([
+    expect(routesEtat(carteGatee, lieuDeTest('altdorf')).map((e) => [e.route.id, e.ouverte])).toEqual([
       ['auberge-altdorf', true],
       ['altdorf-auberge-retour', true],
     ]);
@@ -285,7 +286,7 @@ describe('`refus` — raison JOUEUR transportée jusqu’au consommateur (rendue
       narratif: emptyNarratif(),
     };
     const map = parseProject(doc as unknown).worldMap!;
-    const route = routesFrom(map, 'altdorf', ctx()).find((r) => r.id === 'altdorf-auberge-retour')!;
+    const route = routesFrom(map, lieuDeTest('altdorf'), ctx()).find((r) => r.id === 'altdorf-auberge-retour')!;
     expect(route.refus?.texte).toBe('La route du relais est derrière vous.');
     expect(route.when).toEqual({ kind: 'not', of: { kind: 'flag', expr: 'edo-ch1-clos' } });
     expect(map.places.find((p) => p.id === 'bogenhafen')!.when).toEqual({

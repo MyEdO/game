@@ -18,6 +18,7 @@ import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
 let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
@@ -44,8 +45,8 @@ const PORTE_DU_LOUP = 'altdorf-porte-du-loup';
 
 const ctx = (...flags: string[]): ConditionCtx => ({ flags: tableTotale(flags, () => true), gameTime: 0 });
 const ids = (xs: { id: string }[]) => xs.map((x) => x.id);
-const etat = (placeId: string, c?: ConditionCtx) => routesEtat(map, placeId, c).map((e) => [e.route.id, e.ouverte]);
-const refus = (placeId: string, c: ConditionCtx) => routesEtat(map, placeId, c).map((e) => e.route.refus?.texte);
+const etat = (placeId: string, c?: ConditionCtx) => routesEtat(map, lieuDeTest(placeId), c).map((e) => [e.route.id, e.ouverte]);
+const refus = (placeId: string, c: ConditionCtx) => routesEtat(map, lieuDeTest(placeId), c).map((e) => e.route.refus?.texte);
 const REFUS_T1 = 'La diligence attend dans la remise : montez à bord pour prendre la route.';
 const REFUS_T2 = 'Un corps gît encore sous un buisson, à l’écart de la diligence renversée : examinez-le avant de reprendre la route.';
 
@@ -53,7 +54,7 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
   // EDO 01 l.13
   it('aucun drapeau : le relais et la route principale existent, le tronçon 1 est OFFERT fermé, avec sa raison', () => {
     expect(ids(visiblePlaces(map, ctx()))).toEqual(['la-diligence', 'route-principale']);
-    expect(ids(routesFrom(map, 'la-diligence', ctx()))).toEqual([]);
+    expect(ids(routesFrom(map, lieuDeTest('la-diligence'), ctx()))).toEqual([]);
     expect(etat('la-diligence', ctx())).toEqual([[T1, false]]);
     expect(refus('la-diligence', ctx())).toEqual([REFUS_T1]);
   });
@@ -61,10 +62,10 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
   it(`\`${DEPART}\` : les lieux aval paraissent, seul le premier tronçon s'ouvre`, () => {
     const c = ctx(DEPART);
     expect(ids(visiblePlaces(map, c))).toEqual(AVAL);
-    expect(ids(routesFrom(map, 'la-diligence', c))).toEqual([T1]);
-    expect(ids(routesFrom(map, 'route-principale', c))).toEqual([]);
-    expect(ids(routesFrom(map, 'auberge-des-sept-rayons', c))).toEqual([T3]);
-    expect(ids(routesFrom(map, 'altdorf', c))).toEqual([]);
+    expect(ids(routesFrom(map, lieuDeTest('la-diligence'), c))).toEqual([T1]);
+    expect(ids(routesFrom(map, lieuDeTest('route-principale'), c))).toEqual([]);
+    expect(ids(routesFrom(map, lieuDeTest('auberge-des-sept-rayons'), c))).toEqual([T3]);
+    expect(ids(routesFrom(map, lieuDeTest('altdorf'), c))).toEqual([]);
   });
 
   it(`\`${DEPART}\` sans \`${CORPS}\` : le tronçon 2 est OFFERT fermé avec sa raison, pas caché en silence`, () => {
@@ -76,10 +77,10 @@ describe('carte du ch.1 — anti-spoiler, état de drapeaux par état de drapeau
   it(`\`${DEPART}\` + \`${CORPS}\` : le tronçon 2 s'ouvre`, () => {
     const c = ctx(DEPART, CORPS);
     expect(ids(visiblePlaces(map, c))).toEqual(AVAL);
-    expect(ids(routesFrom(map, 'la-diligence', c))).toEqual([T1]);
-    expect(ids(routesFrom(map, 'route-principale', c))).toEqual([T2]);
-    expect(ids(routesFrom(map, 'auberge-des-sept-rayons', c))).toEqual([T3]);
-    expect(ids(routesFrom(map, 'altdorf', c))).toEqual([]);
+    expect(ids(routesFrom(map, lieuDeTest('la-diligence'), c))).toEqual([T1]);
+    expect(ids(routesFrom(map, lieuDeTest('route-principale'), c))).toEqual([T2]);
+    expect(ids(routesFrom(map, lieuDeTest('auberge-des-sept-rayons'), c))).toEqual([T3]);
+    expect(ids(routesFrom(map, lieuDeTest('altdorf'), c))).toEqual([]);
   });
 });
 
@@ -133,7 +134,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     expect(get().flags[CORPS]).toBe(true);
     expect(objectifs()).toEqual(['edo-ch1-route']);
 
-    banc.setState({ lieu: 'auberge-des-sept-rayons' });
+    banc.setState({ lieu: lieuDeTest('auberge-des-sept-rayons') });
     creditBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
     get().partirEnVoyage(T3, 'diligence', { classeId: 'exterieur' });
     draineCascade(get);

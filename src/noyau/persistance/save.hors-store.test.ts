@@ -38,6 +38,7 @@ import { garanti } from '../../lib/garanti';
 import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -181,7 +182,7 @@ describe('lireSave — reprise ou refus', () => {
     const vessel = { vehicleId, uid: 'barge-du-groupe', morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
-      routeId: 'traversee', fromPlaceId: 'a', toPlaceId: 'b', km: 25, kmDone: 0, mode: 'mer',
+      routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
       hoursPerDay: 6, interrupted: false, vehicle,
     };
     const courante = snapshotSave({ ...base, vessel, travelPlan }, 'x');

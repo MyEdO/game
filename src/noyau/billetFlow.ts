@@ -7,6 +7,7 @@
  * (`engine/travel.transportCost`). Le billet payé vit dans `billetEnMain` jusqu'à son dernier tronçon ;
  * l'issue de son Marchandage dans `marchandagesDeBillet` (un Test par billet).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { nomDe } from '../engine/nom';
 import type { Get, Set } from './flowTypes';
 import { cleDeBillet, lieuDuGroupe, otherEnd, type MapRoute, type RouteBillet, type WorldMap } from './worldMap';
@@ -29,12 +30,12 @@ export interface BilletEnMain {
 
 /** Le passage offert au départ d'une route : déjà COUVERT par le billet en main, ou à ACHETER. */
 export type OffreDePassage =
-  | { couvert: true; arriveeId: string; /** Classe payée. */ classeId: string }
+  | { couvert: true; arriveeId: IdDeLieu; /** Classe payée. */ classeId: string }
   | {
       couvert: false;
       tarif: TarifDePassage;
       /** Lieu d'arrivée de la dernière route couverte, et la distance cumulée. */
-      arriveeId: string;
+      arriveeId: IdDeLieu;
       km: number;
       /** Routes couvertes APRÈS celle du départ. */
       suite: string[];
@@ -48,13 +49,13 @@ export type OffreDePassage =
     };
 
 /** Le billet d'auteur de `route` en `vehicule`, s'il part de `departId`. */
-export function billetDAuteur(route: MapRoute, vehicule: string, departId: string): RouteBillet | undefined {
+export function billetDAuteur(route: MapRoute, vehicule: string, departId: IdDeLieu): RouteBillet | undefined {
   const b = route.billets?.[vehicule];
   return b && (route.from ?? b.depuis)?.id === departId ? b : undefined;
 }
 
 /** Lieu d'arrivée et distance du parcours de `routeIds` depuis `departId`. */
-function parcours(map: WorldMap, departId: string, routeIds: readonly string[]): { arriveeId: string; km: number } {
+function parcours(map: WorldMap, departId: IdDeLieu, routeIds: readonly string[]): { arriveeId: IdDeLieu; km: number } {
   let ici = departId;
   let km = 0;
   for (const id of routeIds) {
@@ -85,7 +86,7 @@ export function offreDePassage(
   map: WorldMap,
   route: MapRoute,
   mode: TravelMode,
-  departId: string,
+  departId: IdDeLieu,
   billet: BilletEnMain | null,
   marchandages: Readonly<Record<string, BargainOutcome>>,
 ): OffreDePassage | null {

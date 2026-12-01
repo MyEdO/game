@@ -25,6 +25,7 @@ import { tientDebout } from './monde/combatGeometry';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Scene } from './monde/scene';
 import type { Possession } from '../engine/possession';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -156,7 +157,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     const chevalEnPension: Possession = {
       uid: 'pos-cheval-2', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' },
-      location: { kind: 'au-lieu', placeId: 'ecurie-x' }, items: [],
+      location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie-x') } }, items: [],
     };
     startFixtureCombat(hero, [chevalEnPension]);
 
