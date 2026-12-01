@@ -97,15 +97,10 @@ import { isDoorEdgeStructure, isWallEdgeStructure } from '../engine/structures';
 import type { Combatant, StructureData } from '../engine/types';
 import {
   navalPorts,
-  findCreatureById,
   choixDeLaFeuilleDId,
-  findSiegeEngineById,
-  findTrappingById,
   libelleDAuteur,
   refEstVolumique,
-  siegeEngines,
   spells,
-  trappingsInstanciables,
   structureAppearances,
   structures,
   traits,
@@ -126,7 +121,7 @@ import { emptyStatblock, statblockDeLaCreature } from '../data/valeursNeuves';
 import { customStatblockSchema } from '../data/schemas/defs-scenes/communs';
 import { parcoursDe } from '../engine/pnjDeCarriere';
 import { entityAppearanceSchema, OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
-import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/apparencesObjets';
+import { apparencesChoisissablesDObjet, objetsAApparenceChoisie } from '../data/schemas/catalogue/apparences';
 import { armesDEntite, equipementDAuteurDe } from './equipementDessine';
 import { CAP_IDENTITE_PROP, capDecorAdmis } from '../data/schemas/props.types';
 import { DIR8_ORDER, estCardinal, type Dir8 } from '../geometry/dir8';
@@ -142,6 +137,7 @@ import { champsDuFormulaire, type CheminsOfferts, type FormeDuFormulaire, type S
 import { tableTotale } from '../lib/tableTotale';
 import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
 import { estUnNavireAPonts, rectangleDesPonts, refusDePoseDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 
 /** Outil actif (rail de la Palette). `ref` permet la pose DIRECTE d'un décor ou d'une fiche précise.
@@ -475,7 +471,9 @@ export function entiteDeLaSelection(scene: Scene, sel: Sel): SceneEntity | undef
  *  (`sceneEntitySchema`, ids jugés sous `cat`) : un brouillon du formulaire peut ne pas l'être, il ne se vérifie qu'à
  *  l'enregistrement et à l'essai. */
 export const ficheEditee = (ent: SceneEntity, narratif: NarratifBlock, cat: Catalogue): Combatant | undefined =>
-  parserSousCatalogue(sceneEntitySchema, ent, cat).success ? ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif)) : undefined;
+  parserSousCatalogue(sceneEntitySchema, ent, cat).success
+    ? ficheDuPersonnage(ent, presetDuNarratif(narratif), objetInstanciableDuNarratif(narratif, cat), cat)
+    : undefined;
 
 /** Le cap de l'entité `ent` : le sien, sinon le cap d'identité (`CAP_IDENTITE_PROP`). */
 const capDeLEntite = (ent: SceneEntity): Dir8 => ent.facing ?? CAP_IDENTITE_PROP;
@@ -735,7 +733,7 @@ function choixDuProfil(ent: SceneEntity, presetDe: ResolveurDePreset, cat: Catal
   const copie = creature && statblockDeLaCreature(creature);
   const lue = copie && parserSousCatalogue(customStatblockSchema, copie, cat);
   return [
-    { valeur: emptyStatblock(nomDEntite(ent, presetDe)), libelle: t('ecran.editeur.profil.neuf'), refus: null },
+    { valeur: emptyStatblock(nomDEntite(ent, presetDe, cat)), libelle: t('ecran.editeur.profil.neuf'), refus: null },
     ...(creature && lue ? [{ valeur: copie, libelle: t('ecran.editeur.profil.copie', { fiche: creature.label }), refus: lue.success ? null : lue.error.issues[0].message }] : []),
   ];
 }
@@ -747,19 +745,23 @@ const APPARENCES_D_OBJETS = ['appearance', 'apparencesObjets'] as const;
  *  elle au chemin `reste` : ses clés, chaque objet de ces armes dont l'apparence se choisit (`objetsAApparenceChoisie`) ;
  *  d'un objet, chacune de ses apparences choisissables (`apparencesChoisissablesDObjet`), posée entière ou par son
  *  identifiant. #2948 */
-export function choixDesApparencesDObjets(armes: () => ReturnType<typeof armesDEntite>, objet: ReturnType<typeof objetDuNarratif>, reste: readonly Segment[]): readonly ChoixDuContexte[] | undefined {
+export function choixDesApparencesDObjets(
+  armes: () => ReturnType<typeof armesDEntite>, objet: ReturnType<typeof objetDuNarratif>, reste: readonly Segment[],
+  cat: Catalogue = catalogueDuProcessus(),
+): readonly ChoixDuContexte[] | undefined {
   const [trappingId, cle, ...plus] = reste;
-  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet).map((id) => ({ valeur: id, libelle: objet(id)?.label ?? id, refus: null }));
+  if (trappingId === undefined) return objetsAApparenceChoisie(armes(), objet, cat).map((id) => ({ valeur: id, libelle: objet(id)?.label ?? id, refus: null }));
   if (typeof trappingId !== 'string' || plus.length || (cle !== undefined && cle !== 'id')) return undefined;
-  return apparencesChoisissablesDObjet(trappingId, objet).map((a) => ({ valeur: cle === undefined ? { id: a.id } : a.id, libelle: a.label, refus: null }));
+  return apparencesChoisissablesDObjet(trappingId, objet, cat).map((a) => ({ valeur: cle === undefined ? { id: a.id } : a.id, libelle: a.label, refus: null }));
 }
 
 /** Les munitions du coffre d'une pièce `trappingId` : chaque munition du catalogue qu'elle charge (`chargeLArme`).
  *  MDG 12 l.410-424 */
-function munitionsDeLaPiece(trappingId: string): ChoixDuContexte[] {
-  const piece = { trappingId, subType: findSiegeEngineById(trappingId)?.subType?.id };
-  return trappingsInstanciables()
-    .filter((m) => chargeLArme(findTrappingById, { trappingId: m.id, subType: m.subType?.id }, piece) && gabaritDObjet(m.id)?.kind === 'ammo')
+function munitionsDeLaPiece(trappingId: string, cat: Catalogue): ChoixDuContexte[] {
+  const piece = { trappingId, subType: entreeDe('siegeEngines', trappingId, cat)?.subType?.id };
+  const objetDe = (id: string) => entreeDe('trappings', id, cat);
+  return trappingsInstanciables(cat)
+    .filter((m) => chargeLArme(objetDe, { trappingId: m.id, subType: m.subType?.id }, piece, cat) && gabaritDObjet(m.id, objetDe, undefined, cat)?.kind === 'ammo')
     .map((m) => ({ valeur: m.id, libelle: m.label, refus: null }));
 }
 
@@ -768,25 +770,25 @@ function munitionsDeLaPiece(trappingId: string): ChoixDuContexte[] {
  *  siège ; d'un de ses servants, chaque personnage de la scène sans coque, hors des autres servants de la coque, le
  *  courant restant offert ; des clés de son coffre, les munitions de sa pièce (`munitionsDeLaPiece`) ; de sa munition choisie,
  *  posée entière ou par son identifiant, chaque munition de son coffre. MDG 12 */
-function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, projet: { narratif } }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+function choixDesPostes(ent: SceneEntity, reste: readonly Segment[], { scene, projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const postes = ent.postes ?? [];
   const [rang, cle, element, ...plus] = reste;
   if (typeof rang !== 'number' || plus.length) return undefined;
-  const engins = (valeur: (id: string) => unknown) => siegeEngines().map((e) => ({ valeur: valeur(e.id), libelle: libelleDAuteur(e), refus: null }));
+  const engins = (valeur: (id: string) => unknown) => collectionDuCatalogue('siegeEngines', catalogue).map((e) => ({ valeur: valeur(e.id), libelle: libelleDAuteur(e), refus: null }));
   if (cle === undefined) return rang === postes.length ? engins((id) => ({ engin: { id } })) : undefined;
   const poste = postes[rang];
   if (!poste) return undefined;
   if (cle === 'engin' && (element === undefined || element === 'id')) return engins((id) => element === undefined ? { id } : id);
-  if (cle === 'ammo' && element === undefined) return munitionsDeLaPiece(poste.engin.id);
+  if (cle === 'ammo' && element === undefined) return munitionsDeLaPiece(poste.engin.id, catalogue);
   if (cle === 'selectedAmmo' && (element === undefined || element === 'id')) {
-    return Object.keys(poste.ammo ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: findTrappingById(id)?.label ?? id, refus: null }));
+    return Object.keys(poste.ammo ?? {}).map((id) => ({ valeur: element === undefined ? { id } : id, libelle: entreeDe('trappings', id, catalogue)?.label ?? id, refus: null }));
   }
   if (cle !== 'crewIds' || typeof element !== 'number') return undefined;
   const servants = postes.flatMap((p) => p.crewIds ?? []);
   const courant = poste.crewIds?.[element];
   return scene.entities
     .filter((e) => e.kind === 'personnage' && !e.vehicule && (e.id === courant || !servants.includes(e.id)))
-    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif)) ?? t('ecran.editeur.entite.personnage'), refus: null }));
+    .map((e) => ({ valeur: e.id, libelle: nomDEntite(e, presetDuNarratif(narratif), catalogue) ?? t('ecran.editeur.entite.personnage'), refus: null }));
 }
 
 /** Les choix que le contexte d'un personnage pose au chemin `chemin` de sa donnée, dans le cadre `cadre` : ceux de son
@@ -799,8 +801,11 @@ function choixDuPersonnage(ent: SceneEntity, chemin: readonly Segment[], cadre: 
   if (chemin.length === 1 && chemin[0] === 'statblock') return choixDuProfil(ent, presetDuNarratif(narratif), cadre.catalogue);
   if (chemin[0] === 'postes') return choixDesPostes(ent, chemin.slice(1), cadre);
   if (APPARENCES_D_OBJETS.every((cle, i) => chemin[i] === cle)) {
-    const objet = objetDuNarratif(narratif);
-    return choixDesApparencesDObjets(() => armesDEntite(objet, ent.creature?.id, equipementDAuteurDe(ent, cadre.scene)), objet, chemin.slice(APPARENCES_D_OBJETS.length));
+    const objet = objetDuNarratif(narratif, cadre.catalogue);
+    return choixDesApparencesDObjets(
+      () => armesDEntite(objet, ent.creature?.id, equipementDAuteurDe(ent, cadre.scene), cadre.catalogue),
+      objet, chemin.slice(APPARENCES_D_OBJETS.length), cadre.catalogue,
+    );
   }
   const [rang, ...reste] = chemin.slice(SORTS_CHOISIS.length);
   const sorts = SORTS_CHOISIS.every((cle, i) => chemin[i] === cle) && typeof rang === 'number' && !reste.length;
@@ -1076,13 +1081,16 @@ function choixDeLEtat(etat: EtatNarratif, chemin: readonly Segment[]): readonly 
 /** Les choix que le contexte du PNJ `preset`, dans le cadre `cadre`, pose au chemin `chemin` de sa donnée : à
  *  l'apparence de ses objets et à celle de son profil (`APPARENCES_DU_PRESET`, `choixDesApparencesDObjets`), les armes de son profil fusionné à sa créature de base
  *  (`mergeCreatureProfile`, `armesDEntite`), comme l'éditeur web (`NarratifEditor`, `PresetForm`). #3606 */
-function choixDuPreset(preset: PresetPnj, chemin: readonly Segment[], { projet: { narratif } }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
+function choixDuPreset(preset: PresetPnj, chemin: readonly Segment[], { projet: { narratif }, catalogue }: CadreDuPorteur): readonly ChoixDuContexte[] | undefined {
   const apparences = APPARENCES_DU_PRESET.find((prefixe) => prefixe.every((cle, i) => chemin[i] === cle));
   if (!apparences) return undefined;
-  const objet = objetDuNarratif(narratif);
-  const base = preset.base ? findCreatureById(preset.base.id) : undefined;
+  const objet = objetDuNarratif(narratif, catalogue);
+  const base = entreeDe('creatures', preset.base?.id, catalogue);
   const fusion = base ? mergeCreatureProfile(base, preset.profil) : preset.profil ?? {};
-  return choixDesApparencesDObjets(() => armesDEntite(objet, undefined, { traits: fusion.traits, char: fusion.char }), objet, chemin.slice(apparences.length));
+  return choixDesApparencesDObjets(
+    () => armesDEntite(objet, undefined, { traits: fusion.traits, char: fusion.char }, catalogue),
+    objet, chemin.slice(apparences.length), catalogue,
+  );
 }
 
 /** L'apparence des objets d'un PNJ, par objet : la sienne (`PresetPnj.apparence.apparencesObjets`), et celle de son profil

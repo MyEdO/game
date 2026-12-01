@@ -233,7 +233,7 @@ export function exigerUnProjetJouable(project: Scene[], worldMap?: WorldMap | nu
  */
 export function validateScene(project: Scene[], worldMap?: WorldMap | null, narratif?: NarratifBlock, cat: Catalogue = catalogueDuProcessus()): Warning[] {
   const presetDe = presetDuNarratif(narratif);
-  const resolveTrapping = objetInstanciableDuNarratif(narratif);
+  const resolveTrapping = objetInstanciableDuNarratif(narratif, cat);
   const out: Warning[] = [];
   const sceneIds = new Set(project.map((s) => s.id));
   if (worldMap) {
@@ -331,7 +331,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const refCtx: EffectRefCtx = {
       sceneIds,
       entityIds: new Set(idsDeLaPortee(sceneSchema, s, PERSONNAGES_DE_LA_SCENE)),
-      npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping),
+      npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping, cat),
       within,
       walkable: (x, y, z) => groupePosable(vue, { x, y, z }),
     };
@@ -341,14 +341,14 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     // Cible d'individu : un personnage de CETTE scène (EDOC 11 l.648 ; #3045).
     const individuAbsent = (id: string) => !refCtx.entityIds.has(id);
     for (const e of s.entities) for (const id of individusNommes(e, cat).filter(individuAbsent))
-      add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
+      add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
     for (const id of individusNommes({ ...s, entities: [] }, cat).filter(individuAbsent))
       add('error', 'scene', undefined, `Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
       if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee) === undefined)
-        add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
+        add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;
       if (handler.refs) for (const issue of handler.refs(eff, refCtx)) add(issue.level, scope, refId, issue.message);
@@ -372,22 +372,22 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const couchesDesEntites = new Set(vue.layers.map((l) => l.z));
     const realFloor = realFloorAt(s); // plancher RÉEL par étage — la vérité partagée avec la dérivation
     for (const e of s.entities) {
-      if (!within(e.pos.x, e.pos.y)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} hors carte (${e.pos.x},${e.pos.y})`);
+      if (!within(e.pos.x, e.pos.y)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors carte (${e.pos.x},${e.pos.y})`);
       else if (aUnRoleEnJeu(s, e)) {
         // Une case hors de la grille se dit « hors de la carte » (empreinte des membres de rencontre, plus bas).
         const horsZone = entiteFootTiles(e, sceneMetresPerTile(s)).filter((t) => within(t.x, t.y) && !dansLaZoneJouable(s, t.x, t.y));
         if (horsZone.length)
-          add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
+          add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
       }
-      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} sur étage ${e.z} inexistant`);
+      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
       const appui = fauteDAppui(vue, e);
-      if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
-      const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping) : undefined;
-      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? []);
-      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → ${refusDesSorts}`);
+      if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
+      const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
+      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat);
+      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${refusDesSorts}`);
       // LDB 09 l.265 ; un veilleur sans fiche a déjà la faute de tout personnage sans fiche (#1882)
-      const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping) : undefined;
-      if (veilleur && !possesses(veilleur, { id: HEAL_SKILL })) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);
+      const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
+      if (veilleur && !possesses(veilleur, { id: HEAL_SKILL }, cat)) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);
     }
     // Point d'entrée hors de la convention de pose du noyau (`borneALaCarte`) : une scène chargée, importée
     // ou écrite à la main n'est pas passée par `editEntry`.
