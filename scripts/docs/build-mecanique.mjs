@@ -39,6 +39,7 @@ function rendu() {
   const INDEX = 'src/data/index.ts'
   const OBJETS = 'src/data/schemas/trappings.types.ts'
   const DEFS = 'src/data/schemas/defs'
+  const QUALITES = `${DEFS}/qualities.ts`
   const SYMPTOMES = `${DEFS}/symptoms.ts`
   const DATA = 'src/data'
 
@@ -51,7 +52,7 @@ function rendu() {
     return p
   }
   const plat = (s) => s.replace(/\s+/g, ' ').trim().replaceAll('|', '\\|')
-  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, INDEX, OBJETS, DEFS]) ancre(p, 'source du générateur')
+  for (const p of [FLOWCORE, MECANIQUE, TRIGGERS, TRAUMA, CAPS, INDEX, OBJETS, DEFS, QUALITES]) ancre(p, 'source du générateur')
 
   const ligne = (sf, pos) => sf.getLineAndCharacterOfPosition(pos).line + 1
 
@@ -186,7 +187,7 @@ function rendu() {
     .map((f) => champsDuSchemaObjet(loadSource(`${DEFS}/${f}`).sf, nom)).find(Boolean)
   const CAPACITES = [
     ['TraitCapabilities', INDEX],
-    ['QualityCapabilities', INDEX],
+    ['QualityCapabilities', QUALITES],
     ['ItemCapabilities', OBJETS],
     ['SymptomCapabilities', SYMPTOMES],
   ].map(([n, fichier]) => {
