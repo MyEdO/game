@@ -1,10 +1,12 @@
 /**
  * Les factions d'une fixture (MyEdO/game#5473) : deux factions posées par le seam du catalogue (`catalogueDeTest`), la
- * guilde hostile à la ligue, la ligue sans relation déclarée ; leurs ids frappés par `idDeFixtureSousCatalogue`.
+ * guilde hostile à la ligue, la ligue sans relation déclarée ; leurs ids frappés par `idDeFixtureSousCatalogue`. La
+ * confrérie s'y ajoute avec le Groupe qu'elle accorde à ses membres (`grantGroups`, #5513).
  */
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
+import { groups } from '../data';
 
 const VIDE = catalogueDeTest({});
 
@@ -13,6 +15,10 @@ export const factionDeTest = (id: string) => idDeFixtureSousCatalogue('faction',
 
 export const GUILDE = factionDeTest('guilde-de-fixture');
 export const LIGUE = factionDeTest('ligue-de-fixture');
+export const CONFRERIE = factionDeTest('confrerie-de-fixture');
+
+/** Le Groupe d'appartenance qu'accorde la confrérie à ses membres. */
+export const GROUPE_DE_LA_CONFRERIE = idDeFixtureSousCatalogue('groupe', 'confreres-de-fixture', undefined, VIDE);
 
 /** Le document des factions de la fixture. */
 export const LIVRE_DES_FACTIONS = {
@@ -27,3 +33,11 @@ export const catalogueDesFactions = (): Catalogue => catalogueDeTest(LIVRE_DES_F
 
 /** Le catalogue de la bibliothèque, ses factions remplacées par celles de la fixture : celui d'une partie de banc. */
 export const bibliothequeAvecLesFactions = (): Catalogue => composer({ ...BIBLIOTHEQUE, ...LIVRE_DES_FACTIONS }, { regles: {} });
+
+/** Le catalogue d'une partie de banc (`bibliothequeAvecLesFactions`), la confrérie ajoutée à ses factions et son Groupe aux
+ *  Groupes de la bibliothèque. */
+export const bibliothequeAvecLaConfrerie = (): Catalogue => composer({
+  ...BIBLIOTHEQUE,
+  'factions.json': [...LIVRE_DES_FACTIONS['factions.json'], { type: 'factions', id: CONFRERIE, label: 'La confrérie', source: { book: 'livre-de-base', page: 1 }, grantGroups: [GROUPE_DE_LA_CONFRERIE] }],
+  'groups.json': [...groups, { type: 'groups', id: GROUPE_DE_LA_CONFRERIE, label: 'Confrères' }],
+}, { regles: {} });

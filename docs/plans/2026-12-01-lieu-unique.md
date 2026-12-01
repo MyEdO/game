@@ -217,11 +217,11 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 ### 3.4 La faction [B5]
 
-`Faction = { id, label, chef?: Tenant; groupes?: IdDeGroupe[]; relations?: { faction; attitude: 'allie' | 'neutre' | 'hostile' }[]; sorte?; niveau?; source }`.
+`Faction = { id, label, chef?: Tenant; grantGroups?: IdDeGroupe[]; relations?: { faction; attitude: 'allie' | 'neutre' | 'hostile' }[]; sorte?; niveau?; source }`.
 
 - **Déclarée** au catalogue : une entrée de `factions.json` (famille `entite`), désignée par `ref('faction')`, éditée
   au Compendium. Les factions propres d'un projet viennent avec son livre (#5218), aux mêmes schémas que la base.
-  `chef` et `groupes` naissent avec leur premier lecteur (#5513 pour `groupes`).
+  `chef` naît avec son premier lecteur ; `grantGroups` est né avec `groupesDe` (#5513).
 - **Jouée** : la partie ne copie aucune faction. `EtatDeJeu.attitudes` porte les seules attitudes que l'op
   `poserAttitude` a posées, sauvées avec l'état ; le libellé et les relations d'auteur se lisent au catalogue de la
   partie, par la lecture unique `attitudeEnvers` (l'attitude posée, sinon la relation du catalogue, sinon `neutre`).
@@ -232,10 +232,11 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   dont ses membres héritent par lecture ; un héros hors compagnie par `Combatant.faction`. Une seule faction par
   membre : le héros patron d'un gang en est le chef, pas un membre ; le criminel enregistré auprès d'un Petit Roi
   (MCLB 06 l.80) lui doit un quota, ce qui est une Faveur ou une dette, pas une appartenance.
-- **Appartenance** : un membre porte les Groupes de sa faction, par la lecture unique `groupesDe`
-  (`src/engine/groups.ts:90`), qui reçoit la table des factions en argument (le moteur reste pur). Cette lecture est le lot
-  #5513 : la table doit entrer par les contextes que ces chaînes reçoivent (75 sites, mesure de L2b). Une faction n'est
-  pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
+- **Appartenance** : un membre porte les Groupes de sa faction (`grantGroups`, comme une carrière ou une classe), par la
+  lecture unique `groupesDe` (`src/engine/groups.ts`), qui lit l'entrée de sa faction au catalogue de la partie
+  (`entreeDe('factions', …, catalogueDuProcessus())`) : aucune table n'entre par les contextes (#5513). Le PNJ en est
+  membre par `SceneEntity.faction`, que `fiche()` (`src/noyau/monde/sceneNpc.ts`) recopie en `Combatant.faction`. Une
+  faction n'est pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
 - **Niveau** : une faction d'une sorte d'organisation (gang de DSLF, gang d'ADE3) porte `niveau`, sur le patron du
   § 3.3 ; la collection des sortes d'organisation naît avec le premier des lots L6 et L7. Elle ne fusionne pas avec
   `lieux-services.json` : la règle de fusion vise N instances d'un même système, or une sorte d'établissement a des
