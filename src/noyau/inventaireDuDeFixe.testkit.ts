@@ -14,6 +14,7 @@ import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 export const HERO: Combatant = blessuresSurLeProfil({
   id: 'H', name: 'H', label: 'Héros', kind: 'heros',
@@ -34,7 +35,7 @@ const atkDetail: RollBreakdown = { label: 'Corps à corps', difficulty: 'interme
 const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') };
 const atkResult = {
   hit: false, attackerRoll: 88, netSL: -4, critical: false, advantageTo: null,
-  defenderDefeated: false, log: ligneDeTexte('raté'), attackerDetail: atkDetail,
+  defenderDefeated: false, issue: TOUCHE_DE_TEST, attackerDetail: atkDetail,
 };
 
 /** Fixture d'un flux : le pending à poser, l'id de slot visé (multi), et la lecture du jet obtenu. */

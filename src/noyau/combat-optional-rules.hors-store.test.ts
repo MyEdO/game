@@ -14,6 +14,7 @@ import { MAIN_RENDUE } from './combatEffects';
 import { ligneDe } from '../engine/modLine.testkit';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,7 +81,7 @@ describe('combat-deviation-critique — offre de Déviation Critique (LDB 63 l.3
   // → la Déviation (#43.2, gatée sur cette localisation) y est offerte/sacrifiée de façon déterministe.
   const critRes = (): AttackResult => ({
     hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
-    critical: true, advantageTo: null, defenderDefeated: false, log: 'Coup Critique (corps)',
+    critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
   });
 
   it('défaut (true) : un héros blindé encaissant un Critique → SUSPEND (étape de déviation)', () => {
@@ -211,7 +212,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     setBattle([atk, victim]);
     const res: AttackResult = {
       hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
-      critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, log: 'Achève',
+      critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
     };
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res);
     expect(suspended).toBeUndefined();
@@ -228,7 +229,7 @@ describe('combat-cible-inconsciente — cible Inconsciente (LDB 16 l.113)', () =
     setBattle([atk, victim]);
     const res: AttackResult = {
       hit: true, attackerRoll: 10, netSL: 5, location: 'tete', damage: 12, woundsLost: 5,
-      critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, log: 'Achève',
+      critical: true, advantageTo: null, defenderDefeated: false, autoKill: true, issue: TOUCHE_DE_TEST,
     };
     const suspended = applyAttackResult(banc.getState, banc.setState, atk, victim, sword, res);
     expect(suspended).toBeUndefined();

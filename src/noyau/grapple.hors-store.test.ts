@@ -12,6 +12,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -20,11 +21,11 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const hitRes: AttackResult = {
   hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 8, woundsLost: 8,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 const missRes: AttackResult = {
   hit: false, attackerRoll: 80, netSL: 0, damage: 0, woundsLost: 0,
-  critical: false, advantageTo: null, defenderDefeated: false, log: '',
+  critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
 describe('Empoignade — store + funnel (LDB 14 l.159/161/169)', () => {

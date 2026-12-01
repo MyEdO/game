@@ -22,6 +22,7 @@ import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTes
 import type { AttackResult } from '../engine/combat';
 import type { FaitApplique } from '../engine/faits';
 import type { Combatant, HitLocation, Weapon } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -48,7 +49,7 @@ const brute = (over: Partial<Combatant> = {}) => mk('e1', 'ennemi', { advantage:
 /** Le coup tranché de Hardi : touche au Corps, 3 Blessures, Test opposé gagné sur une Parade ratée sans double. */
 const TOUCHE: AttackResult = {
   hit: true, attackerRoll: 23, defenderRoll: 75, netSL: 2, location: 'corps', damage: 7, woundsLost: 3, critical: false,
-  advantageTo: 'attaquant', defenderDefeated: false, log: 'Touché',
+  advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: { target: 45, roll: 23, sl: 2, success: true } as never,
   defenderDetail: { target: 45, roll: 75, sl: -3, success: false } as never,
 };

@@ -125,7 +125,8 @@ import {
   type DefenseMode,
   attackHandGate,
   canFireWhileEngaged,
-  ligneDuCoup,
+  coupApplique,
+  type IncidentDuCoup,
   freeAttackWeapon,
   defaultParryWeapon,
   defenseTestOf,
@@ -1381,7 +1382,7 @@ export function resolveAttack(
         const ad = res.attackerDetail!;
         const rescued = !evaluateTest(res.attackerRoll, cibleBrute(ad) - (cm?.value ?? 0)).success; // aurait échoué sans le bonus → 0 DR (l.146)
         const stray = resolveStrayRangedHit(attacker, victim, weapon, res.attackerRoll, rescued ? res.attackerRoll : ad.target, { rng: battleRng() }, ad, withhold);
-        stray.ajouts = [tr('cf.touchePerdue', { name: nomDe(victim), rescued: rescued ? tr('cf.reussiteDueAuBonus') : '' })];
+        stray.incidents = [{ id: 'tirDansLeTas', reussiteDueAuBonus: rescued }];
         return { res: stray, weapon, victim };
       }
       return { res, weapon };
@@ -1405,7 +1406,7 @@ function tirDevieDansLaMelee(grille: BattleState, attacker: Combatant, target: C
   if (!ally) return { res };
   const ad = res.attackerDetail!;
   const stray = resolveStrayRangedHit(attacker, ally, weapon, res.attackerRoll, ad.target - modDeRegle('tir-dans-un-combat-au-corps-a-corps', 'tir-dans-la-melee'), { rng: battleRng() }, ad, withhold);
-  stray.ajouts = [tr('cf.touchePerdueEnMelee', { name: nomDe(ally) })];
+  stray.incidents = [{ id: 'tirDevieDansLaMelee' }];
   return { res: stray, victim: ally };
 }
 
@@ -3422,7 +3423,7 @@ function appliquerLaTouche(
   // Chaque modifier RE-TESTE l'état courant de `res` et le TRANSFORME — ordre encodé par `order`.
   // Un modifier ne suspend RIEN lui-même : il DÉCLARE (`ouvrirSauvegarde`), c'est ICI que l'étape est
   // poussée et la résolution suspendue ; autoKill et l'offre de Déviation Critique restent INLINE
-  // ci-dessous. Les saves posent leur ligne dans `res.ajouts` (journalisé par `ligneDuCoup`
+  // ci-dessous. Les modifiers posent leurs incidents dans `res.incidents` (journalisés par `coupApplique`
   // en fin de coup) → `sink` no-op ici. `encaisse` : ce qu'un TIERS a pris (Martyr) — l'interruption de
   // Focalisation du prêtre vit ici, le registre n'important rien de ce module.
   const tiersLog: EntreeDuJournal[] = sortieDuSurpris;
@@ -3503,7 +3504,6 @@ function appliquerLaTouche(
   // LDB 14 l.159 — pose APRÈS `engage`.
   if (res.sansPrise === 'empoignade') {
     applyOps(target, GRAPPLE.init, { idNeuf: get().forgerUnId, rng: battleRng(), caster: attacker, source: GRAPPLE_SOURCE });
-    critLog.push(ligneDeTexte(tr('cf.debutDEmpoignade', { name: nomDe(attacker), foe: nomDe(target) })));
   }
   const ctxCrit: DeviationCtx = {
     attackerId: attacker.id, attackerKind: attacker.kind, weapon: weapon?.label, critTwice: twice, coup: suspendu,
@@ -3615,7 +3615,7 @@ function appliquerLaTouche(
   // bouclier) — pas ceux de l'arme principale.
   bus.emit(EVT.ANIM_ATTACK, { from: attacker.id, to: target.id, result: res, kind, defense, weapon, parryWeapon: res.parryWeapon, creatureAttack: creatureAttackKind(weapon) });
   const evKind: CombatEventKind = weapon.type === 'distance' ? 'tir' : 'attaque';
-  const log = [ev(evKind, ligneDeTexte(ligneDuCoup(res)), attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
+  const log = [ev(evKind, coupApplique(res), attacker.id, target.id), ...evLines(apresModifiers.consequences, 'information', attacker.id, target.id)];
   // LDB 14 l.142-151 ; #4330
   if (isThrownWeapon(weapon) && attacker.pos && target.pos) {
     const land = res.hit ? target.pos : scatter(attacker.pos, target.pos, battleRng(), sceneMetresPerTile(get().scene), get().scene?.dimensions);
@@ -3715,9 +3715,9 @@ export function jouerLApresCoup(get: Get, set: SetFn, q: QueueDuCoup): boolean {
         break;
       case 'reaction':
         if (!s.battle) break;
-        if (riposteDeclaree(attacker, target, q)) return jouerLaFrappePassive(get, set, attacker, target, q, suivant, tr('cf.riposte', { name: nomDe(target) }));
+        if (riposteDeclaree(attacker, target, q)) return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'riposte' });
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
-          return jouerLaFrappePassive(get, set, attacker, target, q, suivant, tr('cf.reactionDeBouclierDegats', { name: nomDe(target), foe: nomDe(attacker) }));
+          return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
         break;
       case 'suite':
         if (jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite)) return true;
@@ -3757,11 +3757,11 @@ export function defenseGagneeEnMelee(attacker: Combatant, target: Combatant, wea
  *  (`applyAttackResult`), puis rend la main à l'après-coup du coup qui l'a provoquée (`suivant`). Rend
  *  `true` quand une fenêtre tient la main. LDB 10 l.1037 ; LDB 85 l.71 ; LDB 13 l.151 ; LDB 14 l.3 ;
  *  LDB 14 l.208-209 ; #1595 c.6234104573. */
-function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, ajout: string): boolean {
+function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defenseur: Combatant, q: QueueDuCoup, suivant: QueueDuCoup, incident: IncidentDuCoup): boolean {
   const arme = effectiveWeapon(q.res.parryWeapon ?? armeDeMainPrincipale(defenseur));
   if (contreSurDefenseGagnee(defenseur, q.res.parryWeapon)?.plafond != null) defenseur.ripostesThisRound = (defenseur.ripostesThisRound ?? 0) + 1;
   const frappe = toucheDuTestDeDefense(defenseur, attacker, arme, q.res.defenderDetail!, q.res.netSL, { rng: battleRng() });
-  const res: AttackResult = { ...frappe, advantageTo: null, ajouts: [...(frappe.ajouts ?? []), ajout] };
+  const res: AttackResult = { ...frappe, advantageTo: null, incidents: [...(frappe.incidents ?? []), incident] };
   return applyAttackResult(get, set, defenseur, attacker, arme, res, { suite: { enchainement: { mode: 'apresCoup', queue: suivant } } }) === MAIN_RENDUE;
 }
 
@@ -6889,15 +6889,16 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
   if (!caster || !cible) return { issue: 'cible-absente', lignes: [ligneDeTexte(tr('cascade.cibleDisparue', { label: ch.spell.label }))] };
   const spell = ch.spell;
   let mres = ch.mres;
+  // Un Projectile qui ne touche pas n'a pas de coup : rien ne se dit ni ne s'applique sur cette cible.
+  if (!mres.hit || !mres.issue) return clore(get, ch, lignes, mres, 0);
   // La touche dans le vocabulaire partagé des touches (`AttackResult`) : l'attaque est MAGIQUE, elle n'a pas d'arme.
   let coup: AttackResult = {
-    hit: !!mres.hit, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
-    advantageTo: null, defenderDefeated: false, log: '',
+    hit: true, attackerRoll: mres.roll ?? 0, netSL: 0, critical: false,
+    advantageTo: null, defenderDefeated: false, issue: mres.issue,
     ...(mres.location ? { location: mres.location } : {}),
     ...(mres.damage != null ? { damage: mres.damage } : {}),
     ...(mres.woundsLost != null ? { woundsLost: mres.woundsLost } : {}),
-    ...(mres.touche ? { touche: mres.touche } : {}),
-    ...(mres.ajouts ? { ajouts: mres.ajouts } : {}),
+    ...(mres.incidents ? { incidents: mres.incidents } : {}),
     ...(ch.critLocation ? { critLocation: ch.critLocation } : {}),
   };
   // Une RÉ-ENTRÉE de fenêtre de Critique porte la touche déjà passée par les sauvegardes.
@@ -6913,13 +6914,10 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     if (apresModifiers.suspendu) return { issue: 'suspendue-sauvegarde', lignes }; // suspendu AVANT toute mutation : cette cible reprendra par l'applier
     coup = apresModifiers.res;
     lignes.push(...apresModifiers.consequences);
-    mres = { ...mres, woundsLost: coup.woundsLost, damage: coup.damage, touche: coup.touche, ajouts: coup.ajouts };
+    mres = { ...mres, woundsLost: coup.woundsLost, damage: coup.damage, ...(coup.incidents ? { incidents: coup.incidents } : {}) };
   }
   // LDB 18 l.53 ; LDB 63 l.32.
-  const avecLaLigne = (applique: AttackResult): EntreeDuJournal[] => {
-    const ligne = ligneDuCoup(applique);
-    return [...(ligne ? [ligneDeTexte(ligne)] : []), ...lignes];
-  };
+  const avecLaLigne = (applique: AttackResult): EntreeDuJournal[] => [coupApplique(applique), ...lignes];
   if (!toucheAvecPrise(coup) || !mres.woundsLost) return clore(get, ch, avecLaLigne(coup), mres, 0);
   const avantLeCoup = instantaneAvantLeCoup(cible);
   const currentBefore = cible.wounds.current;
@@ -7138,7 +7136,7 @@ export function applyCast(
         : { ...full, log: ligneDeTexte(tr('cf.puissanceTotaleCritique', { name: nomDe(caster), sort: spell.label })) };
     }
   }
-  const logLines: EntreeDuJournal[] = res.touche || res.dispelled ? [] : [res.log];
+  const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [res.log];
   if (res.cast && !ancre) logLines.push(ligneDeTexte(tr('cf.zoneSansCible', { spell: spell.label }))); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
   const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines);

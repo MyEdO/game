@@ -17,7 +17,7 @@ import { chargerLaSave, exporterLaSauvegarde, lireSave, refusDeSauvegarde, snaps
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { avecSequelles } from '../engine/trauma';
 import { actorIn } from './monde/combatants';
-import { donneeDe, faitDEtat } from '../engine/journal.testkit';
+import { donneeDe, faitDEtat, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -278,12 +278,12 @@ describe('#1675 — le Flow de la rangée passe par la porte et reprend en ordre
     enemy.important = true; // hors Mort subite : LDB 18 l.46
     combat(hero, enemy);
     const crit = resolveCritique('ldb', enemy, 'brasG', battleRng(), { forcedRoll: 95 });
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, log: 'h touche e.' };
+    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'brasG', damage: 20, woundsLost: 20, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, hero, enemy, POINGS, coup, { critiques: [{ crit, deviation: 'subir' }] });
     const journal = banc.getState().battle!.log.map(({ kind, entree }) => ({ kind, text: donneeDe(entree) }));
     const critique = journal.findIndex((e) => e.text === 'Blessure critique (Bras gauche) — Main mutilée.');
     const test = journal.findIndex((e) => expect.objectContaining({ sorte: 'jet', camp: { nom: 'e', sujet: { teste: { skill: { id: 'resistance' } }, difficulte: 'difficile' }, roll: 63, cible: 15, dr: -5 }, reussi: false }).asymmetricMatch(e.text));
-    expect(journal[0]).toEqual({ kind: 'attaque', text: 'h touche e.' });
+    expect(journal[0]).toEqual({ kind: 'attaque', text: expect.objectContaining({ sorte: 'coup' }) });
     expect(journal[critique]?.kind).toBe('critique');
     expect(test, 'le Test du Critique suit sa ligne').toBeGreaterThan(critique);
     expect(journal.slice(test, test + 6)).toEqual([

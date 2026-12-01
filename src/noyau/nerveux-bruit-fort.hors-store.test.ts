@@ -10,6 +10,7 @@ import { emptyScene } from './monde/scene';
 import { armeDePosteDeTest, armeDeTest } from '../engine/objetsDeTest.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -22,7 +23,7 @@ const combattant = (id: string, kind: 'heros' | 'ennemi', x: number, traits: { i
   movement: 4, skills: [], talents: [], engagedWith: [], pos: { x, y: 7 }, size: 'moyenne', weapons: [], items: [], armour: ARMURE,
 }) as unknown as Combatant);
 
-const RATE: AttackResult = { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, log: 'manque sa cible.' };
+const RATE: AttackResult = { hit: false, attackerRoll: 72, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
 
 /** Un tir raté de l’arme sur la cible, une créature Nerveuse présente au combat : ses États Brisé. */
 function brisesApresLeTir(arme: Weapon): number {

@@ -24,6 +24,7 @@ import type { Weapon } from '../../../src/engine/types';
 import { applyEffects } from '../../../src/noyau/combatEffects';
 import { emptyScene } from '../../../src/noyau/monde/scene';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
+import { TOUCHE_DE_TEST } from '../../../src/engine/journal.testkit';
 
 let ouvert: Pont | null = null;
 afterEach(() => { ouvert?.appeler('quitter'); ouvert = null; vi.restoreAllMocks(); });
@@ -66,7 +67,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
       heros.weapons = [{ label: 'Hache', type: 'melee', hand: 'main', damage: { plusBF: true, flat: 0, bare: true }, qualities: [{ id: 'taille' }] } as Weapon];
       banc.setState({
         pendingAttack: { attackerId: heros.id, targetId: ennemi.id, location: null, result: {
-          hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, log: 'Touché',
+          hit: true, attackerRoll: 23, netSL: 2, location: 'corps', damage: 5, woundsLost: 1, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', target: 45, roll: 23, sl: 2, success: true } as never,
         } },
         pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),

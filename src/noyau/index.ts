@@ -47,7 +47,9 @@ export {
 } from '../engine/types';
 export { canAfford, formatMoney, fromBrass, libelleDuStatut, PA_PER_CO, toBrass, type Money } from '../engine/money';
 export { nomDeSource, type DureeDEtat, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures, type FaitDEtat } from '../engine/faits';
-export { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export { ligneDeTexte, type ContexteDuJet, type EntreeDuCoup, type EntreeDuJournal, type RecapTone, type SujetDuCamp } from '../engine/journal';
+export { SIZE_LABEL } from '../engine/size';
+export type { IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 export { findCargoById } from '../engine/cargo';
 export { strandingPenalty } from '../engine/seaPerils';
 export { stepDetail, stepPrecision } from './rollSeam';
@@ -268,7 +270,14 @@ export { documentEnVue, type DocumentEnVue } from './campagne';
 export { swimTestLabel, type DocumentDeNaufrage } from './shipwreck';
 export { stepInteraction } from './cascade';
 export type { ArmourPoints, Availability, CharKey, Combatant, ConditionInstance, ItemInstance, Main, ModLine } from '../engine/types';
-export { armeDefensiveAUneMain, attackTestOf, combatBaseValue, ligneDuCoup, weaponGroupSkillMode, weaponSkillId } from '../engine/combat';
+export {
+  attackTestOf,
+  combatBaseValue,
+  coupApplique,
+  weaponGroupSkillMode,
+  weaponSkillId,
+  armeDefensiveAUneMain,
+} from '../engine/combat';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
@@ -474,7 +483,7 @@ export { meteoDuRegard, type MeteoDuRegard } from './monde/meteo';
 export { consequencesDeLEtape, faitsDeLEtape, jetsEnVue, type ConsequenceEnVue, type JetEnVue, type LigneDeJet } from './jetsEnVue';
 export { tonDuFait } from './recapLine';
 export { fenetreDAttaque, type FenetreDAttaque } from './fenetreDAttaque';
-export { fenetreDIncantation, type FenetreDIncantation } from './fenetreDIncantation';
+export { fenetreDIncantation, type FenetreDIncantation, type IssueDuLancer } from './fenetreDIncantation';
 export { fenetreDuSoin } from './soin';
 export { difficultyText } from './difficultyText';
 export { fenetreDeDefense } from './fenetreDeDefense';

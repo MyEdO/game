@@ -45,7 +45,6 @@ import {
   BodyShape,
   RangeBandId,
   DIFFICULTY_MODIFIERS,
-  locationLabel,
   type CharKey,
   type Difficulty,
   type ModLine,
@@ -62,7 +61,18 @@ import { maniementRetenu, speDeCorpsACorps } from './weaponGroup';
 import { traumaDodgePenaltyParts, amputationCombatPenalty, passiveTestModParts, passivePartLine } from './trauma';
 import type { GameOp } from './ops';
 import type { CreatureAttack } from './creatureAttacks';
-import { SIZE_RANGED_MOD, SIZE_LABEL, possessionASaTaille, sizeGap, effectiveSize, sizeDamageMultiplier, sizeGrantedQualities } from './size';
+import {
+  SIZE_RANGED_MOD,
+  SIZE_LABEL,
+  possessionASaTaille,
+  sizeGap,
+  effectiveSize,
+  sizeDamageMultiplier,
+  sizeGrantedQualities,
+  type SizeCategory,
+} from './size';
+import type { MitigationDesBlessures } from './faits';
+import type { ChiffresDuCoup, EntreeDuCoup } from './journal';
 import {
   ignoredArmourAP,
   activeLoadout,
@@ -604,11 +614,9 @@ export interface AttackResult {
   lancerDuTableau?: number;
   /** #1595 c.6221792068 Q2. */
   sansPrise?: SansPrise;
-  /** Les termes de la ligne de touche hors chiffres du coup : `log` en est l'aperçu au jet, `ligneDuCoup` la
-   *  recompose à l'application. Absent quand `log` n'est pas une ligne de touche. */
-  touche?: ToucheDuJournal;
-  /** Lignes posées par les modifiers de touche après le jet, journalisées à la suite de la ligne du coup. */
-  ajouts?: string[];
+  /** Les incidents du coup que le journal dit avec lui (`coupApplique`), posés par les modifiers de touche et la
+   *  cause du coup. LDB 14 l.106, l.116. */
+  incidents?: readonly IncidentDuCoup[];
   /** SAUVEGARDE « 1d10 ≥ Indice » de CE coup, DÉCIDÉE (LDB 85 l.98, LDB 85 l.278, LDB 47 l.410) — posée
    *  par la porte (étape de dé), jamais par le moteur. Sa présence dit que le dé est tombé : le registre
    *  de touche APPLIQUE l'issue au lieu d'en redemander un, et un coup qui repasse par le registre après
@@ -633,7 +641,8 @@ export interface AttackResult {
    *  est tuée automatiquement. Le store applique la mise hors de combat MORTELLE par le chemin des morts
    *  normales (finalizeHeroDeath → Destin possible). Absent/false = comportement « critique » (RAW). */
   autoKill?: boolean;
-  log: string;
+  /** Ce que le coup a fait, que l'hôte rédige (`coupAuJet`, `coupApplique`). */
+  issue: IssueDuCoup;
 }
 
 export function sommeDesModificateursDR(mods: readonly ModLine[] | undefined): number {
@@ -1333,7 +1342,7 @@ function combineOpposed(
       attackerDetail: atkLine,
       defenderDetail: defLine,
       parryWeapon: usedParry,
-      log: t('touche.rateEtAvantage', { attaquant: nomDe(attacker), cible: nomDe(defender) }),
+      issue: { id: 'rateEtAvantage', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
   if (opp.winner === 'egalite') {
@@ -1349,7 +1358,7 @@ function combineOpposed(
       attackerDetail: atkLine,
       defenderDetail: defLine,
       parryWeapon: usedParry,
-      log: t('touche.echangeNeutre', { attaquant: nomDe(attacker), cible: nomDe(defender) }),
+      issue: { id: 'echangeNeutre', attaquant: nomDe(attacker), cible: nomDe(defender) },
     };
   }
   const critical = atk.isDouble && atk.success;
@@ -1413,7 +1422,7 @@ function passiveOutcome(
     critical: false,
     advantageTo: null,
     defenderDefeated: false,
-    log: t('touche.manque', { attaquant: nomDe(attacker), cible: nomDe(defender) }),
+    issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) },
   };
   const res = applyHit(attacker, defender, weapon, atkBd, dr, atk.isDouble && atk.success, tirage, location, dmgProxy, 0, withhold);
   if (kind === 'melee' && res.hit && (attacker.swarm || sizeGap(dmgProxy?.size ?? attacker.size, defender.size) >= 1)) res.cleave = true; // LDB 85 l.362/253 ; LDB 14 l.183
@@ -1565,7 +1574,7 @@ export function resolveRanged(
   const atkVal = combatValue(attacker, 'distance', weapon);
   const rangeM = porteeDeTir(resolveTrapping, attacker, weapon);
   if (distanceTiles != null && rangeM != null && rangeBandModifier(distanceTiles, rangeM, metresPerTile) == null)
-    return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, log: t('touche.horsDePortee', { attaquant: nomDe(attacker) }) };
+    return { hit: false, attackerRoll: 0, netSL: 0, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'horsDePortee', attaquant: nomDe(attacker) } };
   const mods = attackModifiers(attacker, defender, weapon, { kind: 'distance', location, distanceTiles, env, metresPerTile, resolveTrapping });
   const jet: JetDeTest = { porteur: attacker.id, teste: attackTestOf(attacker, weapon, 'distance') };
   const atk = jeterLAttaque(jet, jetImpose ?? d100(rng), cibleDuTest(atkVal, 'intermediaire', combineMods(mods)), combatBaseValue(attacker, 'distance', weapon), defender, 'distance'); // LDB 12 l.160 ; LDB 16 l.113
@@ -1665,7 +1674,7 @@ export function resolveStrayRangedHit(
  */
 export function toucheAuJetPose(attacker: Combatant, defender: Combatant, weapon: Weapon, atkBd: RollBreakdown | JetDePiece, dr: number, tirage: TirageDeLocalisation, withhold = false, dmgProxy?: AttackOptions['dmgProxy']): AttackResult {
   // Arbitrage A6 du 2026-10-13 (#1765, commentaire 6142721431).
-  if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, log: t('touche.manque', { attaquant: nomDe(attacker), cible: nomDe(defender) }) };
+  if (!atkBd.success) return { hit: false, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, critical: false, advantageTo: null, defenderDefeated: false, issue: { id: 'manque', attaquant: nomDe(attacker), cible: nomDe(defender) } };
   return applyHit(attacker, defender, weapon, atkBd, dr, isDoubleRoll(atkBd.roll), tirage, undefined, dmgProxy, 0, withhold);
 }
 
@@ -1752,15 +1761,22 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
   return grapple && res.hit && peutEtreEmpoigne(cible) ? { ...res, woundsLost: 0, autoKill: false, sansPrise: 'empoignade' } : res;
 }
 
-/** L'issue au jet du coup `res` tel que l'appelant le passe : sa ligne de touche et `compteDuCoup`,
- *  sans les `runHitModifiers` de l'application (`src/noyau/combat/hitModifiers.ts`). LDB 18 l.44 ; AA 07 l.65. */
-export function issueAuJet(cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant): { ligne: string; compte: CompteDesCritiques } {
+/** L'entrée de journal du coup `res` sur ses chiffres : seule construction de l'entrée d'un coup, au jet comme à
+ *  l'application. */
+function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
+  const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
+  return 'mitigation' in res.issue
+    ? { sorte: 'coup', issue: res.issue, chiffres, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
+    : { sorte: 'coup', issue: res.issue, ...incidents };
+}
+
+/** Le coup au jet `res` tel que l'appelant le passe : son entrée de journal et `compteDuCoup`, sans les
+ *  `runHitModifiers` de l'application (`src/noyau/combat/hitModifiers.ts`). LDB 18 l.44 ; AA 07 l.65. */
+export function coupAuJet(cible: Combatant, res: AttackResult, arme: Weapon, attaquant: Combatant): { entree: EntreeDuCoup; compte: CompteDesCritiques } {
   const { compte, lieu } = compteDuCoup(res, arme, attaquant, cible, 0);
-  if (!res.touche) return { ligne: res.log, compte };
-  const tete = phraseDeTouche(res.touche, { ...res, location: compte.relance ? lieu : res.location, woundsLost: compte.blessures }, compte.critiques.length > 0, compte.relance);
-  // LDB 14 l.159
-  const empoignade = res.sansPrise === 'empoignade' ? ` ${t('cf.debutDEmpoignade', { name: res.touche.attaquant, foe: res.touche.cible })}` : '';
-  return { ligne: `${tete}${empoignade}`, compte };
+  const location = compte.relance ? lieu : res.location;
+  const chiffres: ChiffresDuCoup = { ...(location ? { lieu: location } : {}), relance: compte.relance, critique: compte.critiques.length > 0, degats: res.damage ?? 0, blessures: compte.blessures };
+  return { entree: entreeDuCoup(res, chiffres), compte };
 }
 
 /** L'arme inflige-t-elle l'État *En flammes* (un onHitEffect posant la Condition `en-flammes`, ex. Épée
@@ -1788,50 +1804,51 @@ export function profilDuCoup(weapon: Weapon, retenu: boolean): Weapon {
   return { ...w, qualities: kept, noFamilyQualities: true };
 }
 
-/** Les termes d'une ligne de touche que l'application ne change pas. MDG 13 l.605, l.614. */
-export interface ToucheDuJournal {
-  /** Le nom de l'attaquant au jet (`nomDe`). */
-  attaquant: PlayerText;
-  /** Le nom de la cible au jet (`nomDe`). */
-  cible: PlayerText;
+/** Qui frappe qui, gelés au jet par `nomDe`. */
+export interface CampsDuCoup { attaquant: PlayerText; cible: PlayerText }
+
+/** Termes d'une touche que l'application ne change pas. MDG 13 l.605, l.614 ; AA 10 l.98 ; ADE II 08 l.292 ; LDB 46 l.30. */
+export interface ToucheDuCoup extends CampsDuCoup {
+  id: 'touche';
   forme?: BodyShape;
-  /** Libellé de la mitigation (`BE+PA`, ou le BE multiplié d'une Structure, AA 10 l.98). */
-  mitigation: string;
-  /** `siegeMultiplier` du coup quand il dépasse 1 (ADE II 08 l.292) : les Dégâts de `res` le précèdent. */
+  mitigation: MitigationDesBlessures;
+  /** AA 10 l.98 */
+  structure?: { be: number; mult: number; taille: SizeCategory; tailleAttaquant: SizeCategory };
+  /** `siegeMultiplier` du coup quand il dépasse 1. ADE II 08 l.292 */
   siege?: number;
   coque?: 'petites-armes' | 'taille';
-  /** Libellé du Sort d'un Projectile magique (LDB 46 l.30). */
-  sort?: string;
+  sort?: { id: string };
 }
 
-/** La ligne de touche d'un coup : Localisation, Dégâts et Blessures tels que portés par `res`, marque Critique
- *  selon `critique`, Localisation relancée selon `relance`. Sans prise ni Dégâts sur la cible, la ligne ne chiffre
- *  rien. LDB 14 l.159 ; LDB 43 l.107 ; LDB 18 l.53, l.55 ; AA 07 l.32. */
-export function phraseDeTouche(
-  touche: ToucheDuJournal,
-  res: Pick<AttackResult, 'location' | 'damage' | 'woundsLost' | 'sansPrise' | 'degatsTransferes'>,
-  critique: boolean,
-  relance: boolean,
-): string {
-  const tete = touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: touche.sort, cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
-  if (touche.coque) {
-    return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
-  }
-  const nomme = res.location ? locationLabel(res.location, touche.forme) : '';
-  const localisee = nomme ? t('touche.localisee', { tete, lieu: relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme }) : tete;
-  const damage = (res.damage ?? 0) * (touche.siege ?? 1);
-  const degats = touche.siege ? t('touche.degatsDoubles', { degats: res.damage ?? 0, total: damage }) : damage;
-  const blessures = res.woundsLost ?? 0;
-  const phrase = res.sansPrise || res.degatsTransferes ? localisee : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - blessures, mitigation: touche.mitigation, blessures });
-  const marquee = critique ? t('touche.critique', { phrase }) : phrase;
-  return /[!?…]$/.test(marquee) ? marquee : `${marquee}.`;
+/** Ce que le coup a fait. LDB 62 l.272 */
+export type IssueDuCoup =
+  | ToucheDuCoup
+  | (CampsDuCoup & { id: 'manque' | 'rateEtAvantage' | 'echangeNeutre' })
+  | (CampsDuCoup & { id: 'repoussement'; metres: number; bloque: boolean })
+  | { id: 'horsDePortee'; attaquant: PlayerText };
+
+/** Ce qui arrive avec le coup ; les noms sont ceux du coup, seul le Martyr nomme un tiers. LDB 14 l.106, l.116 ; LDB 43 l.107 */
+export type IncidentDuCoup =
+  | { id: 'tirDansLeTas'; reussiteDueAuBonus: boolean }
+  | { id: 'tirDevieDansLaMelee' | 'riposte' | 'reactionDeBouclier' | 'reveil' }
+  | { id: 'martyr'; pretre: PlayerText; encaisses: number };
+
+/** L'entrée de la touche d'un Projectile magique au jet d'incantation : sa Localisation, ses Dégâts, ses Blessures, la
+ *  marque Critique de l'incantation. LDB 46 l.30 ; LDB 18 l.53 */
+export function coupDuProjectile(m: { issue: ToucheDuCoup; location?: HitLocation; damage?: number; woundsLost?: number; isCritical?: boolean }): EntreeDuCoup {
+  return entreeDuCoup(m, { ...(m.location ? { lieu: m.location } : {}), relance: false, critique: !!m.isCritical, degats: m.damage ?? 0, blessures: m.woundsLost ?? 0 });
 }
 
-/** La ligne de journal d'un coup APPLIQUÉ : la ligne de touche recomposée sur la Localisation, les Blessures
- *  et les Blessures critiques infligées (`critiques`), suivie des `ajouts`. LDB 18 l.53, l.55 ; LDB 63 l.32. */
-export function ligneDuCoup(res: AttackResult): string {
-  const tete = res.touche ? phraseDeTouche(res.touche, res, (res.critiques ?? 0) > 0, localisationRelanceeDe(res) !== undefined) : res.log;
-  return [tete, ...(res.ajouts ?? [])].filter(Boolean).join(' ');
+/** L'entrée de journal d'un coup APPLIQUÉ : Localisation, Blessures et Blessures critiques infligées (`critiques`)
+ *  telles que l'application les a écrites. LDB 18 l.53, l.55 ; LDB 63 l.32. */
+export function coupApplique(res: AttackResult): EntreeDuCoup {
+  return entreeDuCoup(res, {
+    ...(res.location ? { lieu: res.location } : {}),
+    relance: localisationRelanceeDe(res) !== undefined,
+    critique: (res.critiques ?? 0) > 0,
+    degats: res.damage ?? 0,
+    blessures: res.woundsLost ?? 0,
+  });
 }
 
 function applyHit(
@@ -1847,7 +1864,6 @@ function applyHit(
   extraAP = 0, // PA conférés par l'arme d'opposition du défenseur (Protectrice, LDB 62 l.296)
   withhold = false, // LDB 18 l.30 ; AA 07 l.59
 ): AttackResult {
-  const arme = weapon;
   // LDB 18 l.30 ; AA 07 l.59, l.61.
   const withholding = withhold && peutRetenirSesCoups(effectiveWeapon(weapon));
   const perdAtouts = withholding && rule('combat-aa-blessures') === 'aa';
@@ -1861,11 +1877,26 @@ function applyHit(
   const isCritical = (critical || empale) && !withholding; // LDB 18 l.30 ; AA 07 l.59
   // Éthéré (LDB 85 l.134) : « ne peut être blessée que par les Attaques magiques » — une attaque
   // non magique (créature non Magique/Démoniaque, arme non magique) passe au travers : 0 Blessure.
+  const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
+  // COQUE de navire (MDG 13) : petites armes sans effet sur le vaisseau (l.605) ; corps à corps mitigé
+  // par le TABLEAU DE COMPARAISON DES TAILLES (l.618-637), qui « remplace les modificateurs normaux » de
+  // Taille (l.616) → `noSize` ; plancher 0 Blessure (un coup trop faible ricoche, comme la bordée).
+  const hullAdj = hullHitAdjust(dmgSize, weapon, defender);
+  const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
+  // AA 10 l.98
+  const beMult = structureEnduranceMult(weapon, defender, attacker.size);
+  const siege = siegeMultiplier(weapon, defender);
+  const touche: ToucheDuCoup = {
+    id: 'touche', attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation: { pa: 'touches', be: 'deduit' },
+    ...(beMult > 1 ? { structure: { be: bonus(effectiveChar(defender, 'endurance')), mult: beMult, taille: effectiveSize(structureTaille(defender)), tailleAttaquant: effectiveSize(attacker.size) } } : {}),
+    ...(siege > 1 ? { siege } : {}),
+    ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
+  };
   if (incomingDamageNullified(defender, attacker, isMagicWeapon(weapon))) {
     return {
       hit: true, attackerRoll: atkBd.roll, ...detailDuJet(atkBd), netSL: dr, location: loc,
       damage: 0, woundsLost: 0, critical: isCritical, ...(withholding ? { retenu: true as const } : {}), sansPrise: 'ethere', advantageTo: 'attaquant', defenderDefeated: false,
-      log: t('touche.ethere', { attaquant: nomDe(attacker), cible: nomDe(defender) }),
+      issue: touche,
     };
   }
   // Charge montée (LDB 14 l.183) : DÉGÂTS calculés avec la Force (Bonus) et la Taille de la MONTURE.
@@ -1873,11 +1904,6 @@ function applyHit(
   // Tueur (LDB 10) : « utilisez le Bonus d'Endurance de votre adversaire comme votre Bonus de Force
   // s'il est plus élevé ; déterminez toujours ce point avant toute autre règle ».
   if (isSlayer(attacker)) sb = Math.max(sb, bonus(effectiveChar(defender, 'endurance')));
-  const dmgSize = dmgProxy?.size ?? attacker.size; // Taille servant aux règles de DÉGÂTS (Atouts conférés + ×N)
-  // COQUE de navire (MDG 13) : petites armes sans effet sur le vaisseau (l.605) ; corps à corps mitigé
-  // par le TABLEAU DE COMPARAISON DES TAILLES (l.618-637), qui « remplace les modificateurs normaux » de
-  // Taille (l.616) → `noSize` ; plancher 0 Blessure (un coup trop faible ricoche, comme la bordée).
-  const hullAdj = hullHitAdjust(dmgSize, weapon, defender);
   const weaponDmg = effectiveWeaponDamage(weapon, { bf: sb, passif: bonusPassifDeForce(attacker) }); // Dégâts réduits par l'usure de l'arme (LDB 62 l.135)
   const units = atkBd.roll % 10; // dé des unités (LDB 62 l.244/266) ; « 00 » → 0
   // Dévastatrice (max(DR, unités)) / Percutante (+unités), annulés par Inoffensive ; Atouts conférés
@@ -1901,31 +1927,18 @@ function applyHit(
   const sureShot = weapon.type === 'distance' ? talentRangedAPIgnore(attacker) : 0;
   // Coque bloquée (MDG 13) : petites armes (l.605) / case « – » du tableau des Tailles (l.614) →
   // AUCUNE Blessure ni Critique de navire ; sinon plancher 0 pour une coque (un coup faible ricoche).
-  const hullBlocked = !!hullAdj && 'blocked' in hullAdj;
   // LDB 62 l.76 ; AA 10 l.192 ; #4202.
   const sansDegats = 'aucun' in weapon.damage;
   const sansPrise: SansPrise | undefined = hullBlocked ? 'coque-bloquee'
     : sansDegats ? 'sans-degats'
     : isStructure(defender) && structureImmune(weapon, defender) ? 'structure-immune' : undefined;
   const woundsLost = hullBlocked || sansDegats ? 0 : woundsFromHit(weapon, defender, hullAdj ? 'corps' : loc, damage, extraAP - ignoredAP - sureShot, hullAdj ? 0 : 1, attacker.size); // Blindage de la Coque : MDG 12 l.232
-  // AA 10 l.98 — terme DIT au journal quand le BE d'une Structure est compté plusieurs fois.
-  const beMult = structureEnduranceMult(weapon, defender, attacker.size);
-  const beBase = bonus(effectiveChar(defender, 'endurance'));
-  const mitLabel = beMult > 1
-    ? t('touche.mitigationStructure', { be: beBase, mult: beMult, taille: SIZE_LABEL[effectiveSize(structureTaille(defender))], tailleAttaquant: SIZE_LABEL[effectiveSize(attacker.size)], total: beBase * beMult })
-    : 'BE+PA';
-  const siege = siegeMultiplier(weapon, defender);
   const newWounds = defender.wounds.current - woundsLost;
   const defeated = newWounds <= 0;
-  const touche: ToucheDuJournal = {
-    attaquant: nomDe(attacker), cible: nomDe(defender), forme: defender.bodyShape, mitigation: mitLabel,
-    ...(siege > 1 ? { siege } : {}),
-    ...(hullBlocked ? { coque: hullAdj.blocked === 'petites-armes' ? 'petites-armes' as const : 'taille' as const } : {}),
-  };
   // LDB 18 l.53, l.55 ; AA 07 l.25, l.32 ; #1595 c.6226467544.
   const coupCritique = causeDuCoupCritique({ critical: isCritical, attackerRoll: atkBd.roll, sansPrise });
   const relance = relanceLaLocalisation(defender, { coupCritique, prise: !sansPrise, current: defender.wounds.current });
-  const coup: AttackResult = {
+  return {
     hit: true,
     attackerRoll: atkBd.roll,
     ...detailDuJet(atkBd),
@@ -1941,10 +1954,8 @@ function applyHit(
     ...(sansPrise ? { sansPrise } : {}),
     advantageTo: 'attaquant',
     defenderDefeated: defeated,
-    touche,
-    log: '',
+    issue: touche,
   };
-  return { ...coup, log: issueAuJet(defender, coup, arme, attacker).ligne };
 }
 
 /** Blessures non critiques à la Localisation relancée (`CompteDesCritiques.relance`) ; queue d'`applyHit`.

@@ -11,7 +11,7 @@ import { draineEtLit } from '../../noyau/cascade.testkit';
 import type { Combatant, Weapon } from '../../engine/types';
 import type { AttackResult } from '../../engine/combat';
 import { MAIN_RENDUE } from '../../noyau/combatEffects';
-import { texteDe } from '../../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -27,7 +27,7 @@ const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 const tir = (): AttackResult => ({
   hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4,
-  critical: false, advantageTo: null, defenderDefeated: false, log: '',
+  critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
 });
 
 const arc = { label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 7 }, range: 30, qualities: [] } as unknown as Weapon;

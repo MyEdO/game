@@ -19,6 +19,7 @@ import type { Combatant, Weapon } from '../engine/types';
 import { testScene } from '../scenes/test-fixture';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,7 +55,7 @@ function setup(o: { talents?: { talentId: string; times: number }[]; reserve: nu
 
 /** Parade au Bouclier, Test opposé GAGNÉ par la défense au jet `roll`, DR opposé 3. */
 const defenseGagnee = (roll = 24): AttackResult => ({
-  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 3, critical: false, advantageTo: 'defenseur', defenderDefeated: false, log: 'Attaquant manque Défenseur.',
+  hit: false, attackerRoll: 64, defenderRoll: roll, netSL: 3, critical: false, advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   parryWeapon: SHIELD,
   defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll, success: true, sl: 2, mods: [], mode: 'parade' },
   attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [] },
@@ -63,7 +64,7 @@ const defenseGagnee = (roll = 24): AttackResult => ({
 /** Parade au Bouclier, Test opposé PERDU : l'attaquant touche. */
 const defensePerdue = (): AttackResult => ({
   hit: true, attackerRoll: 24, defenderRoll: 64, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, location: 'corps', damage: 6, woundsLost: 2,
-  log: 'Attaquant touche Défenseur.', parryWeapon: SHIELD,
+  issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
   defenderDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 64, success: false, sl: -1, mods: [], mode: 'parade' },
   attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 50, target: 50, roll: 24, success: true, sl: 2, mods: [] },
 } as unknown as AttackResult);

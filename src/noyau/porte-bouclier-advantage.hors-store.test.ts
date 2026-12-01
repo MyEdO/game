@@ -9,6 +9,7 @@ import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import type { Combatant, Weapon } from '../engine/types';
 import type { AttackResult } from '../engine/combat';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,7 +48,7 @@ function setup(defenderTalents: { talentId: string; times: number }[]): { attack
 /** Attaque où le DÉFENSEUR PERD (advantageTo 'attaquant'), a paré au Bouclier, encaisse une Blessure. */
 const loseWithShield: AttackResult = {
   hit: true, attackerRoll: 20, defenderRoll: 75, netSL: 2, location: 'corps', damage: 5, woundsLost: 5,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '', parryWeapon: SHIELD,
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, parryWeapon: SHIELD,
   defenderDetail: { target: 50, roll: 75, dr: -2 } as never,
 };
 const adv = (id: string) => banc.getState().battle!.combatants.find((c) => c.id === id)!.advantage;

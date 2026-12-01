@@ -18,7 +18,7 @@ import { setRule } from '../engine/policy';
 import { t } from '../i18n';
 import { makeRNG } from '../engine/dice';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -44,7 +44,7 @@ const tireur = (): Combatant => {
 };
 const touche = (woundsLost: number, over: Partial<AttackResult> = {}): AttackResult => ({
   hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: woundsLost, woundsLost,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche', ...over,
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST, ...over,
 }) as AttackResult;
 
 const poser = (combatants: Combatant[]): void => {
