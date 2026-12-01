@@ -31,6 +31,7 @@ import {
   valeurDIdentiteSchema,
 } from '../campagne';
 import { specialSchema } from '../jeu-de-taverne';
+import { offreDAubergeSchema } from '../hebergement';
 import { extendedTestSchema, testFixeDEquipageSchema } from '../mecanique';
 
 /** La classe de produit `(fabrique, rôles, clés d'extra)`. */
@@ -73,6 +74,7 @@ const POSES_DE_GRAMMAIRE = {
   'prix-saisonnier': prixSaisonnierSchema,
   'palier-de-billet': palierDeBilletSchema,
   'billet-de-route': routeBilletSchema,
+  'offre-d-auberge': offreDAubergeSchema,
   'marchandage-de-billet': marchandageDeBilletSchema,
   'provenance-de-valeur': provenanceDeValeurSchema,
   'provenances-de-route': provenancesDeRouteSchema,

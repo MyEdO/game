@@ -110,6 +110,8 @@ export const STRUCTURES_CIBLES = [
   { concept: "billet-de-route", signature: "prix+…", date: "2026-10-16" },
   { concept: "offre-d-auberge", signature: "id,prix,source", date: "2026-11-15" },
   { concept: "offre-d-auberge", signature: "id,prix,risque,source", date: "2026-11-15" },
+  // MyEdO/game#5468 (2026-12-01) — l'offre se reconnaît à sa pose : celle sans `prix` (`lieux-services.json`) devient visible.
+  { concept: "offre-d-auberge", signature: "id,source", date: "2026-12-01" },
   // #2533 (2026-10-17) — provenance des valeurs de route : formes CIBLES de la porte de #2533, que le détecteur de la base
   // de sa plage (`scripts/guards/lib/corpusDesComptes.mts`) doit reconnaître.
   { concept: "provenance-de-valeur", signature: "source", date: "2026-10-17" },
