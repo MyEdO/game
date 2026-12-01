@@ -153,8 +153,6 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
 import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
-import { traceLineOf } from '../engine/traceLine';
-import { libelleDeTest } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -653,7 +651,12 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   const slot = jets.touche ? fleeTouche(pd) : undefined;
   const jet = slot?.jet;
   journaliser(get, set, [
-    ...(d ? [ligneDeTexte(traceLineOf({ who: nomDe(foe), label: libelleDeTest('dans-le-dos'), roll: d.roll, target: d.target, sl: d.sl, success: d.success }))] : []),
+    ...(d ? [{
+      sorte: 'jet' as const,
+      camp: { nom: nomDe(foe), sujet: { teste: { skill: { id: 'corps-a-corps' } }, difficulte: d.difficulty }, roll: d.roll, cible: d.target, dr: d.sl },
+      reussi: d.success,
+      contexte: { id: 'dansLeDos' as const },
+    }] : []),
     ...(slot && jet?.target != null ? [{
       sorte: 'jet' as const,
       camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },

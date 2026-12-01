@@ -2350,6 +2350,8 @@ export const fr = {
   'casc.opposedResists': 'résiste',
   'casc.opposedPrevails': 'l’emporte',
   'casc.opposedTie': 'égalité, rien ne se passe',
+  // La précision du coup porté dans le dos d'un fuyard (LDB 15 l.63).
+  'casc.dansLeDos': 'dans le dos',
   'cf.defaite': 'Défaite…',
   'cf.victoire': 'Victoire !',
   'cf.lameBrisee': 'La lame de {name} ({weapon}) est BRISÉE par la manœuvre !',

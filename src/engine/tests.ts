@@ -313,14 +313,14 @@ export function combinerLesTests(roll: number, a: TestResult, b: TestResult): Co
   return { roll, a, b, level: passed === 2 ? 'full' : passed === 1 ? 'partial' : 'fail' };
 }
 
-/** Détail d'AFFICHAGE d'un Test (base + mod = cible · d100 · DR) — la forme des lignes de jet
- *  (RollLine / NightEntry.d). UNE construction partagée, au lieu d'objets recopiés par site.
+/** Détail d'AFFICHAGE d'un Test (base + mod = cible · d100 · DR) à sa Difficulté `difficulty` — la forme des lignes de
+ *  jet (RollLine / NightEntry.d). UNE construction partagée, au lieu d'objets recopiés par site.
  *  `mods` : le détail ÉTIQUETÉ (Soutien, allure forcée…) rendu en chips par `RollLine` — un site qui
  *  connaît l'origine de son écart la NOMME, il ne laisse pas un « −30 » anonyme. */
-export function testDetail(label: string, base: number, t: TestResult, mods?: ModLine[]): {
-  label: string; base: number; modifier: number; target: number; roll: number; success: boolean; sl: number; mods?: ModLine[];
+export function testDetail(label: string, base: number, t: TestResult, difficulty: Difficulty, mods?: ModLine[]): {
+  label: string; base: number; modifier: number; target: number; roll: number; success: boolean; sl: number; difficulty: Difficulty; mods?: ModLine[];
 } {
-  return { label, base, modifier: t.target - base, target: t.target, roll: t.roll, success: t.success, sl: t.sl, ...(mods?.length ? { mods } : {}) };
+  return { label, base, modifier: t.target - base, target: t.target, roll: t.roll, success: t.success, sl: t.sl, difficulty, ...(mods?.length ? { mods } : {}) };
 }
 
 /** Vainqueur d'un Test opposé (LDB 12 l.160) : `egalite` = statu quo, aucun vainqueur. */

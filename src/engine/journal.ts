@@ -50,7 +50,7 @@ type CampOppose = CampDuJet & { nom: PlayerText; dr: number };
 export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number }
   | { id: 'marcheForcee'; extenue: number }
-  | { id: 'naufrage' | 'repriseDeControle' }
+  | { id: 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
   | { id: 'contreSort'; net: number }
   | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
   | { id: 'disponibilite'; quantite: number }

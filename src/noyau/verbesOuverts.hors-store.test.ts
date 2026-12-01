@@ -62,7 +62,7 @@ const { H, E, etat: BASE } = leDuel();
 const tr = (roll: number, target: number): TestResult => ({ ...evaluateTest(roll, target), base: target });
 const bd = (label: string, roll: number, target: number): RollBreakdown => {
   const t = evaluateTest(roll, target);
-  return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success };
+  return { label, base: target, modifier: 0, target, roll, sl: t.sl, success: t.success, difficulty: 'intermediaire' };
 };
 const COUP: AttackResult = {
   hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',

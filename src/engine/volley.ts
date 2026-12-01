@@ -6,7 +6,7 @@
  */
 import { findTrappingById } from '../data';
 import { d100, type RNG } from './dice';
-import type { RollBreakdown } from './combat';
+import type { JetDePiece } from './combat';
 import { attackDRAdjust } from './qualities/dispatch';
 import { mannedPosteWeapon, loadedAmmo, weaponWithAmmo } from './items';
 import { crewedFireWeapon } from './crewedWeapon';
@@ -21,7 +21,7 @@ export interface VolleyShot {
   /** Arme EFFECTIVE de la pièce (munition + sous-effectif). */
   weapon: Weapon;
   /** Le jet de la pièce (MDG 14 l.128). */
-  jet: RollBreakdown;
+  jet: JetDePiece;
   /** uid de la pièce (`item.uid`) — pour la décharger après le tir. */
   posteUid: string;
   /** Munition TIRÉE — consommée par l'appelant (MDG 12 l.410-424). */
@@ -58,7 +58,7 @@ export function resolveVolley(
     weapon = crewedFireWeapon(weapon, presents);
     if (sansEquipe(presents)) weapon = armeSansEquipe(weapon); // AA 10 l.148
     const gunDR = dr + attackDRAdjust(weapon, success); // LDB 62 l.288, l.323
-    const jet: RollBreakdown = { label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), success, sl: gunDR };
+    const jet: JetDePiece = { label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll: d100(rng), success, sl: gunDR };
     shots.push({ tireur, weapon, ammo, jet, posteUid: poste.item.uid, reload: weapon.reload ?? 0 });
   }
   return shots;

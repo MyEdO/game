@@ -23,6 +23,7 @@ import {
 } from './combat';
 import { evaluateTest, hydrateTR, bumpSL } from './tests';
 import { makeRNG } from './dice';
+import { tirDOrigine } from './tests.testkit';
 import { Combatant, Weapon, DIFFICULTY_MODIFIERS } from './types';
 import { attaqueNaturelle } from './creatureAttacks';
 import { ligneDeRegle, refDeRegle } from './reglesChiffrees';
@@ -30,6 +31,7 @@ import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import { findTrappingById, refLabel } from '../data';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+
 
 const mk = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -161,17 +163,17 @@ describe('Atouts Dévastatrice / Percutante (LDB 62 l.244/266)', () => {
   // Sans Atout : dégâts = 8 + 2 = 10 → woundsLost 7. Dévastatrice : 8 + max(2,4)=12 → 9. Percutante : 8+2+4=14 → 11.
   const ranged = (qualities: string[]) => ({ label: 'X', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities: qualities.map((s) => parseQualityInstance(s)!) });
   it('Dévastatrice : dégâts utilisent max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(7);
-    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Dévastatrice']), 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged([]), 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Dévastatrice']), 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('De plaies atroces (qualité magique ADE II 4 l.239) = Dévastatrice : max(DR, dé des unités)', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged(['De plaies atroces']), 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged(['De plaies atroces']), 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
   it('Percutante : +dé des unités sur les dégâts', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Percutante']), 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(11);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Percutante']), 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(11);
   });
   it('Inoffensive annule Dévastatrice et Percutante', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Dévastatrice', 'Percutante', 'Inoffensive']), 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(7);
+    expect(resolveStrayRangedHit(mk(), mk(), ranged(['Dévastatrice', 'Percutante', 'Inoffensive']), 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7);
   });
 });
 
@@ -217,13 +219,13 @@ describe('Taille — défense −2 DR/catégorie en parade (LDB 85 l.370)', () =
 describe('Taille — Dégâts ×N + Atouts conférés (LDB 85 l.360-361)', () => {
   const ranged = { label: 'Arc', type: 'distance' as const, damage: { plusBF: false, flat: 8 }, qualities: [] };
   it('attaquant Énorme (+2 cat) vs Moyen : ×2 + Dévastatrice + Percutante, AVANT soak', () => {
-    expect(resolveStrayRangedHit(mk(), mk(), ranged, 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(7); // 8+2 −3
+    expect(resolveStrayRangedHit(mk(), mk(), ranged, 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(7); // 8+2 −3
     // (8 + max(2,4) + 4)×2 − 3 = 32 − 3 = 29
-    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(29);
+    expect(resolveStrayRangedHit(mk({ size: 'enorme' }), mk(), ranged, 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(29);
   });
   it('+1 cat (Grande vs Moyen) : Dévastatrice mais pas de ×N', () => {
     // 8 + max(2,4)=12, ×1 → 12 − 3 = 9
-    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, 34, 52, { rng: makeRNG(1595) }).woundsLost).toBe(9);
+    expect(resolveStrayRangedHit(mk({ size: 'grande' }), mk(), ranged, 34, 52, { rng: makeRNG(1595) }, tirDOrigine(34, 52)).woundsLost).toBe(9);
   });
 });
 
@@ -231,7 +233,7 @@ describe('resolveStrayRangedHit — tir dévié sur un allié (LDB 14 l.116)', (
   it('touche automatiquement la victime depuis le jet d’origine (sans relancer)', () => {
     const att = mk({ label: 'Tireur' });
     const ally = mk({ label: 'Allié', wounds: blessuresDeBase(10) });
-    const res = resolveStrayRangedHit(att, ally, bow, 30, 55, { rng: makeRNG(1595) }); // roll 30 ≤ cible 55 → touche
+    const res = resolveStrayRangedHit(att, ally, bow, 30, 55, { rng: makeRNG(1595) }, tirDOrigine(30, 55)); // roll 30 ≤ cible 55 → touche
     expect(res.hit).toBe(true);
     expect(res.woundsLost).toBeGreaterThan(0); // dégâts recalculés sur l'allié
     expect(res.location).toBeTruthy();
