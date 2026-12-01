@@ -88,8 +88,8 @@ export function nomDIndividu(etat: EtatDesIndividus): NomDIndividu {
   };
 }
 
-/** La fiche sous le NOM de l'entité (`nomDEntite`) : la fiche donne les valeurs, l'entité le nom —
- *  en combat comme hors combat. L'individu anonyme y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
+/** La fiche sous le NOM de l'entité (`nomDEntite`) et sa faction (`SceneEntity.faction`) : la fiche donne les valeurs,
+ *  l'entité le nom et l'appartenance — en combat comme hors combat. L'individu anonyme y reçoit son âge, sa taille, ses yeux et ses cheveux, tirés sur la
  *  graine de son id (`tirerLesDetails`, #3712). */
 function fiche(ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche>>, presetDe: ResolveurDePreset, resolveTrapping?: TrappingResolver): Combatant {
   const c = spawnEnemy(p.porteur, ent.id, ent.z ? { ...ent.pos, z: ent.z } : { ...ent.pos }, {
@@ -102,6 +102,7 @@ function fiche(ent: SceneEntity, p: NonNullable<ReturnType<typeof porteurDeFiche
   });
   const nom = nomDEntite(ent, presetDe);
   if (nom) c.label = nom;
+  if (ent.faction) c.faction = ent.faction.id;
   const anonyme = individuAnonyme(ent);
   if (anonyme) c.details = tirerLesDetails(anonyme.race, makeRNG(hashSeed(`details:${ent.id}`)));
   return c;

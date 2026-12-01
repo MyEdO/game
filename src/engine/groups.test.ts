@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import type { Combatant } from './types';
@@ -31,6 +31,8 @@ import groupsJson from '../data/groups.json';
 import { ciblePsy } from './psych/ciblage';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { brancherLeCatalogue } from './policy';
+import { bibliothequeAvecLaConfrerie, CONFRERIE, GROUPE_DE_LA_CONFRERIE, LIGUE } from './factionsDeTest.testkit';
 
 describe('Groupes — dérivation par id canonique & matching strict (LDB 21, P3)', () => {
   it('la CATÉGORIE de la créature est DÉCLARÉE sur son entrée (`grantGroups`) — plus aucune dérivation par folder', () => {
@@ -369,5 +371,26 @@ describe('`SPEC_SOURCES[src].entree` : une entrée seulement sur un registre de 
     expect(SPEC_SOURCES[vocabulaire].entree(SPEC_SOURCES[vocabulaire].pool()[0])).toBeUndefined();
     const culte = SPEC_SOURCES.cultBlessings.pool()[0];
     expect(SPEC_SOURCES.cultBlessings.entree(culte)?.id).toBe(culte);
+  });
+});
+
+describe('un membre porte les Groupes de sa faction, lus au catalogue de la partie (#5513)', () => {
+  const CAT = bibliothequeAvecLaConfrerie();
+  beforeEach(() => brancherLeCatalogue(() => CAT));
+  afterEach(() => brancherLeCatalogue(null));
+
+  it('le membre de la confrérie porte son Groupe, effectif et perçu ; le membre d’une faction sans Groupe et le sans-faction, non', () => {
+    const membre = combattantDeTest({ id: 'frere', faction: CONFRERIE });
+    expect(groupesDe(membre)).toContain(GROUPE_DE_LA_CONFRERIE);
+    expect(groupesPercus(membre)).toContain(GROUPE_DE_LA_CONFRERIE);
+    expect(groupesDe(combattantDeTest({ id: 'ligueur', faction: LIGUE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+    expect(groupesDe(combattantDeTest({ id: 'passant' }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+
+  it('la Haine du Groupe de la confrérie se déclenche face à un membre, pas face au passant', () => {
+    const chasseur = combattantDeTest({ id: 'chasseur', psychTraits: [{ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE) }] });
+    const membre = combattantDeTest({ id: 'frere', kind: 'ennemi', faction: CONFRERIE });
+    expect(targetedTrigger(chasseur, [sourceCombattant(membre)])).toEqual({ type: 'haine', cible: ciblePsy.groupe(GROUPE_DE_LA_CONFRERIE), sourceId: 'frere', indice: undefined });
+    expect(targetedTrigger(chasseur, [sourceCombattant(combattantDeTest({ id: 'passant', kind: 'ennemi' }))])).toBeNull();
   });
 });
