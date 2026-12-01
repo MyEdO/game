@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { Difficulty } from './types';
 import { MINUTES_PER_DAY } from './clock';
 import { contractDisease, symptomOnTick, tickDisease } from './disease';
+import { catalogueDu } from './catalogueDu';
 import { flowSchema, noeudTestFixe, type gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { schema as schemaDesSymptomes } from '../data/schemas/defs/symptoms';
 import { schema as schemaDesMaladies } from '../data/schemas/defs/maladies';
@@ -11,6 +12,7 @@ import { combattantDeTest } from './combattantDeTest.testkit';
 import { desEnSuite } from './dice.testkit';
 import { porteEntretien } from './upkeepPorte.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, idDeFixtureSousCatalogue, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const vide = catalogueDeTest({});
@@ -45,10 +47,7 @@ const maladie = {
   dailyTest: { symptomId: fievre, test: noeud('intermediaire', aggravation) },
 } satisfies NonNullable<LivreDeTest['maladies.json']>[number];
 const cat = catalogueDeTest({
-  'books.json': [
-    { type: 'books', id: ldb.book, label: 'Livre de base', abbr: 'LDB', language: 'VF', folder: null },
-    { type: 'books', id: edoc.book, label: 'Compagnon', abbr: 'EDOC', language: 'VF', folder: null },
-  ],
+  'books.json': collectionDuCatalogue('books', catalogueDu({})).filter(({ id }) => id === ldb.book || id === edoc.book),
   'skills.json': [{
     type: 'skills', id: resistance, label: 'Résistance', characteristic: 'endurance', acces: 'base',
     source: { ...ldb, page: 129, note: 'LDB 09 l.467' },

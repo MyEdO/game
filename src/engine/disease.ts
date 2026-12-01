@@ -42,6 +42,7 @@ import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
 import type { DiseaseSymptom, DiseaseTime } from '../data/schemas/defs/maladies';
+import type { SymptomCapabilities } from '../data/schemas/defs/symptoms';
 import type { SujetContextualise } from './skills';
 import { nomDe } from './nom';
 import { ligneDeTexte, type EntreeDuJournal } from './journal';
@@ -55,8 +56,6 @@ export {
   severiteEffective,
   symptomSuppressed,
 } from './passifsDeMaladie';
-
-type SymptomCapabilities = NonNullable<EntreeDuDataset<'symptoms'>['capabilities']>;
 
 const diseaseLabel = (id: string, cat: Catalogue): PlayerText => refLabel('maladies', { id }, undefined, cat);
 const symptomLabel = (id: string, cat: Catalogue): PlayerText => refLabel('symptoms', { id }, undefined, cat);

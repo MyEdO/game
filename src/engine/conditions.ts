@@ -100,12 +100,12 @@ const marqueurParId = indexParId('etats', NARRATIVE_MARKERS);
  *  (`NARRATIVE_MARKERS`), `undefined` hors des deux. SOURCE UNIQUE du jeu d'ids d'État connus : le
  *  prédicat d'une frontière (`!!etatConnu(id)` : console `devtools.condition`), la sévérité (`conditionSeverity`) et l'icone
  *  (`gameIso/effectIcons.conditionMeta`) le composent. */
-export function etatConnu(id: string, cat: Catalogue = catalogueDuProcessus()): { label: string; severity?: number; icon?: IconId } | undefined {
-  return entreeDe('etats', id, cat) ?? marqueurParId(id);
+export function etatConnu(id: string, cat?: Catalogue): { label: string; severity?: number; icon?: IconId } | undefined {
+  return (cat === undefined ? findConditionById(id) : entreeDe('etats', id, cat)) ?? marqueurParId(id);
 }
 
 /** L'État `id` que `etatConnu` résout ; un id hors des deux LÈVE (#1463 LD.1, #2995). */
-export function etatExige(id: string, cat: Catalogue = catalogueDuProcessus()): { label: string; severity?: number; icon?: IconId } {
+export function etatExige(id: string, cat?: Catalogue): { label: string; severity?: number; icon?: IconId } {
   const etat = etatConnu(id, cat);
   if (!etat) throw new Error(t('etats.inconnu', { id }));
   return etat;
