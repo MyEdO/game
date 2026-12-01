@@ -58,6 +58,7 @@ import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
@@ -707,22 +708,24 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
    * du joueur — la cascade `rythmeForceATerre` — et non seulement depuis le résolveur pur. Le dé
    * des bêtes vit dans `battleRng` : on cherche la graine qui produit le cas, sans stub.
    */
-  function consequencesSurEchecDuConducteur(seed: number): string[] {
+  function consequencesSurEchecDuConducteur(seed: number): EntreeDuJournal[] {
     seedBattleRng(seed);
     const st = get().pendingCascade!.participants.find((s) => s.kind === 'rythmeForceATerre')!;
     // Échec SIMPLE (−1 DR) : pas de Problème de véhicule (l.253 côté conducteur), seules les bêtes jouent.
     const rate = { ...st, result: { roll: 99, target: st.target!, sl: -1, success: false } } as typeof st;
     const out = applierDe('rythmeForceATerre')!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
-    return lignesDeLApplier(out);
+    return out?.applique ?? [];
   }
 
   it('l.253 — Échec Impressionnant d’une bête : l’État Exténué SUPPLÉMENTAIRE est atteignable depuis la cascade', () => {
     ouvreJournee();
+    let entrees: EntreeDuJournal[] = [];
     let lignes: string[] = [];
     for (let seed = 1; seed <= 300 && !lignes.some((l) => l.includes('supplémentaire')); seed++) {
-      lignes = consequencesSurEchecDuConducteur(seed);
+      entrees = consequencesSurEchecDuConducteur(seed);
+      lignes = entrees.map((e) => texteDe(e));
     }
-    expect(lignes.some((l) => l.includes('Exténuée')), 'la bête rate sa Résistance (l.229)').toBe(true);
+    expect(entrees, 'la bête rate sa Résistance (l.229)').toContainEqual(jetDe({ skill: 'resistance' }, { nom: null }, { reussi: false, contexte: { id: 'beteExtenuee' } }));
     expect(
       lignes.some((l) => l.includes('Échec Impressionnant ou pire') && l.includes('supplémentaire')),
       'l.253 : État Exténué supplémentaire, sur le chemin JOUEUR',
@@ -733,7 +736,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
     ouvreJournee();
     let lignes: string[] = [];
     for (let seed = 1; seed <= 4000 && !lignes.some((l) => l.includes('Blessures de plus')); seed++) {
-      lignes = consequencesSurEchecDuConducteur(seed);
+      lignes = consequencesSurEchecDuConducteur(seed).map((e) => texteDe(e));
     }
     const blessee = lignes.find((l) => l.includes('Blessures de plus'));
     expect(blessee, 'l.253 : 1d10 Blessures à la bête, sur le chemin JOUEUR').toBeTruthy();

@@ -4,7 +4,7 @@ import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
   CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, stepDetail,
-  stepPrecision, swimTestLabel, testSkillLabel, tonDuFait,
+  stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
   type ContexteDuJet, type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type FaitDEtat, type RecapTone, type SujetDuCamp,
 } from '../noyau/index';
@@ -51,6 +51,9 @@ const drSigne = (dr: number, accorde?: number): string => `${dr >= 0 ? '+' : ''}
 /** Ce que nomme un sujet : sa Compétence ou sa Caractéristique, ou le libellé de sa donnée. */
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
 
+/** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
+const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? DIFFICULTY_LABELS[s.difficulte] : '');
+
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
   if ('libelle' in s) return s.libelle;
@@ -83,6 +86,45 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
     nomme: true, dr: true,
   }),
+  mainEnsanglantee: (_c, e) => ({
+    label: t('cf.mainEnsanglanteeLabel', { test: libelleDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'cf.mainEnsanglanteeTenue' : 'casc.autoRowMiss'),
+    nomme: true, dr: true,
+  }),
+  ambitionAneantie: (_c, e) => ({
+    label: t('eff.ambitionLabel', { skill: nomDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
+    nomme: true, dr: true,
+  }),
+  beteExtenuee: (_c, e) => ({
+    label: t('tf.beteLabel', { skill: nomDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'tf.beteTientBon' : 'tf.beteExtenuee'),
+    nomme: false, dr: true,
+  }),
+  calfatage: (_c, e) => ({
+    label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
+    nomme: false, dr: true,
+  }),
+  renflouage: (c, e) => ({
+    label: t('fleuve.renflouageLabel', {
+      skill: nomDuSujet(e.camp.sujet),
+      diff: difficulteDuSujet(e.camp.sujet),
+      enc: c.encombrement ? t('fleuve.malusDEncombrement', { total: -strandingPenalty(c.encombrement.bateau, c.encombrement.cargaison), boat: c.encombrement.bateau, cargo: c.encombrement.cargaison }) : '',
+    }),
+    issue: t(e.reussi ? 'fleuve.renflouageReussi' : 'fleuve.renflouageRate'),
+    nomme: false, dr: true,
+  }),
+  detection: (_c, e) => {
+    const s = e.camp.sujet;
+    return {
+      label: 'teste' in s
+        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
+        : s.libelle,
+      issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
+      nomme: false, dr: true,
+    };
+  },
   repriseDeControle: (_c, e) => ({
     label: t('tf.repriseDeControle', { name: e.camp.nom ?? '' }),
     issue: t(e.reussi ? 'tf.controleTenu' : 'tf.controlePerdu'),

@@ -51,6 +51,8 @@ export type ContexteDuJet =
   | { id: 'faim' | 'soif'; malus: number }
   | { id: 'marcheForcee'; extenue: number }
   | { id: 'naufrage' | 'repriseDeControle' | 'dansLeDos' }
+  | { id: 'mainEnsanglantee' | 'ambitionAneantie' | 'beteExtenuee' | 'calfatage' | 'detection' }
+  | { id: 'renflouage'; encombrement?: { bateau: number; cargaison: number } }
   | { id: 'contreSort'; net: number }
   | { id: 'ragot'; cargaison: string; relation?: 'surplus' | 'produit' }
   | { id: 'disponibilite'; quantite: number }

@@ -1028,17 +1028,11 @@ export function crowdEligible(scene: Scene | null, battle: BattleState, attacker
  *  doivent choisir une cible ou une Action différente » (rien n'est consommé). */
 export function attackWardGate(attacker: Combatant, target: Combatant, rng: RNG): { allowed: boolean; lines: EntreeDuJournal[] } {
   if (!hasActiveFlag(target, 'attackWardFM')) return { allowed: true, lines: [] };
-  const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE), 'accessible', rng);
-  if (t.success) {
-    return { allowed: true, lines: [ligneDeTexte(tr('cs.shameOvercome', { name: nomDe(attacker), roll: t.roll, target: t.target, foe: nomDe(target) }))] };
-  }
-  return {
-    allowed: false,
-    lines: [
-      ligneDeTexte(tr('cf.testDeProtectionRate', { name: nomDe(attacker), roll: t.roll, target: t.target })),
-      ligneDeTexte(tr('cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })),
-    ],
-  };
+  const difficulte: Difficulty = 'accessible';
+  const t = rollTest({ porteur: attacker.id, teste: FORCE_MENTALE }, testValue(attacker, FORCE_MENTALE), difficulte, rng);
+  const jet: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(attacker), sujet: { teste: FORCE_MENTALE, difficulte }, roll: t.roll, cible: t.target, dr: t.sl }, reussi: t.success };
+  const suite = tr(t.success ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) });
+  return { allowed: t.success, lines: [jet, ligneDeTexte(suite, { rattache: true })] };
 }
 
 /** Surprise au début du combat (LDB 13 l.52-81) : le camp pris en EMBUSCADE (`surprisedSide`) subit UN
@@ -4645,14 +4639,16 @@ export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: 
 export function aiHandGate(get: Get, set: SetFn, attacker: Combatant, weaponUid?: string): boolean {
   const gHand = attackHandGate(attacker, weaponUid);
   if (!gHand) return true;
-  const gt = rollSansPilote(get, attacker, DEXTERITE, testValue(attacker, DEXTERITE), 'accessible', battleRng());
+  const difficulte: Difficulty = 'accessible';
+  const gt = rollSansPilote(get, attacker, DEXTERITE, testValue(attacker, DEXTERITE), difficulte, battleRng());
   const bg = get().battle;
+  const jet: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(attacker), sujet: { teste: DEXTERITE, difficulte }, roll: gt.roll, cible: gt.target, dr: gt.sl }, reussi: gt.success, contexte: { id: 'mainEnsanglantee' } };
   if (!gt.success) {
     const { lignes, tient } = glisseDeLaMain(get, set, attacker, gHand);
-    if (bg) set({ battle: { ...touchActors(get()).battle!, log: [...bg.log, ev('information', ligneDeTexte(tr('cf.mainEnsanglanteeRatee', { name: nomDe(attacker), roll: gt.roll, target: gt.target })), attacker.id), ...evLines(lignes, 'detail', attacker.id)] } });
+    if (bg) set({ battle: { ...touchActors(get()).battle!, log: [...bg.log, ev('information', jet, attacker.id), ...evLines(lignes, 'detail', attacker.id)] } });
     return tient;
   }
-  if (bg) set({ battle: { ...bg, log: [...bg.log, ev('information', ligneDeTexte(tr('cf.mainEnsanglanteeReussie', { name: nomDe(attacker), roll: gt.roll, target: gt.target })), attacker.id)] } });
+  if (bg) set({ battle: { ...bg, log: [...bg.log, ev('information', jet, attacker.id)] } });
   return true;
 }
 

@@ -518,7 +518,7 @@ export function difficulteDEntreeEnFrenesie(): Difficulty {
   return rule('frenesie-difficulte');
 }
 
-const CALME: TestDesigne = { skill: { id: 'calme' } };
+export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */
 export function calmeValue(c: Combatant): number {
