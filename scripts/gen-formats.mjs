@@ -19,6 +19,8 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { libererSessions, repoProgram } from './guards/lib/tsProgram.mjs'
+import { listerEntrees } from './guards/lib/lister.mjs'
+import { porteDeTousLesProjets } from './guards/lib/porteDesProjets.mjs'
 import { lancerDepuisCLI } from './docs/lib/ecriture-derives.mjs'
 
 const require = createRequire(import.meta.url)
@@ -36,6 +38,19 @@ export const RACINES = [
   { constante: 'FORMAT_EXPORT_HEROS', module: 'src/noyau/persistance/roster.ts', type: 'ExportDeHeros' },
   { constante: 'FORMAT_CALQUES', module: 'src/noyau/edition/calque.ts', type: 'CalquesStockes' },
 ]
+
+/** Chaque projet déclare sa racine `ContenuDuProjet` dans son `format.ts`. MyEdO/game#5251 */
+function racinesDesProjets() {
+  const projets = path.join(RACINE_DU_DEPOT, 'projets')
+  return listerEntrees(projets, { porte: porteDeTousLesProjets }).entrees
+    .filter((d) => d.nature === 'directory').map((d) => d.nom).sort()
+    .flatMap((nom) => {
+      const dossier = `projets/${nom}`
+      return listerEntrees(path.join(RACINE_DU_DEPOT, dossier), { porte: porteDeTousLesProjets }).entrees.some((e) => e.nom === 'format.ts' && e.nature === 'file') ? [{
+        constante: nom, module: `${dossier}/format.ts`, type: 'ContenuDuProjet',
+      }] : []
+    })
+}
 
 /** Fichier virtuel qui nomme chaque racine (`R<i>`), ajouté au programme du dépôt. */
 const SONDE = 'src/__formats_sonde.ts'
@@ -174,7 +189,7 @@ export class FormatNonDerivable extends Error {
  * alias de sonde ajoutés à ceux des `racines`. REND `lire({ checker, alias })`, `alias` = nom → déclaration.
  */
 function dansLeProgramme({ racineDuDepot = RACINE_DU_DEPOT, racines = RACINES, recouvrement = {}, avant = [], extra = '' }, lire) {
-  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SONDE]: texteDeSonde(racines) + extra, ...recouvrement })
+  const prog = repoProgram(racineDuDepot, (_, cle) => [...avant.map((f) => `${cle}/${f}`), `${cle}/${SONDE}`], { [SONDE]: texteDeSonde(racines) + extra, ...recouvrement }, {}, { porte: porteDeTousLesProjets })
   const erreurs = []
   try {
     const { checker, program } = prog
@@ -215,18 +230,28 @@ export function defsDeSequence(options = {}) {
   })
 }
 
-/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
-export function rendre() {
-  return new Map([[SORTIE, texteDeSortie(calculerFormats())]])
-}
+const formatsDuDepot = () => calculerFormats({ racines: [...RACINES, ...racinesDesProjets()] })
+
+const constanteDesProjets = 'FORMAT_DES_CONTENUS_DE_PROJET'
 
 const texteDeSortie = (formats) =>
   `// GÉNÉRÉ par scripts/gen-formats.mjs (#2404) — jamais édité, jamais commité.\n`
-  + formats.map((e) => `export const ${e.constante} = '${e.format}';\n`).join('')
+  + formats.slice(0, RACINES.length).map((e) => `export const ${e.constante} = '${e.format}';\n`).join('')
+  + `\nexport const ${constanteDesProjets} = {\n`
+  + formats.slice(RACINES.length).map((e) => `  [${JSON.stringify(e.constante)}]: '${e.format}',\n`).join('')
+  + '} as const;\n'
+
+/** Contrat `rendre()` de `GENERATORS` (scripts/docs/build-all.mjs) : cible → texte, sans écrire. */
+export function rendre() {
+  return new Map([[SORTIE, texteDeSortie(formatsDuDepot())]])
+}
 
 export function* produire() {
-  const formats = calculerFormats()
-  for (const e of formats) console.log(`gen-formats — ${e.constante} = ${e.format} (${e.noeuds} nœuds)`)
+  const formats = formatsDuDepot()
+  for (const [i, e] of formats.entries()) {
+    const nom = i < RACINES.length ? e.constante : `${constanteDesProjets}[${JSON.stringify(e.constante)}]`
+    console.log(`gen-formats — ${nom} = ${e.format} (${e.noeuds} nœuds)`)
+  }
   yield {
     out: texteDeSortie(formats),
     path: SORTIE,

@@ -1,12 +1,23 @@
 // Le socle de la compagnie est au même rectangle sur le hameau, un service, la fiche et l'expédition ; avec sept
 // héros, chacun reste atteignable (le socle défile en largeur).
 // Usage : node projets/roguelite/recette/socle.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, erreurs, geste, lancer, page, surLaPartieFixe } from './commun.mjs';
+import { CAPTURES, erreurs, geste, lancer, page, surLaPartieFixe, membres, reserve } from './commun.mjs';
 
 (async () => {
   const b = await lancer();
   const p = await page(b, [1366, 768], surLaPartieFixe((e) => {
-    for (let n = e.roster.length; n < 7; n++) e.roster.push({ ...structuredClone(e.roster[0]), c: { ...structuredClone(e.roster[0].c), id: `${e.roster[0].c.id}-copie-${n}`, label: `Copie ${n}` } });
+    for (let n = membres(e).length; n < 7; n++) {
+      const heros = structuredClone(membres(e)[0]);
+      heros.id = `${heros.id}-copie-${n}`;
+      heros.label = `Héros ${n + 1}`;
+      const ids = new Map(heros.items.map((o) => [o.uid, `${o.uid}-copie-${n}`]));
+      for (const objet of heros.items) objet.uid = ids.get(objet.uid);
+      for (const set of heros.loadouts ?? []) {
+        if (set.main) set.main = ids.get(set.main);
+        if (set.secondaire) set.secondaire = ids.get(set.secondaire);
+      }
+      reserve(e).push({ heros, lieu: null });
+    }
   }));
   const rect = () => p.$eval('.socle-compagnie', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(','); });
   const rects = { hameau: await rect() };

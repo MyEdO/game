@@ -58,7 +58,7 @@ export function ajusterLeFond(): void {
 
 const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `<span class="etiquette compte or">${x}</span>`).join('')}</div>`;
 
-function enseigne(e: J.Etat, b: J.Batiment) {
+function enseigne(e: J.PartieDuRoguelite, b: J.Batiment) {
   const [x, y] = ANCRES[b.id];
   const suivant = b.paliers[e.batiments[b.id] + 1];
   const peutBatir = !!suivant && !J.refusDeLaBourse(J.bourseDe(e.roster), J.enCouronnes(suivant.cout)) && e.trophees >= suivant.trophees;
@@ -69,14 +69,14 @@ function enseigne(e: J.Etat, b: J.Batiment) {
 }
 
 /** Le bâtiment où mène l'étape en cours de la quête : le départ se prépare au Cartographe. */
-const batimentDeQuete = (e: J.Etat): J.IdBatiment | undefined => {
+const batimentDeQuete = (e: J.PartieDuRoguelite): J.IdBatiment | undefined => {
   const mene = J.etapeEnCours(e)?.mene;
   return mene === 'depart' ? 'cartographe' : mene;
 };
 
 /** La quête en cours, au cadre de la note : son nom au ruban, puis son étape en cours (`J.etapeEnCours`), son titre,
  *  sa consigne et, au hameau, le geste qui ouvre son écran ; l'Autel tombé, plus rien n'attend. */
-function noteDeQuete(e: J.Etat): string {
+function noteDeQuete(e: J.PartieDuRoguelite): string {
   const q = J.etapeEnCours(e);
   if (!q) return '';
   const geste = e.expedition ? '' : q.mene === 'depart' ? 'data-a="ouvrir-depart"' : q.mene ? `data-a="batiment" data-id="${q.mene}"` : '';
@@ -85,20 +85,20 @@ function noteDeQuete(e: J.Etat): string {
 }
 
 /** L'avancée de la partie, au carnet : un losange par maître de route, plein une fois vaincu. */
-function maitres(e: J.Etat): string {
+function maitres(e: J.PartieDuRoguelite): string {
   const maitres = J.DESTINATIONS.map((d) => `<i class="${e.bossVaincus.includes(d.id) ? 'plein' : ''}" data-bulle="${esc(d.nom)}"></i>`).join('');
   return `<div class="but"><span class="nom-propre petit gothique">${J.victoireFinale(e) ? 'L’Autel du Chaos est tombé' : 'Maîtres vaincus'}</span><span class="niveaux" aria-label="${e.bossVaincus.length} sur ${J.DESTINATIONS.length} maîtres vaincus">${maitres}</span></div>`;
 }
 
 /** L'action du coin : partir, ou, quand personne n'est en état de partir, attendre une semaine. */
-const actionDuHameau = (e: J.Etat) => `<div class="action-de-coin" ${place(CADRES['action-de-coin'])}>${J.compagnieEpuisee(e)
+const actionDuHameau = (e: J.PartieDuRoguelite) => `<div class="action-de-coin" ${place(CADRES['action-de-coin'])}>${J.compagnieEpuisee(e)
   ? plaque('Attendre une semaine', 'data-a="attendre"', { icone: 'lune', armee: true, titre: 'Personne n’est en état de partir : seuls ceux logés à l’auberge ou à l’hospice se reposent.' })
   : plaque('Partir', 'data-a="ouvrir-depart"', { icone: 'route', armee: true, taille: 'appel' })}</div>`;
 
 /** Le hameau : son panorama et ses enseignes, et par-dessus sa scène (cartouche, dernier récit, départ, coins,
  *  socle). Un bâtiment ouvert s'y pose en grand au-dessus du socle ; une fiche le couvre ; un carton n'y laisse que
  *  le cartouche et le socle. */
-export function ecranDuHameau(e: J.Etat, fiche: string, service: PanneauDeService | null, carte: string): string {
+export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, carte: string): string {
   const titre = cadreA(CADRES.cartouche, cartouche('ville', 'Grisefosse', `Hameau du Reikland · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
   const socleDuHameau = { heros: e.roster, geste: 'heros', choisi: () => false, progresse: (h: J.Heros) => J.peutProgresser(e, h) };
   const scene = (!carte && fiche) || ecran({
@@ -134,7 +134,7 @@ export const VIGNETTE_DE_SALLE: Record<J.TypeDeSalle, Vignette> = {
  *  Guérison d'un Béni, une fois par expédition, sur le plus blessé ; « Se relever » d'un héros À Terre (`J.aTerre`), au
  *  prix d'un point de Détermination (LDB 17 l.61) ; la Guérison de qui sait la tenter, dont le blessé
  *  se choisit au socle (`choix`, un second clic y renonce). */
-function sacsDuGroupe(e: J.Etat, groupe: J.Heros[], choix: ChoixDeSalle | null) {
+function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle | null) {
   const plusBlesse = groupe.filter((x) => !x.c.dead).sort((a, b) => a.c.wounds.current / a.c.wounds.max - b.c.wounds.current / b.c.wounds.max)[0];
   const f = ficheDuSort('benediction-de-guerison');
   return `<div class="sacs">${groupe.map((h) => {
@@ -154,7 +154,7 @@ function sacsDuGroupe(e: J.Etat, groupe: J.Heros[], choix: ChoixDeSalle | null) 
       icone: 'etoile', nom: 'Se relever', apercu: { nom: 'Se relever', nature: 'Détermination −1', texte: '' },
       attrs: `data-a="relever" data-id="${h.c.id}"`, refus: J.refusDeSeRelever(h),
     }) : '';
-    return `<div class="sac-heros">${herosEnLigne(h)}<div class="cases-sac">${casesDuSac(h, true) + priere + guerison + relever || glose('sac vide')}</div></div>`;
+    return `<div class="sac-heros">${herosEnLigne(h)}<div class="cases-sac">${casesDuSac(e, h, true) + priere + guerison + relever || glose('sac vide')}</div></div>`;
   }).join('')}</div>`;
 }
 
@@ -187,7 +187,7 @@ export type ChoixDeSalle = { action: J.ActionDeSalle } | { action: 'soigner'; so
 interface Offre { id: J.ActionDeSalle; libelle: string; rub: string; difficulte?: string; gain?: string; picto?: string; risque?: string; savent?: number }
 
 /** La salle à choix ouverte : son titre, son annonce et ses offres. */
-function offresDeLaSalle(e: J.Etat): { titre: string; annonce: string; offres: Offre[] } {
+function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: string; offres: Offre[] } {
   const x = e.expedition!;
   const groupe = J.herosDuGroupe(e);
   const type = x.salles[x.index].type;
@@ -210,7 +210,7 @@ function offresDeLaSalle(e: J.Etat): { titre: string; annonce: string; offres: O
 /** La salle à choix ouverte, en carton : son annonce, puis une pièce par action, qui est son geste — son Test
  *  (Compétence, Difficulté), ce que rapporte sa réussite et ce que coûte son échec ; combien du groupe savent la
  *  tenter, en bulle, que le socle détaille héros par héros ; `choix` : l'action qui attend son héros au socle. */
-function salleAChoixEnCarton(e: J.Etat, choix: ChoixDeSalle | null): string {
+function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null): string {
   const x = e.expedition!;
   const type = x.salles[x.index].type;
   const groupe = J.herosDuGroupe(e);
@@ -229,13 +229,13 @@ function salleAChoixEnCarton(e: J.Etat, choix: ChoixDeSalle | null): string {
 
 /** Ce que le socle demande pour le `choix` en attente : qui tente l'action, chaque carte disant ce que son héros y
  *  viserait (`viseeDAction`) ; ou qui reçoit le soin du soigneur, chaque carte fermée disant son refus. */
-function socleDuChoix(groupe: J.Heros[], choix: ChoixDeSalle): Socle {
+function socleDuChoix(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeSalle): Socle {
   if (choix.action === 'soigner') {
     const soigneur = groupe.find((h) => h.c.id === choix.soigneur)!;
-    return { heros: groupe, geste: 'tenter', choisi: (h) => h === soigneur, refus: (h) => J.refusDuPatient(soigneur, h), consigne: J.SOIN_EN_ROUTE.patient };
+    return { heros: groupe, geste: 'tenter', choisi: (h) => h.c.id === soigneur.c.id, refus: (h) => J.refusDuPatient(soigneur, h, e), consigne: J.SOIN_EN_ROUTE.patient };
   }
   const id = choix.action as J.IdActionAJet;
-  return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(h, id), consigne: J.ACTIONS_A_JET[id].question };
+  return { heros: groupe, geste: 'tenter', choisi: () => false, refus: (h) => J.refusDAction(h, id), visee: (h) => J.viseeDAction(e, h, id), consigne: J.ACTIONS_A_JET[id].question };
 }
 
 /** L'expédition : le fond de son terrain, et par-dessus sa scène (cartouche, sacs, salle, route, socle du groupe). Une
@@ -243,7 +243,7 @@ function socleDuChoix(groupe: J.Heros[], choix: ChoixDeSalle): Socle {
  *  chronique) s'y pose sur la salle, le socle restant au groupe. Tant qu'aucune action n'est prise, le socle
  *  ouvre les fiches ; puis il demande qui tente l'action `choix`, ou qui reçoit le soin (`socleDuChoix`), chaque carte fermée disant
  *  pourquoi elle l'est. `relire` : le récit de la dernière salle se rouvre, son combat compris. */
-export function ecranDeLExpedition(e: J.Etat, fiche: string, service: PanneauDeService | null, recit: string, choix: ChoixDeSalle | null, relire = false): string {
+export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, recit: string, choix: ChoixDeSalle | null, relire = false): string {
   const x = e.expedition!;
   const d = J.destinationCourante(e)!;
   const salle = x.salles[x.index];
@@ -251,17 +251,17 @@ export function ecranDeLExpedition(e: J.Etat, fiche: string, service: PanneauDeS
   const valides = groupe.filter(J.valide).length;
   const aChoisir = !recit && J.salleAChoisir(e);
   const carte = aChoisir ? salleAChoixEnCarton(e, choix) : recit;
-  const socle: Socle = recit || !choix ? { heros: groupe, geste: 'heros', choisi: () => false } : socleDuChoix(groupe, choix);
+  const socle: Socle = recit || !choix ? { heros: groupe, geste: 'heros', choisi: () => false } : socleDuChoix(e, groupe, choix);
   const annonce = salle.ennemis.length ? `Devant : ${salle.ennemis.map(nomDeCreature).join(', ')}.`
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 
-  const titre = cadreA(CADRES.cartouche, cartouche('route', d.nom, `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour + x.index}`), { fond: '', classe: 'cartouche-lieu-fixe' });
+  const titre = cadreA(CADRES.cartouche, cartouche('route', d.nom, `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
   const scene = (!recit && fiche) || ecran({
     nom: d.nom, classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       ${cadreA(CADRES['colonne-gauche'], sacsDuGroupe(e, groupe, choix), { ruban: 'Sacs', classe: 'colonne-sacs' })}
-      ${cadreA(CADRES['colonne-droite'], `${ressources(formatMoney(J.gainDeLExpedition(e)), `${x.trophees} trophée${x.trophees > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
+      ${cadreA(CADRES['colonne-droite'], `${ressources(formatMoney(J.gainDeLExpedition(e)), `${J.tropheesDeLExpedition(e)} trophée${J.tropheesDeLExpedition(e) > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
         ${valides && valides < groupe.length ? glose(`${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, 'avertissement') : ''}
         <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: PICTO_DE_SALLE[salle.type], armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: 'route' })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: 'livre' }) : ''}</div>`, { classe: 'carte-salle' })}
       ${noteDeQuete(e)}
@@ -308,7 +308,7 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
 }
 
 /** Les réglages : la taille de l'interface, passer le tutoriel s'il court, et Recommencer. */
-export function reglagesEnCarton(e: J.Etat): string {
+export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
   const noms: Record<Taille, string> = { petite: 'Petite', moyenne: 'Moyenne', grande: 'Grande' };
   const actuelle = tailleChoisie();
   return carton({

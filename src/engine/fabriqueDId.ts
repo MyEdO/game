@@ -8,7 +8,7 @@
 import { GENRE_DU_HEROS, prefixeDId, type IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
 
 /** Les genres d'un id du monde. */
-export const GENRES_D_ID = ['it', GENRE_DU_HEROS, 'pos', 'favor', 'depot-au-sol', 'assaillant', 'membre-du-bord', 'navire', 'trait', 'plaie', 'compagnie'] as const;
+export const GENRES_D_ID = ['it', GENRE_DU_HEROS, 'pos', 'favor', 'depot-au-sol', 'assaillant', 'membre-du-bord', 'navire', 'trait', 'plaie', 'compagnie', 'scene'] as const;
 /** Le genre d'un id du monde : son préfixe. */
 export type GenreDId = (typeof GENRES_D_ID)[number];
 

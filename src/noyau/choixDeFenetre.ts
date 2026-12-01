@@ -341,10 +341,15 @@ export const OUVERTS_DU_CHOIX = {
     viderLaVente: vider('viderLaVente', (m) => !!m.sellCart?.length),
     baisserLePrix: objetsALEchoppe('baisserLePrix', (it, m, resolveTrapping) => sellRefusal(it, resolveTrapping) === null && baissesDe(m, it) < BAISSES_DE_PRIX_MAX),
     releverLePrix: objetsALEchoppe('releverLePrix', (it, m) => baissesDe(m, it) > 0),
-    repartition: reglage('marchand', 'repartition', (s, pid) => (duGroupe(s, pid) ? (s.merchant?.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d))) : [])),
+    repartition: reglage('marchand', 'repartition', (s, pid) => {
+      const m = s.merchant;
+      if (!m || (pid !== undefined && !contexteDAchat(s, m).party.some((h) => h.id === pid))) return [];
+      return (m.pendingDistribution ?? []).map((d) => ouverte(d.uid, libelleDeLaRepartition(d)));
+    }),
     payeur: aLEchoppe('payeur', (s, m) => {
-      const { total } = devisDuPanier(m, contexteDAchat(s, m));
-      return [ouverte(null, t('valeur.payeur.groupe')), ...herosHorsScene(s).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
+      const contexte = contexteDAchat(s, m);
+      const { total } = devisDuPanier(m, contexte);
+      return [ouverte(null, t(contexte.portee === 'compagnie' ? 'valeur.payeur.compagnie' : 'valeur.payeur.groupe')), ...herosHorsScene(s).map((h) => ouverte(h.id, nomDuMembre(s, h), refusDuPayeur(h, total)))];
     }, (s) => s.merchant?.payeur ?? null),
     payer: aLEchoppe('payer', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'payer'), devisDuPanier(m, contexteDAchat(s, m)).refus)]),
     vendre: aLEchoppe('vendre', (s, m) => [ouverte(true, libelleDuChoix('marchand', 'vendre'), devisDeVente(m, s, objetDuNarratif(s.campaignNarratif)).refus)]),
@@ -469,15 +474,20 @@ const ouvreUneValeur = (r: Reglage): boolean => !!r.bornes || !!r.valeurs?.lengt
 
 /** Le réglage de la rangée (`pid`) du choix de rangée `axe` de la fenêtre `fenetre` : chaque héros du groupe auquel il
  *  ouvre une valeur. */
-const reglageDeLaRangee = (s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoix): Reglage => ({
-  geste: { verbe: VERBE_DE_CHOIX, fenetre, axe },
-  parametre: PARAMETRE_DE_RANGEE,
-  libelle: libelleDuParametre(VERBE_DE_CHOIX, PARAMETRE_DE_RANGEE),
-  courant: null,
-  valeurs: s.party.filter((h) => ouvreUneValeur(reglageDuChoixDeFenetre(s, fenetre, axe, h.id))).map((h) => ouverte(h.id, nomDuPorteur(s, h.id))),
-  bornes: null,
-  note: null,
-});
+const reglageDeLaRangee = (s: Jeu, fenetre: FenetreAChoix, axe: AxeDuChoix): Reglage => {
+  const marchandDeLaRepartition = fenetre === 'marchand' && axe === 'repartition' && s.merchant;
+  const heros = marchandDeLaRepartition ? contexteDAchat(s, marchandDeLaRepartition).party : s.party;
+  return {
+    geste: { verbe: VERBE_DE_CHOIX, fenetre, axe },
+    parametre: PARAMETRE_DE_RANGEE,
+    libelle: libelleDuParametre(VERBE_DE_CHOIX, PARAMETRE_DE_RANGEE),
+    courant: null,
+    valeurs: heros.filter((h) => ouvreUneValeur(reglageDuChoixDeFenetre(s, fenetre, axe, h.id)))
+      .map((h) => ouverte(h.id, marchandDeLaRepartition ? nomDuMembre(s, h) : nomDuPorteur(s, h.id))),
+    bornes: null,
+    note: null,
+  };
+};
 
 /** Les réglages des choix que nomment les gestes `gestes` d'une fenêtre (`fenetreChoisir`), hors de toute rangée, et pour
  *  un choix de rangée, celui de sa rangée (`reglageDeLaRangee`). */

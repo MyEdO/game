@@ -267,16 +267,20 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
   it('la partie rechargée reprend la suite de ses tirages : la même qu’une partie jouée d’un trait (#5304)', () => {
     const entrees = { ...ENTREES, catalogue: composerLeJeu({}) };
-    const tirer = (partie: ReturnType<typeof creerPartie>, n: number): number[] => {
+    const tirerUnDe = (partie: ReturnType<typeof creerPartie>): number => {
       partie.etat();
-      return Array.from({ length: n }, () => battleRng().int(1, 100));
+      return battleRng().int(1, 100);
     };
+    const tirer = (partie: ReturnType<typeof creerPartie>, n: number): number[] =>
+      Array.from({ length: n }, () => tirerUnDe(partie));
     const dUnTrait = creerPartie(etatInitialDuJeu(), entrees);
     const attendue = tirer(dUnTrait, 20);
-    dUnTrait.fermer();
-
     const interrompue = creerPartie(etatInitialDuJeu(), entrees);
-    const avant = tirer(interrompue, 8);
+    const avant = Array.from({ length: 8 }, () => {
+      tirerUnDe(dUnTrait);
+      return tirerUnDe(interrompue);
+    });
+    dUnTrait.fermer();
     const texte = exporterLaSauvegarde(snapshotSave(interrompue.etat(), 'x'));
     interrompue.fermer();
     const lue = lireSave(texte, null);

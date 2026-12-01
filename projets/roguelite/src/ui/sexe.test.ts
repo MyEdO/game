@@ -9,7 +9,7 @@ beforeAll(() => poserLesReglesDuRoguelite());
 function soldate(): { h: J.Heros } {
   for (let graine = 1; ; graine++) {
     const e = J.nouvellePartie(graine);
-    const h = e.roster.find((x) => x.carriere === 'soldat' && x.c.appearance?.sex === 'F');
+    const h = e.roster.find((x) => x.c.career === 'soldat' && x.c.appearance?.sex === 'F');
     if (h) return { h };
   }
 }
@@ -27,7 +27,7 @@ describe('le libellé de carrière et le portrait suivent le sexe du héros', ()
 
   it('une naine n’a pas de barbe ; un nain la garde', () => {
     const { h } = soldate();
-    expect(gabaritDe({ ...h, espece: 'nains' }).barbe).toBe(false);
-    expect(gabaritDe({ ...h, espece: 'nains', c: { ...h.c, appearance: { ...h.c.appearance!, sex: 'M' } } }).barbe).toBe(true);
+    expect(gabaritDe({ ...h, c: { ...h.c, species: 'nains' } }).barbe).toBe(false);
+    expect(gabaritDe({ ...h, c: { ...h.c, species: 'nains', appearance: { ...h.c.appearance!, sex: 'M' } } }).barbe).toBe(true);
   });
 });

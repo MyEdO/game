@@ -123,7 +123,7 @@ import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rations
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
 import { toBrass, fromBrass, toMoney, formatMoney } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, partyMoneyTotal, payerEnObjets } from './bourseFlow';
+import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, partyMoneyTotal, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
@@ -1020,29 +1020,41 @@ export function estCibleDeScene(on: EffectOp['on']): on is Exclude<CibleDEffetDe
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe ou du marché d'un port, sans cible de scène. */
 const estOpDuMonde = (o: GameOp): boolean => estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o);
 
+/** Le référent disponible pour une op du monde, y compris au comptoir d'une compagnie hors expédition. MyEdO/game#5251 */
+function referentDOpDuMonde(s: Jeu, o: GameOp): Combatant | undefined {
+  const meneur = meneurDuMonde(s);
+  if (meneur) return meneur;
+  const compagnie = (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie')
+    || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie');
+  return compagnie ? porteursDeLaCotisation(s, 'compagnie').find((h) => !h.dead) : undefined;
+}
+
 /** Résout les ops du MONDE de la feuille `e` — la BOURSE DU GROUPE, le PAIEMENT EN OBJETS et le MARCHÉ D'UN PORT —, une fois chacune,
- *  quantités résolues sur le référent de scène (`referentDeScene`) ; rend la feuille sans elles, ou `null` s'il
+ *  quantités résolues sur le référent de l'op ; rend la feuille sans elles, ou `null` s'il
  *  n'y reste rien. MDG 15 l.245-247, l.253, l.256, l.259, l.263 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
-  for (const o of meneurDuMonde(env.get()) ? e.ops.filter(estOpDuMonde) : []) {
-    jouerLOpDuMonde(env, e, o, rng).forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
+  for (const o of e.ops.filter(estOpDuMonde)) {
+    const referent = referentDOpDuMonde(env.get(), o);
+    if (referent) jouerLOpDuMonde(env, e, o, referent, rng).forEach((l) => env.get().ecrireAuJournal(ligneDeTexte(l)));
   }
   const reste = e.ops.filter((o) => !estOpDuMonde(o));
   return reste.length ? { ...e, ops: reste } : null;
 }
 
 /** Joue l'op du MONDE `o` de la feuille `e` (`resoudreLesOpsDuMonde`), et rend les lignes que le journal en dit. */
-function jouerLOpDuMonde(env: EffectEnv, e: EffectOp, o: GameOp, rng: RNG): string[] {
+function jouerLOpDuMonde(env: EffectEnv, e: EffectOp, o: GameOp, referent: Combatant, rng: RNG): string[] {
   if (estOpDuMarche(o)) {
     const ref = referentDeScene(env.get, env.set);
     return alterLeMarche(env.get, env.set, o, nomDeSource({ label: e.label ?? env.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, rng))), rng);
   }
-  if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(env.get, env.set, o.objet.id, o.count)];
+  if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(env.get, env.set, o.objet.id, o.count, o.portee)];
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const avant = toBrass(partyMoneyTotal(env.get));
-  mouvementDeLaBourseDuGroupe(env.get, env.set, Math.round(resolveFormula(o.montant.brass, referentDeScene(env.get, env.set), rng)));
-  const delta = toBrass(partyMoneyTotal(env.get)) - avant;
+  const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
+  const avant = toBrass(partyMoneyTotal(env.get, portee));
+  const ref = referentDuNavire(env.get, env.set) ?? referent;
+  mouvementDeLaBourseDuGroupe(env.get, env.set, Math.round(resolveFormula(o.montant.brass, ref, rng)), portee);
+  const delta = toBrass(partyMoneyTotal(env.get, portee)) - avant;
   return delta ? [t('eff.bourseDuGroupe', { sens: delta > 0 ? '+' : '−', montant: formatMoney(fromBrass(Math.abs(delta))) })] : [];
 }
 
@@ -1154,8 +1166,23 @@ function messageAttaquesSubiesMalPosee(e: { on?: EffectOp['on']; ops: readonly G
   return CIBLES_UNIQUES.includes(on) ? undefined : t('eff.attaquesSubiesSansCibleUnique', { on });
 }
 
-/** Le refus d'une op posée sur une cible qu'elle ne vise pas (op de navire, attaques subies). */
-export function messageOpHorsDeSaCible(e: { on?: EffectOp['on']; ops: readonly GameOp[] }): string | undefined {
+/** MyEdO/game#5251 */
+function operationImmediatePourUnMembre(o: GameOp): boolean {
+  switch (o.op) {
+    case 'money': return typeof o.montant.brass === 'number';
+    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.perSL === undefined && !o.price;
+    case 'heal': return typeof o.amount === 'number' && o.perSL === undefined;
+    case 'cureCriticalWound': return o.countPerSL === undefined;
+    case 'removeCondition': return true;
+    case 'gainResource': return o.perSL === undefined && !o.temporary;
+    default: return false;
+  }
+}
+
+/** Le refus d'une opération posée sur une cible qu'elle ne vise pas. */
+export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops: readonly GameOp[] }): string | undefined {
+  if (e.portee === 'compagnie' && (e.pendantJours !== undefined || e.untilTime !== undefined || !e.ops.every(operationImmediatePourUnMembre)
+    || (e.on !== undefined && e.on !== 'groupe' && e.on !== 'heros'))) return t('eff.porteeCompagnieImmediate');
   return messageOpDuNavireHorsNavire(e) ?? messageAttaquesSubiesMalPosee(e);
 }
 
@@ -1468,8 +1495,9 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 /** Les héros vivants qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
 function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[] | undefined {
   // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
-  if (!test.gate) return undefined;
-  return s.party.filter((h) => !h.dead && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
+  if (!test.gate && !test.testeur) return undefined;
+  return s.party.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
+    && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe et cible, lui seul. MDG 15 l.197 */
@@ -1647,15 +1675,24 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
-/** Le refus des ops de scène `e`, quand aucune ne trouve sa cible : ni op du monde jouée par le meneur
+/** La compagnie se choisit explicitement pour un effet hors scène. MyEdO/game#5251 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Combatant[] {
+  if (e.portee === undefined || s.battle) return effectTargets(s, on, e.heroId);
+  const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
+  if (on === 'groupe') return vivants;
+  const id = e.heroId ?? vivants[0]?.id;
+  return vivants.filter((h) => h.id === id);
+}
+
+/** Le refus des ops de scène `e`, quand aucune ne trouve sa cible : ni op du monde avec référent
  *  (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle (`marinsDuRole`), ni groupe ou héros
  *  visé (`effectTargets`). PUR. */
 function refusDesOps(s: Jeu, e: EffectOp): string | null {
-  if (meneurDuMonde(s) && e.ops.some(estOpDuMonde)) return null;
+  if (e.ops.some((o) => estOpDuMonde(o) && referentDOpDuMonde(s, o))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) });
-  return on === 'groupe' || on === 'heros' ? refusSansCible(effectTargets(s, on, e.heroId)) : null;
+  return on === 'groupe' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e)) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
@@ -2156,7 +2193,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           return;
         }
         targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : env.targets(on, e.heroId);
+      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e);
       if (!targets.length) {
         if (typeof on === 'object') env.get().ecrireAuJournal(ligneDeTexte(t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) })));
         return;
@@ -2171,7 +2208,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
         if (issue !== MAIN_RENDUE) lines.push(...issue);
       }
-      env.set(touchActors(env.get()));
+      env.set(e.portee === undefined || env.get().battle ? touchActors(env.get())
+        : ecrireActeur(env.get(), targets.map((c) => c.id), (c) => ({ ...c })));
       lines.forEach((l) => env.get().ecrireAuJournal(l));
       if (!env.get().battle) ouvrirLesContagions(env.get, env.set, targets.map((c) => c.id));
       const serie = feuille.ops.find(estOpDAttaquesSubies);

@@ -5,11 +5,10 @@ import {
   agirDansLaSalle,
   EPREUVES,
   herosDuGroupe,
-  nouvellePartie,
   PROFILS,
   recrue,
   refusDAction,
-  type Etat,
+  type PartieDuRoguelite,
   type IdActionAJet,
   type SalleAJet,
   type Victime,
@@ -20,7 +19,10 @@ import { gainEnCouronnes } from './bourse.testkit';
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Le héros de la carrière `carriere` dans le groupe. */
-const du = (e: Etat, carriere: string) => herosDuGroupe(e).find((h) => h.carriere === carriere)!;
+const du = (e: PartieDuRoguelite, carriere: string) => herosDuGroupe(e).find((h) => h.c.career === carriere)!;
+const marquesDesAutres = (e: PartieDuRoguelite, testeur: string) => herosDuGroupe(e)
+  .filter(({ c }) => c.id !== testeur)
+  .map(({ c }) => [c.id, c.wounds.current, c.corruption ?? 0, structuredClone(c.diseases ?? [])]);
 
 /** Une action d'une rencontre tentée par le héros de la carrière `carriere` : `attendu`, la marque que le noyau laisse
  *  quand son Test rate ; `indemne`, l'action a aussi une issue ratée où le Test du noyau (Exposition, Contraction)
@@ -46,8 +48,9 @@ const CAS: readonly Cas[] = [
 function jouer(cas: Cas, graine: number) {
   const e = devant(cas.salle, graine, ['medecin']);
   const h = du(e, cas.carriere);
+  const autres = marquesDesAutres(e, h.c.id);
   const r = recit(agirDansLaSalle(e, cas.action, h.c.id));
-  return { e, r, x: r.epreuve!, h: du(e, cas.carriere) };
+  return { e, r, x: r.epreuve!, h: du(e, cas.carriere), autres };
 }
 
 /** La première partie `partie(graine)`, par graine croissante de 1 à 200, qui finit comme le dit `issue`. */
@@ -78,10 +81,11 @@ describe.each(CAS)('$salle · $action, tenté par le $carriere', (cas) => {
   });
 
   it('raté : ni bourse ; le noyau joue la branche d’échec, et le récit dit ce qu’elle laisse au héros qui l’a tenté', () => {
-    const { e, r, x, h } = jouerJusqua(cas, (x) => !x.reussite && (!cas.attendu || x.victimes.length > 0));
+    const { e, r, x, h, autres } = jouerJusqua(cas, (x) => !x.reussite && (!cas.attendu || x.victimes.length > 0));
     expect([x.testeur, x.reussite, x.or]).toEqual([h.c.id, false, 0]);
     expect(r.lignes).toContain(a.echec);
     expect(e.expedition!.index).toBe(1);
+    expect(marquesDesAutres(e, h.c.id)).toEqual(autres);
     if (!cas.attendu) { expect(x.victimes).toEqual([]); return; }
     expect(x.victimes.map((v) => v.id)).toEqual([h.c.id]);
     const [v] = x.victimes;
@@ -120,12 +124,12 @@ describe('les rencontres et le seuil de Corruption du noyau', () => {
 
 describe('les rencontres neuves et le roster', () => {
   it('toute carrière du roster tente chaque action d’une rencontre neuve sans lever, ou se la voit refuser', () => {
-    const base = nouvellePartie(6);
     for (const { salle, action } of CAS) {
       for (const p of PROFILS) {
         const e = devant(salle, 6);
-        const h = recrue(base, p);
-        e.roster.push(h); e.expedition!.groupe.push(h.c.id);
+        const h = recrue(e, p);
+        e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
+        e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
         const r = agirDansLaSalle(e, action, h.c.id);
         expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(h, action) ?? h.c.id);
       }

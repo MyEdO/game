@@ -140,9 +140,16 @@ export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persis
 /** Rouvre sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`) la partie de la sauvegarde `save` (`chargerLaSave`), sur
  *  ses règles maison, ses dés repris à la graine que la save a gardée (`graine`) ; `retraits` : ce que cette version du
  *  jeu ne connaît plus et que le chargement a retiré. */
-export function rouvrirLaSauvegarde(save: SaveGame, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
+export function rouvrirLaSauvegarde(
+  save: SaveGame,
+  jeu: JeuOuvert,
+  persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'],
+  premierJeton = 0,
+  pilotage?: Pick<EntreesDeLEntete, 'cadence' | 'desFixes'>,
+): PartieAuGroupe & Pick<ReturnType<typeof chargerLaSave>, 'graine' | 'retraits'> {
   const { etat, regles, graine, retraits } = chargerLaSave(save);
-  return { ...ouvrirAuGroupe(entreesDuJeu(graine, regles), jeu, persisterLeHeros, premierJeton, etat), graine, retraits };
+  const entrees = pilotage ? nouvellesEntrees({ graine, regles, ...pilotage }) : entreesDuJeu(graine, regles);
+  return { ...ouvrirAuGroupe(entrees, jeu, persisterLeHeros, premierJeton, etat), graine, retraits };
 }
 
 /** Ouvre la partie des entrées `entrees` sur ce que le jeu `jeu` déclare (`ouvrirAuGroupe`), puis lance ce que

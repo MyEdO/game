@@ -4,7 +4,7 @@
 import type { Jeu, NetState } from './etat';
 import type { Intention } from './partie';
 import type { Combatant } from '../engine/types';
-import { inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
+import { estReservisteHorsGroupe, inBattleId, porteurParId, possessionEnJeu } from './monde/combatants';
 import { placeDuHeros } from './compagnies';
 import { WORLD_STEP_OWNER } from './pendings';
 import { t } from '../i18n';
@@ -258,7 +258,7 @@ export function seatOwns(s: Pick<Jeu, 'battle' | 'net' | 'party' | 'compagnies' 
  * SOURCE UNIQUE du surfaçage RÉACTIF : Défense (#989) et Contre-sort (#1028).
  */
 export function jetSurfaced(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled;
+  if (c.kind === 'heros') return !c.aiControlled && !estReservisteHorsGroupe(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null;
   return false;
 }
