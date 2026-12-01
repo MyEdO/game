@@ -23,7 +23,8 @@ import { rule } from '../engine/policy';
 import { prixDeLaFiche } from '../engine/qualities/craftEconomy';
 import { competenceDeGain, designationsFor, parseRefKey } from '../engine/careerSlots';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, offertASonEdition as offertSousLeCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
 import { facesDuDe, findTableEntry } from '../engine/tables';
 import { poserEnjeu, reecrireFlow, type Flow } from '../engine/flowCore';
@@ -56,6 +57,7 @@ import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import { availabilitySchema } from '../data/schemas/grammaire/valeurs';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { ciblesDeDressage, type EtatDesBetesDInterlude } from './dressageDInterlude';
 import { refusDeBourse } from './bourseFlow';
 import { refusDePx, refusDeChangerDeCarriere } from './depenseDePx';
@@ -66,7 +68,7 @@ import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 
 /** L'état que lisent les verdicts d'interlude. */
-export type EtatDInterlude = Pick<Jeu, 'interlude' | 'party' | 'bank'>;
+export type EtatDInterlude = Pick<Jeu, 'interlude' | 'party' | 'bank'> & Partial<CatalogueDeLaPartie>;
 
 /** Les Événements de la période sont-ils encore à tirer (phase `'tirage'`, #942 L7) ? LDB 22 l.5 */
 export function interludeDrawPending(s: Pick<Jeu, 'interlude'>): boolean {
@@ -595,7 +597,7 @@ export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDe
   if (refus) return refus;
   if (!h) return t('if.herosInconnu', { id: heroId });
   const ouverture = ouvertureDe(def);
-  if (!def.contexts.includes('interlude') || def.blocked || !offertASonEdition(def, cleDeProgression(h)) || !offertSousSonEffet(def, h)) {
+  if (!def.contexts.includes('interlude') || def.blocked || !offertSousLeCatalogue(def, cleDeProgression(h), catalogueDu(s)) || !offertSousSonEffet(def, h)) {
     return t('if.activiteFermee', { label: def.label });
   }
   if (ouverture === 'horsCatalogue') return t('if.horsCatalogue', { label: def.label });
@@ -666,7 +668,7 @@ export function poserDansLeBrouillon(c: CompositionDActivite, axe: AxeDuBrouillo
  *  venir tranche (ouvrage, option, Talent, cible) ne le ferme pas. Verdict UNIQUE du choix `pratiquer`, de chaque valeur
  *  offerte à la composition, et des volets. LDB 23 l.5 */
 export function refusDeLaComposition(s: EtatDeComposition, heroId: string, c: CompositionDActivite, conclue = true): string | null {
-  const def = garanti(activityById(c.activite), c.activite, 'Activité composée');
+  const def = garanti(activityById(c.activite, catalogueDu(s)), c.activite, 'Activité composée');
   const aChoisir = (cle: MsgKey) => (conclue ? t(cle) : null);
   if (def.resolver === 'craftExtended' && !herosDe(s, heroId)?.craft) return refusDArtisanat(s, heroId, c.ouvrage) ?? (c.ouvrage === undefined ? aChoisir('interlude.choisir.ouvrage') : null);
   if (def.resolver === 'craftExtended' && herosDe(s, heroId)?.craft?.etape) return refusDeConstruction(s, heroId);
@@ -716,7 +718,7 @@ export interface ConfirmationDActivite {
  *  débite (tuteur d'Apprentissage, dépense de Réputation) hors de la bourse. Verdict UNIQUE de
  *  `jetValider('activite')`, avant tout débit. LDB 23 l.66-72, l.228-234 */
 export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: ConfirmationDActivite): string | null {
-  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
+  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, catalogueDu(s));
   const refus = refusDActivite(s, pa.heroId, def ? coutDeLActivite(s, pa.heroId, def) : 1);
   const h = herosDe(s, pa.heroId);
   if (refus || !h) return refus;
