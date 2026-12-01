@@ -2790,6 +2790,158 @@
     },
     {
       "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/03 - Sommaire.md",
+      "ref": "sommaire#1 :: préface : un peu d'histoire 3|quelques personnages importants 52",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "invites-de-marque-heures-d-arrivee-et-de-depart#1 :: qui|arrive à|activités|part à",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "invites-de-marque-suite#1 :: qui|arrive à|activités|part à",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "le-labyrinthe-vegetal#1 :: dr|résultat|conséquences",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "le-labyrinthe-vegetal#1 :: heure|pnj|information",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "le-labyrinthe-vegetal#1 :: heure|pnj|information",
+      "occurrence": 2,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/11 - Evenements.md",
+      "ref": "les-bavardages-mondains#1 :: dr|résultat|conséquences",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/26 - Cultistes du Spectre de Jade.md",
+      "ref": "sorciers-du-culte#1 :: niveau|compétence|talent et trait",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/36 - Index geographique du duche de Middenheim.md",
+      "ref": "index-geographique-du-duche-de-middenheim#2 :: d100|emplacement|taille|dirigeant|pop|r|produits|garnison / garde|commentaires",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/37 - Quelques personnages importants.md",
+      "ref": "nouveaux-pnj#1 :: pnj|rôle|utile pour…",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/37 - Quelques personnages importants.md",
+      "ref": "pnj-detailles#1 :: pnj|rôle|utile pour…",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/63 - Dans les egouts.md",
+      "ref": "zones-sombres-humides-et-mortelles#1 :: 1d10|rencontre",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/70 - L'accident.md",
+      "ref": "etapes-altdorf-middenheim#1 :: jour|étape|distance",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/79 - Personnages.md",
+      "ref": "armes#1 :: |1 couronne d'or (co)||richesses|encombrement|",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-12-01"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/79 - Personnages.md",
+      "ref": "comp-groupees-et-avancees#1 :: nom|nbre pris|description",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-12-01"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/79 - Personnages.md",
+      "ref": "erina-eberhauer-maitre-sorcier#1 :: compétences de base nom||charac.|aug.|comp.",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/79 - Personnages.md",
+      "ref": "erina-eberhauer-maitre-sorcier#1 :: |caractéristiques||||||destin résilience||expérience||||||||",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/79 - Personnages.md",
+      "ref": "talents#1 :: nom|nbre pris|description",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/80 - Index.md",
+      "ref": "index#1 :: a|graf, le 8|q",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/06 - Enquetes preliminaires.md",
       "ref": "a-la-pointe-de-la-mode#1 :: d100|vêtement ou accessoire",
       "occurrence": 1,
@@ -3019,6 +3171,318 @@
       "occurrence": 1,
       "lot": "#1384 B1",
       "date": "2026-09-14"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/03 - Sommaire.md",
+      "ref": "sommaire#1 :: chapitre i histoire des skavens|chapitre vi l'apprenti|chapitre x le fort d'airain",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/10 - Le Conseil des Treize.md",
+      "ref": "le-conseil-ratifie-le-projet-briselune#1 :: pour|contre|absent",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/14 - Le clan Eshin.md",
+      "ref": "infiltres-du-clan-eshin#1 :: m cc ct f e i ag dex int fm soc|||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/15 - Le clan Mors.md",
+      "ref": "scrak-claque-dents#1 :: m cc ct f e i ag dex int fm soc|||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "armes-a-distance-skavens#1 :: arme|enc.|disponibilité|portée|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "armes-de-corps-a-corps-skavens#1 :: arme|enc.|disponibilité|allonge|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "breuvage-skaven#1 :: d100|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "globe-de-vent-toxique#1 :: 1d10|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "munitions-skavens#1 :: munition|enc.|disponibilité|portée|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "tableau-des-maladresses-avec-un-lance-maleflamme#1 :: 1d10|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/21 - Armes et equipements skavens.md",
+      "ref": "tableau-des-maladresses-avec-une-fusee-funeste#1 :: 1d100|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/90 - Partie cinq - Charogne dans les montagnes.md",
+      "ref": "les-choses-empirent#1 :: 1d10|événement",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/94 - Index.md",
+      "ref": "#1 :: malevent hurlant45",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/004 - Sommaire.md",
+      "ref": "sommaire#1 :: introduction|le convenor a disparu|la route vers l'est",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/008 - Troupes skavens.md",
+      "ref": "armes-a-distance-skaven#1 :: arme|prix|enc.|disponibilité|portée|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/010 - Le deni des skavens.md",
+      "ref": "tableau-du-score-de-preuves#1 :: score de preuves|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/012 - L'Empire au bord de la tourmente.md",
+      "ref": "les-middenheimers-importants-et-leur-avis-sur-les-skavens#1 :: avis sur les skavens|signification|pnj",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/014 - Deroulement de l'aventure.md",
+      "ref": "chronologie-des-episodes#1 :: épisode|jour|événement",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/018 - Exploration de la ville souterraine.md",
+      "ref": "dangers-rencontres#1 :: dr|résultat|conséquences",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/018 - Exploration de la ville souterraine.md",
+      "ref": "exemple-d-objectifs-et-de-difficultes-d-exploration#1 :: exemple d'objectif|difficulté",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/019 - Liste des Dangers.md",
+      "ref": "artefact-dangereux#1 :: d10|artefact|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/019 - Liste des Dangers.md",
+      "ref": "tableau-de-bete-errante#1 :: d10|créature|tempérament",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/019 - Liste des Dangers.md",
+      "ref": "tableau-des-dangers-rencontres-dans-la-ville-souterraine#1 :: d100|égouts|tunnels supérieurs|tunnels inférieurs|empire souterrain",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/019 - Liste des Dangers.md",
+      "ref": "tableau-des-renforts-skavens#1 :: d10|cri d'alerte dans les tunnels inférieurs - max 1|chercher de l'aide dans les tunnels inférieurs - max 1|cri d'alerte dans l'empire souterrain - max 5|chercher de l'aide dans l'empire souterrain - max 10",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/041 - Enquete.md",
+      "ref": "hannes#1 :: m cc ct f e i ag dex int fm soc|||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/041 - Enquete.md",
+      "ref": "l-entrepot#1 :: m cc ct f e i ag dex int fm soc||||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/063 - Le point sur les faits.md",
+      "ref": "resultats-de-la-plaidoirie#1 :: score|résultat|conséquences",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/073 - La mine.md",
+      "ref": "la-foreuse-a-malepierre#1 :: arme|prix|enc.|disponibilité|portée|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/073 - La mine.md",
+      "ref": "la-foreuse-a-malepierre#1 :: lancer 1d10|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/077 - Recompenses.md",
+      "ref": "la-bete-griffon-mute#1 :: m|cc ct f e i ag dex int fm soc||||||||b||",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/079 - Depart de Middenheim.md",
+      "ref": "preuves-d-ignorance#1 :: score de preuves actuel|description|effet",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/079 - Depart de Middenheim.md",
+      "ref": "route-menant-au-fort-d-airain#1 :: étape|points d'intérêt|chevauchée rapide|rythme tranquille",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/082 - Le Piquet.md",
+      "ref": "tableau-des-preuves-de-l-existence-des-skavens-le-piquet#1 :: score de preuves actuel|réaction de la prêtresse hildegund et d'emmiline von kärzburdger",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/085 - Dans les montagnes du Milieu.md",
+      "ref": "bombes-calcinantes-de-degni#1 :: arme|prix|enc.|disponibilité|portée|dégâts|atouts et défauts",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/086 - Les montagnes malveillantes.md",
+      "ref": "jeune-vouivre#1 :: m cc ct f e i ag dex int fm soc|||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/086 - Les montagnes malveillantes.md",
+      "ref": "meteo-peu-clemente#1 :: dr|résultat|conséquences",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/086 - Les montagnes malveillantes.md",
+      "ref": "survivants-du-clan-galeux#1 :: m cc ct f e i ag dex int fm soc|||||||||||b",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/090 - Deroulement du scenario.md",
+      "ref": "tableau-des-preuves-de-l-existence-des-skavens-karak-skygg#1 :: score de preuves|résultat",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
+    },
+    {
+      "famille": "br-litteral",
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/093 - Karak Skygg.md",
+      "ref": "rencontres#1 :: 1d100|rencontre",
+      "occurrence": 1,
+      "lot": "#5330",
+      "date": "2026-11-30"
     },
     {
       "famille": "br-litteral",

@@ -1,0 +1,27 @@
+*Pages PDF 55-56*
+
+# <span id="page-54-0" data-folio="52"></span>CHAPITRE 5 QUELQUES PERSONNAGES IMPORTANTS
+
+Il est bien connu que *Le Pouvoir derrière le Trône* offre aux MJ un certain nombre de défis à relever pour atteindre une conclusion calme et satisfaisante. Il s'agit en effet d'un scénario qui exige de prendre en compte et d'interpréter de nombreux PNJ, aux profils très détaillés. Il peut également être compliqué d'inciter les Personnages à mener l'enquête pour découvrir les raisons derrière la création des nouvelles taxes et, une fois qu'ils sont lancés, il faut une certaine habileté pour les empêcher de découvrir le pot aux roses avant le dénouement dramatique de l'aventure.
+
+Dans ce contexte, il est donc parfaitement compréhensible que la dernière chose dont un MJ aurait envie soit d'avoir à inclure d'autres PNJ encore plus détaillés. Cependant, ceux-ci pourraient bien s'avérer utiles pour contrôler le déroulement du scénario et l'investissement des Personnages dans l'intrigue. Si, en tant que MJ, vous décidez effectivement d'intégrer ces PNJ à votre aventure, veillez donc à les manipuler avec le plus grand soin.
+
+### NOUVEAUX PNJ
+
+| PNJ                                                   | Rôle                                                                                 | Utile pour…                                                                                                                                                                                                                             |
+|-------------------------------------------------------|--------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Sascha Rothbert                                       | Facilitateur au service de<br>« l'Homme »                                            | … faire entrer dans le vif de l'intrigue les groupes et Personnages<br>roublards qui seraient peu disposés à se mêler à la haute société de<br>Middenheim. A une vague idée de l'implication de la Main Pourpre<br>dans cette histoire. |
+| Hausmeister Breugal                                   | Chambellan du Graf                                                                   | … poser des difficultés aux Personnages qui s'estiment en droit<br>d'accéder au Palais et aux PNJ importants qui y vivent.                                                                                                              |
+| Commis Thognar                                        | Fonctionnaire de la<br>Kommission pour les Intérêts<br>des Elfes, Nains et Halflings | … faire savoir aux Personnages que des actions sont menées au nom<br>d'une vive opposition aux taxes, mais peut aussi les induire en erreur<br>avec des théories du complot.                                                            |
+| Grande Prêtresse Mueller                              | Chef du culte de Verena à<br>Middenheim                                              | … donner des informations aux Personnages qui se demandent ce<br>que le culte de Verena pense des récents évènements à Middenheim.<br>Inquiète à propos des nouvelles taxes.                                                            |
+| Grande Matriarche Begegnen                            | Chef du culte de Shallya à<br>Middenheim                                             | … donner des informations aux Personnages qui se demandent ce<br>que le culte de Shallya pense des récents évènements à Middenheim.<br>Inquiète à propos des nouvelles taxes.                                                           |
+| Alfric Demi-nez                                       | Nain sans honneur et<br>informateur                                                  | ... confirmer des hypothèses ou des rumeurs concernant les PNJ, ou<br>aider les groupes ne disposant pas de Personnage roublard susceptible<br>d'entrer en contact avec la pègre de Middenheim.                                             |
+
+# PNJ DÉTAILLÉS
+
+En plus des personnages listés ci-dessus, les profils de deux PNJ présentés dans **Le Pouvoir derrière le Trône** sont détaillés ici avec des informations supplémentaires à destination des MJ qui souhaiteraient leur faire jouer un rôle plus actif dans l'histoire.
+
+| PNJ                   | Rôle                           | Utile pour…                                                                                                                                                                        |
+|-----------------------|--------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Nastassia             | Agent du<br>baron Heinrich     | … motiver les Personnages à<br>enquêter sur le complot derrière les<br>taxes, leur fournir une multitude de<br>pistes potentielles et leur éviter de<br>suivre des fausses pistes. |
+| Brunhilde<br>Klaglich | Agent principal<br>de Wasmeier | … protéger le complot derrière les<br>taxes, écarter les Personnages des<br>pistes potentielles en leur faisant<br>suivre de fausses pistes.                                       |

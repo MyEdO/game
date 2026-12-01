@@ -1,0 +1,5 @@
+*Pages PDF 57*
+
+# <span id="page-56-0" data-folio="53"></span>CHAPITRE VI L'APPRENTI
+
+Le clan Eshin est connu dans tout l'Empire skaven pour son excellence dans l'art de l'assassinat et du subterfuge. Il comporte plusieurs rangs d'agents de la mort, des plus insignifiants coureurs nocturnes, qui sont tous craints par les autres skavens. Parmi ceux qui sont formés à l'art du meurtre furtif, les coureurs nocturnes sont les moins bien classés et les moins expérimentés. Considérés comme de la chair à canon par leurs maîtres, ils sont souvent envoyés en éclaireurs sur les flancs exposés, servent d'appâts pour les embuscades ou sont tout simplement lancés contre des ennemis plus forts pour les retarder ou les distraire. Ceux qui en réchappent, en faisant preuve de ruse et d'ingéniosité, sont considérés sous un jour légèrement plus favorable. Alors que certains coureurs nocturnes sont perçus comme des meneurs potentiels, ceux qui présentent un véritable don pour la discrétion et le meurtre deviennent des coureurs d'égouts.

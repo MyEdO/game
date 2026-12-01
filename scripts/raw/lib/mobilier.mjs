@@ -37,9 +37,9 @@ export function estEnTeteDeProfil(lignes, i, abreviations = ABREVIATIONS) {
  *  numérotation IMPRIMÉE d'un chapitre, jamais son onglet ? PURE. */
 const estNumeroDeChapitre = (ligne, debut) => /(?:^|[^\p{L}])chapitre(?:\*\*)?[ \t]+$/iu.test(ligne.slice(0, debut))
 
-/** La ligne, ses runs GRAS `**…**` blanchis À LONGUEUR ÉGALE (les positions restent celles de la
- *  ligne). PURE. */
-const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.length))
+/** La ligne, ses runs GRAS `**…**` et ses balises `<span>` blanchis À LONGUEUR ÉGALE (les positions
+ *  restent celles de la ligne) : un jeton collé derrière une ancre (`<span …></span>I`) est un mot. PURE. */
+const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.length)).replace(/<[^>]*>/g, (m) => (stripSpans(m) === '' ? ' '.repeat(m.length) : m))
 
 /**
  * Sites de mobilier d'un texte — PUR. `O` = chiffres d'onglet du fichier ; `folios` = `[lo, hi]`
@@ -49,7 +49,7 @@ const horsGras = (ligne) => ligne.replace(/\*\*[^*]*\*\*/g, (m) => ' '.repeat(m.
  *      paire d'une double page) : un site par nombre, à sa position `debut` — `folio-nu` si rien ne
  *      les suit, `folio-tete` s'ils précèdent du texte ;
  *  (c) un élément de O comme MOT ISOLÉ hors gras (`mot`, avec sa position `debut`) — mot = suite
- *      sans blanc ni `|` ; les cellules d'en-tête d'une table de PROFIL et le numéro qui suit le mot
+ *      sans blanc, `|` ni balise `<span>` ; les cellules d'en-tête d'une table de PROFIL et le numéro qui suit le mot
  *      `CHAPITRE` sont exclus.
  * @returns {{ ligne: number, classe: 'romain-seul'|'folio-nu'|'folio-tete'|'mot', jeton: string, debut?: number, texte: string }[]}
  */
@@ -133,12 +133,12 @@ export const estLigneDeTable = (ligne) => ligne.trim().startsWith('|')
  * La ligne, le jeton `[debut, debut + jeton.length)` retiré — PUR. Seules les espaces se
  * normalisent, et au seul point de coupe : dans une cellule de table, le jeton devient autant
  * d'espaces (la cellule reste, les colonnes aussi) ; ailleurs, les blancs qui le bordent se
- * réduisent à UNE espace entre deux textes, à RIEN en bord de ligne.
+ * réduisent à UNE espace entre deux textes, à RIEN en bord de ligne ou contre une ancre `<span>`.
  */
 export function sansJeton(ligne, debut, jeton) {
   if (ligne.slice(debut, debut + jeton.length) !== jeton) throw new Error(`mobilier : « ${jeton} » absent à ${debut} de « ${ligne} »`)
   if (estLigneDeTable(ligne)) return ligne.slice(0, debut) + ' '.repeat(jeton.length) + ligne.slice(debut + jeton.length)
   const gauche = ligne.slice(0, debut).replace(/[ \t]+$/, '')
   const droite = ligne.slice(debut + jeton.length).replace(/^[ \t]+/, '')
-  return gauche && droite ? `${gauche} ${droite}` : gauche + droite
+  return gauche && droite && !gauche.endsWith('</span>') ? `${gauche} ${droite}` : gauche + droite
 }

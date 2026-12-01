@@ -53,7 +53,7 @@ function rendu() {
 \`src/data/books.json\` (\`id\`/\`abbr\`/\`dir\`) : un livre renommé/déplacé casse ce script au lieu de laisser le
 \`.md\` mentir. Le compte « ${extractedCount} livres » (paragraphe Atlas) = nombre d'entrées de \`books.json\` portant
 un champ \`dir\` (livre effectivement extrait sous \`Source/\`) ; un livre \`language: "VF"\` SANS \`dir\` (ex.
-Aventures à Ubersreik II, Compagnon du Pouvoir derrière le Trône) est une édition française CONNUE mais NON
+Aventures à Ubersreik II) est une édition française CONNUE mais NON
 EXTRAITE — ce script ne peut pas distinguer « pas de VF » de « VF pas encore sourcé », il rapporte l'un ou
 l'autre selon le champ \`dir\`, jamais une hypothèse. Le reste (chapitres, périmètres par passage, arbitrages
 datés, méthodologie d'extraction) est de l'ÉDITORIAL fixé dans ce script, non re-dérivé à chaque run — une
@@ -137,7 +137,23 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   l'eau »** (maladies/symptômes/états, \`water-exposure.json\`), véhicules fluviaux. Curation à la main.
 - **${abbr('pretires-du-pouvoir-derriere-le-trone')}** (Le Pouvoir derrière le Trône – Prétirés) = \`${dir('pretires-du-pouvoir-derriere-le-trone')}\`
   — **document à part : les deux prétirés Erina Eberhauer et Golthog** (fiches officielles VF, arbitrage utilisateur
-  2026-11-11, verbatim au ticket #3964) ; fiches sans folio imprimé. Le Compagnon du PDT reste VO.
+  2026-11-11, verbatim au ticket #3964) ; fiches sans folio imprimé.
+- **${abbr('pouvoir-derriere-le-trone-compagnon')}** (Le Pouvoir derrière le Trône – Compagnon) = \`${dir('pouvoir-derriere-le-trone-compagnon')}\`
+  — compagnon du tome 3. Chapitres (liste de découpe \`scripts/raw/decoupes/pouvoir-derriere-le-trone-compagnon.json\`) :
+  La Réception du Graf · Aventures secondaires (dont Golthog, l'ogre mercenaire) · Le Sceptre de Jade, guide du
+  Meneur de Jeu (Slaanesh, cultistes, Domaine de Slaanesh) · **Le Culte d'Ulric** (temples, Ar-Ulric, adeptes,
+  présages et augures, **Miracles d'Ulric**, index géographique du duché de Middenheim) · Quelques personnages
+  importants et Vieilles connaissances (PNJ) · aventures Le Changelin, Le Rituel, Des crânes volants. Curation
+  \`src/data\` à la main (tag \`source.book: "${book('pouvoir-derriere-le-trone-compagnon').id}"\`) ; tout passage de
+  règle curé s'ajoute au périmètre ici.
+- **${abbr('rat-cornu-compagnon')}** (Le Rat Cornu – Compagnon) = \`${dir('rat-cornu-compagnon')}\` — compagnon du
+  tome 4. Chapitres (liste de découpe \`scripts/raw/decoupes/rat-cornu-compagnon.json\`) : Histoire des skavens ·
+  Une multitude de clans · **L'Arsenal skaven** (armes et équipements) · **Magie skaven** (utilisateurs de magie) ·
+  **Bestiaire** (bestiaire skaven) · L'Apprenti · Le Complot skaven · Le Croc Jaune (guide du culte, cultistes,
+  sorciers) · Guide des Montagnes du Milieu (dont **Bestiaire des montagnes**) · Le Fort d'Airain · Rencontres
+  fortuites · **Nain Brise-fer** (carrière, Gromril) · aventures Un peu d'aide de mes (nouveaux) amis (Middenheim),
+  L'Horreur dans les ténèbres, Le Retour du Seigneur des tombes. Curation \`src/data\` à la main (tag
+  \`source.book: "${book('rat-cornu-compagnon').id}"\`) ; tout passage de règle curé s'ajoute au périmètre ici.
 - **${abbr('nuits-agitees-et-dures-journees')}** (Nuits agitées & dures journées) = \`${dir('nuits-agitees-et-dures-journees')}\` —
   autorisé 2026-07-10 (arbitrage par-passage). Périmètre constaté : **appendice I « Gnomes »**
   (espèce jouable, \`species.json\`), **« Jeux de taverne »** (\`tavernGames.json\`), des entrées de
@@ -179,14 +195,15 @@ VO (nombres, ids et noms FR seulement, jamais de prose, \`source\` au livre VO r
   aides de création de l'Atelier des PNJ, qui en tire une fiche ordinaire (L10 de #4903).
 - \`src/data/*.json\` est la **SOURCE app-owned** (commitée, éditée dans le Compendium) ; tout contenu
   s'ajoute à la main / via l'éditeur.
-  EDO/EDOC/Middenheim sont AUSSI des livres de scénario (cf. ci-dessous) ; seule leur **donnée extraite**
+  EDO/EDOC/PDTC/LRCC/Middenheim sont AUSSI des livres de scénario (cf. ci-dessous) ; seule leur **donnée extraite**
   entre dans les règles, pas leur prose narrative.
 
 ## Volumes majoritairement SCÉNARIO (règles ponctuelles admises — voir arbitrage ci-dessus)
 
 - Tome 1 : \`${dir('ennemi-dans-l-ombre')}\` + \`${dir('ennemi-dans-l-ombre-compagnon')}\`.
 - Tome 2 : \`${dir('mort-sur-le-reik')}\` + \`${dir('mort-sur-le-reik-compagnon')}\`.
-- Tome 3 : \`${dir('pouvoir-derriere-le-trone')}\` (Compagnon VO, non extrait dans \`Source/\` ; prétirés VF = \`${dir('pretires-du-pouvoir-derriere-le-trone')}\`).
+- Tome 3 : \`${dir('pouvoir-derriere-le-trone')}\` + \`${dir('pouvoir-derriere-le-trone-compagnon')}\` (prétirés = \`${dir('pretires-du-pouvoir-derriere-le-trone')}\`).
+- Tome 4 : \`${dir('rat-cornu')}\` (${abbr('rat-cornu')}, scénario) + \`${dir('rat-cornu-compagnon')}\`.
 - Suppléments VF dispo : \`${book('altdorf-couronne-de-l-empire').label}\`,
   \`${book('aventures-a-ubersreik-1').label}\` (extrait : \`${dir('aventures-a-ubersreik-1')}\`),
   \`${book('middenheim').label}\`, \`${book('nuits-agitees-et-dures-journees').label}\`,

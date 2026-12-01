@@ -1,0 +1,5 @@
+*Pages PDF 79*
+
+### <span id="page-78-0" data-folio="75"></span>**Le clan Eshin à Middenheim**
+
+Le clan Eshin est le plus mystérieux de tous les clans skavens : ses membres sont des maîtres de la furtivité, du poison, de la tromperie et de l'assassinat. Ils manient des arts mortels appris il y a bien longtemps dans la lointaine Cathay, et servent en quelque sorte de main invisible au Conseil des Treize, exhumant les secrets, sabotant les plans de rivaux, éliminant les « menaces » et travaillant comme mercenaires pour d'autres clans. Une petite coterie d'Eshin est actuellement en poste du Sous-Middenheim ; la raison officielle de cette présence est qu'ils assistent le clan Scruten sur une base contractuelle. Le Châtelain-chef de guerre Gnawretch Skrray soupçonne (à juste titre) qu'ils l'espionnent pour le compte de leurs maîtres, mais les trouve quand même bien utiles. Le clan Galeux a payé cher pour s'assurer les services du maître assassin Riktus Tussek. Il a pour mission d'éliminer des cibles à sa demande.

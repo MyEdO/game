@@ -1,0 +1,9 @@
+*Pages PDF 80-81*
+
+### <span id="page-79-0" data-folio="76"></span>**Protéger Eunice**
+
+Eunice vit dans un appartement au deuxième étage d'une résidence située dans le sud du Freiburg, avec vue sur le Grand Parc. En analysant la carte, les Personnages peuvent raisonnablement deviner que l'une des runes rouges marque l'emplacement de l'appartement. Cependant, aussi persuasifs soient-ils, personne ne les croira s'ils expliquent qu'un assassin skaven prévoit de tuer le professeur. Pour sa part, Hasche est sceptique quant au danger qu'elle court, mais elle écoute les Personnages avec grand intérêt. S'ils lui montrent la carte, elle y jettera un œil et étudiera attentivement les runes. Elle tapote le symbole skaven cramoisi au-dessus de sa résidence et admet que *« Cela semble effectivement de mauvais augure. »*
+
+<span id="page-80-0" data-folio="77"></span>Eunice propose une tasse de thé aux Personnages et insiste pour aller acheter des provisions à l'Altmarkt, afin de préparer un petit quelque chose pour ses « invités. » Il faut réussir un Test de **Charme Complexe (–10)** pour l'en dissuader, mais elle enverra quand même l'un des Personnages au marché avec une liste de courses très précise. En cas d'échec, ils devront essayer de protéger Eunice tandis qu'elle se promène nonchalamment dans l'Altmarkt. S'ils l'interrogent sur son insouciance, elle sourit et répond : *« Comment pourrais-je être en danger alors que les courageux héros qui ont sauvé le Graf lui-même me protègent ? »* ou d'autres paroles de ce genre.
+
+Laissez les Personnages faire tous les préparatifs nécessaires pendant le peu de temps qu'il leur reste. Il est possible de faire entendre raison à Hasche et il se pourrait même qu'elle les autorise à installer un piège chez elle ; néanmoins, elle ne peut en aucun cas être persuadée de quitter son appartement pour être mieux protégée d'une menace hypothétique.
