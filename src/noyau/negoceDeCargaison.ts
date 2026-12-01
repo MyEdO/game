@@ -4,6 +4,7 @@
  * marchandent, achètent, concluent ou refusent la vente, ou proposent la moitié du lot. MSRC 13 l.127, l.146, l.158 ;
  * MDG 15 l.335, l.362, l.385 ; LDB 59 l.43.
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE, variationDuNegoce, type SensDuPrix } from '../engine/bargain';
 import { hasBargainBonus } from '../engine/combatFeatures/dispatch';
 import { soutenuPar, testValue } from '../engine/skills';
@@ -30,7 +31,7 @@ import { facteurDuPrixDesAliments, motifDuRefusDuPrixDesAliments } from './opsDI
 import { regionDuLieu } from './worldMap';
 
 /** LDB 22 l.64 ; CRB 046 l.89 ; MSRC 13 l.127, l.148-160 ; MDG 15 l.335, l.383-399 */
-export function prixDeCargaisonLocale(s: Jeu, placeId: string | undefined, cargoId: string) {
+export function prixDeCargaisonLocale(s: Jeu, placeId: IdDeLieu | undefined, cargoId: string) {
   if (!findCargoById(cargoId)?.aliment) return { facteur: 1, refus: null };
   const position = { region: regionDuLieu(s, placeId) };
   return { facteur: facteurDuPrixDesAliments(s, position), refus: motifDuRefusDuPrixDesAliments(s, position) };

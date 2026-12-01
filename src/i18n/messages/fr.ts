@@ -2580,7 +2580,6 @@ export const fr = {
   'pos.aucunLieu': 'Aucun lieu courant (hors campagne).',
   'pos.dejaAvecLeGroupe': 'Déjà avec le groupe.',
   'pos.ailleurs': '{chose} n’est pas là où se trouve le groupe.',
-  'pos.immeubleImmobile': 'Un immeuble ne bouge pas : il reste à son lieu.',
   'pos.reprendreEmbarquee': 'Cette possession est embarquée — utilisez Débarquer.',
   'pos.pasEmbarquee': 'Cette possession n’est pas embarquée.',
   'pos.embarquerPasAvecLeGroupe': 'Cette possession doit être avec le groupe pour embarquer.',

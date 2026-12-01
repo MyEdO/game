@@ -12,6 +12,7 @@ import type { WorldMap } from './worldMap';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { lieuEnVue } from './lieuEnVue';
 import { texteDe } from '../engine/journal.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const MEMBRE = 'membre-du-club';
 const REFUS = 'Le portier ne laisse entrer que les membres du club.';
@@ -20,10 +21,10 @@ const PARRAINE = 'Votre parrain attend à la porte de la forge.';
 const worldMap: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
-    id: 'bourg', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 4,
+    id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 4,
     services: [
-      { id: 'club', kind: { id: 'auberge' }, label: 'Le Club des Gentilshommes', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: REFUS } },
-      { id: 'forge', kind: { id: 'forgeron' }, label: 'La Forge des Pairs', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: PARRAINE } },
+      { id: etablissementDeTest('club'), kind: { id: 'auberge' }, label: 'Le Club des Gentilshommes', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: REFUS } },
+      { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'La Forge des Pairs', when: { kind: 'flag', expr: MEMBRE }, refus: { texte: PARRAINE } },
     ],
   }],
 };

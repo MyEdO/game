@@ -26,6 +26,7 @@ import { lancerLeScenario } from './lancementDeScenario';
 import { capEnCombat, coquesDeLaScene, provenanceDesNavires } from './planDeNavire';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -149,7 +150,7 @@ describe('maneuverShip — Test de Navigation du barreur → vire le navire (MDG
     const fleuve = rollShipManeuver(banc.getState, 'ship')!;
 
     const mer: TravelPlan = {
-      routeId: 'traversee', fromPlaceId: 'a', toPlaceId: 'b', mode: 'mer',
+      routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), mode: 'mer',
       km: 25, kmDone: 0, hoursPerDay: 6, interrupted: true, vehicle: barge,
       sea: {
         heading: 'ouest', weather: rollSeaWeather('ete', makeRNG(1)), windFrom: 'est',

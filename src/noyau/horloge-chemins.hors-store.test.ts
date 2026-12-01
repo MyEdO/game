@@ -26,6 +26,7 @@ import { diseaseLabel } from '../data';
 import type { CampaignVessel } from './etat';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -65,10 +66,10 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     const carte: WorldMap = {
       id: 'c', label: 'c',
       places: [
-        { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a' } },
-        { id: 'pb', label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b' } },
+        { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a' } },
+        { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b' } },
       ],
-      routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 12, modes: ['pied'], perilDie: 0 }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0 }],
     };
     set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1) });
     get().chargerLeProjet({ scenes: [scene('lieu-a'), scene('lieu-b')], entryId: 'lieu-a', worldMap: carte, projet: null });
@@ -88,10 +89,10 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     const reik: WorldMap = {
       id: 'm', label: 'Le Reik',
       places: [
-        { id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } },
-        { id: 'B', label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'quai-b' } },
+        { id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } },
+        { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'quai-b' } },
       ],
-      routes: [{ id: 'r-reik', a: { id: 'A' }, b: { id: 'B' }, km: 45, modes: ['barge-fluviale', 'pied'], river: true, inns: true, perilDie: 0 }],
+      routes: [{ id: 'r-reik', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 45, modes: ['barge-fluviale', 'pied'], river: true, inns: true, perilDie: 0 }],
     };
     const quai = (id: string) => buildScene({ id, label: id, desc: '.', size: [8, 6], terrain: 'planches', heroStart: [2, 3] });
     seedBattleRng(7);
@@ -114,10 +115,10 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
     const mer: WorldMap = {
       id: 'm', label: 'Mer des Griffes',
       places: [
-        { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-        { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
+        { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+        { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
       ],
-      routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+      routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
     };
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), worldMap: mer, lieu: 'A', gameTime: 8 * 60, lastUpkeepDay: 0, suspendedCascades: [],
@@ -138,7 +139,7 @@ describe('l’équipage collectif avance avec l’horloge (#4243)', () => {
   function navire(equipage: CampaignVessel['porteurDeLEquipage'], escale?: string): void {
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), scene: emptyScene('scene-test', 10, 10), gameTime: campaignStart(),
-      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage, ...(escale ? { escale } : {}) },
+      vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, porteurDeLEquipage: equipage, ...(escale ? { escale: lieuDeTest(escale) } : {}) },
     });
   }
 

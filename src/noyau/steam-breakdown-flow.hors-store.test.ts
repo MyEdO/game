@@ -16,6 +16,7 @@ import { tableTotale } from '../lib/tableTotale';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,10 +33,10 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const seaMap: WorldMap = {
   id: 'm', label: 'Mer des Griffes',
   places: [
-    { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
+    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
 };
 
 const entry = (id: string) => STEAM_BREAKDOWNS.find((b) => b.id === id)!;
@@ -55,7 +56,7 @@ function steamAtSea(milesToday = 80) {
     pendingSteamSave: null,
     journal: [],
   } as never);
-  const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0])!;
+  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
   plan.sea!.milesToday = milesToday;
   set({ travelPlan: plan });
 }

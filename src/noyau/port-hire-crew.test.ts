@@ -10,6 +10,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import type { CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
 import { initialNet } from './etat';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /**
  * RECRUTEMENT à quai (#228, escale-hub) — embauche/débarquement salariés (MDG 14 l.293-302).
@@ -30,7 +31,7 @@ function mkStore(vessel: CampaignVessel | null) {
 }
 
 const baseVessel = (crew?: CampaignVessel['crew']): CampaignVessel => ({
-  vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: 'A', ...(crew ? { crew } : {}),
+  vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), ...(crew ? { crew } : {}),
 });
 
 describe('recruterLEquipage / renvoyerLEquipage (#228)', () => {

@@ -17,16 +17,17 @@ import { findVehicleById } from '../data';
 import { dureeDeTraversee, mDeCroisiere, refusDAppareiller } from './seaVoyageFlow';
 import type { RuleValue } from '../engine/policy';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const KM = 550;
 
 const carte: WorldMap = {
   id: 'm', label: 'Mer des Griffes',
   places: [
-    { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
+    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
   ],
-  routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: KM, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: KM, modes: ['mer'], sea: true, seaHeading: 'est' }],
 };
 
 interface Navire { vehicleId: string; upgrades?: NavalTraitRef[]; cargo?: CargoLot[] }
@@ -40,7 +41,7 @@ function joursDeLaTraverseeRapide(navire: Navire, regles: Readonly<Record<string
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     worldMap: carte,
-    lieu: 'A',
+    lieu: lieuDeTest('A'),
     gameTime: 8 * 60,
     vessel: { ...navire, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
   }, entrees);

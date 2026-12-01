@@ -944,7 +944,7 @@ const classesDuBillet = (mode: Segment): ChoixDuContexte[] =>
  *  extrémités. EDO 01 l.142 */
 function suitesDuBillet(route: MapRoute, mode: Segment, rang: number, { projet }: CadreDuPorteur): ChoixDuContexte[] {
   const carte = projet.worldMap;
-  const suite = route.billets?.[mode as keyof NonNullable<MapRoute['billets']>]?.suite ?? [];
+  const suite = route.billets?.[mode]?.suite ?? [];
   const nom = (ref: { id: string }) => carte?.places.find((p) => p.id === ref.id)?.label ?? ref.id;
   return (carte?.routes ?? [])
     .filter((r) => r.id !== route.id && r.modes.some((m) => m === mode) && (r.id === suite[rang] || !suite.includes(r.id)))

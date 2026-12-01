@@ -39,6 +39,7 @@ import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -574,10 +575,10 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
     setRule('voyage-heure-de-depart', false);
     const carte: WorldMap = {
       id: 'contagion', label: 'Contagion', places: [
-        { id: 'a', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } },
-        { id: 'b', label: 'B', pos: { x: 100, y: 0 }, scene: { id: 'b' } },
+        { id: lieuDeTest('a'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } },
+        { id: lieuDeTest('b'), label: 'B', pos: { x: 100, y: 0 }, scene: { id: 'b' } },
       ],
-      routes: [{ id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 8, modes: ['pied'], speed: { pied: 4 }, perilDie: 0 }],
+      routes: [{ id: 'r', a: { id: lieuDeTest('a') }, b: { id: lieuDeTest('b') }, km: 8, modes: ['pied'], speed: { pied: 4 }, perilDie: 0 }],
     };
     banc.setState({ party: [hero({ id: 'm1', diseases: [verole()], items: [ration('r-m1')] }), hero({ id: 's1', items: [ration('r-s1')] })] });
     get().chargerLeProjet({ scenes: [emptyScene('a', 10, 10), emptyScene('b', 10, 10)], entryId: 'a', worldMap: carte, projet: null });

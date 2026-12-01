@@ -14,18 +14,19 @@ import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const LITS_MITEUX = [{ id: 'commune', source: { book: 'livre-de-base', page: 302 } }] as const satisfies OffreDAuberge[];
 
 const worldMap: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
   places: [{
-    id: 'bourg', label: 'Ubersreik', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3,
+    id: lieuDeTest('bourg'), label: 'Ubersreik', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3,
     services: [
-      { id: 'auberge-du-port', kind: { id: 'auberge' }, label: 'Auberge du Port' },
-      { id: 'lits-miteux', kind: { id: 'auberge' }, label: 'Les lits miteux', rest: { offres: [...LITS_MITEUX] } },
-      { id: 'forge-nord', kind: { id: 'forgeron' }, label: 'Forge du Nord' },
-      { id: 'forge-sud', kind: { id: 'forgeron' }, label: 'Forge du Sud' },
+      { id: etablissementDeTest('auberge-du-port'), kind: { id: 'auberge' }, label: 'Auberge du Port' },
+      { id: etablissementDeTest('lits-miteux'), kind: { id: 'auberge' }, label: 'Les lits miteux', rest: { offres: [...LITS_MITEUX] } },
+      { id: etablissementDeTest('forge-nord'), kind: { id: 'forgeron' }, label: 'Forge du Nord' },
+      { id: etablissementDeTest('forge-sud'), kind: { id: 'forgeron' }, label: 'Forge du Sud' },
     ],
   }],
 };
@@ -109,7 +110,7 @@ describe('deux établissements d’un même type dans un lieu', () => {
 
 describe('une auberge sans nom d’auteur', () => {
   const [lieu] = worldMap.places;
-  beforeEach(() => monter({ ...worldMap, places: [{ ...lieu, services: [{ id: 'chambres', kind: { id: 'auberge' } }] }] }));
+  beforeEach(() => monter({ ...worldMap, places: [{ ...lieu, services: [{ id: etablissementDeTest('chambres'), kind: { id: 'auberge' } }] }] }));
 
   it('la nuit se passe au lieu, nommé par son libellé', () => {
     g().ouvrirLeRepos('chambres');

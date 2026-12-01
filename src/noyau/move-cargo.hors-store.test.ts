@@ -9,6 +9,7 @@ import type { WorldMap } from './worldMap';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -22,7 +23,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 
 // Place dont la scène EST la scène courante → tous les porteurs du groupe y sont co-localisés.
-const map: WorldMap = { id: 'm', label: 'x', places: [{ id: 'P', label: 'Halte', pos: { x: 0, y: 0 }, scene: { id: 'halte' } }], routes: [] };
+const map: WorldMap = { id: 'm', label: 'x', places: [{ id: lieuDeTest('P'), label: 'Halte', pos: { x: 0, y: 0 }, scene: { id: 'halte' } }], routes: [] };
 
 function setup(muleCargo: CargoLot[], cartCargo: CargoLot[]) {
   const party = tousLesHerosDeScenario(idsDeTest).slice(0, 1);

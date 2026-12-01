@@ -386,6 +386,17 @@ function refusDeBranche(site: PointDeDonnee, portee: PorteeLocale): string | und
   return undefined;
 }
 
+/** Les portées locales que désigne une référence (`ref`) de l'arbre de `schema` : celles qu'un ouvreur de `schema` peut
+ *  ouvrir (`ouvrirPortees`). */
+export function porteesDesignees(schema: unknown): ReadonlySet<PorteeLocale> {
+  const designees = new Set<PorteeLocale>();
+  descendre([schema], ({ noeud }) => {
+    const portee = porteeDuJugementLocal(noeud);
+    if (portee !== undefined) designees.add(portee);
+  });
+  return designees;
+}
+
 /**
  * Ouvre les PORTÉES LOCALES `portees` sur `objet` : chaque référence `ref(portee)` de son arbre est jugée
  * (`jugerRefLocale`) contre les ids de la collection `portee.collection` de la MÊME valeur. FAIL-FAST à la
@@ -420,16 +431,13 @@ export function ouvrirPortees<N extends z.ZodType>(objet: N, portees: readonly P
     }),
   );
   const mesurerPorteurs = () => {
-    const designees = new Set<PorteeLocale>();
+    const designees = porteesDesignees(objet);
     const porteurs = new Map<PorteeLocale, Set<unknown>>(portees.map((portee) => [portee, new Set()]));
     const parents = new Map<unknown, unknown[]>();
     descendre([objet], ({ noeud }) => {
       const portee = porteeDuJugementLocal(noeud);
       const siens = portee === undefined ? undefined : porteurs.get(portee);
-      if (portee !== undefined && siens) {
-        designees.add(portee);
-        siens.add(noeud);
-      }
+      if (siens) siens.add(noeud);
       for (const { noeud: enfant } of enfantsDe(noeud)) parents.set(enfant, [...(parents.get(enfant) ?? []), noeud]);
     });
     for (const siens of porteurs.values()) for (const porteur of siens) for (const parent of parents.get(porteur) ?? []) siens.add(parent);

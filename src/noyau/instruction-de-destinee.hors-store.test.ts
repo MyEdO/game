@@ -23,6 +23,7 @@ import { displayStep } from './rollSeam';
 import { fixtureText } from '../i18n/fixtureText';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { lireSave } from './persistance/save';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const prediction = { nature: 'convenue', texte: 'La cloche sonnera pour toi.' } as const;
 
@@ -135,7 +136,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const depart = 12 * 60;
     const premiereAube = aubeApresNuits(depart, 1);
     const banc = ouvrirLeBanc({ graine: 5277, etat: {
-      screen: 'interlude', lieu: 'altdorf', party: [victime, allie], gameTime: depart,
+      screen: 'interlude', lieu: lieuDeTest('altdorf'), party: [victime, allie], gameTime: depart,
       lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
       interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
         v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },

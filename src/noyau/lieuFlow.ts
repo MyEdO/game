@@ -3,6 +3,7 @@
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
  * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`).
  */
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
@@ -51,7 +52,7 @@ export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined
 }
 
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
-export type Echoppe = ResolvedPlaceService & { merchantArchetype: string };
+export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
 /** Les échoppes du lieu où se tient le groupe : ce qu'ouvre `ouvrirLaBoutique`. */
 export function echoppesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'>): Echoppe[] {

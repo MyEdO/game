@@ -27,6 +27,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const scene = (id: string): Scene => ({ ...emptyScene('scene-test', 3, 3), id, label: id });
 
@@ -346,13 +347,13 @@ describe('declutterPositions — anti-chevauchement pur & déterministe', () => 
  */
 describe('placeServices — vocabulaire unique des services de lieu (#343)', () => {
   const place = (patch: Partial<MapPlace>): MapPlace =>
-    ({ id: 'l1', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
+    ({ id: lieuDeTest('l1'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 's1' }, ...patch });
 
   it('lieu COMPLET (port + marché + auberge propre) → 3 services, port et offres RÉFÉRENCÉS, marché à la Taille et à la Richesse du port', () => {
     const port = { taille: 4, richesse: 5, production: ['commerce-mer'] };
     const market: NonNullable<MapPlace['market']> = { produits: ['vin-eau-de-vie'] };
     const offres = [{ id: 'repas' as const, source: { book: 'livre-de-base', page: 302 } }];
-    const p = place({ port, market, services: [{ id: 'auberge', kind: { id: 'auberge' }, rest: { quality: 'grande', offres } }] });
+    const p = place({ port, market, services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande', offres } }] });
     const svc = placeServices(p);
     expect(svc.map((s) => s.category)).toEqual(['port', 'marche', 'auberge']);
     expect(svc[0].port).toBe(p.port); // référence, pas une copie
@@ -369,7 +370,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
   });
 
   it('services de catalogue (temple/forgeron) → catégorie « autre », libellé/icône du catalogue', () => {
-    const svc = placeServices(place({ services: [{ id: 'temple', kind: { id: 'temple' } }, { id: 'forgeron', kind: { id: 'forgeron' } }] }));
+    const svc = placeServices(place({ services: [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }, { id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }] }));
     expect(svc.map((s) => s.id)).toEqual(['temple', 'forgeron']);
     expect(svc.every((s) => s.category === 'autre')).toBe(true);
     expect(svc[0].label).toBe('Temple');
@@ -389,7 +390,7 @@ describe('placeServices — vocabulaire unique des services de lieu (#343)', () 
 
   it('l\'établissement d\'hébergement l\'emporte : pas de doublon avec l\'offre de la scène, ni de ses lieux ou de sa qualité', () => {
     const scene = { id: 's1', rest: { auberge: true, maison: true, quality: 'pietre' } } as Scene;
-    const svc = placeServices(place({ services: [{ id: 'auberge', kind: { id: 'auberge' } }] }), scene);
+    const svc = placeServices(place({ services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }] }), scene);
     expect(svc.filter((s) => s.category === 'auberge')).toHaveLength(1);
     expect(svc[0].rest).toEqual({ places: { auberge: true }, quality: 'normale', offres: offresDeLAubergeDeScene() });
   });

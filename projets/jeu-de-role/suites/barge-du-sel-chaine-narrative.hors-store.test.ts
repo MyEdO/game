@@ -12,6 +12,7 @@ import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
 let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
@@ -45,12 +46,12 @@ describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, su
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 4 }); // un pas dans le sable : le départ s'énonce, pas le cap
     expect(get().flags[CAP]).toBeFalsy();
     expect(visiblePlaces(carte, ctx()).map((p) => p.id)).toEqual(['quai-du-sel']);
-    expect(routesFrom(carte, 'quai-du-sel', ctx())).toEqual([]);
+    expect(routesFrom(carte, lieuDeTest('quai-du-sel'), ctx())).toEqual([]);
 
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 5 }); // les planches d'embarquement
     expect(get().flags[CAP]).toBe(true);
     expect(visiblePlaces(carte, ctx()).map((p) => p.id)).toEqual(['quai-du-sel', 'ilot-du-sel']);
-    expect(routesFrom(carte, 'quai-du-sel', ctx()).map((r) => r.id)).toEqual(['route-quai-ilot']);
+    expect(routesFrom(carte, lieuDeTest('quai-du-sel'), ctx()).map((r) => r.id)).toEqual(['route-quai-ilot']);
   });
 
   it('ARRIVER ne suffit pas : le drapeau d’accostage se pose au premier PAS sur l’îlot, et le récap s’arme là', () => {

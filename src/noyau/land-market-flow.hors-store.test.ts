@@ -15,6 +15,7 @@ import type { WorldMap } from './worldMap';
 import type { LandMarketProfile, TradeRumour } from '../engine/landCargo';
 import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -58,8 +59,8 @@ function tradeMap(): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
-      { id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'marche-a' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
-      { id: 'B', label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
+      { id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'marche-a' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
+      { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } },
     ],
     routes: [],
   };
@@ -79,14 +80,14 @@ function launchAtA(): void {
 }
 
 const lot: CargoLot = { uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 40, basePriceGold: 10 };
-const rumourB: TradeRumour = { placeId: 'B', biens: ['vin-eau-de-vie'], mult: 2, text: 'Le vin manque à Altdorf.', heardDay: 0 };
+const rumourB: TradeRumour = { placeId: lieuDeTest('B'), biens: ['vin-eau-de-vie'], mult: 2, text: 'Le vin manque à Altdorf.', heardDay: 0 };
 
 /** Vend le lot 0 à Altdorf (place B) avec le board donné et renvoie le gain en brass : l'argent du groupe après la vente,
  *  moins celui d'avant (la Bourse du Marchand porte déjà ses 3d10 pistoles, LDB 08 l.419). */
 function sellAtB(board: TradeRumour[]): number {
   launchAtA();
   set({
-    landMarket: { placeId: 'B', label: 'Altdorf', market: profile(), offers: [] },
+    landMarket: { placeId: lieuDeTest('B'), label: 'Altdorf', market: profile(), offers: [] },
     tradeRumours: board,
     journal: [],
     ...persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: [{ ...lot }] }]),
@@ -115,7 +116,7 @@ describe('#99 — rumeur CROSS-LIEU appliquée à la vente au Lieu désigné (l.
   });
 
   it('une rumeur visant un AUTRE Lieu ne double PAS la vente ici', () => {
-    const other: TradeRumour = { placeId: 'C', biens: ['vin-eau-de-vie'], mult: 2, text: 'x', heardDay: 0 };
+    const other: TradeRumour = { placeId: lieuDeTest('C'), biens: ['vin-eau-de-vie'], mult: 2, text: 'x', heardDay: 0 };
     expect(sellAtB([other])).toBe(sellAtB([]));
   });
 });

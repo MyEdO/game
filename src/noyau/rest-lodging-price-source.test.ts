@@ -22,6 +22,7 @@ import { partyMoneyTotal } from './bourseFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { reposEnVue } from './reposEnVue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const hero = (id: string): Combatant => ({ id, name: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
 
@@ -95,7 +96,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     const autre = emptyScene('autre-bourg', 2, 2);
     const h = withBourseMoney(combattantDeTest({ id: 'mara', kind: 'heros' }), fromBrass(240), idsDeTest);
     const route = {
-      id: 'route', a: { id: 'depart' }, b: { id: 'arrivee' }, km: 24, modes: ['pied' as const],
+      id: 'route', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 24, modes: ['pied' as const],
       inns: true, ...(ancre === undefined ? {} : { ancreRegionaleDesHaltes: { id: ancre } }),
     };
     const banc = ouvrirLeBanc({ etat: {
@@ -103,12 +104,12 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
       worldMap: {
         id: 'carte', label: 'Carte', routes: [route],
         places: [
-          { id: route.a.id, label: 'Départ', scene: { id: bourg.id }, pos: { x: 0, y: 0 } },
-          { id: route.b.id, label: 'Arrivée', scene: { id: bourg.id }, pos: { x: 1, y: 1 } },
+          { id: lieuDeTest(route.a.id), label: 'Départ', scene: { id: bourg.id }, pos: { x: 0, y: 0 } },
+          { id: lieuDeTest(route.b.id), label: 'Arrivée', scene: { id: bourg.id }, pos: { x: 1, y: 1 } },
         ],
       },
       travelPlan: {
-        routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied',
+        routeId: route.id, fromPlaceId: lieuDeTest(route.a.id), toPlaceId: lieuDeTest(route.b.id), mode: 'pied',
         hoursPerDay: 1, km: route.km, kmDone: 6, interrupted: false,
       },
       campaignDoc: {
@@ -119,7 +120,7 @@ describe('restCost (restFlow) résout les MÊMES prix que le catalogue trappings
     } });
 
     banc.getState().offrirLeRepos({
-      lieu: { route: { de: route.a.id, vers: route.b.id } },
+      lieu: { route: { de: lieuDeTest(route.a.id), vers: lieuDeTest(route.b.id) } },
       places: { auberge: true }, travelHalt: true,
       offres: [{ id: 'commune', prix: { brass: 5 } }, { id: 'repas', prix: { brass: prix } }],
     });

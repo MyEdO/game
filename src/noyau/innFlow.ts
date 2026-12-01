@@ -72,8 +72,7 @@ export const TABLES = {
     [INN_GOSSIP_KIND]: (get, set, step, hero) => {
       get().avancerLeTemps(innGatherInfoMinutes()); // « tout est horodaté » : quelle que soit l'issue
       if (step.result?.success) {
-        const placeId = get().lieu ?? '';
-        generateTradeRumour(get, set, placeId, battleRng());
+        generateTradeRumour(get, set, get().lieu, battleRng());
         return {};
       }
       const def = activityById(ACTIVITY_ID);

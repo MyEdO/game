@@ -2,7 +2,7 @@
  * Registre des POSSESSIONS (#615, SOCLE POSSESSIONS T1-c1) — plomberie pure `(get, set)`, même
  * patron que `merchantFlow`/`bourseFlow`. Le registre
  * `Jeu.possessions` est le SEUL foyer d'existence des possessions (bêtes/serviteurs/véhicules/
- * navires/immeubles) : aucun mirroir, aucune copie par kind.
+ * navires/engins) : aucun mirroir, aucune copie par kind.
  */
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
@@ -112,7 +112,6 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
   },
   reprendre: {
     condition: (p) => {
-      if (p.nature === 'immeuble') return t('pos.immeubleImmobile');
       if (p.location.kind === 'au-lieu') return null;
       return p.location.kind === 'avec-le-groupe' ? t('pos.dejaAvecLeGroupe') : t('pos.reprendreEmbarquee');
     },
@@ -160,7 +159,7 @@ export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: R
   if (!chose) return t('pos.introuvable');
   if (vus.has(chose.uid)) return t('pos.ailleurs', { chose: possessionLabel(chose) });
   const ici = chose.location.kind === 'avec-le-groupe'
-    || (chose.location.kind === 'au-lieu' && chose.location.placeId === s.lieu);
+    || (chose.location.kind === 'au-lieu' && chose.location.ref.lieu === s.lieu);
   if (ici) return null;
   if (chose.location.kind === 'embarquee') {
     const hote = hoteDe(chose, s);
@@ -217,7 +216,7 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
-  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', placeId: s.lieu! })));
+  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: s.lieu! } })));
 }
 
 /** Reprend une possession déposée — elle voyage de nouveau avec le groupe. */

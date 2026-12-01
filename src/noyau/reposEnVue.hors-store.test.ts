@@ -22,6 +22,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { EtatDeJeu } from './etat';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Un héros sans ration, nommé `label`. */
 function heros(label: string, seed: number): Combatant {
@@ -82,9 +83,9 @@ describe('le repos en vue', () => {
   it('la halte en route : les deux extrémités par leur id et leur nom à la carte', () => {
     const banc = ouvrirLeBanc({ graine: 7, etat: {
       party: [heros('Anna', 11)],
-      worldMap: { id: 'carte', label: 'Carte', places: [{ id: 'pa', label: 'Weiler', pos: { x: 0, y: 0 }, scene: { id: 's-a' } }, { id: 'pb', label: 'Federholz', pos: { x: 1, y: 0 }, scene: { id: 's-b' } }], routes: [] },
+      worldMap: { id: 'carte', label: 'Carte', places: [{ id: lieuDeTest('pa'), label: 'Weiler', pos: { x: 0, y: 0 }, scene: { id: 's-a' } }, { id: lieuDeTest('pb'), label: 'Federholz', pos: { x: 1, y: 0 }, scene: { id: 's-b' } }], routes: [] },
     } });
-    banc.getState().offrirLeRepos({ lieu: routeLieu({ fromPlaceId: 'pa', toPlaceId: 'pb' }), places: { camp: true } });
+    banc.getState().offrirLeRepos({ lieu: routeLieu({ fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb') }), places: { camp: true } });
     expect(reposEnVue(banc.getState())!.lieu).toEqual({ route: { de: 'pa', vers: 'pb', deNom: 'Weiler', versNom: 'Federholz' } });
   });
 

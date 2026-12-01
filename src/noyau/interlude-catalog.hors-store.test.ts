@@ -23,6 +23,7 @@ import { reglageDuChoixDeFenetre } from './choixDeFenetre';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -34,7 +35,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     a.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 }, { id: 'recherche', characteristic: 'intelligence', advances: 5 });
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
-    banc.setState({ lieu: 'altdorf' });
+    banc.setState({ lieu: lieuDeTest('altdorf') });
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);

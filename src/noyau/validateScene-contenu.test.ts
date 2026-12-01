@@ -13,6 +13,7 @@ import { flowFromEffects } from './monde/flow';
 import { creatures, siegeEngines, spells, vehicles } from '../data';
 import { resetData, setDataset } from '../data/overrides';
 import type { MapPlace, WorldMap } from './worldMap';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Ids LUS AUX REGISTRES (jamais un littéral : le bestiaire et les catalogues vivent). */
 const REF_CREATURE = creatures[0].id;
@@ -176,7 +177,7 @@ describe('un CORPS que le spawn ne résout pas est une erreur, pas une surprise 
 
 describe('une scène où la carte du monde fait DÉBARQUER le groupe doit dire OÙ', () => {
   const lieu = (extra: Partial<MapPlace> = {}): MapPlace =>
-    ({ id: 'lieu', label: 'Le Relais', pos: { x: 0, y: 0 }, scene: { id: 'S' }, ...extra });
+    ({ id: lieuDeTest('lieu'), label: 'Le Relais', pos: { x: 0, y: 0 }, scene: { id: 'S' }, ...extra });
   const carte = (place: MapPlace): WorldMap => ({ id: 'w', label: 'Carte', places: [place], routes: [] });
   /** La même scène que le reste du banc, mais SANS départ du groupe. */
   const sansDepart = (): Scene => {
