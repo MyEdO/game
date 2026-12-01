@@ -27,6 +27,7 @@ import type { CampaignVessel } from './etat';
 import { draineCascade, draineEtapes } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -121,7 +122,7 @@ describe('l’horloge des chemins réels tire l’échéancier (#668)', () => {
       routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
     };
     set({
-      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), worldMap: mer, lieu: 'A', gameTime: 8 * 60, lastUpkeepDay: 0, suspendedCascades: [],
+      party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), worldMap: mer, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60, lastUpkeepDay: 0, suspendedCascades: [],
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     } as never);

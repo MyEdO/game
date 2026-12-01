@@ -220,7 +220,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
     ? t('wreck.survivors', { names: survivors.join(', '), place: shore.label })
     : t('wreck.noSurvivor')));
   // #686
-  if (survivors.length && shore) arriverAuLieu(set, shore);
+  if (survivors.length && shore) arriverAuLieu(get, set, shore);
   get().remettreLeDocument({
     genre: 'naufrage', navire: naufrage.navire, cargaison: naufrage.cargaison, heros,
     rivage: shore ? { id: shore.id, nom: shore.label } : null,

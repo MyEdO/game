@@ -472,7 +472,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       return;
     }
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
-    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu });
+    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
     log(get, set, [ligneDeTexte(t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km }))]);
     runSeaDay(get, set);
     return;
@@ -492,7 +492,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     set({
       travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
-      billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu, ...appareillage,
+      billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
     log(get, set, [ligneDeTexte(t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km }))]);
     runRiverDays(get, set);
@@ -534,7 +534,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     postes: rule('voyage-etapes') ? stageAssignmentFromRoles(party) : undefined,
     ...(vehicle ? { vehicle } : {}),
   };
-  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu });
+  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
   const allureLabel = allure ? t('tf.fragmentDAllure', { allure: allureName(allure).toLowerCase() }) : '';
   log(get, set, [ligneDeTexte(t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels()[mode].toLowerCase(), allure: allureLabel }))]);
   runTravelDays(get, set);
@@ -632,7 +632,7 @@ function runTravelDays(get: Get, set: Set): void {
       set({ travelPlan: null });
       log(get, set, [ligneDeTexte(t('tf.arrivee', { to: to.label })), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-      arriverAuLieu(set, to);
+      arriverAuLieu(get, set, to);
       return;
     }
 
@@ -937,7 +937,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     if (recapDay) recapDay.lines.push(...recapDe(care));
     log(get, set, [ligneDeTexte(t('tf.arrivee', { to: ctx.toLabel })), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-    arriverAuLieu(set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
+    arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
     return true;
   }
   // Nuit en route : HALTE — fenêtre `repos` (auberge de relais si la route en a, sinon campement). Le

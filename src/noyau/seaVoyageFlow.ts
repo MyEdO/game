@@ -1473,7 +1473,7 @@ export function startFastVoyage(
   if (!plan) return false;
   const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!)));
   const weeks = semainesCompletes(days); // « par semaine passée en mer » (l.28)
-  set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu });
+  set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
   log(get, set, [ligneDeTexte(t('sv.departFast', { ship: nomDe(plan.vehicle!), to: nomDuLieu(get().worldMap, toPlaceId), days, km: plan.km }))]);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   if (st) { startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st] }); return true; }
@@ -3179,7 +3179,7 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   const ouverte = get().pendingCascade;
   // L'événement a SUSPENDU sur sa propre cascade (Test, choix) : l'arrivée au lieu attend sa clôture.
   if (ouverte && ouverte !== avant) { set({ pendingCascade: { ...ouverte, portArrival: { toPlaceId: to.id, allow, evenementJoue: true } } }); return; }
-  arriverAuLieu(set, to);
+  arriverAuLieu(get, set, to);
 }
 
 /** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde rejoignent
@@ -3208,7 +3208,7 @@ function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJourna
 export function finalizePortArrival(get: Get, set: Set, arrival: NonNullable<PendingCascade['portArrival']>): void {
   const to = placeById(get().worldMap as WorldMap, arrival.toPlaceId);
   if (!to) return;
-  if (arrival.evenementJoue) arriverAuLieu(set, to);
+  if (arrival.evenementJoue) arriverAuLieu(get, set, to);
   else finalizePortArrivalTo(get, set, to, arrival.allow);
 }
 

@@ -16,10 +16,10 @@ import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persista
 import { initialNet } from './etat';
 import { t } from '../i18n';
 
-/** Un banc hôte à trois sièges, ses deux compagnies créées : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
+/** Un banc hôte à trois sièges d'un jeu qui tient une réserve, ses deux compagnies : `a`, `b`, `c` engagés au groupe (`a` et `b` au siège 1, `c`
  *  au siège 2), `r` dans la réserve des candidats, au siège 1. */
 function table(): Banc {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4 } });
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 4, tientUneReserve: true } });
   const { candidats } = deuxCompagnies(banc.getState);
   for (const id of ['a', 'b', 'c']) banc.getState().recruterLeHeros(engage(id));
   banc.getState().recruterLeHeros(engage('r'), candidats);

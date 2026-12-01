@@ -22,6 +22,8 @@ import { devisDeCloture, refusDeLActivite } from './verdictsDInterlude';
 import { poseSansEffet, pratiquer } from './interlude.testkit';
 import type { Combatant } from '../engine/types';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 const DIX_CO: Money = { gold: 10, silver: 0, brass: 0 };
@@ -32,7 +34,7 @@ const heros = (careerId: string, careerLevel: number, progression?: '5e'): Comba
 
 /** Un banc à Altdorf sur `h`, `semaines` d'intermède, dé d'Événement posé, tirage dénoué ; `bank` : ses dépôts. */
 function apresLeTirage(h: Combatant, bank: BankDeposit[] = [], semaines = 1): Banc {
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], scene: SCENE, lieu: lieuDeTest('altdorf'), bank } });
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank } });
   tirer(banc, semaines);
   return banc;
 }
@@ -53,8 +55,9 @@ describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   const LDB = auLivre('dernieres-nouvelles', 'fx-ldb', 'livre-de-base');
   const CRB = auLivre('dernieres-nouvelles', 'fx-crb', 'core-rulebook-5e');
   const SUPPLEMENT = auLivre('dernieres-nouvelles', 'fx-supplement', 'aux-armes');
+  const initial = etatInitialDuJeu();
   const offertes = (h: Combatant) => avecActivite(LDB, () => avecActivite(CRB, () => avecActivite(SUPPLEMENT, () =>
-    interludeCatalog({ lieu: lieuDeTest('altdorf'), massBattle: null }, h).map((d) => d.id).filter((id) => id.startsWith('fx-')))));
+    interludeCatalog({ ...initial, ...avecLaPosition(initial, { lieu: lieuDeTest('altdorf') }) }, h).map((d) => d.id).filter((id) => id.startsWith('fx-')))));
 
   it('un héros 5e voit le CRB et le supplément, pas le LDB', () => {
     expect(offertes(heros('soldat-5e', 1, '5e'))).toEqual(['fx-crb', 'fx-supplement']);

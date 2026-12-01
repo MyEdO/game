@@ -66,10 +66,10 @@ const relais = () => lieu('relais', {
   offres: [{ id: 'chambre', prix: { brass: 0 }, source: SOURCE }, { id: 'repas', prix: { brass: 0 }, source: SOURCE }],
 }, [SOEUR]);
 
-/** Un banc dont le groupe engagé est `party`, la compagnie du groupe tenant en réserve `reserve`, à la minute 0. */
+/** Un banc d'un jeu qui tient une réserve, dont le groupe engagé est `party`, la compagnie du groupe tenant en réserve
+ *  `reserve`, à la minute 0. */
 function bancALaReserve(party: Combatant[], reserve: Combatant[]): Banc {
-  const banc = ouvrirLeBanc();
-  banc.getState().creerLaCompagnie('Bande');
+  const banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
   const [c] = banc.getState().compagnies;
   banc.setState({
     party, gameTime: 0, lastUpkeepDay: 0, derniereAubeDeLaReserve: -1, pendingCascade: null,

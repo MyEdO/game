@@ -21,6 +21,9 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { subtract, type Money } from '../engine/money';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 // LDB 64 l.11
 const CAT = catalogueDeTest({
@@ -31,7 +34,7 @@ const CAT = catalogueDeTest({
 });
 
 function makeHarness(party: Combatant[]): { get: Get; set: Set } {
-  let state = { catalogue: CAT, party, compagnies: [], flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
+  let state = { catalogue: CAT, party, compagnies, compagnieDuGroupe, flags: {}, gameTime: 0, ecrireAuJournal: () => {}, forgerUnId: idsDeTest } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };

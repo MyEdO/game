@@ -6,6 +6,9 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
+import { etatInitialDuJeu } from './etat';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 const hero = (id: string, current: number): Combatant =>
   (blessuresSurLeProfil({ id, name: id, label: id, kind: 'heros', dead: false, wounds: blessuresDeBase(30, current), advantage: 0, conditions: [],
@@ -14,7 +17,7 @@ const hero = (id: string, current: number): Combatant =>
 
 function fakeStore(party: Combatant[], partyPos: { x: number; y: number }) {
   const ecrit: EntreeDuJournal[] = [];
-  let s: any = { battle: undefined, suspendedCascades: [], possessions: [], pnjsHeberges: [], party, compagnies: [], partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
+  let s: any = { battle: undefined, suspendedCascades: [], possessions: [], pnjsHeberges: [], party, compagnies, compagnieDuGroupe, partyPos, flags: {}, journal: [], ecrireAuJournal: (m: EntreeDuJournal | EntreeDuJournal[]) => { ecrit.push(...[m].flat()); } };
   const get = () => s;
   const set = (patch: any) => { s = { ...s, ...(typeof patch === 'function' ? patch(s) : patch) }; };
   return { get, set, state: () => s, ecrit };

@@ -16,6 +16,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import type { Combatant } from '../engine/types';
+import { avecLaPosition } from './compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -39,7 +40,7 @@ function poser(scene: Scene | null, net: Partial<NetState> = {}) {
   const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
   banc.setState({ party: [hero(A), hero(B)], scene: null, mode: 'exploration', battle: null, dialogue: null, travelPlan: null });
   if (scene) banc.getState().lancerLaScene(scene);
-  banc.setState({ worldMap: carte, lieu: carte.routes[0].a.id, net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Meneuse' }, ...net } });
+  banc.setState({ worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: carte.routes[0].a.id }), net: { ...initialNet(), seatNames: { 0: 'Hôte', 1: 'Meneuse' }, ...net } });
 }
 
 const SANS_SCENE = [{ verbe: 'ouvrirLaCarte', args: [] }, { verbe: 'ouvrirLeLieu', args: [] }, { verbe: 'designerLeMeneur', args: [B] }];

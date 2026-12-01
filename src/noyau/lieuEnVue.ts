@@ -93,7 +93,7 @@ export interface TenueEnVue { tenant: TenantEnVue | null; presentes: { id: Id<'f
 
 /** La tenue du lieu où se tient le groupe (`lieuDuGroupe`), lue par `tenantDe` et `factionsPresentes` et le catalogue de la partie (`catalogueDu`) ;
  *  `null` hors d'un lieu. PUR. #5473 */
-export function tenueDuLieuEnVue(s: Pick<Jeu, 'lieu' | 'worldMap' | 'tenants'> & Partial<CatalogueDeLaPartie>): TenueEnVue | null {
+export function tenueDuLieuEnVue(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tenants'> & Partial<CatalogueDeLaPartie>): TenueEnVue | null {
   const ici = lieuDuGroupe(s);
   if (!ici) return null;
   const nomDeLaFaction = (id: Id<'faction'>): string | null => entreeDe('factions', id, catalogueDu(s))?.label ?? null;

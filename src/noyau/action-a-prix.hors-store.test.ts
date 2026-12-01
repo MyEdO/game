@@ -22,8 +22,10 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import type { Prix } from '../data/schemas/grammaire/mecanique';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Dialogue } from './monde/scene';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 /** Le flow du service : il témoigne de la bourse du groupe qu'il trouve (la Condition `money`) ; joué après le débit de
  *  `PRIX` sur 20 sous, il ne voit plus les 20 sous. */
@@ -34,7 +36,7 @@ const TEMOIN: FlowDeScene = {
 };
 const MONTANT = 12;
 const prix = (payeur: Prix['payeur']): Prix => ({ montant: { brass: MONTANT }, payeur });
-const REFUS = refusDuMontant({ party: [], compagnies: [], compagnieDuGroupe: null }, fromBrass(MONTANT));
+const REFUS = refusDuMontant({ party: [], compagnies, compagnieDuGroupe }, fromBrass(MONTANT));
 
 /** La bourse du héros `id`, au groupe ou en réserve, en sous. */
 const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(placeDuHeros(s, id), id, 'héros placé').heros));
@@ -42,8 +44,7 @@ const bourseDans = (s: Jeu, id: string): number => toBrass(bourseOf(garanti(plac
 /** Un groupe `g` (son meneur) et `r` de la compagnie, aux bourses `bourses` (en sous), devant le tronc `tronc` qui vend
  *  son service `offrir` au prix de `payeur` ; `r` est réserviste, ou au groupe (`auGroupe`). */
 function auTronc(payeur: Prix['payeur'], bourses: { g: number; r: number }, auGroupe = false) {
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 } });
-  banc.getState().creerLaCompagnie('Bande');
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2, tientUneReserve: true } });
   banc.getState().creerLaCompagnie('Candidats');
   banc.getState().recruterLeHeros(engage('g'));
   banc.getState().recruterLeHeros(engage('r'));

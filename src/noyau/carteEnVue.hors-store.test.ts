@@ -9,6 +9,7 @@ import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritim
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -72,7 +73,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
     const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
-      worldMap: carte, lieu: route.a.id, mode: 'exploration', battle: null, worldMapOpen: true,
+      worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: route.a.id }), mode: 'exploration', battle: null, worldMapOpen: true,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
       travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
     });

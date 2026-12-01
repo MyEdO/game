@@ -9,6 +9,8 @@ import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 const mer: WorldMap = {
   id: 'mer',
@@ -31,7 +33,7 @@ function monter(graine: number): Banc {
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: emptyScene('port-a', 2, 2),
       worldMap: mer,
-      lieu: lieuDeTest('A'),
+      ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       gameTime: 160 * MINUTES_PER_DAY + 8 * 60,
       lastUpkeepDay: 160,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
@@ -75,7 +77,7 @@ it.each([
   expect(get().pendingShoreLeave?.to.id).toBe('B');
   get().ensemencerLeTirage(3);
   get().fenetreChoisir('relacheATerre', 'accorder', false);
-  expect(get().lieu).toBe('B');
+  expect(positionDuGroupe(get())?.lieu).toBe('B');
   expect(get().vessel?.escale).toBe('B');
   expect(get().vessel?.daysToEvent).toBe(3);
 

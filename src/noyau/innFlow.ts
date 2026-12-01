@@ -1,4 +1,5 @@
 /** EDOC 08 l.133, l.151-153 ; MSRC 13 l.180 */
+import { positionDuGroupe } from './compagnies';
 import { battleRng } from './battleRng';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -61,7 +62,7 @@ export const TABLES = {
       const cat = get().catalogue;
       get().avancerLeTemps(innGatherInfoMinutes(cat));
       if (step.result?.success) {
-        generateTradeRumour(get, set, get().lieu, battleRng());
+        generateTradeRumour(get, set, positionDuGroupe(get())?.lieu ?? null, battleRng());
         return {};
       }
       const def = activityById(ACTIVITY_ID, cat);

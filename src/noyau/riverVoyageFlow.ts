@@ -21,6 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
+import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import type { PlayerText } from '../i18n/playerText';
@@ -206,12 +207,12 @@ function aAugmente(c: Combatant, competence: RefDesignee): boolean {
 }
 
 /** Coque de la descente jouable avec le pilote de sa Compétence (MSRC 07 l.11-17, l.74, l.90). */
-export function coqueDeDescente(s: Pick<Jeu, 'party' | 'vessel' | 'lieu'>, route: MapRoute, mode: TravelMode): Combatant | null {
+export function coqueDeDescente(s: Pick<Jeu, 'party' | 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, route: MapRoute, mode: TravelMode): Combatant | null {
   if (!route.river || !route.modes.includes(mode) || mode === 'pied' || mode === 'monture' || mode === 'mer') return null;
   const fiche = findVehicleById(mode);
   if (!fiche?.ship || !fiche.hull) return null;
   const { vessel } = s;
-  const amarreAilleurs = vessel?.escale !== undefined && vessel.escale !== s.lieu && estBateauFluvial(vessel);
+  const amarreAilleurs = vessel?.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel);
   const coque = riverHull(amarreAilleurs ? null : vessel, fiche);
   return coque && hasBatelier(s.party, riverNavSkill(coque)) ? coque : null;
 }
@@ -257,7 +258,7 @@ function arriveRiver(get: Get, set: Set, to: MapPlace, jours: TravelRecapDay[]):
   set({ travelPlan: null, ...(accoste ? { vessel: { ...vessel, escale: to.id } } : {}) });
   log(get, set, [ligneDeTexte(t('fleuve.accostage', { to: to.label }))]);
   finishRecap(get, set, segmentDuVoyage(plan, jours), 'arrived');
-  arriverAuLieu(set, to);
+  arriverAuLieu(get, set, to);
 }
 
 /** Meilleur pilote (barreur/rameur) de l'équipage apte avec Soutien (LDB 12) pour la Compétence de Navigation. */

@@ -93,6 +93,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe, texteOuNomDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
 const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNames: { ...net.seatNames, 1: 'MJ' } }, 1);
@@ -137,7 +138,7 @@ function freshState() {
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null,
     worldMap: seaMap,
-    lieu: 'A',
+    ...avecLaPosition(get(), { lieu: lieuDeTest('A') }),
     travelPlan: null,
     travelRecap: null,
     pendingRest: null,
@@ -967,7 +968,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       battle: null,
       worldMap: carteASignal(signal, km),
-      lieu: 'A',
+      ...avecLaPosition(get(), { lieu: lieuDeTest('A') }),
       travelPlan: null,
       travelRecap: null,
       pendingRest: null,
@@ -5516,7 +5517,7 @@ describe('Critiques maritimes de Bateau endommagé (MDG 15 l.152-153)', () => {
 
   function reparerATerre() {
     set({
-      lieu: lieuDeTest('A'), mode: 'exploration', travelPlan: null, pendingRest: null, travelRecap: null,
+      ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), mode: 'exploration', travelPlan: null, pendingRest: null, travelRecap: null,
       vessel: { ...get().vessel!, escale: lieuDeTest('A') },
     });
     get().reparerLeNavire();

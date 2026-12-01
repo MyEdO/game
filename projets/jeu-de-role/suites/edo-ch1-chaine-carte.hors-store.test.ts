@@ -19,6 +19,7 @@ import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { creditBourse } from '../../../src/noyau/bourseFlow';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { avecLaPosition, positionDuGroupe } from '../../../src/noyau/compagnies';
 
 let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
@@ -134,7 +135,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     expect(get().flags[CORPS]).toBe(true);
     expect(objectifs()).toEqual(['edo-ch1-route']);
 
-    banc.setState({ lieu: lieuDeTest('auberge-des-sept-rayons') });
+    banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('auberge-des-sept-rayons') }));
     creditBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
     get().partirEnVoyage(T3, 'diligence', { classeId: 'exterieur' });
     draineCascade(get);
@@ -147,7 +148,7 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     banc.reprendreTout();
     draineCascade(get);
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('altdorf');
+    expect(positionDuGroupe(get())?.lieu).toBe('altdorf');
     if (get().travelRecap) get().fenetreFermer('recitDeVoyage');
     expect(get().lieuOuvert).toBe(true);
     get().fenetreFermer('ecranDuLieu');

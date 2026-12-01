@@ -17,6 +17,7 @@ export const contenu: ContenuDUnJeu = {
   id: 'jeu-de-role',
   formatDuContenu: null,
   successionDuPatron: null,
+  tientUneReserve: false,
   tailleDuGroupe: 4,
   campagnes,
   scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],

@@ -6,7 +6,12 @@
 import type { Combatant } from '../engine/types';
 import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { actorIn } from './monde/combatants';
+
+/** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
+ *  (`forgerUnId`). MyEdO/game#5474 */
+export const ID_DE_LA_COMPAGNIE_DU_GROUPE: IdDeCompagnie = 'compagnie-du-groupe';
 
 /** Ce qu'une lecture des compagnies lit de l'état. */
 export type EtatDesCompagnies = Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>;
@@ -19,8 +24,8 @@ export interface AdversaireDuCombat {
 }
 
 /** La compagnie d'id `id` de `s`. */
-export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie | null): Compagnie | undefined =>
-  (id === null ? undefined : s.compagnies.find((c) => c.id === id));
+export const compagnieParId = (s: Pick<Jeu, 'compagnies'>, id: IdDeCompagnie): Compagnie | undefined =>
+  s.compagnies.find((c) => c.id === id);
 
 /** Les héros de la réserve de la compagnie `c`. */
 export const herosDeLaReserve = (c: Compagnie): Combatant[] => c.reserve.map((m) => m.heros);
@@ -35,6 +40,16 @@ export function effectifDeLaCompagnie(s: EtatDesCompagnies, id: IdDeCompagnie): 
 /** MyEdO/game#5302 */
 export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): MembreDeLaReserve[] =>
   compagnieParId(s, s.compagnieDuGroupe)?.reserve ?? [];
+
+/** Le lieu de la carte où se tient le groupe : la position de la compagnie du groupe ; `null` en route ou hors carte.
+ *  MyEdO/game#5474 */
+export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
+  compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
+
+/** Le patch qui pose `position` à la compagnie du groupe, seule changée : l'écriture unique de la position du groupe.
+ *  MyEdO/game#5474 */
+export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null): Pick<Jeu, 'compagnies'> =>
+  ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position } : c)) });
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {
@@ -53,10 +68,9 @@ export function reserveSoumiseALEntretien(s: Pick<Jeu, 'compagnies' | 'compagnie
   ];
 }
 
-/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve ; le groupe seul sans compagnie. Ce que
- *  désigne `IdDeMembre`, l'argument des verbes hors scène. */
-export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] =>
-  (s.compagnieDuGroupe === null ? s.party : effectifDeLaCompagnie(s, s.compagnieDuGroupe));
+/** Les membres de la compagnie du groupe : le groupe engagé, puis sa réserve. Ce que désigne `IdDeMembre`, l'argument
+ *  des verbes hors scène. */
+export const membresDeLaCompagnieDuGroupe = (s: EtatDesCompagnies): Combatant[] => effectifDeLaCompagnie(s, s.compagnieDuGroupe);
 
 /** Les héros qu'un verbe hors scène désigne : le groupe engagé en combat, hors combat les membres de la compagnie du
  *  groupe (`membresDeLaCompagnieDuGroupe`). MyEdO/game#5251 */
@@ -83,7 +97,7 @@ export function placeDuHeros(s: Pick<Jeu, 'party' | 'compagnies'>, id: string): 
 export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: string): Combatant[] => herosPlaces(s).filter((h) => h.patron === patron);
 
 /** La compagnie d'une place : celle de la réserve, celle du groupe pour un engagé. */
-export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie | null =>
+export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe);
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */

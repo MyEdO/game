@@ -33,6 +33,7 @@ import type { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement'
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
+import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu, IdDEtablissement } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { tableTotale } from '../lib/tableTotale';
@@ -333,9 +334,13 @@ export function marcheDuLieu(place: MapPlace): LandMarketProfile | undefined {
   return place.market && taille !== undefined && richesse !== undefined ? { ...place.market, taille, richesse } : undefined;
 }
 
-/** Le lieu où se tient le groupe (`lieu`), `undefined` en route ou hors carte. */
-export function lieuDuGroupe(s: { lieu: IdDeLieu | null; worldMap: WorldMap | null }): MapPlace | undefined {
-  return s.lieu && s.worldMap ? placeById(s.worldMap, s.lieu) : undefined;
+/** Ce que lit le lieu où se tient le groupe : la position de la compagnie du groupe (`positionDuGroupe`) et la carte. */
+export type EtatDuLieuDuGroupe = Pick<EtatDeJeu, 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>;
+
+/** Le lieu où se tient le groupe (`positionDuGroupe`), `undefined` en route ou hors carte. */
+export function lieuDuGroupe(s: EtatDuLieuDuGroupe): MapPlace | undefined {
+  const lieu = positionDuGroupe(s)?.lieu;
+  return lieu && s.worldMap ? placeById(s.worldMap, lieu) : undefined;
 }
 
 function regionDeLaScene(regions: RegionsDeProjet | undefined, id: string | undefined): string | undefined {
@@ -344,7 +349,7 @@ function regionDeLaScene(regions: RegionsDeProjet | undefined, id: string | unde
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
 export function regionDuLieu(s: Pick<EtatDeJeu, 'campaignDoc' | 'worldMap'>, lieuId: IdDeLieu | undefined): string | undefined {
-  const lieu = lieuDuGroupe({ lieu: lieuId ?? null, worldMap: s.worldMap });
+  const lieu = lieuId && s.worldMap ? placeById(s.worldMap, lieuId) : undefined;
   return regionDeLaScene(s.campaignDoc?.regions, lieu?.scene.id);
 }
 
@@ -356,7 +361,7 @@ export function regionDeLaHalte(s: Pick<EtatDeJeu, 'campaignDoc' | 'travelPlan' 
 }
 
 /** CRB 046 l.5, l.89 ; LDB 22 l.64 */
-export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis' | 'lieu' | 'lieuOuvert' | 'scene' | 'travelPlan' | 'worldMap'>): string | undefined {
+export function regionDuGroupe(s: Pick<EtatDeJeu, 'campaignDoc' | 'enSceneDepuis' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert' | 'scene' | 'travelPlan' | 'worldMap'>): string | undefined {
   const regions = s.campaignDoc?.regions;
   if (!regions) return undefined;
   const lieu = s.lieuOuvert ? lieuDuGroupe(s) : undefined;
@@ -378,7 +383,7 @@ export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>): boo
 }
 
 /** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function quaiDuGroupe(s: { lieu: IdDeLieu | null; worldMap: WorldMap | null }, vessel: Pick<CampaignVessel, 'vehicleId'>): { escale?: IdDeLieu } {
+export function quaiDuGroupe(s: EtatDuLieuDuGroupe, vessel: Pick<CampaignVessel, 'vehicleId'>): { escale?: IdDeLieu } {
   const lieu = lieuDuGroupe(s);
   return lieu && (lieu.port || estBateauFluvial(vessel)) ? { escale: lieu.id } : {};
 }

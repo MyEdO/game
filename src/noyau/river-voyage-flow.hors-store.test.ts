@@ -39,6 +39,7 @@ import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
 import { texteDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { positionDuGroupe } from './compagnies';
 
 const VOYAGE_STAKES = STAKES.filter((e) => e.cascade === 'voyage');
 
@@ -179,7 +180,7 @@ describe('devis et départ fluviaux', () => {
 
     get().partirEnVoyage('r-reik', 'pied');
     draineCascade(get);
-    expect(get().lieu).toBe('B');
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
     expect(lotDeCargaison(get(), lot.uid)).toBeUndefined();
     get().deplacerLaCargaison(lot.uid, charrette.uid, 1);
     expect(get().possessions[0].cargo ?? []).toEqual([]);
@@ -204,7 +205,7 @@ describe('devis et départ fluviaux', () => {
     expect(estLeNavireDeCampagne(get().travelPlan?.vehicle, get().vessel)).toBe(false);
     expect(lotDeCargaison(get(), lot.uid)).toBeUndefined();
     draineCascade(get, 200, () => 1);
-    expect(get().lieu).toBe(destination.id);
+    expect(positionDuGroupe(get())?.lieu).toBe(destination.id);
     expect(get().vessel).toMatchObject(bargeAmarree);
   });
 
@@ -288,7 +289,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     expect(j).toMatch(/cap|barre|contrôle/); // conséquence de Navigation de l'étape (l.15), #295 Lot 1
     expect(j).toContain('Progression du jour');
     // ENCHAÎNEMENT : la journée s'achève sur une halte de nuit OU l'arrivée (45 km ≈ une journée de barge).
-    expect(get().pendingRest || get().lieu === 'B').toBeTruthy();
+    expect(get().pendingRest || positionDuGroupe(get())?.lieu === 'B').toBeTruthy();
   });
 
   it('sur une barque, le rameur tient la Navigation (MSRC 7 l.13)', () => {
@@ -612,13 +613,13 @@ describe('descente end-to-end — le Reik jusqu\'à Altdorf (cascades jour + nui
     seedBattleRng(9);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     for (let i = 0; i < 120; i++) {
-      if (!get().travelPlan && get().lieu === 'B') break;
+      if (!get().travelPlan && positionDuGroupe(get())?.lieu === 'B') break;
       if (get().pendingCascade) { draineCascade(get); continue; }
       if (get().pendingRest) { get().fenetreValider('repos'); draineCascade(get); continue; }
       if (!get().travelPlan) break;
     }
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('B'); // arrivée à Altdorf
+    expect(positionDuGroupe(get())?.lieu).toBe('B'); // arrivée à Altdorf
     expect(get().gameTime).toBeGreaterThanOrEqual(24 * 60); // au moins une journée a passé
   });
 });
@@ -1179,7 +1180,7 @@ describe('chronique fluviale (#4574) : chaque jour clos pousse son `TravelRecapD
         if (get().pendingRest) { get().fenetreValider('repos'); draineCascade(get, 400); }
       }
     } finally { vi.restoreAllMocks(); }
-    expect(get().lieu, 'la descente a accosté').toBe('B');
+    expect(positionDuGroupe(get())?.lieu, 'la descente a accosté').toBe('B');
     return { journees, vents };
   }
 

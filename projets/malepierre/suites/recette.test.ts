@@ -80,9 +80,8 @@ describe('recette du projet malepierre', () => {
 
   it('deux bandes se recrutent par les gestes du noyau, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
     const o = ouvrir(11);
-    for (const label of ['Bande du joueur', 'Bande adverse']) expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: [label] }).issue).toBe('appliquee');
-    const [joueur, adverse] = o.partie.etat().compagnies;
-    expect(o.partie.etat().compagnieDuGroupe).toBe(joueur.id);
+    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande adverse'] }).issue).toBe('appliquee');
+    const adverse = o.partie.etat().compagnies.find((c) => c.id !== o.partie.etat().compagnieDuGroupe)!;
     const recruter = (i: number, compagnie?: string) =>
       o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(11, i)) }, compagnie] }).issue;
     for (let i = 0; i < 15; i++) expect(recruter(i), `recrue ${i} de la bande du joueur`).toBe('appliquee');
@@ -100,7 +99,6 @@ describe('recette du projet malepierre', () => {
 
   it('les membres d’une bande se lient à son patron ; mort, son meilleur Homme de main en Commandement lui succède, et la succession revient de la sauvegarde', () => {
     const o = ouvrir(12);
-    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
     for (let i = 0; i < 5; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(12, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }
@@ -131,7 +129,6 @@ describe('recette du projet malepierre', () => {
 
   it('la bande entre au site par le dé à graine fixe puis par sa rangée, fouille, reçoit le butin, et le site revient de la sauvegarde avec ses fouilles closes', () => {
     const o = ouvrir(13);
-    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande du joueur'] }).issue).toBe('appliquee');
     for (let i = 0; i < 3; i++) {
       expect(o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(13, i)) }] }).issue, `recrue ${i}`).toBe('appliquee');
     }

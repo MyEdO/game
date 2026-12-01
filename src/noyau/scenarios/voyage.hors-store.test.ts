@@ -12,6 +12,7 @@ import { scenario } from '../../scenes/test-scenarios/voyage';
 import { texteDe } from '../../engine/journal.testkit';
 import { composerLeJeu } from '../../hote/catalogue';
 import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
+import { avecLaPosition } from '../compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -90,14 +91,14 @@ describe('16-voyage — lieu « altdorf » : Activités d’Altdorf (ACE Annexe 
   });
 
   it('interludeCatalog : à Altdorf, les Activités gatées `where:[altdorf]` sont proposées', () => {
-    banc.setState({ lieu: lieuDeTest('altdorf'), worldMap: scenarioConstruit.worldMap, massBattle: null });
+    banc.setState({ ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }), worldMap: scenarioConstruit.worldMap, massBattle: null });
     const cat = interludeCatalog(banc.getState(), {});
     expect(cat.some((d) => d.id === 'penitence')).toBe(true);
     expect(cat.some((d) => d.id === 'entrainement-arme-inhabituelle')).toBe(true);
   });
 
   it('hors d’Altdorf (autre lieu du même voyage), ces Activités disparaissent du catalogue', () => {
-    banc.setState({ lieu: lieuDeTest('p-village'), worldMap: scenarioConstruit.worldMap, massBattle: null });
+    banc.setState({ ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('p-village') }), worldMap: scenarioConstruit.worldMap, massBattle: null });
     const cat = interludeCatalog(banc.getState(), {});
     expect(cat.some((d) => d.id === 'penitence')).toBe(false);
   });

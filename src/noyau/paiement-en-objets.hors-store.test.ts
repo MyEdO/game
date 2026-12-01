@@ -38,7 +38,7 @@ const payer = (count: number, objet = TROPHEE): Effect => ({ type: 'ops', on: 'g
 const stocks = () => get().party.map((h) => unitesDuTrapping([h], TROPHEE));
 
 beforeEach(() => {
-  banc = ouvrirLeBanc();
+  banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
   const [a, b, c] = tousLesHerosDeScenario(idsDeTest);
   set({
     party: [porteur(a, 2), porteur(b, 1), porteur(c, 0, 3)],
@@ -106,7 +106,6 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   });
 
   it('l’objet détenu en réserve compte pour la même portée que le paiement', () => {
-    get().creerLaCompagnie('Bande');
     const id = get().party[2].id;
     get().mettreEnReserve(id);
     expect(get().party).toHaveLength(2);

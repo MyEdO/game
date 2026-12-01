@@ -26,6 +26,8 @@ import { poserLaCampagne } from './campagne.testkit';
 import { applyEffects } from './combatEffects';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { arriverAuLieu } from './lieuFlow';
+import { positionDuGroupe } from './compagnies';
+import { draineCascade } from './cascade.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -118,7 +120,7 @@ describe('#766 — save de campagne auto-suffisante et rejouable', () => {
         worldMap: { ...worldMap, places: [...worldMap.places, ville] },
         projet: { id: 'snap-projet' },
       });
-      arriverAuLieu(banc.setState, ville);
+      arriverAuLieu(banc.getState, banc.setState, ville);
     };
 
     lancerAvecPorte('scene-ancienne-porte');
@@ -133,6 +135,42 @@ describe('#766 — save de campagne auto-suffisante et rejouable', () => {
     expect(banc.getState().scene?.id).toBe('scene-a');
     banc.getState().fenetreFermer('ecranDuLieu');
     expect(banc.getState().scene?.id).toBe('scene-ancienne-porte');
+  });
+
+  it('la position du groupe : au lieu d’entrée, levée en route, posée à l’arrivée, retrouvée au rechargement', () => {
+    const [bourg] = worldMap.places;
+    const ville = { id: lieuDeTest('ville'), label: 'Ville', pos: { x: 30, y: 0 }, scene: { id: 'scene-b' } };
+    const carte: WorldMap = {
+      ...worldMap, places: [bourg, ville], routes: [{ id: 'r-ville', a: { id: bourg.id }, b: { id: ville.id }, km: 30, modes: ['pied'], perilDie: 0 }],
+    };
+    banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), battle: null });
+    banc.getState().chargerLeProjet({ scenes: [scene('scene-a'), scene('scene-b')], entryId: 'scene-a', worldMap: carte, projet: null });
+    expect(positionDuGroupe(banc.getState())).toEqual({ lieu: bourg.id });
+    banc.getState().partirEnVoyage('r-ville', 'pied');
+    expect(banc.getState().travelPlan?.toPlaceId).toBe(ville.id);
+    expect(positionDuGroupe(banc.getState())).toBeNull();
+    banc.getState().fenetreValider('repos');
+    draineCascade(banc.getState);
+    expect(banc.getState().travelPlan).toBeNull();
+    expect(positionDuGroupe(banc.getState())).toEqual({ lieu: ville.id });
+    const save = sauverLeBanc(banc);
+
+    resetSceneRegistry();
+    banc.getState().chargerLeProjet({ scenes: [scene('scene-a'), scene('scene-b')], entryId: 'scene-a', worldMap: carte, projet: null });
+    expect(positionDuGroupe(banc.getState())).toEqual({ lieu: bourg.id });
+    chargerSurLeBanc(banc, save);
+    expect(positionDuGroupe(banc.getState())).toEqual({ lieu: ville.id });
+  });
+
+  it('lancer une scène garde les compagnies et lève la position du groupe', () => {
+    banc.getState().chargerLeProjet({ scenes: [scene('scene-a')], entryId: 'scene-a', worldMap, projet: null });
+    banc.getState().creerLaCompagnie('Candidats');
+    const { compagnies } = banc.getState();
+    expect(positionDuGroupe(banc.getState())).toEqual({ lieu: worldMap.places[0].id });
+    banc.getState().lancerLaScene(scene('ailleurs'));
+    const s = banc.getState();
+    expect(s.compagnies.map((c) => c.id)).toEqual(compagnies.map((c) => c.id));
+    expect(positionDuGroupe(s)).toBeNull();
   });
 
   it('une campagne livrée lancée (#1692) : sa save porte son paquet, et ses zones résolvent au rechargement', () => {

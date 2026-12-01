@@ -25,6 +25,7 @@ import { emptyScene } from './monde/scene';
 import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
 import { recruterLEquipage } from './portFlow';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {
@@ -86,7 +87,7 @@ describe('le catalogue de la partie', () => {
     const b = catalogueDuNavire(coque.crew + 1);
     const recueillisSansSolde = [{ roleId: 'navigateur', count: 1 }];
     banc.setState({
-      lieu: lieuDeTest('quai'), worldMap: {
+      ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('quai') }), worldMap: {
         id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
       },
       vessel: {

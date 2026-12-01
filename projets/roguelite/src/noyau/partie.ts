@@ -85,7 +85,7 @@ export const TAILLE_DU_GROUPE = 4;
 
 /** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251 */
 export const JEU_DU_ROGUELITE = {
-  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null,
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true,
 };
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 const sansPersistance = (): void => {};
@@ -137,7 +137,7 @@ const PLAFOND_DE_POMPE = 200;
  *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE` et sans contenu de projet, sous les règles
  *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
 function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
-  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null }, lancement, () => {});
+  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true }, lancement, () => {});
 }
 
 /** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant

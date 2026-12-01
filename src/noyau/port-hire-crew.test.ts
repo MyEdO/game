@@ -9,7 +9,8 @@ import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { CampaignVessel } from './etat';
 import type { Get, Set } from './flowTypes';
-import { initialNet } from './etat';
+import { etatInitialDuJeu, initialNet } from './etat';
+import { avecLaPosition } from './compagnies';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
 
@@ -22,7 +23,11 @@ function mkStore(vessel: CampaignVessel | null) {
   const hero = ensureBourse({ id: 'h1', label: 'h1', items: [] } as unknown as Combatant, idsDeTest);
   bourseInstanceOf(hero)!.money = fromBrass(100000);
   const worldMap = { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 } }], routes: [] };
-  let state = { vessel, party: [hero], journal: [] as EntreeDuJournal[], net: initialNet(), lieu: 'A', worldMap };
+  const initial = etatInitialDuJeu();
+  let state = {
+    vessel, party: [hero], journal: [] as EntreeDuJournal[], net: initialNet(), compagnieDuGroupe: initial.compagnieDuGroupe,
+    ...avecLaPosition(initial, { lieu: lieuDeTest('A') }), worldMap,
+  };
   const log = (msg: EntreeDuJournal | EntreeDuJournal[]) => {
     state = { ...state, journal: [...state.journal.slice(-40), ...[msg].flat()] };
   };

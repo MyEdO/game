@@ -64,6 +64,7 @@ const HORS_SAVE = {
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   successionDuPatron: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  tientUneReserve: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -202,6 +203,7 @@ function isValidSave(s: unknown): s is SaveGame {
     && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
     && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)
     && dossiersDeDestineeValides(data)
+    && Array.isArray(data.compagnies) && data.compagnies.some((c) => c?.id === data.compagnieDuGroupe)
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 

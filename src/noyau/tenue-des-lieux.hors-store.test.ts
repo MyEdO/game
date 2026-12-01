@@ -20,6 +20,7 @@ import type { WorldMap } from './worldMap';
 import { tenantDe } from '../engine/factions';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { t } from '../i18n';
+import { avecLaPosition } from './compagnies';
 
 const BOURG = lieuDeTest('bourg');
 const AUBERGE = etablissementDeTest('auberge');
@@ -63,7 +64,7 @@ beforeEach(() => {
   banc.setState({
     screen: 'campaign', battle: null, mode: 'exploration', party: [h], partyPos: { x: 0, y: 0 },
     flags: {}, etats: { elu: 'h-1' }, journal: [], pendingTest: null, pendingCascade: null,
-    worldMap: carte(), lieu: BOURG, tenants: {}, attitudes: {},
+    worldMap: carte(), ...avecLaPosition(banc.getState(), { lieu: BOURG }), tenants: {}, attitudes: {},
   });
   g().ensemencerLeTirage(7);
 });
@@ -84,15 +85,13 @@ describe('#5473 — `changerDeTenant`', () => {
     expect(tenantDuBourg()).toEqual({ heros: { id: 'h-1' } });
     jouer({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { pnj: { id: 'garde' } } });
     expect(tenantDuBourg()).toEqual({ pnj: { id: 'garde' } });
-    banc.setState({ compagnieDuGroupe: 'compagnie-1' });
     jouer({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { compagnie: 'groupe' } });
-    expect(tenantDuBourg()).toEqual({ compagnie: { id: 'compagnie-1' } });
+    expect(tenantDuBourg()).toEqual({ compagnie: { id: banc.getState().compagnieDuGroupe } });
   });
 
   it('refuse un lieu absent de la carte, une faction inconnue du catalogue, un tenant que l’état ne désigne pas', () => {
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: lieuDeTest('ailleurs') } }, tenant: null })).toBe(t('op.tenue.lieuInconnu', { lieu: 'ailleurs' }));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { compagnie: 'groupe' } })).toBe(t('op.tenue.tenantIndesigne'));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { heros: { etat: 'absent' } } })).toBe(t('op.tenue.tenantIndesigne'));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } })).toBeNull();
   });

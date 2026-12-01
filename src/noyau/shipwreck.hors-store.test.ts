@@ -22,6 +22,7 @@ import { draineCascade } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -83,7 +84,7 @@ function freshState() {
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     battle: null,
     worldMap: seaMap,
-    lieu: 'A',
+    ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }),
     lieuOuvert: false,
     travelPlan: null,
     partyWiped: false,

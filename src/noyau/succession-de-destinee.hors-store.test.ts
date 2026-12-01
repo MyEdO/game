@@ -3,7 +3,6 @@ import { createHero } from '../engine/character';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { ouvrirLeBanc } from './banc.testkit';
-import { deuxCompagnies } from './compagnies.testkit';
 import { placeDuHeros } from './compagnies';
 import { engage } from './creation/engagement.testkit';
 import { initialNet } from './etat';
@@ -36,9 +35,8 @@ describe('succession de Destinée', () => {
   });
 
   it('la réserve garde le droit ouvert jusqu’au premier engagement, même après chargement', () => {
-    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1 } });
+    const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 1, tientUneReserve: true } });
     const { actions, getState } = banc;
-    deuxCompagnies(getState);
     actions.recruterLeHeros(engage('temoin'));
     actions.lancerLaScene(testScene());
     const droit = { participantId: 0, defuntId: 'defunt' };
@@ -49,7 +47,7 @@ describe('succession de Destinée', () => {
     expect(avant.fate).toBe(getState().party[0].fate);
     expect(getState().successionDeDestinee.droits).toEqual([droit]);
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    banc.setState({ tailleDuGroupe: 1 });
+    banc.setState({ tailleDuGroupe: 1, tientUneReserve: true });
     actions.mettreEnReserve('temoin');
     actions.engagerLeHeros('reserviste');
     const attribue = (avant.fate ?? 0) + 1;
@@ -58,7 +56,7 @@ describe('succession de Destinée', () => {
 
     actions.mettreEnReserve('reserviste');
     chargerSurLeBanc(banc, sauverLeBanc(banc));
-    banc.setState({ tailleDuGroupe: 1 });
+    banc.setState({ tailleDuGroupe: 1, tientUneReserve: true });
     actions.engagerLeHeros('reserviste');
     expect(getState().party[0]).toMatchObject({ id: 'reserviste', fate: attribue });
     expect(getState().successionDeDestinee.droits).toEqual([{ ...droit, successeurId: 'reserviste' }]);
@@ -93,12 +91,12 @@ describe('succession de Destinée', () => {
     const droit = { participantId: 1, defuntId: 'defunt' };
     const banc = ouvrirLeBanc({ etat: {
       tailleDuGroupe: 1,
+      tientUneReserve: true,
       net: { ...initialNet(), mode: 'hote', seatNames: { 0: 'Hôte', 1: 'Anna' }, slots: [0] },
       participantsDeCampagne: [{ id: 1, nom: 'Anna' }],
       successionDeDestinee: { titulaireParHeros: { defunt: 1 }, droits: [droit] },
     } });
     const { actions, getState } = banc;
-    deuxCompagnies(getState);
     actions.affecterLeParticipantAuSiege(1, 1);
     actions.recruterLeHeros(engage('prepare'));
     actions.recruterLeHeros(engage('reserviste'));

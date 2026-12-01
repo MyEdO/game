@@ -41,6 +41,7 @@ import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { positionDuGroupe } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -604,7 +605,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
     get().fenetreValider('repos');
     const halteEtReprise = draineContagion();
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('b');
+    expect(positionDuGroupe(get())?.lieu).toBe('b');
     expect(get().gameTime - depart).toBe(450);
     expect({ jour, halteEtReprise }).toEqual({ jour: ['s1', 's1'], halteEtReprise: Array(6).fill('s1') });
     expect(get().party.find((h) => h.id === 's1')!.diseases ?? []).toEqual([]);
