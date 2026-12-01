@@ -1873,6 +1873,11 @@ const CODEX_SPECS = {
       }, cat);
     }),
   },
+  factions: {
+    label: 'codex.fiche.factions', group: 'monde',
+    // Les relations d'une faction et ses lieux tenus se lisent en références inverses, clé par id. #5473
+    build: (bibliotheque, cat) => collectionDuCatalogue('factions', cat).map((f) => depuisEnveloppe(f, { sections: sections(...reverseSections('factions', f.id, bibliotheque, cat)) }, cat)),
+  },
   books: {
     label: 'codex.fiche.livres', group: 'monde',
     // `source.book` porte l'id stable du livre. Les sections lisent uniquement le libellé de leur catégorie.

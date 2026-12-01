@@ -159,6 +159,8 @@ export const TYPES = {
   activity: { espace: 'activities.json', catalogue: 'activités' },
   sceneDeBataille: { espace: 'activities.json?sceneKind', catalogue: 'scènes de bataille' },
   location: { espace: 'locations.json', catalogue: 'lieux' },
+  // EDOC 13 l.3 ; #5473
+  faction: { espace: 'factions.json', catalogue: 'factions' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },

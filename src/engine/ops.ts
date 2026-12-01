@@ -166,10 +166,12 @@ export {
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
+  estOpDeLaTenue,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
   type DemandeDe,
+  type OpDeLaTenue,
   type OpDIntermede,
   type OpDuNavire,
 } from './faitsDOp';

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "main-pourpre",
+    "type": "factions",
+    "label": "La Main Pourpre",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 72,
+      "note": "EDOC 13 l.3, l.113, l.483"
+    }
+  }
+]

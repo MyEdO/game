@@ -464,7 +464,8 @@ function narratifMisEnPlace(): SessionDEdition {
   return ajouter(presser(etat, premierBouton(etat, 'valeur/forme/valeurs/ajouter')), 'presetsPnj', []);
 }
 
-/** Les références que l'inspecteur d'une scène ne peut offrir qu'en présence de leurs cibles dans le projet. */
+/** Les références que l'inspecteur d'une scène ne peut offrir qu'en présence de leurs cibles dans le projet ; le tenant
+ *  d'une Condition `tenant`, désigné par un état de campagne de forme héros ou par un PNJ de la scène. */
 function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const out: EcritureJouee[] = [];
   const etatHeros = presser(ajouter(narratifMisEnPlace(), 'etats', []), 'etat/forme/heros');
@@ -502,6 +503,11 @@ function ecrituresDesReferencesDeScene(): EcritureJouee[] {
   const herosMort = verrou('partyDead');
   const qui = gesteDuChoix(herosMort, `${condition}who/forme`, (v) => estObjet(v) && 'etat' in v);
   jouerLInspecteur(jouer(herosMort, qui), out, [`${condition}who/etat`]);
+  const tenu = verrou('tenant');
+  for (const branche of ['heros', 'pnj'] as const) {
+    const designe = ecrire(tenu, gesteDuChoix(tenu, `${condition}tenant/forme`, (v) => estObjet(v) && branche in v), 'saisieChoix', out);
+    jouerLInspecteur(designe, out, [`${condition}tenant/${branche}/`]);
+  }
   return out;
 }
 
