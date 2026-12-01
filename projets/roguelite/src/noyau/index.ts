@@ -15,6 +15,8 @@ export type {
   SaveGame,
 } from '../../../../src/noyau';
 export {
+  aubeApresNuits,
+  canAfford,
   couleurDeMatiere,
   dayIndex,
   gesteDeLaisserPasserLeTemps,
@@ -43,8 +45,6 @@ export {
   PA_PER_CO,
   type Money,
 } from '../../../../src/noyau';
-export { aubeApresNuits } from '../../../../src/engine/clock';
-export { canAfford } from '../../../../src/engine/money';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';
 export * from './hameau';

@@ -1,9 +1,8 @@
 /** Les membres, le temps, les bourses et les drapeaux sont lus dans la partie du noyau. MyEdO/game#5251 */
 import {
-  campaignStart, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
+  campaignStart, dawnMinute, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
   type Combatant, type Intention, type ResultatDeLAppel,
 } from '../../../../src/noyau';
-import { dawnMinute } from '../../../../src/engine/clock';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import type { ContenuDuProjet, SuiviDuHeros } from '../../format';
