@@ -73,7 +73,7 @@ function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, re
   const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
   const porteurs = porteursDeLaCotisation(get(), portee);
   const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, portee);
-  return porteurs.flatMap((heros) => Object.hasOwn(allocation, heros.id)
+  return porteurs.flatMap((heros) => Object.prototype.hasOwnProperty.call(allocation, heros.id)
     ? [entreeDeFait(heros, faitDArgent(heros, Math.sign(montant) * toBrass(allocation[heros.id])), ctx.label)]
     : []);
 }
