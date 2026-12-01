@@ -186,6 +186,15 @@ export interface DetailDObjet {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `acquisition`.
+ */
+export interface DetailDAcquisition {
+  /** L'objet reçu : `trapping` (son id au catalogue), ou `custom` (le nom de son profil personnalisé). */
+  objet: { trapping: string } | { custom: string };
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `standing`.
  */
 export interface DetailDeStanding {
@@ -213,7 +222,9 @@ export type DetailDeConsequence =
   /** Genre `objet`. */
   | DetailDObjet
   /** Genre `standing`. */
-  | DetailDeStanding;
+  | DetailDeStanding
+  /** Genre `acquisition`. */
+  | DetailDAcquisition;
 
 /**
  * @contrat Vue
@@ -223,11 +234,11 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
-   *  `localisation`, `prix` ou `objet`. */
+   *  `localisation`, `prix`, `objet` ou `acquisition`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
    *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
-   *  brisé), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
+   *  brisé, nombre d'objets reçus), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
    *  Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */

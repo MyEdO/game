@@ -133,13 +133,13 @@ describe('porteeDeComposition', () => {
     ]);
   });
 
-  it('les couleurs de la composition recouvrent celles de sa race, sans changer le premier catalogue (#4379)', () => {
+  it('résout en palette les couleurs de sa race, chacune recouverte par celle de la composition, sous le catalogue reçu (#4379, #5411)', () => {
     const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { peau: { id: PEAU }, yeux: { id: YEUX } } };
     const autre = catalogueDeTest({ ...cat, 'raceAppearance.json': [race] });
-    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('couleurs');
-    expect(porteeDeComposition({ ...composition, couleurs: { yeux: { id: YEUX_VERTS } } }, autre).couleurs)
-      .toEqual({ peau: { id: PEAU }, yeux: { id: YEUX_VERTS } });
-    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('couleurs');
+    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('palette');
+    expect(porteeDeComposition(composition, autre).palette).toEqual({ peau: '#eed4ac', yeux: '#aa8988' });
+    expect(porteeDeComposition({ ...composition, couleurs: { yeux: { id: YEUX_VERTS } } }, autre).palette).toEqual({ peau: '#eed4ac', yeux: '#22bb44' });
+    expect(porteeDeComposition(composition, cat)).not.toHaveProperty('palette');
   });
 
   it('porte un objet tenu à sa prise, et range le reste au choix du porteur puis au point du trapping', () => {

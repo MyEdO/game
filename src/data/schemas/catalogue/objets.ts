@@ -3,7 +3,8 @@ import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { parLibelle } from '../../../lib/ordre.mjs';
 import { idDe, type Id } from '../grammaire/ref';
 import type { DotationDeMention, QualiteDObjetRef, QualityRef, Somme, TrappingRef } from '../grammaire/reference';
-import type { MatiereDArmure } from '../grammaire/valeurs';
+import { libelleDeValeur } from '../grammaire/meta';
+import { natureDeMentionSchema, type MatiereDArmure, type NatureDeMention } from '../grammaire/valeurs';
 import type { TrappingData } from '../trappings.types';
 import {
   collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, ouvertParSaRegle,
@@ -114,6 +115,15 @@ export const estDotationDObjet = (ref: TrappingRef): ref is Extract<TrappingRef,
   'id' in ref && !('type' in ref);
 export const estDotationDArgent = (ref: TrappingRef): ref is Somme => 'monnaie' in ref;
 export const estMention = (ref: TrappingRef): ref is DotationDeMention => 'nature' in ref;
+
+/** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
+ *  (« Personnes ») ; une nature sans mention n'a pas de groupe. */
+export function mentionsParNature<M extends { nature: NatureDeMention }>(xs: readonly M[]): { nature: NatureDeMention; titre: string; mentions: M[] }[] {
+  return natureDeMentionSchema.options.flatMap((nature) => {
+    const mentions = xs.filter((m) => m.nature === nature);
+    return mentions.length ? [{ nature, titre: libelleDeValeur(natureDeMentionSchema, nature), mentions }] : [];
+  });
+}
 
 const idDObjetSchema = idDe('trapping');
 

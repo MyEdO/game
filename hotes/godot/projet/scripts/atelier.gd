@@ -1519,8 +1519,8 @@ func _poser_les_catalogues() -> void:
 
 
 ## Le panneau Couleurs : par emplacement de palette (`couleurs` de `catalogues`), son libellé en tête puis la liste de clé
-## `couleur/<emplacement>` : « Par défaut », la matière du modèle, puis chaque couleur du `nuancier`, sa pastille en
-## icône.
+## `couleur/<emplacement>` : « Par défaut », la couleur de la race de rendu, sinon la matière du modèle, puis chaque
+## couleur du `nuancier`, sa pastille en icône.
 func _poser_les_couleurs() -> void:
 	var choix: Array = [{id = VIDE, texte = PAR_DEFAUT}]
 	for couleur in _catalogues.nuancier:

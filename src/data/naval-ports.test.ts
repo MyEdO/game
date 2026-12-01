@@ -4,8 +4,9 @@
  */
 import { describe, it, expect } from 'vitest';
 import { navalPorts, findNavalPortById } from './index';
-import { CARGO_ENTRIES, marchandisesDe } from '../engine/cargo';
+import { marchandisesDe } from '../engine/cargo';
 import { schema as navalPortsSchema } from './schemas/defs/naval-ports';
+import { collectionDuCatalogue } from './schemas/catalogue/catalogue';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 
@@ -22,10 +23,10 @@ describe('naval-ports.json — catalogue de l’Index des ports (#217)', () => {
   });
 
   it('chaque id de production/surplus/demande résout dans la voie maritime du catalogue (cargoes.json)', () => {
-    const cargoIds = new Set<string>(marchandisesDe('mer').map((c) => c.id));
-    // La colonne Production admet TOUT le vocabulaire de la voie, marqueurs de l'Index compris
-    // (`echangeable: false`) — Surplus et Demande, eux, ne portent que des marchandises.
-    const columnIds = new Set<string>(CARGO_ENTRIES.filter((c) => c.voie === 'mer').map((c) => c.id));
+    // MDG 15 l.313, l.321, l.439-506
+    const cat = catalogueDuProcessus();
+    const cargoIds = new Set<string>(marchandisesDe('mer', cat).map((c) => c.id));
+    const columnIds = new Set<string>(collectionDuCatalogue('cargoes', cat).filter((c) => c.voie === 'mer').map((c) => c.id));
     for (const p of navalPorts) {
       for (const id of p.production ?? []) {
         expect(columnIds.has(id), `${p.id} : production id inconnu "${id}"`).toBe(true);

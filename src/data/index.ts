@@ -11,12 +11,10 @@ import { t } from '../i18n';
 import type { Sexe, SourceRef, RaceKey, MatiereDArmure, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
-  espaceDe,
   type FeuilleDeSpec,
   type FeuilleDId,
   type Id,
   type RefASpecialisation,
-  type RefTypee,
   type TypeEntite,
 } from './schemas/grammaire/ref';
 import {
@@ -26,7 +24,6 @@ import {
   suivreLeChemin,
 } from './schemas/grammaire/cle-d-espace';
 import {
-  CATEGORIE_CODEX_DU_FICHIER,
   DATASET_DE_LA_CATEGORIE,
   DATASET_DE_L_ESPACE,
   type DatasetDeCategorie,
@@ -34,6 +31,7 @@ import {
 import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { trappingsInstanciables as trappingsInstanciablesSousCatalogue } from './schemas/catalogue/trappingsInstanciables';
 import * as objetsSousCatalogue from './schemas/catalogue/objets';
+import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatalogue } from './schemas/catalogue/references';
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
@@ -41,19 +39,15 @@ import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/referen
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
-  natureDeMentionSchema,
-  type NatureDeMention,
   type CountSpec,
 } from './schemas/grammaire/valeurs';
 import { resoutEnEntree, SOURCES_DE_SPECS, type SourceDeSpecs } from './schemas/grammaire/sourcesDeSpecs';
-import { libelleDeValeur } from './schemas/grammaire/meta';
 // Types de la SCÈNE, en TYPE seul (aucun cycle runtime) : les semences d'une scène neuve portent
 // EXACTEMENT les types des champs qu'elles alimentent — les redéclarer ici en ferait une seconde vérité.
 import type { z } from 'zod';
 import type { traitCapabilitiesSchema } from './schemas/defs/traits';
 import type { authoredStakeSchema } from './schemas/grammaire/mecanique';
 import { slugId } from './schemas/slug';
-import { estObjet } from '../lib/objet.mjs';
 import { emplacementsDesPieces } from '../engine/classementDeTrait';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { norm } from '../lib/normalize';
@@ -89,17 +83,28 @@ import {
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
+  advancementLabel as advancementLabelSousCatalogue,
   bookAbr as bookAbrSousCatalogue,
+  careerLabelFor as careerLabelForSousCatalogue,
+  charAbr as charAbrSousCatalogue,
   choixLabel as choixLabelSousCatalogue,
+  entryKey as entryKeySousCatalogue,
   libelleDAuteur as libelleDAuteurSousCatalogue,
   libelleDeSource,
   libelleDeSpecSource,
-  libelleDuParmi,
+  libelleOuAbsence,
   qualityRefLabel as qualityRefLabelSousCatalogue,
   refLabel as refLabelSousCatalogue,
+  sexeDuPorteur as sexeDuPorteurSousCatalogue,
+  skillInstanceLabel as skillInstanceLabelSousCatalogue,
+  skillRefLabel as skillRefLabelSousCatalogue,
   specLabel as specLabelSousCatalogue,
+  talentRefLabel as talentRefLabelSousCatalogue,
   testSkillLabel as testSkillLabelSousCatalogue,
   trappingRefLabel as trappingRefLabelSousCatalogue,
+  weaponGroupLabel as weaponGroupLabelSousCatalogue,
+  type AdvancementRef,
+  type PorteurDeSexe,
   type TestDeclare,
 } from './schemas/catalogue/libelles';
 import {
@@ -127,7 +132,7 @@ import type * as stakesDef from './schemas/defs/stakes';
 import type * as careersDef from './schemas/defs/careers';
 import type * as careerLevelsDef from './schemas/defs/careerLevels';
 import type * as speciesDef from './schemas/defs/species';
-import type { Avancement, TirageDeTalents } from './schemas/grammaire/avancement';
+import type { TirageDeTalents } from './schemas/grammaire/avancement';
 import type * as disponibiliteDef from './schemas/defs/disponibilite';
 import type * as navalPortsDef from './schemas/defs/naval-ports';
 import type * as navalTraitsDef from './schemas/defs/naval-traits';
@@ -198,6 +203,7 @@ import type * as tableauDesRacesAleatoires from './schemas/defs/especes-aleatoir
 import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-nature';
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
+import type * as sitesDef from './schemas/defs/sites';
 import type * as tableauDesEvenements from './schemas/defs/interludeEvents';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
@@ -274,6 +280,7 @@ import especesAleatoiresJson from './especes-aleatoires.json';
 import mutationNatureJson from './mutation-nature.json';
 import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
+import sitesJson from './sites.json';
 import interludeEventsJson from './interludeEvents.json';
 import tavernGamesJson from './tavernGames.json';
 import peripetiesJson from './peripeties.json';
@@ -394,15 +401,7 @@ export interface ResolvedStake {
   rule?: { category: string; id: string };
 }
 
-/** FICHE Codex d'une référence typée : l'id, dans la catégorie que déclare le fichier de l'espace de son
- *  type (`CATEGORIE_CODEX_DU_FICHIER`). LÈVE, en le nommant, sur un type dont le fichier n'a pas de
- *  catégorie unique : seuls les types PROJETÉS l'exigent. */
-export function cibleCodex(r: RefTypee): { category: string; id: string } {
-  const espace = espaceDe(r.type);
-  const category = CATEGORIE_CODEX_DU_FICHIER[lireCleDEspace(espace).fichier];
-  if (category === undefined) throw new Error(`cibleCodex : « ${espace} » (type « ${r.type} ») ne déclare pas une catégorie Codex unique — la fiche de « ${r.id} » ne s'ouvre nulle part.`);
-  return { category, id: r.id };
-}
+export { cibleCodex } from './schemas/catalogue/references';
 
 /** Le prédicat d'appartenance d'un id au pool d'une catégorie. */
 type PoolDEntrees = (id: string) => boolean;
@@ -718,8 +717,7 @@ export { memoParVersion } from './versionDataset';
 export const characteristics = datasetDe<typeof characteristicsDef>(characteristicsJson);
 /** Abréviation FR AFFICHÉE d'une caractéristique à jet (« CC », « Ag »…), dérivée de `characteristics.json`
  *  par `id` (jamais recopiée en dur dans l'UI — `CharKey` reste un id opaque, cf. engine/types.ts). */
-const charARoulerParId = indexParChamp('characteristics', characteristics, (c) => (c.nature === 'roll' ? c.id : undefined));
-export const charAbr = (k: CharKey): PlayerText => dataLabel(charARoulerParId(k)?.abr, k);
+export const charAbr = (k: CharKey): PlayerText => charAbrSousCatalogue(k, catalogueDuProcessus());
 /** La caractéristique à jet qu'abrège un sigle imprimé (« F », « FM »), casse ignorée — inverse de
  *  `charAbr`, lu par la saisie d'un Indice relatif (`lireIndiceRelatif`). */
 export function caracDuSigle(sigle: string, cat: Catalogue): CharKey | undefined {
@@ -1092,8 +1090,9 @@ export const refEstVolumique = (ref: string | undefined, cat: Catalogue = catalo
 export const findPropMaterialById = (id: string): PropMaterialData | undefined => matieresDe('prop').find((m) => m.id === id);
 /** Teinte d’objet par id — lecture vivante du catalogue, absence si l’id est inconnu. */
 export const findTeinteById = (id: string | undefined): TeinteDObjet | undefined => matieresDe('objet').find((m) => m.id === id);
-/** Couleur nommée du nuancier, par id — lecture VIVANTE du document (`matieresDe`). */
-export const findCouleurById = (id: string): CouleurNommee | undefined => matieresDe('couleur').find((m) => m.id === id);
+/** Couleur nommée du nuancier, par id, sous `cat` ; absente si l'id n'en nomme aucune. */
+export const findCouleurById = (id: string, cat: Catalogue = catalogueDuProcessus()): CouleurNommee | undefined =>
+  collectionDuCatalogue('materials', cat).find((m): m is CouleurNommee => m.domain === 'couleur' && m.id === id);
 /** Domaines de magie app-owned (LDB 48) — ENTITÉ éditable au Codex (attributs en données : onHit,
  *  projectile, post-incantation). Le RUNTIME résout par `id` STABLE (= `SpellData.domainId.id`, cf.
  *  `findDomainById`). */
@@ -1161,14 +1160,6 @@ export function seasonLabel(id: string): PlayerText {
   return libelleOuAbsence(saisonParId(id), 'saison', id);
 }
 
-/** Nature d'une entité dont l'ABSENCE est atteignable en jeu (#1906) : héros sorti du groupe, combattant
- *  sorti du combat, lieu effacé de la carte, navire retiré du catalogue, saison sans fiche météo. */
-export type NatureAbsente = 'heros' | 'combattant' | 'objet' | 'lieu' | 'navire' | 'saison' | 'mois' | 'race' | 'carriere' | 'classe';
-/** Le libellé d'une entité résolue, ou son ABSENCE nommée en français de joueur par sa nature (#1906) —
- *  jamais un littéral qui la masque. Une absence IMPOSSIBLE ne passe pas ici : elle lève. */
-export function libelleOuAbsence(e: { label: string } | undefined, nature: NatureAbsente, id: string): PlayerText {
-  return e ? dataLabel(e.label) : t(`absent.${nature}`, { id });
-}
 /** Effets par météo (visibilité, mods de tir, poudre, Tests physiques, plafond de mouvement…). */
 export const weatherConditions = weatherData.conditions;
 /** Caractéristiques réputées « physiques » (liste MAISON, EDOC 8 l.82 non chiffrée), lues à l'appel. */
@@ -1328,6 +1319,12 @@ export const mutationNature = datasetDe<typeof tableauDeLaNatureDeMutation>(muta
 /** Les documents du Tableau des cargaisons, un par voie et colonne saisonnière (MDG 15 l.404-418 ;
  *  MSRC 13 l.69-78) — app-owned éditable au Codex (`setDataset`), même référence. */
 export const cargaisonsAleatoires = datasetDe<typeof tableauDesCargaisons>(cargaisonsAleatoiresJson);
+/** La table des sites à fouiller (`sites.json`, Lustria 84 l.21-51), document à rangées tiré à son dé. */
+export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
+/** Les rangées VIVANTES de la table des sites, que le Codex édite (`data/overrides.ts`). */
+export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
+/** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
+export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
 /** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
 export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
 /** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
@@ -1468,39 +1465,15 @@ const carriereParId = indexParId('careers', careers);
 export function findCareerById(id: string | undefined): CareerData | undefined {
   return carriereParId(id);
 }
-/**
- * Libellé GÉNÉRIQUE d'une entrée de dataset : le `CodexItem.label` du registre du Codex, et le nom
- * courant de l'entrée éditée à l'atelier, qui la refuse vide (`validateEntry`). Précédence
- * `label → id`. Mesuré sur les 2 racines (`src/data`, `src/scenes`) : aucune entrée de premier niveau
- * ne porte `key` ni `name` (#1467 L1b V-P1).
- * EXCEPTION careerLevels : le libellé de niveau (« Recrue ») revient sur plusieurs carrières et
- * n'identifie rien seul → composite carrière + niveau.
- */
 export function entryKey(e: Record<string, unknown>): PlayerText {
-  const carriere = estObjet(e.career) ? e.career.id : undefined;
-  if (typeof carriere === 'string' && typeof e.level === 'number')
-    return dataLabel(`${findCareerById(carriere)?.label ?? carriere} · N${e.level} ${e.label ?? ''}`.trim());
-  return dataLabel(String(e.label ?? e.id ?? ''));
+  return entryKeySousCatalogue(e, catalogueDuProcessus());
 }
-/** Choix d'AFFICHAGE masculin/féminin (source unique) : `labelF` si sexe F et disponible, sinon
- *  `label`. Le sexe vit dans l'apparence cosmétique (`Combatant.appearance.sex`), jamais dans le moteur. */
-export function displayLabelForSex(sex: Sexe | undefined, label: string, labelF?: string): PlayerText {
-  return dataLabel(sex === 'F' && labelF ? labelF : label);
-}
-/** Ce qui porte le sexe d'un personnage : son apparence résolue (héros), celle que pose l'auteur (`appearanceOverride`),
- *  sa fiche du bestiaire. */
-export interface PorteurDeSexe { readonly appearance?: { readonly sex?: Sexe }; readonly appearanceOverride?: { readonly sex?: Sexe }; readonly creatureId?: string }
-/** LE sexe d'un personnage, source unique du nom, du corps et du libellé de Carrière (#3724) : celui de son apparence
- *  résolue, sinon celui que pose l'auteur, sinon celui de sa fiche du bestiaire. */
+export { displayLabelForSex, type PorteurDeSexe } from './schemas/catalogue/libelles';
 export function sexeDuPorteur(c: PorteurDeSexe): Sexe | undefined {
-  return c.appearance?.sex ?? c.appearanceOverride?.sex ?? findCreatureById(c.creatureId)?.appearance?.sex;
+  return sexeDuPorteurSousCatalogue(c, catalogueDuProcessus());
 }
-/** Libellé de Carrière à AFFICHER pour un personnage (forme féminine si sexe F). Bord UI — le
- *  retour est du texte d'affichage, JAMAIS une clé. */
 export function careerLabelFor(c: { career?: string } & PorteurDeSexe): PlayerText {
-  const career = findCareerById(c.career);
-  if (!career) return dataLabel(c.career);
-  return displayLabelForSex(sexeDuPorteur(c), career.label, career.labelF);
+  return careerLabelForSousCatalogue(c, catalogueDuProcessus());
 }
 const classeParId = indexParId('classes', classes);
 /** Résout une Classe par son `id` STABLE (= `CareerData.class`). */
@@ -1543,7 +1516,7 @@ export type { SkillRefDesignee } from './schemas/defs-scenes/communs';
 /** Libellé d'affichage d'une `SkillRef` : « Langue (Magick) 63 », « Savoir (Au choix) 65 »,
  *  « Métier (Armurier ou Forgeron) 50 ». */
 export function skillRefLabel(ref: SkillRef): PlayerText {
-  return dataLabel(`${refLabel('skills', ref)} ${ref.value}`);
+  return skillRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 export function talentIdByLabel(label: string, cat: Catalogue): string {
   return collectionDuCatalogue('talents', cat).find((t) => t.label === label)?.id ?? slugId(label);
@@ -1556,7 +1529,7 @@ export function findTalentById(id: string): TalentData | undefined {
 /** Libellé d'affichage d'une `TalentRef` : « Magie des Arcanes (Ghur) », « Maîtrise du combat 2 »
  *  (base+spec via `refLabel`, + niveau si ≥2). */
 export function talentRefLabel(ref: TalentRef): PlayerText {
-  return dataLabel(refLabel('talents', ref) + (ref.times && ref.times > 1 ? ` ${ref.times}` : ''));
+  return talentRefLabelSousCatalogue(ref, catalogueDuProcessus());
 }
 /** Sous-type d'une QUALITÉ (classification RAW : qualités d'Arme LDB 62, d'Armure LDB 63, d'Objet). */
 export type QualitySubtypeData = EntreeDe<typeof qualitySubtypesDef>;
@@ -1594,7 +1567,7 @@ export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure |
 }
 /** Libellé d'affichage d'un Groupe d'objet par son id (repli sur l'id). SOURCE UNIQUE du nom de Groupe. */
 export function weaponGroupLabel(id: string | null | undefined): PlayerText {
-  return dataLabel(id ? weaponGroupBrutParId(id)?.label : '', id ?? '');
+  return weaponGroupLabelSousCatalogue(id, catalogueDuProcessus());
 }
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */
@@ -1687,20 +1660,8 @@ const manoeuvreParId = indexParId('maneuvers', maneuvers);
 export function findManeuverById(id: string): ManeuverDef | undefined {
   return manoeuvreParId(id);
 }
-/** Index INVERSE manœuvre → Trait PROJETANT (#1226), DÉRIVÉ de l'unique déclaration du lien
- *  (`TraitData.grantsManeuvers`) : aucune seconde source de vérité côté manœuvre. Un trait en projette
- *  N (Souffle → un id par Type ; Métamorphose → entrée/sortie), d'où la table id-de-manœuvre → trait.
- *  La relation est de N vers UN : deux traits revendiquant la même manœuvre s'écraseraient ici — le
- *  contrat d'unicité est tenu par `maneuver-trait-projection.test.ts`. */
-const traitParManoeuvreOctroyee = memoParVersion('traits', () => new Map<string, TraitData>(
-  traits.flatMap((t) => (t.grantsManeuvers ?? []).map((r) => [r.id, t] as const)),
-));
-/** Le Trait de créature dont la manœuvre est la PROJECTION mécanique — porteur de la prose VERBATIM et
- *  de l'ancrage `source` (LDB 85 = « TRAITS DE CRÉATURE », folios 338-343). Une entité, une prose :
- *  l'affichage d'une manœuvre lit la `desc` du trait résolu ici, la manœuvre n'en porte aucune. La
- *  prose est repérée au FOLIO chez le trait, jamais à la ligne chez la manœuvre (#1228). */
 export function traitProjectingManeuver(id: string): TraitData | undefined {
-  return traitParManoeuvreOctroyee().get(id);
+  return traitProjectingManeuverSousCatalogue(id, catalogueDuProcessus());
 }
 const dieuParId = indexParId('gods', gods);
 /** Résout un Culte/Dieu par son id STABLE (« sigmar »). */
@@ -1746,20 +1707,8 @@ export function chaosSpellsOf(god: string): string[] {
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { CountSpec, QualityRef, Somme, TrappingRef };
-export { estDotationDArgent, estDotationDObjet, estMention } from './schemas/catalogue/objets';
+export { estDotationDArgent, estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
-/** Les mentions `xs` groupées par nature, dans l'ordre de `natureDeMentionSchema`, chaque groupe sous son libellé
- *  (« Personnes ») ; une nature sans mention n'a pas de groupe. */
-export function mentionsParNature<M extends { nature: NatureDeMention }>(xs: readonly M[]): { nature: NatureDeMention; titre: string; mentions: M[] }[] {
-  return natureDeMentionSchema.options.flatMap((nature) => {
-    const mentions = xs.filter((m) => m.nature === nature);
-    return mentions.length ? [{ nature, titre: libelleDeValeur(natureDeMentionSchema, nature), mentions }] : [];
-  });
-}
-/** EMPLACEMENT d'avancement (espèce/carrière) : un espace de CHOIX, pas une instance résolue — la
- *  composition de la grammaire (`schemas/grammaire/avancement.ts`), au type de sa sortie : Compétence ou Talent. */
-export type AdvancementRef = Avancement<'skill'> | Avancement<'talent'>;
-
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par
  *  l'index vivant du dataset (`indexParId`) ; `undefined` hors de ces catégories (clés du prototype
@@ -1867,7 +1816,7 @@ export function specLabel(category: string, refId: string, specId: string): Play
 }
 
 export { dataLabel } from './schemas/dataLabel';
-export { specEntryLabel } from './schemas/catalogue/libelles';
+export { libelleOuAbsence, specEntryLabel, type AdvancementRef, type NatureAbsente } from './schemas/catalogue/libelles';
 /** Libellé d'affichage d'une `RefDesignee` : « Magie des Arcanes (Ghur) » — base (repli sur l'id) + spec —,
  *  ou d'un emplacement `choix` par `choixLabel`. Aucun site ne s'en sert de clé : une identité de
  *  référence est `refKey(id, spec)`. */
@@ -1885,7 +1834,7 @@ export function qualityRefLabel(q: import('../engine/types').QualityInstance): P
 }
 /** Libellé d'affichage d'une `SkillInstance` (id+spec → « Langue (Magick) »). Repli sur l'id. */
 export function skillInstanceLabel(s: { id: string; spec?: string }): PlayerText {
-  return refLabel('skills', { id: s.id, spec: s.spec });
+  return skillInstanceLabelSousCatalogue(s, catalogueDuProcessus());
 }
 export function testSkillLabel(test: { readonly skill: RefASpecialisation } | { readonly characteristic: CharKey }): PlayerText;
 export function testSkillLabel(test: TestDeclare): PlayerText | undefined;
@@ -1909,9 +1858,7 @@ export function choixLabel(category: string, id: string, choix: NonNullable<RefA
 /** Libellé d'affichage d'un `AdvancementRef` : « Savoir (Au choix) », « A ou B », « 3 Talents
  *  aléatoires », « Magie des Arcanes (Bête) ». SOURCE UNIQUE (Codex + résolution création). */
 export function advancementLabel(category: string, a: AdvancementRef): PlayerText {
-  if ('id' in a) return refLabel(category, a);
-  if ('of' in a) return libelleDuParmi(a.pick, a.of.map((x) => advancementLabel(category, x)));
-  return a.pick === 1 ? t('ref.talentAleatoire') : t('ref.talentsAleatoires', { n: a.pick });
+  return advancementLabelSousCatalogue(category, a, catalogueDuProcessus());
 }
 /** id de base d'un `AdvancementRef` SIMPLE (référence, avec ou sans régime de spécialisation) — pour
  *  matcher par id une compétence/un talent POSSÉDÉ (ex. compétence de revenus). undefined pour un
