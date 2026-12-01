@@ -73,9 +73,10 @@ const idsDeLInspecteur = (s: SessionDEdition) => inspecteurDeLaSession(s).flatMa
 
 it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalogue qui la contient', () => {
   const id = 'chemise-de-mailles-de-la-suite';
-  const porteur = { id: 'p', kind: 'personnage', creature: { id: 'porteur-de-la-suite' }, pos: { x: 1, y: 1 } } satisfies SceneEntity;
+  const ficheDuPorteur = fiche('porteur-de-la-suite');
+  const porteur = { id: 'p', kind: 'personnage', creature: { id: ficheDuPorteur.id }, pos: { x: 1, y: 1 } } satisfies SceneEntity;
   const source = { book: 'livre-de-base', page: 300 };
-  const commun = { 'creatures.json': [fiche(porteur.creature.id)] };
+  const commun = { 'creatures.json': [ficheDuPorteur] };
   const a = catalogueDeTest({
     ...commun,
     'weaponGroups.json': [{ id: 'mailles', type: 'weaponGroups', label: 'Mailles', kind: 'armour', material: 'metal', couche: 2, seuil: 2, source }],
