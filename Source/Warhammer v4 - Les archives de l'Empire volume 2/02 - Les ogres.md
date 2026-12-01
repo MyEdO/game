@@ -668,7 +668,7 @@ Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamm
 | Prix                                             | Enc.<br>Disponibilité*<br>Portée |          |                    | Dégâts                                              | Atouts et Défauts      |  |  |  |
 |--------------------------------------------------|----------------------------------|----------|--------------------|-----------------------------------------------------|------------------------|--|--|--|
 |                                                  |                                  |          |                    |                                                     |                        |  |  |  |
-| 8 CO                                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |  |  |  |
+| Lance-harpon<br>8 CO                             | 5                                | Exotique | 20                 | +10                                                 | Entraves, Recharge 2   |  |  |  |
 | 1 CO                                             | 2                                |          |                    | Entraves                                            |                        |  |  |  |
 |                                                  |                                  |          |                    |                                                     |                        |  |  |  |
 | Grande lance                                     |                                  | BF+4     | Empaleuse          |                                                     |                        |  |  |  |

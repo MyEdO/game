@@ -340,7 +340,7 @@ describe('Couleurs des yeux et des cheveux au dé de leur table', () => {
 });
 
 describe('Couleur des cheveux — bornes 2d10 PAR RACE (rollHair, #420)', () => {
-  // NADJ « 15 - _GoBack.md » l.99-104 (gnome, p.89) : bornes 4-6/7-10/11 ≠ LDB.
+  // NADJ « 15 - Le Peuple des Landes.md » l.99-104 (gnome, p.89) : bornes 4-6/7-10/11 ≠ LDB.
   const gnomeHair = (d2: number): string =>
     d2 <= 2 ? 'Noir' : d2 === 3 ? 'Brun foncé' : d2 <= 6 ? 'Brun' : d2 <= 10 ? 'Brun pâle'
     : d2 === 11 ? 'Auburn' : d2 <= 14 ? 'Roux' : d2 <= 17 ? 'Blond roux' : d2 === 18 ? 'Bond doré'

@@ -280,11 +280,6 @@
   "enCatalogue": [
     {
       "book": "livre-de-base",
-      "ch": 6,
-      "catalogue": "carrieres"
-    },
-    {
-      "book": "livre-de-base",
       "ch": 7,
       "catalogue": "carrieres"
     },

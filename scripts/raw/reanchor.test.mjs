@@ -80,12 +80,12 @@ test('citation dupliquée (occurrences multiples) → MEDIUM, jamais auto-résol
   assert.deepEqual(r.candidates, [1, 3])
 })
 
-// ---------- scan() bout en bout (docs/raw temporaire + chapitre RÉEL LDB 6, patron check-refs.test.mjs) ----------
+// ---------- scan() bout en bout (docs/raw temporaire + chapitre RÉEL LDB 7, patron check-refs.test.mjs) ----------
 
-const LDB6_LINE5 = "*(Page 48 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l'extraction Marker.)*"
+const LDB7_LINE9 = "Votre Carrière correspond à votre travail lorsque vous n'êtes pas en expédition (ou qu'une aventure vous est tombée dessus, comme cela arrive souvent). Elle représente votre entraînement, votre classe sociale et vos perspectives futures. Warhammer Fantasy (**WFJDR)** regroupe les Carrières similaires en Classes."
 
 test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRows)', () => {
-  const md = `Une note.\n> « ${LDB6_LINE5} »\n> \`LDB 6 l.5\`\n`
+  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.OK, 1)
@@ -95,20 +95,20 @@ test('scan() : citation juste → silencieuse (pas de ligne LOW, pas dans lowRow
 })
 
 test('scan() : citation introuvable dans le chapitre cité → LOW, alimente lowRows (unité du cliquet)', () => {
-  const md = `Une note.\n> « Une phrase qui n'existe nulle part dans ce chapitre source. »\n> \`LDB 6 l.5\`\n`
+  const md = `Une note.\n> « Une phrase qui n'existe nulle part dans ce chapitre source. »\n> \`LDB 7 l.9\`\n`
   withTempRawDir(md, (dir, relatif) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.LOW, 1)
     assert.equal(r.lowRows.length, 1)
     assert.equal(basename(r.lowRows[0].fichier), 'fixture.md', 'le site NOMME la fiche où la réf est lue')
     assert.equal(r.lowRows[0].fichier, `${dir.split('\\').join('/')}/${relatif}`, 'chemin de la fiche depuis la racine du balayage, CŒUR COMPRIS, en séparateurs /')
-    assert.equal(r.lowRows[0].full, 'LDB 6 l.5', 'et la RÉF CITÉE telle qu’écrite')
-    assert.deepEqual(sitesLow(r.lowRows), [{ fichier: r.lowRows[0].fichier, ref: 'LDB 6 l.5' }])
+    assert.equal(r.lowRows[0].full, 'LDB 7 l.9', 'et la RÉF CITÉE telle qu’écrite')
+    assert.deepEqual(sitesLow(r.lowRows), [{ fichier: r.lowRows[0].fichier, ref: 'LDB 7 l.9' }])
   })
 })
 
 test('scan() : citation présente mais à une autre ligne du chapitre RÉEL → DRIFT (réparable, jamais silencieux)', () => {
-  const md = `Une note.\n> « ${LDB6_LINE5} »\n> \`LDB 6 l.3\`\n`
+  const md = `Une note.\n> « ${LDB7_LINE9} »\n> \`LDB 7 l.3\`\n`
   withTempRawDir(md, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.DRIFT, 1)
@@ -225,19 +225,19 @@ test('scan() : un lien DÉDUIT ne se répare jamais seul — 🟡 à trancher, p
 })
 
 test('scan() : `> **Verbatim** (l.X)` nue, chapitre lu à l’en-tête — juste → OK, décalée → DRIFT réécrite par --apply, sans chapitre → NO-SOURCE', () => {
-  const juste = `## S\n\n**Sources RAW :** \`LDB 6 l.5\`\n\n> **Verbatim** (l.5) : « ${LDB6_LINE5} »\n`
+  const juste = `## S\n\n**Sources RAW :** \`LDB 7 l.9\`\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`
   withTempRawDir(juste, (dir) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.OK, 1)
     assert.equal(r.tally.DRIFT, 0)
   })
-  withTempRawDir(juste.replace('(l.5)', '(l.3)'), (dir, relatif) => {
+  withTempRawDir(juste.replace('(l.9)', '(l.3)'), (dir, relatif) => {
     const r = scan(dir, { catalogues: AUCUN_CATALOGUE })
     assert.equal(r.tally.DRIFT, 1, 'la citation n’est pas à la ligne annoncée')
     scan(dir, { catalogues: AUCUN_CATALOGUE, apply: true })
-    assert.match(readFileSync(join(dir, relatif), 'utf8'), /\(l\.5\) : «/)
+    assert.match(readFileSync(join(dir, relatif), 'utf8'), /\(l\.9\) : «/)
   })
-  withTempRawDir(`## S\n\n> **Verbatim** (l.5) : « ${LDB6_LINE5} »\n`, (dir) => {
+  withTempRawDir(`## S\n\n> **Verbatim** (l.9) : « ${LDB7_LINE9} »\n`, (dir) => {
     assert.equal(scan(dir, { catalogues: AUCUN_CATALOGUE }).tally['NO-SOURCE'], 1)
   })
 })
@@ -266,7 +266,7 @@ test('continuations : la forme `/NN l.` change de chapitre ; tout autre chiffre 
 test('continuations : une SOURCE nommée dans l’écart (sigle, dossier `Source/`, VO) rend le rattachement INCERTAIN et entre aux candidats', () => {
   const candidats = (ligne) => continuations(ligne).map((c) => [c.depart, c.candidats?.map(({ abbr, ch }) => `${abbr} ${ch}`)])
   assert.deepEqual(candidats('MDG 12 l.432-433 / VO l.315-317'), [[315, ['MDG 12']]], 'la VO : l’hôte seul pour candidat')
-  assert.deepEqual(candidats('LDB 05 l.758-768 ; colonne gnome = NADJ (Nuits) « 15 - _GoBack.md » l.99-104, puis l.105'),
+  assert.deepEqual(candidats('LDB 05 l.758-768 ; colonne gnome = NADJ (Nuits) « 15 - Le Peuple des Landes.md » l.99-104, puis l.105'),
     [[99, ['LDB 05', 'NADJ 15']], [105, ['LDB 05', 'NADJ 15']]], 'sigle suivi du numéro de son fichier, hérité par la suite de la ligne')
   assert.deepEqual(candidats('LDB 18 l.30 ; Aux Armes (`Source/WH - V4 - Aux Armes/07 - MISES.md` l.12)'), [[12, ['LDB 18', 'AA 07']]])
 })

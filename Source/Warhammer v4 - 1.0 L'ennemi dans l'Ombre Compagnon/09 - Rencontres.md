@@ -1,4 +1,4 @@
-*Pages PDF 39*
+*Pages PDF 39-40*
 
 <span id="page-38-0" data-folio="38"></span>Les pages 35-37 proposent trois tableaux permettant de générer des Rencontres. Leur usage est entièrement facultatif, et les résultats constituent plutôt des conseils. Ils devraient être utilisés pour ajouter un peu d'imprévisibilité à un voyage, mais si, en tant que MJ, vous êtes mal à l'aise ou n'êtes pas sûr de la façon de procéder, n'hésitez pas à choisir une autre Rencontre, voire aucune.
 

@@ -26,7 +26,7 @@ chaque valeur citée verbatim ; les rares choix sont marqués `[DESIGN]`.
   - **Dévastatrice** (l.278-279) : « utiliser le résultat le plus haut entre le **dé des unités** ou le **DR** » → Dégâts = arme + **max(DR, unités)**. *Inoffensive l'annule.*
   - **Percutante** (l.312-313) : « ajoutez le **dé des unités** à tout Dégât » → Dégâts **+= unités**. *Inoffensive l'annule.*
   - (« dé des unités » = chiffre des unités du jet d'attaque ; « 00 » = 0.)
-- **Frappe Mortelle (Option)** : `14 - _GoBack.md` l.9-12 : « Si vous **tuez** un adversaire en un coup, déplacez-vous sur sa case et **attaquez un autre** ; un nombre de fois égal à votre **Bonus de CC**. Certaines créatures sont si grandes qu'elles peuvent **activer sans tuer**. »
+- **Frappe Mortelle (Option)** : `14 - Critiques et Maladresses.md` l.9-12 : « Si vous **tuez** un adversaire en un coup, déplacez-vous sur sa case et **attaquez un autre** ; un nombre de fois égal à votre **Bonus de CC**. Certaines créatures sont si grandes qu'elles peuvent **activer sans tuer**. »
 
 ## 3. Périmètre (tout dans ce lot — choix utilisateur « tout complet »)
 
