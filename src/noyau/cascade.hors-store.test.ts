@@ -696,7 +696,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
   const ligne = { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } } as const;
   const appliers: Record<string, CascadeApplier> = {
     repriseNeutre: () => {},
-    repriseCombat: (_get, set) => { set({ battle: {} as never }); },
+    repriseCombat: (_get, set) => { set({ battle: { combatants: [] } as never }); },
   };
   beforeEach(() => {
     s({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], net: { ...g().net, mode: 'local', ownership: {} } } as never);

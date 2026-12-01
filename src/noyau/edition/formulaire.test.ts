@@ -200,13 +200,13 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect([entreeOuverte('skill', 'metier', catalogueDuProcessus()), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
   });
 
-  it('les 136 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
+  it('les 137 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
     const z = zone({ onCross: [{ op: 'charMod', characteristic: 'force', mod: -10 }] as never });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes).toHaveLength(136);
+    expect(variantes).toHaveLength(137);
     expect(variantes.map((v) => v.cle).sort()).toEqual(Object.keys(OP_DEFS).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
@@ -864,7 +864,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
       ['zone/onCross/0<op=navireMod>/jusqua', 'variantes'],
-      ...['infestation>/chaqueNuit<kind=effet>/effet', 'augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
+      ...['infestation>/chaqueNuit<kind=effet>/effet', 'aura>/passive/0<op=augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
       ...effets.flatMap((parts) => [[parts, 'ajouter'], [`${parts}/0`, 'variantes']]),
     ]);
     expect(Object.keys(attendues)).toHaveLength(16);

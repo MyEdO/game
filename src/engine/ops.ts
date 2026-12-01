@@ -75,6 +75,7 @@ import {
   receiveMedicalAid,
   traumaPassiveMods,
   passiveMods,
+  passivePartLine,
   permanentAmputations,
   consolidateAmputations,
   estPlaieAmputation,
@@ -435,7 +436,7 @@ export function incomingAttackLines(c: Combatant, mode: 'melee' | 'distance'): M
   }
   for (const m of passiveMods(c)) {
     if (m.kind !== 'magique' || m.op.op !== 'incomingAttackMod' || (m.op.mode !== mode && m.op.mode !== 'all')) continue;
-    out.push({ label: m.label ?? '', value: m.op.amount, famille: 'circonstance', ...(m.src ? { ref: m.src } : {}) });
+    out.push({ ...passivePartLine(m, m.op.amount), famille: 'circonstance' });
   }
   return out;
 }
