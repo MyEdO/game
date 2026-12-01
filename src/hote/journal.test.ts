@@ -8,7 +8,7 @@ import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
 import { swimTestLabel } from '../noyau/index';
 import type { CampDuJet, ContexteDuJet, EntreeDuJournal, SujetDuCamp } from '../engine/journal';
-import type { CharKey, Difficulty } from '../engine/types';
+import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
 import type { VainqueurOppose } from '../engine/tests';
 import { redigerLEntree, tonDeLEntree } from './journal';
 
@@ -35,7 +35,7 @@ describe('le journal rédige l’acquisition et la donnée désignée', () => {
 });
 
 /** Un camp de Test : la Caractéristique `characteristic`, à la Difficulté `difficulte`. */
-const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = 'intermediaire'): CampDuJet =>
+const campDe = (characteristic: CharKey, extra: Partial<CampDuJet> = {}, difficulte: Difficulty = DIFFICULTE_PAR_DEFAUT): CampDuJet =>
   ({ nom: fixtureText('Brawn'), sujet: { teste: { characteristic }, difficulte }, roll: 45, cible: 60, dr: 2, ...extra });
 
 const jet = (camp: CampDuJet, reussi: boolean, contexte?: ContexteDuJet): EntreeDuJournal => ({ sorte: 'jet', camp, reussi, ...(contexte ? { contexte } : {}) });
