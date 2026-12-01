@@ -28,6 +28,7 @@ import { testScene } from '../scenes/test-fixture';
 import { locationLabel, type Combatant, type HitLocation, type ItemInstance, type Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { redigerLEntree } from '../hote/journal';
+import { texteRedige } from '../hote/journal.testkit';
 import { tirDOrigine } from '../engine/tests.testkit';
 
 let banc: Banc;
@@ -192,7 +193,7 @@ describe('le verdict de relance naît sur la cible au compte', () => {
       resolveCastChain(banc.getState, banc.setState);
       draineCascade(banc.getState, 200, () => 1);
       return {
-        journal: banc.getState().battle!.log.map((l) => redigerLEntree(l.entree) ?? '').join('\n'),
+        journal: banc.getState().battle!.log.map((l) => texteRedige(l.entree)).join('\n'),
         touche: locationLabel(hitLocationByShape(reverseRoll(jet.roll), cible.bodyShape), cible.bodyShape),
       };
     }

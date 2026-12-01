@@ -26,7 +26,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { talentCritExtraWounds } from '../engine/combatFeatures/dispatch';
 import { nomDe } from '../engine/nom';
-import { redigerLEntree } from '../hote/journal';
+import { texteRedige } from '../hote/journal.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -73,7 +73,7 @@ function coup({ seed = 7, roll = 44, double = true, current = 2, important = tru
     if (chanceux) cible.talents = [...(cible.talents ?? []), { talentId: 'chanceux', times: 1 }];
   }
   const res = rederivePassiveAttack(H, cible, arme, { roll, target: 90, success: true, sl: 0, isDouble: double } as never, 'melee', { rng: battleRng() }, 'corps', retenu);
-  const auJet = { critical: res.critical, woundsLost: res.woundsLost ?? 0, cause: causeDuCoupCritique(res), critLocation: res.critLocation, ligne: redigerLEntree(coupAuJet(cible, coupAApplique(res, grapple, cible), arme, H).entree) ?? '' };
+  const auJet = { critical: res.critical, woundsLost: res.woundsLost ?? 0, cause: causeDuCoupCritique(res), critLocation: res.critLocation, ligne: texteRedige(coupAuJet(cible, coupAApplique(res, grapple, cible), arme, H).entree) };
   applyAttackResult(banc.getState, banc.setState, H, cible, arme, res, { ...(sousAttaque ? { sousAttaque: true } : {}), ...(grapple ? { suite: { grapple: true } } : {}) });
   const kinds: string[] = [];
   const origines: (string | undefined)[] = [];
@@ -105,7 +105,7 @@ const piece = (qualites: string[], pa: number, locs: readonly string[] = LOCS): 
 const totalPA = (c: Combatant) => Object.values(c.armour ?? {}).reduce((t, n) => t + n, 0);
 const portee = (c: Combatant, uid: string) => c.items!.find((i) => i.uid === uid)!;
 const casse = (c: Combatant, uid: string) => !armureUtilisable(portee(c, uid));
-const journal = () => banc.getState().battle!.log.map((l) => redigerLEntree(l.entree) ?? '');
+const journal = () => banc.getState().battle!.log.map((l) => texteRedige(l.entree));
 
 describe('le store joue le compte des Blessures critiques du coup', () => {
   it("'ldb' : Coup Critique ET dépassement — deux Blessures critiques, à la même Localisation (LDB 18 l.17, l.53)", () => {

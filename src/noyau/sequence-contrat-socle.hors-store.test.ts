@@ -40,11 +40,9 @@ import type { CritChoice, CastResult } from '../engine/magic';
 import { objetDeTest } from '../engine/objetsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { redigerLEntree } from '../hote/journal';
-import type { EntreeDuJournal } from '../engine/journal';
+import { texteRedige } from '../hote/journal.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
-const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

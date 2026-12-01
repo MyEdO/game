@@ -5,7 +5,7 @@ import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
 import type { CharKey } from './types';
 import type { ToucheDuCoup } from './combat';
-import { fixtureText } from '../i18n/fixtureText';
+import { nomDe } from './nom';
 
 /** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
  *  entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
@@ -57,4 +57,4 @@ export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, ca
 });
 
 /** Une touche d'arme de test, pour un `AttackResult` posé à la main dont la phrase n'est pas l'objet du test. */
-export const TOUCHE_DE_TEST: ToucheDuCoup = Object.freeze({ id: 'touche', attaquant: fixtureText('Attaquant'), cible: fixtureText('Cible'), mitigation: { pa: 'touches', be: 'deduit' } } as const);
+export const TOUCHE_DE_TEST: ToucheDuCoup = Object.freeze({ id: 'touche', attaquant: nomDe({ id: 'attaquant', label: 'Attaquant' }), cible: nomDe({ id: 'cible', label: 'Cible' }), mitigation: { pa: 'touches', be: 'deduit' } } as const);

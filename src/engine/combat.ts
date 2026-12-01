@@ -1765,7 +1765,7 @@ export function coupAApplique(res: AttackResult, grapple: boolean | undefined, c
  *  l'application. */
 function entreeDuCoup(res: Pick<AttackResult, 'issue' | 'incidents' | 'sansPrise'>, chiffres: ChiffresDuCoup): EntreeDuCoup {
   const incidents = res.incidents?.length ? { incidents: res.incidents } : {};
-  return res.issue.id === 'touche'
+  return 'mitigation' in res.issue
     ? { sorte: 'coup', issue: res.issue, chiffres, ...(res.sansPrise ? { sansPrise: res.sansPrise } : {}), ...incidents }
     : { sorte: 'coup', issue: res.issue, ...incidents };
 }

@@ -16,10 +16,9 @@ import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../e
 import { donneeDe, faitDEtat, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
-import { redigerLEntree } from '../../hote/journal';
+import { texteRedige } from '../../hote/journal.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
-const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });

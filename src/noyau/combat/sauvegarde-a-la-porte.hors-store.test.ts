@@ -37,11 +37,9 @@ import { MAIN_RENDUE } from '../combatEffects';
 import { avanceEtapeCascade, cascadeDeTest } from '../cascade.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, FICHE_DE_TEST } from '../../engine/combattantDeTest.testkit';
 import { TOUCHE_DE_TEST } from '../../engine/journal.testkit';
-import { redigerLEntree } from '../../hote/journal';
-import type { EntreeDuJournal } from '../../engine/journal';
+import { texteRedige } from '../../hote/journal.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
-const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });

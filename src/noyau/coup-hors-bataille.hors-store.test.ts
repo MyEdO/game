@@ -12,11 +12,9 @@ import { addCondition, hasCondition, isOutOfAction } from '../engine/conditions'
 import { resetRule, setRule } from '../engine/policy';
 import { t as tr } from '../i18n';
 import { nomDe } from '../engine/nom';
-import { redigerLEntree } from '../hote/journal';
-import type { EntreeDuJournal } from '../engine/journal';
+import { texteRedige } from '../hote/journal.testkit';
 
 /** Une entrée du journal telle que l'hôte la rédige. */
-const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 afterEach(() => {
   vi.restoreAllMocks();

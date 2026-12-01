@@ -9,6 +9,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
 import { coupApplique, resolveMelee } from '../engine/combat';
 import { redigerLEntree } from '../hote/journal';
+import { texteRedige } from '../hote/journal.testkit';
 import { declarerLaCharge } from './combatFlow';
 import { lancerLeScenario } from './lancementDeScenario';
 import { combattantEnVue } from './visionDuGroupe';
@@ -58,7 +59,7 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     expect(cache, 'un assaillant hors de vue').toBeDefined();
     const res = frapper(banc, cache, heros, desDUneTouche(cache, heros), cache.weapons[0]);
     const tete = t('touche.tete', { attaquant: INCONNU, cible: nomDe(heros) });
-    expect(redigerLEntree(coupApplique(res))?.startsWith(tete), redigerLEntree(coupApplique(res)) ?? '').toBe(true);
+    expect(texteRedige(coupApplique(res)).startsWith(tete), texteRedige(coupApplique(res))).toBe(true);
     expect(journal(banc).filter((l) => l.startsWith(tete)), journal(banc).join('\n')).toHaveLength(1);
     expect(journal(banc).filter((l) => l.includes(cache.label)), 'son nom n’est nulle part au journal').toEqual([]);
   });
@@ -78,7 +79,7 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     expect(vu, 'un assaillant en vue').toBeDefined();
     const res = frapper(banc, vu, heros, desDUneTouche(vu, heros), vu.weapons[0]);
     const tete = t('touche.tete', { attaquant: nomDe(vu), cible: nomDe(heros) });
-    expect(redigerLEntree(coupApplique(res))?.startsWith(tete), redigerLEntree(coupApplique(res)) ?? '').toBe(true);
+    expect(texteRedige(coupApplique(res)).startsWith(tete), texteRedige(coupApplique(res))).toBe(true);
     expect(journal(banc).filter((l) => l.startsWith(tete)), journal(banc).join('\n')).toHaveLength(1);
   });
 });
