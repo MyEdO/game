@@ -57,7 +57,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { ligneAllureForcee } from '../engine/vehicle';
 import { DEFAULT_VOYAGE_ORDERS } from './voyageCadence';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe, faitDEtat } from '../engine/journal.testkit';
+import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 
 let banc: Banc;
@@ -1078,7 +1078,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     ['h3', 'Elsa', 'recueillir-informations', 'ragot'],
     ['h4', 'Bruno', 'rester-aux-aguets', 'perception'],
   ] as const).map(([id, label, activityId, skill]) => hero({ id, label, travelRole: { activityId }, items: [ration(`${id}-r`)], skills: [{ id: skill, advances: 20 } as any] }));
-  const traceDe = (label: string) => get().journal.map((e) => texteDe(e)).filter((l) => new RegExp(`^${label} — .+ : \\d+/\\d+, `).test(l));
+  const traceDe = (label: string) => get().journal.filter((e) => e.sorte === 'jet' && e.camp.nom === label);
   /** Route à « Attaqués ! » (graine 326, péripétie au d8) dont l'embuscade est configurée. */
   const routeAEmbuscade = () => map({ km: 30, perilDie: 8, ambush: { scene: { id: 'lieu-a-scene' }, encounter: 'enc-test' } });
   /** Draine la cascade de nuit ; s'arrête sur celle du jour suivant si elle s'ouvre. */
@@ -1117,7 +1117,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     expect(get().pendingCascade, 'le Test de la péripétie n’ouvre aucune fenêtre').toBeNull();
     expect(get().lieu).toBe('pb');
-    expect(get().journal.map((e) => texteDe(e))).toContain('Hilda — Survie en extérieur : 29/70, réussi (DR +5).');
+    expect(get().journal).toContainEqual(jetDe({ skill: 'survie-en-exterieur' }, { nom: 'Hilda', roll: 29, cible: 70, dr: 5 }, { reussi: true }));
     expect(get().journal.map((e) => texteDe(e))).toContain('Hilda — Survie en extérieur (+20) : un itinéraire de substitution est trouvé.');
   });
 
@@ -1323,7 +1323,11 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     draineCascade(get, 40, poser(21));
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
-    expect(get().battle!.log.map((e) => texteDe(e.entree))).toContainEqual(expect.stringMatching(/Hilda \(Discrétion\).*Brigand \(Perception — Surprise\) /));
+    expect(get().battle!.log.map((e) => e.entree)).toContainEqual(expect.objectContaining({
+      sorte: 'opposition',
+      attaquant: expect.objectContaining({ nom: 'Hilda', sujet: { libelle: 'Discrétion' } }),
+      defenseur: expect.objectContaining({ nom: 'Brigand', sujet: expect.objectContaining({ teste: { skill: expect.objectContaining({ id: 'perception' }) }, precision: 'Surprise' }) }),
+    }));
   });
 
   it('après la halte, la réussite de l’Étape précédente ne couvre plus le groupe', () => {

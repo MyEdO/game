@@ -64,23 +64,22 @@ import { buyTalent as engineBuyTalent, buySkillAdvance as engineBuySkillAdvance,
 import { skillCharacteristicById } from '../engine/character';
 import { applyTalentAcquisition, maximaDesReserves, reporterLaHausseDesMaxima } from '../engine/talentEffects';
 import {
-  findQualityById,
   findTrappingById,
   idDObjet,
   findTalentById,
   findSpellById,
   refLabel,
   skillInstanceLabel,
-  qualityRefLabel,
   qualities,
   combatStakeRef,
   testSkillLabel,
-  offertASonEdition,
   offertSousSonEffet,
   ACTIVITIES,
 } from '../data';
+import { entreeDe, offertASonEdition, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import { qualityRefLabel } from '../data/schemas/catalogue/libelles';
 import { effectTableDie, findEffectTableById } from '../data/effectTables';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { effectTableDie as deSousCatalogue } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { AVAILABILITIES, ETAPES_D_INVENTION, type Combatant, type Difficulty, type QualityInstance } from '../engine/types';
@@ -98,7 +97,7 @@ import { maxBy } from '../engine/pick';
 import { testValue } from '../engine/skills';
 import { perdreUnStanding, regagnerUnStanding } from '../engine/social';
 import { memeSpecialisation } from '../data/schemas/grammaire/ref';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -535,7 +534,7 @@ const activitySource = (pa: PendingActivity): EffectSource | undefined =>
 /** Libellé d'affichage d'un trapping de catalogue par id (repli sur l'id). */
 const trappingLabelOf = (id: string): string => findTrappingById(id)?.label ?? id;
 /** Libellé d'affichage d'une qualité runtime (id → label, ex. « solide » → « Solide »). */
-const craftQualLabel = (id: string): string => qualityRefLabel({ id });
+const craftQualLabel = (id: string, cat: Catalogue): string => qualityRefLabel({ id }, cat);
 
 /** Engage un Artisanat : Compétence Métier, matériaux payés avant l'Activité ; l'engagement n'en consomme
  *  aucune (verdict `refusDArtisanat`, que juge le choix `pratiquer`). LDB 23 l.76 */
@@ -600,12 +599,13 @@ function construireLInvention(get: Get, set: Set, heroId: string): void {
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
-export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'> & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
+  const cat = catalogueDu(s);
   const place = s.lieu;
   const edition = cleDeProgression(hero);
-  const base = activitiesFor('interlude').filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition) && offertSousSonEffet(d, hero));
+  const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && offertSousSonEffet(d, hero));
   if (s.massBattle?.phase !== 'prep') return base;
-  return [...base, ...battlePrepEntries(s.massBattle).map((e) => e.def)];
+  return [...base, ...battlePrepEntries(s.massBattle, cat).map((e) => e.def)];
 }
 
 /** Round de Focalisation d'un Rituel engagé/à engager (Activité « Accomplir un Rituel »,
@@ -753,7 +753,7 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
   // Les Activités que la période fait valoir aux Revenus : leur réussite est acquise. CRB 046 l.49
   const closeOps = [...(st.closeOps ?? [])];
   for (const id of parEvenement.effets.flatMap((m) => m.activitesComptees ?? [])) {
-    const comptee = garanti(activityById(id), id, 'Activité comptée aux Revenus');
+    const comptee = garanti(activityById(id, get().catalogue), id, 'Activité comptée aux Revenus');
     const issue = jouerLesOpsDIssue(get, set, h, comptee.onSuccess ?? [], comptee, 0);
     lines.push(...issue.lines);
     if (issue.closeOps.length) closeOps.push({ ops: issue.closeOps, ctx: gelerOpsCtx({ idNeuf: get().forgerUnId, rng: battleRng(), label: comptee.label, source: { kind: 'activite', id } }) });
@@ -764,7 +764,7 @@ function gagnerLesRevenus(get: Get, set: Set, h: Combatant, st: InterludeHeroSta
 /** Les Revenus que vaut l'Activité `pa` pour le héros dont la carrière la compte comme telle (`compteCommeRevenus`) :
  *  toute la part sur une réussite de l'Activité, la moitié sur son échec ; rien pour un autre héros. CRB 048 l.131, l.153 */
 function revenusDeLActivite(get: Get, set: Set, pa: PendingActivity, h: Combatant, st: InterludeHeroState, reussie: boolean): ResolverResult {
-  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId);
+  const def = pa.activityId === undefined ? undefined : activityById(pa.activityId, get().catalogue);
   const compte = !!h.career && (def?.compteCommeRevenus ?? []).some((c) => c === h.career);
   return compte ? gagnerLesRevenus(get, set, h, st, reussie ? 100 : 50) : { lines: [] };
 }
@@ -830,11 +830,13 @@ function runActivityResolver(get: Get, set: Set, resolver: ActivityResolver, pa:
       if (!h.craft) return { lines: [] };
       const { total: drDone, done } = garanti(progresDActivite(pa), h.id, 'cible d’Artisanat');
       if (done) {
-        const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = findQualityById(id); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h));
+        const cat = get().catalogue;
+        const it = itemFromTrappingRef({ id: h.craft.trappingId, qualities: [...h.craft.atouts, ...h.craft.defauts].flatMap((id) => { const q = entreeDe('qualities', id, cat); return q ? [{ id: q.id }] : []; }) }, get().forgerUnId, undefined, contexteDeNaissanceDObjet(h));
         if (it) {
           recevoirLObjet(h, it);
         }
-        const atL = h.craft.atouts.map(craftQualLabel), dfL = h.craft.defauts.map(craftQualLabel);
+        const atL = h.craft.atouts.map((id) => craftQualLabel(id, cat));
+        const dfL = h.craft.defauts.map((id) => craftQualLabel(id, cat));
         const doneLabel = trappingLabelOf(h.craft.trappingId);
         h.craft = undefined;
         return {
@@ -1272,7 +1274,7 @@ function appliquerLActivite(get: Get, set: Set): void {
   const itl = get().interlude;
   const st = itl?.perHero[pa.heroId];
   const h = get().party.find((x) => x.id === pa.heroId);
-  const def = activityById(pa.activityId);
+  const def = activityById(pa.activityId, get().catalogue);
   set({ pendingActivity: null });
   if (refuseSi(get, set, (s) => refusDeConfirmerLActivite(s, pa))) return;
   if (!itl || !st || !h || !def) return;
@@ -1455,9 +1457,9 @@ function appliquerLeDeBancaire(get: Get, set: Set, step: CascadeStep): EntreeDuJ
 
 /** Le Test de gain des devoirs du rang de `h` : sa meilleure voie de gain (`voiesDeGain`), à la Difficulté des Revenus de
  *  son édition. CRB 048 l.19, l.143 */
-function etapeDesChargesDuPouvoir(h: Combatant): CascadeStep | undefined {
+function etapeDesChargesDuPouvoir(h: Combatant, cat: Catalogue): CascadeStep | undefined {
   const edition = cleDeProgression(h);
-  const revenus = activitiesFor('interlude').find((d) => d.resolver === 'income' && offertASonEdition(d, edition));
+  const revenus = activitiesFor('interlude', cat).find((d) => d.resolver === 'income' && offertASonEdition(d, edition, cat));
   const test = maxBy(voiesDeGain(h), (v) => testValue(h, v))?.item;
   if (!revenus || !test) return undefined;
   return monoStep({
@@ -1521,7 +1523,7 @@ function terminerLInterludeApresLeRepos(get: Get, set: Set, suite: SuiteDuReposD
   // Burdens of Power : le Test de gain de qui n'a pas pris les Revenus au dernier Niveau de sa carrière. CRB 048 l.19
   const etapes = suite.testsDeGain.flatMap((id) => {
     const h = get().party.find((acteur) => acteur.id === id);
-    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h) : undefined;
+    const etape = h && !h.dead ? etapeDesChargesDuPouvoir(h, get().catalogue) : undefined;
     return etape ? [etape] : [];
   });
   if (etapes.length) startCascade(get, set, { title: msg('if.chargesDuPouvoirTitre'), icon: 'caracteristique/soc', purpose: INTERLUDE_PURPOSE, steps: etapes });
@@ -1554,7 +1556,7 @@ export function creerActionsDInterlude(get: Get, set: Set) {
  *  engage l'ouvrage d'Artisanat qu'il n'a pas en cours, suit l'Entraînement, sinon ouvre l'Activité sur ses cibles.
  *  LDB 23 l.5 */
 function pratiquer(get: Get, set: Set, heroId: string, c: CompositionDActivite): void {
-  const def = garanti(activityById(c.activite), c.activite, 'Activité composée');
+  const def = garanti(activityById(c.activite, get().catalogue), c.activite, 'Activité composée');
   const heros = garanti(get().party.find((h) => h.id === heroId), heroId, 'héros de l’interlude');
   if (def.resolver === 'craftExtended' && !heros.craft) {
     craftStart(get, set, heroId, garanti(c.ouvrage, heroId, 'ouvrage composé'), c.atouts, c.defauts);
@@ -1595,7 +1597,7 @@ export function choixDInterlude(get: Get, set: Set) {
       ouvrage: poser('ouvrage'),
       ajouterLaQualite: (q, pid) => {
         const c = composee(pid);
-        composer(pid, qualitesDArtisanat().atouts.some((a) => a === q) ? { ...c, atouts: [...c.atouts, q] } : { ...c, defauts: [...c.defauts, q] });
+        composer(pid, qualitesDArtisanat(get().catalogue).atouts.some((a) => a === q) ? { ...c, atouts: [...c.atouts, q] } : { ...c, defauts: [...c.defauts, q] });
       },
       retirerLaQualite: (q, pid) => {
         const c = composee(pid);

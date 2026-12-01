@@ -44,7 +44,7 @@ import type { Applique } from '../engine/faits';
 import type { SpellDuration } from '../engine/spellDuration';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, jetDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 
 const CHAMON = 'transmutation-de-chamon';
@@ -144,7 +144,7 @@ describe('Transmutation de Chamon — 3 États PORTÉS par l’effet actif du So
 
     expect(stacks(vue(cible.id), 'sonne')).toBe(1);
     expect(derivedStacks(vue(cible.id), 'sonne')).toBe(1);
-    expect(banc.getState().battle!.log.map((l) => texteDe(l.entree)).join(' | ')).toContain('Résistance');
+    expect(banc.getState().battle!.log.map((l) => l.entree)).toContainEqual(jetDe({ skill: 'resistance' }));
   });
 
   it('les trois tiennent Round après Round, puis partent TOUS le Round où le Sort expire', () => {

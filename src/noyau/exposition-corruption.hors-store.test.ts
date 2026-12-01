@@ -15,12 +15,13 @@ import { createHero } from '../engine/character';
 import { battleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
-import { DIFFICULTY_LABELS, type Combatant, type Weapon } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import { hasCondition } from '../engine/conditions';
 import { applyLeafOps, ctxRepris, porterOpsCtx } from './combatEffects';
 import { applyOps } from '../engine/ops';
 import { corruptionGain } from '../engine/corruption';
-import { texteDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
+
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
 
@@ -90,9 +91,9 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('pistolet-a-malepierre'));
     expect(get().pendingCorruption).toBeNull();
-    const trace = get().journal.map((e) => texteDe(e)).find((l) => l.includes(E.label) && /Résistance/.test(l));
-    expect(trace, get().journal.map((e) => texteDe(e)).join('\n')).toBeTruthy();
-    const echec = /échec/i.test(trace!);
+    const trace = get().journal.find((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
+    expect(trace, JSON.stringify(get().journal)).toBeTruthy();
+    const echec = trace!.sorte === 'jet' && !trace!.reussi;
     expect(combattant(E.id).corruption ?? 0).toBe(echec ? 1 : 0);
   });
 
@@ -144,8 +145,9 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
     banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('canon-ratling'));
     expect(get().pendingCorruption).toBeNull();
-    const trace = get().journal.map((e) => texteDe(e)).find((l) => l.includes(E.label) && /Résistance/.test(l));
-    expect(trace, get().journal.map((e) => texteDe(e)).join('\n')).toContain(DIFFICULTY_LABELS.accessible);
+    expect(get().journal, JSON.stringify(get().journal)).toContainEqual(expect.objectContaining({
+      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: { teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' } }),
+    }));
   });
 
   it('héros touché et blessé par un lance-maleflamme : En flammes, puis Test de Corruption Modérée à la Difficulté du Test', () => {

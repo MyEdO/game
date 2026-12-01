@@ -29,7 +29,7 @@ import type { Combatant } from '../engine/types';
 import { jetsEnVue } from './jetsEnVue';
 
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -276,13 +276,13 @@ describe('#4574 — la rangée d’Exposition prévoit le fait que son gain appl
 
 describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zéro jet silencieux)', () => {
   /** Ligne de trace du socle : « porteur — libellé : dé/cible, issue (DR ±n). » */
-  const TRACE = /^(.+) — (.+) : (\d+)\/(\d+), (réussi|échec) \(DR [+-]\d+\)\.$/;
+
   /** CE QUE LE JOUEUR LIT : la bande de fin de combat se joue COMBAT OUVERT — ses lignes vont donc au
    *  journal de COMBAT (`combatLog.journaliser`), la seule surface ouverte alors ; `state.journal`
    *  reste lu pour le cas où le combat serait déjà refermé. */
   const entrees = () => [...(g().battle?.log ?? []).map((e) => e.entree), ...g().journal];
   const lu = (): string[] => entrees().map((e) => texteDe(e));
-  const traces = () => lu().filter((l) => TRACE.test(l));
+  const traces = () => entrees().flatMap((e) => (e.sorte === 'jet' ? [e] : []));
 
   it('cadence RAPIDE, fin de combat : chaque rangée auto-résolue porte SA ligne de dé au journal', () => {
     const { H, E } = setupCoop({ heros: 2 });
@@ -295,8 +295,8 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
     expect(g().pendingCascade, 'aucune fenêtre : tout est résolu d’office').toBeNull();
     const lignes = traces();
     expect(lignes.length, 'UNE ligne de dé par rangée auto-résolue').toBe(2);
-    expect(lignes.map((l) => l.match(TRACE)![1]).sort()).toEqual(H.map((h) => h.label).sort());
-    for (const l of lignes) expect(l.match(TRACE)![2]).toBe('Résistance');
+    expect(lignes.map((l) => l.camp.nom).sort()).toEqual(H.map((h) => h.label).sort());
+    for (const l of lignes) expect(l).toEqual(jetDe({ skill: 'resistance' }));
   });
 
   /**
@@ -320,17 +320,17 @@ describe('#1281 — une rangée RÉSOLUE D’OFFICE laisse SA ligne de dé (zér
     openCombatEndCascade(g, banc.setState);
 
     const journal = lu();
-    const iDe = journal.findIndex((l) => TRACE.test(l));
+    const iDe = entrees().findIndex((e) => e.sorte === 'jet');
     const iGain = entrees().findIndex((e) => e.sorte === 'fait' && e.fait.genre === 'corruption' && e.fait.valeur > 0);
     expect(iDe, 'la ligne de dé EXISTE (elle disparaissait entièrement avant #1281)').toBeGreaterThanOrEqual(0);
-    const m = journal[iDe].match(TRACE)!;
-    expect(m[1]).toBe(H[0].label);
-    expect(m[2]).toBe('Résistance');
+    const de = entrees()[iDe]!;
+    expect(de).toEqual(jetDe({ skill: 'resistance' }, { nom: H[0].label }));
+    const { camp, reussi } = de as Extract<typeof de, { sorte: 'jet' }>;
     // C'est la CIBLE qui doit être au plancher, pas le dé observé : assérer le dé laisserait le test
     // VERT en mentant si la donnée remontait la cible (l'échec ne viendrait plus alors que du hasard).
-    expect(Number(m[4]), 'cible au plancher : seul un 01 la franchirait — l’échec vient de la DONNÉE').toBeLessThanOrEqual(1);
-    expect(Number(m[3]), 'et le dé tombé n’est pas ce 01').toBeGreaterThan(1);
-    expect(m[5], 'le jet est bien un ÉCHEC').toBe('échec');
+    expect(camp.cible, 'cible au plancher : seul un 01 la franchirait — l’échec vient de la DONNÉE').toBeLessThanOrEqual(1);
+    expect(camp.roll, 'et le dé tombé n’est pas ce 01').toBeGreaterThan(1);
+    expect(reussi, 'le jet est bien un ÉCHEC').toBe(false);
     // Critère #2 du ticket : le DEGRÉ d'exposition est nommé sur l'échec comme il l'est sur la réussite.
     const iDegre = journal.findIndex((l) => l.includes('Corruption (Mineure)'));
     expect(iDegre, 'le Degré affronté est NOMMÉ sur l’échec (il ne l’était que sur la réussite)').toBeGreaterThanOrEqual(0);

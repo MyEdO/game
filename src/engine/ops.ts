@@ -59,6 +59,7 @@ import { caracDuCombattant, evaluer, resolveFormula, slBonus, valeurSansTirage }
 import { choixDuTrait, traitsOctroyes, type ChoixDuTrait } from './traitOctroye';
 import { rollMutation } from '../data/mutations';
 import { attachMutation, easeExposure, corruptionEaseSteps, recoitLaCorruption } from './corruption';
+import { catalogueDu } from './catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import { effectTableDie, findEffectTableById } from '../data/schemas/catalogue/effectTables';
@@ -1497,9 +1498,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'objetPerdu': {
-        const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target) : objetAuHasard(target, ctx.rng);
+        const cat = catalogueDu(ctx);
+        const objet = o.tirage === 'plusPrecieux' ? objetLePlusPrecieux(target, cat) : objetAuHasard(target, ctx.rng, cat);
         if (!objet) break;
-        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) });
+        retirerLesUnites(target, { [objet.uid]: unitesDeLObjet(objet) }, cat);
         lines.push(ligneDeTexte(t('op.objetPerdu', { name: nomDe(target), objet: objet.label })));
         break;
       }

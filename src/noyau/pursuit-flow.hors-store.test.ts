@@ -49,7 +49,7 @@ function doneRound(party: { id: string }[], sl: number): MancheClose {
   const participants: CascadeStep[] = [{
     id: 'pursuit-1', kind: 'mouvementDePoursuite', label: fixtureText('Manche 1 — Athlétisme'), aggregate: 'none',
     participants: party.map((h) => ({
-      id: h.id, label: 'Athlétisme', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
+      id: h.id, label: 'Athlétisme', difficulty: 'intermediaire', teste: { skill: { id: 'athletisme' } }, base: 40, target: 40, interactive: true,
       result: { roll: 40, target: 40, sl, success: sl >= 0 },
     })),
   }];

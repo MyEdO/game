@@ -88,7 +88,7 @@ import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, texteOuNomDe, jetDe } from '../engine/journal.testkit';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
 const mjAuSiege1 = (net: NetState): NetState => poserLeSiegeMJ({ ...net, seatNames: { ...net.seatNames, 1: 'MJ' } }, 1);
@@ -2952,7 +2952,7 @@ describe('Épuisement — les impliqués testent à la fin de la Période de tra
     expect(bandeDuJour({ cadence: 'commande' })).toBeUndefined();
     expect(get().pendingCascade).toBeNull();
     expect(get().pendingRest).toBeTruthy();
-    const resistance = (h: Combatant) => get().journal.filter((l) => texteDe(l).startsWith(`${h.label} — Résistance`)).length;
+    const resistance = (h: Combatant) => get().journal.filter((l) => jetDe({ skill: 'resistance' }, { nom: h.label }).asymmetricMatch(l)).length;
     expect([timonier, mousse, vigie].map(resistance)).toEqual([1, 1, 0]);
   });
 
@@ -2971,7 +2971,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
   /** Bande du mal de mer : une rangée par porteur, chacune avec SON verdict. */
   const bandeMalDeMer = (rows: { id: string; success: boolean }[]): CascadeStep => ({
     id: 'x', kind: 'mer-mal-de-mer', label: fixtureText('x'), groupOwner: true,
-    participants: rows.map((r) => ({ teste: TESTE_DE_TEST, id: r.id, interactive: true, base: 40, target: 40, result: { roll: r.success ? 1 : 99, target: 40, sl: r.success ? 6 : -6, success: r.success } })),
+    participants: rows.map((r) => ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: r.id, interactive: true, base: 40, target: 40, result: { roll: r.success ? 1 : 99, target: 40, sl: r.success ? 6 : -6, success: r.success } })),
   });
 
   it('applier `mer-mal-de-mer` : la rangée en échec contracte (malaise/nausée/persistant), pas sa voisine', () => {
@@ -4303,11 +4303,10 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     const pv = get().travelPlan?.log?.slice(-1)[0]?.entries ?? [];
     expect(pv.some((e) => e.id?.startsWith('mer-salissures')), 'le procès-verbal ne recopie pas le dé').toBe(false);
     const navire = get().travelPlan!.vehicle!.label;
-    const libelle = testSkillLabel({ characteristic: 'endurance' })!;
-    const traces = get().journal.map((e) => texteDe(e)).filter((x) => x.includes(t('sv.foulingTest')) && /\d+\/\d+, /.test(x));
-    expect(traces, 'le dé du navire a UNE surface : sa trace au journal (#1291)').toHaveLength(1);
-    expect(traces[0], 'la trace dit QUI lance (le navire) et QUOI (#1595)').toContain(navire);
-    expect(traces[0]).toContain(libelle);
+    const traces = get().journal.filter((e) => e.sorte === 'jet' && texteOuNomDe(e).includes(t('sv.foulingTest')));
+    expect(traces, 'le dé du navire a UNE surface : son entrée au journal (#1291)').toHaveLength(1);
+    expect(texteOuNomDe(traces[0]!), 'l’entrée dit QUI lance (le navire) et QUOI (#1595)').toContain(navire);
+    expect(traces[0]).toEqual(jetDe({ characteristic: 'endurance' }, { nom: null }));
   });
 });
 

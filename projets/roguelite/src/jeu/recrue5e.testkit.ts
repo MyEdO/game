@@ -6,7 +6,6 @@
 import { expect } from 'vitest';
 import { ameliorer, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
 import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
-import { createHero } from '../../../../src/engine/character';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
 import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
@@ -23,20 +22,26 @@ export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   return { e, h };
 }
 
-/** Un héros 4e de la carrière `carriere` créé par le moteur (`createHero`) à la graine `graine`, son Talent et ses Sorts
- *  mineurs d'identité, sans Augmentation de création, `xp` PX à dépenser. */
-export function heros4e(carriere: string, graine: number, xp: number): Heros {
+function optionsDuHeros4e(carriere: string, graine: number) {
   const p = PROFILS.find((x) => x.id === carriere)!;
-  const c = createHero({
+  return {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: p.identite.talent,
     ...(p.identite.sortsMineurs ? { pettySpells: [...p.identite.sortsMineurs] } : {}),
-  });
+  };
+}
+
+type CreerHeros4e = (options: ReturnType<typeof optionsDuHeros4e>) => Combatant;
+
+/** Un héros 4e de la carrière `carriere` créé par le moteur (`createHero`) à la graine `graine`, son Talent et ses Sorts
+ *  mineurs d'identité, sans Augmentation de création, `xp` PX à dépenser. */
+export function heros4e(carriere: string, graine: number, xp: number, createHero: CreerHeros4e): Heros {
+  const c = createHero(optionsDuHeros4e(carriere, graine));
   return { c: { ...c, xp }, expeditions: 0, victoires: 0 };
 }
 
 /** VDM 05 l.84. */
-export function alchimiste4eAvecMetiers(pointsDesMetiers: number): Heros {
-  const h = heros4e('alchimiste', 3, 10_000);
+export function alchimiste4eAvecMetiers(pointsDesMetiers: number, createHero: CreerHeros4e): Heros {
+  const h = heros4e('alchimiste', 3, 10_000, createHero);
   const c = h.c;
   c.careerLevel = 2;
   c.careerSlotChoices = {};

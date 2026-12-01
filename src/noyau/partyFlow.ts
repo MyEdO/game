@@ -1382,7 +1382,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     fixerLeGroupe: (p) => {
       get().marquerLesIdsPortes(p);
       const s = get();
-      const party = p.map(porteurALEquipementEffectif);
+      const party = p.map((porteur) => porteurALEquipementEffectif(porteur, s.catalogue));
       const groupe = s.campaignSceneId !== null ? premierJeuDuGroupePourLaDestinee(s, party) : { party };
       set({ ...groupe, tailleDuGroupe: Math.max(s.tailleDuGroupe, p.length) });
     },

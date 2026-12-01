@@ -356,7 +356,7 @@ export type TestFixe = keyof typeof TESTS_FIXES;
 export const libelleDeTest = (cle: TestFixe): string => TESTS_FIXES[cle].libelle();
 
 /** Le libellé de ligne d'un Test que nomme une règle (`TestNomme`) : sa Compétence. */
-export const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
+const libelleDuTestNomme = (test: Pick<TestNomme, 'skill'>): string => refLabel('skills', test.skill);
 
 /** Le libellé de ligne du Test d'un `pendingTest` : la Compétence affichée, à défaut le libellé de l'ouvreur. */
 export const libelleDuTestDeScene = (pt: { skill?: string; label: string }): string => pt.skill ?? pt.label;

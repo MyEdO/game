@@ -17,7 +17,6 @@ import { heroFaceAUnEnnemi } from '../combatDeTest.testkit';
 import { imposerLesD100 } from '../battleRng.testkit';
 import { doAttack } from '../combatFlow';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -156,11 +155,14 @@ describe('Assommante — nœud Flow test OPPOSÉ (Force figée vs Résistance, r
     expect(banc.getState().pendingCascade).toBeNull(); // ennemi → jamais d’étape influençable
     const live = banc.getState().battle!.combatants.find((c) => c.id === prey.id)!;
     expect(hasCondition(live, 'sonne')).toBe(true); // l’attaquant l’emporte → Sonné posé inline
-    // La ligne d’opposition (Force vs Résistance) part dans la file différée — DÉRIVÉE au patron unique
-    // (`traceLineOf`, forme OPPOSÉE #1294) : les deux porteurs, les deux dés, les deux DR SIGNÉS, l’issue.
-    const opposee = banc.getState().pendingLogQueue.map((q) => texteDe(q.entree)).find((l) => / vs /.test(l));
-    expect(opposee, `file différée :\n${banc.getState().pendingLogQueue.map((q) => texteDe(q.entree)).join('\n')}`)
-      .toMatch(/^.+ \(Force\) \d+\/\d+ \(DR [+-]\d+\) vs .+ \(Résistance\) \d+\/\d+ \(DR [+-]\d+\) — (résiste|l’emporte)\.$/);
+    // L’entrée d’opposition (Force vs Résistance, #1294) part dans la file différée : les deux porteurs, ce qu’ils
+    // jettent, l’issue.
+    const entrees = banc.getState().pendingLogQueue.map((q) => q.entree);
+    expect(entrees.filter((e) => e.sorte === 'opposition'), JSON.stringify(entrees)).toEqual([expect.objectContaining({
+      attaquant: expect.objectContaining({ nom: wielder.label }),
+      defenseur: expect.objectContaining({ nom: prey.label, sujet: expect.objectContaining({ teste: { skill: { id: 'resistance' } } }) }),
+      vainqueur: 'attaquant',
+    })]);
   });
 
   it('(c) touche AILLEURS qu’à la Tête : aucun Test (la Condition `location:tete` ne passe pas)', () => {

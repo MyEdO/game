@@ -16,6 +16,7 @@ import {
   type Heros,
 } from './index';
 import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite } from '../noyau';
+import { createHero } from '../../../../src/engine/character';
 import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
@@ -40,7 +41,7 @@ function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   const e = nouvellePartie(7);
   poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
-  const h = heros4e('soldat', 3, xp);
+  const h = heros4e('soldat', 3, xp, createHero);
   e.etat.fixerLeGroupe([...e.etat.party, h.c]);
   return { e, h: e.heros(h.c.id)! };
 }
@@ -101,7 +102,7 @@ describe('progression : plan conseillé', () => {
   });
 
   it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 05 l.84', () => {
-    const { c } = alchimiste4eAvecMetiers(9);
+    const { c } = alchimiste4eAvecMetiers(9, createHero);
     const p = progression(c);
     const optionDuMetier = (r: { id: string; spec?: string }) => r.id === 'metier' && (r.spec === 'forgeron' || r.spec === 'orfevre');
     const metiers = (hero: Combatant) => progression(hero).competences

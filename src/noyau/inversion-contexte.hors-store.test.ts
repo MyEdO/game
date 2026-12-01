@@ -39,7 +39,7 @@ const JETON_CONVALESCENCE = { skill: { id: 'calme' }, contexte: 'psych' } as con
 const jetonsDe = (banc: Banc, id: string) => (banc.getState().battle?.combatants ?? banc.getState().party).find((c) => c.id === id)!.activeEffects ?? [];
 
 /** Une rangée de Calme, cible 55, dé 64 posé (échec, DR −1). */
-const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
+const RANGEE: BatchParticipant = { id: 'H', interactive: true, base: 55, target: 55, difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } };
 
 /** Bande ouverte sur `H` : les champs d'étape sont ceux que posent les producteurs (`combatPsychBands`,
  *  `psychologieDeRencontre`, bandes de voyage). */
@@ -134,7 +134,7 @@ describe('Calme d’approche (LDB 21 l.27)', () => {
 describe('Pilote (LDB 10 l.966) : seulement sur un Test pour traverser des eaux dangereuses', () => {
   const PILOTE = () => heros('H', { talents: [{ talentId: 'pilote', times: 1 }] as never });
   const etapeDeVoile = (contexte?: 'perilDesEaux'): CascadeStep => ({
-    id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', teste: { skill: { id: 'voile' } },
+    id: 'st0', kind: cleDeFixture('fleuvePerilNavigation'), actorId: 'H', target: 40, base: 40, rollLabel: 'Voile', difficulty: 'intermediaire', teste: { skill: { id: 'voile' } },
     ...(contexte ? { contexte } : {}), result: { roll: 82, target: 40, sl: -4, success: false },
   });
   it('le mint d’étape mono porte la Compétence de sa ligne et le contexte déclaré', () => {
@@ -203,7 +203,7 @@ describe('coop : l’inversion se joue au siège du porteur', () => {
   it('étape mono de GROUPE : le siège de l’acteur de l’étape inverse, un tiers et l’hôte sont refusés', () => {
     const banc = ouvrirLeBanc();
     coop(banc, jeton(heros('h2'), {}), {
-      pendingCascade: cascadeDeTest([{ id: 'st0', kind: cleDeFixture('testDeclenche'), actorId: 'h2', groupOwner: true, target: 55, base: 55, rollLabel: 'Calme', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } }]),
+      pendingCascade: cascadeDeTest([{ id: 'st0', kind: cleDeFixture('testDeclenche'), actorId: 'h2', groupOwner: true, target: 55, base: 55, rollLabel: 'Calme', difficulty: 'intermediaire', teste: { skill: { id: 'calme' } }, result: { roll: 64, target: 55, sl: -1, success: false } }]),
     });
     expect(intention(banc, 2, 'jetInverser', ['cascade', 'st0'])).toBe('refusee');
     expect(intention(banc, 0, 'jetInverser', ['cascade', 'st0'])).toBe('refusee');

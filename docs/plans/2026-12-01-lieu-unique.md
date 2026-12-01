@@ -6,7 +6,7 @@ Ticket: #5064, #5212
 ensemble, comme ces deux tickets le demandent. Voisins : #4277 (établissements, design jugé, lots A à C fusionnés), #5468 (prix sur
 l'action d'une entité, premier lot de l'offre).
 
-**Statut.** Design v3 mesuré sur `origin/main` à `3257177c50`, le 2026-12-01. Évaluation d'ingénierie, révisable :
+**Statut.** Design v5, mesuré sur `origin/main` à `3257177c50` puis sur la branche à `2f3e6b26ee`, le 2026-12-01. Évaluation d'ingénierie, révisable :
 aucune règle de jeu n'est inventée, les valeurs du hameau sont des valeurs d'adaptation du roguelite (#4947).
 
 **Jugement.** Un juge neuf (fiche `.claude/agents/juge.md`, lecture seule), deux rondes :
@@ -21,7 +21,11 @@ aucune règle de jeu n'est inventée, les valeurs du hameau sont des valeurs d'a
   D12), mesurés à `60287ab170` et intégrés en v4 (marqués **[Dn]**). Le juge confirme la forme (une seule action
   authorée étendue, une seule couture de paiement, le `mentor` hors prix). Seul D2 (le preneur et la cible choisie à
   la prise) change la forme et demande une seconde ronde, limitée à lui.
-- La région (§ 3.8), neuve en v4, et D2 passent ensemble devant un juge neuf.
+- Un juge neuf sur la région (§ 3.8, neuve en v4, première ronde) et sur D2 (seconde ronde) : CORRIGER, deux points
+  bloquants (R2 : le domaine de `choix` ; R5 : la mesure de la récolte de MSRC) et quinze à corriger, tous avec une
+  correction proposée, intégrés en v5 (marqués **[Rn]**). Le juge confirme que le preneur ferme D2, que la région
+  remplace `regions`, les quatre lectures et l'ancre, et que les paliers tiennent avec le § 3.7 et le lot C de #4277.
+  Les deux rondes de l'offre sont faites ; les lots L8 et L9 re-mesurent leur inventaire avant de coder.
 
 ## Qualification
 
@@ -191,13 +195,19 @@ Reputation […] increases its Wealth to 2 ». C'est le seul cas des livres ; la
 de projet la complète par ses données (laurent, 2026-12-01 : « Si tout est data driven, ajouter son propre livre
 qui complète les données pour étendre les conditions devrait fonctionner ? »).
 
-- Une collection de **croissances** déclare chacune un départ (Taille et Richesse) et des paliers
-  `{ taille | richesse: n; prerequis: Condition; source }`. Un `MapPlace` désigne sa croissance par `croissance`.
-- `tailleDuLieu` et `richesseDuLieu` (§ 3.7) lisent le plus haut palier atteint, sans état stocké. Domaine disjoint :
-  un lieu qui a une croissance n'écrit ni Taille ni Richesse.
-- Lustria fournit la croissance `colonie` (L5) ; le livre du roguelite (#5218) fournit celle de Grisefosse, avec ses
-  sortes et ses paliers jusqu'à la ville, sans code. Les Conditions s'étendent de ce que lisent les paliers
-  (`etablissements`, la réputation de Lustria), mesuré au lot.
+- Une collection de **croissances** déclare chacune des paliers `{ taille | richesse: n; prerequis: Condition;
+  source }`. Un `MapPlace` désigne sa croissance par `croissance`.
+- **Le lieu garde ses propres valeurs** (laurent, 2026-12-01 : « Oui les villes doivent pouvoir utiliser leurs
+  propres valeurs comme on peut faire une ville à amélioration ») : la Taille et la Richesse que rendent aujourd'hui
+  `tailleDuLieu` et `richesseDuLieu` (celles du lieu, ou de son port, § 3.7) sont son départ **[R12]**, et un palier atteint ne fait que les relever. Une colonie neuve
+  écrit 1 et 1 (Lustria 86 l.64) ; une ville du livre peut recevoir une croissance sans perdre ses valeurs.
+- `tailleDuLieu` et `richesseDuLieu` (§ 3.7) rendent le plus haut entre la valeur du lieu et les paliers atteints,
+  sans état stocké : une seule lecture, aucune recopie.
+- Lustria fournit la croissance `colonie` (L5) ; le livre du roguelite fournit celle de Grisefosse, avec ses sortes
+  et ses paliers jusqu'à la ville, sans code, **après L5**, qui crée la collection **[R16]**. Pour qu'un livre étende
+  les paliers sans code, la Condition `etablissements` compte toutes les sortes ou une liste de sortes (§ 3.6), dès
+  L4 : « at least 5 Colony Structures » (Lustria 86 l.64) et « three or more of … Ports, Monuments, or Venues
+  (including duplicates) » (86 l.98) **[R13]**. La réduction par un mécène (86 l.38) passe par la Faveur due.
 
 ### 3.4 La faction [B5]
 
@@ -263,7 +273,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | `tenant { ref, tenant }` | qui tient le nœud |
 | `presente { ref, faction }` | `factionsPresentes(ref)` |
 | `niveau { cible, min }` | le niveau d'un établissement ou d'une faction |
-| `etablissements { lieu, sorte, min }` | le nombre d'établissements d'une sorte dans un lieu (Lustria 86 l.30, l.98) |
+| `etablissements { lieu, sortes?, min }` | le nombre d'établissements d'un lieu, de toutes sortes ou des sortes listées (Lustria 86 l.30, l.64, l.98) **[R13]** |
 | `position { compagnie?, ref }` | une compagnie (celle du groupe par défaut) au nœud |
 | `attitude { faction, envers, attitude }` | une relation entre factions ; la Condition `relation` existante reste le camp d'un acteur |
 
@@ -288,56 +298,73 @@ montrant les zones contrôlées par des nobles. Même si on a pas de règle pré
 - Un découpage imbriqué : Provinces Électrices, provinces rattachées, Domaines « divisés en de nombreux fiefs plus
   petits » (EDOC 05 l.23, l.38, l.67), le fief « gouverné par une Maison noble » (EDOC 05 l.73) ; « Le duché
   comporte sept fiefs, eux-mêmes divisés en nombreux petits Domaines » (Ubersreik 06 l.9), chaque fief avec sa
-  maison, sa population et sa garnison (Ubersreik 06 l.125) ; les Domaines du Reikland (LDB 54 l.5).
+  maison (Ubersreik 06 l.11-87), sa population et sa garnison (l.125) **[R17]** ; les Domaines du Reikland (LDB 54 l.5).
 - La météo : la table d'EDOC 08 vaut pour le Reikland ; « plus au nord du Reikland, ajoutez entre +10 et +30 au
-  résultat », plus au sud on retire autant (EDOC 08 l.62-66) ; en mer, une mer plus chaude retire 2 (MDG 13 l.165).
+  résultat », plus au sud on retire autant (EDOC 08 l.62-66) ; en mer, une mer plus chaude retire 2 (MDG 13 l.166) **[R17]**.
 - Les milieux : l'« Emplacement des ingrédients » d'une potion (VDM 12 l.147, six milieux), la récolte en une
-  semaine « dans un lieu adéquat » (VDM 12 l.364, VDM 02 l.800), les herbes avec emplacement et saison
-  (MSRC 04 l.30-51, l.61-70).
+  semaine « dans un lieu adéquat » (VDM 12 l.364, VDM 02 l.800) ; les herbes avec emplacement et saison
+  (MSRC 04 l.30-51), que l'on cherche dans « toutes les zones qui se trouvent à une journée de voyage ou moins de
+  leur position actuelle », « que si elles sont de saison » (MSRC 04 l.61).
 - La Saturation des Vents de Magie, état de la région : « Celle qui a la plus forte saturation détermine le niveau
-  de la région » (VDM 14 l.22), qui monte chaque année et par Tempête de Magie (VDM 14 l.111).
+  de la région » (VDM 14 l.22), qui « augmente d'1 niveau chaque année » (l.19) et par Tempête de Magie (l.111)
+  **[R17]**.
 - Les événements d'interlude « dans la région » : mauvaise récolte, fausse monnaie (LDB 22 l.40, l.62-64), « the
   local area » (CRB 046 l.5).
 - Le domaine noble d'ADE3 : à la 2e Expansion « you take over the whole Estate, as its feudal master » (ADE3 17
-  l.25) ; on ne peut en fonder un là où « land is held securely » (l.49), alors que les marches s'y prêtent (l.53).
+  l.25) ; là où « land is held securely », il faut « the Noble Blood Talent », ou avoir « been granted tenure of an
+  estate » (l.49), alors que les marches s'y prêtent (l.53) **[R11]**.
 - Aucun livre ne fait évoluer une région, et aucun ne chiffre une province ; les chiffres sont à l'échelle de la
   localité (MSRC 13 l.185).
 
 **La forme.** Une région est un nœud de la carte, au-dessus des agglomérations, déclarée dans la `WorldMap` :
 
 `Region = { id: IdDeRegion; label; parent?: IdDeRegion; tenue?: Tenue; milieux?: IdDeMilieu[]; decalageMeteo?: number;
-merChaude?: true; contour?: Point[]; codex?: ref('location') }`
+merChaude?: true; terreTenue?: true; contour?: Point[] }`
 
 - **Imbriquée** par `parent` (province, domaine, fief). Un `MapPlace` appartient à une région par `region`, une
-  `MapRoute` traverse une région par `region`. La région d'un lieu, d'une halte ou du groupe se lit par une seule
-  fonction, `regionDe`, qui remonte les parents.
+  `MapRoute` traverse une région par `region`. Une seule lecture, `regionDe`, rend la région **la plus interne** d'un
+  lieu, d'une halte (la route) ou du groupe ; celle du groupe se lit par sa position (`lieu`, qui persiste à travers
+  les sous-scènes, `src/noyau/etat.ts:869-870`), plus par la scène **[R7]**. Une portée régionale (un modificateur
+  du marché, un événement « dans la région ») touche la région où il est tiré **et ses sous-régions** : la
+  correspondance est « la région ou l'un de ses parents » **[R8]**.
 - **Tenue** : la tenue du § 3.2. Une maison noble est une faction (§ 3.4) d'une sorte `maison-noble`, dont le chef
   est le seigneur. Le suzerain d'un fief est le tenant de sa région parente, **par lecture** : aucune relation de
   vassalité n'est recopiée.
 - **Représentée** : la carte dessine la zone de chaque région (`contour`, tracé par l'auteur dans l'éditeur de la
   carte ; sans contour, la zone de ses lieux) aux couleurs de son tenant. La faction gagne donc ses couleurs
-  d'affichage. C'est la demande de laurent, sans règle attachée.
+  d'affichage, créées en L8 **[R9]**. C'est la demande de laurent, sans règle attachée.
 - **Milieux** : un catalogue de milieux (`milieux.json`), pris aux livres qui les nomment (VDM 12, MSRC 04, Bon
-  marcheur LDB 10 l.111-117). Les ingrédients des potions et les herbes portent leurs milieux en champ, ce qui lève
-  le blocage de `reunir-des-ingredients` (#890). L'offre de récolte a pour accès : un milieu de l'ingrédient est dans
-  la région où se tient le preneur. « Si le MJ pense qu'un tel endroit est suffisamment proche » (VDM 02 l.800) est
-  laissé au MJ : la région comme mesure de « proche » est une règle optionnelle à valeur maison.
+  marcheur LDB 10 l.111-117). Les ingrédients des potions portent leurs milieux et leur Difficulté des ingrédients
+  (VDM 12 l.149) en champs, ce qui lève les deux motifs du blocage de `reunir-des-ingredients` (#890) **[R6]** ; les
+  herbes portent leurs milieux et leurs saisons (MSRC 04 l.30-51). Deux mesures de « proche », chacune à sa couche
+  **[R5]** :
+  - *Réunir des ingrédients* (VDM) : « Si le MJ pense qu'un tel endroit est suffisamment proche » (VDM 02 l.800) est
+    laissé au MJ ; un milieu de la région où se tient le preneur est la règle optionnelle à valeur maison ;
+  - *Récolter* (MSRC) : le livre donne la mesure, les milieux des régions atteignables en une journée de voyage au
+    plus, par les km des routes (LDB 51), et une Condition de saison, que L9 crée (aucune Condition ne lit la saison
+    aujourd'hui).
 - **Météo** : `decalageMeteo` s'ajoute au jet de météo d'étape de la route (`travelFlow.ts:778-823`), borné par le
   validateur à la fourchette du livre (de +10 à +30 au nord, de −30 à −10 au sud, 0 pour un climat tempéré) ; la
-  valeur de chaque région est une valeur d'adaptation de la campagne. `merChaude` remplace le drapeau `warmSea`
-  de `rollSeaWeather` (`src/engine/seaWeather.ts:108`), lu sur la région de la route maritime.
+  valeur de chaque région est une valeur d'adaptation de la campagne. `merChaude`, lu sur la région de la route
+  maritime, alimente l'entrée pure `warmSea` de `rollSeaWeather` (`src/engine/seaWeather.ts:108`), qu'aucun appel ne
+  passe aujourd'hui (`src/noyau/seaVoyageFlow.ts:1387`).
 - **État régional** : les modificateurs du marché « à la région du tirage »
-  (`modificateursDuMarcheDIntermede`, `src/noyau/opsDIntermede.ts:79-102`) se clés par `IdDeRegion`. La Saturation
+  (`modificateursDuMarcheDIntermede`, `src/noyau/opsDIntermede.ts:79-118`) se clés par `IdDeRegion`. La Saturation
   des Vents a sa place ici, sans ticket de ce design (§ 6).
-- **Codex** : `codex` relie la région à son entrée de `locations.json` (sa prose) ; la hiérarchie du jeu est celle de
-  la carte, `locations.json` n'en porte pas une seconde.
+- **Terre tenue** : `terreTenue` marque une région où « land is held securely » (ADE3 17 l.49, le Reikland en
+  exemple l.51) ; c'est une valeur d'adaptation de la campagne. L6 la lit pour fonder un domaine noble (§ 4).
+- **Le Codex** garde sa propre arborescence (`locations.json`, 55 entrées, chacune avec un `parent` : les sections
+  de LDB 54) ; ce n'est pas une imbrication politique, et aucune région ne s'y relie tant qu'aucun cas ne le
+  demande **[R10]**.
 - **Ce que ce nœud remplace** : `campaignDoc.regions` (`src/data/schemas/defs-scenes/projet.ts:50-72`, une clé vers
   un nom et des **scènes**), `regionDeLaScene`, `regionDuLieu`, `regionDeLaHalte`, `regionDuGroupe`
   (`src/noyau/worldMap.ts:301-319`) et `MapRoute.ancreRegionaleDesHaltes` (`worldmap.ts:232`, une scène ancre par
   route). Deux campagnes déclarent des régions : l'arène (`terres-de-l-arene`) et *Loup et saumure* (`nordland`,
-  `kislev`), migrées dans le lot.
+  `kislev`), migrées dans le lot. 14 scènes y sont rattachées sans être la scène d'un lieu (`arene-zone1` à
+  `arene-zone13`, `ls-epilogue-salzenmund`) : elles se lisent par la position du groupe, et la migration de l'arène
+  pose un lieu au départ (aujourd'hui `lieu = null` sur `arene-zone1`, `src/noyau/entreeEnScene.ts:106`) **[R7]**.
 - **Ce qu'elle ne porte pas** : population et garnison des fiefs (Ubersreik 06 l.125) n'ont aucun lecteur ; elles
-  restent dans la prose du Codex jusqu'à un cas qui les lise.
+  restent dans la prose jusqu'à un cas qui les lise.
 
 ## 4. Ce que chaque cas devient
 
@@ -349,11 +376,11 @@ merChaude?: true; contour?: Point[]; codex?: ref('location') }`
 | Maison ou bâtiment d'une scène (#5212) | établissement | `PlaceService` qui mène à sa scène ; tenu par un PNJ, une faction ou un héros |
 | Bâtiment possédé par un héros (variante `immeuble`) | établissement | établissement tenu par le héros |
 | Quartier contesté de Malepierre (#5215) | agglomération de la carte de la cité | `MapPlace` tenu par une faction, compagnies posées, rencontre au même lieu |
-| Colonie (Lustria 86-88) | agglomération + établissements | `MapPlace` tenu (Ruler) ; structures = établissements des sortes de Lustria ; coût en bois, porté comme fret au lieu (un point de Timber pour une unité de fret : valeur d'adaptation, dite au lot **[C5]**) ; prérequis par `etablissements` ; Size et Wealth par la croissance `colonie` (86 l.64, § 3.3) ; *Vacated* par `suspendu` |
-| Colonie hors du Nouveau Monde | agglomération | « Unless the GM rules otherwise, Characters are only eligible to use the options in this chapter if they are spending their downtime in a New World colony » (Lustria 86 l.5) : la règle optionnelle « Règles de colonie hors du Nouveau Monde », désactivée par défaut ; activée, toute agglomération peut prendre la croissance `colonie` et les structures de Lustria. laurent, 2026-12-01 : « Après les colonies c est une ville en devenir. Lustrie montre un système et l adapte à son environnement mais ça peut s appliquer presque partout » |
+| Colonie (Lustria 86-88) | agglomération + établissements | `MapPlace` tenu (Ruler) ; structures = établissements des sortes de Lustria ; coût en bois, porté comme fret au lieu (un point de Timber pour une unité de fret : valeur d'adaptation, dite au lot **[C5]**) ; prérequis par `etablissements` ; Size et Wealth à 1 sur le lieu, relevés par la croissance `colonie` (86 l.64, § 3.3) ; *Vacated* par `suspendu` |
+| Colonie hors du Nouveau Monde | agglomération | « Unless the GM rules otherwise, Characters are only eligible to use the options in this chapter if they are spending their downtime in a New World colony » (Lustria 86 l.5) : la règle optionnelle « Règles de colonie hors du Nouveau Monde », désactivée par défaut. Une Condition `colonie` lit si le lieu a la croissance `colonie` ; règle active, elle est vraie pour toute agglomération, et un lieu sans croissance propre se lit avec celle de la colonie. Elle garde toute la portée de l.5 : structures, événements (87) et Activités (88) de Lustria **[R14]**. laurent, 2026-12-01 : « Après les colonies c est une ville en devenir. Lustrie montre un système et l adapte à son environnement mais ça peut s appliquer presque partout » |
 | Fief, domaine, province (EDOC 05, Ubersreik 06) | région | région imbriquée, tenue par une maison noble (faction), dessinée sur la carte à ses couleurs |
-| Domaine noble d'ADE3 (ADE3 17) | faction + région | la faction `Noble Estate` d'un héros tient, à sa 2e Expansion, la région de son domaine (l.25) ; fonder exige une région où la terre n'est pas « held securely » (l.49-53), une donnée de la région, valeur d'adaptation, lue au lot L6 |
-| Récolte de l'herboriste (VDM 12, MSRC 04) | région | l'offre de récolte, accès par les milieux de la région (§ 3.8) |
+| Domaine noble d'ADE3 (ADE3 17) | faction + région | la faction `Noble Estate` d'un héros tient, à sa 2e Expansion, la région de son domaine (l.25), désignée à la fondation ; dans une région `terreTenue` (l.49), fonder exige le Talent Sang noble, ou une tenure accordée, c'est-à-dire la région déjà tenue par le héros par un `changerDeTenant` de la campagne ; ailleurs (les marches, l.53), rien de plus **[R11]** ; au lot L6 |
+| Récolte de l'herboriste (VDM 12, MSRC 04) | région | deux offres : *Réunir des ingrédients* (VDM, milieu de la région, règle optionnelle) et *Récolter* (MSRC, milieux à une journée de voyage, herbe de saison) (§ 3.8) **[R5]** |
 | Entreprise bâtie (ADE3 : Tavern, Market Parlour…) | établissement | sorte ADE3 à 4 niveaux, tenue par un héros ou une compagnie d'associés ; Expansion = offre d'interlude qui développe ; dette et créancier au lot ADE3 |
 | Entreprise territoriale (ADE3 : Criminal Gang, Courier Service, Noble Estate) | faction | faction d'une sorte d'organisation ADE3, dont le chef est le héros ; son territoire est l'ensemble des nœuds qu'elle tient |
 | Gang (DSLF) | faction | faction d'une sorte d'organisation DSLF, chef le Boss, présente dans sa ville ; entretien au lot DSLF |
@@ -392,8 +419,8 @@ Chaque lot migre ses consommateurs et donne un écrivain à chaque champ neuf (�
 | L3 Compagnies posées | #5212 | § 3.5 avec l'amendement A1 ; `EtatDeJeu.lieu`, `SceneDuLieu` et `'avec-le-groupe'` disparaissent ; `PlaceService.scene` ; rencontre entre compagnies au même lieu ; sauver et recharger | L2 |
 | L4 Niveau | #5064 | § 3.3 ; `developper`, `batir`, `niveau`, `etablissements`, `niveauDe` ; le hameau du roguelite migré | L3, O2, #5218 |
 | L5 Colonie | #5064 | sortes de Lustria, Activités *Deforestation* et *Construction*, les croissances et la croissance `colonie`, la règle optionnelle « Règles de colonie hors du Nouveau Monde », `suspendu`, table d'événements | L4, O3 |
-| L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` ; `campaignDoc.regions`, les quatre lectures de région et `ancreRegionaleDesHaltes` disparaissent, l'arène et *Loup et saumure* migrées ; tenue de la région ; zone dessinée sur la carte Godot aux couleurs du tenant ; `decalageMeteo` et `merChaude` ; éditeur de la carte | L2 |
-| L9 Milieux | #5064 | catalogue des milieux ; milieux des ingrédients et des herbes (#890) ; `Region.milieux` ; offres de récolte (VDM 12 l.364, MSRC 04 l.61-70) et la règle optionnelle de proximité | L8, O3 |
+| L8 Région | #5064 | § 3.8 : `Region` dans la `WorldMap`, `MapPlace.region`, `MapRoute.region`, `regionDe` (la plus interne, par la position du groupe) et la correspondance par parents ; tenue de la région, couleurs d'affichage de la faction, zone dessinée sur la carte Godot ; `decalageMeteo` (`travelFlow.ts:778-823`), `merChaude` (`seaVoyageFlow.ts:1387`), `terreTenue` ; éditeur de la carte. Disparaissent, avec leurs écrivains et lecteurs **[R9]** : `campaignDoc.regions` (`projet.ts:50-80`, `src/noyau/lancementDeScenario.ts:34`, `:66`, `:85`, `:88-89`, `src/noyau/etat.ts:306`, `:320`, `src/noyau/persistance/save.ts:253`, `src/noyau/sceneEditLecture.ts:601-611`, `src/noyau/sceneEdit.ts:1945`), les quatre lectures de `worldMap.ts:301-326` et leurs appelants (`opsDIntermede.ts:82`, `:100`, `:105`, `restFlow.ts:821`, `negoceDeCargaison.ts:35`), `ancreRegionaleDesHaltes` ; l'arène (`generate.mjs` l.80, l.132, lieu au départ) et *Loup et saumure* (l.755) migrées. Sondes : `git grep -nE "ancreRegionaleDesHaltes\|RegionsDeProjet\|regionsDuPaquetSchema\|regionDuLieu\|regionDeLaHalte\|regionDuGroupe"` vide ; pour les 17 scènes rattachées aujourd'hui, la région d'avant égale celle d'après **[R7]** | L2 |
+| L9 Milieux | #5064 | catalogue des milieux ; milieux et Difficulté des ingrédients des potions (#890), milieux et saisons des herbes ; `Region.milieux` ; la Condition de saison ; *Réunir des ingrédients* (VDM 02 l.800, VDM 12 l.364) avec la règle optionnelle de proximité, et *Récolter* (MSRC 04 l.61-70) à une journée de voyage **[R5, R6]** | L8, O3 |
 | L6 Entreprise | #5064 | sortes d'ADE3 (établissement et organisation), `fonder`, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
 | L7 Gang | #5064 | sorte d'organisation DSLF, `fonder` (s'il n'est pas né en L6), entretien, Activités du gang, Gang War | L4, O3 |
 
@@ -417,11 +444,12 @@ lots qui fusionne. La tenue des quartiers entre avec #4277 D2.
   (§ 3.3) : laurent l'a mis de côté (« sans parler de comment on passe de misérable à prospère ni de hameau à ville », 2026-12-01). laurent la
   range en règle optionnelle (« C est laissé libre au MJ, donc pas vraiment maison », 2026-12-01) ; le relevé ne
   trouve aucune phrase qui la laisse au MJ, et seul Lustria 86 l.64 en donne une. Le ticket qui la portera tranchera
-  la couche, et créera l'Effet qui change la Taille ou la Richesse.
+  la couche, et y ajoutera une croissance en donnée (§ 3.3) **[R15]**.
 - L'instanciation d'une mention de carrière `immeuble` en établissement tenu : un ticket à ouvrir **[N10]**.
 - Le tour de campagne (#5221), l'IA des compagnies (#5214), le contenu de Malepierre (#5215).
-- La **Saturation des Vents de Magie** (VDM 14 l.15-22, l.111) : un état de la région, sans écrivain ni lecteur
-  aujourd'hui (`src/data/schemas/defs/arcane-phenomena.ts:130-189`) ; un ticket à ouvrir, qui la posera sur la région.
+- La **Saturation des Vents de Magie** (VDM 14 l.19-22, l.111) : le moteur la lit déjà (`src/engine/magicEnvironment.ts:95`,
+  `src/engine/magic.ts:672`), mais le noyau ne la fournit pas **[R17]** ; un ticket à ouvrir, qui la posera sur la
+  région.
 - Les deux vocabulaires de météo, `Scene.weather` (`src/data/schemas/defs-scenes/scene.ts:429-440`) et le `Weather`
   du jour de voyage (`src/data/weather.json`), que `combatFlow.ts:1109-1130` départage : un ticket à ouvrir. La
   région n'en change que le jet.
@@ -493,13 +521,20 @@ aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueill
 - **Le preneur [D2].** Une offre se prend par un héros, le **preneur** : les 56 Activités se jouent chacune par un
   héros, dont le budget d'Activités est le sien (LDB 23 l.5). Aujourd'hui, `cibleDeFeuilleSchema`
   (`src/data/schemas/grammaire/mecanique.ts:1469`) n'a pas de cible pour lui, et `jouerAction(entityId, actionId)`
-  (`src/noyau/actionsDuNoyau.ts:284`) ne reçoit pas de héros. Prendre une offre reçoit donc le preneur ; la cible de
-  feuille `preneur` le désigne dans le Flow, les Conditions et les formules. `testeur` reste le héros qui a jeté le
-  Test, qui n'est pas toujours le preneur (Test de groupe).
-- **`choix?` : la cible choisie à la prise [D2].** Une Compétence ou un Talent, choisi par le joueur au moment de
-  prendre l'offre, parmi ceux qu'une Condition admet. Deux cas réels : le tuteur d'*Apprentissage* (le Talent ; son
-  prix est « 2D10 pistoles d'argent par 100PX que coûte l'achat du Talent », LDB 23 l.72) et l'*Entraînement* (la
-  Compétence, dont le prix dépend de son caractère Avancé, `entrainementTutorCost`, `src/engine/activities.ts:667`).
+  (`src/noyau/actionsDuNoyau.ts:284`) ne reçoit pas de héros. Prendre une offre reçoit donc le preneur, facultatif,
+  en dernier argument (`.claude/rules/verbes-du-noyau.md`) ; absent, c'est le meneur (`meneurDuMonde`,
+  `src/noyau/monde/combatants.ts:241`). À l'interlude, c'est le héros de la fenêtre de choix
+  (`fenetreChoisir('interlude', …)`, `src/noyau/interludeFlow.ts:145`), dont `choix` est un axe. Le preneur est une
+  variante de `cibleDeFeuilleSchema` (le `on` des feuilles d'op) **et** de `partySelectorSchema`
+  (`src/data/schemas/grammaire/mecanique.ts:1493`, que lisent les Conditions `skill`, `talent`, `career`, `status`…),
+  résolue à la prise comme `testeur` l'est déjà (`src/engine/flowCore.ts:784-792`) **[R1, R4]**. `testeur` reste le
+  héros qui a jeté le Test, qui n'est pas toujours le preneur (Test de groupe).
+- **`choix?` : la cible choisie à la prise [D2, R2].** Une entrée désignée, Caractéristique, Compétence, Talent ou
+  objet du catalogue, choisie par le joueur au moment de prendre l'offre, parmi celles qu'une Condition admet. Trois
+  cas réels : le tuteur d'*Apprentissage* (le Talent ; son prix est « 2D10 pistoles d'argent par 100PX que coûte
+  l'achat du Talent », LDB 23 l.72), l'*Entraînement* (« dans une Compétence ou une Caractéristique », LDB 23 l.134 ;
+  `entrainementTutorCost`, `src/engine/activities.ts:667`, et la variante `caracteristique`, `:686-689`) et
+  *Réunir des ingrédients* (la potion, dont la Difficulté des ingrédients fixe le Test, VDM 12 l.149).
   Les formules de `prix` et de `temps`, `when` et le Flow lisent ce choix. Le prix du tuteur reste ainsi **fixé avant
   le flow** : le choix précède le paiement.
 - `temps` : `{ minutes }` (exploration, l'actuel `minutes`) ou `{ activites }` (interlude, LDB 23 l.5, l'actuel
@@ -513,7 +548,10 @@ aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueill
 - `prix?` : **un prix fixé avant le flow [N3]**. Un montant d'argent en formule (celle de l'op `money` ; elle peut
   tirer un dé, comme le tuteur), des objets s'il y en a, et son payeur (le preneur par défaut, un héros désigné, le
   groupe, ou la portée `compagnie`). Le noyau le juge par le refus de l'offre, l'encaisse, puis joue le flow : une
-  offre à prix fixe ne recopie pas son paiement dans son flow. C'est le cas du tuteur, de la réputation, de
+  offre à prix fixe ne recopie pas son paiement dans son flow. Un prix tiré au dé se juge dans cet ordre **[R3]** :
+  le refus pur de l'offre ; le dé du prix, jeté par la porte des jets (`openRoll`, dé de monde ; le `battleRng()`
+  d'aujourd'hui, `src/noyau/interludeFlow.ts:1124-1128`, `:1176-1178`, est une dette que le lot solde) ; le verdict
+  de `bourseFlow` sur le montant tiré ; un refus à ce point ne consomme pas l'Activité. C'est le cas du tuteur, de la réputation, de
   *Build Gang*, de *Construction*, des miracles du roguelite et de l'offre qui développe. Comme le temps, le prix
   passe par les lectures de la période qui le modulent (`pctDuTuteur` de l'op `modificateurDActivite`, l'op
   `rabaisDIntermede`) **[D6]**.
@@ -613,7 +651,7 @@ la colle au ticket avant de migrer.
 | Lot | Contenu | Bloqué par |
 |---|---|---|
 | O0 Jugement | ronde 1 faite (D1 à D12, intégrés) ; ronde 2 sur D2 seul, avec la région | — |
-| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow ; `mouvementDeBourse` disparaît | (fil des soins) |
+| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow, par le meneur faute de preneur (né en O2) **[R4]** ; `mouvementDeBourse` disparaît | (fil des soins) |
 | O2 L'offre au lieu | le preneur et `choix` ; `when`/`refus` et `temps` sur l'offre ; l'ancien `offres` devient `couchages` **[D3]** ; `offres` sur les nœuds de lieu et les sortes ; `gestesOfferts` lit les offres ; boutique, repos, rumeurs, port, marché et chantier passent en offres **[D9]** ; `merchantArchetype` et `merchant` ne font plus qu'un chemin ; les appels en ligne de `canAfford` passent au refus de `bourseFlow` **[D8]** ; `paiementEnTrophees` disparaît | O0, O1, L2 |
 | O3 L'interlude | `temps: { activites }` par `coutDeLActivite` ; le catalogue d'interlude lit les offres ; la Condition de Maladresse **[D1]** ; la Difficulté selon la classe de carrière **[D6]** ; les destinations des champs du § 7.5 **[D4]** ; les 23 Activités d'interlude sans resolver ni resolver de bande migrent (`penitence` part avec la colère des dieux) ; l'offre d'auberge joue `recueillir-informations` **[D11]** ; `where` disparaît | O2 |
 | O4 à On, par famille de resolvers | chaque famille devient un ou des Effets, ses Activités migrent ; découpage en lots de fichiers disjoints au démarrage d'O4 | O3 |

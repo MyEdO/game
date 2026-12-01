@@ -123,6 +123,7 @@ export function facteurDuPrixDesAliments(s: Jeu, position?: { region: string | u
  *  leur objet le plus précieux est pris aussi. LDB 22 l.107 */
 function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined): string[] {
   const bank = get().bank ?? [];
+  const catalogue = get().catalogue;
   const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
   const lignes: string[] = [];
   for (const id of heroIds) {
@@ -130,11 +131,11 @@ function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objet
     if (planques.length) lignes.push(t('if.stashRaided', { name: nom(id) }));
     const butin = planques.reduce((n, b) => n + b.brass, 0);
     const h = get().party.find((x) => x.id === id);
-    const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h) : undefined;
+    const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h, catalogue) : undefined;
     if (h && objet) {
       set(ecrireActeur(get(), id, (c) => {
         const vole = structuredClone(c);
-        retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) });
+        retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) }, catalogue);
         return vole;
       }));
       lignes.push(t('if.objetVole', { name: nom(id), objet: objet.label }));

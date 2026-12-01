@@ -32,7 +32,7 @@ describe('#253.1 — dessoûlage : le 2ᵉ Test (gueule de bois) est une étape 
     banc.setState({ party: [hero], gameTime: 8 * 60 });
     // BANDE de Dessoûlage (#1117 L3) : la conséquence se joue PAR RANGÉE.
     const step: CascadeStep = { id: 'bande-dessoulage', kind: 'dessoulage', label: fixtureText('Dessoûlage'), aggregate: 'none',
-      participants: [{ teste: TESTE_DE_TEST, id: hero.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 45, target: 40, sl: 1, success: true } }] };
+      participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: hero.id, interactive: true, label: 'Résistance', base: 40, target: 40, result: { roll: 45, target: 40, sl: 1, success: true } }] };
 
     const out = applierDe('dessoulage')!(get, set, step, hero, { steps: [step], index: 0 });
 

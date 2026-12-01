@@ -382,7 +382,7 @@ describe('#1262 — les portes d’APPEND', () => {
   /** La possession de BANDE est ce que la voie d'APPEND doit encore refuser : la garde jumelle du CHOIX
    *  DE GROUPE est morte au profit du type (`ChoiceSpec.groupOwner?: never`, #1262 V4 M2). */
   it('la GARDE de possession mord sur la voie d’APPEND, comme à l’ouverture (#1262 B8)', () => {
-    const rangee = (id: string) => ({ teste: TESTE_DE_TEST, id, interactive: true, label: fixtureText('Résistance'), base: 40, target: 40, result: null });
+    const rangee = (id: string) => ({ difficulty: 'intermediaire' as const, teste: TESTE_DE_TEST, id, interactive: true, label: fixtureText('Résistance'), base: 40, target: 40, result: null });
     const sansPossession: CascadeStep = { id: 'e', kind: cleDeFixture('sonde-bande'), label: fixtureText('Bande'), aggregate: 'none', participants: [rangee('H1'), rangee('H2')] };
     expect(() => pushStep(banc.setState, sansPossession, 'combat')).toThrow(/possession/);
     expect(banc.getState().pendingCascade, 'aucune bande sans possession n’a été appendue').toBeNull();

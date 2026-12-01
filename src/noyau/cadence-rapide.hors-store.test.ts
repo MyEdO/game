@@ -34,7 +34,7 @@ describe('Cadence Rapide — auto-résolution des cascades par le driver', () =>
     return h;
   }
   const step = (id: string, actorId: string): CascadeStep =>
-    ({ teste: TESTE_DE_TEST, id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', target: 55, result: null});
+    ({ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id, kind: cleDeFixture('tally'), actorId, label: fixtureText(id), rollLabel: 'Résistance', target: 55, result: null});
 
   it('manuel (défaut) : le driver ne touche PAS la cascade', () => {
     const h = hero();

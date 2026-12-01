@@ -51,7 +51,6 @@ import { SEQUENCE_BORNE, type SequenceRound, type SequenceState, type SequenceVe
 import type { RNG } from '../engine/dice';
 import type { BatchParticipant, CascadeStep } from './pendings';
 import type { Jeu } from './etat';
-import { traceLineOf } from '../engine/traceLine';
 import { t } from '../i18n';
 import { dataLabel } from '../data';
 import { stepDetail, stepManche, stepPrecision, idDansLaSequence } from './rollSeam';
@@ -145,9 +144,6 @@ const PURSUIT_DIFFICULTY: Difficulty = 'intermediaire';
 
 /** DR SIGNÉ — la forme sous laquelle la poursuite chiffre un Degré de Réussite (rangée, issue de jet). */
 const drSigne = (sl: number): string => `${sl >= 0 ? '+' : ''}${sl}`;
-
-/** L'issue en clair d'un jet d'adversaire : son DR (`TraceRow.issue`). */
-const drDit = (sl: number): PlayerText => t('pursuit.dr', { dr: drSigne(sl) });
 
 /** La DISTANCE en cours, telle que les TITRES DE MANCHE la précisent (`SequenceRound.title`). */
 const distanceDite = (p: PursuitPayload): PlayerText => t('pursuit.titreDistance', { distance: p.distance, evasion: p.escapeAt });
@@ -352,7 +348,6 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
   const partyRolls = done.participants
     .filter((s) => s.kind === PURSUIT_MOVE_KIND)
     .flatMap((s) => (s.participants ?? []).map((r) => ({ actorId: r.id, sl: r.result?.sl ?? 0 })));
-  const skillLabel = byId('skill', p.skill)?.label ?? p.skill;
   const heros = runners(get(), p.retires).map((h) => ({ id: h.id, label: nomDe(h), m: pursuedMovement(h, p.partyRole) }));
   // Plus lent de la course = min des Mouvements de TOUS les participants (héros + adversaires).
   const slowest = Math.min(...heros.map((h) => h.m), ...p.foes.map((f) => f.movement));
@@ -362,10 +357,10 @@ function campsOf(get: Get, p: PursuitPayload, done: MancheClose, rng: RNG, log: 
   }));
   const foes: PursuitRunner[] = p.foes.map((f) => {
     // Adversaires (pas des PJ) : aucune rangée nulle part pour leur jet — le journal est la SEULE
-    // surface, et sa ligne se DÉRIVE (`traceLineOf`) comme toute ligne de dé. Le libellé NOMME la
-    // Compétence de la manche — la MÊME que celle des rangées des coureurs. L'issue de CE jet est son DR.
-    const t = rollTest({ porteur: f.id ?? null, teste: { skill: { id: p.skill } } }, f.skill, PURSUIT_DIFFICULTY, rng);
-    log.push(ligneDeTexte(traceLineOf({ who: f.label, label: skillLabel, roll: t.roll, target: t.target, success: t.success, issue: drDit(t.sl) })));
+    // surface. Le jet teste la Compétence de la manche — la MÊME que celle des rangées des coureurs.
+    const teste = { skill: { id: p.skill } };
+    const t = rollTest({ porteur: f.id ?? null, teste }, f.skill, PURSUIT_DIFFICULTY, rng);
+    log.push({ sorte: 'jet', camp: { nom: f.label, sujet: { teste, difficulte: PURSUIT_DIFFICULTY }, roll: t.roll, cible: t.target, dr: t.sl }, reussi: t.success });
     return { id: f.id ?? f.label, label: f.label, movement: f.movement, total: t.sl + pursuitMoveBonus(f.movement, slowest) };
   });
   return p.partyRole === 'fleeing' ? { fleeing: party, pursuers: foes } : { fleeing: foes, pursuers: party };

@@ -29,6 +29,7 @@ import type { DocumentDAuteur } from './campagne';
 import { nomDuSiege, worldSeat } from './sieges';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
@@ -76,8 +77,16 @@ export function ouvrirLeBanc(entrees: EntreesDuBanc = {}): Banc {
   return pose.banc;
 }
 
-/** Les textes que la partie de `banc` écrit à son puits (`ecrireAuJournal`) à partir de l'appel, dans l'ordre : le journal
- *  du store est plafonné, la capture ne l'est pas. Le puits réel écrit toujours. */
+/** Les entrées que la partie de `banc` écrit à son puits (`ecrireAuJournal`) à partir de l'appel, dans l'ordre : le
+ *  journal du store est plafonné, la capture ne l'est pas. Le puits réel écrit toujours. */
+export function capterLesEntrees(banc: Pick<Banc, 'getState' | 'setState'>): EntreeDuJournal[] {
+  const entrees: EntreeDuJournal[] = [];
+  const puits = banc.getState().ecrireAuJournal;
+  banc.setState({ ecrireAuJournal: (msg) => { entrees.push(...[msg].flat()); puits(msg); } });
+  return entrees;
+}
+
+/** Les textes que la partie de `banc` écrit à son puits, comme `capterLesEntrees`. */
 export function capterLeJournal(banc: Pick<Banc, 'getState' | 'setState'>): string[] {
   const textes: string[] = [];
   const puits = banc.getState().ecrireAuJournal;

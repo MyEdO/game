@@ -8,6 +8,8 @@
  * compose (`Projection.interlude`).
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Combatant } from '../engine/types';
 import { bankPayout, orderCatalog, type GenreDeDepot } from '../engine/activities';
@@ -70,7 +72,7 @@ export interface InterludeEnVue {
   achats: (GesteDInterlude & { id: string })[] | null; heros: HerosDInterlude[]; depots: DepotEnVue[];
 }
 
-type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'lieu' | 'massBattle' | 'favors'>;
+type Etat = Pick<Jeu, 'interlude' | 'party' | 'bank' | 'lieu' | 'massBattle' | 'favors'> & Partial<CatalogueDeLaPartie>;
 
 /** Le choix `axe` de l'Activité que compose `h`, parmi ce que l'interlude lui ouvre (`OUVERTS_DU_CHOIX`). */
 function choix(s: Jeu, h: Combatant, axe: AxeDe<'interlude'>): ChoixDInterlude {
@@ -112,7 +114,7 @@ function activitesDuHeros(s: Etat, h: Combatant): ActiviteEnVue[] {
       libelle: f.owedTo, cout: null, geste: { verbe: 'solderLaFaveur', args: [h.id, f.id] }, refus: refusDAcquitterUneFaveur(s, h.id, f.id),
     })))] : []),
     ...interludeCatalog(s, h).filter((d) => d.contexts.includes('bataille')).map((def): ActiviteEnVue => {
-      const refus = ferme ?? refusDePrepaDeBataille(garanti(s.massBattle, def.id, 'bataille à préparer'), h, def);
+      const refus = ferme ?? refusDePrepaDeBataille(garanti(s.massBattle, def.id, 'bataille à préparer'), h, def, catalogueDu(s));
       return { id: def.id, libelle: def.label, refus, cible: false, gestes: [{ libelle: def.label, cout: null, geste: { verbe: 'menerLActionDeBataille', args: [h.id, def.id] }, refus }] };
     }),
   ];
@@ -133,17 +135,27 @@ function depotDuHeros(s: Etat, h: Combatant): DepotAFaire {
   };
 }
 
-/** Le dépôt `d` en vue : son héros nommé (`nomEnVue`), son montant, ce que rend un investissement. LDB 23 l.157-159 */
+type PresentationDuDepot = Pick<DepotEnVue, 'heros' | 'genre' | 'montant' | 'investissement'>;
+
+/** LDB 23 l.164-176 */
+export function presentationDuDepot(d: BankDeposit, nom: PlayerText | null): PresentationDuDepot {
+  return {
+    heros: { id: d.heroId, nom: garanti(nom, d.heroId, 'héros du dépôt') },
+    genre: d.kind, montant: fromBrass(d.brass),
+    investissement: d.kind === 'investir' ? { indice: d.rate, rendu: fromBrass(bankPayout('investir', d.brass, d.rate)) } : null,
+  };
+}
+
+/** LDB 23 l.164-176 */
 export function depotEnVue(s: Jeu, d: BankDeposit): DepotEnVue {
   return {
-    uid: d.uid, heros: { id: d.heroId, nom: garanti(nomEnVue(s, d.heroId), d.heroId, 'héros du dépôt') }, genre: d.kind, montant: fromBrass(d.brass),
-    investissement: d.kind === 'investir' ? { indice: d.rate, rendu: fromBrass(bankPayout('investir', d.brass, d.rate)) } : null,
+    uid: d.uid, ...presentationDuDepot(d, nomEnVue(s, d.heroId)),
     geste: { verbe: 'retirerDeLaBanque', args: [d.uid] }, refus: refusDeRetrait(s, d.uid),
   };
 }
 
-/** Le libellé d'un dépôt : son héros, son genre et son montant, et ce que rend un investissement. */
-export function libelleDuDepot(d: DepotEnVue): string {
+/** LDB 23 l.164-176 */
+export function libelleDuDepot(d: PresentationDuDepot): string {
   const heros = d.heros.nom;
   const montant = formatMoney(d.montant);
   return d.investissement

@@ -79,7 +79,6 @@ import { cleDeBillet, colonneDeDisponibiliteDuMarchand, lieuDeLaScene, lieuDuGro
 import { echoppesDuLieu, refuserLeServiceFerme } from './lieuFlow';
 import { facteurDuPrixDesAliments, modificateursDuMarche, refusDuPrixDesAliments } from './opsDIntermede';
 import { ajouterLaPossession } from './possessionsFlow';
-import { traceLineOf } from '../engine/traceLine';
 import { refuserGeste } from './refusVisible';
 import { fenetreDuJeu } from './combatAuto';
 
@@ -95,7 +94,7 @@ import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { refusDInventaire, refuseSi } from './verrousDeFiche';
 import { porteurDeLObjet, refusDuHerosPorteur } from './monde/carrier';
 import { herosHorsScene, membreParId } from './compagnies';
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
 
 type LigneDeStock = { id: string; qty: number };
@@ -540,12 +539,11 @@ function partyAvailabilityBonus(party: Combatant[], gossipDay = false): number {
   return availabilitySearchBonus({ coherentCareer: coherent, gossipDay });
 }
 
-/** Ligne de journal d'un tirage de Disponibilité (LDB 59 l.50) — le dé n'a AUCUNE rangée : le journal
- *  est sa seule surface, la ligne se DÉRIVE (`traceLineOf`) comme toutes les autres. Source unique du
- *  pré-tirage affiché (`openStockRevealCascade`) ET de la conséquence de l'étape. Le tirage n'est pas
- *  un Test de Compétence : c'est l'ARTICLE qui nomme la ligne, avec la nature du dé. */
-function stockTraceLine(l: StockLine): string {
-  return traceLineOf({ label: stepDetail(dataLabel(l.label), t('mf.traceDeDisponibilite')), roll: l.test!.roll, target: l.test!.target, success: true, issue: t('mf.quantiteDisponible', { qty: l.qty }) });
+/** L'entrée d'un tirage de Disponibilité réussi (LDB 59 l.50) — le dé n'a AUCUNE rangée : le journal est sa seule
+ *  surface. Source unique du pré-tirage affiché (`openStockRevealCascade`) ET de la conséquence de l'étape. Le tirage
+ *  n'est pas un Test de Compétence : c'est l'ARTICLE qui nomme la ligne. */
+function entreeDeDisponibilite(l: StockLine): EntreeDuJournal {
+  return { sorte: 'jet', camp: { nom: null, sujet: { libelle: dataLabel(l.label) }, roll: l.test!.roll, cible: l.test!.target }, reussi: true, contexte: { id: 'disponibilite', quantite: l.qty } };
 }
 /** Instantané de stock FRAIS d'un archétype à un instant `now`, avec un bonus de Disponibilité (Carrière
  *  cohérente + éventuelle recherche active, LDB 59 l.50). PUR (aucun `set`/`ecrireAuJournal`) — SOURCE UNIQUE de calcul,
@@ -640,13 +638,13 @@ function openStockRevealCascade(
   const ent = get().scene?.entities.find((e) => e.id === entityId);
   const outcome = arch
     ? computeFreshStockLines(get, ent, arch, entityId, settlement, now, restockPeriod, gossipDay)
-        .tested.map(stockTraceLine)
+        .tested.map(entreeDeDisponibilite)
     : undefined;
   const step: CascadeStep = {
     id: `${MERCHANT_STOCK_KIND}:${entityId}:${now}`,
     kind: MERCHANT_STOCK_KIND,
     label: stepDetail(t('step.reassort'), dataLabel(arch?.label, archetype)),
-    ...(outcome?.length ? { outcome: recapDe(outcome.map((x) => ligneDeTexte(x))) } : {}),
+    ...(outcome?.length ? { outcome: recapDe(outcome) } : {}),
     meta: { entityId, archetype, settlement, now, restockPeriod, gossipDay, resaleRate, buyMarkup, ...(backdrop != null ? { backdrop } : {}) },
   };
   startCascade(get, set, { title: t('mf.titreDeReassort'), purpose: 'test', steps: [step] });
@@ -1046,7 +1044,7 @@ function troquerLesObjets(get: Get, set: Set): void {
       ...ecrireActeur(s, opts.giveHeroId, (h) => {
         const clone: Combatant = structuredClone(h);
         clone.items = (clone.items ?? []).filter((i) => !soldUids.includes(i.uid)); // biens cédés
-        return acquis.reduce(avecObjet, clone); // biens acquis
+        return acquis.reduce((porteur, objet) => avecObjet(porteur, objet), clone); // biens acquis
       }),
       merchant: { ...s.merchant!, stock: newStock, troc: null },
       merchantStocks: { ...s.merchantStocks, [eid]: { stock: newStock, rolledAt: persisted?.rolledAt ?? s.gameTime, echecs: persisted?.echecs } },
@@ -1521,7 +1519,7 @@ export const TABLES = {
         return { merchant: { entityId, archetype, settlement, resaleRate, buyMarkup, backdrop, stock, cart: [], bargainLocked: persisted?.bargainLocked ?? false } };
       });
       return {
-        applique: tested.map(stockTraceLine).map((x) => ligneDeTexte(x)),
+        applique: tested.map(entreeDeDisponibilite),
       };
     },
     [MERCHANT_GUILD_CHOICE]: (get, _set, step) => {

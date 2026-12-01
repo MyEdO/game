@@ -29,12 +29,12 @@ import {
   findCareerById,
   findTalentById,
   offertASonEdition,
-  qualities,
   type TalentData,
   type TrappingData,
-  ACTIVITIES,
 } from '../data';
-import { memoParVersion } from '../data/versionDataset';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
 import { cleDeProgression, modeleDe } from './modeleDeProgression';
@@ -364,11 +364,11 @@ export function statusIncomeMax(tier: StatusTier, standing: number): Money {
 }
 
 /** Activité par `id` STABLE. */
-export const activityById = (id: string): ActivityDef | undefined => ACTIVITIES.find((a) => a.id === id);
+export const activityById = (id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined => entreeDe('activities', id, cat);
 /** Activités proposables dans un contexte donné (interlude / voyage / mer) — porte UNIQUE des
  *  catalogues jouables : les Activités à dette `blocked` en sont retirées. */
-export function activitiesFor(context: ActivityContext): ActivityDef[] {
-  return ACTIVITIES.filter((a) => a.contexts.includes(context) && !a.blocked);
+export function activitiesFor(context: ActivityContext, cat: Catalogue = catalogueDuProcessus()): ActivityDef[] {
+  return collectionDuCatalogue('activities', cat).filter((a) => a.contexts.includes(context) && !a.blocked);
 }
 
 /** Issue STRUCTURÉE d'une Activité de voyage tenue par l'acteur DÉSIGNÉ au poste (`applyTravelActivityResult`)
@@ -672,10 +672,13 @@ export function entrainementTutorCost(hero: Combatant, opt: Pick<EntrainementOpt
 
 /** Atouts et Défauts qu'un ouvrage d'Artisanat peut viser : les qualités d'Objet de la donnée (`qualities.json`), par
  *  polarité. LDB 60 l.9-62, LDB 23 l.78 */
-export const qualitesDArtisanat = memoParVersion('qualities', () => ({
-  atouts: qualities.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
-  defauts: qualities.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
-}));
+export const qualitesDArtisanat = memoParIdentite((cat: Catalogue) => {
+  const qualites = collectionDuCatalogue('qualities', cat);
+  return {
+    atouts: qualites.filter((q) => q.polarite === 'atout' && q.subType === 'objet').map((q) => q.id),
+    defauts: qualites.filter((q) => q.polarite === 'defaut' && q.subType === 'objet').map((q) => q.id),
+  };
+});
 
 /** Fourchette du prix du tuteur d'Entraînement (`entrainementTutorCost`), pour afficher le risque AVANT de s'engager.
  *  LDB 23 l.136 ; CRB 048 l.216 */

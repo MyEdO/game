@@ -1,6 +1,6 @@
 /**
- * LA LIGNE DE TRACE NE NOMME PAS UN COMBATTANT HORS DE VUE (#4017) : `TraceRow.who` et `TraceSide.who` s'écrivent par
- * `nomDe`, comme `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un jet (`describeReload`…) son acteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
+ * L'ENTRÉE D'UN DÉ NE NOMME PAS UN COMBATTANT HORS DE VUE (#4017) : `CampDuJet.nom` s'écrit par `nomDe`, comme
+ * `OpposedFreeze.attackerName` ; l'issue d'une Approche nomme sa source par `nomEnVue`, celle d'un jet (`describeReload`…) son acteur, celle d'une Peur surmontée sa source. `siege-enceinte` pose au départ des assaillants que la muraille cache au groupe, d'autres qu'il voit.
  */
 import { findTrappingById, psychologyLabel } from '../data';
 import { describe, expect, it } from 'vitest';
@@ -39,6 +39,7 @@ import { applyZoneCrossings } from './combatPlacement';
 import { fixtureText } from '../i18n/fixtureText';
 import { enTeteDuPorteur, ficheDuPorteur } from './ficheDuPorteur';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
+import type { EntreeDuJournal } from '../engine/journal';
 
 const INCONNU = t('vision.horsDeVue');
 
@@ -55,37 +56,35 @@ function siege() {
   return { banc, cache: cache!, vu: vu! };
 }
 
-/** La ligne du Test d'agir (`resolveActGates`) que `c` jette sous un effet qui l'exige. */
-function ligneDuTestDAgir(banc: ReturnType<typeof siege>['banc'], c: Combatant): string {
+/** L'entrée du Test d'agir (`resolveActGates`) que `c` jette sous un effet qui l'exige. */
+function entreeDuTestDAgir(banc: ReturnType<typeof siege>['banc'], c: Combatant): EntreeDuJournal {
   c.activeEffects = [{ label: 'Racine de mandragore', bonus: 0, duration: { scale: 'clock', until: 99999 }, testDAgir: { characteristic: 'force-mentale' } }];
-  return texteOuNomDe(resolveActGates(banc.getState, banc.setState, c).lines[0]);
+  return resolveActGates(banc.getState, banc.setState, c).lines[0]!;
 }
 
-describe('TraceRow.who — la ligne d’un Test jeté sans fenêtre', () => {
+describe('CampDuJet.nom — l’entrée d’un Test jeté sans fenêtre', () => {
   it('hors de vue : « Inconnu »', () => {
     const { banc, cache } = siege();
-    const ligne = ligneDuTestDAgir(banc, cache);
-    expect(ligne.startsWith(`${INCONNU} `), ligne).toBe(true);
-    expect(ligne.includes(cache.label), ligne).toBe(false);
+    const e = entreeDuTestDAgir(banc, cache);
+    expect(e, JSON.stringify(e)).toMatchObject({ sorte: 'jet', camp: { nom: INCONNU } });
+    expect(texteOuNomDe(e).includes(cache.label), JSON.stringify(e)).toBe(false);
   });
 
   it('en vue : son nom', () => {
     const { banc, vu } = siege();
-    const ligne = ligneDuTestDAgir(banc, vu);
-    expect(ligne.startsWith(`${vu.label} `), ligne).toBe(true);
+    expect(entreeDuTestDAgir(banc, vu)).toMatchObject({ sorte: 'jet', camp: { nom: vu.label } });
   });
 });
 
-describe('TraceSide.who — la ligne d’un Test opposé jeté sans fenêtre', () => {
+describe('CampDuJet.nom — l’entrée d’un Test opposé jeté sans fenêtre', () => {
   it('l’attaquant hors de vue se dit « Inconnu », le défenseur en vue par son nom', () => {
     const { banc, cache, vu } = siege();
     const noeud = { kind: 'test', test: { characteristic: 'force', opposed: { attacker: 'force' } }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as Extract<Flow, { kind: 'test' }>;
     resolveFlowTest({ get: banc.getState, set: banc.setState, target: vu, caster: cache, label: 'Test opposé' }, noeud, EMPTY_FLOW);
-    const lignes = banc.getState().pendingLogQueue.map((l) => texteOuNomDe(l.entree));
-    const ligne = lignes.find((l) => l.includes(vu.label));
-    expect(ligne, lignes.join('\n')).toBeDefined();
-    expect(ligne!.startsWith(`${INCONNU} `), ligne).toBe(true);
-    expect(lignes.some((l) => l.includes(cache.label)), lignes.join('\n')).toBe(false);
+    const entrees = banc.getState().pendingLogQueue.map((l) => l.entree);
+    const dit = JSON.stringify(entrees);
+    expect(entrees.filter((e) => e.sorte === 'opposition'), dit).toEqual([expect.objectContaining({ attaquant: expect.objectContaining({ nom: INCONNU }), defenseur: expect.objectContaining({ nom: vu.label }) })]);
+    expect(entrees.some((e) => texteOuNomDe(e).includes(cache.label)), dit).toBe(false);
   });
 });
 

@@ -1,24 +1,54 @@
 /** Les lecteurs de test d'une entrée du journal (#4574). */
 import { expect } from 'vitest';
-import type { EntreeDuJournal } from './journal';
+import type { CampDuJet, EntreeDuJournal } from './journal';
 import type { FaitApplique } from './faits';
 import type { CodexTarget } from './ruleRefs';
+import type { CharKey } from './types';
 
-/** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour un `fait`, qui n'en a pas ; `undefined` sans
- *  entrée. Un fait s'asserte sur sa donnée (`donneeDe`). */
+/** La prose d'une entrée : le texte d'une `ligne`, la chaîne vide pour les autres, qui n'en ont pas ; `undefined` sans
+ *  entrée. Une entrée sans prose s'asserte sur sa donnée (`donneeDe`). */
 export function texteDe(e: EntreeDuJournal): string;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined;
 export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
-  return e.sorte === 'ligne' ? e.texte : '';
+  switch (e.sorte) {
+    case 'ligne': return e.texte;
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': return '';
+    default: { const jamais: never = e; return jamais; }
+  }
 }
 
-/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`, la cible d'une entrée `donnee`. */
-export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget => (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.cible);
+/** Ce qu'une entrée porte : le texte d'une `ligne`, le fait d'une entrée `fait`, la cible d'une entrée `donnee`, l'entrée
+ *  elle-même pour un dé. */
+export const donneeDe = (e: EntreeDuJournal): string | FaitApplique | CodexTarget | EntreeDuJournal =>
+  (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.fait : e.sorte === 'donnee' ? e.cible : e);
 
 /** Le motif d'un fait d'État `id` sur `cible`, de `valeur` pions (une pose, par défaut). */
 export const faitDEtat = (cible: string, id: string, valeur = 1) => expect.objectContaining({ genre: 'etat', cible, id, valeur });
 
 /** Ce qu'une entrée écrit en clair, pour une garde d'absence (un nom, un mot) : le texte d'une `ligne`, le nom que porte
- *  un `fait`, l'id de la donnée d'une entrée `donnee` ; jamais vide, la garde le voit. */
-export const texteOuNomDe = (e: EntreeDuJournal): string => (e.sorte === 'ligne' ? e.texte : e.sorte === 'fait' ? e.nom : e.cible.id);
+ *  un `fait`, l'id de la donnée d'une entrée `donnee`, les noms des camps d'un dé et ce qu'ils jettent. */
+export function texteOuNomDe(e: EntreeDuJournal): string {
+  switch (e.sorte) {
+    case 'ligne': return e.texte;
+    case 'fait': return e.nom;
+    case 'donnee': return e.cible.id;
+    case 'jet': return campEnClair(e.camp);
+    case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
+    case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
+  }
+}
+
+const campEnClair = (c: CampDuJet): string =>
+  [c.nom, 'libelle' in c.sujet ? c.sujet.libelle : c.sujet.precision].filter((x) => x != null).join(' ');
+
+/** Le motif d'une entrée de jet qui teste la Compétence `skill` ou la Caractéristique `characteristic`, dont le camp porte
+ *  en plus `camp` (nom, dé, cible…) et l'entrée `jet` (issue, situation). */
+export const jetDe = (teste: { skill: string } | { characteristic: CharKey }, camp: { [K in keyof CampDuJet]?: unknown } = {}, jet: { reussi?: boolean } = {}) => expect.objectContaining({
+  sorte: 'jet',
+  ...jet,
+  camp: expect.objectContaining({
+    ...camp,
+    sujet: expect.objectContaining({ teste: 'skill' in teste ? expect.objectContaining({ skill: expect.objectContaining({ id: teste.skill }) }) : { characteristic: teste.characteristic } }),
+  }),
+});

@@ -278,7 +278,7 @@ describe('Fuir — coup dans le dos : flux canonique à 2 slots (LDB 15 l.63-66)
     // Lancés et clos dans le même geste, aucune rangée ne les a montrés : le journal porte leurs dés.
     const textes = banc.getState().battle!.log.map((e) => texteDe(e.entree));
     expect(textes.some((l) => l.startsWith(`${E2.label} — Corps à corps (dans le dos) : `) && /\d+\/\d+, .* \(DR [+-]\d+\)\.$/.test(l)), 'le coup dans le dos').toBe(true);
-    expect(textes.some((l) => l.startsWith(`${E1.label} — `) && /\d+\/\d+, .* \(DR [+-]\d+\)\.$/.test(l)), 'le Test `fuite`').toBe(true);
+    expect(banc.getState().battle!.log.map((e) => e.entree), 'le Test `fuite`').toContainEqual(expect.objectContaining({ sorte: 'jet', camp: expect.objectContaining({ nom: E1.label, dr: expect.any(Number) }) }));
   });
 
   // LDB 14 l.9 ; LDB 85 l.362.

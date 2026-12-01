@@ -153,8 +153,8 @@ import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
 import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
-import { traceLineOf, testTraceLabel } from '../engine/traceLine';
-import { libelleDeTest, libelleDuTestNomme } from './jetsEnVue';
+import { traceLineOf } from '../engine/traceLine';
+import { libelleDeTest } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -644,8 +644,8 @@ function sortirDuDesengagement(get: Get, set: Set, suite: Parameters<typeof sort
   maybeRunEnemyTurn(get, set);
 }
 
-/** Lignes de dé (`traceLineOf`) des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne
- *  les a montrés, le journal est leur seule surface. */
+/** Entrées des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne les a montrés, le journal est
+ *  leur seule surface. */
 function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jets: { dos: boolean; touche: boolean }): void {
   const pd = get().pendingDisengage;
   if (!pd) return;
@@ -654,7 +654,11 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   const jet = slot?.jet;
   journaliser(get, set, [
     ...(d ? [ligneDeTexte(traceLineOf({ who: nomDe(foe), label: libelleDeTest('dans-le-dos'), roll: d.roll, target: d.target, sl: d.sl, success: d.success }))] : []),
-    ...(slot && jet?.target != null ? [ligneDeTexte(traceLineOf({ who: nomDe(mover), label: testTraceLabel(libelleDuTestNomme(slot.test), slot.test.difficulty), roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success }))] : []),
+    ...(slot && jet?.target != null ? [{
+      sorte: 'jet' as const,
+      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      reussi: jet.success,
+    }] : []),
   ], 'information', { actorId: mover.id });
 }
 

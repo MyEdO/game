@@ -4,10 +4,11 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { deDeLaPartie, deFixe } from '../engine/dice.testkit';
 import { DIFFICULTY_LABELS, type Combatant } from '../engine/types';
 import { t } from '../i18n';
-import { capterLeJournal, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLeJournal, capterLesEntrees, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { poserBattleRng } from './battleRng';
 import { advanceCascade } from './cascade';
 import { beginShipwreck } from './shipwreck';
+import type { EntreeDuJournal } from '../engine/journal';
 
 const regle = 'mer-naufrage-natation';
 const enjeu = 'mer-naufrage-nage';
@@ -50,11 +51,13 @@ function inconscient() {
 
 let banc: Banc;
 let journal: string[];
+let entrees: EntreeDuJournal[];
 let catCourant: typeof catA;
 const get = () => ({ ...banc.getState(), catalogue: catCourant });
 beforeEach(() => {
   banc = ouvrirLeBanc();
   journal = capterLeJournal(banc);
+  entrees = capterLesEntrees(banc);
   poserBattleRng(deDeLaPartie(deFixe(27)));
 });
 
@@ -135,9 +138,9 @@ describe('naufrage sous le catalogue de la partie', () => {
         genre: 'naufrage', navire: { nom: 'Alouette' }, cargaison: { nom: 'Cale du banc' },
         heros: [{ id: 'Mousse', nom: 'Mousse', issue: temoin.issue, test: { roll: 27, target: temoin.cible, difficulty: temoin.diff } }],
       });
-      expect(journal).toContain(t('casc.rowTraceNoDr', {
-        who: 'Mousse', label: libelle(temoin), roll: 27, target: temoin.cible,
-        issue: t(temoin.issue === 'nage' ? 'wreck.issueSwims' : 'wreck.issueDrowns'),
+      expect(entrees).toContainEqual(expect.objectContaining({
+        sorte: 'jet', camp: expect.objectContaining({ nom: 'Mousse', sujet: { teste: { skill: { id: 'natation' } }, difficulte: temoin.diff }, roll: 27, cible: temoin.cible }),
+        reussi: temoin.issue === 'nage', contexte: { id: 'naufrage' },
       }));
     }
   });
