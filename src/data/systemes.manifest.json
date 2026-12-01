@@ -23,7 +23,8 @@
       "src/engine/miscast.ts",
       "src/engine/overcast.ts",
       "src/engine/grimoire.ts",
-      "src/engine/dispel.ts"
+      "src/engine/dispel.ts",
+      "src/noyau/summonFlow.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -62,7 +63,8 @@
       "src/engine/travel.ts",
       "src/engine/travelStages.ts",
       "src/engine/travelTables.ts",
-      "src/engine/travelEncounter.ts"
+      "src/engine/travelEncounter.ts",
+      "src/noyau/billetFlow.ts"
     ],
     "etat": "partiel",
     "ticket": "#298 (openRoll TER : fourche forcedPaceDay dupliquée, travelFlow.ts:368-381)",
@@ -132,7 +134,8 @@
     "label": "Interlude / entre-deux",
     "modules": [
       "src/noyau/interludeFlow.ts",
-      "src/engine/activities.ts"
+      "src/engine/activities.ts",
+      "src/noyau/favorFlow.ts"
     ],
     "etat": "partiel",
     "ticket": null,
@@ -149,7 +152,8 @@
       "src/noyau/negoceDeCargaison.ts",
       "src/engine/bargain.ts",
       "src/engine/cargo.ts",
-      "src/engine/landCargo.ts"
+      "src/engine/landCargo.ts",
+      "src/noyau/etalLotFlow.ts"
     ],
     "etat": "complet",
     "ticket": null,
@@ -227,5 +231,78 @@
     "etat": "complet",
     "ticket": null,
     "notes": "Éditable sans JSON — onglets par domaine."
+  },
+  {
+    "id": "compagnies",
+    "type": "systemes.manifest",
+    "label": "Groupe, compagnies et réserve",
+    "modules": [
+      "src/noyau/partyFlow.ts",
+      "src/noyau/lieuDeLaReserve.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#5474 (position de la compagnie, choix de la compagnie jouée)",
+    "notes": "Recruter, engager, mettre en réserve, changer de compagnie (#5251, #5303)."
+  },
+  {
+    "id": "lieux",
+    "type": "systemes.manifest",
+    "label": "Lieux et établissements",
+    "modules": [
+      "src/noyau/lieuFlow.ts",
+      "src/noyau/innFlow.ts",
+      "src/noyau/tavernFlow.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#5064 (lieu unique)",
+    "notes": "Plan docs/plans/2026-12-01-lieu-unique.md."
+  },
+  {
+    "id": "soins",
+    "type": "systemes.manifest",
+    "label": "Soins hors combat",
+    "modules": [
+      "src/noyau/medicFlow.ts",
+      "src/noyau/acteDeSoin.ts",
+      "src/noyau/soin.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "—"
+  },
+  {
+    "id": "possessions",
+    "type": "systemes.manifest",
+    "label": "Possessions et bourse",
+    "modules": [
+      "src/noyau/possessionsFlow.ts",
+      "src/noyau/bourseFlow.ts",
+      "src/engine/possession.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#5473 (immeubles), #4053 (possessions de départ)",
+    "notes": "Bourse personnelle par héros, toute somme passe par bourseFlow."
+  },
+  {
+    "id": "consommables",
+    "type": "systemes.manifest",
+    "label": "Consommables (drogues, herbes, potions, nécessaires)",
+    "modules": [
+      "src/noyau/consumableFlow.ts"
+    ],
+    "etat": "partiel",
+    "ticket": "#3549 (consommables à Test de Guérison)",
+    "notes": "—"
+  },
+  {
+    "id": "poursuite",
+    "type": "systemes.manifest",
+    "label": "Poursuite terrestre",
+    "modules": [
+      "src/noyau/pursuitFlow.ts"
+    ],
+    "etat": "complet",
+    "ticket": null,
+    "notes": "LDB 15 l.88-108."
   }
 ]
