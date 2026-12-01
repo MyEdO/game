@@ -5,7 +5,7 @@
  * par le dispatch réel des armes du catalogue (`emitCombatEvent`, le MÊME appel que `combatFlow`), par la
  * porte d'une feuille (`applyLeafOps`) et par la reprise d'un contexte porté (`ctxRepris`).
  * Armes : ZI 13 l.205 (pistolet à malepierre) ; ZI 13 l.197 (canon ratling) ; ZI 13 l.201 (lance-maleflamme) ;
- * MDG 16 l.515 (Atout Malepierre).
+ * LRCC 21 l.19 (Atout Malepierre).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -21,7 +21,6 @@ import { applyLeafOps, ctxRepris, porterOpsCtx } from './combatEffects';
 import { applyOps } from '../engine/ops';
 import { corruptionGain } from '../engine/corruption';
 import { texteDe } from '../engine/journal.testkit';
-
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
 
@@ -69,9 +68,12 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     expect(get().pendingCorruption).toBeNull();
   });
 
-  it('le Critique d’une arme à l’Atout Malepierre prend le même chemin (MDG 16 l.515)', () => {
+  it('Atout Malepierre : tout coup qui cause des blessures expose ; sans Blessure, rien (LRCC 21 l.19)', () => {
+    const etoile = arme('etoile-de-malepierre');
     const { H, E } = setup();
-    frapper('onCrit', E, H, arme('encensoir-de-la-peste'));
+    frapper('onHit', E, H, etoile, 0);
+    expect(get().pendingCorruption).toBeNull();
+    frapper('onHit', E, H, etoile);
     expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
   });
 

@@ -24,8 +24,8 @@ export function qualityInstance(q: QualiteDObjetRef): QualityInstance {
   };
 }
 
-/** ADE II 04 l.214 ; VDM 12 l.786-788 */
-const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.magic === true;
+/** Qualité d'OBJET magique : `capabilities.objetMagique`. ADE II 04 l.214 ; VDM 12 l.788 */
+const estQualiteMagique = (q: QualityData | undefined): boolean => q?.capabilities?.objetMagique === true;
 
 /** LDB 60 l.9-32 ; VDM 12 l.786-788 */
 export const fabricationAtouts = memoParIdentite((cat: Catalogue): QualityData['id'][] =>

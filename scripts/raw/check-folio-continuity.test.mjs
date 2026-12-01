@@ -13,7 +13,7 @@ import {
   chapterTexts, SEUIL_UTILE,
 } from './check-folio-continuity.mjs'
 import { cleDeSite } from '../guards/lib/stock.mjs'
-import { regenerations as regenerationsDesAncres, trier } from './lib/empty-folios-stock.mjs'
+import { mesurerLivre, regenerations as regenerationsDesAncres, trier } from './lib/empty-folios-stock.mjs'
 import { ecartDeRegeneration, entreesRegenerees, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { BOOKS, livreDuSigle } from './_lib.mjs'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
@@ -269,6 +269,22 @@ test('scanEmptyFoliosInBook : nomme livre, chapitre, CHEMIN du chapitre, folio e
       { ref: 'TEST 8', file: '08 - Statut.md', folio: 88, line: 3 },
     )
     assert.equal(vides[0].fichier, `${posixDe(dir)}/08 - Statut.md`, 'le CHEMIN complet du chapitre, le seul nom que le stock et la porte de plage partagent')
+  })
+})
+
+// Couverture à plat (Rat Cornu p.1, #5330) : la 4e de couverture est dessinée hors de la page, que
+// le texte brut d'une page compte et que ses lignes AFFICHÉES (`lignesAffichees`) taisent.
+test('mesurerLivre : seules les lignes AFFICHÉES d’une page comptent — la couverture à plat sans ligne affichée est BÉNIGNE', () => {
+  const ancre = (k, folio) => `<span id="page-${k}-0" data-folio="${folio}"></span>`
+  withTempBookDir({ '01 - Couverture.md': `${ancre(0, -3)}${ancre(1, -2)}texte\n${ancre(2, -1)}${ancre(3, 0)}fin\n` }, (dir) => {
+    const lues = []
+    const AFFICHEES = new Map([[0, []], [2, ['12', 'WARHAMMER', 'Une page de prose affichée, tout entière dans la page']]])
+    const lire = (pdf, indices) => { lues.push([pdf, indices]); return AFFICHEES }
+    const r = mesurerLivre('TEST', dir, { pdf: () => 'livre-factice', lire })
+    assert.deepEqual(lues, [['livre-factice', [0, 2]]], 'une lecture, aux index PDF des folios vides (folio + offset)')
+    assert.deepEqual(r.mesures.map((m) => [m.folio, m.pdfChars]), [[-3, 0], [-1, 'Unepagedeproseaffichée,toutentièredanslapage'.length]])
+    const { perdues, benignes } = trier(r.mesures, 10)
+    assert.deepEqual([perdues.map((s) => s.ref), benignes.map((s) => s.ref)], [['TEST 1 folio -1'], ['TEST 1 folio -3']])
   })
 })
 

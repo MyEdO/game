@@ -5,9 +5,13 @@ import { openRoundEndCascade } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { endOfRound, pendingPlusExtensions, addCondition, COND } from '../../engine/conditions';
+import { applyActiveEffect } from '../../engine/effetsActifs';
+import type { ActiveEffect } from '../../engine/types';
 import { testValue } from '../../engine/skills';
 import { testScene } from '../../scenes/test-fixture';
 import { desDuTest } from '../../engine/dice.testkit';
+import { avanceEtapeCascade, type ChoisitCle, type PoseDe } from '../cascade.testkit';
+import { collectHeroRoundEndUpkeep, TABLES } from './roundHooks';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -80,8 +84,10 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
   it('le Test poussé garde sa cible : `testValue` de Force Mentale, base NUE et États en chips', () => {
     const { H } = setup();
     addCondition(H, COND.extenue, 2);
-    H.auraMods = [{ op: { op: 'testMod', amount: -20 } }];
-    banc.setState({ battle: { ...banc.getState().battle! } });
+    const b = banc.getState().battle!;
+    const voisin = { ...H, id: 'voisin-perturbant', label: 'P', traits: [{ id: 'perturbant' }], activeEffects: [], conditions: [], pos: { x: H.pos!.x + 1, y: H.pos!.y } };
+    banc.setState({ battle: { ...b, combatants: [...b.combatants, voisin] } }); // l'aura du voisin se projette sur H (LDB 85 l.262)
+    expect(H.auraMods?.length, 'prémisse : H est dans l’aura').toBe(1);
     openRoundEndCascade(banc.getState, banc.setState);
     const choice = banc.getState().pendingCascade!.participants.find((s) => s.kind === 'sortProlongeChoix')!;
     banc.getState().jetRegler('cascade', 'choix', 'oui', choice.id);
@@ -130,5 +136,75 @@ describe('Durée « + » — offre de prolongation en cascade héros (#543)', ()
     banc.getState().jetValider('cascade');
     const h = banc.getState().battle!.combatants.find((x) => x.id === H.id)!;
     expect(h.activeEffects ?? []).toHaveLength(0);
+  });
+});
+
+/** Effet posé par l'incantation d'arme-aethyrique (LDB 47 l.319) par `casterId`, marqué `spell` (sort, lanceur). */
+const sortDe = (casterId: string, characteristic: ActiveEffect['characteristic']): ActiveEffect => ({
+  label: 'Arme aethyrique', characteristic, bonus: 5, duration: { scale: 'rounds', left: 1 },
+  sourceSpellId: 'arme-aethyrique', spell: { spellId: 'arme-aethyrique', ni: 4, casterId, label: 'Arme aethyrique' },
+});
+
+/** Un Sort = (sort, lanceur), l'identité de `isFromSpell` (LDB 47 l.311 : « lorsque le Sort doit prendre fin »). */
+describe('Durée « + » — une offre par (sort, lanceur) en cascade héros', () => {
+  function setup(effets: ActiveEffect[]) {
+    const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1 });
+    banc.setState({ party: [hero] });
+    banc.getState().lancerLaScene(testScene());
+    banc.getState().lancerLeCombat('enc-mutants');
+    banc.getState().fenetreValider('debutDuRound');
+    banc.abandonner();
+    const b = banc.getState().battle!;
+    const H = b.combatants.find((c) => c.kind === 'heros')!;
+    b.combatants.filter((c) => c.kind === 'ennemi').forEach((e) => (e.dead = true));
+    H.activeEffects = [];
+    for (const e of effets) applyActiveEffect(H, e);
+    endOfRound(H, desDuTest, idsDeTest); // effets GELÉS (awaitingExtension)
+    banc.setState({ battle: { ...b }, pendingCascade: null });
+    return { H };
+  }
+  const porteur = (id: string) => banc.getState().battle!.combatants.find((x) => x.id === id)!;
+  /** Ouvre la cascade de fin de Round et la JOUE étape par étape (pilote canonique) ; rend les étapes jouées. */
+  function jouer(choisir?: ChoisitCle, poser?: PoseDe): { kind: string; id: string; casterId: unknown }[] {
+    openRoundEndCascade(banc.getState, banc.setState);
+    const jouees: { kind: string; id: string; casterId: unknown }[] = [];
+    for (let i = 0; i < 10 && banc.getState().pendingCascade; i++) {
+      const p = banc.getState().pendingCascade!;
+      const cur = p.participants[p.cursor];
+      if (cur) jouees.push({ kind: cur.kind, id: cur.id, casterId: cur.meta?.casterId });
+      avanceEtapeCascade(banc.getState, poser, choisir);
+    }
+    return jouees;
+  }
+  const deDuLanceur = (sorts: Record<string, string>): ChoisitCle => (s) => sorts[String(s.meta?.casterId)];
+
+  it('deux lanceurs, même sort, même porteur → deux étapes ; Renoncer au second n’emporte pas le premier', () => {
+    const { H } = setup([sortDe('mage-a', 'force'), sortDe('mage-b', 'force')]);
+    const jouees = jouer(deDuLanceur({ 'mage-a': 'oui', 'mage-b': 'non' }), () => 5); // dé posé à 05 → Test réussi
+    expect(jouees.filter((s) => s.kind === 'sortProlongeChoix').map((s) => s.casterId)).toEqual(['mage-a', 'mage-b']);
+    expect(jouees.filter((s) => s.kind === 'sortProlongeTest').map((s) => s.casterId)).toEqual(['mage-a']);
+    expect(porteur(H.id).activeEffects!.map((e) => [e.spell!.casterId, e.awaitingExtension, e.duration]), 'mage-a prolongé, mage-b expiré')
+      .toEqual([['mage-a', undefined, { scale: 'rounds', left: 1 }]]);
+  });
+
+  it('l’étape du second lanceur retrouve SON Sort tant que celui du premier attend encore', () => {
+    const { H } = setup([sortDe('mage-a', 'force'), sortDe('mage-b', 'force')]);
+    const deB = collectHeroRoundEndUpkeep(banc.getState, H).filter((s) => s.kind === 'sortProlongeChoix')[1]!;
+    TABLES.appliers.sortProlongeChoix(banc.getState, banc.setState, { ...deB, chosen: 'non' }, H);
+    expect(H.activeEffects!.map((e) => [e.spell!.casterId, e.awaitingExtension]), 'seul le Sort de mage-b expire').toEqual([['mage-a', true]]);
+  });
+
+  it('deux lanceurs, Oui aux deux → deux Tests de Force Mentale distincts', () => {
+    setup([sortDe('mage-a', 'force'), sortDe('mage-b', 'force')]);
+    const tests = jouer(() => 'oui').filter((s) => s.kind === 'sortProlongeTest');
+    expect(tests.map((s) => s.casterId)).toEqual(['mage-a', 'mage-b']);
+    expect(new Set(tests.map((s) => s.id)).size).toBe(2);
+  });
+
+  it('deux effets d’un même (sort, lanceur) → une seule étape, qui règle les deux', () => {
+    const { H } = setup([sortDe('mage-a', 'force'), sortDe('mage-a', 'agilite')]);
+    expect(H.activeEffects, 'prémisse : deux effets gelés').toHaveLength(2);
+    expect(jouer(() => 'non').filter((s) => s.kind === 'sortProlongeChoix')).toHaveLength(1);
+    expect(porteur(H.id).activeEffects ?? []).toEqual([]);
   });
 });

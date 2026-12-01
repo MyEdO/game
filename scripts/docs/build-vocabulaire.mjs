@@ -306,7 +306,7 @@ function rendu() {
   out += `familles, que cette colonne ne distingue pas (elle ne mesure pas la sémantique) :\n\n`
   out += `- les effets **IMPURS** (grille, initiative, file d'horloge — \`summon\`, \`zone\`, \`push\`, \`teleport\`, \`delayed\`…),\n`
   out += `  résolus par la couche \`src/noyau\` ;\n`
-  out += `- les **PASSIFS** (\`weaponRollMod\`, \`incomingAttackMod\`, \`offTerrainMod\`…), jamais « lancés », LUS au point de\n`
+  out += `- les **PASSIFS** (\`weaponRollMod\`, \`attackKeyword\`, \`offTerrainMod\`…), jamais « lancés », LUS au point de\n`
   out += `  calcul par un collecteur.\n\n`
   out += `La colonne « Résolveurs » dit où ça se joue vraiment — c'est elle qui tranche entre les deux familles.\n\n`
   out += `**Colonne « Résolveurs »** — modules de \`src/engine\`/\`src/noyau\` (hors tests, hors \`ops.ts\`) qui nomment l'op.\n`

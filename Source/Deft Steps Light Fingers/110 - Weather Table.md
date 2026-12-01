@@ -50,9 +50,7 @@ Creatures with the *Amphibious* Trait, such as River Trolls, do not suffer penal
 | 13            | Bitter      | Heavy         | Mist       | Light       |
 | 14+           | Bitter      | None          | Clear      | Still       |
 
-<span id="page-114-0" data-folio="115"></span>VII
-
-- **Mist** -1 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 20 yards away.
+- <span id="page-114-0" data-folio="115"></span>**Mist** -1 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 20 yards away.
 - **Fog** -2 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 10 yards away. Fimir benefit from +1 SL to Cool Tests.
 - **Thick Fog** -3 SL to Navigation, Ranged, and Perception Tests based on sight if the target is over 5 yards away. Fimir benefit from +2 SL to Cool Tests.
 

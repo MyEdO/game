@@ -7,7 +7,7 @@
  * « À portée de voix » n'est chiffrée NULLE PART (AA 13 l.35, LDB 09 l.128) : la portée est une RÈGLE
  * ÉDITABLE (`combat-portee-voix-m`, `engine/policy.ts`), lue à chaque mesure, jamais une constante
  * enterrée. Mesurée par le MÊME mécanisme d'aura que les Traits (Chebyshev × échelle de la scène, cf.
- * `noyau/combat/roundHooks` `recompute-auras`).
+ * `noyau/monde/auras.ts`).
  */
 import { combatValue, type ModLine } from '../../engine/combat';
 import { RULE_REF } from '../../engine/ruleRefs';

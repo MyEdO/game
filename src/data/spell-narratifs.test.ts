@@ -3,6 +3,8 @@ import { sitesNarratifs, sitesNarratifsParaphrases, FICHIER_DES_SORTS, regenerat
 import { SPELL_NARRATIF_PARAPHRASE_STOCK, SPELL_NARRATIF_STOCK } from '../../scripts/guards/lib/spellNarratifStock.mjs';
 import { cleDeSite, ecartDuVolet, remedeNomme } from '../../scripts/guards/lib/stock.mjs';
 import { ecartDeRegeneration, texteEnPlace } from '../../scripts/guards/lib/stockDeSites.mjs';
+import { spells } from './index';
+import { versDisque } from './schemas/grammaire/prose';
 
 /**
  * Cliquet décroissant des sorts NARRATIFS (DoD de #838) : l'écart NOMINATIF au stock
@@ -59,6 +61,10 @@ describe('cliquet — une op `narrative` recopie sa `desc` VERBATIM (règle 5 d�
   it('le stock ne peut que DÉCROÎTRE — toute op redevenue verbatim en sort', () => {
     expect(perimees, `entrée(s) du stock soldées — retirer leur ligne (ou :\n` +
       `${REGENERATION}) :\n${perimees.join('\n')}`).toEqual([]);
+  });
+
+  it('la prose ADRESSÉE fait foi : la forme DISQUE (`versDisque`, celle que lit la régénération sous tsx) mesure comme la forme matérialisée', () => {
+    expect(sitesNarratifsParaphrases(versDisque(spells))).toEqual(sites);
   });
 
   it('la mesure MORD : `putrefaction` (paraphrase) est vue, `bouclier-ceruleen` (verbatim) ne l’est pas', () => {

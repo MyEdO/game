@@ -57,8 +57,10 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   ram: z.boolean().optional(),
   /** Incassable : insensible aux dégâts et à la destruction. */
   unbreakable: z.boolean().optional(),
-  /** Magique : attaques magiques (blesse l'Éthéré). */
+  /** Attaques magiques, lues par `isMagicWeapon`. LRCC 21 l.19 ; LDB 85 l.134 */
   magic: z.boolean().optional(),
+  /** Objet magique, lu par `estQualiteMagique` ; ses attaques sont magiques. ADE II 04 l.214 ; VDM 12 l.788 */
+  objetMagique: z.boolean().optional(),
   /** LDB 60 l.26 ; LDB 60 l.30 */
   repetable: z.boolean().optional(),
   /** Retirée quand on Retient ses coups. AA 07 l.61 */
@@ -88,7 +90,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   siege: { label: 'Siège' },
   ram: { label: 'Éperonnage' },
   unbreakable: { label: 'Incassable' },
-  magic: { label: 'Magique' },
+  magic: { label: 'Attaques magiques' },
+  objetMagique: { label: 'Objet magique' },
   repetable: { label: 'Peut être pris plusieurs fois' },
   withheldOnRestraint: { label: 'Neutralisé pendant la retenue' },
   beats: { label: 'Qualités supplantées' },

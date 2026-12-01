@@ -1022,13 +1022,13 @@ export function passiveMods(c: Combatant): PassiveMod[] {
 /** Ops PASSIVES de type `op` collectées (kind aplati), filtrées par mode de combinaison quand il importe :
  *  `additive===false` → volatil (trauma/maladie/sort) ; `additive===true` → Σ dans la base (mutation/qualité) ;
  *  absent → toutes (pour les op-types dont la combinaison ne dépend pas du kind : moveScale/maxWeaponHands). */
-function pmodsFull(c: Combatant, op: GameOp['op'], additive?: boolean): PassiveMod[] {
+function pmodsFull(c: Combatant, op: OpPassive['op'], additive?: boolean): PassiveMod[] {
   return passiveMods(c).filter((m) => m.op.op === op && (additive == null || isAdditiveKind(m.kind) === additive));
 }
 
 /** Idem, réduit aux OPS seules — pour les lectures qui n'ont que faire de la provenance (`src`). */
-function pmods<K extends GameOp['op']>(c: Combatant, op: K, additive?: boolean): Extract<GameOp, { op: K }>[] {
-  return pmodsFull(c, op, additive).map((m) => m.op as Extract<GameOp, { op: K }>);
+function pmods<K extends OpPassive['op']>(c: Combatant, op: K, additive?: boolean): Extract<OpPassive, { op: K }>[] {
+  return pmodsFull(c, op, additive).map((m) => m.op as Extract<OpPassive, { op: K }>);
 }
 
 /** Le Mouvement est-il réduit de moitié (séquelle de jambe ou autre source `moveScale`) ? Lu par `effectiveMovement`. */

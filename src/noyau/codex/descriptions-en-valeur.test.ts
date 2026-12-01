@@ -123,6 +123,15 @@ describe('descriptions du Codex sous le catalogue reçu', () => {
     }
   });
 
+  it('rend le Mouvement à formule dans la phrase et la pastille du catalogue de chaque appel', () => {
+    const op: GameOp = { op: 'moveMod', mod: { sum: [{ rule: REGLE }, 2] } };
+    for (const { cat, valeur, nomDeLaRegle } of LECTURES) {
+      const formule = `${valeur} (règle « ${nomDeLaRegle} ») + 2`;
+      expect(humanizeOp(op, cat)).toContain(formule);
+      expect(opRow(op, undefined, cat)).toMatchObject({ t: 'ref', id: 'mouvement', badge: `+${formule}` });
+    }
+  });
+
   it('rend l’indice du trait octroyé avec la règle du catalogue de chaque appel', () => {
     const op: GameOp = { op: 'grantTrait', trait: { id: 'morsure', value: { rule: REGLE } } };
     for (const { cat, valeur, nomDeLaRegle } of LECTURES) {

@@ -102,12 +102,13 @@ test('les titres de `split-vdm.mjs` (— et œ) rendent des noms ASCII', () => {
   }
 })
 
-test('les trois scripts de découpe ÉCRIVENT par `nomAscii` (dossier de sortie ET nom de chapitre)', () => {
+test('les quatre scripts de découpe ÉCRIVENT par `nomAscii` (dossier de sortie ET nom de chapitre)', () => {
   // Le dossier de sortie : la valeur même passe par la fonction.
+  assert.match(lire('scripts/raw/split-livre.mjs'), /const OUT = nomAscii\(/)
   assert.match(lire('scripts/raw/split-vdm.mjs'), /const OUT = nomAscii\(/)
   assert.match(lire('scripts/raw/split-mdg.mjs'), /const OUT = nomAscii\(/)
   assert.match(lire('scripts/raw/marker-split.mjs'), /const outDir = nomAscii\(/)
-  for (const rel of ['scripts/raw/split-vdm.mjs', 'scripts/raw/split-mdg.mjs', 'scripts/raw/marker-split.mjs']) {
+  for (const rel of ['scripts/raw/split-livre.mjs', 'scripts/raw/split-vdm.mjs', 'scripts/raw/split-mdg.mjs', 'scripts/raw/marker-split.mjs']) {
     const texte = lire(rel)
     assert.match(texte, /from '\.\.\/source\/nom-ascii\.mjs'/, rel)
     // Chaque nom écrit sous le dossier de sortie est soit une constante ASCII littérale, soit un

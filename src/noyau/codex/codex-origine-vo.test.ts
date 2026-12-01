@@ -12,7 +12,7 @@ const origineVO = (id: string): string | undefined => (items.get(id)!.meta ?? []
 
 describe('fiche Codex — origine VO d’un sort traduit', () => {
   it('titre VO et libellé du livre VO, ou le titre seul quand le livre fan ne nomme aucun livre', () => {
-    expect(origineVO('depecage')).toBe('Flensing Ruin · Le Rat Cornu – Compagnon');
+    expect(origineVO('crepitements-vengeurs')).toBe('Vindictive Glare · Tribes and Tribulations');
     expect(origineVO('algues-cruelles')).toBe('Tangleweed');
   });
 
