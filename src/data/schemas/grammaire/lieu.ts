@@ -5,6 +5,7 @@
  * l'autre porte est la sortie d'une référence de la portée des lieux (`ref(LIEUX_DE_LA_CARTE)`, `grammaire/ref.ts`).
  */
 import { z } from 'zod';
+import '../../../lib/zodEnFrancais';
 import type { IdDeLieu, IdDEtablissement } from '../../../lib/idDeLieu';
 
 /** L'id d'un lieu, à sa déclaration (`mapPlaceSchema.id`). */
