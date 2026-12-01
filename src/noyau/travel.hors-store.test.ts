@@ -25,6 +25,7 @@ import { encounterTable } from '../engine/travelTables';
 import { noteEvent } from './evenementDuJour';
 import { recitEnVue } from './recitEnVue';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
 const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
@@ -66,10 +67,10 @@ function map(routePatch: Partial<MapRouteTrace> = {}): WorldMap {
   return {
     id: 'carte-test', label: 'Carte de test',
     places: [
-      { id: 'pa', label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
-      { id: 'pb', label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
+      { id: lieuDeTest('pa'), label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
+      { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
     ],
-    routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 12, modes: ['pied'], perilDie: 0, ...routePatch }],
+    routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0, ...routePatch }],
   };
 }
 
@@ -267,7 +268,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     setup(map());
     banc.setState({
       travelRecap: {
-        depart: 'pa', arrivee: 'pb', route: 'r1', mode: 'pied', status: 'interrupted', km: 12, kmDone: 6, days: [],
+        depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied', status: 'interrupted', km: 12, kmDone: 6, days: [],
         then: { kind: 'ambush', scene: 'lieu-a-scene', encounter: 'enc-test', noSurprise: true },
       },
     });
@@ -405,7 +406,7 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
   const nuitsConsommees = (h: Combatant): number => {
     setup(map({ km: 90 }), [h]);
     const st = banc.getState();
-    const devis = devisDeTrajet(st, st.worldMap!.routes[0], 'pa', 'pied');
+    const devis = devisDeTrajet(st, st.worldMap!.routes[0], lieuDeTest('pa'), 'pied');
     expect(devis.plan?.days).toBe(4); // 24 + 24 + 24 + 18 km : trois nuits en route
     banc.getState().partirEnVoyage('r1', 'pied');
     let garde = 0;

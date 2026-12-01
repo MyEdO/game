@@ -46,7 +46,7 @@ import { nomDe } from '../engine/nom';
 import { armeDePosteDeTest } from '../engine/objetsDeTest.testkit';
 import { oupsMisfire } from '../data/oups';
 import { t } from '../i18n';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 
 let banc: Banc;
@@ -105,7 +105,7 @@ function tirRateSur(jet: number, arme: Weapon): Combatant {
   setBattle([hero, cible], [hero]);
   const res = {
     hit: false, attackerRoll: jet, netSL: -3, location: null, damage: 0, woundsLost: 0,
-    critical: false, advantageTo: null, defenderDefeated: false, log: 'raté.',
+    critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     attackerDetail: { roll: jet, success: false, sl: -3 },
   } as unknown as AttackResult;
   applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
@@ -373,7 +373,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
     const rate = (): void => {
       const res = {
         hit: false, attackerRoll: 33, netSL: -3, location: null, damage: 0, woundsLost: 0,
-        critical: false, advantageTo: null, defenderDefeated: false, log: 'raté.',
+        critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
         attackerDetail: { roll: 33, success: false, sl: -3 },
       } as unknown as AttackResult;
       applyAttackResult(banc.getState, banc.setState, hero, cible, arme, res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' }, enchainement: { mode: 'aucun' } } });
@@ -491,7 +491,7 @@ describe('la casse suspend le coup — mais la reprise rend EXACTEMENT ce que la
   /** Les DEUX Tests ratés sur un double du MÊME échange (LDB 14 l.13) : l'ennemi attaque, le héros pare. */
   const echangeBacle = (): AttackResult => ({
     hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
-    critical: false, advantageTo: null, defenderDefeated: false, log: 'touche.',
+    critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
     attackerDetail: { roll: 33, success: false, sl: -2 },
     defenderDetail: { roll: 44, success: false, sl: -3 },
   }) as unknown as AttackResult;
@@ -593,7 +593,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     setBattle([hero, brute], [hero]);
     const res: AttackResult = {
       hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 5, woundsLost: 3,
-      critical: false, advantageTo: null, defenderDefeated: false, log: 'touche.',
+      critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       defenderDetail: { roll: 33, success: false, sl: -3 },
     } as unknown as AttackResult;
     const suspendu = applyAttackResult(banc.getState, banc.setState, hero, brute, hero.weapons[0], res, { sousAttaque: true, suite: { restitution: { prevActed: false }, manoeuvre: { kind: 'frappe-reactive' } } });
@@ -617,7 +617,7 @@ describe('la SUITE du coup ne se joue qu’APRÈS le dé', () => {
     // ennemi bâclent le MÊME échange, chacun avec une arme Bâclé + Solide (donc un dé à la porte).
     const res: AttackResult = {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', damage: 5, woundsLost: 3,
-      critical: false, advantageTo: null, defenderDefeated: false, log: 'touche.',
+      critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
       attackerDetail: { roll: 33, success: false, sl: -2 },
       defenderDetail: { roll: 44, success: false, sl: -3 },
     } as unknown as AttackResult;

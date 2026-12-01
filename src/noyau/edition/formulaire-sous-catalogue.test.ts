@@ -15,6 +15,7 @@ import { emptyScene } from '../monde/scene';
 import { emptyWorldMap, type MapPlace } from '../worldMap';
 import { idDe, recordDIds } from '../../data/schemas/grammaire/ref';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const CREATURE = 'creature-du-livre-de-test';
 const CARGAISON = 'cargaison-du-livre-de-test';
@@ -47,7 +48,7 @@ describe('le formulaire juge chaque saisie sous le catalogue passé', () => {
 });
 
 describe('l’éditeur écrit la donnée d’un porteur sous le catalogue de son cadre', () => {
-  const lieu: MapPlace = { id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' }, port: { taille: 1, richesse: 1, production: [], surplus: {} } };
+  const lieu: MapPlace = { id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' }, port: { taille: 1, richesse: 1, production: [], surplus: {} } };
   const projet = { scenes: [emptyScene('s', 4, 4)], narratif: emptyNarratif(), worldMap: { ...emptyWorldMap('monde'), places: [lieu] } } as ProjetDEdition;
   const cadre = (catalogue: CadreDuPorteur['catalogue']): CadreDuPorteur => ({ scene: projet.scenes[0], projet, source: { manifeste: null, chapitres: {} }, catalogue });
 

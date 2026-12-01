@@ -8,6 +8,7 @@
  * Le tronc commun des cargaisons vit dans `engine/cargo.ts` ; la cargaison terrestre se charge sur un porteur du
  * groupe (`bulkCarriers`, #327). Marchandage : MSRC 13 l.127, l.158 (`negoceDeCargaison`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { lieuDuGroupe, marcheDuLieu } from './worldMap';
 import { MARCHANDAGE } from '../engine/bargain';
@@ -89,7 +90,7 @@ export interface LandOffer {
  *  par rendu, comme l'écran Port). La rumeur commerciale n'est PAS ici : elle vit sur le board persistant
  *  `store.tradeRumours` (MSRC 13 l.180 : elle vise un AUTRE Lieu), consultée dans l'écran Marché. */
 export interface LandMarketState {
-  placeId: string;
+  placeId: IdDeLieu;
   label: string;
   market: LandMarketProfile;
   offers: LandOffer[];
@@ -108,7 +109,7 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 };
 
 /** Lieu de commerce terrestre courant (place de la carte dont la scène EST la scène courante + `market`). */
-export function currentMarket(get: Get): { placeId: string; label: string; market: LandMarketProfile } | null {
+export function currentMarket(get: Get): { placeId: IdDeLieu; label: string; market: LandMarketProfile } | null {
   const place = lieuDuGroupe(get());
   const market = place && marcheDuLieu(place);
   if (!market) return null;
@@ -168,7 +169,7 @@ function apresHalle(get: Get, set: Set): void {
     actionLabel: t('lm.rumeurCommerciale'),
     difficulty: gossipRule.difficulty,
     stake: combatStakeRef(LAND_GOSSIP_KIND),
-  }, LAND_GOSSIP_KIND, { placeId: cur.placeId });
+  }, LAND_GOSSIP_KIND, { lieu: cur.placeId });
 }
 
 const LAND_GOSSIP_KIND = 'marche-rumeur';
@@ -179,7 +180,7 @@ const LAND_GOSSIP_KIND = 'marche-rumeur';
  *  échéance ni consommation par vente (« autant qu'ils le souhaitent ») → elle demeure sur le board.
  *  EXPORTÉ : générateur commercial UNIQUE, réutilisé tel quel par le Ragot d'auberge du hub de ville
  *  (#352, `innFlow.ts`) — zéro prose de rumeur dupliquée. */
-export function generateTradeRumour(get: Get, set: Set, currentPlaceId: string, rng: import('../engine/dice').RNG): void {
+export function generateTradeRumour(get: Get, set: Set, currentPlaceId: IdDeLieu | null, rng: import('../engine/dice').RNG): void {
   const map = get().worldMap;
   const targets = (map?.places ?? []).filter((p) => p.market && p.id !== currentPlaceId);
   if (targets.length === 0) return; // pas d'autre Lieu de commerce connu → aucune rumeur à raccrocher
@@ -548,7 +549,7 @@ export const TABLES = {
   appliers: {
     [LAND_GOSSIP_KIND]: (get, set, step) => {
       if (!step.result?.success) return {};
-      generateTradeRumour(get, set, String(step.meta?.placeId ?? ''), battleRng());
+      generateTradeRumour(get, set, garanti(step.meta?.lieu, step.id, 'Lieu de la rumeur commerciale'), battleRng());
       return {};
     },
     [LAND_WINE_EVAL_KIND]: (get, set, step) => {

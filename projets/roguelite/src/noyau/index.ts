@@ -16,9 +16,9 @@ export type {
 } from '../../../../src/noyau';
 export {
   aubeApresNuits,
-  canAfford,
   couleurDeMatiere,
   dayIndex,
+  EMPTY_FLOW,
   gesteDeLaisserPasserLeTemps,
   MINUTES_PER_DAY,
   memeSpecialisation,
@@ -38,12 +38,14 @@ export {
   formatMoney,
   fromBrass,
   prixDAchat,
+  refusDuMontant,
   toBrass,
   totalDesBourses,
   unitesDeLObjet,
   unitesDuTrapping,
   PA_PER_CO,
   type Money,
+  type Prix,
 } from '../../../../src/noyau';
 export { deElide } from '../../../../src/i18n';
 export * from './heros';

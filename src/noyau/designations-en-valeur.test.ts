@@ -16,6 +16,7 @@ import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -109,7 +110,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
     party: [heros],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     travelPlan: {
-      routeId: 'traversee', fromPlaceId: 'port-depart', toPlaceId: 'port-arrivee', mode: 'mer',
+      routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
       km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
     },
     pendingSeaActivities: {

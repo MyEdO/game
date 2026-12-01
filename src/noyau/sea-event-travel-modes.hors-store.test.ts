@@ -9,6 +9,7 @@ import { draineCascade } from './cascade.testkit';
 import { emptyScene } from './monde/scene';
 import type { SeaVoyageState } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
@@ -17,8 +18,8 @@ const navire = (daysToEvent?: number) => ({
   ...(daysToEvent === undefined ? {} : { daysToEvent }),
 });
 
-const depart = { id: 'A', label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } };
-const arrivee = { id: 'B', label: 'Arrivée', pos: { x: 10, y: 0 }, scene: { id: 'quai-b' } };
+const depart = { id: lieuDeTest('A'), label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: 'quai-a' } };
+const arrivee = { id: lieuDeTest('B'), label: 'Arrivée', pos: { x: 10, y: 0 }, scene: { id: 'quai-b' } };
 
 function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number) {
   const worldMap: WorldMap = {
@@ -31,7 +32,7 @@ function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number)
     graine: 7,
     etat: {
       worldMap,
-      lieu: 'A',
+      lieu: lieuDeTest('A'),
       scene: emptyScene('quai-a', 2, 2),
       gameTime: 8 * 60,
       lastUpkeepDay: 0,
@@ -44,7 +45,7 @@ function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number)
 
 describe('le délai de l’événement de bord hors des jours de mer détaillés (#4141)', () => {
   it.each([undefined, 3])('sur 800 milles en rapide, une Rude épreuve et un palier couvrent 9 jours (compteur %s)', (daysToEvent) => {
-    const banc = monterLeTrajet({ id: 'mer', a: { id: 'A' }, b: { id: 'B' }, km: 800, modes: ['mer'], sea: true, seaHeading: 'est' }, daysToEvent);
+    const banc = monterLeTrajet({ id: 'mer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 800, modes: ['mer'], sea: true, seaHeading: 'est' }, daysToEvent);
     const get = banc.getState;
     const debut = get().gameTime;
     const paliersAppliques = new Set<NonNullable<SeaVoyageState['fast']>>();
@@ -77,13 +78,13 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
 
   it('le billet de la barge débite le groupe et laisse son propre navire à quai', () => {
     const banc = monterLeTrajet({
-      id: 'fleuve', a: { id: 'A' }, b: { id: 'B' }, km: 16, modes: ['barge-fluviale'], river: true,
-      billets: { 'barge-fluviale': { prix: { pont: 13 }, depuis: { id: 'A' }, maison: 'Billet du banc' } },
+      id: 'fleuve', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 16, modes: ['barge-fluviale'], river: true,
+      billets: { 'barge-fluviale': { prix: { pont: 13 }, depuis: { id: lieuDeTest('A') }, maison: 'Billet du banc' } },
     }, 3);
     const get = banc.getState;
     banc.setState({
       party: get().party.map((hero) => ({ ...hero, skills: [] })),
-      vessel: { ...navire(3), escale: 'A' },
+      vessel: { ...navire(3), escale: lieuDeTest('A') },
     });
     creditBourse(get, banc.setState, get().party[0].id, { gold: 1, silver: 0, brass: 0 });
     const bourse = toBrass(partyMoneyTotal(get));

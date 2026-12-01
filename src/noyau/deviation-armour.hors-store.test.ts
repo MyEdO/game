@@ -16,6 +16,7 @@ import { stepInteraction } from './cascade';
 import { MAIN_RENDUE } from './combatEffects';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -67,7 +68,7 @@ const critWeapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: 
 // armurée du fixture → la Déviation (#43.2) y sacrifie le PA de façon déterministe.
 const critRes = (): AttackResult => ({
   hit: true, attackerRoll: 12, netSL: 4, location: 'corps', critLocation: 'corps', damage: 8, woundsLost: 3,
-  critical: true, advantageTo: null, defenderDefeated: false, log: 'Coup Critique (corps)',
+  critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST,
 });
 
 // Une pièce d'armure PORTÉE (héros) — `wornArmourPoints` la lit (equipped + kind:'armor' + pa + locs).

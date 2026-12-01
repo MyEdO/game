@@ -122,6 +122,9 @@ export function formatMoney(m: Money): string {
   return parts.length ? parts.join(' ') : '0 sc';
 }
 
+/** Un libellé suivi du montant qu'il coûte (`formatMoney`), s'il en coûte un : la forme de tout prix à l'écran. */
+export const avecLeMontant = (libelle: string, montant?: Money): string => (montant ? `${libelle} ${formatMoney(montant)}` : libelle);
+
 /** Épellation française COMPLÈTE d'un montant (#354 : la notation canon « 10/– » n'est pas
  *  auto-explicative — « 10 pistoles d'argent » l'est). SOURCE UNIQUE pour le `title` de `<Coins>`,
  *  jamais dupliquée par écran. */

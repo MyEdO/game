@@ -23,6 +23,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { t } from '../i18n';
 import type { Appel, Bouton } from './elements';
 import { composerLeJeu } from './catalogue';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const REFUSEE = t('coop.intentRefused');
 /** Les régimes coop : sans MJ, MJ à l'hôte, MJ invité au siège 1. */
@@ -92,7 +93,7 @@ describe('#5298 — le dépôt d’un héros à la banque (formulaire) : refusé
 /** Le lieu « Dietershafen » : son port et son auberge. */
 const LIEU: WorldMap = {
   id: 'carte', label: 'Carte', routes: [],
-  places: [{ id: 'bourg', label: 'Dietershafen', pos: { x: 0, y: 0 }, scene: { id: 'place' }, port: resolvePortRef({ ref: 'dietershafen' }), services: [{ id: 'auberge', kind: { id: 'auberge' }, label: 'Auberge' }] }],
+  places: [{ id: lieuDeTest('bourg'), label: 'Dietershafen', pos: { x: 0, y: 0 }, scene: { id: 'place' }, port: resolvePortRef({ ref: 'dietershafen' }), services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, label: 'Auberge' }] }],
 };
 
 describe('#5298 — un service du lieu, décision de groupe : refusé au siège qui ne tient pas le monde', () => {

@@ -17,6 +17,7 @@ import { ensureBourse, setBourseBrass } from '../engine/bourse';
 import { stepPrecision } from './rollSeam';
 import { diseaseLabel } from '../data';
 import { t } from '../i18n';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
 /** L'asile de nuit de Miriam : chambre commune 5 sc (vérole urticante 5 %), repas 3 sc (courante galopante 5 %). ACE 04 l.247 */
@@ -34,7 +35,7 @@ function reposA(service: NonNullable<MapPlace['services']>[number]): void {
   banc = ouvrirLeBanc();
   const place = emptyScene('place', 6, 6);
   place.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-  const carte: WorldMap = { id: 'carte', label: 'Carte', routes: [], places: [{ id: 'bourg', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [service] }] };
+  const carte: WorldMap = { id: 'carte', label: 'Carte', routes: [], places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [service] }] };
   g().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest).map((h) => { const b = ensureBourse(h, idsDeTest); setBourseBrass(b, 1000, idsDeTest); return b; }));
   g().chargerLeProjet({ scenes: [place], entryId: 'place', worldMap: carte, projet: null });
   g().ouvrirLeLieu();
@@ -45,7 +46,7 @@ const vivants = () => g().party.filter((h) => !h.dead);
 
 describe('l’asile de nuit (ACE 04 l.247)', () => {
   it('offre ses seuls couchages et pitances, la salle commune par défaut, aucune chambre', () => {
-    reposA({ id: 'asile', kind: { id: 'auberge' }, rest: { offres: ASILE } });
+    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { offres: ASILE } });
     const [h] = vivants();
     expect(couchagesDeLaNuit(nuit(), g().party, h.id).map((c) => c.id)).toEqual(['commune', 'dehors']);
     expect(foodOptions(nuit(), h).filter((f) => f !== 'ration')).toEqual(['repas', 'rien']);
@@ -53,7 +54,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
   });
 
   it('chaque offre se paie à son prix, sans facteur de qualité', () => {
-    reposA({ id: 'asile', kind: { id: 'auberge' }, rest: { quality: 'grande', offres: ASILE } });
+    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { quality: 'grande', offres: ASILE } });
     const [h] = vivants();
     g().fenetreChoisir('repos', 'pitance', 'repas', h.id);
     expect(toBrass(partsDuRepos(nuit(), g().party)[h.id])).toBe(5 + 3);
@@ -61,7 +62,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
 
   it('dormir joue le risque de chaque offre pour qui la prend, et pour lui seul', () => {
     const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pourcent: 100 } }));
-    reposA({ id: 'asile', kind: { id: 'auberge' }, rest: { offres: certain } });
+    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { offres: certain } });
     const [preneur, ...autres] = vivants();
     g().fenetreChoisir('repos', 'pitance', 'repas', preneur.id);
     for (const a of autres) {
@@ -79,7 +80,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
    *  contagions de la nuit, par héros. */
   function contagionsDuPreneur(reglage: { couchage: 'commune' | 'dehors'; pitance: 'repas' | 'rien' }) {
     const certain = ASILE.map((o) => ({ ...o, risque: { ...o.risque!, pourcent: 100 } }));
-    reposA({ id: 'asile', kind: { id: 'auberge' }, rest: { offres: certain } });
+    reposA({ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, rest: { offres: certain } });
     const [preneur, ...autres] = vivants();
     g().fenetreChoisir('repos', 'couchage', reglage.couchage, preneur.id);
     g().fenetreChoisir('repos', 'pitance', reglage.pitance, preneur.id);
@@ -105,7 +106,7 @@ describe('l’asile de nuit (ACE 04 l.247)', () => {
 
 describe('le couchage par défaut d’un établissement (#4277)', () => {
   it.each([[['commune', 'grande']], [['grande', 'commune']]] as const)('ne dépend pas de l’ordre des offres %j : la grande chambre de troupe', (ids) => {
-    reposA({ id: 'auberge', kind: { id: 'auberge' }, rest: { offres: ids.map((id) => ({ id, source: ACE })) } });
+    reposA({ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { offres: ids.map((id) => ({ id, source: ACE })) } });
     const enGrandeChambre = appariementEnChambres(vivants(), 'grande');
     expect(vivants().map((h) => nuit().perHero[h.id].lodging)).toEqual(vivants().map((h) => enGrandeChambre[h.id]));
   });
@@ -113,7 +114,7 @@ describe('le couchage par défaut d’un établissement (#4277)', () => {
 
 describe('une auberge de grande qualité (LDB 66 l.5)', () => {
   it('chambre et repas au double du livre', () => {
-    reposA({ id: 'auberge', kind: { id: 'auberge' }, rest: { quality: 'grande' } });
+    reposA({ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande' } });
     const [a, b] = vivants();
     for (const h of [a, b]) g().fenetreChoisir('repos', 'pitance', 'repas', h.id);
     expect(nuit().perHero[a.id].lodging).toBe(nuit().perHero[b.id].lodging);
@@ -126,7 +127,7 @@ describe('une auberge de grande qualité (LDB 66 l.5)', () => {
 
 describe('un établissement d’hébergement sans `rest` (#4277 B1)', () => {
   it('ouvre le repos avec les offres du livre, en chambres', () => {
-    reposA({ id: 'auberge', kind: { id: 'auberge' } });
+    reposA({ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } });
     expect(nuit().offres.map((o) => o.id)).toEqual(['commune', 'chambre', 'grande', 'repas']);
     expect(nuit().perHero[vivants()[0].id].lodging).toBe('chambre-1');
   });

@@ -21,7 +21,7 @@ export const MOTIFS_DE_DEPENSE = {
   soins: true,
   passage: true,
   jeuDeTaverne: false,
-  dialogue: false,
+  service: false,
   depot: false,
   perte: false,
   gaspillage: false,

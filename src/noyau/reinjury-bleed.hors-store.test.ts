@@ -9,6 +9,7 @@ import { removeSurgicalTrauma } from '../engine/trauma';
 import type { AttackResult } from '../engine/combat';
 import type { Trauma } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -45,7 +46,7 @@ describe('#190 — réouverture par Dégât localisé au point d’application (
   /** Touche NON-critique, sans overkill, à la localisation `loc` (2 PB perdus). */
   const hit = (loc: string): AttackResult => ({
     hit: true, attackerRoll: 40, netSL: 1, location: loc as never, damage: 2, woundsLost: 2,
-    critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+    critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   });
 
   it('nouveau Dégât à la MÊME Localisation → +N États Hémorragique', () => {

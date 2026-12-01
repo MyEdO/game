@@ -36,6 +36,7 @@ import { refusDeDecisionDeGroupe } from './netOwnership';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const COGUE = findVehicleById('cogue')!;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
@@ -54,9 +55,9 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 1).map((h) => withBourseMoney(h, bourse, idsDeTest)),
     scene: { ...emptyScene('port', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     gameTime: 8 * 60,
-    worldMap: { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } }], routes: [] },
-    lieu: 'A',
-    vessel: { escale: 'A', ...vessel },
+    worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } }], routes: [] },
+    lieu: lieuDeTest('A'),
+    vessel: { escale: lieuDeTest('A'), ...vessel },
     net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
     ...etat,
   };
@@ -64,8 +65,8 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
 
 /** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.ref`). */
 const auPort = (ref: string): Partial<EtatDeJeu> => ({
-  worldMap: { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref }) }], routes: [] },
-  lieu: 'A',
+  worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref }) }], routes: [] },
+  lieu: lieuDeTest('A'),
 });
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
@@ -167,8 +168,8 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
       ...etatInitialDuJeu(),
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      worldMap: { id: 'm', label: 'Mer', places: [{ id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' }, port: { taille: 4, richesse: 4, production: ['commerce-mer'] } as never }], routes: [] },
-      lieu: 'A',
+      worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' }, port: { taille: 4, richesse: 4, production: ['commerce-mer'] } as never }], routes: [] },
+      lieu: lieuDeTest('A'),
       vessel: null,
     }, entrees);
     try {
@@ -213,7 +214,7 @@ describe('#3059 — siège invité : vente, bradage et Conseil disent le refus d
     const lot = { uid: 'lot-2', cargoId: 'bois-mer', enc: 10, basePriceGold: 10 };
     const port = { taille: 4, richesse: 4, production: [] as string[] } as never;
     const partie = aQuai(navire({ cargo: [lot] }), { gold: 500, silver: 0, brass: 0 }, 'invite', {
-      port: { placeId: 'P', label: 'Port', port, offers: [] },
+      port: { placeId: lieuDeTest('P'), label: 'Port', port, offers: [] },
       pendingCouncil: { today: 7, wageBrass: 240, phase: 'choix' },
     });
     try {
@@ -237,7 +238,7 @@ describe('#3059 — bradage au port : refusé sans « commerce » ni Demande pou
     const lot = { uid: 'lot-3', cargoId: 'bois-mer', enc: 10, basePriceGold: 10 };
     const port = { taille: 4, richesse: 4, production: [] as string[] } as never;
     const partie = aQuai(navire({ cargo: [lot] }), { gold: 500, silver: 0, brass: 0 }, 'local', {
-      port: { placeId: 'P', label: 'Port', port, offers: [] },
+      port: { placeId: lieuDeTest('P'), label: 'Port', port, offers: [] },
     });
     try {
       const avant = bourseDuGroupe(partie);
@@ -379,14 +380,14 @@ describe('#4052 — le Blindage ne s’installe que sur un chantier naval spéci
 describe('#4214 — un geste à quai porte sur le navire à quai au lieu du groupe (`refusAQuai`)', () => {
   const riche = { gold: 100000, silver: 0, brass: 0 };
   /** Le groupe à Dietershafen (`D`, chantier naval spécialisé, MDG 03 l.196), le navire à quai à `escale`. */
-  const groupeADietershafen = (escale: string, vessel: Partial<CampaignVessel> = {}) => aQuai(navire({ escale, ...vessel }), riche, 'local', {
+  const groupeADietershafen = (escale: string, vessel: Partial<CampaignVessel> = {}) => aQuai(navire({ escale: lieuDeTest(escale), ...vessel }), riche, 'local', {
     worldMap: {
       id: 'm', label: 'Mer', routes: [], places: [
-        { id: 'S', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ ref: 'salzenmund' }) },
-        { id: 'D', label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref: 'dietershafen' }) },
+        { id: lieuDeTest('S'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'salzenmund' }, port: resolvePortRef({ ref: 'salzenmund' }) },
+        { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref: 'dietershafen' }) },
       ],
     },
-    lieu: 'D',
+    lieu: lieuDeTest('D'),
   });
   const navireAbime = { wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 }, waterLitres: 0 };
   const role = rolesRecrutables()[0].id;
@@ -504,7 +505,7 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
 
   it('hors quai : refus du quai', () => {
     const h = reparateur({ [CONSTRUCTEUR]: 10 }, 10);
-    const { getState: get } = bancDe([h], navire({ escale: 'B', wounds: { current: B - 8, max: B } }));
+    const { getState: get } = bancDe([h], navire({ escale: lieuDeTest('B'), wounds: { current: B - 8, max: B } }));
     expect(devisDeChantier(get().vessel!, bourse, refusAQuai(get()), get().party).refusReparationParLeGroupe).toBe(t('port.pasAQuai'));
     get().reparerParLeGroupe();
     expect(get().pendingCascade).toBeNull();

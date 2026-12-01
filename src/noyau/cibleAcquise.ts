@@ -31,7 +31,8 @@ export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cib
   for (const e of c.activeEffects ?? []) if (e.suppressedPsych) e.suppressedPsych = garder(e.suppressedPsych);
   for (const p of acquis.remplace) desactiverLAfflictionSansTrait(c, p);
   grantPsychTrait(c, acquis.type, cible);
-  const groupe = libelleDeCible(cible, nomDIndividu(get()));
+  const jeu = get();
+  const groupe = libelleDeCible(cible, nomDIndividu(jeu), jeu.catalogue);
   return t(acquis.type === PSY.phobie ? 'cf.phobieAcquise' : acquis.type === PSY.haine ? 'cs.haineGain' : 'cs.animositeGain', { name: nomDe(c), groupe });
 }
 
@@ -41,12 +42,13 @@ export function poserLeTraitAcquis(get: Get, c: Combatant, type: TypeAcquis, cib
 export function acquerirLeTrait(get: Get, set: Set, c: Combatant, type: TypeAcquis, cibles: CiblesAcquises): string | null {
   const { parDefaut } = cibles;
   if (parDefaut !== undefined && (cibles.candidats.length < 2 || !surfaceOf(get, c.id))) return poserLeTraitAcquis(get, c, type, parDefaut);
-  const nom = nomDIndividu(get());
+  const jeu = get();
+  const nom = nomDIndividu(jeu);
   pushStep(set, (i) => choiceStep({
     id: `cibleAcquise-${c.id}-${i}`,
     kind: 'cibleAcquise', actorId: c.id, icon: 'mecanique/psychologie',
     label: t('step.cibleAcquise', { name: nomDe(c) }),
-    options: cibles.candidats.map((cible) => ({ key: cible, label: libelleDeCible(cible, nom), detail: psychologyLabel(traitAcquis(c, type, cible).type) })),
+    options: cibles.candidats.map((cible) => ({ key: cible, label: libelleDeCible(cible, nom, jeu.catalogue), detail: psychologyLabel(traitAcquis(c, type, cible).type) })),
     ...(parDefaut !== undefined ? { defaultChoice: parDefaut } : {}),
     meta: { psychAcquis: type },
   }), revealPurpose('sequence', false));

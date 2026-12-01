@@ -25,6 +25,7 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import { avecLeMontant } from '../engine/money';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
 export interface GesteDExploration {
@@ -87,7 +88,7 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
   for (const p of offresDExploration(s)) {
     for (const o of p.offres) {
       out.push({
-        libelle: p.porteurLabel ? t('exploration.offre', { porteur: p.porteurLabel, action: o.label }) : o.label,
+        libelle: avecLeMontant(p.porteurLabel ? t('exploration.offre', { porteur: p.porteurLabel, action: o.label }) : o.label, o.prix?.montant),
         gestes: [{ verbe: 'jouerAction', args: [p.porteurId, o.id] }],
         ...(o.gate.ok ? {} : { refus: o.gate.reason }),
       });

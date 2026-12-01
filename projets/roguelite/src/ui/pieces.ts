@@ -21,6 +21,7 @@ import {
   type Visee,
   causesDEtat,
   formatMoney,
+  refusDuMontant,
   toBrass,
   type Money,
 } from '../noyau';
@@ -217,11 +218,12 @@ export const casesDuSac = (e: J.PartieDuRoguelite, h: J.Heros, utilisable: boole
 })).join('');
 
 /** Le geste d'achat, seule forme d'un prix : une plaque « verbe · prix », le prix en PX (un nombre, contre les PX
- *  `avoir`) ou en monnaie (contre la bourse `avoir`, écrit par `formatMoney`). Faute de quoi payer, ou sur un `refus`,
+ *  `avoir`) ou en monnaie (contre les bourses de la compagnie de la `partie`, `refusDuMontant`, écrit par
+ *  `formatMoney`). Faute de quoi payer, ou sur un `refus`,
  *  elle est fermée et dit pourquoi au survol ; un prix nul se dit « gratuit ». `suite` : ce qui s'ajoute au prix (des
  *  trophées). */
-export function achat(o: ({ prix: number; avoir: number } | { prix: Money; avoir: Money }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: string; taille?: 'petite' | 'moyenne' | 'appel' }) {
-  const refus = o.refus ?? (typeof o.prix === 'number' ? J.refusDuPrix(o.avoir as number, o.prix) : J.refusDeLaBourse(o.avoir as Money, o.prix));
+export function achat(o: ({ prix: number; avoir: number } | { prix: Money; partie: J.PartieDuRoguelite }) & { verbe: string; attrs: string; refus?: string | null; suite?: string; icone?: string; taille?: 'petite' | 'moyenne' | 'appel' }) {
+  const refus = o.refus ?? ('avoir' in o ? J.refusDuPrix(o.avoir, o.prix) : refusDuMontant(o.partie.etat, o.prix, 'compagnie'));
   const dit = typeof o.prix === 'number' ? (o.prix ? `${o.prix} PX` : '') : (toBrass(o.prix) ? formatMoney(o.prix) : '');
   const prix = [dit || 'gratuit', o.suite].filter(Boolean).join(' · ');
   return plaque(`${esc(o.verbe)} · ${esc(prix)}`, o.attrs, { armee: !refus, fermee: !!refus, taille: o.taille ?? 'moyenne', icone: o.icone ?? '', titre: refus ? esc(refus) : '' });

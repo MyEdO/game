@@ -5,11 +5,12 @@ import {
   carrierUsedEnc, carrierFreeEnc, carrierCanLoad, loadCargo, unloadCargo,
   carriersColocated, transferCargo, splitCargo, removeCargo,
 } from './cargo';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 const lot = (uid: string, cargoId: string, enc: number, basePriceGold = 1): CargoLot => ({ uid, cargoId, enc, basePriceGold });
 
 const mkCarrier = (over: Partial<CargoCarrier> = {}): CargoCarrier => ({
-  id: 'c1', label: 'Mule', hull: 'jambes', capacity: 14, discreteEnc: 0, cargo: [], location: { kind: 'au-lieu', placeId: 'grunburg' }, ...over,
+  id: 'c1', label: 'Mule', hull: 'jambes', capacity: 14, discreteEnc: 0, cargo: [], location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('grunburg') } }, ...over,
 });
 
 describe('CargoCarrier — arithmétique d’Enc (#327 lot B)', () => {
@@ -59,7 +60,7 @@ describe('CargoCarrier — co-localisation (décision 5)', () => {
   it('même Lieu → co-localisés ; Lieux différents → non', () => {
     const a = mkCarrier({ id: 'a' });
     const b = mkCarrier({ id: 'b' });
-    const c = mkCarrier({ id: 'c', location: { kind: 'au-lieu', placeId: 'kemperbad' } });
+    const c = mkCarrier({ id: 'c', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('kemperbad') } } });
     expect(carriersColocated(a, b)).toBe(true);
     expect(carriersColocated(a, c)).toBe(false);
   });
@@ -109,7 +110,7 @@ describe('CargoCarrier — transfert co-localisé (décision 8)', () => {
 
   it('refuse (moved 0) si les porteurs ne sont pas co-localisés', () => {
     const from = mkCarrier({ id: 'mule', cargo: [lot('a', 'vin', 8)] });
-    const to = mkCarrier({ id: 'cart', location: { kind: 'au-lieu', placeId: 'kemperbad' }, capacity: 30 });
+    const to = mkCarrier({ id: 'cart', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('kemperbad') } }, capacity: 30 });
     const r = transferCargo(from, to, 'a', 8, idsDeTest);
     expect(r.moved).toBe(0);
     expect(r.from).toBe(from);

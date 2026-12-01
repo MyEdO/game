@@ -18,13 +18,14 @@ import { setRule } from '../engine/policy';
 import { applySummon } from './summonFlow';
 import { campGain } from './combat/advantagePool';
 import { desDuTest } from '../engine/dice.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const HIT: AttackResult = {
   hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
 describe('Talents d’attaque déclenchée (grantFreeAttack en donnée)', () => {

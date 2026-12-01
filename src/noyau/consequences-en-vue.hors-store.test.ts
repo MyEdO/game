@@ -19,6 +19,7 @@ import { evaluateTest } from '../engine/tests';
 import { fixtureText } from '../i18n/fixtureText';
 import { buildWeatherResistanceSteps } from './travelPostes';
 import { cascadeDeTest } from './cascade.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -27,7 +28,7 @@ const get = () => banc.getState();
 
 const CARTE: WorldMap = {
   id: 'm', label: 'Le Reik',
-  places: [{ id: 'A', label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: 'cerf', kind: { id: 'auberge' } }] }],
+  places: [{ id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' } }] }],
   routes: [],
 };
 

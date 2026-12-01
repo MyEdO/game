@@ -35,7 +35,7 @@ function hero(p: Partial<Combatant>): Combatant {
   }) as Combatant;
 }
 
-const BARBIER: MedicNpc = { id: 'barbier', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures', cost: { gold: 5 } }] };
+const BARBIER: MedicNpc = { id: 'barbier', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 50 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 5, silver: 0, brass: 0 } }] };
 const chirurgien = () => hero({ id: 'doc', talents: [{ talentId: 'chirurgie', times: 1 }] });
 const saignant = (p: Partial<Combatant> = {}) => hero({ id: 'p', label: 'Patient', skills: [], conditions: [{ id: 'hemorragique', value: 1 }], ...p });
 
@@ -56,10 +56,10 @@ describe('l’acte de l’infirmerie : `jetRegler(soins, mode)` sur le brouillon
     expect(banc.getState().journal).toEqual([]);
   });
 
-  it('PNJ à 5 co, bourse vide : aucun acte, aucun brouillon ; le verdict dit « Le groupe n’a pas assez d’argent pour cet acte. »', () => {
+  it('PNJ à 5 co, bourse vide : aucun acte, aucun brouillon ; le verdict dit le tarif que la bourse ne couvre pas', () => {
     poser([hero({ id: 'p', label: 'Patient', skills: [], wounds: blessuresDeBase(12, 4) })], { npc: BARBIER });
     expect(banc.getState().pendingHeal).toBeNull();
-    expect(refusDeLActeALInfirmerie(banc.getState(), 'blessures')).toBe('Le groupe n’a pas assez d’argent pour cet acte.');
+    expect(refusDeLActeALInfirmerie(banc.getState(), 'blessures')).toBe('Pas assez d’argent : il faut 5 CO.');
   });
 
   it('jet lancé : l’acte refusé, dit « Le jet est lancé. »', () => {

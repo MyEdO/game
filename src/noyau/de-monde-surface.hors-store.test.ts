@@ -52,6 +52,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { deDeLaTableTiree } from '../engine/tables';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -241,7 +242,7 @@ const marche = (id: string, label: string) => buildScene({ id, label, desc: '.',
 function carte(): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
-    places: [{ id: 'B', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } }],
+    places: [{ id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'marche-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre', 'vin-eau-de-vie'] } }],
     routes: [],
   };
 }
@@ -255,7 +256,7 @@ function marcheAvecLot(): void {
   get().chargerLeProjet({ scenes: [marche('marche-b', 'Altdorf')], entryId: 'marche-b', worldMap: carte(), projet: null });
   const convoi: Possession = { uid: CARRIER_ID, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] };
   set({
-    landMarket: { placeId: 'B', label: 'Altdorf', market: profile(), offers: [] },
+    landMarket: { placeId: lieuDeTest('B'), label: 'Altdorf', market: profile(), offers: [] },
     tradeRumours: [], journal: [], pendingCascade: null, possessions: [convoi],
   });
   set(persistCarriersCargo(get(), [{ carrierId: CARRIER_ID, cargo: [{ ...lot }] }]));
@@ -727,18 +728,18 @@ describe('#1426 — la fenêtre de LOT d’un étal (halle terrestre)', () => {
 const carteMonde: WorldMap = {
   id: 'cm', label: 'Reikland',
   places: [
-    { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'monde-a' } },
-    { id: 'pb', label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'monde-b' } },
+    { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'monde-a' } },
+    { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'monde-b' } },
   ],
-  routes: [{ id: 'rt', a: { id: 'pa' }, b: { id: 'pb' }, km: 400, modes: ['pied'], perilDie: 0 }],
+  routes: [{ id: 'rt', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 400, modes: ['pied'], perilDie: 0 }],
 };
 const carteMer: WorldMap = {
   id: 'cmer', label: 'Mer des Griffes',
   places: [
-    { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'monde-a' } },
-    { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'monde-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
+    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'monde-a' } },
+    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'monde-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
   ],
-  routes: [{ id: 'rmer', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'rmer', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
 };
 const scenePlate = (id: string): Scene => { const s = emptyScene('scene-test', 6, 6); s.id = id; s.label = id; return s; };
 
@@ -781,7 +782,7 @@ function prepareJourMaritime(seed: number): void {
     gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
     vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
   } as never);
-  const plan = buildSeaPlan(get, 'rmer', 'A', 'B', carteMer.routes[0], { cadence: 'jourParJour' })!;
+  const plan = buildSeaPlan(get, 'rmer', lieuDeTest('A'), lieuDeTest('B'), carteMer.routes[0], { cadence: 'jourParJour' })!;
   set({ vessel: { ...get().vessel!, daysToEvent: 1 }, travelPlan: plan });
 }
 const ouvreJourMaritime = (seed: number): void => { prepareJourMaritime(seed); runSeaDay(get, set); };

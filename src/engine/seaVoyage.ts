@@ -16,6 +16,7 @@
  *    bien, Prix d'offre par Richesse+Taille+Demande) ; brader à 25 % du prix de base (l.399).
  *  - Cargaisons (l.402-436) : type au d100 PAR SAISON, prix de base par saison (Vin : 3d10 CO).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { t } from '../i18n';
 import { seaCargo, seaEvents, type SeaCargoData, type SeaEventsData } from '../data';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex, tableOuverte, type DeDeTable } from './tables';
@@ -228,14 +229,14 @@ export interface PortProfile {
  *  ou à son échéance d'horloge (minute `gameTime`) : bascule des colonnes de l'Index (`colonnes`),
  *  Demande accrue d'une cargaison (`demande`), ou lot offert à l'achat sous son prix de base (`offre`).
  *  MDG 15 l.253, l.256, l.259, l.263 */
-export type AlterationDuMarche = { placeId: string; jusqua: 'escale' | number } & (
+export type AlterationDuMarche = { placeId: IdDeLieu; jusqua: 'escale' | number } & (
   | { colonnes: 'penurie' | 'saturation'; demande?: never; offre?: never }
   | { demande: { cargoId: string; delta: number }; colonnes?: never; offre?: never }
   | { offre: { cargoId: string; enc: number; remisePct: number }; colonnes?: never; demande?: never }
 );
 
 /** Les altérations du port `placeId` encore actives à la minute `now`, dans leur ordre de pose. PUR. */
-export const alterationsDuPort = (alterations: readonly AlterationDuMarche[], placeId: string, now: number): AlterationDuMarche[] =>
+export const alterationsDuPort = (alterations: readonly AlterationDuMarche[], placeId: IdDeLieu, now: number): AlterationDuMarche[] =>
   alterations.filter((a) => a.placeId === placeId && (a.jusqua === 'escale' || a.jusqua > now));
 
 /** Le profil de marché du port sous ses altérations, dans leur ordre de pose. Pénurie (l.253) : les marchandises

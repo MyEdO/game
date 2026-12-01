@@ -22,6 +22,7 @@ import { resolvePortRef, type WorldMap } from './worldMap';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -110,20 +111,20 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
   const worldMap: WorldMap = {
     id: 'carte', label: 'Mer', places: [
       {
-        id: 'A', label: 'Escale', pos: { x: 0, y: 0 }, scene: { id: 'port' },
+        id: lieuDeTest('A'), label: 'Escale', pos: { x: 0, y: 0 }, scene: { id: 'port' },
         port: resolvePortRef({ ref: PORT }),
       },
-      { id: 'B', label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
+      { id: lieuDeTest('B'), label: 'Destination', pos: { x: 10, y: 0 }, scene: { id: 'destination' } },
     ],
-    routes: [{ id: 'route', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+    routes: [{ id: 'route', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
   };
   const banc = ouvrirLeBanc({
     graine: 3, cadence: 'manuel', desFixes: true, etat: {
       party,
       scene: { ...emptyScene('port', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      worldMap, lieu: 'A', gameTime: 8 * 60,
+      worldMap, lieu: lieuDeTest('A'), gameTime: 8 * 60,
       vessel: {
-        uid: 'navire-essai', vehicleId: NAVIRE, escale: 'A', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         wounds: { current: 42, max: 50 }, usure: 4,
         criticals: ['Avarie du gréement', 'Avarie du gréement', 'Fêlure de coque'],
         cargo: [lot(PIECES, 35), lot(BOIS, 30)], ...navire,
@@ -132,7 +133,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
   });
   const get = banc.getState;
   if (lieu === 'mer') {
-    const plan = buildSeaPlan(get, 'route', 'A', 'B', worldMap.routes[0])!;
+    const plan = buildSeaPlan(get, 'route', lieuDeTest('A'), lieuDeTest('B'), worldMap.routes[0])!;
     banc.setState({
       vessel: { ...get().vessel!, escale: undefined, daysToEvent: 5 },
       travelPlan: { ...plan, kmDone: 40, sea: { ...plan.sea!, daysAtSea: 7 } },
@@ -358,7 +359,7 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
     const { getState: get, setState: set } = fixture('port');
     entretien(get);
     choisir(get, 'usure');
-    set({ vessel: { ...get().vessel!, escale: 'B' } });
+    set({ vessel: { ...get().vessel!, escale: lieuDeTest('B') } });
     tester(get, 1);
     expect(stock(get, PIECES)).toBe(35);
     expect(get().vessel!.usure).toBe(4);

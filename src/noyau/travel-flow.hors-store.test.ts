@@ -60,6 +60,7 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -99,9 +100,9 @@ function sceneBAvecLaRencontre(surprise?: 'groupe' | 'ennemis'): Scene {
 }
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {
   return { id: 'c', label: 'c', places: [
-    { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
-    { id: 'pb', label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
-  ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 12, modes: ['pied'], perilDie: 0, ...rp }] };
+    { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
+    { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
+  ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0, ...rp }] };
 }
 function setup(wm: WorldMap, party: Combatant[], scenes = [sceneA(), sceneB()]) {
   banc.setState({ party, gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -468,9 +469,9 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
 describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
   function forcedRoute(km: number): WorldMap {
     return { id: 'c', label: 'c', places: [
-      { id: 'pa', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
-      { id: 'pb', label: 'B', pos: { x: 70, y: 0 }, scene: { id: 'lieu-b-scene' } },
-    ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km, modes: ['diligence', 'pied'], perilDie: 0 }] };
+      { id: lieuDeTest('pa'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
+      { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 0 }, scene: { id: 'lieu-b-scene' } },
+    ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: ['diligence', 'pied'], perilDie: 0 }] };
   }
 
   it('conducteur JOUEUR (humanControlled) → la cascade travelDay s’ouvre sur une étape rythmeForceATerre influençable', () => {

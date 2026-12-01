@@ -3,6 +3,7 @@
  * monnaie — types PURS, sans logique, tenus hors du store.
  * Le store les ré-exporte (les imports existants `from './store'` restent valides).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import type { Availability, CharKey, Difficulty, HitLocation, Weapon, FireArc, Combatant, EffectSource, ContexteDeTest, Main } from '../engine/types';
 import type { DiceSpec } from '../engine/dice';
@@ -35,7 +36,7 @@ import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import type { Money } from '../engine/money';
 import type { SupportDetail, TestDesigne } from '../engine/skills';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
+import type { Prix, SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { TestNomme } from '../engine/reglesChiffrees';
 import type { GenreDeCascade, IssueDeTestEtendu, RegleDeSucces } from './tablesPosees';
 import type { MenaceId } from '../engine/menace';
@@ -1757,6 +1758,9 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
+   *  (MSRC 13 l.180). */
+  lieu?: IdDeLieu;
   repriseDuRepos?: import('./restFlow').RepriseDuRepos;
   /** Donnée de la rangée et UID de la bête visée par le Test d'interlude (LDB 22 l.24, l.103). */
   incidentDeBete?: [Extract<GameOp, { op: 'incidentDeBete' }>];
@@ -1817,6 +1821,10 @@ export interface CascadeStepMeta {
   flowSource?: string;
   /** Coût d'Avantage d'une étape `choixDeclenche` (dépensé sur OUI si payable) — absent = gratuit. */
   coutEnAvantage?: number;
+  /** Prix du OUI d'une étape `choixDeFlux` ou `choixDeclenche`, résolu à l'offre en sous de cuivre, et son payeur,
+   *  le décideur de l'étape pour un payeur `heros` : débité avant sa branche (`prixDeLEtape`). MyEdO/game#5468 */
+  prixDuChoix?: number;
+  payeurDuChoix?: Prix['payeur'];
   /** Trait psy qu'acquiert le porteur d'une étape `cibleAcquise` (ADE II 09 l.9, l.15), envers la Cible choisie
    *  (`noyau/cibleAcquise.ts`). */
   psychAcquis?: TypeAcquis;
@@ -2444,7 +2452,7 @@ export interface PendingCascade extends MultiPending<CascadeStep> {
    *  sans garde de synchro puisque `pendingCascade` est DÉJÀ null post-`advanceCascade` (#387, patron #383).
    *  `evenementJoue` : la cascade est CELLE de l'événement de port (sa `consequence` a suspendu,
    *  `finalizePortArrivalTo`) — sa clôture fait seulement l'arrivée au lieu. */
-  portArrival?: { toPlaceId: string; allow: boolean; evenementJoue?: boolean };
+  portArrival?: { toPlaceId: IdDeLieu; allow: boolean; evenementJoue?: boolean };
   /** Repos MULTI-JOURS authoré (#347, `noyau/restFlow.ts`) : nuits ENCORE à enchaîner après CETTE
    *  cascade + le contexte de repos (couchage/pitance par héros) nécessaire pour reconstruire la nuit
    *  suivante. La clôture ('night' purpose) enchaîne `continueRestNights` tant que `nightsLeft > 0` —

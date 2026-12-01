@@ -16,6 +16,7 @@ import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const depart = emptyScene('depart-camp', 10, 10);
 const arrivee = emptyScene('arrivee-camp', 10, 10);
@@ -23,10 +24,10 @@ const carte: WorldMap = {
   id: 'camp', label: 'Campement',
   params: { perilDie: 0 },
   places: [
-    { id: 'depart', label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: depart.id } },
-    { id: 'arrivee', label: 'Arrivée', pos: { x: 5, y: 5 }, scene: { id: arrivee.id } },
+    { id: lieuDeTest('depart'), label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: depart.id } },
+    { id: lieuDeTest('arrivee'), label: 'Arrivée', pos: { x: 5, y: 5 }, scene: { id: arrivee.id } },
   ],
-  routes: [{ id: 'route-du-camp', a: { id: 'depart' }, b: { id: 'arrivee' }, km: 5, modes: ['pied'] }],
+  routes: [{ id: 'route-du-camp', a: { id: lieuDeTest('depart') }, b: { id: lieuDeTest('arrivee') }, km: 5, modes: ['pied'] }],
 };
 
 function preparerVoyage(options: {

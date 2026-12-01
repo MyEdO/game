@@ -5,6 +5,7 @@
  * son devis prévoit (`devisDeTrajet`) ; un voyage interrompu se reprend (`reprendreLeVoyage`). Lecteur PUR, lu par la projection
  * des hôtes (`hote/projection.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import { CADRE, lieuDuGroupe, otherEnd, placeById, positionsDeRendu, routesCliquables, visiblePlaces, type MapPlace, type WorldMap } from './worldMap';
@@ -31,7 +32,7 @@ export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: str
 
 /** Un trajet depuis le lieu du groupe : sa route, sa destination (`destination`, son id ; `vers`, son nom), sa
  *  longueur (`distanceDeRoute`), et chacun de ses modes. */
-export interface TrajetEnVue { route: string; destination: string; vers: string; distance: Distance; modes: ModeDuTrajet[] }
+export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[] }
 
 /** Un lieu sur le plan : son nom, sa position dans le cadre de la carte (0..1 sur chaque axe), s'il est celui où se
  *  tient le groupe, et chaque trajet qui y mène depuis lui. */

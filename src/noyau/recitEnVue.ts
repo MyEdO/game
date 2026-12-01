@@ -4,6 +4,7 @@
  * qui en reste, la durée du voyage arrivé et chaque journée du segment (`journeeEnVue`). Lecteur PUR, lu par la
  * projection des hôtes (`hote/projection.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
 import { distanceDeRoute, type Distance } from '../engine/travel';
 import { fenetreDuJeu } from './combatAuto';
@@ -17,7 +18,7 @@ import { nomDuLieu } from './worldMap';
  *  segment. */
 export interface RecitEnVue {
   issue: 'arrivee' | 'interruption' | 'arret' | 'embuscade';
-  depart: string; arrivee: string; route: string; de: string; vers: string;
+  depart: IdDeLieu; arrivee: IdDeLieu; route: string; de: string; vers: string;
   mode: ModeEnVue;
   distance: Distance; reste: Distance | null; dureeMin: number | null;
   journees: JourneeEnVue[];
@@ -27,7 +28,7 @@ export interface RecitEnVue {
 export function recitEnVue(s: Jeu): RecitEnVue | null {
   const r = s.travelRecap;
   if (!r || fenetreDuJeu(s)?.cle !== 'recitDeVoyage') return null;
-  const nom = (id: string) => nomDuLieu(s.worldMap, id);
+  const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);
   const arrive = r.status === 'arrived';
   return {
     issue: r.then ? 'embuscade' : arrive ? 'arrivee' : r.status === 'interrupted' ? 'interruption' : 'arret',

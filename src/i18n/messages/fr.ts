@@ -91,15 +91,14 @@ export const fr = {
   'hitloc.corps': 'Corps',
   'hitloc.jambeG': 'Jambe gauche',
   'hitloc.jambeD': 'Jambe droite',
-  // Modes de défense (LDB 13) — lu par `DEFENSE_LABEL` (`engine/combat.ts`).
-  // Ligne de touche sans effet sur une coque (MDG 13) — lue par `phraseDeTouche` (`engine/combat.ts`).
+  // Ligne de touche sans effet sur une coque (MDG 13) — lue par `phraseDeTouche` (`hote/journal.ts`).
   'touche.sansEffetCoque': '{tete}, sans effet sur la coque ({raison}).',
   'touche.coquePetitesArmes': 'les tirs de petites armes n’infligent pas assez de Dégâts pour avoir un effet sur un vaisseau',
   'touche.coqueTropPetit': 'trop petit pour entamer cette coque',
   // LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 17 l.68 — lues par `phraseDeTouche` et `CritLocationPicker`.
   'touche.nouvelleLocalisation': 'nouvelle Localisation : {lieu}',
   'touche.nouvelleLocalisationAuChoix': 'au choix (Je ne faillirai pas !)',
-  // La ligne de touche (`phraseDeTouche`, `engine/combat.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.605 ; AA 10 l.98 ; ADE II 08 l.292.
+  // La ligne de touche (`phraseDeTouche`, `hote/journal.ts`), les noms par `nomDe` (#4017). LDB 18 l.53 ; MDG 13 l.605 ; AA 10 l.98 ; ADE II 08 l.292.
   'touche.tete': '{attaquant} touche {cible}',
   'touche.teteDuSort': '{attaquant} lance {sort} sur {cible}',
   'touche.localisee': '{tete} ({lieu})',
@@ -108,6 +107,8 @@ export const fr = {
   'touche.critique': '{phrase} — CRITIQUE !',
   'touche.mitigationStructure': 'BE {be} × {mult} (Taille {taille} contre {tailleAttaquant}) = {total}, +PA',
   'touche.mitigationNulle': 'rien',
+  'touche.mitigationBE': 'BE',
+  'touche.mitigationPA': 'PA',
   // L'issue d'une attaque sans touche (`AttackResult.log`, `engine/combat.ts`). LDB 12 l.160 ; LDB 85 l.134.
   'touche.rateEtAvantage': '{attaquant} rate son attaque ; {cible} gagne +1 Avantage.',
   'touche.echangeNeutre': "Échange neutre : ni {attaquant} ni {cible} ne prend l'avantage.",
@@ -2582,7 +2583,6 @@ export const fr = {
   'pos.aucunLieu': 'Aucun lieu courant (hors campagne).',
   'pos.dejaAvecLeGroupe': 'Déjà avec le groupe.',
   'pos.ailleurs': '{chose} n’est pas là où se trouve le groupe.',
-  'pos.immeubleImmobile': 'Un immeuble ne bouge pas : il reste à son lieu.',
   'pos.reprendreEmbarquee': 'Cette possession est embarquée — utilisez Débarquer.',
   'pos.pasEmbarquee': 'Cette possession n’est pas embarquée.',
   'pos.embarquerPasAvecLeGroupe': 'Cette possession doit être avec le groupe pour embarquer.',
@@ -3254,7 +3254,8 @@ export const fr = {
   'store.searchPlaceFallback': 'les lieux',
   'store.propInerte': '{what} : rien à en tirer.',
   'store.propInerteFallback': 'Ce décor',
-  'store.dialogueNoMoney': 'Pas assez d’argent pour cette option.',
+  'bourse.montantRefuse': 'Pas assez d’argent : il faut {cost}.',
+  'bourse.prixSansPayeur': 'Aucun héros ne paie ce prix.',
 
   // ── ASSISE (`noyau/monde/seating.ts`, `seating.*`) : le meneur prend place à un meuble, ou s'en relève. ──
   'seating.sat': 'Vous prenez place.',
@@ -4099,7 +4100,6 @@ export const fr = {
 
   // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).
   'medic.aidRequired': 'Aide Médicale requise avant de rééduquer le membre.',
-  'medic.tooExpensive': 'Le groupe n’a pas assez d’argent pour cet acte.',
   'medic.inCombat': 'En combat, les soins passent par la barre d’action (un acte = une Action).',
   'medic.patientIntrouvable': 'Patient introuvable.',
   'medic.rienASoigner': '{name} n’a rien à soigner.',

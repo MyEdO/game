@@ -9,6 +9,7 @@ import { cargoTotalEnc, findCargoById, removeCargo } from './cargo';
 import type { RNG } from './dice';
 import { deMax, desEnSuite } from './dice.testkit';
 import { datasetObject, setObjectDataset } from '../data/overrides';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
@@ -123,15 +124,15 @@ describe('Commerce terrestre MSRC 13 — RUMEURS (l.176-303)', () => {
 
   it('board CROSS-LIEU (l.180) : le prix double UNIQUEMENT au Lieu désigné et pour le bien visé', () => {
     const board: TradeRumour[] = [
-      { placeId: 'altdorf', biens: ['vin-eau-de-vie', 'vivres'], mult: 2, text: '…', heardDay: 3 },
+      { placeId: lieuDeTest('altdorf'), biens: ['vin-eau-de-vie', 'vivres'], mult: 2, text: '…', heardDay: 3 },
     ];
-    expect(tradeRumourApplies(board[0], 'altdorf', 'vin-eau-de-vie')).toBe(true);
-    expect(tradeRumourApplies(board[0], 'altdorf', 'metal')).toBe(false); // bien hors rumeur
-    expect(tradeRumourApplies(board[0], 'kemperbad', 'vin-eau-de-vie')).toBe(false); // autre Lieu
-    expect(tradeRumourMult(board, 'altdorf', 'vin-eau-de-vie')).toBe(2);
-    expect(tradeRumourMult(board, 'altdorf', 'metal')).toBe(1);
-    expect(tradeRumourMult(board, 'kemperbad', 'vin-eau-de-vie')).toBe(1);
-    expect(tradeRumourMult([], 'altdorf', 'vin-eau-de-vie')).toBe(1);
+    expect(tradeRumourApplies(board[0], lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(true);
+    expect(tradeRumourApplies(board[0], lieuDeTest('altdorf'), 'metal')).toBe(false); // bien hors rumeur
+    expect(tradeRumourApplies(board[0], lieuDeTest('kemperbad'), 'vin-eau-de-vie')).toBe(false); // autre Lieu
+    expect(tradeRumourMult(board, lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(2);
+    expect(tradeRumourMult(board, lieuDeTest('altdorf'), 'metal')).toBe(1);
+    expect(tradeRumourMult(board, lieuDeTest('kemperbad'), 'vin-eau-de-vie')).toBe(1);
+    expect(tradeRumourMult([], lieuDeTest('altdorf'), 'vin-eau-de-vie')).toBe(1);
   });
 });
 

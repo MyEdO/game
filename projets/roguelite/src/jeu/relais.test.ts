@@ -1,11 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice,
-  nouvellePartie, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, rentrer, SEMAINE_DE_REPOS,
+  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice, enCouronnes,
+  nouvellePartie, palierSuivant, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, refusDesLarmes, rentrer, SEMAINE_DE_REPOS,
   TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
 } from './index';
 import {
-  aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  aubeApresNuits, dayIndex, formatMoney, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
   poserLesReglesDuRoguelite, saitSoigner, toBrass,
 } from '../noyau';
 import { relireLaPartie } from './partie.testkit';
@@ -324,8 +324,9 @@ describe('le soin de l’hospice', () => {
     try {
       poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1] - 1);
       const bourses = e.roster.map((x) => couronnes([x]));
-      expect(refusDeLHospice(e, e.heros(id)!, 'blessures')).toBe(t('medic.tooExpensive'));
-      expect(confierALHospice(e, id, 'blessures')).toBe(t('medic.tooExpensive'));
+      const refus = t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(TARIFS_DE_L_HOSPICE.blessures[1]!)) });
+      expect(refusDeLHospice(e, e.heros(id)!, 'blessures')).toBe(refus);
+      expect(confierALHospice(e, id, 'blessures')).toBe(refus);
       expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
       expect(e.heros(id)!.c.wounds.current).toBe(3);
     } finally { e.session.partie.fermer(); }
@@ -397,6 +398,36 @@ describe('le soin de l’hospice', () => {
       expect(e.journal[0]).toContain('Larmes de Shallya');
       expect(e.etat.party).toEqual([]);
       expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('des Larmes que les bourses de la compagnie ne couvrent pas sont refusées avant la prière, sans débit (MyEdO/game#5468)', () => {
+    const { e, id } = aLHospice(2, 3);
+    try {
+      e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+      poserLaBourse(e, PRIX_DES_LARMES[2]! - 1);
+      const refus = t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(PRIX_DES_LARMES[2]!)) });
+      expect(refusDesLarmes(e, e.heros(id)!)).toBe(refus);
+      expect(prierLesLarmes(e, id)).toBe(refus);
+      expect(couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]! - 1);
+      expect(e.heros(id)!.c.traumas).toHaveLength(1);
+    } finally { e.session.partie.fermer(); }
+  });
+});
+
+describe('bâtir au hameau (le `prix` du palier, MyEdO/game#5468)', () => {
+  it('les bourses de toute la compagnie paient le palier ; un palier qu’elles ne couvrent pas est refusé sans débit ni chantier', () => {
+    const e = nouvellePartie(4);
+    try {
+      poserLesTrophees(e, 10);
+      const cout = palierSuivant(e, 'temple')!.cout;
+      poserLaBourse(e, cout - 1);
+      expect(ameliorer(e, 'temple')).toBe(t('bourse.montantRefuse', { cost: formatMoney(enCouronnes(cout)) }));
+      expect([couronnes(e.roster), e.batiments.temple]).toEqual([cout - 1, 0]);
+      expect(e.etat.party, 'au hameau, personne n’est engagé : la compagnie paie seule').toEqual([]);
+      poserLaBourse(e, cout + 1);
+      expect(ameliorer(e, 'temple')).toBeNull();
+      expect([couronnes(e.roster), e.batiments.temple]).toEqual([1, 1]);
     } finally { e.session.partie.fermer(); }
   });
 });

@@ -45,8 +45,9 @@ describe('l’hospice dit avant le clic ce qu’il refuse', () => {
     const { e, h, dechirure } = hospice(6);
     expect(dechirure).toContain('Soigner · 20 CO');
     expect(dechirure).toMatch(/\sdisabled[\s>]/);
-    expect(dechirure).toContain(`data-bulle="${t('medic.tooExpensive')}"`);
-    expect(J.confierALHospice(e, h.c.id, 'traumatisme')).toBe(t('medic.tooExpensive'));
+    const refus = t('bourse.montantRefuse', { cost: '20 CO' });
+    expect(dechirure).toContain(`data-bulle="${refus}"`);
+    expect(J.confierALHospice(e, h.c.id, 'traumatisme')).toBe(refus);
   });
 
   it('la bourse suffit : « Soigner la déchirure » s’ouvre et annonce le Test de Guérison des sœurs', () => {

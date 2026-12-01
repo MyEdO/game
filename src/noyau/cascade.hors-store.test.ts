@@ -34,6 +34,7 @@ import type { CascadeStep, BatchParticipant } from './pendings';
 import type { Combatant } from '../engine/types';
 import { ligneDeTexte } from '../engine/journal';
 import { texteDe, texteOuNomDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -711,7 +712,7 @@ describe('reprise du pilote immédiat : le contexte de lancement voyage avec la 
     g().ensemencerLeTirage(5);
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Brawn', seed: 1 });
     s({ party: [h], vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } } });
-    s({ travelPlan: buildSeaPlan(g, 'r1', 'A', 'B', { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
+    s({ travelPlan: buildSeaPlan(g, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'commande' })! });
     return h;
   };
   const bande = (h: Combatant, label: string) => buildBand(g, { id: `bande-${label}`, kind: cleDeFixture('repriseNeutre'), label: fixtureText(label), difficulty: 'intermediaire', porteurs: [{ actor: h, ligne }] })!;

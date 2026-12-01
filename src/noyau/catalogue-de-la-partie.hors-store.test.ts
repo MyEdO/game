@@ -24,6 +24,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { objetDuNarratif, objetInstanciableDuNarratif } from './monde/resolveursDuNarratif';
 import { recruterLEquipage } from './portFlow';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 /** Une règle booléenne de fixture, déclarée par la suite. */
 const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[number] = {
@@ -85,11 +86,11 @@ describe('le catalogue de la partie', () => {
     const b = catalogueDuNavire(coque.crew + 1);
     const recueillisSansSolde = [{ roleId: 'navigateur', count: 1 }];
     banc.setState({
-      lieu: 'quai', worldMap: {
-        id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: 'quai', label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
+      lieu: lieuDeTest('quai'), worldMap: {
+        id: 'mer-du-banc', label: 'Mer du banc', places: [{ id: lieuDeTest('quai'), label: 'Quai', pos: { x: 0, y: 0 }, scene: { id: 'quai' } }], routes: [],
       },
       vessel: {
-        vehicleId: profil.id, escale: 'quai', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
+        vehicleId: profil.id, escale: lieuDeTest('quai'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         crew: [{ roleId: 'mousse', count: coque.crew - 1 }], recueillisSansSolde,
       },
     });

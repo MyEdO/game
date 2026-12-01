@@ -26,6 +26,7 @@ import { poserLaCampagne } from './campagne.testkit';
 import { applyEffects } from './combatEffects';
 import { appliquerLInstantane, instantaneDeLaCoop } from './coop';
 import { arriverAuLieu } from './lieuFlow';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -52,7 +53,7 @@ const narratif: NarratifBlock = {
 };
 
 const worldMap: WorldMap = {
-  id: 'snap-carte', label: 'Carte', places: [{ id: 'p', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-a' } }], routes: [],
+  id: 'snap-carte', label: 'Carte', places: [{ id: lieuDeTest('p'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'scene-a' } }], routes: [],
 };
 
 describe('chargerLeProjet — la scène d’entrée est une scène du paquet, ou le chargement LÈVE', () => {
@@ -110,7 +111,7 @@ describe('#766 — save de campagne auto-suffisante et rejouable', () => {
 
   it('un lieu de la sauvegarde mène à la scène embarquée, même si le projet a renommé son id', () => {
     const lancerAvecPorte = (porteId: string) => {
-      const ville = { id: 'ville', label: 'Ville', pos: { x: 1, y: 0 }, scene: { id: porteId } };
+      const ville = { id: lieuDeTest('ville'), label: 'Ville', pos: { x: 1, y: 0 }, scene: { id: porteId } };
       banc.getState().chargerLeProjet({
         scenes: [scene('scene-a'), scene(porteId)],
         entryId: 'scene-a',

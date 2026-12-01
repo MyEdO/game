@@ -256,7 +256,7 @@ export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boole
   if ((la.kind === 'embarquee' && la.hostUid === b.id) || (lb.kind === 'embarquee' && lb.hostUid === a.id)) return true;
   switch (la.kind) {
     case 'avec-le-groupe': return lb.kind === 'avec-le-groupe';
-    case 'au-lieu': return lb.kind === 'au-lieu' && lb.placeId === la.placeId;
+    case 'au-lieu': return lb.kind === 'au-lieu' && lb.ref.lieu === la.ref.lieu;
     case 'embarquee': return lb.kind === 'embarquee' && lb.hostUid === la.hostUid;
   }
 }

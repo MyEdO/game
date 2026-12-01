@@ -19,6 +19,7 @@ import { garanti } from '../lib/garanti';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import type { Combatant, ItemInstance, Weapon } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(20261116); });
@@ -58,7 +59,7 @@ describe('arme lancée (LDB 14 l.142 ; #4330)', () => {
   });
 });
 
-const RATE: AttackResult = { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, log: 'manque sa cible.' };
+const RATE: AttackResult = { hit: false, attackerRoll: 88, netSL: -3, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
 
 /** Les objets au sol : la case de leur décor et leur lot (`deposerAuSol`). */
 const auSol = (): { pos: { x: number; y: number }; lot: ItemInstance[] }[] => {

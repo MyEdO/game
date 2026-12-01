@@ -31,6 +31,7 @@ import type { Combatant, Weapon } from '../../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { buildSeaPlan } from '../../noyau/seaVoyageFlow';
 import { MINUTES_PER_DAY } from '../../engine/clock';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const sorcierDeTest = () => herosDeScenario(idsDeTest, 'sorcier');
 
@@ -101,7 +102,7 @@ describe('Test opposé à jet figé en coop : masqué chez l’invité avant sa 
         vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         meteosImposees: [{ label: 'Brouillard', jusqua: MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
       } });
-      const plan = buildSeaPlan(banc.getState, 'route', 'a', 'b', { km: 100, seaHeading: 'est' })!;
+      const plan = buildSeaPlan(banc.getState, 'route', lieuDeTest('a'), lieuDeTest('b'), { km: 100, seaHeading: 'est' })!;
       banc.setState({ travelPlan: { ...plan, interrupted: true } });
     }
     const { guest, chezLInvite } = table(banc, 'h');

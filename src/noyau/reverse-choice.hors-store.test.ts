@@ -7,6 +7,7 @@ import { evaluateTest, reverseRoll } from '../engine/tests';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest, blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -100,7 +101,7 @@ describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’i
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
-          defenderDefeated: false, log: 'raté',
+          defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
       },
@@ -138,7 +139,7 @@ describe('flux `attaque` (LDB 23 l.209 — Corps à corps/Projectiles, jusqu’i
         attackerId: 'A', targetId: 'B', location: null,
         result: {
           hit: false, attackerRoll: 82, netSL: -4, critical: false, advantageTo: 'defenseur',
-          defenderDefeated: false, log: 'raté',
+          defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         } as never,
       },
@@ -162,7 +163,7 @@ describe('flux `defense` (LDB 23 l.209 — Parade = Corps à corps)', () => {
         attackerId: 'E', defenderId: 'H', weapon: { name: 'Gourdin', type: 'melee', damage: { plusBF: false, flat: 4 }, qualities: [] },
         location: null, atk, mode: 'parade', def,
         result: {
-          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+          hit: true, attackerRoll: 30, netSL: 5, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
           attackerDetail: { label: 'Corps à corps', difficulty: 'intermediaire', base: 40, modifier: 0, target: 40, roll: 30, success: true, sl: 1 },
           defenderDetail: { label: 'Parade', difficulty: 'intermediaire', base: 45, modifier: 0, target: 45, roll: 82, success: false, sl: -4 },
         },

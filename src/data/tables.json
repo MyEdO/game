@@ -3162,40 +3162,31 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "money",
-            "atLeast": {
+          "kind": "choix",
+          "invite": "Acheter le vieux livre",
+          "prix": {
+            "montant": {
               "brass": 2400
-            }
+            },
+            "payeur": "heros"
           },
-          "alors": {
-            "kind": "choix",
-            "invite": "Acheter le vieux livre (10 CO)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": -2400
-                    }
-                  },
-                  {
-                    "op": "modificateurDActivite",
-                    "activites": [
-                      "recherche-de-savoir"
-                    ],
-                    "mod": 20,
-                    "classes": [
-                      "lettres"
-                    ]
-                  }
-                ]
-              }
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "modificateurDActivite",
+                  "activites": [
+                    "recherche-de-savoir"
+                  ],
+                  "mod": 20,
+                  "classes": [
+                    "lettres"
+                  ]
+                }
+              ]
             }
           }
         },
@@ -3794,37 +3785,28 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "money",
-            "atLeast": {
+          "kind": "choix",
+          "invite": "Payer un pichet de bière",
+          "prix": {
+            "montant": {
               "brass": 3
-            }
+            },
+            "payeur": "heros"
           },
-          "alors": {
-            "kind": "choix",
-            "invite": "Payer un pichet de bière (3 sc)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": -3
-                    }
-                  },
-                  {
-                    "op": "modificateurDActivite",
-                    "activites": [
-                      "dernieres-nouvelles"
-                    ],
-                    "mod": 10
-                  }
-                ]
-              }
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "modificateurDActivite",
+                  "activites": [
+                    "dernieres-nouvelles"
+                  ],
+                  "mod": 10
+                }
+              ]
             }
           }
         }
@@ -6020,36 +6002,27 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "money",
-            "atLeast": {
+          "kind": "choix",
+          "invite": "Payer un flagon de bière",
+          "prix": {
+            "montant": {
               "brass": 6
-            }
+            },
+            "payeur": "heros"
           },
-          "alors": {
-            "kind": "choix",
-            "invite": "Payer un flagon de bière (6 d)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": -6
-                    }
-                  },
-                  {
-                    "op": "activiteOfferte",
-                    "activites": [
-                      "dernieres-nouvelles-5e"
-                    ]
-                  }
-                ]
-              }
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "dernieres-nouvelles-5e"
+                  ]
+                }
+              ]
             }
           }
         }
@@ -6113,73 +6086,50 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "money",
-            "atLeast": {
-              "silver": 1
-            }
+          "kind": "choix",
+          "invite": "Se faire prédire l’avenir",
+          "prix": {
+            "montant": {
+              "brass": 12
+            },
+            "payeur": "heros"
           },
-          "alors": {
-            "kind": "choix",
-            "invite": "Se faire prédire l’avenir (1 pa)",
-            "oui": {
-              "kind": "sequence",
-              "etapes": [
-                {
-                  "kind": "effet",
-                  "effet": {
-                    "type": "ops",
-                    "on": "heros",
-                    "ops": [
-                      {
-                        "op": "money",
-                        "montant": {
-                          "brass": -12
-                        }
-                      }
-                    ]
+          "oui": {
+            "kind": "si",
+            "condition": {
+              "kind": "talent",
+              "id": "destinee-5e"
+            },
+            "alors": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "rollTable",
+                    "table": {
+                      "id": "tableau-des-destinees-5e"
+                    },
+                    "memoriser": "destinee"
                   }
-                },
-                {
-                  "kind": "si",
-                  "condition": {
-                    "kind": "talent",
-                    "id": "destinee-5e"
-                  },
-                  "alors": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "rollTable",
-                          "table": {
-                            "id": "tableau-des-destinees-5e"
-                          },
-                          "memoriser": "destinee"
-                        }
-                      ]
-                    }
-                  },
-                  "sinon": {
-                    "kind": "effet",
-                    "effet": {
-                      "type": "ops",
-                      "on": "heros",
-                      "ops": [
-                        {
-                          "op": "grantTalent",
-                          "talent": {
-                            "id": "destinee-5e"
-                          }
-                        }
-                      ]
+                ]
+              }
+            },
+            "sinon": {
+              "kind": "effet",
+              "effet": {
+                "type": "ops",
+                "on": "heros",
+                "ops": [
+                  {
+                    "op": "grantTalent",
+                    "talent": {
+                      "id": "destinee-5e"
                     }
                   }
-                }
-              ]
+                ]
+              }
             }
           }
         }
@@ -6205,44 +6155,35 @@
         },
         "ops": [],
         "consequence": {
-          "kind": "si",
-          "condition": {
-            "kind": "money",
-            "atLeast": {
+          "kind": "choix",
+          "invite": "Acheter le vieux livre",
+          "prix": {
+            "montant": {
               "brass": 480
-            }
+            },
+            "payeur": "heros"
           },
-          "alors": {
-            "kind": "choix",
-            "invite": "Acheter le vieux livre (2 GC)",
-            "oui": {
-              "kind": "effet",
-              "effet": {
-                "type": "ops",
-                "on": "heros",
-                "ops": [
-                  {
-                    "op": "money",
-                    "montant": {
-                      "brass": -480
-                    }
+          "oui": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "heros",
+              "ops": [
+                {
+                  "op": "activiteOfferte",
+                  "activites": [
+                    "recherche-de-savoir-5e"
+                  ]
+                },
+                {
+                  "op": "grantReverseToken",
+                  "activite": {
+                    "id": "recherche-de-savoir-5e"
                   },
-                  {
-                    "op": "activiteOfferte",
-                    "activites": [
-                      "recherche-de-savoir-5e"
-                    ]
-                  },
-                  {
-                    "op": "grantReverseToken",
-                    "activite": {
-                      "id": "recherche-de-savoir-5e"
-                    },
-                    "sens": "avantage",
-                    "entreDeuxAventures": true
-                  }
-                ]
-              }
+                  "sens": "avantage",
+                  "entreDeuxAventures": true
+                }
+              ]
             }
           }
         },

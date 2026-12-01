@@ -9,6 +9,7 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, damageCampaignVessel, healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const NAVIRE: Omit<VehicleData, 'id'> & { id: string } = {
   id: 'voilier-dessai',
@@ -50,7 +51,7 @@ function jouerUnJourDUsure(current: number) {
       wounds: { current, max: 50 },
     },
   });
-  const plan = buildSeaPlan(get, 'r1', 'A', 'B', { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
+  const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' }, { cadence: 'jourParJour' })!;
   set({ travelPlan: { ...plan, sea: { ...plan.sea!, forcedEventId: USURE.id } } });
   runSeaDay(get, set);
   return { get, set };

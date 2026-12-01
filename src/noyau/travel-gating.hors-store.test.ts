@@ -20,6 +20,7 @@ import { ligneDeTexte } from '../engine/journal';
 import type { TravelPlan } from './travelFlow';
 import type { WorldMap } from './worldMap';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -41,17 +42,17 @@ const carte: WorldMap = {
   id: 'ch1',
   label: 'Chapitre 1',
   places: [
-    { id: 'pa', label: 'La Diligence', pos: { x: 20, y: 50 }, scene: { id: 'monde-a' } },
-    { id: 'pb', label: 'Altdorf', pos: { x: 70, y: 40 }, scene: { id: 'monde-b' } },
+    { id: lieuDeTest('pa'), label: 'La Diligence', pos: { x: 20, y: 50 }, scene: { id: 'monde-a' } },
+    { id: lieuDeTest('pb'), label: 'Altdorf', pos: { x: 70, y: 40 }, scene: { id: 'monde-b' } },
   ],
   routes: [
-    { id: 'aller', a: { id: 'pa' }, b: { id: 'pb' }, from: { id: 'pa' }, km: 400, modes: ['pied'], perilDie: 0 },
-    { id: 'retour', a: { id: 'pa' }, b: { id: 'pb' }, from: { id: 'pb' }, km: 400, modes: ['pied'], perilDie: 0 },
+    { id: 'aller', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, from: { id: lieuDeTest('pa') }, km: 400, modes: ['pied'], perilDie: 0 },
+    { id: 'retour', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, from: { id: lieuDeTest('pb') }, km: 400, modes: ['pied'], perilDie: 0 },
     {
       id: 'jumelle-fermable',
-      a: { id: 'pa' },
-      b: { id: 'pb' },
-      from: { id: 'pa' },
+      a: { id: lieuDeTest('pa') },
+      b: { id: lieuDeTest('pb') },
+      from: { id: lieuDeTest('pa') },
       km: 400,
       modes: ['pied'],
       perilDie: 0,
@@ -102,25 +103,25 @@ const carteNaufrage: WorldMap = {
   id: 'mer',
   label: 'Mer des Griffes',
   places: [
-    { id: 'pa', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'monde-a' } },
-    { id: 'pb', label: 'Erengrad', pos: { x: 100, y: 0 }, scene: { id: 'monde-b' } },
+    { id: lieuDeTest('pa'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'monde-a' } },
+    { id: lieuDeTest('pb'), label: 'Erengrad', pos: { x: 100, y: 0 }, scene: { id: 'monde-b' } },
     // Le PLUS PROCHE du point de naufrage — mais le récit ne l'a pas révélé.
     {
-      id: 'ile-cachee',
+      id: lieuDeTest('ile-cachee'),
       label: 'L’Île aux Cormorans',
       pos: { x: 50, y: 0 },
       scene: { id: 'monde-c' },
       when: { kind: 'flag', expr: 'ile-revelee' },
     },
-    { id: 'refuge', label: 'La Crique', pos: { x: 56, y: 0 }, scene: { id: 'monde-d' } },
+    { id: lieuDeTest('refuge'), label: 'La Crique', pos: { x: 56, y: 0 }, scene: { id: 'monde-d' } },
   ],
-  routes: [{ id: 'rmer', a: { id: 'pa' }, b: { id: 'pb' }, km: 100, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'rmer', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 100, modes: ['mer'], sea: true, seaHeading: 'est' }],
 };
 
 /** Traversée coulée à MI-CHEMIN : le point estimé tombe pile sur l'île cachée. */
 function enPleineTraversee(flags: Record<string, boolean> = {}): void {
   const plan: TravelPlan = {
-    routeId: 'rmer', fromPlaceId: 'pa', toPlaceId: 'pb', mode: 'mer',
+    routeId: 'rmer', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'mer',
     hoursPerDay: 6, km: 100, kmDone: 50, interrupted: false,
   };
   set({
@@ -142,13 +143,13 @@ describe('naufrage — le rivage d’échouage se prend dans les lieux RÉVÉLÉ
     enPleineTraversee();
     beginShipwreck(banc.getState, set);
     const etape = get().pendingCascade!.participants[0];
-    expect(String(etape.meta!.shoreId)).toBe('refuge');
+    expect(etape.meta!.lieu).toBe('refuge');
   });
 
   it('lieu révélé : il redevient un rivage possible (le gating est la SEULE différence)', () => {
     enPleineTraversee({ 'ile-revelee': true });
     beginShipwreck(banc.getState, set);
     const etape = get().pendingCascade!.participants[0];
-    expect(String(etape.meta!.shoreId)).toBe('ile-cachee');
+    expect(etape.meta!.lieu).toBe('ile-cachee');
   });
 });

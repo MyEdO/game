@@ -1,13 +1,10 @@
 /** Conversation : choix d'une réponse et clôture du dialogue. */
-import { ligneDeTexte } from '../engine/journal';
 import type { DialogueTransition } from './pendings';
 import { TIME_COST } from '../engine/timeCost';
 import { runFlow, cloturer } from './combatEffects';
 import { devisDeReponse, nomDeLInterlocuteur } from './dialogue';
 import { garanti } from '../lib/garanti';
-import { t } from '../i18n';
-import { toBrass } from '../engine/money';
-import { payFromGroup } from './bourseFlow';
+import { payerLePrix } from './bourseFlow';
 import { type DialogueTurn, recordTurn } from './monde/dialogueHistory';
 import type { Get, Set } from './flowTypes';
 import type { CorpsDesChoix } from './choixDesFenetres';
@@ -39,12 +36,9 @@ function repondre(get: Get, set: Set, choix: string): void {
   const etat = garanti(st.dialogue, choix, 'conversation ouverte');
   const node = garanti(etat.dialogue.nodes.find((n) => n.id === etat.nodeId), etat.nodeId, 'nœud de la conversation');
   const choice = garanti(node.choices.find((c) => c.id === choix), choix, 'réponse du nœud');
-  const { cost, refus } = devisDeReponse(st, choice);
+  const { prix, refus } = devisDeReponse(st, choice);
   if (refus) return;
-  if (cost && toBrass(cost) > 0 && !payFromGroup(get, set, cost, { motif: 'dialogue' })) {
-    get().ecrireAuJournal(ligneDeTexte(t('store.dialogueNoMoney')));
-    return;
-  }
+  if (prix) payerLePrix(get, set, prix);
   const transition: DialogueTransition = choice.next
     ? { ...etat, nodeId: choice.next.id } // même conversation : `session` et interlocuteur voyagent avec
     : 'close';

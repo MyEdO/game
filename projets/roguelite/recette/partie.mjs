@@ -17,8 +17,8 @@ import {
   poserLesTrophees,
 } from './commun.mjs';
 
-/** Le refus du noyau d'un acte de soin que les bourses de la compagnie ne couvrent pas (`medic.tooExpensive`). */
-const TROP_CHER = 'Le groupe n’a pas assez d’argent pour cet acte.';
+/** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`bourse.montantRefuse`). */
+const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
 /** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)) contenu(e).batiments[k] = 0; };
 

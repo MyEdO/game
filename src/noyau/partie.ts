@@ -9,6 +9,8 @@
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { Prix } from '../data/schemas/grammaire/mecanique';
+import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
@@ -127,8 +129,9 @@ export interface Partie {
   /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
    *  tout appel. */
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
-  /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante. */
-  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number }) => ResultatDeLAppel;
+  /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
+   *  bourses ne le couvrent pas (`refusDuMontant`). */
+  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
   renouvelerLeReposDuLieu: (sceneId: string, rest: NonNullable<Scene['rest']>) => ResultatDeLAppel;
   installerLeReserviste: (id: string, sceneId: string) => ResultatDeLAppel;
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
@@ -334,7 +337,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       entrerDansLaSceneConstruite(get, entree);
       return 'appliquee';
     }),
-    jouerLeFlowDeScene: ({ flow, label, minutes }) => {
+    jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {
       let refus: string | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
@@ -342,9 +345,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
         else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
         else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
-        else refus = refusDOuvrirLeFlow(s, flow);
+        else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix));
         const suite = runFlow(get, set, flow, label);
         if (minutes === undefined) jouerFlowEntier(suite);
         else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);

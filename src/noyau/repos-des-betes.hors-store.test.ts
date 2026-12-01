@@ -11,6 +11,7 @@ import { createHero } from '../engine/character';
 import { projeterLaBete } from './monde/spawn';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import type { Possession } from '../engine/possession';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const heros = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
 const mule = (ownerId: string, extra: Partial<Possession & { nature: 'bete' }> = {}): Possession & { nature: 'bete' } => ({
@@ -52,7 +53,7 @@ describe('repos des bêtes possédées (#4804, LDB 18 l.296)', () => {
   });
 
   it.each([
-    ['laissée au lieu', { location: { kind: 'au-lieu', placeId: 'ubersreik' } }],
+    ['laissée au lieu', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } } }],
     ['détruite', { destroyed: true }],
   ] as const)('une bête %s ne se repose pas avec le groupe', (_cas, extra) => {
     const h = heros();

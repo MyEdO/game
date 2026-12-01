@@ -25,7 +25,7 @@ import { testDeRegle } from '../engine/reglesChiffrees';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { nomDe } from '../engine/nom';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -52,7 +52,7 @@ const hache: Weapon = { label: 'Hache', name: 'Hache', type: 'melee', damage: { 
 
 const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => ({
   hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost,
-  critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche',
+  critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 } as unknown as AttackResult);
 
 const steps = (): CascadeStep[] => banc.getState().pendingCascade?.participants ?? [];
@@ -121,7 +121,7 @@ describe('#1262 lot 5b — CHOIX : la charge de l’applier voyage par la décla
     // Test opposé PERDU par l'attaquant, avec un DOUBLE RÉUSSI du défenseur en PARADE (LDB 13 l.183).
     const res = {
       hit: false, attackerRoll: 61, netSL: -2, location: 'corps', damage: 0, woundsLost: 0, critical: false,
-      advantageTo: 'defenseur', defenderDefeated: false, log: 'paré',
+      advantageTo: 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST,
       attackerDetail: { roll: 61, target: 45, success: false, sl: -2, isDouble: false },
       defenderDetail: { roll: 22, target: 45, success: true, sl: 2, isDouble: true },
       parryWeapon: parade,
@@ -254,7 +254,7 @@ describe('#1262 lot 5b — AFFICHAGES : une conséquence sans dé ne se rend pas
         moverId: fuyard.id, foeId: frappeur.id, canSacrifice: false, phase: 'fuir', atk: null, def: null, result: null,
         fuir: {
           participants: [
-            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'dans le dos' } },
+            { id: frappeur.id, kind: 'backstab', interactive: false, result: { hit: true, attackerRoll: 33, netSL: 2, location: 'corps', critLocation: 'corps', damage: 6, woundsLost: 6, critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST } },
             { id: fuyard.id, kind: 'touche', interactive: true, test: testDeRegle('fuite', 'touche-en-fuyant'), jet: { success: false, roll: 70, target: 50, sl: -1 } },
           ],
         },

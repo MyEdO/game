@@ -7,7 +7,9 @@ import { ouvrirLeBanc } from './banc.testkit';
 import { frapper } from './coupHorsBataille.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { battleRng } from './battleRng';
-import { resolveMelee } from '../engine/combat';
+import { coupApplique, resolveMelee } from '../engine/combat';
+import { redigerLEntree } from '../hote/journal';
+import { texteRedige } from '../hote/journal.testkit';
 import { declarerLaCharge } from './combatFlow';
 import { lancerLeScenario } from './lancementDeScenario';
 import { combattantEnVue } from './visionDuGroupe';
@@ -49,7 +51,7 @@ function desDUneTouche(attaquant: Combatant, cible: Combatant): number[] {
 }
 
 /** Ce que le journal du combat du banc écrit en clair, noms des faits compris. */
-const journal = (banc: ReturnType<typeof siege>['banc']): string[] => banc.getState().battle!.log.map((l) => texteOuNomDe(l.entree));
+const journal = (banc: ReturnType<typeof siege>['banc']): string[] => banc.getState().battle!.log.map((l) => [redigerLEntree(l.entree), texteOuNomDe(l.entree)].filter((x) => x).join(' '));
 
 describe('siege-enceinte — la touche d’un assaillant', () => {
   it('hors de vue : « Inconnu touche … » dans la ligne d’issue et au journal', () => {
@@ -57,7 +59,7 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     expect(cache, 'un assaillant hors de vue').toBeDefined();
     const res = frapper(banc, cache, heros, desDUneTouche(cache, heros), cache.weapons[0]);
     const tete = t('touche.tete', { attaquant: INCONNU, cible: nomDe(heros) });
-    expect(res.log.startsWith(tete), res.log).toBe(true);
+    expect(texteRedige(coupApplique(res)).startsWith(tete), texteRedige(coupApplique(res))).toBe(true);
     expect(journal(banc).filter((l) => l.startsWith(tete)), journal(banc).join('\n')).toHaveLength(1);
     expect(journal(banc).filter((l) => l.includes(cache.label)), 'son nom n’est nulle part au journal').toEqual([]);
   });
@@ -77,7 +79,7 @@ describe('siege-enceinte — la touche d’un assaillant', () => {
     expect(vu, 'un assaillant en vue').toBeDefined();
     const res = frapper(banc, vu, heros, desDUneTouche(vu, heros), vu.weapons[0]);
     const tete = t('touche.tete', { attaquant: nomDe(vu), cible: nomDe(heros) });
-    expect(res.log.startsWith(tete), res.log).toBe(true);
+    expect(texteRedige(coupApplique(res)).startsWith(tete), texteRedige(coupApplique(res))).toBe(true);
     expect(journal(banc).filter((l) => l.startsWith(tete)), journal(banc).join('\n')).toHaveLength(1);
   });
 });

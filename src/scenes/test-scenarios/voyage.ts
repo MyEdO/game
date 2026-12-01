@@ -6,7 +6,7 @@ import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
 import { especeDApparence } from '../../engine/authoringAppearance';
-import { WorldMap } from '../../noyau/worldMap';
+import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
@@ -85,7 +85,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
           choices: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },
@@ -172,7 +172,7 @@ const construireEmbuscade = (cat: Catalogue): Scene => buildScene({
 }, cat);
 
 // ── Carte du monde : Weiler ↔ Federholz (piste dangereuse), Weiler ↔ Steinbruck (diligence), longue route ──
-const construireCarte = (): WorldMap => ({
+const construireCarte = (): CarteEcrite => ({
   id: 'test-voyage-carte',
   label: 'Marches de Weiler (test)',
   places: [
@@ -243,7 +243,7 @@ export const scenario: TestScenario = {
     party: groupe(idNeuf, cat),
     scene: construireVillage(cat),
     extraScenes: [construireHameau(cat), construireBourg(cat), construireCite(cat), construireEmbuscade(cat)],
-    worldMap: construireCarte(),
+    worldMap: carteEcrite(construireCarte()),
   }),
   rules: { 'voyage-etapes': true }, // mode Étapes EDOC pré-activé (coupable au panneau Règles maison)
   money: { gold: 6, silver: 10, brass: 0 },

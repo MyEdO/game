@@ -17,6 +17,7 @@ import {
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { createHero } from './character';
 import { idsDeTest } from './idsDeTest.testkit';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 const hero = (p: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -266,7 +267,7 @@ describe('sans choix, la monture reste la première bête qui porte le héros (#
   it.each<[string, Possession[], string]>([
     ['deux chevaux, A intact', [b('A'), b('B')], 'A'],
     ['A détruit', [b('A', { destroyed: true }), b('B')], 'B'],
-    ['A laissé au lieu', [b('A', { location: { kind: 'au-lieu', placeId: 'x' } }), b('B')], 'B'],
+    ['A laissé au lieu', [b('A', { location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('x') } } }), b('B')], 'B'],
     ['A Boiteux', [b('A', { mountInjury: 'boiteux' } as Partial<Possession>), b('B')], 'B'],
     ['A embarqué', [b('A', { location: { kind: 'embarquee', hostUid: 'N' } }), b('B')], 'B'],
   ])('%s', (_cas, possessions, monture) => {

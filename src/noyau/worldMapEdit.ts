@@ -4,6 +4,7 @@
  * Chaque écrivain rend une NOUVELLE carte ; un refus rend la carte reçue, inchangée. L'id d'un lieu ou
  * d'une route neuve vient de l'hôte (#2817).
  */
+import { idDeLieuSchema, idDEtablissementSchema } from '../data/schemas/grammaire/lieu';
 import { lieuxServices, semencesDeScene } from '../data';
 import { uniqueSlugId } from '../data/schemas/slug';
 import { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
@@ -131,7 +132,7 @@ export const typesDEtablissement = () => lieuxServices.filter((sv) => sv.id !== 
  *  type qu'aucun service du lieu ne porte, déclaré ou automatique (`uniqueSlugId`, `placeServices`). #4277 */
 export function etablissementAjoute(lieu: MapPlace, kind: PlaceService['kind']['id']): PatchDeLieu {
   const pris = new Set(placeServices(lieu).map((sv) => sv.id));
-  const neuf: PlaceService = { id: uniqueSlugId(kind, pris), kind: { id: kind } };
+  const neuf: PlaceService = { id: idDEtablissementSchema.parse(uniqueSlugId(kind, pris)), kind: { id: kind } };
   return { services: [...(lieu.services ?? []), neuf] };
 }
 
@@ -231,7 +232,7 @@ export function ajouterLieu(map: WorldMap, id: string, pos: Pos, scenes: readonl
   let ici = dansLesBornes(pos);
   const chevauche = (q: Pos) => map.places.some((p) => Math.abs(p.pos.x - q.x) < CHEVAUCHEMENT && Math.abs(p.pos.y - q.y) < CHEVAUCHEMENT);
   while (chevauche(ici) && ici.x < BORNES_DE_CARTE.x.max) ici = dansLesBornes({ x: ici.x + DECALAGE, y: ici.y });
-  const lieu: MapPlace = { id, label: semencesDeScene.lieu, pos: ici, scene: { id: scenes[0]?.id ?? '' } };
+  const lieu: MapPlace = { id: idDeLieuSchema.parse(id), label: semencesDeScene.lieu, pos: ici, scene: { id: scenes[0]?.id ?? '' } };
   return { ...map, places: [...map.places, lieu] };
 }
 
@@ -248,12 +249,13 @@ function sensOfferts(map: WorldMap, a: string, b: string, sauf?: string): Set<st
 /** Relie `a` à `b` par la route `id`. Une paire déjà reliée dans un seul sens reçoit la route de l'autre
  *  sens ; refusé pour un lieu inconnu, une boucle, un id déjà porté ou une paire reliée dans les deux sens. */
 export function lierLieux(map: WorldMap, id: string, a: string, b: string): WorldMap {
-  const connu = (x: string) => map.places.some((p) => p.id === x);
-  if (a === b || !connu(a) || !connu(b) || map.routes.some((r) => r.id === id)) return map;
+  const lieuA = map.places.find((p) => p.id === a)?.id;
+  const lieuB = map.places.find((p) => p.id === b)?.id;
+  if (a === b || !lieuA || !lieuB || map.routes.some((r) => r.id === id)) return map;
   const sens = sensOfferts(map, a, b);
   if (sens.has(a) && sens.has(b)) return map;
-  const from = sens.size === 0 ? undefined : sens.has(a) ? b : a;
-  const route: MapRoute = { id, a: { id: a }, b: { id: b }, ...(from ? { from: { id: from } } : {}), ...ROUTE_PAR_DEFAUT, modes: [...ROUTE_PAR_DEFAUT.modes] };
+  const from = sens.size === 0 ? undefined : sens.has(a) ? lieuB : lieuA;
+  const route: MapRoute = { id, a: { id: lieuA }, b: { id: lieuB }, ...(from ? { from: { id: from } } : {}), ...ROUTE_PAR_DEFAUT, modes: [...ROUTE_PAR_DEFAUT.modes] };
   return { ...map, routes: [...map.routes, route] };
 }
 
@@ -266,7 +268,8 @@ export function orienterRoute(map: WorldMap, id: string, depuis: string | null):
   const autres = sensOfferts(map, route.a.id, route.b.id, id);
   if ((depuis === null ? [route.a.id, route.b.id] : [depuis]).some((x) => autres.has(x))) return map;
   const { from: _from, ...sans } = route;
-  return { ...map, routes: map.routes.map((r) => (r.id === id ? (depuis === null ? sans : { ...sans, from: { id: depuis } }) : r)) };
+  const bout = depuis === route.a.id ? route.a : route.b;
+  return { ...map, routes: map.routes.map((r) => (r.id === id ? (depuis === null ? sans : { ...sans, from: { id: bout.id } }) : r)) };
 }
 
 /** Retire les routes `ids` ; la `suite` d'un billet s'arrête avant la première route retirée. */

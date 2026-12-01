@@ -708,7 +708,7 @@ export function ouvrirLaBoutique(get: Get, set: Set, echoppeId: string): void {
   if (!ici) return void refuserGeste(get, set, t('mf.boutiqueSansLieu'));
   if (!svc) return void refuserGeste(get, set, t('mf.boutiqueInconnue', { service: echoppeId }));
   if (refuserLeServiceFerme(get, set, svc.id)) return;
-  openMerchantByArchetype(get, set, placeServiceMerchantId(ici.id, svc.id), svc.merchantArchetype, ici, undefined, svc.backdrop);
+  openMerchantByArchetype(get, set, placeServiceMerchantId({ lieu: ici.id, etablissement: svc.id }), svc.merchantArchetype, ici, undefined, svc.backdrop);
 }
 
 /** Kind d'étape de cascade du Test de Ragot de recherche active (#273) : le jet passe par la porte

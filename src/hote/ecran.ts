@@ -38,6 +38,7 @@ import {
   difficultyText,
   documentEnVue,
   lieuEnVue,
+  avecLeMontant,
   formatMoney,
   fromBrass,
   libelleDuStatut,
@@ -76,6 +77,8 @@ import {
   type GesteFermable,
   type FenetreDAttaque,
   type FenetreDIncantation,
+  type IssueDuLancer,
+  type EntreeDuCoup,
   type Jeu,
   type JetEnVue,
   type LigneDeJet,
@@ -379,10 +382,24 @@ function corpsDeLAttaque(etat: Jeu, a: FenetreDAttaque, lecture: JetEnVue | unde
     jetDAttaque?.genre === 'test' ? jetDuDuel(etat, 'jet', jetDAttaque, detailDInversion) : null,
     defenseAnnoncee,
     lecture?.oppose ? drNet('drNet', lecture.oppose.drNet) : null,
-    issueVisible && a.issue ? ligne('issue', a.issue.ligne) : null,
+    issueVisible && a.issue ? ligne('issue', texteDuCoup(a.issue.coup)) : null,
     a.attente === null ? null : ligne('attente', a.attente),
   ];
   return elements.filter((e): e is Element => e !== null);
+}
+
+/** La ligne d'un coup, rédigée comme au journal. */
+const texteDuCoup = (coup: EntreeDuCoup): string => garanti(redigerLEntree(coup), 'coup', 'ligne du coup');
+
+const ISSUE_DU_LANCER = {
+  lance: 'incantation.issue.lance', lanceCritique: 'incantation.issue.lanceCritique', maladresse: 'incantation.issue.maladresse', echec: 'incantation.issue.echec',
+} as const;
+
+/** L'issue d'une incantation : la touche d'un Projectile se rédige comme au journal. LDB 46 l.22-32 */
+function texteDuLancer(i: IssueDuLancer): string {
+  if (i.id === 'touche') return texteDuCoup(i.coup);
+  if (i.id === 'tropFaible') return t('incantation.issue.tropFaible', { dr: i.dr, ni: i.ni });
+  return t(ISSUE_DU_LANCER[i.id]);
 }
 
 /** Le corps de la fenêtre d'incantation (`fenetreDIncantation`) : le NI effectif au-dessus du Sort et de sa cible, la
@@ -404,7 +421,7 @@ function corpsDeLIncantation(etat: Jeu, f: FenetreDIncantation, l: LigneDeTest |
     } : null,
     s ? puce('surincantation', t('ecran.incantation.surincantation'), t('ecran.incantation.pas', { restant: s.restant, budget: s.budget })) : null,
     s?.cibles?.surLaCarte ? ligne('cibles', t('ecran.incantation.cibles', { designees: s.cibles.designees, capacite: s.cibles.capacite })) : null,
-    revele && f.issue ? ligne('issue', f.issue) : null,
+    revele && f.issue ? ligne('issue', texteDuLancer(f.issue)) : null,
   ];
   return elements.filter((e): e is Element => e !== null);
 }
@@ -492,7 +509,7 @@ function corpsDeLaFenetre(etat: Jeu, p: Projection, jetsRestants: Element[]): El
     ...champDeBataille(etat),
     ...nuitDuRepos(p, cle),
     ...jetsRestants,
-    ...(defenseVisible && defense?.issue ? [ligne('defense/issue', defense.issue.ligne)] : []),
+    ...(defenseVisible && defense?.issue ? [ligne('defense/issue', texteDuCoup(defense.issue.coup))] : []),
     ...revelationDeLEtape(etat),
     ...issueDeLEtape(etat),
     ...destinEnJeu(etat, cle),
@@ -1560,14 +1577,14 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
 
 /** Les zones de la conversation en cours (`Projection.conversation`), quand aucune fenêtre ne la suspend : son
  *  interlocuteur, sa réplique, et chaque réponse visible en bouton qui la choisit : son Test annoncé
- *  (`libelleDuTestAnnonce`), son libellé, puis son coût, refusée avec sa raison. */
+ *  (`libelleDuTestAnnonce`), son libellé, puis son prix, refusée avec sa raison. */
 function zonesDuDialogue(p: Projection, fenetreOuverte: boolean): Pick<ZonesDeLEcran, 'dialogue.orateur' | 'dialogue.replique' | 'dialogue.reponses'> {
   const v = fenetreOuverte ? null : p.conversation;
   return {
     'dialogue.orateur': v?.orateur ? [ligne('orateur', v.orateur.nom)] : [],
     'dialogue.replique': v?.replique ? [ligne('replique', v.replique)] : [],
     'dialogue.reponses': (v?.reponses ?? []).map((r): Bouton => ({
-      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), r.label, r.cost && formatMoney(r.cost)].filter(Boolean).join(' '),
+      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), avecLeMontant(r.label, r.prix)].filter(Boolean).join(' '),
       jeu: { type: r.geste.verbe, args: r.geste.args }, presse: false, focus: false, detail: null, touche: null, refus: r.refus ?? null,
     })),
   };
