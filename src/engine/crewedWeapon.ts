@@ -1,9 +1,6 @@
-/**
- * ARME D'ÉQUIPE (Atout/Défaut *Arme d'équipe (Indice)*, AA / MDG 12 l.440-464) — mécanique PURE et
- * GÉNÉRALE : une pièce d'artillerie servie par une équipe, qu'elle soit emplacée au SOL (sièges) ou montée
- * sur un navire (poste). L'Indice (équipage requis) est lu sur la qualité `arme-d-equipe` de l'arme ; les
- * servants au-delà de l'Indice n'améliorent pas le tir mais compensent les pertes (l.444).
- */
+/** MDG 12 l.440-460 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Weapon, QualityInstance } from './types';
 import { crewedTeamIndice, crewedTeamRedoublePenalty } from './qualities/dispatch';
 
@@ -15,13 +12,7 @@ export interface CrewedPenalty {
   addFlaws: ('imprecise' | 'dangereuse')[];
 }
 
-/**
- * Pénalité de sous-effectif d'une Arme d'équipe (MDG 12 l.448-460). `present` = nombre de servants,
- * `indice` = équipage requis (Indice de la qualité). CUMULATIF selon le déficit = max(0, indice − présents) :
- * ≥1 manquant → temps de recharge DOUBLÉ ; ≥2 → + Défaut *Imprécise* ; ≥3 → + Défaut *Dangereuse*. PUR.
- * (La pénalité supplémentaire si l'arme possède DÉJÀ le Défaut ajouté — l.460 — est appliquée à la résolution
- * du tir, qui connaît les qualités de base de l'arme.)
- */
+/** MDG 12 l.448-460 */
 export function crewedPenalty(present: number, indice: number): CrewedPenalty {
   const deficit = Math.max(0, indice - Math.max(0, present));
   const addFlaws: ('imprecise' | 'dangereuse')[] = [];
@@ -30,27 +21,19 @@ export function crewedPenalty(present: number, indice: number): CrewedPenalty {
   return { reloadFactor: deficit >= 1 ? 2 : 1, addFlaws };
 }
 
-/**
- * Arme effectivement TIRÉE par une pièce servie, Défauts de sous-effectif BAKÉS selon le nombre de servants
- * `present` (MDG 12 l.448-460) : recharge ×`reloadFactor`, + Défaut *Imprécise*, + Défaut *Dangereuse*.
- * RETIRE la qualité `arme-d-equipe` — l'équipage RÉEL étant désormais résolu, l'hypothèse « maniée en solo »
- * de `dispatch.ts` (`crewedTeamIndice`) ne doit plus se cumuler ; un poste à effectif COMPLET tire donc net.
- * Un Défaut déjà porté par l'arme n'est PAS redoublé : il vaut alors la pénalité au Test de tir que porte la
- * qualité (`crewedTeam`, l.460), bakée en
- * `crewedTohitPenalty` (cumulatif par Défaut redoublé). PUR. Arme sans `arme-d-equipe` → inchangée.
- */
-export function crewedFireWeapon(weapon: Weapon, present: number): Weapon {
-  const indice = crewedTeamIndice(weapon);
+/** MDG 12 l.448-460 */
+export function crewedFireWeapon(weapon: Weapon, present: number, cat: Catalogue = catalogueDuProcessus()): Weapon {
+  const indice = crewedTeamIndice(weapon, cat);
   if (indice <= 0) return weapon;
   const pen = crewedPenalty(present, indice);
   const has = (id: string) => weapon.qualities.some((q) => q.id === id);
   const added = pen.addFlaws.filter((f) => !has(f)).map((id) => ({ id }));
-  const redoubled = pen.addFlaws.filter(has).length; // Défauts déjà portés et « re-reçus » (l.460)
+  const redoubled = pen.addFlaws.filter(has).length;
   const qualities: QualityInstance[] = [...weapon.qualities.filter((q) => q.id !== 'arme-d-equipe'), ...added];
   return {
     ...weapon,
     qualities,
     reload: (weapon.reload ?? 0) * pen.reloadFactor,
-    ...(redoubled ? { crewedTohitPenalty: (weapon.crewedTohitPenalty ?? 0) + crewedTeamRedoublePenalty(weapon)! * redoubled } : null),
+    ...(redoubled ? { crewedTohitPenalty: (weapon.crewedTohitPenalty ?? 0) + crewedTeamRedoublePenalty(weapon, cat)! * redoubled } : null),
   };
 }

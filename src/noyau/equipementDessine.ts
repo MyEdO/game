@@ -25,7 +25,8 @@ import type { TraitInstance } from '../engine/statEntry';
 import { porteurDuProfil, traitsDeLIndividu } from './monde/spawn';
 import type { TraitPose } from '../data/schemas/grammaire/reference';
 import type { EntityAppearance } from '../engine/authoringAppearance';
-import { findCreatureById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { enrolledEntityIds, type Scene, type SceneEntity } from './monde/scene';
 import { emblemeDuPorteur, type EmblemeResolu } from './apparence/gardeRobe';
 
@@ -46,9 +47,9 @@ function projeter<T extends object, K extends keyof T>(src: T, cles: readonly K[
 }
 
 /** L'arme `w` dessinée seule : ses clés, ses mains, ses candidats, et la main que lui donne `mainsDesArmes`. */
-export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}): ArmeDeDessin {
+export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}, cat: Catalogue = catalogueDuProcessus()): ArmeDeDessin {
   const [{ hand, mains }] = mainsDesArmes([w], maniement).tenues;
-  return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w), bouclier: isShieldItem(w), hand };
+  return { ...projeter(w, CLES_ARME), hands: mains, candidats: apparencesCandidates(w, cat), bouclier: isShieldItem(w), hand };
 }
 
 type ArmeTenue = { arme: Weapon; hand: Main; mains: 1 | 2 };
@@ -76,26 +77,30 @@ function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiemen
 }
 
 /** L'emblème d'un porteur : celui de son apparence d'auteur, sinon celui de sa créature. */
-export function emblemeDe(override: Pick<EntityAppearance, 'embleme'> | undefined, creatureId: string | undefined): EmblemeResolu | undefined {
-  return emblemeDuPorteur(override?.embleme ?? findCreatureById(creatureId)?.appearance?.embleme);
+export function emblemeDe(
+  override: Pick<EntityAppearance, 'embleme'> | undefined,
+  creatureId: string | undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): EmblemeResolu | undefined {
+  return emblemeDuPorteur(override?.embleme ?? entreeDe('creatures', creatureId, cat)?.appearance?.embleme, cat);
 }
 
 /** Armes RANGÉES d'un combattant : les objets des slots `main`/`secondaire` de TOUS ses sets (`objetDeSlot`), sauf
  *  ceux qu'il tient (`isWeaponActive`). Un objet porté au fourreau n'est pas manié : aucun veto de maniement. */
-function armesRangees(c: Combatant, maniement: ContexteDeManiement): Weapon[] {
+function armesRangees(c: Combatant, maniement: ContexteDeManiement, cat: Catalogue): Weapon[] {
   const uids = new Set((c.loadouts ?? []).flatMap((lo) => [lo.main, lo.secondaire]));
   return [...uids].filter((uid) => !isWeaponActive(c, uid)).flatMap((uid) => {
-    const it = objetDeSlot(c, uid);
-    return it ? [weaponFromItem(it, undefined, maniement)] : [];
+    const it = objetDeSlot(c, uid, cat);
+    return it ? [weaponFromItem(it, undefined, maniement, undefined, cat)] : [];
   });
 }
 
 /** Les armes d'un combattant : tenues, chacune à sa main (`mainsDesArmes`), puis rangées (`armesRangees`, puis le
  *  surplus des mains). */
-export function armesDuCombattant(c: Combatant): { tenues: ArmeTenue[]; rangees: Weapon[] } {
+export function armesDuCombattant(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { tenues: ArmeTenue[]; rangees: Weapon[] } {
   const maniement: ContexteDeManiement = { mounted: !!c.mountId };
   const { tenues, surplus } = mainsDesArmes(c.weapons ?? [], maniement);
-  return { tenues, rangees: [...armesRangees(c, maniement), ...surplus] };
+  return { tenues, rangees: [...armesRangees(c, maniement, cat), ...surplus] };
 }
 
 /** Ce qu'une ENTITÉ de scène déclare de ses armes : apparence d'auteur (`apparencesObjets`), inventaire d'auteur
@@ -119,18 +124,28 @@ export const equipementDAuteurDe = (ent: Pick<SceneEntity, 'id' | 'appearance' |
 
 /** Traits du porteur d'auteur, statbloc d'éditeur sinon record, tirés pour lui comme à son spawn
  *  (`traitsDeLIndividu`), leurs Indices formulés lus sur le profil qui les porte (`porteurDuProfil`). */
-function traitsDeLEntite(ref: string | undefined, opts: EquipementDAuteur): TraitInstance[] {
-  const rec = opts.traits ? undefined : findCreatureById(ref);
+function traitsDeLEntite(ref: string | undefined, opts: EquipementDAuteur, cat: Catalogue): TraitInstance[] {
+  const rec = opts.traits ? undefined : entreeDe('creatures', ref, cat);
   const poses = opts.traits ?? rec?.traits ?? [];
   return traitsDeLIndividu(poses, porteurDuProfil(opts.porteur ?? ref ?? '', (opts.traits ? opts.char : rec?.char) ?? {}));
 }
 
 /** Armes du porteur d’auteur : celles de son inventaire, puis celles des traits explicites ou d’une entité enrôlée qui
  *  restent devant lui (`traitsDevantLEquipement`), comme à son spawn (`spawn.ts`). */
-export function armesDEntite(resolveTrapping: TrappingResolver, ref: string | undefined, opts: EquipementDAuteur = {}): Weapon[] {
-  const objets = objetsDeLInventaire(opts.inventaire ?? {}, (t) => `${opts.porteur ?? ref}-objet-${t}`, apparencesObjetsDe(opts, ref), resolveTrapping);
-  const traits = traitsDevantLEquipement(traitsDeLEntite(ref, opts), objets, resolveTrapping);
-  const armes = [...objets.filter(peutEtreTenu).map((o) => weaponFromItem(o)), ...renderWeaponsFromTraits(opts.traits || opts.enrolled ? traits : [], resolveTrapping)];
-  deciderApparencesDesArmes(resolveTrapping, armes, opts, ref, objets);
+export function armesDEntite(
+  resolveTrapping: TrappingResolver,
+  ref: string | undefined,
+  opts: EquipementDAuteur = {},
+  cat: Catalogue = catalogueDuProcessus(),
+): Weapon[] {
+  const objets = objetsDeLInventaire(
+    opts.inventaire ?? {}, (t) => `${opts.porteur ?? ref}-objet-${t}`, apparencesObjetsDe(opts, ref, cat), resolveTrapping, undefined, cat,
+  );
+  const traits = traitsDevantLEquipement(traitsDeLEntite(ref, opts, cat), objets, resolveTrapping, cat);
+  const armes = [
+    ...objets.filter((o) => peutEtreTenu(o, cat)).map((o) => weaponFromItem(o, undefined, undefined, undefined, cat)),
+    ...renderWeaponsFromTraits(opts.traits || opts.enrolled ? traits : [], resolveTrapping, cat),
+  ];
+  deciderApparencesDesArmes(resolveTrapping, armes, opts, ref, objets, cat);
   return armes;
 }

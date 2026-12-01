@@ -148,7 +148,7 @@ export function locationLabel(loc: HitLocation, shape: BodyShape = 'humanoide'):
 export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as const;
 /** Disponibilité d'un objet/équipement (LDB 59 « Disponibilité ») — FOYER UNIQUE du concept :
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
- *  décalage par qualité (`craftEconomy`). `HarvestRarity` l'étend de `'unique'` (récolte/trophées). */
+ *  décalage par qualité (`craftEconomy`). */
 export type Availability = (typeof AVAILABILITIES)[number];
 /** CRB 048 l.163-170 */
 export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;

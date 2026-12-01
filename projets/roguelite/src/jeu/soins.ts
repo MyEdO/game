@@ -3,11 +3,14 @@
  * Shallya qu'elle prie. MyEdO/game#5122
  */
 import {
-  actesALaPlace, ID_DE_LA_SOEUR, mouvementDeBourse, prierParUnPnj, sequelles, soeurDeShallya, soignerParUnPnj, toBrass,
-  type FlowDeScene, type Money, type Place,
+  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, mouvementDeBourse, prierParUnPnj, sequelles, soeurDeShallya,
+  soignerParUnPnj, toBrass, type FlowDeScene, type Money, type Place,
 } from '../noyau';
 
-import { MIRACLE_DE_L_HOSPICE, PRIX_DES_LARMES, SOEUR_DE_L_HOSPICE, TARIFS_DE_L_HOSPICE, type ActeDeLHospice } from './valeurs';
+import {
+  ACTES_DU_CHIRURGIEN, CHIRURGIEN_DE_L_HOSPICE, MIRACLE_DE_L_HOSPICE, PRIX_DES_LARMES, SOEUR_DE_L_HOSPICE, TARIFS_DE_L_HOSPICE,
+  type ActeDeLHospice,
+} from './valeurs';
 import { PartieDuRoguelite, Heros } from './etat';
 import { bourseDe, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
 import { installerALHospice, installerLesResidents } from './sejours';
@@ -27,12 +30,18 @@ export const blesse = (h: Heros): boolean => h.c.wounds.current < h.c.wounds.max
 export const aSoigner = (h: Heros): boolean => blesse(h) || sequelles(h.c).length > 0;
 
 const ACTES = Object.keys(TARIFS_DE_L_HOSPICE) as ActeDeLHospice[];
+/** Ce que chaque soigneur de l'hospice pratique : le chirurgien, ses actes (`ACTES_DU_CHIRURGIEN`) ; la sœur, tous
+ *  sauf l'opération. */
+const SOIGNEURS = { [ID_DU_CHIRURGIEN]: ACTES_DU_CHIRURGIEN, [ID_DE_LA_SOEUR]: ACTES.filter((a) => a !== 'chirurgie') } as const;
+type Soigneur = keyof typeof SOIGNEURS;
+/** Le soigneur qui pratique l'acte : le chirurgien opère, la sœur fait le reste. */
+const soigneurDe = (acte: ActeDeLHospice): Soigneur => (acte === 'chirurgie' ? ID_DU_CHIRURGIEN : ID_DE_LA_SOEUR);
 
-/** Les actes que la sœur vend au palier de l'hospice, payés par la compagnie (effet `medicalAid`). LDB 75 */
-function soinVendu(e: PartieDuRoguelite): SoinVendu {
+/** Les actes que le soigneur vend au palier de l'hospice, payés par la compagnie (effet `medicalAid`). LDB 75 */
+function soinVendu(e: PartieDuRoguelite, soigneur: Soigneur): SoinVendu {
   return {
-    type: 'medicalAid', entityId: { id: ID_DE_LA_SOEUR }, portee: 'compagnie',
-    acts: ACTES.flatMap((act) => {
+    type: 'medicalAid', entityId: { id: soigneur }, portee: 'compagnie',
+    acts: SOIGNEURS[soigneur].flatMap((act) => {
       const tarif = tarifDeLActe(e, act);
       return tarif == null ? [] : [{ act, ...(toBrass(tarif) ? { cost: tarif } : {}) }];
     }),
@@ -40,18 +49,20 @@ function soinVendu(e: PartieDuRoguelite): SoinVendu {
 }
 
 /** L'hospice où la sœur soigne et, pour le héros `pour`, prie les Larmes de Shallya, que la compagnie paie avant la
- *  prière (`mouvementDeBourse`). */
+ *  prière (`mouvementDeBourse`), et où le chirurgien opère aux paliers qui pratiquent l'opération. */
 function hospice(e: PartieDuRoguelite, pour?: string): Place {
   const prix = prixDesLarmes(e);
   return {
     label: 'Hospice',
     entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [
-      { id: 'soigner', label: 'Soigner', flow: { kind: 'effet', effet: soinVendu(e) } },
+      { id: 'soigner', label: 'Soigner', flow: { kind: 'effet', effet: soinVendu(e, ID_DE_LA_SOEUR) } },
       ...(pour && prix ? [{
         id: 'larmes', label: 'Larmes de Shallya',
         flow: mouvementDeBourse(-toBrass(prix), 'compagnie', { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, sort: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } }),
       }] : []),
-    ])],
+    ]), ...(tarifDeLActe(e, 'chirurgie') == null ? [] : [chirurgienDeLHospice(CHIRURGIEN_DE_L_HOSPICE, [
+      { id: 'soigner', label: 'Opérer', flow: { kind: 'effet', effet: soinVendu(e, ID_DU_CHIRURGIEN) } },
+    ])])],
   };
 }
 
@@ -59,17 +70,17 @@ function hospice(e: PartieDuRoguelite, pour?: string): Place {
  *  `actesALaPlace`), `null` s'il l'accepte ; le héros qui y séjourne y est soigné comme un autre. */
 export function refusDeLHospice(e: PartieDuRoguelite, h: Heros, acte: ActeDeLHospice): string | null {
   if (tarifDeLActe(e, acte) == null) return 'L’hospice ne pratique pas encore cet acte.';
-  const actes = actesALaPlace(e.etat, hospice(e), soinVendu(e), h.c.id);
+  const actes = actesALaPlace(e.etat, hospice(e), soinVendu(e, soigneurDe(acte)), h.c.id);
   return 'refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null;
 }
 
-/** Confie le héros à la sœur pour l'acte : la compagnie le paie au lancer ; opéré, il reste une semaine à l'hospice. */
+/** Confie le héros au soigneur de l'acte : la compagnie le paie au lancer ; opéré, il reste une semaine à l'hospice. */
 export function confierALHospice(e: PartieDuRoguelite, id: string, acte: ActeDeLHospice): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   const refus = refusDeLHospice(e, h, acte);
   if (refus) return refus;
-  const r = soignerParUnPnj(e.session, hospice(e), ID_DE_LA_SOEUR, 'soigner', id, acte);
+  const r = soignerParUnPnj(e.session, hospice(e), soigneurDe(acte), 'soigner', id, acte);
   if (r.journal.length) noter(e, r.journal.join(' '));
   if (r.refus) return r.refus;
   return acte === 'chirurgie' && !e.heros(id)?.c.dead ? installerALHospice(e, id) : null;
