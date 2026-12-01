@@ -6,7 +6,9 @@ import { testValue } from '../engine/skills';
 import type { RNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
-import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { restRecovery, type RestRoll } from '../engine/rest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,6 +34,34 @@ describe('nightmareCheck (LDB 21 l.95)', () => {
     const ok: RNG = deFixe(20); // 20 ≤ 75 → réussite
     nightmareCheck(c, testValue(c, { skill: { id: 'calme' } }), ok);
     expect(hasCondition(c, 'extenue')).toBe(false);
+  });
+});
+
+describe('Cauchemar dans le repos en résolution directe', () => {
+  it.each([
+    { nonCumulable: false, pions: 2 },
+    { nonCumulable: true, pions: 1 },
+  ])('l’État déclaré nonCumulable=$nonCumulable laisse $pions pion(s)', ({ nonCumulable, pions }) => {
+    const catalogue = catalogueDeTest({
+      'skills.json': [{
+        type: 'skills', id: 'calme', label: 'Calme', characteristic: 'force-mentale', acces: 'base',
+        source: { book: 'livre-de-base', page: 119 },
+      }],
+      'etats.json': [{
+        type: 'etats', id: 'extenue', label: 'Exténué', nonCumulable, marqueCouleur: '#6a6a90',
+        source: { book: 'livre-de-base', page: 168 }, passive: [{ op: 'testMod', amount: -10 }],
+      }],
+    });
+    const dormeur = combattantDeTest({
+      kind: 'heros', nightmares: true, characteristics: { 'force-mentale': 35 },
+      conditions: [{ id: 'extenue', value: 1 }], hunger: { days: 1, tests: 0, failures: 0 },
+    });
+    const bilan = { jets: [] as RestRoll[], notes: [] as string[] };
+
+    restRecovery(dormeur, deFixe(90), 1, bilan, catalogue);
+
+    expect(bilan.jets).toMatchObject([{ kind: 'cauchemar', base: 25, target: 65, roll: 90, success: false }]);
+    expect(dormeur.conditions.filter((e) => e.id === 'extenue')).toMatchObject([{ value: pions }]);
   });
 });
 

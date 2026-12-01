@@ -176,7 +176,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['ops (navire absent)', { type: 'ops', on: 'navire', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ vessel: null }), null, () => t('eff.navireAbsent')],
     ['ops (groupe sans vivant)', { type: 'ops', on: 'groupe', ops: [{ op: 'wounds', amount: 1 }] }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['zoneBlast', { type: 'zoneBlast', center: { x: 7, y: 7 }, radius: 0, ops: [{ op: 'wounds', amount: 1 }] }, () => ({}), null, () => t('eff.aucuneCible')],
-    ['inflictDisease', { type: 'inflictDisease', disease: 'infection-mineure' }, () => ({}), () => { banc.getState().jouerAction(SOEUR, 'soigner'); draineCascade(banc.getState); }, () => t('eff.maladieDejaPortee', { name: 'Héros', disease: 'infection-mineure' })],
+    ['inflictDisease', { type: 'inflictDisease', disease: 'infection-mineure' }, () => ({}), () => { banc.getState().jouerAction(SOEUR, 'soigner'); draineCascade(banc.getState); }, () => t('eff.maladieDejaPortee', { name: 'Héros', disease: 'Infection Mineure' })],
     ['inflictHunger', { type: 'inflictHunger', days: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['inflictThirst', { type: 'inflictThirst', days: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],
     ['exposureNight', { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }, () => ({ party: [mort()] }), null, () => t('eff.aucuneCible')],

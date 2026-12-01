@@ -4,7 +4,7 @@
  * aussi, à côté de son soleil de PLANCHE fixe (`SUN_AZIMUTH`/`sunRig`) qui ne bouge jamais.
  *
  * COURBE (MAISON, assumée) — aucune simulation astronomique : le canon est muet sur l'heure du lever
- * et du coucher (`engine/clock.ts`, `DAY_PHASES`). Une seule arche, symétrique autour de MIDI :
+ * et du coucher. Une seule arche, symétrique autour de MIDI :
  *  - lever à `dawnMinute` (05:00, la donnée éditable `calendarPhases`), coucher à son symétrique
  *    (19:00) ; hors de cette fenêtre, AUCUN soleil (`null`) — la nuit est gouvernée par les paliers de
  *    `lightLevels.json` (`ambientScalar`), pas par une directionnelle rasante ;

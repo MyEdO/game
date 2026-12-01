@@ -935,16 +935,16 @@ export interface EtatDeJeu {
 export type Jeu = EtatDeJeu & ActionsDuNoyau;
 
 /** Valeurs initiales des champs de jeu (#2817 D5) : un objet neuf à chaque appel. */
-export function etatInitialDuJeu(): EtatDeJeu {
-  const debut = campaignStart();
+export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
+  const jour = dayIndex(debut);
   return {
     screen: 'menu',
     gameTime: debut,
-    lastUpkeepDay: dayIndex(debut),
-    derniereAubeDeLaReserve: dayIndex(debut) - 1,
+    lastUpkeepDay: jour,
+    derniereAubeDeLaReserve: jour - 1,
     etatDeContagion: { fenetres: [], sources: [] },
-    travelDayHours: { day: dayIndex(campaignStart()), foot: 0, mount: 0, marched: false },
-    lastNightDay: dayIndex(campaignStart()),
+    travelDayHours: { day: jour, foot: 0, mount: 0, marched: false },
+    lastNightDay: jour,
     vessel: null,
     possessions: [],
     objetsAuSol: {},

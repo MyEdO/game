@@ -14,6 +14,8 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { contractDisease, severiteEffective, diseasePassiveOps, attenuationEchelons, symptomOnTick } from '../engine/disease';
 import { findSymptomById } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { passiveTestModParts } from '../engine/trauma';
 import { applyOps } from '../engine/ops';
 import { stacks, syncDerivedConditions } from '../engine/conditions';
 import { purgeClockEffects } from './upkeep';
@@ -93,13 +95,33 @@ describe('l’atténuation dure une JOURNÉE, puis l’échelon revient (LDB 20 
     const dz = h.diseases![0];
     dz.symptoms = [...dz.symptoms, { symptomId: 'toxine', severity: 'grave' as const }];
     const toxine = () => dz.symptoms.find((x) => x.symptomId === 'toxine')!;
-    const graveDiff = symptomOnTick(toxine(), severiteEffective(h, 'pneumonie', toxine()))!.difficulty;
+    const graveDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'toxine' } }], { idNeuf: idsDeTest, rng: seq([]), defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique' });
-    const attenueDiff = symptomOnTick(toxine(), severiteEffective(h, 'pneumonie', toxine()))!.difficulty;
+    const attenueDiff = symptomOnTick({ ...toxine(), severity: severiteEffective(h, 'pneumonie', toxine()) })!.difficulty;
     const parPalier = findSymptomById('toxine')!.onTick!.difficultyBySeverity!;
     expect(graveDiff, 'le palier Grave n’est pas celui de la donnée').toBe(parPalier.grave);
     expect(attenueDiff, 'le cycle est resté au palier Grave malgré l’atténuation').toBe(parPalier.moderee);
     expect(attenueDiff).not.toBe(graveDiff);
+  });
+
+  it('des convulsions Modérées reviennent au palier normal pendant une journée (LDB 20 l.157-159)', () => {
+    const catalogue = catalogueDeTest({ 'symptoms.json': [findSymptomById('convulsions')!] });
+    const h = fievreux();
+    h.conditions = [];
+    h.diseases![0].symptoms = [{ symptomId: 'convulsions', severity: 'moderee' }];
+    banc.setState({ mode: 'exploration', party: [h], gameTime: 0, catalogue } as never);
+    const penalites = (c: Combatant) => passiveTestModParts(c, 'endurance', catalogue)
+      .flatMap((m) => m.op.op === 'testMod' ? [m.op.amount] : []);
+
+    expect(penalites(h)).toEqual([-20]);
+    applyOps(h, [{ op: 'attenuateSymptom', disease: { id: 'pneumonie' }, symptom: { id: 'convulsions' } }], {
+      idNeuf: idsDeTest, rng: seq([]), defaultUntilTime: MINUTES_PER_DAY, label: 'Mélange alchimique', catalogue,
+    });
+    expect(penalites(h)).toEqual([-10]);
+
+    banc.setState({ gameTime: MINUTES_PER_DAY } as never);
+    purgeClockEffects(banc.getState, banc.setState);
+    expect(penalites(banc.getState().party[0])).toEqual([-20]);
   });
 
   it('les pénalités de BASE tiennent sous l’atténuation (l.170 : le palier s’AJOUTE, il ne remplace pas)', () => {

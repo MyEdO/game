@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { itemFromTrappingById } from '../engine/items';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { beginShipwreck } from './shipwreck';
 import { buildNightCascade, deferredUpkeepSteps, type PendingRest } from './restFlow';
@@ -13,7 +13,7 @@ import { skillBaseValue, testValue, partyAssisted } from '../engine/skills';
 import { applierDe } from './cascade';
 import { clampTarget } from '../engine/tests';
 import { DIFFICULTY_MODIFIERS, type Combatant, type Difficulty } from '../engine/types';
-import { resetRule, rule, setRule } from '../engine/policy';
+import { rule } from '../engine/policy';
 import { lignesDe, renvoieA } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -171,11 +171,11 @@ describe('Nuit — contagion / cauchemars / entretien différé montés par `rol
       traumas: [{ kind: 'fracture', label: 'Fracture du bras', location: 'brasD', severity: 'mineur', recoveryDays: 1 }],
     } as never);
     fresh([eprouve]);
-    // Pénurie d'eau à terre → Test de Soif (LDB 18 l.340).
+    // LDB 18 l.340
     set({ lastUpkeepDay: dayIndex(get().gameTime) - 1 });
     const deferred: DeferredUpkeepTest[] = [];
-    setRule('penurie-d-eau', true);
-    try { runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} }); } finally { resetRule('penurie-d-eau'); }
+    banc.recomposer(catalogueDuBanc({ 'penurie-d-eau': true }));
+    runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: () => {} });
 
     const kinds = deferred.map((t) => t.kind).sort();
     expect(kinds, 'la journée doit bien produire les 4 familles visées').toEqual(['convalescence-fracture', 'dessoulage', 'faim', 'soif']);

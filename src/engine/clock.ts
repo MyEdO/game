@@ -1,46 +1,38 @@
-/**
- * Calendrier impérial WFRP4 (CI) — pur, sans état. Le CONTENU (mois, jours intercalaires, jours de
- * semaine, phases du jour) vit en DONNÉE ÉDITABLE (datasets `calendarMonths`/`calendarIntercalary`/
- * `calendarWeekdays`/`calendarPhases`, éditables au Codex). Ce module ne porte que la MÉCANIQUE
- * temporelle + les scalaires de config (époque, fenêtre de nuit). EDO 12 l.13, l.17, l.19-30, l.32-47, l.60-203.
- *
- * La DÉRIVATION (slots de l'année) est mémoïsée par `memoParVersion` sur les versions de
- * `calendarMonths` et `calendarIntercalary` (`src/data/versionDataset.ts`).
- * Les datasets-tableaux sont mutés EN PLACE (splice) → les réfs exportées (`IMPERIAL_MONTHS`,
- * `DAY_PHASES`, `WEEKDAYS`) restent valides et live.
- */
+/** EDO 12 l.13, l.17, l.19-30, l.32-47, l.60-203 */
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { IconId } from '../data/schemas/icons';
 import type { DureeEnJours } from '../data/schemas/grammaire/valeurs';
-import { calendarMonths, calendarIntercalary, calendarWeekdays, calendarPhases } from '../data';
 import { findTierEntry } from './tables';
-import { memoParVersion } from '../data/versionDataset';
 import { garanti } from '../lib/garanti';
-
-export interface ImperialMonth { label: string; days: number; }
-
-/** Mois, jours intercalaires, jours de semaine — DONNÉE éditable (réfs live via mutation en place). */
-export const IMPERIAL_MONTHS: ImperialMonth[] = calendarMonths;
-export const INTERCALARY: { id: string; label: string; afterMonth: number }[] = calendarIntercalary;
-export const WEEKDAYS: { id: string; label: string }[] = calendarWeekdays;
+import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** EDO 12 l.19-30 ; MDG 15 l.268 */
-export function joursParSemaine(): number { return WEEKDAYS.length; }
+export function joursParSemaine(cat: Catalogue = catalogueDuProcessus()): number {
+  return collectionDuCatalogue('calendarWeekdays', cat).length;
+}
 
 /** Convertit une durée déclarée en jours ou en semaines vers des jours. */
-export function dureeEnJours(duree: DureeEnJours): number {
-  return typeof duree === 'number' ? duree : duree.semaines * joursParSemaine();
+export function dureeEnJours(duree: DureeEnJours, cat: Catalogue = catalogueDuProcessus()): number {
+  return typeof duree === 'number' ? duree : duree.semaines * joursParSemaine(cat);
 }
 
 /** Nombre de semaines entières dans une durée en jours. */
-export function semainesCompletes(jours: number): number { return Math.floor(jours / joursParSemaine()); }
+export function semainesCompletes(jours: number, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.floor(jours / joursParSemaine(cat));
+}
 
 /** Cette durée en jours se termine-t-elle au terme d'une semaine entière ? */
-export function termineUneSemaine(jours: number): boolean { return jours > 0 && jours % joursParSemaine() === 0; }
+export function termineUneSemaine(jours: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return jours > 0 && jours % joursParSemaine(cat) === 0;
+}
 
 export const MINUTES_PER_DAY = 24 * 60;
 
 /** Durée en minutes d'une semaine impériale. */
-export function minutesParSemaine(): number { return joursParSemaine() * MINUTES_PER_DAY; }
+export function minutesParSemaine(cat: Catalogue = catalogueDuProcessus()): number {
+  return joursParSemaine(cat) * MINUTES_PER_DAY;
+}
 
 export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de config)
 
@@ -48,31 +40,30 @@ export const EPOCH_YEAR = 2512; // minute 0 = Hexenstag 2512 00:00 (scalaire de 
 type YearSlot = { intercalaire: string } | { mois: number; day: number };
 
 /** Recalcule la structure de l'année depuis les tables de DONNÉE (mois + intercalaires). */
-function buildYearData() {
+const yearData = memoParIdentite((cat: Catalogue) => {
+  const mois = collectionDuCatalogue('calendarMonths', cat);
+  const intercalaires = collectionDuCatalogue('calendarIntercalary', cat);
   const slots: YearSlot[] = [];
-  const inter = (after: number) => calendarIntercalary.filter((i) => i.afterMonth === after);
-  for (const i of inter(-1)) slots.push({ intercalaire: i.id }); // intercalaires avant le 1er mois (Hexenstag)
-  for (let m = 0; m < calendarMonths.length; m++) {
-    for (let d = 1; d <= calendarMonths[m].days; d++) slots.push({ mois: m, day: d });
+  const inter = (after: number) => intercalaires.filter((i) => i.afterMonth === after);
+  for (const i of inter(-1)) slots.push({ intercalaire: i.id });
+  for (let m = 0; m < mois.length; m++) {
+    for (let d = 1; d <= mois[m].days; d++) slots.push({ mois: m, day: d });
     for (const i of inter(m)) slots.push({ intercalaire: i.id });
   }
-  // Jours de MOIS qui précèdent chaque slot (un intercalaire n'avance pas la semaine — elle enjambe les fêtes).
+  // EDO 12 l.60-203
   const monthDaysBeforeSlot: number[] = [];
   let c = 0;
   for (const slot of slots) { monthDaysBeforeSlot.push(c); if (!('intercalaire' in slot)) c++; }
   return {
     slots,
     monthDaysBeforeSlot,
-    daysPerYear: slots.length, // 394 (mois) + intercalaires
-    monthDaysPerYear: calendarMonths.reduce((s, m) => s + m.days, 0), // jours de mois (hors semaine = HS intercalaires)
+    daysPerYear: slots.length,
+    monthDaysPerYear: mois.reduce((s, m) => s + m.days, 0),
   };
-}
+});
 
-/** Dérivation MÉMOÏSÉE sur la version des tables (`memoParVersion`) → recalcul à l'édition au Codex. */
-const yearData = memoParVersion(['calendarMonths', 'calendarIntercalary'], buildYearData);
-
-/** Nombre de jours dans l'année impériale (live — dérivé des tables). */
-export const daysPerYear = (): number => yearData().daysPerYear;
+/** Nombre de jours dans l'année impériale. */
+export const daysPerYear = (cat: Catalogue = catalogueDuProcessus()): number => yearData(cat).daysPerYear;
 
 /** Entrée nommée d'un dataset du calendrier (`calendarMonths`, `calendarIntercalary`, `calendarWeekdays`). */
 export interface NomDuCalendrier { id: string; nom: string }
@@ -89,29 +80,29 @@ export type DateDuCalendrier = { year: number; hour: number; minute: number } & 
 const nomDuCalendrier = (e: { id: string; label: string }): NomDuCalendrier => ({ id: e.id, nom: e.label });
 
 /** Minutes depuis l'époque → date impériale. */
-export function toDate(minutes: number): ImperialDate {
-  const yd = yearData();
+export function toDate(minutes: number, cat: Catalogue = catalogueDuProcessus()): ImperialDate {
+  const yd = yearData(cat);
   const totalDays = Math.floor(minutes / MINUTES_PER_DAY);
   const minOfDay = minutes - totalDays * MINUTES_PER_DAY;
   const year = EPOCH_YEAR + Math.floor(totalDays / yd.daysPerYear);
   const dayOfYear = ((totalDays % yd.daysPerYear) + yd.daysPerYear) % yd.daysPerYear;
   const slot = yd.slots[dayOfYear];
-  // Semaine CONTINUE qui enjambe les intercalaires : seuls les jours de MOIS comptent ; un intercalaire
-  // est hors du cycle (semaine = null). Ancre : 1 Nachhexen 2512 = 1er jour de semaine (convention).
-  const week = joursParSemaine();
-  const monthDaysElapsed = (year - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
   const base = { year, hour: Math.floor(minOfDay / 60), minute: minOfDay % 60 };
   if ('intercalaire' in slot) {
-    const inter = garanti(INTERCALARY.find((i) => i.id === slot.intercalaire), slot.intercalaire, 'jour intercalaire');
+    const inter = garanti(entreeDe('calendarIntercalary', slot.intercalaire, cat), slot.intercalaire, 'jour intercalaire');
     return { ...base, intercalaire: nomDuCalendrier(inter), mois: null, day: null, semaine: null };
   }
-  const semaine = nomDuCalendrier(WEEKDAYS[((monthDaysElapsed % week) + week) % week]);
-  return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(calendarMonths[slot.mois]), index: slot.mois }, day: slot.day, semaine };
+  const weekdays = collectionDuCatalogue('calendarWeekdays', cat);
+  const week = weekdays.length;
+  const monthDaysElapsed = (year - EPOCH_YEAR) * yd.monthDaysPerYear + yd.monthDaysBeforeSlot[dayOfYear];
+  const semaine = nomDuCalendrier(weekdays[((monthDaysElapsed % week) + week) % week]);
+  const mois = collectionDuCatalogue('calendarMonths', cat)[slot.mois];
+  return { ...base, intercalaire: null, mois: { ...nomDuCalendrier(mois), index: slot.mois }, day: slot.day, semaine };
 }
 
 /** Date impériale → minutes depuis l'époque (inverse de toDate). */
-export function fromDate(d: DateDuCalendrier): number {
-  const yd = yearData();
+export function fromDate(d: DateDuCalendrier, cat: Catalogue = catalogueDuProcessus()): number {
+  const yd = yearData(cat);
   const dayOfYear = yd.slots.findIndex((s) =>
     'intercalaire' in d ? 'intercalaire' in s && s.intercalaire === d.intercalaire
       : 'mois' in s && s.mois === d.mois && s.day === d.day,
@@ -125,39 +116,29 @@ export const jourImperial = (d: ImperialDate): string =>
   (d.intercalaire ? `${d.intercalaire.nom} ${d.year} CI` : `${d.day} ${d.mois.nom} ${d.year} CI`);
 
 /** « 30 Jahrdrung 2512 CI · 14:30 » ou « Hexenstag 2512 CI · 08:00 » (intercalaire). */
-export function formatImperial(minutes: number): string {
-  const d = toDate(minutes);
+export function formatImperial(minutes: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const d = toDate(minutes, cat);
   return `${jourImperial(d)} · ${String(d.hour).padStart(2, '0')}:${String(d.minute).padStart(2, '0')}`;
 }
 
 /** « Festag · 30 Jahrdrung 2512 CI », ou « Hexenstag 2512 CI » (un intercalaire est hors de la semaine). */
-export function formatJourImperial(minutes: number): string {
-  const d = toDate(minutes);
+export function formatJourImperial(minutes: number, cat: Catalogue = catalogueDuProcessus()): string {
+  const d = toDate(minutes, cat);
   return d.semaine ? `${d.semaine.nom} · ${jourImperial(d)}` : jourImperial(d);
 }
 
 /** Début de la campagne (EiS) : dernier jour de Jahrdrung 2512, 08:00 (« fin Jahrdrung », année défaut WFRP4). */
-export const campaignStart = memoParVersion(['calendarMonths', 'calendarIntercalary', 'calendarWeekdays'], () => fromDate({
-  year: 2512, mois: 1, day: IMPERIAL_MONTHS[1].days, hour: 8, minute: 0,
-}));
+export function campaignStart(cat: Catalogue = catalogueDuProcessus()): number {
+  const mois = collectionDuCatalogue('calendarMonths', cat);
+  const jahrdrung = mois[1];
+  return jahrdrung ? fromDate({ year: EPOCH_YEAR, mois: 1, day: jahrdrung.days, hour: 8, minute: 0 }, cat) : 0;
+}
 
 // ─── Phases du jour (#T1c) ─── affichage riche, découplé de l'obscurité mécanique ───
 export type DayPhaseId = 'aube' | 'matin' | 'midi' | 'apresmidi' | 'crepuscule' | 'soir' | 'nuit';
 export interface DayPhase { id: DayPhaseId; label: string; icon: IconId; isNight: boolean; }
 
-/** Phases d'AFFICHAGE (palier `seuil` en minutes-de-jour + libellé + icône) — DONNÉE éditable, réf live.
- *  'nuit' enjambe minuit (00:00–05:00). Le canon est muet sur l'heure exacte du lever/coucher. */
-export const DAY_PHASES: { id: DayPhaseId; seuil: number; label: string; icon: IconId }[] =
-  calendarPhases as { id: DayPhaseId; seuil: number; label: string; icon: IconId }[];
-
-/**
- * Heure de début d'une phase ANCRE, résolue par son id. PURE (les phases sont un paramètre) : sa
- * branche d'erreur est atteignable en test, elle n'est pas du texte mort.
- *
- * Le résolveur VALIDE (fail-fast) : il ne retombe sur rien. Un repli positionnel désignerait une
- * AUTRE phase que celle demandée et rendrait une heure fausse en silence — une donnée amputée pète
- * ici, à la première lecture de son ancre.
- */
+/** Heure de début d'une phase ancre, résolue par son id. */
 export function ancreDePhase(phases: readonly { id: string; seuil: number }[], id: DayPhaseId): number {
   const phase = phases.find((p) => p.id === id);
   if (!phase) {
@@ -183,8 +164,9 @@ export function isNight(minutes: number): boolean {
 
 /** Phase d'affichage pour une heure donnée (`findTierEntry`) ; avant le plus bas palier, la phase du
  *  plus HAUT, qui enjambe minuit. */
-export function dayPhase(minutes: number): DayPhase {
-  const chosen = findTierEntry(DAY_PHASES, minuteOfDay(minutes)) ?? findTierEntry(DAY_PHASES, Number.POSITIVE_INFINITY)!;
+export function dayPhase(minutes: number, cat: Catalogue = catalogueDuProcessus()): DayPhase {
+  const phases = collectionDuCatalogue('calendarPhases', cat) as readonly { id: DayPhaseId; seuil: number; label: string; icon: IconId }[];
+  const chosen = findTierEntry(phases, minuteOfDay(minutes)) ?? findTierEntry(phases, Number.POSITIVE_INFINITY)!;
   return { id: chosen.id, label: chosen.label, icon: chosen.icon, isNight: isNight(minutes) };
 }
 
@@ -195,25 +177,29 @@ export function minutesUntilNext(currentMinutes: number, targetMinuteOfDay: numb
 }
 
 /** Heure de l'aube (minutes-de-jour) — fin d'une nuit de sommeil ; cible du « Dormir ». */
-export const dawnMinute = memoParVersion('calendarPhases', () => ancreDePhase(DAY_PHASES, 'aube'));
+export function dawnMinute(cat: Catalogue = catalogueDuProcessus()): number {
+  return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'aube');
+}
 
 /** L'heure du réveil après `nuits` nuits de sommeil commencées à `from` : la première court jusqu'à
  *  l'aube suivante (un jour plein si l'on y est), chacune des autres dure un jour. */
-export function aubeApresNuits(from: number, nuits: number): number {
-  const premiere = minutesUntilNext(from, dawnMinute()) || MINUTES_PER_DAY;
+export function aubeApresNuits(from: number, nuits: number, cat: Catalogue = catalogueDuProcessus()): number {
+  const premiere = minutesUntilNext(from, dawnMinute(cat)) || MINUTES_PER_DAY;
   return from + premiere + (Math.max(1, Math.floor(nuits)) - 1) * MINUTES_PER_DAY;
 }
 
 /** Heure du crépuscule (minutes-de-jour) — fin d'une journée de voyage AVANT la halte de nuit : le
  *  jour de navigation (fluvial/maritime) s'arrête ici, puis la nuit de sommeil enjambe minuit jusqu'à
  *  l'aube — un seul franchissement de jour par cycle voyage+nuit (aligné sur le voyage terrestre). */
-export const duskMinute = memoParVersion('calendarPhases', () => ancreDePhase(DAY_PHASES, 'crepuscule'));
+export function duskMinute(cat: Catalogue = catalogueDuProcessus()): number {
+  return ancreDePhase(collectionDuCatalogue('calendarPhases', cat), 'crepuscule');
+}
 
 /** Créneau de DÉPART d'un voyage terrestre/fluvial : de l'aube au crépuscule (`[dawnMinute, duskMinute)`). Sert à
  *  la porte de départ maison (canon muet — arbitrage #340) : partir de nuit propose « Attendre l'aube ». */
-export function isTravelDaylight(minutes: number): boolean {
+export function isTravelDaylight(minutes: number, cat: Catalogue = catalogueDuProcessus()): boolean {
   const m = minuteOfDay(minutes);
-  return m >= dawnMinute() && m < duskMinute();
+  return m >= dawnMinute(cat) && m < duskMinute(cat);
 }
 
 /** Jour courant de l'horloge (index de jour absolu depuis l'époque). */
@@ -232,10 +218,10 @@ export interface ScheduleSpec {
 }
 
 /** Résout une `ScheduleSpec` en minute absolue `gameTime`. Source UNIQUE (delayedEffect ET setObjective). */
-export function scheduleAt(now: number, spec: ScheduleSpec): number {
+export function scheduleAt(now: number, spec: ScheduleSpec, cat: Catalogue = catalogueDuProcessus()): number {
   if (spec.atDate) {
-    const y = spec.atDate.year ?? toDate(now).year;
-    return fromDate({ year: y, mois: spec.atDate.month, day: spec.atDate.day, hour: spec.atDate.hour ?? 0, minute: spec.atDate.minute ?? 0 });
+    const { year, month, day, hour = 0, minute = 0 } = spec.atDate;
+    return fromDate({ year: year ?? toDate(now, cat).year, mois: month, day, hour, minute }, cat);
   }
   if (spec.afterDays != null) return (dayIndex(now) + spec.afterDays) * MINUTES_PER_DAY + (spec.atHour ?? 0) * 60 + (spec.atMinute ?? 0);
   if (spec.afterMinutes != null) return now + Math.max(0, spec.afterMinutes);

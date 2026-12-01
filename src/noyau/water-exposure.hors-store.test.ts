@@ -1,11 +1,11 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { schema } from '../data/schemas/defs/water-exposure';
 import { blesseDeTest, combattantDeTest } from '../engine/combattantDeTest.testkit';
-import * as maladie from '../engine/disease';
 import { deMax, desEnSuite } from '../engine/dice.testkit';
+import { nomDe } from '../engine/nom';
 import { RULE_REF } from '../engine/ruleRefs';
 import { deDeLaTableTiree, facesDuDe } from '../engine/tables';
 import { autoExposureMods, drawWaterDisease, isWounded, sourceExposureMod, waterExposureDe } from '../engine/waterExposure';
@@ -23,7 +23,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
   const sides = a ? 12 : 20;
   const maladieBasse = `maladie-basse-${version.toLowerCase()}`;
   const maladieHaute = `maladie-haute-${version.toLowerCase()}`;
-  const duree = { dice: { n: 1, sides: 2 }, unit: 'days' } as const;
+  const heures = (plus: number) => ({ dice: { n: 0, sides: 0, plus }, unit: 'hours' } as const);
   const references = catalogueDeTest({
     'books.json': [{ id: provenance.book, type: 'books', label: 'Livre du banc', abbr: 'BANC', language: 'fr', folder: null }],
     'skills.json': [{
@@ -36,7 +36,7 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
     }],
     'maladies.json': [maladieBasse, maladieHaute].map((id) => ({
       id, type: 'maladies', label: `Maladie du banc ${id}`, desc: 'Maladie du banc',
-      contractDifficulty: 'intermediaire', incubation: duree, duration: duree, symptoms: [], source: provenance,
+      contractDifficulty: 'intermediaire', incubation: heures(a ? 2 : 5), duration: heures(a ? 7 : 11), symptoms: [], source: provenance,
     })),
     'stakes.json': avecEnjeu ? [{
       id: 'exposition-a-l-eau', type: 'stakes', cascade: 'combat', label: 'Enjeu du banc',
@@ -70,8 +70,8 @@ function catalogueHydrique(version: 'A' | 'B', avecEnjeu = true) {
 const catA = catalogueHydrique('A');
 const catB = catalogueHydrique('B');
 const temoins = [
-  { cat: catA, version: 'A', sides: 12, source: -12, paires: [[48, 1], [56, 44]], penalites: [-25, -15] },
-  { cat: catB, version: 'B', sides: 20, source: 5, paires: [[67, 52], [71, 66]], penalites: [-5, -5] },
+  { cat: catA, version: 'A', sides: 12, source: -12, paires: [[48, 1], [56, 44]], penalites: [-25, -15], incubation: 120, duree: 420 },
+  { cat: catB, version: 'B', sides: 20, source: 5, paires: [[67, 52], [71, 66]], penalites: [-5, -5], incubation: 300, duree: 660 },
 ] as const;
 const allerRetour = [temoins[0], temoins[1], temoins[0]];
 
@@ -158,36 +158,36 @@ describe('exposition hydrique', () => {
   });
 
   it.each(['expositionHydrique', 'fleuveExposition'] as const)('%s monte les deux héros et contracte sous A/B/A', (kind) => {
-    const contraction = vi.spyOn(maladie, 'applyContraction');
-    try {
-      for (const { cat, version, source, penalites, paires } of allerRetour) {
-        banc.setState({ party: groupe() });
-        const get = sousCatalogue(cat);
-        const steps = etapes(kind, get);
-        expect(steps.map((s) => [s.base, s.target])).toEqual(paires);
-        expect(steps.map((s) => s.actorId)).toEqual(['blesse', 'sain']);
-        expect(steps.map((s) => s.clamped)).toEqual([version === 'A' ? 5 : undefined, undefined]);
-        const skill = waterExposureDe(cat).test.skill;
-        for (const s of steps) {
-          expect(s).toMatchObject({ kind, teste: { skill }, rollLabel: `Aptitude ${version}` });
-          expect(s.teste?.skill).not.toBe(skill);
-        }
-        const ref = RULE_REF['exposition-hydrique'];
-        const sourceAttendue = [`Source ${version}`, source, 'jet', ref];
-        expect(steps.map((s) => s.mods?.map((m) => [m.label, m.value, m.famille, m.ref]))).toEqual([
-          [sourceAttendue, ['Blessures restantes', penalites[0], 'jet', ref], ['Blessures perdues', penalites[1], 'jet', ref]],
-          [sourceAttendue],
-        ]);
-        const hero = banc.getState().party[0];
-        const id = `maladie-haute-${version.toLowerCase()}`;
-        contraction.mockClear();
-        const out = applierDe(kind)!(get, banc.setState, { ...steps[0], result: echec }, hero, contexte);
-        expect(contraction).toHaveBeenCalledTimes(1);
-        expect(contraction).toHaveBeenCalledWith(hero, id, false, expect.anything());
-        expect(out?.applique?.[0]).toEqual({ sorte: 'ligne', texte: expect.stringContaining(`Maladie du banc ${id}`) });
+    for (const { cat, version, source, penalites, paires, incubation, duree } of allerRetour) {
+      banc.setState({ party: groupe() });
+      const get = sousCatalogue(cat);
+      const steps = etapes(kind, get);
+      expect(steps.map((s) => [s.base, s.target])).toEqual(paires);
+      expect(steps.map((s) => s.actorId)).toEqual(['blesse', 'sain']);
+      expect(steps.map((s) => s.clamped)).toEqual([version === 'A' ? 5 : undefined, undefined]);
+      const skill = waterExposureDe(cat).test.skill;
+      for (const s of steps) {
+        expect(s).toMatchObject({ kind, teste: { skill }, rollLabel: `Aptitude ${version}` });
+        expect(s.teste?.skill).not.toBe(skill);
       }
-    } finally {
-      contraction.mockRestore();
+      const ref = RULE_REF['exposition-hydrique'];
+      const sourceAttendue = [`Source ${version}`, source, 'jet', ref];
+      expect(steps.map((s) => s.mods?.map((m) => [m.label, m.value, m.famille, m.ref]))).toEqual([
+        [sourceAttendue, ['Blessures restantes', penalites[0], 'jet', ref], ['Blessures perdues', penalites[1], 'jet', ref]],
+        [sourceAttendue],
+      ]);
+      const hero = banc.getState().party[0];
+      const id = `maladie-haute-${version.toLowerCase()}`;
+      const libelle = `Maladie du banc ${id}`;
+      expect(entreeDe('maladies', id, banc.getState().catalogue)).toBeUndefined();
+      const out = applierDe(kind)!(get, banc.setState, { ...steps[0], result: echec }, hero, contexte);
+      expect(banc.getState().party[0].diseases).toMatchObject([
+        { id, phase: 'incubation', minutesLeft: incubation, durationMinutes: duree },
+      ]);
+      expect(out?.applique).toEqual([
+        { sorte: 'ligne', texte: expect.stringContaining(libelle) },
+        { sorte: 'ligne', texte: t('dz.contract', { name: nomDe(hero), disease: libelle }) },
+      ]);
     }
   });
 

@@ -182,7 +182,7 @@ describe('Inventaire : toute affliction ciblée a un chemin de fin (LDB 21 l.9)'
     const porteur = combattantDeTest({ id: 'h', psychState: [{ type: id as PsychAffliction['type'], cible: ciblePsy.individu('src'), sourceId: 'src', active: true }] });
     clearPsychOf([porteur, source], source.id);
     refreshAllDefendedPsych([porteur, source]);
-    return !(porteur.psychState ?? []).some(isAfflictionActive);
+    return !(porteur.psychState ?? []).some((affliction) => isAfflictionActive(affliction));
   };
 
   it('chaque affliction ciblée finit par sa donnée (`endPsych`) ou à la chute de sa source (`clearPsychOf` ; #3045)', () => {

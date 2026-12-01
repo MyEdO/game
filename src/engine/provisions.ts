@@ -38,11 +38,10 @@ import { RNG, d10 } from './dice';
 import { rollTest, type TestResult } from './tests';
 import { hasActiveFlag } from './activeFlags';
 import { itemCapability } from './capabilities';
-import { findDiseaseById, findTraitById, findTrappingById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { rule } from './policy';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
-import { VIVRES_DE_CALE } from './seaNavigation';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ModFamille } from './types';
@@ -94,17 +93,14 @@ export interface ThirstState {
   failures: number;
 }
 
-/** Talent Brouet (LDB 10 l.139) — lu sur la donnée, sans import. */
-function hasBrouet(c: Combatant): boolean {
-  return effectiveTalents(c).some((t) => t.talentId === 'brouet' && (t.times ?? 1) >= 1);
+/** LDB 10 l.139 */
+function hasBrouet(c: Combatant, cat: Catalogue): boolean {
+  return effectiveTalents(c, cat).some((t) => t.talentId === 'brouet' && (t.times ?? 1) >= 1);
 }
 
-/** Consommation de vivres/eau ×N (ADE II 2 l.751, folio 31 : « les ogres doivent manger et boire
- *  au moins deux fois plus qu'un humain en une journée ») portée par un Trait RACIAL (Ogre) — MÊME
- *  lecture ciblée sur `c.traits` que `traitEncumbranceFactor` (`combatFeatures/dispatch.ts`). Le PLUS GRAND
- *  facteur porté l'emporte (jamais cumulatif). */
-export function traitConsumptionFactor(c: Combatant): number {
-  return (c.traits ?? []).reduce((f, t) => Math.max(f, findTraitById(t.id)?.capabilities?.consumptionFactor ?? 1), 1);
+/** ADE II 02 l.751 */
+export function traitConsumptionFactor(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return (c.traits ?? []).reduce((f, t) => Math.max(f, entreeDe('traits', t.id, cat)?.capabilities?.consumptionFactor ?? 1), 1);
 }
 
 /** L'objet est-il une ration de voyage (LDB 66 l.20) ? Capacité par-OBJET `isRations`,
@@ -191,41 +187,42 @@ export function rationsDuSac(c: Combatant): GardeManger {
   };
 }
 
-/**
- * `dailyFoodUpkeep` : mange sur `gardeManger` (ou couvre la journée), sinon installe la faim. `deferTest`
- * (cascade de nuit) : si un Test de Faim TOMBE ce jour, on NE le roule PAS — on appelle `deferTest`
- * avec la pénalité cumulative (−10 × Tests déjà tentés, LDB 18 l.338) pour qu'il devienne une ÉTAPE
- * influençable (résolue par `applyFaimTest`). Sans `deferTest` (contextes eager), le jet est roulé ici.
- */
-export function dailyFoodUpkeep(c: Combatant, gardeManger: GardeManger, resVal: number, be: number, rng: RNG, deferTest?: UpkeepDeferTest): FoodUpkeepResult {
+/** LDB 10 l.139 ; LDB 18 l.338, l.342 ; LDB 48 l.762 ; ADE II 02 l.751 */
+export function dailyFoodUpkeep(
+  c: Combatant,
+  gardeManger: GardeManger,
+  resVal: number,
+  be: number,
+  rng: RNG,
+  deferTest: UpkeepDeferTest | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
+): FoodUpkeepResult {
   const res: FoodUpkeepResult = { ate: false, rationConsumed: false, damage: 0, log: [] };
   if (c.dead) return res;
-  // Sustentation magique (Graisse de la terre, LDB 48 : « n'a pas besoin de manger ou de boire ») :
-  // la Faim est suspendue — pas de ration consommée, compteurs purgés, tant que l'effet dure.
+  // LDB 48 l.762
   if (hasActiveFlag(c, 'noHunger')) {
     res.ate = true;
     c.hunger = undefined;
-    noterLeRepas(c, undefined);
+    noterLeRepas(c, undefined, cat);
     return res;
   }
-  const brouet = hasBrouet(c);
+  const brouet = hasBrouet(c, cat);
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
-  // 1. Manger : journée déjà couverte (demi-ration de Brouet, repas d'auberge), sinon `traitConsumptionFactor`
-  // ration(s) (ogre ADE II 2 l.751 : « les ogres doivent manger … au moins deux fois plus » — 2 rations/jour).
+  // LDB 10 l.139 ; ADE II 02 l.751
   let repas: RepasDuJour;
   if (h.coveredDay) {
     res.ate = true;
     repas = h.coveredDay === true ? 'repas' : h.coveredDay.repas;
   } else {
-    const pris = gardeManger(traitConsumptionFactor(c));
+    const pris = gardeManger(traitConsumptionFactor(c, cat));
     if (pris !== null) {
       repas = pris;
       res.ate = true;
       res.rationConsumed = true;
     }
   }
-  noterLeRepas(c, repas);
+  noterLeRepas(c, repas, cat);
 
   if (res.ate) {
     if (h.days > 0 || h.failures > 0) res.log.push(ligneDeTexte(t('prov.fedAgain', { name: nomDe(c) })));
@@ -355,15 +352,14 @@ export function rationsDuVivre(lots: readonly LotDeVivres[] | undefined, vivre: 
   return rationsDeCale((lots ?? []).filter((l) => l.vivre === vivre));
 }
 
-/** Le vivre pourrit-il (il n'est pas une ration `isRations` prévue pour tenir en mer) ? MDG 14 l.238, l.263 */
-export function vivrePerissable(vivre: Id<'trapping'>): boolean {
-  return !itemCapability(garanti(findTrappingById(vivre), vivre, 'vivre de la cale'), 'isRations');
+/** MDG 14 l.238, l.263 */
+export function vivrePerissable(vivre: Id<'trapping'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return !itemCapability(garanti(entreeDe('trappings', vivre, cat), vivre, 'vivre de la cale'), 'isRations');
 }
 
-/** Le lot a-t-il pourri à la minute `now` : vivre périssable embarqué depuis la durée de la règle
- *  `mer-vivres-frais-peremption-jours` (maison). MDG 14 l.238 ; LDB 47 l.93-97 */
-export function lotPerime(lot: LotDeVivres, now: number): boolean {
-  return vivrePerissable(lot.vivre) && dayIndex(now) - dayIndex(lot.entre) >= rule('mer-vivres-frais-peremption-jours');
+/** MDG 14 l.238 ; LDB 47 l.93-97 */
+export function lotPerime(lot: LotDeVivres, now: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return vivrePerissable(lot.vivre, cat) && dayIndex(now) - dayIndex(lot.entre) >= regle('mer-vivres-frais-peremption-jours', cat);
 }
 
 /** Embarque `rations` jours-homme de `vivre` à la minute `now` : le lot rejoint celui du même vivre embarqué le même jour. */
@@ -394,16 +390,16 @@ export interface RepasDeLaCale { lots: LotDeVivres[]; manque: number; repas: (Id
  *  (auberge, hôte : `feedFromMeal`), absent s'il n'a pas mangé ou a mêlé plusieurs vivres. */
 export type RepasDuJour = Id<'trapping'> | 'repas' | undefined;
 
-/** Écrit le régime de bord d'un porteur pour UN jour où il a mangé `repas` : un vivre frais remet le mois à zéro, sinon
- *  un jour de plus sans frais, et de soupe si le vivre porte `scurvyGuard`. Le porteur d'une maladie à `dureeAuFrais`
- *  acquiert un jour de vivre frais à décompter (`minutesAuFrais`, consommé par `avancerLesMaladies`) ; sans elle, il
- *  n'en garde aucun. Geste unique des deux mangeurs, `dailyFoodUpkeep` (PJ, au sac ou à la cale) et
- *  `consumeCrewProvisions` (équipage). MDG 14 l.230-232 */
-export function noterLeRepas(p: Pick<PorteurDeMaladies, 'regimeDeBord' | 'diseases'>, repas: RepasDuJour): void {
-  const frais = repas === 'repas' || (repas !== undefined && vivrePerissable(repas));
-  const soupe = !frais && repas !== undefined && itemCapability(garanti(findTrappingById(repas), repas, 'vivre mangé'), 'scurvyGuard');
+/** MDG 14 l.230-232 */
+export function noterLeRepas(
+  p: Pick<PorteurDeMaladies, 'regimeDeBord' | 'diseases'>,
+  repas: RepasDuJour,
+  cat: Catalogue = catalogueDuProcessus(),
+): void {
+  const frais = repas === 'repas' || (repas !== undefined && vivrePerissable(repas, cat));
+  const soupe = !frais && repas !== undefined && itemCapability(garanti(entreeDe('trappings', repas, cat), repas, 'vivre mangé'), 'scurvyGuard');
   const r = p.regimeDeBord;
-  const auFrais = (p.diseases ?? []).some((d) => findDiseaseById(d.id)?.dureeAuFrais)
+  const auFrais = (p.diseases ?? []).some((d) => entreeDe('maladies', d.id, cat)?.dureeAuFrais)
     ? (r?.minutesAuFrais ?? 0) + (frais ? MINUTES_PER_DAY : 0)
     : 0;
   p.regimeDeBord = {
@@ -413,11 +409,16 @@ export function noterLeRepas(p: Pick<PorteurDeMaladies, 'regimeDeBord' | 'diseas
   };
 }
 
-/** `bouches` rations par jour pendant `jours` jours depuis la minute `now` : chaque jour, vivre après vivre dans
- *  l'ordre de `VIVRES_DE_CALE.vivres`, du lot le plus vieux au plus jeune, sans toucher un lot pourri ce
- *  jour-là (`lotPerime`). PUR. MDG 14 l.166, l.171, l.238, l.263 */
-export function mangerLaCale(lots: readonly LotDeVivres[], bouches: number, jours: number, now: number): RepasDeLaCale {
-  const rang = (l: LotDeVivres) => VIVRES_DE_CALE.vivres.indexOf(l.vivre);
+/** MDG 14 l.166, l.171, l.238, l.263 */
+export function mangerLaCale(
+  lots: readonly LotDeVivres[],
+  bouches: number,
+  jours: number,
+  now: number,
+  cat: Catalogue = catalogueDuProcessus(),
+): RepasDeLaCale {
+  const vivres = cat['sea-navigation.json']?.longsVoyages.vivresDeCale ?? [];
+  const rang = (l: LotDeVivres) => vivres.findIndex(({ id }) => id === l.vivre);
   const cale = [...lots].sort((a, b) => rang(a) - rang(b) || a.entre - b.entre).map((l) => ({ ...l }));
   let manque = 0;
   const repas: RepasDeLaCale['repas'] = [];
@@ -427,7 +428,7 @@ export function mangerLaCale(lots: readonly LotDeVivres[], bouches: number, jour
     const manges = new Set<Id<'trapping'>>();
     for (const l of cale) {
       if (reste === 0) break;
-      if (l.rations === 0 || lotPerime(l, jour)) continue;
+      if (l.rations === 0 || lotPerime(l, jour, cat)) continue;
       const m = Math.min(reste, l.rations);
       l.rations -= m;
       reste -= m;
@@ -439,11 +440,10 @@ export function mangerLaCale(lots: readonly LotDeVivres[], bouches: number, jour
   return { lots: cale.filter((l) => l.rations > 0), manque, repas };
 }
 
-/** La cale du navire comme garde-manger d'une bouche, le jour de la minute `now` (`mangerLaCale`) : chaque repas
- *  remplace `cale.lots` par les lots restants. MDG 14 l.238, l.263 */
-export function rationsDeLaCale(cale: { lots: LotDeVivres[] }, now: number): GardeManger {
+/** MDG 14 l.238, l.263 */
+export function rationsDeLaCale(cale: { lots: LotDeVivres[] }, now: number, cat: Catalogue = catalogueDuProcessus()): GardeManger {
   return (besoin) => {
-    const r = mangerLaCale(cale.lots, besoin, 1, now);
+    const r = mangerLaCale(cale.lots, besoin, 1, now, cat);
     if (r.manque > 0) return null;
     cale.lots = r.lots;
     return r.repas[0];
