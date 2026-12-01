@@ -13,7 +13,7 @@ import { jouerDesGestes } from './outils';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
-import { limiteDeCritiques } from '../../../../src/engine/conditions';
+import { COND, hasCondition, limiteDeCritiques } from '../../../../src/engine/conditions';
 import { t } from '../../../../src/i18n';
 import { DESIGNATIONS, reserveDuHeros } from '../../../../src/noyau';
 
@@ -291,8 +291,8 @@ describe('le renvoi au relais', () => {
 
 describe('le soin de l’hospice', () => {
   /** Une partie riche, l'hospice au palier `palier`, le quatrième héros à `pb` Blessures. */
-  function aLHospice(palier: number, pb: number): { e: PartieDuRoguelite; id: string } {
-    const { e, id } = avecUnBlesse(4);
+  function aLHospice(palier: number, pb: number, graine = 4): { e: PartieDuRoguelite; id: string } {
+    const { e, id } = avecUnBlesse(graine);
     poserLesTrophees(e, 10);
     for (let p = 0; p < palier; p++) expect(ameliorer(e, 'temple')).toBeNull();
     poserLaBourse(e, 1000);
@@ -351,16 +351,34 @@ describe('le soin de l’hospice', () => {
     } finally { e.session.partie.fermer(); }
   });
 
-  it('opéré, le héros est soigné entre deux passes, la sœur n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
-    const { e, id } = aLHospice(2, 3);
+  /** Le héros, Blessures pleines, porte une plaie que seule l'opération répare ; le chirurgien de l'hospice l'opère. */
+  function operer(palier: number, graine?: number) {
+    const { e, id } = aLHospice(palier, 3, graine);
+    const h = e.heros(id)!.c;
+    h.wounds.current = h.wounds.max;
+    h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+    return { e, id, refus: confierALHospice(e, id, 'chirurgie') };
+  }
+
+  it('le chirurgien mène l’opération jusqu’à la plaie réparée, puis arrête l’Hémorragie qui reste', () => {
+    const { e, id, refus } = operer(2, 1);
     try {
-      const h = e.heros(id)!.c;
-      h.wounds.current = h.wounds.max;
-      h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
-      expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
+      expect(refus).toBeNull();
+      const opere = e.heros(id)!.c;
+      expect(e.journal.join(' '), 'le chirurgien opère, pas la sœur').toMatch(/Chirurgien opère /);
+      expect(opere.traumas?.some((x) => x.needsSurgery), 'la plaie réparée').toBe(false);
+      expect(hasCondition(opere, COND.hemorragique), 'aucune Hémorragie laissée au séjour').toBe(false);
+      expect(e.heros(id)!.sejour?.ou).toBe('temple');
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('opéré, le héros est soigné entre deux passes, le chirurgien n’abandonne qu’au seuil des Blessures critiques, et il séjourne une semaine à l’hospice', () => {
+    const { e, id, refus } = operer(2);
+    try {
+      expect(refus).toBeNull();
       const opere = e.heros(id)!.c;
       expect(opere.dead).toBeFalsy();
-      expect(e.journal.join(' '), 'la sœur arrête l’Hémorragie entre deux passes').toMatch(/Hémorragique stoppé/);
+      expect(e.journal.join(' '), 'le chirurgien arrête l’Hémorragie entre deux passes').toMatch(/Hémorragique stoppé/);
       expect(opere.traumas?.some((x) => x.needsSurgery), 'l’opération abandonnée').toBe(true);
       expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));
       const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragie[2]!;
