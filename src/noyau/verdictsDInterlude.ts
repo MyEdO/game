@@ -588,7 +588,7 @@ export function ouvertureDe(def: ActivityDef): OuvertureDActivite {
 
 /** Refus de l'Activité `def` du catalogue quelle que soit sa cible : celui de toute Activité à son coût (Revenus a le sien),
  *  Activité fermée, d'un livre d'une autre édition que celle du héros, hors catalogue ou sans compétence, hors de ce lieu,
- *  préalable de la Dissension. LDB 09 l.30, LDB 23 l.5 ; CRB 116 l.3-36 */
+ *  préalable de la Dissension. LDB 09 l.30, LDB 23 l.5 ; CRB 116 l.3-35 */
 export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDef): string | null {
   const refus = def.resolver === 'income' ? refusDeRevenus(s, heroId) : refusDActivite(s, heroId, coutDeLActivite(s, heroId, def));
   const h = herosDe(s, heroId);

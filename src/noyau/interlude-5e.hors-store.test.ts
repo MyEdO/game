@@ -4,7 +4,7 @@
  * d100 d'un placement le perd à son taux ou moins ; à la clôture, l'argent restant est perdu sauf ce que le retrait
  * apporte, le héros sans Income garde une pièce de son Échelon, et le héros au dernier Niveau sans Income passe le Test
  * de gain, dont l'échec coûte un Standing que l'Income suivant rend.
- * CRB 116 l.3-36 ; CRB 047 l.93 ; CRB 048 l.17-25, l.51-64, l.139-157, l.174-178 ; LDB 08 l.110
+ * CRB 116 l.3-35 ; CRB 047 l.93 ; CRB 048 l.17-25, l.51-64, l.139-157, l.174-178 ; LDB 08 l.110
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
@@ -48,7 +48,7 @@ const bourse = (banc: Banc) => toBrass(bourseOf(lui(banc)));
 const auLivre = (modele: string, id: string, book: string, over: Partial<ActivityDef> = {}): ActivityDef =>
   ({ ...structuredClone(activityById(modele)!), id, source: { book, page: 1 }, ...over });
 
-describe('Catalogue par édition (CRB 116 l.3-36)', () => {
+describe('Catalogue par édition (CRB 116 l.3-35)', () => {
   const LDB = auLivre('dernieres-nouvelles', 'fx-ldb', 'livre-de-base');
   const CRB = auLivre('dernieres-nouvelles', 'fx-crb', 'core-rulebook-5e');
   const SUPPLEMENT = auLivre('dernieres-nouvelles', 'fx-supplement', 'aux-armes');

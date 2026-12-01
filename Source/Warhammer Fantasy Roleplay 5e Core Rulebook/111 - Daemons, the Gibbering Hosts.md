@@ -6,7 +6,11 @@ Daemons are blasphemous horrors from the Realms of Chaos, the manifest will of t
 
 Daemons cannot manifest for long, because the material world itself rejects them. The havoc they wreak before being banished is so profound, however, that none who encounter a daemon ever forget the mind-fracturing experience.
 
-### **BLOODLETTER OF KHORNE**
+# **Bloodletter of Khorne**
+
+Khorne's chosen, bloodletters stalk the battlefields of the Old World, harvesting skulls in honour of the Blood God. Needle-like teeth jut from their monstrous, horned visages, and their blood-red skin is covered in scales as hard as brass. Each bears a Hellblade, a wickedly sharp weapon steeped in gore, wielded with the savage fury for which Khorne's daemons are feared.
+
+#### **BLOODLETTER OF KHORNE**
 
 | M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
@@ -49,10 +53,6 @@ Cool 80, Melee (Two-handed) 60, Perception 50
 **Painless:** All non-amputation penalties suffered from Critical Wounds are ignored
 
 **Unstable:** If the creature ends a Round Engaged with opponents who possess Advantage when they do not, they are driven back, and they lose 2 Wounds
-
-# **Bloodletter of Khorne**
-
-Khorne's chosen, bloodletters stalk the battlefields of the Old World, harvesting skulls in honour of the Blood God. Needle-like teeth jut from their monstrous, horned visages, and their blood-red skin is covered in scales as hard as brass. Each bears a Hellblade, a wickedly sharp weapon steeped in gore, wielded with the savage fury for which Khorne's daemons are feared.
 
 # <span id="page-349-0" data-folio="350"></span>**Daemonette of Slaanesh**
 

@@ -134,7 +134,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(open!.options.length).toBeGreaterThan(0);
   });
 
-  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1370 ; CRB 018 l.3219 ; CRB 045 l.25', () => {
+  it('Perception apparaît au Sergent 4e et reste offerte après le Soldat 5e. LDB 08 l.1370 ; CRB 018 l.3201 ; CRB 045 l.25', () => {
     const etat = HORS_COMBAT;
     const perception = (career: string, careerLevel: number, progression?: '5e') =>
       buildAdvancementView(etat, hero({ career, careerLevel, progression, skills: [] }))
@@ -146,7 +146,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(perception('soldat-5e', 3, '5e')).toMatchObject({ known: false, dansUnEmplacement: true, nextCost: 50 });
   });
 
-  it('les rangées « Toutes » offrent des spécialités concrètes. CRB 018 l.107, l.1041', () => {
+  it('les rangées « Toutes » offrent des spécialités concrètes. CRB 018 l.107, l.1037', () => {
     const etat = HORS_COMBAT;
     const conseiller = buildAdvancementView(etat, hero({ career: 'conseiller-5e', progression: '5e', skills: [] }));
     const savoirVivre = conseiller.talents.flatMap((r) => r.options ?? [])

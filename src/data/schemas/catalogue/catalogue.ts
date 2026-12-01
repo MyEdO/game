@@ -83,7 +83,7 @@ export const ouvertParSaRegle = (
   !entree.gatedByRule || !!regle(entree.gatedByRule.id, cat);
 
 /** Entrée OFFERTE à l'édition `edition` sous `cat` : son livre source ne porte pas de cœur (supplément), ou porte
- *  celui-là. CRB 116 l.3-36 ; #1816 */
+ *  celui-là. CRB 116 l.3-35 ; #1816 */
 export const offertASonEdition = (entree: { readonly source: { readonly book: string } }, edition: string, cat: Catalogue): boolean => {
   const coeur = entreeDe('books', entree.source.book, cat)?.coeur;
   return coeur == null || coeur === edition;

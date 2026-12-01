@@ -599,7 +599,7 @@ function construireLInvention(get: Get, set: Set, heroId: string): void {
  *  catalogue : « Interlude c'est interlude », la préparation de bataille se joue DANS le menu d'Activités, pas sur un
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
- *  CRB 116 l.3-36 */
+ *  CRB 116 l.3-35 */
 export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
   const place = s.lieu;
   const edition = cleDeProgression(hero);

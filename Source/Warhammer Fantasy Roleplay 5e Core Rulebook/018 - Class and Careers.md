@@ -154,9 +154,7 @@ Playing as an Adviser is an opportunity to access the corridors of power, read p
 
 Agitators champion political and religious causes using print, protest, and public speaking. They muster the support of the downtrodden, hoping the masses can force change. Whether they call for the radical overthrow of the ruling classes or reactionary support for the status quo, they stir up discontent against those they blame for the world's ills. The most successful Agitators have destabilised the rule of nobles, towns, and even entire provinces.
 
-Pamphleteers nail signs to billboards or distribute them in market squares, though often those they seek to reach cannot read. Religious Agitators can make a good living as street preachers, receiving donations from pious devotees and attracting flagellants
-
-and zealots as followers. Agitators who survive long enough to become Demagogues are often supported by powerful, hidden allies pursuing change for their own ends. Most Agitators are sincere in their beliefs, though some are cynics and opportunists who exploit discontent for personal gain.
+Pamphleteers nail signs to billboards or distribute them in market squares, though often those they seek to reach cannot read. Religious Agitators can make a good living as street preachers, receiving donations from pious devotees and attracting flagellants and zealots as followers. Agitators who survive long enough to become Demagogues are often supported by powerful, hidden allies pursuing change for their own ends. Most Agitators are sincere in their beliefs, though some are cynics and opportunists who exploit discontent for personal gain.
 
 Agitators often move around, in search of larger crowds or fleeing the authorities. They may lead motley bands of the restless and disaffected, exhorting them to fight for a greater cause. Some Agitators travel from village to village, drumming up support, but most are found in towns and cities where it is easier to sway crowds.
 
@@ -640,9 +638,7 @@ Playing a Bounty Hunter lets you track dangerous foes, pursue leads across the O
 
 Whether serving as pistoliers, outriders, demilancers, horse archers, or similar troops, Cavalrymen are deployed where they can have the greatest strategic impact. On campaign, that means scouting, raiding, harassing enemy lines, or defending foragers. On the battlefield, they are highly versatile, striking quickly before melting away.
 
-For speed of movement, scouting, versatility, and sheer élan, Cavalrymen cannot be rivalled. Swift, lightly-armoured cavalry serve in most armies as well as many mercenary companies and
-
-private militias. Bretonnian armies make use of mounted men-at-arms, while wood elf glade riders are some of the most feared light cavalry in the Old World.
+For speed of movement, scouting, versatility, and sheer élan, Cavalrymen cannot be rivalled. Swift, lightly-armoured cavalry serve in most armies as well as many mercenary companies and private militias. Bretonnian armies make use of mounted men-at-arms, while wood elf glade riders are some of the most feared light cavalry in the Old World.
 
 A Cavalryman may find themselves on the road if a superior orders them to investigate a matter of importance. Alternatively, they may seek leave, buy out their commission, or simply desert. Mercenaries have it easier, often able to leave their regiment by forgoing their wages.
 
@@ -1116,9 +1112,7 @@ Playing a Fence lets you move comfortably between respectable society and the cr
 
 Flagellants travel the Empire, flogging themselves in penance for their own sins and the sins of others. The vast majority are devout followers of Sigmar, though a rare few dedicate themselves to other gods. Whatever their creed, all believe the End Times are imminent, and only through suffering can they hope to win divine deliverance for the world.
 
-Most Flagellants wander in large bands led by a Prophet of Doom who interprets Sigmar's will. They wear little more than rags, chains, and outlandish garments intended to cause discomfort and pain. Some follow armies, whipping themselves into a frenzy as battle is joined and fighting without thought for their own safety. Others
-
-wrongs they must right. Good folk are expected to welcome, feed, and pray with Flagellants, though most fear and disdain them.
+Most Flagellants wander in large bands led by a Prophet of Doom who interprets Sigmar's will. They wear little more than rags, chains, and outlandish garments intended to cause discomfort and pain. Some follow armies, whipping themselves into a frenzy as battle is joined and fighting without thought for their own safety. Others wander alone, believing divine inspiration will guide them to the wrongs they must right. Good folk are expected to welcome, feed, and pray with Flagellants, though most fear and disdain them.
 
 Flagellants eagerly join any group they believe will earn their god's favour, gladly taking penance upon themselves for the misdeeds of their companions. Playing a Flagellant means embracing unwavering faith and fanatical conviction. Your zeal may make you as much a challenge to your allies as to your enemies, but your fearless devotion and frenzied prowess in combat can prove invaluable.
 
@@ -1238,9 +1232,7 @@ Playing a Grave Robber lets you explore the darkest places of the Old World in s
 
 If you need to keep something secure, post a Guard. Whether protecting an important person or building, or accompanying an expedition, Guards live and die, quite literally, by how they respond in the rare moments when they must spring into action.
 
-Guards are everywhere, from the Imperial Palace to the bouncers outside taverns, ready to throw drunkards into the street. Temple guards defend holy sites and important priests, while grave wardens watch over Morr's gardens by night. Merchants employ Guards to protect valuable cargo, and the wealthy often rely on trusted
-
-bodyguards, who can enjoy a lifestyle far beyond their usual status — if their employer is generous enough.
+Guards are everywhere, from the Imperial Palace to the bouncers outside taverns, ready to throw drunkards into the street. Temple guards defend holy sites and important priests, while grave wardens watch over Morr's gardens by night. Merchants employ Guards to protect valuable cargo, and the wealthy often rely on trusted bodyguards, who can enjoy a lifestyle far beyond their usual status — if their employer is generous enough.
 
 Guard duty is not always exciting — most of the time it involves standing around looking formidable and little more. It is little surprise that many Guards prefer protecting expeditions to watching over the same place day after day. Others pursue those who slipped past them, determined to restore both their wounded pride and whatever was stolen.
 
@@ -1412,9 +1404,7 @@ Playing a Herbalist lets you do far more than heal. Your preparations can streng
 
 'Taal's Bounty' is a common greeting in Hochland, where locals proudly trace their hunting traditions back to the time of Sigmar. Throughout the Empire, people hunt for sport, necessity, or as a profession — and many Hunters turn to poaching when times are lean. The most skilled may become a noble's Huntsmaster, gaining access to fine weapons, horses, and falcons.
 
-Elf and dwarf Hunters care little for the boundaries of men and will sometimes pursue their quarry deep into human lands. Tales
-
-of the wood elves' Wild Hunt terrify children throughout the Grey Mountains — and not without reason. Those who stray too close to elven forests may quickly find the Hunters have become the hunted.
+Elf and dwarf Hunters care little for the boundaries of men and will sometimes pursue their quarry deep into human lands. Tales of the wood elves' Wild Hunt terrify children throughout the Grey Mountains — and not without reason. Those who stray too close to elven forests may quickly find the Hunters have become the hunted.
 
 Hunters play an important role in village life, bringing home deer, wildfowl, and other game. Farmers value them for keeping predators from their livestock, while many a village owes its survival to a Hunter who spotted beastmen before they struck. The State Armies also recruit skilled Hunters as archers and outriders.
 
@@ -1774,9 +1764,7 @@ Playing a Merchant lets you find opportunities wherever you travel. You know how
 
 Messengers carry important letters, documents, and parcels for those who can afford their services. They work for merchant houses, the military, criminal networks, and anyone else with a need for speed and discretion. Across the Empire, courier companies compete to prove they are the fastest and most reliable, maintaining postal stations with fresh horses ready for their riders. Among the nobility, however, employing a Messenger is considered rather déclassé — a sure sign you cannot afford a herald.
 
-Most Messengers take their duties seriously, guarding their deliveries with their lives. In large towns and cities, Runners carry urgent messages through crowded streets, with many settlements
-
-holding races to crown their fastest couriers and award lucrative contracts. Dwarf Messengers are renowned for their stamina, if not their speed, relying on their own two feet rather than horses.
+Most Messengers take their duties seriously, guarding their deliveries with their lives. In large towns and cities, Runners carry urgent messages through crowded streets, with many settlements holding races to crown their fastest couriers and award lucrative contracts. Dwarf Messengers are renowned for their stamina, if not their speed, relying on their own two feet rather than horses.
 
 The messages they carry can contain secrets worth killing for, and a stolen or intercepted dispatch is often the beginning of an adventure. As most Messengers work independently, joining a band of adventurers is straightforward, and their travels provide plenty of opportunities to find work along the way.
 
@@ -1832,9 +1820,7 @@ Playing a Messenger will make you one of the swiftest characters in the game, ab
 
 Mining is hard work in dark, dangerous tunnels. Those who delve beneath the earth are tough in body and mind, skilled at constructing supports, judging mineral seams, and staying alert to dangers from explosive gas to subterranean goblins. Miners form close-knit crews, relying on one another to spot cave-ins and other hazards. Many come from long lines of Miners, while others are driven underground to pay debts or serve sentences for their crimes.
 
-Prospectors spend more time above ground, searching for new deposits under licence from the local lord in return for a share of any discoveries. Those who strike a rich seam may take up a pick
-
-and become Miners. Skilled Master Miners use explosives to great effect, while Mine Foremen run crews and maximise their profits.
+Prospectors spend more time above ground, searching for new deposits under licence from the local lord in return for a share of any discoveries. Those who strike a rich seam may take up a pick and become Miners. Skilled Master Miners use explosives to great effect, while Mine Foremen run crews and maximise their profits.
 
 To dwarfs, mining is no common trade. Miners are respected artisans, prized for their skill and craftsmanship. Dwarfs possess an instinctive feel for stone that guides them to valuable seams and warns them when tunnels need shoring up. Some clans take such pride in their mining traditions that they march to war armed with picks rather than axes.
 
@@ -2138,9 +2124,7 @@ Playing an Outlaw lets you thrive beyond the reach of civilisation. You know peo
 
 — Johannes Heim, Awestruck Village Child
 
-Pedlars travel from village to village, selling goods and services such as knife sharpening, mending, and tinkering. Most carry cheap wares readily available in larger towns, along with small luxuries such as ribbons and hairpins. Even the most suspicious villagers are
-
-usually pleased to see a Pedlar arrive, eager for a little news and the chance to buy a few simple comforts.
+Pedlars travel from village to village, selling goods and services such as knife sharpening, mending, and tinkering. Most carry cheap wares readily available in larger towns, along with small luxuries such as ribbons and hairpins. Even the most suspicious villagers are usually pleased to see a Pedlar arrive, eager for a little news and the chance to buy a few simple comforts.
 
 Many Pedlars also carry messages or act as unofficial town criers, bringing news and gossip to the quietest corners of the Empire in exchange for a meal and a bed. Others prefer the relative safety of a regular market stall, while some make a living along pilgrim routes, selling religious trinkets to the faithful.
 
@@ -2478,9 +2462,7 @@ Playing a Protagonist means you are equally at home intimidating foes, fighting 
 
 #### **Hitman — Silver 4**
 
-**Skills:** Climb, Entertain (Acting), Ranged (Blackpowder
-
-*or* Crossbow *or* Throwing), Trade (Poisoner)
+**Skills:** Climb, Entertain (Acting), Ranged (Blackpowder *or* Crossbow *or* Throwing), Trade (Poisoner)
 
 **Talents:** Alley Cat, Careful Strike, Shadow, Strike to Injure
 
@@ -3806,9 +3788,7 @@ Playing a Witch lets you wield magic beyond the strictures of the Colleges. Free
 
 Witch Hunters stalk their quarry armed with silvered blades and a brace of pistols. They roam the Old World hunting unsanctioned magic users and those who would shelter them. Most serve the Cult of Sigmar, although secular Witch Hunters and independent vigilantes also pursue the enemies of civilisation. Exactly who qualifies as a 'Witch' often depends upon the Hunter's own judgement.
 
-Few are as feared and respected as a Witch Hunter. They begin as Interrogators, uncovering heresy through investigation and questioning before taking up the hunt themselves. Those who prove their zeal may rise to become Witch Hunter Captains or even Witchfinder Generals, directing others in the eternal war against darkness. Even so, they are not above the law, relying upon the
-
-support — or hysteria — of the people to carry out their grim work. A Witch Hunter who overreaches may find themselves facing an angry mob or the judgement of powerful enemies.
+Few are as feared and respected as a Witch Hunter. They begin as Interrogators, uncovering heresy through investigation and questioning before taking up the hunt themselves. Those who prove their zeal may rise to become Witch Hunter Captains or even Witchfinder Generals, directing others in the eternal war against darkness. Even so, they are not above the law, relying upon the support — or hysteria — of the people to carry out their grim work. A Witch Hunter who overreaches may find themselves facing an angry mob or the judgement of powerful enemies.
 
 Witch Hunters travel constantly, following rumours of unsanctioned magic, hearing accusations from frightened villagers, and investigating signs of witchcraft wherever they appear. Some rely on fiery sermons to stir the populace into action, while others prefer patience, discretion, and careful investigation.
 
