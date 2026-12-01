@@ -11,6 +11,9 @@
  *
  * Forme d'avant seule : une table ou le jeton absent ou révisé passe sans écriture. Pour une table à compléter,
  * une source documentaire introuvable arrête tout (exit 1), sans écriture.
+ *
+ * ENTRÉES : `src/data/tables.json`, `src/data/activities.json` et `src/data/regles.json`.
+ * Chapitres CRB 046 et 047 sous `Source/`, lus par `lireChapitre` lorsque les tables 5e sont à compléter.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
