@@ -244,5 +244,5 @@ function resoudre(ref: BrancheDeDotation, chemin: readonly number[], choices: Ch
     const atout = sousEmplacementActif(e, choices);
     return [id ? { id, ...(atout?.sorte === 'atout' ? { qualities: combinaisonChoisie(atout, choices, cat).qualities } : {}) } : ref];
   }
-  return [{ id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities }];
+  return [{ id: e.ref.id, spec: e.ref.spec, count: e.ref.count, ...(e.ref.valeur ? { valeur: e.ref.valeur } : {}), ...(e.ref.apparence ? { apparence: e.ref.apparence } : {}), qualities: combinaisonChoisie(e, choices, cat).qualities }];
 }

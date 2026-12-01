@@ -7,14 +7,15 @@
  */
 import * as J from '../jeu';
 import { couleurDeMatiere, deElide, ficheDuSort, formatMoney, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
-import { figurine } from '../figures';
+import { figurine } from '../../../../hotes/pions/figures';
+import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
 import { jauge, medaillon, picto, plaque, portrait, rondMuet } from '../kit';
 import type { Vignette } from '../vignettes';
 import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
-import { busteDuHeros, cadreA, caseObjet, casesDuSac, esc, gabaritDe, glose, herosEnLigne, place } from './pieces';
+import { busteDuHeros, cadreA, caseObjet, casesDuSac, esc, glose, herosEnLigne, place } from './pieces';
 import { cartouche, PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
 /** Les cases du fond de l'expédition. */
@@ -24,11 +25,11 @@ const FOND = { w: 7, h: 4 };
  *  tiennent les figurines des `heros` ; mis à l'échelle par `ajusterLeFond`. */
 export function fondDeLExpedition(d: J.Destination, heros: J.Heros[]): string {
   const sol = { terrain: d.terrain, couleur: couleurDeMatiere({ domain: 'terrain', id: d.terrain }), vue: 2 as const };
-  const plateau = dessinerLePlateau({ ...FOND, cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id, heros));
+  const plateau = dessinerLePlateau({ ...FOND, cases: Array.from({ length: FOND.w * FOND.h }, () => sol), aretes: [], decors: [] }, habillageDe(d.id));
   const places = heros.map((_, i) => placeDuPion(plateau, 2 + (i % 2) * 2, i, 1));
   const pions = heros.map((h, i) => {
     const q = places[i];
-    return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(gabaritDe(h), 'heros')}</div>`;
+    return `<div class="pion camp-heros${J.valide(h) ? '' : ' gisant'}" style="left:${q.gauche}px;top:${q.haut}px;z-index:${q.rang};--s:${q.echelle}">${figurine(apparenceDuCombattant(h.c), 'heros')}</div>`;
   }).join('');
   const { x, y, largeur, hauteur } = plateau.cadrage;
   const [gx, gy] = places.length ? [places.reduce((t, q) => t + q.px, 0) / places.length, places.reduce((t, q) => t + q.py, 0) / places.length - 50 * places[0].echelle] : [x + largeur / 2, y + hauteur / 2];

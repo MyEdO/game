@@ -9,6 +9,7 @@ import * as J from '../jeu';
 import {
   articleDuCatalogue,
   encombrement,
+  gabaritDObjet,
   libelleDEtat,
   maladies,
   nomDeCarriere,
@@ -23,7 +24,8 @@ import {
   toBrass,
   type Money,
 } from '../noyau';
-import { armeDuLibelle, buste, gabaritDuHeros } from '../figures';
+import { buste } from '../../../../hotes/pions/figures';
+import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { cadre, jauge, medaillon, picto, PICTOS, plaque, portrait } from '../kit';
 
 export const esc = (s: unknown) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -38,15 +40,8 @@ export const apercuDe = (a: Apercu) => ` data-apercu="${esc(JSON.stringify(a))}"
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
 type Porteur = Pick<J.Heros, 'c'>;
-/** Le gabarit d'un héros. Une arme de mêlée que sa spécialisation nomme hache (« Arme simple (Hache) ») en prend la
- *  forme, que le catalogue ne lui donne pas. */
-export function gabaritDe(h: Porteur) {
-  const allure = J.allure(h);
-  const tenue = (h.c.loadouts ?? []).map((l) => h.c.items?.find((i) => i.uid === l.main)).find((i) => i?.kind === 'melee');
-  return gabaritDuHeros(h.c.career, h.c.species, allure.main && /^hache$/i.test(tenue?.spec ?? '') ? { ...allure, main: { ...allure.main, forme: 'hache' } } : allure, J.dieuDe(h.c), h.c.appearance?.sex);
-}
 /** Le portrait d'un héros : le buste de sa figurine. */
-export const busteDuHeros = (h: Porteur) => buste(gabaritDe(h), 'heros');
+export const busteDuHeros = (h: Porteur) => buste(apparenceDuCombattant(h.c), 'heros');
 
 /** Le signe d'une voie de lanceur, par spécialisation (un Collège, un dieu) : sa teinte et son emblème, tracé 24 × 24. */
 const SIGNES_DE_VOIE: Record<string, { teinte: string; trace: string }> = {
@@ -176,8 +171,22 @@ export function entree(o: { icone: string; portrait?: string; nom: string; etat:
   return `<div class="talent${o.acquis ? ' acquis' : ''}${o.ferme ? ' clos' : ''}"${apercuDe(o.apercu)}>${o.portrait ? portrait(o.portrait, 'heros', 'petit') : medaillon(o.icone, 'moyen', !!o.ferme)}<div class="t"><div class="nom-propre petit gothique">${esc(o.nom)}</div><i>${esc(o.etat)}</i></div>${o.action ?? ''}</div>`;
 }
 
-const PICTO_D_ARME: Record<string, string> = { 'grande-epee': 'epee', massue: 'marteau', fronde: 'arc' };
-export const iconeDArme = (label: string) => (/bouclier/i.test(label) ? 'bouclier' : PICTO_D_ARME[armeDuLibelle(label) ?? 'epee'] ?? armeDuLibelle(label) ?? 'epee');
+const PICTO_D_ARME = new Map<string, string>([
+  ['epee', 'epee'], ['rapiere', 'epee'], ['sabre', 'epee'], ['epee_batarde', 'epee'], ['zweihander', 'epee'],
+  ['hache', 'hache'], ['grande_hache', 'hache'], ['hache_lancer', 'hache'],
+  ['masse', 'marteau'], ['massue', 'marteau'], ['marteau_guerre', 'marteau'],
+  ['lance', 'lance'], ['demi_lance', 'lance'], ['pique_armes', 'lance'], ['hallebarde', 'lance'],
+  ['dague', 'dague'], ['main_gauche', 'dague'], ['couteau', 'dague'],
+  ['baton', 'baton'], ['fleau', 'fleau'], ['fleau_armes', 'fleau'],
+  ['arc', 'arc'], ['arc_court', 'arc'], ['arc_long', 'arc'], ['arc_elfique', 'arc'], ['fronde', 'arc'],
+  ['arbalete', 'arbalete'], ['arbalete_poing', 'arbalete'],
+]);
+
+export function iconeDArme(arme: Pick<J.PieceDecrite, 'id' | 'forme' | 'bouclier'> | undefined): string {
+  if (arme?.bouclier) return 'bouclier';
+  const forme = arme?.forme ?? (arme?.id ? gabaritDObjet(arme.id)?.shape?.id : undefined);
+  return PICTO_D_ARME.get(forme ?? '') ?? 'epee';
+}
 export const iconeDeProvision = (id: string) => (id.startsWith('potion') ? 'fiole' : 'pot');
 
 /** Une case d'objet : son pictogramme, son compte, son nom dessous, son aperçu ; `attrs` en fait un bouton, `refus`

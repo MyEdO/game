@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { jouerLeCombat } from '../../src/hote/combat';
+import { jouerLeCombat, type Pas } from '../../src/hote/combat';
 import { partieDuScenario } from './partie.testkit';
-import type { Habillage } from './plateau';
 import { gisant, pionsDu, poserLePas } from './rejeu';
 
-const HABILLAGE: Habillage = { figurine: (pion) => `<svg class="figurine" data-figurine="${pion.id}"></svg>` };
 
 describe('le combat de « La salle et le réduit » posé pas à pas sur le plateau des pions (#5200)', () => {
   const o = partieDuScenario('salle-et-reduit', 7);
@@ -19,7 +17,7 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
 
   it('chaque pas montre le plateau de son terrain et exactement ses pions, chacun à sa case', () => {
     for (const pas of issue.pas) {
-      const plateau = poserLePas(conteneur, pas, HABILLAGE);
+      const plateau = poserLePas(conteneur, pas);
       expect(plateau.terrain).toBe(pas.terrain);
       expect(conteneur.querySelectorAll('.case')).toHaveLength(pas.terrain.cases.filter(Boolean).length);
       const poses = [...conteneur.querySelectorAll<HTMLElement>('.pion')].map((el) => [el.dataset.id, Number(el.dataset.px), Number(el.dataset.py)]);
@@ -28,9 +26,43 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     }
   });
 
+  it('le même pion change de figurine entre deux pas et garde sa jauge', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0];
+    const c = pionsDu(pas).find((q) => q.camp === 'heros' && q.portee)!;
+    const portee = c.portee!;
+    const avecArme = (id: 'epee' | 'arc'): Pas => ({
+      ...pas,
+      plateau: pas.plateau.map((q) => q.id === c.id ? { ...q, portee: {
+        ...portee,
+        portees: [
+          { cle: { champ: 'apparence', id }, point: 'main', mains: 1, label: id },
+          ...portee.portees.filter((p) => p.point !== 'main'),
+        ],
+      } } : q),
+    });
+    const pion = () => racine.querySelector<HTMLElement>(`.pion[data-id="${CSS.escape(c.id)}"]`)!;
+    const epee = avecArme('epee');
+    const arc = avecArme('arc');
+    poserLePas(racine, epee);
+    const el = pion();
+    const svg = el.querySelector('svg.figurine')!;
+    const jauge = document.createElement('span');
+    jauge.className = 'pv-fig';
+    el.append(jauge);
+
+    poserLePas(racine, arc);
+    const nouveauSvg = pion().querySelector('svg.figurine')!;
+    expect(pion()).toBe(el);
+    expect(el.querySelector('.pv-fig')).toBe(jauge);
+    expect(nouveauSvg.outerHTML).not.toBe(svg.outerHTML);
+    poserLePas(racine, arc);
+    expect(pion().querySelector('svg.figurine')).toBe(nouveauSvg);
+  });
+
   it('au dernier pas, tout le camp vaincu est hors de combat (mort, sorti ou Inconscient) et dessiné gisant', () => {
     const dernier = issue.pas[issue.pas.length - 1];
-    poserLePas(conteneur, dernier, HABILLAGE);
+    poserLePas(conteneur, dernier);
     const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
     expect(vaincus.length).toBeGreaterThan(0);
     for (const c of vaincus) {

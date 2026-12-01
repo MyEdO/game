@@ -7166,6 +7166,9 @@
     "trappings": [
       {
         "id": "arme-simple",
+        "apparence": {
+          "id": "hache"
+        },
         "spec": "Hache"
       },
       {
@@ -19825,6 +19828,9 @@
     "trappings": [
       {
         "id": "arme-simple",
+        "apparence": {
+          "id": "hache"
+        },
         "spec": "Hache"
       },
       {
@@ -36483,6 +36489,9 @@
     "trappings": [
       {
         "id": "arme-simple",
+        "apparence": {
+          "id": "hache"
+        },
         "spec": "Hache"
       },
       {
@@ -44411,6 +44420,9 @@
       },
       {
         "id": "arme-simple",
+        "apparence": {
+          "id": "hache_naine"
+        },
         "spec": "Hache naine"
       },
       {
@@ -46463,6 +46475,9 @@
     "trappings": [
       {
         "id": "arme-simple",
+        "apparence": {
+          "id": "hache"
+        },
         "spec": "Hache"
       },
       {

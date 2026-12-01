@@ -540,7 +540,7 @@ function gabaritDeLaRef(
     // #657
     it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
   }
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping);
+  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence);
 }
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
@@ -1783,8 +1783,8 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
     dotation,
     ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
   }));
-  return comptes.map(({ dotation: { id, spec, qualities, valeur }, ...compte }) => ({
-    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }) },
+  return comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
     ...compte,
     ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
   }));
@@ -1793,7 +1793,7 @@ function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): Dot
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'apparence'>;
   n?: number;
   valeur?: Money;
 }
