@@ -557,6 +557,8 @@ export const fr = {
   'ecran.effet.chanceInterdite': 'Chance interdite',
   'ecran.effet.maladresseIgnoree': 'Maladresse ignorée',
   'ecran.effet.effetDurable': 'Effet durable',
+  'ecran.effet.modificateurDAttaqueSubie': 'Modif. au toucher de l’attaquant',
+  'ecran.effet.aura': 'Aura',
   'ecran.prix.achat': 'Prix d’achat',
   'ecran.prix.vente': 'Prix de vente',
   'ecran.prix.pourcent': '{variation} %',

@@ -451,6 +451,7 @@ const nomDOpProvisions = { op: z.literal('provisions') };
 const nomDOpDeitySkillMod = { op: z.literal('deitySkillMod') };
 const nomDOpSkillDRBonus = { op: z.literal('skillDRBonus') };
 const nomDOpRollTable = { op: z.literal('rollTable') };
+const nomDOpGrantWeapon = { op: z.literal('grantWeapon') };
 
 /**
  * Payload STRICT par op (`src/engine/ops.ts`, union `GameOp`). Chaque entrée est un contrat POSITIF
@@ -1195,9 +1196,9 @@ const tableDeTirageReferencee = nommerChamps(affinerAvecCatalogues(z.strictObjec
 
 const longueurDeZoneParDR = nommerChamps(z.strictObject({ every: z.number(), metersFormula: formulaSchema }), { every: { label: "intervalle" }, metersFormula: { label: "distance" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } });
 
-/** Champs communs aux deux registres de l'arme invoquée (op `grantWeapon`), neufs à chaque registre. */
+/** Champs communs aux deux registres de l'arme invoquée (op `grantWeapon`), neufs à chaque registre, sauf son nom d'op. */
 const champsDeLArmeInvoquee = () => ({
-  op: z.literal('grantWeapon'),
+  ...nomDOpGrantWeapon,
   damage: formulaSchema,
   damagePlus: z.number().optional(),
   plusBF: z.boolean().optional(),

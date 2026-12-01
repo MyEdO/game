@@ -1025,6 +1025,11 @@ export function pendingPlusExtensions(c: Combatant): ProlongationEnAttente[] {
   return offres;
 }
 
+/** La ligne de fin d'un effet porté par `c` : seul rédacteur de `cond.effectExpire`. */
+export function ligneDeFinDEffet(c: Combatant, label: string): EntreeDuJournal {
+  return ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label }));
+}
+
 /** Résout l'offre de prolongation (LDB 47 l.311) d'UN Sort, pour TOUS ses effets GELÉS : succès (Test de
  *  Force Mentale réussi) → +1 Round, effets dégelés ; refus/échec → expiration NORMALE (mêmes réversions
  *  que `removeActiveEffects` — traits/armes/ressources accordés repris). Fonction PARTAGÉE par la
@@ -1039,7 +1044,7 @@ export function resolvePlusExtension(c: Combatant, offre: ProlongationEnAttente,
   }
   const porte: Applique = []; // États PORTÉS par les effets gelés (#1695) : leur départ se dit au même journal
   const removed = removeActiveEffects(c, (x) => offre.effets.includes(x), porte);
-  return [...removed.map((x) => ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: x.label }))), ...porte];
+  return [...removed.map((x) => ligneDeFinDEffet(c, x.label)), ...porte];
 }
 
 /**
@@ -1067,7 +1072,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
     }
     const porte: Applique = []; // l'effet se dissipe D'ABORD au journal, les États qu'il portait partent ENSUITE (#1695)
     const expired = removeActiveEffects(c, (e) => e.duration.scale === 'rounds' && e.duration.left <= 0 && !e.awaitingExtension, porte);
-    for (const e of expired) log.push(ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: e.label })));
+    for (const e of expired) log.push(ligneDeFinDEffet(c, e.label));
     log.push(...porte);
   }
   // États à DURÉE posés par un sort (« qui dure N Rounds ») : décrément, dissipation à 0.
@@ -1083,7 +1088,7 @@ export function tickDurations(c: Combatant): EntreeDuJournal[] {
   if (c.castPenalties?.some((p) => p.roundsLeft != null)) {
     for (const p of c.castPenalties) if (p.roundsLeft != null) p.roundsLeft -= 1;
     const done = c.castPenalties.filter((p) => p.roundsLeft != null && p.roundsLeft <= 0);
-    for (const p of done) log.push(ligneDeTexte(t('cond.effectExpire', { name: nomDe(c), label: p.label })));
+    for (const p of done) log.push(ligneDeFinDEffet(c, p.label));
     c.castPenalties = c.castPenalties.filter((p) => !(p.roundsLeft != null && p.roundsLeft <= 0));
   }
   // Un effet qui vient d'EXPIRER peut avoir porté (ou levé) un fait source d'État dérivé : la fenêtre de

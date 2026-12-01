@@ -2232,14 +2232,14 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'incomingAttackMod': {
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), passive: [o] });
-        lines.push(ligneDeTexte(t('op.modificateurDAttaqueSubie', { name: nomDe(target), mod: `${o.amount >= 0 ? '+' : ''}${o.amount}`, src: nomDeSource(ctx) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'modificateurDAttaqueSubie', valeur: 1, modificateur: o.amount });
         break;
       }
       case 'aura': {
         const { op: _op, ...aura } = o;
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({ label: nomDeSource(ctx), bonus: 0, duration: durationFromCtx(ctx), aura });
-        lines.push(ligneDeTexte(t('op.auraPosee', { name: nomDe(target), src: nomDeSource(ctx) })));
+        emettre(target, { genre: 'effet', ...sur(target), effet: 'aura', valeur: 1 });
         break;
       }
       case 'skillMod': {

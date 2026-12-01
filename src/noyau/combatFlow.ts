@@ -413,6 +413,7 @@ import {
   isActionLocked,
   sansReactionAuxEtats,
   faitsDesPoses,
+  ligneDeFinDEffet,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -3637,7 +3638,7 @@ function appliquerLaTouche(
     if (sort) {
       const portes: Applique = [];
       dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
-      log.push(...evLines(portes, 'etat', attacker.id), ev('etat', ligneDeTexte(tr('cond.effectExpire', { name: nomDe(attacker), label: sort.label })), attacker.id));
+      log.push(...evLines(portes, 'etat', attacker.id), ev('etat', ligneDeFinDEffet(attacker, sort.label), attacker.id));
     } else if (lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
   }
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
