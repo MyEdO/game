@@ -229,8 +229,7 @@ describe('plugin `wfrp:prose-source` — chapitres SERVIS EN DEV', () => {
     expect(Array.isArray(manifeste[LIVRE].chapitres)).toBe(true);
     expect(manifeste[LIVRE].chapitres[0].ch).toBe(CH);
     expect(manifeste[LIVRE].chapitres[0].fichier).toBe('21 - Psychologie.md');
-    // Le TITRE nomme le chapitre à l'écran : le nom de fichier de l'extraction porte des ancres Word
-    // (`05 - _gjdgxs.md`) qu'aucun auteur ne reconnaît.
+    // Le TITRE nomme le chapitre à l'écran, pas le nom de fichier de la découpe (`21 - Psychologie.md`).
     expect(manifeste[LIVRE].chapitres[0].titre).toBe('Peur');
     expect(manifeste[LIVRE].chapitres[0].octets).toBeGreaterThan(0);
   });

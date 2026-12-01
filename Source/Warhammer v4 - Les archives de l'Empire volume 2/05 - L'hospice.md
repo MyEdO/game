@@ -1,4 +1,4 @@
-*Pages PDF 70-75*
+*Pages PDF 70-76*
 
 ## <span id="page-69-0" data-folio="68"></span>**L'HOSPICE**
 

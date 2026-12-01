@@ -1,4 +1,4 @@
-*Pages PDF 188-191*
+*Pages PDF 188-192*
 
 # <span id="page-187-0" data-folio="186"></span>**MALADIES ET INFECTIONS**
 

@@ -806,6 +806,3 @@ Voici quelques-unes des nombreuses raisons de se rendre à Middenheim :
 - 0 Les Petits Rois offrent de nombreuses opportunités d'emploi aux voleurs et aux rançonneurs, à condition d'atteindre les quotas exigés. Un Personnage criminel qui souhaite travailler pour un Petit Roi peut bénéficier de la protection et des opportunités d'entraînement proposées par quelques-uns des réseaux criminels les mieux organisés dans le Vieux Monde.
 - 0 Les nécromanciens connaissent l'histoire de la chose liche Babrakkos, qui hantait autrefois les terres autour de Middenheim. Des icônes et des artefacts associés au culte de Babrakkos ont commencé à apparaître entre les mains de personnes ne réalisant pas leur terrible pouvoir. Certains experts des morts-vivants craignent le retour de cette infâme créature.
 - 0 Quoi de mieux pour passer du bon temps que le célèbre Carnaval de Middenheim ? (Surtout si les rumeurs concernant les Todbringer s'avèrent exactes.) Même les aventuriers les plus endurcis apprécieront de se plonger dans l'ambiance avec certains des plus beaux spectacles en extérieur de l'Empire, tandis que les Personnages plus pragmatiques pourront essayer de se faire une réputation en affrontant des minotaures ou bien en participant à un tournoi de tir à l'arc.
-
-
-<span id="page-32-0" data-folio="30"></span>

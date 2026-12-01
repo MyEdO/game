@@ -62,9 +62,9 @@ test('un dossier au FORMAT canonique ne rend AUCUN écart', () => {
 
 test('ligne1-hors-format : `*Folio N+*` et `# Titre` sont NOMMÉS, la tranche d’UNE page est canonique', () => {
   assert.equal(formeDeLigne1('*Pages PDF 10-23*'), null)
-  // Un chapitre d'UNE page rend `*Pages PDF 48*` (LDB `06 - Classes.md` l.1) : canonique aussi.
-  assert.equal(formeDeLigne1('*Pages PDF 48*'), null)
-  assert.equal(ligne1DePlage(48, 48), '*Pages PDF 48*')
+  // Un chapitre d'UNE page rend `*Pages PDF 304*` (LDB `66 - Nourriture, boisson et hebergement.md` l.1) : canonique aussi.
+  assert.equal(formeDeLigne1('*Pages PDF 304*'), null)
+  assert.equal(ligne1DePlage(304, 304), '*Pages PDF 304*')
   assert.equal(formeDeLigne1('*Folio 3+*'), '*Folio N+*')
   assert.equal(formeDeLigne1('# CRÉDITS'), '# Titre')
   assert.equal(formeDeLigne1(''), '(ligne vide)')

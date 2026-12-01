@@ -1,7 +1,7 @@
 /**
  * Trait de créature **Taille** (LDB `85 - Traits de creature.md` l.342-344). Modélisé en INDEX ordinal
  * (0..6) car la mécanique est une COMPARAISON d'écart entre combattants, pas une valeur testée. Mod
- * d'à-toucher au TIR selon la Taille de la CIBLE : `14 - _GoBack.md` l.118-131 (folio 162). « Moyenne »
+ * d'à-toucher au TIR selon la Taille de la CIBLE : `14 - Critiques et Maladresses.md` l.118-131 (folio 162). « Moyenne »
  * = standard implicite des espèces jouables (l.128), sans Trait. Cf. analyse :
  * docs/superpowers/specs/2026-06-07-taille-analyse-reference.md
  *

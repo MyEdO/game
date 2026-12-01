@@ -338,7 +338,7 @@ describe('attackTestLabel — libellé du Test SUIT combatValue, ne ment jamais 
   });
 });
 
-describe('Bandes de portée (table des Difficultés, 14 - _GoBack.md l.82-118)', () => {
+describe('Bandes de portée (table des Difficultés, 14 - Critiques et Maladresses.md l.82-118)', () => {
   // Arc portée 60 m ; échelle 1 case = 2 m → distanceTiles × 2 = mètres.
   it('Bout portant ≤ Portée÷10 → +40', () => expect(rangeBandModifier(2, 60, 2)).toBe(40)); // 4 m ≤ 6
   it('Courte ≤ Portée÷2 → +20', () => expect(rangeBandModifier(10, 60, 2)).toBe(20)); // 20 m ≤ 30

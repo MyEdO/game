@@ -668,7 +668,7 @@ const bd = (label: string, base: number, t: TestResult, c?: AttackComposition, m
 export const DEFENSE_LABEL: Record<'parade' | 'esquive', string> = { parade: t('valeur.parade'), esquive: t('valeur.esquive') };
 
 /**
- * Combiner les Difficultés (LDB `14 - _GoBack.md` l.91-96) — le plafond borne la combinaison des
+ * Combiner les Difficultés (LDB `14 - Critiques et Maladresses.md` l.91-96) — le plafond borne la combinaison des
  * CIRCONSTANCES, jamais les ressources propres du jeteur. La partition se lit SITUATIONNEL/PROPRE :
  * tout modificateur SITUATIONNEL du Test — terrain, météo, position, angle, distance, geste (Viser,
  * Localisation visée, Main secondaire, tir en bougeant), état ou trait de l'ADVERSAIRE — est

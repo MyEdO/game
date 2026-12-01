@@ -1,4 +1,4 @@
-*Pages PDF 290-291*
+*Pages PDF 290*
 
 # <span id="page-289-0" data-folio="288"></span>•GUIDE DE L'ÉQUIPEMENT •
 

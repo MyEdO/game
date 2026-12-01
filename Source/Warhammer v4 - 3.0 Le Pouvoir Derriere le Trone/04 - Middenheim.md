@@ -264,6 +264,3 @@ Ces secteurs résidentiels sont populaires auprès des prêtres : en effet, on n
 #### **Geldmund, Kaufseit et Brotkopfs**
 
 Ces trois secteurs forment la plaque tournante du commerce de Middenheim. La plupart des marchands vivent dans le secteur résidentiel de Geldmund et se rendent à pied à leur lieu de travail, non loin de là. L'une des plus grandes maisons de ce secteur est la propriété de Gotthard Wallenstein (p. 138), qui est à la fois le président de la Guilde des Marchands et de la Kommission pour le Commerce, les Métiers et les Impôts ; cependant, il ne s'y trouve guère souvent.
-
-
-<span id="page-39-0" data-folio="37"></span>

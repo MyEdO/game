@@ -8,15 +8,15 @@ import { RAWDOC_META_GENERATED } from './_lib.mjs'
 import { cleDeSite, ecartDuVolet } from '../guards/lib/stock.mjs'
 import { ecartDeRegeneration, lireEntreesDeSite, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 
-// LDB 06 (Source/Warhammer v4 - Livre de base version corrigee/06 - Classes.md) fait 6 lignes
-// (split('\n').length) — chapitre réel, court, stable : sert d'ancrage pour planter une réf hors
+// LDB 07 (Source/Warhammer v4 - Livre de base version corrigee/07 - Carrieres.md) fait moins de
+// 999 lignes — chapitre réel, court, stable : sert d'ancrage pour planter une réf hors
 // borne sans toucher au vrai docs/raw/. La fiche vit SOUS un cœur : l'Atlas est partitionné.
 const withTempRawDir = (content, fn) => avecAtlasFixture({ 'fixture.md': content }, fn, { prefixe: 'check-refs-' })
 
 test('clone sans catalogue : les références du rendu sont vérifiées en mémoire', () => {
   avecAtlasFixture({ 'fixture.md': '# Fixture\n' }, (rawDir, coeur) => {
     const catalogue = `${coeur}/catalogue-fixture.md`
-    const dead = scanDeadRefs(rawDir, ['fiche', 'catalogue'], () => new Map([[catalogue, 'LDB 06 l.999999\n']]))
+    const dead = scanDeadRefs(rawDir, ['fiche', 'catalogue'], () => new Map([[catalogue, 'LDB 07 l.999999\n']]))
     assert.equal(dead.length, 1)
     assert.equal(dead[0].fichier, `${rawDir}/${catalogue}`)
   })
@@ -28,17 +28,17 @@ const AUTRE_FICHE = `${coeurDeBanc()}/magie.md`
 const NOM_GENEREE = [...RAWDOC_META_GENERATED][0]
 
 test('réf morte (ligne hors borne du chapitre résolu) → détectée', () => {
-  withTempRawDir('Une citation LDB 6 l.999 hors borne.\n', (dir) => {
+  withTempRawDir('Une citation LDB 7 l.999 hors borne.\n', (dir) => {
     const dead = scanDeadRefs(dir)
     assert.equal(dead.length, 1)
-    assert.equal(dead[0].ref, 'LDB 6')
+    assert.equal(dead[0].ref, 'LDB 7')
     assert.equal(dead[0].hi, 999)
     assert.ok(dead[0].chapterLines < 999)
   })
 })
 
 test('réf valide (ligne dans les bornes du chapitre résolu) → silence', () => {
-  withTempRawDir('Une citation LDB 6 l.2 dans les bornes.\n', (dir) => {
+  withTempRawDir('Une citation LDB 7 l.2 dans les bornes.\n', (dir) => {
     const dead = scanDeadRefs(dir)
     assert.equal(dead.length, 0)
   })
@@ -52,7 +52,7 @@ test('livre/chapitre introuvable → hors sujet, jamais compté (Sens A de recon
 })
 
 test('plage l.X-Y : la borne HAUTE est vérifiée', () => {
-  withTempRawDir('Plage LDB 6 l.1-999 qui déborde.\n', (dir) => {
+  withTempRawDir('Plage LDB 7 l.1-999 qui déborde.\n', (dir) => {
     const dead = scanDeadRefs(dir)
     assert.equal(dead.length, 1)
     assert.equal(dead[0].hi, 999)

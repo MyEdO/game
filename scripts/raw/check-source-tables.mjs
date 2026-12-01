@@ -307,9 +307,9 @@ const QUOI = (comptes) =>
   'entrée (« PDF p.N : … » + `date`). B3 et suivants : une ZONE par train, ' +
   'corrigée à la main au PDF (geste `docs/ajouter-un-livre-source.md` §7) — `18 - Traumatisme`, ' +
   '`10 - Talents`, `61 - Encombrement`, `62 - Les armes`, `85 - Traits`, `08 - Statut`, ' +
-  '`14 - _GoBack`, `40 - Les prières`, `46 - Les règles magiques`, `05 - _gjdgxs` du Livre de base ; ' +
+  '`14 - Critiques et Maladresses`, `40 - Les prières`, `46 - Les règles magiques`, `05 - Humains (Reiklanders)` du Livre de base ; ' +
   'zones portées par tickets existants : #1707 (table de Talents dupliquée), #1519 ' +
-  '(`51 - Magie du Chaos` mal titré), #678 (EDOC `09 - _GoBack.md`, en-têtes orphelins). Le résidu de ' +
+  '(`51 - Magie du Chaos` mal titré), #678 (EDOC `09 - Rencontres.md`, en-têtes orphelins). Le résidu de ' +
   'SCÉNARIO (hors donnée de règle) est porté par #1731. ' +
   'COUVERTURE DITE de `cle-de-ligne-ambigue` : elle nomme les clés partagées ENTRE tables d\'une ' +
   'section — le périmètre d\'UN geste (restituer les headings imprimés). Les clés dupliquées DANS ' +

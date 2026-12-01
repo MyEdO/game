@@ -29,6 +29,3 @@ de rôle Warhammer sont ®, ™ et/ou © de Games Workshop Ltd 2023, enregistré
 Un grand merci à Games Workshop et Cubicle 7
 
 Traduction française Khaos Project © 2023 Tous droits réservés, © copyright Games Workshop. La reproduction de cet ouvrage même partielle est formellement interdite, sous toutes ses formes. Publié par Khaos Project SAS - 4 allée de la cotonnière - 76570 PAVILLY
-
-
-<span id="page-6-0" data-folio="4"></span>
