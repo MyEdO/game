@@ -11,6 +11,7 @@ import type { QualiteDeRepos, RectDeCases, RoleAmbiant } from '../../data/schema
 import type { offresDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import type { EntityAppearance } from '../../engine/authoringAppearance';
 import type { FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
+import type { Prix } from '../../data/schemas/grammaire/mecanique';
 // Les FORMES de la scène : le schéma zod (`data/schemas/defs-scenes/scene.ts`) les DÉCLARE — champs,
 // optionalités, mécanique, réfs RAW —, les types ci-dessous les nomment par `z.infer`. Import de TYPE
 // seul — aucun cycle runtime.
@@ -68,6 +69,8 @@ export interface ActionAuthoree {
   /** Ce que l'action coûte à l'horloge, en MINUTES (« tout est horodaté »). Absent = `TIME_COST.search`,
    *  le coût d'une fouille (`engine/timeCost.ts`) — un geste plus bref ou plus long se dit ici. */
   minutes?: number;
+  /** Ce que l'action coûte à son payeur (`prixHorsChoix`), encaissé avant son flow ; absent : gratuite. */
+  prix?: Prix;
 }
 
 /** RESTE MANUSCRIT (les 22 autres formes de la scène sont des `z.infer` de

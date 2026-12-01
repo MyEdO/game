@@ -1,7 +1,7 @@
 /** Dés, journal, lecteur de héros et opérations de comptoir du roguelite. */
 import {
-  agirAuComptoir, agirAuHameau, makeRNG, mouvementDeBourse, opsSurUnMembre, totalDesBourses, canAfford, formatMoney, fromBrass, toBrass, HAMEAU, PA_PER_CO,
-  type FlowDeScene, type Geste, type IssueAuHameau, type Money, type Place, type RNG,
+  agirAuComptoir, agirAuHameau, argentAuGroupe, makeRNG, opsSurUnMembre, totalDesBourses, fromBrass, toBrass, HAMEAU, PA_PER_CO,
+  type FlowDeScene, type Geste, type IssueAuHameau, type Money, type Place, type Prix, type RNG,
 } from '../noyau';
 import { PROFILS, type Profil } from './valeurs';
 import type { PartieDuRoguelite, Heros } from './etat';
@@ -16,7 +16,6 @@ export const tirer = (e: PartieDuRoguelite): RNG => makeRNG(prendreUneGraine(e))
 export const choisir = <T>(rng: RNG, l: readonly T[]): T => l[rng.int(0, l.length - 1)];
 
 export const refusDuPrix = (avoir: number, prix: number): string | null => (avoir < prix ? `Il faut ${prix} PX.` : null);
-export const refusDeLaBourse = (avoir: Money, prix: Money): string | null => (canAfford(avoir, prix) ? null : `Il faut ${formatMoney(prix)}.`);
 export const enCouronnes = (co: number): Money => fromBrass(Math.round(co * PA_PER_CO));
 export const bourseDe = (groupe: readonly Heros[]): Money => totalDesBourses(groupe.map((h) => h.c));
 
@@ -37,24 +36,24 @@ export function auNoyau(e: PartieDuRoguelite, _h: Heros, gestes: Geste[]): strin
   return r.journal[r.journal.length - 1] ?? '';
 }
 
-/** Joue l'action authorée du comptoir dans la même partie. */
-export const auComptoir = (e: PartieDuRoguelite, flow: FlowDeScene, label?: string): IssueAuHameau =>
-  agirAuComptoir(e.session, flow, label);
+/** Joue l'action authorée du comptoir dans la même partie, son `prix` payé avant elle. */
+export const auComptoir = (e: PartieDuRoguelite, flow: FlowDeScene, label?: string, prix?: Prix): IssueAuHameau =>
+  agirAuComptoir(e.session, flow, label, prix);
 
-/** Mouvement sur la véritable bourse du groupe ou de la compagnie, au comptoir. */
+/** Un gain ou une perte sur les vraies bourses du groupe ou de la compagnie, au comptoir (`argentAuGroupe`) : la perte
+ *  se prend sur ce qu'elles tiennent. */
 export function mouvoirLaBourse(e: PartieDuRoguelite, groupe: readonly Heros[], somme: Money, signe: 1 | -1, label = HAMEAU.label): void {
   const brass = toBrass(somme);
   if (!brass || !groupe.length) return;
   const ids = new Set(groupe.map((h) => h.c.id));
   if (e.roster.every((h) => ids.has(h.c.id))) {
-    auComptoir(e, mouvementDeBourse(signe * brass, 'compagnie'), label);
+    auComptoir(e, argentAuGroupe(signe * brass, 'compagnie'), label);
     return;
   }
   if (ids.size === e.engages.length && e.engages.every((h) => ids.has(h.c.id))) {
-    auComptoir(e, mouvementDeBourse(signe * brass), label);
+    auComptoir(e, argentAuGroupe(signe * brass), label);
     return;
   }
-  if (signe < 0 && !canAfford(bourseDe(groupe), somme)) return;
   let reste = brass;
   const part = Math.floor(brass / groupe.length);
   groupe.forEach((h, i) => {
@@ -64,8 +63,3 @@ export function mouvoirLaBourse(e: PartieDuRoguelite, groupe: readonly Heros[], 
   });
 }
 
-export function cotiser(e: PartieDuRoguelite, prix: Money): string | null {
-  const refus = refusDeLaBourse(bourseDe(e.roster), prix);
-  if (!refus) mouvoirLaBourse(e, e.roster, prix, -1);
-  return refus;
-}

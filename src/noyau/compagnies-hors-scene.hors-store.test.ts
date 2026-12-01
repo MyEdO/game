@@ -22,7 +22,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant, ItemInstance } from '../engine/types';
 import { DESIGNATIONS } from './designations';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
-import { toBrass } from '../engine/money';
+import { formatMoney, toBrass } from '../engine/money';
 import { marchandEnVue } from './marchandEnVue';
 import { reglagesDesChoix } from './choixDeFenetre';
 import { actesDuSoinPayant, messageOpHorsDeSaCible } from './combatEffects';
@@ -171,12 +171,16 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
   });
 });
 
+/** Le tarif d'un acte de la sœur, et le refus d'une bourse qui ne le couvre pas. */
+const TARIF = { gold: 0, silver: 5, brass: 0 };
+const REFUS_DU_TARIF = t('bourse.montantRefuse', { cost: formatMoney(TARIF) });
+
 /** `unMembreEnReserve`, `r` blessé et seul à avoir une bourse (10 CO), au contact d'une sœur qui vend ses soins
  *  (`medicalAid`, 5 pa l'acte), payés par le groupe ou, `portee`, par la compagnie. MyEdO/game#5464 */
 function aLHospice(portee?: 'compagnie', act: 'blessures' | 'chirurgie' = 'blessures') {
   const membre = unMembreEnReserve();
   const { banc } = membre;
-  const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', entityId: { id: 'soeur' }, acts: [{ act, cost: { silver: 5 } }], ...(portee ? { portee } : {}) };
+  const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', entityId: { id: 'soeur' }, acts: [{ act, montant: { brass: 60 } }], ...(portee ? { portee } : {}) };
   const scene = emptyScene('hospice', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
   scene.entities.push({
@@ -196,8 +200,8 @@ function aLHospice(portee?: 'compagnie', act: 'blessures' | 'chirurgie' = 'bless
 describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses soins (MyEdO/game#5464)', () => {
   it('payé par le groupe engagé, sans le sou : l’acte est refusé à l’offre, au verdict et au verbe', () => {
     const { banc, soin, offre } = aLHospice();
-    expect(offre()?.refus).toBe(t('medic.tooExpensive'));
-    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: t('medic.tooExpensive') }]);
+    expect(offre()?.refus).toBe(REFUS_DU_TARIF);
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', montant: TARIF, refus: REFUS_DU_TARIF }]);
     banc.getState().jouerAction('soeur', 'soigner');
     expect(banc.getState().medic).toBeNull();
   });
@@ -205,13 +209,13 @@ describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses 
   it('payé par la compagnie : le réserviste se fait soigner, et sa bourse paie l’acte', () => {
     const { banc, soin, bourse, offre, enReserve } = aLHospice('compagnie');
     expect(offre()?.refus).toBeUndefined();
-    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: null }]);
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', montant: TARIF, refus: null }]);
     const avant = bourse('r');
     banc.getState().jouerAction('soeur', 'soigner');
     expect(banc.getState().medic?.patientId).toBe('r');
     seedBattleRng(1);
     banc.getState().jetLancer('soins');
-    expect(avant - bourse('r'), 'la compagnie paie le tarif de l’acte').toBe(toBrass({ gold: 0, silver: 5, brass: 0 }));
+    expect(avant - bourse('r'), 'la compagnie paie le tarif de l’acte').toBe(toBrass(TARIF));
     banc.getState().jetValider('soins');
     expect(enReserve().wounds.current).toBeGreaterThan(1);
   });
@@ -232,7 +236,7 @@ describe('à l’hospice, un membre en réserve soigné par un PNJ qui vend ses 
   it('une compagnie qui ne couvre pas le tarif : l’acte est refusé', () => {
     const { banc, soin } = aLHospice('compagnie');
     banc.setState((s) => ecrireActeur(s, 'r', (h) => withBourseMoney(h, { gold: 0, silver: 4, brass: 0 }, idsDeTest)));
-    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', cost: { silver: 5 }, refus: t('medic.tooExpensive') }]);
+    expect(actesDuSoinPayant(banc.getState(), soin, 'r')).toEqual([{ act: 'blessures', montant: TARIF, refus: REFUS_DU_TARIF }]);
   });
 });
 

@@ -21,7 +21,7 @@ import { t } from '../i18n';
 import { bus, EVT } from './bus';
 import { cloturer, runFlow, flowRestant, openSkillTest, refusDOuvrirLeFlow } from './combatEffects';
 import { garanti } from '../lib/garanti';
-import { condCtx } from './bourseFlow';
+import { condCtx, payerLePrix, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { peutTenter, refusNePeutTenter, refusPersonneNePeutTenter } from '../engine/skills';
 import { removeEntity } from './combatPlacement';
@@ -85,17 +85,28 @@ export function porteDOffre(scene: Scene, ent: SceneEntity, origine: ActionOffer
   return { ok: false, reason: t('seating.occupied') };
 }
 
+/** Une offre d'`actionsDe`, et le prix résolu de l'action authorée payante qu'elle joue (`prixHorsChoix`). */
+type OffreAPrix = ActionOfferte & { prix?: PrixResolu };
+
+/** Les offres de `ent` (`actionsDe`) sur l'état `s`, chaque action authorée payante avec son prix résolu. */
+const offresDe = (s: Jeu, scene: Scene, ent: SceneEntity): OffreAPrix[] =>
+  actionsDe(scene, ent, s).map((o) => {
+    const prix = o.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === o.id)?.prix : undefined;
+    return prix ? { ...o, prix: prixHorsChoix(s, prix) } : o;
+  });
+
 const estLoffreDeCommerce = (offre: ActionOfferte | undefined): boolean =>
   offre?.origine === 'capacite' && estCapacite(offre.id) && CAPACITES[offre.id].pendantLesAchatsDInterlude === true;
 
 /** Pourquoi l'offre `actionId` de l'entité `entityId` ne se joue pas (`jouerAction`), dans l'ordre : une fenêtre tient
  *  la main, le combat, l'offre absente (hors des offres d'`actionsDe`, d'une entité en embuscade, ou pendant un dialogue),
  *  hors de portée (`aPorteeDe`, sauf l'assise, mesurée à l'abord de sa place), puis le refus d'ouverture du Flow que
- *  l'action authorée joue (`refusDOuvrirLeFlow`) ; `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
+ *  l'action authorée joue (`refusDOuvrirLeFlow`), puis son prix que les bourses ne couvrent pas (`refusDuPrix`) ;
+ *  `null` : elle se joue. Verdict UNIQUE du verbe et de son offre
  *  (`offresDExploration`). PUR. */
 function refusDeJouerAction(s: Jeu, entityId: string, actionId: string): string | null {
   const ent = s.scene?.entities.find((e) => e.id === entityId);
-  const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? actionsDe(s.scene, ent, s).find((o) => o.id === actionId) : undefined;
+  const offre = s.scene && ent && !s.dialogue && !enEmbuscade(ent) ? offresDe(s, s.scene, ent).find((o) => o.id === actionId) : undefined;
   const achatDInterlude = s.interlude?.phase === 'achats' && !s.travelPlan
     && fenetreDuJeu(s)?.cle === 'interlude' && estLoffreDeCommerce(offre) && ent && entiteConnue(s, ent);
   if (surfaceTientLaMain(s) && !achatDInterlude) return t('jouerAction.refus.mainTenue');
@@ -107,12 +118,13 @@ function refusDeJouerAction(s: Jeu, entityId: string, actionId: string): string 
   if (!ent || !offre) return t('jouerAction.refus.offreAbsente', { action: actionId });
   if (offre.origine !== 'assise' && !aPorteeDe(s.partyPos, ent)) return t('jouerAction.refus.horsDePortee', { action: offre.label });
   const action = offre.origine === 'authoree' ? ent.usable?.actions?.find((a) => a.id === actionId) : undefined;
-  return action ? refusDOuvrirLeFlow(s, flowRestant(ent.id, action, s.flags)) : null;
+  if (!action) return null;
+  return refusDOuvrirLeFlow(s, flowRestant(ent.id, action, s.flags)) ?? (offre.prix ? refusDuPrix(s, offre.prix) : null);
 }
 
-/** Une offre d'exploration : l'offre d'`actionsDe` et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
+/** Une offre d'exploration : l'offre d'`actionsDe` à son prix (`offresDe`) et son verdict, le refus de la jouer (`refusDeJouerAction`), sinon
  *  celui de son assise (`porteDOffre`). */
-interface OffreDExploration extends ActionOfferte {
+interface OffreDExploration extends OffreAPrix {
   gate: ActionGate;
 }
 
@@ -129,7 +141,7 @@ function decouverteDesOffres(s: Jeu) {
   if (!scene || s.dialogue) return [];
   return scene.entities.flatMap((ent) => {
     if (enEmbuscade(ent) || !aPorteeDe(s.partyPos, ent)) return [];
-    const offres = actionsDe(scene, ent, s);
+    const offres = offresDe(s, scene, ent);
     if (!offres.length) return [];
     const connu = entiteConnue(s, ent);
     const nom = connu ? nomDEntite(ent, presetDuNarratif(s.campaignNarratif)) : t('vision.horsDeVue');
@@ -202,7 +214,7 @@ export function intentionDuClicDExploration(s: Jeu, tuile: Pt, entiteId: string 
   }
   if (ent && estUtilisable(sc, ent, s)) {
     // Les offres OUVERTES à l'assise (`porteDOffre`) : UNE se joue, et le verbe dit son refus ; N se servent à la pastille.
-    const offres = actionsDe(sc, ent, s).filter((o) => porteDOffre(sc, ent, o.origine).ok);
+    const offres = offresDe(s, sc, ent).filter((o) => porteDOffre(sc, ent, o.origine).ok);
     const seule = offres.length === 1 ? offres[0] : null;
     if (aPorteeDe(s.partyPos, ent)) return seule ? { kind: 'jouer', id: ent.id, actionId: seule.id } : null;
     return plan ? { kind: 'rejoindre', plan, pending: { id: ent.id, ...(seule ? { actionId: seule.id } : null), at: plan.dest } } : null;
@@ -330,7 +342,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       // compte l'étage). Ici, aucune des affordances de proximité ne s'ouvre ; le déplacement-puis-fouille
       // est armé par l'UI (poserLInteraction).
       if (!horsPortee) {
-        const offres = actionsDe(scene, ent, get()).filter((o) => o.origine !== 'assise');
+        const offres = offresDe(get(), scene, ent).filter((o) => o.origine !== 'assise');
         // UNE offre → on la joue ; N → rien ici : le PANNEAU borné de la pastille les sert (« Que faire ? »),
         // et deviner à la place du joueur serait le choisir pour lui ; zéro → la chaîne d'assise, puis rien.
         if (offres.length === 1) { get().jouerAction(entityId, offres[0].id); return; }
@@ -357,7 +369,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       if (refus) return void refuserGeste(get, set, refus);
       const scene = garanti(get().scene, entityId, 'scène de l’offre');
       const ent = garanti(scene.entities.find((e) => e.id === entityId), entityId, 'porteur de l’offre');
-      const offre = garanti(actionsDe(scene, ent, get()).find((o) => o.id === actionId), actionId, 'offre jouée');
+      const offre = garanti(offresDe(get(), scene, ent).find((o) => o.id === actionId), actionId, 'offre jouée');
       if (offre.origine === 'capacite') {
         if (estCapacite(actionId)) JOUER_CAPACITE[actionId](get, set, ent, scene);
         return;
@@ -370,6 +382,7 @@ export function creerActionsDInteraction(get: Get, set: Set) {
       const action = garanti((ent.usable?.actions ?? []).find((a) => a.id === actionId), actionId, 'action authorée jouée');
       const nom = nomDEntite(ent, presetDuNarratif(get().campaignNarratif));
       get().ecrireAuJournal(ligneDeTexte(t('store.actionJouee', { what: nom ?? t('store.searchPlaceFallback'), action: offre.label })));
+      if (offre.prix) payerLePrix(get, set, offre.prix);
       // Logique authorée (Flow) : butin → fenêtre d'attribution, test → geste à risque (modale).
       // CLÔTURES (#1508) : l'horloge (« tout est horodaté ») puis le sort du décor. L'horloge tire les
       // effets PROGRAMMÉS et les ticks — jouée devant un dé de chute, elle les tirerait sur des

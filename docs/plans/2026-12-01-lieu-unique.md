@@ -482,7 +482,7 @@ forme.
 
 | Ce qui s'offre | Porteur | Temps | Prix | Test | Issues |
 |---|---|---|---|---|---|
-| Action d'une entité | `actionAuthoreeSchema` (`src/data/schemas/defs-scenes/scene.ts:177`), lue par `refusDeJouerAction` et `jouerAction` (`src/noyau/interactionsDExploration.ts:96`, `:355`) ; sans `when` propre | `minutes` | aucun (#5468) ; recopié dans le flow au roguelite (`mouvementDeBourse`) | nœud `test` du Flow ; ses branches lisent le DR par la Condition `slThreshold` (`src/engine/flowCore.ts:335`, `src/noyau/testsDeScene.ts:231`) | le Flow |
+| Action d'une entité | `actionAuthoreeSchema` (`src/data/schemas/defs-scenes/scene.ts:177`), lue par `refusDeJouerAction` et `jouerAction` (`src/noyau/interactionsDExploration.ts:96`, `:355`) ; sans `when` propre | `minutes` | `prix`, payé avant le flow (#5468) | nœud `test` du Flow ; ses branches lisent le DR par la Condition `slThreshold` (`src/engine/flowCore.ts:335`, `src/noyau/testsDeScene.ts:231`) | le Flow |
 | Service d'un lieu | `PlaceService`, gestes codés par sorte dans `gestesOfferts` (`src/noyau/lieuEnVue.ts:44-53` : boutique, repos, rumeurs, mais aussi `ouvrirLePort` avec `refusAQuai`, `ouvrirLeMarche`, et le chantier par `opensScreen`) **[D9]** ; les couchages et le repas d'une sorte s'appellent déjà `offres` (`offresDAubergeSchema`, `src/data/schemas/defs/lieux-services.ts:35`, LDB 302 ; aussi `PlaceService.rest.offres` et `Scene.rest.offres`) **[D3]** | selon l'écran | choisi dans l'écran : repos par couchage et par nuit (`restFlow.ts:605`, `:866`), panier de la boutique (`merchantFlow.ts:813-816`), soin par acte (`medicFlow.ts:230`) | rumeurs : `openPartyTest` sur une Activité (`innFlow.ts:44`) | par écran |
 | Activité | `src/data/activities.json` : 96 entrées, dont 56 d'interlude ou d'auberge ; les autres sont de bataille (19), de voyage (7), de mer (4) et de site à la journée (10, `contexts: []`, Lustria 84 l.44-51) **[D7]** | une Activité (`endeavours`), budget de LDB 23 l.5 | aucun champ ; calculé par les resolvers, débité par `payWithAllocation` (`interludeFlow.ts:553` à `:1360`) | `tests` au choix (4 Activités d'interlude en proposent plusieurs), modale de jet | `outcomes` à bandes de DR ; ou un resolver |
 | Effets prestataires | `medicalAid` (soigneur à fiche, tarif par acte), `castSpell` (lanceur PNJ), `openMerchant` | | | le PNJ teste | |
@@ -574,8 +574,8 @@ aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueill
 - **Une seule couture de paiement** : le prix de l'offre, l'op `money`, l'op `payerEnObjets` et les écrans à panier
   passent tous par `bourseFlow`. `canAfford` reste la primitive pure ; un seul refus de solvabilité, celui de
   `bourseFlow`, remplace les appels en ligne qui portent leur propre message (§ 7.2) **[D8]**.
-- **Les gains** que `mouvementDeBourse` verse aussi (`projets/roguelite/src/jeu/outils.ts:50`, `:54`) passent à l'op
-  `money` directe, pas au `prix` **[D12]**.
+- **Les gains** du roguelite (`argentAuGroupe`, `projets/roguelite/src/noyau/hameau.ts`) passent par l'op `money`
+  directe, pas au `prix` **[D12]**.
 - **Les objets [N6]** se paient par `payerEnObjets` (tout ou rien, avec une portée) ; `paiementEnTrophees`
   disparaît. Payer en fret n'a pas d'op aujourd'hui : `payerEnObjets` s'étend au fret dans L5, son premier cas (le
   bois d'une colonie).
@@ -659,7 +659,7 @@ la colle au ticket avant de migrer.
 | Lot | Contenu | Bloqué par |
 |---|---|---|
 | O0 Jugement | ronde 1 faite (D1 à D12, intégrés) ; ronde 2 sur D2 seul, avec la région | — |
-| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow, par le meneur faute de preneur (né en O2) **[R4]** ; `mouvementDeBourse` disparaît | (fil des soins) |
+| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow, par le meneur faute de preneur (né en O2) **[R4]** ; la fabrique de bourse du roguelite disparaît | (fil des soins) |
 | O2 L'offre au lieu | le preneur et `choix` ; `when`/`refus` et `temps` sur l'offre ; l'ancien `offres` devient `couchages` **[D3]** ; `offres` sur les nœuds de lieu et les sortes ; `gestesOfferts` lit les offres ; boutique, repos, rumeurs, port, marché et chantier passent en offres **[D9]** ; `merchantArchetype` et `merchant` ne font plus qu'un chemin ; les appels en ligne de `canAfford` passent au refus de `bourseFlow` **[D8]** ; `paiementEnTrophees` disparaît | O0, O1, L2 |
 | O3 L'interlude | `temps: { activites }` par `coutDeLActivite` ; le catalogue d'interlude lit les offres ; la Condition de Maladresse **[D1]** ; la Difficulté selon la classe de carrière **[D6]** ; les destinations des champs du § 7.5 **[D4]** ; les 23 Activités d'interlude sans resolver ni resolver de bande migrent (`penitence` part avec la colère des dieux) ; l'offre d'auberge joue `recueillir-informations` **[D11]** ; `where` disparaît | O2 |
 | O4 à On, par famille de resolvers | chaque famille devient un ou des Effets, ses Activités migrent ; découpage en lots de fichiers disjoints au démarrage d'O4 | O3 |

@@ -6,7 +6,18 @@
  * lieu ; un carton (récit d'une salle, Recommencer) n'y laisse que le cartouche et le socle.
  */
 import * as J from '../jeu';
-import { couleurDeMatiere, deElide, ficheDuSort, formatMoney, nomDeCreature, nomDeMaladie, partiesDuTest, saitSoigner, type Epreuve } from '../noyau';
+import {
+  couleurDeMatiere,
+  deElide,
+  ficheDuSort,
+  formatMoney,
+  nomDeCreature,
+  nomDeMaladie,
+  partiesDuTest,
+  refusDuMontant,
+  saitSoigner,
+  type Epreuve,
+} from '../noyau';
 import { figurine } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
@@ -62,7 +73,7 @@ const ressources = (...e: string[]) => `<div class="ressources">${e.map((x) => `
 function enseigne(e: J.PartieDuRoguelite, b: J.Batiment) {
   const [x, y] = ANCRES[b.id];
   const suivant = b.paliers[e.batiments[b.id] + 1];
-  const peutBatir = !!suivant && !J.refusDeLaBourse(J.bourseDe(e.roster), J.enCouronnes(suivant.cout)) && e.trophees >= suivant.trophees;
+  const peutBatir = !!suivant && !refusDuMontant(e.etat, J.enCouronnes(suivant.cout), 'compagnie') && e.trophees >= suivant.trophees;
   const ruine = J.enRuine(e.batiments, b.id);
   const etape = batimentDeQuete(e) === b.id ? J.etapeEnCours(e)! : null;
   return `<button type="button" class="enseigne${ruine ? ' ruine' : ''}${etape ? ' quete' : ''}"${etape ? ` data-bulle="${esc(etape.titre)}"` : ''} style="left:${(100 * x) / LARGEUR}%;top:${(100 * y) / HAUTEUR}%" data-a="batiment" data-id="${b.id}">

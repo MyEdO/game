@@ -37,6 +37,7 @@ import {
   effectOpSchema,
   executeesDe,
   extendedTestSchema,
+  montantSansTirageSchema,
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
@@ -292,7 +293,7 @@ const acteDeSoinSchema = enumNomme({
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
-    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, montant: montantSansTirageSchema.optional() }), { act: { label: "acte"  }, montant: { label: "tarif" } }))
     .optional(),
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
   portee: porteeDeCotisationSchema.optional(),

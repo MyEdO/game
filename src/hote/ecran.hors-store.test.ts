@@ -468,7 +468,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     const sonder = { kind: 'test', test: { skill: { id: 'intuition' }, difficulty: 'difficile', label: 'Quelque chose cloche' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
     const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une chambre ?', choices: [
       { id: 'sonder', label: 'La sonder', flow: sonder },
-      { id: 'chambre', label: 'Prendre une chambre', cost: { silver: 5 } },
+      { id: 'chambre', label: 'Prendre une chambre', prix: { montant: { brass: 60 }, payeur: 'groupe' } },
       { id: 'partir', label: 'Partir' },
     ] }] } as unknown as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue, 'aubergiste') });
@@ -477,7 +477,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
-      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent pour cette option.'],
+      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5/–.'],
       ['reponse/partir', 'Partir', null],
     ]);
   });

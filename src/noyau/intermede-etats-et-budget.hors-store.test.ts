@@ -156,7 +156,7 @@ describe('budget net : une rangée qui coûte une Activité juge ce qui reste au
 });
 
 describe('achat de rangée : la Bourse du porteur, jamais celle du groupe (CRB 047 l.47)', () => {
-  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'si' && x.consequence.condition.kind === 'money');
+  const r = rangee(PERSONNAGE, (x) => x.consequence?.kind === 'choix' && x.consequence.prix?.payeur === 'heros');
 
   it('héros à bourse vide dans un groupe riche : l’achat ne lui est pas offert', () => {
     const { choix } = intermede([heros('A', { gold: 0, silver: 0, brass: 0 }), heros('B', { gold: 50, silver: 0, brass: 0 })], { A: r.min });

@@ -38,6 +38,7 @@ import {
   difficultyText,
   documentEnVue,
   lieuEnVue,
+  avecLeMontant,
   formatMoney,
   fromBrass,
   libelleDuStatut,
@@ -1576,14 +1577,14 @@ function zonesSansLeSiege(etat: Jeu, p: Projection, fenetre: FenetreADessiner | 
 
 /** Les zones de la conversation en cours (`Projection.conversation`), quand aucune fenêtre ne la suspend : son
  *  interlocuteur, sa réplique, et chaque réponse visible en bouton qui la choisit : son Test annoncé
- *  (`libelleDuTestAnnonce`), son libellé, puis son coût, refusée avec sa raison. */
+ *  (`libelleDuTestAnnonce`), son libellé, puis son prix, refusée avec sa raison. */
 function zonesDuDialogue(p: Projection, fenetreOuverte: boolean): Pick<ZonesDeLEcran, 'dialogue.orateur' | 'dialogue.replique' | 'dialogue.reponses'> {
   const v = fenetreOuverte ? null : p.conversation;
   return {
     'dialogue.orateur': v?.orateur ? [ligne('orateur', v.orateur.nom)] : [],
     'dialogue.replique': v?.replique ? [ligne('replique', v.replique)] : [],
     'dialogue.reponses': (v?.reponses ?? []).map((r): Bouton => ({
-      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), r.label, r.cost && formatMoney(r.cost)].filter(Boolean).join(' '),
+      type: 'bouton', id: `reponse/${r.id}`, libelle: [r.test && libelleDuTestAnnonce(r.test), avecLeMontant(r.label, r.prix)].filter(Boolean).join(' '),
       jeu: { type: r.geste.verbe, args: r.geste.args }, presse: false, focus: false, detail: null, touche: null, refus: r.refus ?? null,
     })),
   };

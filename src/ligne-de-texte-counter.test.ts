@@ -47,7 +47,6 @@ const RESTANT: Record<string, number> = {
   'src/noyau/combatPlacement.ts': 2,
   'src/noyau/combatSlice.ts': 55,
   'src/noyau/contagion.ts': 1,
-  'src/noyau/conversation.ts': 1,
   'src/noyau/corruptionFlow.ts': 10,
   'src/noyau/encounterPsychFlow.ts': 2,
   'src/noyau/entreeEnScene.ts': 4,

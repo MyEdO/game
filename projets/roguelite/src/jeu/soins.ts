@@ -3,8 +3,8 @@
  * Shallya qu'elle prie. MyEdO/game#5122
  */
 import {
-  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, mouvementDeBourse, prierParUnPnj, sequelles, soeurDeShallya,
-  soignerParUnPnj, toBrass, type FlowDeScene, type Money, type Place,
+  actesALaPlace, chirurgienDeLHospice, ID_DE_LA_SOEUR, ID_DU_CHIRURGIEN, prierParUnPnj, prixALaCompagnie, refusDuMontant, sequelles,
+  soeurDeShallya, soignerParUnPnj, toBrass, type FlowDeScene, type Money, type Place,
 } from '../noyau';
 
 import {
@@ -12,7 +12,7 @@ import {
   type ActeDeLHospice,
 } from './valeurs';
 import { PartieDuRoguelite, Heros } from './etat';
-import { bourseDe, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
+import { enCouronnes, heros, noter } from './outils';
 import { installerALHospice, installerLesResidents } from './sejours';
 
 export type { ActeDeLHospice };
@@ -43,23 +43,21 @@ function soinVendu(e: PartieDuRoguelite, soigneur: Soigneur): SoinVendu {
     type: 'medicalAid', entityId: { id: soigneur }, portee: 'compagnie',
     acts: SOIGNEURS[soigneur].flatMap((act) => {
       const tarif = tarifDeLActe(e, act);
-      return tarif == null ? [] : [{ act, ...(toBrass(tarif) ? { cost: tarif } : {}) }];
+      return tarif == null ? [] : [{ act, ...(toBrass(tarif) ? { montant: { brass: toBrass(tarif) } } : {}) }];
     }),
   };
 }
 
 /** L'hospice où la sœur soigne et, pour le héros `pour`, prie les Larmes de Shallya, que la compagnie paie avant la
- *  prière (`mouvementDeBourse`), et où le chirurgien opère aux paliers qui pratiquent l'opération. */
+ *  prière (le `prix` de l'action), et où le chirurgien opère aux paliers qui pratiquent l'opération. */
 function hospice(e: PartieDuRoguelite, pour?: string): Place {
   const prix = prixDesLarmes(e);
+  const larmes: FlowDeScene | null = pour ? { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, sort: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } } : null;
   return {
     label: 'Hospice',
     entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [
       { id: 'soigner', label: 'Soigner', flow: { kind: 'effet', effet: soinVendu(e, ID_DE_LA_SOEUR) } },
-      ...(pour && prix ? [{
-        id: 'larmes', label: 'Larmes de Shallya',
-        flow: mouvementDeBourse(-toBrass(prix), 'compagnie', { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, sort: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } }),
-      }] : []),
+      ...(larmes && prix ? [{ id: 'larmes', label: 'Larmes de Shallya', prix: prixALaCompagnie(toBrass(prix)), flow: larmes }] : []),
     ]), ...(tarifDeLActe(e, 'chirurgie') == null ? [] : [chirurgienDeLHospice(CHIRURGIEN_DE_L_HOSPICE, [
       { id: 'soigner', label: 'Opérer', flow: { kind: 'effet', effet: soinVendu(e, ID_DU_CHIRURGIEN) } },
     ])])],
@@ -91,7 +89,7 @@ export function confierALHospice(e: PartieDuRoguelite, id: string, acte: ActeDeL
 export function refusDesLarmes(e: PartieDuRoguelite, h: Heros): string | null {
   const prix = prixDesLarmes(e);
   if (prix == null) return 'Les Larmes de Shallya ne sont pas encore offertes ici.';
-  return sequelles(h.c).length ? refusDeLaBourse(bourseDe(e.roster), prix) : 'Aucune séquelle.';
+  return sequelles(h.c).length ? refusDuMontant(e.etat, prix, 'compagnie') : 'Aucune séquelle.';
 }
 
 /** La compagnie paie les Larmes de Shallya, puis la sœur les prie sur le héros. LDB 43 l.93-97 */

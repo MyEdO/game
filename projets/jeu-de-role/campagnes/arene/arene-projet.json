@@ -4545,26 +4545,26 @@
              "acts": [
               {
                "act": "blessures",
-               "cost": {
-                "silver": 4
+               "montant": {
+                "brass": 48
                }
               },
               {
                "act": "hemorragie",
-               "cost": {
-                "silver": 4
+               "montant": {
+                "brass": 48
                }
               },
               {
                "act": "traumatisme",
-               "cost": {
-                "silver": 5
+               "montant": {
+                "brass": 60
                }
               },
               {
                "act": "chirurgie",
-               "cost": {
-                "silver": 6
+               "montant": {
+                "brass": 72
                }
               }
              ],
@@ -4770,8 +4770,11 @@
          "id": "repas-chaud",
          "label": "Repas chaud pour le groupe.",
          "icon": "repos/ragout",
-         "cost": {
-          "silver": 4
+         "prix": {
+          "montant": {
+           "brass": 48
+          },
+          "payeur": "groupe"
          },
          "aliment": true,
          "flow": {
@@ -4958,14 +4961,14 @@
              "acts": [
               {
                "act": "blessures",
-               "cost": {
-                "silver": 5
+               "montant": {
+                "brass": 60
                }
               },
               {
                "act": "hemorragie",
-               "cost": {
-                "silver": 5
+               "montant": {
+                "brass": 60
                }
               }
              ],
@@ -5015,8 +5018,11 @@
          "id": "faire-don",
          "label": "Faire un don au tronc.",
          "icon": "ressource/bourse",
-         "cost": {
-          "gold": 1
+         "prix": {
+          "montant": {
+           "brass": 240
+          },
+          "payeur": "groupe"
          },
          "flow": {
           "kind": "sequence",

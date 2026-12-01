@@ -159,7 +159,7 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
     try {
       chatiee();
       expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toBe(refusNePeutTenter(soeur(), { action: PRIERE.label }));
-      const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', cost: { silver: 5 } }], entityId: { id: 'soeur' } };
+      const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soeur' } };
       expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toBe(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
       expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } })).toBe(refusNePeutTenter(soeur(), { action: LUTTE.label }));
     } finally { resetRule('jeux-de-taverne'); }

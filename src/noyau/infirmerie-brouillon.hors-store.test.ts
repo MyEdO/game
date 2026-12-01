@@ -34,7 +34,7 @@ const mk = (id: string, over: Partial<Combatant> = {}): Combatant => blessuresSu
 } as Combatant) as Combatant;
 const GUERISON = [{ id: 'guerison', advances: 30, characteristic: 'intelligence' }] as Combatant['skills'];
 const blesse = (id: string) => mk(id, { wounds: blessuresDeBase(14, 4), conditions: [{ id: 'hemorragique', value: 2 }] });
-const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', cost: { silver: 2 } }, { act: 'hemorragie', cost: { silver: 3 } }] };
+const BARBIER: MedicNpc = { id: 'medecin-de-scene', label: fixtureText('Barbier'), skill: { id: 'guerison', value: 45 }, intBonus: 3, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }, { act: 'hemorragie', montant: { gold: 0, silver: 3, brass: 0 } }] };
 
 /** Le groupe `party` hors combat, en coop : chaque héros au siège que `sieges` lui donne. */
 function poser(party: Combatant[], sieges: Record<string, number>): void {
@@ -156,7 +156,7 @@ describe('le premier jet du brouillon, quel que soit le geste qui le pose, passe
   it('X2 — dé imposé, option « Dés fixés » active, sur le brouillon d’un PNJ payant : le tarif se débite', () => {
     barbierPayant();
     const avant = argent();
-    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures', cost: { silver: 2 } }] });
+    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }] });
     setDesFixes(true);
     try {
       g().jetImposerLeResultat('soins', 5);
@@ -168,7 +168,7 @@ describe('le premier jet du brouillon, quel que soit le geste qui le pose, passe
   it('X3 — dé imposé, option éteinte, par l’appel direct d’un hôte : aucun jet posé sans son tarif', () => {
     barbierPayant();
     const avant = argent();
-    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures', cost: { silver: 2 } }] });
+    ouvrirLeMedecin(g, banc.setState, 'p', { ...BARBIER, acts: [{ act: 'blessures', montant: { gold: 0, silver: 2, brass: 0 } }] });
     g().jetImposerLeResultat('soins', 5);
     const pose = g().pendingHeal?.roll != null;
     expect(argent()).toBe(pose ? avant - toBrass(toMoney({ silver: 2 })) : avant);

@@ -3254,7 +3254,8 @@ export const fr = {
   'store.searchPlaceFallback': 'les lieux',
   'store.propInerte': '{what} : rien à en tirer.',
   'store.propInerteFallback': 'Ce décor',
-  'store.dialogueNoMoney': 'Pas assez d’argent pour cette option.',
+  'bourse.montantRefuse': 'Pas assez d’argent : il faut {cost}.',
+  'bourse.prixSansPayeur': 'Aucun héros ne paie ce prix.',
 
   // ── ASSISE (`noyau/monde/seating.ts`, `seating.*`) : le meneur prend place à un meuble, ou s'en relève. ──
   'seating.sat': 'Vous prenez place.',
@@ -4099,7 +4100,6 @@ export const fr = {
 
   // ── #1318 V8c₄ — SOINS & CHIRURGIE (`noyau/medicFlow.ts`, `medic.*`, LDB 10 l.184, LDB 18 l.120/179).
   'medic.aidRequired': 'Aide Médicale requise avant de rééduquer le membre.',
-  'medic.tooExpensive': 'Le groupe n’a pas assez d’argent pour cet acte.',
   'medic.inCombat': 'En combat, les soins passent par la barre d’action (un acte = une Action).',
   'medic.patientIntrouvable': 'Patient introuvable.',
   'medic.rienASoigner': '{name} n’a rien à soigner.',

@@ -109,6 +109,7 @@ import { presetDuNarratif } from '../monde/resolveursDuNarratif';
 import { boutonDeLEdition, gesteDuFormulaire, inspecteurDeLaSession } from '../../hote/editeur';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuBanc } from '../banc.testkit';
+import { prixSchema } from '../../data/schemas/grammaire/mecanique';
 import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
@@ -1195,6 +1196,22 @@ describe('les actions d’un décor au formulaire tiré du schéma (#3606 M1e)',
     expect(jouer(renommee, { geste: 'identifier', element: 'coffre', id: ' ' }), 'un identifiant vide : aucun cran').toBe(renommee);
     const retiree = jouer(renommee, valeur(renommee, ['usable', 'actions'], [decor(renommee).usable!.actions![1]]), valeur(renommee, ['usable', 'actions'], []));
     expect(decor(retiree).usable).toBeUndefined();
+  });
+
+  it('le prix d’une action se crée, se modifie et se supprime ; un montant à dé est refusé (MyEdO/game#5468)', () => {
+    const brasero = poser('brasero');
+    const une = jouer(brasero, valeur(brasero, ['usable'], { actions: [fouille('fouiller')] }));
+    const prix = (s: SessionDEdition) => decor(s).usable?.actions?.[0].prix;
+    const pose = jouer(une, valeur(une, ['usable', 'actions', 0, 'prix'], valeurNeuveDe(prixSchema)));
+    expect(prix(pose), 'le prix absent se pose vide').toEqual(valeurNeuveDe(prixSchema));
+    const cree = jouer(pose, valeur(pose, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], 12));
+    expect(prix(cree)).toEqual({ montant: { brass: 12 }, payeur: 'groupe' });
+    const modifie = jouer(cree, valeur(cree, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], { bonusOf: 'sociabilite' }),
+      valeur(cree, ['usable', 'actions', 0, 'prix', 'payeur'], 'compagnie'));
+    expect(prix(modifie)).toEqual({ montant: { brass: { bonusOf: 'sociabilite' } }, payeur: 'compagnie' });
+    expect(refusDeLaValeur(modifie, valeur(modifie, ['usable', 'actions', 0, 'prix', 'montant', 'brass'], { dice: { n: 1, sides: 10 } })), 'un prix se lit avant tout jet').not.toBeNull();
+    const supprime = jouer(modifie, valeur(modifie, ['usable', 'actions', 0, 'prix']));
+    expect(decor(supprime).usable?.actions?.[0]).toEqual(fouille('fouiller'));
   });
 
   it('l’utilisable ne s’écrit entier, retrait compris, que s’il n’emporte que ce que le formulaire offre : avec l’assise posée à ses places, refusé ; sans elle, admis', () => {
