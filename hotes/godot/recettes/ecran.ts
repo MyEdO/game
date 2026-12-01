@@ -29,7 +29,7 @@
  */
 import { clicDuCombattant, creerPontFige, type MondeDuPont, type Suite } from '../pont/pont';
 import { enFocus, gestesDessines } from '../pont/dessines';
-import { CLIC_DU_CHAMP, horlogeVirtuelle } from '../../../src/noyau/index';
+import { CLIC_DU_CHAMP, VERBE_DE_REGLAGE, cleDuGeste, horlogeVirtuelle } from '../../../src/noyau/index';
 import { contenu } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { ZonesDeLaSuite, ZonesDeLEcran } from '../../../src/hote/ecran';
 import {
@@ -173,8 +173,15 @@ const formulaires = (elements: readonly Element[]): Formulaire[] =>
 
 // LDB 22 l.10-12
 export function renoncerAuChoixDInterlude(vue: Suite['vue']): Bouton | undefined {
-  const choix = vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === 'jetRegler@cascade#choix');
-  return choix?.valeurs.find((b) => b.id === 'jetRegler@cascade#choix/"non"' && !b.refus);
+  const fenetre = vue.projection.fenetre;
+  if (!fenetre?.etape?.choix.includes('non')) return undefined;
+  const { etape } = fenetre;
+  const geste = fenetre.gestes.find((g) => g.verbe === VERBE_DE_REGLAGE && g.reglage === 'choix');
+  if (!geste) return undefined;
+  const cle = cleDuGeste(geste);
+  const choix = vue.zones['fenetre.reglages'].find((e): e is Choix => e.type === 'choix' && e.id === cle);
+  return choix?.valeurs.find(({ jeu, refus }) => !refus && 'type' in jeu && jeu.type === geste.verbe
+    && jeu.args[2] === 'non' && jeu.args[3] === etape.id);
 }
 
 /** Les vues figées de l'écran, et la planche de chacune de celles qu'une partie montre ; avec `listage`, chaque pont

@@ -150,7 +150,9 @@ export const AVAILABILITIES = ['commune', 'limitee', 'rare', 'exotique'] as cons
  *  Test de Disponibilité au marché (`disponibilite`), Difficulté d'Artisanat (`activities`),
  *  décalage par qualité (`craftEconomy`). `HarvestRarity` l'étend de `'unique'` (récolte/trophées). */
 export type Availability = (typeof AVAILABILITIES)[number];
-export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const; // CRB 048 l.163-170
+/** CRB 048 l.163-170 */
+export const ETAPES_D_INVENTION = { plan: 'plan', pret: 'pret' } as const;
+/** CRB 048 l.163-170 */
 export type EtapeDInvention = (typeof ETAPES_D_INVENTION)[keyof typeof ETAPES_D_INVENTION];
 /** Les Disponibilités qui se TESTENT au d100 (LDB 59 l.25-30) : Commune est toujours en stock,
  *  Exotique jamais — seules ces deux-là portent un %. Sous-ensemble NOMMÉ dérivé du canon : c'est le
