@@ -15,6 +15,7 @@
 import type { NavalTraitRef } from '../engine/types';
 import { findNavalTrait } from '../data';
 import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
@@ -269,8 +270,8 @@ function casesDeFlottaison({ x, y, w, h, cap }: NonNullable<ReturnType<typeof re
 }
 
 /** L'empreinte de flottaison du type et du cap de l'entité, y compris pour chercher où la reposer dans l'éditeur. */
-export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: SceneEntity): Pt[] | undefined {
-  const rectangle = rectangleDesPonts(scene, entite, catalogueDuProcessus());
+export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: SceneEntity, cat: Catalogue): Pt[] | undefined {
+  const rectangle = rectangleDesPonts(scene, entite, cat);
   return rectangle ? casesDeFlottaison(rectangle, entite.z ?? 0) : undefined;
 }
 

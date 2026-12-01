@@ -2,6 +2,8 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
   buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade,
@@ -1367,6 +1369,45 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(coque?.crewIds).toEqual(expect.arrayContaining(get().party.map((h) => h.id)));
     expect(brouillard.dr).toBe(degage.dr - 2);
     expect(brouillard.mods).toEqual([{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+  });
+
+  it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
+    const ship = { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), ship };
+    const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), ship };
+    const designee = vehiculeDuLivreDeTest('cogue');
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
+      'vehicles.json': [hostile, repli, { ...designee, ship }],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+      id: 'enc-abordage', enemies: [
+        { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
+        { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+      ],
+    }]);
+    for (const catalogue of [catA, catB, catA]) {
+      freshAmbush(abordageMap, scene);
+      set({ vessel: {
+        ...get().vessel!,
+        meteosImposees: [{ label: 'Brouillard du banc', jusqua: get().gameTime + MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
+      } });
+      const plan = buildSeaPlan(get, 'r1', 'A', 'B', abordageMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, kmDone: 280 } });
+      const getDuVoyage = () => ({ ...get(), catalogue });
+      const progression: CascadeStep = {
+        id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
+        result: { roll: 30, target: 40, sl: 1, success: true },
+      };
+      const sortie = applierDe('equipage-progression')!(getDuVoyage, set, progression, undefined, { steps: [], index: 0 });
+      const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
+      expect(vigie).toBeDefined();
+      expect(vigie!.meta?.aggregateDRMods ?? []).toEqual(catalogue === catA
+        ? [{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+        : []);
+    }
   });
 
   it('sans coque hostile authorée, l’ancrage de route ne devient pas une distance de repérage', () => {
