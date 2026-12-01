@@ -8,7 +8,7 @@ import { dataLabel } from './schemas/dataLabel';
 import type { TrappingData } from './schemas/trappings.types';
 import type { CreatureData } from './schemas/creatures.types';
 import { t } from '../i18n';
-import type { Sexe, SourceRef, RaceKey, MatiereDArmure, SpecsSource } from './schemas/grammaire/valeurs';
+import type { Sexe, SourceRef, RaceKey, SpecsSource } from './schemas/grammaire/valeurs';
 import { lecturesDuProcessus } from './lecturesDuProcessus';
 import {
   type FeuilleDeSpec,
@@ -80,7 +80,6 @@ import {
   offertASonEdition as offertSousLeCatalogue,
   type Catalogue,
   collectionDuCatalogue,
-  entreeBruteDe,
   entreeDe,
 } from './schemas/catalogue/catalogue';
 export { offertSousSonEffet } from './schemas/catalogue/catalogue';
@@ -207,9 +206,8 @@ import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
-import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
+import { catalogueDesEngins, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
-export { trappingBrutParId };
 import vehiclesJson from './vehicles.json';
 import merchantsJson from './merchants.json';
 import structuresJson from './structures.json';
@@ -645,7 +643,7 @@ export type { SpecsSource } from './schemas/grammaire/valeurs';
 export type SkillData = EntreeDe<typeof skillsDef>;
 /** Talent (LDB 10), son id fermé sur l'union générée (`Id<'talent'>`). */
 export type TalentData = EntreeDe<typeof talentsDef>;
-export type { ArmeDerivee, ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
+export type { ItemCapabilities, TrappingData, TrappingTypeId } from './schemas/trappings.types';
 /** Groupe d'objet (taxonomie `subType` id-ifiée) : Groupe d'ARME (Base, Escrime, Deux-mains, Armes
  *  d'hast…), famille de MUNITION (Arc, Arbalète, Poudre noire…), type d'ARMURE (Plate, Mailles, Cuir
  *  souple/bouilli) ou catégorie d'INVENTAIRE (Outils, Possessions diverses…). `id` = cible de
@@ -824,9 +822,6 @@ export const offertASonEdition = (e: { readonly source: { readonly book: string 
 export function bandeDe(trappingId: string): TrappingData | undefined {
   return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
 }
-
-export const qualitesDesPiecesDuLivre = (livre: string, type: string | undefined): ReadonlySet<string> =>
-  objetsSousCatalogue.qualitesDesPiecesDuLivre(livre, type, catalogueDuProcessus());
 
 export const trappingsEnVente = (): TrappingData[] => objetsSousCatalogue.trappingsEnVente(catalogueDuProcessus());
 
@@ -1518,15 +1513,9 @@ const typeQualiteParId = indexParId('qualityTypes', qualityTypes);
 export function findQualityTypeById(id: string | null | undefined): QualityTypeData | undefined {
   return typeQualiteParId(id);
 }
-export const weaponGroupBrutParId = (id: string | null | undefined): WeaponGroupData | undefined =>
-  entreeBruteDe('weaponGroups', id, catalogueDuProcessus());
 /** Résout un Groupe d'objet par son `id` STABLE (`subType` d'un Weapon/ItemInstance, `subType.id` d'un trapping). */
 export function findWeaponGroupById(id: string | null | undefined): WeaponGroupData | undefined {
   return entreeDe('weaponGroups', id, catalogueDuProcessus());
-}
-/** Matière du Groupe d'armure `id` (`material`), `undefined` hors d'un Groupe d'armure. LDB 63 l.41-58 */
-export function matiereDuGroupe(id: string | null | undefined): MatiereDArmure | undefined {
-  return objetsSousCatalogue.matiereDuGroupe(id, catalogueDuProcessus());
 }
 const groupeParId = indexParId('groups', groups);
 /** Résout un Groupe d'APPARTENANCE par son `id` STABLE (cible de Trait psy, filtre onlyGroups/exceptGroups). */

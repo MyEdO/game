@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { listerDossier } from '../../../scripts/guards/lib/lister.mjs';
 import { entreeDe } from '../../../scripts/guards/lib/sourceCorpus.mjs';
-import { AMORCAGE_EN_DEUX_TEMPS, indexChargeable, moduleChargeable, TABLE_VIDE } from '../../../scripts/gen-espaces.mjs';
+import { AMORCAGE_EN_DEUX_TEMPS, amorceDesRacines, indexChargeable, moduleChargeable, TABLE_VIDE } from '../../../scripts/gen-espaces.mjs';
 import { z } from 'zod';
 import { IDS_PAR_ESPACE } from '../_ids.generated';
 import { catalogueDuProcessus } from '../catalogueDuProcessus';
@@ -224,14 +224,17 @@ describe('AMORÇAGE — `npm run gen` répare un index illisible', () => {
     expect([conflit, '', 'export const IDS_PAR_DATASET = {};\n', TABLE_VIDE, courant].map(indexChargeable)).toEqual([false, false, false, true, true]);
   });
 
-  it('un module de la phase 2 qui importe un document supprimé, ou sans un export de son amorce, n’est pas chargeable ; son amorce et le module courant le sont (#4161)', () => {
+  it('la phase 2 exige chaque singleton de la bibliothèque dès l’amorce des racines', () => {
     const courant = entreeDe(resolve(__dirname, '../_racines-vivantes.generated.ts')).text;
-    const amorce = 'export const BIBLIOTHEQUE = {};\nexport const RACINES_VIVANTES = {};\n';
+    const amorce = amorceDesRacines();
     const surDisque = (relatif: string) => existsSync(resolve(__dirname, '..', relatif));
-    const importMort = courant.replace("from './stakes.json';", "from './dataset-supprime.json';");
+    const chargeable = (texte: string) => moduleChargeable(texte, amorce, surDisque);
+    const vide = 'export const BIBLIOTHEQUE = {};\nexport const RACINES_VIVANTES = {};\n';
+    const mauvaisSingleton = amorce.texte.replace(/('siege-engines\.json': )r\d+,/, '$1r0,');
     const sansExport = courant.replace('export const RACINES_VIVANTES', 'export const AUTRE');
-    expect([importMort, sansExport].map((texte) => texte === courant)).toEqual([false, false]);
-    expect([courant, amorce, importMort, sansExport].map((texte) => moduleChargeable(texte, amorce, surDisque))).toEqual([true, true, false, false]);
+    expect(mauvaisSingleton).not.toBe(amorce.texte);
+    expect([courant, amorce.texte, vide, mauvaisSingleton, sansExport].map(chargeable)).toEqual([true, true, false, false, false]);
+    expect(moduleChargeable(courant, amorce, (relatif) => relatif !== './stakes.json' && surDisque(relatif))).toBe(false);
   });
 
   it('la phase 2 sur une table VIDE rend le même index que sur la table courante', () => {

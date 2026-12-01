@@ -102,14 +102,18 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
   // demandé qu'aux appels qui portent l'un de ces noms.
   const nomCollection = 'collectionDuCatalogue'
   const nomsDeLaPorte = new Set([...Object.keys(PORTES), nomCollection])
+  const nomBibliotheque = 'BIBLIOTHEQUE'
+  const nomsBibliotheque = new Set([nomBibliotheque])
   const renommages = program.getSourceFileNames()
     .filter(file => !/\.d\.[cm]?ts$/.test(file))
     .map(file => program.getSourceFile(file)).filter(sf => !sf.isDeclarationFile).flatMap(sf => sf.statements)
     .flatMap(n => (ts.isImportDeclaration(n) ? n.importClause?.namedBindings?.elements : ts.isExportDeclaration(n) ? n.exportClause?.elements : undefined) ?? [])
     .flatMap(e => e.propertyName ? [[e.propertyName.text, e.name.text]] : [])
-  for (let taille = -1; taille !== nomsDeLaPorte.size;) {
-    taille = nomsDeLaPorte.size
-    for (const [de, vers] of renommages) if (nomsDeLaPorte.has(de)) nomsDeLaPorte.add(vers)
+  for (const noms of [nomsDeLaPorte, nomsBibliotheque]) {
+    for (let taille = -1; taille !== noms.size;) {
+      taille = noms.size
+      for (const [de, vers] of renommages) if (noms.has(de)) noms.add(vers)
+    }
   }
   const resolvedSymbol = node => {
     const symbol = checker.getSymbolAtLocation(node)
@@ -258,6 +262,30 @@ function relierChargements(root, session, { files, definitions = SCHEMA_DEFS, le
       return null
     }
     if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node)) {
+      if (ts.isElementAccessExpression(node) && nomsBibliotheque.has(ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : node.expression.text)) {
+        const declaration = resolvedSymbol(node.expression)?.declarations?.[0]?.resolve()
+        if (declaration && ts.isVariableDeclaration(declaration) && declaration.name.text === nomBibliotheque
+          && norm(resolve(declaration.getSourceFile().fileName)) === norm(resolve(root, 'src/data/_racines-vivantes.generated.ts'))
+          && declaration.initializer && ts.isObjectLiteralExpression(declaration.initializer)) {
+          const type = checker.getTypeAtLocation(node.argumentExpression)
+          if (!(type.flags & TypeFlags.StringLiteral)) return null
+          const propriete = declaration.initializer.properties.find(p => ts.isPropertyAssignment(p) && nomLitteral(p.name) === type.value)
+          return propriete ? origin(propriete.initializer, seen) : null
+        }
+      }
+      if (ts.isElementAccessExpression(node) && ts.isStringLiteral(node.argumentExpression) && dataFiles.has(node.argumentExpression.text)) {
+        const file = node.argumentExpression.text
+        const type = checker.getTypeAtLocation(node.expression)
+        const constituants = type.isUnionType() ? membresDe(type) : [type]
+        if (constituants.every(t => {
+          const propriete = checker.getPropertyOfType(t, file)
+          return propriete?.declarations.length && propriete.declarations.every(d => {
+            const champ = d.resolve()
+            return ts.isPropertySignatureDeclaration(champ) && ts.isInterfaceDeclaration(champ.parent) && champ.parent.name.text === 'Catalogue'
+              && norm(resolve(champ.getSourceFile().fileName)) === norm(resolve(root, 'src/data/schemas/_catalogue.generated.ts'))
+          })
+        })) return { file, path: [] }
+      }
       const o = origin(node.expression, seen)
       if (!o) return null
       const key = ts.isPropertyAccessExpression(node) ? node.name.text : stringOf(node.argumentExpression) ?? finiteKeys(node.argumentExpression) ?? (ts.isNumericLiteral(node.argumentExpression) ? '[]' : '{}')
