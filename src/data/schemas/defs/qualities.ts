@@ -8,10 +8,7 @@ import { refs } from '../grammaire/ref';
 export const file = 'qualities.json';
 export const famille = 'entite';
 
-/** Drapeaux et marqueurs de CAPACITÉ IRRÉDUCTIBLES d'une qualité d'arme, d'armure ou d'objet (`QualityCapabilities`,
- *  `src/data/index.ts`) : règles que le moteur INTERROGE par id (`engine/qualities/dispatch`), ni un modificateur
- *  (`passive`) ni un effet déclenché (`effects`). Un Indice (Salve N, Protectrice N…) est porté par l'instance
- *  (`QualityInstance.value`) : la capacité n'est qu'un marqueur de PRÉSENCE. LDB 62-63 */
+/** LDB 60, LDB 62–63 */
 export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   /** Rapide : pré-emption d'initiative, −10 à la parade adverse non Rapide. */
   fastStrike: z.boolean().optional(),
@@ -96,6 +93,8 @@ export const qualityCapabilitiesSchema = nommerChamps(z.strictObject({
   withheldOnRestraint: { label: 'Neutralisé pendant la retenue' },
   beats: { label: 'Qualités supplantées' },
 });
+
+export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 
 const doc = document(
   'qualities',

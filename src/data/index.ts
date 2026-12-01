@@ -183,7 +183,6 @@ import type * as etatsDef from './schemas/defs/etats';
 import type * as maladiesDef from './schemas/defs/maladies';
 import type * as symptomsDef from './schemas/defs/symptoms';
 import type * as mutationsDef from './schemas/defs/mutations';
-import type { qualityCapabilitiesSchema } from './schemas/defs/qualities';
 import type * as tablesDeCorruption from './schemas/defs/mutationTables';
 import type * as activitiesDef from './schemas/defs/activities';
 import { datasetDe, type DatasetDe, type EntreeDe } from './schemas/datasets';
@@ -677,8 +676,6 @@ export type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
 export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Trait de créature (LDB 85), son id fermé sur l'union générée (`Id<'trait'>`). */
 export type TraitData = EntreeDe<typeof traitsDef>;
-/** Capacités irréductibles d'une qualité (`qualityCapabilitiesSchema`, `schemas/defs/qualities.ts`). */
-export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 /** Atout/Défaut d'arme, d'armure ou d'objet. LDB 60 ; LDB 62-63 */
 export type QualityData = EntreeDe<typeof qualitiesDef>;
 /** Symptôme de maladie (LDB 20), son id fermé sur l'union générée (`Id<'symptome'>`). */
@@ -794,8 +791,6 @@ const mutationParId = indexParId('mutations', mutations);
 export function findMutationById(id: string | null | undefined): MutationData | undefined {
   return mutationParId(id);
 }
-/** Groupe d'engins de siège sous `cat` : marqueur `siege` de `weaponGroups.json`. AA 10 l.136 */
-export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => objetsSousCatalogue.groupeDeSiege(id, cat);
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 
@@ -1644,7 +1639,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
 export type { CountSpec, QualityRef, Somme, TrappingRef };
-export { estDotationDArgent, estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
+export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par
