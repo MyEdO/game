@@ -60,8 +60,8 @@ describe('l’horloge des maladies entre les expéditions', () => {
     const temoin = relireLaPartie(base);
     const soigne = () => base.heros(id)!;
     const sansSoins = () => temoin.heros(id)!;
-    soigne().c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
-    expect(confierALHospice(base, id, 'operer')).toBeNull();
+    soigne().c.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+    expect(confierALHospice(base, id, 'chirurgie')).toBeNull();
     expect(soigne().sejour?.ou).toBe('temple');
     const arrivee = base.etat.gameTime;
     const sortie = aubeApresNuits(arrivee, SEMAINE_DE_REPOS);

@@ -30,9 +30,9 @@ export const gesteDeDormir: Geste = (s) => gesteDuRepos(s);
 
 /** Où le groupe se tient sur la place. */
 const DEPART = { x: 2, y: 4 };
-/** Le geste d'exploration qu'offre le marchand `entite`. */
-const gesteSur = (entite: string): Geste => (s) => {
-  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === entite);
+/** Le geste d'exploration qu'offre l'entité `entite` : son action `action`, ou la seule qu'elle offre. */
+export const gesteSur = (entite: string, action?: string): Geste => (s) => {
+  const g = gestesDExploration(s).find((x) => x.gestes.length === 1 && x.gestes[0].args[0] === entite && (action === undefined || x.gestes[0].args[1] === action));
   return g && { geste: g.gestes[0], refus: g.refus ?? null };
 };
 
@@ -41,10 +41,11 @@ type OpsDUnEffet = Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { t
 
 /** Le comptoir du lieu : son action fait passer `brass` sous de cuivre par la bourse du groupe (op `money` au groupe),
  *  un gain réparti par tête, un paiement tiré des bourses seulement si le groupe le couvre (`si` `money atLeast`), tout
- *  ou rien. Valeur d'adaptation, MyEdO/game#5219. */
-export function mouvementDeBourse(brass: number, portee?: 'compagnie'): FlowDeScene {
+ *  ou rien ; le service payé, `puis`, suit le paiement. Valeur d'adaptation, MyEdO/game#5219. */
+export function mouvementDeBourse(brass: number, portee?: 'compagnie', puis?: FlowDeScene): FlowDeScene {
   const effet: FlowDeScene = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: portee ?? true }] } };
-  return brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass }, portee }, alors: effet } : effet;
+  const suite: FlowDeScene = puis ? { kind: 'sequence', etapes: [effet, puis] } : effet;
+  return brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass }, portee }, alors: suite } : suite;
 }
 
 /** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
@@ -129,17 +130,28 @@ export const reposDeLAuberge = (quality: QualiteDeRepos): NonNullable<Scene['res
 export const sceneDeLAuberge = (qualite: QualiteDeRepos): Scene =>
   sceneDeLaPlace(ID_DE_L_AUBERGE, { label: 'Auberge', rest: reposDeLAuberge(qualite) });
 
-/** LDB 09 l.265 ; MyEdO/game#5121 */
-export function sceneDeLHospice(guerison: number): Scene {
-  return sceneDeLaPlace(ID_DE_L_HOSPICE, {
-    label: 'Hospice',
-    rest: { maison: true },
-    entites: [{
-      kind: 'personnage', id: 'soeur-de-shallya', pos: { x: 4, y: 4 }, veilleLesMalades: true,
-      statblock: { type: 'statblock', label: 'Sœur de Shallya', char: {}, skills: [{ id: 'guerison', value: guerison }] },
-    }],
-  });
+export const ID_DE_LA_SOEUR = 'soeur-de-shallya';
+type ActionDUnPnj = NonNullable<NonNullable<Scene['entities'][number]['usable']>['actions']>[number];
+
+/** La sœur de Shallya de l'hospice, entité à fiche (`fiche` : Intelligence, Sociabilité, Guérison et Prière ; Talents
+ *  Chirurgie et Invocation), au contact de la place : elle veille les malades qui y séjournent, et joue les `actions`
+ *  que l'hospice vend. LDB 09 l.265 ; LDB 75 ; MyEdO/game#5121 ; MyEdO/game#5122 */
+export function soeurDeShallya(
+  fiche: { intelligence: number; sociabilite: number; guerison: number; priere: number },
+  actions: readonly ActionDUnPnj[] = [],
+): Scene['entities'][number] {
+  return {
+    kind: 'personnage', id: ID_DE_LA_SOEUR, pos: { x: DEPART.x, y: DEPART.y + 1 }, veilleLesMalades: true,
+    statblock: {
+      type: 'statblock', label: 'Sœur de Shallya', char: { intelligence: fiche.intelligence, sociabilite: fiche.sociabilite },
+      skills: [{ id: 'guerison', value: fiche.guerison }, { id: 'priere', value: fiche.priere }], talents: [{ id: 'chirurgie' }, { id: 'invocation' }],
+    },
+    ...(actions.length ? { usable: { actions: [...actions] } } : {}),
+  };
 }
+
+/** L'hospice où séjournent les malades, que la sœur `soeur` veille. */
+export const sceneDeLHospice = (soeur: Scene['entities'][number]): Scene => sceneDeLaPlace(ID_DE_L_HOSPICE, { label: 'Hospice', rest: { maison: true }, entites: [soeur] });
 
 /** La scène que le lieu du hameau met au registre. */
 export function sceneDeLaPlace(id: string, place: Place): Scene {

@@ -17,6 +17,8 @@ import {
   poserLesTrophees,
 } from './commun.mjs';
 
+/** Le refus du noyau d'un acte de soin que les bourses de la compagnie ne couvrent pas (`medic.tooExpensive`). */
+const TROP_CHER = 'Le groupe n’a pas assez d’argent pour cet acte.';
 /** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)) contenu(e).batiments[k] = 0; };
 
@@ -53,8 +55,8 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   });
   const lesChancesSeDisent = (s) => s.ouvertes.length > 0 && s.ouvertes.every((t) => /\d+ · \d+\s%$/.test(t)) && s.meilleures > 0;
 
-  // L'hospice au palier 1, un héros aux plaies à panser : le refus se dit avant le clic ; au clic, le refus comme le soin
-  // joué se lisent en toast par-dessus le panneau.
+  // L'hospice au palier 1, un héros aux déchirures à soigner : le refus se dit avant le clic ; au clic, le refus comme le
+  // soin joué se lisent en toast par-dessus le panneau.
   const plaies = (e, or) => {
     poserLaBourse(e, or); contenu(e).batiments.temple = 1;
     membres(e)[0].traumas = [
@@ -65,10 +67,10 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   for (const bourse of [6, 20]) {
     const h = await page(b, [1829, 1029], surLaPartieFixe((e) => plaies(e, bourse)));
     await geste(h, 'batiment', 'temple'); await geste(h, 'client', membres(await sauvegarde(h))[0].id);
-    const panser = '[data-a="hospice"][data-k="panser"]';
+    const panser = '[data-a="hospice"][data-k="traumatisme"]';
     if (bourse === 6) {
       const ferme = await h.$eval(panser, (x) => [x.disabled, x.dataset.bulle, x.textContent.trim()]);
-      constater(ferme[0] && ferme[1] === 'Il faut 20 CO.' && ferme[2].includes('20 CO'), `trop peu d’or : « Panser » porte son prix, fermé sur « Il faut 20 CO. » (${ferme.join(' | ')})`);
+      constater(ferme[0] && ferme[1] === TROP_CHER && ferme[2].includes('20 CO'), `trop peu d’or : « Soigner » porte son prix, fermé sur le refus du noyau (${ferme.join(' | ')})`);
       await h.screenshot({ path: `${CAPTURES}/hospice-sans-or.png` });
       await h.$eval(panser, (x) => { x.disabled = false; });
     }
@@ -78,7 +80,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
       const dessus = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       return !t.hidden && !!dessus && t.contains(dessus) && !!document.querySelector('.page-service') ? t.textContent : null;
     });
-    const attendu = bourse === 6 ? 'Il faut 20 CO.' : contenu(await sauvegarde(h)).journal[0];
+    const attendu = bourse === 6 ? TROP_CHER : contenu(await sauvegarde(h)).journal[0];
     constater(dit === attendu, `${bourse === 6 ? 'le refus' : 'le soin joué'} se lit en toast par-dessus le panneau (${dit})`);
     await h.context().close();
   }
