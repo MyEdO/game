@@ -84,7 +84,7 @@ Melee (Basic) 30
 
 *Corruption (Minor), Infected, Territorial*
 
-# **IT'S ALIVE! ALIVE!**
+### **IT'S ALIVE! ALIVE!**
 
 Necromancers can raise and command the undead, but they are, themselves, living mortals (albeit creepily morbid ones obsessed with conquering mortality). Use the Human profile on page 319 and add the Spellcaster or Spellcaster Lord template from page 354 to create a Necromancer.
 

@@ -303,6 +303,12 @@ const SITES_PROUVES = [
     occurrence: 1
   },
   {
+    famille: 'cle-de-ligne-ambigue',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
+    ref: 'character-sheet-explained#1 :: name',
+    occurrence: 1
+  },
+  {
     famille: 'rangee-vide',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
     ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',

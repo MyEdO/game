@@ -46,7 +46,7 @@ Climb 65, Melee (Brawling) 40, Stealth (Rural) 65, Swim 90
 
 *'Yes, I share your suspicions of what became of Pieter and Dorri, but Graf Boris demands one of these for his Mitterfruhl feast, so by Ulric we will endeavour to press on and find one. Look out for herbs while you're at it. Goes well with a pinch of tarrabeth, apparently.'*
 
-> — Captain Wolfhardt von Glick, during an expedition to the Schadensumpf
+— Captain Wolfhardt von Glick, during an expedition to the Schadensumpf
 
 # <span id="page-328-0" data-folio="329"></span>**Cave Squig**
 
@@ -132,7 +132,7 @@ Dragons ruled the skies long before the elder species walked the Known World. Wh
 
 *'To expect an orc to do ought but fight is folly. To expect a beastman to do ought but pillage is folly. To expect a troll to do ought but kill and eat you is folly. A dragon? Stories say they have accord with the elves, or direct the governance of distant Grand Cathay. One of their kind resides at the Imperial Zoo and consents to be ridden. Yet others would lay waste to an entire province. One can hold no expectation of a dragon.'*
 
-> — Professor Albrecht Ruhmacht, on the nature of dragons
+— Professor Albrecht Ruhmacht, on the nature of dragons
 
 #### **DRAGON**
 
@@ -370,7 +370,7 @@ Athletics 55, Endurance 45, Melee (Brawling) 40
 
 *'Ayup, the fields certainly are lush 'round these parts, as it 'appens. It's the pegasi, or pegasuses, or whatever they're called. I need to procure no manure for fertiliser, it just drops from the 'eavens, like a sloppy, wet gift from Mother Rhya 'erself. Mind you, you don't wanna be standin' underneath a band of the beasts when they fly over. That can be messy. Really messy'*
 
-> — Berthold Bruner, Farmer and Pegasus-watcher
+— Berthold Bruner, Farmer and Pegasus-watcher
 
 # <span id="page-334-0" data-folio="335"></span>**Troll**
 

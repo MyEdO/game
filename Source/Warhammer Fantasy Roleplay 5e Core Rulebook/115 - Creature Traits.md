@@ -291,7 +291,7 @@ The creature is especially stealthy. They are granted the Stealth (Rural) Skill 
 
 The creature is at home in the listed terrain. They suffer no penalties for moving through the listed terrain and add +1 SL to Athletics and Stealth Tests in the listed terrain.
 
-# **ADJUSTING A CREATURE'S SIZE**
+### **ADJUSTING A CREATURE'S SIZE**
 
 If you wish to use Size to make a creature bigger then increase *Strength* and *Toughness* by +10 and reduce *Agility* by -5 per step of size you increase the creature. Reverse this if you wish to make a creature smaller.
 

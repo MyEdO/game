@@ -4313,6 +4313,15 @@
     },
     {
       "famille": "cle-de-ligne-ambigue",
+      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md",
+      "ref": "character-sheet-explained#1 :: name",
+      "occurrence": 1,
+      "lot": "#1820 T6",
+      "date": "2026-12-01",
+      "preuve": "PDF p.24-25 : la case « Name » est imprimée sur les deux pages de la fiche de personnage remplie (en-tête des compétences p.24 ; blocs Weapons, Armour et Spells and Prayers p.25), et aucun titre imprimé ne sépare les deux faces."
+    },
+    {
+      "famille": "cle-de-ligne-ambigue",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/086 - Weapons.md",
       "ref": "blackpowder-ammunition#1 :: sling",
       "occurrence": 1,
