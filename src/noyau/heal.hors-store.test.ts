@@ -537,7 +537,9 @@ describe('Guérison — infirmerie (hors combat)', () => {
     expect(p.traumas!.some((t) => t.drCible != null)).toBe(false); // membre désactivé retiré (usage récupéré)
     expect(p.wounds.current).toBe(40); // récupération = Guérison pure : AUCUN dégât (≠ Chirurgie)
     expect(p.conditions.some((c) => c.id === 'hemorragique')).toBe(false);
-    expect(p.activeEffects?.some((e) => e.characteristic === 'capacite-de-combat' && e.bonus === -10)).toBe(true); // pénalité −10 / 1d10 j posée
+    expect(p.activeEffects).toContainEqual(expect.objectContaining({
+      characteristic: 'capacite-de-combat', bonus: -10, source: { kind: 'regle', id: 'blessures-critiques' },
+    }));
     expect(banc.getState().medic).not.toBeNull();
   });
 

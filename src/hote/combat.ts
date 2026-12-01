@@ -6,17 +6,17 @@
  * (`plateauEnVue`), le terrain connu (`terrainEnVue`), les coups et le journal, pour le rejeu.
  */
 import {
-  arena, avecRencontres, EVT, ligneDuCoup, porteurEnVue,
-  type AuthoredEnemy, type ChargeDAttaque, type FlowDeScene, type Combatant, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
+  arena, avecRencontres, coupApplique, EVT, porteurEnVue,
+  type AuthoredEnemy, type ChargeDAttaque, type FlowDeScene, type Combatant, type EntreeDuCoup, type EntreeDuJournal, type ResultatDeLAppel, type Scene,
 } from '../noyau/index';
 import type { PartieAuGroupe } from './partie';
 import { ordreEnVue, plateauEnVue, terrainEnVue, type CombattantProjete, type TerrainEnVue } from './projection';
 import { jouerLaRencontre, type EcouteDeLaRencontre, type LotAuSol, type RencontreClose } from './rencontre';
 
 /** Un coup tel que le noyau l'annonce au rendu (`EVT.ANIM_ATTACK`, `ChargeDAttaque`) : `sort`, l'id du sort lancé ;
- *  `ligne`, celle que le noyau rédige pour un coup d'arme (`ligneDuCoup`), seule à dire ce qui a porté le coup sur sa
- *  cible (tir dévié…), le noyau ne typant pas cette cause (#4830). */
-export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; ligne?: string }
+ *  `coup`, l'entrée d'un coup d'arme appliqué (`coupApplique`), dont les incidents disent ce qui a porté le coup sur sa
+ *  cible (tir dévié…). */
+export interface Coup { de: string; vers: string; genre: 'melee' | 'distance' | 'creature' | 'spell'; touche: boolean; blessures: number; critique: boolean; defense: 'parade' | 'esquive' | 'aucune'; sort?: string; coup?: EntreeDuCoup }
 /** Un État qu'un combattant gagne pendant le pas (`etatGagne` de la partie). */
 export interface EtatGagne { porteur: string; etat: string }
 /** Un pas du rejeu : les entrées du journal du combat, le plateau projeté, le terrain connu (`terrainEnVue`, l'objet du
@@ -48,7 +48,7 @@ function coupDe(a: ChargeDAttaque): Coup {
     return { ...base, touche, blessures: a.projectile ? a.result.woundsLost ?? 0 : 0, critique: r.isCritical, sort: a.spell };
   }
   if (a.kind === 'creature') return { ...base, touche: true, blessures: 0, critique: false };
-  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, critique: !!a.result.critical, ligne: ligneDuCoup(a.result) };
+  return { ...base, touche: a.result.hit, blessures: a.result.woundsLost ?? 0, critique: !!a.result.critical, coup: coupApplique(a.result) };
 }
 
 /** Un adversaire de la rencontre : un ennemi authoré (créature, statbloc, PNJ prédéfini ou de carrière, son camp et son

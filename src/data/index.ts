@@ -183,7 +183,6 @@ import type * as etatsDef from './schemas/defs/etats';
 import type * as maladiesDef from './schemas/defs/maladies';
 import type * as symptomsDef from './schemas/defs/symptoms';
 import type * as mutationsDef from './schemas/defs/mutations';
-import type { symptomCapabilitiesSchema } from './schemas/defs/symptoms';
 import type { qualityCapabilitiesSchema } from './schemas/defs/qualities';
 import type * as tablesDeCorruption from './schemas/defs/mutationTables';
 import type * as activitiesDef from './schemas/defs/activities';
@@ -682,8 +681,6 @@ export type TraitData = EntreeDe<typeof traitsDef>;
 export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 /** Atout/Défaut d'arme, d'armure ou d'objet. LDB 60 ; LDB 62-63 */
 export type QualityData = EntreeDe<typeof qualitiesDef>;
-/** Capacités irréductibles d'un symptôme (`symptomCapabilitiesSchema`, `schemas/defs/symptoms.ts`). */
-export type SymptomCapabilities = z.output<typeof symptomCapabilitiesSchema>;
 /** Symptôme de maladie (LDB 20), son id fermé sur l'union générée (`Id<'symptome'>`). */
 export type SymptomData = EntreeDe<typeof symptomsDef>;
 /** Domaine de magie (Couleur, LDB 48) : ses ATTRIBUTS éditables au Codex — riders « à la touche »

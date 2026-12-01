@@ -3,9 +3,9 @@ import { deElide, pluriel, t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { garanti } from '../lib/garanti';
 import {
-  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, nomDeSource, refLabel, stepDetail,
-  stepPrecision, swimTestLabel, testSkillLabel, tonDuFait,
-  type ContexteDuJet, type DureeDEtat, type EntreeDuJournal, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
+  CHAR_LABELS, conditionLabel, DIFFICULTY_LABELS, findCargoById, formatMoney, fromBrass, libelleDuStatut, locationLabel, nomDeSource, refLabel,
+  SIZE_LABEL, stepDetail, stepPrecision, strandingPenalty, swimTestLabel, testSkillLabel, tonDuFait,
+  type ContexteDuJet, type DureeDEtat, type EntreeDuCoup, type EntreeDuJournal, type IncidentDuCoup, type ToucheDuCoup, type FaitApplique, type FaitDAcquisition, type FaitDeBlessures,
   type FaitDEtat, type RecapTone, type SujetDuCamp,
 } from '../noyau/index';
 
@@ -36,6 +36,7 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'fait': return texteDuFait(e.fait, e.nom, e.source);
     case 'jet': return texteDuJet(e);
     case 'opposition': return texteDeLOpposition(e);
+    case 'coup': return texteDuCoup(e);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -50,6 +51,9 @@ const drSigne = (dr: number, accorde?: number): string => `${dr >= 0 ? '+' : ''}
 
 /** Ce que nomme un sujet : sa Compétence ou sa Caractéristique, ou le libellé de sa donnée. */
 const nomDuSujet = (s: SujetDuCamp): PlayerText => ('libelle' in s ? s.libelle : testSkillLabel(s.teste));
+
+/** La Difficulté d'un sujet de Test ; rien pour un dé qui n'en est pas un. */
+const difficulteDuSujet = (s: SujetDuCamp): string => ('teste' in s ? DIFFICULTY_LABELS[s.difficulte] : '');
 
 /** Le libellé d'un Test résolu sans fenêtre : la Compétence ou la Caractéristique, sa précision, sa Difficulté. */
 function libelleDuSujet(s: SujetDuCamp): string {
@@ -83,6 +87,45 @@ const GABARIT_DU_CONTEXTE: { [Id in ContexteDuJet['id']]: GabaritDuContexte<Cont
     issue: t(e.reussi ? 'casc.autoRowHit' : 'casc.autoRowMiss'),
     nomme: true, dr: true,
   }),
+  mainEnsanglantee: (_c, e) => ({
+    label: t('cf.mainEnsanglanteeLabel', { test: libelleDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'cf.mainEnsanglanteeTenue' : 'casc.autoRowMiss'),
+    nomme: true, dr: true,
+  }),
+  ambitionAneantie: (_c, e) => ({
+    label: t('eff.ambitionLabel', { skill: nomDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'eff.ambitionTenue' : 'eff.ambitionTrauma'),
+    nomme: true, dr: true,
+  }),
+  beteExtenuee: (_c, e) => ({
+    label: t('tf.beteLabel', { skill: nomDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'tf.beteTientBon' : 'tf.beteExtenuee'),
+    nomme: false, dr: true,
+  }),
+  calfatage: (_c, e) => ({
+    label: t('fleuve.calfatageLabel', { skill: nomDuSujet(e.camp.sujet), diff: difficulteDuSujet(e.camp.sujet) }),
+    issue: t(e.reussi ? 'fleuve.voieDEauColmatee' : 'fleuve.calfatageRate'),
+    nomme: false, dr: true,
+  }),
+  renflouage: (c, e) => ({
+    label: t('fleuve.renflouageLabel', {
+      skill: nomDuSujet(e.camp.sujet),
+      diff: difficulteDuSujet(e.camp.sujet),
+      enc: c.encombrement ? t('fleuve.malusDEncombrement', { total: -strandingPenalty(c.encombrement.bateau, c.encombrement.cargaison), boat: c.encombrement.bateau, cargo: c.encombrement.cargaison }) : '',
+    }),
+    issue: t(e.reussi ? 'fleuve.renflouageReussi' : 'fleuve.renflouageRate'),
+    nomme: false, dr: true,
+  }),
+  detection: (_c, e) => {
+    const s = e.camp.sujet;
+    return {
+      label: 'teste' in s
+        ? t('fleuve.detectionLabel', { peril: s.precision ?? '', skill: testSkillLabel(s.teste), diff: difficulteDuSujet(s) })
+        : s.libelle,
+      issue: t(e.reussi ? 'fleuve.detectionReussie' : 'fleuve.detectionRatee'),
+      nomme: false, dr: true,
+    };
+  },
   repriseDeControle: (_c, e) => ({
     label: t('tf.repriseDeControle', { name: e.camp.nom ?? '' }),
     issue: t(e.reussi ? 'tf.controleTenu' : 'tf.controlePerdu'),
@@ -159,6 +202,65 @@ function texteDeLOpposition(e: Extract<EntreeDuJournal, { sorte: 'opposition' }>
   });
 }
 
+/** La ligne d'un coup : ce qu'il a fait, puis ses incidents. */
+function texteDuCoup(e: EntreeDuCoup): string {
+  const cible = 'cible' in e.issue ? e.issue.cible : null;
+  return [teteDuCoup(e), ...(e.incidents ?? []).map((i) => texteDeLIncident(i, e.issue.attaquant, cible))].join(' ');
+}
+
+const ISSUE_SANS_TOUCHE = { manque: 'touche.manque', rateEtAvantage: 'touche.rateEtAvantage', echangeNeutre: 'touche.echangeNeutre' } as const satisfies Record<string, MsgKey>;
+
+function teteDuCoup(e: EntreeDuCoup): string {
+  if ('chiffres' in e) return phraseDeTouche(e.issue, e.chiffres, e.sansPrise, !!e.incidents?.some((i) => i.id === 'martyr'));
+  const i = e.issue;
+  switch (i.id) {
+    case 'manque': case 'rateEtAvantage': case 'echangeNeutre': return t(ISSUE_SANS_TOUCHE[i.id], { attaquant: i.attaquant, cible: i.cible });
+    case 'horsDePortee': return t('touche.horsDePortee', { attaquant: i.attaquant });
+    // LDB 62 l.272
+    case 'repoussement': return t('cf.repoussement', { name: i.attaquant, foe: i.cible, meters: i.metres, bloque: i.bloque ? t('cf.repoussementBloque') : '' });
+  }
+}
+
+/** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
+function libelleDeMitigation(touche: ToucheDuCoup): string {
+  const s = touche.structure;
+  if (s) return t('touche.mitigationStructure', { be: s.be, mult: s.mult, taille: SIZE_LABEL[s.taille], tailleAttaquant: SIZE_LABEL[s.tailleAttaquant], total: s.be * s.mult });
+  const m = touche.mitigation;
+  const termes = m === 'sans' ? [] : [m.be === 'deduit' ? t('touche.mitigationBE') : null, m.pa === 'touches' ? t('touche.mitigationPA') : null].filter((x) => x !== null);
+  return termes.length ? termes.join('+') : t('touche.mitigationNulle');
+}
+
+/** La ligne de touche : Localisation, Dégâts et Blessures, marque Critique, Localisation relancée ; sans prise ni Dégâts
+ *  sur la cible, la ligne ne chiffre rien. LDB 14 l.159 ; LDB 43 l.107 ; LDB 18 l.53, l.55 ; AA 07 l.32 ; LDB 85 l.134 */
+function phraseDeTouche(touche: ToucheDuCoup, chiffres: Extract<EntreeDuCoup, { chiffres: unknown }>['chiffres'], sansPrise: Extract<EntreeDuCoup, { chiffres: unknown }>['sansPrise'], transferee: boolean): string {
+  if (sansPrise === 'ethere') return t('touche.ethere', { attaquant: touche.attaquant, cible: touche.cible });
+  if (sansPrise === 'bouclier-anti-fleches') return t('cf.bouclierAntiFlechesDesagrege', { name: touche.cible });
+  const tete = touche.sort ? t('touche.teteDuSort', { attaquant: touche.attaquant, sort: refLabel('spells', touche.sort), cible: touche.cible }) : t('touche.tete', { attaquant: touche.attaquant, cible: touche.cible });
+  if (touche.coque) return t('touche.sansEffetCoque', { tete, raison: t(touche.coque === 'petites-armes' ? 'touche.coquePetitesArmes' : 'touche.coqueTropPetit') });
+  const nomme = chiffres.lieu ? locationLabel(chiffres.lieu, touche.forme) : '';
+  const localisee = nomme ? t('touche.localisee', { tete, lieu: chiffres.relance ? t('touche.nouvelleLocalisation', { lieu: nomme }) : nomme }) : tete;
+  const damage = chiffres.degats * (touche.siege ?? 1);
+  const degats = touche.siege ? t('touche.degatsDoubles', { degats: chiffres.degats, total: damage }) : damage;
+  const phrase = sansPrise || transferee ? localisee : t('touche.chiffree', { tete: localisee, degats, absorbes: damage - chiffres.blessures, mitigation: libelleDeMitigation(touche), blessures: chiffres.blessures });
+  const marquee = chiffres.critique ? t('touche.critique', { phrase }) : phrase;
+  const ponctuee = /[!?…]$/.test(marquee) ? marquee : `${marquee}.`;
+  // LDB 14 l.159
+  return sansPrise === 'empoignade' ? `${ponctuee} ${t('cf.debutDEmpoignade', { name: touche.attaquant, foe: touche.cible })}` : ponctuee;
+}
+
+/** La phrase d'un incident du coup, sur les noms du coup. LDB 14 l.106, l.116 ; LDB 43 l.107 ; LDB 47 l.277 */
+function texteDeLIncident(i: IncidentDuCoup, attaquant: PlayerText, cible: PlayerText | null): string {
+  const visee = (): PlayerText => garanti(cible, i.id, 'cible du coup');
+  switch (i.id) {
+    case 'tirDansLeTas': return t('cf.touchePerdue', { name: visee(), rescued: i.reussiteDueAuBonus ? t('cf.reussiteDueAuBonus') : '' });
+    case 'tirDevieDansLaMelee': return t('cf.touchePerdueEnMelee', { name: visee() });
+    case 'riposte': return t('cf.riposte', { name: attaquant });
+    case 'reactionDeBouclier': return t('cf.reactionDeBouclierDegats', { name: attaquant, foe: visee() });
+    case 'reveil': return t('cf.reveilDuDormeur', { name: attaquant, foe: visee() });
+    case 'martyr': return t('cf.martyrEncaisse', { priest: i.pretre, name: visee(), taken: i.encaisses });
+  }
+}
+
 function texteDeDonnee(e: Extract<EntreeDuJournal, { sorte: 'donnee' }>): string {
   const { cible, detail } = e;
   if (detail?.nature === 'evenementRegional') return t('if.regionalLine', { roll: detail.jet, label: detail.libelle });
@@ -189,7 +291,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': return 'neutre';
   }
 }
 

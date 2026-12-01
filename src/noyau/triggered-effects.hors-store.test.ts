@@ -471,7 +471,7 @@ import type { AttackResult } from '../engine/combat';
 import { cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
-import { jetDe } from '../engine/journal.testkit';
+import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16)', () => {
   function combat() {
@@ -495,7 +495,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     seedBattleRng(1);
     const { H, E } = combat();
     addCrampes(H);
-    const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), log: `${H.label} rate.` };
+    const res: AttackResult = { hit: false, attackerRoll: 99, netSL: -2, critical: false, advantageTo: null, defenderDefeated: false, attackerDetail: missDetail(-2), issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, H, E, wpn(H), res);
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne')).toBe(true);
   });
@@ -504,7 +504,7 @@ describe('onOwnTestFailed — jets d’ATTAQUE (attaquant ET défenseur, MSRC 16
     seedBattleRng(1);
     const { H, E } = combat();
     addCrampes(H); // H se défend
-    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 99, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, log: `${E.label} touche.` };
+    const res: AttackResult = { hit: true, attackerRoll: 20, defenderRoll: 99, netSL: 3, critical: false, advantageTo: 'attaquant', defenderDefeated: false, defenderDetail: { ...missDetail(-2), mode: 'parade' }, woundsLost: 0, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, E, H, wpn(E), res);
     expect(hasCondition(banc.getState().battle!.combatants.find((c) => c.id === H.id)!, 'sonne')).toBe(true);
   });

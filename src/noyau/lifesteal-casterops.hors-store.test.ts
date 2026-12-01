@@ -11,6 +11,7 @@ import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { faitsDe } from '../engine/faits';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -32,7 +33,7 @@ describe('Vol de vie — lifeSteal + casterOps', () => {
     w.wounds.current = w.wounds.max - 6;
     w.conditions = [{ id: 'extenue', value: 1 }];
     banc.setState({ party: [w, cible] as Combatant[] });
-    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 7, woundsLost: 5, defenderDefeated: false };
+    const res: CastResult & Partial<MissileResult> = { ...ok(2), hit: true, location: 'corps', damage: 7, woundsLost: 5, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     const before = w.wounds.current;
     applyCast(banc.getState, banc.setState, w, [cible], findSpellById('vol-de-vie')!, res, true);
     const wAfter = banc.getState().party.find((h) => h.id === w.id)!;
@@ -46,7 +47,7 @@ describe('Caresse de Laniph — lifeSteal ⌊dégâts/2⌋', () => {
     const [w, cible] = groupeDeScenario(idsDeTest, 'sorcier', 'soldat');
     w.wounds.current = w.wounds.max - 4;
     banc.setState({ party: [w, cible] as Combatant[] });
-    const res: CastResult & Partial<MissileResult> = { ...ok(1), hit: true, location: 'corps', damage: 6, woundsLost: 5, defenderDefeated: false };
+    const res: CastResult & Partial<MissileResult> = { ...ok(1), hit: true, location: 'corps', damage: 6, woundsLost: 5, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     const before = w.wounds.current;
     applyCast(banc.getState, banc.setState, w, [cible], findSpellById('caresse-de-laniph')!, res, true);
     expect(banc.getState().party.find((h) => h.id === w.id)!.wounds.current).toBe(before + Math.floor(5 / 2)); // +2

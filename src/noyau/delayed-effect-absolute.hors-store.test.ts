@@ -6,7 +6,8 @@ import { flowFromEffects } from './monde/flow';
 import { createHero } from '../engine/character';
 import { scheduleAt, dayIndex, toDate, fromDate, MINUTES_PER_DAY, minutesUntilNext } from '../engine/clock';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
-import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { blessuresDeBase, combattantDeTest } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -104,5 +105,58 @@ describe('setObjective — échéance posée sur Objective.deadline (#668)', () 
     applyEffects(banc.getState, banc.setState, [eff]);
     const obj = banc.getState().objectives.find((o) => o.id === 'obj2');
     expect(obj?.deadline).toBeUndefined();
+  });
+});
+
+describe('effets de temps sous le catalogue de la partie', () => {
+  const source = { book: 'livre-du-banc', page: 1 } as const;
+
+  it('refuse une phase absente du catalogue sans avancer l’horloge', () => {
+    const catalogue = catalogueDeTest({
+      'calendarPhases.json': [
+        { id: 'soir', type: 'calendarPhases', label: 'Soir du banc', seuil: 1170, icon: 'temps/aube', source },
+      ],
+    });
+    const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
+    banc.setState({ battle: null, gameTime: 200 });
+
+    expect(() => applyEffects(get, banc.setState, [{ type: 'setTime', phase: 'aube' }]))
+      .toThrow(/phase d'ancre « aube ».*ids présents : soir/);
+    expect(banc.getState().gameTime).toBe(200);
+  });
+
+  it.each([
+    { joursDuPremierMois: 3, aube: 350, executeAt: 4 * MINUTES_PER_DAY + 555 },
+    { joursDuPremierMois: 5, aube: 430, executeAt: 6 * MINUTES_PER_DAY + 555 },
+  ])('lit un premier mois de $joursDuPremierMois jours et une aube à $aube minutes', ({ joursDuPremierMois, aube, executeAt }) => {
+    const catalogue = catalogueDeTest({
+      'calendarMonths.json': [
+        { id: 'gel', type: 'calendarMonths', label: 'Gel', days: joursDuPremierMois, source },
+        { id: 'pluie', type: 'calendarMonths', label: 'Pluie', days: 6, source },
+      ],
+      'calendarWeekdays.json': [
+        { id: 'foire', type: 'calendarWeekdays', label: 'Foire', source },
+      ],
+      'calendarPhases.json': [
+        { id: 'aube', type: 'calendarPhases', label: 'Aube du banc', seuil: aube, icon: 'temps/aube', source },
+      ],
+    });
+    const get: Banc['getState'] = () => ({ ...banc.getState(), catalogue });
+    const atDate = { month: 1, day: 2, hour: 9, minute: 15 };
+    banc.setState({
+      battle: null, gameTime: 200, objectives: [], scheduledEffects: [],
+      party: [combattantDeTest({ id: 'voyageur', kind: 'heros' })],
+    });
+
+    applyEffects(get, banc.setState, [
+      { type: 'setTime', phase: 'aube' },
+      { type: 'delayedEffect', atDate, flow: flowFromEffects([{ type: 'setFlag', flag: 'rituel' }]) },
+      { type: 'setObjective', id: 'rituel', desc: 'Accomplir le rituel', atDate },
+    ]);
+
+    const etat = banc.getState();
+    expect(etat.gameTime).toBe(aube);
+    expect(etat.scheduledEffects.map((e) => e.executeAt)).toEqual([executeAt]);
+    expect(etat.objectives).toMatchObject([{ id: 'rituel', deadline: executeAt }]);
   });
 });

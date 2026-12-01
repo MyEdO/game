@@ -27,6 +27,7 @@ import { toBrass } from '../../engine/money';
 import { tableTotale } from '../../lib/tableTotale';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const paDuCombattant = (c: Combatant) => tableTotale(LOCALISATIONS_DE_COUP, (loc) => armourPhysiqueAt(c, loc));
 
@@ -755,7 +756,7 @@ describe('PNJ anonyme : nom, âge, taille, yeux et cheveux tirés à la graine d
   it('une troupe (#3704) donne des noms et des visages différents sans rien régler', () => {
     const scene = emptyScene('troupe', 8, 8);
     const garde = humain('garde', { pos: { x: 3, y: 3 } });
-    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET });
+    const { scene: posee, ids } = poserUneTroupe({ ...scene, entities: [garde] }, garde, 5, { autres: HORS_PROJET, catalogue: catalogueDeTest({}) });
     const copies = posee.entities.filter((e) => ids.includes(e.id));
     expect(new Set([garde, ...copies].map((e) => nomDEntite(e, sansPreset))).size).toBe(6);
     expect(new Set([garde, ...copies].map((e) => JSON.stringify(ficheDEntite(e, sansPreset).details))).size).toBeGreaterThan(1);

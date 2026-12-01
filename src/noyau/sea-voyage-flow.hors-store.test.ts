@@ -1,10 +1,13 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { windForces } from '../engine/seaWeather';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
-  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade,
+  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer,
   resolvePortArrival, damageVesselHull, healVesselHull,
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
@@ -40,7 +43,7 @@ import { applyVesselCrewLoss, navigationDuNavire, shipboardSouls } from './shipC
 import { estCompetenceDePropulsion } from '../engine/propulsion';
 import { applierDe, runCascadeImmediate, startCascade, stepInteraction, tableSpec, toutResoudre } from './cascade';
 import { feedFromMeal, noterLeRepas, rationCount } from '../engine/provisions';
-import { dayIndex, duskMinute, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
+import { dayIndex, duskMinute, joursParSemaine, minutesUntilNext, MINUTES_PER_DAY } from '../engine/clock';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import {
@@ -83,11 +86,11 @@ import { applierQuiOuvre, avecLesTables, cleDeFixture } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import type { GenreDeCascade } from './tablesPosees';
-import { desEnSuite } from '../engine/dice.testkit';
+import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe, texteOuNomDe, jetDe } from '../engine/journal.testkit';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
@@ -145,6 +148,102 @@ function freshState() {
     journal: [],
   } as never);
 }
+
+function cataloguesDuJour() {
+  const origine = get().catalogue;
+  const meteo = origine['sea-weather.json'];
+  const source = { book: 'livre-meteo-de-test', page: 1 };
+  const ordreA = ['calme-plat', 'legere-brise', 'brise-fraiche', 'vent-modere', 'vent-violent', 'violente-tempete'];
+  const ordreB = ['legere-brise', 'calme-plat', 'brise-fraiche', 'vent-violent', 'vent-modere', 'violente-tempete'];
+  const composer = (version: 'A' | 'B') => {
+    const a = version === 'A';
+    const ordre = a ? ordreA : ordreB;
+    const mod = a ? 0 : 1;
+    const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
+    const cat = catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-weather.json': {
+        ...meteo, source,
+        table: { die: { n: 1, sides: 10 }, entries: [
+          { min: 1, max: 6, precipitations: { id: 'aucune' }, temperature: { id: 'mediane' }, visibilite: { id: a ? 'degage' : 'brume' }, vent: { id: 'legere-brise' }, source },
+          { min: 7, max: 14, precipitations: { id: 'legeres' }, temperature: { id: a ? 'froide' : 'chaude' }, visibilite: { id: a ? 'brume' : 'degage' }, vent: { id: 'brise-fraiche' }, source },
+        ] },
+        seasonMod: { source, saisons: { ete: mod, automne: mod, hiver: mod, printemps: mod } },
+        roseDesVents: { die: { n: 1, sides: 10 }, entries: [
+          { min: 1, max: 6, direction: a ? 'dominant' : 'est', source },
+          { min: 7, max: 10, direction: a ? 'nord' : 'sud', source },
+        ] },
+        windTickThreshold: a ? 1 : 2,
+        windTicksPerDay: a ? 1 : 2,
+        precipitations: [axe('aucune', 'Aucune'), axe('legeres', 'Légères')],
+        temperatures: [axe('mediane', 'Médiane'), a ? axe('froide', 'Froide') : axe('chaude', 'Chaude')],
+        visibilites: [axe('degage', 'Dégagé'), axe('brume', 'Brume')],
+        vents: ordre.map((id) => {
+          const vent = meteo.vents.find((v) => v.id === id)!;
+          return { ...vent, ...axe(id, vent.label) };
+        }),
+      },
+    });
+    return { version, cat, ordre };
+  };
+  const a = composer('A');
+  return [a, composer('B'), a];
+}
+
+it('le départ, son annonce et les crans du lendemain lisent le catalogue du voyage', () => {
+  const origine = get().catalogue;
+  for (const { version, cat, ordre } of cataloguesDuJour()) {
+    banc.abandonner();
+    freshState();
+    set({
+      pendingSeaActivities: null, vessel: { ...get().vessel!, daysToEvent: 5 },
+      party: get().party.map((h, i) => i === 0 ? { ...h, skills: [...h.skills, { id: 'voile', spec: 'cogue', characteristic: 'agilite' as const, advances: 10 }] } : h),
+    });
+    const getDuVoyage = () => ({ ...get(), catalogue: cat });
+    const a = version === 'A';
+    const weather = a
+      ? { precipitations: 'aucune', temperature: 'froide', visibilite: 'degage', vent: 'legere-brise' }
+      : { precipitations: 'legeres', temperature: 'chaude', visibilite: 'brume', vent: 'brise-fraiche' };
+    const windFrom = a ? 'nord' : 'sud';
+    expect(get().catalogue).toBe(origine);
+    expect(windForces(cat)).toEqual(ordre);
+    const des = vi.spyOn(battleRng(), 'int');
+    try {
+      des.mockImplementation(desEnSuite([6, 8, 2, 6, 7]).int);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      expect(des).toHaveBeenCalledTimes(5);
+      expect(plan.sea).toMatchObject({ weather, windFrom, heading: 'est' });
+      set({ travelPlan: plan });
+      des.mockClear().mockImplementation(aucunDe.int);
+      runSeaDay(getDuVoyage, set);
+      const annonce = t('sv.weatherOfDay', {
+        weather: a ? 'Aucune A · Froide A · Dégagé A · Légère brise A' : 'Légères B · Chaude B · Brume B · Brise fraîche B',
+        from: windFrom, heading: 'est',
+      });
+      expect(get().travelPlan!.sea!.lines.map((l) => texteDe(l))).toEqual([annonce]);
+      const cascade = get().pendingCascade!;
+      const choix = cascade.participants[cascade.cursor];
+      expect(choix).toMatchObject({ id: 'merProgressionChoix', kind: 'merProgressionChoix' });
+      expect(choix.options?.map((option) => option.key)).toEqual(['crew', 'nav']);
+      expect(des).toHaveBeenCalledTimes(0);
+
+      banc.abandonner();
+      set({ pendingCascade: null, travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: joursParSemaine() - 1, milesToday: 0 } } });
+      const faces = a ? [5, 2, 8, 8, 1, 2, 6] : [5, 2, 8, 8, 1, 2, 6, 7];
+      des.mockClear().mockImplementation(desEnSuite(faces).int);
+      continueSeaDayAfterExhaustion(getDuVoyage, set);
+      expect(des).toHaveBeenCalledTimes(faces.length);
+      expect(get().pendingSeaActivities?.day).toMatchObject({ kmFrom: 0, kmTo: 0, sea: { meteo: weather, windFrom, heading: 'est' } });
+      expect(get().travelPlan!.sea).toMatchObject({
+        daysAtSea: joursParSemaine(), windFrom: a ? 'ouest' : 'sud',
+        weather: { precipitations: 'aucune', temperature: 'mediane', visibilite: a ? 'brume' : 'degage', vent: a ? 'brise-fraiche' : 'calme-plat' },
+      });
+    } finally {
+      des.mockRestore();
+    }
+  }
+});
 
 /** Fait avancer LA cascade active d'UNE étape — pilote PARTAGÉ `cascade.testkit › avanceEtapeCascade`. */
 function stepCascade(): void {
@@ -1041,6 +1140,77 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     return { milesToday: sea.milesToday, effM: sea.effMToday, signal: sortie?.insert?.find((st) => st.kind === 'equipage-phare') };
   }
 
+  it('la Progression, les voiles affalées et leur Critique lisent le catalogue du voyage', () => {
+    freshLighthouseState(1000);
+    setRule('mer-voguer-de-nuit', false);
+    const origine = get().catalogue;
+    const meteo = origine['sea-weather.json'];
+    const source = { book: 'livre-vent-de-test', page: 1 };
+    const catalogueDuVent = (a: boolean) => catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-weather.json': {
+        ...meteo, source,
+        vents: meteo.vents.map((vent) => vent.id === 'legere-brise'
+          ? { ...vent, source, effet: { ...vent.effet, arriere: { ...vent.effet.arriere, pctSail: a ? 0 : 40 } } }
+          : vent),
+        affaler: { difficulty: a ? 'intermediaire' : 'difficile', driftPctOfSpeed: a ? 25 : 50, failCritLocation: 'greement' },
+      },
+    });
+    const catA = catalogueDuVent(true);
+    const catB = catalogueDuVent(false);
+    const meteoB = catB['sea-weather.json'];
+    const catBEchec = catalogueDeTest({
+      ...catB,
+      'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: 'coque' } },
+    });
+    const equipage = structuredClone(get().party);
+    const navire = structuredClone(get().vessel!);
+    const cibles: number[] = [];
+    for (const cat of [catA, catB, catA]) {
+      const a = cat === catA;
+      set({ vessel: structuredClone(navire), party: structuredClone(equipage) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', get().worldMap!.routes[0], { cadence: 'jourParJour' })!;
+      const sea = { ...plan.sea!, windFrom: 'ouest' as const, weather: { ...plan.sea!.weather, vent: 'legere-brise', precipitations: 'aucune' } };
+      set({ travelPlan: { ...plan, sea } });
+      const contexte = { steps: [], index: 0 };
+      applierDe('equipage-progression')!(getDuVoyage, set, {
+        id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
+        result: { roll: 50, target: 50, sl: 0, success: false },
+      }, undefined, contexte);
+      expect(get().travelPlan!.sea).toMatchObject({ effMToday: a ? 5 : 7, milesToday: a ? 45 : 63 });
+
+      set({ travelPlan: { ...plan, sea: { ...sea, weather: { ...sea.weather, vent: 'violente-tempete' } } } });
+      const suite = applierDe('merProgressionChoix')!(getDuVoyage, set, {
+        id: 'merProgressionApresLesEvenements', kind: 'merProgressionChoix', label: fixtureText('Progression'),
+        meta: { construireLaProgression: true },
+      }, undefined, contexte);
+      const affaler = suite?.insert?.find((st) => st.kind === 'equipage-affaler');
+      if (!affaler) throw new Error('la progression n’a pas proposé le Test pour affaler les voiles');
+      const difficulte = a ? 'intermediaire' : 'difficile';
+      expect(membresHorsDifficulte(affaler, difficulte)).toEqual([]);
+      const timonier = affaler.participants!.find((p) => p.id === equipage[1].id)!;
+      expect(timonier.roleId).toBe('timonier');
+      cibles.push(timonier.target!);
+      expect(get().travelPlan!.sea).toMatchObject({ sailsDown: true, milesToday: a ? 23 : 45 });
+
+      const de = vi.spyOn(battleRng(), 'int').mockReturnValue(1);
+      try {
+        const getALEchec = () => ({ ...get(), catalogue: a ? cat : catBEchec });
+        applierDe('equipage-affaler')!(getALEchec, set, {
+          ...affaler, result: { roll: 80, target: 50, sl: -3, success: false },
+        }, undefined, contexte);
+        expect(get().vessel!.criticals).toEqual([expect.stringMatching(a ? /\/greement\/cordages-rompus$/ : /\/coque\/coque-abimee$/)]);
+      } finally {
+        de.mockRestore();
+      }
+    }
+    expect(cibles[1] - cibles[0]).toBe(DIFFICULTY_MODIFIERS.difficile - DIFFICULTY_MODIFIERS.intermediaire);
+    expect(cibles[2]).toBe(cibles[0]);
+  });
+
   afterEach(() => resetRule('mer-voguer-de-nuit'));
 
   // MDG 15 l.57-78 ; MDG 13 l.339-346, l.351 — #4419 : M 5 sans voguer de nuit à −3 DR = 31,5 milles, arrondis à 32.
@@ -1367,6 +1537,46 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     expect(coque?.crewIds).toEqual(expect.arrayContaining(get().party.map((h) => h.id)));
     expect(brouillard.dr).toBe(degage.dr - 2);
     expect(brouillard.mods).toEqual([{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]);
+  });
+
+  it('le repérage lit la coque hostile et la désignée dans le catalogue du voyage', () => {
+    const ship = { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, oars: { m: 2, crew: 1 }, traits: [] };
+    const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), ship };
+    const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), ship };
+    const designee = vehiculeDuLivreDeTest('cogue');
+    const catA = catalogueDeTest({
+      'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
+      'vehicles.json': [hostile, repli, { ...designee, ship }],
+      'sea-weather.json': get().catalogue['sea-weather.json'],
+    });
+    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
+    const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
+      id: 'enc-abordage', enemies: [
+        { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
+        { vehicule: { id: designee.id }, side: 'allie', navireDeCampagne: true, pos: { x: 2, y: 5 } },
+        { vehicule: { id: hostile.id }, pos: { x: 13, y: 5 } },
+      ],
+    }]);
+    for (const catalogue of [catA, catB, catA]) {
+      freshAmbush(abordageMap, scene);
+      set({ vessel: {
+        ...get().vessel!,
+        meteosImposees: [{ label: 'Brouillard du banc', jusqua: get().gameTime + MINUTES_PER_DAY, meteo: { visibilite: { id: 'brouillard' } } }],
+      } });
+      const plan = buildSeaPlan(get, 'r1', 'A', 'B', abordageMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, kmDone: 280 } });
+      const getDuVoyage = () => ({ ...get(), catalogue });
+      const progression: CascadeStep = {
+        id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('Progression'),
+        result: { roll: 30, target: 40, sl: 1, success: true },
+      };
+      const sortie = applierDe('equipage-progression')!(getDuVoyage, set, progression, undefined, { steps: [], index: 0 });
+      const vigie = sortie?.insert?.find((st) => st.kind === 'equipage-embuscade');
+      expect(vigie).toBeDefined();
+      expect(vigie!.meta?.aggregateDRMods ?? []).toEqual(catalogue === catA
+        ? [{ label: 'Brouillard', value: -2, famille: 'circonstance', ref: RULE_REF['meteo-maritime'] }]
+        : []);
+    }
   });
 
   it('sans coque hostile authorée, l’ancrage de route ne devient pas une distance de repérage', () => {
@@ -1793,6 +2003,39 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(stacks(porteur(), 'empoisonne')).toBe(0);
   });
 
+  it.each([
+    ['détaillé', 'mediane', 964, 946],
+    ['détaillé', 'caniculaire', 928, 928],
+    ['rapide', 'mediane', 748, 622],
+  ] as const)('le voyage %s prélève l’eau sous la température %s de son catalogue', (mode, temperature, litresA, litresB) => {
+    const origine = get().catalogue;
+    const regime = (litres: number) => catalogueDeTest({ ...origine, regles: { ...origine.regles, 'mer-eau-litres-mediane': litres } });
+    const a = regime(2);
+    const b = regime(3);
+    const rapide = mode === 'rapide';
+    for (const cat of [a, b, a]) {
+      banc.abandonner();
+      freshState();
+      set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 }, net: mjAuSiege1(get().net) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      expect(shipboardSouls(get()).total).toBe(18);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      if (rapide) {
+        set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 7, weeks: 1 } } } });
+        applierDe('equipage-voyage-rapide')!(getDuVoyage, set, {
+          id: 'equipage-voyage-rapide', kind: 'equipage-voyage-rapide', label: fixtureText('Rude épreuve'),
+          result: { roll: 30, target: 50, sl: 2, success: true },
+        }, undefined, { steps: [], index: 0 });
+      } else {
+        set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, temperature, vent: 'legere-brise' } } } });
+        continueSeaDayAfterCascade(getDuVoyage, set);
+        expect(get().pendingCascade?.participants.map((st) => st.id)).toContain('mer-mal-de-mer-premier');
+      }
+      expect(get().vessel!.waterLitres).toBe(cat === a ? litresA : litresB);
+    }
+  });
+
   it('#245 — l’eau se consomme sur TOUTE la population (3 héros + 15 PNJ de la cogue) sur 7 jours', () => {
     set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 } }); // party = 3 héros, cogue = 15 PNJ nominaux → 18 âmes
     get().partirEnVoyage('r1', 'mer', { fast: true });
@@ -1883,10 +2126,8 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   });
 
   describe('#4058 — le frais pourrit (règle `mer-vivres-frais-peremption-jours`, MDG 14 l.238)', () => {
-    afterEach(() => resetRule('mer-vivres-frais-peremption-jours'));
-
     it('le voyage rapide ne mange pas un lot qui pourrit en route : l’équipage passe aux biscuits', () => {
-      setRule('mer-vivres-frais-peremption-jours', 3);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       // Frais embarqué la veille : pourri au 3e jour de la traversée (jour 2 depuis le départ).
       set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: [
         ...lotsDeCale({ [FRAIS]: 100 }, get().gameTime - 24 * 60), ...cale({ [BISCUITS]: 100 }),
@@ -1900,7 +2141,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('en mer, le frais pourri sort de la cale au passage de l’horloge, journal à l’appui', () => {
-      setRule('mer-vivres-frais-peremption-jours', 3);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 3 }));
       set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000, provisions: cale({ [FRAIS]: 200, [PRESERVEE]: 10, [BISCUITS]: 10 }) } });
       get().partirEnVoyage('r1', 'mer', { fast: true });
       driveFast();
@@ -1911,7 +2152,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('à quai, la durée suit la règle : posée à 1 jour, le frais de la veille est jeté, la préservée et les biscuits restent', () => {
-      setRule('mer-vivres-frais-peremption-jours', 1);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 1 }));
       set({ vessel: { ...get().vessel!, provisions: cale({ [FRAIS]: 12, [PRESERVEE]: 5, [BISCUITS]: 7 }) }, journal: [] });
       get().avancerLeTemps(24 * 60);
       expect(quantitesDeCale(get().vessel!.provisions)).toEqual({ [PRESERVEE]: 5, [BISCUITS]: 7 });
@@ -1984,7 +2225,6 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
   });
 
   describe('#4453 — à bord en mer, un Personnage mange à la cale (arbitrage 2026-11-22 ; MDG 14 l.238 ; LDB 18 l.342)', () => {
-    afterEach(() => resetRule('mer-vivres-frais-peremption-jours'));
     const rations = (n: number) => Array.from({ length: n }, () => itemFromTrappingById('ration', idsDeTest)!);
     const sacs = () => get().party.map(rationCount);
     const regimes = () => get().party.map((h) => h.regimeDeBord?.joursSansVivreFrais);
@@ -2041,7 +2281,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     });
 
     it('un vivre frais de la cale remet à zéro le compte des jours sans vivre frais', () => {
-      setRule('mer-vivres-frais-peremption-jours', 30);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 30 }));
       set({
         party: get().party.map((h) => ({ ...h, items: rations(5), regimeDeBord: { joursSansVivreFrais: 12, joursDeSoupe: 3 } })),
         vessel: { ...get().vessel!, ...benign, provisions: cale({ [FRAIS]: 500 }) },
@@ -2095,7 +2335,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     // 54 frais : l'équipage (15) en mange les jours 0 à 2, les héros (3) les jours 1 à 3, le soir pour l'un, après minuit
     // pour les autres ; ensuite les biscuits. Sur N jours, chacun compte N − 3 jours sans frais, quelle que soit la cadence.
     it.each(['rapide', 'jourParJour'] as const)('la cadence (%s) ne change ni le vivre mangé ni le compte des jours sans frais', (cadence) => {
-      setRule('mer-vivres-frais-peremption-jours', 30);
+      banc.recomposer(catalogueDuBanc({ 'mer-vivres-frais-peremption-jours': 30 }));
       const debut = get().gameTime;
       set({
         party: get().party.map((h) => ({ ...h, items: rations(5), regimeDeBord: { joursSansVivreFrais: 0, joursDeSoupe: 0 } })),
@@ -2993,34 +3233,41 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
     expect(get().party.flatMap((h) => h.diseases ?? [])).toHaveLength(0);
   });
 
-  it('1er jour de traversée (`daysAtSea === 0`) → UNE bande `mer-mal-de-mer`, une RANGÉE par PJ non-elfe', () => {
-    const [heros, ...autres] = get().party;
-    set({
-      net: mjAuSiege1(get().net),
-      party: [{
-        ...heros,
-        characteristics: { ...heros.characteristics, endurance: 40 },
-        skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
-        activeEffects: [{
-          label: 'Effet contre le mal de mer', bonus: 0, duration: { scale: 'permanent' },
-          diseaseTestMod: { diseases: ['mal-de-mer'], amount: 7 },
-        }],
-      }, ...autres],
-    });
-    const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
-    set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });
-    continueSeaDayAfterCascade(get, set);
-    expect(get().pendingCascade).toBeTruthy();
-    expect(get().pendingCascade!.purpose).toBe('seaScorbut'); // MÊME cascade « Entretien — Maladies » (#460)
-    // UNE SITUATION = UNE FENÊTRE : un seul Test (MDG 14 l.217), donc UNE étape — les PJ appelés y
-    // tiennent chacun leur rangée, jamais N modales pour le même jet.
-    const bandes = get().pendingCascade!.participants.filter((s) => s.kind === 'mer-mal-de-mer');
-    expect(bandes).toHaveLength(1);
-    expect(bandes[0].participants!.map((r) => r.id)).toEqual(get().party.map((h) => h.id));
-    expect(bandes[0].participants![0]).toMatchObject({
-      base: 48, target: 45, difficulty: 'complexe', menace: 'maladie',
-      mods: expect.arrayContaining([expect.objectContaining({ label: 'Effet contre le mal de mer', value: 7 })]),
-    });
+  it('le premier jour appelle chaque PJ non-elfe et ajoute la bande de tempête selon l’ordre du vent', () => {
+    for (const { cat, version } of cataloguesDuJour()) {
+      banc.abandonner();
+      freshState();
+      set({ pendingSeaActivities: null });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      const [heros, ...autres] = get().party;
+      set({
+        net: mjAuSiege1(get().net),
+        party: [{
+          ...heros,
+          characteristics: { ...heros.characteristics, endurance: 40 },
+          skills: [{ id: 'resistance', advances: 8, characteristic: 'endurance' }],
+          activeEffects: [{
+            label: 'Effet contre le mal de mer', bonus: 0, duration: { scale: 'permanent' },
+            diseaseTestMod: { diseases: ['mal-de-mer'], amount: 7 },
+          }],
+        }, ...autres],
+      });
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'vent-modere' } } } });
+      continueSeaDayAfterCascade(getDuVoyage, set);
+      expect(get().pendingCascade).toBeTruthy();
+      expect(get().pendingCascade!.purpose).toBe('seaScorbut');
+      const bandes = get().pendingCascade!.participants.filter((s) => s.kind === 'mer-mal-de-mer');
+      expect(bandes.map((b) => b.id)).toEqual(version === 'A' ? ['mer-mal-de-mer-premier'] : ['mer-mal-de-mer-premier', 'mer-mal-de-mer-tempete']);
+      if (version === 'B') {
+        expect(bandes[1].participants?.map((r) => [r.id, r.difficulty])).toEqual(get().party.map((h) => [h.id, 'intermediaire']));
+      }
+      expect(bandes[0].participants!.map((r) => r.id)).toEqual(get().party.map((h) => h.id));
+      expect(bandes[0].participants![0]).toMatchObject({
+        base: 48, target: 45, difficulty: 'complexe', menace: 'maladie',
+        mods: expect.arrayContaining([expect.objectContaining({ label: 'Effet contre le mal de mer', value: 7 })]),
+      });
+    }
   });
 
   it('mauvais temps (Vent violent ou plus, l.218) → une bande `mer-mal-de-mer`, même hors 1er jour', () => {
@@ -3671,6 +3918,64 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 1, milesToday: 50, weather: { ...plan.sea!.weather, temperature: 'glaciale' } } } });
   }
 
+  it('à l’échéance, le catalogue de mer fixe les vagues, la ligne de Résistance et son enjeu', () => {
+    const origine = get().catalogue;
+    const source = { book: 'livre-exposition-de-test', page: 1 };
+    const meteo = origine['sea-weather.json'];
+    const nav = origine['sea-navigation.json'];
+    const sousExposition = (second: boolean) => catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-navigation.json': { ...nav, workPeriodHours: { ...nav.workPeriodHours, voile: second ? 4 : 8, source } },
+      'sea-weather.json': { ...meteo, source, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
+        ? { ...temp, label: second ? 'Chaleur témoin' : 'Chaude', testEveryHours: 2, difficulty: 'intermediaire' as const, source } : temp) },
+      'skills.json': origine['skills.json'].map((skill) => second && skill.id === 'resistance'
+        ? { ...skill, label: 'Résistance témoin', tool: { capability: 'lockpicks' as const, withoutMod: -11 }, source } : skill),
+    });
+    const a = sousExposition(false);
+    const b = sousExposition(true);
+    const sansEnjeu = catalogueDeTest({
+      ...b, 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
+    });
+    const porteur = combattantDeTest({
+      id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },
+    });
+    const ouvrir = (cat: typeof a) => {
+      banc.abandonner();
+      freshState();
+      set({ party: [structuredClone(porteur)], net: mjAuSiege1(get().net) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: {
+        ...plan.sea!, tempsEnMer: { fin: get().gameTime },
+        weather: { ...plan.sea!.weather, temperature: 'chaude', precipitations: 'aucune' },
+      } } });
+      continuerLeTempsEnMer(getDuVoyage, set);
+      return get().pendingCascade;
+    };
+    for (const cat of [a, b, a]) {
+      const second = cat === b;
+      const cascade = ouvrir(cat)!;
+      expect(cascade.purpose).toBe('seaExposure');
+      expect(cascade.participants).toHaveLength(1);
+      const bande = cascade.participants[0];
+      expect(bande).toMatchObject({
+        kind: 'merExposition', meta: { kind: 'chaleur', waves: second ? 2 : 4 },
+        stake: { key: { dataset: 'voyage', kind: 'voyage-exposition' } },
+      });
+      expect(bande.label).toContain(second ? 'Chaleur témoin' : 'Chaude');
+      expect(bande.participants).toHaveLength(1);
+      const rangee = bande.participants![0];
+      expect(rangee).toMatchObject({
+        id: porteur.id, label: second ? 'Résistance témoin' : 'Résistance', difficulty: 'intermediaire',
+        base: 40, target: second ? 29 : 40,
+      });
+      expect(rangee.mods ?? []).toEqual(second ? [{ label: 'Sans outil', value: -11, famille: 'jet', ref: { category: 'skills', id: 'resistance' } }] : []);
+    }
+    expect(() => ouvrir(sansEnjeu)).toThrow("stakeRef('voyage/voyage-exposition')");
+  });
+
   it('AVEC siège MJ : UNE cascade `seaExposure`, une BANDE par VAGUE (héros en rangées), chaque ligne DIT sa Difficulté', () => {
     set({ net: mjAuSiege1(get().net) });
     glacialDay();
@@ -3766,7 +4071,7 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
   it('la règle ÉDITABLE `exposition-dissipation-heures` gouverne AUSSI le répit de MER (48 h ⇒ échéance à 48 h)', () => {
     // Le chemin de mer portait 24 h EN DUR : régler la règle sur 48 h laissait la mer court-circuiter le
     // réglage du joueur. Une seule règle pour les deux répits (camp `restFlow` ET jour de mer).
-    setRule('exposition-dissipation-heures', 48);
+    banc.recomposer(catalogueDuBanc({ 'exposition-dissipation-heures': 48 }));
     seedBattleRng(3);
     const t0 = get().gameTime;
     seaDay('glaciale');
@@ -3776,7 +4081,6 @@ describe('Exposition en mer — les pénalités subies s’échoient à 24 h, ja
     expect(echeances.length).toBeGreaterThan(0);
     for (const u of echeances) expect(u).toBeGreaterThanOrEqual(t0 + 48 * 60);
   });
-  afterEach(() => resetRule('exposition-dissipation-heures'));
 });
 
 /**
@@ -4805,7 +5109,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
       runSeaDay(get, set);
     };
     const porteurs = () => get().party.filter((h) => (h.diseases ?? []).some((d) => d.id === MALADIE));
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
 
     it('[inflictDisease, exposureNight] : la maladie et le Test passent avant le jour, qui se dénoue une fois', () => {
       set({ worldMap: perilMap([{ type: 'inflictDisease', disease: MALADIE }, { type: 'exposureNight', kind: 'froid', count: 1, target: 'groupe' }]) } as never);
@@ -4894,7 +5198,7 @@ describe('Une journée de mer en vol ne se relance pas, la bande d’équipage r
 
   describe('péril d’auteur à maladie en jour par jour, le jour tenu au slot : la carte de maladie se montre (#4075)', () => {
     const MALADIE = 'blessure-purulente';
-    const titreDeMaladie = t('eff.titreDeMaladie', { disease: MALADIE });
+    const titreDeMaladie = t('eff.titreDeMaladie', { disease: 'Blessure Purulente' });
     const scene = (id: string) => { const s = emptyScene('scene-test', 2, 2); s.id = id; s.label = id; return s; };
     /** Le jour de mer au slot, son péril d'auteur en tête. */
     const jourAuSlot = (effects: NonNullable<WorldMap['routes'][number]['perils']>[number]['effects']) => {

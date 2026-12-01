@@ -146,58 +146,43 @@ describe('Bonus d’Endurance compté par catégorie de Taille (AA 10 l.98)', ()
     expect(structureEnduranceMult(epee, creature, 'minuscule')).toBe(1);
   });
 
-  it('Le journal du coup DIT le terme — canal existant de la ligne de Dégâts', () => {
+  it('La touche porte le terme du BE multiplié, que le journal dit', () => {
     const mur = struct('mur-de-chateau');
     const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 });
     const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
-    expect(resolveMeleePassive(humain, mur, epee, atk, { rng: makeRNG(1595) }).log)
-      .toContain('BE 6 × 3 (Taille Énorme contre Moyenne) = 18');
-    // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le terme
-    // DISPARAÎT du journal — le BE se compte une fois.
+    expect(resolveMeleePassive(humain, mur, epee, atk, { rng: makeRNG(1595) }).issue)
+      .toMatchObject({ structure: { be: 6, mult: 3, taille: 'enorme', tailleAttaquant: 'moyenne' } });
+    // Arme de siège de mêlée (sans Bélier, qui hors-porte redeviendrait improvisée) : le BE se compte une fois.
     // `damage` non nul : un profil à +0 est IMPROVISÉ (LDB 62 l.135) et perdrait justement l'Atout Siège.
     const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
-    expect(resolveMeleePassive(humain, mur, marteauDeSiege, atk, { rng: makeRNG(1595) }).log).toContain('(BE+PA)');
+    expect(resolveMeleePassive(humain, mur, marteauDeSiege, atk, { rng: makeRNG(1595) }).issue).not.toHaveProperty('structure');
   });
 });
 
-describe('La ligne chiffrée du coup se recompose en Blessures (ADE II 08 l.292 ; AA 10 l.98)', () => {
+describe('La touche chiffrée porte ses termes (ADE II 08 l.292 ; AA 10 l.98)', () => {
   const humain = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Humain', seed: 1 });
   const atk = { roll: 5, target: 100, success: true, sl: 5, isDouble: false };
   const marteauDeSiege = mkWeapon({ label: 'Marteau de siège', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [{ id: 'siege' }] });
-  const chiffree = /: (?:(\d+), doublés \(Atout Siège\), soit )?(\d+) dégâts − (-?\d+) \((.+)\) = (\d+) Blessures/;
-  const termes = (cible: Combatant, arme: Weapon) => {
-    const res = resolveMeleePassive(humain, cible, arme, atk, { rng: makeRNG(1595) });
-    const m = chiffree.exec(res.log)!;
-    expect(m, res.log).not.toBeNull();
-    return { res, base: m[1] === undefined ? undefined : Number(m[1]), degats: Number(m[2]), absorbes: Number(m[3]), mitigation: m[4], blessures: Number(m[5]) };
-  };
+  const coup = (cible: Combatant, arme: Weapon) => resolveMeleePassive(humain, cible, arme, atk, { rng: makeRNG(1595) });
 
-  it('Atout Siège sur une Structure : la ligne dit le doublement et n’encaisse rien de négatif', () => {
-    const l = termes(struct('porte-de-ville'), marteauDeSiege);
-    expect(l.base).toBe(l.res.damage);
-    expect(l.degats).toBe(2 * l.base!);
-    expect(l.absorbes).toBe(bonus(struct('porte-de-ville').characteristics.endurance));
-    expect(l.degats - l.absorbes).toBe(l.blessures);
-    expect(l.blessures).toBe(l.res.woundsLost);
+  it('Atout Siège sur une Structure : les Dégâts doublés, rien de négatif encaissé', () => {
+    const porte = struct('porte-de-ville');
+    const res = coup(porte, marteauDeSiege);
+    expect(res.issue).toMatchObject({ id: 'touche', siege: 2 });
+    expect(res.woundsLost).toBe(2 * res.damage! - bonus(porte.characteristics.endurance));
   });
 
-  it('Sans Siège sur une Structure : Dégâts du coup, BE multiplié dit, sans doublement', () => {
-    const l = termes(struct('mur-de-chateau'), epee);
-    expect(l.base).toBeUndefined();
-    expect(l.degats).toBe(l.res.damage);
-    expect(l.mitigation).toBe('BE 6 × 3 (Taille Énorme contre Moyenne) = 18, +PA');
-    expect(l.degats - l.absorbes).toBe(l.blessures);
-    expect(l.blessures).toBe(l.res.woundsLost);
+  it('Sans Siège sur une Structure : le BE multiplié, sans doublement', () => {
+    const res = coup(struct('mur-de-chateau'), epee);
+    expect(res.issue).toMatchObject({ id: 'touche', structure: { be: 6, mult: 3 } });
+    expect(res.issue).not.toHaveProperty('siege');
   });
 
-  it('Sur un personnage : Dégâts du coup − BE+PA = Blessures', () => {
+  it('Sur un personnage : BE et PA déduits', () => {
     const cible = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Cible', seed: 2 });
-    const l = termes(cible, epee);
-    expect(l.base).toBeUndefined();
-    expect(l.degats).toBe(l.res.damage);
-    expect(l.mitigation).toBe('BE+PA');
-    expect(l.degats - l.absorbes).toBe(l.blessures);
-    expect(l.blessures).toBe(l.res.woundsLost);
+    const res = coup(cible, epee);
+    expect(res.issue).toMatchObject({ id: 'touche', mitigation: { pa: 'touches', be: 'deduit' } });
+    expect(res.issue).not.toHaveProperty('structure');
   });
 });
 

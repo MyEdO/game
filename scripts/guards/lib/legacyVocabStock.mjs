@@ -56,20 +56,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-08-23",
   },
   {
-    fichier: "src/noyau/combatFlow.ts",
-    motif: "rétro-compat",
-    ancre: "(un fallback id→libellé = rétro-compatibilité, proscrite). Les libellés restent au seul niveau AUTHORING. */",
-    lot: "L1c #1468 / #1474",
-    date: "2026-08-23",
-  },
-  {
-    fichier: "src/noyau/combatFlow.ts",
-    motif: "rétro-compat",
-    ancre: "`target` (optionnel — rétro-compat) sert le combat « au contact » (LDB 62 l.176) : une arme plus longue",
-    lot: "#1474",
-    date: "2026-08-23",
-  },
-  {
     fichier: "src/data/aa-base-weapons.test.ts",
     motif: "désormais",
     ancre: "Cimeterre/Dague ballock (#563 Lot 2) : l'ancre porte désormais le folio de la PROSE (90, règle 5),",
@@ -140,13 +126,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/engine/combat.ts",
-    motif: "désormais",
-    ancre: "*Groupées* — chaque Spécialisation (désormais un `spec` = id de Groupe, cf. `SkillData.specsSource`)",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/engine/corruption.ts",
     motif: "désormais",
     ancre: "sont désormais émis par le collecteur passif unifié (`passiveSkillSum`/`passiveTestMod`, engine/trauma).",
@@ -157,13 +136,6 @@ export const LEGACY_VOCAB_SITES = [
     fichier: "src/engine/death.test.ts",
     motif: "désormais",
     ancre: "// la finalisation est désormais portée par le store",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
-    fichier: "src/engine/disease-noeud-test.test.ts",
-    motif: "désormais",
-    ancre: "cas prouve est la COUVERTURE, et elle est désormais ASSERTÉE à partir de la DONNÉE (tout porteur",
     lot: "L7 désormais",
     date: "2026-09-26",
   },

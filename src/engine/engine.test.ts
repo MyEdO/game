@@ -345,6 +345,7 @@ import {
   resolveCounterspell,
   isDispellableSpell,
   type SpellLike,
+  type SortNomme,
   incantationArcane,
 } from './magic';
 import { rollMiscast } from './miscast';
@@ -665,7 +666,7 @@ describe('Magie — Projectile magique', () => {
   it('Dégâts = Dégâts du sort + DR + BFM, Localisation = jet inversé', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 40 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 30 }, [], 15);
-    const spell: SpellLike = { ...FLECHETTE, damage: 4 };
+    const spell: SortNomme = { ...FLECHETTE, id: 'flechette', damage: 4 };
     const res = resolveMagicMissile(c, target, spell, makeRNG(5));
     if (res.hit) {
       expect(res.location).toBe(hitLocation(reverseRoll(res.roll)));
@@ -726,7 +727,8 @@ describe('Magie — correctifs de fidélité (audit)', () => {
   it('B1 : un Projectile « ignore le Bonus d’Endurance » ne déduit pas le BE', () => {
     const c = caster({ intelligence: 80, 'force-mentale': 30 }, [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 1 }]);
     const target = caster({ endurance: 39 }, [], 20); // BE 3
-    const spell: SpellLike = {
+    const spell: SortNomme = {
+      id: 'vortex-d-ames',
       label: 'Vortex d’âmes',
       ecole: 'Magie des Arcanes',
       cn: 0,

@@ -53,7 +53,7 @@ function volatileCharEntries(c: Combatant, key: CharKey, retenu: (e: ActiveEffec
   // Effet actif : son `label` propre + son renvoi (`effectRef`) — MÊME règle que les passifs (#1153).
   const entries: VolatileEntry[] = (c.activeEffects ?? []).filter((e) => e.characteristic === key && retenu(e))
     .map((e) => ({ label: e.label, value: e.bonus, ref: effectRef(e), pool: effectPool(e, cat) }));
-  entries.push(...traumaCharPenaltiesLabeled(c, key).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
+  entries.push(...traumaCharPenaltiesLabeled(c, key, cat).map((p) => ({ label: p.label, value: p.mod, ref: p.ref, pool: poolDeNonCumul(p.src, cat) })));
   return retenirParPool(entries);
 }
 
@@ -81,7 +81,7 @@ export function retenirParPool<T extends { value: number; pool?: string }>(entri
 function charRetenue(c: Combatant, key: CharKey, retenu: (e: ActiveEffect) => boolean, cat: Catalogue): number {
   // Mutations de Corruption (LDB 19) : modifs PERMANENTES de la caractéristique (« +5 Force », « -10
   // Sociabilité »…) — s'ajoutent à la BASE via le collecteur passif unifié (kind `intrinseque`, sommé).
-  const base = c.characteristics[key] + passiveCharSum(c, key);
+  const base = c.characteristics[key] + passiveCharSum(c, key, cat);
   return volatileCharEntries(c, key, retenu, cat).reduce((s, e) => s + e.value, base);
 }
 
@@ -91,8 +91,8 @@ export function effectiveChar(c: Combatant, key: CharKey, cat: Catalogue = catal
 }
 
 /** Part PASSIVE du Bonus de Force de `c` : Σ des passifs `sbBonus`. LDB 21 l.33 */
-export function bonusPassifDeForce(c: Combatant): number {
-  return passiveMods(c).reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
+export function bonusPassifDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return passiveMods(c, cat).reduce((n, m) => n + (m.op.op === 'sbBonus' ? m.op.amount : 0), 0);
 }
 
 /** Bonus de la Caractéristique `k` de `c`, lue par `lire` (défaut : `effectiveChar`) ; la Force y ajoute sa
@@ -104,7 +104,7 @@ export function bonusDe(
   lire: ((k: CharKey) => number) | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return bonus(lire ? lire(k) : effectiveChar(c, k, cat)) + (k === 'force' ? bonusPassifDeForce(c) : 0);
+  return bonus(lire ? lire(k) : effectiveChar(c, k, cat)) + (k === 'force' ? bonusPassifDeForce(c, cat) : 0);
 }
 
 /** Bonus de Force de `c` (`bonusDe`) : Dégâts, Portée `{bf}`, fiche, IA. LDB 21 l.33 */
@@ -115,7 +115,7 @@ export function bonusDeForce(c: Combatant, cat: Catalogue = catalogueDuProcessus
 /** Le Bonus de Force de `c` tel que les Dégâts d'une arme le lisent (`effectiveWeaponDamage`) : total, et
  *  part passive pour un Indice qui inclut déjà le BF. LDB 21 l.33 ; LDB 85 l.35 */
 export function forceDuPorteur(c: Combatant, cat: Catalogue = catalogueDuProcessus()): { bf: number; passif: number } {
-  return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c) };
+  return { bf: bonusDeForce(c, cat), passif: bonusPassifDeForce(c, cat) };
 }
 
 /** Caractéristique qui entre dans le recalcul des Blessures max : sans les effets `blessuresAuTotal` (#3060). */

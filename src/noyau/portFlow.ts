@@ -601,13 +601,14 @@ export function refusDeDebarquement(vessel: Jeu['vessel'], roleId: string, refus
  *  l'embauche (aucune avance dans le modèle), la bourse ne bouge pas ici. Un rôle sans barème n'est
  *  pas recrutable. Renvoie le journal (ligne de solde totale recalculée). */
 export function recruterLEquipage(get: Get, set: Set, roleId: string, count = 1): EntreeDuJournal[] {
-  const refus = refusDEmbauche(roleId, refusDeGesteAQuai(get()));
+  const etat = get();
+  const refus = refusDEmbauche(roleId, refusDeGesteAQuai(etat));
   if (refus) { refuserGeste(get, set, refus); return []; }
-  const vessel = garanti(get().vessel, 'vessel', 'navire de l’embauche');
+  const vessel = garanti(etat.vessel, 'vessel', 'navire de l’embauche');
   const role = garanti(findCrewRoleById(roleId), roleId, 'rôle d’équipage');
   const solde = soldeDuRole(role);
   if (count <= 0 || !solde) return [];
-  const recrute = inscrireLesRecrues(vessel, roleId, count);
+  const recrute = inscrireLesRecrues(vessel, roleId, count, etat.catalogue);
   if (!recrute.admis) { refuserGeste(get, set, t('eff.equipageComplet')); return []; }
   set({ vessel: recrute.vessel });
   const lines = [ligneDeTexte(t('port.hired', { count: recrute.admis, role: role.label, wage: formatMoney(priceToMoney(solde.weekly)), total: formatMoney(fromBrass(weeklyCrewWageBrass(recrute.vessel.crew))) }))];

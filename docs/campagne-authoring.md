@@ -317,13 +317,13 @@ les objectifs acte par acte (passage dédié) — l'auteur n'a rien à coder en 
 
 `ScheduleSpec` (`src/engine/clock.ts`) est le vocabulaire UNIQUE d'échéance, partagé par `delayedEffect`
 (déclenche un `Flow` à l'échéance) et `setObjective` (pose `Objective.deadline`, compte à rebours). Résolu
-en minute absolue par `scheduleAt(now, spec)` — priorité `atDate` > `afterDays` > `afterMinutes` >
+en minute absolue par `scheduleAt(now, spec, cat)` sous le catalogue de la partie. Priorité `atDate` > `afterDays` > `afterMinutes` >
 `atHour`/`atMinute` seuls (prochaine occurrence) :
 
 - `afterMinutes` — dans N minutes depuis maintenant.
 - `afterDays` (+ `atHour`/`atMinute` optionnels, défaut minuit) — dans N jours, à l'heure dite.
 - `atDate: { year?, month, day, hour?, minute? }` — date impériale ABSOLUE ; `year` absent = année
-  courante de la partie. ⚠ `month` est **0-based** (index de `IMPERIAL_MONTHS`, `src/engine/clock.ts`) —
+  courante de la partie. ⚠ `month` est **0-based** (index dans la collection `calendarMonths` du catalogue de la partie) —
   utiliser le formulaire de l’éditeur Godot pour la saisie.
 - `atHour`/`atMinute` seuls (aucun autre champ) — prochaine occurrence de cette heure du jour.
 

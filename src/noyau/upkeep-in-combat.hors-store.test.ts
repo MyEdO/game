@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { monoStep } from './rollSeam';
-import { nightStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { TESTE_DE_TEST } from './cascade.testkit';
 
@@ -73,9 +73,11 @@ describe('#253.2 — combat franchissant minuit : les Tests d\'entretien se mett
   it('openCombatEndCascade CONSOMME la file : un héros piloté-humain → l\'étape rejoint la cascade de FIN', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 3 });
     const heroClone = { ...hero, kind: 'heros' as const };
+    const { catalogue } = get();
     // La file accepte seulement une étape MINTÉE (#1262 V2) ; sa ligne est posée telle quelle.
     const queued = monoStep({ id: 'faim-H-0', kind: 'faim', actor: hero, label: fixtureText('Faim'), rollLabel: 'Résistance',
-      difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 40, target: 40 }, stake: nightStakeRef('faim') })!;
+      difficulty: 'intermediaire', teste: TESTE_DE_TEST, montee: { base: 40, target: 40 },
+      stake: stakeRef('nuit', 'faim', {}, catalogue) }, catalogue)!;
     banc.setState({
       party: [hero],
       battle: { combatants: [heroClone, deadEnemy()], order: [hero.id, 'e'], turn: 0, round: 1, log: [], over: null } as never,

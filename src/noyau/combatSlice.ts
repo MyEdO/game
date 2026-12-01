@@ -173,7 +173,7 @@ import {
 import { combatConditionCtx } from './combat/flowEval';
 import type { MovementBlockReason } from './combatFlow';
 import { t } from '../i18n';
-import { backstabWeapon, issueAuJet, coupAApplique, sommeDesModificateursDR } from '../engine/combat';
+import { backstabWeapon, coupAuJet, coupAApplique, sommeDesModificateursDR } from '../engine/combat';
 import { disengageFrom, isEngaged, setContact, setEngaged, clearContact, meleeReachRank } from '../engine/engagement';
 import { clearGrapple, setGrapple } from '../engine/grapple';
 import { applyOps } from '../engine/ops';
@@ -2402,7 +2402,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const attaquant = pa ? inBattleId(battle, pa.attackerId) : undefined;
         if (!battle || !pa || !pa.forcee || !pa.result || !cible || !attaquant) return;
         const victime = victimeDuCoup(battle, cible, pa);
-        if (!issueAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), attackWeaponOf(objetDuNarratif(get().campaignNarratif), get().scene, battle, attaquant, cible, pa), attaquant).compte.relance) return;
+        if (!coupAuJet(victime, coupAApplique(pa.result, pa.grapple, victime), attackWeaponOf(objetDuNarratif(get().campaignNarratif), get().scene, battle, attaquant, cible, pa), attaquant).compte.relance) return;
         set({ pendingAttack: { ...pa, result: { ...pa.result, critLocation: loc } } });
       },
     },
@@ -3101,9 +3101,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       set({ pendingWard: null });
       if (!attacker || !target) return;
       const ok = lance.success;
-      const log = [...battle.log, ev('information', ligneDeTexte(ok
-        ? t('cs.shameOvercome', { name: nomDe(attacker), roll: lance.roll, target: String(lance.target ?? '?'), foe: nomDe(target) })
-        : t('cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
+      const log = [...battle.log, ev('information', ligneDeTexte(t(ok ? 'cs.shameOvercome' : 'cs.shameBlocked', { name: nomDe(attacker), foe: nomDe(target) })), attacker.id, target.id)];
       set({ battle: { ...get().battle!, log } });
       // Succès : relance la déclaration d'attaque (le gate est franchi pour CE clic via `wardCleared`).
       if (ok) get().cliquerLeCombattant(pw.targetId, { confirm: true, wardCleared: true, intentionId: pw.intentionId });
@@ -3566,10 +3564,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const caster = actorIn(get(), pd.casterId);
       set({ pendingDispel: null });
       if (!caster) return;
-      const res = garanti(pd.result, pd.casterId, 'jet de Dissipation');
-      const { sl: ownSl, step } = progresDeDissipation(pd, caster);
+      const { step } = progresDeDissipation(pd, caster);
       const { total, done } = garanti(step, pd.spellId, 'jet de Dissipation');
-      const logLines: EntreeDuJournal[] = [ligneDeTexte(t('cs.dispelRoll', { name: nomDe(caster), spell: pd.label, roll: res.roll, target: res.target, sl: `${ownSl >= 0 ? '+' : ''}${ownSl}`, total, ni: pd.ni }))];
+      const logLines: EntreeDuJournal[] = [];
       if (done) {
         // Réussite (DR cumulé ≥ NI, LDB 46 l.160) : retire les effets du sort de tous ses porteurs.
         // Dissipation COMMUNE combat/hors-combat (couture D, #461) : le porteur du sort peut être
@@ -3585,6 +3582,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
         logLines.push(ligneDeTexte(t('cs.dispelDone', { spell: pd.label, extra: n > 1 ? t('cs.fragTargetsFreed', { n }) : '' })));
       } else {
         caster.dispel = { spellId: pd.spellId, spellCasterId: pd.spellCasterId, total };
+        logLines.push(ligneDeTexte(t('cs.dispelProgress', { spell: pd.label, total, ni: pd.ni })));
       }
       finishPlayerAction(get, set, logLines, 'sort'); // Action consommée (catégorie magie au journal)
     },

@@ -16,6 +16,8 @@ import { rule } from './policy';
 import { bonus, effectiveChar } from './characteristics';
 import { testValue, type TestDesigne } from './skills';
 import { dataLabel, findGroupById, findPsychologyById, psychologyLabel, refLabel, talents } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { nomDe } from './nom';
 import type { Relatif } from '../data/schemas/defs/groups';
 import { isEngagedWith } from './engagement';
@@ -234,15 +236,14 @@ export function psychTest(kind: string, sansPeur = false): { skill: RefDesignee;
 }
 
 /** Une affliction psy est-elle ACTIVE ? Ciblé : drapeau `active` ; sinon `sousPeur`. */
-export function isAfflictionActive(p: PsychAffliction): boolean {
-  if (estCibleType(p.type)) return p.active === true;
+export function isAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogueDuProcessus()): boolean {
+  if (estCibleType(p.type, cat)) return p.active === true;
   return sousPeur(p);
 }
 
-/** Une affliction psy (`PsychAffliction`) PÈSE-t-elle sur le héros ? `isAfflictionActive`, Frénésie
- *  comprise (`isFrenzied`). LDB 21 l.33 */
-export function isPsychAfflictionActive(p: PsychAffliction): boolean {
-  return p.type === PSY.frenesie || isAfflictionActive(p);
+/** LDB 21 l.33 */
+export function isPsychAfflictionActive(p: PsychAffliction, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return p.type === PSY.frenesie || isAfflictionActive(p, cat);
 }
 
 /** SIÈGE UNIQUE des immunités psy portées par une affliction ACTIVE de `self`, pour un CANAL donné —
@@ -517,7 +518,7 @@ export function difficulteDEntreeEnFrenesie(): Difficulty {
   return rule('frenesie-difficulte');
 }
 
-const CALME: TestDesigne = { skill: { id: 'calme' } };
+export const CALME: TestDesigne = { skill: { id: 'calme' } };
 
 /** Valeur de Test de Calme (`testValue`, États compris, LDB 16 l.125). */
 export function calmeValue(c: Combatant): number {

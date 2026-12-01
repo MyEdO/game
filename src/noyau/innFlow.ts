@@ -1,25 +1,13 @@
-/**
- * RUMEURS D'AUBERGE (#352) — action de collecte HORS voyage, au hub de ville (`CityHubScreen`, panneau
- * « auberge »). PAS un jet neuf : c'est l'Activité de voyage CANONIQUE `recueillir-informations`
- * (`src/data/activities.json`, Compétence `ragot`, EDOC 8 l.151-153, `stageOutcome: gatherInfo`)
- * étendue au contexte `auberge` (`ActivityContext`, `engine/activities.ts`) et jouée ICI comme un Test
- * INDÉPENDANT (hors cascade de jour) via le seam UNIQUE `openRoll` (`rollSeam.ts`) — même patron que le
- * Ragot commercial / l'Évaluation du Vin de `landMarketFlow.ts` (#274).
- *
- * Succès → rumeur commerciale via le générateur EXISTANT `generateTradeRumour` (`landMarketFlow.ts`,
- * MSRC 13 l.180), affichée par le panneau « Rumeurs déjà glanées » (déjà câblé sur `store.tradeRumours`)
- * — zéro prose de rumeur inventée ici. Échec → Exténué (EDOC 8 l.133, `ActivityDef.failExtenue`),
- * comme la version voyage (`travelPostes.ts`). Durée en POLICY maison (`auberge-recueillir-informations-minutes`,
- * `engine/policy.ts`) : l'horloge de campagne avance quelle que soit l'issue — « tout est horodaté ».
- */
+/** EDOC 08 l.133, l.151-153 ; MSRC 13 l.180 */
 import { battleRng } from './battleRng';
-import { activityStakeRef } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { activityById } from '../engine/activities';
 import { DIFFICULTE_PAR_DEFAUT } from '../engine/types';
 import { applyOps, type GameOp } from '../engine/ops';
 import { openPartyTest } from './rollSeam';
 import { generateTradeRumour } from './landMarketFlow';
-import { rule } from '../engine/policy';
 import { lieuDuGroupe } from './worldMap';
 import { hebergementsDuLieu, refuserLeServiceFerme } from './lieuFlow';
 import { refuserGeste } from './refusVisible';
@@ -33,9 +21,8 @@ import { ligneDeTexte } from '../engine/journal';
 const ACTIVITY_ID = 'recueillir-informations';
 const INN_GOSSIP_KIND = 'rumeurDAuberge';
 
-/** Durée (minutes) de l'Activité jouée à l'auberge — `rule('auberge-recueillir-informations-minutes')`, maison éditable. */
-export function innGatherInfoMinutes(): number {
-  return Number(rule('auberge-recueillir-informations-minutes'));
+export function innGatherInfoMinutes(cat: Catalogue = catalogueDuProcessus()): number {
+  return regle('auberge-recueillir-informations-minutes', cat);
 }
 
 /** Ouvre le Test de Ragot de l'auberge (activité `recueillir-informations`, contexte `auberge`) ; à un lieu de la
@@ -46,14 +33,15 @@ export function recueillirLesRumeurs(get: Get, set: Set, hebergementId?: string)
     return void refuserGeste(get, set, t('lieu.hebergementInconnu', { service: hebergementId ?? '' }));
   }
   if (refuserLeServiceFerme(get, set, hebergementId)) return;
-  const def = activityById(ACTIVITY_ID);
+  const cat = get().catalogue;
+  const def = activityById(ACTIVITY_ID, cat);
   const test = def?.tests?.[0];
   if (!def || !test?.skill) return;
   openPartyTest(get, set, {
     skill: test.skill, assisted: false,
     actionLabel: def.label,
     difficulty: test.difficulty ?? DIFFICULTE_PAR_DEFAUT,
-    stake: activityStakeRef(ACTIVITY_ID),
+    stake: stakeRef('activite', ACTIVITY_ID, undefined, cat),
   }, INN_GOSSIP_KIND, {});
 }
 
@@ -70,18 +58,21 @@ export const GENRES_D_ETAPE = [INN_GOSSIP_KIND] as const;
 export const TABLES = {
   appliers: {
     [INN_GOSSIP_KIND]: (get, set, step, hero) => {
-      get().avancerLeTemps(innGatherInfoMinutes()); // « tout est horodaté » : quelle que soit l'issue
+      const cat = get().catalogue;
+      get().avancerLeTemps(innGatherInfoMinutes(cat));
       if (step.result?.success) {
         const placeId = get().lieu ?? '';
         generateTradeRumour(get, set, placeId, battleRng());
         return {};
       }
-      const def = activityById(ACTIVITY_ID);
-      // EDOC 8 l.153 : aucune rumeur récoltée — branche d'ÉCHEC (#349, dette 1 : ton dérivé, pas une chaîne muette).
+      const def = activityById(ACTIVITY_ID, cat);
+      // EDOC 08 l.153
       const applique: Applique = [ligneDeTexte(t('auberge.rumeurAucune'), { ton: 'echec' })];
       if (def?.failExtenue && hero) {
-        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.133
-        applique.push(...applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'activite', id: ACTIVITY_ID } }));
+        const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
+        applique.push(...applyOps(hero, [op], {
+          idNeuf: get().forgerUnId, rng: battleRng(), catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
+        }));
         set({ party: [...get().party] });
       }
       return { applique };

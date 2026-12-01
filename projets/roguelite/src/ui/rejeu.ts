@@ -39,11 +39,12 @@ function pionsDu(p: Pas): PionDuPlateau[] {
 }
 
 /** Ce que le rejeu annonce d'un coup d'arme porté sur une figure de son propre camp (`allie`), `null` pour tout autre
- *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne que le noyau rédige de ce coup, seule à en dire la
- *  cause (tir dévié…). */
+ *  coup : le fait (`flash`, s'il touche), et pour ruban la ligne rédigée de ce coup, seule à en dire la cause (tir
+ *  dévié…). */
 export function annonceDuCoupSurUnAllie(c: Coup, allie: boolean): { flash: string | null; ruban: string } | null {
-  if (!allie || c.genre === 'spell' || c.de === c.vers || !c.ligne) return null;
-  return { flash: c.touche ? 'Touche un allié !' : null, ruban: c.ligne };
+  const ruban = c.coup && redigerLEntree(c.coup);
+  if (!allie || c.genre === 'spell' || c.de === c.vers || !ruban) return null;
+  return { flash: c.touche ? 'Touche un allié !' : null, ruban };
 }
 
 /** Le plateau posé du rejeu ouvert. */

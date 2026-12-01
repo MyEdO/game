@@ -74,7 +74,7 @@ describe('fenetreDAttaque — la modale d’attaque lue par la seule surface du 
       const res = partie.etat().pendingAttack!.result!;
       expect(apres.opposition).toEqual({ gagnante: 0, drNet: res.netSL });
       expect(apres.issue).toMatchObject({ genre: 'degats' });
-      expect(apres.issue!.ligne.length).toBeGreaterThan(0);
+      expect(apres.issue!.coup.sorte).toBe('coup');
     } finally {
       partie.fermer();
     }

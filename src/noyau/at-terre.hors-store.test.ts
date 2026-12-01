@@ -8,6 +8,7 @@ import { testScene } from '../scenes/test-fixture';
 import { hasCondition } from '../engine/conditions';
 import type { AttackResult } from '../engine/combat';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,7 +40,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
     // Touche NON-critique mais qui dépasse les PB courants (overkill 7) → Blessure critique + À Terre.
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 2, location: 'corps', damage: 10, woundsLost: 10,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)
@@ -57,7 +58,7 @@ describe('0 PB → État À Terre, MÊME sur overkill/Critique (LDB 18 l.15)', (
     banc.setState({ battle: { ...banc.getState().battle! } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, E, H, E.weapons[0], res);
     const h = banc.getState().battle!.combatants.find((c) => c.id === H.id)!;

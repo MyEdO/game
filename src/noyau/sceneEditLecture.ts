@@ -848,11 +848,11 @@ function choixDuDialogue(dlg: Dialogue, chemin: readonly Segment[]): readonly Ch
 const CHAMPS_DE_LA_RENCONTRE: CheminsOfferts = [['victoryCondition'], ['onVictory'], ['surprise'], ['maneuverability'], ['threat'], ['terrain'], ['banRanged'], ['siege'], ['couvre'], ['adversaire']];
 
 /** #3606, #4227 */
-function champsDeLaRencontre(enc: EncounterDef, { scene }: CadreDuPorteur): CheminsOfferts {
+function champsDeLaRencontre(enc: EncounterDef, { scene, catalogue }: CadreDuPorteur): CheminsOfferts {
   const entites = new Map(scene.entities.map((e) => [e.id, e]));
   return [...CHAMPS_DE_LA_RENCONTRE, ...(enc.members ?? []).flatMap((m, i) => {
     const champs: CheminsOfferts = [['members', i, 'mount'], ['members', i, 'ridesEntityId']];
-    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId.id)))
+    return m.navireDeCampagne || (m.side === 'allie' && estUneCoqueNavale(entites.get(m.entityId.id), catalogue))
       ? [...champs, ['members', i, 'navireDeCampagne']]
       : champs;
   })];

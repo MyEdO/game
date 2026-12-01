@@ -10,7 +10,7 @@ import type { AttackResult } from '../engine/combat';
 import type { Scene } from './monde/scene';
 import type { Weapon } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -42,7 +42,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 3, woundsLost: 3,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, H, E, H.weapons[0], res);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
@@ -58,7 +58,7 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 4, woundsLost: 4,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, H, E, H.weapons[0], res);
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
@@ -89,14 +89,14 @@ describe('Duel judiciaire — premier sang (#471, NADJ 06 l.175-177)', () => {
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood', threshold: 5 } } });
     const res5: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 5, woundsLost: 5,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, H, E, H.weapons[0], res5);
     expect(banc.getState().battle!.combatants.find((c) => c.id === E.id)!.outOfRencontre).toBeFalsy();
 
     const res6: AttackResult = {
       hit: true, attackerRoll: 40, netSL: 1, location: 'corps', damage: 6, woundsLost: 6,
-      critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     const e = banc.getState().battle!.combatants.find((c) => c.id === E.id)!;
     e.wounds = blessuresDeBase(10, 10, e); // frais : le 1er coup (≤ seuil) ne doit pas biaiser le 2e par clampage
@@ -177,7 +177,7 @@ describe('Duel judiciaire — premier sang mesuré sur le coup FINALISÉ (#471 d
     banc.setState({ battle: { ...banc.getState().battle!, victoryCondition: { type: 'firstBlood' } } });
     const res: AttackResult = {
       hit: true, attackerRoll: 33, netSL: 1, location: 'corps', critLocation: 'brasG', damage: 2, woundsLost: 2,
-      critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+      critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
     };
     applyAttackResult(banc.getState, banc.setState, H, E, H.weapons[0], res);
     draineCascade(banc.getState); // la sévérité du Critique se tire DANS la fenêtre (#1426)

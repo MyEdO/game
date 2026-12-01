@@ -5,6 +5,7 @@ import { effectiveWeapon } from './weaponDamage';
 import type { Combatant, Weapon } from './types';
 import { makeRNG } from './dice';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
+import { TOUCHE_DE_TEST } from './journal.testkit';
 
 /** #80 ; LDB 18 l.53, l.55 ; LDB 62 l.135. */
 const weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] } as Weapon;
@@ -21,7 +22,7 @@ const target = (): Combatant =>
 // Coup Critique : dégâts bruts 12, jet de touche PAIR (pas de Partielle), aucun PA externe (Tir sûr / opposition).
 const crit: AttackResult = {
   hit: true, critical: true, attackerRoll: 12, netSL: 1, location: 'corps', damage: 12, apExternal: 0,
-  woundsLost: 5, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+  woundsLost: 5, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 };
 
 const combattant = (over: Partial<Combatant> = {}): Combatant =>

@@ -26,6 +26,7 @@ const SANS_PA: ArmourPoints = { tete: 0, corps: 0, brasG: 0, brasD: 0, jambeG: 0
 import type { AttackResult } from '../engine/combat';
 import { MAIN_RENDUE } from './combatEffects';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -61,7 +62,7 @@ function startFight(seed = 7) {
 /** Coup Critique dont la localisation du Critique est FIGÉE (pas de re-tirage) → table déterministe. */
 const critHit = (loc: HitLocation, woundsLost = 2): AttackResult => ({
   hit: true, attackerRoll: 44, netSL: 4, location: loc, critLocation: loc, damage: 6, woundsLost,
-  critical: true, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche',
+  critical: true, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 });
 
 describe('Sévérité d’un Critique — la table LDB en étape (#942 L4)', () => {

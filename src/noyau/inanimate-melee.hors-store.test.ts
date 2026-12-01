@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyAttackResult } from './combatFlow';
-import { resolveMelee } from '../engine/combat';
+import { coupApplique, resolveMelee } from '../engine/combat';
 import { vehicleCombatant } from '../engine/vehicle';
 import { isInanimate } from '../engine/structures';
 import { findVehicleById } from '../data';
@@ -48,7 +48,7 @@ describe('Véhicule-coque attaqué en mêlée — inerte comme une structure (is
     expect(res.hit).toBe(true);
     expect(res.defenderDetail).toBeUndefined(); // coque inerte : ni Parade ni Esquive
     expect(res.location).toBeUndefined();        // pas de Tableau de Localisation
-    expect(res.log).not.toMatch(/\)\s*:/);       // « A touche … : » SANS « (membre) »
+    expect(coupApplique(res)).not.toHaveProperty('chiffres.lieu'); // la ligne ne nomme aucun membre
   });
 
   it('applyAttackResult vs un véhicule enrôlé : l’attaquant N’EST PAS engagé (objet inerte)', () => {

@@ -15,6 +15,7 @@ import type { Combatant, ShipPoste } from '../../engine/types';
 import { fr } from '../../i18n/messages/fr';
 import { draineCascade, poseSurDeNonTombe } from '../../noyau/cascade.testkit';
 import { texteDe } from '../../engine/journal.testkit';
+import { texteRedige } from '../../hote/journal.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -173,7 +174,7 @@ describe('Bordée IA : le marin tenu dévie, la bordée et le tour du navire ne 
     cogue.postes = [...cogue.postes!, structuredClone({ ...tribord, item: { ...tribord.item, uid: `${tribord.item.uid}-2` } })];
     banc.setState({ facing: { ...banc.getState().facing, 'cogue-duel': 'E' }, battle: { ...b, turn: b.order.indexOf('cogue-duel') } });
     const bordees = vi.spyOn(banc.getState(), 'tirerLaBordee');
-    const tirs = () => banc.getState().battle!.log.filter((l) => texteDe(l.entree).includes(`touche ${grimm.label}`)).length;
+    const tirs = () => banc.getState().battle!.log.filter((l) => texteRedige(l.entree).includes(`touche ${grimm.label}`)).length;
     const paAvant = ship(marin).armour.corps;
 
     runEnemyAI(banc.getState, banc.setState, 'cogue-duel');

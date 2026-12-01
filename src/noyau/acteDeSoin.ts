@@ -14,7 +14,7 @@ import { type FlowStakeId, type StakeRef, type SkillRef } from '../data';
 import { nomDe, nomOuAbsence } from '../engine/nom';
 import type { PlayerText } from '../i18n/playerText';
 import { cibleMesuree } from '../engine/tests';
-import { rule } from '../engine/policy';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { partyAssisted, peutTenter, soutenuPar, testValue, type SupportDetail } from '../engine/skills';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import {
@@ -284,8 +284,10 @@ export function passeDeLOperation(s: Pick<Jeu, 'medic' | 'party' | 'compagnies'>
 }
 
 /** LDB 10 l.184 ; LDB 18 l.120/179 */
-export function cibleDeLOperation(s: Pick<Jeu, 'party' | 'compagnies'>, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire): number {
-  if (kind === 'chirurgie') return rule('chirurgie-dr-cible');
+export function cibleDeLOperation(
+  s: Pick<Jeu, 'party' | 'compagnies'>, p: Pick<PendingHeal, 'targetId' | 'plaie'>, kind: ActeOperatoire, cat: Catalogue,
+): number {
+  if (kind === 'chirurgie') return regle('chirurgie-dr-cible', cat);
   const patient = garanti(patientDe(s, p.targetId), p.targetId, 'patient de l’opération');
   const aReeduquer = recoverableTraumas(patient);
   return garanti(aReeduquer.find((x) => x.uid === p.plaie) ?? aReeduquer[0], patient.id, 'membre à rééduquer').drCible;
