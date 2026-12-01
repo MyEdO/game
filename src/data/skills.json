@@ -1954,6 +1954,16 @@
         "pool": false
       },
       {
+        "id": "main-pourpre",
+        "label": "Main pourpre",
+        "source": {
+          "book": "mort-sur-le-reik",
+          "page": 23,
+          "note": "MSR 03 l.544"
+        },
+        "pool": false
+      },
+      {
         "id": "rebouteux",
         "label": "Rebouteux",
         "source": {

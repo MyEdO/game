@@ -274,6 +274,7 @@ l.460, l.495)
 (LDB 09 l.504)
 **AA :** Signes secrets (Ranger) (ADE I 7 l.197) ; Signes secrets (Ulric) (AA 3 l.266) ;
 Signes secrets (Soleil flamboyant) (AA 3 l.344) ; Signes secrets (Chevaliers Panthères) (AA 3 l.426)
+**Campagne :** Signes secrets (Main Pourpre) (MSR 3 l.544), profil de l'Adepte de la Main Pourpre
 
 ### Voile (Ag) — Avancée, Groupée
 **LDB :** Caravelle, Chaland, Cogue, Drakkar, Frégate
