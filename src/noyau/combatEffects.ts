@@ -70,7 +70,7 @@ import { actorStatus, estUneCompetenceDeStatut, ligneDeStatut, tirerLeCapricieux
 import { cibleBrute, probabiliteDeReussite } from '../engine/tests';
 import { restoreFortune } from '../engine/fortune';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { acquisitionPsychoActive, calmeDAcquisition } from '../engine/psychology';
+import { acquisitionPsychoActive, CALME, calmeDAcquisition } from '../engine/psychology';
 import { ouvrirLeTrauma } from './cibleAcquise';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import { contexteDeNaissanceDObjet, itemFromGive, giveTrappingLabel, avecObjet, type TrappingResolver } from '../engine/items';
@@ -2496,9 +2496,10 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       // ADE II 09 l.21
       const cible = env.hero(e.heroId);
       if (!cible) return;
-      const calme = calmeDAcquisition(cible, 'accessible', battleRng());
+      const difficulte: Difficulty = 'accessible';
+      const calme = calmeDAcquisition(cible, difficulte, battleRng());
       if (!calme) return;
-      const line = ligneDeTexte(t(calme.success ? 'eff.ambitionEncaissee' : 'eff.ambitionTraumatisme', { name: nomDe(cible), roll: calme.roll, target: calme.target }));
+      const line: EntreeDuJournal = { sorte: 'jet', camp: { nom: nomDe(cible), sujet: { teste: CALME, difficulte }, roll: calme.roll, cible: calme.target, dr: calme.sl }, reussi: calme.success, contexte: { id: 'ambitionAneantie' } };
       env.get().ecrireAuJournal(line);
       if (calme.success) return;
       env.pushReveal({ kind: 'effet', title: t('eff.titreDAmbition'), lines: [line], subjectId: cible.id });

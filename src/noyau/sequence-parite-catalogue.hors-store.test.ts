@@ -388,12 +388,9 @@ const V8C2: Site[] = [
     apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive') }),
   },
   {
-    site: 'riverVoyageFlow.ts — échouage + renflouage (suite optionnelle à trois clés imbriquées)',
-    avant: `Le bateau s'échoue (coque −${12} Dégâts, l.99)${` — renflouage (Force ${'Intermédiaire (+0)'}${' (malus −24 Enc : 20 bateau + 4 cargaison, l.99)'}) : ${55}/${40} → ${"il faudra s'y reprendre."}`}`,
-    apres: t('fleuve.echouage', { dmg: 12, suite: t('fleuve.fragmentDeRenflouage', {
-      diff: 'Intermédiaire (+0)', enc: t('fleuve.malusDEncombrement', { total: 24, boat: 20, cargo: 4 }),
-      roll: 55, target: 40, issue: t('fleuve.renflouageRate'),
-    }) }),
+    site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
+    avant: `Le bateau s'échoue (coque −${12} Dégâts, l.99).`,
+    apres: t('fleuve.echouage', { dmg: 12 }),
   },
   {
     // CORRIGÉ (#1318 V8c₂, micro-passe) : la FORCE était l'id capitalisé à la main (« Modere », sans
@@ -404,9 +401,9 @@ const V8C2: Site[] = [
     apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere'), dir: t('fleuve.ventContraire') }),
   },
   {
-    site: 'riverVoyageFlow.ts — détection sans jet (le tiret cadratin TIENT LIEU de valeur)',
-    avant: `${'Rochers'} — détection (Agilité +0) : ${'—'} → ${'impact !'}`,
-    apres: t('fleuve.ligneDeDetection', { peril: 'Rochers', roll: t('fleuve.fragmentSansJet'), issue: t('fleuve.detectionRatee') }),
+    site: 'riverVoyageFlow.ts — détection sans barreur (aucun jet)',
+    avant: `${'Rochers'} — impact !`,
+    apres: t('fleuve.impactDuPeril', { peril: 'Rochers' }),
   },
 ];
 

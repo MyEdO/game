@@ -101,45 +101,47 @@ const CONTENT_DIRS = porteeDeGarde(['noyau', 'engine', 'hote']);
 
 /**
  * VOLET CATALOGUE (#1318 V8c₂) — le compteur ci-dessus lit du CODE ; depuis que la narration passe par
- * `t()`, un re-print de jet vit dans une VALEUR du catalogue (`{roll}/{target}`), hors de sa portée. Un
+ * `t()`, un re-print de jet vit dans une VALEUR du catalogue (`{roll}` et `{target}`), hors de sa portée. Un
  * compte qui décroît pour cette seule raison est une FAUSSE résorption : le texte joueur n'a pas
  * changé, seul l'endroit où il est écrit. Ce volet rend les sites visibles à nouveau.
  *
- * ALLOWLIST NOMINATIVE : les patrons du RÉDACTEUR des jets (`casc.*`, `redigerLEntree`) SONT la forme
- * canonique du jet rendu — c'est par eux qu'on résorbe les autres. Ils sont donc exemptés NOMMÉMENT, jamais par
- * préfixe fourre-tout : une clé neuve n'entre pas dans l'exemption sans qu'on l'écrive ici.
+ * Seul le RÉDACTEUR des jets (`redigerLEntree`, `src/hote/journal.ts`) dit un dé et sa cible : les clés
+ * qu'il nomme se DÉRIVENT de son source, aucune liste écrite à la main. Toute autre clé dont la valeur
+ * porte `{roll}` et `{target}` est refusée, hors `CATALOG_BASELINE`.
  *
  * CIBLE : `CATALOG_BASELINE` décroît par RÉSORPTION (le site devient une entrée de jet), jamais par
  * déplacement. Ce que ce volet ne voit pas : un re-print recomposé au call-site à partir de deux clés,
  * ou une paraphrase du dé (« {roll} sur {target} ») — même angle mort que le compteur de code.
  */
 const CATALOG_FILE = 'src/i18n/messages/fr.ts';
-/** Patrons du RÉDACTEUR des jets (forme canonique du jet rendu) — exemptés NOMMÉMENT. */
-const DERIVEUR_KEYS = new Set([
-  'casc.autoRowTrace', 'casc.rowTraceAnon', 'casc.rowTraceNoDr', 'casc.rowTraceAnonNoDr', 'casc.opposedTrace',
-]);
+const REDACTEUR_FILE = 'src/hote/journal.ts';
 /** Clés de catalogue qui RE-PRINTENT un jet hors rédacteur, avec leur raison — cible de résorption. */
 const CATALOG_BASELINE = [
-  'cf.testDeProtectionRate', 'cf.mainEnsanglanteeRatee', 'cf.mainEnsanglanteeReussie', // #410 : Tests de gate, journal = seule surface
-  'cs.shameOvercome', 'cs.dispelRoll', // #410 : jet incisé dans la narration
-  // #1318 V8c₂ — narrations de voyage (travelFlow/riverVoyageFlow) :
-  'tf.betesEpuisees', // bêtes de l'attelage : porteur SANS identité, dé parenthétique en justification
-  'fleuve.coquePerceeEnLigne', 'fleuve.fragmentDeRenflouage', // calfatage / renflouage IA : idem
-  // #1318 V8c₃, #295 — `seaVoyageFlow.runRestart` : la ligne porte le DR CUMULÉ du Test étendu
-  // (`lastDR`), que le patron du rédacteur ne saurait dire.
+  // #3002 — `seaVoyageFlow.runRestart` : le Test de redémarrage se relance jusqu'à la réussite (MDG 12 l.329-338) et
+  // la ligne ne dit que le dernier jet ; sa forme attend la règle.
   'sv.engineRestart',
 ].sort();
 
-/** Clés du catalogue dont la VALEUR re-printe un jet (`{roll}/{target}`), rédacteur exclu. */
-function catalogJetEchoKeys(): string[] {
+/** Une valeur de catalogue dit-elle un dé ET sa cible ? */
+const porteUnJet = (valeur: string): boolean => /\{roll\}/.test(valeur) && /\{target\}/.test(valeur);
+
+/** Les entrées clé → valeur du catalogue, valeurs sur plusieurs lignes comprises. */
+function entreesDuCatalogue(): Map<string, string> {
   const src = readFileSync(join(ROOT, CATALOG_FILE), 'utf8');
-  const out: string[] = [];
-  for (const m of src.matchAll(/^\s*'([\w.]+)':\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/gm)) {
-    const [, key, , value] = m;
-    if (DERIVEUR_KEYS.has(key)) continue;
-    if (/\{roll\}\/\{target\}/.test(value)) out.push(key);
-  }
-  return out.sort();
+  return new Map([...src.matchAll(/^\s*'([\w.]+)':\s*(['"])((?:\\.|(?!\2)[\s\S])*)\2/gm)].map((m) => [m[1], m[3]] as const));
+}
+
+/** Les clés que nomme le rédacteur des jets : chaque littéral de son source qui est une clé du catalogue. */
+function clesDuRedacteur(catalogue: ReadonlyMap<string, string>): Set<string> {
+  const src = readFileSync(join(ROOT, REDACTEUR_FILE), 'utf8');
+  return new Set([...src.matchAll(/'([\w.]+)'/g)].map((m) => m[1]).filter((k) => catalogue.has(k)));
+}
+
+/** Clés du catalogue dont la VALEUR re-printe un jet (`{roll}` et `{target}`), rédacteur exclu. */
+function catalogJetEchoKeys(): string[] {
+  const catalogue = entreesDuCatalogue();
+  const redacteur = clesDuRedacteur(catalogue);
+  return [...catalogue].filter(([cle, valeur]) => !redacteur.has(cle) && porteUnJet(valeur)).map(([cle]) => cle).sort();
 }
 
 function jetEchoCount(src: string): number {
@@ -169,14 +171,12 @@ describe('composeur — CONTENU des conséquences : re-print roll/target hors ra
     expect(disparues, 'clé RÉSORBÉE : retire-la de CATALOG_BASELINE (le cliquet ne fait que décroître)').toEqual([]);
   });
 
-  it('fail-closed : le volet catalogue MESURE (une clé synthétique à `{roll}/{target}` est vue, le rédacteur non)', () => {
-    // Contre-preuve du scan : la forme qu'il cherche, et l'exemption qu'il applique.
-    expect(/\{roll\}\/\{target\}/.test("'x.y': 'Test : {roll}/{target} → {issue}'")).toBe(true);
-    expect(DERIVEUR_KEYS.has('casc.rowTraceAnon')).toBe(true);
-    // …et le compte réel n'est pas vide (un scan cassé rendrait la garde verte pour rien).
-    // Plancher 10 → 9 (#1657 B3-2) : `rv.splinterDodgedRoll`/`rv.fragDodgeFailed` sont MORTES avec le
-    // double applier d'éclats — le stock de résorption décroît, le plancher de la sonde le suit.
-    expect(catalogJetEchoKeys().length).toBeGreaterThanOrEqual(9);
+  it('fail-closed : le volet catalogue MESURE (une valeur à `{roll}` et `{target}` est vue, le rédacteur non)', () => {
+    expect(porteUnJet('Test : {roll} → {issue} (sur {target})')).toBe(true);
+    expect(porteUnJet('Test : {roll} → {issue}')).toBe(false);
+    const catalogue = entreesDuCatalogue();
+    expect(clesDuRedacteur(catalogue).has('casc.autoRowTrace'), 'le rédacteur nomme son gabarit de jet').toBe(true);
+    expect(porteUnJet(catalogue.get('casc.autoRowTrace') ?? ''), 'le gabarit du rédacteur porte un jet').toBe(true);
   });
 
   it('fail-closed : le compteur détecte un re-print roll/target SYNTHÉTIQUE hors littéral journal:', () => {

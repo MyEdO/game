@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
+import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -415,7 +415,7 @@ describe('barrage fluvial (l.128) — forcer au bélier OU déblayer à la main'
 });
 
 describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dans le malus de Force', () => {
-  function strand(cargoEnc: number): string {
+  function strand(cargoEnc: number): EntreeDuJournal[] {
     launch();
     const plan = buildRiverPlan(get, 'r-reik', 'A', 'B', get().worldMap!.routes[0], 'barge-fluviale')!;
     // La cargaison vit sur un porteur RÉEL embarqué (chariot de convoi, Possession — SOCLE POSSESSIONS
@@ -426,25 +426,29 @@ describe('renflouage à l\'échouage (l.99) — l\'Enc de la CARGAISON entre dan
     ];
     set({ possessions, travelPlan: plan, journal: [] });
     seedBattleRng(7);
-    const lines: string[] = [];
-    applyEchouage(get, set, (l) => lines.push(...l.map((e) => texteDe(e))));
-    return lines.join('\n');
+    const entrees: EntreeDuJournal[] = [];
+    applyEchouage(get, set, (l) => entrees.push(...l));
+    return entrees;
   }
+  /** Le jet de renflouage d'un échouage : Force Intermédiaire, l'Encombrement qui fait son malus. */
+  const renflouage = (bateau: number, cargaison: number) =>
+    jetDe({ characteristic: 'force' }, {}, { contexte: { id: 'renflouage', encombrement: { bateau, cargaison } } });
 
   it('une barge vide porte le malus de son propre Encombrement', () => {
     const j = strand(0);
-    expect(j).toContain('s\'échoue');
-    expect(j).toMatch(/Force Intermédiaire \(\+0\) \(malus −100 Enc : 100 bateau \+ 0 cargaison/);
+    expect(texteDe(j[0])).toContain('s\'échoue');
+    expect(j).toContainEqual(renflouage(100, 0));
   });
 
   it('CHARGÉE lourdement → Force Intermédiaire, malus = Enc totale (bateau + cargaison), l.99', () => {
     const j = strand(80);
-    expect(j).toMatch(/Force Intermédiaire \(\+0\) \(malus −180 Enc : 100 bateau \+ 80 cargaison/);
+    expect(j).toContainEqual(renflouage(100, 80));
+    expect(j, 'Force Intermédiaire').toContainEqual(expect.objectContaining({ camp: expect.objectContaining({ sujet: expect.objectContaining({ difficulte: 'intermediaire' }) }) }));
   });
 
   it('cargaison légère ≠ cargaison lourde → malus DIFFÉRENT (l\'Enc suivie)', () => {
-    expect(strand(20)).toMatch(/malus −120 Enc/);
-    expect(strand(120)).toMatch(/malus −220 Enc/);
+    expect(strand(20)).toContainEqual(renflouage(100, 20));
+    expect(strand(120)).toContainEqual(renflouage(100, 120));
   });
 
   it('la coque encaisse 12 Dégâts à l\'échouage (l.99), cargaison ou non', () => {

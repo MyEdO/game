@@ -45,7 +45,7 @@ import {
 } from '../engine/mountTravel';
 import { possessionLabel } from '../engine/possession';
 import {
-  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, DIFFICULTE_DE_L_ALLURE_FORCEE, forcedPaceBeastCheck, ligneAllureForcee,
+  vehicleCombatant, applyVehicleProblem, forcedPaceCheck, DIFFICULTE_DE_L_ALLURE_FORCEE, DIFFICULTE_DE_LA_BETE, forcedPaceBeastCheck, ligneAllureForcee, RESISTANCE_DE_LA_BETE,
   type ForcedPaceAnimal, type ForcedPaceAnimalOutcome,
 } from '../engine/vehicle';
 import { bonus } from '../engine/characteristics';
@@ -1076,14 +1076,14 @@ function draftAnimals(count: number, endurance: number): ForcedPaceAnimal[] {
   return Array.from({ length: count }, () => ({ valeurResistance: endurance, be: bonus(endurance) }));
 }
 
-/** Journal des bêtes éprouvées après l'échec du conducteur — SURFACE UNIQUE des deux surfaces (repli
+/** Journal des bêtes de l'attelage après l'échec du conducteur — SURFACE UNIQUE des deux surfaces (repli
  *  synchrone et cascade joueur). Les bêtes de l'attelage n'ont AUCUNE rangée dédiée (transport sans
  *  identité) : le journal PORTE seul leur jet et l'aggravation de `EDOC 07 l.253`. */
 function forcedPaceBeastLines(animaux: ForcedPaceAnimalOutcome[]): EntreeDuJournal[] {
   const out: EntreeDuJournal[] = [];
   for (const a of animaux) {
-    if (!a.etats.length && !a.blessures) continue;
-    out.push(ligneDeTexte(t('tf.betesEpuisees', { roll: a.resistance.roll, target: a.resistance.target })));
+    const r = a.resistance;
+    out.push({ sorte: 'jet', camp: { nom: null, sujet: { teste: RESISTANCE_DE_LA_BETE, difficulte: DIFFICULTE_DE_LA_BETE }, roll: r.roll, cible: r.target, dr: r.sl }, reussi: r.success, contexte: { id: 'beteExtenuee' } });
     if (a.etats.length > 1) out.push(ligneDeTexte(t('tf.betesEpuiseesPlus')));
     if (a.blessures) out.push(ligneDeTexte(t('tf.betesBlessees', { n: a.blessures })));
   }
