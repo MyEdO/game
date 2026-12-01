@@ -7,6 +7,8 @@
 import { t } from '../i18n';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { garanti } from '../lib/garanti';
+import { meneurDuMonde } from './monde/combatants';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { tirerSigne, type RNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { estOpDuNavire, resolveFormula, tirerLaTable, type GameOp, type OpDuNavire, type OpsCtx } from '../engine/ops';
@@ -58,7 +60,7 @@ import {
 import { findSeaHazard } from '../engine/seaPerils';
 import { applyLeafOps, indiceDeMembreDuBord, MAIN_RENDUE, scheduleDelayedOps } from './combatEffects';
 import { startCascade } from './cascade';
-import { condCtx } from './bourseFlow';
+import { condCtx, porteursDeLaCotisation } from './bourseFlow';
 import { autrePortAuHasard } from './portFlow';
 import { formatMoney, fromBrass } from '../engine/money';
 import type { Get, Set } from './flowTypes';
@@ -84,16 +86,25 @@ function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: () => vo
 }
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
- *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. */
-export function referentDuNavire(get: Get, set: Set): Referent | null {
-  const visee = coqueVisee(get, set);
-  return visee && referentDeLaCoque(get, visee.coque);
+ *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
+export function referentDuNavire(s: Jeu): Referent | null {
+  const visee = navireVise(s);
+  return visee && referentDeLaCoque(() => s, 'enVoyage' in visee ? visee.enVoyage : visee.bati.hull);
 }
 
-const referentDeLaCoque = (get: Get, coque: Combatant): Referent => ({
+/** Référent d'une valeur de scène sans combattant (valeur liée `lierLesTirages`, op de la bourse du groupe, prix d'un
+ *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
+ *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
+ *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
+export function referentDeScene(s: Jeu, portee?: PorteeDeCotisation): Referent | Combatant | undefined {
+  const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? porteursDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
+  return porteur && (referentDuNavire(s) ?? porteur);
+}
+
+const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant): Referent => ({
   ...caracDuCombattant(coque),
   tailleDuNavire: () => profilNavalDe(coque)?.lengthM ?? 0,
-  valeurCargaison: () => valeurDeLaCargaison(get().vessel?.cargo ?? []),
+  valeurCargaison: () => valeurDeLaCargaison(lire().vessel?.cargo ?? []),
 });
 
 /** Jours tirés d'une durée de navire, sur son référent : jamais négatifs. */

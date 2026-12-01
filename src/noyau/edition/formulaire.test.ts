@@ -583,7 +583,7 @@ const DIALOGUE: Dialogue = {
   id: 'd',
   start: { id: 'a' },
   nodes: [
-    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, cost: { gold: 1 }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
+    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, prix: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
     { id: 'b', choices: [] },
   ],
 };
@@ -631,7 +631,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
     const leDialogue = (s: SessionDEdition) => sceneEditee(s).dialogues[0];
     const laReponse = (s: SessionDEdition) => leDialogue(s).nodes[0].choices[0];
 
-    it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le coût et la condition d’une réponse, les entrées couvertes', () => {
+    it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le prix et la condition d’une réponse, les entrées couvertes', () => {
       const [neuf] = choixDuChamp('dialogue', DIALOGUE, ['nodes', 2], CADRE_DU_DIALOGUE)!;
       const ajoute = jouer(depart, ['nodes', 2], neuf.valeur);
       const [reponse] = choixDuChamp('dialogue', leDialogue(ajoute), ['nodes', 2, 'choices', 0], CADRE_DU_DIALOGUE)!;
@@ -641,7 +641,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         [['nodes', 2, 'choices', 0, 'label'], 'Partir'],
         [['nodes', 2, 'choices', 0, 'next'], { id: 'a' }],
         [['nodes', 2, 'speakerId'], { id: 'pnj' }],
-        [['nodes', 0, 'choices', 0, 'cost', 'silver'], 3],
+        [['nodes', 0, 'choices', 0, 'prix', 'montant', 'brass'], 36],
         [['nodes', 0, 'choices', 0, 'when', 'expr'], 'y'],
         [['couvre'], ['EDO-01#beat1']],
       ] as [Segment[], unknown][]).reduce((s, [chemin, valeur]) => jouer(s, chemin, valeur), ajoute);
@@ -650,15 +650,15 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         start: { id: 'n3' },
         couvre: ['EDO-01#beat1'],
         nodes: [
-          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, cost: { gold: 1, silver: 3 } }] },
+          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, prix: { montant: { brass: 36 }, payeur: 'groupe' } }] },
           DIALOGUE.nodes[1],
           { id: 'n3', speakerId: { id: 'pnj' }, choices: [{ id: 'choix-0', label: 'Partir', next: { id: 'a' } }] },
         ],
       });
     });
 
-    it('un coût dont la dernière clé est retirée et un enchaînement retiré quittent la réponse', () => {
-      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choices', 0, 'cost', 'gold']), ['nodes', 0, 'choices', 0, 'flow']);
+    it('un prix retiré et un enchaînement retiré quittent la réponse', () => {
+      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choices', 0, 'prix']), ['nodes', 0, 'choices', 0, 'flow']);
       expect(Object.keys(laReponse(sansCout))).toEqual(['id', 'label', 'when', 'next']);
     });
   });

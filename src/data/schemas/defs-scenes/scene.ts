@@ -33,12 +33,11 @@ import {
   enumNomme,
   equipeSchema,
   idDIconeSchema,
-  moneyPartialSchema,
   pointDuPlanSchema,
   settlementSchema,
 } from '../grammaire/valeurs';
 import { joursDeReassortSchema, licencesDeGuildeSchema, majorationDAchatSchema, tauxDeRachatSchema } from '../defs/merchants';
-import { conditionSchema, executeesDe, porteeDeCotisationSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
+import { conditionSchema, executeesDe, porteeDeCotisationSchema, prixSchema, testDeSceneSchema, variante } from '../grammaire/mecanique';
 import { navalTraitRefSchema, optionalSwapSchema, traitInstanceSchema } from '../grammaire/reference';
 import {
   competenceChiffreeSchema,
@@ -181,10 +180,11 @@ export const actionAuthoreeSchema = nommerChamps(z.strictObject({
   consume: z.boolean().optional(),
   unique: z.boolean().optional(),
   minutes: z.number().min(0).optional(),
+  prix: prixSchema.optional(),
 }).refine((a) => a.label !== undefined || actionNommeeAuCatalogue(a.id), {
   path: ['label'],
   message: 'libellé requis : aucun libellé du catalogue ne nomme cet identifiant d’action.',
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, consume: { label: "consommer" }, unique: { label: "unique" }, minutes: { label: "minutes" } });
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, flow: { label: "enchaînement", transparent: true }, consume: { label: "consommer" }, unique: { label: "unique" }, minutes: { label: "minutes" }, prix: { label: "prix" } });
 
 /** JOUEUR de taverne (`NADJ 04 l.72`, `SceneEntity.tavernGame`) : `id` du jeu de `tavernGames.json`, mise de DÉPART en sous,
  *  entière et jamais négative (invariant d'ingénierie). */
@@ -612,7 +612,7 @@ export const architectureBodySchema = nommerChamps(z.strictObject({
 
 // ── Dialogue ────────────────────────────────────────────────────────────────────────────────────
 
-/** `DialogueChoice` — `when` gate l'AFFICHAGE, `cost` est débité AVANT le flow. */
+/** `DialogueChoice` — `when` gate l'AFFICHAGE, `prix` est débité AVANT le flow. */
 export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   /** Identité STABLE du choix, unique dans son nœud (`listeCle`) : c'est elle que le verbe qui choisit la réponse
    *  désigne, jamais son rang dans la liste. */
@@ -627,15 +627,15 @@ export const dialogueChoiceSchema = nommerChamps(z.strictObject({
   when: conditionSchema.optional(),
   /** Prix de l'option (service payant : auberge, péage, pot-de-vin…). Le choix est RÉPÉTABLE mais
    *  désactivé si on ne peut pas payer ; à la sélection, le montant est débité AVANT le flow. */
-  cost: moneyPartialSchema.optional(),
+  prix: prixSchema.optional(),
   aliment: z.literal(true).optional(),
   /** LOGIQUE exécutée à la sélection : séquence d'effets + branches `si`/`test` (exécutée par `runFlow`). */
   flow: sceneFlowSchema.optional(),
   next: ref(NOEUDS).optional(),
-}).refine((choix) => !choix.aliment || choix.cost !== undefined, {
-  path: ['cost'],
-  message: 'coût requis pour un choix tarifé comme aliment.',
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, cost: { label: "coût" }, aliment: { label: "Aliment vendu" }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
+}).refine((choix) => !choix.aliment || choix.prix !== undefined, {
+  path: ['prix'],
+  message: 'prix requis pour un choix tarifé comme aliment.',
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, icon: { label: "icône" , texte: { regime: "technique"} }, when: { label: "condition" }, prix: { label: "prix" }, aliment: { label: "Aliment vendu" }, flow: { label: "enchaînement", transparent: true }, next: { label: "nœud suivant" , texte: { regime: "technique"} } });
 /** `DialogueNode` — `speakerId` = personnage de la scène dont le portrait/nom porte CE nœud. Réplique :
  *  `descRef` (verbatim) ⊕ `adapteDe` (`grammaire/prose.ts`). */
 export const dialogueNodeSchema = proseNommee(nommerChamps(z.strictObject({

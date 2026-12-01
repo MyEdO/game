@@ -444,6 +444,20 @@ export const porteeDeCotisationSchema = enumNomme({ compagnie: 'Compagnie' });
 export type PorteeDeCotisation = z.output<typeof porteeDeCotisationSchema>;
 const metaDeLaCotisation = { portee: { label: 'Cotisation de la compagnie' } };
 
+const metaDuMontant = { brass: { label: 'sous de cuivre', texte: { regime: 'technique', usage: 'formule mécanique résolue par la grammaire' } } } as const;
+/** Un montant en sous de cuivre, l'unité de compte de `engine/money.ts`. */
+const montantSchema = nommerChamps(z.strictObject({ brass: formulaSchema }), metaDuMontant);
+/** Un montant lu avant tout jet : sa formule n'admet aucun terme de jet (`formuleSansTirageSchema`). */
+export const montantSansTirageSchema = nommerChamps(z.strictObject({ brass: formuleSansTirageSchema }), metaDuMontant);
+
+/** Qui paie un prix : les bourses du groupe, celle d'un seul héros (le décideur d'un `choix`, sinon le meneur), ou celles
+ *  de toute la compagnie (`resoudreLePrix`). MyEdO/game#5468 */
+const payeurSchema = enumNomme({ groupe: 'Groupe', heros: 'Héros', compagnie: 'Compagnie' });
+
+/** Le prix d'un service : son montant, et qui le paie. MyEdO/game#5468 */
+export const prixSchema = nommerChamps(z.strictObject({ montant: montantSansTirageSchema, payeur: payeurSchema }), { montant: { label: 'montant' }, payeur: { label: 'payeur' } });
+export type Prix = z.output<typeof prixSchema>;
+
 const nomDOpManann = { op: z.literal('manann') };
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
@@ -728,7 +742,7 @@ const DECLARATIONS_D_OPS = {
    *  comme toute autre action du vocabulaire (`giveMoney.montant`, `giveXp.amount`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. */
-  money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), groupe: z.union([z.literal(true), porteeDeCotisationSchema]).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
+  money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: montantSchema, groupe: z.union([z.literal(true), porteeDeCotisationSchema]).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
   /** CRB 047 l.9 */
   px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: z.number().int().min(1) }), { op: { label: "opération" }, amount: { label: "PX" } }),
   /** CRB 047 l.41 */
@@ -899,7 +913,7 @@ const DECLARATIONS_D_OPS = {
   /** `commission` — MDG 15 l.261 */
   commission: nommerChamps(z.strictObject({
     op: z.literal('commission'),
-    montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+    montant: montantSchema,
   }), { op: { label: "opération"  }, montant: { label: "montant à la livraison" } }),
   /** `constructeurDEscale` — MDG 15 l.255 */
   constructeurDEscale: nommerChamps(z.strictObject({
@@ -910,7 +924,7 @@ const DECLARATIONS_D_OPS = {
   /** `rationsDEscale` — MDG 15 l.262 */
   rationsDEscale: nommerChamps(z.strictObject({
     op: z.literal('rationsDEscale'),
-    montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }),
+    montant: montantSchema,
   }), { op: { label: "opération"  }, montant: { label: "prix d’une ration-jour de vivres frais" } }),
   /** `marcheDuPort` : bascule des colonnes (`colonnes`), lot offert (`offre`) OU Demande accrue ailleurs (`demande`,
    *  `jours`), exclusifs. MDG 15 l.253, l.256, l.259, l.263 */
@@ -2589,10 +2603,11 @@ function branchesDeFlow<E, T, C, D, R>(feuille: z.ZodType<E>, condition: z.ZodTy
     variante('Choix', proseNommee(nommerChamps(z.strictObject({
       kind: z.literal('choix'),
       coutEnAvantage: coutDAvantage.optional(),
+      prix: prixSchema.optional(),
       icon: idDIconeSchema.optional(),
       oui: renvoi,
       non: renvoi.optional(),
-    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, icon: { label: "icône" , texte: { regime: "technique"} }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
+    }), { kind: { label: "type"  }, coutEnAvantage: { label: "coût en Avantage"  }, prix: { label: "prix" }, icon: { label: "icône" , texte: { regime: "technique"} }, oui: { label: "oui" }, non: { label: "non" } }), 'flow.choice.invite')),
   ]);
 }
 

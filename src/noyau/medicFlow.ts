@@ -28,7 +28,7 @@ import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks 
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
-import { fromBrass, toBrass, toMoney } from '../engine/money';
+import { fromBrass, toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
@@ -236,8 +236,8 @@ export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
   const m = garanti(etat.medic, p.mode, 'infirmerie du lancer');
   const reprise = m.surgery?.kind === p.mode ? m.surgery : undefined;
   const nouvelle = !reprise && estOperation(p.mode) ? operationArmee(etat, p, p.mode) : undefined;
-  const cout = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.cost;
-  const debits = cout ? payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) }, m.npc?.portee) : null;
+  const montant = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.montant;
+  const debits = montant ? payFromGroup(get, set, montant, { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: montant } } : {}) }, m.npc?.portee) : null;
   const surgery = reprise ?? (nouvelle && (debits ? { ...nouvelle, debits } : nouvelle));
   if (!surgery) return true;
   const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery };

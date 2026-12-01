@@ -9,7 +9,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById } from '../engine/items';
-import { careers, levelsForCareer } from '../data';
+import { carriereAuStatut } from './carriereAuStatut.testkit';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { formatMoney, fromBrass, toBrass, type StatusTier } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
@@ -32,14 +32,6 @@ const PISTOLE = 12;
 const REGLE: JeuDeRegles = { 'conserver-les-apparences': true };
 
 /** Une carrière et un niveau au Statut `tier` `standing`. */
-function carriereAuStatut(tier: StatusTier, standing: number): { career: string; careerLevel: number } {
-  for (const c of careers) {
-    const i = levelsForCareer(c.id).findIndex((l) => l.status.tier === tier && l.status.standing === standing);
-    if (i >= 0) return { career: c.id, careerLevel: i + 1 };
-  }
-  throw new Error(`aucune carrière au Statut ${tier} ${standing}`);
-}
-
 const rations = (n: number) => Array.from({ length: n }, (_, i) => ({ ...itemFromTrappingById('ration', idsDeTest)!, uid: `r${i}`, enc: 0 }));
 
 const heros = (id: string, tier: StatusTier, standing: number, over: Partial<Combatant> = {}): Combatant =>
@@ -232,12 +224,12 @@ describe('conserver les apparences — qui dépense pour qui (LDB 57 l.30-36)', 
     expect(heroDe(b, 'b').trainDeVie?.depense).toBe(0);
   });
 
-  it('motifs hors train de vie (cargaison, mise de jeu, Dialogue) : ne comptent pas', () => {
+  it('motifs hors train de vie (cargaison, mise de jeu, service) : ne comptent pas', () => {
     const b = banc([heros('a', 'argent', 4)]);
     creditBourse(b.getState, b.setState, 'a', fromBrass(100 * PISTOLE));
     payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'cargaison' });
     debitBourse(b.getState, b.setState, 'a', fromBrass(PISTOLE), { motif: 'jeuDeTaverne' });
-    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'dialogue' });
+    payFromGroup(b.getState, b.setState, fromBrass(PISTOLE), { motif: 'service' });
     expect(heroDe(b, 'a').trainDeVie).toBeUndefined();
   });
 });

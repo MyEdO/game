@@ -7,7 +7,7 @@
 import type { IconId } from '../data/schemas/icons';
 import { Combatant, DIFFICULTE_PAR_DEFAUT, type Difficulty, type EffectSource, type TerreurSubie } from './types';
 import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
-import { lecturesDuProcessus } from '../data/lecturesDuProcessus';
+import { idsDeLaSousListe } from '../data/schemas/catalogue/ids';
 import { CIBLE_D_APPARTENANCE } from '../data/schemas/grammaire/sousListes';
 import { t } from '../i18n';
 import { RNG } from './dice';
@@ -783,10 +783,9 @@ export type TypeAcquis = typeof PSY.animosite | typeof PSY.haine | typeof PSY.ph
  *  arbitrage du 2026-11-18, #4056 */
 export const TRAITS_DE_TRAUMA = [PSY.haine, PSY.animosite, PSY.phobie] as const satisfies readonly TypeAcquis[];
 
-/** Les Cibles d'un Trait de Trauma : les Groupes d'appartenance (`CIBLE_D_APPARTENANCE`) dans l'ordre de
- *  `groups.json`, sans Cible par défaut. LDB 21 l.93 */
-export const ciblesDeTrauma = (): CiblesAcquises =>
-  ({ candidats: lecturesDuProcessus().idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE).map((id) => ciblePsy.groupe(id)) });
+// LDB 21 l.93
+export const ciblesDeTrauma = (cat: Catalogue): CiblesAcquises =>
+  ({ candidats: idsDeLaSousListe('groupe', CIBLE_D_APPARTENANCE, cat).map((id) => ciblePsy.groupe(id)) });
 
 /** Les Traits psy que `c` possède : ceux de sa fiche et ceux que suspend un effet actif (`suppressedPsych`). */
 export const traitsPsyPossedes = (c: Pick<Combatant, 'psychTraits' | 'activeEffects'>): PsychTrait[] =>

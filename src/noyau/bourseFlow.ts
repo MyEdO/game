@@ -17,10 +17,13 @@ import { compteOuvert, compterLaDepense, MOTIFS_DE_DEPENSE, trainDeVieCompte, ty
 import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, meneurDuMonde } from './monde/combatants';
 import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
-import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
+import type { PorteeDeCotisation, Prix } from '../data/schemas/grammaire/mecanique';
+import { valeurSansTirage } from '../engine/formule';
+import { referentDeScene } from './navireOps';
+import { garanti } from '../lib/garanti';
 import { t, type MsgKey } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { tableTotale } from '../lib/tableTotale';
@@ -42,14 +45,79 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
   return totalDesBourses(porteursDeLaCotisation(get(), portee));
 }
 
-/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 */
-export const porteursDeLaCotisation = (s: EtatDesCompagnies, portee?: PorteeDeCotisation): Combatant[] =>
-  portee === 'compagnie' ? membresDeLaCompagnieDuGroupe(s) : s.party;
+/** Qui cotise : toute la compagnie, le seul héros `heros` (absent : personne ne porte la dépense), sinon le groupe.
+ *  MyEdO/game#5468 */
+type Cotisation = PorteeDeCotisation | { heros: string | undefined };
+
+/** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
+export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
+  if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
+  if (cotisation === undefined) return s.party;
+  const id = cotisation.heros;
+  const heros = id === undefined ? undefined : s.party.find((h) => h.id === id) ?? membresDeLaCompagnieDuGroupe(s).find((h) => h.id === id);
+  return heros ? [heros] : [];
+}
 
 /** Somme des bourses d'un groupe donné (forme PURE de `partyMoneyTotal`, pour un verdict sur un état). */
 export function totalDesBourses(party: Combatant[]): Money {
   return party.reduce((sum, h) => moneyAdd(sum, bourseOf(h)), ZERO_MONEY);
 }
+
+/** La cotisation que le `payeur` d'un prix sollicite (`porteursDeLaCotisation`) ; `payeurId` : le héros qui paie un prix
+ *  `heros`. MyEdO/game#5468 */
+function cotisationDuPrix(payeur: Prix['payeur'], payeurId: string | undefined): Cotisation | undefined {
+  if (payeur === 'heros') return { heros: payeurId };
+  return payeur === 'compagnie' ? payeur : undefined;
+}
+
+/** Pourquoi `montant` ne se paie pas : aucun héros ne porte la cotisation d'un seul héros, ou les bourses de ses
+ *  porteurs (`porteursDeLaCotisation`), ceux que `payFromGroup` débite, ne le couvrent pas ; `null` s'il se paie.
+ *  Verdict UNIQUE d'une dépense. */
+export function refusDuMontant(s: EtatDesCompagnies, montant: Money, cotisation?: Cotisation): string | null {
+  if (typeof cotisation === 'object' && cotisation.heros === undefined) return t('bourse.prixSansPayeur');
+  return canAfford(totalDesBourses(porteursDeLaCotisation(s, cotisation)), montant) ? null : t('bourse.montantRefuse', { cost: formatMoney(montant) });
+}
+
+/** Ce que tout prix paie, au seul motif des prix. MyEdO/game#5468 */
+const MOTIF_DU_PRIX = 'service' satisfies MotifDeDepense;
+
+/** Un prix résolu sur qui le paie : son montant, son payeur et la cotisation qui le débite. MyEdO/game#5468 */
+export interface PrixResolu { montant: Money; payeur: Prix['payeur']; cotisation: Cotisation | undefined }
+
+/** Le prix `prix` payé, pour un payeur `heros`, par le héros `payeurId` : son montant, jamais négatif, évalué contre ce
+ *  héros, sinon contre le référent de scène de sa cotisation (`referentDeScene`). Sans héros qui le paie, son montant
+ *  est nul et son refus le dit (`refusDuPrix`). MyEdO/game#5468 */
+export function resoudreLePrix(s: Jeu, prix: Prix, payeurId: string | undefined): PrixResolu {
+  const cotisation = cotisationDuPrix(prix.payeur, payeurId);
+  const referent = typeof cotisation === 'object'
+    ? porteursDeLaCotisation(s, cotisation)[0]
+    : garanti(referentDeScene(s, prix.payeur === 'compagnie' ? prix.payeur : undefined), 'prix', 'porteur de la cotisation');
+  const montant = referent ? fromBrass(Math.max(0, Math.round(valeurSansTirage(prix.montant.brass, referent)))) : ZERO_MONEY;
+  return { montant, payeur: prix.payeur, cotisation };
+}
+
+/** Un prix hors d'un nœud `choix` (action, réponse, flow de scène) : le héros qui paie un prix `heros` est le meneur du
+ *  monde (`meneurDuMonde`). MyEdO/game#5468 */
+export const prixHorsChoix = (s: Jeu, prix: Prix): PrixResolu => resoudreLePrix(s, prix, meneurDuMonde(s)?.id);
+
+/** Pourquoi le prix résolu ne se paie pas (`refusDuMontant`) ; `null` s'il se paie. */
+export const refusDuPrix = (s: EtatDesCompagnies, prix: PrixResolu): string | null => refusDuMontant(s, prix.montant, prix.cotisation);
+
+/** Paie le prix résolu, ou rend son refus sans rien débiter. */
+export function payerLePrix(get: Get, set: Set, prix: PrixResolu): string | null {
+  const refus = refusDuPrix(get(), prix);
+  if (!refus) payFromGroup(get, set, prix.montant, { motif: MOTIF_DU_PRIX }, prix.cotisation);
+  return refus;
+}
+
+/** Ce que l'étape d'un nœud `choix` porte de son prix, sérialisable. */
+type MetaDuPrix = { prixDuChoix?: number; payeurDuChoix?: Prix['payeur'] };
+export const metaDuPrix = (prix: PrixResolu): MetaDuPrix => ({ prixDuChoix: toBrass(prix.montant), payeurDuChoix: prix.payeur });
+/** Le prix que l'étape d'un nœud `choix` porte, payé par son décideur `deciseurId` pour un payeur `heros`. */
+export const prixDeLEtape = (meta: MetaDuPrix | undefined, deciseurId: string | undefined): PrixResolu | undefined =>
+  meta?.prixDuChoix !== undefined && meta.payeurDuChoix
+    ? { montant: fromBrass(meta.prixDuChoix), payeur: meta.payeurDuChoix, cotisation: cotisationDuPrix(meta.payeurDuChoix, deciseurId) }
+    : undefined;
 
 /** La bourse de la compagnie `id` : la somme des bourses de son effectif (`effectifDeLaCompagnie`), une vue, jamais une
  *  monnaie de la compagnie. MyEdO/game#5251 */
@@ -152,8 +220,8 @@ export function payWithAllocation(
  *  coût des bourses (ORDRE du groupe, chaque héros jusqu'à son solde), ATOMIQUEMENT via `payWithAllocation`
  *  (l'allocation gloutonne est bâtie en cuivre par `toBrass`/`fromBrass`). Sans bénéficiaires, la dépense se
  *  répartit par tête sur les héros vivants du groupe (`perHead`). Renvoie l'allocation débitée, `null` sur refus. */
-export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, portee?: PorteeDeCotisation): Record<string, Money> | null {
-  const porteurs = porteursDeLaCotisation(get(), portee);
+export function payFromGroup(get: Get, set: Set, cost: Money, depense: Depense, cotisation?: Cotisation): Record<string, Money> | null {
+  const porteurs = porteursDeLaCotisation(get(), cotisation);
   if (!canAfford(totalDesBourses(porteurs), cost)) return null;
   const debits = debitsDesPorteurs(porteurs, toBrass(cost));
   return payWithAllocation(get, set, { debits, motif: depense.motif,

@@ -24,6 +24,7 @@ import {
   achatALEchoppe,
   opsSurUnMembre,
   prixDAchat,
+  refusDuMontant,
   toBrass,
   unitesDeLObjet,
   unitesDuTrapping,
@@ -54,7 +55,7 @@ import {
 } from './valeurs';
 import { PartieDuRoguelite, Heros } from './etat';
 import { enRuine } from './village';
-import { auComptoir, auNoyau, bourseDe, heros, jouerDesGestes, refusDeLaBourse } from './outils';
+import { auComptoir, auNoyau, heros, jouerDesGestes } from './outils';
 import { voir } from './quete';
 
 /** Le prix de l'objet `id` au hameau : son prix d'achat au marchand du noyau, à l'échelle des prix du hameau
@@ -192,10 +193,10 @@ const hospice = (e: PartieDuRoguelite): Echoppe => echoppe('herboriste', provisi
 const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
 
 /** Pourquoi le héros ne peut pas acheter ce qui coûte `prix` : il est en expédition, ou les bourses de la compagnie ne
- *  le couvrent pas (`refusDeLaBourse`) ; `null` s'il le peut. */
+ *  le couvrent pas (`refusDuMontant`) ; `null` s'il le peut. */
 function refusDAchat(e: PartieDuRoguelite, h: Heros, prix: Money): string | null {
   if (e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return 'Ce héros est en expédition.';
-  return refusDeLaBourse(bourseDe(e.roster), prix);
+  return refusDuMontant(e.etat, prix, 'compagnie');
 }
 
 /** Le geste que `geste` fait sur l'objet neuf de l'acheteur, lu dans la partie au moment de le jouer (`neuf`). */

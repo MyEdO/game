@@ -1,5 +1,5 @@
 // MESURE du LIBELLÉ DE RÉPONSE qui RECOPIE ce que la fenêtre annonce — le Test de son flux, le coût de
-// son `cost` (#1869) — la classe de poison
+// son `prix` (#1869) — la classe de poison
 // que la garde `src/scenes/dialogue-label-sans-test.test.ts` refuse ABSOLUMENT (aucune exemption,
 // aucun stock, aucune baseline : le compte attendu est ZÉRO).
 //

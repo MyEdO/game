@@ -3,7 +3,7 @@ import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue
 import { effectTableDie, findEffectTableById, issueDeTable } from '../data/schemas/catalogue/effectTables';
 import { findTableEntry } from '../engine/tables';
 import { libelleEffet, type Effect, type Flow } from '../data/schemas/defs-scenes/effets';
-import { cibleDeFeuilleSchema } from '../data/schemas/grammaire/mecanique';
+import { cibleDeFeuilleSchema, type PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
 import type { EtatDeJeu, Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -45,7 +45,7 @@ import { verdictApprentissage } from '../engine/grimoire';
 import { isMagicMissile } from '../engine/magic';
 import { applyFall } from '../engine/movement';
 import { bonus, effectiveChar } from '../engine/characteristics';
-import { acteurOuPnjDeScene, ficheDuPnjDeScene, type EtatDesFichesDePnj } from './monde/sceneNpc';
+import { acteurOuPnjDeScene, ficheDuPnjDeScene } from './monde/sceneNpc';
 import {
   refusDesSortsChoisis,
   sortsImprimes,
@@ -104,9 +104,9 @@ import { harvestProfileFor, harvestSizeOf, harvestYield, testsDeRecolte } from '
 import { applySummon } from './summonFlow';
 import { contractDisease, contractDiseaseOnce, exposerALaMaladie, applyContraction, diseaseDefs } from '../engine/disease';
 import { memoParVersion } from '../data/versionDataset';
-import { HEAL_SKILL, type HealMode } from '../engine/healing';
+import { HEAL_SKILL } from '../engine/healing';
 import { ouvrirLeMedecin, refusDeSoins } from './medicFlow';
-import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicCost, type MedicNpc } from './acteDeSoin';
+import { pratiqueLActe, refusDeLActeALInfirmerie, type MedicNpc } from './acteDeSoin';
 import { contagionsDues, crochetDeZone, ouvrirLeNombreDAttaquesSubies, ouvrirLesContagions, refusDuLancer } from './combatFlow';
 import { activeSeaPrecipitation, openPortAt, setVesselHull } from './seaVoyageFlow';
 import { placeById, quaiDuGroupe } from './worldMap';
@@ -127,9 +127,15 @@ import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
-import { toBrass, fromBrass, toMoney } from '../engine/money';
+import { avecLeMontant, toBrass, fromBrass, toMoney } from '../engine/money';
 import {
+  metaDuPrix,
   mouvementDeLaBourseDuGroupe,
+  payerLePrix,
+  prixDeLEtape,
+  prixHorsChoix,
+  refusDuPrix,
+  resoudreLePrix,
   condCtx,
   conditionCtxDe,
   totalDesBourses,
@@ -197,8 +203,7 @@ import {
   meneurDuMonde,
   rencontreEngagee,
 } from './monde/combatants';
-import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDuNavire } from './navireOps';
-import type { Referent } from '../engine/formule';
+import { appliquerAuNavire, navireVise, ouvrirLeTestDEquipage, referentDeScene } from './navireOps';
 import { marinsDuRole } from '../engine/shipCritical';
 import { garanti } from '../lib/garanti';
 import { humanizeFlowSentence } from './codex/humanize';
@@ -1064,24 +1069,16 @@ export function entreesDesOpsDuMonde(lignes: ReturnType<typeof jouerLesOpsDuMond
   return lignes.map((ligne) => typeof ligne === 'string' ? ligneDeTexte(ligne) : ligne);
 }
 
-/** MyEdO/game#5251 */
-function referentDOpDuMonde(s: Jeu, o: GameOp): Combatant | undefined {
-  const meneur = meneurDuMonde(s);
-  if (meneur) return meneur;
-  const compagnie = (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie')
-    || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie');
-  return compagnie ? porteursDeLaCotisation(s, 'compagnie').find((h) => !h.dead) : undefined;
-}
+/** La cotisation que l'op du monde `o` sollicite. MyEdO/game#5251 */
+const porteeDeLOpDuMonde = (o: GameOp): PorteeDeCotisation | undefined =>
+  (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie') || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie') ? 'compagnie' : undefined;
 
 /** MDG 15 l.245-247 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
   const { reste, lignes } = jouerLesOpsDuMonde(env.get, env.set, e.ops, {
     label: e.label ?? env.label, rng,
-    referent: (o) => {
-      const porteur = referentDOpDuMonde(env.get(), o);
-      return porteur && (referentDuNavire(env.get, env.set) ?? porteur);
-    },
+    referent: (o) => referentDeScene(env.get(), porteeDeLOpDuMonde(o)),
     heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
     ...(env.source !== undefined ? { source: env.source } : {}),
   });
@@ -1455,7 +1452,7 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     return ouverte ? after : sinon;
   };
   const porte = porteur !== undefined ? avecLePorteur(flow, porteur.heroId) : flow;
-  return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(porte), (de) => Math.round(resolveFormula(de, referentDeScene(get, set), battleRng()))), { // #2097
+  return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(porte), (de) => Math.round(resolveFormula(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), battleRng()))), { // #2097
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
     // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
     conditions: () => {
@@ -1505,32 +1502,29 @@ const detailDeBranche = (f: Flow | undefined): { detail?: string } => {
   return detail ? { detail } : {};
 };
 
-/** Référent d'une valeur de scène sans combattant (valeur liée `lierLesTirages`, bourse du groupe) : le navire de
- *  campagne (Taille, valeur de la cargaison) quand il y en a un, sinon le meneur du groupe. MDG 15 l.246-247 */
-function referentDeScene(get: Get, set: SetFn): Referent | Combatant {
-  return referentDuNavire(get, set) ?? garanti(meneurDuMonde(get()), 'valeur liée', 'meneur du groupe');
-}
-
 /**
  * Ouvre la DÉCISION d'un nœud `choix` d'un Flow de scène (`runFlow`) : une étape de choix `choixDeFlux`
  * au PORTEUR du Flow (le héros qui a tiré la rangée, donc le siège qui le tient), sinon au MENEUR du groupe, oui / renoncer,
  * porteuse de la suite (`differeLaSuite`), dont l'applier joue la branche. Un porteur qu'aucun siège ne tient
  * (`tenuParUnHumain`) se résout d'office et prend « oui » (`defaultChoice`), comme la décision automatique d'un choix de
- * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), ou
- * personne pour décider — la branche « non » se joue alors.
+ * combat (`resolveFlowChoice`). `false` quand le nœud n'est pas offert : un coût d'Avantage hors combat (LDB 14 l.219), un
+ * `prix` que ses payeurs ne couvrent pas (`refusDuPrix` ; le décideur paie un prix `heros`), ou personne pour décider —
+ * la branche « non » se joue alors.
  */
 function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: 'choix' }>, label: string, sl?: number, porteur?: PorteurDuFlow): boolean {
   const decideur = porteur !== undefined ? actorIn(get(), porteur.heroId) : meneurDeboutDuMonde(get()) ?? meneurDuMonde(get());
   if (node.coutEnAvantage != null || !decideur) return false;
+  const prix = node.prix && resoudreLePrix(get(), node.prix, decideur.id);
+  if (prix && refusDuPrix(get(), prix)) return false;
   openChoice(get, set, {
     title: label, purpose: 'test', icon: node.icon ?? 'interface/reflexion',
     id: `choixDeFlux-${node.invite}`, kind: 'choixDeFlux', actorId: decideur.id, label: dataLabel(node.invite),
     options: [
-      { key: 'oui', label: dataLabel(node.invite), ...detailDeBranche(node.oui) },
+      { key: 'oui', label: dataLabel(avecLeMontant(node.invite, prix?.montant)), ...detailDeBranche(node.oui) },
       { key: 'non', label: t('opt.renoncer'), ...detailDeBranche(node.non) },
     ],
     defaultChoice: 'oui',
-    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
+    meta: { differeLaSuite: true, choiceYes: node.oui, choiceNo: node.non ?? EMPTY_FLOW, flowLabel: label, ...(prix ? metaDuPrix(prix) : {}), ...(sl !== undefined ? { flowSl: sl } : {}), ...(porteur !== undefined ? { flowPorteur: porteur.heroId } : {}), ...(porteur?.source !== undefined ? { flowSource: porteur.source } : {}) },
   });
   return true;
 }
@@ -1736,7 +1730,7 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Comba
 function refusDesOps(s: Jeu, e: EffectOp): string | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o)).find((r) => r !== null);
   if (refus !== undefined) return refus;
-  if (e.ops.some((o) => estOpDuMonde(o) && (!exigeUnReferent(o) || referentDOpDuMonde(s, o)))) return null;
+  if (e.ops.some((o) => estOpDuMonde(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) });
@@ -1868,13 +1862,15 @@ function priantDeLaPetitePriere(s: Pick<Jeu, 'party'>, e: Extract<Effect, { type
 }
 
 /** Le soigneur de l'effet `medicalAid` : sa fiche, sa Guérison, son Bonus d'Intelligence, les actes qu'il pratique
- *  (`pratiqueLActe`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ; LDB 10 l.184 ; LDB 75 ; PUR. */
-function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
+ *  (`pratiqueLActe`), leur tarif résolu (`prixHorsChoix`) et qui les paie, ou la raison qu'il ne soigne pas. LDB 09 l.30 ;
+ *  LDB 10 l.184 ; LDB 75 ; PUR. */
+function soigneurDuSoinPayant(s: Jeu, e: Extract<Effect, { type: 'medicalAid' }>): MedicNpc | { refus: string } {
   const npc = ficheDuPnjDeScene(s, e.entityId.id);
   if (!npc) return { refus: t('eff.medecinSansPnj', { id: e.entityId.id || '(aucun)' }) };
   if (!peutTenter(npc)) return { refus: refusNePeutTenter(npc, { skill: { id: HEAL_SKILL } }) };
   if (!possesses(npc, { id: HEAL_SKILL })) return { refus: t('eff.medecinSansCompetenceDeSoin', { name: nomDe(npc) }) };
-  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act));
+  const acts = (e.acts ?? []).filter((a) => pratiqueLActe(npc, a.act))
+    .map(({ act, montant }) => ({ act, ...(montant ? { montant: prixHorsChoix(s, { montant, payeur: e.portee ?? 'groupe' }).montant } : {}) }));
   if (!acts.length) return { refus: t('eff.medecinSansActe', { name: nomDe(npc) }) };
   return {
     id: e.entityId.id,
@@ -1888,7 +1884,7 @@ function soigneurDuSoinPayant(s: EtatDesFichesDePnj, e: Extract<Effect, { type: 
 
 /** Chaque acte du soin payant `e` sur le membre `patientId`, son tarif et son refus à l'infirmerie
  *  (`refusDeLActeALInfirmerie`), sans l'ouvrir ; sinon la raison que le soigneur ne soigne pas. PUR. */
-export function actesDuSoinPayant(s: Jeu, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): { act: HealMode; cost?: MedicCost; refus: string | null }[] | { refus: string } {
+export function actesDuSoinPayant(s: Jeu, e: Extract<Effect, { type: 'medicalAid' }>, patientId: string): (MedicNpc['acts'][number] & { refus: string | null })[] | { refus: string } {
   const npc = soigneurDuSoinPayant(s, e);
   if ('refus' in npc) return npc;
   const infirmerie = { ...s, medic: { npc, patientId }, pendingSurgery: null };
@@ -2795,7 +2791,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   medicalAid: {
     group: 'Combat & social', label: libelleEffet('medicalAid'), icon: 'medical/soins-payants',
     // tarif par défaut : « aide médicale 4-6 pistoles » (LDB 75) → 5 pa
-    make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', cost: { silver: 5 } }], entityId: { id: '' } }),
+    make: () => ({ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: '' } }),
     refusDOuverture: (e, s) => { const soigneur = soigneurDuSoinPayant(s, e); return 'refus' in soigneur ? soigneur.refus : refusDeSoins(s, undefined, soigneur); },
     apply: (e, env) => { openMedicalAidEffect(env.get, env.set, e); }, // soins payants d'un PNJ : ouvre son infirmerie (actes tarifés)
     // Le soigneur PORTE ses stats (LDB 09 l.30) ; un soigneur absent de la scène, le parse le refuse
@@ -3055,7 +3051,7 @@ export const TABLES = {
       const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
       const ctx: ContexteDuMonde = {
         rng: battleRng(),
-        referent: (op) => get().party.find((h) => heros.includes(h.id) && !h.dead) ?? referentDOpDuMonde(get(), op),
+        referent: (op) => get().party.find((h) => heros.includes(h.id) && !h.dead) ?? referentDeScene(get(), porteeDeLOpDuMonde(op)),
         heros: () => heros, des,
         ...(label !== undefined ? { label } : {}),
         ...(source !== undefined ? { source } : {}),
@@ -3077,8 +3073,11 @@ export const TABLES = {
      *  du Flow qui l'a ouverte. La continuation est la suite confiée à l'étape (`apresSuite`). */
     choixDeFlux: (get, set, step) => {
       if (step.chosen !== 'oui' && step.chosen !== 'non') return;
-      const branche = (step.chosen === 'oui' ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       const porteur = step.meta?.flowPorteur;
+      const prix = step.chosen === 'oui' ? prixDeLEtape(step.meta, porteur ?? step.actorId) : undefined;
+      const refus = prix ? payerLePrix(get, set, prix) : null;
+      if (refus) refuserGeste(get, set, refus);
+      const branche = (step.chosen === 'oui' && !refus ? step.meta?.choiceYes : step.meta?.choiceNo) ?? EMPTY_FLOW;
       jouerFlowEntier(runFlow(get, set, branche, step.meta?.flowLabel, step.meta?.flowSl, porteur !== undefined ? { heroId: porteur, ...(step.meta?.flowSource !== undefined ? { source: step.meta.flowSource } : {}) } : undefined));
       return { applique: [] };
     },

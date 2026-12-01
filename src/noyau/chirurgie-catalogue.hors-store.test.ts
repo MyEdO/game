@@ -13,7 +13,7 @@ import { ouvrirLeMedecin } from './medicFlow';
 const tarif = 5;
 const medecin: MedicNpc = {
   id: 'chirurgien-du-banc', label: fixtureText('Chirurgien du banc'),
-  skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'chirurgie', cost: { brass: tarif } }],
+  skill: { id: 'guerison', value: 50 }, intBonus: 4, acts: [{ act: 'chirurgie', montant: fromBrass(tarif) }],
 };
 
 // LDB 10 l.184 ; LDB 12 l.172

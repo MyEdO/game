@@ -29,17 +29,15 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
-import { toMoney, canAfford, type Money } from '../engine/money';
+import type { Money } from '../engine/money';
 import { t } from '../i18n';
-import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import { refusDuMontant } from './bourseFlow';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { refusEnCombat } from './verrousDeFiche';
 import { placeDuHeros } from './compagnies';
 import { ecrireActeur } from './monde/combatants';
-
-export interface MedicCost { gold?: number; silver?: number; brass?: number }
 
 /** PNJ soigneur payant (effet `medicalAid`) : sa compétence + son tarif PAR ACTE. La Compétence est
  *  une RÉFÉRENCE portant sa valeur de Test imprimée (`SkillRef`) — le PNJ n'a pas de fiche. */
@@ -48,7 +46,8 @@ export interface MedicNpc {
   label: PlayerText;
   skill: SkillRef;
   intBonus: number;
-  acts: { act: HealMode; cost?: MedicCost }[];
+  /** Le tarif de chaque acte, résolu à l'ouverture de l'infirmerie (`prixHorsChoix`). */
+  acts: { act: HealMode; montant?: Money }[];
   /** Qui paie les actes : le groupe, ou la compagnie du groupe (`porteursDeLaCotisation`). */
   portee?: PorteeDeCotisation;
 }
@@ -216,7 +215,7 @@ export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compa
   if (m.npc) {
     const offer = m.npc.acts.find((a) => a.act === act);
     if (!offer) return t('medic.acteNonPropose', { pnj: m.npc.label });
-    return offer.cost && !canAfford(totalDesBourses(porteursDeLaCotisation(s, m.npc.portee)), toMoney(offer.cost)) ? t('medic.tooExpensive') : null;
+    return offer.montant ? refusDuMontant(s, offer.montant, m.npc.portee) : null;
   }
   if (bestHealerFor(s.party, act, m.soigneurId)) return null;
   if (m.soigneurId !== undefined) return t('medic.soigneurSansActe', { name: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) });

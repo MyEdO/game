@@ -1,13 +1,16 @@
 /**
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
-import { ID_DE_L_AUBERGE, nomDeCarriere, paiementEnTrophees, refusDeRenouvelerLeReposDuLieu, reposDeLAuberge, TROPHEE } from '../noyau';
+import {
+  EMPTY_FLOW, ID_DE_L_AUBERGE, nomDeCarriere, paiementEnTrophees, prixALaCompagnie, refusDeRenouvelerLeReposDuLieu, refusDuMontant, reposDeLAuberge, toBrass,
+  TROPHEE,
+} from '../noyau';
 
 import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './valeurs';
 import { PartieDuRoguelite, Heros, renouvelerLesCandidats } from './etat';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents } from './sejours';
-import { auComptoir, bourseDe, cotiser, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
+import { auComptoir, enCouronnes, heros, noter } from './outils';
 
 /** Les bâtiments qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
 const SERVENT_DES_LE_DEBUT: ReadonlySet<IdBatiment> = new Set(['relais', 'forge', 'cartographe']);
@@ -20,7 +23,7 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
   if (!p) return 'Déjà au plus haut.';
   const prix = enCouronnes(p.cout);
   const repos = id === 'relais' ? reposDeLAuberge(qualiteDeLaChambre({ batiments: { relais: e.batiments.relais + 1 } })) : null;
-  const refus = refusDeLaBourse(bourseDe(e.roster), prix)
+  const refus = refusDuMontant(e.etat, prix, 'compagnie')
     ?? (e.trophees < p.trophees ? `Il faut ${p.trophees} trophée(s).` : null)
     ?? (repos ? refusDeRenouvelerLeReposDuLieu(e.etat, ID_DE_L_AUBERGE, repos) : null);
   if (refus) return refus;
@@ -28,9 +31,8 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
     const resultat = e.renouvelerLeReposDuLieu(ID_DE_L_AUBERGE, repos);
     if (resultat.refus) return resultat.refus;
   }
-  const manque = cotiser(e, prix);
-  if (manque) return manque;
-  if (p.trophees) auComptoir(e, paiementEnTrophees(p.trophees, TROPHEE));
+  const paye = auComptoir(e, p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW, undefined, prixALaCompagnie(toBrass(prix)));
+  if (paye.refus) return paye.refus;
   e.modifierContenu((contenu) => { contenu.batiments[id]++; });
   noter(e, `${BATIMENTS.find((b) => b.id === id)!.nom} : ${phraseDuPalier(p)}.`);
   if (id === 'relais') renouvelerLesCandidats(e);

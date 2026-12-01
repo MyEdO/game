@@ -150,10 +150,10 @@ const dlgMedecin = {
           flow: flowOf([{
             type: 'medicalAid',
             acts: [
-              { act: 'blessures', cost: { silver: 4 } },
-              { act: 'hemorragie', cost: { silver: 4 } },
-              { act: 'traumatisme', cost: { silver: 5 } },
-              { act: 'chirurgie', cost: { silver: 6 } },
+              { act: 'blessures', montant: { brass: 48 } },
+              { act: 'hemorragie', montant: { brass: 48 } },
+              { act: 'traumatisme', montant: { brass: 60 } },
+              { act: 'chirurgie', montant: { brass: 72 } },
             ],
             entityId: { id: 'medecin' },
           }]),
@@ -208,7 +208,7 @@ const dlgTaverne = {
           // Repas de MIDI (sans dormir) : prix de groupe d'auteur — la nuit passe par la modale de Repos.
           label: 'Repas chaud pour le groupe.',
           icon: 'repos/ragout',
-          cost: { silver: 4 },
+          prix: { montant: { brass: 48 }, payeur: 'groupe' },
           aliment: true,
           flow: flowOf([{ type: 'mealParty' }, { type: 'journal', desc: 'Ragoût, pain noir et bière : le groupe est nourri pour la journée.' }]),
         },
@@ -263,7 +263,7 @@ const dlgFrere = {
           id: 'recevoir-soins',
           label: 'Recevoir des soins (actes payants).',
           icon: 'medical/soins-payants',
-          flow: flowOf([{ type: 'medicalAid', acts: [{ act: 'blessures', cost: { silver: 5 } }, { act: 'hemorragie', cost: { silver: 5 } }], entityId: { id: 'frere' } }]),
+          flow: flowOf([{ type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }, { act: 'hemorragie', montant: { brass: 60 } }], entityId: { id: 'frere' } }]),
         },
         {
           id: 'recevoir-benediction',
@@ -280,7 +280,7 @@ const dlgFrere = {
           id: 'faire-don',
           label: 'Faire un don au tronc.',
           icon: 'ressource/bourse',
-          cost: { gold: 1 },
+          prix: { montant: { brass: 240 }, payeur: 'groupe' },
           flow: flowOf([{ type: 'journal', desc: 'La pièce sonne au fond du tronc. Frère Anselm hoche la tête, sincèrement ému.' }]),
         },
         {
