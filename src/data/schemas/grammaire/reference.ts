@@ -409,15 +409,19 @@ export const weaponSchema = nommerChamps(z.strictObject({
 export const sommeSchema = nommerNoeud(nommerChamps(z.strictObject({ monnaie: monnaieSchema, count: countSpecSchema }), { monnaie: { label: 'monnaie' }, count: { label: 'nombre de pièces' } }), { label: 'somme d’argent' });
 export type Somme = z.infer<typeof sommeSchema>;
 
+const idDObjetDeCatalogue = idDe('trapping');
+
 /** Objet du catalogue doté tel quel, sans emplacement : sa `spec` est la précision de la dotation, pas une
  *  Spécialisation. Membre d'un lot (`lotDeDotationSchema`). */
-const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(z.strictObject({
-  id: idDe('trapping'),
+const objetDeCatalogueSansApparence = nommerNoeud(nommerChamps(marquerProduit(z.strictObject({
+  id: idDObjetDeCatalogue,
   spec: z.string().optional(),
   count: countSpecSchema.optional(),
   qualities: listeSansCle(z.array(qualityRefSchema)).optional(),
   valeur: sommeSchema.optional(),
-}), { id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' } }), { label: 'objet du catalogue' });
+}), 'dotationDObjet', 'objet', { id: idDObjetDeCatalogue }), {
+  id: { label: 'identifiant' }, spec: { label: 'précision' }, count: { label: 'nombre' }, qualities: { label: 'qualités' }, valeur: { label: 'valeur' },
+}), { label: 'objet du catalogue' });
 
 const avecApparenceDeDotation = <N extends z.ZodType<{ apparence?: { id: string } }>>(noeud: N): N =>
   avecApparenceDObjetDonne(noeud, (valeur) => valeur);
@@ -439,7 +443,7 @@ export type ClasseDeQualite = z.infer<typeof classeDeQualiteSchema>;
 /** Dotation d'un objet du catalogue : l'objet, et son emplacement « Atouts au choix » (`qualityChoice`), sa classe de
  *  qualité. LDB 60 */
 const formeDObjetDote = <S extends typeof objetDeCatalogueSansApparence.shape>(objet: z.ZodObject<S>, id = objet.shape.id) =>
-  z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional() });
+  marquerProduit(z.strictObject({ ...objet.shape, id, qualityChoice: classeDeQualiteSchema.optional() }), 'dotationDObjet', 'objet', { id });
 
 function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
   objet: z.ZodObject<S>,
@@ -447,9 +451,9 @@ function dotationDObjet<S extends typeof objetDeCatalogueSansApparence.shape>(
   controler?: (forme: ReturnType<typeof formeDObjetDote<S>>) => ReturnType<typeof formeDObjetDote<S>>,
 ) {
   const forme = formeDObjetDote(objet, id);
-  return marquerProduit(nommerNoeud(nommerChamps(controler?.(forme) ?? forme, {
+  return nommerNoeud(nommerChamps(controler?.(forme) ?? forme, {
     ...metaDesChamps(objet, { exigees: true }), qualityChoice: { label: 'qualité au choix' },
-  }), { label: 'objet du catalogue' }), 'dotationDObjet', 'objet', { id });
+  }), { label: 'objet du catalogue' });
 }
 export const dotationDeCatalogueSchema = dotationDObjet(objetDeCatalogueSchema, undefined, avecApparenceDeDotation);
 
