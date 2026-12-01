@@ -134,15 +134,15 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
   });
 
   describe('payFromGroup — DÉPENSE DE GROUPE gloutonne (succès ssi le TOTAL suffit)', () => {
-    it('total suffisant réparti sur 3 bourses (dont une à 0) → true, somme débitée = cost', () => {
+    it('total suffisant réparti sur 3 bourses (dont une à 0) → son allocation, somme débitée = cost', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest); bourseInstanceOf(a)!.money = M(0, 5, 0); // 60 sc
       const b = makeHero('b');                                                        // 0 sc (pas de bourse)
       const c = ensureBourse(makeHero('c'), idsDeTest); bourseInstanceOf(c)!.money = M(0, 3, 0); // 36 sc
       const { get, set } = makeHarness([a, b, c]);
       const before = partyMoneyTotal(get); // 96 sc = M(0,8,0)
       const cost = M(0, 6, 0);              // 72 sc
-      const ok = payFromGroup(get, set, cost, { motif: 'passage' });
-      expect(ok).toBe(true);
+      const debits = payFromGroup(get, set, cost, { motif: 'passage' });
+      expect(debits, 'l’allocation débitée, payeur par payeur').toEqual({ a: M(0, 5, 0), c: M(0, 1, 0) });
       // Glouton dans l'ordre : a vidé (60), b sauté (0), c ponctionné du reste (12 = 1 pistole).
       expect(bourseOf(get().party[0])).toEqual(M(0, 0, 0)); // a
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0)); // b (jamais de bourse créée)
@@ -153,13 +153,13 @@ describe('bourseFlow — bourse PERSONNELLE par héros (#531 SOCLE POSSESSIONS �
       expect(subtract(before, after)).toEqual(cost);
     });
 
-    it('total insuffisant → false, AUCUNE bourse débitée', () => {
+    it('total insuffisant → null, AUCUNE bourse débitée', () => {
       const a = ensureBourse(makeHero('a'), idsDeTest); bourseInstanceOf(a)!.money = M(0, 2, 0); // 24 sc
       const b = makeHero('b');                                                        // 0 sc
       const c = ensureBourse(makeHero('c'), idsDeTest); bourseInstanceOf(c)!.money = M(0, 1, 0); // 12 sc
       const { get, set } = makeHarness([a, b, c]);                                    // total 36 sc
-      const ok = payFromGroup(get, set, M(0, 5, 0), { motif: 'cargaison' });        // 60 sc > 36
-      expect(ok).toBe(false);
+      const debits = payFromGroup(get, set, M(0, 5, 0), { motif: 'cargaison' });    // 60 sc > 36
+      expect(debits).toBeNull();
       expect(bourseOf(get().party[0])).toEqual(M(0, 2, 0)); // intact
       expect(bourseOf(get().party[1])).toEqual(M(0, 0, 0));
       expect(bourseOf(get().party[2])).toEqual(M(0, 1, 0)); // intact

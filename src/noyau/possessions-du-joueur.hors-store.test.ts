@@ -167,7 +167,7 @@ describe('#5287 — chaque verbe de ce que possède un héros, au siège de son 
     draineCascade(banc.getState);
     const itl = banc.getState().interlude!;
     banc.setState({
-      interlude: { ...itl, perHero: { ...itl.perHero, [h.id]: { ...itl.perHero[h.id], fx: undefined, left: 2 } } },
+      interlude: { ...itl, modificateurs: undefined, perHero: { ...itl.perHero, [h.id]: { ...itl.perHero[h.id], modificateurs: undefined, left: 2 } } },
       net: { ...initialNet(), mode: 'hote', mySeat: 0, ownership: { [h.id]: 1 }, slots: [1, 0, 0, 0], seatNames: { 0: 'Hôte', 1: 'Invité' }, roomCode: 'ABCDEF' },
     });
     const partie = creerPartie(banc.getState(), ENTREES);

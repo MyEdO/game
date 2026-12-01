@@ -46,7 +46,7 @@ const AUTRES_ZONES: Readonly<Record<string, readonly HitLocation[]>> = {
   ailes: ['brasG', 'brasD'],
   'pattes arrieres': ['jambeG', 'jambeD'],
   'membres posterieurs': ['jambeG', 'jambeD'],
-  // ACE 05 l.2043
+  // ACE 05 l.2041
   poitrine: ['corps'],
   // LDB 63 l.101
   tous: LOCALISATIONS_DE_COUP,

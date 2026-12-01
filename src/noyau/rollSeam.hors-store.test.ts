@@ -147,7 +147,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
     banc.setState({ party: [crew], travelPlan: { routeId: 'r', fromPlaceId: 'a', toPlaceId: 'b', mode: 'sea', hoursPerDay: 8, km: 0, kmDone: 0, interrupted: false, orders: { cadence: 'commande' } } as never });
     const req: RollRequest = {
-      side: { participants: [{ teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
+      side: { participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
       actionLabel: 'Progression', test: {}, difficulty: 'intermediaire',
     };
     // `equipage-progression` est doublé par le `beforeEach` du bloc (#275 Décision 4 cran 2).
@@ -162,7 +162,7 @@ describe('rollSeam — openRoll (#275 Ronde 0)', () => {
     const crew: Combatant = combattantDeTest({ id: 'timonier1', label: 'Timonier', kind: 'heros', characteristics: { 'capacite-de-combat': 30, 'capacite-de-tir': 30, force: 30, endurance: 30, initiative: 30, agilite: 30, dexterite: 30, intelligence: 30, 'force-mentale': 30, sociabilite: 30 }, skills: [{ id: 'navigation-fluviale', characteristic: 'intelligence', advances: 30 }], conditions: [], talents: [] });
     banc.setState({ party: [crew] });
     const req: RollRequest = {
-      side: { participants: [{ teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
+      side: { participants: [{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'timonier1', essential: true, base: 30, target: 30, result: null }] },
       actionLabel: 'Progression', test: {}, difficulty: 'intermediaire',
     };
     openRoll(banc.getState, banc.setState, req, cleDeFixture('seam-batch'));

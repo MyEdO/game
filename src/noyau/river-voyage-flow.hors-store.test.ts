@@ -37,7 +37,7 @@ import { deFixe } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, jetDe } from '../engine/journal.testkit';
 
 const VOYAGE_STAKES = STAKES.filter((e) => e.cascade === 'voyage');
 
@@ -495,8 +495,8 @@ describe('influence effective — Résilience sur un jet du jour fluvial', () =>
 });
 
 describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur puis Test de Résistance par héros', () => {
-  /** Lignes de dé du journal portées par le Test d'Exposition (`{qui} — Résistance : dé/cible, issue`). */
-  const lignesDeResistance = () => get().journal.map((e) => texteDe(e)).filter((l) => new RegExp(` — ${byId('skill', 'resistance')!.label} : \\d+/\\d+, `).test(l));
+  /** Les entrées de dé du Test d'Exposition (Résistance). */
+  const lignesDeResistance = () => get().journal.filter((e) => jetDe({ skill: 'resistance' }).asymmetricMatch(e));
 
   it('route COMMANDÉE : tirage garanti → aucune fenêtre, une ligne de Résistance au journal par héros exposé', () => {
     launch(false, 45, { riverExposure: { source: 'aval-grande-ville-8km', mode: 'ingestion', chancePct: 100 } });
@@ -505,8 +505,8 @@ describe('exposition hydrique de la descente (MSRC 16 l.5-13) — dé d’auteur
     expect(get().pendingCascade, 'ni la fenêtre du jour, ni celle du dé, ni celle des Tests').toBeNull();
     const exposes = get().party.filter((h) => !h.dead);
     const lignes = lignesDeResistance();
-    expect(lignes.length, `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBe(exposes.length);
-    for (const h of exposes) expect(lignes.filter((l) => l.startsWith(`${h.label} — `)), h.label).toHaveLength(1);
+    expect(lignes.length, `journal :\n${JSON.stringify(get().journal)}`).toBe(exposes.length);
+    for (const h of exposes) expect(lignes.filter((l) => l.sorte === 'jet' && l.camp.nom === h.label), h.label).toHaveLength(1);
   });
 
   it('cadence JOUR-PAR-JOUR (déclarée au départ) : le dé de MONDE puis les Tests s’ouvrent en fenêtre, sans ligne de dé au journal', () => {
@@ -628,7 +628,7 @@ describe('descente end-to-end — le Reik jusqu\'à Altdorf (cascades jour + nui
  */
 describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage passe par la porte', () => {
   function riggingFailStep(actorId: string) {
-    return cascadeDeTest([{ teste: TESTE_DE_TEST, id: 'rig', kind: 'fleuveGreement', actorId, rollLabel: 'Voile', base: 40, target: 40,
+    return cascadeDeTest([{ difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'rig', kind: 'fleuveGreement', actorId, rollLabel: 'Voile', base: 40, target: 40,
       result: { roll: 90, target: 40, sl: -5, success: false } }], { title: 'Journée', purpose: 'travelDay' });
   }
 
@@ -670,7 +670,7 @@ describe('#270 / #1657 B3-2 — Critique au gréement : le coup à l’équipage
     expect(journal).toMatch(/Critique au gréement/);
     // Le journal est la SEULE surface d'un porteur que personne ne tient : il PORTE le jet (une ligne
     // par personne à bord), au lieu de ne rendre que son issue.
-    expect(journal.match(/Test d[eu’'] ?Initiative/g) ?? [], 'un jet inline n’est pas dit au journal')
+    expect(get().journal.filter((e) => jetDe({ characteristic: 'initiative' }).asymmetricMatch(e)), 'un jet inline n’est pas dit au journal')
       .toHaveLength(get().party.length);
     expect(journal, 'aucun id de table à l’écran').not.toMatch(/greement|empetre/);
   });
@@ -1021,13 +1021,13 @@ describe('Navigation du jour — base NUE + Soutien NOMMÉ, cible invariante (#1
  * VOLET MONO du journal-projection (#1262 V3 Lj) sur le CHEMIN RÉEL : une journée de descente en
  * route COMMANDÉE se joue d'un bloc par le pilote IMMÉDIAT (`traverseeCommandee` → `runCascadeImmediate`),
  * donc AUCUNE fenêtre ne montre les dés. Avant ce lot, ces jets mono étaient MUETS au journal (seule
- * une bande en laissait trace, #1281). Le dériveur les rend, une fois chacun.
+ * une bande en laissait trace, #1281). Chacun laisse son entrée de dé, une fois.
  *
  * Règle de CADENCE : la cadence commandée supprime des INTERRUPTIONS, jamais des TRACES.
  */
-describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse SA ligne de dé (aucune fenêtre)', () => {
-  /** Lignes du journal au patron du dériveur (`{qui —} libellé : dé/cible, issue`). */
-  const traceLines = () => get().journal.map((e) => texteDe(e)).filter((l) => / : \d+\/\d+, /.test(l));
+describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse SON entrée de dé (aucune fenêtre)', () => {
+  /** Les entrées de jet du journal. */
+  const traceLines = () => get().journal.flatMap((e) => (e.sorte === 'jet' ? [e] : []));
 
   it('aucune fenêtre ne s’ouvre sur le jour, et ses jets sont TRACÉS (un par jet, zéro doublon)', () => {
     launch();
@@ -1037,10 +1037,10 @@ describe('#1262 V3 Lj — journée fluviale COMMANDÉE : chaque jet mono laisse 
     // (une halte de nuit peut suivre : c'est une AUTRE surface, elle ne montre pas les dés du jour).
     expect(get().pendingCascade?.purpose ?? null, 'aucune modale de JOUR').not.toBe('travelDay');
     const lignes = traceLines();
-    expect(lignes.length, `journal :\n${get().journal.map((e) => texteDe(e)).join('\n')}`).toBeGreaterThanOrEqual(2);
-    expect(new Set(lignes).size, 'aucune ligne de dé en DOUBLE (le jet ne se redit pas)').toBe(lignes.length);
-    // Chaque ligne porte le dé, la cible ET l'issue — jamais un dé nu.
-    for (const l of lignes) expect(l, l).toMatch(/^.+ : \d+\/\d+, .+\.$/);
+    expect(lignes.length, `journal :\n${JSON.stringify(get().journal)}`).toBeGreaterThanOrEqual(2);
+    expect(new Set(lignes.map((l) => JSON.stringify(l))).size, 'aucune entrée de dé en DOUBLE (le jet ne se redit pas)').toBe(lignes.length);
+    // Chaque entrée porte le dé, la cible ET l'issue — jamais un dé nu.
+    for (const l of lignes) expect(l, JSON.stringify(l)).toMatchObject({ camp: { roll: expect.any(Number), cible: expect.any(Number) }, reussi: expect.any(Boolean) });
   });
 
   it('cadence JOUR-PAR-JOUR (la fenêtre s’ouvre) : AUCUNE ligne de dé au journal — la rangée les montre', () => {

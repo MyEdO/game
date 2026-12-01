@@ -770,7 +770,8 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
       const demon = maillonSurDemon();
       expect(vu.avantLeDe, 'avant le dé tiré d’office : le maillon n’a pas porté, l’Action n’est pas rendue').toEqual({ pb: 30, marquages: 1, restitutions: 0 });
       expect(banc.getState().pendingCascade, 'le dé est tiré d’office : aucune étape ne reste à jouer').toBeNull();
-      expect(lignesLues().some((l) => /^demon — Sauvegarde : dé \d+/.test(l)), lignesLues().join(' | ')).toBe(true);
+      const des = [...banc.getState().journal, ...(banc.getState().battle?.log ?? []).map((l) => l.entree)].filter((e) => e.sorte === 'de');
+      expect(des, lignesLues().join(' | ')).toContainEqual(expect.objectContaining({ nom: 'demon', libelle: 'Sauvegarde' }));
       expect(demon.wounds.current, 'graine 1 : le dé (7) manque le 8+, le maillon porte').toBeLessThan(30);
       expect(banc.getState().pendingCleave, 'plus aucune cible : la chaîne est close').toBeNull();
       expect(vu.restitutions, 'la queue rend l’Action UNE fois, après le dé').toBe(1);

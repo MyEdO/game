@@ -14,7 +14,7 @@ import { nommerChamps, nommerNoeud, nomDeNoeud } from '../grammaire/meta';
  * (transition/dialogue/combat…) et sur `conditionSchema` : aucune structure n'est recopiée.
  */
 import { z } from 'zod';
-import { avecApparenceDObjetDonne, objetDonneSchema } from '../grammaire/valeurs';
+import { avecApparenceDObjetDonne, favorLevelSchema, objetDonneSchema } from '../grammaire/valeurs';
 import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
@@ -37,6 +37,7 @@ import {
   effectOpSchema,
   executeesDe,
   extendedTestSchema,
+  porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
 } from '../grammaire/mecanique';
@@ -57,6 +58,7 @@ import {
 import { waterAppliesToSchema } from '../defs/water-exposure';
 import { testeursHorsDeLeurTest, type EffectOp, type Flow as CoreFlow } from '../../../engine/flowCore';
 import type { ScheduleSpec } from '../../../engine/clock';
+import type { HealMode } from '../../../engine/healing';
 import { dataLabel } from '../dataLabel';
 import type { PlayerText } from '../../../i18n/playerText';
 
@@ -76,12 +78,6 @@ export { chaosAlignSchema };
 /** `WaterExposureMode` (`src/data/index.ts`) — `MSRC 16` : boire, ou être immergé. MÊME vocabulaire
  *  que `waterExposure.modifiers[].appliesTo` : la const NOMMÉE du def de règle est partagée (#1694). */
 export const waterExposureModeSchema = waterAppliesToSchema;
-/** LDB 23 l.145-151 */
-export const favorLevelSchema = enumNomme({
-  mineure: 'Faveur Mineure',
-  majeure: 'Faveur Majeure',
-  importante: 'Faveur Importante',
-});
 /** `CrewHire` (`engine/crewMorale.ts`) — un rôle d'équipage salarié et son effectif. */
 export const crewHireSchema = nommerChamps(z.strictObject({ roleId: idDe('crewRole', undefined, { nue: true }), count: z.number() }), { roleId: { label: "rôle" , texte: { regime: "technique"} }, count: { label: "nombre" } });
 /** LDB 15 l.94. */
@@ -286,13 +282,20 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
 export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), placeId: z.string() }), { type: { label: "type"  }, placeId: { label: "lieu" , texte: { regime: "technique"} } });
 
 /** LDB 75 l.19 */
+/** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */
+const acteDeSoinSchema = enumNomme({
+  blessures: 'Soigner les Blessures', hemorragie: 'Arrêter l’Hémorragie', munition: 'Retirer une munition',
+  traumatisme: 'Soigner la déchirure', chirurgie: 'Opérer', reeducation: 'Rééduquer un membre',
+} satisfies Record<HealMode, string>);
+
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
-    .array(nommerChamps(z.strictObject({ act: z.enum(['blessures', 'hemorragie', 'traumatisme', 'chirurgie']), cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
     .optional(),
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
-}), { type: { label: "type"  }, acts: { label: "actes" }, entityId: { label: "entité" , texte: { regime: "technique"} } });
+  portee: porteeDeCotisationSchema.optional(),
+}), { type: { label: "type"  }, acts: { label: "actes" }, entityId: { label: "entité" , texte: { regime: "technique"} }, portee: { label: "cotisation des actes" } });
 
 /** LDB 17 l.41 */
 export const restoreFortuneSchema = nommerChamps(z.strictObject({ type: z.literal('restoreFortune') }), { type: { label: "type"  } });

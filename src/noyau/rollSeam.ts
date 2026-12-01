@@ -149,8 +149,10 @@ export function effectiveTarget(actor: Combatant | undefined, test: RollRequest[
  * Dériver d'abord écraserait l'authoré à chaque fois : un `FlowTest.opposed` nomme TOUJOURS sa
  * Caractéristique (`attacker` est requis).
  */
-export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): string | undefined {
-  return opp?.attackerLabel ?? (opp?.test ? testSkillLabel(opp.test) : undefined);
+export function opposedAttackerLabel(opp: { test: { characteristic: CharKey }; attackerLabel?: string }): PlayerText;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined;
+export function opposedAttackerLabel(opp: { test?: RollRequest['test']; attackerLabel?: string } | undefined): PlayerText | undefined {
+  return opp?.attackerLabel != null ? dataLabel(opp.attackerLabel) : opp?.test ? testSkillLabel(opp.test) : undefined;
 }
 
 /** Cible Codex du NOM d'un jet (la Compétence ou la Caractéristique lancée) — identité STABLE, jamais un
@@ -585,8 +587,8 @@ export type LigneMontee = { base: number; mods?: ModLine[]; target: number; clam
  *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
  *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
  *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
-export function rollStep(spec: RollLineSpec): LigneMontee {
-  const line = rollLine(spec);
+export function rollStep(spec: RollLineSpec, cat?: Catalogue): LigneMontee {
+  const line = rollLine(spec, cat);
   return {
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),

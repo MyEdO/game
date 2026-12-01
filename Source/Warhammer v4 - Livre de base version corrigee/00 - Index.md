@@ -1,29 +1,28 @@
 # Warhammer v4 - Livre de base version corrigée - Index
 
-- [_GoBack](<01 - _GoBack.md>) — p. 7
-- [Introduction](<02 - Introduction.md>) — p. 8
-- [_GoBack](<03 - _GoBack.md>) — p. 8-23
-- [_GoBack](<04 - _GoBack.md>) — p. 24-26
-- [_gjdgxs](<05 - _gjdgxs.md>) — p. 27-47
-- [Classes](<06 - Classes.md>) — p. 48
-- [Carrières](<07 - Carrieres.md>) — p. 48-50
+- [Version originale](<01 - Version originale.md>) — p. 7
+- [Introduction](<02 - Introduction.md>) — p. 8-9
+- [Introduction](<03 - Introduction.md>) — p. 10-23
+- [Les pouvoirs en place](<04 - Les pouvoirs en place.md>) — p. 24-26
+- [Humains (Reiklanders)](<05 - Humains (Reiklanders).md>) — p. 27-47
+- [Carrières](<07 - Carrieres.md>) — p. 48-51
 - [Statut](<08 - Statut.md>) — p. 51-118
 - [Compétences](<09 - Competences.md>) — p. 119-133
 - [Talents](<10 - Talents.md>) — p. 134-147
-- [_3znysh7](<11 - _3znysh7.md>) — p. 148-150
+- [Sens de l’orientation](<11 - Sens de l'orientation.md>) — p. 148-151
 - [Tests](<12 - Tests.md>) — p. 151-157
 - [Combat](<13 - Combat.md>) — p. 158-161
-- [_GoBack](<14 - _GoBack.md>) — p. 162-165
-- [Déplacement](<15 - Deplacement.md>) — p. 166-168
+- [Critiques et Maladresses](<14 - Critiques et Maladresses.md>) — p. 162-166
+- [Déplacement](<15 - Deplacement.md>) — p. 166-169
 - [États](<16 - Etats.md>) — p. 169-171
-- [Destin et Résistance](<17 - Destin et Resistance.md>) — p. 172-173
+- [Destin et Résistance](<17 - Destin et Resistance.md>) — p. 172-174
 - [Traumatisme](<18 - Traumatisme.md>) — p. 174-183
 - [Corruption](<19 - Corruption.md>) — p. 184-187
-- [Maladies et infections](<20 - Maladies et infections.md>) — p. 188-191
-- [Psychologie](<21 - Psychologie.md>) — p. 192-193
+- [Maladies et infections](<20 - Maladies et infections.md>) — p. 188-192
+- [Psychologie](<21 - Psychologie.md>) — p. 192-194
 - [Événements](<22 - Evenements.md>) — p. 194-196
-- [Activités](<23 - Activites.md>) — p. 197-203
-- [Les dieux](<24 - Les dieux.md>) — p. 204
+- [Activités](<23 - Activites.md>) — p. 197-204
+- [Les dieux](<24 - Les dieux.md>) — p. 204-205
 - [Les cultes](<25 - Les cultes.md>) — p. 205-206
 - [Le culte de Manaan, dieu de la mer](<26 - Le culte de Manaan, dieu de la mer.md>) — p. 207
 - [Le culte de Morr, Dieu de la Mort](<27 - Le culte de Morr, Dieu de la Mort.md>) — p. 208
@@ -39,49 +38,49 @@
 - [Les dieux elfes](<37 - Les dieux elfes.md>) — p. 217
 - [Les dieux halflings](<38 - Les dieux halflings.md>) — p. 217-218
 - [Les dieux du Chaos](<39 - Les dieux du Chaos.md>) — p. 219
-- [Les prières](<40 - Les prieres.md>) — p. 219-221
-- [Bénédictions](<41 - Benedictions.md>) — p. 222-223
-- [Miracles](<42 - Miracles.md>) — p. 224-226
+- [Les prières](<40 - Les prieres.md>) — p. 219-222
+- [Bénédictions](<41 - Benedictions.md>) — p. 222-224
+- [Miracles](<42 - Miracles.md>) — p. 224-227
 - [Miracles de Rhya](<43 - Miracles de Rhya.md>) — p. 227-230
-- [L’Aethyr](<44 - L'Aethyr.md>) — p. 231
-- [_GoBack](<45 - _GoBack.md>) — p. 231-234
-- [Les règles magiques](<46 - Les regles magiques.md>) — p. 235-239
+- [Magie](<44 - Magie.md>) — p. 231
+- [L’Aethyr](<45 - L'Aethyr.md>) — p. 231-235
+- [Les règles magiques](<46 - Les regles magiques.md>) — p. 235-240
 - [Listes des sorts](<47 - Listes des sorts.md>) — p. 240-246
-- [Magie des Couleurs](<48 - Magie des Couleurs.md>) — p. 247-255
-- [Sorcellerie](<49 - Sorcellerie.md>) — p. 256-257
-- [Magie noire](<50 - Magie noire.md>) — p. 258
+- [Magie des Couleurs](<48 - Magie des Couleurs.md>) — p. 247-257
+- [Sorcellerie](<49 - Sorcellerie.md>) — p. 257-258
+- [Magie noire](<50 - Magie noire.md>) — p. 258-259
 - [Magie du Chaos](<51 - Magie du Chaos.md>) — p. 259-267
 - [configuration du terrain](<52 - configuration du terrain.md>) — p. 268-271
-- [_GoBack](<53 - _GoBack.md>) — p. 272-277
+- [Le canal Grünberg](<53 - Le canal Grunberg.md>) — p. 272-277
 - [La politique](<54 - La politique.md>) — p. 278-279
-- [Colonies](<55 - Colonies.md>) — p. 280-287
+- [Colonies](<55 - Colonies.md>) — p. 280-288
 - [Sites anciens et ruines terrifiantes](<56 - Sites anciens et ruines terrifiantes.md>) — p. 288-289
-- [La monnaie](<57 - La monnaie.md>) — p. 290
-- [_GoBack](<58 - _GoBack.md>) — p. 290-291
-- [Faire son marché](<59 - Faire son marche.md>) — p. 292
+- [La monnaie](<57 - La monnaie.md>) — p. 290-291
+- [Guide de l’équipement](<58 - Guide de l'equipement.md>) — p. 290
+- [Faire son marché](<59 - Faire son marche.md>) — p. 292-293
 - [Fabrication](<60 - Fabrication.md>) — p. 293-294
 - [Encombrement](<61 - Encombrement.md>) — p. 295
-- [Les armes](<62 - Les armes.md>) — p. 295-300
-- [Armures](<63 - Armures.md>) — p. 301-302
+- [Les armes](<62 - Les armes.md>) — p. 295-301
+- [Armures](<63 - Armures.md>) — p. 301-303
 - [Sacs et contenants](<64 - Sacs et contenants.md>) — p. 303
 - [Vêtements et accessoires](<65 - Vetements et accessoires.md>) — p. 304
 - [Nourriture, boisson et hébergement](<66 - Nourriture, boisson et hebergement.md>) — p. 304
-- [Outils et nécessaires](<67 - Outils et necessaires.md>) — p. 305
-- [Livres et documents](<68 - Livres et documents.md>) — p. 306
+- [Outils et nécessaires](<67 - Outils et necessaires.md>) — p. 305-306
+- [Livres et documents](<68 - Livres et documents.md>) — p. 306-307
 - [Outils professionnels et Ateliers](<69 - Outils professionnels et Ateliers.md>) — p. 307
 - [Animaux et véhicules](<70 - Animaux et vehicules.md>) — p. 308
-- [Drogues et poisons](<71 - Drogues et poisons.md>) — p. 308
+- [Drogues et poisons](<71 - Drogues et poisons.md>) — p. 308-309
 - [Herbes et potions](<72 - Herbes et potions.md>) — p. 309
 - [Prothèses](<73 - Protheses.md>) — p. 310
-- [Possessions diverses](<74 - Possessions diverses.md>) — p. 310
+- [Possessions diverses](<74 - Possessions diverses.md>) — p. 310-311
 - [Mercenaires](<75 - Mercenaires.md>) — p. 311
 - [Point d’Impact des Créatures](<76 - Point d'Impact des Creatures.md>) — p. 312
-- [Les populations du Reikland](<77 - Les populations du Reikland.md>) — p. 313-315
-- [Les Bêtes du Reikland](<78 - Les Betes du Reikland.md>) — p. 316-318
+- [Les populations du Reikland](<77 - Les populations du Reikland.md>) — p. 313-316
+- [Les Bêtes du Reikland](<78 - Les Betes du Reikland.md>) — p. 316-319
 - [Les bêtes monstrueuses du Reikland](<79 - Les betes monstrueuses du Reikland.md>) — p. 319-326
-- [Les hordes de peaux-vertes](<80 - Les hordes de peaux-vertes.md>) — p. 327
-- [_GoBack](<81 - _GoBack.md>) — p. 327-328
-- [Les morts sans repos](<82 - Les morts sans repos.md>) — p. 329-332
+- [Les hordes de peaux-vertes](<80 - Les hordes de peaux-vertes.md>) — p. 327-328
+- [Vouivre](<81 - Vouivre.md>) — p. 327
+- [Les morts sans repos](<82 - Les morts sans repos.md>) — p. 329-333
 - [Esclaves des Ténèbres](<83 - Esclaves des Tenebres.md>) — p. 333-335
-- [_GoBack](<84 - _GoBack.md>) — p. 336-339
+- [Guerrier du Chaos](<84 - Guerrier du Chaos.md>) — p. 336-339
 - [Traits de créature](<85 - Traits de creature.md>) — p. 340-355

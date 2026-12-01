@@ -1,26 +1,24 @@
 // Test de la garde `check-folio-continuity` (node --test) : une séquence data-folio non
-// consécutive est détectée, une séquence consécutive reste silencieuse, et un folio attendu APRÈS
-// la dernière ancre du fichier ne passe plus entre les mailles (#833). Lancé par `npm run test:raw`.
+// consécutive est détectée, une séquence consécutive reste silencieuse, et les frontières de
+// fichier (jonction, doublon, ligne 1) ne passent plus entre les mailles (#833, #5451). Lancé par `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
-  folioGapsInText, chapterFolioSpan, scanBookDir, scanAllBooks, sitesDeSauts, regenerations, STOCK_PATH,
+  folioGapsInText, ancreOuvreUnContenu, scanBookDir, scanAllBooks, regressionsDeFolios, reportGaps,
   emptyFolioAnchorsInText, scanEmptyFoliosInBook, scanAllEmptyFolios, entreesDAncresVides,
   assertEmptyFoliosAgainstStock, lireStocksAncresVides, EMPTY_PERDUES_PATH, EMPTY_BENIGNES_PATH,
   chapterTexts, SEUIL_UTILE,
 } from './check-folio-continuity.mjs'
-import { cleDeSite, ecartDuVolet } from '../guards/lib/stock.mjs'
-import { regenerations as regenerationsDesAncres, trier } from './lib/empty-folios-stock.mjs'
-import {
-  FORMAT_JSON, ecartDeRegeneration, entreesRegenerees, lireEntreesDeSite, texteEnPlace, texteRegenere,
-} from '../guards/lib/stockDeSites.mjs'
+import { cleDeSite } from '../guards/lib/stock.mjs'
+import { mesurerLivre, regenerations as regenerationsDesAncres, trier } from './lib/empty-folios-stock.mjs'
+import { ecartDeRegeneration, entreesRegenerees, texteEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { BOOKS, livreDuSigle } from './_lib.mjs'
 import { parUnitesDeCode } from '../guards/lib/lister.mjs'
 
-/** Un dossier de livre en chemin POSIX — la graphie que le stock et la porte de plage partagent. */
+/** Un dossier de livre en chemin POSIX — la graphie que le stock des ancres sans contenu et la porte de plage partagent. */
 const posixDe = (dir) => String(dir).split('\\').join('/').replace(/\/$/, '')
 
 function span(folio) { return `<span id="page-x-0" data-folio="${folio}"></span>` }
@@ -92,153 +90,145 @@ test('scanAllBooks : agrège plusieurs livres', () => {
   }
 })
 
-// ---------- volet FIN de fichier (#833) ----------
+// ---------- volets ENTRE fichiers-chapitre (#5451) ----------
 
-function chapter(pdfLo, pdfHi, folios, offset = 1) {
-  const body = folios.map((f) => `<span id="page-${f + offset}-0" data-folio="${f}"></span>prose du folio ${f}`).join('\n')
+/** Un chapitre extrait : ligne 1 `*Pages PDF lo-hi*`, puis une ancre (`page-K-0`, page K + 1 = folio + 1)
+ *  ouvrant de la prose par folio. */
+function chapter(pdfLo, pdfHi, folios) {
+  const body = folios.map((f) => `<span id="page-${f}-0" data-folio="${f}"></span>prose du folio ${f}`).join('\n')
   return `*Pages PDF ${pdfLo}-${pdfHi}*\n\n${body}\n`
 }
+const deFamille = (dir, kind) => scanBookDir('TEST', dir).filter((g) => g.kind === kind)
 
-test('chapterFolioSpan : plage attendue (en-tête + offset lu sur les ancres) et dernier folio ancré', () => {
-  assert.deepEqual(chapterFolioSpan(chapter(25, 36, [23, 24, 25])), { expectedHi: 34, last: 25 })
-})
-
-test('chapterFolioSpan : sans en-tête, sans ancre, ou offset non unique → null', () => {
-  assert.equal(chapterFolioSpan('pas d’en-tête\n'), null)
-  assert.equal(chapterFolioSpan('*Pages PDF 25-36*\n\nprose sans ancre\n'), null)
-  const bancal = '*Pages PDF 25-36*\n\n<span id="page-24-0" data-folio="23"></span>a\n<span id="page-30-0" data-folio="25"></span>b\n'
-  assert.equal(chapterFolioSpan(bancal), null)
-})
-
-test('scanBookDir : folio attendu APRÈS la dernière ancre et ancré nulle part → trou rapporté', () => {
-  withTempBookDir({ '15 - Fin.md': chapter(217, 228, [215, 216, 217]) }, (dir) => {
-    const gaps = scanBookDir('TEST', dir).filter((g) => g.kind === 'fin')
-    assert.equal(gaps.length, 1)
-    assert.deepEqual([gaps[0].from, gaps[0].to, gaps[0].delta], [217, 226, 9])
-    assert.equal(gaps[0].ref, 'TEST 15')
-  })
-})
-
-test('scanBookDir : folio de fin ancré dans le chapitre SUIVANT (page partagée) → aucun trou', () => {
+test('ligne1 : l’en-tête vaut la plus petite et la plus grande page ancrée → aucun site', () => {
   withTempBookDir({
-    '01 - A.md': chapter(10, 13, [8, 9, 10]),        // attend 8..11, s'arrête à 10
-    '02 - B.md': chapter(13, 16, [11, 12, 13, 14]),  // le folio 11 vit ici
+    '01 - A.md': chapter(24, 26, [23, 24, 25]),
+    '02 - B.md': `*Pages PDF 27*\n\n# <span id="page-26-0" data-folio="26"></span>Titre\n`,
+  }, (dir) => assert.deepEqual(deFamille(dir, 'ligne1'), []))
+})
+
+test('ligne1 : une page ancrée hors de l’en-tête, d’un côté ou de l’autre → site nommé avec la ligne à écrire', () => {
+  withTempBookDir({
+    '15 - Fin.md': chapter(217, 228, [215, 216, 217]),
+    '16 - Tete.md': chapter(220, 222, [218, 219, 220, 221]),
   }, (dir) => {
-    assert.deepEqual(scanBookDir('TEST', dir).filter((g) => g.kind === 'fin'), [])
+    assert.deepEqual(deFamille(dir, 'ligne1').map((g) => [g.ref, g.ligne1, g.attendue]), [
+      ['TEST 15', '*Pages PDF 217-228*', '*Pages PDF 216-218*'],
+      ['TEST 16', '*Pages PDF 220-222*', '*Pages PDF 219-222*'],
+    ])
+    assert.deepEqual(folioGapsInText(chapter(217, 228, [215, 216, 217])), [], 'la séquence seule est aveugle à l’en-tête')
   })
 })
 
-test('scanBookDir : la séquence SEULE est aveugle en fin de fichier — le second volet la couvre', () => {
-  withTempBookDir({ '15 - Fin.md': chapter(217, 228, [215, 216, 217]) }, (dir) => {
-    const text = chapter(217, 228, [215, 216, 217])
-    assert.deepEqual(folioGapsInText(text), [], 'aucun delta ≠ 1 : le trou est APRÈS la dernière ancre')
-    assert.equal(scanBookDir('TEST', dir).length, 1)
+test('ligne1 : sans en-tête ou sans ancre → hors sujet', () => {
+  withTempBookDir({
+    '01 - A.md': `prose\n<span id="page-9-0" data-folio="9"></span>prose\n`,
+    '02 - B.md': '*Pages PDF 25-36*\n\nprose sans ancre\n',
+  }, (dir) => assert.deepEqual(deFamille(dir, 'ligne1'), []))
+})
+
+test('jonction : un folio manquant à la frontière de deux chapitres → site', () => {
+  withTempBookDir({
+    '01 - A.md': chapter(9, 11, [8, 9, 10]),
+    '02 - B.md': chapter(13, 14, [12, 13]),
+  }, (dir) => {
+    assert.deepEqual(deFamille(dir, 'jonction').map((g) => [g.ref, g.from, g.to]), [['TEST 2', 10, 12]])
   })
 })
 
-// ---------- passe 1 : le STOCK NOMINATIF des sauts (#1711 T4) ----------
+test('jonction : le plus grand folio de TOUS les chapitres précédents fait foi, l’index est exclu', () => {
+  withTempBookDir({
+    '00 - Index.md': `<span id="page-0-0" data-folio="-2"></span>sommaire\n`,
+    '01 - A.md': chapter(9, 21, [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]),
+    '02 - B.md': chapter(11, 12, [10, 11]),
+    '03 - C.md': chapter(22, 23, [21, 22]),
+    '04 - D.md': chapter(23, 24, [22, 23]),
+  }, (dir) => assert.deepEqual(deFamille(dir, 'jonction'), []))
+})
 
-test('sitesDeSauts : un site = le CHAPITRE EXTRAIT et le saut lui-même, jamais le chapitre seul', () => {
+test('doublon : folio ancré dans deux chapitres, l’ancre de l’ANTÉRIEUR n’ouvre aucun contenu → site', () => {
+  withTempBookDir({
+    '01 - A.md': `*Pages PDF 10-11*\n\n<span id="page-9-0" data-folio="9"></span>prose du 9 <span id="page-10-0" data-folio="10"></span>\n\n`,
+    '02 - B.md': chapter(11, 12, [10, 11]),
+  }, (dir) => {
+    assert.deepEqual(deFamille(dir, 'doublon').map((g) => [g.ref, g.folio, g.line, g.suivant, g.bouchon]), [['TEST 1', 10, 3, 'TEST 2', false]])
+  })
+})
+
+test('doublon : page réellement partagée (texte ou titre des deux côtés) → légitime', () => {
+  withTempBookDir({
+    '01 - A.md': chapter(10, 11, [9, 10]),
+    '02 - B.md': `*Pages PDF 11*\n\n# <span id="page-10-0" data-folio="10"></span>• TITRE •\n`,
+    '03 - C.md': chapter(11, 12, [10, 11]),
+  }, (dir) => assert.deepEqual(deFamille(dir, 'doublon'), []))
+})
+
+test('doublon : un BOUCHON de page partagée n’ouvre aucun contenu, même sous un titre', () => {
+  const bouchon = '*Pages PDF 11*\n\n# <span id="page-10-0" data-folio="10"></span>_GoBack\n\n*(Page 11 partagée avec un chapitre voisin — le contenu de cette section figure dans le chapitre adjacent de l\'extraction Marker.)*\n'
+  assert.equal(ancreOuvreUnContenu(bouchon, { fin: bouchon.indexOf('</span>') + '</span>'.length }), false)
+  withTempBookDir({ '01 - A.md': bouchon, '02 - B.md': chapter(11, 12, [10, 11]) }, (dir) => {
+    assert.deepEqual(deFamille(dir, 'doublon').map((g) => [g.ref, g.folio, g.bouchon]), [['TEST 1', 10, true]])
+    assert.deepEqual(regressionsDeFolios(deFamille(dir, 'doublon')), [
+      `${posixDe(dir)}/01 - A.md :: TEST 1 folio 10 l.3 — aussi ancré en TEST 2, et l'ancre n'ouvre ici aucun contenu : la page vit en TEST 2, supprimer ce bouchon de page partagée`,
+    ])
+  })
+})
+
+test('doublon : l’index n’est pas un chapitre', () => {
+  withTempBookDir({
+    '00 - Index.md': `<span id="page-1-0" data-folio="1"></span>\n`,
+    '01 - A.md': chapter(2, 3, [1, 2]),
+  }, (dir) => assert.deepEqual(deFamille(dir, 'doublon'), []))
+})
+
+// ---------- passe 1 : tout site est une régression, sans stock (#4397, #5451) ----------
+
+test('regressionsDeFolios : une régression par saut, nommée par le chapitre extrait (POSIX), le saut et le geste', () => {
   withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(4)} ${span(8)}` }, (dir) => {
     const gaps = scanBookDir('TEST', dir)
     assert.equal(gaps.length, 2, 'deux sauts dans le MÊME chapitre')
-    const sites = sitesDeSauts(gaps)
-    assert.deepEqual(sites.map((s) => s.ref), ['TEST 1 1→4', 'TEST 1 4→8'], 'chaque saut a sa propre clé')
-    for (const s of sites) assert.equal(s.fichier, `${dir.split('\\').join('/')}/01 - Chapitre.md`, 'le site nomme le chapitre par son CHEMIN')
+    const fichier = `${posixDe(dir)}/01 - Chapitre.md`
+    for (const g of gaps) assert.equal(g.fichier, fichier, 'le CHEMIN du chapitre, séparateurs POSIX')
+    assert.doesNotMatch(fichier, /\\/)
+    assert.deepEqual(regressionsDeFolios(gaps), [
+      `${fichier} :: TEST 1 1→4 — folio 1 → 4 (Δ3) : ré-extraire les folios 2–3`,
+      `${fichier} :: TEST 1 4→8 — folio 4 → 8 (Δ4) : ré-extraire les folios 5–7`,
+    ])
   })
 })
 
-test('scanBookDir : `fichier` est le chemin POSIX du chapitre, celui que la porte de plage reconnaît', () => {
-  // Le corpus RENVOIE le livre : le premier saut mesuré fait foi — aucun sigle ni rang écrit ici.
-  let gap, dir
-  for (const [a, d] of BOOKS) { gap = scanBookDir(a, d)[0]; dir = d; if (gap) break }
-  assert.ok(gap, 'le corpus `Source/` porte au moins un saut de folio mesuré')
-  assert.equal(gap.fichier, `${dir}/${gap.file}`)
-  assert.match(gap.fichier, /^Source\/[^\\]+\.md$/, 'racine `Source/`, séparateurs POSIX, extension `.md`')
-})
-
-test('stock COMMITTÉ : chaque saut mesuré y a son entrée, et aucune entrée n’est soldée', () => {
-  const { neuves, perimees } = ecartDuVolet({
-    sites: sitesDeSauts(scanAllBooks()), stock: lireEntreesDeSite(STOCK_PATH), ou: 'folio-gaps-stock.json',
+test('regressionsDeFolios : jonction, doublon et ligne 1 nomment leur site et leur geste', () => {
+  withTempBookDir({
+    '01 - A.md': `*Pages PDF 10-11*\n\n<span id="page-9-0" data-folio="9"></span>prose du 9 <span id="page-10-0" data-folio="10"></span>\n`,
+    '02 - B.md': chapter(11, 11, [10]),
+    '03 - C.md': chapter(13, 13, [12]),
+    '04 - D.md': chapter(14, 15, [13]),
+  }, (dir) => {
+    const racine = posixDe(dir)
+    assert.deepEqual(regressionsDeFolios(scanBookDir('TEST', dir)), [
+      `${racine}/01 - A.md :: TEST 1 folio 10 l.3 — aussi ancré en TEST 2, et l'ancre n'ouvre ici aucun contenu : la page vit en TEST 2, retirer l'ancre de ce chapitre`,
+      `${racine}/03 - C.md :: TEST 3 10→12 — 1er folio 12, quand les chapitres précédents s'arrêtent au folio 10 : ré-extraire le folio 11`,
+      `${racine}/04 - D.md :: TEST 4 ligne 1 — « *Pages PDF 14-15* » ne borne pas les pages ancrées : écrire « *Pages PDF 14* », et la même plage à la liste de découpe du livre s'il en a une`,
+    ])
   })
-  assert.deepEqual(neuves, [], `saut(s) de folio hors du stock :\n${neuves.join('\n')}`)
-  assert.deepEqual(perimees, [], `entrée(s) SOLDÉE(s) à retirer :\n${perimees.join('\n')}`)
 })
 
-test('stock COMMITTÉ : chaque entrée nomme son chapitre et son saut de folio', () => {
-  const entrees = lireEntreesDeSite(STOCK_PATH)
-  for (const e of entrees) {
-    assert.match(e.fichier, /^Source\/.+\.md$/, `entrée sans chapitre extrait : ${JSON.stringify(e)}`)
-    assert.match(e.ref, /^.+ \d+→\d+$/, `entrée sans saut de folio : ${JSON.stringify(e)}`)
-  }
-})
-
-// Le stock EST le point fixe de `regenerations()`, régénéré par
-// `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-folio-continuity.mjs` : ce test le
-// vérifie à l'octet, donc à la clé ET à l'ORDRE, là où `ecartDuVolet` ci-dessus ne juge que les
-// ensembles. Un stock ré-ordonné à la main rougit ici.
-test('stock COMMITTÉ : le rendu EXACT et ORDONNÉ des sites mesurés sur l’arbre', () => {
-  for (const r of regenerations()) assert.equal(ecartDeRegeneration(r, texteEnPlace(r.chemin)), null)
-})
-
-// L'ÉCHÉANCE (`lot`, `date`) n'est PAS un paramètre de la régénération sous `DECROISSANT`, et ce test
-// dit pourquoi : `survieDeLecheance` ne pose une échéance NEUVE que sur une entrée dont la clé manque au
-// stock, et c'est exactement la classe que `DECROISSANT` refuse d'écrire. Les deux volets se mesurent
-// ENSEMBLE : sur le stock réel, zéro entrée neuve ; sur un stock amputé, l'entrée neuve existe ET la
-// barrière la nomme.
-test('échéance : seule une entrée HORS du stock la prendrait — et celle-là est REFUSÉE', () => {
-  const [r] = regenerations()
-  const enPlace = texteEnPlace(r.chemin)
-  const image = FORMAT_JSON.lire(enPlace)
-  const ancien = image.collections.get('entrees')
-  const sites = r.collections[0].sites
-  const sansEcheance = (entrees) => entrees.filter((e) => !e.lot && !e.date)
-  assert.deepEqual(sansEcheance(entreesRegenerees(sites, { ancien })), [],
-    'une entrée écrite sans échéance : elle vient d’ailleurs que du stock commité')
-
-  const ampute = ancien.slice(1)
-  const neuves = sansEcheance(entreesRegenerees(sites, { ancien: ampute }))
-  assert.equal(neuves.length, 1, 'le volet est inerte : retirer une entrée n’en rend aucune neuve')
-  const { refus } = texteRegenere(r, {
-    enPlace: FORMAT_JSON.ecrire({ horsCollections: image.horsCollections, collections: new Map([['entrees', ampute]]) }),
+test('reportGaps : un saut dans un livre est REFUSÉ et nommé ; un livre sans saut passe', (t) => {
+  const log = t.mock.method(console, 'log', () => {})
+  withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(4)}`, '02 - Suite.md': `${span(5)} ${span(6)}` }, (dir) => {
+    assert.equal(reportGaps([['TEST', dir]]), true, 'un saut mesuré refuse')
+    const sortie = log.mock.calls.map((c) => c.arguments.join(' ')).join('\n')
+    assert.ok(sortie.includes(`${posixDe(dir)}/01 - Chapitre.md :: TEST 1 1→4`), `le refus NOMME le saut :\n${sortie}`)
   })
-  assert.ok(refus?.includes(ancien[0].ref), `la barrière NOMME le saut neuf : ${refus}`)
+  withTempBookDir({ '01 - Chapitre.md': `${span(1)} ${span(2)} ${span(3)}` }, (dir) => {
+    assert.equal(reportGaps([['TEST', dir]]), false, 'une séquence consécutive passe')
+  })
 })
 
-// La RÉGÉNÉRATION rend le fichier COMMITTÉ à l'octet — échéances manuscrites (`lot`, `date`)
-// comprises, par `survieDeLecheance`. Sans cette épreuve, une régénération qui rajeunit les dates ou
-// reformate le JSON passerait inaperçue jusqu'au prochain commit.
-test('régénérateur : ré-écrire le stock en place rend le MÊME octet', () => {
-  const [r] = regenerations()
-  assert.equal(texteRegenere(r, { enPlace: texteEnPlace(r.chemin) }).texte, readFileSync(STOCK_PATH, 'utf8'))
-})
-
-// #1825 : l'ordre des livres vit dans `src/data/books.json` et n'a aucune raison d'être figé.
-// Le stock COMMITTÉ ne doit donc rien à cet ordre — sinon déplacer une entrée du registre (insérer
-// un livre ailleurs qu'à la fin) forcerait à réécrire un artefact, et le critère « un livre de plus =
-// UNE entrée de books.json » tomberait. Registre INJECTÉ (`scanAllBooks(books)`), jamais le fichier.
-test('#1825 le rendu du stock est INDIFFÉRENT à l’ordre du registre (registre inversé)', () => {
-  const sitesDe = (books) => sitesDeSauts(scanAllBooks(books)).map((s) => `${s.fichier} :: ${s.ref}`)
-  const rendu = (books) => texteRegenere(regenerations(scanAllBooks(books))[0], { enPlace: texteEnPlace(STOCK_PATH) }).texte
-  const inverse = [...BOOKS].reverse()
-  assert.notDeepEqual(sitesDe(inverse), sitesDe(BOOKS), 'le balayage rend le même ordre : sonde inerte')
-  assert.equal(rendu(inverse), rendu(BOOKS))
-})
-
-test('stock TRUQUÉ : une entrée retirée rend son site NEUF, une entrée sans site est SOLDÉE', () => {
-  const sites = sitesDeSauts(scanAllBooks())
-  const stock = lireEntreesDeSite(STOCK_PATH)
-  const ampute = ecartDuVolet({ sites, stock: stock.slice(1), ou: 'folio-gaps-stock.json' })
-  assert.equal(ampute.neuves.length, 1)
-  assert.match(ampute.neuves[0], /site NEUF/)
-  assert.ok(ampute.neuves[0].includes(stock[0].ref), `le rouge NOMME le saut : ${ampute.neuves[0]}`)
-  assert.deepEqual(ampute.perimees, [])
-
-  const fantome = { ...stock[0], ref: `${stock[0].ref}0` }
-  const gonfle = ecartDuVolet({ sites, stock: [...stock, fantome], ou: 'folio-gaps-stock.json' })
-  assert.deepEqual(gonfle.neuves, [])
-  assert.equal(gonfle.perimees.length, 1)
-  assert.match(gonfle.perimees[0], /entrée SOLDÉE/)
+test('corpus `Source/` : folios continus (saut, jonction, doublon, ligne 1)', () => {
+  const ancres = BOOKS.filter(([, dir]) => [...chapterTexts(dir).values()].some((t) => t.includes('data-folio="'))).length
+  assert.ok(ancres > 0, 'aucun livre ancré lu : le banc serait vert par vacuité')
+  assert.deepEqual(regressionsDeFolios(scanAllBooks()), [], 'chaque site porte son geste')
 })
 
 // ---------- passe 2 : ancre SANS CONTENU (#1457) ----------
@@ -260,7 +250,7 @@ test('emptyFolioAnchorsInText : le moindre contenu utile entre deux ancres → r
   assert.deepEqual(emptyFolioAnchorsInText(`${span(10)} prose ${span(11)} prose ${span(12)}`), [])
 })
 
-test('emptyFolioAnchorsInText : la DERNIÈRE ancre du fichier est hors sujet (page partagée avec le chapitre suivant)', () => {
+test('emptyFolioAnchorsInText : la DERNIÈRE ancre du fichier est hors de cette passe (le doublon entre chapitres est jugé par la passe 1)', () => {
   assert.deepEqual(emptyFolioAnchorsInText(`${span(10)}prose\n${span(11)}\n\n`), [])
 })
 
@@ -279,6 +269,22 @@ test('scanEmptyFoliosInBook : nomme livre, chapitre, CHEMIN du chapitre, folio e
       { ref: 'TEST 8', file: '08 - Statut.md', folio: 88, line: 3 },
     )
     assert.equal(vides[0].fichier, `${posixDe(dir)}/08 - Statut.md`, 'le CHEMIN complet du chapitre, le seul nom que le stock et la porte de plage partagent')
+  })
+})
+
+// Couverture à plat (Rat Cornu p.1, #5330) : la 4e de couverture est dessinée hors de la page, que
+// le texte brut d'une page compte et que ses lignes AFFICHÉES (`lignesAffichees`) taisent.
+test('mesurerLivre : seules les lignes AFFICHÉES d’une page comptent — la couverture à plat sans ligne affichée est BÉNIGNE', () => {
+  const ancre = (k, folio) => `<span id="page-${k}-0" data-folio="${folio}"></span>`
+  withTempBookDir({ '01 - Couverture.md': `${ancre(0, -3)}${ancre(1, -2)}texte\n${ancre(2, -1)}${ancre(3, 0)}fin\n` }, (dir) => {
+    const lues = []
+    const AFFICHEES = new Map([[0, []], [2, ['12', 'WARHAMMER', 'Une page de prose affichée, tout entière dans la page']]])
+    const lire = (pdf, indices) => { lues.push([pdf, indices]); return AFFICHEES }
+    const r = mesurerLivre('TEST', dir, { pdf: () => 'livre-factice', lire })
+    assert.deepEqual(lues, [['livre-factice', [0, 2]]], 'une lecture, aux index PDF des folios vides (folio + offset)')
+    assert.deepEqual(r.mesures.map((m) => [m.folio, m.pdfChars]), [[-3, 0], [-1, 'Unepagedeproseaffichée,toutentièredanslapage'.length]])
+    const { perdues, benignes } = trier(r.mesures, 10)
+    assert.deepEqual([perdues.map((s) => s.ref), benignes.map((s) => s.ref)], [['TEST 1 folio -1'], ['TEST 1 folio -3']])
   })
 })
 

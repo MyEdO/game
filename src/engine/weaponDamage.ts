@@ -146,7 +146,7 @@ export interface WeaponContext {
   auContact?: boolean;
   /** ADE II 08 l.249 */
   improvised?: boolean;
-  /** ADE II 02 l.724 ; #476 */
+  /** ADE II 02 l.720 ; #476 */
   harpoonRopeCut?: boolean;
   /** AA 08 l.190, l.314, l.343 */
   maniement?: ManiementRetenu;
@@ -181,7 +181,7 @@ export function armeSansEquipe(w: Weapon): Weapon {
   };
 }
 
-/** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.724 ;
+/** LDB 62 l.58/135/147/176/184/188 ; AA 08 l.190 ; AA 08 l.212 ; AA 08 l.314 ; AA 08 l.343 ; ADE II 02 l.720 ;
  *  AA 10 l.148 ; ZI 13 l.193 */
 export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext, cat: Catalogue = catalogueDuProcessus()): Weapon {
   const profil = appliquerAtoutOptionnel(arme, undefined, cat);
@@ -192,7 +192,7 @@ export function effectiveWeapon(arme: Weapon, ctx?: WeaponContext, cat: Catalogu
   // LDB 62 l.176
   if (ctx?.auContact && longerThanShort(w)) return improvisedProfile(w, undefined, cat);
   if (ctx?.improvised) return improvisedProfile(w, undefined, cat); // ADE II 08 l.249
-  // ADE II 02 l.724
+  // ADE II 02 l.720
   if (ctx?.harpoonRopeCut) return { ...w, range: 60, qualities: w.qualities.filter((q) => q.id !== 'immobilisante') };
   // AA 08 l.190 ; AA 08 l.314 ; AA 08 l.343
   const remplacees = ctx?.maniement?.qualites ?? [];

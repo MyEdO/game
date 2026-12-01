@@ -181,7 +181,7 @@ const DISPATCH = new Set<string>([
   // (tirage 1d10/3 Mutations alternées mental/phys, `noyau/monde/spawn.spawnMutations` — PLUS LÉGER que Khorne :
   // ni Frénésie ni blocage d'incantation, non RAW pour Tzeentch).
   'Marque de Tzeentch',
-  // Ogre (ADE II 2 l.755, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
+  // Ogre (ADE II 2 l.751, folio 31) : `capabilities.encumbranceFactor`/`consumptionFactor` (donnée)
   // — lus par `combatFeatures/dispatch.traitEncumbranceFactor` (composé max talent/trait dans `items.maxEncumbrance`)
   // et `provisions.traitConsumptionFactor` (composé dans `dailyFoodUpkeep`). Canal
   // dispatch (capability lue par id, MÊME lecture ciblée `c.traits` que Marque de Khorne).
@@ -221,7 +221,7 @@ const LIVRES_SANS_MECANIQUE: ReadonlySet<string> = new Set(['bestiaire-non-offic
 type RawTrait = { id: string; label: string; source: { book: string } } & Partial<Record<(typeof MECHANIC_FIELDS)[number], unknown>>;
 
 /** Les CINQ champs de `TraitData` qui portent une mécanique exécutable (cf. `src/data/index.ts`) :
- *  `passive` (GameOp continus), `effects` (TriggeredEffect), `aura` (projection `recompute-auras`),
+ *  `passive` (GameOp continus), `effects` (TriggeredEffect), `aura` (projection `aurasDuCombat`),
  *  `capabilities` (drapeaux INTERROGÉS par `traitCapability`), `grantsManeuvers` (manœuvres octroyées).
  *  `desc`/`source`/`maison`/`standard`/`indice`/`specs*`/`appearance` n'en sont pas. */
 const MECHANIC_FIELDS = ['passive', 'effects', 'aura', 'capabilities', 'grantsManeuvers'] as const;

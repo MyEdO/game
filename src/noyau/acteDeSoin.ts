@@ -29,9 +29,10 @@ import {
   type HealMode,
 } from '../engine/healing';
 import { surgeryTraumas, recoverableTraumas } from '../engine/trauma';
-import { toMoney, canAfford } from '../engine/money';
+import { toMoney, canAfford, type Money } from '../engine/money';
 import { t } from '../i18n';
-import { totalDesBourses } from './bourseFlow';
+import { porteursDeLaCotisation, totalDesBourses } from './bourseFlow';
+import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import type { Jeu } from './etat';
 import type { PendingHeal, PendingSurgery } from './pendings';
 import { refusEnCombat } from './verrousDeFiche';
@@ -48,6 +49,8 @@ export interface MedicNpc {
   skill: SkillRef;
   intBonus: number;
   acts: { act: HealMode; cost?: MedicCost }[];
+  /** Qui paie les actes : le groupe, ou la compagnie du groupe (`porteursDeLaCotisation`). */
+  portee?: PorteeDeCotisation;
 }
 
 export interface MedicState {
@@ -81,8 +84,8 @@ export interface MedicState {
     stake: StakeRef;
     /** Dernière passe (affichage DrBar) — absent tant qu'aucune passe n'a été tentée. */
     last?: { roll: number; sl: number };
-    /** Prix débité au lancer de l'acte (PNJ) — remboursé si on arrête AVANT la première passe. */
-    paidCost?: MedicCost;
+    /** Tarif débité au lancer de l'acte (PNJ), par payeur — rendu à chacun si on arrête AVANT la première passe. */
+    debits?: Record<string, Money>;
   };
 }
 
@@ -199,7 +202,7 @@ export function stabiliserLesPlaiesDuPatient(
 /** Pourquoi l'acte `act` est refusé sur le patient courant de l'infirmerie, `null` s'il s'offre. Pendant une opération
  *  armée, seuls les actes immédiats et la reprise de l'opération s'offrent ; la reprise garde son chirurgien et son
  *  tarif. Lu par `refusDuModeDuSoin` hors combat, par le brouillon et par le lancer. */
-export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'pendingSurgery'>, act: HealMode): string | null {
+export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'pendingSurgery'>, act: HealMode): string | null {
   const m = s.medic;
   if (!m) return t('medic.fermee');
   if (s.pendingSurgery) return t('medic.jetEnCours');
@@ -213,7 +216,7 @@ export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compa
   if (m.npc) {
     const offer = m.npc.acts.find((a) => a.act === act);
     if (!offer) return t('medic.acteNonPropose', { pnj: m.npc.label });
-    return offer.cost && !canAfford(totalDesBourses(s.party), toMoney(offer.cost)) ? t('medic.tooExpensive') : null;
+    return offer.cost && !canAfford(totalDesBourses(porteursDeLaCotisation(s, m.npc.portee)), toMoney(offer.cost)) ? t('medic.tooExpensive') : null;
   }
   if (bestHealerFor(s.party, act, m.soigneurId)) return null;
   if (m.soigneurId !== undefined) return t('medic.soigneurSansActe', { name: nomOuAbsence(s.party.find((h) => h.id === m.soigneurId), 'heros', m.soigneurId) });
@@ -223,11 +226,11 @@ export function refusDeLActeALInfirmerie(s: Pick<Jeu, 'medic' | 'party' | 'compa
 /** Pourquoi l'infirmerie, tenue par `tenue` (le PNJ, le soigneur choisi), ne soigne pas le héros `heroId`, `null` si un acte
  *  s'offre sur lui : rien à soigner (`isHealable`), sinon le refus du premier acte qui traite ce qu'il porte
  *  (`besoinDuMode`, `refusDeLActeALInfirmerie`). Verdict UNIQUE de l'ouverture (`refusDeSoins`) et du choix du patient. */
-export function refusDuPatient(s: Pick<Jeu, 'party' | 'compagnies'>, heroId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): string | null {
+export function refusDuPatient(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, heroId: string, tenue: Pick<MedicState, 'npc' | 'soigneurId'> = {}): string | null {
   const patient = patientDe(s, heroId);
   if (!patient) return t('medic.patientIntrouvable');
   if (!isHealable(patient)) return t('medic.rienASoigner', { name: nomDe(patient) });
-  const infirmerie = { party: s.party, compagnies: s.compagnies, medic: { ...tenue, patientId: heroId }, pendingSurgery: null };
+  const infirmerie = { party: s.party, compagnies: s.compagnies, compagnieDuGroupe: s.compagnieDuGroupe, medic: { ...tenue, patientId: heroId }, pendingSurgery: null };
   const refus = HEAL_MODES.filter((act) => besoinDuMode(patient, act)).map((act) => refusDeLActeALInfirmerie(infirmerie, act));
   return refus.includes(null) ? null : refus[0];
 }
@@ -257,7 +260,7 @@ export function soinDeLActe(s: Pick<Jeu, 'medic' | 'party' | 'compagnies'>, act:
  * il est en trop, reposé quand le patient change ou que son acte se ferme. Un soin lancé et le combat n'y sont jamais
  * touchés.
  */
-export function brouillonTenu(s: Pick<Jeu, 'medic' | 'battle' | 'party' | 'compagnies' | 'pendingHeal' | 'pendingSurgery'>): Partial<Pick<Jeu, 'pendingHeal'>> {
+export function brouillonTenu(s: Pick<Jeu, 'medic' | 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'pendingHeal' | 'pendingSurgery'>): Partial<Pick<Jeu, 'pendingHeal'>> {
   const ph = s.pendingHeal;
   if (s.battle || ph?.roll != null) return {};
   const m = s.medic;

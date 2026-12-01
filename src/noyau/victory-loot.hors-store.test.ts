@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { battle as batailleDeTest } from './pionsEtages.testkit';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
@@ -15,7 +16,7 @@ const hero = (): Combatant =>
 
 describe('sortie de la victoire — fermeture de l’écran de victoire', () => {
   it('ferme l’écran et revient à l’exploration', () => {
-    banc.setState({ party: [hero()], battle: { over: 'victoire' } as never, pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [] } as never });
+    banc.setState({ party: [hero()], battle: { ...batailleDeTest([]), over: 'victoire' }, pendingVictory: { xp: 0, gold: { gold: 0, silver: 0, brass: 0 }, defeated: [] } as never });
     banc.getState().fenetreFermer('victoire');
     const st = banc.getState();
     expect(st.pendingVictory).toBeNull();
@@ -55,7 +56,7 @@ describe('le butin de victoire (`victoire.ligne`) — équipement attribuable, q
   });
 
   it('équipement non attribué → 1er héros à la fermeture (rien de perdu)', () => {
-    banc.setState({ battle: { over: 'victoire' } as never });
+    banc.setState({ battle: { ...batailleDeTest([]), over: 'victoire' } });
     banc.getState().fenetreFermer('victoire');
     const it = banc.getState().party[0].items?.find((x) => /dague/i.test(x.label));
     expect(it).toBeTruthy();

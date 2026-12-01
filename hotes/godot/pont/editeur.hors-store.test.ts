@@ -595,9 +595,30 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const carte = presser(boutonDe(e, 'document/carte'));
     const ids = (x: Edition) => x.vue.zones['editeur.inspecteur'].map((el) => el.id);
     expect([boutonDe(carte, 'document/carte').presse, boutonDe(carte, 'annuler').refus !== null]).toEqual([true, true]);
-    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/background', 'valeur/params/ajouter', 'valeur/activeAxes/ajouter']);
+    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/background', 'valeur/params/ajouter', 'valeur/activeAxes/ajouter', 'valeur/regions/ajouter']);
     const scene = presser(boutonDe(carte, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, ids(scene)]).toEqual([true, ids(e)]);
+  });
+
+  it('le menu Fichier ouvre les réglages et leurs régions sur un projet sans carte du monde', () => {
+    const { appel } = table(undefined, null, contenuDeLEditeur);
+    const { worldMap: _carte, ...paquet } = paquetDeTest;
+    const projet = { ...paquet, regions: { ouest: ['Ouest', [paquet.scenes[0].id]] } };
+    const scene = editionDe(appel('editer', { ouvrir: projet.id, projet: JSON.stringify(projet) }));
+    const bouton = scene.vue.zones['editeur.fichier'].find(({ id }) => id === 'document/projet');
+    expect(bouton).toMatchObject({ libelle: 'Réglages du projet', presse: false });
+    const reglages = editionDe(appel('editer', bouton!.jeu));
+    expect(boutonDe(reglages, 'document/projet').presse).toBe(true);
+    expect(boutonDe(reglages, 'annuler').refus).not.toBeNull();
+    expect(reglages.vue.zones['editeur.carte']).toEqual([]);
+    expect(reglages.vue.zones['editeur.inspecteur'].find(({ id }) => id === 'valeur/regions/ouest/0')).toMatchObject({
+      type: 'formulaire',
+      champs: [
+        { type: 'fixe', nom: 'porteur' },
+        { type: 'fixe', nom: 'chemin' },
+        { type: 'saisieTexte', libelle: 'Nom', valeur: 'Ouest' },
+      ],
+    });
   });
 
   /** Le geste du pointeur au point `(u, v)` du cadre du plan de la carte (`UNITES_DU_PLAN_DE_CARTE`). */

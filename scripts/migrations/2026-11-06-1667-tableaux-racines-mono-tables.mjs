@@ -24,7 +24,7 @@
  * fichier non canonique est un ARRÊT nominatif (exit 1), AUCUNE écriture. Rejouée sur l'arbre migré :
  * no-op byte-identique.
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serializeDataset } from '../../src/data/schemas/serialize.ts';
@@ -64,6 +64,7 @@ const arrets = [];
 const ecritures = [];
 for (const [fichier, enveloppe] of Object.entries(DOCUMENTS)) {
   const chemin = join(ROOT, 'src/data', fichier);
+  if (fichier === 'interludeEvents.json' && !existsSync(chemin)) continue;
   const brut = readFileSync(chemin, 'utf8');
   let doc = JSON.parse(brut);
   if (brut !== serializeDataset(doc)) { arrets.push(`${fichier} : forme non canonique`); continue; }

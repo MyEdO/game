@@ -17,7 +17,9 @@ const heros = (() => {
   return h;
 })();
 
-const partie = (net: Partial<Partie['net']>): Pick<Partie, 'net' | 'party' | 'tailleDuGroupe'> => ({ net: { ...initialNet(), ...net }, party: [heros], tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST });
+const partie = (net: Partial<Partie['net']>): Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> => ({
+  net: { ...initialNet(), ...net }, party: [heros], tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, participantsDeCampagne: [],
+});
 const hote = partie({ mode: 'hote', roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, presence: { 1: 'absent' } });
 const invite = (lien: Partial<Partie['net']>) => partie({ mode: 'invite', mySeat: 1, roomCode: 'ABC234', seatNames: { 0: 'Hôte', 1: 'Anna' }, ...lien });
 
@@ -77,6 +79,18 @@ describe('zonesDuSalon — par état (Z4)', () => {
     expect(z['salon.sieges'].map((c) => c.valeurs.map((b) => [b.libelle, b.jeu, b.presse, b.refus]))).toEqual(offres.map((o) => o.choix.map((c) => [c.nom, c.intention, c.tenu, null])));
   });
 
+  it('offre le rattachement d’un participant connu aux seuls sièges actifs', () => {
+    const net = { ...hote.net, seatNames: { ...hote.net.seatNames, 2: 'Bruno' } };
+    const z = zonesDuSalon({ ...hote, net, participantsDeCampagne: [{ id: 1, nom: 'Anna' }] }, null, true);
+    const offre = z['salon.sieges'].find((c) => c.id === 'participant/1')!;
+    expect(z['salon.sieges'].some((c) => c.id === 'participant/0')).toBe(false);
+    expect(offre.libelle).toBe(t('coop.participant.offre', { id: 1, nom: 'Anna' }));
+    expect(offre.valeurs.map((v) => v.libelle)).toEqual(['Bruno']);
+    expect(lireUnGesteDuSalon(z, offre.valeurs[0].jeu)).toEqual({
+      sorte: 'siege', intention: { type: 'affecterLeParticipantAuSiege', args: [1, 2] },
+    });
+  });
+
   it('invité : le code, les sièges, chacun des trois états du lien, aucune rangée, « Quitter le salon », « Fermer »', () => {
     for (const [lien, cle, ton] of [
       [{}, 'coop.invite.attente.defaut', 'neutre'],
@@ -94,7 +108,7 @@ describe('zonesDuSalon — par état (Z4)', () => {
 
 describe('lireUnGesteDuSalon — un geste que les zones d’avant offrent (S-D3)', () => {
   const echec: OuvertureDuSalon = { echec: 'x' };
-  const etats: [string, Pick<Partie, 'net' | 'party' | 'tailleDuGroupe'> | null, OuvertureDuSalon, boolean][] = [
+  const etats: [string, Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> | null, OuvertureDuSalon, boolean][] = [
     ['sans partie ni réseau', null, null, false], ['sans partie', null, null, true], ['partie locale', partie({}), null, true],
     ['ouverture héberger', partie({}), { enCours: 'heberger' }, true], ['ouverture rejoindre', null, { enCours: 'rejoindre' }, true],
     ['échec', partie({}), echec, true], ['hôte', hote, null, true],

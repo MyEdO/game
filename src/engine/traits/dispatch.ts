@@ -4,7 +4,7 @@
  * son rendu « format livre » (`formatTrait`). Aucune mutation. Même patron que
  * `engine/qualities/dispatch.ts`.
  */
-import { DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
+import { CHAR_KEYS, DIFFICULTY_LABELS, type CharKey, type Combatant } from '../types';
 import { TRAITS } from './registry';
 import { sizeGap, type SizeCategory } from '../size';
 import { isOptionalNote, type TraitList, type TraitsDesignes, type OptionalEntry } from '../statEntry';
@@ -141,10 +141,16 @@ export function hasTraitKey(traits: TraitsDesignes | undefined, id: string): boo
 export function traitPassiveMods(traits: TraitsDesignes | undefined): PassiveMod[] {
   const out: PassiveMod[] = [];
   for (const t of traits ?? []) {
-    const ops = findTraitById(t.id)?.passive; // lecture PAR ID stable (≠ jointure par libellé)
+    const def = findTraitById(t.id);
     // `src` = LE trait émetteur : c'est lui qui NOMME la composante d'un détail de jet (« +10 Dressé
     // pour divertir ») et ouvre sa fiche — jamais le repli de famille (`passivePartLine`).
-    if (ops) for (const op of ops) out.push({ op, kind: 'intrinseque', src: { category: 'traits', id: t.id } }); // le collecteur affecte le kind (≠ donnée)
+    const src = { category: 'traits', id: t.id } as const;
+    for (const op of def?.passive ?? []) out.push({ op, kind: 'intrinseque', src });
+    const bonus = def?.bonusDeCaracteristiqueAppris;
+    if (bonus && 'value' in t && typeof t.value === 'number') {
+      const characteristic = CHAR_KEYS.find((key) => bonus[key] !== undefined);
+      if (characteristic) out.push({ op: { op: 'charMod', characteristic, mod: t.value }, kind: 'intrinseque', src });
+    }
   }
   return out;
 }
@@ -155,11 +161,6 @@ export function traitCharMods(traits: TraitsDesignes | undefined): Partial<Recor
   const out: Partial<Record<CharKey, number>> = {};
   for (const m of traitPassiveMods(traits)) if (m.op.op === 'charMod') out[m.op.characteristic] = (out[m.op.characteristic] ?? 0) + m.op.mod;
   return out;
-}
-
-/** Somme des `moveMod` du passif (Brutal −1, Rapide +1). */
-export function traitMovementMod(traits: TraitList | undefined): number {
-  return traitPassiveMods(traits).reduce((s, m) => s + (m.op.op === 'moveMod' ? m.op.mod : 0), 0);
 }
 
 /** La créature a-t-elle la CAPACITÉ booléenne `cap` (drapeau de `TraitData.capabilities`, lu PAR ID) ?
@@ -222,7 +223,7 @@ export function wardSaves(traits: TraitList | undefined): number[] {
 
 
 /** AURAS de combat déclarées par les traits du porteur (Perturbant : −20 à BE m, LDB 85 l.262 ; toute
- *  future aura). GÉNÉRIQUE — lue par le hook `recompute-auras`, qui projette leurs `passive` sur les
+ *  future aura). GÉNÉRIQUE — lue par `aurasDuCombat` (`noyau/monde/auras.ts`), qui projette leurs `passive` sur les
  *  combattants à portée. Aucun trait nommé en dur. Le `traitId` ÉMETTEUR voyage avec l'aura : c'est
  *  lui qui nomme la pénalité chez la cible (chip « −20 Perturbant » et son renvoi Codex). */
 export function traitAuras(traits: TraitList | undefined): { traitId: string; aura: NonNullable<TraitData['aura']> }[] {

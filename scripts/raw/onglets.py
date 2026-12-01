@@ -3,7 +3,7 @@
 # la donnée `onglets` de sa liste de découpe (`scripts/raw/decoupes/<id>.json`) :
 # `[{ "chiffre": "V", "pages": [a, b] }]`, une entrée par SUITE de pages qui portent le même chiffre,
 # `pages` = pages PDF 1-based de la première à la dernière page qui l'impriment. Le GABARIT lu est
-# la donnée `gabaritOnglet` de la même liste (`{ police, taille, bandeHaute }`, mesuré au PDF) ; un
+# la donnée `gabaritOnglet` de la même liste (`{ police, tailles, bandeHaute }`, mesuré au PDF, `tailles` = les corps imprimés) ; un
 # gabarit `null` déclare un livre sans onglet et donne `onglets: null`.
 # Les pages impaires sans onglet sont RAPPORTÉES (stderr), jamais écrites dans la donnée.
 # Jamais jouée en CI (pas de PDF) : la donnée committée est la vérité, `--check` la relit.
@@ -35,7 +35,7 @@ def lire_onglets(pdf_path, gabarit):
             s.texte
             for s in spans(page.chars)
             if s.police == gabarit["police"]
-            and abs(s.taille - gabarit["taille"]) < 0.5
+            and any(abs(s.taille - t) < 0.5 for t in gabarit["tailles"])
             and s.y1 >= page.hauteur - gabarit["bandeHaute"]
             and 0 <= s.x0
             and s.x1 <= page.largeur

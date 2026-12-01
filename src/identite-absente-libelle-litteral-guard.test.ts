@@ -29,8 +29,6 @@ const OUTILLAGE = 'outillage (recette `__wfrp`, galerie QC, diagnostic dev, rela
 /** `fichier|texte du site` → raison. */
 const EXEMPTES = new Map<string, string>([
   ["src/engine/faits.ts|ctx?.label ?? t(`op.nature.${nature}`)", PRIMITIVE],
-  ["src/engine/traceLine.ts|row.label ?? t('casc.autoRowFallbackLabel')", AUTHORE],
-  ["src/engine/traceLine.ts|d.label ?? t('casc.dieTraceLabel')", AUTHORE],
   ["src/noyau/combatEffects.ts|e.label || t('eff.sceneDePsychologie')", AUTHORE],
   ["src/noyau/pursuitFlow.ts|row.label ?? t('step.pursuitMouvement')", AUTHORE],
   ["src/noyau/monde/usable.ts|a.label ?? t(`usable.${a.id}` as MsgKey)", AUTHORE],

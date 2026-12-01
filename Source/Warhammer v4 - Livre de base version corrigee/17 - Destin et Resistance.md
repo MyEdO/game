@@ -1,4 +1,4 @@
-*Pages PDF 172-173*
+*Pages PDF 172-174*
 
 # <span id="page-171-0" data-folio="170"></span>**DESTIN ET RÉSILIENCE**
 

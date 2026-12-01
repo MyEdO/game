@@ -38,7 +38,7 @@ export function preparerLEntretienQuotidien(get: Get, set: Set, minutes: number)
   const deferred: DeferredUpkeepTest[] = [];
   const contagion: ContagionSpec[] = [];
   const log = runDailyUpkeep(get, set, { onDeferTest: (t) => deferred.push(t), onContagion: (c) => contagion.push(c) }).map(({ entree }) => entree);
-  return { steps: [...nightBands(restFlow.deferredUpkeepSteps(get(), deferred)), ...bandesDeContagion(get, set, contagion)], log };
+  return { steps: [...nightBands(restFlow.deferredUpkeepSteps(get(), deferred), get), ...bandesDeContagion(get, set, contagion)], log };
 }
 
 function reprendreEntretienDeLHorloge(get: Get, set: Set, minutes: number, apresLesRounds?: true): void {

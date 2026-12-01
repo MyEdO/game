@@ -28,6 +28,8 @@ import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../gu
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 
 const DIR = 'Source/Livre'
+/** Le dossier `Source/` d'un livre extrait, par son id stable, en séparateurs `/`. */
+const dossierDe = (id) => livreExtraitDe(id).dir.split('\\').join('/')
 const familles = (fichiers) => sitesDuDossier(DIR, fichiers).map((s) => s.famille).sort()
 
 /** Un chapitre au format CANONIQUE : ligne 1 `*Pages PDF a-b*`, ancre INLINE, table séparée, et il
@@ -62,9 +64,9 @@ test('un dossier au FORMAT canonique ne rend AUCUN écart', () => {
 
 test('ligne1-hors-format : `*Folio N+*` et `# Titre` sont NOMMÉS, la tranche d’UNE page est canonique', () => {
   assert.equal(formeDeLigne1('*Pages PDF 10-23*'), null)
-  // Un chapitre d'UNE page rend `*Pages PDF 48*` (LDB `06 - Classes.md` l.1) : canonique aussi.
-  assert.equal(formeDeLigne1('*Pages PDF 48*'), null)
-  assert.equal(ligne1DePlage(48, 48), '*Pages PDF 48*')
+  // Un chapitre d'UNE page rend `*Pages PDF 304*` (LDB `66 - Nourriture, boisson et hebergement.md` l.1) : canonique aussi.
+  assert.equal(formeDeLigne1('*Pages PDF 304*'), null)
+  assert.equal(ligne1DePlage(304, 304), '*Pages PDF 304*')
   assert.equal(formeDeLigne1('*Folio 3+*'), '*Folio N+*')
   assert.equal(formeDeLigne1('# CRÉDITS'), '# Titre')
   assert.equal(formeDeLigne1(''), '(ligne vide)')
@@ -105,10 +107,9 @@ test('#3884 sans-folio : un livre qui DÉCLARE n’imprimer aucun folio se tait 
 })
 
 test('#3884 sansFolioDuDossier : la déclaration se lit à la liste de découpe du livre servi par le dossier', () => {
-  const dirDe = (id) => String(livreExtraitDe(id).dir).split('\\').join('/')
-  assert.equal(sansFolioDuDossier(dirDe('pretires-du-pouvoir-derriere-le-trone')), true)
-  assert.equal(sansFolioDuDossier(dirDe('core-rulebook-5e')), false, 'liste sans `sansFolio`')
-  assert.equal(sansFolioDuDossier(dirDe('pretires-du-pouvoir-derriere-le-trone'), undefined, []), false, 'livre sans liste')
+  assert.equal(sansFolioDuDossier(dossierDe('pretires-du-pouvoir-derriere-le-trone')), true)
+  assert.equal(sansFolioDuDossier(dossierDe('core-rulebook-5e')), false, 'liste sans `sansFolio`')
+  assert.equal(sansFolioDuDossier(dossierDe('pretires-du-pouvoir-derriere-le-trone'), undefined, []), false, 'livre sans liste')
 })
 
 test('ancre-seule : une ancre SEULE sur sa ligne est un écart, la même INLINE ne l’est pas', () => {
@@ -435,7 +436,7 @@ test('familles() n’est pas AVEUGLE : un dossier tout-défaut les rend TOUTES',
   assert.deepEqual([...new Set(familles(fichiers))].sort(), [...FAMILLES].sort())
 })
 
-// SURVIE de l'échéance (#1820) : régénérer pour ajouter UNE entrée ne redate pas les autres. La
+// SURVIE de l'échéance : régénérer pour ajouter UNE entrée ne redate pas les autres. La
 // règle est `survieDeLecheance` (`scripts/guards/lib/stock.mjs`) ; ce test-ci tient son CÂBLAGE —
 // `entreesRegenerees`, puis `texteRegenere`, qui est ce que la commande de régénération écrit.
 test('`regenerations` CONSERVE les comptes « à la naissance » du stock en place (#1739)', () => {
@@ -476,14 +477,18 @@ test('survie : une `preuve` posée à la main sur une entrée de format lui surv
 
 // --- MOBILIER DE PAGE (#1739) : la famille `mobilier`, rouge nommé sans stock ---
 
+/** Les exemptions DU livre : celles des autres livres ne couvrent aucun de ses sites, et `rougesAuSite`
+ *  les dirait mortes dans son seul contexte. */
+const exemptionsDe = (id) => EXEMPTIONS_MOBILIER.filter((e) => e.fichier.startsWith(`${dossierDe(id)}/`))
 /** Les sites de mobilier d'un livre à onglets, chaque texte passé par `retouche(nom, texte)`. */
-const dirDe = (id) => livreExtraitDe(id).dir.split('\\').join('/')
-/** Les exemptions du seul livre `id` : celles d'un autre livre ne couvrent rien dans son dossier. */
-const exemptionsDe = (id) => EXEMPTIONS_MOBILIER.filter((e) => e.fichier.startsWith(`${dirDe(id)}/`))
-const mobilierAvec = (id, retouche = (_, t) => t, exemptions = exemptionsDe(id)) =>
-  mobilierDuDossier(dirDe(id), (nom) => retouche(nom, readText(`${dirDe(id)}/${nom}`)), decoupeDe(id), ongletsDe(id), { exemptions })
-const rougesDe = (id, sites, exemptions = exemptionsDe(id)) => rougesAuSite(sites, exemptions)
+const mobilierAvec = (id, retouche = (_, t) => t, exemptions = exemptionsDe(id)) => {
+  const dir = dossierDe(id)
+  return mobilierDuDossier(dir, (nom) => retouche(nom, readText(`${dir}/${nom}`)), decoupeDe(id), ongletsDe(id), { exemptions })
+}
 const LIVRES_A_ONGLETS = livresDecoupes().filter((id) => ongletsDe(id) != null)
+/** Les livres à onglets qui portent des exemptions (`EXEMPTIONS_MOBILIER`) : le contrat d'une
+ *  exemption ne se juge que là. */
+const LIVRES_EXEMPTES = LIVRES_A_ONGLETS.filter((id) => exemptionsDe(id).length)
 
 test('mobilier : l’arbre est VERT — aucun site hors exemption, toute exemption couvre ses `jetons` sites', () => {
   assert.ok(LIVRES_A_ONGLETS.length, 'aucun livre à onglets : la famille serait muette')
@@ -497,7 +502,7 @@ test('mobilier : un chiffre d’onglet RÉINJECTÉ en ligne seule ou dans une li
     const x = [...chiffresDes(ongletsDe(id), fenetreDe(liste[i]))][0]
     const cible = nomsDeLaListe(liste)[i]
     const sites = mobilierAvec(id, (nom, t) => (nom === cible ? [t, '', x, '', `fin de paragraphe ${x}`].join('\n') : t))
-    const rouges = rougesDe(id, sites)
+    const rouges = rougesAuSite(sites, exemptionsDe(id))
     assert.equal(rouges.length, 2, `${id} : ${JSON.stringify(rouges)}`)
     assert.ok(rouges.every((r) => r.fichier.endsWith(`/${cible}`) && r.ref.includes(`« ${x} »`)))
     assert.deepEqual(rouges.map((r) => r.ref.split(' ')[1]), ['romain-seul', 'mot'])
@@ -505,26 +510,27 @@ test('mobilier : un chiffre d’onglet RÉINJECTÉ en ligne seule ou dans une li
 })
 
 test('mobilier : le pronom « I » EXEMPTÉ ne rougit pas ; sans son exemption il rougirait, et une exemption qui ne couvre rien rougit', () => {
-  for (const id of LIVRES_A_ONGLETS) {
+  assert.ok(LIVRES_EXEMPTES.length, 'aucun livre exempté : le contrat de l’exemption serait muet')
+  for (const id of LIVRES_EXEMPTES) {
     const exemptes = mobilierAvec(id).filter((s) => s.exemption)
     assert.ok(exemptes.length, `${id} : aucun site exempté mesuré`)
-    assert.deepEqual(rougesDe(id, mobilierAvec(id)), [])
+    assert.deepEqual(rougesAuSite(mobilierAvec(id), exemptionsDe(id)), [])
     const sans = mobilierAvec(id, undefined, [])
-    assert.equal(rougesDe(id, sans, []).length, exemptes.length)
+    assert.equal(rougesAuSite(sans, []).length, exemptes.length)
     const morte = { fichier: exemptes[0].fichier, ancre: /^aucune ligne ne porte ce texte$/, jetons: 1, raison: 'banc' }
     const avecMorte = [...exemptionsDe(id), morte]
-    assert.deepEqual(rougesDe(id, mobilierAvec(id, undefined, avecMorte), avecMorte).map((r) => r.ref), [`exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`])
+    assert.deepEqual(rougesAuSite(mobilierAvec(id, undefined, avecMorte), avecMorte).map((r) => r.ref), [`exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`])
   }
 })
 
 test('mobilier : l’ancre suit le gisement et refuse sa disparition ou sa duplication', () => {
-  for (const id of LIVRES_A_ONGLETS) {
+  for (const id of LIVRES_EXEMPTES) {
     const [cible] = mobilierAvec(id).filter((s) => s.exemption)
     const { fichier, ligne, exemption } = cible
     const nom = fichier.slice(fichier.lastIndexOf('/') + 1)
     const avec = (retouche) => mobilierAvec(id, (n, texte) => (n === nom ? retouche(texte) : texte))
     const deplace = avec((texte) => `\n\n${texte}`)
-    assert.deepEqual(rougesDe(id, deplace), [])
+    assert.deepEqual(rougesAuSite(deplace, exemptionsDe(id)), [])
     assert.equal(deplace.find((s) => s.exemption === exemption)?.ligne, ligne + 2)
 
     const remplacer = (texte, retouche) => {
@@ -533,21 +539,21 @@ test('mobilier : l’ancre suit le gisement et refuse sa disparition ou sa dupli
       return lignes.join('\n')
     }
     const diagnostic = { fichier, ref: `exemption qui couvre 0 site(s) pour ${exemption.jetons} déclaré(s) : ${exemption.ancre}` }
-    assert.deepEqual(rougesDe(id, avec((texte) => remplacer(texte, () => ['']))), [diagnostic])
+    assert.deepEqual(rougesAuSite(avec((texte) => remplacer(texte, () => [''])), exemptionsDe(id)), [diagnostic])
 
     const duplication = avec((texte) => remplacer(texte, (original) => [original, original]))
     assert.deepEqual(duplication.filter((s) => !s.exemption).map((s) => s.ligne),
       [...Array(exemption.jetons).fill(ligne), ...Array(exemption.jetons).fill(ligne + 1)])
-    assert.deepEqual(rougesDe(id, duplication).slice(-1), [diagnostic])
+    assert.deepEqual(rougesAuSite(duplication, exemptionsDe(id)).slice(-1), [diagnostic])
   }
 })
 
 test('mobilier : un chiffre d’onglet AJOUTÉ à une ligne EXEMPTÉE rougit — l’exemption couvre ses `jetons`, pas la ligne', () => {
-  for (const id of LIVRES_A_ONGLETS) {
+  for (const id of LIVRES_EXEMPTES) {
     const [cible] = mobilierAvec(id).filter((s) => s.exemption)
     const nom = cible.fichier.slice(cible.fichier.lastIndexOf('/') + 1)
     const retouche = (n, t) => (n !== nom ? t : t.split('\n').map((l, j) => (j === cible.ligne - 1 ? `${l} ${cible.jeton}` : l)).join('\n'))
-    const rouges = rougesDe(id, mobilierAvec(id, retouche))
+    const rouges = rougesAuSite(mobilierAvec(id, retouche), exemptionsDe(id))
     assert.equal(rouges.length, 1, `${id} : ${JSON.stringify(rouges)}`)
     assert.ok(rouges[0].fichier === cible.fichier && rouges[0].ref.startsWith(`l.${cible.ligne} mot « ${cible.jeton} »`))
   }

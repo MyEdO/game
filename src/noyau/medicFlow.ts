@@ -28,7 +28,7 @@ import { addCondition, COND, faitsDesPoses, hasCondition, releaseConditionLocks 
 import { entreeDeFait } from '../engine/faits';
 import { isHealable } from '../engine/healing';
 import { removeSurgicalTrauma, recoverDisabledLimb } from '../engine/trauma';
-import { toMoney } from '../engine/money';
+import { fromBrass, toBrass, toMoney, type Money } from '../engine/money';
 import { t } from '../i18n';
 import { distributeCredit, payFromGroup } from './bourseFlow';
 import { touchActors } from './combatOrParty';
@@ -47,7 +47,6 @@ import {
   refusDeLActeALInfirmerie,
   refusDuPatient,
   type ActeOperatoire,
-  type MedicCost,
   type MedicNpc,
   type MedicState,
 } from './acteDeSoin';
@@ -198,16 +197,19 @@ function abandonnerLOperation(get: Get, set: Set): void {
   const m = get().medic;
   const sg = m?.surgery;
   if (!m || !sg) { set({ pendingSurgery: null }); return; }
-  if (!sg.last && sg.paidCost && m.patientId) distributeCredit(get, set, toMoney(sg.paidCost), undefined, { motif: 'soins', beneficiaires: { [m.patientId]: toMoney(sg.paidCost) } }); // remboursé au groupe (payeur), symétrique du débit `payFromGroup`
+  if (!sg.last && sg.debits && m.patientId) {
+    const tarif = fromBrass(Object.values(sg.debits).reduce((n, d) => n + toBrass(d), 0));
+    distributeCredit(get, set, tarif, sg.debits, { motif: 'soins', beneficiaires: { [m.patientId]: tarif } });
+  }
   fermerLOperation(get, set);
 }
 
-/** L'opération que le brouillon `p` arme, son prix `paidCost` débité. */
-function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, kind: ActeOperatoire, paidCost: MedicCost | undefined): NonNullable<MedicState['surgery']> {
+/** L'opération que le brouillon `p` arme, son tarif débité par payeur (`debits`). */
+function operationArmee(s: Pick<Jeu, 'party' | 'compagnies'>, p: PendingHeal, kind: ActeOperatoire, debits: Record<string, Money> | null): NonNullable<MedicState['surgery']> {
   const drCible = cibleDeLOperation(s, p, kind);
   return {
     kind, difficulty: p.difficulty, healerId: p.healerId, healerName: p.healerName, skill: p.skillValue, support: p.support,
-    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0, paidCost,
+    intBonus: p.intBonus, ...(p.plaie ? { traumaUid: p.plaie } : {}), drCible, cumDR: 0, ...(debits ? { debits } : {}),
     stake: flowStakeRef(HEAL_STAKE[kind], { values: { drCible } }),
   };
 }
@@ -227,9 +229,9 @@ export function lancerLActeDeSoin(get: Get, set: Set, p: PendingHeal): boolean {
   const m = garanti(get().medic, p.mode, 'infirmerie du lancer');
   const reprise = m.surgery?.kind === p.mode;
   const cout = reprise ? undefined : m.npc?.acts.find((a) => a.act === p.mode)?.cost;
-  if (cout) payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) });
+  const debits = cout ? payFromGroup(get, set, toMoney(cout), { motif: 'soins', ...(m.patientId ? { beneficiaires: { [m.patientId]: toMoney(cout) } } : {}) }, m.npc?.portee) : null;
   if (!estOperation(p.mode)) return true;
-  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery: reprise ? m.surgery : operationArmee(get(), p, p.mode, cout) };
+  const medic = { ...garanti(get().medic, p.mode, 'infirmerie du lancer'), surgery: reprise ? m.surgery : operationArmee(get(), p, p.mode, debits) };
   set({ medic, pendingHeal: null, pendingSurgery: passeDeLOperation({ ...get(), medic }) });
   return false;
 }

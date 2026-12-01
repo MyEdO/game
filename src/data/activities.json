@@ -381,6 +381,69 @@
     "resolver": "income",
     "desc": "Cette Activité englobe les différentes façons de vous faire de l'argent entre vos aventures. La plupart travailleront sûrement dans une profession reconnue – les Chasseurs de primes chassent les primes, les Patrouilleurs fluviaux surveillent les rivières, les Tueurs de trolls tuent des trolls – d'autres peuvent compter sur une compétence lucrative. Les Personnages les plus fortunés, comme les Nobles et les Marchands, pourraient recevoir une rente en satisfaisant (brièvement) leur famille, ou toucher les intérêts de leurs investissements et entreprises commerciales. Les Voleurs ont une foule de moyens pour obtenir des fonds, bien qu'il vaille mieux ne pas leur demander trop de précisions à ce sujet.\n\nVous obtenez alors les revenus avec lesquels vous commencerez votre prochaine aventure, qui correspond à votre revenu standard déterminé par votre Statut. Certains résultats du Tableau des Événements peuvent directement affecter vos revenus. L'argent que vous obtenez grâce à une Activité *Revenus* vous est seulement remis une fois que vous avez disposé de l'argent de votre dernière aventure (voir *Argent à gaspiller*).",
     "stake": "Réussite : la totalité des revenus de ton Statut. Échec : la moitié. Échec Stupéfiant (−6 DR) : rien. L'argent est crédité à la reprise de l'aventure.",
+    "stakeForm": "descripteur",
+    "outcomes": [
+      {
+        "on": "reussite",
+        "resolver": "income",
+        "payoutPct": 100
+      },
+      {
+        "on": "echec",
+        "minSL": -5,
+        "resolver": "income",
+        "payoutPct": 50
+      },
+      {
+        "on": "echec",
+        "maxSL": -6,
+        "resolver": "income",
+        "payoutPct": 0
+      }
+    ]
+  },
+  {
+    "id": "revenus-5e",
+    "type": "activities",
+    "label": "Revenus (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "income",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 6,
+          "sum": "ed4641696177bdfc"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 199,
+      "note": "CRB 048 l.139-157"
+    },
+    "icon": "ressource/bourse",
+    "contexts": [
+      "interlude"
+    ],
+    "difficulty": "accessible",
+    "resolver": "income",
+    "outcomes": [
+      {
+        "on": "reussite",
+        "resolver": "income",
+        "payoutPct": 100
+      },
+      {
+        "on": "echec",
+        "resolver": "income",
+        "payoutPct": 50
+      }
+    ],
+    "stake": "Réussite : les revenus de ton Statut. Échec : la moitié, arrondie à l'inférieur. L'argent est crédité à la reprise de l'aventure.",
     "stakeForm": "descripteur"
   },
   {
@@ -398,6 +461,46 @@
     "difficulty": "intermediaire",
     "resolver": "craftExtended",
     "desc": "Plutôt que de courir les échoppes ou de passer commande auprès de quelqu'un pour faire le travail, vous pouvez confectionner votre propre équipement. *Artisanat* vous permet de créer de l'équipement du **Chapitre 11 : Guide de l'équipement** (ou toute autre chose que le MJ vous autorise à créer) si vous possédez les Compétences Métier appropriées. Pour cela, vous avez besoin des Outils de la profession, de matériaux de base, et d'un accès à un atelier adéquat. En général, les matières premières pour créer l'équipement de votre choix coûteront un quart du prix de l'équipement, et devront être achetées avant le début de l'Activité *Artisanat*.\n\nPour créer l'équipement, effectuez un Test **étendu de Métier**, dont la Difficulté est fixée par le MJ, généralement basé sur la Disponibilité de l'Équipement.",
+    "stake": "Test étendu : les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "craft-5e",
+    "type": "activities",
+    "label": "Artisanat (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "crafting",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "181a5eb359748fc8"
+        },
+        {
+          "kind": "blocs",
+          "sec": "custom-gear",
+          "secOcc": 1,
+          "b0": 1,
+          "b1": 2,
+          "sum": "68d668f3a085f73e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 198,
+      "note": "CRB 048 l.98-127"
+    },
+    "icon": "objet/divers",
+    "contexts": [
+      "interlude"
+    ],
+    "difficulty": "intermediaire",
+    "resolver": "craftExtended",
     "stake": "Test étendu : les DR du lancer s'ajoutent (ou se retranchent) au total de l'ouvrage ; à la cible atteinte, l'équipement est fabriqué avec ses Atouts et ses Défauts. Le travail inachevé se conserve.",
     "stakeForm": "descripteur"
   },
@@ -420,6 +523,35 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "learn-5e",
+    "type": "activities",
+    "label": "Apprentissage particulier (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "unusual-learning",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "a50c99fe65c863f9"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 201,
+      "note": "CRB 048 l.222-226"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "learnTalent"
+  },
+  {
     "id": "entrainement",
     "type": "activities",
     "label": "Entraînement",
@@ -433,6 +565,37 @@
     },
     "resolver": "entrainement",
     "desc": "L'Activité *Entraînement* vous permet de vous entraîner dans une Compétence ou une Caractéristique en dehors de votre Carrière, en considérant que vous êtes en formation. En plus du coût en PX normal, vous devez aussi rémunérer votre tuteur.\n\nL'entraînement pour des Compétences de Base et toutes les Caractéristiques coûte PX + 1D10 sous de cuivre, où PX est le coût d'achat en PX de l'Augmentation. Le tutorat pour les Compétences Avancées coûte le double de ce montant. Pour plus d'informations, voir Progrès dans le **Chapitre 3 : Classes et Carrières.**"
+  },
+  {
+    "id": "entrainement-5e",
+    "type": "activities",
+    "label": "Entraînement (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "training",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "447cd5aeba45c349"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 201,
+      "note": "CRB 048 l.214-220"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "entrainement",
+    "expert": "pourAvancee",
+    "maison": "Training (CRB 048 l.216) : « For some specialist Skills » et « The GM chooses an Advanced Skill » (CRB 046 l.21) — l'expert (Consulter un expert) est exigé pour toute Compétence avancée."
   },
   {
     "id": "identify",
@@ -1796,9 +1959,11 @@
       }
     ],
     "desc": "Vous passez du temps à entraîner l'un de vos animaux. Effectuez un Test de **Dressage Accessible (+20)**. En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339).",
+    "resolver": "dressageAnimal",
     "outcomes": [
       {
         "on": "reussite",
+        "resolver": "dressageAnimal",
         "note": "En cas de réussite, ajoutez une Compétence à votre animal, choisie parmi les Traits de créature Dressé (voir page 339)."
       }
     ],
@@ -1848,6 +2013,55 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "dernieres-nouvelles-5e",
+    "type": "activities",
+    "label": "Dernières nouvelles (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "the-latest-news",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "ff8ff350dbf1f715"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 200,
+      "note": "CRB 048 l.180-182"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "note": "On a success, you hear an interesting rumour, with your SL determining how accurate and detailed it is."
+      },
+      {
+        "on": "echec",
+        "maxSL": -4,
+        "note": "If you fail particularly badly (an Impressive Failure) you learn something false you are convinced is true."
+      }
+    ],
+    "stake": "Réussite : une rumeur, dont la justesse suit les DR. Échec Impressionnant : une nouvelle fausse, tenue pour vraie.",
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "entrainement-au-combat",
     "type": "activities",
     "label": "Entraînement au Combat",
@@ -1883,6 +2097,480 @@
     "resolver": "combatTraining",
     "desc": "Des Guerriers trop longtemps éloignés du champ de bataille peuvent voir leurs Compétences de combat perdre en efficacité. Un entraînement rigoureux et régulier atténue non seulement ce souci, mais peut apporter un avantage supplémentaire au moment opportun. Si vous entreprenez cette Activité, vous passez vos journées à vous entraîner avec les armes que vous connaissez, perfectionnant vos Compétences pour le jour où cela sera crucial. Après avoir entrepris cette Activité, tentez un Test de **Compétence Intermédiaire (+0)** en utilisant une Compétence de Corps à corps ou Projectiles. Sur un succès, vous pouvez inverser un Test de la Compétence associée une fois pendant votre prochaine aventure. Notez-le sur votre Feuille de Personnage. Vous pouvez entreprendre cette Activité plusieurs fois si vous le souhaitez.",
     "stake": "Réussite : un jeton d'inversion sur la Compétence de combat entraînée, pour ta prochaine aventure. Échec : aucun bénéfice.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "entrainement-au-combat-5e",
+    "type": "activities",
+    "label": "Entraînement au Combat (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "combat-training",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "5c344df549ea7f78"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.74-76"
+    },
+    "icon": "expedition/entrainement",
+    "contexts": [
+      "interlude"
+    ],
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "corps-a-corps",
+          "projectiles"
+        ],
+        "enAventure": true,
+        "pourLaProchaineAventure": true
+      }
+    ]
+  },
+  {
+    "id": "avancement-de-carriere-5e",
+    "type": "activities",
+    "label": "Avancement au sein d'une Carrière (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "advance-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "c76b0a6247f2d9c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.43-45"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "passageDeNiveau"
+  },
+  {
+    "id": "changement-de-carriere-5e",
+    "type": "activities",
+    "label": "Changement de Carrière (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "change-career",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "49f164ad751d187e"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.70-72"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "changementDeCarriere",
+    "maison": "« Assuming your GM agrees » et « not every Career is available to every Species » (CRB 048 l.72) : le changement est permis vers toute carrière que la donnée ouvre à l'Espèce du héros (`races` de la carrière), refusé vers les autres."
+  },
+  {
+    "id": "consulter-un-expert",
+    "type": "activities",
+    "label": "Consulter un expert",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consulter-un-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 7,
+          "sum": "bfd66035e0e787ac"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 197,
+      "note": "LDB 23 l.110-126"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "expert": "trouve",
+    "consultationLibre": true,
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "savoir"
+        ],
+        "pourLaProchaineAventure": true
+      }
+    ],
+    "maison": "Consulter un expert (LDB 23 l.118-124) : un échec ne donne ni expert ni conseil (« le MJ a carte blanche pour modifier la qualité ou l’exactitude des conseils donnés », l.118) ; l’expert trouvé s’entretient avec le héros sans autre Test ni Faveur (« En fonction de ce que vous souhaitez savoir », l.120) ; la consultation donne à la fois le contact et la Relance experte, valable sur un Test de Savoir (le « Test lié directement au savoir révélé », l.124) jusqu’à la fin de la prochaine aventure.",
+    "stake": "Réussite : tu connais un expert, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test ni Activité.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "consulter-un-expert-5e",
+    "type": "activities",
+    "label": "Consulter un expert (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "consult-an-expert",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 4,
+          "sum": "72774f5188e93a70"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.86-96"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "expert": "trouve",
+    "faveurDue": "mineure",
+    "onSuccess": [
+      {
+        "op": "freeReroll",
+        "competences": [
+          "savoir"
+        ],
+        "pourLaProchaineAventure": true
+      }
+    ],
+    "maison": "Consulter un expert (CRB 048 l.86-96) : un échec ne donne ni expert ni conseil (« the quality of their advice is up to the GM », l.90) ; l'expert trouvé demande une Faveur Mineure à chaque consultation (« The GM determines what, if anything, the expert demands », l.92) ; la consultation donne à la fois le contact et l'Expert Reroll, valable sur un Test de Savoir (le « Test directly related to the knowledge », l.96) jusqu'à la fin de la prochaine aventure.",
+    "stake": "Réussite : tu connais un expert, tu lui dois une Faveur Mineure, et tu peux relancer un Test de Savoir avant la fin de ta prochaine aventure. Expert déjà connu : sans Test.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "passer-commande-5e",
+    "type": "activities",
+    "label": "Passer commande (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "commission",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9c6a11afe330a788"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 197,
+      "note": "CRB 048 l.78-84"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "commande",
+    "expert": "requis"
+  },
+  {
+    "id": "equipement-sur-mesure-5e",
+    "type": "activities",
+    "label": "Équipement sur mesure (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "custom-gear",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "17e53a9bca3fd554"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 198,
+      "note": "CRB 048 l.121-123"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "blocked": {
+      "ticket": "#5277",
+      "raison": "Omission documentée (maison) : les objets sur mesure de CRB 048 l.123 (commandes de la Guilde des Ingénieurs, poisons rares, objets ensorcelés, prix « very high » à « staggering », Faveurs) n'existent dans aucune donnée d'objet : aucune liste ni aucun prix ne les porte, la Commission enchaînée n'aurait rien à commander."
+    }
+  },
+  {
+    "id": "invention",
+    "type": "activities",
+    "label": "Invention !",
+    "descRef": {
+      "book": "livre-de-base",
+      "ch": "23",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invention",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "2f0613243d1c2d91"
+        }
+      ]
+    },
+    "source": {
+      "book": "livre-de-base",
+      "page": 198,
+      "note": "LDB 23 l.155-163"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "resolver": "invention",
+    "recettes": {
+      "pistolet-a-repetition": [
+        "pistolet",
+        "pistolet"
+      ]
+    },
+    "difficulteDeConstruction": "tresDifficile",
+    "materiauxDeConstruction": 2,
+    "commandeDeConstruction": 6,
+    "maison": "Invention ! (LDB 23 l.157, l.163) : « Il revient au MJ de finaliser les règles exactes encadrant votre nouvelle invention » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « fixée par l’extravagance de la combinaison des équipements que vous proposez, déterminée par le MJ », est celle du Test de l’Activité (Difficile, le pistolet à répétition étant sa seule recette).",
+    "stake": "Réussite : le plan est prêt, chaque DR vaut +1 DR à sa Construction par l’Artisanat (Très difficile, matériaux au double du prix des composants) ou par Passer commande (six fois ce prix). Échec : le plan n’est pas achevé.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "invention-5e",
+    "type": "activities",
+    "label": "Invention ! (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "invent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 5,
+          "sum": "f8564aef3fa85436"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 199,
+      "note": "CRB 048 l.159-172"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        "difficulty": "difficile"
+      }
+    ],
+    "resolver": "invention",
+    "recettes": {
+      "pistolet-a-repetition": [
+        "pistolet",
+        "pistolet"
+      ]
+    },
+    "difficulteDeConstruction": "tresDifficile",
+    "materiauxDeConstruction": 2,
+    "commandeDeConstruction": 6,
+    "maison": "Invent! (CRB 048 l.161-165, l.172) : « The exact effects of any invention are ultimately determined by the GM » — les inventions possibles sont les recettes de cette entrée, chacune une Trapping existante ; la Difficulté du Plan, « determined by the GM according to how ambitious or outlandish the invention is », est celle du Test de l'Activité (Difficile, le pistolet à répétition étant sa seule recette).",
+    "stake": "Réussite : le plan est prêt, chaque DR vaut +1 DR à sa Construction par l'Artisanat (Très Difficile, matériaux au double du prix des composants) ou par la Commission (six fois ce prix). Échec : le plan n'est pas achevé.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "dressage-5e",
+    "type": "activities",
+    "label": "Dressage (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "animal-training",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "3378b4c74312dc30"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196,
+      "note": "CRB 048 l.47-49"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "dressage"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "dressageAnimal",
+    "stake": "Réussite : une Compétence du Trait Dressé à ton animal.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "faites-moi-une-faveur-5e",
+    "type": "activities",
+    "label": "Faites-moi une faveur ! (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "do-me-a-favour",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "0575a0a6a46acf8f"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 200,
+      "note": "CRB 048 l.196-206"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "rachatDeFaveur"
+  },
+  {
+    "id": "laver-son-nom-5e",
+    "type": "activities",
+    "label": "Laver son nom (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "047",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "98-00-they-re-a-witch",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "0477a854db5c5097"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 195,
+      "note": "CRB 047 l.87-89"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "complexe"
+      }
+    ],
+    "sousLEffet": "accuse-de-sorcellerie",
+    "onSuccess": [
+      {
+        "op": "leverLEffetDurable",
+        "effet": "accuse-de-sorcellerie"
+      }
+    ],
+    "maison": "Laver son nom (CRB 047 l.89) : le livre ne nomme pas cette Endeavour ; titre maison français. Elle s’offre à chaque intermède au héros accusé, tant que l’accusation dure ; Difficult (-1 SL) est la Difficulté Complexe que CRB 116 l.17-31 lui fait correspondre.",
+    "stake": "Réussite : l’accusation de sorcellerie est levée. Échec : elle demeure, et un chasseur de sorcières s’intéresse à toi.",
     "stakeForm": "descripteur"
   },
   {
@@ -1924,6 +2612,55 @@
       }
     ],
     "stake": "Réussite : un jeton d'inversion sur un Test concernant ta cible, pour ta prochaine aventure.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "observer-une-cible-5e",
+    "type": "activities",
+    "label": "Observer une cible (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "study-a-mark",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "738dce069e529389"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 201,
+      "note": "CRB 048 l.208-212"
+    },
+    "icon": "action/viser",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "perception"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "ops": [
+          {
+            "op": "grantReverseToken",
+            "sens": "avantage"
+          }
+        ]
+      }
+    ],
+    "stake": "Réussite : l'Avantage sur un Test concernant ta cible, une fois pendant ta prochaine aventure.",
     "stakeForm": "descripteur"
   },
   {
@@ -1969,6 +2706,55 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "recherche-de-savoir-5e",
+    "type": "activities",
+    "label": "Recherche de savoir (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "research-lore",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "8dc4095dce3eed02"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 200,
+      "note": "CRB 048 l.190-194"
+    },
+    "icon": "navigation/compendium",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "recherche"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "outcomes": [
+      {
+        "on": "reussite",
+        "note": "If you succeed, you learn one piece of interesting, useful, or hidden knowledge about the subject researched, and each SL adds another piece of relevant information."
+      },
+      {
+        "on": "echec",
+        "maxSL": -4,
+        "note": "If you fail particularly badly (an Impressive or Astounding Failure), you learn something false that you are convinced is true."
+      }
+    ],
+    "stake": "Réussite : une information, plus une par DR. Échec Impressionnant ou Stupéfiant : une information fausse, tenue pour vraie.",
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "reputation",
     "type": "activities",
     "label": "Réputation",
@@ -1993,6 +2779,35 @@
     "desc": "C'est bien connu, l'argent est roi. Si vous cherchez à exercer votre influence et à élever votre statut social, vous devez être prêt à lâcher un peu de votre fortune. Tout élan donné à votre réputation retombera quand l'argent cessera de couler, alors vous devriez exploiter cet avantage tant que ça dure.\n\nLes Personnages peuvent dépenser de l'argent pour augmenter leur Standing de +1 pour la prochaine aventure, après quoi le bonus disparaît. Cela coûte le maximum de vos revenus standards (p 52). Donc si vos revenus sont de 4D10 sous de cuivre, il vous en coûtera 40sc et nécessite un Test de **Compétence de Carrière Intermédiaire (+0)** (voir Gagner de l'argent grâce au Statut p.51). Sur un succès, votre Standing augmente de +1. Si vous obtenez un Succès Stupéfiant (+6), il augmente de +2. Si vous échouez, vous avez juste gaspillé votre argent. Si vous obtenez un Échec Stupéfiant (-6), votre basse flatterie a tellement exaspéré vos pairs que votre Standing diminue de -1 pour la durée entière de votre prochaine aventure.",
     "stake": "La dépense part dans tous les cas. Réussite : +1 de Standing pour la prochaine aventure, +2 sur un Succès Stupéfiant (+6 DR). Échec Stupéfiant (−6 DR) : −1.",
     "stakeForm": "descripteur"
+  },
+  {
+    "id": "reputation-5e",
+    "type": "activities",
+    "label": "Réputation (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "raise-reputation",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 1,
+          "sum": "3c77c048b2617bf1"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 200,
+      "note": "CRB 048 l.184-188"
+    },
+    "icon": "caracteristique/soc",
+    "contexts": [
+      "interlude"
+    ],
+    "resolver": "reputation"
   },
   {
     "id": "semer-dissension-reperage",
@@ -2027,6 +2842,50 @@
     "stakeForm": "descripteur"
   },
   {
+    "id": "semer-dissension-5e",
+    "type": "activities",
+    "label": "Semer la dissension — Repérage (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foment-dissent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d42e4b048046e2c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 198,
+      "note": "CRB 048 l.129-137"
+    },
+    "icon": "expedition/rumeurs",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "ragot"
+        },
+        "difficulty": "accessible"
+      }
+    ],
+    "resolver": "dissensionScout",
+    "endeavours": 2,
+    "compteCommeRevenus": [
+      "agitateur",
+      "agitateur-5e"
+    ],
+    "stake": "Les deux Activités sont dépensées. Réussite : le Test de Charme se débloque pour cette période. Échec : la dissension échoue.",
+    "stakeForm": "descripteur"
+  },
+  {
     "id": "semer-dissension-emeute",
     "type": "activities",
     "label": "Semer la dissension — Émeute",
@@ -2057,6 +2916,51 @@
     "maison": "Difficulté « déterminée par la façon dont la cible peut être mal vue » (LDB 23 l.242) — le RAW ne fixe aucune table, seulement deux exemples (Facile/Difficile) : `difficulty:'intermediaire'` est le repli maison, non cité par la source.",
     "desc": "Sur un succès, tentez un Test de **Charme** dont la Difficulté est déterminée par la façon dont la cible peut être mal vue. Susciter la colère contre un noble oppresseur peut être un Test **Facile (+40)**, alors que soulever une foule pour protester contre les bonnes œuvres d'un hospice de Shallya peut être **Difficile (-20)**. Si vous échouez à l'un de ces Tests, l'Activité n'est pas un succès.\n\nSur un succès, vous trouverez plus facile de déchaîner le courroux des foules sur la cible de votre choix. Pendant votre prochaine aventure, vous pouvez tenter un Test de **Charme** pour rassembler une foule contre la même cible, dont la Difficulté sera déterminée par le MJ en fonction de la constitution de la foule.\n\nUn seul succès signifie que vous rassemblez suffisamment de citadins en colère pour accoster la cible, en criant des insultes, en demandant justice, en lançant des légumes et plus généralement en abordant le point central de leur colère. Un Succès Impressionnant ou Stupéfiant peut mener à des lynchages incontrôlables ou même à des tentatives d'incendies ! Un échec signifie que les gens n'ont pas l'envie de se révolter ; échouer de plusieurs DR peut signifier que la cible, ou ses sympathisants prennent connaissance de vos actions…\n\nUne fois que vous avez l'oreille d'une foule (entreprenant avec succès cette Activité), vous pouvez tenter de mobiliser la foule contre une cible différente pendant une aventure, bien que cela soit plus difficile, et que la Difficulté du Test de **Charme** soit plus élevée de deux niveaux.",
     "stake": "Le repérage est consommé dans tous les cas. Réussite : la foule est retournée contre la cible — la mobilisation promise pour la prochaine aventure n'a aucune Scène pour la porter au moteur. Échec : rien.",
+    "stakeForm": "descripteur"
+  },
+  {
+    "id": "semer-dissension-emeute-5e",
+    "type": "activities",
+    "label": "Semer la dissension — Émeute (5e)",
+    "descRef": {
+      "book": "core-rulebook-5e",
+      "ch": "048",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "foment-dissent",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 3,
+          "sum": "d42e4b048046e2c3"
+        }
+      ]
+    },
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 198,
+      "note": "CRB 048 l.133"
+    },
+    "icon": "drapeau/hostilite",
+    "contexts": [
+      "interlude"
+    ],
+    "tests": [
+      {
+        "skill": {
+          "id": "charme"
+        },
+        "difficulty": "intermediaire"
+      }
+    ],
+    "resolver": "dissensionEmeute",
+    "endeavours": 0,
+    "compteCommeRevenus": [
+      "agitateur",
+      "agitateur-5e"
+    ],
+    "maison": "Difficulté du Test de Charme « determined by how unpopular the target is » (CRB 048 l.133) : le texte ne donne que deux exemples (Easy, Hard) ; `intermediaire` (Challenging) est la valeur maison. Le Test se joue sur les deux Activités déjà dépensées par le repérage (`endeavours: 0`).",
+    "stake": "Le repérage est consommé dans tous les cas. Réussite : la foule pourra être retournée contre la cible à la prochaine aventure. Échec : la dissension échoue.",
     "stakeForm": "descripteur"
   },
   {

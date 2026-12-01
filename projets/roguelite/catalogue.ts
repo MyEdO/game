@@ -8,14 +8,14 @@ import {
   COMPETENCES_UTILES,
   DESTINATIONS,
   GROUPES_SANS_COMPETENCE,
-  PRIX_DU_SOIN_PAR_BLESSURE,
+  PRIX_DES_LARMES,
+  TARIFS_DE_L_HOSPICE,
   PROFILS,
   REMEDES_DE_L_HOSPICE,
   VIVRES_DU_DEPART,
   article,
   enCouronnes,
   ROLES,
-  prixDUneChambre,
   SORTS_DES_VOIES,
   SORTS_MINEURS,
   TALENTS_HORS_DU_COMBAT,
@@ -28,6 +28,8 @@ export const CHEMIN_DU_CATALOGUE = fileURLToPath(new URL('./CATALOGUE.md', impor
 
 const nomme = (nom: string, id: string): string => `${nom} (${id})`;
 const objet = (id: string): string => nomme(articleDuCatalogue(id).label, id);
+/** Le prix d'un acte de l'hospice à un palier : en CO, gratuit, ou un tiret s'il n'y est pas pratiqué. */
+const prixALHospice = (co: number | null): string => (co == null ? '–' : co ? formatMoney(enCouronnes(co)) : 'gratuit');
 const sort = (id: string): string => nomme(nomDeSort(id), id);
 const competence = (cle: string): string => { const [id, spec] = cle.split(':'); return nomme(nomDeCompetence(spec ? { id, spec } : { id }), cle); };
 const talent = (ref: { id: string; spec?: string }): string => nomme(nomDeTalent(ref), ref.spec ? `${ref.id}:${ref.spec}` : ref.id);
@@ -65,8 +67,11 @@ export function catalogue(): string {
     '## Compétences utiles', '', [...COMPETENCES_UTILES].map(competence).join(', '), '',
     '## Talents de carrière écartés de la salle d’armes', '', [...TALENTS_HORS_DU_COMBAT].map((id) => talent({ id })).join(', '), '',
     '## Forge', '', forge, '', `Armures : ${ARMURES_DE_LA_FORGE.map(objet).join(', ')}.`, '',
-    '## Auberge relais', '', tableau(['Palier', 'Chambre', 'Prix de la semaine'], CHAMBRE_DU_RELAIS.map((q, i) => [String(i), q, formatMoney(prixDUneChambre(q))])), '',
-    '## Hospice', '', tableau(['Palier', 'Soin par Blessure rendue'], PRIX_DU_SOIN_PAR_BLESSURE.flatMap((p, i) => (p == null ? [] : [[String(i), formatMoney(enCouronnes(p))]]))), '', REMEDES_DE_L_HOSPICE.map(objet).join(', '), '',
+    '## Auberge relais', '', 'Les personnes restées au hameau sont nourries et logées gratuitement.', '', tableau(['Palier', 'Chambre'], CHAMBRE_DU_RELAIS.map((q, i) => [String(i), q])), '',
+    '## Hospice', '', tableau(['Acte', ...[1, 2, 3].map((i) => `Palier ${i}`)], [
+      ...Object.entries(TARIFS_DE_L_HOSPICE).map(([acte, tarifs]) => [acte, ...tarifs.slice(1).map(prixALHospice)]),
+      ['Larmes de Shallya', ...PRIX_DES_LARMES.slice(1).map(prixALHospice)],
+    ]), '', REMEDES_DE_L_HOSPICE.map(objet).join(', '), '',
     '## Départ', '', `Vivres pour la route : ${VIVRES_DU_DEPART.map((id) => `${objet(id)}, ${formatMoney(article(id).prix)}`).join(' ; ')}.`, '',
     '## Destinations et adversaires', '', destinations, '',
   ].join('\n');

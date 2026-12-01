@@ -157,6 +157,9 @@ import {
   type TestResult,
   evaluateTest,
   evaluateCombinedTest,
+  jeterLeCombine,
+  combinerLesTests,
+  type CombinedTestResult,
   bestForcedRoll,
   forcedTR,
   hydrateTR,
@@ -202,7 +205,7 @@ import {
   stepReady,
   sortirDeLHote,
 } from './cascade';
-import { designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
+import { designeDuSujet, designeGaranti, rollLine, type RollLineParts } from './ligneDeJet';
 import { armeDEnfoncement, degatsDEnfoncement, testDEnfoncement, valeurDEnfoncement } from './enfoncerUnePorte';
 import { TEST_DE_CHANSON, valeurDeChanson } from './shipCrew';
 import { testValue, effectiveSkillCharKey, skillBaseValue, type TestDesigne } from '../engine/skills';
@@ -216,6 +219,7 @@ import {
   talentTestSLBonus,
   resolveCounterspell,
   counterspellOutcomeFrom,
+  TEST_DU_CONTRE_SORT,
   withCastTestDRMods,
   castTestOf,
   castTestTarget,
@@ -225,7 +229,6 @@ import {
   malepierreReserveOf,
   castingNumberOf,
   castInfo,
-  incantationArcane,
   focalisationTestee,
   focusValueOf,
   type CastResult,
@@ -616,6 +619,20 @@ function holdVerdict(p: PendingActivity & ActivityOppositionOn, jet: { roll: num
   return { held: opp.winner !== 'defenseur', enemySL: et.sl - jet.sl };
 }
 
+/** Lecture d'un Test COMBINÉ d'Activité `c` (LDB 12 l.206), au plancher de DR de la Résilience quand il est forcé
+ *  (`resilience`, LDB 17 l.68). */
+function lireLeCombine(c: CombinedTestResult, resilience = false): Partial<PendingActivityFields> {
+  const plancherActif = resilience && c.level === 'full';
+  return {
+    roll: c.roll,
+    sl: plancherActif ? Math.max(c.a.sl, 1) : c.a.sl,
+    success: c.a.success,
+    sl2: plancherActif ? Math.max(c.b.sl, 1) : c.b.sl,
+    success2: c.b.success,
+    combinedLevel: c.level,
+  };
+}
+
 /** Le second Test d'une Activité COMBINÉE (LDB 12 l.206), jeté sur le dé du premier. */
 const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.heroId, teste: garanti(p.teste2, p.heroId, 'second Test du combiné') });
 
@@ -625,21 +642,9 @@ const secondTestDuCombine = (p: PendingActivity): JetDeTest => ({ porteur: p.her
 
 function lireDeDActivite(
   p: PendingActivity,
-  tr: { roll: number; target: number; sl: number; success: boolean },
-  resilience = false,
+  tr: Omit<TestResult, 'isDouble'>,
 ): Partial<PendingActivityFields> {
-  if (p.target2 != null) {
-    const c = evaluateCombinedTest(tr.roll, p.target, p.target2);
-    const plancherActif = resilience && c.level === 'full';
-    return {
-      roll: c.roll,
-      sl: plancherActif ? Math.max(c.a.sl, 1) : c.a.sl,
-      success: c.a.success,
-      sl2: plancherActif ? Math.max(c.b.sl, 1) : c.b.sl,
-      success2: c.b.success,
-      combinedLevel: c.level,
-    };
-  }
+  if (p.target2 != null) return lireLeCombine(combinerLesTests(tr.roll, hydrateTR(tr), jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2)));
   if (p.battle === 'round' && p.enemyValue != null) {
     const v = holdVerdict(p, { roll: tr.roll, sl: tr.sl, success: tr.success });
     return { roll: tr.roll, sl: tr.sl, success: v.held, enemySL: v.enemySL };
@@ -906,7 +911,8 @@ function issueForceeDuTest(s: Jeu, p: PendingTest, actor: Combatant | undefined,
 }
 
 /** Jet APLATI sur le pending du Test de scène, qui teste son sujet : le dé imposé s'écrit par son issue effective
- *  (`issueDuDeDuTest`), le dé choisi après la Résilience par son issue forcée (`issueForceeDuTest`). */
+ *  (`issueDuDeDuTest`), le dé choisi après la Résilience par son issue forcée (`issueForceeDuTest`). Sans sujet (Test
+ *  d'équipage), le dé n'est pas un Test du porteur (`jetDuDe` nul). */
 const deDuTest = {
   read: (p: PendingTest) => (p.roll != null ? pick4({ roll: p.roll, target: p.target, clamped: p.clamped }) : null),
   write: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> => {
@@ -915,7 +921,7 @@ const deDuTest = {
   },
   resilience: (s: Jeu, p: PendingTest, actor: Combatant | undefined, _g: Get, tr: TestResult): Partial<PendingTest> =>
     ({ ...jetPose(tr), ...issueForceeDuTest(s, p, actor, evaluateTest(tr.roll, p.target)) }),
-  teste: (_s: Jeu, p: PendingTest) => designeGaranti(p.sujet ?? {}, p.actorId),
+  teste: (_s: Jeu, p: PendingTest) => designeDuSujet(p.sujet),
 };
 
 /** Le refus du jet du tombant `pid` (`null` s'il se joue maintenant) : pas avant que chaque tombant ait déclaré
@@ -968,9 +974,6 @@ export function refusDAnnulerLAttaque(pa: PendingAttack): string | null {
 
 /** Ce que teste le Test Étendu `p` : sa Compétence, sinon sa Caractéristique. LDB 12 l.42 */
 const testeDuTestEtendu = (p: PendingExtendedTest): TestDesigne => designeGaranti({ skill: p.skill, characteristic: p.characteristic }, p.actorId);
-
-/** Le Test de Contre-sort : Langue (Magick). LDB 46 l.156 */
-const TEST_DU_CONTRE_SORT: TestDesigne = { skill: incantationArcane().skill };
 
 /** Test de Force Mentale contre une Bénédiction de Protection — LDB 41 l.142. */
 const JET_DE_PROTECTION = { test: { characteristic: 'force-mentale' }, difficulty: 'accessible' } as const;
@@ -2344,11 +2347,10 @@ export const FLOWS = paresseux({
         critable: false,
       },
       // Le dé fixé d'un Test COMBINÉ jette ses deux Tests (LDB 12 l.206) : la fabrique jette le premier (`teste`).
-      write: (_s, p, _a, _g, tr) => {
-        if (p.target2 != null) jeterLeDe(secondTestDuCombine(p), tr.roll, p.target2);
-        return lireDeDActivite(p, tr);
-      },
-      resilience: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr, true),
+      write: (_s, p, _a, _g, tr) => lireDeDActivite(p, tr),
+      resilience: (_s, p, _a, _g, tr) => p.target2 == null
+        ? lireDeDActivite(p, tr)
+        : lireLeCombine(evaluateCombinedTest(tr.roll, p.target, p.target2), true),
       teste: (_s, p) => p.teste,
     },
     key: 'pendingActivity',
@@ -2398,10 +2400,7 @@ export const FLOWS = paresseux({
       // le mod de SITUATION est déjà fondu dans `p.target`/`p.target2` par l'opener de bataille).
       // UN dé, DEUX Tests jetés (chacun observé sur ce même dé), puis lus ensemble.
       if (p.target2 != null) {
-        const roll = d100(battleRng());
-        jeterLeDe(jet, roll, p.target);
-        jeterLeDe(secondTestDuCombine(p), roll, p.target2);
-        const c = evaluateCombinedTest(roll, p.target, p.target2);
+        const c = jeterLeCombine(jet, secondTestDuCombine(p), d100(battleRng()), p.target, p.target2);
         return { roll: c.roll, sl: c.a.sl, success: c.a.success, sl2: c.b.sl, success2: c.b.success, combinedLevel: c.level };
       }
       // Test OPPOSÉ de « Tenez votre position » (l.161) : le PJ jette (`p.target` = mod fondu), l'ennemi a un
@@ -2415,7 +2414,7 @@ export const FLOWS = paresseux({
       // Simple : d100 vs la cible EFFECTIVE (mod inclus) — renseigne `p.target` (interlude) sans jamais
       // l'écraser par une cible SANS mod (fin du « Menace relâchée » des Scènes simples).
       const t = jeterLeTest(jet, effTarget, battleRng());
-      return { roll: t.roll, target: effTarget, sl: t.sl, success: t.success };
+      return { roll: t.roll, target: effTarget, sl: t.sl + (p.dr ?? 0), success: t.success };
     },
     // Issue CANONIQUE = `activityWon` (la MÊME source que la narration/l'Appliquer) : combiné `full`
     // seulement (un `partial` = ÉCHEC GLOBAL RAW), tenue tenue (opposition), ou simple réussi. Le gating

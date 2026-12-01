@@ -233,6 +233,9 @@ export interface CareerChangeContext {
   targetLevelExists: boolean;
   /** Règle optionnelle `progression-saut-de-niveau` applicable au héros (`regleDeProgression`). LDB 07 l.140, l.148 */
   gmJump?: boolean;
+  /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
+   *  CRB 048 l.72 */
+  especeFermee?: boolean;
 }
 
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
@@ -259,6 +262,7 @@ export function validateCareerChange(
     if (ctx.gmJump) return { ok: true, cost: base };
     return { ok: false, cost: base, reason: t('adv.jumpNeedsGm') };
   }
+  if (ctx.especeFermee) return { ok: false, cost: base, reason: t('adv.especeFermee') };
   if (newLevel === 1) return { ok: true, cost: coutDuChangement(hero, ctx.completed, ctx.sameClass) };
   if (ctx.gmJump && ctx.sameClass && ctx.completed && newLevel === cur) return { ok: true, cost: base };
   return { ok: false, cost: base, reason: t('adv.newCareerFirstLevel') };

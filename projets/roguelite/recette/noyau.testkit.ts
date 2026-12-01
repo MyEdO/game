@@ -1,0 +1,73 @@
+/** Parties jetables et stockage en mémoire pour les tests du roguelite. */
+import { vi } from 'vitest';
+import { stockageEnMemoire } from '../../../src/lib/stockage.testkit';
+import { arena, creerPartie, etatInitialDuJeu, gestesDExploration, TIME_COST, type Combatant, type Scene } from '../../../src/noyau';
+import { composerLeJeu } from '../../../src/hote/catalogue';
+import { ouvrirLeLancement } from '../../../src/hote/partie';
+import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from '../src/noyau/epreuve';
+import { HAMEAU, jouerAuHameau, releverLeHameau, sceneDeLaPlace, type Geste, type IssueAuHameau, type Place } from '../src/noyau/hameau';
+import { JEU_DU_ROGUELITE, ouvrirEnAuto, REGLES_DU_ROGUELITE, type PartieOuverte } from '../src/noyau/partie';
+
+export function installerLeStockageDuBanc() {
+  const memoire = stockageEnMemoire();
+  vi.stubGlobal('localStorage', memoire);
+  return memoire;
+}
+
+export function auHameau(groupe: readonly Combatant[], gestes: readonly Geste[], graine: number, place: Place = HAMEAU): IssueAuHameau {
+  const scene = sceneDeLaPlace('hameau', place);
+  const journal: string[] = [];
+  const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), releverLeHameau(journal));
+  try { return jouerAuHameau(pilote, gestes, journal); } finally { pilote.partie.fermer(); }
+}
+
+export function ouvrirLeBancDuHameau(groupe: readonly Combatant[]) {
+  const scene = sceneDeLaPlace('hameau', HAMEAU);
+  return ouvrirLeLancement(
+    { graine: 1, regles: REGLES_DU_ROGUELITE, cadence: 'auto', desFixes: false },
+    JEU_DU_ROGUELITE,
+    () => ({ party: groupe.map((c) => structuredClone(c)), scene, projet: null }),
+    () => {},
+  );
+}
+
+const ENTITE = 'epreuve';
+
+/** LDB 13 l.13 */
+function sceneDeLEpreuve(epreuve: Epreuve): Scene {
+  const scene = arena({ id: 'epreuve', label: epreuve.label, w: 8, h: 8, heroStart: { x: 2, y: 4 } });
+  scene.entities.push({ id: ENTITE, kind: 'prop', decor: { id: 'caisse' }, pos: { x: 3, y: 4 }, label: epreuve.label,
+    usable: { actions: [{ id: ENTITE, label: epreuve.label, minutes: TIME_COST.combatRound, flow: epreuve.flux }] } });
+  return scene;
+}
+
+export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, graine: number): IssueDEpreuve {
+  const scene = sceneDeLEpreuve(epreuve);
+  let partie: PartieOuverte | undefined;
+  try {
+    return conduireLEpreuve(
+      epreuve,
+      (ecouter) => {
+        const pilote = ouvrirEnAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null }), ecouter);
+        partie = pilote.partie;
+        return pilote;
+      },
+      ({ partie, envoyer }) => {
+        const action = gestesDExploration(partie.etat()).find((g) =>
+          g.gestes.some(({ args }) => args[0] === ENTITE && args[1] === ENTITE));
+        for (const { verbe, args } of action?.gestes ?? []) envoyer(verbe, args);
+      },
+    );
+  } finally { partie?.fermer(); }
+}
+
+export function ouvrirLeBancDesRegles(): PartieOuverte {
+  const scene = arena({ id: 'regles', label: 'Règles', w: 4, h: 4 });
+  return ouvrirEnAuto(1, () => ({ party: [], scene, projet: null })).partie;
+}
+
+export function ouvrirLeBancDesAchats(c: Combatant) {
+  return creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
+    graine: 7, catalogue: composerLeJeu(REGLES_DU_ROGUELITE), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+  });
+}

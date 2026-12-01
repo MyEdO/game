@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import { addCondition, COND, hasCondition } from '../../../../src/engine/conditions';
-import { agirDansLaSalle, EPREUVES, herosDuGroupe, nouvellePartie, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
+import { agirDansLaSalle, EPREUVES, herosDuGroupe, recrue, refusDAction, salleAChoisir, PROFILS } from './index';
 import { blessures, devant, recit } from './salles.testkit';
 import { gainEnCouronnes } from './bourse.testkit';
 
@@ -28,7 +28,7 @@ describe('la cache piégée, salle à choix', () => {
       issues.add(r.reussite);
       expect(r.testeur).toBe(choisi);
       expect(r.victimes.map((v) => v.id)).toEqual(r.reussite ? [] : [choisi]);
-      for (const [id, w] of blessures(e)) if (id !== choisi) expect(w).toBe(avant.get(id));
+      for (const [id, w] of blessures(e)) expect(w).toBe(avant.get(id)! - (!r.reussite && id === choisi ? 4 : 0));
       expect(r.or > 0).toBe(r.reussite);
       expect(gainEnCouronnes(e)).toBe(r.or);
       expect(r.dit).toBe(r.reussite ? EPREUVES.tresor.actions.fouiller.reussite : EPREUVES.tresor.actions.fouiller.echec);
@@ -58,7 +58,7 @@ describe('la cache piégée, salle à choix', () => {
 
   it('désarmer : refusé à qui n’a ni Piégeage ni Crochetage, sans rien jouer ; tenté par le Chasseur', () => {
     const e = devant('tresor', 5, ['chasseur']);
-    const [soldat, chasseur] = [e.roster[0], herosDuGroupe(e).find((h) => h.carriere === 'chasseur')!];
+    const [soldat, chasseur] = [e.roster[0], herosDuGroupe(e).find((h) => h.c.career === 'chasseur')!];
     expect(refusDAction(soldat, 'desarmer')).toBe('Ne sait tenter ni Piégeage ni Crochetage.');
     expect(agirDansLaSalle(e, 'desarmer', soldat.c.id)).toBe(refusDAction(soldat, 'desarmer'));
     expect(salleAChoisir(e)).toBe(true);
@@ -67,12 +67,12 @@ describe('la cache piégée, salle à choix', () => {
   });
 
   it('toute carrière du roster que la carte admet joue son action sans lever', () => {
-    const base = nouvellePartie(6);
     for (const p of PROFILS) {
       for (const action of ['fouiller', 'desarmer'] as const) {
         const e = devant('tresor', 6);
-        const h = recrue(base, p);
-        e.roster.push(h); e.expedition!.groupe.push(h.c.id);
+        const h = recrue(e, p);
+        e.envoyer({ type: 'mettreEnReserve', args: [e.engages[e.engages.length - 1].c.id] });
+        e.envoyer({ type: 'engagerLeHeros', args: [h.c.id] });
         const r = agirDansLaSalle(e, action, h.c.id);
         expect(typeof r === 'string' ? r : r.epreuve!.testeur, `${p.id} · ${action}`).toBe(refusDAction(h, action) ?? h.c.id);
       }
@@ -89,7 +89,7 @@ describe('la cache piégée, salle à choix', () => {
 
   it('un héros qui saigne jette d’abord : le temps de l’action court après le Test, puis il est repris hors de combat (#2689)', () => {
     const e = devant('tresor', 8, ['chasseur']);
-    const h = herosDuGroupe(e).find((g) => g.carriere === 'chasseur')!;
+    const h = herosDuGroupe(e).find((g) => g.c.career === 'chasseur')!;
     h.c.wounds.current = 2; addCondition(h.c, COND.hemorragique, 2);
     const r = recit(agirDansLaSalle(e, 'desarmer', h.c.id));
     const repris = herosDuGroupe(e).find((g) => g.c.id === h.c.id)!;

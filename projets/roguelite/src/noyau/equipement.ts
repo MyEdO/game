@@ -3,13 +3,11 @@
  */
 import {
   refusDeConsommer,
-  etatInitialDuJeu,
+  objetDuNarratif,
   bandeDe,
   findQualityById,
   findTrappingById,
   gabaritDObjet,
-  idDObjet,
-  recevoirLesObjetsDuCatalogue,
   refLabel,
   testSkillLabel,
   trappingsEnVente,
@@ -17,7 +15,6 @@ import {
   prixDAchat,
   toBrass,
   weaponGroups,
-  fabriqueLocale,
   itemsEncumbrance,
   maxEncumbrance,
   totalEncumbrance,
@@ -47,6 +44,7 @@ import {
   type Combatant,
   type GabaritDObjet,
   type ItemInstance,
+  type Jeu,
   type TestDesigne,
 } from '../../../../src/noyau';
 export {
@@ -96,15 +94,6 @@ export function munitionsDesArmes(parFamille: Readonly<Record<string, string>>):
 
 /** L'objet `it` peut-il se tenir en main secondaire (`isOffHandEligible`) ? LDB 14 l.138 */
 export const tenableEnMainSecondaire = (it: ItemInstance): boolean => isOffHandEligible(it);
-
-/** Remet les objets du catalogue au porteur avec la fabrique d'identifiants de la transaction. */
-export function recevoirDesObjets(heros: Combatant, refs: readonly { id: string; count?: { fixed: number } }[], prefixe: string) {
-  const objets = refs.flatMap(({ id, count }) => {
-    const idConnu = idDObjet(id);
-    return idConnu ? [{ ref: { id: idConnu }, ...(count ? { n: count.fixed } : {}) }] : [];
-  });
-  return recevoirLesObjetsDuCatalogue(heros, objets, fabriqueLocale(prefixe));
-}
 
 /** Libellé d'un Groupe d'armes (`weaponGroups.json`). */
 export const nomDeGroupe = (id: string): string => weaponGroups.find((g) => g.id === id)?.label ?? id;
@@ -175,12 +164,11 @@ export function qualitesDesPieces(pieces: readonly GabaritDObjet[]): Qualite[] {
   return qualitesDites(brutes.filter((q, i) => brutes.findIndex((x) => x.id === q.id && x.value === q.value) === i));
 }
 
-/** Pourquoi le héros ne peut pas utiliser maintenant l'objet `uid` (`refusDeConsommer`, jugé sur un état neuf du jeu
- *  dont il est le seul membre du groupe), ou `null`. */
-export function refusDUsage(c: Combatant, uid: string): string | null {
+/** Le refus d'utiliser l'objet `uid`, lu dans la partie courante. */
+export function refusDUsage(s: Jeu, c: Combatant, uid: string): string | null {
   const it = c.items?.find((i) => i.uid === uid);
-  const flux = it && consommableDe(it, findTrappingById);
-  return !it || !flux ? 'Rien à utiliser.' : refusDeConsommer({ ...etatInitialDuJeu(), party: [c] }, c, it, flux);
+  const flux = it && consommableDe(it, objetDuNarratif(s.campaignNarratif));
+  return !it || !flux ? 'Rien à utiliser.' : refusDeConsommer(s, c, it, flux);
 }
 
 /** Encombrement porté et capacité sans pénalité (BF + BE). LDB 61 */

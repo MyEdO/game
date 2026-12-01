@@ -255,8 +255,10 @@ describe('Piège-lame — Test opposé de Force CADENCE-AWARE (op breakBlade, d�
     expect(casc?.participants.some((s) => s.kind === 'testDeclenche')).not.toBe(true);
     const a = banc.getState().battle!.combatants.find((x) => x.id === A.id)!;
     expect(a.weapons.find((w) => w.uid === 'atk-blade')).toBeUndefined(); // désarmé inline
-    // La ligne d'opposition part dans la file différée ; la conséquence est l'étape d'affichage empilée.
-    expect(banc.getState().pendingLogQueue.some((q) => /Force/.test(texteDe(q.entree)))).toBe(true);
+    // L'entrée d'opposition part dans la file différée ; la conséquence est l'étape d'affichage empilée.
+    expect(banc.getState().pendingLogQueue.map((q) => q.entree)).toContainEqual(expect.objectContaining({
+      sorte: 'opposition', defenseur: expect.objectContaining({ sujet: expect.objectContaining({ teste: { characteristic: 'force' } }) }),
+    }));
     const result = casc?.participants.find((s) => s.kind === 'issueDuPiegeALame');
     expect(result?.outcome?.some((l) => /BRISÉE|arrachée/.test(texteDe(l.entree)))).toBe(true);
   });

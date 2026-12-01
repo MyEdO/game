@@ -6,17 +6,17 @@ Medicinal herbs can either be purchased or gathered from the wild (see **Locatin
 
 **HERBS AND REMEDIES**
 
-| Item                                              | Cost | Enc | Availability |  |
-|---------------------------------------------------|------|-----|--------------|--|
-| Digestive Tonic                                   | 3/–  | 0   | Common       |  |
-| Faxtoryll                                         | 15/– | 0   | Rare         |  |
-| Healing Poultice                                  | 12/– | 0   | Common       |  |
-| Nightshade                                        | 3 GC | 0   | Rare         |  |
-| Remedy (Malaise, Nausea, Pox, Wounded)         | 2/–  | 0   | Common       |  |
-| Remedy (Coughs and Sneezes, Fever, Flux)       | 3/–  | 0   | Common       |  |
-| Remedy (Blight, Buboes, Convulsions, Gangrene) | 4/–  | 0   | Common       |  |
-| Salwort                                           | 12/– | 0   | Common       |  |
-| Vitality Draught                                  | 18/– | 0   | Scarce       |  |
+| Item                                              | Cost | Enc | Availability |
+|---------------------------------------------------|------|-----|--------------|
+| Digestive Tonic                                   | 3/–  | 0   | Common       |
+| Faxtoryll                                         | 15/– | 0   | Rare         |
+| Healing Poultice                                  | 12/– | 0   | Common       |
+| Nightshade                                        | 3 GC | 0   | Rare         |
+| Remedy (Malaise, Nausea, Pox, Wounded)         | 2/–  | 0   | Common       |
+| Remedy (Coughs and Sneezes, Fever, Flux)       | 3/–  | 0   | Common       |
+| Remedy (Blight, Buboes, Convulsions, Gangrene) | 4/–  | 0   | Common       |
+| Salwort                                           | 12/– | 0   | Common       |
+| Vitality Draught                                  | 18/– | 0   | Scarce       |
 
 #### **QUACK REMEDIES**
 

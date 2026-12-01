@@ -14,13 +14,13 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { quiTientLaMain } from '../../noyau/netOwnership';
 import { fenetreDuJeu } from '../../noyau/combatAuto';
 import { fenetreDIncantation, type FenetreDIncantation } from '../../noyau/fenetreDIncantation';
-import { etatInitialDuJeu, type Jeu, type NetState } from '../../noyau/etat';
+import { etatInitialDuJeu, initialNet, type Jeu, type NetState } from '../../noyau/etat';
 import { testScene } from '../../scenes/test-fixture';
 import { herosDeScenario } from '../../scenes/test-scenarios/_heros';
 import type { Combatant } from '../../engine/types';
 
 const NET = (mode: 'hote' | 'invite', mySeat: number): NetState => ({
-  mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
+  ...initialNet(), mode, mySeat, roomCode: 'ABCDEF', seatNames: { 0: 'Hôte', 1: 'Antoine' }, presence: {},
   connection: 'connecte', hoteAbsent: false, ownership: { L: 1 }, slots: [1, 1, 0, 0], rangs: {},
 });
 

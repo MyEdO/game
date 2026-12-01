@@ -633,7 +633,7 @@ Contexte : préparation d'une bataille (siège, campagne militaire). Les Activit
 
 Les Activités de voyage durent toute une Étape de voyage et restent **fatigantes** : un Test raté → État *Exténué*.
 
-À la discrétion du MJ, les Activités LDB 6 peuvent s'effectuer en voyage (EDOC 8 l.135).
+À la discrétion du MJ, les Activités LDB 23 peuvent s'effectuer en voyage (EDOC 8 l.135).
 
 | Activité | Test | Effet |
 |----------|------|-------|
@@ -674,7 +674,7 @@ Requiert accès à un lieu de repos (hospice, monastère, temple). Contexte : su
 | Tout le chapitre est optionnel | LDB 22 l.4 | flag `interlude-actif` (`policy.ts`) |
 | Prestige Elfique / Devoir elfique | LDB 23 l.54-56 | flag `interlude-devoir-elfique` (`policy.ts`) |
 | Revenus : restriction Investir aux Statuts Or/Argent | LDB 23 l.168 | Non vérifiée côté code (arbitrage jeu-sans-MJ) |
-| Activités LDB 6 pendant un voyage | EDOC 5 l.101 | À discrétion du MJ |
+| Activités LDB 23 pendant un voyage | EDOC 8 l.135 | À discrétion du MJ |
 
 ---
 

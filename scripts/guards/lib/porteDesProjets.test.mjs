@@ -21,7 +21,7 @@ const DEPOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const PROJETS = join(DEPOT, 'projets')
 const SOURCES_DU_ROGUELITE = 'projets/roguelite/src'
 const REFUS = /couvre projets\/ sans passe qui l'admette/
-const MODULE_DU_ROGUELITE = 'projets/roguelite/src/figures.ts'
+const MODULE_DU_ROGUELITE = 'projets/roguelite/src/ui/habillage.ts'
 
 test('sans passe, chaque passerelle refuse un chemin sous projets/', () => {
   assert.throws(() => listerDossier(PROJETS), REFUS)
@@ -72,7 +72,7 @@ test('clotureDImports refuse, avant son mémo, une racine sous projets/ et un mo
   const cible = join(DEPOT, MODULE_DU_ROGUELITE).split('\\').join('/')
   const arbre = {
     existe: (abs) => abs === importeur || abs === cible,
-    lire: (abss) => new Map(abss.map((abs) => [abs, { [importeur]: "import '../projets/roguelite/src/figures.ts'\n", [cible]: 'export const f = 1\n' }[abs] ?? null])),
+    lire: (abss) => new Map(abss.map((abs) => [abs, { [importeur]: "import '../projets/roguelite/src/ui/habillage.ts'\n", [cible]: 'export const f = 1\n' }[abs] ?? null])),
   }
   assert.throws(() => clotureDImports(['scripts/importeur-du-roguelite.mjs'], { racine: DEPOT, arbre }), REFUS)
   assert.ok(clotureDImports(['scripts/importeur-du-roguelite.mjs'], { racine: DEPOT, arbre, porte: porteDeTousLesProjets }).has(MODULE_DU_ROGUELITE))
@@ -81,7 +81,7 @@ test('clotureDImports refuse, avant son mémo, une racine sous projets/ et un mo
 test('repoProgram refuse une racine sous projets/ et un module du programme qui y mène', () => {
   const racine = (rel) => () => [join(DEPOT, rel)]
   assert.throws(() => repoProgram(DEPOT, racine(MODULE_DU_ROGUELITE)), REFUS)
-  const sonde = { 'scripts/sonde-de-la-porte.ts': "import '../projets/roguelite/src/figures';\n" }
+  const sonde = { 'scripts/sonde-de-la-porte.ts': "import '../projets/roguelite/src/ui/habillage';\n" }
   assert.throws(() => repoProgram(DEPOT, racine('scripts/sonde-de-la-porte.ts'), sonde), REFUS)
   const session = repoProgram(DEPOT, racine('scripts/sonde-de-la-porte.ts'), sonde, {}, { porte: porteDuProjet('roguelite') })
   try {

@@ -56,7 +56,17 @@ import { battleRng } from './battleRng';
 import { ev, evDEtat, evLines, journaliser, type CombatEvent, type CombatEventKind } from './combatLog';
 import { discreetPrayerDifficulty } from '../engine/prayer';
 import { t as tr } from '../i18n';
-import { faitsDe, faitDObjet, nomDeSource, type Applique, type FaitApplique, type FaitDEtat, type FaitDObjet, type IssueDObjet } from '../engine/faits';
+import {
+  entreeDeFait,
+  faitsDe,
+  faitDObjet,
+  nomDeSource,
+  type Applique,
+  type FaitApplique,
+  type FaitDEtat,
+  type FaitDObjet,
+  type IssueDObjet,
+} from '../engine/faits';
  // alias : `t` est un identifiant local très fréquent ici (cibles/jets)
 import { TEMPO } from './monde/tempo';
 import { beatHold } from './combatDirector';
@@ -403,6 +413,7 @@ import {
   isActionLocked,
   sansReactionAuxEtats,
   faitsDesPoses,
+  ligneDeFinDEffet,
 } from '../engine/conditions';
 import {
   armeDesTentacules,
@@ -414,7 +425,7 @@ import {
   type AttackKind,
   type CreatureAttack,
 } from '../engine/creatureAttacks';
-import { hasActiveFlag } from '../engine/activeFlags';
+import { consumeActiveFlag, hasActiveFlag } from '../engine/activeFlags';
 
 /** Deux lancers de Blessure Critique, dont le porteur CHOISIT le résultat gardé (LDB 41 l.170) :
  *  Bénédiction de Sauvagerie (drapeau TEMPORAIRE `hasActiveFlag`) OU Frappe blessante — variante AA
@@ -428,6 +439,7 @@ function critRollTwiceFor(c: Combatant | undefined | null): boolean {
 import { domainOnHitEffects, domainCasterOps, isSorceryDomain, domainEnvironmentBonus } from '../engine/domainAttributes';
 import { decayZones, discTiles, wallTiles, clampZoneTiles, resolveZoneMeters, type BattleZone } from './monde/zones';
 import { entreeEnRencontre, sortieDeRencontre } from '../engine/persistence';
+import { constaterDeces } from '../engine/fortune';
 import { contractionDue, applyContraction, hasActiveCapability, diseaseDefs, type PorteurDeMaladies } from '../engine/disease';
 import {
   resolveCritique,
@@ -477,6 +489,7 @@ import {
   type WeaponContext,
 } from '../engine/weaponDamage';
 import { scatter } from '../engine/scatter';
+import { dissipateSpell } from '../engine/dispel';
 import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findSpell, findSpellById } from '../data/index';
@@ -876,7 +889,7 @@ export function weaponContextOf(attacker: Combatant, w: Weapon, target?: Combata
     groupSkillMode: weaponGroupSkillMode(attacker, w, w.type === 'distance' ? 'distance' : 'melee'), // LDB 62 l.184/188
     auContact: !!target && areInContact(attacker, target),
     improvised: !!target && ramVsNonDoor(w, target), // Bélier hors-porte → improvisée (ADE II 8 l.249)
-    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.724) : choix joueur (`opts`, #476) GATÉ sur
+    // Mode de tir « corde séparée » (Lance-harpon, ADE II 02 l.720) : choix joueur (`opts`, #476) GATÉ sur
     // la capacité de l'arme (`ItemCapabilities.ropeMode`) — jamais un id d'arme en dur.
     harpoonRopeCut: !!opts?.harpoonRopeCut && !!objetSource && itemCapability(objetSource, 'ropeMode'),
     maniement: maniementRetenu(attacker, w, w.hands), // AA 08 l.190 ; AA 08 l.343
@@ -2233,12 +2246,11 @@ export function attackPlan(get: Get, active: Combatant, target: Combatant, opts?
  *  `foe` : l'auteur du coup direct, d'où se lisent les Cibles d'une Animosité si le Destin est dépensé
  *  (`ciblesDAnimositeAcquise`, ADE II 09 l.15) ; absent pour la mort lente. */
 export function finalizeHeroDeath(_get: Get, set: SetFn, hero: Combatant, avantLeCoup: Combatant, foe?: Combatant): void {
-  // Le vrai gate est la RESSOURCE (`fate > 0`, présente sur tout kind), pas le `kind` : un combattant à
-  // Destin (héros, ou ennemi conduit doté de Destin) est sauvé ; sinon la mort est finalisée.
+  const cause = { genre: 'coup', ...(foe ? { assaillantId: foe.id } : {}) } as const;
   if ((hero.fate ?? 0) > 0) {
-    set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, ...(foe ? { foeId: foe.id } : {}) } });
+    set({ pendingFateSave: { heroId: hero.id, source: 'hit', avantLeCoup, cause } });
   } else {
-    hero.dead = true;
+    constaterDeces(hero, cause);
   }
 }
 
@@ -2522,15 +2534,15 @@ export function applyCriticalToTarget(
     // `now` : horloge de jeu — sans elle, un effet d'HORLOGE (durée en jours, #153) calculerait son
     // échéance depuis 0 → expirerait immédiatement au tick suivant (`purgeClockEffects` compare à `get().gameTime`
     // réel). `location` : main affectée par l'op `disarm` (#153, convention DROITIER `brasD`→main/`brasG`→off).
-    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute ligne va au journal ; la modale porte les
-    // faits, et ne reprend que les entrées `ligne`.
+    // Effet immédiat (PB ignorant BE+PA + États) — langue GameOp. Toute entrée va au journal ; la modale porte les
+    // faits, et reprend les autres entrées.
     const avant = [...(target.activeEffects ?? [])];
     const applique = appliquerLesOpsDuCritique(target, crit.ops, { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, location: loc, ...crochetDuSol(get, set) });
     lierLaRetenue(target, avant, { sequelles: (target.traumas ?? []).slice(portees).map((t) => t.uid) });
     for (const l of applique) log.push({ ...l, rattache: true });
-    for (const l of applique.filter((e) => e.sorte === 'ligne')) {
+    for (const l of applique.filter((e) => e.sorte !== 'fait')) {
       revealLines.push({ ...l, rattache: true });
-      details.push({ text: l.texte });
+      if (l.sorte === 'ligne') details.push({ text: l.texte });
     }
     faits.push(...faitsDe(applique));
     if (crit.desc) {
@@ -3621,7 +3633,13 @@ function appliquerLaTouche(
       poserLesZonesALArrivee(get, set, attacker, target, weapon, land);
     }
     const lancee = laisserTomber(attacker, weapon, get().forgerUnId);
-    if (lancee && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
+    // LRCC 23 l.69 : lancer l'arme conjurée met fin à son Sort, rien ne tombe (`refusDePoser`, objetsAuSol).
+    const sort = lancee?.conjured ? attacker.activeEffects?.find((e) => e.conjuredSet?.itemUid === lancee.uid)?.spell : undefined;
+    if (sort) {
+      const portes: Applique = [];
+      dissipateSpell(battle ? battle.combatants : [attacker], sort.spellId, sort.casterId, portes);
+      log.push(...evLines(portes, 'etat', attacker.id), ev('sort', ligneDeFinDEffet(attacker, sort.label), attacker.id));
+    } else if (lancee && !lancee.conjured && !itemCapability(lancee, 'detruitAuLancer')) lacherAuSol(get, set, lancee, land);
   }
   // Les lignes des flux que le coup a déclenchés (Test d'un Critique, ses États) suivent la ligne qui les porte (#4911).
   log.push(...evLines(critLog, 'critique', attacker.id, target.id), ...drainPendingLog(get, set));
@@ -3762,6 +3780,8 @@ function jouerLaFrappePassive(get: Get, set: SetFn, attacker: Combatant, defense
  *  Maladresse portant la queue ; sinon, la Maladresse appliquée sur place. Rend `true` quand une fenêtre
  *  tient la main (l'étape, ou le dé de casse de l'arme). */
 function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weapon, jetDeMaladresse: number, suivant: QueueDuCoup): boolean {
+  const ignoree = maladresseIgnoree(get, set, porteur);
+  if (ignoree) { journaliser(get, set, [ignoree], 'information', { actorId: porteur.id }); return false; }
   const incident = incidentDeTir(arme, jetDeMaladresse);
   if (incident) return applyOups(get, set, porteur, arme, incident, new Map(), suivant) === MAIN_RENDUE;
   if (jetSurfaced(get(), porteur)) {
@@ -3769,6 +3789,14 @@ function ecrireLaMaladresse(get: Get, set: SetFn, porteur: Combatant, arme: Weap
     return true;
   }
   return applyOups(get, set, porteur, arme, rollOups(battleRng()), new Map(), suivant) === MAIN_RENDUE;
+}
+
+/** CRB 047 l.21 */
+function maladresseIgnoree(get: Get, set: SetFn, porteur: Combatant): EntreeDuJournal | null {
+  const src = consumeActiveFlag(porteur, 'maladresseIgnoree');
+  if (src === null) return null;
+  set(touchActors(get()));
+  return entreeDeFait(porteur, { genre: 'effet', cible: porteur.id, camp: campOf(porteur), effet: 'maladresseIgnoree', valeur: -1 }, src);
 }
 
 /** Maladresse de l'ATTAQUANT : son Test d'attaque raté sur un double (LDB 14 l.19), sur l'arme du coup. */
@@ -4597,7 +4625,7 @@ export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, tit
 
 /** Le Test de Main ensanglantée raté de `attacker` : l'objet de la main `hand` glisse (op `disarm`). Rend les lignes, et
  *  `tient` quand rien n'a glissé (gantelet verrouillé, objet qu'on n'arrache pas) : l'Action se poursuit alors.
- *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.742 */
+ *  AA 07 l.117 ; AA 08 l.236 ; ADE II 02 l.738 */
 export function glisseDeLaMain(get: Get, set: SetFn, attacker: Combatant, hand: Main): { lignes: EntreeDuJournal[]; tient: boolean } {
   const tenues = attacker.weapons.flatMap((w) => (w.uid ? [w.uid] : []));
   const avant = [...(attacker.activeEffects ?? [])];
@@ -4784,7 +4812,7 @@ export function jouerLesTirsDeBordee(get: Get, set: SetFn, bordee: TirsDeBordee)
 }
 
 // ---------------------------------------------------------------------------
-// Frappe Mortelle — balayage (LDB 14 - _GoBack.md l.9-12 + 85 l.299)
+// Frappe Mortelle — balayage (LDB 14 - Critiques et Maladresses.md l.9-12 + 85 l.299)
 // ---------------------------------------------------------------------------
 
 /** Cibles de balayage à portée de l'arme qui jouera le maillon. LDB 14 l.9 ; LDB 62 l.163-164 */
@@ -5435,7 +5463,7 @@ export function useSpellComponent(caster: Combatant, spellId: string, lines: Ent
 }
 
 /** Le lanceur à capacité `castingHunger` qui lance un Sort à composant sans en consumer un, et sans Vivres sur
- *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.773 */
+ *  lui, perd 1 Blessure par NI du Sort (op `wounds`). ADE II 2 l.769 */
 function faimALIncantation(get: Get, caster: Combatant, spell: NonNullable<ReturnType<typeof findSpell>>, componentUsed: boolean, lines: EntreeDuJournal[]): void {
   if (componentUsed || !prendUnComposant(spell) || !traitCapability(caster.traits, 'castingHunger')) return;
   if ((caster.items ?? []).some(isRation)) return;
@@ -5509,6 +5537,8 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
       ...applyMiscast(get, set, caster, downgraded, { suppressReveal: opts.suppressReveal, sorceryCorruption: opts.sorceryCorruption, domainId: opts.domainId, targetIds: opts.targetIds }),
     ];
   }
+  const ignoree = severity === 'mineure' ? maladresseIgnoree(get, set, caster) : null;
+  if (ignoree) return [ignoree];
   const ctx: PendingMiscastStep = {
     casterId: caster.id, severity,
     ...(opts?.domainId ? { domainId: opts.domainId } : {}),
@@ -5556,11 +5586,11 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
 function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, m: MiscastResult): { applique: Applique; affichee: boolean } {
   const { severity } = ctx;
   const lines: EntreeDuJournal[] = [m.log];
-  // La révélation porte les faits, et seules les entrées `ligne`.
-  const revealLines = [m.log];
+  // La révélation porte les faits, et les autres entrées.
+  const revealLines: EntreeDuJournal[] = [m.log];
   const absorber = (a: Applique): void => {
     lines.push(...a);
-    revealLines.push(...a.filter((e) => e.sorte === 'ligne'));
+    revealLines.push(...a.filter((e) => e.sorte !== 'fait'));
   };
   // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché
   // de 1, jusqu'à un minimum de 0 » (LDB 40 l.46). Le total DÉCROÎT depuis sa valeur VIVANTE : un
@@ -6718,12 +6748,13 @@ export function applyCounterspellFallback(get: Get, set: SetFn, pcs: PendingCoun
 
 type SortJoue = NonNullable<ReturnType<typeof findSpell>>;
 
-/** Durée par défaut des effets d'un lancement : Rounds `base × mult + bonus`, sinon échéance d'horloge
- *  `base × mult`. LDB 47 ; #1695. */
-function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
-  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng()) : null;
+/** Durée d'un lancement au DR `sl` DU LANCER, SOURCE UNIQUE de ses effets, de sa zone et de son
+ *  invocation : Rounds `base × mult + bonus`, sinon échéance d'horloge `base × mult`. LDB 47 ; #1695 ;
+ *  LRCC 23 l.459-467. */
+function dureeDuLancer(get: Get, caster: Combatant, spell: SortJoue, sl: number, mult = 1, bonusRounds = 0): Pick<OpsCtx, 'defaultDurationRounds' | 'defaultUntilTime'> {
+  const base = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng(), undefined, undefined, undefined, undefined, undefined, sl) : null;
   if (base != null) return { defaultDurationRounds: base * mult + bonusRounds };
-  const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, battleRng());
+  const minutes = durationClockMinutes(spell.duration, caster, get().gameTime, sl, battleRng());
   return minutes != null ? { defaultUntilTime: get().gameTime + minutes * mult } : {};
 }
 
@@ -6779,11 +6810,11 @@ function lancerLeSortGaranti(get: Get, set: SetFn, caster: Combatant, target: Co
   const cibleAdmise = !affects || evalCondition(affects, combatConditionCtx(target, { caster, now: get().gameTime, sl }));
   const lignes = cibleAdmise
     ? runCastFlow(get, set, target, caster, spellFlowFor(spell.effects, 'target'),
-      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell), sourceSpell }))
+      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell }))
     : [];
   if (spellOps(spell.effects, 'caster').length) {
     lignes.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'),
-      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell), sourceSpell })));
+      ctxDuLancer(get, set, caster, spell, { sl, duree: dureeDuLancer(get, caster, spell, sl), sourceSpell })));
   }
   return lignes;
 }
@@ -6927,7 +6958,7 @@ function appliquerToucheDeProjectile(get: Get, set: SetFn, ch: ToucheDeProjectil
     // durables d'un Projectile (dont ses États PORTÉS) ignoraient les DR dépensés sur la Durée.
     const { mult: ocMult, bonusRounds: ocBonus } = overcastDurationParts(overcastSourceOf(spell), ch.overcastDurationSteps ?? 0);
     lignes.push(...runCastFlow(get, set, cible, caster, spellFlowFor(spell.effects, 'target'), ctxDuLancer(get, set, caster, spell, {
-      sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod), duree: dureeDuLancer(get, caster, spell, ocMult, ocBonus),
+      sl: spellSLFor(mres.sl, cible, ch.zoneTalentMod), duree: dureeDuLancer(get, caster, spell, mres.sl, ocMult, ocBonus),
       overcastDurationSteps: ch.overcastDurationSteps, chosenTableRolls: ch.chosenTableRolls,
       sourceSpell: ch.sourceSpell, conjureForm: ch.conjureForm,
     })));
@@ -7172,7 +7203,8 @@ export function applyCast(
   const positionDirecte = ancrage === 'caster' ? caster.pos : ancrage === 'point' ? undefined : ancre?.pos;
   const centreDirect = positionDirecte && { ...positionDirecte };
   const poserLaZone = (): void => {
-    if (!res.cast || res.dispelled) return;
+    const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
+    if (!pz || !res.cast || res.dispelled) return;
     const rayonM = centreDirect ? zoneRadiusMeters(spell, caster) : null;
     const pose = extras?.pose ?? (centreDirect && {
       centre: centreDirect,
@@ -7180,7 +7212,8 @@ export function applyCast(
     });
     if (pose || (ancre && (ancrage !== 'point' || !battle))) {
       const sl = !extras?.pose && ancre ? slFor(ancre) : res.sl;
-      placeSpellZone(get, caster, pose, spell, sl, durationMult, durationBonusRounds, logLines);
+      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? 1;
+      placeSpellZone(get, caster, pose, spell, pz, sl, rounds, logLines);
     }
   };
 
@@ -7243,7 +7276,7 @@ export function applyCast(
       // `{scale:'clock'}` (échéance d'HORLOGE `gameTime`, purgée par l'horloge), pas un nombre de
       // Rounds — on n'en invente PAS. Surincantation « Durée » : ×(1+n) (LDB 47).
       const spec = spell;
-      const duree = dureeDuLancer(get, caster, spell, durationMult, durationBonusRounds);
+      const duree = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds);
       if ((durationMult > 1 || durationBonusRounds > 0) && duree.defaultDurationRounds != null) logLines.push(ligneDeTexte(tr('cf.surincantationDuree', { rounds: String(duree.defaultDurationRounds) })));
       if (durationMult > 1 && duree.defaultUntilTime != null) logLines.push(ligneDeTexte(tr('cf.surincantationDureeMin', { mult: durationMult })));
       for (const t of targets) {
@@ -7376,23 +7409,20 @@ export function applyCast(
     //  op `wounds bypassArmour:'metal'` — dispatché par le `domainOnHitEffects` ci-dessus, plus de code dédié.)
     // Ops post-incantation au LANCEUR (Bête → Peur 1) — paramètre en données (DomainData.casterOps).
     logLines.push(...domainCasterOps(caster, spell, battleRng(), get().forgerUnId));
-    // Effets sur le LANCEUR (op casterOps — Vol de vie « retirez tout État Exténué dont vous
-    // souffrez », buffs de soi d'un sort offensif) : appliqués une seule fois par lancement.
-    const castSpec = spell;
     // INVOCATION (op `summon` du Flow éditable — Nécromancie, Hurlement du loup, Manifestation de démon,
     // Roi de la Nature…) : la/les créature(s) entrent en combat près du lanceur et se dissipent à
     // l'expiration (noyau/summonFlow). Effet IMPUR du Flow résolu ici (grille/initiative) ; les feuilles
     // `on:'caster'` sont par ailleurs jouées par runCastFlow (où `summon` reste inerte → pas de doublon).
-    const sumRounds = castSpec.duration?.kind === 'rounds' ? resolveFormula(castSpec.duration.value, caster, battleRng()) : null;
     for (const sOp of spellOps(spell.effects, 'caster')) {
       if (sOp.op !== 'summon') continue;
-      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds: sumRounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
+      const rounds = dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds).defaultDurationRounds ?? null;
+      logLines.push(...applySummon(get, set, caster, sOp, { sl: slFor(caster), rounds, label: spell.label, rng: battleRng(), spellId: spell.id }));
     }
     // Effets sur le LANCEUR (feuilles `on:'caster'` de `spell.effects` — Vol de vie « retirez tout État
     // Exténué dont vous souffrez », buffs de soi d'un sort offensif) : appliqués UNE seule fois par lancement.
     if (spellOps(spell.effects, 'caster').length) {
       logLines.push(...runCastFlow(get, set, caster, caster, spellFlowFor(spell.effects, 'caster'), ctxDuLancer(get, set, caster, spell, {
-        sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, durationMult, durationBonusRounds),
+        sl: slFor(caster), duree: dureeDuLancer(get, caster, spell, res.sl, durationMult, durationBonusRounds),
         overcastDurationSteps, chosenTableRolls, sourceSpell, conjureForm: extras?.conjureForm,
       })));
     }
@@ -7432,15 +7462,11 @@ function placeSpellZone(
   caster: Combatant,
   pose: PoseDeZone | undefined,
   spell: SortJoue,
+  pz: Extract<GameOp, { op: 'zone' }>,
   sl: number,
-  durationMult: number,
-  durationBonusRounds: number,
+  rounds: number,
   logLines: EntreeDuJournal[],
 ): void {
-  const pz = spellOps(spell.effects, 'caster').find((o): o is Extract<GameOp, { op: 'zone' }> => o.op === 'zone');
-  if (!pz) return;
-  const baseRounds = spell.duration?.kind === 'rounds' ? resolveFormula(spell.duration.value, caster, battleRng()) : 1;
-  const rounds = baseRounds * durationMult + durationBonusRounds;
   if (!pose) { logLines.push(ligneDeTexte(tr('cf.zonePersiste', { spell: spell.label }))); return; }
   placeZoneFromOp(get, caster, pose, pz, spell.label, rounds, sl, logLines, { kind: 'sort', id: spell.id });
 }
@@ -8500,13 +8526,13 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
   // (1) Un mourant à Destin non résolu → suspend : la RESSOURCE en décide, comme au coup (`finalizeHeroDeath`). LDB 17 l.9, l.29
   const dying = battle.combatants.find((c) => (c.fate ?? 0) > 0 && inDeathCondition(c));
   if (dying) {
-    set({ pendingFateSave: { heroId: dying.id, source: 'slow' } });
+    set({ pendingFateSave: { heroId: dying.id, source: 'slow', cause: { genre: 'agonie' } } });
     return;
   }
   // (2) Finaliser les morts lentes restantes (sans Destin) — + effet « à la mort » (onSlain) éventuel.
   for (const c of battle.combatants) {
     if (!inDeathCondition(c)) continue;
-    c.dead = true;
+    constaterDeces(c, { genre: 'agonie' });
     for (const line of notifySlain(get, set, c)) battle.log.push(ev('mort', line, c.id));
   }
   // (2bis) LDB 16 l.105 ; AA 07 l.7 ; LDB 17 l.29 ; #1595 c.6240485441
@@ -8514,8 +8540,15 @@ export function resolveRoundBoundary(get: Get, set: SetFn): void {
     .map((d) => ({ c: inBattleId(battle, d.id), annonce: d.annonce }))
     .filter((d): d is { c: Combatant; annonce: EntreeDuJournal } => !!d.c && !d.c.dead && !d.c.outOfRencontre);
   const bleedFate = doomedBleed.find((d) => (d.c.fate ?? 0) > 0);
-  if (bleedFate) { set({ pendingFateSave: { heroId: bleedFate.c.id, source: 'slow' } }); return; }
-  for (const d of doomedBleed) { d.c.dead = true; battle.log.push(ev('mort', d.annonce, d.c.id)); for (const line of notifySlain(get, set, d.c)) battle.log.push(ev('mort', line, d.c.id)); }
+  if (bleedFate) {
+    set({ pendingFateSave: { heroId: bleedFate.c.id, source: 'slow', cause: { genre: 'hemorragie' } } });
+    return;
+  }
+  for (const d of doomedBleed) {
+    constaterDeces(d.c, { genre: 'hemorragie' });
+    battle.log.push(ev('mort', d.annonce, d.c.id));
+    for (const line of notifySlain(get, set, d.c)) battle.log.push(ev('mort', line, d.c.id));
+  }
   battle.bleedDoomed = undefined;
   // (3) Avantage : mode Livre de base → -1 si aucun gagné ce Round (LDB 14 l.219) ; mode « Avantage de
   //     groupe » (AA 11 l.44) → transfert de domination du camp majoritaire (REMPLACE décroissance +
@@ -10317,7 +10350,7 @@ export const TABLES = {
         const rows = critTableRows('ldb', key);
         return [CRIT_TABLE_IDS[key], {
           label: stepDetail(tr('step.blessuresCritiques'), dataLabel(libelleDeValeur(critTableSchema, key))),
-          die: critiqueDie('ldb', key),
+          get die() { return critiqueDie('ldb', key); },
           rows,
           lines: (die) => [findTableEntry(rows, die).label],
           entryCategory: CRIT_TABLE_CATEGORIES[key],

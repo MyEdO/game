@@ -151,10 +151,10 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import { fateSaveOrDie, type FateSaveSource } from '../engine/fortune';
+import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
-import { traceLineOf, testTraceLabel } from '../engine/traceLine';
-import { libelleDeTest, libelleDuTestNomme } from './jetsEnVue';
+import { traceLineOf } from '../engine/traceLine';
+import { libelleDeTest } from './jetsEnVue';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
 import type { GesteFermable } from './actionsDuNoyau';
@@ -644,8 +644,8 @@ function sortirDuDesengagement(get: Get, set: Set, suite: Parameters<typeof sort
   maybeRunEnemyTurn(get, set);
 }
 
-/** Lignes de dé (`traceLineOf`) des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne
- *  les a montrés, le journal est leur seule surface. */
+/** Entrées des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne les a montrés, le journal est
+ *  leur seule surface. */
 function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jets: { dos: boolean; touche: boolean }): void {
   const pd = get().pendingDisengage;
   if (!pd) return;
@@ -654,7 +654,11 @@ function tracerLaFuite(get: Get, set: Set, mover: Combatant, foe: Combatant, jet
   const jet = slot?.jet;
   journaliser(get, set, [
     ...(d ? [ligneDeTexte(traceLineOf({ who: nomDe(foe), label: libelleDeTest('dans-le-dos'), roll: d.roll, target: d.target, sl: d.sl, success: d.success }))] : []),
-    ...(slot && jet?.target != null ? [ligneDeTexte(traceLineOf({ who: nomDe(mover), label: testTraceLabel(libelleDuTestNomme(slot.test), slot.test.difficulty), roll: jet.roll, target: jet.target, sl: jet.sl, success: jet.success }))] : []),
+    ...(slot && jet?.target != null ? [{
+      sorte: 'jet' as const,
+      camp: { nom: nomDe(mover), sujet: { teste: { skill: slot.test.skill }, difficulte: slot.test.difficulty }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+      reussi: jet.success,
+    }] : []),
   ], 'information', { actorId: mover.id });
 }
 
@@ -1516,7 +1520,7 @@ export function createCombatSlice(get: Get, set: Set) {
       bus.emit(EVT.SCENE_DIRTY);
     },
 
-    // ── Action Viser (LDB table des Difficultés, 14 - _GoBack.md l.90 : +20 au prochain tir, sans jet) ──
+    // ── Action Viser (LDB table des Difficultés, 14 - Critiques et Maladresses.md l.90 : +20 au prochain tir, sans jet) ──
     prendreLaVisee: () => {
       const battle = get().battle;
       if (!battle || battle.over || battle.acted) return;
@@ -2232,7 +2236,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         for (const o of vivants) lier(hero, o);
       }
       hero.fate = (hero.fate ?? 0) - 1;
-      const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
+      const anim = acquireAnimositeOnFate(get, set, hero, p.cause.assaillantId); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateDodge', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2248,9 +2252,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
         hero.fate = (hero.fate ?? 0) - 1;
         hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
         hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
-      } else fateSaveOrDie(hero); // LDB 17 l.31 ; LDB 18 l.34
+      } else if (!sauverParLeDestin(hero)) return; // LDB 17 l.31 ; LDB 18 l.34
       if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
-      const anim = acquireAnimositeOnFate(get, set, hero, p.foeId); // ADE II 09 l.15
+      const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2262,7 +2266,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (hero) {
-        hero.dead = true;
+        constaterDeces(hero, p.cause);
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);

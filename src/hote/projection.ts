@@ -293,6 +293,11 @@ export const proprietaireDeLaFenetre = (etat: Jeu, id: string | undefined | null
 /** `c` est hors du combat : mort, ou sorti de la rencontre. */
 export const horsCombat = (c: Combatant): boolean => !!c.dead || !!c.outOfRencontre;
 
+/** Les données d’apparence d’un combattant pour les hôtes. */
+export function apparenceDuCombattant(c: Combatant): Pick<CombattantProjete, 'portee' | 'forme'> {
+  return { portee: porteeDuCombattant(c), forme: formeDuCombattant(c) };
+}
+
 function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): CombattantProjete {
   const d = actif ? distanceDeCombat(etat.scene, actif, c) : Infinity;
   return {
@@ -306,8 +311,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     horsCombat: horsCombat(c),
-    portee: porteeDuCombattant(c),
-    forme: formeDuCombattant(c),
+    ...apparenceDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),
     empreinte: footprintN(c),
     creature: c.creatureId ?? null,

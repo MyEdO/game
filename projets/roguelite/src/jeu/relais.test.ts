@@ -1,17 +1,25 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  ameliorer, attendreUneSemaine, PRIX_DU_SOIN_PAR_BLESSURE, prixDuSoin, soignerAuTemple, compagnieEpuisee, TAILLE_DU_GROUPE, ECHELLE_DES_PRIX, congedier, confierALHospice, disponible, nouvellePartie, partir, prendreUneChambre, prixDeLaChambre,
-  qualiteDeLaChambre, recruter, refusDeDepart, rentrer, SEMAINE_DE_REPOS, type Etat, type QualiteDeRepos,
+  agirDansLaSalle, ameliorer, attendreUneSemaine, avancer, bourseDe, compagnieEpuisee, congedier, confierALHospice,
+  nouvellePartie, partir, prierLesLarmes, PRIX_DES_LARMES, recruter, refusDeLHospice, rentrer, SEMAINE_DE_REPOS,
+  TAILLE_DU_GROUPE, TARIFS_DE_L_HOSPICE, type PartieDuRoguelite,
 } from './index';
-import { formatMoney, prixDuSejourALAuberge, poserLesReglesDuRoguelite, toBrass, PA_PER_CO } from '../noyau';
-import { couronnes, poserLaBourse } from './bourse.testkit';
+import {
+  aubeApresNuits, dayIndex, gesteDeLaisserPasserLeTemps, ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, makeRNG, MINUTES_PER_DAY, PA_PER_CO,
+  poserLesReglesDuRoguelite, saitSoigner, toBrass,
+} from '../noyau';
+import { relireLaPartie } from './partie.testkit';
+import { jouerDesGestes } from './outils';
+import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
+import { contractDisease } from '../../../../src/engine/disease';
 import { t } from '../../../../src/i18n';
+import { DESIGNATIONS, reserveDuHeros } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Une partie riche dont le quatrième héros est blessé. */
-function avecUnBlesse(graine: number): { e: Etat; id: string } {
+function avecUnBlesse(graine: number): { e: PartieDuRoguelite; id: string } {
   const e = nouvellePartie(graine);
   poserLaBourse(e, 1000);
   const h = e.roster[3];
@@ -19,105 +27,214 @@ function avecUnBlesse(graine: number): { e: Etat; id: string } {
   return { e, id: h.c.id };
 }
 
-describe('la chambre de l’Auberge relais', () => {
-  it('le prix d’une semaine est le séjour d’auberge du noyau à la qualité du palier', () => {
-    const { e } = avecUnBlesse(1);
-    const prix = (q: QualiteDeRepos) => Math.round(prixDuSejourALAuberge(q, SEMAINE_DE_REPOS) * ECHELLE_DES_PRIX * PA_PER_CO);
-    expect(qualiteDeLaChambre(e)).toBe('pietre');
-    expect(toBrass(prixDeLaChambre(e))).toBe(prix('pietre'));
-    expect(ameliorer(e, 'relais')).toBeNull();
-    expect(qualiteDeLaChambre(e)).toBe('normale');
-    expect(toBrass(prixDeLaChambre(e))).toBe(prix('normale'));
-    expect(prix('normale')).toBeGreaterThan(prix('pietre'));
+const lieu = (e: PartieDuRoguelite, id: string) => reserveDuHeros(e.etat, id)?.membre.lieu;
+const sansVivres = (e: PartieDuRoguelite) => {
+  for (const { c } of e.roster) c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
+};
+
+/** Le héros `id`, d'une plaie qui exige la Chirurgie, opéré à l'hospice puis laissé jusqu'à la veille de la dernière aube
+ *  de son séjour : il lui reste une nuit. */
+function opereALaVeilleDeSaSortie(e: PartieDuRoguelite, id: string): void {
+  const h = e.heros(id)!.c;
+  h.wounds.current = h.wounds.max;
+  h.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+  expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
+  const depuis = lieu(e, id)!.depuis;
+  jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aubeApresNuits(depuis, SEMAINE_DE_REPOS - 1) - s.gameTime)]);
+  expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: 1, total: SEMAINE_DE_REPOS });
+}
+
+describe('l’Auberge relais', () => {
+  it('installe tous les habitants gratuitement à la qualité du palier, également en bonne santé et sans bourse', () => {
+    const e = nouvellePartie(1);
+    try {
+      poserLaBourse(e, 0);
+      for (const qualite of ['pietre', 'normale', 'grande'] as const) {
+        expect(e.etat.party).toEqual([]);
+        expect(couronnes(e.roster)).toBe(0);
+        for (const h of [...e.roster, ...e.candidats]) {
+          expect(h.sejour).toBeUndefined();
+          expect(lieu(e, h.c.id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+          expect(lieu(e, h.c.id)?.scene.rest).toMatchObject({
+            quality: qualite, offres: [{ id: 'chambre', prix: { brass: 0 } }, { id: 'repas', prix: { brass: 0 } }],
+          });
+        }
+        if (qualite === 'grande') break;
+        poserLesTrophees(e, 10);
+        poserLaBourse(e, 1000);
+        expect(ameliorer(e, 'relais')).toBeNull();
+        poserLaBourse(e, 0);
+      }
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('retire le héros des départs une semaine, puis le rend reposé par les nuits du noyau, chacune au moins son Bonus d’Endurance (LDB 18 l.296)', () => {
-    const { e, id } = avecUnBlesse(2);
-    const h = e.roster.find((x) => x.c.id === id)!;
-    const or = couronnes(e.roster);
-    expect(prendreUneChambre(e, id)).toBeNull();
-    expect(couronnes(e.roster)).toBe(or - toBrass(prixDeLaChambre(e)) / PA_PER_CO);
-    expect(disponible(h)).toBe(false);
-    expect(refusDeDepart(h)).toBe(`Auberge encore ${SEMAINE_DE_REPOS} jours.`);
-    expect(partir(e, 'reikwald', [id])).toBe('Choisissez au moins un héros valide.');
-    for (const x of e.roster) if (x !== h) x.c.wounds.current = 0;
-    const be = bonus(effectiveChar(h.c, 'endurance'));
-    expect(attendreUneSemaine(e)).toBeNull();
-    expect(h.sejour).toBeUndefined();
-    expect(disponible(h)).toBe(true);
-    expect(h.c.wounds.current).toBeGreaterThanOrEqual(Math.min(h.c.wounds.max, 1 + SEMAINE_DE_REPOS * be));
+  it('agrandir à midi préserve la veille du malade et le nouveau palier après recharge (LDB 09 l.265)', () => {
+    const e = nouvellePartie(7);
+    try {
+      poserLaBourse(e, 1000);
+      const soigneur = e.roster.find((h) => saitSoigner(h.c))!;
+      const malade = e.roster.find((h) => h.c.id !== soigneur.c.id)!;
+      const ids = [soigneur.c.id, malade.c.id];
+      const arrivees = ids.map((id) => lieu(e, id)!.depuis);
+      malade.c.diseases = [contractDisease('infection-mineure', makeRNG(1), { incubation: 0, duration: 6 })!];
+      const restant = () => e.heros(malade.c.id)!.c.diseases![0].minutesLeft;
+      const minuit = (dayIndex(e.etat.gameTime) + 1) * MINUTES_PER_DAY;
+      e.etat.avancerLHorloge(minuit - e.etat.gameTime);
+      const bourse = bourseDe(e.roster);
+      expect(ameliorer(e, 'relais')).toBe(t('jet.ferme.etapesDues'));
+      expect(bourseDe(e.roster)).toEqual(bourse);
+      expect(e.batiments.relais).toBe(0);
+
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY / 2)]);
+      expect(e.etat.gameTime).toBe(minuit + MINUTES_PER_DAY / 2);
+      const avant = restant();
+      expect(ameliorer(e, 'relais')).toBeNull();
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, MINUTES_PER_DAY / 2)]);
+      expect(restant()).toBe(avant - 2 * MINUTES_PER_DAY);
+      expect(ids.map((id) => lieu(e, id)!.depuis)).toEqual(arrivees);
+
+      const relue = relireLaPartie(e);
+      try {
+        expect(ids.map((id) => lieu(relue, id))).toEqual(ids.map((id) => lieu(e, id)));
+        const candidat = relue.candidats[0].c.id;
+        const sejourAvant = lieu(e, candidat);
+        expect(sejourAvant?.scene.rest?.quality).toBe('normale');
+        expect(lieu(relue, candidat)).toEqual(sejourAvant);
+        expect(recruter(relue, 0)).toBeNull();
+        expect(lieu(relue, candidat)).toEqual(sejourAvant);
+      } finally { relue.session.partie.fermer(); }
+    } finally { e.session.partie.fermer(); }
   });
 
-  /** Une semaine en chambre du relais au palier `palier` sur la graine `graine` : le blessé, ce que la chambre a coûté et
-   *  son prix affiché, le journal de la semaine. */
-  function uneSemaineEnChambre(palier: number, graine: number) {
+  it('nourrit les candidats à minuit et les soigne à l’aube, même si l’un rejoint la compagnie entre les deux', () => {
+    const e = nouvellePartie(7);
+    try {
+      const candidats = e.candidats.slice(0, 2).map(({ c }) => {
+        c.hunger = { days: 1, tests: 0, failures: 0 };
+        c.items = (c.items ?? []).filter((i) => i.trappingId !== 'ration');
+        c.wounds.current = 1;
+        return c.id;
+      });
+      const [recrute, voyageur] = candidats;
+      const arrivee = lieu(e, recrute)!.depuis;
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).not.toContain(recrute);
+      expect(DESIGNATIONS.IdDeCombattant.lire(e.etat)).not.toContain(recrute);
+      const minuit = (dayIndex(arrivee) + 1) * MINUTES_PER_DAY;
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, minuit - s.gameTime)]);
+      for (const id of candidats) {
+        expect(e.heros(id)!.c.hunger).toBeUndefined();
+        expect(e.heros(id)!.c.wounds.current).toBe(1);
+      }
+
+      expect(recruter(e, 0)).toBeNull();
+      expect(lieu(e, recrute)?.depuis).toBe(arrivee);
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).toContain(recrute);
+      expect(DESIGNATIONS.IdDeMembre.lire(e.etat)).not.toContain(voyageur);
+      const aube = aubeApresNuits(minuit, 1);
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aube - s.gameTime)]);
+      for (const id of candidats) expect(e.heros(id)!.c.wounds.current).toBeGreaterThan(1);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  function uneSemaineALaube(palier: number, graine: number) {
     const { e, id } = avecUnBlesse(graine);
-    e.trophees = 10;
-    for (let p = 0; p < palier; p++) expect(ameliorer(e, 'relais')).toBeNull();
-    poserLaBourse(e, 1000);
-    for (const x of e.roster) if (x.c.id !== id) x.c.wounds.current = 0;
-    const h = e.roster.find((x) => x.c.id === id)!;
-    const prix = toBrass(prixDeLaChambre(e)) / PA_PER_CO;
-    expect(prendreUneChambre(e, id)).toBeNull();
-    const paye = 1000 - couronnes(e.roster);
-    e.journal = [];
-    expect(attendreUneSemaine(e)).toBeNull();
-    return { h, paye, prix, journal: e.journal.join('\n') };
+    try {
+      poserLesTrophees(e, 10);
+      for (let p = 0; p < palier; p++) expect(ameliorer(e, 'relais')).toBeNull();
+      poserLaBourse(e, 0);
+      sansVivres(e);
+      for (const h of e.roster) h.c.wounds.current = 1;
+      const avant = e.etat.gameTime;
+      expect(attendreUneSemaine(e)).toBeNull();
+      expect(e.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
+      expect(couronnes(e.roster)).toBe(0);
+      expect(e.journal.join(' ')).not.toContain(t('jet.ferme.noteNonCouverte'));
+      expect(e.roster.every((h) => (h.c.hunger?.days ?? 0) === 0)).toBe(true);
+      return e.heros(id)!.c;
+    } finally { e.session.partie.fermer(); }
   }
-  const GRAINES = Array.from({ length: 20 }, (_, k) => k + 1);
-  const courante = (h: { c: { diseases?: { id: string }[] } }) => (h.c.diseases ?? []).some((d) => d.id === 'courante-galopante');
 
-  it('la chambre piètre expose à la Courante galopante de son repas (LDB 66 l.5)', () => {
-    expect(GRAINES.some((g) => courante(uneSemaineEnChambre(0, g).h))).toBe(true);
-  }, 60_000);
-
-  it('la grande chambre n’expose jamais à la Courante galopante (LDB 66 l.5)', () => {
-    for (const g of GRAINES) expect(courante(uneSemaineEnChambre(2, g).h), `graine ${g}`).toBe(false);
-  }, 60_000);
-
-  it('à tout palier, la semaine payée par les bourses de la compagnie couvre chambre et repas : ni note refusée ni faim', () => {
-    for (const palier of [0, 1, 2]) for (const g of GRAINES.slice(0, 5)) {
-      const { h, paye, prix, journal } = uneSemaineEnChambre(palier, g);
-      expect(paye).toBe(prix);
-      expect(journal).not.toContain(t('jet.ferme.noteNonCouverte'));
-      expect(h.c.hunger?.days ?? 0, `palier ${palier}, graine ${g}`).toBe(0);
-    }
-  }, 60_000);
-
-  it('au hameau, la table commune nourrit chaque jour : sans vivres ni séjour, personne n’a faim après une semaine (LDB 18 l.337-343)', () => {
-    const { e } = avecUnBlesse(5);
-    for (const h of e.roster) { h.c.items = (h.c.items ?? []).filter((i) => i.trappingId !== 'ration'); h.c.wounds.current = 1; }
-    expect(attendreUneSemaine(e)).toBeNull();
-    for (const h of e.roster) expect(h.c.hunger?.days ?? 0, h.c.label).toBe(0);
+  it('nourrit et fait récupérer gratuitement pendant une semaine entière (LDB 18 l.296, l.337-343)', () => {
+    const h = uneSemaineALaube(1, 2);
+    const be = bonus(effectiveChar(h, 'endurance'));
+    expect(h.wounds.current).toBeGreaterThanOrEqual(Math.min(h.wounds.max, 1 + SEMAINE_DE_REPOS * be));
   });
 
-  it('sans chambre ni hospice, le blessé resté au hameau ne récupère pas en une semaine', () => {
+  it('seul le repas de qualité piètre peut exposer à la Courante galopante (LDB 66 l.5)', () => {
+    const graines = Array.from({ length: 20 }, (_, i) => i + 1);
+    const courante = (palier: number, graine: number) =>
+      uneSemaineALaube(palier, graine).diseases?.some((d) => d.id === 'courante-galopante') ?? false;
+    expect(graines.some((g) => courante(0, g))).toBe(true);
+    for (const palier of [1, 2]) for (const graine of graines.slice(0, 5)) expect(courante(palier, graine)).toBe(false);
+  }, 60_000);
+
+  it('reprise en expédition : le membre resté à l’auberge mange et récupère, le voyageur vit sur son sac', () => {
     const { e, id } = avecUnBlesse(7);
-    const h = e.roster.find((x) => x.c.id === id)!;
-    for (const x of e.roster) if (x !== h) x.c.wounds.current = 0;
-    const jour = e.jour;
-    expect(attendreUneSemaine(e)).toBeNull();
-    expect(e.jour).toBe(jour + SEMAINE_DE_REPOS);
-    expect(h.c.wounds.current).toBe(1);
+    const voyageur = e.roster.find((x) => x.c.id !== id)!.c.id;
+    expect(partir(e, 'reikwald', [voyageur])).toBeNull();
+    e.modifierContenu((contenu) => {
+      contenu.expedition!.salles[0] = { type: 'tresor', ennemis: [], faite: false, ouverte: true };
+      contenu.expedition!.salles[1] = { type: 'tresor', ennemis: [], faite: false };
+    });
+    agirDansLaSalle(e, 'passer');
+    const p = relireLaPartie(e);
+    try {
+      expect(p.engages.map((h) => h.c.id)).toEqual([voyageur]);
+      expect(lieu(p, voyageur)).toBeUndefined();
+      expect(lieu(p, id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+      sansVivres(p);
+      const avant = p.etat.gameTime;
+      expect(avancer(p)).toBeNull();
+      expect(p.etat.gameTime - avant).toBe(MINUTES_PER_DAY);
+      expect(p.heros(voyageur)!.c.hunger?.days).toBe(1);
+      expect(p.heros(id)!.c.hunger?.days ?? 0).toBe(0);
+      expect(p.heros(id)!.c.wounds.current).toBeGreaterThan(1);
+      rentrer(p, false);
+      expect(lieu(p, voyageur)?.scene.id).toBe(ID_DE_L_AUBERGE);
+    } finally { p.session.partie.fermer(); e.session.partie.fermer(); }
   });
 
-  it('refuse le héros sans blessure ni fatigue, celui déjà à l’hospice, et la bourse trop maigre', () => {
-    const { e, id } = avecUnBlesse(3);
-    expect(prendreUneChambre(e, e.roster[0].c.id)).toBe('Ni blessé ni fatigué : rien à reposer.');
-    poserLaBourse(e, 0);
-    expect(prendreUneChambre(e, id)).toBe(`Il faut ${formatMoney(prixDeLaChambre(e))}.`);
-    poserLaBourse(e, 1000);
-    const h = e.roster.find((x) => x.c.id === id)!;
-    h.c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
+  it('l’épreuve qui finit à l’aube rend le patient à l’auberge à la fin de son séjour', () => {
+    const { e, id } = avecUnBlesse(7);
+    try {
+      e.batiments.temple = 2;
+      opereALaVeilleDeSaSortie(e, id);
+      const heure = e.etat.gameTime;
+      const aube = aubeApresNuits(heure, 1);
+      jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aube - heure - 1)]);
+      expect(e.etat.gameTime).toBe(aube - 1);
+      expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
+
+      const testeur = e.roster.find((x) => x.c.id !== id)!.c.id;
+      expect(partir(e, 'reikwald', [testeur])).toBeNull();
+      e.modifierContenu((contenu) => {
+        contenu.expedition!.salles[0] = { type: 'tresor', ennemis: [], faite: false, ouverte: true };
+      });
+      expect(agirDansLaSalle(e, 'fouiller', testeur)).toHaveProperty('epreuve');
+      expect(e.etat.gameTime).toBe(aube);
+      expect(lieu(e, id)).toMatchObject({ scene: { id: ID_DE_L_AUBERGE, rest: { quality: 'pietre' } }, depuis: aube });
+      expect(e.heros(id)!.sejour).toBeUndefined();
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('reprise à l’hospice : le patient rejoint l’auberge du palier exactement après sa dernière aube payée', () => {
+    const { e, id } = avecUnBlesse(7);
     e.batiments.temple = 2;
-    expect(confierALHospice(e, id, 'operer')).toBeNull();
-    expect(prendreUneChambre(e, id)).toBe(`Hospice encore ${SEMAINE_DE_REPOS} jours.`);
-  });
-
-  it('refuse le héros en expédition', () => {
-    const { e, id } = avecUnBlesse(4);
-    expect(partir(e, 'reikwald', [id])).toBeNull();
-    expect(prendreUneChambre(e, id)).toMatch(/en expédition/);
+    opereALaVeilleDeSaSortie(e, id);
+    const p = relireLaPartie(e);
+    try {
+      expect(lieu(p, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
+      expect(ameliorer(p, 'relais')).toBeNull();
+      sansVivres(p);
+      for (const h of p.roster) { h.c.wounds.current = 1; h.c.conditions = []; }
+      const avant = p.etat.gameTime;
+      expect(attendreUneSemaine(p)).toBeNull();
+      expect(p.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
+      expect(lieu(p, id)).toMatchObject({ scene: { id: ID_DE_L_AUBERGE, rest: { quality: 'normale' } }, depuis: aubeApresNuits(avant, 1) });
+      expect(p.heros(id)!.sejour).toBeUndefined();
+      expect(p.heros(id)!.c.hunger?.days ?? 0).toBe(0);
+      expect(p.heros(id)!.c.wounds.current).toBeGreaterThan(1);
+    } finally { p.session.partie.fermer(); e.session.partie.fermer(); }
   });
 });
 
@@ -127,10 +244,18 @@ describe('l’engagement au relais', () => {
     for (const h of e.roster) h.c.wounds.current = 0;
     poserLaBourse(e, 0);
     expect(compagnieEpuisee(e)).toBe(true);
-    const tombes = new Set(e.roster.map((h) => h.c.id));
-    for (let k = 0; k < TAILLE_DU_GROUPE; k++) expect(recruter(e, 0)).toBeNull();
+    const anciens = new Map(e.roster.map((h) => [h.c.id, toBrass(bourseDe([h]))]));
     expect(couronnes(e.roster)).toBe(0);
-    const groupe = e.roster.filter((h) => !tombes.has(h.c.id)).map((h) => h.c.id);
+    let dotations = 0;
+    for (let k = 0; k < TAILLE_DU_GROUPE; k++) {
+      const candidat = e.candidats[0];
+      dotations += toBrass(bourseDe([candidat]));
+      expect(recruter(e, 0)).toBeNull();
+      expect(lieu(e, candidat.c.id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+    }
+    for (const [id, bourse] of anciens) expect(toBrass(bourseDe([e.heros(id)!]))).toBe(bourse);
+    expect(toBrass(bourseDe(e.roster))).toBe(dotations);
+    const groupe = e.roster.filter((h) => !anciens.has(h.c.id)).map((h) => h.c.id);
     expect(groupe).toHaveLength(TAILLE_DU_GROUPE);
     expect(partir(e, 'reikwald', groupe)).toBeNull();
   });
@@ -146,10 +271,10 @@ describe('le renvoi au relais', () => {
     const e = nouvellePartie(5);
     const [h, ...reste] = e.roster;
     poserLaBourse(e, 30, [h]);
-    const avant = reste.map((x) => couronnes([x]));
+    const avant = reste.map((x) => toBrass(bourseDe([x])));
     expect(congedier(e, h.c.id)).toBeNull();
-    expect(e.roster).not.toContain(h);
-    expect(e.roster.map((x) => couronnes([x]))).toEqual(avant.map((co) => co + 10));
+    expect(e.roster.map((m) => m.c.id)).not.toContain(h.c.id);
+    expect(e.roster.map((x) => toBrass(bourseDe([x])))).toEqual(avant.map((sous) => sous + 10 * PA_PER_CO));
   });
 
   it('refuse le dernier héros et celui en expédition', () => {
@@ -165,71 +290,90 @@ describe('le renvoi au relais', () => {
 
 describe('le soin de l’hospice', () => {
   /** Une partie riche, l'hospice au palier `palier`, le quatrième héros à `pb` Blessures. */
-  function aLHospice(palier: number, pb: number): { e: Etat; id: string } {
+  function aLHospice(palier: number, pb: number): { e: PartieDuRoguelite; id: string } {
     const { e, id } = avecUnBlesse(4);
-    e.trophees = 10;
+    poserLesTrophees(e, 10);
     for (let p = 0; p < palier; p++) expect(ameliorer(e, 'temple')).toBeNull();
     poserLaBourse(e, 1000);
     e.roster[3].c.wounds.current = pb;
     return { e, id };
   }
 
-  it('se paie au tarif du palier par Blessure que le soin rend', () => {
+  it('la sœur soigne les Blessures du héros resté au hameau, et la compagnie paie l’acte au tarif du palier', () => {
     for (const palier of [1, 2]) {
       const { e, id } = aLHospice(palier, 3);
-      const h = e.roster[3];
-      const prix = PRIX_DU_SOIN_PAR_BLESSURE[palier]! * (h.c.wounds.max - 3);
-      expect(toBrass(prixDuSoin(e, h)!)).toBe(prix * PA_PER_CO);
-      expect(soignerAuTemple(e, id)).toBeNull();
-      expect(h.c.wounds.current).toBe(h.c.wounds.max);
-      expect(1000 - couronnes(e.roster)).toBe(prix);
+      try {
+        expect(e.etat.party).toEqual([]);
+        expect(confierALHospice(e, id, 'blessures')).toBeNull();
+        expect(1000 - couronnes(e.roster)).toBe(TARIFS_DE_L_HOSPICE.blessures[palier]);
+        expect(e.journal[0]).toContain('Sœur de Shallya');
+      } finally { e.session.partie.fermer(); }
     }
   });
 
   it('est gratuit au dernier palier', () => {
     const { e, id } = aLHospice(3, 0);
-    expect(toBrass(prixDuSoin(e, e.roster[3])!)).toBe(0);
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(couronnes(e.roster)).toBe(1000);
+    try {
+      expect(confierALHospice(e, id, 'blessures')).toBeNull();
+      expect(couronnes(e.roster)).toBe(1000);
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('au dernier palier, le soin rend un point de Destin au héros qui n’en a plus ; qui en a garde les siens', () => {
-    const { e, id } = aLHospice(3, 0);
-    const h = e.roster[3];
-    h.c.fate = 0;
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(h.c.fate).toBe(1);
-    const autre = aLHospice(3, 0);
-    const avant = autre.e.roster[3].c.fate;
-    expect(avant).toBeGreaterThan(0);
-    expect(soignerAuTemple(autre.e, autre.id)).toBeNull();
-    expect(autre.e.roster[3].c.fate).toBe(avant);
-  });
-
-  it('le héros à 0 Blessure paie l’hospice du premier palier plus cher qu’une semaine en chambre piètre', () => {
-    const { e } = aLHospice(1, 0);
-    expect(qualiteDeLaChambre(e)).toBe('pietre');
-    expect(toBrass(prixDuSoin(e, e.roster[3])!)).toBeGreaterThan(toBrass(prixDeLaChambre(e)));
-  });
-
-  it('un soin que les bourses de la compagnie ne couvrent pas est refusé, sans rien débiter ni soigner', () => {
+  it('un acte que les bourses de la compagnie ne couvrent pas est refusé par le noyau, sans rien débiter ni soigner', () => {
     const { e, id } = aLHospice(1, 3);
-    const h = e.roster[3];
-    poserLaBourse(e, toBrass(prixDuSoin(e, h)!) / PA_PER_CO - 1);
-    const bourses = e.roster.map((x) => couronnes([x]));
-    expect(soignerAuTemple(e, id)).toBe(`Il faut ${formatMoney(prixDuSoin(e, h)!)}.`);
-    expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
-    expect(h.c.wounds.current).toBe(3);
+    try {
+      poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1] - 1);
+      const bourses = e.roster.map((x) => couronnes([x]));
+      expect(refusDeLHospice(e, e.heros(id)!, 'blessures')).toBe(t('medic.tooExpensive'));
+      expect(confierALHospice(e, id, 'blessures')).toBe(t('medic.tooExpensive'));
+      expect(e.roster.map((x) => couronnes([x]))).toEqual(bourses);
+      expect(e.heros(id)!.c.wounds.current).toBe(3);
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('un soin couvert se paie par la cotisation de toute la compagnie quand la bourse du blessé n’y suffit pas', () => {
+  it('un acte couvert se paie par la cotisation de toute la compagnie quand la bourse du blessé n’y suffit pas', () => {
     const { e, id } = aLHospice(1, 3);
-    const h = e.roster[3];
-    poserLaBourse(e, 0);
-    const prix = toBrass(prixDuSoin(e, h)!) / PA_PER_CO;
-    poserLaBourse(e, prix, e.roster.filter((x) => x !== h));
-    expect(soignerAuTemple(e, id)).toBeNull();
-    expect(couronnes(e.roster)).toBe(0);
-    expect(h.c.wounds.current).toBe(h.c.wounds.max);
+    try {
+      poserLaBourse(e, 0);
+      poserLaBourse(e, TARIFS_DE_L_HOSPICE.blessures[1], e.roster.filter((x) => x.c.id !== id));
+      expect(confierALHospice(e, id, 'blessures')).toBeNull();
+      expect(couronnes(e.roster)).toBe(0);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('un acte que l’état du héros ne demande pas est refusé avant tout débit', () => {
+    const { e, id } = aLHospice(1, 3);
+    try {
+      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeTruthy();
+      expect(confierALHospice(e, id, 'hemorragie')).toBe(refusDeLHospice(e, e.heros(id)!, 'hemorragie'));
+      expect(couronnes(e.roster)).toBe(1000);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('opéré, le héros séjourne une semaine à l’hospice, où les sœurs arrêtent l’Hémorragie que l’opération lui laisse', () => {
+    const { e, id } = aLHospice(2, 3);
+    try {
+      e.heros(id)!.c.traumas = [{ uid: 'plaie', id: 'plaie', label: 'Plaie', location: 'corps', needsSurgery: true } as never];
+      expect(confierALHospice(e, id, 'chirurgie')).toBeNull();
+      expect(1000 - couronnes(e.roster)).toBe(TARIFS_DE_L_HOSPICE.chirurgie[2]);
+      expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_HOSPICE);
+      expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
+      expect(e.heros(id)!.c.conditions.some((x) => x.id === 'hemorragique')).toBe(true);
+      expect(refusDeLHospice(e, e.heros(id)!, 'hemorragie')).toBeNull();
+      expect(confierALHospice(e, id, 'hemorragie')).toBeNull();
+      expect(e.heros(id)!.sejour?.reste).toBe(SEMAINE_DE_REPOS);
+    } finally { e.session.partie.fermer(); }
+  });
+
+  it('les Larmes de Shallya : la sœur prie sur le héros, la compagnie paie la prière, le héros revient à l’auberge', () => {
+    const { e, id } = aLHospice(2, 3);
+    try {
+      e.heros(id)!.c.traumas = [{ uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 }];
+      expect(prierLesLarmes(e, id)).toBeNull();
+      expect(1000 - couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]);
+      expect(e.journal[0]).toContain('Larmes de Shallya');
+      expect(e.etat.party).toEqual([]);
+      expect(lieu(e, id)?.scene.id).toBe(ID_DE_L_AUBERGE);
+    } finally { e.session.partie.fermer(); }
   });
 });

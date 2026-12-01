@@ -965,6 +965,20 @@
     "hint": "Un personnage elfe perd 1 Activité (interlude ≥ 3 semaines) pour son devoir envers les siens. Désactiver lève cette restriction."
   },
   {
+    "id": "interlude-avancement-par-endeavour",
+    "type": "reglesOptionnelles",
+    "label": "Avancement et changement de carrière à l’intermède",
+    "ref": "CRB 048 l.43-45, l.70-72",
+    "source": {
+      "book": "core-rulebook-5e",
+      "page": 196
+    },
+    "group": "Activités",
+    "kind": "flag",
+    "default": true,
+    "hint": "Un héros 5e monte de niveau et change de carrière à l’intermède, en y consacrant une Activité, jamais ailleurs. Désactiver rend ces achats libres à tout moment, sans Activité."
+  },
+  {
     "id": "interlude-assister-coute-un-creneau",
     "type": "reglesOptionnelles",
     "label": "Assister une Entreprise coûte un créneau (maison)",
@@ -1114,7 +1128,7 @@
     "ref": "LDB 49 l.5",
     "source": {
       "book": "livre-de-base",
-      "page": 254
+      "page": 255
     },
     "group": "Magie",
     "kind": "flag",

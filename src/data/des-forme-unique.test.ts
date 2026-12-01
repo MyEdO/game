@@ -15,7 +15,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { EXPRESSION_DE_DE, diceSpecSchema } from './schemas/grammaire/valeurs';
+import { EXPRESSION_DE_DE, diceSpecSchema, fragmentBlocsSchema, fragmentCelluleSchema } from './schemas/grammaire/valeurs';
 
 const ROOT = process.cwd();
 const RACINES = ['src/data', 'src/scenes'];
@@ -67,12 +67,15 @@ describe('dé — forme UNIQUE dans la donnée authorée (#1463)', () => {
 
   // Le dé EN CHAÎNE (« 2d10 », « 20+1d10 », « +2d10 ») est une seconde grammaire de dé, invisible à
   // `rollDice`/`formatDice` et au volet ci-dessus (qui exige `n` ET `sides`) : une valeur tirée est un
-  // `Tirage` (`tirageSchema`), un modificateur signé un `EffetSigne` (`effetSigneSchema`). Seule la clé
-  // `die` d'une table — le dé de son tirage, concept propre — garde sa chaîne. #1652
-  it('aucune valeur ne porte un dé en CHAÎNE hors la clé `die`', () => {
+  // `Tirage` (`tirageSchema`), un modificateur signé un `EffetSigne` (`effetSigneSchema`). #1652
+  it('un dé en CHAÎNE désigne le tirage d’une table ou un fragment RAW', () => {
     const porteurs: string[] = [];
     for (const { chemin, doc } of FICHIERS) marcherObjets(doc, (o) => {
-      for (const [k, v] of Object.entries(o)) if (k !== 'die' && typeof v === 'string' && EXPRESSION_DE_DE.test(v)) porteurs.push(`${chemin} ${k}: "${v}"`);
+      for (const [k, v] of Object.entries(o)) {
+        if (k === 'die' || typeof v !== 'string' || !EXPRESSION_DE_DE.test(v)) continue;
+        if (k === 'sum' && (fragmentBlocsSchema.safeParse(o).success || fragmentCelluleSchema.safeParse(o).success)) continue;
+        porteurs.push(`${chemin} ${k}: "${v}"`);
+      }
     });
 
     expect(porteurs, 'dé(s) en CHAÎNE — un tirage s’écrit `{ dice: { n, sides, plus? } }`').toEqual([]);

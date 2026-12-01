@@ -336,8 +336,8 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
     const band: CascadeStep = {
       id: 'bande-faim', kind: 'faim', label: fixtureText('Faim'), aggregate: 'none',
       participants: [
-        { teste: TESTE_DE_TEST, id: 'manuel', interactive: true, label: 'Résistance', base: 40, target: 40, result: null },
-        { teste: TESTE_DE_TEST, id: 'temoin', interactive: true, label: 'Résistance', base: 35, target: 35, result: null },
+        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'manuel', interactive: true, label: 'Résistance', base: 40, target: 40, result: null },
+        { difficulty: 'intermediaire', teste: TESTE_DE_TEST, id: 'temoin', interactive: true, label: 'Résistance', base: 35, target: 35, result: null },
       ],
     };
     const { kept, others } = splitBandRows(band, (id) => id === 'manuel');

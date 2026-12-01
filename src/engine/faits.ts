@@ -10,7 +10,7 @@ import type { Money, Status } from './money';
 import { nomDe } from './nom';
 import { campOf, type Camp } from './relations';
 import type { CodexTarget } from './ruleRefs';
-import type { Combatant, ConditionId, HitLocation } from './types';
+import type { CharKey, Combatant, ConditionId, HitLocation } from './types';
 
 /** La durée d'un État posé : Rounds, horloge (minutes), annonce d'une pose récurrente (pions par Round),
  *  ou la rencontre. */
@@ -89,6 +89,8 @@ export interface FaitDeStanding extends FaitSurUneCible {
   valeur: 1 | -1;
   /** Le Statut perçu après le fait (`actorStatus`). */
   statut: Status;
+  /** LDB 08 l.110-118 */
+  raison?: 'revenus';
 }
 
 /** Une semaine de train de vie manquée. LDB 08 l.97 */
@@ -96,6 +98,28 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   genre: 'trainDeVie';
   /** Le manque de la semaine, en sous de cuivre, négatif : ce qu'il a manqué à la dépense pour tenir son rang. */
   valeur: number;
+}
+
+/** Points d'Expérience reçus ou perdus. */
+export interface FaitDePx extends FaitSurUneCible {
+  genre: 'px';
+  /** Variation signée. */
+  valeur: number;
+}
+
+/** La nature d'un effet nommé que pose ou retire une op (`FaitDEffet`) : ce qu'il change au porteur. */
+export type NatureDEffetNomme = 'bonusDeDr' | 'chanceInterdite' | 'maladresseIgnoree' | 'effetDurable' | 'modificateurDAttaqueSubie' | 'aura';
+
+/** Un effet nommé posé sur la cible (`valeur` 1) ou consommé, levé (`valeur` −1) : un `ActiveEffect` dont la source
+ *  (`OpsCtx.label`) dit l'origine. */
+export interface FaitDEffet extends FaitSurUneCible {
+  genre: 'effet';
+  effet: NatureDEffetNomme;
+  valeur: 1 | -1;
+  /** La Caractéristique que l'effet vise. */
+  caracteristique?: CharKey;
+  /** Le modificateur signé que l'effet porte. */
+  modificateur?: number;
 }
 
 /** La Localisation qu'une Blessure critique frappe. */
@@ -149,8 +173,13 @@ export interface FaitDAcquisition extends FaitSurUneCible {
   valeur: number;
 }
 
+/** CRB 048 l.165, l.169 */
+export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; ouvrage: string }
+  & ({ valeur: 1; bonus: number } | { valeur: -1 });
+
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
-export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding | FaitDeTrainDeVie | FaitDAcquisition;
+export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
+  | FaitDeTrainDeVie | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 

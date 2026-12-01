@@ -1,8 +1,9 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { charger, sauver } from '../sauvegarde';
+import { installerLeStockageDuBanc } from '../../recette/noyau.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import {
   avancer,
-  charger,
   consigneDe,
   consigner,
   CONSIGNES,
@@ -14,28 +15,21 @@ import {
   rangDe,
   RANG_DU_ROLE,
   roleDe,
-  sauver,
 } from './index';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 afterEach(() => { vi.unstubAllGlobals(); });
 
-/** Une sauvegarde en mémoire à la place du stockage du navigateur. */
-function memoire() {
-  const m = new Map<string, string>();
-  vi.stubGlobal('localStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); }, removeItem: (k: string) => { m.delete(k); } });
-}
-
 describe('le rang et la consigne de combat d’un héros (#4959)', () => {
   it('un héros que le joueur n’a pas placé entre au rang du rôle de sa carrière ; ceux qui vont devant entrent en tête', () => {
     const e = nouvellePartie(11);
-    for (const h of e.roster) expect(rangDe(h), h.carriere).toBe(RANG_DU_ROLE[roleDe(h.carriere)!]);
+    for (const h of e.roster) expect(rangDe(h), h.c.career).toBe(RANG_DU_ROLE[roleDe(h.c.career)!]);
     const ordre = ordreDEntree(e.roster).map(rangDe);
     expect(ordre).toEqual([...ordre].sort((a, b) => (a === b ? 0 : a === 'devant' ? -1 : 1)));
   });
 
   it('le rang et la consigne choisis survivent à la sauvegarde et entrent au combat suivant : la file du noyau suit le rang, le combattant porte la doctrine', () => {
-    memoire();
+    installerLeStockageDuBanc();
     const e = nouvellePartie(11);
     const [front, ...autres] = ordreDEntree(e.roster);
     const arriere = autres.find((h) => rangDe(h) === 'derriere')!;

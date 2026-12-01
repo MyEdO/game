@@ -98,7 +98,7 @@ describe('Effet corruptionExposure → modale → jetValider@corruption', () => 
     const { onCorruptionExposure } = crochetsDeCorruption(banc.getState, banc.setState);
 
     const lignes = onCorruptionExposure(npc, 'mineure', 'spirituelle');
-    expect(texteDe(lignes[0])).toMatch(/\d+\/70,/);
+    expect(lignes[0]).toMatchObject({ sorte: 'jet', camp: { cible: 70 } });
     expect(banc.getState().pendingCorruption).toBeNull();
   });
 

@@ -98,11 +98,119 @@ describe('#3059 — prix d’achat : une seule fonction pour l’écran et le d�
       const { devis, debit } = acheter(partie, id);
       expect(devis.refus).toBeNull();
       expect(debit).toBe(Math.round(catalogue * 1.5));
+      expect(debit).toBe(toBrass(devis.total));
     } finally {
       partie.fermer();
     }
   });
 });
+
+describe('#5277 — conditions de cotation du marché', () => {
+  const articleId = 'nourriture-courses-journee';
+
+  it('cote une seule unité au rabais du bénéficiaire, distinct du payeur, avant arrondi', () => {
+    const { partie } = ouvrir(false);
+    try {
+      const s = partie.etat();
+      const m = {
+        ...s.merchant!,
+        cart: [{ id: articleId, qty: 2 }, { id: 'lanterne', qty: 1 }, { id: articleId, qty: 1 }],
+      };
+      const payeur = s.party[0];
+      const beneficiaire = tousLesHerosDeScenario(idsDeTest)[1];
+      const rabaisDIntermede = { beneficiaireId: beneficiaire.id, articleId };
+      const devis = devisDuPanier(m, {
+        ...contexteDAchat(s, m),
+        party: [payeur, beneficiaire],
+        payeur,
+        facteurRegional: (id) => id === articleId ? 1.5 : 1,
+        rabaisDIntermede,
+      });
+      expect(beneficiaire.id).not.toBe(payeur.id);
+      expect(devis.lignes).toEqual([
+        { id: articleId, qty: 2, unitaire: fromBrass(23), uniteEnRabais: fromBrass(11), sousTotal: fromBrass(34) },
+        { id: 'lanterne', qty: 1, unitaire: fromBrass(216), sousTotal: fromBrass(216) },
+        { id: articleId, qty: 1, unitaire: fromBrass(23), sousTotal: fromBrass(23) },
+      ]);
+      expect(devis.total).toEqual(fromBrass(273));
+      expect(devis.refus).toBeNull();
+      expect(devis.rabaisApplique).toEqual(rabaisDIntermede);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('ne rend aucun rabais consommable pour un devis refusé', () => {
+    const { partie } = ouvrir(false);
+    try {
+      const s = partie.etat();
+      const m = { ...s.merchant!, cart: [{ id: articleId, qty: 1 }] };
+      const devis = devisDuPanier(m, {
+        ...contexteDAchat(s, m),
+        bourse: fromBrass(0),
+        rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
+      });
+      expect(devis.lignes[0]?.uniteEnRabais).toEqual(fromBrass(8));
+      expect(devis.refus).toBe(t('mf.bourseInsuffisantePourLePanier'));
+      expect(devis.rabaisApplique).toBeUndefined();
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('ne réduit pas une ligne sans prix', () => {
+    const { partie } = ouvrir(false);
+    try {
+      const s = partie.etat();
+      const id = 'gros-morceau-de-viande';
+      const m = { ...s.merchant!, cart: [{ id, qty: 1 }] };
+      const contexte = contexteDAchat(s, m);
+      const avecRabais = devisDuPanier(m, {
+        ...contexte, rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId: id },
+      });
+      expect(avecRabais).toEqual(devisDuPanier(m, contexte));
+      expect(avecRabais.lignes[0]?.unitaire).toBeNull();
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it.each(['chien', 'diligence'])('applique le rabais à une unité de possession (%s)', (id) => {
+    const { partie } = ouvrir(false);
+    try {
+      const s = partie.etat();
+      const entree = catalogEntryOf(id)!;
+      expect(entree.unit).toBeDefined();
+      const m = { ...s.merchant!, cart: [{ id, qty: 2 }] };
+      const contexte = contexteDAchat(s, m);
+      const prix = toBrass(priceToMoney(entree.price));
+      const rabaisDIntermede = { beneficiaireId: s.party[0].id, articleId: id };
+      const devis = devisDuPanier(m, { ...contexte, bourse: { gold: 1000, silver: 0, brass: 0 }, rabaisDIntermede });
+      expect(toBrass(devis.total)).toBe(Math.round(prix * 1.5) + Math.round(prix * 0.75));
+      expect(devis.rabaisApplique).toEqual(rabaisDIntermede);
+    } finally {
+      partie.fermer();
+    }
+  });
+
+  it('ne rend aucun rabais consommable pour un achat déjà gratuit', () => {
+    const { partie } = ouvrir(true);
+    try {
+      const s = partie.etat();
+      const m = { ...s.merchant!, cart: [{ id: articleId, qty: 1 }] };
+      const devis = devisDuPanier(m, {
+        ...contexteDAchat(s, m),
+        rabaisDIntermede: { beneficiaireId: s.party[0].id, articleId },
+      });
+      expect(devis.total).toEqual(fromBrass(0));
+      expect(devis.refus).toBeNull();
+      expect(devis.rabaisApplique).toBeUndefined();
+    } finally {
+      partie.fermer();
+    }
+  });
+});
+
 
 describe('#3059 — réparation et Troc : le geste lit la fonction de l’écran', () => {
   it('réparation : le débit est `coutDeReparation` de l’objet endommagé', () => {

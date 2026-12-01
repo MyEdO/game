@@ -107,13 +107,14 @@ function etalDe(s: Jeu, m: MerchantState): FamilleEnVue[] {
 export function marchandEnVue(s: Jeu): MarchandEnVue | null {
   const m = fenetreDuJeu(s)?.cle === 'marchand' ? s.merchant : null;
   if (!m) return null;
-  const devis = devisDuPanier(m, contexteDAchat(s, m));
+  const contexte = contexteDAchat(s, m);
+  const devis = devisDuPanier(m, contexte);
   const resolveTrapping = objetDuNarratif(s.campaignNarratif);
   const vente = devisDeVente(m, s, resolveTrapping);
   const auLot = new Set((m.sellCart ?? []).map((c) => c.uid));
   return {
     marchand: m.entityId,
-    bourse: totalDesBourses(s.party),
+    bourse: totalDesBourses(contexte.party),
     etal: etalDe(s, m),
     panier: {
       lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
@@ -124,7 +125,7 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
       heros: herosHorsScene(s).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping), refus: sellRefusal(it, resolveTrapping), auLot: auLot.has(it.uid),
+          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s), refus: sellRefusal(it, resolveTrapping, s), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
         })),
       })),

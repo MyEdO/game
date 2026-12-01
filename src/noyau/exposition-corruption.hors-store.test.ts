@@ -5,7 +5,7 @@
  * par le dispatch réel des armes du catalogue (`emitCombatEvent`, le MÊME appel que `combatFlow`), par la
  * porte d'une feuille (`applyLeafOps`) et par la reprise d'un contexte porté (`ctxRepris`).
  * Armes : ZI 13 l.205 (pistolet à malepierre) ; ZI 13 l.197 (canon ratling) ; ZI 13 l.201 (lance-maleflamme) ;
- * MDG 16 l.515 (Atout Malepierre).
+ * LRCC 21 l.19 (Atout Malepierre).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
@@ -15,12 +15,12 @@ import { createHero } from '../engine/character';
 import { battleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import { itemFromTrappingById, weaponFromItem } from '../engine/items';
-import { DIFFICULTY_LABELS, type Combatant, type Weapon } from '../engine/types';
+import type { Combatant, Weapon } from '../engine/types';
 import { hasCondition } from '../engine/conditions';
 import { applyLeafOps, ctxRepris, porterOpsCtx } from './combatEffects';
 import { applyOps } from '../engine/ops';
 import { corruptionGain } from '../engine/corruption';
-import { texteDe } from '../engine/journal.testkit';
+import { jetDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); banc.getState().ensemencerLeTirage(7); });
@@ -69,9 +69,12 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     expect(get().pendingCorruption).toBeNull();
   });
 
-  it('le Critique d’une arme à l’Atout Malepierre prend le même chemin (MDG 16 l.515)', () => {
+  it('Atout Malepierre : tout coup qui cause des blessures expose ; sans Blessure, rien (LRCC 21 l.19)', () => {
+    const etoile = arme('etoile-de-malepierre');
     const { H, E } = setup();
-    frapper('onCrit', E, H, arme('encensoir-de-la-peste'));
+    frapper('onHit', E, H, etoile, 0);
+    expect(get().pendingCorruption).toBeNull();
+    frapper('onHit', E, H, etoile);
     expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
   });
 
@@ -88,9 +91,9 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
     banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('pistolet-a-malepierre'));
     expect(get().pendingCorruption).toBeNull();
-    const trace = get().journal.map((e) => texteDe(e)).find((l) => l.includes(E.label) && /Résistance/.test(l));
-    expect(trace, get().journal.map((e) => texteDe(e)).join('\n')).toBeTruthy();
-    const echec = /échec/i.test(trace!);
+    const trace = get().journal.find((e) => jetDe({ skill: 'resistance' }, { nom: E.label }).asymmetricMatch(e));
+    expect(trace, JSON.stringify(get().journal)).toBeTruthy();
+    const echec = trace!.sorte === 'jet' && !trace!.reussi;
     expect(combattant(E.id).corruption ?? 0).toBe(echec ? 1 : 0);
   });
 
@@ -142,8 +145,9 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
     banc.setState({ journal: [] });
     frapper('onHit', H, combattant(E.id), arme('canon-ratling'));
     expect(get().pendingCorruption).toBeNull();
-    const trace = get().journal.map((e) => texteDe(e)).find((l) => l.includes(E.label) && /Résistance/.test(l));
-    expect(trace, get().journal.map((e) => texteDe(e)).join('\n')).toContain(DIFFICULTY_LABELS.accessible);
+    expect(get().journal, JSON.stringify(get().journal)).toContainEqual(expect.objectContaining({
+      sorte: 'jet', camp: expect.objectContaining({ nom: E.label, sujet: { teste: { skill: expect.objectContaining({ id: 'resistance' }) }, difficulte: 'accessible' } }),
+    }));
   });
 
   it('héros touché et blessé par un lance-maleflamme : En flammes, puis Test de Corruption Modérée à la Difficulté du Test', () => {

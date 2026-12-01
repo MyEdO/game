@@ -68,6 +68,8 @@ export const OPERATIONS_FS = {
   mkdtemp: { chemins: [0], detecteeParGateHistorique: false },
   mkdtempDisposableSync: { chemins: [0], detecteeParGateHistorique: false },
   mkdtempDisposable: { chemins: [0], detecteeParGateHistorique: false },
+  mkstempSync: { chemins: [0], detecteeParGateHistorique: false },
+  mkstemp: { chemins: [0], detecteeParGateHistorique: false },
   lchmodSync: { chemins: [0], entree: true, detecteeParGateHistorique: false },
   lchmod: { chemins: [0], entree: true, detecteeParGateHistorique: false },
 }

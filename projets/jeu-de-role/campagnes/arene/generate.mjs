@@ -77,6 +77,7 @@ const worldMap = {
       km: 24,
       modes: ['pied', 'diligence'],
       inns: true, // relais de diligence : la halte de nuit propose l'auberge (modale de Repos)
+      ancreRegionaleDesHaltes: { id: 'arene-hub' },
       perils: [
         {
           label: 'Charrette de réfugiés',
@@ -127,6 +128,28 @@ return projectDoc({
   identite: { id: 'arene', label: 'L’Arène', icon: 'scenario/arene', versionContenu: 1, maison: "bac à sable de combat authoré pour le jeu — aucun livre ne publie cette arène ; les créatures, armes et règles qu'elle compose portent chacune sa propre source" },
   scenes,
   worldMap,
+  // LDB 22 l.64, CRB 046 l.5, l.89
+  regions: {
+    'terres-de-l-arene': [worldMap.label, [
+      'arene-hub',
+      'arene-exp-foret',
+      'arene-exp-marais',
+      'arene-exp-village',
+      'arene-zone1',
+      'arene-zone2',
+      'arene-zone3',
+      'arene-zone4',
+      'arene-zone5',
+      'arene-zone6',
+      'arene-zone7',
+      'arene-zone8',
+      'arene-zone9',
+      'arene-zone10',
+      'arene-zone11',
+      'arene-zone12',
+      'arene-zone13',
+    ]],
+  },
   // Documents remis au joueur (#679), dans l'ordre des scènes qui les remettent.
   narratif: { ...emptyNarratif(), documents: [DOC_TITRE_DE_CHAMPION, DOC_STELE_DES_RUINES, DOC_JOURNAL_DU_PREVOT] },
 });

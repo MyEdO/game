@@ -559,12 +559,6 @@
         },
         {
           "files": [
-            "interludeEvents.json"
-          ],
-          "desc": "Événements d'interlude (fourchettes d100)"
-        },
-        {
-          "files": [
             "rencontres-edoc.json"
           ],
           "desc": "Rencontres EDOC (tables)"

@@ -61,7 +61,7 @@ describe('Test Étendu séquentiel (porte DR cumulé)', () => {
       activeEffects: [{ label: 'Écorce', characteristic: 'agilite', bonus: -10, duration: { scale: 'rounds', left: 5 },
         spell: { spellId: 'ecorce', ni: 2, casterId: h.id, label: 'Écorce' } }] });
     banc.setState({ battle: { round: 1, combatants: [h, cible], log: [] } as any });
-    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper Écorce', skillLabel: 'Langue (Magick)',
+    banc.getState().ouvrirLeTestEtendu({ actorId: h.id, label: 'Dissiper Écorce', skillLabel: 'Langue (Magick)', skill: { id: 'langue', spec: 'magick' },
       target: 60, drCible: 2, dispel: { spellId: 'ecorce', casterId: h.id, label: 'Écorce' } });
     const p = banc.getState().pendingExtendedTest!;
     // un Round réussi à DR +2 → atteint le NI 2 → dissipation.

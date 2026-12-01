@@ -42,6 +42,8 @@ import { inanimateCombatant } from '../engine/inanimate';
 import { applyOps } from '../engine/ops';
 import { bonus, effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { massBattleHazardsDie, testSkillLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { jeterLeDe } from '../engine/tests';
 import { rollLine, type RollLineParts } from './ligneDeJet';
 import {
@@ -207,21 +209,21 @@ export interface MassBattleState {
 // ── Catalogues data-driven des Activités/Scènes de bataille (`activities.json`) ────────────────────
 
 /** Toutes les Activités de PRÉPARATION (contexte 'bataille'). */
-const PREP_ACTIVITIES = (): ActivityDef[] => activitiesFor('bataille');
+const PREP_ACTIVITIES = (cat: Catalogue): ActivityDef[] => activitiesFor('bataille', cat);
 /** Toutes les Scènes de Round (contexte 'bataille-round'). */
-const ROUND_SCENES = (): ActivityDef[] => activitiesFor('bataille-round');
+const ROUND_SCENES = (cat: Catalogue): ActivityDef[] => activitiesFor('bataille-round', cat);
 /** Scène de Round par id (repli undefined). */
-export function battleSceneById(id: string): ActivityDef | undefined {
-  const d = activityById(id);
+export function battleSceneById(id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
+  const d = activityById(id, cat);
   return d?.contexts.includes('bataille-round') ? d : undefined;
 }
 /** Les cibles d'une ancre de bataille (`Scene.stations[].sceneId`), chacune son id et son libellé : les Scènes de
  *  Round du catalogue, le seul espace d'ids que `battleScenesToStations` résout (`battleSceneById`), jamais les Scènes
  *  du projet. */
-export const ciblesDAncreDeBataille = (): { id: string; label: string }[] => ROUND_SCENES().map((def) => ({ id: def.id, label: def.label }));
+export const ciblesDAncreDeBataille = (cat: Catalogue = catalogueDuProcessus()): { id: string; label: string }[] => ROUND_SCENES(cat).map((def) => ({ id: def.id, label: def.label }));
 /** Activité de préparation par id (repli undefined). */
-export function battleActivityById(id: string): ActivityDef | undefined {
-  const d = activityById(id);
+export function battleActivityById(id: string, cat: Catalogue = catalogueDuProcessus()): ActivityDef | undefined {
+  const d = activityById(id, cat);
   return d?.contexts.includes('bataille') ? d : undefined;
 }
 
@@ -248,20 +250,20 @@ function drawSubset(pool: string[], size: number, rng: RNG): string[] {
 
 /** Compose la SITUATION du Round courant (l.114-116) : base (situation authorée OU tirage du
  *  catalogue) + Scènes IMPOSÉES (enchaînements) + MENACES actives. */
-function composeSituation(mb: MassBattleState, rng: RNG): { situation: string[]; activeThreats: string[]; imposed: string[] } {
+function composeSituation(mb: MassBattleState, rng: RNG, cat: Catalogue): { situation: string[]; activeThreats: string[]; imposed: string[] } {
   const idx = mb.round - 1;
   const authored = mb.situations && mb.situations.length
     ? (mb.situations[idx] ?? mb.situations[mb.situations.length - 1])
     : null;
   const base = authored ?? drawSubset(mb.pool, mb.situationSize, rng);
-  const ids = uniq([...base, ...mb.imposed, ...mb.activeThreats]).filter((id) => !!battleSceneById(id));
-  const threats = uniq([...mb.activeThreats, ...ids.filter((id) => battleSceneById(id)?.sceneKind === 'threat')]);
+  const ids = uniq([...base, ...mb.imposed, ...mb.activeThreats]).filter((id) => !!battleSceneById(id, cat));
+  const threats = uniq([...mb.activeThreats, ...ids.filter((id) => battleSceneById(id, cat)?.sceneKind === 'threat')]);
   return { situation: ids, activeThreats: threats, imposed: [] };
 }
 
-/** Pénalité active infligée aux Tests des Scènes ce Round (Intrus l.219 : −20 tant que la menace vit). */
-export function massBattleThreatPenalty(mb: MassBattleState): number {
-  return mb.activeThreats.reduce((sum, id) => sum + (battleSceneById(id)?.threat?.penalty ?? 0), 0);
+/** ADE II 08 l.219-221 */
+export function massBattleThreatPenalty(mb: MassBattleState, cat: Catalogue = catalogueDuProcessus()): number {
+  return mb.activeThreats.reduce((sum, id) => sum + (battleSceneById(id, cat)?.threat?.penalty ?? 0), 0);
 }
 
 /** Flags de préparation acquis (satisfaction des `requires`, octroi des `grantsFlag`). */
@@ -289,11 +291,10 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
   if (refus) return void get().ecrireAuJournal(ligneDeTexte(refus));
   const allyMight = clampMight(spec.puissanceAlliee);
   const enemyMight = clampMight(spec.puissanceEnnemie);
-  // Le Rassemblement (sceneKind 'rally', l.122) n'est PAS une Scène cinématique de la pioche : il s'ouvre
-  // entre les Rounds (`openMassBattleRally`). La pioche par défaut = les Scènes cinématiques (test/combat/
-  // threat/hold, l.137-225).
-  const defaultPool = ROUND_SCENES().filter((d) => d.sceneKind !== 'rally').map((d) => d.id);
-  const pool = (spec.scenes && spec.scenes.length ? spec.scenes : defaultPool).filter((id) => !!battleSceneById(id));
+  const cat = get().catalogue;
+  // ADE II 08 l.116-118, l.122-124
+  const defaultPool = ROUND_SCENES(cat).filter((d) => d.sceneKind !== 'rally').map((d) => d.id);
+  const pool = (spec.scenes && spec.scenes.length ? spec.scenes : defaultPool).filter((id) => !!battleSceneById(id, cat));
   const mb: MassBattleState = {
     allie: makeArmy(nomDArmee(spec, 'allie'), allyMight),
     ennemi: makeArmy(nomDArmee(spec, 'ennemi'), enemyMight),
@@ -335,15 +336,16 @@ export function amorcerLaBataille(get: Get, set: Set, spec: MassBattleSpec): voi
 export function engagerLaBataille(get: Get, set: Set): void {
   const mb = get().massBattle;
   if (!mb || mb.phase !== 'prep') return;
-  const { situation, activeThreats, imposed } = composeSituation(mb, battleRng());
-  const threatLine = describeThreats(activeThreats);
+  const cat = get().catalogue;
+  const { situation, activeThreats, imposed } = composeSituation(mb, battleRng(), cat);
+  const threatLine = describeThreats(activeThreats, cat);
   set({ massBattle: { ...mb, phase: 'round', situation, activeThreats, imposed } });
   if (threatLine) get().ecrireAuJournal(ligneDeTexte(threatLine));
 }
 
-function describeThreats(threats: string[]): string | null {
+function describeThreats(threats: string[], cat: Catalogue): string | null {
   if (!threats.length) return null;
-  const names = threats.map((id) => battleSceneById(id)?.label ?? id).join(', ');
+  const names = threats.map((id) => battleSceneById(id, cat)?.label ?? id).join(', ');
   return t('mbf.threats', { names });
 }
 
@@ -458,9 +460,9 @@ const REQUIRES_LABEL = (): Record<string, string> => ({
 /** Toutes les Activités de PRÉPARATION (Discours + `activitiesFor('bataille')`) avec leur état pour le menu
  *  d'interlude : déjà réalisées (anti-répétition, l.67) ou verrouillées par un prérequis (Infiltration ⇐
  *  Planification l.73 ; Sabotage ⇐ Repérage l.104). L'affichage rend l'entrée DÉSACTIVÉE avec la raison. */
-export function battlePrepEntries(mb: MassBattleState): BattlePrepEntry[] {
+export function battlePrepEntries(mb: MassBattleState, cat: Catalogue = catalogueDuProcessus()): BattlePrepEntry[] {
   const flags = prepFlags(mb);
-  const defs = PREP_ACTIVITIES();
+  const defs = PREP_ACTIVITIES(cat);
   return defs.map((def) => {
     const done = mb.activitiesDone.includes(def.id);
     const missing = (def.requires ?? []).find((f) => !flags.has(f));
@@ -472,8 +474,8 @@ export function battlePrepEntries(mb: MassBattleState): BattlePrepEntry[] {
  *  (`battlePrepEntries`, l.73/104), puis un meneur qui ne peut pas tenter le Test (`peutTenterAction`).
  *  Verdict UNIQUE d'`openMassBattleActivity` et du volet ; l'Activité restante se juge à part
  *  (`refusDActivite`). ADE II 8 l.65-67, LDB 09 l.30 */
-export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef): string | null {
-  const entry = battlePrepEntries(mb).find((e) => e.def.id === def.id);
+export function refusDePrepaDeBataille(mb: MassBattleState, hero: Combatant, def: ActivityDef, cat: Catalogue = catalogueDuProcessus()): string | null {
+  const entry = battlePrepEntries(mb, cat).find((e) => e.def.id === def.id);
   if (entry?.done) return t('mbf.prepDone');
   return entry?.blocked ?? (peutTenterAction(hero, def) ? null : refusTenterAction([hero], def));
 }
@@ -495,10 +497,10 @@ export function assignedHeroesFor(mb: MassBattleState, party: Combatant[], actio
 /** Les postes de la bataille où se postent les PJ : en préparation, les Activités soutenables non réalisées
  *  (ADE II 8 l.67, l.81) ; au Round, les Scènes de la situation qu'un PJ tente, ni résolues, ni après le Test
  *  spectaculaire (l.116-120). */
-export function postesDeBataille(mb: MassBattleState): ActivityDef[] {
-  if (mb.phase === 'prep') return battlePrepEntries(mb).filter((e) => e.def.assisted && !e.done).map((e) => e.def);
+export function postesDeBataille(mb: MassBattleState, cat: Catalogue = catalogueDuProcessus()): ActivityDef[] {
+  if (mb.phase === 'prep') return battlePrepEntries(mb, cat).filter((e) => e.def.assisted && !e.done).map((e) => e.def);
   if (mb.phase !== 'round' || mb.awaitingNext) return [];
-  return mb.situation.map(battleSceneById).filter((d): d is ActivityDef => !!d && !isCombatScene(d) && !mb.resolvedScenes.includes(d.id));
+  return mb.situation.map((id) => battleSceneById(id, cat)).filter((d): d is ActivityDef => !!d && !isCombatScene(d) && !mb.resolvedScenes.includes(d.id));
 }
 
 /** Les PJ qui se postent : en préparation, les vivants ; au Round, ceux qui n'ont pas agi ce Round (`herosLibres`). */
@@ -586,10 +588,11 @@ export function preJetDePreparation(s: EtatDInterlude, mb: MassBattleState, hero
  *  Activité restante ou qui ne peut pas tenter le Test est refusé, jamais remplacé. ADE II 8 l.65, LDB 09 l.30 */
 export function openMassBattleActivity(get: Get, set: Set, heroId: string, activityId: string): void {
   const mb = get().massBattle;
-  const def = battleActivityById(activityId);
+  const cat = get().catalogue;
+  const def = battleActivityById(activityId, cat);
   const hero = get().party.find((h) => h.id === heroId);
   if (!mb || mb.phase !== 'prep' || !def || !hero) return;
-  if (refuseSi(get, set, (s) => refusDePrepaDeBataille(mb, hero, def) ?? refusDActivite(s, heroId))) return;
+  if (refuseSi(get, set, (s) => refusDePrepaDeBataille(mb, hero, def, cat) ?? refusDActivite(s, heroId))) return;
   const pa = preJetDePreparation(get(), mb, hero, def);
   if (pa) set({ pendingActivity: pa.pending });
 }
@@ -603,9 +606,9 @@ export const herosLibres = (mb: MassBattleState, party: readonly Combatant[]): C
  *  de ce qu'un hôte montre : une Scène de la situation du Round, ni déjà résolue, ni après le Test spectaculaire ; une
  *  Scène de combat engage tout le groupe ; une autre attend un PJ libre qui puisse la tenter, et une position
  *  rompue ne se tient plus. ADE II 8 l.116-118, l.161 */
-export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string): string | null {
+export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sceneId: string, cat: Catalogue = catalogueDuProcessus()): string | null {
   const mb = s.massBattle;
-  const scene = battleSceneById(sceneId);
+  const scene = battleSceneById(sceneId, cat);
   if (!mb || mb.phase !== 'round' || !scene || !mb.situation.includes(sceneId)) return t('mbf.sceneHorsSituation');
   if (mb.awaitingNext) return t('mbf.roundJoue');
   if (mb.resolvedScenes.includes(sceneId)) return t('mbf.sceneResolue');
@@ -619,14 +622,16 @@ export function refusDeSceneDeBataille(s: Pick<Jeu, 'massBattle' | 'party'>, sce
  *  opposé de tenue ; 'combat'/'threat' → combat tactique. Scène MULTI-PJ (l.116-118) résolue en SOUTIEN (LDB 12). */
 function openMassBattleScene(get: Get, set: Set, sceneId: string): void {
   const mb = get().massBattle!;
-  const scene = battleSceneById(sceneId)!;
+  const cat = get().catalogue;
+  const scene = battleSceneById(sceneId, cat)!;
   if (isCombatScene(scene)) { startBattleCombat(get, set, scene); return; }
   if (scene.sceneKind === 'hold') { openHoldScene(get, set, scene); return; }
   // Scène 'test' MULTI-PJ (l.116-118/151/153) : compétences AU CHOIX, Soutien LDB 12.
   const at = resolveAssistedTeam(get, mb, herosLibres(mb, get().party), scene);
   if (!at) return;
   const { team, picked, difficulty } = at;
-  const mod = massBattleThreatPenalty(mb); // Intrus l.219 : −20 aux Tests des autres Scènes.
+  // ADE II 08 l.219-221
+  const mod = massBattleThreatPenalty(mb, cat);
   openBattlePending(set, {
     actor: picked.actor, battle: 'round', def: scene, skillValue: picked.value, test: picked.test,
     difficulty, mod, modLabel: mod ? t('mbf.modThreat') : undefined,
@@ -644,7 +649,7 @@ function openHoldScene(get: Get, set: Set, scene: ActivityDef): void {
   if (!at) return;
   const { team, picked, difficulty } = at;
   const enemyBonus = holdEnemyBonus(scene.hold, state.held); // +10 cumulatif par Round déjà tenu (l.163).
-  const mod = massBattleThreatPenalty(mb);
+  const mod = massBattleThreatPenalty(mb, get().catalogue);
   // `enemyValue`/`skillValue` = les CIBLES jetées (bonus de tenue ADE II 8 l.163, Soutien, États,
   // Menace) ; `enemyBase`/`skillBase` = les valeurs NUES que `resolveOpposed` compare (LDB 12 l.160).
   // Les quatre voyagent ensemble jusqu'au verdict — aucun site en aval ne re-dérive une nue.
@@ -685,7 +690,7 @@ export function refusDeRassemblement(s: Pick<Jeu, 'massBattle' | 'party'>): stri
  *  (`heroDuRassemblement`), entre les Rounds. ADE II 08 l.122 */
 function openMassBattleRally(get: Get, set: Set): void {
   const mb = get().massBattle!;
-  const def = activityById('rassemblement');
+  const def = activityById('rassemblement', get().catalogue);
   if (!def) return;
   const hero = heroDuRassemblement(mb, get().party)!;
   openBattlePending(set, {
@@ -738,7 +743,7 @@ function testResolution(success: boolean, sl: number, roll: number, def?: Pick<A
 /** Applique les bandes d'issue de bataille d'une résolution (deltas `battle` + enchaînements `chains`),
  *  met à jour situation/menaces/agissants pour une Scène. */
 function applyBattleBands(
-  mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId,
+  mb: MassBattleState, def: ActivityDef, res: BattleResolution, heroes: string[], isScene: boolean, idNeuf: FabriqueDId, cat: Catalogue,
 ): { mb: MassBattleState; lines: EntreeDuJournal[] } {
   let next = mb;
   const bands = matchBattleOutcomes(def, res);
@@ -762,7 +767,7 @@ function applyBattleBands(
   else if (res.success) lines.push(ligneDeTexte(t('mbf.succeededNoEffect', { noun, label: def.label })));
   else lines.push(ligneDeTexte(t('mbf.failedNoEffect', { noun, label: def.label })));
   for (const cid of uniq(chains)) {
-    lines.push(ligneDeTexte(t('mbf.chain', { scene: battleSceneById(cid)?.label ?? cid })));
+    lines.push(ligneDeTexte(t('mbf.chain', { scene: battleSceneById(cid, cat)?.label ?? cid })));
   }
   next = {
     ...next,
@@ -770,7 +775,7 @@ function applyBattleBands(
       resolvedScenes: uniq([...next.resolvedScenes, def.id]),
       actedHeroes: uniq([...next.actedHeroes, ...heroes]),
       imposed: uniq([...next.imposed, ...chains]),
-      // Intrus (l.219) : la menace PERSISTE tant qu'elle n'est pas VAINCUE — ne la retirer que sur succès/victoire.
+      // ADE II 08 l.219-221
       activeThreats: def.sceneKind === 'threat' && res.success ? next.activeThreats.filter((id) => id !== def.id) : next.activeThreats,
       sceneDeltas: [...next.sceneDeltas, ...shown],
     } : {}),
@@ -840,13 +845,14 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
   const lines: EntreeDuJournal[] = [];
   let next = mb;
 
-  const prepDef = pa.battle === 'prep' ? battleActivityById(pa.activityId) : undefined;
-  const scene = pa.battle === 'round' ? battleSceneById(pa.activityId) : undefined;
+  const cat = get().catalogue;
+  const prepDef = pa.battle === 'prep' ? battleActivityById(pa.activityId, cat) : undefined;
+  const scene = pa.battle === 'round' ? battleSceneById(pa.activityId, cat) : undefined;
 
   if (prepDef) {
     const { success, sl } = activityTestResult(pa);
     const res = testResolution(success, sl, pa.roll, prepDef);
-    const applied = applyBattleBands(next, prepDef, res, [], false, get().forgerUnId);
+    const applied = applyBattleBands(next, prepDef, res, [], false, get().forgerUnId, cat);
     next = applied.mb;
     if (success && prepDef.grantsFlag) next = { ...next, [prepDef.grantsFlag]: true } as MassBattleState;
     next = { ...next, activitiesDone: uniq([...next.activitiesDone, pa.activityId]) };
@@ -877,7 +883,7 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
 
   } else if (scene) {
     // Scène de Test (l.116-225) : delta de Puissance par l'issue.
-    const applied = applyBattleBands(next, scene, testResolution(pa.success, pa.sl, pa.roll, scene), pa.heroIds ?? [pa.heroId], true, get().forgerUnId);
+    const applied = applyBattleBands(next, scene, testResolution(pa.success, pa.sl, pa.roll, scene), pa.heroIds ?? [pa.heroId], true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(...applied.lines);
   }
@@ -920,7 +926,8 @@ export function massBattleTrackHit(get: Get, set: Set, attacker: Combatant, targ
 export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcome: 'victoire' | 'defaite' = 'victoire'): void {
   const mb = get().massBattle;
   if (!mb?.combatScene) return;
-  const scene = battleSceneById(mb.combatScene.sceneId);
+  const cat = get().catalogue;
+  const scene = battleSceneById(mb.combatScene.sceneId, cat);
   const cs = mb.combatScene;
   let next: MassBattleState = { ...mb, combatScene: undefined };
   const lines: EntreeDuJournal[] = [];
@@ -929,7 +936,7 @@ export function massBattleResumeCombat(get: Get, set: Set, kills: number, outcom
       // Victoire : le général (la rencontre) est neutralisé ; intervention si > 1 frappeur (Duel l.225).
       ? { success: true, sl: 0, roll: null, hits: cs.hits, kills, generalDown: true, intervention: cs.hitters.length > 1, combat: true }
       : { success: false, sl: 0, roll: null, hits: cs.hits, kills: 0, generalDown: false, intervention: cs.hitters.length > 1, combat: true };
-    const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId);
+    const applied = applyBattleBands(next, scene, res, cs.hitters, true, get().forgerUnId, cat);
     next = applied.mb;
     lines.push(ligneDeTexte(t(outcome === 'victoire' ? 'mbf.combatWon' : 'mbf.combatLost', { scene: scene.label, hits: cs.hits, kills })));
     lines.push(...applied.lines);
@@ -1020,8 +1027,9 @@ export function fermetureDuRoundSuivant(s: Pick<Jeu, 'massBattle'>): FermetureDu
 function passerAuRoundSuivant(get: Get, set: Set): void {
   const mb = get().massBattle!;
   const advanced: MassBattleState = { ...mb, round: mb.round + 1 };
-  const { situation, activeThreats, imposed } = composeSituation(advanced, battleRng());
-  const threatLine = describeThreats(activeThreats);
+  const cat = get().catalogue;
+  const { situation, activeThreats, imposed } = composeSituation(advanced, battleRng(), cat);
+  const threatLine = describeThreats(activeThreats, cat);
   const next: MassBattleState = {
     ...advanced,
     situation, activeThreats, imposed,

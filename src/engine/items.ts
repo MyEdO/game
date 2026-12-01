@@ -76,13 +76,14 @@ import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { craftEncDelta } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
 import { rollDice, type RNG } from './dice';
 import { compteDeLaDotation, sommeTiree } from './possessionGrants';
 import { resolveTrappingChoices, type ChoixDeDotation } from './trappingChoices';
-import type { Money } from './money';
+import { priceToMoney, toBrass, type Money } from './money';
 import { garanti } from '../lib/garanti';
 import { itemCapability } from './capabilities';
 import {
@@ -289,7 +290,7 @@ export interface WeaponSpec extends ProprietesIntrinsequesDArme {
   attackKind?: string;
   /** id de trapping source d'une arme built-in (Mains nues) — porté sur `Weapon.builtinId`. */
   builtinId?: string;
-  /** Taille PRÉVUE pour l'arme (ADE II 2 l.753-757) — propagée vers `Weapon.sizeFor`. */
+  /** Taille PRÉVUE pour l'arme (ADE II 2 l.749-753) — propagée vers `Weapon.sizeFor`. */
   sizeFor?: import('./size').SizeCategory;
   /** Propagé vers `Weapon.sizeless` (exemption du mismatch de Taille, ≠ `natural`/rendu). */
   sizeless?: boolean;
@@ -539,7 +540,7 @@ function gabaritDeLaRef(
     // #657
     it.qualities = [...(it.qualities ?? []), ...ref.qualities.map(qualityInstance)];
   }
-  return deciderApparenceALaNaissance(it, contexte, resolveTrapping);
+  return deciderApparenceALaNaissance(it, contexte, resolveTrapping, ref.apparence);
 }
 
 /** La première instance que `c` porte du trapping `trappingId` (lookup par id STABLE), `undefined` sinon. */
@@ -573,6 +574,26 @@ export function prisesDuTrapping(porteurs: readonly Pick<Combatant, 'id' | 'item
     }
   }
   return prises;
+}
+
+/** La valeur d'un objet en sous de cuivre : le prix de son trapping, fois ses unités ; 0 sans prix. */
+const valeurDeLObjet = (i: ItemInstance): number => {
+  const prix = i.trappingId ? findTrappingById(i.trappingId)?.price : undefined;
+  return prix ? toBrass(priceToMoney(prix)) * unitesDeLObjet(i) : 0;
+};
+
+/** Les objets de `c` qui ont un prix, hors l'objet qui porte sa monnaie (`money`). CRB 047 l.29, l.69 */
+const objetsAPrix = (c: Combatant): ItemInstance[] => (c.items ?? []).filter((i) => !i.destroyed && i.money === undefined && valeurDeLObjet(i) > 0);
+
+/** L'objet le plus précieux de `c` parmi ceux qui ont un prix (le premier à valeur égale), ou `undefined`. LDB 22 l.107 */
+export function objetLePlusPrecieux(c: Combatant): ItemInstance | undefined {
+  return objetsAPrix(c).reduce<ItemInstance | undefined>((m, i) => (!m || valeurDeLObjet(i) > valeurDeLObjet(m) ? i : m), undefined);
+}
+
+/** Un objet de `c` qui a un prix, tiré au hasard par `rng`, ou `undefined`. CRB 047 l.29, l.69 */
+export function objetAuHasard(c: Combatant, rng: RNG): ItemInstance | undefined {
+  const objets = objetsAPrix(c);
+  return objets.length ? objets[rng.int(0, objets.length - 1)] : undefined;
 }
 
 /** Retire de `c` les unités `prises` (uid → unités) : un paquet décroît, un objet épuisé sort, puis l'équipement se
@@ -647,7 +668,7 @@ export function itemLabel(it: Pick<ItemInstance, 'trappingId' | 'label' | 'spec'
   return refLabel(categorie, { id: it.trappingId, spec: it.spec }, it.label);
 }
 
-/** Limite d'Encombrement = (Bonus de Force + Bonus d'Endurance) × facteur (ogre ADE II 2 l.755 :
+/** Limite d'Encombrement = (Bonus de Force + Bonus d'Endurance) × facteur (ogre ADE II 2 l.751 :
  *  ×2), +2 par niveau de Costaud (LDB ; talent Costaud : « Augmentez les Points d'Encombrement … de
  *  votre niveau × 2 » — le bonus de Costaud n'est PAS multiplié, il s'ajoute après). Le facteur JAMAIS
  *  cumulatif : le PLUS GRAND des Traits raciaux porteurs l'emporte (`traitEncumbranceFactor`, Ogre). */
@@ -665,7 +686,7 @@ export function maxEncumbrance(c: Combatant): number {
 export function itemsEncumbrance(items: readonly GabaritDObjet[]): number {
   return (items ?? []).reduce((s, i) => {
     if (i.inside) return s; // rangé dans un contenant → absorbé par lui (LDB 64 l.5), ne compte pas
-    // Pas de doublement d'Enc à l'exécution (ADE II 2 l.755 : « la version ogre… vaut deux fois
+    // Pas de doublement d'Enc à l'exécution (ADE II 2 l.751 : « la version ogre… vaut deux fois
     // l'Encombrement classique »). Vérifié valeur par valeur contre les tables l.609-654 : le
     // catalogue ogre (`massue-ogre`, `grande-massue-ogre`, `pistolet-ogre`, `pansiere-ogre`…) est
     // DÉJÀ saisi à son Enc final (l.604 : « les points d'Encombrement n'ont donc pas besoin d'être
@@ -1130,7 +1151,7 @@ export type ProfilDArmePorte = Pick<Weapon, 'damage' | 'range' | 'traitsConferes
   ajustements?: TraitInstance['profilDArme'];
 };
 
-/** LDB 85 l.9, l.31 ; ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** LDB 85 l.9, l.31 ; ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 export function appliquerProfilDuTrait(arme: Weapon, profil?: ProfilDArmePorte): Weapon {
   if (!profil) return arme;
   const { damage, range, traitsConferes, ajustements } = profil;
@@ -1273,6 +1294,7 @@ export function recomputeLoadout(c: Combatant): void {
     if (dw) weapons.push({
       hand: 'main',
       ...appliquerProfilDuTrait(dw, profilDe(i)),
+      ...(i.shape ? { shape: i.shape } : {}), // #5409
       uid: uidDArme(`${i.uid}-arme`, weapons), // #2907
       derivedFromItem: i.uid,
       ...(i.trappingId ? { source: { kind: 'objet' as const, id: i.trappingId } } : {}),
@@ -1777,14 +1799,21 @@ export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], 
 }
 
 function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
-  const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
+  const comptes = refs.filter(estDotationDObjet).map((dotation) => ({
+    dotation,
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
+  }));
+  return comptes.map(({ dotation: { id, spec, qualities, valeur, apparence }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }), ...(apparence === undefined ? {} : { apparence }) },
+    ...compte,
+    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
+  }));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Extract<TrappingRef, { id: string; type?: never }>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities' | 'apparence'>;
   n?: number;
   valeur?: Money;
 }

@@ -59,7 +59,7 @@ import { memoParVersion } from '../data/versionDataset';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { PERIPETIES, peripetieDie, peripetieSeuilDie } from '../data/peripeties';
-import { rollTest, testDetail } from '../engine/tests';
+import { rollTest, testDetail, type TestResult } from '../engine/tests';
 import { partyAssisted, supportSplit, type SupportDetail, type TestDesigne } from '../engine/skills';
 import { addCondition, removeCondition, stacks } from '../engine/conditions';
 import type { Applique } from '../engine/faits';
@@ -91,10 +91,9 @@ import {
 } from './seaVoyageFlow';
 import { buildRiverPlan, coqueDeDescente, runRiverDays, vitesseDeDescente } from './riverVoyageFlow';
 import type { BuiltCascadeStep } from './stepBrand';
-import type { Combatant } from '../engine/types';
+import type { Combatant, Difficulty } from '../engine/types';
 
 import type { Get, Set } from './flowTypes';
-import { traceLineOf } from '../engine/traceLine';
 import { refLabel } from '../data';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
@@ -913,7 +912,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
       const h = get().party.find((x) => x.id === id);
       if (!h) continue;
       const r = forcedMarchTest(h, battleRng());
-      if (r) { log(get, set, [ligneDeTexte(r.line)]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
+      if (r) { log(get, set, [r.entree]); recapDay?.entries?.push({ actorId: id, icon: 'voyage/a-pied', label: t('step.marcheForcee'), d: r.d, issue: [ligneDeTexte(r.gained ? t('tf.fragmentExtenue', { n: r.gained }) : t('tf.tientLAllure'))], tone: r.gained ? 'echec' : 'reussite' }); }
     }
     set({ party: [...get().party] });
   };
@@ -1173,15 +1172,10 @@ function applyVehicleProblemToTravel(get: Get, set: Set, out: Pick<ForcedPaceDay
     const driver = forcedPaceDriver(get);
     out.lines.push(ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label })));
     if (driver) {
-      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, 'intermediaire', battleRng());
+      const rt = rollTest({ porteur: driver.actor.id, teste: CONDUITE_D_ATTELAGE }, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
       // Repli IA/synchrone (`forcedPaceDay`) : aucune rangée nulle part pour ce jet — le journal est
-      // la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`), porteur fondu dans le libellé (la phrase
-      // NOMME déjà le conducteur).
-      out.lines.push(ligneDeTexte(traceLineOf({
-        label: t('tf.repriseDeControle', { name: nomDe(driver.actor) }),
-        roll: rt.roll, target: rt.target, success: rt.success,
-        issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-      })));
+      // la SEULE surface.
+      out.lines.push(entreeDeRepriseDeControle(driver.actor, rt));
       if (rt.success) return { vehicleOut: false, vehicleLame: false };
     } else out.lines.push(ligneDeTexte(t('tf.sansConducteur')));
     entry = rollVehicleProblem(96); // 96-00 = Accident (table verbatim)
@@ -1224,6 +1218,16 @@ function applyVehicleProblemEffects(get: Get, set: Set, entry: ReturnType<typeof
  *  la reprise de contrôle désignent le conducteur par CETTE fonction, jamais par une valeur figée. */
 /** Ce que teste le conducteur d'un attelage forcé. EDOC 07 l.229 */
 const CONDUITE_D_ATTELAGE: TestDesigne = { skill: { id: 'conduite-d-attelage' } };
+/** La Difficulté de la reprise de contrôle d'un attelage incontrôlable. EDOC 07 l.284 */
+const DIFFICULTE_DE_REPRISE: Difficulty = 'intermediaire';
+
+/** L'entrée de la reprise de contrôle de `conducteur`, résolue sans fenêtre : le journal est sa seule surface. */
+function entreeDeRepriseDeControle(conducteur: Combatant, jet: TestResult): EntreeDuJournal {
+  return {
+    sorte: 'jet', camp: { nom: nomDe(conducteur), sujet: { teste: CONDUITE_D_ATTELAGE, difficulte: DIFFICULTE_DE_REPRISE }, roll: jet.roll, cible: jet.target, dr: jet.sl },
+    reussi: jet.success, contexte: { id: 'repriseDeControle' },
+  };
+}
 
 function forcedPaceDriver(get: Get) {
   return partyAssisted(get().party, CONDUITE_D_ATTELAGE);
@@ -1554,7 +1558,7 @@ export const TABLES = {
           const st = monoStep({
             id: `${step.id}-control`, kind: 'rythmeForceATerreControle', actor: driver.actor, icon: 'voyage/charrette',
             label: t('step.reprendreControle'), rollLabel: 'Conduite d’attelage',
-            difficulty: 'intermediaire',
+            difficulty: DIFFICULTE_DE_REPRISE,
             stake: voyageStakeRef('route-allure-forcee-controle'),
             // MÊME jet que le km (Conduite d'attelage soutenue, `LDB 12 l.189`) : ni la pénalité de km
             // (`EDOC 07 l.253` ne la reconduit pas), ni une valeur figée. Les deux surfaces — étape
@@ -1565,15 +1569,11 @@ export const TABLES = {
           if (st) return { applique: j, insert: [st] };
         }
         // Repli SANS acteur joueur (pas d'étape insérée ci-dessus) : aucune rangée nulle part pour ce jet
-        // — le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`). MÊME valeur que la
-        // surface influençable : le conducteur soutenu (`forcedPaceDriver`), jamais une grandeur seconde.
+        // — le journal est la SEULE surface. MÊME valeur que la surface influençable : le conducteur soutenu
+        // (`forcedPaceDriver`), jamais une grandeur seconde.
         if (driver) {
-          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, 'intermediaire', battleRng());
-          j.push(ligneDeTexte(traceLineOf({
-            label: t('tf.repriseDeControle', { name }),
-            roll: rt.roll, target: rt.target, success: rt.success,
-            issue: rt.success ? t('tf.controleTenu') : t('tf.controlePerdu'),
-          })));
+          const rt = rollSansPilote(get, driver.actor, CONDUITE_D_ATTELAGE, driver.value, DIFFICULTE_DE_REPRISE, battleRng());
+          j.push(entreeDeRepriseDeControle(driver.actor, rt));
           if (rt.success) return finalizeForcedPace(get, set, { km: finalKm, hours: finalHours, vehicleOut: false, vehicleLame: false }, j);
         } else j.push(ligneDeTexte(t('tf.sansConducteur')));
         entry = rollVehicleProblem(96);

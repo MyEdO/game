@@ -1,7 +1,7 @@
 /**
  * Table de classement d'un Trait imprimé (#1463) : fourchette, Indice par Localisation, Aspect et Indice.
  * Fixtures : textes de profils imprimés (ZI 13 l.31, ZI 04 l.228, AA 09 l.184, LDB 78 l.58, PDT 09 l.52,
- * PDT 09 l.536, ACE 05 l.2043, MCLB 02 l.101, MCLB 02 l.698, MSR 09 l.1504, EDO 03 l.303, EDOC 11 l.169 ;
+ * PDT 09 l.536, ACE 05 l.2041, MCLB 02 l.101, MCLB 02 l.698, MSR 09 l.1504, EDO 03 l.303, EDOC 11 l.169 ;
  * Aspects d'Armure : LDB 77 l.95, LDB 78 l.58, MSR 09 l.767, VDM 11 l.228, NADJ 05 l.193, NADJ 05 l.229,
  * NADJ 05 l.305, NADJ 05 l.346, NADJ 13 l.507, NADJ 13 l.556, et les autres graphies du relevé des profils
  * d'Armure (#1463).

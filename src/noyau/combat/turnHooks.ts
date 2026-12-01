@@ -9,14 +9,13 @@ import { battleRng } from '../battleRng';
 import { ev } from '../combatLog';
 import { isOutOfAction, combatTestPenalty } from '../../engine/conditions';
 import { rawCombatTestBase } from '../../engine/skills';
-import { traceLineOf, testTraceLabel } from '../../engine/traceLine';
 import { CHAR_LABELS, CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { garanti } from '../../lib/garanti';
 import { reconcileAdvantageToPool, creditOpposingAdvantage } from './advantagePool';
 import { mountMovement } from '../mount';
 import { materialiserLaBarre } from '../dispositionConsole';
 import { objetDuNarratif } from '../monde/resolveursDuNarratif';
-import { combatStakeRef } from '../../data';
+import { combatStakeRef, refLabel } from '../../data';
 import { fireTriggers } from '../triggeredEffects';
 import { t } from '../../i18n';
 import type { Combatant } from '../../engine/types';
@@ -78,12 +77,12 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
   for (const char of chars) {
     const gate = garanti(gates.find((e) => e.testDAgir!.characteristic === char), char, 'gate d’action');
     const label = gate.label;
+    const src = gate.source;
     if (surfaceOf(get, c.id)) {
       // ENJEU (#1117) : le gabarit dit la mécanique du gate ; le RENVOI descend à l'ENTITÉ qui l'exige
       // (`ActiveEffect.source`, estampillée génériquement par `applyOps`) — la Racine de mandragore
       // ouvre SA fiche d'objet, jamais une fiche de règle générique. La catégorie vient de la table
       // TOTALE `CATEGORY_BY_SOURCE_KIND` : aucun `if` par nature de source ici.
-      const src = gate?.source;
       pushMono(set, {
         id: `testDAgir-${c.id}-${char}`, kind: 'testDAgir', icon: 'objet/consommable', rollLabel: CHAR_LABELS[char],
         actor: c,
@@ -96,7 +95,8 @@ export function resolveActGates(get: Get, set: SetFn, c: Combatant): ActGateOutc
     }
     const teste = { characteristic: char } as const;
     const res = rollSansPilote(get, c, teste, rawCombatTestBase(c, teste), 'intermediaire', battleRng(), combatTestPenalty(c));
-    out.lines.push(ligneDeTexte(traceLineOf({ who: nomDe(c), label: testTraceLabel(`${CHAR_LABELS[char]} (${label})`, 'intermediaire'), ...res })));
+    const sujet = { teste, difficulte: 'intermediaire', ...(src ? { precision: refLabel(CATEGORY_BY_SOURCE_KIND[src.kind], { id: src.id }) } : {}) } as const;
+    out.lines.push({ sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success });
     if (!res.success) { out.loseMovement = true; out.lines.push(ligneDeTexte(t('turn.testDAgirGardeLAction', { name: nomDe(c) }))); }
   }
   return out;

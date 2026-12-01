@@ -1,0 +1,195 @@
+/**
+ * L'état de l'intermède en cours que ses ops écrivent : les MODIFICATEURS de la période (ops d'intermède,
+ * `estOpDIntermede`), et le budget d'Activités, dépensé par un point unique. LDB 22 ; LDB 23 l.5 ; ADE II 8 l.65
+ */
+import type { Get, Set } from './flowTypes';
+import type { Jeu } from './etat';
+import type { OpDIntermede } from '../engine/ops';
+import type { ActivityDef } from '../engine/activities';
+import type { InterludeHeroState } from './interludeFlow';
+import { activitesNettes, coutDeLActivite, offreDe } from './verdictsDInterlude';
+import { nomDe, nomOuAbsence } from '../engine/nom';
+import { nomDeSource } from '../engine/faits';
+import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
+import { rangeesNommees } from '../data/effectTables';
+import { objetLePlusPrecieux, retirerLesUnites, unitesDeLObjet } from '../engine/items';
+import { actorStatus } from '../engine/social';
+import { formatMoney, fromBrass, toBrass, toMoney } from '../engine/money';
+import { garanti } from '../lib/garanti';
+import { creditBourse } from './bourseFlow';
+import { pushReveal } from './combatEffects';
+import { ecrireActeur } from './monde/combatants';
+import { regionDuGroupe } from './worldMap';
+import { t } from '../i18n';
+import { ouvrirLIncidentDeBete } from './incidentsDeBetesDInterlude';
+
+/** Les ops d'intermède qui MODULENT la période (toutes, sauf celles jouées sur-le-champ : la planque pillée, les
+ *  Activités du groupe, l'argent par Échelon et la Faveur acquise). */
+type OpModulante = Exclude<OpDIntermede, { op: 'planquePillee' | 'activitesDuGroupe' | 'argentParEchelon' | 'faveurAcquise' | 'incidentDeBete' | 'modificateurDuMarche' }>;
+
+type OpDuMarcheDIntermede = Extract<OpDIntermede, { op: 'modificateurDuMarche' }>;
+
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+export type ModificateurDuMarcheDIntermede = Pick<OpDuMarcheDIntermede, 'prixDesAlimentsPct' | 'disponibiliteNonExotique'> & {
+  source: string;
+  region?: string;
+};
+
+/** Un modificateur de la période : l'op d'intermède qui l'a posé, sans sa portée (`groupe` dit où il s'écrit), et la
+ *  rangée du Tableau des Événements qui l'a tirée (`source`, id stable). */
+export type ModificateurDIntermede = (OpModulante extends infer O ? O extends unknown ? Omit<O, 'groupe'> : never : never) & { source?: string };
+
+/** Joue l'op d'intermède `o` pour les héros `heroIds` : un modificateur posé sur chacun, ou sur le groupe (`groupe`,
+ *  la vérification de faillite), une fois par rangée source ; la planque pillée vide sur-le-champ les planques des
+ *  héros ; la Faveur acquise est gagnée de la rangée `source`. Rend les lignes du journal. Hors intermède, l'op n'a pas
+ *  d'objet : elle crie. LDB 22 l.5, l.12, l.107, l.111 ; CRB 047 l.85 */
+export function jouerLOpDIntermede(get: Get, set: Set, o: OpDIntermede, heroIds: readonly string[], source?: string): (string | EntreeDuJournal)[] {
+  const itl = get().interlude;
+  if (!itl) throw new Error(t('if.opHorsIntermede'));
+  if (o.op === 'modificateurDuMarche') {
+    const rangee = garanti(source, o.op, 'rangée du marché');
+    return poserLeModificateurDuMarche(get, set, o, rangee);
+  }
+  if (o.op === 'incidentDeBete') {
+    const rangee = garanti(source, o.op, 'rangée de l’incident');
+    for (const heros of get().party.filter((h) => !h.dead && heroIds.includes(h.id))) ouvrirLIncidentDeBete(get, set, heros, o, rangee);
+    return [];
+  }
+  if (o.op === 'planquePillee') return pillerLesPlanques(get, set, heroIds, o.objetSousLeButin);
+  if (o.op === 'argentParEchelon') return heroIds.flatMap((id) => verserSelonLEchelon(get, set, id, o));
+  if (o.op === 'activitesDuGroupe') return depenserParLeGroupe(get, set, o.n, heroIds);
+  if (o.op === 'faveurAcquise') {
+    const deQui = nomDeSource({ label: rangeesNommees().find((r) => r.rangee.id === source)?.rangee.label });
+    for (const id of heroIds) get().accorderLaFaveur(id, o.level, deQui, deQui, 'acquise');
+    return [];
+  }
+  const { groupe, ...op } = { groupe: undefined, ...o };
+  const m = structuredClone({ ...op, ...(source ? { source } : {}) }) as ModificateurDIntermede; // #2097
+  if (groupe || o.op === 'failliteBancaire') {
+    const deGroupe = itl.modificateurs ?? [];
+    if (!source || !deGroupe.some((x) => x.op === m.op && x.source === source)) set({ interlude: { ...itl, modificateurs: [...deGroupe, m] } });
+    return [];
+  }
+  const perHero = { ...itl.perHero };
+  for (const id of heroIds) if (perHero[id]) perHero[id] = { ...perHero[id], modificateurs: [...(perHero[id].modificateurs ?? []), m] };
+  set({ interlude: { ...itl, perHero } });
+  return [];
+}
+
+/** CRB 046 l.5, l.89 ; LDB 22 l.64 */
+function poserLeModificateurDuMarche(get: Get, set: Set, o: OpDuMarcheDIntermede, source: string): EntreeDuJournal[] {
+  const s = get();
+  const region = o.aLaRegionDuTirage ? regionDuGroupe(s) : undefined;
+  if (o.aLaRegionDuTirage && region === undefined) {
+    const entree = entreeDeDonnee({ category: 'effectTableRows', id: source }, { nature: 'recolteSansRegion' });
+    pushReveal(set, { kind: 'effet', title: t('if.drawTitle'), lines: [entree] }, { purpose: 'interlude' });
+    return [entree];
+  }
+  const { prixDesAlimentsPct, disponibiliteNonExotique } = o;
+  const dejaPose = s.modificateursDuMarcheDIntermede.some((m) => m.region === region && (region === undefined
+    ? m.source === source
+    : m.prixDesAlimentsPct === prixDesAlimentsPct && m.disponibiliteNonExotique === disponibiliteNonExotique));
+  if (dejaPose) return [];
+  set({ modificateursDuMarcheDIntermede: [
+    ...s.modificateursDuMarcheDIntermede, { source, region, prixDesAlimentsPct, disponibiliteNonExotique },
+  ] });
+  return [];
+}
+
+export function modificateursDuMarche(s: Jeu, position?: { region: string | undefined }): ModificateurDuMarcheDIntermede[] {
+  const region = position ? position.region : regionDuGroupe(s);
+  return s.modificateursDuMarcheDIntermede.filter((effet) => effet.region === undefined || effet.region === region);
+}
+
+export function motifDuRefusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): { raison: string; entree: EntreeDuJournal } | null {
+  const region = position ? position.region : regionDuGroupe(s);
+  if (region !== undefined) return null;
+  const hausseRegionale = s.modificateursDuMarcheDIntermede.find((m) => m.region !== undefined && (m.prixDesAlimentsPct ?? 0) > 0);
+  return hausseRegionale ? {
+    raison: t('if.prixDesAlimentsRegionInconnue'),
+    entree: entreeDeDonnee({ category: 'effectTableRows', id: hausseRegionale.source }, { nature: 'prixDesAlimentsSansRegion' }),
+  } : null;
+}
+
+export function refusDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): string | null {
+  return motifDuRefusDuPrixDesAliments(s, position)?.raison ?? null;
+}
+
+export function facteurDuPrixDesAliments(s: Jeu, position?: { region: string | undefined }): number {
+  return modificateursDuMarche(s, position).reduce((facteur, effet) => facteur * (1 + (effet.prixDesAlimentsPct ?? 0) / 100), 1);
+}
+
+/** Vide les planques des héros `heroIds` ; sous `objetSousLeButin` sous de cuivre de butin (planque absente comprise),
+ *  leur objet le plus précieux est pris aussi. LDB 22 l.107 */
+function pillerLesPlanques(get: Get, set: Set, heroIds: readonly string[], objetSousLeButin: number | undefined): string[] {
+  const bank = get().bank ?? [];
+  const nom = (id: string) => nomOuAbsence(get().party.find((h) => h.id === id), 'heros', id);
+  const lignes: string[] = [];
+  for (const id of heroIds) {
+    const planques = bank.filter((b) => b.heroId === id && b.kind === 'planque');
+    if (planques.length) lignes.push(t('if.stashRaided', { name: nom(id) }));
+    const butin = planques.reduce((n, b) => n + b.brass, 0);
+    const h = get().party.find((x) => x.id === id);
+    const objet = objetSousLeButin !== undefined && butin < objetSousLeButin && h ? objetLePlusPrecieux(h) : undefined;
+    if (h && objet) {
+      set(ecrireActeur(get(), id, (c) => {
+        const vole = structuredClone(c);
+        retirerLesUnites(vole, { [objet.uid]: unitesDeLObjet(objet) });
+        return vole;
+      }));
+      lignes.push(t('if.objetVole', { name: nom(id), objet: objet.label }));
+    }
+  }
+  set({ bank: (get().bank ?? []).filter((b) => !(b.kind === 'planque' && heroIds.includes(b.heroId))) });
+  return lignes;
+}
+
+/** Verse au héros `heroId` la somme de son Échelon (`o`) : dans sa bourse sur-le-champ, ou, à `aLaCloture`, avec les
+ *  sommes remises après le gaspillage (`revenueBrass`). CRB 047 l.13, l.33 */
+function verserSelonLEchelon(get: Get, set: Set, heroId: string, o: Extract<OpDIntermede, { op: 'argentParEchelon' }>): string[] {
+  const h = get().party.find((x) => x.id === heroId);
+  const st = get().interlude?.perHero[heroId];
+  if (!h || !st) return [];
+  const tier = actorStatus(h).tier;
+  const montant = o.parEchelon.find((p) => p.echelon === tier)?.montant;
+  const brass = montant ? toBrass(toMoney(montant)) : 0;
+  if (!brass) return [];
+  if (o.aLaCloture) {
+    const itl = garanti(get().interlude, heroId, 'interlude ouvert');
+    set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, revenueBrass: st.revenueBrass + brass } } } });
+    return [t('if.argentALaCloture', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+  }
+  creditBourse(get, set, heroId, fromBrass(brass));
+  return [t('if.argentRecu', { name: nomDe(h), money: formatMoney(fromBrass(brass)) })];
+}
+
+/** Dépense `n` Activités du groupe sur les budgets nets (`activitesNettes`), celles des héros `heroIds` d'abord, puis
+ *  celles des autres participants dans leur ordre ; refusée, et dite, quand le groupe n'en a pas autant. CRB 047 l.85 */
+function depenserParLeGroupe(get: Get, set: Set, n: number, heroIds: readonly string[]): string[] {
+  const perHero = get().interlude?.perHero ?? {};
+  const ordre = [...heroIds.filter((id) => perHero[id]), ...Object.keys(perHero).filter((id) => !heroIds.includes(id))];
+  const total = ordre.reduce((k, id) => k + activitesNettes(get(), id), 0);
+  if (total < n) return [t('if.activitesDuGroupeManquent', { n, total })];
+  let reste = n;
+  for (const id of ordre) {
+    const k = Math.min(reste, activitesNettes(get(), id));
+    if (k) depenserDesActivites(get, set, id, k);
+    reste -= k;
+  }
+  return [t('if.activitesDuGroupe', { n })];
+}
+
+/** Dépense ce que coûte au héros `heroId` l'Activité `cout` (`coutDeLActivite`), ou `cout` Activités, `patch` fusionné dans
+ *  la même écriture : POINT UNIQUE d'écriture du budget de downtime. L'Activité que la période lui offre consomme
+ *  l'offre (`offreDe`) au lieu du budget. Un budget insuffisant est refusé en amont par le verdict du geste
+ *  (`refusDActivite`) ; arrivé ici, il crie. LDB 23 l.5 ; ADE II 8 l.65 ; CRB 047 l.45, l.49, l.57 */
+export function depenserDesActivites(get: Get, set: Set, heroId: string, cout: number | Pick<ActivityDef, 'id' | 'endeavours' | 'consultationLibre'> = 1, patch: Partial<InterludeHeroState> = {}): void {
+  const itl = get().interlude;
+  const st = itl?.perHero[heroId];
+  const n = typeof cout === 'number' ? cout : coutDeLActivite(get(), heroId, cout);
+  const disponible = activitesNettes({ interlude: itl }, heroId);
+  if (!itl || !st || disponible < n) throw new Error(`budget d'Activités insuffisant pour ${heroId} : ${disponible} < ${n}`);
+  const offre = typeof cout === 'number' ? -1 : offreDe(get(), heroId, cout.id);
+  const modificateurs = offre >= 0 ? (st.modificateurs ?? []).filter((_, i) => i !== offre) : st.modificateurs;
+  set({ interlude: { ...itl, perHero: { ...itl.perHero, [heroId]: { ...st, ...patch, left: st.left - n, ...(modificateurs ? { modificateurs } : {}) } } } });
+}

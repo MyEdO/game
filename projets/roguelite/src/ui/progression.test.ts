@@ -8,6 +8,7 @@ import {
   progression,
   poserLesReglesDuRoguelite,
 } from '../noyau';
+import { createHero } from '../../../../src/engine/character';
 import { casesDuNiveau, testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
@@ -20,7 +21,7 @@ beforeAll(() => poserLesReglesDuRoguelite());
 function salle() {
   const e = J.nouvellePartie(3);
   e.batiments.salle = 1;
-  const h = e.roster.find((x) => x.carriere === 'soldat')!;
+  const h = e.roster.find((x) => x.c.career === 'soldat')!;
   h.c.xp = 900;
   return { e, h };
 }
@@ -30,9 +31,9 @@ function salle() {
 function salle4e(carriere: string, palier: number, xp: number) {
   const e = J.nouvellePartie(3);
   e.batiments.salle = palier;
-  const h = heros4e(carriere, 3, xp);
-  e.roster.push(h);
-  return { e, h };
+  const h = heros4e(carriere, 3, xp, createHero);
+  e.etat.fixerLeGroupe([...e.etat.party, h.c]);
+  return { e, h: e.heros(h.c.id)! };
 }
 
 /** L'aperçu (`data-apercu`) d'une balise ouvrante. */
@@ -62,7 +63,7 @@ describe('un seul écran de progression', () => {
     const avant = maniement(h.c, arme);
     const { texte } = apercuDuPas(progressionDuHeros(e, h), 'capacite-de-combat');
     expect(J.acheterUnPas(e, h.c.id, { genre: 'carac', id: 'capacite-de-combat' }).refus).toBeNull();
-    const apres = maniement(h.c, arme).attaque;
+    const apres = maniement(e.heros(h.c.id)!.c, arme).attaque;
     const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant.attaque)));
     expect(ecart).toBeGreaterThan(0);
     expect(texte.split('\n')).toContain(`${articleDuCatalogue(arme).label} · ${avant.test} de ${avant.attaque} à ${apres} : +${ecart} % de chances de toucher`);
@@ -76,7 +77,7 @@ describe('un seul écran de progression', () => {
     const calme = { skill: { id: 'calme' } };
     const avant = testValue(h.c, calme);
     expect(J.acheter(e, h.c.id, { genre: 'talent', ref: { id: 'imperturbable' } })).toBeNull();
-    const apres = testValue(h.c, calme);
+    const apres = testValue(e.heros(h.c.id)!.c, calme);
     const ecart = Math.round(100 * (probabiliteDeReussite(apres) - probabiliteDeReussite(avant)));
     expect(ecart).toBeGreaterThan(0);
     expect(apercuDe(bouton).texte.split('\n')).toContain(`Calme de ${avant} à ${apres} : +${ecart} % de chances`);
@@ -115,17 +116,18 @@ describe('un seul écran de progression', () => {
     const { e, h } = salle4e('soldat', 1, 900);
     const cible = J.offresDeCarriere(h).caracs[0].id;
     const K = { genre: 'carac', id: cible } as const;
-    const augs = () => h.c.charAdvances?.[cible] ?? 0;
+    const membre = () => e.heros(h.c.id)!;
+    const augs = () => membre().c.charAdvances?.[cible] ?? 0;
     while (augs() % 5 !== 2) expect(J.acheter(e, h.c.id, K)).toBeNull();
-    const entame = J.pasDe(h, K)!;
+    const entame = J.pasDe(membre(), K)!;
     expect(entame.fois).toBe(3);
-    const html = progressionDuHeros(e, h);
+    const html = progressionDuHeros(e, membre());
     expect(boutonDuPas(html, cible).libelle).toBe(`+3 · ${entame.prix} PX`);
     expect(apercuDe(html.match(/<div class="plan"[^>]*>/)![0]).texte.split('\n')).toContain(`${libelleDeCarac(cible).abr} +3 · ${entame.prix} PX`);
     expect(J.acheterUnPas(e, h.c.id, K).refus).toBeNull();
-    const plein = J.pasDe(h, K)!;
+    const plein = J.pasDe(membre(), K)!;
     expect(plein.fois).toBe(5);
-    expect(boutonDuPas(progressionDuHeros(e, h), cible).libelle).toBe(`+5 · ${plein.prix} PX`);
+    expect(boutonDuPas(progressionDuHeros(e, membre()), cible).libelle).toBe(`+5 · ${plein.prix} PX`);
   });
 });
 
@@ -142,8 +144,7 @@ describe('le panneau d’exigences suit le modèle de progression du héros', ()
   it('4e : le panneau compte six emplacements tenus malgré deux options de Métier à +10. VDM 05 l.84', () => {
     const e = J.nouvellePartie(3);
     e.batiments.salle = 2;
-    const h = alchimiste4eAvecMetiers(10);
-    e.roster.push(h);
+    const h = alchimiste4eAvecMetiers(10, createHero);
     const html = progressionDuHeros(e, h);
     expect(progression(h.c).competencesDeCompletionValidees).toBe(6);
     expect(html).toContain('8 Compétences à +10</span><span class="cpt chiffres">6 / 8</span>');

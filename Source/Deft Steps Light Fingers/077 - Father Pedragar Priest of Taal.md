@@ -18,9 +18,7 @@ Father Pedragar is charged with the sanctity of three sites in eastern Drakwald.
 
 Pegradar was born in the village of Drakenburg over 47 summers ago. He was a childhood friend of Markus Wulfhart, the huntsman who became Karl-Franz's Huntsmarshal. The two of them are joined in grief by the fate of their home village, which was razed by a oneeyed Bonegrinder Giant. Wulfhart later hunted down this Drakwald Cyclops, but he and Pedragar still both harbour a lingering hatred of unnatural monsters. The priest of Taal believes that Wulfhart is blessed by the Lord of Nature and is trying to persuade him to enter the priesthood.
 
-<span id="page-82-0" data-folio="83"></span>V
-
-Father Pedragar follows Taal's strictures faithfully. He lives to protect sacred sites from raiders and seeks to understand the movements and motivations of the Beastmen that infest the Drakwald. He is eager to track down the Beastlord Khazrak and learn more about the oddity Moonclaw, the Lunatic Prince.
+<span id="page-82-0" data-folio="83"></span>Father Pedragar follows Taal's strictures faithfully. He lives to protect sacred sites from raiders and seeks to understand the movements and motivations of the Beastmen that infest the Drakwald. He is eager to track down the Beastlord Khazrak and learn more about the oddity Moonclaw, the Lunatic Prince.
 
 ## **Father Pedragar as Patron**
 
@@ -86,9 +84,7 @@ Any Character who completes the Pilgrimage of Stones and follows these stricture
 
 Taal's cult is a peasant's religion in Bretonnia, favoured by hunters and woodsmen. The nobility view the Old Gods with disdain, suitable for the lower orders but inferior to the Lady. Respectable Taalites are found in a few settlements, such as the Guerac Circle in Mousillon. Quenelles harbours many worshippers of Taal, perhaps related to the influence of the nearby Loren Forest.
 
-<span id="page-84-0" data-folio="85"></span>V
-
-La Maisontaal Abbey stands high in the mountains of the region and there is a cordial relationship between the monks and Duke Tancred, who respects the cult more than most Bretonnian nobles (a situation that might change were he to learn more of bagrian's experiements).
+<span id="page-84-0" data-folio="85"></span>La Maisontaal Abbey stands high in the mountains of the region and there is a cordial relationship between the monks and Duke Tancred, who respects the cult more than most Bretonnian nobles (a situation that might change were he to learn more of bagrian's experiements).
 
 Most villages have a small shrine to Taal, but Rhya is more popular, as she offers protection from famine and hardship. Bretonnian outlaws favour Taal, as they use the wilderness as a sanctuary. There are even priests of Taal who join outlaw bands, particularly those who view the Bretonnian nobility with suspicion.
 

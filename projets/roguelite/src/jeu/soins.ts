@@ -1,85 +1,95 @@
 /**
- * L'hospice de Shallya : soins, plaies pansées, opération, Larmes de Shallya.
+ * L'hospice de Shallya : les actes que la sœur vend à la compagnie, joués par l'infirmerie du noyau, et les Larmes de
+ * Shallya qu'elle prie. MyEdO/game#5122
  */
 import {
-  blessuresARendre,
-  plaiesASoigner,
-  panserLesPlaies,
-  opererLesBlessures,
-  soigner,
-  guerirDesSequelles,
-  sequelles,
-  purgerEtats,
-  opsSurLeGroupe,
-  type Money,
+  actesALaPlace, ID_DE_LA_SOEUR, mouvementDeBourse, prierParUnPnj, sequelles, soeurDeShallya, soignerParUnPnj, toBrass,
+  type FlowDeScene, type Money, type Place,
 } from '../noyau';
 
-import { GUERISON_DE_L_HOSPICE, PRIX_DE_L_HOSPICE, PRIX_DES_LARMES, PRIX_DU_SOIN_PAR_BLESSURE, SEMAINE_DE_REPOS } from './valeurs';
-import { Etat, Heros } from './etat';
-import { auComptoir, bourseDe, cotiser, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
-import { sejourDit } from './expedition';
+import { MIRACLE_DE_L_HOSPICE, PRIX_DES_LARMES, SOEUR_DE_L_HOSPICE, TARIFS_DE_L_HOSPICE, type ActeDeLHospice } from './valeurs';
+import { PartieDuRoguelite, Heros } from './etat';
+import { bourseDe, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
+import { installerALHospice, installerLesResidents } from './sejours';
 
-/** Le prix du soin par Blessure rendue au palier de l'hospice, `null` s'il est fermé. */
-export const tarifDuSoin = (e: Etat): number | null => PRIX_DU_SOIN_PAR_BLESSURE[e.batiments.temple] ?? null;
-/** Le prix du soin du héros : le tarif du palier par Blessure que le soin lui rend. */
-export const prixDuSoin = (e: Etat, h: Heros): Money | null => { const tarif = tarifDuSoin(e); return tarif == null ? null : enCouronnes(tarif * blessuresARendre(h.c)); };
+export type { ActeDeLHospice };
+type SoinVendu = Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { type: 'medicalAid' }>;
+
+/** Le tarif de l'acte au palier de l'hospice, `null` s'il n'y est pas pratiqué. */
+export const tarifDeLActe = (e: PartieDuRoguelite, acte: ActeDeLHospice): Money | null => {
+  const co = TARIFS_DE_L_HOSPICE[acte][e.batiments.temple];
+  return co == null ? null : enCouronnes(co);
+};
 /** Le prix des Larmes de Shallya au palier de l'hospice, `null` sous le palier qui les offre. */
-export const prixDeSequelle = (e: Etat): Money | null => { const co = PRIX_DES_LARMES[e.batiments.temple]; return co == null ? null : enCouronnes(co); };
+export const prixDesLarmes = (e: PartieDuRoguelite): Money | null => { const co = PRIX_DES_LARMES[e.batiments.temple]; return co == null ? null : enCouronnes(co); };
 export const blesse = (h: Heros): boolean => h.c.wounds.current < h.c.wounds.max || h.c.conditions.length > 0;
 /** Le héros attend l'hospice : blessé, ou marqué d'une séquelle. */
 export const aSoigner = (h: Heros): boolean => blesse(h) || sequelles(h.c).length > 0;
-/** Les séquelles qu'une prière de Shallya peut guérir : celles qui ont une convalescence. */
-export const sequellesGuerissables = (h: Heros): number => sequelles(h.c).filter((s) => s.jours != null).length;
 
-export function soignerAuTemple(e: Etat, id: string): string | null {
-  const h = heros(e, id);
-  const prix = h ? prixDuSoin(e, h) : null;
-  if (prix == null || !h) return 'L’hospice est fermé.';
-  const refus = cotiser(e, prix);
-  if (refus) return refus;
-  soigner(h.c, h.c.wounds.max);
-  purgerEtats(h.c, () => true, []);
-  if (e.batiments.temple >= 3 && (h.c.fate ?? 0) === 0) auComptoir(e, [h], opsSurLeGroupe([{ op: 'gainResource', resource: 'fate', amount: 1 }]));
-  return null;
+const ACTES = Object.keys(TARIFS_DE_L_HOSPICE) as ActeDeLHospice[];
+
+/** Les actes que la sœur vend au palier de l'hospice, payés par la compagnie (effet `medicalAid`). LDB 75 */
+function soinVendu(e: PartieDuRoguelite): SoinVendu {
+  return {
+    type: 'medicalAid', entityId: { id: ID_DE_LA_SOEUR }, portee: 'compagnie',
+    acts: ACTES.flatMap((act) => {
+      const tarif = tarifDeLActe(e, act);
+      return tarif == null ? [] : [{ act, ...(toBrass(tarif) ? { cost: tarif } : {}) }];
+    }),
+  };
 }
 
-export type ActeDHospice = keyof typeof PRIX_DE_L_HOSPICE;
-/** Le prix de l'acte à l'hospice, `null` sous le palier qui le pratique (panser : 1, opérer : 2). */
-export const prixDeLHospice = (e: Etat, acte: ActeDHospice): Money | null =>
-  e.batiments.temple < (acte === 'panser' ? 1 : 2) ? null : enCouronnes(PRIX_DE_L_HOSPICE[acte] / (e.batiments.temple >= 3 ? 2 : 1));
-/** Ce que l'hospice peut faire pour le héros. */
-export const actesPossibles = (h: Heros): ActeDHospice[] => { const p = plaiesASoigner(h.c); return [...(p.panser ? ['panser' as const] : []), ...(p.operer ? ['operer' as const] : [])]; };
-
-/** Pourquoi l'hospice refuse l'acte au héros (palier, séjour ailleurs, rien à soigner, bourses de la compagnie),
- *  `null` s'il l'accepte. */
-export function refusDeLHospice(e: Etat, h: Heros, acte: ActeDHospice): string | null {
-  const prix = prixDeLHospice(e, acte);
-  if (prix == null) return 'L’hospice ne pratique pas encore cet acte.';
-  const ailleurs = sejourDit(h);
-  if (ailleurs) return ailleurs;
-  if (!actesPossibles(h).includes(acte)) return acte === 'panser' ? 'Aucune plaie que les sœurs puissent panser.' : 'Rien à opérer.';
-  return refusDeLaBourse(bourseDe(e.roster), prix);
+/** L'hospice où la sœur soigne et, pour le héros `pour`, prie les Larmes de Shallya, que la compagnie paie avant la
+ *  prière (`mouvementDeBourse`). */
+function hospice(e: PartieDuRoguelite, pour?: string): Place {
+  const prix = prixDesLarmes(e);
+  return {
+    label: 'Hospice',
+    entites: [soeurDeShallya(SOEUR_DE_L_HOSPICE, [
+      { id: 'soigner', label: 'Soigner', flow: { kind: 'effet', effet: soinVendu(e) } },
+      ...(pour && prix ? [{
+        id: 'larmes', label: 'Larmes de Shallya',
+        flow: mouvementDeBourse(-toBrass(prix), 'compagnie', { kind: 'effet', effet: { type: 'castSpell', casterId: ID_DE_LA_SOEUR, sort: { id: MIRACLE_DE_L_HOSPICE }, targetId: pour, mode: 'jet' } }),
+      }] : []),
+    ])],
+  };
 }
 
-/** Confie le héros à l'hospice : les sœurs pansent ses plaies dans la journée ; opéré, il y reste une semaine. */
-export function confierALHospice(e: Etat, id: string, acte: ActeDHospice): string | null {
+/** Pourquoi l'hospice refuse l'acte au héros (palier, rien à traiter, bourses de la compagnie : le refus du noyau,
+ *  `actesALaPlace`), `null` s'il l'accepte ; le héros qui y séjourne y est soigné comme un autre. */
+export function refusDeLHospice(e: PartieDuRoguelite, h: Heros, acte: ActeDeLHospice): string | null {
+  if (tarifDeLActe(e, acte) == null) return 'L’hospice ne pratique pas encore cet acte.';
+  const actes = actesALaPlace(e.etat, hospice(e), soinVendu(e), h.c.id);
+  return 'refus' in actes ? actes.refus : actes.find((a) => a.act === acte)?.refus ?? null;
+}
+
+/** Confie le héros à la sœur pour l'acte : la compagnie le paie au lancer ; opéré, il reste une semaine à l'hospice. */
+export function confierALHospice(e: PartieDuRoguelite, id: string, acte: ActeDeLHospice): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
-  const refus = refusDeLHospice(e, h, acte) ?? cotiser(e, prixDeLHospice(e, acte)!);
+  const refus = refusDeLHospice(e, h, acte);
   if (refus) return refus;
-  const lignes = acte === 'panser' ? panserLesPlaies(h.c, GUERISON_DE_L_HOSPICE, e.graine++) : opererLesBlessures(h.c);
-  if (acte === 'operer') h.sejour = { ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS };
-  noter(e, `${lignes.join(' ')}${acte === 'operer' ? ` ${h.c.label} reste une semaine à l’hospice.` : ''}`);
-  return null;
+  const r = soignerParUnPnj(e.session, hospice(e), ID_DE_LA_SOEUR, 'soigner', id, acte);
+  if (r.journal.length) noter(e, r.journal.join(' '));
+  if (r.refus) return r.refus;
+  return acte === 'chirurgie' && !e.heros(id)?.c.dead ? installerALHospice(e, id) : null;
 }
 
-export function guerirUneSequelle(e: Etat, id: string): string | null {
-  const prix = prixDeSequelle(e);
+/** Pourquoi les sœurs ne prient pas les Larmes de Shallya pour le héros (palier, aucune séquelle, bourses de la
+ *  compagnie), `null` si elles le font. */
+export function refusDesLarmes(e: PartieDuRoguelite, h: Heros): string | null {
+  const prix = prixDesLarmes(e);
+  if (prix == null) return 'Les Larmes de Shallya ne sont pas encore offertes ici.';
+  return sequelles(h.c).length ? refusDeLaBourse(bourseDe(e.roster), prix) : 'Aucune séquelle.';
+}
+
+/** La compagnie paie les Larmes de Shallya, puis la sœur les prie sur le héros. LDB 43 l.93-97 */
+export function prierLesLarmes(e: PartieDuRoguelite, id: string): string | null {
   const h = heros(e, id);
-  if (prix == null || !h) return 'Les Larmes de Shallya ne sont pas encore offertes ici.';
-  if (!sequellesGuerissables(h)) return 'Aucune séquelle que la prière puisse guérir.';
-  const refus = cotiser(e, prix);
+  if (!h) return 'Héros introuvable.';
+  const refus = refusDesLarmes(e, h);
   if (refus) return refus;
-  noter(e, guerirDesSequelles(h.c, 1).join(' '));
-  return null;
+  const r = prierParUnPnj(e.session, hospice(e, id), ID_DE_LA_SOEUR, 'larmes', id);
+  if (r.journal.length) noter(e, r.journal.join(' '));
+  return r.refus ?? installerLesResidents(e);
 }

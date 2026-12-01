@@ -21,6 +21,12 @@
     },
     {
       "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
+      "ref": "AA 0 folio -2",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/WH - V4 - Aux Armes/00 - Index.md",
       "ref": "AA 0 folio 1",
       "occurrence": 1,
       "pdfChars": 0
@@ -34,6 +40,12 @@
     {
       "fichier": "Source/WH - V4 - La Mer de Griffe/00 - Index.md",
       "ref": "MDG 0 folio -1",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/WH - V4 - La Mer de Griffe/00 - Index.md",
+      "ref": "MDG 0 folio -3",
       "occurrence": 1,
       "pdfChars": 0
     },
@@ -164,6 +176,12 @@
       "pdfChars": 0
     },
     {
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/00 - Index.md",
+      "ref": "EDO 0 folio 1",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre/04 - Chapitre 4 - Sur la route de Bogenhafen....md",
       "ref": "EDO 4 folio 51",
       "occurrence": 1,
@@ -200,6 +218,12 @@
       "pdfChars": 0
     },
     {
+      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/00 - Index.md",
+      "ref": "MSRC 0 folio 1",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/07 - CHAPITRE 5 - Navigation fluviale.md",
       "ref": "MSRC 7 folio 32",
       "occurrence": 1,
@@ -208,6 +232,12 @@
     {
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik Compagnon/19 - CHAPITRE 17 - La vengeance du Roi des tombes.md",
       "ref": "MSRC 19 folio 124",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik/00 - Index.md",
+      "ref": "MSR 0 folio 1",
       "occurrence": 1,
       "pdfChars": 0
     },
@@ -236,8 +266,14 @@
       "pdfChars": 0
     },
     {
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/02 - Introduction.md",
-      "ref": "PDT 2 folio 5",
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/81 - Aides de jeu.md",
+      "ref": "PDTC 81 folio 126",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone Compagnon/81 - Aides de jeu.md",
+      "ref": "PDTC 81 folio 127",
       "occurrence": 1,
       "pdfChars": 0
     },
@@ -278,6 +314,66 @@
       "pdfChars": 0
     },
     {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/01 - Couverture.md",
+      "ref": "LRCC 1 folio -3",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/95 - Aides de jeu.md",
+      "ref": "LRCC 95 folio 124",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/95 - Aides de jeu.md",
+      "ref": "LRCC 95 folio 125",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu Compagnon/95 - Aides de jeu.md",
+      "ref": "LRCC 95 folio 127",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/001 - Couverture.md",
+      "ref": "LRC 1 folio -3",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/101 - Aides de jeu.md",
+      "ref": "LRC 101 folio 153",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/101 - Aides de jeu.md",
+      "ref": "LRC 101 folio 155",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/101 - Aides de jeu.md",
+      "ref": "LRC 101 folio 158",
+      "occurrence": 1,
+      "pdfChars": 29
+    },
+    {
+      "fichier": "Source/Warhammer v4 - 4.0 Le Rat Cornu/101 - Aides de jeu.md",
+      "ref": "LRC 101 folio 159",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/05 - La rive sud.md",
+      "ref": "ACE 5 folio 124",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/14 - Les Vents a l'oeuvre.md",
       "ref": "VDM 14 folio 203",
       "occurrence": 1,
@@ -287,7 +383,7 @@
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 1/03 - GUIDE DU GRAND COMTE DU MOOTLAND.md",
       "ref": "ADE I 3 folio 43",
       "occurrence": 1,
-      "pdfChars": 11
+      "pdfChars": 0
     },
     {
       "fichier": "Source/Warhammer v4 - Les archives de l'Empire volume 1/08 - Annexe II.md",

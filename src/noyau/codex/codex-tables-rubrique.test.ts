@@ -18,7 +18,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CODEX } from './registry';
-import { effectTables } from '../../data/effectTables';
+import { effectTables, rangeesNommees } from '../../data/effectTables';
+import { resolveStake } from '../../data';
+import { reecrireFlow } from '../../engine/flowCore';
+import { consequenceDeLaRangee } from '../verdictsDInterlude';
 
 /** id de table → rubriques (clés de catégorie) qui l'exposent au joueur. */
 function rubriquesParTable(): Map<string, string[]> {
@@ -58,5 +61,23 @@ describe('Codex — toute table d’effets a sa rubrique (#1612)', () => {
     expect(lignes.filter((r) => r.t === 'sub').map((r) => (r as { label: string }).label))
       .toEqual(['1–3 · Les gardes locaux vous délogent', '4–7 · Les autres mendiants du coin défendent leur place', '8–10 · D’importants échecs : la journée n’aura rien rapporté']);
     expect(lignes.length).toBeGreaterThan(3);
+  });
+});
+
+describe('Codex — les rangées tirées ont leur fiche, et l’enjeu de leurs Tests y renvoie (#5277)', () => {
+  it('toute rangée nommée est une fiche de « Rangées tirées » ; chaque Test de sa conséquence renvoie à cette fiche', () => {
+    const rubrique = CODEX.find((c) => c.key === 'effectTableRows');
+    expect(rubrique, 'rubrique « Rangées tirées » absente du Codex').toBeTruthy();
+    const ids = new Set(rubrique!.items.map((i) => i.id));
+    const rangees = rangeesNommees();
+    expect(rangees.length, 'non-vacuité').toBeGreaterThan(0);
+    expect(rangees.map((r) => r.rangee.id).filter((id) => !ids.has(id)), 'rangées nommées sans fiche').toEqual([]);
+    const renvois: [string, ReturnType<typeof resolveStake>['rule']][] = [];
+    for (const { rangee } of rangees) {
+      const flux = consequenceDeLaRangee(rangee);
+      if (flux) reecrireFlow(flux, (n) => { if (n.kind === 'test') renvois.push([rangee.id, resolveStake(n.test.stake!).rule]); return n; });
+    }
+    expect(renvois.length, 'non-vacuité : des rangées portent un Test').toBeGreaterThan(0);
+    expect(renvois.filter(([id, rule]) => rule?.category !== 'effectTableRows' || rule.id !== id)).toEqual([]);
   });
 });

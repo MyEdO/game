@@ -15,17 +15,19 @@ import { testScene } from '../scenes/test-fixture';
 import { FLOWS } from './rollFlowSpecs';
 import { pratiquer } from './interlude.testkit';
 
-/** Le Test de Revenus d'un héros dont chaque Caractéristique vaut `valeur`, Exténué de `extenue`, jeté puis fixé à `de`. */
+/** Le Test de Revenus d'un héros dont chaque Caractéristique vaut `valeur`, sans Augmentation de Compétence, Exténué de
+ *  `extenue`, jeté puis fixé à `de`. */
 function revenusAuDe(valeur: number, extenue: number, de: number) {
   const banc = ouvrirLeBanc({ desFixes: true });
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H', seed: 1, manualChars: tableTotale(CHAR_KEYS, () => valeur) });
+  h.skills = h.skills.map((k) => ({ ...k, advances: 0 }));
   if (extenue) addCondition(h, 'extenue', extenue);
   banc.setState({ party: [h], battle: null, interlude: null, bank: [], pendingOrders: [], pendingActivity: null, journal: [] });
   banc.getState().lancerLaScene(testScene());
   banc.getState().ouvrirLInterlude(3);
   draineCascade(banc.getState);
   const itl = banc.getState().interlude!;
-  itl.perHero[h.id] = { ...itl.perHero[h.id], fx: undefined, left: 3 };
+  itl.perHero[h.id] = { ...itl.perHero[h.id], modificateurs: undefined, left: 3 };
   banc.setState({ interlude: { ...itl } });
   pratiquer(banc.getState, h.id, 'revenus');
   banc.getState().jetLancer('activite');

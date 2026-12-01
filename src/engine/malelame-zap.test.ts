@@ -52,15 +52,15 @@ describe('ZAP ! par la malelame à une main du catalogue (MDG 16 l.536)', () => 
 const blessuresDe = (w: Weapon, c: Combatant): number => woundsFromHit(w, c, 'corps', 100, 0, 1, undefined);
 const malelameADeuxMains = (): Weapon => weaponFromTrait({ id: 'arme', value: 8, arg: 'malelame-a-deux-mains' })!;
 
-describe('la décharge de la malelame à deux mains ignore les PA des armures métalliques (ZI 13 l.199)', () => {
+describe('la malelame à deux mains porte l’Atout Zzap ! (LRCC 21 l.73 ; ZI 13 l.199)', () => {
   it('ignore les PA d’une armure en métal', () => {
     const c = cible(MAILLES);
     expect(blessuresDe(malelameADeuxMains(), c)).toBe(100 - bonus(c.characteristics.endurance));
   });
 
-  it('compte tous les PA d’une armure d’une autre matière', () => {
+  it('retire 1 PA à une armure d’une autre matière', () => {
     const c = cible(PEAU);
-    expect(blessuresDe(malelameADeuxMains(), c)).toBe(100 - bonus(c.characteristics.endurance) - 3);
+    expect(blessuresDe(malelameADeuxMains(), c)).toBe(100 - bonus(c.characteristics.endurance) - 2);
   });
 
   it('s’additionne à l’ignorance de PA d’un enchantement, sans être écrasée', () => {

@@ -78,7 +78,9 @@ const DATA_CIBLES = [
 const docs = new Map();
 for (const [rel] of DATA_CIBLES) {
   if (docs.has(rel)) continue;
-  const brut = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const fichier = path.join(ROOT, rel);
+  if (rel === 'src/data/interludeEvents.json' && !fs.existsSync(fichier)) continue;
+  const brut = fs.readFileSync(fichier, 'utf8');
   const doc = JSON.parse(brut);
   if (JSON.stringify(doc, null, 2) !== brut) { echecs.push(`${rel} : FORME NON CANONIQUE (pas \`JSON.stringify(doc, null, 2)\`)`); continue; }
   docs.set(rel, { brut, doc, migres: 0, deja: 0 });

@@ -9,7 +9,6 @@ import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
 import { MAIN_RENDUE } from '../combatEffects';
 import { blessuresDeBase, blessuresSurLeProfil } from '../../engine/combattantDeTest.testkit';
-import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -78,18 +77,18 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const lues = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     const e = after.combatants.find((c) => c.id === 'e1')!;
-    const lines = after.log.map((l) => `${l.kind}:${texteDe(l.entree)}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte === 'ligne' ? l.entree.texte : Object.values(l.entree).join(' ')}`);
     const rngProbe = battleRng().int(1, 100);
     expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: e.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {
         "before": 20,
         "lines": [
-          "information:Démon — Sauvegarde : dé 8, soit 8.",
+          "information:de Démon Sauvegarde 8 8",
           "attaque:Hardi touche le Démon.",
           "information:Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
         ],
         "lues": [
-          "Démon — Sauvegarde : dé 8, soit 8.",
+          "",
           "Hardi touche le Démon.",
           "Démon ignore le coup — sauvegarde 1d10 : 8 ≥ Démoniaque (8+).",
         ],
@@ -113,7 +112,7 @@ describe('GOLDEN — sauvegardes post-touche (applyAttackResult)', () => {
     const lues = draineEtLit(banc.getState); // la fenêtre est jouée : c'est LÀ que le 1d10 tombe
     const after = banc.getState().battle!;
     const t = after.combatants.find((c) => c.id === 'h1')!;
-    const lines = after.log.map((l) => `${l.kind}:${texteDe(l.entree)}`);
+    const lines = after.log.map((l) => `${l.kind}:${l.entree.sorte === 'ligne' ? l.entree.texte : Object.values(l.entree).join(' ')}`);
     const rngProbe = battleRng().int(1, 100);
     expect({ suspended: suspended === MAIN_RENDUE, before, woundsAfter: t.wounds.current, lines, lues, rngProbe }).toMatchInlineSnapshot(`
       {

@@ -31,7 +31,7 @@ function veteran() {
 /** Ce qu'une aventure précédente a laissé : une planque, un investissement, une Faveur Mineure due. */
 const HERITAGE = (heroId: string) => ({
   bank: [{ uid: 'depot-planque', heroId, kind: 'planque' as const, brass: 100, rate: 0 }, { uid: 'depot-invest', heroId, kind: 'investir' as const, brass: 100, rate: 1 }],
-  favors: [{ id: 'favor-1', heroId, level: 'mineure' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 }],
+  favors: [{ id: 'favor-1', heroId, level: 'mineure' as const, sens: 'due' as const, owedTo: 'Un échevin', desc: 'Un service', progress: 0 }],
 });
 
 /** Les lignes que `geste` a ajoutées au journal. */
@@ -152,6 +152,7 @@ describe('refusDuTirage — un geste qui ne consomme pas d’Activité', () => {
   it('retirerDeLaBanque (planque) : retirer reste PERMIS sans Activité restante (LDB 23 l.170)', () => {
     const { banc, heroId } = sansActivite();
     banc.actions.retirerDeLaBanque('depot-planque');
+    draineCascade(banc.getState);
     expect(banc.getState().bank.filter((b) => b.heroId === heroId && b.kind === 'planque' && b.brass === 100)).toEqual([]);
   });
 

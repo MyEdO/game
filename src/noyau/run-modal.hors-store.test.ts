@@ -97,7 +97,7 @@ describe('Course (Courir) — modale du Test `course` (LDB 15 l.41)', () => {
     expect(banc.getState().pendingRun).toBeNull();
   });
 
-  // LDB 10 (`11 - _3znysh7.md:47`), Sprinter : la Course forcée AVANT le jet (Résilience) court sur le
+  // LDB 10 (`11 - Sens de l'orientation.md:47`), Sprinter : la Course forcée AVANT le jet (Résilience) court sur le
   // Mouvement compté de la Course, comme le jet tiré.
   for (const sprinter of [false, true]) it(`Course forcée avant le jet : distance sur M${sprinter ? ' + 1 (Sprinter)' : ''}`, () => {
     const { H } = setup((hero) => {

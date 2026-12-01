@@ -68,6 +68,7 @@ const doc = document(
   {
     max: z.union([nommerNoeud(z.number(), { label: 'nombre' }), termeBonusDe, maxiSortsDuDomaine]).nullable(),
     test: talentTestSchema.nullable(),
+    editionExclusive: z.literal(true).optional(),
     specs: specsSchema.optional(),
     size: sizeCategorySchema.optional(),
     specsSource: specsSourceSchema.optional(),
@@ -89,6 +90,7 @@ const doc = document(
   {
     max: { label: 'Maximum', hint: 'Nombre maximum d’achats du Talent' },
     test: { label: 'Test associé', hint: 'Compétence/Caractéristique/spécialisation dont le Talent modifie le jet' },
+    editionExclusive: { label: 'Propre à son édition', hint: 'Seule l’édition du livre source propose ce Talent en Apprentissage.' },
     specs: { label: 'Spécialisations', hint: 'Liste fermée de spécialisations proposées' },
     size: { label: 'Taille requise' },
     specsSource: { label: 'Registre de spécialisations' },

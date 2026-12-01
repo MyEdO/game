@@ -1,4 +1,4 @@
-*Pages PDF 235-239*
+*Pages PDF 235-240*
 
 # <span id="page-234-0" data-folio="233"></span>**LES RÈGLES MAGIQUES**
 

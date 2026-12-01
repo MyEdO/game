@@ -15,19 +15,19 @@ import {
   ROLES,
   SORTS_DES_VOIES,
   TAILLE_DU_GROUPE,
-  type Etat,
+  type PartieDuRoguelite,
   type Heros,
 } from './index';
 import { porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
-import { couronnes, poserLaBourse } from './bourse.testkit';
+import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
 /** Une partie au relais `palier`, bâti par le jeu (`ameliorer`). */
-function auRelais(graine: number, palier: number): Etat {
+function auRelais(graine: number, palier: number): PartieDuRoguelite {
   const e = nouvellePartie(graine);
-  poserLaBourse(e, 10_000); e.trophees = 10;
+  poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   for (let i = 0; i < palier; i++) expect(ameliorer(e, 'relais')).toBeNull();
   return e;
 }
@@ -44,23 +44,26 @@ describe('recrues du relais', () => {
     for (const k of ['capacite-de-combat', 'endurance', 'force-mentale'] as const) expect(h.c.charAdvances?.[k] ?? 0).toBeGreaterThanOrEqual(5);
   });
 
-  it('un tirage propose de quoi monter un groupe entier, un de plus par palier, chaque rôle avant qu’un rôle revienne', () => {
-    for (let graine = 1; graine <= 10; graine++) {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9, 10])(
+    'graine %i : de quoi monter un groupe entier, un de plus par palier, chaque rôle avant qu’un rôle revienne',
+    (graine) => {
       for (const palier of [0, 1, 2]) {
         const e = auRelais(graine, palier);
-        const roles = e.candidats.map((c) => roleDe(c.carriere));
-        expect(roles).toHaveLength(candidatsAuPalier(palier));
-        expect(roles.length).toBeGreaterThanOrEqual(TAILLE_DU_GROUPE);
-        expect(new Set(roles).size).toBe(Math.min(roles.length, Object.keys(ROLES).length));
+        try {
+          const roles = e.candidats.map((c) => roleDe(c.c.career));
+          expect(roles).toHaveLength(candidatsAuPalier(palier));
+          expect(roles.length).toBeGreaterThanOrEqual(TAILLE_DU_GROUPE);
+          expect(new Set(roles).size).toBe(Math.min(roles.length, Object.keys(ROLES).length));
+        } finally { e.session.partie.fermer(); }
       }
-    }
-  });
+    },
+  );
 
   it('la recrue tire une espèce que sa carrière admet', () => {
     const e = nouvellePartie(5);
     for (let i = 0; i < 6; i++) {
-      expect(recrue(e, profilDe('tueur')).espece).toBe('nains');
-      expect(recrue(e, profilDe('nonne')).espece).toBe('humains-reiklander');
+      expect(recrue(e, profilDe('tueur')).c.species).toBe('nains');
+      expect(recrue(e, profilDe('nonne')).c.species).toBe('humains-reiklander');
     }
   });
 
@@ -97,14 +100,14 @@ describe('recrues du relais', () => {
     const e = auRelais(8, 1);
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe('tueur'));
-    e.roster.push(h);
-    const tenue = (uid?: string) => h.c.items?.find((i) => i.uid === uid);
-    const melee = () => h.c.loadouts!.find((l) => tenue(l.main)?.kind === 'melee')!;
-    expect(tenue(melee().main)?.spec).toBe('Hache');
+    const membre = () => e.heros(h.c.id)!.c;
+    const tenue = (uid?: string) => membre().items?.find((i) => i.uid === uid);
+    const melee = () => membre().loadouts!.find((l) => tenue(l.main)?.kind === 'melee')!;
+    expect(tenue(melee().main)).toMatchObject({ spec: 'Hache', shape: { id: 'hache' } });
     expect(tenue(melee().secondaire)?.trappingId).toBe('dague');
     h.c.xp = 1000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
-    expect(tenue(melee().main)?.spec).toBe('Hache');
+    expect(tenue(melee().main)).toMatchObject({ spec: 'Hache', shape: { id: 'hache' } });
     expect(tenue(melee().secondaire)?.trappingId).toBe('arme-simple');
   });
 
@@ -120,18 +123,18 @@ describe('recrues du relais', () => {
   it('la compagnie de départ : le Soldat et la Nonne, puis deux autres carrières du relais 0 tirées sans doublon', () => {
     const compositions = new Set<string>();
     for (let graine = 1; graine <= 40; graine++) {
-      const carrieres = nouvellePartie(graine).roster.map((h) => h.carriere);
+      const carrieres = nouvellePartie(graine).roster.map((h) => h.c.career);
       expect(carrieres).toHaveLength(4);
       expect(carrieres.slice(0, 2)).toEqual(['soldat', 'nonne']);
       expect(new Set(carrieres).size).toBe(4);
-      for (const id of carrieres) expect(profilDe(id).relais).toBe(0);
+      for (const id of carrieres) expect(profilDe(id!).relais).toBe(0);
       compositions.add([...carrieres].sort().join(','));
     }
     expect(compositions.size).toBeGreaterThanOrEqual(3);
   });
 
   it('le bouclier du Soldat de la partie fixe coche une case de son niveau 1', () => {
-    const soldat = nouvellePartie(42).roster.find((h) => h.carriere === 'soldat')!;
+    const soldat = nouvellePartie(42).roster.find((h) => h.c.career === 'soldat')!;
     expect(soldat.c.careerLevel).toBe(1);
     expect(soldat.c.items?.some((objet) => objet.trappingId === 'bouclier')).toBe(true);
     expect(soldat.c.casesDeCarriere?.soldat?.[1]?.dotations).toHaveLength(1);
@@ -144,8 +147,8 @@ describe('recrues du relais', () => {
       const h = recrue(e, profilDe('pretre-guerrier'));
       const dieu = dieuDe(h.c)!;
       dieux.add(dieu);
-      expect(voieDe(h.carriere, h.c)).toMatchObject({ talent: 'invocation', spec: dieu });
-      expect(voieDe(h.carriere, h.c)!.sorts.length).toBeGreaterThan(0);
+      expect(voieDe(h.c.career, h.c)).toMatchObject({ talent: 'invocation', spec: dieu });
+      expect(voieDe(h.c.career, h.c)!.sorts.length).toBeGreaterThan(0);
     }
     expect([...dieux].sort()).toEqual(['myrmidia', 'sigmar', 'ulric']);
   });
@@ -153,14 +156,13 @@ describe('recrues du relais', () => {
 
 describe('forge : l’armure qui gêne l’Incantation', () => {
   /** Un mage du Collège `id` au niveau 2, sa Magie des Arcanes achetée à la salle d'armes, la forge au palier 1. */
-  function mage(id: string): { e: Etat; h: Heros } {
+  function mage(id: string): { e: PartieDuRoguelite; h: Heros } {
     const e = auRelais(11, 0);
     expect(ameliorer(e, 'salle')).toBeNull();
     expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe(id));
-    h.c = porterAuNiveau(h.c, 2);
+    Object.assign(h.c, porterAuNiveau(h.c, 2));
     h.c.xp = 1000;
-    e.roster.push(h);
     const voie = voieDe(id, h.c)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();
     return { e, h };

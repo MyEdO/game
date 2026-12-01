@@ -1,7 +1,7 @@
 /**
  * GARDES GÉNÉRIQUES DU DESSIN D'UN COMBATTANT SUR LES DONNÉES LIVRÉES (#5410, #5411).
  * Questions : toute créature du Bestiaire (`creatureToCombatant`) → le plan de bestiaire de son espèce → se dessine-t-elle
- * d'une seule façon (base humanoïde `porteeDuCombattant`, ou corps de générateur `formeDuCombattant`), sauf espèce omise ?
+ * d'une seule façon (base humanoïde avec tête, ou corps de générateur `formeDuCombattant`), sauf espèce omise ?
  * Toute espèce jouable (`species.json`) → sa race d'apparence (`refChar`) → son plan → sa race de rendu colore-t-elle la
  * peau, les cheveux et les yeux de sa portée ?
  * Primitives : `porteeDuCombattant`, `formeDuCombattant`, `creatureToCombatant`, sous `catalogueDuProcessus`.
@@ -17,14 +17,17 @@ import { creatureToCombatant } from '../monde/spawn';
 import { formeDuCombattant, porteeDuCombattant } from './combattant';
 
 describe('le dessin des créatures livrées', () => {
-  it('toute créature a un plan omis, ou exactement une base humanoïde ou un corps de générateur (#5410)', () => {
+  it('toute créature a un plan omis, une base humanoïde avec tête ou un corps de générateur (#5410, #5408)', () => {
     const cat = catalogueDuProcessus();
     const creatures = collectionDuCatalogue('creatures', cat);
     const fautives = creatures.flatMap((creature) => {
       const c = creatureToCombatant(creature, creature.id);
       if (entreeDe('planDeBestiaire', entreeDe('species', c.species, cat)?.refChar ?? c.species, cat)?.omis !== undefined) return [];
-      const facons = [porteeDuCombattant(c, cat) !== null, formeDuCombattant(c, cat)?.corps !== undefined].filter(Boolean).length;
-      return facons === 1 ? [] : [`${creature.id} (${c.species ?? 'sans espèce'}) : ${facons} façons`];
+      const portee = porteeDuCombattant(c, cat);
+      const facons = [portee !== null, formeDuCombattant(c, cat)?.corps !== undefined].filter(Boolean).length;
+      if (facons !== 1) return [`${creature.id} (${c.species ?? 'sans espèce'}) : ${facons} façons`];
+      if (portee && !portee.portees.some((p) => p.cle.champ === 'tete')) return [`${creature.id} (${c.species}) : aucune tête`];
+      return [];
     });
     expect(fautives, `${fautives.length} sur ${creatures.length} créatures`).toEqual([]);
   });

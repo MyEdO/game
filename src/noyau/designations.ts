@@ -6,7 +6,9 @@
  * rend pas. Un genre neuf : un alias et une entrée ici, rien dans l'hôte.
  */
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Combatant } from '../engine/types';
+import { catalogueDu } from '../engine/catalogueDu';
 import { herosHorsScene, herosPlaces, membresDeLaCompagnieDuGroupe } from './compagnies';
 import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
@@ -14,12 +16,10 @@ import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
 import { scenesDuRegistre } from './monde/registreDesScenes';
 import { itemLabel } from '../engine/items';
-import { findMoraleFactor } from '../engine/crewMorale';
-import {
-  ACTIONS, NAVAL_TRAITS, apparences, careers, conditionIds, crewRoles, findConditionById, findCreatureById, findSeaShantyById,
-  findTrappingById, maneuvers, pregens, profilsStandard, shipStations, skills, spells, talents, trappingsInstanciables, TAVERN_GAMES,
-} from '../data';
-import { ACTIVITIES, rangeesDesSites } from '../data';
+import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { trappingsInstanciables } from '../data/schemas/catalogue/trappingsInstanciables';
+import { file as fichierActions } from '../data/schemas/defs/actions';
 import { cleDEntrainement, entrainementOptions, libelleDEntrainement, qualitesDArtisanat } from '../engine/activities';
 import { parseRefKey } from '../engine/careerSlots';
 import { libelleDePsy } from '../engine/psych/ciblage';
@@ -37,6 +37,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
+import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn } from './monde/combatants';
 import { choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
@@ -47,9 +48,9 @@ import { seaActivitiesCatalog } from './seaActivities';
 import { catalogEntryOf, libelleDeLaRepartition, lignesDAchat } from './merchantFlow';
 import { bulkCarriers } from './carriers';
 import { offresDeCargaison } from './cargaison';
-import { depotEnVue, libelleDuDepot } from './interludeEnVue';
+import { libelleDuDepot, presentationDuDepot } from './interludeEnVue';
+import { nomEnVue } from './visionDuGroupe';
 import { findCargoById } from '../engine/cargo';
-import { BATTLE_HAZARDS } from '../engine/massBattle';
 import { battleSceneById, postesDeBataille } from './massBattleFlow';
 
 /** Un combattant : la file de combat et le groupe (`porteurParId`, `monde/combatants.ts`). */
@@ -178,7 +179,7 @@ export type IdDePosteDeBataille = string;
 export type IdDePointDInteret = string;
 /** Un jeu de taverne du catalogue (`tavern-games.json`). */
 export type IdDeJeuDeTaverne = string;
-/** Un profil standard (`profilsStandard`, LDB 77 l.7). */
+/** LDB 77 l.7 */
 export type IdDeProfilStandard = string;
 /** Une route de la carte du monde (`MapRoute.id`). */
 export type IdDeRoute = string;
@@ -209,6 +210,8 @@ export type IdDeStadeDIndice = string;
 /** Un Trait psychologique porté par un héros du groupe, par sa clé d'instance (`traitsPsyChoisissables`,
  *  `verdictsDInterlude.ts`). */
 export type IdDeTraitPsyPorte = string;
+/** LDB 85 l.100-118 ; CRB 115 l.334-354 */
+export type IdDeDisciplineDeDressage = string;
 /** Une classe de passage d'un véhicule à passage payant (`VehicleData.travel.classes`). */
 export type IdDeClasseDePassage = string;
 /** Une option d'une étape « choix » de la séquence ouverte, par sa clé (`CascadeStep.options`). */
@@ -217,12 +220,14 @@ export type IdDOptionDEtape = string;
 /** Le nom en mots du joueur de l'élément d'un id (`null` : l'élément n'a pas de nom). */
 type Nommer = (id: string) => string | null;
 
+type JeuDesDesignations = Jeu & Partial<CatalogueDeLaPartie>;
+
 /** Une désignation : son nom en mots, les ids valides qu'elle lit dans l'état, et le nommage de ses éléments sur un
  *  état, ce qu'il lit de l'état bâti une fois par lecture, chaque id ne faisant que le consulter. */
 export interface Designation {
   mot: string;
-  lire: (s: Jeu) => readonly string[];
-  nom: (s: Jeu) => Nommer;
+  lire: (s: JeuDesDesignations) => readonly string[];
+  nom: (s: JeuDesDesignations) => Nommer;
 }
 
 const ids = (xs: readonly { id: string }[]): string[] => xs.map((x) => x.id);
@@ -238,6 +243,15 @@ const indexe = <T>(xs: readonly T[], cle: (x: T) => string, nommer: (x: T) => st
 };
 /** Le nommage des éléments de `xs` par leur `label`. */
 const parLabel = (xs: readonly { id: string; label?: string }[]): Nommer => indexe(xs, (x) => x.id, (x) => x.label ?? null);
+const designationDeCollection = (cle: 'pregens' | 'spells' | 'etats' | 'activities' | 'talents' | 'careers' | 'skills' |
+  'tavernGames' | 'shipStations' | 'navalTraits' | 'maneuvers' | 'massBattleHazards' | 'citesTemples'): Pick<Designation, 'lire' | 'nom'> => ({
+  lire: (s) => ids(collectionDuCatalogue(cle, catalogueDu(s))),
+  nom: (s) => parLabel(collectionDuCatalogue(cle, catalogueDu(s))),
+});
+const nomDeLEntree = (cle: 'trappings' | 'seaShanties' | 'crewMoraleFactors' | 'creatures'): Designation['nom'] => (s) => {
+  const cat = catalogueDu(s);
+  return (id) => entreeDe(cle, id, cat)?.label ?? null;
+};
 const sansNom: Nommer = () => null;
 const atoutsDeLattaque = (s: Jeu) => (fenetreDAttaque(s)?.choixDAtout?.options ?? []).flatMap((o) =>
   o.valeur === null ? [] : [{ id: o.valeur, label: o.libelle }]);
@@ -270,9 +284,9 @@ const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => ac
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: Jeu) => s.party.flatMap(entrainementOptions);
 /** Les armes dont le lanceur du Sort en attente peut donner la forme (`conjureFormOptions`), LDB 47. */
-const formesConjurables = (s: Jeu): string[] => {
+const formesConjurables = (s: JeuDesDesignations): string[] => {
   const lanceur = s.pendingCast ? actorIn(s, s.pendingCast.casterId) : undefined;
-  return lanceur ? conjureFormOptions(lanceur).map((f) => f.weapon) : [];
+  return lanceur ? conjureFormOptions(lanceur, catalogueDu(s)).map((f) => f.weapon) : [];
 };
 const nomDePossession = (s: Jeu): Nommer => indexe(s.possessions, (p) => p.uid, (p) => p.label ?? null);
 const lignesDuButin = (s: Jeu) => [...(s.pendingLoot?.gear ?? []), ...(s.pendingVictory?.gear ?? [])];
@@ -280,8 +294,10 @@ const lesAttaques = (s: Jeu) => {
   const actif = s.battle ? activeCombatant(s.battle) : undefined;
   return actif && s.battle ? availableAttacks(s.scene, actif, s.battle) : [];
 };
-const lesRamassables = (s: Jeu) =>
-  (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDuNarratif(s.campaignNarratif), s.objetsAuSol));
+const lesRamassables = (s: JeuDesDesignations) => {
+  const objetDe = objetDuNarratif(s.campaignNarratif, catalogueDu(s));
+  return (s.scene?.entities ?? []).flatMap((e) => entityPickables(e, s.flags, objetDe, s.objetsAuSol));
+};
 const nomDArticle = (id: string): string | null => catalogEntryOf(id)?.label ?? null;
 const lesTraitsPsyPortes = (s: Jeu) => s.party.flatMap(traitsPsyChoisissables);
 const lesClassesDePassage = (): string[] => sansDoublon(travelVehicles().flatMap((v) => (vehicleTravel(v.id)?.classes ?? []).map((c) => c.id)));
@@ -316,19 +332,19 @@ export const DESIGNATIONS = {
   },
   IdDeCombattantPromouvable: { mot: 'id de combattant promouvable', lire: actFirstIds, nom: nomDeCombattant },
   IdDeTireurRapide: { mot: 'id de tireur rapide', lire: (s) => preemptShooterIds(() => s), nom: nomDeCombattant },
-  IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: (_s) => (id) => findSeaShantyById(id)?.label ?? null },
-  IdDeFormeConjuree: { mot: 'id de forme conjurée', lire: formesConjurables, nom: (_s) => (id) => findTrappingById(id)?.label ?? null },
+  IdDeChanson: { mot: 'id de chanson', lire: chansonsDuChanteur, nom: nomDeLEntree('seaShanties') },
+  IdDeFormeConjuree: { mot: 'id de forme conjurée', lire: formesConjurables, nom: nomDeLEntree('trappings') },
   IdDeChoixDeCibles: {
     mot: 'id de choix de cibles',
     lire: (s) => ids(choixDeCiblesEnAttente(s)),
     nom: (s) => parLabel(choixDeCiblesEnAttente(s)),
   },
-  IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: (_s) => (id) => findMoraleFactor(id)?.label ?? null },
+  IdDeChoixDePaie: { mot: 'id de choix de paie', lire: choixDePaieOuverts, nom: nomDeLEntree('crewMoraleFactors') },
   IdDeCreatureADepecer: { mot: 'id de créature à dépecer', lire: creaturesADepecer, nom: nomDuVaincu },
   IdDAdversaireDuBattement: { mot: 'id d’adversaire du Battement', lire: (s) => ids(adversairesDuBattement(s)), nom: nomDeCombattant },
   IdDAdversaireADistraire: { mot: 'id d’adversaire à distraire', lire: (s) => ids(adversairesADistraire(s)), nom: nomDeCombattant },
   IdDuCoupleMonte: { mot: 'id du couple monté', lire: idsDuCoupleMonte, nom: nomDeCombattant },
-  IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: () => ids(seaActivitiesCatalog()), nom: (_s) => parLabel(seaActivitiesCatalog()) },
+  IdDActiviteEnMer: { mot: 'id d’Activité en mer', lire: (s) => ids(seaActivitiesCatalog(undefined, catalogueDu(s))), nom: (s) => parLabel(seaActivitiesCatalog(undefined, catalogueDu(s))) },
   IdDeReponseDeDialogue: { mot: 'id de réponse de dialogue', lire: (s) => ids(reponsesDuNoeud(s)), nom: (s) => parLabel(reponsesDuNoeud(s)) },
   IdDePlaieDeLOperation: {
     mot: 'id de plaie de l’opération',
@@ -336,8 +352,12 @@ export const DESIGNATIONS = {
     nom: (s) => indexe(plaiesDeLOperation(s), (p) => p.uid, (p) => p.label),
   },
   IdDePorte: { mot: 'id de porte', lire: (s) => ids(portesDuMobile(s)), nom: (_s) => sansNom },
-  IdDePretire: { mot: 'id de pré-tiré', lire: () => ids(pregens), nom: (_s) => parLabel(pregens) },
-  IdDIntention: { mot: 'id d’intention', lire: () => ids(ACTIONS.filter((a) => a.run === 'armerLIntention')), nom: (_s) => parLabel(ACTIONS) },
+  IdDePretire: { mot: 'id de pré-tiré', ...designationDeCollection('pregens') },
+  IdDIntention: {
+    mot: 'id d’intention',
+    lire: (s) => ids((catalogueDu(s)[fichierActions] ?? []).filter((a) => a.run === 'armerLIntention')),
+    nom: (s) => parLabel(catalogueDu(s)[fichierActions] ?? []),
+  },
   IdDArticle: { mot: 'id d’article', lire: (s) => ids(s.merchant?.stock ?? []), nom: (_s) => nomDArticle },
   IdDArticleAAcheter: {
     mot: 'id d’article à acheter',
@@ -354,7 +374,10 @@ export const DESIGNATIONS = {
   IdDeCargaison: {
     mot: 'id de cargaison',
     lire: (s) => bulkCarriers(s).flatMap((c) => c.cargo.map((l) => l.uid)),
-    nom: (s) => indexe(bulkCarriers(s).flatMap((c) => c.cargo), (l) => l.uid, (l) => findCargoById(l.cargoId)?.label ?? null),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return indexe(bulkCarriers(s).flatMap((c) => c.cargo), (l) => l.uid, (l) => findCargoById(l.cargoId, cat)?.label ?? null);
+    },
   },
   IdDOffreDeCargaison: {
     mot: 'id d’offre de cargaison',
@@ -364,34 +387,58 @@ export const DESIGNATIONS = {
   IdDeDepot: {
     mot: 'id de dépôt',
     lire: (s) => s.bank.map((d) => d.uid),
-    nom: (s) => {
-      return indexe(s.bank, (d) => d.uid, (d) => libelleDuDepot(depotEnVue(s, d)));
-    },
+    nom: (s) => indexe(
+      s.bank.map((d) => ({ d, nom: nomEnVue(s, d.heroId) })),
+      ({ d }) => d.uid,
+      ({ d, nom }) => libelleDuDepot(presentationDuDepot(d, nom)),
+    ),
   },
-  IdDeSort: { mot: 'id de sort', lire: () => ids(spells), nom: (_s) => parLabel(spells) },
+  IdDeSort: { mot: 'id de sort', ...designationDeCollection('spells') },
   IdDePanoplie: { mot: 'id de panoplie', lire: (s) => sansDoublon(ids(lesPanoplies(s))), nom: (s) => parLabel(lesPanoplies(s)) },
-  IdDeCondition: { mot: 'id d’État', lire: conditionIds, nom: (_s) => (id) => findConditionById(id)?.label ?? null },
+  IdDeCondition: { mot: 'id d’État', ...designationDeCollection('etats') },
   IdDeFaveur: { mot: 'id de Faveur', lire: (s) => ids(s.favors), nom: (_s) => sansNom },
-  IdDActivite: { mot: 'id d’Activité', lire: () => ids(ACTIVITIES), nom: (_s) => parLabel(ACTIVITIES) },
-  IdDeRangeeDeSite: { mot: 'id de rangée de site', lire: () => ids(rangeesDesSites), nom: (_s) => parLabel(rangeesDesSites) },
-  IdDeFouille: { mot: 'id de fouille', lire: () => sansDoublon(rangeesDesSites.flatMap((r) => r.fouilles)), nom: (_s) => parLabel(ACTIVITIES) },
-  IdDObjetDuCatalogue: { mot: 'id d’objet du catalogue', lire: () => ids(trappingsInstanciables()), nom: (_s) => (id) => findTrappingById(id)?.label ?? null },
-  IdDeQualiteDArtisanat: { mot: 'id de qualité d’Artisanat', lire: () => [...qualitesDArtisanat().atouts, ...qualitesDArtisanat().defauts], nom: (_s) => sansNom },
+  IdDActivite: { mot: 'id d’Activité', ...designationDeCollection('activities') },
+  IdDeRangeeDeSite: { mot: 'id de rangée de site', ...designationDeCollection('citesTemples') },
+  IdDeFouille: {
+    mot: 'id de fouille',
+    lire: (s) => sansDoublon(collectionDuCatalogue('citesTemples', catalogueDu(s)).flatMap((r) => r.fouilles)),
+    nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
+  },
+  IdDObjetDuCatalogue: {
+    mot: 'id d’objet du catalogue',
+    lire: (s) => ids(trappingsInstanciables(catalogueDu(s))),
+    nom: nomDeLEntree('trappings'),
+  },
+  IdDeQualiteDArtisanat: {
+    mot: 'id de qualité d’Artisanat',
+    lire: (s) => {
+      const { atouts, defauts } = qualitesDArtisanat(catalogueDu(s));
+      return [...atouts, ...defauts];
+    },
+    nom: (_s) => sansNom,
+  },
   IdDAtoutOptionnel: { mot: 'id d’Atout au choix', lire: (s) => ids(atoutsDeLattaque(s)), nom: (s) => parLabel(atoutsDeLattaque(s)) },
   IdDApparence: {
     mot: 'id d’apparence',
-    lire: () => sansDoublon([...ids(apparences), ...trappingsInstanciables().flatMap((t) => (t.shape ? [t.shape.id] : []))]),
-    nom: (_s) => parLabel(apparences),
+    lire: (s) => {
+      const cat = catalogueDu(s);
+      return sansDoublon([...ids(collectionDuCatalogue('apparences', cat)), ...trappingsInstanciables(cat).flatMap((t) => (t.shape ? [t.shape.id] : []))]);
+    },
+    nom: (s) => parLabel(collectionDuCatalogue('apparences', catalogueDu(s))),
   },
-  IdDeTalent: { mot: 'id de Talent', lire: () => ids(talents), nom: (_s) => parLabel(talents) },
-  IdDeCarriere: { mot: 'id de Carrière', lire: () => ids(careers), nom: (_s) => parLabel(careers) },
+  IdDeTalent: { mot: 'id de Talent', ...designationDeCollection('talents') },
+  IdDeCarriere: { mot: 'id de Carrière', ...designationDeCollection('careers') },
   IdDeCreneau: { mot: 'id d’emplacement de carrière', lire: (s) => sansDoublon(herosHorsScene(s).flatMap(creneauxDuHeros)), nom: (_s) => sansNom },
   IdDeCompetenceOuDeTalent: {
     mot: 'id de Compétence ou de Talent',
-    lire: () => sansDoublon([...ids(skills), ...ids(talents)]),
-    nom: (_s) => {
-      const competence = parLabel(skills);
-      const talent = parLabel(talents);
+    lire: (s) => {
+      const cat = catalogueDu(s);
+      return sansDoublon([...ids(collectionDuCatalogue('skills', cat)), ...ids(collectionDuCatalogue('talents', cat))]);
+    },
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      const competence = parLabel(collectionDuCatalogue('skills', cat));
+      const talent = parLabel(collectionDuCatalogue('talents', cat));
       return (id) => competence(id) ?? talent(id);
     },
   },
@@ -407,21 +454,40 @@ export const DESIGNATIONS = {
       return (id) => couchages(id) ?? libelleDuLitteral(id, 'couchage');
     },
   },
-  IdDAleaDeBataille: { mot: 'id d’aléa de bataille', lire: () => ids(BATTLE_HAZARDS), nom: (_s) => parLabel(BATTLE_HAZARDS) },
-  IdDeSceneDeBataille: { mot: 'id de Scène de bataille', lire: (s) => s.massBattle?.situation ?? [], nom: (_s) => (id) => battleSceneById(id)?.label ?? null },
-  IdDePosteDeBataille: { mot: 'id de poste de bataille', lire: (s) => (s.massBattle ? ids(postesDeBataille(s.massBattle)) : []), nom: (_s) => parLabel(ACTIVITIES) },
+  IdDAleaDeBataille: { mot: 'id d’aléa de bataille', ...designationDeCollection('massBattleHazards') },
+  IdDeSceneDeBataille: {
+    mot: 'id de Scène de bataille',
+    lire: (s) => s.massBattle?.situation ?? [],
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return (id) => battleSceneById(id, cat)?.label ?? null;
+    },
+  },
+  IdDePosteDeBataille: {
+    mot: 'id de poste de bataille',
+    lire: (s) => (s.massBattle ? ids(postesDeBataille(s.massBattle, catalogueDu(s))) : []),
+    nom: (s) => parLabel(collectionDuCatalogue('activities', catalogueDu(s))),
+  },
   IdDePointDInteret: { mot: 'id de point d’intérêt du lieu', lire: (s) => ids(entreesDuLieu(s)), nom: (s) => parLabel(entreesDuLieu(s)) },
-  IdDeJeuDeTaverne: { mot: 'id de jeu de taverne', lire: () => ids(TAVERN_GAMES), nom: (_s) => parLabel(TAVERN_GAMES) },
-  IdDeProfilStandard: { mot: 'id de profil standard', lire: profilsStandard, nom: (_s) => (id) => findCreatureById(id)?.label ?? null },
+  IdDeJeuDeTaverne: { mot: 'id de jeu de taverne', ...designationDeCollection('tavernGames') },
+  IdDeProfilStandard: {
+    mot: 'id de profil standard',
+    lire: (s) => profilsStandardDe(collectionDuCatalogue('species', catalogueDu(s))),
+    nom: nomDeLEntree('creatures'),
+  },
   IdDeRoute: { mot: 'id de route', lire: (s) => ids(s.worldMap?.routes ?? []), nom: (s) => parLabel(s.worldMap?.routes ?? []) },
   IdDeModeDeVoyage: { mot: 'id de mode de voyage', lire: () => ids(lesModesDeVoyage()), nom: (_s) => parLabel(lesModesDeVoyage()) },
-  IdDeRoleABord: { mot: 'id de rôle à bord', lire: () => [...ids(crewRoles), BENCHED], nom: (_s) => parLabel(crewRoles) },
-  IdDeStation: { mot: 'id de station', lire: () => ids(shipStations), nom: (_s) => parLabel(shipStations) },
+  IdDeRoleABord: {
+    mot: 'id de rôle à bord',
+    lire: (s) => [...ids(collectionDuCatalogue('crewRoles', catalogueDu(s))), BENCHED],
+    nom: (s) => parLabel(collectionDuCatalogue('crewRoles', catalogueDu(s))),
+  },
+  IdDeStation: { mot: 'id de station', ...designationDeCollection('shipStations') },
   IdDePoste: { mot: 'id de poste', lire: (s) => lesPostes(s).map((p) => p.item.uid), nom: (s) => indexe(lesPostes(s), (p) => p.item.uid, (p) => itemLabel(p.item)) },
-  IdDeTraitNaval: { mot: 'id de trait naval', lire: () => ids(NAVAL_TRAITS), nom: (_s) => parLabel(NAVAL_TRAITS) },
+  IdDeTraitNaval: { mot: 'id de trait naval', ...designationDeCollection('navalTraits') },
   IdDeRangee: { mot: 'id de rangée', lire: (s) => sansDoublon([...FLUX_A_RANGEES.flatMap((flux) => FLOWS[flux].rangees(() => s)), ...ids(s.party)]), nom: nomDeCombattant },
-  IdDeCompetence: { mot: 'id de Compétence', lire: () => ids(skills), nom: (_s) => parLabel(skills) },
-  IdDeManoeuvre: { mot: 'id de Manœuvre', lire: () => ids(maneuvers), nom: (_s) => parLabel(maneuvers) },
+  IdDeCompetence: { mot: 'id de Compétence', ...designationDeCollection('skills') },
+  IdDeManoeuvre: { mot: 'id de Manœuvre', ...designationDeCollection('maneuvers') },
   IdDAttaque: { mot: 'id d’attaque', lire: (s) => ids(lesAttaques(s)), nom: (s) => parLabel(lesAttaques(s)) },
   IdDObjetRamassable: {
     mot: 'id d’objet à ramasser',
@@ -433,10 +499,14 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(Object.values(s.clues).flatMap((c) => [c.stadeCourant, ...c.historique.map((h) => h.stade)])),
     nom: (_s) => sansNom,
   },
+  IdDeDisciplineDeDressage: { mot: 'id de discipline de dressage', lire: (s) => ids(disciplinesDeDressage(catalogueDu(s))), nom: (s) => parLabel(disciplinesDeDressage(catalogueDu(s))) },
   IdDeTraitPsyPorte: {
     mot: 'id de Trait psychologique porté',
     lire: (s) => sansDoublon(lesTraitsPsyPortes(s).map((x) => x.cle)),
-    nom: (s) => indexe(lesTraitsPsyPortes(s), (x) => x.cle, (x) => libelleDePsy(x.trait.type, x.trait.cible)),
+    nom: (s) => {
+      const cat = catalogueDu(s);
+      return indexe(lesTraitsPsyPortes(s), (x) => x.cle, (x) => libelleDePsy(x.trait.type, x.trait.cible, undefined, cat));
+    },
   },
   IdDeClasseDePassage: { mot: 'id de classe de passage', lire: lesClassesDePassage, nom: (_s) => sansNom },
   IdDOptionDEtape: {

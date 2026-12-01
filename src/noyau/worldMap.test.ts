@@ -8,6 +8,7 @@ import { describe, it, expect } from 'vitest';
 import {
   parseProject,
   parseSceneDeProjet,
+  documentDeProjet,
   projetVersDepot,
   declutterPositions,
   resolvePortRef,
@@ -24,6 +25,8 @@ import { validateScene } from './validateScene';
 import { emptyScene, type Scene } from './monde/scene';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { regionsDuPaquetSchema } from '../data/schemas/defs-scenes/projet';
 
 const scene = (id: string): Scene => ({ ...emptyScene('scene-test', 3, 3), id, label: id });
 
@@ -92,6 +95,43 @@ describe('parseProject — validation du format projet', () => {
   it('worldMap optionnel : présent → restitué ; absent → undefined', () => {
     expect(parseProject(projet([scene('s1')], { worldMap: wm })).worldMap).toEqual(wm);
     expect(parseProject(projet([scene('s1')])).worldMap).toBeUndefined();
+  });
+
+  it('la région rattache les scènes d’un lieu cartographié et d’un lieu hors carte et survit à l’export', () => {
+    const scenes = [scene('s1'), scene('s2')];
+    const regions = { ouest: ['Ouest', ['s1', 's2']] };
+    const { scenes: lues, worldMap, narratif, regions: regionsLues, ...identite } = parseProject(projet(scenes, {
+      worldMap: { ...wm, places: [place('s1')] },
+      regions,
+    }));
+    expect(regionsLues).toEqual(regions);
+    const exporte = projetVersDepot(documentDeProjet(identite, lues, { worldMap, narratif, regions: regionsLues }));
+    expect(parseProject(JSON.parse(JSON.stringify(exporte))).regions).toEqual(regions);
+    expect(documentDeProjet(identite, lues, { worldMap, narratif })).not.toHaveProperty('regions');
+  });
+
+  it('une région refuse une scène inconnue et une scène déjà rattachée', () => {
+    const scenes = [scene('s1'), scene('s2')];
+    const ouest = ['Ouest', ['s1']];
+    expect(() => parseProject(projet(scenes, {
+      regions: { ouest, est: ['Est', ['s-inconnue']] },
+    }))).toThrow(/s-inconnue/);
+    expect(() => parseProject(projet(scenes, {
+      regions: { ouest, est: ['Est', ['s2', 's1']] },
+    }))).toThrow(/La scène « s1 » est déjà rattachée à la région « ouest »/);
+  });
+
+  it.each(['constructor', 'prototype', 'avec espace'])('le projet refuse la clé de région « %s »', (id) => {
+    const regions = { [id]: ['Ouest', ['s1']] };
+    expect(() => parseProject(projet([scene('s1')], { regions }))).toThrow(`« ${id} »: Clé invalide dans record`);
+  });
+
+  it('le paquet refuse la clé __proto__ avant le filtrage des clés du record', () => {
+    const scenes = [scene('s1')];
+    const regions = { ['__proto__']: ['Ouest', ['s1']] };
+    expect(() => parseProject(projet(scenes, { regions }))).toThrow();
+    const res = parserSousCatalogue(regionsDuPaquetSchema, { scenes, regions }, catalogueAvec({}));
+    expect(res.error?.issues).toContainEqual(expect.objectContaining({ path: ['regions', '__proto__'], message: 'Clé de région « __proto__ » invalide.' }));
   });
 
   it('un numéro de forme `schema` (autre format) → refus EXPLICITE, nommé à la racine', () => {

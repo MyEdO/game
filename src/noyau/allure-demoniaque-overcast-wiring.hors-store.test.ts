@@ -17,7 +17,7 @@ import { testScene } from '../scenes/test-fixture';
 import type { CastResult } from '../engine/magic';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { projeter } from '../hote/projection';
-import { resolvePlusExtension, tickDurations } from '../engine/conditions';
+import { pendingPlusExtensions, resolvePlusExtension, tickDurations } from '../engine/conditions';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { withPreRollFixedDie } from './combatFlow';
 import { battleRng } from './battleRng';
@@ -178,7 +178,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     jeu().jetAnnuler('incantation');
     for (let round = 0; round < 4; round++) tickDurations(porteur());
     expect(effet.awaitingExtension).toBe(true);
-    resolvePlusExtension(porteur(), effet, false);
+    resolvePlusExtension(porteur(), pendingPlusExtensions(porteur()).find((o) => o.effets.includes(effet))!, false);
     expect(sortsDisponibles(porteur())).toEqual([SORT]);
     jeu().incanterLeSort(porteur().id, SORT_DE_FEU, porteur().id);
     expect(jeu().pendingCast).toBeNull();

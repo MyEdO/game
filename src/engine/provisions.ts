@@ -35,21 +35,20 @@
 import { nomDe } from './nom';
 import { Combatant, ItemInstance, UpkeepDeferTest, type TestIds } from './types';
 import { RNG, d10 } from './dice';
-import { rollTest } from './tests';
+import { rollTest, type TestResult } from './tests';
 import { hasActiveFlag } from './activeFlags';
 import { itemCapability } from './capabilities';
-import { findDiseaseById, findTraitById, findTrappingById, refLabel } from '../data';
+import { findDiseaseById, findTraitById, findTrappingById } from '../data';
 import { garanti } from '../lib/garanti';
 import { rule } from './policy';
 import { dayIndex, MINUTES_PER_DAY } from './clock';
 import { VIVRES_DE_CALE } from './seaNavigation';
 import { RULE_REF, type CodexTarget } from './ruleRefs';
-import { traceLineOf } from './traceLine';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { ModFamille } from './types';
 import type { PorteurDeMaladies } from './disease';
 import { t } from '../i18n';
-import { ligneDeTexte, type EntreeDuJournal } from './journal';
+import { ligneDeTexte, type ContexteDuJet, type EntreeDuJournal, type SujetDuCamp } from './journal';
 import { effectiveTalents } from './talentEffects';
 
 export { hungerCharPenalties, thirstCharPenalties } from './passifsDePrivation';
@@ -64,6 +63,13 @@ function hungerThirstPenalty(value: number): { value: number; label: string; fam
  *  au lieu de ne transmettre qu'un nombre laisse le monteur de ligne décomposer `resVal` en Niveau
  *  de Compétence nu + composantes nommées (un héros Empoisonné lit « −10 Empoisonné » sur l'étape). */
 const RESISTANCE_TEST = Object.freeze({ skill: { id: 'resistance' }, characteristic: 'endurance' } as const satisfies TestIds); // #2097
+/** Le Test d'un jour sans vivres ou sans eau, résolu sans fenêtre. LDB 18 l.338 */
+const TEST_D_ENTRETIEN = { teste: { skill: RESISTANCE_TEST.skill }, difficulte: 'intermediaire' } as const satisfies SujetDuCamp;
+
+/** L'entrée du Test d'entretien de `c` dans sa situation `contexte`. */
+const jetDEntretien = (c: Combatant, jet: TestResult, contexte: Extract<ContexteDuJet, { id: 'faim' | 'soif' }>): EntreeDuJournal => ({
+  sorte: 'jet', camp: { nom: nomDe(c), sujet: TEST_D_ENTRETIEN, roll: jet.roll, cible: jet.target, dr: jet.sl }, reussi: jet.success, contexte,
+});
 
 /** État de faim d'un personnage (absent = nourri normalement). */
 export interface HungerState {
@@ -93,7 +99,7 @@ function hasBrouet(c: Combatant): boolean {
   return effectiveTalents(c).some((t) => t.talentId === 'brouet' && (t.times ?? 1) >= 1);
 }
 
-/** Consommation de vivres/eau ×N (ADE II 2 l.755, folio 31 : « les ogres doivent manger et boire
+/** Consommation de vivres/eau ×N (ADE II 2 l.751, folio 31 : « les ogres doivent manger et boire
  *  au moins deux fois plus qu'un humain en une journée ») portée par un Trait RACIAL (Ogre) — MÊME
  *  lecture ciblée sur `c.traits` que `traitEncumbranceFactor` (`combatFeatures/dispatch.ts`). Le PLUS GRAND
  *  facteur porté l'emporte (jamais cumulatif). */
@@ -206,7 +212,7 @@ export function dailyFoodUpkeep(c: Combatant, gardeManger: GardeManger, resVal: 
   const h: HungerState = c.hunger ?? { days: 0, tests: 0, failures: 0 };
 
   // 1. Manger : journée déjà couverte (demi-ration de Brouet, repas d'auberge), sinon `traitConsumptionFactor`
-  // ration(s) (ogre ADE II 2 l.755 : « les ogres doivent manger … au moins deux fois plus » — 2 rations/jour).
+  // ration(s) (ogre ADE II 2 l.751 : « les ogres doivent manger … au moins deux fois plus » — 2 rations/jour).
   let repas: RepasDuJour;
   if (h.coveredDay) {
     res.ate = true;
@@ -237,16 +243,13 @@ export function dailyFoodUpkeep(c: Combatant, gardeManger: GardeManger, resVal: 
     if (deferTest) {
       // Cascade de nuit : le Test devient une ÉTAPE influençable (résolue par `applyFaimTest`).
       c.hunger = h; // days++ enregistré ; tests/échecs appliqués à la validation de l'étape
-      deferTest({ kind: 'faim', label: t('prov.faim'), base: resVal, test: RESISTANCE_TEST, difficulty: 'intermediaire', mods: [hungerThirstPenalty(penalty)] });
+      deferTest({ kind: 'faim', label: t('prov.faim'), base: resVal, test: RESISTANCE_TEST, difficulty: TEST_D_ENTRETIEN.difficulte, mods: [hungerThirstPenalty(penalty)] });
       return res;
     }
-    const t2 = rollTest({ porteur: c.id, teste: { skill: RESISTANCE_TEST.skill } }, resVal, 'intermediaire', rng, penalty);
+    const t2 = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, resVal, TEST_D_ENTRETIEN.difficulte, rng, penalty);
     h.tests += 1;
-    // Test résolu SANS fenêtre (entretien du jour) : sa ligne se DÉRIVE (`traceLineOf`).
-    res.log.push(ligneDeTexte(traceLineOf({
-      who: nomDe(c), label: t('prov.testLabel', { kind: t('prov.faim'), skill: refLabel('skills', RESISTANCE_TEST.skill), malus: h.tests > 1 ? t('prov.fragTestMalus', { n: (h.tests - 1) * 10 }) : '' }),
-      roll: t2.roll, target: t2.target, sl: t2.sl, success: t2.success, issue: t2.success ? t('prov.holdsOn') : t('prov.fail'),
-    })));
+    // Test résolu SANS fenêtre (entretien du jour) : le journal est sa seule surface.
+    res.log.push(jetDEntretien(c, t2, { id: 'faim', malus: (h.tests - 1) * 10 }));
     if (!t2.success) {
       h.failures += 1;
       if (h.failures === 1) {
@@ -314,15 +317,12 @@ export function dailyWaterUpkeep(c: Combatant, hasWater: boolean, resVal: number
   const penalty = -10 * s.tests || 0; // LDB 18 l.338 : chaque Test est plus dur (cumulatif ; évite −0)
   if (deferTest) {
     c.thirst = s; // days++ enregistré ; tests/échecs appliqués à la validation de l'étape
-    deferTest({ kind: 'soif', label: t('prov.soif'), base: resVal, test: RESISTANCE_TEST, difficulty: 'intermediaire', mods: [hungerThirstPenalty(penalty)] });
+    deferTest({ kind: 'soif', label: t('prov.soif'), base: resVal, test: RESISTANCE_TEST, difficulty: TEST_D_ENTRETIEN.difficulte, mods: [hungerThirstPenalty(penalty)] });
     return res;
   }
-  const t2 = rollTest({ porteur: c.id, teste: { skill: RESISTANCE_TEST.skill } }, resVal, 'intermediaire', rng, penalty);
+  const t2 = rollTest({ porteur: c.id, teste: TEST_D_ENTRETIEN.teste }, resVal, TEST_D_ENTRETIEN.difficulte, rng, penalty);
   s.tests += 1;
-  res.log.push(ligneDeTexte(traceLineOf({
-    who: nomDe(c), label: t('prov.testLabel', { kind: t('prov.soif'), skill: refLabel('skills', RESISTANCE_TEST.skill), malus: s.tests > 1 ? t('prov.fragTestMalus', { n: (s.tests - 1) * 10 }) : '' }),
-    roll: t2.roll, target: t2.target, sl: t2.sl, success: t2.success, issue: t2.success ? t('prov.holdsOn') : t('prov.fail'),
-  })));
+  res.log.push(jetDEntretien(c, t2, { id: 'soif', malus: (s.tests - 1) * 10 }));
   if (!t2.success) {
     s.failures += 1;
     if (s.failures === 1) res.log.push(ligneDeTexte(t('prov.parched', { name: nomDe(c) })));

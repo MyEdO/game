@@ -34,13 +34,14 @@ import { competenceEnCarriere, competencesAjouteesALaCarriere, talentsAjoutesALa
 import { levelsForCareer, findCareerById, refLabel, displayLabelForSex, sexeDuPorteur } from '../../data';
 import { memeSpecialisation, type RefDesignee } from '../../data/schemas/grammaire/ref';
 import {
-  refusDAcquerirLeTalent, refusDePx, refusDeChangerDeCarriere, contexteDeChangement, refusDAugmentation,
+  refusDAcquerirLeTalent, refusDePx, contexteDeChangement, refusDAugmentation,
   regleDeProgression,
 } from '../depenseDePx';
 import { refusDepensePx } from '../verrousDeFiche';
 import type { Jeu } from '../etat';
 import type { GesteFermable } from '../actionsDuNoyau';
 import type { GesteDAchatDeProgression } from '../partyFlow';
+import { refusDuChangementDeCarriere, type EtatDeChangement } from '../verdictsDInterlude';
 
 /** Chaque rangée achetable est le geste de son achat (`geste`) et son refus (`refus`), celui que rend le verbe. */
 export interface CharAdvanceRow extends GesteFermable {
@@ -147,7 +148,7 @@ export interface CareerTarget extends GesteFermable {
   cost: number;
   ok: boolean;
   reason?: string;
-  /** Refus du changement (`refusDeChangerDeCarriere`) — le même que rend `changerDeCarriere`. */
+  /** Refus du changement (`refusDuChangementDeCarriere`) — le même que rend `changerDeCarriere`. */
   refus: string | null;
 }
 export interface AdvancementView {
@@ -175,8 +176,9 @@ export interface AdvancementView {
   refusPx: (cost: number) => string | null;
 }
 
-/** Tranche d'état que lit la vue : le combat (`refusDepensePx`) et le flag `mentor` (`refusDAugmentation`). */
-export type EtatDAvancement = Pick<Jeu, 'battle' | 'flags'>;
+/** Tranche d'état que lit la vue : le combat (`refusDepensePx`), le flag `mentor` (`refusDAugmentation`), et l'interlude
+ *  qui porte un changement de carrière (`refusDuChangementDeCarriere`). */
+export type EtatDAvancement = Pick<Jeu, 'flags'> & EtatDeChangement;
 
 export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): AdvancementView {
   const xp = hero.xp ?? 0;
@@ -328,7 +330,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     targets.push({
       career, level: l.level, label: displayLabelForSex(sex, l.label, l.labelF), cost: v.cost, ok: v.ok, reason: v.reason,
       geste: { verbe: 'changerDeCarriere', args: [hero.id, career, l.level] },
-      refus: refusDeChangerDeCarriere(s, hero, career, l.level, completed),
+      refus: refusDuChangementDeCarriere(s, hero, career, l.level, completed),
     });
   }
 
@@ -351,7 +353,7 @@ export function buildAdvancementView(s: EtatDAvancement, hero: Combatant): Advan
     talents,
     targets,
     changeCostFor,
-    refusChangementVers: (careerId: string) => refusDeChangerDeCarriere(s, hero, careerId, 1, completed),
+    refusChangementVers: (careerId: string) => refusDuChangementDeCarriere(s, hero, careerId, 1, completed),
     refus,
     refusPx,
   };

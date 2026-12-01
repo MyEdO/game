@@ -47,6 +47,7 @@ import seaEventsJson from '../../data/sea-events.json';
 import { givePossessionSchema, playSfxSchema } from '../../data/schemas/defs-scenes/effets';
 import { entree as entreeDePossession } from '../../data/schemas/defs/trappings';
 import {
+  ariteDuNoeud,
   bornesAuPoint,
   champDeLElement,
   champsDeclares,
@@ -200,13 +201,12 @@ describe('la description du formulaire d’une zone d’effet', () => {
     expect([entreeOuverte('skill', 'metier', catalogueDuProcessus()), choixDuNoeud(specDe('skill', 'metier'))], 'Métier, entrée ouverte').toEqual([true, undefined]);
   });
 
-  it('les 136 opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
+  it('toutes les opérations se choisissent au schéma, chacune nommée et décrite champ par champ', () => {
     const z = zone({ onCross: [{ op: 'charMod', characteristic: 'force', mod: -10 }] as never });
     const champs = formulaireDe('zone', z, CADRE_VIDE);
     const op = champ(champs, z, 'onCross', 0);
     expect(op).toMatchObject({ key: '0', label: 'à la traversée 1', nullable: false });
     const variantes = variantesAChoisir(op.noeud, z.onCross![0])!;
-    expect(variantes).toHaveLength(136);
     expect(variantes.map((v) => v.cle).sort()).toEqual(Object.keys(OP_DEFS).sort());
     expect(unionDuNoeud(op.noeud)?.variantes.every((v) => v.noeud !== undefined)).toBe(true);
     for (const v of variantes) expect(v.libelle, v.cle).toBe(OP_LABEL[v.cle as GameOp['op']]);
@@ -760,7 +760,8 @@ describe('le formulaire d’une rencontre (#3606 M4b)', () => {
 /** La saisie que l'hôte rend à chaque chemin des formulaires tirés du schéma (`FORMULAIRES`) de chaque porteur de
  *  `PORTEURS`, toutes branches ouvertes, sans valeur, comme le descend `elementsDuChamp` (`src/hote/editeur.ts`) :
  *  `variantes` d'une union nommée, puis chaque variante, `ajouter` ou `json` d'une liste, `ajouter` d'un record dont les clés sont posées
- *  (`clesPosees`), puis sa première entrée, ou `aucune` s'il n'en pose aucune, sinon
+ *  (`clesPosees`), puis sa première entrée, ou `aucune` s'il n'en pose aucune ; d'un record à clé ouverte, son ajout,
+ *  sa clé et son entrée neuve ; sinon
  *  celle de la feuille (`choix`, `nombre`, `texte`, `json`), sauf d'un champ exigé à formes objet, toujours présent,
  *  dont l'hôte rend les champs de la forme que dessine sa valeur (`formeAuPoint`). Un nœud déjà descendu ne se redescend
  *  pas. */
@@ -799,13 +800,26 @@ function saisiesDesFormulaires(): Map<string, string> {
     const element = elementDuNoeud(f.noeud);
     if (element !== undefined) {
       saisies.set(chemin, valeurNeuveDe(element) !== undefined || choixDuNoeud(element) ? 'ajouter' : 'json');
-      if (!vus.has(element)) champ({ ...champDeLElement(f, 0), contexte: f.contexte }, `${chemin}/0`, identiteTenue(f.noeud, undefined));
+      const arite = ariteDuNoeud(f.noeud) ?? 1;
+      for (let rang = 0; rang < arite; rang++) {
+        const entree = champDeLElement(f, rang);
+        if (!vus.has(entree.noeud)) champ(entree, `${chemin}/${rang}`, identiteTenue(f.noeud, undefined));
+      }
       return;
     }
     if (clesPosees(f, segmentsDe(chemin))) {
       const [entree] = champsDuRecord(f, {}, segmentsDe(chemin));
       saisies.set(chemin, entree ? 'ajouter' : 'aucune');
       return entree && champ(entree, `${chemin}/${entree.key}`);
+    }
+    const record = recordDuNoeud(f.noeud);
+    if (record) {
+      saisies.set(chemin, 'ajouter');
+      if (vus.has(f.noeud)) return;
+      vus.add(f.noeud);
+      feuille({ ...f, noeud: record.cle, kind: kindDuNoeud('cle', record.cle), contexte: undefined }, `${chemin}/{cle}`);
+      const [entree] = champsDuRecord(f, { nouvelle: undefined }, segmentsDe(chemin));
+      return champ(entree, `${chemin}/${entree.key}`);
     }
     const formes = ouverts([f.noeud]).filter((n) => champsDeclares(n));
     if (f.nullable || !formes.length) feuille(f, chemin);
@@ -864,7 +878,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       ...['partyDead', 'skill', 'talent', 'career', 'species', 'status'].map((kind) => [`zone/crossTest/gate<kind=${kind}>/who`, 'variantes']),
       ['zone/onCross/0<op=condition>/resolveWindow', 'variantes'],
       ['zone/onCross/0<op=navireMod>/jusqua', 'variantes'],
-      ...['infestation>/chaqueNuit<kind=effet>/effet', 'augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
+      ...['infestation>/chaqueNuit<kind=effet>/effet', 'aura>/passive/0<op=augmentWeapon>/onHitEffects/0'].map((op) => [`zone/onCross/0<op=${op}/on`, 'variantes']),
       ...effets.flatMap((parts) => [[parts, 'ajouter'], [`${parts}/0`, 'variantes']]),
     ]);
     expect(Object.keys(attendues)).toHaveLength(16);
@@ -883,8 +897,12 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
       expect(variantes).toHaveLength(3);
       expect(choixDuNoeud(variantes?.find((v) => v.libelle === 'Cible désignée')?.noeud)?.map((c) => c.valeur)).toContain('victime');
     }
-    const horsObjet = ['zone/crossTest/gate<kind=partyDead>/who', 'zone/onCross/0<op=condition>/resolveWindow', 'zone/onCross/0<op=navireMod>/jusqua'];
+    const horsObjet = ['zone/onCross/0<op=condition>/resolveWindow', 'zone/onCross/0<op=navireMod>/jusqua'];
     expect(horsObjet.map((c) => saisies.get(`${c}<forme=0>`)), 'la variante hors objet se choisit parmi ses valeurs').toEqual(horsObjet.map(() => 'choix'));
+    const donnee = zone({ crossTest: { characteristic: 'force', gate: { kind: 'partyDead', who: 'any' } } });
+    const selecteur = champ(formulaireDe('zone', donnee, CADRE_VIDE), donnee, 'crossTest', 'gate', 'who');
+    const scalaire = unionDuNoeud(selecteur.noeud)?.variantes.find((v) => v.cle === '0');
+    expect(choixDuNoeud(scalaire?.noeud)?.map((c) => c.valeur)).toEqual(expect.arrayContaining(['any', 'all']));
   });
 
   it('les modes d’une route se choisissent ; ses billets et sa vitesse, l’apparence des objets du profil d’un PNJ s’ajoutent par clé posée ; ses dotations et le choix d’une spécialisation se choisissent par variante nommée (#3606 L6)', () => {
@@ -959,6 +977,9 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 
   it('chaque champ du formulaire a une saisie structurée', () => {
     expect([...saisies].filter(([, s]) => s === 'json').map(([c]) => c)).toEqual([]);
+    const regions = 'projet/regions';
+    expect([saisies.get(`${regions}/{cle}`), saisies.get(`${regions}/nouvelle/0`), saisies.get(`${regions}/nouvelle/1/0`)])
+      .toEqual(['texte', 'texte', 'choix']);
   });
 });
 
@@ -1030,8 +1051,16 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé, son fond et ses réglages', () => {
-    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'sea', 'seaHeading', 'river', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
+    expect(cles(formulaireDe('route', CARTE.routes[0], cadre))).toEqual(['km', 'modes', 'billets', 'speed', 'perilDie', 'perils', 'ambush', 'inns', 'ancreRegionaleDesHaltes', 'sea', 'seaHeading', 'river', 'riverPerils', 'when', 'refus', 'riverExposure', 'couvre', 'provenances']);
     expect(cles(formulaireDe('carte', CARTE, cadre))).toEqual(['label', 'background', 'params']);
+
+    const route = CARTE.routes[0];
+    const ancre = ['ancreRegionaleDesHaltes'];
+    const reference = { id: SALLE.id };
+    expect(choixDuChamp('route', route, ancre, cadre)?.map(({ valeur }) => valeur)).toEqual([reference]);
+    expect(avecLaValeurDuPorteur('route', route, ancre, reference, cadre))
+      .toEqual({ ok: true, valeur: { ...route, ancreRegionaleDesHaltes: reference } });
+    expect(avecLaValeurDuPorteur('route', route, ancre, { id: 'hors-projet' }, cadre).ok).toBe(false);
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {

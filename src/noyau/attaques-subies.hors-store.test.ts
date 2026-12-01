@@ -462,7 +462,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const coup = defendre(banc, 97);
     trancherLeCritique(banc, 100, 'subir');
     const s = banc.getState();
-    expect(s.pendingFateSave).toMatchObject({ heroId: H.id, foeId: s.serieSubie!.assaillant.id });
+    expect(s.pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: s.serieSubie!.assaillant.id } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 2 });
     expect(s.pendingDefense).toBeNull();
     return { banc, H, coup };
@@ -740,7 +740,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     expect(s.pendingDefense).toBeNull();
     expect(s.party[0].wounds.current).toBe(0);
     expect(s.journal.map((e) => texteDe(e)).join(' ')).toContain(t('cf.achevementSansDefense', { name: nomDe(assaillant), foe: nomDe(H) }));
-    expect(s.pendingFateSave).toMatchObject({ heroId: H.id, foeId: assaillant.id });
+    expect(s.pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: assaillant.id } });
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 7 });
   });
 });
