@@ -1,4 +1,4 @@
-*Pages PDF 85-86*
+*Pages PDF 85*
 
 ## <span id="page-84-0" data-folio="82"></span>**Zoocopée du Doktor Malthusius**
 

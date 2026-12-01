@@ -1,4 +1,4 @@
-*Pages PDF 66-69*
+*Pages PDF 66-68*
 
 # <span id="page-65-0" data-folio="63"></span>**ALFRIC DEMI-NEZ, LE MAÎTRE-CHANTEUR**
 

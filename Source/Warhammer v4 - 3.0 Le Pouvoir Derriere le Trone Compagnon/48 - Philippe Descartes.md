@@ -1,4 +1,4 @@
-*Pages PDF 82-83*
+*Pages PDF 82*
 
 ## <span id="page-81-0" data-folio="79"></span>**Philippe Descartes**
 

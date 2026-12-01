@@ -1,4 +1,4 @@
-*Pages PDF 83-84*
+*Pages PDF 83*
 
 ## <span id="page-82-0" data-folio="80"></span>**La Couronne rouge**
 
