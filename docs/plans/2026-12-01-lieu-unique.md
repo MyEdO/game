@@ -305,6 +305,9 @@ Chaque lot migre ses consommateurs et donne un écrivain à chaque champ neuf (�
 | L6 Entreprise | #5064 | sortes d'ADE3 (établissement et organisation), `fonder`, dette et créancier, sources de revenu, associés et une Entreprise par personnage, table d'événements | L4, O3 |
 | L7 Gang | #5064 | sorte d'organisation DSLF, `fonder` (s'il n'est pas né en L6), entretien, Activités du gang, Gang War | L4, O3 |
 
+**Tickets.** L1 #5472, L2 #5473, L3 #5474, L4 #5479, L5 #5480, L6 #5481, L7 #5482 ; l'offre : O0 #5475, O1 #5468,
+O2 #5476, O3 #5477, O4 et suivants #5478 ; hors périmètre : les postes #5483, la mention `immeuble` #5484.
+
 **Dépendances [C12].**
 
 - Les lots de #5199 (#5250, #5251, #5252) sont fermés : L3 n'attend plus #5199.
