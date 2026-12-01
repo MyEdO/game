@@ -497,11 +497,11 @@ export interface SecondReadLine {
 
 /** Le jet d'une pièce de bordée (MDG 14 l.128) : il n'est pas un Test, le Test d'équipage (son DR, son issue) en tient
  *  lieu ; il n'a donc pas de Difficulté propre. */
-export type JetDePiece = Omit<RollBreakdown, 'difficulty'> & { difficulty?: undefined };
+export type JetDePiece = Omit<RollBreakdown, 'difficulty'> & { piece: true };
 
 /** Le jet d'une attaque sur son résultat : le détail d'un Test, ou le jet d'une pièce de bordée. */
 const detailDuJet = (jet: RollBreakdown | JetDePiece): Pick<AttackResult, 'attackerDetail' | 'jetDePiece'> =>
-  (jet.difficulty ? { attackerDetail: jet } : { jetDePiece: jet });
+  ('piece' in jet ? { jetDePiece: jet } : { attackerDetail: jet });
 
 export interface RollBreakdown {
   /** Intitulé du jet : 'Corps à corps' / 'Parade' / 'Esquive' / 'Projectiles'. */

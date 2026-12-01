@@ -60,7 +60,7 @@ const choix = (cle: 'devier' | 'subir') => () => cle;
 
 // ── Bordée (MDG 14 l.128) ────────────────────────────────────────────────────────────────────────
 const canon: Weapon = { label: 'Canon', type: 'distance', damage: { plusBF: false, flat: 8 }, qualities: [] } as unknown as Weapon;
-const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: true, sl });
+const jetDeBordee = (roll: number, sl: number): JetDePiece => ({ piece: true, label: 'Tir de batterie', base: 0, modifier: 0, target: 0, roll, success: true, sl });
 /** Double réussi : Coup Critique (LDB 13 l.183). */
 const coupCritique = (): JetDePiece => jetDeBordee(55, 4);
 const coupSimple = (): JetDePiece => jetDeBordee(74, 2);
