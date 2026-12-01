@@ -13,9 +13,8 @@ import { jouerDesGestes } from './outils';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
 import { contractDisease } from '../../../../src/engine/disease';
-import { COND, hasCondition, limiteDeCritiques } from '../../../../src/engine/conditions';
 import { t } from '../../../../src/i18n';
-import { DESIGNATIONS, reserveDuHeros } from '../../../../src/noyau';
+import { COND, DESIGNATIONS, hasCondition, limiteDeCritiques, reserveDuHeros } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
