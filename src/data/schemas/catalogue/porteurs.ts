@@ -24,3 +24,7 @@ export function speciesSize(sp: EntreeDuDataset<'species'>, cat: Catalogue): Siz
 export function levelsForCareer(careerId: string, cat: Catalogue): EntreeDuDataset<'careerLevels'>[] {
   return collectionDuCatalogue('careerLevels', cat).filter((c) => c.career.id === careerId).sort((a, b) => a.level - b.level);
 }
+
+export function isNamed(c: EntreeDuDataset<'creatures'>): boolean {
+  return c.named === true;
+}
