@@ -6,49 +6,9 @@ Ce document passe la suite du plan à un Claude d'un autre compte de Clément. I
 
 Demande de Clément, 2026-11-30 : « Fourni moi un plan pour la suite en partant du faire que les 2 pr restant finissent intègre. La suite sera repris par un autre claude ».
 
-La section « Passation » ci-dessous prime. Le plan du compte suit, recopié tel qu'il était tenu le 2026-11-30, colonnes « État » remises à jour à 15 h 30 UTC.
+L'ordre de travail et la tenue des tickets sont au plan global du 2026-12-01 (`docs/plans/2026-12-01-plan-global.md`), qui prime. La section « Passation » ci-dessous garde ce qui reste valide : la CI et la file de fusion, les décisions de Clément. Le plan du compte suit, recopié tel qu'il était tenu le 2026-11-30, colonnes « État » remises à jour à 15 h 30 UTC.
 
 ## Passation
-
-### Point de départ
-
-- **S2′** : #5410 (PR #5428) et #5411 (PR #5438) sont fusionnés et fermés. #5409 est en PR #5440, fusion automatique armée : le plan la suppose fusionnée. Vérifie-le avant tout ; si elle est sortie de la file, la mener au vert est ton premier geste.
-- **Intermède 5e #5277** : la PR #5442 ne fusionne pas. Clément, 2026-11-30 : « On est à 100%, met le reste dans un wip et met à jour le ticket ». Le reste est sur la branche `chantier/5277` (PR #5442 en brouillon, en conflit avec `main`) ; ce qui manque est écrit au ticket.
-- **Consigne du 2026-11-30** : aucun ticket neuf n'a été lancé jusqu'à cette passation. Elle tombe avec elle : tu suis l'ordre ci-dessous.
-- Fusionnés le 2026-11-30, à retirer de toute attente : #5402 (lots A et B de #5274), #5425 (lot C1 de #5081), #5429 (#5079), #5431 et #5434 (#5075), #5422 (#5077), #5314 (#5302).
-
-### Ordre conseillé
-
-**1. Finir le commencé.** Chacun est une session neuve, menée jusqu'au solde sur `main`.
-
-| Rang | Ticket | Reste | Débloque |
-|---|---|---|---|
-| 1a | #5277 intermède 5e | Merger `main` dans `chantier/5277`, finir le reste écrit au ticket (dont Dressage sur le chien du Ratier), passer #5442 en prête, fusion automatique | #5204 |
-| 1b | #5251 bascule du roguelite (LA de #5199) | La moitié noyau est sur `main` (PR #5294). La bascule du roguelite sur une `SaveGame` n'est pas publiée ; la branche `chantier/5251-compagnies` n'a rien reçu depuis le 2026-11-29 à 19 h UTC | V3 lot B #5122, V4 #5213, V5 #5214, V6 #5222, donc la bataille de Malepierre #5203 |
-| 1c | #5408 tenues de carrière et couvre-chefs | Cadré et jugé, aucun commit (pas de branche distante) | lot 2b de #5200 |
-| 1d | #5200 lot 2b | Après #5408 | S3 #5220, L11 de #4903 |
-| 1e | #5232 L2 (C4) | Design publié (PR #5376), L2 débloquée par #5405, non reprise. `valeurs.ts` attend #4932 (Codex, non tenu) | C3 #5235 au code |
-| 1f | #5081 lot B (C5) | La PR #5429 de #5079 est fusionnée mais #5079 reste ouvert : relis son ticket avant de prendre le lot B | C6 #5068 |
-| 1g | #4574 reste du lot 5 | Jets, puis combat et exploration | #5206 (Codex) |
-| 1h | #5302 réserve d'une compagnie | La PR #5314 est fusionnée ; le ticket est ouvert et tenu. Prouve son DoD à `main` et solde-le, ou fais son reste | #5251 (« Débloque #5251 » au ticket) |
-| 1i | #5274 (V7) | Lots A et B fusionnés ; reste la fouille après une bataille | après #5203 |
-
-**2. Le chemin de Malepierre, second client.** #5222 (après #5251 et #5078 Codex) → #5203 et le reste de #5202 (coût d'une recrue) → #5204 (après #5277) → #5205. #5215 attend la conception de Clément.
-
-**3. Les tickets non tenus que le plan attend.** #5223 bloque le lot C de #4907 (V10) ; #5210 bloque #5275 (V8). Tous deux sont libres : prends-les quand le rang 1 est bloqué. #5220 (S3) et #5068 (C6) suivent leurs blocages.
-
-**4. La file de secours** du plan, en dessous.
-
-### Parallélisme
-
-Quatre couloirs tournent ensemble :
-
-- **A** : #5277 → #5204.
-- **B** : #5302 (solde) → #5251 → #5122 lot B, #5213, #5214 → #5222.
-- **C** : #5408 → #5200 lot 2b → #5220.
-- **D** : #5232 L2, #5081 lot B, #4574.
-
-Croisements internes à sérialiser : #5251 et le lot 2b de #5200 touchent tous deux `projets/roguelite/src/jeu/expedition.ts` ; #5251 passe d'abord (ordre du § « Croisements » : #5199, puis #5200, puis #5206). Les croisements avec Codex sont au tableau du plan.
 
 ### CI et file de fusion
 
@@ -69,30 +29,6 @@ Chacune vit au ticket ou à la fiche cités ; ne les rouvre pas.
 - **Fable** : seulement pour les illustrations et les nouvelles primitives (Clément, 2026-11-29 : « N utilise plus Fable sauf pour les illustrations et nouvelles primitives pour le moment ») ; juges, conseillers et codeurs sur Opus ou plus léger. Fiches `user-doctrine-fable-reserve-au-design` et `user-passage-fable-derives-opus`.
 - **Fini sans reste** : fiche `user-doctrine-fini-sans-reste`. Recette web suspendue : `user-doctrine-recette-web-suspendue-migration-godot`. Un WIP voisin s'édite : `user-doctrine-wip-voisin-s-edite`.
 - **Gestes autonomes** : branche, PR, mise au vert, fusion automatique. **Attend Clément** : production, push direct ou forcé sur `main`, suppression, message hors du dépôt, choix d'objectif que rien ne tranche.
-
-### Champs « Tenu par » au 2026-11-30, 15 h 30 UTC
-
-Relevé par l'appel du skill `se-coordonner-entre-comptes` (tickets ouverts dont `Statut` vaut `En cours`).
-
-**Tenus par le projet claude.ai qui passe la main : à reprendre.** Clément confie leur suite (verbatim ci-dessus). Écris ta signature dans `Tenu par` et laisse au ticket un **Courrier** qui cite cette passation.
-
-| Ticket | Branche inscrite | Geste |
-|---|---|---|
-| #5409 | `chantier/5409-armes-des-creatures` | Vérifier la fusion de #5440 et le solde ; vider s'il est fermé |
-| #5408 | `chantier/5408-tenues` (absente au dépôt) | Reprendre (rang 1c) |
-| #5200 | `chantier/5200-combat-commun` | Reprendre (rang 1d) |
-| #5277 | `chantier/5277` | Reprendre (rang 1a) |
-| #5251 | `chantier/5251-compagnies` | Reprendre (rang 1b) |
-| #5302 | `chantier/5302-reserve` | Solder (rang 1h) |
-| #5081 | `chantier/5081` | Reprendre (rang 1f) |
-| #5041 | `chantier/5041` | Reprendre mercredi 2026-12-02 |
-| #5274 | `chantier/5274` | Reprendre après #5203 (rang 1i) |
-| #4574 | `chantier/4574-journal` | Reprendre (rang 1g) |
-| #3173 | `chantier/3173` | 3D hors plan : vider `Statut` et `Tenu par` |
-
-**En sommeil, tenus par d'anciennes sessions** : #4127, #4115, #4112, #4005 (file de secours, reprenables selon la règle 3 du plan) ; #4066 et #3945 (poste de Clément seulement).
-
-**Ne pas toucher sans Courrier au ticket** : Codex tient #5079, #5077, #5075, #865, #4314. D'autres projets tiennent #4843, #4804, #4002, #3842. La 3D (#4413, #4379, #4351, #3280) est hors plan : ne la reprends pas, et ne supprime pas la branche de #3280.
 
 ---
 
