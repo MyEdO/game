@@ -24,6 +24,7 @@ import type { TestNomme } from '../engine/reglesChiffrees';
 import { fixtureText } from '../i18n/fixtureText';
 import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -49,7 +50,7 @@ const jet = (roll: number, target: number) => { const t = evaluateTest(roll, tar
 const RESISTANCE = { skill: { id: 'resistance' } };
 const TEST: TestNomme = { skill: { id: 'athletisme' }, difficulty: 'intermediaire', label: 'Course' };
 const COUP: AttackResult = {
-  hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: '',
+  hit: true, attackerRoll: 21, netSL: 2, critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
   attackerDetail: bd('Corps à corps', 21, 45), defenderDetail: { ...bd('Esquive', 60, 40), mode: 'esquive' },
 };
 const ATTAQUE: PendingAttack = { attackerId: H.id, targetId: E.id, location: null, result: COUP };

@@ -30,7 +30,7 @@ import { avecLesTables } from './noyau.testkit';
 import { tablesDuJeu } from './tablesDuJeu';
 import { LOCALISATIONS_DE_COUP } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -110,6 +110,17 @@ describe('Projectile magique — Déviation lue sur la pièce (LDB 63 l.13, l.30
 
   it('D2 Domaine des Ombres, pièce non magique : la fenêtre offre la Déviation', () => {
     expect(voies(mk('heros', 'T', { armour: uniformArmour(4) }), missileSpell({ domainId: { id: 'ombres' } }))).toEqual(['devier', 'subir']);
+  });
+
+  it('un dormeur réveillé par le Projectile : l’incident survit à la fenêtre de Déviation jusqu’à la ligne appliquée (LDB 47 l.277)', () => {
+    const t = mk('heros', 'T', { armour: uniformArmour(4), conditions: [{ id: COND.inconscient, value: 1, roundsLeft: 6 }] as never });
+    setBattle([mage('ennemi', 'e-mage'), t]);
+    castMissile(live('e-mage'), t, missileSpell({ ignorePA: true }), { critical: true });
+    const tiree = tireLaSeverite();
+    expect(banc.getState().battle!.log.filter((l) => l.entree.sorte === 'coup'), 'rien n’est dit avant la reprise').toEqual([]);
+    resolveDeviation(banc.getState, banc.setState, tiree.id, tiree.deviation!, true);
+    const coups = banc.getState().battle!.log.map((l) => l.entree).filter((e) => e.sorte === 'coup');
+    expect(coups).toEqual([expect.objectContaining({ incidents: [{ id: 'reveil' }] })]);
   });
 
   it('D3 aucune pièce à la Localisation : la fenêtre ne porte que le dé', () => {
@@ -380,7 +391,7 @@ describe('Mêlée — Déviation sur dépassement (overkill, LDB 18 l.53 + 63 l.
   const weapon: Weapon = { label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [] };
   // Dépassement (≠ double) : woundsLost > PB courants, `critical:false`.
   const overkillRes = (): AttackResult =>
-    ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, log: 'dépassement (corps)' });
+    ({ hit: true, attackerRoll: 30, netSL: 2, location: 'corps', damage: 12, woundsLost: 8, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
 
   it('héros blindé subissant un dépassement → SUSPEND (étape `melee`)', () => {
     const e = mk('ennemi', 'e1', { weapons: [weapon], pos: { x: 1, y: 0 } });
@@ -549,7 +560,7 @@ describe('Après la Blessure critique infligée (LDB 10 ; LDB 18 l.15 ; #1595 c.
     const h = mk('heros', 'h1', { aiControlled: true, armour: uniformArmour(3) });
     setBattle([e, h]);
     applyAttackResult(banc.getState, banc.setState, e, h, gourdin,
-      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, log: 'double' });
+      { hit: true, attackerRoll: 44, netSL: 2, location: 'corps', critLocation: 'corps', damage: 5, woundsLost: 1, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST });
     expect(armourSum(live('h1')), 'l’automate a dévié').toBe(17);
     const reveles = (banc.getState().pendingCascade?.participants ?? []).filter((s) => s.reveal?.title === tr('cf.titreDuCritiqueDevie'));
     expect(reveles).toHaveLength(1);

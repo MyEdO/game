@@ -23,6 +23,7 @@ import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { sceneLightSources } from './visionState';
 import { parseProject } from './worldMap';
 import { composerLeJeu } from '../hote/catalogue';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -183,7 +184,7 @@ describe('règles intrinsèques des objets d’une campagne jouée', () => {
     applyAttackResult(banc.getState, banc.setState, attaquant, defenseur, MELEE, {
       hit: perdue, attackerRoll: 20, defenderRoll: perdue ? 75 : 15, netSL: perdue ? 2 : -2,
       location: 'corps', damage: 5, woundsLost: perdue ? 3 : 0, critical: false,
-      advantageTo: perdue ? 'attaquant' : 'defenseur', defenderDefeated: false, log: '', parryWeapon: armeDeParade,
+      advantageTo: perdue ? 'attaquant' : 'defenseur', defenderDefeated: false, issue: TOUCHE_DE_TEST, parryWeapon: armeDeParade,
     });
     expect(banc.getState().battle!.combatants.find((c) => c.id === hero.id)?.advantage).toBe(avantage);
   });

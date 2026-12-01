@@ -31,7 +31,7 @@ import {
   peutRetenirSesCoups,
   attackTestOf,
   isHelplessTarget,
-  issueAuJet,
+  coupAuJet,
   coupAApplique,
   penaliteDeMainSecondaire,
 } from '../engine/combat';
@@ -51,6 +51,7 @@ import { gesteDuReglage, type BasculeNommee, type ChoixNomme } from './reglages'
 import type { ReglageDu } from './reglagesDuJet';
 import { nomEnVue } from './visionDuGroupe';
 import { garanti } from '../lib/garanti';
+import type { EntreeDuCoup } from '../engine/journal';
 
 const [tete, brasG, brasD, corps, jambeG, jambeD] = LOCALISATIONS_DE_COUP;
 /** Les 6 localisations dans l'ordre des fenêtres de coup : la liste du moteur, permutée. */
@@ -126,9 +127,9 @@ export interface FenetreDAttaque {
   };
   /** Test opposé tranché (`oppositionDuCoup`). */
   opposition: OppositionEnVue | null;
-  /** L'issue du coup, la ligne de touche du moteur (`issueAuJet`) et ses faits prévus (`faitsAuJet`) ;
+  /** L'issue du coup, son entrée au jet (`coupAuJet`) et ses faits prévus (`faitsAuJet`) ;
    *  `null` avant le jet ou quand une Défense surfacée va s'interposer (#1004). */
-  issue: { genre: 'critique' | 'degats' | 'attaque'; ligne: string; faits: FaitApplique[] } | null;
+  issue: { genre: 'critique' | 'degats' | 'attaque'; coup: EntreeDuCoup; faits: FaitApplique[] } | null;
   /** Une Défense surfacée va s'interposer avant l'application (`surfacedDefensePending`). */
   defenseAttendue: boolean;
   attente: string | null;
@@ -169,7 +170,7 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
   const penaliteSecondaire = penaliteDeMainSecondaire(attaquant);
   const victime = victimeDuCoup(battle, cible, pa);
   const auJet = res && coupAApplique(res, pa.grapple, victime);
-  const coup = auJet ? issueAuJet(victime, auJet, arme, attaquant) : null;
+  const coup = auJet ? coupAuJet(victime, auJet, arme, attaquant) : null;
   // AA 10 l.169, l.171
   const faits = res && !(pa.siege && pa.center) ? faitsAuJet(s, res, arme, attaquant, victime, pa.grapple, avantageDiffere(pa)) : [];
   const heros = attaquant.kind === 'heros';
@@ -293,8 +294,8 @@ export function fenetreDAttaque(s: Jeu): FenetreDAttaque | null {
       inversion,
     },
     opposition: res ? oppositionDuCoup(res) : null,
-    issue: res && !defenseAttendue
-      ? { genre: coup?.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', ligne: coup?.ligne ?? res.log, faits }
+    issue: res && coup && !defenseAttendue
+      ? { genre: coup.compte.critiques.length ? 'critique' : res.hit ? 'degats' : 'attaque', coup: coup.entree, faits }
       : null,
     defenseAttendue,
     attente: res && defenseAttendue ? t('defense.awaiting', { cible: garanti(nomEnVue(s, cible.id), cible.id, 'cible de l’attaque') }) : null,

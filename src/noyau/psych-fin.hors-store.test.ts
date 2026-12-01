@@ -28,6 +28,7 @@ import type { AttackResult } from '../engine/combat';
 import { seedBattleRng, battleRng } from './battleRng';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant, Weapon } from '../engine/types';
+import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -200,7 +201,7 @@ describe('Inventaire : toute affliction ciblée a un chemin de fin (LDB 21 l.9)'
 const hache: Weapon = { label: 'Hache', type: 'melee', damage: { plusBF: false, flat: 0 }, qualities: [] } as unknown as Weapon;
 const coupMortel = (blessures: number): AttackResult => ({
   hit: true, attackerRoll: 41, netSL: 2, location: 'corps', damage: blessures, woundsLost: blessures,
-  critical: false, advantageTo: 'attaquant', defenderDefeated: false, log: 'touche',
+  critical: false, advantageTo: 'attaquant', defenderDefeated: false, issue: TOUCHE_DE_TEST,
 }) as AttackResult;
 
 describe('Famille défense, telle qu’avant #1463 : fin à la chute (LDB 21 l.75, l.81 ; #3045)', () => {

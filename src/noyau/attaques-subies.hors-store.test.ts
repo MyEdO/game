@@ -30,7 +30,7 @@ import { jetsEnVue } from './jetsEnVue';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { t } from '../i18n';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
-import { ligneDuCoup } from '../engine/combat';
+import { coupApplique } from '../engine/combat';
 import { resetRule, setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { garanti } from '../lib/garanti';
@@ -184,7 +184,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(res.hit && !!res.woundsLost).toBe(true);
     expect(s.party[0].wounds.current).toBe(avant - res.woundsLost!);
-    expect(s.journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
+    expect(s.journal).toContainEqual(coupApplique(res));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });
@@ -196,7 +196,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     const s = banc.getState();
     expect(res.hit).toBe(false);
     expect(s.party[0].wounds.current).toBe(avant);
-    expect(s.journal.map((e) => texteDe(e))).toContain(ligneDuCoup(res));
+    expect(s.journal).toContainEqual(coupApplique(res));
     expect(s.serieSubie).toMatchObject({ cibleId: H.id, restantes: 6 });
     expect(s.pendingDefense).toMatchObject({ attackerId: s.serieSubie!.assaillant.id, defenderId: H.id });
   });

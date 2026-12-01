@@ -13,9 +13,13 @@ import type { AttackResult } from '../../engine/combat';
 import { emptyScene } from '../monde/scene';
 import { hasCondition } from '../../engine/conditions';
 import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../../engine/combattantDeTest.testkit';
-import { texteDe, donneeDe, faitDEtat } from '../../engine/journal.testkit';
+import { donneeDe, faitDEtat, TOUCHE_DE_TEST } from '../../engine/journal.testkit';
 import { faitsDe } from '../../engine/faits';
 import type { EntreeDuJournal } from '../../engine/journal';
+import { redigerLEntree } from '../../hote/journal';
+
+/** Une entrée du journal telle que l'hôte la rédige. */
+const texteRedige = (e: EntreeDuJournal): string => redigerLEntree(e) ?? '';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ desFixes: true }); });
@@ -55,16 +59,17 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const h = hardi();
     const g = gobelinSaignant();
     combat([h, g]);
-    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, log: 'Hardi touche le Gobelin.' };
+    const coup: AttackResult = { hit: true, attackerRoll: 30, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: false, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
     draineEtLit(banc.getState);
     const journal = banc.getState().battle!.log.map((l) => l.entree);
     const pose = (id: string) => (e: EntreeDuJournal) => e.sorte === 'fait' && e.fait.genre === 'etat' && e.fait.cible === g.id && e.fait.id === id && e.fait.valeur === 1;
-    const rang = (ligne: string) => journal.findIndex((e) => texteDe(e) === ligne);
+    const rang = (ligne: string) => journal.findIndex((e) => texteRedige(e) === ligne);
     expect(journal.filter(pose('a-terre')), 'À Terre une fois').toHaveLength(1);
     expect(journal.filter(pose('inconscient')), 'Inconscient une fois').toHaveLength(1);
-    expect(rang('Hardi touche le Gobelin.')).toBeGreaterThanOrEqual(0);
-    expect(journal.findIndex(pose('a-terre'))).toBeGreaterThan(rang('Hardi touche le Gobelin.'));
+    const touche = journal.findIndex((e) => e.sorte === 'coup');
+    expect(touche).toBeGreaterThanOrEqual(0);
+    expect(journal.findIndex(pose('a-terre'))).toBeGreaterThan(touche);
     expect(journal.findIndex(pose('inconscient'))).toBeGreaterThan(journal.findIndex(pose('a-terre')));
     expect(rang('Gobelin est mis hors de combat !')).toBeGreaterThan(journal.findIndex(pose('inconscient')));
   });
@@ -75,7 +80,7 @@ describe('#4911 — les États posés à 0 Blessure sont dits', () => {
     const g = gobelinSaignant();
     combat([h, g]);
     // Dé 33 : un double, Critique « Entaille douloureuse » dont le Test de Résistance raté pose l'Inconscient.
-    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, log: 'Hardi touche le Gobelin.' };
+    const coup: AttackResult = { hit: true, attackerRoll: 33, netSL: 3, location: 'corps', damage: 6, woundsLost: 4, critical: true, advantageTo: null, defenderDefeated: false, issue: TOUCHE_DE_TEST };
     applyAttackResult(banc.getState, banc.setState, h, g, GRIFFES, coup);
     draineEtLit(banc.getState);
     const gobelin = banc.getState().battle!.combatants.find((c) => c.id === 'e1')!;
