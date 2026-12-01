@@ -23,7 +23,7 @@ import { profil } from './outils';
 
 export type IdBatiment = 'relais' | 'temple' | 'salle' | 'forge' | 'cartographe';
 
-/** Un apport d'un palier : son pictogramme (`PICTOS` de `../kit`), sa phrase, et le chiffre de la phrase à marquer. */
+/** Un apport d'un palier : son pictogramme (`PICTOS` du kit commun, `hotes/kit/kit.ts`), sa phrase, et le chiffre de la phrase à marquer. */
 export interface Apport { picto: string; chiffre?: string; texte: string }
 export interface Batiment { id: IdBatiment; nom: string; role: string; paliers: { cout: number; trophees: number; apports: Apport[] }[] }
 /** Ce qu'apporte un palier, en une phrase : ses apports joints. */

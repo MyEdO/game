@@ -1,6 +1,14 @@
-/* Le kit des maquettes, repris tel quel de `main` au commit 162a308f3
-   (`hotes/godot/cibles/propositions/sources/gestes.css`, arbitrages dans `../kit.md`).
-   Seules changent les polices : les mêmes familles, servies par Google Fonts (voir `index.html`). */
+/* Le kit d'interface web commun (#5220) : polices, jetons de teinte, matières, puis chaque pièce. Il naît du kit des
+   maquettes (`hotes/godot/cibles/propositions/sources/gestes.css`, cotes et teintes dans `../kit.md`, #5236) ; ses
+   polices sont sous `polices/`, avec leurs licences. Le roguelite le lit ; `pions` aussi. */
+@font-face{font-family:"Grenze Gotisch";src:url(polices/GrenzeGotisch-wght.ttf);font-weight:100 900}
+@font-face{font-family:"Fell SC";src:url(polices/IMFeENsc28P.ttf)}
+@font-face{font-family:"Fell";src:url(polices/IMFeENrm28P.ttf)}
+@font-face{font-family:"Fell";src:url(polices/IMFeENit28P.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-Regular.ttf)}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-Italic.ttf);font-style:italic}
+@font-face{font-family:"Spectral";src:url(polices/Spectral-SemiBold.ttf);font-weight:600}
+@font-face{font-family:"Chiffres";src:url(polices/OpenSans-SemiBold.ttf);font-weight:600}
 :root{
   --creme:#e9dcc0; --creme-2:#c9b995; --encre:#2a1d12; --encre-2:#5a4530;
   --or:#e2c06a; --or-sombre:#8a6a26; --cire:#9c2a1a; --cire-clair:#c8452c;
@@ -38,8 +46,8 @@ html,body{margin:0;background:var(--noir)}
 .laiton{background:linear-gradient(135deg,var(--laiton-ombre) 0%,var(--laiton) 22%,var(--or-eclat) 45%,var(--or-moyen) 62%,var(--laiton-ombre) 100%)}
 .fer{background:linear-gradient(135deg,var(--fer-clair) 0%,var(--fer-sombre) 40%,var(--fer-eclat) 55%,var(--fer-sombre) 100%)}
 .gothique{font-family:"Grenze Gotisch",serif;font-weight:600;letter-spacing:.3px}
-.rubrique{font-family:"IM Fell English SC",serif;letter-spacing:1.1px}
-.chiffres{font-family:"Open Sans",sans-serif;font-weight:600;letter-spacing:.2px}
+.rubrique{font-family:"Fell SC",serif;letter-spacing:1.1px}
+.chiffres{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px}
 .ombre{text-shadow:0 1px 2px var(--noir),0 0 10px var(--ombre-forte),0 0 22px var(--ombre-forte)}
 
 /* le cadre de chêne ferré, ses ferrures, ses clous */
@@ -111,13 +119,33 @@ html,body{margin:0;background:var(--noir)}
 .parchemin .nom-propre{color:var(--sepia);text-shadow:none}
 .parchemin .bois .nom-propre{color:var(--ivoire);text-shadow:0 1px 2px var(--noir)}
 /* le sous-titre ; sur parchemin, à l'encre brune */
-.sous-titre{font-family:"IM Fell English SC",serif;font-size:12.5px;line-height:14px;letter-spacing:1.1px;color:var(--creme-2)}
+.sous-titre{font-family:"Fell SC",serif;font-size:12.5px;line-height:14px;letter-spacing:1.1px;color:var(--creme-2)}
 .parchemin .sous-titre{color:var(--encre-2)}
 /* l'intertitre d'un bloc et sa note ; sur un fond de bois, à la crème ; sur parchemin, à la rouille ; sur la scène, à l'ivoire ombré */
-.rub{font-family:"IM Fell English SC",serif;font-size:13px;line-height:16px;letter-spacing:1.1px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
+.rub{font-family:"Fell SC",serif;font-size:13px;line-height:16px;letter-spacing:1.1px;color:var(--ivoire);text-shadow:0 1px 2px var(--noir);white-space:nowrap}
 .bois .rub{color:var(--creme-2);text-shadow:none}
 .parchemin .rub{color:var(--rouille);text-shadow:none}
 .rub .glose{display:inline}
+/* la ligne libellé-valeur : le libellé en rubrique, la valeur sur la ligne du libellé, en Fell 15 ou en chiffres 14 ;
+   empilée, la valeur dessous ; la jauge d'une mesure sous les deux ; tabulaire, une entrée en Spectral 13,5 et sa
+   valeur à droite, sur 24 */
+div.libelle-valeur{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:10px}
+div.libelle-valeur>.valeur{font-family:"Fell",serif;font-size:15px;line-height:20px;color:var(--ivoire);text-align:right}
+.parchemin div.libelle-valeur>.valeur{color:var(--encre)}
+div.libelle-valeur>.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;font-size:14px;letter-spacing:.2px}
+div.libelle-valeur.empilee{grid-template-columns:minmax(0,1fr)}
+div.libelle-valeur.mesure{row-gap:6px}
+div.libelle-valeur.empilee>.valeur{text-align:left}
+div.libelle-valeur>:nth-child(n+3){grid-column:1/-1}
+table:has(tr.libelle-valeur){border-collapse:collapse;width:100%}
+tr.libelle-valeur>td{padding:0;vertical-align:baseline;font-family:"Spectral",serif;font-size:13.5px;line-height:24px;color:var(--encre)}
+tr.libelle-valeur>td:first-child{padding-right:10px;white-space:nowrap}
+tr.libelle-valeur>td.valeur{text-align:right;white-space:nowrap}
+:where(.bois) tr.libelle-valeur>td{color:var(--ivoire)}
+:where(.bois .parchemin) tr.libelle-valeur>td{color:var(--encre)}
+tr.libelle-valeur.somme>td{border-top:1px solid var(--filet-encre);font-weight:600}
+tr.libelle-valeur.tombee>td{color:var(--sang);font-weight:600}
+tr.libelle-valeur>td.valeur.nombre{font-family:"Chiffres",sans-serif;font-weight:600;letter-spacing:.2px;line-height:20px}
 /* la note : Spectral italique 12,5 / 16 ; sur parchemin, à l'encre brune ; la consigne 17 / 23 à l'encre, son filet à gauche ; l'avertissement au sang */
 .glose{display:block;font-family:"Spectral",serif;font-style:italic;font-weight:400;font-size:12.5px;line-height:16px;letter-spacing:0;color:var(--creme-2)}
 .parchemin .glose{color:var(--encre-2)}
@@ -131,10 +159,10 @@ html,body{margin:0;background:var(--noir)}
 .etiquette.or{border-color:var(--laiton-ombre);color:var(--encre);background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen))}
 .etiquette.cire{border-color:var(--cire-sombre);color:var(--ivoire);background:linear-gradient(180deg,var(--cire-clair),var(--sang))}
 .etiquette.fer{border-color:var(--noir);color:var(--eteint);background:linear-gradient(180deg,var(--fer-clair),var(--fer-sombre))}
-.etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"IM Fell English SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
-.etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"IM Fell English SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
-.etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Open Sans",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
-.etiquette em{font-family:"Open Sans",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
+.etiquette.rectangle{height:19px;padding:0 9px;border-radius:2px;font-family:"Fell SC",serif;font-weight:400;font-size:12.5px;line-height:15px;letter-spacing:1px}
+.etiquette.pastille{height:21px;padding:0 10px;border-radius:11px;font-family:"Fell SC",serif;font-weight:400;font-size:10.5px;line-height:15px;letter-spacing:.8px}
+.etiquette.compte{height:21px;padding:0 9px;border-radius:11px;font-family:"Chiffres",sans-serif;font-weight:600;font-size:11.5px;line-height:15px;letter-spacing:.2px}
+.etiquette em{font-family:"Chiffres",sans-serif;font-style:normal;font-weight:600;font-size:10.5px;letter-spacing:0;opacity:.75}
 /* le cartouche à la taille `ligne` : médaillon, nom, ce qu'il est */
 .cartouche{display:flex;align-items:center;gap:11px;min-width:0}
 .cartouche .nom-propre{white-space:nowrap}
@@ -170,12 +198,7 @@ html,body{margin:0;background:var(--noir)}
 .apercu .defile.table{height:125px}
 .apercu .tete .nom-propre{white-space:nowrap}
 .apercu .tete .sous-titre{white-space:nowrap}
-/* le corps de l'aperçu : la table et sa valeur à droite, la somme, le paragraphe, le pied */
-.apercu table{border-collapse:collapse;width:100%}
-.apercu td{padding:1px 0;vertical-align:baseline}
-.apercu td:first-child{white-space:nowrap;padding-right:10px}
-.apercu td:last-child{text-align:right;font-family:"IM Fell English SC";font-size:14px;white-space:nowrap}
-.apercu tr.somme td{border-top:1px solid rgba(60,40,20,.4);font-weight:600}
+/* le corps de l'aperçu : le paragraphe, le pied */
 .apercu p{margin:4px 0 0;font-style:italic;font-size:13px;line-height:17px;color:var(--encre-2)}
 .apercu .pied{margin-top:7px;padding-top:6px;border-top:1px solid rgba(60,40,20,.45)}
 /* la bannière d'issue d'un combat : centrée, haut à 190, sa plaque d'appel 28 dessous */
@@ -212,13 +235,13 @@ html,body{margin:0;background:var(--noir)}
 
 /* la plaque : moyenne ou petite ; repos, survol, armée, fermée */
 .plaque{position:relative;flex:1;height:40px;min-height:40px;padding:2px;border-radius:3px;box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour)}
-.plaque>div{height:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;border-radius:2px;background:radial-gradient(120% 140% at 50% 0%,var(--chene),var(--chene-nuit) 75%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 1px 0 var(--reflet);font-family:"IM Fell English SC";font-size:15px;letter-spacing:1px;color:var(--or);white-space:nowrap}
+.plaque>div{height:100%;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 10px;border-radius:2px;background:radial-gradient(120% 140% at 50% 0%,var(--chene),var(--chene-nuit) 75%);box-shadow:inset 0 0 0 1px var(--ombre-forte),inset 0 1px 0 var(--reflet);font-family:"Fell SC";font-size:15px;letter-spacing:1px;color:var(--or);white-space:nowrap}
 .plaque.petite{height:28px;min-height:28px}
 .plaque.petite>div{font-size:13px}
 .plaque.appel{height:52px;min-height:52px}
 .plaque.appel>div{font-size:18px;letter-spacing:1.4px;gap:12px}
 .plaque.geste>div{padding:0 4px;white-space:normal;text-align:center;font-size:13px;line-height:12px;letter-spacing:.3px}
-.plaque .numero{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--lit);box-shadow:0 0 0 1px var(--filet-or-vif);font-family:"IM Fell English SC";font-size:12px;letter-spacing:0;color:var(--ivoire)}
+.plaque .numero{flex:none;width:19px;height:19px;border-radius:50%;display:grid;place-items:center;background:var(--lit);box-shadow:0 0 0 1px var(--filet-or-vif);font-family:"Fell SC";font-size:12px;letter-spacing:0;color:var(--ivoire)}
 .plaque.survol{box-shadow:0 3px 6px var(--ombre-forte),0 0 0 1px var(--contour),0 0 8px var(--halo)}
 .plaque.survol>div{color:var(--or-eclat);box-shadow:inset 0 0 0 1px var(--filet-or-vif),inset 0 1px 0 var(--reflet)}
 .plaque.armee{box-shadow:0 2px 4px var(--ombre-forte),0 0 0 1px var(--contour),0 0 14px var(--halo)}
@@ -300,7 +323,7 @@ html,body{margin:0;background:var(--noir)}
 .sceau.maitre{width:62px;height:62px;font-size:32px}
 .sceau.de{display:flex;flex-direction:column}
 .sceau.de b{font-weight:700;font-size:28px;line-height:26px}
-.sceau.de i{margin-top:5px;font-family:"IM Fell English SC";font-style:normal;font-size:10px;letter-spacing:1px;line-height:10px;color:var(--ivoire)}
+.sceau.de i{margin-top:5px;font-family:"Fell SC";font-style:normal;font-size:10px;letter-spacing:1px;line-height:10px;color:var(--ivoire)}
 
 /* le filet : deux traits, un losange au milieu s'il en porte un ; teinte du fond ; sans marge, son écart est du placement */
 .filet{display:flex;align-items:center;color:var(--creme-2)}
@@ -313,11 +336,37 @@ html,body{margin:0;background:var(--noir)}
 /* la puce : le losange plein de 7, la coche ; de la teinte du texte */
 .losange{flex:none;width:7px;height:7px;transform:rotate(45deg);background:currentColor}
 .coche{flex:none;display:flex}
+/* la ligne de liste : 28 de haut, 34 avec une plaque, 44 avec sa précision dessous ou son nom sur deux lignes (`plier`) ; Fell 15, marge 0 8, filet dessous ; choisie, bordure de
+   laiton sur un fond clair ; refusée, pâlie */
+.ligne-de-liste{position:relative;display:flex;align-items:center;gap:8px;height:28px;padding:0 8px;border:2px solid transparent;border-bottom:1px solid var(--filet-encre);font-family:"Fell",serif;font-size:15px;color:var(--encre);white-space:nowrap;min-width:0}
+:where(.bois) .ligne-de-liste{border-bottom-color:var(--filet-creme);color:var(--ivoire)}
+:where(.bois .parchemin) .ligne-de-liste{border-bottom-color:var(--filet-encre);color:var(--encre)}
+.ligne-de-liste:is(.a-precision,.a-deux-lignes){height:44px}
+/* une ligne qui porte une plaque : la plaque à 3 du filet, deux plaques voisines à 6 */
+.ligne-de-liste:has(>.plaque):not(.a-precision,.a-deux-lignes){height:34px}
+.ligne-de-liste.a-deux-lignes>.n{white-space:normal;line-height:19px}
+.ligne-de-liste>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ligne-de-liste.a-precision>.n{display:flex;flex-direction:column;line-height:19px}
+.ligne-de-liste>.n small{font-size:13px;color:var(--encre-2)}
+:where(.bois) .ligne-de-liste>.n small{color:var(--creme-2)}
+:where(.bois .parchemin) .ligne-de-liste>.n small{color:var(--encre-2)}
+.ligne-de-liste>.n>.precision{font-family:"Spectral",serif;font-style:italic;font-size:12.5px;line-height:16px;overflow:hidden;text-overflow:ellipsis}
+.ligne-de-liste>.losange{margin:0 4px}
+.ligne-de-liste>svg{flex:none}
+.ligne-de-liste>em.chiffres{flex:none;font-style:normal;font-size:11.5px;color:var(--encre-2)}
+:where(.bois) .ligne-de-liste>em.chiffres{color:var(--creme-2)}
+:where(.bois .parchemin) .ligne-de-liste>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste.choisie>em.chiffres{color:var(--encre-2)}
+.ligne-de-liste.choisie{border:2px solid var(--laiton);border-radius:3px;background:linear-gradient(180deg,rgba(255,246,208,.9),rgba(228,203,134,.8));box-shadow:0 0 0 1px var(--contour),0 2px 5px var(--brou);color:var(--encre)}
+.ligne-de-liste.choisie>.n small{color:var(--encre-2)}
+.ligne-de-liste.refusee{color:rgba(42,29,18,.42)}
+:where(.bois) .ligne-de-liste.refusee{color:rgba(243,230,198,.42)}
+.ligne-de-liste.refusee :is(.etiquette,svg){opacity:.45}
 /* le séparateur ne fait pas de boîte : son texte se lit avec celui qu'il sépare, dans une rangée flexible comme ailleurs */
 .separateur{display:contents}
 /* un choix parmi quelques valeurs : sur parchemin ou sur bois */
 .segments{display:inline-flex;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px var(--trait-encre)}
-.segments b{font-family:"IM Fell English SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
+.segments b{font-family:"Fell SC";font-weight:400;font-size:13px;letter-spacing:.8px;padding:3px 11px 4px;color:var(--encre-2);background:var(--voile);white-space:nowrap}
 .segments b+b{border-left:1px solid var(--filet-encre)}
 .segments b.la{background:linear-gradient(180deg,var(--or-eclat),var(--or-moyen) 60%,var(--laiton));color:var(--encre);box-shadow:inset 0 0 0 1px var(--trait-encre)}
 .segments.egaux b{width:46px;padding-left:0;padding-right:0;text-align:center}

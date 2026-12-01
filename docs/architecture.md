@@ -119,7 +119,8 @@ déclare les seules zones du dépôt.
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
 | `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus et les pions d'un combat rejoué | `hote` et les feuilles |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices | rien |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
@@ -688,6 +689,10 @@ hotes/pions/                LE PLATEAU DES PIONS (#5200, zone `pions`) : la cart
                             décors ; l'`Habillage` du projet dessine le décor hors des cases et les figurines),
                             `rejeu.ts` (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à
                             terre hors de combat), `pions.css` (que le projet recolle à sa feuille).
+hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import. `kit.css` (polices,
+                            jetons de teinte, matières et pièces, né du kit des maquettes), `kit.ts` (les primitives
+                            en chaînes HTML), `polices/` (les fichiers et leurs licences). Un projet web le déclare en
+                            affichage, recolle `kit.css` à sa page et sert `polices/` à côté.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,
