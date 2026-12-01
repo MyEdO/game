@@ -1,8 +1,8 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { seedBattleRng } from './battleRng';
-import { setRule, resetRule } from '../engine/policy';
+import { brancherLeCatalogue, catalogueBranche, setRule, resetRule } from '../engine/policy';
 import type { Combatant, TerreurSubie } from '../engine/types';
 import { emptyScene } from './monde/scene';
 import type { CascadeStep } from './pendings';
@@ -15,6 +15,8 @@ import { applierDe } from './cascade';
 import { draineEtapes, draineEtLit, lignesDeLApplier } from './cascade.testkit';
 import { bandStep } from './rollSeam';
 import { groupLabel, psychologyLabel } from '../data';
+import { bibliothequeDe, collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { ciblesDeTrauma, TRAITS_DE_TRAUMA } from '../engine/psychology';
 import { t } from '../i18n';
 import { ciblePsy } from '../engine/psych/ciblage';
@@ -383,10 +385,40 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
       expect(trait.options?.map((o) => [o.key, o.label])).toEqual(TRAITS_DE_TRAUMA.map((p) => [p, psychologyLabel(p)]));
       expect(trait.defaultChoice).toBeUndefined();
       expect(cible.actorId).toBe('h1');
-      expect(cible.options?.map((o) => o.key)).toEqual(ciblesDeTrauma().candidats);
+      expect(cible.options?.map((o) => o.key)).toEqual(ciblesDeTrauma(banc.getState().catalogue).candidats);
       expect(cible.defaultChoice).toBeUndefined();
       expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible: ciblePsy.groupe('skaven') }]);
     } finally { resetRule('psycho-acquisition-optionnelle'); }
+  });
+
+  it('offre, nomme et pose une Cible de Trauma propre au catalogue de la partie', () => {
+    const repli = catalogueDuBanc({ 'psycho-acquisition-optionnelle': true });
+    const groupe = { type: 'groups', id: 'groupe-de-trauma-a', label: 'Groupe propre à la partie' } as const;
+    const A = catalogueDeTest({
+      ...bibliothequeDe(repli),
+      regles: repli.regles,
+      'groups.json': [...collectionDuCatalogue('groups', repli), groupe],
+    });
+    banc.recomposer(A);
+    const cible = ciblePsy.groupe(groupe.id);
+    brancherLeCatalogue(() => repli);
+    try {
+      expect(banc.getState().catalogue).toBe(A);
+      expect(catalogueBranche()).toBe(repli);
+      expect(collectionDuCatalogue('groups', repli).some((g) => g.id === groupe.id)).toBe(false);
+
+      ambitionAneantie(1);
+      const vues = choisir('phobie', cible);
+
+      expect(catalogueBranche()).toBe(repli);
+      expect(vues.map((v) => v.kind)).toEqual(CHOIX);
+      expect(vues[1].options).toContainEqual(expect.objectContaining({ key: cible, label: groupe.label }));
+      expect(traitsDuGroupe()).toEqual([{ type: 'phobie', cible }]);
+      const ligne = t('cf.phobieAcquise', { name: 'Hardi', groupe: groupe.label });
+      expect(banc.getState().journal.some((entree) => texteDe(entree).startsWith(ligne)), ligne).toBe(true);
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
   });
 
   it('chaque Trait offert se pose tel que choisi, envers la Cible choisie', () => {

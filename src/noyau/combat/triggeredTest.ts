@@ -1006,7 +1006,7 @@ export const TABLES = {
       if (!type) return;
       if (!hero || hero.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const choisie = step.options?.find((o) => o.key === step.chosen)?.key;
-      const cible = choisie === undefined ? undefined : ciblePsyLue(choisie);
+      const cible = choisie === undefined ? undefined : ciblePsyLue(choisie, get().catalogue);
       const ligne = cible ? poserLeTraitAcquis(get, hero, type, cible) : t('op.cibleAcquiseAbsente', { name: nomDe(hero) });
       set(touchActors(get()));
       return { applique: [ligneDeTexte(ligne)] };
@@ -1021,7 +1021,7 @@ export const TABLES = {
       if (!hero || hero.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const type = TRAITS_DE_TRAUMA.find((p) => p === step.chosen);
       if (!type) return { applique: [ligneDeTexte(t('op.traumatismeSansTrait', { name: nomDe(hero) }))] };
-      acquerirLeTrait(get, set, hero, type, ciblesDeTrauma());
+      acquerirLeTrait(get, set, hero, type, ciblesDeTrauma(get().catalogue));
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
 } satisfies FragmentDeTables;

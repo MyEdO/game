@@ -55,6 +55,6 @@ function fige(cle: string): ReadonlySet<string> | undefined {
  *  module : la clé du mémo de `lecturesDesIds`. */
 const lireLEspace: LectureDIds = (cle) => idsVivants(cle) ?? fige(cle);
 
-/** Les lectures d'ids du processus sous son catalogue : celles d'un appelant sans `cat` (`src/data/index.ts`,
- *  `src/engine/psychology.ts`), que remplacent les lectures de `schemas/catalogue/ids.ts` sous le `cat` reçu. */
+/** Les lectures d'ids du processus sous son catalogue : celles d'un appelant sans `cat` (`src/data/index.ts`),
+ *  que remplacent les lectures de `schemas/catalogue/ids.ts` sous le `cat` reçu. */
 export const lecturesDuProcessus = (): LecturesDesIds => lecturesDesIds(lireLEspace, catalogueDuProcessus());
