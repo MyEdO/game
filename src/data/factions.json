@@ -5,8 +5,34 @@
     "label": "La Main Pourpre",
     "source": {
       "book": "ennemi-dans-l-ombre-compagnon",
-      "page": 72,
-      "note": "EDOC 13 l.3, l.113, l.483"
-    }
+      "page": 75,
+      "note": "EDOC 13 l.79, l.113, l.483"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "couronne-rouge"
+        },
+        "attitude": "hostile"
+      }
+    ]
+  },
+  {
+    "id": "couronne-rouge",
+    "type": "factions",
+    "label": "La Couronne Rouge",
+    "source": {
+      "book": "ennemi-dans-l-ombre-compagnon",
+      "page": 75,
+      "note": "EDOC 13 l.79"
+    },
+    "relations": [
+      {
+        "faction": {
+          "id": "main-pourpre"
+        },
+        "attitude": "hostile"
+      }
+    ]
   }
 ]
