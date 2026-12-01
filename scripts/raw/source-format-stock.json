@@ -849,15 +849,6 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/01 - La Couronne de l'Empire.md",
-      "ref": "ancre(s) seule(s)",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "ancre-seule",
       "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/05 - La rive sud.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
@@ -1408,24 +1399,6 @@
     {
       "famille": "html-residuel",
       "fichier": "Source/Warhammer v4 - 2.0 Mort sur le Reik/11 - APPENDICE I - L'entrainement et les mentors.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/01 - La Couronne de l'Empire.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/05 - La rive sud.md",
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 1,
@@ -2618,11 +2591,11 @@
     },
     {
       "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/44 - _GoBack.md",
       "ref": "_GoBack",
       "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "nom-de-signet",
@@ -4666,19 +4639,19 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/44 - L'Aethyr.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/44 - _GoBack.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - L'Aethyr.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "sans-decoupe",

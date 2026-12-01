@@ -22,7 +22,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "prejuge",
@@ -86,7 +89,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "haine",
@@ -151,7 +157,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "taille",
@@ -213,7 +222,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "prejuge",
@@ -290,7 +302,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "armure",
@@ -365,7 +380,10 @@
       {
         "id": "a-distance",
         "value": 8,
-        "range": 50
+        "range": 50,
+        "shape": {
+          "id": "arc"
+        }
       },
       {
         "id": "animosite",
@@ -380,7 +398,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "armure",
@@ -448,7 +469,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "coriace"
@@ -1953,7 +1977,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "armure",
@@ -2021,7 +2048,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 10
+        "value": 10,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "armure",
@@ -2825,7 +2855,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "armure",
@@ -3033,7 +3066,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "armure",
@@ -3111,7 +3147,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "lance"
+        }
       },
       {
         "id": "armure",
@@ -3188,7 +3227,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "bestial"
@@ -3519,7 +3561,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "shape": {
+          "id": "improvisee"
+        }
       },
       {
         "id": "infecte"
@@ -3748,7 +3793,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "armure",
@@ -3825,7 +3873,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "morsure",
@@ -3939,7 +3990,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "improvisee"
+        }
       },
       {
         "id": "fabrique"
@@ -4028,7 +4082,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "baton"
+        }
       },
       {
         "id": "cornes",
@@ -4110,7 +4167,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "armure",
@@ -4201,7 +4261,10 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "cornes",
@@ -4286,7 +4349,10 @@
       },
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "shape": {
+          "id": "lance"
+        }
       },
       {
         "id": "vision-nocturne"
@@ -4364,7 +4430,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 6
+        "value": 6,
+        "shape": {
+          "id": "dague"
+        }
       }
     ],
     "optionals": [
@@ -4425,7 +4494,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "massue"
+        }
       },
       {
         "id": "corruption",
@@ -4486,7 +4558,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "armure",
@@ -4565,7 +4640,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "arme",
@@ -4650,7 +4728,10 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       },
       {
         "id": "champion"
@@ -5027,7 +5108,10 @@
       },
       {
         "id": "arme",
-        "value": 16
+        "value": 16,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       },
       {
         "id": "armure",
@@ -5115,7 +5199,10 @@
       },
       {
         "id": "arme",
-        "value": 15
+        "value": 15,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "armure",
@@ -5207,7 +5294,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "armure",
@@ -5282,7 +5372,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       },
       {
         "id": "armure",
@@ -5383,7 +5476,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "hallebarde"
+        }
       },
       {
         "id": "armure",
@@ -7618,7 +7714,10 @@
       {
         "id": "arme",
         "value": 8,
-        "arg": "Armes rouillées ou griffes"
+        "arg": "Armes rouillées ou griffes",
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -11967,6 +12066,9 @@
               "id": "percutante"
             }
           ]
+        },
+        "shape": {
+          "id": "gantelet_pointes"
         }
       }
     ],
@@ -12010,7 +12112,10 @@
     "traits": [
       {
         "id": "arme",
-        "value": 11
+        "value": 11,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       },
       {
         "id": "armure",
@@ -12100,6 +12205,9 @@
             },
             4
           ]
+        },
+        "shape": {
+          "id": "epee"
         }
       },
       {
@@ -75193,7 +75301,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "massue"
+        }
       }
     ],
     "optionals": [
@@ -75269,7 +75380,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "lance"
+        }
       }
     ],
     "optionals": [
@@ -75338,7 +75452,10 @@
         "id": "a-distance",
         "value": 4,
         "arg": "Sarbacane",
-        "range": 9
+        "range": 9,
+        "shape": {
+          "id": "flechette"
+        }
       },
       {
         "id": "taille",
@@ -75356,7 +75473,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "dague"
+        }
       }
     ],
     "optionals": [
@@ -75769,7 +75889,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "fleau"
+        }
       }
     ],
     "optionals": [
@@ -75889,7 +76012,10 @@
         "id": "a-distance",
         "value": 0,
         "arg": "Globe Vent de Empoisonné",
-        "range": 20
+        "range": 20,
+        "shape": {
+          "id": "bombe"
+        }
       },
       {
         "id": "globes-de-vent-empoisonne"
@@ -75899,7 +76025,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "dague"
+        }
       }
     ],
     "optionals": [
@@ -75981,7 +76110,10 @@
         "arg": "grande"
       },
       {
-        "id": "arme"
+        "id": "arme",
+        "shape": {
+          "id": "griffe_tigre"
+        }
       },
       {
         "id": "armes-demon-mutant-de-choc"
@@ -76073,12 +76205,18 @@
       {
         "id": "a-distance",
         "value": 9,
-        "range": 20
+        "range": 20,
+        "shape": {
+          "id": "pistolet_malepierre"
+        }
       },
       {
         "id": "arme",
         "value": 9,
-        "arg": "Épée"
+        "arg": "Épée",
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -76588,7 +76726,10 @@
       },
       {
         "id": "arme",
-        "value": 4
+        "value": 4,
+        "shape": {
+          "id": "dague"
+        }
       }
     ],
     "optionals": [],
@@ -77169,7 +77310,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       }
     ],
     "optionals": [
@@ -77363,7 +77507,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "massue"
+        }
       }
     ],
     "optionals": [
@@ -77440,7 +77587,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "improvisee"
+        }
       }
     ],
     "optionals": [
@@ -78904,7 +79054,10 @@
       },
       {
         "id": "arme",
-        "value": 5
+        "value": 5,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       }
     ],
     "optionals": [
@@ -79643,7 +79796,10 @@
       },
       {
         "id": "arme",
-        "value": 9
+        "value": 9,
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -79823,7 +79979,10 @@
         "id": "a-distance",
         "value": 18,
         "arg": "Hache",
-        "range": 30
+        "range": 30,
+        "shape": {
+          "id": "hache"
+        }
       },
       {
         "id": "taille",
@@ -79838,7 +79997,10 @@
       },
       {
         "id": "arme",
-        "value": 20
+        "value": 20,
+        "shape": {
+          "id": "hache"
+        }
       }
     ],
     "optionals": [],
@@ -79937,7 +80099,10 @@
       },
       {
         "id": "arme",
-        "value": 16
+        "value": 16,
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [],
@@ -80013,7 +80178,10 @@
       },
       {
         "id": "arme",
-        "value": 14
+        "value": 14,
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -80134,7 +80302,10 @@
       {
         "id": "arme",
         "value": 15,
-        "arg": "Glaive du Destin"
+        "arg": "Glaive du Destin",
+        "shape": {
+          "id": "epee"
+        }
       },
       {
         "id": "glaive-du-destin"
@@ -80231,7 +80402,10 @@
       {
         "id": "arme",
         "value": 18,
-        "arg": "Épée"
+        "arg": "Épée",
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [],
@@ -80412,7 +80586,10 @@
       },
       {
         "id": "arme",
-        "value": 15
+        "value": 15,
+        "shape": {
+          "id": "serpe_guerre"
+        }
       }
     ],
     "optionals": [],
@@ -80497,7 +80674,10 @@
       {
         "id": "arme",
         "value": 16,
-        "arg": "Grande Epée"
+        "arg": "Grande Epée",
+        "shape": {
+          "id": "epee_batarde"
+        }
       }
     ],
     "optionals": [],
@@ -80540,7 +80720,10 @@
       {
         "id": "arme",
         "value": 7,
-        "arg": "Épée"
+        "arg": "Épée",
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -80632,7 +80815,10 @@
       {
         "id": "arme",
         "value": 7,
-        "arg": "Griffe ou Epée"
+        "arg": "Griffe ou Epée",
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -80740,7 +80926,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "epee"
+        }
       }
     ],
     "optionals": [
@@ -81601,7 +81790,10 @@
       },
       {
         "id": "arme",
-        "value": 8
+        "value": 8,
+        "shape": {
+          "id": "griffe_tigre"
+        }
       }
     ],
     "optionals": [
@@ -82231,7 +82423,10 @@
       {
         "id": "a-distance",
         "value": 7,
-        "arg": "Bâton"
+        "arg": "Bâton",
+        "shape": {
+          "id": "baton"
+        }
       },
       {
         "id": "taille",
@@ -82246,7 +82441,10 @@
       {
         "id": "arme",
         "value": 7,
-        "arg": "Bâton"
+        "arg": "Bâton",
+        "shape": {
+          "id": "baton"
+        }
       }
     ],
     "optionals": [
@@ -82749,7 +82947,10 @@
       {
         "id": "arme",
         "value": 1,
-        "arg": "Lames Minuscules"
+        "arg": "Lames Minuscules",
+        "shape": {
+          "id": "dague"
+        }
       }
     ],
     "optionals": [],
@@ -82823,7 +83024,10 @@
       },
       {
         "id": "arme",
-        "value": 7
+        "value": 7,
+        "shape": {
+          "id": "improvisee"
+        }
       }
     ],
     "optionals": [],

@@ -477,11 +477,17 @@ export interface LieuDuMembre {
   depuis: number;
 }
 
+/** Le lieu quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
+export interface SejourDeLaReserve extends LieuDuMembre {
+  jusqua: number;
+}
+
 /** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
  *  l'entretien de son sac). MyEdO/game#5302 */
 export interface MembreDeLaReserve {
   heros: Combatant;
   lieu: LieuDuMembre | null;
+  sejoursPasses?: SejourDeLaReserve[];
 }
 
 /** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
@@ -878,6 +884,8 @@ export interface EtatDeJeu {
   travelRecap: import('./travelFlow').TravelRecap | null;
   /** Dernier jour (index d'horloge) traité par l'entretien quotidien (rations/faim) — anti-double-comptage. */
   lastUpkeepDay: number;
+  /** Jour de la dernière aube traitée pour la réserve. */
+  derniereAubeDeLaReserve: number;
   /** Fenêtres ouvertes et repères de phase observés chez leurs sources. LDB 20 l.12-13, l.206 */
   etatDeContagion: EtatDeContagion;
   /** Budget d'heures de voyage CONSOMMÉ le jour calendaire courant (#340) — SOURCE UNIQUE keyée sur
@@ -928,10 +936,12 @@ export type Jeu = EtatDeJeu & ActionsDuNoyau;
 
 /** Valeurs initiales des champs de jeu (#2817 D5) : un objet neuf à chaque appel. */
 export function etatInitialDuJeu(): EtatDeJeu {
+  const debut = campaignStart();
   return {
     screen: 'menu',
-    gameTime: campaignStart(),
-    lastUpkeepDay: dayIndex(campaignStart()),
+    gameTime: debut,
+    lastUpkeepDay: dayIndex(debut),
+    derniereAubeDeLaReserve: dayIndex(debut) - 1,
     etatDeContagion: { fenetres: [], sources: [] },
     travelDayHours: { day: dayIndex(campaignStart()), foot: 0, mount: 0, marched: false },
     lastNightDay: dayIndex(campaignStart()),

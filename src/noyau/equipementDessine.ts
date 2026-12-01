@@ -9,6 +9,7 @@ import {
   apparencesCandidates,
   apparencesObjetsDe,
   deciderApparencesDesArmes,
+  estUneVraieArme,
   objetDeSlot,
   objetsDeLInventaire,
   peutEtreTenu,
@@ -51,7 +52,8 @@ export function armeDeDessin(w: Weapon, maniement: ContexteDeManiement = {}): Ar
 }
 
 /** Les armes tenues, chacune à sa main, et le surplus, chacun dans l'ordre relatif de `weapons` : la seule attribution
- *  des mains. Les mains explicites passent d'abord ; une arme naturelle ne réserve aucune main. */
+ *  des mains. Les mains explicites passent d'abord ; une arme naturelle ou les mains nues (`estUneVraieArme`) ne
+ *  réservent aucune main. */
 function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiement): { tenues: { arme: Weapon; hand: Main }[]; surplus: Weapon[] } {
   const libres = new Set<Main>(MAINS);
   const tenues: { position: number; arme: Weapon; hand: Main }[] = [];
@@ -59,8 +61,9 @@ function mainsDesArmes(weapons: readonly Weapon[], maniement: ContexteDeManiemen
   const priorites = weapons.map((w, position) => ({ w, position })).sort((a, b) => Number(a.w.hand === undefined) - Number(b.w.hand === undefined));
   for (const { w, position } of priorites) {
     const hands = weaponHands(w, maniement);
-    const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : w.natural || libres.has('main') ? 'main' : 'secondaire');
-    if (w.natural) { tenues.push({ position, arme: w, hand }); continue; }
+    const vraie = estUneVraieArme(w);
+    const hand = w.hand ?? (isShieldItem(w) ? 'secondaire' : !vraie || libres.has('main') ? 'main' : 'secondaire');
+    if (!vraie) { tenues.push({ position, arme: w, hand }); continue; }
     if (!libres.has(hand) || (hands === 2 && libres.size !== 2)) { surplus.push({ position, arme: w }); continue; }
     tenues.push({ position, arme: w, hand });
     libres.delete(hand);

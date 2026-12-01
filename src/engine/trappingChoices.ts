@@ -196,7 +196,7 @@ export const porteurDeLEspece = (sp: EntreeDuDataset<'species'>, cat: Catalogue 
 /** Le porteur d'arme d'un profil du bestiaire `cr` (`tailleDuProfil`, `groupsFor`). */
 export const porteurDuProfil = (cr: Parameters<typeof tailleDuProfil>[0] & NonNullable<Parameters<typeof groupsFor>[0]['creature']>, cat: Catalogue = catalogueDuProcessus()): PorteurDArme => ({ size: tailleDuProfil(cr, cat), groups: groupsFor({ creature: cr }, cat) });
 
-/** ADE II 2 l.651, l.757 ; #4110 (2026-11-15, 2026-11-16) */
+/** ADE II 2 l.651, l.753 ; #4110 (2026-11-15, 2026-11-16) */
 const offerteAuPorteur = (a: ReturnType<typeof armesChoisissables>[number], p: PorteurDArme): boolean =>
   possessionASaTaille(a.sizeFor, p.size) && (a.reserveeA === undefined || (p.groups ?? []).includes(a.reserveeA));
 

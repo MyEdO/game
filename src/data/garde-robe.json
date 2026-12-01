@@ -3,7 +3,8 @@
     "id": "tete",
     "type": "garde-robe",
     "label": "Tête",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "couvreChef": "principal"
   },
   {
     "id": "visage",
@@ -111,7 +112,8 @@
     "id": "cimier",
     "type": "garde-robe",
     "label": "Cimier",
-    "kind": "emplacement"
+    "kind": "emplacement",
+    "couvreChef": "ornement"
   },
   {
     "id": "bandouliere",
@@ -228,7 +230,10 @@
     "type": "garde-robe",
     "label": "Capuche",
     "kind": "piece",
-    "categorie": "vetement"
+    "categorie": "vetement",
+    "emplacement": {
+      "id": "tete"
+    }
   },
   {
     "id": "bandages",
@@ -270,7 +275,10 @@
     "type": "garde-robe",
     "label": "Bonnet",
     "kind": "piece",
-    "categorie": "vetement"
+    "categorie": "vetement",
+    "emplacement": {
+      "id": "tete"
+    }
   },
   {
     "id": "insigne",
@@ -755,7 +763,969 @@
     "label": "Uniforme de soldat",
     "kind": "tenue",
     "carrieres": [
-      "soldat"
+      "soldat",
+      "soldat-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      }
+    }
+  },
+  {
+    "id": "feutre",
+    "type": "garde-robe",
+    "label": "Feutre",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "chapeau",
+    "type": "garde-robe",
+    "label": "Chapeau",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "chapeau-pointu",
+    "type": "garde-robe",
+    "label": "Chapeau pointu",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "capotain",
+    "type": "garde-robe",
+    "label": "Capotain",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "beret",
+    "type": "garde-robe",
+    "label": "Béret",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "voile",
+    "type": "garde-robe",
+    "label": "Voile",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "tiare",
+    "type": "garde-robe",
+    "label": "Tiare",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "couronne-de-feuilles",
+    "type": "garde-robe",
+    "label": "Couronne de feuilles",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "ramure",
+    "type": "garde-robe",
+    "label": "Ramure",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "tete-de-loup",
+    "type": "garde-robe",
+    "label": "Tête de loup",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "calotte",
+    "type": "garde-robe",
+    "label": "Calotte",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "lunettes",
+    "type": "garde-robe",
+    "label": "Lunettes",
+    "kind": "piece",
+    "categorie": "accessoire",
+    "emplacement": {
+      "id": "tete"
+    }
+  },
+  {
+    "id": "tablier",
+    "type": "garde-robe",
+    "label": "Tablier",
+    "kind": "piece",
+    "categorie": "vetement"
+  },
+  {
+    "id": "crete",
+    "type": "garde-robe",
+    "label": "Crête",
+    "kind": "coiffure"
+  },
+  {
+    "id": "tonsure",
+    "type": "garde-robe",
+    "label": "Tonsure",
+    "kind": "coiffure"
+  },
+  {
+    "id": "guerrier-du-chaos",
+    "type": "garde-robe",
+    "label": "Tête de guerrier du Chaos",
+    "kind": "tete"
+  },
+  {
+    "id": "vampire",
+    "type": "garde-robe",
+    "label": "Tête de vampire",
+    "kind": "tete"
+  },
+  {
+    "id": "habit-de-chasseur",
+    "type": "garde-robe",
+    "label": "Habit de chasseur",
+    "kind": "tenue",
+    "carrieres": [
+      "chasseur",
+      "chasseur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-vert"
+      }
+    }
+  },
+  {
+    "id": "habit-de-hors-la-loi",
+    "type": "garde-robe",
+    "label": "Habit de hors-la-loi",
+    "kind": "tenue",
+    "carrieres": [
+      "hors-la-loi",
+      "hors-la-loi-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      }
+    }
+  },
+  {
+    "id": "robe-de-pretre",
+    "type": "garde-robe",
+    "label": "Robe de prêtre",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre",
+      "pretre-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      }
+    }
+  },
+  {
+    "id": "robe-de-sorcier",
+    "type": "garde-robe",
+    "label": "Robe de sorcier",
+    "kind": "tenue",
+    "carrieres": [
+      "sorcier",
+      "sorcier-5e",
+      "pyromancien"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-rouge"
+      }
+    }
+  },
+  {
+    "id": "habit-de-tueur",
+    "type": "garde-robe",
+    "label": "Habit de tueur",
+    "kind": "tenue",
+    "carrieres": [
+      "tueur",
+      "tueur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      }
+    },
+    "coiffure": {
+      "id": "crete"
+    }
+  },
+  {
+    "id": "habit-de-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de répurgateur",
+    "kind": "tenue",
+    "carrieres": [
+      "repurgateur",
+      "repurgateur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      }
+    }
+  },
+  {
+    "id": "habit-de-duelliste",
+    "type": "garde-robe",
+    "label": "Habit de duelliste",
+    "kind": "tenue",
+    "carrieres": [
+      "duelliste",
+      "duelliste-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu"
+      }
+    }
+  },
+  {
+    "id": "habit-de-joueur-d-epee",
+    "type": "garde-robe",
+    "label": "Habit de joueur d’épée",
+    "kind": "tenue",
+    "carrieres": [
+      "joueur-d-epee"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      }
+    }
+  },
+  {
+    "id": "habit-de-chasseur-de-primes",
+    "type": "garde-robe",
+    "label": "Habit de chasseur de primes",
+    "kind": "tenue",
+    "carrieres": [
+      "chasseur-de-primes",
+      "chasseur-de-primes-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-brun"
+      }
+    }
+  },
+  {
+    "id": "habit-de-ratier",
+    "type": "garde-robe",
+    "label": "Habit de ratier",
+    "kind": "tenue",
+    "carrieres": [
+      "ratier",
+      "ratier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-brun"
+      }
+    }
+  },
+  {
+    "id": "robe-de-nonne",
+    "type": "garde-robe",
+    "label": "Robe de nonne",
+    "kind": "tenue",
+    "carrieres": [
+      "nonne",
+      "nonne-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      }
+    }
+  },
+  {
+    "id": "habit-de-medecin",
+    "type": "garde-robe",
+    "label": "Habit de médecin",
+    "kind": "tenue",
+    "carrieres": [
+      "medecin",
+      "medecin-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-anthracite"
+      }
+    }
+  },
+  {
+    "id": "habit-de-voleur",
+    "type": "garde-robe",
+    "label": "Habit de voleur",
+    "kind": "tenue",
+    "carrieres": [
+      "voleur",
+      "voleur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu-gris"
+      }
+    }
+  },
+  {
+    "id": "habit-d-ingenieur",
+    "type": "garde-robe",
+    "label": "Habit d’ingénieur",
+    "kind": "tenue",
+    "carrieres": [
+      "ingenieur",
+      "ingenieur-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "cuir-fauve"
+      }
+    }
+  },
+  {
+    "id": "robe-de-hierophante",
+    "type": "garde-robe",
+    "label": "Robe de hiérophante",
+    "kind": "tenue",
+    "carrieres": [
+      "hierophante"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "ivoire"
+      }
+    }
+  },
+  {
+    "id": "robe-de-druide",
+    "type": "garde-robe",
+    "label": "Robe de druide",
+    "kind": "tenue",
+    "carrieres": [
+      "druide"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "vert-fiole"
+      }
+    }
+  },
+  {
+    "id": "robe-de-chamane",
+    "type": "garde-robe",
+    "label": "Robe de chamane",
+    "kind": "tenue",
+    "carrieres": [
+      "chamane"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ocre"
+      }
+    }
+  },
+  {
+    "id": "robe-d-alchimiste",
+    "type": "garde-robe",
+    "label": "Robe d’alchimiste",
+    "kind": "tenue",
+    "carrieres": [
+      "alchimiste"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-jaune"
+      }
+    }
+  },
+  {
+    "id": "robe-de-spirite",
+    "type": "garde-robe",
+    "label": "Robe de spirite",
+    "kind": "tenue",
+    "carrieres": [
+      "spirite"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-pourpre"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-guerrier",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-guerrier",
+      "pretre-guerrier-5e"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      }
+    },
+    "coiffure": {
+      "id": "tonsure"
+    }
+  },
+  {
+    "id": "habit-de-pretre-guerrier-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier de Sigmar",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-guerrier",
+      "pretre-guerrier-5e"
+    ],
+    "dieux": [
+      "sigmar"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-ecru"
+      }
+    },
+    "coiffure": {
+      "id": "tonsure"
+    }
+  },
+  {
+    "id": "habit-de-pretre-guerrier-d-ulric",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier d’Ulric",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-guerrier",
+      "pretre-guerrier-5e"
+    ],
+    "dieux": [
+      "ulric"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "fourrure-grise"
+      }
+    }
+  },
+  {
+    "id": "habit-de-pretre-guerrier-de-myrmidia",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier de Myrmidia",
+    "kind": "tenue",
+    "carrieres": [
+      "pretre-guerrier",
+      "pretre-guerrier-5e"
+    ],
+    "dieux": [
+      "myrmidia"
+    ],
+    "couleurs": {
+      "vet1": {
+        "id": "tissu-bleu"
+      }
+    }
+  },
+  {
+    "id": "tenue-habit-de-chasseur",
+    "type": "garde-robe",
+    "label": "Habit de chasseur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chasseur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "feutre",
+      "plumet",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-hors-la-loi",
+    "type": "garde-robe",
+    "label": "Habit de hors-la-loi",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-hors-la-loi",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "cape",
+      "foulard"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-pretre",
+    "type": "garde-robe",
+    "label": "Robe de prêtre",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-pretre",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "capuche",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-sorcier",
+    "type": "garde-robe",
+    "label": "Robe de sorcier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-sorcier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "chapeau-pointu"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-tueur",
+    "type": "garde-robe",
+    "label": "Habit de tueur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-tueur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "haut-de-chausses",
+      "bottes"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-repurgateur",
+    "type": "garde-robe",
+    "label": "Habit de répurgateur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-repurgateur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "capotain",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-duelliste",
+    "type": "garde-robe",
+    "label": "Habit de duelliste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-duelliste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "chapeau",
+      "plumet",
+      "pourpoint",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-joueur-d-epee",
+    "type": "garde-robe",
+    "label": "Habit de joueur d’épée",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-joueur-d-epee",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "beret",
+      "plumet",
+      "pourpoint"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-chasseur-de-primes",
+    "type": "garde-robe",
+    "label": "Habit de chasseur de primes",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-chasseur-de-primes",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "chapeau",
+      "foulard"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-ratier",
+    "type": "garde-robe",
+    "label": "Habit de ratier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-ratier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "bonnet"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-nonne",
+    "type": "garde-robe",
+    "label": "Robe de nonne",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-nonne",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "voile",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-medecin",
+    "type": "garde-robe",
+    "label": "Habit de médecin",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-medecin",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "tablier"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-voleur",
+    "type": "garde-robe",
+    "label": "Habit de voleur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-voleur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "capuche",
+      "foulard"
+    ]
+  },
+  {
+    "id": "tenue-habit-d-ingenieur",
+    "type": "garde-robe",
+    "label": "Habit d’ingénieur",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-d-ingenieur",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "calotte",
+      "lunettes",
+      "baudrier"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-hierophante",
+    "type": "garde-robe",
+    "label": "Robe de hiérophante",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-hierophante",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "tiare"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-druide",
+    "type": "garde-robe",
+    "label": "Robe de druide",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-druide",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "couronne-de-feuilles"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-chamane",
+    "type": "garde-robe",
+    "label": "Robe de chamane",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-chamane",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "ramure"
+    ]
+  },
+  {
+    "id": "tenue-robe-d-alchimiste",
+    "type": "garde-robe",
+    "label": "Robe d’alchimiste",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-d-alchimiste",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "calotte"
+    ]
+  },
+  {
+    "id": "tenue-robe-de-spirite",
+    "type": "garde-robe",
+    "label": "Robe de spirite",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-spirite",
+      "type": "tenue"
+    },
+    "pieces": [
+      "robe",
+      "capuche"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-guerrier",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-guerrier",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "cape"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-guerrier-de-sigmar",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier de Sigmar",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-guerrier-de-sigmar",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "cape",
+      "insigne"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-guerrier-d-ulric",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier d’Ulric",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-guerrier-d-ulric",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "col-de-fourrure",
+      "tete-de-loup"
+    ]
+  },
+  {
+    "id": "tenue-habit-de-pretre-guerrier-de-myrmidia",
+    "type": "garde-robe",
+    "label": "Habit de prêtre-guerrier de Myrmidia",
+    "kind": "ensemble",
+    "habille": {
+      "id": "habit-de-pretre-guerrier-de-myrmidia",
+      "type": "tenue"
+    },
+    "pieces": [
+      "chemise",
+      "haut-de-chausses",
+      "bottes",
+      "cape",
+      "insigne"
+    ]
+  },
+  {
+    "id": "trapping-chapeau",
+    "type": "garde-robe",
+    "label": "Chapeau",
+    "kind": "ensemble",
+    "habille": {
+      "id": "chapeau",
+      "type": "trapping"
+    },
+    "pieces": [
+      "chapeau"
+    ]
+  },
+  {
+    "id": "trapping-tablier",
+    "type": "garde-robe",
+    "label": "Tablier",
+    "kind": "ensemble",
+    "habille": {
+      "id": "tablier",
+      "type": "trapping"
+    },
+    "pieces": [
+      "tablier"
+    ]
+  },
+  {
+    "id": "trapping-robes",
+    "type": "garde-robe",
+    "label": "Robes",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robes",
+      "type": "trapping"
+    },
+    "pieces": [
+      "robe"
+    ]
+  },
+  {
+    "id": "trapping-robe-de-sorcier-fonctionnelle",
+    "type": "garde-robe",
+    "label": "Robe fonctionnelle",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-sorcier-fonctionnelle",
+      "type": "trapping"
+    },
+    "pieces": [
+      "robe"
+    ]
+  },
+  {
+    "id": "trapping-robe-de-sorcier-ordinaire",
+    "type": "garde-robe",
+    "label": "Robe ordinaire",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-sorcier-ordinaire",
+      "type": "trapping"
+    },
+    "pieces": [
+      "robe"
+    ]
+  },
+  {
+    "id": "trapping-robe-de-sorcier-elaboree",
+    "type": "garde-robe",
+    "label": "Robe élaborée",
+    "kind": "ensemble",
+    "habille": {
+      "id": "robe-de-sorcier-elaboree",
+      "type": "trapping"
+    },
+    "pieces": [
+      "robe"
     ]
   }
 ]

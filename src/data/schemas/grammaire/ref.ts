@@ -74,6 +74,8 @@ export const TYPES = {
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  // CRB 046 l.9
+  god: { espace: 'gods.json', catalogue: 'dieux' },
   species: { espace: 'species.json', catalogue: 'espèces' },
   // LDB 05 l.214 : `species.json › refCareer` nomme sa colonne du Tableau des Classes et Carrières aléatoires.
   carrieresAleatoires: { espace: 'carrieres-aleatoires.json', catalogue: 'colonnes du Tableau des Classes et Carrières aléatoires' },
@@ -143,8 +145,6 @@ export const TYPES = {
   damageType: { espace: 'damage-types.json', catalogue: 'types de Dégâts' },
   // VDM 13 l.61 ; ZI 08 l.28
   domain: { espace: 'domains.json', catalogue: 'domaines' },
-  // CRB 046 l.9 : les dieux tirables d'une op `tirageDeDivinite` résolvent AU PARSE.
-  god: { espace: 'gods.json', catalogue: 'dieux' },
   book: { espace: 'books.json', catalogue: 'livres' },
   trauma: { espace: 'traumas.json', catalogue: 'séquelles' },
   lightTone: { espace: 'lightTones.json', catalogue: 'tons de lumière' },

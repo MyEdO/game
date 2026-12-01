@@ -5,7 +5,7 @@
  */
 import type { Combatant } from '../engine/types';
 import type { Get, Set } from './flowTypes';
-import type { Jeu, LieuDuMembre, MembreDeLaReserve, SceneDuLieu } from './etat';
+import type { Jeu, LieuDuMembre, MembreDeLaReserve, SceneDuLieu, SejourDeLaReserve } from './etat';
 import type { Scene } from './monde/scene';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeMembre, IdDeScene } from './designations';
@@ -16,6 +16,7 @@ import { compagnieParId, reserveDuGroupe } from './compagnies';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { refuserGeste } from './refusVisible';
 import { toBrass } from '../engine/money';
+import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { t } from '../i18n';
 
 /** La scène `scene` réduite à ce qu'un lieu fournit : son nom, son repos et ses veilleurs, copiés du registre. #2097 */
@@ -42,6 +43,21 @@ export function serviceDuLieu(h: Combatant, scene: SceneDuLieu): ServiceDuLieu {
   const chambre = chambreDeTroupe(nuit);
   const couchage = chambre ? appariementEnChambres([h], chambre)[h.id] : lodgingOptions(nuit).find((l) => l === 'commune' || l === 'maison') ?? null;
   return { nuit, couchage, pitance: pitancesDuLieu(nuit)[0] ?? null };
+}
+
+/** Le lieu qui porte la borne `minute`. Un déplacement à la borne vient après son entretien. */
+export function lieuALaBorne(membre: MembreDeLaReserve, minute: number): LieuDuMembre | null {
+  if (membre.lieu && membre.lieu.depuis < minute) return membre.lieu;
+  return membre.sejoursPasses?.find((sejour) => sejour.depuis < minute && minute <= sejour.jusqua) ?? null;
+}
+
+/** Un séjour porte-t-il encore un minuit ou une aube à régler ? */
+export function sejourEnAttente(sejour: SejourDeLaReserve, dernierJour: number, derniereAube: number, couchage: boolean): boolean {
+  const prochainMinuit = (Math.max(dernierJour, dayIndex(sejour.depuis)) + 1) * MINUTES_PER_DAY;
+  if (prochainMinuit <= sejour.jusqua) return true;
+  if (!couchage) return false;
+  const prochaineAube = Math.max(aubeApresNuits(sejour.depuis, 1), (derniereAube + 1) * MINUTES_PER_DAY + dawnMinute());
+  return prochaineAube <= sejour.jusqua;
 }
 
 /** Le prix en sous de cuivre de ce que le membre prend au lieu (`serviceDuLieu`) : la chambre de troupe, la salle commune,
@@ -75,13 +91,21 @@ export function installerLeMembre(get: Get, set: Set, membreId: IdDeMembre, scen
   if (refus) return void refuserGeste(get, set, refus);
   const s = get();
   const scene = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
-  const lieu = (m: MembreDeLaReserve): LieuDuMembre | null => (scene
-    ? { scene: sceneDuLieu(scene), depuis: m.lieu?.scene.id === scene.id ? m.lieu.depuis : s.gameTime }
-    : null);
   const compagnie = compagnieParId(s, s.compagnieDuGroupe);
+  const changerDeLieu = (m: MembreDeLaReserve): MembreDeLaReserve => {
+    if (m.heros.id !== membreId) return m;
+    if (scene && m.lieu?.scene.id === scene.id) {
+      return { ...m, lieu: { ...m.lieu, scene: sceneDuLieu(scene) } };
+    }
+    const lieu = scene ? { scene: sceneDuLieu(scene), depuis: s.gameTime } : null;
+    if (!m.lieu) return { ...m, lieu };
+    const sejour = { ...m.lieu, jusqua: s.gameTime };
+    const couchage = !m.heros.dead && serviceDuLieu(m.heros, m.lieu.scene).couchage !== null;
+    return sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage)
+      ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
+      : { ...m, lieu };
+  };
   set({
-    compagnies: s.compagnies.map((c) => (c === compagnie
-      ? { ...c, reserve: c.reserve.map((m) => (m.heros.id === membreId ? { ...m, lieu: lieu(m) } : m)) }
-      : c)),
+    compagnies: s.compagnies.map((c) => (c === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)),
   });
 }

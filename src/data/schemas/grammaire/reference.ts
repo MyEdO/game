@@ -49,6 +49,7 @@ import {
   type Parmi,
 } from './ref';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
+import { RACINE_D_APPARENCE } from './sousListes';
 import { porteLeMarqueur, type FormeDeMarqueur } from '../catalogue/marqueurs';
 import { cibleDeLArg, estCibleType, individusNommes, varianteAdmise, varianteDe } from '../../../engine/psych/ciblage';
 
@@ -166,7 +167,7 @@ const refIndicee = <T extends 'quality' | 'navalTrait'>(type: T) => ref(type, { 
 export const qualityRefSchema = refIndicee('quality');
 export type QualityRef = z.infer<typeof qualityRefSchema>;
 
-/** ADE II 02 l.757 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
+/** ADE II 02 l.753 ; ZI 13 l.224, l.240, l.242 ; Guide de Frenchy, chap. 26, ligne 882 */
 const ajustementsDArmeSchema = nommerChamps(z.strictObject({
   qualites: listeSansCle(z.array(qualityRefSchema).min(1)).optional(),
   retire: refs('quality', { min: 1 }).optional(),
@@ -186,7 +187,7 @@ const ajustementsDArmeSchema = nommerChamps(z.strictObject({
 });
 
 /** Les libellés des champs du Trait posé. */
-const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
+const CHAMPS_DU_TRAIT_POSE = { id: { label: "identifiant" }, value: { label: "valeur" }, arg: { label: "argument" }, count: { label: "nombre" }, range: { label: "portée" }, plage: { label: "fourchette" }, parLocalisation: { label: "par Localisation" }, matiere: { label: "matière" }, difficulte: { label: "Difficulté" }, confere: { label: "Traits conférés" }, profilDArme: { label: "Profil d’arme" }, shape: { label: "forme" }, natural: { label: "naturel" }, hidden: { label: "caché" }, source: { label: "source" }, alsoIn: { label: "autres sources" }, maison: { label: "arbitrage maison" } } as const;
 
 /** Les refus du Trait posé : une seule clé de valeur, la capacité de la def, l'`arg` (un individu, hors du
  *  registre, n'est admis que dans une scène, `regime`). EDOC 11 l.648 ; #3045 */
@@ -204,9 +205,10 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
       const refus = t[champ] === undefined ? null : refusDeCapaciteDeTrait(t.id, champ, admet);
       if (refus) ctx.addIssue({ code: 'custom', path: [champ], message: refus });
     }
+    const source = t.profilDArme === undefined && t.shape === undefined ? undefined : entreeDe('traits', t.id, cat())?.specsSource;
+    const armant = source === 'weaponsMelee' || source === 'weaponsRanged';
     if (t.profilDArme !== undefined) {
-      const source = entreeDe('traits', t.id, cat())?.specsSource;
-      if (source !== 'weaponsMelee' && source !== 'weaponsRanged')
+      if (!armant)
         ctx.addIssue({ code: 'custom', path: ['profilDArme'], message: 'Ce Trait ne définit pas de profil d’arme.' });
       else if (source === 'weaponsRanged') {
         if (t.profilDArme.allonge !== undefined)
@@ -214,6 +216,13 @@ function refusDuTraitPose(lire: LecturesDuRaffinement, regime: RegimeDeCible) {
         if (t.profilDArme.groupesDeManiement !== undefined)
           ctx.addIssue({ code: 'custom', path: ['profilDArme', 'groupesDeManiement'], message: 'Les Groupes de maniement alternatifs se posent sur un profil de mêlée.' });
       }
+    }
+    if (t.shape !== undefined) {
+      const refus = !armant ? 'Ce Trait ne définit pas d’arme.'
+        : t.natural ? 'Une attaque naturelle ne porte pas de forme.'
+        : t.arg !== undefined && specialisations.specAuCatalogue(t.id, t.arg) ? `« ${t.arg} » est un objet du catalogue : sa forme est la sienne.`
+        : null;
+      if (refus) ctx.addIssue({ code: 'custom', path: ['shape'], message: `Trait « ${t.id} » : ${refus}` });
     }
     if (t.arg === undefined) return;
     const refusDIndividu = regime === 'scene' ? null : `Trait « ${t.id} » : « ${t.arg} » désigne une personne de la scène ; hors d'une scène, sa Cible est un Groupe.`;
@@ -243,6 +252,8 @@ const champsDuTraitPose = {
    *  si la def la déclare. */
   difficulte: difficultySchema.optional(),
   profilDArme: ajustementsDArmeSchema.optional(),
+  /** Forme racine de l'arme générique du Trait d'arme, lue au dessin par `armeDuTrait`. #5409 */
+  shape: ref('apparence', undefined, RACINE_D_APPARENCE).optional(),
   natural: z.boolean().optional(),
   hidden: z.boolean().optional(),
   /** PROVENANCE de la valeur posée, quand elle ne vient pas du passage de l'entrée qui la porte : la

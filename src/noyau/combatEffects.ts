@@ -83,8 +83,6 @@ import {
   findCreatureById,
   findVehicleById,
   refLabel,
-  WATER_EXPOSURE,
-  diseaseLabel,
   nightStakeRef,
   combatStakeRef,
   flowStakeRef,
@@ -174,7 +172,10 @@ import { exposureWaveBand } from './nightBands';
 import { choiceStep, rollStep, hostStep, idDansLaSequence, monoStep, openBand, openChoice, openSequence, pousseSi, pushDie, tableStep } from './rollSeam';
 import { type BuiltCascadeStep } from './stepBrand';
 import { refusDeLaPoursuite, startGroundPursuit } from './pursuitFlow';
-import { sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
+import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
+import { combatStakeRef as enjeuDuCombat } from '../data/schemas/catalogue/enjeuDeCascade';
+import { designeGaranti } from './ligneDeJet';
+import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease, isWounded } from '../engine/waterExposure';
 import { loseWounds, inDeathCondition } from '../engine/conditions';
 import { touchActors } from './combatOrParty';
 import {
@@ -2821,62 +2822,52 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
   },
 };
 
-/** Les `kind` de l'étape de Test d'Exposition HYDRIQUE (MSRC 16 l.13) — MÊME règle, MÊME applier, DEUX
- *  routes qui la posent : l'Effet de scène (`waterExposure`) et la descente (`fleuveExposition`, seule
- *  couverte par les ORDRES d'une traversée, cf. `voyageCadence.KINDS_SOUS_ORDRES`). */
+// MSRC 16 l.13
 export const WATER_EXPOSURE_KINDS = ['expositionHydrique', 'fleuveExposition'] as const;
 export type WaterExposureKind = (typeof WATER_EXPOSURE_KINDS)[number];
 
-/** Les étapes du Test d'Exposition HYDRIQUE (MSRC 16 l.5-13) des `heroes`, sous le `kind` de la route qui le pose. PUR. */
-export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind): BuiltCascadeStep[] {
-  // MSRC 16 l.13 : une étape par héros exposé ; tableau 1 (`e.source`) et tableau 2 (`autoExposureMods`).
-  // Conséquence : l'applier de `WATER_EXPOSURE_KINDS`.
-  const src = sourceExposureMod(e.source);
-  return heroes.flatMap((h) => {
-    const auto = autoExposureMods(h, e.mode); // tableau 2 (gate `appliesTo` interne : immersion seule)
-    const parts = [...(src ? [src] : []), ...auto]; // tableau 1 : « à l'ingestion et à l'immersion »
+export function etapesDExpositionHydrique(heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }, kind: WaterExposureKind, cat: Catalogue): BuiltCascadeStep[] {
+  if (!heroes.length) return [];
+  const { test } = waterExposureDe(cat);
+  const sujet = { skill: test.skill };
+  const src = sourceExposureMod(e.source, cat);
+  return heroes.flatMap((actor) => {
+    const parts = [...(src ? [src] : []), ...autoExposureMods(actor, e.mode, cat)];
     const detail = parts.map((m) => `${m.label} ${m.mod > 0 ? '+' : ''}${m.mod}`).join(' · ');
-    // Ligne montée par le MONTEUR CANONIQUE (dans le mint) : la base est le Niveau de Résistance NU,
-    // et les deux tableaux d'exposition sont des lignes NOMMÉES sur la cible, chacune liée à la
-    // fiche qui les octroie (MSRC 16).
+    const surLaCible = parts.map((m): ModLine => ({
+      label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
+    }));
     const step = monoStep({
-      id: `${kind}-${h.id}`, kind, actor: h, icon: 'voyage/vague',
-      rollLabel: refLabel('skills', WATER_EXPOSURE.test.skill),
+      id: `${kind}-${actor.id}`, kind, actor, icon: 'voyage/vague',
+      rollLabel: refLabelDuCatalogue('skills', test.skill, undefined, cat),
       label: t('eff.expositionHydrique', { mode: e.mode === 'immersion' ? 'immersion' : 'ingestion', detail: detail ? ` (${detail})` : '' }),
-      difficulty: WATER_EXPOSURE.test.difficulty,
-      ligne: {
-        test: { skill: WATER_EXPOSURE.test.skill },
-        surLaCible: parts.map((m): ModLine => ({
-          label: m.label, value: m.mod, famille: 'jet', ref: RULE_REF['exposition-hydrique'],
-        })),
-      },
-      stake: combatStakeRef('exposition-a-l-eau'),
+      difficulty: test.difficulty,
+      teste: designeGaranti(sujet, kind),
+      montee: rollStep({ actor, test: sujet, difficulty: test.difficulty, surLaCible }, cat),
+      stake: enjeuDuCombat('exposition-a-l-eau', undefined, cat),
     });
     return step ? [step] : [];
   });
 }
 
-/** Ouvre le Test d'Exposition HYDRIQUE de l'Effet de scène (MSRC 16 l.5-13) des `heroes`. */
 function openWaterExposure(get: Get, set: SetFn, heroes: readonly Combatant[], e: { mode: WaterExposureMode; source?: string }): void {
-  const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique');
+  const steps = etapesDExpositionHydrique(heroes, e, 'expositionHydrique', get().catalogue);
   if (steps.length) openSequence(get, set, { title: t('eff.titreDeLEau'), icon: 'voyage/vague', purpose: 'test', steps });
 }
 
-/** Étape de cascade `waterExposure` (MSRC 16 l.49) : Test raté → d100 « avec un modificateur de +10
- *  pour chaque DR négatif » → maladie CONTRACTÉE directement (`applyContraction`, incubation normale —
- *  le Test d'exposition EST le test, jamais un second Test de Contraction). « Relancez si le Personnage
- *  n'est pas blessé » honoré par `drawWaterDisease`. Déjà porteur → rien de neuf (dédoublonnée). */
-const appliquerLExpositionHydrique: CascadeApplier = (_get, _set, step, hero) => {
+// MSRC 16 l.49/53-63
+const appliquerLExpositionHydrique: CascadeApplier = (get, _set, step, hero) => {
   if (!hero || !step.result) return;
   if (step.result.success) return { applique: [ligneDeTexte(t('eff.eauSansContagion', { name: nomDe(hero) }))] };
-  const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng());
+  const cat = get().catalogue;
+  const draw = drawWaterDisease(Math.max(0, -step.result.sl), isWounded(hero), battleRng(), cat);
   const lines = applyContraction(hero, draw.disease, false, battleRng());
   const rollTxt = draw.modified !== draw.roll ? `${draw.roll} (+${draw.modified - draw.roll} → ${draw.modified})` : String(draw.roll);
   return {
     applique: [
-ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: diseaseLabel(draw.disease) })),
-...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
-],
+      ligneDeTexte(t('eff.tirageDeLEau', { roll: rollTxt, disease: refLabelDuCatalogue('maladies', { id: draw.disease }, undefined, cat) })),
+      ...(lines.length ? lines : [t('eff.eauDejaPorteur', { name: nomDe(hero) })]).map((x) => ligneDeTexte(x)),
+    ],
   };
 };
 

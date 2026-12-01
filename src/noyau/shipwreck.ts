@@ -1,21 +1,4 @@
-/**
- * NAUFRAGE EN MER — séquence de survie GÉNÉRIQUE (aucun couplage campagne), un SEUL chemin pour le site où
- * le navire de campagne coule : le combat naval perdu avec la coque coulée (`checkBattleOver`, État
- * `naufrage`, MDG 13 l.674). Une coque à 0 Blessure ne coule pas (MDG 13 l.656).
- *
- * Cascade INFLUENÇABLE (#269) : chaque héros conscient à bord tente de rejoindre la surface à la NAGE —
- * Test de Natation (LDB 09 l.372 : « votre capacité à nager dans l'eau sans vous noyer… dans des courants
- * difficiles… un Test sera nécessaire »), une ÉTAPE par héros — influençable (Chance/Pacte/Résilience) si CE
- * héros est piloté par un humain, sinon PRÉ-ROULÉE à l'ouverture (même formule) et donnée à lire — mêlant les
- * deux dans une même cascade, cf. `noyau/cascade.ts`. Aucun héros humain à bord (IA/rafale/cadence auto) →
- * résolution inline visible (patron `corruptionFlow`). Difficulté d'un naufrage en pleine mer : ancrage RAW
- * le plus proche = la noyade du Tourbillon (MDG 13 l.522 : « Natation Complexe (–10) sous peine de commencer
- * à se noyer ») → défaut MAISON `mer-naufrage-natation` (#244, éditable). Échec = noyade (LDB 18 l.344, sans
- * secours en pleine mer, la suffocation va à son terme). Un héros hors d'action (Inconscient) ne peut pas
- * nager : il sombre SANS jet. Les rescapés sont échoués au lieu le PLUS PROCHE de la position estimée (la
- * carte le sait) ; le navire et sa cargaison sont perdus ; si personne ne survit, `checkPartyWiped` présente
- * la défaite.
- */
+// LDB 09 l.372-376 ; LDB 18 l.344-346 ; MDG 13 l.522/656/674
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
 import { nomDuNavire } from './carriers';
@@ -27,7 +10,8 @@ import { condCtx } from './bourseFlow';
 import { testValue, type TestDesigne } from '../engine/skills';
 import { isOutOfAction } from '../engine/conditions';
 import { constaterDeces } from '../engine/fortune';
-import { rule } from '../engine/policy';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { DIFFICULTY_LABELS, type Combatant, type Difficulty } from '../engine/types';
 import { startCascade } from './cascade';
 import { rollSansPilote, rollStep } from './rollSeam';
@@ -35,9 +19,9 @@ import { humanControlled } from './netOwnership';
 import { possessionLabel } from '../engine/possession';
 import type { CascadeStep } from './pendings';
 import type { Get, Set } from './flowTypes';
-import { voyageStakeRef } from '../data';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { traceLineOf } from '../engine/traceLine';
-import { refLabel } from '../data';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -46,15 +30,14 @@ import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 /** Libellé du Test de survie : la Compétence vient de `skills.json` (jamais bakée), sa difficulté de
  *  la policy `mer-naufrage-natation`. UN foyer pour les DEUX chemins (inline sans pilote / applier de cascade) et
  *  pour le document que l'hôte rédige. */
-export const swimTestLabel = (diff: Difficulty): PlayerText =>
-  t('step.sujetPrecision', { sujet: refLabel('skills', { id: 'natation' }), precision: DIFFICULTY_LABELS[diff] });
+export const swimTestLabel = (diff: Difficulty, cat: Catalogue = catalogueDuProcessus()): PlayerText =>
+  t('step.sujetPrecision', { sujet: refLabel('skills', SUJET_NATATION.skill, undefined, cat), precision: DIFFICULTY_LABELS[diff] });
 
-/** Le Test du nageur d'un naufrage, et ce qu'il teste. LDB 18 l.344 */
+// LDB 09 l.372-376
 const SUJET_NATATION = { skill: { id: 'natation' }, characteristic: 'force' } as const;
 const NATATION: TestDesigne = { skill: SUJET_NATATION.skill };
 
-/** Ce que devient un héros à bord du navire qui sombre : hors d'état, il sombre sans jet ; sinon son Test de Natation
- *  le fait nager jusqu'à la côte ou le noie. LDB 18 l.344 */
+// LDB 18 l.344-346
 export type IssueDuNaufrage =
   | { issue: 'inconscient' }
   | { issue: 'nage' | 'noye'; test: { roll: number; target: number; sl: number; difficulty: Difficulty } };
@@ -113,31 +96,39 @@ function shorePlace(get: Get): MapPlace | undefined {
   return lieuDuGroupe(get());
 }
 
-/**
- * NAUFRAGE : le navire de campagne coule. Résout la survie à la nage de chaque héros à bord (cascade
- * influençable pour les pilotes humains, cf. en-tête), échoue les rescapés au rivage le plus proche, PURGE
- * le navire (coque + cargaison perdues, IMMÉDIAT — indépendant de l'issue des jets) et surface le
- * dénouement (modale document + journal). `aboardIds` : héros à bord (défaut = tout le groupe vivant) — le
- * combat naval passe l'équipage de la coque coulée. Le navire qui sombre est celui de campagne, sinon
- * (passage) celui du voyage (`travelPlan.vehicle`) : l'un des deux est requis.
- */
+// MDG 13 l.674
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
+  const cat = get().catalogue;
   const vessel = get().vessel;
   const navire = { nom: vessel ? nomDuNavire(vessel) : nomDe(garanti(get().travelPlan?.vehicle, get().travelPlan?.routeId, 'navire qui sombre')) };
-  const diff = rule('mer-naufrage-natation') as Difficulty;
+  const diff = regle('mer-naufrage-natation', cat);
   const shore = shorePlace(get);
   const aboardSet = opts.aboardIds ? new Set(opts.aboardIds) : null;
   const isAboard = (h: Combatant) => (aboardSet ? aboardSet.has(h.id) : !h.dead);
 
+  const pilotes = new Set<string>();
+  const lignesDesInconscients: EntreeDuJournal[] = [];
+  const swimmerIds: string[] = [];
+  const inconscients: string[] = [];
+  const party = get().party.map((h) => {
+    if (!isAboard(h) || h.dead) return h;
+    // LDB 18 l.344-346
+    if (isOutOfAction({ ...h, outOfRencontre: false })) {
+      lignesDesInconscients.push(ligneDeTexte(t('wreck.unconscious', { name: nomDe(h) })));
+      inconscients.push(h.id);
+      const noye = { ...h };
+      constaterDeces(noye, { genre: 'noyade' });
+      return noye;
+    }
+    swimmerIds.push(h.id);
+    if (humanControlled(get(), h)) pilotes.add(h.id);
+    return h;
+  });
+  const stake = pilotes.size ? stakeRef('voyage', 'mer-naufrage-nage', undefined, cat) : undefined;
+
   // MDG 13 l.674
   const opening: EntreeDuJournal[] = [ligneDeTexte(t('wreck.sinks', { ship: navire.nom }))];
   let cargaison: DocumentDeNaufrage['cargaison'] = null;
-  // Cascade Possession (#618 SOCLE POSSESSIONS) : `CampaignVessel` et `Possession{nature:'navire'}`
-  // n'ont pas de `uid` partagé — la clé de jointure est `vehicleId` (`NavalPossessionState` miroite déjà
-  // `CampaignVessel`, `engine/possession.ts`). Navire trouvé au registre → sa Possession et toute
-  // embarquée dessus (`hostUid`) passent `destroyed` (fret/monture/véhicule sombrent AVEC la coque,
-  // MDG 13 l.674 « corps et biens ») ; sans correspondance, la purge legacy `vessel:null` ci-dessus reste
-  // seule.
   if (vessel) {
     const sunk = get().possessions.find((p) => p.nature === 'navire' && p.vehicleId === vessel.vehicleId && !p.destroyed);
     if (sunk) {
@@ -152,29 +143,8 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       opening.push(ligneDeTexte(t('wreck.cargoSinks', { label: cargaison.nom })));
     }
   }
-  const swimmerIds: string[] = [];
-  const inconscients: string[] = [];
-  const party = get().party.map((h) => {
-    if (!isAboard(h) || h.dead) return h;
-    // Un héros HORS D'ÉTAT ne peut pas nager (LDB 18 l.344 : suffocation) → il sombre — prédicat de
-    // cycle de vie canonique (`isOutOfAction`, machinerie universelle), jamais un test par-État nommé.
-    // Un rescapé passé par-dessus bord (`outOfRencontre`, MDG 13) reste conscient : il nage ci-dessous —
-    // `outOfRencontre` seul (l'éjection du COMBAT que ce naufrage vient de résoudre) n'incapacite pas,
-    // donc écarté du prédicat ; dead/inconscient/Mort Subite restent des voies RÉELLES d'incapacité.
-    if (isOutOfAction({ ...h, outOfRencontre: false })) {
-      opening.push(ligneDeTexte(t('wreck.unconscious', { name: nomDe(h) })));
-      inconscients.push(h.id);
-      const noye = { ...h };
-      constaterDeces(noye, { genre: 'noyade' });
-      return noye;
-    }
-    swimmerIds.push(h.id);
-    return h;
-  });
-  // Navire + cargaison sombrent avec la coque (#244, règle 7) : purgé IMMÉDIATEMENT, indépendant de
-  // l'issue des jets de Natation (le navire est perdu dès qu'il coule, pas seulement s'il y a des noyés).
   set({ party, vessel: null, travelPlan: null, travelRecap: null, worldMapOpen: false });
-  get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening]);
+  get().ecrireAuJournal([ligneDeTexte(t('wreck.banner')), ...opening, ...lignesDesInconscients]);
 
   const naufrage: NaufrageEnCours = { navire, cargaison, inconscients, rivage: shore };
   if (!swimmerIds.length) { emitShipwreckLines(get, finishShipwreck(get, set, naufrage, [], diff)); return; }
@@ -184,16 +154,16 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
 
   // Repli AUCUN pilote humain à bord (IA/rafale/cadence auto) : résolution inline VISIBLE (patron
   // `corruptionFlow` — un pilote humain remonte en modale, sinon on résout et on journalise).
-  if (!swimmers.some((h) => humanControlled(get(), h))) {
+  if (!stake) {
     const lines: EntreeDuJournal[] = [];
     const nages: Nage[] = [];
     for (const h of swimmers) {
       // Aucune rangée nulle part sur ce chemin (repli sans pilote humain, aucune cascade démarrée) —
       // le journal est la SEULE surface, et sa ligne se DÉRIVE (`traceLineOf`) comme toute ligne de dé.
-      const value = testValue(h, SUJET_NATATION);
+      const value = testValue(h, SUJET_NATATION, undefined, cat);
       const tr = rollSansPilote(get, h, NATATION, value, diff, rng);
       lines.push(ligneDeTexte(traceLineOf({
-        who: nomDe(h), label: swimTestLabel(diff), roll: tr.roll, target: tr.target, success: tr.success,
+        who: nomDe(h), label: swimTestLabel(diff, cat), roll: tr.roll, target: tr.target, success: tr.success,
         // LDB 18 l.344
         issue: tr.success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
       })));
@@ -213,14 +183,14 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   // n'a rien à router).
   const meta = { shoreId: shore?.id ?? '', navire: navire.nom, cargaison: cargaison?.nom, inconscients };
   const steps: CascadeStep[] = swimmers.map((h) => {
-    const value = testValue(h, SUJET_NATATION);
-    const human = humanControlled(get(), h);
+    const value = testValue(h, SUJET_NATATION, undefined, cat);
+    const human = pilotes.has(h.id);
     const result = human ? null : (() => { const t = rollSansPilote(get, h, NATATION, value, diff, rng); return { roll: t.roll, target: t.target, sl: t.sl, success: t.success }; })();
     return {
       id: `shipwreck-${h.id}`, kind: 'naufrageNatation', actorId: h.id, icon: 'nautique/natation',
-      label: t('step.natation'), rollLabel: refLabel('skills', { id: 'natation' }), difficulty: diff, teste: structuredClone(NATATION), // #2097
-      ...rollStep({ actor: h, test: SUJET_NATATION, difficulty: diff }),
-      stake: voyageStakeRef('mer-naufrage-nage'),
+      label: t('step.natation'), rollLabel: refLabel('skills', SUJET_NATATION.skill, undefined, cat), difficulty: diff, teste: structuredClone(NATATION), // #2097
+      ...rollStep({ actor: h, test: SUJET_NATATION, difficulty: diff }, cat),
+      stake,
       result,
       meta,
     };
@@ -268,15 +238,15 @@ export const GENRES_D_ETAPE = ['naufrageNatation'] as const;
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
   appliers: {
-    /** Étape-jet de Natation d'un naufrage (#269) : succès → rescapé (sort de la rencontre) ; échec → noyé
-     *  (LDB 18 l.344). La DERNIÈRE étape validée déclenche la clôture complète (`finishShipwreck`). */
+    // LDB 18 l.344-346
     naufrageNatation: (get, set, step, hero, ctx) => {
       if (!step.result || !hero) return;
-      const diff = rule('mer-naufrage-natation') as Difficulty;
+      const cat = get().catalogue;
+      const diff = regle('mer-naufrage-natation', cat);
       const success = step.result.success;
       // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — pas de re-print (#295 Lot 5).
       const line = t('wreck.applierLine', {
-        name: nomDe(hero), test: swimTestLabel(diff),
+        name: nomDe(hero), test: swimTestLabel(diff, cat),
         issue: success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
       });
       if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' });

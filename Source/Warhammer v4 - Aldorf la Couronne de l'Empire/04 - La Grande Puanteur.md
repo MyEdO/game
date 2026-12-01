@@ -147,3 +147,206 @@ Vous pouvez également vous servir de ces exemples pour donner des idées à vot
 | 83–91 | Distraction de classe supérieure<br>: effectuez un lancer selon le tableau Or.                                                                                                                                                                                                                                                                                                                                                                              |
 | 92–00 | On s'encanaille : lancer sur le tableau Bronze.                                                                                                                                                                                                                                                                                                                                                                                                             |
 |       |                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+
+## <span id="page-49-0" data-folio="47"></span>OR
+
+À Altdorf, les Personnages de l'Échelon Or ont tendance à avoir plus de temps libre que les autres. Ils préfèrent le consacrer à des activités qui sont trop onéreuses ou trop sélectives pour les classes inférieures.
+
+| d100  | Comment profitent-ils de leur temps et de leur argent ?                                                                                                                                                                                                                                                                                                                             |
+|-------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 01–05 | Le théâtre d'Altdorf : Le prisonnier désespéré de Karak Kadrin - Une production conventionnelle, mais très soignée,<br>de la célèbre tragédie de Tarradasch. Alors que le baron Trister se languit dans le donjon du Roi Tueur, il doit faire<br>face à ceux qu'il a lésés dans le passé.                                                                                           |
+| 06–10 | Visite privée de Großgrundbesitz : visite du manoir d'une noble pour admirer sa précieuse collection d'art, sur invitation<br>personnelle. Comprend des sculptures elfiques et des œuvres des plus grands maîtres tiléens.                                                                                                                                                          |
+| 11–15 | Le Grand Opéra : Le retour de Rutgar - Un opéra épique racontant l'histoire du comte Rutgar du Wissenland, un<br>personnage historique qui a connu batailles et aventures dans les Principautés Frontalières. L'acteur qui incarne<br>Grotfang, le chef des orcs, a une magnifique voix de ténor.                                                                                   |
+| 16–20 | Récital au manoir von Hardenburg, Zoogarten : le graf Johann von Hardenburg organise un récital au cours duquel<br>il déclame ses propres poèmes sinistres et présente le jeu de clavecin maladroit de sa fille. Cet événement traîne en<br>longueur, mais le savoir-vivre exige que personne ne parte avant la fin.                                                                |
+| 21–25 | Le théâtre du mémorial de Vargr Breughel : L'histoire de Sigmar - Le premier chef-d'œuvre de Detlef Sierck, mis en<br>scène par le dramaturge lui-même. Une excellente performance, affinée au fil des années par Sierck, avec une mise<br>en scène impressionnante. Le roi Marbad des Endals est interprété comme le stéréotype comique d'un Wastelander.                          |
+| 26–30 | Fauconnerie du haut des murs de la ville : le dressage et l'entretien d'un faucon ou d'une buse coûtent très cher, mais<br>cette activité est très appréciée des citoyens de haut rang qui veulent chasser sans quitter la ville. Les murs sud sont les<br>plus prisés, car ils offrent une vue imprenable sur le quartier de Zwillingsgrab, où de nombreux oiseaux se rassemblent. |
+| 31–35 | Appâtage de sanglier à Schulergegend : un sport sanguinaire et cruel de la classe supérieure qui s'adresse aux étudiants<br>des universités nobles. Un sanglier est terrifié par des torches enflammées avant qu'un jeune combattant n'entre dans<br>la fosse pour le tuer avec sa lance. Les spectateurs et les combattants le font ensuite rôtir pour le manger.                  |
+| 36–40 | Jeu dans un club privé à Fundgrube : les clubs réservés aux membres exclusifs disposent de salles de jeux où ces derniers<br>peuvent s'amuser avec des dés, des cartes ou des jeux de stratégie comme Les moulins ou Issus, jeu dans lequel les<br>joueurs s'affrontent avec des pièces représentant les magisters des Collèges de Magie.                                           |
+| 41–45 | Jeux d'argent dans les Salles Tinzberg : une maison de jeu sélective portant le nom d'une famille noble célèbre pour avoir<br>gagné et perdu des sommes astronomiques en jouant aux dés. Parmi les jeux proposés, on retrouve les jeux de cartes<br>Fareo et Laggard, qui combinent habileté et chance. D'importantes sommes d'argent changent de mains.                            |
+| 46–50 | Escrime à Hammerpfad : les officiers supérieurs des régiments d'Altdorf et du Reikland aiment s'affronter entre eux ou<br>avec des invités de bonne famille dans la caserne du régiment.                                                                                                                                                                                            |
+| 51–55 | Visite de l'asile municipal d'Altdorf à Fischemarkt : la visite de l'asile est populaire parmi les nobles cruels qui aiment<br>observer les facéties des fous désespérés. Les personnes particulièrement vicieuses n'hésitent pas à payer un supplément<br>pour narguer les patients.                                                                                               |
+| 56–60 | Débat à l'université : deux motions sont à l'ordre du jour. Peu de gens se présentent pour la première (« Quelle est la<br>nature des cieux ? »), mais la seconde attire un public assez nombreux (« Qui gagnerait le combat entre une vouivre<br>et un crabe géant ? »).                                                                                                           |
+| 61–65 | Conversation intellectuelle au manoir Burgrave à Zoogarten : l'entrée dans le salon de Sophia Burgrave se fait uniquement<br>sur invitation. Ceux qui en ont le privilège peuvent participer à des discussions éclairées sur la politique, la culture, la<br>société d'Altdorf et sur la question de savoir si une vouivre pourrait battre un crabe géant en combat.                |
+| 66–70 | Exercice de cavalerie en dehors des murs de la ville : la plupart des citoyens aiment regarder les ordres chevaleresques et<br>autres cavaleries s'entraîner et s'affronter à l'extérieur des murs sud. Les personnes de haut rang préfèrent les observer<br>à cheval ou depuis un point d'observation dans l'une des tours.                                                        |
+| 71–75 | Promenade dans Parc Karl Franz : de jour comme de nuit, une promenade dans le parc est un excellent moyen de<br>prendre l'air et d'observer les autres. Un petit groupe de nobles mineurs se pavane dans des parures inspirées de la<br>mode à Nuln.                                                                                                                                |
+| 76–80 | Pendaison publique sur la Place de la Potence : une bonne sélection est à l'ordre du jour : deux meurtriers, un voleur à<br>la tire qui a dépouillé un juge et un agitateur bien connu. Les citoyens aisés apprécient toujours une bonne pendaison,<br>mais il n'est pas convenable de se joindre aux acclamations et aux plaisanteries des classes inférieures.                    |
+| 81–90 | On s'encanaille : effectuez un lancer selon le tableau Argent.                                                                                                                                                                                                                                                                                                                      |
+| 91–00 | La pure débauche : effectuez un lancer selon le tableau Bronze.                                                                                                                                                                                                                                                                                                                     |
+
+
+# <span id="page-50-0" data-folio="48"></span>VENIR À ALTDORF
+
+Altdorf est une destination populaire pour les négociants, les pèlerins, les diplomates, les espions et les aventuriers. Trouver une raison pour que les Personnages s'y rendent ne devrait donc pas être difficile. La ville se trouve au confluent de deux des plus grands cours d'eau de l'Empire, les bateaux arrivant d'aussi loin que Kislev par le Talabec, et de Marienburg et au-delà par l'embouchure du Reik. Les routes partant de la ville mènent au nord à Carroburg et Middenheim, à l'est à Talabheim, au sud à Nuln et à l'ouest à Ubersreik, Helmgart et la Bretonnie.
+
+Centre d'intrigues politiques, de ferveur religieuse, de violence des gangs et de transactions commerciales, la capitale offre des opportunités à toutes sortes de personnages. Les accroches suivantes pourraient conduire à des enquêtes approfondies sur les événements qui se déroulent à Altdorf.
+
+- 0 De récentes évolutions perturbent profondément le culte de Verena. Des groupes non identifiés ont pris soin d'évincer un certain nombre de grands plaideurs de Verena de leurs postes à la Citadelle du Châtiment, pour les remplacer par des juges stricts et sévères. Les fidèles de Verena aimeraient savoir pourquoi.
+- 0 Les Poissons sont la bande organisée de contrebandiers la plus importante du Vieux Monde et, à ce titre, ils ont de nombreux ennemis. Les rois pirates de Sartosa et les princes marchands d'Ulthuan ont toutes les raisons de détester les Poissons. Lorsqu'une précieuse relique destinée au musée d'Altdorf « tombe à l'eau », tout le monde soupçonne les contrebandiers. Mais un autre groupe chercherait-il à profiter de la réputation des Poissons à ses propres fins ?
+- 0 Les Crochets sont à peine moins criminels que les Poissons, mais ils ont une nouvelle réputation de contrerévolutionnaires à tenir. Les chefs de gangs éliminent de nombreux voleurs et contrebandiers qu'ils considèrent comme un frein à leur progression. D'autres criminels, les adeptes de Ranald en particulier, veulent savoir pourquoi leurs associés disparaissent les uns après les autres.
+- 0 Le commerce de la liqueur de rêves, connue pour les visions prophétiques qu'elle peut provoquer, est désapprouvé par les clergés de Sigmar et de Morr, les sorciers célestes et la Guilde des vignerons d'Altdorf. La jalousie professionnelle peut expliquer leur colère, mais cette boisson et ces visions cachent indéniablement quelque chose de fâcheux et d'impie. Des caisses de liqueur de rêve circulent à Altdorf, c'est pourquoi de nombreuses personnes aimeraient savoir d'où elles proviennent et où elles sont envoyées.
+- 0 Les espions et les informateurs travaillent à tous les niveaux de la société d'Altdorf, et les nombreux maîtres espions rivalisent entre eux pour acquérir, ou effacer, des renseignements. Si les Personnages sont amenés à prendre part à leurs intrigues, ils entreront dans un jeu dangereux. Ce qu'un maître espion est prêt à révéler en toute confiance, un autre l'arracherait par la torture.
+- 0 Des gens de tout le Reikland disparaissent, des fermes entières s'évanouissent dans la nature sans laisser de traces. Des rumeurs infondées circulent depuis longtemps : une étrange race souterraine garderait des esclaves parqués sous Altdorf.
+
+- 0 L'Empereur, sa famille et sa cour sont une source permanente de rumeurs et de spéculations dans l'Empire, mais il peut être dangereux de parler trop librement des marottes privées des riches et des puissants. Les personnages criminels peuvent recevoir des missions de la part des nombreux révolutionnaires d'Altdorf pour aider à ternir le nom de la famille impériale, mais les risques sont élevés.
+- 0 Le royaume des hauts elfes de Saphery dispose d'une ambassade à Altdorf, ce qui constitue une source de jalousie et de suspicion. Les nains cherchent à savoir ce que les hauts elfes préparent et exigent des réparations pour de vieilles rancunes remontant à la Guerre de la Barbe. Les autres royaumes elfiques ne souhaitent pas que Saphery soit avantagé à leur détriment, c'est pourquoi ils mandatent des émissaires ou des espions pour trouver des informations compromettantes sur leurs rivaux. Les elfes noirs, aussi distants soient-ils, sont curieux des intrigues elfiques qui se déroulent à Altdorf.
+
+
+# <span id="page-51-0" data-folio="49"></span>**LE GÎTE ET LE COUVERT**
+
+Il n'est pas difficile de trouver un endroit où loger à Altdorf, mais pour s'offrir confort et sécurité, il faut parfois dépenser beaucoup d'argent. Tous les quartiers résidentiels disposent de pensions de famille, de pensions, d'auberges ou d'asiles de nuit où passer la nuit.
+
+# **AUBERGE TYPIQUE D'ALTDORF**
+
+La plupart des auberges se trouvent dans le nord d'Altdorf. Nombre d'entre elles se situent le long de la Königplatz ou de chaque côté de la rue aux cent tavernes. Ces lieux adoptent le même niveau de confort que les auberges relais ou les tavernes de ville dans le reste de l'Empire, bien que les prix soient légèrement gonflés, surtout pendant les fêtes. Les auberges d'Altdorf ont tendance à employer une petite armée de personnel par rapport à leur équivalent à la campagne ou dans d'autres villes. Les jeunes serveurs s'empressent de livrer les commandes et de ramasser les plats. Il est également d'usage d'employer un videur qui garde les armes des clients pendant leur visite.
+
+Les chambres ont beau être petites et meublées avec le strict minimum, les visiteurs sont reconnaissants d'avoir un endroit où dormir. Dans la plupart de ces auberges, les lits sont confortables et propres, bien que les draps soient plutôt usés en raison de leur utilisation intensive.
+
+# **Le Repos du Voyageur**
+
+Le Repos du Voyageur est une auberge populaire dans la rue aux cent tavernes. Elle est gérée par un tenancier expérimenté, Runze, qui n'hésite pas à adapter ses services pour attirer les étudiants de l'université voisine. Ses chambres et ses repas sont proposés à un bon rapport qualité-prix, mais en complément il entrepose des boissons onéreuses, en plus de son activité secondaire rentable qui implique de la mystracine. L'auberge dispose de vingt-deux chambres qui sont généralement toutes réservées en période de fêtes. Runze encourage les artistes à se produire dans son bar, de sorte que la plupart des soirs les clients peuvent s'attendre à des prestations de musiciens et de comédiens. Les Personnages prêts à chanter en échange d'un souper pourraient s'y plaire.
+
+**Prix :** chambre, privée (2 lits) 9/- par nuit ; repas, 11 sc ; bière, pinte (qualité du brassage un peu surévaluée) 4 sc ; spiritueux, flasque 2/3 ; vin, bouteille 1/- ; mystracine 3/- la dose.
+
+# **PENSIONS DE FAMILLE**
+
+Dans les quartiers des Quais, de Reikerbahn et Flottenliege, on trouve un certain nombre de pensions de famille. Il s'agit de grands bâtiments destinés à fournir des lits, mais guère plus. Elles sont moins chères que les auberges, mais les clients doivent s'adapter aux horaires des propriétaires. Les draps ne sont changés que lorsqu'ils sont visiblement souillés et les maladies contagieuses se propagent librement entre les hôtes.
+
+# **L'Écluse et le Quai**
+
+Cette pension de famille située dans le quartier des Quais ressemble plus à un moulin qu'à une auberge. Il s'agit d'une grande maison tout à fait quelconque, avec une multitude de petites fenêtres et de portes. L'intérieur, plus original, est décoré avec du matériel nautique. Les cuisines et la salle à manger occupent la majeure partie du rez-de-chaussée afin de proposer des petits déjeuners et des dîners simples, mais copieux, aux invités. Le premier étage est habité par le propriétaire et sa famille. Les étages supérieurs contiennent de nombreuses petites chambres propres. Les invités sont tenus de payer à l'avance et de respecter les règles : pas d'alcool, pas de compagnie, pas de violence, pas d'incantation.
+
+Adred Gebhardt, le propriétaire, a les mimiques d'un vieux loup de mer d'Hagendorf, à tel point que les visiteurs du Nordland se sentent souvent un peu gênés. Adred n'a jamais pris la mer de sa vie, mais il aime le romantisme de l'océan, c'est pourquoi il se perd souvent dans son numéro. Sa famille, qui parle avec un fort accent du Quartier Est, supporte ses excentricités sans pour autant les adopter.
+
+**Prix :** chambre, privée (2 lits) 8/- par nuit ; repas, auberge 10 sc ; bière, pinte (à consommer avec le repas) 3 sc.
+
+
+# <span id="page-52-0" data-folio="50"></span>**HÔTELS HAUT DE GAMME**
+
+Dans les quartiers plus aisés de la Rive Sud, les visiteurs peuvent trouver un certain nombre de grands hôtels. Ce sont des établissements haut de gamme où les membres du personnel prennent grand soin de ceux qui paient leur salaire. Si les hôtels peuvent être sélectifs et exclusifs, beaucoup d'entre eux acceptent toutefois une clientèle diversifiée. Les princes elfes se retrouvent à côtoyer les ingénieurs nains des lointaines karaks, les marchands halflings des clans Piedpaille ou Fraisedébois, ou encore les jeunes nobles rustres de la Ligue de Karl Franz.
+
+# **Le Grand Impérial**
+
+L'hôtel le plus attrayant de Mauerblumchen se dresse audessus d'un petit parc. Il est revêtu de marbre blanc étincelant et des statues de dieux en émaillent l'extérieur. À l'intérieur, la réception est luxuriante et les 87 chambres doubles sont superbement meublées et d'une propreté impeccable. Sous l'hôtel se trouvent une cave à vin bien approvisionnée, ainsi qu'un petit établissement de bains privé, avec des bassins chauds et froids. Les porteurs et les serveurs mettent un point d'honneur à satisfaire leurs hôtes, à tel point qu'ils en deviennent obséquieux de bonnes manières. Sur simple demande, ils sont prêts à fournir à leurs clients presque tout ce que les marchés d'Altdorf ont à offrir. Si leur service déplaît à un client précieux, le propriétaire de l'hôtel lui offre immédiatement une compensation généreuse.
+
+Les saltimbanques ne se produisent pas en ces lieux. Les clients sont à la recherche d'un environnement serein et la conciergerie est tout à fait disposée à mandater une diligence pour les emmener au théâtre s'ils ont besoin de se changer les idées.
+
+**Prix :** chambre, privée (2 lits) 1 CO 10/- par nuit ; repas, auberge 3/6 ; bière, pinte 6 sc ; bière de Bugman XXXXXX, pinte 1/3 ; spiritueux, flasque 4/- ; vin, bouteille (vin cuit estalien ou vin de Couronne) 4/- ; écuries/nuit 1/6 ; bain, heure 2/-.
+
+# **ASILES DE NUIT**
+
+À l'exact opposé des hôtels haut de gamme se trouvent les asiles de nuit. Il s'agit souvent de simples résidences, voire de cabanes, dans lesquelles les clients peuvent se reposer un peu (s'ils ont de la chance). Les asiles de nuit sont généralement des endroits miteux et sales, habités par des voyageurs désespérés ou des vagabonds qui ont réussi à mendier quelques sous. La plupart des gens évitent ces endroits lorsqu'il fait beau, car il est plus sûr et plus propre de dormir à la belle étoile dans l'un des parcs d'Altdorf. Au moins, ils ont le mérite d'offrir quatre murs et un toit lorsqu'il fait froid et humide.
+
+# **Chez Miriam**
+
+Miriam Herzog a ouvert sa résidence à Ogasse après le décès de son mari. Elle a rapatrié la plupart des meubles dans sa propre chambre (qu'elle garde soigneusement verrouillée) et a laissé un lit et deux bancs dans la pièce principale. Jusqu'à 20 personnes peuvent s'entasser à l'intérieur en une nuit.
+
+Deux clients peuvent se serrer sur le lit (même s'ils doivent se battre pour ce privilège), tandis que les autres se font une place sur les bancs ou à même le sol.
+
+Le matin, Miriam se lève vers dix heures et allume le poêle. Elle réchauffe un bol de ragoût à base d'anguille et d'oignon dilués à l'eau qu'elle distribue à ses hôtes dans un assortiment de bols en poterie qu'elle a récupérés dans des poubelles. Ce maigre repas est tout à fait insipide, mais il coûte moins cher et tient mieux au corps que les plats servis dans les tavernes de piètre qualité.
+
+**Prix :** chambre, commune 5 sc par nuit(5 % de risque d'exposition à la vérole urticante) ; repas, auberge 3 sc (5 % de risque d'exposition à la courante galopante).
+
+# **LES MURS D'ALTDORF**
+
+Les murs d'Altdorf sont célèbres pour leur construction robuste et l'impact visuel de leur façade en pierre blanche et brillante agrémentée d'épaisses plaques de tuiles en terre cuite rouge. Ces murs de conception naine, érigés pour la première fois en 534 CI, peuvent mesurer jusqu'à 30 mètres de haut et 4,5 m d'épaisseur par endroits. C'est Sigismund le Conquérant, ayant appris avec quelle facilité une ville mal défendue peut être assiégée, qui a ordonné leur construction. Au fil des siècles, l'expansion de la ville a nécessité le démantèlement et la reconstruction de certains tronçons de mur. Cependant, la population d'Altdorf a connu un déclin spectaculaire au cours des années de peste et de guerre civile, de sorte que l'étendue actuelle des murs n'est guère supérieure à sa superficie d'origine.
+
+Des tours bastionnées parsèment les murs et plusieurs d'entre elles ont une fonction ou une réputation particulière.
+
+
+# <span id="page-53-0" data-folio="51"></span>**La Tour grise**
+
+La Tour grise s'élève au-dessus du quartier de Zwillingsgrab, au sud de la ville. Elle a été construite pendant les Âges Sombres pour surveiller les Montagnes Grises afin de détecter les premiers signes d'invasion. Les fenêtres de la tourelle laissent entrevoir d'étranges dispositifs qui permettent à leurs opérateurs de voir et même d'entendre ce qui se passe dans des pays lointains. Les généraux d'Altdorf jurent que la tour sert uniquement à avertir des attaques potentielles des peaux-vertes, ou des menaces provenant du château Drachenfels et du Fort du Sang, mais les ducs de Montfort et de Bastonne en doutent fortement. Dans toute la Bretonnie, des rumeurs se répandent selon lesquelles les souverains d'Altdorf les espionnent depuis cette tour. L'ambassadeur bretonnien a demandé la permission d'examiner l'endroit pour mettre fin à ces soupçons, mais jusqu'à présent l'Empereur a ignoré ses requêtes.
+
+# **La citadelle de Nordwald**
+
+Le complexe de murs fortifiés, de tours et de structures arcaniques qui compose la citadelle de Nordwald est associé aux sorciers combattants d'Altdorf. Ce bâtiment permet d'habituer les commandants et régiments militaires à collaborer avec des sorciers afin d'affiner leurs tactiques et de combiner au mieux la magie de bataille avec la force militaire. La citadelle est une aubaine pour les sorciers d'Altdorf, un symbole important de leur contribution à la défense de la ville. Les citoyens ont tendance à se méfier des sorciers autant qu'ils vantent les mérites des militaires, aussi cette démonstration évidente de leurs efforts communs contribue à améliorer la réputation des sorciers. Cependant, la citadelle est également le théâtre d'expériences magiques. Jusqu'à présent, les incantations imparfaites n'ont entraîné aucune tragédie, mais ceux qui se méfient des sorciers s'empressent de faire le récit sensationnel de leur magie parfois détraquée.
+
+# **PORTES DE LA VILLE**
+
+Les quatre portes principales d'Altdorf sont des structures titanesques, suffisamment hautes pour accueillir un géant (pourvu qu'il se baisse légèrement) et si larges qu'un régiment de troupes impériales pourrait en sortir à vingt de front. Les Altdorfers sont fiers : leur ville est toujours si animée et si bien gardée que les portes restent ouvertes même la nuit. D'autres villes ferment leurs portes aux créatures qui rôdent dans la forêt environnante, mais les habitants d'Altdorf ne craignent pas les bandes de pillards. Ce n'est que sous la menace d'une armée assiégeante que la Garde en viendrait à fermer et verrouiller les grandes portes en chêne.
+
+Les gardes postés aux portes prennent soin d'inspecter les chariots et les charrettes qui passent par-là. De nombreuses guildes de marchands et de commerçants de la ville confient à leurs fournisseurs de confiance des laissez-passer qui leur permettent d'éviter de longues inspections.
+
+Les étrangers sont examinés de plus près. Ceux qui arrivent à bord d'une diligence sont généralement accueillis sans encombre. Les compagnies de diligences, tout comme les guildes, paient une belle somme pour s'assurer que leurs clients reçoivent un accueil chaleureux. En revanche, ceux qui arrivent à pied sont moins bien reçus. Les gardes refusent l'entrée à toute personne en possession de moins de cinq couronnes, car il y a déjà assez de mendiants à Altdorf.
+
+En période de peste ou de conflit, les gardes présentent souvent des médailles des dieux sur lesquelles les nouveaux arrivants doivent déposer un baiser. La croyance populaire veut qu'un tel acte permette de démasquer les sorciers et de guérir les personnes atteintes de maladies.
+
+
+# <span id="page-54-0" data-folio="52"></span>**La Porte Nord**
+
+Cette porte est également connue sous le nom de porte de l'Empereur, ou porte de l'Empire, car la tradition veut que Sigmar soit passé par là lorsqu'il a embarqué pour son dernier voyage. Deux immenses statues flanquent cette porte : l'une de Sigmar brandissant Ghal-Maraz et l'autre d'Ulric brandissant Blitzbeil.
+
+# **La Porte Est**
+
+Marquant le début de la route entre Altdorf et Nuln, la Porte Est est ornée d'une magnifique sculpture à fronton représentant Taal, Verena, Ulric, Rhya, Shallya et, bien en évidence, Sigmar. Les champs d'artillerie voisins résonnent du bruit des essais militaires. Les visiteurs de Nuln pensent que beaucoup de moyens ont été mis en place pour leur rappeler qu'Altdorf est la capitale actuelle.
+
+# **La Porte Sud**
+
+La Porte Sud d'Altdorf est également connue sous le nom de porte des sorciers, car les personnes condamnées pour magie noire la traversent afin de subir leur châtiment sur la Colline aux crépitements. Il n'est pas surprenant que l'opinion publique considère cette porte comme maudite et que les Altdorfers méfiants fassent tout pour l'éviter.
+
+# **La Porte Ouest**
+
+Également connue sous le nom de porte du marché, la Porte Ouest est plus petite, mais plus fréquentée que les autres portes principales. Des statues en bronze représentant des griffons tenant des marteaux se trouvent de chaque côté de cette porte. De nombreuses casernes se situent à proximité : les soldats défilent souvent à travers la porte et dans toute la région. Les voyageurs imprudents qui ne cèdent pas le passage risquent d'être sévèrement réprimandés, voire de payer une amende pour « obstruction à l'exercice militaire ».
+
+# **Poternes**
+
+En plus des portes principales, un certain nombre de plus petites portes s'ouvrent dans les murs de la ville. Il est possible que les visiteurs confondent ces poternes avec les portes principales, car elles sont suffisamment grandes pour laisser passer un flux constant de piétons et de charrettes tirées par un seul cheval. Deux de ces portes se trouvent au nord de la ville, de part et d'autre du quartier de Grandmarkt. Le plus souvent, les voyageurs ont tendance à passer par la porte la plus à l'ouest, où les halflings d'Altdorf sont prompts à acheter les meilleures denrées alimentaires (et à se servir dans tout ce qui n'est pas soigneusement sécurisé). La plupart des produits sont déchargés sur les étals de Grandmarkt, avant que les charrettes ne soient conduites sur les Quais ou à Neuesgeldt, où elles sont chargées de marchandises qui seront par la suite acheminées vers les fermes et les manoirs de la campagne.
+
+# **Portes fluviales**
+
+Des tours géantes s'élèvent des fondations cachées sous la ligne de flottaison pour délimiter les cours d'eau aux endroits où ils traversent les murs. Les marins peuvent entrer et sortir de la ville à n'importe quelle heure, bien qu'une équipe de soldats et de patrouilleurs fluviaux surveille en permanence les portes fluviales et signale régulièrement les navires à fouiller.
+
+La zone qui longe les tours, toujours bien éclairée, abonde de soldats et de marins. Les gens du fleuve affluent du monde entier connu, se querellant et hurlant dans une douzaine de langues alors qu'ils sont interrogés et fouillés avant de passer les portes.
+
+# **LES PONTS D'ALTDORF**
+
+Les ponts donnent lieu à des légendes urbaines et à des récits macabres d'accidents. C'est pourquoi les personnes méfiantes évitent de traverser les ponts mal famés. Pour elles, se déplacer à Altdorf ne doit pas être chose aisée, car les ponts ont tous une réputation désastreuse. Des dizaines de ponts branlants enjambent de petits canaux, mais quand on parle des ponts d'Altdorf, on pense plutôt aux sept structures de pierre imposantes qui enjambent les grandes voies navigables.
+
+# **Les ponts du Reik**
+
+Le Reik est le fleuve le plus important du Vieux Monde. Il trouve ses sources loin au sud, dans les grandes chaînes de montagnes. L'une de ses sources remonte au col du Feu noir. La légende veut que l'eau jaillisse de l'endroit où Sigmar a reposé Ghal-Maraz après sa victoire triomphale sur les peaux-vertes.
+
+Le Reik est si large et si profond que les navires de haute mer peuvent facilement naviguer jusqu'à la capitale. Même les plus 
+
+
+<span id="page-55-0" data-folio="53"></span>hauts mâts n'ont pas besoin d'être abaissés lors de la traversée de la ville, car chaque pont du fleuve dispose d'un mécanisme leur permettant de passer, bien qu'il s'agisse d'une simple section en bois avec une poulie.
+
+Les cinq ponts qui enjambent le Reik sont des merveilles d'ingénierie, illustrant les bienfaits de la coopération avec les nains, dont les ingénieurs sont capables de telles prouesses. Les ponts les plus anciens ont résisté à des siècles d'inondations, d'incendies et d'émeutes. Ces dernières années, des rénovations ont permis d'intégrer des mécanismes à vapeur pour aider les voyageurs à accéder aux passerelles et pour lever les ponts afin que les bateaux puissent passer dessous. Même s'il est rare qu'un navire de grande taille fasse le voyage difficile à contrecourant vers Nuln, cette manœuvre est envisageable.
+
+## **Le passage de Volans**
+
+Les sorciers ont utilisé leurs étranges pouvoirs pour ériger le pont le plus au nord de la ville peu après la fondation des Collèges de Magie. Le passage de Volans est haut, finement décoré et change de dimensions en fonction du trafic. Il est solidement établi depuis le règne de Magnus le Pieux, un observateur pourrait donc se demander pourquoi peu de gens l'utilisent. L'Empereur et les fondateurs des Collèges espéraient que les travaux des ingénieurs, assistés par la magie, atténueraient les craintes et les soupçons qui pèsent sur les sorciers, mais malgré cela, ces sentiments demeurent.
+
+### **Le pont du griffon**
+
+Le nouveau pont d'Altdorf est plus connu comme le pont à vapeur d'Altdorf. Grâce à des mécanismes actionnés par la vapeur, sa passerelle peut s'élever de 30 mètres ou s'abaisser près de la ligne de flottaison. Le tristement célèbre « plongeon de Karl Franz » a eu lieu en 2508 CI, lorsque le pont a dysfonctionné pendant une procession impériale. Bien qu'il fonctionne de manière fiable depuis lors, ce pont souffre toujours d'une terrible réputation, en particulier chez ceux qui estiment avoir une dignité à perdre.
+
+### **Le pont du Reik**
+
+Plus haut et plus large que tous les autres ponts d'Altdorf, le pont du Reik est une artère très fréquentée. Des chartes datant du règne des empereurs Unfähiger permettent aux particuliers d'acheter des portions du pont, si bien que résidences et boutiques s'entassent de façon précaire tout au long de la passerelle. Certaines personnes l'évoquent comme le « pont des trois péages », car les différents propriétaires perçoivent des droits de passage. Un bureau de péage se trouve à chaque extrémité du pont et vend des tickets pour un certain nombre de traversées. Ces frais sont peu élevés, mais de nombreux résidents demandent leur abolition. Karl Franz aimerait promulguer un décret limitant la propriété du pont, mais les citadins d'Altdorf les plus riches exigent de conserver leur droit de propriété privée malgré les inconvénients.
+
+## **Le pont Unterwald**
+
+Deux tourelles de pierre dressées sur les rives du fleuve soutiennent le pont Unterwald, également connu sous le nom de pont des trois tours, dont la troisième s'élève depuis le Reik. La lignée des Unterwald s'est éteinte, mais à l'époque, ils étaient réputés pour leur philanthropie. Malheureusement, des rumeurs persistent selon lesquelles ils auraient conspiré avec les von Carstein pendant la Guerre des Vampires.
+
+L'histoire controversée des Unterwald donne lieu à des excentricités dans les mœurs d'Altdorf. Ceux qui estiment que le nom de la famille a été injustement entaché (les patriotes, les Strigani, les Ulricains ou les habitants du nord et de l'est de l'Empire) insistent pour l'appeler « pont Unterwald » et s'offusquent de l'appellation « pont des trois tours ». Ceux qui soupçonnent les Unterwald de trahison (les roturiers instruits, les Sigmarites ou les gens du sud et de l'ouest de l'Empire) adoptent l'attitude inverse.
+
+# **Le pont d'État**
+
+Le plus au sud des ponts du Reik est une structure simple, mais accueillante. Aucune légende particulière n'est attachée au pont d'État. Pour autant, les Altdorfers narquois soulignent qu'il s'agit d'un passage rébarbatif avec une extrémité donnant sur les bas-fonds du Quartier Est et l'autre dans le quartier délabré d'Ogasse.
+
+# **Les ponts du Talabec**
+
+Le Talabec est une autre rivière imposante, dont la source se trouve loin à l'est. Ce long cours d'eau est bien plus étroit que le Reik. Dans toute autre ville, les ponts du Talabec seraient considérés comme impressionnants, mais ils sont éclipsés par les ponts du Reik. Les grands voiliers ne peuvent pas se rendre d'Altdorf à Talabheim comme ils le font pour Nuln. L'amirauté estime que l'aménagement de ces ponts pour permettre aux grands navires de se rendre à l'est pourrait être utile en cas d'invasion, mais ce projet ne bénéficie d'aucun soutien.
+
+### **Le vieux pont**
+
+Le pont du griffon a remplacé un pont plus ancien, le vieux pont est donc le plus ancien de ceux qui existent encore. Il est également appelé passage du démon, car des rumeurs suggèrent que son architecte aurait négocié avec les Puissances de la Ruine pour achever son œuvre, lui léguant une terrible malédiction.
+
+La population actuelle se moque publiquement de ce conte, mais on le respecte encore en privé. Ce pont a une allure sinistre : de faibles piliers s'élèvent du Talabec pour soutenir des arches serrées. La passerelle est étroite et offre peu d'espace pour que le trafic puisse se faire en toute sécurité. Des accidents se produisent, et chaque fois qu'un Altdorfer entend parler d'un voyageur imprudent tombé à l'eau, il murmure que le démon a récupéré son dû.
+
+## **Le Passage de la Faucheuse**
+
+Le Passage de la Faucheuse relie l'extrémité est du Talabec aux rives brumeuses de Toteninsel, où se trouve le cimetière le plus fréquenté d'Altdorf. Bien qu'il soit le moins imposant des ponts principaux d'Altdorf, le fait que les cortèges funéraires le traversent si souvent explique pourquoi beaucoup de personnes l'évitent.
+
+La légende urbaine veut que si vos propres jambes peuvent vous faire passer huit fois le Passage de la Faucheuse, d'autres jambes vous porteront la neuvième fois. Les prêtres de Morr considèrent que ces racontars sont des « fadaises », car ils seraient tous morts à de nombreuses reprises s'il y avait une part de vérité dans ces histoires. Pourtant, ceux qui disposent du Talent Seconde vue peuvent détecter une faible aura de *Shyish* sur le pont. Cet élément n'est pas forcément mortel, mais il fera certainement plus de mal que de bien.

@@ -2246,6 +2246,9 @@
     },
     "shape": {
       "id": "rocher"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -4902,11 +4905,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.1015) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.1011) : Encombrement posé sur le repère Vêtement, Enc 1 (LDB 65 l.30).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 37,
-      "note": "ADE II 02 l.1015"
+      "note": "ADE II 02 l.1011"
     }
   },
   {
@@ -5094,11 +5097,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.976) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 02 l.755).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.972) : Encombrement posé sur le repère Manteau, Enc 1 (LDB 65 l.22), doublé à la taille ogre (ADE II 02 l.751).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 36,
-      "note": "ADE II 02 l.976"
+      "note": "ADE II 02 l.972"
     }
   },
   {
@@ -5529,11 +5532,11 @@
     "qualities": [],
     "aliment": true,
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.927) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.923) : Encombrement posé sur le repère Nourriture, courses/journée, Enc 1 (LDB 66 l.15).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.927"
+      "note": "ADE II 02 l.923"
     }
   },
   {
@@ -8023,11 +8026,11 @@
     "damage": null,
     "qualities": [],
     "price": null,
-    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.947) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
+    "maison": "Aucune table d'équipement ne liste cet objet (ADE II 02 l.943) : Encombrement posé sur le repère Licence de Guilde, Enc 0 (LDB 68 l.11).",
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 35,
-      "note": "ADE II 02 l.947"
+      "note": "ADE II 02 l.943"
     }
   },
   {
@@ -10185,6 +10188,9 @@
     "source": {
       "book": "livre-de-base",
       "page": 308
+    },
+    "shape": {
+      "id": "gantelet_pointes"
     }
   },
   {
@@ -12131,6 +12137,9 @@
       "book": "aux-armes",
       "page": 94,
       "note": "AA 08 l.255"
+    },
+    "shape": {
+      "id": "massue"
     }
   },
   {
@@ -13651,6 +13660,12 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.153"
+    },
+    "shape": {
+      "id": "lance"
+    },
+    "rangement": {
+      "id": "dos"
     }
   },
   {
@@ -13670,6 +13685,9 @@
       "book": "zoo-imperial",
       "page": 15,
       "note": "ZI 01 l.167"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13689,6 +13707,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.122"
+    },
+    "shape": {
+      "id": "marteau_guerre"
     }
   },
   {
@@ -13708,6 +13729,9 @@
       "book": "zoo-imperial",
       "page": 49,
       "note": "ZI 05 l.138"
+    },
+    "shape": {
+      "id": "baton"
     }
   },
   {
@@ -13755,6 +13779,9 @@
       "book": "zoo-imperial",
       "page": 35,
       "note": "ZI 04 l.46, l.48 ; LDB 62 l.32, l.127"
+    },
+    "shape": {
+      "id": "improvisee"
     }
   },
   {
@@ -14357,6 +14384,9 @@
       "book": "mer-des-griffes",
       "page": 149,
       "note": "MDG 16 l.321-327"
+    },
+    "shape": {
+      "id": "pertuisane"
     }
   },
   {
@@ -14581,7 +14611,13 @@
         "amount": 0,
         "bypass": "metal"
       }
-    ]
+    ],
+    "shape": {
+      "id": "hallebarde"
+    },
+    "rangement": {
+      "id": "dos"
+    }
   },
   {
     "id": "malelame-a-une-main",
@@ -14702,6 +14738,9 @@
       "page": 34,
       "note": "Nombres : VO Warpstone Star. Folio : début de section « Ranged Weapons » au sommaire du livre, l'extraction n'ayant aucune ancre de folio."
     },
+    "shape": {
+      "id": "couteau_lancer"
+    },
     "rangement": {
       "id": "ceinture_d"
     }
@@ -14820,6 +14859,9 @@
       "book": "rat-cornu-compagnon",
       "page": 32,
       "note": "The Horned Rat Companion 04 l.40, l.43, l.77"
+    },
+    "shape": {
+      "id": "griffe_tigre"
     }
   },
   {
