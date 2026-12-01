@@ -49,11 +49,10 @@ export function chaosDomainOf(c: Combatant, cat: Catalogue = catalogueDuProcessu
   return undefined;
 }
 
-/** Pénalité de main secondaire `base` (LDB 14 l.78), transformée par les capacités (Ambidextre, LDB 10).
- *  Interprète le champ DÉCLARATIF `offHandPenalty:{perLevel,zeroAt}` : `base` +perLevel×niveau, 0 dès `zeroAt`. */
-export function offHandPenalty(c: Combatant, base: number): number {
+/** LDB 14 l.78. LDB 10 l.50 */
+export function offHandPenalty(c: Combatant, base: number, cat: Catalogue = catalogueDuProcessus()): number {
   let pen = base;
-  for (const { def, ctx } of featuresOf(c)) {
+  for (const { def, ctx } of featuresOf(c, cat)) {
     if (def.offHandPenalty) {
       const { perLevel, zeroAt } = def.offHandPenalty;
       pen = ctx.level >= zeroAt ? 0 : Math.min(0, pen + perLevel * ctx.level);
