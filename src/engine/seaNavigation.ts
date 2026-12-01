@@ -51,7 +51,6 @@ const tables = memoParVersion('seaNavigation', () => ({
   drDeltas: tableOuverte(seaNavigation.poursuite.drDeltas),
 }));
 
-export const WORK_PERIOD_HOURS = seaNavigation.workPeriodHours;
 export const REPARATION = seaNavigation.reparation;
 /** Les vivres de la cale, dans l'ordre où l'équipage les mange, et le tonneau d'eau douce. MDG 14 l.238, l.248-252, l.263 */
 export const VIVRES_DE_CALE = { vivres: seaNavigation.longsVoyages.vivresDeCale.map((v) => v.id), tonneau: seaNavigation.longsVoyages.tonneauDeCale.id };

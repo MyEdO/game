@@ -11,7 +11,7 @@ import { t } from '../i18n';
 import type { RNG } from './dice';
 import { baseTestModLines } from './combat';
 import type { Combatant } from './types';
-import { setRule, resetRule } from './policy';
+import { navigationDeTest } from '../data/schemas/catalogue/navigationDeTest.testkit';
 import { aucunDe, desEnSuite } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -23,8 +23,18 @@ const axe = (id: string) => ({ id, label: id, source });
 const force = (id: string, standard: EffetsDuVent, clinfoc = effet) => ({
   ...axe(id), effet: standard, effetClinfoc: clinfoc,
 });
+const navigation = navigationDeTest(source, 8);
 const catMeteo = catalogueDeTest({
   'books.json': [{ id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'sea-navigation.json': navigation,
+  'trappings.json': [...navigation.longsVoyages.vivresDeCale, navigation.longsVoyages.tonneauDeCale].map(({ id }) => ({
+    id, type: 'trappings', label: id, categorie: 'trapping', subType: null,
+    availability: null, qualities: [], price: null, source,
+  })),
+  'reglesOptionnelles.json': [{
+    id: 'mer-eau-litres-mediane', type: 'reglesOptionnelles', label: 'Régime médian', ref: 'MDG 14 l.242',
+    group: 'Voyage', kind: 'param', default: 3, min: 2, max: 3, source,
+  }],
   'sea-weather.json': {
     type: 'sea-weather', id: 'meteo-de-test', label: 'Météo de test', source,
     table: { die, entries: [
@@ -36,7 +46,13 @@ const catMeteo = catalogueDeTest({
     seasonMod: { saisons: { printemps: 2, ete: 0, automne: 2, hiver: 4 }, source },
     warmSeaMod: -2,
     precipitations: ['aucune', 'legeres'].map(axe),
-    temperatures: ['caniculaire', 'chaude', 'froide', 'glaciale'].map(axe),
+    temperatures: [
+      { ...axe('caniculaire'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur', litresParJour: 4 },
+      { ...axe('chaude'), testEveryHours: 4, difficulty: 'accessible', exposure: 'chaleur', litresParJour: 3 },
+      axe('mediane'),
+      { ...axe('froide'), testEveryHours: 4, difficulty: 'accessible', exposure: 'froid' },
+      { ...axe('glaciale'), testEveryHours: 2, difficulty: 'intermediaire', exposure: 'froid' },
+    ],
     visibilites: ['degage', 'brouillard'].map(axe),
     vents: [
       force('calme-plat', { ...effet, arriere: { encalmine: true } }),
@@ -232,28 +248,29 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
   });
 
   it('Température : Caniculaire = Test toutes les 2 h Intermédiaire (+0), 4 L/jour ; Glaciale = 2 h, froid', () => {
-    expect(temperatureDef('caniculaire')).toMatchObject({ testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur' });
-    expect(temperatureDef('glaciale')).toMatchObject({ testEveryHours: 2, exposure: 'froid' });
-    expect(temperatureDef('mediane').testEveryHours).toBeUndefined();
-    expect(dailyWaterLitres('caniculaire')).toBe(4);
-    expect(dailyWaterLitres('chaude')).toBe(3);
-    expect(dailyWaterLitres('mediane')).toBe(3); // régime de bord « 2 à 3 litres » (MDG 14 l.242)
+    expect(temperatureDef('caniculaire', catMeteo)).toMatchObject({ testEveryHours: 2, difficulty: 'intermediaire', exposure: 'chaleur' });
+    expect(temperatureDef('glaciale', catMeteo)).toMatchObject({ testEveryHours: 2, exposure: 'froid' });
+    expect(temperatureDef('mediane', catMeteo).testEveryHours).toBeUndefined();
+    expect(dailyWaterLitres('caniculaire', catMeteo)).toBe(4);
+    expect(dailyWaterLitres('chaude', catMeteo)).toBe(3);
+    expect(dailyWaterLitres('mediane', catMeteo)).toBe(3); // régime de bord « 2 à 3 litres » (MDG 14 l.242)
   });
   it('règle `mer-eau-litres-mediane` surchargée (borne basse 2 L) : suit la surcharge', () => {
-    setRule('mer-eau-litres-mediane', 2);
-    expect(dailyWaterLitres('mediane')).toBe(2);
-    expect(dailyWaterLitres('caniculaire')).toBe(4); // bandes déjà chiffrées : jamais affectées
-    resetRule('mer-eau-litres-mediane');
-    expect(dailyWaterLitres('mediane')).toBe(3);
+    const deuxLitres = catalogueDeTest({ ...catMeteo, regles: { 'mer-eau-litres-mediane': 2 } });
+    for (const cat of [deuxLitres, catMeteo, deuxLitres]) {
+      expect(dailyWaterLitres('mediane', cat)).toBe(cat === deuxLitres ? 2 : 3);
+      expect(dailyWaterLitres('caniculaire', cat)).toBe(4);
+    }
   });
 
   it('seaExposureTestsPerDay : Tests d’Exposition d’une journée en mer par bande de Température (MDG 13 l.107, l.185, l.203-225 ; décision A1 #1595)', () => {
-    // `WORK_PERIOD_HOURS.voile` ÷ `testEveryHours` de la bande.
-    expect(seaExposureTestsPerDay('caniculaire')).toBe(4); // 8 ÷ 2
-    expect(seaExposureTestsPerDay('glaciale')).toBe(4); // 8 ÷ 2
-    expect(seaExposureTestsPerDay('chaude')).toBe(2); // 8 ÷ 4
-    expect(seaExposureTestsPerDay('froide')).toBe(2); // 8 ÷ 4
-    expect(seaExposureTestsPerDay('mediane')).toBe(0); // tolérable (l.217)
+    expect(seaExposureTestsPerDay('caniculaire', catMeteo)).toBe(4); // 8 ÷ 2
+    expect(seaExposureTestsPerDay('glaciale', catMeteo)).toBe(4); // 8 ÷ 2
+    expect(seaExposureTestsPerDay('chaude', catMeteo)).toBe(2); // 8 ÷ 4
+    expect(seaExposureTestsPerDay('froide', catMeteo)).toBe(2); // 8 ÷ 4
+    const sansNavigation = catalogueDeTest({ 'books.json': catMeteo['books.json'], 'sea-weather.json': catMeteo['sea-weather.json'] });
+    expect(seaExposureTestsPerDay('mediane', sansNavigation)).toBe(0);
+    expect(() => seaExposureTestsPerDay('caniculaire', sansNavigation)).toThrow('document sea-navigation.json');
   });
 });
 

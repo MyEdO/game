@@ -75,6 +75,8 @@ import { buildAuthorPerilSteps, applyPerilEffectsNow } from './authorPerils';
  *  contrats, jamais recopié en littéral. */
 export const SEA_PERIL_INTERRUPT = 'voyage-mer';
 import { sceneMetresPerTile, type Scene, type VictoryCondition } from './monde/scene';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { refLabel as refLabelSousCatalogue } from '../data/schemas/catalogue/libelles';
 import { rectangleDesPonts } from '../data/schemas/catalogue/poseDesPonts';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -1528,7 +1530,7 @@ function finalizeFastVoyage(get: Get, set: Set): void {
   const patch: Partial<CampaignVessel> = { lastVoyageMilles: plan.km };
   if (vessel?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
-    patch.waterLitres = Math.max(0, vessel.waterLitres - souls * dailyWaterLitres('mediane') * fast.days);
+    patch.waterLitres = Math.max(0, vessel.waterLitres - souls * dailyWaterLitres('mediane', get().catalogue) * fast.days);
   }
   if (vessel) set({ vessel: { ...vessel, ...patch } });
   const minutes = fast.days * MINUTES_PER_DAY;
@@ -1933,7 +1935,7 @@ export function continueSeaDayAfterCascade(get: Get, set: Set): void {
   const vessel0 = get().vessel;
   if (vessel0?.waterLitres != null) {
     const souls = shipboardSouls(get()).total;
-    const need = souls * dailyWaterLitres(sea.weather.temperature);
+    const need = souls * dailyWaterLitres(sea.weather.temperature, get().catalogue);
     const left = Math.max(0, vessel0.waterLitres - need);
     set({ vessel: { ...vessel0, waterLitres: left } });
     tell(get, set, [ligneDeTexte(left > 0 ? t('sv.freshWater', { need, souls, left }) : t('sv.waterDry'))]);
@@ -1977,14 +1979,13 @@ export function continueSeaDayAfterScorbut(get: Get, set: Set, doneSteps?: Casca
   continuerLeTempsEnMer(get, set);
 }
 
+/** MDG 13 l.107,203-225 */
 function jouerLaTemperatureDuJour(get: Get, set: Set): void {
-  const sea = get().travelPlan?.sea;
+  const { travelPlan, catalogue } = get();
+  const sea = travelPlan?.sea;
   if (!sea) return;
-  // TEMPÉRATURE (MDG 13 l.203-225) : Tests d'Exposition du jour, `seaExposureTestsPerDay`. Froid : cascade
-  // UNIQUE d'`engine/exposure` (MDG 14 l.277) ; chaleur : LDB 18 l.330. La dissipation des pénalités
-  // subies suit l'application des échecs, à chaque jour de mer — `continueSeaDayAfterExposure`.
-  const tdef = temperatureDef(sea.weather.temperature);
-  const expCount = seaExposureTestsPerDay(sea.weather.temperature);
+  const tdef = temperatureDef(sea.weather.temperature, catalogue);
+  const expCount = seaExposureTestsPerDay(sea.weather.temperature, catalogue);
   if (tdef.exposure && expCount > 0) {
     const expDiff = tdef.difficulty ?? DIFFICULTE_PAR_DEFAUT;
     const pont = activeSeaPrecipitation(get); // MDG 13 l.185
@@ -1995,7 +1996,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
         tell(get, set, [ligneDeTexte(t('sv.wardedExposure', { name: nomDe(h), what: tdef.exposure === 'froid' ? t('sv.wardCold') : t('sv.wardHeat') }))]);
         continue;
       }
-      const resVal = testValue(h, SUJET_RESISTANCE);
+      const resVal = testValue(h, SUJET_RESISTANCE, undefined, catalogue);
       // FROID : l'absence de manteau est DÉJÀ fondue dans la valeur jetée (`exposureTarget`) — elle se
       // déclare donc en `dansLaValeur` pour redevenir la chip NOMMÉE que `exposureCoatMods` produit.
       // PLANCHER : `exposureTarget` borne la valeur à 0 ; quand ce plancher MORD, la valeur ne vient
@@ -2011,7 +2012,7 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
       // formule, rien à décomposer) — la faire remonter par le mint la décomposerait.
       const st = monoStep({
         id: `merExposition-${h.id}`, kind: 'merExposition', actor: h, icon: 'repos/froid',
-        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabel('skills', { id: 'resistance' }),
+        label: stepPrecision(t('step.exposition'), dataLabel(tdef.label)), rollLabel: refLabelSousCatalogue('skills', SUJET_RESISTANCE.skill, undefined, catalogue),
         difficulty: expDiff,
         teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, // #2097
         montee: rollStep(valeur === brut
@@ -2020,8 +2021,8 @@ function jouerLaTemperatureDuJour(get: Get, set: Set): void {
             ...(coat.length ? { dansLaValeur: coat } : {}),
             difficulty: expDiff, pont,
           }
-          : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }),
-        stake: voyageStakeRef('voyage-exposition', { chars: exposureFirstFailChars(tdef.exposure) }),
+          : { valeur, valeurEtrangere: true, difficulty: expDiff, pont }, catalogue),
+        stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars(tdef.exposure) } }, catalogue),
         meta: { kind: tdef.exposure },
       });
       pousseSi(steps, st);

@@ -2,17 +2,16 @@
 import type { z } from 'zod';
 import { seaWeather, type SeaWeatherData } from '../data';
 import { garanti } from '../lib/garanti';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { directionDeLaRoseSchema, windAspectSchema } from '../data/schemas/defs/sea-weather';
 import type { MeteoImposee } from '../data/schemas/grammaire/valeurs';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { d10, rollDice, type RNG } from './dice';
-import { WORK_PERIOD_HOURS } from './seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import type { Season } from './travelStages';
-import { rule } from './policy';
 import { RULE_REF } from './ruleRefs';
 import type { ModLine } from './combat';
 import { t } from '../i18n';
@@ -53,7 +52,8 @@ function ficheMer<T extends { id: string }>(volet: string, liste: readonly T[], 
 }
 
 export const precipitationDef = (id: string): PrecipitationDef => ficheMer('precipitations', DATA.precipitations, id);
-export const temperatureDef = (id: string): TemperatureDef => ficheMer('temperatures', DATA.temperatures, id);
+/** MDG 13 l.203-225 */
+export const temperatureDef = (id: string, cat: Catalogue): TemperatureDef => ficheMer('temperatures', meteoDeMer(cat, id).temperatures, id);
 export const visibilityDef = (id: string): VisibilityDef => ficheMer('visibilites', DATA.visibilites, id);
 /** MDG 13 l.288-294 */
 export const affalerDe = (cat: Catalogue) => meteoDeMer(cat).affaler;
@@ -189,20 +189,15 @@ export function precipitationTestMods(precip: string | undefined, skill?: RefDes
     : [];
 }
 
-/** Litres d'eau à boire PAR JOUR et par membre d'équipage : la bande de Température (Caniculaire 4 L,
- *  Chaude 3 L — l.209/213), sinon le régime de bord « 2 à 3 litres d'eau par jour » (MDG 14 l.242 —
- *  fourchette, valeur maison, règle `mer-eau-litres-mediane`). PUR. */
-export function dailyWaterLitres(temp: string): number {
-  return temperatureDef(temp).litresParJour ?? Number(rule('mer-eau-litres-mediane'));
+/** MDG 13 l.203-225 ; MDG 14 l.242 */
+export function dailyWaterLitres(temp: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return temperatureDef(temp, cat).litresParJour ?? regle('mer-eau-litres-mediane', cat);
 }
 
-/** Tests d'Exposition d'une JOURNÉE en mer pour la bande de Température (l.203-225 : « Toutes les
- *  deux/quatre heures, effectuez un Test de Résistance… »). Le jour de voyage ne se simule pas heure
- *  par heure : la période EXPOSÉE sur le pont = UNE Période de travail à la voile (8 h, l.107) →
- *  8 ÷ cadence Tests par jour (bandes 4 h → 2 Tests ; bandes 2 h → 4 — mêmes comptes que la nuit
- *  dehors d'`exposureNight` : difficile 2 / extrême 4). Médiane → 0 (« tolérable », l.217). PUR. */
-export function seaExposureTestsPerDay(temp: string): number {
-  const def = temperatureDef(temp);
+/** MDG 13 l.107,203-225 */
+export function seaExposureTestsPerDay(temp: string, cat: Catalogue): number {
+  const def = temperatureDef(temp, cat);
   if (!def.exposure || !def.testEveryHours) return 0;
-  return Math.max(1, Math.round(WORK_PERIOD_HOURS.voile / def.testEveryHours));
+  const navigation = garanti(cat['sea-navigation.json'], temp, 'document sea-navigation.json');
+  return Math.max(1, Math.round(navigation.workPeriodHours.voile / def.testEveryHours));
 }

@@ -7,7 +7,7 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
-  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion,
+  buildSeaPlan, portRepairVessel, installerLAmelioration, runSeaDay, continueSeaDayAfterCascade, continueSeaDayAfterExhaustion, continuerLeTempsEnMer,
   resolvePortArrival, damageVesselHull, healVesselHull,
   buildOverspeedSteps, engineerOf, etapeDEquipage, entrerDansLeTourbillon, applyVesselCritical, type SeaVoyageState,
   millesDeCroisiere, mDeCroisiere, SEA_BOARD_EVENT_TABLE,
@@ -90,7 +90,7 @@ import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { ligneDe } from '../engine/modLine.testkit';
 import { RULE_REF } from '../engine/ruleRefs';
 import { refDeRegle } from '../engine/reglesChiffrees';
-import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
+import { blessuresDeBase, blessuresSurLeProfil, combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { texteDe, texteOuNomDe, jetDe } from '../engine/journal.testkit';
 
 /** Le réseau où le siège 1, assis à la table (`siegesDeLaTable`), tient le rôle MJ. */
@@ -1187,8 +1187,8 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
         id: 'merProgressionApresLesEvenements', kind: 'merProgressionChoix', label: fixtureText('Progression'),
         meta: { construireLaProgression: true },
       }, undefined, contexte);
-      const affaler = suite?.insert?.find((st) => st.kind === 'equipage-affaler')!;
-      expect(affaler).toBeDefined();
+      const affaler = suite?.insert?.find((st) => st.kind === 'equipage-affaler');
+      if (!affaler) throw new Error('la progression n’a pas proposé le Test pour affaler les voiles');
       const difficulte = a ? 'intermediaire' : 'difficile';
       expect(membresHorsDifficulte(affaler, difficulte)).toEqual([]);
       const timonier = affaler.participants!.find((p) => p.id === equipage[1].id)!;
@@ -1547,6 +1547,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const catA = catalogueDeTest({
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
       'vehicles.json': [hostile, repli, { ...designee, ship }],
+      'sea-weather.json': get().catalogue['sea-weather.json'],
     });
     const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
     const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
@@ -2000,6 +2001,39 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     expect(get().pendingShoreLeave).toBeTruthy();
     expect(porteur().wounds.current).toBe(blessures - 1);
     expect(stacks(porteur(), 'empoisonne')).toBe(0);
+  });
+
+  it.each([
+    ['détaillé', 'mediane', 964, 946],
+    ['détaillé', 'caniculaire', 928, 928],
+    ['rapide', 'mediane', 748, 622],
+  ] as const)('le voyage %s prélève l’eau sous la température %s de son catalogue', (mode, temperature, litresA, litresB) => {
+    const origine = get().catalogue;
+    const regime = (litres: number) => catalogueDeTest({ ...origine, regles: { ...origine.regles, 'mer-eau-litres-mediane': litres } });
+    const a = regime(2);
+    const b = regime(3);
+    const rapide = mode === 'rapide';
+    for (const cat of [a, b, a]) {
+      banc.abandonner();
+      freshState();
+      set({ vessel: { ...get().vessel!, ...benign, waterLitres: 1000 }, net: mjAuSiege1(get().net) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      expect(shipboardSouls(get()).total).toBe(18);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      if (rapide) {
+        set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days: 7, weeks: 1 } } } });
+        applierDe('equipage-voyage-rapide')!(getDuVoyage, set, {
+          id: 'equipage-voyage-rapide', kind: 'equipage-voyage-rapide', label: fixtureText('Rude épreuve'),
+          result: { roll: 30, target: 50, sl: 2, success: true },
+        }, undefined, { steps: [], index: 0 });
+      } else {
+        set({ travelPlan: { ...plan, sea: { ...plan.sea!, weather: { ...plan.sea!.weather, temperature, vent: 'legere-brise' } } } });
+        continueSeaDayAfterCascade(getDuVoyage, set);
+        expect(get().pendingCascade?.participants.map((st) => st.id)).toContain('mer-mal-de-mer-premier');
+      }
+      expect(get().vessel!.waterLitres).toBe(cat === a ? litresA : litresB);
+    }
   });
 
   it('#245 — l’eau se consomme sur TOUTE la population (3 héros + 15 PNJ de la cogue) sur 7 jours', () => {
@@ -3886,6 +3920,64 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 1, milesToday: 50, weather: { ...plan.sea!.weather, temperature: 'glaciale' } } } });
   }
+
+  it('à l’échéance, le catalogue de mer fixe les vagues, la ligne de Résistance et son enjeu', () => {
+    const origine = get().catalogue;
+    const source = { book: 'livre-exposition-de-test', page: 1 };
+    const meteo = origine['sea-weather.json'];
+    const nav = origine['sea-navigation.json'];
+    const sousExposition = (second: boolean) => catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'sea-navigation.json': { ...nav, workPeriodHours: { ...nav.workPeriodHours, voile: second ? 4 : 8, source } },
+      'sea-weather.json': { ...meteo, source, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
+        ? { ...temp, label: second ? 'Chaleur témoin' : 'Chaude', testEveryHours: 2, difficulty: 'intermediaire' as const, source } : temp) },
+      'skills.json': origine['skills.json'].map((skill) => second && skill.id === 'resistance'
+        ? { ...skill, label: 'Résistance témoin', tool: { capability: 'lockpicks' as const, withoutMod: -11 }, source } : skill),
+    });
+    const a = sousExposition(false);
+    const b = sousExposition(true);
+    const sansEnjeu = catalogueDeTest({
+      ...b, 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
+    });
+    const porteur = combattantDeTest({
+      id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },
+    });
+    const ouvrir = (cat: typeof a) => {
+      banc.abandonner();
+      freshState();
+      set({ party: [structuredClone(porteur)], net: mjAuSiege1(get().net) });
+      const getDuVoyage = () => ({ ...get(), catalogue: cat });
+      expect(get().catalogue).toBe(origine);
+      const plan = buildSeaPlan(getDuVoyage, 'r1', 'A', 'B', seaMap.routes[0], { cadence: 'jourParJour' })!;
+      set({ travelPlan: { ...plan, sea: {
+        ...plan.sea!, tempsEnMer: { fin: get().gameTime },
+        weather: { ...plan.sea!.weather, temperature: 'chaude', precipitations: 'aucune' },
+      } } });
+      continuerLeTempsEnMer(getDuVoyage, set);
+      return get().pendingCascade;
+    };
+    for (const cat of [a, b, a]) {
+      const second = cat === b;
+      const cascade = ouvrir(cat)!;
+      expect(cascade.purpose).toBe('seaExposure');
+      expect(cascade.participants).toHaveLength(1);
+      const bande = cascade.participants[0];
+      expect(bande).toMatchObject({
+        kind: 'merExposition', meta: { kind: 'chaleur', waves: second ? 2 : 4 },
+        stake: { key: { dataset: 'voyage', kind: 'voyage-exposition' } },
+      });
+      expect(bande.label).toContain(second ? 'Chaleur témoin' : 'Chaude');
+      expect(bande.participants).toHaveLength(1);
+      const rangee = bande.participants![0];
+      expect(rangee).toMatchObject({
+        id: porteur.id, label: second ? 'Résistance témoin' : 'Résistance', difficulty: 'intermediaire',
+        base: 40, target: second ? 29 : 40,
+      });
+      expect(rangee.mods ?? []).toEqual(second ? [{ label: 'Sans outil', value: -11, famille: 'jet', ref: { category: 'skills', id: 'resistance' } }] : []);
+    }
+    expect(() => ouvrir(sansEnjeu)).toThrow("stakeRef('voyage/voyage-exposition')");
+  });
 
   it('AVEC siège MJ : UNE cascade `seaExposure`, une BANDE par VAGUE (héros en rangées), chaque ligne DIT sa Difficulté', () => {
     set({ net: mjAuSiege1(get().net) });
