@@ -37,7 +37,7 @@
  *     pas tirer de carreaux d'arbalète »). La liaison vise `carreau`, celui que la donnée pose déjà
  *     en `{id:'carreau', count:{fixed:10}}` (patrouilleur-routier-1, l.1836 « arbalète et 10 carreaux ») ;
  *   - « Haches de lancer » → `hache-de-lancer` (l.1492 « tête de géant, haches de lancer ») ;
- *   - « Cure-oreille (Multiple) » → `cure-oreille` (`05 - _gjdgxs.md` l.556 « **Courtisans :** costume
+ *   - « Cure-oreille (Multiple) » → `cure-oreille` (`05 - Humains (Reiklanders).md` l.556 « **Courtisans :** costume
  *     luxueux, dague, bourse contenant une pince à épiler, des cure-oreilles et un peigne ») : la
  *     parenthèse n'y est pas une spécialisation mais le pluriel du livre — MÊME cas que « Clefs » ou
  *     « Bougies », et `spec:'Multiple'` aurait posé une spécialisation qui n'existe pas.

@@ -45,7 +45,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     const { banc, H, E } = horsBataille(testScene());
     expect(H.fate ?? 0).toBeGreaterThan(0);
     frapper(banc, E, H, [22, 12, 1, 100]);
-    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', foeId: E.id });
+    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, source: 'hit', cause: { genre: 'coup', assaillantId: E.id } });
     expect(H.dead).toBeFalsy();
   });
 
@@ -72,7 +72,7 @@ describe('coup encaissé hors bataille, assaillant par valeur (#3892)', () => {
     addCondition(H, 'inconscient');
     const res = frapper(banc, E, H, [23]);
     expect(res.autoKill).toBe(true);
-    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, foeId: E.id });
+    expect(banc.getState().pendingFateSave).toMatchObject({ heroId: H.id, cause: { genre: 'coup', assaillantId: E.id } });
   });
 
   it('mort-auto d’un héros Inconscient sans Destin : mort, `slainNotified` : LDB 16 l.113', () => {

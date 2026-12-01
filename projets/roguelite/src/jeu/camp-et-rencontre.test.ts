@@ -1,3 +1,4 @@
+import { relireLaPartie } from './partie.testkit';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { poserLesReglesDuRoguelite } from '../noyau';
 import {
@@ -11,7 +12,6 @@ import {
   partir,
   RENCONTRES,
   salleAChoisir,
-  type Etat,
 } from './index';
 import { devant, enRoute, recit } from './salles.testkit';
 import { couronnes, gagnerEnRoute, gainEnCouronnes } from './bourse.testkit';
@@ -56,7 +56,7 @@ describe('la rencontre, salle à choix', () => {
     for (let g = 1; g <= 30 && issues.size < 2; g++) {
       const e = devant('rencontre', g);
       gagnerEnRoute(e, 100);
-      const choisi = e.expedition!.groupe[1];
+      const choisi = e.engages[1].c.id;
       const r = recit(agirDansLaSalle(e, 'parlementer', choisi)).epreuve!;
       issues.add(r.reussite);
       expect([r.testeur, r.competence]).toEqual([choisi, 'Charme']);
@@ -76,7 +76,7 @@ describe('la rencontre, salle à choix', () => {
         const e = devant('rencontre', g);
         gagnerEnRoute(e, gain);
         const avant = couronnes(herosDuGroupe(e));
-        const r = recit(agirDansLaSalle(e, 'parlementer', e.expedition!.groupe[1])).epreuve!;
+        const r = recit(agirDansLaSalle(e, 'parlementer', e.engages[1].c.id)).epreuve!;
         if (r.reussite) continue;
         rate = true;
         expect(r.or).toBe(gain ? -gain : 0);
@@ -94,7 +94,7 @@ describe('la rencontre, salle à choix', () => {
     const issues = new Set<boolean>();
     for (let g = 1; g <= 30 && issues.size < 2; g++) {
       const e = devant('rencontre', g);
-      const choisi = e.expedition!.groupe[0];
+      const choisi = e.engages[0].c.id;
       const r = recit(agirDansLaSalle(e, 'intimider', choisi));
       issues.add(r.epreuve!.reussite);
       expect([r.epreuve!.testeur, r.epreuve!.competence]).toEqual([choisi, 'Intimidation']);
@@ -104,7 +104,7 @@ describe('la rencontre, salle à choix', () => {
       if (r.epreuve!.reussite) { expect(e.expedition!.index).toBe(1); continue; }
       expect([e.expedition!.index, salleAChoisir(e)]).toEqual([0, false]);
       expect(agirDansLaSalle(e, 'intimider', choisi)).toBe('Aucune action en attente.');
-      const combat = recit(avancer(JSON.parse(JSON.stringify(e)) as Etat)!).combat!;
+      const combat = recit(avancer(relireLaPartie(e))!).combat!;
       expect(combat.pas[0].plateau.filter((c) => c.camp === 'ennemi').map((c) => c.creature).sort()).toEqual(declares);
     }
     expect(issues).toEqual(new Set([true, false]));
@@ -129,7 +129,7 @@ describe('la rencontre, salle à choix', () => {
         expect(rencontres.length).toBeLessThanOrEqual(1);
         expect([types[0], types[types.length - 2], types[types.length - 1]], `graine ${g}, ${d.id}`).toEqual(['combat', 'camp', 'boss']);
         rencontres.forEach((t) => vues.add(t));
-        e.expedition = null;
+        e.modifierContenu((contenu) => { contenu.expedition = null; });
       }
     }
     expect(vues).toEqual(new Set(RENCONTRES));

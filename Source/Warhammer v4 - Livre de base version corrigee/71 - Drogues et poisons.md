@@ -1,4 +1,4 @@
-*Pages PDF 308*
+*Pages PDF 308-309*
 
 # <span id="page-307-0" data-folio="306"></span>**DROGUES ET POISONS**
 

@@ -852,7 +852,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
 
 describe('validateScene — l’offre de repos d’un lieu à hébergement a un porteur, l’établissement (#4277)', () => {
   const carte = (services: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [{ id: 'lieu', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, services }], routes: [] });
-  const ACE = { book: 'altdorf-couronne-de-l-empire', page: 31, note: 'ACE 02 l.99' };
+  const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
   const asile: MapPlace['services'] = [{ id: 'asile', kind: { id: 'auberge' }, label: 'L’asile' }];
   const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services)).filter((w) => w.level === 'error'));
 

@@ -134,10 +134,12 @@ export interface TraitInstance extends SansFourchette {
   count?: number;
   range?: number;
   /** Le trait d'arme est une attaque NATURELLE de corps (morsure/griffes/cornes…) → aucune arme tenue
-   *  n'est dessinée (le membre fait foi). Flag DONNÉE posé à la migration (depuis l'ancienne heuristique
-   *  de libellé), lu au spawn par `weaponFromTrait` → `Weapon.natural`. Absent = arme manufacturée
-   *  (ou trait « Arme » générique SANS objet de catalogue résolu → `Weapon.sizeless`, rendu inchangé). */
+   *  n'est dessinée (le membre fait foi). Flag DONNÉE, lu au spawn par `weaponFromTrait` → `Weapon.natural`.
+   *  Absent = arme manufacturée (ou trait « Arme » générique SANS objet de catalogue résolu →
+   *  `Weapon.sizeless`, dessiné par sa `shape`). */
   natural?: boolean;
+  /** Forme racine de l'arme générique, sans objet de catalogue résolu. #5409 */
+  shape?: TraitPose['shape'];
   /** Dissimulation d'INSTANCE — arbitrage `maison` (MDG 07 l.250, condition « si la Marque de Khorne
    *  est visible » sans mécanique de dissimulation nulle part ailleurs dans MDG 07) : champ d'instance
    *  ÉDITABLE, défaut `false` = visible. Gate `targetedTrigger` (psychology.ts) pour la RÉCIPROQUE d'un

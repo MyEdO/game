@@ -28,6 +28,7 @@ import {
   refLabel,
   findCareerById,
   findTalentById,
+  offertASonEdition,
   qualities,
   type TalentData,
   type TrappingData,
@@ -36,7 +37,7 @@ import {
 import { memoParVersion } from '../data/versionDataset';
 import { talentSlotsUpTo, designationsFor, talentMaxReached, talentAcquisitions, skillSlots, availableChars, refKey } from './careerSlots';
 import { coutDuTalent, coutDeLAugmentation, inCareerChar, type CibleDAugmentation } from './advancement';
-import { modeleDe } from './modeleDeProgression';
+import { cleDeProgression, modeleDe } from './modeleDeProgression';
 import { competenceEnCarriere, talentEnCarriere } from './talentEffects';
 import { CHAR_KEYS, CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, estCharKey } from './types';
 import { isTradable } from './disponibilite';
@@ -111,7 +112,9 @@ export type ActivityResolver =
   // Interlude — bespoke
   | 'ritualFocus' | 'masterWeapon' | 'identifyByResearch' | 'memorizeDiscount' | 'combatTraining'
   | 'punchausen' | 'knowledgeResearch' | 'reputation' | 'wrathOfTheGods' | 'dissensionScout'
-  | 'dissensionEmeute' | 'contremaitre'
+  | 'dissensionEmeute' | 'contremaitre' | 'invention' | 'dressageAnimal'
+  // Interlude — Activités que joue un verbe hors du catalogue (CRB 048)
+  | 'passageDeNiveau' | 'changementDeCarriere' | 'commande' | 'rachatDeFaveur'
   // Voyage (EDOC 8) · Mer (MDG)
   | 'forage' | 'seaChart' | 'opportunityTrade' | 'crewTraining' | 'shipMaintenance';
 
@@ -137,7 +140,8 @@ export const RESOLVER_OWNER = {
   identifyByResearch: 'interlude', memorizeDiscount: 'interlude', combatTraining: 'interlude',
   punchausen: 'interlude', knowledgeResearch: 'interlude', reputation: 'interlude',
   wrathOfTheGods: 'interlude', dissensionScout: 'interlude', dissensionEmeute: 'interlude',
-  contremaitre: 'interlude',
+  contremaitre: 'interlude', invention: 'interlude', dressageAnimal: 'interlude',
+  passageDeNiveau: 'interlude', changementDeCarriere: 'interlude', commande: 'interlude', rachatDeFaveur: 'interlude',
   seaChart: 'mer', opportunityTrade: 'mer', crewTraining: 'mer', shipMaintenance: 'mer',
   forage: 'voyage',
 } as const satisfies Record<ActivityResolver, ResolverOwner>;
@@ -153,8 +157,8 @@ export const ACTIVITY_RESOLVERS: readonly ActivityResolver[] = Object.keys(RESOL
 /** Bande d'ISSUE par Degrés de Réussite d'une Activité (tables « DR → résultat », ACE 12 l.31-65) :
  *  bornes de DR INCLUSIVES ; `on` distingue ±0 (« +0 à +1 » = succès / « −0 à −1 » = échec, comme les
  *  tables RAW) et porte la Maladresse ; `ops` = effet mécanique (GameOp, langue UNIQUE des effets) ;
- *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire d'un
- *  retrait de dépôt (Mécénat : 120/100/50/0) ; `note` = texte de résultat VERBATIM de la source. */
+ *  `resolver` = logique bespoke nommée (cf. dispatch d'interlude) ; `payoutPct` = rendu monétaire en pour cent :
+ *  d'un retrait de dépôt (Mécénat : 120/100/50/0), ou des Revenus de la bande (LDB 08 l.110-118 ; CRB 048 l.153) ; `note` = texte de résultat VERBATIM de la source. */
 export type OutcomeBand = NonNullable<ActivityDef['outcomes']>[number];
 
 /** Condition d'issue de bataille évaluée sur la résolution d'une Scène/Activité (compteurs de combat +
@@ -297,15 +301,20 @@ export function testsDeLActivite(def: Pick<ActivityDef, 'tests'>): TestDesigne[]
 export type ActivityDef = EntreeVivante<EntreeDe<typeof activitiesDef>>;
 
 /** Résolveurs qui DÉRIVENT leur compétence du héros au moment d'ouvrir le jet (`openCatalogActivity`,
- *  `src/noyau/interludeFlow.ts`) : leur Activité n'a donc pas de `tests` en donnée, mais elle LANCE.
- *  SOURCE UNIQUE consommée par `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
+ *  `src/noyau/interludeFlow.ts`) : leur Activité n'a donc pas de `tests` en donnée ; elle LANCE quand elle déclare la
+ *  Difficulté du Test (`difficulty`), ou quand sa cible la porte (`DIFFICULTE_DE_LA_CIBLE`). SOURCE UNIQUE consommée par
+ *  `activityRolls` — une Activité de plus dans ce cas = une ligne ici. */
 const SKILL_DERIVING_RESOLVERS = new Set<ActivityResolver>(['income', 'craftExtended', 'learnTalent', 'reputation', 'ritualFocus']);
+/** Résolveurs dont la Difficulté vient de la cible : l'ouvrage d'Artisanat (LDB 23 l.78-95), le sort focalisé. */
+const DIFFICULTE_DE_LA_CIBLE = new Set<ActivityResolver>(['craftExtended', 'ritualFocus']);
 
 /** L'Activité LANCE-t-elle un Test ? `tests`/`freeSkill` déclarés, ou résolveur qui dérive sa
- *  compétence du héros. Une Activité sans Test (Récupérer, Entraînement, Scènes de COMBAT tactique
- *  d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
-export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver'>): boolean {
-  return !!(def.tests?.length || def.freeSkill || (def.resolver && SKILL_DERIVING_RESOLVERS.has(def.resolver)));
+ *  compétence du héros sous une Difficulté déclarée. Une Activité sans Test (Récupérer, Entraînement, Raise Reputation
+ *  CRB 048 l.188, Scènes de COMBAT tactique d'une bataille) n'a rien à mettre en jeu — pas de zone d'enjeu muette. PURE. */
+export function activityRolls(def: Pick<ActivityDef, 'tests' | 'freeSkill' | 'resolver' | 'difficulty'>): boolean {
+  if (def.tests?.length || def.freeSkill) return true;
+  const r = def.resolver;
+  return !!r && SKILL_DERIVING_RESOLVERS.has(r) && (def.difficulty !== undefined || DIFFICULTE_DE_LA_CIBLE.has(r));
 }
 
 /** Ligne de mod du modificateur de SITUATION d'un Test d'Activité (Menace `ADE II 8 l.219`,
@@ -867,7 +876,9 @@ export function learnOptionOf(hero: Combatant, talentId: string): LearnOption | 
 function learnOptionWith(hero: Combatant): (t: TalentData) => LearnOption | undefined {
   const slots = talentSlotsUpTo(levelsForCareer(hero.career ?? ''), hero.careerLevel ?? 1);
   const desig = designationsFor(hero, hero.career ?? '');
+  const edition = cleDeProgression(hero);
   return (t) => {
+    if (t.editionExclusive && !offertASonEdition(t, edition)) return undefined;
     if (specCatalogOf(t).length > 0) return undefined; // pas de sélecteur de spec dans ce catalogue
     if (talentEnCarriere(hero, slots, desig, t.id, undefined) != null) return undefined; // de carrière → Avancement
     if (talentMaxReached(hero, t.id)) return undefined;
@@ -905,16 +916,9 @@ export function orderCatalog(): { id: string; label: string; categorie: string; 
     .sort((a, b) => a.priceBrass - b.priceBrass);
 }
 
-/** Revenus d'une semaine de travail par Statut (LDB 08 l.105-120). */
-export function statusIncome(
-  tier: StatusTier,
-  standing: number,
-  rng: RNG,
-  outcome: 'reussite' | 'echec' | 'echecStupefiant' = 'reussite',
-): Money {
-  if (outcome === 'echecStupefiant') return fromBrass(0);
+/** Revenus d'une semaine de travail par Statut, `pct` pour cent du tirage, arrondis à l'inférieur. LDB 08 l.105-120 ;
+ *  CRB 048 l.145-153 */
+export function statusIncome(tier: StatusTier, standing: number, rng: RNG, pct = 100): Money {
   const { de, unite } = gainDeStatut(tier, standing);
-  let brass = toBrass(enPieces(unite, rollDice(de, rng)));
-  if (outcome === 'echec') brass = Math.floor(brass / 2); // « la moitié de la somme »
-  return fromBrass(brass);
+  return fromBrass(Math.floor((toBrass(enPieces(unite, rollDice(de, rng))) * pct) / 100));
 }

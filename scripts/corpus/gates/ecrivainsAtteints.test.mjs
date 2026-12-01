@@ -38,6 +38,8 @@ const ATTENDU = {
     'scripts/gates/testsSansEcriture.test.mjs',
     // #4936 : le dépôt de fixture du corpus sous un `mkdtempSync` d'os.tmpdir(), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/projetsLivres.test.mjs',
+    // #5386 : le dépôt forgé du banc (`instanceDeDepot`, os.tmpdir()), retiré par `rmSync` en finally ; l'arbre n'est jamais écrit.
+    'scripts/guards/lib/corpusDesComptes.test.mjs',
     // #5037 : le dépôt de fixture de la porte (`instanceDeDepot`) et les modules lecteurs de la serrure des lectures sous un
     // `mkdtempSync` d'os.tmpdir(), retirés par `rmSync` en finally ; l'arbre n'est jamais écrit.
     'scripts/guards/lib/porteDesProjets.test.mjs',

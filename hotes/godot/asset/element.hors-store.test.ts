@@ -167,7 +167,7 @@ const REFUS: [CodeDEcartDElement, string, unknown, Uint8Array?][] = [
   ['cle-mal-formee', 'id vide', manifeste('tete', { cle: { tete: '' } })],
   ['cle-inconnue', 'pièce absente de la garde-robe', manifeste('vetement', { cle: { piece: 'robe-de-bure' } })],
   ['cle-inconnue', 'tête absente de la garde-robe', manifeste('tete', { cle: { tete: 'humain-m-1' } })],
-  ['cle-inconnue', 'coiffure absente de la garde-robe', manifeste('pilosite', { cle: { coiffure: 'tonsure' } })],
+  ['cle-inconnue', 'coiffure absente de la garde-robe', manifeste('pilosite', { cle: { coiffure: 'coiffure-inconnue' } })],
   ['cle-inconnue', 'apparence absente du jeu', manifeste('rigide', { cle: { apparence: 'epee-de-verre' } })],
   ['cle-inconnue', 'décor absent de `props.json`', manifeste('decor', { cle: { prop: 'tonneau-de-verre' } })],
   ['cle-inconnue', 'arête à un kit hors de `kitSchema`', manifeste('arete', { cle: { kit: 'marbre' } })],

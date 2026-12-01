@@ -21,6 +21,7 @@ import { tablesDuJeu } from './tablesDuJeu';
 import { poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
 import { transitionDuJeu } from './transitionDuJeu';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
+import { nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { planifierLeTickAuto } from './combatAuto';
 import { battleRng, poserBattleRng, seedBattleRng } from './battleRng';
@@ -77,16 +78,30 @@ export function ouvrirLeProprietaire(
   const enVol = new Map<Jeton, () => void>();
   const abonnes = new Set<(etat: Jeu, prev: Jeu) => void>();
   const get: Get = () => etat;
-  const preparerLaPublication = (s: JeuDuNoyau): JeuDuNoyau => {
+  const stabiliserAvantPublication = (s: JeuDuNoyau): JeuDuNoyau => {
     if (!s.medic || s.net.mode === 'invite') return s;
     return { ...s, ...patchAvecIdsNeufs(s, (idNeuf) => stabiliserLesPlaiesDuPatient(s, idNeuf)) };
+  };
+  const preparerLaPublication = (s: JeuDuNoyau) => {
+    const stabilise = stabiliserAvantPublication(s);
+    const dossiers = nouveauxDossiersDeDestinee(stabilise);
+    const etat = Object.keys(dossiers).length
+      ? { ...stabilise, dossiersDeDestinee: { ...stabilise.dossiersDeDestinee, ...dossiers } }
+      : stabilise;
+    return { etat, dossiers };
+  };
+  const poserAvantPublication = (partiel: Ecrit): void => {
+    const patch = typeof partiel === 'function' ? partiel(etat) : partiel;
+    etat = { ...etat, ...patch };
   };
   const ecrire = (partiel: Ecrit): void => {
     const patch = typeof partiel === 'function' ? partiel(etat) : partiel;
     // Le patch de l'updater se fusionne sur l'état courant, lu après lui (zustand).
     const prev = etat;
     if (Object.is(patch, prev)) return;
-    etat = preparerLaPublication({ ...prev, ...patch });
+    const publication = preparerLaPublication({ ...prev, ...patch });
+    etat = publication.etat;
+    ouvrirLesInstructionsDeDestinee(etat, poserAvantPublication, publication.dossiers);
     if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.regles);
     for (const fn of abonnes) fn(etat, prev);
     const transition = transitionDuJeu(prev, etat);
@@ -103,7 +118,7 @@ export function ouvrirLeProprietaire(
   };
   // L'équipement se projette sous les règles des entrées (`armuresRapides`).
   brancherSonCatalogue();
-  etat = preparerLaPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
+  etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
   /** La version des documents de la bibliothèque sur laquelle le catalogue de la partie est composé. */
   let composeSur = versionDeLaBibliotheque();
 

@@ -292,10 +292,20 @@ export function socialPsychLabel(tester: Combatant, targetGroups: string[]): str
 
 /** Un Test (compétence ou caractéristique) relève-t-il de la **Sociabilité** (LDB 21 : malus psy −20/−10) ?
  *  Vrai si la caractéristique sous-jacente est `sociabilite` (Charme, Marchandage, Intimidation, Commérage…). */
-export function isSocialTest({ skill, characteristic }: SujetDuJet): boolean {
-  if (characteristic) return characteristic === 'sociabilite';
-  if (skill) return skillCharKeyById(skill.id) === 'sociabilite';
-  return false;
+export function isSocialTest(sujet: SujetDuJet): boolean {
+  return caracteristiqueDuSujet(sujet) === 'sociabilite';
+}
+
+/** La Caractéristique d'un Test : la sienne, ou celle de sa Compétence ; `undefined` sans l'une ni l'autre. */
+function caracteristiqueDuSujet({ skill, characteristic }: SujetDuJet): CharKey | undefined {
+  return characteristic ?? (skill ? skillCharKeyById(skill.id) : undefined);
+}
+
+/** Vrai quand un effet actif interdit à `c` la Chance aux Tests de la Caractéristique de `sujet`
+ *  (`ActiveEffect.chanceInterdite`). CRB 047 l.77 */
+export function chanceInterdite(c: Combatant, sujet: SujetDuJet): boolean {
+  const car = caracteristiqueDuSujet(sujet);
+  return car !== undefined && (c.activeEffects ?? []).some((e) => e.chanceInterdite === car);
 }
 
 /** Meilleur membre du groupe pour un test donné, parmi ceux qui peuvent le tenter (`peutTenter`). `extraMod` ajoute un modificateur PAR acteur (ex. malus

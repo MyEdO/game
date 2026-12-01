@@ -1662,17 +1662,15 @@ Lorsque le grand-duc Gustav séjourne en ces lieux, il reçoit les visiteurs dan
 
 **« Il ne m'a jamais payé, donc je n'ai pas été surpris quand il a libéré un dragon à deux têtes sous la Pyramide de Lumière. Maintenant, il n'y a plus qu'à réparer le toit ».**
 
-Un entretien exclusif avec Stel Brudenheimer, couvreur pour le gratin d'Altdorf, a révélé aujourd'hui que les actes corrompus de l'ancien patriarche des Collèges n'ont
-
-pas commencé avec son
+Un entretien exclusif avec Stel Brudenheimer, couvreur pour le gratin d'Altdorf, a révélé aujourd'hui que les actes corrompus de l'ancien patriarche des Collèges n'ont pas commencé avec son
 
 « *Trompez tous les sorciers de la ville, mais vous ne pourrez jamais tromper un couvreur* », a proclamé Herr Brudenheimer. Les événements semblent certainement confirmer cette opinion. Brudenheimer poursuit en exp
 
-<span id="page-126-0" data-folio="124"></span>112 les hommes-rats ? C'est des pigeons dont nous devons nous méfier. Ils nichent dans toutes les corniches, dès que vous levez la tête, et ne me lancez pas sur leurs excréments. Ils sont aussi gros que des maisons, ces satanés pigeons, et c' nous arrive parfois de faire des erreurs
+les hommes-rats ? C'est des pigeons dont nous devons nous méfier. Ils nichent dans toutes les corniches, dès que vous levez la tête, et ne me lancez pas sur leurs excréments. Ils sont aussi gros que des maisons, ces satanés pigeons, et c'est
 
 # **OUPS!**
 
-Ici, au Corps, nous faisons de notre mieux pour vérifier toutes les sources en leur demandant de but en blanc <sup>s</sup>'ils racontent des bobards, mais il
+Ici, au Corps, nous faisons de notre mieux pour vérifier toutes les sources en leur demandant de but en blanc s'ils racontent des bobards, mais il nous arrive parfois de faire des erreurs
 
 
 <span id="page-115-0" data-folio="113"></span>
@@ -1955,7 +1953,7 @@ Ce poste gère également le poste de surveillance d'une personne au milieu de l
 
 
 
-<span id="page-127-0" data-folio="125"></span># **Tour horloge**
+<span id="page-126-0" data-folio="124"></span><span id="page-127-0" data-folio="125"></span># **Tour horloge**
 
 Les habitants affirment que la tour horloge de la Schmutzplatz est la plus ancienne d'Altdorf. Le fait que cette affirmation soit facilement réfutable ne diminue en rien sa popularité. Cette horloge n'en est pas moins très ancienne et son mécanisme, désormais cassé, est d'un grand intérêt pour les horlogers qui souhaitent l'examiner. Les habitants sont si fiers de ce monument que lorsqu'ils se donnent rendez-vous à Ogasse, ils sont presque obligés de se retrouver sous la tour horloge à l'heure convenue, même si celle-ci ne sonne plus.
 

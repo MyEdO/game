@@ -76,12 +76,14 @@ import structureCriticalsJson from './structure-criticals.json';
 import { deDeTirageDe, rangeesDe, type RangeeDe } from './schemas/rangees';
 import { deDeLaTableTiree, type DeDeTable } from '../engine/tables';
 import {
+  ouvertParSaRegle as ouvertSousLeCatalogue,
+  offertASonEdition as offertSousLeCatalogue,
+  type Catalogue,
   collectionDuCatalogue,
   entreeBruteDe,
   entreeDe,
-  ouvertParSaRegle as ouvertSousLeCatalogue,
-  type Catalogue,
 } from './schemas/catalogue/catalogue';
+export { offertSousSonEffet } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { stakeRef as enjeuSousCatalogue, type CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 import {
@@ -206,7 +208,6 @@ import type * as tableauDeLaNatureDeMutation from './schemas/defs/mutation-natur
 import type * as especesCrbDef from './schemas/defs/especesCrb';
 import type * as tableauDesCargaisons from './schemas/defs/cargaisons-aleatoires';
 import type * as sitesDef from './schemas/defs/sites';
-import type * as tableauDesEvenements from './schemas/defs/interludeEvents';
 import type * as tableDesPeripeties from './schemas/defs/peripeties';
 import { catalogueDesEngins, findTrappingById as trappingBrutParId, findSiegeEngineById } from './apparencesObjets';
 export { catalogueDesEngins, trappings, apparences, findSiegeEngineById, findApparenceById } from './apparencesObjets';
@@ -283,7 +284,6 @@ import mutationNatureJson from './mutation-nature.json';
 import especesCrbJson from './especesCrb.json';
 import cargaisonsAleatoiresJson from './cargaisons-aleatoires.json';
 import sitesJson from './sites.json';
-import interludeEventsJson from './interludeEvents.json';
 import tavernGamesJson from './tavernGames.json';
 import peripetiesJson from './peripeties.json';
 import massBattleJson from './mass-battle.json';
@@ -437,6 +437,8 @@ const STAKE_ENTRY_POOLS = {
   // La COMPÉTENCE testée est le foyer quand le jet n'existe que par elle (cumuler l'Avantage :
   // Intuition/Savoir/Survie/Prière portent chacune SA phrase de combat, LDB 09).
   skills: (id) => !!byId('skill', id),
+  // La RANGÉE tirée d'une table d'effets (rangée à `id`) : le foyer du Test qu'elle exige (`consequence`).
+  effectTableRows: (id) => rangeesNommees().some((r) => r.rangee.id === id),
 } satisfies Record<CategorieNommeeAPool, PoolDEntrees>;
 
 /** Le pool de la catégorie `categorie`, `undefined` quand elle n'en a pas (`categorieAPool`). */
@@ -796,7 +798,8 @@ export const mutations = datasetDe<typeof mutationsDef>(mutationsJson);
 export const mutationTables = datasetDe<typeof tablesDeCorruption>(mutationTablesJson);
 /** Tables d'EFFETS référençables (`tables.json`, tirées par l'op `rollTable` variante `table: { id }`) —
  *  chargement et recherche par id dans `data/effectTables.ts`, depuis le schéma du dataset. */
-export { effectTables, findEffectTableById } from './effectTables';
+export { effectTables, findEffectTableById, rangeesNommees } from './effectTables';
+import { rangeesNommees } from './effectTables';
 const mutationParId = indexParId('mutations', mutations);
 /** Résout une Mutation (entité) par son `id` STABLE — lookup DONNÉE sans cycle (le résolveur de tirage
  *  `mutationById` de `data/mutations` importe le moteur → réservé au runtime de corruption). */
@@ -818,6 +821,8 @@ export function findTrappingById(id: string | null | undefined): TrappingData | 
 export const trappingsInstanciables = (): TrappingData[] => trappingsInstanciablesSousCatalogue(catalogueDuProcessus());
 /** `ouvertParSaRegle` du catalogue sur `catalogueDuProcessus()` (#5069, fossile 3). */
 export const ouvertParSaRegle = (e: CareerData | SpeciesData | TrappingData): boolean => ouvertSousLeCatalogue(e, catalogueDuProcessus());
+/** `offertASonEdition` du catalogue sur `catalogueDuProcessus()`. */
+export const offertASonEdition = (e: { readonly source: { readonly book: string } }, edition: string): boolean => offertSousLeCatalogue(e, edition, catalogueDuProcessus());
 export function bandeDe(trappingId: string): TrappingData | undefined {
   return objetsSousCatalogue.bandeDe(trappingId, catalogueDuProcessus());
 }
@@ -1330,8 +1335,6 @@ export const tableDesSites = datasetDe<typeof sitesDef>(sitesJson);
 export const rangeesDesSites = rangeesDe<typeof sitesDef>(tableDesSites);
 /** Le dé de tirage VIVANT de la table des sites. Lustria 84 l.11 */
 export const deDesSites = (): DeDeTable => deDeTirageDe<typeof sitesDef>(tableDesSites);
-/** Événements « Entre deux aventures » (LDB d100) — app-owned éditable ; consommé par `interludeEvents.ts`. */
-export const interludeEvents = rangeesDe<typeof tableauDesEvenements>(interludeEventsJson);
 /** Péripéties de voyage (1d10) — app-owned éditable ; consommé par `peripeties.ts` (même référence). */
 type Peripetie = RangeeDe<typeof tableDesPeripeties>;
 export const peripeties: Peripetie[] = rangeesDe<typeof tableDesPeripeties>(peripetiesJson);
@@ -1864,12 +1867,6 @@ export function choixLabel(category: string, id: string, choix: NonNullable<RefA
  *  aléatoires », « Magie des Arcanes (Bête) ». SOURCE UNIQUE (Codex + résolution création). */
 export function advancementLabel(category: string, a: AdvancementRef): PlayerText {
   return advancementLabelSousCatalogue(category, a, catalogueDuProcessus());
-}
-/** id de base d'un `AdvancementRef` SIMPLE (référence, avec ou sans régime de spécialisation) — pour
- *  matcher par id une compétence/un talent POSSÉDÉ (ex. compétence de revenus). undefined pour un
- *  choix ou un tirage de table. */
-export function advancementBaseId(a: AdvancementRef): string | undefined {
-  return 'id' in a ? a.id : undefined;
 }
 export function trappingRefLabel(ref: BrancheDeDotation): PlayerText {
   return trappingRefLabelSousCatalogue(ref, catalogueDuProcessus());

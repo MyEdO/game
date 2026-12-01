@@ -28,6 +28,7 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'time': return { kind: 'time', window: cond.kind === 'time' ? cond.window : {} };
     case 'hasItem': return cond.kind === 'hasItem' ? cond : { kind: 'hasItem', objet: { id: objetSeme() } };
     case 'money': return { kind: 'money', atLeast: cond.kind === 'money' ? cond.atLeast : { gold: 1 } };
+    case 'activitesDuGroupe': return { kind: 'activitesDuGroupe', atLeast: cond.kind === 'activitesDuGroupe' ? cond.atLeast : 1 };
     case 'partyDead': return { kind: 'partyDead', who: cond.kind === 'partyDead' ? cond.who : HEROS };
     case 'etat': return cond.kind === 'etat' ? cond : { kind: 'etat', etat: '' };
     case 'compare': return cond.kind === 'compare' ? cond : { kind: 'compare', subject: { who: ACTEUR, field: 'woundsCurrent' }, op: '>=', value: 1 };

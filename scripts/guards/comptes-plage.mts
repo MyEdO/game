@@ -6,6 +6,7 @@
 // CONTENU ne change pas le code de sortie ; une mesure de l'inventaire qui lève fait échouer le job.
 import { appendFileSync, readFileSync } from 'node:fs';
 import { INDEX, TRONC, depotDe } from './lib/gitPorte.mjs';
+import { porteDeTousLesProjets } from './lib/porteDesProjets.mjs';
 import { jugerLesComptes } from './lib/corpusDesComptes.mts';
 import { inventaireDeLaRacine, rendreInventaire } from './lib/inventaireDeDette.mts';
 
@@ -16,7 +17,7 @@ if (import.meta.main) {
   const base = rang === -1 ? TRONC.suivi : valeur;
   const debut = Date.now();
   const index = process.argv.includes('--index');
-  const { ok, texte } = jugerLesComptes({ depot: depotDe(process.cwd()), base,
+  const { ok, texte } = jugerLesComptes({ depot: depotDe(process.cwd(), { porte: porteDeTousLesProjets }), base,
     ...(index ? { tete: INDEX, message: readFileSync(0, 'utf8') } : {}) });
   const ligne = `[comptes:plage] ${texte} (${((Date.now() - debut) / 1000).toFixed(1)} s)\n`;
   if (ok) process.stdout.write(ligne);

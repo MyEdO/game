@@ -1,11 +1,8 @@
 /**
  * L'habillage des destinations sur le plateau des pions (`hotes/pions/plateau.ts`) : autour des cases, le décor de la
- * destination (lisière, tertres, pierres levées des hardes, autel) ; sur elles, la figurine de chaque pion.
+ * destination (lisière, tertres, pierres levées des hardes, autel).
  */
-import type * as J from '../jeu';
 import type { CadreDuPlateau, Habillage } from '../../../../hotes/pions/plateau';
-import { figurine, gabaritDeCreature } from '../figures';
-import { gabaritDe } from './pieces';
 
 /** La demi-largeur et la demi-hauteur de la case pour laquelle le décor est dessiné. */
 const A = 46;
@@ -218,15 +215,7 @@ function decorAutour(destination: string, { w, h, point, boite: cadre }: CadreDu
   return s;
 }
 
-/** Le gabarit de la figurine d'un pion : celui du héros du groupe `heros` qu'il est, sinon celui de sa créature. */
-export function gabaritDuPion(pion: { id: string; camp: string; creature: string | null }, heros: readonly J.Heros[]) {
-  const h = pion.camp === 'heros' ? heros.find((x) => x.c.id === pion.id) : undefined;
-  return h ? gabaritDe(h) : gabaritDeCreature(pion.creature ?? '');
-}
-
-/** L'habillage de la destination `destination` pour le groupe `heros` : son décor autour des cases, et la figurine de
- *  chaque pion, tournée vers son camp. */
-export const habillageDe = (destination: string, heros: readonly J.Heros[]): Habillage => ({
+/** Le décor de la destination, autour des cases. */
+export const habillageDe = (destination: string): Habillage => ({
   autour: (cadre) => decorAutour(destination, cadre),
-  figurine: (pion) => figurine(gabaritDuPion(pion, heros), pion.camp === 'heros' ? 'heros' : 'ennemi'),
 });

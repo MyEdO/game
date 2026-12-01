@@ -24,6 +24,8 @@ import { DESIGNATIONS } from './designations';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { toBrass } from '../engine/money';
 import { marchandEnVue } from './marchandEnVue';
+import { reglagesDesChoix } from './choixDeFenetre';
+import { messageOpHorsDeSaCible } from './combatEffects';
 
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
@@ -43,12 +45,12 @@ function unMembreEnReserve() {
 }
 
 /** `unMembreEnReserve`, chaque héros à 10 CO, l'armurier `pnj` ouvert en scène ; `objets` s'ajoutent à la réserve. */
-function aLEchoppe(objets: ItemInstance[] = []) {
+function aLEchoppe(objets: ItemInstance[] = [], portee?: 'compagnie') {
   const membre = unMembreEnReserve();
   const { banc } = membre;
   const scene = emptyScene('marche', 6, 6);
   scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 2, y: 2 } });
-  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville' } } as never);
+  scene.entities.push({ id: 'pnj', kind: 'personnage', creature: { id: 'humain' }, pos: { x: 3, y: 2 }, merchant: { archetype: { id: 'armurier' }, settlement: 'ville', ...(portee ? { portee, tenirComptes: false, rayon: ['dague'] } : {}) } } as never);
   banc.getState().chargerLeProjet({ scenes: [scene], entryId: 'marche', projet: null });
   banc.setState((s) => ecrireActeur(s, ['g', 'r'], (h) => withBourseMoney(
     { ...h, items: [...(h.items ?? []), ...(h.id === 'r' ? objets : [])] }, { gold: 10, silver: 0, brass: 0 }, idsDeTest,
@@ -72,6 +74,56 @@ describe('à l’échoppe, un membre en réserve (MyEdO/game#5251)', () => {
     expect(banc.getState().merchant?.pendingDistribution?.length, 'le panier est payé').toBe(1);
     expect(bourse('r')).toBeLessThan(r);
     expect(bourse('g')).toBe(g);
+    const reglage = reglagesDesChoix(banc.getState(), [{ verbe: 'fenetreChoisir', fenetre: 'marchand', axe: 'repartition' }]);
+    expect(reglage.find((r) => r.parametre === 'pid')?.valeurs?.map((v) => v.valeur)).toEqual(['g']);
+  });
+
+  it('la cotisation annoncée peut payer avec la réserve et lui livrer l’achat', () => {
+    const { banc, enReserve, bourse } = aLEchoppe([], 'compagnie');
+    banc.setState((s) => ecrireActeur(s, 'g', (h) => withBourseMoney(h, { gold: 0, silver: 0, brass: 0 }, idsDeTest)));
+    const avant = bourse('r');
+    const choisir = banc.getState().fenetreChoisir;
+    choisir('marchand', 'ajouterAuPanier', 'dague');
+    const devis = marchandEnVue(banc.getState())!.panier;
+    expect(devis.payer.refus).toBeNull();
+    expect(toBrass(devis.total)).toBeGreaterThan(0);
+    choisir('marchand', 'payer', true);
+    const reglage = reglagesDesChoix(banc.getState(), [{ verbe: 'fenetreChoisir', fenetre: 'marchand', axe: 'repartition' }]);
+    expect(reglage.find((r) => r.parametre === 'pid')?.valeurs?.map((v) => v.valeur)).toEqual(['g', 'r']);
+    const achat = banc.getState().merchant!.pendingDistribution![0];
+    const avantObjets = enReserve().items!.map((i) => i.uid);
+    choisir('marchand', 'repartition', achat.uid, 'r');
+    banc.getState().fenetreValider('marchand');
+    expect(bourse('g')).toBe(0);
+    expect(avant - bourse('r')).toBe(toBrass(devis.total));
+    expect(enReserve().items!.find((i) => !avantObjets.includes(i.uid))?.trappingId).toBe('dague');
+  });
+
+  it('garde les deux paniers payés et les remet à un membre quand le destinataire a quitté la compagnie', () => {
+    const { banc } = aLEchoppe([], 'compagnie');
+    banc.setState((s) => ({ merchant: { ...s.merchant!, stock: [{ id: 'dague', qty: 2 }] } }));
+    const choisir = banc.getState().fenetreChoisir;
+    for (let panier = 0; panier < 2; panier++) {
+      choisir('marchand', 'ajouterAuPanier', 'dague');
+      choisir('marchand', 'payer', true);
+    }
+    const achats = banc.getState().merchant!.pendingDistribution!;
+    expect(achats).toHaveLength(2);
+    for (const achat of achats) choisir('marchand', 'repartition', achat.uid, 'r');
+    banc.getState().renvoyerLeHeros('r');
+    banc.getState().fenetreValider('marchand');
+    expect(banc.getState().merchant?.pendingDistribution).toBeNull();
+    const inventaire = banc.getState().party[0].items?.map((it) => it.uid);
+    expect(inventaire).toEqual(expect.arrayContaining(achats.map((a) => 'item' in a ? a.item.uid : a.uid)));
+  });
+
+  it('réserve les effets de compagnie aux opérations immédiates que le hameau peut jouer', () => {
+    const surLaReserve = { on: 'heros', heroId: 'r', portee: 'compagnie' } as const;
+    expect(messageOpHorsDeSaCible({ ...surLaReserve, ops: [{ op: 'heal', amount: 3 }] })).toBeUndefined();
+    expect(messageOpHorsDeSaCible({ ...surLaReserve, ops: [{ op: 'delayed', afterHours: 1, ops: [{ op: 'heal', amount: 3 }] }] }))
+      .toBe(t('eff.porteeCompagnieImmediate'));
+    expect(messageOpHorsDeSaCible({ ...surLaReserve, ops: [{ op: 'heal', amount: { dice: { n: 1, sides: 10 } } }] }))
+      .toBe(t('eff.porteeCompagnieImmediate'));
   });
 
   it('le payeur engagé mis en réserve reste payeur', () => {

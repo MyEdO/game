@@ -85,7 +85,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
           choices: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, flow: flowFromEffects([{ type: 'mealParty' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },

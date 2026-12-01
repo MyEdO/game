@@ -393,7 +393,7 @@
       "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/02 - Commentaires des invites.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 2,
+      "nombre": 1,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -813,24 +813,6 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/01 - Avant-propos.md",
-      "ref": "ancre(s) seule(s)",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/04 - Middenheim.md",
-      "ref": "ancre(s) seule(s)",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "ancre-seule",
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/08 - Les pouvoirs en place.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
@@ -844,15 +826,6 @@
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
       "nombre": 12,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/01 - La Couronne de l'Empire.md",
-      "ref": "ancre(s) seule(s)",
-      "occurrence": 1,
-      "nombre": 1,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -993,7 +966,7 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/11 - _3znysh7.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/11 - Sens de l'orientation.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
       "nombre": 1,
@@ -1002,7 +975,7 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - Critiques et Maladresses.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
       "nombre": 1,
@@ -1092,15 +1065,6 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/66 - Nourriture, boisson et hebergement.md",
-      "ref": "ancre(s) seule(s)",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "ancre-seule",
       "fichier": "Source/Warhammer v4 - Livre de base version corrigee/82 - Les morts sans repos.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
@@ -1113,7 +1077,7 @@
       "fichier": "Source/Warhammer v4 - Middenheim la cite du Loup Blanc/01 - MIDDENHEIM.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
-      "nombre": 2,
+      "nombre": 1,
       "lot": "#1739 H-0",
       "date": "2026-09-14"
     },
@@ -1146,7 +1110,7 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
       "nombre": 3,
@@ -1164,7 +1128,7 @@
     },
     {
       "famille": "ancre-seule",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md",
       "ref": "ancre(s) seule(s)",
       "occurrence": 1,
       "nombre": 1,
@@ -1416,24 +1380,6 @@
     },
     {
       "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/01 - La Couronne de l'Empire.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/05 - La rive sud.md",
-      "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "html-residuel",
       "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/07 - La Ville Nord.md",
       "ref": "<sup>",
       "occurrence": 1,
@@ -1461,7 +1407,7 @@
     },
     {
       "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - Tout est lie !.md",
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 8,
@@ -1596,7 +1542,7 @@
     },
     {
       "famille": "html-residuel",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - Critiques et Maladresses.md",
       "ref": "<sup>",
       "occurrence": 1,
       "nombre": 1,
@@ -1634,15 +1580,6 @@
       "famille": "html-residuel",
       "fichier": "Source/Warhammer v4 - Middenheim la cite du Loup Blanc/01 - MIDDENHEIM.md",
       "ref": "<sup>",
-      "occurrence": 1,
-      "nombre": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "index-mort",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/00 - Index.md",
-      "ref": "lien(s) mort(s)",
       "occurrence": 1,
       "nombre": 1,
       "lot": "#1739 H-0",
@@ -2010,7 +1947,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - Introduction.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2026,7 +1963,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - Pendant la ronde.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2042,7 +1979,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - Aventures a Ubersreik.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2082,7 +2019,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - La forteresse Harataken.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2090,7 +2027,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - Morgenseite.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2106,7 +2043,7 @@
     },
     {
       "famille": "ligne1-hors-format",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - Sombres cultes.md",
       "ref": "# Titre",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -2457,262 +2394,6 @@
       "date": "2026-09-14"
     },
     {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/04 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/09 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/05 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/07 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/17 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/21 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/26 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/01 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/03 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/04 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/05 - _gjdgxs.md",
-      "ref": "_gjdgxs",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/11 - _3znysh7.md",
-      "ref": "_3znysh7",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/53 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/58 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/81 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/84 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/04 - _Hlk18182212.md",
-      "ref": "_Hlk18182212",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/07 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/09 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/11 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/12 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "nom-de-signet",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - _GoBack.md",
-      "ref": "_GoBack",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
       "famille": "sans-decoupe",
       "fichier": "Source/Boite d'Initiation WFRP 4e Edition VF/01 - Coffre de Demarrage WFRP 4e Edition VF.md",
       "ref": "grain non déclaré",
@@ -3074,7 +2755,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - Introduction.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3090,7 +2771,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - Pendant la ronde.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3106,7 +2787,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - Aventures a Ubersreik.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3146,7 +2827,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - La forteresse Harataken.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3154,7 +2835,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - Morgenseite.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3170,7 +2851,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - Sombres cultes.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3210,7 +2891,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/04 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/04 - Noms.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3250,7 +2931,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/09 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - 1.0 L'ennemi dans l'Ombre Compagnon/09 - Rencontres.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3890,14 +3571,6 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/05 - _GoBack.md",
-      "ref": "grain non déclaré",
-      "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
-    },
-    {
-      "famille": "sans-decoupe",
       "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/06 - LES FOUS DE GOTHEIM.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
@@ -3906,7 +3579,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/07 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/07 - Klara Kellner, la serveuse.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3954,7 +3627,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - Tout est lie !.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -3986,7 +3659,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/17 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/17 - Tout est lie !.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4018,7 +3691,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/21 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/21 - Tout est lie !.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4058,7 +3731,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/26 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/26 - Tout est lie !.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4322,7 +3995,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/01 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/01 - Version originale.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4338,7 +4011,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/03 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/03 - Introduction.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4346,7 +4019,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/04 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/04 - Les pouvoirs en place.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4354,15 +4027,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/05 - _gjdgxs.md",
-      "ref": "grain non déclaré",
-      "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
-    },
-    {
-      "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/06 - Classes.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/05 - Humains (Reiklanders).md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4402,7 +4067,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/11 - _3znysh7.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/11 - Sens de l'orientation.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4426,7 +4091,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/14 - Critiques et Maladresses.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4666,19 +4331,19 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/44 - L'Aethyr.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/44 - Magie.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/45 - L'Aethyr.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
+      "lot": "#4397",
+      "date": "2026-11-30"
     },
     {
       "famille": "sans-decoupe",
@@ -4738,7 +4403,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/53 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/53 - Le canal Grunberg.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4778,7 +4443,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/58 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/58 - Guide de l'equipement.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4962,7 +4627,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/81 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/81 - Vouivre.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -4986,7 +4651,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/84 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Livre de base version corrigee/84 - Guerrier du Chaos.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5106,7 +4771,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/04 - _Hlk18182212.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/04 - Introduction pour les joueurs.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5114,7 +4779,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/05 - Evenements.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5130,7 +4795,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/07 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/07 - Les dignitaires du tribunal.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5146,7 +4811,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/09 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/09 - Le repurgateur.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5162,15 +4827,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/11 - _GoBack.md",
-      "ref": "grain non déclaré",
-      "occurrence": 1,
-      "lot": "#1739 S1",
-      "date": "2026-09-21"
-    },
-    {
-      "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/12 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/11 - Le joyau vole.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5194,7 +4851,7 @@
     },
     {
       "famille": "sans-decoupe",
-      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Nuits agitees & dures journees/15 - Le Peuple des Landes.md",
       "ref": "grain non déclaré",
       "occurrence": 1,
       "lot": "#1739 S1",
@@ -5226,7 +4883,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/01 - Introduction.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5242,7 +4899,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/03 - Pendant la ronde.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5258,7 +4915,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Aventure/05 - Aventures a Ubersreik.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5298,7 +4955,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/04 - La forteresse Harataken.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5306,7 +4963,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/05 - Morgenseite.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5322,7 +4979,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - _GoBack.md",
+      "fichier": "Source/WH4_FR_BI_Livre_Ubersreik/07 - Sombres cultes.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5370,14 +5027,6 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/05 - _GoBack.md",
-      "ref": "aucune ancre data-folio",
-      "occurrence": 1,
-      "lot": "#1739 H-0",
-      "date": "2026-09-14"
-    },
-    {
-      "famille": "sans-folio",
       "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/06 - LES FOUS DE GOTHEIM.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
@@ -5386,7 +5035,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/07 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/07 - Klara Kellner, la serveuse.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5434,7 +5083,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/13 - Tout est lie !.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5466,7 +5115,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/17 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/17 - Tout est lie !.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5498,7 +5147,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/21 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/21 - Tout est lie !.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",
@@ -5538,7 +5187,7 @@
     },
     {
       "famille": "sans-folio",
-      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/26 - _GoBack.md",
+      "fichier": "Source/Warhammer v4 - Aventures a Ubersreik/26 - Tout est lie !.md",
       "ref": "aucune ancre data-folio",
       "occurrence": 1,
       "lot": "#1739 H-0",

@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
 import { d100 } from '../engine/dice';
@@ -21,6 +21,8 @@ import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
 import { buildScene } from './mapSpec';
 import { fixtureText } from '../i18n/fixtureText';
+import { applyEffects } from './combatEffects';
+import { imposerLesD100 } from './battleRng.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
@@ -277,6 +279,19 @@ describe('Test combiné d\'Activité (l.75/102) — un jet vs deux compétences'
     resolveBattleTest({ roll: 10, success: true, sl: 3, success2: true, sl2: 2, combinedLevel: 'full' });
     expect(mbState().scouted).toBe(true);
     expect(mbState().planningBonus).toBe(10);
+  });
+
+  it('Avantage de Test : le dé du Test combiné est modulé pour ses DEUX Tests (CRB 024 l.46-50 ; LDB 12 l.206)', () => {
+    start();
+    prep('reperage');
+    const pa = pending()!;
+    applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: pa.heroId, label: 'Source', ops: [{ op: 'grantReverseToken', sens: 'avantage', entreDeuxAventures: true, illimite: true }] }]);
+    expect(Math.min(pa.target, pa.target2!), 'témoin : 17 réussit les deux Tests, 71 en rate un').toBeGreaterThanOrEqual(17);
+    expect(Math.min(pa.target, pa.target2!)).toBeLessThan(71);
+    imposerLesD100(71);
+    banc.getState().jetLancer('activite');
+    vi.restoreAllMocks();
+    expect(pending()).toMatchObject({ roll: 17, success: true, success2: true, combinedLevel: 'full' });
   });
 
   it('Infiltration combinée : partial (une seule) NE réussit PAS l\'Activité', () => {

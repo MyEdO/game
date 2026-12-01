@@ -113,7 +113,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   ouvrirLaCarte: 'monde', ouvrirLeLieu: 'monde', partirEnVoyage: 'monde', marchanderLeBillet: 'monde',
   reprendreLeVoyage: 'monde', fixerLaCadence: 'monde', fouillerLaPiece: 'monde', jouerAction: 'monde',
   tenterLeTest: 'monde', actionnerLaPorte: 'monde', avancerDUnPas: 'monde', pivoterLeGroupe: 'monde',
-  designerLeMeneur: 'monde',
+  designerLeMeneur: 'monde', fixerLaDestinee: 'monde',
   // L'entrée du groupe sur un site (Lustria 84 l.9-11).
   entrerAuSite: 'monde',
   // La création d'une compagnie (MyEdO/game#5251), le passage d'un héros d'une compagnie à une autre (#5303) et le lieu
@@ -135,7 +135,7 @@ export const CLASSE_DES_ACTIONS_DU_NOYAU = {
   // COMMIT, lui (`dissiperLeSort`), est exposé. Voyager le ferait naître chez l'HÔTE.
   designerLeSupport: 'local',
   // ── Sièges de la coop : l'attribution des héros, des emplacements et du rôle MJ (`noyau/sieges.ts`) ──────────
-  affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte',
+  affecterLeHerosAuSiege: 'hôte', affecterLEmplacementAuSiege: 'hôte', affecterLeSiegeMJ: 'hôte', affecterLeParticipantAuSiege: 'hôte',
   // L'état propre du projet, que la save de l'hôte garde (`noyau/contenuDuProjet.ts`).
   poserLeContenuDuProjet: 'hôte',
   // L'armement d'une intention, verbe de la barre : n'écrit que `localIntent`, l'état local de l'émetteur.

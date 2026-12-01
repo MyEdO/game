@@ -44,7 +44,10 @@ export const pieceOuVariante = (
 
 /** L'emplacement de la pièce d'accessoire `id` (ou de la pièce de la variante `id`), `undefined` pour toute autre pièce ou un
  *  id inconnu. */
-export const emplacementDePiece = (id: string, cat: Catalogue = catalogueDuProcessus()) => pieceRacine(id, cat)?.emplacement?.id;
+export function emplacementDePiece(id: string, cat: Catalogue = catalogueDuProcessus()): EmplacementId | undefined {
+  const piece = pieceRacine(id, cat);
+  return piece?.categorie === 'accessoire' ? piece.emplacement.id : undefined;
+}
 
 export type EmblemeResolu = Pick<LigneDeGardeRobe<'embleme'>, 'id'>;
 

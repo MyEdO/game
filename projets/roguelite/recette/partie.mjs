@@ -1,10 +1,24 @@
 // Une partie de bout en bout : bâtir, équiper, progresser, approvisionner, loger et renvoyer au relais, partir,
 // franchir les salles en utilisant les sacs, rentrer. Chaque geste doit être visible, cliquable, et son effet constaté.
 // Usage : node projets/roguelite/recette/partie.mjs <dossier-des-captures> <partie-fixe.json>
-import { CAPTURES, enSous, erreurs, geste, lancer, page, poserLaBourse, recharger, sauvegarde, surLaPartieFixe } from './commun.mjs';
+import {
+  CAPTURES,
+  enSous,
+  erreurs,
+  geste,
+  lancer,
+  page,
+  poserLaBourse,
+  recharger,
+  sauvegarde,
+  surLaPartieFixe,
+  contenu,
+  membres,
+  poserLesTrophees,
+} from './commun.mjs';
 
 /** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
-const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batiments[k] = 0; };
+const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)) contenu(e).batiments[k] = 0; };
 
 (async () => {
   const b = await lancer();
@@ -26,10 +40,10 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   await q.context().close();
   let p = await page(b, [1366, 768], surLaPartieFixe((e) => {
     SANS_BATIMENT(e);
-    e.trophees = 4;
+    poserLesTrophees(e, 4);
     // Le pas, puis le plan suivi en partie, laissent au héros servi de quoi prendre une Compétence à la fiche.
-    for (const h of e.roster) h.c.xp = 630;
-    e.roster[3].c.wounds.current = 2;
+    for (const h of membres(e)) h.xp = 630;
+    membres(e)[3].wounds.current = 2;
   }));
   const or = async () => enSous(await p.textContent('.ressources .etiquette'));
   // Au socle qui demande qui tente : chaque carte ouverte dit sa Compétence, sa cible et ses chances, une seule marque au moins les meilleures.
@@ -42,15 +56,15 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   // L'hospice au palier 1, un héros aux plaies à panser : le refus se dit avant le clic ; au clic, le refus comme le soin
   // joué se lisent en toast par-dessus le panneau.
   const plaies = (e, or) => {
-    poserLaBourse(e, or); e.batiments.temple = 1;
-    e.roster[0].c.traumas = [
+    poserLaBourse(e, or); contenu(e).batiments.temple = 1;
+    membres(e)[0].traumas = [
       { uid: 't1', label: 'Déchirure musculaire (Mineure)', location: 'brasG', kind: 'dechirure', severity: 'mineur', recoveryDays: 23, recoveryTotal: 25 },
       { uid: 't2', label: 'Fracture (Mineure)', location: 'jambeD', kind: 'fracture', severity: 'mineur', recoveryDays: 37, recoveryTotal: 40 },
     ];
   };
   for (const bourse of [6, 20]) {
     const h = await page(b, [1829, 1029], surLaPartieFixe((e) => plaies(e, bourse)));
-    await geste(h, 'batiment', 'temple'); await geste(h, 'client', (await sauvegarde(h)).roster[0].c.id);
+    await geste(h, 'batiment', 'temple'); await geste(h, 'client', membres(await sauvegarde(h))[0].id);
     const panser = '[data-a="hospice"][data-k="panser"]';
     if (bourse === 6) {
       const ferme = await h.$eval(panser, (x) => [x.disabled, x.dataset.bulle, x.textContent.trim()]);
@@ -64,7 +78,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
       const dessus = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
       return !t.hidden && !!dessus && t.contains(dessus) && !!document.querySelector('.page-service') ? t.textContent : null;
     });
-    const attendu = bourse === 6 ? 'Il faut 20 CO.' : (await sauvegarde(h)).journal[0];
+    const attendu = bourse === 6 ? 'Il faut 20 CO.' : contenu(await sauvegarde(h)).journal[0];
     constater(dit === attendu, `${bourse === 6 ? 'le refus' : 'le soin joué'} se lit en toast par-dessus le panneau (${dit})`);
     await h.context().close();
   }
@@ -100,12 +114,13 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   constater((await pxDe()) < pxAvantPlan && (await cases()) > casesAvantPlan, `« Suivre le plan » dépense des PX et coche des cases de carrière (${await p.textContent('#toast')})`);
   await geste(p, 'fermer-panneau');
 
-  const blesse = (await sauvegarde(p)).roster[3].c.id;
+  const blesse = membres(await sauvegarde(p))[3].id;
+  const orAvantRelais = await or();
   await geste(p, 'batiment', 'relais'); await geste(p, 'client', blesse);
-  const orAvantChambre = await or();
-  await p.click('[data-a="chambre"]');
-  const carteAuRelais = `.socle-compagnie .carte-heros.retrait[data-id="${blesse}"]`;
-  constater((await or()) < orAvantChambre && (await p.textContent(`${carteAuRelais} .sejour-hospice`)).includes('Auberge'), 'le relais loue une chambre au blessé : sa carte porte l’auberge et ses jours restants');
+  const chambre = await p.textContent('.page-service .carte-service.soin');
+  constater((await or()) === orAvantRelais && chambre.includes('Chambre piètre')
+    && chambre.includes('Les personnes restées au hameau sont nourries et logées gratuitement.')
+    && !(await p.$('[data-a="chambre"]')), 'le relais nourrit et loge automatiquement, sans débiter la bourse');
   const orAvantRenvoi = await or();
   await p.click(`[data-a="congedier"][data-id="${blesse}"]`); await p.click(`[data-a="congedier-ok"][data-id="${blesse}"]`);
   constater((await or()) === orAvantRenvoi && !(await p.$(`.socle-compagnie [data-id="${blesse}"]`)), 'le relais renvoie le héros, confirmé, sans rien rapporter');
@@ -134,8 +149,8 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   const place = await p.$eval('.emporte [data-a="rang"][data-k="derriere"]:not(.armee)', (x) => x.dataset.id);
   await p.click(`[data-a="rang"][data-id="${place}"][data-k="derriere"]`);
   await p.click(`[data-a="consigne"][data-id="${place}"][data-k="soldats"]`);
-  const lu = (await sauvegarde(p)).roster.find((h) => h.c.id === place);
-  constater(lu.rang === 'derriere' && lu.c.aiDoctrine === 'soldats' && await p.$(`[data-a="consigne"][data-id="${place}"][data-k="soldats"].armee`),
+  const lu = membres(await sauvegarde(p)).find((h) => h.id === place);
+  constater(contenu(await sauvegarde(p)).heros[place].rang === 'derriere' && lu.aiDoctrine === 'soldats' && await p.$(`[data-a="consigne"][data-id="${place}"][data-k="soldats"].armee`),
     'le départ place un héros derrière et lui donne « Tenir la ligne » : la plaque s’arme, la sauvegarde garde son rang et sa doctrine');
   const partirVisible = await p.$eval('[data-a="partir"]', (el) => { const r = el.getBoundingClientRect(); const f = el.closest('.fond').getBoundingClientRect(); return r.bottom <= f.bottom && r.top >= f.top; });
   constater(partirVisible, '« Partir » est visible au pied de son cadre');
@@ -143,9 +158,9 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
   constater(await p.isVisible('[data-a="avancer"]'), 'l’expédition commence');
   // Un camp, une rencontre et un autel profané après la première salle, et un blessé à soigner après le premier combat.
   p = await recharger(p, (e) => {
-    e.expedition.salles.splice(1, 0, { type: 'camp', ennemis: [], faite: false }, { type: 'rencontre', ennemis: [], faite: false }, { type: 'autel', ennemis: [], faite: false });
-    const blesse = e.roster.find((h) => h.carriere === 'soldat');
-    blesse.c.wounds.current = 2;
+    contenu(e).expedition.salles.splice(1, 0, { type: 'camp', ennemis: [], faite: false }, { type: 'rencontre', ennemis: [], faite: false }, { type: 'autel', ennemis: [], faite: false });
+    const blesse = membres(e).find((h) => h.career === 'soldat');
+    blesse.wounds.current = 2;
   }, '[data-a="avancer"]');
 
   let salles = 0;
@@ -198,7 +213,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(e.batiments)) e.batim
           await p.click('.carton [data-a="action"][data-k="intimider"]');
           await p.click('.socle-compagnie .carte-heros:not([disabled])');
           if (await p.$('.carton [data-a="avancer"]')) break;
-          p = await recharger(p, () => ({ ...avantLeTest, graine: avantLeTest.graine + essai }), '.carton [data-a="action"][data-k="intimider"]');
+          p = await recharger(p, () => ({ ...avantLeTest, tirage: (avantLeTest.tirage + essai) >>> 0 }), '.carton [data-a="action"][data-k="intimider"]');
         }
         constater(!(await p.isVisible('#combat')) && (await p.textContent('.carton .issue')).includes('Raté') && !(await p.$('.carton [data-a="fermer"]')),
           'l’intimidation ratée se raconte d’abord, sans combat ni « Continuer » : le carton n’offre que « Combattre »');

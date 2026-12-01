@@ -33,11 +33,11 @@
 //    `line`, à chaque section celui qui court au bout de la ligne de son titre (`folio`), en plus des marqueurs
 //    INTERNES au bloc (`folios`). Une ancre VIDE (`ancreVide`) n'entre ni dans l'un ni dans l'autre.
 //  - RECOLLAGE DE FOLIO : un saut de folio coupe des paragraphes en plein milieu
-//    (`21 - Psychologie.md:45-48`, `05 - _gjdgxs.md:44`). Deux blocs séparés par une coupure PORTEUSE
+//    (`21 - Psychologie.md:45-48`, `05 - Humains (Reiklanders).md:44`). Deux blocs séparés par une coupure PORTEUSE
 //    DE FOLIO (bloc vide réduit à son marqueur, ou bloc suivant ouvert par un marqueur) sont recollés
 //    par une espace quand le bloc précédent ne finit pas par une ponctuation finale (`.!?»”:;`) —
 //    testée SOUS l'habillage markdown, un `…une autre.*` fermant une emphase étant bel et bien
-//    terminé (`05 - _gjdgxs.md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
+//    terminé (`05 - Humains (Reiklanders).md:438`) — et que le bloc suivant n'ouvre pas un paragraphe logique
 //    (emphase `*`/`**`, puce, table).
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
@@ -197,8 +197,8 @@ export const estGraphieDeChapitre = (s: string): boolean =>
 
 /* ─── Ligne 1 d'un fichier d'extraction : `*Pages PDF X*` / `*Pages PDF X-Y*` ─────────────────── */
 
-/** Motif de la LIGNE 1. La borne haute est OPTIONNELLE — un fichier d'UNE page rend `*Pages PDF 48*`
- *  (LDB `06 - Classes.md` l.1). Ancré des DEUX côtés : rien ne suit la plage sur cette ligne. */
+/** Motif de la LIGNE 1. La borne haute est OPTIONNELLE — un fichier d'UNE page rend `*Pages PDF 304*`
+ *  (LDB `66 - Nourriture, boisson et hebergement.md` l.1). Ancré des DEUX côtés : rien ne suit la plage sur cette ligne. */
 export const LIGNE1_PAGES = /^\*Pages PDF (\d+)(?:-(\d+))?\*$/;
 
 /** PLAGE portée par la ligne 1 d'un fichier d'extraction, ou `null` si ce n'en est pas une. SEULE
@@ -939,6 +939,17 @@ function blocsBruts(chapitre: ChapitreParse, frag: FragmentBlocs): UnitesResolue
   return { unites, folios: [...new Set(folios.filter((f): f is number => f != null))] };
 }
 
+/** Les colonnes homonymes de panneaux imprimés se résolvent par l'occurrence de l'en-tête de la clé de ligne. */
+function colonneDeCellule(hit: LigneTrouvee, col: string): number {
+  const nom = normText(col);
+  const colonnes = hit.headers.flatMap((entete, i) => caseVautCle(entete, nom) ? [i] : []);
+  if (colonnes.length <= 1 || hit.cols.length !== 1) return colonnes[0] ?? -1;
+  const cleDeLigne = hit.cols[0];
+  const enteteDeLaCle = normText(hit.headers[cleDeLigne] ?? '');
+  const cles = hit.headers.flatMap((entete, i) => caseVautCle(entete, enteteDeLaCle) ? [i] : []);
+  return cles.length === colonnes.length ? colonnes[cles.indexOf(cleDeLigne)] : colonnes[0];
+}
+
 /**
  * Unité d'un fragment de CELLULE (empreinte NON vérifiée) : la case de la ligne dont une cellule vaut
  * `row` (recherche dans TOUTES les colonnes de la section), croisée avec l'en-tête `col`.
@@ -952,8 +963,7 @@ function celluleBrute(chapitre: ChapitreParse, frag: FragmentCellule): UnitesRes
   if (hits.length > 1) return { error: 'ligne-ambigue', detail: `${ou} : ${hits.length} lignes` };
   const hit = hits[0];
   if (!hit.headers.some((h) => normText(h))) return { error: 'table-sans-en-tetes', detail: ou };
-  const col = normText(String(frag.col ?? ''));
-  const c = hit.headers.findIndex((h) => caseVautCle(h, col));
+  const c = colonneDeCellule(hit, String(frag.col ?? ''));
   if (c < 0) return { error: 'colonne-inconnue', detail: `${ou} : en-têtes = ${hit.headers.join(' / ')}` };
   // Le `<br>` de la cellule REDEVIENT le saut de ligne qu'il imprime (`brEnSaut`) : la chaîne
   // rendue garde la coupure du livre sans porter de HTML (règle 5).
@@ -1191,8 +1201,7 @@ export function couvertureDe(chapitre: ChapitreParse, frag: Fragment): Couvertur
   const hits = rowsMatching(section, normText(String(frag.row ?? '')), frag.table);
   if (hits.length !== 1) return AUCUNE_COUVERTURE;
   const [hit] = hits;
-  const col = normText(String(frag.col ?? ''));
-  const colonne = hit.headers.findIndex((h) => caseVautCle(h, col));
+  const colonne = colonneDeCellule(hit, String(frag.col ?? ''));
   const p = positionDuBloc(chapitre, { sec: section.slug, secOcc: section.occ, idx: section.blocks.indexOf(hit.block) });
   if (p == null || colonne < 0) return AUCUNE_COUVERTURE;
   return { blocs: new Set([p]), case: { rangee: hit.rangee, colonne } };

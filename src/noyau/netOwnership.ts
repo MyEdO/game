@@ -232,7 +232,7 @@ export function defenseSurfaced(s: Jeu, defender: Combatant): boolean {
  * (qui a la main ICI) ; le SURFAÇAGE d'une défense, lui, passe par `defenseSurfaced` ci-dessus.
  */
 export function pilotedByHuman(s: Jeu, c: Combatant): boolean {
-  if (c.kind === 'heros') return !c.aiControlled && ownsLocal(s, c.id);
+  if (c.kind === 'heros') return jetSurfaced(s, c) && ownsLocal(s, c.id);
   if (c.kind === 'ennemi') return s.net.gmSeat != null; // conduit par le MJ (bac-à-sable) sinon IA
   return false;
 }
@@ -373,7 +373,7 @@ export function seatInfluences(s: Jeu, seat: number, ownerId: string | undefined
   const c = porteurParId(s, ownerId);
   if (!c) return false;
   const solo = s.net.mode === 'local';
-  if (c.kind === 'heros') return !c.aiControlled && (solo || seatOwns(s, seat, c.id));
+  if (c.kind === 'heros') return jetSurfaced(s, c) && (solo || seatOwns(s, seat, c.id));
   if (c.kind === 'ennemi') return s.net.gmSeat != null && (solo || s.net.gmSeat === seat);
   return false;
 }

@@ -1,15 +1,26 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { contractDisease } from '../../../../src/engine/disease';
-import { maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
-import { jouerLEpreuve, makeRNG, maladies, souillure, type Combatant, type Epreuve, poserLesReglesDuRoguelite } from '../noyau';
+import { HEAL_SKILL, maladieDeclaree, MINUTES_PER_DAY } from '../../../../src/noyau';
+import { aubeApresNuits, dayIndex, makeRNG, maladies, souillure, type Combatant, type Epreuve, poserLesReglesDuRoguelite } from '../noyau';
+import { jouerLEpreuve } from '../../recette/noyau.testkit';
 import { ecranDuHeros } from '../ui/fiche';
-import { attendreUneSemaine, compagnieEpuisee, confierALHospice, EPREUVES, nouvellePartie, SEMAINE_DE_REPOS, type Etat, type Heros } from './index';
+import {
+  attendreUneSemaine,
+  compagnieEpuisee,
+  confierALHospice,
+  EPREUVES,
+  nouvellePartie,
+  SEMAINE_DE_REPOS,
+  type PartieDuRoguelite,
+  type Heros,
+} from './index';
 import { poserLaBourse } from './bourse.testkit';
+import { relireLaPartie } from './partie.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** La compagnie épuisée : chacun sous la moitié de ses Blessures, la semaine d'attente s'ouvre. */
-function epuisee(e: Etat): void {
+function epuisee(e: PartieDuRoguelite): void {
   for (const h of e.roster) h.c.wounds.current = 1;
   expect(compagnieEpuisee(e)).toBe(true);
 }
@@ -20,41 +31,47 @@ const joursRestants = (h: Heros) => h.c.diseases![0].minutesLeft / MINUTES_PER_D
 describe('l’horloge des maladies entre les expéditions', () => {
   it('la Fièvre du rongeur en incubation se déclare au hameau une fois ses jours passés, et la chronique le dit', () => {
     const e = nouvellePartie(5);
-    const h = e.roster[0];
-    contracter(h.c, 'fievre-du-rongeur', 5, 20);
+    const id = e.roster[0].c.id;
+    contracter(e.heros(id)!.c, 'fievre-du-rongeur', 5, 20);
     epuisee(e);
     expect(attendreUneSemaine(e)).toBeNull();
-    expect(maladieDeclaree(h.c.diseases![0])).toBe(true);
+    expect(maladieDeclaree(e.heros(id)!.c.diseases![0])).toBe(true);
     expect(e.journal.join(' ')).toMatch(/Fièvre du Rongeur/);
   });
 
   it('une maladie au bout de sa Durée se résout dans la semaine : aucun Test de fin laissé en attente', () => {
     const e = nouvellePartie(9);
-    const h = e.roster[0];
-    contracter(h.c, 'fievre-du-rongeur', 0, 2);
+    const id = e.roster[0].c.id;
+    contracter(e.heros(id)!.c, 'fievre-du-rongeur', 0, 2);
     epuisee(e);
     expect(attendreUneSemaine(e)).toBeNull();
-    expect((h.c.diseases ?? []).filter((d) => d.endTestPending)).toEqual([]);
+    expect((e.heros(id)!.c.diseases ?? []).filter((d) => d.endTestPending)).toEqual([]);
     expect(e.journal.join(' ')).toMatch(/Fièvre du Rongeur/);
   });
 
-  it('une semaine à l’hospice : la maladie veillée par les sœurs perd deux jours par jour (LDB 09 l.265), les Blessures se récupèrent chaque nuit (LDB 18 l.296), nourri', () => {
+  it('à l’hospice, la maladie perd un jour de plus par journée complète veillée (LDB 09 l.265), le malade se repose et mange', () => {
     const base = nouvellePartie(6);
-    contracter(base.roster[0].c, 'fievre-du-rongeur', 0, 20);
+    const id = base.roster[0].c.id;
+    contracter(base.heros(id)!.c, 'fievre-du-rongeur', 0, 20);
+    for (const h of base.roster) h.c.skills = h.c.skills.filter((s) => s.id !== HEAL_SKILL);
     base.batiments.temple = 2;
     poserLaBourse(base, 1000);
     epuisee(base);
-    const temoin = structuredClone(base);
-    const soigne = base.roster[0];
-    soigne.c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
-    expect(confierALHospice(base, soigne.c.id, 'operer')).toBeNull();
-    expect(soigne.sejour?.ou).toBe('temple');
+    const temoin = relireLaPartie(base);
+    const soigne = () => base.heros(id)!;
+    const sansSoins = () => temoin.heros(id)!;
+    soigne().c.traumas = [{ id: 'plaie', label: 'Plaie', needsSurgery: true } as never];
+    expect(confierALHospice(base, id, 'operer')).toBeNull();
+    expect(soigne().sejour?.ou).toBe('temple');
+    const arrivee = base.etat.gameTime;
+    const sortie = aubeApresNuits(arrivee, SEMAINE_DE_REPOS);
+    const joursComplets = dayIndex(sortie) - Math.ceil(arrivee / MINUTES_PER_DAY);
     expect(attendreUneSemaine(base)).toBeNull();
     expect(attendreUneSemaine(temoin)).toBeNull();
-    expect(joursRestants(temoin.roster[0]), 'au village, sans veilleur').toBe(20 - SEMAINE_DE_REPOS);
-    expect(joursRestants(soigne), 'à l’hospice, veillé par les sœurs').toBe(20 - 2 * SEMAINE_DE_REPOS);
-    expect(soigne.c.wounds.current, 'les nuits de l’hospice récupèrent des Blessures').toBeGreaterThan(temoin.roster[0].c.wounds.current);
-    expect(soigne.c.hunger?.days ?? 0, 'les sœurs nourrissent leurs patients').toBe(0);
+    expect(joursRestants(sansSoins()), 'à l’auberge, sans veilleur').toBe(20 - SEMAINE_DE_REPOS);
+    expect(joursRestants(soigne()), 'à l’hospice, veillé par les sœurs').toBe(20 - SEMAINE_DE_REPOS - joursComplets);
+    expect(soigne().c.wounds.current, 'les nuits de l’hospice récupèrent des Blessures').toBeGreaterThan(1);
+    expect(soigne().c.hunger?.days ?? 0, 'les sœurs nourrissent leurs patients').toBe(0);
   });
 });
 

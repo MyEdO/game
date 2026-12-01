@@ -20,9 +20,7 @@ Shallya is the goddess of healing, mercy, and compassion. She is the daughter of
 
 #### **Worshippers**
 
-Most Old Worlders think of Shallya's cult as composed of healers and physicians, but her worshippers also include many
-
-who work to help alleviate suffering of other kinds: charitable souls who help the poor; workers in orphanages, asylums, and refuges; and even brave folk who go in search of lost and missing people on behalf of their loved ones. The cult is ruled by the far-reaching Order of the Bleeding Heart, which maintains all the temples, hospices, mercyhouses, and other holy sites. The significantly smaller Order of the Chalice tasks its mendicants to cleanse the Fly Lord's influence, tackling the worst diseases and plagues wherever they may fester. Shallya's cultists wear white robes, often hooded, with a bleeding heart symbol embroidered on the left breast.
+Most Old Worlders think of Shallya's cult as composed of healers and physicians, but her worshippers also include many who work to help alleviate suffering of other kinds: charitable souls who help the poor; workers in orphanages, asylums, and refuges; and even brave folk who go in search of lost and missing people on behalf of their loved ones. The cult is ruled by the far-reaching Order of the Bleeding Heart, which maintains all the temples, hospices, mercyhouses, and other holy sites. The significantly smaller Order of the Chalice tasks its mendicants to cleanse the Fly Lord's influence, tackling the worst diseases and plagues wherever they may fester. Shallya's cultists wear white robes, often hooded, with a bleeding heart symbol embroidered on the left breast.
 
 #### **Holy Sites**
 

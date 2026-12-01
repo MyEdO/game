@@ -63,6 +63,9 @@ const TYPES = {
   'weaponGroups.json': 'weaponGroups',
 };
 
+const cibles = Object.entries(TYPES).filter(([fichier]) =>
+  fichier !== 'interludeEvents.json' || fs.existsSync(path.join(ROOT, 'src/data', fichier)),
+);
 const echecs = [];
 const rapport = [];
 
@@ -71,7 +74,7 @@ const rapport = [];
 // forme SOURCE (aucun `type`), soit la forme CIBLE (le `type` que le def déclare).
 {
   const ecarts = [];
-  for (const [fichier, type] of Object.entries(TYPES)) {
+  for (const [fichier, type] of cibles) {
     const brut = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data', fichier), 'utf8'));
     // Document mono-table (`lib/monoTable.mjs`) : ses rangées ne portent pas `type`, ce geste n'y a plus d'objet.
     if (estMonoTable(brut)) continue;
@@ -104,7 +107,7 @@ const rapport = [];
   }
 }
 
-for (const [fichier, type] of Object.entries(TYPES)) {
+for (const [fichier, type] of cibles) {
   const cible = path.join(ROOT, 'src/data', fichier);
   const brut = fs.readFileSync(cible, 'utf8');
   const avant = JSON.parse(brut);

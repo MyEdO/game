@@ -19,9 +19,11 @@
 // MODULES GÉNÉRÉS : sous les cibles de l'image, chaque module généré que le détecteur importe (`MODULES_GENERES_LUS`)
 // à un chemin que l'image ne déclare pas et ne porte pas y est un RENVOI vers le module au chemin que déclare l'image
 // (`CIBLES_DECLAREES` de son commit, `poserLesRenvois`) ; un module déplacé dans la plage se lit aux deux bornes (#5083).
-// DÉPLACEMENTS : une image mesurée sous le détecteur de l'AUTRE borne porte, à chaque chemin que la plage renomme
-// (`ceQuiChange(…).renommages`) et qu'elle n'a pas, un LIEN vers son fichier (`poserLesLiens`), retiré après la mesure :
-// le détecteur lit et génère aux chemins de son commit (#5069). Un fichier déplacé et réécrit au-delà de la similarité
+// DÉPLACEMENTS (#5069, #5386) : une mesure ne voit que les fichiers de son image. Le détecteur de l'AUTRE borne importe
+// les modules de `src/` aux chemins de son commit : à chaque module que la plage renomme (`ceQuiChange(…).renommages`)
+// et que l'image n'a pas, un RENVOI vers son fichier (`poserUnRenvoi`), retiré après la mesure. Un chemin que la mesure
+// ÉNUMÈRE (un chapitre de `Source/`) ne reçoit rien : la clé d'un site de la base se traduit vers la tête sur son champ
+// `fichier`, en une passe, avant la comparaison (`versLaTete`). Un fichier déplacé et réécrit au-delà de la similarité
 // de `-M` n'est pas un renommage.
 // ANGLES MORTS : une forme générée que `src/` ET le détecteur lisent, changée des deux côtés de la plage, peut empêcher
 // une mesure. Au MÊME site, une hausse compensée par une baisse ne change pas le compte (#1711). Une
@@ -43,7 +45,7 @@
 // sortir un nœud G1 sous les deux détecteurs ; c’est une forme partagée réelle, pas un re-classement (#3012).
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -307,43 +309,42 @@ function poserLesRenvois(dossier: string, configuration: string): void {
   for (const [nom, chemin] of duDetecteur) {
     const vise = viseParNom.get(nom);
     if (vise === undefined || chemin === vise || !/\.m?ts$/.test(chemin)) continue;
-    const cible = join(dossier, chemin);
-    const renvoi = `export * from './${posix.relative(posix.dirname(chemin), vise)}';\n`;
-    if (!existsSync(cible)) {
-      mkdirSync(dirname(cible), { recursive: true });
-      writeFileSync(cible, renvoi);
-    } else if (sortiesDeLImage.has(chemin)) appendFileSync(cible, renvoi);
+    if (!poserUnRenvoi(dossier, chemin, vise) && sortiesDeLImage.has(chemin)) appendFileSync(join(dossier, chemin), renvoiVers(chemin, vise));
   }
 }
 
-/** Les liens d'une mesure : chemin attendu par le détecteur et absent de l'image ↦ chemin du fichier dans l'image. */
-type Liens = readonly (readonly [string, string])[];
+/** Le texte du module RENVOI qui, posé à `chemin`, réexporte le module de `vise`. */
+const renvoiVers = (chemin: string, vise: string): string => `export * from './${posix.relative(posix.dirname(chemin), vise)}';\n`;
 
-/** Sous `dossier`, à chaque chemin absent des `liens`, un lien vers le fichier de l'image, ajouté à `poses` ; un
- *  système qui refuse le lien (`EPERM` : Windows sans privilège de lien) rend la mesure impossible. */
-function poserLesLiens(dossier: string, liens: Liens, configuration: string, poses: string[]): void {
-  for (const [absent, present] of liens) {
-    const cible = join(dossier, absent);
-    if (existsSync(cible) || !existsSync(join(dossier, present))) continue;
-    mkdirSync(dirname(cible), { recursive: true });
-    try {
-      symlinkSync(posix.relative(posix.dirname(absent), present), cible);
-    } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'EPERM') throw e;
-      throw new MesureImpossible(`${configuration} : lien vers un chemin renommé refusé (EPERM) — ${absent}`);
-    }
-    poses.push(cible);
-  }
+/** Sous `dossier`, à `chemin` absent, le RENVOI vers `vise` (`renvoiVers`) ; rend s'il l'a posé. */
+function poserUnRenvoi(dossier: string, chemin: string, vise: string): boolean {
+  const cible = join(dossier, chemin);
+  if (existsSync(cible)) return false;
+  mkdirSync(dirname(cible), { recursive: true });
+  writeFileSync(cible, renvoiVers(chemin, vise));
+  return true;
 }
+
+/** Les DÉPLACEMENTS d'une mesure : chemin d'un module de `src/` attendu par le détecteur ↦ son chemin dans l'image. */
+type Deplacements = readonly (readonly [string, string])[];
+
+/** Un module de `src/` que le détecteur peut importer par son chemin. */
+const estModuleDeSrc = (chemin: string): boolean => chemin.startsWith('src/') && EXTENSIONS_DE_SCRIPT.some((ext) => chemin.endsWith(ext));
+
+/** Sous `dossier`, à chaque chemin des `deplacements` que l'image n'a pas, un RENVOI vers son module (`poserUnRenvoi`) :
+ *  les chemins posés, à retirer après la mesure. */
+const poserLesDeplacements = (dossier: string, deplacements: Deplacements): string[] =>
+  deplacements.flatMap(([attendu, present]) =>
+    existsSync(join(dossier, present)) && poserUnRenvoi(dossier, attendu, present) ? [join(dossier, attendu)] : []);
 
 /** Les comptes de `sha` sous les cibles de SON image (`imageGeneree`), le code du `detecteur` posé à la place du sien,
  *  sur le classement de l'image qu'une pose précédente a pu recouvrir ; ses modules générés aux chemins que déclare
  *  l'image (`CIBLES_DECLAREES`). */
-function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Detecteur, liens: Liens): Comptes {
+function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
   const configuration = `${sha.slice(0, 9)} sous les cibles de l’image`;
   const image = imageGeneree(depot, sha, configuration);
-  const empreinte = `${detecteur.empreinte()}\u0000${JSON.stringify(liens)}`;
-  // Seule la dernière pose réussie est réutilisable, sous ses liens : une pose intermédiaire peut laisser d’autres fichiers dans l’image.
+  const empreinte = `${detecteur.empreinte()}\u0000${JSON.stringify(deplacements)}`;
+  // Seule la dernière pose réussie est réutilisable, sous ses déplacements : une pose intermédiaire peut laisser d’autres fichiers dans l’image.
   if (image.derniereMesure?.empreinte === empreinte) return image.derniereMesure.comptes;
   delete image.derniereMesure;
   const { dossier } = image;
@@ -353,26 +354,25 @@ function mesurerSousLesCiblesDeLImage(depot: Depot, sha: string, detecteur: Dete
   poserLesDeclarations(depot, sha, dossier);
   ecrireDeLImage(depot, sha, join(dossier, COPIE_DES_CIBLES), [CIBLES_DECLAREES]);
   poserLesRenvois(dossier, configuration);
-  const poses: string[] = [];
+  const poses = poserLesDeplacements(dossier, deplacements);
   try {
-    poserLesLiens(dossier, liens, configuration, poses);
     const comptes = mesurerImage(dossier, configuration);
     image.derniereMesure = { empreinte, comptes };
     return comptes;
   } finally {
-    for (const lien of poses) rmSync(lien, { force: true });
+    for (const pose of poses) rmSync(pose, { force: true });
   }
 }
 
 /** Les comptes de `sha` sous les cibles des générateurs du `detecteur` : `DE_L_IMAGE` de `sha`, le code du `detecteur`. */
-function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: Detecteur, liens: Liens): Comptes {
+function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
   const configuration = `${sha.slice(0, 9)} sous les cibles du détecteur`;
   const dossier = dossierDImage();
   try {
     ecrireDeLImage(depot, sha, dossier, DE_L_IMAGE);
     detecteur.poser(dossier);
     poserLesDeclarations(depot, sha, dossier);
-    poserLesLiens(dossier, liens, configuration, []);
+    poserLesDeplacements(dossier, deplacements);
     genererLesCibles(dossier, configuration);
     return mesurerImage(dossier, configuration);
   } finally {
@@ -383,17 +383,17 @@ function mesurerSousLesCiblesDuDetecteur(depot: Depot, sha: string, detecteur: D
 /** Les comptes du commit `sha` sous `detecteur`, une fois par processus : sous les cibles de l'image, sinon sous celles
  *  du détecteur ; les deux impossibles, les deux raisons. */
 const COMPTES_PAR_MESURE = new Map<string, Comptes>();
-function comptesDuCommit(depot: Depot, sha: string, detecteur: Detecteur, liens: Liens): Comptes {
+function comptesDuCommit(depot: Depot, sha: string, detecteur: Detecteur, deplacements: Deplacements): Comptes {
   const cle = `${detecteur.cle}\u0000${sha}`;
   const connus = COMPTES_PAR_MESURE.get(cle);
   if (connus) return connus;
   let comptes: Comptes;
   try {
-    comptes = mesurerSousLesCiblesDeLImage(depot, sha, detecteur, liens);
+    comptes = mesurerSousLesCiblesDeLImage(depot, sha, detecteur, deplacements);
   } catch (e) {
     if (!(e instanceof MesureImpossible)) throw e;
     try {
-      comptes = mesurerSousLesCiblesDuDetecteur(depot, sha, detecteur, liens);
+      comptes = mesurerSousLesCiblesDuDetecteur(depot, sha, detecteur, deplacements);
     } catch (repli) {
       if (!(repli instanceof MesureImpossible)) throw repli;
       throw new MesureImpossible(`${e.message} ; ${repli.message}`);
@@ -409,13 +409,23 @@ type MesureDUnDetecteur = { readonly detecteur: string } & (
   | { readonly sautee: string }
 );
 
+/** Les comptes `comptes` de la base aux chemins de la tête : le champ `fichier` de chaque entrée que la plage renomme
+ *  (`renommages`, chemin de la base ↦ chemin de la tête), en UNE passe — un échange ou une chaîne ne se recompose pas. PURE. */
+const versLaTete = (comptes: Comptes, renommages: ReadonlyMap<string, string>): Comptes =>
+  new Map([...comptes].map(([nom, entrees]) => [nom, entrees.map((e) => {
+    const vers = typeof e.fichier === 'string' ? renommages.get(e.fichier) : undefined;
+    return vers === undefined ? e : { ...e, fichier: vers };
+  })]));
+
 /** La paire base/tête mesurée par `detecteur`, ou sautée quand elle ne se lie pas ; `renommages` : chemin de la base ↦
- *  chemin de la tête. Une borne se mesure sous le détecteur de l'autre avec les liens vers ses chemins. */
+ *  chemin de la tête. Une borne se mesure sous le détecteur de l'autre avec un renvoi à chaque module déplacé
+ *  (`poserLesDeplacements`) ; les comptes de la base se lisent aux chemins de la tête (`versLaTete`). */
 function mesurerLaPaire(depot: Depot, shaBase: string, shaTete: string, detecteur: Detecteur, renommages: ReadonlyMap<string, string>): MesureDUnDetecteur {
-  const versLaTete = [...renommages];
-  const liensDe = (sha: string): Liens => detecteur.cle === sha ? [] : sha === shaBase ? versLaTete.map(([b, t]) => [t, b]) : versLaTete;
+  const modules = [...renommages].filter(([b, t]) => estModuleDeSrc(b) && estModuleDeSrc(t));
+  const deplacementsDe = (sha: string): Deplacements => detecteur.cle === sha ? [] : sha === shaBase ? modules.map(([b, t]) => [t, b]) : modules;
   try {
-    return { detecteur: detecteur.nom, base: comptesDuCommit(depot, shaBase, detecteur, liensDe(shaBase)), tete: comptesDuCommit(depot, shaTete, detecteur, liensDe(shaTete)) };
+    const base = versLaTete(comptesDuCommit(depot, shaBase, detecteur, deplacementsDe(shaBase)), renommages);
+    return { detecteur: detecteur.nom, base, tete: comptesDuCommit(depot, shaTete, detecteur, deplacementsDe(shaTete)) };
   } catch (e) {
     if (!(e instanceof MesureImpossible)) throw e;
     return { detecteur: detecteur.nom, sautee: e.message };
@@ -469,7 +479,7 @@ export function verdictDesDetecteurs(plage: string, mesures: readonly MesureDUnD
   const suite = sautees.length ? `\n${sautees.join('\n')}` : '';
   if (!liees.length) return { ok: false, texte: `⛔ ${plage} : aucune paire de détecteur ne se lie — la porte ne juge pas ce qu’elle n’a pas mesuré.${suite}` };
   const refus = liees.flatMap((m) => refusDesComptes(m.base, m.tete).map((l) => `  [${m.detecteur}] ${l}`));
-  const croissance = refus.length ? { ok: false, texte: `⛔ ${plage} : ${refus.length} site(s) sous la porte MONTENT, NAISSENT ou CÈDENT leur plancher — aucune donnée n’y entre, aucun \`CLIQUET:\` ne les couvre (#2705) :\n${refus.join('\n')}${suite}` } : null;
+  const croissance = refus.length ? { ok: false, texte: `⛔ ${plage} : ${refus.length} site(s) sous la porte MONTENT, NAISSENT ou CÈDENT leur plancher — aucune donnée n’y entre, aucune ligne de message n’admet une naissance ni une hausse (#2705) :\n${refus.join('\n')}${suite}` } : null;
   const [tete, base] = mesures;
   if (!tete || !base || 'sautee' in tete || 'sautee' in base)
     return croissance ?? { ok: false, texte: `⛔ ${plage} : les deux détecteurs sont nécessaires pour attribuer une baisse à la donnée.${suite}` };

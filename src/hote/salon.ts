@@ -50,7 +50,7 @@ function lienDeLInvite(net: Partie['net']): Ligne {
 
 /** Les zones du salon de la partie `etat` (`null` : aucune partie ouverte), pendant l'ouverture `ouverture`, l'hôte
  *  ayant un réseau ou non (`reseau`). */
-export function zonesDuSalon(etat: Pick<Partie, 'net' | 'party' | 'tailleDuGroupe'> | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
+export function zonesDuSalon(etat: Pick<Partie, 'net' | 'party' | 'tailleDuGroupe' | 'participantsDeCampagne'> | null, ouverture: OuvertureDuSalon, reseau: boolean): ZonesDuSalon {
   const net = etat?.net ?? null;
   const enSession = net !== null && net.mode !== 'local';
   const enCours = ouverture !== null && 'enCours' in ouverture;

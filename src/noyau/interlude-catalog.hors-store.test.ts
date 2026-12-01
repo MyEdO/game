@@ -41,7 +41,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     draineCascade(banc.getState); // les dés d'Événement sont des étapes de séquence : elle se joue avant les Activités
     // Neutralise l'événement d100 tiré (on teste le catalogue, pas l'événement).
     const itl = banc.getState().interlude!;
-    itl.perHero[hero().id] = { ...st(), fx: undefined, left: 3 };
+    itl.perHero[hero().id] = { ...st(), modificateurs: undefined, left: 3 };
     banc.setState({ interlude: { ...itl } });
   });
 

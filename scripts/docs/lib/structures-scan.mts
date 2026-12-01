@@ -1708,7 +1708,7 @@ type LitteralZod = {
  * l'argument `champs` (3ᵉ) de la fabrique `document()` (#1467) — même plan de forme, sans fabrique
  * zod autour. Sans cette porte, l'adoption de la fabrique par un def FAISAIT DISPARAÎTRE ses
  * redéclarations du relevé : une perte de COUVERTURE que le cliquet décroissant lisait comme un
- * solde (`interludeEvents` min/max, toujours déclarés, donnée inchangée).
+ * solde (des bornes min/max toujours déclarées, donnée inchangée).
  * Les deux graphies de `champs` sont admises : littéral INLINE et const NOMMÉE référencée.
  */
 function litterauxZod(node: ts.Node, sf: ts.SourceFile, resoudre: Resolveur) {

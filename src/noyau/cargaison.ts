@@ -10,13 +10,14 @@ import type { Jeu } from './etat';
 import type { Get, Set } from './flowTypes';
 import type { IdDeCargaison, IdDePorteurDeCargaison, IdDOffreDeCargaison } from './designations';
 import type { CorpsDesChoix } from './choixDesFenetres';
-import { acheterAuPort, devisDAchatEnPort, jeterAuPort, refusDeBradageEnPort, vendreAuPort } from './portFlow';
+import { acheterAuPort, devisDAchatEnPort, jeterAuPort, refusDeBradageEnPort, refusDeVenteAuPort, vendreAuPort } from './portFlow';
 import {
   acheterALaHalle,
   devisDAchatDeCargaison,
   jeterALaHalle,
   raisonDuRefusDAchatDeCargaison,
   refusDeBradageALaHalle,
+  refusDeVenteALaHalle,
   vendreALaHalle,
   type LandOffer,
 } from './landMarketFlow';
@@ -40,6 +41,7 @@ export interface FormuleDeMarche {
   /** Pourquoi le porteur `porteurId` ne charge pas d'achat ici, et pourquoi ses lots ne s'y vendent ni ne s'y bradent
    *  (`null` : il charge et vend). */
   refusDuPorteur: (s: Jeu, porteurId: string) => string | null;
+  refusDeVente: (s: Jeu, cargoId: string) => string | null;
   refusDeBradage: (s: Jeu, cargoId: string) => string | null;
   /** L'achat en composition ; `undefined` : aucun. */
   brouillon: (s: Pick<Jeu, 'port' | 'landMarket'>) => BrouillonDAchat | undefined;
@@ -62,6 +64,7 @@ const PORT: FormuleDeMarche = {
   porteurs: (s) => bulkCarriers(s).filter((c) => c.id === CAMPAIGN_VESSEL_CARRIER_ID),
   devis: (s, porteurId, cargoId, enc) => devisDAchatEnPort(s, porteurId, cargoId, enc),
   refusDuPorteur: (_s, porteurId) => (porteurId === CAMPAIGN_VESSEL_CARRIER_ID ? null : t('port.horsDuNavire')),
+  refusDeVente: refusDeVenteAuPort,
   refusDeBradage: refusDeBradageEnPort,
   brouillon: (s) => s.port?.achat,
   poser: (get, set, achat) => set({ port: avecLAchat(garanti(get().port, 'port', 'port ouvert'), achat) }),
@@ -75,6 +78,7 @@ const HALLE: FormuleDeMarche = {
     return { enc: d.enc, max: d.offre?.enc ?? 0, estimationGold: d.estimationGold, refus: d.refus && raisonDuRefusDAchatDeCargaison(d.refus) };
   },
   refusDuPorteur: () => null,
+  refusDeVente: refusDeVenteALaHalle,
   refusDeBradage: refusDeBradageALaHalle,
   brouillon: (s) => s.landMarket?.achat,
   poser: (get, set, achat) => set({ landMarket: avecLAchat(garanti(get().landMarket, 'halle', 'halle ouverte'), achat) }),

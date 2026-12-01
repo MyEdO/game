@@ -182,7 +182,7 @@ describe('5-5d. la LÉGENDE posée par `tablesOf` est une unité d’habillage ;
     expect(al.couvertes!.premiere.coupe).toBe(0);
   });
 
-  // `11 - _3znysh7.md:228`
+  // `11 - Sens de l'orientation.md:228`
   it('5d : piège — LDB `la-regle-d-or#1` b1, tout en gras, n’est la légende d’aucune table : contenu', () => {
     const { s } = section(livre('LDB'), 'la-regle-d-or', 1);
     expect(s.blocks[1].md).toMatch(/^\*\*[^*]+\*\*$/);

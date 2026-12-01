@@ -556,9 +556,12 @@ describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
     expect(get().bank).toHaveLength(0);
     expect(toBrass(bourseOf(get().party[0]))).toBe(1000); // récupéré sur la bourse du déposant
 
-    // (b) la carte est PERDUE (héros sans carte) → même stash → DÉCOUVERT (rien récupéré).
+    // (b) la carte est PERDUE (héros sans carte) → même stash → DÉCOUVERT : son d100 passe par la porte des jets, et
+    // tout jet sous le seuil (rate 100) la perd (LDB 23 l.170).
     set({ party: get().party.map((h, i) => (i === 0 ? { ...h, items: [] } : h)), bank: [deposit] } as never);
     bankWithdraw(get, set, 'depot-1');
+    expect(get().pendingCascade?.participants.map((p) => [p.kind, p.target]), 'le d100 de la planque est une étape de la porte').toEqual([['deBancaire', 100]]);
+    avanceEtapeCascade(get, () => 99);
     expect(get().bank).toHaveLength(0);
     expect(toBrass(bourseOf(get().party[0]))).toBe(0);
   });

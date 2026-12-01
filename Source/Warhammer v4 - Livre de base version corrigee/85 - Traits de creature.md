@@ -556,6 +556,126 @@ Toutes les Armures et les Armes portées par les cibles affectées subissent 1 D
 | Arme enchantée 249                     | Basilic 317                            | Brisé 168                          | Chevaux 314                           |
 
 
+<span id="page-348-0" data-folio="347"></span>| Chien 315                             | Conserver les apparences 51            | Défauts d'objets 292                 | Difficulté 153                         |
+|---------------------------------------|----------------------------------------|--------------------------------------|----------------------------------------|
+| Chirurgie134, 181                     | Constricteur 338                       | Défensive 298                        | Discret 136                            |
+| Choc 240                              | Consulter un Expert 197                | Défensive (Option : sur la) 158      | Discrétion 121                         |
+| Chronologie du Reikland 272           | Contorsionniste 135                    | Dégâts (autres) 181                  | Dispersion 163                         |
+| Chuchotements 128                     | Contrebandier 94                       | Dégâts d'Armure 299                  | Dissipation 237                        |
+| Chute166, 243                         | Contrefaçon 289                        | Dégradation 255                      | Dissipation des sorts permanents237    |
+| Cible sans défense 162                | Contrôle de la Frénésie 135            | Degrés de réussite 152               | Dissolution du corps et de l'esprit183 |
+| Citadins30, 53                        | Convulsions 188                        | Degrés de réussite en Combat 159     | Distraire 136                          |
+| Claquer le fouet 134                  | Coopératif 135                         | Démangeaisons 188                    | Divertissement51, 121                  |
+| Clarté d'esprit 249                   | Coriace 338                            | Demi-griffon 318                     | Dix questions 42                       |
+| Classes 31, 46                        | Cornes 338                             | Démonette de Slaanesh 335            | Doigts 180                             |
+| Classes et Carrières 30               | Corps à corps 121                      | Démoniaque 339                       | Doigts de fée 136                      |
+| Cocher 78                             | Corrompu 183                           | Démons, les armées baragouinantes335 | Domaine de Démonologie 256             |
+| Coeur vaillant 134                    | Corruption182, 338                     | Dent et griffe 227                   | Domaine de la Bête (Le)230, 245        |
+| Coeurs ardents 247                    | Corruption (Limites) 183               | Dents 180                            | Domaine de la Lumière (Le)231, 248     |
+| Colère des dieux 218                  | Corruption mentale 339                 | Déplacement 164                      | Domaine de la Magie naturelle233, 254  |
+| Colère des dieux, Tableau 218         | Costaud 135                            | Déplacement d'objet 243              | Domaine de la Mort (Le)232, 250        |
+| Collèges de Magie et Sorts mineurs239 | Coude-à-coude 135                      | Dernières nouvelles 200              | Domaine de la Nécromancie 256          |
+| Collines de Skaag (Les) 267           | Couleur de cheveux 40                  | Dernières paroles 251                | Domaine de la Sorcellerie233, 255      |
+| Colporteur 79                         | Coup de vent 240                       | Des os (Option) 329                  | Domaine de la Vie (Le)232, 253         |
+| Combat118, 156                        | Coup puissant 135                      | Désarmer 135                         | Domaine de Nurgle 257                  |
+| Combat (Difficultés par défaut) 158   | Courante galopante 186                 | Désengagement 165                    | Domaine de Tzeentch 257                |
+| Combat (Difficultés) 161              | Couronne de Flammes 247                | Destin (Dépenser) 170                | Domaine des Cieux (Le)230, 246         |
+| Combat (Entraînement) 200             | Course 165                             | Destin et Chance 170                 | Domaine des Ombres (Le)232, 251        |
+| Combat (Résumé) 156                   | Courtisans30, 61                       | Destin et Chance (Regagner) 171      | Domaine du Feu (Le)231, 247            |
+| Combat (Round en dehors d'un)156      | Cousins sylvains 29                    | Destin et Chance,                    | Domaine du Métal (Le)231, 249          |
+| Combat à deux armes 163               | Coût de la vie 289                     | Résilience et Détermination 34       | Domaine de Slaanesh 257                |
+| Combat à distance 160                 | Coûts de trajet 262                    | Destin et Résilience 170             | Domaine du Reikland (Exemple)278       |
+| Combat à mains nues 163               | Crâne hurlant 256                      | Destin et Résilience (Déterminer)34  | Domaines du Reikland (Les) 277         |
+| Combat déloyal 134                    | Création de Personnage 259             | Destinée 136                         | Dôme 243                               |
+| Combat en espace clos 135             | Créer un petit animal 240              | Destrier d'ombre 252                 | Don de Vie 253                         |
+| Combat monté 163                      | Creuset de Chamon 249                  | Destruction de Démon Mineur 256      | Doué en calcul 136                     |
+| Combattant au contact 134             | Criminel 135                           | Détails physiques 39                 | Drachenberg 268                        |
+| Combien de temps se reposer ? 169     | Critiques 159                          | Détails supplémentaires 37           | Dragon 319                             |
+| Combiner les Compétences 155          | Critiques & Maladresses153, 159        | Détection d'artefact 136             | Drain 240                              |
+| Combiner les Difficultés 162          | Crochetage 121                         | Détection de démon 256               | Dressé 339                             |
+| Comète à deux queues 226              | Culte de Manann 205                    | Détermination (Dépenser) 171         | Dressage121, 197                       |
+| Comète de Casandora 247               | Culte de Morr 206                      | Détermination (Récupérer) 172        | Drogues et poisons 306                 |
+| Commandement51, 120                   | Culte de Myrmidia 207                  | Déterminé 136                        | Duelliste 63                           |
+| Compétences 117                       | Culte de Ranald 208                    | Déterminer la Localisation 159       | Dunkelberg 280                         |
+| Compétences de Base et Avancées117    | Culte de Rhya 209                      | Déterminer les Dégâts 159            | Durée 236                              |
+| Compétences et Talents35, 117         | Culte de Shallya 210                   | Dévastatrice 298                     |                                        |
+| Compétences et Talents (Carrière)36   | Culte de Sigmar 211                    | Déviation Critique 299               |                                        |
+| Compétences et Talents (Races) 36     | Culte de Taal 212                      | Devoirs et responsabilités 195       | E                                      |
+| Compétences Groupées                  | Culte de Ulric 213                     | Dextérité (Dex) 34                   | Eau de la Terre 253                    |
+| et Spécialisation 118                 | Culte de Verena 214                    | Diction instinctive 136              | Écaille d'acier 250                    |
+| Compléter une Carrière 48             | Cultes 203                             | Diesdorf 280                         | Échec et succès automatiques 150       |
+| Complications de poursuite 167        | Cultes de l'Empire 204                 | Diète du Reikland (La) 277           | Échelons et Standing 49                |
+| Composants 236                        | Cultiste 333                           | Dieux (Anciens) 202                  | Éclaireur 111                          |
+| Concocter 135                         | Cultistes, les égarés et les damnés333 | Dieux (Les)20, 202                   | Écorce 253                             |
+| Condamné 223                          |                                        | Dieux (Provinciaux) 202              | Effectuer votre tour 157               |
+| Conduite d'attelage 120               |                                        | Dieux (Traditionnels) 202            | Effraction 136                         |
+| Configuration du terrain 253          | D                                      | Dieux ancêtres nains 215             | Effrayant136, 243                      |
+| Conseil du Reikland 276               | Dangereuse 299                         | Dieux de l'Empire 202                | Effrayé 339                            |
+| Conseiller 62                         | De blanc vêtus 281                     | Dieux de l'Empire (Principaux). 204  | Égide d'Aqshy 248                      |
+| Conseils généraux 259                 | Débardeur 95                           | Dieux du Chaos (Les)203, 217         | Eilhart 281                            |
+| Consentement 257                      | Déchirure musculaire 179               | Dieux elfes 215                      | Elfe (Haut et sylvain) 311             |
+| Conservation 240                      | Défauts d'Armure 300                   | Dieux halflings (Les) 215            | Elfes sylvains 28                      |
+
+<span id="page-349-0" data-folio="348"></span>| Élite 339                            | Fabriqué 339                   | Gladiateur 72                       | Humains (Reiklander) 25                 |
+|--------------------------------------|--------------------------------|-------------------------------------|-----------------------------------------|
+| Embrasser les Ombres (Option)182     | Faim et soif 181               | Glorieux Reikland 266               | Hurlement du loup 227                   |
+| Émissaire 64                         | Faire la manche 137            | Gobelin 326                         | Hurlement fantomatique 339              |
+| Empaleuse 298                        | Faire son marché 290           | Gors 332                            | Hydre 321                               |
+| Empêtré 168                          | Faites-moi une faveur ! 198    | Goule de crypte 328                 |                                         |
+| Empoignade 163                       | Fantôme 328                    | Grace de Ranald 224                 |                                         |
+| Empoisonné 168                       | Fauche-démon 249               | Graisse de la terre 254             | I                                       |
+| Emprise sur les animaux 122          | Fausse monnaie 289             | Grand 339                           | Identité secrète 138                    |
+| En catimini 241                      | Faux de Shyish (La) 251        | Grand Conclave (Le) 204             | Ignobles hommes-rats (Les) 336          |
+| En Flammes 168                       | Feinte 137                     | Grand feux d'U'Zhul 248             | Illusion 252                            |
+| Encalminé 222                        | Femme du fleuve 96             | Grand orateur 138                   | Imitation 139                           |
+| Enchevêtrement227, 244               | Ferveur ardente 137            | Grands Seigneurs du Reikland 276    | Immobilisante 298                       |
+| Encombrement 293                     | Feu de l'âme 226               | Griffon 320                         | Immunité 340                            |
+| Encombrement et Attributs 293        | Feux follets 241               | Grimoires 238                       | Immunité psychologique 340              |
+| Encombrement et fatigue du voyage293 | Fièvre 189                     | Grimpant 339                        | Impénétrable 300                        |
+| Endurance (E) 34                     | Fièvre du rongeur 186          | Grimpeur 138                        | Imperturbable 139                       |
+| Endurance de l'anachorète 225        | Filature (Options) 121         | Grissenwald (Le) 269                | Impitoyable 139                         |
+| Endurant 339                         | Filet d'Amyntok 249            | Groupe 41                           | Imprécise 299                           |
+| Endurci 136                          | Fimir 319                      | Groupes d'Armes à distance 297      | Incantation Critique 234                |
+| Enfants de Rhya 225                  | Flagellant80, 137              | Groupes d'Armes de Corps à corps296 | Incantations imparfaites 236            |
+| Engagé 159                           | Flairer les ennuis 137         | Grünburg 281                        | Incarnation de Wyssan 245               |
+| Ennemis intérieurs (Variante) 333    | Flambeau de vertu 226          | Guérir les Blessures Critiques 181  | Incassable 298                          |
+| Enquêteur 56                         | Flamme magique 241             | Guérison 123,181                    | Incident de Tir ! 160                   |
+| Entraînement 197                     | Fléau 296                      | Guérison des Blessures 181          | Inconscient 169                         |
+| Entraves à la vérité 228             | Fléchette 241                  | Guerrier de clan 337                | Increvable 339                          |
+| Entre deux aventures 192             | Flexible 300                   | Guerrier du Chaos 334               | Inébranlable 139                        |
+| Entremetteur 102                     | Flot de Corruption 257         | Guerrier né 138                     | Infecté 340                             |
+| Envol 244                            | Flux sanglant 187              | Guerriers 31, 69                    | Infection mineure 187                   |
+| Épée ardente de Rhuin (L') 248       | Focalisation 122               | Guide de l'Équipement (Le) 288      | Influences corruptrices 182             |
+| Épée de Justice 228                  | Focalisation (Critique) 237    | Guide fluvial 138                   | Influences malfaisantes 236             |
+| Épuisante 299                        | Focalisation (Test) 237        | Guildes d'artisans (Option) 292     | Ingénieur 87                            |
+| Équipement sur mesure 197            | Force (F) 34                   |                                     | Ingénieur 187                           |
+| Ergoteur 137                         | Force Mentale (FM) 34          |                                     | Initiative (Déterminez l') 156          |
+| Érudit 86                            | Forêt d'épines 253             | H                                   | Initiative (I) 34                       |
+| Escalade 121                         | Forêt du Reikwald (La) 268     | Hägercrybs (Les) 267                | Innocence immaculée 225                 |
+| Escalade 165                         | Forge de Chamon 250            | Haine (Cible)190, 339               | Inoffensive 299                         |
+| Escamotage 122                       | Format des Carrières 52        | Haine (groupe) 138                  | Insensible à la douleur 340             |
+| Esclaves des Ténèbres 331            | Forme bestiale 245             | Haine sacrée 138                    | Insignifiant 139                        |
+| Escroquer 137                        | Foulée 339                     | Halfling26, 311                     | Inspirant 224                           |
+| Espion 65                            | Fractures 179                  | Halflings et ogres 312              | Instable 340                            |
+| Esquive 122                          | Frappe assommante 137          | Harmonisation aethyrique 138        | Instincts animaux 227                   |
+| États 167                            | Frappe blessante 138           | Hauts elfes 27                      | Insuffler la vie à votre personnage. 42 |
+| États (multiples) 167                | Frappe mortelle 160            | Helmgart 284                        | Intelligence (Int) 34                   |
+| États et Détermination 167           | Frappe précise 138             | Helspire 287                        | Intelligent 340                         |
+| Éthéré 339                           | Frappe réactive 138            | Hémorragique 169                    | Intendant 66                            |
+| Étreinte glaciale 339                | Frénésie 138, 190, 339         | Herbes et potions 307               | Interruptions 237                       |
+| Évaluation 122                       | Frisson du givre 227           | Herboriste 112                      | Intimidation51, 123                     |
+| Événements 192                       | Fuite 138 165                  | Hippogriffe 321                     | Intrigant 139                           |
+| Exaltant 137                         | Fureur d'Ulric 227             | Holthusen 281                       | Introduction 6                          |
+| Exemples d'Encombrement 293          | Furtif 339                     | Hommes de main 309                  | Intuition 124                           |
+| Explosion (Sort) 244                 |                                | Hommes-bêtes,                       | Invention ! 198                         |
+| Explosion (Atout) 298                |                                | les enfants du Chaos 331            | Invitation 224                          |
+| Exposition 181                       | G                              | Hordes de peaux-vertes (Les) 325    | Invocation 139                          |
+| Exténué 168                          | Gangrène 189                   | Horreur obsédante 255               | Ironie du Destin 247                    |
+|                                      | Géant 320                      | Hors-la-loi 103                     | Itinérants31, 77                        |
+|                                      | Générateur de noms (elfes) 39  | Animosité (elfes), (option) 26      |                                         |
+| F                                    | Générosité de Manann 222       | Huit Domaines (Les) 230             |                                         |
+| Fabrication 291                      | Genre des noms de Carrières 52 | Humain 311                          |                                         |
+
 
 
 <span id="page-350-0" data-folio="349"></span>| J                                   | M                                      | Mendier 119                       | N                                 |  |

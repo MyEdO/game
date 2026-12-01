@@ -13,11 +13,12 @@ import {
   STAKES,
   regles, skills, symptoms, etats, talents, qualities, spells,
   psychologies, seaShanties, crewTestTypes, maladies, maneuvers, resolveStake,
-  mutations, mutationTables, interludeEvents, trappings, traits, creatures, ACTIVITIES,
+  mutations, mutationTables, trappings, traits, creatures, ACTIVITIES,
 } from './index';
 import { CATEGORY_BY_SOURCE_KIND } from '../engine/types';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { ARTILLERY_MISFIRE } from './artilleryMisfire';
+import { rangeesNommees } from './effectTables';
 import miscastRawJson from './miscast.json';
 import { rangeesDe } from './schemas/rangees';
 import type * as imparfaites from './schemas/defs/miscast';
@@ -169,10 +170,11 @@ describe('cliquet — un enjeu porte sa RÈGLE (#1117)', () => {
       symptoms, seaShanties, crewTestTypes, maladies, psychologies, maneuvers, spells, skills,
       // Familles à TABLE (vague 4b) : la ligne tirée est l'entrée jouée — les pools sont lus sur les
       // MÊMES fichiers que le Codex édite, jamais sur une copie du résolveur.
-      mutations, mutationTables, interludeEvents,
+      mutations, mutationTables,
       artilleryMisfire: ARTILLERY_MISFIRE,
       structureCriticals: STRUCTURE_CRITICALS,
       colereDesDieux: rangeesDe<typeof imparfaites>(miscastRawJson, 'miscast-colere'),
+      effectTableRows: rangeesNommees().map((r) => r.rangee),
     };
     const muettes: string[] = [];
     for (const e of STAKES) {

@@ -236,12 +236,6 @@
       "pdfChars": 0
     },
     {
-      "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/02 - Introduction.md",
-      "ref": "PDT 2 folio 5",
-      "occurrence": 1,
-      "pdfChars": 0
-    },
-    {
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/03 - En route vers Middenheim.md",
       "ref": "PDT 3 folio 25",
       "occurrence": 1,
@@ -274,6 +268,12 @@
     {
       "fichier": "Source/Warhammer v4 - 3.0 Le Pouvoir Derriere le Trone/14 - CALENDRIER DES ATTRACTIONS PRINCIPALES.md",
       "ref": "PDT 14 folio 160",
+      "occurrence": 1,
+      "pdfChars": 0
+    },
+    {
+      "fichier": "Source/Warhammer v4 - Aldorf la Couronne de l'Empire/05 - La rive sud.md",
+      "ref": "ACE 5 folio 124",
       "occurrence": 1,
       "pdfChars": 0
     },

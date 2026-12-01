@@ -585,8 +585,8 @@ export type LigneMontee = { base: number; mods?: ModLine[]; target: number; clam
  *  jour où l'un le fait, il lui faut relayer les deux champs ensemble — sans quoi les chips
  *  amputées de leurs circonstances laisseraient un écart « autres ». Verrouillé par la garde
  *  « `rollStep` + `plafond` » (`src/noyau/roll-line-combat.hors-store.test.ts`). */
-export function rollStep(spec: RollLineSpec): LigneMontee {
-  const line = rollLine(spec);
+export function rollStep(spec: RollLineSpec, cat?: Catalogue): LigneMontee {
+  const line = rollLine(spec, cat);
   return {
     base: line.base,
     ...(line.mods.length ? { mods: line.mods } : {}),

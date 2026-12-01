@@ -418,6 +418,41 @@ describe('compendium', () => {
     expect((JSON.parse(r.donnees.texte) as { id: string; stops: Record<string, string> }[]).find((t) => t.id === 'bois')!.stops).toEqual({ '0%': '#4d7a38', '50%': '#808080' });
   });
 
+  it('les recettes d’invention offrent un seul sélecteur de résultats et seuls les composants des recettes posées', () => {
+    const { appel } = table();
+    const jouer = (b: Bouton) => zonesDe(appel('compendium', b.jeu));
+    const ouverte = zonesDe(appel('compendium', { ouvrir: true, categorie: 'activities', id: 'invention-5e' }));
+    const atelier = jouer(boutonDe(ouverte, 'modifier'));
+    const choixDe = (zones: ZonesDuCompendium, id: string) => {
+      const liste = zones['compendium.atelier'].find((e): e is Choix => (e.type === 'choix' || e.type === 'liste') && e.id === id);
+      expect(liste, id).toBeDefined();
+      return liste!;
+    };
+    const choixDeComposant = (zones: ZonesDuCompendium, chemin: string, composant: string) =>
+      choixDe(zones, chemin).valeurs.find(({ jeu }) => 'args' in jeu && jeu.args[2] === composant)!;
+    const racine = 'valeur/recettes';
+    const posees = (zones: ZonesDuCompendium) => zones['compendium.atelier']
+      .filter(({ id, type }) => type === 'ligne' && /^valeur\/recettes\/[^/]+$/.test(id)).map(({ id }) => id);
+    const resultat = `${racine}/tromblon`;
+    expect(atelier['compendium.atelier'].filter(({ id }) => /^valeur\/recettes\/[^/]+\/ajouter$/.test(id)).map(({ id }) => id))
+      .toEqual([`${racine}/pistolet-a-repetition/ajouter`]);
+    const ajout = choixDe(atelier, `${racine}/ajouter`);
+    expect(ajout.valeurs.some(({ id }) => id === `${racine}/ajouter/pistolet-a-repetition`)).toBe(false);
+    const ajoutee = jouer(boutonDe(atelier, `${racine}/ajouter/tromblon`));
+    expect(posees(ajoutee)).toContain(resultat);
+    const premier = jouer(choixDeComposant(ajoutee, `${resultat}/ajouter`, 'pistolet'));
+    const deux = jouer(choixDeComposant(premier, `${resultat}/ajouter`, 'arc'));
+    expect(choixDeComposant(deux, `${resultat}/0`, 'pistolet').presse).toBe(true);
+    expect(choixDeComposant(deux, `${resultat}/1`, 'arc').presse).toBe(true);
+    const editee = jouer(choixDeComposant(deux, `${resultat}/1`, 'arc-long'));
+    expect(choixDeComposant(editee, `${resultat}/1`, 'arc-long').presse).toBe(true);
+    const retiree = jouer(boutonDe(editee, `${resultat}/retirer`));
+    expect(posees(retiree)).toEqual([`${racine}/pistolet-a-repetition`]);
+    const r = appel('compendium', boutonDe(retiree, 'enregistrer').jeu) as unknown as { donnees: { texte: string } };
+    expect((JSON.parse(r.donnees.texte) as { id: string; recettes?: Record<string, string[]> }[]).find(({ id }) => id === 'invention-5e')?.recettes)
+      .toEqual({ 'pistolet-a-repetition': ['pistolet', 'pistolet'] });
+  });
+
   it('la famille du kit d’escalier d’un terrain bâti se choisit parmi celles de son énumération, puis s’enregistre (#4471)', () => {
     const { appel } = table();
     const atelier = zonesDe(appel('compendium', boutonDe(zonesDe(appel('compendium', { ouvrir: true, categorie: 'terrains', id: 'plancher' })), 'modifier').jeu));

@@ -63,7 +63,8 @@ function contexteCouvre(jeton: ContexteDeTest, test: ContexteDeTest | undefined)
  *  contexte, ADE II 09 l.33), puis Compétence : `skill` absent sur le jeton = tout Test (l.218) ; sinon
  *  match STRUCTURÉ par id (comme `talentReverseFailed`). */
 function tokenMatches(c: Combatant, tok: JetonDInversion, q: ReverseQuery): boolean {
-  if (q.horsAventure) return false;
+  if (tok.entreDeuxAventures ? !q.horsAventure : q.horsAventure) return false;
+  if (tok.activite != null && tok.activite !== q.activite) return false;
   if (tok.contexte != null && !contexteCouvre(tok.contexte, q.contexte)) return false;
   if (tok.characteristic != null && tok.characteristic !== caracDuTest(c, q)) return false;
   if (tok.skill == null) return true;
@@ -80,7 +81,7 @@ function specificite(tok: JetonDInversion): number {
 function jetonApplicable(c: Combatant, q: ReverseQuery): ActiveEffect | undefined {
   let best: ActiveEffect | undefined;
   for (const e of c.activeEffects ?? []) {
-    if (!e.reverseToken || !tokenMatches(c, e.reverseToken, q)) continue;
+    if (!e.reverseToken || e.reverseToken.sens || !tokenMatches(c, e.reverseToken, q)) continue;
     if (!best || specificite(e.reverseToken) > specificite(best.reverseToken!)) best = e;
   }
   return best;
@@ -149,4 +150,26 @@ export function applyReverse(c: Combatant, q: ReverseQuery, roll: number, target
   if (!inv) return null;
   if (!inv.viaTalent) consumeReverseToken(c, q);
   return inv.tr;
+}
+
+/** Rang d'une issue : la réussite d'abord, puis le DR. */
+const rangDeLIssue = (r: { success: boolean; sl: number }): number => (r.success ? 1000 : 0) + r.sl;
+
+/** Ce que l'Avantage et le Désavantage de `c` font du d100 `roll` de son Test `q` contre `cible` : le dé, inversé quand
+ *  l'Avantage améliore l'issue ou quand le Désavantage l'empire ; le DR des sources nettes après la première (+1 chacune
+ *  d'Avantage, −1 de Désavantage) ; et les jetons à usage unique de la polarité nette, consommés seulement s'ils ont
+ *  changé l'issue. Avantage et Désavantage s'annulent source pour source ; `null` quand rien ne change. Seuls les jetons
+ *  à `sens` sont des sources (`JetonDInversion`). CRB 024 l.46-50 */
+export function avantageDuTest(c: Combatant, q: ReverseQuery, roll: number, cible: number): { roll: number; dr: number; consommes: ActiveEffect[] } | null {
+  const sources = (c.activeEffects ?? []).filter((e) => e.reverseToken?.sens && tokenMatches(c, e.reverseToken, q));
+  const pour = sources.filter((e) => e.reverseToken!.sens === 'avantage');
+  const contre = sources.filter((e) => e.reverseToken!.sens === 'desavantage');
+  const net = pour.length - contre.length;
+  if (!net) return null;
+  const actuel = rangDeLIssue(evaluateTest(roll, cible));
+  const inverse = rangDeLIssue(evaluateTest(reverseRoll(roll), cible));
+  const inversion = net > 0 ? inverse > actuel : inverse < actuel;
+  const dr = net > 0 ? net - 1 : net + 1;
+  if (!inversion && !dr) return null;
+  return { roll: inversion ? reverseRoll(roll) : roll, dr, consommes: (net > 0 ? pour : contre).filter((e) => !e.reverseToken!.illimite) };
 }

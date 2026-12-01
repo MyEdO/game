@@ -4,6 +4,7 @@
     "type": "cargoes",
     "label": "Céréales",
     "voie": "mer",
+    "aliment": true,
     "price": {
       "printemps": 2,
       "ete": 1,
@@ -157,6 +158,7 @@
     "type": "cargoes",
     "label": "Poisson salé",
     "voie": "mer",
+    "aliment": true,
     "price": {
       "printemps": 3,
       "ete": 2,
@@ -219,6 +221,7 @@
     "type": "cargoes",
     "label": "Vivres",
     "voie": "terre",
+    "aliment": true,
     "price": {
       "printemps": 1,
       "ete": 0.5,

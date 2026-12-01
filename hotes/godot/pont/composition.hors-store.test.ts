@@ -147,10 +147,10 @@ describe('composerSurLaBase', () => {
     expect(manquants.filter((m) => m.ligne.startsWith('epaule_d'))).toEqual([]);
   });
 
-  it('un objet porté sans ensemble ni rangement va au rapport, sans point', () => {
-    const { rapport, manquants } = composer({ humanoide }, { ...soldat, objets: ['plastron', 'rocher'] });
-    expect(rapport).toEqual(['objet « rocher » : ni prise, ni ensemble, ni rangement']);
-    expect(manquants.map((m) => m.par?.id)).not.toContain('rocher');
+  it('rend tel quel le rapport de la portée', () => {
+    const modeles = modelesDeLAtelier({ humanoide }, { humanoide: [] });
+    const rapport = ['objet « x » : ni prise, ni ensemble, ni rangement'];
+    expect(composerSurLaBase(modeles.bases[0], { humanoide }, { ...porteeDeComposition(soldat), rapport }).rapport).toEqual(rapport);
   });
 });
 

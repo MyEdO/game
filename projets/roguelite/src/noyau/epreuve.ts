@@ -1,14 +1,10 @@
 /**
- * Une épreuve hors combat jouée par le noyau : un Test de scène sur une entité générée d'une salle dégagée, joué par
- * le geste d'exploration qui offre son action (`gestesDExploration`) en cadence automatique ; ses branches sont des
- * effets de scène du noyau.
+ * Une épreuve hors combat jouée par le noyau : un Test en cadence automatique dont les branches
+ * portent des effets de scène.
  */
 import {
-  arena,
   skills,
   type FlowDeScene,
-  gestesDExploration,
-  type Jeu,
   EVT,
   type TestJete,
   DIFFICULTY_LABELS,
@@ -16,7 +12,8 @@ import {
   TIME_COST,
   type Combatant,
 } from '../../../../src/noyau';
-import { lignesDuJournal, ouvrirEnAuto } from './partie';
+import type { PartieAuGroupe } from '../../../../src/hote/partie';
+import { lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
 
 /** Le Flow d'une épreuve : un nœud Test de scène, ses branches de réussite et d'échec. */
 export type FluxDEpreuve = Extract<FlowDeScene, { kind: 'test' }>;
@@ -28,27 +25,25 @@ export interface Epreuve { label: string; flux: FluxDEpreuve }
 export type IssueDEpreuve = { groupe: Combatant[]; journal: string[] }
   & ({ reussite: boolean; testeur: string; dr: number; cible: number } | { refus: string });
 
-/** L'entité qui porte le Test : un décor du catalogue (`props.json`), que le roguelite ne montre pas. */
-const ENTITE = 'epreuve';
-const DECOR = 'caisse';
-/** Ce que l'action de l'épreuve coûte à l'horloge : le Round de son Test. LDB 13 l.13 */
+/** LDB 13 l.13 */
 const DUREE = TIME_COST.combatRound;
 
-/** Joue l'`epreuve` sur le `groupe` à la graine `graine`. Rend le groupe tel que le noyau le laisse, l'issue du Test
- *  (le dernier `EVT.TEST_JETE` de sa Compétence, relance comprise) ou ce qui l'a empêché, et les lignes du journal. */
-export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, graine: number): IssueDEpreuve {
+export function jouerLEpreuveDans(o: PartieAuGroupe, testeur: string, epreuve: Epreuve): IssueDEpreuve {
+  const flow: FluxDEpreuve = { ...epreuve.flux, test: { ...epreuve.flux.test, testeur, noSupport: true } };
+  return conduireLEpreuve(epreuve, (ecouter) => piloterLaPartie(o, ecouter), ({ partie, recevoir }) => {
+    if (!partie.etat().partyWiped) recevoir(partie.jouerLeFlowDeScene({ flow, label: epreuve.label, minutes: DUREE }));
+  });
+}
+
+export function conduireLEpreuve(
+  epreuve: Epreuve, ouvrir: (ecouter: (r: Resultat) => void) => PartieEnAuto,
+  jouer: (pilote: PartieEnAuto) => void,
+): IssueDEpreuve {
   const journal: string[] = [];
   let resolu: TestJete | null = null;
   const competence = epreuve.flux.test.skill?.id;
   let refus: string | undefined;
-  const { partie, envoyer, pomper } = ouvrirEnAuto(
-    graine,
-    () => {
-      const scene = arena({ id: 'epreuve', label: epreuve.label, w: 8, h: 8, heroStart: { x: 2, y: 4 } });
-      scene.entities.push({ id: ENTITE, kind: 'prop', decor: { id: DECOR }, pos: { x: 3, y: 4 }, label: epreuve.label, usable: { actions: [{ id: ENTITE, label: epreuve.label, minutes: DUREE, flow: epreuve.flux }] } });
-      return { party: groupe.map((h) => structuredClone(h)), scene, projet: null };
-    },
-    (r) => {
+  const pilote = ouvrir((r) => {
       journal.push(...lignesDuJournal(r));
       for (const e of r.evenements) {
         if (e.type !== 'emis' || e.evt !== EVT.TEST_JETE) continue;
@@ -56,15 +51,13 @@ export function jouerLEpreuve(groupe: readonly Combatant[], epreuve: Epreuve, gr
         if (jet.reference.genre === 'competence' && jet.reference.id === competence) resolu = jet;
       }
       if (r.refus) { journal.push(r.refus); refus = r.refus; }
-    },
-  );
+  });
+  const { partie, pomper } = pilote;
   pomper();
-  const action = gestesDExploration(partie.etat() as Jeu).find((g) => g.gestes.some(({ args }) => args[0] === ENTITE && args[1] === ENTITE));
-  for (const { verbe, args } of action?.gestes ?? []) envoyer(verbe, args);
+  jouer(pilote);
   pomper();
   const { party, partyWiped } = partie.etat();
   const rendu = party.map((c) => structuredClone(c));
-  partie.fermer();
   const jet = resolu as TestJete | null;
   if (jet) {
     const { porteur, issue } = jet;

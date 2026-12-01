@@ -2,7 +2,7 @@
 // Pour chaque réf `<ABRÉV> NN l.X[-Y]` ATTACHÉE à une citation verbatim « … », on relocalise la
 // citation par MATCH EXACT (normalisé, accents conservés) dans le `.md` source courant, et on
 // vérifie/répare le numéro de ligne (une ré-extraction Marker fait dériver les lignes). La réf est
-// attachée APRÈS la citation (`« … » LDB 6 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
+// attachée APRÈS la citation (`« … » LDB 7 l.5`) ou EN TÊTE (`(l.24) : « … »`, `citationsEnTete`, #2199).
 //   node scripts/raw/reanchor.mjs            → rapport + GATE (exit 1 sur dérive/ambigu/hausse ❌)
 //   node scripts/raw/reanchor.mjs --apply    → réécrit dans les fiches les dérives HIGH (citation unique)
 //   node scripts/raw/reanchor.mjs --check    → même GATE, puis comparaison du rapport au disque
@@ -347,7 +347,7 @@ export function porterSite(s, carteDe) {
 // `App.2 `, `Nain 30, `, `–18, `) et toute SOURCE nommée (sigle de `BOOKS`, dossier `Source/<livre>/`,
 // `VO`) rendent le rattachement INCERTAIN, et les continuations suivantes de la ligne en héritent.
 // Candidats `{ abbr, ch }` : l'hôte, puis la dernière source nommée de l'écart avec chaque numéro qui la
-// suit (`NADJ (…) « 15 - _GoBack.md »`) — sans source nommée, l'hôte avec le numéro collé au `l.`.
+// suit (`NADJ (…) « 15 - Le Peuple des Landes.md »`) — sans source nommée, l'hôte avec le numéro collé au `l.`.
 const MULTI_CHAPITRES_RE = /^\s*\/\s*(?:ch\.)?(\d+)\s+$/
 const NUMERO_COLLE_RE = /(\d+)\s+$/
 const SIGLE_DU_DOSSIER = new Map(BOOKS.map(([abbr, dir]) => [`${dir}/`, abbr]))

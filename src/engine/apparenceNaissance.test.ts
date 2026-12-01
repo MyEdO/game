@@ -1,6 +1,14 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { itemFromTrappingRef, itemFromTrappingById, itemFromGive, contexteDeNaissanceDObjet, recomputeLoadout } from './items';
+import {
+  itemFromTrappingRef,
+  itemFromTrappingById,
+  itemFromGive,
+  contexteDeNaissanceDObjet,
+  inventaireDesDotations,
+  preparerLesObjetsDuCatalogue,
+  recomputeLoadout,
+} from './items';
 import { apparencesCandidates } from './items';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { objetDuNarratif } from '../noyau/monde/resolveursDuNarratif';
@@ -9,6 +17,7 @@ import { applyOps } from './ops';
 import { makeRNG } from './dice';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
+import { dotationDeCatalogueSchema, possessionDeCreatureSchema, trappingRefSchema } from '../data/schemas/grammaire/reference';
 import { herosDeNaissance, poserVariantesDeNaissance, restaurerApparencesDeNaissance, varianteDeNaissance } from './apparenceNaissance.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
@@ -80,9 +89,16 @@ describe('apparence décidée à la naissance', () => {
 
   it('une décision d’auteur prime le contexte, même en son absence', () => {
     poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'auteur', especes: ['humains-reiklander'] }));
+    const ref = parserSousCatalogue(dotationDeCatalogueSchema, {
+      id: 'arme-simple', apparence: { id: 'auteur' }, qualityChoice: 'qualite',
+    }, catalogueDuProcessus());
+    expect(ref.success, ref.error?.message).toBe(true);
+    if (!ref.success) return;
     for (const contexte of [undefined, { espece: 'nains' }]) {
       const objet = itemFromGive({ trappingId: 'arme-simple', apparence: { id: 'auteur' } }, idsDeTest, undefined, undefined, contexte);
       expect(objet.apparence).toBe('auteur');
+      const dotations = preparerLesObjetsDuCatalogue([ref.data], {}, makeRNG(1));
+      expect(inventaireDesDotations(dotations, idsDeTest, contexte)[0].apparence).toBe('auteur');
     }
   });
 
@@ -91,16 +107,31 @@ describe('apparence décidée à la naissance', () => {
     expect(() => itemFromGive({ custom: 'Souvenir', apparence: { id: 'cape' } }, idsDeTest)).toThrow(/custom.*cape/);
   });
 
-  it('les refs d’auteur sont validées au parse pour l’effet et l’op', () => {
+  it('les refs d’auteur sont validées au parse pour l’effet, l’op et la dotation', () => {
     poserVariantesDeNaissance(varianteDeNaissance());
     for (const [schema, payload] of [
       [giveTrappingSchema, { type: 'giveTrapping', objet: { id: 'arme-simple' } }],
       [gameOpSchema, { op: 'giveTrapping', objet: { id: 'arme-simple' } }],
+      [dotationDeCatalogueSchema, { id: 'arme-simple' }],
     ] as const) {
       expect(parserSousCatalogue(schema, { ...payload, apparence: { id: 'naissance-naine' } }, catalogueDuProcessus()).success).toBe(true);
       const refus = parserSousCatalogue(schema, { ...payload, apparence: { id: 'inconnue-naissance' } }, catalogueDuProcessus());
       expect(refus.success).toBe(false);
       if (!refus.success) expect(refus.error.message).toContain('inconnue-naissance');
+    }
+    const cat = catalogueDuProcessus();
+    const dotation = (id: string) => ({ id: 'arme-simple', apparence: { id } });
+    expect(parserSousCatalogue(dotationDeCatalogueSchema, dotation('cape'), cat).error?.issues).toContainEqual(
+      expect.objectContaining({ path: ['apparence', 'id'], message: expect.stringMatching(/arme-simple.*cape/) }),
+    );
+    const choix = (branche: unknown) => ({ pick: 1, of: [branche, { id: 'dague' }] });
+    expect(parserSousCatalogue(trappingRefSchema, choix(dotation('naissance-naine')), cat).success).toBe(true);
+    expect(parserSousCatalogue(trappingRefSchema, choix(dotation('cape')), cat).success).toBe(false);
+    expect(parserSousCatalogue(possessionDeCreatureSchema, { id: 'arme-simple', qualityChoice: 'qualite' }, cat).success).toBe(true);
+    expect(parserSousCatalogue(possessionDeCreatureSchema, dotation('naissance-naine'), cat).success).toBe(false);
+    for (const schema of [trappingRefSchema, possessionDeCreatureSchema]) {
+      expect(parserSousCatalogue(schema, choix({ lot: [{ id: 'arme-simple' }, { id: 'dague' }] }), cat).success).toBe(true);
+      expect(parserSousCatalogue(schema, choix({ lot: [dotation('naissance-naine'), { id: 'dague' }] }), cat).success).toBe(false);
     }
   });
 

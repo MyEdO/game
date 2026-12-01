@@ -139,10 +139,27 @@ function observer(jet: JetDeTest, r: TestResult, forcee: boolean): TestResult {
   return r;
 }
 
-/** Le dé `roll` jeté pour `jet` contre `cible` (avant bornage) : l'issue d'un jet NEUF, que l'observateur reçoit. Un
- *  dé déjà posé se relit par `evaluateTest`, qui n'observe rien. */
+/** Ce que les sources d'Avantage et de Désavantage du porteur font d'un jet NEUF (CRB 024 l.46-50) : le dé retenu et les
+ *  DR ajoutés, `undefined` quand rien ne change. Le moteur ne connaît pas l'état (règle 3 d'AGENTS.md) : le noyau le pose
+ *  (`brancherLeJeu`). Absent ⇒ aucune modulation. */
+export type ModulateurDesJets = (jet: JetDeTest, roll: number, cible: number) => { roll: number; dr: number } | undefined;
+
+let modulateur: ModulateurDesJets | undefined;
+
+/** Pose le modulateur et REND le précédent, au patron de `poserLObservateurDesJets`. */
+export function poserLeModulateurDesJets(fn: ModulateurDesJets | undefined): ModulateurDesJets | undefined {
+  const precedent = modulateur;
+  modulateur = fn;
+  return precedent;
+}
+
+/** Le dé `roll` jeté pour `jet` contre `cible` (avant bornage) : l'issue d'un jet NEUF, modulée par l'Avantage et le
+ *  Désavantage du porteur (`ModulateurDesJets`), que l'observateur reçoit. Un dé déjà posé se relit par `evaluateTest`,
+ *  qui n'observe rien. CRB 024 l.46-50 */
 export function jeterLeDe(jet: JetDeTest, roll: number, cible: number, base?: number, policy: TestPolicy = getTestPolicy()): TestResult {
-  return observer(jet, evaluateTest(roll, cible, base, policy), false);
+  const m = modulateur?.(jet, roll, cible);
+  const r = evaluateTest(m?.roll ?? roll, cible, base, policy);
+  return observer(jet, m?.dr ? { ...r, sl: r.sl + m.dr } : r, false);
 }
 
 /** Le d100 jeté pour `jet` contre `cible` (avant bornage, LDB 12 l.7-13). */
@@ -280,8 +297,18 @@ export interface CombinedTestResult {
  *  Compétences). Réutilise `evaluateTest` (bandes/DR identiques) pour chaque cible. PUR : la primitive
  *  est neutre ; l'activation (règle `test-combined`) et le branchement des issues vivent côté flux. */
 export function evaluateCombinedTest(roll: number, target1: number, target2: number, policy: TestPolicy = getTestPolicy()): CombinedTestResult {
-  const a = evaluateTest(roll, target1, undefined, policy);
-  const b = evaluateTest(roll, target2, undefined, policy);
+  return combinerLesTests(roll, evaluateTest(roll, target1, undefined, policy), evaluateTest(roll, target2, undefined, policy));
+}
+
+/** Le Test combiné NEUF : le d100 `roll` jeté pour chacun de ses deux Tests (`jeterLeDe`, chacun modulé par l'Avantage
+ *  et le Désavantage de son porteur), puis lus ensemble sur le dé retenu du premier. LDB 12 l.206 ; CRB 024 l.46-50 */
+export function jeterLeCombine(jet1: JetDeTest, jet2: JetDeTest, roll: number, target1: number, target2: number, policy: TestPolicy = getTestPolicy()): CombinedTestResult {
+  const a = jeterLeDe(jet1, roll, target1, undefined, policy);
+  return combinerLesTests(a.roll, a, jeterLeDe(jet2, roll, target2, undefined, policy));
+}
+
+/** Les deux issues `a` et `b` d'un Test combiné sur le d100 `roll`, lues ensemble. LDB 12 l.206 */
+export function combinerLesTests(roll: number, a: TestResult, b: TestResult): CombinedTestResult {
   const passed = (a.success ? 1 : 0) + (b.success ? 1 : 0);
   return { roll, a, b, level: passed === 2 ? 'full' : passed === 1 ? 'partial' : 'fail' };
 }

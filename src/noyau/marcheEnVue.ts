@@ -80,7 +80,7 @@ export function marcheEnVue(s: Jeu): MarcheEnVue | null {
         const plan = planDeTransfert(tous, { fromId: c.id, lotId: l.uid });
         return {
           uid: l.uid, cargo: l.cargoId, nom: findCargoById(l.cargoId)?.label ?? l.cargoId, enc: l.enc, prixParEnc: enCo(l.basePriceGold),
-          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente },
+          vendre: { geste: choix(cle, 'vendre', l.uid), refus: vente ?? formule.refusDeVente(s, l.cargoId) },
           brader: { geste: choix(cle, 'jeter', l.uid), refus: vente ?? formule.refusDeBradage(s, l.cargoId) },
           deplacer: {
             geste: { verbe: 'deplacerLaCargaison', args: [l.uid, plan.to?.id ?? '', plan.enc] }, refus: plan.refus,

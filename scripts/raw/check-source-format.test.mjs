@@ -62,9 +62,9 @@ test('un dossier au FORMAT canonique ne rend AUCUN écart', () => {
 
 test('ligne1-hors-format : `*Folio N+*` et `# Titre` sont NOMMÉS, la tranche d’UNE page est canonique', () => {
   assert.equal(formeDeLigne1('*Pages PDF 10-23*'), null)
-  // Un chapitre d'UNE page rend `*Pages PDF 48*` (LDB `06 - Classes.md` l.1) : canonique aussi.
-  assert.equal(formeDeLigne1('*Pages PDF 48*'), null)
-  assert.equal(ligne1DePlage(48, 48), '*Pages PDF 48*')
+  // Un chapitre d'UNE page rend `*Pages PDF 304*` (LDB `66 - Nourriture, boisson et hebergement.md` l.1) : canonique aussi.
+  assert.equal(formeDeLigne1('*Pages PDF 304*'), null)
+  assert.equal(ligne1DePlage(304, 304), '*Pages PDF 304*')
   assert.equal(formeDeLigne1('*Folio 3+*'), '*Folio N+*')
   assert.equal(formeDeLigne1('# CRÉDITS'), '# Titre')
   assert.equal(formeDeLigne1(''), '(ligne vide)')
@@ -435,7 +435,7 @@ test('familles() n’est pas AVEUGLE : un dossier tout-défaut les rend TOUTES',
   assert.deepEqual([...new Set(familles(fichiers))].sort(), [...FAMILLES].sort())
 })
 
-// SURVIE de l'échéance (#1820) : régénérer pour ajouter UNE entrée ne redate pas les autres. La
+// SURVIE de l'échéance : régénérer pour ajouter UNE entrée ne redate pas les autres. La
 // règle est `survieDeLecheance` (`scripts/guards/lib/stock.mjs`) ; ce test-ci tient son CÂBLAGE —
 // `entreesRegenerees`, puis `texteRegenere`, qui est ce que la commande de régénération écrit.
 test('`regenerations` CONSERVE les comptes « à la naissance » du stock en place (#1739)', () => {

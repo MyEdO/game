@@ -4773,6 +4773,7 @@
          "cost": {
           "silver": 4
          },
+         "aliment": true,
          "flow": {
           "kind": "sequence",
           "etapes": [
@@ -27281,6 +27282,9 @@
      "diligence"
     ],
     "inns": true,
+    "ancreRegionaleDesHaltes": {
+     "id": "arene-hub"
+    },
     "perils": [
      {
       "label": "Charrette de réfugiés",
@@ -27356,6 +27360,30 @@
      "encounter": "enc-embuscade"
     }
    }
+  ]
+ },
+ "regions": {
+  "terres-de-l-arene": [
+   "Les Terres de l’Arène",
+   [
+    "arene-hub",
+    "arene-exp-foret",
+    "arene-exp-marais",
+    "arene-exp-village",
+    "arene-zone1",
+    "arene-zone2",
+    "arene-zone3",
+    "arene-zone4",
+    "arene-zone5",
+    "arene-zone6",
+    "arene-zone7",
+    "arene-zone8",
+    "arene-zone9",
+    "arene-zone10",
+    "arene-zone11",
+    "arene-zone12",
+    "arene-zone13"
+   ]
   ]
  }
 }

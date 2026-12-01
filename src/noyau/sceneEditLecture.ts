@@ -558,9 +558,8 @@ export interface CadreDuPorteur { scene: Scene; projet: Pick<ProjectDoc, 'scenes
 /** Le projet édité : le document que tient un cran de l'historique de l'éditeur. */
 export type ProjetDEdition = Omit<ProjectDoc, 'schema'>;
 
-/** Les réglages du projet édité que porte le projet lui-même, hors de ses scènes, de sa carte et de son narratif : ses
- *  axes actifs (#409), sous son identifiant. */
-export type ReglagesDuProjet = Pick<ProjetDEdition, 'id' | 'activeAxes'>;
+/** Les réglages que porte le projet édité sous son identifiant. */
+export type ReglagesDuProjet = Pick<ProjetDEdition, 'id' | 'activeAxes' | 'regions'>;
 
 /** Le type de chaque document du projet édité où vit un porteur. */
 interface TypesDesDocuments { scene: Scene; carte: NonNullable<ProjectDoc['worldMap']>; narratif: ProjectDoc['narratif']; projet: ReglagesDuProjet }
@@ -581,7 +580,7 @@ export interface DocumentDuProjet<T> {
 
 /** Les documents du projet édité : la scène montrée, sous son identifiant, la carte du monde et le narratif, chacun seul
  *  de sa sorte au projet, sous elle, et ses réglages (`ReglagesDuProjet`), sous `projet`, lus et écrits au projet, sous
- *  son schéma, où les axes actifs sont facultatifs. La carte absente du projet en reçoit une vide (`emptyWorldMap`), sous un identifiant
+ *  son schéma. La carte absente du projet en reçoit une vide (`emptyWorldMap`), sous un identifiant
  *  qu'aucune de ses scènes ne porte : la validation range ses avertissements sous lui (`Warning.sceneId`). #3606 */
 export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<TypesDesDocuments[K]> } = {
   scene: {
@@ -600,8 +599,16 @@ export const DOCUMENTS: { readonly [K in SorteDeDocument]: DocumentDuProjet<Type
   narratif: { id: () => 'narratif', lire: (projet) => projet.narratif, ecrire: (projet, _sceneId, narratif) => ({ ...projet, narratif }), schema: narratifSchema },
   projet: {
     id: () => 'projet',
-    lire: ({ id, activeAxes }) => (activeAxes === undefined ? { id } : { id, activeAxes }),
-    ecrire: ({ activeAxes: _avant, ...projet }, _sceneId, { activeAxes }) => (activeAxes === undefined ? projet : { ...projet, activeAxes }),
+    lire: ({ id, activeAxes, regions }) => ({
+      id,
+      ...(activeAxes !== undefined ? { activeAxes } : {}),
+      ...(regions !== undefined ? { regions } : {}),
+    }),
+    ecrire: ({ activeAxes: _axes, regions: _regions, ...projet }, _sceneId, { activeAxes, regions }) => ({
+      ...projet,
+      ...(activeAxes !== undefined ? { activeAxes } : {}),
+      ...(regions !== undefined ? { regions } : {}),
+    }),
     schema: projetSchema,
   },
 };
@@ -1146,7 +1153,7 @@ export const FORMULAIRES: { readonly [S in SorteDePorteur]: FormulaireDuPorteur<
   lieu: { acces: { document: 'carte', collection: 'places' }, sel: 'place', schema: mapPlaceSchema, portee: 'worldMap', logique: true, champs: champsDuLieu, choix: choixDuLieu },
   route: { acces: { document: 'carte', collection: 'routes' }, sel: 'route', schema: mapRouteSchema, portee: 'worldMap', logique: true, champs: () => CHAMPS_DE_LA_ROUTE, choix: choixDeLaRoute },
   carte: { acces: { document: 'carte' }, schema: worldMapSchema, portee: 'worldMap', champs: () => [['label'], ['background'], ['params']] },
-  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes']] },
+  projet: { acces: { document: 'projet' }, schema: projetSchema, champs: () => [['activeAxes'], ['regions']] },
   ...formulairesDesRegistres,
   ecart: { acces: { document: 'narratif', collection: 'ecartes' }, sel: 'ecart', schema: ecartSchema, portee: 'narratif', logique: true, champs: () => [['motif']] },
   narratif: { acces: { document: 'narratif' }, schema: narratifSchema, portee: 'narratif', champs: () => [['ouverture'], ['cloture']] },
@@ -1368,7 +1375,8 @@ export function choixDuChamp<S extends SorteDePorteur>(sorte: S, donnee: DonneeD
   const noeuds = noeudsAuChemin(formulaire.schema, donnee, chemin, (ancetres, valeur) => {
     for (const n of ancetres) if (porteesOuvertes(n).includes(OBJETS_DU_PROJET)) ouvreursInterieursDesObjets.push([n, valeur]);
   });
-  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, donnee], cadre), ouvreursInterieursDesObjets.reverse());
+  const porteur = sorte === 'projet' ? cadre.projet : donnee;
+  const locaux = choixDeLaReferenceLocale(noeuds, ouvreursDuCadre([formulaire.schema, porteur], cadre), ouvreursInterieursDesObjets.reverse());
   const duPorteur = formulaire.choix?.(donnee, chemin, cadre);
   return locaux && duPorteur ? duPorteur.filter((c) => locaux.some((l) => jsonCanonique(l.valeur) === jsonCanonique(c.valeur))) : locaux ?? duPorteur;
 }

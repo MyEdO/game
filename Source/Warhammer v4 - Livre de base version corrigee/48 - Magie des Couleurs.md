@@ -1,4 +1,4 @@
-*Pages PDF 247-255*
+*Pages PDF 247-257*
 
 # <span id="page-246-0" data-folio="245"></span>**MAGIE DES COULEURS**
 

@@ -24,6 +24,8 @@ const { SANS_LIVRE_DEFINITIF } = await import('../../../src/data/schemas/grammai
 export function isCitedItem(item) {
   if (!estObjet(item)) return false;
   if (estObjet(item.source) && typeof item.source.book === 'string') return true;
+  // L'ADRESSE de sa prose au livre (`descRef`, `src/data/schemas/grammaire/prose.ts`) cite l'entrée : livre et chapitre.
+  if (estObjet(item.descRef) && typeof item.descRef.book === 'string') return true;
   if (typeof item.maison === 'string' && item.maison.length > 0) return true;
   if (Array.isArray(item.alsoIn) && item.alsoIn.some((ref) => estObjet(ref) && typeof ref.book === 'string' && typeof ref.page === 'number')) return true;
   return false;
@@ -54,13 +56,19 @@ function entryLabel(item, key, idx) {
  * ET au moins une RANGÉE cite déjà sa source (signe que ce dataset suit la convention PAR ENTRÉE —
  * un dataset-liste ordinaire dont une entrée aurait un champ `entries` de sous-objets NON cités
  * reste en forme `array`, son dénominateur inchangé).
- * Mesuré le 2026-08-28 sur les 2 racines : `miscast.json` est le SEUL dataset-liste concerné.
+ * Le critère se juge PAR DOCUMENT (`citeSesRangees`) : dans `tables.json`, seuls les documents dont une rangée cite
+ * (les tables d'intermède, rangées adressées au livre) suivent la convention par rangée ; les autres tables y sont
+ * couvertes par la `source` de leur document, comme un dataset-liste ordinaire.
  * @param {unknown[]} data @returns {boolean}
  */
 function estListeDeDocumentsPorteurs(data) {
-  const porteurs = data.filter((d) => estObjet(d) && Array.isArray(d.entries) && d.entries.length > 0 && d.entries.every(estObjet));
-  if (!porteurs.length) return false;
-  return porteurs.some((d) => /** @type {unknown[]} */ (d.entries).some(isCitedItem));
+  return data.some(citeSesRangees);
+}
+
+/** Le document suit-il la convention de citation PAR RANGÉE : une charge `entries[]` non vide d'objets, dont au
+ *  moins une rangée cite sa source ? @param {unknown} doc @returns {boolean} */
+function citeSesRangees(doc) {
+  return estObjet(doc) && Array.isArray(doc.entries) && doc.entries.length > 0 && doc.entries.every(estObjet) && doc.entries.some(isCitedItem);
 }
 
 /** Nœud `{ die, entries }` d'une sous-table tirée (`tableTiree`, `src/data/schemas/grammaire/document.ts`). */
@@ -73,7 +81,8 @@ function estTableTiree(v) {
  * - `array` : le fichier racine EST le tableau d'entrées (`skills.json`, `talents.json`…).
  * - `array-of-documents` : le fichier racine est un tableau de DOCUMENTS PORTEURS, chacun avec sa
  *   charge `entries[]` (`options.rangee` de la fabrique, `miscast.json`) — on compte les documents ET
- *   leurs rangées, chaque manquant nommé `<id-du-document>.<id-de-la-rangée>`.
+ *   les rangées de ceux qui citent par rangée (`citeSesRangees`), chaque manquant nommé
+ *   `<id-du-document>.<id-de-la-rangée>`.
  * - `map-of-lists` : objet racine dont une ou plusieurs propriétés DIRECTES sont des tableaux
  *   d'objets ET dont AU MOINS UN item de ces tableaux cite déjà sa source individuellement —
  *   signe que ce dataset suit la convention PAR ENTRÉE (`sea-weather.json.precipitations`,
@@ -99,8 +108,8 @@ export function auditDataset(data) {
         const etiquette = entryLabel(doc, '', i);
         if (isCitedItem(doc)) cited++;
         else missing.push(etiquette);
-        if (!estObjet(doc) || !Array.isArray(doc.entries)) return;
-        doc.entries.forEach((row, j) => {
+        if (!citeSesRangees(doc)) return;
+        /** @type {unknown[]} */ (doc.entries).forEach((row, j) => {
           total++;
           if (isCitedItem(row)) cited++;
           else missing.push(entryLabel(row, etiquette, j));

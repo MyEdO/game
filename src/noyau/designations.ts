@@ -37,6 +37,7 @@ import { objetDuNarratif } from './monde/resolveursDuNarratif';
 import { FLOWS } from './rollFlowSpecs';
 import { FLOW_VERBS, type FlowKey } from './flowVerbs';
 import { traitsPsyChoisissables } from './verdictsDInterlude';
+import { disciplinesDeDressage } from './dressageDInterlude';
 import { actorIn } from './monde/combatants';
 import { choixDeCiblesEnAttente } from './reglagesDIncantation';
 import { adversairesADistraire, adversairesDuBattement, availableAttacks } from './combatManeuvers';
@@ -209,6 +210,8 @@ export type IdDeStadeDIndice = string;
 /** Un Trait psychologique porté par un héros du groupe, par sa clé d'instance (`traitsPsyChoisissables`,
  *  `verdictsDInterlude.ts`). */
 export type IdDeTraitPsyPorte = string;
+/** Une discipline que l'Activité Dressage peut apprendre à l'animal. LDB 85 l.100-118 ; CRB 115 l.334-354 */
+export type IdDeDisciplineDeDressage = string;
 /** Une classe de passage d'un véhicule à passage payant (`VehicleData.travel.classes`). */
 export type IdDeClasseDePassage = string;
 /** Une option d'une étape « choix » de la séquence ouverte, par sa clé (`CascadeStep.options`). */
@@ -433,6 +436,7 @@ export const DESIGNATIONS = {
     lire: (s) => sansDoublon(Object.values(s.clues).flatMap((c) => [c.stadeCourant, ...c.historique.map((h) => h.stade)])),
     nom: (_s) => sansNom,
   },
+  IdDeDisciplineDeDressage: { mot: 'id de discipline de dressage', lire: () => ids(disciplinesDeDressage()), nom: () => parLabel(disciplinesDeDressage()) },
   IdDeTraitPsyPorte: {
     mot: 'id de Trait psychologique porté',
     lire: (s) => sansDoublon(lesTraitsPsyPortes(s).map((x) => x.cle)),

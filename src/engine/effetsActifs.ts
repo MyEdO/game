@@ -1,6 +1,9 @@
 import type { ActiveEffect, Combatant } from './types';
 import { blessuresReconciliees } from './characteristics';
 
+/** CRB 047 l.41 */
+export const EFFET_DU_RABAIS_D_INTERMEDE = 'rabais-d-intermede';
+
 /** LDB 46 l.119 */
 export function applyActiveEffect(target: Combatant, effect: ActiveEffect) {
   target.activeEffects = target.activeEffects ?? [];

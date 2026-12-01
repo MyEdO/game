@@ -57,28 +57,28 @@ Armour gets heavier and more expensive the larger the creature it is made for. F
 
 <span id="page-306-0" data-folio="307"></span>**ARMOUR**
 
-| Armour                          | Price     | Enc | Availability | Penalty          | Locations  | AP | Qualities and Flaws      |  |
-|---------------------------------|-----------|-----|--------------|------------------|------------|----|--------------------------|--|
-| SHIELDS                         |           |     |              |                  |            |    |                          |  |
-| Buckler                         | 1 GC      | 1   | Common       | –                | –          | 1  | Shield                   |  |
-| Shield                          | 2 GC      | 2   | Common       | –                | –          | 2  | Shield                   |  |
-| Large Shield                    | 3 GC      | 3   | Common       | –                | –          | 3  | Shield                   |  |
-| LEATHER (or QUILTED or PADDED)* |           |     |              |                  |            |    |                          |  |
-| Leather Coif                    | 2 GC      | 0   | Common       | –                | Head       | 1  | Partial                  |  |
-| Leather Jack                    | 3 GC      | 1   | Common       | –                | Arms, Body | 1  | –                        |  |
-| Leather Jerkin                  | 2 GC 10/– | 1   | Common       | –                | Body       | 1  | –                        |  |
-| Leather Leggings                | 3 GC      | 1   | Common       | –                | Legs       | 1  | –                        |  |
-| MAIL**                          |           |     |              |                  |            |    |                          |  |
-| Mail Chausses                   | 10 GC     | 3   | Scarce       | –                | Legs       | 2  | Flexible                 |  |
-| Mail Coat                       | 20 GC     | 3   | Scarce       | –                | Arms, Body | 2  | Flexible                 |  |
-| Mail Coif                       | 6 GC      | 1   | Scarce       | –                | Head       | 2  | Flexible, Partial        |  |
-| Mail Shirt                      | 16 GC     | 2   | Common       | –                | Body       | 2  | Flexible                 |  |
-| PLATE**                         |           |     |              |                  |            |    |                          |  |
-| Bracers                         | 12 GC     | 2   | Rare         | –                | Arms       | 2  | Impenetrable, Weakpoints |  |
-| Breastplate                     | 15 GC     | 3   | Scarce       | –                | Body       | 2  | Impenetrable, Weakpoints |  |
-| Helm                            | 5 GC      | 2   | Rare         | –2 SL Perception | Head       | 2  | Impenetrable, Weakpoints |  |
-| Open Helm                       | 3 GC      | 1   | Common       | –                | Head       | 2  | Partial                  |  |
-| Plate Leggings                  | 12 GC     | 3   | Rare         | –                | Legs       | 2  | Impenetrable, Weakpoints |  |
+| Armour                          | Price     | Enc | Availability | Penalty          | Locations  | AP | Qualities and Flaws      |
+|---------------------------------|-----------|-----|--------------|------------------|------------|----|--------------------------|
+| SHIELDS                         |           |     |              |                  |            |    |                          |
+| Buckler                         | 1 GC      | 1   | Common       | –                | –          | 1  | Shield                   |
+| Shield                          | 2 GC      | 2   | Common       | –                | –          | 2  | Shield                   |
+| Large Shield                    | 3 GC      | 3   | Common       | –                | –          | 3  | Shield                   |
+| LEATHER (or QUILTED or PADDED)* |           |     |              |                  |            |    |                          |
+| Leather Coif                    | 2 GC      | 0   | Common       | –                | Head       | 1  | Partial                  |
+| Leather Jack                    | 3 GC      | 1   | Common       | –                | Arms, Body | 1  | –                        |
+| Leather Jerkin                  | 2 GC 10/– | 1   | Common       | –                | Body       | 1  | –                        |
+| Leather Leggings                | 3 GC      | 1   | Common       | –                | Legs       | 1  | –                        |
+| MAIL**                          |           |     |              |                  |            |    |                          |
+| Mail Chausses                   | 10 GC     | 3   | Scarce       | –                | Legs       | 2  | Flexible                 |
+| Mail Coat                       | 20 GC     | 3   | Scarce       | –                | Arms, Body | 2  | Flexible                 |
+| Mail Coif                       | 6 GC      | 1   | Scarce       | –                | Head       | 2  | Flexible, Partial        |
+| Mail Shirt                      | 16 GC     | 2   | Common       | –                | Body       | 2  | Flexible                 |
+| PLATE**                         |           |     |              |                  |            |    |                          |
+| Bracers                         | 12 GC     | 2   | Rare         | –                | Arms       | 2  | Impenetrable, Weakpoints |
+| Breastplate                     | 15 GC     | 3   | Scarce       | –                | Body       | 2  | Impenetrable, Weakpoints |
+| Helm                            | 5 GC      | 2   | Rare         | –2 SL Perception | Head       | 2  | Impenetrable, Weakpoints |
+| Open Helm                       | 3 GC      | 1   | Common       | –                | Head       | 2  | Partial                  |
+| Plate Leggings                  | 12 GC     | 3   | Rare         | –                | Legs       | 2  | Impenetrable, Weakpoints |
 
 \* Leather can be worn without penalty under any other armour.
 

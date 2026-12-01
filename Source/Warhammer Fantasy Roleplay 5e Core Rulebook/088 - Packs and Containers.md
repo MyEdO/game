@@ -6,21 +6,21 @@ Trappings can be packed into backpacks, sacks, and pouches, making them easier t
 
 **PACKS AND CONTAINERS**
 
-| Item            | Cost | Enc | Carries | Availability |  |
-|-----------------|------|-----|---------|--------------|--|
-| Backpack        | 5/–  | 2   | 4       | Common       |  |
-| Barrel          | 8/–  | 6   | 12      | Common       |  |
-| Cask            | 3/–  | 2   | 4       | Common       |  |
-| Flask           | 5/–  | 0   | 0       | Common       |  |
-| Jug             | 3/–  | 1   | 1       | Common       |  |
-| Pewter Stein | 7/–  | 0   | 0       | Common       |  |
-| Pouch           | 4d   | 0   | 1       | Common       |  |
-| Sack            | 1/–  | 2   | 4       | Common       |  |
-| Sack, Large     | 1/6  | 3   | 6       | Common       |  |
-| Saddlebags      | 18/– | 4   | 8       | Common       |  |
-| Sling Bag       | 1/–  | 1   | 2       | Common       |  |
-| Scroll Case     | 16/– | 0   | 0       | Scarce       |  |
-| Waterskin       | 1/–  | 1   | 1       | Common       |  |
+| Item            | Cost | Enc | Carries | Availability |
+|-----------------|------|-----|---------|--------------|
+| Backpack        | 5/–  | 2   | 4       | Common       |
+| Barrel          | 8/–  | 6   | 12      | Common       |
+| Cask            | 3/–  | 2   | 4       | Common       |
+| Flask           | 5/–  | 0   | 0       | Common       |
+| Jug             | 3/–  | 1   | 1       | Common       |
+| Pewter Stein | 7/–  | 0   | 0       | Common       |
+| Pouch           | 4d   | 0   | 1       | Common       |
+| Sack            | 1/–  | 2   | 4       | Common       |
+| Sack, Large     | 1/6  | 3   | 6       | Common       |
+| Saddlebags      | 18/– | 4   | 8       | Common       |
+| Sling Bag       | 1/–  | 1   | 2       | Common       |
+| Scroll Case     | 16/– | 0   | 0       | Scarce       |
+| Waterskin       | 1/–  | 1   | 1       | Common       |
 
 **Backpack:** Counts as 'worn' when strapped to your back
 

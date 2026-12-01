@@ -6,6 +6,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { drainer, table, enFocus } from './pont.testkit';
+import { renoncerAuChoixDInterlude } from '../recettes/ecran';
 import type { Bouton, Choix, Element, Entite, Jauge } from '../../../src/hote/elements';
 import type { Suite } from './pont';
 
@@ -20,7 +21,7 @@ describe('la bataille de masse par le pont', () => {
     let suite = drainer(appel, appel('demarrer', { scenario: 'bataille-de-masse', graine: 7 })).suite;
     for (let pas = 0; suite.vue.disposition !== 'batailleDeMasse'; pas++) {
       expect(pas, 'l’interlude se clôt').toBeLessThan(15);
-      suite = jouer(focus(suite));
+      suite = jouer(enFocus(suite.vue) ?? renoncerAuChoixDInterlude(suite.vue)!);
     }
     let c = corps(suite);
     expect(c['bataille/round'], 'le Round').toMatchObject({ texte: 'Round de bataille 1 / 3' });

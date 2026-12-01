@@ -71,6 +71,19 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
     expect(evalCondition({ kind: 'hasItem', objet: { id: TROPHEE }, count: 7 }, condCtx(get))).toBe(false);
   });
 
+  it('l’objet détenu en réserve compte pour la même portée que le paiement', () => {
+    get().creerLaCompagnie('Bande');
+    const id = get().party[2].id;
+    get().mettreEnReserve(id);
+    expect(get().party).toHaveLength(2);
+    const check = { kind: 'hasItem', objet: { id: TROPHEE }, count: 5 } as const;
+    expect(evalCondition(check, condCtx(get))).toBe(false);
+    expect(evalCondition({ ...check, portee: 'compagnie' }, condCtx(get))).toBe(true);
+    applyEffects(get, set, [{ type: 'ops', ops: [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 5, portee: 'compagnie' }] }]);
+    expect(stocks()).toEqual([0, 0]);
+    expect(unitesDuTrapping(get().compagnies[0].reserve.map((m) => m.heros), TROPHEE)).toBe(1);
+  });
+
   it('l’op est inerte dans `applyOps` : le paiement se résout à la feuille d’Effet', () => {
     const h = get().party[0];
     expect(applyOps(h, [{ op: 'payerEnObjets', objet: { id: TROPHEE }, count: 1 }], { idNeuf: idsDeTest, rng: makeRNG(1) } as never)).toEqual([]);

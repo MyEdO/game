@@ -514,10 +514,9 @@ Trois points d'enregistrement, dans cet ordre :
    OBLIGATOIRE sur une entrée de fiche, `bloque` seul est refusé. Elle couvre tout topic de la fiche
    qui n'a pas d'entrée propre (la plus spécifique l'emporte), et `raw:reconcile` CRÉDITE les
    chapitres de cœur dont toutes les fiches qui les décrivent sont ainsi déclarées : aucune entrée
-   `B2 <ABRÉV> <ch>` à écrire au stock. L'entrée vit aussi longtemps que son ticket
-   (`scripts/git-hooks/porte-du-commit.mjs`, `evaluateRegistresPorteurs`, qui boucle sur les registres
-   PORTEURS de ticket listés par `scripts/hooks/registres-porteurs.json`) : à la fermeture elle part,
-   et tout topic encore non implémenté redevient orphelin, à ticketer nommément.
+   `B2 <ABRÉV> <ch>` à écrire au stock. Une entrée de fiche exige un ticket ouvert et doit couvrir au
+   moins un topic en B1 ou créditer effectivement un chapitre en B2, `raw:reconcile` refusant les
+   entrées sans couverture et `raw:implemente` les topics orphelins.
 2. **`docs/raw/sources.md`** — la page des sources est TRANSVERSE : elle vit à la racine de l'Atlas et
    porte les livres de TOUS les cœurs, quel que soit le cœur du livre ajouté (ou son absence de cœur).
    Y ajouter une ligne à la table *Les N livres* (abrév, titre, dossier,
@@ -937,6 +936,16 @@ sert d'arbitre — jamais comme source de la donnée affichée, qui reste recoll
   `HTML_TAG` vit dans `src/data/schemas/source/normalize.ts` et sert AUSSI au volet E de
   `src/data/prose-resolution.test.ts` : la prose **adressée** ne rend pas plus de HTML que la prose
   copiée — un `<br>` resté dans une cellule du `Source/` ne peut donc pas atteindre le joueur.
+- `node scripts/raw/check-folio-continuity.mjs` (`npm run raw:check-folio-continuity`) — continuité
+  des folios `data-folio`, refus DUR sans stock, chaque site nommé avec son geste : un **saut** dans un
+  fichier ; une **jonction**, quand le 1er folio d'un chapitre dépasse de plus de 1 le plus grand folio
+  ancré par tous les chapitres précédents du livre ; un **doublon**, folio ancré dans deux chapitres
+  dont l'ancre de l'antérieur n'ouvre aucun contenu, ni texte ni titre (l'ancre se retire ; un fichier
+  bouchon de page partagée n'ouvre aucun contenu, il se supprime) ; une **ligne 1** `*Pages PDF a[-b]*`
+  dont `a` et `b` ne valent pas la plus petite et la plus grande page ancrée (id `page-K-0` → page K+1 ;
+  la plage se recale aussi à la liste de découpe du livre s'il en a une). Une page réellement partagée, texte
+  des deux côtés, est légitime. L'index `00` est hors des volets entre chapitres. Seconde passe : les
+  ancres sans contenu, triées au PDF (`empty-folios-perdues-stock.json`, `empty-folios-benignes-stock.json`).
 - `node scripts/raw/check-source-tables.mjs` — tables cassées du `Source/` (cinq familles, stock
   nominatif décroissant `scripts/raw/source-tables-stock.json`) ; le geste est le tableau
   « défaut de table → geste » du §7. `npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-tables.mjs` régénère le stock après une

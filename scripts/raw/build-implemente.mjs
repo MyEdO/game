@@ -611,7 +611,7 @@ export function validerDette(entrees, { topics = new Set(), stems = new Set() } 
     if (estTopic && estFiche) erreurs.push(`id AMBIGU — topic ET fiche portent « ${e.id} »`)
     else if (estTopic) parTopic.set(e.id, e)
     else if (estFiche) {
-      if (!e.ticket) erreurs.push(`entrée de FICHE sans ticket : ${e.id} — une dette de fiche vit aussi longtemps que son ticket`)
+      if (!e.ticket) erreurs.push(`entrée de FICHE sans ticket : ${e.id} — renseigner le ticket ouvert qui porte cette dette`)
       parFiche.set(e.id, e)
     } else erreurs.push(`id inconnu des fiches : ${e.id}`)
   }
@@ -634,8 +634,7 @@ export function validerDette(entrees, { topics = new Set(), stems = new Set() } 
 
 /** Les topics qu'une entrée de FICHE couvre RÉELLEMENT parmi `topics` (`{ topic, implemente }` de sa
  *  fiche) : ni implémentés, ni porteurs d'une entrée propre. Passe par `detteDe`, donc par la MÊME
- *  règle de couverture que le rendu — source unique de la garde « entrée sans objet » et de la
- *  ventilation du rapport de réconciliation. */
+ *  règle de couverture que le rendu et le Sens B1 du rapport de réconciliation. */
 export function couvertureDe(entree, topics, dette) {
   return topics.filter((t) => dette.detteDe(t.topic, { implemente: t.implemente }) === entree)
 }
@@ -679,36 +678,10 @@ export function orphelinsDeDette(ctx, all = etatsDesTopics(ctx)) {
   return all.perTopic.filter((t) => !t.implemente && !ctx.dette.detteDe(t.topic, { implemente: false })).map((t) => t.topic)
 }
 
-/** Dual de `orphelinsDeDette` (#1825) : une entrée de FICHE qui ne couvre plus AUCUN topic — tous
- *  implémentés, ou tous porteurs de leur entrée propre — est SANS OBJET. Sans cette garde elle
- *  survivrait en silence jusqu'à la fermeture de son ticket, en masquant une couverture qui ne
- *  couvre rien. Rend `{ entree, couverts, total }` pour chaque entrée sans objet. */
-export function dettesDeFicheSansObjet(ctx, all = etatsDesTopics(ctx)) {
-  const parFiche = new Map()
-  for (const t of all.perTopic) {
-    const stem = stemDe(t.topic)
-    if (!parFiche.has(stem)) parFiche.set(stem, [])
-    parFiche.get(stem).push(t)
-  }
-  return ctx.dette.entreesDeFiche()
-    .map((entree) => {
-      const topics = parFiche.get(entree.id) ?? []
-      return { entree, couverts: couvertureDe(entree, topics, ctx.dette).length, total: topics.length }
-    })
-    .filter((e) => e.couverts === 0)
-}
-
 function printOrphans(orphans) {
   console.error(`raw:implemente — ${orphans.length} topic(s) NON IMPLÉMENTÉ(s) sans dette déclarée :`)
   for (const t of orphans) console.error(`  ${t}`)
   console.error('  → ticketer la dette (entrée `ticket`) ou consigner le blocage (entrée `bloque`) dans src/data/raw.manifest.json.')
-}
-
-function printSansObjet(sansObjet) {
-  console.error(`raw:implemente — ${sansObjet.length} entrée(s) de FICHE SANS OBJET (plus aucun topic couvert) :`)
-  for (const { entree, total } of sansObjet)
-    console.error(`  ${entree.id} (${entree.ticket}) — les ${total} topic(s) de docs/raw/${entree.id}.md sont implémentés ou portent leur propre entrée`)
-  console.error('  → retirer l\'entrée de src/data/raw.manifest.json ; fermer ou re-scoper son ticket.')
 }
 
 const citeParTestsSeulement = (t) => !t.implemente && t.testFiles.size > 0
@@ -748,16 +721,16 @@ export function* produire() {
   const ctx = buildContext()
   const all = etatsDesTopics(ctx)
   const orphans = orphelinsDeDette(ctx, all)
-  const sansObjet = dettesDeFicheSansObjet(ctx, all)
   if (!process.argv.includes('--dry')) for (const [path, out] of rendre(ctx)) yield {
     path, out,
     staleMsg: `raw:implemente — ${path} PÉRIMÉ`,
     rerunMsg: '→ npm run raw:implemente',
   }
   printStats(ctx, all, 0)
-  if (orphans.length) printOrphans(orphans)
-  if (sansObjet.length) printSansObjet(sansObjet)
-  if (orphans.length || sansObjet.length) process.exitCode = 1
+  if (orphans.length) {
+    printOrphans(orphans)
+    process.exitCode = 1
+  }
 }
 
 if (import.meta.main) await lancerDepuisCLI(import.meta, produire)
