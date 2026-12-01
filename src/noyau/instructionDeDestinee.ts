@@ -1,4 +1,4 @@
-import { rangeesNommees } from '../data';
+import { libelleOuAbsence, rangeesNommees } from '../data';
 import { talentAcquisitions } from '../engine/acquisitionTalents';
 import { entreeDeDonnee } from '../engine/journal';
 import { campOf, estUnHeros } from '../engine/relations';
@@ -101,7 +101,7 @@ export function ouvrirLesInstructionsDeDestinee(s: Jeu, set: Set, dossiers: Reco
     const rangee = prophetie.nature === 'table' ? rangeesNommees().find((r) => r.rangee.id === prophetie.rangee)?.rangee : undefined;
     const prediction = prophetie.nature === 'convenue'
       ? prophetie.texte
-      : rangee?.desc ?? rangee?.label ?? t('instructionDestinee.rangeeAbsente');
+      : rangee?.desc ?? libelleOuAbsence(rangee && { label: rangee.label ?? rangee.id }, 'rangee', prophetie.rangee);
     pushStep(set, () => choiceStep({
       id: `instruction-destinee-${defuntId}`,
       kind: INSTRUCTION,

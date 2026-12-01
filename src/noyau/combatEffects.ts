@@ -34,7 +34,7 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, tirerLaTable,
+import { applyOps, resolveFormula, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuPaiementEnObjets, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { rule } from '../engine/policy';
@@ -126,7 +126,13 @@ import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rations
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
 import { toBrass, fromBrass, toMoney } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, condCtx, conditionCtxDe, totalDesBourses } from './bourseFlow';
+import {
+  mouvementDeLaBourseDuGroupe,
+  condCtx,
+  conditionCtxDe,
+  totalDesBourses,
+  porteursDeLaCotisation,
+} from './bourseFlow';
 import { estOpDuMonde, jouerLesOpsDuMonde, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
@@ -1056,21 +1062,30 @@ export function entreesDesOpsDuMonde(lignes: ReturnType<typeof jouerLesOpsDuMond
   return lignes.map((ligne) => typeof ligne === 'string' ? ligneDeTexte(ligne) : ligne);
 }
 
-/** Résout les ops du MONDE de la feuille `e` (`jouerLesOpsDuMonde`), une fois chacune, quantités résolues sur le référent
- *  de scène (`referentDeScene`) ; rend la feuille sans elles, ou `null` s'il n'y reste rien. MDG 15 l.245-247 */
+/** MyEdO/game#5251 */
+function referentDOpDuMonde(s: Jeu, o: GameOp): Combatant | undefined {
+  const meneur = meneurDuMonde(s);
+  if (meneur) return meneur;
+  const compagnie = (estOpDeLaBourseDuGroupe(o) && o.groupe === 'compagnie')
+    || (estOpDuPaiementEnObjets(o) && o.portee === 'compagnie');
+  return compagnie ? porteursDeLaCotisation(s, 'compagnie').find((h) => !h.dead) : undefined;
+}
+
+/** MDG 15 l.245-247 ; LDB 22 l.64 ; CRB 046 l.5, l.89 */
 function resoudreLesOpsDuMonde(env: EffectEnv, e: EffectOp, rng: RNG): EffectOp | null {
   if (!e.ops.some(estOpDuMonde)) return e;
-  const { reste, lignes } = meneurDuMonde(env.get())
-    ? jouerLesOpsDuMonde(env.get, env.set, e.ops, {
-      label: e.label ?? env.label, rng, referent: () => referentDeScene(env.get, env.set),
-      heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
-      ...(env.source !== undefined ? { source: env.source } : {}),
-    })
-    : { reste: e.ops.filter((o) => !estOpDuMonde(o)), lignes: [] };
+  const { reste, lignes } = jouerLesOpsDuMonde(env.get, env.set, e.ops, {
+    label: e.label ?? env.label, rng,
+    referent: (o) => {
+      const porteur = referentDOpDuMonde(env.get(), o);
+      return porteur && (referentDuNavire(env.get, env.set) ?? porteur);
+    },
+    heros: () => env.targets(e.on === 'heros' ? 'heros' : 'groupe', e.heroId).map((c) => c.id),
+    ...(env.source !== undefined ? { source: env.source } : {}),
+  });
   for (const entree of entreesDesOpsDuMonde(lignes)) env.get().ecrireAuJournal(entree);
   return reste.length ? { ...e, ops: reste } : null;
 }
-
 /** La feuille `e` dont la durée `pendantJours` est TIRÉE une fois (sur `sujet`) puis bakée en échéance
  *  d'horloge, sous la source du Flow ; la durée se dit au journal. MDG 15 l.211-212, l.233-234 */
 function avecDureeTiree(env: EffectEnv, e: EffectOp, pendantJours: Formula, sujet: Combatant, rng: RNG): EffectOp {
@@ -1179,8 +1194,23 @@ function messageAttaquesSubiesMalPosee(e: { on?: EffectOp['on']; ops: readonly G
   return CIBLES_UNIQUES.includes(on) ? undefined : t('eff.attaquesSubiesSansCibleUnique', { on });
 }
 
-/** Le refus d'une op posée sur une cible qu'elle ne vise pas (op de navire, attaques subies). */
-export function messageOpHorsDeSaCible(e: { on?: EffectOp['on']; ops: readonly GameOp[] }): string | undefined {
+/** MyEdO/game#5251 */
+function operationImmediatePourUnMembre(o: GameOp): boolean {
+  switch (o.op) {
+    case 'money': return typeof o.montant.brass === 'number';
+    case 'giveTrapping': return (o.count === undefined || typeof o.count === 'number') && o.perSL === undefined && !o.price;
+    case 'heal': return typeof o.amount === 'number' && o.perSL === undefined;
+    case 'cureCriticalWound': return o.countPerSL === undefined;
+    case 'removeCondition': return true;
+    case 'gainResource': return o.perSL === undefined && !o.temporary;
+    default: return false;
+  }
+}
+
+/** Le refus d'une opération posée sur une cible qu'elle ne vise pas. */
+export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops: readonly GameOp[] }): string | undefined {
+  if (e.portee === 'compagnie' && (e.pendantJours !== undefined || e.untilTime !== undefined || !e.ops.every(operationImmediatePourUnMembre)
+    || (e.on !== undefined && e.on !== 'groupe' && e.on !== 'heros'))) return t('eff.porteeCompagnieImmediate');
   return messageOpDuNavireHorsNavire(e) ?? messageAttaquesSubiesMalPosee(e);
 }
 
@@ -1505,8 +1535,9 @@ function ouvrirLeChoixDuFlow(get: Get, set: SetFn, node: Extract<Flow, { kind: '
 /** Les héros vivants qui ouvrent la `gate` du Test, évaluée sur chacun seul. MDG 15 l.197, l.231 */
 function testeursAdmis(s: EtatDeJeu, test: FlowTest, cc: ConditionCtx): string[] | undefined {
   // lecture déclarée : la `gate` d'un Test de scène se juge par héros, chacun par `resoudreFlowTest` (MDG 15 l.197)
-  if (!test.gate) return undefined;
-  return s.party.filter((h) => !h.dead && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
+  if (!test.gate && !test.testeur) return undefined;
+  return s.party.filter((h) => !h.dead && (!test.testeur || h.id === test.testeur)
+    && resoudreFlowTest(test, { cc: ccDuTesteur(cc, h) }).joue).map((h) => h.id);
 }
 
 /** Le contexte de Condition réduit à UN testeur : groupe, bourse et cible, lui seul. MDG 15 l.197 */
@@ -1687,15 +1718,24 @@ const refusSansCible = (cibles: readonly Combatant[]): string | null => (cibles.
 /** Un effet sur le héros `heroId` (`choisirHeros`, celui que lit son `apply`) ne fait rien sans lui : son refus. PUR. */
 const refusSansHeros = (s: Jeu, heroId?: string): string | null => (choisirHeros(s, heroId) ? null : t('eff.aucuneCible'));
 
-/** Le refus des ops de scène `e`, quand aucune ne trouve sa cible : ni op du monde jouée par le meneur
+/** La compagnie se choisit explicitement pour un effet hors scène. MyEdO/game#5251 */
+function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Combatant[] {
+  if (e.portee === undefined || s.battle) return effectTargets(s, on, e.heroId);
+  const vivants = porteursDeLaCotisation(s, e.portee).filter((h) => !h.dead);
+  if (on === 'groupe') return vivants;
+  const id = e.heroId ?? vivants[0]?.id;
+  return vivants.filter((h) => h.id === id);
+}
+
+/** Le refus des ops de scène `e`, quand aucune ne trouve sa cible : ni op du monde avec référent
  *  (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle (`marinsDuRole`), ni groupe ou héros
  *  visé (`effectTargets`). PUR. */
 function refusDesOps(s: Jeu, e: EffectOp): string | null {
-  if (meneurDuMonde(s) && e.ops.some(estOpDuMonde)) return null;
+  if (e.ops.some((o) => estOpDuMonde(o) && referentDOpDuMonde(s, o))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) });
-  return on === 'groupe' || on === 'heros' ? refusSansCible(effectTargets(s, on, e.heroId)) : null;
+  return on === 'groupe' || on === 'heros' ? refusSansCible(ciblesDesOperations(s, on, e)) : null;
 }
 
 /** L'apprenti du sort de l'effet `learnSpell` (`verdictApprentissage`), ou la raison qu'il n'y en ait pas ; `null` sans
@@ -2196,7 +2236,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           return;
         }
         targets = [tire.heros];
-      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : env.targets(on, e.heroId);
+      } else targets = typeof on === 'object' ? marinsDuRole(env.targets('groupe'), on.role.id) : ciblesDesOperations(env.get(), on, e);
       if (!targets.length) {
         if (typeof on === 'object') env.get().ecrireAuJournal(ligneDeTexte(t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) })));
         return;
@@ -2211,7 +2251,8 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         const issue = applyLeafOps(env.get, env.set, c, feuille, { idNeuf: env.get().forgerUnId, ...base, ...campAdvantageHooks(env.get), ...crochetDuSol(env.get, env.set) });
         if (issue !== MAIN_RENDUE) lines.push(...issue);
       }
-      env.set(touchActors(env.get()));
+      env.set(e.portee === undefined || env.get().battle ? touchActors(env.get())
+        : ecrireActeur(env.get(), targets.map((c) => c.id), (c) => ({ ...c })));
       lines.forEach((l) => env.get().ecrireAuJournal(l));
       if (!env.get().battle) ouvrirLesContagions(env.get, env.set, targets.map((c) => c.id));
       const serie = feuille.ops.find(estOpDAttaquesSubies);
@@ -2989,7 +3030,13 @@ export const TABLES = {
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
       const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
-      const ctx: ContexteDuMonde = { rng: battleRng(), referent: () => garanti(get().party.find((h) => heros.includes(h.id)) ?? get().party[0], 'monde', 'référent du dé du monde'), heros: () => heros, des, ...(label !== undefined ? { label } : {}), ...(source !== undefined ? { source } : {}) };
+      const ctx: ContexteDuMonde = {
+        rng: battleRng(),
+        referent: (op) => get().party.find((h) => heros.includes(h.id) && !h.dead) ?? referentDOpDuMonde(get(), op),
+        heros: () => heros, des,
+        ...(label !== undefined ? { label } : {}),
+        ...(source !== undefined ? { source } : {}),
+      };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
       if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupe); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };

@@ -73,11 +73,13 @@ Armures : Armure légère (armure-legere), Armure moyenne (armure-moyenne), Armu
 
 ## Auberge relais
 
-| Palier | Chambre | Prix de la semaine |
-|---|---|---|
-| 0 | pietre | 19 CO 5/– |
-| 1 | normale | 38 CO 10/– |
-| 2 | grande | 77 CO |
+Les personnes restées au hameau sont nourries et logées gratuitement.
+
+| Palier | Chambre |
+|---|---|
+| 0 | pietre |
+| 1 | normale |
+| 2 | grande |
 
 ## Hospice
 

@@ -563,7 +563,7 @@ function construireLesEtapesDeLaNuitReglee(
 
   // BANDES (#1117 L3) : les Tests qui répondent à la MÊME entrée de règle le MÊME jour font UNE
   // fenêtre, une rangée par héros appelé — 1er des TROIS bâtisseurs à passer par la fabrique.
-  const banded = nightBands(steps);
+  const banded = nightBands(steps, get);
 
   // Journal : le titre de nuit + tout ce qui s'est ajouté APRÈS l'entretien (tente, récupération sans
   // jet…) — l'entretien lui-même est déjà dans le journal (`runDailyUpkeep`, écriture unique, #216).

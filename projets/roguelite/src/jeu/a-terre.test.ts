@@ -1,9 +1,11 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { addCondition, COND } from '../../../../src/engine/conditions';
 import { determinationDe, poserLaDetermination } from '../../../../src/engine/talentEffects';
-import { poserLesReglesDuRoguelite } from '../noyau';
+import { MINUTES_PER_DAY, poserLesReglesDuRoguelite } from '../noyau';
 import {
+  agirDansLaSalle,
   aTerre,
+  avancer,
   herosDuGroupe,
   nouvellePartie,
   partir,
@@ -13,12 +15,14 @@ import {
   rentrer,
   seRelever,
   valide,
-  type Etat,
+  type PartieDuRoguelite,
   type Heros,
   type Salle,
 } from './index';
-import { enRoute } from './salles.testkit';
+import { enRoute, recit } from './salles.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
+import { bonus, effectiveChar } from '../../../../src/engine/characteristics';
+import { EVT } from '../../../../src/noyau';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -57,33 +61,65 @@ describe('À Terre à 0 Blessure, entre deux salles (LDB 18 l.15 ; LDB 17 l.61)'
 });
 
 describe('les purges du retour et des jours passés épargnent un À Terre verrouillé (LDB 18 l.15)', () => {
-  /** Une partie partie avec quatre héros, un cinquième resté au hameau, une salle franchie. */
-  function partieAvecUnResteAuHameau(): { e: Etat; resteAuHameau: Heros } {
+  function partieAvecUnResteAuHameau(): { e: PartieDuRoguelite; resteAuHameau: string } {
     const e = nouvellePartie(3);
-    const resteAuHameau = recrue(e, PROFILS[0]);
-    e.roster.push(resteAuHameau);
-    expect(partir(e, 'reikwald', e.roster.slice(0, 4).map((h) => h.c.id))).toBeNull();
-    e.expedition!.index = 1;
+    const titulaires = e.roster.map((h) => h.c.id);
+    const resteAuHameau = recrue(e, PROFILS[0]).c.id;
+    expect(partir(e, 'reikwald', titulaires)).toBeNull();
+    e.modifierContenu((contenu) => { contenu.expedition!.salles[0] = ROUTE[0]; });
+    expect(avancer(e)).toBeNull();
+    recit(agirDansLaSalle(e, 'passer'));
     return { e, resteAuHameau };
   }
 
   it('au retour, le héros du groupe à 0 Blessure reste À Terre ; celui qui a des Blessures se relève', () => {
     const { e } = partieAvecUnResteAuHameau();
     const [tombe, debout] = herosDuGroupe(e);
-    tombeDeTest(tombe.c);
-    addCondition(debout.c, COND.aTerre);
-    rentrer(e, false);
-    expect(porteATerre(tombe)).toBe(true);
-    expect(valide(tombe)).toBe(false);
-    expect(porteATerre(debout)).toBe(false);
+    try {
+      tombeDeTest(tombe.c);
+      addCondition(debout.c, COND.aTerre);
+      const avant = e.etat.gameTime;
+      rentrer(e, false);
+      expect(e.etat.gameTime - avant).toBe(MINUTES_PER_DAY);
+      const repris = e.heros(tombe.c.id)!;
+      expect(repris.c.wounds.current).toBe(0);
+      expect(porteATerre(repris)).toBe(true);
+      expect(valide(repris)).toBe(false);
+      expect(porteATerre(e.heros(debout.c.id)!)).toBe(false);
+    } finally { e.session.partie.fermer(); }
   });
 
-  it('les jours passés au hameau ne relèvent pas le héros resté à 0 Blessure', () => {
+  it('la journée à l’auberge guérit le héros resté à 0 Blessure et lui permet de se relever (LDB 18 l.296)', () => {
     const { e, resteAuHameau } = partieAvecUnResteAuHameau();
-    tombeDeTest(resteAuHameau.c);
-    rentrer(e, false);
-    expect(e.jour).toBeGreaterThan(1);
-    expect(porteATerre(resteAuHameau)).toBe(true);
-    expect(valide(resteAuHameau)).toBe(false);
+    const reprises = vi.spyOn(e.session.partie, 'reprendre');
+    try {
+      const h = e.heros(resteAuHameau)!;
+      tombeDeTest(h.c);
+      expect(h.c.wounds.current).toBe(0);
+      expect(porteATerre(h)).toBe(true);
+      expect(valide(h)).toBe(false);
+      const be = bonus(effectiveChar(h.c, 'endurance'));
+      const max = h.c.wounds.max;
+      const avant = e.etat.gameTime;
+      rentrer(e, false);
+      expect(e.etat.gameTime - avant).toBe(MINUTES_PER_DAY);
+      const jets = reprises.mock.results.flatMap((r) => r.type === 'return' ? r.value.evenements : [])
+        .flatMap((evenement) => {
+          if (evenement.type !== 'emis' || evenement.evt !== EVT.TEST_JETE) return [];
+          const { porteur, reference, issue } = evenement.payload;
+          return porteur === resteAuHameau && reference.genre === 'competence' && reference.id === 'resistance' ? [issue] : [];
+        });
+      expect(jets).toHaveLength(1);
+      const [jet] = jets;
+      expect(jet.dr).not.toBeNull();
+      const recuperationDeLaNuit = jet.reussi ? Math.max(0, jet.dr!) + be : 0;
+      const repris = e.heros(resteAuHameau)!;
+      expect(repris.c.wounds.current).toBe(Math.min(max, be + recuperationDeLaNuit));
+      expect(porteATerre(repris)).toBe(false);
+      expect(valide(repris)).toBe(true);
+    } finally {
+      reprises.mockRestore();
+      e.session.partie.fermer();
+    }
   });
 });

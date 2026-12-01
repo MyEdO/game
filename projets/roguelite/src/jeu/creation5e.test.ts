@@ -24,7 +24,7 @@ function recruesDe(p: Profil): Heros[] {
   const parEspece = new Map<string, Heros>();
   for (let n = 0; n < 1000 && parEspece.size < voulues.length; n++) {
     const h = recrue(e, p);
-    if (!parEspece.has(h.espece)) parEspece.set(h.espece, h);
+    if (h.c.species && !parEspece.has(h.c.species)) parEspece.set(h.c.species, h);
   }
   expect([...parEspece.keys()].sort(), p.id).toEqual([...voulues].sort());
   return [...parEspece.values()];
@@ -68,7 +68,7 @@ describe('recrues : la création 5e du noyau', () => {
     const ecarts: string[] = [];
     for (const p of PROFILS) {
       for (const h of recruesDe(p)) {
-        const cle = `${p.id} × ${h.espece}`;
+        const cle = `${p.id} × ${h.c.species}`;
         const c = h.c;
         if (c.progression !== '5e') ecarts.push(`${cle} : progression ${c.progression}`);
         if (c.careerLevel !== p.niveau) ecarts.push(`${cle} : niveau ${c.careerLevel}`);
@@ -99,14 +99,14 @@ describe('recrues : la création 5e du noyau', () => {
     for (const p of PROFILS) {
       for (const h of recruesDe(p)) {
         const sexe = h.c.appearance?.sex;
-        const banque = names.find((n) => n.id === findSpeciesById(h.espece)?.refChar)!;
+        const banque = names.find((n) => n.id === findSpeciesById(h.c.species)?.refChar)!;
         const [prenom, ...reste] = h.c.label.split(' ');
         const prenoms = sexe === 'F' ? banque.femaleFirstNames : banque.maleFirstNames;
         const suffixes = banque.lastNameSuffixes?.[sexe!];
-        if (!sexe) { ecarts.push(`${p.id} × ${h.espece} : sans sexe`); continue; }
+        if (!sexe) { ecarts.push(`${p.id} × ${h.c.species} : sans sexe`); continue; }
         sexes.add(sexe);
-        if (!prenoms.includes(prenom)) ecarts.push(`${p.id} × ${h.espece} (${sexe}) : prénom ${prenom}`);
-        if (suffixes && !suffixes.some((s) => reste.join(' ').endsWith(s))) ecarts.push(`${p.id} × ${h.espece} (${sexe}) : patronyme ${reste.join(' ')}`);
+        if (!prenoms.includes(prenom)) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : prénom ${prenom}`);
+        if (suffixes && !suffixes.some((s) => reste.join(' ').endsWith(s))) ecarts.push(`${p.id} × ${h.c.species} (${sexe}) : patronyme ${reste.join(' ')}`);
       }
     }
     expect(ecarts).toEqual([]);

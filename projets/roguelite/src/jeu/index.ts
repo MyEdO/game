@@ -11,6 +11,5 @@ export * from './soins';
 export * from './carrieres';
 export * from './boutiques';
 export * from './expedition';
-export * from './sauvegarde';
 export * from './quete';
 export { bourseDe, enCouronnes, refusDeLaBourse, refusDuPrix } from './outils';

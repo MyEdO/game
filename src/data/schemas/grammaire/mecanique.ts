@@ -420,6 +420,11 @@ function brancheDeRollTable(valeur: unknown): 0 | 1 | undefined {
   return inline ? 0 : 1;
 }
 
+/** La cotisation explicite de tout l'effectif, groupe et réserve. MyEdO/game#5251 */
+export const porteeDeCotisationSchema = enumNomme({ compagnie: 'Compagnie' });
+export type PorteeDeCotisation = z.output<typeof porteeDeCotisationSchema>;
+const metaDeLaCotisation = { portee: { label: 'Cotisation de la compagnie' } };
+
 const nomDOpManann = { op: z.literal('manann') };
 const nomDOpCargaison = { op: z.literal('cargaison') };
 const nomDOpEquipage = { op: z.literal('equipage') };
@@ -689,7 +694,7 @@ const DECLARATIONS_D_OPS = {
    *  comme toute autre action du vocabulaire (`giveMoney.montant`, `giveXp.amount`) : elle n'est jamais
    *  étalée parmi les clés de l'op (garde `src/data/monnaie-forme-unique.test.ts`, sonde A). La seule
    *  dénomination chiffrable est `brass`, l'unité de compte de `engine/money.ts`. */
-  money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), groupe: z.literal(true).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
+  money: nommerChamps(z.strictObject({ op: z.literal('money'), montant: nommerChamps(z.strictObject({ brass: formulaSchema }), { brass: { label: "sous de cuivre" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), groupe: z.union([z.literal(true), porteeDeCotisationSchema]).optional() }), { op: { label: "opération"  }, montant: { label: "montant" }, groupe: { label: "bourse du groupe" } }),
   /** CRB 047 l.9 */
   px: nommerChamps(z.strictObject({ op: z.literal('px'), amount: z.number().int().min(1) }), { op: { label: "opération" }, amount: { label: "PX" } }),
   /** CRB 047 l.41 */
@@ -698,7 +703,7 @@ const DECLARATIONS_D_OPS = {
   objetPerdu: nommerChamps(z.strictObject({ op: z.literal('objetPerdu'), tirage: enumNomme({ plusPrecieux: 'le plus précieux', auHasard: 'au hasard' }) }), { op: { label: "opération" }, tirage: { label: "objet perdu" } }),
   /** `payerEnObjets` — paiement en objets du groupe, tout ou rien : `count` unités du trapping `objet` prises dans les
    *  inventaires des héros (`payerEnObjets`, `noyau/bourseFlow.ts`). */
-  payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1) }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" } }),
+  payerEnObjets: nommerChamps(z.strictObject({ op: z.literal('payerEnObjets'), objet: objetDonneSchema, count: z.number().int().min(1), portee: porteeDeCotisationSchema.optional() }), { op: { label: "opération"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
@@ -1615,15 +1620,16 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
         beforeMinute: z.number().optional(),
       }), { afterHour: { label: "après cette heure" }, afterMinute: { label: "après cette minute" }, beforeHour: { label: "avant cette heure" }, beforeMinute: { label: "avant cette minute" } }), 'conditionDe', 'condition.time.window'),
     }), { kind: { label: "type"  }, window: { label: "créneau horaire" } }), 'conditionDe', 'condition.time')),
-    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema, count: z.number().optional() }), { kind: { label: "type"  }, objet: { label: "objet" }, count: { label: "nombre" } }), 'conditionDe', 'condition.hasItem')),
+    variante('Possède un objet', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('hasItem'), objet: objetDonneSchema, count: z.number().optional(), portee: porteeDeCotisationSchema.optional() }), { kind: { label: "type"  }, objet: { label: "objet" }, count: { label: "nombre" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.hasItem')),
     variante('Bourse ≥', marquerProduit(nommerChamps(z.strictObject({
       kind: z.literal('money'),
+      portee: porteeDeCotisationSchema.optional(),
       atLeast: z.union([
         variante('Montant', marquerProduit(nommerChamps(z.strictObject({ gold: z.number().optional(), silver: z.number().optional(), brass: z.number().optional() }), { gold: { label: "couronnes d’or" }, silver: { label: "pistoles d’argent" }, brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast')),
         // MDG 15 l.245-247.
         variante('Valeur liée', marquerProduit(nommerChamps(z.strictObject({ brass: marquerProduit(nommerChamps(z.strictObject({ tire: z.string().min(1) }), { tire: { label: "valeur liée", texte: { regime: "technique" } } }), 'conditionDe', 'condition.money.atLeast.tire.brass') }), { brass: { label: "sous de cuivre" } }), 'conditionDe', 'condition.money.atLeast.tire')),
       ]),
-    }), { kind: { label: "type"  }, atLeast: { label: "minimum" } }), 'conditionDe', 'condition.money')),
+    }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, ...metaDeLaCotisation }), 'conditionDe', 'condition.money')),
     // CRB 047 l.85 ; LDB 22 l.12
     variante('Activités du groupe ≥', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('activitesDuGroupe'), atLeast: z.number().int().positive(), who: partySelectorSchema.optional() }), { kind: { label: "type"  }, atLeast: { label: "minimum" }, who: { label: "acteur"  } }), 'conditionDe', 'condition.activitesDuGroupe')),
     variante('Héros mort', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('partyDead'), who: partySelectorSchema }), { kind: { label: "type"  }, who: { label: "acteur"  } }), 'conditionDe', 'condition.partyDead')),
@@ -1885,7 +1891,11 @@ export const testFixeDEquipageSchema = nommerChamps(z.strictObject({
 
 /** Le Test d'un document de SCÈNE : son enjeu est la phrase que le document écrit (`authoredStakeSchema`,
  *  arbitrage user 2026-08-12, #1262), jamais une clé du catalogue du moteur. */
-export const testDeSceneSchema = testDeDonnee(authoredStakeSchema, decisionDuTestSchema.shape, metaDesChamps(decisionDuTestSchema, { exigees: true }));
+export const testDeSceneSchema = testDeDonnee(
+  authoredStakeSchema,
+  { ...decisionDuTestSchema.shape, testeur: z.string().min(1).optional() },
+  { ...metaDesChamps(decisionDuTestSchema, { exigees: true }), testeur: { label: 'Héros choisi', texte: { regime: 'technique' } } },
+);
 
 
 /** Champ que le Test de donnée (`testDeDonnee`) laisse FACULTATIF et qu'un porteur peut exiger. */
@@ -2585,11 +2595,12 @@ function effetDOperations<S extends z.ZodType>(operations: S) {
     ops: executeesDe(operations),
     on: z.union([variante('Cible désignée', cibleDeFeuilleSchema), cibleDeRoleSchema, cibleDeVolontairesSchema]).optional(),
     heroId: z.string().optional(),
+    portee: porteeDeCotisationSchema.optional(),
     untilTime: z.number().optional(),
     label: z.string().optional(),
     pendantJours: formulaSchema.optional(),
   }).refine((v) => v.untilTime === undefined || v.pendantJours === undefined, { message: 'durée EXCLUSIVE : « untilTime » (échéance bakée) OU « pendantJours » (jours tirés à l’application), jamais les deux.' })
-    .refine((v) => v.on !== 'testeur' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « testeur » vise le héros qui a jeté le Test, sans « heroId ».' }), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
+    .refine((v) => v.on !== 'testeur' || v.heroId === undefined, { path: ['heroId'], message: 'cible EXCLUSIVE : « testeur » vise le héros qui a jeté le Test, sans « heroId ».' }), { type: { label: "type"  }, ops: { label: "opérations" }, on: { label: "cible"  }, heroId: { label: "héros" , texte: { regime: "technique"} }, portee: { label: "Membres hors scène" }, untilTime: { label: "échéance" }, label: { label: "libellé" , texte: { regime: "designation"} }, pendantJours: { label: "pendant (jours)" , texte: { regime: "technique",usage: "formule mécanique résolue par la grammaire"} } }), 'construire', 'effectOp');
 }
 
 function construire<R extends Regimes>(regimes: R) {

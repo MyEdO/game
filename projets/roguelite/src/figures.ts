@@ -96,13 +96,13 @@ const TIRS: Record<string, Gabarit['portee']> = { arc: 'arc', arc_court: 'arc', 
 
 /** Le gabarit d'un héros : sa carrière l'habille et le coiffe, son `dieu` la reteint, son espèce lui donne sa taille,
  *  son équipement (`allure`) ses mains, son dos, sa ceinture et son armure ; une héroïne (`sexe`) n'a pas de barbe. */
-export function gabaritDuHeros(carriere: string, espece: string, allure: Allure, dieu?: string, sexe?: Sexe): Gabarit {
+export function gabaritDuHeros(carriere: string | undefined, espece: string | undefined, allure: Allure, dieu?: string, sexe?: Sexe): Gabarit {
   const nain = espece === 'nains', halfling = espece === 'halflings';
   const arme = allure.main && FORMES[allure.main.forme], secondaire = allure.secondaire && SECONDAIRES[allure.secondaire], portee = allure.tir && TIRS[allure.tir];
   return {
     taille: nain ? 0.8 : halfling ? 0.7 : 1, carrure: nain ? 1.3 : 1, tenue: 'f-cuir', peau: nain ? '#c99a7a' : '#d6b596',
     cheveux: nain ? '#8a3a12' : halfling ? '#7a4a22' : '#4a2f1b', barbe: nain, chef: nain ? 1.18 : halfling ? 1.22 : 1,
-    ...TENUES[carriere], ...(dieu ? TENUES_DE_DIEU[dieu] : {}), prise: allure.main?.mains === 2 ? 'deux-mains' : 'une-main',
+    ...(carriere ? TENUES[carriere] : {}), ...(dieu ? TENUES_DE_DIEU[dieu] : {}), prise: allure.main?.mains === 2 ? 'deux-mains' : 'une-main',
     ...(arme ? { arme, forme: allure.main!.forme } : {}), ...(secondaire ? { secondaire } : {}), ...(portee ? { portee } : {}), ...(allure.armure ? { armure: allure.armure } : {}),
     ...(sexe === 'F' ? { barbe: false } : {}),
   };

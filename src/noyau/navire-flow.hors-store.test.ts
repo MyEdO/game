@@ -47,7 +47,7 @@ import { PORT_A_CHANTIER } from '../data/navalPorts.testkit';
 import { t } from '../i18n';
 import { weeklyCrewWageBrass } from '../engine/crewMorale';
 import { applyOps, type GameOp } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import { faitsDe, nomDeSource } from '../engine/faits';
 import { findSeaHazard } from '../engine/seaPerils';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
@@ -911,12 +911,19 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
   });
 
   it('`money.groupe` débite puis crédite la bourse du GROUPE, et le journal dit le mouvement', () => {
+    const heros = get().party.map((h) => h.id);
+    const mouvements = () => faitsDe(get().journal).flatMap((f) =>
+      f.genre === 'argent' ? [{ cible: f.cible, valeur: f.valeur }] : []);
     finance(10);
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: -480 }, groupe: true }])]);
     expect(enSous()).toBe(10 * 240 - 480);
-    expect(get().journal.map((e) => texteDe(e))).toContain(t('eff.bourseDuGroupe', { sens: '−', montant: '2 CO' }));
+    expect(mouvements()).toEqual([{ cible: heros[0], valeur: -480 }]);
     applyEffects(get, set, [surLeGroupe([{ op: 'money', montant: { brass: 240 }, groupe: true }])]);
     expect(enSous()).toBe(9 * 240);
+    expect(mouvements()).toEqual([
+      { cible: heros[0], valeur: -480 },
+      ...heros.map((cible) => ({ cible, valeur: 80 })),
+    ]);
   });
 
   it('`money.groupe` est inerte dans `applyOps` (la bourse du groupe se résout à la feuille d’Effet)', () => {

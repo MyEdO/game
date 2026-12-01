@@ -17,8 +17,12 @@ const CAPTURES = process.argv[2] ?? '.';
  *  rejouées de cette archive à toute autre passe : une police hors de l'archive est une erreur de la page. */
 const POLICES = fileURLToPath(new URL('./polices.har.zip', import.meta.url));
 const POLICE = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
-/** La clé de la sauvegarde de la partie (`src/jeu/sauvegarde.ts`). */
-const SAUVEGARDE = 'grisefosse-v1';
+/** La clé publique et le document que pose la partie fixe. */
+const lireLaPartieFixe = () => JSON.parse(readFileSync(process.argv[3], 'utf8'));
+const cleDeLaPartieFixe = () => lireLaPartieFixe().cle;
+const contenu = (save) => save.data.contenuDuProjet.donnees;
+const reserve = (save) => save.data.compagnies.find((c) => c.id === save.data.compagnieDuGroupe).reserve;
+const membres = (save) => [...save.data.party, ...reserve(save).map((m) => m.heros)];
 /** Les erreurs de page de toutes les pages du script. */
 const erreurs = [];
 
@@ -33,11 +37,19 @@ async function stockage(p) {
 }
 
 /** La sauvegarde de la partie de la page `p`, lue. */
-const sauvegarde = async (p) => JSON.parse((await stockage(p))[SAUVEGARDE]);
+const sauvegarde = async (p) => JSON.parse((await stockage(p))[cleDeLaPartieFixe()]);
 
 /** Sur la sauvegarde `e`, la compagnie porte `co` CO : la bourse du premier héros les tient, les autres sont vides. */
 function poserLaBourse(e, co) {
-  for (const [i, h] of e.roster.entries()) h.c.items.find((o) => o.trappingId === 'bourse').money = { gold: i ? 0 : co, silver: 0, brass: 0 };
+  for (const [i, h] of membres(e).entries()) h.items.find((o) => o.trappingId === 'bourse').money = { gold: i ? 0 : co, silver: 0, brass: 0 };
+}
+
+/** La partie fixe donne déjà des Trophées à son premier engagé. */
+function poserLesTrophees(save, n) {
+  const porteur = membres(save)[0];
+  const trophees = porteur.items.filter((o) => o.trappingId === 'trophee');
+  porteur.items = porteur.items.filter((o) => o.trappingId !== 'trophee');
+  if (n) porteur.items.push({ ...trophees[0], qty: n });
 }
 
 /** Une somme écrite comme le jeu l'écrit (`formatMoney` : « 38 CO 10/– », « 6/8 », « 240 sc »), en sous de cuivre. */
@@ -49,8 +61,8 @@ function enSous(texte) {
 /** Le stockage d'une page sur la partie fixe (`partie-fixe.ts`, fichier du second argument), que `regler` modifie en
  *  place ou remplace. */
 function surLaPartieFixe(regler = () => {}) {
-  const e = JSON.parse(readFileSync(process.argv[3], 'utf8'));
-  return { [SAUVEGARDE]: JSON.stringify(regler(e) ?? e) };
+  const { cle, save } = lireLaPartieFixe();
+  return { [cle]: JSON.stringify(regler(save) ?? save) };
 }
 
 /** Une page de la recette dans un contexte neuf, à la vue `[largeur, hauteur]`, sur le stockage `entrees`
@@ -77,15 +89,16 @@ async function page(navigateur, [width, height], entrees = {}, attendre = '.ense
  *  modifie en place ou en rend une autre ; l'ancien contexte est fermé. */
 async function recharger(p, regler, attendre = '.enseigne', argument) {
   const entrees = await stockage(p);
-  const e = JSON.parse(entrees[SAUVEGARDE]);
+  const cle = cleDeLaPartieFixe();
+  const e = JSON.parse(entrees[cle]);
   const regle = regler(e, argument) ?? e;
   const navigateur = p.context().browser();
   const { width, height } = p.viewportSize();
   await p.context().close();
-  return page(navigateur, [width, height], { ...entrees, [SAUVEGARDE]: JSON.stringify(regle) }, attendre);
+  return page(navigateur, [width, height], { ...entrees, [cle]: JSON.stringify(regle) }, attendre);
 }
 
 /** Clique un bouton par son geste (`data-a`) et son id, sans viser une enseigne du panorama ni un groupe SVG. */
 const geste = (p, a, id) => p.evaluate(([x, i]) => document.querySelector(`button[data-a="${x}"]${i ? `[data-id="${i}"]` : ''}`).click(), [a, id]);
 
-export { CAPTURES, enSous, erreurs, geste, lancer, page, poserLaBourse, recharger, sauvegarde, surLaPartieFixe };
+export { CAPTURES, contenu, enSous, erreurs, geste, lancer, membres, page, poserLaBourse, poserLesTrophees, recharger, reserve, sauvegarde, surLaPartieFixe };

@@ -29,15 +29,15 @@ import {
   recrue,
   sortsProposes,
   voieDe,
-  type Etat,
+  type PartieDuRoguelite,
   type Heros,
   type Profil,
 } from './src/jeu';
-import { poserLaBourse } from './src/jeu/bourse.testkit';
+import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
 import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
-export function apprendreLaVoie(e: Etat, h: Heros): void {
-  const v = voieDe(h.carriere, h.c);
+export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
+  const v = voieDe(h.c.career, h.c);
   if (!v) return;
   acheter(e, h.c.id, { genre: 'talent', ref: { id: v.talent, spec: v.spec } });
   for (const id of sortsProposes(h)) acheter(e, h.c.id, { genre: 'sort', id });
@@ -45,7 +45,7 @@ export function apprendreLaVoie(e: Etat, h: Heros): void {
 
 /** Le héros `h` revêt l'armure la plus lourde que la forge lui vend et qu'il accepte (`acheterUneArmure` refuse celle
  *  qui ôte des DR à ses Tests d'Incantation), sans jamais descendre sous celle qu'il porte (`allure`). */
-export function equiper(e: Etat, h: Heros): void {
+export function equiper(e: PartieDuRoguelite, h: Heros): void {
   const portee = allure(h).armure?.poids;
   for (const id of [...ARMURES_DE_LA_FORGE].reverse()) {
     if (id === portee) return;
@@ -63,13 +63,12 @@ const ROLES_DU_GROUPE: readonly Role[] = ['front', 'tireur', 'soigneur', 'lanceu
 function groupeAttendu(d: Destination, i: number): Combatant[] {
   const e = nouvellePartie(7000 + i * 10);
   const { niveau, forge } = attendu(d.palier);
-  poserLaBourse(e, 1e6); e.trophees = 99;
+  poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
   const cibles: Partial<Record<IdBatiment, number>> = { relais: Math.min(d.palier, 2), salle: niveau - 1, forge };
   for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
     const h = recrue(e, offertes[i % offertes.length]);
-    e.roster.push(h);
     h.c.xp = 1e6;
     while (suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
     apprendreLaVoie(e, h);
@@ -108,11 +107,11 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 
 /** Le héros de la carrière `p` au niveau `niveau`, tiré jusqu'à servir le dieu `dieu` s'il est nommé, qui a appris à
  *  la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, puis les `essais`. */
-function lanceur(e: Etat, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
+function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  h.c = porterAuNiveau(h.c, niveau);
-  h.c.xp = 1e6; e.roster.push(h);
+  Object.assign(h.c, porterAuNiveau(h.c, niveau));
+  h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   if (h.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) h.c.spells = [...new Set([...(h.c.spells ?? []), ...essais])];
   return h;
@@ -150,7 +149,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
         const par = new Map<string, Lancers>();
         for (let i = 0; i < N; i++) {
           const e = nouvellePartie(7000 + i * 10);
-          poserLaBourse(e, 1e6); e.trophees = 99; while (!ameliorer(e, 'salle'));
+          poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
           const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];

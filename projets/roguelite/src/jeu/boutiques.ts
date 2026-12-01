@@ -3,8 +3,8 @@
  */
 import {
   refusDUsage,
+  refusEmplacementDeMain,
   qualitesDesPieces,
-  recevoirDesObjets,
   gesteDeLObjet,
   gesteDeLaMain,
   gesteDePrendreLaPanoplie,
@@ -22,14 +22,13 @@ import {
   protectionDesPieces,
   tenableEnMainSecondaire,
   achatALEchoppe,
-  auHameau,
+  opsSurUnMembre,
   prixDAchat,
   toBrass,
   unitesDeLObjet,
   unitesDuTrapping,
   HAMEAU,
   type ArticleDuCatalogue,
-  type Combatant,
   type Echoppe,
   type Geste,
   type GabaritDObjet,
@@ -53,9 +52,9 @@ import {
   type ArmureDeLaForge,
   type GroupeDeLaForge,
 } from './valeurs';
-import { Etat, Heros } from './etat';
+import { PartieDuRoguelite, Heros } from './etat';
 import { enRuine } from './village';
-import { auNoyau, bourseDe, heros, refusDeLaBourse, remplacer } from './outils';
+import { auComptoir, auNoyau, bourseDe, heros, jouerDesGestes, refusDeLaBourse } from './outils';
 import { voir } from './quete';
 
 /** Le prix de l'objet `id` au hameau : son prix d'achat au marchand du noyau, à l'échelle des prix du hameau
@@ -92,7 +91,7 @@ function manie(h: Pick<Heros, 'c'>, id: string): boolean {
   return maniement({ ...h.c, skills }, id).maitrise === 'complet';
 }
 /** Les armes que la forge vend au héros `h` à son palier : celles qu'il manie (`manie`). */
-export const armesEnVente = (e: Etat, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.batiments.forge).filter((id) => manie(h, id)).map(article);
+export const armesEnVente = (e: PartieDuRoguelite, h: Pick<Heros, 'c'>): Article[] => auPalier(RAYON_DE_LA_FORGE, e.batiments.forge).filter((id) => manie(h, id)).map(article);
 
 /** Les armures d'une pièce que le héros porte (`armureRapideDe`). */
 const armuresRapidesPortees = (h: Pick<Heros, 'c'>): ItemInstance[] =>
@@ -110,7 +109,7 @@ function gardeesSous(h: Pick<Heros, 'c'>, neuve: GabaritDObjet): ItemInstance[] 
  *  Défauts et pénalités de port totales compris (`qualitesDesPieces`, LDB 63). */
 export interface ArmureEnVente { id: ArmureDeLaForge; label: string; prix: Money; enc: number; pa: { zone: string; pa: number }[]; qualites: Qualite[] }
 /** Les armures que la forge vend au héros `h` : celles dont la Disponibilité est ouverte à son palier, hors de celle qu'il porte. */
-export function armuresEnVente(e: Etat, h: Pick<Heros, 'c'>): ArmureEnVente[] {
+export function armuresEnVente(e: PartieDuRoguelite, h: Pick<Heros, 'c'>): ArmureEnVente[] {
   const portees = new Set(armuresRapidesPortees(h).map((i) => i.trappingId));
   return auPalier(rayon(ARMURES_DE_LA_FORGE), e.batiments.forge).filter((id) => !portees.has(id)).map((id) => {
     const neuve = gabaritDObjet(id)!;
@@ -122,7 +121,7 @@ export function armuresEnVente(e: Etat, h: Pick<Heros, 'c'>): ArmureEnVente[] {
   });
 }
 /** Les potions et remèdes de l'hospice, rien tant qu'il est en ruine. */
-export const provisionsEnVente = (e: Etat): Article[] => (enRuine(e.batiments, 'temple') ? [] : auPalier(RAYON_DE_L_HOSPICE, e.batiments.temple).map(article));
+export const provisionsEnVente = (e: PartieDuRoguelite): Article[] => (enRuine(e.batiments, 'temple') ? [] : auPalier(RAYON_DE_L_HOSPICE, e.batiments.temple).map(article));
 /** Les vivres que le départ vend pour la route. */
 export const vivresEnVente = (): Article[] => VIVRES_DU_DEPART.map(article);
 
@@ -181,34 +180,29 @@ export function allure(h: Pick<Heros, 'c'>): Allure {
 /** Les échoppes du hameau, chacune son archétype de marchand du noyau (`merchants.json`) et ce qu'elle vend au palier
  *  de son bâtiment, à l'échelle des prix du hameau. Valeurs d'adaptation, MyEdO/game#5219. */
 const echoppe = (archetype: string, rayon: readonly string[]): Echoppe => ({ archetype, rayon, majoration: ECHELLE_DES_PRIX });
-const forge = (e: Etat): Echoppe => echoppe('armurier', auPalier([...RAYON_DE_LA_FORGE, ...rayon(ARMURES_DE_LA_FORGE)], e.batiments.forge));
-const hospice = (e: Etat): Echoppe => echoppe('herboriste', provisionsEnVente(e).map((a) => a.id));
+const forge = (e: PartieDuRoguelite): Echoppe => echoppe('armurier', auPalier([...RAYON_DE_LA_FORGE, ...rayon(ARMURES_DE_LA_FORGE)], e.batiments.forge));
+const hospice = (e: PartieDuRoguelite): Echoppe => echoppe('herboriste', provisionsEnVente(e).map((a) => a.id));
 const DEPART = echoppe('avitailleur', VIVRES_DU_DEPART);
 
 /** Pourquoi le héros ne peut pas acheter ce qui coûte `prix` : il est en expédition, ou les bourses de la compagnie ne
  *  le couvrent pas (`refusDeLaBourse`) ; `null` s'il le peut. */
-function refusDAchat(e: Etat, h: Heros, prix: Money): string | null {
-  if (e.expedition?.groupe.includes(h.c.id)) return 'Ce héros est en expédition.';
+function refusDAchat(e: PartieDuRoguelite, h: Heros, prix: Money): string | null {
+  if (e.expedition && e.etat.party.some((c) => c.id === h.c.id)) return 'Ce héros est en expédition.';
   return refusDeLaBourse(bourseDe(e.roster), prix);
 }
 
 /** Le geste que `geste` fait sur l'objet neuf de l'acheteur, lu dans la partie au moment de le jouer (`neuf`). */
 type SurLeNeuf = (geste: (uid: string) => Geste) => Geste;
-/** Un achat joué : la compagnie telle que la partie la rend, l'objet neuf de l'acheteur, et la dernière ligne du
- *  journal. */
-interface Achat { rendu: Combatant[]; neuf: ItemInstance | undefined; ligne: string }
-/** Achète l'objet `id` à l'échoppe `ou` dans une partie du hameau sur toute la compagnie (`achatALEchoppe`), l'acheteur
- *  `h` en tête, tel que `acheteur` le prépare : la cotisation de la compagnie paie, l'objet va à l'acheteur, puis les
- *  gestes de `suite` se jouent sur l'objet neuf. Rien ne change au roster : l'appelant en remplace les héros par ce que
- *  la partie rend (`remplacer`). */
-function acheter(e: Etat, h: Heros, acheteur: Combatant, ou: Echoppe, id: string, suite: (surLeNeuf: SurLeNeuf) => Geste[] = () => []): Achat {
-  const avant = new Set((acheteur.items ?? []).map((i) => i.uid));
-  const neufDe = (c: Combatant | undefined) => c?.items?.find((i) => i.trappingId === id && !avant.has(i.uid));
-  const surLeNeuf: SurLeNeuf = (geste) => (s) => { const n = neufDe(s.party[0]); return n ? geste(n.uid)(s) : null; };
-  const achat = achatALEchoppe(ou, id);
-  const groupe = [acheteur, ...e.roster.filter((x) => x !== h).map((x) => x.c)];
-  const r = auHameau(groupe, [...achat.gestes, ...suite(surLeNeuf)], e.graine++, { ...HAMEAU, entites: achat.entites });
-  return { rendu: r.groupe, neuf: neufDe(r.groupe[0]), ligne: r.journal[r.journal.length - 1] ?? '' };
+/** L'objet livré à son bénéficiaire et le dernier message de l'échoppe. */
+interface Achat { neuf: ItemInstance | undefined; ligne: string }
+
+function acheter(e: PartieDuRoguelite, h: Heros, ou: Echoppe, id: string, ceder: readonly string[] = [], suite: (surLeNeuf: SurLeNeuf) => Geste[] = () => []): Achat {
+  const avant = new Set((h.c.items ?? []).map((i) => i.uid));
+  const neuf = () => e.heros(h.c.id)?.c.items?.find((i) => i.trappingId === id && !avant.has(i.uid));
+  const surLeNeuf: SurLeNeuf = (geste) => (s) => { const n = neuf(); return n ? geste(n.uid)(s) : null; };
+  const achat = achatALEchoppe(ou, id, h.c.id, ceder);
+  const r = jouerDesGestes(e, [...achat.gestes, ...suite(surLeNeuf)], { ...HAMEAU, entites: achat.entites });
+  return { neuf: neuf(), ligne: r.journal[r.journal.length - 1] ?? '' };
 }
 
 /** Le héros sait-il se battre à deux armes (Talent Maniement de deux armes) ? Sinon, la main secondaire ne tient qu'un
@@ -219,7 +213,7 @@ const estUnBouclier = (armeId: string) => !!articleDuCatalogue(armeId).bouclier;
 /** Achète l'arme `armeId` au héros et la lui fait tenir : une arme à distance au set de tir, les autres au set de
  *  mêlée, qu'il garde en main hors du combat ; l'objet qu'elle remplace est laissé au forgeron. L'achat et la prise en
  *  main se jouent dans la même partie ; une arme qu'il ne tient pas n'est pas achetée. */
-export function acheterUneArme(e: Etat, id: string, armeId: string): string | null {
+export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   if (!armesEnVente(e, h).some((a) => a.id === armeId)) return 'La forge ne la lui vend pas.';
@@ -232,20 +226,22 @@ export function acheterUneArme(e: Etat, id: string, armeId: string): string | nu
   // Hors du combat il garde en main son set de mêlée ; sans arme de mêlée, son set de tir.
   const enMain = tenue !== 'main' && !melee?.main && (tenue === 'tir' || tir?.main) ? tir : melee;
   if (!lo || !enMain) return 'Ce héros n’a pas de panoplie.';
-  const slot = tenue === 'secondaire' || (tenue === 'tir' && secondeArmeDeTir(h, lo.main, { ...gabaritDObjet(armeId)!, uid: armeId })) ? 'secondaire' : 'main';
+  const essai = { ...gabaritDObjet(armeId)!, uid: '' };
+  const slot = tenue === 'secondaire' || (tenue === 'tir' && secondeArmeDeTir(h, lo.main, essai)) ? 'secondaire' : 'main';
+  const avecLArme = { ...h.c, items: [essai, ...(h.c.items ?? [])] };
+  const refusDeLEssai = refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid);
+  if (refusDeLEssai) return refusDeLEssai;
   const ancien = lo[slot];
   const munition = MUNITIONS[armeId];
-  const sansAncien = { ...h.c, items: h.c.items?.filter((i) => i.uid !== ancien) };
-  const acheteur = munition && !h.c.items?.some((i) => i.trappingId === munition) ? recevoirDesObjets(sansAncien, [{ id: munition }], `forge${e.graine++}`).heros : sansAncien;
   let refusDeLaMain: string | null = null;
-  const achat = acheter(e, h, acheteur, forge(e), armeId, (surLeNeuf) => [
+  const achat = acheter(e, h, forge(e), armeId, ancien ? [ancien] : [], (surLeNeuf) => [
     surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = g?.refus ?? null; return g; }),
     gesteDePrendreLaPanoplie(h.c.id, enMain.id),
   ]);
   const neuve = achat.neuf;
-  if (!neuve || !(achat.rendu[0].loadouts ?? []).some((l) => l[slot] === neuve.uid)) return refusDeLaMain ?? (neuve ? 'Le forgeron ne peut pas lui mettre cette arme en main.' : achat.ligne);
-  remplacer(e.roster, achat.rendu);
-  if (tenue !== 'tir') reprendreLaMainSecondaire(e, h, lo.id, armeId);
+  if (!neuve || !(e.heros(id)?.c.loadouts ?? []).some((l) => l[slot] === neuve.uid)) return refusDeLaMain ?? (neuve ? 'Le forgeron ne peut pas lui mettre cette arme en main.' : achat.ligne);
+  if (munition && !e.heros(id)?.c.items?.some((it) => it.trappingId === munition)) auComptoir(e, opsSurUnMembre(id, [{ op: 'giveTrapping', objet: { id: munition } }]));
+  if (tenue !== 'tir') reprendreLaMainSecondaire(e, e.heros(id)!, lo.id, armeId);
   return null;
 }
 
@@ -257,7 +253,7 @@ function secondeArmeDeTir(h: Heros, tenue: string | undefined, neuve: ItemInstan
 }
 
 /** Une arme à une main libère la main secondaire : la dague ou le bouclier resté au sac y revient. */
-function reprendreLaMainSecondaire(e: Etat, h: Heros, loadout: string, armeId: string): void {
+function reprendreLaMainSecondaire(e: PartieDuRoguelite, h: Heros, loadout: string, armeId: string): void {
   if (article(armeId).tenue === 'secondaire' || articleDuCatalogue(armeId).mains === 2) return;
   const lo = (h.c.loadouts ?? []).find((l) => l.id === loadout);
   if (!lo || lo.secondaire) return;
@@ -266,33 +262,27 @@ function reprendreLaMainSecondaire(e: Etat, h: Heros, loadout: string, armeId: s
   if (libre) auNoyau(e, h, [gesteDeLaMain(h.c.id, loadout, 'secondaire', libre.uid)]);
 }
 
-/** Remet au héros les objets `ids` du catalogue et les lui fait tenir (`tenirLesObjets`). */
-export function remettreLesObjets(e: Etat, h: Heros, ids: readonly string[]): void {
-  const remise = recevoirDesObjets(h.c, ids.map((id) => ({ id })), `dotation${e.graine++}`);
-  h.c = remise.heros;
-  tenirLesObjets(e, h, remise.objets);
-}
-
 const estUneArme = (i: ItemInstance): boolean => !!i.trappingId && (i.kind === 'melee' || i.kind === 'distance');
 
-/** Pour les objets reçus, remet les munitions manquantes et joue les gestes du noyau qui revêtent les pièces portables
- *  et garnissent les panoplies de mêlée et de tir. */
-export function tenirLesObjets(e: Etat, h: Heros, neufs: readonly ItemInstance[]): void {
-  const armes = neufs.filter((it) => estUneArme(it) && !isWearable(it));
-  const munitions = [...new Set(armes.flatMap((i) => MUNITIONS[i.trappingId!] ?? []))].filter((m) => !h.c.items?.some((i) => i.trappingId === m));
-  if (munitions.length) h.c = recevoirDesObjets(h.c, munitions.map((id) => ({ id })), `munitions${e.graine++}`).heros;
+/** Met en main les armes de départ déjà remises par la création, puis choisit la meilleure arme de mêlée. */
+export function armerLaRecrue(e: PartieDuRoguelite, h: Heros): void {
   const { melee, tir } = sets(h);
-  const garnis = new Set<string>();
-  const gestes = armes.flatMap((it) => {
-    const tenue = article(it.trappingId!).tenue;
-    const lo = tenue === 'tir' ? tir : melee;
-    if (!lo) return [];
-    const slot = tenue === 'secondaire' || (tenue === 'tir' && (lo.main || garnis.has(lo.id))) ? 'secondaire' : 'main';
-    garnis.add(lo.id);
-    return [gesteDeLaMain(h.c.id, lo.id, slot, it.uid)];
-  });
-  const pieces = neufs.filter((it) => isWearable(it) && !it.equipped).map((it) => gesteDeLObjet(h.c.id, it.uid, 'porter'));
-  if (gestes.length || pieces.length) auNoyau(e, h, [...gestes, ...pieces]);
+  const armes = (h.c.items ?? []).filter((it) => estUneArme(it) && !isWearable(it));
+  const mobiles = new Set((h.c.loadouts ?? []).flatMap((l) => [l.main, l.secondaire]));
+  const libre = armes.filter((i) => !mobiles.has(i.uid));
+  const gestes: Geste[] = [];
+  if (tir && !tir.main) {
+    const arme = libre.find((i) => article(i.trappingId!).tenue === 'tir');
+    if (arme) gestes.push(gesteDeLaMain(h.c.id, tir.id, 'main', arme.uid));
+  }
+  if (melee && !melee.main) {
+    const arme = libre.find((i) => article(i.trappingId!).tenue === 'main');
+    if (arme) gestes.push(gesteDeLaMain(h.c.id, melee.id, 'main', arme.uid));
+  }
+  const bouclier = libre.find((i) => !!article(i.trappingId!).bouclier);
+  if (melee && bouclier) gestes.push(gesteDeLaMain(h.c.id, melee.id, 'secondaire', bouclier.uid));
+  if (gestes.length) auNoyau(e, h, gestes);
+  prendreSesArmes(e, e.heros(h.c.id)!);
 }
 
 const degatsDe = (i: ItemInstance): number => (i.damage as { flat?: number } | undefined)?.flat ?? 0;
@@ -300,7 +290,7 @@ const degatsDe = (i: ItemInstance): number => (i.damage as { flat?: number } | u
 /** Le héros prend ses armes de mêlée : en main principale, l'arme que sa carrière nomme (`spec`) plutôt que son
  *  double générique ; s'il manie deux armes (`manieDeuxArmes`), sa meilleure autre arme à une main en main secondaire,
  *  à la place d'une arme moindre. */
-export function prendreSesArmes(e: Etat, h: Heros): void {
+export function prendreSesArmes(e: PartieDuRoguelite, h: Heros): void {
   const lo = sets(h).melee;
   if (!lo) return;
   const items = h.c.items ?? [];
@@ -318,9 +308,8 @@ export function prendreSesArmes(e: Etat, h: Heros): void {
 }
 
 /** Achète l'armure `armureId` au héros : il garde dessous ou dessus les armures d'une pièce qui s'y superposent
- *  (`gardeesSous`), laisse le reste de son armure au forgeron, sans reprise, et le noyau la lui fait revêtir
- *  (`tenirLesObjets`). */
-export function acheterUneArmure(e: Etat, id: string, armureId: string): string | null {
+ *  (`gardeesSous`), laisse le reste de son armure au forgeron, sans reprise, et le noyau la lui fait revêtir. */
+export function acheterUneArmure(e: PartieDuRoguelite, id: string, armureId: string): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   if (armuresRapidesPortees(h).some((i) => i.trappingId === armureId)) return 'Il la porte déjà.';
@@ -332,37 +321,35 @@ export function acheterUneArmure(e: Etat, id: string, armureId: string): string 
   if (dr) return `${offre.label} : −${dr} DR à ses Tests d’Incantation.`; // LDB 46 l.150-152
   const refus = refusDAchat(e, h, offre.prix);
   if (refus) return refus;
-  const acheteur = { ...h.c, items: (h.c.items ?? []).filter((i) => i.kind !== 'armor' || gardees.includes(i)) };
-  const achat = acheter(e, h, acheteur, forge(e), armureId, (surLeNeuf) => [surLeNeuf((uid) => gesteDeLObjet(h.c.id, uid, 'porter'))]);
+  const ceder = (h.c.items ?? []).filter((i) => i.kind === 'armor' && !gardees.includes(i)).map((i) => i.uid);
+  const achat = acheter(e, h, forge(e), armureId, ceder, (surLeNeuf) => [surLeNeuf((uid) => gesteDeLObjet(h.c.id, uid, 'porter'))]);
   if (!achat.neuf) return achat.ligne;
-  remplacer(e.roster, achat.rendu);
   return null;
 }
 
 /** Achète au héros les vivres `objetId` du départ, ou la potion ou le remède `objetId` de l'hospice. */
-export function acheterUneProvision(e: Etat, id: string, objetId: string): string | null {
+export function acheterUneProvision(e: PartieDuRoguelite, id: string, objetId: string): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   if (![...vivresEnVente(), ...provisionsEnVente(e)].some((a) => a.id === objetId)) return 'L’hospice n’en vend pas encore.';
   const refus = refusDAchat(e, h, prixAuHameau(objetId));
   if (refus) return refus;
   const vivres = VIVRES_DU_DEPART.includes(objetId);
-  const achat = acheter(e, h, h.c, vivres ? DEPART : hospice(e), objetId);
+  const achat = acheter(e, h, vivres ? DEPART : hospice(e), objetId);
   if (!achat.neuf) return achat.ligne;
-  remplacer(e.roster, achat.rendu);
   if (vivres) voir(e, 'vivres');
   return null;
 }
 
 /** Les vivres, potions et remèdes qu'un héros porte, regroupés : une entrée par objet du catalogue, avec un uid à
  *  utiliser. */
-export function provisionsPortees(h: Heros): { id: string; label: string; nombre: number; uid: string; refus: string | null }[] {
+export function provisionsPortees(e: PartieDuRoguelite, h: Heros): { id: string; label: string; nombre: number; uid: string; refus: string | null }[] {
   const out = new Map<string, { id: string; label: string; nombre: number; uid: string; refus: string | null }>();
   for (const i of h.c.items ?? []) {
     if (!i.trappingId || !(REMEDES.has(i.trappingId) || VIVRES_DU_DEPART.includes(i.trappingId))) continue;
     const prev = out.get(i.trappingId);
     if (prev) prev.nombre += unitesDeLObjet(i);
-    else out.set(i.trappingId, { id: i.trappingId, label: i.label, nombre: unitesDeLObjet(i), uid: i.uid, refus: refusDUsage(h.c, i.uid) });
+    else out.set(i.trappingId, { id: i.trappingId, label: i.label, nombre: unitesDeLObjet(i), uid: i.uid, refus: refusDUsage(e.etat, h.c, i.uid) });
   }
   return [...out.values()];
 }

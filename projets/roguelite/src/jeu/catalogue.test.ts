@@ -15,7 +15,7 @@ import {
   SORTS_MINEURS,
 } from './index';
 import { sortsDeLaVoie, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite } from '../noyau';
-import { poserLaBourse } from './bourse.testkit';
+import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -42,30 +42,29 @@ describe('le catalogue', () => {
 describe('la Salle d’armes et les sorts de la voie', () => {
   it('propose à un Pyromancien de niveau 2 les seuls sorts de niveau 2, et refuse un sort de sa voie hors de la sélection', () => {
     const e = nouvellePartie(3);
-    poserLaBourse(e, 1e5); e.trophees = 10; ameliorer(e, 'salle');
+    poserLaBourse(e, 1e5); poserLesTrophees(e, 10); ameliorer(e, 'salle');
     const h = recrue(e, profilDe('pyromancien'));
-    h.c = porterAuNiveau(h.c, 2); h.c.xp = 5000; e.roster.push(h);
+    Object.assign(h.c, porterAuNiveau(h.c, 2)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'magie-des-arcanes', spec: 'feu' } })).toBeNull();
     const niveau2 = SORTS_DES_VOIES.feu[2];
-    expect(sortsProposes(h)).toEqual(niveau2);
+    expect(sortsProposes(e.heros(h.c.id)!)).toEqual(niveau2);
     const horsSelection = sortsDeLaVoie('magie-des-arcanes', 'feu').find((id) => !Object.values(SORTS_DES_VOIES.feu).flat().includes(id))!;
     expect(acheter(e, h.c.id, { genre: 'sort', id: horsSelection })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
     expect(acheter(e, h.c.id, { genre: 'sort', id: niveau2[0] })).toBeNull();
-    expect(h.c.spells).toContain(niveau2[0]);
+    expect(e.heros(h.c.id)!.c.spells).toContain(niveau2[0]);
   });
 
   it('ne propose à une Nonne de niveau 1, sans le Talent Invocation, aucun miracle de sa voie ; le Talent pris au niveau 2 les ouvre', () => {
     const e = nouvellePartie(3);
-    poserLaBourse(e, 1e5); e.trophees = 10; ameliorer(e, 'salle');
+    poserLaBourse(e, 1e5); poserLesTrophees(e, 10); ameliorer(e, 'salle');
     const h = recrue(e, profilDe('nonne'));
-    e.roster.push(h);
     expect(h.c.careerLevel).toBe(1);
     expect(SORTS_DES_VOIES.shallya[1]).toContain('larmes-de-shallya');
     expect(sortsProposes(h)).toEqual([]);
     expect(acheter(e, h.c.id, { genre: 'sort', id: 'larmes-de-shallya' })).toBe('La salle d’armes n’enseigne pas ce sort à ce héros.');
-    h.c = porterAuNiveau(h.c, 2); h.c.xp = 5000;
+    Object.assign(h.c, porterAuNiveau(h.c, 2)); h.c.xp = 5000;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'invocation', spec: 'shallya' } })).toBeNull();
-    expect(sortsProposes(h)).toEqual(['larmes-de-shallya']);
+    expect(sortsProposes(e.heros(h.c.id)!)).toEqual(['larmes-de-shallya']);
   });
 });
 
@@ -82,17 +81,17 @@ describe('les emplacements « (Au choix) » désignés à la recrue', () => {
 
   it('le Répurgateur de niveau 2 a Projectiles (Poudre noire) à sa carrière et achète un second pistolet', () => {
     const e = nouvellePartie(6);
-    poserLaBourse(e, 10_000); e.trophees = 10;
+    poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
     expect(ameliorer(e, 'salle')).toBeNull();
     for (let i = 0; i < 2; i++) expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe('repurgateur'));
-    e.roster.push(h);
     h.c.xp = 1000;
     expect(offresDeCarriere(h).competences.map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`)).toContain('projectiles:poudre-noire');
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: 'maniement-de-deux-armes' } })).toBeNull();
-    const premier = panoplie(h).tir!.id!;
+    const premier = panoplie(e.heros(h.c.id)!).tir!.id!;
     expect(acheterUneArme(e, h.c.id, 'pistolet')).toBeNull();
-    const tir = h.c.loadouts!.find((l) => h.c.items!.find((i) => i.uid === l.main)?.trappingId === premier)!;
-    expect(h.c.items!.find((i) => i.uid === tir.secondaire)?.trappingId).toBe('pistolet');
+    const membre = e.heros(h.c.id)!.c;
+    const tir = membre.loadouts!.find((l) => membre.items!.find((i) => i.uid === l.main)?.trappingId === premier)!;
+    expect(membre.items!.find((i) => i.uid === tir.secondaire)?.trappingId).toBe('pistolet');
   });
 });

@@ -27,6 +27,7 @@ import {
   PREFIXE_B2,
   decodeCle,
   coeursEtrangers,
+  dettesDeFicheSansObjet,
 } from './reconcile.mjs'
 import { BOOKS, coeurDe, coeursDe } from './_lib.mjs'
 import {
@@ -161,6 +162,37 @@ test('Sens B2 : chapitre de cœur dont la SEULE fiche est sous dette de fiche �
     },
     [{ id: stem('fiche'), ticket: '#1825' }],
   )
+})
+
+test('caducité : compte zéro en B1 et un chapitre en B2, la dette de fiche reste', () => {
+  const fiche = stem('fiche')
+  const dette = [{ id: fiche, ticket: '#1825' }, { id: `${fiche}#sujet`, ticket: '#1900' }]
+  withFixturesDuRegistre({ 'a.ts': '// rien\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.dettesDeFiche, [{ fiche, ticket: '#1825', couverts: 0, total: 1 }])
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette.map((s) => s.ch), ['7'])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [])
+  }, dette)
+})
+
+test('caducité : compte zéro en B1 et B2, la dette de fiche est nommée avec son ticket', () => {
+  const fiche = stem('fiche')
+  const dette = [{ id: fiche, ticket: '#1825' }, { id: `${fiche}#sujet`, ticket: '#1900' }]
+  withFixturesDuRegistre({ 'a.ts': '// QQA 7 l.90\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette, [])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [{ fiche, ticket: '#1825', couverts: 0, total: 1 }])
+  }, dette)
+})
+
+test('caducité : compte un topic en B1 et zéro chapitre en B2, la dette de fiche reste', () => {
+  const fiche = stem('fiche')
+  withFixturesDuRegistre({ 'a.ts': '// QQA 7 l.90\n' }, { 'fiche.md': FICHE_QA7 }, (opts) => {
+    const data = computeReconciliation({ ...opts, registre: REGISTRE })
+    assert.deepEqual(data.dettesDeFiche, [{ fiche, ticket: '#1825', couverts: 1, total: 1 }])
+    assert.deepEqual(data.b2.find((e) => e.book === QA).sousDette, [])
+    assert.deepEqual(dettesDeFicheSansObjet(data), [])
+  }, [{ id: fiche, ticket: '#1825' }])
 })
 
 test('Sens B2 : le MÊME chapitre sans entrée de dette → trou dur B2 neuf', () => {

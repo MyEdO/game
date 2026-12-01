@@ -33,6 +33,7 @@ import type {
   effectTriggerSchema,
   flowTestSchema,
   testFixeSchema,
+  testDeSceneSchema,
 } from '../data/schemas/grammaire/mecanique';
 import { toDate } from './clock';
 import type { CharKey, EffectSource, HitLocation } from './types';
@@ -82,6 +83,8 @@ export interface EffectOp {
   ops: GameOp[];
   on?: 'groupe' | 'heros' | 'navire' | 'membreAuHasard' | 'testeur' | 'caster' | 'target' | CibleDeRole | CibleDeVolontaires;
   heroId?: string;
+  /** Cible de scène explicite portant sur les membres hors scène. */
+  portee?: 'compagnie';
   /** Échéance d'HORLOGE (minute `gameTime`) des effets DURABLES posés par ces ops — BAKÉE sur la feuille
    *  (durée d'un consommable résolue AU BOIRE, `bakeConsumableFlow`) pour SURVIVRE aux suspensions (une
    *  branche de `test` voyage sérialisée dans un pending/meta, jamais une closure). Lue par `leafOpsCtx`
@@ -198,6 +201,8 @@ export interface ConditionCtx {
   /** Budget d'Activités NET de chaque participant de l'intermède ouvert, par id de héros — lu par la Condition
    *  `activitesDuGroupe`. Absent hors intermède. */
   activites?: Readonly<Record<string, number>>;
+  /** La compagnie pour les Conditions qui la déclarent. MyEdO/game#5251 */
+  compagnie?: { porteurs: NonNullable<ConditionCtx['party']>; bourse: Purse };
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
@@ -289,12 +294,14 @@ export function evalCondition(cond: Condition, ctx: ConditionCtx): boolean {
     case 'hasItem': {
       const need = Math.max(1, cond.count ?? 1);
       const id = cond.objet.id;
-      return unitesDuTrapping(ctx.party ?? [], id) >= need;
+      const porteurs = cond.portee === 'compagnie' ? ctx.compagnie?.porteurs : ctx.party;
+      return unitesDuTrapping(porteurs ?? [], id) >= need;
     }
     case 'money': {
       const seuil = seuilDeBourse(cond.atLeast);
       if ('lie' in seuil) return valeurNonLiee({ tire: seuil.lie });
-      return ctx.money ? brassValue(ctx.money) >= brassValue(seuil.montant) : false;
+      const bourse = cond.portee === 'compagnie' ? ctx.compagnie?.bourse : ctx.money;
+      return bourse !== undefined && brassValue(bourse) >= brassValue(seuil.montant);
     }
     case 'activitesDuGroupe': {
       const budget = ctx.activites ?? {};
@@ -391,6 +398,8 @@ export function conditionCtx(s: { flags: Record<string, boolean>; gameTime: numb
  *  comporte les Conditions que le moteur évalue (`JetDecidable`). */
 export interface FlowTest extends Omit<z.output<typeof flowTestSchema>, 'stake' | keyof JetDecidable>, JetDecidable {
   stake?: StakeRef;
+  /** L'identifiant du héros choisi pour une action de scène. MyEdO/game#5251 */
+  testeur?: z.output<typeof testDeSceneSchema>['testeur'];
 }
 
 /** Les champs de la DÉCISION d'un `FlowTest`, lus par `resoudreFlowTest` (`engine/decisionDuTest.ts`) seul. */

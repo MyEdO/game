@@ -4,24 +4,22 @@
  * (`heros4e`) et le jeu de leurs achats en Partie.
  */
 import { expect } from 'vitest';
-import { ameliorer, nouvellePartie, recrue, PROFILS, type Etat, type Heros } from './index';
+import { ameliorer, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
 import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
 import { createHero } from '../../../../src/engine/character';
-import { byId, creerPartie, etatInitialDuJeu, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
-import { composerLeJeu } from '../../../../src/hote/catalogue';
-import { REGLES_DU_ROGUELITE } from '../noyau/partie';
-import { poserLaBourse } from './bourse.testkit';
+import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
+import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
+import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 /** La partie et sa recrue 5e, `xp` PX à dépenser. */
-export function recrue5e(xp: number): { e: Etat; h: Heros } {
+export function recrue5e(xp: number): { e: PartieDuRoguelite; h: Heros } {
   const e = nouvellePartie(7);
-  poserLaBourse(e, 10_000); e.trophees = 10;
+  poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === 'soldat')!);
   h.c.xp = xp;
   expect(h.c.progression).toBe('5e');
-  e.roster.push(h);
   return { e, h };
 }
 
@@ -33,7 +31,7 @@ export function heros4e(carriere: string, graine: number, xp: number): Heros {
     idNeuf: fabriqueLocale(`v${graine}`), speciesId: 'humains-reiklander', careerId: carriere, label: carriere, seed: graine, careerTalent: p.identite.talent,
     ...(p.identite.sortsMineurs ? { pettySpells: [...p.identite.sortsMineurs] } : {}),
   });
-  return { c: { ...c, xp }, carriere, espece: 'humains-reiklander', expeditions: 0, victoires: 0 };
+  return { c: { ...c, xp }, expeditions: 0, victoires: 0 };
 }
 
 /** VDM 05 l.84. */
@@ -59,9 +57,7 @@ type SerieDAchats = (CibleDuPas | { genre: 'talent'; ref: { id: string; spec?: s
 
 /** Joue chaque achat dans une partie et mesure le débit par étape. */
 export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchats[]) {
-  const partie = creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, catalogue: composerLeJeu(REGLES_DU_ROGUELITE), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
-  });
+  const partie = ouvrirLeBancDesAchats(c);
   const couts: number[] = [];
   const heros = () => partie.etat().party[0];
   try {

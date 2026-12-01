@@ -18,16 +18,15 @@ import {
   resolveFormula,
   type GameOp,
 } from '../engine/ops';
-import { nomDeSource } from '../engine/faits';
+import { entreeDeFait, faitDArgent, nomDeSource } from '../engine/faits';
 import { entreeDeDonnee, type EntreeDuJournal } from '../engine/journal';
-import { fromBrass, formatMoney, toBrass } from '../engine/money';
-import { mouvementDeLaBourseDuGroupe, partyMoneyTotal, payerEnObjets } from './bourseFlow';
+import { toBrass } from '../engine/money';
+import { mouvementDeLaBourseDuGroupe, payerEnObjets, porteursDeLaCotisation } from './bourseFlow';
 import { alterLeMarche } from './portFlow';
 import { jouerLOpDIntermede } from './opsDIntermede';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
-import { t } from '../i18n';
 
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède ou du dieu
  *  tiré. */
@@ -40,7 +39,7 @@ export const estOpDuMonde = (o: GameOp): boolean =>
 export interface ContexteDuMonde {
   label?: string;
   rng: RNG;
-  referent: () => Referent | Combatant;
+  referent: (op: GameOp) => Referent | Combatant | undefined;
   heros: () => readonly string[];
   source?: string;
   des?: ReadonlyMap<string, number>;
@@ -53,26 +52,30 @@ type LigneDuMonde = string | EntreeDuJournal;
  *  joue à sa chute. #1508 */
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: LigneDuMonde[] } {
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
+    const ref = ctx.referent(o);
+    if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));
     if (demande) { ouvrirLeDeDuMonde(set, o, ctx, demande); return []; }
-    return jouerLOpDuMonde(get, set, o, ctx);
+    return jouerLOpDuMonde(get, set, o, ctx, ref);
   });
   return { reste: ops.filter((o) => !estOpDuMonde(o)), lignes };
 }
 
-function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde): LigneDuMonde[] {
+function jouerLOpDuMonde(get: Get, set: Set, o: GameOp, ctx: ContexteDuMonde, ref: Referent | Combatant): LigneDuMonde[] {
   if (estOpDeTirageDeDivinite(o)) return jouerLeTirageDeDivinite(get, set, o, ctx);
   if (estOpDIntermede(o)) return jouerLOpDIntermede(get, set, o, ctx.heros(), ctx.source);
   if (estOpDuMarche(o)) {
-    const ref = ctx.referent();
     return alterLeMarche(get, set, o, nomDeSource({ label: ctx.label }), (f) => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng))), ctx.rng);
   }
-  if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(get, set, o.objet.id, o.count)];
+  if (estOpDuPaiementEnObjets(o)) return [payerEnObjets(get, set, o.objet.id, o.count, o.portee)];
   if (!estOpDeLaBourseDuGroupe(o)) return [];
-  const avant = toBrass(partyMoneyTotal(get));
-  mouvementDeLaBourseDuGroupe(get, set, Math.round(resolveFormula(o.montant.brass, ctx.referent(), ctx.rng)));
-  const delta = toBrass(partyMoneyTotal(get)) - avant;
-  return delta ? [t('eff.bourseDuGroupe', { sens: delta > 0 ? '+' : '−', montant: formatMoney(fromBrass(Math.abs(delta))) })] : [];
+  const portee = o.groupe === 'compagnie' ? o.groupe : undefined;
+  const montant = Math.round(resolveFormula(o.montant.brass, ref, ctx.rng));
+  const porteurs = porteursDeLaCotisation(get(), portee);
+  const allocation = mouvementDeLaBourseDuGroupe(get, set, montant, portee);
+  return porteurs.flatMap((heros) => Object.hasOwn(allocation, heros.id)
+    ? [entreeDeFait(heros, faitDArgent(heros, Math.sign(montant) * toBrass(allocation[heros.id])), ctx.label)]
+    : []);
 }
 
 /** Le dieu tiré par le dé posé (`des`, clé de `demandesDeDesDuMonde`) parmi les dieux de l'op ; ses ops jouées sur chaque

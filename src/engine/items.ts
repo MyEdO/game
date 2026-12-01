@@ -76,6 +76,7 @@ import { slugId } from '../data/schemas/slug';
 import { localisationsDeLoc } from './classementDeTrait';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import { dansLaSousListe } from '../data/schemas/grammaire/ref';
+import type { ObjetDeCatalogue } from '../data/schemas/grammaire/reference';
 import { INSTANCIABLE_PAR_ID } from '../data/schemas/grammaire/sousListes';
 import { craftEncDelta } from './qualities/craftEconomy';
 import { hasQuality, isUnbreakable, qualityIndice, resolveQualities, magazineSize, type QualityCarrier } from './qualities/dispatch';
@@ -1798,14 +1799,21 @@ export function preparerLesObjetsDuCatalogue(dotations: readonly TrappingRef[], 
 }
 
 function resoudreLesDotationsDObjet(refs: readonly TrappingRef[], rng: RNG): DotationResolue[] {
-  const comptes: DotationResolue[] = refs.filter(estDotationDObjet).map((ref) => ({ ref, ...(ref.count ? { n: compteDeLaDotation(ref, (de) => rollDice(de, rng)) } : {}) }));
-  return comptes.map((d) => (d.ref.valeur ? { ...d, valeur: sommeTiree(d.ref.valeur, rng) } : d));
+  const comptes = refs.filter(estDotationDObjet).map((dotation) => ({
+    dotation,
+    ...(dotation.count === undefined ? {} : { n: compteDeLaDotation(dotation, (de) => rollDice(de, rng)) }),
+  }));
+  return comptes.map(({ dotation: { id, spec, qualities, valeur }, ...compte }) => ({
+    ref: { id, ...(spec === undefined ? {} : { spec }), ...(qualities === undefined ? {} : { qualities }) },
+    ...compte,
+    ...(valeur === undefined ? {} : { valeur: sommeTiree(valeur, rng) }),
+  }));
 }
 
 /** Une dotation d'objet à compte RÉSOLU : `n` absent, un objet, la munition à la taille de son paquet ; `valeur`, la
  *  valeur tirée de chaque objet (`ItemInstance.price`). */
 export interface DotationResolue {
-  ref: Extract<TrappingRef, { id: string; type?: never }>;
+  ref: Pick<ObjetDeCatalogue, 'id' | 'spec' | 'qualities'>;
   n?: number;
   valeur?: Money;
 }
