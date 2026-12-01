@@ -10,9 +10,9 @@ Some of the most pitiable creatures of the Old World, crypt ghouls are ugly, sto
 
 #### **CRYPT GHOUL**
 
-| M | WS          | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |
-|---|-------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 4 | 30          | –  | 35 | 40 | 30 | 35 | 25  | 20  | 20 | 5   | 13 |  |  |
+| M | WS          | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|-------------|----|----|----|----|----|-----|-----|----|-----|----|
+| 4 | 30          | –  | 35 | 40 | 30 | 35 | 25  | 20  | 20 | 5   | 13 |
 
 #### **Attacks**
 
@@ -44,9 +44,9 @@ Skeletons are the fleshless bones of those long dead, reanimated by dark magic t
 
 #### **SKELETON**
 
-| M        | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |
-|----------|----|----|----|----|----|----|-----|-----|----|-----|----|--|
-| 4        | 25 | 25 | 30 | 30 | 20 | 20 | 25  | –   | –  | –   | 12 |  |
+| M        | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|----------|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 4        | 25 | 25 | 30 | 30 | 20 | 20 | 25  | –   | –  | –   | 12 |
 
 #### **Attacks**
 

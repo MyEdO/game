@@ -2190,18 +2190,20 @@
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
+      "ref": "#1 :: name||||||||species|||||||||",
       "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-18"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.376 : la silhouette d'ARMOUR POINTS imprime dans une même case « Left arm » puis, en petit corps à la ligne, « (or secondary arm) », et de même « Right arm » / « (or primary arm) » : ce sont les deux seuls `<br>` de la table."
     },
     {
       "famille": "br-litteral",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 1,
-      "lot": "#1384 B2",
-      "date": "2026-09-18"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : la case WEALTH imprime en italique trois lignes (1 Gold Crown (GC) / = 20 Silver Shillings / = 240 Brass Pennies (D)) : c'est le seul `<br>` de la table."
     },
     {
       "famille": "br-litteral",
@@ -7689,339 +7691,12 @@
     },
     {
       "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "dwarf#1 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "halfling#1 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "halfling#1 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "halfling-thief#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "halfling-thief#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "human#1 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "human#1 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "human-thug#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/104 - The Peoples of the Reikland.md",
-      "ref": "human-watchman#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "boar#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "boar#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "boar#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "boar#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-rat#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-rat#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-rat#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-rat#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-spider#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-spider#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-spider#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/105 - The Beasts of the Reikland.md",
-      "ref": "giant-spider#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "bog-octopus#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "bog-octopus#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "cave-squig#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "giant#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "giant#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "giant#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "griffon#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "griffon#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/106 - The Monstrous Beasts of the Reikland.md",
-      "ref": "griffon#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|||",
-      "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "goblin#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "goblin#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "orc#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "orc#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "snotling#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/107 - The Orc and Goblin Hordes.md",
-      "ref": "snotling#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/108 - The Restless Dead.md",
-      "ref": "crypt-ghoul#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/108 - The Restless Dead.md",
-      "ref": "crypt-ghoul#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/108 - The Restless Dead.md",
-      "ref": "skeleton#2 :: m|ws|bs|s|t|i|ag|dex|int|wp|fel|w|",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "colonne-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
-      "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; la dernière rangée de SPELLS AND PRAYERS découpe sa dernière colonne par deux filets verticaux (x ≈ 449 et 479 pt) en trois cases : celle du milieu porte « Sin », celle de droite, vierge, est cette colonne."
     },
     {
       "famille": "colonne-vide",
@@ -15976,7 +15651,7 @@
       "occurrence": 1,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -15985,7 +15660,7 @@
       "occurrence": 2,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -15994,7 +15669,7 @@
       "occurrence": 3,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16003,7 +15678,7 @@
       "occurrence": 4,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16012,7 +15687,7 @@
       "occurrence": 5,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16021,7 +15696,7 @@
       "occurrence": 6,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16030,7 +15705,7 @@
       "occurrence": 7,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16039,7 +15714,7 @@
       "occurrence": 8,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16048,7 +15723,7 @@
       "occurrence": 9,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
@@ -16057,264 +15732,250 @@
       "occurrence": 10,
       "lot": "#1820 T1",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md",
-      "ref": "character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|",
-      "occurrence": 11,
-      "lot": "#1820 T1",
+      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
+      "ref": "#1 :: name||||||||species|||||||||",
+      "occurrence": 1,
+      "lot": "#1820 T5",
       "date": "2026-11-30",
-      "preuve": "PDF p.25 : formulaire imprimé ; 2 rangées vierges sous WEAPONS, 4 sous ARMOUR, 5 sous SPELLS AND PRAYERS"
+      "preuve": "PDF p.376 : formulaire imprimé ; TALENTS imprime des rangées vierges (Talent Name | Description | pg.), et trois d'entre elles tombent où les cadres voisins (ARMOUR POINTS, CURRENT WOUNDS) n'impriment rien."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
-      "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
+      "ref": "#1 :: name||||||||species|||||||||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.376 : formulaire imprimé ; TALENTS imprime des rangées vierges (Talent Name | Description | pg.), et trois d'entre elles tombent où les cadres voisins (ARMOUR POINTS, CURRENT WOUNDS) n'impriment rien."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
+      "ref": "#1 :: name||||||||species|||||||||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.376 : formulaire imprimé ; TALENTS imprime des rangées vierges (Talent Name | Description | pg.), et trois d'entre elles tombent où les cadres voisins (ARMOUR POINTS, CURRENT WOUNDS) n'impriment rien."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: apperance class||||||||name species|||||||||",
-      "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 1,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 2,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 3,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 4,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 5,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 6,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 7,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 8,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 9,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 10,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 11,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 12,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 13,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 14,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 15,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 16,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 17,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 18,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 19,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 20,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 21,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 22,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 23,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",
       "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
+      "ref": "#1 :: wealth|encumbrance|||||corruption & mutation||",
       "occurrence": 24,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
-      "occurrence": 25,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
-      "occurrence": 26,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
-    },
-    {
-      "famille": "rangee-vide",
-      "fichier": "Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md",
-      "ref": "#1 :: wealth|encumbrance|||||appendix corruption & mutation||",
-      "occurrence": 27,
-      "lot": "#1820 T1",
-      "date": "2026-11-30"
+      "lot": "#1820 T5",
+      "date": "2026-11-30",
+      "preuve": "PDF p.377 : formulaire imprimé ; 4 rangées vierges sous WEAPONS, 5 sous ARMOUR, 11 lignes sous TRAPPINGS, 4 sous SPELLS AND PRAYERS avant la rangée qui porte « Sin »."
     },
     {
       "famille": "rangee-vide",

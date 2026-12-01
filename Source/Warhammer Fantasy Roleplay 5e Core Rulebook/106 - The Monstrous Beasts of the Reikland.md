@@ -10,9 +10,9 @@ Bog octopuses skulk in shallow waters, usually in marsh and swampland. They awai
 
 #### **BOG OCTOPUS**
 
-| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |
-|---|----|----|----|----|----|----|-----|-----|----|-----|----|--|--|
-| 3 | 35 | –  | 80 | 75 | 15 | 55 | –   | 5   | 65 | –   | 56 |  |  |
+| M | WS | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|----|----|----|----|----|----|-----|-----|----|-----|----|
+| 3 | 35 | –  | 80 | 75 | 15 | 55 | –   | 5   | 65 | –   | 56 |
 
 #### **Attacks**
 
@@ -54,9 +54,9 @@ Squigs are large, generally round, fungoid creatures that live deep below ground
 
 #### **CAVE SQUIG**
 
-| M | WS         | BS | S  | T  | I  | Ag      | Dex | Int | WP | Fel | W  |  |
-|---|------------|----|----|----|----|---------|-----|-----|----|-----|----|--|
-| 4 | 45         | –  | 50 | 30 | 10 | 50      | –   | 5   | 15 | –   | 12 |  |
+| M | WS         | BS | S  | T  | I  | Ag      | Dex | Int | WP | Fel | W  |
+|---|------------|----|----|----|----|---------|-----|-----|----|-----|----|
+| 4 | 45         | –  | 50 | 30 | 10 | 50      | –   | 5   | 15 | –   | 12 |
 
 #### **Attacks**
 
@@ -224,9 +224,9 @@ Giants are solitary creatures who usually shun civilisation. Most stalk remote a
 
 #### **GIANT**
 
-| M | WS    | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |  |
-|---|-------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 6 | 30    | 30 | 65 | 55 | 30 | 20 | 15  | 15  | 25 | 15  | 72 |  |  |  |
+| M | WS    | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|-------|----|----|----|----|----|-----|-----|----|-----|----|
+| 6 | 30    | 30 | 65 | 55 | 30 | 20 | 15  | 15  | 25 | 15  | 72 |
 
 #### **Attacks**
 
@@ -256,9 +256,9 @@ With the forequarters and wings of an eagle and the hindquarters of a great cat,
 
 #### **GRIFFON**
 
-| M | WS      | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |  |
-|---|---------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|
-| 6 | 50      | –  | 50 | 50 | 45 | 60 | –   | 20  | 50 | 15  | 80 |  |  |  |
+| M | WS      | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|---------|----|----|----|----|----|-----|-----|----|-----|----|
+| 6 | 50      | –  | 50 | 50 | 45 | 60 | –   | 20  | 50 | 15  | 80 |
 
 #### **Attacks**
 

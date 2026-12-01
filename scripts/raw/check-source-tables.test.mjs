@@ -363,12 +363,6 @@ const SITES_PROUVES = [
     occurrence: 10
   },
   {
-    famille: 'rangee-vide',
-    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/007 - Character Sheet Explained.md',
-    ref: 'character-sheet-explained#1 :: |wealth|encumbrance||||||corruption & mutation|',
-    occurrence: 11
-  },
-  {
     famille: 'banniere-suspecte',
     fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/117 - Appendix II.md',
     ref: 'individual-characteristic-advances#1 :: |cost of advance (+1)|',
@@ -505,6 +499,186 @@ const SITES_PROUVES = [
     fichier: 'Source/Lustria/26 - Sites within Quetza.md',
     ref: 'the-cauldron-of-a-thousand-poxes#1 :: 01-11|black plague (see wfrp page 186)',
     occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: name||||||||species|||||||||',
+    occurrence: 1
+  },
+  {
+    famille: 'br-litteral',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 1
+  },
+  {
+    famille: 'colonne-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 1
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: name||||||||species|||||||||',
+    occurrence: 1
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: name||||||||species|||||||||',
+    occurrence: 2
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: name||||||||species|||||||||',
+    occurrence: 3
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 1
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 2
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 3
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 4
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 5
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 6
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 7
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 8
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 9
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 10
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 11
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 12
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 13
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 14
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 15
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 16
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 17
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 18
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 19
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 20
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 21
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 22
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 23
+  },
+  {
+    famille: 'rangee-vide',
+    fichier: 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook/122 - Character Sheet.md',
+    ref: '#1 :: wealth|encumbrance|||||corruption & mutation||',
+    occurrence: 24
   }
 ]
 

@@ -8,9 +8,9 @@ Scavenging in the forest, boars are reclusive creatures, but when cornered will 
 
 #### **BOAR**
 
-| M | WS   | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |  |  |  |  |
-|---|------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
-| 7 | 35   | –  | 35 | 40 | 35 | 35 | –   | 10  | 10 | –   | 12 |  |  |  |  |
+| M | WS   | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W  |
+|---|------|----|----|----|----|----|-----|-----|----|-----|----|
+| 7 | 35   | –  | 35 | 40 | 35 | 35 | –   | 10  | 10 | –   | 12 |
 
 #### **Attacks**
 
@@ -88,9 +88,9 @@ Rats get everywhere and are especially prevalent in the cities and towns. The mo
 
 #### **GIANT RAT**
 
-| M | WS        | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |  |  |  |  |
-|---|-----------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
-| 6 | 20        | –  | 20 | 20 | 35 | 35 | 10  | 15  | 15 | –   | 4 |  |  |  |  |
+| M | WS        | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |
+|---|-----------|----|----|----|----|----|-----|-----|----|-----|---|
+| 6 | 20        | –  | 20 | 20 | 35 | 35 | 10  | 15  | 15 | –   | 4 |
 
 #### **Attacks**
 
@@ -130,9 +130,9 @@ Giant spiders lurk deep within the forests and caves of the Empire, but can live
 
 #### **GIANT SPIDER**
 
-| M | WS           | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |  |  |  |  |
-|---|--------------|----|----|----|----|----|-----|-----|----|-----|---|--|--|--|--|
-| 6 | 35           | –  | 15 | 25 | 10 | 35 | 30  | 5   | 25 | –   | 4 |  |  |  |  |
+| M | WS           | BS | S  | T  | I  | Ag | Dex | Int | WP | Fel | W |
+|---|--------------|----|----|----|----|----|-----|-----|----|-----|---|
+| 6 | 35           | –  | 15 | 25 | 10 | 35 | 30  | 5   | 25 | –   | 4 |
 
 #### **Attacks**
 
