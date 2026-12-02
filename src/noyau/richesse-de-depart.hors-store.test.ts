@@ -26,23 +26,20 @@ function bande(richesse: Money | null) {
 
 /** Les héros crédités de la richesse de départ, dans l'ordre du journal de `s`. */
 const credites = (s: Pick<EtatDeJeu, 'journal'>) => faitsDe(s.journal).filter((f) => f.genre === 'argent' && f.valeur === toBrass(RICHESSE)).map((f) => f.cible);
-/** La bourse de `id`, en sous, et la somme des faits d'argent que le journal lui dit. */
-const bourseEtFaits = (banc: Banc, id: string) => [
-  toBrass(bourseOf(placeDuHeros(banc.getState(), id)!.heros)),
-  faitsDe(banc.getState().journal).flatMap((f) => (f.genre === 'argent' && f.cible === id ? [f.valeur] : [])).reduce((t, v) => t + v, 0),
-];
+/** La bourse de chaque héros `ids` recruté au groupe, en sous. */
+const bourses = (banc: Banc, ids: readonly string[]) => ids.map((id) => toBrass(bourseOf(placeDuHeros(banc.getState(), id)!.heros)));
 const versee = (s: Pick<EtatDeJeu, 'compagnies'>, id: IdDeCompagnie) => compagnieParId(s, id)?.richesseVersee;
 
 describe('la richesse de départ d’une compagnie', () => {
   it('va au premier membre recruté seul, dans sa bourse, son fait d’argent au journal', () => {
-    const { banc, bande: groupe } = bande(RICHESSE);
-    for (const id of ['a', 'b', 'c']) banc.getState().recruterLeHeros(engage(id));
-    expect(credites(banc.getState())).toEqual(['a']);
-    for (const id of ['a', 'b', 'c']) {
-      const [bourse, faits] = bourseEtFaits(banc, id);
-      expect(bourse, `la bourse de ${id} est ce que le journal lui crédite`).toBe(faits);
-    }
-    expect(versee(banc.getState(), groupe)).toBe(true);
+    const ids = ['a', 'b', 'c'];
+    const avec = bande(RICHESSE);
+    const sans = bande(null);
+    for (const { banc } of [avec, sans]) for (const id of ids) banc.getState().recruterLeHeros(engage(id));
+    expect(credites(avec.banc.getState())).toEqual(['a']);
+    const ecarts = bourses(avec.banc, ids).map((b, i) => b - bourses(sans.banc, ids)[i]!);
+    expect(ecarts, 'aux mêmes dés, seule la bourse du premier membre gagne la richesse de départ').toEqual([toBrass(RICHESSE), 0, 0]);
+    expect(versee(avec.banc.getState(), avec.bande)).toBe(true);
   });
 
   it('jamais deux fois à la même compagnie, même vidée puis repeuplée ; une compagnie neuve reçoit la sienne', () => {
@@ -61,9 +58,7 @@ describe('la richesse de départ d’une compagnie', () => {
   it('sans richesse déclarée (`null`), le premier membre ne reçoit que la sienne', () => {
     const { banc, bande: groupe } = bande(null);
     banc.getState().recruterLeHeros(engage('a'));
-    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'argent').map((f) => f.cible)).toEqual(['a']);
-    const [bourse, faits] = bourseEtFaits(banc, 'a');
-    expect(bourse).toBe(faits);
+    expect(faitsDe(banc.getState().journal).filter((f) => f.genre === 'argent')).toEqual([]);
     expect(versee(banc.getState(), groupe)).toBeUndefined();
   });
 

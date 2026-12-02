@@ -1076,7 +1076,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
     });
   }
   creditBourse(get, set, recrute.id, wealth);
-  get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(wealth))));
+  get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   if (richesse) {
     creditBourse(get, set, recrute.id, richesse.montant);

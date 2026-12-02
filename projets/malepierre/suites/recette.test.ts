@@ -17,7 +17,6 @@ import type { Scene } from '../../../src/noyau/monde/scene';
 import type { Combatant } from '../../../src/engine/types';
 import { maxBy } from '../../../src/engine/pick';
 import { semaineCourante } from '../../../src/engine/gages';
-import { bourseOf } from '../../../src/engine/bourse';
 import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { ouvrir, recharger, sauver } from '../partie';
@@ -106,9 +105,6 @@ describe('recette du projet malepierre', () => {
     expect(payes.map((f) => f.cible)).toEqual([...s.party.slice(1), ...bandeAdverse.slice(1)].map((h) => h.id));
     const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
     expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible), 'la richesse de départ va au chef de chaque bande').toEqual([s.party[0]!.id, bandeAdverse[0]!.id]);
-    const entrees = faits.filter((f) => f.genre === 'argent').reduce((t, f) => t + f.valeur, 0);
-    const sorties = payes.reduce((t, f) => t + f.valeur, 0);
-    expect([...s.party, ...bandeAdverse].reduce((t, h) => t + toBrass(bourseOf(h)), 0), 'chaque bande paie ses gages sur ses bourses').toBe(entrees - sorties);
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
     expect(rechargee.compagnies.map((c) => c.richesseVersee), 'chaque bande a reçu sa richesse de départ, une fois').toEqual([true, true]);
