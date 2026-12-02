@@ -1662,8 +1662,9 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
 /**
  * LES SÉQUENCES D'UN COMBAT QU'ON QUITTE sans son issue (la retraite d'une rencontre en impasse) — couture du changement
  * de scène (`quitterLaScene`, noyau/entreeEnScene.ts), qui lève `battle` : les séquences de combat (`purpose: 'combat'`),
- * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle. Celles d'un autre purpose (le jour
- * de voyage qu'un combat a parqué) restent. #5590
+ * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle, AVANT que sa clôture
+ * (`cloreLeCombatQuitte`) n'ouvre la séquence de sa fin de rencontre, que la transition parque et que la scène
+ * d'arrivée reprend. Celles d'un autre purpose (le jour de voyage qu'un combat a parqué) restent. #5590 #5612
  */
 export function dropBattleSequences(get: Get, set: Set): void {
   const s = get();
