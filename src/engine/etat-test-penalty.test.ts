@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { combatTestPenalty, combatTestPenaltyParts, testStatePenalty, meleeAttackerBonus, addCondition, COND } from './conditions';
+import { combatTestPenalty, combatTestPenaltyParts, testStatePenalty, meleeAttackerBonus, addCondition, COND, poserEtatAAuteur } from './conditions';
 import { conditionModLines, baseTestModLines, baseTestMods, defenseModifiers, GRAPPLE_TEST_CTX } from './combat';
 import type { Combatant } from './types';
 import { etats, findConditionById, refLabel } from '../data';
@@ -14,7 +14,7 @@ const mk = (): Combatant => (blessuresSurLeProfil({
 })) as unknown as Combatant;
 
 describe('Hémorragique : −10 par pion aux Tests de résistance aux infections (LDB 16 l.105, l.11, #1138)', () => {
-  const saignant = (pions: number) => { const c = mk(); for (let i = 0; i < pions; i++) addCondition(c, COND.hemorragique); return c; };
+  const saignant = (pions: number) => { const c = mk(); for (let i = 0; i < pions; i++) poserEtatAAuteur(c, COND.hemorragique, 1, null); return c; };
   it('Blessure Purulente, Infection Mineure, Infection du Sang : −10 × pions', () => {
     for (const disease of ['blessure-purulente', 'infection-mineure', 'infection-du-sang']) {
       expect(combatTestPenalty(saignant(1), { skill: 'resistance', disease })).toBe(-10);
@@ -89,7 +89,7 @@ describe('pénalités de Test d’État lues en DONNÉES (etats.json passive tes
       expect(combatTestPenalty(c)).toBe(-20);
     });
     it('Empoisonné ×3 → −30', () => {
-      const c = mk(); addCondition(c, COND.empoisonne); addCondition(c, COND.empoisonne); addCondition(c, COND.empoisonne);
+      const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null); poserEtatAAuteur(c, COND.empoisonne, 1, null); poserEtatAAuteur(c, COND.empoisonne, 1, null);
       expect(combatTestPenalty(c)).toBe(-30);
     });
     it('Aveuglé ×2 → −20 à un Test d’Arme', () => {
@@ -162,9 +162,9 @@ describe('composantes NOMMÉES de la pénalité de Test (combatTestPenaltyParts)
   });
 
   it('ex æquo (Sonné −10 puis Empoisonné −10) : départage DÉTERMINISTE — le premier collecté', () => {
-    const c = mk(); addCondition(c, COND.sonne); addCondition(c, COND.empoisonne);
+    const c = mk(); addCondition(c, COND.sonne); poserEtatAAuteur(c, COND.empoisonne, 1, null);
     expect(combatTestPenaltyParts(c).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'sonne' }]);
-    const c2 = mk(); addCondition(c2, COND.empoisonne); addCondition(c2, COND.sonne);
+    const c2 = mk(); poserEtatAAuteur(c2, COND.empoisonne, 1, null); addCondition(c2, COND.sonne);
     expect(combatTestPenaltyParts(c2).map((p) => p.ref)).toEqual([{ category: 'etats', id: 'empoisonne' }]);
   });
 

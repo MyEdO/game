@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, ItemInstance } from './types';
 import { makeRNG } from './dice';
 import {
-  resolveFocus, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
+  resolveFocus, entreeDeFocalisation, castingValue, armourCastDRPenalty, resolveCasting, focusSkillFor,
   incantationArcane,
   focalisationValue, castingBaseValue, effectiveSpellRangeTiles,
 } from './magic';
@@ -16,7 +16,6 @@ import { deSelonLaPlage } from './dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
-import { texteDe } from './journal.testkit';
 
 const SOURCE = { book: 'livre-de-base', page: 1 } as const;
 const SORT_DU_TEST = 'sort-de-caracteristique-du-test';
@@ -78,7 +77,7 @@ describe('Focalisation — spécialisation par Vent (LDB 46)', () => {
     expect(focusSkillFor(c, SORT_OMBRES)).toBeUndefined();
     const r = resolveFocus(c, SORT_OMBRES, makeRNG(1), undefined, undefined, undefined, undefined, undefined, CATALOGUE);
     expect(r.roll).toBe(0);
-    expect(texteDe(r.log)).toContain('Focalisation (Ulgu)'); // AFFICHAGE par Vent (Ombres = Ulgu, LDB 48)
+    expect(entreeDeFocalisation(c, { ...SORT_OMBRES, id: 'voile' }, r, false).issue).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'focalisation', spec: 'brume-de-test' } } });
   });
   it('un sort d\'Arcane commun accepte n\'importe quel Vent ; une compétence sans spec accepte tout', () => {
     expect(focusSkillFor(wiz(), SORT_COMMUN)).toBeTruthy();

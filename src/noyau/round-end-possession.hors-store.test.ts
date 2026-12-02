@@ -26,7 +26,7 @@ import { collectHeroRoundEndUpkeep } from './combat/roundHooks';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { seedBattleRng } from './battleRng';
-import { addCondition, stacks, hasCondition, COND } from '../engine/conditions';
+import { addCondition, stacks, hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { testValue } from '../engine/skills';
 import { setRule } from '../engine/policy';
 import { surfaceOf, rollSansPilote } from './rollSeam';
@@ -85,7 +85,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     seedBattleRng(5); // graine où la Résistance RÉUSSIT : un jet inline aurait déjà retiré le poison ici
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    addCondition(H, COND.empoisonne, 1);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null);
 
     franchitLeRound();
 
@@ -138,7 +138,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 10; // BE 1 : 1 Round à 0 n’excède pas BE (LDB 18 l.15), `tick-death` le laisse conscient
     H.wounds.current = 0;
-    addCondition(H, COND.hemorragique, 1);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null);
 
     franchitLeRound();
 
@@ -157,7 +157,7 @@ describe('#1262 lot 2 — l’entretien de fin de Round du héros d’un INVITÉ
     const H = setupCoop();
     H.characteristics.endurance = 1; // BE 0 : dès le 1er Round à 0
     H.wounds.current = 0;
-    addCondition(H, COND.hemorragique, 1);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null);
 
     franchitLeRound();
 
@@ -199,7 +199,7 @@ describe('#1262 lot 2 — les deux prédicats du circuit sont COUPLÉS (le déca
     seedBattleRng(5);
     const H = setupCoop();
     H.characteristics.endurance = 90;
-    addCondition(H, COND.empoisonne, 1);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null);
 
     runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle: g().battle!, sink: () => {} } as never);
     const h = g().battle!.combatants.find((c) => c.id === H.id)!;
@@ -245,7 +245,7 @@ describe('#1262 lot 4 — les producteurs mintés : la CIBLE ne bouge pas, la ba
     setRule('combat-aa-blessures', 'aa');
     const H = porteurCharge();
     H.wounds.current = 0;
-    addCondition(H, COND.hemorragique, 1);
+    poserEtatAAuteur(H, COND.hemorragique, 1, null);
 
     const step = collectHeroRoundEndUpkeep(g, H).find((s) => s.kind === 'hemorragieInconscient')!;
     expect(step, 'l’étape est produite').toBeTruthy();

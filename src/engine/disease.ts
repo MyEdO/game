@@ -37,7 +37,7 @@ import { traitOctroye } from './psych/opsPsy';
 import { t, type MsgKey } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { fateSaveOrDie } from './fortune';
-import { addCondition, faitsDesPoses } from './conditions';
+import { basculerHorsDeCombat, faitsDesPoses, poserEtatAAuteur } from './conditions';
 import { campOf } from './relations';
 import { suspendSource } from './suspension';
 import { diseasePassiveOps, maladieDeclaree, severiteEffective, srcSymptome, symptomSuppressed } from './passifsDeMaladie';
@@ -309,16 +309,16 @@ function applyOnFailInline(
     } else if (op.op === 'grantSymptom') log.push(...grantDiseaseSymptom(c, op.disease.id, op.symptom.id, op.severity, cat).map((x) => ligneDeTexte(x)));
     else if (op.op === 'contractDisease') contractOnce(op.disease.id);
     else if (op.op === 'kill') {
-      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+      const message = fateSaveOrDie(c, { genre: 'maladie', maladieId }, null) ? 'op.mort.sauveParLeDestin' : 'op.mort';
       log.push(ligneDeTexte(t(message, { name: nomDe(c) })));
     }
     else if (op.op === 'wounds') {
       const n = typeof op.amount === 'number' ? op.amount : 0; // burst = 1 Blessure directe (littéral) ; formules → voie différée
-      if (n > 0) { c.wounds.current = Math.max(0, c.wounds.current - n); sortie.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n })); }
+      if (n > 0) { basculerHorsDeCombat(c, null, () => { c.wounds.current = Math.max(0, c.wounds.current - n); }); sortie.push(entreeDeFait(c, { genre: 'blessures', cible: c.id, camp: campOf(c), valeur: -n })); }
     } else if (op.op === 'condition') {
       // Pose par la SOURCE UNIQUE (LDB 16 l.115 non-cumul, l.7 perte d'Avantage, déclencheur de gain).
       const valeur = typeof op.value === 'number' ? op.value : 1;
-      for (const f of faitsDesPoses(c, [op.id.id], () => addCondition(c, op.id.id, valeur, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat))) sortie.push(entreeDeFait(c, f));
+      for (const f of faitsDesPoses(c, [op.id.id], () => poserEtatAAuteur(c, op.id.id, valeur, null, {}, undefined, cat))) sortie.push(entreeDeFait(c, f));
     }
   }
 }

@@ -15,7 +15,7 @@ export function texteDe(e: EntreeDuJournal | undefined): string | undefined {
   if (e === undefined) return undefined;
   switch (e.sorte) {
     case 'ligne': return e.texte;
-    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': return '';
+    case 'fait': case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': return '';
     default: { const jamais: never = e; return jamais; }
   }
 }
@@ -39,6 +39,7 @@ export function texteOuNomDe(e: EntreeDuJournal): string {
     case 'opposition': return `${campEnClair(e.attaquant)} ${campEnClair(e.defenseur)}`;
     case 'de': return [e.nom, e.libelle].filter((x) => x != null).join(' ');
     case 'coup': return 'cible' in e.issue ? `${e.issue.attaquant} ${e.issue.cible}` : e.issue.attaquant;
+    case 'incantation': case 'focalisation': return e.lanceur;
   }
 }
 

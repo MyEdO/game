@@ -23,7 +23,7 @@ function mk(id: string, p: Partial<Combatant> = {}): Combatant {
 
 // Pose un sort durable (charMod) sur une cible, marqué à l'incantation (OpsCtx.sourceSpell).
 function cast(target: Combatant, spell: { spellId: string; ni: number; casterId: string; label: string }, char: 'force-mentale' | 'force' = 'force-mentale', mod = 10) {
-  applyOps(target, [{ op: 'charMod', characteristic: char, mod }], { idNeuf: idsDeTest, rng: desDuTest, label: spell.label, defaultDurationRounds: 5, sourceSpell: spell });
+  applyOps(target, [{ op: 'charMod', characteristic: char, mod }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: spell.label, defaultDurationRounds: 5, sourceSpell: spell });
 }
 
 describe('dispel — énumération des sorts permanents actifs', () => {

@@ -1,5 +1,4 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -10,7 +9,6 @@ import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
@@ -42,6 +40,24 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     banc.setState({ battle: { ...b } });
     return { H: reluDans(banc.getState, H), E: reluDans(banc.getState, E) };
   }
+
+  it.each([1, 3, 7])('un refus d’incanter n’a pas de Test à contrer : ni Contre-sort, ni effet, le journal dit le refus (graine %i ; LDB 09 l.17)', (graine) => {
+    banc.getState().ensemencerLeTirage(graine);
+    const { H, E } = setup();
+    H.skills = H.skills.filter((sk) => sk.id !== 'langue');
+    H.spells = ['tendre-l-oreille'];
+    castSpell(banc.getState, banc.setState, H, E, 'tendre-l-oreille');
+    banc.getState().jetLancer('incantation');
+    for (let k = 0; k < 4 && banc.getState().pendingCast; k++) banc.getState().jetValider('incantation');
+    expect(banc.getState().pendingCast, 'aucun effet d’Incantation Critique en attente').toBeNull();
+    expect(entreesDuContreSort(banc.getState, H.id), 'aucun Contre-sort').toEqual([]);
+    expect(reluDans(banc.getState, E).dispelledThisRound, 'l’essai du Round reste entier').toBeFalsy();
+    const journal = banc.getState().battle!.log.map((e) => e.entree);
+    expect(journal.filter((e) => e.sorte === 'fait'), 'aucun effet appliqué').toEqual([]);
+    expect(journal.filter((e) => e.sorte === 'incantation')).toEqual([
+      expect.objectContaining({ issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } }),
+    ]);
+  });
 
   it('candidats : lanceur du camp opposé, ciblé ou point vu à ≤ FM mètres ; un seul essai par Round', () => {
     const { H, E } = setup();
@@ -81,7 +97,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     H.spells = ['tendre-l-oreille']; // sans Projectile : la ligne du Sort va au journal à sa résolution
     castSpell(banc.getState, banc.setState, H, E, 'tendre-l-oreille');
     banc.getState().jetLancer('incantation');
-    const { dispelled, log: ligneDuSort } = banc.getState().pendingCast!.result!;
+    const { dispelled } = banc.getState().pendingCast!.result!;
     expect(!!dispelled, 'le dé de la graine').toBe(dissipe);
     for (let k = 0; k < 4 && banc.getState().pendingCast; k++) banc.getState().jetValider('incantation');
     draineCascade(banc.getState);
@@ -91,7 +107,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     expect(entree).toMatchObject({ kind: 'sort', actorId: E.id, targetId: H.id });
     expect(entree.entree).toMatchObject({ sorte: 'jet', reussi: dissipe, contexte: { id: 'contreSort' } });
     expect(journal.filter((e) => e.entree.sorte === 'jet' && e.entree.contexte?.id === 'contreSort'), 'aucune autre entrée ne la recopie').toHaveLength(1);
-    expect(journal.filter((e) => texteDe(e.entree).includes(texteDe(ligneDuSort))), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
+    expect(journal.filter((e) => e.entree.sorte === 'incantation'), 'le Sort se dit une fois, sauf dissipé').toHaveLength(dissipe ? 0 : 1);
   });
 
   it('routage : c’est le JET qui ouvre le Contre-sort, pas l’aboutissement du Sort (LDB 46 l.156)', () => {
@@ -100,7 +116,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
       banc.setState({
         pendingCounterspell: null,
         pendingCast: { casterId: E.id, targetId: H.id, spellId: 'carreau', missile: true,
-          result: { cast, roll: 20, target: 145, sl: 12, isCritical: false, isFumble: false, log: ligneDeTexte('x') } },
+          result: { cast, roll: 20, target: 145, sl: 12, isCritical: false, isFumble: false } },
       });
       routeCounterspell(banc.getState, banc.setState); // déterministe (jet figé contrôlé)
       return banc.getState().pendingCounterspell;
@@ -122,7 +138,7 @@ describe('Contre-sort (Dissipation, LDB 46 l.156)', () => {
     H.wounds = blessuresDeBase(99, 99, H); // survit au Carreau : le sujet est la suspension
     banc.setState({
       battle: { ...banc.getState().battle!, order: [H.id, E.id], turn: 0, action: null, movementUsed: 0, movedPreAction: false, acted: false },
-      pendingRoundStart: null, 
+      pendingRoundStart: null,
     });
     advanceTurn(banc.getState, banc.setState); // H finit → E actif → IA : Carreau pré-roulé (aucun « Lancer »)
     banc.avancer(5000);

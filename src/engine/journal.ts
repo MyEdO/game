@@ -64,6 +64,18 @@ export interface ChiffresDuCoup { lieu?: HitLocation; relance: boolean; critique
 
 type Incidents = { incidents?: readonly IncidentDuCoup[] };
 
+/** L'issue d'une incantation : échouée, réussie sous le NI, lancée à son DR, lancée par la Puissance totale, ou impossible
+ *  sans la Compétence d'incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
+export type IssueDeLIncantation =
+  | { id: 'echec' } | { id: 'sousLeNi'; dr: number; ni: number } | { id: 'lance'; dr: number }
+  | { id: 'puissanceTotale' }
+  | { id: 'nonMaitrisee'; competence: TestDesigne };
+
+/** L'issue d'un Round de Focalisation : réussi à son DR, raté, forcé par Résilience, ou impossible sans la Compétence
+ *  Focalisation que le sort demande, spécialisée au Vent de son Domaine. LDB 46 l.128-132 ; LDB 17 l.68 */
+export type IssueDeLaFocalisation =
+  | { id: 'reussie'; dr: number } | { id: 'echec' | 'forcee' } | { id: 'nonMaitrisee'; competence: TestDesigne };
+
 /** Un coup : son issue, et pour une touche ses chiffres et ce qui lui ôte prise sur sa cible. */
 type Coup =
   | ({ sorte: 'coup'; issue: Exclude<IssueDuCoup, ToucheDuCoup> } & Incidents)
@@ -74,7 +86,7 @@ type Coup =
  *  phrase ; `nom`, le nom de sa cible tel que le groupe le connaît à sa naissance (`nomDe`) ; `source`, le libellé du lot
  *  qui l'applique. `donnee` : une entrée de donnée désignée par son id, que l'hôte rédige depuis la donnée. `jet`,
  *  `opposition`, `de` : un dé qu'aucune fenêtre n'a montré, dont le journal est la seule surface. `coup` : ce qu'un coup a
- *  fait. */
+ *  fait. `incantation`, `focalisation` : l'issue d'un jet de magie, `sort` désigné par son id. */
 export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'ligne'; texte: string; ton?: RecapTone; icone?: IconId }
   | { sorte: 'fait'; fait: FaitApplique; nom: PlayerText; source?: string }
@@ -83,6 +95,8 @@ export type EntreeDuJournal = HabitCommun & (
   | { sorte: 'opposition'; attaquant: CampOppose; defenseur: CampOppose; vainqueur: VainqueurOppose }
   | { sorte: 'de'; nom: PlayerText | null; libelle?: PlayerText; roll: number; total: number; unite?: string }
   | Coup
+  | { sorte: 'incantation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLIncantation }
+  | { sorte: 'focalisation'; lanceur: PlayerText; sort: { id: string }; issue: IssueDeLaFocalisation }
 );
 
 /** Une entrée `coup` : un coup d'arme ou de Projectile que l'hôte rédige. */

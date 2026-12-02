@@ -51,8 +51,8 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
     const b = pnj();
     const rng = makeRNG(73);
     const tirer = vi.spyOn(rng, 'int');
-    applyOps(a, [choix], { rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
-    applyOps(b, [choix], { rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
+    applyOps(a, [choix], { auteurId: null, rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
+    applyOps(b, [choix], { auteurId: null, rng, idNeuf: idsDeTest, defaultDurationRounds: 2 });
     expect(a.traits).toEqual([{ id: 'lanceur-de-sorts', arg: choixDuTrait(choix.trait.id, a)[0].key }]);
     expect(b.traits).toEqual(a.traits);
     expect(tirer).not.toHaveBeenCalled();
@@ -60,7 +60,7 @@ describe('le choix du Domaine d’un Trait octroyé', () => {
 
   it('le Domaine temporaire est nommé sans ajouter d’allégeance', () => {
     const c = combattantDeTest({ talents: [{ talentId: 'magie-du-chaos', spec: 'tzeentch', times: 1 }] });
-    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
+    const ctx = { rng: makeRNG(73), idNeuf: idsDeTest, auteurId: null, defaultDurationRounds: 1, catalogue: CAT_DE_SORTS };
     applyOps(c, [resoudreLeChoixDuTrait(choix, 'slaanesh')], ctx);
     expect(listesDeSorts(c, catalogueDuProcessus()).find((liste) => liste.cle === 'lanceur-de-sorts:slaanesh')?.libelle).toBe('Lanceur de Sorts (Slaanesh)');
     expect(groupesDe(c)).toContain('tzeentch');

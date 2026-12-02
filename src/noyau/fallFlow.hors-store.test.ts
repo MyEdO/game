@@ -9,7 +9,7 @@ import { avanceEtapeCascade } from './cascade.testkit';
 import { planFranchissement } from './fallMove';
 import { phaseDeChute } from './fallMove';
 import { REFUS_FRANCHISSEMENT } from './gesteDArete';
-import { setRule, resetRule } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { TombantParticipant } from './pendings';
 import { t } from '../i18n';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
@@ -183,8 +183,6 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
     B = b.id;
     banc.setState({ battle: null, party: [a, b], mode: 'exploration', partyPos: top, scene: cliffScene(), pendingFall: null, pendingCascade: null, journal: [] });
   });
-  afterEach(() => resetRule('chute-tombant-non-debout'));
-
   it('une rangée par tombant, le meneur en tête ; les jets restent verrouillés tant qu’une rangée n’a pas déclaré', () => {
     g().franchirLArete(foot);
     expect(g().pendingFall!.participants.map((x) => x.id)).toEqual([A, B]);
@@ -240,7 +238,7 @@ describe('franchirLArete, chute — exploration, le groupe tombe (EDO 01 l.231)'
   });
 
   it('maison `chute-pleine` : le membre non debout est une rangée TÉMOIN qui tombe de toute la hauteur, sans Test', () => {
-    setRule('chute-tombant-non-debout', 'chute-pleine');
+    banc.recomposer(catalogueDeTest({ ...livreDe(g().catalogue), regles: { 'chute-tombant-non-debout': 'chute-pleine' } }));
     banc.setState({ party: g().party.map((h) => (h.id === B ? blessuresSurLeProfil({ ...h, wounds: { ...h.wounds, current: 0 } }) : h)) });
     g().franchirLArete(foot);
     expect(rangee(B)).toEqual({ id: B, interactive: false, attempt: false, result: null });

@@ -9,7 +9,6 @@ import type { RNG } from './dice';
 import { deMax, desDuTest, desEnSuite } from './dice.testkit';
 import { lieuDeTest } from './lieuDeTest.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
@@ -21,14 +20,15 @@ const salzenmund: PortProfile = {
 };
 
 it('le voyage rapide, les événements d’escale et l’Humeur suivent le catalogue reçu', () => {
-  const doc = catalogueDuProcessus()['sea-events.json'];
+  const source = { book: 'mer-des-griffes', page: 134 };
+  const rang = { id: 'temoin', min: null, max: null, desc: 'Une étape du témoin.', source };
   const catalogueDesEvenements = (label: string, base: number, modPort: number, facesRapide: number, facesPort: number) => catalogueDeTest({
     'sea-events.json': {
-      ...doc,
-      manann: { ...doc.manann, base, portEventMod: modPort },
-      fastVoyage: { ...doc.fastVoyage, die: { n: 1, sides: facesRapide } },
-      portEvents: { ...doc.portEvents, die: { n: 2, sides: facesPort },
-        entries: doc.portEvents.entries.map((entree) => ({ ...entree, label: `${entree.label} ${label}` })) },
+      id: 'sea-events', type: 'sea-events', label: 'Événements de test', source,
+      manann: { base, portEventMod: modPort, source, factors: [] },
+      boardEvents: { die: { n: 1, sides: 10 }, entries: [{ ...rang, label: 'Événement de bord' }] },
+      fastVoyage: { die: { n: 1, sides: facesRapide }, source, entries: [{ ...rang, label: 'Voyage rapide' }] },
+      portEvents: { die: { n: 2, sides: facesPort }, entries: [{ ...rang, label: `Escale ${label}` }] },
     },
   });
   const a = catalogueDesEvenements('A', 0, 1, 10, 10);
@@ -43,12 +43,27 @@ it('le voyage rapide, les événements d’escale et l’Humeur suivent le catal
 });
 
 it('la disponibilité, le Marchandage et le plafond de la cale suivent le catalogue reçu', () => {
-  const doc = catalogueDuProcessus()['sea-cargo.json'];
+  const source = { book: 'mer-des-griffes', page: 137 };
   const catalogueDuCommerce = (multiplicateur: number, penalite: number, plafond: number) => catalogueDeTest({
     'sea-cargo.json': {
-      ...doc,
-      achat: { ...doc.achat, multiplicateurDeDisponibilite: multiplicateur, drVendeurSurplus: penalite },
-      surcharge: { ...doc.surcharge, pctPlafond: plafond },
+      id: 'sea-cargo', type: 'sea-cargo', label: 'Commerce de test', source,
+      prixDuLivre: { encParPrix: 1, source },
+      achat: {
+        multiplicateurDeDisponibilite: multiplicateur,
+        competenceDuMarchand: { d10: 1, plus: 0 }, competenceGrandPort: { d10: 1, plus: 0 },
+        drVendeurAchatPartiel: 0, drVendeurSurplus: penalite, source,
+      },
+      vente: {
+        prixDOffre: [{ min: 1, max: null, pct: 0 }], cibleParTailleSansProduction: 10, bonusDeCommerce: 0,
+        ragotSiProduction: { difficulty: 'intermediaire', cibleParTaille: 10, millesMin: 0 },
+        ragotSiSurplus: { difficulty: 'intermediaire', cibleParTaille: 10 },
+        drDuVendeur: { sansProduction: 0, demande: 0, production: 0, surplus: 0 }, pctDeBradage: 0, source,
+      },
+      surcharge: { pctPlafond: plafond, paliers: [], source },
+      opportunite: {
+        encInvestiMax: false, test: { skill: { id: 'marchandage' }, difficulty: 'intermediaire' },
+        drCible: 10, tentativesMax: 1, outcomes: [], source,
+      },
     },
   });
   const a = catalogueDuCommerce(10, -1, 150);

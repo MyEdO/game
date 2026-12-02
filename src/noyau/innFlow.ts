@@ -71,7 +71,7 @@ export const TABLES = {
       if (def?.failExtenue && hero) {
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 08 l.133
         applique.push(...applyOps(hero, [op], {
-          idNeuf: get().forgerUnId, rng: battleRng(), catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat, source: { kind: 'activite', id: ACTIVITY_ID },
         }));
         set({ party: [...get().party] });
       }

@@ -1,5 +1,4 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast } from './combatFlow';
@@ -21,7 +20,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
  * Blessures infligées), `casterOps` (effets sur le LANCEUR — Vol de vie retire son Exténué) et la
  * zone de soin récurrente (`op:'heal'` appliqué par `applyOps` — Sang de la Terre).
  */
-const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: ligneDeTexte('') });
+const ok = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
 
 beforeEach(() => {
   banc.getState().ensemencerLeTirage(7);
@@ -59,7 +58,7 @@ describe('zone de soin (op:heal) — Sang de la Terre', () => {
     const caster = herosDeScenario(idsDeTest, 'sorcier'); // BFM connu via ses caracs
     const victim = blessuresSurLeProfil({ ...caster, id: 'v', label: 'V', wounds: blessuresDeBase(30, 5) }) as Combatant;
     const bfm = Math.floor(caster.characteristics['force-mentale'] / 10);
-    const log = applyOps(victim, [{ op: 'heal', amount: { bonusOf: 'force-mentale' } }], { idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sang de la Terre' });
+    const log = applyOps(victim, [{ op: 'heal', amount: { bonusOf: 'force-mentale' } }], { auteurId: caster.id, idNeuf: idsDeTest, rng: desDuTest, caster, label: 'Sang de la Terre' });
     expect(victim.wounds.current).toBe(5 + bfm);
     expect(faitsDe(log)).toContainEqual(expect.objectContaining({ genre: 'blessures', cible: 'v', valeur: bfm }));
   });

@@ -163,6 +163,8 @@ export const TYPES = {
   location: { espace: 'locations.json', catalogue: 'lieux' },
   // EDOC 13 l.79 ; #5473
   faction: { espace: 'factions.json', catalogue: 'factions' },
+  // #5599
+  doctrine: { espace: 'doctrines.json', catalogue: 'doctrines de combat' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },

@@ -245,7 +245,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
   }
   const cbt = (id: string): Combatant => inBattleId(s().battle, id)!;
   const frapper = (id: string, ops: Parameters<typeof applyOps>[1]): void => {
-    applyOps(cbt(id), ops, { idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(cbt(id), ops, { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
     banc.setState(touchActors(s()));
   };
   const fin = (): void => finalizeBattle(banc.getState, banc.setState);
@@ -355,7 +355,7 @@ describe('le registre et le temps', () => {
   it('un héros soigné hors combat se soigne de nouveau une fois la scène quittée (LDB 09 l.260)', () => {
     monte();
     const hero = structuredClone(s().party[0]);
-    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { idNeuf: s().forgerUnId, rng: battleRng() });
+    applyOps(hero, [{ op: 'wounds', amount: 6, ignoreTB: true, ignoreAP: true }], { auteurId: null, idNeuf: s().forgerUnId, rng: battleRng() });
     resolveWoundsHeal(hero, 3, 1, true, battleRng(), { test: { skill: { id: 'guerison' } }, bandages: false } as never);
     banc.setState({ party: [hero] });
     expect(raisonDeModeDeSoin(s().party[0], 'blessures')).not.toBeNull();

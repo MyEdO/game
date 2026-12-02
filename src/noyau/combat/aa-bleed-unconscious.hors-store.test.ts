@@ -5,7 +5,7 @@ import { runCombatHooks, type CombatHookCtx } from '../combatHooks';
 import { createHero } from '../../engine/character';
 import { seedBattleRng } from '../battleRng';
 import { ev } from '../combatLog';
-import { addCondition, hasCondition, COND } from '../../engine/conditions';
+import { hasCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { bonus, effectiveChar } from '../../engine/characteristics';
 import { blessuresDeBase } from '../../engine/combattantDeTest.testkit';
 import { setRule } from '../../engine/policy';
@@ -55,7 +55,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     setRule('combat-aa-blessures', 'aa');
     const { E } = setup();
     seedBattleRng(98); // d100 élevé → Test de Résistance raté
-    addCondition(E, COND.hemorragique, 1);
+    poserEtatAAuteur(E, COND.hemorragique, 1, null);
     roundEndHooksOnly();
     expect(hasCondition(E, COND.inconscient)).toBe(true);
   });
@@ -64,7 +64,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
     setRule('combat-aa-blessures', 'aa');
     const { E } = setup();
     seedBattleRng(7); // d100 sous la cible → Test de Résistance réussi
-    addCondition(E, COND.hemorragique, 1);
+    poserEtatAAuteur(E, COND.hemorragique, 1, null);
     roundEndHooksOnly();
     expect(hasCondition(E, COND.inconscient)).toBe(false);
   });
@@ -88,7 +88,7 @@ describe('#38 — chute Inconscient par perte de sang AA (Aux Armes AA 07 l.5)',
   it('mode LDB (défaut) : le hook AA est inerte — pas d’Inconscient par ce chemin (parité, non régressé)', () => {
     const { E } = setup(); // rule ldb par défaut
     seedBattleRng(98);
-    addCondition(E, COND.hemorragique, 1);
+    poserEtatAAuteur(E, COND.hemorragique, 1, null);
     roundEndHooksOnly();
     // En LDB, la chute Inconscient à 0 PB passe par `tick-death` (roundsAtZero > BE), pas par le hook AA :
     // au 1er Round à 0 PB (roundsAtZero 0→1 ≤ BE), l'ennemi reste conscient.

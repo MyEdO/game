@@ -9,7 +9,7 @@ import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { buildScene } from './mapSpec';
 import { resolveRoundBoundary } from './combatFlow';
-import { addCondition, COND, limiteDeCritiques } from '../engine/conditions';
+import { COND, limiteDeCritiques, poserEtatAAuteur } from '../engine/conditions';
 import { cadence } from '../engine/cadence';
 import type { Scene } from './index';
 
@@ -37,7 +37,7 @@ describe('#5252 — le Destin d’un héros adverse se tranche sans siège', () 
     const c1 = membre();
     c1.wounds.current = 0;
     c1.criticalWounds = limiteDeCritiques(c1) + 1;
-    addCondition(c1, COND.inconscient);
+    poserEtatAAuteur(c1, COND.inconscient, 1, null);
     resolveRoundBoundary(get, banc.setState);
     expect(get().pendingFateSave).toMatchObject({ heroId: 'c1', source: 'slow' });
     banc.jusquA((s) => !s.pendingFateSave, 20);

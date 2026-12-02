@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts } from './skills';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { volatileCharLines } from './characteristics';
-import { addCondition, COND, passivePartLine } from './conditions';
+import { COND, passivePartLine, poserEtatAAuteur } from './conditions';
 import { talentPassiveMods } from './talentEffects';
 import { etats, findMutationById, qualities, refLabel, skills, spells, talents, trappings, traits } from '../data';
 import type { Combatant, CharKey, SkillInstance } from './types';
@@ -51,7 +51,7 @@ const visageInverse = () => {
 
 function withEtat(): Combatant {
   const c = hero();
-  addCondition(c, COND.empoisonne);
+  poserEtatAAuteur(c, COND.empoisonne, 1, null);
   return c;
 }
 
@@ -197,8 +197,8 @@ const GRILLE: Cas[] = [
   { id: 'sequelle', nom: 'SÉQUELLE (traumatisme à skillMod)', c: withSequelle(), sujet: { skill: { id: 'marchandage' } } },
   { id: 'instance-id-only', nom: 'instance ID-ONLY d’une sauvegarde périmée', c: withTalentPerime(), sujet: { skill: { id: 'marchandage' } } },
   // COMBINAISONS — les postes doivent s'additionner sans trou ni double-compte.
-  { id: 'etat+mutation', nom: 'État + mutation', c: (() => { const c = withMutation(); addCondition(c, COND.empoisonne); return c; })(), sujet: { skill: { id: 'marchandage' } } },
-  { id: 'etat+effet', nom: 'État + effet char-qualifié', c: (() => { const c = withEffetCharQualifie(); addCondition(c, COND.empoisonne); return c; })(), sujet: { skill: { id: 'marchandage' } } },
+  { id: 'etat+mutation', nom: 'État + mutation', c: (() => { const c = withMutation(); poserEtatAAuteur(c, COND.empoisonne, 1, null); return c; })(), sujet: { skill: { id: 'marchandage' } } },
+  { id: 'etat+effet', nom: 'État + effet char-qualifié', c: (() => { const c = withEffetCharQualifie(); poserEtatAAuteur(c, COND.empoisonne, 1, null); return c; })(), sujet: { skill: { id: 'marchandage' } } },
   { id: 'mutation+laid', nom: 'mutation + qualité Laid', c: hero({ mutations: [visageInverse()] as Combatant['mutations'], items: withLaid().items }), sujet: { skill: { id: 'marchandage' } } },
 ];
 
@@ -236,7 +236,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
     expect(testValueParts(withEffetCharQualifie(), { skill: { id: 'marchandage' } }).map((p) => p.label)).toEqual([MYSTRACINE]);
     expect(testValueParts(withLaid(), { skill: { id: 'marchandage' } }).map((p) => p.label)).toEqual([refLabel('qualities', { id: 'laid' })]);
     // Cumul : les deux composantes coexistent, chacune à son nom (aucune fusion anonyme).
-    const cumul = (() => { const c = withMutation(); addCondition(c, COND.empoisonne); return c; })();
+    const cumul = (() => { const c = withMutation(); poserEtatAAuteur(c, COND.empoisonne, 1, null); return c; })();
     expect(testValueParts(cumul, { skill: { id: 'marchandage' } }).map((p) => p.label)).toEqual(expect.arrayContaining([empoisonne, mutLabel]));
     expect(testValueParts(cumul, { skill: { id: 'marchandage' } })).toHaveLength(2);
   });
@@ -343,7 +343,7 @@ describe('#1153 — `testValueParts` décompose EXHAUSTIVEMENT `testValue` (socl
   /** Le cas de recette : Compétence 55, Empoisonné + mutation → cible 25, écart ENTIÈREMENT nommé. */
   it('cas de recette : aucun résidu « autres » ne subsiste, même postes cumulés', () => {
     const c = withMutation();
-    addCondition(c, COND.empoisonne);
+    poserEtatAAuteur(c, COND.empoisonne, 1, null);
     expect(skillBaseValue(c, { skill: { id: 'marchandage' } })).toBe(55);
     expect(testValue(c, { skill: { id: 'marchandage' } })).toBe(25); // 55 − 10 (État) − 20 (mutation)
     const parts = testValueParts(c, { skill: { id: 'marchandage' } });

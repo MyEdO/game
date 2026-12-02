@@ -19,7 +19,7 @@ import {
   type EtatDeLaBarre,
 } from './actionRegistry';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
-import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, SuiteDeCoup, PendingAttack, EnchainementDuCoup, CascadeStep } from './pendings';
+import type { CounterParticipant, CounterDeclaration, IssueDEmpoignade, SuiteDeCoup, PendingAttack, EnchainementDuCoup } from './pendings';
 import { fleeBackstab, fleeTouche, fleeToucheDu } from './pendings';
 import { SceneEntity, porteMasquee, structureIsDown } from './monde/scene';
 import * as travelFlow from './travelFlow';
@@ -151,7 +151,7 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
+import { auteurDeLaCause, constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -192,6 +192,7 @@ import {
   consumeMalepierre,
   malepierreItemOf,
   niSansFocalisation,
+  entreeDeFocalisation,
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
@@ -210,7 +211,6 @@ import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from
 import { effectiveMovement } from '../engine/encumbrance';
 import {
   isOutOfAction,
-  addCondition,
   removeCondition,
   canTakeAction,
   peutEntrerEnFrenesie,
@@ -226,6 +226,10 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
+  sortirDeLaRencontre,
+  poserInconscient,
+  poserEtatAAuteur,
+  sourceDeLEtat,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -343,6 +347,7 @@ import {
   setCascadeAmount,
   suspendActiveCascade,
   reprendreLaPile,
+  rendreLHoteAuCurseur,
   sortirDeLHote,
 } from './cascade';
 import { abandonSequence, closeSequenceRound, pasVersLAbandon } from './sequenceCore';
@@ -603,20 +608,6 @@ function surLEtapeDeDefense(s: Jeu): boolean {
   return casc?.purpose === 'combat' && casc.participants[casc.cursor]?.jet === 'defense';
 }
 
-/**
- * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot (`libere`) se vide et l'étape `jet` au curseur se marque validée
- * (`committed`) dans le MÊME état — sans quoi l'état intermédiaire (slot vide, curseur encore posé dessus) est un hôte
- * orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur. Une autre étape au curseur (la défense déjà validée d'une
- * ré-entrée d'attaque) n'est pas touchée : seul le slot se vide.
- */
-function rendreLHoteAuCurseur(set: Set, jet: NonNullable<CascadeStep['jet']>, libere: Pick<Jeu, 'pendingAttack'> | Pick<Jeu, 'pendingDefense'>): void {
-  set((s) => {
-    const casc = s.pendingCascade;
-    if (casc?.participants[casc.cursor]?.jet !== jet) return libere;
-    return { ...libere, pendingCascade: { ...casc, participants: casc.participants.map((st, i) => (i === casc.cursor ? { ...st, committed: true } : st)) } };
-  });
-}
-
 /** FRAPPE SUIVANTE d'un enchaînement (balayage, 2ᵉ frappe du Maniement de deux armes) : elle se rend dans
  *  l'étape `attack` au curseur, que la frappe précédente a rendue ; sinon (la défense surfacée de la frappe
  *  précédente, #998, autre jet au curseur, ou aucune séquence de combat) elle reçoit SA propre étape,
@@ -634,13 +625,6 @@ function poserLaFrappeSuivante(get: Get, set: Set, pa: PendingAttack): void {
   if (!poserLEtapeDAttaque(get, set, pa, seq?.title ?? 'Attaque', seq?.icon ?? 'action/attaquer')) return;
   const apres = get().pendingCascade!;
   if (apres.cursor !== apres.participants.length - 1) validerLEtape(get, set);
-}
-
-/** Le Désengagement clos par sa sortie d'hôte (#4255), puis le tour de l'IA qu'il tenait reprend sa suite parquée
- *  (`maybeRunEnemyTurn`, #5042). */
-function sortirDuDesengagement(get: Get, set: Set, suite: Parameters<typeof sortirDeLHote>[3]): void {
-  sortirDeLHote(get, set, { pendingDisengage: null }, suite);
-  maybeRunEnemyTurn(get, set);
 }
 
 /** Entrées des jets d'une fuite lancés et clos dans le même geste : aucune rangée ne les a montrés, le journal est
@@ -2257,10 +2241,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (!hero) return;
       if (get().battle) {
         hero.fate = (hero.fate ?? 0) - 1;
-        hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
-        hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
+        sortirDeLaRencontre(hero, 'destin', auteurDeLaCause(p.cause)); // #237 : lu « hors-combat » (endState)
       } else if (!sauverParLeDestin(hero)) return; // LDB 17 l.31 ; LDB 18 l.34
-      if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
+      if (!hero.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(hero, auteurDeLaCause(p.cause));
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
@@ -2273,7 +2256,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (hero) {
-        constaterDeces(hero, p.cause);
+        constaterDeces(hero, p.cause, auteurDeLaCause(p.cause));
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -2575,7 +2558,7 @@ export function reglagesDuCombat(get: Get, set: Set): Pick<CorpsDesReglages, 'at
         const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'désengagé');
         sacrifierLAvantagePourPartir(get, mover); // LDB 15 l.47
         // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : l'issue est sa suite.
-        sortirDuDesengagement(get, set, () => {
+        sortirDeLHote(get, set, { pendingDisengage: null }, () => {
           const b = get().battle!;
           set({
             battle: {
@@ -2807,7 +2790,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const mover = garanti(inBattleId(battle, pd.moverId), pd.moverId, 'désengagé');
       const foe = garanti(inBattleId(battle, pd.foeId), pd.foeId, 'adversaire du Désengagement');
       // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : l'issue de l'Esquive est sa suite.
-      sortirDuDesengagement(get, set, () => {
+      sortirDeLHote(get, set, { pendingDisengage: null }, () => {
         const b = markActed(get, set); // le Test d'Esquive EST l'Action : scellé AVANT la copie du journal
         const log = [...b.log];
         if (pd.result === 'reussite') {
@@ -2856,7 +2839,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       }
       // L'hôte `desengagement` se clôt par la sortie d'hôte (#4255) : la modale se ferme AVANT l'application, qui
       // est sa suite (une conséquence peut ouvrir la sienne).
-      sortirDuDesengagement(get, set, () => {
+      sortirDeLHote(get, set, { pendingDisengage: null }, () => {
         const b = get().battle!;
         set({ battle: { ...b, log: [...b.log, ev('fuite', ligneDeTexte(t('cs.fleeBackstab', { name: nomDe(mover), foe: nomDe(foe) })), mover.id, foe.id)] } });
         // Attaque GRATUITE (elle ne consomme pas l'Action du fuyard, dont c'est le tour) : l'Action rendue
@@ -3158,13 +3141,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!a) return;
       // Filets barbelés (Zoo Impérial p.29) : Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée.
       const struggleLines = sr.struggleDamage != null
-        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a })
+        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a, auteurId: sourceDeLEtat(a, sr.state) })
         : [];
       const removed = recoveredStacks(sr.netSL, stacks(a, sr.state), sr.success); // 1 + DR, borné
       const sortie: Applique = [];
       if (removed > 0) removeCondition(a, sr.state, removed, sortie);
       // Filets (Zoo Impérial p.29) : un échec de libération AGGRAVE l'Empêtré (≠ Immobilisante générique).
-      if (!sr.success && sr.entangleOnFail) addCondition(a, sr.state, 1);
+      if (!sr.success && sr.entangleOnFail) poserEtatAAuteur(a, sr.state, 1, sourceDeLEtat(a, sr.state));
       // ISSUE dérivée par le goulot (`FLOWS.recuperation.apply`, canal COMBAT) : le pending est FOURNI (fermé
       // juste avant), les Dégâts de débattement restent la conséquence propre du site.
       const recoverIssue = FLOWS.recuperation.apply(get, { p: sr });
@@ -3417,20 +3400,14 @@ export function cloturesDuCombat(get: Get, set: Set) {
         const spell = garanti(effectiveSpellOf(pc), pc.spellId, 'sort');
         const castable = castAfterCrit(lance, pc.critChoice);
         // Sort qui n'aboutit PAS (raté / DISSIPÉ par Contre-sort, LDB 46 l.156) : aucune zone à poser, aucune
-        // cible (LDB 47 l.28) — la tentative se résout sans cible, puis l'IA reprend.
+        // cible (LDB 47 l.28) — la tentative se résout sans cible.
         if (!castable) {
           resoudreLeSortDeZone(get, set, pc, caster, spell, lance, []);
-          if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
           return;
         }
-        const automatique = aiDriven(get(), caster);
-        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : automatique ? pc.zone.autoCenter : undefined;
-        if (centre && get().battle) {
-          castCommitZone(get, set, centre);
-          if (automatique && get().battle) resumeEnemyTurn(get, set);
-        } else {
-          get().jetRegler('incantation', 'carte', 'zone');
-        }
+        const centre = ancreDeLaZdE(spell) === 'caster' ? caster.pos : aiDriven(get(), caster) ? pc.zone.autoCenter : undefined;
+        if (centre && get().battle) castCommitZone(get, set, centre);
+        else get().jetRegler('incantation', 'carte', 'zone');
         return;
       }
       const caster = garanti(actorIn(get(), pc.casterId), pc.casterId, 'lanceur');
@@ -3443,37 +3420,21 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // son application DIFFÉRÉE — on ouvre d'abord le multijet d'opposition DANS la modale (GARDE pendingCast).
       // `jetValider('opposition')` repose `opposedOutcome` puis reprend la chaîne (`resolveCastChain`, ce bloc est alors sauté).
       if (openCastOppositionStep(get, set)) return;
-      // FOLD : on ne ferme PLUS la cascade d'incantation ici — seulement le JET (CastModal disparaît).
-      // La cascade `purpose:'combat'` (étape `jet:'incantation'`) reste ACTIVE pour qu'un Critique de Sort
-      // (pushReveal 'critical') ou une Imparfaite/Colère (étape appendue) s'y APPENDENT comme l'attaque.
-      // On repère l'étape `jet:'incantation'` SOUS le curseur AVANT applyCast (présente seulement si l'incantation
-      // a été ouverte par openCastCascade ; absente quand un test/IA pose pendingCast à la main).
-      const cascBefore = get().pendingCascade;
-      const castStepIdx = cascBefore && cascBefore.purpose === 'combat' && cascBefore.participants[cascBefore.cursor]?.jet === 'incantation'
-        ? cascBefore.cursor : -1;
-      set({ pendingCast: null }); // ferme le JET ; la cascade d'incantation reste active (cursor sur 'incantation')
+      // L'hôte `incantation` se clôt par la sortie d'hôte (#4248, #4429) : `applyCast` est sa suite, ce qu'il pousse
+      // (Critique, Imparfaite, Colère) suit l'hôte dans sa séquence.
       const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0);
-      applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
-        durationMult: ocDur.mult,
-        durationBonusRounds: ocDur.bonusRounds,
-        overcastDurationSteps: pc.overcast?.duration ?? 0,
-        overcastDamageSteps: pc.overcast?.damage ?? 0,
-        overcastZoneSteps: pc.overcast?.zone ?? 0,
-        chosenTableRolls: pc.chosenTableRolls,
-        conjureForm: pc.conjureForm,
-        opposedOutcome: pc.opposedOutcome,
+      sortirDeLHote(get, set, { pendingCast: null }, () => {
+        applyCast(get, set, caster, [target, ...extras], spell, lance, pc.missile, pc.critChoice, {
+          durationMult: ocDur.mult,
+          durationBonusRounds: ocDur.bonusRounds,
+          overcastDurationSteps: pc.overcast?.duration ?? 0,
+          overcastDamageSteps: pc.overcast?.damage ?? 0,
+          overcastZoneSteps: pc.overcast?.zone ?? 0,
+          chosenTableRolls: pc.chosenTableRolls,
+          conjureForm: pc.conjureForm,
+          opposedOutcome: pc.opposedOutcome,
+        });
       });
-      // L'étape `jet:'incantation'` encore au curseur se clôt par la sortie d'hôte (#4248), qui décide seule
-      // de la suite : conséquences appendues (Critique/Imparfaite/Colère) jouées, ou situation fermée. Sans
-      // hôte au curseur (test/IA direct), la cascade que les conséquences ont démarrée reste intacte.
-      const casc = get().pendingCascade;
-      const sortDeLHote = castStepIdx >= 0 && !!casc && casc.purpose === 'combat' && casc.cursor === castStepIdx;
-      // Lanceur ENNEMI (modale témoin) : le tour de l'IA était suspendu → reprise. No-op si une autre
-      // interaction bloquante s'est ouverte (Destin, révélations, OU la cascade de conséquences encore
-      // ouverte) — elle reprendra elle-même (validation d'étape → resumeSuspendedAI à la clôture).
-      const reprendreLEnnemi = (): void => { if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set); };
-      if (sortDeLHote) sortirDeLHote(get, set, { pendingCast: null }, reprendreLEnnemi);
-      else reprendreLEnnemi();
     },
     contreSort: () => {
       const pcs = get().pendingCounterspell;
@@ -3529,7 +3490,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
       // jamais un second chemin ad hoc.
       if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines: EntreeDuJournal[] = [res.log];
+      const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, !!pf.forcee)];
       // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
       // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
       const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);

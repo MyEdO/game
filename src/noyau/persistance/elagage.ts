@@ -14,23 +14,26 @@ import { etatsPortesInconnus } from '../../engine/conditions';
 import { ciblesPsyInconnues, sansCiblesPsyInconnues } from '../../engine/psychology';
 import type { Combatant, ConditionInstance } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { entreeDe, fichierDuDataset, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type CleDeListe } from '../../data/schemas/catalogue/catalogue';
+import { DATASET_DE_L_ESPACE } from '../../data/schemas/_cles-de-dataset.generated';
 import { TYPES } from '../../data/schemas/grammaire/ref';
 import { t } from '../../i18n';
 import { lesChaines } from '../../lib/stockage';
 
 /** Les ids retirés d'un document : surcharges de règles refusées, États portés inconnus, Cibles inconnues de Traits
- *  psychologiques retirés, entrées de dataset inconnues (sans doublon). */
+ *  psychologiques retirés, entrées de dataset inconnues par dataset (sans doublon). */
 export interface RetraitsDElagage {
   regles: string[];
   etats: string[];
   groupes: string[];
-  entrees: string[];
+  entrees: Partial<Record<DatasetAEntree, string[]>>;
 }
 
 /** Les champs du combattant qui portent l'id d'une entrée de dataset, et ce dataset. */
-const CHAMPS_A_ENTREE = { planDeCarriere: 'plansDeCarriere' } as const satisfies Partial<Record<keyof Combatant, CleDeListe>>;
+const CHAMPS_A_ENTREE = { planDeCarriere: 'plansDeCarriere', aiDoctrine: 'doctrines' } as const satisfies Partial<Record<keyof Combatant, CleDeListe>>;
 type ChampAEntree = keyof typeof CHAMPS_A_ENTREE;
+type DatasetAEntree = (typeof CHAMPS_A_ENTREE)[ChampAEntree];
+const DATASETS_A_ENTREE: readonly DatasetAEntree[] = Object.values(CHAMPS_A_ENTREE);
 
 /** Un combattant persisté, tel qu'il arrive du stockage : ses États, ses Traits psychologiques et ses ids d'entrée de
  *  dataset sont lus sans être présumés. */
@@ -44,6 +47,10 @@ const champsInconnus = (p: Porteur): ChampAEntree[] =>
 const sansLesChamps = <P extends Porteur>(p: P, champs: readonly ChampAEntree[]): P =>
   champs.length ? (Object.fromEntries(Object.entries(p).filter(([k]) => !(champs as readonly string[]).includes(k))) as P) : p;
 
+/** La table des ids retirés par dataset, chaque liste sans doublon, les listes vides omises. */
+const tableDesEntrees = (listes: readonly (readonly [DatasetAEntree, readonly string[]])[]): RetraitsDElagage['entrees'] =>
+  Object.fromEntries(listes.filter(([, ids]) => ids.length).map(([cle, ids]) => [cle, [...new Set(ids)]]));
+
 /** Élague `regles` et `porteurs` : rend ce qui se charge, et les ids élagués (`retraits`). */
 export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly<Record<string, unknown>>; porteurs?: readonly P[] }): {
   regles: Record<string, RuleValue>;
@@ -56,7 +63,8 @@ export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly
   const etats = [...new Set(etatsPortesInconnus(entree.porteurs ?? []))];
   const groupes = [...new Set(ciblesPsyInconnues(entree.porteurs ?? []))];
   const inconnus = (entree.porteurs ?? []).map(champsInconnus);
-  const entrees = [...new Set((entree.porteurs ?? []).flatMap((p, i) => inconnus[i].map((k) => String(p[k]))))];
+  const entrees = tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, (entree.porteurs ?? []).flatMap((p, i) =>
+    inconnus[i].filter((k) => CHAMPS_A_ENTREE[k] === cle).map((k) => (typeof p[k] === 'string' ? p[k] : JSON.stringify(p[k]))))]));
   const porteurs = (entree.porteurs ?? []).map((p, i) =>
     sansLesChamps(sansCiblesPsyInconnues(etatsPortesInconnus([p]).length ? { ...p, conditions: (p.conditions ?? []).filter((x) => !etats.includes(x.id)) } : p), inconnus[i]),
   );
@@ -68,22 +76,29 @@ export function elaguerLePersiste<P extends Porteur>(entree: { regles?: Readonly
 export function lireLesRetraits(v: unknown): RetraitsDElagage | null {
   if (v === null || typeof v !== 'object') return null;
   const r = v as Partial<Record<keyof RetraitsDElagage, unknown>>;
-  return { regles: lesChaines(r.regles), etats: lesChaines(r.etats), groupes: lesChaines(r.groupes), entrees: lesChaines(r.entrees) };
+  const entrees = (r.entrees !== null && typeof r.entrees === 'object' ? r.entrees : {}) as Partial<Record<DatasetAEntree, unknown>>;
+  return {
+    regles: lesChaines(r.regles), etats: lesChaines(r.etats), groupes: lesChaines(r.groupes),
+    entrees: tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, lesChaines(entrees[cle])])),
+  };
 }
 
 /** L'union de `a` et `b`, sans doublon ; `null` si les deux le sont. */
 export function cumulerLesRetraits(a: RetraitsDElagage | null, b: RetraitsDElagage | null): RetraitsDElagage | null {
   if (!a || !b) return a ?? b;
   const union = (x: string[], y: string[]) => [...new Set([...x, ...y])];
-  return { regles: union(a.regles, b.regles), etats: union(a.etats, b.etats), groupes: union(a.groupes, b.groupes), entrees: union(a.entrees, b.entrees) };
+  return {
+    regles: union(a.regles, b.regles), etats: union(a.etats, b.etats), groupes: union(a.groupes, b.groupes),
+    entrees: tableDesEntrees(DATASETS_A_ENTREE.map((cle) => [cle, [...(a.entrees[cle] ?? []), ...(b.entrees[cle] ?? [])]])),
+  };
 }
 
 /** Rien n'a été retiré. */
-export const rienDElague = (r: RetraitsDElagage): boolean => r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && r.entrees.length === 0;
+export const rienDElague = (r: RetraitsDElagage): boolean => r.regles.length === 0 && r.etats.length === 0 && r.groupes.length === 0 && Object.keys(r.entrees).length === 0;
 
-/** Le nom au joueur des catalogues de `CHAMPS_A_ENTREE`, celui du type d'entité de leur fichier (`TYPES`). */
-const cataloguesAEntree = (): string =>
-  Object.values(CHAMPS_A_ENTREE).map((cle) => Object.values(TYPES).find((x) => x.espace === fichierDuDataset(cle))?.catalogue ?? cle).join(', ');
+/** Le nom au joueur du catalogue `cle`, celui du type d'entité dont l'espace est porté par ce dataset (`TYPES`, `DATASET_DE_L_ESPACE`). */
+const nomDuCatalogue = (cle: DatasetAEntree): string =>
+  Object.values(TYPES).find((x) => DATASET_DE_L_ESPACE[x.espace]?.cle === cle)?.catalogue ?? cle;
 
 /** Les ids retirés, NOMMÉS pour le message au joueur : « règles optionnelles a, b ; États x ; … ». */
 export function nommerLesRetraits(r: RetraitsDElagage): string {
@@ -91,6 +106,6 @@ export function nommerLesRetraits(r: RetraitsDElagage): string {
     ...(r.regles.length ? [t('elagage.regles', { ids: r.regles.join(', ') })] : []),
     ...(r.etats.length ? [t('elagage.etats', { ids: r.etats.join(', ') })] : []),
     ...(r.groupes.length ? [t('elagage.groupes', { ids: r.groupes.join(', ') })] : []),
-    ...(r.entrees.length ? [t('elagage.entrees', { catalogues: cataloguesAEntree(), ids: r.entrees.join(', ') })] : []),
+    ...DATASETS_A_ENTREE.flatMap((cle) => (r.entrees[cle]?.length ? [t('elagage.entrees', { catalogues: nomDuCatalogue(cle), ids: r.entrees[cle].join(', ') })] : [])),
   ].join(' ; ');
 }

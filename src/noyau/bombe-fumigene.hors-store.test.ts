@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as donnees from '../data';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
-import { applyAttackResult, notifySlain } from './combatFlow';
+import { applyAttackResult, constaterLesMisesHorsDeCombat } from './combatFlow';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { smokeOf } from './monde/combatGeometry';
@@ -157,7 +157,7 @@ describe('zone posée par un effet « à la mort » (onSlain)', () => {
       const [, e] = acteurs();
       e.wounds.current = 0;
       e.dead = true;
-      notifySlain(banc.getState, banc.setState, e);
+      constaterLesMisesHorsDeCombat(banc.getState, banc.setState);
       draineCascade(banc.getState, 20);
     } finally { vi.restoreAllMocks(); }
     const zs = bataille().zones ?? [];

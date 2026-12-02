@@ -14,7 +14,15 @@ import { gameOpSchema } from './mecanique';
 import { listeCle } from './collection-cle';
 import { document } from './document';
 import { defDe, ouverts } from './descente';
-import { fragmentBlocsSchema, fragmentCelluleSchema, descRefSchema, castingNumberModSchema, detailRecipeSchema, combatFeatureSchema } from './valeurs';
+import {
+  enumNomme,
+  fragmentBlocsSchema,
+  fragmentCelluleSchema,
+  descRefSchema,
+  castingNumberModSchema,
+  detailRecipeSchema,
+  combatFeatureSchema,
+} from './valeurs';
 import { effectSchema, libelleEffet } from '../defs-scenes/effets';
 import { placeServiceSchema } from '../defs-scenes/worldmap';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
@@ -103,6 +111,10 @@ describe('chemins nommés par leur schéma', () => {
     const cle = nommerChamps(z.strictObject({ choix: listeCle(enfant, 'id') }), { choix: { label: 'réponses' } });
     for (const schema of [simple, cle]) expect(cheminLisible(lieuDe(schema, { choix: [{}] }, ['choix', 0, 'texte'], cat))).toBe('réponse 1 › texte');
     expect(cheminLisible(lieuDe(cle, { choix: [{ id: 'r-1' }] }, ['choix', 0, 'texte'], cat))).toBe('réponse « r-1 » › texte');
+  });
+  it('nomme la clé d’un record à clés nommées par le nom de sa valeur', () => {
+    const schema = nommerChamps(z.strictObject({ poids: z.record(enumNomme({ vite: 'Vitesse' }, { vite: 'Sa vitesse.' }), z.number()) }), { poids: { label: 'poids' } });
+    expect(cheminLisible(lieuDe(schema, { poids: {} }, ['poids', 'vite'], cat))).toBe('poids › Vitesse');
   });
   it('garde une enveloppe fautive, masque seulement une enveloppe intermédiaire', () => {
     const schema = nommerChamps(z.strictObject({ flow: nommerChamps(z.strictObject({ texte: z.string() }), { texte: { label: 'texte' } }) }), { flow: { label: 'enchaînement', transparent: true } });

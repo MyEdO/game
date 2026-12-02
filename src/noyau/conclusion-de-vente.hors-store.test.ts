@@ -11,7 +11,7 @@ import {
   trancherLaConclusion,
 } from './cargaison.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { setRule } from '../engine/policy';
 import { resetCadence, setCadence } from '../engine/cadence';
 import { partyMoneyTotal } from './bourseFlow';
@@ -67,7 +67,7 @@ const marchandeur = (): Combatant => tousLesHerosDeScenario(idsDeTest)[0];
 /** Un héros inconscient : il ne peut tenter aucun Test (LDB 09 l.30), le groupe n'a pas de marchandeur. */
 function inconscient(): Combatant {
   const h = tousLesHerosDeScenario(idsDeTest)[0];
-  addCondition(h, 'inconscient');
+  poserEtatAAuteur(h, 'inconscient', 1, null);
   return h;
 }
 

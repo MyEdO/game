@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { testValue, skillBaseValue, testValueParts, testValueSplit } from './skills';
-import { addCondition, COND } from './conditions';
+import { COND, poserEtatAAuteur } from './conditions';
 import { ligneDe } from './modLine.testkit';
 import { RULE_REF } from './ruleRefs';
 import { refLabel } from '../data';
@@ -28,7 +28,7 @@ function hero(over: Partial<Combatant> = {}): Combatant {
 
 function empoisonne(): Combatant {
   const c = hero();
-  addCondition(c, COND.empoisonne);
+  poserEtatAAuteur(c, COND.empoisonne, 1, null);
   return c;
 }
 

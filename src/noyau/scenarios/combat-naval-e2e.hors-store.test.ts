@@ -8,7 +8,7 @@ import { seedBattleRng } from '../../noyau/battleRng';
 import { checkBattleOver } from '../../noyau/combatFlow';
 import { resolveShipUnits } from '../../noyau/shipCrew';
 import { rederivePassiveAttack } from '../../engine/combat';
-import { loseWounds, isOutOfAction, addCondition, appliquerMortSubite } from '../../engine/conditions';
+import { loseWounds, isOutOfAction, appliquerMortSubite, poserEtatAAuteur } from '../../engine/conditions';
 import { critiquesDuCoup, relanceLaLocalisation } from '../../engine/critical';
 import { pathTo } from '../../noyau/monde/path';
 import { moveEnv } from '../../noyau/monde/combatGeometry';
@@ -74,9 +74,9 @@ function meleeDown(attacker: Combatant, target: Combatant): number {
   while (!isOutOfAction(target) && blows < 20) {
     const res = rederivePassiveAttack(attacker, target, weapon, goodHit, 'melee', { rng: makeRNG(1595) });
     const before = target.wounds.current;
-    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, []);
+    if (res.hit && res.woundsLost) loseWounds(target, res.woundsLost, null, []);
     const lost = res.woundsLost ?? 0;
-    if (res.hit && critiquesDuCoup(target, { coupCritique: null, prise: true, current: before, touche: true, relance: relanceLaLocalisation(target, { coupCritique: null, prise: true, current: before }), blessures: lost }).mortSubite) appliquerMortSubite(target, []);
+    if (res.hit && critiquesDuCoup(target, { coupCritique: null, prise: true, current: before, touche: true, relance: relanceLaLocalisation(target, { coupCritique: null, prise: true, current: before }), blessures: lost }).mortSubite) appliquerMortSubite(target, null, []);
     blows++;
   }
   return blows;
@@ -230,7 +230,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     let shots = 0;
     while (cogue.wounds.current > 0 && shots < 20) {
       const res = rederivePassiveAttack(gunner, cogue, piece, goodHit, 'distance', { rng: makeRNG(1595) });
-      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, []);
+      if (res.hit && res.woundsLost) loseWounds(cogue, res.woundsLost, null, []);
       shots++;
     }
     expect(cogue.wounds.current).toBe(0); // coque à 0 par l'artillerie (Dégâts − BE − Blindage)
@@ -240,7 +240,7 @@ describe('Combat naval e2e — VICTOIRE par NAUFRAGE', () => {
     settle();
     expect(banc.getState().battle!.over).toBeFalsy();
     // MDG 13 l.674 : l'Indice d'Inondation égal à l'Endurance la coule (chaîne Voie d'eau → naufrage : naval-damage.test).
-    addCondition(byId(banc.getState().battle!, COGUE), 'naufrage');
+    poserEtatAAuteur(byId(banc.getState().battle!, COGUE), 'naufrage', 1, null);
 
     settle();
     const b2 = banc.getState().battle!;

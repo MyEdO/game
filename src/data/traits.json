@@ -482,15 +482,27 @@
         "trigger": "onSlain",
         "on": "soi",
         "flow": {
-          "kind": "effet",
-          "effet": {
-            "type": "ops",
-            "on": "target",
-            "ops": [
-              {
-                "op": "banish"
-              }
-            ]
+          "kind": "si",
+          "condition": {
+            "kind": "compare",
+            "subject": {
+              "who": "target",
+              "field": "woundsCurrent"
+            },
+            "op": "<=",
+            "value": 0
+          },
+          "alors": {
+            "kind": "effet",
+            "effet": {
+              "type": "ops",
+              "on": "target",
+              "ops": [
+                {
+                  "op": "banish"
+                }
+              ]
+            }
           }
         }
       }
@@ -2623,7 +2635,7 @@
     },
     "effects": [
       {
-        "trigger": "onSlain",
+        "trigger": "onDeath",
         "on": "soi",
         "flow": {
           "kind": "effet",

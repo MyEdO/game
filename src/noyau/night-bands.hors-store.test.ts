@@ -28,7 +28,7 @@ import { modalOwnerOf } from './modalArbiter';
 import { seatOwns } from './sieges';
 import { checkBattleOver } from './combatFlow';
 import { applyEffects } from './combatEffects';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { contractDisease } from '../engine/disease';
 import { DIFFICULTE_PAR_DEFAUT, type Combatant, type Difficulty } from '../engine/types';
 import type { CascadeStep, CascadeStepMeta } from './pendings';
@@ -351,7 +351,7 @@ describe('file de fin de combat — SCISSION par pilote (invariant 7)', () => {
   it('fin de combat : le témoin HORS D’ACTION voit sa conséquence appliquée d’office, le manuel garde son jet', () => {
     const manuel = h('manuel', { hunger: { days: 2, tests: 0, failures: 0 } });
     const temoin = h('temoin', { hunger: { days: 2, tests: 0, failures: 0 } });
-    addCondition(temoin, 'inconscient', 1); // hors d'action → jamais un jet à influencer
+    poserEtatAAuteur(temoin, 'inconscient', 1, null); // hors d'action → jamais un jet à influencer
     const ennemi = combattantDeTest({ id: 'e', kind: 'ennemi', label: 'Bandit', characteristics: { endurance: 30 } as never,
       wounds: blessuresDeBase(10, 0), dead: true, conditions: [], skills: [], items: [], weapons: [], movement: 4, advantage: 0 });
     const queue = nightBands([
