@@ -282,21 +282,31 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
   it('la fiche de Navigation fluviale ÉDITÉE : forces de vent, leurs effets et scalaires servis NEUFS', () => {
     const fiche = structuredClone(datasetObject('riverNavigation'));
     const [calme, second] = fiche.windForces.entries;
-    expect(tickRiverWind(calme.id, deFixe(1), catalogueDuProcessus())).toBe(second.id);
+    const avantEdition = catalogueDuProcessus();
+    // MSRC 07 l.29-33
+    expect(riverWindEffect('leger', 'arriere', avantEdition)).toEqual({ pourcentage: 5 });
+    expect(riverWindEffect('leger', 'contraire', avantEdition)).toEqual({ pourcentage: -5 });
+    expect(riverWindEffect('modere', 'cote', avantEdition)).toEqual({ pourcentage: 5, louvoyage: true });
+    expect(riverWindEffect('fort', 'arriere', avantEdition)).toEqual({ pourcentage: 20 });
+    expect(riverWindEffect('calme', 'arriere', avantEdition)).toEqual({ derive: true });
+    expect(riverWindEffect('tres-fort', 'cote', avantEdition)).toEqual({ risqueDeChavirage: true });
+    expect(riverWindEffect('tres-fort', 'contraire', avantEdition)).toEqual({ pourcentage: -25, risqueDeGreement: true });
+    expect(tickRiverWind(calme.id, deFixe(1), avantEdition)).toBe(second.id);
     setObjectDataset('riverNavigation', {
       ...fiche,
       windForces: { ...fiche.windForces, entries: fiche.windForces.entries.map((f, i) => (i === 1 ? { ...f, id: 'brise-qc' } : f)) },
       navBaseDifficulty: 'difficile', tackDifficulty: 'difficile', driftPctOfSpeed: 40, driftNavPenalty: -30,
       capsize: { ...fiche.capsize, rightDifficulty: 'difficile', rightCumulativePenalty: -15 },
     });
-    expect(tickRiverWind(calme.id, deFixe(1), catalogueDuProcessus())).toBe('brise-qc');
-    expect(riverWindEffect('brise-qc', 'arriere')).toEqual(second.effet.arriere);
-    expect(navBaseDifficulty()).toBe('difficile');
-    expect(tackDifficulty()).toBe('difficile');
-    expect(driftPctOfSpeed()).toBe(40);
-    expect(navPenaltyMods({ derive: true })[0].value).toBe(-30);
-    expect(capsizeRightDifficulty()).toBe('difficile');
-    expect(capsizeRightCumulative()).toBe(-15);
+    const cat = catalogueDuProcessus();
+    expect(tickRiverWind(calme.id, deFixe(1), cat)).toBe('brise-qc');
+    expect(riverWindEffect('brise-qc', 'arriere', cat)).toEqual(second.effet.arriere);
+    expect(navBaseDifficulty(cat)).toBe('difficile');
+    expect(tackDifficulty(cat)).toBe('difficile');
+    expect(driftPctOfSpeed(cat)).toBe(40);
+    expect(navPenaltyMods({ derive: true }, cat)[0].value).toBe(-30);
+    expect(capsizeRightDifficulty(cat)).toBe('difficile');
+    expect(capsizeRightCumulative(cat)).toBe(-15);
   });
 
   it('les vents de mer ÉDITÉS : `tickWindForce` passe au cran NEUF, `windEffect` lit sa rangée', () => {

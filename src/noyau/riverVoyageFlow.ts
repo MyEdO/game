@@ -21,6 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -67,10 +68,10 @@ import { effectiveChar } from '../engine/characteristics';
 import {
   rollRiverWind, tickRiverWindDay, riverWindEffect, savoirVoiesFluvialesBonus,
   riverDayKm, riverDriftKm, navPenaltyMods,
-  driftNavPenalty, driftPctOfSpeed, OUT_OF_CONTROL,
+  driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, riverCritical, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  CAPSIZE, TEMPORARY_REPAIR, riverForceLabel,
+  chavirageDe, TEMPORARY_REPAIR, riverForceLabel,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
@@ -290,14 +291,11 @@ function resolveRiverDay(get: Get, set: Set, route: MapRoute): void {
   jouerLaJournee(get, set, steps, { title: t('fleuve.titreDeLaJournee'), purpose: 'travelDay' }, traverseeCommandee(get()));
 }
 
-/** Test de Navigation du jour : sa Difficulté (le Test est demandé par MSRC 7 l.15, sans Difficulté
- *  énoncée — défaut Intermédiaire +0, LDB 12 l.148) et ses MALUS NOMMÉS (dérive l.38,
- *  hors de contrôle l.41) — SOURCE UNIQUE, partagée par le build de l'étape Nav et l'évitement de
- *  péril `navTest`. Les malus ne sont PAS des Difficultés : ils se lisent en chips sur la ligne. */
-function riverNavTest(river: RiverVoyageState, eff: ReturnType<typeof riverWindEffect>): { difficulty: Difficulty; mods: ModLine[] } {
+/** MSRC 07 l.15/38/41 */
+function riverNavTest(river: RiverVoyageState, eff: ReturnType<typeof riverWindEffect>, catalogue: Catalogue): { difficulty: Difficulty; mods: ModLine[] } {
   return {
-    difficulty: navBaseDifficulty(),
-    mods: navPenaltyMods({ derive: !!eff.derive || !!river.broken, horsDeControle: !!river.horsDeControle }),
+    difficulty: navBaseDifficulty(catalogue),
+    mods: navPenaltyMods({ derive: !!eff.derive || !!river.broken, horsDeControle: !!river.horsDeControle }, catalogue),
   };
 }
 
@@ -334,12 +332,7 @@ function riverPropulsion(hull: Combatant | undefined): PropulsionDuNavire {
   return garanti(propulsionDuNavire(hull?.creatureId, hull?.upgrades, 'fluvial'), hull?.creatureId, 'propulsion de l’embarcation');
 }
 
-/**
- * Construit les ÉTAPES influençables du JOUR (dans l'ORDRE de résolution RAW : réparation →
- * Navigation → Louvoyage → sauvegardes de vent → périls). Pose le CONTEXTE de vitesse transitoire
- * (`river.day`) que la clôture relira pour les km. Renvoie aussi les lignes de journal d'ambiance
- * (vent du jour) déjà connues. Consomme ZÉRO RNG (les jets vivent dans les étapes / appliers).
- */
+/** MSRC 07 l.11-41/119-125 */
 export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { steps: BuiltCascadeStep[]; log: EntreeDuJournal[] } {
   const plan = get().travelPlan!;
   const river = plan.river!;
@@ -348,10 +341,11 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const steps: BuiltCascadeStep[] = [];
   const logs: EntreeDuJournal[] = [];
 
-  const eff = riverWindEffect(river.windForce, river.windDir);
+  const { catalogue } = get();
+  const eff = riverWindEffect(river.windForce, river.windDir, catalogue);
   // MSRC 07 l.21-33
   logs.push(ligneDeTexte(t('fleuve.ventDuJour', {
-    force: riverForceLabel(river.windForce, get().catalogue),
+    force: riverForceLabel(river.windForce, catalogue),
     dir: t(river.windDir === 'arriere' ? 'fleuve.ventArriere' : river.windDir === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire'),
   })));
 
@@ -377,68 +371,57 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   // MSRC 7 l.117
   pousseSi(steps, reparationTemporaireDuBateau(get, `fleuve-jour-${river.daysAfloat}`));
 
-  // 1. Réparation du gréement/avirons brisés d'une étape précédente (l.78-82 / note 5), réparation temporaire (l.115) : rend le contrôle.
+  // MSRC 07 l.41/78-82/115
   if ((river.broken || river.horsDeControle)) {
     const repair = bestShipwright(get);
     if (repair) pousseSi(steps, riverStep('river-repair', 'fleuveReparationDeCommande', repair.actor, t('step.riverRepair'), 'voyage/reparer',
       refLabel('skills', { id: 'metier' }), repair.ligne, reparationTemporaireDifficulty(), undefined,
-      { stake: voyageStakeRef('fleuve-reparation-greement', { malusDeDerive: driftNavPenalty(), malusHorsDeControle: OUT_OF_CONTROL.navPenalty }) }));
+      { stake: voyageStakeRef('fleuve-reparation-greement', { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty }) }));
     else { logs.push(ligneDeTexte(t('fleuve.greementSansReparateur'))); patchDay(get, set, { sansReparateur: true }); }
   }
 
-  // 2. NAVIGATION de l'étape (l.15) : barreur seul (Voile) / meilleur rameur (Ramer), +Savoir (l.13).
-  //    Les malus de dérive/hors-contrôle sont RÉÉVALUÉS dans l'applier après la réparation.
+  // MSRC 07 l.13/15/38/41
   if (pilot) {
-    const savoir = savoirVoiesFluvialesBonus(pilot.actor);
-    const navTest = riverNavTest(river, eff);
+    const savoir = savoirVoiesFluvialesBonus(pilot.actor, catalogue);
+    const navTest = riverNavTest(river, eff, catalogue);
     pousseSi(steps, riverStep('fleuve-navigation', 'fleuveNavigation', pilot.actor, composeRollLabel(undefined, t('step.navigation'), { skill: competence }), 'voyage/navire-a-voile',
       refLabel('skills', competence), { ...pilotLigne!, surLaCible: navTest.mods }, navTest.difficulty, { savoir },
-      { stake: voyageStakeRef('fleuve-navigation', { driftKm: Math.round(riverDriftKm(baseKm)), driftPct: driftPctOfSpeed() }) }));
+      { stake: voyageStakeRef('fleuve-navigation', { driftKm: Math.round(riverDriftKm(baseKm, catalogue)), driftPct: driftPctOfSpeed(catalogue) }) }));
   } else {
     // Personne ne peut tenter la Navigation : ÉCHEC sans jet, conséquence de l'échec (LDB 09 l.30 ; #2588 Q1).
     logs.push(ligneDeTexte(refusPersonneNePeutTenter({ skill: competence })), ligneDeTexte(t('fleuve.sansBarreur')));
     patchDay(get, set, { forceDrift: !riverControlKept(ECHEC_SANS_JET.success, ECHEC_SANS_JET.sl, 0), sansBarreur: true });
   }
 
-  // 3. LOUVOYAGE (note 3, l.39) : le +% de vent de côté Modéré/Fort n'est acquis qu'avec un Test réussi.
+  // MSRC 07 l.39
   if (eff.louvoyage && pilot) pousseSi(steps, riverStep('fleuve-louvoyage', 'fleuveVirementDeBord', pilot.actor, t('step.fleuveVirementDeBord'), 'nautique/louvoyage',
-    refLabel('skills', competence), pilotLigne!, tackDifficulty(), { savoir: savoirVoiesFluvialesBonus(pilot.actor) },
+    refLabel('skills', competence), pilotLigne!, tackDifficulty(catalogue), { savoir: savoirVoiesFluvialesBonus(pilot.actor, catalogue) },
     { stake: voyageStakeRef('fleuve-louvoyage', { pourcentageDuVent: eff.pourcentage ?? 0 }) }));
 
-  // 4. Sauvegardes de VENT (l.40-41).
+  // MSRC 07 l.40-41
   if (eff.risqueDeChavirage) {
     // `pilotValue` = la valeur FONDUE du barreur, portée en DONNÉE : le redressement qui suit un
     // chavirage (`fleuveChavirage` → `rightingStep`) en dérive sa cible, et la `base` de l'étape est nue.
     if (pilot) pousseSi(steps, riverStep('fleuve-chavirage', 'fleuveChavirage', pilot.actor, t('step.fleuveChavirage'), 'nautique/vent',
-      refLabel('skills', competence), pilotLigne!, CAPSIZE.removeSailDifficulty,
-      { savoir: savoirVoiesFluvialesBonus(pilot.actor), pilotValue: pilot.value },
+      refLabel('skills', competence), pilotLigne!, chavirageDe(catalogue).removeSailDifficulty,
+      { savoir: savoirVoiesFluvialesBonus(pilot.actor, catalogue), pilotValue: pilot.value },
       { stake: voyageStakeRef('fleuve-chavirage', { rounds: Math.max(1, capsizeSinkTurns(effectiveChar(coque, 'endurance'))) }) }));
     else { sinkBoat(get, set, (l) => logs.push(...l), t('fleuve.chavirageSansBarreur')); }
   }
   if (eff.risqueDeGreement) {
     if (pilot) pousseSi(steps, riverStep('fleuve-preserver-greement', 'fleuveGreement', pilot.actor, t('step.fleuveGreement'), 'nautique/vent',
-      refLabel('skills', competence), pilotLigne!, CAPSIZE.removeSailDifficulty, { savoir: savoirVoiesFluvialesBonus(pilot.actor) },
-      { stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: OUT_OF_CONTROL.navPenalty }) }));
+      refLabel('skills', competence), pilotLigne!, chavirageDe(catalogue).removeSailDifficulty, { savoir: savoirVoiesFluvialesBonus(pilot.actor, catalogue) },
+      { stake: voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: horsDeControleDe(catalogue).navPenalty }) }));
     else { steps.push(...applyBoatCriticalNoPilot(get, set, coque, (l) => logs.push(...l))); }
   }
 
-  // 5. PÉRILS de rivière (l.119-166) — un pas de VÉRIFICATION d'occurrence par péril d'auteur (affichage
-  //    muet). L'applier tire la chance (d100, MÊME position RNG qu'inline : un d100 par péril, AVANT le
-  //    Test d'évitement), et — si le péril survient et propose un Test de Navigation (Débris) — INSÈRE une
-  //    étape-jet d'évitement INFLUENÇABLE juste après (chance PUIS jet = ordre RNG identique à l'inline).
-  //    Les kinds sans jet joueur (`detect`/`obstacle`) sont résolus inline dans l'applier de vérification.
-  // Malus du Test d'évitement : la dérive s'applique telle quelle (l.38, « les Tests de **Navigation**
-  // subissent un malus de –10 » — général). Le hors-de-contrôle vise « les Tests de **Navigation** pour
-  // tenter de diriger le bateau » (l.41) : l'évitement d'une collision (l.125, « les Personnages doivent
-  // agir vite pour éviter les dégâts d'une collision ») en est un — lecture déclarée, l.125 ne dit pas
-  // « diriger ». Les drapeaux voyagent en donnée (sérialisable) ; l'applier RE-RÉSOUT le barreur et son
-  // Soutien pour remonter la ligne par le monteur canonique (aucune ligne transportée à la main).
+  // MSRC 07 l.38/41/119-166
   for (const [i, spawn] of (route.riverPerils ?? []).entries()) {
     const peril = findRiverPeril(spawn.perilId);
     if (!peril) continue;
     const commun = {
       id: `river-peril-${i}`, kind: 'fleuveTestDePeril' as const, icon: 'interface/attention' as const, label: dataLabel(peril.label),
-      meta: { perilId: spawn.perilId, chancePct: spawn.chancePct, savoir: pilot ? savoirVoiesFluvialesBonus(pilot.actor) : 0,
+      meta: { perilId: spawn.perilId, chancePct: spawn.chancePct, savoir: pilot ? savoirVoiesFluvialesBonus(pilot.actor, catalogue) : 0,
         hasPilot: !!pilot,
         navDerive: !!eff.derive || !!river.broken, navHorsDeControle: !!river.horsDeControle,
         // Libellé de la LIGNE du Test d'évitement inséré par l'applier : la compétence du barreur
@@ -477,7 +460,7 @@ const lignesDuJour = (done: PendingCascade | undefined) => done?.participants.fl
  * le jour n'a produit aucune étape.
  */
 export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingCascade): void {
-  const plan = get().travelPlan;
+  const { travelPlan: plan, catalogue } = get();
   if (!plan?.river) return;
   const river = plan.river;
   const ctx = river.day;
@@ -489,9 +472,14 @@ export function continueRiverDayAfterCascade(get: Get, set: Set, done?: PendingC
   const sunk = !!river.sunk;
   const baseKm = ctx?.baseKm ?? 0;
   const kmDay = sunk ? 0
-    : ctx?.forceDrift ? riverDriftKm(baseKm)
+    : ctx?.forceDrift ? riverDriftKm(baseKm, catalogue)
     : riverDayKm(baseKm, ctx?.pourcentageDuVent ?? 0, river.dayAgilityFactor ?? 1);
-  if (!sunk) log(get, set, [ligneDeTexte(t('fleuve.progression', { km: Math.round(kmDay), note: ctx?.forceDrift ? t('fleuve.fragmentDeDerive') : (ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: `${ctx.pourcentageDuVent >= 0 ? '+' : ''}${ctx.pourcentageDuVent}` }) : t('fleuve.fragmentDePoint')) }))]);
+  if (!sunk) {
+    const note = ctx?.forceDrift ? t('fleuve.fragmentDeDerive', { pct: driftPctOfSpeed(catalogue) })
+      : ctx?.pourcentageDuVent ? t('fleuve.fragmentDeVent', { pct: `${ctx.pourcentageDuVent >= 0 ? '+' : ''}${ctx.pourcentageDuVent}` })
+      : t('fleuve.fragmentDePoint');
+    log(get, set, [ligneDeTexte(t('fleuve.progression', { km: Math.round(kmDay), note }))]);
+  }
 
   const jour: TravelRecapDay = {
     kmFrom: plan.kmDone, kmTo: Math.min(plan.km, plan.kmDone + kmDay), hours: 24, lines: lignesDuJour(done),
@@ -576,20 +564,16 @@ function patchDay(get: Get, set: Set, patch: Partial<RiverDayContext>): void {
 //    (jet influencé) et mute le héros / la coque (`travelPlan.vehicle`) / l'état fluvial / le contexte
 //    de vitesse du jour. Ordre de résolution = ordre des étapes construites (parité RNG avec l'inline).
 
-/** Étape-JET de redressement du Round `round` (0 = le premier) d'un bateau renversé (MSRC 7 l.40) :
- *  Navigation Accessible, malus −5 par Round déjà échoué porté en chip NOMMÉE. Le redressement EST un
- *  Test de Navigation (`MSRC 7 note 4` : « un seul Test de Navigation Accessible (+20) par Round pour
- *  essayer de redresser le bateau ») : le barreur et son Soutien se re-résolvent ici, et le +1 DR de
- *  Savoir (Voies fluviales, l.13) se résout AU DR dans l'applier (`riverControlKept`), pas dans la cible. */
+/** MSRC 07 l.13/40 */
 function rightingStep(get: Get, source: CascadeStep, round: number, be: number): BuiltCascadeStep | undefined {
   const rounds = Math.max(1, be); // plancher : au moins UNE tentative (parité avec le nb de Rounds joués)
-  const penalty = round * capsizeRightCumulative();
-  // Le barreur est RE-RÉSOLU ici (acteur + Soutien du moment) : la ligne se remonte par le monteur
-  // canonique, jamais transportée d'étape en étape. Le −5 cumulatif du Round courant est un
-  // modificateur DE CIBLE (l.40) : déclaré en `surLaCible`, il ne s'empile pas d'un Round à l'autre.
+  const { catalogue } = get();
+  const cumulParRound = capsizeRightCumulative(catalogue);
+  const penalty = round * cumulParRound;
+  // MSRC 07 l.40
   const competence = riverNavSkill(get().travelPlan?.vehicle);
   const pilot = riverPilot(get, competence);
-  const savoir = pilot ? savoirVoiesFluvialesBonus(pilot.actor) : Number(source.meta?.savoir ?? 0);
+  const savoir = pilot ? savoirVoiesFluvialesBonus(pilot.actor, catalogue) : Number(source.meta?.savoir ?? 0);
   const cumul = penalty
     ? [{ label: t('fleuve.cumulDeRedressement', { n: round + 1 }), value: penalty, famille: 'circonstance' as const, ref: RULE_REF['navigation-chavirage'] }]
     : undefined;
@@ -607,8 +591,8 @@ function rightingStep(get: Get, source: CascadeStep, round: number, be: number):
     id: `${source.id}-right-${round}`, kind: 'fleuveRedressement', actor: porteur, icon: 'nautique/louvoyage',
     label: stepDetail(t('step.fleuveRedressement'), t('step.round', { n: round + 1, total: rounds })),
     rollLabel: source.rollLabel ?? t('fleuve.navigation'),
-    difficulty: capsizeRightDifficulty(),
-    stake: voyageStakeRef('fleuve-redressement', { nextPenalty: (round + 1) * capsizeRightCumulative(), rounds: rounds }),
+    difficulty: capsizeRightDifficulty(catalogue),
+    stake: voyageStakeRef('fleuve-redressement', { nextPenalty: (round + 1) * cumulParRound, rounds: rounds }),
     meta: { rightRound: round, rightRounds: rounds, savoir },
     // Barreur en poste : sa valeur SOUTENUE se décompose. Plus de barreur éligible (mort, débarqué) :
     // la valeur figée à la construction tient lieu de seuil, DÉCLARÉE comme venant d'une autre formule
@@ -1024,7 +1008,8 @@ const APPLIERS = {
     // conséquence — porte du canal (`deMonde`), un dé par péril (même position RNG qu'inline).
     if (deMonde(rng) > Math.max(0, Math.min(100, chancePct))) return;
     if (peril.kind === 'navigation') {
-      // Le Test d'évitement est INFLUENÇABLE → étape-jet insérée juste après (chance PUIS jet, ordre inline).
+      const { catalogue } = get();
+      // MSRC 07 l.125
       const hasPilot = !!step.meta?.hasPilot;
       // Le barreur est RE-RÉSOLU au moment de l'insertion (acteur + Soutien du moment) et la ligne se
       // remonte par le monteur canonique : les malus de dérive/hors-contrôle, eux, voyagent en drapeaux
@@ -1038,10 +1023,10 @@ const APPLIERS = {
       if (!onFail) return resolveRiverPerilConsequence(get, set, peril, { ...step, result: null }, rng);
       const st = monoStep({
         id: `${step.id}-nav`, kind: 'fleuvePerilNavigation', actor: pilot.actor, icon: 'nautique/bois-flottant', label: stepDetail(dataLabel(peril.label), t('step.evitement')),
-        rollLabel: String(step.meta?.navLabel ?? riverPilotSkillLabel(get)), difficulty: navBaseDifficulty(),
+        rollLabel: String(step.meta?.navLabel ?? riverPilotSkillLabel(get)), difficulty: navBaseDifficulty(catalogue),
         ligne: {
           test: { skill: competence }, valeur: pilot.value, soutien: pilot.support,
-          surLaCible: navPenaltyMods({ derive: !!step.meta?.navDerive, horsDeControle: !!step.meta?.navHorsDeControle }),
+          surLaCible: navPenaltyMods({ derive: !!step.meta?.navDerive, horsDeControle: !!step.meta?.navHorsDeControle }, catalogue),
         },
         stake: voyageStakeRef('fleuve-peril-evitement', { hits: onFail.hullHits, damagePerHit: onFail.damagePerHit }),
         contexte: 'perilDesEaux', // Test d'évitement d'un péril de rivière : LDB 10 l.966

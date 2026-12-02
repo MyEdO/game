@@ -7,7 +7,7 @@ import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { strandingPenalty } from './seaPerils';
 import {
-  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, riverWindEffect, savoirVoiesFluvialesBonus,
+  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril, RIVER_PERILS,
@@ -34,9 +34,9 @@ const catVent = catalogueDeTest({
       { id: 'contraire', label: 'Contraire', min: 8, max: 10, source },
     ] },
     windTickThreshold: 1, windTicksPerDay: 4,
-    driftPctOfSpeed: 0, driftNavPenalty: 0, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
-    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: 0, source },
-    horsDeControle: { navPenalty: 0, source }, echouage: { hullDamage: 0, source },
+    driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
+    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, source },
+    horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 0, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
   },
@@ -62,16 +62,6 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
     const int = vi.fn(deMax.int);
     expect(rollRiverWind({ int }, cat)).toEqual({ force: 'calme', dir: 'arriere' });
     expect(int.mock.calls).toEqual([[1, 2], [1, 3]]);
-  });
-
-  it('effet du vent (%) — colonnes VERBATIM du Tableau des vents (l.29-33)', () => {
-    expect(riverWindEffect('leger', 'arriere')).toEqual({ pourcentage: 5 });
-    expect(riverWindEffect('leger', 'contraire')).toEqual({ pourcentage: -5 });
-    expect(riverWindEffect('modere', 'cote')).toEqual({ pourcentage: 5, louvoyage: true }); // note 3 : louvoyer
-    expect(riverWindEffect('fort', 'arriere')).toEqual({ pourcentage: 20 });
-    expect(riverWindEffect('calme', 'arriere')).toEqual({ derive: true }); // note 2 : Dérive
-    expect(riverWindEffect('tres-fort', 'cote')).toEqual({ risqueDeChavirage: true }); // note 4 : chavirage
-    expect(riverWindEffect('tres-fort', 'contraire')).toEqual({ pourcentage: -25, risqueDeGreement: true }); // note 5
   });
 
   it('la force change d\'un cran sur un 1 (bornes : Calme→Léger, Très fort→Fort)', () => {
@@ -103,9 +93,9 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
 describe('Navigation & rame (l.11-17)', () => {
   it('Savoir (Voies fluviales) → +1 DR si la Compétence est ACQUISE (avances > 0), sinon 0 (l.13)', () => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'batelier', label: 'B', motivation: 'x', seed: 1 });
-    expect(savoirVoiesFluvialesBonus(h)).toBe(0);
+    expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(0);
     h.skills.push({ id: 'savoir', spec: 'voies-fluviales', characteristic: 'intelligence', advances: 10 });
-    expect(savoirVoiesFluvialesBonus(h)).toBe(1);
+    expect(savoirVoiesFluvialesBonus(h, catVent)).toBe(1);
   });
 
   it('contrôle gardé : réussite TOUJOURS ; échec de peu rattrapé par Savoir +1 DR (l.13)', () => {
@@ -120,15 +110,15 @@ describe('Navigation & rame (l.11-17)', () => {
     expect(riverDayKm(48, 25, 1)).toBe(60); // vent arrière +25 %
     expect(riverDayKm(48, -25, 1)).toBe(36); // vent contraire −25 %
     expect(riverDayKm(48, 0, 0.8)).toBeCloseTo(38.4); // Agilité ratée
-    expect(riverDriftKm(48)).toBe(12); // 25 %
+    expect(riverDriftKm(48, catVent)).toBe(12);
   });
 
   it('les malus de Navigation sont des MODIFICATEURS NOMMÉS, pas des Difficultés (l.38 dérive −10, l.41 hors de contrôle −20)', () => {
-    expect(navPenaltyMods({})).toEqual([]);
+    expect(navPenaltyMods({}, catVent)).toEqual([]);
     // Chaque malus PORTE sa fiche de règle (#1117 L5b) : la chip s'ouvre sur la note du Tableau des Vents.
-    expect(navPenaltyMods({ derive: true })).toEqual([{ label: t('fleuve.modificateurDeDerive'), value: -10, famille: 'circonstance', ref: RULE_REF['navigation-derive'] }]);
-    expect(navPenaltyMods({ horsDeControle: true })).toEqual([{ label: t('fleuve.modificateurHorsDeControle'), value: -20, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }]);
-    expect(navPenaltyMods({ derive: true, horsDeControle: true }).reduce((s, m) => s + m.value, 0)).toBe(-30);
+    expect(navPenaltyMods({ derive: true }, catVent)).toEqual([{ label: t('fleuve.modificateurDeDerive'), value: -10, famille: 'circonstance', ref: RULE_REF['navigation-derive'] }]);
+    expect(navPenaltyMods({ horsDeControle: true }, catVent)).toEqual([{ label: t('fleuve.modificateurHorsDeControle'), value: -20, famille: 'circonstance', ref: RULE_REF['navigation-greement'] }]);
+    expect(navPenaltyMods({ derive: true, horsDeControle: true }, catVent).reduce((s, m) => s + m.value, 0)).toBe(-30);
   });
 
   it('renflouage à l\'échouage (MSRC 7 l.99) : le malus = −(Enc du bateau + Enc de la cargaison), point par point', () => {
@@ -140,11 +130,11 @@ describe('Navigation & rame (l.11-17)', () => {
 
 describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
   it('redressement : la cible du 1ᵉʳ Round est la Navigation Accessible (+20), sans malus', () => {
-    expect(capsizeRightDifficulty()).toBe('accessible');
+    expect(capsizeRightDifficulty(catVent)).toBe('accessible');
   });
 
   it('chaque Round échoué ajoute −5 à la cible du suivant (note 4, l.40)', () => {
-    expect(capsizeRightCumulative()).toBe(-5);
+    expect(capsizeRightCumulative(catVent)).toBe(-5);
   });
 
   it('temporisation du naufrage : chavirage = BE tours ; coque percée = E minutes (l.40 / l.103)', () => {

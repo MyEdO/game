@@ -386,7 +386,7 @@ const V8C2: Site[] = [
   {
     site: 'riverVoyageFlow.ts — progression du jour (branche DÉRIVE, tiret cadratin + %)',
     avant: `Progression du jour : ${18} km${' (dérive — 25 % de la vitesse).'}`,
-    apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive') }),
+    apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
   },
   {
     site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
