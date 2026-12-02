@@ -68,10 +68,10 @@ export function peutProgresser(e: PartieDuRoguelite, h: Heros): boolean {
   return couts.length > 0 && (h.c.xp ?? 0) >= Math.min(...couts);
 }
 
-export type Achat = Exclude<AchatAuNoyau, { genre: 'niveau' }> | { genre: 'niveau' };
+export type Achat = Exclude<AchatAuNoyau, { genre: 'niveau' | 'objet' }> | { genre: 'niveau' };
 
 /** Le niveau suivant de la carrière du héros, à acheter, si la salle d'armes l'enseigne ; sinon pourquoi pas. */
-function niveauEnseigne(e: PartieDuRoguelite, h: Heros): AchatAuNoyau | string {
+function niveauEnseigne(e: PartieDuRoguelite, h: Heros): Extract<AchatAuNoyau, { genre: 'niveau' }> | string {
   const suivant = progression(h.c).suivant;
   if (!suivant) return 'Sommet de la carrière.';
   return suivant.niveau > niveauMaximal(e) ? 'La salle d’armes n’enseigne pas encore ce niveau.' : { genre: 'niveau', niveau: suivant.niveau };
@@ -147,4 +147,7 @@ export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarrie
 
 /** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie et
  *  l'achat du roguelite (`acheter`), qui garde ses refus propres. */
-export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat => ({ etat: () => e.etat, acheter: (a) => acheter(e, heroId, a) });
+export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat => ({
+  etat: () => e.etat,
+  acheter: (a) => (a.genre === 'objet' ? 'La salle d’armes ne vend pas d’objet.' : acheter(e, heroId, a)),
+});

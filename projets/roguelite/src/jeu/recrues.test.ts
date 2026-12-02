@@ -161,7 +161,7 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     expect(ameliorer(e, 'salle')).toBeNull();
     expect(ameliorer(e, 'forge')).toBeNull();
     const h = recrue(e, profilDe(id));
-    Object.assign(h.c, porterAuNiveau(h.c, 2));
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
     h.c.xp = 1000;
     const voie = voieDe(id, h.c)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();

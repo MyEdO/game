@@ -171,7 +171,7 @@ describe('armures de la forge', () => {
     const e = auHameau(11, 2);
     expect(ameliorer(e, 'salle')).toBeNull();
     const h = recrue(e, profilDe(id));
-    Object.assign(h.c, porterAuNiveau(h.c, 2));
+    Object.assign(h.c, porterAuNiveau(h.c, 2, e.etat.forgerUnId));
     h.c.xp = 1000;
     const voie = voieDe(id, h.c)!;
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();

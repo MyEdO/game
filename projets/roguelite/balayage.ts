@@ -111,7 +111,7 @@ const profil = (id: string): Profil => PROFILS.find((p) => p.id === id)!;
 function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string | undefined, essais: readonly string[]): Heros {
   let h = recrue(e, p);
   while (dieu && dieuDe(h.c) !== dieu) h = recrue(e, p);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
   const voie = e.heros(h.c.id)!;
@@ -153,7 +153,7 @@ function mesurerLesSorts(N: number, essais: readonly string[]): void {
           const e = nouvellePartie(7000 + i * 10);
           poserLaBourse(e, 1e6); poserLesTrophees(e, 99); while (!ameliorer(e, 'salle'));
           const h = lanceur(e, p, niveau, dieu, essais);
-          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau))];
+          const groupe = [h.c, ...COMPAGNONS.map((c) => porterAuNiveau(recrue(e, profil(c)).c, niveau, e.etat.forgerUnId))];
           const { ennemis, lieu } = rencontres[i % rencontres.length];
           compter(h.c.id, groupe, ennemis, 9000 + i, lieu, par);
         }

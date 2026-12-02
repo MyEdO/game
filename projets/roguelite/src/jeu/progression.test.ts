@@ -32,7 +32,7 @@ function recrueDe(carriere: string, niveau: number, xp: number): { e: PartieDuRo
   expect(ameliorer(e, 'salle')).toBeNull();
   expect(ameliorer(e, 'salle')).toBeNull();
   const h = recrue(e, PROFILS.find((p) => p.id === carriere)!);
-  Object.assign(h.c, porterAuNiveau(h.c, niveau));
+  Object.assign(h.c, porterAuNiveau(h.c, niveau, e.etat.forgerUnId));
   h.c.xp = xp;
   return { e, h };
 }
@@ -50,6 +50,9 @@ function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
 /** Le plan conseillé du héros sous la sélection du roguelite, lu au noyau. */
 const planDuHeros = (h: Heros) => planDuNiveau(h.c, selectionDuRoguelite(h));
 const totalDe = (etapes: readonly EtapeDuPlan[]) => etapes.reduce((s, x) => s + x.cout, 0);
+/** Le coût des achats d'un suivi jusqu'à son premier passage de niveau compris (`suivreLePlan` recommence au niveau
+ *  atteint). */
+const coutDuPremierNiveau = (achats: readonly EtapeDuPlan[]) => totalDe(achats.slice(0, achats.findIndex((a) => a.genre === 'niveau') + 1));
 /** Le plan du héros suivi par l'exécuteur du noyau, sur le canal d'achat du roguelite. */
 const suivre = (e: PartieDuRoguelite, h: Heros) => suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(h));
 
@@ -104,8 +107,8 @@ describe('progression : plan conseillé', () => {
     const joue = verifierLePrixDuPlan(h.c, plan);
     expect(joue.careerLevel).toBe(2);
     const r = suivre(e, h);
-    expect(r.refus).toBeNull();
-    expect(r.cout).toBe(totalDe(plan));
+    expect(e.heros(h.c.id)!.c.careerLevel).toBeGreaterThanOrEqual(2);
+    expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
   });
 
   it('en 4e le plan achète une seule des deux options d’un emplacement ouvert. VDM 05 l.84', () => {
@@ -183,11 +186,10 @@ describe('progression : plan conseillé', () => {
     expect(plan[plan.length - 1]).toMatchObject({ genre: 'niveau' });
     expect(totalDe(plan)).toBeLessThanOrEqual(5000);
     const r = suivre(e, h);
-    expect(r.refus).toBeNull();
     const membre = e.heros(h.c.id)!.c;
-    expect(membre.careerLevel).toBe(2);
-    expect(r.cout).toBe(totalDe(plan));
-    expect(membre.xp).toBe(5000 - totalDe(plan));
+    expect(membre.careerLevel).toBeGreaterThanOrEqual(2);
+    expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
+    expect(membre.xp).toBe(5000 - r.cout);
   });
 
   it('avec peu de PX, le plan s’achète dans l’ordre jusqu’à épuisement', () => {
@@ -287,10 +289,9 @@ describe('progression 5e : le même code, au barème du héros', () => {
     expect(joue.careerLevel).toBe(2);
     expect(joue.talents).toEqual(expect.arrayContaining([expect.objectContaining({ talentId: premiere.ref.id })]));
     const r = suivre(e, h);
-    expect(r.refus).toBeNull();
-    expect(r.cout).toBe(totalDe(plan));
+    expect(coutDuPremierNiveau(r.achats)).toBe(totalDe(plan));
     const membre = e.heros(h.c.id)!.c;
-    expect(membre.careerLevel).toBe(2);
+    expect(membre.careerLevel).toBeGreaterThanOrEqual(2);
     expect(casesDuNiveau(membre, 'soldat', 1)).toBe(10);
   });
 
@@ -302,15 +303,16 @@ describe('progression 5e : le même code, au barème du héros', () => {
     for (let retour = 0; retour < 20 && membre().careerLevel === 1; retour++) {
       const c = membre();
       c.xp = (c.xp ?? 0) + apport;
-      paye += suivre(e, h).cout;
+      const { achats } = suivre(e, h);
+      paye += achats.some((a) => a.genre === 'niveau') ? coutDuPremierNiveau(achats) : totalDe(achats);
     }
-    expect(membre().careerLevel).toBe(2);
+    expect(membre().careerLevel).toBeGreaterThanOrEqual(2);
     expect(paye).toBe(enUneFois);
   });
 
   it('porté au niveau 3 par `porterAuNiveau` : 10 puis 12 cases, chaque valeur sur un multiple de 5 points', () => {
-    const { h } = recrue5e(0);
-    const c = porterAuNiveau(h.c, 3);
+    const { e, h } = recrue5e(0);
+    const c = porterAuNiveau(h.c, 3, e.etat.forgerUnId);
     expect(c.careerLevel).toBe(3);
     expect([casesDuNiveau(c, 'soldat', 1), casesDuNiveau(c, 'soldat', 2)]).toEqual([10, 12]);
     expect(progression({ ...c, careerLevel: 2 }).complet).toBe(true);
@@ -319,10 +321,10 @@ describe('progression 5e : le même code, au barème du héros', () => {
   });
 
   it('au niveau 2, les Talents offerts comprennent ceux du niveau 1 (CRB 045 l.58)', () => {
-    const { h } = recrue5e(0);
+    const { e, h } = recrue5e(0);
     const cle = (t: { ref: { id: string; spec?: string } }) => `${t.ref.id}:${t.ref.spec ?? ''}`;
     const niveau1 = progression(h.c).talents.map(cle);
     expect(niveau1.length).toBeGreaterThan(0);
-    expect(progression(porterAuNiveau(h.c, 2)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
+    expect(progression(porterAuNiveau(h.c, 2, e.etat.forgerUnId)).talents.map(cle)).toEqual(expect.arrayContaining(niveau1));
   });
 });
