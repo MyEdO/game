@@ -192,6 +192,7 @@ import {
   consumeMalepierre,
   malepierreItemOf,
   niSansFocalisation,
+  entreeDeFocalisation,
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
@@ -3529,7 +3530,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
       // jamais un second chemin ad hoc.
       if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines: EntreeDuJournal[] = [res.log];
+      const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, !!pf.forcee)];
       // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
       // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
       const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);

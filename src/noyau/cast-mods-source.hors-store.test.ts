@@ -41,7 +41,7 @@ const TALENT = 1;
 const DE = 1;
 /** Incantation ENNEMIE figée — DR 0 : le plancher du Test opposé (`castT.sl + 1` = 1) ne masque pas
  *  le DR mesuré. */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 0, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 0, isCritical: false, isFumble: false };
 /** Sort du lanceur : NI 0 (`flechette`) — le plancher « le Sort PART » de la Résilience ne masque pas
  *  le DR mesuré non plus. */
 const SPELL_ID = 'flechette';
@@ -82,7 +82,7 @@ const openCast = (roll: number, target: number) => banc.setState({
   pendingCounterspell: null,
   pendingCast: {
     casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-    result: { cast: false, roll, target, sl: evaluateTest(roll, target).sl, isCritical: false, isFumble: false, log: ligneDeTexte('') },
+    result: { cast: false, roll, target, sl: evaluateTest(roll, target).sl, isCritical: false, isFumble: false },
   },
 } as never);
 
@@ -286,7 +286,7 @@ const poser = (hero: Combatant, extra: Record<string, unknown> = {}) => banc.set
 
 const focusOf = () => P<{ result: { roll: number; dr: number } }>('pendingFocus').result;
 const openFocus = () => banc.setState({
-  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: -4, log: ligneDeTexte('') } },
+  pendingFocus: { casterId: 'A', spellId: FOCUS_SPELL, result: { dr: 0, isCritical: false, isFumble: false, roll: 88, target: FOCUS_TARGET, sl: -4 } },
 } as never);
 
 describe('Focalisation — trois voies, même DR à dé égal (#948)', () => {
@@ -352,7 +352,7 @@ describe('portée de l’armure — trois voies × PA 0/2 (#948)', () => {
     const cible = castingValue(hero, incantationArcane());
     const naturel = resolveCasting(hero, findSpellById(SPELL_ID)!, RNG_DE).sl;
     const pending = { casterId: 'A', targetId: 'E', spellId: SPELL_ID, missile: false,
-      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cible).sl, isCritical: false, isFumble: false, log: ligneDeTexte('') } };
+      result: { cast: false, roll: 88, target: cible, sl: evaluateTest(88, cible).sl, isCritical: false, isFumble: false } };
     poser(hero, { pendingCast: pending });
     setDesFixes(true);
     st().jetImposerLeResultat('incantation', DE);

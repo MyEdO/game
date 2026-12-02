@@ -221,6 +221,7 @@ import {
   evaluateMissile,
   spellDRModFor, spellSLFor, spellLandsOn, talentSpellDRMod, zoneTalentSpellDRMod,
   applyFullPower,
+  entreeDIncantation,
   defaultCritChoice,
   castAfterCrit,
   spellRangeTiles, effectiveSpellRangeTiles,
@@ -5933,7 +5934,8 @@ export function castSpell(
  *    réussite POSTÉRIEURE.
  */
 export function isDispellableCast(pc: PendingCast, spell: SpellLike): boolean {
-  if (!pc.result || pc.result.dispelled) return false;
+  // Un refus d'incanter n'a pas de Test d'Incantation à opposer. LDB 46 l.156
+  if (!pc.result || pc.result.dispelled || pc.result.target <= 0) return false;
   if (!isDispellableSpell(spell)) return false;
   const ineluctable = pc.critChoice === 'ineluctable'
     && (rule('magie-vdm-incantation') === true || pc.result.cast);
@@ -7134,15 +7136,11 @@ export function applyCast(
   if (missile && res.cast && overcastDamageSteps > 0 && ancre) {
     res = evaluateMissile(caster, ancre, spell, res, undefined, overcastDamageSteps);
   }
-  if (effetCritique === 'puissance') {
-    const full = applyFullPower(res);
-    if (full !== res) {
-      res = missile && ancre
-        ? evaluateMissile(caster, ancre, spell, full, undefined, overcastDamageSteps)
-        : { ...full, log: ligneDeTexte(tr('cf.puissanceTotaleCritique', { name: nomDe(caster), sort: spell.label })) };
-    }
-  }
-  const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [res.log];
+  const full = effetCritique === 'puissance' ? applyFullPower(res) : res;
+  // LDB 46 l.31 ; VDM 02 l.55
+  const puissanceTotale = full !== res;
+  if (puissanceTotale) res = missile && ancre ? evaluateMissile(caster, ancre, spell, full, undefined, overcastDamageSteps) : full;
+  const logLines: EntreeDuJournal[] = res.issue || res.dispelled ? [] : [entreeDIncantation(caster, spell, res, puissanceTotale)];
   if (res.cast && !ancre) logLines.push(ligneDeTexte(tr('cf.zoneSansCible', { spell: spell.label }))); // LDB 47 l.28
   // LDB 46 l.111 ; LDB 46 l.113
   const componentUsed = isSort && useSpellComponent(caster, spell.id, logLines);

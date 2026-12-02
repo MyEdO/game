@@ -5,7 +5,6 @@
  * convergence de Domaine (+1 Avantage).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtLit, avanceEtapeCascade } from './cascade.testkit';
@@ -19,7 +18,7 @@ import { seedBattleRng } from './battleRng';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
 import { reluDans } from './combatDeTest.testkit';
-import { texteDe } from '../engine/journal.testkit';
+import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -33,7 +32,7 @@ function wiz() {
 }
 
 const critRes = (cast: boolean, sl: number): CastResult => ({
-  cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false, log: ligneDeTexte('jet critique'),
+  cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false,
 });
 
 beforeEach(() => {
@@ -68,7 +67,8 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({ party: [w] as Combatant[] });
     const armure = findSpellById('armure-aethyrique')!; // NI 2 — DR 0 insuffisant
     applyCast(banc.getState, banc.setState, w, [w], armure, critRes(false, 0), false, 'puissance');
-    expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/Puissance totale/);
+    const incantations = banc.getState().journal.filter((e) => e.sorte === 'incantation');
+    expect(incantations.map((e) => texteRedige(e)), 'la ligne du Sort dit la Puissance totale').toEqual([expect.stringMatching(/Puissance totale — Critique/)]);
   });
 
   it('une PRIÈRE critique ne déclenche pas la mécanique (règle du ch.46, Tests de Langue)', () => {
@@ -90,7 +90,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({
       pendingCast: {
         casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
-        result: { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true, log: ligneDeTexte('Maladresse !') },
+        result: { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true },
       },
     });
     // Situation d'incantation HÔTÉE par la cascade (comme l'aurait ouverte castSpell → openCastCascade).
@@ -115,7 +115,7 @@ describe('Incantation CRITIQUE (LDB 46 l.26-32)', () => {
     banc.setState({
       pendingCast: {
         casterId: w.id, targetId: w.id, spellId: 'armure-aethyrique', missile: false,
-        result: { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') },
+        result: { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, w);
@@ -131,7 +131,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.spells = ['armure-aethyrique', ...(w.spells ?? [])];
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33, log: ligneDeTexte('Focalisation critique !') } } });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
     const rendu = draineEtLit(banc.getState).join('\n');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
@@ -150,7 +150,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.characteristics['force-mentale'] = 35; // BFM 3
     w.focus = { spell: 'manifestation-de-demon-mineur', dr: 1 };
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33, log: ligneDeTexte('crit') } } });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'manifestation-de-demon-mineur', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
     const after = banc.getState().party.find((h) => h.id === w.id)!;
     const ni = findSpellById('manifestation-de-demon-mineur')!.cn ?? 0;
@@ -165,7 +165,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     w.talents.push({ talentId: 'harmonisation-aethyrique', times: 1 });
     banc.setState({ party: [w] as Combatant[] });
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33, log: ligneDeTexte('crit') } } });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'armure-aethyrique', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
     const j = draineEtLit(banc.getState).join('\n');
     expect(j).toMatch(/Harmonisation aethyrique/);
@@ -182,7 +182,7 @@ describe('Focalisation CRITIQUE (l.185-186)', () => {
     w.skills.push({ id: 'focalisation', characteristic: 'force-mentale', advances: 8 } as never);
     banc.setState({ party: [w] as Combatant[] });
     seedBattleRng(143);
-    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33, log: ligneDeTexte('crit') } } });
+    banc.setState({ pendingFocus: { casterId: w.id, spellId: 'cauteriser', result: { dr: 0, success: true, isCritical: true, isFumble: false, roll: 33 } } });
     banc.getState().jetValider('focalisation');
     const j = draineEtLit(banc.getState).join('\n');
     expect(j).toMatch(/Marqué par la Magie/);
@@ -302,7 +302,7 @@ describe('Convergence de Domaine (+1 Avantage, l.176)', () => {
     } as never;
     banc.setState({ battle, party: [] });
     const feu = { label: 'Trait de feu', type: 'Magie des Arcanes', subType: 'Feu', domainId: { id: 'feu' }, cn: 0, desc: 'buff', target: 1 } as never;
-    const ok: CastResult = { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') };
+    const ok: CastResult = { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false };
     applyCast(banc.getState, banc.setState, w, [target], feu, ok, false);
     expect(w.advantage).toBe(0); // premier sort : pas de convergence
     applyCast(banc.getState, banc.setState, w2, [target], feu, ok, false);

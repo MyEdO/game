@@ -6,7 +6,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import {
   VERBE_DE_REGLAGE,
   creerPartie,
@@ -85,7 +84,7 @@ const test = (jete: boolean, cancellable = true): PendingTest => ({
 });
 const incantation = (jete: boolean, isCritical = false): PendingCast => ({
   casterId: H.id, targetId: E.id, spellId: 'alerte', missile: false,
-  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false, log: ligneDeTexte('') } : null,
+  result: jete ? { cast: true, roll: isCritical ? 22 : 21, target: 45, sl: 2, isCritical, isFumble: false } : null,
 });
 /** Le héros du duel, sa Résilience à `n`. */
 const resilienceA = (n: number): Partial<Jeu> => reserves({ resilience: n });
