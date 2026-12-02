@@ -15,7 +15,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { suspendActiveCascade, dropSceneEntrySteps } from './cascade';
+import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences } from './cascade';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
@@ -133,6 +133,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // ni point d'entrée nommé) ; sinon vers le CONTENU de la NOUVELLE carte (le cap hérité de
       // l'ancienne scène n'a aucun sens ici — en POV il peut regarder le vide hors-carte).
       const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
+      // Un combat QUITTÉ sans son issue part avec ses séquences (`dropBattleSequences`) : `battle` tombe ci-dessous.
+      if (get().battle) dropBattleSequences(get, set);
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
       // perdue par `resetFields('scene')` ci-dessous (ex. un abordage ouvre `lancerLeCombat` PUIS transitionne
       // vers sa scène — l'ORDRE des deux appels varie selon l'appelant, cette couture protège les deux).

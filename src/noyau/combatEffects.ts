@@ -598,9 +598,9 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * conséquence se dit, et il n'y a aucune suite à confier.
  *
  * Exceptions nommées, toutes deux une avance du CURSEUR de la cascade après l'appel :
- * - `advanceCombatJet` (`jetValider('attaque')`). Il retient le curseur tant qu'une fenêtre `pending*` est
- *   ouverte ; un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la cascade, et le
- *   curseur avance DESSUS (`combatSlice.ts` `advanceCombatJet`).
+ * - `advanceCombatJet` (`jetValider('attaque')`). Seul l'hôte au curseur retient le curseur (`cascade.stepReady`) ;
+ *   un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la cascade, et le curseur avance
+ *   DESSUS (`combatFlow.ts` `advanceCombatJet`).
  * - la validation qui clôt l'étape COURANTE (`jetValider('maladresse')`, la Maladresse) : l'après-coup qui tient
  *   la main a poussé ses étapes DERRIÈRE elle, et le curseur avance dessus.
  *
