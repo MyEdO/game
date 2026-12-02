@@ -70,7 +70,7 @@ import {
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, riverCritical, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, navigationFluviale, riverForceLabel,
+  chavirageDe, navigationFluviale, riverForceLabel, type RiverPerilDef,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
@@ -83,7 +83,7 @@ import { garanti } from '../lib/garanti';
 import { traverseeCommandee, DEFAULT_VOYAGE_ORDERS, type VoyageCadence, type VoyageOrders } from './voyageCadence';
 import { WORLD_STEP_OWNER, type CascadeStep, type CascadeStepMeta, type PendingCascade } from './pendings';
 import type { Get, Set } from './flowTypes';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { shipLocationLabel, rollShipCritical, applyCrewHit, exposedCrew } from '../engine/shipCritical';
 import { RIVER_CRIT_SET } from '../data/shipCriticals';
@@ -416,7 +416,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
 
   // MSRC 07 l.38/41/119-166
   for (const [i, spawn] of (route.riverPerils ?? []).entries()) {
-    const peril = findRiverPeril(spawn.perilId);
+    const peril = findRiverPeril(spawn.perilId, catalogue);
     if (!peril) continue;
     const commun = {
       id: `river-peril-${i}`, kind: 'fleuveTestDePeril' as const, icon: 'interface/attention' as const, label: dataLabel(peril.label),
@@ -707,7 +707,7 @@ function sinkBoat(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void, reas
  *  Pour `navTest` (Débris) le jet d'évitement est INFLUENÇABLE (lu dans `step.result`) ; `obstacle`
  *  (Barrage) passe par le CHOIX `fleuveChoixDObstacle` ; `detect` GATE sa détection (#270, `fleuveDetectionDePeril`,
  *  cf. la table `appliers` du module) — sans barreur qualifié dont le jet se surface, résolution inline. */
-function resolveRiverPerilConsequence(get: Get, set: Set, peril: NonNullable<ReturnType<typeof findRiverPeril>>, step: CascadeStep, rng: RNG): { applique: Applique; insert?: BuiltCascadeStep[] } {
+function resolveRiverPerilConsequence(get: Get, set: Set, peril: RiverPerilDef, step: CascadeStep, rng: RNG): { applique: Applique; insert?: BuiltCascadeStep[] } {
   const plan = get().travelPlan!;
   const river = plan.river!;
   const coque = plan.vehicle!;
@@ -763,14 +763,15 @@ function resolveRiverPerilConsequence(get: Get, set: Set, peril: NonNullable<Ret
  *  font la pénalité. */
 export function applyEchouage(get: Get, set: Set, tell: (l: EntreeDuJournal[]) => void): void {
   const coque = get().travelPlan!.vehicle!;
-  damageVesselHull(get, set, coque, echouageDamage());
+  const degats = echouageDamage(get().catalogue);
+  damageVesselHull(get, set, coque, degats);
   const { penalite, encombrement } = echouagePenalty(get);
   // Chemin IA/synchrone (`fleuveEchouageForce` gate l'acteur JOUEUR ci-dessus) : aucune rangée nulle
   // part pour ce jet — le journal est la SEULE surface, il PORTE le jet (#295 Lot 5, gardé nominativement).
   const force = partyAssisted(get().party, FORCE_DE_RENFLOUAGE);
   const res = force ? rollTest({ porteur: force.actor.id, teste: FORCE_DE_RENFLOUAGE }, force.value, ECHOUAGE_DIFFICULTY, battleRng(), penalite?.value ?? 0) : null;
   tell([
-    ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage() })),
+    ligneDeTexte(t('fleuve.echouage', { dmg: degats })),
     ...(force && res ? [{
       sorte: 'jet' as const, camp: { nom: nomDe(force.actor), sujet: { teste: FORCE_DE_RENFLOUAGE, difficulte: ECHOUAGE_DIFFICULTY }, roll: res.roll, cible: res.target, dr: res.sl }, reussi: res.success,
       contexte: { id: 'renflouage' as const, ...(penalite ? { encombrement } : {}) }, rattache: true as const,
@@ -803,9 +804,10 @@ function applyEchouageSteps(get: Get, set: Set, idPrefix: string, j: EntreeDuJou
     return [];
   }
   const coque = get().travelPlan!.vehicle!;
-  damageVesselHull(get, set, coque, echouageDamage());
+  const degats = echouageDamage(get().catalogue);
+  damageVesselHull(get, set, coque, degats);
   const { penalite } = echouagePenalty(get);
-  j.push(ligneDeTexte(t('fleuve.echouage', { dmg: echouageDamage() })));
+  j.push(ligneDeTexte(t('fleuve.echouage', { dmg: degats })));
   const st = monoStep({
     id: `${idPrefix}-echouage`, kind: 'fleuveEchouageForce', actor: force.actor, icon: 'voyage/reparer',
     label: t('step.riverEchouage'), rollLabel: t('char.force'), difficulty: ECHOUAGE_DIFFICULTY,
@@ -997,13 +999,13 @@ const APPLIERS = {
     if (get().travelPlan?.river?.sunk) return; // coulé → péril sauté (parité : inline `break`, aucun d100)
     const perilId = String(step.meta?.perilId ?? '');
     const chancePct = Number(step.meta?.chancePct ?? 0);
-    const peril = findRiverPeril(perilId);
+    const { catalogue } = get();
+    const peril = findRiverPeril(perilId, catalogue);
     if (!peril) return;
     // Rejeu POST-POSE de la chance du péril : l'étape `fleuveTestDePeril` est déjà posée, ce dé en est la
     // conséquence — porte du canal (`deMonde`), un dé par péril (même position RNG qu'inline).
     if (deMonde(rng) > Math.max(0, Math.min(100, chancePct))) return;
     if (peril.kind === 'navigation') {
-      const { catalogue } = get();
       // MSRC 07 l.125
       const hasPilot = !!step.meta?.hasPilot;
       // Le barreur est RE-RÉSOLU au moment de l'insertion (acteur + Soutien du moment) et la ligne se
@@ -1057,7 +1059,7 @@ const APPLIERS = {
   /** CHOIX au barrage (l.128) : forcer au bélier (+ramDamage à la coque) ou déblayer à la main (3d10 objets
    *  × 4d10 Enc, coque INTACTE, le halage ampute la progression du jour via `dayAgilityFactor`). */
   fleuveChoixDObstacle: (get, set, step) => {
-    const peril = findRiverPeril(String(step.meta?.perilId ?? ''));
+    const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!peril?.obstacle) return;
     const coque = get().travelPlan!.vehicle!;
     if (step.chosen === 'forcer') {
@@ -1075,7 +1077,7 @@ const APPLIERS = {
   /** Évitement INFLUENÇABLE d'un péril à Test de Navigation (Débris, l.125) : le jet (`step.result`) décide
    *  de la collision → Dégâts à la coque via la conséquence commune. */
   fleuvePerilNavigation: (get, set, step) => {
-    const peril = findRiverPeril(String(step.meta?.perilId ?? ''));
+    const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!peril) return;
     return resolveRiverPerilConsequence(get, set, peril, step, battleRng());
   },
@@ -1101,7 +1103,7 @@ const APPLIERS = {
    *  sans la Compétence de Navigation (auto-succès résolu AVANT l'insertion, cf. `resolveRiverPerilConsequence`).
    *  Échec → impact (Dégâts fixes, chances de percée/échouage, MÊME conséquence que le chemin inline). */
   fleuveDetectionDePeril: (get, set, step) => {
-    const peril = findRiverPeril(String(step.meta?.perilId ?? ''));
+    const peril = findRiverPeril(String(step.meta?.perilId ?? ''), get().catalogue);
     if (!step.result || !peril?.onHit) return;
     if (step.result.success) return { applique: [ligneDeTexte(t('fleuve.perilEvite', { peril: peril.label }), { ton: 'reussite' })] };
     const j: EntreeDuJournal[] = [ligneDeTexte(t('fleuve.impactDuPeril', { peril: peril.label }), { ton: 'echec' })];

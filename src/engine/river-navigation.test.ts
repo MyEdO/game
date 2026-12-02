@@ -10,7 +10,7 @@ import {
   rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril, RIVER_PERILS,
+  riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
 import { RIVER_CRIT_SET } from '../data/shipCriticals';
@@ -36,9 +36,26 @@ const catVent = catalogueDeTest({
     windTickThreshold: 1, windTicksPerDay: 4,
     driftPctOfSpeed: 25, driftNavPenalty: -10, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
     savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: -5, source },
-    horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 0, source },
+    horsDeControle: { navPenalty: -20, source }, echouage: { hullDamage: 12, source },
     permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
     temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
+  },
+});
+
+const catPerils = catalogueDeTest({
+  'river-perils.json': {
+    id: 'river-perils',
+    type: 'river-perils',
+    label: 'Dangers du fleuve de test',
+    perils: [
+      { id: 'debris', label: 'Débris', kind: 'navigation', onFail: { hullHits: 2, damagePerHit: 10 }, ref: 'MSRC 07 l.125', source },
+      { id: 'rochers', label: 'Rochers', kind: 'perception', onHit: { hullDamage: 15, holeChancePct: 50, echouageChancePct: 20 }, ref: 'MSRC 07 l.140', source },
+      { id: 'barrage', label: 'Barrage', kind: 'obstacle',
+        obstacle: { endurance: tirage, enduranceMult: 10, wounds: { dice: { n: 2, sides: 10 } }, ramDamage: 10 },
+        ref: 'MSRC 07 l.128', source },
+      { id: 'eaux-peu-profondes', label: 'Eaux peu profondes', kind: 'perception',
+        onHit: { hullDamage: 5, echouageChancePct: 40 }, ref: 'MSRC 07 l.144', source },
+    ],
   },
 });
 
@@ -164,21 +181,22 @@ describe('Critiques de bateau (l.72-94)', () => {
 });
 
 describe('Dangers de rivière (l.119-166)', () => {
-  it('les quatre périls du chapitre sont chargés (débris/barrage/rochers/eaux peu profondes)', () => {
-    expect(RIVER_PERILS.map((p) => p.id).sort()).toEqual(['barrage', 'debris', 'eaux-peu-profondes', 'rochers']);
-    expect(findRiverPeril('debris')?.onFail).toEqual({ hullHits: 2, damagePerHit: 10 }); // l.125
+  it('résout le danger par id dans le catalogue reçu et rend une fiche absente indéfinie', () => {
+    expect(findRiverPeril('debris', catPerils)?.onFail).toEqual({ hullHits: 2, damagePerHit: 10 });
+    expect(findRiverPeril('eaux-peu-profondes', catPerils)?.onHit).toEqual({ hullDamage: 5, echouageChancePct: 40 });
+    expect(findRiverPeril('debris', catVent)).toBeUndefined();
   });
 
   it('impact sur rochers (l.140) : +15 Dégâts, 50 % percée, 20 % échouage', () => {
-    const onHit = findRiverPeril('rochers')!.onHit!;
+    const onHit = findRiverPeril('rochers', catPerils)!.onHit!;
     expect(resolveRiverImpact(onHit, lo)).toEqual({ hullDamage: 15, holed: true, echoue: true }); // d100=1 ≤ 50 et ≤ 20
     expect(resolveRiverImpact(onHit, hi)).toEqual({ hullDamage: 15, holed: false, echoue: false }); // d100=100
   });
 
   it('barrage : Endurance 1d10 × 10, 2d10 Blessures (l.128) ; échouage = 12 Dégâts (l.99)', () => {
-    const obs = findRiverPeril('barrage')!.obstacle!;
+    const obs = findRiverPeril('barrage', catPerils)!.obstacle!;
     expect(rollBarrage(obs, lo)).toEqual({ endurance: 10, wounds: 2 });
     expect(rollBarrage(obs, hi)).toEqual({ endurance: 100, wounds: 20 });
-    expect(echouageDamage()).toBe(12);
+    expect(echouageDamage(catVent)).toBe(12);
   });
 });
