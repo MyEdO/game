@@ -4352,7 +4352,6 @@ export const fr = {
   'pf.prosthesisTierBought': "{name} s'entraîne à {item} — {tier} (−{cost} PX).",
   'pf.careerRefused': '{name} : changement de carrière refusé ({reason}).',
   'pf.careerChanged': '{name} : carrière → {career} (niv. {level}, −{cost} PX).',
-  'pf.startingWealth': 'Richesse initiale de {name} : +{money}.',
 
   // ── #1318 V8c₄ — PORT : négoce de cargaison et recrutement à quai (`noyau/portFlow.ts`, `port.*`,
   // MDG 12 l.70-75 / MDG 15 l.319-399, MDG 14 l.293-302). `port.bargainLine` sert l'ACHAT et la VENTE
