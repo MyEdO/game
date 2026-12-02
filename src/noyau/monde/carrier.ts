@@ -13,7 +13,7 @@ import { armuresRapides, cocherLesDotationsRecues, porteurALEquipementEffectif, 
 import { BOURSE_TRAPPING_ID } from '../../engine/bourse';
 import { fromBrass, toBrass } from '../../engine/money';
 import { ecrireActeur } from './combatants';
-import { herosPlaces, placeDuHeros } from '../compagnies';
+import { compagnieDeLaPlace, compagnieDeLaPossession, herosPlaces, placeDuHeros } from '../compagnies';
 
 export type Carrier = { kind: 'heros'; hero: Combatant } | { kind: 'possession'; possession: Possession };
 
@@ -48,12 +48,15 @@ export function refusDuHerosPorteur(s: EtatDesPorteurs, uid: string): string | n
   return !id ? t('pf.objetSansPorteur') : placeDuHeros(s, id) ? null : t('pf.objetHorsDesHeros');
 }
 
-/** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros, engagé ou en réserve, suit le groupe
- *  pour les transferts (MyEdO/game#5251) ; une possession porte sa localisation. */
-export function porteurLocalise(c: Carrier): PorteurLocalise {
-  return c.kind === 'heros'
-    ? { id: c.hero.id, location: { kind: 'avec-le-groupe' } }
-    : { id: c.possession.uid, location: c.possession.location };
+/** Ce qui SITUE un porteur (`carriersColocated`, `engine/cargo.ts`) : un héros est avec la compagnie de sa place
+ *  (`compagnieDeLaPlace`, MyEdO/game#5251) ; une possession qui suit son propriétaire, avec la sienne
+ *  (`compagnieDeLaPossession`, MyEdO/game#5474) ; sans place, nulle part. Une possession laissée ou embarquée porte sa
+ *  localisation. */
+export function porteurLocalise(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, c: Carrier): PorteurLocalise {
+  if (c.kind === 'possession' && c.possession.location.kind !== 'avec-son-proprietaire') return { id: c.possession.uid, location: c.possession.location };
+  const place = c.kind === 'heros' ? placeDuHeros(s, c.hero.id) : undefined;
+  const compagnie = c.kind === 'heros' ? place && compagnieDeLaPlace(s, place) : compagnieDeLaPossession(s, c.possession);
+  return { id: c.kind === 'heros' ? c.hero.id : c.possession.uid, location: compagnie === undefined ? null : { kind: 'avec', compagnie } };
 }
 
 /** Le lot qui change de porteur avec l'objet `uid` de `items` : l'objet, puis le contenu de son contenant ; vide sans lui. */

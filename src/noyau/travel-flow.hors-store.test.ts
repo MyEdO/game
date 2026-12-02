@@ -1200,7 +1200,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   /** Chaque moyen de terre, sous ordres puis sans cadence déclarée : en selle, transport payant, attelage conduit. */
-  const monture = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession);
+  const monture = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession);
   it.each([
     { moyen: 'en selle', mode: 'monture', opts: { allure: 'trot' }, montures: true },
     { moyen: 'transport payant', mode: 'diligence', opts: {}, montures: false },
@@ -1397,7 +1397,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     setRule('voyage-allures', true);
     seedBattleRng(1);
     setup(map({ km, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')] })]);
-    banc.setState({ possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession] });
+    banc.setState({ possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession] });
     get().partirEnVoyage('r1', 'monture', { cadence: 'commande' });
     expect(get().pendingRest, 'prémisse : la halte du premier soir').toBeTruthy();
     expect(get().travelPlan?.mode).toBe('monture');

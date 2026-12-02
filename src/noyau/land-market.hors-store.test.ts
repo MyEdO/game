@@ -37,7 +37,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** id du porteur de convoi (diligence, chargement 80) donné au groupe pour tout le commerce terrestre. */
 const CARRIER_ID = 'convoi-1';
 const dili = (ownerId: string, uid = CARRIER_ID): Possession =>
-  ({ uid, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] });
+  ({ uid, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] });
 
 /** Cargaison du porteur de convoi (source unique = sa `Possession.cargo`). */
 const carrierCargo = (): CargoLot[] => carrierById(get(), CARRIER_ID)?.cargo ?? [];

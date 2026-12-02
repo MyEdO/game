@@ -23,7 +23,7 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
-  | { kind: 'avec-le-groupe' }
+  | { kind: 'avec-son-proprietaire' }
   | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 

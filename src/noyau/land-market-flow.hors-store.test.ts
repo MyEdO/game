@@ -51,7 +51,7 @@ function trader(): Combatant {
 
 /** Possession véhicule de convoi (diligence, chargement 80) — SOURCE unique de la cargaison du marché. */
 const convoi = (ownerId: string): Possession =>
-  ({ uid: CARRIER_ID, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] });
+  ({ uid: CARRIER_ID, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] });
 
 const profile = (extra: Partial<LandMarketProfile> = {}): LandMarketProfile => ({ taille: 4, richesse: 4, produits: ['commerce-terre', 'vin-eau-de-vie'], ...extra });
 

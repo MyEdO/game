@@ -121,7 +121,7 @@ export function aLaHalleDeTest(get: Get, set: Set, party: Combatant[]): void {
   seedBattleRng(1);
   set({
     party, battle: null, vessel: null, worldMap: null, journal: [], pendingCascade: null, scene: SCENE_DU_MARCHE, tradeRumours: [],
-    possessions: [{ uid: CONVOI_DE_TEST, ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }],
+    possessions: [{ uid: CONVOI_DE_TEST, ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }],
     landMarket: { placeId: 'L', label: 'Halle', market: { taille: 10, richesse: 4, produits: [] }, offers: [{ cargoId: 'vin-eau-de-vie', label: 'Vin', enc: 20, basePrice: 10, wine: false }] },
   } as never);
   set(persistCarriersCargo(get(), [{ carrierId: CONVOI_DE_TEST, cargo: [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 20, basePriceGold: 10 }] }]));

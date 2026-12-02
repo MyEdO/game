@@ -70,7 +70,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     const pos = st.possessions.find((p) => p.nature === 'bete' && 'id' in p.ref && p.ref.id === 'mule');
     expect(pos).toBeDefined();
     expect(pos!.ownerId).toBe('h2');
-    expect(pos!.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(pos!.location).toEqual({ kind: 'avec-son-proprietaire' });
     expect(st.merchant!.pendingDistribution).toBeFalsy();
   });
 

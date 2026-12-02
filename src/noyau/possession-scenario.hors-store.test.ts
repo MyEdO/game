@@ -13,16 +13,16 @@ type VehiculePossession = Extract<Possession, { nature: 'vehicule' }>;
 type BetePossession = Extract<Possession, { nature: 'bete' }>;
 
 const vehicule = (vehicleId: string, cargo: VehiculePossession['cargo']): Omit<VehiculePossession, 'uid'> => ({
-  nature: 'vehicule', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [], vehicleId, cargo,
+  nature: 'vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], vehicleId, cargo,
 });
 
 const bete = (creatureId: string, cargo: BetePossession['cargo']): Omit<BetePossession, 'uid'> => ({
-  nature: 'bete', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [], ref: { id: creatureId }, cargo,
+  nature: 'bete', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: creatureId }, cargo,
 });
 
 /**
  * Scénario-étalon TERRESTRE (§5 spec, T1-c2, #616) : une charrette déposée à l'écurie (`au-lieu`) +
- * une mule chargée voyageant `avec-le-groupe` — porteurs terrestres seuls, aucune embarquée (récursion
+ * une mule chargée voyageant `avec-son-proprietaire` — porteurs terrestres seuls, aucune embarquée (récursion
  * triviale). Vérifie la CONSERVATION de `possessionTotalEnc` à travers un round-trip de sauvegarde
  * (snapshotSave → lireSave) — l'invariant de contenance survit la sérialisation.
  */
@@ -51,6 +51,6 @@ describe('scénario-étalon possessions — charrette + mule chargée (terrestre
     expect(possessionTotalEnc(charretteAfter, after)).toBe(encCharretteBefore);
     expect(possessionTotalEnc(muleAfter, after)).toBe(encMuleBefore);
     expect(charretteAfter.location).toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } });
-    expect(muleAfter.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(muleAfter.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 });

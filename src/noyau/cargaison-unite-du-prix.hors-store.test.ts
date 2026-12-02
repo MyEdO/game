@@ -83,7 +83,7 @@ function marcheDeRecolte(voie: 'terre' | 'mer', regionConnue: boolean) {
       vessel: { uid: 'navire', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, escale: lieuDeTest('A'), cargo: [reserve] },
       port: { placeId: lieuDeTest('A'), label: 'Marché', port: maritime, offers: [offre, autreOffre].map((o) => ({ ...o, surplus: false })) },
     } : {
-      possessions: [{ uid: porteur, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [], cargo: [reserve] }],
+      possessions: [{ uid: porteur, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [reserve] }],
       landMarket: { placeId: lieuDeTest('A'), label: 'Marché', market: land, offers: [offre, autreOffre].map((o) => ({ ...o, wine: false })) },
     }),
   }, true);
@@ -95,7 +95,7 @@ describe('#3646 — unité du prix de base d’une cargaison, par voie', () => {
     const p = partie({
       id: 'm', label: 'Reikland', routes: [],
       places: [{ id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a' }, taille: 4, richesse: 4, market: { produits: ['metal', 'vivres', 'laine-terre'] } }],
-    }, { possessions: [{ uid: 'convoi', ownerId: tousLesHerosDeScenario(idsDeTest)[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }] });
+    }, { possessions: [{ uid: 'convoi', ownerId: tousLesHerosDeScenario(idsDeTest)[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }] });
     try {
       p.envoyer({ type: 'ouvrirLeMarche', args: [] });
       const offres = p.etat().landMarket?.offers.filter((o) => !o.wine) ?? [];

@@ -15,7 +15,7 @@ const soigneur = (skills: string[]): Combatant => {
   h.skills = [...h.skills.filter((s) => s.id !== 'guerison' && s.id !== 'soin-aux-animaux'), ...skills.map((id) => ({ id, characteristic: 'intelligence' as const, advances: 10 }))];
   return h;
 };
-const bete = (id: string) => projeterLaBete({ uid: `pos-${id}`, nature: 'bete', ownerId: 'h', location: { kind: 'avec-le-groupe' }, items: [], ref: { id } }, undefined);
+const bete = (id: string) => projeterLaBete({ uid: `pos-${id}`, nature: 'bete', ownerId: 'h', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id } }, undefined);
 const homme = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'P', seed: 4 });
 
 describe('Soin aux animaux (LDB 09 l.521-528)', () => {
@@ -48,7 +48,7 @@ describe('Soin aux animaux au noyau : le chien compagnon soigné en combat', () 
   beforeEach(() => { banc = ouvrirLeBanc(); });
   const doc = (): Combatant => ({ ...soigneur(['soin-aux-animaux']), id: 'doc', pos: { x: 1, y: 1 } });
   const chien = (blessures: number): Combatant => {
-    const c = projeterLaBete({ uid: 'pos-chien', nature: 'bete', ownerId: 'doc', location: { kind: 'avec-le-groupe' }, items: [], ref: { id: 'chien' } }, { x: 2, y: 1 });
+    const c = projeterLaBete({ uid: 'pos-chien', nature: 'bete', ownerId: 'doc', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'chien' } }, { x: 2, y: 1 });
     c.wounds.current = blessures;
     return c;
   };

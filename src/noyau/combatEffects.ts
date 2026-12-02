@@ -2099,7 +2099,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (!owner) return;
       // Le `type` de la référence choisit la variante : un véhicule, ou le vivant (`LivingRef`) de sa nature.
       const r = e.ref;
-      const commun = { ownerId: owner.id, location: { kind: 'avec-le-groupe' as const }, items: [] };
+      const commun = { ownerId: owner.id, location: { kind: 'avec-son-proprietaire' as const }, items: [] };
       const nature = e.nature === 'serviteur' ? 'serviteur' : 'bete';
       const input = ((): PossessionInput => {
         if ('custom' in r) return { nature, ref: r, ...commun };

@@ -77,11 +77,11 @@ export function gestesDeLObjet(
   const cat = catalogueDu(s);
   const consommable = consommableDe(it, objetDuNarratif(s.campaignNarratif, cat));
   const contenants = it.container || it.inside ? [] : items.filter((i) => i.container && canStow({ items }, it, i.uid, cat));
-  const ici = porteurLocalise(porteur);
+  const ici = porteurLocalise(s, porteur);
   const porteurs: Carrier[] = [
     ...herosHorsScene(s).filter((h) => h.id !== porteurId).map((h): Carrier => ({ kind: 'heros', hero: h })),
     ...s.possessions.filter((p) => p.uid !== porteurId && !p.destroyed).map((p): Carrier => ({ kind: 'possession', possession: p })),
-  ].filter((c) => carriersColocated(ici, porteurLocalise(c)));
+  ].filter((c) => carriersColocated(ici, porteurLocalise(s, c)));
   const loadouts = hero?.loadouts ?? [];
   const set = hero && (it.kind === 'melee' || it.kind === 'distance')
     ? (setId === undefined ? (loadouts.find((l) => l.id === hero.activeLoadoutId) ?? loadouts[0]) : loadouts.find((l) => l.id === setId))

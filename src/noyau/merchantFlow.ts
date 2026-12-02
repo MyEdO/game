@@ -780,11 +780,11 @@ function quitterLeMarchand(get: Get, set: Set): void {
   if (repartirLesAchats(get, set)) set({ merchant: null });
 }
 
-/** La Possession d'une UNITÉ achetée (#619, #760), au propriétaire `ownerId`, avec le groupe. */
+/** La Possession d'une UNITÉ achetée (#619, #760), au propriétaire `ownerId`, qui le suit. */
 function possessionDUnite(unit: UniteVendue, ownerId: string): Parameters<typeof ajouterLaPossession>[2] {
   return unit.kind === 'bete'
-    ? { nature: 'bete', ref: { id: unit.id }, ownerId, location: { kind: 'avec-le-groupe' }, items: [] }
-    : { nature: 'vehicule', vehicleId: unit.id, ownerId, location: { kind: 'avec-le-groupe' }, items: [] };
+    ? { nature: 'bete', ref: { id: unit.id }, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] }
+    : { nature: 'vehicule', vehicleId: unit.id, ownerId, location: { kind: 'avec-son-proprietaire' }, items: [] };
 }
 
 /** Ce qui refuse de refuser le marché `mode` de l'échoppe `m` : aucun marché négocié de ce côté ; `null` : il se

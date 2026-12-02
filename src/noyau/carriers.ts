@@ -11,8 +11,9 @@
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
 import { positionDuGroupe } from './compagnies';
+import { porteurLocalise } from './monde/carrier';
 import type { Combatant } from '../engine/types';
-import type { Possession, PossessionLocation } from '../engine/possession';
+import type { Possession } from '../engine/possession';
 import { possessionLabel } from '../engine/possession';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
 import { mountProfileForCreature } from '../engine/mountTravel';
@@ -20,6 +21,7 @@ import { findVehicleById, libelleOuAbsence, dataLabel } from '../data';
 import type { PlayerText } from '../i18n/playerText';
 import {
   type CargoCarrier,
+  type LieuDuPorteur,
   type CargoLot,
   cargoTotalEnc,
   carrierFreeEnc,
@@ -41,8 +43,8 @@ export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | '
 /** id STABLE du porteur « navire de campagne » (un seul en jeu). */
 export const CAMPAIGN_VESSEL_CARRIER_ID = 'vessel';
 
-/** Localisation d'un porteur qui suit le groupe : héros, navire de campagne. */
-const AVEC_LE_GROUPE: PossessionLocation = { kind: 'avec-le-groupe' };
+/** Le lieu d'un porteur qui suit le groupe (héros engagé, navire de campagne) : avec la compagnie du groupe. */
+const avecLeGroupe = (s: Pick<CarrierStateSlice, 'compagnieDuGroupe'>): LieuDuPorteur => ({ kind: 'avec', compagnie: s.compagnieDuGroupe });
 
 const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
@@ -55,25 +57,26 @@ function possessionCarrierCapacity(p: Possession): number | undefined {
   return undefined;
 }
 
-/** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue). */
-function possessionCarrier(p: Possession, capacity: number): CargoCarrier {
-  return { id: p.uid, label: possessionLabel(p), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [], location: p.location };
+/** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue), situé par
+ *  `porteurLocalise`. */
+function possessionCarrier(s: Pick<CarrierStateSlice, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession, capacity: number): CargoCarrier {
+  return { ...porteurLocalise(s, { kind: 'possession', possession: p }), label: possessionLabel(p), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [] };
 }
 
-/** Possessions terrestres AVEC-LE-GROUPE d'un propriétaire du groupe, filtrées par nature. */
+/** Possessions terrestres intactes qui suivent un propriétaire engagé au groupe (`avec-son-proprietaire`). */
 function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): Possession[] {
   const ownerIds = new Set(s.party.filter(heroInParty).map((h) => h.id));
-  return s.possessions.filter((p) => !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-le-groupe');
+  return s.possessions.filter((p) => !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-son-proprietaire');
 }
 
 /** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
-function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
+function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
     const cap = possessionCarrierCapacity(p);
     if (cap == null) continue;
-    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(p, cap));
+    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(s, p, cap));
   }
   return { vehicles, beasts };
 }
@@ -88,7 +91,7 @@ function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'com
   const { vessel } = s;
   if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel))) return undefined;
   const capacity = findVehicleById(vessel.vehicleId)?.ship?.capacity ?? 0;
-  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: AVEC_LE_GROUPE };
+  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: avecLeGroupe(s) };
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → navire). Chaque carrier LIT sa
@@ -98,7 +101,7 @@ export function partyCarriers(s: CarrierStateSlice): CargoCarrier[] {
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h), cargo: [], location: AVEC_LE_GROUPE });
+    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h), cargo: [], location: avecLeGroupe(s) });
   }
   const { vehicles, beasts } = landCarriers(s);
   out.push(...vehicles, ...beasts);
@@ -194,7 +197,7 @@ export function carrierById(s: CarrierStateSlice, id: string): CargoCarrier | un
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */
-export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): CargoCarrier[] {
+export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>): CargoCarrier[] {
   const { vehicles, beasts } = landCarriers(s);
   return [...vehicles, ...beasts];
 }
@@ -205,7 +208,7 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
  *  RÉELS (tronc `spoilCargoByPct`) et renvoie le patch d'état (`persistCarriersCargo`) + l'Enc perdu par
  *  porteur — le call-site (store) journalise en entrées structurées (`Applique`). */
 export function applyLandCargoRaid(
-  s: Omit<CarrierStateSlice, 'compagnies' | 'compagnieDuGroupe'>, outcome: CargoRaidOutcome,
+  s: CarrierStateSlice, outcome: CargoRaidOutcome,
 ): { patch: PatchDeFlux; pct: number; losses: { label: string; removed: number }[] } {
   const pct = cargoRaidLossPct(outcome, Number(rule('vol-terrestre-fuite-pct')), Number(rule('vol-terrestre-defaite-pct')));
   const losses: { label: string; removed: number }[] = [];

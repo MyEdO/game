@@ -44,7 +44,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
 function makeMulePossession(items: ItemInstance[]): Possession {
   return {
     uid: 'pos-1', ownerId: 'h1', label: 'Grisette', nature: 'bete', ref: { id: 'mule' },
-    location: { kind: 'avec-le-groupe' }, items,
+    location: { kind: 'avec-son-proprietaire' }, items,
   } as unknown as Possession;
 }
 
@@ -334,10 +334,10 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
 });
 
 describe('transmettreLObjet — invariant de CO-LOCALISATION (#723, garde store, source de vérité)', () => {
-  it('héros→possession « avec-le-groupe » : co-localisés, l’objet arrive', () => {
+  it('héros→possession « avec-son-proprietaire » : co-localisés, l’objet arrive', () => {
     const it: ItemInstance = { uid: 'lanterne', label: 'Lanterne', kind: 'misc', qualities: [], enc: 1, equipped: false } as unknown as ItemInstance;
     const hero = { ...twoHeroes([it]).from };
-    const mule = makeMulePossession([]); // location par défaut : avec-le-groupe
+    const mule = makeMulePossession([]); // location par défaut : avec-son-proprietaire
     const { get, set } = makeHarness([hero], [mule]);
 
     transmettreLObjet(get, set, 'lanterne', mule.uid);

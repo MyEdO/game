@@ -394,7 +394,7 @@ export function transmettreLObjet(get: Get, set: Set, uid: string, toCarrierId: 
   const item = fromItems.find((i) => i.uid === uid)!;
   if (!to) return void refuserGeste(get, set, t('pf.giveNotFound'));
   if (fromCarrierId === toCarrierId) return void refuserGeste(get, set, t('pf.giveSelf', { from: nomDuPorteur(from), item: item.label }));
-  if (!carriersColocated(porteurLocalise(from), porteurLocalise(to))) {
+  if (!carriersColocated(porteurLocalise(state, from), porteurLocalise(state, to))) {
     return void refuserGeste(get, set, t('pf.giveNotColocated', { from: nomDuPorteur(from), to: nomDuPorteur(to), item: item.label }));
   }
   const lot = lotDeLObjet(fromItems, uid);
