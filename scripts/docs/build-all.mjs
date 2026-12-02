@@ -701,12 +701,12 @@ export const DIAGNOSTIC_RECONSTRUCTION = '--diagnostic-reconstruction'
  * Joue `geste` avec l’environnement porteur du verrou des gestes lourds de `cwd`, pris sous `attente`.
  * Rend son code, ou `CODE_DIFFERE` si le verrou est resté tenu à l’échéance.
  * @param {{ cwd: string, argv: string[], geste: (contexte: { env: NodeJS.ProcessEnv }) => number | Promise<number>,
- *   attente?: { echeanceMs: number, pasMs: number, parTenant?: boolean }, env?: NodeJS.ProcessEnv }} p
+ *   attente?: { echeanceMs: number, pasMs: number }, env?: NodeJS.ProcessEnv }} p
  */
 export async function sousGestesLourds({ cwd, argv, geste, attente, env = process.env }) {
   const verrou = verrouGestesLourds(cwd)
   const delai = attente ?? verrou.attente
-  const annoncer = (tenant) => console.error(`docs:build — en attente : ${verrou.libelle} : ${tenantEnUneLigne(tenant)} (échéance ${delai.echeanceMs / 60_000} min par tenant)`)
+  const annoncer = (tenant) => console.error(`docs:build — en attente : ${verrou.libelle} : ${tenantEnUneLigne(tenant)} (échéance ${delai.echeanceMs / 60_000} min depuis l’arrivée)`)
   const prise = prendreVerrou({
     chemin: verrou.chemin, libelle: verrou.libelle, identite: verrou.identite, cwd, env,
     commande: ['node', 'scripts/docs/build-all.mjs', ...argv].join(' '),

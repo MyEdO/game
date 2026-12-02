@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
-  ESPECES,
+  ESPECES_RECRUTEES,
   nouvellePartie,
   recrue,
   PROFILS,
@@ -15,7 +15,7 @@ import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
 beforeAll(() => poserLesReglesDuRoguelite());
 
 /** Les espèces que `tirerUneEspece` donne à la carrière de `p`, sur 300 tirages. */
-const especesDe = (p: Profil) => [...new Set(Array.from({ length: 300 }, (_, i) => tirerUneEspece(makeRNG(i), p.id, Object.keys(ESPECES))))];
+const especesDe = (p: Profil) => [...new Set(Array.from({ length: 300 }, (_, i) => tirerUneEspece(makeRNG(i), p.id, ESPECES_RECRUTEES)))];
 
 /** Les recrues de `p` que le relais d'une partie tire jusqu'à en avoir une de chaque espèce de `especesDe(p)`. */
 function recruesDe(p: Profil): Heros[] {
@@ -45,7 +45,7 @@ describe('recrues : la création 5e du noyau', () => {
 
   it('les espèces du roguelite sont offertes au brouillon 5e (`especesOffertes`). CRB 006 l.5', () => {
     const offertes = especesOffertes(brouillonDeLaPartie(1, 0)).map((s) => s.id);
-    expect(offertes).toEqual(expect.arrayContaining(Object.keys(ESPECES)));
+    expect(offertes).toEqual(expect.arrayContaining([...ESPECES_RECRUTEES]));
   });
 
   it('l’espèce d’une recrue se tire au poids de la table des espèces du CRB, parmi celles dont la colonne offre sa carrière. CRB 006 l.11-17 ; CRB 013 l.23-103', () => {
@@ -53,7 +53,7 @@ describe('recrues : la création 5e du noyau', () => {
       const compte: Record<string, number> = {};
       for (let face = 1, fin = false; !fin; face++) {
         const rng = { int: (min: number, max: number) => { fin = face >= max; return Math.min(face, max) + min - 1; } };
-        const e = tirerUneEspece(rng, carriere, Object.keys(ESPECES));
+        const e = tirerUneEspece(rng, carriere, ESPECES_RECRUTEES);
         compte[e] = (compte[e] ?? 0) + 1;
       }
       return compte;

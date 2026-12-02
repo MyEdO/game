@@ -50,10 +50,11 @@ async function snapshot(root) {
 /**
  * Les dépendances de `runCompat` qui jouent la production sur l'INDEX du dépôt de `cwd` (celui que lit
  * git sous `env`, `GIT_INDEX_FILE` compris) : `snapshot` lit les blobs de l'index, `atomicWrite` et
- * `rm` posent (retirent) l'entrée dans l'index, puis sur le disque si le disque suivait l'index.
- * @param {{ cwd: string, env?: NodeJS.ProcessEnv }} lieu
+ * `rm` posent (retirent) l'entrée dans l'index, puis sur le disque si le disque suivait l'index et que
+ * `disque` le permet (l'essai à blanc des portes, `scripts/git-hooks/essai.mjs`, n'écrit que l'index).
+ * @param {{ cwd: string, env?: NodeJS.ProcessEnv, disque?: boolean }} lieu
  */
-export function dependancesDeLIndex({ cwd, env }) {
+export function dependancesDeLIndex({ cwd, env, disque = true }) {
   const depot = depotDe(cwd, { env });
   let lu = new Map();
   /** Le disque de `rel` porte-t-il le blob de l'index lu ? Sinon, un travail non stagé y vit : il reste. */
@@ -74,13 +75,13 @@ export function dependancesDeLIndex({ cwd, env }) {
       const surDisque = await disqueSuitLIndex(rel);
       const sha = exiger(ecrireBlob(depot, data), `blob de ${rel}`).trim();
       exiger(poserDansIndex(depot, { index: undefined, entrees: [{ chemin: rel, mode: '100644', sha }] }), `index de ${rel}`);
-      if (surDisque) await atomicWrite(root, rel, data);
+      if (surDisque && disque) await atomicWrite(root, rel, data);
     },
     async rm(chemin, options) {
       const rel = posix(relative(depot.cwd, chemin));
       const surDisque = await disqueSuitLIndex(rel);
       exiger(poserDansIndex(depot, { index: undefined, entrees: [{ chemin: rel, retirer: true }] }), `index de ${rel}`);
-      if (surDisque) await rm(chemin, options);
+      if (surDisque && disque) await rm(chemin, options);
     },
   };
 }

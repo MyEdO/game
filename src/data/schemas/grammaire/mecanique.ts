@@ -2753,7 +2753,7 @@ function construire<R extends Regimes>(regimes: R) {
     }), { riderTest: { label: "Test du cavalier" }, ridingPenalty: { label: "malus de Chevaucher" }, forcedAllure: { label: "allure imposée"  }, preventsMount: { label: "monture inutilisable" }, notHealedByCare: { label: "sans récupération par soins" }, endCondition: { label: "condition de fin" , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, outcome: { label: "issue"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} } }), 'construire', 'travelTableEntry.mount').optional(),
   }), { min: { label: "minimum" }, max: { label: "maximum" }, id: { label: "identifiant"  , texte: { regime: "technique"} }, label: { label: "libellé"  , texte: { regime: "designation"} }, desc: { label: "texte"  , texte: { regime: "narration",horsContrat: { motif: "catalogue",preuve: "src/data/schemas/defs/incidents-monture.ts:schema"}} }, stageOutcome: { label: "issue d’étape"  }, vehicleWounds: { label: "Blessures du véhicule"  , texte: { regime: "technique"} }, occupantOps: { label: "opérations des occupants" }, mount: { label: "monture" } }), 'construire', 'travelTableEntry');
   /**
-   * `ShipCrewHit` (`src/data/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
+   * `ShipCrewHit` (`src/data/schemas/catalogue/shipCriticals.ts`) — ce qu'un Critique de coque fait à l'ÉQUIPAGE. Le
    * porteur dit QUI encaisse (`crewTarget`, REQUIS) ; l'ISSUE est SOIT une épreuve (le nœud `test` du
    * Flow, dont la branche d'échec porte la conséquence — MDG 13 l.763, MSRC 07 l.78/l.94), SOIT des
    * ops CERTAINES (`ops` — MSRC 07 l.82, où le livre n'appelle aucun jet). Les deux clefs sont
@@ -2787,7 +2787,7 @@ function construire<R extends Regimes>(regimes: R) {
     facteur: { label: 'Part de la vitesse normale' },
   }), 'construire', 'reparationDeVoile');
 
-  /** `ShipCritEntry` (`src/data/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
+  /** `ShipCritEntry` (`src/data/schemas/catalogue/shipCriticals.ts`) — entrée d100 de Critique de coque, partagée par
    *  `ship-criticals` (navale) et `river-criticals` (fluviale). */
   const shipCritEntry = marquerProduit(nommerChamps(z.strictObject({
     ...plageSchema.shape,

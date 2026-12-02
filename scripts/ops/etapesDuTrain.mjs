@@ -56,6 +56,30 @@ export function refusDeBranche(branche, filtres) {
 }
 
 /**
+ * Les refus de l'ÉTAT LOCAL que l'étape `preflight` oppose avant toute lecture d'origin, dans son ordre : rebase
+ * entamé (`entame`, `rebaseEntame` de gitPorte.mjs), HEAD détachée hors publication isolée, branche hors des
+ * `push.branches` de `ci.yml` (`refusDeBranche` ; `lireFiltres` rend ceux de `filtresDePushDe`, son exception est
+ * un refus). Le préflight rend le premier ; l'essai à blanc des portes (`scripts/git-hooks/essai.mjs`) les rend tous.
+ * @param {{ entame: string | null, detachee: boolean, publication: boolean, branche: string, lireFiltres: () => string[] | null }} etat
+ * @returns {string[]}
+ */
+export function refusDeLEtatLocal({ entame, detachee, publication, branche, lireFiltres }) {
+  const refus = []
+  if (entame) refus.push(`rebase interrompu (${entame}) : \`git rebase --abort\` ou \`--continue\` à la main, puis \`--reprendre\``)
+  if (detachee && !publication) {
+    refus.push('HEAD DÉTACHÉ : le train publie une branche, pas un sha errant')
+    return refus
+  }
+  try {
+    const horsCi = refusDeBranche(branche, lireFiltres())
+    if (horsCi) refus.push(horsCi)
+  } catch (e) {
+    refus.push(e.message)
+  }
+  return refus
+}
+
+/**
  * La course de file la plus récente de la PR `numero` sur la tête `tete`, ou `null`. `courses`
  * triées ; `parentsDe(sha)` rend `{ok, parents}`. Méthode MERGE (scripts/ops/ruleset-main.mjs) : le
  * commit de file de la tête a `tete` pour parent — la course d'une entrée antérieure de la même PR,
@@ -420,19 +444,11 @@ export const ETAPES = [
     dejaFaite: () => false,
     jouer(ctx, journal) {
       const { racine, questions } = ctx
-      const entame = questions.rebaseEntame()
-      if (entame)
-        return { ok: false, raison: `rebase interrompu (${entame}) : \`git rebase --abort\` ou \`--continue\` à la main, puis \`--reprendre\`` }
-      if (questions.brancheDe() === null && !ctx.publication)
-        return { ok: false, raison: 'HEAD DÉTACHÉ : le train publie une branche, pas un sha errant' }
-      let filtres
-      try {
-        filtres = ctx.filtresDePush
-      } catch (e) {
-        return { ok: false, raison: e.message }
-      }
-      const horsCi = refusDeBranche(ctx.branche, filtres)
-      if (horsCi) return { ok: false, raison: horsCi }
+      const [refusLocal] = refusDeLEtatLocal({
+        entame: questions.rebaseEntame(), detachee: questions.brancheDe() === null, publication: Boolean(ctx.publication),
+        branche: ctx.branche, lireFiltres: () => ctx.filtresDePush,
+      })
+      if (refusLocal) return { ok: false, raison: refusLocal }
       const origine = questions.origineDe()
       if (!urlOrigineAcceptee(origine)) return { ok: false, raison: `origin étranger au dépôt : ${origine ?? 'illisible'}` }
       const vuFetch = ctx.tronc()

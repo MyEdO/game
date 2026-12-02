@@ -1,21 +1,49 @@
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
   cleDuCritiqueDeNavire, drDuCritiqueDeNavire, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
 } from './shipCritical';
-import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
+import { jeuDesCritiquesMaritimes, jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
 import { stacks } from './conditions';
-import { vehicleCombatant } from './vehicle';
-import { findVehicleById } from '../data';
+import { inanimateCombatant } from './inanimate';
 import { makeRNG } from './dice';
-import { desDuTest } from './dice.testkit';
+import { deMax, desDuTest } from './dice.testkit';
 
-const ship = () => vehicleCombatant(findVehicleById('diligence')!)!; // E45 / B50, comme proxy de coque
+const ship = () => inanimateCombatant({
+  id: 'coque-du-temoin', refId: 'diligence', label: 'Coque du témoin', bodyShape: 'vehicule',
+  hull: { e: 45, woundsB: 50 },
+});
+
+const catalogueDuCritique = (faces: number, suffixe: string) => catalogueDeTest({
+  'ship-criticals.json': {
+    id: 'ship-criticals', type: 'ship-criticals', label: 'Critiques maritimes du témoin', source: { book: 'mer-des-griffes', page: 124 },
+    die: { n: 1, sides: faces }, shrapnelHit: [], tablesDeChute: [], replisSansExpose: { cible: 'coque' },
+    tables: { cargaison: [], greement: [], avirons: [], equipements: [], coque: [
+      { id: 'critique-du-temoin', label: `Critique ${suffixe}`, min: 1, max: faces, note: 'Critique de la coque du témoin.' },
+    ] },
+  },
+  'river-criticals.json': {
+    id: 'river-criticals', type: 'river-criticals', label: 'Critiques fluviaux du témoin', source: { book: 'mort-sur-le-reik-compagnon', page: 29 },
+    replisSansExpose: { cible: 'coque' },
+    tables: { coque: [], greement: [], gouvernail: [], avirons: [], superstructure: [] },
+  },
+});
+
+it('le dé et la rangée du critique maritime suivent le catalogue reçu', () => {
+  const a = catalogueDuCritique(10, 'A');
+  const b = catalogueDuCritique(6, 'B');
+  for (const [cat, roll, suffixe] of [[a, 10, 'A'], [b, 6, 'B'], [a, 10, 'A']] as const) {
+    const critique = rollShipCritical('coque', deMax, undefined, undefined, cat);
+    expect(critique.roll).toBe(roll);
+    expect(critique.label.endsWith(` ${suffixe}`)).toBe(true);
+  }
+});
 
 describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json', () => {
   it("Coque 8 → Voie d'eau 1 (Éclats 6) : op condition voie-d-eau, posée via applyOps", () => {
@@ -139,9 +167,10 @@ describe('resolveShipCriticalHit — brain du coup critique naval (localisation 
 
 describe('shipCritEntryCodexCategory — la catégorie de chaque table est celle que déclare l’exposition du jeu', () => {
   const LOCALISATIONS: ShipCritKey[] = ['avirons', 'greement', 'coque', 'equipements', 'cargaison', 'gouvernail', 'superstructure'];
+  const cat = catalogueDuCritique(10, 'de catégorie');
   it.each([
-    { jeu: SHIP_CRIT_SET, exposition: expositionNavale },
-    { jeu: RIVER_CRIT_SET, exposition: expositionFluviale },
+    { jeu: jeuDesCritiquesMaritimes(cat), exposition: expositionNavale },
+    { jeu: jeuDesCritiquesFluviales(cat), exposition: expositionFluviale },
   ])('$jeu.id', ({ jeu, exposition }) => {
     const declarees = 'niche' in exposition.edit ? exposition.edit.niche.categories : {};
     expect(Object.keys(declarees)).toHaveLength(5);

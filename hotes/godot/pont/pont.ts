@@ -1015,11 +1015,13 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** La transaction du Compendium jouée sur sa bibliothèque candidate, dont l'hôte n'a pas rendu l'issue de l'écriture
    *  disque ; elle survit à la réouverture du Compendium. */
   let enAttente: Extract<ReturnType<typeof jouerLaTransaction>, { ok: true }> | null = null;
-  /** Le catalogue que le pont sert : celui de la partie qu'il tient, sinon celui de l'hôte sous ses règles. */
-  const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu({ regles });
-  /** Remet le catalogue de l'hôte sous ses règles aux sessions de l'éditeur et du Compendium. */
+  /** Le catalogue que le pont sert : celui de la partie qu'il tient, sinon celui de l'hôte sous la composition du contenu
+   *  et les règles du joueur. */
+  const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu({ ...contenu.composition, regles });
+  /** Remet le catalogue de l'hôte sous la composition du contenu et les règles du joueur aux sessions de l'éditeur et du
+   *  Compendium. */
   const remettreLesSessions = (): void => {
-    const cat = composerLeJeu({ regles });
+    const cat = composerLeJeu({ ...contenu.composition, regles });
     if (codex) codex = { ...codex, catalogue: cat };
     if (edition) edition = { ...edition, session: { ...edition.session, catalogue: cat } };
   };
@@ -2172,7 +2174,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const servis = { gardes, manifeste, entreesDeFiche: entreesServies };
-        const catalogue = composerLeJeu({ regles });
+        const catalogue = composerLeJeu({ ...contenu.composition, regles });
         session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
@@ -2267,7 +2269,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ regles }));
+        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ ...contenu.composition, regles }));
         valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');

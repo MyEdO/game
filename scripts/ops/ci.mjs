@@ -15,8 +15,7 @@ import { coursesCi, derniereTentativeDe, echecsDuLog, jobsEnEchecDe, journalDe, 
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { PERIODE_SONDE_MS, refusDeBranche } from './etapesDuTrain.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
-import { texteDeCi } from '../gates/gatesDeCi.mjs'
-import { DOSSIER, PORTE, branchesDePush } from '../gates/workflowsDuDepot.mjs'
+import { filtresDePushDe } from '../gates/workflowsDuDepot.mjs'
 import { DELAI_DE_REPONSE_MINUTES } from './ruleset-main.mjs'
 import { CODE_BORNE_DEPASSEE } from './publicationDonnee.mjs'
 
@@ -205,7 +204,7 @@ export function executer({
   erreur = (texte) => process.stderr.write(texte),
   lire = (sha) => coursesCi({ cwd: RACINE, commit: sha, limit: 30 }),
   echecs = (p) => echecsDeLaCourse({ cwd: RACINE, ...p }),
-  pousse = () => shaPousse({ depot: depotDe(RACINE), filtres: branchesDePush(texteDeCi({ cwd: RACINE }), `${DOSSIER}/${PORTE}`) }),
+  pousse = () => shaPousse({ depot: depotDe(RACINE), filtres: filtresDePushDe(RACINE) }),
 }) {
   const panne = (motif) => {
     erreur(`[ci] ${motif}\n`)

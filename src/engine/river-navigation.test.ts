@@ -13,9 +13,8 @@ import {
   effetsDuCritiqueFluvial, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
-import type { ShipCritKey } from '../data/shipCriticals';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
+import { jeuDesCritiquesFluviales, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
+import { EMPTY_FLOW } from './flowCore';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
 import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -163,10 +162,22 @@ describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
 });
 
 describe('Critiques de bateau (l.72-94)', () => {
-  const sourceDuBanc = catalogueDuProcessus();
+  const rang = { min: 1, max: 10, note: 'Rangée de critique du témoin.' };
+  const derive = { op: 'condition', id: { id: 'derive' }, value: 1 } as const;
+  const test = { kind: 'test', test: { characteristic: 'initiative', difficulty: 'intermediaire' }, reussite: EMPTY_FLOW, echec: EMPTY_FLOW } as const;
   const cat = catalogueDeTest({
-    'river-criticals.json': sourceDuBanc['river-criticals.json'],
-    'stakes.json': sourceDuBanc['stakes.json'],
+    'river-criticals.json': {
+      id: 'river-criticals', type: 'river-criticals', label: 'Critiques du témoin', source,
+      replisSansExpose: { cible: 'coque' },
+      tables: {
+        greement: [{ ...rang, id: 'greement-fluvial', label: 'Gréement', ops: [derive], crewHit: { crewTarget: { stations: ['pont'] }, test } }],
+        avirons: [{ ...rang, id: 'rames-fluvial', label: 'Rames', ops: [derive] }],
+        gouvernail: [{ ...rang, id: 'gouvernail-fluvial', label: 'Gouvernail', ops: [{ op: 'condition', id: { id: 'gouvernail-brise' }, value: 1 }] }],
+        coque: [{ ...rang, id: 'coque-fluvial', label: 'Coque', ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }] }],
+        superstructure: [{ ...rang, id: 'superstructure-fluvial', label: 'Superstructure', crewHit: { crewTarget: { stations: ['cale'] }, test } }],
+      },
+    },
+    'stakes.json': [{ type: 'stakes', cascade: 'combat', id: 'bateau-coup-equipage', label: 'Coup à l’équipage', rule: { type: 'regle', id: 'critiques-de-bateau' }, source }],
   });
   const critique = (location: ShipCritKey) => rollShipCritical(location, makeRNG(1), undefined, jeuDesCritiquesFluviales(cat), cat);
   it('le même critique projette les effets de la rangée du catalogue reçu', () => {

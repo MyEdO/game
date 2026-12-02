@@ -10,6 +10,7 @@ import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { attendreLibre, jetonsDuVerrou, prendreVerrou, prendreVerrouAsync, sousEcheanceAsync, verdictDuJeton } from './verrou.mjs'
+import { ATTENTE_GESTES_LOURDS } from './verrouGestesLourds.mjs'
 
 const MODULE = pathToFileURL(path.join(import.meta.dirname, 'verrou.mjs')).href
 const SOMMEIL = pathToFileURL(path.join(import.meta.dirname, '../guards/lib/spawnResilient.mjs')).href
@@ -64,6 +65,10 @@ function fsFactice(present = null, espion = {}) {
       fichiers.delete(chemin)
     },
     mkdirSync() {},
+    /** Le listing de la file, couture `lister` de la prise : les noms des fichiers directs de `dossier`, triés. */
+    lister(dossier) {
+      return [...fichiers.keys()].filter((c) => path.dirname(path.normalize(c)) === path.normalize(dossier)).map((c) => path.basename(c)).sort()
+    },
   }
 }
 
@@ -524,12 +529,12 @@ test('#2603 — échéance PAR TENANT : elle repart de zéro quand la générati
   const attente = { echeanceMs: 30_000, pasMs: 10_000, parTenant: true }
   const fixe = fsFactice(tenu(1234, 'g1'))
   const sansRelais = tempsFactice()
-  prendreVerrou({ chemin: VERROU, libelle: LIBELLE, fs: fixe, estVivant: () => true, attente, dormir: sansRelais.dormir, horloge: sansRelais.horloge })
+  prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, fs: fixe, estVivant: () => true, attente, dormir: sansRelais.dormir, horloge: sansRelais.horloge })
   assert.deepEqual(sansRelais.sommeils, [10_000, 10_000, 10_000])
 
   const fs = fsFactice(tenu(1234, 'g1'))
   const relais = tempsFactice({ 2: () => fs.fichiers.set(VERROU, tenu(5678, 'g2')) })
-  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, fs, estVivant: () => true, attente, dormir: relais.dormir, horloge: relais.horloge })
+  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, fs, estVivant: () => true, attente, dormir: relais.dormir, horloge: relais.horloge })
   assert.equal(vu.etat, 'refus')
   assert.equal(vu.tenant.pid, 5678)
   assert.deepEqual(relais.sommeils, [10_000, 10_000, 10_000, 10_000, 10_000], '20 s au premier tenant, puis 30 s au second')
@@ -538,7 +543,7 @@ test('#2603 — échéance PAR TENANT : elle repart de zéro quand la générati
 test('#3138 — plafond : une rotation de tenants sous `parTenant` est refusée à `plafondMs`, quel que soit le tenant', () => {
   const fs = fsFactice(tenu(1000, 'g0'))
   const rotation = tempsFactice(Object.fromEntries(Array.from({ length: 50 }, (_, i) => [i + 1, () => fs.fichiers.set(VERROU, tenu(1001 + i, `g${i + 1}`))])))
-  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, fs, estVivant: () => true, attente: { echeanceMs: 30_000, pasMs: 10_000, parTenant: true, plafondMs: 45_000 }, dormir: rotation.dormir, horloge: rotation.horloge })
+  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, fs, estVivant: () => true, attente: { echeanceMs: 30_000, pasMs: 10_000, parTenant: true, plafondMs: 45_000 }, dormir: rotation.dormir, horloge: rotation.horloge })
   assert.equal(vu.etat, 'refus')
   assert.equal(rotation.ms, 45_000, `attente totale ${rotation.ms} ms`)
   assert.ok(rotation.sommeils.length < 50, 'la rotation n’a pas épuisé ses tenants')
@@ -701,4 +706,170 @@ test('#2586 — l’attente async se réveille à la libération du verrou dans 
   assert.equal(prise.etat, 'pris')
   assert.ok(retard < 100, `réveil ${retard.toFixed(0)} ms après la libération`)
   prise.liberer()
+})
+
+// ── file d'attente (#5573) ────────────────────────────────────────────────────────────────────
+
+/** Les tickets de la file du verrou `VERROU` dans le `fs` factice, par ordre d'arrivée. */
+const ticketsDe = (fs) => fs.lister(`${VERROU}.file`).map((nom) => path.join(`${VERROU}.file`, nom))
+
+test('#5573 — file : un preneur refusé s’inscrit ; le verrou libéré va à la TÊTE vivante, jamais au preneur sans ticket qui revient', () => {
+  const fs = fsFactice(tenu(1234, 'g1', { date: '2026-12-02T10:00:00.000Z' }))
+  const temps = tempsFactice({ 1: () => fs.fichiers.delete(VERROU) })
+  const annonces = []
+  let refusDuRepreneur
+  const attendant = prendreVerrou({
+    chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, commande: 'node attendant.mjs', cwd: '/arbres/.wt-1', fs, lister: fs.lister, estVivant: () => true,
+    attente: { echeanceMs: 60_000, pasMs: 10_000, annoncer: (tenant) => annonces.push(tenant) },
+    dormir: (ms) => {
+      temps.dormir(ms)
+      refusDuRepreneur = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 1234, fs, lister: fs.lister, estVivant: () => true })
+    },
+    horloge: () => Date.parse('2026-12-02T10:00:30.000Z') + temps.ms,
+  })
+  assert.equal(attendant.etat, 'pris')
+  assert.equal(JSON.parse(fs.boite.contenu).pid, 4242)
+  assert.equal(refusDuRepreneur.etat, 'refus', 'le verrou libre est réservé à la tête de file')
+  assert.equal(refusDuRepreneur.tenant.attendant, true)
+  assert.equal(refusDuRepreneur.tenant.pid, 4242)
+  assert.match(refusDuRepreneur.message, /libre, réservé à la tête de file, le PID 4242/)
+  assert.match(refusDuRepreneur.message, /node attendant\.mjs/)
+  assert.match(refusDuRepreneur.message, /\/arbres\/\.wt-1/)
+  assert.deepEqual(annonces.map((t) => [t.pid, t.bailS, t.place, t.longueur]), [[1234, 30, 1, 1]], 'l’annonce nomme le tenant, l’âge de son bail et la place')
+  assert.deepEqual(ticketsDe(fs), [], 'le ticket sort de la file à la prise')
+})
+
+test('#5573 — file : un ticket MORT sort de la file ; le refus nomme la place, et la commande et l’arbre lus sur le PID', () => {
+  const fs = fsFactice(tenu(1234, 'g1', { date: '2026-12-02T10:00:00.000Z' }))
+  fs.fichiers.set(path.join(`${VERROU}.file`, '000000000000001-999-mort'), tenu(999, 'g-mort'))
+  fs.fichiers.set(path.join(`${VERROU}.file`, '000000000000002-777-vivant'), tenu(777, 'g-vivant', { commande: 'node avant.mjs', cwd: '/arbres/.wt-2' }))
+  const lus = []
+  const temps = tempsFactice()
+  const identite = { ...INDETERMINEE, lireProcessus: (pid) => { lus.push(pid); return { commande: 'node marker-lot.mjs', cwd: '/arbres/.wt-5362' } } }
+  const vu = prendreVerrou({
+    chemin: VERROU, libelle: LIBELLE, identite, pid: 4242, fs, lister: fs.lister, estVivant: (pid) => pid !== 999,
+    attente: { echeanceMs: 10_000, pasMs: 10_000 }, dormir: temps.dormir, horloge: () => Date.parse('2026-12-02T10:01:00.000Z') + temps.ms,
+  })
+  assert.equal(vu.etat, 'refus')
+  assert.equal(fs.fichiers.has(path.join(`${VERROU}.file`, '000000000000001-999-mort')), false, 'le ticket mort est retiré')
+  assert.deepEqual([vu.tenant.pid, vu.tenant.bailS, vu.tenant.place, vu.tenant.longueur], [1234, 70, 2, 2])
+  assert.match(vu.message, /commande : node marker-lot\.mjs \(lue sur le PID\)/)
+  assert.match(vu.message, /arbre : \/arbres\/\.wt-5362 \(lu sur le PID\)/)
+  assert.match(vu.message, /\(bail de 70 s\)/)
+  assert.match(vu.message, /place 2 sur 2 en file/)
+  assert.deepEqual(lus, [1234], 'la ligne de commande se lit une fois par tenant')
+  assert.deepEqual(ticketsDe(fs), [path.join(`${VERROU}.file`, '000000000000002-777-vivant')], 'le ticket du preneur sort à l’échéance')
+})
+
+test('#5573 — échéance des gestes lourds : comptée depuis l’arrivée, une rotation de tenants ne la remet pas à zéro', () => {
+  const fs = fsFactice(tenu(1000, 'g0'))
+  const rotation = tempsFactice(Object.fromEntries(Array.from({ length: 400 }, (_, i) => [i + 1, () => fs.fichiers.set(VERROU, tenu(1001 + i, `g${i + 1}`))])))
+  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, fs, estVivant: () => true, attente: ATTENTE_GESTES_LOURDS, dormir: rotation.dormir, horloge: rotation.horloge })
+  assert.equal(vu.etat, 'refus')
+  assert.equal(rotation.ms, ATTENTE_GESTES_LOURDS.echeanceMs)
+})
+
+/** Un preneur en file, en vrai processus : `R` (le repreneur) prend, attend que `A` et `B` soient en file, puis relâche
+ *  et reprend deux fois ; `A` et `B` prennent et relâchent. Chaque prise s'inscrit au `journal`. */
+const preneurEnFile = (dossier, role) => `
+const { prendreVerrou } = await import(${JSON.stringify(MODULE)})
+const { attendreSync: pause } = await import(${JSON.stringify(SOMMEIL)})
+const fs = await import('node:fs')
+const path = await import('node:path')
+const dossier = ${JSON.stringify(dossier)}
+const role = ${JSON.stringify(role)}
+const attente = { echeanceMs: 60000, pasMs: 20, annoncer: () => fs.writeFileSync(path.join(dossier, role + '.attend'), '') }
+const prendre = () => {
+  const prise = prendreVerrou({ chemin: path.join(dossier, 'file.verrou'), libelle: 'file', identite: { lireCreation: () => null, toleranceMs: 0 }, attente })
+  if (prise.etat !== 'pris') { process.stderr.write(prise.message); process.exit(2) }
+  fs.appendFileSync(path.join(dossier, 'journal'), role + '\\n')
+  return prise
+}
+let prise = prendre()
+if (role === 'R') {
+  fs.writeFileSync(path.join(dossier, 'R.tient'), '')
+  for (let i = 0; i < 60000 && !['A.attend', 'B.attend'].every((n) => fs.existsSync(path.join(dossier, n))); i += 1) pause(5)
+  for (let reprise = 0; reprise < 2; reprise += 1) { prise.liberer(); prise = prendre() }
+}
+prise.liberer()
+`
+
+/** Rend quand `chemin` existe, sondé toutes les 5 ms, au plus 60 s. */
+async function quandExiste(chemin) {
+  for (let i = 0; i < 12_000 && !fsReel.existsSync(chemin); i += 1) await new Promise((fini) => setTimeout(fini, 5))
+  assert.ok(fsReel.existsSync(chemin), `${chemin} jamais apparu`)
+}
+
+test('#5573 — deux preneurs en file et un repreneur, en vrais processus : ordre FIFO, l’attendant passe avant la 2e reprise', async () => {
+  const dossier = fsReel.mkdtempSync(path.join(os.tmpdir(), 'verrou-file-'))
+  const lancer = (role) => {
+    const enfant = spawn(process.execPath, ['--input-type=module', '-e', preneurEnFile(dossier, role)], { stdio: ['ignore', 'ignore', 'inherit'] })
+    const borne = setTimeout(() => enfant.kill(), 90_000)
+    return new Promise((fini) => enfant.on('close', (code) => { clearTimeout(borne); fini(code) }))
+  }
+  try {
+    const repreneur = lancer('R')
+    await quandExiste(path.join(dossier, 'R.tient'))
+    const premier = lancer('A')
+    await quandExiste(path.join(dossier, 'A.attend'))
+    const second = lancer('B')
+    assert.deepEqual(await Promise.all([repreneur, premier, second]), [0, 0, 0])
+    assert.deepEqual(fsReel.readFileSync(path.join(dossier, 'journal'), 'utf8').trim().split('\n'), ['R', 'A', 'B', 'R', 'R'])
+    assert.deepEqual(fsReel.readdirSync(path.join(dossier, 'file.verrou.file')), [], 'aucun ticket restant')
+    assert.equal(fsReel.existsSync(path.join(dossier, 'file.verrou')), false)
+  } finally {
+    fsReel.rmSync(dossier, { recursive: true, force: true })
+  }
+})
+
+test('#5573 — tenant : `commande` et `cwd` valent par défaut l’argv et le cwd du PID courant ; un PID tiers ne reçoit pas les siens', () => {
+  const courant = fsFactice()
+  assert.equal(prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, fs: courant, estVivant: () => true }).etat, 'pris')
+  const { commande, cwd } = JSON.parse(courant.boite.contenu)
+  assert.deepEqual({ commande, cwd }, { commande: process.argv.join(' '), cwd: process.cwd() })
+  const tiers = fsFactice()
+  assert.equal(prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, fs: tiers, estVivant: () => true }).etat, 'pris')
+  const lu = JSON.parse(tiers.boite.contenu)
+  assert.equal(Object.hasOwn(lu, 'commande') || Object.hasOwn(lu, 'cwd'), false)
+})
+
+test('#5573 — file : un sommeil qui LÈVE retire le ticket du preneur', async () => {
+  const fs = fsFactice(tenu(1234, 'g1'))
+  const options = { chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, fs, lister: fs.lister, estVivant: () => true, attente: { echeanceMs: 60_000, pasMs: 10_000 } }
+  const coupure = new Error('sommeil coupé')
+  assert.throws(() => prendreVerrou({ ...options, dormir: () => { assert.equal(ticketsDe(fs).length, 1); throw coupure } }), (e) => e === coupure)
+  assert.deepEqual(ticketsDe(fs), [])
+  await assert.rejects(prendreVerrouAsync({ ...options, dormir: async () => { assert.equal(ticketsDe(fs).length, 1); throw coupure } }), (e) => e === coupure)
+  assert.deepEqual(ticketsDe(fs), [])
+})
+
+test('#5573 — la ligne de commande d’un tenant muet se lit une fois par PID, même quand il reprend sous une génération neuve', () => {
+  const fs = fsFactice(tenu(1234, 'g0'))
+  const rotation = tempsFactice(Object.fromEntries(Array.from({ length: 5 }, (_, i) => [i + 1, () => fs.fichiers.set(VERROU, tenu(1234, `g${i + 1}`))])))
+  const lus = []
+  const identite = { ...INDETERMINEE, lireProcessus: (pid) => { lus.push(pid); return { commande: 'node marker-lot.mjs', cwd: '/arbres/.wt-5362' } } }
+  const vu = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite, pid: 4242, fs, estVivant: () => true, attente: { echeanceMs: 50_000, pasMs: 10_000 }, dormir: rotation.dormir, horloge: rotation.horloge })
+  assert.equal(vu.etat, 'refus')
+  assert.equal(vu.tenant.generation, 'g5')
+  assert.deepEqual(lus, [1234])
+})
+
+test('#5573 — la lecture du tenant sur son PID, plus lente que l’échéance, ne la consomme pas : toutes les annonces, puis le refus qui le nomme', () => {
+  const fs = fsFactice(tenu(1234, 'g1'))
+  const temps = tempsFactice()
+  let lenteur = 0
+  const lus = []
+  const identite = { ...INDETERMINEE, lireProcessus: (pid) => { lus.push(pid); lenteur += 60_000; return { commande: 'node marker-lot.mjs', cwd: '/arbres/.wt-5362' } } }
+  const annonces = []
+  const vu = prendreVerrou({
+    chemin: VERROU, libelle: LIBELLE, identite, pid: 4242, fs, estVivant: () => true,
+    attente: { echeanceMs: 30_000, pasMs: 10_000, annoncer: (tenant) => annonces.push(tenant?.pid) },
+    dormir: temps.dormir, horloge: () => temps.ms + lenteur,
+  })
+  assert.equal(vu.etat, 'refus')
+  assert.deepEqual(annonces, [1234, 1234, 1234])
+  assert.deepEqual(temps.sommeils, [10_000, 10_000, 10_000])
+  assert.match(vu.message, /commande : node marker-lot\.mjs \(lue sur le PID\)/)
+  assert.match(vu.message, /arbre : \/arbres\/\.wt-5362 \(lu sur le PID\)/)
+  assert.deepEqual(lus, [1234])
 })

@@ -35,7 +35,7 @@ export const ATTENTE_DE_L_ETAT = Object.freeze({ echeanceMs: 10_000, pasMs: 20 }
 /** L'attente d'un arbre libre de toute opération git avant une passe. Valeur maison. */
 export const ATTENTE_DE_L_ARBRE = Object.freeze({ echeanceMs: 30 * 60 * 1000, pasMs: 2_000 })
 
-/** L'attente du verrou de reconstruction de l'arbre : celle des gestes lourds, par tenant. */
+/** L'attente du verrou de reconstruction de l'arbre : celle des gestes lourds, en file, au pas de 500 ms. */
 export const ATTENTE_DU_TENANT = Object.freeze({ ...ATTENTE_GESTES_LOURDS, pasMs: 500 })
 
 /** Les passes rejouées d'une même demande dont la passe rend `CODE_SOURCE_MODIFIEE`. Valeur maison. */
@@ -166,7 +166,7 @@ export function passeDesDerives({
 }
 
 /**
- * Le DÉTACHÉ : sous le verrou de reconstruction de l'arbre `racine` (attente par tenant, identité mesurée),
+ * Le DÉTACHÉ : sous le verrou de reconstruction de l'arbre `racine` (attente en file, identité mesurée),
  * sert les demandes tant que `soldees < demandes`. Une opération git en cours (`operationEnCours`) s'attend
  * verrou de l'arbre RENDU, le détaché restant inscrit à `lances` ; à sa fin ou à l'échéance, il reprend le verrou
  * par la même prise et relit sa cible sous le verrou d'état ; une opération encore en cours à l'échéance solde la
@@ -178,7 +178,7 @@ export function passeDesDerives({
  * sortie se décident sous le verrou d'état, où le détaché se retire de `lances`. REND le nombre de passes jouées.
  * @param {{ racine: string, passe?: typeof passeDesDerives, horloge?: () => number, dormir?: (ms: number) => void,
  *   estVivant?: (pid: number) => boolean, identite?: typeof IDENTITE_MESUREE, attenteArbre?: { echeanceMs: number, pasMs: number },
- *   attenteTenant?: { echeanceMs: number, pasMs: number, parTenant?: boolean }, operation?: (gitDir: string) => string | null }} p
+ *   attenteTenant?: { echeanceMs: number, pasMs: number }, operation?: (gitDir: string) => string | null }} p
  */
 export function servirLesDemandes({
   racine,
