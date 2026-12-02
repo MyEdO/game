@@ -13,8 +13,10 @@ import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { brancherLeCatalogue } from '../../engine/policy';
 import type { Combatant } from '../../engine/types';
+import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import type { PlanDeCarriere } from '../../data/index';
+import { careersForSpecies, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
+import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 /** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
@@ -140,4 +142,37 @@ describe('suivreLePlan', () => {
     expect(membre.careerLevel).toBe(1);
     expect(membre.xp).toBe(5000 - r.cout);
   });
+});
+
+describe('plans de carrière livrés', () => {
+  /** Un héros de niveau 1 de la carrière que `plan` vise, d'une espèce qui y accède, créé selon `procedure`. */
+  const recrue = (plan: PlanDeCarriere, procedure: CleDeProgression): Combatant => {
+    const espece = species.find((s) => careersForSpecies(s).some((k) => k.id === plan.carriere.id));
+    if (!espece) throw new Error(`${plan.id} : aucune espèce n'accède à la carrière ${plan.carriere.id}`);
+    return buildHero(
+      fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure }, espece.id), plan.carriere.id), 'presentation'),
+      fabriqueLocale('n1'),
+    );
+  };
+  const possede = (c: Combatant, ref: { id: string; spec?: string }) => c.talents.some((t) => refCouvre(ref, { id: t.talentId, spec: t.spec }));
+
+  it.each(plansDeCarriere.flatMap((plan) => (['4e', '5e'] as const).map((procedure) => [plan.id, procedure, plan] as const)))(
+    '%s en %s : le Talent que le plan nomme au niveau n est pris par le plan du niveau et possédé au niveau suivant',
+    (_id, procedure, plan) => {
+      let h = recrue(plan, procedure);
+      expect(planDe(h)?.id).toBe(plan.id);
+      const ecarts: string[] = [];
+      for (let n = 1; n <= 4; n++) {
+        const pris = planDuNiveau(h).flatMap((e) => (e.genre === 'talent' ? [e.ref] : []));
+        const apres = n < 4 ? porterAuNiveau(h, n + 1) : porterParLeBudget(h, 20000);
+        for (const vise of plan.talents[String(n) as keyof PlanDeCarriere['talents']] ?? []) {
+          const nom = `niveau ${n}, ${refKey(vise.id, vise.spec)}`;
+          if (!possede(h, vise) && !pris.some((r) => refCouvre(vise, r))) ecarts.push(`${nom} absent du plan du niveau`);
+          if (!possede(apres, vise)) ecarts.push(`${nom} non possédé au niveau suivant`);
+        }
+        h = apres;
+      }
+      expect(ecarts).toEqual([]);
+    },
+  );
 });
