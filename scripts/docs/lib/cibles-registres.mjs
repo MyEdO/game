@@ -73,6 +73,16 @@ export const REGISTRIES = [
     idUnion: { typeName: 'IdDeCoucheGenere', field: 'id', out: 'src/data/schemas/paysages.generated.ts' },
   },
   {
+    // Motifs de carte (symboles semés ou posés, en variantes figées que l'hôte trace aux teintes du thème) : 1 famille = 1 fichier defs/.
+    dir: 'src/data/schemas/motifs/defs',
+    out: 'src/data/schemas/motifs/_registry.generated.ts',
+    exportName: 'motifs',
+    arrayName: 'FAMILLES_DE_MOTIFS',
+    type: 'FamilleDeMotifs',
+    typeFrom: './types',
+    idUnion: { typeName: 'IdDeMotifGenere', field: 'id', out: 'src/data/schemas/motifs.generated.ts' },
+  },
+  {
     // Sons (assets CC0) : 1 son (avec variantes) = 1 fichier defs/ ; vocabulaire `sons`, que désigne un effet.
     dir: 'src/data/schemas/sons/defs',
     out: 'src/data/schemas/sons/_registry.generated.ts',

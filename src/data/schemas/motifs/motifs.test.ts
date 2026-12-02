@@ -1,0 +1,45 @@
+/**
+ * Le registre des motifs de carte (`src/data/schemas/motifs/defs`, #5627) : des symboles en variantes figées que l'hôte
+ * trace aux teintes du thème, les jetons `--carte-*` de `hotes/kit/kit.css` (#5626).
+ */
+import { describe, expect, it, vi } from 'vitest';
+import { DESSINS_DES_MOTIFS } from '.';
+import { FAMILLES_DE_MOTIFS } from './_registry.generated';
+
+describe('le registre des motifs de carte', () => {
+  const dessins = Object.entries(DESSINS_DES_MOTIFS);
+  const motifs = FAMILLES_DE_MOTIFS.flat();
+
+  it('aucun dessin ne porte de couleur en dur : `fill`, `stroke` et `stop-color` nomment un jeton `var(--carte-…)` ou un dégradé', () => {
+    expect(dessins.length).toBeGreaterThan(0);
+    for (const [cle, svg] of dessins) {
+      for (const m of svg.matchAll(/(?:fill|stroke|stop-color)="([^"]+)"/g)) expect(m[1], `${cle} : ${m[0]}`).toMatch(/^(none|var\(--carte-[a-z0-9-]+\)|url\(#[a-z0-9-]+\))$/);
+    }
+  });
+
+  it('l’id d’un dégradé commence par la clé de sa variante (`/` en `-`), qui seule le nomme : les motifs se sèment sans se croiser', () => {
+    for (const [cle, svg] of dessins) {
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]);
+      for (const id of ids) expect(id.startsWith(cle.replace(/\//g, '-')), `${cle} : ${id}`).toBe(true);
+      expect([...svg.matchAll(/url\(#([^)]+)\)/g)].map((m) => m[1]).filter((id) => !ids.includes(id)), `${cle} : un dégradé nommé sans être défini`).toEqual([]);
+    }
+  });
+
+  it('chaque groupe ouvert se ferme', () => {
+    for (const [cle, svg] of dessins) expect(svg.match(/<g[\s>]/g)?.length ?? 0, cle).toBe(svg.match(/<\/g>/g)?.length ?? 0);
+  });
+
+  it('un id `famille/nom` en kebab-case, unique, et au moins une variante par motif', () => {
+    for (const m of motifs) {
+      expect(m.id, m.id).toMatch(/^[a-z]+\/[a-z0-9]+(?:-[a-z0-9]+)*$/);
+      expect(m.variantes.length, m.id).toBeGreaterThan(0);
+    }
+    expect(new Set(motifs.map((m) => m.id)).size).toBe(motifs.length);
+  });
+
+  it('les variantes sont figées : un second chargement du registre les redonne à l’identique', async () => {
+    vi.resetModules();
+    const { DESSINS_DES_MOTIFS: relus } = await import('.');
+    expect(relus).toEqual(DESSINS_DES_MOTIFS);
+  });
+});
