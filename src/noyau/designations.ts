@@ -14,7 +14,6 @@ import { portesDuMobile } from './marcheDuGroupe';
 import { echoppesDuLieu, entreesDuLieu, hebergementsDuLieu } from './lieuFlow';
 import { couchagesDeLaNuit } from './restFlow';
 import { libelleDuLitteral } from './libelles';
-import { scenesDuRegistre } from './monde/registreDesScenes';
 import { itemLabel } from '../engine/items';
 import { profilsStandardDe } from '../data/schemas/catalogue/porteurs';
 import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -64,8 +63,6 @@ export type IdDeMembre = string;
 export type IdDeHerosPlace = string;
 /** Une compagnie de la partie (`EtatDeJeu.compagnies`). MyEdO/game#5251 */
 export type IdDeCompagnie = string;
-/** Une scène du registre (`scenesDuRegistre`), le lieu où s'installe un membre de la réserve. MyEdO/game#5302 */
-export type IdDeScene = string;
 /** Un porteur d'objets : un membre de la compagnie du groupe ou une possession (`resolveCarrier`, `monde/carrier.ts`). */
 export type IdDePorteur = string;
 /** Une possession du groupe, par son `uid`. */
@@ -280,6 +277,8 @@ const lesObjets = (s: Jeu) => [
 const lesPostes = (s: Jeu) => lesCombattants(s).flatMap((c) => c.postes ?? []);
 const lesPanoplies = (s: Jeu) => lesPorteurs(s).flatMap((c) => c.loadouts ?? []);
 const lesEntites = (s: Jeu) => s.scene?.entities ?? [];
+/** Les établissements des lieux de la carte de l'état (`MapPlace.services`). MyEdO/game#5474 */
+const lesEtablissements = (s: Jeu) => (s.worldMap?.places ?? []).flatMap((p) => p.services ?? []);
 const lesActionsDEntite = (s: Jeu) => (s.scene ? lesEntites(s).flatMap((e) => actionsDe(s.scene!, e, s)) : []);
 const lesModesDeVoyage = () => Object.entries(travelModeLabels()).map(([id, label]) => ({ id, label }));
 const lesEntrainements = (s: Jeu) => s.party.flatMap(entrainementOptions);
@@ -312,7 +311,8 @@ export const DESIGNATIONS = {
   IdDeMembre: { mot: 'id de membre', lire: (s) => ids(membresDeLaCompagnieDuGroupe(s)), nom: (s) => parLabel(membresDeLaCompagnieDuGroupe(s)) },
   IdDeHerosPlace: { mot: 'id de héros placé', lire: (s) => ids(herosPlaces(s)), nom: (s) => parLabel(herosPlaces(s)) },
   IdDeCompagnie: { mot: 'id de compagnie', lire: (s) => ids(s.compagnies), nom: (s) => parLabel(s.compagnies) },
-  IdDeScene: { mot: 'id de scène', lire: () => ids(scenesDuRegistre()), nom: () => parLabel(scenesDuRegistre()) },
+  IdDeLieu: { mot: 'id de lieu', lire: (s) => ids(s.worldMap?.places ?? []), nom: (s) => parLabel(s.worldMap?.places ?? []) },
+  IdDEtablissement: { mot: 'id d’établissement', lire: (s) => sansDoublon(ids(lesEtablissements(s))), nom: (s) => parLabel(lesEtablissements(s)) },
   IdDePorteur: {
     mot: 'id de porteur',
     lire: (s) => [...ids(herosHorsScene(s)), ...s.possessions.map((p) => p.uid)],

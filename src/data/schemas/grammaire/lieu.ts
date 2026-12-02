@@ -23,6 +23,9 @@ export const idDEtablissementSchema = z.string() as z.ZodType<string, string> as
 /** Ce qui désigne un lieu de la carte, ou l'un de ses établissements. */
 export type RefDeLieu = { lieu: IdDeLieu; etablissement?: IdDEtablissement };
 
+/** Une `RefDeLieu` sous sa forme d'état, à la frontière de la save. */
+export const refDeLieuEtatSchema: z.ZodType<RefDeLieu> = z.strictObject({ lieu: idDeLieuSchema, etablissement: idDEtablissementSchema.optional() });
+
 /** Le lieu vide d'une référence neuve, que refuse la portée qui la juge : l'auteur y désigne un lieu de la carte. */
 export const LIEU_NEUF = idDeLieuSchema.parse('');
 

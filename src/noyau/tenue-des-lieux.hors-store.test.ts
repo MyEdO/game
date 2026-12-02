@@ -90,7 +90,7 @@ describe('#5473 — `changerDeTenant`', () => {
   });
 
   it('refuse un lieu absent de la carte, une faction inconnue du catalogue, un tenant que l’état ne désigne pas', () => {
-    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: lieuDeTest('ailleurs') } }, tenant: null })).toBe(t('op.tenue.lieuInconnu', { lieu: 'ailleurs' }));
+    expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: lieuDeTest('ailleurs') } }, tenant: null })).toBe(t('carte.refus.lieuInconnu', { lieu: 'ailleurs' }));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: CONFRERIE } } })).toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { heros: { etat: 'absent' } } })).toBe(t('op.tenue.tenantIndesigne'));
     expect(refusDe({ op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: { faction: { id: LIGUE } } })).toBeNull();
@@ -115,7 +115,7 @@ describe('#5473 — `presenceDeFaction`', () => {
 
   it('refuse un établissement absent du lieu et une faction inconnue', () => {
     expect(refusDe({ op: 'presenceDeFaction', lieu: { lieu: { id: BOURG }, etablissement: { id: etablissementDeTest('forge') } }, faction: { id: LIGUE }, presente: true }))
-      .toBe(t('op.tenue.lieuInconnu', { lieu: 'forge' }));
+      .toBe(t('carte.refus.lieuInconnu', { lieu: 'forge' }));
     expect(refusDe({ op: 'presenceDeFaction', lieu: { lieu: { id: BOURG } }, faction: { id: CONFRERIE }, presente: true }))
       .toBe(t('op.tenue.factionInconnue', { faction: 'confrerie' }));
   });

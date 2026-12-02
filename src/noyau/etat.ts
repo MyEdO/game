@@ -485,27 +485,21 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
- *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
-export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
-
-/** Le lieu où se tient un membre de la réserve, et la minute de jeu depuis laquelle il s'y tient. LDB 09 l.265 ;
- *  MyEdO/game#5302 */
-export interface LieuDuMembre {
-  scene: SceneDuLieu;
+/** Le logement d'un membre de la réserve : le nœud de la carte de l'état où il se tient (`noeud`), et la minute de jeu
+ *  depuis laquelle il s'y tient. LDB 09 l.265 ; MyEdO/game#5474 */
+export interface Logement {
+  noeud: RefDeLieu;
   depuis: number;
 }
 
-/** Le lieu quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
-export interface SejourDeLaReserve extends LieuDuMembre {
-  jusqua: number;
-}
+/** Le logement quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
+export type SejourDeLaReserve = Logement & { jusqua: number };
 
-/** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
- *  l'entretien de son sac). MyEdO/game#5302 */
+/** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
+ *  le temps ne lui joue que l'entretien de son sac). MyEdO/game#5302 ; MyEdO/game#5474 */
 export interface MembreDeLaReserve {
   heros: Combatant;
-  lieu: LieuDuMembre | null;
+  lieu: Logement | null;
   sejoursPasses?: SejourDeLaReserve[];
 }
 

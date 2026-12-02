@@ -1280,7 +1280,7 @@ export function refusDeChangerDeCompagnie(
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
- *  porte, à aucun lieu (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
+ *  porte, sans logement (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
   const refus = transfererLeReserviste(get(), set, heroId, compagnie, false);
   if (refus) compositionRefusee(get, set, refus);
@@ -1420,7 +1420,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
-    installerLeMembre: (membreId, sceneId) => installerLeMembre(get, set, membreId, sceneId),
+    installerLeMembre: (membreId, logement) => installerLeMembre(get, set, membreId, logement),
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),
