@@ -68,6 +68,6 @@ export function ouvrirLeBancDesRegles(): PartieOuverte {
 
 export function ouvrirLeBancDesAchats(c: Combatant) {
   return creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, catalogue: composerLeJeu(REGLES_DU_ROGUELITE), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+    graine: 7, catalogue: composerLeJeu({ regles: REGLES_DU_ROGUELITE }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   });
 }

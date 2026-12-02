@@ -83,7 +83,7 @@ Vos coups se succèdent rapidement et pleuvent sur vos adversaires avec la fureu
 
 **Tests :** Test de Charme pour influencer ceux qui vous trouvent attirant.
 
-Que ce soit votre regard perçant, votre corps musclé, ou peutêtre l'éclat de vos dents parfaites, vous savez comment utiliser au mieux ce que les dieux vous ont offert. Quand vous réussissez à utiliser Charme pour influencer ceux qui vous trouvent Attirant, 
+Que ce soit votre regard perçant, votre corps musclé, ou peut-être l'éclat de vos dents parfaites, vous savez comment utiliser au mieux ce que les dieux vous ont offert. Quand vous réussissez à utiliser Charme pour influencer ceux qui vous trouvent Attirant, 
 
 
 <span id="page-134-0" data-folio="133"></span>vous pouvez choisir d'utiliser soit le DR de votre lancer, soit le nombre des unités obtenu sur votre dé. Donc, une réussite de 63 peut être utilisée comme un DR de +3.
@@ -276,7 +276,7 @@ Vous êtes musclé et habitué à porter des charges lourdes. Augmentez les Poin
 
 **Tests :** Corps à corps quand vous vous trouvez à côté d'un allié avec Coude-à-coude
 
-Vous avez été formé à combattre côte à côte avec d'autres soldats. Si un ennemi vous fait perdre des Avantages alors qu'il se tient à côté d'un allié actif possédant le Talent Coude-àcoude, vous pouvez conserver 1 Avantage perdu pour chaque fois que vous avez pris le Talent Coude-à-coude.
+Vous avez été formé à combattre côte à côte avec d'autres soldats. Si un ennemi vous fait perdre des Avantages alors qu'il se tient à côté d'un allié actif possédant le Talent Coude-à-coude, vous pouvez conserver 1 Avantage perdu pour chaque fois que vous avez pris le Talent Coude-à-coude.
 
 ### **Coup puissant**
 

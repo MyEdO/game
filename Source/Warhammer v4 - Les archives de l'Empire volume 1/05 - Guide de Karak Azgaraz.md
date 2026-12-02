@@ -2,7 +2,7 @@
 
 ## <span id="page-58-0" data-folio="58"></span>GUIDE DE • KARAK AZGARAZ •
 
-*« Karak Azgaraz ? La vieille forteresse naine ? Mais qu'estce que vous voulez y faire ? Il est presque impossible d'aller audelà du comptoir commercial, sauf si vous possédez quelque chose qui intéresse vraiment les nains. En plus, la région est infestée de peaux-vertes. On dit que les nains les ont repoussés, mais ça ne va certainement pas durer. »*
+*« Karak Azgaraz ? La vieille forteresse naine ? Mais qu'est-ce que vous voulez y faire ? Il est presque impossible d'aller au-delà du comptoir commercial, sauf si vous possédez quelque chose qui intéresse vraiment les nains. En plus, la région est infestée de peaux-vertes. On dit que les nains les ont repoussés, mais ça ne va certainement pas durer. »*
 
 > – Mortiz « Moe » Schnabel, tenancier de bar et « expert en nains » local, Tallerhoff
 
@@ -47,7 +47,7 @@ Quand les forteresses naines de Karaz Ankor tombèrent face aux peaux-vertes, de
 
 Des clans d'exilés arrivèrent dans les ruines de Kazad Azgaraz, qui devint un véritable karak en l'espace de trois siècles. Karak Azgaraz connut une période de prospérité et de croissance grâce à la découverte de filons d'or et d'argent. Les relations avec Karaz Ankor étaient cependant extrêmement tendues, car le haut roi de Karaz-a-Karak avait qualifié les clans exilés de traîtres.
 
-Presque un siècle plus tard, sous le règne du roi Mordek Fortehache, le territoire de Karak Azgaraz atteignit son apogée. Le royaume s'étendait dans les plaines, jusqu'à la crête et aux collines de Blitzfelsen à l'est et jusqu'à Tahmetal au nord. Les tribus Belthani locales se soumirent à l'autorité de Mordek et des avant-postes fortifiés furent bâtis sur ces nouvelles frontières. Cette expansion ne se fit pas par la conquête : les nains revendiquèrent simplement la domination bienveillante des humains désorganisés qui vivaient là.
+Presque un siècle plus tard, sous le règne du roi Mordek Forte-hache, le territoire de Karak Azgaraz atteignit son apogée. Le royaume s'étendait dans les plaines, jusqu'à la crête et aux collines de Blitzfelsen à l'est et jusqu'à Tahmetal au nord. Les tribus Belthani locales se soumirent à l'autorité de Mordek et des avant-postes fortifiés furent bâtis sur ces nouvelles frontières. Cette expansion ne se fit pas par la conquête : les nains revendiquèrent simplement la domination bienveillante des humains désorganisés qui vivaient là.
 
 ## **Retraite et stabilisation des frontières**
 
@@ -163,7 +163,7 @@ Le roi Zaladrin convient avec l'empereur Magnus de rebâtir Ubersreik et d'érig
 
 #### 2318
 
-Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des mortsvivants.
+Le roi Zaladrin assiège le Fort du Sang et tue le Chevalier de Sang à la tête des morts-vivants.
 
 #### 2452
 
@@ -215,7 +215,7 @@ Volund Balafre-d'argent ressemble au parfait cliché de l'ingénieur à moitié 
 
 ## <span id="page-63-0" data-folio="63"></span>**Gurniksson Percuteur**
 
-Gurniksson Percuteur sait bien que les mines sous le Pic du Nid d'aigle sont presque épuisées. Des études ont révélé que de nouveaux filons se trouvaient sûrement dans les zones contrôlées par les tribus peaux-vertes. C'est pourquoi Gurniksson soutient vivement la stratégie agressive du roi Thuringar. Il s'attendait à ce que le maître ingénieur soit aussi d'avis d'éradiquer les peauxvertes, mais cet imbécile ne cesse de radoter sur une quelconque insulte dont Gurniksson n'a aucun souvenir.
+Gurniksson Percuteur sait bien que les mines sous le Pic du Nid d'aigle sont presque épuisées. Des études ont révélé que de nouveaux filons se trouvaient sûrement dans les zones contrôlées par les tribus peaux-vertes. C'est pourquoi Gurniksson soutient vivement la stratégie agressive du roi Thuringar. Il s'attendait à ce que le maître ingénieur soit aussi d'avis d'éradiquer les peaux-vertes, mais cet imbécile ne cesse de radoter sur une quelconque insulte dont Gurniksson n'a aucun souvenir.
 
 #### GURNIKSSON PERCUTEUR – CONTREMAÎTRE DE LA MINE (ARGENT 4)
 
@@ -328,7 +328,7 @@ Détenue et exploitée par le clan de brasseurs Gertunmalz, l'auberge des Six pi
 
 Les ponts du ciel bâtis pendant l'Âge d'or sont des merveilles de l'ingénierie naine. Ils s'étendent loin dans les sommets et franchissent des milles de vallée en contrebas. Certains sont juste assez larges pour que des voyageurs puissent traverser les uns derrière les autres, sans parapet pour empêcher un accident mortel. D'autres sont suffisamment vastes pour que trois charrettes puissent circuler côte à côte, avec de hauts murs et de grandes tours sur toute la longueur.
 
-Les personnes assez courageuses pour se rendre à Karak Azgaraz par le sud doivent parcourir une route haut dans les Montagnes Grises, puis franchir un des deux ponts du ciel qui s'y trouvent (*Barakdokerinnalad*, ou « Porte de l'aigle vigilant », et *Dalgrongi*, ou « Vieilles enclumes »), avant de redescendre jusqu'à celui d'*Unzaled* (« Gouffre profond »). Le pont du ciel *Unzaled* fait 2,5 mètres de large, soit assez pour qu'une charrette puisse traverser en toute sécurité la portée de 1100 mètres audessus d'une gorge de 420 mètres de profondeur. Des murets de 1,2 mètre de haut de chaque côté offrent une protection modeste contre les violentes rafales de vent.
+Les personnes assez courageuses pour se rendre à Karak Azgaraz par le sud doivent parcourir une route haut dans les Montagnes Grises, puis franchir un des deux ponts du ciel qui s'y trouvent (*Barakdokerinnalad*, ou « Porte de l'aigle vigilant », et *Dalgrongi*, ou « Vieilles enclumes »), avant de redescendre jusqu'à celui d'*Unzaled* (« Gouffre profond »). Le pont du ciel *Unzaled* fait 2,5 mètres de large, soit assez pour qu'une charrette puisse traverser en toute sécurité la portée de 1100 mètres au-dessus d'une gorge de 420 mètres de profondeur. Des murets de 1,2 mètre de haut de chaque côté offrent une protection modeste contre les violentes rafales de vent.
 
 L'échauguette de Migdhal Skarrenruf se dresse à l'extrémité nord du pont du ciel. Avec une porte robuste, plusieurs herses, des meurtrières et des mâchicoulis, la garnison de huit nains qui s'y trouve peut protéger facilement l'accès au royaume. Les voyageurs doivent fournir les informations requises (voir plus haut) au scribe de runes à demeure pour obtenir un droit de passage et enfin poursuivre leur route.
 
@@ -338,7 +338,7 @@ L'échauguette de Migdhal Skarrenruf se dresse à l'extrémité nord du pont du 
 
 #### **Auberge de la Croix d'argent**
 
-L'auberge fortifiée de la Croix d'argent se trouve à environ une journée du comptoir commercial, au croisement de la Grandroute du roi et de deux autres voies naines qui partent en direction du nord et de l'ouest. Les possibilités d'hébergement sont similaires à celles de l'auberge des Six pintes. La clientèle se compose essentiellement de fermiers nains qui cultivent du houblon et du malt des montagnes pour la bière et du blé pour le pain sur les rives septentrionales du Lac de Cuivre. D'autres nains, des patrouilleurs et des éleveurs de bétail à longs poils, passent aussi par l'auberge.
+L'auberge fortifiée de la Croix d'argent se trouve à environ une journée du comptoir commercial, au croisement de la Grand-route du roi et de deux autres voies naines qui partent en direction du nord et de l'ouest. Les possibilités d'hébergement sont similaires à celles de l'auberge des Six pintes. La clientèle se compose essentiellement de fermiers nains qui cultivent du houblon et du malt des montagnes pour la bière et du blé pour le pain sur les rives septentrionales du Lac de Cuivre. D'autres nains, des patrouilleurs et des éleveurs de bétail à longs poils, passent aussi par l'auberge.
 
 La salle commune est tenue par Vikram et Karga Svensson, du clan de brasseurs Gertunmalz. Les Svensson brassent une bière sombre et nourrissante (le « Remède de Valaya ») et une bière de blé ambrée (baptisée « Larmes d'or »). L'auberge sert généralement de la viande de bœuf, accompagnée d'un fromage à pâte dure blanc et odorant et de pain beurré. Le blé provient d'un moulin à proximité, sur la rivière Turquoise (*Ruvalk Teikal*).
 

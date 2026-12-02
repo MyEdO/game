@@ -12,7 +12,8 @@ extends SceneTree
 ## l'arbre au lecteur du corps sans alias périmé ; le studio des portraits photographie un corps fini
 ## (`Combattant.est_vetu`), son gabarit mesuré, sur la première image de son clip de repos posée sur le repos du
 ## squelette, quelle que soit la pose d'avant, et la pose figée (`Combattant.figer`) ne repart pas ; un combattant sans
-## corps garde son arbre inactif.
+## corps garde son arbre inactif ; hors de combat, un tombé joue la mort, un sorti de la rencontre (`sorti`, #5556) reste
+## au repos, sa sélection masquée.
 
 const RECETTE_AUTONOME := true
 const FIGE := "res://recettes/vues/repos.json"
@@ -48,6 +49,7 @@ func _recetter() -> void:
 	MontageDeComposition.retenir_les_modeles(lu.modeles, lu.listage)
 	var base: Dictionary = lu.modeles.bases.filter(func(b: Dictionary) -> bool: return b.id == BASE)[0]
 	await _sans_corps()
+	await _sorti_ou_tombe()
 	var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
 	root.add_child(combattant)
 	var montage: MontageDeComposition = combattant.get_node("Modele")
@@ -292,13 +294,34 @@ func _studio() -> void:
 func _sans_corps() -> void:
 	var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
 	root.add_child(combattant)
-	combattant.montrer({id = "seul", nom = "Seul", pb = [0, 5], horsCombat = true}, Vector3.ZERO, true, null, null, 2.0)
+	combattant.montrer({id = "seul", nom = "Seul", pb = [0, 5], horsCombat = true, sorti = false}, Vector3.ZERO, true, null, null, 2.0)
 	for i in 5:
 		await process_frame
 	var arbre: EtatsDuCorps = combattant.get_node("Etats")
 	_verifier(not arbre.active and arbre.anim_player.is_empty(), "sans corps : l'arbre est actif ou branché")
 	combattant.queue_free()
 	await process_frame
+
+
+## Un combattant vêtu de la base, montré hors de combat et actif : tombé, son arbre joue la mort ; sorti de la rencontre
+## (`sorti`), le repos. Sa sélection est masquée dans les deux cas.
+func _sorti_ou_tombe() -> void:
+	for sorti: bool in [false, true]:
+		var combattant: Combattant = (load("res://scenes/Combattant.tscn") as PackedScene).instantiate()
+		root.add_child(combattant)
+		var montage: MontageDeComposition = combattant.get_node("Modele")
+		combattant.montrer({id = "hors", nom = "Hors", pb = [0, 5], horsCombat = true, sorti = sorti}, Vector3.ZERO, true, {base = BASE}, null, 2.0)
+		await _attendre(func() -> bool: return montage.lecteur != null)
+		for i in 10:
+			await process_frame
+		var etat: String = (combattant.get_node("Etats") as EtatsDuCorps).lecture().get_current_node()
+		var attendu: String = Noyau.Role.REPOS if sorti else Noyau.Role.MORT
+		var cas := "sorti" if sorti else "tombé"
+		_verifier(etat == attendu, "%s : état %s, attendu %s" % [cas, etat, attendu])
+		_verifier(not (combattant.get_node("Selection") as MeshInstance3D).visible, "%s : sélection visible" % cas)
+		print("[arbre-d-etats] %s : état %s" % [cas, etat])
+		combattant.queue_free()
+		await process_frame
 
 
 ## L'alias `role/<role>` du lecteur joue-t-il le clip `clip` : la même ressource, ou sa copie à la boucle de son rôle

@@ -10,7 +10,8 @@
 //  — F, M : `titreMd` RETIRÉ de la tête de la ligne étrangère (vide, elle part avec les blancs), posé
 //    devant `cible` ;
 //  — B : le gras seul devient la ligne de titre ;
-//  — glyphe-fuite : la ligne `<glyphe> **X**` (`ligneMd`) devient la ligne de titre, le glyphe ôté ;
+//  — glyphe-fuite : la ligne `<glyphe> **X**` (`ligneMd`) devient la ligne de titre, le glyphe ôté —
+//    gardé devant un titre de niveau de carrière, dont il est l'icône (`lib/titres-de-niveau.mjs`) ;
 //  — S′ : la ligne de titre restaurée posée devant `cible` ;
 //  — O : l'entrée entière (sa ligne de titre jusqu'au titre suivant) posée devant `devant` ;
 //  — doublon : le débris `texteMd` retiré de la tête de sa ligne ;
@@ -44,11 +45,18 @@ import { decoupeDe, livreExtraitDe, nomsDeLaListe, readText } from './_lib.mjs'
 import { grasOuvert, recoller } from './lib/titres-soudes.mjs'
 import { motsDe, ecartDeMots } from './reparer-mobilier.mjs'
 import { cle, enTete, sondeDuLivre } from './sonde-titres.mjs'
-import { cellulesDe, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { formeCanonique, lireTitreDeNiveau } from './lib/titres-de-niveau.mjs'
+
+/** La ligne de titre d'un glyphe fuité devant un TITRE DE NIVEAU DE CARRIÈRE : sa forme canonique, le
+ *  glyphe gardé, car il est l'icône de niveau qu'il imprime (#5362) — `null` pour tout autre titre. PURE. */
+const titreDeNiveauDuGlyphe = (site) => {
+  const lu = lireTitreDeNiveau(site.ligneTitre)
+  return lu ? formeCanonique({ ...lu, glyphe: site.glyphe })[0] : null
+}
 
 const FORMES = new Set(['S', 'F', 'M', 'B', 'glyphe-fuite', "S'", 'O', 'doublon', 'L', 'legende-absente'])
-const LIGNE_DE_TABLE = /^\s*\|/
 
 /** L'en-tête d'une table rendu à `largeur` colonnes (`''` : en-tête VIDE), complété de cellules vides,
  *  et son séparateur recalé sur ses cellules. PURE. */
@@ -113,7 +121,7 @@ export function reparerLivre(textes, sites) {
       else retoucher(site.site, site.ligneTitre)
     } else if (site.forme === 'glyphe-fuite') {
       if (slot(site.site)?.texte !== site.ligneMd) refus.push(`${site.site} glyphe-fuite « ${site.titre} » : la ligne n'est plus « ${site.ligneMd} »`)
-      else retoucher(site.site, site.ligneTitre)
+      else retoucher(site.site, titreDeNiveauDuGlyphe(site) ?? site.ligneTitre)
     } else if (site.forme === "S'") {
       const deja = lignes.get(lieu(site.cible).nnn).filter((l) => cle(l) === cle(site.ligneTitre))
       if (deja.length >= (site.comptage?.auPdf ?? 1)) refus.push(`${site.cible} S′ « ${site.titre} » : « ${site.ligneTitre} » déjà dans le fichier (« ${deja.join(' », « ')} »)`)
@@ -136,7 +144,7 @@ export function reparerLivre(textes, sites) {
       const ls = lignes.get(nnn)
       if (ls?.[i] !== site.titreMd) { refus.push(`${site.site} L « ${site.titre} » : la ligne n'est plus « ${site.titreMd} »`); continue }
       let fin = i
-      while (fin + 1 < ls.length && LIGNE_DE_TABLE.test(stripSpans(ls[fin + 1]))) fin += 1
+      while (fin + 1 < ls.length && estLigneDeTable(ls[fin + 1])) fin += 1
       const largeur = Math.max(...ls.slice(i, fin + 1).map((l) => cellulesDe(stripSpans(l)).length))
       let r = i + 1
       while (r <= fin && estSeparateur(stripSpans(ls[r]))) r += 1
@@ -153,7 +161,7 @@ export function reparerLivre(textes, sites) {
       const reste = detacher(site, site.texteMd)
       if (typeof reste === 'string') retoucher(site.site, reste)
     }
-    if (refus.length === avant) appliques.push(`${site.forme} ${site.site ?? '---'}${site.cible ? ` → ${site.cible}` : site.devant ? ` → ${site.devant}` : ''} « ${site.titre} »${site.ligneTitre ? ` = « ${site.ligneTitre} »` : ''}`)
+    if (refus.length === avant) appliques.push(`${site.forme} ${site.site ?? '---'}${site.cible ? ` → ${site.cible}` : site.devant ? ` → ${site.devant}` : ''} « ${site.titre} »${site.ligneTitre ? ` = « ${(site.forme === 'glyphe-fuite' && titreDeNiveauDuGlyphe(site)) || site.ligneTitre} »` : ''}`)
   }
   const enPlace = (site, faire) => {
     const { nnn, i } = lieu(site.site)
@@ -254,7 +262,7 @@ export function infidelite(avant, apres, sites) {
   const dit = (m) => [...m].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, n]) => `${k}×${n}`).join(' ') || '∅'
   const poses = motsDe(sites.flatMap((s) => (s.forme === "S'" ? [s.ligneTitre] : s.forme === 'legende-absente' ? [s.ligneLegende] : [])).join('\n'))
   if (dit(ajoutes) !== dit(poses)) return `mots ajoutés ${dit(ajoutes)} ≠ mots des S′ et des légendes absentes ${dit(poses)}`
-  const retirables = motsDe(sites.flatMap((s) => (s.forme === 'doublon' ? [s.texteMd] : s.forme === 'A' ? [s.jeton] : s.forme === 'glyphe-fuite' ? [s.glyphe] : [])).join('\n'))
+  const retirables = motsDe(sites.flatMap((s) => (s.forme === 'doublon' ? [s.texteMd] : s.forme === 'A' ? [s.jeton] : s.forme === 'glyphe-fuite' && !titreDeNiveauDuGlyphe(s) ? [s.glyphe] : [])).join('\n'))
   if (dit(retires) !== dit(retirables)) return `mots retirés ${dit(retires)} ≠ mots des débris, des appels et des glyphes fuités ${dit(retirables)}`
   return null
 }

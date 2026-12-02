@@ -15,7 +15,7 @@ import { ecrireLeRoster, type Combatant, type HerosDuRoster, type RosterEntry } 
 import { rosterExport, rosterImport } from '../noyau/persistance/roster';
 import { stockageEnMemoire, stockageQuiLeve } from '../lib/stockage.testkit';
 import { brouillonComplet } from '../noyau/creation/engagement.testkit';
-import { idDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../noyau/creation/pretireDeTest.testkit';
 
 const CLE = 'wfrp4.roster';

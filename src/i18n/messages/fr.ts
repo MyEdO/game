@@ -337,6 +337,7 @@ export const fr = {
   'verbe.marcheDeTerre.vendre': 'Vendre',
   'verbe.marcheDeTerre.jeter': 'Brader',
   'verbe.ecranDuLieu.entrer': 'Entrer',
+  'verbe.ecranDuLieu.jouer': 'Jouer la compagnie',
   'verbe.debutDuRound.promouvoir': 'Agir en premier',
   'verbe.debutDuRound.viser': 'Préempter',
   'verbe.repos.couchage': 'Logement',
@@ -3117,6 +3118,7 @@ export const fr = {
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',
+  'eff.valeurLiee.de': '{label} — valeur tirée',
   'eff.titreDeDecouverte': 'Découverte',
   'eff.titreDEvenement': 'Événement',
   'eff.porteSecreteTest': 'Examiner les lieux',
@@ -4306,6 +4308,8 @@ export const fr = {
   'pf.compagnieInconnue': 'Cette compagnie n’existe pas.',
   'pf.horsDeLaReserve': 'Ce héros n’est pas dans la réserve de la compagnie du groupe.',
   'pf.sansReserve': 'Ce jeu ne tient pas de réserve.',
+  'pf.compagnieHorsDesLieux': 'La compagnie « {nom} » ne se tient à aucun lieu de la carte.',
+  'pf.autreLieu': 'La compagnie « {nom} » ne se tient pas au même lieu.',
   'compagnie.duGroupe': 'Le groupe',
   'reserve.lieuPayant': '{lieu} fait payer ce qu’il sert, et personne n’y règle la note d’un membre de la réserve.',
   'reserve.lieuACiel': '{lieu} n’offre que la belle étoile : un membre de la réserve ne s’y installe pas.',
@@ -5210,6 +5214,8 @@ export const fr = {
   'codex.op.presenceDeFaction': '{faction} s’installe à {lieu}',
   'codex.op.absenceDeFaction': '{faction} quitte {lieu}',
   'codex.op.poserAttitude': 'l’attitude de {faction} envers {envers} devient : {attitude}',
+  'codex.op.changerDeFaction': 'la compagnie du groupe rejoint {faction}',
+  'codex.op.changerDeFaction.sansFaction': 'la compagnie du groupe quitte sa faction',
   'codex.op.deplacerCompagnie': 'la compagnie du groupe se rend à {lieu}',
   'codex.op.deplacerCompagnie.horsDesLieux': 'la compagnie du groupe quitte son lieu',
   'codex.op.tirageDeDivinite': 'un dieu tiré parmi {dieux} ; ses dévots : {ops}',

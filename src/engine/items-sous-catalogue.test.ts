@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -29,6 +29,55 @@ it('sélectionne parmi les possessions du héros celle qui a un prix dans le cat
     expect(objetLePlusPrecieux(heros, cat)).toBe(objet);
     expect(objetAuHasard(heros, makeRNG(1), cat)).toBe(objet);
   }
+});
+
+describe('la valeur qui classe l’objet le plus précieux (LDB 22 l.107)', () => {
+  type Prix = { gold: number; silver: number; brass: number };
+  const fiche = (id: string, categorie: string, price: Prix | null, extra: Record<string, unknown> = {}) => ({
+    id, type: 'trappings', label: id, categorie, subType: null, availability: null, qualities: [], price, source: SOURCE, ...extra,
+  }) as NonNullable<LivreDeTest['trappings.json']>[number];
+  const QUALITE = { id: 'atout-d-objet-de-fixture', type: 'qualities', label: 'Atout d’objet de fixture', polarite: 'atout', subType: 'objet', desc: 'Qualité de fixture.', source: SOURCE } as NonNullable<LivreDeTest['qualities.json']>[number];
+  const cat = catalogueDeTest({
+    'trappings.json': [
+      fiche('possession-sans-prix-de-fixture', 'trapping', null),
+      fiche('possession-a-une-couronne', 'trapping', { gold: 1, silver: 0, brass: 0 }),
+      fiche('munition-par-douze-de-fixture', 'ammunition', { gold: 0, silver: 5, brass: 0 }, { packSize: 12 }),
+      fiche('lot-de-six-hors-munition', 'trapping', { gold: 0, silver: 10, brass: 0 }, { packSize: 6 }),
+      fiche('possession-a-huit-sous', 'trapping', { gold: 0, silver: 8, brass: 0 }),
+      fiche('possession-a-douze-sous', 'trapping', { gold: 0, silver: 1, brass: 0 }),
+      fiche('possession-a-vingt-cuivres', 'trapping', { gold: 0, silver: 0, brass: 20 }),
+    ],
+    'qualities.json': [QUALITE],
+  });
+  const objet = (id: string) => itemFromTrappingById(id, idsDeTest, undefined, undefined, cat)!;
+  const plusPrecieux = (items: ReturnType<typeof objet>[]) => objetLePlusPrecieux(combattantDeTest({ kind: 'heros', items }), cat);
+
+  it('le prix d’instance compte : une possession sans prix de fiche, valuée à sa naissance, est retenue', () => {
+    const bijou = { ...objet('possession-sans-prix-de-fixture'), price: { gold: 2, silver: 0, brass: 0 } };
+    const couronne = objet('possession-a-une-couronne');
+    expect(plusPrecieux([couronne, bijou])).toBe(bijou);
+  });
+
+  it('une munition née de son paquet vaut le prix du lot, pas celui du lot par unité (LDB 62 l.115)', () => {
+    const paquet = objet('munition-par-douze-de-fixture');
+    expect(paquet.qty).toBe(12);
+    const couronne = objet('possession-a-une-couronne');
+    expect(plusPrecieux([paquet, couronne])).toBe(couronne);
+  });
+
+  it('un lot hors munition, né d’un seul achat, vaut son lot (LDB 65 l.19)', () => {
+    const lot = objet('lot-de-six-hors-munition');
+    const huit = objet('possession-a-huit-sous');
+    expect(plusPrecieux([huit, lot])).toBe(lot);
+  });
+
+  it('la Fabrication compte : un Atout d’objet double le prix de la fiche (LDB 60 l.11)', () => {
+    const simple = objet('possession-a-douze-sous');
+    const deQualite = { ...objet('possession-a-douze-sous'), uid: 'objet-de-qualite', qualities: [{ id: QUALITE.id }] };
+    const autre = objet('possession-a-vingt-cuivres');
+    expect(plusPrecieux([simple, autre])).toBe(autre);
+    expect(plusPrecieux([simple, autre, deQualite])).toBe(deQualite);
+  });
 });
 
 describe('naissance d’un objet sous le catalogue reçu', () => {
@@ -89,8 +138,8 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
   const varianteB = profil(11, reviseeB);
   const ficheA = ficheArme(baseA, varianteA);
   const ficheB = ficheArme(baseB, varianteB);
-  const a = catalogueDeTest({ ...registre, 'trappings.json': [ficheA], regles: { [ARMEMENT_AA]: true } });
-  const b = catalogueDeTest({ ...registre, 'trappings.json': [ficheB], regles: { [ARMEMENT_AA]: true } });
+  const a = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheA], regles: { [ARMEMENT_AA]: true } });
+  const b = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheB], regles: { [ARMEMENT_AA]: true } });
 
   it('copie le profil brut et conserve l’occurrence attachée à chaque reprojection', () => {
     function naissanceEtProjection(
@@ -126,7 +175,7 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
     expect(ficheA.qualities).toEqual(baseA.qualities);
     expect(ficheB.qualities).toEqual(baseB.qualities);
 
-    const aSansVariante = catalogueDeTest({ ...registre, 'trappings.json': [ficheA] });
+    const aSansVariante = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheA] });
     expect(objetAuProfilEffectif(premier.portee, aSansVariante)).toBe(premier.portee);
   });
 

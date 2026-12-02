@@ -1,7 +1,6 @@
 /**
  * LE CATALOGUE DE LA PARTIE (#5069, #5063, #5081) : la partie le possède (`CatalogueDeLaPartie`), il entre par ses
- * entrées (`EntreesDeLaPartie.catalogue`), `recomposer` le remplace ; son propriétaire le recompose sous ses règles au
- * branchement et à chaque écriture au seam tant qu'il est branché, si les documents ont changé (fossile 5). Les règles
+ * entrées (`EntreesDeLaPartie.catalogue`), et seul `recomposer` le remplace. Les règles
  * lues par le moteur (`rule`), le catalogue du processus (`catalogueDuProcessus`) et les mémos clés sur les règles
  * suivent la partie branchée.
  */
@@ -16,7 +15,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { ENTREES_DU_BANC, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
 import { nouvellesEntrees, ouvrirAuGroupe } from '../hote/partie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -34,9 +33,6 @@ const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[numb
 };
 
 afterEach(() => resetData());
-
-/** Une écriture au seam qui ne change aucune entrée. */
-const ecrireAuSeam = (): void => setDataset('mutations', [...datasetArray('mutations')]);
 
 describe('le catalogue de la partie', () => {
   it('s’ouvre sur le catalogue de ses entrées, que `recomposer` remplace', () => {
@@ -78,10 +74,16 @@ describe('le catalogue de la partie', () => {
 
   it('recrute puis charge les registres du bord sous l’effectif du catalogue reçu (MDG 12 l.85 ; MDG 14 l.293-302)', () => {
     const banc = ouvrirLeBanc();
-    const profil = entreeDe('vehicles', 'cogue', banc.getState().catalogue)!;
+    const { catalogue: base } = banc.getState();
+    const profil = entreeDe('vehicles', 'cogue', base)!;
     const coque = profil.ship!;
+    const roles = collectionDuCatalogue('crewRoles', base)
+      .filter((role) => ['mousse', 'navigateur', 'timonier'].includes(role.id));
+    const profils = roles.map((role) => entreeDe('creatures', role.profil.id, base)!);
     const catalogueDuNavire = (crew: number) => catalogueDeTest({
       'vehicles.json': [{ ...profil, ship: { ...coque, crew } }],
+      'crew-roles.json': roles,
+      'creatures.json': profils,
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);
@@ -125,7 +127,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('lance la scène depuis le calendrier de chacune des deux parties', () => {
-    const bibliotheque = composerLeJeu({});
+    const bibliotheque = composerLeJeu({ regles: {} });
     const mois = bibliotheque['calendarMonths.json'];
     const parties = [15, 23].map((days) => {
       const catalogue = catalogueDeTest({ ...bibliothequeDe(bibliotheque), 'calendarMonths.json': [mois[0], { ...mois[1], days }] });
@@ -147,23 +149,10 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('une écriture au seam le recompose sous ses règles, celui du processus avec lui', () => {
-    const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      const ouvert = partie.etat().catalogue;
-      expect(ouvert).toBe(catalogueDuProcessus());
-      ecrireAuSeam();
-      expect(partie.etat().catalogue).not.toBe(ouvert);
-      expect(partie.etat().catalogue).toBe(catalogueDuProcessus());
-    } finally {
-      partie.fermer();
-    }
-  });
-
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: !regle.default }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: !regle.default } }) });
     try {
       expect(rule(regle.id)).toBe(!regle.default);
       expect(catalogueDuProcessus()).toBe(a.etat().catalogue);
@@ -183,12 +172,12 @@ describe('le catalogue de la partie', () => {
 
   it('les mémos clés sur les règles se recalculent sous la partie branchée (`trappingsEnVente`)', () => {
     const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
-    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ 'armure-regles-rapides': true }) });
+    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { 'armure-regles-rapides': true } }) });
     try {
       expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
-      sous.recomposer(composerLeJeu({}));
+      sous.recomposer(composerLeJeu({ regles: {} }));
       expect(findTrappingEnVente(bande.id), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
-      sous.recomposer(composerLeJeu({ 'armure-regles-rapides': true }));
+      sous.recomposer(composerLeJeu({ regles: { 'armure-regles-rapides': true } }));
       const sans = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
       try {
         expect(findTrappingEnVente(bande.id), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
@@ -245,65 +234,17 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('après `fermer`, aucune écriture au seam ne le repose', () => {
-    const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    const ferme = partie.etat().catalogue;
-    partie.fermer();
-    ecrireAuSeam();
-    expect(partie.etat().catalogue).toBe(ferme);
-  });
-
-  it('une partie suspendue garde le sien sous une écriture faite ailleurs, et le reçoit à jour rebranchée', () => {
-    const suspendue = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    const garde = suspendue.etat().catalogue;
-    let ecritures = 0;
-    suspendue.abonner(() => { ecritures++; });
-    const branchee = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      ecrireAuSeam();
-      expect(branchee.etat().catalogue).toBe(catalogueDuProcessus());
-      expect(ecritures, 'la partie suspendue a reçu une écriture').toBe(0);
-      const rebranchee = suspendue.etat().catalogue;
-      expect(rebranchee).not.toBe(garde);
-      expect(rebranchee).toBe(catalogueDuProcessus());
-    } finally {
-      branchee.fermer();
-      suspendue.fermer();
-    }
-  });
-
-  it('un abonné qui relit sa partie pendant la repose d’une autre ouverture la relit sans lever', () => {
-    const a = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    let une = true;
-    a.abonner(() => {
-      if (une) {
-        une = false;
-        a.etat();
-      }
-    });
-    const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      ecrireAuSeam();
-      expect(() => a.etat()).not.toThrow();
-      expect(() => b.etat()).not.toThrow();
-      expect(() => a.etat()).not.toThrow();
-    } finally {
-      a.fermer();
-      b.fermer();
-    }
-  });
-
   it('chaque partie garde ses règles maison dans son catalogue, à travers suspension et rebranchement', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: valeur }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: valeur } }) });
     const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
     try {
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
     } finally {
       a.fermer();
       b.fermer();

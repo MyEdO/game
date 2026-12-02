@@ -757,6 +757,8 @@ const DECLARATIONS_D_OPS = {
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
+  /** La faction de la compagnie du groupe ; `null` : elle quitte la sienne. #5474 */
+  changerDeFaction: nommerChamps(z.strictObject({ op: z.literal('changerDeFaction'), faction: ref('faction').nullable() }), { op: { label: "opération" }, faction: { label: "faction" } }),
   /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie du groupe,
    *  `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 */
   deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, vers: { label: "vers" } }),
@@ -2317,6 +2319,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',
+  changerDeFaction: 'Changer la faction de la compagnie du groupe',
   deplacerCompagnie: 'Déplacer la compagnie du groupe',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',

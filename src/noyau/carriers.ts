@@ -17,7 +17,7 @@ import type { Possession } from '../engine/possession';
 import { possessionCapacity, possessionLabel } from '../engine/possession';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
 import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
@@ -32,7 +32,6 @@ import {
   cargoRaidLossPct,
   type CargoRaidOutcome,
 } from '../engine/cargo';
-import { rule } from '../engine/policy';
 import { t } from '../i18n';
 import type { Jeu } from './etat';
 import type { PatchDeFlux } from './flowTypes';
@@ -131,8 +130,8 @@ export function primaryCargoCarrier(s: CarrierStateSlice, cat: Catalogue = catal
 export interface CargoRef { carrierId: string; carrierLabel: string; lot: CargoLot; }
 
 /** Tous les lots de vrac du groupe, à plat (avec leur porteur) — surface de vente/bradage du marché. */
-export function bulkCargoRefs(s: CarrierStateSlice): CargoRef[] {
-  return bulkCarriers(s).flatMap((c) => c.cargo.map((lot) => ({ carrierId: c.id, carrierLabel: c.label, lot })));
+export function bulkCargoRefs(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoRef[] {
+  return bulkCarriers(s, cat).flatMap((c) => c.cargo.map((lot) => ({ carrierId: c.id, carrierLabel: c.label, lot })));
 }
 
 /** Le lot de vrac `uid` et le porteur qui le tient, `undefined` hors des porteurs du groupe. */
@@ -145,8 +144,8 @@ export function lotDeCargaison(s: CarrierStateSlice, uid: string, cat: Catalogue
 }
 
 /** Enc TOTAL de vrac transporté par le groupe (tous porteurs de vrac) — malus de renflouage (l.99), tuile Cale. */
-export function partyCargoTotalEnc(s: CarrierStateSlice): number {
-  return bulkCarriers(s).reduce((sum, c) => sum + cargoTotalEnc(c.cargo), 0);
+export function partyCargoTotalEnc(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): number {
+  return bulkCarriers(s, cat).reduce((sum, c) => sum + cargoTotalEnc(c.cargo), 0);
 }
 
 /** Choix d'un transfert de vrac : ids absents = premier choix offert ; `enc` absent = tout ce qui passe. */
@@ -186,8 +185,8 @@ export function planDuTransfertDemande(carriers: CargoCarrier[], lotId: string, 
 }
 
 /** Retrouve un porteur du groupe par son id STABLE. */
-export function carrierById(s: CarrierStateSlice, id: string): CargoCarrier | undefined {
-  return partyCarriers(s).find((c) => c.id === id);
+export function carrierById(s: CarrierStateSlice, id: string, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
+  return partyCarriers(s, cat).find((c) => c.id === id);
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */
@@ -202,12 +201,12 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
  *  RÉELS (tronc `spoilCargoByPct`) et renvoie le patch d'état (`persistCarriersCargo`) + l'Enc perdu par
  *  porteur — le call-site (store) journalise en entrées structurées (`Applique`). */
 export function applyLandCargoRaid(
-  s: CarrierStateSlice, outcome: CargoRaidOutcome,
+  s: CarrierStateSlice, outcome: CargoRaidOutcome, cat: Catalogue = catalogueDuProcessus(),
 ): { patch: PatchDeFlux; pct: number; losses: { label: string; removed: number }[] } {
-  const pct = cargoRaidLossPct(outcome, Number(rule('vol-terrestre-fuite-pct')), Number(rule('vol-terrestre-defaite-pct')));
+  const pct = cargoRaidLossPct(outcome, regle('vol-terrestre-fuite-pct', cat), regle('vol-terrestre-defaite-pct', cat));
   const losses: { label: string; removed: number }[] = [];
   const updates: { carrierId: string; cargo: CargoLot[] }[] = [];
-  if (pct > 0) for (const c of landBulkCarriers(s)) {
+  if (pct > 0) for (const c of landBulkCarriers(s, cat)) {
     if (!c.cargo.length) continue;
     const r = spoilCargoByPct(c.cargo, pct);
     if (r.removed) { updates.push({ carrierId: c.id, cargo: r.lots }); losses.push({ label: c.label, removed: r.removed }); }

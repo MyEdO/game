@@ -101,7 +101,7 @@ export type { Prix } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-export { parseTable } from '../data/schemas/source/decoupe';
+export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {
@@ -257,7 +257,7 @@ export {
   coquesDeLaScene,
   seMontreParLeMonde,
   stationsDuNavire,
-  TYPES_DE_NAVIRE,
+  typesDeNavire,
   type CoqueDeLaScene,
   type StationDeNavire,
 } from './planDeNavire';
@@ -280,8 +280,8 @@ export {
   coupApplique,
   weaponGroupSkillMode,
   weaponSkillId,
-  armeDefensiveAUneMain,
 } from '../engine/combat';
+export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';
@@ -347,7 +347,6 @@ export {
   refusDeLaValeur,
   refusDeRetrait,
   refusDuRenommage,
-  sessionSousLeCatalogue,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,
@@ -425,6 +424,7 @@ export {
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
+  paireDuCompendium,
   renvoisDeLEntree,
   transactionDemandee,
   type GesteDuCompendium,
@@ -440,11 +440,6 @@ export {
   type CodexRow,
 } from './codex/registry';
 export { tokenizeLinks } from './codex/relations';
-export {
-  enregistrerEntree,
-  isEditableCategory,
-  supprimerEntree,
-} from '../data/atelierDuCodex';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
 export { ciblesDAncreDeBataille } from './massBattleFlow';
@@ -520,8 +515,19 @@ export {
 } from './monde/planDuNiveau';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
-export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
-export { lieuEnVue, tenueDuLieuEnVue, type TenantEnVue } from './lieuEnVue';
+export {
+  carteEnVue,
+  mondeEnVue,
+  tenueDuLieu,
+  trajetsDepuis,
+  type CarteEnVue,
+  type LieuDuPlan,
+  type MondeEnVue,
+  type PlanDeLaCarte,
+  type TenantEnVue,
+  type TrajetEnVue,
+} from './carteEnVue';
+export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { refusDuMontant, totalDesBourses } from './bourseFlow';

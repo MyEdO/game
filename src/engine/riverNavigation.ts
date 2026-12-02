@@ -1,15 +1,11 @@
 /** MSRC 07 l.11-17/21-41/72-105/119-166 */
-import { riverNavigation, type RiverNavigationData } from '../data';
-import riverPerilsJson from '../data/river-perils.json';
-import { datasetDe } from '../data/schemas/datasets';
-import type * as riverPerilsDef from '../data/schemas/defs/river-perils';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
+import type { GameOp } from './ops';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { d10, d100, rollDice, tirer, type RNG } from './dice';
 import { bonus } from './characteristics';
 import type { Combatant, Difficulty } from './types';
@@ -19,14 +15,14 @@ import { t } from '../i18n';
 
 // ── Types de la table des vents (l.21-41) ────────────────────────────────────────────────────────
 
+type RiverNavigationData = Catalogue['river-navigation.json'];
+
 /** Cellule d'EFFET DU VENT (l.29-33). */
 export type RiverWindEffect = RiverNavigationData['windForces']['entries'][number]['effet'][RiverWindDirId];
 
 interface CritDef { driftUntilRepair?: boolean; hole?: boolean }
 
-const DATA: RiverNavigationData = riverNavigation;
-
-const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
+export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
 /** MSRC 07 l.21-33 */
 export const riverForces = memoParIdentite((cat: Catalogue): string[] => navigationFluviale(cat).windForces.entries.map((f) => f.id));
@@ -38,7 +34,6 @@ export const tackDifficulty = (cat: Catalogue): Difficulty => navigationFluviale
 export const chavirageDe = (cat: Catalogue) => navigationFluviale(cat).capsize;
 /** MSRC 07 l.41 */
 export const horsDeControleDe = (cat: Catalogue) => navigationFluviale(cat).horsDeControle;
-export const TEMPORARY_REPAIR = DATA.temporaryRepair;
 /** MSRC 07 l.38 */
 export const driftPctOfSpeed = (cat: Catalogue): number => navigationFluviale(cat).driftPctOfSpeed;
 /** MSRC 07 l.38 */
@@ -133,18 +128,9 @@ export function holeSinkMinutes(hullEndurance: number): number {
 
 // ── Critiques de bateau (l.72-94) ────────────────────────────────────────────────────────────────
 
-/** Vue « voyage » d'un Coup Critique de bateau fluvial (l.72-94), DÉRIVÉE de l'unique source
- *  `river-criticals.json` (la même que le combat lit via `RIVER_CRIT_SET`) — un seul fait RAW, deux vues.
- *  Chaque table MSRC n'a qu'une entrée (effet déterministe par Localisation, pas de sous-jet d10).
- *
- *  PÉRIMÈTRE (#1657 B3-2) : uniquement ce que la COQUE encaisse (États navals de `ops`), que le flux
- *  de voyage persiste dans son propre état (`river.broken`, `river.holed`). Ce que le coup fait à
- *  l'ÉQUIPAGE ne se dérive pas ici : voyage et combat lisent la même rangée par le même résolveur
- *  (`rollShipCritical` → `applyCrewHit`), qui rend son nœud `test` à la porte canonique. PUR. */
-export function riverCritical(location: string): CritDef | undefined {
-  const e = RIVER_CRIT_SET.tables[location as ShipCritKey]?.[0];
-  if (!e) return undefined;
-  const hasCond = (id: string) => e.ops?.some((o) => o.op === 'condition' && o.id.id === id) ?? false;
+/** MSRC 07 l.72-94 */
+export function effetsDuCritiqueFluvial(ops: readonly GameOp[]): CritDef {
+  const hasCond = (id: string) => ops.some((o) => o.op === 'condition' && o.id.id === id);
   return {
     driftUntilRepair: hasCond('derive') || undefined,
     hole: hasCond('voie-d-eau') || undefined,
@@ -153,10 +139,10 @@ export function riverCritical(location: string): CritDef | undefined {
 
 // ── Dangers (l.119-166) ──────────────────────────────────────────────────────────────────────────
 
-export const RIVER_PERILS = datasetDe<typeof riverPerilsDef>(riverPerilsJson).perils;
-export type RiverPerilDef = (typeof RIVER_PERILS)[number];
+export type RiverPerilDef = EntreeDuDataset<'riverPerils'>;
 export type RiverPerilKind = RiverPerilDef['kind'];
-export const findRiverPeril = (id: string): RiverPerilDef | undefined => RIVER_PERILS.find((p) => p.id === id);
+
+export const findRiverPeril = (id: string, cat: Catalogue): RiverPerilDef | undefined => entreeDe('riverPerils', id, cat);
 
 export interface RiverImpact {
   hullDamage: number;
@@ -191,5 +177,5 @@ export function rollBarrageClearing(clear: NonNullable<RiverPerilDef['clear']>, 
   return { objects, enc, hours: Math.max(1, Math.ceil(enc / clear.encPerHour)) };
 }
 
-/** Dégâts d'un bateau qui s'échoue (l.99 : « sa coque subit 12 Dégâts »). PUR. */
-export const echouageDamage = (): number => DATA.echouage.hullDamage;
+/** MSRC 07 l.99 */
+export const echouageDamage = (cat: Catalogue): number => navigationFluviale(cat).echouage.hullDamage;

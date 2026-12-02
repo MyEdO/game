@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { garanti } from '../lib/garanti';
 import { buildScene } from './mapSpec';
-import { PLAN_DE_LA_BARGE } from './planDeLaBarge';
+import { planDeLaBarge } from './planDeLaBarge';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { poserLesNavires } from './planDeNavire';
 import { heightAt, idDuCorps, isWalkable, porteAuteur, sceneMetresPerTile, tileAt, type SceneEntity } from './monde/scene';
 import { estAbsent } from './monde/terrain';
@@ -11,7 +14,10 @@ import { emprisePlanTournee } from '../data/schemas/props.types';
 import { findPropById, findVehicleById } from '../data';
 import { grilleDesPonts } from '../data/schemas/grammaire/carte-ascii';
 
-const scene = buildScene(PLAN_DE_LA_BARGE);
+const CAT = catalogueDuProcessus();
+const ponts = planDeLaBarge(CAT);
+
+const scene = buildScene(ponts, CAT);
 const [cartes, hauteurs] = garanti(garanti(findVehicleById('barge-fluviale'), 'barge-fluviale', 'véhicule').ponts, 'barge-fluviale', 'ponts');
 const { cases } = grilleDesPonts(cartes);
 const k = (c: { x: number; y: number; z?: number }) => `${c.x},${c.y},${c.z ?? 0}`;
@@ -20,6 +26,19 @@ const decors = scene.entities.filter((e) => e.kind === 'prop');
 const casesDu = (e: SceneEntity) => propFootTiles(idDuCorps(e), e.pos, e.facing, sceneMetresPerTile(scene)).map((t) => ({ ...t, z: e.z ?? 0 }));
 
 describe('ponts de la barge fluviale, compilés par buildScene (#3772)', () => {
+  it('le calage sous la cargaison suit le pont de la barge dans le catalogue', () => {
+    const catB = catalogueDeTest({
+      ...bibliothequeDe(CAT), regles: CAT.composition.regles,
+      'vehicles.json': CAT['vehicles.json'].map((fiche) => {
+        if (fiche.id !== 'barge-fluviale') return fiche;
+        const [plans, hauteurs] = garanti(fiche.ponts, fiche.id, 'ponts de la barge');
+        return { ...fiche, ponts: [plans, { ...hauteurs, p: hauteurs.p + 0.125 }] };
+      }),
+    });
+    const hauteursDuCalage = [CAT, catB, CAT].map((cat) => heightAt(buildScene(planDeLaBarge(cat), cat), 1, 0, 1));
+    expect(hauteursDuCalage).toEqual([0.8, 0.925, 0.8]);
+  });
+
   it('un étage par pont, chaque case de la source à la hauteur de son glyphe, et aucune autre', () => {
     expect(scene.layers.map((l) => l.z)).toEqual([0, 1, 2]);
     for (const c of cases) expect(heightAt(scene, c.x, c.y, c.z), k(c)).toBe(hauteurs[c.glyphe]);

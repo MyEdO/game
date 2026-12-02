@@ -7,8 +7,10 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import { buildRiverPlan, runRiverDays } from './riverVoyageFlow';
 import { seedBattleRng } from './battleRng';
-import { skills as SKILLS, crewRoles as CREW_ROLES, refLabel } from '../data';
-import { KINDS_SOUS_ORDRES, DEFAULT_VOYAGE_ORDERS, type VoyageCadence } from './voyageCadence';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { KINDS_SOUS_ORDRES, DEFAULT_VOYAGE_ORDERS, noterAuProcesVerbal, type VoyageCadence } from './voyageCadence';
 import { creditBourse } from './bourseFlow';
 import { createHero } from '../engine/character';
 import { buildScene } from './mapSpec';
@@ -16,6 +18,8 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import type { CascadeStep } from './pendings';
+import { fixtureText } from '../i18n/fixtureText';
 import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
@@ -125,8 +129,8 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     const day = get().travelPlan!.log!.slice(-1)[0]!;
     const crewLines = day.entries!.filter((e) => (e.id ?? '').startsWith('mer-equipage-progression'));
     expect(crewLines.length).toBeGreaterThan(0);
-    const skillLabels = new Set(SKILLS.map((s) => s.label));
-    const roleLabels = new Set(CREW_ROLES.map((r) => r.label));
+    const skillLabels = new Set(collectionDuCatalogue('skills', get().catalogue).map((s) => s.label));
+    const roleLabels = new Set(collectionDuCatalogue('crewRoles', get().catalogue).map((r) => r.label));
     for (const e of crewLines) {
       // Z5 : le libellé de la LIGNE est une Compétence du catalogue — jamais un libellé de rôle.
       expect(skillLabels.has(e.d!.label.replace(/ \(.*\)$/, ''))).toBe(true);
@@ -138,6 +142,36 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
       expect(e.group).toBeTruthy();
     }
     expect(new Set(crewLines.map((e) => e.group)).size).toBe(1); // un seul Test → une seule rubrique
+  });
+
+  it('le rôle, la Compétence et le succès à zéro DR au PV viennent du catalogue du voyage', () => {
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
+    const catalogue = get().catalogue;
+    const catalogues = [false, true, false].map((variante) => catalogueDeTest({
+      ...livreDe(catalogue),
+      'skills.json': collectionDuCatalogue('skills', catalogue).map((fiche) => fiche.id === 'voile'
+        ? { ...fiche, label: variante ? 'Voile B' : 'Voile A' } : fiche),
+      'crew-roles.json': collectionDuCatalogue('crewRoles', catalogue).map((fiche) => fiche.id === 'timonier'
+        ? { ...fiche, label: variante ? 'Timonier B' : 'Timonier A' } : fiche),
+      regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': variante },
+    }));
+    const result = { roll: 40, target: 40, sl: 0, success: true };
+    const step: CascadeStep = {
+      id: 'pv-du-jour', kind: 'equipage-progression', label: fixtureText('Progression'), result,
+      participants: [{ id: get().party[0].id, roleId: 'timonier', base: 40, target: 40, teste: { skill: { id: 'voile' } }, difficulty: 'intermediaire', result }],
+    };
+    const lignes = catalogues.map((catalogue) => {
+      set({ travelPlan: plan });
+      noterAuProcesVerbal(() => ({ ...get(), catalogue }), set, step);
+      const ligne = get().travelPlan!.procesVerbal![0];
+      const journal = get().travelPlan!.sea!.lines;
+      return [ligne.label, ligne.d?.label, texteDe(journal[journal.length - 1])];
+    });
+    expect(lignes).toEqual([
+      ['Timonier A', 'Voile A', 'Progression : DR +0 → échec.'],
+      ['Timonier B', 'Voile B', 'Progression : DR +0 → succès.'],
+      ['Timonier A', 'Voile A', 'Progression : DR +0 → échec.'],
+    ]);
   });
 
   it('aucun jet silencieux : chaque Test de routine du jour a au moins une ligne au PV (lignes ≥ jets)', () => {
@@ -315,9 +349,9 @@ describe('rangées d’équipage — le libellé de ligne est DÉRIVÉ de la Com
           expect(part.teste.skill, 'la Compétence lancée est une DONNÉE (id), pas un texte').toBeTruthy();
           expect(part.roleId, 'le rôle tenu voyage en id — provenance').toBeTruthy();
           // Le libellé RENDU vient du catalogue, spécialisation comprise.
-          const attendu = refLabel('skills', part.teste.skill!);
+          const attendu = refLabel('skills', part.teste.skill!, undefined, get().catalogue);
           expect(attendu.length).toBeGreaterThan(0);
-          expect(CREW_ROLES.some((r) => r.label === attendu), 'jamais un libellé de RÔLE').toBe(false);
+          expect(collectionDuCatalogue('crewRoles', get().catalogue).some((r) => r.label === attendu), 'jamais un libellé de RÔLE').toBe(false);
         }
         return;
       }

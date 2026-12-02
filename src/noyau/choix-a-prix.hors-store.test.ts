@@ -117,7 +117,7 @@ describe('le `prix` d’un choix de flow (MyEdO/game#5468)', () => {
 /** Une carrière et un niveau au Statut `argent` `standing`, dont le train de vie se compte. */
 describe('le prix d’un choix sous Conserver les apparences (MyEdO/game#5468)', () => {
   it('payé au « oui », il ne compte pas au train de vie du héros', () => {
-    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ 'conserver-les-apparences': true }) });
+    const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: { 'conserver-les-apparences': true } }) });
     const a = withBourseMoney(combattantDeTest({ id: 'a', label: 'a', kind: 'heros', ...carriereAuStatut('argent', 4) }), fromBrass(100), idsDeTest);
     banc.setState({ party: [a], battle: null, mode: 'exploration', gameTime: 0, lastUpkeepDay: -1, lastNightDay: 0, pendingCascade: null, suspendedCascades: [], travelPlan: null });
     runFlow(banc.getState, banc.setState, CHOIX('heros'), 'Colporteur', undefined, { heroId: 'a' });

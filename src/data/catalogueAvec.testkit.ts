@@ -21,5 +21,5 @@ export function catalogueAvec(ajouts: Omit<LivreDeTest, 'regles'>): Catalogue {
       ? [...vivant, ...(ajout as readonly unknown[])]
       : { ...(vivant as DocumentARangees), entries: [...(vivant as DocumentARangees).entries, ...(ajout as DocumentARangees).entries] };
   }
-  return composer(documents, { regles: catalogueDuProcessus().regles });
+  return composer(documents, catalogueDuProcessus().composition);
 }

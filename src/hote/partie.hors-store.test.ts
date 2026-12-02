@@ -9,6 +9,7 @@ import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
 import { t } from '../i18n';
 import type { Combatant, Jeton, ResultatDeLAppel } from '../noyau/index';
+import { jetonNeuf } from '../noyau/plateforme';
 import { catalogueDeLaPartie } from './contenu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 
@@ -20,8 +21,6 @@ const programme = (...jetons: [Jeton, number][]): ResultatDeLAppel => ({
   journal: [],
   evenements: jetons.flatMap(([jeton, delai]) => [{ type: 'emis', evt: 'move_blocked', payload: null }, { type: 'programme', jeton, delai }] as ResultatDeLAppel['evenements']),
 });
-
-const jeton = (): Jeton => Object.freeze({}) as Jeton;
 
 /** L'erreur que `faire` lève, `null` sans erreur. */
 function erreurDe(faire: () => unknown): ErreurDeGeste | null {
@@ -37,14 +36,14 @@ function erreurDe(faire: () => unknown): ErreurDeGeste | null {
 describe('la tenue des jetons programmés', () => {
   it('numérote les jetons dans l’ordre d’arrivée, d’un résultat au suivant, avec leur délai', () => {
     const t = tenueDesJetons({ reprendre: () => programme() });
-    expect(t.programmes(programme([jeton(), 300], [jeton(), 0]))).toEqual([{ id: 0, delai: 300 }, { id: 1, delai: 0 }]);
-    expect(t.programmes(programme([jeton(), 50]))).toEqual([{ id: 2, delai: 50 }]);
+    expect(t.programmes(programme([jetonNeuf(), 300], [jetonNeuf(), 0]))).toEqual([{ id: 0, delai: 300 }, { id: 1, delai: 0 }]);
+    expect(t.programmes(programme([jetonNeuf(), 50]))).toEqual([{ id: 2, delai: 50 }]);
   });
 
   it('reprend le jeton de son numéro, une fois ; un numéro inconnu ou repris se refuse en `validation`', () => {
     const repris: Jeton[] = [];
     const t = tenueDesJetons({ reprendre: (j) => (repris.push(j), programme()) });
-    const [a, b] = [jeton(), jeton()];
+    const [a, b] = [jetonNeuf(), jetonNeuf()];
     t.programmes(programme([a, 10], [b, 20]));
     t.reprendre(1);
     t.reprendre(0);

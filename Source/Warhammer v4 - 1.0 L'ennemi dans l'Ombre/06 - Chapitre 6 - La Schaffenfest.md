@@ -81,7 +81,7 @@ Partiellement vrai. Pour en savoir plus sur la Gravin Maria-Ulrike, la nièce de
 
 - 0 *La Bögen est infestée de mutants. Trois péniches ont été coulées le mois dernier, sur le tronçon qui passe près du château Grauenburg. Le Graf doit donner plus de moyens aux patrouilleurs fluviaux !*
   - Exact, comme les Personnages s'en apercevront au début de la prochaine partie de la campagne de **L'Ennemi Intérieur**, **Mort sur le Reik**.
-- 0 *On raconte qu'une comète à deux queues a été aperçue audessus de Lachenbad, mais nulle part ailleurs.* Cette rumeur ne sert qu'à donner vie à l'Empire et à annoncer la Fin des Temps. De tels évènements prémonitoires deviendront de plus en plus fréquents.
+- 0 *On raconte qu'une comète à deux queues a été aperçue au-dessus de Lachenbad, mais nulle part ailleurs.* Cette rumeur ne sert qu'à donner vie à l'Empire et à annoncer la Fin des Temps. De tels évènements prémonitoires deviendront de plus en plus fréquents.
 - 0 *Le duc de Midwald a été retrouvé pendu au Grand Chêne de Bluttal avec les yeux dévorés par les corbeaux. Il a été exécuté par les siens parce qu'ils le trouvaient trop proches des ulricains, quand il est rentré d'Altdorf avec trois nouveaux chiens-loups.*
 
 Cette rumeur sert à poser l'ambiance des évènements en cours dans l'Empire. À vous de décider si elle est vraie ou non.
@@ -156,7 +156,7 @@ Les Personnages voient quelqu'un être emmené de force par une patrouille du Gu
 
 #### **Bagarre**
 
-Les Personnages se retrouvent en plein milieu d'une bagarre. Choisissez-en les participants ou jetez 1d10 dans la table cidessous pour découvrir qui est impliqué.
+Les Personnages se retrouvent en plein milieu d'une bagarre. Choisissez-en les participants ou jetez 1d10 dans la table ci-dessous pour découvrir qui est impliqué.
 
 <span id="page-58-0" data-folio="59"></span>
 Une patrouille de quatre hommes du Guet arrive après 1d10 Rounds et arrête autant de participants que possible. Dans la confusion, il est fort probable que des passants innocents (dont un ou plusieurs Personnages) soient également arrêtés, et traînés devant le *Tribunal des Fêtes* (voir page 66).
@@ -196,7 +196,7 @@ Un Test Opposé de **Charme** contre celui du notable permettra de convaincre le
 La Schaffenfest accueille de nombreux évènements sportifs simples, dont la plupart sont sponsorisés par des tavernes et auberges locales, qui offrent des lots en bière ou en vin aux vainqueurs. Ces épreuves, qui incluent la course à pied, le retournement d'ancre, l'escalade de poteau graissé, le lancer de marteau, le tir à la corde, ainsi que tous ceux que vous voudrez inventer, ne sont pas organisés de façon centralisée, et n'ont donc pas d'emplacements fixes pour se dérouler. Alors que les Personnages se frayent un chemin dans la foire, il est courant que l'organisateur d'un tel évènement recherche des candidats. Les Personnages participeront-ils ?
 
 - 0 **Course à pied** : effectuez un Test Étendu d'**Athlétisme Accessible (+20)**, et ajoutez votre Mouvement au DR pour obtenir un total à Chaque Round. Le premier à atteindre l'objectif de +15 DR l'emporte.
-- 0 **Retournement d'ancre** : faites un Test de **Force Presque Impossible (-40)**. Une réussite permet de retourner l'énorme ancre une fois. Un Échec Impressionnant (-4 DR) ou pire, vous donne un État *Exténué*. Si vous avez plus d'États *Exténué* que votre Bonus d'Endurance, vous vous effondrez. Une boisson revigorante ou une demiheure de repos permet d'ôter les États *Exténué*. Le premier à retourner trois fois l'ancre gagne.
+- 0 **Retournement d'ancre** : faites un Test de **Force Presque Impossible (-40)**. Une réussite permet de retourner l'énorme ancre une fois. Un Échec Impressionnant (-4 DR) ou pire, vous donne un État *Exténué*. Si vous avez plus d'États *Exténué* que votre Bonus d'Endurance, vous vous effondrez. Une boisson revigorante ou une demi-heure de repos permet d'ôter les États *Exténué*. Le premier à retourner trois fois l'ancre gagne.
 - 0 **Poteau graissé**  : réalisez un Test Étendu d'**Escalade Presque Impossible (-40)**. Le premier à cumuler +8 DR l'emporte.
 - 0 **Lancer de marteau** : effectuez un Test de **Projectiles (Lancer) Accessible (+20)**, et ajoutez votre Bonus de Force au DR pour déterminer la distance à laquelle vous avez pu lancer le marteau. Le Personnage qui obtient le total le plus élevé a lancé le sien le plus loin et gagne. Chacun dispose de 3 tentatives.
 - 0 **Tir à la corde**  : deux équipes de quatre, six ou huit personnes tirent sur les extrémités opposées d'une corde dans une épreuve de force. Chacun fait un Test de **Force Facile (+40)**, ajoute son Bonus de Force au DR obtenu, et additionne son total à celui obtenu par les autres membres de l'équipe pour obtenir le résultat global. L'équipe qui obtient la somme la plus élevée remporte l'épreuve.

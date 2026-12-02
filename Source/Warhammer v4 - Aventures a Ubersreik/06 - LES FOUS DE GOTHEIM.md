@@ -24,7 +24,7 @@ Gotheim est une petite communauté agricole vivant essentiellement de la culture
 
 Grâce à sa position sur une importante route commerciale, Gotheim a l'air d'une petite ville, offrant divers services que l'on ne trouve normalement pas dans les villages. Les fermiers du coin aiment plaisanter en appelant Gotheim « la ville », même si elle ne compte en réalité qu'une poignée de bâtiments.
 
-Wilhelm Kreigrisch est l'ancien du village, mais tout le monde le surnomme « Monsieur le Bourgmestre. » Gotheim dispose d'une forge bien équipée, de son propre cabinet de barbierchirurgien, d'une grande auberge-relais, et d'un temple de Sigmar qui fait également office d'école. Au nord du village, une digue de pierre brute retient les eaux d'un ruisseau forestier, fournissant au village un réservoir et une source d'énergie pour les moulins.
+Wilhelm Kreigrisch est l'ancien du village, mais tout le monde le surnomme « Monsieur le Bourgmestre. » Gotheim dispose d'une forge bien équipée, de son propre cabinet de barbier-chirurgien, d'une grande auberge-relais, et d'un temple de Sigmar qui fait également office d'école. Au nord du village, une digue de pierre brute retient les eaux d'un ruisseau forestier, fournissant au village un réservoir et une source d'énergie pour les moulins.
 
 Mais ce vernis de raffinement urbain est fort mince. Les traditions et les modes de vie ruraux prédominent encore. Pendant les mois d'hiver, le village est silencieux, comme endormi. Un petit cercle de pierres levées à proximité est dédié à l'Ancienne foi. À chaque Mitterfruhl, les villageois s'y rassemblent afin de prendre part à des rites de fertilité rustiques qui provoquent suspicion, mépris et embarras chez les visiteurs venus de la ville.
 

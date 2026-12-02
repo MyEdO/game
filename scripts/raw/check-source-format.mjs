@@ -57,12 +57,30 @@
 // `node scripts/raw/reparer-titres-de-niveau.mjs <id>`. Le prédicat est celui de la réparation
 // (`lib/titres-de-niveau.mjs`), importé, jamais redit. Un livre qui porte des titres de niveau et dont le
 // `niveauDeSection` (`_lib.mjs#niveauDeSectionDe`) est 4 ou plus rougit aussi : un titre de niveau
-// n'ouvre jamais une section.
+// n'ouvre jamais une section. Chaque titre porte le glyphe de son niveau (`h`/`H`, `②`, `③`, `④`) et
+// les niveaux d'un fichier suivent le cycle 1→2→3→4 (#5362, `rupturesDeCycle`) : une table de schéma de
+// progression ramène l'attendu au niveau 1, sinon l'attendu est le successeur — le geste est
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un cycle TRONQUÉ en fin de carrière (titre
+// perdu ou illisible avant le schéma suivant) échappe à cette garde : seul le témoin PDF le voit,
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id> --check`, local (aucun PDF suivi, aucune gate).
 //
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
 // `scripts/guards/lib/imperatifSoude.mjs`.
+//
+// MOT COMPOSÉ (famille `compose-soude`, #5526) : sur tous les `.md` de tout dossier dont le livre est au
+// registre, hors VO, avec un `pdf`, une graphie d'un mot composé qui n'est pas la majoritaire UNIQUE de
+// son DOSSIER (`luimême` contre `lui-même`) est un ROUGE NOMMÉ, sans stock — le geste est
+// `node scripts/raw/reparer-typographie.mjs <id> --apply`, puis `npm run raw:reanchor -- --apply`. Le
+// prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime s'exempte AU SITE
+// (`EXEMPTIONS_COMPOSE`, `scripts/guards/lib/typographieExemptions.mjs`) pour ses `jetons` sites
+// exactement : au-delà, le site est rouge ; en deçà, l'exemption l'est.
+//
+// ESPACE DE PONCTUATION (famille `espace-ponctuation`, #5536) : sur les mêmes dossiers, une espace
+// perdue avant `? ! ; : »`, après `«`, ou après `:` et `;` est un ROUGE NOMMÉ, sans stock — même
+// geste. Le prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime collée
+// s'exempte AU SITE (`EXEMPTIONS_ESPACE`, même fichier, même régime).
 //
 // Re-run    : node scripts/raw/check-source-format.mjs
 // Régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs [--lot <#N …>] — le
@@ -75,6 +93,7 @@ import { BOOKS, readText } from './_lib.mjs'
 import { cleDeSite, ecartDuVolet, phraseDeNaissance, remedeDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
 import {
+  estLigneDeTable,
   estSeparateur,
   graphieDeChapitre,
   graphieDuFichier,
@@ -97,11 +116,14 @@ import {
   sansFolioDe,
   premiereLigneDeContenu,
 } from './_lib.mjs'
-import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
+import { mobilierDuDossier } from './lib/mobilier.mjs'
+import { exempter, exemptionsFausses } from '../guards/lib/exemptionsAuSite.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
-import { MARQUE, titresDeNiveau } from './lib/titres-de-niveau.mjs'
+import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
+import { EXEMPTIONS_COMPOSE, EXEMPTIONS_ESPACE } from '../guards/lib/typographieExemptions.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
@@ -168,7 +190,7 @@ export function formeDeLigne1(ligne) {
  *  titre imprimé ? Ces noms polluent l'index et rendent la réf de chapitre illisible. */
 export const estNomDeSignet = (titre) => titre.startsWith('_') || /^sans titre$/i.test(titre.trim())
 
-/** La ligne DÉBARRASSÉE de ses ancres de page (une table ouverte par une ancre reste une table). */
+/** La ligne DÉBARRASSÉE de ses ancres de page. */
 const sansAncres = (ligne) => ligne.replace(ANCRE_PAGE, '')
 
 /**
@@ -187,7 +209,7 @@ export function comptesDeTables(texte) {
     bloc = []
   }
   for (const l of lignes) {
-    if (sansAncres(l).trim().startsWith('|')) bloc.push(sansAncres(l))
+    if (estLigneDeTable(l)) bloc.push(sansAncres(l))
     else clore()
   }
   clore()
@@ -449,6 +471,46 @@ export function imperatifsSoudesAll(dossiers = dossiersFR(), lire = lireDossier)
   }))
 }
 
+/** Les dossiers que les familles typographiques jugent : ceux dont le livre est au registre, hors VO,
+ *  et déclare un `pdf` — la preuve d'une exemption se lit au PDF. */
+export const dossiersTypographiques = (dossiers, registre = REGISTRE_LIVRES) =>
+  dossiers.filter((d) => {
+    const livre = livreDuDossier(d, registre)
+    return livre != null && livre.language !== 'VO' && Boolean(livre.pdf)
+  })
+
+/**
+ * MOT COMPOSÉ de tous les dossiers typographiques (`dossiersTypographiques`) : la majorité se lit au
+ * DOSSIER, les sites fichier par fichier, puis `rougesAuSite` sur `exemptions`.
+ * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
+ * @param {object[]} [exemptions] @param {object[]} [registre]
+ */
+export function composesSoudesAll(dossiers = dossiersFR(), lire = lireDossier, exemptions = EXEMPTIONS_COMPOSE, registre = REGISTRE_LIVRES) {
+  const sites = dossiersTypographiques(dossiers, registre).flatMap((d) => {
+    const fichiers = lire(d)
+    const variantes = variantesDe(fichiers.map((f) => f.texte))
+    return fichiers.flatMap(({ nom, texte }) => {
+      const fichier = `${cheminDe(d)}/${nom}`
+      const ici = sitesComposeSoude(texte, variantes).map((s) => ({ ...s, fichier, classe: s.majoritaire ? `pour « ${s.majoritaire} »` : 'sans majoritaire' }))
+      return exempter(ici, fichier, texte, exemptions)
+    })
+  })
+  return rougesAuSite(sites, exemptions)
+}
+
+/**
+ * ESPACE DE PONCTUATION de tous les dossiers typographiques, puis `rougesAuSite` sur `exemptions`.
+ * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
+ * @param {object[]} [exemptions] @param {object[]} [registre]
+ */
+export function espacesPonctuationAll(dossiers = dossiersFR(), lire = lireDossier, exemptions = EXEMPTIONS_ESPACE, registre = REGISTRE_LIVRES) {
+  const sites = dossiersTypographiques(dossiers, registre).flatMap((d) => lire(d).flatMap(({ nom, texte }) => {
+    const fichier = `${cheminDe(d)}/${nom}`
+    return exempter(sitesEspacePonctuation(texte).map((s) => ({ ...s, fichier, classe: `c.${s.colonne}` })), fichier, texte, exemptions)
+  }))
+  return rougesAuSite(sites, exemptions)
+}
+
 /** Les ROUGES de la famille `titre-soude` d'UN dossier de livre, fichier par fichier dans l'ordre de sa
  *  liste de découpe — PUR : `texteDe(nom)` rend le texte d'un fichier. `{ fichier, ref }`.
  * @returns {import('../guards/lib/stock.mjs').Site[]}
@@ -469,16 +531,21 @@ export function titresSoudesAll(dossiers = dossiersFR(), aTitres = livresATitres
 /**
  * Les ROUGES de la famille `titre-de-niveau` d'UN dossier — PUR : chaque titre de niveau de carrière
  * hors forme canonique, à sa ligne, puis, si le dossier en porte et que le `niveauDeSection` de son
- * livre est la profondeur de la marque canonique ou plus, le dossier lui-même. `{ fichier, ref }`.
+ * livre est la profondeur de la marque canonique ou plus, le dossier lui-même ; chaque rupture du
+ * CYCLE de glyphes d'un fichier (`rupturesDeCycle`, #5362). `{ fichier, ref }`.
  * @param {string} dir @param {{ nom: string, texte: string }[]} fichiers @param {number} niveauDeSection
  * @returns {import('../guards/lib/stock.mjs').Site[]}
  */
 export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection) {
   let porte = false
   const out = fichiers.flatMap(({ nom, texte }) => {
+    const fichier = `${dir}/${nom}`
     const titres = titresDeNiveau(texte)
     porte ||= titres.length > 0
-    return titres.filter((t) => t.site).map((t) => ({ fichier: `${dir}/${nom}`, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` }))
+    return [
+      ...titres.filter((t) => t.site).map((t) => ({ fichier, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` })),
+      ...rupturesDeCycle(texte).map((r) => ({ fichier, ref: `l.${r.ligne} ${r.motif} : ${r.texte.trim().slice(0, 60)}` })),
+    ]
   })
   if (porte && niveauDeSection >= MARQUE.length) out.push({ fichier: dir, ref: `niveauDeSection ${niveauDeSection} : un titre de niveau de carrière ${MARQUE} y ouvrirait une section` })
   return out
@@ -614,7 +681,7 @@ function main() {
   // TITRES DE NIVEAU : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-titres-de-niveau.mjs <id>`.
   const niveaux = titresDeNiveauAll(dossiers)
   if (niveaux.length) {
-    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id>) :`)
+    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`)
     for (const t of niveaux) console.log(`  ${t.fichier} — ${t.ref}`)
   }
 
@@ -623,6 +690,17 @@ function main() {
   if (imperatifs.length) {
     console.log(`TRAIT D'UNION VERBE-PRONOM — ${imperatifs.length} site(s) (geste : rendre le trait d'union au .md, puis npm run raw:reanchor) :`)
     for (const t of imperatifs) console.log(`  ${t.fichier} — ${t.ref}`)
+  }
+
+  // MOT COMPOSÉ et ESPACE DE PONCTUATION : rouges nommés, jamais stockés — leur geste est la réparation typographique.
+  const typographie = [
+    ['MOT COMPOSÉ', 'graphie(s) hors majoritaire', composesSoudesAll(dossiers)],
+    ['ESPACE DE PONCTUATION', 'espace(s) perdue(s)', espacesPonctuationAll(dossiers)],
+  ]
+  for (const [titre, quoi, rouges] of typographie) {
+    if (!rouges.length) continue
+    console.log(`${titre} — ${rouges.length} ${quoi} (geste : node scripts/raw/reparer-typographie.mjs <id> --apply, puis npm run raw:reanchor -- --apply) :`)
+    for (const t of rouges) console.log(`  ${t.fichier} — ${t.ref}`)
   }
 
   const { neuves, perimees } = ecartDuStock(sites, stock)
@@ -634,8 +712,8 @@ function main() {
     console.log('Entrée(s) SOLDÉE(s) (livre ré-extrait) :')
     for (const s of perimees) console.log(`  ${s}`)
   }
-  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length) {
-    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu.')
+  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length && typographie.every(([, , rouges]) => !rouges.length)) {
+    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu, aucune graphie de mot composé hors majoritaire, aucune espace de ponctuation perdue.')
     return
   }
   process.exitCode = 1

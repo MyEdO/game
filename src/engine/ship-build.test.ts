@@ -2,13 +2,54 @@ import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
 import {
   buildShip, shipSizeOfLength, installCost, rollPortRepair,
-  propulsionDuNavire, steamBreakdownFor, steamBreakdownTriggered,
+  propulsionDuNavire, rollSteamBreakdown, steamBreakdownFor, steamBreakdownTriggered,
 } from './shipBuild';
 import { findNavalTrait } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { navalMoveMod, navalTraitsDe } from './navalTraits';
 import type { RNG } from './dice';
-import { desEnSuite } from './dice.testkit';
+import { deMax, desEnSuite } from './dice.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
+
+it('gabarit, traits, chantier et dé de panne se lisent sous le catalogue passé', () => {
+  const source = { book: 'livre-de-construction-du-temoin', page: 1 };
+  const composer = (variante: boolean) => catalogueDeTest({
+    'vehicles.json': [{
+      id: 'coque-du-temoin', type: 'vehicles', label: 'Coque du témoin', source,
+      ship: { crew: 1, manoeuvre: 0, lengthM: 6, capacity: 1, oars: { m: variante ? 3 : 2, crew: 1 }, traits: [{ id: 'lissage' }] },
+    }],
+    'naval-traits.json': [{
+      id: 'lissage', type: 'naval-traits', label: 'Lissage du témoin', kind: 'amelioration', desc: '', source,
+      passive: [{ op: 'moveMod', mod: variante ? 2 : 1 }],
+    }],
+    'ship-construction.json': {
+      id: 'chantier-du-temoin', type: 'ship-construction', label: 'Chantier du témoin',
+      standard: [{ id: 'minuscule', size: 'minuscule', costGold: variante ? 20 : 10, crew: 1,
+        oars: { m: 2, crew: 1 }, lengthM: { min: 1, max: null }, e: 10, b: 5, capacity: 1, source }],
+      propulsion: { secondaryMalus: 2, secondaryMinM: 3, source }, manoeuvrability: [],
+      speedTraits: [{ id: 'moyen', label: 'Moyen', mMod: 0, capacityPct: 0, manDR: 0, costPct: 0, source }],
+      constructionTraits: [],
+    },
+    'steam-breakdown.json': {
+      id: 'pannes-du-temoin', type: 'steam-breakdown', label: 'Pannes du témoin', source, die: { n: 1, sides: variante ? 2 : 1 },
+      entries: [
+        { min: 1, max: 1, id: 'panne-a', label: 'Panne A', desc: 'Panne A', mMod: -1, source },
+        { min: 2, max: 2, id: 'panne-b', label: 'Panne B', desc: 'Panne B', mMod: -3, source },
+      ],
+    },
+  });
+  const a = composer(false);
+  const b = composer(true);
+  expect([a, b, a].map((cat) => ({
+    m: propulsionDuNavire('coque-du-temoin', undefined, 'maritime', undefined, cat)?.m,
+    lissage: navalMoveMod(navalTraitsDe('coque-du-temoin', undefined, cat), cat),
+    prix: buildShip({ size: 'minuscule', primary: 'avirons' }, cat).costGold,
+    panne: rollSteamBreakdown(deMax, cat).mMod,
+  }))).toEqual([
+    { m: 2, lissage: 1, prix: 10, panne: -1 }, { m: 3, lissage: 2, prix: 20, panne: -3 }, { m: 2, lissage: 1, prix: 10, panne: -1 },
+  ]);
+});
 
 describe('buildShip — CONSTRUIRE UN NAVIRE en 4 étapes (MDG 12 l.108-164)', () => {
   it('étape 1 : les Caractéristiques de bateau standard (Moyenne : 500 CO, 6(8)/5(20), E 40, B 90, 400)', () => {

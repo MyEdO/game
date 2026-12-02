@@ -199,7 +199,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
       const stake = resolu.crewHit!.test!.test.stake;
       expect(stake, `${fichier}/${id} : nœud sans enjeu`).toBeTruthy();
       expect(resolveStake(stake!).rule, `${fichier}/${id} : renvoi hors de sa propre rangée`)
-        .toEqual({ category: shipCritEntryCodexCategory(jeu.id, loc), id });
+        .toEqual({ category: shipCritEntryCodexCategory(jeu, loc), id });
     }
   });
 });

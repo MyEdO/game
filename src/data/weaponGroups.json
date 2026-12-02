@@ -157,10 +157,12 @@
     "rendu": {
       "id": "arme-blanche"
     },
+    "manieLesDefensives": true,
+    "opposeSansMainSecondaire": true,
     "source": {
       "book": "livre-de-base",
       "page": 296,
-      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137."
+      "note": "Les groupes d'armes de Corps à corps, LDB 62 l.137. Armes Défensives à une main et main secondaire, LDB 62 l.151."
     }
   },
   {

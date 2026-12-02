@@ -298,7 +298,8 @@ import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleVal
 import { knownShanties } from '../engine/combatFeatures/dispatch';
 import { findSeaShantyById, conditionLabel } from '../data';
 import { acquerirLeTrait } from './cibleAcquise';
-import { findCrewTestTypeById, findCrewRoleById, findStructureById, combatStakeRef } from '../data';
+import { findStructureById, combatStakeRef } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { structureCombatant } from '../engine/structures';
 import { targetArc, headingToBear } from './monde/fireArc';
 import { capEnCombat, estPoseParSesPonts } from './planDeNavire';
@@ -487,17 +488,17 @@ function openCrewTestPending(get: Get, ship: Combatant, testTypeId: string): {
   undercrew: ReturnType<typeof shipUndercrew>;
   extraDR?: number;
 } | null {
-  const battle = get().battle;
+  const { battle, party, catalogue } = get();
   if (!battle) return null;
-  const partyIds = new Set(get().party.map((h) => h.id));
+  const partyIds = new Set(party.map((h) => h.id));
   const navigation = navigationDuNavire(get, ship);
-  const contributors = crewTestContributors(ship, battle.combatants, testTypeId, partyIds, navigation);
+  const contributors = crewTestContributors(ship, battle.combatants, testTypeId, partyIds, navigation, undefined, catalogue);
   if (!contributors.length) return null;
-  const essentialRoleId = findCrewTestTypeById(testTypeId)?.essential.id;
+  const essentialRoleId = entreeDe('crewTestTypes', testTypeId, catalogue)?.essential.id;
   const participants: ShipManeuverParticipant[] = contributors.map((a) => {
-    const role = findCrewRoleById(a.roleId);
+    const role = entreeDe('crewRoles', a.roleId, catalogue);
     // LDB 09 l.30 ; #2588 Q1.
-    const refus = role ? crewRoleValue(a.crew, role, navigation).refus : undefined;
+    const refus = role ? crewRoleValue(a.crew, role, navigation, undefined, catalogue).refus : undefined;
     return temoinSiSansJet({
       id: a.crew.id,
       interactive: partyIds.has(a.crew.id),
@@ -1362,8 +1363,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const chosen = posteUid === undefined ? servable[0] : servable.find((sp) => sp.poste.item.uid === posteUid);
       if (!chosen) return;
       const joining = isPosteManned(chosen.poste, battle.combatants); // pièce déjà servie → on REJOINT en renfort
-      serveAtPoste(active, chosen.poste, battle.combatants);
-      recomputeLoadout(active);
+      const { catalogue } = get();
+      serveAtPoste(active, chosen.poste, battle.combatants, catalogue);
+      recomputeLoadout(active, catalogue);
       set({ battle: { ...battle, action: null, log: [...battle.log, ev('detail', ligneDeTexte(t(joining ? 'cs.joinPoste' : 'cs.manPoste', { name: nomDe(active), weapon: chosen.poste.item.label })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1378,8 +1380,9 @@ export function createCombatSlice(get: Get, set: Set) {
       const poste = active.mannedPoste;
       if (!poste) return;
       const weapon = poste.item.label;
-      leaveChef(active, poste, battle.combatants);
-      recomputeLoadout(active);
+      const { catalogue } = get();
+      leaveChef(active, poste, battle.combatants, catalogue);
+      recomputeLoadout(active, catalogue);
       set({ battle: { ...battle, action: null, log: [...battle.log, ev('detail', ligneDeTexte(t('cs.leavePoste', { name: nomDe(active), weapon })), active.id)] } });
       bus.emit(EVT.SCENE_DIRTY);
     },
@@ -1859,7 +1862,7 @@ export function createCombatSlice(get: Get, set: Set) {
       }
       // Postes d'artillerie (MDG 12-13) : sert chaque poste de coque à son chef de pièce (mannedPoste +
       // octroi du canon dérivé). Après le spawn, sur TOUS les combattants (héros/allié/ennemi indifférent).
-      applyShipPostes(all);
+      applyShipPostes(all, get().catalogue);
       // Formation runtime des servants d'un poste TERRESTRE crewé (#210 résidu) : un servant sans position
       // PROPRE authorée (pos == celle de la coque) est réparti en anneau autour de l'empreinte — AVANT le
       // stampage de hauteur ci-dessous, pour que sa `pos.h` finale soit celle de sa case de formation.

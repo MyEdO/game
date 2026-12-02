@@ -11,7 +11,7 @@ import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeMembre } from './designations';
 import { carteAvecLeNoeud, placeById, placeServices, refusDuNoeud, type ReposDAuberge, type ResolvedPlaceService, type WorldMap } from './worldMap';
 import { appariementEnChambres, chambreDeTroupe, lodgingOptions, pitancesDuLieu, prixDeLOffre } from './restFlow';
-import { reserveDuHeros } from './compagnies';
+import { avecLaCompagnie, reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { toBrass } from '../engine/money';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
@@ -125,7 +125,7 @@ export function installerLeReserviste(get: Get, set: Set, membreId: string, loge
       ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
       : { ...m, lieu };
   };
-  set({ compagnies: s.compagnies.map((c) => (c.id === compagnie ? { ...c, reserve: c.reserve.map(changerDeLieu) } : c)) });
+  set({ compagnies: avecLaCompagnie(s.compagnies, compagnie!, (c) => ({ ...c, reserve: c.reserve.map(changerDeLieu) })) });
   return null;
 }
 

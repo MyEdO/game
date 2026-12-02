@@ -354,7 +354,7 @@ Même si aucun des Personnages ne constitue un prétendant convenable, il est po
 
 **Gotthard Wallenstein, Kommission Convenor :** qui donc ?
 
-**Luigi Pavarotti, Médecin de la cour :** elle est à la fois fascinée et horrifiée par ce personnage audacieux, original, amusant et plutôt grossier. Elle sait qu'il se soucie sincèrement du bienêtre du baron Stefan et qu'il l'aide réellement à aller mieux.
+**Luigi Pavarotti, Médecin de la cour :** elle est à la fois fascinée et horrifiée par ce personnage audacieux, original, amusant et plutôt grossier. Elle sait qu'il se soucie sincèrement du bien-être du baron Stefan et qu'il l'aide réellement à aller mieux.
 
 **Les Seigneurs des Lois :** encore de vieux gratte-papiers poussiéreux. Parlons de quelqu'un de plus intéressant.
 
@@ -488,9 +488,9 @@ Le général Johann Schwermutt est le commandant de la garnison de Middenheim. S
 
 **Compétences :** Athlétisme 58, Calme 79, Charme 82, Commandement 89, Corps à corps (Arme d'hast 82, Base 87, Deux-mains 72), Divertissement (Narration) 76, Escalade 80, Esquive 58, Guérison 73, Intuition 82, Langue (Bataille) 73, Musicien (Tambour) 55, Orientation 68, Pari 73, Perception 82, Projectiles (Arbalète 82, Arc 72), Ragot 82, Résistance 77, Résistance à l'alcool 82, Savoir (Savoir-vivre 63, Middenheim 58, Guerre 73), Survie en extérieur 73
 
-**Talents :** Coude-à-coude, Coup puissant, Destinée (*Le champ vous embrassera et la terre vous enveloppera*), Exaltant, Frappe assommante, Guerrier né, Inébranlable, Lire/Écrire, Maîtrise des dés, Orateur, Perspicace, Portebouclier, Savoir-vivre (Nobles, Soldats), Seigneur de guerre, Vigilance
+**Talents :** Coude-à-coude, Coup puissant, Destinée (*Le champ vous embrassera et la terre vous enveloppera*), Exaltant, Frappe assommante, Guerrier né, Inébranlable, Lire/Écrire, Maîtrise des dés, Orateur, Perspicace, Porte-bouclier, Savoir-vivre (Nobles, Soldats), Seigneur de guerre, Vigilance
 
-**Possessions :** uniforme composé d'une armure de plates ancienne, d'une cape grise en peau de loup portée pardessus, d'une épée de cérémonie au pommeau doré et d'un bouclier orné des armoiries de la cité
+**Possessions :** uniforme composé d'une armure de plates ancienne, d'une cape grise en peau de loup portée par-dessus, d'une épée de cérémonie au pommeau doré et d'un bouclier orné des armoiries de la cité
 
 
 <span id="page-127-0" data-folio="125"></span>#### **Le Maréchal Maximillian von Genscher**
@@ -504,7 +504,7 @@ Le maréchal Maximillian von Genscher coordonne les défenses de la ville et dir
 
 **Compétences :** Athlétisme72, Calme 82, Charme 87, Chevaucher (Cheval) 72, Commandement 94, Corps à corps (Arme d'hast 82, Base 87, Cavalerie 82, Deux-mains 82), Emprise sur les animaux 69, Escalade 80, Esquive 72, Guérison 64, Intimidation 70, Intuition 77, Langue (Bataille) 64, Musicien (Fifre) 40, Orientation 67, Pari 54, Perception 77, Projectiles (Poudre noire) 82, Ragot 77, Résistance 77, Résistance à l'alcool 72, Savoir (Guerre 64, Héraldique 54, Middenheim 59), Soin aux animaux 54 **Talents :** Affable, Claquer le fouet, Coude-à-coude,
 
-Destinée (*Vivre à fond, mourir vieux et faire un beau cadavre*), Exaltant, Guerrier né, Lire/Écrire, Maîtrise des dés, Noblesse, Orateur, Perspicace, Porte-bouclier, Savoirvivre (Nobles, Soldats), Seigneur de guerre, Vigilance
+Destinée (*Vivre à fond, mourir vieux et faire un beau cadavre*), Exaltant, Guerrier né, Lire/Écrire, Maîtrise des dés, Noblesse, Orateur, Perspicace, Porte-bouclier, Savoir-vivre (Nobles, Soldats), Seigneur de guerre, Vigilance
 
 **Possessions :** une armure de plates laquée en noir et aux attaches dorées de cérémonie, un heaume intégral laqué en noir portant les armoiries de sa famille (un poing levé dans un gantelet en mailles) et une épée de cérémonie à deux mains dont le pommeau et la garde se terminent par trois opales de feu assorties
 
@@ -572,7 +572,7 @@ Le devoir des Marshalls est de protéger la ville des menaces militaires. Les me
 
 **Compétences :** Art (Écriture) 47, Calme 83, Chevaucher (Cheval) 67, Charme 60, Commandement 65, Corps à corps (Arme d'hast 63, Base 63), Divertissement (Narration) 50, Esquive 77, Évaluation 78, Focalisation (*Chamon*) 80, Intimidation 43, Intuition 78, Langue (Bataille 75, Classique 85, Elthárin 75, Magick 85), Marchandage 50, Pari 70, Perception 78, Ragot 68, Recherche 85, Résistance à l'alcool 46, Savoir (Guerre 80, Magie 85, Middenheim 80)
 
-**Talents :** Destinée (*Vous serez témoin de la fin de toutes choses, mais pas de leur renaissance*), Détection d'artefact, Diction instinctive, Doué en calcul, Harmonisation aethyrique, Lire/Écrire, Magie des Arcanes (Métal), Magie mineure, Menaçant, Perception de la magie, Perspicace, Savoirvivre (Nobles), Seconde vue, Sixième sens, Studieux, Volonté de fer
+**Talents :** Destinée (*Vous serez témoin de la fin de toutes choses, mais pas de leur renaissance*), Détection d'artefact, Diction instinctive, Doué en calcul, Harmonisation aethyrique, Lire/Écrire, Magie des Arcanes (Métal), Magie mineure, Menaçant, Perception de la magie, Perspicace, Savoir-vivre (Nobles), Seconde vue, Sixième sens, Studieux, Volonté de fer
 
 **Possessions :** à la discrétion du MJ. Helseher possède ses propres artefacts magiques et peut réquisitionner ce qui appartient à la Guilde. Il peut donc obtenir presque tous types d'objets, dans la limite du raisonnable
 
@@ -631,7 +631,7 @@ Les sorciers reçoivent un bonus de +10 à tous leurs Tests basés sur la **Soci
 
 ### **Connaissances**
 
-Les sorciers ne sont pas vraiment impliqués dans la sphère politique, bien qu'ils exercent une petite influence sur le Graf. Eberhauer a finalement plus de bouteille qu'Helseher, qui vient tout juste de s'éveiller aux problématiques politiques. Il a fait entendre sa colère auprès du Graf sur la question de l'impôtparchemin. Ils ne savent pas grand-chose qui serait utile pour 
+Les sorciers ne sont pas vraiment impliqués dans la sphère politique, bien qu'ils exercent une petite influence sur le Graf. Eberhauer a finalement plus de bouteille qu'Helseher, qui vient tout juste de s'éveiller aux problématiques politiques. Il a fait entendre sa colère auprès du Graf sur la question de l'impôt-parchemin. Ils ne savent pas grand-chose qui serait utile pour 
 
 
 <span id="page-131-0" data-folio="129"></span>les Personnages, mais ils sont persuadés que les Seigneurs des Lois Ehrlich et Hoflich ont voté pour les nouvelles taxes, puisque les espions de la guilde postés au Palais ont reporté la vive opposition de Wasmeier.
@@ -869,7 +869,7 @@ Siegfried Prunkvoll est l'actuel Chevalier Éternel, gardien cérémoniel de Mid
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 58 | 31 | 55 | 32 | 54 | 49 | 37  | 25  | 44 | 24  | 15 |
 
-**Compétences :** Athlétisme 59, Calme 57, Charme 29, Chevaucher (Cheval) 59, Commandement 29, Corps à corps (Base 73, Cavalerie 78, Escrime 68), Emprise sur les animaux 54, Esquive 59, Évaluation 28, Guérison 35, Intimidation 65, Langue (Bataille) 35, Métier (Maréchalferrant) 47, Musicien (Clavecin) 42, Pari 35, Ragot 27, Résistance à l'alcool 37, Savoir (Guerre 35, Héraldique 50, Middenheim 30), Soin aux animaux 35, Subornation 29
+**Compétences :** Athlétisme 59, Calme 57, Charme 29, Chevaucher (Cheval) 59, Commandement 29, Corps à corps (Base 73, Cavalerie 78, Escrime 68), Emprise sur les animaux 54, Esquive 59, Évaluation 28, Guérison 35, Intimidation 65, Langue (Bataille) 35, Métier (Maréchal-ferrant) 47, Musicien (Clavecin) 42, Pari 35, Ragot 27, Résistance à l'alcool 37, Savoir (Guerre 35, Héraldique 50, Middenheim 30), Soin aux animaux 35, Subornation 29
 
 **Talents :** Cœur vaillant, Coup puissant 2, Destinée (*Une mésaventure à la vue des murs de Wolfenburg*), Guerrier né, Lire/Écrire, Noblesse, Savoir-vivre (Nobles)
 
@@ -1010,7 +1010,7 @@ Pendant la semaine du Carnaval, le principal objectif d'Allavandrel est de conse
 
 **Le grand prêtre Ar-Ulric :** il ne le fréquente pas. Allavandrel ne s'intéresse pas outre mesure aux pratiques religieuses humaines, bien qu'il soit enclin à sympathiser avec les cultes de Taal et de Rhya.
 
-**Emmanuelle Schlagen, Favorite :** amis par intermittence depuis plusieurs années, ils ont eu quelques aventures occasionnelles, rien de plus. Allavandrel s'en réjouit, car il soupçonne fortement Emmanuelle d'être la maîtresse actuelle du Graf. Il ne sait rien de sa liaison avec Ar-Ulric, mais soupçonne, d'après son comportement, qu'elle fréquente peutêtre quelqu'un d'autre.
+**Emmanuelle Schlagen, Favorite :** amis par intermittence depuis plusieurs années, ils ont eu quelques aventures occasionnelles, rien de plus. Allavandrel s'en réjouit, car il soupçonne fortement Emmanuelle d'être la maîtresse actuelle du Graf. Il ne sait rien de sa liaison avec Ar-Ulric, mais soupçonne, d'après son comportement, qu'elle fréquente peut-être quelqu'un d'autre.
 
 **Les Dames de la cour :** amical avec Kirsten et Petra, il lui est arrivé de passer quelques longues soirées en compagnie de Petra. Il les a également escortées dans la ville à de nombreuses reprises. Il n'apprécie pas Natasha, qu'il trouve froide et triste.
 
@@ -1036,7 +1036,7 @@ Gotthard Wallenstein, Convenor c'est-à-dire coordonnateur, préside à la fois 
 
 **Compétences :** Calme 44, Charme 53, Chevaucher (Cheval) 57, Commandement 48, Corps à corps (Base 55, Escrime 50), Discrétion (Urbaine) 62, Divertissement (Narration) 53, Escamotage 58, Évaluation 49, Intimidation 37, Marchandage 68, Musicien (Clavecin) 48, Pari 63, Ragot 61, Résistance à l'alcool 45, Savoir (Héraldique 56, Middenheim 51, Reikland 51, Slaanesh 61), Signes secrets (Cultistes) 56, Subornation 63 **Talents :** Baratiner, Chanceux, Destinée (*La menace apparente t'obsède, la menace cachée te possède*), Escroquer, Identité Secrète, Insignifiant, Lire/Écrire, Négociateur, Noblesse, Noctambule, Savoir-vivre (Criminels, Guildes, Nobles), Sociable, Suborneur
 
-**Traits :** Arme (Rapière) +7, Corruption mentale (Accro à l'adrénaline), Préjugé (Indigents présomptueux, Rabatjoie, Régisseurs snobinards)
+**Traits :** Arme (Rapière) +7, Corruption mentale (Accro à l'adrénaline), Préjugé (Indigents présomptueux, Rabat-joie, Régisseurs snobinards)
 
 **Possessions :** vêtements de qualité ou miteux, selon le contexte, nécessaire de déguisement, sacoche contenant des pièces d'une valeur de 1 couronne, d10 doses de Délice de Ranald, fleur de lune et/ou mystracine, d10 bougies et un morceau de racine de gingembre
 
@@ -1234,7 +1234,7 @@ Petra s'implique beaucoup dans la société mondaine et part souvent se promener
 
 **Compétences :** Art (Écriture) 65, Athlétisme 70, Calme 51, Charme 87, Chevaucher (Cheval) 65, Commandement 67, Conduite d'attelage 65, Corps à corps (Base) 47, Divertissement (Narration) 82, Esquive 65, Évaluation 46, Intimidation 46, Intuition 69, Langue (Classique) 53, Marchandage 72, Pari 63, Perception 64, Ragot 95, Ramer 46, Résistance 67, Résistance à l'alcool 67, Savoir (Middenheim 63, Politique 58), Subornation 82
 
-**Talents :** Affable, Attirant, Destinée (*On t'offre un sanctuaire, mais tu comprends que tu ne pourras l'emporter avec toi*), Lire/Écrire, Noctambule, Perspicace, Savoirvivre (Nobles), Sociable
+**Talents :** Affable, Attirant, Destinée (*On t'offre un sanctuaire, mais tu comprends que tu ne pourras l'emporter avec toi*), Lire/Écrire, Noctambule, Perspicace, Savoir-vivre (Nobles), Sociable
 
 **Possessions :** vêtements de cour de qualité, bijoux d'une valeur de 35 CO, sacoche contenant des pièces pour une valeur de 3 CO
 
@@ -1334,7 +1334,7 @@ Reiner est un homme d'environ 40 ans, svelte et de taille moyenne. Les quelques 
 
 ### **Joachim Hoflich**
 
-Joachim est un jeune quinquagénaire de taille et de corpulence moyenne, avec des cheveux noirs coupés courts et des yeux grisvert. Calme et formel, il adopte une posture pleine de dignité, mais son humour ironique en surprend plus d'un. C'est un homme très observateur, déterminé et qui pardonne difficilement.
+Joachim est un jeune quinquagénaire de taille et de corpulence moyenne, avec des cheveux noirs coupés courts et des yeux gris-vert. Calme et formel, il adopte une posture pleine de dignité, mais son humour ironique en surprend plus d'un. C'est un homme très observateur, déterminé et qui pardonne difficilement.
 
 C'est pour ces raisons que Karl Heinz Wasmeier a décidé qu'il serait trop dangereux de le laisser en vie pendant le développement du complot de la Main Pourpre. Il a donc été tué et remplacé par le doppelgänger, qui imite ses manières et ses habitudes avec brio.
 

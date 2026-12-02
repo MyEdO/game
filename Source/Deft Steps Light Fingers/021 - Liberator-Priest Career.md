@@ -20,7 +20,7 @@ Liberator-Priests are inspired to fight against authority when it is used to cru
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     |     | h  | h   |
+| ④  |    |   |   | ③ | h  |     | ②   | h  | h   |
 
 ## **Career Path**
 
@@ -32,7 +32,7 @@ Liberator-Priests are inspired to fight against authority when it is used to cru
 
 **Trappings:** Discrete Symbol of Ranald, Leather Jack
 
-#### **Liberator-Priest – Brass 4**
+#### ② **Liberator-Priest – Brass 4**
 
 **Skills:** Athletics, Bribery, Dodge, Intimidate, Melee (Basic), Public Speaking
 
@@ -42,7 +42,7 @@ Protector), Read/Write
 
 **Trappings:** Hand Weapon, Holy Book (Ranald)
 
-#### **High Priest — Silver 1**
+#### ③ **High Priest — Silver 1**
 
 **Skills:** Evaluate, Language (Thieve's Tongue), Leadership, Lore (Local)
 
@@ -50,7 +50,7 @@ Protector), Read/Write
 
 **Trappings:** Initiate Apprentice, Shrine of Ranald, Street Urchin Band
 
-#### **People's Champion – Silver 3**
+#### ④ **People's Champion – Silver 3**
 
 **Skills:** Language (Any), Stealth (Urban)
 

@@ -1172,8 +1172,7 @@
         "desc": "Vous avez été formé à combattre côte à côte avec d'autres soldats. Chaque Personnage possédant le Talent Coude-à-coude compte comme deux combattants pour ce qui est de perdre un Avantage (voir page 134).",
         "source": {
           "book": "aux-armes",
-          "page": 140,
-          "note": "AA 13 l.43 imprime « Coudeà-coude » (césure de fin de ligne avalée à l'extraction Marker) ; la donnée porte le label complet « Coude-à-coude » — seul écart au verbatim de cette desc."
+          "page": 140
         },
         "combat": {
           "transferWeight": 2

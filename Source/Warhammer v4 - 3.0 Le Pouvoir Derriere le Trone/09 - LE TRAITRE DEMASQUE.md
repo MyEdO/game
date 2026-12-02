@@ -69,7 +69,7 @@ Hultz a la trentaine bien tassée, il est grand et carré d'épaules. Il n'a pas
 
 **Traits :** Arme (Coup-de-poing +7, Massue +9), Armure 2 (Bras 4, Corps 2, Tête 2)
 
-**Possessions :** cotte de mailles, gourdin, dague, coup-depoing, 3 CO, 11/–
+**Possessions :** cotte de mailles, gourdin, dague, coup-de-poing, 3 CO, 11/–
 
 ### **Anton Hundish, sorcier novice**
 
@@ -98,7 +98,7 @@ Wasmeier la contacte en lui envoyant des instructions codées par pigeon voyageu
 
 ### **« Frau Kenner »**
 
-Klaglich se rend au Palais sous ce déguisement chaque Festag pour livrer sa cargaison à Sparsam. Il lui a donné un laissezpasser qui lui donne accès au rez-de-chaussée. C'est comme ça qu'elle a pu entrer dans les appartements des Dames de la cour depuis les jardins et voler les lettres d'amour.
+Klaglich se rend au Palais sous ce déguisement chaque Festag pour livrer sa cargaison à Sparsam. Il lui a donné un laissez-passer qui lui donne accès au rez-de-chaussée. C'est comme ça qu'elle a pu entrer dans les appartements des Dames de la cour depuis les jardins et voler les lettres d'amour.
 
 Josef Gropius, un homme d'armes du Palais, trouvait Frau Kenner fort attirante, et l'a donc suivie jusque chez elle un soir, il y a quatre semaines de ça. Il l'a vue entrer dans l'Altquartier. Là, il a failli abandonner sa poursuite, mais sa curiosité a pris le dessus, et il a persévéré. Il l'a vue se rendre dans une auberge appelée « La Fosse ». Il a trouvé cela étrange, mais il en a déduit qu'elle devait effectuer une mission secrète pour quelqu'un d'important au Palais. Après quoi, il a décidé de la laisser tranquille. Comme tous les employés du Palais, Josef est digne de confiance. Il ne révélera cette information que s'il est interrogé par une personne en position d'autorité, comme un PNJ important.
 
@@ -229,11 +229,11 @@ Ainsi, même s'ils ont compris comment le mystérieux antagoniste fait chanter l
 
 #### **Accrochage avec les pions**
 
-La première chose que les Personnages doivent faire, c'est s'occuper des pions. S'ils hésitent, faites en sortir quelquesuns du repaire (n'importe lesquels sauf Klaglich) : cela les forcera à réagir pour les empêcher de s'échapper. Klaglich peut rejoindre le combat quelques Rounds plus tard, ou alors, si le groupe se sépare, elle peut être dans le repaire, en train d'essayer d'enfoncer la porte de la cellule de Reya : la mercenaire Dagmar pense que Reya ne sera pas relâchée contre rançon, mais tuée, et tente d'intervenir pour la sauver.
+La première chose que les Personnages doivent faire, c'est s'occuper des pions. S'ils hésitent, faites en sortir quelques-uns du repaire (n'importe lesquels sauf Klaglich) : cela les forcera à réagir pour les empêcher de s'échapper. Klaglich peut rejoindre le combat quelques Rounds plus tard, ou alors, si le groupe se sépare, elle peut être dans le repaire, en train d'essayer d'enfoncer la porte de la cellule de Reya : la mercenaire Dagmar pense que Reya ne sera pas relâchée contre rançon, mais tuée, et tente d'intervenir pour la sauver.
 
 Si vous voulez, il est possible qu'un PNJ s'échappe. Dans ce cas, le groupe doit réagir avant qu'il ou elle puisse alerter « le Chef ». Ils ne sont pas censés savoir que le pion qui s'est échappé n'a aucune idée de son identité.
 
-Une fois les pions mis hors d'état de nuire, les Personnages devraient trouver Reya et les lettres d'amour. Ils voudront sûrement aller en parler aux PNJ impliqués : s'ils choisissent Ar-Ulric, Reya exigera d'être ramenée à son oncle *sur-lechamp* ! De toute façon, Ar-Ulric n'est pas de sortie ce soir-là, et il sera difficile à localiser.
+Une fois les pions mis hors d'état de nuire, les Personnages devraient trouver Reya et les lettres d'amour. Ils voudront sûrement aller en parler aux PNJ impliqués : s'ils choisissent Ar-Ulric, Reya exigera d'être ramenée à son oncle *sur-le-champ* ! De toute façon, Ar-Ulric n'est pas de sortie ce soir-là, et il sera difficile à localiser.
 
 VII
 
@@ -460,7 +460,7 @@ C'est le majordome et valet Gaston qui s'occupe de la gestion de la maison. Sa c
 
 Deux portes verrouillées (à considérer comme des *Portes classiques* pour les Tests de **Crochetage**) mènent à la chambre de Lurk. Cet homme est une armée à lui tout seul, et Wasmeier l'a engagé pour ses talents de combattant. Un rideau cache un renfoncement petit comme un nid où Lurk dort. Ses habitudes alimentaires sont encore plus déplorables que celles de Wasmeier.
 
-Dans la chambre, on trouve le coffre à trésor personnel de Wasmeier (à considérer comme un Coffre au trésor pour les Tests de **Crochetage**). Il contient 500 CO en pièces, et 500 CO en bijoux divers, obtenus par Wasmeier dans sa jeunesse, quand il était sorcier. Dedans, on trouve aussi une Amulette enchantée qui compte trois sorts de *Grands feux d'U'Zhul*. Ils peuvent être activés un à la fois, en prononçant le mot de commande gravé au dos. Traitez ces sorts comme s'ils étaient lancés avec un DR +5. Le coffre contient aussi une broche d'opale enchantée qui contient le sort *Envol* (utilisable une seule fois). Elle s'active automatiquement avec un DR +5 si celui qui la porte tombe de plus de 10 mètres. Plusieurs grimoires et une sacoche de composants pour les sorts connus de Wasmeier sont rangés dans un compartiment séparé. Enfin, le coffre renferme aussi son stock de poison : 3 doses de Lotus noir, 5 doses de Racine de mandragore, et 7 doses de Brisecœur (voir **WFJDR**, p. 306).
+Dans la chambre, on trouve le coffre à trésor personnel de Wasmeier (à considérer comme un Coffre au trésor pour les Tests de **Crochetage**). Il contient 500 CO en pièces, et 500 CO en bijoux divers, obtenus par Wasmeier dans sa jeunesse, quand il était sorcier. Dedans, on trouve aussi une Amulette enchantée qui compte trois sorts de *Grands feux d'U'Zhul*. Ils peuvent être activés un à la fois, en prononçant le mot de commande gravé au dos. Traitez ces sorts comme s'ils étaient lancés avec un DR +5. Le coffre contient aussi une broche d'opale enchantée qui contient le sort *Envol* (utilisable une seule fois). Elle s'active automatiquement avec un DR +5 si celui qui la porte tombe de plus de 10 mètres. Plusieurs grimoires et une sacoche de composants pour les sorts connus de Wasmeier sont rangés dans un compartiment séparé. Enfin, le coffre renferme aussi son stock de poison : 3 doses de Lotus noir, 5 doses de Racine de mandragore, et 7 doses de Brise-cœur (voir **WFJDR**, p. 306).
 
 #### **Chambre forte**
 
@@ -556,7 +556,7 @@ Il comporte deux mâchoires en demi-cercle qui se referment lorsque la plaque au
 
 <span id="page-112-0" data-folio="110"></span>**Traits :** Arme +3, Bestial, Dressé (Guerre), Nerveux, Taille (Très Petit), Vol 100
 
-**Griffeur :** si Sénestre touche son adversaire à la tête, celuici subit un État *Aveuglé*.
+**Griffeur :** si Sénestre touche son adversaire à la tête, celui-ci subit un État *Aveuglé*.
 
 #### **Foudre et Tonnerre, chevaux de guerre**
 

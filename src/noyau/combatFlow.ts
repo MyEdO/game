@@ -499,6 +499,8 @@ import { TIME_COST } from '../engine/timeCost';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { findSpell, findSpellById } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Résout sous son id stable un sort du flux de combat. */
@@ -1214,8 +1216,9 @@ export function withAttackerAt(battle: BattleState, attacker: Combatant): Battle
   return { ...battle, combatants };
 }
 
-export function modificateursDeVisibiliteDuTir(get: Get<Jeu>, distanceM: number): ModLine[] {
-  return visibilityTestDRMods(get().travelPlan?.sea?.weather.visibilite, distanceM);
+export function modificateursDeVisibiliteDuTir(get: Get<Jeu & Partial<CatalogueDeLaPartie>>, distanceM: number): ModLine[] {
+  const etat = get();
+  return visibilityTestDRMods(etat.travelPlan?.sea?.weather.visibilite, distanceM, catalogueDu(etat));
 }
 
 function visibiliteDeLAttaque(get: Get<Jeu>, weapon: Weapon, distanceM: number, tirIndirect = false): ModLine[] {
@@ -9887,7 +9890,7 @@ function deciderLeTour(get: Get, set: SetFn, enemy: Combatant, justMounted: bool
       const poste = posteDeLaBataille(posteUid, batailleCourante.combatants)?.poste;
       if (!poste || pieceServie || (poste.crewIds ?? []).includes(enemy.id)) break;
       pieceServie = true;
-      serveAtPoste(enemy, poste, batailleCourante.combatants);
+      serveAtPoste(enemy, poste, batailleCourante.combatants, get().catalogue);
       batailleCourante.log.push(ev('detail', ligneDeTexte(tr('cs.manPoste', { name: nomDe(enemy), weapon: poste.item.label })), enemy.id));
       set({ battle: { ...batailleCourante } });
       bus.emit(EVT.SCENE_DIRTY);

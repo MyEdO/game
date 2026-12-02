@@ -4,6 +4,7 @@
  * (#2404), pris une fois. Un stockage absent ou qui lève ne casse aucun geste. Deux jeux sur un même stockage ne lisent
  * ni ne retirent que leurs sauvegardes (MyEdO/game#5306).
  */
+import { sousLeBanc } from '../noyau/persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   AUTO_SLOT, cleDEmplacement, ecrireLaSauvegarde, lireLaSauvegarde, prendreLesRetraitsDeSauvegardes,
@@ -19,7 +20,7 @@ const plein: Stockage = { getItem: () => null, setItem: () => undefined, removeI
 /** Le jeu des tests, sans contenu de projet. */
 const JEU: JeuQuiSauvegarde = { id: 'jeu-de-test', formatDuContenu: null };
 
-const save = (): SaveGame => snapshotSave(etatInitialDuJeu(), '2026-10-27T00:00:00.000Z');
+const save = (): SaveGame => snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-10-27T00:00:00.000Z');
 const autreFormat = (): string => JSON.stringify({ ...save(), version: 'autre-format' });
 
 describe('les emplacements de sauvegarde sur un stockage', () => {
@@ -82,7 +83,7 @@ describe('deux jeux sur un même stockage (MyEdO/game#5306)', () => {
   const FORMAT_DE_LA_BANDE = 'format-de-la-bande';
   const BANDE: JeuQuiSauvegarde = { id: 'roguelite', formatDuContenu: FORMAT_DE_LA_BANDE };
   const saveDeLaBande = (): SaveGame => snapshotSave(
-    { ...etatInitialDuJeu(), contenuDuProjet: { format: FORMAT_DE_LA_BANDE, donnees: { jour: 3 } } }, '2026-11-29T00:00:00.000Z');
+    sousLeBanc({ ...etatInitialDuJeu(), contenuDuProjet: { format: FORMAT_DE_LA_BANDE, donnees: { jour: 3 } } }), '2026-11-29T00:00:00.000Z');
 
   it('chaque jeu écrit sous ses clés et recharge sa save', () => {
     const s = stockageEnMemoire();

@@ -111,7 +111,7 @@ Peu importe les agissements des autres, Max se frayera un passage vers la victim
 
 #### **L'entraînement**
 
-Max acceptera de former tout Personnage méritant qui possède une Intelligence d'au moins 30 et qui a gagné son approbation par ses mots ou ses actions. Il en fera un étudiant en médecine ou un Médecin (**WFJDR**, p. 57) et pourra également enseigner à tout Personnage les Compétences présentes à la fois dans la carrière de Médecin et dans celle du Personnage en question. Tous les entraînements suivent les règles établies au *Chapitre 6* :*Entre deux Aventures*, dans le livre de règles de **WFJDR**.
+Max acceptera de former tout Personnage méritant qui possède une Intelligence d'au moins 30 et qui a gagné son approbation par ses mots ou ses actions. Il en fera un étudiant en médecine ou un Médecin (**WFJDR**, p. 57) et pourra également enseigner à tout Personnage les Compétences présentes à la fois dans la carrière de Médecin et dans celle du Personnage en question. Tous les entraînements suivent les règles établies au *Chapitre 6* : *Entre deux Aventures*, dans le livre de règles de **WFJDR**.
 
 S'il le souhaite, n'importe quel aventurier peut faire un Test de **Sociabilité Accessible (+20)** pour tenter de faire ami-ami avec un ou plusieurs des chats errants de Max. Bien évidemment, Max restera leur favori.
 
@@ -325,7 +325,7 @@ Luigi ne va nulle part sans ses deux « petits » cousins, Carlo et Furio. Ces d
 
 **Mort sur le Reik :** Aide de jeux 3
 
-À: Loorbeer et Kuhn Nos agents rappor tent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rappor ts réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche! L'Arch Lumen
+À : Loorbeer et Kuhn Nos agents rappor tent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rappor ts réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! L'Arch Lumen
 
 <span id="page-148-0" data-folio="149"></span>
 **Mort sur le Reik :** Aide de jeux 8

@@ -8,6 +8,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -180,7 +181,7 @@ describe('jouerALaTaverne', () => {
    * remplace sinon le départage général.
    */
   it('DR égal : les DEUX rangées opposent leur Compétence NUE — l’État ne vole pas la manche (LDB 12 l.160)', () => {
-    banc.recomposer(catalogueDuBanc({ ...get().catalogue.regles, [TAVERN_FAST_RULE]: true }));
+    reglerLaPartie(TAVERN_FAST_RULE, true);
     departageParLaNue();
   });
   function departageParLaNue(): void {
@@ -216,7 +217,7 @@ describe('jouerALaTaverne', () => {
 
   /** Au régime RAPIDE (NADJ 16 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
   it('zéro divergence de maths avec `resolveTavernRound` : le verdict final recompose EXACTEMENT depuis le meta figé', async () => {
-    banc.recomposer(catalogueDuBanc({ ...get().catalogue.regles, [TAVERN_FAST_RULE]: true }));
+    reglerLaPartie(TAVERN_FAST_RULE, true);
     await recomposeDepuisLeMetaFige();
   });
   async function recomposeDepuisLeMetaFige(): Promise<void> {

@@ -8,7 +8,9 @@ import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { actorIn } from './monde/combatants';
+import { t } from '../i18n';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
  *  (`forgerUnId`). MyEdO/game#5474 */
@@ -47,10 +49,18 @@ export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
 export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
   compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
 
+/** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
+ *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
+export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): string | null => (s.travelPlan ? t('carte.refus.enRoute') : null);
+
+/** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
+export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
+  compagnies.map((c) => (c.id === id ? changer(c) : c));
+
 /** Le patch qui pose `position` à la compagnie du groupe, seule changée : l'écriture unique de la position du groupe.
  *  MyEdO/game#5474 */
 export const avecLaPosition = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>, position: RefDeLieu | null): Pick<Jeu, 'compagnies'> =>
-  ({ compagnies: s.compagnies.map((c) => (c.id === s.compagnieDuGroupe ? { ...c, position } : c)) });
+  ({ compagnies: avecLaCompagnie(s.compagnies, s.compagnieDuGroupe, (c) => ({ ...c, position })) });
 
 /** MyEdO/game#5251 */
 export function reserveDuHeros(s: Pick<Jeu, 'compagnies'>, id: string): { compagnie: IdDeCompagnie; membre: MembreDeLaReserve } | undefined {
@@ -106,6 +116,13 @@ export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: Pla
 export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession): IdDeCompagnie | undefined {
   const place = placeDuHeros(s, p.ownerId);
   return place && compagnieDeLaPlace(s, place);
+}
+
+/** La faction dont `c` est membre : celle de la compagnie de sa place pour un héros placé (`placeDuHeros`), sinon la
+ *  sienne (`Combatant.faction`, un PNJ). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 ; MyEdO/game#5474 */
+export function factionDuMembre(s: EtatDesCompagnies, c: { id?: string; faction?: Id<'faction'> }): Id<'faction'> | undefined {
+  const place = c.id === undefined ? undefined : placeDuHeros(s, c.id);
+  return place ? compagnieParId(s, compagnieDeLaPlace(s, place))?.faction : c.faction;
 }
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */

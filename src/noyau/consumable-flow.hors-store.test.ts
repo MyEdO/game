@@ -17,7 +17,11 @@ import { alcoholFailures, soberUpDissipate } from '../engine/drunkenness';
 import { testValue } from '../engine/skills';
 import { hasTrait } from '../engine/traits/dispatch';
 import { applierDe } from './cascade';
-import { editableEntries, enregistrerEntree } from '../data/atelierDuCodex';
+import { enregistrerEntree } from '../data/atelierDuCodex';
+import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
+import { bibliothequeDe, composer } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { resetData } from '../data/overrides';
 import { findTrappingById } from '../data';
 import type { Combatant } from '../engine/types';
 import type { BattleState } from './etat';
@@ -228,13 +232,15 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
     banc.getState().jetValider('test');
     expect(alcoholFailures(banc.getState().party[0])).toBe(1);
 
-    const entrees = editableEntries('trappings');
+    const entrees = entreesDeLaCategorie('trappings', bibliothequeDe(catalogueDuProcessus()));
     const index = entrees.findIndex((entree) => entree.id === id);
     const resultat = enregistrerEntree('trappings', {
       ...entrees[index],
       consumable: { ...flow, test: { ...flow.test, difficulty: 'intermediaire' } },
-    }, index);
+    }, index, [], catalogueDuProcessus());
     if (!resultat.ok) throw new Error(resultat.erreurs.join('\n'));
+    resultat.poserALaBaseVivante();
+    banc.recomposer(composer(resultat.bibliotheque, banc.getState().catalogue.composition));
     try {
       banc.getState().utiliserLObjet('verre-edite');
       seedBattleRng(14);
@@ -243,7 +249,7 @@ describe('difficulté de consommation (LDB 09 l.475, MDG 16 l.411)', () => {
       banc.getState().jetValider('test');
       expect(alcoholFailures(banc.getState().party[1])).toBe(0);
     } finally {
-      resultat.reprendre();
+      resetData();
     }
   });
 });

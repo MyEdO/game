@@ -6,7 +6,7 @@
  */
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { Combatant } from '../engine/types';
-import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { refCouvre } from '../data/schemas/grammaire/ref';
 import {
@@ -37,7 +37,7 @@ import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type Jeu, typ
 import type { NightEntry } from './restFlow';
 import type { PendingBase } from './rollFlowFactory';
 import type { PairedSense } from '../engine/ops';
-import { crewRoles, dataLabel, findCrewRoleById, findCrewTestTypeById, findTrappingById, findSeaShantyById } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { estNavire, milieuDeLaCoque, profilNavalDe } from '../engine/coque';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { exposedCrew, propulsionAvarieeDuNavire } from '../engine/shipCritical';
@@ -85,8 +85,8 @@ export const BENCHED = 'repos';
 
 /** Un marin est-il FORMÉ pour un rôle à bord (`competencesDuRole`) : il porte une de ses Compétences ET
  *  peut en tenter le Test (`peutTenter`) — LDB 09 l.30. PUR. */
-function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee): boolean {
-  const role = findCrewRoleById(roleId);
+function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, cat: Catalogue): boolean {
+  const role = entreeDe('crewRoles', roleId, cat);
   return !!role && competencesDuRole(role, navigation).some((s) =>
     (c.skills ?? []).some((k) => refCouvre(s, k)) && peutTenter(c, { skill: s }));
 }
@@ -97,64 +97,65 @@ function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee): 
  * FORMÉ encore libre (un titulaire par poste → on ÉTALE l'équipage au lieu d'entasser 2 PJ sur le même) ; le reste
  * tombe **Mousse** (rôle par défaut, l.15) s'il sait Voile/Ramer. Les rôles ÉPINGLÉS (`shipRole`) sont respectés —
  * et un poste épinglé PEUT avoir plusieurs titulaires (l.9). Renvoie `crewId → roleId`. PUR. */
-export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigation: RefDesignee): Map<string, string> {
+export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): Map<string, string> {
   const out = new Map<string, string>();
-  const testType = findCrewTestTypeById(testTypeId);
+  const testType = entreeDe('crewTestTypes', testTypeId, cat);
   if (!testType) return out;
   const apte = exposedCrew(crew);
   const free = new Set<string>();
   for (const c of apte) { if (c.shipRole) out.set(c.id, c.shipRole); else free.add(c.id); } // épinglés respectés (dont 'repos')
-  const parDefaut = roleParDefaut()?.id;
+  const parDefaut = roleParDefaut(cat)?.id;
   // Rôles SPÉCIFIQUES (hors rôle par défaut), ESSENTIEL d'abord : UN titulaire chacun = le meilleur marin FORMÉ encore libre.
   const specific = testType.roles.filter((r) => r !== parDefaut)
     .sort((a, b) => (a === testType.essential.id ? -1 : b === testType.essential.id ? 1 : 0));
   for (const roleId of specific) {
     if ([...out.values()].includes(roleId)) continue; // déjà tenu (épinglé)
-    const role = findCrewRoleById(roleId)!;
+    const role = entreeDe('crewRoles', roleId, cat)!;
     // Meilleur marin FORMÉ encore libre : `partyBest` (skill/characteristic indéfinis → `testValue`=0) score PUREMENT sur
     // `crewRoleValue`. Le `.filter` préserve l'ordre d'`apte` → first-max identique à la boucle strict-`>` d'origine.
-    const candidates = apte.filter((c) => free.has(c.id) && trainedForRole(c, roleId, navigation));
-    const winner = partyBest(candidates, {}, (c) => crewRoleValue(c, role, navigation).value ?? -Infinity)?.actor;
+    const candidates = apte.filter((c) => free.has(c.id) && trainedForRole(c, roleId, navigation, cat));
+    const winner = partyBest(candidates, {}, (c) => crewRoleValue(c, role, navigation, undefined, cat).value ?? -Infinity, undefined, cat)?.actor;
     if (winner) { out.set(winner.id, roleId); free.delete(winner.id); }
   }
   // Le reste → rôle par défaut (MDG 14 l.15) s'il en a la formation.
   if (parDefaut && testType.roles.some((r) => r === parDefaut)) for (const id of free) {
     const c = apte.find((x) => x.id === id)!;
-    if (peutTenter(c) && trainedForRole(c, parDefaut, navigation)) out.set(id, parDefaut);
+    if (peutTenter(c) && trainedForRole(c, parDefaut, navigation, cat)) out.set(id, parDefaut);
   }
   return out;
 }
 
 /** Rôle d'équipage à Compétence de propulsion (`crew-roles.json` ; MDG 14 l.24-32, l.69). PUR. */
-function roleDePropulsion(roleId: string | undefined): boolean {
-  const role = roleId ? findCrewRoleById(roleId) : undefined;
+function roleDePropulsion(roleId: string | undefined, cat: Catalogue): boolean {
+  const role = entreeDe('crewRoles', roleId, cat);
   return !!role?.skills.some((s) => estCompetenceDePropulsion(s.id));
 }
 
 /** Membres d'équipage IMPLIQUÉS dans le maniement des voiles ou des avirons (MDG 13 l.111) : les aptes
  *  dont le poste de Progression (`shipDefaultRoles`) est un rôle de propulsion, plus les `manieurs` du
  *  jour (MDG 13 l.22-24, l.111). PUR. */
-export function equipageImplique(party: readonly Combatant[], manieurs: readonly string[], navigation: RefDesignee): Combatant[] {
+export function equipageImplique(party: readonly Combatant[], manieurs: readonly string[], navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): Combatant[] {
   const apte = equipageApte(party);
-  const postes = shipDefaultRoles(apte, 'progression', navigation);
-  return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id)));
+  const postes = shipDefaultRoles(apte, 'progression', navigation, cat);
+  return apte.filter((c) => manieurs.includes(c.id) || roleDePropulsion(postes.get(c.id), cat));
 }
 
 /** Compétence de Navigation de la coque `ship` dans le milieu de la rencontre ou du voyage (`propulsionDuNavire`).
  *  MSRC 07 l.11-17 ; MDG 13 l.18-19. */
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
-  const milieu = milieuDeLaCoque(ship, get().travelPlan);
+  const { travelPlan, catalogue } = get();
+  const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
   return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;
 }
 
-export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], testTypeId: string, navigation: RefDesignee): CrewAssignment[] {
-  const roleSet = new Set<string>(findCrewTestTypeById(testTypeId)?.roles ?? []);
+export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], testTypeId: string, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
+  const roleSet = new Set<string>(entreeDe('crewTestTypes', testTypeId, cat)?.roles ?? []);
   const crew = (ship.crewIds ?? [])
     .map((id) => combatants.find((c) => c.id === id))
     .filter((c): c is Combatant => !!c);
   // Une entrée PAR titulaire de rôle (le rôle vient du défaut GLOBAL `shipDefaultRoles` : essentiel rempli + PJ étalés).
   // Filtré aux rôles de CE Test (exclut 'repos' et les rôles d'un autre Test). MULTI possible si épinglé (MDG 14 l.9).
-  const roles = shipDefaultRoles(crew, testTypeId, navigation);
+  const roles = shipDefaultRoles(crew, testTypeId, navigation, cat);
   const out: CrewAssignment[] = [];
   for (const c of exposedCrew(crew)) {
     const roleId = roles.get(c.id);
@@ -170,10 +171,13 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
  * rôle qu'AUCUN PJ n'occupe (l.41). PARTAGÉ par la manœuvre ET la bordée (`testTypeId`). `partyIds` = les PJ.
  * `sense` (Test à sens dominant, ex. Vigie visuelle, #149) écarte la pénalité sensorielle hors-sujet du RANKING
  * du marin représentant — parité avec la valeur de Test (#158). PUR. */
-export function crewTestContributors(ship: Combatant, combatants: Combatant[], testTypeId: string, partyIds: Set<string>, navigation: RefDesignee, sense?: PairedSense): CrewAssignment[] {
-  const roleVal = (a: CrewAssignment) => { const r = findCrewRoleById(a.roleId); return r ? crewRoleValue(a.crew, r, navigation, sense).value ?? -Infinity : 0; };
+export function crewTestContributors(ship: Combatant, combatants: Combatant[], testTypeId: string, partyIds: Set<string>, navigation: RefDesignee, sense?: PairedSense, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
+  const roleVal = (a: CrewAssignment) => {
+    const role = entreeDe('crewRoles', a.roleId, cat);
+    return role ? crewRoleValue(a.crew, role, navigation, sense, cat).value ?? -Infinity : 0;
+  };
   const byRole = new Map<string, CrewAssignment[]>();
-  for (const a of shipCrewAssignments(ship, combatants, testTypeId, navigation)) (byRole.get(a.roleId) ?? byRole.set(a.roleId, []).get(a.roleId)!).push(a);
+  for (const a of shipCrewAssignments(ship, combatants, testTypeId, navigation, cat)) (byRole.get(a.roleId) ?? byRole.set(a.roleId, []).get(a.roleId)!).push(a);
   const out: CrewAssignment[] = [];
   for (const group of byRole.values()) {
     const pjs = group.filter((a) => partyIds.has(a.crew.id));
@@ -195,8 +199,8 @@ export function withCrewActed(crewActed: Record<string, string[]> | undefined, s
  * si la coque EST le navire de campagne, sinon `moraleBase()` (équipage neuf). Dérivé à l'usage, jamais stocké sur la coque.
  */
 export function shipMoraleScore(get: Get, ship: Combatant): number {
-  const vessel = get().vessel;
-  return vessel && estLeNavireDeCampagne(ship, vessel) ? vessel.morale.score : moraleBase();
+  const { vessel, catalogue } = get();
+  return vessel && estLeNavireDeCampagne(ship, vessel) ? vessel.morale.score : moraleBase(catalogue);
 }
 
 /**
@@ -315,7 +319,7 @@ export function contracterABord(
  * morts/inconscients de combat (Éclats, critiques « Équipage ») alimentent aussi le déficit. Lit l'état persistant
  * du vaisseau de campagne comme `shipMoraleScore`. */
 export function shipUndercrew(get: Get, ship: Combatant, combatants: Combatant[]): UndercrewPenalty {
-  const nominal = profilNavalDe(ship)?.crew ?? 0;
+  const nominal = profilNavalDe(ship, get().catalogue)?.crew ?? 0;
   // Équipage ABSTRAIT (MDG 14 l.39 : « la performance des Personnages représente celle de tout l'équipage ») → le
   // complément NOMINAL est réputé PRÉSENT ; seule l'ATTRITION RÉELLE creuse le Manque de bras : les marins NOMMÉS
   // tombés au combat (Éclats, critique « Équipage ») + les pertes de CAMPAGNE (Embrigadement `crewLost`, MDG 15 l.245).
@@ -379,7 +383,8 @@ export function dureeDeChanson(sl: number): number {
 }
 
 export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, shantyId: string, sl: number): EntreeDuJournal[] {
-  const shanty = findSeaShantyById(shantyId);
+  const { catalogue } = get();
+  const shanty = entreeDe('seaShanties', shantyId, catalogue);
   if (!shanty) return [];
   const label = SHANTY_LABEL(shanty.label);
   const minutes = dureeDeChanson(sl);
@@ -387,11 +392,11 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const combatants = get().battle?.combatants ?? get().party;
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
   const lines: EntreeDuJournal[] = [ligneDeTexte(t('crew.shantyStart', { name: nomDe(singer), shanty: shanty.label, min: minutes }))];
-  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
+  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
   if (shanty.captainOps?.length) {
-    const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship));
+    const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship), catalogue);
     const captain = crew.find((c) => roles.get(c.id) === 'capitaine');
-    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
+    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until, catalogue }));
     else lines.push(ligneDeTexte(t('crew.noCaptain')));
   }
   singer.singingShanty = { shantyId, label };
@@ -432,10 +437,10 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
  * (sinon elle serait « prise » d'emblée, l'ensemble vide étant vacuément vaincu). Mute EN PLACE, renvoie le
  * journal ; idempotent (une unité déjà résolue reste `outOfRencontre`). Appelé par `checkBattleOver`.
  */
-export function resolveShipUnits(combatants: Combatant[]): EntreeDuJournal[] {
+export function resolveShipUnits(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   for (const hull of combatants) {
-    if (!estNavire(hull) || !hull.crewIds?.length || !hull.wounds) continue;
+    if (!estNavire(hull, cat) || !hull.crewIds?.length || !hull.wounds) continue;
     const crew = hull.crewIds
       .map((id) => combatants.find((c) => c.id === id))
       .filter((c): c is Combatant => !!c);
@@ -461,7 +466,7 @@ export function resolveShipUnits(combatants: Combatant[]): EntreeDuJournal[] {
  * l'initiative après elle et rattachée à son équipage. Passe AVANT `resolveShipUnits`, qui sinon déclarerait
  * la coque prise. Mute EN PLACE, renvoie le journal. Appelé par `checkBattleOver`. MDG 15 l.150, l.171
  */
-export function monterLesVagues(battle: BattleState, scene: Scene): EntreeDuJournal[] {
+export function monterLesVagues(battle: BattleState, scene: Scene, cat: Catalogue = catalogueDuProcessus()): EntreeDuJournal[] {
   const lines: EntreeDuJournal[] = [];
   for (const hull of [...battle.combatants]) {
     const r = hull.reserveDAbordage;
@@ -469,7 +474,7 @@ export function monterLesVagues(battle: BattleState, scene: Scene): EntreeDuJour
     if (!hull.crewIds.every((id) => { const c = inBattleId(battle, id); return !c || isOutOfAction(c); })) continue;
     const base = battle.combatants.length;
     const marin = (i: number): Combatant => {
-      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined);
+      const c = spawnEnemy({ ref: r.ref }, `${hull.id}-vague-${base}-${i}`, undefined, undefined, cat);
       c.kind = hull.kind;
       return c;
     };
@@ -495,14 +500,14 @@ export function monterLesVagues(battle: BattleState, scene: Scene): EntreeDuJour
  * de journal (delta + changement de bande éventuel — « Des canailles que je ne parviens pas à mater »).
  */
 export function applyShipMoraleDelta(get: Get, set: SetFn, ship: Combatant, delta: number): EntreeDuJournal[] {
-  const vessel = get().vessel;
+  const { vessel, catalogue } = get();
   if (!delta || !vessel || !estLeNavireDeCampagne(ship, vessel)) return [];
   const before = vessel.morale.score;
   const after = before + delta;
   set({ vessel: { ...vessel, morale: { ...vessel.morale, score: after } } });
   const lines = [ligneDeTexte(t('crew.moraleDelta', { delta: `${delta > 0 ? '+' : ''}${delta}`, before, after }))];
-  const bandAfter = moraleBand(after);
-  if (bandAfter.id !== moraleBand(before).id) lines.push(ligneDeTexte(t('crew.moraleBand', { titre: bandAfter.label })));
+  const bandAfter = moraleBand(after, catalogue);
+  if (bandAfter.id !== moraleBand(before, catalogue).id) lines.push(ligneDeTexte(t('crew.moraleBand', { titre: bandAfter.label })));
   return lines;
 }
 
@@ -556,20 +561,20 @@ type MoraleRoll = { id: string; label: string; rolled: number };
  * sont injectés que pour le recalcul de CETTE semaine, jamais persistés dans `morale.factors` (édités par l'auteur).
  * MDG 14 l.172, l.208 ; #216/#229/#4058. RNG injecté.
  */
-export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision: string | null, week: number, maladie: boolean, rng: RNG): VesselWeekOutcome {
-  const wageBrass = weeklyCrewWageBrass(vessel.crew);
+export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision: string | null, week: number, maladie: boolean, rng: RNG, cat: Catalogue = catalogueDuProcessus()): VesselWeekOutcome {
+  const wageBrass = weeklyCrewWageBrass(vessel.crew, cat);
   const lines: EntreeDuJournal[] = [];
   let paidFactor: string | null = null;
   let paidLine: string | null = null;
   let costBrass = 0;
   let wagesOwed = vessel.wagesOwed ?? 0;
-  if (wageBrass > 0 && decision && isPayChoice(decision)) {
-    if (isFreePayChoice(decision)) {
+  if (wageBrass > 0 && decision && isPayChoice(decision, cat)) {
+    if (isFreePayChoice(decision, cat)) {
       paidFactor = decision;
       wagesOwed += wageBrass;
       paidLine = t('crew.unpaid', { money: formatMoney(fromBrass(wageBrass)) });
     } else {
-      costBrass = payChoiceCostBrass(wageBrass, decision);
+      costBrass = payChoiceCostBrass(wageBrass, decision, cat);
       const cost = fromBrass(costBrass);
       if (canAfford(purse, cost)) {
         paidFactor = decision;
@@ -577,7 +582,7 @@ export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision
       } else {
         // Bourse insuffisante → repli sur le choix GRATUIT du registre + dette (défaut de la cadence
         // auto ; en Conseil de bord manuel l'option non payable est désactivée, ce repli ne s'y produit pas).
-        paidFactor = freePayChoiceId();
+        paidFactor = freePayChoiceId(cat);
         costBrass = 0;
         wagesOwed += wageBrass;
         paidLine = t('crew.cannotPay', { money: formatMoney(cost) });
@@ -585,24 +590,24 @@ export function resolveVesselWeek(vessel: CampaignVessel, purse: Money, decision
     }
     lines.push(ligneDeTexte(paidLine));
   }
-  const injectes = [...(paidFactor ? [paidFactor] : []), ...(maladie ? facteursDeMaladieFaitRage() : [])];
+  const injectes = [...(paidFactor ? [paidFactor] : []), ...(maladie ? facteursDeMaladieFaitRage(cat) : [])];
   const factorsThisWeek = [...vessel.morale.factors, ...injectes.filter((f) => !vessel.morale.factors.includes(f))];
   const before = vessel.morale.score;
-  const r = recalcMorale(before, factorsThisWeek, rng);
+  const r = recalcMorale(before, factorsThisWeek, rng, cat);
   const newVessel: CampaignVessel = {
     ...vessel,
     morale: { ...vessel.morale, score: r.score, lastMoraleWeek: week },
     ...(wagesOwed ? { wagesOwed } : {}),
   };
-  lines.push(ligneDeTexte(t('crew.moraleRecalc', { score: r.score, band: moraleBand(r.score).label })), ...r.lines.map((l) => ligneDeTexte(l)));
+  lines.push(ligneDeTexte(t('crew.moraleRecalc', { score: r.score, band: moraleBand(r.score, cat).label })), ...r.lines.map((l) => ligneDeTexte(l)));
   return { vessel: newVessel, paidLine, costBrass, factorRolls: r.rolls, delta: r.delta, before, after: r.score, lines };
 }
 
 /** Décision de paie PAR DÉFAUT de la cadence auto (#216) : paie RÉGULIÈRE dès qu'il y a un équipage
  *  salarié — `resolveVesselWeek` bascule seul sur le repli « bourse insuffisante » (dette) si besoin ;
  *  null sans équipage salarié. PUR. */
-function defaultPayDecision(wageBrass: number): string | null {
-  return wageBrass > 0 ? recommendedPayChoiceId() : null;
+function defaultPayDecision(wageBrass: number, cat: Catalogue): string | null {
+  return wageBrass > 0 ? recommendedPayChoiceId(cat) : null;
 }
 
 /**
@@ -627,12 +632,12 @@ export function tickCampaignVesselWeek(get: Get, set: SetFn, today: number, rng:
     if (conseil.phase === 'choix') set({ pendingCouncil: { ...conseil, today } });
     return [];
   }
-  const wageBrass = weeklyCrewWageBrass(vessel.crew);
+  const wageBrass = weeklyCrewWageBrass(vessel.crew, catalogue);
   if (!cadenceAuto() && wageBrass > 0 && !get().battle) {
     set({ pendingCouncil: { today, wageBrass, phase: 'choix' } });
     return [];
   }
-  return reglerLesSemaines(get, set, defaultPayDecision(wageBrass), week, rng).lines;
+  return reglerLesSemaines(get, set, defaultPayDecision(wageBrass, catalogue), week, rng).lines;
 }
 
 /** Semaines que le Conseil de bord en phase `choix` règle d'une décision : de `lastMoraleWeek + 1` à sa semaine. */
@@ -645,11 +650,12 @@ export function semainesDuConseil(s: Jeu & Partial<CatalogueDeLaPartie>): number
  *  recalcul du Moral par semaine, sous la même `decision`. Débite le groupe semaine après semaine (la solvabilité de
  *  chaque semaine lit la bourse restante). Renvoie le procès-verbal cumulé du bloc. */
 function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: number, rng: RNG): Pick<VesselWeekOutcome, 'factorRolls' | 'delta' | 'before' | 'after' | 'lines'> {
-  let vessel = garanti(get().vessel, week, 'navire de campagne');
-  const maladie = maladieFaitRage(get().party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur);
+  const { vessel: navire, party, catalogue } = get();
+  let vessel = garanti(navire, week, 'navire de campagne');
+  const maladie = maladieFaitRage(party, porteursABord(get, set).find((p) => p.id === WORLD_STEP_OWNER)?.porteur, catalogue);
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
-    const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng);
+    const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng, catalogue);
     if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
@@ -698,7 +704,8 @@ export function choixDePaieOuverts(s: Jeu & Partial<CatalogueDeLaPartie>): strin
   if (!p || p.phase !== 'choix' || !s.vessel) return [];
   const bourse = partyMoneyTotal(() => s);
   const semaines = semainesDuConseil(s);
-  return payChoices().map((c) => c.factorId).filter((id) => isFreePayChoice(id) || canAfford(bourse, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id))));
+  const cat = catalogueDu(s);
+  return payChoices(cat).map((c) => c.factorId).filter((id) => isFreePayChoice(id, cat) || canAfford(bourse, fromBrass(semaines * payChoiceCostBrass(p.wageBrass, id, cat))));
 }
 
 /** Refus d'un choix de paie du Conseil : la bourse ne couvre pas ce choix ; `null` sinon. Lu par le choix de la paie
@@ -709,14 +716,16 @@ export function refusDeChoixDePaie(s: Jeu & Partial<CatalogueDeLaPartie>, decisi
 
 /** Les chansons que réglage `chansonDeMarin.chanson` accepte : celles que le chanteur de `pendingShanty` connaît (`knownShanties`) et que
  *  le catalogue porte, tant que le jet n'est pas tombé. MDG 09 l.32-40. */
-export function chansonsDuChanteur(s: Jeu): string[] {
+export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): string[] {
   const p = s.pendingShanty;
   const chanteur = p && !p.result && s.battle ? inBattleId(s.battle, p.singerId) : undefined;
-  return chanteur ? knownShanties(chanteur).flatMap((id) => findSeaShantyById(id)?.id ?? []) : [];
+  if (!chanteur) return [];
+  const cat = catalogueDu(s);
+  return knownShanties(chanteur).filter((id) => entreeDe('seaShanties', id, cat));
 }
 
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */
-const roleParDefaut = () => crewRoles.find((r) => r.parDefaut);
+const roleParDefaut = (cat: Catalogue) => collectionDuCatalogue('crewRoles', cat).find((r) => r.parDefaut);
 
 /** Le poste d'un membre de l'équipage : son rôle, et le registre qui l'y compte ; sans registre, il tient le rôle par
  *  défaut (`roleParDefaut`). */
@@ -744,13 +753,13 @@ export const postesDuTirage = (s: Pick<JeuDuNoyau, 'party' | 'vessel' | 'catalog
 
 /** Le poste d'indice `i` parmi les `postesDuTirage` : les inscrits aux registres dans leur ordre, chaque inscrit un
  *  poste ; les postes au-delà tiennent le rôle par défaut (`roleParDefaut`). MDG 14 l.15 ; MDG 12 l.85 */
-export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number): PosteDuBord {
+export function posteDuMembre(s: Pick<Jeu, 'vessel'>, i: number, cat: Catalogue = catalogueDuProcessus()): PosteDuBord {
   let reste = i;
   for (const h of inscritsDuBord(s)) {
     if (reste < h.count) return { roleId: h.roleId, registre: h.registre };
     reste -= h.count;
   }
-  return { roleId: garanti(roleParDefaut(), 'parDefaut', 'rôle d’équipage par défaut').id };
+  return { roleId: garanti(roleParDefaut(cat), 'parDefaut', 'rôle d’équipage par défaut').id };
 }
 
 function modifierUnRegistre(vessel: CampaignVessel, { roleId, registre }: PosteDuBord, compte: number): CampaignVessel {
@@ -807,7 +816,7 @@ export function applyVesselCrewLoss(
   if (typeof selection === 'function') {
     for (let n = 0; n < variation && nombreDInscrits(suivant); n++) {
       const postes = Math.max(nominal - before - n, nombreDInscrits(suivant));
-      suivant = modifierUnRegistre(suivant, posteDuMembre({ vessel: suivant }, selection(postes)), -1);
+      suivant = modifierUnRegistre(suivant, posteDuMembre({ vessel: suivant }, selection(postes), catalogue), -1);
     }
   } else if ('postes' in selection) {
     for (const poste of selection.postes.slice(0, variation)) suivant = modifierUnRegistre(suivant, poste, -1);
@@ -822,9 +831,9 @@ export function applyVesselCrewLoss(
 
 /** Le membre de l'équipage au `poste` comme combattant : le profil de son rôle (`CrewRoleData.profil`), nommé par son
  *  rôle, en camp `pnj`, sans case. MDG 14 l.305-380 */
-export function membreDuBord(poste: PosteDuBord, id: string): Combatant {
-  const role = garanti(findCrewRoleById(poste.roleId), poste.roleId, 'rôle d’équipage');
-  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined), kind: 'pnj', label: dataLabel(role.label) };
+export function membreDuBord(poste: PosteDuBord, id: string, cat: Catalogue = catalogueDuProcessus()): Combatant {
+  const role = garanti(entreeDe('crewRoles', poste.roleId, cat), poste.roleId, 'rôle d’équipage');
+  return { ...spawnEnemy({ ref: role.profil.id }, id, undefined, undefined, cat), kind: 'pnj', label: dataLabel(role.label) };
 }
 
 /** Un membre de l'équipage au `poste` meurt : l'effectif perd une personne (`applyVesselCrewLoss`), et son registre une
@@ -845,13 +854,13 @@ export function perdreUnMembreDuBord(get: Get, set: SetFn, poste: PosteDuBord): 
  * la porte SILENCIEUSE du canal (`deMonde`) — un dé par membre présent. RNG injecté. Renvoie le journal.
  */
 export function resolveShoreLeaveDesertion(get: Get, set: SetFn, rng: RNG): EntreeDuJournal[] {
-  const vessel = get().vessel;
+  const { vessel, catalogue } = get();
   if (!vessel) return [];
-  const threshold = moraleBand(vessel.morale.score).desertionRoll;
+  const threshold = moraleBand(vessel.morale.score, catalogue).desertionRoll;
   if (!threshold) return []; // Moral > 75 : bande sans seuil de désertion (MDG 14 l.187-191)
   const present = shipboardSouls(get()).crew;
   const postes: PosteDuBord[] = [];
-  for (let i = 0; i < present; i++) if (deMonde(rng) <= threshold) postes.push(posteDuMembre({ vessel }, i));
+  for (let i = 0; i < present; i++) if (deMonde(rng) <= threshold) postes.push(posteDuMembre({ vessel }, i, catalogue));
   if (!postes.length) return [];
   return [ligneDeTexte(t('crew.desertion', { n: postes.length })), ...applyVesselCrewLoss(get, set, postes.length, { postes }).lignes];
 }
@@ -872,7 +881,7 @@ export function creerActionsDeLEquipage(get: Get, set: SetFn) {
     affecterAuRoleABord: (crewId, role) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipRole: role || undefined }))),
     affecterALaStation: (crewId, station) => set((s) => ecrireActeur(s, crewId, (c) => ({ ...c, shipStation: station || undefined }))),
     approvisionnerLaPiece: (posteUid, ammoUid) => {
-      const b = get().battle;
+      const { battle: b, catalogue } = get();
       const poste = b && posteDeLaBataille(posteUid, b.combatants)?.poste;
       if (!b || !poste) return;
       // Le poste est PARTAGÉ par référence avec `mannedPoste` du chef (serveChef) → muter la même instance
@@ -880,7 +889,7 @@ export function creerActionsDeLEquipage(get: Get, set: SetFn) {
       // arme : la décharge lui ôte aussi son coup (`choisirLaMunition`).
       const chef = poste.crewIds?.[0] ? inBattleId(b, poste.crewIds[0]) : undefined;
       const gun = chef?.mannedPoste === poste ? chef.weapons.find((w) => w.uid === poste.item.uid) : undefined;
-      choisirLaMunition(findTrappingById, gun ? chef : undefined, gun, ammoUid ?? undefined, poste);
+      choisirLaMunition((id) => entreeDe('trappings', id, catalogue), gun ? chef : undefined, gun, ammoUid ?? undefined, poste, catalogue);
       set({ battle: { ...b } });
     },
   } satisfies FabriqueDuNoyau;

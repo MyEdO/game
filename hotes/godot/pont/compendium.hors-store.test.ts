@@ -6,10 +6,15 @@
  */
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { erreurDe, table, type Reponse } from './pont.testkit';
+import { drainer, erreurDe, table, type Reponse } from './pont.testkit';
+import { remettreLaDonnee } from '../../../src/hote/catalogue.testkit';
+import { jeuBranche } from '../../../src/noyau/branchement';
+import type { JeuDuNoyau } from '../../../src/noyau/machinerieDuNoyau';
+import { bibliothequeDeLHote } from '../../../src/hote/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../../../src/data/schemas/catalogue/catalogue';
 import type { Bouton, Choix, Entite, Formulaire } from '../../../src/hote/elements';
 import type { ZonesDuCompendium } from '../../../src/hote/compendium';
-import { datasetArray, datasetObject, resetData, setDataset, setEnTete } from '../../../src/data/overrides';
+import { datasetArray, datasetObject, setDataset, setEnTete } from '../../../src/data/overrides';
 import { hash32 } from '../../../src/lib/hash';
 import { tableTotale } from '../../../src/lib/tableTotale';
 import { raceKeySchema } from '../../../src/data/schemas/grammaire/valeurs';
@@ -23,7 +28,7 @@ import { jugerSousCatalogue, parserSousCatalogue } from '../../../src/data/schem
 /** Le libellé de fiche de l'entrée `id` de la catégorie `categorie`. */
 const libelleDe = (categorie: string, id: string): string => categoryByKey(categorie)!.items.find((i) => i.id === id)!.label;
 
-afterEach(() => resetData());
+afterEach(remettreLaDonnee);
 
 const zonesDe = (r: Reponse): ZonesDuCompendium => {
   expect(r.ok, JSON.stringify(r).slice(0, 400)).toBe(true);
@@ -270,19 +275,69 @@ describe('compendium', () => {
     expect(page.champs.find((c) => c.type === 'saisieNombre')).toMatchObject({ pas: 1 });
   });
 
-  it('une écriture au dépôt refusée remet la donnée en mémoire telle qu’avant, et l’atelier reste ouvert', () => {
+  it('une écriture au dépôt refusée laisse la bibliothèque de l’hôte et la base vivante telles qu’avant, et l’atelier reste ouvert', () => {
     const { appel } = table();
     const ouvert = zonesDe(appel('compendium', { ouvrir: true, categorie: 'talents', id: TALENT }));
     const atelier = zonesDe(appel('compendium', boutonDe(ouvert, 'modifier').jeu));
     const libelle = atelier['compendium.atelier'].find((e): e is Formulaire => e.type === 'formulaire' && e.id === 'valeur/label')!;
     zonesDe(appel('compendium', { type: 'valeur', args: [...libelle.champs.slice(0, 2).map((c) => (c.type === 'fixe' ? c.valeur : undefined)), 'Libellé refusé'] }));
-    const avant = datasetArray('talents').find((t) => t.id === TALENT)!.label;
+    const bibliotheque = bibliothequeDeLHote();
+    const base = datasetArray('talents');
     const r = appel('compendium', { compendium: { geste: 'enregistrer' } }) as unknown as { donnees: { texte: string } };
     expect(r.donnees.texte.includes('Libellé refusé')).toBe(true);
     const refusee = zonesDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: false, refus: 'disque changé' } }));
-    expect([datasetArray('talents').find((t) => t.id === TALENT)!.label, refusee['compendium.etat'][0].texte]).toEqual([avant, 'disque changé']);
+    expect(refusee['compendium.etat'][0].texte).toBe('disque changé');
+    expect(bibliothequeDeLHote(), 'la bibliothèque de l’hôte est celle d’avant').toBe(bibliotheque);
+    expect(datasetArray('talents'), 'la base vivante est celle d’avant').toBe(base);
     const encore = appel('compendium', { compendium: { geste: 'enregistrer' } }) as unknown as { donnees: { avant: number } };
     expect(encore.donnees.avant).toBe(hash32(readFileSync('src/data/talents.json', 'utf8')));
+  });
+
+  describe('une écriture confirmée, une partie ouverte', () => {
+    const GROUPE = 'groupe-du-compendium-de-test';
+    const DIEU = 'dieu-du-compendium-de-test';
+    /** Le catalogue de la partie ouverte. */
+    const dePartie = () => (jeuBranche()!.get() as unknown as JeuDuNoyau).catalogue;
+    /** L'entrée neuve d'id `id` et de libellé `libelle` de la catégorie `categorie`, ouverte sur sa première entrée,
+     *  écrite à l'atelier puis enregistrée : ses zones avant « Enregistrer », et ce que l'enregistrement rend. */
+    const creer = (appel: ReturnType<typeof table>['appel'], categorie: 'groups' | 'gods', id: string, libelle: string, avant: (z: ZonesDuCompendium) => ZonesDuCompendium = (z) => z) => {
+      const ouvert = zonesDe(appel('compendium', { ouvrir: true, categorie, id: (datasetArray(categorie)[0] as { id: string }).id }));
+      zonesDe(appel('compendium', boutonDe(ouvert, 'creer').jeu));
+      zonesDe(appel('compendium', { type: 'identifier', args: [id] }));
+      const ecrit = avant(zonesDe(appel('compendium', { type: 'valeur', args: [categorie, ['label'], libelle] })));
+      return appel('compendium', boutonDe(ecrit, 'enregistrer').jeu) as unknown as { ok: boolean; donnees: { fichier: string } };
+    };
+
+    it('un Groupe puis un dieu qui le désigne, chacun confirmé : le second se juge sous le catalogue du premier, la partie voit les deux', () => {
+      const { appel } = table();
+      drainer(appel, appel('demarrer', { scenario: 'bestiaire', graine: 24 }));
+      const ouverte = dePartie();
+      expect(creer(appel, 'groups', GROUPE, 'Groupe du Compendium').donnees.fichier).toBe('groups.json');
+      expect(dePartie(), 'la partie ne voit rien avant l’issue').toBe(ouverte);
+      zonesDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } }));
+      const dieu = creer(appel, 'gods', DIEU, 'Dieu du Compendium', (z) => {
+        zonesDe(appel('compendium', { type: 'valeur', args: ['gods', ['maison'], 'Dieu de fixture du pont.'] }));
+        return zonesDe(appel('compendium', boutonDe(z, `valeur/grantGroups/ajouter/${JSON.stringify(GROUPE)}`).jeu));
+      });
+      expect(dieu.donnees.fichier).toBe('gods.json');
+      zonesDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } }));
+      const cat = dePartie();
+      expect([entreeDe('groups', GROUPE, cat)?.label, entreeDe('gods', DIEU, cat)?.grantGroups]).toEqual(['Groupe du Compendium', [GROUPE]]);
+      expect(collectionDuCatalogue('groups', cat), 'la partie lit la bibliothèque de l’hôte, pas la base vivante').not.toBe(datasetArray('groups'));
+      expect(bibliothequeDe(cat)).toBe(bibliothequeDeLHote());
+    });
+
+    it('l’issue vaut pour la transaction en attente, même après une réouverture du Compendium', () => {
+      const { appel } = table();
+      drainer(appel, appel('demarrer', { scenario: 'bestiaire', graine: 24 }));
+      creer(appel, 'groups', GROUPE, 'Groupe rouvert');
+      const rouvert = zonesDe(appel('compendium', { ouvrir: true, categorie: 'talents', id: TALENT }));
+      const issue = zonesDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } }));
+      expect(issue['compendium.fiche'][0].nom, 'la session rouverte ne joue pas l’issue').toBe(rouvert['compendium.fiche'][0].nom);
+      expect(entreeDe('groups', GROUPE, dePartie())?.label).toBe('Groupe rouvert');
+      expect(bibliothequeDe(dePartie()), 'la partie lit la bibliothèque de l’hôte').toBe(bibliothequeDeLHote());
+      expect(erreurDe(appel('compendium', { compendium: { geste: 'enregistrement', reussi: true } })).message).toBe('compendium : aucun enregistrement ni suppression en cours');
+    });
   });
 
   it('l’identifiant d’un élément de liste à clé se change à son formulaire, son chemin fixé ; une clé que le moteur fige n’en a pas', () => {

@@ -6,7 +6,9 @@
  * (`terrainsElectifs`, `EFFECT_HANDLERS`) : tout hôte crée le même brouillon d'atelier.
  */
 import type { Formula } from '../engine/ops';
-import { VIVRES_DE_CALE } from '../engine/seaNavigation';
+import { navigationMaritime } from '../engine/seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { FormuleAuPeche } from '../data/schemas/grammaire/valeurs';
 import { opPsy } from '../engine/psych/opsPsy';
 import { OPTIONAL_RULES } from '../engine/policy';
@@ -132,7 +134,7 @@ function sansReferenceElue(noeud: unknown, valeur: unknown): unknown {
 }
 
 /** Brouillon d'une op authorée : les références dont l'auteur doit choisir l'id restent vides. */
-export function newOp(op: string): Record<string, unknown> {
+export function newOp(op: string, cat: Catalogue = catalogueDuProcessus()): Record<string, unknown> {
   switch (op) {
     case 'wounds': return { op: 'wounds', amount: 5 };
     case 'heal': return { op: 'heal', amount: 3 };
@@ -250,7 +252,10 @@ export function newOp(op: string): Record<string, unknown> {
     case 'navireMod': return { op: 'navireMod', m: -1, jusqua: 'carenage' };
     case 'meteoImposee': return { op: 'meteoImposee', jours: { dice: { n: 1, sides: 10 } }, meteo: { vent: { id: 'calme-plat' } } };
     case 'cargaison': return { op: 'cargaison', enc: { dice: { n: 1, sides: 100 } } };
-    case 'provisions': return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: VIVRES_DE_CALE.vivres[0] } };
+    case 'provisions': {
+      const { vivresDeCale } = navigationMaritime(cat).longsVoyages;
+      return { op: 'provisions', jours: { dice: { n: 1, sides: 10 } }, vivre: { id: vivresDeCale[0]?.id } };
+    }
     case 'equipage': return { op: 'equipage', delta: 1 };
     case 'perilDeMer': return { op: 'perilDeMer', collision: { id: '' } };
     case 'navireHostile': return { op: 'navireHostile', navire: { id: '' }, equipage: { id: '', nombre: 1 } };

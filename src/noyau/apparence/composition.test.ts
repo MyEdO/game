@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { collectionDuCatalogue, entreeDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { CLES_ENVELOPPE } from '../../data/schemas/grammaire/document';
 import { file as FICHIER_DES_PRESETS, meta as metaDesPresets, schema as schemaDesPresets } from '../../data/schemas/defs/presets-de-personnage';
@@ -137,7 +137,7 @@ describe('porteeDeComposition', () => {
 
   it('résout en palette les couleurs de sa race, chacune recouverte par celle de la composition, sous le catalogue reçu (#4379, #5411)', () => {
     const race = { ...entreeDe('raceAppearance', RACE, cat)!, couleurs: { peau: { id: PEAU }, yeux: { id: YEUX } } };
-    const autre = catalogueDeTest({ ...cat, 'raceAppearance.json': [race] });
+    const autre = catalogueDeTest({ ...livreDe(cat), 'raceAppearance.json': [race] });
     expect(porteeDeComposition(composition, cat)).not.toHaveProperty('palette');
     expect(porteeDeComposition(composition, autre).palette).toEqual({ peau: '#eed4ac', yeux: '#aa8988' });
     expect(porteeDeComposition({ ...composition, couleurs: { yeux: { id: YEUX_VERTS } } }, autre).palette).toEqual({ peau: '#eed4ac', yeux: '#22bb44' });
@@ -149,7 +149,7 @@ describe('porteeDeComposition', () => {
     const gardeRobe = cat['garde-robe.json'].map((e) => e.kind === 'tenue' && e.id === TENUE
       ? { ...e, couleurs: { yeux: { id: YEUX_VERTS } } }
       : e);
-    const catalogue = catalogueDeTest({ ...cat, 'raceAppearance.json': [race], 'garde-robe.json': gardeRobe });
+    const catalogue = catalogueDeTest({ ...livreDe(cat), 'raceAppearance.json': [race], 'garde-robe.json': gardeRobe });
     const defaut = porteeDeComposition({ ...composition, coiffure: undefined }, catalogue);
     expect(defaut.portees.find((p) => p.cle.champ === 'coiffure')?.cle.id).toBe(COIFFURE_DE_TENUE);
     expect(defaut.palette).toEqual({ yeux: '#22bb44' });
@@ -182,7 +182,7 @@ describe('porteeDeComposition', () => {
 
   it('offre les rangements du trapping instanciable puis ceux de ses presets', () => {
     expect(emplacementsDeRangement(FORME, cat)).toEqual([FLANC, DOS]);
-    const { 'presets-de-personnage.json': _presets, ...sansPresets } = cat;
+    const { 'presets-de-personnage.json': _presets, ...sansPresets } = livreDe(cat);
     expect(emplacementsDeRangement(FORME, catalogueDeTest(sansPresets))).toEqual([FLANC]);
   });
 });
@@ -251,7 +251,7 @@ describe('lireComposition et presetDeComposition', () => {
 
   it('reprend toute l’enveloppe du preset, dans l’ordre du schéma, et reparse sans faute', () => {
     const vetu = { ...preset, labelF: 'Porteuse de test', maison: 'Arbitrage de fixture' };
-    const autre = catalogueDeTest({ ...cat, 'presets-de-personnage.json': [vetu] });
+    const autre = catalogueDeTest({ ...livreDe(cat), 'presets-de-personnage.json': [vetu] });
     const inverse = Object.fromEntries(Object.entries(composition).reverse()) as Composition;
     const rendu = presetDeComposition(inverse, preset.id, autre);
     const modele = parserSousCatalogue(schemaDesPresets, [vetu], autre);

@@ -98,7 +98,8 @@ import type { Combatant, Difficulty } from '../engine/types';
 import type { Get, Set } from './flowTypes';
 import { refLabel } from '../data';
 import { DEFAULT_VOYAGE_ORDERS, traverseeCommandee } from './voyageCadence';
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
@@ -360,7 +361,7 @@ export interface DevisDeTrajet {
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
 
-export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+export function devisDeTrajet(s: Jeu & Partial<CatalogueDeLaPartie>, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
   const hours = mode === 'pied'
@@ -371,8 +372,9 @@ export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: IdDeLieu, mode: T
   const allure: Allure | undefined = mode === 'monture'
     ? (opts.allure ?? 'pas')
     : opts.allure === 'galop' && rule('voyage-allures') && vehicleTravel(mode)?.draft ? 'galop' : undefined;
-  const coqueFluviale = coqueDeDescente(s, route, mode);
-  const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale)
+  const cat = catalogueDu(s);
+  const coqueFluviale = coqueDeDescente(s, route, mode, cat);
+  const kmh = coqueFluviale ? vitesseDeDescente(route, mode, coqueFluviale, cat)
     : travelSpeed(s.party, s.possessions, mode, route.speed?.[mode], allure);
   const prior = hoursTravelledToday(s);
   const premierJour = travelDayBudget(mode, hours, prior);

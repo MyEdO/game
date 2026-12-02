@@ -98,13 +98,13 @@ Cette Carrière ne doit pas nécessairement être une Carrière de Côtier ; les
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  | ④  | h |   | h | ③  |     |     |    | ②   |
 
 # **Évolution de Carrière**
 
 #### h **Initié – Argent 2**
 
-**Compétences :***Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
+**Compétences :** *Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
 
 **Talents :** Béni (Stromfels), Criminel, Nageur
 
@@ -112,13 +112,13 @@ endurant, Visions sacrées
 
 **Possessions :** arme simple, gants de cuir, grand sac, justaucorps de cuir, pied-de-biche
 
-#### **Prêtre de Stromfels – Argent 3**
+#### ② **Prêtre de Stromfels – Argent 3**
 
 **Compétences :** Calme, Divertissement (Chant), Orientation, Perception, Pistage, Savoir (Stromfels) **Talents :** Fuite !, Invocation (Stromfels), Menaçant, Sans peur (Au choix)
 
 **Possessions :** lampe tempête et huile, veste de cuir
 
-#### **Prêtre pirate – Argent 4**
+#### ③ **Prêtre pirate – Argent 4**
 
 **Compétences :** Commandement, Piégeage, Ragot,
 
@@ -128,7 +128,7 @@ Savoir (Océans)
 
 avec grappin, relique religieuse
 
-#### **Prêtre terreur des mers – Argent 5**
+#### ④ **Prêtre terreur des mers – Argent 5**
 
 **Compétences :** Corps à corps (Au choix),
 

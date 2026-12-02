@@ -6,7 +6,7 @@ Le clan Mors est le plus prospère de tous les clans guerriers, du moins c'est c
 
 ### **Meute Griffus de Claque-dents**
 
-Les guerriers des clans endurcis qui constituent la meute Griffus de Claque-dents ont mené l'assaut qui a permis de reprendre plusieurs salles des coffres aux gobelins de la nuit dans la Cité des Piliers, ce qui a grandement contribué à la victoire du clan Mors sur le clan Corpulent. Scrak Claquedents a pris le commandement de cette meute lors du sac de la ville de Buchendorf, après avoir étranglé son prédécesseur de sa propre queue. Depuis, il a vaincu plus d'une douzaine de rivaux et conserve leurs crocs brisés sur son rocher trophée, tel un avertissement aux futurs usurpateurs potentiels.
+Les guerriers des clans endurcis qui constituent la meute Griffus de Claque-dents ont mené l'assaut qui a permis de reprendre plusieurs salles des coffres aux gobelins de la nuit dans la Cité des Piliers, ce qui a grandement contribué à la victoire du clan Mors sur le clan Corpulent. Scrak Claque-dents a pris le commandement de cette meute lors du sac de la ville de Buchendorf, après avoir étranglé son prédécesseur de sa propre queue. Depuis, il a vaincu plus d'une douzaine de rivaux et conserve leurs crocs brisés sur son rocher trophée, tel un avertissement aux futurs usurpateurs potentiels.
 
 #### **Scrak Claque-dents**
 
@@ -67,7 +67,7 @@ La meute Griffus de Claque-dents est un ennemi direct, plus adapté aux combats 
 
 Le clan Mors ne tient pas une grande place à Sous-Middenheim, il a même tendance à rester à l'écart de la ville, de peur de contrarier le Châtelain-chef de guerre Gnawretch Skrray et son maître, le Général en chef Paskrit l'Énorme. Bien que le seigneur Ronj Creuse-les-Terriers du clan Mors occupe un siège plus important au sein du Conseil, le Général en chef a la capacité de rassembler un certain nombre de clans plus petits pour toute cause qu'il juge digne d'être défendue. Leur puissance combinée en coalition contre le clan Mors pourrait alors conduire à un renversement soudain de la position de Ronj Creuse-les-Terriers.
 
-Dans la situation actuelle, ce dernier pourrait trouver un moyen de s'attirer les bonnes grâces du Général en chef en mettant Claque-dents au service de Sous-Middenheim. Avec un régiment aussi expérimenté sous son commandement, le Châtelain-chef de guerre Gnawretch Skrray pourrait surveiller les mouvements des autres clans et réquisitionner encore plus de malepierre (et d'autres ressources) à son avantage. Claquedents, quant à lui, pourrait sauter sur l'occasion de former une garnison loin du regard envieux du chef de guerre Kouik.
+Dans la situation actuelle, ce dernier pourrait trouver un moyen de s'attirer les bonnes grâces du Général en chef en mettant Claque-dents au service de Sous-Middenheim. Avec un régiment aussi expérimenté sous son commandement, le Châtelain-chef de guerre Gnawretch Skrray pourrait surveiller les mouvements des autres clans et réquisitionner encore plus de malepierre (et d'autres ressources) à son avantage. Claque-dents, quant à lui, pourrait sauter sur l'occasion de former une garnison loin du regard envieux du chef de guerre Kouik.
 
 #### **Le clan Mors et le clan Galeux**
 

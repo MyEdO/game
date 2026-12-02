@@ -17,13 +17,13 @@
  */
 import { describe, it, expect } from 'vitest';
 import { CODEX } from './registry';
-import { editableDataset, editableObjectDataset } from '../../data/atelierDuCodex';
-import { datasetArray } from '../../data/overrides';
+import { editableDataset, editableObjectDataset } from '../../data/schemas/catalogue/atelier';
+import { datasetArray, type DatasetKey } from '../../data/overrides';
 
 /** Catégories projetées sur un dataset-TABLEAU éditable (mesurées, pas déclarées ici). */
 const LISTES = CODEX.filter((c) => !editableObjectDataset(c.key) && editableDataset(c.key));
 
-const docsDe = (cle: string) => datasetArray(editableDataset(cle)!) as unknown as Record<string, unknown>[];
+const docsDe = (cle: string) => datasetArray(editableDataset(cle) as DatasetKey) as unknown as Record<string, unknown>[];
 
 /** Ce que le Codex TAIT, DÉCLARÉ : par catégorie, le nombre de documents du dataset que le build ne
  *  projette PAS, et la cause (le filtre, au site). Table FERMÉE et cliquet DÉCROISSANT : une

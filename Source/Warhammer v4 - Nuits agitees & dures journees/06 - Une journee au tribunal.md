@@ -6,7 +6,7 @@ Nos héros arrivent à Kemperbad pour le procès de la Gravin. Une journée qu'i
 
 ### **LE LIEU**
 
-Le palais de justice de Kemperbad se situe au centre de la ville, en face de la Maison du Conseil. Kemperbad est une cité libre, dont le Conseil répond directement à l'Empereur et non pas à un noble : celui-ci régit également un certain nombre d'agglomérations de la région et notamment Brandenburg dont le brandy «Echte Brandenburger » est réputé comme étant le favori de Sa Majesté Impériale. La richesse de la ville et la puissance de son conseil s'illustrent dans l'architecture du tribunal et de la Maison du Conseil.
+Le palais de justice de Kemperbad se situe au centre de la ville, en face de la Maison du Conseil. Kemperbad est une cité libre, dont le Conseil répond directement à l'Empereur et non pas à un noble : celui-ci régit également un certain nombre d'agglomérations de la région et notamment Brandenburg dont le brandy « Echte Brandenburger » est réputé comme étant le favori de Sa Majesté Impériale. La richesse de la ville et la puissance de son conseil s'illustrent dans l'architecture du tribunal et de la Maison du Conseil.
 
 ### **Y ARRIVER**
 
@@ -67,7 +67,7 @@ L'affaire devrait normalement être jugée à Nuln, où la fête en question a e
 
 #### **Intrigue n° 1 – Duel judiciaire**
 
-Le duel judiciaire va avoir lieu sous le regard des magistrats de la ville et d'une foule de spectateurs, mais von Dammenblatz a pris certaines précautions pour s'assurer la victoire. Les Personnages devront déjouer ses plans ou le champion de la Gravin est perdu!
+Le duel judiciaire va avoir lieu sous le regard des magistrats de la ville et d'une foule de spectateurs, mais von Dammenblatz a pris certaines précautions pour s'assurer la victoire. Les Personnages devront déjouer ses plans ou le champion de la Gravin est perdu !
 
 ### **Intrigue n° 2 – Évasion**
 
@@ -108,7 +108,7 @@ Ces évènements peuvent être affectés par les actions des Personnages et l'en
 
 La Gravin envoie le groupe observer les préparatifs pour le procès.
 
-*«Nous avons vu à quelles bassesses Dammenblatz peut se résoudre. Il pourrait essayer d'acheter ou de menacer l'un des magistrats ou de trafiquer l'arène d'une quelconque manière ou… Bon, vous connaissez tout cela mieux que moi. Gardez juste les yeux ouverts et ne faites confiance à personne. Et, surtout» elle désigne son champion «faites attention à celui-là. J'ai déjà perdu un champion, je ne peux pas me permettre d'en perdre un autre le jour du procès.»*
+*« Nous avons vu à quelles bassesses Dammenblatz peut se résoudre. Il pourrait essayer d'acheter ou de menacer l'un des magistrats ou de trafiquer l'arène d'une quelconque manière ou… Bon, vous connaissez tout cela mieux que moi. Gardez juste les yeux ouverts et ne faites confiance à personne. Et, surtout » elle désigne son champion « faites attention à celui-là. J'ai déjà perdu un champion, je ne peux pas me permettre d'en perdre un autre le jour du procès.»*
 
 ### **9h15**
 
@@ -169,12 +169,12 @@ Si le coussin avec l'aiguille cachée n'a pas été trouvé (voir *10h15*), Gust
 
 Entouré par deux membres du Guet, un héraut portant une livrée aux couleurs de la ville entre dans la zone délimitée par les cordes et souffle trois notes dans une trompette.
 
-*«Oyez ! Oyez !»* crie-t-il. *«Ordre et silence pour leurs vénérables éminences, le magistrat Hannes Richter, la magistrate Hanna Anwalt et l'Assistant magistrat Gerhard Urteil!»* Le brouhaha autour de l'arène se calme un peu pendant que les trois magistrats de la ville prennent place.
+*« Oyez ! Oyez ! »* crie-t-il. *« Ordre et silence pour leurs vénérables éminences, le magistrat Hannes Richter, la magistrate Hanna Anwalt et l'Assistant magistrat Gerhard Urteil ! »* Le brouhaha autour de l'arène se calme un peu pendant que les trois magistrats de la ville prennent place.
 
 
 ### <span id="page-30-0" data-folio="29"></span>DUEL JUDICIAIRE
 
-Sous la loi impériale, les nobles, ainsi que d'autres personnes sous certaines circonstances, peuvent faire appel à un duel judiciaire au lieu de faire face à un jury. Beaucoup de nobles, et un certain nombre de grands prêtres et marchands influents entretiennent des champions de justice dans leurs suites pour cette raison. La législation codifiant le duel judiciaire est complexe et certains de ses dispositions sont très vieilles, remontant aux duels légaux des premières tribus qui ont fondé l'Empire. De plus, il y a diverses variantes locales, avec de multiples subtilités sur l'application des lois; il est donc toujours sage de s'adjoindre les services d'un juriste compétent avant de s'engager dans ce mode de jugement. En fonction de la sévérité de la charge, un duel judiciaire peut être disputé jusqu'au premier sang ou jusqu'à ce qu'un des combattants ne puisse plus poursuivre. En termes de jeu, le premier sang est la première attaque qui cause une perte de plus de 3 Blessures (les coups moindres sont considérés comme des estafilades au mieux); un adversaire est incapable de continuer lorsqu'il est réduit à 0 Blessure.
+Sous la loi impériale, les nobles, ainsi que d'autres personnes sous certaines circonstances, peuvent faire appel à un duel judiciaire au lieu de faire face à un jury. Beaucoup de nobles, et un certain nombre de grands prêtres et marchands influents entretiennent des champions de justice dans leurs suites pour cette raison. La législation codifiant le duel judiciaire est complexe et certains de ses dispositions sont très vieilles, remontant aux duels légaux des premières tribus qui ont fondé l'Empire. De plus, il y a diverses variantes locales, avec de multiples subtilités sur l'application des lois ; il est donc toujours sage de s'adjoindre les services d'un juriste compétent avant de s'engager dans ce mode de jugement. En fonction de la sévérité de la charge, un duel judiciaire peut être disputé jusqu'au premier sang ou jusqu'à ce qu'un des combattants ne puisse plus poursuivre. En termes de jeu, le premier sang est la première attaque qui cause une perte de plus de 3 Blessures (les coups moindres sont considérés comme des estafilades au mieux); un adversaire est incapable de continuer lorsqu'il est réduit à 0 Blessure.
 
 Avant que le combat ne commence, toutes les parties concernées jurent que leur cause est juste et qu'ils respecteront la loi quel que soit le résultat. Les participants et leurs armes sont inspectés à la recherche de poison, de sorcellerie ou de toute autre forme de tricherie, et une prêtresse de Verena dit une prière en marchant autour de l'arène désignée, pour que la déesse de la Justice observe l'affrontement.
 
@@ -184,15 +184,15 @@ Les parties concernées et leurs champions ont normalement le libre choix des ar
 
 La foule commence à s'impatienter alors que le héraut souffle un nouveau coup dans sa trompette.
 
-*«Oyez ! Oyez !»* crie-t-il. *«Dans l'affaire du noble baron Eberhardt von Dammenblatz de Wissenberg contre la noble gravin Maria Ulrike von Liebwitz d'Ambosstein, au sujet du décès de feu le noble baron Otto von Dammenblatz, que les parties concernées et leurs champions s'avancent et prêtent serment!»*
+*« Oyez ! Oyez ! »* crie-t-il. *« Dans l'affaire du noble baron Eberhardt von Dammenblatz de Wissenberg contre la noble gravin Maria Ulrike von Liebwitz d'Ambosstein, au sujet du décès de feu le noble baron Otto von Dammenblatz, que les parties concernées et leurs champions s'avancent et prêtent serment ! »*
 
 Les deux nobles et leurs champions entrent dans le ring où ils sont rejoints par la grande prêtresse de Verena de la ville, la Mère Petra Steinmetz. Après une courte pause où elle examine chaque champion, elle prononce le Serment de Véracité, la première étape dans les préparations pour le jugement.
 
-*«Je jure devant tous ceux qui sont assemblés ici et sous le regard de Verena que ma cause est juste et que mon cas est véridique. Je jure que je me conformerai toujours aux résultats de ce jugement, ne cherchant aucun recours et ne poursuivant aucun autre moyen si mon appel au jugement de Verena devait être infructueux. Puisse l'omnisciente Verena fortifier la main loyale et s'assurer que la justice triomphe. Cela, je le jure.»*
+*« Je jure devant tous ceux qui sont assemblés ici et sous le regard de Verena que ma cause est juste et que mon cas est véridique. Je jure que je me conformerai toujours aux résultats de ce jugement, ne cherchant aucun recours et ne poursuivant aucun autre moyen si mon appel au jugement de Verena devait être infructueux. Puisse l'omnisciente Verena fortifier la main loyale et s'assurer que la justice triomphe. Cela, je le jure.»*
 
 Pendant que tous les yeux sont braqués sur la cérémonie du serment, l'agent de von Dammenblatz s'approche de l'arrière du pavillon d'Ambosstein en portant un panier en osier. Les aventuriers peuvent le remarquer avec un Test **Opposé de Perception/Discrétion**. À MOINS qu'il ne soit intercepté, il se baisse et glisse le panier sous la toile de la tente, relâchant un serpent venimeux à l'intérieur.
 
-Une fois que les serments sont prononcés, le héraut souffle une nouvelle fois dans sa trompette et les nobles retournent à leurs sièges sur les tribunes. Les officiels de la cour en livrées inspectent les deux champions et leur équipement, et après quelques minutes, ils se présentent devant les magistrats et déclarent que rien d'indésirable n'a été trouvé. Ceux-ci répondent par un signe de la main et la trompette sonne à nouveau; les combattants se retirent dans leurs pavillons pour se préparer. Si l'assassin a réussi à relâcher le serpent, celui-ci attaque le champion d'Ambosstein.
+Une fois que les serments sont prononcés, le héraut souffle une nouvelle fois dans sa trompette et les nobles retournent à leurs sièges sur les tribunes. Les officiels de la cour en livrées inspectent les deux champions et leur équipement, et après quelques minutes, ils se présentent devant les magistrats et déclarent que rien d'indésirable n'a été trouvé. Ceux-ci répondent par un signe de la main et la trompette sonne à nouveau ; les combattants se retirent dans leurs pavillons pour se préparer. Si l'assassin a réussi à relâcher le serpent, celui-ci attaque le champion d'Ambosstein.
 
 ### **11h45**
 
@@ -203,9 +203,9 @@ Pendant que les champions se préparent, la haute prêtresse de Verena parcourt 
 Le héraut entre à nouveau dans l'arène et fait sonner sa trompette. Le silence se fait au moment où il se tourne vers les magistrats sur la tribune qui acquiescent pour que le procès commence.
 
 
-<span id="page-31-0" data-folio="30"></span>*«Oyez ! Oyez !»* crie-t-il. *«Dans l'affaire du noble baron Eberhardt von Dammenblatz de Wissenberg contre la noble gravin Maria Ulrike von Liebwitz d'Ambosstein, concernant la mort de feu le noble baron Otto von Dammenblatz, seigneur de Wissenberg, que les champions s'avancent et que le jugement commence!»*
+<span id="page-31-0" data-folio="30"></span>*« Oyez ! Oyez ! »* crie-t-il. *« Dans l'affaire du noble baron Eberhardt von Dammenblatz de Wissenberg contre la noble gravin Maria Ulrike von Liebwitz d'Ambosstein, concernant la mort de feu le noble baron Otto von Dammenblatz, seigneur de Wissenberg, que les champions s'avancent et que le jugement commence ! »*
 
-Les deux champions sortent alors de leurs pavillons et se font face. Le magistrat Richter lève un mouchoir blanc en l'air. Pendant un long moment, tout est silencieux. Puis, il le laisse tomber et le combat commence ! Vraiment?
+Les deux champions sortent alors de leurs pavillons et se font face. Le magistrat Richter lève un mouchoir blanc en l'air. Pendant un long moment, tout est silencieux. Puis, il le laisse tomber et le combat commence ! Vraiment ?
 
 ### **Deux Rounds plus tard…**
 
@@ -231,7 +231,7 @@ Matthias Hubkind le répurgateur (*Intrigue n° 4*) se rapproche de l'extérieur
 
 De la sciure vole dans les airs alors qu'une flamme blanche et verdâtre explose du sol entre les deux champions à l'emplacement même où la victime innocente a été brulée des années auparavant. La foule recule : il y a des cris et certains sont piétinés. Quelque chose commence à apparaître dans la flamme. La silhouette distordue d'un homme prend forme en son centre, vacillant comme si elle était perçue au travers d'une brume de chaleur, les yeux exorbités et la bouche ouverte en un hurlement sans fin. La silhouette s'envole alors vers le répurgateur dans une tentative de refermer ses doigts immatériels autour de son cou. À ce moment, le héraut fait à nouveau retentir sa trompette, indiquant que le combat doit stopper.
 
-La silhouette est un fantôme. Si les aventuriers interviennent, ils peuvent l'affronter normalement; s'ils ne le font pas, le répurgateur et lui luttent pendant un moment avant que le grand prêtre de Morr de Kemperbad reprenne ses esprits et commence à entonner une prière : *Vaincre les impies*. Si vous voulez rendre la bataille plus facile pour le groupe ou si les Personnages ne souhaitent pas s'en mêler, considérez cela comme le miracle *Anéantir les morts-vivants*, que le prêtre peut invoquer chaque Round avec un Test de **Prière Intermédiaire (+0)** (considérez sa Compétence de Prière comme étant de 50). Sinon, les mots du prêtre sont inefficaces, car il n'est pas béni par Morr.
+La silhouette est un fantôme. Si les aventuriers interviennent, ils peuvent l'affronter normalement ; s'ils ne le font pas, le répurgateur et lui luttent pendant un moment avant que le grand prêtre de Morr de Kemperbad reprenne ses esprits et commence à entonner une prière : *Vaincre les impies*. Si vous voulez rendre la bataille plus facile pour le groupe ou si les Personnages ne souhaitent pas s'en mêler, considérez cela comme le miracle *Anéantir les morts-vivants*, que le prêtre peut invoquer chaque Round avec un Test de **Prière Intermédiaire (+0)** (considérez sa Compétence de Prière comme étant de 50). Sinon, les mots du prêtre sont inefficaces, car il n'est pas béni par Morr.
 
 Lorsque le compte du fantôme est réglé (ou qu'Hubkind est tué et que le fantôme disparaît), les magistrats demandent officiellement une pause pour que tout soit remis en ordre et que ceux qui ont été blessés dans la panique puissent recevoir une assistance médicale. Toute aide que les Personnages peuvent offrir sera la bienvenue.
 
@@ -250,7 +250,7 @@ L'ordre est finalement revenu et les derniers blessés sont transportés au temp
 
 Le combat semble enfin bien commencé, jusqu'à ce que l'assistant-magistrat Gerhard Urteil se lève brusquement, son visage affichant une expression terrorisée et le bras tendu vers la masse de spectateurs. Les aventuriers peuvent se rappeler que c'est le même magistrat qui s'est disputé avec la chasseuse de primes Ursula Kopfgeld plus tôt (voir *9h45*). En examinant la foule, ils l'aperçoivent debout dans le fond, avec un petit enfant endormi sur son épaule.
 
-«Hanna ! » hurle le magistrat, descendant rapidement des tribunes et s'apprêtant à couper par l'arène où les champions viennent juste de reprendre le combat. Le héraut arrête l'affrontement une fois de plus, sous toujours plus de huées et de sifflets du public, alors qu'Urteil traverse le périmètre du duel et essaye de se frayer un chemin à travers les spectateurs qui se trouvent de l'autre côté. Ursula est déjà en train de se précipiter vers un cheval qui est attaché à un piquet à l'extérieur d'un bâtiment tout proche : il faudra 3 Rounds aux Personnages pour fendre la foule et l'atteindre, mais d'ici là, elle sera montée en selle et sera partie au galop.
+« Hanna ! » hurle le magistrat, descendant rapidement des tribunes et s'apprêtant à couper par l'arène où les champions viennent juste de reprendre le combat. Le héraut arrête l'affrontement une fois de plus, sous toujours plus de huées et de sifflets du public, alors qu'Urteil traverse le périmètre du duel et essaye de se frayer un chemin à travers les spectateurs qui se trouvent de l'autre côté. Ursula est déjà en train de se précipiter vers un cheval qui est attaché à un piquet à l'extérieur d'un bâtiment tout proche : il faudra 3 Rounds aux Personnages pour fendre la foule et l'atteindre, mais d'ici là, elle sera montée en selle et sera partie au galop.
 
 Hanna est la fille d'Urteil. Si le groupe parvient à arrêter la chasseuse de primes, ils pourraient découvrir l'histoire complète : lorsqu'Ursula a ramené la tête de l'agitateur recherché Josef Aufwiegler à Kemperbad pour recevoir sa prime, ce magistrat corrompu l'a arnaquée et l'a réclamée pour lui-même.
 
@@ -265,7 +265,7 @@ Une fois de plus, les champions prennent place et le mouchoir blanc est levé. E
 Utilisez les règles normales de combat, mais rappelez-vous que l'affrontement est un spectacle dans ce cas et que beaucoup de temps devrait être consacré à en savourer le déroulement et la réaction de la foule à celui-ci. Finalement, l'un des champions faiblit et s'écroule sur le sol sanglant recouvert de sciure, incapable de se relever : le duel est terminé et le jugement est rendu. Un énorme hourra explose dans le public. Puis quelque chose de terrifiant se produit.
 
 
-<span id="page-33-0" data-folio="32"></span>Huit membres du Guet entrent dans l'arène. À moins qu'ils ne soient arrêtés, trois d'entre eux saisissent le champion tombé couvert de sang, pendant qu'un quatrième lui coupe la tête ; quatre autres essayent de faire de même avec le vainqueur. Alors que le sang se répand sur le sol, les agresseurs hurlent «Du sang pour le Dieu du Sang ! ». Les Personnages réussissant un Test de **Savoir (Théologie) Intermédiaire (+0)** reconnaissent cela comme le cri de guerre impie de Khorne, le dieu du sang. Un succès **Impressionnant (+4)** ou mieux permet également aux PJ de savoir que huit est le nombre sacré de Khorne.
+<span id="page-33-0" data-folio="32"></span>Huit membres du Guet entrent dans l'arène. À moins qu'ils ne soient arrêtés, trois d'entre eux saisissent le champion tombé couvert de sang, pendant qu'un quatrième lui coupe la tête ; quatre autres essayent de faire de même avec le vainqueur. Alors que le sang se répand sur le sol, les agresseurs hurlent « Du sang pour le Dieu du Sang ! ». Les Personnages réussissant un Test de **Savoir (Théologie) Intermédiaire (+0)** reconnaissent cela comme le cri de guerre impie de Khorne, le dieu du sang. Un succès **Impressionnant (+4)** ou mieux permet également aux PJ de savoir que huit est le nombre sacré de Khorne.
 
 Puis ceux des gardes qui ne sont pas engagés en combat tirent une dague et se tranchent la gorge, projetant du sang partout. Pendant que la foule regarde, bouche bée d'horreur, le sang semble se rassembler, ondule puis se dresse vers le ciel en formant des silhouettes lisses. Les soldats du Guet sont les survivants d'un culte du chaos récemment éliminé par les autorités (*Intrigue n° 6*) et leur sacrifice est un acte de vengeance qui invoque des Sanguinaires, de féroces démons de Khorne. Leur nombre exact est à votre convenance : il devrait y en avoir suffisamment pour que les Personnages puissent les vaincre après un combat difficile (avec l'aide de tous ceux qu'ils pourront rallier à leurs côtés). Les démons attaquent tous ceux qui sont proches, car ils se moquent de savoir d'où coule le sang, tant qu'il coule.
 

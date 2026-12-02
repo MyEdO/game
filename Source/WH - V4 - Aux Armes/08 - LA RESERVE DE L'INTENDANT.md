@@ -185,7 +185,7 @@ Les armes de cavalerie sont traditionnellement utilisées pour le combat monté.
 
 **Lance de cavalerie et demi-lance de cavalerie :** les lances de cavaleries ressemblent à des lances ordinaires, mais avec une lourde poignée conçue pour caler l'arme contre le bras et le torse d'un chevalier qui charge. La demi-lance de cavalerie est similaire, mais plus courte et plus légère.
 
-**Marteau à bec-de-corbin :** les marteaux à bec-decorbin sont de grandes armes lourdes, appréciées par les Chevaliers du Loup Blanc. À pied, ils peuvent être utilisés avec la Compétence Corps à Corps (Deux mains).
+**Marteau à bec-de-corbin :** les marteaux à bec-de-corbin sont de grandes armes lourdes, appréciées par les Chevaliers du Loup Blanc. À pied, ils peuvent être utilisés avec la Compétence Corps à Corps (Deux mains).
 
 **Sabre :** le sabre est similaire au cimeterre, mais un peu plus long et un peu plus droit. Il peut être utilisé à pied avec Corps à Corps (Base), mais dans ce cas, son Atout *Taillade (1A)* devient *Taillade (2A)*. Les escrimeurs talentueux savent tirer le meilleur parti d'un sabre. S'il est utilisé avec Corps à Corps (Escrime), le sabre conserve son Atout *Taillade (1A)*.
 

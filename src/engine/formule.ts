@@ -4,7 +4,7 @@
 import { bonus, bonusDe, effectiveChar } from './characteristics';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { rollDice, type RNG } from './dice';
+import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
 import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie } from './ops';
 
@@ -78,12 +78,20 @@ export function resolveFormula(
   sl: number | undefined = undefined,
   cat: Catalogue = catalogueDuProcessus(),
 ): number {
-  return evaluer<TermeDeJet>(
-    f, referentDe(ref, cat),
-    (t) => ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : rollDice(t.dice, rng)),
-    indice, stacks, gap, woundsDealt, cat,
-  );
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => rollDice(spec, rng), rolled, sl), indice, stacks, gap, woundsDealt, cat);
 }
+
+/** Valeur d'une formule dont chaque terme `{dice}` vaut `de(spec, rang)`, `rang` comptant les termes de dés dans
+ *  l'ordre d'évaluation : la valeur d'une définition liée sur les dés que la porte a posés. Hors Test, `{rolled}` et
+ *  `{sl}` valent 0. PUR. */
+export function valeurAuxDes(f: Formula, ref: Combatant | Referent, de: (spec: DiceSpec, rang: number) => number, cat: Catalogue = catalogueDuProcessus()): number {
+  let rang = 0;
+  return evaluer<TermeDeJet>(f, referentDe(ref, cat), (t) => valeurDuTerme(t, (spec) => de(spec, rang++)), undefined, undefined, undefined, undefined, cat);
+}
+
+/** Le terme de jet `t`, son dé résolu par `de`. */
+const valeurDuTerme = (t: TermeDeJet, de: (spec: DiceSpec) => number, rolled?: number, sl?: number): number =>
+  ('rolled' in t ? rolled ?? 0 : 'sl' in t ? sl ?? 0 : 'tire' in t ? valeurNonLiee(t) : de(t.dice));
 
 /** Une valeur liée atteint l'évaluation sans avoir été tirée : anomalie de portée, jamais un 0 muet. */
 export function valeurNonLiee(t: TermeLie): never {

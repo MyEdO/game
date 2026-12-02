@@ -24,11 +24,11 @@ Though not as common as other cults, Handrichan priests are sought after for the
 
 | WS | BS | S | T | I | Agi | Dex | Int | WP | Fel |
 |----|----|---|---|---|-----|-----|-----|----|-----|
-|    |    |   | h |   |     |     | h   |    | h   |
+|    |    |   | h | ③ | ②   |     | h   | ④  | h   |
 
 ## **Career Path**
 
-#### **Clerk — Brass 5**
+#### h **Clerk — Brass 5**
 
 **Skills:** Bribery, Charm, Consume Alcohol, Evaluate, Gamble, Gossip, *Haggle*, Lore (Theology), Pray, Research
 
@@ -36,7 +36,7 @@ Though not as common as other cults, Handrichan priests are sought after for the
 
 **Trappings:** Abacus and Slate, Handrichan Icon, Brown Robes
 
-#### **Circuit Trader — Silver 4**
+#### ② **Circuit Trader — Silver 4**
 
 **Skills:** Animal Training, Cool, Intuition, Language (Any), Lore (Politics), Perception
 
@@ -44,7 +44,7 @@ Though not as common as other cults, Handrichan priests are sought after for the
 
 **Trappings:** Gazetteer, Lock Box, Well-tailored Robes
 
-#### **Officiant — Gold 2**
+#### ③ **Officiant — Gold 2**
 
 **Skills:** Intimidate, Leadership, Lore (Any), Secret Signs (Guilder)
 
@@ -52,7 +52,7 @@ Though not as common as other cults, Handrichan priests are sought after for the
 
 **Trappings:** Handrich-touched Coin, Subordinate Clerks, Temple
 
-#### **Profit — Gold 4**
+#### ④ **Profit — Gold 4**
 
 **Skills:** Entertain (Speeches), Lore (Any)
 

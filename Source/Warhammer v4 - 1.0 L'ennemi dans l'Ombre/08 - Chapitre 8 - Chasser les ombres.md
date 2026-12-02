@@ -16,7 +16,7 @@ Mais ce n'est pas parce que c'est la chose la plus évidente à faire que les jo
 
 ## **Un dessus pour le dessous**
 
-Si les Personnages ont tracé une carte de leur périple dans les égouts, ils peuvent retrouver les bâtiments en surface qui correspondent aux principaux emplacements du sous-sol. Si le Personnage qui s'est occupé de la carte possède la Compétence Art (Cartographie), la réussite à un Test d'**Orientation Intermédiaire (+0)** permet d'identifier ce qui se trouve audessus d'un endroit particulier des égouts. S'il obtient un Succès Impressionnant (+4 DR) ou mieux, il peut même en découvrir un second. Cela s'avérera bien plus compliqué si personne ne sait dessiner correctement une carte. En ce cas, pour identifier correctement les lieux correspondants, le Personnage qui a réalisé la carte doit réussir un Test d'**Orientation Presque Impossible (-40)**.
+Si les Personnages ont tracé une carte de leur périple dans les égouts, ils peuvent retrouver les bâtiments en surface qui correspondent aux principaux emplacements du sous-sol. Si le Personnage qui s'est occupé de la carte possède la Compétence Art (Cartographie), la réussite à un Test d'**Orientation Intermédiaire (+0)** permet d'identifier ce qui se trouve au-dessus d'un endroit particulier des égouts. S'il obtient un Succès Impressionnant (+4 DR) ou mieux, il peut même en découvrir un second. Cela s'avérera bien plus compliqué si personne ne sait dessiner correctement une carte. En ce cas, pour identifier correctement les lieux correspondants, le Personnage qui a réalisé la carte doit réussir un Test d'**Orientation Presque Impossible (-40)**.
 
 Les endroits que les Personnages sont le plus susceptibles d'essayer de retrouver sont les *Bureaux de Steinhäger* (voir page 88) au-dessus du *Temple secret* (voir page 75), et les *Piques Croisées* (voir page 87) au-dessus de la porte dans les égouts (voir page 74). Les plaques d'égout peuvent également être localisées, pour peu qu'elles aient été marquées sur la carte qu'utilisent les Personnages.
 
@@ -119,7 +119,7 @@ Juste après la tombée de la nuit, neuf hommes provenant de toutes les directio
 
 En réussissant un Test de **Perception Accessible (+20)**, il est possible de remarquer que certains d'entre eux portent des pendentifs en métal bon marché portant l'emblème de la corde et de la poulie. Un succès sur un Test de **Savoir (Bögenhafen) Facile (+40)**, de **Savoir (Reikland) Accessible (+20)** ou d'**Intelligence Intermédiaire (+0)** (avec un bonus de +20 accordé aux Personnages ayant achevé une Carrière de Débardeur ou de Marchand) permet de reconnaître cet emblème comme étant celui de la Guilde des Débardeurs.
 
-Une fois les Personnages encerclés, l'un des voyous prend la parole : « *Nous avons un message pour vous. Arrêtez de fourrer votre nez dans ce qui ne vous regarde pas, ou vous pourriez vous réveiller un matin au fond de la rivière. Pourquoi ne pas aller tenter votre chance ailleurs, hein ? J'ai entendu dire qu'Altdorf est charmante à cette époque de l'année.* » Après quoi la bande se disperse. Ils ne font aucun geste agressif, à moins d'être euxmêmes attaqués ou provoqués.
+Une fois les Personnages encerclés, l'un des voyous prend la parole : « *Nous avons un message pour vous. Arrêtez de fourrer votre nez dans ce qui ne vous regarde pas, ou vous pourriez vous réveiller un matin au fond de la rivière. Pourquoi ne pas aller tenter votre chance ailleurs, hein ? J'ai entendu dire qu'Altdorf est charmante à cette époque de l'année.* » Après quoi la bande se disperse. Ils ne font aucun geste agressif, à moins d'être eux-mêmes attaqués ou provoqués.
 
 <span id="page-82-0" data-folio="83"></span>
 ## **Jour 3 - Le jour précédant le rituel**
@@ -191,7 +191,7 @@ Si les aventuriers se renseignent sur Gottri aux alentours, un Test de **Ragot A
 
 Si Richter a été mis au courant pour le gobelin ou le temple secret, il se rend à l'hôtel de ville pour rencontrer le conseiller Teugen sitôt après le départ les Personnages. Il lui raconte tout ce qui lui a été dit, et lui demande conseil. Teugen lui répond qu'il va examiner la situation, et demande à Richter de retourner au Tribunal.
 
-Si les Personnages retournent voir Richter par la suite, Andrea les informera que le juge est tombé malade et qu'il est rentré chez lui. C'est le juge Gorvintz qui préside désormais le tribunal, et il est très occupé en ce moment. En aucun cas celuici n'acceptera de recevoir les aventuriers, à moins que ce soit pour les condamner aux travaux forcés !
+Si les Personnages retournent voir Richter par la suite, Andrea les informera que le juge est tombé malade et qu'il est rentré chez lui. C'est le juge Gorvintz qui préside désormais le tribunal, et il est très occupé en ce moment. En aucun cas celui-ci n'acceptera de recevoir les aventuriers, à moins que ce soit pour les condamner aux travaux forcés !
 
 Sur un Test de **Ragot** réussi, Andrea apprendra aux Personnages que le capitaine du Guet a demandé à voir le juge un peu plus tôt. Elle ne sait pas exactement ce qui s'est passé, mais après cette entrevue, le juge était pâle et semblait très choqué. Si on le lui demande, Andrea pourra informer les aventuriers que le juge a ses appartements dans le Palais de Justice (voir page 127).
 
@@ -340,7 +340,7 @@ Si les Personnages se rendent aux Piques Croisées, que ce soit parce qu'ils ont
 
 Si l'un des aventuriers dispose de la Compétence Langue
 
-(Voleurs), il remarquera que Baumann l'utilise, et pourra tenter un Test de **Charme Accessible (+20)** qui sera facilité d'un niveau de Difficulté si le Personnage dispose du Talent Savoirvivre (Criminels). En cas de réussite, Baumann s'intéresse à lui et lui fournit les informations suivantes au prix de 20sc chacune. Ce montant peut être réduit par la réussite d'un Test Opposé de **Marchandage**.
+(Voleurs), il remarquera que Baumann l'utilise, et pourra tenter un Test de **Charme Accessible (+20)** qui sera facilité d'un niveau de Difficulté si le Personnage dispose du Talent Savoir-vivre (Criminels). En cas de réussite, Baumann s'intéresse à lui et lui fournit les informations suivantes au prix de 20sc chacune. Ce montant peut être réduit par la réussite d'un Test Opposé de **Marchandage**.
 
 - 0 L'entrée du temple secret dans les égouts se trouve juste sous les *Bureaux de Steinhäger* (voir page 89). Elle s'y trouve depuis un an, un an et demi.
 - 0 Des membres de la famille Steinhäger et de celles d'autres marchands ont été aperçus à plusieurs reprises entrer dans ces bureaux à diverses heures de la nuit au cours de ces six ou huit derniers mois.
@@ -362,7 +362,7 @@ avec Franz Steinhäger consiste à se rendre à ses bureaux (voir page 90). Tout
 
 Heinrich serait très intéressé d'apprendre l'implication de son frère dans l'*Ordo Septenarius*, et tenterait de s'en servir pour le discréditer et prendre le contrôle des affaires familiales. Quant au fils de Franz, Albrecht, il est au courant de l'implication de son père dans l'organisation, mais pense que celle-ci n'est qu'une branche inoffensive de la Guilde des Marchands.
 
-Les bureaux se trouvent dans un imposant bâtiment de plainpied. Le symbole de la famille, un tonneau sur lequel est gravée la lettre « S », est suspendu à l'extérieur. Toutes les pièces du bâtiment sont lambrissées.
+Les bureaux se trouvent dans un imposant bâtiment de plain-pied. Le symbole de la famille, un tonneau sur lequel est gravée la lettre « S », est suspendu à l'extérieur. Toutes les pièces du bâtiment sont lambrissées.
 
 Le bâtiment renferme un bureau et une loge pour le gardien, une salle de réception et une de conférence, des bureaux pour les employés, ainsi que des cabinets de travail pour Franz Steinhäger, son frère Heinrich et son fils Albrecht.
 
@@ -442,7 +442,7 @@ Surveiller la propriété n'a que peu d'intérêt. Ni Teugen ni Gideon ne sorten
 
 Aucune information sur l'*Ordo Septenarius* ne peut être obtenue à la résidence Ruggbroder. La famille Ruggbroder s'oppose à cette organisation, et les serviteurs ne soupçonnent même pas son existence.
 
-Herr Ruggbroder ne peut être contacté qu'à son domicile et ne reçoit pas de visiteurs. Les Personnages devront écrire une lettre d'introduction s'ils désirent le rencontrer, et les serviteurs le feront savoir à tout Personnage disposant du Talent Savoirvivre (Nobles ou Serviteurs).
+Herr Ruggbroder ne peut être contacté qu'à son domicile et ne reçoit pas de visiteurs. Les Personnages devront écrire une lettre d'introduction s'ils désirent le rencontrer, et les serviteurs le feront savoir à tout Personnage disposant du Talent Savoir-vivre (Nobles ou Serviteurs).
 
 La réussite à un Test d'**Art (Écriture) Accessible (+20)** ou d'**Intelligence Complexe (-10) (**pour un Personnage disposant Talent Lire/Écrire) permet de rédiger un courrier acceptable, mais il doit également indiquer sans ambiguïté qu'il est en possession d'informations susceptibles d'être utiles à la famille Ruggbroder. Si ces deux conditions sont remplies, les aventuriers reçoivent une lettre en retour, les invitant à se rendre à la résidence Ruggbroder le soir même.
 
@@ -550,7 +550,7 @@ Les Personnages souhaiteront sans doute se rendre au siège de plusieurs guildes
 
 #### **La Guilde des Débardeurs**
 
-Dans les locaux de la Guilde des Débardeurs, les Personnages sont accueillis par Gurney Dumkopf, le colosse qui la dirige. Celui-ci sait qui sont ses vrais amis, et n'a pas l'intention de trahir Teugen. Le marchand a payé cher pour faire pression sur les Personnages, et a toujours été un bon employeur par le passé. La façon dont Gurney réagit à leur visite dépend de leur réussite à un Test de **Charme Intermédiaire (+0)** (les Personnages ayant terminé une Carrière de Débardeur bénéficient d'un bonus de +20). En cas de succès, il est amical et jovial, mais ne trahira pas Teugen. Si les Personnages se montrent insistants, huit individus surgissent de l'arrièresalle et Gurney leur demande de partir sans se départir de son sourire. Si le Test échoue, il leur dira « *Disparaissez si vous ne voulez pas avoir d'ennuis* ». S'ils refusent, les huit voyous passeront à l'attaque.
+Dans les locaux de la Guilde des Débardeurs, les Personnages sont accueillis par Gurney Dumkopf, le colosse qui la dirige. Celui-ci sait qui sont ses vrais amis, et n'a pas l'intention de trahir Teugen. Le marchand a payé cher pour faire pression sur les Personnages, et a toujours été un bon employeur par le passé. La façon dont Gurney réagit à leur visite dépend de leur réussite à un Test de **Charme Intermédiaire (+0)** (les Personnages ayant terminé une Carrière de Débardeur bénéficient d'un bonus de +20). En cas de succès, il est amical et jovial, mais ne trahira pas Teugen. Si les Personnages se montrent insistants, huit individus surgissent de l'arrière-salle et Gurney leur demande de partir sans se départir de son sourire. Si le Test échoue, il leur dira « *Disparaissez si vous ne voulez pas avoir d'ennuis* ». S'ils refusent, les huit voyous passeront à l'attaque.
 
 #### **La Guilde des Ferronniers**
 

@@ -88,7 +88,7 @@ Les hommes-bêtes de la Forêt des Ombres et du Drakwald ne reconnaissent aucune
 
 Le culte s'emploie à commanditer des intermédiaires mutants. Ils sont suffisamment humains pour infiltrer les villes sans avoir besoin de se déguiser, mais suffisamment mutants pour être accueillis par les hommes-bêtes. Ces individus sont à cheval entre deux mondes. Ils informent la Couronne Rouge des Seigneurs des Bêtes potentiels, et le culte décide ensuite de la meilleure façon de préparer ces derniers à la gloire.
 
-Avec l'aide des cultistes, les groupes de mutants et d'hommesbêtes ont établi des bases dans la cité souterraine de Middenheim. Les hommes-bêtes s'aventurent rarement aux niveaux supérieurs, et même si de nombreux mutants sont initialement venus des égouts, ils ne se rapprochent pas non plus de la surface.
+Avec l'aide des cultistes, les groupes de mutants et d'hommes-bêtes ont établi des bases dans la cité souterraine de Middenheim. Les hommes-bêtes s'aventurent rarement aux niveaux supérieurs, et même si de nombreux mutants sont initialement venus des égouts, ils ne se rapprochent pas non plus de la surface.
 
 Ils préfèrent ne pas prendre le risque d'être découverts et attendent le jour où le Chaos contrôlera le monde. La collaboration entre le culte et ces créatures est tendue. Dans les entrailles de la cité souterraine, les luttes de pouvoir constituent encore une source de conflit interne.
 
@@ -264,7 +264,7 @@ Si elle parvient à faire en sorte que ses lieutenants écoutent ses idées, les
 
 ### **Le vieil Otto**
 
-Le vieil Otto, un artisan âgé, mais plein de vie, lève les yeux audessus de ses lunettes aux verres épais entourées d'une touffe rebelle de cheveux blancs ondulés et d'un bouc hirsute. Otto est un fervent adorateur de Verena et secrètement un chef de file au sein du mouvement radical des Nouveaux Millénaristes.
+Le vieil Otto, un artisan âgé, mais plein de vie, lève les yeux au-dessus de ses lunettes aux verres épais entourées d'une touffe rebelle de cheveux blancs ondulés et d'un bouc hirsute. Otto est un fervent adorateur de Verena et secrètement un chef de file au sein du mouvement radical des Nouveaux Millénaristes.
 
 Le vieil Otto n'est pas quelqu'un qu'on pourrait qualifier d'agitateur, même s'il encourage l'activisme politique de base au sein de Middenheim. Son rôle principal dans le mouvement est de permettre aux Nouveaux Millénaristes d'utiliser une presse privée qu'il cache dans l'arrière-boutique de son imprimerie. Otto a fait partie de plusieurs groupes d'opposition au cours de sa vie, et même s'il est content de laisser l'action en première ligne aux plus jeunes, cela ne remet pas en question son courage et son engagement. Il a conscience qu'il faut être calme et expérimenté pour protéger les atouts, offrir des conseils de stratégie et servir d'exemple aux membres les plus imprudents.
 

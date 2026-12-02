@@ -623,9 +623,9 @@ export const ECRIT_LU = {
         'la page du roguelite et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`roguelite:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json']),
+    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
-      'vite (projets/roguelite/construire.mjs, #4929, #5010) empaquette la façade du noyau du roguelite et son interface, ' +
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/roguelite/construire.mjs, #4929, #5010, #5582) empaquette la façade du noyau du roguelite et son interface, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/roguelite/ (`ecritFerme`)',
   },
   'roguelite:recette': {
@@ -765,7 +765,14 @@ export const ECRIT_LU = {
         '`infidelite`) sur un livre forgé en mémoire ; `reparer-titres-de-niveau.test.mjs` IMPORTE la réparation des ' +
         'titres de niveau de carrière (#5341), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
         '`import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-titres-de-niveau.mjs) — le banc n’appelle que ' +
-        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire',
+        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire ; `reparer-schemas-de-progression.test.mjs` ' +
+        'IMPORTE la réparation des schémas de progression (#5362), dont l’unique `writeFileSync` vit dans `main()`, ' +
+        'derrière sa porte `import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-schemas-de-progression.mjs) — ' +
+        'le banc n’appelle que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur ' +
+        'un livre forgé en mémoire ; `reparer-typographie.test.mjs` IMPORTE la réparation typographique (#5526), dont ' +
+        'les `writeFileSync` vivent dans `main()`, derrière sa porte `import.meta.main` ET `--apply` (`main` de ' +
+        'scripts/raw/reparer-typographie.mjs) — le banc n’appelle que ses fonctions PURES et `refusDe` sur une racine ' +
+        'JETABLE d’os.tmpdir()',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',

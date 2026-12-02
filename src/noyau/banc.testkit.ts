@@ -32,7 +32,7 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { patchDeLEquipement } from './monde/carrier';
 
 /** Les entrées d'un banc : l'état de départ fusionné à `etatInitialDuJeu()` sur l'écran de la campagne, où se joue la
@@ -47,6 +47,9 @@ export interface Banc {
   actions: ActionsDuNoyau & MachinerieDuNoyau;
   /** Remplace le catalogue de la partie du banc (`ProprietaireDuJeu.recomposer`). */
   recomposer: (catalogue: Catalogue) => void;
+  /** Recompose le catalogue de la partie du banc sur la base vivante, sous sa composition (`composer`) : ce que l’hôte
+   *  fait après une écriture confirmée du Compendium. Une écriture au seam faite après l'ouverture ne l'atteint que par lui. */
+  recomposerSurLaBase: () => void;
   /** Presse la case `actionId` comme un hôte (#3610) : joue, par l'action de l'état, le geste que son offre déclare
    *  (`gesteDeLOffre`) sur les arguments `args` de sa case ; une case sans geste lève. */
   jouerLaCase: (actionId: string, args?: ContexteDOffre) => void;
@@ -116,11 +119,11 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null });
 
 /** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
-export const catalogueDuBanc = (regles: Catalogue['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
+export const catalogueDuBanc = (regles: Composition['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
 
 /** Les règles maison d'un banc qui joue une autre mécanique que la déroute d'une bande (`deroute.ts`) : ni fuite, ni Test
  *  avant que toute la bande soit tombée. */
-export const SANS_DEROUTE = { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 } as const satisfies Catalogue['regles'];
+export const SANS_DEROUTE = { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 } as const satisfies Composition['regles'];
 
 /** Les entrées de D8 d'un banc sans entrée : la graine 1, le catalogue sans règle maison composé à l'heure où on les
  *  lit (`catalogueDuBanc`), la cadence et les dés fixés par défaut, le héros persisté nulle part. */
@@ -154,6 +157,7 @@ function poserLeBanc({ etat, catalogue = catalogueDuBanc(), ...entrees }: Entree
     subscribe: proprietaire.abonner,
     actions: proprietaire.actions,
     recomposer: proprietaire.recomposer,
+    recomposerSurLaBase: () => proprietaire.recomposer(composer(BIBLIOTHEQUE, proprietaire.get().catalogue.composition)),
     jouerLaCase: (actionId, args = {}) => {
       const g = garanti(gesteDeLOffre(proprietaire.get(), garanti(offreDeId(actionId), actionId, 'offre du banc'), args), actionId, 'geste de la case');
       (proprietaire.get()[g.verbe] as (...a: unknown[]) => void)(...g.args);

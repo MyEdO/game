@@ -12,7 +12,7 @@ Les pièces sont décrites brièvement, étant donné que les Personnages risque
 
 #### <span id="page-90-0" data-folio="88"></span>**1. Hall d'entrée**
 
-Le hall d'entrée est richement meublé, et ses murs sont ornés de trophées de chasse et de tapisseries. Un épais tapis bleu recouvre le sol. Un élégant escalier en spirale, dans le coin sudouest, permet d'accéder à un balcon qui surplombe l'entrée. Il y a trois tapisseries d'une valeur de 12 CO chacune. Les trophées de chasse ne sont pas particulièrement précieux.
+Le hall d'entrée est richement meublé, et ses murs sont ornés de trophées de chasse et de tapisseries. Un épais tapis bleu recouvre le sol. Un élégant escalier en spirale, dans le coin sud-ouest, permet d'accéder à un balcon qui surplombe l'entrée. Il y a trois tapisseries d'une valeur de 12 CO chacune. Les trophées de chasse ne sont pas particulièrement précieux.
 
 #### **2. Salle à manger**
 

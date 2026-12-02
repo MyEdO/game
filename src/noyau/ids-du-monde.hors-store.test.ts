@@ -4,6 +4,7 @@
  * compteur que son groupe a consommé ; deux rejeux d'un même fichier forgent les mêmes ids. Un uid du monde n'a qu'un
  * porteur, et la désignation d'objet ne masque pas un doublon.
  */
+import { sousLeBanc } from './persistance/save.testkit';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +29,7 @@ import { composerLeJeu } from '../hote/catalogue';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({}); } };
+const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({ regles: {} }); } };
 const HEROS = { id: 'h', label: 'H', kind: 'heros', conditions: [], items: [] } as unknown as Combatant;
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);
@@ -39,7 +40,7 @@ describe('un id forgé après un chargement n’est aucun de ceux de la save (#2
     const idNeuf = p1.etat().forgerUnId;
     const objets = [itemFromTrappingById('lance', idNeuf)!, itemFromTrappingById('baton-de-combat', idNeuf)!];
     const avant: EtatDeJeu = { ...p1.etat(), party: [{ ...HEROS, items: objets }] };
-    const texte = exporterLaSauvegarde(snapshotSave(avant, '2026-11-08T00:00:00.000Z'));
+    const texte = exporterLaSauvegarde(snapshotSave(sousLeBanc(avant), '2026-11-08T00:00:00.000Z'));
     p1.fermer();
     const deLaSave = idsDuMonde(texte);
     expect(deLaSave.size).toBe(2);

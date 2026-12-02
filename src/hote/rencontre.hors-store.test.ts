@@ -284,9 +284,9 @@ describe('deux parties ouvertes, une branchée (#4862)', () => {
       party: groupe(), projet: null, scene: buildScene({ id: 'arene', label: 'Arène', size: [6, 6], heroStart: [2, 2] }),
     }), () => {});
     try {
-      expect([cadence(), catalogueDuProcessus().regles]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
+      expect([cadence(), catalogueDuProcessus().composition.regles]).toEqual(['auto', { 'magie-vdm-incantation': true }]);
       expect(a.partie.etat(), 'la partie suspendue a changé').toBe(etatDeA);
-      expect([cadence(), catalogueDuProcessus().regles, fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
+      expect([cadence(), catalogueDuProcessus().composition.regles, fenetreDuJeu(a.partie.etat())?.cle ?? null]).toEqual(['manuel', {}, fenetreDeA]);
       expect(a.partie.relever(), 'la partie suspendue a capté les événements de l’autre').toEqual({ issue: 'appliquee', evenements: [], journal: [] });
       b.partie.etat();
       a.partie.fermer();

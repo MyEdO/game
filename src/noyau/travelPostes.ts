@@ -59,6 +59,8 @@ import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { type TableStepDef, denouerLaRangee } from './cascade';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
 import { dataLabel } from '../data';
 import {
@@ -393,8 +395,25 @@ const tableDeRencontre = (c: EncounterCategory) => `rencontres-${c}` as const;
 /** Le ton de l'événement du jour d'une Rencontre, par sa catégorie. EDOC 8 l.186-233 */
 const TON_DE_RENCONTRE: Record<EncounterCategory, RecapTone> = { positives: 'reussite', fortuites: 'neutre', dangereuses: 'echec' };
 
-/** Les tables tirables que ce module déclare (table `tablesTirables`) : une par catégorie de Rencontre. */
-export const TABLES_TIRABLES: readonly string[] = CATEGORIES_DE_RENCONTRE.map(tableDeRencontre);
+/** EDOC 08 l.182-233 */
+const tablesDeRencontres = memoParIdentite((cat: Catalogue) => {
+  const tables = new Map<string, TableStepDef>();
+  if (!cat['rencontres-edoc.json']) return tables;
+  for (const categorie of CATEGORIES_DE_RENCONTRE) {
+    const rows = encounterTable(categorie, cat);
+    if (!rows.length) continue;
+    tables.set(tableDeRencontre(categorie), {
+      label: t(ENCOUNTER_KEY[categorie]),
+      die: encounterDie(cat),
+      rows: rows.map(({ id, min, max, label }) => ({ id, min, max, label })),
+      lines: (roll) => {
+        const e = rollEncounter(categorie, roll, cat);
+        return [t('out.travelEncounter', { label: e.label, text: e.desc })];
+      },
+    });
+  }
+  return tables;
+});
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */
 export const TABLES = {
@@ -442,8 +461,7 @@ export const TABLES = {
       set({ party: [...get().party] });
       return {};
     },
-    /** Le BILAN de fin d'Étape (`bilanDeLEtape`), appliqué ; puis la Rencontre due, tirée à sa table, et
-     *  les jets d'Exposition (option « Attraper froid », l.73), sautés si un « Plein air » a réussi (l.141). */
+    /** EDOC 08 l.90/141/161/182-233 */
     etapeBilan: (get, set, step) => {
       const bilan = bilanDeLEtape(get(), Number(step.meta?.stages ?? 1));
       const plan = get().travelPlan;
@@ -459,7 +477,7 @@ export const TABLES = {
       set({ party: [...get().party] });
       const jours = get().travelPlan?.recap?.days ?? [];
       if (bilan.pleinAir && jours.length) jours[jours.length - 1].pleinAir = true;
-      const rencontre = bilan.rencontre ? tableStep({
+      const rencontre = bilan.rencontre && tablesDeRencontres(get().catalogue).has(tableDeRencontre(bilan.rencontre)) ? tableStep({
         id: 'etape-rencontre', kind: 'etapeRencontre', worldOwner: true, icon: 'interface/attention', label: t(ENCOUNTER_KEY[bilan.rencontre]),
         table: { tableId: tableDeRencontre(bilan.rencontre) },
         stake: voyageStakeRef('etape-rencontre'),
@@ -501,12 +519,11 @@ export const TABLES = {
       pousseSi(insert, prochainChoix);
       return { applique: lignes, insert };
     },
-    /** La Rencontre tirée (EDOC 8 l.182-233) : l'événement du jour (`noteEvent`), dont la ligne est la
-     *  conséquence de l'étape, et le repos complet d'un voyage tranquille. */
+    /** EDOC 08 l.182-233 */
     etapeRencontre: (get, set, step) => {
       const tiree = step.table?.result;
       const categorie = CATEGORIES_DE_RENCONTRE.find((c) => tableDeRencontre(c) === step.table?.tableId);
-      const entree = tiree && categorie && encounterTable(categorie).find((e) => e.id === tiree.id);
+      const entree = tiree && categorie && encounterTable(categorie, get().catalogue).find((e) => e.id === tiree.id);
       if (!tiree || !categorie || !entree) return;
       const j: EntreeDuJournal[] = [ligneDeTexte(noteEvent(get, set, { source: { table: tableDeRencontre(categorie), id: entree.id }, title: entree.label, text: entree.desc, jet: { naturel: tiree.roll, effectif: tiree.die }, tone: TON_DE_RENCONTRE[categorie] }))];
       if (entree.stageOutcome === 'fullRecovery') {
@@ -541,13 +558,5 @@ export const TABLES = {
       return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,
-  tablesTirables: Object.fromEntries(CATEGORIES_DE_RENCONTRE.map((c) => [tableDeRencontre(c), {
-    label: t(ENCOUNTER_KEY[c]),
-    get die() { return encounterDie(); },
-    get rows() { return encounterTable(c).map(({ id, min, max, label }) => ({ id, min, max, label })); },
-    lines: (roll: number) => {
-      const e = rollEncounter(c, roll);
-      return [t('out.travelEncounter', { label: e.label, text: e.desc })];
-    },
-  } satisfies TableStepDef])) as PartDeTable<'tablesTirables', typeof TABLES_TIRABLES>,
+  famillesTirables: [tablesDeRencontres],
 } satisfies FragmentDeTables;

@@ -94,7 +94,7 @@ En explorant le village, les aventuriers peuvent se rendre compte (grâce au Tal
 
 #### **Une mère dans le besoin**
 
-Les aventuriers sont abordés par Emrer, une jeune femme désespérée portant un bébé enveloppé dans une couverture. Elle les supplie de venir en aide à sa petite fille qui est en train de mourir. Le médecin du village a été plus qu'inutile : tout ce que Rousseaux lui a donné, c'est un peu de son terrible tordboyaux qui n'a fait qu'aggraver l'état du bébé. Elle explique que son enfant refuse de manger et que sa peau a pris une horrible pâleur verdâtre. Pour ne rien arranger, le mari d'Emrer est le jeune homme qui a été emmené au château par dame Margritte peu après l'arrivée des aventuriers (voir *La dame au teint pâle* p. 69).
+Les aventuriers sont abordés par Emrer, une jeune femme désespérée portant un bébé enveloppé dans une couverture. Elle les supplie de venir en aide à sa petite fille qui est en train de mourir. Le médecin du village a été plus qu'inutile : tout ce que Rousseaux lui a donné, c'est un peu de son terrible tord-boyaux qui n'a fait qu'aggraver l'état du bébé. Elle explique que son enfant refuse de manger et que sa peau a pris une horrible pâleur verdâtre. Pour ne rien arranger, le mari d'Emrer est le jeune homme qui a été emmené au château par dame Margritte peu après l'arrivée des aventuriers (voir *La dame au teint pâle* p. 69).
 
 Tout Personnage regardant sous la couverture subit une Exposition Mineure à la Corruption (voir **WFJDR**, p. 182). Au lieu d'abriter un nourrisson, la couverture contient une grande araignée à l'air docile. Huit pattes velues sortent de son corps recouvert d'une fourrure verte. On ne sait pas s'il s'agit de l'enfant d'Emrer ou d'une araignée commune dont la taille inhabituelle a été provoquée par une malepierre, mais la mère inquiète supplie tout de même les Personnages de l'aider.
 
@@ -135,7 +135,7 @@ Ces dernières années, l'appontement de Wittgendorf, délabré et négligé, a 
 
 ### **2. L'auberge L'Étoile Filante**
 
-L'Étoile Filante était autrefois une auberge prospère qui n'abrite désormais guère plus que l'aubergiste ainsi qu'une poignée de locaux n'ayant pas encore été gravement affectés par le tordboyaux de Rousseaux. L'aubergiste, Herbert Marcuse, et les habitants évitent autant que possible de parler aux étrangers, mais ils répondent aux questions directes concernant le village et ses environs.
+L'Étoile Filante était autrefois une auberge prospère qui n'abrite désormais guère plus que l'aubergiste ainsi qu'une poignée de locaux n'ayant pas encore été gravement affectés par le tord-boyaux de Rousseaux. L'aubergiste, Herbert Marcuse, et les habitants évitent autant que possible de parler aux étrangers, mais ils répondent aux questions directes concernant le village et ses environs.
 
 <span id="page-71-0" data-folio="72"></span>
 Ils peuvent indiquer la direction à suivre pour se rendre aux ruines du temple de Sigmar (*Emplacement 4*) et à la maison du médecin (*Emplacement 3*). Ils refusent de parler du château et seront soudain très occupés par une chope à astiquer de toute urgence, ou un coin de table à nettoyer, si le sujet est abordé.
@@ -233,7 +233,7 @@ Le jardin est entouré d'une clôture en bois de 1,5 m de haut. Pendant la journ
 
 #### **J. Salle de distillation**
 
-La salle de distillation est un bâtiment en bois contenant l'alambic de Rousseaux. Pendant la journée, elle est gardée par Kurt Kutzmann ; la nuit, elle est fermée à clé (D +0, DR 0). Les étagères sont garnies de bouteilles bleues contenant du tordboyaux, et de nombreuses bouteilles vides sont entassées dans un coin. Quiconque regarde sous ce tas trouvera une trappe menant aux tunnels des cannibales.
+La salle de distillation est un bâtiment en bois contenant l'alambic de Rousseaux. Pendant la journée, elle est gardée par Kurt Kutzmann ; la nuit, elle est fermée à clé (D +0, DR 0). Les étagères sont garnies de bouteilles bleues contenant du tord-boyaux, et de nombreuses bouteilles vides sont entassées dans un coin. Quiconque regarde sous ce tas trouvera une trappe menant aux tunnels des cannibales.
 
 L'alambic encrassé est composé de vieux tuyaux de cuivre. Le robinet est entouré d'une moisissure brun foncé et, en regardant de plus près, on peut apercevoir de minuscules vrilles tordues qui en sortent. Elles sont inoffensives sauf si elles restent en contact avec la peau pendant une heure ou plus, auquel cas le Personnage subira une Exposition Majeure à la Corruption.
 
@@ -264,7 +264,7 @@ Si les aventuriers refusent de manger ou deviennent agressifs, leur hôte appell
 
 Si les joueurs grognards anticipent de manière trop évidente une attaque lors de ce dîner, faites en sorte qu'il s'agisse d'un événement totalement innocent au cours duquel personne ne sera empoisonné. Dame Margritte souhaite simplement jauger par elle-même ces nouveaux arrivants afin d'estimer s'ils représentent une menace pour ses projets. Si elle pense que c'est le cas, elle ordonne à Kratz et à ses gardes de les surveiller avant de saisir la première occasion pour les prendre par surprise et les capturer. Elle les emmènera ensuite au château, où ils seront détenus dans les oubliettes jusqu'à ce qu'elle leur trouve une utilité pour ses expériences.
 
-Si les aventuriers parviennent à éviter d'être capturés, et surtout s'ils tuent ou blessent gravement Kratz ou l'un de ses gardes au passage, tous seront à leur recherche et les attaqueront sans les défier au préalable. Si les aventuriers ont besoin d'aide pour éviter d'être capturés, Sigrid et quelques hors-laloi peuvent leur venir en aide en sortant de leur cachette. Ils expliqueront plus tard qu'ils surveillaient les aventuriers depuis leur arrivée à Wittgendorf, signalée par Hilda.
+Si les aventuriers parviennent à éviter d'être capturés, et surtout s'ils tuent ou blessent gravement Kratz ou l'un de ses gardes au passage, tous seront à leur recherche et les attaqueront sans les défier au préalable. Si les aventuriers ont besoin d'aide pour éviter d'être capturés, Sigrid et quelques hors-la-loi peuvent leur venir en aide en sortant de leur cachette. Ils expliqueront plus tard qu'ils surveillaient les aventuriers depuis leur arrivée à Wittgendorf, signalée par Hilda.
 
 ### **4. Le temple de Sigmar**
 
@@ -541,7 +541,7 @@ Herbert est aubergiste à L'Étoile Filante depuis deux décennies. Ayant perdu 
 
 **Traits :** Arme (Gourdin) +7
 
-**Possessions :** chiffon pour polir les verres (son passetemps favori), manche de pioche (gourdin) caché sous le bar.
+**Possessions :** chiffon pour polir les verres (son passe-temps favori), manche de pioche (gourdin) caché sous le bar.
 
 <span id="page-81-0" data-folio="82"></span>
 #### **Kurt Kutzmann, distillateur chez Rousseaux**
@@ -574,7 +574,7 @@ La poudre de malepierre ayant eu des effets néfastes sur le village, Rousseaux 
 
 En raison de la pénurie de nourriture qui a suivi la maletempête, Rousseaux s'est mis à manger des cadavres. L'un d'eux se trouve dans sa cave, mais s'il est découvert, il prétendra qu'il est là uniquement à des fins scientifiques de dissection. Un regard plus attentif révélera des couverts de qualité à proximité du cadavre.
 
-Rousseaux s'intéresse de près aux aventuriers, les interroge sous couvert de conversation polie et rapporte chaque détail à dame Margritte au château. Selon lui, les malformations observées chez les villageois seraient le résultat inévitable de la consanguinité au sein d'une communauté isolée : « *J'aide du mieux que je peux* », explique-t-il, « *mais il n'y a pas grandchose à faire* ». Il parle en bien de la famille Wittgenstein et est impatient que les aventuriers rencontrent dame Margritte lors du dîner organisé chez lui.
+Rousseaux s'intéresse de près aux aventuriers, les interroge sous couvert de conversation polie et rapporte chaque détail à dame Margritte au château. Selon lui, les malformations observées chez les villageois seraient le résultat inévitable de la consanguinité au sein d'une communauté isolée : « *J'aide du mieux que je peux* », explique-t-il, « *mais il n'y a pas grand-chose à faire* ». Il parle en bien de la famille Wittgenstein et est impatient que les aventuriers rencontrent dame Margritte lors du dîner organisé chez lui.
 
 Il ne mentionne pas la source du tord-boyaux que boivent les mendiants, mais ne démentira pas ses activités si on lui présente des preuves. Selon lui : « *C'est seulement pour aider ces pauvres malheureux*. *Quels que soient les effets secondaires, cet alcool dilue leur souffrance* ». Si les aventuriers contestent, il se vexe. « *Bien évidemment* », dit-il avec sarcasme, « *vous autres, voyageurs bien éduqués, en savez plus sur la médecine que les médecins et les professeurs de la meilleure académie de toute la Bretonnie. Suis-je bête d'avoir pensé le contraire* ».
 
@@ -595,11 +595,11 @@ Il ne mentionne pas la source du tord-boyaux que boivent les mendiants, mais ne 
 <span id="page-82-0" data-folio="83"></span>
 ### **Les hors-la-loi**
 
-Sigrid est à la tête d'un groupe d'anciens villageois qui ont préféré devenir hors-la-loi plutôt que de continuer à subir le règne sévère et insensé de la famille Wittgenstein. Il y a dixhuit mois, son mari a été emmené au château et personne n'a plus jamais entendu parler de lui. Pour se venger, Sigrid a tué un garde et s'est enfuie dans la forêt, refusant de se soumettre à la justice des Wittgenstein. D'autres hommes et femmes ont fui le village pour la rejoindre ; sa bande compte actuellement trente hors-la-loi.
+Sigrid est à la tête d'un groupe d'anciens villageois qui ont préféré devenir hors-la-loi plutôt que de continuer à subir le règne sévère et insensé de la famille Wittgenstein. Il y a dix-huit mois, son mari a été emmené au château et personne n'a plus jamais entendu parler de lui. Pour se venger, Sigrid a tué un garde et s'est enfuie dans la forêt, refusant de se soumettre à la justice des Wittgenstein. D'autres hommes et femmes ont fui le village pour la rejoindre ; sa bande compte actuellement trente hors-la-loi.
 
 #### **Sigrid**
 
-Sigrid est une femme déterminée qui protège les hors-laloi sous son commandement. Alors qu'ils attaquent souvent les patrouilles de garde, elle est contre un assaut direct sur le château, sachant pertinemment que la seule issue possible est la défaite. Elle aidera les aventuriers à atteindre le château, mais ne permettra pas à ses partisans de se risquer à une attaque, à moins que les aventuriers ne leur ouvrent la voie, par exemple, en s'infiltrant dans le château par la grotte secrète et en lançant des cordes depuis le haut des murs, ou en ouvrant les portes principales.
+Sigrid est une femme déterminée qui protège les hors-la-loi sous son commandement. Alors qu'ils attaquent souvent les patrouilles de garde, elle est contre un assaut direct sur le château, sachant pertinemment que la seule issue possible est la défaite. Elle aidera les aventuriers à atteindre le château, mais ne permettra pas à ses partisans de se risquer à une attaque, à moins que les aventuriers ne leur ouvrent la voie, par exemple, en s'infiltrant dans le château par la grotte secrète et en lançant des cordes depuis le haut des murs, ou en ouvrant les portes principales.
 
 #### SIGRID - CHEF DE BANDE HUMAIN, ANCIEN INITIÉ DE RHYA (BRONZE 4)
 

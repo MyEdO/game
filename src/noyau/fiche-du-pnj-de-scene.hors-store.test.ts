@@ -21,7 +21,7 @@ import { enTeteDuPorteur } from './ficheDuPorteur';
 import { groupeDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
@@ -45,11 +45,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EncounterMember, Scene } from './monde/scene';
 import { texteDe } from '../engine/journal.testkit';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => { vi.restoreAllMocks(); });
-
-const s = () => banc.getState();
 
 poserLaPrierePnj();
 
@@ -70,6 +66,12 @@ const BEUVERIE: EntreeVivante<TavernGame> = {
   scoreUnit: 'marques', scoreUnitSingular: 'marque', desc: '', source: SOURCE,
 };
 poserLeDataset('tavernGames', (livre) => [...livre, LUTTE, BEUVERIE]);
+
+/** Le banc, ouvert après la pose des fixtures : il compose son catalogue à l'ouverture. */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+
+const s = () => banc.getState();
 
 const BRUTE = sansPriere('brute');
 
@@ -98,7 +100,7 @@ it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () 
   const id = 'objet-prive-du-pnj';
   const socle = catalogueDuBanc();
   const cataloguePour = (label: string) => catalogueDeTest({
-    ...socle,
+    ...livreDe(socle),
     'trappings.json': [...socle['trappings.json'], objetDeCampagne({ id, label, categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, socle)],
   });
   const a = cataloguePour('Sceau privé du catalogue A');

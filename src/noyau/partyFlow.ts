@@ -132,12 +132,15 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import {
+  avecLaCompagnie,
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
   hommesDeMainDe,
   membreParId,
   placeDuHeros,
+  positionDuGroupe,
+  refusEnRoute,
   reserveDuHeros,
   type PlaceDuHeros,
 } from './compagnies';
@@ -941,6 +944,11 @@ export function refusComposition(s: Pick<Jeu, 'battle'>): string | null {
   return s.battle ? t('pf.partyInCombat') : null;
 }
 
+/** Raison du refus d'un geste de compagnie tant qu'une cascade d'entretien attend (`suspendedCascades`), ou `null`. */
+export function refusDEntretienDu(s: Pick<Jeu, 'suspendedCascades'>): string | null {
+  return s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null;
+}
+
 /** Raison du refus d'AJOUTER un héros au groupe pour `seat` : composition close (`refusComposition`),
  *  groupe plein (`tailleDuGroupe`), quota d'emplacements du siège épuisé (`seatSlotsRemaining`) ; `null` s'il entre.
  *  Le doublon se juge à part (`refusDejaPlace`). */
@@ -1080,7 +1088,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   if (richesse) {
     creditBourse(get, set, recrute.id, richesse.montant);
-    set((etat) => ({ compagnies: etat.compagnies.map((c) => (c.id === richesse.compagnie ? { ...c, richesseVersee: true as const } : c)) }));
+    set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, richesse.compagnie, (c) => ({ ...c, richesseVersee: true as const })) }));
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
   if (avance) {
@@ -1218,13 +1226,15 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
-  compagnies.map((c) => (c.id === id ? { ...c, reserve: changer(c.reserve) } : c));
+  avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
-/** Crée une compagnie `label` hors du groupe, réserve vide et sans position. MyEdO/game#5251 ; MyEdO/game#5474 */
+/** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`) ; refusé
+ *  par `refusEnRoute`. MyEdO/game#5251 ; MyEdO/game#5474 */
 export function creerLaCompagnie(get: Get, set: Set, label: string): void {
+  if (compositionRefusee(get, set, refusEnRoute(get()))) return;
   const s = get();
   const id = s.forgerUnId('compagnie');
-  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: null }] });
+  set({ compagnies: [...s.compagnies, { id, label, reserve: [], position: positionDuGroupe(s) }] });
 }
 
 /** Raison du refus d'ENGAGER au groupe le héros `heroId` de la réserve de la compagnie du groupe, pour le siège qui
@@ -1267,33 +1277,51 @@ export function refusDeMettreEnReserve(s: Pick<Jeu, 'battle' | 'net' | 'party' |
  *  `refusDeMettreEnReserve`. MyEdO/game#5251 */
 export function mettreEnReserve(get: Get, set: Set, heroId: string): void {
   if (compositionRefusee(get, set, refusDeMettreEnReserve(get(), heroId))) return;
-  const s = get();
-  const heros = garanti(s.party.find((h) => h.id === heroId), heroId, 'héros engagé');
+  set(patchDeLaMiseEnReserve(get(), [heroId]));
+}
+
+/** Le patch qui passe les héros engagés `ids` à la réserve de la compagnie du groupe, sans logement, leurs rangs
+ *  (`net.rangs`) libérés. MyEdO/game#5251 ; MyEdO/game#5474 */
+function patchDeLaMiseEnReserve(s: Jeu, ids: readonly string[]): Pick<Jeu, 'party' | 'compagnies' | 'net'> {
+  const sortants = s.party.filter((h) => ids.includes(h.id));
   const rangs = rangsDuGroupe(s);
-  delete rangs[heroId];
-  set({
-    party: s.party.filter((h) => h.id !== heroId),
-    compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, (r) => [...r, { heros, lieu: null }]),
+  for (const id of ids) delete rangs[id];
+  return {
+    party: s.party.filter((h) => !ids.includes(h.id)),
+    compagnies: avecLaReserve(s.compagnies, s.compagnieDuGroupe, (r) => [...r, ...sortants.map((heros) => ({ heros, lieu: null }))]),
     net: { ...s.net, rangs },
-  });
+  };
+}
+
+/** Joue la compagnie `compagnie` : le groupe engagé passe à la réserve de la compagnie jouée jusque-là
+ *  (`patchDeLaMiseEnReserve`), `compagnie` devient la compagnie du groupe, hors de toute scène (`enSceneDepuis`).
+ *  MyEdO/game#5474 */
+export function jouerLaCompagnie(get: Get, set: Set, compagnie: IdDeCompagnie): void {
+  const s = get();
+  set({ ...patchDeLaMiseEnReserve(s, s.party.map((h) => h.id)), compagnieDuGroupe: compagnie, enSceneDepuis: null });
 }
 
 /** Raison du refus de faire passer le héros `heroId` à la réserve de la compagnie `compagnie` : composition close,
  *  compagnie inconnue, réserve de la compagnie du groupe dans un jeu qui n'en tient pas (`tientUneReserve`), héros hors
- *  de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, ou lié à un patron ou à des
- *  Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`) ; `null` s'il y passe. Verdict UNIQUE de
- *  `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 ; MyEdO/game#5474 */
+ *  de toute réserve (un engagé y passe d'abord, `mettreEnReserve`), déjà de cette compagnie, lié à un patron ou à des
+ *  Hommes de main, qui partagent sa compagnie (`refusDAffecterAuPatron`), compagnie du groupe en route au départ ou à
+ *  l'arrivée, ou compagnies à des lieux différents (deux compagnies hors de la carte se tiennent ensemble) ; `null` s'il
+ *  y passe. Verdict UNIQUE de `changerDeCompagnie` et des écrans qui l'offrent. MyEdO/game#5303 ; MyEdO/game#5474 */
 export function refusDeChangerDeCompagnie(
-  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve'>, heroId: string, compagnie: IdDeCompagnie,
+  s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'tientUneReserve' | 'travelPlan'>, heroId: string, compagnie: IdDeCompagnie,
 ): string | null {
   const place = placeDuHeros(s, heroId);
   const enReserve = place?.ou === 'reserve' ? place : null;
+  const cible = compagnieParId(s, compagnie);
+  const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
   return refusComposition(s)
-    ?? (compagnieParId(s, compagnie) ? null : t('pf.compagnieInconnue'))
+    ?? (cible ? null : t('pf.compagnieInconnue'))
     ?? (compagnie === s.compagnieDuGroupe && !s.tientUneReserve ? t('pf.sansReserve') : null)
     ?? (enReserve ? null : t('pf.horsDUneReserve'))
     ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
-    ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null);
+    ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null)
+    ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
+    ?? (enReserve && lieuDe(enReserve.compagnie) !== lieuDe(compagnie) ? t('pf.autreLieu', { nom: cible?.label ?? compagnie }) : null);
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il

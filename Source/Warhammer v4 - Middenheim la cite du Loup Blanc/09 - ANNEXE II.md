@@ -56,7 +56,7 @@ Un Personnage de Middenheim qui entreprend une Carrière criminelle peut soit ch
 
 Un Personnage qui tombe sur la Carrière Frère Loup peut à la place choisir de devenir Flagellant (voir **WFJDR**, p. 80).
 
-Les Ruraux de Middenheim ne viennent pas de la cité ellemême, mais des villages qui entourent le Fauschlag. Un Mineur de Middenheim a de grandes chances d'avoir été condamné à travailler dans la Colonie Minière Pénitentiaire du Middenland au cours de sa vie avant d'avoir regagné sa liberté. Pour cette raison, un personnage dont la Carrière est Mineur peut décider de garder le Talent Nomade comme les Mineurs ordinaires, ou de le remplacer par le Talent Criminel.
+Les Ruraux de Middenheim ne viennent pas de la cité elle-même, mais des villages qui entourent le Fauschlag. Un Mineur de Middenheim a de grandes chances d'avoir été condamné à travailler dans la Colonie Minière Pénitentiaire du Middenland au cours de sa vie avant d'avoir regagné sa liberté. Pour cette raison, un personnage dont la Carrière est Mineur peut décider de garder le Talent Nomade comme les Mineurs ordinaires, ou de le remplacer par le Talent Criminel.
 
 ### NOUVELLE RÈGLE : CARRIÈRES PLUS LONGUES
 
@@ -232,7 +232,7 @@ En général, les Frères Loups mènent une vie solitaire, mais ils se rassemble
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ③ | ④  |     |     | ②  |     |
 
 ### **Évolution de Carrière**
 
@@ -246,7 +246,7 @@ Résistance, Savoir (Ulric), *Survie en extérieur*
 
 **Possessions :** arme simple, haillons
 
-#### **Frère Loup – Bronze 0**
+#### ② **Frère Loup – Bronze 0**
 
 **Compétences :** Athlétisme, Discrétion (Rurale), Esquive,
 
@@ -258,7 +258,7 @@ Savoir (Bêtes), Savoir (Herbes)
 
 **Possessions :** arme simple, haillons
 
-#### **Compagnon Loup – Bronze 0**
+#### ③ **Compagnon Loup – Bronze 0**
 
 **Compétences :** Orientation, Perception, Pistage
 
@@ -266,7 +266,7 @@ Savoir (Bêtes), Savoir (Herbes)
 
 l'orientation, Voyageur aguerri **Possessions :** arme simple, haillons
 
-#### **Grand Loup – Bronze 0**
+#### ④ **Grand Loup – Bronze 0**
 
 **Compétences :** Natation, Soin aux animaux
 

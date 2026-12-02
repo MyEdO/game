@@ -9,6 +9,7 @@
  * `typeof` —, si bien que tout lecteur du socle peut le lire sans cycle d'évaluation.
  */
 import type { Get, Set } from './flowTypes';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { Combatant } from '../engine/types';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { Possession } from '../engine/possession';
@@ -131,7 +132,7 @@ interface EntreesDesTables {
   appliers: CascadeApplier;
   annonces: AnnonceDEtape;
   plis: CascadeTableFold;
-  reglesDeSucces: (sl: number) => boolean;
+  reglesDeSucces: (sl: number, cat: Catalogue) => boolean;
   issuesDeTestEtendu: ExtendedTestOutcomeApplier;
   tablesTirables: TableStepDef;
   scoresDeSequence: SequenceScore;
@@ -166,7 +167,7 @@ export interface TablesDuJeu {
   /** Pli « après le dé » d'une étape à table, par `kind`. */
   readonly plis: Readonly<Record<string, CascadeTableFold>>;
   /** Prédicat de succès d'une étape batch sommée, par id de règle d'agrégat. */
-  readonly reglesDeSucces: Readonly<Record<string, (sl: number) => boolean>>;
+  readonly reglesDeSucces: Readonly<Record<string, (sl: number, cat: Catalogue) => boolean>>;
   /** Issue de domaine d'un Test étendu, par `kind`. */
   readonly issuesDeTestEtendu: Readonly<Record<string, ExtendedTestOutcomeApplier>>;
   /** Tables tirables dont l'id est écrit au code. */

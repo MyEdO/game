@@ -1,19 +1,39 @@
 /**
- * LE CATALOGUE QUE L'HÔTE COMPOSE (#5081, `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1, point 1) : la
- * bibliothèque vivante sous les règles maison d'un jeu, remis à la partie par ses entrées (`EntreesDeLaPartie.catalogue`)
- * ou par `Partie.recomposer`.
+ * LE CATALOGUE QUE L'HÔTE COMPOSE (#5081, `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1, points 1 et 4) : la
+ * bibliothèque de l'hôte sous les règles maison d'un jeu, remis à la partie par ses entrées
+ * (`EntreesDeLaPartie.catalogue`) ou par `Partie.recomposer`. L'hôte remplace sa bibliothèque à la confirmation disque
+ * d'une écriture du Compendium (`confirmerLaTransaction`, `src/hote/compendium.ts`).
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { composerLaComposition, texteDuRefus, type CompositionAJuger, type Modifications } from '../data/schemas/catalogue/composition';
 import { memoByDeps } from '../lib/memoParIdentite';
+
+/** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
+let bibliotheque: Readonly<Record<string, unknown>> = BIBLIOTHEQUE;
+
+/** La bibliothèque de l'hôte. */
+export const bibliothequeDeLHote = (): Readonly<Record<string, unknown>> => bibliotheque;
+
+/** Remplace la bibliothèque de l'hôte par `b`. */
+export function remplacerLaBibliotheque(b: Readonly<Record<string, unknown>>): void {
+  bibliotheque = b;
+}
 
 const retenu = memoByDeps<Catalogue>();
 
 /** L'empreinte d'un jeu de règles, indépendante de l'ordre de ses ids. */
-const empreinte = (regles: Catalogue['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
+const empreinte = (regles: Composition['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
 
-/** Le catalogue de la bibliothèque vivante (`BIBLIOTHEQUE`) sous les règles `regles`, mémoïsé par la version de la
- *  bibliothèque et l'empreinte des règles. */
-export const composerLeJeu = (regles: Catalogue['regles']): Catalogue =>
-  retenu([versionDeLaBibliotheque(), empreinte(regles)], () => composer(BIBLIOTHEQUE, { regles }));
+const AUCUNE_MODIFICATION: Modifications = Object.freeze({});
+
+/** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
+ *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications et l'empreinte de ses
+ *  règles. Une composition refusée LÈVE en nommant ses refus. */
+export const composerLeJeu = (composition: CompositionAJuger): Catalogue =>
+  retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, empreinte(composition.regles)], () => {
+    const composee = composerLaComposition(bibliotheque, composition);
+    if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
+    return composee.catalogue;
+  });

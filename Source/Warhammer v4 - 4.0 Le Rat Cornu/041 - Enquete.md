@@ -60,7 +60,7 @@ La Grosse Meule a fini par apprendre que des fouineurs avaient décidé d'aller 
 
 La confrontation a lieu dans l'une des rues ou ruelles étroites de l'Altquartier, les voyous se positionnant à chaque extrémité. Leur chef, Hannes, exige de savoir ce qu'ils cherchent chez Windhund, les met en garde et leur conseille de passer à autre chose, *« sinon, vous allez mettre M. Gouda très en colère, et croyez-moi, vous ne voulez pas qu'il se fâche. Demandez plutôt à Demi-nez. »* Après les avoir prévenus, Hannes rapportera tous leurs propos à Gouda.
 
-Si un combat éclate, reportez-vous aux profils de la page 9 pour les coupe-jarrets, qui sont armés de matraques et de coup-depoing.
+Si un combat éclate, reportez-vous aux profils de la page 9 pour les coupe-jarrets, qui sont armés de matraques et de coup-de-poing.
 
 ### **Hannes**
 

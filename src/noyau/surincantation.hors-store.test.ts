@@ -20,7 +20,7 @@ import type { EntreeVivante } from '../data/schemas/datasets';
 import { composerLeJeu } from '../hote/catalogue';
 import type { RuleValue } from '../engine/policy';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Sort d'épreuve : seuls Portée, Cible, Durée, famille et NI comptent ici. */
 const sort = (id: string, champs: Pick<SpellData, 'family' | 'range' | 'target' | 'duration' | 'cn'>): EntreeVivante<SpellData> => ({
@@ -66,7 +66,7 @@ function lancer(spell: EntreeVivante<SpellData>, corps: (partie: Partie) => void
   const partie = creerPartie({
     ...etatInitialDuJeu(), party: [L],
     pendingCast: { casterId: L.id, targetId: L.id, spellId: spell.id, missile: false, result: null, ...extra },
-  }, { ...ENTREES, catalogue: composerLeJeu(regles) });
+  }, { ...ENTREES, catalogue: composerLeJeu({ regles }) });
   try {
     partie.envoyer({ type: 'jetLancer', args: ['incantation'] });
     partie.envoyer({ type: 'jetImposerLeResultat', args: ['incantation', de] });

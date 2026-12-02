@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import {
   sitesDuDossier, scanDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
   comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, lireDossier,
+  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, composesSoudesAll, espacesPonctuationAll, lireDossier,
   FAMILLES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
 } from './check-source-format.mjs'
 import {
@@ -24,6 +24,7 @@ import { BOOKS, decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, livres
 import { chiffresDes, fenetreDe, mobilierDuDossier } from './lib/mobilier.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 
@@ -611,33 +612,71 @@ test('titre-de-niveau : l’arbre est VERT — tout titre de niveau de tout doss
 })
 
 test('titre-de-niveau : chaque forme relevée au corpus, réinjectée dans un dossier réel, ROUGIT à sa ligne', () => {
+  // Le titre de Niveau 1 tel que l'extraction l'a rendu ; une forme qui a perdu son `h` rompt aussi le cycle.
   const formes = [
-    (t) => `h ${t}`, (t) => `<sup>h</sup> ${t}`, (t) => t, (t) => `### ${t}`, (t) => `## ${t}`,
-    (t) => `#### <sup>h</sup> ${t}`, (t) => `### <sup>h</sup> ${t}`, (t) => `### h ${t}`,
+    [(t) => `h ${t}`, true], [(t) => `<sup>h</sup> ${t}`, true], [(t) => t, false], [(t) => `### ${t}`, false], [(t) => `## ${t}`, false],
+    [(t) => `#### <sup>h</sup> ${t}`, true], [(t) => `### <sup>h</sup> ${t}`, true], [(t) => `### h ${t}`, true],
   ]
-  for (const forme of formes) {
+  for (const [forme, garde] of formes) {
     let ligne = 0
     const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
       ...f,
       texte: f.texte.split('\n').map((l, j) => {
-        const m = /^#### (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
+        const m = /^#### h (\*\*[^*]+ – (?:Bronze|Argent|Or) \d+\*\*)$/.exec(l)
         if (!m || ligne) return l
         ligne = j + 1
         return forme(m[1])
       }).join('\n'),
     }))
     const rouges = titresDeNiveauAll([LDB_DIR], lire)
-    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`]], forme('T'))
+    const attendus = [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} hors forme`], ...(garde ? [] : [[`${LDB_DIR}/${LDB_STATUT}`, `l.${ligne} sans glyphe`]])]
+    assert.deepEqual(rouges.map((r) => [r.fichier, r.ref.split(' ').slice(0, 3).join(' ')]), attendus, forme('T'))
   }
 })
 
 test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de table de profil ne rougit pas', () => {
   const fichiers = [{ nom: '01 - X.md', texte: ['**Pisteur – Argent 1 Compétences :** Chevaucher', '', '| MERCENAIRE EXPÉRIMENTÉ – ARGENT 3 |    |', '|---|---|'].join('\n') }]
-  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' }])
+  assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [
+    { fichier: `${DIR}/01 - X.md`, ref: 'l.1 hors forme : **Pisteur – Argent 1 Compétences :** Chevaucher' },
+    { fichier: `${DIR}/01 - X.md`, ref: 'l.1 sans glyphe de niveau : **Pisteur – Argent 1 Compétences :** Chevaucher' },
+  ])
+})
+
+// Cycle de glyphes (#5362), sur les titres réels du Pamphlétaire (LDB `08 - Statut.md`).
+const CYCLE_LDB = ['#### h **Pamphlétaire – Bronze 1**', '#### ② **Agitateur – Bronze 2**', '#### ③ **Fauteur de Troubles – Bronze 3**', '#### ④ **Démagogue – Bronze 5**']
+
+test('titre-de-niveau : le cycle h → ② → ③ → ④ d’un fichier ne rougit pas ; un glyphe manquant ou hors cycle rougit à sa ligne', () => {
+  const dossier = (lignes) => titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: lignes.join('\n') }], 3)
+  assert.deepEqual(dossier([...CYCLE_LDB, ...CYCLE_LDB]), [])
+  assert.deepEqual(dossier([CYCLE_LDB[0], '#### **Agitateur – Bronze 2**', CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 sans glyphe de niveau : #### **Agitateur – Bronze 2**' }])
+  assert.deepEqual(dossier([CYCLE_LDB[0], CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 niveau 3 où le cycle attend le niveau 2 : #### ③ **Fauteur de Troubles – Bronze 3**' }])
+})
+
+test('titre-de-niveau : sur le dossier réel du LDB, un ④ réécrit en `h`, ou un `②` qui suit le schéma, rougit à sa ligne', () => {
+  /** Les rouges du dossier du LDB quand la première ligne de `08 - Statut.md` qui ouvre sur `tete` la
+   *  remplace par `par`, et le numéro de cette ligne. */
+  const muter = (tete, par) => {
+    let ligne = 0
+    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
+      ...f,
+      texte: f.texte.split('\n').map((l, j) => {
+        if (ligne || !l.startsWith(tete)) return l
+        ligne = j + 1
+        return par + l.slice(tete.length)
+      }).join('\n'),
+    }))
+    const rouges = titresDeNiveauAll([LDB_DIR], lire).map((r) => `${r.fichier} ${r.ref.split(' : ')[0]}`)
+    return { rouges, ligne }
+  }
+  const statut = `${LDB_DIR}/${LDB_STATUT}`
+  const a = muter('#### ④ ', '#### h ')
+  assert.deepEqual(a.rouges, [`${statut} l.${a.ligne} niveau 1 où le cycle attend le niveau 4`])
+  const b = muter('#### h ', '#### ② ')
+  assert.equal(b.rouges[0], `${statut} l.${b.ligne} niveau 2 où le cycle attend le niveau 1`)
 })
 
 test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {
-  const fichiers = [{ nom: '01 - X.md', texte: '#### **Archer – Argent 3**' }]
+  const fichiers = [{ nom: '01 - X.md', texte: '#### h **Archer – Argent 3**' }]
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 3), [])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, fichiers, 4), [{ fichier: DIR, ref: 'niveauDeSection 4 : un titre de niveau de carrière #### y ouvrirait une section' }])
   assert.deepEqual(titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: '#### **Archer**' }], 4), [])
@@ -667,4 +706,44 @@ test('imperatif-soude : les mots du livre et le trait d’union présent ne sont
   const texte = 'Rendez-vous chez le prêtre, assez vite. Allons-y ! Cela, celui-ci, un receleur. Le nez le trahit. Rappelez-vous.'
   assert.deepEqual(sitesImperatifSoude(texte), [])
   assert.deepEqual(sitesImperatifSoude('a\nSuivezmoi, allonsy.').map((s) => [s.ligne, s.classe, s.jeton]), [[2, 'soude', 'Suivezmoi'], [2, 'soude', 'allonsy']])
+})
+
+// --- TYPOGRAPHIE (#5526 #5536) : les familles `compose-soude` et `espace-ponctuation`, rouges nommés sans stock ---
+
+const FICHIER_TYPO = `${DIR}/01 - X.md`
+const TEXTE_TYPO = 'Il le fit luimême, «Lors» de\nlui-même et lui-même.'
+const lireTypo = () => [{ nom: '01 - X.md', texte: TEXTE_TYPO }]
+/** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
+const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: nomPdf('Livre'), ...champs }]
+const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
+
+test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nommé à sa ligne', () => {
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [], registreTypo()), [
+    { fichier: FICHIER_TYPO, ref: 'l.1 pour « lui-même » « luimême » : Il le fit luimême, «Lors» de' },
+  ])
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [], registreTypo()).map((r) => r.ref), [
+    'l.1 c.19 « «L » : Il le fit luimême, «Lors» de',
+    'l.1 c.24 « s» » : Il le fit luimême, «Lors» de',
+  ])
+})
+
+test('typographie : un dossier VO, sans `pdf` ou hors registre n’est pas jugé', () => {
+  for (const all of [composesSoudesAll, espacesPonctuationAll]) {
+    assert.deepEqual(all([DIR], lireTypo, [], registreTypo({ language: 'VO' })), [])
+    assert.deepEqual(all([DIR], lireTypo, [], registreTypo({ pdf: undefined })), [])
+    assert.deepEqual(all([DIR], lireTypo, [], []), [])
+  }
+})
+
+test('typographie : une exemption JUSTE couvre ses `jetons` sites de la ligne, une exemption FAUSSE rougit', () => {
+  const juste = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [juste], registreTypo()), [])
+  const fausse = exemptionTypo(/^Il le fit/, 2)
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [fausse], registreTypo()), [
+    { fichier: FICHIER_TYPO, ref: `exemption qui couvre 1 site(s) pour 2 déclaré(s) : ${fausse.ancre}` },
+  ])
+  const unSurDeux = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [unSurDeux], registreTypo()).map((r) => r.ref), ['l.1 c.24 « s» » : Il le fit luimême, «Lors» de'])
+  const morte = exemptionTypo(/^Aucune ligne/, 1)
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [morte], registreTypo()).map((r) => r.ref).at(-1), `exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`)
 })

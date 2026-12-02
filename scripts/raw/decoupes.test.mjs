@@ -7,7 +7,7 @@
 // redit ; chaque entrée porte exactement son jeu de clés ; les pages sont croissantes (deux entrées
 // peuvent partager une page : on coupe à la LIGNE du titre, pas à la page) ; aucune entrée n'est
 // saisie deux fois ; chaque titre de fichier survit à `nomAscii` sans changer (le nom écrit sous
-// `Source/` est celui de la donnée) ; `onglets` est déclaré, bien formé et couvre chaque chapitre, `gabaritOnglet` l'accompagne ; `gabaritTitre` est déclaré et bien formé ; `sansFolio` est absent ou `true`.
+// `Source/` est celui de la donnée) ; `onglets` est déclaré, bien formé et couvre chaque chapitre, `gabaritOnglet` l'accompagne ; `gabaritTitre` est déclaré et bien formé ; `sansFolio` est absent ou `true` ; `policeFolio` est absent ou un fragment de nom de police en minuscules.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -269,4 +269,12 @@ test('#3884 : `sansFolio` est ABSENT, ou `true` — une autre valeur serait une 
     return 'sansFolio' in brut && brut.sansFolio !== true
   })
   assert.deepEqual(fautes, [], `\`sansFolio\` mal déclaré : ${fautes.join(', ')}`)
+})
+
+test('#5362 : `policeFolio` est ABSENT, ou un fragment de nom de police en minuscules — une autre forme ne se lit jamais au PDF', () => {
+  const fautes = IDS.filter((id) => {
+    const brut = JSON.parse(readFileSync(join(DECOUPES_DIR, `${id}.json`), 'utf8'))
+    return 'policeFolio' in brut && !(typeof brut.policeFolio === 'string' && /^[a-z0-9]+$/.test(brut.policeFolio))
+  })
+  assert.deepEqual(fautes, [], `\`policeFolio\` mal déclaré : ${fautes.join(', ')}`)
 })

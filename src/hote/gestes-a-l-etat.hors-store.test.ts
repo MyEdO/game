@@ -18,6 +18,7 @@ import {
   type Designation,
   type EntreesDeLaPartie,
   type Jeu,
+  type JeuDuNoyau,
   type Partie,
 } from '../noyau/index';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
@@ -39,7 +40,7 @@ import { composerLeJeu } from './catalogue';
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** L'état de la partie `dome` (graine 7) à son lancement, la pause de début de Round ouverte. */
-function auDebutDuRound<T>(faire: (etat: Jeu) => T): T {
+function auDebutDuRound<T>(faire: (etat: JeuDuNoyau) => T): T {
   const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
   try {
     return faire(partie.etat());
@@ -89,7 +90,7 @@ describe('une fenêtre ouverte n’offre que ce que son verbe accepte', () => {
 });
 
 describe('une fenêtre de combat ne désigne que les combattants que son verbe accepte (#3328)', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   /** Le duel au contact : le héros `H` face à l'ennemi `E`, les autres ennemis hors de combat. */
   function leDuel() {
     const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);
@@ -178,7 +179,7 @@ describe('un argument qui désigne une ligne se choisit parmi les lignes que sa 
       }, '2026-11-22T00:00:00.000Z');
     });
     const { etat, regles } = chargerLaSave(historique);
-    const partie = creerPartie(etat, { graine: 7, catalogue: composerLeJeu(regles), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
+    const partie = creerPartie(etat, { graine: 7, catalogue: composerLeJeu({ regles }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
     try {
       const infirmerie = partie.etat();
       const plaies = infirmerie.party[0].traumas!;
@@ -264,7 +265,7 @@ describe('qui tient la main se dit par son genre, nommé sans id', () => {
 });
 
 describe('un verbe de jet que son flux ferme ne se dessine pas, et dit pourquoi (#2936)', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   /** Le geste d'identité `cle` (`cleDuGeste`) de la fenêtre que `partie` dessine. */
   const geste = (partie: Partie, cle: string) => {
     const g = fenetreADessiner(partie.etat())?.gestes.find((x) => x.cle === cle);

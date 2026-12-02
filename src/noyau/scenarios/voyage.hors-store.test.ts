@@ -64,7 +64,7 @@ describe('16-voyage — Scenes produites par buildScene', () => {
 
 describe('16-voyage — intégration Voyage par Étapes', () => {
   it('règle pré-activée → postes résolus, véhicule à coque bâti, météo d’Étape journalisée', () => {
-    banc.recomposer(composerLeJeu(scenario.rules ?? {}));
+    banc.recomposer(composerLeJeu({ regles: scenario.rules ?? {} }));
     seedBattleRng(7);
     banc.getState().fixerLeGroupe(scenario.construire(idsDeTest, banc.getState().catalogue).party);
     // La LONGUE route part du hameau : on entre à p-hameau pour la prendre en diligence.

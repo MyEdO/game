@@ -170,7 +170,7 @@ Bien que les cellules sécurisées puissent être un spectacle choquant pour un 
 
 ### LA MALADIE D'AMOUR
 
-0 Un ami ou un associé des Personnages a entretenu une liaison imprudente et passionnée avec une personne dont le père n'approuve pas du tout cette relation. Les menaces, les pots-de-vin et la violence pure et simple n'ayant rien donné sur les deux amants, le père mécontent a employé les grands moyens : il a soudoyé deux médecins pour qu'ils certifient que son enfant était fou, et l'a fait envoyer au Grand Hospice. Les Personnages (peut-être accompagnés de leur ami) doivent partir en reconnaissance dans l'hospice et trouver un moyen d'en sortir le faux patient, tout en évitant le sacrilège ou toute autre sorte de problèmes. Peutêtre seront-ils par la suite appelés à prouver la bonne santé mentale du patient devant un tribunal, ce qui ne sera pas tâche aisée !
+0 Un ami ou un associé des Personnages a entretenu une liaison imprudente et passionnée avec une personne dont le père n'approuve pas du tout cette relation. Les menaces, les pots-de-vin et la violence pure et simple n'ayant rien donné sur les deux amants, le père mécontent a employé les grands moyens : il a soudoyé deux médecins pour qu'ils certifient que son enfant était fou, et l'a fait envoyer au Grand Hospice. Les Personnages (peut-être accompagnés de leur ami) doivent partir en reconnaissance dans l'hospice et trouver un moyen d'en sortir le faux patient, tout en évitant le sacrilège ou toute autre sorte de problèmes. Peut-être seront-ils par la suite appelés à prouver la bonne santé mentale du patient devant un tribunal, ce qui ne sera pas tâche aisée !
 
 ## HORS D'ÉTAT DE NUIRE
 

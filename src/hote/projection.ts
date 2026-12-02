@@ -40,6 +40,7 @@ import {
   porteurEnVue,
   voyageEnVue,
   carteEnVue,
+  mondeEnVue,
   recitEnVue,
   reposEnVue,
   marchandEnVue,
@@ -57,6 +58,7 @@ import {
   type AreteDessinee,
   type Scene,
   type CarteEnVue,
+  type MondeEnVue,
   type Catalogue,
   type DayPhaseId,
   type ImperialDate,
@@ -199,7 +201,7 @@ export interface EtapeProjetee {
 
 /** La projection : ce que la vue montre, et rien de plus. Les listes `cibles`, `offres`, `voisins`, `gestes` et
  *  `entites` sont bornées (`BornesDeLaProjection`), le reste compté ; `jets`, `exploration.heros`, `voyage`, `carte`,
- *  `recit`, `repos`, `marchand`, `marche`, `site`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre,
+ *  `monde`, `recit`, `repos`, `marchand`, `marche`, `site`, `interlude` et `conversation` ne le sont pas, la donnée de la fenêtre,
  *  du groupe, de la carte, du trajet, de l'échoppe, du marché, du site, de l'interlude ou du dialogue les borne. */
 export interface Projection {
   pas: number;
@@ -211,6 +213,8 @@ export interface Projection {
   voyage: VoyageEnVue | null;
   /** La carte du monde qui tient la main (`carteEnVue`), `null` sans elle. */
   carte: CarteEnVue | null;
+  /** Le monde de la carte de la partie, hors de toute fenêtre (`mondeEnVue`), `null` sans carte. */
+  monde: MondeEnVue | null;
   /** Le récit du trajet qui tient la main (`recitEnVue`), `null` sans lui. */
   recit: RecitEnVue | null;
   /** La nuit à régler (`reposEnVue`), `null` hors du repos. */
@@ -495,9 +499,10 @@ export function projeter(etat: EtatPourLaProjection, pas: number, journal: numbe
     ecran: etat.screen,
     scene: etat.scene ? { id: etat.scene.id, nom: etat.scene.label } : null,
     temps: { date: toDate(etat.gameTime), moment: { id: moment.id, nom: moment.label } },
-    voyage: voyageEnVue(etat),
+    voyage: voyageEnVue(etat, cat),
     carte: carteEnVue(etat),
-    recit: recitEnVue(etat),
+    monde: mondeEnVue(etat),
+    recit: recitEnVue(etat, cat),
     repos: reposEnVue(etat),
     marchand: marchandEnVue(etat, cat),
     marche: marcheEnVue(etat, cat),

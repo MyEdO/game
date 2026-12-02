@@ -522,7 +522,7 @@ La créature est énorme, près de six mètres de long, sa tête massive surplom
 
 #### **La Bête de l'Ortschlamm**
 
-La bête de l'Ortschlamm est un basilic antique qui a fondé son antre dans le marais. Elle en parcourt les terres infectes depuis des millénaires. C'est une abjecte créature du Chaos, invoquée autrefois par les fimirs, qui souille de sa présence les eaux stagnantes du marécage, rendant le lieu inhospitalier pour la majorité des formes de vie. Tout comme les autres basilics, c'est une imposante créature reptilienne à huit pattes qui représente un puissant ennemi. Celuici est cependant diminué par son âge et ses yeux sont ternes. Son infirmité toute relative est reflétée dans son profil bien moins impressionnant qu'un spécimen en bonne santé.
+La bête de l'Ortschlamm est un basilic antique qui a fondé son antre dans le marais. Elle en parcourt les terres infectes depuis des millénaires. C'est une abjecte créature du Chaos, invoquée autrefois par les fimirs, qui souille de sa présence les eaux stagnantes du marécage, rendant le lieu inhospitalier pour la majorité des formes de vie. Tout comme les autres basilics, c'est une imposante créature reptilienne à huit pattes qui représente un puissant ennemi. Celui-ci est cependant diminué par son âge et ses yeux sont ternes. Son infirmité toute relative est reflétée dans son profil bien moins impressionnant qu'un spécimen en bonne santé.
 
 C'est le seul PNJ du scénario possédant plusieurs Traits dont il faudra se souvenir, lisez donc attentivement les effets et conséquences de chacun. Cela assurera qu'à l'arrivée du monstre, votre partie ne sera pas interrompue par le besoin de se remémorer les Traits et leurs effets.
 

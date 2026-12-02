@@ -1342,7 +1342,7 @@
       "halfling",
       "humain"
     ],
-    "desc": "*En utilisant une arme à feu, vous infligez à distance la mort à vos ennemis, ou du moins, vous leur insufflez la peur de Sigmar.*\n\nL'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont présents depuis quelques centaines d'années, les autres corps militaires ne leur font pas complètement confiance. Malgré cela, grâce aux progrès technologiques, ils se révèlent de plus en plus efficaces sur le champ de bataille, et les régiments d'arquebusiers sont de plus en plus nombreux dans les Armées Impériales.\n\n« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peauxvertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »\n\n– Holger Kass, 1er bataillon de hallebardiers de Bögenhafen",
+    "desc": "*En utilisant une arme à feu, vous infligez à distance la mort à vos ennemis, ou du moins, vous leur insufflez la peur de Sigmar.*\n\nL'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont présents depuis quelques centaines d'années, les autres corps militaires ne leur font pas complètement confiance. Malgré cela, grâce aux progrès technologiques, ils se révèlent de plus en plus efficaces sur le champ de bataille, et les régiments d'arquebusiers sont de plus en plus nombreux dans les Armées Impériales.\n\n« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peaux-vertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »\n\n– Holger Kass, 1er bataillon de hallebardiers de Bögenhafen",
     "source": {
       "book": "aux-armes",
       "page": 12
@@ -1491,7 +1491,7 @@
     "grantGroups": [
       "figures-symboles-de-guerre"
     ],
-    "desc": "*Vous entretenez et opérez l'artillerie à bord d'un bateau, et êtes passé maître dans cet art.*\n\nL'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membres, il doit aider à manœuvrer le vaisseau et participer à toutes les tâches nécessaires pour le gérer. De plus, il est expert en armes à poudre noire et sait les utiliser en mer.\n\n*« Nous ne sommes plus à terre maintenant, tu vois ? Tu sens ça ? On bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer. Tu vois le bateau là-bas ? Il bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer, mais dans une direction différente. Ce n'est pas parce que tu arrives à toucher une cible sur terre, là où personne ne bouge, que tu pourras toucher quelque chose ici, sauf peut-être la mer si tu as de la chance. »*\n\n– Uwe Eenkhoorn, Artilleur de navire\n\n*« N'apporte jamais d'allumette dans les réserves de poudre. »*\n\n– Première chose appris aux Mousses artilleurs\n\nCe poste est très qualifié et très respecté, et au fur et à mesure que l'Artilleur monte dans la hiérarchie il se retrouve audessus de l'équipage principal et traité davantage comme un officier. Comme la taille et la puissance de feu des navires de la Marine impériale semblent en augmentation constante, les Artilleurs sont de plus en plus recherchés. Et avec la piraterie omniprésente sur la Mer des Griffes, les vaisseaux marchands ont de plus en plus tendance à s'équiper de canons pour repousser les flibustiers.\n\nPendant la navigation, l'Artilleur de navire en début de carrière est souvent traité comme un membre ordinaire de l'équipage et va probablement briquer le pont ou grimper au gréement comme n'importe quel autre mousse. Mais quand une bataille éclate, il déploie tout son potentiel dans son travail de niche essentiel.\n\n### ARTILLEURS HAUTS ELFES\n\nLes bateaux des hauts elfes sont très souvent équipés de batteries de balistes Rapace à répétition. Même si les hauts elfes ne daignent pas utiliser d'armes à poudre noire, ils ont malgré tout des arbalétriers à bord de leurs vaisseaux qui accomplissent une tâche équivalente à celle des Artilleurs. Les hauts elfes qui choisissent cette Carrière ont accès à la Compétence Projectiles (Arbalète) à la place de la Compétence Projectiles (Poudre noire).",
+    "desc": "*Vous entretenez et opérez l'artillerie à bord d'un bateau, et êtes passé maître dans cet art.*\n\nL'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membres, il doit aider à manœuvrer le vaisseau et participer à toutes les tâches nécessaires pour le gérer. De plus, il est expert en armes à poudre noire et sait les utiliser en mer.\n\n*« Nous ne sommes plus à terre maintenant, tu vois ? Tu sens ça ? On bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer. Tu vois le bateau là-bas ? Il bouge de haut en bas, de gauche à droite et en suivant une trajectoire sur la mer, mais dans une direction différente. Ce n'est pas parce que tu arrives à toucher une cible sur terre, là où personne ne bouge, que tu pourras toucher quelque chose ici, sauf peut-être la mer si tu as de la chance. »*\n\n– Uwe Eenkhoorn, Artilleur de navire\n\n*« N'apporte jamais d'allumette dans les réserves de poudre. »*\n\n– Première chose appris aux Mousses artilleurs\n\nCe poste est très qualifié et très respecté, et au fur et à mesure que l'Artilleur monte dans la hiérarchie il se retrouve au-dessus de l'équipage principal et traité davantage comme un officier. Comme la taille et la puissance de feu des navires de la Marine impériale semblent en augmentation constante, les Artilleurs sont de plus en plus recherchés. Et avec la piraterie omniprésente sur la Mer des Griffes, les vaisseaux marchands ont de plus en plus tendance à s'équiper de canons pour repousser les flibustiers.\n\nPendant la navigation, l'Artilleur de navire en début de carrière est souvent traité comme un membre ordinaire de l'équipage et va probablement briquer le pont ou grimper au gréement comme n'importe quel autre mousse. Mais quand une bataille éclate, il déploie tout son potentiel dans son travail de niche essentiel.\n\n### ARTILLEURS HAUTS ELFES\n\nLes bateaux des hauts elfes sont très souvent équipés de batteries de balistes Rapace à répétition. Même si les hauts elfes ne daignent pas utiliser d'armes à poudre noire, ils ont malgré tout des arbalétriers à bord de leurs vaisseaux qui accomplissent une tâche équivalente à celle des Artilleurs. Les hauts elfes qui choisissent cette Carrière ont accès à la Compétence Projectiles (Arbalète) à la place de la Compétence Projectiles (Poudre noire).",
     "source": {
       "book": "mer-des-griffes",
       "page": 64
@@ -1505,7 +1505,7 @@
     "class": {
       "id": "cotiers"
     },
-    "desc": "*Vous coordonnez les actions de l'équipage de votre navire, vous guidez ses activités et vous lui remontez le moral avec des chansonnettes entraînantes.*\n\nN'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonnier. Certains affirment que les Chansonniers ne sont que des chanteurs et des musiciens ordinaires. Mais les équipages de la plupart des navires croient que les meilleurs Chansonniers peuvent avoir un effet surnaturel sur ceux qu'ils guident.\n\n*« C'était mon premier jour à bord. Je ne savais pas du tout où j'allais. J'avais le sentiment que je n'arrivais pas à suivre le rythme du reste de l'équipage. Mais ensuite, le violon s'est mis à jouer, et il s'est mis à chanter, et d'un seul coup, tout se goupillait à la perfection. »*\n\n– Marian Zelman, marin\n\nLe Chansonnier est un membre de l'équipage d'un bateau, généralement d'un navire de haute-mer, qui chante des chansons pour améliorer l'humeur de l'équipage, marquer l'écoulement du temps, coordonner les activités et motiver les marins dans l'effort. Presque tous les vaisseaux comptent une personne qui accomplit cette tâche, mais tous n'ont pas de véritable Chansonnier.\n\nLe Chansonnier est spécial, car ses chansons ont un pouvoir qui augmente les capacités de l'équipage audelà de ce qui est possible par des moyens ordinaires. Même si l'équipage n'a pas conscience de ses pouvoirs, il peut sentir que son Chansonnier lui touche vraiment l'âme et l'aiguillonne comme personne. La plupart des Chansonniers s'accompagnent d'un instrument de musique pour mieux garder le rythme et se faire entendre par-dessus le brouhaha d'un bateau en train de voguer. Cependant, ils peuvent travailler sans instrument.",
+    "desc": "*Vous coordonnez les actions de l'équipage de votre navire, vous guidez ses activités et vous lui remontez le moral avec des chansonnettes entraînantes.*\n\nN'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonnier. Certains affirment que les Chansonniers ne sont que des chanteurs et des musiciens ordinaires. Mais les équipages de la plupart des navires croient que les meilleurs Chansonniers peuvent avoir un effet surnaturel sur ceux qu'ils guident.\n\n*« C'était mon premier jour à bord. Je ne savais pas du tout où j'allais. J'avais le sentiment que je n'arrivais pas à suivre le rythme du reste de l'équipage. Mais ensuite, le violon s'est mis à jouer, et il s'est mis à chanter, et d'un seul coup, tout se goupillait à la perfection. »*\n\n– Marian Zelman, marin\n\nLe Chansonnier est un membre de l'équipage d'un bateau, généralement d'un navire de haute-mer, qui chante des chansons pour améliorer l'humeur de l'équipage, marquer l'écoulement du temps, coordonner les activités et motiver les marins dans l'effort. Presque tous les vaisseaux comptent une personne qui accomplit cette tâche, mais tous n'ont pas de véritable Chansonnier.\n\nLe Chansonnier est spécial, car ses chansons ont un pouvoir qui augmente les capacités de l'équipage au-delà de ce qui est possible par des moyens ordinaires. Même si l'équipage n'a pas conscience de ses pouvoirs, il peut sentir que son Chansonnier lui touche vraiment l'âme et l'aiguillonne comme personne. La plupart des Chansonniers s'accompagnent d'un instrument de musique pour mieux garder le rythme et se faire entendre par-dessus le brouhaha d'un bateau en train de voguer. Cependant, ils peuvent travailler sans instrument.",
     "source": {
       "book": "mer-des-griffes",
       "page": 66
@@ -1659,7 +1659,7 @@
       "halfling",
       "humain"
     ],
-    "desc": "*Vous êtes un garde spécialisé, contrebalançant surveillance et bras armé par la dignité qu'attend l'institution que vous protégez.*\n\nLes professeurs de l'Université d'Altdorf et les sorciers des Collèges de Magie ont tendance à se plonger dans l'étude de leur discipline. Ils préfèrent faire des recherches dans de vieux volumes sur des faits obscurs et des théories, ou bien mener des expériences et faire passer la science avant la gestion quotidienne de l'organisation dont ils font partie.\n\nC'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bedeaux. Ils protègent les salles, les bibliothèques et les laboratoires des établissements contre les voleurs ou les espions, et avant tout contre les étudiants qui se comportent mal.\n\n*« Si vous avez besoin d'en savoir plus, demandez à notre bedeau. Par Sigmar, il en sait plus sur cette université que la plupart d'entre nous. »*\n\n– Professeur Pfaff, Université d'Altdorf\n\n*« Par contre, faites attention à notre bedeau. On dirait que cette crapule est partout et que sa principale mission est de faire en sorte que les étudiants ne puissent pas s'amuser. Cette vieille bête bedonnante est… attendez, pourquoi vous regardez pardessus mon épaule comme ça…? »*\n\n– Rickhardt Kettenhemd de la Ligue de Karl-Franz",
+    "desc": "*Vous êtes un garde spécialisé, contrebalançant surveillance et bras armé par la dignité qu'attend l'institution que vous protégez.*\n\nLes professeurs de l'Université d'Altdorf et les sorciers des Collèges de Magie ont tendance à se plonger dans l'étude de leur discipline. Ils préfèrent faire des recherches dans de vieux volumes sur des faits obscurs et des théories, ou bien mener des expériences et faire passer la science avant la gestion quotidienne de l'organisation dont ils font partie.\n\nC'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bedeaux. Ils protègent les salles, les bibliothèques et les laboratoires des établissements contre les voleurs ou les espions, et avant tout contre les étudiants qui se comportent mal.\n\n*« Si vous avez besoin d'en savoir plus, demandez à notre bedeau. Par Sigmar, il en sait plus sur cette université que la plupart d'entre nous. »*\n\n– Professeur Pfaff, Université d'Altdorf\n\n*« Par contre, faites attention à notre bedeau. On dirait que cette crapule est partout et que sa principale mission est de faire en sorte que les étudiants ne puissent pas s'amuser. Cette vieille bête bedonnante est… attendez, pourquoi vous regardez par-dessus mon épaule comme ça…? »*\n\n– Rickhardt Kettenhemd de la Ligue de Karl-Franz",
     "source": {
       "book": "vents-de-la-magie",
       "page": 38,
@@ -1949,7 +1949,7 @@
           "secOcc": 1,
           "b0": 2,
           "b1": 10,
-          "sum": "b63e61ccbaa1934d"
+          "sum": "8240b6a19455ec2a"
         }
       ]
     },
@@ -2288,7 +2288,7 @@
           "secOcc": 1,
           "b0": 1,
           "b1": 5,
-          "sum": "0acae34c2b5a3737"
+          "sum": "616349adc4e92d0c"
         }
       ]
     },
@@ -3206,7 +3206,7 @@
           "secOcc": 1,
           "b0": 0,
           "b1": 7,
-          "sum": "14e46caa1c11b231"
+          "sum": "6497cc9d78e3a8dc"
         }
       ]
     },
@@ -4532,7 +4532,7 @@
           "secOcc": 1,
           "b0": 3,
           "b1": 8,
-          "sum": "a14cf72ee2cfa961"
+          "sum": "76c869d9dda4a84c"
         }
       ]
     },

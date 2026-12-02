@@ -338,7 +338,6 @@ const NOMMES = [
 const VOCABULAIRES_SANS_LIBELLES: string[] = [
   '5m|10m|unite',
   '>=|<=|==|<|>',
-  'CC|CT|F|E|I|Ag|Dex|Int|FM|Soc',
   'N|E|S|O',
   'N|E|\\|/',
   'Variable|Personnelle|Très courte|Courte|Moyenne|Longue|Très longue|Considérable',

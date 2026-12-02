@@ -7,14 +7,14 @@ describe('les règles optionnelles du roguelite', () => {
     poserLesReglesDuRoguelite();
     const partie = ouvrirLeBancDesRegles();
     expect(REGLES_DU_ROGUELITE).toMatchObject({ 'magie-vdm-incantation': true });
-    expect(partie.etat().catalogue.regles).toEqual(REGLES_DU_ROGUELITE);
+    expect(partie.etat().catalogue.composition.regles).toEqual(REGLES_DU_ROGUELITE);
     partie.fermer();
   });
 
   it('un écart posé vaut pour la partie qui s’ouvre ensuite', () => {
     poserLesReglesDuRoguelite({ 'magie-vdm-incantation': false });
     const partie = ouvrirLeBancDesRegles();
-    expect(partie.etat().catalogue.regles).toMatchObject({ 'magie-vdm-incantation': false, 'creation-5e': true });
+    expect(partie.etat().catalogue.composition.regles).toMatchObject({ 'magie-vdm-incantation': false, 'creation-5e': true });
     partie.fermer();
     poserLesReglesDuRoguelite();
   });

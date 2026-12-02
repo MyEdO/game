@@ -221,7 +221,7 @@ En journée, les gobelins dorment à ces emplacements :
 | 12   |          | Gutbag             |
 |      |          |                    |
 
-Un garde est censé surveiller le chemin tortueux qui va de la mine à la tour, mais il est souvent endormi. Si les aventuriers sont suffisamment prudents, ils ont la possibilité de surprendre la plupart des gobelins pendant leur sieste. Cependant, il serait bien plus palpitant que Gutbag soit prêt à en découdre quand les aventuriers arriveront chez lui. Les aventuriers bruyants ou imprudents se feront probablement repérer par les gobelins : ceuxci préviendront leurs camarades en hurlant, qui les rejoindront en 2d10 Rounds. Les gobelins les plus proches seront les premiers à arriver, suivis par ceux de la tour, puis ceux de la mine.
+Un garde est censé surveiller le chemin tortueux qui va de la mine à la tour, mais il est souvent endormi. Si les aventuriers sont suffisamment prudents, ils ont la possibilité de surprendre la plupart des gobelins pendant leur sieste. Cependant, il serait bien plus palpitant que Gutbag soit prêt à en découdre quand les aventuriers arriveront chez lui. Les aventuriers bruyants ou imprudents se feront probablement repérer par les gobelins : ceux-ci préviendront leurs camarades en hurlant, qui les rejoindront en 2d10 Rounds. Les gobelins les plus proches seront les premiers à arriver, suivis par ceux de la tour, puis ceux de la mine.
 
 ### **De nuit**
 
@@ -325,7 +325,7 @@ ordonne à Etelka de retrouver Heidlemann à Kemperbad, à la taverne de la Demi
 
 Les joueurs grognards vont peut-être approcher les Crêtes Noires en s'imaginant ne tomber que sur une poignée de gobelins et une cuisinière halfling terrifiée. Quelques changements peuvent être adoptés pour apporter un vent de fraîcheur sans trop altérer l'aventure de vos joueurs.
 
-Les gobelins peuvent alors être accompagnés de quelques snotlings. Moins grandes, et plus trapues que les autres peauxvertes, ces petites teignes peuvent attaquer depuis leur cachette grâce à leurs spores explosives, ou tout simplement lancer des déjections sur les aventuriers.
+Les gobelins peuvent alors être accompagnés de quelques snotlings. Moins grandes, et plus trapues que les autres peaux-vertes, ces petites teignes peuvent attaquer depuis leur cachette grâce à leurs spores explosives, ou tout simplement lancer des déjections sur les aventuriers.
 
 Les joueurs qui ont déjà fait la rencontre de Gutbag seront surpris de voir qu'il parvient à lancer un sort. Et lui aussi sera surpris de tomber par accident sur la bonne combinaison de sons et de gestes et de voir le sort *Fléchette* partir droit sur l'aventurier le plus proche. Malgré tous ses efforts, il est incapable de le reproduire, et les aventuriers ne découvriront aucun objet magique caché qui aurait pu lui permettre d'accomplir cette prouesse. N'ayant reçu aucune formation magique, il encaisse 1 Point de Blessure, qui ne peut être réduit par son armure ou son bonus d'Endurance.
 
@@ -497,7 +497,7 @@ Gorim est bien bâti avec une longue chevelure et d'une barbe assortie, chef des
 
 **Talents** : Combattant en espace clos, Lire/Écrire, Noblesse, Résistance à la Magie, Vision nocturne
 
-**Traits :** , À distance (Arbalète) +9 (60), Arme (Marteau de guerre) +11, Armure (Cotte de mailles) 2, Haine (Peauxvertes)
+**Traits :** , À distance (Arbalète) +9 (60), Arme (Marteau de guerre) +11, Armure (Cotte de mailles) 2, Haine (Peaux-vertes)
 
 **Possessions :** arbalète, cotte de mailles, marteau de guerre, pelle
 
@@ -533,7 +533,7 @@ Boulette est très heureuse de répondre aux questions des aventuriers, car selo
 
 **Compétences :** Charme 54, Esquive 44, Langue (halfling) 36, Métier (Cuisinier) 53, Ragot 56, Résistance 40, Résistance à l'alcool 40, Savoir (Herbes) 38, Soin aux animaux 36
 
-**Talents** : Insignifiant, Résistance (Corruption), Savoirvivre (Serviteurs), Sens aiguisé (Goût), Vision nocturne **Traits :** Arme (Attendrisseur de viande) +3, Taille (Petite) **Possessions :** attendrisseur de viande (arme improvisée),
+**Talents** : Insignifiant, Résistance (Corruption), Savoir-vivre (Serviteurs), Sens aiguisé (Goût), Vision nocturne **Traits :** Arme (Attendrisseur de viande) +3, Taille (Petite) **Possessions :** attendrisseur de viande (arme improvisée),
 
 uniforme
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { datasetArray, resetData } from '../../data/overrides';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
 import { newDraft, speciesTalentRandomDrawn, withSpecies } from './brouillon';
@@ -24,11 +25,15 @@ describe('la référence à une table de Talents, de l’atelier à la création
         : a),
     });
     try {
-      const tableSauvee = enregistrerEntree('talentsAleatoires', table, -1);
+      const tableSauvee = enregistrerEntree('talentsAleatoires', table, -1, [], catalogueDuProcessus());
       expect(tableSauvee).toMatchObject({ ok: true, fichier: 'talents-aleatoires.json' });
-      const especeSauvee = enregistrerEntree('races', modifier(id), index);
+      if (tableSauvee.ok) tableSauvee.poserALaBaseVivante();
+      const especeSauvee = enregistrerEntree('races', modifier(id), index, [], catalogueDuProcessus());
       expect(especeSauvee).toMatchObject({ ok: true, fichier: 'species.json' });
-      if (especeSauvee.ok) expect(especeSauvee.texte).toContain(`"id": "${id}"`);
+      if (especeSauvee.ok) {
+        expect(especeSauvee.texte).toContain(`"id": "${id}"`);
+        especeSauvee.poserALaBaseVivante();
+      }
 
       const d = withSpecies(newDraft(1), espece.id);
       const page = () => rubriquesDeLaPage(d, 'skills.talents');
@@ -47,7 +52,7 @@ describe('la référence à une table de Talents, de l’atelier à la création
         .toEqual({ id: 'ambidextre' });
 
       const avantRefus = especes[index];
-      const refuse = enregistrerEntree('races', modifier('table-fantome'), index);
+      const refuse = enregistrerEntree('races', modifier('table-fantome'), index, [], catalogueDuProcessus());
       expect(refuse).toEqual({
         ok: false,
         erreurs: expect.arrayContaining([expect.stringMatching(/table-fantome.*absent du catalogue des tables de Talents aléatoires/)]),

@@ -67,7 +67,7 @@ Les nains sont trapus, musclés, épais avec un large torse. Leurs traits sont r
 
 #### **Sur les elfes sylvains…**
 
-*« Mon arrière-grand-père pensait que l'exploitation des forêts de l'autre côté des Montagnes Grises serait lucrative. Ignorant tous les avertissements, il était persuadé qu'il ferait fortune. Qu'est-ce qu'une bande d'elfes maigrichons aurait bien pu lui faire à lui et à ses gars, après tout ? Beaucoup, en fin de compte. Seul mon grandpère a survécu, épargné pour transmettre le message : "Ne vous approchez pas." Alors moi et mes hommes, on a préparé un groupe pour prendre notre revanche. »*
+*« Mon arrière-grand-père pensait que l'exploitation des forêts de l'autre côté des Montagnes Grises serait lucrative. Ignorant tous les avertissements, il était persuadé qu'il ferait fortune. Qu'est-ce qu'une bande d'elfes maigrichons aurait bien pu lui faire à lui et à ses gars, après tout ? Beaucoup, en fin de compte. Seul mon grand-père a survécu, épargné pour transmettre le message : "Ne vous approchez pas." Alors moi et mes hommes, on a préparé un groupe pour prendre notre revanche. »*
 
 – Merig Ranvigsdottir, villageoise d'Azorn-Kalaki
 
@@ -604,7 +604,7 @@ Ils sont généralement constitués d'un prénom et d'un nom de famille.
 
 Dans le Reikland, les noms de famille humains transmis de génération en génération sont les plus courants dans les cités et les villes, tandis que dans les villages, les gens sont plus enclins à adopter un nom de famille lorsqu'ils atteignent l'âge adulte. Il est courant d'utiliser l'endroit où vous êtes né comme nom de famille, par exemple « Wilhelm d'Auerswald ». Les nobles ont souvent deux noms de famille : le nom de leur Maison, et l'autre est précédé de « von » (de) pour indiquer l'endroit où leur famille possède des terres, comme le graf Zenechar Trott von Tahme. Même si les traditions familiales varient considérablement.
 
-Les noms de famille les plus courants sont issus de votre profession ou de la profession de vos parents ou grandsparents. Voici quelques exemples : Bauer (Fermier), Fleischer (Boucher), Schmidt (Forgeron), Schuster (Cordonnier). Si un Personnage possède un trait physique particulièrement remarquable, il pourrait être utilisé comme nom de famille. Cela peut souvent être transmis des parents aux enfants, ce qui peut être déroutant pour les nains terre-à-terre qui peuvent ne pas comprendre qu'une petite personne prétende être Lang (Grand). Voici d'autres exemples : Augenlos (Borgne), Dunn (Très maigre), Laut (Tonitruant), Stark (Fort).
+Les noms de famille les plus courants sont issus de votre profession ou de la profession de vos parents ou grands-parents. Voici quelques exemples : Bauer (Fermier), Fleischer (Boucher), Schmidt (Forgeron), Schuster (Cordonnier). Si un Personnage possède un trait physique particulièrement remarquable, il pourrait être utilisé comme nom de famille. Cela peut souvent être transmis des parents aux enfants, ce qui peut être déroutant pour les nains terre-à-terre qui peuvent ne pas comprendre qu'une petite personne prétende être Lang (Grand). Voici d'autres exemples : Augenlos (Borgne), Dunn (Très maigre), Laut (Tonitruant), Stark (Fort).
 
 ### **Noms nains**
 
@@ -894,7 +894,7 @@ Protégerez-vous vos amis avant tout, ou les liens qui vous unissent à votre cl
 
 Et voici la grande question : pourquoi êtes-vous un Personnage Joueur, et pas juste un citoyen lambda de l'Empire ? Pourquoi partir à l'aventure ?
 
-Avez-vous volontairement choisi cette vie agitée ? Êtesvous à la recherche des ennemis de l'Empire ou d'une forte rémunération ? Ou cette existence s'est-elle imposée à vous, contre votre volonté ? Recherchez-vous la justice, la vengeance, ou bien votre vie aventureuse n'est-elle rien de plus qu'une lutte pour laver votre nom, ou survivre à vos ennemis ?
+Avez-vous volontairement choisi cette vie agitée ? Êtes-vous à la recherche des ennemis de l'Empire ou d'une forte rémunération ? Ou cette existence s'est-elle imposée à vous, contre votre volonté ? Recherchez-vous la justice, la vengeance, ou bien votre vie aventureuse n'est-elle rien de plus qu'une lutte pour laver votre nom, ou survivre à vos ennemis ?
 
 Répondez à tout cela et vous aurez un Personnage très étoffé, prêt à partir. Mais, avant que vous ne commenciez à jouer, avez-vous gagné un bonus de PX pendant la création de votre Personnage ? Si oui, vous souhaiteriez peut-être le dépenser.
 
@@ -904,7 +904,7 @@ Lorsque vous créez l'histoire de votre Personnage, vous pouvez décider que vot
 
 # **9) PROGRESSION**
 
-Les Points d'Expérience (PX) sont utilisés pour améliorer votre Personnage. Le MJ vous accordera des PX lorsque vous réaliserez quelque chose pendant la partie. Cela pourrait inclure le fait de résoudre l'aventure en cours avec succès, une bonne interprétation de votre Personnage, la défaite de vos ennemis, etc. Entre les aventures, vous dépensez vos PX pour acheter de nouvelles Compétences et de nouveaux Talents, pour augmenter vos Caractéristiques et pour changer de Carrière. La dernière étape de la création de votre Personnage consiste à dépenser les bonus de PX que vous avez potentiellement gagnés pendant le processus de création. Les tableaux cidessous vous indiquent comment dépenser vos Points.
+Les Points d'Expérience (PX) sont utilisés pour améliorer votre Personnage. Le MJ vous accordera des PX lorsque vous réaliserez quelque chose pendant la partie. Cela pourrait inclure le fait de résoudre l'aventure en cours avec succès, une bonne interprétation de votre Personnage, la défaite de vos ennemis, etc. Entre les aventures, vous dépensez vos PX pour acheter de nouvelles Compétences et de nouveaux Talents, pour augmenter vos Caractéristiques et pour changer de Carrière. La dernière étape de la création de votre Personnage consiste à dépenser les bonus de PX que vous avez potentiellement gagnés pendant le processus de création. Les tableaux ci-dessous vous indiquent comment dépenser vos Points.
 
 Dans un premier temps, vous pouvez seulement dépenser vos PX pour augmenter les 3 Caractéristiques, 8 Compétences et 4 Talents disponibles dans votre niveau de Carrière. Pour plus de détails sur la dépense de PX, voir page 47.
 
@@ -998,7 +998,7 @@ La Richesse de votre Personnage s'exprime en sous de cuivre, pistoles d'argent e
 
 # **Blessures**
 
-Notez ici vos **Points de Blessure** (voir page 34). Votre score maximum résulte de vos Caractéristiques et Talents. Quand vous êtes blessé en **Combat** (voir page 156), vos Points de Blessure baisseront, alors que **Guérison** (voir page 181) peut les restaurer (mais jamais audelà de votre maximum). Quand vous gagnez des Augmentations dans vos Caractéristiques et Talents, vos Points de Blessure peuvent, à leur tour, augmenter.
+Notez ici vos **Points de Blessure** (voir page 34). Votre score maximum résulte de vos Caractéristiques et Talents. Quand vous êtes blessé en **Combat** (voir page 156), vos Points de Blessure baisseront, alors que **Guérison** (voir page 181) peut les restaurer (mais jamais au-delà de votre maximum). Quand vous gagnez des Augmentations dans vos Caractéristiques et Talents, vos Points de Blessure peuvent, à leur tour, augmenter.
 
 <span id="page-46-0" data-folio="45"></span>#### **Sorts et Prières**
 

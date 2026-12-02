@@ -15,6 +15,8 @@
  * `tileBlocksSight` en pose un par PAS DE RAYON.
  */
 import { terrains } from '../../../data/index';
+import { collectionDuCatalogue, entreeDe, type Catalogue } from '../../../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { memoParVersion } from '../../../data/versionDataset';
 import type { KitDEscalier, TerrainDef } from '../../../data';
 import type { Terrain } from '../../../data/schemas/defs-scenes/scene';
@@ -84,8 +86,8 @@ export function terrainBuilt(id: string): boolean {
  * qu'EXACTEMENT une entrée porte chacun : le porteur est donc une FONCTION du dataset, vivante comme
  * l'index, et l'absence de porteur est un dataset ROMPU, pas un cas à replier en silence.
  */
-function porteurDuRole(role: 'absence' | 'bordDuMonde'): Terrain {
-  const porteurs = terrains.filter((t) => t[role] === true);
+function porteurDuRole(lesTerrains: readonly TerrainDef[], role: 'absence' | 'bordDuMonde'): Terrain {
+  const porteurs = lesTerrains.filter((t) => t[role] === true);
   if (porteurs.length !== 1)
     throw new Error(
       `terrains : le rôle « ${role} » est porté par ${porteurs.length} entrée(s) (${porteurs.map((t) => t.id).join(', ') || 'aucune'}) — il en faut EXACTEMENT une`,
@@ -93,17 +95,19 @@ function porteurDuRole(role: 'absence' | 'bordDuMonde'): Terrain {
   return porteurs[0].id;
 }
 
-const absenceVivante = memoParVersion('terrains', () => porteurDuRole('absence'));
-const horsGrilleVivant = memoParVersion('terrains', () => porteurDuRole('bordDuMonde'));
+const absenceVivante = memoParVersion('terrains', () => porteurDuRole(terrains, 'absence'));
+const absenceDuCatalogue = memoParIdentite((cat: Catalogue) => porteurDuRole(collectionDuCatalogue('terrains', cat), 'absence'));
+const horsGrilleVivant = memoParVersion('terrains', () => porteurDuRole(terrains, 'bordDuMonde'));
 
 /** Le terrain qui EST l'absence de tuile — ce qu'une couche porte là où rien n'est bâti. */
-export function terrainAbsent(): Terrain {
-  return absenceVivante();
+export function terrainAbsent(cat?: Catalogue): Terrain {
+  return cat ? absenceDuCatalogue(cat) : absenceVivante();
 }
 
 /** Ce terrain est-il l'absence de tuile ? Un id INCONNU n'est pas une absence : c'est un id inconnu. */
-export function estAbsent(id: string): boolean {
-  return indexDesTerrains()[id]?.absence === true;
+export function estAbsent(id: string, cat?: Catalogue): boolean {
+  const terrain = cat ? entreeDe('terrains', id, cat) : indexDesTerrains()[id];
+  return terrain?.absence === true;
 }
 
 /** Le terrain que la grille rend AU-DELÀ de ses bornes (`tileAt` hors grille) — ses propriétés font
@@ -134,11 +138,10 @@ export function terrainsElectifs(): readonly TerrainDef[] {
  * légende de base d'un plan se DÉRIVE du dataset au lieu d'être récitée par le lecteur, et un terrain
  * déposé demain au Codex avec son glyphe s'écrit dans les plans le jour même.
  */
-const glyphesVivants = memoParVersion('terrains', () =>
-  Object.fromEntries(
-    terrains.filter((t) => typeof t.ascii === 'string').map((t) => [t.ascii as string, t.id]),
-  ) as Readonly<Record<string, Terrain>>,
-);
+const glyphesDesTerrains = (lesTerrains: readonly TerrainDef[]): Readonly<Record<string, Terrain>> =>
+  Object.fromEntries(lesTerrains.filter((t) => typeof t.ascii === 'string').map((t) => [t.ascii as string, t.id]));
+const glyphesVivants = memoParVersion('terrains', () => glyphesDesTerrains(terrains));
+const glyphesDuCatalogue = memoParIdentite((cat: Catalogue) => glyphesDesTerrains(collectionDuCatalogue('terrains', cat)));
 
 /** Le glyphe d'authoring d'un terrain, ou `undefined` — tous n'en portent pas. */
 export function glypheDe(id: string): string | undefined {
@@ -147,8 +150,8 @@ export function glypheDe(id: string): string | undefined {
 
 /** La LÉGENDE DE BASE de toute carte ASCII : glyphe déclaré → id de terrain, index vivant. Une `legend`
  *  de scène se pose PAR-DESSUS (elle surcharge, elle ne remplace pas). */
-export function terrainsAvecGlyphe(): Readonly<Record<string, Terrain>> {
-  return glyphesVivants();
+export function terrainsAvecGlyphe(cat?: Catalogue): Readonly<Record<string, Terrain>> {
+  return cat ? glyphesDuCatalogue(cat) : glyphesVivants();
 }
 
 /** Le décor que le terrain `terrain` pose sur la case MONDE (x, y, z) : l'un de ses `overlayProps` (id de

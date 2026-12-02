@@ -1,87 +1,66 @@
 /**
- * MÉTÉO ÉDITÉE AU CODEX — le geste de `CodexEdit.save`
- * joué sur `weather.json` : pose mémoire (`setDataset`), validation de la SOURCE ENTIÈRE
- * (`validateDataset(datasetFile, datasetSerializeRoot)`), et au refus REPRISE de l'état d'avant.
- *
- * `save` n'est pas appelable hors React : c'est une closure du composant (`const save = async () =>`,
- * `CodexEdit.tsx` › `save`) qui écrit l'état local (`setSchemaError`/`setMsg`/`setDirty`) et lit `src.persist`
- * de la source sélectionnée à l'écran — d'où les mêmes trois portes, appelées ici directement.
- *
- * Deux cas POSITIFS : le refus RESTAURE, et une édition cohérente est vue par la table de cascade
- * SANS rechargement (famille `tablesDeMeteo`, posée par le module de voyage).
+ * MÉTÉO ÉDITÉE AU COMPENDIUM (#5081) : la transaction d'une saison de `weather.json` (`enregistrerEntree`) se juge sous
+ * le catalogue de la partie du banc. Une borne éditée seule, qui troue le d100 de la saison, est refusée sans rien
+ * changer ; une édition cohérente, confirmée (`confirmerLaTransaction`) puis remise à la partie (`recomposer`), est vue
+ * par la table de cascade de la saison (famille `tablesDeMeteo`, posée par le module de voyage) sans rechargement.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
-import { weather } from '../data/index';
-import { setDataset, datasetArray, datasetFile, datasetSerializeRoot } from '../data/overrides';
-import { validateDataset } from '../data/schemas/validate';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { datasetArray } from '../data/overrides';
+import { enregistrerEntree } from '../data/atelierDuCodex';
+import { entreesDeLaCategorie } from '../data/schemas/catalogue/atelier';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { tableStepDef } from './cascade';
 // La FAMILLE des tables de météo s'enregistre au chargement du module de voyage : on l'importe par ce
 // qu'on en LIT (le gabarit des rangées d'une saison), jamais par un import d'effet de bord.
 import { stageWeatherRows } from './travelFlow';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDeLHote, composerLeJeu } from '../hote/catalogue';
+import { confirmerLaTransaction } from '../hote/compendium';
+import { remettreLaDonnee } from '../hote/catalogue.testkit';
 
-type Range = Saison['entries'][number];
-type Saison = (typeof weather)[number];
+type Saison = ReturnType<typeof datasetArray<'weather'>>[number];
+type Rangee = Saison['entries'][number];
 
-const SAISONS_LIVREES = [...weather];
-const TABLE = 'stage-weather-printemps';
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+afterEach(remettreLaDonnee);
 
-afterEach(() => { setDataset('weather', SAISONS_LIVREES); });
-
-/** La saison ciblée, telle que la donnée VIVANTE la porte à cet instant. */
-const printemps = (): Saison => datasetArray('weather').find((s) => s.id === 'printemps')!;
-/** Une rangée de la TABLE DE CASCADE, par id de météo (jamais par index). */
-const rangee = (id: string) => tableStepDef(TABLE)!.rows!.find((r) => r.id === id)!;
-
-/** Le geste de `CodexEdit.save` : pose mémoire, validation de la racine disque, reprise au refus. */
-function sauver(saisons: Saison[]): string | null {
-  const avant = [...datasetArray('weather')];
-  setDataset('weather', saisons);
-  const err = validateDataset(datasetFile('weather'), datasetSerializeRoot('weather'), catalogueDuProcessus());
-  if (err) setDataset('weather', avant);
-  return err;
+/** Les saisons de la bibliothèque du catalogue de la partie, et le rang de la première. */
+const saisons = (): Saison[] => entreesDeLaCategorie('weather', bibliothequeDe(banc.getState().catalogue)) as unknown as Saison[];
+/** La table de cascade de la saison `s`. */
+const table = (s: Saison) => tableStepDef(`stage-weather-${s.id}`)!;
+/** Le rang de la première rangée de `s` qui couvre au moins deux faces et a une suivante. */
+const rangDeLaBorne = (s: Saison): number => s.entries.findIndex((r, i) => i + 1 < s.entries.length && r.max! > r.min!);
+/** La saison `s` dont la rangée `i` finit une face plus tôt ; `suivante`, la rangée d'après commence aussi une face plus tôt. */
+function borneAvancee(s: Saison, i: number, suivante: boolean): Saison {
+  const entries = s.entries.map((r: Rangee, j) => (j === i ? { ...r, max: r.max! - 1 } : suivante && j === i + 1 ? { ...r, min: r.min! - 1 } : r));
+  return { ...s, entries };
 }
 
-/** La saison `printemps` avec ses rangées retouchées par id de météo. */
-const editee = (patch: Record<string, Partial<Range>>): Saison[] =>
-  datasetArray('weather').map((s) => (s.id !== 'printemps' ? s : {
-    ...s,
-    entries: s.entries.map((r) => (patch[r.weather] ? { ...r, ...patch[r.weather] } : r)),
-  }));
-
-beforeEach(() => { ouvrirLeBanc(); });
-
-describe('météo éditée au Codex — refus transactionnel et table VIVANTE', () => {
-  it('une borne éditée SEULE est refusée (trou d100) et l’état d’avant est REPRIS', () => {
-    const maxAvant = printemps().entries.find((r) => r.weather === 'pluie')!.max;
-    const saisons = editee({ pluie: { max: maxAvant - 10 } });
-
-    // Preview VIVANTE : la pose mémoire est vue par la table de cascade avant toute validation.
-    setDataset('weather', saisons);
-    expect(rangee('pluie').max).toBe(maxAvant - 10);
-
-    // La SOURCE ENTIÈRE ne parse plus : le d100 de la saison a un trou.
-    const err = validateDataset(datasetFile('weather'), datasetSerializeRoot('weather'), catalogueDuProcessus());
-    expect(err).toMatch(/couvert EXACTEMENT une fois/);
-
-    // Reprise de l'état d'avant — l'app ne diverge pas du disque.
-    setDataset('weather', SAISONS_LIVREES);
-    expect(rangee('pluie').max).toBe(maxAvant);
-    expect(validateDataset(datasetFile('weather'), datasetSerializeRoot('weather'), catalogueDuProcessus())).toBeNull();
-    expect(tableStepDef(TABLE)!.rows).toEqual(stageWeatherRows(printemps().entries));
+describe('météo éditée au Compendium — la transaction d’une saison et la table de cascade', () => {
+  it('une borne éditée seule troue le d100 : refusée, la bibliothèque de l’hôte, la base vivante et la table restent', () => {
+    const [saison] = saisons();
+    const i = rangDeLaBorne(saison);
+    const bibliotheque = bibliothequeDeLHote();
+    const base = datasetArray('weather');
+    const rangees = table(saison).rows;
+    const issue = enregistrerEntree('weather', borneAvancee(saison, i, false) as never, 0, [], banc.getState().catalogue);
+    expect(issue.ok ? '' : issue.erreurs.join('\n')).toMatch(/couvert EXACTEMENT une fois/);
+    expect(bibliothequeDeLHote()).toBe(bibliotheque);
+    expect(datasetArray('weather')).toBe(base);
+    expect(table(saison).rows).toEqual(rangees);
   });
 
-  it('une édition COHÉRENTE passe et la table de météo la voit SANS rechargement', () => {
-    const maxAvant = printemps().entries.find((r) => r.weather === 'pluie')!.max;
-    const err = sauver(editee({
-      pluie: { max: maxAvant - 10 },
-      'pluie-diluvienne': { min: maxAvant - 9 },
-    }));
-
-    expect(err).toBeNull();
-    expect(rangee('pluie').max).toBe(maxAvant - 10);
-    expect(rangee('pluie-diluvienne').min).toBe(maxAvant - 9);
-    expect(tableStepDef(TABLE)!.rows).toEqual(stageWeatherRows(printemps().entries));
+  it('une édition cohérente, confirmée puis remise à la partie, est vue par la table de cascade sans rechargement', () => {
+    const [saison] = saisons();
+    const i = rangDeLaBorne(saison);
+    const editee = borneAvancee(saison, i, true);
+    const issue = enregistrerEntree('weather', editee as never, 0, [], banc.getState().catalogue);
+    if (!issue.ok) throw new Error(issue.erreurs.join('\n'));
+    expect(table(saison).rows, 'rien ne bouge avant la confirmation').toEqual(stageWeatherRows(saison.entries));
+    confirmerLaTransaction(issue);
+    banc.recomposer(composerLeJeu(banc.getState().catalogue.composition));
+    expect(table(saison).rows).toEqual(stageWeatherRows(editee.entries));
+    expect(table(saison).rows[i].max).toBe(saison.entries[i].max! - 1);
   });
 });

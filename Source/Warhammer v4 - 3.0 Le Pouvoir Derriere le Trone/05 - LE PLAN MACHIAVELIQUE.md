@@ -90,7 +90,7 @@ Il est possible, bien que peu recommandable, que les événements ayant pris pla
 
 ### <span id="page-41-0" data-folio="39"></span>**LES POUVOIRS EN PLACE**
 
-Le plan machiavélique se déploie loin dans les rangs de la cour du Graf : bon nombre des résidents les plus éminents de la ville sont impliqués d'une manière ou d'une autre. De brèves descriptions de chacun de ces PNJ majeurs sont fournies cidessous. Des fiches détaillées de ces PNJ se trouvent à la fin de ce livre, avec les cartes et les documents.
+Le plan machiavélique se déploie loin dans les rangs de la cour du Graf : bon nombre des résidents les plus éminents de la ville sont impliqués d'une manière ou d'une autre. De brèves descriptions de chacun de ces PNJ majeurs sont fournies ci-dessous. Des fiches détaillées de ces PNJ se trouvent à la fin de ce livre, avec les cartes et les documents.
 
 ### **Josef Sparsam, Chancelier**
 

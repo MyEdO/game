@@ -971,7 +971,7 @@
         "book": "vents-de-la-magie",
         "page": 192
       },
-      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau cidessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
+      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
       "testMods": [
         {
           "tests": [
@@ -982,7 +982,7 @@
             "book": "vents-de-la-magie",
             "page": 192
           },
-          "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau cidessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
+          "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
         }
       ],
       "fluxTableId": {
@@ -994,7 +994,7 @@
           "book": "vents-de-la-magie",
           "page": 192
         },
-        "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau cidessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
+        "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région."
       },
       "saturation": {
         "levels": 1,
@@ -1531,7 +1531,7 @@
         "book": "vents-de-la-magie",
         "page": 192
       },
-      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau cidessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
+      "desc": "Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.",
       "entries": [
         {
           "min": 1,

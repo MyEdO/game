@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { catalogueDu } from '../engine/catalogueDu';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { contractDisease } from '../engine/disease';
 import { aucunDe, deFixe } from '../engine/dice.testkit';
@@ -25,7 +25,7 @@ it.each([
   const fiche = entreeDe('maladies', maladie, bibliotheque)!;
   const signe = entreeDe('symptoms', symptome, bibliotheque)!;
   const catalogue = catalogueDeTest({
-    ...bibliotheque,
+    ...livreDe(bibliotheque),
     'maladies.json': [{
       ...fiche,
       label: cas.label,

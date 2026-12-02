@@ -5,5 +5,4 @@ export interface FieldTarget {
 }
 
 export const CIBLES_DE_GRAMMAIRE: FieldTarget[];
-export const LIENS_SCHEMA_TYPES: FieldTarget[];
 export function fieldsOf(schema: unknown): string[];

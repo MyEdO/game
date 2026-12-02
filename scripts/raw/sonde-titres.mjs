@@ -77,12 +77,13 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, nomsDeLaListe, normalize, pdfRequisDe, readText } from './_lib.mjs'
 import { lignes } from './lib/colonnes.mjs'
-import { cellulesDe, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { FOLIO_ATTR, foliosRoulants } from '../../src/data/schemas/source/ancre-vide.ts'
 import { grasOuvert, prosePrecedenteCoupee, recoller } from './lib/titres-soudes.mjs'
 import { canoniser, relatifSousRacine } from '../docs/lib/chemin-mesure.mjs'
 import { SOUS_LOT, comptesParFamille } from '../guards/lib/stockDeSites.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
+import { sansGlypheDeNiveau } from '../../src/data/schemas/source/glyphes-de-niveau.ts'
 
 const PDF_LIGNES = join(dirname(fileURLToPath(import.meta.url)), 'lib', 'pdf-lignes.py')
 
@@ -182,16 +183,18 @@ export function clesDeCorps(suivantes) {
   return cles
 }
 
-/** Ligne de titre Markdown : `{ niveau, texte, groupes }` (groupes gras), ou null. PURE. */
+/** Ligne de titre Markdown : `{ niveau, texte, groupes }` (groupes gras), glyphe de niveau ôté
+ *  (`sansGlypheDeNiveau` : l'icône imprimée, que le titre du PDF ne compte pas dans son texte), ou null. PURE. */
 export function enTete(ligne) {
   const m = /^(#{1,6})\s+(.*)$/.exec(stripSpans(ligne))
   if (!m) return null
-  return { niveau: m[1].length, texte: cleDeTitre(m[2]), groupes: [...m[2].matchAll(/\*\*([^*]+)\*\*/g)].map((g) => cleDeTitre(g[1])) }
+  const corps = sansGlypheDeNiveau(m[2])
+  return { niveau: m[1].length, texte: cleDeTitre(corps), groupes: [...corps.matchAll(/\*\*([^*]+)\*\*/g)].map((g) => cleDeTitre(g[1])) }
 }
 
 /** BANNIÈRE d'une ligne de table (≥ 2 cellules, une seule pleine) : sa clé de titre, ou null. PURE. */
 export const banniereDe = (ligne) => {
-  if (!/^\s*\|/.test(stripSpans(ligne ?? ''))) return null
+  if (!estLigneDeTable(ligne ?? '')) return null
   const cellules = cellulesDe(stripSpans(ligne))
   const pleines = cellules.filter(Boolean)
   return cellules.length >= 2 && pleines.length === 1 ? cleDeTitre(pleines[0]) : null
@@ -302,11 +305,10 @@ export function classer(pages, fichiers, gabarit) {
   const pris = new Set()
   let curseur = { f: -1, l: -1 }
   const adresse = (f, l) => `${fichiers[f].nom.slice(0, 3)}:${l + 1}`
-  const ligneDeTable = (s) => /^\s*\|/.test(stripSpans(s ?? ''))
   /** L'en-tête du bloc de tableau contigu qui porte la ligne `l` (la ligne elle-même hors tableau). */
   const enteteDeTable = (f, l) => {
     const x = fichiers[f].lignes
-    if (ligneDeTable(x[l])) while (l > 0 && ligneDeTable(x[l - 1])) l--
+    if (estLigneDeTable(x[l])) while (l > 0 && estLigneDeTable(x[l - 1])) l--
     return l
   }
   /** Une LÉGENDE de table : un gras seul dont la ligne non vide suivante est une ligne de tableau. */
@@ -315,7 +317,7 @@ export function classer(pages, fichiers, gabarit) {
     if (!grasSeul(x[l])) return false
     let k = l + 1
     while (k < x.length && !x[k].trim()) k++
-    return ligneDeTable(x[k])
+    return estLigneDeTable(x[k] ?? '')
   }
   /** Le nombre de clés `suite` que porte la section du `.md` ouverte à la ligne `v` (jusqu'au titre ou
    *  à la légende de table suivants). */
@@ -402,7 +404,7 @@ export function classer(pages, fichiers, gabarit) {
     curseur = t.corps
     const { f, l: li, cle: k } = t.corps
     pris.add(`corps ${f}:${li}:${k}`)
-    if (t.gabarit === 'encadre' && ligneDeTable(fichiers[f].lignes[li])) t.famille = 'tableau'
+    if (t.gabarit === 'encadre' && estLigneDeTable(fichiers[f].lignes[li])) t.famille = 'tableau'
     const pos = surMot(cles[f][li], k)
     const prefixe = cles[f][li].slice(0, pos).trim().replace(/:$/, '')
     if (pos > 0 && prefixe === t.cle) {
@@ -423,7 +425,7 @@ export function classer(pages, fichiers, gabarit) {
       if (h && h.texte === t.cle) {
         t.forme = 'ok'
         if (t.famille === 'tableau') t.enTitre = true
-        if (pos > 0 && !tousTitres.has(prefixe) && !/^\s*\|/.test(fichiers[f].lignes[li])) {
+        if (pos > 0 && !tousTitres.has(prefixe) && !estLigneDeTable(fichiers[f].lignes[li])) {
           t.debris = debris(prefixe, f)
           if (t.debris) t.debris.texteMd = texteExact(fichiers[f].lignes[li], prefixe)
         }

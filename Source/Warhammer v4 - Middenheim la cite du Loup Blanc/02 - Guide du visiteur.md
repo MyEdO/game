@@ -139,7 +139,7 @@ Il s'agit du principal abattoir desservant les marchés, et d'un lieu animé tou
 
 ### S'EN PAYER UNE TRANCHE
 
-- 0 La rumeur veut que Bruno et ses employés travaillent comme intimidateurs pour le racket de protection d'Edam Gouda, mais étant donné que les paiements sont toujours collectés par des coupejarrets masqués une fois la nuit tombée, ces allégations sont difficiles à prouver. Des rumeurs plus sombres suggèrent que l'abattoir ferait également office de chambre de torture, et pire encore. Les Personnages peuvent envisager de se pencher sur ces rumeurs, ou d'être recrutés par des tiers pour mener l'enquête.
+- 0 La rumeur veut que Bruno et ses employés travaillent comme intimidateurs pour le racket de protection d'Edam Gouda, mais étant donné que les paiements sont toujours collectés par des coupe-jarrets masqués une fois la nuit tombée, ces allégations sont difficiles à prouver. Des rumeurs plus sombres suggèrent que l'abattoir ferait également office de chambre de torture, et pire encore. Les Personnages peuvent envisager de se pencher sur ces rumeurs, ou d'être recrutés par des tiers pour mener l'enquête.
 - 0 Thoggthagg vient d'arriver à Middenheim. Les aspects les plus spécifiques de la culture humaine lui échappent, et elle ne comprend pas pourquoi la viande est abattue à un endroit, mais vendue à un autre. Elle commence à se montrer frustrée et turbulente, et si des Personnages apportaient leur aide pour la calmer, cela pourrait leur valoir la gratitude des employés de l'abattoir.
 
 ### **Gewürzwagen**
@@ -398,7 +398,7 @@ On y trouve plusieurs restaurants qui proposent des petits déjeuners chauds et 
 
 Au cours de la journée, le secteur grouille de propriétaires et serviteurs en tout genre vaquant à leurs occupations et d'étudiants visitant les librairies et les cafés. Parmi les nombreux saltimbanques du Freiburg, on retrouve des musiciens de rues, des artistes, des poètes et des mimes, reflétant un goût pour la nouveauté excentrique.
 
-La nuit tombée, le Freiburg reste animé. Des groupes d'étudiants visitent les auberges du secteur. Comme ces derniers transportent rarement des sommes d'argent qui valent la peine d'être volées, les voleurs et autres roublards sont rares. En de rares occasions, des coupejarrets de l'Altquartier peuvent venir chercher les ennuis dans le Freiburg, mais c'est toujours de courte durée.
+La nuit tombée, le Freiburg reste animé. Des groupes d'étudiants visitent les auberges du secteur. Comme ces derniers transportent rarement des sommes d'argent qui valent la peine d'être volées, les voleurs et autres roublards sont rares. En de rares occasions, des coupe-jarrets de l'Altquartier peuvent venir chercher les ennuis dans le Freiburg, mais c'est toujours de courte durée.
 
 
 <span id="page-46-0" data-folio="44"></span>### **Collège de Théologie**
@@ -693,7 +693,7 @@ Depuis qu'il a rejoint les Loups Blancs, Moritz a du temps libre, puisque les ch
 
 **Compétences :** Athlétisme 46, Calme 49, Charme 51, Chevaucher (Cheval) 39, Commandement 56, Corps à corps (Base) 64, Corps à corps (Cavalerie) 61, Corps à corps (Escrime) 65, Corps à corps (Parade) 65, Esquive 42, Intimidation 54, Langue (Bataille) 45, Pari 45, Ragot 47, Résistance 52, Résistance à l'alcool 53, Savoir (Héraldique) 43, Soin aux animaux 48, Subornation 45
 
-**Talents :** Chanceux, Destinée (*Tu te tiendras comme Ottokar jusqu'à ce que Myrmidia séduise tes ennemis*), Infatigable 2, Lire/Écrire, Noblesse, Noctambule, Portebouclier, Savoir-vivre (Noble), Savoir-vivre (Soldat), Suborneur, Tireur de précision
+**Talents :** Chanceux, Destinée (*Tu te tiendras comme Ottokar jusqu'à ce que Myrmidia séduise tes ennemis*), Infatigable 2, Lire/Écrire, Noblesse, Noctambule, Porte-bouclier, Savoir-vivre (Noble), Savoir-vivre (Soldat), Suborneur, Tireur de précision
 
 **Traits :** Arme (Épée) +8, Arme (Lance) +10, Arme (Marteau de cavalier) +9, Armure (Heaume) 2, (Plates) 3 **Possessions et particularités :** armure de plates antique, épée usée, lance de cavalerie, marteau de cavalier, voix imposante
 
@@ -734,7 +734,7 @@ Une réplique de la bannière de Middenheim flotte au-dessus des casernes. La ba
 
 Les officiers du régiment sont des soldats à plein temps, tandis que les simples troupiers sont très largement constitués de réservistes appelés à servir selon un système de rotation. Malgré cela, de nombreux régiments de l'armée de Middenheim ont de fières histoires et traditions.
 
-Les Épées d'Ulric sont identifiables par leurs boucliers jaunes décorés d'une tête de loup rouge. Ce régiment est financé par le Temple d'Ulric, et son histoire remonte à l'époque de l'empereur Mandred Tueur de Rats. Plutôt que d'organiser des exercices et entraînements à l'intérieur de la cité, le régiment s'entraîne en quittant Middenheim pour chasser des hommesbêtes et des peaux-vertes dans la Drakwald.
+Les Épées d'Ulric sont identifiables par leurs boucliers jaunes décorés d'une tête de loup rouge. Ce régiment est financé par le Temple d'Ulric, et son histoire remonte à l'époque de l'empereur Mandred Tueur de Rats. Plutôt que d'organiser des exercices et entraînements à l'intérieur de la cité, le régiment s'entraîne en quittant Middenheim pour chasser des hommes-bêtes et des peaux-vertes dans la Drakwald.
 
 Les Bretteurs de Grimmhagen sont reconnaissables à leurs boucliers bleus décorés d'une tête de loup blanc sur une porte de château rouge. Le régiment est parrainé par la Guilde des Drapiers de Middenheim et nommé d'après la rue de Kaufseit où se trouve ses quartiers.
 
@@ -843,7 +843,7 @@ Le lieu est géré par Aleksandr Aleksandrovich Yarblinksy, un Kislevite qui occ
 
 Selon les fans endurcis, la seule place valable est debout sur les gradins (les sièges en bois sont plutôt inconfortables), bien que la meilleure vue soit assurément réservée à la loge luxueusement agencée proposent Graf. Le prix des billets varie de 1 pistole (place debout à un match de championnat) à 1 CO (siège de loge à un match de finale). Il n'y a cependant pas de réel plafond pour les billets de la finale, la demande étant largement supérieure à l'offre.
 
-Les espaces situés sous l'arène et les tribunes du stade sont criblés de pièces et de couloirs. Certaines de ces pièces servent de quartiers pour la demi-douzaine de gladiateurs employés ici de manière permanente. Ils combattent plutôt des hommesbêtes capturés et aux tendons coupés, et jouent le rôle d'arbitres et de juges de touche lors des matches de Middenball. Certaines pièces servent d'enclos pour les animaux et les hommes-bêtes, de bureaux, d'entrepôts ou de quartiers de domestiques. On y trouve même une petite armurerie.
+Les espaces situés sous l'arène et les tribunes du stade sont criblés de pièces et de couloirs. Certaines de ces pièces servent de quartiers pour la demi-douzaine de gladiateurs employés ici de manière permanente. Ils combattent plutôt des hommes-bêtes capturés et aux tendons coupés, et jouent le rôle d'arbitres et de juges de touche lors des matches de Middenball. Certaines pièces servent d'enclos pour les animaux et les hommes-bêtes, de bureaux, d'entrepôts ou de quartiers de domestiques. On y trouve même une petite armurerie.
 
 Les combats sont généralement assez peu palpitants, les hommes-bêtes étant systématiquement mutilés avant d'y prendre part. Pendant le Carnaval, un minotaure en bonne santé est amené, et les gladiateurs les plus téméraires (ou de jeunes chevaliers cherchant à établir leur réputation) le combattent.
 
@@ -872,7 +872,7 @@ Le Bassin aux Monuments est un grand bassin carré, peu profond et abritant une 
 
 ### **Le site du feu de joie**
 
-Pendant la majeure partie de l'année, cette zone du Grand Parc reste vide. Rien ne pousserait ici de toute façon, et ce n'est pas un lieu très attirant pour les activités en plein air, les feux de camp organisés ici année après année ayant laissé la zone brûlée. La plupart du temps, il ne se passe donc pas grandchose ici, en dehors de quelques groupes d'enfants s'exerçant au Middenball.
+Pendant la majeure partie de l'année, cette zone du Grand Parc reste vide. Rien ne pousserait ici de toute façon, et ce n'est pas un lieu très attirant pour les activités en plein air, les feux de camp organisés ici année après année ayant laissé la zone brûlée. La plupart du temps, il ne se passe donc pas grand-chose ici, en dehors de quelques groupes d'enfants s'exerçant au Middenball.
 
 Dans les semaines qui précèdent la Endeder Kampagne, la célébration d'Ulric et de la venue de l'hiver qui se tient à Mittherbst, la zone commence à bourdonner d'activité. Divers groupes d'intérêts de la cité rivalisent pour gagner le droit de monter le prochain feu de joie, chacun d'eux espérant construire un feu plus grand que ce que leurs rivaux seront en mesure de produire. Un large échantillon de la société de Middenheim participe à ce concours : des guildes, des Komissionen, des ordres de chevaliers et même des représentants d'organisations criminelles (sous des pseudonymes aux allures respectables). Chaque groupe cherche à parrainer, ou au moins à ce qu'on le voie parrainer la construction du feu de joie.
 
@@ -1886,7 +1886,7 @@ Le cimetière est construit à l'endroit où les premiers nains ont atteint la s
 
 ### **Le coût exorbitant de la mort**
 
-Le coût des obsèques varie selon l'ampleur du service demandé. Une tombe au Morrspark coûte au moins 100 CO, et probablement autant en pots-de-vin. Pratiquement tout l'espace disponible a déjà été réservé par les mausolées et les tombes familiales des plus nantis. Le prix des services des clercs et des pleureuses s'élève à 10 à 30 pistoles, tandis qu'une pierre tombale coûte entre 20 et 60 pistoles et, encore une fois, autant en potsde-vin. Pour les indigents, les obsèques sont gratuites ; mais les corps sont simplement bénis par un initié avant d'être jetés par-dessus le mur de la cité à la Falaise des Soupirs. Ceux qui ne peuvent s'offrir un enterrement dans le Morrspark optent généralement pour une incinération à la Flamme éternelle (pour un coût de 4 CO, plus le prix des clercs qui organisent la cérémonie et tous les pots-devin nécessaires pour obtenir l'autorisation d'enterrer ou de répandre les cendres dans le Morrspark), ou un enterrement aux limites de Warrenburg (pour un prix de 10 pistoles, plus les clercs et les pleureuses).
+Le coût des obsèques varie selon l'ampleur du service demandé. Une tombe au Morrspark coûte au moins 100 CO, et probablement autant en pots-de-vin. Pratiquement tout l'espace disponible a déjà été réservé par les mausolées et les tombes familiales des plus nantis. Le prix des services des clercs et des pleureuses s'élève à 10 à 30 pistoles, tandis qu'une pierre tombale coûte entre 20 et 60 pistoles et, encore une fois, autant en pots-de-vin. Pour les indigents, les obsèques sont gratuites ; mais les corps sont simplement bénis par un initié avant d'être jetés par-dessus le mur de la cité à la Falaise des Soupirs. Ceux qui ne peuvent s'offrir un enterrement dans le Morrspark optent généralement pour une incinération à la Flamme éternelle (pour un coût de 4 CO, plus le prix des clercs qui organisent la cérémonie et tous les pots-de-vin nécessaires pour obtenir l'autorisation d'enterrer ou de répandre les cendres dans le Morrspark), ou un enterrement aux limites de Warrenburg (pour un prix de 10 pistoles, plus les clercs et les pleureuses).
 
 ### **Pillage au clair de lune**
 
@@ -2116,7 +2116,7 @@ La chapelle des Chevaliers Panthères est plus sobre, même si elle est aussi or
 
 ### **Les dépendances du Temple**
 
-Un petit complexe de bâtiments près du Temple abrite la Chambre étoilée, une structure tenue par l'Ordre des Frères du Livre. L'ordre a une fonction similaire à celle des répurgateurs plus courants dans les régions sigmarites. Les offenses à l'encontre des dieux et de leur clergé sont jugées dans la Chambre étoilée. Les autres cultes peuvent intenter un procès pour motif religieux, mais il revient aux Frères du Livre de juger toutes les affaires. Il leur est déjà arrivé de classer sans suite des dossiers légitimes dans le simple but de contrarier un culte avec lequel les relations étaient actuellement tendues. Les procès en euxmêmes prennent souvent la forme d'épreuves grandiloquentes. Un accusé peut ainsi être forcé de traverser la Flamme éternelle. Il est extrêmement rare que quelqu'un survive à l'un de ces défis.
+Un petit complexe de bâtiments près du Temple abrite la Chambre étoilée, une structure tenue par l'Ordre des Frères du Livre. L'ordre a une fonction similaire à celle des répurgateurs plus courants dans les régions sigmarites. Les offenses à l'encontre des dieux et de leur clergé sont jugées dans la Chambre étoilée. Les autres cultes peuvent intenter un procès pour motif religieux, mais il revient aux Frères du Livre de juger toutes les affaires. Il leur est déjà arrivé de classer sans suite des dossiers légitimes dans le simple but de contrarier un culte avec lequel les relations étaient actuellement tendues. Les procès en eux-mêmes prennent souvent la forme d'épreuves grandiloquentes. Un accusé peut ainsi être forcé de traverser la Flamme éternelle. Il est extrêmement rare que quelqu'un survive à l'un de ces défis.
 
 La Lore Haus, une grande bibliothèque de manuscrits religieux, est un autre bâtiment du complexe. Cette bibliothèque impressionnante est l'endroit idéal pour trouver de vieux tomes sur l'histoire ulricaine et la loi religieuse. On y croise souvent des Frères du Livre qui étudient des textes jusqu'au petit matin. Un chapitre des Chevaliers du Loup Blanc est aussi hébergé dans le complexe du Temple. Les chevaliers et leurs hommes d'armes s'entraînent régulièrement près du Temple, dans une petite enceinte dotée d'une lice pour la joute. Puisqu'Ulric est le dieu de la bataille, on considère qu'il est approprié que ses chevaliers s'entraînent au combat et à la joute près du Temple, sous réserve qu'ils se fassent discrets pendant les grandes cérémonies.
 
@@ -2274,7 +2274,7 @@ Comme ils servent à travailler plutôt qu'à se loger, les bâtiments de ce sec
 
 ### **Chapelle de Grungni**
 
-La chapelle de Grungni est une caverne à environ 12 mètres sous terre, à laquelle on peut accéder par l'intermédiaire d'un tunnel derrière une porte ordinaire sur le Wendenbahn. Il s'agit d'un endroit discret, mais néanmoins important : la quasitotalité de la population naine de Middenheim y vient tous les dix jours pour prier. La chapelle est généralement le premier arrêt de tous les nains qui visitent Middenheim.
+La chapelle de Grungni est une caverne à environ 12 mètres sous terre, à laquelle on peut accéder par l'intermédiaire d'un tunnel derrière une porte ordinaire sur le Wendenbahn. Il s'agit d'un endroit discret, mais néanmoins important : la quasi-totalité de la population naine de Middenheim y vient tous les dix jours pour prier. La chapelle est généralement le premier arrêt de tous les nains qui visitent Middenheim.
 
 À l'intérieur se trouve une antichambre contenant une grande statue de Grungni en granit. Le dieu est représenté appuyé sur sa pioche après avoir ouvert le chemin du monde souterrain. Les non-nains sont rarement autorisés à pénétrer aussi loin dans la chapelle. Il s'agit d'un grand honneur, qui n'est jamais accordé aux elfes.
 
@@ -2403,7 +2403,7 @@ En l'absence de festival, Andrea passe son temps à chercher des talents. Si un 
 
 **Compétences :** Charme 65, Esquive 60, Évaluation 54, Intuition 59, Marchandage 65, Pari 58, Perception 54, Ragot 71, Recherche 70, Savoir (Loi 58, Local 69), Subornation 58
 
-**Talents :** Coopératif, Costaud, Destinée (*Porter des rubans te rendra jolie*), Lire/Écrire, Négociateur, Orateur, Savoirvivre (Serviteur, Guilde, Noble), Sociable
+**Talents :** Coopératif, Costaud, Destinée (*Porter des rubans te rendra jolie*), Lire/Écrire, Négociateur, Orateur, Savoir-vivre (Serviteur, Guilde, Noble), Sociable
 
 **Traits :** Préjugé (Les artistes qui ne sont pas aussi doués qu'ils le pensent)
 
@@ -2425,7 +2425,7 @@ Le vizir Bhar est un atout important du culte, malgré son refus de raser son bo
 
 **Compétences :** Calme 70, Charme 54, Discrétion (Rurale) 65, Emprise sur les animaux 64, Escamotage 58, Esquive 52, Focalisation 74, Intimidation 49, Intuition 56, Langue (Arabien 99, Classique 81), Langue (Magick) 80, Métier (Herboriste) 52, Marchandage 67, Perception 56, Ragot 52, Recherche 88, Résistance 68, Savoir (Démonologie 65, Magie noire 68, Nécromancie 75, Tzeentch 72), Subornation 55
 
-**Talents :** Affinité avec les animaux, Attirant, Chanceux, Criminel, Détection d'artefact, Diction instinctive, Effrayant, Harmonisation aethyrique, Magie des Arcanes (Démonologie, Nécromancie, Tzeentch, Sorcellerie), Magie mineure, Mains agiles, Menaçant, Obstiné, Perception de la magie, Savant (Nécromancie), Savoirvivre (Criminels, Cultistes), Studieux, Sixième sens, Sorcier !,Tour des souvenirs 4
+**Talents :** Affinité avec les animaux, Attirant, Chanceux, Criminel, Détection d'artefact, Diction instinctive, Effrayant, Harmonisation aethyrique, Magie des Arcanes (Démonologie, Nécromancie, Tzeentch, Sorcellerie), Magie mineure, Mains agiles, Menaçant, Obstiné, Perception de la magie, Savant (Nécromancie), Savoir-vivre (Criminels, Cultistes), Studieux, Sixième sens, Sorcier !,Tour des souvenirs 4
 
 
 ### <span id="page-109-0" data-folio="107"></span>**LA CITÉ SOUTERRAINE**
@@ -2436,7 +2436,7 @@ Par souci de simplicité, la Cité souterraine est réduite à trois régions, m
 
 ### LA TOUR DE GRUNGNI
 
-Même si les nains ne partagent pas les croyances de leurs voisins humains, ils font attention à les respecter. Pour eux, le Fauschlag n'a pas grand-chose à voir avec Taal et Ulric. Ils l'appellent *Grazhyakh Grungni*, la tour de Grungni. Pour eux, les veines d'or et les affleurements de pierres précieuses qu'ils ont minés dans la roche traduisent l'intention divine de Grungni. De nombreux nains pensent que même si la ville au sommet du Fauschlag est humaine, la roche ellemême leur appartient.
+Même si les nains ne partagent pas les croyances de leurs voisins humains, ils font attention à les respecter. Pour eux, le Fauschlag n'a pas grand-chose à voir avec Taal et Ulric. Ils l'appellent *Grazhyakh Grungni*, la tour de Grungni. Pour eux, les veines d'or et les affleurements de pierres précieuses qu'ils ont minés dans la roche traduisent l'intention divine de Grungni. De nombreux nains pensent que même si la ville au sommet du Fauschlag est humaine, la roche elle-même leur appartient.
 
 Cela fait près de deux mille cinq cents ans que les nains d'antan ont émergé de leur réseau de tunnels sur le plateau du Fauschlag, mais leurs descendants protègent toujours les entrées secrètes. Deux points d'accès principaux se trouvent au temple intérieur de la chapelle de Grungni et à la Chambre du Conseil de la Guilde des Ingénieurs nains. Un tunnel direct relie la Chapelle et le siège de guilde. Celui-ci est connu de nombreux nains de Middenheim, mais jamais ils ne partageraient cette connaissance avec un membre d'une autre espèce. Le fait que les nains pénètrent occasionnellement dans les tunnels plus profonds est un secret bien gardé. Si un nain de passage venait à gagner le respect d'un membre supérieur de la Guilde des Ingénieurs, il pourrait obtenir cette information.
 

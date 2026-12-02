@@ -335,7 +335,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       architectureRef?: ArchitectureWarningRef,
     ) => out.push({ level, sceneId: s.id, scope, refId, message, architectureRef });
     // Le monde où l'on marche et où l'on pose : la scène et les ponts de ses navires, comme au jeu (`poserLesNavires`).
-    const vue = poserLesNavires(s);
+    const vue = poserLesNavires(s, cat);
     // Contexte de réfs PARTAGÉ pour cette scène : les `refs?` des handlers (noyau/combatEffects) le lisent
     // pour valider leurs réfs cassées (scène, personnage) et valeurs invalides (souffle de zone).
     const refCtx: EffectRefCtx = {

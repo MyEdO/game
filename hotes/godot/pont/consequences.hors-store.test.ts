@@ -43,7 +43,7 @@ describe('projection.jets[].consequences', () => {
       imposerLesD100(100);
       g().jetLancer('cascade');
       vi.restoreAllMocks();
-      return snapshotSave(g(), '2026-11-22T20:00:00Z', {});
+      return snapshotSave(g(), '2026-11-22T20:00:00Z');
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
@@ -73,7 +73,7 @@ describe('projection.jets[].consequences : la prévision d’attaque', () => {
         } },
         pendingCascade: cascadeDeTest([{ id: 'attack-jet', kind: 'jetDAttaque', jet: 'attaque', actorId: heros.id }], { title: 'Attaque', icon: 'action/attaquer', purpose: 'combat' }),
       });
-      return { sauvegarde: snapshotSave(g(), '2026-11-23T12:00:00Z', {}), cible: ennemi.id };
+      return { sauvegarde: snapshotSave(g(), '2026-11-23T12:00:00Z'), cible: ennemi.id };
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
@@ -99,7 +99,7 @@ describe('projection.fenetre.etape.consequences', () => {
       applyCoupCritiqueSec(g, banc.setState, cible, 11, 'double', {}, [], undefined, instantaneAvantLeCoup(cible));
       const etape = g().pendingCascade!.participants[g().pendingCascade!.cursor];
       expect(etape.deviation?.mode, 'la fenêtre du Critique pré-tiré, sans table').toBe('self');
-      return { sauvegarde: snapshotSave(g(), '2026-11-23T10:00:00Z', {}), heros: cible.id, lieu: etape.deviation!.mode === 'self' ? etape.deviation!.location : null };
+      return { sauvegarde: snapshotSave(g(), '2026-11-23T10:00:00Z'), heros: cible.id, lieu: etape.deviation!.mode === 'self' ? etape.deviation!.location : null };
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;
@@ -117,7 +117,7 @@ describe('projection.jets[].consequences : la Corruption et le prix prévus', ()
     const sauvegarde = surUnBancHorsTest((banc) => {
       poser(banc);
       vi.restoreAllMocks();
-      return snapshotSave(banc.getState(), '2026-11-23T18:00:00Z', {});
+      return snapshotSave(banc.getState(), '2026-11-23T18:00:00Z');
     });
     const { pont, appel, stockage } = table();
     ouvert = pont;

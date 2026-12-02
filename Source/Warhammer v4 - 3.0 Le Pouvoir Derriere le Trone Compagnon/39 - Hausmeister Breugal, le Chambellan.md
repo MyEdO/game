@@ -46,7 +46,7 @@ Même s'il n'est pas impossible de franchir l'obstacle que constitue Breugal pou
 
 ## **Idées fausses**
 
-Breugal a une idée quasiment exacte de l'influence que les différents membres de la cour exercent sur le Graf. Il sousestime néanmoins la sienne, et surestime légèrement celle des Seigneurs des Lois et des Middenmarshalls ; mais en dehors de cela, il se trompe rarement à ce sujet.
+Breugal a une idée quasiment exacte de l'influence que les différents membres de la cour exercent sur le Graf. Il sous-estime néanmoins la sienne, et surestime légèrement celle des Seigneurs des Lois et des Middenmarshalls ; mais en dehors de cela, il se trompe rarement à ce sujet.
 
 # **Objectifs**
 
@@ -78,7 +78,7 @@ En apparence, Breugal ne possède aucun point faible : en effet, il prend soin d
 
 # <span id="page-60-0" data-folio="58"></span>**OPINIONS DES AUTRES PNJ**
 
-Comme pour les fiches de PNJ figurant dans **Le Pouvoir derrière le Trône**, celle de Breugal liste ses impressions visà-vis des autres PNJ majeurs ; cependant, avant de l'ajouter à l'aventure, le MJ doit également savoir ce que ces derniers pensent de lui.
+Comme pour les fiches de PNJ figurant dans **Le Pouvoir derrière le Trône**, celle de Breugal liste ses impressions vis-à-vis des autres PNJ majeurs ; cependant, avant de l'ajouter à l'aventure, le MJ doit également savoir ce que ces derniers pensent de lui.
 
 **Josef Sparsam, Chancelier :** il a déjà aperçu Breugal dans le Palais, mais n'a jamais conversé avec lui. Pour Sparsam, le Chambellan fait partie des meubles.
 

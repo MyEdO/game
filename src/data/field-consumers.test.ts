@@ -10,7 +10,7 @@ import { z } from 'zod';
 import { variantOf } from './schemas/grammaire/valeurs';
 import { nommerChamps } from './schemas/grammaire/meta';
 import { detenteur } from '../lib/detenteur.testkit';
-import { markSchema } from './schemas/defs/progression-schemas-derived';
+import { propPoint3Schema } from './schemas/defs/props';
 
 /**
  * Garde du rapport « consommateurs par champ » (#903 — `scripts/docs/build-field-consumers.mts`,
@@ -168,12 +168,12 @@ dictionnaire['merchantFamilies.json'].find(f => f.homonyme);`,
 
   it('un schéma partagé ne crédite pas un champ absent de son type explicite', () => {
     const sources = {
-      'scripts/guards/lib/progressionSchemas.d.mts': 'export interface ProgressionMark { col: string; characteristic: string; teinte?: [number, number, number] }',
+      'src/data/schemas/props.types.ts': 'export interface PropPoint3 { xM: number; yM: number }',
     };
     const session = virtualProgram(sources);
     try {
-      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'a.json', schema: z.array(markSchema) }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
-      expect(mesure.absents).toEqual(['a.json:[].x']);
+      const mesure = mesurerChampsDeSchema(VIRTUAL_ROOT, { definitions: [{ file: 'a.json', schema: z.array(propPoint3Schema) }], programme: session, fichiers: Object.keys(sources).map((p) => join(VIRTUAL_ROOT, p)) });
+      expect(mesure.absents).toEqual(['a.json:[].hM']);
     } finally { session.dispose(); }
   });
 
@@ -498,6 +498,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   SeaWeatherData: ['encalmine'],
   SecondaryRef: ['quote'],
   SkillData: ['specsOpen'],
+  SourceRef: ['note'],
   StarData: ['apparence', 'classique'],
   StructureData: ['enc', 'encLimit'],
   TalentData: ['codexOnly', 'grantSpecGroups', 'specsOpen'],
@@ -506,7 +507,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
     'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
     'organicProjectile', 'perteSansEquipe', 'requiresMastery', 'service',
   ],
-  WeaponGroupData: ['lancee', 'poudre', 'siege'],
+  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -526,8 +527,11 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'MaterialEntry.palette': 'lu par l’hôte Godot, hors du corpus `src/` : `findTeinteById(…)?.palette` (`hotes/godot/pont/atelier.ts`, `hotes/godot/pont/composition.ts`)',
   'MaterialEntry.vueDeDessus': 'lu hors du corpus `src/` : marqueur d’idempotence de la migration #1691 (`scripts/migrations/2026-09-07-1691-relief-en-donnee.mjs`), dont l’unicité se garde au schéma (`affinerDataset`, `src/data/schemas/defs/materials.ts`)',
   'MaterialEntry.roughness': 'lu en Python par l’habillage et la revue des décors (`scripts/personnage-3d/habillage.py`, `scripts/personnage-3d/decor/revue.py`)',
-  'TrappingData.service': 'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
+  'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
+  'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };

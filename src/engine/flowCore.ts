@@ -210,7 +210,7 @@ export interface ConditionCtx {
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
-  /** La vue du monde (carte, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
+  /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `presente`, `attitude` et `position`. Absente → elles sont fausses. #5473 ; #5474 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).
@@ -890,14 +890,14 @@ export function tiragesDuFlow(flow: unknown): { definitions: Map<string, Formula
   return { definitions, nonLies: [...lus].filter((n) => !definitions.has(n)) };
 }
 
-/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` est tirée UNE fois par `valeurDe`, au départ
- *  du Flow et dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
+/** LIE les valeurs tirées d'un Flow : chaque définition `{tire, de}` vaut `valeurDe(de, nom)`, demandée UNE fois et
+ *  dans l'ordre du document, puis chaque `{tire}` (définition ou relecture) devient sa valeur.
  *  Un Flow sans valeur liée ressort tel quel ; une relecture sans définition lève. Immuable. MDG 15 l.245 */
-export function lierLesTirages<E>(flow: Flow<E>, valeurDe: (de: Formula) => number): Flow<E> {
+export function lierLesTirages<E>(flow: Flow<E>, valeurDe: (de: Formula, nom: string) => number): Flow<E> {
   const { definitions, nonLies } = tiragesDuFlow(flow);
   if (nonLies.length) throw new Error(`#1652 — valeur(s) liée(s) relue(s) sans définition dans le Flow : ${nonLies.join(', ')}.`);
   if (!definitions.size) return flow;
-  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de)]));
+  const valeurs = new Map([...definitions].map(([nom, de]) => [nom, valeurDe(de, nom)]));
   const lier = (v: unknown): unknown => {
     if (Array.isArray(v)) return v.map(lier);
     if (!v || typeof v !== 'object') return v;

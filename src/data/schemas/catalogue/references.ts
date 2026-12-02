@@ -6,7 +6,7 @@
 import type { z } from 'zod';
 import { collectionDuCatalogue, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { CATEGORIE_CODEX_DU_FICHIER, ESPACES_DU_FICHIER } from '../_cles-de-dataset.generated';
-import { idsDeLEspace, lectureDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
+import { idsDeLEspace, lectureDeLEspace, renvoiDeLEspace, type AccesAuxDocuments, type LectureDEspace } from '../grammaire/collection-cle';
 import { lireCleDEspace, vocabulaireDuFichier } from '../grammaire/cle-d-espace';
 import { lectureDuVocabulaire } from '../grammaire/vocabulaires';
 import { espaceDe, sousLeCatalogue, type LectureDIds, type RefTypee } from '../grammaire/ref';
@@ -18,6 +18,9 @@ const accesAuxDocumentsDe = (cat: Catalogue): AccesAuxDocuments => (fichier) => 
   const racine: unknown = Reflect.get(cat, fichier);
   return racine === undefined ? undefined : { espaces: ESPACES_DU_FICHIER[fichier] ?? [], racine };
 };
+
+/** Le renvoi de l'espace `cle` vers son univers, sur les documents de `cat`. */
+export const renvoiSousCatalogue = (cle: string, cat: Catalogue): string | undefined => renvoiDeLEspace(cle, accesAuxDocumentsDe(cat));
 
 const AUCUN: ReadonlySet<string> = new Set();
 

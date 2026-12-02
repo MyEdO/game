@@ -263,7 +263,7 @@ argument de la fabrique \`document()\` (\`src/data/schemas/grammaire/document.ts
 
 Les ROUTES D'ÉDITION du Codex sont DÉRIVÉES de ces déclarations (#1472) :
 \`src/data/schemas/exposition-derivee.ts\` construit \`CATEGORY_DATASET_DERIVE\` et
-\`OBJECT_CATEGORY_DERIVE\` depuis \`SCHEMA_DEFS\`, et \`src/data/atelierDuCodex.ts\` les consomme
+\`OBJECT_CATEGORY_DERIVE\` depuis \`SCHEMA_DEFS\`, et \`src/data/schemas/catalogue/atelier.ts\` les consomme
 telles quelles — plus aucune table à la main. Les CLÉS de l'INDEX du Codex en dérivent par
 CONSTRUCTION : \`npm run gen\` (\`scripts/gen-espaces.mts\`) émet leur union, \`CLES_CODEX\`
 (\`src/data/schemas/_cles-de-dataset.generated.ts\`), et \`CODEX_SPECS\` (\`${REGISTRY}\`, dont

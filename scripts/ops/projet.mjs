@@ -1,7 +1,8 @@
 // CRÉER UN PROJET PAR LE GESTE OUTILLÉ (#5233, plan `docs/plans/2026-11-24-restructuration-multi-projets.md` L9) :
-// `npm run ops:projet -- <nom>` pose sous `projets/<nom>/` le point d'entrée d'une partie du noyau dont la sauvegarde
-// est le seul état durable et sa recette en suite, écrit la ligne du projet dans `COUCHES` (`ligneDeProjet`, sans
-// ouverture) et sa ligne de la table des zones de `docs/architecture.md`. Rien d'autre.
+// `npm run ops:projet -- <nom> --epique <N>` pose sous `projets/<nom>/` le point d'entrée d'une partie du noyau dont la
+// sauvegarde est le seul état durable et sa recette en suite, écrit la ligne du projet dans `COUCHES` (`ligneDeProjet`,
+// sans ouverture), sa ligne de la table des zones de `docs/architecture.md` et sa règle d'agent
+// `.claude/rules/<nom>.md`, qui renvoie au contrat commun et nomme l'épique `N` du projet (#5581). Rien d'autre.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -11,6 +12,7 @@ export const CHEMIN_DES_COUCHES = 'scripts/guards/lib/couches.mjs'
 export const CHEMIN_DE_L_ARCHITECTURE = 'docs/architecture.md'
 
 const NOM = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/
+const EPIQUE = /^[1-9][0-9]*$/
 const LIGNE_DE_PROJET = "ligneDeProjet('projets/"
 const RANGEE_DE_PROJET = /^\| `[^`]+` \(`projets\/[^`]+\/`\) \| projet : .*$/gm
 
@@ -30,7 +32,7 @@ const sansPersistance = (): void => {};
 export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(entreesDuJeu(graine, REGLES), JEU, sansPersistance);
 
 /** La sauvegarde de la partie \`o\`, datée de \`date\`. */
-export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date, REGLES);
+export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date);
 
 /** La partie de la sauvegarde \`save\`, rouverte aux dés que la sauvegarde a gardés. */
 export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde(save, JEU, sansPersistance);
@@ -57,6 +59,18 @@ describe('recette du projet ${nom}', () => {
 });
 `
 
+/** La règle d'agent du projet `nom`, d'épique `epique`. @param {string} nom @param {string} epique */
+export const regleDuProjet = (nom, epique) => `---
+paths:
+  - "projets/${nom}/**"
+---
+
+# Projet ${nom} (\`projets/${nom}/\`)
+
+- Contrat commun : \`.claude/rules/projets.md\`.
+- Épique #${epique} (label \`projet:${nom}\`).
+`
+
 /** L'index qui suit la dernière ligne de projet de `COUCHES` (propriété dont la valeur est un appel de `ligneDeProjet`),
  *  sa virgule et son retour à la ligne, lu sur l'arbre syntaxique de `source`. @param {string} source */
 function apresLaDerniereLigneDeProjet(source) {
@@ -78,39 +92,47 @@ function apresLaDerniereLigneDeProjet(source) {
  * réécrites de `COUCHES` et de `docs/architecture.md`. Lève sur un nom qui n'est pas en kebab-case, une zone déjà
  * déclarée ou un projet déjà présent.
  * @param {string} nom
+ * @param {string} epique
  * @param {{ couches: string, architecture: string, zones: readonly string[], present: boolean }} depot
  * @returns {{ fichiers: Record<string, string>, couches: string, architecture: string }}
  */
-export function planDUnProjet(nom, { couches, architecture, zones, present }) {
+export function planDUnProjet(nom, epique, { couches, architecture, zones, present }) {
   if (!NOM.test(nom)) throw new Error(`projet « ${nom} » : un nom en kebab-case (${NOM})`)
+  if (!EPIQUE.test(epique)) throw new Error(`projet « ${nom} » : l'épique est un numéro de ticket (${EPIQUE}), reçu « ${epique} »`)
   if (zones.includes(nom)) throw new Error(`projet « ${nom} » : la zone ${nom} existe déjà dans COUCHES`)
-  if (present) throw new Error(`projet « ${nom} » : projets/${nom}/ existe déjà`)
+  if (present) throw new Error(`projet « ${nom} » : projets/${nom}/ ou .claude/rules/${nom}.md existe déjà`)
   const fin = apresLaDerniereLigneDeProjet(couches)
   const cle = /^[a-z][a-z0-9]*$/.test(nom) ? nom : `'${nom}'`
   const rangees = [...architecture.matchAll(RANGEE_DE_PROJET)]
   if (rangees.length === 0) throw new Error(`${CHEMIN_DE_L_ARCHITECTURE} : aucune rangée de projet dans la table des zones`)
   const apres = rangees.at(-1).index + rangees.at(-1)[0].length
   return {
-    fichiers: { [`projets/${nom}/partie.ts`]: partieDuProjet(nom), [`projets/${nom}/suites/recette.test.ts`]: recetteDuProjet(nom) },
+    fichiers: {
+      [`projets/${nom}/partie.ts`]: partieDuProjet(nom),
+      [`projets/${nom}/suites/recette.test.ts`]: recetteDuProjet(nom),
+      [`.claude/rules/${nom}.md`]: regleDuProjet(nom, epique),
+    },
     couches: `${couches.slice(0, fin)}  ${cle}: ${LIGNE_DE_PROJET}${nom}'),\n${couches.slice(fin)}`,
     architecture: `${architecture.slice(0, apres)}\n| \`${nom}\` (\`projets/${nom}/\`) | projet : ${nom} | les droits d'un projet (\`DROITS_D_UN_PROJET\`) |${architecture.slice(apres)}`,
   }
 }
 
 /**
- * Pose le projet `nom` dans le dépôt de racine `racine` (`planDUnProjet`) ; rend les chemins écrits, relatifs à `racine`.
+ * Pose le projet `nom`, d'épique `epique`, dans le dépôt de racine `racine` (`planDUnProjet`) ; rend les chemins écrits,
+ * relatifs à `racine`.
  * @param {string} racine
  * @param {string} nom
+ * @param {string} epique
  * @returns {Promise<string[]>}
  */
-export async function poserLeProjet(racine, nom) {
+export async function poserLeProjet(racine, nom, epique) {
   const lire = (chemin) => readFileSync(join(racine, chemin), 'utf8')
   const { COUCHES } = await import(pathToFileURL(join(racine, CHEMIN_DES_COUCHES)).href)
-  const plan = planDUnProjet(nom, {
+  const plan = planDUnProjet(nom, epique, {
     couches: lire(CHEMIN_DES_COUCHES),
     architecture: lire(CHEMIN_DE_L_ARCHITECTURE),
     zones: Object.keys(COUCHES),
-    present: existsSync(join(racine, 'projets', nom)),
+    present: existsSync(join(racine, 'projets', nom)) || existsSync(join(racine, '.claude/rules', `${nom}.md`)),
   })
   const ecrits = { ...plan.fichiers, [CHEMIN_DES_COUCHES]: plan.couches, [CHEMIN_DE_L_ARCHITECTURE]: plan.architecture }
   for (const [chemin, texte] of Object.entries(ecrits)) {
@@ -121,11 +143,11 @@ export async function poserLeProjet(racine, nom) {
 }
 
 if (import.meta.main) {
-  const [nom, ...reste] = process.argv.slice(2)
-  if (!nom || reste.length > 0) {
-    console.error('usage : npm run ops:projet -- <nom>')
+  const [nom, option, epique, ...reste] = process.argv.slice(2)
+  if (!nom || option !== '--epique' || !epique || reste.length > 0) {
+    console.error('usage : npm run ops:projet -- <nom> --epique <N>')
     process.exit(2)
   }
   const racine = fileURLToPath(new URL('../../', import.meta.url))
-  for (const chemin of await poserLeProjet(racine, nom)) console.log(`[ops:projet] ${chemin}`)
+  for (const chemin of await poserLeProjet(racine, nom, epique)) console.log(`[ops:projet] ${chemin}`)
 }

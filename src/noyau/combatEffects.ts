@@ -35,8 +35,9 @@ import { RULE_REF } from '../engine/ruleRefs';
 import { battleRng } from './battleRng';
 import { d10, d100, type RNG } from '../engine/dice';
 import { petitePriereAnswered } from '../engine/prayer';
-import { applyOps, resolveFormula, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuPaiementEnObjets, tirerLaTable,
+import { applyOps, resolveFormula, cleDeDe, demandesDeDes, demandesDeDesDuMonde, gelerOpsCtx, D10_CHUTE, estOpDuNavire, estOpDAttaquesSubies, estOpDeLaBourseDuGroupe, estOpDuPaiementEnObjets, tirerLaTable,
   type OpsCtx, type DemandeDe, type Formula, type GameOp } from '../engine/ops';
+import { valeurAuxDes } from '../engine/formule';
 import type { Applique, FaitApplique } from '../engine/faits';
 import { rule } from '../engine/policy';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -735,28 +736,58 @@ function ouvrirDesDOps(set: SetFn, cible: Combatant, ops: GameOp[], ctx: OpsCtx,
 }
 
 /**
- * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) — étape à DÉ NU sans acteur, appendue
- * à la séquence en vol, posable sous « Dés fixés » ; l'applier `operationsDuMondeDe` enchaîne le dé suivant de la grappe,
- * ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du monde (libellé, héros visés, rangée
- * source) est porté en ids. CRB 046 l.9
+ * OUVRE à la porte UN dé de MONDE (#1508) : étape à DÉ NU sans acteur (`worldOwner`), appendue à la séquence en vol,
+ * posable sous « Dés fixés », qui fait attendre la suite de l'appelant (`differeLaSuite`). La grappe se reconnaît par
+ * `opsDeCle`/`opsDeGroupe` (`desDeLaGrappe`) ; l'applier du `kind` ouvre le dé suivant ou joue le demandeur.
  */
-export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+function pousserUnDeDuMonde(set: SetFn, kind: 'operationsDuMondeDe' | 'valeurLieeDe', demande: DemandeDe, meta: CascadeStepMeta, groupe?: string): void {
   pushDie(set, {
-    id: `operationsDuMondeDe-${demande.cle}`,
-    kind: 'operationsDuMondeDe',
+    id: `${kind}-${demande.cle}`,
+    kind,
     label: demande.libelle,
     icon: 'navigation/des',
     spec: demande.spec,
+    worldOwner: true,
     ...(demande.unite ? { unite: demande.unite } : {}),
-    meta: {
-      operationsDe: [o],
-      opsDeCle: demande.cle,
-      mondeHeros: [...ctx.heros()],
-      ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
-      ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
-      ...(groupe ? { opsDeGroupe: groupe } : {}),
-    },
+    meta: { ...meta, differeLaSuite: true, opsDeCle: demande.cle, ...(groupe ? { opsDeGroupe: groupe } : {}) },
   }, revealPurpose('sequence', false));
+}
+
+/**
+ * OUVRE à la porte UN dé demandé par une op du MONDE (#1508, `demandesDeDesDuMonde`) ; l'applier `operationsDuMondeDe`
+ * enchaîne le dé suivant de la grappe, ou rejoue l'op par `jouerLesOpsDuMonde` avec les dés tombés. Le contexte du
+ * monde (libellé, héros visés, rangée source) est porté en ids. CRB 046 l.9
+ */
+export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMonde, 'label' | 'heros' | 'source'>, demande: DemandeDe, groupe?: string): void {
+  pousserUnDeDuMonde(set, 'operationsDuMondeDe', demande, {
+    operationsDe: [o],
+    mondeHeros: [...ctx.heros()],
+    ...(ctx.label !== undefined ? { mondeLabel: ctx.label } : {}),
+    ...(ctx.source !== undefined ? { mondeSource: ctx.source } : {}),
+  }, groupe);
+}
+
+/** Le Flow à reprendre que lie une étape `valeurLieeDe`. */
+type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
+
+/**
+ * LIE les valeurs d'un Flow (`lierLesTirages`) sur les dés que la porte a posés (#5488) : chaque terme `{dice}` d'une
+ * définition est un dé de MONDE, sous la clé `cleDeDe(rang, nom)` ; la valeur est la formule évaluée sur ces dés
+ * (`valeurAuxDes`). Tous tombés (`des`) ou aucun demandé : le Flow lié. Sinon le premier manquant s'ouvre
+ * (`pousserUnDeDuMonde`), porteur de `reprise`, et `MAIN_RENDUE`. MDG 15 l.245-247
+ */
+function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALier, des?: ReadonlyMap<string, number>, groupe?: string): Flow | typeof MAIN_RENDUE {
+  let manque: DemandeDe | undefined;
+  const lie = lierLesTirages(flow, (de, nom) => Math.round(valeurAuxDes(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), (spec, rang) => {
+    const cle = cleDeDe(rang, nom);
+    const pose = des?.get(cle);
+    if (pose !== undefined) return pose;
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label }) };
+    return 0;
+  })));
+  if (!manque) return lie;
+  pousserUnDeDuMonde(set, 'valeurLieeDe', manque, { flowALier: [reprise] }, groupe);
+  return MAIN_RENDUE;
 }
 
 /** Les ops DIFFÉRÉES que porte une étape — le `meta` est une union (il porte aussi des ids), donc la
@@ -778,6 +809,19 @@ function appliquerLesOpsReprises(get: Get, set: SetFn, cible: Combatant, ops: Ga
 const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 const groupeDe = (s: CascadeStep): string => (typeof s.meta?.opsDeGroupe === 'string' ? s.meta.opsDeGroupe : s.id);
+
+/** Les dés TOMBÉS de la grappe de `step`, par clé (`opsDeCle`), relus sur les étapes sœurs jusqu'à elle : rien n'est
+ *  recopié dans le `meta`, donc rien ne peut diverger de ce que la fenêtre a montré. */
+function desDeLaGrappe(step: CascadeStep, { steps, index }: { steps: CascadeStep[]; index: number }): Map<string, number> {
+  const groupe = groupeDe(step);
+  const des = new Map<string, number>();
+  for (const s of steps.slice(0, index + 1)) {
+    const cle = s.meta?.opsDeCle;
+    const valeur = s.de?.result?.total ?? s.table?.result?.roll;
+    if (groupeDe(s) === groupe && typeof cle === 'string' && valeur !== undefined) des.set(cle, valeur);
+  }
+  return des;
+}
 
 /** PORTE l'`OpsCtx` d'une feuille jusqu'à sa reprise (`OpsCtxPorte`) — pendant d'écriture de `ctxRepris`.
  *  Un contexte non rebâtissable lève ici (`refuserSiNonRebatissable`). */
@@ -1464,7 +1508,9 @@ export function runFlow(get: Get, set: SetFn, flow: Flow, label: string = t('eff
     return ouverte ? after : sinon;
   };
   const porte = porteur !== undefined ? avecLePorteur(flow, porteur.heroId) : flow;
-  return executerFlow<Effect, SignalDeSuite>(lierLesTirages(structuredClone(porte), (de) => Math.round(resolveFormula(de, garanti(referentDeScene(get()), 'valeur liée', 'meneur du groupe'), battleRng()))), { // #2097
+  const lie = lierLesValeursDuFlow(get, set, structuredClone(porte), { verbe: 'reprendreFlow', flow: structuredClone(flow), label, ...(sl !== undefined ? { sl } : {}), ...suiteDuPorteur }); // #2097
+  if (lie === MAIN_RENDUE) return MAIN_RENDUE;
+  return executerFlow<Effect, SignalDeSuite>(lie, {
     // Le DR du Test dont ce Flow est la branche se lit aux Conditions (`slThreshold`).
     // Le Flow d'un porteur se juge sur lui seul (`ccDuTesteur`) : sa bourse, ses objets, ses compétences.
     conditions: () => {
@@ -3006,7 +3052,7 @@ function openMedicalAidEffect(get: Get, set: SetFn, e: Extract<Effect, { type: '
 }
 
 /** Les genres d'étape que ce module déclare (table `appliers`). */
-export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
+export const GENRES_D_ETAPE = [...WATER_EXPOSURE_KINDS, 'operationsDe', 'operationsDuMondeDe', 'valeurLieeDe', 'choixDeTrait', 'chuteDe', 'choixDeFlux', 'volontaireDeFlux', MALADIE_DE_L_EQUIPAGE] as const;
 
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDeTestDeScene'] as const;
@@ -3052,16 +3098,9 @@ export const TABLES = {
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
       const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
-      const groupe = groupeDe(step);
-      const des = new Map<string, number>();
-      for (const s of sctx.steps.slice(0, sctx.index + 1)) {
-        const cle = s.meta?.opsDeCle;
-        const valeur = s.de?.result?.total ?? s.table?.result?.roll;
-        if (groupeDe(s) !== groupe || typeof cle !== 'string' || valeur === undefined) continue;
-        des.set(cle, valeur);
-      }
+      const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupe); return; }
+      if (reste.length) { ouvrirDesDOps(set, hero, ops, ctx, reste[0], groupeDe(step)); return; }
       // La suite confiée à cette étape est rejouée par le GOULOT (`cascade.commitStep`), une fois cette
       // conséquence journalisée (`jouerLesClotures`).
       return appliquerLesOpsReprises(get, set, hero, ops, { ...ctx, des });
@@ -3071,12 +3110,7 @@ export const TABLES = {
     operationsDuMondeDe: (get, set, step, _hero, sctx) => {
       const o = opsDeLEtape(step)?.[0];
       if (!o || !step.de?.result) return;
-      const groupe = groupeDe(step);
-      const des = new Map<string, number>();
-      for (const x of sctx.steps.slice(0, sctx.index + 1)) {
-        const cle = x.meta?.opsDeCle;
-        if (groupeDe(x) === groupe && typeof cle === 'string' && x.de?.result) des.set(cle, x.de.result.total);
-      }
+      const des = desDeLaGrappe(step, sctx);
       const heros = Array.isArray(step.meta?.mondeHeros) ? step.meta.mondeHeros.filter((x): x is string => typeof x === 'string') : [];
       const label = typeof step.meta?.mondeLabel === 'string' ? step.meta.mondeLabel : undefined;
       const source = typeof step.meta?.mondeSource === 'string' ? step.meta.mondeSource : undefined;
@@ -3088,8 +3122,18 @@ export const TABLES = {
         ...(source !== undefined ? { source } : {}),
       };
       const reste = demandesDeDesDuMonde([o]).filter((d) => !des.has(d.cle));
-      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupe); return; }
+      if (reste.length) { ouvrirLeDeDuMonde(set, o, ctx, reste[0], groupeDe(step)); return; }
       return { applique: entreesDesOpsDuMonde(jouerLesOpsDuMonde(get, set, [o], ctx).lignes) };
+    },
+    /** APPLIER du dé d'une valeur liée (`lierLesValeursDuFlow`) : la grappe relue, le dé suivant ouvert s'il en reste,
+     *  sinon le Flow repris lié. MDG 15 l.245 */
+    valeurLieeDe: (get, set, step, _hero, sctx) => {
+      const reprise = step.meta?.flowALier?.[0];
+      if (!reprise || !step.de?.result) return;
+      const lie = lierLesValeursDuFlow(get, set, reprise.flow, reprise, desDeLaGrappe(step, sctx), groupeDe(step));
+      if (lie === MAIN_RENDUE) return;
+      jouerLesClotures(get, set, [{ ...reprise, flow: lie }]);
+      return { applique: [] };
     },
     choixDeTrait: (get, set, step, cible) => {
       const op = opsDeLEtape(step)?.[0];

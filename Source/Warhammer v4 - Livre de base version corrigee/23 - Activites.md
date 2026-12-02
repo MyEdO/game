@@ -171,7 +171,7 @@ Cette Activité vous permet de placer des fonds pour une utilisation future. Com
 
 Si vous retirez avec succès vos fonds, ils seront disponibles pour vous quand vous commencerez votre prochaine aventure, en plus de tous les fonds gagnés grâce à une Activité *Revenus*.
 
-**Exemple :** *Le courage de Gerhard et Ulli face à une horde de peauxvertes (sans parler de quelques pillages judicieux) leur a valu une récompense de 10 couronnes d'or chacun. Le toujours prudent Gerhard décide de placer son argent dans la prestigieuse banque privée Bent, Crooke & Scarper.Le MJ lance 1d10 avec un résultat de 6. Gerhard gagnera 6 % d'intérêts sur son placement (12 pistoles d'argent, voir page 288), et la banque fera faillite s'il fait 6 ou moins en lançant le d100 quand il tentera d'effectuer un retrait.*
+**Exemple :** *Le courage de Gerhard et Ulli face à une horde de peaux-vertes (sans parler de quelques pillages judicieux) leur a valu une récompense de 10 couronnes d'or chacun. Le toujours prudent Gerhard décide de placer son argent dans la prestigieuse banque privée Bent, Crooke & Scarper.Le MJ lance 1d10 avec un résultat de 6. Gerhard gagnera 6 % d'intérêts sur son placement (12 pistoles d'argent, voir page 288), et la banque fera faillite s'il fait 6 ou moins en lançant le d100 quand il tentera d'effectuer un retrait.*
 
 *Ulli – un parieur dans l'âme – enterre son argent près d'une borne kilométrique sur la route d'Ubersreik. Il n'a pas besoin de dépenser d'Activité pour accéder à son butin, mais obtient hélas un 7 à son lancer quand il essaie de le retrouver, et ne trouve rien d'autre que de la terre fraîchement retournée, un coffre vide et pas mal de regrets.*
 

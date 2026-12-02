@@ -10,7 +10,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
 import { setRule } from '../engine/policy';
-import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles } from '../engine/activities';
+import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles, type ActivityDef } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
 import { refLabel, skills, specPoolOf } from '../data';
 import { t } from '../i18n';
@@ -67,8 +67,14 @@ function rangeeAuDepart(posting: Parameters<ReturnType<typeof banc.getState>['af
 /** L'Activité du catalogue, relue à chaque appel : `setDataset` la remplace. */
 const pratiquer = () => activityById('pratiquer-competence')!;
 
-/** Exécute `fn` avec la liste `freeSkill` de Pratiquer éditée, posée par le seam `setDataset` du Compendium. */
-const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActivite({ ...pratiquer(), freeSkill: liste }, fn);
+/** Exécute `fn` avec `def` posée au seam (`avecActivite`) et la partie du banc recomposée sur elle (`recomposerSurLaBase`). */
+const avecActiviteRecomposee = <T,>(def: ActivityDef, fn: () => T): T => avecActivite(def, () => {
+  banc.recomposerSurLaBase();
+  return fn();
+});
+
+/** Exécute `fn` avec la liste `freeSkill` de Pratiquer éditée, posée au seam et recomposée. */
+const avecListe = <T,>(liste: RefDesignee[], fn: () => T): T => avecActiviteRecomposee({ ...pratiquer(), freeSkill: liste }, fn);
 
 describe('Pratiquer une Compétence : les Compétences offertes', () => {
   it('celles de sa fiche d’abord, une Avancée sans Augmentation fermée avec son refus', () => {
@@ -165,7 +171,7 @@ describe('Poste tenu : une seule source (`postingTenu`)', () => {
 
   it('un rôle épinglé que l’édition du catalogue rend non tenu n’est plus épinglé : l’Étape retombe sur le rôle inféré', () => {
     banc.getState().affecterAuRoleDeMarche('h', { activityId: 'recuperer' });
-    avecActivite({ ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
+    avecActiviteRecomposee({ ...activityById('recuperer')!, freeSkill: [{ id: 'escalade' }] }, () => {
       const h = banc.getState().party[0];
       expect(postingTenu(h.travelRole!)).toBe(false);
       expect(stageAssignmentFromRoles([h]).h?.activityId).not.toBe('recuperer');

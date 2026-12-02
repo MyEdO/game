@@ -64,9 +64,10 @@ function setupBattle(c: Combatant, others: Combatant[], spellId: string) {
 const combatant = (id: string) => banc.getState().battle!.combatants.find((cc) => cc.id === id)!;
 const boosted = (id: string) => combatant(id).activeEffects?.some((e) => e.characteristic === 'force') === true;
 
-/** Pose la Cible du Sort d'épreuve par le seam des datasets (restaurée en `afterEach`). */
+/** Pose la Cible du Sort d'épreuve par le seam des datasets (restaurée en `afterEach`), et la partie recomposée sur elle. */
 function setTarget(t: SpellTarget): void {
   setDataset('spells', spells.map((s) => (s.id === SPELL ? { ...s, target: t } : s)));
+  banc.recomposerSurLaBase();
 }
 const AREA: Extract<SpellTarget, { kind: 'area' }> = { kind: 'area', span: 'diameter', meters: { bonusOf: 'force-mentale' } };
 

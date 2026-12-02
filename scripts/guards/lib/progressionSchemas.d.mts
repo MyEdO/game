@@ -1,67 +1,101 @@
+import type { ChapitreParse } from '../../../src/data/schemas/source/decoupe.ts';
+
 export interface ProgressionMark {
+  /** En-tête imprimé de la colonne marquée. */
   col: string;
   characteristic: string;
-  x: number;
-  /** Couleur RVB mesurée de l'aplat (niveaux 2/3/4) ; absente au niveau 1, marqué par un glyphe. */
-  teinte?: [number, number, number];
+}
+
+/** Une table de schéma de progression lue au `Source/`. */
+export interface SchemaDuSource {
+  book: string;
+  /** Folio imprimé à l'ancre de page de la table. */
+  page: number | null;
+  /** Chapitre au `Source/`, chemin relatif à la racine. */
+  fichier: string;
+  ligne: number;
+  /** Titres imprimés : bannière ou légende, section, sections du même folio. */
+  titres: string[];
+  /** Carrières que nomment ses légendes de schéma, hors des `titres`. */
+  legendes: string[];
+  /** Marqueurs par niveau, vides si la table est hors de sa forme canonique. */
+  lv: Record<1 | 2 | 3 | 4, ProgressionMark[]>;
+  /** Défaut de forme (`defautDeSchema`), `null` pour une table canonique. */
+  defaut: string | null;
+}
+
+/** Place d'une table au `Source/`. */
+export interface LieuDeTable {
+  book: string;
+  page: number | null;
+  fichier: string;
+  ligne: number;
+  titres: string[];
 }
 
 export interface ProgressionViolation {
   career: string;
   book: string;
   level: number;
-  pdfpage: number;
-  page: number;
+  page: number | null;
+  fichier: string;
+  ligne: number;
   motif: 'affectation-divergente' | 'niveau-absent-de-la-donnee';
   /** `characteristics` du niveau dans `careerLevels.json`, trié ; `null` si le niveau manque. */
   json: string[] | null;
-  /** Caractéristiques marquées sur la page, triées. */
-  pdf: string[];
+  /** Caractéristiques marquées au `Source/`, triées. */
+  source: string[];
   marques: ProgressionMark[];
 }
 
-export interface ProgressionAmbiguity {
-  book: string;
-  page: number;
-  pdfpage: number;
-  y: number;
-  titres: string[];
+export interface ProgressionAmbiguity extends LieuDeTable {
   candidats: string[];
 }
 
-export interface ProgressionOrphanBand {
-  book: string;
-  page: number;
-  pdfpage: number;
-  y: number;
-  titres: string[];
+export interface ProgressionDoublon {
+  career: string;
+  /** `fichier:ligne` de chaque table qui réclame la Carrière. */
+  tables: string[];
+}
+
+export interface ProgressionHorsForme extends LieuDeTable {
+  defaut: string;
 }
 
 export interface ProgressionFolioGap {
   career: string;
   book: string;
   declare: number | null;
-  imprime: number;
+  imprime: number | null;
 }
 
 export interface ProgressionAudit {
   violations: ProgressionViolation[];
   ambigus: ProgressionAmbiguity[];
-  bandesHorsDonnee: ProgressionOrphanBand[];
+  doublons: ProgressionDoublon[];
+  bandesHorsDonnee: LieuDeTable[];
+  horsForme: ProgressionHorsForme[];
   folioEcarts: ProgressionFolioGap[];
-  /** Carrières de `careers.json` qu'aucune bande ne couvre, groupées par livre — l'ANGLE MORT. */
+  /** Carrières de `careers.json` qu'aucune table ne couvre, groupées par livre — l'ANGLE MORT. */
   nonCouvertes: Record<string, string[]>;
-  /** Bandes appariées à une Carrière, par livre. */
+  /** Tables appariées à une Carrière, par livre. */
   parLivre: Record<string, number>;
-  totalBandes: number;
+  totalTables: number;
   totalCarrieres: number;
   couvertes: number;
-  livresArtefact: string[];
+  /** Livres extraits dont un chapitre porte une table de schéma. */
+  livres: string[];
 }
 
 export function normTitle(s: string): string;
+export function carriereDeLegende(titre: string): string | null;
+export function schemasDuChapitre(
+  chapitre: ChapitreParse,
+  lieu: { book: string; fichier: string },
+): SchemaDuSource[];
+export function schemasDuSource(): { livres: string[]; schemas: SchemaDuSource[] };
 export function auditProgressionSchemas(sources?: {
-  artefact?: unknown;
+  schemas?: SchemaDuSource[];
   careers?: unknown;
   careerLevels?: unknown;
 }): ProgressionAudit;

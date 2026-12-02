@@ -14,7 +14,7 @@ import { createHero } from '../engine/character';
 import { withBourseMoney, bourseOf } from '../engine/bourse';
 import { toBrass, toMoney } from '../engine/money';
 import { actorStatus } from '../engine/social';
-import { objetLePlusPrecieux } from '../engine/items';
+import { customTrapping, objetLePlusPrecieux } from '../engine/items';
 import { activityById } from '../engine/activities';
 import { estOpDIntermede } from '../engine/faitsDOp';
 import type { Combatant } from '../engine/types';
@@ -385,7 +385,9 @@ describe('ops neuves de l’intermède, posées par la rangée tirée', () => {
   it('planque pillée sous le seuil : l’objet le plus précieux est volé (LDB 22 l.107)', () => {
     const r = rangee(LDB, (x) => x.ops.some((o) => o.op === 'planquePillee' && o.objetSousLeButin !== undefined));
     const q = heros('Q', '4e');
-    const precieux = objetLePlusPrecieux(q)!;
+    const precieux = { ...customTrapping('Possession valuée de fixture', idsDeTest), price: { gold: 1000, silver: 0, brass: 0 } };
+    q.items = [...(q.items ?? []), precieux];
+    expect(objetLePlusPrecieux(q)).toBe(precieux);
     const { h } = intermede([q], { [ev('Q')]: jetDe(r) });
     expect((h('Q').items ?? []).some((i) => i.uid === precieux.uid)).toBe(false);
   });

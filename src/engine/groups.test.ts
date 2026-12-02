@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, racesDe, selonLOrdreDesGroupes } from './groups';
+import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import type { Combatant } from './types';
 import { removeCondition, poserEtatAAuteur } from './conditions';
@@ -385,6 +385,27 @@ describe('un membre porte les Groupes de sa faction, lus au catalogue de la part
     expect(groupesPercus(membre)).toContain(GROUPE_DE_LA_CONFRERIE);
     expect(groupesDe(combattantDeTest({ id: 'ligueur', faction: LIGUE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
     expect(groupesDe(combattantDeTest({ id: 'passant' }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+
+  describe('le lecteur de faction posé (`poserLeLecteurDeFaction`) dit de quelle faction le porteur est membre (#5474)', () => {
+    afterEach(() => poserLeLecteurDeFaction(undefined));
+
+    it('posé, les Groupes effectifs et perçus suivent la faction qu’il rend, non celle du porteur', () => {
+      poserLeLecteurDeFaction((c) => (c.id === 'ligueur' ? CONFRERIE : c.faction));
+      const ligueur = combattantDeTest({ id: 'ligueur', faction: LIGUE });
+      expect(groupesDe(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
+      expect(groupesPercus(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
+      poserLeLecteurDeFaction(() => undefined);
+      expect(groupesDe(combattantDeTest({ id: 'frere', faction: CONFRERIE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+    });
+
+    it('la pose rend le lecteur précédent ; retiré, la faction du porteur revient', () => {
+      const lecteur = () => CONFRERIE;
+      expect(poserLeLecteurDeFaction(lecteur)).toBeUndefined();
+      expect(poserLeLecteurDeFaction(undefined)).toBe(lecteur);
+      expect(groupesDe(combattantDeTest({ id: 'ligueur', faction: LIGUE }))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+      expect(groupesDe(combattantDeTest({ id: 'frere', faction: CONFRERIE }))).toContain(GROUPE_DE_LA_CONFRERIE);
+    });
   });
 
   it('la Haine du Groupe de la confrérie se déclenche face à un membre, pas face au passant', () => {

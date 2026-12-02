@@ -10,7 +10,7 @@ Si les aventuriers se retrouvent confrontés à Maliss d'une autre façon, il le
 
 # <span id="page-153-0" data-folio="150"></span>**Maliss Martyrizom, Doigt-de-bronze**
 
-Maliss a remplacé plusieurs parties de son corps par des prothèses alimentées par de la malepierre. Sa jambe gauche est un engin de fer cliquetant qui dégage de temps à autre une vapeur verte, et sa fourrure est recouverte de plaques de métal par endroits. La plus remarquable de ces modifications corporelles est le doigt prothétique à sa main droite, qui lui a valu le surnom de Doigt-debronze. Il a le visage balafré et un œil d'un blanc laiteux qu'il gratte parfois nonchalamment. Il parle de lui à la troisième personne.
+Maliss a remplacé plusieurs parties de son corps par des prothèses alimentées par de la malepierre. Sa jambe gauche est un engin de fer cliquetant qui dégage de temps à autre une vapeur verte, et sa fourrure est recouverte de plaques de métal par endroits. La plus remarquable de ces modifications corporelles est le doigt prothétique à sa main droite, qui lui a valu le surnom de Doigt-de-bronze. Il a le visage balafré et un œil d'un blanc laiteux qu'il gratte parfois nonchalamment. Il parle de lui à la troisième personne.
 
 Maliss est un chef exigeant, calculateur et cruel, impatient de voir ses plans mis à exécution, et ne souffrant aucune excuse ni aucune idiotie. Sa mégalomanie le rend enclin à des crises de rage, des diatribes et des épisodes de dépression destructrice lorsque ses projets sont entravés de quelque manière que ce soit. Si le briselune remplit son objectif et que son plan réussit, il pense qu'aucun skaven de l'Empire Souterrain ne lui refusera le droit de gouverner le Conseil des Treize. La victoire est si proche qu'il peut presque la goûter...
 

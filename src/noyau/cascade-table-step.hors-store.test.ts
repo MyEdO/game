@@ -190,10 +190,12 @@ describe('Étape à TABLE — le tirage sur tableau, résolu en un site', () => 
     });
     try {
       setDataset('mutationTables', livrees.filter((t) => t.id !== retiree.id));
+      banc.recomposerSurLaBase();
       expect(() => banc.getState().jetLancer('cascadeTirage', 't1'))
         .toThrowError(new RegExp(`« ${retiree.id} ».*retirée de la donnée`));
     } finally {
       setDataset('mutationTables', livrees);
+      banc.recomposerSurLaBase();
     }
     expect(tableStepDef(retiree.id), 'le dataset livré est restauré').toBeDefined();
   });

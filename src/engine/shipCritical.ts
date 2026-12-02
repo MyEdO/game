@@ -20,7 +20,10 @@ import { findTableEntry } from './tables';
 import { applyOps, type GameOp } from './ops';
 import { shipHitLocation, type ShipRig, type ShipLocation } from './combat';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { categorieDeLaNiche, combatStakeRef, idsDesEtatsDuLivre, findShipStation, findVehicleById, type StakeRef } from '../data';
+import { categorieDeLaNiche, idsDesEtatsDuLivre, findShipStation, findVehicleById } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
 import type { Combatant, ConditionInstance, NavalTraitRef } from './types';
@@ -68,22 +71,15 @@ export function optsDeCritiqueDeCoque(
  *  `tables.<Localisation>` du fichier du jeu (`categorieDeLaNiche`) — jumelle de `critEntryCodexCategory`
  *  (`critical.ts`). Une Localisation absente du jeu n'a pas de fiche (`undefined`), et l'enjeu replie alors
  *  sur le foyer du `kind` (jamais un nom inventé). */
-export function shipCritEntryCodexCategory(setId: string, location: ShipCritKey): string | undefined {
-  return categorieDeLaNiche(shipCritSet(setId).fichier, suiteAvecPas('tables', { champ: location }));
+export function shipCritEntryCodexCategory(set: ShipCritSet, location: ShipCritKey): string | undefined {
+  return categorieDeLaNiche(set.fichier, suiteAvecPas('tables', { champ: location }));
 }
 
-/** ENJEU (#1117) du coup à l'ÉQUIPAGE d'une rangée de Critique de coque — patron `enjeuDeRangee`
- *  (`critical.ts`) : le producteur nomme la LIGNE qui exige le jet, sa catégorie Codex se choisit au
- *  tirage parmi les 10 tables de coque (porte (b) `entryCategory`, `src/data/index.ts`). PUR. */
-function enjeuDuCoup(setId: string, location: ShipCritKey, entryId: string): StakeRef {
-  return combatStakeRef('bateau-coup-equipage', { entryId, entryCategory: shipCritEntryCodexCategory(setId, location) });
-}
-
-/** Le coup à l'équipage d'une rangée, ENJEU POSÉ sur son nœud `test` — fabrique PURE, aucun dé
- *  (jumelle de `noeudDeRangee`). Un coup CERTAIN (`ops`, MSRC 07 l.82) ressort inchangé. */
-function coupDeRangee(hit: ShipCrewHit | undefined, setId: string, location: ShipCritKey, entryId: string): ShipCrewHit | undefined {
+/** MDG 13 l.763 ; MSRC 07 l.78/82/86/94 */
+function coupDeRangee(hit: ShipCrewHit | undefined, set: ShipCritSet, location: ShipCritKey, entryId: string, cat: Catalogue): ShipCrewHit | undefined {
   if (!hit?.test) return hit;
-  return { ...hit, test: { ...hit.test, test: poserEnjeu(hit.test.test, enjeuDuCoup(setId, location, entryId)) } };
+  const enjeu = combatStakeRef('bateau-coup-equipage', { entryId, entryCategory: shipCritEntryCodexCategory(set, location) }, cat);
+  return { ...hit, test: { ...hit.test, test: poserEnjeu(hit.test.test, enjeu) } };
 }
 
 export interface ShipCriticalResolved {
@@ -201,7 +197,9 @@ export function drDuCritiqueDeNavire(cles: readonly string[] | undefined, skillI
 }
 
 /** MDG 13 l.664/696 ; MSRC 07 l.72-94 */
-export function rollShipCritical(location: ShipCritKey, rng: RNG, forcedRoll?: number, set: ShipCritSet = SHIP_CRIT_SET): ShipCriticalResolved {
+export function rollShipCritical(
+  location: ShipCritKey, rng: RNG, forcedRoll?: number, set: ShipCritSet = SHIP_CRIT_SET, cat: Catalogue = catalogueDuProcessus(),
+): ShipCriticalResolved {
   const table = set.tables[location];
   const roll = set.die ? forcedRoll ?? rollDice(set.die, rng) : null;
   if (!table) {
@@ -221,7 +219,7 @@ export function rollShipCritical(location: ShipCritKey, rng: RNG, forcedRoll?: n
     ops,
     shrapnel: entry.shrapnel ?? 0,
     extraHullCrits,
-    crewHit: coupDeRangee(entry.crewHit, set.id, location, entry.id),
+    crewHit: coupDeRangee(entry.crewHit, set, location, entry.id, cat),
     note: entry.note,
     log: t('shipCrit.line', { loc: shipLocationLabel(location), label: entry.label, eclats: entry.shrapnel ? t('shipCrit.fragShrapnel', { n: entry.shrapnel }) : '', extra: extraHullCrits ? t('shipCrit.fragExtraHull', { n: extraHullCrits }) : '' }),
   };
