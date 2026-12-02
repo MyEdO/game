@@ -1,5 +1,5 @@
 /** EDOC 07 l.150-174/259-264 ; EDOC 08 l.182-233 */
-import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
+import { deDeLaTableTiree, findTableEntry, type DeDeTable, type PorteurDeDe } from './tables';
 import incidentsMonteJson from '../data/incidents-monture.json';
 import problemesVehiculeJson from '../data/problemes-vehicule.json';
 import { deDeTirageDe, rangeesDe } from '../data/schemas/rangees';
@@ -41,7 +41,10 @@ export function rollVehicleProblem(roll: number): TravelTableEntry {
 /** EDOC 08 l.182-233 */
 export type EncounterCategory = keyof Catalogue['rencontres-edoc.json']['tables'];
 
-const rencontresDe = (cat: Catalogue) => garanti(cat['rencontres-edoc.json'], 'rencontres-edoc.json', 'document rencontres-edoc.json');
+const rencontresDe = (cat: Catalogue) => {
+  const document: PorteurDeDe & { readonly tables: Record<EncounterCategory, TravelTableEntry[]> } = cat['rencontres-edoc.json'];
+  return garanti(document, 'rencontres-edoc.json', 'document rencontres-edoc.json');
+};
 
 /** EDOC 08 l.190-233 */
 export const encounterDie = (cat: Catalogue): DeDeTable => deDeLaTableTiree(rencontresDe(cat));
