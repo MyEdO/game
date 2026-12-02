@@ -4,21 +4,28 @@ import { LARGEUR_DU_SYMBOLE } from '../../src/noyau';
 import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
 
 type Lieu = MondeAMontrer['lieux'][number];
-/** Un lieu du plan mis en page, sans symbole, bandeau, nom posé ni ligne sauf `marque`. */
+/** Un lieu du plan mis en page, sans symbole, cartouche, nom posé ni ligne sauf `marque`. */
 const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, trajets: [], etiquette: null, apparition: null, lignes: [], ...marque });
 /** Cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
- *  gué jamais nommé ; la tour sous son symbole, nommée dessous au deuxième ; le fort sous le même symbole, nommé
- *  au-dessus au troisième ; la cité sous son symbole et son bandeau, nommée à gauche dès le premier. */
+ *  gué jamais nommé ; la tour sous son symbole, nommée dessous en cartouche de ville au deuxième ; le fort sous le même
+ *  symbole, nommé au-dessus au troisième ; la cité sous son symbole, nommée à gauche en cartouche de capitale dès le
+ *  premier, sa garde sous le ruban. */
 const MONDE: MondeAMontrer = {
   lieux: [
     lieu('bourg', 'Le Bourg', 0.2, 0.3, {
-      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut' }, apparition: 0,
+      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut', corps: 0.014 }, apparition: 0,
       lignes: [{ genre: 'tenant', nom: 'La Guilde du Sel' }, { genre: 'compagnie', nom: 'Les Lanciers Gris' }],
     }),
     lieu('gue', 'Le Gué', 0.5, 0.5),
-    lieu('tour', 'La Tour', 0.8, 0.2, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: 0.05, ancre: 'milieu' }, apparition: 1 }),
-    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu' }, apparition: 2 }),
-    lieu('cite', 'La Cité', 0.4, 0.8, { symbole: 'fixture/cite/1', bandeau: true, etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin' }, apparition: 0 }),
+    lieu('tour', 'La Tour', 0.8, 0.2, {
+      symbole: 'fixture/tour/1', bandeau: 'ville', apparition: 1,
+      etiquette: { dx: 0, dy: 0.05, ancre: 'milieu', corps: 0.014, cartouche: { dx: -0.04, dy: 0.04, largeur: 0.08, hauteur: 0.03 }, largeur: 0.06 },
+    }),
+    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu', corps: 0.014 }, apparition: 2 }),
+    lieu('cite', 'La Cité', 0.4, 0.8, {
+      symbole: 'fixture/cite/1', bandeau: 'capitale', apparition: 0, lignes: [{ genre: 'compagnie', nom: 'La Garde' }],
+      etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin', corps: 0.018, cartouche: { dx: -0.1, dy: -0.025, largeur: 0.08, hauteur: 0.04 }, largeur: 0.06 },
+    }),
   ],
   routes: [
     { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
@@ -28,7 +35,6 @@ const MONDE: MondeAMontrer = {
   cadre: { w: 100, h: 64 },
   niveaux: [1, 2, 4],
   corps: 0.014,
-  corpsDuBandeau: 0.018,
   interligne: 1.3,
   halo: 0.2,
   emprise: { x: 0.1, y: 0.05, largeur: 0.8, hauteur: 0.8 },
@@ -88,7 +94,7 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([0, 1, 2].map((niveau) => nommes(carteA({ ...VUE_D_ENSEMBLE, niveau })))).toEqual([['bourg', 'cite'], ['bourg', 'tour', 'cite'], ['bourg', 'tour', 'fort', 'cite']]);
   });
 
-  it('pose chaque nom au décalage et à l’ancre que le plan donne, décalage et corps divisés par le zoom du niveau', () => {
+  it('pose chaque nom au décalage, à l’ancre et au corps que le plan donne, divisés par le zoom du niveau', () => {
     const racine = carteA({ niveau: 1, centre: { x: 0.5, y: 0.5 } });
     const texte = (id: string) => lieuDe(racine, id).querySelector('text')!;
     expect([...nombres(texte('bourg'), ['x', 'y']), ...attributs(texte('bourg'), ['text-anchor']), texte('bourg').querySelector('.nom')!.textContent])
@@ -117,8 +123,24 @@ describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
     expect([lieuDe(racine, 'gue').querySelector('use'), nombres(lieuDe(racine, 'gue').querySelector('circle')!, ['cx', 'r'])]).toEqual([null, proches([50, cote / 4])]);
   });
 
-  it('marque le lieu à bandeau d’une capitale, et lui seul', () => {
-    expect([...carteA(VUE_D_ENSEMBLE).querySelectorAll<SVGGElement>('.lieu.capitale')].map((g) => g.dataset.lieu)).toEqual(['cite']);
+  it('marque chaque lieu du rang de son cartouche, et lui seul', () => {
+    const racine = carteA(VUE_D_ENSEMBLE);
+    expect(['ville', 'capitale'].map((rang) => [...racine.querySelectorAll<SVGGElement>(`.lieu.${rang}`)].map((g) => g.dataset.lieu))).toEqual([['tour'], ['cite']]);
+  });
+
+  it('pose le ruban d’un nom en cartouche au rectangle que le plan donne, et le nom à sa largeur, divisés par le zoom du niveau (#5652)', () => {
+    const racine = carteA({ niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const ruban = (id: string) => lieuDe(racine, id).querySelector('rect.cartouche')!;
+    expect([ruban('tour').getAttribute('class'), ...nombres(ruban('tour'), ['x', 'y', 'width', 'height'])]).toEqual(['cartouche ville', ...proches([80 - 4 / 2, 12.8 + 2.56 / 2, 8 / 2, 1.92 / 2])]);
+    expect([ruban('cite').getAttribute('class'), ...nombres(ruban('cite'), ['x', 'y', 'width', 'height'])]).toEqual(['cartouche capitale', ...proches([40 - 10 / 2, 51.2 - 1.6 / 2, 8 / 2, 2.56 / 2])]);
+    const nom = (id: string) => lieuDe(racine, id).querySelector('.nom')!;
+    expect(['tour', 'cite'].map((id) => [Number(nom(id).getAttribute('textLength')), nom(id).getAttribute('lengthAdjust')])).toEqual([[expect.closeTo(6 / 2, 9), 'spacing'], [expect.closeTo(6 / 2, 9), 'spacing']]);
+    expect([lieuDe(racine, 'bourg').querySelector('rect'), nom('bourg').getAttribute('textLength')], 'un nom sans cartouche, sans ruban ni largeur imposée').toEqual([null, null]);
+  });
+
+  it('écrit la première ligne sous un nom en cartouche au bas de son ruban', () => {
+    const garde = lieuDe(carteA({ ...VUE_D_ENSEMBLE, niveau: 2 }), 'cite').querySelector('.compagnie')!;
+    expect(Number(garde.getAttribute('dy'))).toBeCloseTo(((-0.025 + 0.04 + 0.02) * 64) / 4, 9);
   });
 
   it('dessine un segment par route, d’un lieu à l’autre', () => {

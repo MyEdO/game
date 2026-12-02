@@ -4,9 +4,9 @@
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
 ## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du plan, bornée par le bas
 ## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
-## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point en `bandeau`
-## (une capitale) se nomme sur le ruban du thème de portée `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui,
-## quand il est lui-même le nom). `points`, `traits`, `symbole` et `unites` se posent par une `Liaison`.
+## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point à `bandeau`
+## (le rang du cartouche de son nom, `ville` ou `capitale`) se nomme sur le ruban du thème de portée
+## `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui, quand il est lui-même le nom). `points`, `traits`, `symbole` et `unites` se posent par une `Liaison`.
 class_name Plan
 extends Container
 
@@ -54,7 +54,7 @@ func _notification(quoi: int) -> void:
 				composants[enfant.get_meta(Zone.META)] = enfant
 		for p in points:
 			var composant: Control = composants[Zone.cle(p)]
-			if p.get("bandeau", false):
+			if p.get("bandeau", "") != "":
 				(composant if composant is Label else composant.find_child("Nom", true, false) as Control).theme = BANDEAU
 			var taille := composant.get_combined_minimum_size()
 			var centre := MiseEnPage.point_du_plan(size, float(p.x), float(p.y))
