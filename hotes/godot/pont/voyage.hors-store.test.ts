@@ -48,6 +48,7 @@ describe('le voyage par le pont', () => {
     const corps = parId(suite.vue.zones['fenetre.corps']);
     expect(Object.keys(corps), 'le plan seul : aucun trajet en liste à côté').toEqual(['carte/plan']);
     const plan = corps['carte/plan'] as Plan;
+    expect(plan.points.filter((pt) => pt.bandeau).map((pt) => [pt.id, pt.nom]), 'la capitale nommée porte son bandeau, elle seule').toEqual([['altdorf', 'Altdorf']]);
     const departs = plan.points.map((pt) => [pt.nom, pt.ton, pt.elements.map((x) => [(x as Choix).libelle, (x as Choix).valeurs.map((b) => [b.libelle, b.refus])])]);
     expect(departs, 'chaque lieu au plan, celui du groupe distingué, sous chaque destination un seul départ, sa distance et ses moyens ; la longue route ne part pas de Weiler').toEqual([
       ['Weiler', 'alerte', []],

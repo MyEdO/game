@@ -110,6 +110,9 @@ const MARGE_DU_HORS_CARTE := 400.0
 const ENFOUISSEMENT_DU_HORS_CARTE := 0.02
 ## Les pixels de la texture d'un dessin par pixel d'écran : l'écran étire l'interface (`window/stretch`).
 const FINESSE_DE_DESSIN := 2.0
+## La largeur, en pixels, sous laquelle un symbole de plan ne descend pas : celle où le volume d'un motif (toits, tours,
+## rempart) se lit encore ; la fraction du plan la donne au-dessus.
+const SYMBOLE_LISIBLE := 28.0
 ## L'écart, en pixels, entre un point du plan et ce qui se pose sous lui.
 const ECART_SOUS_LE_POINT := 2.0
 ## Ce que la coupe d'un navire ôte (m) sous le plus bas des sols qu'un regard lui retire (`hauteur_de_coupe`) : le
@@ -1023,6 +1026,24 @@ static func echelle_de_motif_etire(etirement: Vector3, metres_par_case: float) -
 ## la marge du plan autour.
 static func point_du_plan(taille: Vector2, x: float, y: float) -> Vector2:
 	return Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) + Vector2(x, y) * (taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0)
+
+
+## Le côté du symbole d'un point d'un plan large de `largeur_du_plan` pixels : large de la fraction `symbole` de la
+## largeur du cadre du plan (sans sa marge), jamais moins que `SYMBOLE_LISIBLE`, haut à la proportion du cadre de son
+## dessin, de `largeur_du_cadre` sur `hauteur_du_cadre` unités.
+static func cote_du_symbole(largeur_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> Vector2:
+	var largeur := maxf(SYMBOLE_LISIBLE, symbole * (largeur_du_plan - MARGE_DU_PLAN * 2.0))
+	return Vector2(largeur, largeur * hauteur_du_cadre / largeur_du_cadre)
+
+
+## La demi-hauteur du symbole (`cote_du_symbole`) : ce que le composant posé sous le point laisse au-dessus de lui.
+static func rayon_du_symbole(largeur_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> float:
+	return cote_du_symbole(largeur_du_plan, symbole, largeur_du_cadre, hauteur_du_cadre).y / 2.0
+
+
+## Le coin du rectangle de `largeur` sur `hauteur` pixels centré en `centre`.
+static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> Vector2:
+	return centre - Vector2(largeur, hauteur) / 2.0
 
 
 ## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan`, en

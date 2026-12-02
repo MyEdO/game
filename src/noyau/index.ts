@@ -220,6 +220,7 @@ export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons'
 export { CADRE_DES_CADRES, CADRES } from '../data/schemas/cadres';
 export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
+export { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS } from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
@@ -373,7 +374,7 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
-export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, UNITES_DU_PLAN_DE_CARTE, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
+export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
 export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -517,6 +518,7 @@ export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
   carteEnVue,
+  lieuDuPlan,
   mondeEnVue,
   tenueDuLieu,
   trajetsDepuis,
@@ -638,7 +640,18 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc, type ReposDAuberge, type WorldMap } from './worldMap';
+export {
+  LARGEUR_DU_SYMBOLE,
+  ProjetRefuse,
+  UNITES_DU_PLAN_DE_CARTE,
+  documentDeProjet,
+  lieuDuGroupe,
+  nomDuPoi,
+  placeServices,
+  type ProjectDoc,
+  type ReposDAuberge,
+  type WorldMap,
+} from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
