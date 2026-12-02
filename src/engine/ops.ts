@@ -232,8 +232,8 @@ export type FormuleDe<J> =
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
    *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. */
   | { valeurCargaison: true }
-  /** PX d'un poste du barème de récompense, lu sur le modèle de progression du référent (`pxDuBareme`). LDB 51
-   *  l.232-249 ; CRB 076 l.127-138 */
+  /** PX d'un poste du barème de récompense, lu sur le modèle de progression du référent (`pxDuBareme`).
+   *  LDB 51 l.232-249 ; CRB 076 l.127-138 */
   | TermeDeBareme
   /** SOMME de termes (composition) — « 1d10 + (pions − 1) » des Dégâts d'En Flammes (LDB 16 l.84). Permet
    *  d'authorer une formule composée sans coder en dur l'addition au moteur. Récursif. */
