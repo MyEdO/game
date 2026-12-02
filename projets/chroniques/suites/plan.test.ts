@@ -9,7 +9,7 @@ afterAll(() => o.partie.fermer());
 
 describe('la carte du monde de chroniques, de la page au pont', () => {
   it('chaque lieu du plan des pions est un point du plan du pont : même id, même position, même symbole, même bandeau', () => {
-    const monde = projeterLaPartie(o).monde!.plan;
+    const monde = projeterLaPartie(o).monde!;
     const plan = planDeLaCarte('carte/plan', monde, () => []);
     expect(plan.symbole).toBe(monde.symbole);
     expect(plan.points.map(({ id, x, y, symbole, bandeau }) => ({ id, x, y, symbole, bandeau })))

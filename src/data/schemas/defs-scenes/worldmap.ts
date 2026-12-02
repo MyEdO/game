@@ -33,8 +33,8 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 /** Libellé de chaque indice de Taille d'un lieu. MSRC 13 l.44-50 */
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
-/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses deux porteurs, le port
- *  (`portProfileSchema`) et le lieu sans port (`mapPlaceSchema`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 

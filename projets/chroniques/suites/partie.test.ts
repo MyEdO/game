@@ -11,7 +11,7 @@ afterAll(() => o.partie.fermer());
 describe('la partie du projet chroniques sur sa carte', () => {
   it('la projection du monde rend un lieu du plan par lieu de la carte', () => {
     const carte = o.partie.etat().worldMap!;
-    expect(projeterLaPartie(o).monde!.plan.lieux.map((l) => l.id).sort()).toEqual(carte.places.map((p) => p.id).sort());
+    expect(projeterLaPartie(o).monde!.lieux.map((l) => l.id).sort()).toEqual(carte.places.map((p) => p.id).sort());
   });
 
   it('le temps passé, sauvée puis rechargée, la partie garde son état et sa carte', () => {

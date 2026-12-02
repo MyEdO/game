@@ -356,6 +356,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 4,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.187"
+      }
+    },
     "desc": "L'Empereur Karl Franz Ier siège à Altdorf, la capitale du Reikland et de l'Empire dans son ensemble. Elle se dresse fièrement au confluent du puissant Reik et du Talabec, là où aboutissent beaucoup de routes commerciales majeures, et c'est sans conteste la cité la plus riche de l'Empire, ce qui lui permet de s'agrandir et de se renouveler en permanence. De nouveaux aspirants ébahis arrivent quotidiennement, et plus de commandes de nouveaux ponts, bâtiments et merveilles d'ingénierie sont présentées chaque semaine aux bourgmestres que la plupart des villes ne peuvent en étudier en un an.\n\nAujourd'hui, Altdorf est une cité de ponts à vapeur, d'îles très diverses, d'énormes immeubles et d'un fourmillement infini de personnes : on ne peut traverser ses rues tortueuses sans devenir familier avec de parfaits étrangers. Comme elle attire des marchands et diplomates issus de tout le monde connu, elle est aussi étonnamment cosmopolite ; non seulement des personnes de tous rangs, de toutes races, de toutes croyances et de toutes origines se côtoient librement, mais même les Sorciers sont monnaie courante, avec pour tout signe d'hostilité, rien de plus qu'un regard méfiant ou une bénédiction murmurée.\n\nUn quartier elfe très peuplé et prospère, à l'étonnement des étrangers, se trouve près du Reiksport – le port en eau profonde et le chantier naval d'Altdorf – fondé par des princes marchands hauts elfes remontant le Reik, il y a plus d'un siècle, depuis Marienburg. L'ancienne alliance entre l'Empire et les nains s'est maintenue depuis l'ère de Sigmar et permet à de nombreux clans nains d'y résider également en communautés soudées. Certains ont travaillé dur à la maçonnerie de la cité durant d'innombrables générations, bien que leur nature obstinée les empêche de considérer Altdorf comme leur foyer. Pas mal de halflings gagnent leur vie en servant de la nourriture raffinée et des bières de qualité dans les auberges d'Altdorf, dont beaucoup sont protégées par l'importante population d'ogres de la cité. Mêmes des créatures des plus étranges se trouvent aussi dans la cité, mais aucune n'est plus fantastique que celles du Zoo Impérial, qui détient une myriade de monstres et d'animaux, y compris l'Abomination de Stirland et l'Engeance de la Drakwald, mises en cage et exposées pour le divertissement de tous.\n\nCette population dense et variée contribue à entretenir l'une des plus célèbres caractéristiques d'Altdorf : elle est, hélas, malodorante, affectueusement, et à juste titre, appelée « La Grande Puanteur ». Pendant les mois chauds de l'été, l'odeur qui émane des plaines d'Altdorf devient si forte que beaucoup des citoyens les plus riches de la cité fuient vers des domaines ruraux ou les somptueux palais baignés de soleil de Grenstadt en Averland du Sud.\n\nL'odeur fétide omniprésente ne contribue guère à calmer la population d'Altdorf, une foule particulièrement bruyante et encline à l'émeute à la moindre petite offense, en particulier si cela implique de nouvelles taxes. Même les actions apparemment anodines des bourgmestres et des nobles peuvent s'attirer sa colère ; mais même si beaucoup de leurs protestations sont parfaitement justifiées, cela n'atténue pas la ferveur que la Couronne manifeste à réprimer la rébellion de la populace qui peut descendre dans la rue.\n\nAltdorf est aussi un centre renommé pour l'apprentissage. Les fils et filles des foyers fortunés s'inscrivent à l'Université d'Altdorf, avec souvent peu d'égard pour les capacités académiques ; ceux qui possèdent un potentiel intellectuel, mais sans le poids financier nécessaire, trouvent souvent leur voie au Grand Temple de Verena, car la déesse de la Sagesse a toujours de la place pour ceux qui ont le don de l'intelligence. La célèbre École des Ingénieurs Impériaux – fondée par le génie tiléen Leonardo da Miragliano – se trouve également dans les murs d'Altdorf. Ici, certaines des âmes les plus courageuses et les plus téméraires de l'Empire conçoivent avec créativité des méthodes nouvelles pour faire pleuvoir une mort ardente sur les ennemis de l'humanité. Comme on pouvait sans doute s'y attendre, l'école a été reconstruite plus d'une douzaine de fois depuis sa fondation.\n\nLes Collèges de Magie représentent de toute évidence l'institution éducative la plus importante d'Altdorf et, sans doute, la plus mystérieuse. Fondés il y a plus de deux cents ans à l'initiative de l'Empereur Magnus le Pieux, les Collèges reposent sur les préceptes du Maître du savoir elfe, Teclis. Les Collèges sont chargés d'entraîner les citoyens doués de magie à canaliser leurs dangereux talents pour la défense de l'Empire. Des rumeurs sur l'influence déformante des importantes énergies magiques, rassemblées par tant de Sorciers, vivant dans une telle promiscuité, persistent ; les rues de la capitale elles-mêmes auraient été déformées, et certains édifices des Collèges seraient dissimulés aux yeux de tous sauf de quelques élus – ou devrait-on dire maudits – possédant la vision de sorcière, mais peu croient en de tels ragots.\n\nContrastant nettement avec les mystères arcaniques des Collèges de Magie, rempart contre les sorcières errantes et les Magisters malfaisants, Altdorf est aussi le cœur battant du Culte de Sigmar. Il y a plus de deux mille cinq cents ans, Sigmar est né, a grandi et a finalement été couronné Premier empereur à l'intérieur des frontières de l'actuelle Altdorf, et la cité compte désormais plus de temples et de sites sacrés Sigmarites que toutes les autres cités de l'Empire réunies. En effet, on dit souvent qu'on ne peut pas y lancer un hérétique sans toucher un temple de Sigmar.",
     "source": {
       "book": "livre-de-base",
@@ -371,6 +379,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 77,
+        "note": "MSRC 13 l.264"
+      }
+    },
     "desc": "La ville animée d'Auerswald s'élève au confluent de la Teufel, du Tranig et de l'Ober, de sorte qu'elle se situe sur l'une des routes commerciales du Reikland les plus fréquentées, et par conséquent les plus surveillées. Les habitants d'Auerswald sont souvent résolus et déterminés, mais leur charme facile et leur célèbre sagesse garantissent que leurs décisions, aussi inflexibles soient- elles, causent rarement d'offense.\n\nLe graf dirigeant, Ferdinand von Wallenstein, laisse la gestion d'Auerswald à un conseil de bourgmestres, préférant de loin séjourner dans les luxueux palais d'Altdorf et de Nuln, que de se salir les mains avec l'autorité directe. Son oncle, le Seigneur Adelbert von Wallenstein, est un grisonnant mais robuste vétéran qui passe la plus grande partie de son temps à éradiquer des gobelins et des bandits dans le Reikwald, à l'est de la ville.\n\nLa plus grande partie d'Auerswald est construite sur de solides pilotis, au-dessus de la plaine inondable de la rivière Teufel, souvent en crue. Dans ce labyrinthe déroutant de rampes, de ponts et d'échelles de cordes, les étrangers peuvent facilement se perdre. Plus d'un noctambule imprudent a trouvé la mort dans la boue après avoir un peu exagéré dans les tavernes locales. Ces dernières années, des rumeurs ont circulé au sujet de gangs organisés de maîtres-chanteurs et d'arnaqueurs opérant depuis la ville, bien qu'aucun témoin n'ait vécu assez longtemps pour attester de leur existence.",
     "source": {
       "book": "livre-de-base",
@@ -386,6 +402,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 77,
+        "note": "MSRC 13 l.253"
+      }
+    },
     "desc": "Bögenhafen, la plus grande et la plus populaire de toutes les villes marchandes du Vorbergland, s'étend au cœur même du Reikland et sert de carrefour à la Grande Province. À égale distance de la capitale Altdorf et de Monfort, elle constitue une étape cruciale sur la route principale entre l'Empire et la Bretonnie. Les marchandises provenant de la Bretonnie et des quatre coins de l'Empire sont échangées ici pour du bois de construction, de la laine et des métaux extraits des Montagnes Grises.\n\nBögenhafen est située dans le duché du graf Wilhelm von Saponatheim, mais ce dernier est tout à fait satisfait de laisser la ville être dirigée par un conseil local– dont les membres appartiennent majoritairement à la Guilde des Marchands de la cité, ainsi qu'aux Guildes de Débardeurs et de Charretiers – tant qu'il continue à avoir la main sur l'argent qui circule. Comme les marchandises venant du nord sont transférées de chariot à barque à Bögenhafen, la cité est toujours bien approvisionnée et ses entrepôts pleins à craquer de bons vins et de fromages chers et odorants.",
     "source": {
       "book": "livre-de-base",
@@ -401,6 +425,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.215"
+      }
+    },
     "desc": "Comptant parmi les nombreuses villes situées le long du Reik entre Altdorf et Nuln, Diesdorf et ses villages alentour sont voués à la production de maïs, principalement commercialisé en aval de la capitale. La dépendance de la ville vis-à-vis d'une seule culture signifie que si un fléau entraîne le flétrissement du maïs, la ville elle-même pourrait suivre. Cependant, ceux qui visitent Diesdorf peuvent en conclure que la principale exportation est, en réalité, la ferveur religieuse. Par le passé, Magnus le Pieux y a prononcé un légendaire discours poignant devant des gens venus de partout pour l'entendre.\n\nDepuis, Diesdorf est devenue un lieu de pèlerinage majeur pour les dévots Sigmarites, et la population de la ville double fréquemment lors des jours sacrés. Malgré sa relative petite taille, Diesdorf possède de nombreux temples et sanctuaires dédiés à Sigmar, et la plupart des familles de la ville comptent au moins un membre servant le clergé sigmarite.",
     "source": {
       "book": "livre-de-base",
@@ -416,6 +448,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.208"
+      }
+    },
     "desc": "Plus au sud des centres de commerce majeurs du Reikland, la ville marchande de Dunkelberg s'étend sur plusieurs collines le long des rives de la rivière Grissen. Les portions les plus riches et les plus anciennes de la ville siègent haut sur les collines, donnant aux nobles et à la classe marchande en plein essor, assez riches pour s'offrir les plus anciennes maisons de la ville, une vue imprenable sur la campagne environnante. Malgré sa perpétuelle expansion, les voyageurs remarquent l'âme « rustique » de Dunkelberg, avec ses marchés réguliers encombrant les rues sinueuses. Les acheteurs peuvent y trouver du bétail, des produits locaux, plusieurs excellents vins fruités produits dans les villages environnants, et des marchandises artisanales issues de l'autre côté du Vorbergland Sud. De vastes étendues de « blanchiment » s'étendent depuis la ville, car le lin local est blanchi par le soleil inondant les cultures.\n\nL'emplacement de Dunkelberg, près des menaçantes Montagnes Grises et la forêt sauvage de Graugrissen, prédispose à des attaques régulières de tribus gobelines. Bien que les portions les plus riches de la ville soient fortifiées et bien protégées par un haut mur de pierre, le reste de la ville manque de défenses significatives. Les citoyens les plus pauvres ont donc appris à ne pas s'attacher à leur maison, à leurs biens ni à leurs proches.",
     "source": {
       "book": "livre-de-base",
@@ -431,6 +471,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.216"
+      }
+    },
     "desc": "Connus et célébrés par les amateurs de vin à travers tout le Vieux Monde, les vignobles autour d'Eilhart produisent un raisin succulent, et par conséquent le vin, qui porte ce nom. Eilhart est considéré comme l'un des meilleurs vins du Reikland, apprécié non seulement pour sa saveur vive et légère, mais aussi pour la fameuse gueule de bois, modérée mais sans aggravation, quelle que soit la quantité dégustée la veille au soir, si l'on en croit les Eilharters. Récemment, Eilhart est également devenue célèbre au Reikland, jusqu'à la lointaine Marienburg, pour ses bières puissantes et amères élaborées à partir de houblon parfumé et du grain local.\n\nCompte tenu de l'excellente qualité de ses breuvages alcoolisés, Eilhart est devenue une destination prisée pour les croisières fluviales, alors que les épicuriens se rendent en ville pour déguster ses produits dans les nombreuses tavernes, brasseries et vignobles. Certains prétendent que le nombre élevé de visiteurs bretonniens – attirés par l'excellence du vin – peut expliquer le récent engouement local pour la bière.",
     "source": {
       "book": "livre-de-base",
@@ -446,6 +494,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 76,
+        "note": "MSRC 13 l.221"
+      }
+    },
     "desc": "En aval de plusieurs villes marchandes majeures, Grünburg n'est pas étrangère au commerce de marchandises en provenance du Reik, mais c'est dans la fabrication de bateaux que Grünburg excelle réellement. Les chantiers navals de la ville sont en constante activité, produisant les barques qui gardent le commerce du Reikland à flot.\n\nLes champs s'étendant au sud-est de Grünburg semblent verdoyants et paisibles, mais sont appelés ici les plaines de Bataille. C'est ici, il y a longtemps, que l'impitoyable avancée du redoutable Seigneur de guerre orc Gorbad Griff 'Eud'Fer a finalement été bloquée. Fait unique dans l'histoire militaire impériale, la Bataille de Grünburg a presque entièrement été disputée par les troupes montées des deux côtés. Cette bizarrerie de l'histoire a fait des plaines de Bataille un site d'intérêt pour les archéologues, les antiquaires et les pilleurs de tombes, tous désireux de déterrer des vestiges sous la terre imbibée de sang.",
     "source": {
       "book": "livre-de-base",
@@ -461,6 +517,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "desc": "Nichée le long de la rivière Schilder, Holthusen est une étape majeure sur la route commerciale entre Eilhart et Marienburg. La ville vend principalement du vin et de la bière, et les barils dans lesquels ils sont stockés. Les tonneliers d'Holthusen sont à juste titre renommés pour leurs barils robustes, dont le plus connu est une barrique, censée être assez solide pour résister à un coup de canon sans mettre en péril le précieux liquide. La majorité des vignerons et des brasseurs de l'ouest du Vorbergland utilisent des barils Holthusen ; en effet, beaucoup font vieillir leurs stocks dans des entrepôts spécialisés, profondément enfoncés dans le sol pour les garder au frais.\n\nHolthusen est ceinte de plusieurs cercles de hautes palissades et les gens de la ville sont souvent anxieux, car si peu de bandits oseraient menacer la ville, de féroces hommes-bêtes des profondeurs de la forêt de Reikwald voisine attaquent régulièrement sans prévenir avant de disparaître à nouveau dans les bois. Beaucoup de citoyens pensent que les créatures sont tenaillées par une insatiable soif de vin, même si certains craignent que le sang ne soit leur boisson de prédilection. Dans tous les cas, la ville a décidé de laisser des barils de vin bon marché à la périphérie de la forêt environnante dans l'espoir que les bêtes acceptent leurs offrandes et partent en paix. Évidemment, si des Répurgateurs venaient à apprendre un tel arrangement, il y aurait certainement des comptes à rendre...",
     "source": {
       "book": "livre-de-base",
@@ -476,6 +536,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 76,
+        "note": "MSRC 13 l.227"
+      }
+    },
     "desc": "Ville ancienne à l'histoire longue et complexe, la grande ville franche Kemperbad est célébrée pour sa production du meilleur brandevin du Reikland. Bien que faisant partie du Reikland, Kemperbad s'étend sur la rive est du Reik ; la ville a été conquise et dirigée par des nobles du Talabecland, du Stirland et du Reikland, changeant maintes et maintes fois de propriétaires au cours d'une série de mariages, de traités et de guerres. Depuis qu'elle a obtenu de Boris l'Avide une charte lui conférant le droit de s'autogèrer en 1066 CI, Kemperbad est devenue une Freistadt dirigée par un conseil local.\n\nSon emplacement privilégié sur la rivière, associé à la capacité d'imposer et de maintenir ses propres taxes, a rendu la ville très riche. Les marchands de Kemperbad sont réputés pour leur vanité, revêtus de tenues si criardes qu'elles feraient rougir de honte un paon, et assez coûteuses pour que les gens aux moyens plus modestes ressemblent à des mendiants. Sans surprise, la noblesse voisine envie la richesse accumulée de Kemperbad, et certains envoient des agents pour déstabiliser la ville.",
     "source": {
       "book": "livre-de-base",
@@ -491,6 +559,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "desc": "Proche du marais Grootscher, au confluent de la rivière Mos et du Reik, Schädelheim tire le meilleur parti de sa position lucrative sur la route commerciale entre Marienburg et Altdorf, et possède de nombreux quais d'amarrage et d'auberges pour les bateaux et les chalands de passage. Les bacs font régulièrement la navette entre les deux fleuves, ce qui en fait une plaque tournante pour les communautés diverses des marais voisins.\n\nUn ancien temple dédié à Morr, le Dieu de la Mort, se situe juste au sud du centre-ville. Le grand bâtiment en ruines domine Schädelheim depuis ses origines et existait probablement même avant la fondation de la ville. À cause de cela, beaucoup d'habitants possèdent une affinité intense avec Morr, une inclination rarement rencontrée dans l'Empire en dehors de l'Ostermark, et extrêmement inhabituelle pour le Reikland fortement sigmarite. Un point que les Sigmarites locaux sont désireux de rectifier.",
     "source": {
       "book": "livre-de-base",
@@ -506,6 +578,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "desc": "Se dressant fièrement au confluent du Schilder et du Reik, Schilderheim est l'une des villes commerciales les plus importantes du Reikland. C'est également l'habitat d'un surprenant éventail d'oiseaux sauvages, en particulier des échassiers. L'espèce la plus notable est la grue rouge, un oiseau de rivière sédentaire nichant principalement sur le Reik, connue pour son utilisation de lourdes pierres pour briser des palourdes d'eau douce.\n\nBien qu'elle soit déjà une ville prospère, la Guilde des Marchands et les bourgmestres de Schilderheim entretiennent de grandes aspirations, lorgnant avec envie la richesse d'Altdorf et de Marienburg. Attendant sa part du gâteau, la Guilde locale de Débardeurs a récemment augmenté ses prix, une décision fortement impopulaire qui a suscité beaucoup d'insatisfactions, dont certaines se sont manifestées dans les rues. Pour éviter ces frais supplémentaires, de nombreux marchands ont parfois tenté de contourner les débardeurs, exerçant leur activité directement sur la rivière, échangeant pas seulement du stock, mais des barges entières. Des marchands liés à cette pratique ont récemment découvert des quais incendiés, des entrepôts saccagés et des barges coulées ; évidemment, les Débardeurs affirment que cela n'a rien à voir avec leurs honorables membres. La Guilde des Marchands, par conséquent, est disposée à payer une belle somme à quiconque pourrait le prouver.",
     "source": {
       "book": "livre-de-base",
@@ -521,6 +597,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "desc": "Le pont principal sur la rivière Ober, associé à l'accès au système de canaux du Vorbergland, assure la liaison entre Stimmigen et Ubersreik, faisant de la ville l'une des plus animées du commerce du Vorbergland Sud. Elle est connue pour ses vergers luxuriants, et est à l'origine de la plus célèbre pomme du Reikland, la douce mais acidulée Ernwald. L'Ernwald ne se développe que dans les environs de Stimmigen, résistant aux tentatives de culture partout ailleurs dans l'Empire. Outre les horticulteurs curieux et les fermiers jaloux, l'Ernwald a attiré une importante population halfling dans la région, dont les délicieux crumbles, tartes aux pommes et pâtisseries – sans parler du cidre – peuvent être dégustés dans la plupart des auberges locales tout au long de l'année, et en particulier pendant la Semaine de la Tourte au début de l'automne. Ce festival halfling est célébré par tous à Stimmigen, une opportunité pour les riches comme pour les pauvres de profiter de dégustations et de compétitions culinaires, et de se gaver de toutes sortes de gourmandises sucrées.",
     "source": {
       "book": "livre-de-base",
@@ -536,6 +616,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 76,
+        "note": "MSRC 13 l.237"
+      }
+    },
     "desc": "La ville d'Ubersreik est située près de la passe de la Dame Grise, l'une des deux principales des Montagnes Grises menant en Bretonnie. Grâce à cela, la ville accueille régulièrement des marchands et des voyageurs venus de tout le Vieux Monde. La puissante forteresse du nom de Roche noire est attenante aux murs de la ville, au cas où des voyageurs moins désirables tenteraient d'entrer. Ubersreik est depuis longtemps associée aux clans nains voisins des Montagnes Grises et, situation n'existant qu'à Ubersreik, des représentants de la population naine de la ville siègent au conseil municipal. L'un des édifices les plus célèbres d'Ubersreik, le spectaculaire pont qui enjambe la Teufel, a été construit par les nains pendant l'ère de Magnus le Pieux. Considéré comme l'une des plus impressionnantes merveilles d'ingénierie que l'on puisse trouver au Reikland, il relie la route commerciale entre Bögenhafen et Dunkelberg, puis jusqu'à Nuln. Ubersreik traite toutes les sortes de commerce, mais est surtout connue pour le minerai et la métallurgie qualifiée des nains.\n\nPour plus de détails sur Ubersreik, voir la Boîte d'Initiation de Warhammer Fantasy.",
     "source": {
       "book": "livre-de-base",
@@ -551,6 +639,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 76,
+        "note": "MSRC 13 l.245"
+      }
+    },
     "desc": "À l'origine, l'un des nombreux et minuscules villages bordant la rivière Bögen, Weissbruck s'est rapidement développé au cours du siècle dernier pour devenir un port animé pour les marchandises et les voyageurs circulant entre Bögenhafen et Altdorf. Le changement de fortune de Weissbruck est dû à ses dirigeants astucieux, les Grubers, qui ont décidé d'exploiter les riches gisements de charbon et de fer situés dans les collines de Skaag. Cet approvisionnement en ressources nécessaires a permis aux Grubers, avec la permission et le partenariat du Prince d'Altdorf, de commander la construction d'un canal à leurs ingénieurs nains en 2462 CI, ce qui a rapidement accéléré la croissance de la ville, grâce à l'apport de toutes sortes de citoyens.\n\nAlors que l'extraction minière a ralenti ces dernières années, le commerce augmente régulièrement. Malgré la richesse de ses dirigeants, Weissbruck conserve un peu le caractère d'une ville minière typique ; de robustes mineurs et débardeurs assurent une paix fragile, et la menace de la violence n'est jamais très loin. Comme les extractions minières ont diminué, de plus en plus de mineurs sont descendus des collines de Skaag, une main-d'œuvre croissante, agitée et sans emploi qui n'a pas grand-chose à faire sinon avaler du tord-boyaux bon marché et menacer les étrangers.",
     "source": {
       "book": "livre-de-base",
@@ -566,6 +662,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) » ; attribution incertaine : le symbole sous le cartouche de Wheburg, le libellé Drakenberg juste dessous"
+    },
     "desc": "Wheburg est la première ville abordée après avoir quitté les Montagnes Grises, sur la route menant de Helmgart à Bögenhafen. Sa proximité avec la forteresse d'Helmgart assure que des troupes y passent régulièrement, et la ville offre une caserne de taille convenable pour les soldats en visite. Ayant survécu aux conditions extrêmes de la montagne – pour ne rien dire des armées dévastatrices d'orcs et de gobelins, et d'éventuels monstres perchés sur le Drachenberg à proximité – la plupart des visiteurs arrivent à Wheburg avec un désir impérieux de célébrer la vie.\n\nPour satisfaire ce besoin, Wheburg a tout misé sur son hospitalité, et ses habitants sont considérés comme les plus amicaux de tout le Reikland – moyennant finance. Les rues sont bordées de tavernes, d'auberges et de maisons de jeu, sans parler de certains établissements moins salubres où l'on peut profiter de tous les plaisirs de la chair, ainsi que de substances illicites. Bien que les bagarres et les délits mineurs soient courants, les choses dégénèrent rarement étant donné le nombre important de soldats généralement disponibles pour disperser les fêtards bruyants (sauf, évidemment, si ces fêtards sont des soldats en repos). Passer du temps à Wheburg avant le mariage est devenu un rite de passage pour Reiklanders fortunés, et il est courant d'entendre des hommes et des femmes prétendre « ce qui se passe à Wheburg, reste à Wheburg » à tous les coins de rue.",
     "source": {
       "book": "livre-de-base",
@@ -581,6 +681,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -595,6 +699,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -609,6 +717,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -623,6 +735,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -637,6 +753,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -651,6 +771,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -665,6 +789,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -679,6 +807,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -693,6 +825,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -707,6 +843,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -721,6 +861,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 14
@@ -735,6 +879,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "descRef": {
       "book": "l-enfer-deferle-sur-hallt",
       "ch": "04",
@@ -763,6 +911,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "ennemi-dans-l-ombre",
       "page": 130
@@ -777,6 +929,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 26
@@ -791,6 +947,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "boite-d-initiation",
       "page": 14
@@ -805,6 +965,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 278
@@ -819,6 +983,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "descRef": {
       "book": "aventures-a-ubersreik-1",
       "ch": "22",
@@ -847,6 +1015,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 271
@@ -861,6 +1033,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village » ; attribution incertaine : deux symboles entre les libellés Castle Reikguard et Badenborn, attribué par le libellé au-dessus"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 271
@@ -875,6 +1051,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 271
@@ -932,6 +1112,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (écu) » ; attribution incertaine : le symbole au bout droit du cartouche, seul symbole voisin"
+    },
     "desc": "Située haut dans les Montagnes Grises, la ville-forteresse d'Helmgart garde la frontière avec la Bretonnie du côté Est du Défilé de la Hache. Les relations entre l'Empire et la Bretonnie n'ont pas toujours été courtoises, et bien que les remparts d'Helmgart ne soient pas ornés d'anciens crânes dans des heaumes ciselés, il en reste très probablement dans les cellules du château. Ces derniers temps, les soldats d'Helmgart sont plus souvent appelés à patrouiller la passe, protégeant les voyageurs et les marchands contre les peaux-vertes, les bandits et autres menaces.\n\nLe donjon d'Helmgart a été directement creusé dans le flanc de la montagne par les nains il y a bien longtemps. Trois niveaux de robustes murs de pierre s'appuient sur une grande montagne de granit, dominant la région environnante et offrant un excellent point de vue sur la route en contrebas. Helmgart, à proprement dit, est un mur imposant uniquement interrompu par un unique long tunnel se faufilant entre les deux versants escarpés : la seule route qui mène à la Bretonnie. Les troupes en garnison dans la forteresse comptent plusieurs régiments légendaires. Le plus célèbre, les artilleurs des Maraudeurs de Mackensen – un régiment d'État reiklander –, est bien connu pour sa précision meurtrière, une réputation effrayante sans doute facilitée par le manque de couverture sur la route située sous des hauts murs. La forteresse siège à l'une des extrémités de la grande route menant directement à Bögenhafen, et de là à Altdorf.\n\nGardienne de la principale route de commerce de l'Empire depuis la Bretonnie, Helmgart est à la fois une imposante citadelle et une ville commerçante animée. Ici, les marchands bretonniens commercent du brandevin, du vin, des tissus fins, des armes et des armures, tandis que leurs homologues reiklanders acheminent des marchandises de leur province vers le sud. Les clans nains locaux échangent également des lingots d'argent, de plomb et de fer, ainsi que des précieuses pièces de métal forgées par leurs soins. Avec autant de marchands, le Marketplatz d'Helmgart est un endroit animé, offrant des opportunités infinies et fréquenté par d'innombrables voleurs.",
     "source": {
       "book": "livre-de-base",
@@ -962,6 +1146,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 77,
+        "note": "MSRC 13 l.258"
+      }
+    },
     "descRef": {
       "book": "nuits-agitees-et-dures-journees",
       "ch": "10",
@@ -990,6 +1182,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.207"
+      }
+    },
     "descRef": {
       "book": "mort-sur-le-reik",
       "ch": "04",
@@ -1088,6 +1288,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village » ; attribution incertaine : un symbole sous le libellé « ROTTFURT / MACKENDORF » sur deux lignes"
+    },
     "desc": "Des dizaines de colonies sans grand intérêt bordent la Teufel, et sont même interchangeables. Ce n'est pas le cas de Rottfurt, dont le nom est prononcé à voix basse et avec déférence par les érudits et les Sorciers à travers l'Empire. Bien qu'étant surtout un village de bergers, produisant de la laine et de la viande de mouton, Rottfurt fournit également un célèbre – et très cher – parchemin de peau de mouton : l'Argenté de Rottfurt. Le parchemin montre un faible lustre, absorbe bien l'encre et résiste à la décoloration bien plus longtemps que des parchemins de moindre qualité.\n\nGrâce à cela, les moutons à la toison épaisse et pâle de Rottfurt font la fierté du village et permettent tout ce confort. Ils se nourrissent de l'herbe abondante des Hauts d'Hammastrat avoisinants et sont généralement autorisés à errer comme ils le souhaitent pendant la journée. Les bergers contribuent à une milice tournante, chargée de protéger le précieux cheptel coûte que coûte.\n\nMais, dernièrement, du bétail a disparu ; malgré tous leurs efforts, curieusement les personnes de garde se sont toujours endormies. À leur réveil, un autre mouton avait disparu. Ce qui a débuté comme une frustration mineure est devenu une obsession pour les gens du coin, faisant naître autant de théories farfelues et spectaculaires qu'il y a d'étoiles dans le ciel.",
     "source": {
       "book": "livre-de-base",
@@ -1103,6 +1307,13 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "livre-de-base",
+        "page": 286
+      }
+    },
     "desc": "Le petit hameau de pêcheurs de Wörlin est presque impossible à remarquer depuis la rivière. La colonie est entourée de nombreux petits îlots rocheux et de promontoires, et protégée par des centaines d'arbres courbés. Ces saules de Wörlin bordent les rives du Reik sur plusieurs kilomètres, et il semble que personne ne trouve d'intérêt à utiliser leur bois. Beaucoup d'échanges commerciaux transitent par Wörlin, mais très peu s'y déroulent, car la majorité des produits sont destinés à des marchés plus lucratifs.",
     "source": {
       "book": "livre-de-base",
@@ -1118,6 +1329,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "desc": "Zahnstadt l'isolé est considéré par les gens du coin comme étant le dernier village du Vorbergland, après lequel le paysage vallonné devient stérile et froid avant d'atteindre les Montagnes Grises infestées de peaux-vertes. Dans l'ombre de ces sommets, Zahnstadt se dissimule le long de la rive sud de la rivière Mos, au fond d'une vallée sombre où des rochers escarpés s'élèvent de tous côtés. En été, le soleil ne baigne le village que pendant une heure ou deux au beau milieu de la journée, se cachant derrière les falaises environnantes le matin et rampant derrière les montagnes durant la journée.\n\nEn hiver, le village ne bénéficie d'aucun soleil direct, et demeure enfermé dans un cercle lugubre de pénombre et de ténèbres. Malgré cela, le peuple de Zahnstadt est connu pour son caractère enjoué et sa perpétuelle gaieté, un trait que les étrangers trouvent souvent forcé et rebutant. Toutes les maisons à Zahnstadt sont peintes dans un mélange criard de couleurs diverses, bien souvent inharmonieux. Son auberge locale, le Soleil capricieux, est célèbre pour son foyer brûlant en permanence et pour ses chansons toujours joyeuses qui résonnent longuement dans la nuit.",
     "source": {
       "book": "livre-de-base",
@@ -1133,6 +1348,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "l-enfer-deferle-sur-hallt",
       "page": 10
@@ -1147,6 +1366,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 66
@@ -1161,6 +1384,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.206"
+      }
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75
@@ -1175,6 +1406,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 277
@@ -1189,6 +1424,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "boite-d-initiation",
       "page": 4
@@ -1203,6 +1442,14 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik-compagnon",
+        "page": 75,
+        "note": "MSRC 13 l.189"
+      }
+    },
     "source": {
       "book": "mort-sur-le-reik-compagnon",
       "page": 75
@@ -1217,6 +1464,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "monuments-du-reikland",
       "page": 11
@@ -1231,6 +1482,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "monuments-du-reikland",
       "page": 11
@@ -1245,6 +1500,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "altdorf-couronne-de-l-empire",
       "page": 173
@@ -1259,6 +1518,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 25
@@ -1273,6 +1536,13 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 1,
+    "provenanceDeLaTaille": {
+      "source": {
+        "book": "mort-sur-le-reik",
+        "page": 39
+      }
+    },
     "descRef": {
       "book": "mort-sur-le-reik",
       "ch": "05",
@@ -1329,6 +1599,10 @@
     },
     "prefix": null,
     "suffix": null,
+    "taille": 2,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « village »"
+    },
     "source": {
       "book": "zoo-imperial",
       "page": 52
@@ -1457,6 +1731,10 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (sans écu) »"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "01",
@@ -1483,6 +1761,10 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
+    "taille": 3,
+    "provenanceDeLaTaille": {
+      "maison": "carte de garde de la 5e, MyEdO/game#5620 : « ville (libellé simple, gros symbole) »"
+    },
     "descRef": {
       "book": "archives-de-l-empire-1",
       "ch": "01",

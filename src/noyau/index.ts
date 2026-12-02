@@ -533,8 +533,8 @@ export {
   trajetsDepuis,
   type CarteEnVue,
   type LieuDuPlan,
-  type MondeEnVue,
   type PlanDeLaCarte,
+  type PlanMisEnPage,
   type TenantEnVue,
   type TrajetEnVue,
 } from './carteEnVue';
