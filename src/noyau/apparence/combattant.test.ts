@@ -3,7 +3,7 @@ import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/
 import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { RACINE_D_APPARENCE } from '../../data/schemas/grammaire/sousListes';
 import type { Id } from '../../data/schemas/grammaire/ref';
-import type { EspeceDApparence } from '../../engine/authoringAppearance';
+import { especeDApparence } from '../../engine/authoringAppearance';
 import { combattantDeTest, profilDeTest } from '../../engine/combattantDeTest.testkit';
 import { buildWeapon } from '../../engine/items';
 import type { Combatant, FireArc, ItemInstance, ShipPoste } from '../../engine/types';
@@ -298,7 +298,7 @@ describe('porteeDuCombattant', () => {
     expect(porteeDuCombattant(c, autre)).toMatchObject({ palette: { peau: '#c8a07a', cheveux: '#20304a' }, sex: 'F' });
     const personnalise = { ...c, appearanceOverride: { couleurs: { peau: { id: AUTRE_TEINTE } }, sex: 'M' as const } };
     expect(porteeDuCombattant(personnalise, autre)).toMatchObject({ palette: { peau: '#20304a', cheveux: '#20304a' }, sex: 'M' });
-    expect(porteeDuCombattant({ ...personnalise, appearance: { species: ESPECE_DE_RENDU as EspeceDApparence, sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
+    expect(porteeDuCombattant({ ...personnalise, appearance: { species: especeDApparence(ESPECE_DE_RENDU), sex: 'F' } }, autre)).toMatchObject({ sex: 'F' });
   });
 });
 

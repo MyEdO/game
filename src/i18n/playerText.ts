@@ -35,7 +35,8 @@ export type PlayerText = string & { readonly [PLAYER_TEXT]: true };
 
 declare const NON_AFFICHABLE: unique symbol;
 
-/** Marque d'une chaîne qui n'est PAS du texte joueur (une `CiblePsy`, #3045) : `Params` de `t()` la refuse. */
+/** Marque d'une chaîne qui n'est PAS du texte joueur (une `CiblePsy`, #3045) : `Params` de `t()` la refuse.
+ *  Aucun minteur propre : elle se pose par celui de son porteur (`ciblePsy`, `src/engine/psych/ciblage.ts`). */
 export type NonAffichable = { readonly [NON_AFFICHABLE]: true };
 
 /** Une chaîne qui ne porte pas la marque `NonAffichable` : `Params` de `t()`, un libellé de projection. #3045 #4017 */

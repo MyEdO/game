@@ -14,7 +14,7 @@ import { appliquerLInstantane, instantaneDeLaCoop } from '../../noyau/coop';
 import { emplacementsDuGroupe } from '../../noyau/sieges';
 import { refusDeLancer } from '../../noyau/partyFlow';
 import { tousLesHerosDeScenario } from '../../scenes/test-scenarios/_heros';
-import { idDuPretire } from '../../data/pregens';
+import { idDuPretire } from '../../lib/idDeHerosDuRoster';
 import { PRETIRE_DE_TEST, poserLesPretires } from '../../noyau/creation/pretireDeTest.testkit';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../../noyau/etat';
 import { t } from '../../i18n';

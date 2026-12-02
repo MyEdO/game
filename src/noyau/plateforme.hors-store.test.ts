@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from '../engine/types';
 import type { JeuDuNoyau } from './machinerieDuNoyau';
-import { enAttente, persisterLeHeros, programmer, retirerLaPlateforme, type Jeton } from './plateforme';
+import { enAttente, jetonNeuf, persisterLeHeros, programmer, retirerLaPlateforme } from './plateforme';
 import { brancherLeJeu, debrancherLeJeu, jeuBranche } from './branchement';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees } from './tablesPosees';
@@ -13,7 +13,7 @@ import { tablesPosees } from './tablesPosees';
 describe('plateforme du noyau, sans hôte', () => {
   it('tout appel sans plateforme posée lève', () => {
     expect(() => programmer(() => {}, 0)).toThrow(/Plateforme absente/);
-    expect(() => enAttente({} as Jeton)).toThrow(/Plateforme absente/);
+    expect(() => enAttente(jetonNeuf())).toThrow(/Plateforme absente/);
     expect(() => persisterLeHeros({ id: 'h' } as Combatant)).toThrow(/Plateforme absente/);
     expect(() => retirerLaPlateforme()).toThrow(/Plateforme absente/);
   });

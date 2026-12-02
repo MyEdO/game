@@ -275,18 +275,6 @@ export interface RollFlowLens<P extends PendingBase, Slot extends PendingBase = 
   teste: (s: Jeu, slot: Slot, actor: Combatant, p: P) => CeQueTeste;
 }
 
-/**
- * ISSUE CANONIQUE d'un jet — source UNIQUE de « a-t-il réussi + de combien ». `won` = la réussite
- * RÉELLE du flux (la MÊME que lit la narration et l'« Appliquer ») ; `sl` = le Degré de Réussite
- * courant. La fabrique en DÉRIVE le gating des verbes d'influence (`failed = !outcome(slot).won`) :
- * un flux ne déclare plus un prédicat `failed` SÉPARÉ, qui pouvait DIVERGER de l'issue (bug `activity` :
- * la narration lisait `combinedLevel`, l'ancien `failed` lisait skill-1 → Chance/Résilience mal gatées).
- *
- * SCELLÉE (#275 Décision 2, `TestOutcome`, `engine/testOutcome.ts`) — un flux ne peut plus renvoyer un
- * littéral `{won, sl}` forgé : seul `TestOutcome.seal(...)` construit cette issue.
- */
-export type RollOutcome = TestOutcome;
-
 export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = P, Ctx = void> {
   /** Clé du pending dans le store (ex. `'pendingBattement'`). */
   key: Exclude<keyof Jeu, 'journal'> & string;
@@ -323,12 +311,12 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
   /** Patch de RELANCE (défaut : `resolve`) — utile en Test opposé où l'adversaire garde son jet figé. */
   reresolve?: (s: Jeu, slot: Slot, actor: Combatant, get: Get, p?: P) => Partial<Slot> | null;
   /**
-   * ISSUE CANONIQUE du slot (cf. `RollOutcome`) : SOURCE UNIQUE de « réussi + de combien ». La fabrique
+   * ISSUE CANONIQUE du slot, SCELLÉE (#275 Décision 2 : seul `TestOutcome.seal` la construit) : SOURCE UNIQUE de « réussi + de combien ». La fabrique
    * DÉRIVE d'elle le gating de la Chance/Pacte/Résistance (`failed = !outcome(slot).won`), sans
    * prédicat `failed` séparé qui pourrait DIVERGER de l'issue réelle du flux. `won` lit un jet EXISTANT ;
    * le « a-t-il été lancé ? » reste porté par `rolled(slot)` (Chance : LDB 12, jet propre raté, 1× max).
    */
-  outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => RollOutcome;
+  outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => TestOutcome;
   /**
    * ISSUE JOURNALISÉE du flux — la MÊME donnée que la fenêtre montre (`describeX` de `flowOutcomes`),
    * DÉCLARÉE ici et rendue par le verbe terminal `apply` : le site d'acquittement ne compose plus la
@@ -497,7 +485,7 @@ export interface RollFlowHandlers {
    *  que le seam ouvre (`isFailed = !won`). Un flux dont le `won` contredit ses propres chiffres ne
    *  peut avoir de ligne à la fois VRAIE et alignée sur le seam — d'où la garde
    *  `rollflow-outcome-invariant`. `null` si le pending est fermé ou le `pid` inconnu. */
-  outcomeOf: (get: Get, pid?: string) => RollOutcome | null;
+  outcomeOf: (get: Get, pid?: string) => TestOutcome | null;
   /**
    * VERBE TERMINAL — acquittement : DÉRIVE l'issue du flux (`spec.issue`) et la rend, UNE fois, sur
    * son canal (`spec.issueChannel`). C'est LE point de journalisation des flux à fenêtre : un site
@@ -548,7 +536,7 @@ const fermetureDuLancer = (rolled: boolean): FermetureDuJet | null => (rolled ? 
 
 /** Résistance (Menace), LDB 10 l.1016-1020 : un slot tagué `menace`, un auto-succès qui AMÉLIORE l'issue posée
  *  (`resistanceImproves`), une spec du talent encore disponible ce jour. Fenêtre de `opResist`. */
-function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: RollOutcome): FermetureDuJet | null {
+function fermetureDeLaResistance(actor: Combatant, menace: string | undefined, rolled: boolean, outcome: TestOutcome): FermetureDuJet | null {
   if (!menace) return 'sansMenace';
   if (!resistanceImproves(actor, rolled ? { won: outcome.won, sl: outcome.sl } : null)) return 'jetReussi';
   return availableResistance(actor, menace) == null ? 'sansResistance' : null;
@@ -609,7 +597,7 @@ function opForceSuccess<P extends PendingBase>(
  *  spec du talent, consommée 1× par séance (compteur `resistanceUsed`, remis par `restoreFortune`).
  *  Fenêtre : avant le jet comme après (`resistanceImproves` — l'auto-succès REMPLACE l'issue posée). */
 function opResist<P extends PendingBase>(
-  slot: P, actor: Combatant | undefined, rolled: boolean, outcome: RollOutcome,
+  slot: P, actor: Combatant | undefined, rolled: boolean, outcome: TestOutcome,
   resolveResist: (sl: number) => Partial<P> | null, commit: Commit<P>,
 ): void {
   if (!actor || fermetureDeLaResistance(actor, slot.menace, rolled, outcome)) return;
