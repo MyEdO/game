@@ -19,7 +19,7 @@ import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scene, hero, NPC, P, flowOf, flagWhen, testNode, poste, resetIds, projectDoc, remetLeDocument } from '../lib.mjs';
-import { dailyWaterLitres, emptyNarratif } from '../../../../src/noyau/index.ts';
+import { dailyWaterLitres, effetDArgentDuGroupe, emptyNarratif } from '../../../../src/noyau/index.ts';
 
 /** Construction PURE du document de projet : la SOURCE possède 100 % de la donnée de l'artefact
  *  (`projets/jeu-de-role/campagnes/loup-et-saumure/loup-et-saumure-projet.json`), le CLI ci-dessous n'en est que la voie
@@ -190,7 +190,7 @@ scenes.push(scene({
               label: 'Accepter la commission (40 CO, le Grimm à quai)',
               when: { kind: 'flag', expr: '!ls_commission_acceptee' },
               flow: flowOf([
-                { type: 'giveMoney', montant: { gold: 40 } },
+                effetDArgentDuGroupe({ gold: 40 }),
                 // saboteurDR: -2 [maison] — le sabotage discret de l'affréteuse Kramer pèse sur les Tests
                 // d'équipage de COMBAT dès le départ (MDG 14 l.45-47), posé par cette MÊME commission qui
                 // embarque Kramer à bord. Levé au démasquage (nuit du chat) via `adjustVessel { saboteurDR: 0 }`.
@@ -257,19 +257,19 @@ scenes.push(scene({
             {
               id: 'faire-petit-sacrifice',
               label: 'Faire un petit sacrifice (une pièce jetée à la mer)',
-              flow: flowOf([{ type: 'giveMoney', montant: { gold: -1 } }, { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'petit-sacrifice' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -1 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'petit-sacrifice' } }] }]),
               next: { id: 'a-petit' },
             },
             {
               id: 'faire-sacrifice-moyen',
               label: 'Faire un sacrifice moyen (une gemme de votre bourse)',
-              flow: flowOf([{ type: 'giveMoney', montant: { gold: -20 } }, { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'sacrifice-moyen' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -20 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'sacrifice-moyen' } }] }]),
               next: { id: 'a-moyen' },
             },
             {
               id: 'faire-grand-sacrifice',
               label: 'Faire un grand sacrifice (une vache entière, la moitié des provisions)',
-              flow: flowOf([{ type: 'giveMoney', montant: { gold: -50 } }, { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'grand-sacrifice' } }] }]),
+              flow: flowOf([effetDArgentDuGroupe({ gold: -50 }), { type: 'ops', on: 'navire', ops: [{ op: 'manann', facteur: { id: 'grand-sacrifice' } }] }]),
               next: { id: 'a-grand' },
             },
             { id: 'demander-origine-ordre', label: 'Lui demander l’origine de son ordre', next: { id: 'a-origine' } },
@@ -431,8 +431,8 @@ scenes.push(scene({
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
-        { type: 'giveXp', amount: 150 },
-        { type: 'giveMoney', montant: { gold: 15 } },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 150 }] },
+        effetDArgentDuGroupe({ gold: 15 }),
         OBJ('Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
         { type: 'journal', desc: 'La Dent de Manann amène son pavillon à mi-coque — la cogue se rend. Des épaves flottent : Séquestre à faire valoir à quai.' },
         // Pas de transition en dur : l'abordage n'est qu'une INTERRUPTION de la traversée. Le combat gagné,
@@ -611,8 +611,8 @@ scenes.push(scene({
       threat: { camp: 'ennemis', tier: 'dangereuse' },
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_olg_vaincu' },
-        { type: 'giveXp', amount: 250 },
-        { type: 'giveMoney', montant: { gold: 40 } },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 250 }] },
+        effetDArgentDuGroupe({ gold: 40 }),
         { type: 'journal', desc: 'Olg Blóðsalt tombe. Le Serpent-de-Sel amène pavillon — la prise à armer, ~40 survivants à répartir sur deux coques.' },
         // Pas de transition en dur : l'abordage n'INTERROMPT que la traversée. Le voyage REPREND vers SA
         // destination (Salzenmund) et accoste ; l'épilogue se joue à l'ARRIVÉE au quai, gaté par la livraison
@@ -660,9 +660,9 @@ scenes.push(scene({
             label: 'Toucher la solde de la mission (parts + prime)',
             when: { kind: 'flag', expr: '!ls_solde_versee' },
             flow: flowOf([
-              { type: 'giveMoney', montant: { gold: 60 } },
+              effetDArgentDuGroupe({ gold: 60 }),
               { type: 'setFlag', flag: 'ls_solde_versee' },
-              { type: 'giveXp', amount: 100 },
+              { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
               { type: 'clearObjective' }, // fin d'acte : la pile d'objectifs de la campagne est vidée
               { type: 'journal', desc: 'Köhler verse la solde et la prime d’Olg. Le chantier attend le Grimm — carénage enfin, critiques réparés.' },
             ]),

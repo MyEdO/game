@@ -1644,7 +1644,7 @@ export function createCombatSlice(get: Get, set: Set) {
         return;
       }
       // Clé = `<actionId>:eff:<index dans flowEffects(action.flow)>` (cf. `entityPickables`) : c'est l'ACTION authorée
-      // qu'on grappille, une feuille donneuse (`giveTrapping`, `giveMoney`) encore jouable. L'effet de JEU donne (#2312) ;
+      // qu'on grappille, une feuille donneuse (`giveTrapping`, feuille d'argent) encore jouable. L'effet de JEU donne (#2312) ;
       // une feuille LITTÉRALE ne porte aucun canal de dés : le retrait de la feuille ramassée qui suit ne peut pas passer
       // devant un dé (#1508).
       const [actionId, , idxStr] = key.split(':');

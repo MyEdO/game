@@ -53,7 +53,7 @@ describe('Scénario « Effets scriptés » : moteurs orphelins câblés à un d�
     const autel = scene.entities.find((e) => e.id === 'autel')!;
     seedBattleRng(1);
     runFlow(banc.getState, banc.setState, autel.usable!.actions![0].flow);
-    expect(banc.getState().party.find((h) => h.id === p.id)!.xp).toBe(20); // reward authoré (giveXp)
+    expect(banc.getState().party.find((h) => h.id === p.id)!.xp).toBe(20); // reward authoré (op px)
     expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/entend/);
   });
 

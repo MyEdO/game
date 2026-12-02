@@ -8288,9 +8288,9 @@ export function finishVictory(get: Get, set: SetFn): void {
   finalizeBattle(get, set);
   set({ battle: { ...get().battle!, over: 'victoire', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.victoire')))] } });
   bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
-  // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (XP/or/butin)
+  // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après, + la liste des vaincus (groupée par nom). L'écran (VictoryScreen) lit `pendingVictory`.
-  const xpBefore = get().party[0]?.xp ?? 0;
+  const xpBefore = Object.fromEntries(get().party.map((h) => [h.id, h.xp ?? 0]));
   const brassBefore = toBrass(partyMoneyTotal(get));
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS au clic « Continuer »
@@ -10433,7 +10433,11 @@ export const TABLES = {
       set({
         pendingVictory: {
           ...c.ecran,
-          xp: Math.max(0, (get().party[0]?.xp ?? 0) - c.xpAvant),
+          xp: Object.fromEntries(get().party.flatMap((h) => {
+            const avant = c.xpAvant[h.id];
+            const gain = avant === undefined ? 0 : (h.xp ?? 0) - avant;
+            return gain > 0 ? [[h.id, gain]] : [];
+          })),
           gold: fromBrass(Math.max(0, toBrass(partyMoneyTotal(get)) - c.laitonAvant)),
         },
       });

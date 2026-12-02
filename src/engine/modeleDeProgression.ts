@@ -2,8 +2,9 @@
  * Modèles de progression par PX : le héros porte sa clé (`Combatant.progression`, absent = `'4e'`), choisie par clé
  * comme `bodyShape` choisit sa table de localisation (`hitLocationByShape`) ; chaque modèle porte en DONNÉE ce qui
  * diverge, chaque lecteur garde un seul corps. LDB 07 ; LDB 23 l.66-72, l.132-136 ; CRB 018 l.19-27, l.67-73 ;
- * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35
+ * CRB 045 ; CRB 048 l.45, l.72, l.214-226 ; CRB 116 l.35 ; LDB 51 l.232-249 ; CRB 076 l.127-138
  */
+import { garanti } from '../lib/garanti';
 import type { Combatant } from './types';
 
 export type CleDeProgression = '4e' | '5e';
@@ -33,6 +34,30 @@ export interface ChampsDesReserves {
 /** Les devoirs du rang, faute de Revenus : redescendre d'un Niveau depuis le Niveau `niveau` ou au-delà, ou, au
  *  dernier Niveau de la carrière, le Test de gain quand même, dont l'échec coûte un Standing. */
 export type DevoirsDuPouvoir = { type: 'retrogradation'; niveau: number } | { type: 'testDeGain' };
+
+/** Un poste du barème de récompense : des PX fixes, ou une fourchette `[min, max]` dans laquelle le scénario choisit. */
+export type Recompense = number | readonly [min: number, max: number];
+
+/** Barème de récompense en PX de la 4e : séance, fin d'aventure, fin de campagne par Performance, et bonus. LDB 51 l.234,
+ *  l.242-249 */
+const RECOMPENSES_4E = {
+  'seance/insuffisante': 75, 'seance/bonne': 100, 'seance/exceptionnelle': 125,
+  'finDAventure/insuffisante': 100, 'finDAventure/bonne': 150, 'finDAventure/exceptionnelle': 200,
+  'finDeCampagne/insuffisante': 150, 'finDeCampagne/bonne': 200, 'finDeCampagne/exceptionnelle': 250,
+  bonus: [25, 50],
+} as const satisfies Readonly<Record<string, Recompense>>;
+
+/** Barème de récompense en PX de la 5e. CRB 076 l.129-138 */
+const RECOMPENSES_5E = {
+  survie: 50, pnjSauve: [10, 25], information: [10, 25], antagoniste: [10, 25], objectifMineur: [10, 25],
+  objectifPrincipal: [25, 100], serieDAventures: [100, 200],
+} as const satisfies Readonly<Record<string, Recompense>>;
+
+/** Un poste du barème de récompense, d'une édition ou de l'autre. */
+export type PosteDeRecompense = keyof typeof RECOMPENSES_4E | keyof typeof RECOMPENSES_5E;
+
+/** Le terme de `Formula` qui lit un poste du barème sur le modèle du référent ; `valeur` choisit dans la fourchette. */
+export interface TermeDeBareme { bareme: PosteDeRecompense; valeur?: number }
 
 export interface ModeleDeProgression {
   /** Points ajoutés à la valeur par Augmentation. */
@@ -64,6 +89,8 @@ export interface ModeleDeProgression {
  *  de carrière (sous `faveur-rumeur-se-repand`) ou un Échelon de Statut ; `devoirElfique`, l'Activité qu'un elfe doit à
  *  l'ouverture : sous la règle optionnelle `interlude-devoir-elfique` pour trois semaines au moins, ou toujours. */
   intermede: { soinComplet: boolean; pieceSansRevenus: boolean; devoirsDuPouvoir: DevoirsDuPouvoir; tableDuPersonnage: string; tableRegionale?: string; faveurRompue: 'niveau' | 'echelon'; devoirElfique: 'regleOptionnelle' | 'toujours' };
+  /** Le barème de récompense en PX de l'édition. */
+  recompenses: Readonly<Partial<Record<PosteDeRecompense, Recompense>>>;
 }
 
 export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeProgression>> = {
@@ -80,6 +107,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: true, premierNiveauSeul: false, tuteur: { des: 2, faces: 10, parTranche: 100 } }, // LDB 23 l.66-72
     reserves: { resilience: 'resilience', determination: 'resolve', baseDeLaFortune: 'fate', perteDeResilience: 'resilience' }, // LDB 17 l.9-81
     intermede: { soinComplet: false, pieceSansRevenus: false, devoirsDuPouvoir: { type: 'retrogradation', niveau: 3 }, tableDuPersonnage: 'tableau-des-evenements', faveurRompue: 'niveau', devoirElfique: 'regleOptionnelle' }, // LDB 22 l.5 ; LDB 23 l.5, l.33, l.54-56, l.141
+    recompenses: RECOMPENSES_4E,
   },
   '5e': {
     pas: 5, // CRB 045 l.15
@@ -94,6 +122,7 @@ export const MODELES_DE_PROGRESSION: Readonly<Record<CleDeProgression, ModeleDeP
     apprentissage: { test: false, premierNiveauSeul: true, tuteur: { des: 4, faces: 10, parTranche: null } }, // CRB 048 l.224-226
     reserves: { resilience: 'fate', determination: 'fortune', baseDeLaFortune: 'fortuneDeBase', perteDeResilience: 'fortuneDeBase' }, // CRB 116 l.35 ; CRB 025 l.15
     intermede: { soinComplet: true, pieceSansRevenus: true, devoirsDuPouvoir: { type: 'testDeGain' }, tableDuPersonnage: 'evenements-de-personnage', tableRegionale: 'evenements-regionaux', faveurRompue: 'echelon', devoirElfique: 'toujours' }, // CRB 044 l.19, l.21-22 ; CRB 046 l.5 ; CRB 047 l.5 ; CRB 048 l.19, l.35, l.176, l.206
+    recompenses: RECOMPENSES_5E,
   },
 };
 
@@ -102,3 +131,23 @@ export const cleDeProgression = (hero: Pick<Combatant, 'progression'>): CleDePro
 
 /** Le modèle de progression de `hero`. */
 export const modeleDe = (hero: Pick<Combatant, 'progression'>): ModeleDeProgression => MODELES_DE_PROGRESSION[cleDeProgression(hero)];
+
+/** Les postes du barème des deux éditions, dans l'ordre des modèles. */
+export const POSTES_DE_RECOMPENSE = [...Object.keys(RECOMPENSES_4E), ...Object.keys(RECOMPENSES_5E)] as PosteDeRecompense[];
+
+/** Le poste `bareme` du barème : sa valeur fixe, ou sa fourchette. */
+export const recompenseDuPoste = (bareme: PosteDeRecompense): Recompense =>
+  garanti(Object.values(MODELES_DE_PROGRESSION).map((m) => m.recompenses[bareme]).find((r) => r !== undefined), bareme, 'poste du barème');
+
+/** Les PX du terme de barème `t` pour `hero` : le poste lu sur son modèle, sa `valeur` choisie s'il est une fourchette ; un
+ *  poste de l'autre édition vaut 0. */
+export function pxDuBareme(hero: Pick<Combatant, 'progression'>, t: TermeDeBareme): number {
+  const r = modeleDe(hero).recompenses[t.bareme];
+  if (r === undefined) return 0;
+  return typeof r === 'number' ? r : garanti(t.valeur, t.bareme, 'valeur choisie dans la fourchette du poste');
+}
+
+/** SEUL crédit de PX d'un héros : toute récompense en PX passe ici. */
+export function crediterLesPx(hero: Combatant, px: number): void {
+  hero.xp = (hero.xp ?? 0) + px;
+}

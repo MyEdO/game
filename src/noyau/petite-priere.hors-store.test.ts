@@ -18,7 +18,7 @@ import { texteDe } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const reward = flowFromEffects([{ type: 'giveXp', amount: 50 }]);
+const reward = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] }]);
 
 /** Un héros NON-Béni auquel on garantit d'être « entendu » (Prière avancée → seuil très haut). */
 function laypersonSurePray(): Combatant {
@@ -37,7 +37,7 @@ describe('Petites Prières (LDB 25) — effet de scène', () => {
     banc.setState({ party: [p], journal: [] });
     banc.getState().ensemencerLeTirage(1);
     applyEffects(banc.getState, banc.setState, [{ type: 'petitePriere', heroId: p.id, reward }]);
-    expect(banc.getState().party[0].xp).toBe(50); // reward (giveXp) exécuté
+    expect(banc.getState().party[0].xp).toBe(50); // reward (op px) exécuté
     expect(banc.getState().journal.map((e) => texteDe(e)).join('\n')).toMatch(/entendent/);
   });
 
