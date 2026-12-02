@@ -2,6 +2,7 @@
  * Les PORTES D'ENTRÉE du noyau jugent sous le catalogue qu'elles reçoivent (#5070, étape B) : une donnée qui désigne
  * une entrée absente de l'index des ids, présente au catalogue passé, passe chaque porte ; un id mort y est refusé.
  */
+import { sousLeBanc } from './persistance/save.testkit';
 import { describe, it, expect } from 'vitest';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { emptyStatblock } from '../data/valeursNeuves';
@@ -47,7 +48,7 @@ const projet = (s: Scene) => ({ type: 'projet', id: 'projet-des-portes', label: 
 
 /** Le texte de la save d'un état où la scène courante est `s`, et où l'instance de `s` réinjecte `entites`. */
 const save = (s: Scene, entites: SceneEntity[] = []): string =>
-  exporterLaSauvegarde(snapshotSave({ ...etatInitialDuJeu(), scene: s, sceneInstances: { [s.id]: { entitesChangees: entites } } } as EtatDeJeu, '2026-11-26T00:00:00.000Z'));
+  exporterLaSauvegarde(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: s, sceneInstances: { [s.id]: { entitesChangees: entites } } } as EtatDeJeu), '2026-11-26T00:00:00.000Z'));
 
 const erreursDeSchema = (s: Scene) => validateScene([s], undefined, undefined, CAT).filter((w) => w.level === 'error');
 

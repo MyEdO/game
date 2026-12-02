@@ -22,7 +22,7 @@ const sansPersistance = (): void => {};
 export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES, ...PILOTAGE }), JEU, sansPersistance);
 
 /** La sauvegarde de la partie `o`, datée de `date`. */
-export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date, REGLES);
+export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date);
 
 /** La partie de la sauvegarde `save`, rouverte aux dés que la sauvegarde a gardés, sous le pilotage du projet. */
 export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde(save, JEU, sansPersistance, 0, PILOTAGE);
