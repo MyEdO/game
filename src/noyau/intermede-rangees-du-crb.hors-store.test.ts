@@ -14,6 +14,9 @@ import { findDiseaseById } from '../data';
 import { ouvrirLeBanc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { tableDIntermede, evenementDuJet } from './verdictsDInterlude';
+import { modalOwnerOf } from './modalArbiter';
+import { canFixDie } from './netOwnership';
+import { WORLD_STEP_OWNER } from './pendings';
 
 const REGIONAUX = 'evenements-regionaux';
 const PERSONNAGE = 'evenements-de-personnage';
@@ -36,16 +39,21 @@ function heros(id: string, dieu?: string): Combatant {
 }
 
 /** L'interlude ouvert pour `party`, la régionale posée sur `regionale`, chaque héros sur une rangée sans effet, les dés
- *  du monde posés par `deDuMonde` ; rend le banc et les étapes jouées. */
+ *  du monde posés par `deDuMonde` ; rend le banc, les étapes jouées et, pour chaque dé du monde, le propriétaire de sa
+ *  fenêtre et si le siège local peut le poser. */
 function intermede(party: Combatant[], regionale: number, deDuMonde?: number) {
   const banc = ouvrirLeBanc({ graine: 11, desFixes: true, etat: { party, screen: 'interlude', bank: [] } });
   banc.actions.ouvrirLInterlude(1);
+  const proprietaires: { proprietaire: ReturnType<typeof modalOwnerOf>; posable: boolean }[] = [];
   const etapes = draineEtapes(banc.getState, 80, (e) => {
     if (e.table && !e.table.result) return e.kind === 'evenementRegional' ? regionale : calme(PERSONNAGE);
-    if (e.kind === 'operationsDuMondeDe' && deDuMonde !== undefined) return deDuMonde;
+    if (e.kind === 'operationsDuMondeDe') {
+      proprietaires.push({ proprietaire: modalOwnerOf(banc.getState() as never), posable: canFixDie(banc.getState(), WORLD_STEP_OWNER) });
+      return deDuMonde;
+    }
     return undefined;
   });
-  return { banc, etapes, h: (id: string) => banc.getState().party.find((x) => x.id === id)! };
+  return { banc, etapes, proprietaires, h: (id: string) => banc.getState().party.find((x) => x.id === id)! };
 }
 
 describe('Grand Procession — le dieu tiré une fois à la porte, l’Avantage aux dévots (CRB 046 l.9)', () => {
@@ -54,9 +62,10 @@ describe('Grand Procession — le dieu tiré une fois à la porte, l’Avantage 
   const [premier, second] = tirage.dieux;
 
   it('un seul dé du monde pour le groupe, à l’étendue de la liste des dieux ; seul le dévot du dieu tiré reçoit les ops', () => {
-    const { banc, etapes, h } = intermede([heros('A', premier), heros('B', second), heros('C')], r.min, 1);
+    const { banc, etapes, proprietaires, h } = intermede([heros('A', premier), heros('B', second), heros('C')], r.min, 1);
     const des = etapes.filter((e) => e.kind === 'operationsDuMondeDe');
     expect(des, 'le dieu se tire UNE fois pour la période').toHaveLength(1);
+    expect(proprietaires, 'le dé appartient au monde, que le siège local tient').toEqual([{ proprietaire: WORLD_STEP_OWNER, posable: true }]);
     expect(des[0].de?.spec).toEqual({ n: 1, sides: tirage.dieux.length });
     const jetons = (id: string) => (h(id).activeEffects ?? []).filter((e) => e.reverseToken);
     expect(jetons('A').map((e) => e.reverseToken?.sens)).toEqual(tirage.ops.filter((o) => o.op === 'grantReverseToken').map((o) => o.sens));

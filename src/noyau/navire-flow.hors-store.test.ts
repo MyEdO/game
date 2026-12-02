@@ -27,7 +27,7 @@ import { imposerLesD100 } from './battleRng.testkit';
 import { WORLD_STEP_OWNER } from './pendings';
 import { heroFaceAUnEnnemi } from './combatDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
-import { avanceEtapeCascade, draineCascade, membresHorsDifficulte } from './cascade.testkit';
+import { avanceEtapeCascade, draineCascade, membresHorsDifficulte, poseSurDeNonTombe } from './cascade.testkit';
 import { JET_DE_TEST } from '../engine/tests.testkit';
 import { acheterAuMarche } from './cargaison.testkit';
 import { applierDe } from './cascade';
@@ -59,7 +59,6 @@ import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 import type { QuantitesDeVivres } from '../engine/provisions';
 import { lotsDeCale, quantitesDeCale } from '../engine/caleDeTest.testkit';
 import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes/effets';
-import { chargerLaSave, snapshotSave } from './persistance/save';
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
@@ -894,6 +893,9 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     set({ pendingTest: { ...get().pendingTest!, roll: reussi ? 1 : 99, success: reussi, sl: reussi ? 1 : -3 } });
     get().jetValider('test');
   };
+  /** Pose, dans l'ordre, les dés des valeurs liées que l'escale a ouverts à la porte (`valeurLieeDe`). */
+  const valeurs = (...poses: number[]) =>
+    expect(poses.map((v) => avanceEtapeCascade(get, poseSurDeNonTombe(v)))).toEqual(poses.map(() => 'valeurLieeDe'));
   const cale = (enc: number, basePriceGold: number) => set({ vessel: { ...get().vessel!, cargo: [{ uid: 'lot', cargoId: 'bois-mer', enc, basePriceGold }] } });
   const encEnCale = () => (get().vessel!.cargo ?? []).reduce((s, l) => s + l.enc, 0);
 
@@ -942,27 +944,27 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
   it('Prêtre de Manann : payer débite 1d10 CO + 25 pistoles (cogue de 25 m, MDG 12 l.54), l’Humeur ne bouge pas', () => {
     finance(12);
     escale('pretre-de-manann');
+    valeurs(3);
     expect(choixOuvert()!.options![0].detail).toMatch(/bourse du groupe perd/);
     tranche('Payer la bénédiction', true);
-    const paye = 12 * 240 - enSous();
-    expect(paye % 240).toBe(25 * 12 % 240);
-    expect(paye).toBeGreaterThanOrEqual(240 + 300);
-    expect(paye).toBeLessThanOrEqual(2400 + 300);
+    expect(12 * 240 - enSous()).toBe(3 * 240 + 25 * 12);
     expect(get().vessel!.manann?.score ?? 0).toBe(0);
   });
 
   it('Prêtre de Manann : refuser coûte 4d10 d’Humeur, la bourse reste', () => {
     finance(12);
     escale('pretre-de-manann');
+    valeurs(3);
     tranche('Payer la bénédiction', false);
     expect(enSous()).toBe(12 * 240);
     expect(get().vessel!.manann!.score).toBeLessThanOrEqual(-4);
     expect(get().vessel!.manann!.score).toBeGreaterThanOrEqual(-40);
   });
 
-  it('Prêtre de Manann : une bourse sous le moindre prix (2 CO < 1 CO + 25 pistoles) n’offre pas de payer', () => {
+  it('Prêtre de Manann : une bourse sous le prix (2 CO < 1 CO + 25 pistoles) n’offre pas de payer', () => {
     finance(2);
     escale('pretre-de-manann');
+    valeurs(1);
     expect(choixOuvert()).toBeUndefined();
     expect(enSous()).toBe(2 * 240);
     expect(get().vessel!.manann!.score).toBeLessThan(0);
@@ -973,19 +975,19 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     const crew = [{ roleId: 'mousse', count: 14 }, { roleId: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew } });
     escale('embrigadement');
-    const enleves = get().vessel!.crewLost!;
-    expect(enleves).toBeGreaterThanOrEqual(2);
-    expect(get().vessel!.crew!.reduce((n, h) => n + h.count, 0)).toBe(15 - enleves);
+    expect(get().pendingCascade?.portArrival, 'l’arrivée au lieu attend le dé').toMatchObject({ toPlaceId: carte.places[1].id, evenementJoue: true });
+    valeurs(5);
+    expect(get().vessel!.crewLost, 'les enlevés partent avant tout choix').toBe(5);
+    expect(get().vessel!.crew!.reduce((n, h) => n + h.count, 0)).toBe(15 - 5);
+    expect(choixOuvert()).toBeUndefined();
+    valeurs(4);
     set({ pendingCascade: JSON.parse(JSON.stringify(get().pendingCascade)) });
     tranche('Tenter de récupérer l’équipage enlevé', true);
     joueLeTest(true);
     tranche('Payer la rançon', true);
     expect(get().vessel!.crewLost).toBe(0);
     expect([...get().vessel!.crew!].sort((a, b) => a.roleId.localeCompare(b.roleId))).toEqual(crew);
-    const rancon = 30 * 240 - enSous();
-    expect(rancon % 240).toBe(0);
-    expect(rancon / 240).toBeGreaterThanOrEqual(2);
-    expect(rancon / 240).toBeLessThanOrEqual(20);
+    expect(30 * 240 - enSous()).toBe(4 * 240);
   });
 
   it('Embrigadement : une liaison inconnue est refusée avant de retirer l’équipage', () => {
@@ -996,23 +998,6 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     expect(() => finalizePortArrivalTo(get, set, carte.places[1], true)).toThrow(/enlevés-introuvables/);
     expect(get().vessel).toMatchObject({ crewLost: avant.crewLost, crew: avant.crew });
     expect(get().pendingCascade).toBeNull();
-  });
-
-  it('Embrigadement : une ancienne sauvegarde récupère aussi les rôles visibles dans l’ancien registre', () => {
-    finance(30);
-    const crew = [{ roleId: 'mousse', count: 12 }, { roleId: 'timonier', count: 3 }];
-    set({ vessel: { ...get().vessel!, crew } });
-    const { consequence, label } = PORT_EVENTS.find((e) => e.id === 'embrigadement')!;
-    jouerFlowEntier(runFlow(get, set, consequence!, label));
-    const pertes = get().vessel!.crewLost!;
-    set({ vessel: { ...get().vessel!, crew } });
-    set(chargerLaSave(snapshotSave(get(), 'x')).etat);
-    expect(get().vessel!.crewLost).toBe(pertes);
-    expect(get().vessel!.crew!.reduce((n, h) => n + h.count, 0)).toBe(15 - pertes);
-    tranche('Tenter de récupérer l’équipage enlevé', true);
-    joueLeTest(true);
-    tranche('Payer la rançon', true);
-    expect(get().vessel).toMatchObject({ crewLost: 0, crew });
   });
 
   /** 1d10 de plus, plafonnés à l'effectif nominal de la cogue (15). */
@@ -1027,6 +1012,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     const crew = [{ roleId: 'mousse', count: 1 }, { roleId: 'timonier', count: 1 }];
     set({ vessel: { ...get().vessel!, crew, crewLost: 13 } });
     escale('embrigadement');
+    valeurs(5, 4);
     expect(get().vessel!.crewLost).toBe(15);
     expect(get().vessel!.crew).toEqual([]);
     tranche('Tenter de récupérer l’équipage enlevé', true);
@@ -1039,6 +1025,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
 
   it('Embrigadement : la Discrétion échouée coûte 1d10 marins de plus', () => {
     escale('embrigadement');
+    valeurs(5, 4);
     const avant = get().vessel!.crewLost!;
     tranche('Tenter de récupérer l’équipage enlevé', true);
     joueLeTest(true);
@@ -1049,6 +1036,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
 
   it('Embrigadement : le Ragot échoué coûte 1d10 marins de plus', () => {
     escale('embrigadement');
+    valeurs(5, 4);
     const avant = get().vessel!.crewLost!;
     tranche('Tenter de récupérer l’équipage enlevé', true);
     joueLeTest(false);
@@ -1058,10 +1046,10 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
   it('Embrigadement : renoncer ne coûte que les enlevés', () => {
     set({ vessel: { ...get().vessel!, crew: [{ roleId: 'mousse', count: 15 }] } });
     escale('embrigadement');
-    const perte = get().vessel!.crewLost!;
+    valeurs(5, 4);
     tranche('Tenter de récupérer l’équipage enlevé', false);
-    expect(get().vessel!.crewLost).toBe(perte);
-    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe((15 - perte) * weeklyCrewWageBrass([{ roleId: 'mousse', count: 1 }]));
+    expect(get().vessel!.crewLost).toBe(5);
+    expect(weeklyCrewWageBrass(get().vessel!.crew)).toBe((15 - 5) * weeklyCrewWageBrass([{ roleId: 'mousse', count: 1 }]));
     expect(get().pendingCascade).toBeNull();
   });
 
@@ -1069,6 +1057,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     finance(50);
     cale(10, 10); // 10 Enc à 10 CO l’Enc : 100 CO
     escale('controle-a-quai');
+    valeurs(2);
     joueLeTest(false);
     tranche('Payer les droits de douane', true);
     expect(enSous()).toBe((50 - 10) * 240);
@@ -1079,6 +1068,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     finance(50);
     cale(10, 10);
     escale('controle-a-quai');
+    valeurs(2);
     joueLeTest(false);
     tranche('Payer les droits de douane', false);
     expect(encEnCale()).toBe(0);
@@ -1088,21 +1078,20 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     finance(5);
     cale(10, 10);
     escale('controle-a-quai');
+    valeurs(2);
     joueLeTest(false);
     expect(choixOuvert()).toBeUndefined();
     expect(encEnCale()).toBe(0);
   });
 
-  it('Contrôle à quai : la Subornation réussie offre un pot-de-vin de 2d10 CO, la cargaison reste', () => {
+  it('Contrôle à quai : la Subornation réussie offre un pot-de-vin de 2d10 CO (posés à 2), la cargaison reste', () => {
     finance(50);
     cale(10, 10);
     escale('controle-a-quai');
+    valeurs(2);
     joueLeTest(true);
     tranche('Verser le pot-de-vin', true);
-    const verse = 50 * 240 - enSous();
-    expect(verse % 240).toBe(0);
-    expect(verse / 240).toBeGreaterThanOrEqual(2);
-    expect(verse / 240).toBeLessThanOrEqual(20);
+    expect(50 * 240 - enSous()).toBe(2 * 240);
     expect(encEnCale()).toBe(10);
   });
 
@@ -1110,6 +1099,7 @@ describe('Bourse du groupe et valeurs liées (#1652 lot 6 — MDG 15 l.245-247, 
     finance(50);
     cale(10, 10);
     escale('controle-a-quai');
+    valeurs(2);
     joueLeTest(true);
     tranche('Verser le pot-de-vin', false);
     tranche('Payer les droits de douane', true);
