@@ -185,7 +185,7 @@ const cheminCi = ({ cwd = process.cwd(), fichier } = {}) =>
 const lignesCi = ({ cwd, fichier, texte } = {}) => (texte ?? texteDeCi({ cwd, fichier })).split(/\r?\n/)
 
 /** Texte de `ci.yml` sur disque. */
-export const texteDeCi = ({ cwd, fichier } = {}) => readFileSync(cheminCi({ cwd, fichier }), 'utf8')
+const texteDeCi = ({ cwd, fichier } = {}) => readFileSync(cheminCi({ cwd, fichier }), 'utf8')
 
 /**
  * Plafond de durée de CHAQUE job de `ci.yml`, en minutes — la clé `timeout-minutes` de niveau JOB,

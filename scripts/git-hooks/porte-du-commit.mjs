@@ -619,6 +619,13 @@ export function readSoldeFile(n, dir = process.cwd()) {
 /** Le chemin du solde du ticket `n`, relatif à la racine du dépôt. */
 const cheminDuSolde = (n) => `.claude/soldes/${n}.md`
 
+/** Le ticket dont `chemin` est le solde (`cheminDuSolde`), `null` pour tout autre chemin. PURE.
+ *  @param {string} chemin @returns {number | null} */
+export function ticketDuSolde(chemin) {
+  const n = Number(/^\.claude\/soldes\/(\d+)\.md$/.exec(chemin)?.[1])
+  return Number.isInteger(n) && cheminDuSolde(n) === chemin ? n : null
+}
+
 /** Le solde de chacun des tickets `ns` que `commit` (`diffDuCommit`) EMPORTE, dans leur ordre, `null`
  *  s'il n'y est pas : UNE lecture pour tous (`contenus`). @param {number[]} ns @returns {(string | null)[]} */
 export function soldesEmportes(commit, ns) {

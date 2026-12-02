@@ -160,6 +160,9 @@ export const ECRIT_LU = {
     ],
     raison: RETRAIT_WORKTREE_FERME +
       'session-start.mjs importe compat-cli.mjs : chargerRegistres ne fait que charger les registres de hooks ; runCompat et atomicWrite ne sont pas appelés, et la porte import.meta.main reste fermée ; ' +
+      'essai.test.mjs (#5573) joue essai.mjs dans des dépôts instanceDeDepot sous os.tmpdir(), retirés en finally : essai.mjs y écrit des objets git libres (stagerDuTravail, ecrireArbre, commitSansRef sur un index emprunté), ' +
+      'les mémos d’analyse de produireLesMiroirs sous <git-common-dir>/hooks-git/memos-analyse/ du dépôt forgé, et, sous un mkdtempSync d’os.tmpdir() retiré en finally, la copie de l’index, COMMIT_EDITMSG et les sorties de ses lancements de fond ; ' +
+      'son banc de lancerEnFond écrit sa sortie sous un mkdtempSync d’os.tmpdir() ; l’arbre de travail jugé n’est jamais écrit (produireLesMiroirs sous disque: false, éprouvé par le banc) ; ' +
       'patchCodex.test.mjs écrit son fichier et sa jonction réels uniquement sous mkdtempSync de os.tmpdir(), puis unlinkSync et rmSync en finally ; ' +
       'superviserProcessus.test.mjs écrit ses lanceurs, PID, battements et résultats JSON dans mkdtempSync de os.tmpdir(), puis rmSync en finally ; ses enfants écrivent ces seuls chemins temporaires ; ' +
       'operationsFs.test.mjs écrit sous deux mkdtempSync de os.tmpdir() (racine refusée par l’interception, dehors permis), vérifie la racine vide, puis rmSync en finally ; ' +
@@ -297,6 +300,7 @@ export const ECRIT_LU = {
       'session-start.mjs importe compat-cli.mjs ; le préflight charge registre.mjs dynamiquement via chargerRegistres, jamais runCompat ni atomicWrite ; session-start.test.mjs importe directement bootstrap-conteneur.mjs ; ' +
       'les CLI réellement lancés par session-start.test.mjs sont inject-project-credo.mjs et bootstrap-conteneur.mjs, avec cwd, CLAUDE_PROJECT_DIR et chemin de reçu dans la fixture temporaire ; CLAUDE_CODE_REMOTE=false ferme bootstrap avant tout prérequis ; seul le reçu natif valide est écrit dans la fixture, son absence hors ops et après panne étant éprouvée ; ' +
       'session-runtime.mjs écrit cartes, bootstrap, demande d’arrêt et temporaires dans le registre machine .git/sessions ; session.test.mjs lui injecte uniquement des dossiers mkdtempSync sous os.tmpdir(), supprimés en after ; ' +
+      'session-limite.mjs ne fait que lire la queue du transcript et signale au suivi par editer de suivi.mjs, dans le dossier de suivis passé ; session-limite.test.mjs lui passe seulement des mkdtempSync sous os.tmpdir(), y écrit ses transcripts et son suivi, et les retire par t.after ; ' +
       'session-codex.mjs écrit son journal JSONL et stderr dans le dossier de registre injecté ; session-codex.test.mjs injecte seulement des mkdtempSync sous os.tmpdir(), y écrit les doubles app-server et y retire les fixtures après exit des enfants ; ' +
       'session-transitions.mjs ajoute au dossier de registre injecté le journal JSONL <id>.claude.jsonl ; session.test.mjs et session-codex.test.mjs lui injectent seulement des mkdtempSync sous os.tmpdir() ; ' +
       'session-train.test.mjs écrit ses scripts Node et PowerShell, requêtes, réponses, certificats, marqueurs JSON et journal dans ses mkdtempSync sous os.tmpdir(), retirés en finally ou t.after après la fin des processus ; le cwd réel et processusJob.cs sont seulement lus ; ' +
@@ -1029,6 +1033,28 @@ export function refusDeCouverture(noms, ecritLu = ECRIT_LU) {
   return refus
 }
 
+/**
+ * Le verdict de la TABLE des gates `gates` (ci.yml ENTIER) : couverture d'`ecritLu` (`refusDeCouverture`), lanes
+ * lisibles (`lanesDeCi`), aucune lane n'écrit ce qu'une autre lit (`conflitsEntreLanes`) : TOUS les refus.
+ * `lanes` : les lanes déclarées, vides si leur lecture refuse.
+ * Juge de `principal` et de l'essai à blanc des portes (`scripts/git-hooks/essai.mjs`).
+ * @param {{ nom: string }[]} gates @returns {{ refus: string[], lanes: { nom: string, gates: string[] }[] }}
+ */
+export function verdictDeLaTable(gates, ecritLu = ECRIT_LU) {
+  const refus = []
+  const manques = refusDeCouverture(gates.map((g) => g.nom), ecritLu)
+  if (manques.length) refus.push(`ECRIT_LU ne couvre pas ci.yml :\n${manques.map((m) => `  ${m}`).join('\n')}\n[gates] scripts/gates/toutes.mjs : ECRIT_LU.`)
+  let lanes = []
+  try {
+    lanes = lanesDeCi(gates)
+  } catch (e) {
+    refus.push(e.message)
+  }
+  const conflits = conflitsEntreLanes(lanes, ecritLu)
+  if (conflits.length) refus.push(`une lane écrit ce qu'une autre lit :\n${conflits.map((c) => `  ${c}`).join('\n')}`)
+  return { refus, lanes }
+}
+
 /** Plafond d'une gate, en millisecondes. */
 export const limiteDe = (gate) => (TIMEOUTS[gate] ?? TIMEOUTS.defaut) * 1000
 
@@ -1122,25 +1148,10 @@ export async function principal({
 
   // La couverture et les lanes se jugent sur ci.yml ENTIER, jamais sur le sous-ensemble de `--gates` :
   // une gate écartée d'un run ne rend pas la table fautive.
-  const manques = refusDeCouverture(toutesLesGates.map((g) => g.nom), ecritLu)
-  if (manques.length) {
-    journal(
-      `[gates] REFUS — ECRIT_LU ne couvre pas ci.yml :\n${manques.map((m) => `  ${m}`).join('\n')}\n` +
-        '[gates] scripts/gates/toutes.mjs : ECRIT_LU.\n',
-    )
-    return 1
-  }
-  let lanesDeclarees
-  try {
-    lanesDeclarees = lanesDeCi(toutesLesGates)
-  } catch (e) {
-    journal(`[gates] REFUS — ${e.message}\n`)
-    return 1
-  }
+  const { refus: refusDeLaTable, lanes: lanesDeclarees } = verdictDeLaTable(toutesLesGates, ecritLu)
   for (const lane of lanesDeclarees) journal(`[gates] lane ${lane.nom} (job de ci.yml) : ${lane.gates.join(', ')}\n`)
-  const conflits = conflitsEntreLanes(lanesDeclarees, ecritLu)
-  if (conflits.length) {
-    journal(`[gates] REFUS — une lane écrit ce qu'une autre lit :\n${conflits.map((c) => `  ${c}`).join('\n')}\n`)
+  if (refusDeLaTable.length) {
+    for (const refus of refusDeLaTable) journal(`[gates] REFUS — ${refus}\n`)
     return 1
   }
 

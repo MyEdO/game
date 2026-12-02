@@ -4,9 +4,11 @@
 // `generation` (randomUUID) nomme LA prise ; `creation` (ms epoch) : `performance.timeOrigin` au PID courant,
 // la mesure de l'`identite` à un PID tiers, absente si elle est indéterminée. Il refuse le second preneur en NOMMANT le premier, ou le fait
 // attendre sous une échéance ; il ne tue personne.
+// FILE (#5573) : un preneur refusé qui attend s'inscrit par un ticket `<chemin>.file/<arrivée>-<pid>-<aléa>`, au
+// texte d'un tenant ; le verrou libre ne se prend que par la tête VIVANTE de la file, l'ordre des noms.
 import { createHash, randomUUID } from 'node:crypto'
 import fsReel from 'node:fs'
-import { basename, dirname, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { NAISSANCE_ABSENTE, creationMemorisee, estPidVivant, estPidVivantDepuis } from '../guards/lib/pid.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
@@ -52,25 +54,34 @@ export function verdictDuJeton(jetons, { instance, tenant, vivant }) {
   return { ok: true }
 }
 
-/** Message de refus : ce que le verrou garde (`libelle`), qui le tient, et les deux sorties. */
+/** Le bail d'un tenant (`bailS`, en secondes), ou son attente en tête de file (`attendant`) ; vide sans âge. PURE. */
+const bailDe = (tenant) => (tenant?.bailS == null ? '' : ` (${tenant.attendant ? 'en file' : 'bail'} de ${tenant.bailS} s)`)
+
+/** La place du preneur dans la file (`place` sur `longueur`), vide hors file. PURE. */
+const placeDe = (tenant) => (tenant?.place ? `place ${tenant.place} sur ${tenant.longueur} en file` : '')
+
+/** Message de refus : ce que le verrou garde (`libelle`), qui le tient (ou la tête de file qui l'attend), l'âge de son
+ *  bail, la place du preneur, et les deux sorties. */
 export function refusVerrou({ chemin, tenant, libelle }) {
   return [
-    `[verrou] ${libelle} : tenu par le PID ${tenant.pid}`,
-    `[verrou] commande : ${tenant.commande ?? '(inconnue)'}`,
-    `[verrou] arbre : ${tenant.cwd ?? '(inconnu)'}${tenant.date ? ` · depuis ${tenant.date}` : ''}`,
+    `[verrou] ${libelle} : ${tenant.attendant ? 'libre, réservé à la tête de file,' : 'tenu par'} le PID ${tenant.pid}`,
+    `[verrou] commande : ${tenant.commande || '(inconnue)'}`,
+    `[verrou] arbre : ${tenant.cwd || '(inconnu)'}${tenant.date ? ` · depuis ${tenant.date}` : ''}${bailDe(tenant)}`,
+    ...(placeDe(tenant) ? [`[verrou] ${placeDe(tenant)}`] : []),
     `[verrou] attendre la fin, ou tuer ce PID — verrou : ${chemin}`,
   ].join('\n')
 }
 
-/** Le tenant `tenant` en UNE ligne (l'annonce d'une attente) : PID, commande, arbre, depuis. */
+/** Le tenant `tenant` en UNE ligne (l'annonce d'une attente) : PID, commande, arbre, depuis, bail, place en file. */
 export const tenantEnUneLigne = (tenant) =>
-  `PID ${tenant?.pid ?? '?'} · ${tenant?.commande || '(commande inconnue)'} · arbre ${tenant?.cwd || '(inconnu)'} · depuis ${tenant?.date ?? '(inconnu)'}`
+  `PID ${tenant?.pid ?? '?'} · ${tenant?.commande || '(commande inconnue)'} · arbre ${tenant?.cwd || '(inconnu)'} · depuis ${tenant?.date ?? '(inconnu)'}${bailDe(tenant)}${placeDe(tenant) ? ` · ${placeDe(tenant)}` : ''}`
 
 /**
- * @typedef {{ pid: number, commande?: string, cwd?: string, date?: string, generation?: string, empreinte?: string, creation?: number }} Tenant
+ * @typedef {{ pid: number, commande?: string, cwd?: string, date?: string, generation?: string, empreinte?: string, creation?: number,
+ *   bailS?: number | null, attendant?: boolean, place?: number, longueur?: number }} Tenant
  * @typedef {{ echeanceMs: number, pasMs: number, parTenant?: boolean, plafondMs?: number, annoncer?: (tenant: Tenant | null) => void }} Attente
  * @typedef {{ lireCreation: (pid: number) => number | null, toleranceMs: number, pasMs?: number,
- *   estZombie?: (pid: number) => boolean }} Identite
+ *   estZombie?: (pid: number) => boolean, lireProcessus?: (pid: number) => { commande?: string, cwd?: string } | null }} Identite
  * @typedef {{ identite?: Identite, estVivant?: (pid: number) => boolean, horloge?: () => number }} Juge
  * @typedef {{ chemin: string, libelle: string, pid?: number, commande?: string, cwd?: string,
  *   fs?: typeof fsReel, estVivant?: (pid: number) => boolean, maintenant?: () => string,
@@ -80,8 +91,13 @@ export const tenantEnUneLigne = (tenant) =>
 
 /**
  * PREND le verrou `chemin`. REND `{ etat: 'pris', liberer }` ou `{ etat: 'refus', message, tenant? }`.
- * Sans `attente`, un seul essai. Avec `attente`, un refus se rejoue tous les `pasMs` après
- * `annoncer(tenant)`, jusqu'à `echeanceMs` : à échéance, le dernier refus, jamais d'exception.
+ * Sans `attente`, un seul essai. Avec `attente`, un refus inscrit le preneur dans la FILE du verrou, puis se rejoue
+ * tous les `pasMs` après `annoncer(tenant)`, jusqu'à `echeanceMs` comptée depuis l'arrivée : à échéance, le dernier
+ * refus, jamais d'exception. Tout essai cède le verrou libre à la tête vivante de la file (refus `attendant`, qui
+ * nomme cette tête) ; un ticket mort, ou au PID réutilisé, sort de la file ; le ticket se retire à toute sortie.
+ * Le tenant d'un refus porte `bailS` et, en file, `place` et `longueur` ; sans `commande` ni `cwd`, le refus FINAL
+ * les reçoit de `identite.lireProcessus`, lu hors de l'échéance, ticket retiré ; une annonce porte le tenant tel que
+ * son texte le déclare. `commande` et `cwd` valent par défaut l'`argv` et le `cwd` du PID courant.
  * `parTenant` remet l'échéance à zéro à chaque changement de tenant : une rotation de tenants l'attend
  * alors sans fin, sauf `plafondMs`, qui borne l'attente totale quel que soit le tenant. Un verrou
  * laissé par un PID MORT, ou illisible, est REPRIS sous le verrou de reprise `<chemin>.reprise`
@@ -173,8 +189,8 @@ function etapesDePrise({
   chemin,
   libelle,
   pid = process.pid,
-  commande = '',
-  cwd = '',
+  commande = pid === process.pid ? process.argv.join(' ') : undefined,
+  cwd = pid === process.pid ? process.cwd() : undefined,
   fs = fsReel,
   estVivant = estPidVivant,
   maintenant = () => new Date().toISOString(),
@@ -193,7 +209,26 @@ function etapesDePrise({
   const secret = randomUUID()
   const empreinte = createHash('sha256').update(secret).digest('hex')
   const annule = () => ({ etat: 'refus', message: `[verrou] ${libelle} : acquisition annulée` })
-  return sousEcheance({
+  const file = `${chemin}.file`
+  const vivantEnFile = vivantSelon({ estVivant, identite, horloge })
+  /** Le nom du ticket de ce preneur dans `file`, `null` hors file. @type {string | null} */
+  let mien = null
+  const inscrire = () => {
+    if (attente && !mien) mien = inscrireEnFile({ chemin, file, pid, commande, cwd, creation, maintenant, fs })
+  }
+  const retirer = () => {
+    if (mien) fs.rmSync(join(file, mien), { force: true })
+    mien = null
+  }
+  const refus = (/** @type {Tenant} */ tenant) => {
+    const vue = mien ? lireFile({ fs, file, mien, vivant: vivantEnFile }) : null
+    return { etat: 'refus', tenant: { ...tenant, bailS: ageDe(tenant, horloge), ...(vue ? { place: vue.place, longueur: vue.longueur } : {}) } }
+  }
+  const nommer = (/** @type {Tenant} */ tenant) => {
+    const vu = completerParLePid(identite, tenant)
+    return { etat: 'refus', message: refusVerrou({ chemin, tenant: vu, libelle }), tenant: vu }
+  }
+  return nommeAuRefus(avecRetrait(sousEcheance({
     attente, horloge,
     essai: () => {
       if (signal?.aborted) return annule()
@@ -205,15 +240,115 @@ function etapesDePrise({
         const message = `[verrou] ${libelle} : jeton d'emprunt invalide (${verdict.raison})`
         return { etat: 'refus', definitif: true, message, ...('cause' in verdict ? { cause: verdict.cause } : {}) }
       }
+      const vue = lireFile({ fs, file, mien, vivant: vivantEnFile })
+      if (!vue.contientMien) mien = null
+      if (vue.tete && vue.tete.nom !== mien) {
+        inscrire()
+        const brut = lireBrut(fs, chemin)
+        const detenteur = tenantDuTexte(brut)
+        return refus(detenteur && vivant(detenteur, brut) ? detenteur : { ...vue.tete.tenant, attendant: true })
+      }
       const prise = prendreUneFois({ chemin, libelle, pid, commande, cwd, fs, vivant, maintenant, creation, dormir, empreinte })
       if (prise.etat === 'pris') {
+        retirer()
         if (signal?.aborted) { prise.liberer(); return annule() }
         prise.env = { [variableDuVerrou(chemin)]: JSON.stringify({ version: 1, instance, generation: prise.generation, secret }) }
+        return prise
       }
-      return prise
+      inscrire()
+      return prise.tenant ? refus(prise.tenant) : prise
     },
     abouti: (vu) => vu.etat === 'pris' || vu.definitif || signal?.aborted,
-  })
+  }), retirer), nommer)
+}
+
+/** Les étapes `etapes`, leur refus final au tenant `nommer(tenant)`, une fois l'échéance passée et le ticket retiré. */
+function* nommeAuRefus(etapes, nommer) {
+  const vu = yield* etapes
+  return vu.etat === 'refus' && vu.tenant ? nommer(vu.tenant) : vu
+}
+
+/** Les étapes `etapes`, `retirer` joué à leur fin, quelle qu'elle soit (`derouler` les ferme). */
+function* avecRetrait(etapes, retirer) {
+  try {
+    return yield* etapes
+  } finally {
+    retirer()
+  }
+}
+
+/** Le motif d'un nom de ticket : l'arrivée en ms sur 15 chiffres, puis `-`. */
+const NOM_DE_TICKET = /^\d{15}-/
+
+/**
+ * INSCRIT le preneur dans la file `file` du verrou `chemin` : son tenant écrit dans un temporaire voisin du verrou, puis
+ * lié sous `<arrivée>-<pid>-<aléa>`, l'arrivée lue à l'horloge de la machine, commune aux processus. REND le nom du ticket.
+ */
+function inscrireEnFile({ chemin, file, pid, commande, cwd, creation, maintenant, fs }) {
+  fs.mkdirSync(file, { recursive: true })
+  const nom = `${String(Date.now()).padStart(15, '0')}-${pid}-${randomUUID()}`
+  const temporaire = `${chemin}.${pid}.${randomUUID()}`
+  fs.writeFileSync(temporaire, JSON.stringify({ pid, commande, cwd, date: maintenant(), generation: randomUUID(), ...(creation === undefined ? {} : { creation }) }), { flag: 'wx' })
+  try {
+    fs.linkSync(temporaire, join(file, nom))
+  } finally {
+    fs.rmSync(temporaire, { force: true })
+  }
+  return nom
+}
+
+/**
+ * La file `file` vue par le ticket `mien` : `tete` (`{ nom, tenant }`, la première vivante, `null` si la file est
+ * vide), la `place` de `mien` comptée depuis la tête, la `longueur` depuis la tête, et `contientMien`. Les tickets
+ * MORTS ou illisibles devant la tête sont retirés ; aucun ticket n'est jugé au-delà.
+ * @param {{ fs: typeof fsReel, file: string, mien: string | null, vivant: (tenant: Tenant, brut?: string) => boolean }} p
+ */
+function lireFile({ fs, file, mien, vivant }) {
+  let noms
+  try {
+    noms = fs.readdirSync(file).filter((nom) => NOM_DE_TICKET.test(nom)).sort()
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e
+    noms = []
+  }
+  let tete = null
+  let debut = noms.length
+  for (const [i, nom] of noms.entries()) {
+    if (nom === mien) {
+      tete = { nom, tenant: null }
+      debut = i
+      break
+    }
+    const brut = lireBrut(fs, join(file, nom))
+    if (brut === undefined) continue
+    const tenant = tenantDuTexte(brut)
+    if (tenant && vivant(tenant, brut)) {
+      tete = { nom, tenant }
+      debut = i
+      break
+    }
+    fs.rmSync(join(file, nom), { force: true })
+  }
+  const restants = noms.slice(debut)
+  return { tete, place: restants.indexOf(mien ?? '') + 1, longueur: restants.length, contientMien: mien !== null && restants.includes(mien) }
+}
+
+/** Le tenant complété de la `commande` et du `cwd` que `identite.lireProcessus` lit sur son PID quand il ne les
+ *  déclare pas ; une lecture qui échoue le laisse tel quel. */
+function completerParLePid(/** @type {Identite} */ identite, /** @type {Tenant} */ tenant) {
+  if ((tenant.commande && tenant.cwd) || !identite.lireProcessus) return tenant
+  let lu
+  try {
+    lu = identite.lireProcessus(tenant.pid)
+  } catch {
+    return tenant
+  }
+  if (!lu) return tenant
+  return {
+    ...tenant,
+    commande: tenant.commande || (lu.commande ? `${lu.commande} (lue sur le PID)` : undefined),
+    cwd: tenant.cwd || (lu.cwd ? `${lu.cwd} (lu sur le PID)` : undefined),
+  }
 }
 
 /**
@@ -231,8 +366,8 @@ function vivantSelon({ estVivant = estPidVivant, identite = IDENTITE_MESUREE, ho
     }, { estVivant }) && !identite.estZombie?.(tenant.pid)
 }
 
-/** La clé du tenant d'un essai : sa `generation`, à défaut son texte. */
-const cleDuTenant = (tenant) => (tenant ? (tenant.generation ?? JSON.stringify(tenant)) : null)
+/** La clé du tenant d'un essai : sa `generation`, à défaut son PID et sa date. */
+const cleDuTenant = (tenant) => (tenant ? (tenant.generation ?? `${tenant.pid}@${tenant.date}`) : null)
 
 /** Rejoue `essai` jusqu'à `abouti` ou l'échéance de `attente` : CÈDE chaque sommeil, REND le dernier essai. */
 function* sousEcheance({ attente, horloge, essai, abouti }) {
@@ -254,19 +389,27 @@ function* sousEcheance({ attente, horloge, essai, abouti }) {
   }
 }
 
-/** Joue les étapes, chaque sommeil par `dormir` (bloquant). */
+/** Joue les étapes, chaque sommeil par `dormir` (bloquant), et les FERME à toute sortie. */
 function derouler(etapes, dormir) {
-  for (let pas = etapes.next(); ; pas = etapes.next()) {
-    if (pas.done) return pas.value
-    dormir(pas.value)
+  try {
+    for (let pas = etapes.next(); ; pas = etapes.next()) {
+      if (pas.done) return pas.value
+      dormir(pas.value)
+    }
+  } finally {
+    etapes.return(undefined)
   }
 }
 
-/** Joue les étapes, chaque sommeil attendu (`await dormir`). */
+/** Joue les étapes, chaque sommeil attendu (`await dormir`), et les FERME à toute sortie. */
 async function deroulerAsync(etapes, dormir) {
-  for (let pas = etapes.next(); ; pas = etapes.next()) {
-    if (pas.done) return pas.value
-    await dormir(pas.value)
+  try {
+    for (let pas = etapes.next(); ; pas = etapes.next()) {
+      if (pas.done) return pas.value
+      await dormir(pas.value)
+    }
+  } finally {
+    etapes.return(undefined)
   }
 }
 
@@ -296,7 +439,7 @@ function prendreDepuis({ chemin, libelle, temporaire, fs, vivant, liberer }) {
       if (brut === undefined) continue
       const tenant = tenantDuTexte(brut)
       if (tenant && vivant(tenant, brut)) {
-        return { etat: 'refus', message: refusVerrou({ chemin, tenant, libelle }), tenant }
+        return { etat: 'refus', tenant }
       }
       reprendre({ chemin, mort: brut, temporaire, fs, vivant })
       continue
