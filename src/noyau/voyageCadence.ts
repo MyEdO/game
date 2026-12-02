@@ -14,7 +14,8 @@ import type { IconId } from '../data/schemas/icons';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import type { NightEntry } from './restFlow';
 import type { RollBreakdown } from '../engine/combat';
-import { findCrewRoleById, refLabel, type StakeRef } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { estJete } from '../engine/tests';
 import { crewTestSuccess } from '../engine/crewMorale';
 import { t } from '../i18n';
@@ -108,7 +109,7 @@ function voyageDayEntry(opts: {
   group?: string;
   /** ENJEU de l'ÉTAPE dont la ligne est issue (`CascadeStep.stake`) — recopié TEL QUEL, jamais
    *  reconstruit : le PV dit ce que le jet mettait en jeu, sans que l'auteur du PV l'écrive. */
-  stake?: StakeRef;
+  stake?: CascadeStep['stake'];
 }): NightEntry {
   return { id: opts.id, actorId: opts.actorId, label: opts.label, icon: opts.icon, d: opts.d, issue: opts.issue, tone: opts.tone, group: opts.group, ...(opts.stake ? { stake: opts.stake } : {}) };
 }
@@ -117,22 +118,22 @@ function voyageDayEntry(opts: {
  *  a pas. */
 function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
   if (!step.participants) return [];
-  const pool = get().party;
+  const { party, travelPlan, catalogue } = get();
   return step.participants.flatMap((part, i) => {
-    const actor = pool.find((c) => c.id === part.id);
+    const actor = party.find((c) => c.id === part.id);
     const res = part.result;
     if (!actor || !res) return [];
     return [voyageDayEntry({
-      id: `mer-${step.kind}-${get().travelPlan?.sea?.daysAtSea ?? 0}-${part.id}-${i}`,
+      id: `mer-${step.kind}-${travelPlan?.sea?.daysAtSea ?? 0}-${part.id}-${i}`,
       actorId: part.id, icon: 'voyage/ancre', group: step.label,
       // L'ENJEU est celui de l'ÉTAPE (#1117 L1b) : recopié tel quel, rendu UNE fois par bande.
       ...(step.stake ? { stake: step.stake } : {}),
-      label: `${(part.roleId ? findCrewRoleById(part.roleId)?.label : undefined) ?? part.label ?? actor.label}${part.essential ? ' ★' : ''}`,
+      label: `${entreeDe('crewRoles', part.roleId, catalogue)?.label ?? part.label ?? actor.label}${part.essential ? ' ★' : ''}`,
       // Z5 : la ligne NOMME la COMPÉTENCE lancée (couture id→label du catalogue) ; le RÔLE tenu est
       // la provenance, porté par le libellé d'entrée. La Difficulté posée à la construction voyage
       // avec la ligne (#1112) au lieu d'être jetée. Une ligne non tentable n'a pas de dé : son refus.
       ...(estJete(res) ? { d: {
-        label: part.teste.skill ? refLabel('skills', part.teste.skill) : (part.label ?? actor.label),
+        label: part.teste.skill ? refLabel('skills', part.teste.skill, undefined, catalogue) : (part.label ?? actor.label),
         base: part.base, modifier: res.target - part.base, target: res.target, roll: res.roll, success: res.success, sl: res.sl,
         difficulty: part.difficulty,
       } } : part.refus ? { issue: [ligneDeTexte(part.refus)] } : {}),
@@ -147,12 +148,12 @@ function dayEntriesFromStep(get: Get, step: CascadeStep): NightEntry[] {
  * son résumé DR au journal et aux lignes du jour de mer (`sea.lines`). « Aucun jet silencieux ».
  */
 export function noterAuProcesVerbal(get: Get, set: Set, step: CascadeStep): void {
-  const plan = get().travelPlan;
+  const { catalogue, travelPlan: plan } = get();
   if (!plan) return;
   const entrees = dayEntriesFromStep(get, step);
   const dr = step.participants ? step.result?.sl : undefined;
   // MDG 14 l.13
-  const resume = dr === undefined ? [] : [ligneDeTexte(t('sv.crewTestSummary', { label: String(step.label), dr: dr >= 0 ? `+${dr}` : dr, issue: crewTestSuccess(dr) ? t('sv.success') : t('sv.failure') }))];
+  const resume = dr === undefined ? [] : [ligneDeTexte(t('sv.crewTestSummary', { label: String(step.label), dr: dr >= 0 ? `+${dr}` : dr, issue: crewTestSuccess(dr, catalogue) ? t('sv.success') : t('sv.failure') }))];
   if (!entrees.length && !resume.length) return;
   if (resume.length) get().ecrireAuJournal(resume);
   set({ travelPlan: {
