@@ -220,7 +220,7 @@ export { CADRE_DES_ICONES, ICON_DEFS, type IconId } from '../data/schemas/icons'
 export { CADRE_DES_CADRES, CADRES } from '../data/schemas/cadres';
 export { CADRE_DES_FONDS, FONDS } from '../data/schemas/fonds';
 export { CADRE_DES_PAYSAGES, COUCHES_DE_PAYSAGE, type IdDeCouche } from '../data/schemas/paysages';
-export { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS, type IdDeMotif } from '../data/schemas/motifs';
+export { CADRE_DES_MOTIFS, DESSINS_DES_MOTIFS } from '../data/schemas/motifs';
 export { entreesDesFiches } from '../data/schemas/dossiers';
 export type { FicheLue } from '../data/schemas/source/dossier';
 export { findTeinteById, gardeRobe } from '../data/index';
