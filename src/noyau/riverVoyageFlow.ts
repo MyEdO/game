@@ -21,7 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -787,10 +787,11 @@ const FORCE_DE_RENFLOUAGE: TestDesigne = { characteristic: 'force' };
 /** Pénalité du renflouage (MSRC 7 l.99), dérivée au jet de `strandingPenalty` — partagée par le renflouage
  *  IA/synchrone (`applyEchouage`) et l'étape-jet JOUEUR (`fleuveEchouageForce`, #270). */
 function echouagePenalty(get: Get): { penalite: ModLine | null; encombrement: { bateau: number; cargaison: number } } {
-  const coque = get().travelPlan!.vehicle!;
-  const vehicule = findVehicleById(coque.creatureId ?? '');
+  const etat = get();
+  const coque = etat.travelPlan!.vehicle!;
+  const vehicule = entreeDe('vehicles', coque.creatureId, etat.catalogue);
   const bateau = vehicule?.ship?.fluvialEnc ?? vehicule?.enc ?? 0;
-  const cargaison = partyCargoTotalEnc(get());
+  const cargaison = partyCargoTotalEnc(etat, etat.catalogue);
   return { penalite: strandingPenaltyLine(bateau, cargaison, RULE_REF['navigation-echouage']), encombrement: { bateau, cargaison } };
 }
 

@@ -10,7 +10,8 @@ import { applyLandCargoRaid } from './carriers';
 import { spoilVesselCargoOnLeak } from './seaVoyageFlow';
 import { startCascade } from './cascade';
 import { seedBattleRng } from './battleRng';
-import { rule, setRule } from '../engine/policy';
+import { rule } from '../engine/policy';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
@@ -74,21 +75,23 @@ describe('Vol terrestre GRADUÉ par l’issue (#327 A5.1) — applyLandCargoRaid
   };
 
   it('victoire : le convoi est sauf (0 Enc perdu)', () => {
-    const r = applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'victoire');
+    const r = applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'victoire', get().catalogue);
     expect(r.pct).toBe(0);
     expect(r.losses).toHaveLength(0);
   });
 
   it('fuite : retire vol-terrestre-fuite-pct (défaut 25 %) de l’Enc du convoi', () => {
-    const r = applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'fuite');
+    const r = applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'fuite', get().catalogue);
     expect(r.pct).toBe(25);
     expect(r.losses.reduce((n, l) => n + l.removed, 0)).toBe(10);
   });
 
   it('défaite : retire vol-terrestre-defaite-pct (défaut 75 %) — et respecte la surcharge éditable', () => {
-    expect(applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'defaite').losses.reduce((n, l) => n + l.removed, 0)).toBe(30);
-    setRule('vol-terrestre-defaite-pct', 50);
-    expect(applyLandCargoRaid(slice([lot('vin-eau-de-vie', 40)]), 'defaite').losses.reduce((n, l) => n + l.removed, 0)).toBe(20);
+    const a = get().catalogue;
+    const b = catalogueDeTest({ ...a, regles: { ...a.regles, 'vol-terrestre-defaite-pct': 50 } });
+    const etat = slice([lot('vin-eau-de-vie', 40)]);
+    const pertes = [a, b, a].map((cat) => applyLandCargoRaid(etat, 'defaite', cat).losses.reduce((n, l) => n + l.removed, 0));
+    expect(pertes).toEqual([30, 20, 30]);
   });
 });
 
