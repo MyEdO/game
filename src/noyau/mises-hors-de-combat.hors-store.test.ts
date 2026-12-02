@@ -22,7 +22,6 @@ import { resolveWeaponArea } from './combatArea';
 import { zonesRoundTick } from './monde/zones';
 import { applyManeuverEffects } from './combatManeuvers';
 import { runCombatHooks } from './combatHooks';
-import { ev } from './combatLog';
 import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
 import { createHero } from '../engine/character';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -217,7 +216,7 @@ describe('#5347 — les autres chemins à auteur connu', () => {
     E.wounds.current = 1;
     sortDe(H, E, [{ op: 'condition', id: { id: 'hemorragique' } } as GameOp]);
     const battle = g().battle!;
-    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle, sink: (entree, c) => battle.log.push(ev('etat', entree, c?.id)) });
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle, sink: () => {} });
     expect(hasCondition(vivant(E), 'inconscient'), 'le saignement à 0 PB pose l’Inconscient').toBe(true);
     expectHorsDeCombatPar(E, H);
   });

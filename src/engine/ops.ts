@@ -232,8 +232,8 @@ export type FormuleDe<J> =
    *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. */
   | { valeurCargaison: true }
   /** NOMBRE de combattants que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`), ceux
-   *  d'id `id` seuls quand il est posé. 0 hors d'un combattant. #5347 */
-  | { misHorsDeCombat: true; id?: string }
+   *  d'id `victime` seuls quand il est posé. 0 hors d'un combattant. #5347 */
+  | { misHorsDeCombat: true; victime?: string }
   /** SOMME de termes (composition) — « 1d10 + (pions − 1) » des Dégâts d'En Flammes (LDB 16 l.84). Permet
    *  d'authorer une formule composée sans coder en dur l'addition au moteur. Récursif. */
   | { sum: FormuleDe<J>[] }
