@@ -29,8 +29,6 @@ import {
   spells,
   memeSpecialisation,
   buildAdvancementView,
-  gesteDAchatDuSort,
-  membreParId,
   simulerAchatsDeProgression,
   budgetDeDevis,
   butDuPas,
@@ -48,20 +46,22 @@ import {
   type OffreDeCarac,
   type OffreDeTalent,
   type RefDesignee,
-  type GesteFermable,
-  type Jeu,
 } from '../../../../src/noyau';
 import { articleDuCatalogue, maniement } from './equipement';
 
 export {
+  offreDAchat,
   PAS,
   planDuNiveau,
   pointsDe,
   porterAuNiveau,
+  suivreLePlan as suivreLePlanDuNoyau,
+  type AchatAuNoyau,
   type CibleDuPas,
   type EtapeDuPlan,
   type Exigence,
   type OffreDeTalent,
+  type SelectionDuJeu,
 } from '../../../../src/noyau';
 
 
@@ -219,25 +219,6 @@ export const nomDeSort = (id: string): string => findSpellById(id)?.label ?? id;
 
 /** Libellé du Bestiaire d'une créature. */
 export const nomDeCreature = (id: string): string => findCreatureById(id)?.label ?? id;
-
-/** Un achat que le noyau offre : une Augmentation de Caractéristique ou de Compétence, un Talent, le niveau `niveau` de
- *  sa carrière, ou un sort. */
-export type AchatAuNoyau = { genre: 'carac'; id: string } | { genre: 'competence'; ref: RefDesignee } | { genre: 'talent'; ref: RefDesignee } | { genre: 'niveau'; niveau: number } | { genre: 'sort'; id: string };
-
-/** L'offre de l'achat `a` au héros `heroId` de l'état `s`, lue du noyau : la rangée de sa vue d'avancement
- *  (`buildAdvancementView`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
-export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFermable | null {
-  if (a.genre === 'sort') return gesteDAchatDuSort(s, heroId, a.id);
-  const c = membreParId(s, heroId);
-  if (!c) return null;
-  const vue = buildAdvancementView(s, c);
-  switch (a.genre) {
-    case 'carac': return vue.chars.find((r) => r.key === a.id) ?? null;
-    case 'competence': return [...vue.skills, ...vue.skillSlotsOpen.flatMap((r) => r.options)].find((r) => r.skill.id === a.ref.id && memeSpecialisation(r.skill.spec, a.ref.spec)) ?? null;
-    case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
-    case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
-  }
-}
 
 /** Les sorts ou miracles que le Talent `talent` spécialisé en `spec` ouvre (`talentOuvre`), du domaine ou culte `spec`
  *  ou des Arcanes communs à tous les domaines, et que le moteur joue (`spellSupportOf` mécanique ou partiel). LDB 47 l.309 */

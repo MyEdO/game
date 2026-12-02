@@ -7,7 +7,7 @@ import {
   type Heros,
   type Profil,
 } from './index';
-import { makeRNG, planDuNiveau, porterAuNiveau, poserLesReglesDuRoguelite, progression, tirerUneEspece } from '../noyau';
+import { makeRNG, planDuNiveau, porterAuNiveau, poserLesReglesDuRoguelite, tirerUneEspece } from '../noyau';
 import { verifierLePrixDuPlan } from './recrue5e.testkit';
 import { brouillonDeLaPartie, findSpeciesById, names, especesOffertes } from '../../../../src/noyau';
 import { casesDuNiveau, modeleDe, type Combatant } from '../../../../src/noyau';
@@ -79,8 +79,7 @@ describe('recrues : la création 5e du noyau', () => {
           if (cases !== passage.seuils[n - 1]) ecarts.push(`${cle} : ${cases} cases au niveau ${n} pour un seuil de ${passage.seuils[n - 1]}`);
         }
         ecarts.push(...horsDuPas(c).map((x) => `${cle} : ${x}`));
-        const prog = progression(c);
-        const plan = planDuNiveau(c, prog.talents);
+        const plan = planDuNiveau(c);
         const joue = verifierLePrixDuPlan(c, plan);
         if (joue.careerLevel !== p.niveau + 1) ecarts.push(`${cle} : plan joué au niveau ${joue.careerLevel}`);
         const porte = porterAuNiveau({ ...c, xp: 0 }, p.niveau + 1);

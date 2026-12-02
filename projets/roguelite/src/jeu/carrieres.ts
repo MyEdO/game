@@ -6,9 +6,9 @@ import {
   memeSpecialisation,
   offreDAchat,
   planDuNiveau,
-  pointsDe,
   prixDuSort,
   prochainPas,
+  suivreLePlanDuNoyau,
   talentDeCombat,
   progression,
   type AchatAuNoyau,
@@ -16,7 +16,7 @@ import {
   type EtapeDuPlan,
   type OffreDeCompetence,
   type Progression,
-  type OffreDeTalent,
+  type SelectionDuJeu,
 } from '../noyau';
 
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
@@ -28,18 +28,29 @@ import { panoplie, prendreSesArmes } from './boutiques';
 export const niveauMaximal = (e: PartieDuRoguelite): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
 
 
-function talentsDeCombatOfferts(h: Heros, offres: readonly OffreDeTalent[]): OffreDeTalent[] {
+/** Ce que le roguelite fait jouer (`SelectionDuJeu`) : les Compétences utiles (`estUtile`), le Talent de la voie du
+ *  héros à sa spécialisation, sinon les Talents de combat hors `TALENTS_HORS_DU_COMBAT`, toutes les Caractéristiques. */
+export function selectionDuRoguelite(h: Heros): SelectionDuJeu {
   const voie = voieDe(h.c.career, h.c);
-  return offres.flatMap((t) => {
-    if (voie && t.ref.id === voie.talent) return memeSpecialisation(t.ref.spec, voie.spec) ? [{ ...t, label: voie.nom }] : [];
-    return !talentDeCombat(t.ref.id) || TALENTS_HORS_DU_COMBAT.has(t.ref.id) ? [] : [t];
-  });
+  return (achat) => {
+    if (achat.genre === 'carac') return true;
+    if (achat.genre === 'competence') return estUtile(achat.ref);
+    if (voie && achat.ref.id === voie.talent) return memeSpecialisation(achat.ref.spec, voie.spec);
+    return talentDeCombat(achat.ref.id) && !TALENTS_HORS_DU_COMBAT.has(achat.ref.id);
+  };
 }
 
-/** Les offres de carrière avec leurs usages dans le roguelite. */
+/** Les offres de carrière avec leurs usages dans le roguelite : les Talents que sa sélection retient, celui de la voie
+ *  sous le nom de la voie. */
 export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
   const p = progression(h.c);
-  return { ...p, competences: p.competences.map((k) => ({ ...k, utile: estUtile(k.ref) })), talents: talentsDeCombatOfferts(h, p.talents) };
+  const retenu = selectionDuRoguelite(h);
+  const voie = voieDe(h.c.career, h.c);
+  return {
+    ...p,
+    competences: p.competences.map((k) => ({ ...k, utile: estUtile(k.ref) })),
+    talents: p.talents.filter((t) => retenu({ genre: 'talent', ref: t.ref })).map((t) => (voie && t.ref.id === voie.talent ? { ...t, label: voie.nom } : t)),
+  };
 }
 
 /** Les sorts de sa voie que la Salle d'armes propose au héros : ceux de son niveau de carrière ou en dessous
@@ -135,27 +146,16 @@ export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarrie
   return offresDeCarriere(h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
 
-/** Le plan conseillé, avec priorité aux Compétences utiles et aux Talents de combat. */
+/** Le plan conseillé, sous la sélection du roguelite (`selectionDuRoguelite`). */
 export function planVersLeNiveau(h: Heros): { etapes: EtapeDuPlan[]; total: number } {
-  const p = progression(h.c);
-  const etapes = planDuNiveau(h.c, [...talentsDeCombatOfferts(h, p.talents), ...p.talents], estUtile);
+  const etapes = planDuNiveau(h.c, selectionDuRoguelite(h));
   return { etapes, total: etapes.reduce((s, x) => s + x.cout, 0) };
 }
 
-/** Suit le plan conseillé dans l'ordre tant que le noyau accepte : les étapes prises (la dernière peut l'être en
+/** Suit le plan conseillé par `acheter` (`suivreLePlanDuNoyau`) : les étapes prises (la dernière peut l'être en
  *  partie), les PX débités, et le refus qui l'a arrêté. */
 export function suivreLePlan(e: PartieDuRoguelite, heroId: string): { achats: EtapeDuPlan[]; cout: number; refus: string | null } {
   const h = heros(e, heroId);
   if (!h) return { achats: [], cout: 0, refus: 'Héros introuvable.' };
-  const achats: EtapeDuPlan[] = [];
-  for (const etape of planVersLeNiveau(h).etapes) {
-    const membre = heros(e, heroId)!;
-    const avant = etape.genre === 'carac' || etape.genre === 'competence' ? pointsDe(membre.c, etape) : 0;
-    const r = repeter(e, membre, etape, etape.fois);
-    if (r.fois) achats.push({ ...etape, fois: r.fois, cout: r.cout, ...(etape.genre === 'carac' || etape.genre === 'competence' ? { points: pointsDe(heros(e, heroId)!.c, etape) - avant } : {}) });
-    if (r.refus) return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus: r.refus };
-  }
-  const estPasse = achats.some((a) => a.genre === 'niveau');
-  const refus = estPasse ? null : progression(heros(e, heroId)!.c).suivant?.refus ?? null;
-  return { achats, cout: achats.reduce((s, x) => s + x.cout, 0), refus };
+  return suivreLePlanDuNoyau({ etat: () => e.etat, acheter: (a) => acheter(e, heroId, a) }, heroId, selectionDuRoguelite(h));
 }

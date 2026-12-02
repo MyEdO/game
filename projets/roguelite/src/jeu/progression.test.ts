@@ -111,7 +111,7 @@ describe('progression : plan conseillé', () => {
     expect(p.competencesDeCompletionValidees).toBe(6);
     expect(metiers(c)).toEqual([{ spec: 'forgeron', points: 9 }, { spec: 'orfevre', points: 9 }]);
 
-    const plan = planDuNiveau(c, p.talents, optionDuMetier);
+    const plan = planDuNiveau(c, (a) => a.genre !== 'competence' || optionDuMetier(a.ref));
     const achatsMetier = plan.filter((x) => x.genre === 'competence' && optionDuMetier(x.ref));
     expect(achatsMetier).toHaveLength(1);
     const premier = plan[0];
@@ -171,15 +171,16 @@ describe('progression : plan conseillé', () => {
   });
 
   it('suivi en un clic avec assez de PX, il passe un Soldat de niveau 1 au niveau 2 au prix annoncé', () => {
-    const { e, h } = soldat(1, 2000);
+    const { e, h } = soldat(1, 5000);
     const plan = planVersLeNiveau(h);
     expect(plan.etapes[plan.etapes.length - 1]).toMatchObject({ genre: 'niveau' });
+    expect(plan.total).toBeLessThanOrEqual(5000);
     const r = suivreLePlan(e, h.c.id);
     expect(r.refus).toBeNull();
     const membre = e.heros(h.c.id)!.c;
     expect(membre.careerLevel).toBe(2);
     expect(r.cout).toBe(plan.total);
-    expect(membre.xp).toBe(2000 - plan.total);
+    expect(membre.xp).toBe(5000 - plan.total);
   });
 
   it('avec peu de PX, le plan s’achète dans l’ordre jusqu’à épuisement', () => {
