@@ -120,7 +120,7 @@ Les acolytes sont logés dans des chambrées chichement décorées et leur quoti
 
 Les acolytes du collège contemplent *Hysh*, apprennent à méditer, à se concentrer et s'entraînent à travailler en groupe pour aider leurs aînés. Fait unique au sein des Collèges, ils apprennent également à canaliser de la magie pour alimenter leurs propres sorts comme ceux lancés par leurs maîtres. Ils n'ont presque pas de temps mort et sont rarement autorisés à quitter l'enceinte du collège, sauf en compagnie d'un supérieur.
 
-Cette vie attire peu les membres de la petite noblesse ou de l'aristocratie. Toutefois, la perspective d'avoir un toit audessus de sa tête et des repas nourrissants – quoique fades – trois fois par jour est suffisante pour attirer des enfants issus des couches populaires. L'ordre recrute activement au sein de cette classe et passe même au peigne fin les orphelinats d'Altdorf et des autres cités une à deux fois par an à la recherche d'enfants aux talents magiques cachés.
+Cette vie attire peu les membres de la petite noblesse ou de l'aristocratie. Toutefois, la perspective d'avoir un toit au-dessus de sa tête et des repas nourrissants – quoique fades – trois fois par jour est suffisante pour attirer des enfants issus des couches populaires. L'ordre recrute activement au sein de cette classe et passe même au peigne fin les orphelinats d'Altdorf et des autres cités une à deux fois par an à la recherche d'enfants aux talents magiques cachés.
 
 # **Le chemin du vagabond**
 
@@ -220,7 +220,7 @@ En retour, elle pourrait aider les Personnages, que ce soit en chemin pour Altdo
 
 <span id="page-64-0" data-folio="61"></span>Une fois à Altdorf, Ashamira peut s'avérer un contact puissant pour les Personnages et elle peut les introduire auprès d'autres hiérophantes. D'autre part, elle a besoin de personnes capables de l'aider à évoluer au sein de la société impériale et qui puissent l'accompagner dans ses voyages et ses missions. Elle n'est pas de ceux qui restent uniquement dans l'enceinte du collège et y étudient : elle voudra voir du pays et en apprendre plus sur l'Empire ou bien partir en mission pour combattre des nécromanciens. Lorsque ce sera le cas, elle aura besoin de compagnie.
 
-À Altdorf, elle est également ce qui se rapproche le plus d'une spécialiste de Khemri. Ceux qui ont pour projet d'y mener une expédition militaire ou d'y rechercher des trésors feraient mieux de la consulter avant. Peutêtre même qu'elle enverra des aventuriers là-bas en leur demandant de ramener certains objets puissants ayant appartenu aux anciens néhékharéens et qui sont à présent perdus dans les ruines de la cité.
+À Altdorf, elle est également ce qui se rapproche le plus d'une spécialiste de Khemri. Ceux qui ont pour projet d'y mener une expédition militaire ou d'y rechercher des trésors feraient mieux de la consulter avant. Peut-être même qu'elle enverra des aventuriers là-bas en leur demandant de ramener certains objets puissants ayant appartenu aux anciens néhékharéens et qui sont à présent perdus dans les ruines de la cité.
 
 Ashamira finira un jour par vouloir retourner chez elle et aider les gens à combattre les forces maléfiques de Khemri. Elle fera bon accueil à tout aventurier qui l'accompagnera dans cette quête.
 
@@ -255,7 +255,7 @@ Protection de Phâ, Yeux de Volans
 
 chatoyantes d'une pureté radieuse. Vous pouvez choisir d'infliger un État *Aveuglé* aux cibles des Sorts du Domaine de la Lumière, sauf si elles possèdent le Talent *Magie des Arcanes (Lumière)*.
 
-Si une cible a le Trait de créature *Démoniaque* ou *Mortvivant*, les Sorts infligent des Dégâts supplémentaires égaux à votre Bonus d'Intelligence et ignorent le Bonus d'Endurance et les Points d'Armure.
+Si une cible a le Trait de créature *Démoniaque* ou *Mort-vivant*, les Sorts infligent des Dégâts supplémentaires égaux à votre Bonus d'Intelligence et ignorent le Bonus d'Endurance et les Points d'Armure.
 
 **Composants :** les Hiérophantes du Domaine de la Lumière se servent de nombreux artefacts associés à la sainteté et aux lieux sacrés, agrémentés par du verre, des cristaux, des pyramidions et des petites statues, tous sculptés avec des symboles sacrés, des serpents sinueux et des contes moraux. Les bougies blanches, l'argent ouvragé et le papier blanchi sont également fréquents.
 

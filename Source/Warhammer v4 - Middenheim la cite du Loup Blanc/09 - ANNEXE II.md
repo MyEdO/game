@@ -56,7 +56,7 @@ Un Personnage de Middenheim qui entreprend une Carrière criminelle peut soit ch
 
 Un Personnage qui tombe sur la Carrière Frère Loup peut à la place choisir de devenir Flagellant (voir **WFJDR**, p. 80).
 
-Les Ruraux de Middenheim ne viennent pas de la cité ellemême, mais des villages qui entourent le Fauschlag. Un Mineur de Middenheim a de grandes chances d'avoir été condamné à travailler dans la Colonie Minière Pénitentiaire du Middenland au cours de sa vie avant d'avoir regagné sa liberté. Pour cette raison, un personnage dont la Carrière est Mineur peut décider de garder le Talent Nomade comme les Mineurs ordinaires, ou de le remplacer par le Talent Criminel.
+Les Ruraux de Middenheim ne viennent pas de la cité elle-même, mais des villages qui entourent le Fauschlag. Un Mineur de Middenheim a de grandes chances d'avoir été condamné à travailler dans la Colonie Minière Pénitentiaire du Middenland au cours de sa vie avant d'avoir regagné sa liberté. Pour cette raison, un personnage dont la Carrière est Mineur peut décider de garder le Talent Nomade comme les Mineurs ordinaires, ou de le remplacer par le Talent Criminel.
 
 ### NOUVELLE RÈGLE : CARRIÈRES PLUS LONGUES
 

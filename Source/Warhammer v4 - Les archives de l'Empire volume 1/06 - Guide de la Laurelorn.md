@@ -134,7 +134,7 @@ La religion des Éonirs reconnaît tous les dieux du panthéon, ce qui les rend 
 
 ## **Société**
 
-Les Éonirs sont répartis en trois classes sociales (appelées « lignages ») selon l'origine de leur famille. Durant la Guerre de la Barbe, la forêt a accueilli tellement de réfugiés que ceuxci sont devenus plus nombreux que les colons originels. Ces derniers se sont donc unis pour préserver leurs intérêts. Les réfugiés ont à leur tour formé leur propre lignage afin de se protéger de leur nouvel environnement hostile. À la fin de la guerre, les Éonirs des deux lignages avaient pris l'habitude à se regarder mutuellement de haut, et ont donc gardé la même organisation sociale. Ces deux lignages ne séparent pas les nobles des roturiers : le lignage « inférieur » compte d'ailleurs plusieurs nobles bannis parmi ses membres.
+Les Éonirs sont répartis en trois classes sociales (appelées « lignages ») selon l'origine de leur famille. Durant la Guerre de la Barbe, la forêt a accueilli tellement de réfugiés que ceux-ci sont devenus plus nombreux que les colons originels. Ces derniers se sont donc unis pour préserver leurs intérêts. Les réfugiés ont à leur tour formé leur propre lignage afin de se protéger de leur nouvel environnement hostile. À la fin de la guerre, les Éonirs des deux lignages avaient pris l'habitude à se regarder mutuellement de haut, et ont donc gardé la même organisation sociale. Ces deux lignages ne séparent pas les nobles des roturiers : le lignage « inférieur » compte d'ailleurs plusieurs nobles bannis parmi ses membres.
 
 ## LES LIGNAGES DES ÉONIRS
 

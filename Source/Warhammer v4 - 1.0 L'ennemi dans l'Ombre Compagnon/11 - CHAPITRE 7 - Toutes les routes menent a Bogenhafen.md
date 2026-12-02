@@ -83,7 +83,7 @@ Quel que soit le début de l'aventure, les Personnages devraient rapidement se r
 
 une prise à partie concernant leur « intégrité artistique » ou une offre financière plus intéressante de la concurrence. Il en va de même pour les artisans ayant des compétences que la troupe peut utiliser, comme la conduite d'attelage, la menuiserie, la peinture et la couture. De nombreux jeunes, qui s'ennuient dans leur vie monotone, rêvent de s'enfuir et de rejoindre une troupe d'artistes. Ceux qui le font trouvent souvent leur vie aussi dure et incertaine que dans n'importe quel autre métier.
 
-Étrangers où qu'ils aillent, les saltimbanques sont généralement considérés avec méfiance : vagabonds, voleurs, séducteurs, et pire encore. Cette réputation est souvent bien méritée. Les Personnages, eux-mêmes des étrangers par nature du fait de devenir des aventuriers itinérants, peuvent compatir et, peutêtre, se retrouver à sauver les saltimbanques d'une foule de villageois en colère.
+Étrangers où qu'ils aillent, les saltimbanques sont généralement considérés avec méfiance : vagabonds, voleurs, séducteurs, et pire encore. Cette réputation est souvent bien méritée. Les Personnages, eux-mêmes des étrangers par nature du fait de devenir des aventuriers itinérants, peuvent compatir et, peut-être, se retrouver à sauver les saltimbanques d'une foule de villageois en colère.
 
 
 #### <span id="page-46-0" data-folio="46"></span>**Pandora 'Pois' Pochégarée**
@@ -155,11 +155,11 @@ Les bandits de grand chemin se considèrent comme l'aristocratie du crime rural,
 
 Les bandits de grand chemin nobles ont tendance à se conformer à l'image populaire, chevauchant des étalons noir d'ébène et portant des masques de soie, des capes sombres tourbillonnantes et des tricornes dont la taille et la magnificence sont sources de fierté et de compétition. Ils ont l'habitude de faire des compliments extravagants aux personnes séduisantes qu'ils volent, et certaines d'entre elles ont pu retrouver leurs bijoux déposés anonymement à l'auberge suivante. Certains ne volent que ceux qui, à leur avis, ont besoin d'une leçon : le marchand arrogant, le petit noble qui malmène le personnel de l'auberge, ou qui ne respecte pas les nobles idéaux de bonne conduite du bandit de grand chemin, se verra délester d'une somme substantielle d'argent.
 
-Mais dans sa version la plus banale, cette engeance est moins romantique et plus brutale, faisant fi du traditionnel : « La bourse ou la vie » et s'emparant des deux sans ménagement. Pas de témoins, tout l'argent. Il est très difficile de réussir en tant que bandit de grand chemin sans associés le long de la route, en particulier dans les auberges. Un réseau d'informateurs locaux surveille les voyageurs riches et les forces de l'ordre. Certains ont une dette envers le bandit de grand chemin, tandis que d'autres, souvent des jeunes qui connaissent mal le monde, audelà des idées romantiques d'aventure, ont été séduits par le charme du bandit de grand chemin. Si beaucoup d'entre eux sont d'anciens cavaliers, il existe aussi des hors-la-loi solitaires, des patrouilleurs routiers qui ont mal tourné, ou des voleurs qui ont suivi d'autres voies. Tous sont des cavaliers compétents, et ceux qui privilégient l'image romantique du bandit de grand chemin sont généralement bien entraînés au maniement de la rapière et du pistolet.
+Mais dans sa version la plus banale, cette engeance est moins romantique et plus brutale, faisant fi du traditionnel : « La bourse ou la vie » et s'emparant des deux sans ménagement. Pas de témoins, tout l'argent. Il est très difficile de réussir en tant que bandit de grand chemin sans associés le long de la route, en particulier dans les auberges. Un réseau d'informateurs locaux surveille les voyageurs riches et les forces de l'ordre. Certains ont une dette envers le bandit de grand chemin, tandis que d'autres, souvent des jeunes qui connaissent mal le monde, au-delà des idées romantiques d'aventure, ont été séduits par le charme du bandit de grand chemin. Si beaucoup d'entre eux sont d'anciens cavaliers, il existe aussi des hors-la-loi solitaires, des patrouilleurs routiers qui ont mal tourné, ou des voleurs qui ont suivi d'autres voies. Tous sont des cavaliers compétents, et ceux qui privilégient l'image romantique du bandit de grand chemin sont généralement bien entraînés au maniement de la rapière et du pistolet.
 
 #### **Maria Braund**
 
-L'histoire de Maria Braund est aussi vieille que l'Empire luimême : une jeunette s'engage dans l'armée d'État, une jeunette se bat, vieillit bien avant l'âge et devient un vétéran, sans la moindre considération à son retour, devenant un bandit pour joindre les deux bouts. Mais Braund, elle, apprécie sa nouvelle vocation, car elle y a vu la vraie promesse d'aventures lorsqu'elle s'est engagée dans l'armée.
+L'histoire de Maria Braund est aussi vieille que l'Empire lui-même : une jeunette s'engage dans l'armée d'État, une jeunette se bat, vieillit bien avant l'âge et devient un vétéran, sans la moindre considération à son retour, devenant un bandit pour joindre les deux bouts. Mais Braund, elle, apprécie sa nouvelle vocation, car elle y a vu la vraie promesse d'aventures lorsqu'elle s'est engagée dans l'armée.
 
 |   | MARIA BRAUND - HORS-LA-LOI HUMAINE (BRONZE 2) |    |    |    |    |    |     |     |    |     |    |  |  |  |  |
 |---|-----------------------------------------------|----|----|----|----|----|-----|-----|----|-----|----|--|--|--|--|
@@ -250,7 +250,7 @@ Pas très finaud, Haube n'a jamais vraiment compris les idéaux romantiques du h
 
 #### **Nos maisons pour un shérif**
 
-Les Personnages sont arrêtés sur la route par une bande de paysans en haillons. Ils racontent l'histoire étrange, mais véridique, d'un « hors-la-loi » qui vole les pauvres pour donner aux riches, et supplient les Personnages de les aider. Pas question de révolution contre leur seigneur, ils cherchent juste quelqu'un, n'importe qui, pour faire respecter la loi. Les Personnages sont loin de se douter que celle-ci a été modifiée, et que tuer un hors-la-loi est maintenant, également… horsla-loi...
+Les Personnages sont arrêtés sur la route par une bande de paysans en haillons. Ils racontent l'histoire étrange, mais véridique, d'un « hors-la-loi » qui vole les pauvres pour donner aux riches, et supplient les Personnages de les aider. Pas question de révolution contre leur seigneur, ils cherchent juste quelqu'un, n'importe qui, pour faire respecter la loi. Les Personnages sont loin de se douter que celle-ci a été modifiée, et que tuer un hors-la-loi est maintenant, également… hors-la-loi...
 
 ## LES PNJ DE L'OMBRE STATU QUO
 
@@ -647,7 +647,7 @@ Ce n'est un secret pour personne que les nantis de l'Empire profitent de leurs s
 
 **Traits :** Animosité (dame Kirstin Gottlieb), Arme (Poings) +4, Effrayé (dame Kirstin Gottlieb),
 
-**Talents :** Insignifiant, Perspicace, Prévoyant 3, Savoirvivre (Serviteurs) 2, Sens aiguisé (Vue)
+**Talents :** Insignifiant, Perspicace, Prévoyant 3, Savoir-vivre (Serviteurs) 2, Sens aiguisé (Vue)
 
 **Possessions :** boîte à amadou et huile de lanterne, brosse à récurer les sols, livrée de qualité, lampe tempête, 5d10 pistoles d'argent.
 

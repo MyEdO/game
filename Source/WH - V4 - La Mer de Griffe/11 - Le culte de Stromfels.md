@@ -104,7 +104,7 @@ Cette Carrière ne doit pas nécessairement être une Carrière de Côtier ; les
 
 #### h **Initié – Argent 2**
 
-**Compétences :***Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
+**Compétences :** *Corps à corps (Base)*, Escalade, Intimidation, Intuition, Natation, Prière, Ramer, Résistance, Résistance à l'alcool, Voile
 
 **Talents :** Béni (Stromfels), Criminel, Nageur
 

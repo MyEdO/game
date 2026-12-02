@@ -30,7 +30,7 @@ La discrétion est une tactique tout aussi risquée : quiconque surpris en train
 
 ### **Le divertissement**
 
-Les Personnages possédant les Compétences appropriées peuvent accéder à la réception en plein air en tant que saltimbanques chargés de divertir les invités. Peut-être qu'ils se sont fait remarquer en jouant dans la rue pendant le Carnaval (voir **Le Pouvoir derrière le Trône - Campagne**, p. 59), ou peutêtre qu'ils ont eu l'opportunité d'impressionner quelqu'un qui les a recommandés à Breugal ou toute autre personne responsable de l'organisation des festivités. Le Personnage est invité à passer une audition, qui a lieu quelque part dans le Palais extérieur. C'est la plus exigeante à laquelle il a jamais été confronté : tous les Tests sont **Très Difficile (–30)**, car le public est très averti.
+Les Personnages possédant les Compétences appropriées peuvent accéder à la réception en plein air en tant que saltimbanques chargés de divertir les invités. Peut-être qu'ils se sont fait remarquer en jouant dans la rue pendant le Carnaval (voir **Le Pouvoir derrière le Trône - Campagne**, p. 59), ou peut-être qu'ils ont eu l'opportunité d'impressionner quelqu'un qui les a recommandés à Breugal ou toute autre personne responsable de l'organisation des festivités. Le Personnage est invité à passer une audition, qui a lieu quelque part dans le Palais extérieur. C'est la plus exigeante à laquelle il a jamais été confronté : tous les Tests sont **Très Difficile (–30)**, car le public est très averti.
 
 #### **Le traiteur**
 
@@ -54,7 +54,7 @@ Pour des raisons qui sont expliquées dans **Le Pouvoir derrière le Trône**, l
 
 **Dignitaires en visite :** une ambassade de Kislev est en ville : les diplomates souhaiteraient s'entretenir avec le Graf au sujet de certains problèmes survenant à leur frontière nord, et lui rappeler l'existence d'un pacte donnant à Kislev le droit de solliciter, au besoin, un détachement de Chevaliers Panthères. Il y a aussi des visiteurs en provenance d'autres villes de l'Empire, et quelques-uns venus de pays étrangers.
 
-**Middenheimers éminents :** en plus des PNJ majeurs cités cidessus, la réception rassemble également des Kommissionen Convenors, des maîtres de guildes, des prêtres de différents cultes, et d'autres membres de la haute société de Middenheim.
+**Middenheimers éminents :** en plus des PNJ majeurs cités ci-dessus, la réception rassemble également des Kommissionen Convenors, des maîtres de guildes, des prêtres de différents cultes, et d'autres membres de la haute société de Middenheim.
 
 **Musiciens et saltimbanques :** des musiciens et toutes sortes d'artistes ont été engagés ou conviés pour divertir les invités. Des ménestrels, des jongleurs et autres saltimbanques parcourent les jardins, et une petite scène avec un rideau a été installée en face du pavillon du Graf, afin d'accueillir de brèves représentations d'artistes parmi les plus huppés qui se produisent au Collège royal de Musique et dans les Jardins Royaux pendant la semaine du Carnaval.
 

@@ -76,7 +76,7 @@ De plus, si vous possédez l'État *Inconscient*, n'importe quel ennemi doté d'
 
 #### **Les Blessures triviales**
 
-Les Blessures Critiques sont toujours invalidantes pour un Personnage, mais elles ne sont pas assez graves pour qu'il en meure. Se contusionner un orteil est déplaisant, mais ne blesse pas de manière significative. Les Blessures triviales ont une valeur en Blessures de « T » dans les tableaux ciaprès. Elles n'infligent pas de Blessures supplémentaires à un Personnage et elles ne sont pas comptées dans le nombre de Blessures Critiques nécessaires pour tuer un Personnage.
+Les Blessures Critiques sont toujours invalidantes pour un Personnage, mais elles ne sont pas assez graves pour qu'il en meure. Se contusionner un orteil est déplaisant, mais ne blesse pas de manière significative. Les Blessures triviales ont une valeur en Blessures de « T » dans les tableaux ci-après. Elles n'infligent pas de Blessures supplémentaires à un Personnage et elles ne sont pas comptées dans le nombre de Blessures Critiques nécessaires pour tuer un Personnage.
 
 <span id="page-85-0" data-folio="83"></span>
 ## TABLEAU DES BLESSURES CRITIQUES À LA TÊTE

@@ -218,7 +218,7 @@ Pour la personne née sous le signe de Mammit le Sage, la vie et le monde sont p
 
 **Pénalité :** -3 Force Mentale
 
-Mummit le Fou sourit au monde depuis les cieux étoilés et annonce une période de renouveau. Les personnes nées sous le signe de Mummit le Fou sont sensibles, intuitives et surtout, incroyablement chanceuses. Tout leur réussit, ou du moins estce l'impression qu'elles donnent. Ainsi, les natifs de ce signe sont connus pour être impulsifs et avoir la bougeotte : ils ont souvent le désir de tout laisser derrière eux et de fuir leurs responsabilités aussi longtemps que possible.
+Mummit le Fou sourit au monde depuis les cieux étoilés et annonce une période de renouveau. Les personnes nées sous le signe de Mummit le Fou sont sensibles, intuitives et surtout, incroyablement chanceuses. Tout leur réussit, ou du moins est-ce l'impression qu'elles donnent. Ainsi, les natifs de ce signe sont connus pour être impulsifs et avoir la bougeotte : ils ont souvent le désir de tout laisser derrière eux et de fuir leurs responsabilités aussi longtemps que possible.
 
 ## **Les Deux Bœufs**
 

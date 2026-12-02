@@ -543,7 +543,7 @@ Vous confectionnez un voile composé de brins fins de magie violette. Gagnez +(B
 
 **Portée :** Contact **Cible :** Spécial **Durée :** Instantané
 
-Votre contact apporte un trépas miséricordieux à une cible mortellement blessée. Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement. De plus, la cible ne peut pas être ranimée en mortvivant.
+Votre contact apporte un trépas miséricordieux à une cible mortellement blessée. Si vous touchez avec succès une cible avec 0 Blessure et au moins 2 Blessures Critiques, elle décède rapidement. De plus, la cible ne peut pas être ranimée en mort-vivant.
 
 # **Sanctifier**
 
@@ -579,7 +579,7 @@ De fines volutes de brume violette vous connectent brièvement à votre cible, q
 
 **Durée :** Instantané
 
-Vous projetez une balle chatoyante de Shyish qui explose en un tourbillon de flammes violettes, composées de visages fantomatiques, la bouche ouverte en une terreur silencieuse. Les cibles à l'intérieur de la Zone d'Effet reçoivent +1 État *Brisé*. Contre des cibles possédant le Trait de créature Mortvivant, *Vortex d'âmes* est un *Projectile magique* avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA.
+Vous projetez une balle chatoyante de Shyish qui explose en un tourbillon de flammes violettes, composées de visages fantomatiques, la bouche ouverte en une terreur silencieuse. Les cibles à l'intérieur de la Zone d'Effet reçoivent +1 État *Brisé*. Contre des cibles possédant le Trait de créature Mort-vivant, *Vortex d'âmes* est un *Projectile magique* avec Dégâts +10 qui ignore le Bonus d'Endurance et les PA.
 
 # **Le Domaine des Ombres**
 

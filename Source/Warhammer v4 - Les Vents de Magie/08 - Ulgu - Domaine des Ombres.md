@@ -225,7 +225,7 @@ IMMANUEL-FERRAND HOLSWIG-SCHLIESTEIN MAÎTRE-ESPION HUMAIN (OR 4)
 
 **Compétences :** Athlétisme 73, Calme 79, Cavalerie 79, Charme 84, Chevaucher (Cheval) 78, Commandement 84, Conduite d'attelage 74, Corps à corps (Arme d'hast 64, Base 79, Cavalerie 79, Escrime 79), Discrétion (Urbaine) 78, Emprise sur les animaux 74, Escamotage 58, Escrime 79, Esquive 78, Focalisation (Ulgu) 74, Guérison 79, Intimidation 75, Intuition 77, Langue (Bataille 74, Bretonnien 67, Classique 74, Magick 74, Wastelander 69), Marchandage 84, Métier (Maréchal-ferrant) 53, Orientation 77, Pari 84, Perception 77, Pistage 77, Projectiles (Arc 41, Poudre noire 41), Ragot 84, Ramer 75, Résistance 65, Résistance à l'alcool 75, Savoir (Altdorf 84, Guerre 74, Héraldique 84, Histoire 79, Politique 84, Reikland 84), Signes secrets (Chambre noire) 84, Soin aux animaux 79, Subornation 84
 
-**Talents :** Affable, Baratiner, Cavalier émérite, Chanceux, Coup puissant 2, Destinée (*Toutes les ombres que tu cherches à dominer, te submergeront à terme*), Imperturbable, Intrigant, Lire/Écrire, Magie des Arcanes (Ombres), Magie mineure, Nanti 7, Noblesse, Noctambule, Perspicace, Présence imposante, Savoirvivre (Nobles, Serviteurs, Soldats), Sociable
+**Talents :** Affable, Baratiner, Cavalier émérite, Chanceux, Coup puissant 2, Destinée (*Toutes les ombres que tu cherches à dominer, te submergeront à terme*), Imperturbable, Intrigant, Lire/Écrire, Magie des Arcanes (Ombres), Magie mineure, Nanti 7, Noblesse, Noctambule, Perspicace, Présence imposante, Savoir-vivre (Nobles, Serviteurs, Soldats), Sociable
 
 **Traits :** Arme (Épée) +11
 
@@ -379,7 +379,7 @@ Vous invoquez une ombre fantomatique pour hanter une zone dans l'obscurité. Ell
 
 **Portée :** (Force Mentale) mètres **Cible :** ZdE (Bonus d'Initiative) mètres **Durée :** (Force Mentale) minutes
 
-Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celleci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.
+Vous tissez une toile de brins sinueux d'*Ulgu*, masquant la Zone d'Effet d'une image illusoire de votre choix. Vous trompez automatiquement quiconque ne possède pas le Talent *Seconde vue*. Ceux qui possèdent ce Talent doivent réussir un Test d'**Intuition Complexe (−10)** pour remarquer l'illusion. Cela ne leur permet pas de voir à travers le Sort ou de mettre fin à ses effets : ils comprennent simplement qu'il s'agit d'une illusion. Celle-ci est habituellement immobile. Pour votre Action, vous pouvez effectuer un Test de **Focalisation Difficile (−20)**  pour la déplacer au sein de la Zone d'Effet pour ce Round.
 
 # **Illusion grandiose**
 

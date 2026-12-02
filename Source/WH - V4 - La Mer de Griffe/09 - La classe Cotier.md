@@ -117,7 +117,7 @@ Voyageur aguerri
 **Possessions :** cabine, uniforme de bonne qualité
 
 <span id="page-68-0" data-folio="65"></span>
-Ce poste est très qualifié et très respecté, et au fur et à mesure que l'Artilleur monte dans la hiérarchie il se retrouve audessus de l'équipage principal et traité davantage comme un officier. Comme la taille et la puissance de feu des navires de la Marine impériale semblent en augmentation constante, les Artilleurs sont de plus en plus recherchés. Et avec la piraterie omniprésente sur la Mer des Griffes, les vaisseaux marchands ont de plus en plus tendance à s'équiper de canons pour repousser les flibustiers.
+Ce poste est très qualifié et très respecté, et au fur et à mesure que l'Artilleur monte dans la hiérarchie il se retrouve au-dessus de l'équipage principal et traité davantage comme un officier. Comme la taille et la puissance de feu des navires de la Marine impériale semblent en augmentation constante, les Artilleurs sont de plus en plus recherchés. Et avec la piraterie omniprésente sur la Mer des Griffes, les vaisseaux marchands ont de plus en plus tendance à s'équiper de canons pour repousser les flibustiers.
 
 Pendant la navigation, l'Artilleur de navire en début de carrière est souvent traité comme un membre ordinaire de l'équipage et va probablement briquer le pont ou grimper au gréement comme n'importe quel autre mousse. Mais quand une bataille éclate, il déploie tout son potentiel dans son travail de niche essentiel.
 
@@ -205,7 +205,7 @@ de l'orientation
 <span id="page-70-0" data-folio="67"></span>
 Le Chansonnier est un membre de l'équipage d'un bateau, généralement d'un navire de haute-mer, qui chante des chansons pour améliorer l'humeur de l'équipage, marquer l'écoulement du temps, coordonner les activités et motiver les marins dans l'effort. Presque tous les vaisseaux comptent une personne qui accomplit cette tâche, mais tous n'ont pas de véritable Chansonnier.
 
-Le Chansonnier est spécial, car ses chansons ont un pouvoir qui augmente les capacités de l'équipage audelà de ce qui est possible par des moyens ordinaires. Même si l'équipage n'a pas conscience de ses pouvoirs, il peut sentir que son Chansonnier lui touche vraiment l'âme et l'aiguillonne comme personne. La plupart des Chansonniers s'accompagnent d'un instrument de musique pour mieux garder le rythme et se faire entendre par-dessus le brouhaha d'un bateau en train de voguer. Cependant, ils peuvent travailler sans instrument.
+Le Chansonnier est spécial, car ses chansons ont un pouvoir qui augmente les capacités de l'équipage au-delà de ce qui est possible par des moyens ordinaires. Même si l'équipage n'a pas conscience de ses pouvoirs, il peut sentir que son Chansonnier lui touche vraiment l'âme et l'aiguillonne comme personne. La plupart des Chansonniers s'accompagnent d'un instrument de musique pour mieux garder le rythme et se faire entendre par-dessus le brouhaha d'un bateau en train de voguer. Cependant, ils peuvent travailler sans instrument.
 
 # **Manann et les Chansons de marins**
 
@@ -730,7 +730,7 @@ Les Prêtres portent une toge bleue-verte, turquoise ou d'une autre couleur rapp
 
 # **Prêtres de Manann <sup>à</sup> bord d'un navire**
 
-Un Prêtre de Manann est très utile pour un équipage. Il mène des prières à chaque quart, implore son dieu de bénir le vaisseau et s'assure que les marins se montrent respectueux envers Manann. Plusieurs fois par semaine, il prononce un sermon depuis un gaillard ou le nid-depie en entonnant des hymnes et en accompagnant le Chansonnier dans ses chansons.
+Un Prêtre de Manann est très utile pour un équipage. Il mène des prières à chaque quart, implore son dieu de bénir le vaisseau et s'assure que les marins se montrent respectueux envers Manann. Plusieurs fois par semaine, il prononce un sermon depuis un gaillard ou le nid-de-pie en entonnant des hymnes et en accompagnant le Chansonnier dans ses chansons.
 
 Il effectue également des rituels pour marquer le passage du temps ou les étapes significatives lors d'un voyage, ou pour influencer la météo. Un Prêtre de Manann peut améliorer l'Humeur de Manann (voir page 130).
 

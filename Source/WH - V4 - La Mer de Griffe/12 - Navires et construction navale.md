@@ -300,7 +300,7 @@ Le coût pour réparer une coque polie est supérieur à la normale de 50 % (voi
 
 **Poids :** 5 points d'Encombrement (pour les bateaux de Taille Petite à Moyenne), 20 points d'Encombrement (pour les bateaux plus grands).
 
-Un Nid-de-pie est une plateforme en bois placée au sommet du mât le plus haut. Un Personnage qui se trouve dans le Nid-de-pie peut effectuer tous les Tests de Perception demandés pour repérer des phénomènes visibles en mer, comme des périls ou la lumière d'un phare. Le Nid-depie fournit des avantages sur les Tests de Perception, qui dépendent de la Taille du navire : +1 DR (Taille Petite à Moyenne) ou +2 DR (Taille Grande à Monstrueuse).
+Un Nid-de-pie est une plateforme en bois placée au sommet du mât le plus haut. Un Personnage qui se trouve dans le Nid-de-pie peut effectuer tous les Tests de Perception demandés pour repérer des phénomènes visibles en mer, comme des périls ou la lumière d'un phare. Le Nid-de-pie fournit des avantages sur les Tests de Perception, qui dépendent de la Taille du navire : +1 DR (Taille Petite à Moyenne) ou +2 DR (Taille Grande à Monstrueuse).
 
 # **Propulsion à vapeur**
 

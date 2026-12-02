@@ -29,7 +29,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { blanchir, cleDuJeton, sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
-import { livreExtraitDe, readText, REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
+import { livreExtraitDe, pdfRequisDe, readText, REGISTRE_LIVRES, estLivreExtrait } from './_lib.mjs'
 import { estMobilier, pagesEnLignes } from './anchor-fill.mjs'
 import { lireDossier } from './check-source-format.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -199,11 +199,50 @@ export function formeImprimee(jeton, imprime) {
 
 /** Signes devant lesquels une espace peut manquer : le DERNIER caractère d'un jeton qui la manque AVANT. */
 const SIGNES_AVANT = new Set('?!;:»')
-/** Le côté du signe où l'espace manque, et sa colonne d'insertion, d'un site `espace-ponctuation` : le PREMIER
- *  caractère du jeton est le signe quand l'espace manque après lui, le DERNIER quand elle manque avant. PURE. */
+/** Les délimiteurs d'emphase `*` et `_` restés ouverts à la fin de `prefixe`, par caractère. Une suite précédée d'un
+ *  non-blanc ferme d'abord les ouvertures du même caractère, de la plus récente à la plus ancienne ; son reste ouvre
+ *  si un non-blanc la suit. PURE. */
+function emphasesOuvertes(prefixe) {
+  const ouverts = { '*': [], _: [] }
+  for (const m of prefixe.matchAll(/([*_])\1*/g)) {
+    const pile = ouverts[m[1]]
+    let n = m[0].length
+    if (!/\s/.test(prefixe[m.index - 1] ?? ' ')) {
+      while (n > 0 && pile.length) {
+        const k = Math.min(n, pile.at(-1))
+        n -= k
+        pile[pile.length - 1] -= k
+        if (pile.at(-1) === 0) pile.pop()
+      }
+    }
+    if (n > 0 && !/\s/.test(prefixe[m.index + m[0].length] ?? ' ')) pile.push(n)
+  }
+  return { '*': ouverts['*'].reduce((a, b) => a + b, 0), _: ouverts._.reduce((a, b) => a + b, 0) }
+}
+
+/** La longueur de la tête de `suite` (délimiteurs `*`/`_`) qui ferme des emphases ouvertes dans `prefixe`. PURE. */
+function teteFermante(prefixe, suite) {
+  const restants = emphasesOuvertes(prefixe)
+  let n = 0
+  for (const c of suite) {
+    if (restants[c] === 0) break
+    restants[c] -= 1
+    n += 1
+  }
+  return n
+}
+
+/** Le côté du signe où l'espace manque, et sa colonne d'insertion, d'un site `espace-ponctuation` (`texte` : sa ligne
+ *  brute). Le PREMIER caractère du jeton est le signe quand l'espace manque après lui, le DERNIER quand elle manque
+ *  avant ; les délimiteurs d'emphase entre le signe et la lettre se scindent en la part qui ferme une emphase ouverte
+ *  plus tôt sur la ligne, collée à ce qui la précède, et celle qui ouvre, collée à ce qui la suit : l'espace va entre
+ *  les deux (`**Compétences :***C` → `**Compétences :** *C`, `«*T` → `« *T`, `**Talent**:` → `**Talent** :`). PURE. */
 export function ecartDuSite(site) {
   const avant = SIGNES_AVANT.has(site.jeton.at(-1))
-  return avant ? { cote: 'gauche', insere: site.colonne } : { cote: 'droite', insere: site.colonne + 1 }
+  const suite = site.jeton.slice(1, -1)
+  const debut = avant ? site.colonne - suite.length : site.colonne + 1
+  const insere = debut + (suite ? teteFermante(blanchir(site.texte).slice(0, debut), suite) : 0)
+  return { cote: avant ? 'gauche' : 'droite', insere }
 }
 
 /**
@@ -233,11 +272,14 @@ export function infidelite(avant, apres, { espaces, traits }) {
 }
 
 const echapper = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
-/** L'ancre d'exemption d'une ligne : son début échappé, allongé jusqu'à ne désigner qu'elle dans son fichier. PURE. */
-function ancreDeLigne(lignes, i) {
+/** L'ancre d'exemption d'une ligne : son début échappé, allongé jusqu'à ne désigner qu'elle dans son fichier ; toute
+ *  suite d'espaces s'y écrit ` {n}` (`no-regex-spaces`). PURE. */
+export function ancreDeLigne(lignes, i) {
   for (let n = 30; ; n += 20) {
     const tete = lignes[i].slice(0, n)
-    if (tete.length === lignes[i].length || lignes.filter((l) => l.startsWith(tete)).length === 1) return `/^${echapper(tete)}/`
+    if (tete.length === lignes[i].length || lignes.filter((l) => l.startsWith(tete)).length === 1) {
+      return `/^${echapper(tete).replace(/ {2,}/g, (s) => ` {${s.length}}`)}/`
+    }
   }
 }
 
@@ -365,15 +407,28 @@ function entreesDExemption(rapport, textes, date) {
 }
 const lignesContiennent = (e, c) => e.ancre.includes(c) || e.raison.includes(c)
 
+/** Le refus de l'outil sur le livre `id`, ou null s'il peut le trancher : livre extrait non VO à PDF
+ *  déclaré, dont le fichier existe (`pdfRequisDe`). @param {{ registre?: object[], source?: () => string }} [options] */
+export function refusDe(id, options = {}) {
+  const livre = livreExtraitDe(id, options.registre)
+  if (!livre || livre.language === 'VO' || !livre.pdf) return `reparer-typographie : « ${id} » n'est pas un livre extrait non VO à PDF au registre`
+  try {
+    pdfRequisDe(id, options)
+  } catch (e) {
+    return e.message
+  }
+  return null
+}
+
 function main() {
   const args = process.argv.slice(2)
   const id = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--sortie')
   const sortie = args.includes('--sortie') ? args[args.indexOf('--sortie') + 1] : null
   const usage = 'usage : node scripts/raw/reparer-typographie.mjs <id du livre> [--apply] [--sortie <rapport.json>]'
   if (!id) { console.error(usage); process.exitCode = 2; return }
-  const livre = livreExtraitDe(id)
-  if (!livre || livre.language === 'VO' || !livre.pdf) { console.error(`reparer-typographie : « ${id} » n'est pas un livre extrait non VO à PDF au registre`); process.exitCode = 2; return }
-  const rapport = trancher(id, livre)
+  const refus = refusDe(id)
+  if (refus) { console.error(refus); process.exitCode = 2; return }
+  const rapport = trancher(id, livreExtraitDe(id))
   if (sortie) writeFileSync(sortie, `${JSON.stringify(rapport, null, 1)}\n`)
   const comptes = new Map()
   for (const s of rapport) comptes.set(`${s.famille} ${s.verdict}`, (comptes.get(`${s.famille} ${s.verdict}`) ?? 0) + 1)

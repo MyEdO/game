@@ -230,7 +230,7 @@ Quand les Personnages passent à l'attaque, Teugen ordonne aux sept autres membr
 
 Après quoi, Gideon abandonne son apparence humaine pour apparaître sous sa forme démoniaque, ce qui lui confère Peur 2 contre tout le monde, sauf Teugen. Chaque cultiste doit effectuer un Test de **Calme Intermédiaire (+0)**. Ceux qui échouent ont désobéi aux instructions de Teugen, et doivent également effectuer un Test pour résister à une Peur de 2.
 
-Gideon lance le Sort Explosion sur les Personnages qui continuent à avancer, avant de se retrouver à portée de corps-àcorps. Il se battra jusqu'à ce que les Personnages soient vaincus ou mis hors de combat, ou jusqu'à ce qu'il soit tué. Pendant ce temps, Teugen tente de faire rester les autres cultistes, en utilisant sa Compétence de Commandement, et en restant à distance du combat. Chaque fois que les Personnages semblent prendre le dessus, vous devez faire un Test Opposé de **Calme** pour chaque cultiste, contre la Compétence Commandement de Teugen. Ceux qui y échouent s'enfuient.
+Gideon lance le Sort Explosion sur les Personnages qui continuent à avancer, avant de se retrouver à portée de corps-à-corps. Il se battra jusqu'à ce que les Personnages soient vaincus ou mis hors de combat, ou jusqu'à ce qu'il soit tué. Pendant ce temps, Teugen tente de faire rester les autres cultistes, en utilisant sa Compétence de Commandement, et en restant à distance du combat. Chaque fois que les Personnages semblent prendre le dessus, vous devez faire un Test Opposé de **Calme** pour chaque cultiste, contre la Compétence Commandement de Teugen. Ceux qui y échouent s'enfuient.
 
 ## **Voler ou détruire des éléments indispensables**
 
@@ -314,7 +314,7 @@ Il vous est possible d'introduire quelques rencontres et évènements de façon 
 - 0 Un régiment de soldats et de gardes, fort de près de 40 hommes, se fraye un chemin à travers la foule en direction de l'Ostendamm pour combattre cette menace du mieux qu'il le peut. Ils appellent tous les citoyens valides à prendre les armes et à les suivre.
 - 0 La main massive du démon majeur s'abat à quelques mètres des Personnages et ramasse une vingtaine de personnes pour les enfourner dans l'une de ses immenses gueules béantes.
 - 0 Une plaque d'égout s'ouvre et des gens s'y réfugient pour échapper à l'attaque du Chaos. Il se peut que les égouts soient plus sûrs que les rues, à moins qu'ils ne soient déjà pleins de ces démons engendrés par le feu rose.
-- 0 Un sorcier lumineux se dresse sur un toit. Un rayon crépitant d'énergie blanche se dirige vers la forme qui se tient audessus de la porte, mais se dissipe avant de l'atteindre. Le démon majeur interrompt un instant son repas et se tourne vers le sorcier, qui se transforme soudainement en boule de feu rose vif et s'écrase au milieu de la foule.
+- 0 Un sorcier lumineux se dresse sur un toit. Un rayon crépitant d'énergie blanche se dirige vers la forme qui se tient au-dessus de la porte, mais se dissipe avant de l'atteindre. Le démon majeur interrompt un instant son repas et se tourne vers le sorcier, qui se transforme soudainement en boule de feu rose vif et s'écrase au milieu de la foule.
 
 108
 
@@ -489,7 +489,7 @@ Son implication dans la pratique de l'art sombre de la démonologie a eu un prof
 
 **Compétences :** Art (Dramaturgie) 64, Charme 66, Conduite d'attelage 52, Corps à corps (Base) 55, Divertissement (Comédie) 61, Évaluation 79, Focalisation (*Dhar*) 80, Intuition 73, Langue (Arabien 64, Classique 69, Guilde 79, Magick 74), Marchandage 71, Métier (Brasseur) 44, Pari 64, Ragot 56, Résistance à l'alcool 55, Savoir (Astronomie 69, Chimie 64, Démonologie 74, Herbes 64, Histoire 69, Magie 74, Métallurgie 64, Nécromancie 64, Philosophie 69, Runes 64), Signes secrets (Culte) 64, Soins aux animaux 64
 
-**Talents :** Concocter, Destinée (*La langue de Ranald se retournera contre toi*), Détection d'artefact, Doué en calcul, Linguistique, Lire/Écrire, Magie des arcanes (Démonologie), Magie mineure, Menteur 2, Nanti 9, Numismate, Orateur 3, Perception de la magie, Savoirvivre (Guildes), Seconde vue, Sens aiguisé (Ouïe)
+**Talents :** Concocter, Destinée (*La langue de Ranald se retournera contre toi*), Détection d'artefact, Doué en calcul, Linguistique, Lire/Écrire, Magie des arcanes (Démonologie), Magie mineure, Menteur 2, Nanti 9, Numismate, Orateur 3, Perception de la magie, Savoir-vivre (Guildes), Seconde vue, Sens aiguisé (Ouïe)
 
 **Traits :** Arme (Dague) +6
 
@@ -665,7 +665,7 @@ Les Saponà font don d'une très importante somme d'argent à la maison Schnital
 
 #### **1681 CI**
 
-*La Nuit des Morts sans repos*. Les morts s'extirpent des Jardins de Morr, massacrant des milliers de personnes. Le duc Heideklippe Stürmdunkel ordonne au Culte de Morr de repousser tous les sites sacrés morriens audelà des murs de toute colonie du duché de Bögenhafen. Une loi qui est toujours en vigueur aujourd'hui.
+*La Nuit des Morts sans repos*. Les morts s'extirpent des Jardins de Morr, massacrant des milliers de personnes. Le duc Heideklippe Stürmdunkel ordonne au Culte de Morr de repousser tous les sites sacrés morriens au-delà des murs de toute colonie du duché de Bögenhafen. Une loi qui est toujours en vigueur aujourd'hui.
 
 #### **1940 CI**
 
@@ -720,7 +720,7 @@ Magnus Bildhofen passe par Bögenhafen et lance un appel à l'aide pour faire fa
 
 #### **2303 CI**
 
-*Waaagh !* Zzadrag : une immense armée de peauxvertes envahit le pays depuis le sud, profitant des défenses abaissées à travers le Vorbergland. Contre toute attente, les orques et les gobelins subissent une défaite extraordinaire à la bataille de Finsterbad. Inconnu des armées en défense, le seigneur de guerre Zzadrag est tué par Wilhard Kleinwald, un noble mineur, mage secret de Tzeentch, qui ne souhaite pas que ses plans pour Bögenhafen connaissent une fin imprévue.
+*Waaagh !* Zzadrag : une immense armée de peaux-vertes envahit le pays depuis le sud, profitant des défenses abaissées à travers le Vorbergland. Contre toute attente, les orques et les gobelins subissent une défaite extraordinaire à la bataille de Finsterbad. Inconnu des armées en défense, le seigneur de guerre Zzadrag est tué par Wilhard Kleinwald, un noble mineur, mage secret de Tzeentch, qui ne souhaite pas que ses plans pour Bögenhafen connaissent une fin imprévue.
 
 #### **2304 CI**
 

@@ -5168,7 +5168,7 @@ Règle facultative : au lieu de démarrer les deux réserves à zéro, on peut r
 
 ### Talents modifiés (Avantage de Groupe)
 
-Plusieurs Talents sont modifiés pour correspondre à ces règles alternatives (détails à la section *Nouveaux Talents et Talents mis à jour*, page 140 d'*Aux Armes*) : **Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Portebouclier, Rechargement rapide** et **Renversement**.
+Plusieurs Talents sont modifiés pour correspondre à ces règles alternatives (détails à la section *Nouveaux Talents et Talents mis à jour*, page 140 d'*Aux Armes*) : **Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Porte-bouclier, Rechargement rapide** et **Renversement**.
 
 ### Trait Instable modifié (Avantage de Groupe)
 
@@ -5195,7 +5195,7 @@ Ce système modifie aussi la liste des Actions de combat :
 - `AA 11 l.28-43` — « Les Bénéfices des Avantages » + table des dépenses (Battre 1, Coup tordu 1, Effort supplémentaire 2+, Retraite stratégique 2, Action gratuite 4) ; dépense possible pour activer des Traits de créature (p.338-343 LDB).
 - `AA 11 l.44-44` — « Perdre Un Avantage » : transfert de 1 Avantage du camp défavorisé vers le dominant en fin de Round (création nette si réserve défavorisée vide).
 - `AA 11 l.47-67` — *Remplir les réserves d'Avantages dès le départ* + table « Avantage Initial » (Manœuvrabilité 2, Menace 1/3/5, Surnombre 1/2/3, Surprise 2, Terrain 1/2 ; seul le plus haut modificateur par circonstance) + exemple gobelins/manticore.
-- `AA 11 l.69-71` — « Les Talents Modifiés » : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Portebouclier, Rechargement rapide, Renversement (détails p.140 AA).
+- `AA 11 l.69-71` — « Les Talents Modifiés » : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Porte-bouclier, Rechargement rapide, Renversement (détails p.140 AA).
 - `AA 11 l.73-79` — « Les Traits de Créature Modifiés » / **Instable** réécrit (fin de Round, créature aléatoire, perte de Blessures = différence des réserves, « meurt » à 0).
 - `AA 11 l.82-98` — *Actions modifiées en combat* : Attaquer, Courir (Athlétisme +20, Course+DR m), Charger (+10 1er CàC), Évaluer (2/3 Avantages), Se Défendre (+20 défense), Spéciale.
 
@@ -5223,7 +5223,7 @@ Vous rechargez avec facilité les armes à **Poudre noire**. Effets :
 - Vous gagnez **+1 Avantage supplémentaire** quand vous effectuez ce Test d'Évaluer.
 
 ### Battement
-Les versions mises à jour ne valent qu'avec la règle d'Avantage de groupe ([§ AA : système d'Avantage de Groupe](#aa--système-davantage-de-groupe)) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. Reportez-vous à la section Nouveaux Talents et Talents mis à jour en page 140 pour savoir en quoi les Talents suivants sont affectés : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Portebouclier, Rechargement rapide et Renversement. » — `AA 11 l.71`
+Les versions mises à jour ne valent qu'avec la règle d'Avantage de groupe ([§ AA : système d'Avantage de Groupe](#aa--système-davantage-de-groupe)) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. Reportez-vous à la section Nouveaux Talents et Talents mis à jour en page 140 pour savoir en quoi les Talents suivants sont affectés : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Porte-bouclier, Rechargement rapide et Renversement. » — `AA 11 l.71`
 
 **Maxi :** Bonus de Capacité de Combat. **Tests :** Corps à Corps pour effectuer une manœuvre de Battement.
 Frappes précises contrôlées sur l'arme adverse, créant une ouverture ou empêchant une attaque d'aboutir. Pour votre **Action**, vous pouvez choisir Battement **avant de lancer les dés**. Effectuez un Test de **Corps à Corps** (Test **NON opposé**). Sur un **Succès** :

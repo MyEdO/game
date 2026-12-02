@@ -130,7 +130,7 @@ Les répurgateurs sigmarites reprochaient ce laxisme à Middenheim, et ils consi
 
 En 1979 CI, les sorciers de Middenheim annoncèrent leur intention de prouver que Middenheim n'abritait aucun sorcier dissident, et ils se mirent à enquêter sur les rumeurs de pratique immorale de la magie. Ils furent horrifiés de constater que l'ouverture d'esprit dont Middenheim avait toujours fait preuve n'avait pas eu que des conséquences positives. Des nécromanciens et des sorciers du Chaos s'étaient bel et bien installés dans la cité. Le conflit qui s'ensuivit est appelé la Guerre des Sorciers.
 
-Cette lutte se limita heureusement à des escarmouches menées en secret, et la plupart des adeptes de la magie noire qui s'étaient terrés dans la cité choisirent de s'enfuir plutôt que de combattre. Malgré cela, des flambées d'activité démoniaque et de mortsvivants hantèrent les allées et les caves de Middenheim pendant cette période.
+Cette lutte se limita heureusement à des escarmouches menées en secret, et la plupart des adeptes de la magie noire qui s'étaient terrés dans la cité choisirent de s'enfuir plutôt que de combattre. Malgré cela, des flambées d'activité démoniaque et de morts-vivants hantèrent les allées et les caves de Middenheim pendant cette période.
 
 ### **La Grande Guerre contre le Chaos**
 
@@ -149,7 +149,7 @@ Dans sa grande mansuétude, Magnus rétablit les droits électoraux d'Ar-Ulric a
 
 On raconte que Grom la Panse avait consommé de la chair crue de trolls, et que c'était la source de sa résistance surnaturelle et de son caractère si belliqueux. Après avoir soumis à sa volonté de nombreux autres chefs de guerre gobelins, le corpulent Grom lança une campagne de destruction contre l'Empire. Ses hordes partirent rapidement à la conquête de Middenheim, et une vaste nuée de peaux-vertes assoiffées de sang se massèrent au pied du Fauschlag.
 
-Doutant de la capacité des gobelins à s'emparer de la cité, le Graf ordonna simplement aux habitants de lever les pontslevis et d'attendre qu'ils partent en quête d'une proie plus facile. Malheureusement, il n'avait pas anticipé la détermination avec laquelle les gobelins infiltrèrent les tunnels qui s'étendent sous le Fauschlag. Nombre d'entre eux perdirent leur chemin (et leur vie) dans la cité souterraine, mais il y en eu suffisamment à arriver derrière les remparts de Middenheim pour mettre à mal les efforts des défenseurs.
+Doutant de la capacité des gobelins à s'emparer de la cité, le Graf ordonna simplement aux habitants de lever les ponts-levis et d'attendre qu'ils partent en quête d'une proie plus facile. Malheureusement, il n'avait pas anticipé la détermination avec laquelle les gobelins infiltrèrent les tunnels qui s'étendent sous le Fauschlag. Nombre d'entre eux perdirent leur chemin (et leur vie) dans la cité souterraine, mais il y en eu suffisamment à arriver derrière les remparts de Middenheim pour mettre à mal les efforts des défenseurs.
 
 Après une terrible bataille, la horde de gobelins fut repoussée et Grom guida les survivants en direction du nord. Cependant, la cité de Middenheim avait été en grande partie détruite. Même le Grand Temple d'Ulric avait perdu sa toiture. Les habitants de Middenheim se vantent souvent de vivre dans une cité qui est toujours restée imprenable, mais si Grom ne s'est jamais emparé de Middenheim, il a été à deux doigts d'en briser les défenses.
 
@@ -204,7 +204,7 @@ Babrakkos, réduit à l'état de revenant, s'attaque à des villages isolés et 
 
 ### –17 CI
 
-Artur est couronné roi des Teutogens. Au sud, la tribu des Unberogens gagne en puissance et déclare la guerre aux hardes d'hommesbêtes, qui fuient en grand nombre vers le nord, à la recherche de proies plus faciles. Artur accuse les Unberogens d'être responsables de la destruction causée par les hommes-bêtes en maraude. Il ordonne aux guerriers Teutogens de piller les terres des Unberogens et de s'emparer de leur bétail.
+Artur est couronné roi des Teutogens. Au sud, la tribu des Unberogens gagne en puissance et déclare la guerre aux hardes d'hommes-bêtes, qui fuient en grand nombre vers le nord, à la recherche de proies plus faciles. Artur accuse les Unberogens d'être responsables de la destruction causée par les hommes-bêtes en maraude. Il ordonne aux guerriers Teutogens de piller les terres des Unberogens et de s'emparer de leur bétail.
 
 ### –10 CI
 
@@ -212,7 +212,7 @@ Sigmar Heldenhammer, de la tribu des Unberogens, entreprend de confédérer tout
 
 ### –7 CI
 
-Sigmar mène son armée jusqu'au Fauschlag et exige qu'Artur assume la responsabilité des exactions de ses guerriers sur les terres des Unberogens. Artur, désormais âgé et souffrant, envoie Myrsa pour parlementer avec Sigmar. Sentant que le vieux chef n'a plus la confiance de ses guerriers, Sigmar annonce son intention d'escalader le Fauschlag. Il réussit cet exploit et affronte Artur à l'intérieur du cercle de pierres qui entoure la Flamme éternelle. Artur pousse Sigmar dans le feu argenté, mais celuici en ressort indemne. Sigmar est revigoré par la faveur que lui a accordée Ulric. D'un coup de son marteau, il brise l'Épée dragon de Caledfwlch, puis le crâne d'Artur d'une seconde attaque. Au nom du droit de conquête, Sigmar devient roi des Teutogens.
+Sigmar mène son armée jusqu'au Fauschlag et exige qu'Artur assume la responsabilité des exactions de ses guerriers sur les terres des Unberogens. Artur, désormais âgé et souffrant, envoie Myrsa pour parlementer avec Sigmar. Sentant que le vieux chef n'a plus la confiance de ses guerriers, Sigmar annonce son intention d'escalader le Fauschlag. Il réussit cet exploit et affronte Artur à l'intérieur du cercle de pierres qui entoure la Flamme éternelle. Artur pousse Sigmar dans le feu argenté, mais celui-ci en ressort indemne. Sigmar est revigoré par la faveur que lui a accordée Ulric. D'un coup de son marteau, il brise l'Épée dragon de Caledfwlch, puis le crâne d'Artur d'une seconde attaque. Au nom du droit de conquête, Sigmar devient roi des Teutogens.
 
 ### 1 CI
 
@@ -793,7 +793,7 @@ Middenheim abrite actuellement quatre personnes qui revendiquent le titre de Pet
 
 ### SE RENDRE À MIDDENHEIM
 
-<span id="page-31-0" data-folio="29"></span>Middenheim se trouve à la croisée de deux grandes routes commerciales et accueille de nombreux visiteurs en provenance d'Altdorf, de Marienburg et de Talabheim. Ces routes sont solidement bâties, soigneusement entretenues et sécurisées par de nombreuses patrouilles. Quelques-unes des plus belles aubergesrelais de l'Empire se découvrent sur ces trajets, et les voyageurs ne sont jamais très loin d'un refuge. Cependant, les nombreuses richesses qui sont acheminées le long de ces routes attirent tout de même des bandits de grand chemin, ainsi que des bandes de mutants ou de gobelins désespérés. Malgré la protection offerte par les patrouilleurs routiers et les auberges-relais, il est conseillé aux voyageurs de se déplacer en grand groupe et de se préparer à devoir se défendre.
+<span id="page-31-0" data-folio="29"></span>Middenheim se trouve à la croisée de deux grandes routes commerciales et accueille de nombreux visiteurs en provenance d'Altdorf, de Marienburg et de Talabheim. Ces routes sont solidement bâties, soigneusement entretenues et sécurisées par de nombreuses patrouilles. Quelques-unes des plus belles auberges-relais de l'Empire se découvrent sur ces trajets, et les voyageurs ne sont jamais très loin d'un refuge. Cependant, les nombreuses richesses qui sont acheminées le long de ces routes attirent tout de même des bandits de grand chemin, ainsi que des bandes de mutants ou de gobelins désespérés. Malgré la protection offerte par les patrouilleurs routiers et les auberges-relais, il est conseillé aux voyageurs de se déplacer en grand groupe et de se préparer à devoir se défendre.
 
 Voici quelques-unes des nombreuses raisons de se rendre à Middenheim :
 

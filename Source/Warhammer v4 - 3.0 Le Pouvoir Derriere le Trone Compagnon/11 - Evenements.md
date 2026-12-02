@@ -173,7 +173,7 @@ Extrêmement frais, servi avec une sauce à la crème
 
 Assaisonnés aux épices de Cathay
 
-#### «CHARETTE »
+#### « CHARETTE »
 
 Spécialité locale composée de choux assaisonnés, servis avec la viande du cheval qui les a amenés à Middenheim
 

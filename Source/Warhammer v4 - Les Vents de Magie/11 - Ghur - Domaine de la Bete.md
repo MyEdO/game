@@ -211,7 +211,7 @@ Afin de ne pas alarmer la population locale, les Personnages devront opérer dan
 
 #### **Entre l'arbre et l'écorce**
 
-Martak a reçu la vision d'hommes-bêtes en train de profaner une grande pierre levée et de chamanes-brays se servant de son pouvoir. Il prédit que la pierre servira de point de ralliement important aux légions d'hommesbêtes avant qu'elles ne traversent le Nordland et sèment la destruction. Même si cela aura lieu prochainement, qui peut dire quand exactement ? Il n'est pas trop tard pour empêcher l'inéluctable.
+Martak a reçu la vision d'hommes-bêtes en train de profaner une grande pierre levée et de chamanes-brays se servant de son pouvoir. Il prédit que la pierre servira de point de ralliement important aux légions d'hommes-bêtes avant qu'elles ne traversent le Nordland et sèment la destruction. Même si cela aura lieu prochainement, qui peut dire quand exactement ? Il n'est pas trop tard pour empêcher l'inéluctable.
 
 Si les Personnages pouvaient traverser la forêt, trouver la pierre, la démolir et la réduire en poussière, cela servirait grandement l'Empire. Le problème de ce projet est que la pierre se trouve en plein territoire elfe et que les Éonirs s'en servent toujours comme lieu de culte et source de pouvoir.
 

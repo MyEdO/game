@@ -255,7 +255,7 @@ Le village d'Escantos dans le sud de la Tilée est totalement dévoré par des n
 
 #### **1681 CI**
 
-La Nuit des morts sans repos. Dans toute la Tilée, les morts se relèvent et parcourent les terres. Des villes et des villages entiers sont détruits par les forces macabres des mortsvivants. Le culte de Morr est bien établi en Tilée et ses prêtres aident à empêcher les hordes squelettiques de submerger les cités du pays.
+La Nuit des morts sans repos. Dans toute la Tilée, les morts se relèvent et parcourent les terres. Des villes et des villages entiers sont détruits par les forces macabres des morts-vivants. Le culte de Morr est bien établi en Tilée et ses prêtres aident à empêcher les hordes squelettiques de submerger les cités du pays.
 
 #### **1699 CI**
 

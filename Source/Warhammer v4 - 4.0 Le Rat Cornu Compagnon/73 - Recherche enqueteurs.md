@@ -20,7 +20,7 @@ Les Personnages sont approchés par un individu de petite taille portant le nom 
 
 Si les Personnages n'ont pas pris part aux évènements du *Pouvoir derrière le Trône*, certains de leurs autres exploits antérieurs ont porté Alphonse à croire qu'ils sont les assistants qu'il lui faut pour cette affaire. Mais s'il s'agit vraiment d'individus lambda ou incompétents, alors Alphonse, dans un rare moment d'égarement, les a confondus avec un autre groupe d'aventuriers. Si tel est le cas, n'hésitez pas à faire les ajustements nécessaires. Alphonse laissera donc parfois échapper des commentaires tels que : *« J'imagine que cela ne sera pas un problème pour les héros de Nuln ? »* ou *« Cela n'est sans doute point sans vous rappeler votre séjour chez le Duc de Tilée ? Il faudra que vous me racontiez toute l'histoire une fois que nous en aurons fini avec cette affaire ! »*
 
-Alphonse, un enquêteur privé réputé à Middenheim, enquête sur une affaire d'enlèvement et a besoin d'assistants fiables et dignes de confiance. Il fournit aux Personnages les informations cidessous. Vous pouvez soit les lire à haute voix, soit les donner aux Joueurs sous la forme d'une série de réponses à leurs questions.
+Alphonse, un enquêteur privé réputé à Middenheim, enquête sur une affaire d'enlèvement et a besoin d'assistants fiables et dignes de confiance. Il fournit aux Personnages les informations ci-dessous. Vous pouvez soit les lire à haute voix, soit les donner aux Joueurs sous la forme d'une série de réponses à leurs questions.
 
 *« Mes amis, je suis, comme vous le savez très certainement, le plus grand enquêteur du Vieux Monde. Vous avez déjà entendu parler d'Alphonse, non ? »*
 
@@ -34,7 +34,7 @@ Il affiche un large sourire et enroule sa moustache autour de son index, laissan
 
 Si on le lui demande, Alphonse explique que les autorités locales n'ont pas été mises au courant de l'affaire, car (à son humble avis, que Ludwig Orteli partage) il ne s'agit que d'une bande de rustres stupides qui risqueraient de tout gâcher et de mettre en péril la vie de Sigismund.
 
-<span id="page-87-0" data-folio="84"></span>Concernant le paiement de leurs services, Alphonse propose de donner aux Personnages 30 couronnes d'or s'ils l'aident à libérer Sigismund sain et sauf, 15 couronnes d'or si celuici est blessé, et rien du tout s'il meurt. Avec un Test de **Marchandage Intermédiaire (+0)**, les Personnages peuvent obtenir d'Alphonse qu'il les paie jusqu'à 50 couronnes d'or en cas de réussite de la mission.
+<span id="page-87-0" data-folio="84"></span>Concernant le paiement de leurs services, Alphonse propose de donner aux Personnages 30 couronnes d'or s'ils l'aident à libérer Sigismund sain et sauf, 15 couronnes d'or si celui-ci est blessé, et rien du tout s'il meurt. Avec un Test de **Marchandage Intermédiaire (+0)**, les Personnages peuvent obtenir d'Alphonse qu'il les paie jusqu'à 50 couronnes d'or en cas de réussite de la mission.
 
 Si les Personnages acceptent l'offre, Alphonse leur donne rendez-vous dans une maison qu'il a louée près de la cachette des ravisseurs. Il leur indique comment se rendre au numéro 12 de la Wendenbahn, dans l'Altquartier, un secteur malfamé de la ville. Alphonse insiste pour que les Personnages ne portent pas d'autres armures que des protections de cuir, pas de casque, et pas d'armes de grande taille qui pourraient attirer l'attention des rançonneurs. Il y a une bonne raison derrière ces recommandations : les Personnages qui ne les respectent pas risqueront en effet d'être repérés par les ravisseurs (voir p. 87.)
 

@@ -222,7 +222,7 @@ une large zone comme une jambe entière.
 
 **Préparation :** Cru, Cataplasme, Potion
 
-Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mortvivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**.
+Étalée sur une arme, la sève coagulée issue du tubercule de cette plante est nocive pour les créatures qui ont le Trait Mort-vivant, et leur inflige un État *Empoisonné* si elles ne réussissent pas un Test de **Résistance Complexe (–10)**.
 
 Un cataplasme de racine des tombes, appliqué à une *Blessure Purulente* causée par une créature *Mort-vivante* qui a le Trait Infecté, donne au patient un bonus de +20 à tous les Tests qu'il pourra faire pour résister à sa blessure pendant la journée. Il n'a aucun effet sur les *Blessure Purulentes* provoquées par des créatures qui ne sont pas mort-vivantes.
 

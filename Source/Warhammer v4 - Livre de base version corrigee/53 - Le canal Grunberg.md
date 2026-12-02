@@ -149,7 +149,7 @@ Mille ans après le couronnement de Sigmar, son culte achève un nouveau Grand T
 
 # 1106-1110 CI
 
-*Le Soulèvement de la Drakwald* : des hommesbêtes et autres viles créatures pullulent sous les frondaisons déformées de la Drakwald, pillant des villages, des villes et des fortifications à travers toute la province. Quand le dernier héritier du trône de la Drakwald est tué lors d'un affrontement avec un énorme bestigor, l'empereur Boris I choisit de placer le Croc runique de la Drakwald dans son palais à Altdorf. Officiellement, lorsqu'un héritier approprié sera trouvé, le Croc runique lui sera transmis. Officieusement, Boris n'a pas du tout l'intention d'abandonner la lame magique.
+*Le Soulèvement de la Drakwald* : des hommes-bêtes et autres viles créatures pullulent sous les frondaisons déformées de la Drakwald, pillant des villages, des villes et des fortifications à travers toute la province. Quand le dernier héritier du trône de la Drakwald est tué lors d'un affrontement avec un énorme bestigor, l'empereur Boris I choisit de placer le Croc runique de la Drakwald dans son palais à Altdorf. Officiellement, lorsqu'un héritier approprié sera trouvé, le Croc runique lui sera transmis. Officieusement, Boris n'a pas du tout l'intention d'abandonner la lame magique.
 
 # 1111-1115 CI
 
@@ -192,7 +192,7 @@ Des chevaliers, revenant riches des croisades contre l'Arabie, fondent de nouvea
 
 ### 1707-1712 CI
 
-*WAAAGH ! Gorbad ! et le Premier Siège d'Altdorf*. Tirant profit de la division de l'Empire, le chef de guerre orc, Gorbad Griff'Eud'Fer, l'envahit, une marée de peauxvertes à sa suite, détruisant la Grande Province de Solland, pillant Nuln et une grande partie du Wissenland, et balayant finalement le Reikland en rasant presque un tiers de ses colonies avant que sa vague verte ne se brise finalement contre les murs d'Altdorf ; mais pas avant que le Prince d'Altdorf, et Électeur impérial, Sigismund IV ne soit tué.
+*WAAAGH ! Gorbad ! et le Premier Siège d'Altdorf*. Tirant profit de la division de l'Empire, le chef de guerre orc, Gorbad Griff'Eud'Fer, l'envahit, une marée de peaux-vertes à sa suite, détruisant la Grande Province de Solland, pillant Nuln et une grande partie du Wissenland, et balayant finalement le Reikland en rasant presque un tiers de ses colonies avant que sa vague verte ne se brise finalement contre les murs d'Altdorf ; mais pas avant que le Prince d'Altdorf, et Électeur impérial, Sigismund IV ne soit tué.
 
 # 1940 CI
 

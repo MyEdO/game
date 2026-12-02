@@ -293,7 +293,7 @@ Les combattants peuvent se désengager sans risque en ayant l'Avantage, en utili
 
 ## **Les poursuites**
 
-Les Poursuites sont décrites en page 166 du **Livre de Règles WFJDR**, mais nous redonnons un résumé des règles cidessous. La Cible est la ou les personnes poursuivies et le Poursuivant est celui qui tente d'atteindre la Cible.
+Les Poursuites sont décrites en page 166 du **Livre de Règles WFJDR**, mais nous redonnons un résumé des règles ci-dessous. La Cible est la ou les personnes poursuivies et le Poursuivant est celui qui tente d'atteindre la Cible.
 
 - **1. Déterminer la Distance :** le MJ choisit un nombre pour représenter l'étendue de l'avance que la Cible a sur le Poursuivant, appelée la Distance. La Distance va de 0 (la Cible est attrapée) à 10 (la Cible s'échappe). 1 signifie que la Cible est presque à portée, 4 représente une avance confortable et 8 veut dire que le Poursuivant va devoir faire beaucoup d'efforts pour se rapprocher.
 - **2. Effectuer un Test :** tout participant à la Poursuite effectue un Test pour son Mouvement. Il s'agit d'un Test d'**Athlétisme** pour ceux à pied, de **Chevaucher** pour les Personnages montés sur un cheval ou un autre animal de selle ou de **Conduite d'attelage** pour ceux qui sont dans une diligence, un chariot ou un autre véhicule.

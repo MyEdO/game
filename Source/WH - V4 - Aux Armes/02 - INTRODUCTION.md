@@ -220,7 +220,7 @@ Les elfes de la forêt sont connus pour leurs formations d'archers, qui utilisen
 
 L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont présents depuis quelques centaines d'années, les autres corps militaires ne leur font pas complètement confiance. Malgré cela, grâce aux progrès technologiques, ils se révèlent de plus en plus efficaces sur le champ de bataille, et les régiments d'arquebusiers sont de plus en plus nombreux dans les Armées Impériales.
 
-*« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peauxvertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »*
+*« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peaux-vertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »*
 
 > – Holger Kass, 1er bataillon de hallebardiers de Bögenhafen
 
@@ -283,7 +283,7 @@ Les arquebusiers peuvent se révéler de bons aventuriers, s'ils peuvent s'absen
 
 #### **Les Côtes-de-fer de Nuln**
 
-Les Côtes-de-fer de Nuln sont issus des recherches militaires de l'École impériale. Ils constituent un régiment d'élite, sélectionnés dans les autres régiments d'arquebusiers et équipés du meilleur équipement de l'École. Non seulement ils bénéficient d'armes à feu de pointe, mais ils portent également une armure lourde. C'est un facteur déterminant lorsqu'ils engagent le combat contre d'autres troupes à distances, mais qui peut également faire la différence s'ils se retrouvent à devoir combattre au corpsà-corps.
+Les Côtes-de-fer de Nuln sont issus des recherches militaires de l'École impériale. Ils constituent un régiment d'élite, sélectionnés dans les autres régiments d'arquebusiers et équipés du meilleur équipement de l'École. Non seulement ils bénéficient d'armes à feu de pointe, mais ils portent également une armure lourde. C'est un facteur déterminant lorsqu'ils engagent le combat contre d'autres troupes à distances, mais qui peut également faire la différence s'ils se retrouvent à devoir combattre au corps-à-corps.
 
 #### **Les arquebusiers de Ferlangen**
 
@@ -294,7 +294,7 @@ Les arquebusiers de Ferlangen se sont attirés, même chez les Ostlanders pourta
 <span id="page-16-0" data-folio="14"></span>
 *Vous introduisez les grosses armes à feu dans le combat. Vous entretenez, vous utilisez le matériel d'artillerie et vous connaissez les meilleurs moyens d'utiliser la poudre noire.*
 
-L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant qui frappe de terreur le cœur de tous ses ennemis. Toutefois, les régiments d'artillerie ne détiennent pas le glamour des ordres de chevalerie ou des joueurs d'épée. C'est un dur labeur consistant à soulever de lourds poids, aller chercher, porter et entreprendre de pénibles excavations. Malgré cela, ils sont indispensables dans l'effort de guerre de l'Empire, et les artilleurs se considèrent euxmêmes comme les héros de l'ombre des armées impériales.
+L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant qui frappe de terreur le cœur de tous ses ennemis. Toutefois, les régiments d'artillerie ne détiennent pas le glamour des ordres de chevalerie ou des joueurs d'épée. C'est un dur labeur consistant à soulever de lourds poids, aller chercher, porter et entreprendre de pénibles excavations. Malgré cela, ils sont indispensables dans l'effort de guerre de l'Empire, et les artilleurs se considèrent eux-mêmes comme les héros de l'ombre des armées impériales.
 
 *« Je n'ai pas remarqué la moindre odeur de fumier. En quoi est-ce pertinent ? »*
 

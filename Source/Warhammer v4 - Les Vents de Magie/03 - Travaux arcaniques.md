@@ -151,7 +151,7 @@ C'est pourquoi ces dernières ont besoin de personnel plus pragmatique : les bed
 
 #### – Professeur Pfaff, Université d'Altdorf
 
-*« Par contre, faites attention à notre bedeau. On dirait que cette crapule est partout et que sa principale mission est de faire en sorte que les étudiants ne puissent pas s'amuser. Cette vieille bête bedonnante est… attendez, pourquoi vous regardez pardessus mon épaule comme ça…? »*
+*« Par contre, faites attention à notre bedeau. On dirait que cette crapule est partout et que sa principale mission est de faire en sorte que les étudiants ne puissent pas s'amuser. Cette vieille bête bedonnante est… attendez, pourquoi vous regardez par-dessus mon épaule comme ça…? »*
 
 – Rickhardt Kettenhemd de la Ligue de Karl-Franz
 
@@ -725,7 +725,7 @@ L'alchimie peut engendrer de nombreux prodiges et le terme désigne souvent n'im
 
 **Bésicles :** les bésicles de verre à poignées confèrent un bonus de +20 aux Tests de Langue pour déchiffrer une écriture minuscule ou inintelligible. Les Tests de Perception pour chercher des détails précis, tels qu'une porte ou un compartiment secret reçoivent aussi un bonus de +20.
 
-**Périscope :** le périscope se compose de miroirs minutieusement inclinés qui fournissent à une personne un point de vue différent à environ un mètre au-dessus de la tête. Il est utile si elle souhaite voir ce qui se passe audelà du mur d'un château sans s'exposer à une canonnade.
+**Périscope :** le périscope se compose de miroirs minutieusement inclinés qui fournissent à une personne un point de vue différent à environ un mètre au-dessus de la tête. Il est utile si elle souhaite voir ce qui se passe au-delà du mur d'un château sans s'exposer à une canonnade.
 
 **Prisme :** un prisme est un bloc de verre taillé, suffisamment petit pour tenir dans la main. Placé à la lumière, il peut être utilisé pour la réfracter dans les couleurs qui la composent, produisant un effet d'arc-en-ciel.
 

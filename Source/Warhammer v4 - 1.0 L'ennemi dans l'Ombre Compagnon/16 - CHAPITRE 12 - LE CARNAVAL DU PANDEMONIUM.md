@@ -6,7 +6,7 @@ Cette courte rencontre sur la route peut être insérée au milieu d'une aventur
 
 ### **INTRODUCTION**
 
-Sur chaque route de l'Empire, on peut rencontrer une grande variété de voyageurs. La plupart d'entre eux les sillonnent dans un but précis : certains se déplacent parce qu'ils sont sans-abri, des commerçants itinérants ou à la recherche d'un nouveau foyer et d'une nouvelle identité, ou encore parce qu'ils fuient un passé quelque peu agité. Pour quelques-uns, le voyage luimême est devenu une fin en soi plutôt qu'un moyen. Ce dernier groupe compte des membres très surprenants.
+Sur chaque route de l'Empire, on peut rencontrer une grande variété de voyageurs. La plupart d'entre eux les sillonnent dans un but précis : certains se déplacent parce qu'ils sont sans-abri, des commerçants itinérants ou à la recherche d'un nouveau foyer et d'une nouvelle identité, ou encore parce qu'ils fuient un passé quelque peu agité. Pour quelques-uns, le voyage lui-même est devenu une fin en soi plutôt qu'un moyen. Ce dernier groupe compte des membres très surprenants.
 
 Cinq chars à bœufs fortement renforcés et trois caravanes aux couleurs vives constituent toujours un spectacle intéressant. Tout ce qui est à ce point protégé doit être en effet extrêmement précieux. Ou très dangereux. Peut-être les mots peints dans des couleurs éclatantes sur les auvents latéraux en toile fournissent-ils un indice sur la raison pour laquelle ces charrettes particulières peuvent voyager en toute sécurité.
 
@@ -20,7 +20,7 @@ Cinq chars à bœufs fortement renforcés et trois caravanes aux couleurs vives 
 
 *N'acceptez aucune imposture ! Ne faites confiance qu'à vos propres yeux !* 
 
-Peu de bandits savent lire, même lorsque les mots sont courts et précis. Les mots plus longs mettent en échec même les voyous lettrés. Ceux d'entre eux qui sont correctement éduqués demeurent bien peu impressionnés. Mais même les hors-laloi les plus ignorants savent qu'il faut laisser tranquilles ces caravanes.
+Peu de bandits savent lire, même lorsque les mots sont courts et précis. Les mots plus longs mettent en échec même les voyous lettrés. Ceux d'entre eux qui sont correctement éduqués demeurent bien peu impressionnés. Mais même les hors-la-loi les plus ignorants savent qu'il faut laisser tranquilles ces caravanes.
 
 ### **Wolfang et sa Troupe**
 
@@ -35,7 +35,7 @@ Wolfgang est assisté d'une équipe de huit humains et d'un nain. Benbow est son
 
 <span id="page-102-0" data-folio="102"></span>Les hommes-bêtes sont très différents, comme on peut s'y attendre. Et l'un d'entre eux n'en est même pas un véritable ! Il y a douze spécimens enfermés dans les chariots sécurisés de Wolfgang. Leur taille varie de l'énorme Urzo, qui fait deux fois la taille d'un homme grand, jusqu'aux minuscules jumeaux : des « hommes-bêtes de poche » identiques qui mesurent à peine 30 cm. La « *Bête impériale* » est la pièce maîtresse de la collection, un homme-bête doté d'une véritable peau dorée ! L'autre spécimen de prix n'est pas un homme-bête à proprement parler : Rassarak est un skaven aveugle au pelage blanc.
 
-Le bon Doktor et son équipe font preuve d'une grande habileté, et d'une grande bravoure, pour contrôler ces spécimens. Ils ont accumulé beaucoup de connaissances pratiques sur les hommesbêtes du Vieux Monde, principalement sur le sujet délicat de leur maintien en vie. Ces données pourraient également constituer une précieuse source d'information lorsqu'il s'agit de tuer des hommes-bêtes.
+Le bon Doktor et son équipe font preuve d'une grande habileté, et d'une grande bravoure, pour contrôler ces spécimens. Ils ont accumulé beaucoup de connaissances pratiques sur les hommes-bêtes du Vieux Monde, principalement sur le sujet délicat de leur maintien en vie. Ces données pourraient également constituer une précieuse source d'information lorsqu'il s'agit de tuer des hommes-bêtes.
 
 La ménagerie a passé des années à errer entre les principales villes du Vieux Monde. Wolfgang a présenté ses hommes-bêtes dans des villes allant de Praag en Kislev à Magritta en Estalie, en passant par de nombreux endroits isolés. Mais lui, sa troupe et ses créatures vieillissent. Maintenant la ménagerie voyage seulement dans l'Empire, errant d'une foire à l'autre. Le temps les rattrape tous.
 
@@ -242,7 +242,7 @@ Si vous, en tant que MJ, pensez que c'est trop évident, alors le seul informate
 
 Rassarak n'est pas forcément la pauvre créature aveugle qu'il semble être : il pourrait être un puissant voyant et prophète skaven. Ses adeptes ont passé de nombreux mois à le chercher avec soin, et ils l'ont trouvé. Alors que les Personnages se voient offrir la possibilité de camper avec le carnaval, les skavens se rassemblent dans les bois environnants, prêts à attaquer et à libérer Rassarak.
 
-Mamie Haller pourrait être une vraie sorcière et une praticienne de la magie. Malheureusement, sa magie n'est pas des plus pures, et elle a la fâcheuse habitude de préparer des potions d'amour qui unissent leurs buveurs, mais seulement dans la tombe. La grandmère ne s'en soucie guère, tant qu'elle a l'or avant qu'ils ne les boivent ! Il pourrait y avoir plus d'un chasseur de primes après elle pour une série de morts suspectes et de meurtres occasionnels.
+Mamie Haller pourrait être une vraie sorcière et une praticienne de la magie. Malheureusement, sa magie n'est pas des plus pures, et elle a la fâcheuse habitude de préparer des potions d'amour qui unissent leurs buveurs, mais seulement dans la tombe. La grand-mère ne s'en soucie guère, tant qu'elle a l'or avant qu'ils ne les boivent ! Il pourrait y avoir plus d'un chasseur de primes après elle pour une série de morts suspectes et de meurtres occasionnels.
 
 ### **PROFIL DES PNJ**
 
@@ -287,7 +287,7 @@ Wolfgang est animé par le besoin de comprendre. Il veut connaître les causes a
 
 **Possessions :** bâton de sorcier (habituellement pas sur lui), dague, livres et livres de codes dans la roulotte, outils du Métier (Médecin), témoignages.
 
-Bien qu'il puisse être amoral dans sa quête de connaissances, Wolfgang n'est pas mauvais. Il respecte toujours sa parole une fois donnée et la pensée d'une souffrance inutile le dérange énormément. Cela dit, sa curiosité a un effet secondaire (peutêtre malheureux) : il peut parfois sembler très cruel lorsque son travail est en jeu. Wolfgang est tout à fait capable de disséquer un être vivant au nom de la connaissance, tout en marmonnant à sa victime que c'est un grand honneur de faire progresser le « savoir » de cette manière. Ce sont des découvertes qu'il veut, pas la mort de son sujet.
+Bien qu'il puisse être amoral dans sa quête de connaissances, Wolfgang n'est pas mauvais. Il respecte toujours sa parole une fois donnée et la pensée d'une souffrance inutile le dérange énormément. Cela dit, sa curiosité a un effet secondaire (peut-être malheureux) : il peut parfois sembler très cruel lorsque son travail est en jeu. Wolfgang est tout à fait capable de disséquer un être vivant au nom de la connaissance, tout en marmonnant à sa victime que c'est un grand honneur de faire progresser le « savoir » de cette manière. Ce sont des découvertes qu'il veut, pas la mort de son sujet.
 
 Wolfgang sera un adversaire froid et posé s'il croise le fer (métaphoriquement parlant) avec les Personnages, et doit être joué ainsi. Il utilisera toutes ses compétences pour obtenir un avantage. Il est capable d'évaluer les risques et les avantages avec précision en toutes circonstances. Il n'hésite pas à s'enfuir si l'occasion l'exige, et peut être utilisé comme un ennemi récurrent si cela se produit.
 
@@ -321,7 +321,7 @@ Benbow ressemble exactement à ce qu'il est : un vieux loup de mer, au corps et 
 | M | CC                                           | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |  |  |  |
 | 3 | 44                                           | 27 | 46 | 54 | 36 | 19 | 51  | 60  | 77 | 33  | 21 |  |  |  |
 
-**Compétences :** Athlétisme 24, Calme 92, Commandement 48, Corps à corps (Deux-mains) 54, Discrétion (Urbaine) 29, Esquive 24, Évaluation 65, Intuition 51, Langue (Guilde) 75, Langue (Khazalid ancien) 80, Langue (Khazalid) 80, Métier (Brasseur) 71, Perception 51, Ragot 43, Recherche 80, Résistance 64, Résistance à l'alcool 59, Savoir (Chaos) 80, Savoir (Histoire) 80, Savoir (Local) 75 **Talents :** Lire/Écrire, Maître artisan (Brasseur), Savoirvivre (Guilde), Travailleur qualifié (Brasseur)
+**Compétences :** Athlétisme 24, Calme 92, Commandement 48, Corps à corps (Deux-mains) 54, Discrétion (Urbaine) 29, Esquive 24, Évaluation 65, Intuition 51, Langue (Guilde) 75, Langue (Khazalid ancien) 80, Langue (Khazalid) 80, Métier (Brasseur) 71, Perception 51, Ragot 43, Recherche 80, Résistance 64, Résistance à l'alcool 59, Savoir (Chaos) 80, Savoir (Histoire) 80, Savoir (Local) 75 **Talents :** Lire/Écrire, Maître artisan (Brasseur), Savoir-vivre (Guilde), Travailleur qualifié (Brasseur)
 
 **Traits :** Animosité (Chaos), Arme (Marteau de guerre) +8, Haine (Peaux-vertes), Résistance à la Magie 2, Vision nocturne
 
@@ -390,13 +390,13 @@ La vie de Mamie a été rude : elle a surtout fait du commerce de ville en villa
 
 Humains, âgés de 13 à 25 ans.
 
-Grand Anders est de taille moyenne, mais très corpulent. Petit Anders est grand et nerveux. Bertoldo, de taille et de corpulence moyennes, est visiblement mieux habillé et plus sociable que les autres. Ivan et Magda sont un couple d'âge moyen, tous deux sont maussades mais travailleurs. Leur fils Mikhaïl est au début de l'adolescence et se tient à l'écart, car il a peur des hommesbêtes.
+Grand Anders est de taille moyenne, mais très corpulent. Petit Anders est grand et nerveux. Bertoldo, de taille et de corpulence moyennes, est visiblement mieux habillé et plus sociable que les autres. Ivan et Magda sont un couple d'âge moyen, tous deux sont maussades mais travailleurs. Leur fils Mikhaïl est au début de l'adolescence et se tient à l'écart, car il a peur des hommes-bêtes.
 
 #### **Citations :**
 
 *Ne mets pas tes doigts là-dedans, à moins que tu ne veuilles te les faire arracher.* 
 
-Bien que la ménagerie ait connu des jours meilleurs, c'est toujours une vie beaucoup plus facile et plus lucrative que de garder des moutons et de s'occuper de fermes. C'est ce que faisaient la plupart des employés de Wolfgang avant de voyager. Ils ont commencé comme clients, mais ils ont été assez vifs pour saisir l'occasion de s'éloigner de leur vie rurale, de voir le monde et de vivre une ou deux aventures. Mieux encore, ils sont payés en espèces plutôt qu'en moutons et navets. Ils aiment se sentir supérieurs à ceux qui paient pour voir le spectacle, et sont prompts à montrer leur connaissance pratique des hommesbêtes et leur expérience du monde.
+Bien que la ménagerie ait connu des jours meilleurs, c'est toujours une vie beaucoup plus facile et plus lucrative que de garder des moutons et de s'occuper de fermes. C'est ce que faisaient la plupart des employés de Wolfgang avant de voyager. Ils ont commencé comme clients, mais ils ont été assez vifs pour saisir l'occasion de s'éloigner de leur vie rurale, de voir le monde et de vivre une ou deux aventures. Mieux encore, ils sont payés en espèces plutôt qu'en moutons et navets. Ils aiment se sentir supérieurs à ceux qui paient pour voir le spectacle, et sont prompts à montrer leur connaissance pratique des hommes-bêtes et leur expérience du monde.
 
 GRAND ANDERS, PETIT ANDERS, BERTOLDO, IVAN, MAGDA ET MIKHAIL - COCHER HUMAIN (ARGENT 2)
 

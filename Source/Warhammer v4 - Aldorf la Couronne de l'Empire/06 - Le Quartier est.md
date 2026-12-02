@@ -91,7 +91,7 @@ Les fidèles se rassemblent dans la cave, où règne une atmosphère beaucoup pl
 
 Fils de pêcheur dans le Quartier Est d'Altdorf, Arnold Schtimmer savait qu'il avait peu de chances de devenir riche et influent, mais ça ne l'a pas empêché de développer une obsession pour le pouvoir. Il a compris que le pouvoir du corps pouvait être déterminant, et il s'y est tenu. Il est devenu fort, vicieux, et cupide. Il est vicieux, cupide, et obsédé par les droits de pêche. Il nageait jusqu'au bateau de ses rivaux alors qu'ils pêchaient de nuit, et les faisaient tomber par-dessus bord pour les noyer. D'après la légende, il aurait développé un goût pour la chair humaine. Les bénédictions de Tzeentch ont altéré son apparence. Ses jambes ont fusionné pour former une grande nageoire, ses bras se sont atrophiés, son visage a pris la forme allongée d'une tête de brochet du Stir, et sa mâchoire s'est remplie de crocs acérés.
 
-Ce monstre fait maintenant 12 m de long : c'est un hommepoisson tueur qui hante les eaux des Vieux quais. Arnold a conservé un certain contrôle sur son esprit, mais ses émotions bestiales et sa mâchoire de mutant rendent la communication difficile. C'est un adversaire rusé, impitoyable, et mortel ; il attaque de nuit et par surprise. Il comprend toujours le Reikspiel et est capable d'éviter certains pièges et contreattaques en écoutant ce que ses ennemis se crient entre eux. Les Poissons sont terrifiés par cette bête, et offrent une généreuse récompense à la personne qui leur apportera sa tête de poisson.
+Ce monstre fait maintenant 12 m de long : c'est un hommepoisson tueur qui hante les eaux des Vieux quais. Arnold a conservé un certain contrôle sur son esprit, mais ses émotions bestiales et sa mâchoire de mutant rendent la communication difficile. C'est un adversaire rusé, impitoyable, et mortel ; il attaque de nuit et par surprise. Il comprend toujours le Reikspiel et est capable d'éviter certains pièges et contre-attaques en écoutant ce que ses ennemis se crient entre eux. Les Poissons sont terrifiés par cette bête, et offrent une généreuse récompense à la personne qui leur apportera sa tête de poisson.
 
 <span id="page-134-0" data-folio="132"></span>### LE BROCHET DE REIKERBAHN
 
@@ -164,7 +164,7 @@ Des bougies et des bars de savons sont vendus en gros aux Poissons, qui les tran
 
 Ceux qui ont besoin d'argent peuvent tenter leur chance chez Ralf Schuld, l'un des prêteurs sur gages les plus prolifiques de Reikerbahn. Dans sa boutique ultra-sécurisée, il offre un bon prix pour des objets de valeur, tant que leurs propriétaires jurent sur Sigmar et Shallya qu'ils ne sont pas volés. En vingt ans de métier, Ralf a accumulé une grande variété d'objets dont la disponibilité va de Commune à Exotique. Quand un objet important est volé en ville, il y a de bonnes chances qu'il passe dans les mains de Schuld à un moment ou un autre.
 
-À l'entrée de la boutique, deux Poissons montent la garde. Ils jaugent les clients potentiels et exigent de tous les visiteurs qu'ils laissent leurs armes à la porte. Dans la boutique ellemême, Ralf Schuld se tient derrière un comptoir protégé par des barreaux, et les objets sont exposés derrière des vitrines verrouillées. Les acheteurs ne reçoivent la clé de la vitrine qu'après avoir payé. Les objets les plus précieux sont gardés dans une chambre forte au sous-sol. Schuld porte la clé sur lui en permanence.
+À l'entrée de la boutique, deux Poissons montent la garde. Ils jaugent les clients potentiels et exigent de tous les visiteurs qu'ils laissent leurs armes à la porte. Dans la boutique elle-même, Ralf Schuld se tient derrière un comptoir protégé par des barreaux, et les objets sont exposés derrière des vitrines verrouillées. Les acheteurs ne reçoivent la clé de la vitrine qu'après avoir payé. Les objets les plus précieux sont gardés dans une chambre forte au sous-sol. Schuld porte la clé sur lui en permanence.
 
 ### ON LE PREND OU PAS ?
 
@@ -238,7 +238,7 @@ Kohle est vraiment une personne détestable. Si l'une de ses victimes demande au
 
 **Compétences :** Calme 72, Charme 62, Commandement 57, Corps à corps (Bagarre 73, Base 68), Discrétion (Urbaine) 52, Escamotage 35, Esquive 52, Évaluation 57, Focalisation 52, Intimidation 88, Intuition 35, Langue (Magick) 49, Marchandage 52, Perception 35, Projectiles (Arbalète) 44, Ragot 65, Résistance 80, Résistance à l'alcool 70, Savoir (Reikland 59, Rats 87), Soin aux animaux 49, Subornation 62
 
-**Talents :** Affable, Caïd, Combat déloyal, Coup puissant, Criminel, Destinée (*Attention au Gris et au Blanc*), Diction instinctive, Escroquer, Frappe assommante, Guerrier né, Magie des Arcanes (Sorcellerie), Magie mineure, Menaçant, Nanti, Présence imposante, Robuste, Savoirvivre (Criminels), Sorcier !, Très fort, Très résistant, Volonté de fer
+**Talents :** Affable, Caïd, Combat déloyal, Coup puissant, Criminel, Destinée (*Attention au Gris et au Blanc*), Diction instinctive, Escroquer, Frappe assommante, Guerrier né, Magie des Arcanes (Sorcellerie), Magie mineure, Menaçant, Nanti, Présence imposante, Robuste, Savoir-vivre (Criminels), Sorcier !, Très fort, Très résistant, Volonté de fer
 
 **Traits :** À distance (Arbalète) +9 (60), Arme (Dague) +6, Armure 1
 
@@ -617,13 +617,13 @@ Ses clients sont nombreux et variés. Des travailleurs de Sudwand et des gardes 
 
 ### PAS DE HAVRE POUR LES HAVREBAS
 
-0 Gudmilla déteste les Havrebas et leur mainmise sur le district est de Sudwand. Après la fermeture, elle se réunit avec un petit groupe de résidents du quartier qui partagent son avis pour planifier la chute de Lefra et Ambur. Malheureusement, les Havrebas connaissent un secret compromettant sur chacun des conspirateurs. Peutêtre que les Personnages pourraient leur venir en aide ?
+0 Gudmilla déteste les Havrebas et leur mainmise sur le district est de Sudwand. Après la fermeture, elle se réunit avec un petit groupe de résidents du quartier qui partagent son avis pour planifier la chute de Lefra et Ambur. Malheureusement, les Havrebas connaissent un secret compromettant sur chacun des conspirateurs. Peut-être que les Personnages pourraient leur venir en aide ?
 
 # **La Chapelle du feu noir**
 
 Ce temple de Sigmar incongru est construit sur une étroite tour qui borde l'enceinte de la ville. Le prêtre résident est le Père Germund, un homme a la carrure de géant qui a connu de nombreuses batailles à l'époque où il était prêtre guerrier dans l'Armée du Reikland.
 
-Cette chapelle n'est rien de plus qu'un autel posé au rez-dechaussée de la tour, autour duquel il y a assez de place pour une dizaine de fidèles à peine. Les sermons de Germund sont souvent de longues séries d'anecdotes décousues où il raconte ses combats contre les ennemis de l'Empire. Voici une blague bien connue des habitants du quartier, qu'ils se rendent régulièrement à la chapelle ou pas :
+Cette chapelle n'est rien de plus qu'un autel posé au rez-de-chaussée de la tour, autour duquel il y a assez de place pour une dizaine de fidèles à peine. Les sermons de Germund sont souvent de longues séries d'anecdotes décousues où il raconte ses combats contre les ennemis de l'Empire. Voici une blague bien connue des habitants du quartier, qu'ils se rendent régulièrement à la chapelle ou pas :
 
 *« Je viens d'assister au sermon de la chapelle du feu noir. »*
 

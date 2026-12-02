@@ -269,7 +269,7 @@ Le véhicule entre en collision avec quelque chose à grande vitesse. Les occupa
 
 #### **Cassé**
 
-Un élément essentiel se brise : un harnais, une roue ou un essieu. Si le véhicule est tiré par un attelage d'animaux, ceuxci peuvent s'être détachés : le conducteur doit réussir un Test d'**Athlétisme Intermédiaire (+0)** pour lâcher les rênes et éviter d'être arraché de son siège. Un échec indique une *Chute* et peut-être d'être *Traîné au sol*, selon le problème rencontré.
+Un élément essentiel se brise : un harnais, une roue ou un essieu. Si le véhicule est tiré par un attelage d'animaux, ceux-ci peuvent s'être détachés : le conducteur doit réussir un Test d'**Athlétisme Intermédiaire (+0)** pour lâcher les rênes et éviter d'être arraché de son siège. Un échec indique une *Chute* et peut-être d'être *Traîné au sol*, selon le problème rencontré.
 
 Le véhicule subit immédiatement 1d10 points de Dégâts, modifiés avec le Bonus d'Endurance jusqu'à un minimum de 1. Le véhicule ne peut plus être conduit tant qu'il n'a pas été réparé avec une Compétence Métier appropriée, comme Métier (Charpentier) ou Métier (Charron). Toute personne se trouvant dans le véhicule subit immédiatement une Blessure, non modifiée par le Bonus d'Endurance ou les Points d'Armure.
 

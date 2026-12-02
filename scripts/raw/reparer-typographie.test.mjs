@@ -1,6 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import {
+  ancreDeLigne,
   attestationsDe,
   ecartDuSite,
   fluxDesLignes,
@@ -10,6 +15,7 @@ import {
   localiser,
   pageDuSite,
   reecrire,
+  refusDe,
   verdictCompose,
   verdictEspace,
 } from './reparer-typographie.mjs'
@@ -55,19 +61,18 @@ test('réécriture d’une ligne : insertion d’espace et trait d’union, de d
   const ligne = 'Il est peutêtre là!'
   const gestes = [
     gesteDe({ famille: 'compose-soude', verdict: 'trait-milieu', jeton: 'peutêtre', colonne: 7, imprime: formeImprimee('peutêtre', 'peut-être') }),
-    gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: 'à!', colonne: 18 }),
+    gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: 'à!', colonne: 18, texte: ligne }),
   ]
   assert.equal(reecrire(ligne, gestes), 'Il est peut-être là !')
   assert.equal(reecrire('Il est sac-rée', [gesteDe({ famille: 'compose-soude', verdict: 'coupure-attestee', jeton: 'sac-rée', colonne: 7, imprime: formeImprimee('sac-rée', 'sacrée') })]), 'Il est sacrée')
   assert.equal(reecrire('autre', [{ col: 0, ancien: 'xx', nouveau: 'x-x' }]), null)
   assert.equal(gesteDe({ famille: 'espace-ponctuation', verdict: 'colle', jeton: 'à!', colonne: 18 }), null)
   assert.equal(formeImprimee('Êtesvous', 'êtes-vous'), 'Êtes-vous')
-  assert.deepEqual(ecartDuSite({ jeton: '«L', colonne: 4 }), { cote: 'droite', insere: 5 })
-  assert.deepEqual(ecartDuSite({ jeton: ':«', colonne: 3 }), { cote: 'droite', insere: 4 })
-  assert.deepEqual(ecartDuSite({ jeton: 'e**:', colonne: 6 }), { cote: 'gauche', insere: 6 })
-  assert.equal(reecrire('Il est là!', [gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: 'à!', colonne: 8 })]), null)
+  assert.deepEqual(ecartDuSite({ jeton: '«L', colonne: 4, texte: 'dit «Lors' }), { cote: 'droite', insere: 5 })
+  assert.deepEqual(ecartDuSite({ jeton: ':«', colonne: 3, texte: 'dit:«' }), { cote: 'droite', insere: 4 })
+  assert.equal(reecrire('Il est là!', [gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: 'à!', colonne: 8, texte: 'Il est là!' })]), null)
   const guillemet = [
-    gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: '«p', colonne: 0 }),
+    gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton: '«p', colonne: 0, texte: '«peutêtre»' }),
     gesteDe({ famille: 'compose-soude', verdict: 'soude', jeton: 'peutêtre', colonne: 1, imprime: 'peut-être' }),
   ]
   assert.equal(reecrire('«peutêtre»', guillemet), '« peut-être»')
@@ -94,4 +99,52 @@ test('localisation : la page, puis ±1, puis tout le PDF ; un contexte multiple 
     [5, fluxDesLignes(['yyyyyyyyyyyyaaaaaaaaaaaa peutêtre b'])],
   ])
   assert.equal(localiser({ gauche: 'yyyyyyyyyyyyaaaaaaaaaaaa', jeton: 'peutêtre', droite: 'b' }, ambigu, 4), null)
+})
+
+/** La ligne réparée d'un site `espace-ponctuation` prouvé espacé, relevé par son jeton dans la ligne ;
+ *  `avant` : l'espace manque avant le signe, qui clôt le jeton. */
+function espaceDans(texte, jeton, avant = false) {
+  const colonne = texte.indexOf(jeton) + (avant ? jeton.length - 1 : 0)
+  return reecrire(texte, [gesteDe({ famille: 'espace-ponctuation', verdict: 'espace', jeton, colonne, texte })])
+}
+
+test('espace après un signe suivi d’emphase : la part qui ferme reste au signe, celle qui ouvre passe après l’espace', () => {
+  assert.equal(espaceDans('**Compétences :***Chevaucher (Cheval)*, Corps à Corps (Base)', ':***C'), '**Compétences :** *Chevaucher (Cheval)*, Corps à Corps (Base)')
+  assert.equal(espaceDans('**Domaine du Feu :***Aqshy* est difficile à invoquer en mer.', ':***A'), '**Domaine du Feu :** *Aqshy* est difficile à invoquer en mer.')
+  assert.equal(espaceDans('**Compétences :***Corps à corps (Base)*, Escalade', ':***C'), '**Compétences :** *Corps à corps (Base)*, Escalade')
+  assert.equal(
+    espaceDans('<span id="page-24-0" data-folio="21"></span>**Exemple :***Astrid, Gottri et Benni se dirigent*', ':***A'),
+    '<span id="page-24-0" data-folio="21"></span>**Exemple :** *Astrid, Gottri et Benni se dirigent*',
+  )
+  assert.equal(espaceDans("— «*T'es qu'un*", '«*T'), "— « *T'es qu'un*")
+})
+
+test('espace avant un signe précédé d’emphase : la part qui ferme reste au mot', () => {
+  assert.equal(espaceDans('**Talent de ville**: Chance', 'e**:', true), '**Talent de ville** : Chance')
+  assert.deepEqual(ecartDuSite({ jeton: 'e**:', colonne: 9, texte: '**Range**:' }), { cote: 'gauche', insere: 9 })
+})
+
+test('ancre d’une ligne de table : les suites d’espaces s’écrivent ` {n}` et l’ancre ne désigne qu’elle', () => {
+  const lignes = [
+    '| Compétence                    | Talent         |',
+    "| Gérer l'inattendu16         | Sang-froid     |",
+    "| Gérer l'inattendu17         | Sang-froid     |",
+  ]
+  const ancre = ancreDeLigne(lignes, 1)
+  assert.doesNotMatch(ancre, / {2}/)
+  const re = new RegExp(ancre.slice(1, -1))
+  assert.deepEqual(lignes.filter((l) => re.test(l)), [lignes[1]])
+})
+
+test('refus : un PDF déclaré dont le fichier manque refuse avant tout travail, par le message de pdfRequisDe', () => {
+  const registre = [{ id: 'livre', abbr: 'LV', dir: 'Source/Livre', pdf: nomPdf('Livre') }]
+  const racine = mkdtempSync(join(tmpdir(), 'reparer-typographie-refus-'))
+  try {
+    const options = { registre, source: () => racine }
+    assert.match(refusDe('livre', options), /PDF du livre « livre » introuvable/)
+    writeFileSync(join(racine, nomPdf('Livre')), 'PDF factice')
+    assert.equal(refusDe('livre', options), null)
+  } finally {
+    rmSync(racine, { recursive: true, force: true })
+  }
 })

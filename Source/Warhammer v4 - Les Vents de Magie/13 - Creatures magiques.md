@@ -387,7 +387,7 @@ Chaque familier est créé à l'aide du vent dont se sert son créateur ; il lui
 
 ### **Les difficultés de jouer des familiers**
 
-Les familiers de sorts sont des magiciens nés, mais ils sont petits et faibles. Les familiers de combat, même s'ils sont forts et bien protégés, possèdent peu de compétences audelà de celles du combat au corps à corps et ne peuvent encaisser que quelques coups avant d'être détruits. Étant petits et à peine plus résistants qu'un halfling ordinaire, ils ne sont pas conçus pour subir beaucoup de dégâts, quand bien même il existe des sorts que leurs créateurs peuvent lancer pour les revigorer.
+Les familiers de sorts sont des magiciens nés, mais ils sont petits et faibles. Les familiers de combat, même s'ils sont forts et bien protégés, possèdent peu de compétences au-delà de celles du combat au corps à corps et ne peuvent encaisser que quelques coups avant d'être détruits. Étant petits et à peine plus résistants qu'un halfling ordinaire, ils ne sont pas conçus pour subir beaucoup de dégâts, quand bien même il existe des sorts que leurs créateurs peuvent lancer pour les revigorer.
 
 Les familiers sont restreints dans leur choix de Carrière. Les familiers de combat ne peuvent prendre que la Carrière homonyme, de même pour les familiers de sorts. Comme ils atteignent rapidement la totalité des Caractéristiques, Compétences et Talents qu'ils peuvent augmenter, ils sont également limités.
 
@@ -451,7 +451,7 @@ Si, pour une quelconque raison, vous deviez leur en donner un, ils seraient cons
 
 Au sein de milieux comme les Collèges de Magie, les familiers peuvent acquérir leur propre réputation. Ils sont considérés comme étant de Statut Argent 1 lorsqu'ils font face à des Personnages ayant la Compétence Savoir (Magie).
 
-Les MJ et les Joueurs doivent prendre en compte que, même s'ils acquièrent des compétences comme Charme ou Ragot, la plupart des gens dans le Vieux Monde et audelà les considéreront avec crainte et méfiance. Lorsqu'ils s'entretiennent avec des inconnus, les Tests basés sur la Sociabilité leur sont généralement Difficiles (–20).
+Les MJ et les Joueurs doivent prendre en compte que, même s'ils acquièrent des compétences comme Charme ou Ragot, la plupart des gens dans le Vieux Monde et au-delà les considéreront avec crainte et méfiance. Lorsqu'ils s'entretiennent avec des inconnus, les Tests basés sur la Sociabilité leur sont généralement Difficiles (–20).
 
 En règle générale, les familiers n'accordent pas d'intérêt aux possessions matérielles et il est ainsi difficile de les soudoyer. Si un étranger essayait de les manipuler avec des offres ou des pots-de-vin, la plupart se concerteraient avec leur sorcier créateur.
 

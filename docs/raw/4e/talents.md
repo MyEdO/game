@@ -1272,7 +1272,7 @@ Un Personnage doté de ce Talent a l'habitude de gérer des équipes maniant des
 **Source :** AA 13 l.76-84  
 **Maxi :** Bonus de Force  
 **Tests :** n'importe quel Test pour vous défendre avec un bouclier  
-**Condition :** règle d'Avantage de groupe seulement (AA 11 l.71) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. […] Portebouclier […] »  
+**Condition :** règle d'Avantage de groupe seulement (AA 11 l.71) : « Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. […] Porte-bouclier […] »  
 
 > « Quand vous utilisez un bouclier pour vous défendre, une fois par Round, vous pouvez dépenser 2 Avantages soit pour causer des Dégâts quand vous êtes attaqué comme s'il s'agissait de votre Action, soit pour pousser votre adversaire sur 2 mètres dans la direction directement opposée à vous et ne plus être considéré comme Engagé. » — AA 13 l.84
 

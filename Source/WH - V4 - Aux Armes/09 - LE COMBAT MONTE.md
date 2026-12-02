@@ -60,7 +60,7 @@ S'il possède le Trait Dressé (Guerre) et si son cavalier possède au moins une
 
 #### **Peur et Terreur**
 
-Beaucoup de montures sont capables d'infliger Peur ou Terreur en raison de leur taille, mais la plupart peuvent tout aussi bien subir ces effets. Si une monture reçoit un ou plusieurs États *Brisé* (voir page 168 de **WFJDR**), elle se comporte comme attendu et fuit l'ennemi à toute vitesse. Pendant son propre tour, un cavalier peut effectuer un Test de **Chevaucher Intermédiaire (+0)** pour la calmer. Un Succès retire un État *Brisé* à sa monture, et un État *Brisé* de plus par DR supplémentaire atteint. Comme toute autre créature, une monture qui subit un État *Brisé* effectue un Test de Calme à son tour pour tenter de retirer l'État. Pour plus d'informations concernant les montures et les États, reportez-vous à la section *Ma province pour un cheval !* ciaprès.
+Beaucoup de montures sont capables d'infliger Peur ou Terreur en raison de leur taille, mais la plupart peuvent tout aussi bien subir ces effets. Si une monture reçoit un ou plusieurs États *Brisé* (voir page 168 de **WFJDR**), elle se comporte comme attendu et fuit l'ennemi à toute vitesse. Pendant son propre tour, un cavalier peut effectuer un Test de **Chevaucher Intermédiaire (+0)** pour la calmer. Un Succès retire un État *Brisé* à sa monture, et un État *Brisé* de plus par DR supplémentaire atteint. Comme toute autre créature, une monture qui subit un État *Brisé* effectue un Test de Calme à son tour pour tenter de retirer l'État. Pour plus d'informations concernant les montures et les États, reportez-vous à la section *Ma province pour un cheval !* ci-après.
 
 ## **Le dressage**
 

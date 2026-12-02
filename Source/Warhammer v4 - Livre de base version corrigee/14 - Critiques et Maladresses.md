@@ -1,6 +1,6 @@
 *Pages PDF 162-166*
 
-<span id="page-161-0" data-folio="160"></span>Si vous obtenez un Critique, votre adversaire reçoit immédiatement une Blessure critique, votre arme faisant mouche. Voir à la page 172 pour plus de détails à ce sujet. Audelà de cela, le DR est calculé comme d'habitude, tout comme la détermination du vainqueur du Test opposé.
+<span id="page-161-0" data-folio="160"></span>Si vous obtenez un Critique, votre adversaire reçoit immédiatement une Blessure critique, votre arme faisant mouche. Voir à la page 172 pour plus de détails à ce sujet. Au-delà de cela, le DR est calculé comme d'habitude, tout comme la détermination du vainqueur du Test opposé.
 
 # OPTION : FRAPPE MORTELLE
 

@@ -31,7 +31,7 @@ Même si l'identité de l'antagoniste n'est pas modifiée, et que certains déta
 
 <span id="page-47-0" data-folio="45"></span>Cependant, ces cultistes subalternes ignorent que Wasmeier est un des leurs (un de leurs chefs, même), de même qu'ils n'ont aucune connaissance des détails de son plan, au-delà du fait que les chefs du culte s'intéressent de très près aux nouvelles taxes.
 
-Les subalternes de la Main Pourpre n'ont jamais entendu parler de Gotthard von Wittgenstein, mais ils savent peutêtre qu'il existe une secte de Slaanesh dans la cité. Un cultiste exceptionnellement bien informé pourra peut-être révéler que ce culte s'appelle le Sceptre de Jade, et qu'il recrute principalement ses membres parmi la jeunesse nantie et indolente de Middenheim. Les deux cultes sont rivaux, mais sans être ennemis, et n'ont mené aucune action manifeste l'un contre l'autre : le Sceptre de Jade ne recherche que le plaisir, tandis que la Main Pourpre est en quête de pouvoir, et compte déjà dans ses rangs des personnes haut placées (bien que leurs identités ne soient pas connues des cultistes subalternes).
+Les subalternes de la Main Pourpre n'ont jamais entendu parler de Gotthard von Wittgenstein, mais ils savent peut-être qu'il existe une secte de Slaanesh dans la cité. Un cultiste exceptionnellement bien informé pourra peut-être révéler que ce culte s'appelle le Sceptre de Jade, et qu'il recrute principalement ses membres parmi la jeunesse nantie et indolente de Middenheim. Les deux cultes sont rivaux, mais sans être ennemis, et n'ont mené aucune action manifeste l'un contre l'autre : le Sceptre de Jade ne recherche que le plaisir, tandis que la Main Pourpre est en quête de pouvoir, et compte déjà dans ses rangs des personnes haut placées (bien que leurs identités ne soient pas connues des cultistes subalternes).
 
 ### **Quelque chose d'important se prépare**
 
@@ -116,7 +116,7 @@ Cependant, si les Personnages se rendent aux bons endroits et posent les bonnes 
 
 Si l'on souhaite en savoir plus sur les rats, le meilleur moyen reste de s'adresser à un ratier. Les ratiers de Middenheim sont agréés par la Kommission pour la Santé, l'Éducation et le Bien-Être, qui se trouve dans le secteur Neumarkt-Osttor. Cependant, quiconque s'y rendrait en posant des questions sur les skavens serait considéré comme un illuminé. Une approche plus habile consiste à se renseigner sur la Guilde des Ratiers, en se faisant passer pour une nouvelle recrue potentielle, par exemple ; l'enquête conduira les Personnages à la taverne La Maison du Régent, sur la Schwanger Allee, où les membres de la guilde se réunissent presque tous les soirs dans une pièce à l'étage.
 
-Les ratiers sont réticents à aborder de tels sujets avec quiconque ne faisant pas partie de leur guilde, mais quelques Tests de **Sociabilité** réussis, ainsi qu'une bonne quantité de bière, pourraient permettre de créer une confiance suffisante pour que les langues se délient. Les Personnages pourraient alors apprendre que des hommesbêtes à tête de rat sont aperçus de temps à autre dans la Cité souterraine, mais qu'aucun homme sobre n'irait jusqu'à dire qu'il s'agit de skavens ; les ratiers pourraient également confirmer les rumeurs au sujet des rats géants.
+Les ratiers sont réticents à aborder de tels sujets avec quiconque ne faisant pas partie de leur guilde, mais quelques Tests de **Sociabilité** réussis, ainsi qu'une bonne quantité de bière, pourraient permettre de créer une confiance suffisante pour que les langues se délient. Les Personnages pourraient alors apprendre que des hommes-bêtes à tête de rat sont aperçus de temps à autre dans la Cité souterraine, mais qu'aucun homme sobre n'irait jusqu'à dire qu'il s'agit de skavens ; les ratiers pourraient également confirmer les rumeurs au sujet des rats géants.
 
 #### **Les égoutiers**
 
@@ -133,7 +133,7 @@ Modi fait partie des Brise-fer de Middenheim, et confiera à un congénère nain
 
 Le Croc Jaune, une secte vénérant les skavens, est bien installé à Middenheim. Ses agents ont infiltré plusieurs organisations telles que le Collège de Théologie, la Guilde des Ratiers, les égoutiers, et différentes Kommissionen. Le Croc Jaune les espionne à la recherche de tout élément qui pourrait constituer une menace pour ses maîtres de l'Empire Souterrain. De plus, le culte génère un flot constant de fausses rumeurs, dans le but de couvrir les activités des skavens.
 
-Pour le moment, les skavens n'agissent généralement pas euxmêmes dans la cité, à l'exception du groupe qui a enlevé Reya, la nièce du seigneur des lois Ehrlich (voir *Le Chaos frappe la nuit* p. 89). Une intervention couronnée de succès dans cette affaire permettrait aux Personnages de libérer Ehrlich du contrôle de Wasmeier, et de mettre en place le chapitre final de l'aventure.
+Pour le moment, les skavens n'agissent généralement pas eux-mêmes dans la cité, à l'exception du groupe qui a enlevé Reya, la nièce du seigneur des lois Ehrlich (voir *Le Chaos frappe la nuit* p. 89). Une intervention couronnée de succès dans cette affaire permettrait aux Personnages de libérer Ehrlich du contrôle de Wasmeier, et de mettre en place le chapitre final de l'aventure.
 
 Cependant, les skavens ne sont pas un élément central de cette aventure, et les Joueurs devraient s'apercevoir rapidement que d'autres machinations sont à l'œuvre. Si les Joueurs s'obstinent à poursuivre la piste des skavens, vous avez le droit de satisfaire un peu leur curiosité, si vous le souhaitez. Faites simplement en sorte que des PNJ rappellent aux Personnages que différents évènements, comme le Carnaval, la mise en place des taxes, et la grogne sectaire grandissante, continuent de semer de plus en plus le trouble dans la cité, indépendamment du complot des gros rats qui courent dans les égouts.
 
@@ -230,7 +230,7 @@ La seule exception à cela est la Main Pourpre, dont les membres ont reçu l'ord
 
 Ce bruit de fond constant devrait éventuellement encourager les Personnages à se renseigner au sujet des taxes auprès de sources fiables. Il peut s'agir des guildes, des Kommissionen, des temples, et de tout PNJ majeur dont la rencontre les orienterait vers la partie principale de l'aventure.
 
-Les renseignements suivants peuvent être obtenus auprès de Middenheimers de divers horizons. Le ton du dialogue et quelques détails mineurs peuvent être modifiés en fonction de qui donne l'information : un ivrogne ne pourra pas dire grandchose, un serveur pourra en dire un peu plus, et un marchand avec un minimum d'éducation pourra en dire plus encore. Si les Personnages posent des questions très précises à des personnes instruites, mais que celles-ci n'ont pas de réponses à leur donner, elles pourront les orienter vers ce qu'elles estiment être une source d'information appropriée.
+Les renseignements suivants peuvent être obtenus auprès de Middenheimers de divers horizons. Le ton du dialogue et quelques détails mineurs peuvent être modifiés en fonction de qui donne l'information : un ivrogne ne pourra pas dire grand-chose, un serveur pourra en dire un peu plus, et un marchand avec un minimum d'éducation pourra en dire plus encore. Si les Personnages posent des questions très précises à des personnes instruites, mais que celles-ci n'ont pas de réponses à leur donner, elles pourront les orienter vers ce qu'elles estiment être une source d'information appropriée.
 
 ### **Quand les impôts ont-ils été créés ?**
 
@@ -394,7 +394,7 @@ Un Personnage qui se montre compatissant au bon endroit et au bon moment, ou qui
 
 ### **Emil Valgeir**
 
-Un fidèle d'Ulric aussi fervent que féroce, Valgeir est actuellement le Grand Maître de l'ordre des Chevaliers du Loup Blanc de Middenheim. À la fois guerrier et prêtre, il a combattu aux côtés de la Garde Teutogen contre les hommesbêtes de la Drakwald, ainsi que dans des campagnes contre les ennemis de l'Empire, gagnant l'admiration réticente du Reikmarshall Kurt Helborg. Il n'est pas très bavard, et peu osent le regarder dans les yeux ; de plus, il est doté d'une présence physique impressionnante. Il est réputé pour son adhésion inconditionnelle aux valeurs ulricaines, mais ceux qui le connaissent bien disent qu'en compagnie d'amis ulricains, il a tout d'un joyeux luron, aussi habile à la plaisanterie qu'à la lutte au corps à corps, et avec un rire qui s'entend à des kilomètres.
+Un fidèle d'Ulric aussi fervent que féroce, Valgeir est actuellement le Grand Maître de l'ordre des Chevaliers du Loup Blanc de Middenheim. À la fois guerrier et prêtre, il a combattu aux côtés de la Garde Teutogen contre les hommes-bêtes de la Drakwald, ainsi que dans des campagnes contre les ennemis de l'Empire, gagnant l'admiration réticente du Reikmarshall Kurt Helborg. Il n'est pas très bavard, et peu osent le regarder dans les yeux ; de plus, il est doté d'une présence physique impressionnante. Il est réputé pour son adhésion inconditionnelle aux valeurs ulricaines, mais ceux qui le connaissent bien disent qu'en compagnie d'amis ulricains, il a tout d'un joyeux luron, aussi habile à la plaisanterie qu'à la lutte au corps à corps, et avec un rire qui s'entend à des kilomètres.
 
 #### EMIL VALGEIR - PRÊTRE GUERRIER D'ULRIC VÉTÉRAN HUMAIN (ARGENT 2)
 
@@ -435,7 +435,7 @@ Liebnitz est un homme trapu, presque un peu gros, mais visiblement doté d'une s
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 55 | 45 | 45 | 41 | 45 | 38 | 35  | 46  | 54 | 48  | 17 |
 
-<span id="page-58-0" data-folio="56"></span>**Compétences :** Athlétisme 48, Calme 64, Charme 58, Chevaucher (Cheval) 52, Commandement 58, Corps à corps (Base 65, Cavalerie 65, Parade 61), Divertissement (Discours) 58, Emprise sur les animaux 58, Esquive 48, Guérison 49, Intimidation 55, Langue (Bataille) 56, Métier (Maréchalferrant) 45, Prière 58, Projectiles (Arc) 55, Résistance 51, Savoir (Héraldique 49, Théologie 66), Soin aux animaux 58
+<span id="page-58-0" data-folio="56"></span>**Compétences :** Athlétisme 48, Calme 64, Charme 58, Chevaucher (Cheval) 52, Commandement 58, Corps à corps (Base 65, Cavalerie 65, Parade 61), Divertissement (Discours) 58, Emprise sur les animaux 58, Esquive 48, Guérison 49, Intimidation 55, Langue (Bataille) 56, Métier (Maréchal-ferrant) 45, Prière 58, Projectiles (Arc) 55, Résistance 51, Savoir (Héraldique 49, Théologie 66), Soin aux animaux 58
 
 **Talents :** Assaut féroce, Béni (Ulric), Coup puissant, Frénésie, Haine sacrée, Invocation (Ulric), Lire/Écrire, Savoir-vivre (Adeptes d'Ulric)
 

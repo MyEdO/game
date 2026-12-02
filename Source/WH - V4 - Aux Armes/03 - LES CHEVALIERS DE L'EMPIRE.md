@@ -122,7 +122,7 @@ III Les chevaliers de <sup>l</sup> 'empire
 
 Un chevalier indépendant mène une vie qui ressemble beaucoup à celle du reste d'un groupe d'aventuriers. Mais quid du cas où vous jouez un membre d'un ordre de chevalerie, lié par des obligations envers vos camarades et votre commandant ?
 
-Les chevaliers ne passent pas leur temps à charger sur un champ de bataille boueux. Certains sont affectés à un lieu de manière permanente, mais beaucoup d'autres sont censés s'aventurer dans le monde pour étendre leurs connaissances, rechercher des renseignements, parfaire leurs compétences et entreprendre des quêtes qui leur sont attribuées. Certains jouent le rôle de messagers ou de diplomates, représentant leur ordre auprès de gens puissants ou importants à travers le Vieux Monde et audelà. En tant que Joueur, vous aurez une organisation puissante derrière vous, mais n'oubliez pas que vous devez honorer ses serments et sa réputation.
+Les chevaliers ne passent pas leur temps à charger sur un champ de bataille boueux. Certains sont affectés à un lieu de manière permanente, mais beaucoup d'autres sont censés s'aventurer dans le monde pour étendre leurs connaissances, rechercher des renseignements, parfaire leurs compétences et entreprendre des quêtes qui leur sont attribuées. Certains jouent le rôle de messagers ou de diplomates, représentant leur ordre auprès de gens puissants ou importants à travers le Vieux Monde et au-delà. En tant que Joueur, vous aurez une organisation puissante derrière vous, mais n'oubliez pas que vous devez honorer ses serments et sa réputation.
 
 Rares sont les chevaliers qui voyagent seuls. Ils doivent normalement s'entourer de gens pour accomplir le travail qu'ils ne peuvent pas, ne devraient pas ou ne veulent pas faire. Un groupe d'aventuriers pourrait être la suite de domestiques du chevalier. Cela peut faire un bon postulat de départ pour le groupe, à condition que vous ne gâchiez pas le jeu des autres Joueurs en abusant de votre position d'autorité, et que le chevalier les paie assez régulièrement.
 
@@ -194,7 +194,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Ragot, Résistance à l'alcool, Soin aux animaux, Survie en extérieur
 
-**Talents :** Cavalier émérite, Costaud, Guerrier né, Vigilance **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchalferrant), veste de cuir
+**Talents :** Cavalier émérite, Costaud, Guerrier né, Vigilance **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), veste de cuir
 
 #### **Chevalier errant – Argent 2**
 
@@ -227,7 +227,7 @@ L'un des spectacles les plus évocateurs de la foi ulricaine est celui d'un chev
 
 Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passivement, c'est pourquoi les Loups Blancs sont constamment actifs sur le terrain, traquant tous ceux qui menacent les adorateurs de leur dieu. L'autorité suprême revient à Ar-Ulric à Middenheim, mais plusieurs grands maîtres sont répartis dans l'Empire et au-delà.
 
-*« Respire un grand coup, mon garçon. Bien. Maintenant regarde encore une fois par-dessus ce parapet. Tu vois, tu peux soit combattre ces hommes-bêtes, soit me combattre moi. Qu'estce que tu choisis ?*
+*« Respire un grand coup, mon garçon. Bien. Maintenant regarde encore une fois par-dessus ce parapet. Tu vois, tu peux soit combattre ces hommes-bêtes, soit me combattre moi. Qu'est-ce que tu choisis ?*
 
 *Voilà, c'est bien. »*
 
@@ -321,7 +321,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Corps à Corps (Base), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Langue (Classique), Savoir (Guerre), Savoir (Héraldique), Soin aux animaux
 
-**Talents :** Costaud, Guerrier né, Lire/Écrire, Noblesse **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchalferrant), symbole religieux (Myrmidia), veste de cuir
+**Talents :** Costaud, Guerrier né, Lire/Écrire, Noblesse **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), symbole religieux (Myrmidia), veste de cuir
 
 #### **Chevalier du Soleil flamboyant – Argent 5**
 
@@ -401,15 +401,15 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Corps à Corps (Base), *Corps à Corps (Cavalerie)*, Emprise sur les animaux, Guérison, Métier (Maréchal-ferrant), Savoir (Empire), Savoir (Héraldique), Soin aux animaux
 
-**Talents :** Cavalier émérite, Costaud, Guerrier né, Savoirvivre (Au choix)
+**Talents :** Cavalier émérite, Costaud, Guerrier né, Savoir-vivre (Au choix)
 
-**Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchalferrant), veste de cuir
+**Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), veste de cuir
 
 #### **Chevalier Panthère – Argent 5**
 
 **Compétences :** Calme, Corps à Corps (Au choix), Esquive, Intimidation, Langue (Bataille), Résistance
 
-**Talents :** Coup puissant, Imperturbable, Menaçant, Portebouclier
+**Talents :** Coup puissant, Imperturbable, Menaçant, Porte-bouclier
 
 **Possessions :** anneau ou médaillon orné d'un emblème de panthère, armure de plaques et grand heaume avec blason bestial, destrier avec selle et harnais, épée, lance de cavalerie, peau de grand félin
 

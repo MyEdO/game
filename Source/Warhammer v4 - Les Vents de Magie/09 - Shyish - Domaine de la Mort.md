@@ -152,7 +152,7 @@ Il n'est donc pas surprenant que *Shyish* ait une connexion avec la mort et s'ag
 
 # **Le Collège d'Améthyste**
 
-Le Collège d'Améthyste est le cœur de l'ordre, même si la population locale se demande parfois si ce cœur bat. Tapie dans l'Hexxerbezrik d'Altdorf à proximité du Cimetière Hanté, cette structure massive en pierre noire ressemble plus à un mausolée qu'à un lieu d'apprentissage. Des tours et des mansardes avec des fenêtres étroites s'y dressent et se terminent par des toits pointus d'où des nuées de chauvessouris s'envolent depuis les corniches et tournoient dans le ciel du crépuscule.
+Le Collège d'Améthyste est le cœur de l'ordre, même si la population locale se demande parfois si ce cœur bat. Tapie dans l'Hexxerbezrik d'Altdorf à proximité du Cimetière Hanté, cette structure massive en pierre noire ressemble plus à un mausolée qu'à un lieu d'apprentissage. Des tours et des mansardes avec des fenêtres étroites s'y dressent et se terminent par des toits pointus d'où des nuées de chauves-souris s'envolent depuis les corniches et tournoient dans le ciel du crépuscule.
 
 Les Altdorfers qui vivent dans les environs expliquent qu'ils voient rarement des personnes entrer ou sortir du Collège, même si le portail reste ouvert à toute heure. Ces larges panneaux à la patine bronzée sont entrelacés de roses grimpantes, la fleur associée à *Shyish*, et décorés avec des crânes en relief, des sculptures représentatives de la Mort armées de faux et des scènes de deuil. Les visiteurs du collège s'y présentent et sonnent à une vieille cloche en bronze, car, à moins d'y être invité, toute entrée est interdite. Un portier silencieux vient y réceptionner un message ou conduire le visiteur à l'intérieur, s'il a rendez-vous.
 
@@ -175,7 +175,7 @@ De nombreux individus s'interrogent sur la nature du Collège d'Améthyste, mais
 
 Depuis plus d'un siècle, la sinistre tour de la magister Elspeth von Draken se dresse au-dessus du Jardin de Morr en périphérie de Nuln. Les habitants de la cité menacent leurs enfants récalcitrants avec des récits de la « Rose du Cimetière », leur expliquant que s'ils ne rentrent pas à la maison avant que la nuit tombe, elle viendra les chercher et les enlever. Malgré ces craintes, peu réfléchissent à la véritable signification de la présence de la magister et ils sont encore moins nombreux à imaginer l'étendue de ses pouvoirs.
 
-Elspeth von Draken vient d'une vieille famille touchée par les Vents de Magie ; une lignée qui au cours des siècles a engendré des monstres comme des protecteurs. Elspeth est tellement saturée par l'énergie de *Shyish* qu'elle est à michemin entre la vie et la mort et peut devenir un spectre immatériel, ce qui conduit les gens de Nuln à murmurer que l'on devrait à peine la considérer comme humaine.
+Elspeth von Draken vient d'une vieille famille touchée par les Vents de Magie ; une lignée qui au cours des siècles a engendré des monstres comme des protecteurs. Elspeth est tellement saturée par l'énergie de *Shyish* qu'elle est à mi-chemin entre la vie et la mort et peut devenir un spectre immatériel, ce qui conduit les gens de Nuln à murmurer que l'on devrait à peine la considérer comme humaine.
 
 Elle se distancie des affaires politiques des Collèges de Magie, et même si elle leur doit théoriquement allégeance, elle vit recluse et ignore leurs convocations. C'est une expérimentatrice compulsive, une mystique qui a ses propres priorités et qui conserve jalousement une collection privée d'artefacts et de connaissances magiques. Malgré son apparente indifférence, c'est une vaillante héritière impériale et un fléau pour ses ennemis. Elle a soumis à sa volonté un grand dragon carmin qui peut, dans son ire, lancer une déflagration d'éclairs amarante. Malgré son refus de coopérer avec les Collèges de Magie, Elspeth a des accords de longue date avec le Culte de Morr et a juré à la comtesse Emmanuelle von Liebwitz de venir en aide à Nuln en cas de guerre.
 
@@ -458,7 +458,7 @@ Vous provoquez le vieillissement instantané d'un objet non magique et son effri
 
 **Durée :** (Force Mentale) minutes
 
-En traçant un cercle magique, vous le protégez grâce à *Shyish*, avec une barrière impénétrable pour les mortsvivants. Les créatures possédant le Trait de créature *Mortvivant* ne peuvent ni entrer ni sortir du cercle.
+En traçant un cercle magique, vous le protégez grâce à *Shyish*, avec une barrière impénétrable pour les morts-vivants. Les créatures possédant le Trait de créature *Mort-vivant* ne peuvent ni entrer ni sortir du cercle.
 
 ### *Shyish* **à découvert**
 
