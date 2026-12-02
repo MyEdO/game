@@ -727,6 +727,7 @@ import {
   pushStep,
   evaluerRangeeBatch,
   sortirDeLHote,
+  stepReady,
   type TableStepDef,
   type CascadeApplier,
   jouerLesFenetresDuPiloteIA,
@@ -5782,19 +5783,20 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, msg: string)
   journaliser(get, set, [ligneDeTexte(msg)], 'sort', { actorId: actor.id });
 }
 
-/** Avance l'étape-jet d'attaque de la cascade combat à la FIN de la chaîne (plus de
- *  `pendingAttack` NI d'enchaînement balayage/dual) → conséquences inline (Coup Critique
+/** Avance l'étape-jet d'attaque de la cascade combat à la FIN de la chaîne (l'hôte au curseur a rendu sa donnée,
+ *  `cascade.stepReady`, et aucun enchaînement balayage/dual ne tient la main) → conséquences inline (Coup Critique
  *  foldé) ou reprise. La cascade reste ouverte pendant la chaîne ; on n'avance qu'au bout. Partagé par
  *  jetValider('attaque') / fenetreFermer('frappeMortelle') / fenetreFermer('secondeFrappe') (zéro duplication).
  *  L'étape 'defense' est admise pour l'INTERPOSITION de défense surfacée (#989) : le curseur y passe à
  *  l'ouverture de la fenêtre, et l'application de l'attaque (reprise de `jetValider('attaque')`) l'enchaîne au bout.
  *  Un enchaînement en cours ne retient pas le curseur quand le coup est SUSPENDU (`coupFerme`) : il passe
- *  sur l'étape que la suspension a poussée, et la chaîne attend qu'elle soit jouée. */
+ *  sur l'étape que la suspension a poussée, et la chaîne attend qu'elle soit jouée.
+ *  Une fenêtre que l'application du coup a ouverte derrière l'hôte (défense d'un maillon de balayage) est une
+ *  étape suivante, que le curseur rejoint. #5590 */
 export function advanceCombatJet(get: () => Jeu): void {
   const seq = get().pendingCascade;
-  const jet = seq?.purpose === 'combat' ? seq.participants[seq.cursor]?.jet : undefined;
-  if ((jet === 'attaque' || jet === 'defense')
-    && !get().pendingAttack && !get().pendingDefense
+  const cur = seq?.purpose === 'combat' ? seq.participants[seq.cursor] : undefined;
+  if (cur && (cur.jet === 'attaque' || cur.jet === 'defense') && stepReady(cur, get())
     && ((!get().pendingCleave && !get().pendingDualStrike) || !coupFerme(get()))) get().jetValider('cascade');
 }
 

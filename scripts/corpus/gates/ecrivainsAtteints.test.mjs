@@ -140,6 +140,10 @@ const ATTENDU = {
     // (`mkdtempSync` + `writeFileSync` sous os.tmpdir(), `rmSync` en finally) — la lecture du lot doit
     // tomber pour prouver le FAIL-CLOSED ; l'arbre versionné n'est jamais écrit.
     'scripts/git-hooks/docs-rebuild.test.mjs',
+    // #5573 : l'essai à blanc des portes et son banc n'écrivent que dans des dépôts `instanceDeDepot` et des
+    // `mkdtempSync` d'os.tmpdir() (ECRIT_LU, entrée `test:hooks`).
+    'scripts/git-hooks/essai.mjs',
+    'scripts/git-hooks/essai.test.mjs',
     // +1 le 2026-10-01 (#2194, #2603) : le journal des hooks git écrit sous `<git-dir>/hooks-git` du cwd
     // du hook ; les bancs qui JOUENT un hook (pre-commit, commit-msg, node-requis) le lancent avec
     // `cwd` = un dépôt ou un dossier JETABLE sous os.tmpdir(), et son banc écrit sous le `.git` d'un
@@ -386,6 +390,8 @@ const ATTENDU = {
     // #3261
     'scripts/ops/session-transitions.mjs',
     'scripts/ops/session-version.mjs',
+    // #5573
+    'scripts/ops/session-limite.test.mjs',
     'scripts/ops/session-version.test.mjs',
     // #2528
     'scripts/ops/session-train.test.mjs',
@@ -543,6 +549,8 @@ const ATTENDU = {
     // `engines.node` intenable ne se fabrique pas autrement ; l'arbre du dépôt n'est jamais écrit.
     'scripts/node-requis.test.mjs',
     'scripts/test/gitDeBanc.test.mjs',
+    // #5573
+    'scripts/test/identiteMesuree.test.mjs',
     // +2 le 2026-10-07 (#2400) : `perimetre.mjs` écrit ses mémos sous `node_modules/.cache/perimetre/` par sa
     // seule CLI ; son banc lui passe un dossier de mémos et des dépôts forgés sous `mkdtempSync` d'os.tmpdir()
     // (`rmSync` par t.after) — l'arbre n'est jamais écrit. +1 le 2026-10-07 (#2400) : le reporter Vitest
@@ -950,15 +958,16 @@ for (const gate of GATES) ATTENDU[gate].push('scripts/guards/lib/controleEcritur
 test('aucune gate n’acquiert un module ÉCRIVAIN sans que ÉCRIT/LU soit re-mesurée', () => {
   const mesure = MESURE
   assert.deepEqual(Object.keys(mesure).sort(), Object.keys(ATTENDU).sort(), 'les gates de ci.yml ont changé')
-  for (const [gate, scripts] of Object.entries(mesure)) {
-    const neufs = scripts.filter((s) => !ATTENDU[gate].includes(s))
-    assert.deepEqual(
-      neufs,
-      [],
-      `« ${gate} » atteint ${neufs.length} module(s) écrivain(s) de plus : mesure ce qu'ils écrivent DANS L'ARBRE, ` +
-        `déclare-le dans ECRIT_LU (scripts/gates/toutes.mjs) — ecrit, ou ecritFerme avec sa porte — puis inscris-les ici.`,
-    )
-  }
+  const ecarts = Object.entries(mesure)
+    .map(([gate, scripts]) => [gate, scripts.filter((s) => !ATTENDU[gate].includes(s))])
+    .filter(([, neufs]) => neufs.length)
+  assert.deepEqual(
+    ecarts,
+    [],
+    ecarts.map(([gate, neufs]) => `« ${gate} » atteint ${neufs.length} module(s) écrivain(s) de plus`).join(' ; ') +
+      ` : mesure ce qu'ils écrivent DANS L'ARBRE, déclare-le dans ECRIT_LU (scripts/gates/toutes.mjs) — ecrit, ou ecritFerme ` +
+      'avec sa porte — puis inscris-les ici.',
+  )
 })
 
 test('aucune entrée PÉRIMÉE : chaque écrivain inscrit est encore atteint par sa gate, et encore écrivain', () => {
@@ -990,16 +999,15 @@ test('la sonde n’est pas AVEUGLE : elle voit les écrivains connus, et ignore 
 })
 
 test('toute gate qui atteint un écrivain a une entrée ÉCRIT/LU qui en parle', () => {
-  for (const [gate, scripts] of Object.entries(MESURE)) {
-    if (!scripts.length) continue
+  const muettes = Object.entries(MESURE).filter(([, scripts]) => scripts.length).flatMap(([gate, scripts]) => {
     const e = ECRIT_LU[gate]
-    assert.ok(e, `${gate} : aucune entrée ÉCRIT/LU`)
+    if (!e) return [`${gate} : aucune entrée ÉCRIT/LU`]
     const declare = [...e.ecrit, ...Object.keys(e.ecritFerme ?? {})]
-    assert.ok(
-      declare.length || e.raison.length > 20,
-      `${gate} atteint ${scripts.length} module(s) écrivain(s) et ne déclare NI écriture NI raison de n'en pas avoir`,
-    )
-  }
+    return declare.length || e.raison.length > 20
+      ? []
+      : [`${gate} atteint ${scripts.length} module(s) écrivain(s) et ne déclare NI écriture NI raison de n'en pas avoir`]
+  })
+  assert.deepEqual(muettes, [], muettes.join(' ; '))
 })
 
 test('un import de DOSSIER se résout en son `index`, jamais en dossier (src/data/index.ts : `../i18n`)', () => {
@@ -1009,10 +1017,10 @@ test('un import de DOSSIER se résout en son `index`, jamais en dossier (src/dat
 })
 
 test('le corpus de chaque gate ne compte que des FICHIERS', () => {
-  for (const [gate, corpus] of Object.entries(CORPUS)) {
-    const dossiers = corpus.filter((f) => !statSync(join(RACINE, f)).isFile())
-    assert.deepEqual(dossiers, [], `${gate} : corpus porteur de dossiers`)
-  }
+  const porteurs = Object.entries(CORPUS)
+    .map(([gate, corpus]) => [gate, corpus.filter((f) => !statSync(join(RACINE, f)).isFile())])
+    .filter(([, dossiers]) => dossiers.length)
+  assert.deepEqual(porteurs, [], `${porteurs.map(([gate]) => gate).join(', ')} : corpus porteur de dossiers`)
 })
 
 test('les imports effacés n’entrent pas au corpus réel', () => {

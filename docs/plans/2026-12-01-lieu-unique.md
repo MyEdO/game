@@ -272,6 +272,11 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   `renouvelerLeReposDuLieu` disparaît (le niveau `apporte` la qualité) ; `sejoursPasses` garde des `RefDeLieu`.
 - Une rencontre entre compagnies se lance entre les compagnies de même `position.lieu` (#5212) ; le tour qui la
   déclenche est #5221.
+- **Amendement L3e (#5474) : la rencontre au même lieu.** Le verdict de la rencontre (`refusDeLancerLeCombat`)
+  refuse la compagnie adverse qui ne se tient pas au même `position.lieu` que la compagnie du groupe (`refusAutreLieu`,
+  l'établissement ignoré, deux compagnies hors de la carte se tenant ensemble), et le groupe en route
+  (`refusEnRoute`). Aucun écrivain de la position de toute compagnie ne naît : on joue la compagnie, puis on la déplace
+  (`deplacerCompagnie`) ; l'écrivain généralisé est #5221.
 - **Amendement L3f (#5474) : la compagnie jouée.** L'écran du lieu joue une autre compagnie
   (`fenetreChoisir('ecranDuLieu', 'jouer', compagnie)`, `jouerLaCompagnie`) : le groupe engagé passe à la réserve de
   la compagnie qu'il quitte, sans logement, et la compagnie choisie devient la compagnie du groupe, son groupe engagé

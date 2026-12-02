@@ -299,6 +299,10 @@ export function branchesDePush(texte, fichier = 'workflow') {
   return filtres
 }
 
+/** Les filtres `push.branches` (`branchesDePush`) de la PORTE sur le disque de l'arbre `cwd`. LÈVE comme elle,
+ *  et sur une PORTE illisible. @param {string} cwd @returns {string[]|null} */
+export const filtresDePushDe = (cwd) => branchesDePush(readFileSync(join(cwd, DOSSIER, PORTE), 'utf8'), `${DOSSIER}/${PORTE}`)
+
 /**
  * Corps SHELL de chaque `run:` d'un texte de workflow (valeur inline OU bloc scalaire `run: |`),
  * lignes EXÉCUTÉES seulement — une ligne de commentaire est de la prose, jamais une commande

@@ -1,7 +1,7 @@
 /** Les membres, le temps, les bourses et les drapeaux sont lus dans la partie du noyau. MyEdO/game#5251 */
 import {
-  campaignStart, cleDuNoeud, dawnMinute, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
-  type Combatant, type Intention, type ResultatDeLAppel,
+  campaignStart, cleDuNoeud, dawnMinute, dayIndex, effectifDeLaCompagnie, entreeDe, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
+  type Catalogue, type Combatant, type Intention, type ResultatDeLAppel,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
@@ -12,8 +12,12 @@ import { piloterLaPartie } from './partie';
 
 /** Le séjour d'un membre à l'hospice : les nuits qu'il lui reste à y passer, sur `total`. MyEdO/game#5122 */
 export type Sejour = { ou: LieuDeSejour; reste: number; total: number };
-/** Un membre tel que le roguelite le présente : le combattant courant, les compteurs de récit et son séjour. */
-export type HerosEnVue = { c: Combatant; sejour?: Sejour } & SuiviDuHeros;
+/** Un membre tel que le roguelite le présente : le combattant courant, le libellé de son espèce au catalogue de la partie,
+ *  les compteurs de récit et son séjour. */
+export type HerosEnVue = { c: Combatant; espece: string; sejour?: Sejour } & SuiviDuHeros;
+
+/** Le libellé de l'espèce de `c` au catalogue `cat`, modifications de la composition comprises. */
+export const libelleDEspece = (c: Pick<Combatant, 'species'>, cat: Catalogue): string => entreeDe('species', c.species, cat)?.label ?? c.species ?? '';
 
 export const TROPHEE = 'trophee';
 const suiviNeuf = (): SuiviDuHeros => ({ expeditions: 0, victoires: 0 });
@@ -105,7 +109,7 @@ export class PartieDuRoguelite {
 
   private presenter(c: Combatant): HerosEnVue {
     const sejour = this.sejourDe(c.id);
-    return { c, ...suiviNeuf(), ...this.contenu.heros[c.id], ...(sejour ? { sejour } : {}) };
+    return { c, espece: libelleDEspece(c, this.etat.catalogue), ...suiviNeuf(), ...this.contenu.heros[c.id], ...(sejour ? { sejour } : {}) };
   }
 
   /** Le séjour du membre, lu de son logement dans la réserve : logé à l'hospice, les nuits qui lui restent depuis son

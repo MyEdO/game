@@ -242,8 +242,9 @@ const lignesDeVictime = ({ nom, blessures: b, corruption: c, ...v }: Victime): s
   ...v.maladies.map((m) => `${nom} contracte : ${m}.`),
   ...v.mutations.map((m) => `${nom} mute : ${m}.`),
 ];
-/** Le récit d'une salle ; `combatAVenir` : l'épreuve ratée tourne au combat, que la salle livre au prochain `avancer`. */
-export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueDuCombat; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true }
+/** Le récit d'une salle ; `combatAVenir` : l'épreuve ratée tourne au combat, que la salle livre au prochain `avancer` ;
+ *  `franchie` : la salle est franchie (`franchir`). */
+export interface RecitDeSalle { titre: string; lignes: string[]; combat?: IssueDuCombat; fin?: 'defaite' | 'succes'; epreuve?: EpreuveDuRecit; combatAVenir?: true; franchie?: true }
 
 /** Une action d'une salle à choix : une action à jet, passer son chemin, ou au camp se reposer. */
 export type ActionDeSalle = IdActionAJet | 'passer' | 'reposer';
@@ -435,6 +436,7 @@ function franchir(e: PartieDuRoguelite, recit: RecitDeSalle, journee: 'a-passer'
   const gain = px && herosDuGroupe(e).length ? [gainDePX(px)] : [];
   const refusDeLaSalle = jouerLeFait(e, { kind: 'sequence', etapes: [...gain, flowDuFait(FAIT.salleFranchie)] }, d.nom);
   if (refusDeLaSalle) recit.lignes.push(refusDeLaSalle);
+  recit.franchie = true;
   e.modifierContenu((c) => {
     const exp = c.expedition!;
     exp.px += px;

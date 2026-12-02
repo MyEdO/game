@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import { homedir } from 'node:os'
 import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto'
 import { join, resolve, extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -16,6 +17,7 @@ import { renommerResilient } from '../guards/lib/renommageResilient.mjs'
 import { refusSession, rejouer, BORNES_DE_REJEU, DELAI_FERMETURE_MS, FENETRE_RESERVATION_MS, PLAFOND_VERROU_REGISTRE_MS } from './session-rejeu.mjs'
 import { lancerPontCodex, envoyerCodex, veillerCodex, ANNEXES_CODEX } from './session-codex.mjs'
 import { lireTransitions, ANNEXES_CLAUDE } from './session-transitions.mjs'
+import { etatDeLimite, lireQueue, transcriptDe } from './session-limite.mjs'
 import { coupeAuMot } from '../../src/lib/coupeAuMot.mjs'
 import { estObjet } from '../../src/lib/objet.mjs'
 
@@ -124,7 +126,7 @@ export function validerRapport(rapport, carte) {
   return { ok: true }
 }
 
-export function creerSessions({ dossier, horloge = Date.now, processus = mesurerProcessus, inventaire = inventorierProcessus, dormir = sommeil, lanceur, envoyer = envoyerCodex, veiller = veillerCodex }) {
+export function creerSessions({ dossier, horloge = Date.now, processus = mesurerProcessus, inventaire = inventorierProcessus, dormir = sommeil, lanceur, envoyer = envoyerCodex, veiller = veillerCodex, maison = homedir(), queue = lireQueue }) {
   fs.mkdirSync(dossier, { recursive: true })
   const fichierDe = (id) => { if (!/^[\w-]+$/.test(id)) throw erreur('validation', 'IDENTITÉ INVALIDE'); return nomDeCarte(id) }
   const chemin = (id) => join(dossier, fichierDe(id))
@@ -295,6 +297,12 @@ export function creerSessions({ dossier, horloge = Date.now, processus = mesurer
     if (validation.ok) muter(id, (carte) => { const { nonce: _nonce, ...preuve } = validation.recu; carte.recuSessionStart = preuve })
     return validation
   }
+  const limiteDe = (c) => {
+    let transitions
+    try { transitions = lireTransitions(annexe(c.sessionId, 'journalClaude'), c.sessionId) } catch { transitions = [] }
+    const transcript = transcriptDe({ transitions, worktree: c.worktree, nativeSessionId: c.recuSessionStart?.nativeSessionId, maison })
+    return transcript ? etatDeLimite(queue(transcript)) : null
+  }
   const api = {
     lire, ecrireCarte, muter, constaterRecu,
     etat(cible) {
@@ -392,14 +400,18 @@ export function creerSessions({ dossier, horloge = Date.now, processus = mesurer
     lister() {
       const vue = reconcilier()
       const toutes = vue.cartes.map((c) => {
-        let etatMesure = c.etat
+        let etatMesure = c.etat, limite = null
         if (c.producteur === PRODUCTEUR && !terminaux.has(c.etat)) {
           if (!observationCourante(c, vue)) etatMesure = 'indeterminee'
           else if (c.etat === 'nettoyage') etatMesure = 'nettoyage-en-cours'
-          else if (c.etat !== 'reservee') { try { controle(c, vue) } catch { etatMesure = 'orpheline' } }
+          else if (c.etat !== 'reservee') {
+            try { controle(c, vue) } catch { etatMesure = 'orpheline' }
+            if (etatMesure === 'vivante' && c.agent === 'claude') limite = limiteDe(c)
+            if (limite) etatMesure = 'coupee-par-la-limite'
+          }
         }
         const { empreinteJeton: _empreinteJeton, empreinteNonce: _empreinteNonce, empreinteNonceHook: _empreinteNonceHook, ...publique } = c
-        return { ...publique, etatMesure, ageMs: horloge() - Date.parse(c.date) }
+        return { ...publique, etatMesure, ...(limite ? { limite } : {}), ageMs: horloge() - Date.parse(c.date) }
       })
       const inscrits = toutes.flatMap((c) => [c.controleur, c.agentProcessus]).filter(Boolean)
       return { cartes: toutes, anomalies: vue.anomalies, nonInscrits: vue.inventaire.filter((p) => /codex/i.test(p.nom ?? '') && !inscrits.some((id) => identique(p, id))).map((p) => ({ ...p, etatMesure: 'NON INSCRIT', stoppable: false })), evenements: toutes.flatMap((c) => c.evenements ?? []) }
@@ -435,6 +447,8 @@ export function creerSessions({ dossier, horloge = Date.now, processus = mesurer
         const c = lire(id)
         if (terminaux.has(c.etat) && c.etat !== 'fermee') return { etat: c.etat, carte: muter(id, (carte) => { carte.consommeLe = maintenant() }) }
         if (estSortieObservee(c)) return { etat: 'sortie', carte: muter(id, (carte) => { carte.consommeLe = maintenant() }) }
+        const limite = veillee && c.agent === 'claude' && limiteDe(c)
+        if (limite) return { etat: 'coupee-par-la-limite', limite, carte: c }
         const transition = veillee && lireTransitions(annexe(id, 'journalClaude'), id).find((t) => t.seq > depuis)
         if (transition) return transition
         if (horloge() - debut >= timeoutMs) return { etat: 'indeterminee', raison: 'ATTENTE TIMEOUT', carte: c }

@@ -2180,6 +2180,26 @@ export function poserDansIndex(depot, { index, entrees }) {
   return ecrire(depot, ['update-index', '--index-info'], { index, entree: lignes.join('') })
 }
 
+/**
+ * Les chemins `chemins` de l'arbre de travail portés dans l'index `index` comme `git add` les poserait :
+ * ajoutés, modifiés ou retirés (`update-index --add --remove -z --stdin`, `git help update-index`).
+ * @param {Depot} depot @param {{ index: string, chemins: readonly string[] }} p
+ */
+export const stagerDuTravail = (depot, { index, chemins }) =>
+  ecrire(depot, ['update-index', '--add', '--remove', '-z', '--stdin'], { index, entree: chemins.map((c) => `${c}\0`).join('') })
+
+/** L'arbre de l'index `index` écrit dans la base d'objets (`write-tree`) : son SHA en `stdout`.
+ *  @param {Depot} depot @param {{ index: string }} p */
+export const ecrireArbre = (depot, { index }) => ecrire(depot, ['write-tree'], { index })
+
+/**
+ * Un commit SANS REF (`commit-tree`, `git help commit-tree`) de l'arbre `arbre` sur `parents`, sous `message`
+ * (entrée standard) : son SHA en `stdout`. Aucune ref ni aucun index n'est écrit.
+ * @param {Depot} depot @param {{ arbre: string, parents: readonly string[], message: string }} p
+ */
+export const commitSansRef = (depot, { arbre, parents, message }) =>
+  ecrire(depot, ['commit-tree', ...revisionsDe([arbre]), ...parents.flatMap((p) => ['-p', ...revisionsDe([p])]), '-F', '-'], { entree: message })
+
 /** Borne d'un `read-tree -m -u` (`avancerArbre`), en millisecondes. */
 export const TIMEOUT_READ_TREE_MS = 600_000
 

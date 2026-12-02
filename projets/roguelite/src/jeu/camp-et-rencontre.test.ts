@@ -112,7 +112,7 @@ describe('la rencontre, salle à choix', () => {
 
   it('ignorer : ni Test, ni or, la salle franchie', () => {
     const e = devant('rencontre', 5);
-    expect(recit(agirDansLaSalle(e, 'passer'))).toEqual({ titre: EPREUVES.rencontre.titre, lignes: [EPREUVES.rencontre.passer.recit] });
+    expect(recit(agirDansLaSalle(e, 'passer'))).toEqual({ titre: EPREUVES.rencontre.titre, lignes: [EPREUVES.rencontre.passer.recit], franchie: true });
     expect(gainEnCouronnes(e)).toBe(0);
     expect(e.expedition!.index).toBe(1);
   });

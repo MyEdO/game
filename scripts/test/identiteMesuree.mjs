@@ -24,8 +24,26 @@ export function creationMesuree(pid, { mesurer = mesurerProcessusWorktrees } = {
   return Number.isFinite(creation) ? creation : null
 }
 
-/** L'identité de création d'un processus de la machine : `creationMesuree` et sa tolérance (#2603). */
-export const IDENTITE_MESUREE = Object.freeze({ lireCreation: creationMesuree, toleranceMs: toleranceDeMesure() })
+/**
+ * La ligne de commande et le `cwd` du processus `pid`, mesurés par `mesurerProcessusWorktrees` sous
+ * `BORNE_DE_MESURE_MS` (#5573) ; `null` si les deux sont illisibles (échéance, erreur, processus absent).
+ * @param {number} pid
+ * @param {{ mesurer?: typeof mesurerProcessusWorktrees }} [injections]
+ * @returns {{ commande?: string, cwd?: string } | null}
+ */
+export function processusMesure(pid, { mesurer = mesurerProcessusWorktrees } = {}) {
+  try {
+    const vue = mesurer({ pids: [pid], pidsAInspecter: [pid], timeout: BORNE_DE_MESURE_MS })
+    if (vue.indeterminee) return null
+    const processus = vue.processus.find((p) => p.pid === pid)
+    return processus?.commande || processus?.cwd ? { commande: processus.commande || undefined, cwd: processus.cwd || undefined } : null
+  } catch {
+    return null
+  }
+}
+
+/** L'identité d'un processus de la machine : `creationMesuree` et sa tolérance (#2603), `processusMesure` (#5573). */
+export const IDENTITE_MESUREE = Object.freeze({ lireCreation: creationMesuree, toleranceMs: toleranceDeMesure(), lireProcessus: processusMesure })
 
 /** Création et état issus de la même observation stable ; `null` si l'identité est illisible ou absente (#4614).
  * @param {number} pid

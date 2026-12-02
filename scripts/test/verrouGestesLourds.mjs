@@ -34,8 +34,8 @@ export function lanceUnGesteLourd(script) {
   })
 }
 
-/** L'attente d'un geste lourd : échéance par tenant (valeur maison), un pas de 10 s. */
-export const ATTENTE_GESTES_LOURDS = Object.freeze({ echeanceMs: 30 * 60 * 1000, pasMs: 10_000, parTenant: true })
+/** L'attente d'un geste lourd, en file (#5573) : échéance comptée depuis l'arrivée (valeur maison), un pas de 10 s. */
+export const ATTENTE_GESTES_LOURDS = Object.freeze({ echeanceMs: 30 * 60 * 1000, pasMs: 10_000 })
 
 /**
  * La configuration du verrou machine des gestes lourds, à passer à `prendreVerrou`. Un PID présent

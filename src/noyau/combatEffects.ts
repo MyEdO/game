@@ -223,7 +223,7 @@ import { campAdvantageHooks, creditOpposingAdvantage } from './combat/advantageP
 import { poserLeGroupe } from './marcheDuGroupe';
 import { emporterLesObjets, normaliserLesAppuis } from './monde/poseDuDecor';
 import { nomDe } from '../engine/nom';
-import { compagnieParId, type AdversaireDuCombat } from './compagnies';
+import { compagnieParId, refusAutreLieu, refusEnRoute, type AdversaireDuCombat } from './compagnies';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 
 /**
@@ -598,9 +598,9 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * conséquence se dit, et il n'y a aucune suite à confier.
  *
  * Exceptions nommées, toutes deux une avance du CURSEUR de la cascade après l'appel :
- * - `advanceCombatJet` (`jetValider('attaque')`). Il retient le curseur tant qu'une fenêtre `pending*` est
- *   ouverte ; un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la cascade, et le
- *   curseur avance DESSUS (`combatSlice.ts` `advanceCombatJet`).
+ * - `advanceCombatJet` (`jetValider('attaque')`). Seul l'hôte au curseur retient le curseur (`cascade.stepReady`) ;
+ *   un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la cascade, et le curseur avance
+ *   DESSUS (`combatFlow.ts` `advanceCombatJet`).
  * - la validation qui clôt l'étape COURANTE (`jetValider('maladresse')`, la Maladresse) : l'après-coup qui tient
  *   la main a poussé ses étapes DERRIÈRE elle, et le curseur avance dessus.
  *
@@ -1842,10 +1842,11 @@ export const rencontreDeLaScene = (s: Pick<Jeu, 'scene'>, encounterId: string) =
 
 /** Pourquoi le combat de la rencontre `encounterId` ne se lance pas, sous l'adversaire nommé `adversaire` : la scène n'a
  *  pas cette rencontre ; la rencontre à `adversaire` sans adversaire nommé, ou l'inverse ; une compagnie inconnue, ou
- *  celle du groupe ; un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
- *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 */
+ *  celle du groupe ; la compagnie du groupe en route, une compagnie qui ne se tient pas au même lieu que celle du groupe ;
+ *  un membre hors de sa réserve, en double ou mort ; aucun membre, ou plus que `tailleDuGroupe`.
+ *  `null` sinon. Verdict de `lancerLeCombat` et de l'effet `startCombat`. PUR. #5252 ; MyEdO/game#5474 */
 export function refusDeLancerLeCombat(
-  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe'>,
+  s: Pick<Jeu, 'scene' | 'compagnies' | 'compagnieDuGroupe' | 'tailleDuGroupe' | 'travelPlan'>,
   encounterId: string,
   adversaire?: AdversaireDuCombat,
 ): string | null {
@@ -1856,6 +1857,8 @@ export function refusDeLancerLeCombat(
   const compagnie = compagnieParId(s, adversaire.compagnie);
   if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
   if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
+  const ailleurs = refusEnRoute(s) ?? refusAutreLieu(s, s.compagnieDuGroupe, compagnie.id);
+  if (ailleurs) return ailleurs;
   if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
   if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
   const vus = new Set<string>();

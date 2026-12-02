@@ -50,7 +50,7 @@ describe('la cache piégée, salle à choix', () => {
     const e = devant('tresor', 4);
     const avant = blessures(e);
     const r = recit(agirDansLaSalle(e, 'passer'));
-    expect(r).toEqual({ titre: EPREUVES.tresor.titre, lignes: [EPREUVES.tresor.passer.recit] });
+    expect(r).toEqual({ titre: EPREUVES.tresor.titre, lignes: [EPREUVES.tresor.passer.recit], franchie: true });
     expect(gainEnCouronnes(e)).toBe(0);
     expect(blessures(e)).toEqual(avant);
     expect(e.expedition!.index).toBe(1);

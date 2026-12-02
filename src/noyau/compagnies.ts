@@ -53,6 +53,13 @@ export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'
  *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
 export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): string | null => (s.travelPlan ? t('carte.refus.enRoute') : null);
 
+/** Le refus d'un geste entre la compagnie `de` et la compagnie `vers` qui ne se tiennent pas au même lieu de la carte
+ *  (`position.lieu` ; deux compagnies hors de la carte se tiennent ensemble), ou `null`. MyEdO/game#5474 */
+export function refusAutreLieu(s: Pick<Jeu, 'compagnies'>, de: IdDeCompagnie, vers: IdDeCompagnie): string | null {
+  const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
+  return lieuDe(de) === lieuDe(vers) ? null : t('pf.autreLieu', { nom: compagnieParId(s, vers)?.label ?? vers });
+}
+
 /** Les compagnies de `compagnies`, celle d'id `id` passée par `changer`, les autres intactes. MyEdO/game#5474 */
 export const avecLaCompagnie = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (c: Compagnie) => Compagnie): Compagnie[] =>
   compagnies.map((c) => (c.id === id ? changer(c) : c));

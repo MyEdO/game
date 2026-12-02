@@ -114,7 +114,7 @@ export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { 
   const voie = voieLisible(h);
   const s = h.sejour;
   const identite: Apercu = {
-    nom: c.label, nature: [carriereDe(h), r?.nom, J.nomDEspece(h.c.species)].filter(Boolean).join(' · '),
+    nom: c.label, nature: [carriereDe(h), r?.nom, h.espece].filter(Boolean).join(' · '),
     texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
   return carte({

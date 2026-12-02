@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite, REGLES_DU_ROGUELITE } from './partie';
+import { JEU_DU_ROGUELITE, poserLesReglesDuRoguelite } from './partie';
 import { ouvrirLeBancDesRegles } from '../../recette/noyau.testkit';
+import { nouvellePartie } from '../jeu';
+import { entreeDe } from '../../../../src/noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 
 describe('les règles optionnelles du roguelite', () => {
-  it('une partie ouverte par ouvrirEnAuto joue sous REGLES_DU_ROGUELITE posées au démarrage, dont l’incantation VDM', () => {
+  it('une partie ouverte par ouvrirEnAuto joue sous les règles de la composition du roguelite posées au démarrage, dont l’incantation VDM', () => {
     poserLesReglesDuRoguelite();
     const partie = ouvrirLeBancDesRegles();
-    expect(REGLES_DU_ROGUELITE).toMatchObject({ 'magie-vdm-incantation': true });
-    expect(partie.etat().catalogue.composition.regles).toEqual(REGLES_DU_ROGUELITE);
+    expect(JEU_DU_ROGUELITE.composition.regles).toMatchObject({ 'magie-vdm-incantation': true });
+    expect(partie.etat().catalogue.composition.regles).toEqual(JEU_DU_ROGUELITE.composition.regles);
     partie.fermer();
   });
 
@@ -17,5 +20,32 @@ describe('les règles optionnelles du roguelite', () => {
     expect(partie.etat().catalogue.composition.regles).toMatchObject({ 'magie-vdm-incantation': false, 'creation-5e': true });
     partie.fermer();
     poserLesReglesDuRoguelite();
+  });
+});
+
+describe('la composition du roguelite', () => {
+  const { nains, halflings } = JEU_DU_ROGUELITE.composition.modifications.species;
+
+  it('rend un seul catalogue aux bancs et à la partie ; un écart de règle en compose un autre, qui garde ses modifications', () => {
+    poserLesReglesDuRoguelite();
+    const a = ouvrirLeBancDesRegles();
+    const b = ouvrirLeBancDesRegles();
+    const e = nouvellePartie(3);
+    expect(b.etat().catalogue).toBe(a.etat().catalogue);
+    expect(e.etat.catalogue).toBe(a.etat().catalogue);
+    poserLesReglesDuRoguelite({ 'magie-vdm-incantation': false });
+    const ecart = ouvrirLeBancDesRegles();
+    expect(ecart.etat().catalogue).not.toBe(a.etat().catalogue);
+    expect(entreeDe('species', 'nains', ecart.etat().catalogue)?.label).toBe(nains.label);
+    for (const p of [a, b, ecart]) p.fermer();
+    poserLesReglesDuRoguelite();
+  });
+
+  it('présente l’espèce d’un héros sous le libellé de la composition de sa partie, et la suit quand elle change', () => {
+    const e = nouvellePartie(3);
+    const halfling = e.roster.find((h) => h.c.species === 'halflings')!;
+    expect(halfling.espece).toBe(halflings.label);
+    e.session.partie.recomposer(composerLeJeu({ ...e.etat.catalogue.composition, modifications: { species: { halflings: { label: 'Halfling du Moot' } } } }));
+    expect(e.heros(halfling.c.id)!.espece).toBe('Halfling du Moot');
   });
 });

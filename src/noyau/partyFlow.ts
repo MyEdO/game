@@ -140,6 +140,7 @@ import {
   membreParId,
   placeDuHeros,
   positionDuGroupe,
+  refusAutreLieu,
   refusEnRoute,
   reserveDuHeros,
   type PlaceDuHeros,
@@ -1313,7 +1314,6 @@ export function refusDeChangerDeCompagnie(
   const place = placeDuHeros(s, heroId);
   const enReserve = place?.ou === 'reserve' ? place : null;
   const cible = compagnieParId(s, compagnie);
-  const lieuDe = (id: IdDeCompagnie) => compagnieParId(s, id)?.position?.lieu ?? null;
   return refusComposition(s)
     ?? (cible ? null : t('pf.compagnieInconnue'))
     ?? (compagnie === s.compagnieDuGroupe && !s.tientUneReserve ? t('pf.sansReserve') : null)
@@ -1321,7 +1321,7 @@ export function refusDeChangerDeCompagnie(
     ?? (enReserve?.compagnie === compagnie ? t('pf.dejaDeLaCompagnie') : null)
     ?? (enReserve?.heros.patron !== undefined || hommesDeMainDe(s, heroId).length ? t('pf.hommeDeMain.lie') : null)
     ?? (enReserve?.compagnie === s.compagnieDuGroupe || compagnie === s.compagnieDuGroupe ? refusEnRoute(s) : null)
-    ?? (enReserve && lieuDe(enReserve.compagnie) !== lieuDe(compagnie) ? t('pf.autreLieu', { nom: cible?.label ?? compagnie }) : null);
+    ?? (enReserve ? refusAutreLieu(s, enReserve.compagnie, compagnie) : null);
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
