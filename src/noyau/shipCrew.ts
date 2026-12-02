@@ -114,7 +114,7 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
     // Meilleur marin FORMÉ encore libre : `partyBest` (skill/characteristic indéfinis → `testValue`=0) score PUREMENT sur
     // `crewRoleValue`. Le `.filter` préserve l'ordre d'`apte` → first-max identique à la boucle strict-`>` d'origine.
     const candidates = apte.filter((c) => free.has(c.id) && trainedForRole(c, roleId, navigation, cat));
-    const winner = partyBest(candidates, {}, (c) => crewRoleValue(c, role, navigation).value ?? -Infinity)?.actor;
+    const winner = partyBest(candidates, {}, (c) => crewRoleValue(c, role, navigation, undefined, cat).value ?? -Infinity, undefined, cat)?.actor;
     if (winner) { out.set(winner.id, roleId); free.delete(winner.id); }
   }
   // Le reste → rôle par défaut (MDG 14 l.15) s'il en a la formation.
@@ -174,7 +174,7 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
 export function crewTestContributors(ship: Combatant, combatants: Combatant[], testTypeId: string, partyIds: Set<string>, navigation: RefDesignee, sense?: PairedSense, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
   const roleVal = (a: CrewAssignment) => {
     const role = entreeDe('crewRoles', a.roleId, cat);
-    return role ? crewRoleValue(a.crew, role, navigation, sense).value ?? -Infinity : 0;
+    return role ? crewRoleValue(a.crew, role, navigation, sense, cat).value ?? -Infinity : 0;
   };
   const byRole = new Map<string, CrewAssignment[]>();
   for (const a of shipCrewAssignments(ship, combatants, testTypeId, navigation, cat)) (byRole.get(a.roleId) ?? byRole.set(a.roleId, []).get(a.roleId)!).push(a);

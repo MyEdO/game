@@ -1,6 +1,6 @@
 /** MSRC 07 l.11-17/21-41/72-105/119-166 */
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
-import { RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
+import type { GameOp } from './ops';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -128,18 +128,9 @@ export function holeSinkMinutes(hullEndurance: number): number {
 
 // ── Critiques de bateau (l.72-94) ────────────────────────────────────────────────────────────────
 
-/** Vue « voyage » d'un Coup Critique de bateau fluvial (l.72-94), DÉRIVÉE de l'unique source
- *  `river-criticals.json` (la même que le combat lit via `RIVER_CRIT_SET`) — un seul fait RAW, deux vues.
- *  Chaque table MSRC n'a qu'une entrée (effet déterministe par Localisation, pas de sous-jet d10).
- *
- *  PÉRIMÈTRE (#1657 B3-2) : uniquement ce que la COQUE encaisse (États navals de `ops`), que le flux
- *  de voyage persiste dans son propre état (`river.broken`, `river.holed`). Ce que le coup fait à
- *  l'ÉQUIPAGE ne se dérive pas ici : voyage et combat lisent la même rangée par le même résolveur
- *  (`rollShipCritical` → `applyCrewHit`), qui rend son nœud `test` à la porte canonique. PUR. */
-export function riverCritical(location: string): CritDef | undefined {
-  const e = RIVER_CRIT_SET.tables[location as ShipCritKey]?.[0];
-  if (!e) return undefined;
-  const hasCond = (id: string) => e.ops?.some((o) => o.op === 'condition' && o.id.id === id) ?? false;
+/** MSRC 07 l.72-94 */
+export function effetsDuCritiqueFluvial(ops: readonly GameOp[]): CritDef {
+  const hasCond = (id: string) => ops.some((o) => o.op === 'condition' && o.id.id === id);
   return {
     driftUntilRepair: hasCond('derive') || undefined,
     hole: hasCond('voie-d-eau') || undefined,

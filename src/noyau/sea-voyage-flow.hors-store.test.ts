@@ -1552,6 +1552,10 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const catA = catalogueDeTest({
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
       'vehicles.json': [hostile, repli, { ...designee, ship }],
+      'skills.json': origine['skills.json'],
+      'crew-roles.json': origine['crew-roles.json'],
+      'crew-test-types.json': origine['crew-test-types.json'],
+      'crew-morale.json': origine['crew-morale.json'],
       'sea-weather.json': origine['sea-weather.json'],
       'sea-navigation.json': origine['sea-navigation.json'],
       'reglesOptionnelles.json': origine['reglesOptionnelles.json']

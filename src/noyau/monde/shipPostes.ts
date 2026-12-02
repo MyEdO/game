@@ -5,7 +5,8 @@
  * « facing » vs la Contenance (`ship.capacity`). Le Sabord (Gun Port) est une Amélioration optionnelle qui
  * donne un couvert TOTAL au servant qui tire à travers (sinon tir depuis le pont, aucun couvert).
  */
-import { findTrappingById } from '../../data';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { inFireArc } from './fireArc';
 import { mannedPosteWeapon, loadWeapon, lacherLArme } from '../../engine/items';
 import { hasWeaponGroupSkill } from '../../engine/combat';
@@ -117,7 +118,7 @@ export function isPassengerInBattle(c: Combatant, combatants: Combatant[], merSc
  *
  *  La VALIDATION de compétence ne pèse QUE sur ce décompte d'équipage : l'ACTION « Servir cette pièce »
  *  (`servablePostes`/`serveAtPoste`) reste, elle, kind- et compétence-AGNOSTIQUE (décision produit). */
-export function servingCrewPresent(chef: Combatant, combatants: Combatant[]): number | undefined {
+export function servingCrewPresent(chef: Combatant, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): number | undefined {
   const poste = chef.mannedPoste;
   if (!poste) return undefined;
   const crew = (poste.crewIds ?? [])
@@ -127,7 +128,7 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[]): nu
   // Groupe de Projectiles requis lu DIRECTEMENT sur la pièce (champ, pas d'arme dérivée) : pièce sans Groupe
   // déclaré (générique / stub de test) → aucune exigence (tous les aptes comptent), sans construire d'arme.
   if (!poste.item.weaponGroup) return apt.length;
-  const engine = mannedPosteWeapon(chef, poste);
+  const engine = mannedPosteWeapon(chef, poste, cat);
   if (!engine) return apt.length;
   return apt.filter((c) => hasWeaponGroupSkill(c, engine, 'distance')).length;
 }
@@ -137,9 +138,9 @@ export function servingCrewPresent(chef: Combatant, combatants: Combatant[]): nu
  *  compense les pertes, l.232) ? Pièce SANS Groupe déclaré (générique/stub) ou arme non dérivable (ex. pièce à
  *  2 mains qu'il ne peut tenir) → aucune exigence (true). MÊME prédicat que `servingCrewPresent`, mais l'arme est
  *  dérivée de CE combattant (le futur chef qui la manie). Sert au FEEDBACK d'« Servir cette pièce ». PUR. */
-export function isCrewQualified(actor: Combatant, poste: ShipPoste): boolean {
+export function isCrewQualified(actor: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (!poste.item.weaponGroup) return true;
-  const engine = mannedPosteWeapon(actor, poste);
+  const engine = mannedPosteWeapon(actor, poste, cat);
   return !engine || hasWeaponGroupSkill(actor, engine, 'distance');
 }
 
@@ -148,14 +149,14 @@ export function isCrewQualified(actor: Combatant, poste: ShipPoste): boolean {
  *  `servingCrewPresent`) ; `aides` = présents mais non qualifiés → aident à déplacer/compenser les pertes
  *  mais NE comptent PAS (AA 10 l.232). Pièce sans Groupe → tous qualifiés. L'arme est dérivée du CHEF
  *  (`crewIds[0]`), exactement comme `servingCrewPresent`. PUR. */
-export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[]): { qualified: Combatant[]; aides: Combatant[] } {
+export function posteCrewSplit(poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): { qualified: Combatant[]; aides: Combatant[] } {
   const crew = (poste.crewIds ?? [])
     .map((id) => combatants.find((c) => c.id === id))
     .filter((c): c is Combatant => !!c);
   const apt = exposedCrew(crew);
   if (!poste.item.weaponGroup) return { qualified: apt, aides: [] };
   const chef = combatants.find((c) => c.id === poste.crewIds?.[0]);
-  const engine = chef ? mannedPosteWeapon(chef, poste) : undefined;
+  const engine = chef ? mannedPosteWeapon(chef, poste, cat) : undefined;
   if (!engine) return { qualified: apt, aides: [] };
   const qualified: Combatant[] = [], aides: Combatant[] = [];
   for (const c of apt) (hasWeaponGroupSkill(c, engine, 'distance') ? qualified : aides).push(c);
@@ -301,16 +302,16 @@ export function autoFormCrews(combatants: Combatant[], scene: Scene, facingOf?: 
  * recompute (rebuild from scratch → pas de doublon). SOURCE UNIQUE du service, partagée par `applyShipPostes`
  * (author-time, chef = `crewIds[0]`) ET `serveAtPoste` (runtime « Servir cette pièce »). Mute en place.
  */
-export function serveChef(chef: Combatant, poste: ShipPoste): void {
+export function serveChef(chef: Combatant, poste: ShipPoste, cat: Catalogue = catalogueDuProcessus()): void {
   chef.mannedPoste = poste;
-  const w = mannedPosteWeapon(chef, poste);
+  const w = mannedPosteWeapon(chef, poste, cat);
   if (w && !(chef.weapons ?? []).some((x) => x.uid === w.uid)) (chef.weapons ??= []).push(w);
   // Une pièce que l'on PREND est AMORCÉE (chargée à la mise en batterie) : le 1er coup part, la Recharge ne
   // joue qu'ENTRE les tirs. UNIQUEMENT si son cycle n'a jamais commencé (`loaded` absent) : une pièce qui a
   // TIRÉ (`loaded === false`, Test étendu en cours) garde son état — la reprendre ne remplace pas le Test
   // étendu de rechargement (LDB 62 l.335), sinon changer de servant rechargerait gratis. Couture UNIQUE, sur
   // le registre de la PIÈCE — c'est LUI que lisent le gate de tir (`weaponLoaded`) et la munition tirée.
-  if (poste.loaded === undefined) loadWeapon(findTrappingById, chef, w, poste);
+  if (poste.loaded === undefined) loadWeapon((id) => entreeDe('trappings', id, cat), chef, w, poste, cat);
 }
 
 /** Un servant QUITTE la pièce (release, runtime « Quitter la pièce ») : retire le lien `mannedPoste`, se retire
@@ -319,17 +320,17 @@ export function serveChef(chef: Combatant, poste: ShipPoste): void {
  *  en état, le servant le plus ancien encore apte devient chef (`serveChef` → arme + `crewIds[0]`), pour que
  *  l'invariant « `crewIds[0]` = chef qui TIRE » tienne et que la pièce ne reste pas « occupée mais muette ».
  *  Mute en place. */
-export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[]): void {
+export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const wasChef = poste.crewIds?.[0] === actor.id;
   delete actor.mannedPoste;
   poste.crewIds = (poste.crewIds ?? []).filter((id) => id !== actor.id);
   const piece = actor.weapons?.find((w) => w.uid === poste.item.uid);
-  if (piece) lacherLArme(actor, piece);
+  if (piece) lacherLArme(actor, piece, cat);
   if (wasChef) {
     const next = (poste.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).find((c): c is Combatant => !!c && !isOutOfAction(c));
     if (next) {
       poste.crewIds = [next.id, ...(poste.crewIds ?? []).filter((id) => id !== next.id)]; // promu en TÊTE
-      serveChef(next, poste);
+      serveChef(next, poste, cat);
     }
   }
 }
@@ -339,13 +340,13 @@ export function leaveChef(actor: Combatant, poste: ShipPoste, combatants: Combat
  *  vivant) → il REJOINT en SUPPORT (Arme d'équipe, AA 10 l.232) — appendu en queue de `crewIds`, occupe la pièce
  *  (`mannedPoste` posé, compte dans l'Indice pour compenser le sous-effectif) mais NE tire PAS (aucune arme).
  *  KIND-AGNOSTIQUE. Mute en place. */
-export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Combatant[]): void {
+export function serveAtPoste(actor: Combatant, poste: ShipPoste, combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   if (isPosteManned(poste, combatants)) {
     poste.crewIds = [...(poste.crewIds ?? []).filter((id) => id !== actor.id), actor.id];
     actor.mannedPoste = poste;
   } else {
     poste.crewIds = [actor.id, ...(poste.crewIds ?? []).filter((id) => id !== actor.id)];
-    serveChef(actor, poste);
+    serveChef(actor, poste, cat);
   }
 }
 
@@ -431,12 +432,12 @@ export function serveTargetPoste(scene: Scene | null, actor: Combatant, hull: Co
  * **chef de pièce** (`crewIds[0]`), parmi `combatants`. Le canon apparaît comme arme dérivée (via `serveChef`).
  * KIND-AGNOSTIQUE (ne regarde pas le `kind`). Mute en place. Chef de pièce introuvable / coque sans postes → ignoré.
  */
-export function applyShipPostes(combatants: Combatant[]): void {
+export function applyShipPostes(combatants: Combatant[], cat: Catalogue = catalogueDuProcessus()): void {
   const byId = new Map(combatants.map((c) => [c.id, c]));
   for (const hull of combatants)
     for (const poste of hull.postes ?? []) {
       const chefId = poste.crewIds?.[0];
       const chef = chefId ? byId.get(chefId) : undefined;
-      if (chef) serveChef(chef, poste);
+      if (chef) serveChef(chef, poste, cat);
     }
 }

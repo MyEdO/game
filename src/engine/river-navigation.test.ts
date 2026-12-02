@@ -10,10 +10,12 @@ import {
   rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
-  riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
+  effetsDuCritiqueFluvial, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
-import { RIVER_CRIT_SET } from '../data/shipCriticals';
+import type { ShipCritKey } from '../data/shipCriticals';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
@@ -161,22 +163,43 @@ describe('Chavirage & naufrage (note 4 l.40 ; l.101-103)', () => {
 });
 
 describe('Critiques de bateau (l.72-94)', () => {
+  const sourceDuBanc = catalogueDuProcessus();
+  const cat = catalogueDeTest({
+    'river-criticals.json': sourceDuBanc['river-criticals.json'],
+    'stakes.json': sourceDuBanc['stakes.json'],
+  });
+  const critique = (location: ShipCritKey) => rollShipCritical(location, makeRNG(1), undefined, jeuDesCritiquesFluviales(cat), cat);
+  it('le même critique projette les effets de la rangée du catalogue reçu', () => {
+    const doc = cat['river-criticals.json'];
+    const coque = doc.tables.coque[0];
+    const variante = catalogueDeTest({
+      'stakes.json': cat['stakes.json'],
+      'river-criticals.json': { ...doc, tables: { ...doc.tables, coque: [{
+        ...coque, ops: [{ op: 'condition', id: { id: 'derive' }, value: 1 }],
+      }] } },
+    });
+    for (const [catalogue, attendu] of [[cat, { hole: true }], [variante, { driftUntilRepair: true }], [cat, { hole: true }]] as const) {
+      const result = rollShipCritical('coque', aucunDe, undefined, jeuDesCritiquesFluviales(catalogue), catalogue);
+      expect(effetsDuCritiqueFluvial(result.ops)).toEqual(attendu);
+    }
+  });
+
   it('la vue « voyage » ne rend QUE ce que la COQUE encaisse : dérive (gréement l.78), percée (coque l.90)', () => {
-    expect(riverCritical('greement')).toEqual({ driftUntilRepair: true });
-    expect(riverCritical('coque')).toEqual({ hole: true });
+    expect(effetsDuCritiqueFluvial(critique('greement').ops)).toEqual({ driftUntilRepair: true });
+    expect(effetsDuCritiqueFluvial(critique('coque').ops)).toEqual({ hole: true });
   });
 
   /** Ce que le coup fait à l'ÉQUIPAGE ne se DÉRIVE plus ici (#1657 B3-2) : voyage et combat lisent la
    *  MÊME source par le MÊME résolveur (`rollShipCritical` → nœud `test` rendu à la porte). Une
    *  seconde dérivation qui renaîtrait ici rendrait de nouveau DEUX régimes de jet pour un fait RAW. */
   it('AUCUNE conséquence d’équipage ne s’y dérive — le nœud vit dans la donnée, lu par le résolveur unique', () => {
-    for (const loc of ['greement', 'avirons', 'gouvernail', 'coque', 'superstructure']) {
+    for (const loc of ['greement', 'avirons', 'gouvernail', 'coque', 'superstructure'] as const) {
       expect(
-        Object.keys(riverCritical(loc) ?? {}).filter((k) => !['driftUntilRepair', 'hole'].includes(k)),
+        Object.keys(effetsDuCritiqueFluvial(critique(loc).ops)).filter((k) => !['driftUntilRepair', 'hole'].includes(k)),
         `${loc} : une clé d’équipage est revenue dans la vue voyage`,
       ).toEqual([]);
     }
-    expect(rollShipCritical('greement', makeRNG(1), 1, RIVER_CRIT_SET).crewHit?.test?.test.characteristic).toBe('initiative');
+    expect(critique('greement').crewHit?.test?.test.characteristic).toBe('initiative');
   });
 });
 

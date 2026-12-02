@@ -351,9 +351,12 @@ export function competencesDuRole(role: CrewRoleData, navigation: RefDesignee): 
  *  (optionnel) : sens NARRATIVEMENT sollicité par CE Test précis (ex. Vigie qui « voit la lumière d'un
  *  phare », MDG 13 l.337 — visuel, transmis par l'appelant) ; restreint les `skillMod` sense-scopés
  *  (Surdité, LDB 18) via `testValue`. Absent = comportement historique. PUR. */
-export function crewRoleValue(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, sense?: PairedSense): CrewRoleValue {
+export function crewRoleValue(
+  crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
+  sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): CrewRoleValue {
   const skills = competencesDuRole(role, navigation);
-  const b = bestForTests([crew], skills.map((skill) => ({ skill })), sense);
+  const b = bestForTests([crew], skills.map((skill) => ({ skill })), sense, cat);
   if (!b) {
     const sk = skills[0];
     return {
@@ -374,9 +377,12 @@ export type CrewRoleValue =
 /** Modificateurs SUR LA CIBLE du jet d'un rôle d'équipage en combat : Précipitations sur le pont
  *  (MDG 13 l.185, `Combatant.envPrecipitation`), keyées par la Compétence que le rôle tient. SOURCE UNIQUE du jet
  *  (`rollCrewRole`/`forceCrewRole`, `resolveCrewTestByRoles`) et de l'affichage des modales d'équipage. PUR. */
-export function crewRoleTestMods(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, sense?: PairedSense): ModLine[] {
-  const used = crewRoleValue(crew, role, navigation, sense).used;
-  return precipitationTestMods(crew.envPrecipitation, used);
+export function crewRoleTestMods(
+  crew: Combatant, role: CrewRoleData, navigation: RefDesignee,
+  sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): ModLine[] {
+  const used = crewRoleValue(crew, role, navigation, sense, cat).used;
+  return precipitationTestMods(crew.envPrecipitation, used, cat);
 }
 
 /** +DR de TALENT d'un membre sur SON jet de rôle RÉUSSI, en contexte TEST D'ÉQUIPAGE — règle UNIVERSELLE
@@ -386,7 +392,7 @@ export function crewRoleTestMods(crew: Combatant, role: CrewRoleData, navigation
  *  S'y AJOUTE le +DR d'effet/trait/objet par Compétence (`skillDRBonus` — Boussole : +1 DR Orientation,
  *  MDG 14 l.275 ; MÊME règle d'application « sur un jet réussi » que dans le combat, combat.ts). PUR. */
 export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
-  const rv = crewRoleValue(crew, role, navigation);
+  const rv = crewRoleValue(crew, role, navigation, undefined, cat);
   const used = rv.used;
   if (!used || rv.refus) return 0;
   return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
@@ -419,10 +425,10 @@ export function resolveCrewTestByRoles(
   const contributors: CrewContributor[] = assignments.map((a) => {
     const role = entreeDe('crewRoles', a.roleId, cat);
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
-    const rv = crewRoleValue(a.crew, role, navigation);
+    const rv = crewRoleValue(a.crew, role, navigation, undefined, cat);
     return {
       ...(rv.refus != null ? { refus: rv.refus } : { value: rv.value, jet: { porteur: a.crew.id, teste: { skill: rv.used } } }),
-      modifier: crewRoleTestMods(a.crew, role, navigation).reduce((s, m) => s + m.value, 0),
+      modifier: crewRoleTestMods(a.crew, role, navigation, undefined, cat).reduce((s, m) => s + m.value, 0),
       essential: a.roleId === essentialRole,
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
