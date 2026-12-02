@@ -14,7 +14,7 @@ import { groupeDeScenario, herosDeScenario, tousLesHerosDeScenario } from '../sc
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
@@ -191,7 +191,7 @@ describe('événements du noyau — lus par la seule surface', () => {
     const garde = ouverture.etat();
     ouverture.fermer();
     const { H, E, patch } = auContact(garde);
-    addCondition(E, 'inconscient');
+    poserEtatAAuteur(E, 'inconscient', 1, null);
     const partie = creerPartie({ ...garde, ...patch }, ENTREES);
     try {
       partie.envoyer({ type: 'cliquerLaCase', args: [{ ...E.pos! }, E.id, { confirm: true }] });

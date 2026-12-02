@@ -32,7 +32,7 @@ const heros = (id: string, over: Partial<Combatant> = {}): Combatant => blessure
 }) as unknown as Combatant;
 
 const jeton = (c: Combatant, op: Omit<Extract<GameOp, { op: 'grantReverseToken' }>, 'op'>, label = 'Source'): Combatant => {
-  applyOps(c, [{ op: 'grantReverseToken', ...op }], { idNeuf: idsDeTest, rng: makeRNG(1), label });
+  applyOps(c, [{ op: 'grantReverseToken', ...op }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label });
   return c;
 };
 const JETON_CONVALESCENCE = { skill: { id: 'calme' }, contexte: 'psych' } as const;

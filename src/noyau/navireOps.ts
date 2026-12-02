@@ -288,7 +288,7 @@ export function lierLeRetourDesMarins(get: Get, set: Set, flow: Flow, cle: strin
   const avant = get().vessel;
   const lignes = appliquerAuNavire(get, set, {
     ...effet, ops: [{ op: 'equipage', delta: { times: { of: lie.de, factor: produit.factor } } }],
-  }, { idNeuf: get().forgerUnId, rng });
+  }, { idNeuf: get().forgerUnId, rng, auteurId: null });
   if (lignes.length) get().ecrireAuJournal(lignes);
   const apres = get().vessel;
   const pertes = Math.max(0, (apres?.crewLost ?? 0) - (avant?.crewLost ?? 0));

@@ -2,7 +2,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
-import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend } from './conditions';
+import { addCondition, combatTestPenalty, meleeAttackerBonus, cannotDefend, poserEtatAAuteur } from './conditions';
 import { parseQualityInstance } from '../data/refFormatLivre';
 import { evaluateTest, resolveOpposed, reverseRoll } from './tests';
 import { bonus, maxWounds } from './characteristics';
@@ -266,7 +266,7 @@ describe('États en combat (LDB 16)', () => {
   });
   it('Empoisonné : endOfRound n’applique PLUS les dégâts (migrés en données — effects onRoundEnd → wounds {stacks})', () => {
     const c = blessuresSurLeProfil({ name: 'x', conditions: [], characteristics: { endurance: 30 }, skills: [], wounds: blessuresDeBase(10) }) as unknown as Combatant;
-    addCondition(c, 'empoisonne', 2);
+    poserEtatAAuteur(c, 'empoisonne', 2, null);
     endOfRound(c, desDuTest, idsDeTest);
     // Dégâts de poison désormais data-driven (etats.json + fireConditionEffects, cf. state/etat-perround.test) :
     // endOfRound ne les applique plus → PB inchangés ici.
@@ -280,7 +280,7 @@ describe('États en combat (LDB 16)', () => {
       armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
       wounds: blessuresDeBase(20),
     }) as unknown as Combatant;
-    addCondition(c, 'en-flammes', 3);
+    poserEtatAAuteur(c, 'en-flammes', 3, null);
     endOfRound(c, deFixe(4), idsDeTest); // dégâts de feu désormais data-driven (cf. state/etat-perround.test)
     expect(c.wounds.current).toBe(20); // endOfRound seul : aucun dégât de feu
   });

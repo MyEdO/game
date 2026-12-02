@@ -2,7 +2,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { stampCriticalEscalation, settleHealedCriticals, removeSurgicalTrauma, passiveSkillSum, surgeryTraumas, avecSequelles } from './trauma';
 import { resolveCritique } from './critical';
-import { addCondition, removeCondition } from './conditions';
+import { removeCondition, poserEtatAAuteur } from './conditions';
 import { applyOps, skillDRBonus } from './ops';
 import type { Combatant, HitLocation } from './types';
 import type { RNG } from './dice';
@@ -60,7 +60,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
   it('déclenchement au POINT UNIQUE de retrait d\'État (removeCondition)', () => {
     const c = C({ criticalWounds: 1,
       traumas: [{ uid: 't2', label: 'x', location: 'tete', onHealGrant: { scar: 'cicatrice-spectaculaire', whenClear: ['hemorragique'] } }] });
-    addCondition(c, 'hemorragique', 1);
+    poserEtatAAuteur(c, 'hemorragique', 1, null);
     expect(c.traumas!.some((t) => t.onHealGrant)).toBe(true); // l'ajout d'État ne guérit pas
     removeCondition(c, 'hemorragique', 1, []); // dernier État associé tombe → guérison
     expect(c.traumas!.some((t) => t.traumaId === 'cicatrice-spectaculaire')).toBe(true);
@@ -95,7 +95,7 @@ describe('#192 — séquelles POST-guérison (cicatrices) : marqueur onHealGrant
     expect(res.label).toBe('Blessure spectaculaire');
     c.criticalWounds = 1;
     c.traumas = avecSequelles(c.traumas, res.traumas);
-    applyOps(c, res.ops, { idNeuf: idsDeTest, rng: desDuTest }); // applique l'Hémorragique immédiat
+    applyOps(c, res.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }); // applique l'Hémorragique immédiat
     expect(c.conditions.some((x) => x.id === 'hemorragique')).toBe(true);
     expect(c.traumas.some((t) => t.onHealGrant)).toBe(true);
     // guérison : on retire l'Hémorragique → cicatrice octroyée automatiquement

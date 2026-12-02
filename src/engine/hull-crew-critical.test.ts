@@ -4,7 +4,7 @@ import { applyHullCritical, exposedCrew } from './shipCritical';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 import { makeRNG } from './dice';
-import { usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, addCondition, COND } from './conditions';
+import { usesSuddenDeath, isOutOfAction, applyZeroWounds, tickDeath, hasCondition, COND, poserEtatAAuteur } from './conditions';
 import type { Combatant } from './types';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 import { texteDe } from './journal.testkit';
@@ -27,7 +27,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
   it('Équipage : le moteur désigne le premier marin exposé et ne résout rien sur lui', () => {
     const ship = hull();
     const crew = [sailor('mort', { dead: true }), sailor('marin-1', { label: 'Marin' }), sailor('marin-2')];
-    const r = applyHullCritical(ship, crew, 'voile', makeRNG(2), idsDeTest, 5);
+    const r = applyHullCritical(ship, crew, 'voile', makeRNG(2), idsDeTest, null, 5);
     expect(r.location).toBe('equipage');
     expect(r.marinId).toBe('marin-1');
     expect(r.hullOps).toEqual([]);
@@ -38,7 +38,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
   });
 
   it('hors Équipage : aucun marin désigné', () => {
-    const r = applyHullCritical(hull(), [sailor('marin-1')], 'voile', makeRNG(1), idsDeTest, 50, 8);
+    const r = applyHullCritical(hull(), [sailor('marin-1')], 'voile', makeRNG(1), idsDeTest, null, 50, 8);
     expect(r.location).toBe('coque');
     expect(r.marinId).toBeUndefined();
   });
@@ -46,7 +46,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
   it('Coque (d100=50, d10=8) → Voie d’eau sur la coque + Éclats 6 : 6 marins encaissent l’effet (9 Dégâts − BE)', () => {
     const ship = hull();
     const crew = Array.from({ length: 8 }, (_, i) => sailor(`marin-${i}`));
-    const r = applyHullCritical(ship, crew, 'voile', makeRNG(1), idsDeTest, 50, 8); // loc 50 → Coque ; d10 8 → Voie d'eau (Éclats 6)
+    const r = applyHullCritical(ship, crew, 'voile', makeRNG(1), idsDeTest, null, 50, 8); // loc 50 → Coque ; d10 8 → Voie d'eau (Éclats 6)
     expect(r.location).toBe('coque');
     expect(r.hullOps).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }]);
     expect(r.shrapnel.map((s) => s.crewId)).toEqual(['marin-0', 'marin-1', 'marin-2', 'marin-3', 'marin-4', 'marin-5']);
@@ -60,7 +60,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
   it('Éclats plafonnés au nombre de marins exposés (moins de marins que d’Indice)', () => {
     const ship = hull();
     const crew = [sailor('seul')]; // 1 seul marin pour Éclats 6
-    const r = applyHullCritical(ship, crew, 'voile', makeRNG(1), idsDeTest, 50, 8);
+    const r = applyHullCritical(ship, crew, 'voile', makeRNG(1), idsDeTest, null, 50, 8);
     expect(r.shrapnel).toHaveLength(1);
   });
 
@@ -68,7 +68,7 @@ describe('applyHullCritical — l’équipage encaisse réellement (pas qu’un 
     const ship = hull();
     const dead = [sailor('mort', { dead: true })];
     expect(exposedCrew(dead)).toHaveLength(0);
-    const r = applyHullCritical(ship, dead, 'voile', makeRNG(2), idsDeTest, 5);
+    const r = applyHullCritical(ship, dead, 'voile', makeRNG(2), idsDeTest, null, 5);
     expect(r.marinId).toBeUndefined();
     expect(r.lines.map((e) => texteDe(e)).join(' ')).toMatch(/aucun marin exposé/);
   });
@@ -82,7 +82,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   it('à 0 PB → toujours en jeu, sans État À Terre ni Inconscient ni horloge de LDB 18 l.15', () => {
     const s = hull();
     s.wounds.current = 0;
-    applyZeroWounds(s, []);
+    applyZeroWounds(s, null, []);
     expect(hasCondition(s, COND.aTerre)).toBe(false);
     expect(isOutOfAction(s)).toBe(false);
     tickDeath(s);
@@ -92,7 +92,7 @@ describe('Coque — à 0 PB reste en jeu, ne sort que coulée (ni figurant, ni I
   it('coulée (État naufrage, MDG 13 l.674) → hors de combat', () => {
     const s = hull();
     s.wounds.current = 0;
-    addCondition(s, 'naufrage');
+    poserEtatAAuteur(s, 'naufrage', 1, null);
     expect(isOutOfAction(s)).toBe(true);
   });
   it('coque intacte (PB > 0) → toujours en combat', () => {

@@ -2,14 +2,14 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollShipCritical, resolveShipCriticalHit, shipCritEntryCodexCategory, appliquerCritiqueDeNavire, avarieDeVoile,
-  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
+  cleDuCritiqueDeNavire, drDuCritiqueDeNavire, type ShipCriticalResolved, marquerLaVoileImprovisee, noteDuCritiqueDeNavire, reparationDeVoile, voileImproviseeDuNavire, synchroniserLesEtatsNavals,
 } from './shipCritical';
 import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
 import { exposition as expositionNavale } from '../data/schemas/defs/ship-criticals';
 import { exposition as expositionFluviale } from '../data/schemas/defs/river-criticals';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { applyOps } from './ops';
-import { stacks } from './conditions';
+import { sourceDeLEtat, stacks } from './conditions';
 import { vehicleCombatant } from './vehicle';
 import { findVehicleById } from '../data';
 import { makeRNG } from './dice';
@@ -24,7 +24,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     expect(r.shrapnel).toBe(6);
     expect(r.ops).toEqual([{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }]);
     const c = ship();
-    applyOps(c, r.ops, { idNeuf: idsDeTest, rng: desDuTest }); // l'appelant applique → l'État NAVAL data-driven se pose
+    applyOps(c, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest }); // l'appelant applique → l'État NAVAL data-driven se pose
     expect(stacks(c, 'voie-d-eau')).toBe(1);
   });
 
@@ -32,7 +32,7 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     const fire1 = rollShipCritical('cargaison', makeRNG(1), 3);
     expect(fire1.ops).toEqual([{ op: 'condition', id: { id: 'en-flammes-navire' }, value: 1 }]);
     const c = ship();
-    applyOps(c, fire1.ops, { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, fire1.ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(stacks(c, 'en-flammes-navire')).toBe(1);
 
     const boom = rollShipCritical('cargaison', makeRNG(7), 10);
@@ -91,11 +91,21 @@ describe('rollShipCritical (MDG 13) — code générique sur ship-criticals.json
     const critique = rollShipCritical('greement', rng, 10);
     const improvisee = marquerLaVoileImprovisee(cleDuCritiqueDeNavire(critique));
     coque.critEntriesSuffered = [improvisee];
-    appliquerCritiqueDeNavire(coque, [], critique, rng, idsDeTest);
+    appliquerCritiqueDeNavire(coque, [], critique, rng, idsDeTest, null);
     expect(coque.critEntriesSuffered).toEqual([improvisee, improvisee]);
     coque.critEntriesSuffered = coque.critEntriesSuffered.slice(1);
     expect(voileImproviseeDuNavire(coque.critEntriesSuffered)).toBe(true);
     expect(avarieDeVoile(coque.critEntriesSuffered)).toMatchObject({ bloque: false, facteur: 0.25 });
+  });
+
+  it('la Voie d’eau d’un Critique de coque a pour source l’attaquant : MDG 13 l.664 ; #5347', () => {
+    const coque = ship();
+    const critique: ShipCriticalResolved = {
+      location: 'coque', id: 'critique-de-test', label: 'Critique de test', roll: null, shrapnel: 0, extraHullCrits: 0,
+      ops: [{ op: 'condition', id: { id: 'voie-d-eau' }, value: 1 }], note: '', log: 'Critique de test',
+    };
+    appliquerCritiqueDeNavire(coque, [], critique, makeRNG(1), idsDeTest, 'assaillant');
+    expect(sourceDeLEtat(coque, 'voie-d-eau')).toBe('assaillant');
   });
 
   it('transmet les États du navire en préservant les autres États propres à chaque coque', () => {

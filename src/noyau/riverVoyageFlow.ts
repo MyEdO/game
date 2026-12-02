@@ -620,14 +620,14 @@ function applyBoatCritical(get: Get, set: Set, plan: TravelPlan, river: RiverVoy
   const equipage = exposedCrew(get().party);
   const resolu = rollShipCritical(location, rng, undefined, RIVER_CRIT_SET);
   if (resolu.crewHit) {
-    const coup = applyCrewHit(coque, equipage, resolu.crewHit, rng, get().forgerUnId);
+    const coup = applyCrewHit(coque, equipage, resolu.crewHit, rng, get().forgerUnId, null);
     if (coup.hits.length) {
       set({ party: [...get().party] });
       tell([ligneDeTexte(t('shipCrit.crewTakes', { n: coup.hits.length, label: resolu.label }))]);
     }
     if (coup.testFlow) {
       const victimes = coup.victims.map((id) => equipage.find((c) => c.id === id)).filter(Boolean) as Combatant[];
-      const bande = bandeTriggeredTest(get, set, victimes, coup.testFlow, `${idPrefix}-crew-hit`, { idNeuf: get().forgerUnId, rng: rng, label: resolu.label, hull: coque });
+      const bande = bandeTriggeredTest(get, set, victimes, coup.testFlow, `${idPrefix}-crew-hit`, { idNeuf: get().forgerUnId, rng: rng, auteurId: null, label: resolu.label, hull: coque });
       if (bande) insert.push(bande);
       // Voie INLINE (marin sans siège) : ses lignes partent dans la file différée — le voyage n'a pas
       // de `battle.log`, on les déverse dans SON journal (source unique `drainPendingLog`).

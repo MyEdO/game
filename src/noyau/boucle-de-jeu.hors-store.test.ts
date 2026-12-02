@@ -2165,7 +2165,7 @@ describe('Chance interdite aux Tests sociaux pendant la prochaine aventure (CRB 
   function rate(sujet: TestDesigne): Combatant {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
     hero.fortune = 2;
-    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
+    applyOps(hero, [{ op: 'chanceInterdite', characteristic: 'sociabilite', pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Rumeurs' });
     banc.setState({
       party: [hero],
       pendingTest: { sujet, actorId: hero.id, label: 'Test', skillValue: 50, difficulty: 'intermediaire',

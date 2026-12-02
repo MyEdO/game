@@ -23,6 +23,7 @@ import {
   pendingPlusExtensions,
   resolvePlusExtension,
   type ProlongationEnAttente,
+  sourceDeLEtat,
 } from '../../engine/conditions';
 import { suffocationTick } from '../../engine/suffocation';
 import { tickTraumaEscalation } from '../../engine/trauma';
@@ -88,7 +89,7 @@ function aaBleedUnconsciousDue(c: Combatant): boolean {
  *  Partagée par le hook (ENNEMIS/auto) et l'applier de cascade (HÉROS). Renvoie la ligne d'échec, ou `null`. */
 function aaBleedUnconsciousApply(c: Combatant, success: boolean): EntreeDuJournal | null {
   if (success) return null; // reste conscient (À Terre)
-  poserInconscientDeSaignement(c);
+  poserInconscientDeSaignement(c, sourceDeLEtat(c, COND.hemorragique));
   return ligneDeTexte(t('cond.hemorragieInconscient', { name: nomDe(c) }));
 }
 /** Seuil de la règle optionnelle « Se fatiguer » (LDB 16 l.97). Inerte tant que `combat-se-fatiguer` est

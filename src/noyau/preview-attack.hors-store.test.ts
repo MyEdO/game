@@ -901,7 +901,7 @@ describe('Visibilité maritime du tir joué (MDG 13 l.234-243)', () => {
     ouvrir(11, plan('brouillard'));
     const g = banc.getState;
     const tireur = g().battle!.combatants.find((c) => c.id === 'A')!;
-    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { idNeuf: g().forgerUnId, rng: desDuTest, label: 'Observer une cible' });
+    applyOps(tireur, [{ op: 'grantReverseToken', skill: { id: 'projectiles' } }], { auteurId: null, idNeuf: g().forgerUnId, rng: desDuTest, label: 'Observer une cible' });
     g().jetImposerLeResultat('attaque', 82);
     const resultat = g().pendingAttack!.result!.attackerDetail!;
     const inverse = reverseRoll(resultat.roll);

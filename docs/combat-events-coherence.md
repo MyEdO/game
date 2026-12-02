@@ -64,6 +64,18 @@ l'événement aux TRIGGERS DE DONNÉES de `ctx.audience` via `fireTriggers`. Les
 même `sink`. `ctx.battle` est nullable : hors bataille (coup encaissé hors bataille, #3984), (a) ne joue
 pas, (b) joue.
 
+**Mise hors de combat — un seul balayage (#5347).** `onSlain`, `onKill` et `onDeath` ne s'émettent qu'au
+balayage `constaterLesMisesHorsDeCombat` (`src/noyau/combatFlow.ts`), qui lit l'état et non le chemin : il est
+appelé par `checkBattleOver`, avant le calcul de victoire, et à la fin de chaque verbe de premier niveau chez l'hôte
+(`appeler`, `src/noyau/partie.ts`), hors bataille compris. `onSlain` part une fois par bascule de `isOutOfAction`
+(garde `slainNotified`, fuite, reddition et Destin compris) ; `onKill` part en même temps sur son auteur
+(`Combatant.misHorsDeCombatPar`) s'il est debout et adversaire (`effectivelyHostile`), qui note la victime
+(`Combatant.misHorsDeCombat`, lu par le terme de `Formula` `{ misHorsDeCombat }`) ; `onDeath` part une fois au passage
+à `dead` (garde `mortNotifiee`), sans `onKill`. L'auteur s'écrit par la primitive de bascule
+(`basculerHorsDeCombat`, `src/engine/conditions.ts`), que composent `loseWounds`, `applyZeroWounds`,
+`constaterDeces`, `poserInconscient`, `sortirDeLaRencontre` et les ops `kill`/`banish`/`reduceToZero`
+(`OpsCtx.caster`, ou la source de l'État qui joue les ops) : chaque appelant passe son auteur, ou `null`.
+
 **Attaques gratuites — un seul émetteur, kind-agnostique.** Un Flow qui porte `grantFreeAttack`
 (`flowHasFreeAttack`) est SAUTÉ par le bus (`applyTriggeredEffects`) et joué ENTIER par
 `resolveFreeAttacks`, une fois par déclencheur (LDB 10 l.500). Celui-ci itère `freeAttackSourcesOf(actor,
@@ -77,7 +89,7 @@ Un **Trait/État** de créature qui riposte `onCharged`/`onHit` fonctionne comme
 spécifique.
 
 **FAIT (#316) — le bus est l'UNIQUE porte.** Tous les sites de dispatch DIRECT de production ont migré
-vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onStartled`/`onGainCondition` ;
+vers `emitCombatEvent` (`onHit`/`onCrit`/`onWoundLoss`/`onSlain`/`onKill`/`onDeath`/`onStartled`/`onGainCondition` ;
 `onRoundEnd`/`onTurnStart` au site MÉTIER ; `onRoundStart` par combattant, au Round 1 comme au franchissement, par `fireRoundStartTriggers`). Les boucles internes `fireTriggers` par combattant des
 événements de CYCLE (`combat/roundHooks.ts`, `combat/turnHooks.ts`) sont la MACHINERIE DU BUS : elles
 restent des hooks ordonnés (interleave par `order`, y compris le cross-phase `onRoundStart`-depuis-un-hook-

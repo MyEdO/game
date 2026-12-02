@@ -9,7 +9,7 @@ import {
   creerPartie, etatInitialDuJeu, activeCombatant, actionGate, offresDeLActif,
   type ActionCtx, type EntreesDeLaPartie, type Intention, type Jeton, type Partie, type ResultatDeLAppel,
 } from './index';
-import { addCondition } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur } from '../engine/conditions';
 import { ACTION_GATES } from './actionRegistry';
 import { ACTIONS, findConditionById, type ActionDef } from '../data/index';
 import { aRecharger } from '../engine/weaponLoad';
@@ -104,7 +104,7 @@ const MATRICE: Record<string, { brise: boolean; sonne: boolean }> = {
 function gatesFermesPar(ctx: ActionCtx, def: ActionDef, etat: string): Map<string, string | undefined> {
   const noms = [def.gate].flat();
   const avant = new Map(noms.map((g) => [g, ACTION_GATES[g]({ ...ctx, def }).ok]));
-  addCondition(ctx.active, etat);
+  poserEtatAAuteur(ctx.active, etat, 1, null);
   try {
     const fermes = new Map<string, string | undefined>();
     for (const g of noms) {

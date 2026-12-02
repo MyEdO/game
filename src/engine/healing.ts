@@ -255,7 +255,7 @@ export function applyHealWounds(
   const { wake = true, log: customLog } = opts;
   if (delta < 0) {
     const consequences: Applique = [];
-    const lost = loseWounds(target, -delta, consequences);
+    const lost = loseWounds(target, -delta, null, consequences);
     return [ligneDeTexte(t('heal.backfire', { name: nomDe(target), lost })), ...consequences];
   }
   if (delta === 0) return customLog ? customLog(0, undefined) : [ligneDeTexte(t('heal.nothing', { name: nomDe(target) }))];

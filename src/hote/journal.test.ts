@@ -17,12 +17,12 @@ const heros = () => combattantDeTest({ id: 'h', label: 'Cobaye', kind: 'heros', 
 
 describe('le journal rédige l’acquisition et la donnée désignée', () => {
   it('l’objet reçu par `giveTrapping` se dit par son libellé au catalogue, son nombre et sa source', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Générosité' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', objet: { id: 'ration' }, count: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Générosité' });
     expect(redigerLEntree(entree!)).toBe(`Cobaye obtient 3× ${refLabel('trappings', { id: 'ration' })} (Générosité).`);
   });
 
   it('le profil personnalisé reçu se dit par son nom', () => {
-    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
+    const [entree] = applyOps(heros(), [{ op: 'giveTrapping', custom: 'Babiole' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Songe' });
     expect(redigerLEntree(entree!)).toBe('Cobaye obtient Babiole (Songe).');
   });
 

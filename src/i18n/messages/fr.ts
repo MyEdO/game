@@ -4975,6 +4975,8 @@ export const fr = {
   'codex.f.engagedAdvantageGap': "l'écart d'Avantage avec les ennemis engagés",
   'codex.f.woundsDealt': 'les Blessures infligées',
   'codex.f.blessuresMax': 'les Blessures maximales',
+  'codex.f.misHorsDeCombat': 'le nombre de combattants mis hors de combat',
+  'codex.f.misHorsDeCombat.id': 'le nombre de fois où « {id} » a été mis hors de combat par lui',
   'codex.f.tailleDuNavire': 'la Taille du navire',
   'codex.f.valeurCargaison': 'la valeur de la cargaison (en sous de cuivre)',
   'codex.f.tire': 'la valeur tirée « {nom} »',

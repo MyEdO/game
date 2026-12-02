@@ -8,7 +8,7 @@ import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import type { Combatant } from '../engine/types';
 import type { BatchParticipant, CascadeStep } from './pendings';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { modalOwnerOf } from './modalArbiter';
 import { ligneDe } from '../engine/modLine.testkit';
 import { t } from '../i18n';
@@ -408,7 +408,7 @@ describe('Psychologie de combat — regroupement en BANDES', () => {
     banc.getState().ensemencerLeTirage(5);
     const { A, B, E1 } = duo();
     E1.causesPeur = 2;
-    for (const h of [A, B]) addCondition(h, COND.empoisonne, 2);
+    for (const h of [A, B]) poserEtatAAuteur(h, COND.empoisonne, 2, null);
     openRoundEndCascade(banc.getState, banc.setState);
     const kinds = banc.getState().pendingCascade!.participants.map((s) => s.kind);
     expect(kinds.filter((k) => k === 'psychologieDeCombat').length).toBe(1);

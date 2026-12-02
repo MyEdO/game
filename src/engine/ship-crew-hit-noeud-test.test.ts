@@ -171,7 +171,7 @@ describe('coup à l’équipage — le moteur DÉSIGNE et REND, il ne roule plus
         const rng = rngCompteur(seed);
         const rngTemoin = rngCompteur(seed);
 
-        const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, rng, idsDeTest);
+        const out = applyCrewHit(coqueAvecPostes(ids), equipage, hit, rng, idsDeTest, null);
         const attendues = 'poste' in cible
           ? posteCrewAttendu(coqueAvecPostes(ids), temoins, rngTemoin)
           : exposedCrew(temoins).filter((c) => ('role' in cible

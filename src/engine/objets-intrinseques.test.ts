@@ -66,7 +66,7 @@ describe('propriétés intrinsèques de l’objet (#2967)', () => {
   ] as const)('l’apparence née %s décide de l’admission de l’augmentation d’épée : %s', (apparence, admise) => {
     const { hero, item, objet } = porteurDObjetDeCampagne(idsDeTest, apparence, {}, CAT);
     setDataset('trappings', [...catalogue, { ...objet, shape: { id: admise ? 'hache' : 'epee' }, formChoices: [] }]);
-    applyOps(hero, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'] }], { idNeuf: idsDeTest,
+    applyOps(hero, [{ op: 'augmentWeapon', requiresWeapon: ['epee'], addQualities: ['magique'] }], { auteurId: null, idNeuf: idsDeTest,
       rng: desDuTest, label: 'Épée de justice', defaultDurationRounds: 4,
     });
     expect(isMagicWeapon(hero.weapons[0])).toBe(admise);

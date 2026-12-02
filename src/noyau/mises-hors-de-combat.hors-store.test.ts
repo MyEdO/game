@@ -1,0 +1,353 @@
+/**
+ * #5347 — la mise hors de combat a un auteur. Le balayage unique (`constaterLesMisesHorsDeCombat`) émet `onSlain` une
+ * fois par bascule, `onKill` sur l'auteur debout et adversaire (`misHorsDeCombatPar`), qui note sa victime
+ * (`misHorsDeCombat`), et `onDeath` au passage à la mort. LDB 85 l.17, l.98.
+ */
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import * as donnees from '../data';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
+import { applyAttackResult, applyCast, checkBattleOver } from './combatFlow';
+import { evaluateMissile } from '../engine/magic';
+import { ligneDeTexte } from '../engine/journal';
+import { battleRng, seedBattleRng } from './battleRng';
+import { imposerLesD100 } from './battleRng.testkit';
+import { draineCascade } from './cascade.testkit';
+import { heroDuDuel, ouvrirLeDuel } from './combatDeTest.testkit';
+import { testScene } from '../scenes/test-fixture';
+import { resolveMelee } from '../engine/combat';
+import { applyOps, type GameOp } from '../engine/ops';
+import { COND, hasCondition, poserEtatAAuteur, removeCondition, sortirDeLaRencontre, sourceDeLEtat } from '../engine/conditions';
+import { setRule } from '../engine/policy';
+import { resolveWeaponArea } from './combatArea';
+import { zonesRoundTick } from './monde/zones';
+import { applyManeuverEffects } from './combatManeuvers';
+import { runCombatHooks } from './combatHooks';
+import { ev } from './combatLog';
+import { auteurDeLaCause, constaterDeces } from '../engine/fortune';
+import { createHero } from '../engine/character';
+import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { flowFromEffects } from './monde/flow';
+import { porteurParId } from './monde/combatants';
+import { resolveRecoverTest } from './combat/recover';
+import type { Combatant } from '../engine/types';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
+
+/** Un Trait témoin : chaque déclencheur pose son État marqueur sur son porteur. */
+const marque = (trigger: string, etat: string) => ({
+  trigger, on: 'soi', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: etat } }] } },
+});
+const TEMOIN = {
+  id: 'temoin-5347', type: 'traits', label: 'Témoin', desc: 'Trait de test.', source: { book: 'livre-de-base', page: 338 },
+  effects: [marque('onSlain', 'sonne'), marque('onKill', 'extenue'), marque('onDeath', 'assourdi')],
+};
+const aMisHorsDeCombat = (c: Combatant) => hasCondition(c, 'sonne');
+const aTue = (c: Combatant) => hasCondition(c, 'extenue');
+const estMort = (c: Combatant) => hasCondition(c, 'assourdi');
+
+let banc: Banc;
+const g = () => banc.getState();
+beforeEach(() => {
+  banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
+  seedBattleRng(5347);
+  const ns = donnees as unknown as Record<string, unknown>;
+  const vrai = ns.findTraitById as (id: string) => unknown;
+  vi.spyOn(ns, 'findTraitById', 'get').mockReturnValue((id: string) => (id === TEMOIN.id ? TEMOIN : vrai(id)));
+  return () => { vi.restoreAllMocks(); };
+});
+
+/** Le duel H contre E, un tiers T du camp `tiers` debout, chacun porteur du Témoin. */
+function duel(tiers: 'heros' | 'ennemi'): { H: Combatant; E: Combatant; T: Combatant } {
+  const party = [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 })];
+  const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party }, 'enc-mutants', tiers);
+  for (const c of [H, E, T!]) {
+    c.traits = [...(c.traits ?? []).filter((t) => t.id !== 'corruption'), { id: TEMOIN.id }];
+    c.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+  }
+  return { H, E, T: T! };
+}
+
+/** Le combattant `c` relu dans la bataille. */
+const vivant = (c: Combatant) => g().battle!.combatants.find((x) => x.id === c.id)!;
+/** H frappe E en mêlée par le vrai chemin du coup, sur les dés imposés. */
+const frappe = (H: Combatant, E: Combatant) => {
+  const arme = H.weapons[0];
+  applyAttackResult(g, banc.setState, H, E, arme, resolveMelee(H, E, arme, battleRng()));
+};
+/** Après le balayage : `victime` hors de combat par `auteur`, qui la compte et réagit (`onKill`). */
+function expectHorsDeCombatPar(victime: Combatant, auteur: Combatant): void {
+  draineCascade(g, 20);
+  checkBattleOver(g, banc.setState);
+  const v = vivant(victime), a = vivant(auteur);
+  expect({ misPar: v.misHorsDeCombatPar, onSlain: aMisHorsDeCombat(v), onKill: aTue(a), fait: a.misHorsDeCombat })
+    .toEqual({ misPar: a.id, onSlain: true, onKill: true, fait: [v.id] });
+}
+/** Projectile arcane de test (LDB 46 l.101) : Dégâts 8 + DR + BFM. */
+const PROJECTILE = ({ id: 'dard-test', label: 'Dard', ecole: 'sort', subType: null, family: 'arcane', cn: 0, range: null, target: 1, duration: null, desc: '', source: { book: 'LDB', page: 0 }, missile: true, damage: 8 }) as never;
+
+const sortDe = (lanceur: Combatant, cible: Combatant, ops: GameOp[]) =>
+  applyOps(cible, ops, { rng: battleRng(), idNeuf: g().forgerUnId, caster: lanceur, auteurId: lanceur.id });
+
+describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait', () => {
+  it('le coup de mêlée qui met E hors de combat', () => {
+    const { H, E } = duel('ennemi');
+    E.wounds.current = 1;
+    imposerLesD100(23, 95);
+    frappe(H, E);
+    expectHorsDeCombatPar(E, H);
+    const deOnKill = g().battle!.log.filter((l) => l.entree.sorte === 'fait' && l.entree.fait.genre === 'etat' && l.entree.fait.id === 'extenue');
+    expect(deOnKill.map((l) => l.actorId), 'les lignes d’`onKill` vont à l’auteur').toEqual([H.id]);
+  });
+
+  it('la Blessure critique qui pose l’Inconscient (Clavicule cassée) : LDB 18 l.151', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds = blessuresDeBase(40, 40, E);
+    imposerLesD100(11, 99, 54, 95, 99, 99, 99);
+    frappe(H, E);
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('la Blessure critique dont le Test raté pose l’Inconscient (Entaille douloureuse) : LDB 18 l.144', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds = blessuresDeBase(40, 40, E);
+    imposerLesD100(11, 99, 54, 63, 99, 99, 99);
+    frappe(H, E);
+    expectHorsDeCombatPar(E, H);
+    expect(sourceDeLEtat(vivant(E), COND.hemorragique), 'l’Hémorragique de la Blessure critique a pour source l’attaquant').toBe(H.id);
+  });
+
+  it('la Blessure critique défensive (Parade sur un double) : l’auteur est le défenseur : LDB 13 l.183', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds = blessuresDeBase(40, 40, E);
+    imposerLesD100(95, 11, 54, 95, 99, 99, 99);
+    const arme = E.weapons[0];
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng(), { defense: 'parade' }));
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('le Projectile magique (`applyCast`) qui met E hors de combat', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds.current = 1;
+    imposerLesD100(50, 99, 99, 99, 99);
+    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('') });
+    applyCast(g, banc.setState, H, [E], PROJECTILE, mres, true, undefined, undefined);
+    expectHorsDeCombatPar(E, H);
+  });
+});
+
+describe('#5347 — les autres chemins à auteur connu', () => {
+  it('le Tir de zone à Bout portant (`resolveWeaponArea`) : l’Inconscient du saignement a pour auteur le tireur : AA 07 l.5', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds.current = 1;
+    poserEtatAAuteur(E, COND.hemorragique, 1, null);
+    const arme = { label: 'Tromblon', type: 'distance', range: 20, damage: { flat: 8, plusBF: false }, qualities: [{ id: 'tir-de-zone', value: 3 }] } as never;
+    resolveWeaponArea(g, banc.setState, { attacker: H, primaryTarget: E, weapon: arme, damage: 8, location: 'corps', distanceTiles: 0 }, () => () => [], battleRng());
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('la plaie critique rouverte (LDB 18 l.118) : son Hémorragique a pour source l’attaquant', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds = blessuresDeBase(40, 40, E);
+    E.traumas = [{ uid: 'plaie', label: 'Blessure béante', location: 'brasD', bleedOnReinjury: 1, needsSurgery: true }] as never;
+    imposerLesD100(23, 95, 99, 99, 99);
+    frappe(H, E);
+    expect(sourceDeLEtat(vivant(E), COND.hemorragique)).toBe(H.id);
+  });
+
+  it('la zone d’un sort (`zonesRoundTick`) : l’auteur est son lanceur (`casterId`)', () => {
+    const { H, E } = duel('ennemi');
+    const zone = { label: 'Zone', tiles: [E.pos!], rounds: 3, casterId: H.id, perRound: [{ op: 'condition', id: { id: 'inconscient' } }] } as never;
+    zonesRoundTick([zone], g().battle!.combatants, battleRng(), g().forgerUnId);
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('le Martyr : le prêtre qui encaisse le coup a pour auteur l’attaquant : LDB 43 l.107', () => {
+    const { H, E, T } = duel('heros');
+    T.important = true;
+    T.wounds.current = 1;
+    poserEtatAAuteur(T, COND.hemorragique, 1, null);
+    H.activeEffects = [{ label: 'Martyr', bonus: 0, duration: { scale: 'rounds', left: 4 }, martyrGuard: T.id }] as never;
+    imposerLesD100(23, 95, 99, 99, 99);
+    frappe(E, H);
+    expectHorsDeCombatPar(T, E);
+  });
+
+  it('la manœuvre (`applyManeuverEffects`) : l’auteur est l’attaquant', () => {
+    const { H, E } = duel('ennemi');
+    const manoeuvre = { id: 'manoeuvre-de-test', effects: [{ trigger: 'onHit', on: 'victime', flow: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'condition', id: { id: 'inconscient' } }] } } }] } as never;
+    applyManeuverEffects(g, banc.setState, H, manoeuvre, E, 0, 0, battleRng());
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('la mort-auto d’un Inconscient (LDB 16 l.113) : la mise hors de combat reste à celui qui l’a mis Inconscient', () => {
+    setRule('combat-cible-inconsciente', 'mort-auto');
+    const { H, E, T } = duel('ennemi');
+    sortDe(H, E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
+    checkBattleOver(g, banc.setState);
+    T.engagedWith = [];
+    imposerLesD100(23, 95, 99, 99, 99);
+    frappe(H, E);
+    expectHorsDeCombatPar(E, H);
+    expect(estMort(vivant(E))).toBe(true);
+  });
+
+  it('l’achèvement par T d’un Inconscient mis hors de combat par H (mort-auto) : chacun son `onKill` et son fait : LDB 85 l.17', () => {
+    setRule('combat-cible-inconsciente', 'mort-auto');
+    const { H, E, T } = duel('heros');
+    sortDe(H, E, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
+    checkBattleOver(g, banc.setState);
+    imposerLesD100(23, 95, 99, 99, 99);
+    frappe(T, E);
+    draineCascade(g, 20);
+    checkBattleOver(g, banc.setState);
+    const v = vivant(E), a = vivant(H), b = vivant(T);
+    expect({ misPar: v.misHorsDeCombatPar, tuePar: auteurDeLaCause(v.deces!), mort: estMort(v), onKillH: aTue(a), onKillT: aTue(b), faitH: a.misHorsDeCombat, faitT: b.misHorsDeCombat })
+      .toEqual({ misPar: H.id, tuePar: T.id, mort: true, onKillH: true, onKillT: true, faitH: [E.id], faitT: [E.id] });
+  });
+
+  it('l’Hémorragique posé par H fait tomber E en fin de Round : l’auteur est la source de l’État : LDB 16 l.105', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds.current = 1;
+    sortDe(H, E, [{ op: 'condition', id: { id: 'hemorragique' } } as GameOp]);
+    const battle = g().battle!;
+    runCombatHooks('onRoundEnd', { get: g, set: banc.setState, battle, sink: (entree, c) => battle.log.push(ev('etat', entree, c?.id)) });
+    expect(hasCondition(vivant(E), 'inconscient'), 'le saignement à 0 PB pose l’Inconscient').toBe(true);
+    expectHorsDeCombatPar(E, H);
+  });
+
+  it('le premier sang (NADJ 06 l.175) : la cible touchée sort de la rencontre, l’auteur est l’attaquant', () => {
+    const { H, E } = duel('ennemi');
+    E.important = true;
+    E.wounds = blessuresDeBase(40, 40, E);
+    banc.setState({ battle: { ...g().battle!, victoryCondition: { type: 'firstBlood' } } });
+    imposerLesD100(23, 95, 99, 99, 99);
+    frappe(H, E);
+    expect(vivant(E).exitReason).toBe('firstBlood');
+    expectHorsDeCombatPar(E, H);
+  });
+
+  for (const issue of ['survivre', 'accepter'] as const) {
+    it(`le Destin (« ${issue} ») du héros frappé à mort : l’auteur est l’assaillant du coup : LDB 17 l.31`, () => {
+      setRule('combat-deviation-critique', false);
+      const { H, E } = duel('ennemi');
+      H.fate = 2;
+      H.important = true;
+      imposerLesD100(11, 99, 54, 100, 99, 99, 99);
+      const arme = E.weapons[0];
+      applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng()));
+      draineCascade(g, 20);
+      expect(g().pendingFateSave?.heroId).toBe(H.id);
+      g().fenetreChoisir('destin', 'issue', issue);
+      expectHorsDeCombatPar(H, E);
+    });
+  }
+});
+
+describe('#5347 — sans auteur, ou sur un allié : `onSlain` seul', () => {
+  it('la fuite (`sortirDeLaRencontre`, sans auteur) n’émet que `onSlain`', () => {
+    const { H, E } = duel('ennemi');
+    sortirDeLaRencontre(E, 'fuite', null);
+    checkBattleOver(g, banc.setState);
+    expect(aMisHorsDeCombat(E)).toBe(true);
+    expect(estMort(E)).toBe(false);
+    expect(aTue(H)).toBe(false);
+    expect(H.misHorsDeCombat ?? []).toEqual([]);
+  });
+
+  it('H met hors de combat son allié T : aucun `onKill`, aucun fait', () => {
+    const { H, T } = duel('heros');
+    sortDe(H, T, [{ op: 'condition', id: { id: 'inconscient' } } as GameOp]);
+    checkBattleOver(g, banc.setState);
+    expect(T.misHorsDeCombatPar).toBe(H.id);
+    expect(aMisHorsDeCombat(T)).toBe(true);
+    expect(aTue(H)).toBe(false);
+    expect(H.misHorsDeCombat ?? []).toEqual([]);
+  });
+});
+
+describe('#5347 — une bascule, une émission', () => {
+  it('E relevé puis remis hors de combat : deux bascules, deux faits', () => {
+    const { H, E } = duel('ennemi');
+    const inconscient: GameOp[] = [{ op: 'condition', id: { id: 'inconscient' } } as GameOp];
+    sortDe(H, E, inconscient);
+    checkBattleOver(g, banc.setState);
+    removeCondition(vivant(E), COND.inconscient, 1, []);
+    checkBattleOver(g, banc.setState);
+    sortDe(H, vivant(E), inconscient);
+    checkBattleOver(g, banc.setState);
+    expect(vivant(H).misHorsDeCombat).toEqual([E.id, E.id]);
+  });
+
+  it('le héros dont le Destin est en suspens n’est pas constaté ; « Comment ça a pu rater ? » efface le coup : LDB 17 l.32', () => {
+    setRule('combat-deviation-critique', false);
+    const { H, E } = duel('ennemi');
+    H.fate = 2;
+    H.important = true;
+    H.wounds.current = 1;
+    poserEtatAAuteur(H, COND.hemorragique, 1, null);
+    imposerLesD100(11, 99, 54, 100, 99, 99, 99);
+    const arme = E.weapons[0];
+    applyAttackResult(g, banc.setState, E, H, arme, resolveMelee(E, H, arme, battleRng()));
+    draineCascade(g, 20);
+    expect(g().pendingFateSave?.heroId).toBe(H.id);
+    expect(hasCondition(vivant(H), COND.inconscient), 'le coup l’a mis hors de combat').toBe(true);
+    checkBattleOver(g, banc.setState);
+    g().fenetreChoisir('destin', 'issue', 'eviter');
+    draineCascade(g, 20);
+    checkBattleOver(g, banc.setState);
+    expect({ onSlain: aMisHorsDeCombat(vivant(H)), onKill: aTue(vivant(E)), fait: vivant(E).misHorsDeCombat ?? [] }).toEqual({ onSlain: false, onKill: false, fait: [] });
+  });
+});
+
+describe('#5347 — un combattant qui entre déjà hors de combat', () => {
+  it('le héros Inconscient à l’entrée ne déclenche aucun `onSlain`', () => {
+    const H2 = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'H2', seed: 2 });
+    H2.traits = [...(H2.traits ?? []), { id: TEMOIN.id }];
+    H2.conditions = [{ id: 'inconscient', value: 1 }];
+    const { E } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), H2] }, 'enc-mutants');
+    E.dead = false;
+    checkBattleOver(g, banc.setState);
+    const entre = g().battle!.combatants.find((c) => c.id === H2.id)!;
+    expect(hasCondition(entre, 'inconscient')).toBe(true);
+    expect(aMisHorsDeCombat(entre)).toBe(false);
+  });
+});
+
+describe('#5347 — la source d’un État', () => {
+  it('la dernière pose qui porte un lanceur porte la source ; une pose sans lanceur la garde', () => {
+    const { H, E, T } = duel('ennemi');
+    const empetrer: GameOp[] = [{ op: 'condition', id: { id: 'empetre' } } as GameOp];
+    sortDe(E, H, empetrer);
+    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(E.id);
+    sortDe(T, H, empetrer);
+    expect(H.conditions.find((c) => c.id === 'empetre')).toMatchObject({ value: 2, sourceId: T.id });
+    applyOps(H, empetrer, { auteurId: null, rng: battleRng(), idNeuf: g().forgerUnId });
+    expect(H.conditions.find((c) => c.id === 'empetre')?.sourceId).toBe(T.id);
+    // LDB 16 l.66 : sans Force d'évasion figée, se libérer s'oppose à la Force de la source vivante.
+    expect(resolveRecoverTest(H, 'empetre', g().battle!)?.opposition?.jet).toMatchObject({ porteur: T.id });
+  });
+});
+
+describe('#5347 — le fait se lit par une `Formula` après la victoire', () => {
+  it('`onVictory` : Dégâts égaux au nombre de combattants que H a mis hors de combat', () => {
+    const { H, E, T } = duel('ennemi');
+    for (const c of [E, T]) constaterDeces(c, { genre: 'coup', assaillantId: H.id }, H.id);
+    banc.setState({ battle: { ...g().battle!, onVictory: flowFromEffects([
+      { type: 'ops', on: 'heros', heroId: H.id, ops: [{ op: 'wounds', amount: { misHorsDeCombat: true }, ignoreTB: true, ignoreAP: true }] },
+    ] as Effect[]) } });
+    const avant = H.wounds.current;
+    checkBattleOver(g, banc.setState);
+    draineCascade(g, 20);
+    expect(g().battle!.over).toBe('victoire');
+    const duGroupe = porteurParId(g(), H.id)!;
+    expect(duGroupe.misHorsDeCombat).toEqual([E.id, T.id]);
+    expect(duGroupe.wounds.current).toBe(avant - 2);
+  });
+});

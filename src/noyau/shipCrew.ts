@@ -47,7 +47,7 @@ import { maxBy } from '../engine/pick';
 import { semainesCompletes } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
 import { applyOps } from '../engine/ops';
-import { removeActiveEffects, isOutOfAction } from '../engine/conditions';
+import { removeActiveEffects, isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { battleRng } from './battleRng';
 import { t } from '../i18n';
 import type { Get, Set as SetFn } from './flowTypes';
@@ -387,11 +387,11 @@ export function applyShantyToCrew(get: Get, ship: Combatant, singer: Combatant, 
   const combatants = get().battle?.combatants ?? get().party;
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => combatants.find((c) => c.id === id)).filter((c): c is Combatant => !!c));
   const lines: EntreeDuJournal[] = [ligneDeTexte(t('crew.shantyStart', { name: nomDe(singer), shanty: shanty.label, min: minutes }))];
-  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
+  for (const c of crew) if (shanty.crewOps?.length) lines.push(...applyOps(c, shanty.crewOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
   if (shanty.captainOps?.length) {
     const roles = shipDefaultRoles(crew, 'manoeuvre', navigationDuNavire(get, ship));
     const captain = crew.find((c) => roles.get(c.id) === 'capitaine');
-    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
+    if (captain) lines.push(...applyOps(captain, shanty.captainOps, { idNeuf: get().forgerUnId, auteurId: null, label, effectId: shantyId, rng: battleRng(), defaultUntilTime: until }));
     else lines.push(ligneDeTexte(t('crew.noCaptain')));
   }
   singer.singingShanty = { shantyId, label };
@@ -443,13 +443,12 @@ export function resolveShipUnits(combatants: Combatant[]): EntreeDuJournal[] {
       // Naufrage : l'équipage encore en état sombre avec le navire (sort de la rencontre).
       const aboard = exposedCrew(crew).filter((c) => !isOutOfAction(c));
       if (aboard.length) {
-        for (const c of aboard) { c.outOfRencontre = true; c.exitReason = 'naufrage'; } // #237 : éjecté vivant, lu « hors-combat »
+        for (const c of aboard) sortirDeLaRencontre(c, 'naufrage', null); // #237 : éjecté vivant, lu « hors-combat »
         lines.push(ligneDeTexte(t('crew.sinks', { ship: nomDe(hull), crew: aboard.map(nomDe).join(', ') })));
       }
     } else if (crew.length && crew.every((c) => isOutOfAction(c))) {
       // Plus personne à bord : la coque, sans équipage pour la défendre ni la manœuvrer, quitte le combat.
-      hull.outOfRencontre = true;
-      hull.exitReason = 'prise'; // #237 : coque amenée, lue « rendu » (pavillon baissé) au token de coque
+      sortirDeLaRencontre(hull, 'prise', null); // #237 : coque amenée, lue « rendu » (pavillon baissé) au token de coque
       lines.push(ligneDeTexte(t('crew.taken', { ship: nomDe(hull) })));
     }
   }

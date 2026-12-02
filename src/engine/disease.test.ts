@@ -457,10 +457,10 @@ describe('MSRC 16 — Vers de carie : phase active PERSISTANTE (dégénérescenc
     for (let d = 0; d < 8; d++) avancer(c, MINUTES_PER_DAY, seq([]), defer);
     const table = steps.map((s) => s.meta?.opsEchec).find((o): o is import('./ops').GameOp[] => Array.isArray(o) && o[0]?.op === 'rollTable')!;
     const dead = fullSick();
-    applyOps(dead, table, { idNeuf: idsDeTest, rng: deFixe(10), sl: -3, catalogue }); // d10=10 + |DR −3| = 13 → Mort
+    applyOps(dead, table, { auteurId: null, idNeuf: idsDeTest, rng: deFixe(10), sl: -3, catalogue }); // d10=10 + |DR −3| = 13 → Mort
     expect(dead.dead).toBe(true);
     const dizzy = fullSick();
-    applyOps(dizzy, table, { idNeuf: idsDeTest, rng: desEnSuite([1, 6]), sl: 0, catalogue }); // 1-2 → −1d10 Initiative
+    applyOps(dizzy, table, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([1, 6]), sl: 0, catalogue }); // 1-2 → −1d10 Initiative
     expect(dizzy.characteristics.initiative).toBe(24);
   });
 });
@@ -498,7 +498,7 @@ import { texteDe } from './journal.testkit';
 describe('MSRC 16 — Vers de carie : Traits de table PERMANENTS (l.103)', () => {
   it('grantTrait SANS durée = effet permanent → survit à la guérison + à un balayage d’effets expirés', () => {
     const c = fullSick();
-    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { idNeuf: idsDeTest, rng: seq([]), catalogue }); // rangée 9 de la table
+    applyOps(c, [{ op: 'grantTrait', trait: { id: 'nerveux' } }], { auteurId: null, idNeuf: idsDeTest, rng: seq([]), catalogue }); // rangée 9 de la table
     expect((c.traits ?? []).some((t) => t.id === 'nerveux')).toBe(true);
     const eff = (c.activeEffects ?? []).find((e) => e.grantedTrait?.id === 'nerveux');
     expect(eff?.duration.scale).toBe('permanent'); // ni horloge ni Rounds → jamais purgé (l.103)

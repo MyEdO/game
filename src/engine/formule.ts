@@ -12,16 +12,20 @@ import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la
- *  valeur de sa cargaison (`valeurCargaison`). */
-export interface Referent { carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; tailleDuNavire?: () => number; valeurCargaison?: () => number }
+ *  ses Blessures maximales (`blessuresMax`) et ceux qu'il a mis hors de combat (`misHorsDeCombat`) ; pour le navire
+ *  de campagne, sa Taille (`tailleDuNavire`) et la valeur de sa cargaison (`valeurCargaison`). */
+export interface Referent {
+  carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (id: string | undefined) => number;
+  tailleDuNavire?: () => number; valeurCargaison?: () => number;
+}
 
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
- *  maximales. LDB 21 l.33 */
+ *  maximales, le nombre de combattants qu'il a mis hors de combat, d'id `id` s'il est posé. LDB 21 l.33 ; #5347 */
 export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
+  misHorsDeCombat: (id) => (ref.misHorsDeCombat ?? []).filter((v) => id === undefined || v === id).length,
 });
 
 /** Le référent d'un profil lu par `lire` : Bonus nus. */
@@ -50,6 +54,7 @@ export function evaluer<J>(
   if ('engagedAdvantageGap' in f) return gap ?? 0;
   if ('woundsDealt' in f) return woundsDealt ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
+  if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.id) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
   if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
