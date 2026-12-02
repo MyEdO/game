@@ -1899,6 +1899,10 @@
     "cascade": "combat",
     "template": "Échec : la semaine en cours des membres à gages se paie double.",
     "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
     "source": {
       "book": "livre-de-base",
       "page": 309,
