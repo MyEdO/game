@@ -1,8 +1,8 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
 import {
-  ARDOISE, baieGauche, bloc, BOIS, butte, cerne, CREPI, feuillu, iso, ligne, maison, menhir, merlons, ombre, ombreAuSol, p, PIERRE, pointe, poly, pt, rocher,
-  tourCarree, tourRonde, TUILE, variantes,
+  ARDOISE, baieDroite, baieGauche, bloc, BOIS, butte, cerne, CREPI, feuillu, iso, ligne, maison, menhir, merlons, ombre, ombreAuSol, p, PIERRE, pointe, poly, pt, rocher,
+  toit, tourCarree, tourRonde, TUILE, variantes,
 } from '../formes';
 import type { Iso, Pans, Tons } from '../formes';
 
@@ -15,6 +15,10 @@ type Maison = readonly [u0: number, v0: number, u1: number, v1: number, h: numbe
 /** Les `maisons` d'un bourg, du fond vers l'avant, les toits aux `pans`. */
 const bourg = (P: Iso, maisons: readonly Maison[], pans: Pans = TUILE) => [...maisons].sort((a, b) => a[2] + a[3] - b[2] - b[3])
   .map(([u0, v0, u1, v1, h, rh, axe]) => maison(P, u0, v0, u1, v1, h, rh, axe, W, CREPI, pans)).join('');
+
+/** Une rangée de maisons au pied `v`, une par `u`, de hauteurs alternées, au faîte selon `axe`. */
+const rangee = (v: number, us: readonly number[], axe: 'u' | 'v'): Maison[] =>
+  us.map((u, i) => [u, v, u + 3.6, v + 3.8, 4.4 + (i % 2) * 0.8, 3.6, axe]);
 
 /** Une église : sa nef au faîte le long de `u` depuis `(u, v)`, longue de `l`, son clocher carré à flèche d'ardoise au
  *  bout droit, haut de `h`. */
@@ -51,6 +55,52 @@ function socle(x: number, y: number, k: number, a: number, bas: number): string 
 /** Un fanion rouge au bout de sa hampe haute de `h`, plantée en `(x, y)`. */
 const fanion = (x: number, y: number, h: number) => ligne(`M${pt(x, y)}v${n(-h)}`, 'encre', W * 1.1)
   + p(poly(pt(x, y - h), pt(x + h * 0.75, y - h * 0.78), pt(x, y - h * 0.5)), 'toit-clair', W * 0.8);
+
+/** Un étendard rouge à deux pointes, bordé d'or à la hampe, au bout de sa hampe haute de `h` plantée en `(x, y)`. */
+const etendard = (x: number, y: number, h: number) => ligne(`M${pt(x, y)}v${n(-h)}`, 'encre', W * 1.2)
+  + p(poly(pt(x, y - h), pt(x + h, y - h * 0.94), pt(x + h * 0.76, y - h * 0.72), pt(x + h, y - h * 0.5), pt(x, y - h * 0.48)), 'toit-clair', W * 0.8)
+  + p(poly(pt(x, y - h), pt(x + h * 0.24, y - h * 0.985), pt(x + h * 0.24, y - h * 0.487), pt(x, y - h * 0.48)), 'or', W * 0.6);
+
+/** Une cathédrale : sa nef de pierre au faîte le long de `v` depuis `(u, v)`, ses baies sur le flanc d'ombre, deux
+ *  tours à flèche d'ardoise de part et d'autre du portail, la rose d'or au-dessus de lui. */
+function cathedrale(P: Iso, u: number, v: number): string {
+  const f = v + 9.4, tour = (c: number) => tourCarree(P, c, v + 8, 1.7, 17, W, PIERRE, ARDOISE, 11);
+  return ombreAuSol(P, u, v, u + 5, v + 7, 3) + bloc(P, u, v, u + 5, v + 7, 0, 8.4, PIERRE, W)
+    + [1.2, 3.2, 5.2].map((d) => baieDroite(P, u + 5, v + d, v + d + 0.9, 3.4, 7)).join('')
+    + toit(P, u, v, u + 5, v + 7, 8.4, 5, 'v', PIERRE, TUILE, W)
+    + tour(u - 1) + bloc(P, u + 0.7, v + 6.4, u + 4.3, f, 0, 12.4, PIERRE, W) + toit(P, u + 0.7, v + 6.4, u + 4.3, f, 12.4, 3, 'v', PIERRE, TUILE, W)
+    + baieGauche(P, f, u + 1.7, u + 3.3, 0, 4.4)
+    + p(poly(P(u + 2.5, f, 11.6), P(u + 3.8, f, 9.4), P(u + 2.5, f, 7.2), P(u + 1.2, f, 9.4)), 'or', W * 0.7)
+    + tour(u + 6);
+}
+
+/** Un palais : son donjon crénelé que coiffe une lanterne à haute flèche d'ardoise et un étendard, devant lui le logis
+ *  de pierre au toit d'ardoise depuis `(u, v)`, long de `l`, une tourelle à flèche à deux de ses angles ; `xy` rend le
+ *  point d'écran d'un point du sol. */
+function palais(P: Iso, xy: (u: number, v: number) => [number, number], k: number, u: number, v: number, l: number): string {
+  const c = u + l / 2, d = v - 2, [dx, dy] = xy(c, d);
+  const tourelle = (tu: number, tv: number) => { const [x, y] = xy(tu, tv); return tourRonde(x, y, 3.3, 24, W, PIERRE, ARDOISE, 16); };
+  return tourCarree(P, c, d, 2.7, 20, W, PIERRE) + bloc(P, c - 1.5, d - 1.5, c + 1.5, d + 1.5, 20, 23.4, PIERRE, W)
+    + pointe(P, c - 1.5, d - 1.5, c + 1.5, d + 1.5, 23.4, 10, ARDOISE, W) + etendard(dx, dy - 33 * k, 9.5)
+    + tourelle(u, v) + ombreAuSol(P, u, v, u + l, v + 3.6, 2) + bloc(P, u, v, u + l, v + 3.6, 0, 8, PIERRE, W)
+    + [0.24, 0.5, 0.76].map((t) => baieGauche(P, v + 3.6, u + l * t - 0.45, u + l * t + 0.45, 3.2, 6.4)).join('')
+    + toit(P, u, v, u + l, v + 3.6, 8, 4.6, 'u', PIERRE, ARDOISE, W)
+    + tourelle(u + l, v + 3.8);
+}
+
+/** Une capitale impériale : l'enceinte à grosses tours rondes, le palais au fond, la cathédrale à deux tours devant
+ *  lui, les rangées de toits entre eux, un second étendard sur la tour de droite. */
+function capitale(): string {
+  const [x, y, k, a] = [48.5, 70, 1.75, 11.2], P = iso(x, y, k);
+  const xy = (u: number, v: number): [number, number] => [x + (u - v) * k, y + (u + v) * k * 0.5];
+  const dedans = bourg(P, [...rangee(-9.7, [-9.7, -5.3, -0.9], 'v'), ...rangee(-5.5, [-9.7, -5.3], 'u')])
+    + palais(P, xy, k, 0.4, -5.6, 8.8)
+    + bourg(P, [[-9.8, -1, -7.4, 3, 4.4, 3.4, 'v']]) + cathedrale(P, -7, -1.5)
+    + bourg(P, [...rangee(0.4, [1.6, 5.3], 'v'), ...rangee(5.2, [1.4, 5.3], 'u')]);
+  const droite = xy(a, -a);
+  return enceinte(P, a, 5, dedans, (u, v) => { const [tx, ty] = xy(u, v); return tourRonde(tx, ty, 6.3, 14, W); })
+    + etendard(droite[0], droite[1] - 17, 8);
+}
 
 /** Un tonneau debout, son pied centré en `(x, y)`, de rayon `r`. */
 const tonneau = (x: number, y: number, r: number) => ombre(x + r * 0.6, y + r * 0.3, r * 1.5, r * 0.6)
@@ -149,13 +199,17 @@ export const motifs: FamilleDeMotifs = [
     label: 'Grande ville',
     variantes: variantes(404, 1, () => {
       const P = iso(50, 63, 1.7);
-      const rangee = (v: number, us: readonly number[], axe: 'u' | 'v'): Maison[] => us.map((u, i) => [u, v, u + 3.6, v + 3.8, 4.4 + (i % 2) * 0.8, 3.6, axe]);
       const dedans = bourg(P, [...rangee(-9.2, [-9, -4.4, 0.2], 'v'), ...rangee(-4.6, [-9], 'u')])
         + tourCarree(P, 6, -6, 2.5, 15, W, PIERRE) + fanion(50 + 12 * 1.7, 63 - 16 * 1.7, 8)
         + eglise(P, -7.6, -0.6, 8, 21, PIERRE)
         + bourg(P, [...rangee(4.8, [-9, -4.2, 0.6], 'v'), ...rangee(0.2, [5.6], 'u'), ...rangee(4.8, [5.4], 'v')]);
       return enceinte(P, 11, 4.2, dedans, (u, v) => tourCarree(P, u, v, 1.9, 7, W, PIERRE, ARDOISE, 4.6));
     }),
+  },
+  {
+    id: 'lieu/capitale',
+    label: 'Capitale',
+    variantes: variantes(414, 1, capitale),
   },
   {
     id: 'lieu/chateau',
