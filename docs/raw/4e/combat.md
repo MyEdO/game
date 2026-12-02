@@ -27,6 +27,7 @@
 - [Avantage : gain, bénéfices et perte](#avantage--gain-bénéfices-et-perte)
 - [Déplacement en combat : Marche, Course, Charge, grille](#déplacement-en-combat--marche-course-charge-grille)
 - [Désengagement et Fuite](#désengagement-et-fuite)
+- [Déroute d'une bande sous Commandement](#déroute-dune-bande-sous-commandement)
 - [Escalade, Saut et Chute](#escalade-saut-et-chute)
 - [Poursuite (procédure de base)](#poursuite-procédure-de-base)
 - [Encombrement et Surcharge](#encombrement-et-surcharge)
@@ -1593,6 +1594,28 @@ La **Fuite** consiste à faire demi-tour et à utiliser son Mouvement pour fuir.
 **Voir aussi** : Avantage (combat) ; Engagement et portée de mêlée ; Test opposé et DR ; Compétence Esquive ; Psychologie — Terreur ; État Brisé ; Charge ; Course.
 
 **Implémente :** [État calculé](../implemente.generated.md#4ecombatnotes-de-coherence)
+
+---
+
+## Déroute d'une bande sous Commandement
+
+Un combat dure jusqu'à ce qu'un des groupes fuie ou soit vaincu (`LDB 13 l.19`). Le Livre de base laisse au MJ le moment où des Mercenaires « ont une bonne raison de fuir une rencontre », sous Test de Commandement (`LDB 75 l.7`). Les scénarios en donnent la mesure. Les pirates de *Mort sur le Reik* testent le Commandement de leur chef à chaque membre tué ou réduit à 0 Blessure, et chaque fois que la magie est utilisée contre eux ; un échec interrompt l'attaque, et plus de la moitié tués les fait fuir sans Test (`MSRC 14 l.163-165`). La bande de Geldrecht s'enfuit quand au moins la moitié de ses membres sont tués ou hors de combat (`AU1 10 l.387`).
+
+> « Chaque fois qu'un de leurs membres est tué ou gravement blessé (réduit à zéro Point de Blessure) et chaque fois que la magie est utilisée contre eux, le chef des pirates doit effectuer un Test de **Commandement Accessible (+20)**, interrompant l'attaque si le Test est raté. » — `MSRC 14 l.163`
+
+> « Les pirates s'enfuient automatiquement si plus de la moitié de ceux qui sont montés à bord du bateau victime sont tués. » — `MSRC 14 l.165`
+
+> « Si au moins la moitié des cultistes sont tués ou mis hors combat, Geldrecht s'enfuit avec ce qui reste de sa bande. » — `AU1 10 l.387`
+
+**Lecture du jeu** (arbitrage du 2026-11-29, #5222). Chaque camp d'une rencontre est une bande, comptée à l'ouverture du combat. Dès qu'un quart de ses membres sont tués ou réduits à 0 Blessure, son chef fait un Test de Commandement Facile (+40), puis le refait à chaque nouvelle perte et chaque fois qu'un sort la vise. Le chef est le meneur pour le groupe, le membre au meilleur Commandement pour une bande adverse ; hors de combat, le membre apte au meilleur Commandement le remplace. Un échec fait fuir ses membres encore debout, et la bande perd le combat ; au-delà de la moitié tuée ou hors de combat, elle fuit sans Test. Les trois valeurs sont les règles optionnelles maison `deroute-seuil-premier-test`, `deroute-difficulte` et `deroute-seuil-fuite`.
+
+**Arbitrage maison révisable** (recommandation du 2026-12-02, en attente de la décision de l'utilisateur, #5539). Un membre immunisé à la Psychologie, qui « ignore les règles de la Psychologie » (`LDB 85 l.179`), ne fuit pas ; une bande dont tous les membres debout le sont ne fait ni Test ni fuite.
+
+**Sources RAW** : `LDB 13 l.19`, `LDB 75 l.7`, `MSRC 14 l.163-165`, `AU1 10 l.387`, `LDB 85 l.179`.
+
+**Voir aussi** : Mercenaires → [`economie.md`](economie.md#mercenaires--test-de-commandement-pour-fuir) ; Fuite → [Désengagement et Fuite](#désengagement-et-fuite).
+
+**Implémente :** [État calculé](../implemente.generated.md#4ecombatderoute-d-une-bande-sous-commandement)
 
 ---
 

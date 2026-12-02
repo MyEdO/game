@@ -83,4 +83,6 @@ export const scenario: TestScenario = {
   partyNote: 'Ilyanwe (Haute Sorcière, 4 sorts posés par la scène — le Dôme en tête) · Berta (Soldat), la protégée',
   construire: (idNeuf, cat) => ({ party: groupe(idNeuf, cat), scene: construireScene() }),
   autoCombat: 'enc-dome',
+  // Les gobelins tiennent jusqu'au dernier : la déroute d'une bande (`noyau/deroute.ts`) ne coupe pas ce qu'il y a à voir. MSRC 14 l.163-165
+  rules: { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 },
 };

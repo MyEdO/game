@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain } from './combatFlow';
 import { createHero } from '../engine/character';
 import { addCondition } from '../engine/conditions';
@@ -14,7 +14,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { draineCascade } from './cascade.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /** Un combat enc-mutants à `n` héros, l'ordre piloté par le test ; `vivants` ennemis en jeu, les autres morts. */
 function combat(n: number, vivants = 1): { heros: Combatant[]; ennemi: Combatant; ennemis: Combatant[] } {

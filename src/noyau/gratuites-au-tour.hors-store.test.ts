@@ -1,7 +1,7 @@
 /** LDB 13 l.14 ; LDB 85 l.43 ; LDB 85 l.387 — #1765 ; #4011. */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
 import { advanceTurn, drainerLesGratuites, maybeOpenDefense, resumeSuspendedAI } from './combatFlow';
@@ -11,7 +11,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 const g = () => banc.getState();
 

@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { openRoundEndCascade } from './combatFlow';
 import { collectRoundEndTestSteps } from './combat/triggeredTest';
 import { fireTriggers } from './triggeredEffects';
@@ -11,7 +11,7 @@ import { hasCondition, COND } from '../engine/conditions';
 import { testScene } from '../scenes/test-fixture';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * Talent « Contrôle de la Frénésie » — LDB 10 l.251-255 : « Vous pouvez y mettre fin avec un Test de

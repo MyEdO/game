@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { initialNet, type BattleState } from './etat';
 import { openSequence, displayStep, monoStep, pushDisplay, choiceStep } from './rollSeam';
 import { testDeRegle } from '../engine/reglesChiffrees';
@@ -45,7 +45,7 @@ import { texteRedige } from '../hote/journal.testkit';
 /** Une entrée du journal telle que l'hôte la rédige. */
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * LE CONTRAT DU SOCLE DE SÉQUENCE (#1479), sur ses DEUX bords :

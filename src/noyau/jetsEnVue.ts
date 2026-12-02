@@ -281,12 +281,12 @@ export type DetailDeConsequence =
  */
 export interface ConsequenceEnVue {
   /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
-   *  `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
+   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
-   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
-   *  brisé, nombre d'objets reçus), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
-   *  Localisation frappée). */
+   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, −1 d'un membre qui fuit,
+   *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus), ou l'id de ce que la
+   *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
   qui: string | null;
