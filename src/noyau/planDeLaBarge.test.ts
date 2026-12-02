@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { garanti } from '../lib/garanti';
 import { buildScene } from './mapSpec';
 import { planDeLaBarge } from './planDeLaBarge';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDuBanc } from './banc.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { poserLesNavires } from './planDeNavire';
@@ -11,14 +11,23 @@ import { estAbsent } from './monde/terrain';
 import { ancreDuDecor, propFootTiles } from './monde/footprint';
 import { piedDuDecor } from './monde/poseDuDecor';
 import { emprisePlanTournee } from '../data/schemas/props.types';
-import { findPropById, findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { grilleDesPonts } from '../data/schemas/grammaire/carte-ascii';
 
-const CAT = catalogueDuProcessus();
+const base = catalogueDuBanc();
+const CAT = catalogueDeTest({
+  'vehicles.json': base['vehicles.json'],
+  'props.json': base['props.json'],
+  'terrains.json': base['terrains.json'],
+  'materials.json': base['materials.json'],
+  'ship-stations.json': base['ship-stations.json'],
+  'naval-traits.json': base['naval-traits.json'],
+  'ship-construction.json': base['ship-construction.json'],
+});
 const ponts = planDeLaBarge(CAT);
 
 const scene = buildScene(ponts, CAT);
-const [cartes, hauteurs] = garanti(garanti(findVehicleById('barge-fluviale'), 'barge-fluviale', 'véhicule').ponts, 'barge-fluviale', 'ponts');
+const [cartes, hauteurs] = garanti(garanti(entreeDe('vehicles', 'barge-fluviale', CAT), 'barge-fluviale', 'véhicule').ponts, 'barge-fluviale', 'ponts');
 const { cases } = grilleDesPonts(cartes);
 const k = (c: { x: number; y: number; z?: number }) => `${c.x},${c.y},${c.z ?? 0}`;
 const decors = scene.entities.filter((e) => e.kind === 'prop');
@@ -57,7 +66,7 @@ describe('le décor de la barge, sorti de son modèle 3D (#3790)', () => {
 
   it('fanaux, pile de tonneaux et cargaison bâchée des deux bords, chacun un décor du catalogue', () => {
     expect(decors.map(idDuCorps).sort()).toEqual([...Array(7).fill('fanal'), 'cargaison-bachee', 'cargaison-bachee', 'tonneaux-pile'].sort());
-    for (const e of decors) expect(findPropById(idDuCorps(e)), e.id).toBeDefined();
+    for (const e of decors) expect(entreeDe('props', idDuCorps(e), CAT), e.id).toBeDefined();
   });
 
   it('chaque décor couvre des cases de la source ou le sol du pont sous la cargaison, qui reste hors des cases', () => {
@@ -74,14 +83,14 @@ describe('le décor de la barge, sorti de son modèle 3D (#3790)', () => {
       const z = w.z ?? 0;
       return [{ x: w.x, y: w.y, z }, w.side === 'N' ? { x: w.x, y: w.y - 1, z } : { x: w.x + 1, y: w.y, z }].map(k);
     }));
-    expect(decors.filter((e) => findPropById(idDuCorps(e))?.solid).flatMap((e) => casesDu(e).filter((c) => libres.has(k(c))).map((c) => `${e.id} ${k(c)}`))).toEqual([]);
+    expect(decors.filter((e) => entreeDe('props', idDuCorps(e), CAT)?.solid).flatMap((e) => casesDu(e).filter((c) => libres.has(k(c))).map((c) => `${e.id} ${k(c)}`))).toEqual([]);
   });
 
   it('deux décors ne s’interpénètrent pas', () => {
     const mpt = sceneMetresPerTile(scene);
     const corps = (e: SceneEntity) => {
       const a = ancreDuDecor(e, mpt);
-      const c = garanti(emprisePlanTournee(garanti(findPropById(idDuCorps(e)), e.id, 'décor'), e.facing ?? 'S', () => true), e.id, 'corps');
+      const c = garanti(emprisePlanTournee(garanti(entreeDe('props', idDuCorps(e), CAT), e.id, 'décor'), e.facing ?? 'S', () => true), e.id, 'corps');
       return { x0: a.x + c.x0 / mpt, x1: a.x + c.x1 / mpt, y0: a.y + c.y0 / mpt, y1: a.y + c.y1 / mpt };
     };
     const heurts = decors.flatMap((a, i) => decors.slice(i + 1).filter((b) => {
