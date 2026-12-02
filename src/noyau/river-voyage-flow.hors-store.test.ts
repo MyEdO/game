@@ -2,6 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { shipboardSouls } from './shipCrew';
@@ -157,6 +158,7 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
 it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le catalogue de la descente', () => {
   launch(false, 500);
   const origine = get().catalogue;
+  ouvrirLeBanc({ catalogue: origine });
   const depart = get().gameTime;
   const doc = origine['river-navigation.json'];
   const source = { book: 'livre-de-vent-fluvial', page: 1 };
@@ -186,19 +188,20 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
   for (const cat of [a, b, a]) {
     banc.abandonner();
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, gameTime: depart, journal: [] });
-    const getDuVoyage = () => ({ ...get(), catalogue: cat });
-    expect(get().catalogue).toBe(origine);
+    banc.recomposer(cat);
+    expect(get().catalogue).toBe(cat);
+    expect(catalogueDu({})).toBe(origine);
     const second = cat === b;
     const vent = { force: second ? 'leger' : 'modere', direction: second ? 'contraire' : 'arriere' };
     const des = vi.spyOn(battleRng(), 'int');
     try {
       des.mockImplementation(desEnSuite([5, 1]).int);
-      const plan = buildRiverPlan(getDuVoyage, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
+      const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
       expect(plan.river).toMatchObject({ windForce: vent.force, windDir: vent.direction, daysAfloat: 0 });
       expect(des.mock.calls).toEqual([[1, 10], [1, 10]]);
       set({ travelPlan: plan });
       des.mockClear().mockImplementation(aucunDe.int);
-      runRiverDays(getDuVoyage, set);
+      runRiverDays(get, set);
       const annonce = t('fleuve.ventDuJour', { force: second ? 'Léger B' : 'Modéré A', dir: t(second ? 'fleuve.ventContraire' : 'fleuve.ventArriere') });
       expect(get().journal.map((e) => texteDe(e))).toEqual([annonce]);
       const cascade = get().pendingCascade!;
@@ -209,17 +212,11 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
       expect(nav.result ?? null).toBeNull();
       expect(des).not.toHaveBeenCalled();
 
-      des.mockImplementation(desEnSuite([12]).int);
-      get().jetLancer('cascade', nav.id);
-      expect(get().pendingCascade!.participants[cascade.cursor].result?.roll).toBe(12);
-      const done = cascadeNs.advanceCascade(getDuVoyage, set);
-      expect(done?.purpose).toBe('travelDay');
-      expect(des.mock.calls).toEqual([[1, 100]]);
-
       const faces = second ? [1, 2, 6] : [1, 2];
-      des.mockClear().mockImplementation(desEnSuite(faces).int);
-      continueRiverDayAfterCascade(getDuVoyage, set, done!);
-      expect(des.mock.calls).toEqual(faces.map(() => [1, 10]));
+      des.mockImplementation(desEnSuite([12, ...faces]).int);
+      expect(draineCascade(get)).toEqual(['fleuveNavigation']);
+      expect(get().pendingCascade).toBeNull();
+      expect(des.mock.calls).toEqual([[1, 100], ...faces.map(() => [1, 10])]);
       const jours = get().travelPlan!.log!;
       expect(jours).toHaveLength(1);
       expect(jours[jours.length - 1].river?.vent).toEqual(vent);
