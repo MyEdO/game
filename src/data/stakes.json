@@ -1893,6 +1893,19 @@
     }
   },
   {
+    "id": "combat-gages-danger",
+    "type": "stakes",
+    "label": "Travail devenu dangereux",
+    "cascade": "combat",
+    "template": "Échec : la semaine en cours des membres à gages se paie double.",
+    "form": "descripteur",
+    "source": {
+      "book": "livre-de-base",
+      "page": 309,
+      "note": "LDB 75 l.7"
+    }
+  },
+  {
     "id": "combat-aa-hemorragie",
     "type": "stakes",
     "label": "Perte de sang",

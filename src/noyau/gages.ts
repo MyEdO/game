@@ -4,6 +4,7 @@
  * de Commandement du meneur à l'ouverture d'une rencontre marquée dangereuse (`EncounterDef.dangereuse`), dont l'échec
  * marque la semaine. LDB 75 l.5, l.7 ; CRB 101 l.13
  */
+import { combatStakeRef } from '../data';
 import { semainesCompletes } from '../engine/clock';
 import { gagesHebdo } from '../engine/gages';
 import { entreeDeFait, faitDeGages } from '../engine/faits';
@@ -68,7 +69,7 @@ const testDuDanger: CombatHook = {
     if (!battle.dangereuse || !aGagesEngages(get().party).length) return;
     const meneur = meneurDuMonde({ party: get().party.filter((h) => !h.gages), meneurChoisi: get().meneurChoisi });
     if (!meneur) return marquerLaSemaine(get, set);
-    openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire' }, PAIE_DOUBLE);
+    openRoll(get, set, { side: { actorId: meneur.id }, actionLabel: t('gages.danger'), test: COMMANDEMENT, difficulty: 'intermediaire', stake: combatStakeRef('combat-gages-danger') }, PAIE_DOUBLE);
   },
 };
 
