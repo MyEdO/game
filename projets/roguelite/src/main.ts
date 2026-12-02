@@ -26,7 +26,8 @@ import {
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
 import { gloserDans, texteDuLivre } from './ui/bulles';
-import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, ouvrirLeRejeu, rejeuOuvert } from './ui/rejeu';
+import { ouvrirLeRejeu } from './ui/rejeu';
+import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
