@@ -3434,7 +3434,7 @@ export const fr = {
   'fleuve.greementSansBarreur': 'Vent très fort contraire — aucun barreur : le gréement lâche.',
   'fleuve.horsDeControle': "Le bateau part en dérive, hors de contrôle (25 % de la vitesse, Tests de Navigation −20 jusqu'à réparation — l.41).",
   'fleuve.progression': 'Progression du jour : {km} km{note}',
-  'fleuve.fragmentDeDerive': ' (dérive — 25 % de la vitesse).',
+  'fleuve.fragmentDeDerive': ' (dérive — {pct} % de la vitesse).',
   'fleuve.fragmentDeVent': ' (vent {pct} %).',
   'fleuve.fragmentDePoint': '.',
   'fleuve.controleGarde': 'le barreur garde le cap.',
