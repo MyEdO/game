@@ -515,8 +515,19 @@ export {
 } from './monde/planDuNiveau';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
-export { carteEnVue, trajetsDepuis, type CarteEnVue, type LieuDuPlan, type PlanDeLaCarte, type TrajetEnVue } from './carteEnVue';
-export { lieuEnVue, tenueDuLieuEnVue, type TenantEnVue } from './lieuEnVue';
+export {
+  carteEnVue,
+  mondeEnVue,
+  tenueDuLieu,
+  trajetsDepuis,
+  type CarteEnVue,
+  type LieuDuPlan,
+  type MondeEnVue,
+  type PlanDeLaCarte,
+  type TenantEnVue,
+  type TrajetEnVue,
+} from './carteEnVue';
+export { lieuEnVue } from './lieuEnVue';
 export { marchandEnVue, type MarchandEnVue } from './marchandEnVue';
 export { prixDAchat } from './merchantFlow';
 export { refusDuMontant, totalDesBourses } from './bourseFlow';
