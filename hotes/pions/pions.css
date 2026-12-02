@@ -1,4 +1,4 @@
-/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis l'écran de la bande (`bande.ts`). */
+/* Le plateau des pions (`plateau.ts`, `rejeu.ts`) : son sol dans le repère du plateau, ses pions posés par-dessus ; puis l'écran du rejeu (`ouvrirLeRejeu`) : le cartouche, l'ordre du round, la vitesse, les marques des pions et leurs coups, les textes flottants, le journal, les héros et l'issue ; puis l'écran de la bande (`bande.ts`) ; puis la carte du monde (`carte.ts`). */
 .plateau { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 .plateau-sol { position: absolute; display: block; overflow: visible; }
 .pions { position: absolute; left: 0; top: 0; }
@@ -87,3 +87,10 @@
 }
 .ecran-de-la-bande .bande { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ecran-de-la-bande .sequelles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.carte-du-monde { display: block; width: 100%; height: auto; }
+.carte-du-monde .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; }
+.carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; }
+.carte-du-monde .lieu.ici circle { fill: var(--or-eclat); }
+.carte-du-monde .lieu text { font-family: "Fell", serif; font-size: 14px; text-anchor: middle; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); stroke-width: 3px; }
+.carte-du-monde .lieu .tenant { font-family: "Fell SC", serif; fill: var(--or-eclat); }
+.carte-du-monde .lieu .compagnie { font-style: italic; fill: var(--creme-2); }
