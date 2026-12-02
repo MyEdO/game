@@ -915,17 +915,8 @@ export type WeatherBrumeDef = NonNullable<WeatherFxDef['brume']>;
 /** Taille de navire MDG (catégorie dérivée de la LONGUEUR, tableau CARACTÉRISTIQUES DE BATEAU STANDARD,
  *  MDG 12 l.120-129 : 1-10 m Minuscule … 81 m+ Monstrueuse) — ids stables des bandes d'installation. */
 export type ShipSize = 'minuscule' | 'tres-petite' | 'petite' | 'moyenne' | 'grande' | 'enorme' | 'monstrueuse';
-/** Coût / Poids d'INSTALLATION d'une Amélioration navale (MDG 12, lignes « Coût : / Poids : » de chaque
- *  Amélioration, l.195-364 ; MSRC 12 l.1-140) — VERBATIM structuré par paliers de LONGUEUR. `per: '5m'` =
- *  « par tranche de 5 m de Taille » (Blindage, Lissage) ; `per: 'unite'` = « par cabine » (Cabine de luxe) ;
- *  `'modele'` = ceux du modèle embarqué (Embarcation de bord). `weightEnc` absent = aucun poids (Lissage).
- *  Donnée consommée par le chantier construction/réparation navale (lot systèmes) — aucune valeur codée en
- *  dur. */
-export type InstallBareme = NavalInstall['installation'];
-/** Pose d'une Amélioration : barèmes d'installation, de poids et de durée, exigence de chantier (`install`). */
-export type NavalInstall = NonNullable<NavalTraitData['install']>;
 /** Trait naval ou Amélioration (`naval-traits.json`), keyé par id STABLE (`NavalTraitRef.id`). */
-export type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
+type NavalTraitData = EntreeDe<typeof navalTraitsDef>;
 export const NAVAL_TRAITS = datasetDe<typeof navalTraitsDef>(navalTraitsJson);
 const traitNavalParId = indexParId('navalTraits', NAVAL_TRAITS);
 /** Entrée du catalogue pour une réf par id STABLE (`NavalTraitRef.id`) — l'Indice vit dans `NavalTraitRef.value`,
