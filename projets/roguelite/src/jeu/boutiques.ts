@@ -175,16 +175,6 @@ export function panoplie(h: Heros): { main?: PieceDecrite; secondaire?: PieceDec
   };
 }
 
-/** La plus lourde des armures d'une pièce portées et les membres couverts. */
-export interface Allure { armure?: { poids: ArmureDeLaForge; bras: boolean; jambes: boolean } }
-export function allure(h: Pick<Heros, 'c'>): Allure {
-  const portees = (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped);
-  const lues = new Set(portees.map((i) => i.trappingId && armureRapideDe(i.trappingId)));
-  const poids = [...ARMURES_DE_LA_FORGE].reverse().find((b) => lues.has(b));
-  const couvre = (zone: 'bras' | 'jambe') => portees.some((i) => i.locs?.some((l) => l.startsWith(zone)));
-  return poids ? { armure: { poids, bras: couvre('bras'), jambes: couvre('jambe') } } : {};
-}
-
 /** Les échoppes du hameau, chacune son archétype de marchand du noyau (`merchants.json`) et ce qu'elle vend au palier
  *  de son bâtiment, à l'échelle des prix du hameau. Valeurs d'adaptation, MyEdO/game#5219. */
 const echoppe = (archetype: string, rayon: readonly string[]): Echoppe => ({ archetype, rayon, majoration: ECHELLE_DES_PRIX });
@@ -387,20 +377,14 @@ export function objetDuHameau(id: string): ObjetDuHameau | undefined {
 }
 
 /** Pourquoi le hameau ne remet pas au héros l'objet du catalogue `id`, traduit (`objetDuHameau`), son prix à part : la
- *  forge ou l'hospice ne le lui vend pas à son palier (`essaiDeLArme`, `essaiDeLArmure`, `provisionsEnVente`), une armure
- *  plus légère que celle qu'il porte (`allure`), une munition qu'aucune de ses armes ne tire ou qu'il a déjà ; `null`
- *  s'il le remet. */
+ *  forge ou l'hospice ne le lui vend pas à son palier (`essaiDeLArme`, `essaiDeLArmure`, `provisionsEnVente`), une munition
+ *  qu'aucune de ses armes ne tire ou qu'il a déjà ; `null` s'il le remet. */
 export function refusDeLObjet(e: PartieDuRoguelite, h: Heros, id: string): string | null {
   const objet = objetDuHameau(id);
   if (!objet) return 'Aucune échoppe du hameau ne le tient.';
   switch (objet.genre) {
     case 'arme': { const essai = essaiDeLArme(e, h, objet.id); return typeof essai === 'string' ? essai : null; }
-    case 'armure': {
-      const portee = allure(h).armure?.poids;
-      if (portee && ARMURES_DE_LA_FORGE.indexOf(portee) > ARMURES_DE_LA_FORGE.indexOf(objet.id as ArmureDeLaForge)) return 'Il porte plus lourd.';
-      const essai = essaiDeLArmure(e, h, objet.id);
-      return typeof essai === 'string' ? essai : null;
-    }
+    case 'armure': { const essai = essaiDeLArmure(e, h, objet.id); return typeof essai === 'string' ? essai : null; }
     case 'munition':
       if (!(h.c.items ?? []).some((i) => i.trappingId && MUNITIONS[i.trappingId] === objet.id)) return 'Aucune de ses armes ne la tire.';
       return (h.c.items ?? []).some((i) => i.trappingId === objet.id) ? 'Il en a déjà.' : null;

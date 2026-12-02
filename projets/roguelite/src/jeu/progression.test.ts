@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter,
   acheterUnPas,
+  acheterUneArmure,
   ameliorer,
   canalDAchat,
   competencesMontrees,
@@ -271,6 +272,17 @@ describe('progression : plan de carrière', () => {
     }
     for (const x of sautes()) expect(x.refus, x.ref).toBeTruthy();
     expect(objetsPris()).toEqual([]);
+  });
+
+  it('l’armure d’une pièce achetée plus lourde que la pièce du plan la couvre : rien ne manque à la recrue, le suivi n’achète aucun objet (MyEdO/game#5601)', () => {
+    const e = nouvellePartie(7);
+    poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
+    expect(ameliorer(e, 'forge')).toBeNull();
+    expect(ameliorer(e, 'forge')).toBeNull();
+    const { id } = recrue(e, PROFILS.find((p) => p.id === 'soldat')!).c;
+    expect(acheterUneArmure(e, id, 'armure-moyenne')).toBeNull();
+    expect(equipementManquant(e.heros(id)!.c)).toEqual([]);
+    expect(suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.filter((a) => a.genre === 'objet')).toEqual([]);
   });
 
   it('un Talent que le plan de la carrière nomme au niveau de la recrue, offert, retenu et pas encore pris, est pris par son plan et par le suivi', () => {

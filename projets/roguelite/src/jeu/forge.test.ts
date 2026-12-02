@@ -2,7 +2,7 @@ import { relireLaPartie } from './partie.testkit';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter, acheterUneArme, acheterUneArmure, acheterUneProvision, ameliorer, armesEnVente, armuresEnVente, nouvellePartie,
-  allure, panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
+  panoplie, partir, provisionsEnVente, provisionsPortees, recrue, utiliserUneProvision, voieDe,
   ARMES_DE_LA_FORGE, ECHELLE_DES_PRIX, MUNITIONS, PROFILS, type PartieDuRoguelite,
 } from './index';
 import {
@@ -198,7 +198,6 @@ describe('armures de la forge', () => {
     expect(protection(membre.c)).toEqual(partout(2));
     expect(protection(membre.c)).toEqual(moyenne.pa);
     expect(panoplie(membre).armure).toMatchObject({ label: 'Armure moyenne', enc: moyenne.enc });
-    expect(allure(membre).armure).toEqual({ poids: 'armure-moyenne', bras: true, jambes: true });
     expect(acheterUneArmure(e, h.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');
     expect(armuresEnVente(e, membre).map((a) => a.id)).toEqual(['armure-legere']);
   });
@@ -234,7 +233,6 @@ describe('armures de la forge', () => {
     }));
     h.c.items = [...h.c.items!.filter((i) => i.kind !== 'armor'), ...mailles];
     const relue = relireLaPartie(e), r = relue.roster.find((x) => x.c.id === h.c.id)!;
-    expect(allure(r).armure?.poids).toBe('armure-moyenne');
     expect(armuresDe(r)).toEqual(['armure-moyenne']);
     expect(armuresEnVente(relue, r).map((a) => a.id)).toEqual(['armure-legere', 'armure-lourde']);
     expect(acheterUneArmure(relue, r.c.id, 'armure-moyenne')).toBe('Il la porte déjà.');

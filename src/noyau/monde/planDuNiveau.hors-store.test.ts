@@ -317,6 +317,15 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(banc.getState().party[0], 'heaume')).toEqual([]);
   });
 
+  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.95-103)', () => {
+    setRule('armure-regles-rapides', true);
+    onTestFinished(() => resetRule('armure-regles-rapides'));
+    brancher({ 1: [{ id: 'veste-de-cuir' }, { id: 'plastron' }, { id: 'armure-moyenne' }] });
+    const portant = (armure: 'armure-legere' | 'armure-lourde') => remettreEtPorter(chasseur('4e'), [{ ref: { id: armure } }], IDS);
+    expect(ids(equipementManquant(portant('armure-lourde')))).toEqual([]);
+    expect(ids(equipementManquant(portant('armure-legere')))).toEqual(['plastron', 'armure-moyenne']);
+  });
+
   it('suivreLePlan, au refus d’un objet par le canal, ne demande plus d’objet mais poursuit les PX, et rend le refus de l’objet', () => {
     const cat = brancher({ 1: [{ id: 'plastron-de-cuir' }, { id: 'hallebarde' }] });
     const banc = ouvrirLeBanc({ catalogue: cat });

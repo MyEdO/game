@@ -2,7 +2,6 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter,
   acheterUneArmure,
-  allure,
   ameliorer,
   candidatsAuPalier,
   dieuDe,
@@ -169,13 +168,14 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     expect(acheter(e, h.c.id, { genre: 'talent', ref: { id: voie.talent, spec: voie.spec } })).toBeNull();
     return { e, h };
   }
+  const armuresPortees = ({ h }: { h: Heros }) => (h.c.items ?? []).filter((i) => i.kind === 'armor' && i.equipped).map((i) => i.trappingId);
 
   it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne de son plan, le Chamane la légère', () => {
     const alchimiste = mage('alchimiste');
-    expect(allure(alchimiste.h).armure?.poids).toBe('armure-moyenne');
+    expect(armuresPortees(alchimiste)).toEqual(['armure-moyenne']);
     expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-legere')).toMatch(/^Armure légère : −1 DR/);
     const chamane = mage('chamane');
-    expect(allure(chamane.h).armure?.poids).toBe('armure-legere');
+    expect(armuresPortees(chamane)).toEqual(['armure-legere']);
     const or = couronnes(chamane.e.roster);
     expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −2 DR/);
     expect(couronnes(chamane.e.roster)).toBe(or);

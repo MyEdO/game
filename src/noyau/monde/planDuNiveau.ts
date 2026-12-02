@@ -15,7 +15,7 @@ import { refKey } from '../../engine/careerSlots';
 import { crediterLesPx, modeleDe } from '../../engine/modeleDeProgression';
 import type { CharKey, Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { findTrappingById, type PlanDeCarriere } from '../../data/index';
+import { bandeDe, findTrappingById, type PlanDeCarriere } from '../../data/index';
 import { entreeDe } from '../../data/schemas/catalogue/catalogue';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { objetDeCatalogueSchema, type ObjetDeCatalogue } from '../../data/schemas/grammaire/reference';
@@ -260,15 +260,26 @@ export function equipementAttendu(plan: PlanDeCarriere, n: number): ObjetDuPlan[
   return objets.filter((_, i) => !portes.slice(i + 1).some((tardif) => equipConflicts({ items: [portes[i]] }, tardif).length));
 }
 
+/** La possession d'id `id` couvre-t-elle l'objet `ref` du plan : par `couvre`, ou, armure d'une pièce (`remplace`), par
+ *  des PA au moins égaux à ceux de la bande de l'objet (`bandeDe`, l'objet lui-même s'il est une armure d'une pièce).
+ *  MyEdO/game#5601 */
+function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string): boolean {
+  if (couvre(ref, id)) return true;
+  const armure = findTrappingById(id);
+  const objet = findTrappingById(ref.id);
+  const bande = objet?.remplace ? objet : bandeDe(ref.id);
+  return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
+}
+
 /** L'équipement que le plan de `c` (`planDe`) attend au niveau `n` (`equipementAttendu`) et que `c` ne possède pas : une
- *  possession compte pour un objet qu'elle couvre (`couvre`), l'armure d'une pièce pour toutes les pièces qu'elle
- *  remplace. CRB 018 l.25 ; MyEdO/game#5601 */
+ *  possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
+ *  CRB 018 l.25 ; MyEdO/game#5601 */
 export function equipementManquant(c: Combatant, n = c.careerLevel ?? 1): ObjetDuPlan[] {
   const plan = planDe(c);
   if (!plan) return [];
   const libres = (c.items ?? []).flatMap((i) => (i.trappingId ? [i.trappingId] : []));
   return equipementAttendu(plan, n).filter(({ ref }) => {
-    const i = libres.findIndex((id) => couvre(ref, id));
+    const i = libres.findIndex((id) => couvreAuPlan(ref, id));
     if (i < 0) return true;
     if (!findTrappingById(libres[i])?.remplace) libres.splice(i, 1);
     return false;
