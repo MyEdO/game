@@ -1,7 +1,8 @@
 /**
  * Ops du MONDE : des ops sans cible `Combatant`, que le noyau retire de la liste qui les porte, joue une fois sur l'état
  * du monde, puis rend le reste à `applyOps` (qui les laisse inertes). Composé par la feuille de scène `ops`
- * (`noyau/combatEffects.ts`) et par la rangée du Tableau des Événements (`noyau/interludeFlow.ts`).
+ * (`noyau/combatEffects.ts`) et par la rangée du Tableau des Événements (`noyau/interludeFlow.ts`). Celles de la tenue et
+ * du déplacement se jouent sans référent.
  * MDG 15 l.245-247, l.253, l.256, l.259, l.263 ; LDB 22
  */
 import type { Get, Set } from './flowTypes';
@@ -14,6 +15,7 @@ import {
   estOpDIntermede,
   estOpDeTirageDeDivinite,
   estOpDeLaTenue,
+  estOpDeDeplacement,
   estOpDuMarche,
   estOpDuPaiementEnObjets,
   resolveFormula,
@@ -30,18 +32,21 @@ import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
+import { jouerLeDeplacement, refusDuDeplacement } from './lieuFlow';
 
 /** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, du dieu
- *  tiré ou de la tenue. */
+ *  tiré, de la tenue ou du déplacement. */
 export const estOpDuMonde = (o: GameOp): boolean =>
-  estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDeLaTenue(o);
+  estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDeLaTenue(o)
+  || estOpDeDeplacement(o);
 
-/** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue se jouent sans. */
-export const exigeUnReferent = (o: GameOp): boolean => !estOpDeLaTenue(o);
+/** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue et du déplacement se
+ *  jouent sans. */
+export const exigeUnReferent = (o: GameOp): boolean => !(estOpDeLaTenue(o) || estOpDeDeplacement(o));
 
 /** Le refus PUR de l'op du monde `o` sur l'état `s`, déclaré par sa famille ; `null` : elle se joue. */
 export const refusDOpDuMonde = (s: Jeu, o: GameOp): string | null =>
-  (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s) : null);
+  (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s) : estOpDeDeplacement(o) ? refusDuDeplacement(o, s) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, et les dés déjà tombés à la
@@ -63,6 +68,7 @@ type LigneDuMonde = string | EntreeDuJournal;
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: LigneDuMonde[] } {
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
     if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
+    if (estOpDeDeplacement(o)) return jouerLeDeplacement(get, set, o);
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));

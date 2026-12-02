@@ -1,7 +1,8 @@
 /**
  * LE LIEU OÙ SE TIENT LE GROUPE (#3534) : l'arrivée d'un trajet, qui pose le lieu et ouvre son écran sans entrer dans
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
- * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`).
+ * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`) ;
+ * l'op du monde `deplacerCompagnie`, qui pose la position de la compagnie du groupe (#5474).
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
@@ -12,6 +13,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLaPosition } from './compagnies';
 import {
   lieuDuGroupe,
+  refusDuNoeud,
   nomDuPoi,
   placeServices,
   type EtatDuLieuDuGroupe,
@@ -29,6 +31,8 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
+import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import type { OpDeDeplacement } from '../engine/ops';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient (`avecLaPosition`), son écran tient la main. */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
@@ -38,6 +42,28 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route. */
 export const quitterLeLieu = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>) =>
   ({ ...avecLaPosition(s, null), lieuOuvert: false, enSceneDepuis: null });
+
+type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert'>;
+
+/** Le refus pur de l'op `o` sur l'état `s` : le groupe en route, ou un nœud absent de la carte de l'état ; `null` : elle se
+ *  joue. */
+export const refusDuDeplacement = (o: OpDeDeplacement, s: Pick<Jeu, 'travelPlan' | 'worldMap'>): string | null =>
+  (s.travelPlan ? t('carte.refus.enRoute') : o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
+
+/** L'état où l'op `o` s'est jouée : la position de la compagnie du groupe (`avecLaPosition`), l'écran du lieu fermé hors
+ *  des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
+function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert'> {
+  if (refusDuDeplacement(o, s) !== null) return { compagnies: s.compagnies, lieuOuvert: s.lieuOuvert };
+  return o.vers === null
+    ? { ...avecLaPosition(s, null), lieuOuvert: false }
+    : { ...avecLaPosition(s, refDeLieuDe(o.vers)), lieuOuvert: s.lieuOuvert };
+}
+
+/** Joue l'op `o` sur l'état de la partie. */
+export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
+  set(apresLeDeplacement(o, get()));
+  return [];
+}
 
 /** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
  *  tout lieu. */
