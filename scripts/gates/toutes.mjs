@@ -647,6 +647,17 @@ export const ECRIT_LU = {
       'dist/roguelite/, absent d’un checkout propre : c’est l’`ecritFerme` de `roguelite:construire`, qui le précède ' +
       'dans le job `roguelite-recette` de ci.yml, une SÉRIE',
   },
+  'chroniques:construire': {
+    ecrit: [],
+    ecritFerme: {
+      'dist/chroniques/':
+        'la page d’observation du projet chroniques et ses feuilles sous la sortie ignorée par git, qu’aucune gate ne lit',
+    },
+    ...lectureDesZones(['chroniques'], ['tsconfig.json', 'package.json', 'scripts/web/']),
+    raison:
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/chroniques/construire.mjs, #5582, #5584) empaquette la façade du noyau du projet chroniques (`partie.ts`) et sa page, ' +
+      'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/chroniques/ (`ecritFerme`)',
+  },
   'personnage-3d:tests': {
     ecrit: [],
     ecritFerme: {

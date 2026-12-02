@@ -16,7 +16,7 @@ import { jetsEnVue } from '../../noyau/jetsEnVue';
 import type { FlowKey } from '../../noyau/flowVerbs';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { armerLeCarreau, lancerLeCarreau, netDuTest as NET, repondantDuContreSort } from '../../noyau/contre-sort.testkit';
-import { projeter } from '../projection';
+import { PROJECTION_SANS_BORNE, projeter } from '../projection';
 import { fenetreADessiner } from '../gestes';
 import { zonesDeLEcran } from '../ecran';
 import { SANS_ROSTER } from '../roster';
@@ -59,7 +59,7 @@ function table(banc: Banc, invite: string) {
 
 /** Les deux sorties de présentation produites ensemble par le pont, après sérialisation. */
 function presentation(etat: Jeu) {
-  const projection = projeter(etat, 0, etat.journal.length, { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity });
+  const projection = projeter(etat, 0, etat.journal.length, PROJECTION_SANS_BORNE);
   const zones = zonesDeLEcran(etat, projection, fenetreADessiner(etat), null, SANS_ROSTER, []);
   const json = JSON.stringify({ projection, zones });
   return { ...JSON.parse(json) as { projection: typeof projection; zones: typeof zones }, json };

@@ -158,7 +158,7 @@ import {
 } from '../../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../../src/hote/partieDeTest';
 import { envoyerLIntention, gesteDuVerbe, intentionDuGeste, SANS_PISTE } from '../../../src/hote/geste';
-import { casesAtteignables, horsCombat, projeter, type BornesDeLaProjection, type CaseAtteignable, type Projection } from '../../../src/hote/projection';
+import { casesAtteignables, horsCombat, PROJECTION_SANS_BORNE, projeter, type CaseAtteignable, type Projection } from '../../../src/hote/projection';
 import { estObjet } from '../../../src/lib/objet.mjs';
 import { fenetreADessiner } from '../../../src/hote/gestes';
 import { lignesDuJournal, zonesDeLEcran, type ZonesDeLaSuite, type ZonesDeLEcran } from '../../../src/hote/ecran';
@@ -837,9 +837,6 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   fermer: partie.fermer,
 });
 
-/** Godot dessine tout : aucune liste de la projection n'est bornée. */
-export const SANS_BORNE: BornesDeLaProjection = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
-
 /** Les clés de l'entrée d'un geste : celles d'une suite, ou celles d'un verbe (`Geste`). */
 const clesDuGeste = (e: Record<string, unknown>): readonly string[] => ('suite' in e ? ['suite'] : ['type', 'args', 'siege']);
 
@@ -1134,7 +1131,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   const vueDe = (o: Tenue): VueDuPont => {
     const etat = o.partie.etat();
-    const projection = projeter(etat, o.pas, o.lignes, SANS_BORNE);
+    const projection = projeter(etat, o.pas, o.lignes, PROJECTION_SANS_BORNE);
     const combat = projection.combat;
     const choixDunePersonne = projection.fenetre?.etape?.genre === 'personneChoisie';
     const fenetre = fenetreADessiner(etat);
