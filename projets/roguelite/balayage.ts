@@ -114,8 +114,9 @@ function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string |
   Object.assign(h.c, porterAuNiveau(h.c, niveau));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
-  if (h.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) h.c.spells = [...new Set([...(h.c.spells ?? []), ...essais])];
-  return h;
+  const voie = e.heros(h.c.id)!;
+  if (voie.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
+  return voie;
 }
 
 /** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si

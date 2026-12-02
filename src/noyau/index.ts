@@ -501,6 +501,7 @@ export {
   offresDeCompetence,
   offresDeTalent,
   offreDAchat,
+  offreDuPas,
   PAS,
   planDe,
   planDuNiveau,

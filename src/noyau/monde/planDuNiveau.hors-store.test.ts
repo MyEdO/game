@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
+import { buildAdvancementView } from './advancement';
 import { offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan } from './planDuNiveau';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
@@ -98,6 +99,21 @@ describe('rangDansLePlan', () => {
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'betes-sauvages' } })).toBe(2);
     expect(rangDansLePlan(plan, { genre: 'competence', ref: { id: 'savoir', spec: 'loi' } })).toBeUndefined();
     expect(rangDansLePlan(plan, { genre: 'carac', id: 'agilite' })).toBe(4);
+  });
+});
+
+describe('offreDAchat', () => {
+  beforeEach(() => brancherLeCatalogue(() => CAT));
+  afterEach(() => brancherLeCatalogue(null));
+
+  it('offre l’Augmentation d’une Caractéristique de la carrière, aucune hors carrière', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT });
+    const c = { ...chasseur('4e'), xp: 5000 };
+    banc.setState({ party: [c] });
+    const { chars } = buildAdvancementView(banc.getState(), c);
+    const [dedans, dehors] = [true, false].map((enCarriere) => chars.find((r) => r.inCareer === enCarriere)!.key);
+    expect(offreDAchat(banc.getState(), c.id, { genre: 'carac', id: dedans })?.geste).toEqual({ verbe: 'acheterLaCaracteristique', args: [c.id, dedans] });
+    expect(offreDAchat(banc.getState(), c.id, { genre: 'carac', id: dehors })).toBeNull();
   });
 });
 

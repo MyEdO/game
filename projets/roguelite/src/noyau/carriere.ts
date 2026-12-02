@@ -38,6 +38,7 @@ import {
   offresDeCarac,
   offresDeCompetence,
   offresDeTalent,
+  offreDuPas,
   pointsDe,
   simulerUnPas,
   talentDeLaVue,
@@ -105,11 +106,6 @@ export function progression(c: Combatant): Progression {
     })),
     talents: offresDeTalent(vue),
   };
-}
-
-function offreDuPas(vue: VueDAvancement, cible: CibleDuPas) {
-  if (cible.genre === 'carac') return vue.chars.find((r) => r.inCareer && r.key === cible.id);
-  return offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
 }
 
 function simulerLePas(c: Combatant, vue: VueDAvancement, cible: CibleDuPas) {

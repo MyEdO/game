@@ -52,6 +52,7 @@ export interface OffreDeCarac extends OffreDAchat<VueDAvancement['chars'][number
   id: CharKey;
   points: number;
   cout: number | null;
+  refus: string | null;
 }
 
 export interface OffreDeTalent extends OffreDAchat<NonNullable<VueDAvancement['talents'][number]['geste']>> {
@@ -79,11 +80,11 @@ export function offresDeCompetence(vue: VueDAvancement) {
   return distinctesParRef([
     ...vue.skills.filter((r) => r.inCareer).map((r) => ({
       ref: r.skill, label: r.label, points: r.advances, cout: r.nextCost, caracteristique: r.characteristic,
-      geste: r.geste, dansUnEmplacement: r.dansUnEmplacement,
+      geste: r.geste, refus: r.refus, dansUnEmplacement: r.dansUnEmplacement,
     })),
     ...vue.skillSlotsOpen.flatMap((r) => r.options.map((o) => ({
       ref: o.skill, label: o.display, points: o.ownedAdvances, cout: o.nextCost, caracteristique: o.characteristic,
-      geste: o.geste, dansUnEmplacement: true,
+      geste: o.geste, refus: o.refus, dansUnEmplacement: true,
     }))),
   ], (r) => r.ref);
 }
@@ -101,7 +102,7 @@ export function offresDeTalent(vue: VueDAvancement): OffreDeTalent[] {
 
 /** Les Caractéristiques de carrière de la vue. */
 export const offresDeCarac = (vue: VueDAvancement): OffreDeCarac[] => vue.chars.filter((r) => r.inCareer).map((r) => ({
-  id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste,
+  id: r.key, label: r.label, points: r.advances, cout: r.nextCost, geste: r.geste, refus: r.refus,
 }));
 
 /** Le niveau suivant de la carrière dans la vue, s'il existe. */
@@ -109,6 +110,12 @@ export const niveauSuivant = (vue: VueDAvancement) => vue.targets.find((r) => r.
 
 /** Une Caractéristique ou une Compétence de carrière, cible d'Augmentations. */
 export type CibleDuPas = { genre: 'carac'; id: CharKey } | { genre: 'competence'; ref: { id: string; spec?: string } };
+
+/** L'offre de la cible d'un pas dans la vue `vue` : sa Caractéristique (`offresDeCarac`) ou sa Compétence
+ *  (`offresDeCompetence`), spécialisation comprise ; `undefined` hors carrière. */
+export const offreDuPas = (vue: VueDAvancement, cible: CibleDuPas) => cible.genre === 'carac'
+  ? offresDeCarac(vue).find((r) => r.id === cible.id)
+  : offresDeCompetence(vue).find((r) => r.ref.id === cible.ref.id && memeSpecialisation(r.ref.spec, cible.ref.spec));
 
 /** Les points que les Augmentations de `cible` ont ajoutés à sa valeur chez `c` (0 pour une Compétence inconnue). */
 export function pointsDe(c: Combatant, cible: CibleDuPas): number {
@@ -160,15 +167,15 @@ export const talentDeLaVue = (vue: VueDAvancement, ref: RefDesignee): OffreDeTal
   offresDeTalent(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
 
 /** L'offre de l'achat `a` au héros `heroId` de l'état `s`, lue du noyau : la rangée de sa vue d'avancement
- *  (`buildAdvancementView`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
+ *  (`buildAdvancementView`, `offreDuPas`, `talentDeLaVue`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
 export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFermable | null {
   if (a.genre === 'sort') return gesteDAchatDuSort(s, heroId, a.id);
   const c = membreParId(s, heroId);
   if (!c) return null;
   const vue = buildAdvancementView(s, c);
   switch (a.genre) {
-    case 'carac': return vue.chars.find((r) => r.key === a.id) ?? null;
-    case 'competence': return [...vue.skills, ...vue.skillSlotsOpen.flatMap((r) => r.options)].find((r) => r.skill.id === a.ref.id && memeSpecialisation(r.skill.spec, a.ref.spec)) ?? null;
+    case 'carac':
+    case 'competence': return offreDuPas(vue, a) ?? null;
     case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
     case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
   }
