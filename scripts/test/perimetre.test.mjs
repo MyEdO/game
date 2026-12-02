@@ -288,7 +288,6 @@ test('#4621 --liste diffère la consultation si la prise est inaccessible', asyn
       chemin,
       libelle: 'banc',
       fs: {
-        readdirSync() { throw Object.assign(new Error('file d’attente absente'), { code: 'ENOENT' }) },
         mkdirSync() { throw Object.assign(new Error('accès au dossier Git refusé'), { code }) },
       },
     },

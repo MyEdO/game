@@ -10,6 +10,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import fsReel from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { NAISSANCE_ABSENTE, creationMemorisee, estPidVivant, estPidVivantDepuis } from '../guards/lib/pid.mjs'
+import { listerDossier } from '../guards/lib/lister.mjs'
 import { attendreSync } from '../guards/lib/spawnResilient.mjs'
 import { IDENTITE_MESUREE } from './identiteMesuree.mjs'
 
@@ -84,7 +85,7 @@ export const tenantEnUneLigne = (tenant) =>
  *   estZombie?: (pid: number) => boolean, lireProcessus?: (pid: number) => { commande?: string, cwd?: string } | null }} Identite
  * @typedef {{ identite?: Identite, estVivant?: (pid: number) => boolean, horloge?: () => number }} Juge
  * @typedef {{ chemin: string, libelle: string, pid?: number, commande?: string, cwd?: string,
- *   fs?: typeof fsReel, estVivant?: (pid: number) => boolean, maintenant?: () => string,
+ *   fs?: typeof fsReel, lister?: (dossier: string) => string[], estVivant?: (pid: number) => boolean, maintenant?: () => string,
  *   attente?: Attente, horloge?: () => number, identite?: Identite, env?: NodeJS.ProcessEnv, signal?: AbortSignal,
  *   borneMs?: number | null, orphelins?: Map<string, Orphelin> }} Prise
  */
@@ -111,7 +112,7 @@ export const tenantEnUneLigne = (tenant) =>
  * La prise écrit sa `creation` : `performance.timeOrigin` au PID courant, `identite.lireCreation(pid)` à un PID tiers.
  * Un jeton d'emprunt du verrou dans `env` est jugé par `verdictDuJeton` : valide, la prise est empruntée ;
  * invalide, refus DÉFINITIF qui nomme sa raison.
- * `fs`, `estVivant`, `maintenant`, `dormir` et `horloge` s'injectent (mesure). Sommeil BLOQUANT
+ * `fs`, `lister` (listing de la file, `listerDossier` par défaut), `estVivant`, `maintenant`, `dormir` et `horloge` s'injectent (mesure). Sommeil BLOQUANT
  * (`attendreSync`) : un appelant qui garde une boucle d'événements vivante prend `prendreVerrouAsync`.
  * `dormir` rythme aussi le rejeu de `liberer` ; `liberer` étant synchrone, la forme async y garde `attendreSync`.
  * @param {Prise & { dormir?: (ms: number) => void }} p
@@ -192,6 +193,7 @@ function etapesDePrise({
   commande = pid === process.pid ? process.argv.join(' ') : undefined,
   cwd = pid === process.pid ? process.cwd() : undefined,
   fs = fsReel,
+  lister = (dossier) => listerDossier(dossier, { absent: 'vide' }),
   estVivant = estPidVivant,
   maintenant = () => new Date().toISOString(),
   attente,
@@ -221,7 +223,7 @@ function etapesDePrise({
     mien = null
   }
   const refus = (/** @type {Tenant} */ tenant) => {
-    const vue = mien ? lireFile({ fs, file, mien, vivant: vivantEnFile }) : null
+    const vue = mien ? lireFile({ fs, lister, file, mien, vivant: vivantEnFile }) : null
     return { etat: 'refus', tenant: { ...tenant, bailS: ageDe(tenant, horloge), ...(vue ? { place: vue.place, longueur: vue.longueur } : {}) } }
   }
   const nommer = (/** @type {Tenant} */ tenant) => {
@@ -240,7 +242,7 @@ function etapesDePrise({
         const message = `[verrou] ${libelle} : jeton d'emprunt invalide (${verdict.raison})`
         return { etat: 'refus', definitif: true, message, ...('cause' in verdict ? { cause: verdict.cause } : {}) }
       }
-      const vue = lireFile({ fs, file, mien, vivant: vivantEnFile })
+      const vue = lireFile({ fs, lister, file, mien, vivant: vivantEnFile })
       if (!vue.contientMien) mien = null
       if (vue.tete && vue.tete.nom !== mien) {
         inscrire()
@@ -301,16 +303,10 @@ function inscrireEnFile({ chemin, file, pid, commande, cwd, creation, maintenant
  * La file `file` vue par le ticket `mien` : `tete` (`{ nom, tenant }`, la première vivante, `null` si la file est
  * vide), la `place` de `mien` comptée depuis la tête, la `longueur` depuis la tête, et `contientMien`. Les tickets
  * MORTS ou illisibles devant la tête sont retirés ; aucun ticket n'est jugé au-delà.
- * @param {{ fs: typeof fsReel, file: string, mien: string | null, vivant: (tenant: Tenant, brut?: string) => boolean }} p
+ * @param {{ fs: typeof fsReel, lister: (dossier: string) => string[], file: string, mien: string | null, vivant: (tenant: Tenant, brut?: string) => boolean }} p
  */
-function lireFile({ fs, file, mien, vivant }) {
-  let noms
-  try {
-    noms = fs.readdirSync(file).filter((nom) => NOM_DE_TICKET.test(nom)).sort()
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e
-    noms = []
-  }
+function lireFile({ fs, lister, file, mien, vivant }) {
+  const noms = lister(file).filter((nom) => NOM_DE_TICKET.test(nom))
   let tete = null
   let debut = noms.length
   for (const [i, nom] of noms.entries()) {

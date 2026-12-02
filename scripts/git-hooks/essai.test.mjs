@@ -22,6 +22,7 @@ import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs
 import { clotureDImports } from '../guards/lib/importGraph.mjs'
 import { DEPOT } from '../guards/lib/ticketsGh.mjs'
 import { gitDe, resultatDeGit } from '../test/gitDeBanc.mjs'
+import { tableTotale } from '../../src/lib/tableTotale.ts'
 import { BANC_DES_ECRIVAINS, essayer, lancerEnFond } from './essai.mjs'
 
 const TODAY = '2026-12-02'
@@ -253,8 +254,7 @@ const derive = (texte) => transformSkillTree(new Map([[SOURCE_DU_SKILL, Buffer.f
  *  jour ; `essaiAuMiroir(geste)` y pose `geste`, joue l'essai, et rend le statut avant et après, le miroir du disque et
  *  celui du commit sans ref de l'essai (`null` s'il en est retiré). */
 async function essaiAuMiroir(geste) {
-  const producteur = Object.fromEntries([...clotureDImports(RACINES_DU_PRODUCTEUR, { racine: RACINE })]
-    .map((rel) => [rel, readFileSync(join(RACINE, rel), 'utf8')]))
+  const producteur = tableTotale([...clotureDImports(RACINES_DU_PRODUCTEUR, { racine: RACINE })], (rel) => readFileSync(join(RACINE, rel), 'utf8'))
   const { racine } = forger({ '.gitattributes': '* text=auto eol=lf\n', ...producteur, [SOURCE_DU_SKILL]: skill('v1'), [MIROIR_DU_SKILL]: derive(skill('v1')) })
   const git = gitDe(racine)
   try {

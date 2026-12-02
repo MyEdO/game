@@ -65,10 +65,9 @@ function fsFactice(present = null, espion = {}) {
       fichiers.delete(chemin)
     },
     mkdirSync() {},
-    readdirSync(dossier) {
-      const noms = [...fichiers.keys()].filter((c) => path.dirname(path.normalize(c)) === path.normalize(dossier)).map((c) => path.basename(c))
-      if (!noms.length) throw Object.assign(new Error(`ENOENT: ${dossier}`), { code: 'ENOENT' })
-      return noms
+    /** Le listing de la file, couture `lister` de la prise : les noms des fichiers directs de `dossier`, triés. */
+    lister(dossier) {
+      return [...fichiers.keys()].filter((c) => path.dirname(path.normalize(c)) === path.normalize(dossier)).map((c) => path.basename(c)).sort()
     },
   }
 }
@@ -712,7 +711,7 @@ test('#2586 — l’attente async se réveille à la libération du verrou dans 
 // ── file d'attente (#5573) ────────────────────────────────────────────────────────────────────
 
 /** Les tickets de la file du verrou `VERROU` dans le `fs` factice, par ordre d'arrivée. */
-const ticketsDe = (fs) => [...fs.fichiers.keys()].filter((c) => path.dirname(path.normalize(c)) === path.normalize(`${VERROU}.file`)).sort()
+const ticketsDe = (fs) => fs.lister(`${VERROU}.file`).map((nom) => path.join(`${VERROU}.file`, nom))
 
 test('#5573 — file : un preneur refusé s’inscrit ; le verrou libéré va à la TÊTE vivante, jamais au preneur sans ticket qui revient', () => {
   const fs = fsFactice(tenu(1234, 'g1', { date: '2026-12-02T10:00:00.000Z' }))
@@ -720,11 +719,11 @@ test('#5573 — file : un preneur refusé s’inscrit ; le verrou libéré va à
   const annonces = []
   let refusDuRepreneur
   const attendant = prendreVerrou({
-    chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, commande: 'node attendant.mjs', cwd: '/arbres/.wt-1', fs, estVivant: () => true,
+    chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, commande: 'node attendant.mjs', cwd: '/arbres/.wt-1', fs, lister: fs.lister, estVivant: () => true,
     attente: { echeanceMs: 60_000, pasMs: 10_000, annoncer: (tenant) => annonces.push(tenant) },
     dormir: (ms) => {
       temps.dormir(ms)
-      refusDuRepreneur = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 1234, fs, estVivant: () => true })
+      refusDuRepreneur = prendreVerrou({ chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 1234, fs, lister: fs.lister, estVivant: () => true })
     },
     horloge: () => Date.parse('2026-12-02T10:00:30.000Z') + temps.ms,
   })
@@ -748,7 +747,7 @@ test('#5573 — file : un ticket MORT sort de la file ; le refus nomme la place,
   const temps = tempsFactice()
   const identite = { ...INDETERMINEE, lireProcessus: (pid) => { lus.push(pid); return { commande: 'node marker-lot.mjs', cwd: '/arbres/.wt-5362' } } }
   const vu = prendreVerrou({
-    chemin: VERROU, libelle: LIBELLE, identite, pid: 4242, fs, estVivant: (pid) => pid !== 999,
+    chemin: VERROU, libelle: LIBELLE, identite, pid: 4242, fs, lister: fs.lister, estVivant: (pid) => pid !== 999,
     attente: { echeanceMs: 10_000, pasMs: 10_000 }, dormir: temps.dormir, horloge: () => Date.parse('2026-12-02T10:01:00.000Z') + temps.ms,
   })
   assert.equal(vu.etat, 'refus')
@@ -836,7 +835,7 @@ test('#5573 — tenant : `commande` et `cwd` valent par défaut l’argv et le c
 
 test('#5573 — file : un sommeil qui LÈVE retire le ticket du preneur', async () => {
   const fs = fsFactice(tenu(1234, 'g1'))
-  const options = { chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, fs, estVivant: () => true, attente: { echeanceMs: 60_000, pasMs: 10_000 } }
+  const options = { chemin: VERROU, libelle: LIBELLE, identite: INDETERMINEE, pid: 4242, fs, lister: fs.lister, estVivant: () => true, attente: { echeanceMs: 60_000, pasMs: 10_000 } }
   const coupure = new Error('sommeil coupé')
   assert.throws(() => prendreVerrou({ ...options, dormir: () => { assert.equal(ticketsDe(fs).length, 1); throw coupure } }), (e) => e === coupure)
   assert.deepEqual(ticketsDe(fs), [])

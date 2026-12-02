@@ -75,17 +75,17 @@ test('lireQueue : seuls les derniers octets, première ligne tronquée et ligne 
 
 test('transcriptDe : la dernière transition qui en porte un, sinon la dérivation de Claude Code', () => {
   const transitions = [{ seq: 1, transcript: '/a.jsonl' }, { seq: 2, transcript: '/b.jsonl' }, { seq: 3 }]
-  assert.equal(transcriptDe({ transitions, worktree: 'C:\\w\\.wt-1', nativeSessionId: 'n', maison: '/m' }), '/b.jsonl')
-  assert.equal(transcriptDe({ transitions: [], worktree: 'C:\\w\\.wt-1', nativeSessionId: 'n', maison: '/m/' }), '/m/.claude/projects/C--w--wt-1/n.jsonl')
-  assert.equal(transcriptDe({ transitions: [], worktree: 'C:\\w', nativeSessionId: undefined, maison: '/m' }), null)
+  assert.equal(transcriptDe({ transitions, worktree: '/w/.wt-1', nativeSessionId: 'n', maison: '/m' }), '/b.jsonl')
+  assert.equal(transcriptDe({ transitions: [], worktree: '/w/.wt-1', nativeSessionId: 'n', maison: '/m/' }), '/m/.claude/projects/-w--wt-1/n.jsonl')
+  assert.equal(transcriptDe({ transitions: [], worktree: '/w', nativeSessionId: undefined, maison: '/m' }), null)
 })
 
-/** La racine d'une session de banc, telle que `$.session.root()` la rend sous win32. */
-const RACINE = 'C:\\w\\.wt-1'
+/** La racine d'une session de banc, telle que `$.session.root()` la rend. */
+const RACINE = '/w/.wt-1'
 
 /** Écrit sous la `maison` le transcript que Claude Code tient pour la session `session` lancée à `RACINE`. */
 function ecrireTranscript(maison, session, lignes) {
-  const chemin = join(maison, '.claude', 'projects', 'C--w--wt-1', `${session}.jsonl`)
+  const chemin = join(maison, '.claude', 'projects', '-w--wt-1', `${session}.jsonl`)
   mkdirSync(dirname(chemin), { recursive: true })
   writeFileSync(chemin, lignes.map((l) => `${JSON.stringify(l)}\n`).join(''))
 }
@@ -102,7 +102,7 @@ test('pointDeReprise : heure de coupure, reprise et prochain geste signalés UNE
   ecrireTranscript(dossier, 'autre', [TRAVAIL, COUPURE_333])
   const attendu = 'coupée par la limite le 2026-12-02T00:57:27.115Z · reprise 2026-12-02T03:40:00.000Z · prochain geste : #41.1 publier le train'
   const appel = (session, racine = RACINE) => pointDeReprise({ session, racine, dossier, maison: dossier, maintenant })
-  assert.deepEqual(await appel('claude-1', 'C:\\w\\.wt-2'), [])
+  assert.deepEqual(await appel('claude-1', '/w/.wt-2'), [])
   assert.deepEqual(await appel('claude-1'), [{ epique: 7, signale: attendu }])
   assert.deepEqual(await appel('claude-1'), [{ epique: 7, deja: attendu }])
   assert.deepEqual(lireLeSuivi({ dossier, epique: 7 }).suivi.aSignaler.map((x) => x.texte), [attendu])
