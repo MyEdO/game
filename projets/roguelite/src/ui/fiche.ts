@@ -213,7 +213,7 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
     ? `${plaque('Confirmer le renvoi', `data-a="congedier-ok" data-id="${c.id}"`, { taille: 'petite', armee: true })}${plaque('Garder', 'data-a="congedier-non"', { taille: 'petite' })}`
     : `<button type="button" class="lien" data-a="congedier" data-id="${c.id}"${refusDeRenvoi ? ` disabled data-bulle="${esc(refusDeRenvoi)}"` : ''}>Renvoyer de la compagnie</button>`}</div>`;
   return `<div class="tete">${portraitDeHeros(h, 'grand')}<div class="q"><div class="nom-propre moyen gothique">${esc(c.label)}</div>
-    <div class="l">${esc(J.nomDEspece(h.c.species))}</div><div class="l">${esc(carriereDe(h))}</div><div class="l">Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}</div></div></div>
+    <div class="l">${esc(h.espece)}</div><div class="l">${esc(carriereDe(h))}</div><div class="l">Destin ${c.fate ?? 0} · ${h.expeditions} expédition${h.expeditions > 1 ? 's' : ''}</div></div></div>
     ${glose(esc(J.deviseDe(h.c.career)))}${ligneDeVie(c)}${h.sejour ? sejourDe(h.sejour) : ''}${etats(c)}${etiquettesDeSequelles(c)}${etiquettesDeSouillure(c)}${progression}${renvoi}`;
 }
 

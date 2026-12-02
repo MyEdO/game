@@ -74,6 +74,11 @@ export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, RuleVa
 /** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirLaPartieAuto`). MyEdO/game#4947 */
 export const TAILLE_DU_GROUPE = 4;
 
+/** Les libellés d'espèce du roguelite. MyEdO/game#5232, MyEdO/game#4947 */
+const MODIFICATIONS_DU_ROGUELITE = {
+  species: { 'humains-reiklander': { label: 'Humain' }, nains: { label: 'Nain' }, halflings: { label: 'Halfling' } },
+} satisfies NonNullable<JeuOuvert['composition']['modifications']>;
+
 /** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251
  *  Sa composition : les règles optionnelles du noyau que le roguelite pose aussi hors partie à son démarrage
  *  (`poserLesReglesDuRoguelite`), sous lesquelles il calcule hors partie et chacune de ses parties s'ouvre
@@ -90,6 +95,7 @@ export const JEU_DU_ROGUELITE = {
       'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
       'interlude-avancement-par-endeavour': false,
     },
+    modifications: MODIFICATIONS_DU_ROGUELITE,
   },
 } satisfies JeuOuvert & JeuQuiSauvegarde;
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
