@@ -38,7 +38,7 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros', over: Partial<Combata
 }) as unknown as Combatant);
 
 /** Incantation ENNEMIE figée : Niveau de Compétence 60, cible testée 25 (Difficile + ward), dé 13 → DR 1. */
-const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+const ENEMY_CAST = { cast: true, roll: 13, target: 25, base: 60, sl: 1, isCritical: false, isFumble: false };
 /** Jet raté de départ du participant — le dé posé le remplace. */
 const RATE = { roll: 88, target: 30, base: 30, sl: -6, success: false, isDouble: true };
 /** Dé posé : 23 sur cible 30 → DR 1, à ÉGALITÉ avec l'incantation figée. */

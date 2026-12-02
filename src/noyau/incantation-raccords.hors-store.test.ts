@@ -6,7 +6,6 @@
  * LDB 47 l.15, l.28. Lanceur au siège MJ : réponse Q3 du design jugé (#3059).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDIncantation, refusDuChoixCritique, refusDeLaForme, refusDuPasDeSurincantation, refusDeLaPose, refusDuReglage } from './fenetreDIncantation';
@@ -320,7 +319,7 @@ describe('la valeur du Contre-sort se lit à un seul site, `counterspellValue` (
     H.resilience = 1;
     banc.setState({
       pendingCast: { casterId: E.id, targetId: H.id, spellId: FIXTURES.sansDegats.id, missile: false,
-        result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('x'), niRequired: 0 } },
+        result: { cast: true, roll: 30, target: 60, sl: 3, isCritical: false, isFumble: false, niRequired: 0 } },
       pendingCounterspell: { participants: [{ id: H.id, interactive: true, declared: 'solo', result: null }] },
     } as unknown as Partial<Jeu>);
     banc.getState().jetForcerLaReussite('contreSort', H.id);
@@ -335,7 +334,7 @@ describe('la valeur du Contre-sort se lit à un seul site, `counterspellValue` (
 const RULE = 'magie-vdm-incantation';
 const projectile = { label: 'Trait d’essai', type: 'Magie des Arcanes', missile: true, damage: 4, cn: 2, range: null, target: 1, duration: null, desc: 'Il s’agit d’un Projectile magique avec Dégâts +4.' };
 
-const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false, log: ligneDeTexte('jet') });
+const crit = (cast: boolean, sl: number) => ({ cast, roll: 44, target: 60, sl, isCritical: true, isFumble: false });
 
 describe('Registre des règles optionnelles — l’option VDM s’auto-rend dans le panneau (#733)', () => {
   it('entrée `magie-vdm-incantation` : groupe Magie, drapeau, DÉSACTIVÉE par défaut, réf VDM', () => {

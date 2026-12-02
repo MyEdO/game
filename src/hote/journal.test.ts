@@ -6,8 +6,17 @@ import { desDuTest } from '../engine/dice.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { regles, refLabel } from '../data';
 import { fixtureText } from '../i18n/fixtureText';
-import { swimTestLabel } from '../noyau/index';
-import type { CampDuJet, ChiffresDuCoup, ContexteDuJet, EntreeDuCoup, EntreeDuJournal, SujetDuCamp } from '../engine/journal';
+import { swimTestLabel, testSkillLabel } from '../noyau/index';
+import type {
+  CampDuJet,
+  ChiffresDuCoup,
+  ContexteDuJet,
+  EntreeDuCoup,
+  EntreeDuJournal,
+  IssueDeLaFocalisation,
+  IssueDeLIncantation,
+  SujetDuCamp,
+} from '../engine/journal';
 import type { CampsDuCoup, IncidentDuCoup, ToucheDuCoup } from '../engine/combat';
 import { DIFFICULTE_PAR_DEFAUT, type CharKey, type Difficulty } from '../engine/types';
 import type { VainqueurOppose } from '../engine/tests';
@@ -184,6 +193,46 @@ describe('le journal rédige un coup (#4574)', () => {
     const charge: IncidentDuCoup = { id: 'riposte', encaisses: 2 };
     // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
     const brut: CampsDuCoup = { attaquant: 'Brawn', cible: camps.cible };
+    expect([horsVocabulaire, charge, brut]).toHaveLength(3);
+  });
+});
+
+describe('le journal rédige une incantation et une Focalisation (#4574)', () => {
+  const lanceur = fixtureText('Elsa');
+  const sort = { id: 'sort-de-test' };
+  const nomDuSort = refLabel('spells', sort);
+  const incantation = (issue: IssueDeLIncantation): EntreeDuJournal => ({ sorte: 'incantation', lanceur, sort, issue });
+  const focalisation = (issue: IssueDeLaFocalisation): EntreeDuJournal => ({ sorte: 'focalisation', lanceur, sort, issue });
+  const langue = { skill: { id: 'langue', spec: 'magick' } } as const;
+
+  it('chaque issue d’incantation a sa phrase (LDB 46 l.22-24, l.31 ; VDM 02 l.55)', () => {
+    expect(redigerLEntree(incantation({ id: 'echec' }))).toBe(`Elsa échoue à incanter ${nomDuSort}.`);
+    expect(redigerLEntree(incantation({ id: 'sousLeNi', dr: 2, ni: 6 }))).toBe(`Elsa incante ${nomDuSort} mais sans assez de puissance (DR 2 < NI 6).`);
+    expect(redigerLEntree(incantation({ id: 'lance', dr: 4 }))).toBe(`Elsa lance ${nomDuSort} (DR 4).`);
+    expect(redigerLEntree(incantation({ id: 'puissanceTotale' }))).toBe(`Elsa lance ${nomDuSort} (Puissance totale — Critique).`);
+    expect(redigerLEntree(incantation({ id: 'nonMaitrisee', competence: langue }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(langue)} et ne peut pas incanter ${nomDuSort}.`);
+  });
+
+  it('chaque issue de Focalisation a sa phrase (LDB 46 l.128-132 ; LDB 17 l.68)', () => {
+    expect(redigerLEntree(focalisation({ id: 'reussie', dr: 4 }))).toBe(`Elsa focalise ${nomDuSort} (+4 DR).`);
+    expect(redigerLEntree(focalisation({ id: 'echec' }))).toBe(`Elsa échoue à focaliser ${nomDuSort}.`);
+    expect(redigerLEntree(focalisation({ id: 'forcee' }))).toBe('Elsa force la focalisation (Résilience).');
+    const focalisationBete = { skill: { id: 'focalisation', spec: 'bete' } } as const;
+    expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: focalisationBete }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel(focalisationBete)}.`);
+    expect(redigerLEntree(focalisation({ id: 'nonMaitrisee', competence: { skill: { id: 'focalisation' } } }))).toBe(`Elsa ne maîtrise pas ${testSkillLabel({ skill: { id: 'focalisation' } })}.`);
+  });
+
+  it('une incantation et une Focalisation sont au ton neutre', () => {
+    expect([tonDeLEntree(incantation({ id: 'echec' })), tonDeLEntree(focalisation({ id: 'reussie', dr: 1 }))]).toEqual(['neutre', 'neutre']);
+  });
+
+  it('la forme refuse un id hors vocabulaire, une charge étrangère, une chaîne brute en nom', () => {
+    // @ts-expect-error un id hors du vocabulaire fermé
+    const horsVocabulaire: IssueDeLIncantation = { id: 'maladresse' };
+    // @ts-expect-error une charge étrangère à son id
+    const charge: IssueDeLaFocalisation = { id: 'echec', dr: 2 };
+    // @ts-expect-error un nom brut ne se pose pas sur un champ `PlayerText`
+    const brut: EntreeDuJournal = { sorte: 'incantation', lanceur: 'Elsa', sort, issue: { id: 'echec' } };
     expect([horsVocabulaire, charge, brut]).toHaveLength(3);
   });
 });

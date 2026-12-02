@@ -119,13 +119,13 @@ export const fr = {
   'contreSort.trace': 'Contre-sort de {name}',
   'contreSort.dissipe': 'le Sort est DISSIPÉ',
   'contreSort.insuffisant': "insuffisant — l'incantation se résout à DR {dr}",
-  // La ligne d'Incantation et de Focalisation (`resolveCasting`, `evaluateCasting`, `resolveFocus`, `engine/magic.ts`), les noms par `nomDe` (#4017).
+  // La ligne d'Incantation et de Focalisation (entrées `incantation` et `focalisation`, `redigerLEntree`, `hote/journal.ts`).
   'incantation.nonMaitrisee': '{name} ne maîtrise pas {competence} et ne peut pas incanter {sort}.',
   'incantation.echec': '{name} échoue à incanter {sort}.',
   'incantation.sousLeNi': '{name} incante {sort} mais sans assez de puissance (DR {dr} < NI {ni}).',
   'incantation.lance': '{name} lance {sort} (DR {dr}).',
-  'focalisation.nonMaitrisee': '{name} ne maîtrise pas Focalisation.',
-  'focalisation.nonMaitriseeVent': '{name} ne maîtrise pas Focalisation ({vent}).',
+  'incantation.puissanceTotale': '{name} lance {sort} (Puissance totale — Critique).',
+  'focalisation.nonMaitrisee': '{name} ne maîtrise pas {competence}.',
   'focalisation.reussie': '{name} focalise {sort} (+{dr} DR).',
   'focalisation.echec': '{name} échoue à focaliser {sort}.',
   'focalisation.forcee': '{name} force la focalisation (Résilience).',
@@ -2193,6 +2193,7 @@ export const fr = {
   'incantation.issue.maladresse': 'Maladresse — Incantation Imparfaite / Colère des dieux',
   'incantation.issue.tropFaible': 'Réussite trop faible : DR {dr} < NI {ni}',
   'incantation.issue.echec': 'Incantation échouée',
+  'incantation.issue.nonMaitrisee': 'Incantation impossible : {competence} non maîtrisée',
   'cs.windsOfMagicSeen': '{name} perçoit les Vents Tourbillonnants (Seconde vue, Perception réussie).',
   'cs.cannotFocus': 'Ce sort ne peut pas être focalisé.',
   'cs.focusBlocked': '{name} ne peut pas focaliser : {reason}.',
@@ -2273,7 +2274,6 @@ export const fr = {
   'cf.refusEngagePistolet': '{name} est Engagé : {arme} ne peut pas tirer (Atout Pistolet requis).',
   'cf.refusARecharger': '{name} doit recharger {arme}.',
   'cf.incantationCritique': 'Incantation Critique : effet choisi.',
-  'cf.puissanceTotaleCritique': '{name} lance {sort} (Puissance totale — Critique).',
   'cf.surincantationPleinePuissance': 'Puissance totale : le sort est lancé quels que soient NI et DR (mais peut être Dissipé).',
   'cf.surincantationIrresistible': 'Force inéluctable : le sort ne peut pas être Dissipé.',
   'cf.dictionInstinctive': 'Diction instinctive : aucune Imparfaite sur le double réussi.',
@@ -3442,9 +3442,8 @@ export const fr = {
   'fleuve.controleRattrape': 'le barreur rattrape la barre in extremis (Savoir Voies fluviales).',
   'fleuve.controlePerdu': 'le contrôle est perdu — le courant emporte le bateau.',
   'fleuve.navigation': 'Navigation',
-  // LOCALISATIONS de bateau : `shipLoc.*` (§ V8c₄, `engine/shipCritical.ts`) — le fluvial y était
-  // arrivé le premier sous `fleuve.localisation*` ; le moteur en porte désormais les HUIT, la navigation
-  // fluviale s'y branche (ses cinq en sont un sous-ensemble)… À UNE PRÈS : la table fluviale nomme
+  // LOCALISATIONS de bateau : `shipLoc.*` (§ V8c₄, `engine/shipCritical.ts`) — le moteur en porte les HUIT,
+  // la navigation fluviale s'y branche (ses cinq en sont un sous-ensemble)… À UNE PRÈS : la table fluviale nomme
   // « Rames » (MSRC 7 l.56, colonne Barque) ce que la maritime nomme « Avirons » (MDG 13 l.575-582).
   // La variante par LIVRE se PRÉSERVE : clé locale au fluvial, surcharge nominative de cette entrée.
   'fleuve.localisationRames': 'rames',
@@ -3691,9 +3690,8 @@ export const fr = {
 
   // ── #1318 V8c₃ — VOYAGE MARITIME (`noyau/seaVoyageFlow.ts`, `sv.*`, MDG 12-15). Mêmes règles que les
   // flux de voyage déjà migrés : titres d'étape en `step.*`, journal / verdicts / libellés d'action ici.
-  // Trois valeurs venaient d'un ID rendu à l'écran : l'ASPECT du vent (« vent arriere », « vent lateral »
-  // — sans accent), le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance, désormais lues
-  // à la donnée par `refLabel`). ──
+  // L'ASPECT du vent, le CÔTÉ de dérive et les Compétences lancées (Voile/Ramer/Résistance) se lisent à la
+  // donnée par `refLabel`. ──
   'sv.crewFoodOut': "Vivres d'équipage ÉPUISÉS — la ration de base n'est plus assurée (Moral : la disette pèsera au conseil de bord).",
   'sv.crewFoodLeft': "Vivres d'équipage : −{need} (reste {left} jour{s}-homme).",
   'sv.leakSpoils': "La voie d'eau gâte {enc} Enc de cargaison.",

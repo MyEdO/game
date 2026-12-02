@@ -14,7 +14,7 @@ import { testScene } from '../scenes/test-fixture';
 import { campOf } from '../engine/relations';
 import { isOutOfAction } from '../engine/conditions';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
-import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
+import { type EntreeDuJournal } from '../engine/journal';
 import type { Combatant, Weapon } from '../engine/types';
 import type { SpellData } from '../data';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -61,7 +61,7 @@ function frolerSansPerte(banc: Banc, id: string): void {
 /** Un sort lancé par un adversaire de `id` sur lui, réussi ou raté selon `lance`. */
 function ensorceler(banc: Banc, id: string, lance = true): void {
   const cible = combattant(banc, id);
-  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: 44, target: 60, sl: 0, isCritical: false, isFumble: false, log: ligneDeTexte('') }, false);
+  applyCast(banc.getState, banc.setState, adversaireDebout(banc, cible), [cible], SORT, { cast: lance, roll: lance ? 44 : 87, target: 60, sl: lance ? 0 : -4, isCritical: false, isFumble: false }, false);
 }
 
 /** L'étape de déroute qui attend sa validation, ouverte ou suspendue. */

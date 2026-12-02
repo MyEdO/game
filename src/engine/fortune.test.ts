@@ -1,5 +1,4 @@
 import { describe, it, expect } from 'vitest';
-import { ligneDeTexte } from './journal';
 import { canReroll, fateSaveOptions } from './fortune';
 import { evaluateTest } from './tests';
 import { rederivePassiveAttack } from './combat';
@@ -77,8 +76,14 @@ const dart: SortNomme = { id: 'flechette', label: 'Fléchette', ecole: 'Sort des
 describe('rederiveCastSL — +1 DR sur une incantation figée', () => {
   it('+1 DR fait franchir le seuil NI (DR < NI → cast)', () => {
     // d100 = 28 ≤ cible 31 (Int30+1) → succès ; DR brut = 3 - 2 = 1 < NI 3 → pas lancé.
-    const cur = { cast: false, roll: 28, target: 31, sl: 1, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+    const cur = { cast: false, roll: 28, target: 31, sl: 1, isCritical: false, isFumble: false };
     const r2 = rederiveCastSL(mage(30), mage(30), dart, cur, false, 2); // +2 DR → DR 3 ≥ NI 3
     expect(r2.cast).toBe(true);
+  });
+
+  it('un refus d’incanter (cible nulle, aucun Test) ne se re-dérive pas, quel que soit le bonus (LDB 09 l.17)', () => {
+    const refus = { cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false };
+    expect(rederiveCastSL(mage(30), mage(30), dart, refus, false, 1)).toBe(refus);
+    expect(rederiveCastSL(mage(30), mage(30), dart, refus, true, 5)).toBe(refus);
   });
 });

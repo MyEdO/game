@@ -827,8 +827,8 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: 'flechette', missile: true,
         result: maladresse
-          ? { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true, log: ligneDeTexte('Maladresse !') }
-          : { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') },
+          ? { cast: false, roll: 99, target: 40, sl: -3, isCritical: false, isFumble: true }
+          : { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false },
       },
     });
     openCastCascade(banc.getState, banc.setState, lanceur);
@@ -840,7 +840,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
     banc.setState({
       pendingCast: {
         casterId: lanceur.id, targetId: cible.id, spellId: 'explosion', missile: true, counterspellRouted: true, critChoice,
-        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: true, isFumble: false, log: ligneDeTexte('critique') },
+        result: { cast: true, roll: 22, target: 60, sl: 2, isCritical: true, isFumble: false },
         zone: { center: null, radius: 1, r0m: 2, ...(ia ? { autoCenter: { x: 10, y: 10 } } : {}) },
       },
     });
@@ -925,7 +925,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
       pendingCast: {
         casterId: lanceur.id, targetId: zone ? lanceur.id : cible.id, spellId, missile: true,
         counterspellRouted: true, critChoice: 'puissance',
-        result: { cast: true, roll: 22, target: 60, sl: 4, isCritical: true, isFumble: false, log: ligneDeTexte('critique') },
+        result: { cast: true, roll: 22, target: 60, sl: 4, isCritical: true, isFumble: false },
         ...(zone ? { zone: { center: null, radius: 1, r0m: 2 } } : {}),
       },
       pendingCounterspell: { participants: [{
@@ -991,7 +991,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE qui n’aboutit pas : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false, log: ligneDeTexte('raté') });
+    incanteZone(heros, { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false });
     suiteDejaAppendue(heros);
     banc.getState().jetValider('incantation');
     expect(banc.getState().pendingCast).toBeNull();
@@ -1002,7 +1002,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
   it('ZdE posée dans le vide : l’hôte d’incantation est validé, l’étape qui le suit reste au curseur', () => {
     const { heros } = duel();
-    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') });
+    incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
     banc.getState().jetValider('incantation');
     suiteDejaAppendue(heros);
     commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
@@ -1041,7 +1041,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
   }
 
   describe('#4255 lot 2 — toute tentative de ZdE se résout par `applyCast`', () => {
-    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false, log: ligneDeTexte('raté') };
+    const rate: CastResult = { cast: false, roll: 77, target: 40, sl: -3, isCritical: false, isFumble: false };
 
     it('ZdE non posée ratée, focalisée : l’Action et le focus sont consommés, l’Imparfaite Mineure suit l’hôte (LDB 46 l.132)', () => {
       const { heros } = duel();
@@ -1056,7 +1056,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     it('ZdE non posée en Maladresse : l’hôte validé, le Tableau d’Imparfaite suit dans la cascade (LDB 46 l.85)', () => {
       const { heros } = duel();
-      incanteZone(heros, { ...rate, roll: 99, isFumble: true, log: ligneDeTexte('Maladresse !') });
+      incanteZone(heros, { ...rate, roll: 99, isFumble: true });
       banc.getState().jetValider('incantation');
       expect(genres()).toEqual(['incantation[C]', 'tableDIncantationImparfaite']);
       expect(banc.getState().pendingCascade!.cursor).toBe(1);
@@ -1066,7 +1066,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
     it('ZdE DISSIPÉE : aucun effet, l’Action est consommée', () => {
       const { heros, ennemi } = duel();
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('dissipé') });
+      incanteZone(heros, { cast: false, dispelled: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       expect(banc.getState().pendingCast).toBeNull();
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1077,7 +1077,7 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
       const { heros, ennemi } = duel();
       heros.items = [...(heros.items ?? []), objetDeTest('composant-d-incantation', { uid: 'comp-explosion', sortLie: 'explosion' })];
       const avant = { h: heros.wounds.current, e: ennemi.wounds.current };
-      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('ok') });
+      incanteZone(heros, { cast: true, roll: 21, target: 60, sl: 2, isCritical: false, isFumble: false });
       banc.getState().jetValider('incantation');
       commitPlacedZone(banc.getState, banc.setState, { x: 10, y: 14 });
       expect(banc.getState().battle!.acted).toBe(true);
@@ -1087,8 +1087,8 @@ describe('#4255 — une clôture d’hôte hors sortie d’hôte n’efface pas 
 
     for (const [nom, res] of [
       ['ratée', rate],
-      ['en Maladresse', { ...rate, roll: 99, isFumble: true, log: ligneDeTexte('Maladresse !') }],
-      ['dissipée', { ...rate, dispelled: true, log: ligneDeTexte('dissipé') }],
+      ['en Maladresse', { ...rate, roll: 99, isFumble: true }],
+      ['dissipée', { ...rate, dispelled: true }],
     ] as const) {
       it(`ZdE non posée ${nom} d’un lanceur IA : la fenêtre se ferme, aucun coup n’est porté`, () => {
         const { ennemi } = duel();
