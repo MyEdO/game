@@ -24,6 +24,7 @@ import { BOOKS, decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, livres
 import { chiffresDes, fenetreDe, mobilierDuDossier } from './lib/mobilier.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 
@@ -713,7 +714,7 @@ const FICHIER_TYPO = `${DIR}/01 - X.md`
 const TEXTE_TYPO = 'Il le fit luimême, «Lors» de\nlui-même et lui-même.'
 const lireTypo = () => [{ nom: '01 - X.md', texte: TEXTE_TYPO }]
 /** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
-const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: 'Livre.pdf', ...champs }]
+const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: nomPdf('Livre'), ...champs }]
 const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
 
 test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nommé à sa ligne', () => {
