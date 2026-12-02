@@ -3,13 +3,14 @@
  * allures (l.142-144), cascade de sur-endurance + Incidents de monte (l.146-174), données verbatim
  * (`montures.json`). Monture = Possession `nature: 'bete'` (SOCLE POSSESSIONS #617/#618).
  */
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { makeRNG } from './dice';
 import type { Combatant } from './types';
 import type { Possession } from './possession';
 import { MOUNT_INCIDENTS } from './travelTables';
 import {
-  ALLURE_KMH_PER_M, MOUNT_PROFILES, mountProfileById, mountProfileForCreature, mountBE,
+  ALLURE_KMH_PER_M, mountProfileById, mountProfileForCreature, mountBE,
   heroMount, heroCombatMount, partyMounts, partyFullyMounted, availableAllures, mountedSpeedKmh,
   allureEnduranceHours, lameLedCapKmh, resolveMountIncident, resolveMountedDay,
   type PartyMount, type MountInjury,
@@ -43,15 +44,14 @@ const mountOf = (creatureId: string, injury?: MountInjury): PartyMount => {
 
 describe('montures.json — table EDOC 07 verbatim (profils l.17-96, allures l.119-130)', () => {
   it('les lignes de la table sont présentes, M/E/trot conformes', () => {
-    const byId = Object.fromEntries(MOUNT_PROFILES.map((p) => [p.id, p]));
-    expect(byId['chien']).toMatchObject({ m: 4, e: 20, trot: false });
-    expect(byId['poney-ane-ou-mule']).toMatchObject({ m: 4, e: 45, trot: false });
-    expect(byId['cheval-de-trait']).toMatchObject({ m: 5, e: 45, trot: false });
-    expect(byId['cheval-de-trait-lourd']).toMatchObject({ m: 4, e: 50, trot: false });
-    expect(byId['boeuf']).toMatchObject({ m: 3, e: 55, trot: false });
-    expect(byId['cheval-de-monte']).toMatchObject({ m: 7, e: 45, trot: true });
-    expect(byId['cheval-de-guerre']).toMatchObject({ m: 7, e: 35, trot: true });
-    expect(byId['cheval-de-guerre-lourd']).toMatchObject({ m: 4, e: 50, trot: true });
+    expect(mountProfileById('chien')).toMatchObject({ m: 4, e: 20, trot: false });
+    expect(mountProfileById('poney-ane-ou-mule')).toMatchObject({ m: 4, e: 45, trot: false });
+    expect(mountProfileById('cheval-de-trait')).toMatchObject({ m: 5, e: 45, trot: false });
+    expect(mountProfileById('cheval-de-trait-lourd')).toMatchObject({ m: 4, e: 50, trot: false });
+    expect(mountProfileById('boeuf')).toMatchObject({ m: 3, e: 55, trot: false });
+    expect(mountProfileById('cheval-de-monte')).toMatchObject({ m: 7, e: 45, trot: true });
+    expect(mountProfileById('cheval-de-guerre')).toMatchObject({ m: 7, e: 35, trot: true });
+    expect(mountProfileById('cheval-de-guerre-lourd')).toMatchObject({ m: 4, e: 50, trot: true });
   });
 
   it('lien créature → profil (cheval-de-monte, mule, destrier)', () => {
@@ -60,6 +60,30 @@ describe('montures.json — table EDOC 07 verbatim (profils l.17-96, allures l.1
     expect(mountProfileForCreature('destrier-cheval-de-guerre-lourd')?.id).toBe('cheval-de-guerre-lourd');
     expect(mountProfileForCreature('epee')).toBeUndefined();
   });
+});
+
+it('le profil de la monture et son allure suivent le catalogue reçu', () => {
+  const id = 'cheval-de-monte';
+  const source = { book: 'ennemi-dans-l-ombre-compagnon', page: 27 };
+  const catalogueDeLaMonture = (mouvement: number) => catalogueDeTest({
+    'traits.json': [{ id: 'dresse-monture', type: 'traits', label: 'Monture du témoin', source, capabilities: { monture: true } }],
+    'creatures.json': [{
+      id, type: 'creatures', label: 'Cheval du témoin', source, title: null, folder: null, char: {}, appearance: { species: 'cheval' },
+      traits: [{ id: 'dresse-monture' }], optionals: [], skills: [], talents: [], trappings: [], spells: [],
+    }],
+    'planDeBestiaire.json': [{ id: 'cheval', type: 'planDeBestiaire', label: 'Cheval du témoin', omis: 'Fixture sans rendu.' }],
+    'montures.json': [{ id, type: 'montures', label: 'Cheval du témoin', creatureIds: [id],
+      m: mouvement, e: 45, trot: true, encPortee: 8, source }],
+  });
+  const a = catalogueDeLaMonture(7);
+  const b = catalogueDeLaMonture(5);
+  for (const [cat, attendu] of [[a, 7], [b, 5], [a, 7]] as const) {
+    const h = hero();
+    const mount = heroMount(h, [beast(h.id, 'cheval-de-monte')], cat);
+    expect(mount?.profile.m).toBe(attendu);
+    expect(mountedSpeedKmh(mount ? [mount] : [], 'trot', cat)).toBe(attendu * 2.5);
+    expect(mountProfileById('cheval-de-monte', cat)?.m).toBe(attendu);
+  }
 });
 
 describe('vitesse de voyage (EDOC 07 l.140 : M × 1,5 / 2,5 / 3 km/h)', () => {
