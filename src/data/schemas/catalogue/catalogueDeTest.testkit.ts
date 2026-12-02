@@ -5,18 +5,23 @@
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import { jugerSousCatalogue } from './references';
-import { composer, type Catalogue, type Composition } from './catalogue';
+import { bibliothequeDe, composer, type Catalogue, type Composition } from './catalogue';
 
 /** Un document déclaré par une suite : ses entrées nomment leurs propres ids (`EntreeVivante`). */
 type DocumentDeTest<D> = D extends readonly (infer E)[] ? readonly EntreeVivante<E>[] : D;
 
-/** Les documents et les règles qu'une suite déclare. */
-export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition'>]?: DocumentDeTest<Catalogue[F]> } & { readonly regles?: Composition['regles'] };
+/** Les documents et les règles qu'une suite déclare. Un catalogue composé ne s'étale pas en livre (`composition`
+ *  refusée) : sa composition s'y perdrait ; ses documents passent par `bibliothequeDe`, ses règles par `regles`. */
+export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition'>]?: DocumentDeTest<Catalogue[F]> }
+  & { readonly regles?: Composition['regles']; readonly composition?: never };
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   const { regles = {}, ...documents } = livre;
   return composer(documents, { regles });
 }
+
+/** Le livre d'où `cat` a été composé : ses documents bruts (`bibliothequeDe`) et ses règles, à étendre en un autre livre. */
+export const livreDe = (cat: Catalogue): LivreDeTest => ({ ...bibliothequeDe(cat), regles: cat.composition.regles });
 
 /** Les règles optionnelles que tout jet et tout dégât lisent (`rule`) : un livre dont la suite joue un flux les déclare. */
 export const REGLES_DES_FLUX: NonNullable<LivreDeTest['reglesOptionnelles.json']> = [

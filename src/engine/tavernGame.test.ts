@@ -5,7 +5,7 @@ import { rollTest, extendedTestStep, type TestResult } from './tests';
 import {
   findTavernGameById, resolveTavernRound, rollTavernTest, TAVERN_FAST_RULE, TAVERN_TEST_DIFFICULTY, tavernFastRegime,
 } from './tavernGame';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const sourceNadj = { book: 'nuits-agitees-et-dures-journees', page: 92 } as const;
 const catalogue = catalogueDeTest({
@@ -21,7 +21,7 @@ const catalogue = catalogueDeTest({
     ref: 'NADJ 16 l.9-11', source: sourceNadj, group: 'Activités', kind: 'flag', default: false,
   }],
 });
-const catalogueRapide = catalogueDeTest({ ...catalogue, regles: { [TAVERN_FAST_RULE]: true } });
+const catalogueRapide = catalogueDeTest({ ...livreDe(catalogue), regles: { [TAVERN_FAST_RULE]: true } });
 
 describe('Jeux de taverne (NADJ 16)', () => {
   it('variante rapide (l.11) : le plus de DR l’emporte — une compétence supérieure gagne le plus souvent', () => {
@@ -92,13 +92,13 @@ describe('Jeux de taverne (NADJ 16)', () => {
   it('lit le même id dans deux catalogues aux fiches et aux régimes distincts', () => {
     const id = 'jeu-prive-de-taverne';
     const a = catalogueDeTest({
-      ...catalogue,
+      ...livreDe(catalogue),
       'tavernGames.json': [
         { id, type: 'tavernGames', label: 'Jeton clair', mode: 'etendu', target: 10, source: sourceNadj },
       ],
     });
     const b = catalogueDeTest({
-      ...catalogueRapide,
+      ...livreDe(catalogueRapide),
       'tavernGames.json': [
         { id, type: 'tavernGames', label: 'Jeton sombre', mode: 'etendu', target: 12, characteristic: 'force', source: sourceNadj },
       ],

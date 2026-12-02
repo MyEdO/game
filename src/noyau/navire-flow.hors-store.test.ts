@@ -38,7 +38,7 @@ import type { Jeu } from './etat';
 import { fixtureText } from '../i18n/fixtureText';
 import { resetData } from '../data/overrides';
 import { seaEvents } from '../data';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { SeaEventDef } from '../engine/seaVoyage';
 import { lierLesTirages, tiragesDuFlow, type Flow } from '../engine/flowCore';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
@@ -82,7 +82,7 @@ function poserLesEvenements(
   const cat = get().catalogue;
   const doc = cat['sea-events.json'];
   banc.recomposer(catalogueDeTest({
-    ...cat,
+    ...livreDe(cat),
     'sea-events.json': { ...doc, [table]: { ...doc[table], entries: entrees as SeaEventDef[] } },
   }));
 }

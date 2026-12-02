@@ -1,5 +1,5 @@
 import { findTrappingById } from '../data';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import {
@@ -86,7 +86,7 @@ it('le premier chargement de la pièce capture une munition compatible du catalo
   const origine = banc.getState().catalogue;
   ouvrirLeBanc({ catalogue: origine });
   const catalogueDeLaPiece = (munition: 'carreau-de-baliste' | 'carreau-nain-norse') => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'siege-engines.json': origine['siege-engines.json'].map((engin) => engin.id === 'baliste'
       ? { ...engin, munitions: [munition] }
       : engin),

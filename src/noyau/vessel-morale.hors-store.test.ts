@@ -17,7 +17,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
 import { deFixe } from '../engine/dice.testkit';
 import { findMoraleFactor } from '../engine/crewMorale';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { texteDe } from '../engine/journal.testkit';
@@ -64,7 +64,7 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
     const a = banc.getState().catalogue;
     const document = a['crew-morale.json'];
     const b = catalogueDeTest({
-      ...a,
+      ...livreDe(a),
       'crew-morale.json': { ...document, factors: document.factors.map((f) => f.id === 'nourriture-biscuits-de-mer'
         ? { ...f, label: 'Biscuits du catalogue B', effect: { ...f.effect, dice: { n: 2, sides: 10 } } }
         : f) },

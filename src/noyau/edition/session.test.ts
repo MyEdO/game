@@ -83,7 +83,7 @@ import { refusDeForme } from '../narratifEdit';
 import { clotureSchema, ouvertureSchema } from '../../data/schemas/grammaire/campagne';
 import { refusDeLEntite, sceneEntitySchema, sceneSchema, type EntiteAJuger } from '../../data/schemas/defs-scenes/scene';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { rectangleDesPonts } from '../../data/schemas/catalogue/poseDesPonts';
 import { massFootprintCells } from '../monde/buildings';
 import { navire, navireDuLivreDeTest, vehiculeDuLivreDeTest } from '../navireDuLivreDeTest.testkit';
@@ -1062,7 +1062,7 @@ describe('le navire de la scène éditée (#3772)', () => {
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du navire', abbr: 'NAV', language: 'VF', folder: null }],
       'vehicles.json': [fiche],
     });
-    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [vehiculeDuLivreDeTest(fiche.id)] });
     const eau = buildScene({ id: 'eau', label: 'Eau', size: [48, 32], terrain: 'eau', metresPerTile: 2 });
     const coque = navire('E', { pos: { x: 14, y: 14 } });
     const projet = { scenes: [{ ...eau, entities: [coque] }], narratif: NARRATIF_VIDE } as ProjetDEdition;
@@ -1494,7 +1494,7 @@ describe('les rencontres de la scène éditée, par la table d’écriture de le
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du quai', abbr: 'QUAI', language: 'VF', folder: null }],
       'vehicles.json': [{ ...fiche, ship }, routier],
     });
-    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [{ ...fiche, hull: undefined, ship }, routier] });
     const scene: Scene = {
       ...emptyScene('quai', 18, 18),
       entities: [

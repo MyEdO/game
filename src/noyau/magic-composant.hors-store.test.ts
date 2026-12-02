@@ -3,7 +3,7 @@
  * d'inventaire lié à un Sort, consumé au point d'incantation ; achat (LDB 46 l.113, LDB 49 l.5) ; liaison
  * du joueur et du PNJ ; perte de Blessures du lanceur ogre (ADE II 02 l.769).
  */
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -142,7 +142,7 @@ describe('achat d’un composant (LDB 46 l.113 ; LDB 49 l.5)', () => {
     const composantId = 'composant-d-incantation';
     const libelle = 'Composant du banc de Sorcellerie';
     const catalogue = catalogueDeTest({
-      ...fond,
+      ...livreDe(fond),
       'trappings.json': fond['trappings.json'].map((objet) =>
         objet.id === composantId ? { ...objet, label: libelle } : objet),
       'spells.json': [...fond['spells.json'], sort],

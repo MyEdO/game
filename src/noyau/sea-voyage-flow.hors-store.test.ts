@@ -3,7 +3,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { windForces } from '../engine/seaWeather';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -122,7 +122,7 @@ function poserLesEvenementsDeBord(entrees: EvenementDeBordDeFixture[]): void {
   const cat = get().catalogue;
   const doc = cat['sea-events.json'];
   banc.recomposer(catalogueDeTest({
-    ...cat,
+    ...livreDe(cat),
     'sea-events.json': { ...doc, boardEvents: { ...doc.boardEvents, entries: entrees as typeof doc.boardEvents.entries } },
   }));
 }
@@ -180,7 +180,7 @@ function cataloguesDuJour() {
     const mod = a ? 0 : 1;
     const axe = (id: string, label: string) => ({ id, label: `${label} ${version}`, source });
     const cat = catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Météo de test', abbr: 'TEST', language: 'VF', folder: null }],
       'sea-weather.json': {
         ...meteo, source,
@@ -1164,7 +1164,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const meteo = origine['sea-weather.json'];
     const source = { book: 'livre-vent-de-test', page: 1 };
     const catalogueDuVent = (a: boolean) => catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent de test', abbr: 'TEST', language: 'VF', folder: null }],
       'sea-weather.json': {
         ...meteo, source,
@@ -1178,7 +1178,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     const catB = catalogueDuVent(false);
     const meteoB = catB['sea-weather.json'];
     const catBEchec = catalogueDeTest({
-      ...catB,
+      ...livreDe(catB),
       'sea-weather.json': { ...meteoB, affaler: { ...meteoB.affaler, driftPctOfSpeed: 25, failCritLocation: 'coque' } },
     });
     const equipage = structuredClone(get().party);
@@ -1579,7 +1579,7 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
           'mer-carte-orientation-dr', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
         ].some((requise) => requise === id)),
     });
-    const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
+    const catB = catalogueDeTest({ ...livreDe(catA), 'vehicles.json': [hostile, repli, designee] });
     const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
       id: 'enc-abordage', enemies: [
         { vehicule: { id: repli.id }, side: 'allie', pos: { x: 3, y: 5 } },
@@ -3957,7 +3957,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     const meteo = origine['sea-weather.json'];
     const nav = origine['sea-navigation.json'];
     const sousExposition = (second: boolean) => catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Exposition de test', abbr: 'TEST', language: 'VF', folder: null }],
       'sea-navigation.json': { ...nav, workPeriodHours: { ...nav.workPeriodHours, voile: second ? 4 : 8, source } },
       'sea-weather.json': { ...meteo, source, temperatures: meteo.temperatures.map((temp) => temp.id === 'chaude'
@@ -3968,7 +3968,7 @@ describe('Exposition en mer — une étape influençable par Test, une cascade p
     const a = sousExposition(false);
     const b = sousExposition(true);
     const sansEnjeu = catalogueDeTest({
-      ...b, 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
+      ...livreDe(b), 'stakes.json': b['stakes.json'].filter((st) => !(st.cascade === 'voyage' && st.id === 'voyage-exposition')),
     });
     const porteur = combattantDeTest({
       id: get().party[0].id, kind: 'heros', characteristics: { endurance: 40 },

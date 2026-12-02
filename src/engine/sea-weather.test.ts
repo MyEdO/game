@@ -1,4 +1,4 @@
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   rollSeaWeather, rollWindDirection, windAspect, tickWindForce, tickWindForceDay, windEffect, windAdjustedM,
@@ -288,7 +288,7 @@ describe('effets d’ambiance — Précipitations / Température / Visibilité (
     expect(dailyWaterLitres('mediane', catMeteo)).toBe(3); // régime de bord « 2 à 3 litres » (MDG 14 l.242)
   });
   it('règle `mer-eau-litres-mediane` surchargée (borne basse 2 L) : suit la surcharge', () => {
-    const deuxLitres = catalogueDeTest({ ...catMeteo, regles: { 'mer-eau-litres-mediane': 2 } });
+    const deuxLitres = catalogueDeTest({ ...livreDe(catMeteo), regles: { 'mer-eau-litres-mediane': 2 } });
     for (const cat of [deuxLitres, catMeteo, deuxLitres]) {
       expect(dailyWaterLitres('mediane', cat)).toBe(cat === deuxLitres ? 2 : 3);
       expect(dailyWaterLitres('caniculaire', cat)).toBe(4);
