@@ -1063,9 +1063,9 @@ export const FLOWS = paresseux({
         const ad = p.result?.attackerDetail;
         if (!ad) return null; // rien à forcer sans jet d'attaque
         // INVARIANT (#1000) : ce forçage-ci porte TOUJOURS sa garantie, car un `pendingAttack` ne vit
-        // jamais face à une défense déjà forcée — `jetValider('defense')` repose le pending puis appelle
-        // `jetValider('attaque')` dans le MÊME tour de boucle, qui le nulle avant tout retour (combatSlice.ts).
-        // Un chemin qui rouvrirait l'attaque après la fenêtre devra composer `opposedForcingCancelled`.
+        // jamais face à une défense déjà forcée — `jetValider('defense')` résout le coup sans reposer le slot
+        // (`combatSlice.resoudreLeCoup`, #5636). Un chemin qui rouvrirait l'attaque après la fenêtre devra
+        // composer `opposedForcingCancelled`.
         const defSL = p.result!.defenderDetail?.sl ?? 0;
         // Dé PAR DÉFAUT : « vous choisissez le résultat » (LDB 17 l.68) = LE MEILLEUR (`bestForcedRoll`,
         // policy-aware), jamais le dé raté courant. Test opposé : « vous l'emportez avec au moins DR +1 ».
@@ -1151,7 +1151,7 @@ export const FLOWS = paresseux({
         bus.emit(EVT.SCENE_DIRTY);
         return;
       }
-      if (pa?.cleave) { set({ pendingAttack: null }); return get().fenetreFermer('frappeMortelle'); } // annuler = terminer le balayage (sa sortie clôt la cascade)
+      if (pa?.cleave) return get().fenetreFermer('frappeMortelle'); // annuler = terminer le balayage (sa sortie ferme l'offre, `fermerLEnchainement`)
       fermer();
     },
   }),
@@ -1165,6 +1165,12 @@ export const FLOWS = paresseux({
   defense: () => makeRollFlow<PendingDefense>({
     key: 'pendingDefense',
     rolled: (p) => !!p.result,
+    // La fenêtre ne se ferme que depuis SON étape, au curseur de la séquence de combat : les étapes qui la précèdent
+    // (Critique, Déviation du coup d'avant) se jouent d'abord (#1765).
+    cloture: (_p, s) => {
+      const seq = s.pendingCascade;
+      return seq?.purpose === 'combat' && seq.participants[seq.cursor]?.jet === 'defense' ? null : 'etapesDues';
+    },
     actor: (s, p) => porteurParId(s, p.defenderId),
     // Résolveur UNIQUE (`caps.forced`) : seul le jet du défenseur se (re)joue (`p.atk` figé).
     caps: {

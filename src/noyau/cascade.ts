@@ -184,12 +184,13 @@ export type CascadeTableFold = (step: CascadeStep, get: Get) => CascadeStep;
 
 /** La clôture de cascade (`dispatchCascadeDone`, `combatSlice`), qui ferme sur le propriétaire de
  *  l'état : `brancherLeJeu` la pose. Lue par la reprise d'une séquence que le pilote immédiat a
- *  parquée (`resumeSuspendedCascade`), par « Tout résoudre » (`toutResoudre`) et par la journée de
- *  route allée au bout (`jouerLaJournee`). */
-type ClotureDeCascade = (done: PendingCascade) => void;
+ *  parquée (`resumeSuspendedCascade`), par « Tout résoudre » (`toutResoudre`), par la journée de
+ *  route allée au bout (`jouerLaJournee`) et par la sortie d'hôte (`sortirDeLHote`), qui la joue comme la
+ *  validation d'une étape : `null` quand la séquence n'a pas de dénouement à rendre. */
+type ClotureDeCascade = (done: PendingCascade | null) => void;
 let clotureInjectee: ClotureDeCascade | undefined;
 export function setClotureDeCascade(fn: ClotureDeCascade | undefined): void { clotureInjectee = fn; }
-function clotureDeCascade(done: PendingCascade): void {
+function clotureDeCascade(done: PendingCascade | null): void {
   if (!clotureInjectee) throw new Error('[cascade] clôture de cascade non posée (`brancherLeJeu`)');
   clotureInjectee(done);
 }
@@ -1028,7 +1029,7 @@ export function poserLeDeDEtape(s: Jeu, get: Get, cur: CascadeStep, roll: number
  * l'immédiat commitent sur un tableau LOCAL, et une écriture au store leur passait à côté (elle était
  * écrasée par « Tout résoudre », et jouée trop tard par l'immédiat).
  */
-let fenetreInsertion: { apres: string; inseres: CascadeStep[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null } | null = null;
+let fenetreInsertion: { apres: string; inseres: CascadeStep[]; retires: string[]; seqBase: number; purpose?: PendingCascade['purpose']; dernier: string | null; bornes: BornesDuFragment | null } | null = null;
 
 /**
  * Ce qu'un fragment APPENDU apporte à la séquence OUTRE ses étapes (doctrine du slot) : ses bornes de
@@ -1401,10 +1402,11 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   const enSlot = get().pendingCascade;
   const dansLeSlot = !!enSlot && enSlot.participants.some((x) => x.id === step.id);
   const seqBase = Math.max(pilote.seq, dansLeSlot ? enSlot.seq : 0);
-  fenetreInsertion = { apres: step.id, inseres: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null };
+  fenetreInsertion = { apres: step.id, inseres: [], retires: [], seqBase, purpose: pilote.purpose, dernier: null, bornes: null };
   let out: ReturnType<CascadeApplier>;
   let lines: RecapLine[];
   let insereesParLApplier: CascadeStep[];
+  let retires: string[];
   let bornes: BornesDuFragment | null;
   try {
     const differesAvant = comptePorteursDeSuite(get());
@@ -1428,6 +1430,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
     cloturer(get, set, differe, [...echecsDeLEtape(step), ...(out?.suiteGardee ? [] : step.meta?.apresSuite ?? [])]);
   } finally {
     insereesParLApplier = fenetreInsertion?.inseres ?? [];
+    retires = fenetreInsertion?.retires ?? [];
     bornes = fenetreInsertion?.bornes ?? null;
     fenetreInsertion = fenetreAvant;
   }
@@ -1464,6 +1467,8 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // pilotes relisent, donc l'insertion ne dépend plus de qui pilote.
   const inseres = [...(out?.insert ?? []), ...insereesParLApplier];
   if (inseres.length) next = [...next.slice(0, i + 1), ...inseres, ...next.slice(i + 1)];
+  // Un hôte SORTI pendant l'application (`sortirDeLHote`, hors curseur) ne revient pas avec le tableau du pilote.
+  if (retires.length) next = next.filter((x) => !retires.includes(x.id));
   // TRONCATURE (`stopSequence`) : les étapes restantes n'existent plus — aucun pilote n'a de « reste »
   // à résoudre, à préserver dans `suspendedCascades`, ni à rejouer. Lue ICI, une seule fois, pour les
   // trois. `insert` d'une même conséquence reste honoré : on tronque APRÈS lui (une conséquence peut
@@ -1597,15 +1602,13 @@ export function sequenceDuPiloteAContexteHorsCombat(s: Pick<Jeu, 'pendingCascade
 const enSortieDHote = new WeakSet<Get>();
 
 /**
- * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot (`libere`) se vide et l'étape `jet` au curseur se marque validée
+ * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot (`libere`) se vide et l'étape au curseur se marque validée
  * (`committed`) dans le MÊME état — sans quoi l'état intermédiaire (slot vide, curseur encore posé dessus) est un hôte
- * orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur. Une autre étape au curseur (la défense déjà validée d'une
- * ré-entrée d'attaque) n'est pas touchée : seul le slot se vide.
+ * orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur.
  */
-export function rendreLHoteAuCurseur(set: Set, jet: NonNullable<CascadeStep['jet']>, libere: PatchDeFlux): void {
+function rendreLHoteAuCurseur(set: Set, libere: PatchDeFlux): void {
   set((s) => {
-    const casc = s.pendingCascade;
-    if (casc?.participants[casc.cursor]?.jet !== jet) return libere;
+    const casc = s.pendingCascade!;
     return { ...libere, pendingCascade: { ...casc, participants: casc.participants.map((st, i) => (i === casc.cursor ? { ...st, committed: true } : st)) } };
   });
 }
@@ -1617,11 +1620,14 @@ export function rendreLHoteAuCurseur(set: Set, jet: NonNullable<CascadeStep['jet
  * slot vidé (`rendreLHoteAuCurseur`), puis par le pilote interactif (`advanceCascade`), et sa suite se joue COMME SA
  * CONSÉQUENCE, dans la fenêtre d'insertion de son commit (`commitStep`) : ce qu'elle pousse est la suite immédiate de
  * l'hôte ; seulement ensuite le curseur passe à l'étape suivante, et la séquence allée au bout se dénoue
- * (`clotureDeCascade`). L'hôte est l'étape non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere`
- * vide ; hors du curseur, aucune étape n'est validée à sa place : il sort de la séquence (curseur gardé sur la même
- * étape) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile (`reprendreLaPile`, muette
- * tant qu'une sortie joue sa suite), après sa suite entière. La suite CONFIÉE à l'étape-hôte (`meta.apresSuite`,
- * #2689) suit toujours la sienne : au commit quand l'hôte est validé, ici sinon — annulation comprise.
+ * (`clotureDeCascade`). La clôture se joue comme celle d'une étape validée (`combatSlice.validerLEtape`), sans
+ * dénouement quand la séquence continue ou que son pilote immédiat l'a close en combat (#5636). L'hôte est l'étape
+ * non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere` vide ; hors du curseur, aucune étape
+ * n'est validée à sa place : il sort de la séquence (curseur gardé sur la même étape, et retiré du tableau d'une
+ * application en cours : `retires`) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile
+ * (`reprendreLaPile`, muette tant qu'une sortie joue sa suite), après sa suite entière. La suite CONFIÉE à
+ * l'étape-hôte (`meta.apresSuite`, #2689) suit toujours la sienne : au commit quand l'hôte est validé, ici sinon —
+ * annulation comprise.
  */
 export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: () => void): void {
   const sequence = get().pendingCascade;
@@ -1644,12 +1650,15 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: ()
       set(libere);
       suiviDeLaSuiteConfiee(undefined);
     } else if (auCurseur?.jet && estLHote(auCurseur)) {
-      rendreLHoteAuCurseur(set, auCurseur.jet, libere);
-      const denouee = avancerDepuis(get, set, suite);
-      if (denouee) clotureDeCascade(denouee);
+      rendreLHoteAuCurseur(set, libere);
+      clotureDeCascade(avancerDepuis(get, set, suite));
     } else {
       const { participants, cursor } = sequence;
       const hote = participants.findIndex(estLHote);
+      // Sortie pendant l'application d'une étape de la même séquence : le commit repart de SON tableau, il en
+      // retire l'hôte sorti (`retires`).
+      const fenetre = fenetrePour(sequence, sequence.purpose);
+      if (fenetre && hote >= 0) fenetre.retires.push(participants[hote].id);
       set(hote < 0 ? libere : { ...libere, pendingCascade: { ...sequence, participants: participants.filter((_, i) => i !== hote), cursor: hote < cursor ? cursor - 1 : cursor } });
       suiviDeLaSuiteConfiee(participants[hote]);
     }

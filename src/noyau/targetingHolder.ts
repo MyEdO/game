@@ -13,7 +13,7 @@
  */
 import type { Jeu } from './etat';
 import type { HorsModalCoveredKey } from './modalArbiter';
-import { sansCorps } from './slotsDeJet';
+import { enchainementOuvert, sansCorps } from './slotsDeJet';
 
 type PendingCastEnCours = NonNullable<Jeu['pendingCast']>;
 
@@ -81,14 +81,16 @@ export function targetingHolder(s: EtatDuCiblage): TargetingHolder | undefined {
   return d.genre === 'zone' ? PORTEUR_PAR_ZONE[d.zone.source] : PORTEUR_PAR_GENRE[d.genre];
 }
 
-/** Le coup en cours est-il FERMÉ ? L'étape au curseur a rendu son corps (validée, ou slot vidé par sa
- *  confirmation : `sansCorps`) et aucune étape après elle n'attend sa validation : une fenêtre qui
+/** Le coup en cours est-il FERMÉ ? Le curseur est sur l'offre de frappe suivante sans frappe posée
+ *  (`enchainementOuvert`, #5636), quoi qu'il y ait derrière elle ; ou l'étape au curseur a rendu son corps
+ *  (validée, ou slot vidé : `sansCorps`) et aucune étape après elle n'attend sa validation : une fenêtre qui
  *  suspend le coup (défense surfacée, Déviation, sauvegarde) le garde ouvert jusqu'à ce qu'elle soit
  *  jouée. LDB 14 l.9, LDB 85 l.362. */
 export function coupFerme(s: Partial<Jeu>): boolean {
   const seq = s.pendingCascade;
   if (!seq || seq.purpose !== 'combat') return true;
   const cur = seq.participants[seq.cursor];
+  if (enchainementOuvert(s, cur) && sansCorps(s, cur)) return true;
   return (!cur || !!cur.committed || sansCorps(s, cur)) && seq.participants.slice(seq.cursor + 1).every((p) => p.committed);
 }
 

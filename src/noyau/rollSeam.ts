@@ -45,7 +45,7 @@ import type {
 } from './pendings';
 import type { BuiltCascadeStep } from './stepBrand';
 import type { PlayerText } from '../i18n/playerText';
-import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
+import { enchainementOuvert, PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { designeDuSujet, rollLine, type RollLineDecl, type RollLineSpec } from './ligneDeJet';
 import type { OupsResolved } from '../engine/oups';
 import type { RecapLine } from './recapLine';
@@ -1580,11 +1580,12 @@ export type HostSpec = HostOwner & (
  *
  * Le pending DOIT déjà être posé : une étape hôte sans sa donnée ouvre une fenêtre que son hook ne
  * sait pas rendre, et que l'auto-résolution de cadence valide à vide. Le mint le VÉRIFIE (DEV :
- * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir.
+ * throw), d'où le `get` — un constructeur pur ne pourrait pas le savoir. L'offre de frappe suivante a pour
+ * donnée l'enchaînement ouvert de son acteur (`slotsDeJet.enchainementOuvert`, #5636).
  */
 export function hostStep(get: Get, spec: HostSpec): BuiltCascadeStep | undefined {
   const slot = PENDING_BY_JET[spec.jet];
-  if (slot && get()[slot] == null) {
+  if (slot && get()[slot] == null && !enchainementOuvert(get(), spec)) {
     refusePorte(`hôte « ${spec.id} » (jet:'${spec.jet}') : \`${slot}\` n'est pas posé — la fenêtre n'aurait `
       + 'aucune donnée à rendre, et la cadence auto la validerait à vide. Aucune fenêtre ouverte.');
     return undefined;

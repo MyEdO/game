@@ -9,7 +9,7 @@ import type { PlayerText, SansMarqueNonAffichable } from '../i18n/playerText';
 import { porteurEnVue } from './visionDuGroupe';
 import type { Jeu, BattleState, ShootingStanceKey, GesteDeSuite, TourEnCours, AllureDeLIA } from './etat';
 import { cleDeTour, tourEnCoursDe } from './etat';
-import type { Get, Set as SetFn } from './flowTypes';
+import type { Get, PatchDeFlux, Set as SetFn } from './flowTypes';
 import type {
   PendingCast,
   PendingDeviation,
@@ -719,7 +719,7 @@ import {
   type AttackOption,
 } from './combatManeuvers';
 import type { ArgumentsDuReglage } from './reglagesDuJet';
-import type { HostJet } from './slotsDeJet';
+import { sansCorps, type HostJet } from './slotsDeJet';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import {
   runCascadeImmediate,
@@ -728,7 +728,7 @@ import {
   pushStep,
   evaluerRangeeBatch,
   sortirDeLHote,
-  stepReady,
+  etapesDeLaFenetre,
   type TableStepDef,
   type CascadeApplier,
   jouerLesFenetresDuPiloteIA,
@@ -787,7 +787,7 @@ import { ligneDeContraction } from './contraction';
 import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
 import { dataLabel, psychologyLabel, structureCriticalsLabel } from '../data';
-import { coupFerme, zoneEnPose, type ZoneEnPose } from './targetingHolder';
+import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
@@ -3763,9 +3763,12 @@ export function jouerLApresCoup(get: Get, set: SetFn, q: QueueDuCoup): boolean {
         if (reactionDeBouclierEnDegats(get, set, attacker, target, q))
           return jouerLaFrappePassive(get, set, attacker, target, q, suivant, { id: 'reactionDeBouclier' });
         break;
-      case 'suite':
-        if (jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite)) return true;
+      case 'suite': {
+        const suspendu = jouerLaSuiteDuCoup(get, set, attacker, target, q.weapon, q.res, q.suite);
+        reconcilierLOffre(get, set, attacker);
+        if (suspendu) return true;
         break;
+      }
     }
   }
   return false;
@@ -4519,8 +4522,8 @@ export function surfacedDefensePending(s: Jeu, attacker: Combatant, target: Comb
  * INTERPOSITION de la défense sur le chemin d'attaque PILOTÉE (`jetValider('attaque')`) : le jet d'attaquant est
  * FIGÉ et FINAL (Chance/Pacte/Résilience déjà joués), le défenseur surfacé joue MAINTENANT sa défense dans
  * SA fenêtre. Gardes = `surfacedDefensePending` (source unique, partagée avec l'affichage). `pa` voyage sur le
- * `pendingDefense` : `jetValider('defense')` le rend à `jetValider('attaque')` avec le résultat OPPOSÉ, de sorte que le
- * chemin d'application de l'attaque reste UNIQUE. Retourne true si la fenêtre s'est ouverte.
+ * `pendingDefense` : `jetValider('defense')` le rend à la résolution du coup (`combatSlice.resoudreLeCoup`) avec le
+ * résultat OPPOSÉ, de sorte que le chemin d'application de l'attaque reste UNIQUE. Retourne true si la fenêtre s'est ouverte.
  */
 export function openSurfacedDefense(get: Get, set: SetFn, attacker: Combatant, target: Combatant, weapon: Weapon, pa: PendingAttack): boolean {
   if (!surfacedDefensePending(get(), attacker, target, weapon, pa)) return false;
@@ -4647,9 +4650,9 @@ export function poserLeTestDeMain(set: SetFn, attacker: Combatant, hand: Main, p
 }
 
 /** Pose `pa` dans son slot et l'étape `attack` qui le rend, appendue à la séquence de combat ouverte ou
- *  dans une séquence neuve. Mint UNIQUE de l'étape d'attaque : `openAttackCascade` et la frappe suivante
- *  d'un enchaînement (`combatSlice.poserLaFrappeSuivante`). */
-export function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, title: string, icon?: IconId): boolean {
+ *  dans une séquence neuve (`openAttackCascade`). La frappe suivante d'un enchaînement pose son slot sur
+ *  l'offre que le coup a poussée (`reconcilierLOffre`). */
+function poserLEtapeDAttaque(get: Get, set: SetFn, pa: PendingAttack, title: string, icon?: IconId): boolean {
   set({ pendingAttack: pa });
   // Une chaîne d'attaques (balayage, deux armes, gratuite) rejoint la séquence déjà ouverte : l'id se
   // distingue par le compteur de la séquence d'accueil (#1852).
@@ -5017,6 +5020,36 @@ function frapperDeLaSecondeParLaMachine(get: Get, set: SetFn, attacker: Combatan
   // Un tir dévié n'oppose personne (LDB 14 l.116).
   if (!victim && maybeOpenDefense(get, set, attacker, cible, weapon, suite, undefined, res)) return true;
   return applyAttackResult(get, set, attacker, victim ?? cible, weapon, res, { suite }) === MAIN_RENDUE;
+}
+
+/** Une OFFRE de frappe suivante de `acteurId` : son étape `attaque` non validée, sans frappe posée (#5636). */
+function estUneOffre(s: Jeu, st: CascadeStep, acteurId: string): boolean {
+  return st.jet === 'attaque' && !st.committed && st.actorId === acteurId && sansCorps(s, st);
+}
+
+/**
+ * L'OFFRE DE FRAPPE SUIVANTE (#5636), jouée au temps `suite` de l'après-coup juste après `jouerLaSuiteDuCoup`, donc
+ * après les gratuites « à la touche » et la défense qu'elles ouvrent : un
+ * enchaînement ouvert (`pendingCleave`, `pendingDualStrike`) de l'attaquant a UNE étape `attaque` sans donnée dans
+ * la séquence de combat, poussée derrière ce que le coup a poussé ; un enchaînement fermé n'en garde aucune
+ * (`fermerLEnchainement`). Réconciliation : un coup qui rouvre l'enchaînement déjà offert n'en pousse pas une seconde.
+ */
+function reconcilierLOffre(get: Get, set: SetFn, attacker: Combatant): void {
+  const s = get();
+  const ouvert = s.pendingCleave?.attackerId === attacker.id || s.pendingDualStrike?.attackerId === attacker.id;
+  const etapes = s.pendingCascade?.purpose === 'combat' ? [...s.pendingCascade.participants, ...etapesDeLaFenetre()] : etapesDeLaFenetre();
+  const offerte = etapes.some((st) => estUneOffre(s, st, attacker.id));
+  if (ouvert && !offerte) pushHost(get, set, (index) => ({ id: `attack-jet-${index}`, kind: 'jetDAttaque', jet: 'attaque', actorId: attacker.id }));
+  else if (!ouvert && offerte) fermerLEnchainement(get, set, {});
+}
+
+/**
+ * FERMER L'ENCHAÎNEMENT (#5636) — renoncer, 2ᵉ main ratée, arme absente, maillon annulé, fermeture par un coup :
+ * l'offre de frappe suivante sort par la sortie d'hôte, dans le même état que la fenêtre fermée (`libere` : le pending
+ * d'enchaînement, la restitution de l'Action).
+ */
+export function fermerLEnchainement(get: Get, set: SetFn, libere: Pick<PatchDeFlux, 'pendingCleave' | 'pendingDualStrike' | 'battle'>): void {
+  sortirDeLHote(get, set, { pendingAttack: null, ...libere }, () => {});
 }
 
 /**
@@ -5784,23 +5817,6 @@ export function castRefused(get: Get, set: SetFn, actor: Combatant, msg: string)
   journaliser(get, set, [ligneDeTexte(msg)], 'sort', { actorId: actor.id });
 }
 
-/** Avance l'étape-jet d'attaque de la cascade combat à la FIN de la chaîne (l'hôte au curseur a rendu sa donnée,
- *  `cascade.stepReady`, et aucun enchaînement balayage/dual ne tient la main) → conséquences inline (Coup Critique
- *  foldé) ou reprise. La cascade reste ouverte pendant la chaîne ; on n'avance qu'au bout. Partagé par
- *  jetValider('attaque') / fenetreFermer('frappeMortelle') / fenetreFermer('secondeFrappe') (zéro duplication).
- *  L'étape 'defense' est admise pour l'INTERPOSITION de défense surfacée (#989) : le curseur y passe à
- *  l'ouverture de la fenêtre, et l'application de l'attaque (reprise de `jetValider('attaque')`) l'enchaîne au bout.
- *  Un enchaînement en cours ne retient pas le curseur quand le coup est SUSPENDU (`coupFerme`) : il passe
- *  sur l'étape que la suspension a poussée, et la chaîne attend qu'elle soit jouée.
- *  Une fenêtre que l'application du coup a ouverte derrière l'hôte (défense d'un maillon de balayage) est une
- *  étape suivante, que le curseur rejoint. #5590 */
-export function advanceCombatJet(get: () => Jeu): void {
-  const seq = get().pendingCascade;
-  const cur = seq?.purpose === 'combat' ? seq.participants[seq.cursor] : undefined;
-  if (cur && (cur.jet === 'attaque' || cur.jet === 'defense') && stepReady(cur, get())
-    && ((!get().pendingCleave && !get().pendingDualStrike) || !coupFerme(get()))) get().jetValider('cascade');
-}
-
 /** Jet d'attaque (verbe `lancer` du flux `attaque`, `FLOWS.attaque.onRoll`). */
 export function lancerLAttaque(get: Get, set: SetFn): void {
   const { battle, pendingAttack: pa } = get();
@@ -5817,8 +5833,7 @@ export function lancerLAttaque(get: Get, set: SetFn): void {
     const etat = get();
     const refus = weapon.type === 'distance' ? tr('cf.ligneDeVueMasquee') : tr('cs.meleeOutOfRange');
     if (!controlsCombatant(etat, attacker) || !refuserAuSiegeAgissant(etat, refus)) etat.ecrireAuJournal(ligneDeTexte(refus));
-    set({ pendingAttack: null });
-    advanceCombatJet(get); // défense en profondeur : ne JAMAIS laisser la cascade d'attaque orpheline (sinon soft-lock de fin de tour)
+    sortirDeLHote(get, set, { pendingAttack: null }, () => {});
     return;
   }
   // Contexte du jet FIGÉ sur le pending (#1153) : l'OBJET arme réellement tiré, la distance et la

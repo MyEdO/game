@@ -49,7 +49,19 @@ export const PORTEURS_D_ETAPE: readonly PorteurDEtape[] = Object.values(PENDING_
  * Prédicat PUR (aucun runtime importé) et TOTAL sur les `HostJet`.
  */
 export function hoteOrphelin(s: Partial<Jeu>, step: CascadeStep | undefined): boolean {
-  return !!step && !step.committed && sansCorps(s, step);
+  return !!step && !step.committed && sansCorps(s, step) && !enchainementOuvert(s, step);
+}
+
+/**
+ * OFFRE DE FRAPPE SUIVANTE (#5636) — l'étape `attaque` non validée de l'acteur dont l'enchaînement est ouvert
+ * (`pendingCleave`, `pendingDualStrike`) : son corps est cet enchaînement, la fenêtre hors modale qui tient la
+ * main jusqu'à ce que la frappe suivante pose son slot ou que l'enchaînement se ferme. Lu par `hoteOrphelin`
+ * (le curseur s'y pose), `hoteEnAttente` (il s'y arrête), `targetingHolder.coupFerme` et le mint
+ * (`rollSeam.hostStep`).
+ */
+export function enchainementOuvert(s: Partial<Jeu>, step: Pick<CascadeStep, 'jet' | 'committed' | 'actorId'> | undefined): boolean {
+  if (step?.jet !== 'attaque' || step.committed || !step.actorId) return false;
+  return s.pendingCleave?.attackerId === step.actorId || s.pendingDualStrike?.attackerId === step.actorId;
 }
 
 /**
@@ -76,15 +88,15 @@ export function sansCorps(s: Partial<Jeu>, step: CascadeStep | undefined): boole
 
 /**
  * HÔTE EN ATTENTE (#1765) — « cette étape-jet attend que sa fenêtre rende sa donnée » : elle n'est pas validée
- * (`committed`) et sa donnée manque — le slot vit encore, ou, pour la Maladresse (#3982), dont la donnée vit SUR
- * l'étape, les Oups ! ne sont pas tirés (`step.maladresse.result`). Le curseur ne la franchit pas — ni par un
- * « Suivant », ni par « Tout lancer » : c'est sa fenêtre qui la rend (`jetValider('defense')` pose `committed`,
- * `jetValider('attaque')` vide son slot, `jetLancer('maladresse')` tire les Oups !). Prédicat PUR et TOTAL sur les
- * `HostJet`, lu par `cascade.stepReady`.
+ * (`committed`) et sa donnée manque — le slot vit encore, l'offre de frappe suivante tient son enchaînement
+ * ouvert (`enchainementOuvert`, #5636), ou, pour la Maladresse (#3982), dont la donnée vit SUR l'étape, les
+ * Oups ! ne sont pas tirés (`step.maladresse.result`). Le curseur ne la franchit pas — ni par un « Suivant », ni
+ * par « Tout lancer » : c'est sa fenêtre qui la rend par la sortie d'hôte (`cascade.sortirDeLHote`), ou
+ * `jetLancer('maladresse')` qui tire les Oups !. Prédicat PUR et TOTAL sur les `HostJet`, lu par `cascade.stepReady`.
  */
 export function hoteEnAttente(s: Partial<Jeu>, step: CascadeStep): boolean {
   if (!step.jet || step.committed) return false;
   if (step.jet === 'maladresse') return step.maladresse?.result == null;
   const slot = PENDING_BY_JET[step.jet];
-  return slot != null && s[slot] != null;
+  return (slot != null && s[slot] != null) || enchainementOuvert(s, step);
 }

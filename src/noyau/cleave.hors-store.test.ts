@@ -400,20 +400,27 @@ describe('Balayage en combat (store)', () => {
     expect(banc.getState().battle!.combatants.find((c) => c.id === E2.id)!.wounds.current).toBeLessThan(e2Before);
   });
 
-  it('la frappe suivante du balayage se rend dans la MÊME étape `attaque`, rouverte (#1852, `advanceCombatJet`)', () => {
-    const { E2 } = balayageDuHerosOuvert();
+  it('la frappe suivante du balayage se pose sur l’offre que le coup a poussée derrière son hôte, puis la valide (#5636)', () => {
+    const { H, E2 } = balayageDuHerosOuvert();
     const avant = banc.getState().pendingCascade!;
-    const etape = avant.participants[avant.cursor];
-    const attaques = avant.participants.filter((st) => st.jet === 'attaque').length;
-    expect(etape, 'la frappe primaire a rendu son étape').toMatchObject({ jet: 'attaque', committed: true });
+    const hote = avant.participants.findIndex((st) => st.jet === 'attaque' && st.committed);
+    const offre = avant.participants[avant.cursor];
+    expect(hote, 'la frappe primaire a rendu son étape, validée').toBeGreaterThanOrEqual(0);
+    expect(avant.cursor, 'l’offre suit l’hôte').toBeGreaterThan(hote);
+    expect(offre, 'le curseur est sur l’offre de l’attaquant, non validée').toMatchObject({ jet: 'attaque', actorId: H.id });
+    expect(offre.committed).toBeFalsy();
+    expect(banc.getState().pendingAttack, 'l’offre n’a pas de frappe posée').toBeNull();
+    expect(avant.participants.filter((st) => st.jet === 'attaque' && !st.committed), 'une seule offre').toHaveLength(1);
     banc.getState().frapperEnBalayage(E2.id);
-    const apres = banc.getState().pendingCascade!;
-    const cur = apres.participants[apres.cursor];
-    expect(cur.id, 'la frappe suivante tient l’étape de la précédente').toBe(etape.id);
-    expect(cur.jet).toBe('attaque');
-    expect(cur.committed, 'l’étape est rouverte pour sa nouvelle donnée').toBeFalsy();
+    const pose = banc.getState().pendingCascade!;
+    expect(pose.participants[pose.cursor].id, 'la frappe suivante tient l’offre').toBe(offre.id);
     expect(banc.getState().pendingAttack, 'son slot porte la frappe suivante').toMatchObject({ targetId: E2.id, cleave: true });
-    expect(apres.participants.filter((st) => st.jet === 'attaque'), 'aucune étape `attaque` de plus').toHaveLength(attaques);
+    expect(pose.participants.filter((st) => st.jet === 'attaque'), 'aucune étape `attaque` de plus').toHaveLength(avant.participants.filter((st) => st.jet === 'attaque').length);
+    banc.getState().jetLancer('attaque');
+    banc.getState().jetValider('attaque');
+    const apres = banc.getState().pendingCascade;
+    expect(apres?.participants.find((st) => st.id === offre.id)?.committed ?? true, 'l’offre est validée par sa sortie d’hôte').toBe(true);
+    expect(banc.getState().pendingAttack).toBeNull();
   });
 
   it('Héros plus grand, manœuvre gratuite (Morsure) : pendingCleave s’ouvre après la touche, comme pour une attaque (LDB 14 l.9, LDB 85 l.362)', () => {
