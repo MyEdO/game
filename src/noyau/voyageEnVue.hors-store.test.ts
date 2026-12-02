@@ -40,7 +40,7 @@ describe('les journées closes d’un trajet en vue (#4574)', () => {
     const banc = ouvrirLeBanc();
     const carte = scenario.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
-    const rencontre = encounterTable('dangereuses')[0];
+    const rencontre = encounterTable('dangereuses', banc.getState().catalogue)[0];
     const evenement: RecapEvent = {
       source: { table: 'rencontres-dangereuses', id: rencontre.id }, title: rencontre.label, text: rencontre.desc, jet: { naturel: 40, effectif: 40 }, tone: 'echec',
     };

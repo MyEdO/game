@@ -11,7 +11,9 @@ import { moraleBase } from '../engine/crewMorale';
 import { manannBase } from '../engine/seaVoyage';
 import { versionDuDataset } from './versionDataset';
 import { critiqueDie } from './criticals';
-import { encounterDie } from '../engine/travelTables';
+import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
+import { composer } from './schemas/catalogue/catalogue';
+import { encounterDie, encounterTable, rollEncounter } from '../engine/travelTables';
 
 const fakeEtat = { label: 'TEST', desc: 'x', source: { book: 'X', page: 1 } } as never;
 
@@ -70,8 +72,22 @@ describe('overrides — en-tête d’une catégorie de niche, porte `setEnTete` 
     const v0 = cles.map(versionDuDataset);
     setEnTete('rencontresFortuites', [{ ancetre: '', champ: 'die', valeur: { n: 1, sides: 6 } }]);
     expect(cles.map(deDeLaTable)).toEqual(cles.map(() => ({ n: 1, sides: 6 })));
-    expect(encounterDie()).toEqual({ n: 1, sides: 6 });
     cles.forEach((c, i) => expect(versionDuDataset(c), c).toBeGreaterThan(v0[i]));
+    const categories = ['positives', 'fortuites', 'dangereuses'] as const;
+    const tableaux = cles.map((cle) => datasetArray(cle));
+    const avantRangees = cles.map(versionDuDataset);
+    cles.forEach((cle, i) => {
+      const e = tableaux[i][0];
+      setDataset(cle, [{ ...e, id: `rencontre-de-test-${categories[i]}`, min: 1, max: 6 }]);
+    });
+    const cat = composer(BIBLIOTHEQUE, { regles: {} });
+    expect(encounterDie(cat)).toEqual({ n: 1, sides: 6 });
+    categories.forEach((categorie, i) => {
+      expect(versionDuDataset(cles[i])).toBeGreaterThan(avantRangees[i]);
+      expect(datasetArray(cles[i])).toBe(tableaux[i]);
+      expect(encounterTable(categorie, cat)).toBe(tableaux[i]);
+      expect(rollEncounter(categorie, 6, cat).id).toBe(`rencontre-de-test-${categorie}`);
+    });
   });
 
   it('G1 : le pas `champ` d’un chemin de collection, sœur comprise, est hors de l’en-tête', () => {

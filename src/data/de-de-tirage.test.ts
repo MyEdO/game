@@ -12,13 +12,15 @@ import { deDeTirageDe } from './schemas/rangees';
 import type { DiceSpec } from '../engine/dice';
 import { estObjet } from '../lib/objet.mjs';
 import { weatherDie, type Season } from '../engine/travelStages';
-import { encounterDie } from '../engine/travelTables';
+import { encounterDie, encounterTable, rollEncounter } from '../engine/travelTables';
 import { SHIP_CRIT_SET } from './shipCriticals';
 import { massBattleHazardsDie, starSubDie, weather } from './index';
 import { peripetieSeuilDie } from './peripeties';
 import type * as obsessions from './schemas/defs/obsessions';
 import type * as miscast from './schemas/defs/miscast';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
+import { BIBLIOTHEQUE } from './_racines-vivantes.generated';
+import { composer } from './schemas/catalogue/catalogue';
 
 /** Le dé IMPRIMÉ par le livre pour chaque document-table, à sa réf. */
 const LIVRE: Record<string, { die: DiceSpec; ref: string }> = {
@@ -208,10 +210,25 @@ describe('dé de tirage — en donnée, lu par le lecteur (#1667)', () => {
 
   it('les tables à dé hors fabrique portent le dé imprimé par le livre, tel que leur lecteur le tire', () => {
     expect(SHIP_CRIT_SET.die!, 'ship-criticals (MDG 13 l.692)').toEqual({ n: 1, sides: 10 });
-    expect(encounterDie(), 'rencontres-edoc (EDOC 08 l.190)').toEqual({ n: 1, sides: 100 });
+    expect(encounterDie(composer(BIBLIOTHEQUE, { regles: {} })), 'rencontres-edoc (EDOC 08 l.190)').toEqual({ n: 1, sides: 100 });
     expect(starSubDie(), 'stars.json › sub (ADE II 03 l.63)').toEqual({ n: 1, sides: 10 });
     expect(peripetieSeuilDie(), 'peripeties.json › tirageQuotidien (LDB 51 l.208)').toEqual({ n: 1, sides: 10 });
     expect(massBattleHazardsDie(), 'mass-battle.json › hazards (ADE II 08 l.311)').toEqual({ n: 1, sides: 10 });
+  });
+
+  it('les trois tables de Rencontres EDOC couvrent chaque bande et portent les suites du livre', () => {
+    const cat = composer(BIBLIOTHEQUE, { regles: {} });
+    for (const categorie of ['positives', 'fortuites', 'dangereuses'] as const) {
+      const entries = [...encounterTable(categorie, cat)].sort((a, b) => a.min - b.min);
+      expect(entries[0].min).toBe(1);
+      expect(entries[entries.length - 1].max).toBe(100);
+      for (let i = 1; i < entries.length; i++) expect(entries[i].min).toBe(entries[i - 1].max + 1);
+      for (const e of entries) expect(e.id && e.label && e.desc).toBeTruthy();
+    }
+    expect(rollEncounter('positives', 75, cat)).toMatchObject({ id: 'temps-libre', stageOutcome: 'extraActivity' });
+    expect(rollEncounter('positives', 96, cat).stageOutcome).toBe('fullRecovery');
+    expect(rollEncounter('dangereuses', 70, cat).stageOutcome).toBe('worsenWeather');
+    expect(rollEncounter('fortuites', 100, cat).id).toBe('ami-dans-le-besoin');
   });
 
   it('un sous-tirage n’a qu’une forme, `{ die }` : le `Tirage` (`{ dice }`) est refusé à la porte du Codex', () => {

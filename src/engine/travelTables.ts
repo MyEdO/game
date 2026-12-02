@@ -1,17 +1,12 @@
-/**
- * Tables d100 de VOYAGE (EDOC 7-8), en DONNÉE (`src/data/*.json`) — lookup partagé via `findTableEntry`.
- * Aucune table en dur : incidents de monte, problèmes de véhicule et rencontres vivent en JSON éditable.
- * Le tirage du d100 et l'application des effets restent à l'appelant (boucle de voyage).
- */
+/** EDOC 07 l.150-174/259-264 ; EDOC 08 l.182-233 */
 import { deDeLaTableTiree, findTableEntry, type DeDeTable } from './tables';
 import incidentsMonteJson from '../data/incidents-monture.json';
 import problemesVehiculeJson from '../data/problemes-vehicule.json';
 import { deDeTirageDe, rangeesDe } from '../data/schemas/rangees';
 import type * as incidentsDeMonte from '../data/schemas/defs/incidents-monture';
 import type * as problemesDeVehicule from '../data/schemas/defs/problemes-vehicule';
-import rencontresJson from '../data/rencontres-edoc.json';
-import { datasetDe } from '../data/schemas/datasets';
-import type * as rencontresDef from '../data/schemas/defs/rencontres-edoc';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import type * as mecanique from '../data/schemas/grammaire/mecanique';
 import type { z } from 'zod';
 
@@ -43,16 +38,20 @@ export function rollVehicleProblem(roll: number): TravelTableEntry {
   return findTableEntry(VEHICLE_PROBLEMS, roll);
 }
 
-/** Catégorie de Rencontre de voyage (EDOC 8 l.186-233) — déclenchée par la qualité du Test d'Activité. */
-export type EncounterCategory = keyof (typeof RENCONTRES)['tables'];
+/** EDOC 08 l.182-233 */
+export type EncounterCategory = keyof Catalogue['rencontres-edoc.json']['tables'];
 
-const RENCONTRES = datasetDe<typeof rencontresDef>(rencontresJson);
-/** Dé AUTHORÉ des Rencontres (`rencontres-edoc.json`, `die`), partagé par ses trois tables, lu VIVANT à l'appel. */
-export const encounterDie = (): DeDeTable => deDeLaTableTiree(RENCONTRES);
+const rencontresDe = (cat: Catalogue) => garanti(cat['rencontres-edoc.json'], 'rencontres-edoc.json', 'document rencontres-edoc.json');
 
-export function encounterTable(category: EncounterCategory): TravelTableEntry[] {
-  return RENCONTRES.tables[category];
+/** EDOC 08 l.190-233 */
+export const encounterDie = (cat: Catalogue): DeDeTable => deDeLaTableTiree(rencontresDe(cat));
+
+/** EDOC 08 l.182-233 */
+export function encounterTable(category: EncounterCategory, cat: Catalogue): TravelTableEntry[] {
+  return rencontresDe(cat).tables[category];
 }
-export function rollEncounter(category: EncounterCategory, roll: number): TravelTableEntry {
-  return findTableEntry(RENCONTRES.tables[category], roll);
+
+/** EDOC 08 l.190-233 */
+export function rollEncounter(category: EncounterCategory, roll: number, cat: Catalogue): TravelTableEntry {
+  return findTableEntry(encounterTable(category, cat), roll);
 }
