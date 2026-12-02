@@ -1,10 +1,10 @@
-import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { porteEnJeu, porteMasquee, porteTentee, type Scene, type WallSeg } from './monde/scene';
 import { buildScene, type WallSpec } from './mapSpec';
-import { createHero } from '../engine/character';
-import { rule, setRule, resetRule } from '../engine/policy';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { brancherLeCatalogue } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { t } from '../i18n';
 import { poserLeGroupe } from './marcheDuGroupe';
@@ -45,11 +45,11 @@ function plan(portes: Porte[]): Scene {
 }
 
 const seg = (p: Porte): WallSeg => banc.getState().scene!.walls!.find((w) => w.x === p.x && w.y === p.y && w.side === p.side)!;
-/** Deux héros formés en Perception (le Soutien l'exige, `LDB 12 l.195`). */
-const heros = () => ['A', 'B'].map((label, i) => {
-  const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label, seed: i + 1 });
-  return { ...h, skills: [...h.skills.filter((s) => s.id !== 'perception'), { id: 'perception', characteristic: 'initiative' as const, advances: 5 }] };
-});
+/** LDB 12 l.195 */
+const heros = () => ['A', 'B'].map((label) => combattantDeTest({
+  id: label.toLowerCase(), label, kind: 'heros',
+  skills: [{ id: 'perception', characteristic: 'initiative', advances: 5 }],
+}));
 
 function explorer(scene: Scene, pos: { x: number; y: number }) {
   banc.setState({ party: heros() });
@@ -58,7 +58,7 @@ function explorer(scene: Scene, pos: { x: number; y: number }) {
 }
 const fouiller = () => banc.getState().fouillerLaPiece();
 /** Durée de la fouille : la maison `fouille-piece-minutes` (LDB 12 l.200). */
-const DUREE = rule('fouille-piece-minutes') as number;
+const DUREE = 10;
 const resoudre = (success: boolean) => {
   banc.setState({ pendingTest: { ...banc.getState().pendingTest!, roll: success ? 1 : 99, success, sl: success ? 3 : -3 } });
   banc.getState().jetValider('test');
@@ -124,18 +124,19 @@ describe('Fouiller la pièce — le second déclencheur de la découverte', () =
     expect(banc.getState().gameTime).toBe(avant + DUREE);
   });
 
-  it('la fouille avance l’horloge de la durée maison ; un réglage modifié change le coût', () => {
+  it('la fouille avance l’horloge de la durée choisie dans le catalogue de la partie', () => {
     explorer(plan([C]), { x: 1, y: 2 });
-    expect(DUREE).toBe(10);
     const avant = banc.getState().gameTime;
     fouiller();
-    expect(banc.getState().gameTime).toBe(avant + 10);
+    expect(banc.getState().gameTime).toBe(avant + DUREE);
+    const repli = banc.getState().catalogue;
+    banc.recomposer(catalogueDeTest({ ...livreDe(repli), regles: { ...repli.composition.regles, 'fouille-piece-minutes': 45 } }));
+    brancherLeCatalogue(() => repli);
     try {
-      setRule('fouille-piece-minutes', 45);
       fouiller();
-      expect(banc.getState().gameTime).toBe(avant + 10 + 45);
+      expect(banc.getState().gameTime).toBe(avant + DUREE + 45);
     } finally {
-      resetRule('fouille-piece-minutes');
+      brancherLeCatalogue(() => banc.getState().catalogue);
     }
   });
 
