@@ -2857,8 +2857,11 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
     moodMinus1();
     resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
-    expect(get().vessel!.crewLost).toBeGreaterThanOrEqual(2);
-    expect(get().vessel!.crewLost).toBeLessThanOrEqual(15); // cogue : effectif nominal 15
+    const enleves = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
+    get().jetImposerLeResultat('cascadeTirage', 7, enleves.id);
+    get().jetValider('cascade');
+    expect(get().vessel!.crewLost).toBe(7);
   });
 
   it('relâche REFUSÉE : Fête de Manann (2d10 → 18) perd son bonus d\'Humeur (MDG 15 l.260)', () => {
@@ -3307,6 +3310,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
   it('l’immunité suit le groupe `elfe` de l’espèce (`grantGroups`), pas son id : groupe retiré → testé', () => {
     set({ net: mjAuSiege1(get().net) });
     setDataset('species', species.map((s) => (s.id === 'hauts-elfes' ? { ...s, grantGroups: s.grantGroups.filter((g) => g !== 'elfe') } : s)));
+    banc.recomposerSurLaBase();
     set({ party: get().party.map((h) => ({ ...h, species: 'hauts-elfes' })) });
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });

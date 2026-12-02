@@ -757,6 +757,9 @@ const DECLARATIONS_D_OPS = {
   changerDeTenant: nommerChamps(z.strictObject({ op: z.literal('changerDeTenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema.nullable() }), { op: { label: "opération" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }),
   presenceDeFaction: nommerChamps(z.strictObject({ op: z.literal('presenceDeFaction'), lieu: refDeLieuSchema, faction: ref('faction'), presente: z.boolean() }), { op: { label: "opération" }, lieu: { label: "lieu" }, faction: { label: "faction" }, presente: { label: "présente" } }),
   poserAttitude: nommerChamps(z.strictObject({ op: z.literal('poserAttitude'), faction: ref('faction'), relation: relationSchema }), { op: { label: "opération" }, faction: { label: "faction" }, relation: { label: "relation" } }),
+  /** Op du MONDE du déplacement (`estOpDeDeplacement`, `engine/faitsDOp.ts`) : la position de la compagnie du groupe,
+   *  `null` hors des lieux (`noyau/lieuFlow.ts`). #5474 */
+  deplacerCompagnie: nommerChamps(z.strictObject({ op: z.literal('deplacerCompagnie'), vers: refDeLieuSchema.nullable() }), { op: { label: "opération" }, vers: { label: "vers" } }),
   /** Ops d'INTERMÈDE (`OPS_D_INTERMEDE`, `engine/faitsDOp.ts`) : jouées sur l'état de l'intermède en cours
    *  (`noyau/opsDuMonde.ts`), pour le héros visé ou, à `groupe`, pour tous les participants. LDB 22 */
   /** CRB 046 l.57, l.85, l.89 ; LDB 22 l.56, l.64 */
@@ -1741,6 +1744,7 @@ function branchesDeCondition<R>(renvoi: z.ZodType<R>, admises: readonly Conditio
     variante('Tenant d’un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('tenant'), lieu: refDeLieuSchema, tenant: tenantDesigneSchema }), { kind: { label: "type" }, lieu: { label: "lieu" }, tenant: { label: "tenant" } }), 'conditionDe', 'condition.tenant')),
     variante('Faction présente en un lieu', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('presente'), lieu: refDeLieuSchema, faction: ref('faction') }), { kind: { label: "type" }, lieu: { label: "lieu" }, faction: { label: "faction" } }), 'conditionDe', 'condition.presente')),
     variante('Attitude d’une faction', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('attitude'), faction: ref('faction'), relation: relationSchema }), { kind: { label: "type" }, faction: { label: "faction" }, relation: { label: "relation" } }), 'conditionDe', 'condition.attitude')),
+    variante('Position de la compagnie du groupe', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('position'), lieu: refDeLieuSchema }), { kind: { label: "type" }, lieu: { label: "lieu" } }), 'conditionDe', 'condition.position')),
     variante('TOUS (ET)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('all'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.all')),
     variante('AU MOINS UN (OU)', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('any'), of: listeSansCle(z.array(renvoi)) }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.any')),
     variante('NON', marquerProduit(nommerChamps(z.strictObject({ kind: z.literal('not'), of: renvoi }), { kind: { label: "type"  }, of: { label: "contenu" } }), 'conditionDe', 'condition.not')),
@@ -2311,6 +2315,7 @@ export const OP_LABEL: Record<keyof DeclarationsDOps, string> = {
   changerDeTenant: 'Changer le tenant d’un lieu',
   presenceDeFaction: 'Présence d’une faction en un lieu',
   poserAttitude: 'Attitude d’une faction envers une autre',
+  deplacerCompagnie: 'Déplacer la compagnie du groupe',
   perteDeBourse: 'Perte d’une part de la bourse (intermède)',
   revenusDIntermede: 'Revenus de l’intermède (±%)',
   revenusInterdits: 'Revenus interdits pendant l’intermède',

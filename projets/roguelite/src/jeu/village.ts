@@ -2,7 +2,7 @@
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
 import {
-  EMPTY_FLOW, ID_DE_L_AUBERGE, nomDeCarriere, paiementEnTrophees, prixALaCompagnie, refusDeRenouvelerLeReposDuLieu, refusDuMontant, reposDeLAuberge, toBrass,
+  EMPTY_FLOW, LOGEMENT_DU_RELAIS, nomDeCarriere, paiementEnTrophees, prixALaCompagnie, refusDePoserLeReposDeLEtablissement, refusDuMontant, reposDeLAuberge, toBrass,
   TROPHEE,
 } from '../noyau';
 
@@ -26,10 +26,10 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
   const repos = id === 'relais' ? reposDeLAuberge(qualiteDeLaChambre({ batiments: { relais: e.batiments.relais + 1 } })) : null;
   const refus = refusDuMontant(e.etat, prix, 'compagnie')
     ?? (e.trophees < p.trophees ? `Il faut ${p.trophees} trophée(s).` : null)
-    ?? (repos ? refusDeRenouvelerLeReposDuLieu(e.etat, ID_DE_L_AUBERGE, repos) : null);
+    ?? (repos ? refusDePoserLeReposDeLEtablissement(e.etat, LOGEMENT_DU_RELAIS, repos) : null);
   if (refus) return refus;
   if (repos) {
-    const resultat = e.renouvelerLeReposDuLieu(ID_DE_L_AUBERGE, repos);
+    const resultat = e.poserLeReposDeLEtablissement(LOGEMENT_DU_RELAIS, repos);
     if (resultat.refus) return resultat.refus;
   }
   const paiement = p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW;

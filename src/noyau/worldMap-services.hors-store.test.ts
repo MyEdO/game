@@ -51,6 +51,14 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
     expect(placeServices(place(), scene).find((s) => s.id === 'auberge')?.rest?.quality).toBe('grande');
   });
 
+  it('l’établissement résolu porte sa scène, l’unique lien établissement → scène (MyEdO/game#5474)', () => {
+    const lieu = place({ services: [
+      { id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, scene: { id: 'sc-auberge' } },
+      { id: etablissementDeTest('annexe'), kind: { id: 'auberge' } },
+    ] });
+    expect(placeServices(lieu).map((s) => [s.id, s.scene])).toEqual([['auberge', { id: 'sc-auberge' }], ['annexe', undefined]]);
+  });
+
   it('lieu sans service ni offre : liste vide (le hub n’a alors rien à ouvrir)', () => {
     expect(placeServices(place())).toEqual([]);
   });

@@ -20,7 +20,7 @@ A Gambler-Priest exalts Ranald the Gamester, the aspect which embodies the role 
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   |     |    | h   |
+|    |    |   |   | h | ④  | h   | ③   | ②  | h   |
 
 ## **Career Path**
 
@@ -30,7 +30,7 @@ A Gambler-Priest exalts Ranald the Gamester, the aspect which embodies the role 
 
 **Talents:** Bless (Ranald), Luck, Holy Visions, Suave **Trappings:** Discrete Symbol of Ranald, Deck of Cards, Dice
 
-#### **Gambler-Priest – Silver 1**
+#### ② **Gambler-Priest – Silver 1**
 
 **Skills:** Dodge, Entertain (Storytelling), Evaluate,
 
@@ -44,7 +44,7 @@ Invoke (The Gamester)
 
 Charm
 
-#### **High Priest — Silver 3**
+#### ③ **High Priest — Silver 3**
 
 **Skills:** Bribery, Evaluate, Language (Any), Sleight of Hand
 
@@ -52,7 +52,7 @@ Charm
 
 **Trappings:** Initiate Apprentice, Shrine of Ranald (Portable or Fixed)
 
-#### **Master of Chance – Silver 5**
+#### ④ **Master of Chance – Silver 5**
 
 **Skills:** Leadership, Intimidate
 

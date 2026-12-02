@@ -81,7 +81,7 @@ Chaque Carrière est structurée ainsi (LDB 08 l.130-142) :
 - **Restriction** : Races qui embrassent généralement la Carrière.
 - **Résumé** : une phrase de présentation.
 - **Description** : 1-2 paragraphes.
-- **Schéma de Progression** : les 10 Caractéristiques avec marqueurs par niveau (h = Niveau 1, ◆ cuivré = N2, ◆ argenté = N3, ◆ or = N4).
+- **Schéma de Progression** : les 10 Caractéristiques avec marqueurs par niveau, glyphes du `Source/` (LDB 07 l.41) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4. Le titre de chaque niveau de l’Évolution de Carrière porte le même glyphe.
 - **Évolution de Carrière** : pour chacun des 4 niveaux — Nom de niveau, Statut, Compétences, Talents, Possessions.
 
 ### Les 4 niveaux
@@ -90,10 +90,10 @@ Un Personnage démarre **toujours au Niveau 1** de la Carrière choisie (LDB 07 
 
 **Schéma de Progression** (LDB 07 l.41-44) :
 
-- Niveau 1 : les 3 Caractéristiques marquées h.
-- Niveau 2 : + la Caractéristique ◆ cuivré.
-- Niveau 3 : + la Caractéristique ◆ argenté.
-- Niveau 4 : + la Caractéristique ◆ or.
+- Niveau 1 : les 3 Caractéristiques marquées `h`.
+- Niveau 2 : + la Caractéristique marquée `②` (fond cuivré).
+- Niveau 3 : + la Caractéristique marquée `③` (fond argenté).
+- Niveau 4 : + la Caractéristique marquée `④` (fond or).
 
 Les Augmentations de Caractéristique des niveaux précédents restent disponibles aux niveaux supérieurs (cumul).
 

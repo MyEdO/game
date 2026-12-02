@@ -1,47 +1,53 @@
-// Comparateur du SCHÉMA DE PROGRESSION (#905) : joint l'artefact `src/data/progression-schemas.derived.json`
-// — lu dans les PDF de `Source/` par `scripts/data/gen-progression-schemas.py` — au `characteristics`
-// de chaque niveau de `careerLevels.json`.
+// Comparateur du SCHÉMA DE PROGRESSION (#905, #5362) : joint chaque table de schéma du `Source/` au
+// `characteristics` de chaque niveau de `careerLevels.json`. Le schéma imprimé (LDB 07 l.41) marque chaque
+// Caractéristique du niveau de Carrière qui l'ouvre ; sa FORME au `Source/` est définie par
+// `scripts/raw/lib/schema-de-progression.mjs`, que ce module consomme (`estSchemaDeProgression`,
+// `defautDeSchema`, `lireEnTetes`, `niveauDeCellule`) sans en rien redéfinir. Les tables se lisent par le
+// parseur (`parseChapitre`, `tablesOf`, `src/data/schemas/source/decoupe.ts`) sur les chapitres que sert
+// `scripts/source/lecteur-fs.mjs`.
 //
-// CE QUE LA GARDE EXISTANTE NE VOYAIT PAS : `src/data/refs-migrated.test.ts` ne contrôle que la
-// CARDINALITÉ (3/1/1/1) et la DISJONCTION des `characteristics` d'une Carrière. Une PERMUTATION entre
-// deux niveaux satisfait les deux — mesuré sur `tueur` (LDB folio 76), niveaux 3 et 4 intervertis,
-// garde verte. Ce module compare l'AFFECTATION marque -> Caractéristique, niveau par niveau.
+// LIVRES : tout livre extrait du registre (`books.json`, `estLivreExtrait`) dont un chapitre porte une
+// table de schéma — la liste se MESURE à chaque exécution (`livres`), aucun livre n'est nommé ici (#1825).
+//
+// CE QUE `src/data/refs-migrated.test.ts` NE VOIT PAS : il ne contrôle que la CARDINALITÉ (3/1/1/1) et la
+// DISJONCTION des `characteristics` d'une Carrière. Une PERMUTATION entre deux niveaux satisfait les deux
+// (`tueur`, LDB folio 76, niveaux 3 et 4 intervertis). Ce module compare l'AFFECTATION marque ->
+// Caractéristique, niveau par niveau, et refuse nommément une table hors de sa forme canonique (`horsForme`).
 //
 // JOINTURE : par TITRE imprimé, dans le livre des NIVEAUX de la Carrière (celui qui imprime son Schéma),
-// sous son `label`, son `labelF` ou la `quote` de son emplacement `alsoIn` dans ce livre — jamais par folio. Le folio a été un support
-// de jointure INFIDÈLE : 26 des 108 Carrières de `careers.json` déclaraient un `source.page` qui ne
-// tombait pas sur le folio où le PDF imprime leur titre (à la veille de #1640 — `livre-de-base` 20,
-// `aux-armes` 6 : « Joueur d'épée » déclarait AA folio 12, celui qu'imprime « Arquebusier »), donc un
-// rapprochement par folio aurait apparié des Carrières entre elles. Ces écarts sont désormais NULS et
-// BLOQUANTS : `folioEcarts`, recompté à chaque exécution, compte dans le code de sortie du CLI
-// `scripts/data/check-progression-schemas.mjs` et est épinglé à vide par la suite.
+// sous son `label`, son `labelF` ou la `quote` de son emplacement `alsoIn` dans ce livre. Les titres d'une
+// table sont sa bannière, sa section, les sections du même chapitre au folio de la table, et la Carrière
+// que nomme sa légende imprimée (`titresDeTable`), comparés à l'égalité après `normTitle` ; deux tables
+// qui réclament la même Carrière sont départagées par le titre imprimé, qui prime la légende. Le folio
+// n'est pas un support de jointure : un `source.page` faux apparierait deux Carrières entre elles (#1640).
+// Il est CONFRONTÉ : `folioEcarts` (folio déclaré par
+// `careers.json` contre folio de la table au `Source/`) compte dans le code de sortie du CLI
+// `scripts/data/check-progression-schemas.mjs`. Le témoin PDF du folio de la table est
+// `scripts/raw/reparer-schemas-de-progression.mjs --check`.
 //
-// PÉRIMÈTRE MESURÉ (8 livres extraits, 176 bandes, 172 Carrières appariées) : `livre-de-base`
-// (65 bandes / 64 Carrières), `core-rulebook-5e` (65/64), `vents-de-la-magie` (14/12), `aux-armes`
-// (15/15), `mer-des-griffes` (9/9), `archives-de-l-empire-1` (4/4), `archives-de-l-empire-2` (3/3),
-// `middenheim` (1/1). Les 4 bandes en surnombre n'appartiennent à aucune Carrière (les exemples
-// pédagogiques des chapitres « Classes et Carrières », LDB folio 46, et « Class and Careers », CRB
-// folio 43 ; les deux familiers de VDM folio 188) : elles sont
-// RAPPORTÉES nommément (`bandesHorsDonnee`), jamais tues — une Carrière du PDF jamais curée doit se
-// voir.
+// RAPPORTÉ, JAMAIS TU : une table qu'aucune Carrière de la donnée ne réclame (`bandesHorsDonnee` : exemples
+// pédagogiques, familiers, Carrières d'un livre sans donnée de Carrière) ; une table que deux Carrières
+// réclament (`ambigus`) ; une Carrière que deux tables réclament (`doublons`) ; une Carrière qu'aucune table
+// ne couvre, par livre (`nonCouvertes`).
 //
-// ANGLE MORT : toute Carrière d'un livre ABSENT de l'artefact (aucun PDF FR extrait, ou layout que la
-// sonde ne sait pas lire) n'est comparée à RIEN. `auditProgressionSchemas` rend ce compte par livre
-// (`nonCouvertes`) — un livre non extrait est un angle mort DÉCLARÉ, jamais un silence. La garde ne
-// peut pas non plus réfuter l'ORDRE des Caractéristiques à l'intérieur d'un niveau : le schéma imprimé
-// est un jeu de cases cochées, pas une liste ordonnée — la comparaison porte donc sur des ENSEMBLES.
+// ANGLE MORT : l'ORDRE des Caractéristiques à l'intérieur d'un niveau — le schéma imprimé est un jeu de
+// cases cochées, la comparaison porte sur des ENSEMBLES.
 
 import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { REGISTRE_LIVRES, estLivreExtrait } from '../../raw/_lib.mjs'
+import { chapitresParses, cheminChapitre, chapitresDe } from '../../source/lecteur-fs.mjs'
+import { tablesOf } from '../../../src/data/schemas/source/decoupe.ts'
+import {
+  EN_TETES_DE_SCHEMA, defautDeSchema, estSchemaDeProgression, lireEnTetes, niveauDeCellule,
+} from '../../raw/lib/schema-de-progression.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..')
 const DATA = join(ROOT, 'src', 'data')
 
-/** Normalise un libellé pour le rapprochement titre PDF <-> `label` de donnée : la couche texte des
- *  petites capitales rend « Frère Loup » en « frèreloup » (glyphes recollés, casse arbitraire) et
- *  « Joueur d'épée » en « JOUEUR D’ÉPÉE » (apostrophe typographique). On réduit donc aux seules
- *  lettres, sans accent ni casse. @param {string} s @returns {string} */
+/** Normalise un libellé pour le rapprochement titre imprimé <-> `label` de donnée : lettres et chiffres,
+ *  sans accent ni casse (« Joueur d'épée » et « JOUEUR D’ÉPÉE »). @param {string} s @returns {string} */
 export function normTitle(s) {
   return s
     .normalize('NFD')
@@ -55,14 +61,126 @@ function readJson(f) {
   return JSON.parse(readFileSync(join(DATA, f), 'utf8'))
 }
 
+/** @type {string[] | null} */
+let caracteristiques = null
+
+/** La Caractéristique de chaque colonne du schéma, dans l'ordre de `EN_TETES_DE_SCHEMA` : l'en-tête VF
+ *  (`EN_TETES_DE_SCHEMA[0]`) relié à son id par son abréviation (`characteristics.json`, champ `abr`). */
+function caracteristiquesDesColonnes() {
+  if (caracteristiques) return caracteristiques
+  const lues = /** @type {{ id: string, abr: string }[]} */ (readJson('characteristics.json'))
+  caracteristiques = EN_TETES_DE_SCHEMA[0].map((col) => {
+    const c = lues.find((x) => x.abr === col)
+    if (!c) throw new Error(`progressionSchemas : aucune Caractéristique d'abréviation « ${col} » dans characteristics.json`)
+    return c.id
+  })
+  return caracteristiques
+}
+
+/** LÉGENDE imprimée d'un schéma : « Schéma de Progression de l'Agitateur » (VF, LDB `08` l.163), « Agitator
+ *  Advance Scheme » (VO, CRB `018` l.163). */
+const LEGENDES_DE_SCHEMA = [
+  /^sch[ée]ma de progression\s+(?:(?:de la|de l['’]|d['’]|du|des|de)\s*)?(\S.*)$/iu,
+  /^(\S.*?)\s+advance scheme$/iu,
+]
+
+/** La Carrière que nomme une légende de schéma, ou `null` pour tout autre titre ; balises HTML écartées
+ *  (`<sup>`, LDB `08` l.3584). PURE. @param {string} titre @returns {string | null} */
+export function carriereDeLegende(titre) {
+  const nu = titre.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
+  for (const motif of LEGENDES_DE_SCHEMA) {
+    const m = motif.exec(nu)
+    if (m) return m[1]
+  }
+  return null
+}
+
 /**
- * Compare l'artefact dérivé du PDF à `careerLevels.json`.
- * @param {{ artefact?: unknown, careers?: unknown, careerLevels?: unknown }} [sources] Injection de
- *   test : par défaut, les trois fichiers de `src/data/`.
+ * Les titres IMPRIMÉS d'une table — sa bannière ou sa légende, le titre de sa section, les titres des
+ * sections de son chapitre ouvertes au folio de la table —, et ses LÉGENDES : la Carrière que nomme sa
+ * bannière, sa section ou le bloc qui la précède s'il est une légende de schéma (`carriereDeLegende`)
+ * (le bloc qui précède porte la bannière extraite en table distincte, ADE I `07` l.85). PURE.
+ * @param {import('../../../src/data/schemas/source/decoupe.ts').Section[]} sections
+ * @param {import('../../../src/data/schemas/source/decoupe.ts').Section} section la section de la table
+ * @param {{ titre?: string }} table @param {import('../../../src/data/schemas/source/decoupe.ts').Bloc} block
+ * @returns {{ titres: string[], legendes: string[] }}
+ */
+function titresDeTable(sections, section, table, block) {
+  const lus = [table.titre, section.title, ...sections.filter((s) => s.folio === block.folio).map((s) => s.title)]
+  const titres = [...new Set(lus.filter((t) => typeof t === 'string' && t !== ''))]
+  const precedent = section.blocks[section.blocks.indexOf(block) - 1]?.md.replace(/[|*#-]/g, ' ') ?? ''
+  const nommees = [table.titre, section.title, precedent].filter((t) => t != null).map(carriereDeLegende).filter((t) => t != null)
+  return { titres, legendes: [...new Set(nommees)].filter((t) => !titres.includes(t)) }
+}
+
+/**
+ * Les SCHÉMAS DE PROGRESSION d'un chapitre parsé : une entrée par table de schéma, sa place
+ * (`fichier:ligne`, folio du bloc), ses titres, ses marqueurs par niveau, et son défaut de forme.
+ * @param {import('../../../src/data/schemas/source/decoupe.ts').ChapitreParse} chapitre
+ * @param {{ book: string, fichier: string }} lieu
+ * @returns {import('./progressionSchemas.d.mts').SchemaDuSource[]}
+ */
+export function schemasDuChapitre(chapitre, { book, fichier }) {
+  const colonnes = caracteristiquesDesColonnes()
+  const out = []
+  for (const section of chapitre.sections) {
+    for (const { block, table } of tablesOf(section)) {
+      if (!estSchemaDeProgression(table)) continue
+      const defaut = defautDeSchema(table)
+      /** @type {Record<string, { col: string, characteristic: string }[]>} */
+      const lv = { 1: [], 2: [], 3: [], 4: [] }
+      if (defaut == null) {
+        const enTetes = lireEnTetes(table.headers)?.enTetes ?? []
+        table.rows[0].forEach((cellule, i) => {
+          const n = niveauDeCellule(cellule)
+          if (n == null) return
+          lv[n].push({ col: enTetes[i], characteristic: colonnes[i] })
+        })
+      }
+      out.push({
+        book,
+        page: block.folio,
+        fichier,
+        ligne: block.line,
+        ...titresDeTable(chapitre.sections, section, table, block),
+        lv,
+        defaut,
+      })
+    }
+  }
+  return out
+}
+
+/** @type {{ livres: string[], schemas: import('./progressionSchemas.d.mts').SchemaDuSource[] } | null} */
+let lu = null
+
+/** Les schémas de progression de tous les livres extraits du registre, lus une fois par processus. */
+export function schemasDuSource() {
+  if (lu) return lu
+  const schemas = []
+  const livres = []
+  for (const { id } of REGISTRE_LIVRES.filter(estLivreExtrait)) {
+    const chapitres = chapitresDe(id)
+    const duLivre = chapitresParses(id).flatMap(({ parse }, k) =>
+      schemasDuChapitre(parse, { book: id, fichier: String(cheminChapitre(id, chapitres[k])).split('\\').join('/') }),
+    )
+    if (duLivre.length) livres.push(id)
+    schemas.push(...duLivre)
+  }
+  lu = { livres, schemas }
+  return lu
+}
+
+/**
+ * Compare les schémas du `Source/` à `careerLevels.json`.
+ * @param {{ schemas?: import('./progressionSchemas.d.mts').SchemaDuSource[], careers?: unknown, careerLevels?: unknown }} [sources]
+ *   Injection de test : par défaut, les tables du `Source/` et les fichiers de `src/data/`.
  * @returns {import('./progressionSchemas.d.mts').ProgressionAudit}
  */
 export function auditProgressionSchemas(sources = {}) {
-  const artefact = /** @type {any} */ (sources.artefact ?? readJson('progression-schemas.derived.json'))
+  const duSource = sources.schemas ? null : schemasDuSource()
+  const schemas = sources.schemas ?? /** @type {NonNullable<typeof duSource>} */ (duSource).schemas
+  const livres = sources.schemas ? [...new Set(schemas.map((s) => s.book))] : /** @type {NonNullable<typeof duSource>} */ (duSource).livres
   const careers = /** @type {any[]} */ (sources.careers ?? readJson('careers.json'))
   const levels = /** @type {any[]} */ (sources.careerLevels ?? readJson('careerLevels.json'))
 
@@ -100,102 +218,118 @@ export function auditProgressionSchemas(sources = {}) {
   const violations = []
   const ambigus = []
   const bandesHorsDonnee = []
+  const horsForme = []
   const folioEcarts = []
-  const couvertes = new Set()
+  /** @type {Map<string, import('./progressionSchemas.d.mts').SchemaDuSource[]>} tables appariées par Carrière */
+  const tablesDe = new Map()
   const parLivre = {}
 
-  for (const s of artefact.schemas) {
-    // `career` peut être `null` (bande qu'aucun titre de sa page ne coiffe, VDM folio 188 colonne de
-    // droite) : on rapproche alors par les titres de la page, et l'absence de candidat se RAPPORTE.
-    const titres = [s.career, ...(s.titresPage ?? [])].filter((t) => typeof t === 'string')
-    /** @type {any[]} */
-    const hits = []
-    for (const t of titres) {
-      for (const c of byBookTitle.get(`${s.book}::${normTitle(t)}`) ?? []) {
-        if (!hits.some((x) => x.id === c.id)) hits.push(c)
+  /** @type {Map<string, import('./progressionSchemas.d.mts').SchemaDuSource[]>} tables qui réclament chaque Carrière */
+  const reclamees = new Map()
+  /** @type {Map<string, any>} */
+  const careerDe = new Map()
+  for (const s of schemas) {
+    const lieu = { book: s.book, page: s.page, fichier: s.fichier, ligne: s.ligne, titres: [...s.titres, ...s.legendes] }
+    if (s.defaut != null) {
+      horsForme.push({ ...lieu, defaut: s.defaut })
+      continue
+    }
+    /** @type {Map<string, { career: any, parTitre: boolean }>} */
+    const hits = new Map()
+    for (const [parTitre, noms] of /** @type {const} */ ([[true, s.titres], [false, s.legendes]])) {
+      for (const t of noms) {
+        for (const c of byBookTitle.get(`${s.book}::${normTitle(t)}`) ?? []) {
+          if (!hits.has(c.id)) hits.set(c.id, { career: c, parTitre })
+        }
       }
     }
-    if (hits.length === 0) {
-      bandesHorsDonnee.push({ book: s.book, page: s.page, pdfpage: s.pdfpage, y: s.y, titres })
+    if (hits.size === 0) {
+      bandesHorsDonnee.push(lieu)
       continue
     }
-    if (hits.length > 1) {
-      ambigus.push({ book: s.book, page: s.page, pdfpage: s.pdfpage, y: s.y, titres, candidats: hits.map((c) => c.id) })
+    if (hits.size > 1) {
+      ambigus.push({ ...lieu, candidats: [...hits.keys()] })
       continue
     }
-    const career = hits[0]
-    couvertes.add(career.id)
+    const [{ career, parTitre }] = hits.values()
+    careerDe.set(career.id, career)
+    reclamees.set(career.id, [...(reclamees.get(career.id) ?? []), { s, parTitre, lieu }])
+  }
+
+  // Une Carrière que plusieurs tables réclament garde la seule qu'un titre IMPRIMÉ nomme ; celles que seule
+  // une légende nomme sont hors donnée (l'exemple « Soldier Advance Scheme » d'Anatomy of a Career, CRB
+  // `018` l.45, face au schéma du Soldier). Sinon le conflit est un `doublon`.
+  const doublons = []
+  for (const [id, ts] of reclamees) {
+    const retenues = ts.length === 1 ? ts : ts.filter((t) => t.parTitre)
+    if (retenues.length !== 1) {
+      doublons.push({ career: id, tables: ts.map((t) => `${t.s.fichier}:${t.s.ligne}`) })
+      continue
+    }
+    tablesDe.set(id, [retenues[0].s])
+    for (const t of ts) if (t !== retenues[0]) bandesHorsDonnee.push(t.lieu)
+  }
+
+  for (const [id, [s]] of tablesDe) {
+    const career = careerDe.get(id)
     parLivre[s.book] = (parLivre[s.book] ?? 0) + 1
     const page = emplacementDe.get(career.id)?.page
     if (page !== s.page) {
       folioEcarts.push({ career: career.id, book: s.book, declare: page ?? null, imprime: s.page })
     }
-    for (const n of ['1', '2', '3', '4']) {
-      const lvl = levelOf.get(`${career.id}::${Number(n)}`)
-      if (!lvl) {
-        violations.push({
-          career: career.id,
-          book: s.book,
-          level: Number(n),
-          pdfpage: s.pdfpage,
-          page: s.page,
-          motif: 'niveau-absent-de-la-donnee',
-          json: null,
-          pdf: (s.lv[n] ?? []).map((m) => m.characteristic),
-          marques: s.lv[n] ?? [],
-        })
-        continue
-      }
-      const json = [...(lvl.characteristics ?? [])].sort()
-      const pdf = (s.lv[n] ?? []).map((m) => m.characteristic).sort()
-      if (json.join('|') !== pdf.join('|')) {
-        violations.push({
-          career: career.id,
-          book: s.book,
-          level: Number(n),
-          pdfpage: s.pdfpage,
-          page: s.page,
-          motif: 'affectation-divergente',
-          json,
-          pdf,
-          marques: s.lv[n] ?? [],
-        })
-      }
+    for (const n of /** @type {const} */ ([1, 2, 3, 4])) {
+      const marques = s.lv[n]
+      const source = marques.map((m) => m.characteristic).sort()
+      const lvl = levelOf.get(`${career.id}::${n}`)
+      const json = lvl ? [...(lvl.characteristics ?? [])].sort() : null
+      if (json != null && json.join('|') === source.join('|')) continue
+      violations.push({
+        career: career.id,
+        book: s.book,
+        level: n,
+        page: s.page,
+        fichier: s.fichier,
+        ligne: s.ligne,
+        motif: json == null ? 'niveau-absent-de-la-donnee' : 'affectation-divergente',
+        json,
+        source,
+        marques,
+      })
     }
   }
 
   /** @type {Record<string, string[]>} */
   const nonCouvertes = {}
   for (const c of careers) {
-    if (couvertes.has(c.id)) continue
-    const book = c.source?.book ?? '(sans source)'
+    if (tablesDe.has(c.id)) continue
+    const book = livreDesNiveaux.get(c.id) ?? c.source?.book ?? '(sans source)'
     ;(nonCouvertes[book] ??= []).push(c.id)
   }
 
   return {
     violations,
     ambigus,
+    doublons,
     bandesHorsDonnee,
+    horsForme,
     folioEcarts,
     nonCouvertes,
     parLivre,
-    totalBandes: artefact.schemas.length,
+    totalTables: schemas.length,
     totalCarrieres: careers.length,
-    couvertes: couvertes.size,
-    livresArtefact: artefact.livres ?? [],
+    couvertes: tablesDe.size,
+    livres,
   }
 }
 
-/** Rend un désaccord en une ligne DIAGNOSTIQUE : page PDF, folio, niveau, colonnes + teintes mesurées,
- *  valeur JSON vs valeur PDF — de quoi rouvrir la page et trancher sans relire tout l'artefact.
+/** Rend un désaccord en une ligne DIAGNOSTIQUE : place de la table au `Source/`, folio, niveau, marqueurs
+ *  lus, valeur JSON contre valeur du `Source/`.
  *  @param {import('./progressionSchemas.d.mts').ProgressionViolation} v @returns {string} */
 export function formatViolation(v) {
-  const marques = v.marques
-    .map((m) => `${m.col}${m.teinte ? ` teinte ${m.teinte.join('/')}` : ' glyphe'} @x=${m.x}`)
-    .join(', ')
+  const marques = v.marques.map((m) => m.col).join(', ')
   return (
-    `${v.career} niveau ${v.level} (${v.book} folio ${v.page}, page PDF ${v.pdfpage}) : ` +
-    `JSON [${(v.json ?? []).join(', ') || '—'}] vs PDF [${v.pdf.join(', ') || '—'}]` +
-    (marques ? ` — marques lues : ${marques}` : ' — aucune marque lue')
+    `${v.career} niveau ${v.level} (${v.book} folio ${v.page}, ${v.fichier}:${v.ligne}) : ` +
+    `JSON [${(v.json ?? []).join(', ') || '—'}] vs Source [${v.source.join(', ') || '—'}]` +
+    (marques ? ` — colonnes marquées : ${marques}` : ' — aucune colonne marquée')
   )
 }

@@ -250,6 +250,40 @@ describe('resoudreRenvoi — garde d’étendue', () => {
   });
 });
 
+describe('glyphe de niveau de Carrière en tête de titre (#5362) — ni mot du titre comparé, ni du slug', () => {
+  const carriere = parseChapitre([
+    '## <span id="page-81-0" data-folio="82"></span>**POWER FAMILIAR**', '', 'Familiars.', '',
+    '#### h **Newly Bonded**', '', 'Tier 1.', '',
+    '#### ② **Animal Familiar**', '', 'Tier 2.', '',
+    '#### <span id="page-82-0" data-folio="83"></span>③ **Spirit Companion**', '', 'Tier 3.', '',
+    '### H Haffenstadt..............................................194', '',
+    '## **H. Secret Library**', '',
+    '## **H**',
+  ].join('\n'));
+  const fixture = indexerLivre('fixture', 'VO', [
+    { fichier: '71 - Talents.md', parse: parseChapitre('#### <span id="page-81-1" data-folio="82"></span>**Transformation (Crow)**\n\nCrow.') },
+    { fichier: '72 - Career.md', parse: carriere },
+  ]);
+
+  it('le glyphe isolé suivi du titre en gras sort du titre et du slug ; un « H » du titre reste', () => {
+    expect(carriere.sections.map((s) => [s.title, s.slug])).toEqual([
+      ['', ''],
+      ['POWER FAMILIAR', 'power-familiar'],
+      ['Newly Bonded', 'newly-bonded'],
+      ['Animal Familiar', 'animal-familiar'],
+      ['Spirit Companion', 'spirit-companion'],
+      ['H Haffenstadt..............................................194', 'h-haffenstadt-194'],
+      ['H. Secret Library', 'h-secret-library'],
+      ['H', 'h'],
+    ]);
+  });
+
+  it('ADE3 67 « the Animal Familiar Career (page 82) » nomme le titre de niveau ② Animal Familiar', () => {
+    const r = resoudreRenvoi(fixture, renvoisDe('advanced to tier 2 of the Animal Familiar Career (page 82).', 'VO')[0]);
+    expect([r.niveau, r.cible?.parts[0].sec]).toEqual(['section-adjacente', 'animal-familiar']);
+  });
+});
+
 describe('resoudreRenvoi — tables TITRÉES (`tablesOf`)', () => {
   const md = [
     '# <span id="page-9-0" data-folio="10"></span>**Tumble**', '', 'Prose.', '',

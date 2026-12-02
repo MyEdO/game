@@ -5,9 +5,8 @@ import { RACINES_VIVANTES } from './_racines-vivantes.generated';
 import { versDisque } from './schemas/grammaire/prose';
 import { specAuCatalogue } from './schemas/catalogue/ids';
 import { validateDataset } from './schemas/validate';
-import { abonnerAuxDatasets } from './versionDataset';
+import { bibliothequeDe, collectionDuCatalogue, composer, type Catalogue } from './schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
-import { catalogueAvec } from './catalogueAvec.testkit';
 
 type Entree = Record<string, unknown>;
 
@@ -40,6 +39,9 @@ function objet(nom: string, source: ReturnType<typeof sourceDeTest>) {
   return { ...fiche('trappings', nom), categorie: 'trapping', subType: null, availability: null, qualities: [], price: null, source };
 }
 
+/** L'écriture `invalide` de `cle`, que le lecteur `lecteur` refuse avec `diagnostic`, rend la bibliothèque reçue et la
+ *  base vivante intactes ; l'écriture `compatible` passe, sa bibliothèque candidate la porte, et rien n'est posé :
+ *  `verifierEdition` reçoit le catalogue candidat. */
 function verifierRefusPuisEdition(
   cle: DatasetKey,
   origine: { id: string },
@@ -47,48 +49,38 @@ function verifierRefusPuisEdition(
   lecteur: string,
   diagnostic: string,
   compatible: Entree,
-  { creation = false, verifierEdition }: { creation?: boolean; verifierEdition?: () => void } = {},
+  { creation = false, verifierEdition }: { creation?: boolean; verifierEdition?: (candidat: Catalogue) => void } = {},
 ): void {
-  const catalogue = datasetArray(cle);
-  const entrees = catalogue.slice();
+  const vivante = datasetArray(cle);
+  const entrees = vivante.slice();
   const valeurs = structuredClone(entrees);
-  const index = catalogue.findIndex((e) => 'id' in e && e.id === origine.id);
+  const index = vivante.findIndex((e) => 'id' in e && e.id === origine.id);
   expect(index).toBeGreaterThanOrEqual(0);
-  const racine = RACINES_VIVANTES[lecteur];
-  const relire = () => validateDataset(lecteur, versDisque(racine), catalogueDuProcessus());
+  const cat = catalogueDuProcessus();
+  const bib = bibliothequeDe(cat);
+  const racines = { ...bib };
+  const relire = () => validateDataset(lecteur, versDisque(RACINES_VIVANTES[lecteur]), catalogueDuProcessus());
   expect(relire()).toBeNull();
 
-  const observations: (string | null)[] = [];
-  const desabonner = abonnerAuxDatasets(() => { observations.push(relire()); });
-  try {
-    const refus = enregistrerEntree(cle, invalide, creation ? -1 : index);
-    if (refus.ok) refus.reprendre();
-    expect(refus).toMatchObject({
-      ok: false,
-      erreurs: expect.arrayContaining([expect.stringContaining(lecteur), expect.stringContaining(diagnostic)]),
-    });
-    expect(observations).toEqual([]);
-    expect(datasetArray(cle)).toBe(catalogue);
-    expect(catalogue).toEqual(valeurs);
-    expect(catalogue.every((entree, i) => entree === entrees[i])).toBe(true);
-    expect(RACINES_VIVANTES[lecteur]).toBe(racine);
-    expect(relire()).toBeNull();
+  const refus = enregistrerEntree(cle, invalide, creation ? -1 : index, [], cat);
+  expect(refus).toMatchObject({
+    ok: false,
+    erreurs: expect.arrayContaining([expect.stringContaining(lecteur), expect.stringContaining(diagnostic)]),
+  });
+  expect(bibliothequeDe(cat)).toBe(bib);
+  expect(bib).toEqual(racines);
+  expect(Object.entries(bib).every(([f, r]) => racines[f] === r)).toBe(true);
+  expect(vivante.every((entree, i) => entree === entrees[i])).toBe(true);
+  expect(vivante).toEqual(valeurs);
 
-    const edition = enregistrerEntree(cle, compatible, creation ? -1 : index);
-    expect(edition.ok, edition.ok ? '' : edition.erreurs.join('\n')).toBe(true);
-    if (!edition.ok) return;
-    try {
-      expect(JSON.parse(edition.texte)).toContainEqual(expect.objectContaining(compatible));
-      expect(observations).toEqual([null]);
-      verifierEdition?.();
-    } finally {
-      edition.reprendre();
-    }
-    expect(catalogue[index]).toBe(entrees[index]);
-    expect(relire()).toBeNull();
-  } finally {
-    desabonner();
-  }
+  const edition = enregistrerEntree(cle, compatible, creation ? -1 : index, [], cat);
+  expect(edition.ok, edition.ok ? '' : edition.erreurs.join('\n')).toBe(true);
+  if (!edition.ok) return;
+  expect(JSON.parse(edition.texte)).toContainEqual(expect.objectContaining(compatible));
+  const candidat = composer(edition.bibliotheque, { regles: cat.regles });
+  verifierEdition?.(candidat);
+  expect(vivante.every((entree, i) => entree === entrees[i])).toBe(true);
+  expect(relire()).toBeNull();
 }
 
 function specialisationDeTest() {
@@ -178,13 +170,14 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
       'raceAppearance', race, { ...race, id: emplacement.id }, 'garde-robe.json',
       emplacement.id, nouvelleRace, {
         creation: true,
-        verifierEdition: () => {
+        verifierEdition: (candidat) => {
           const plan = [{ ...fiche('planDeBestiaire', 'plan'), race: { id: nouvelleRace.id }, echelle: 1 }];
-          expect(validateDataset('planDeBestiaire.json', plan, catalogueDuProcessus()))
+          expect(validateDataset('planDeBestiaire.json', plan, candidat))
             .toContain(`aucune tête dans la garde-robe pour la race de rendu « ${nouvelleRace.id} »`);
 
           const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete' } as const;
-          const avecTete = catalogueAvec({ 'garde-robe.json': [tete] });
+          const bibCandidate = bibliothequeDe(candidat);
+          const avecTete = composer({ ...bibCandidate, 'garde-robe.json': [...(bibCandidate['garde-robe.json'] as readonly unknown[]), tete] }, { regles: candidat.regles });
           expect(validateDataset('garde-robe.json', versDisque([...datasetArray('gardeRobe'), tete]), avecTete)).toBeNull();
           expect(validateDataset('planDeBestiaire.json', plan, avecTete)).toBeNull();
         },
@@ -213,18 +206,14 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
       'skills', competence, { ...competence, specsSource: 'weaponGroupsMelee' },
       'careerLevels.json', arc.id, compatible,
       {
-        verifierEdition: () => {
-          expect(specAuCatalogue('skill', competence.id, nouvelle, catalogueDuProcessus())).toBe(true);
+        verifierEdition: (candidat) => {
+          expect(specAuCatalogue('skill', competence.id, nouvelle, candidat)).toBe(true);
           const rang = datasetArray('careerLevels').findIndex((e) => e.id === niveau.id);
           const transforme = { ...niveau, skills: [{ id: competence.id, spec: nouvelle }] };
-          const porteur = enregistrerEntree('careerLevels', transforme, rang);
+          const porteur = enregistrerEntree('careerLevels', transforme, rang, [], candidat);
           expect(porteur.ok, porteur.ok ? '' : porteur.erreurs.join('\n')).toBe(true);
           if (!porteur.ok) return;
-          try {
-            expect(datasetArray('careerLevels')[rang]).toEqual(transforme);
-          } finally {
-            porteur.reprendre();
-          }
+          expect(collectionDuCatalogue('careerLevels', composer(porteur.bibliotheque, { regles: {} }))[rang]).toEqual(transforme);
         },
       },
     );

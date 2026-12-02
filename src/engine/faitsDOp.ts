@@ -41,6 +41,10 @@ export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: '
 const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number] }>;
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
+/** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.
+ *  #5474 */
+export type OpDeDeplacement = Extract<GameOp, { op: 'deplacerCompagnie' }>;
+export const estOpDeDeplacement = (o: GameOp): o is OpDeDeplacement => o.op === 'deplacerCompagnie';
 /** L'op des ATTAQUES SUBIES : résolue une fois, sur la cible unique de la feuille `ops` qui la porte ; `applyOps` la
  *  laisse inerte. */
 export const estOpDAttaquesSubies = (o: GameOp): o is Extract<GameOp, { op: 'attaquesSubies' }> => o.op === 'attaquesSubies';

@@ -64,10 +64,10 @@ On suppose que les sorciers Dorés cèdent à la vanité intellectuelle afin de 
 
 – L'agitateur Benno Metzger de la LAPIN (Ligue Armée et Populaire contre les Impôts et la Noblesse)
 
-| SCHÉMA DE PROGRESSION DE L'ALCHIMISTE |    |   |   |   |    |     |     |    |     |  |  |
-|---------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|--|
-| CC                                    | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |  |
-|                                       |    |   | h |   |    |     | h   | h  |     |  |  |
+| SCHÉMA DE PROGRESSION DE L'ALCHIMISTE |    |   |   |   |    |     |     |    |     |
+|---------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                    | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|                                       |    |   | h | ③ |    | ②   | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -79,19 +79,19 @@ On suppose que les sorciers Dorés cèdent à la vanité intellectuelle afin de 
 
 Magie mineure, Seconde vue **Possessions :** grimoire, bâton
 
-#### **Alchimiste – Argent 4**
+#### ② **Alchimiste – Argent 4**
 
 **Compétences :** Calme, Charme, Intimidation, Métier (Forgeron *ou* Orfèvre), Recherche, Savoir (Métallurgie) **Talents :** Détection d'artefact, Ergoteur, Magie des Arcanes (Métal), Sixième sens
 
 **Possessions :** licence magique, laboratoire alchimique portatif, robe fonctionnelle
 
-#### **Maître Alchimiste – Or 3**
+#### ③ **Maître Alchimiste – Or 3**
 
 **Compétences :** Chevaucher (Cheval), Métier (Ingénieur), Savoir (Ingénierie), Savoir (Science) **Talents :** Diction instinctive, Maître artisan (Forgeron, Ingénieur *ou* Orfèvre), Perception de la magie,
 
 Studieux **Possessions :** apprenti alchimiste, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Alchimiste – Or 4**
+#### ④ **Seigneur Alchimiste – Or 4**
 
 **Compétences :** Langue (Khazalid), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Nanti, Volonté de fer
 

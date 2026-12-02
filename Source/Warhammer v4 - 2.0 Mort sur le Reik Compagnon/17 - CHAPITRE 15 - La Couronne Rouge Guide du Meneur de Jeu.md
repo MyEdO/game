@@ -321,7 +321,7 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     | h   |    |     |
+| h  |    | ④ | h |   | ③  |     | h   | ②  |     |
 
 ### **Évolution de Carrière**
 
@@ -331,13 +331,13 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 **Talents :** Corruption choisie, Coup puissant, Maniement de deux armes ou Porte-bouclier, Savoir-vivre (Hommes-bêtes) **Possessions :** arme simple rudimentaire, symbole religieux (Talisman de Tzeentch), veste de cuir
 
-#### **Guerrier de Tzeentch – Bronze 5**
+#### ② **Guerrier de Tzeentch – Bronze 5**
 
 **Compétences :** Esquive, Intimidation, Intuition, Langue (Langue sombre), Résistance, Subornation
 
 **Talents :** Intrigant, Magie mineure, Menaçant, Renversement **Possessions :** chemise de mailles, volume des Savoirs interdits
 
-#### **Favori de Tzeentch – Argent 4**
+#### ③ **Favori de Tzeentch – Argent 4**
 
 **Compétences :** Commandement, Corps à corps (au choix), Focalisation (*Dhar*), Savoir (au choix)
 
@@ -345,7 +345,7 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 **Possessions :** armure de plate et heaume, grimoire de Magie noire, composants pour 5 sorts
 
-#### **Élu de Tzeentch – Or 1**
+#### ④ **Élu de Tzeentch – Or 1**
 
 **Compétences :** Calme, Savoir (au choix)
 

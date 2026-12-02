@@ -165,7 +165,7 @@ Serviteur privilégié du Grand Mutateur, le Magus du culte peut manipuler le pl
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    |     | h   | h  |     |
+|    |    |   | ④ | h | ③  |     | h   | h  | ②   |
 
 ### **Évolution de Carrière**
 
@@ -175,7 +175,7 @@ Serviteur privilégié du Grand Mutateur, le Magus du culte peut manipuler le pl
 
 **Possessions :** symboles du culte, tatouage secret, vêtements rituels.
 
-#### **Magus du culte - Argent 4**
+#### ② **Magus du culte - Argent 4**
 
 **Compétences :** Calme, Charme, Escamotage, Esquive,
 
@@ -187,7 +187,7 @@ Orateur.
 
 **Possessions :** grimoire du Chaos, plans, vêtements rituels de bonne qualité
 
-#### **Élu de Tzeentch - Or 1**
+#### ③ **Élu de Tzeentch - Or 1**
 
 **Compétences :** Commandement, Corps à corps (Base),
 
@@ -199,7 +199,7 @@ Arcanes (Démonologie), Maître en déguisement. **Possessions :** cellule de cu
 
 sacrificielle.
 
-#### **Maître Magus - Or 2**
+#### ④ **Maître Magus - Or 2**
 
 **Compétences :** Langue (Langue obscure), Savoir (Au choix) **Talents :** Présence imposante, Effrayant, Ferveur ardente,
 

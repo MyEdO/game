@@ -18,9 +18,9 @@ Thievery is a crime, but it can also be an art form. With the right combination 
 
 #### **THIEF-PRIEST ADVANCE SCHEME**
 
-| WS  | BS  | S   | T   | I   | Ag  | Dex | Int | WP  | Fel |
-|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-|     |     |     |     | h   | h   |     |     | h   |     |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   |   | h | h  | ③   | ④   | h  | ②   |
 
 ## **Career Path**
 
@@ -30,7 +30,7 @@ Thievery is a crime, but it can also be an art form. With the right combination 
 
 **Talents:** Bless (Ranald), Flee!, Holy Visions, Suave **Trappings:** Discrete Symbol of Ranald, Leather Jerkin, Sack
 
-#### **Thief-Priest – Brass 4**
+#### ② **Thief-Priest – Brass 4**
 
 **Skills:** Charm, Intuition, Endurance, Entertain (Storytelling), Language (Thieve's Tongue), Secret Signs (Thief)
 
@@ -38,7 +38,7 @@ Thievery is a crime, but it can also be an art form. With the right combination 
 
 **Trappings:** Trade Tools (Thief), Rope, Book (Ranald)
 
-#### **High Priest — Silver 1**
+#### ③ **High Priest — Silver 1**
 
 **Skills:** Bribery, Cool, Evaluate, Gossip
 
@@ -48,7 +48,7 @@ Fingered, Nose for Trouble
 
 **Trappings:** Initiate Apprentice/Lookout, Shrine of the Night Prowler, Quality Dark Clothing
 
-#### **Shadow Prowler – Silver 3**
+#### ④ **Shadow Prowler – Silver 3**
 
 **Skills:** Leadership, Intimidate
 

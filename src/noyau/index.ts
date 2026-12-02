@@ -10,7 +10,7 @@ export type { InitialisationDuRecrute } from './creation/engagement';
 export * from './vocabulaireDesModeles';
 export {
   creerPartie,
-  refusDeRenouvelerLeReposDuLieu,
+  refusDePoserLeReposDeLEtablissement,
   type Partie,
   type Intention,
   type EntreesDeLaPartie,
@@ -29,11 +29,12 @@ export {
   placeDuHeros,
   reserveDuGroupe,
   reserveDuHeros,
+  type AdversaireDuCombat,
 } from './compagnies';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
-export { horlogeVirtuelle, type Programme } from './horlogeVirtuelle';
+export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {
@@ -100,7 +101,7 @@ export type { Prix } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-export { parseTable } from '../data/schemas/source/decoupe';
+export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {
@@ -346,7 +347,6 @@ export {
   refusDeLaValeur,
   refusDeRetrait,
   refusDuRenommage,
-  sessionSousLeCatalogue,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,
@@ -424,6 +424,7 @@ export {
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
+  paireDuCompendium,
   renvoisDeLEntree,
   transactionDemandee,
   type GesteDuCompendium,
@@ -439,11 +440,6 @@ export {
   type CodexRow,
 } from './codex/registry';
 export { tokenizeLinks } from './codex/relations';
-export {
-  enregistrerEntree,
-  isEditableCategory,
-  supprimerEntree,
-} from '../data/atelierDuCodex';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
 export { ciblesDAncreDeBataille } from './massBattleFlow';
@@ -631,7 +627,8 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
+export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc, type ReposDAuberge, type WorldMap } from './worldMap';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';

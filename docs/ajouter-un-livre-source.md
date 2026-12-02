@@ -135,22 +135,49 @@ rend fausse (titre soudé, bandeau lu comme table), jamais un mot. Un prédicat,
 
 **Le TITRE DE NIVEAU DE CARRIÈRE, et son régime (#5341).** Un livre imprime ses niveaux de carrière
 (`Sergent Patrouilleur – Argent 4`) dans un seul style ; le `.md` en porte une seule forme,
-`#### **<titre>**`, ou `#### h **<titre>**` quand l'extraction porte le glyphe du premier niveau. Le
-texte du titre ne change pas d'un caractère, tirets et coquilles compris ; une ancre de page se pose
-après `#### `, en tête du texte qu'elle ouvre. Un prédicat, deux consommateurs :
+`#### <glyphe> **<titre>**`, le glyphe étant l'icône de niveau imprimée devant le titre : `h` (ou `H`)
+au Niveau 1, `②`, `③`, `④` aux Niveaux 2, 3 et 4 (`scripts/raw/lib/schema-de-progression.mjs`).
+Le texte du titre ne change pas d'un caractère, tirets et coquilles compris ; une ancre de page se pose
+après `#### `, en tête du texte qu'elle ouvre. Un prédicat, deux réparations, une garde :
 
 - **Le prédicat** (`scripts/raw/lib/titres-de-niveau.mjs`) lit une ligne `<Nom> <tiret> <Métal> <N>`
   en gras (tiret `–`, `—` ou `-`, métaux `Bronze`, `Argent`, `Or`, `Brass`, `Silver`, `Gold`) sous
-  toutes ses têtes : marque `#` ou rien, glyphe `h`, `<sup>h</sup>` ou rien, ancres comprises ; et le
-  titre SOUDÉ à son étiquette, `**<titre> Compétences :** …`. Une ligne de table n'en est jamais un.
-- **La réparation** : `node scripts/raw/reparer-titres-de-niveau.mjs <id>`, puis `--apply`. Chaque
-  site prend sa forme canonique ; le soudé devient trois lignes, le titre, une ligne vide,
-  `**Compétences :** …`. Elle REFUSE d'écrire si le multi-ensemble des mots d'un fichier perd autre
-  chose que les `sup` du glyphe rendu nu, en gagne un, ou si une ligne hors site change. Ensuite, le
-  recalage du § 7, étape 2.
-- **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi.
-  Un livre qui porte des titres de niveau rougit aussi si son `niveauDeSection` (`src/data/books.json`)
-  vaut 4 ou plus : un titre de niveau n'ouvre jamais une section.
+  toutes ses têtes : blanc de tête, marque `#` ou rien, glyphe `h`, `<sup>h</sup>`, `②`–`④` ou rien,
+  ancres comprises ; et le titre SOUDÉ à son étiquette, `**<titre> Compétences :** …`. Une ligne de
+  table n'en est jamais un.
+- **La réparation de forme** : `node scripts/raw/reparer-titres-de-niveau.mjs <id>`, puis `--apply`.
+  Chaque site prend sa forme canonique, glyphe gardé ; le soudé devient trois lignes, le titre, une
+  ligne vide, `**Compétences :** …`. Elle REFUSE d'écrire si le multi-ensemble des mots d'un fichier
+  perd autre chose que les `sup` du glyphe rendu nu, en gagne un, ou si une ligne hors site change.
+  Ensuite, le recalage du § 7, étape 2.
+- **La réparation du glyphe** : la réparation du schéma de progression (paragraphe suivant) pose sur
+  chaque titre le glyphe que le PDF imprime devant lui.
+- **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi :
+  un titre hors forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` de
+  son fichier : une table de schéma de progression ramène l'attendu au niveau 1, sinon l'attendu est le
+  successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte
+  des titres de niveau rougit aussi si son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus :
+  un titre de niveau n'ouvre jamais une section.
+
+**Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix
+Caractéristiques (LDB 07 l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels
+qu'imprimés, son séparateur, la rangée des marqueurs (`h`/`H` au Niveau 1, `②`, `③`, `④`, vide
+ailleurs) ; une bannière imprimée dans la table la précède avec son propre séparateur
+(`scripts/raw/lib/schema-de-progression.mjs`, seule définition).
+
+- **Le relevé** : `python scripts/raw/releve-schemas-de-progression.py <id>` lit au PDF chaque bande
+  de marqueurs, chaque icône de titre et chaque icône posée dans la prose, folio imprimé compris ; il
+  n'écrit rien et nomme tout échec.
+- **La réparation** : `node scripts/raw/reparer-schemas-de-progression.mjs <id>`, puis `--apply`.
+  Elle apparie chaque bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la
+  réécrit à la forme canonique, pose le glyphe de chaque titre de niveau et chaque icône de la prose à
+  son mot. Elle REFUSE d'écrire tout le livre au moindre échec du relevé, au moindre appariement
+  incertain, si un titre du `.md` porte un glyphe de niveau sans titre relevé, ou si un fichier change
+  d'autres mots que glyphes et balises. `--check` rend 1 tant que le `.md` ne dit pas ce que le PDF
+  imprime ; seul il voit un cycle tronqué en fin de carrière (titre perdu ou illisible), que la règle de
+  cycle ne voit pas.
+- **La garde** : la famille `schema-de-progression` de `raw:check-source-tables` (§ 7, « Défaut de
+  table »).
 
 **La TYPOGRAPHIE, et son régime (#5526, #5536).** L'extraction perd le trait d'union d'un mot composé
 (`luimême`) ou en pose un de trop (`sac-rée`), et perd l'espace autour d'une ponctuation (`l'envers!`,
@@ -252,6 +279,12 @@ Compagnon du Pouvoir derrière le Trône, #3884), constat LU AU PDF — jamais u
 famille `sans-folio` de `raw:check-source-format` ne juge alors aucun de ses chapitres ; un livre sans
 cette clé est jugé chapitre par chapitre. Lue par l'unique `_lib.mjs#sansFolioDe`.
 
+**La POLICE DU FOLIO IMPRIMÉ** — clé `policeFolio`, FACULTATIVE au niveau du LIVRE, à côté de `book` :
+un fragment, en minuscules, du nom de la police dans laquelle le livre compose son folio de pied de
+page, MESURÉ au PDF (le nom de police du folio le CONTIENT) ; ABSENTE quand le livre compose son folio
+dans la police par défaut `scripts/raw/lib/pdf_geometrie.py#POLICE_FOLIO`. Lue par l'unique
+`police_folio_de` de `scripts/raw/releve-schemas-de-progression.py`, qui lit le folio SUR la page.
+
 **Les ONGLETS DE CHAPITRE** — clé `onglets`, REQUISE au niveau du LIVRE, à côté de `book` :
 `[{ chiffre, pages: [a, b] }]`, le chiffre romain imprimé en onglet et l'ÉTENDUE de pages PDF, de la
 première à la dernière qui l'IMPRIMENT (une page paire en frontière de chapitre n'est rattachée à
@@ -263,7 +296,7 @@ donnée. `onglets` se LIT au PDF, jamais à la main : `python scripts/raw/onglet
 `--check` la relit sans rien écrire et rapporte les pages impaires sans onglet ; un livre sans
 `gabaritOnglet` est refusé et nommé. La sonde passe par le **lecteur géométrique**
 `scripts/raw/lib/pdf_geometrie.py` (pdfminer : caractères avec police, taille et bbox, aplats, spans,
-folio imprimé — le même que `scripts/data/gen-progression-schemas.py`). Hors CI (pas de PDF) : la
+folio imprimé — le même que `scripts/raw/releve-schemas-de-progression.py`). Hors CI (pas de PDF) : la
 donnée committée fait foi.
 
 **Les TITRES D'ENTRÉE** — clé `gabaritTitre`, REQUISE à côté de `gabaritOnglet` : les typographies
@@ -910,6 +943,9 @@ stock et rougit la garde — c'est ainsi qu'un geste non canonique se voit.
    - une page sans texte (planche, intercalaire) reçoit une ancre VIDE juste avant l'ancre de la page à
      texte qui la suit dans le fichier, à défaut en fin de sa dernière ligne de contenu —
      `check-folio-continuity` la trie ensuite bénigne (`empty-folios-benignes-stock.json`).
+   - `--replacer F[,F…]` retire les ancres des folios nommés, mal posées (un témoin de folio les a
+     relevées), et les replace par le même alignement ; un fichier dont une ancre retirée ne retrouve
+     pas sa tête est laissé tel quel.
    Le banc des têtes de page réelles, étiquetées au PDF, est `scripts/raw/lib/fixtures/tetes-de-page.json`.
 6. `npm run gates && git commit` — tout dans le même commit.
 
@@ -932,6 +968,7 @@ jugé). Une `preuve` vide, ou posée sur un site qui n'est plus mesuré, est rou
 | `donnee-en-tete` | une table dont les « en-têtes » sont `\| 81-85 \| Bouche explosée \|` | c'est la **continuation** de la table précédente coupée par un saut de page : **fusionner** les deux blocs sous les en-têtes réels |
 | `cle-de-ligne-ambigue` | deux tables d'une même section partagent la clé `01-10`, et leurs TITRES ne les séparent pas | restituer les **titres IMPRIMÉS** qui séparent les tables au livre : heading de section, ou légende `**X**` de la table (la cellule s'adresse alors dans SA table, `FragmentCellule.table`) — jamais inventer un titre |
 | `table-avalee-par-titre` | `## **BAILIFF ADVANCE SCHEME WS BS S T I Ag Dex Int WP Fel** h h h` — bandeau (gras ou nu), rangée de labels et valeurs à plat sur la ligne du titre | **restituer la table telle qu'imprimée**, à l'IMAGE de la page : bandeau → légende `**X**`, rangée de labels → en-têtes, valeurs → rangées. Une cellule **fusionnée** (pas de rowspan en GFM) voit sa valeur **répétée** sur chaque rangée qu'elle couvre — c'est de la FORME. Les paragraphes qui suivent le titre et portent la fin de la table (rangées orphelines) rentrent dans la table |
+| `schema-de-progression` | un schéma de progression dont les marqueurs des Niveaux 2 à 4 manquent (`\|  \| h \|  \|`), dont l'en-tête est imprimé sous les marqueurs, soudé (`CT<br>F<br>…`) ou débordé de texte voisin | **jamais à la main** : `node scripts/raw/reparer-schemas-de-progression.mjs <id> --apply`, qui réécrit le livre entier depuis le PDF (§ 0, « Le SCHÉMA DE PROGRESSION ») |
 | catégorie en mauvaise colonne | `ARMES D'HAST` en 5ᵉ colonne | la ramener en **colonne 1**, comme le bandeau intérieur du PDF — la table reste **UNE et entière**, jamais découpée en headings |
 | bandeau de titre en MAJUSCULES | `\| \| TABLEAU DES MOUVEMENTS \| \|` devant les en-têtes | **RIEN** : le parseur l'absorbe (`parseTable` → `titre`), les en-têtes réels remontent tout seuls |
 | `banniere-suspecte`, bandeau **non majuscule** ou d'**une seule lettre** | `\| Effet \| \|` (en-tête réel d'une table à UNE colonne), `\| A \| \|` (séparateur d'index), `\| \| \| 159 \|` (folio capté) | **trier au PDF, un par un** : en-tête réel → on n'y touche pas ; folio capté ou séparateur d'index → se retire ou se sort de la table. Jamais d'élargissement de la garde, qui sauterait un en-tête réel |

@@ -1,7 +1,9 @@
 # LECTEUR GÉOMÉTRIQUE de page de livre (#1739) : ce que la page IMPRIME et OÙ — caractères avec police,
-# taille et bbox, aplats (`LTRect`), spans, folio imprimé. pdfminer.six, mesuré en 20251107.
+# taille et bbox, aplats (`LTRect`), formes vectorielles (`LTCurve`), spans, folio imprimé. pdfminer.six, mesuré en 20251107.
+# Le RENDU COMPOSITÉ de la page (`rendu_composite`, MuPDF par PyMuPDF, mesuré en 1.27.2) dit lequel de ces
+# aplats l'impression montre, une fois peint ce qui le recouvre ; PyMuPDF ne se charge qu'à son appel.
 # `scripts/raw/lib/pdf-extract.py` ne rend que du texte (pypdf) : toute lecture qui a besoin de la
-# police, de la taille ou de la position passe ICI.
+# police, de la taille, de la position ou du rendu passe ICI.
 # Le chemin du PDF ne se construit pas ici : `pdfs_de` le demande à la CLI de la couture `pdfDe`
 # (`scripts/raw/pdf-de.mjs`).
 # Import depuis un script du dépôt : `sys.path` posé depuis `__file__` sur `scripts/raw/lib/`, puis
@@ -12,7 +14,7 @@ import subprocess
 from collections import namedtuple
 
 from pdfminer.high_level import extract_pages
-from pdfminer.layout import LAParams, LTChar, LTRect
+from pdfminer.layout import LAParams, LTChar, LTCurve, LTRect
 
 PDF_DE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "pdf-de.mjs")
 
@@ -35,7 +37,7 @@ logging.getLogger("pdfminer.pdfpage").addFilter(_SansAvisDExtraction())
 # Police du folio imprimé, en minuscules et sans préfixe de sous-ensemble (LDB, CRB : `DwarvenAxeBB`).
 POLICE_FOLIO = "dwarvenaxe"
 
-Page = namedtuple("Page", "numero largeur hauteur chars rects")
+Page = namedtuple("Page", "numero largeur hauteur chars rects courbes")
 Span = namedtuple("Span", "texte police taille x0 y0 x1 y1")
 
 
@@ -73,11 +75,12 @@ def pages_en_lignes(pdf_path, pages=None):
 
 
 def lire_pages(pdf_path, pages=None):
-    """Les pages du PDF, dans l'ordre : `Page(numero, largeur, hauteur, chars, rects)`.
+    """Les pages du PDF, dans l'ordre : `Page(numero, largeur, hauteur, chars, rects, courbes)`.
 
     `pages` : index PDF 0-based à lire (défaut : toutes). `numero` est l'index PDF 1-based.
     `chars` et `rects` sont TOUS les `LTChar` et `LTRect` de la page, dans l'ordre de l'analyse de mise
-    en page (`LAParams()`), aplats vides compris : le filtre est au consommateur.
+    en page (`LAParams()`), aplats vides compris : le filtre est au consommateur. `courbes` : les
+    `LTCurve` propres de la page (ni `LTRect` ni `LTLine`, ses sous-classes), pleines ou non.
     """
     for i, page in enumerate(extract_pages(pdf_path, page_numbers=pages, laparams=LAParams())):
         objs = list(walk(page))
@@ -87,6 +90,7 @@ def lire_pages(pdf_path, pages=None):
             page.height,
             [o for o in objs if isinstance(o, LTChar)],
             [o for o in objs if isinstance(o, LTRect)],
+            [o for o in objs if type(o) is LTCurve],
         )
 
 
@@ -144,3 +148,76 @@ def printed_folio(chars, police=POLICE_FOLIO):
         if s.isdigit():
             return int(s)
     return None
+
+
+# Rendu d'un aplat (`rendu_composite`) : résolution (dpi), retrait du cadre (pt) qui écarte le liseré d'un aplat
+# voisin et l'anticrénelage. Un pixel montre la teinte de l'aplat à un facteur `k` près (`RENDU_K_MIN` à
+# `RENDU_K_MAX`), à `RENDU_ECART` par canal (0-1) : le rendu est `k` fois la teinte du dessin, `k` médian par
+# aplat imprimé mesuré de 0,78 (Aux Armes) à 1,00, 0,82 au CRB, 0,81 à VDM. L'aplat est imprimé si
+# `RENDU_PART_MIN` de son cadre la montre. Mesuré sur les pages à bande de tous les livres relevés : part
+# >= 0,61 imprimé (CRB, icône noire au centre) ; LDB folio 46 (image de pleine page peinte par-dessus)
+# <= 0,06, Lustria folio 198 colonne I (argent sous cuivre) 0. Limite : un gris neutre de 0,7 à 1,05 fois un
+# aplat argent passe pour sa teinte ; aucun aplat argent n'est caché ainsi dans les livres relevés. Un aplat
+# de teinte NOIRE au rendu n'a aucun `k` mesurable et passe pour caché, ce qui ampute sa bande : la
+# teinte de rendu la plus sombre des aplats relevés a une norme de 0,63 (CRB page PDF 43, vert).
+RENDU_DPI = 144
+RENDU_RETRAIT = 1.0
+RENDU_K_MIN = 0.7
+RENDU_K_MAX = 1.05
+RENDU_ECART = 0.06
+RENDU_PART_MIN = 0.3
+# Écart (pt) entre le cadre pdfminer d'un aplat et son rectangle MuPDF : l'argent et le cuivre superposés de
+# Lustria folio 198 diffèrent de 0,5 pt.
+RENDU_CADRE = 0.25
+
+
+def rendu_composite(pdf_path):
+    """Le RENDU COMPOSITÉ du PDF (MuPDF) : la fonction `imprimes(numero, aplats)` de ses pages."""
+    import fitz
+
+    document = fitz.open(pdf_path)
+
+    def imprimes(numero, aplats):
+        """`(imprimés, cachés, sans dessin)` : les `aplats` (pdfminer) de la page d'index PDF 1-based `numero`
+        que son rendu composité montre. Un aplat est imprimé si au moins `RENDU_PART_MIN` de son cadre montre
+        sa teinte — celle du rectangle de MuPDF au cadre le plus proche, à `RENDU_CADRE` pt au plus, pas
+        `non_stroking_color`, qui dit la teinte d'un espace de couleur (séparation) et non l'encre. L'ordre de
+        peinture et les boîtes ne suffisent pas : une image peinte après la bande peut n'en rien couvrir,
+        découpée par un chemin (ADE II folios 35-37, Ogres). Cachés mesurés : LDB folio 46 (un schéma entier
+        sous l'image de pleine page peinte après lui) et Lustria folio 198, colonne I (argent sous cuivre,
+        seul un liseré de 0,5 pt en dépasse)."""
+        rendu = document[numero - 1]
+        vers_rendu = rendu.transformation_matrix
+        rects = [
+            (fitz.Rect(item[1]), d["fill"])
+            for d in rendu.get_drawings()
+            if d.get("fill") is not None
+            for item in d["items"]
+            if item[0] == "re"
+        ]
+        oui, non, sans = [], [], []
+        for a in aplats:
+            cadre = fitz.Rect(a.x0, a.y0, a.x1, a.y1) * vers_rendu
+            ecart, fill = min(
+                ((max(abs(r.x0 - cadre.x0), abs(r.x1 - cadre.x1), abs(r.y0 - cadre.y0), abs(r.y1 - cadre.y1)), f) for r, f in rects),
+                default=(None, None),
+                key=lambda t: t[0],
+            )
+            if ecart is None or ecart > RENDU_CADRE:
+                sans.append(a)
+                continue
+            cible = [255 * c for c in fill]
+            norme = sum(c * c for c in cible)
+            r = RENDU_RETRAIT
+            pix = rendu.get_pixmap(dpi=RENDU_DPI, clip=fitz.Rect(cadre.x0 + r, cadre.y0 + r, cadre.x1 - r, cadre.y1 - r), colorspace=fitz.csRGB, alpha=False)
+            px, n = pix.samples, pix.width * pix.height
+
+            def montre(p):
+                k = sum(p[j] * cible[j] for j in range(3)) / norme
+                return RENDU_K_MIN <= k <= RENDU_K_MAX and all(abs(p[j] - k * cible[j]) <= 255 * RENDU_ECART for j in range(3))
+
+            part = sum(1 for i in range(n) if montre(px[3 * i : 3 * i + 3])) / n if n and norme else 0
+            (oui if part >= RENDU_PART_MIN else non).append(a)
+        return oui, non, sans
+
+    return imprimes

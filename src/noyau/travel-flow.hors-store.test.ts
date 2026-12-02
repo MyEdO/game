@@ -10,16 +10,20 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combatStakeRef, refLabel, resolveStake, testSkillLabel, voyageStakeRef, weather } from '../data';
 import { itemFromTrappingById } from '../engine/items';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
-import { seedBattleRng } from './battleRng';
+import { FLOWS } from './rollFlowSpecs';
+import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
 import { findTableEntry } from '../engine/tables';
 import { stageWeatherRows } from './travelFlow';
 import { voyageEnVue } from './voyageEnVue';
 import { recitEnVue } from './recitEnVue';
-import { encounterTable } from '../engine/travelTables';
+import { garanti } from '../lib/garanti';
+import { catalogueDu } from '../engine/catalogueDu';
+import { aucunDe, desEnSuite } from '../engine/dice.testkit';
+import { encounterDie, encounterTable, type TravelTableEntry } from '../engine/travelTables';
 import { PERIPETIES } from '../data/peripeties';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
@@ -38,7 +42,7 @@ import { currentSeason, weatherFromRoll, type Season } from '../engine/travelSta
 import { creditBourse } from './bourseFlow';
 import { DIFFICULTY_MODIFIERS, type Combatant, type ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
-import { applierDe, jouerLaJournee, rollTableStep } from './cascade';
+import { applierDe, jouerLaJournee, rollTableStep, tableStepDef } from './cascade';
 import { bandStep, monoStep, rollStep } from './rollSeam';
 import {
   inexplique,
@@ -61,7 +65,7 @@ import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 
@@ -335,8 +339,168 @@ describe('GOLDEN — issues figées à graine égale', () => {
     setup(map({ km: 12, perilDie: 0 }), [h]);
     get().partirEnVoyage('r1', 'pied');
     drainCascade();
-    const territoire = encounterTable('dangereuses').find((e) => e.label === 'Territoire hostile')!;
+    const territoire = encounterTable('dangereuses', get().catalogue).find((e) => e.id === 'territoire-hostile')!;
     expect(get().journal.map((e) => texteDe(e)).filter((l) => l.includes(territoire.label)), 'une Rencontre = une ligne de journal').toEqual([`${territoire.label} — ${territoire.desc}`]);
+  });
+});
+
+describe('Rencontre du bilan sous le catalogue du trajet', () => {
+  const source = { book: 'livre-des-rencontres', page: 1 };
+  const libre = { id: 'temps-libre', label: 'Halte au moulin', desc: 'Le meunier offre le gîte.', min: 1, max: 6, stageOutcome: 'fullRecovery' } as const;
+  const tranquille = { id: 'voyage-tranquille', label: 'Le gué', desc: 'Le groupe franchit le gué.', min: 2, max: 8, stageOutcome: 'extraActivity' } as const;
+  let ambiant: Banc;
+  beforeEach(() => { ambiant = ouvrirLeBanc(); });
+
+  function livre(positives: TravelTableEntry[], die = { n: 1, sides: 6 }) {
+    const fond = ambiant.getState().catalogue;
+    const autre = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', desc: 'La route continue.' };
+    return catalogueDeTest({
+      ...bibliothequeDe(fond), regles: fond.regles,
+      'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
+      'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die,
+        tables: { positives, fortuites: [autre], dangereuses: [{ ...autre, id: 'detour' }] } },
+    });
+  }
+
+  function sansDocument() {
+    const fond = { ...bibliothequeDe(ambiant.getState().catalogue) };
+    delete fond['rencontres-edoc.json'];
+    return catalogueDeTest({ ...fond, regles: ambiant.getState().catalogue.regles });
+  }
+
+  function verifierLeRepli() {
+    expect(catalogueDu({})).toBe(ambiant.getState().catalogue);
+    expect(catalogueDu({})).not.toBe(get().catalogue);
+    expect(encounterDie(catalogueDu({}))).toEqual({ n: 1, sides: 100 });
+  }
+
+  function jouerLeBilan(cat: Catalogue) {
+    banc.recomposer(cat);
+    expect(get().catalogue).toBe(cat);
+    verifierLeRepli();
+    const h = hero({ wounds: blessuresDeBase(12, 5), conditions: [{ id: 'extenue', value: 1 }] });
+    set({ party: [h], worldMap: map({ perilDie: 0 }), journal: [], pendingCascade: null, travelPlan: {
+      routeId: 'r1', fromPlaceId: lieuDeTest('pa'), toPlaceId: lieuDeTest('pb'), mode: 'pied', hoursPerDay: 6, km: 12, kmDone: 0, interrupted: false,
+      postes: { [h.id]: { activityId: 'plein-air' } },
+    } });
+    const steps = buildStageSteps(get, set, 'beau', 'ete');
+    const plan = garanti(get().travelPlan, 'r1', 'trajet');
+    const stage = garanti(plan.stage, plan.routeId, 'étape');
+    set({ travelPlan: { ...plan, stage: { ...stage, results: [{
+      activityId: 'plein-air', actorId: h.id, roll: 14, target: 54, sl: 4, success: true, extenue: false, ops: [], stageOutcome: 'suppressExposure',
+    }] } } });
+    const bilan = garanti(steps.find((e) => e.kind === 'etapeBilan'), 'r1', 'bilan');
+    set({ pendingCascade: cascadeDeTest([bilan]) });
+    get().jetValider('cascade');
+  }
+
+  function rencontreCourante() {
+    const p = garanti(get().pendingCascade, 'r1', 'cascade');
+    const rencontre = p.participants[p.cursor];
+    expect(rencontre.kind).toBe('etapeRencontre');
+    expect(rencontre.table?.tableId).toBe('rencontres-positives');
+    return rencontre;
+  }
+
+  function lancer(faces: number[], sides: number, entree: TravelTableEntry) {
+    verifierLeRepli();
+    const rencontre = rencontreCourante();
+    expect(rencontre.table?.result ?? null).toBeNull();
+    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ max: faces.length * sides });
+    expect(get().travelPlan?.evenements ?? []).toEqual([]);
+    const des = vi.spyOn(battleRng(), 'int').mockImplementation(desEnSuite(faces).int);
+    try {
+      get().jetLancer('cascadeTirage', rencontre.id);
+      expect(des.mock.calls).toEqual(faces.map(() => [1, sides]));
+      expect(rencontreCourante().table?.result).toEqual({
+        roll: 5, die: 5, id: entree.id, lines: [t('out.travelEncounter', { label: entree.label, text: entree.desc })],
+      });
+    } finally {
+      des.mockRestore();
+    }
+  }
+
+  function sansTirage(geste: () => void) {
+    const des = vi.spyOn(battleRng(), 'int').mockImplementation(aucunDe.int);
+    try {
+      geste();
+      expect(des).not.toHaveBeenCalled();
+    } finally {
+      des.mockRestore();
+    }
+  }
+
+  function valider(entree: TravelTableEntry, repos: boolean) {
+    verifierLeRepli();
+    sansTirage(() => get().jetValider('cascade'));
+    expect(get().travelPlan?.evenements).toEqual([{
+      source: { table: 'rencontres-positives', id: entree.id }, title: entree.label, text: entree.desc,
+      jet: { naturel: 5, effectif: 5 }, tone: 'reussite',
+    }]);
+    const ligne = `${entree.label} — ${entree.desc}`;
+    const journal = get().journal.map((e) => texteDe(e));
+    expect(journal.filter((texte) => texte === ligne)).toHaveLength(1);
+    expect(journal.filter((texte) => texte === t('tp.calmTravel'))).toHaveLength(repos ? 1 : 0);
+    expect(get().party[0].wounds.current).toBe(repos ? 12 : 5);
+    expect(get().party[0].conditions.some((c) => c.id === 'extenue')).toBe(!repos);
+  }
+
+  it('le bilan ouvre la table du trajet et le jet validé en applique une fois la rangée', () => {
+    const a = livre([libre]);
+    const b = livre([tranquille], { n: 2, sides: 4 });
+    const jouer = (cat: Catalogue, faces: number[], sides: number, entree: TravelTableEntry, repos: boolean) => {
+      sansTirage(() => jouerLeBilan(cat));
+      lancer(faces, sides, entree);
+      valider(entree, repos);
+    };
+    jouer(a, [5], 6, libre, true);
+    jouer(b, [2, 3], 4, tranquille, false);
+    jouer(a, [5], 6, libre, true);
+  });
+
+  it('la validation relit l’id joué après le déplacement de sa bande et la modification de son issue', () => {
+    jouerLeBilan(livre([libre]));
+    lancer([5], 6, libre);
+    const deplacee = { ...libre, min: 1, max: 4, desc: 'Le moulin est fermé.', stageOutcome: 'extraActivity' } as const;
+    banc.recomposer(livre([deplacee, { ...tranquille, min: 5, max: 6, stageOutcome: 'fullRecovery' }]));
+    valider(deplacee, false);
+  });
+
+  it('une table absente ou vide laisse clore le bilan et refuse le lancer déjà proposé avant tout dé', () => {
+    const absent = sansDocument();
+    const vide = livre([]);
+    const refuserLaTable = (cat: Catalogue) => {
+      sansTirage(() => jouerLeBilan(cat));
+      expect(get().pendingCascade).toBeNull();
+      expect(get().travelPlan?.evenements ?? []).toEqual([]);
+      expect(tableStepDef('rencontres-positives', cat)).toBeUndefined();
+      for (const cle of ['rencontres-fortuites', 'rencontres-dangereuses']) {
+        expect(!!tableStepDef(cle, cat)).toBe(cat === vide);
+      }
+      jouerLeBilan(livre([libre]));
+      const offre = rencontreCourante();
+      banc.recomposer(cat);
+      sansTirage(() => expect(() => get().jetLancer('cascadeTirage', offre.id)).toThrow("table d'étape « rencontres-positives » introuvable"));
+    };
+    refuserLaTable(absent);
+    refuserLaTable(vide);
+  });
+
+  it('à la reprise du résultat, le document manquant est nommé et l’id retiré ne produit plus d’événement', () => {
+    const reprendreSansRangee = (cat: Catalogue) => {
+      jouerLeBilan(livre([libre]));
+      lancer([5], 6, libre);
+      banc.recomposer(cat);
+      sansTirage(() => {
+        if (!cat['rencontres-edoc.json']) expect(() => get().jetValider('cascade')).toThrow('rencontres-edoc.json');
+        else get().jetValider('cascade');
+      });
+      expect(get().travelPlan?.evenements ?? []).toEqual([]);
+      expect(get().party[0].wounds.current).toBe(5);
+      expect(get().party[0].conditions.some((c) => c.id === 'extenue')).toBe(true);
+    };
+    reprendreSansRangee(sansDocument());
+    reprendreSansRangee(livre([{ ...tranquille, min: 1, max: 6 }]));
   });
 });
 
@@ -345,7 +509,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
 // par `voyageEnVue`, puis rangée une fois dans le jour clos à chaque sortie (halte, arrivée, interruption).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à la sortie du jour', () => {
-  const territoire = () => encounterTable('dangereuses').find((e) => e.label === 'Territoire hostile')!;
+  const territoire = () => encounterTable('dangereuses', get().catalogue).find((e) => e.id === 'territoire-hostile')!;
   /** Une péripétie d'auteur à 100 % : une étape du jour APRÈS la Rencontre, qui garde la journée ouverte. */
   const colporteur: RoutePeril = { label: 'Un colporteur partage la route.', chancePct: 100, effects: [{ type: 'journal', desc: 'Il vend des amulettes.' }] };
   /** Ouvre le jour de la Rencontre de la graine 2 (échec d'Approvisionnement → « Territoire hostile ») et avance pas à

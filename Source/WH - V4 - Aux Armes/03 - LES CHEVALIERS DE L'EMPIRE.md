@@ -186,7 +186,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h | h  |     |     |    |     |
+| ②  |    | h |   | h | h  |     |     | ③  | ④   |
 
 ## **Évolution de Carrière**
 
@@ -196,7 +196,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 **Talents :** Cavalier émérite, Costaud, Guerrier né, Vigilance **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), veste de cuir
 
-#### **Chevalier errant – Argent 2**
+#### ② **Chevalier errant – Argent 2**
 
 **Compétences :** Calme, Charme, Corps à Corps (Au choix), Esquive, Intimidation, Résistance
 
@@ -204,7 +204,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 **Possessions :** arme de corps à corps (Au choix), armure de plaques et casque, destrier avec selle et harnais, blason personnel
 
-#### **Capitaine indépendant – Or 1**
+#### ③ **Capitaine indépendant – Or 1**
 
 **Compétences :** Commandement, Marchandage, Pari, Savoir (Guerre)
 
@@ -212,7 +212,7 @@ Les chevaliers errants sont des gens aussi divers que leurs origines. Ils porten
 
 **Possessions :** barde, petit contingent de suivants
 
-#### **Chevalier commandant – Or 3**
+#### ④ **Chevalier commandant – Or 3**
 
 **Compétences :** Langue (Bataille), Savoir (Au choix) **Talents :** Chanceux, Désarmer, Exaltant, Volonté de fer
 
@@ -235,7 +235,7 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h | ④ | h | ②  |     |     | ③  |     |
 
 ## **Évolution de Carrière**
 
@@ -245,7 +245,7 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 **Talents :** Cavalier émérite, Costaud, Dur à Cuire, Guerrier né **Possessions :** chemise de mailles, cheval de selle avec selle et harnais, marteau à bec-de-corbin, outils professionnels (maréchal-ferrant), symbole religieux (Ulric), veste de cuir
 
-#### **Chevalier du Loup Blanc – Argent 5**
+#### ② **Chevalier du Loup Blanc – Argent 5**
 
 **Compétences :** Calme, Corps à Corps (Au choix), Esquive, Intimidation, Langue (Bataille), Résistance
 
@@ -253,7 +253,7 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 **Possessions :** armure de plaques, cape en peau de loup, destrier avec selle et harnais
 
-#### **Sergent templier – Or 2**
+#### ③ **Sergent templier – Or 2**
 
 **Compétences :** Commandement, Perception, Résistance à l'alcool, Savoir (Guerre)
 
@@ -261,7 +261,7 @@ Mais les fidèles d'Ulric n'aiment pas se contenter de monter la garde passiveme
 
 **Possessions :** barde, petite unité de Chevaliers du Loup Blanc
 
-#### **Commandant de compagnie (cercle intérieur) – Or 3**
+#### ④ **Commandant de compagnie (cercle intérieur) – Or 3**
 
 **Compétences :** Savoir (Au choix), Signes secrets (Ulric) **Talents :** Endurci, Exaltant, Imperturbable, Volonté de fer **Possessions :** compagnie de Chevaliers du Loup Blanc, Novice
 
@@ -313,7 +313,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h | ③  |     | ②   |    | ④   |
 
 ## **Évolution de Carrière**
 
@@ -323,7 +323,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 **Talents :** Costaud, Guerrier né, Lire/Écrire, Noblesse **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), symbole religieux (Myrmidia), veste de cuir
 
-#### **Chevalier du Soleil flamboyant – Argent 5**
+#### ② **Chevalier du Soleil flamboyant – Argent 5**
 
 **Compétences :** Calme, Corps à Corps (Au choix), Esquive, Intimidation, Langue (Bataille), Résistance
 
@@ -331,7 +331,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 **Possessions :** arme de corps à corps (Au choix), armure de plaques et casque, destrier avec selle et harnais, lance de cavalerie
 
-#### **Hochmeister – Or 2**
+#### ③ **Hochmeister – Or 2**
 
 **Compétences :** Charme, Commandement, Projectiles (Au choix), Recherche
 
@@ -339,7 +339,7 @@ Les Soleils flamboyants sont connus pour leur étude de la stratégie et des tac
 
 **Possessions :** barde, petite unité de Chevaliers du Soleil flamboyant
 
-#### **Chevalier du Cercle Intérieur – Or 4**
+#### ④ **Chevalier du Cercle Intérieur – Or 4**
 
 **Compétences :** Savoir (Au choix), Signes secrets (Soleil flamboyant)
 
@@ -393,7 +393,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h | ②  |     |     | ③  | ④   |
 
 ## **Évolution de Carrière**
 
@@ -405,7 +405,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 **Possessions :** bouclier, chemise de mailles, cheval de selle avec selle et harnais, outils professionnels (maréchal-ferrant), veste de cuir
 
-#### **Chevalier Panthère – Argent 5**
+#### ② **Chevalier Panthère – Argent 5**
 
 **Compétences :** Calme, Corps à Corps (Au choix), Esquive, Intimidation, Langue (Bataille), Résistance
 
@@ -413,7 +413,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 **Possessions :** anneau ou médaillon orné d'un emblème de panthère, armure de plaques et grand heaume avec blason bestial, destrier avec selle et harnais, épée, lance de cavalerie, peau de grand félin
 
-#### **Chevalier commandeur – Or 2**
+#### ③ **Chevalier commandeur – Or 2**
 
 **Compétences :** Charme, Commandement, Langue (Au choix), Savoir (Guerre)
 
@@ -421,7 +421,7 @@ L'ordre est renommé pour ses prouesses au combat, pour sa haine fanatique des m
 
 **Possessions :** barde, petite unité de Chevaliers Panthères
 
-#### **Commandant de compagnie (cercle intérieur) – Or 4**
+#### ④ **Commandant de compagnie (cercle intérieur) – Or 4**
 
 **Compétences :** Savoir (Au choix), Signes secrets (Chevaliers Panthères)
 

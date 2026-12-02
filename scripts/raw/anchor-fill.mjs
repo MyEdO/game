@@ -44,10 +44,11 @@
 //   9. Idempotent : un folio déjà ancré dans le fichier n'est jamais retraité.
 //
 // Usage :
-//   node scripts/raw/anchor-fill.mjs <ABBR> [--ch NN] [--offset N] [--dry|--apply]
+//   node scripts/raw/anchor-fill.mjs <ABBR> [--ch NN] [--offset N] [--replacer F[,F…]] [--dry|--apply]
 //   --dry (défaut) : rapport seul. --apply : réécrit les .md.
 //   --offset : offset K−folio fourni par
 //   l'appelant (livre VIERGE, aucune ancre à dériver — cf. `folio-bootstrap.mjs`).
+//   --replacer : folios à l'ancre mal posée, retirée puis replacée par l'alignement (§6-7).
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { listerDossier } from '../guards/lib/lister.mjs'
 import { join, dirname } from 'node:path'
@@ -524,12 +525,31 @@ export function applyEdits(text, edits) {
   return lines.join('\n')
 }
 
+/** Le texte sans les ancres des folios `folios`, lignes et mots en place. PURE. */
+export const retirerAncres = (text, folios) =>
+  folios.size ? text.replace(/<span id="page-\d+-0" data-folio="(-?\d+)"><\/span>/g, (s, f) => (folios.has(Number(f)) ? '' : s)) : text
+
+/** Le plan d'un chapitre lu `lu`, ses ancres des folios `replacer` retirées puis replacées par
+ *  l'alignement comme des folios manquants, et le texte à écrire : `null` si l'une d'elles n'est pas
+ *  reposée (le fichier reste tel quel). PURE. */
+export function planReplace(file, lu, offset, pageAt, replacer) {
+  const text = retirerAncres(lu, replacer)
+  const plan = planChapter(file, text, offset, pageAt)
+  plan.replacees = [...existingFolios(lu)].filter((f) => replacer.has(f))
+  const perdue = plan.replacees.find((f) => !plan.placed.some((p) => p.folio === f))
+  if (perdue != null) plan.skipped.push({ folio: perdue, reason: 'ancre à replacer sans tête retrouvée : fichier laissé tel quel' })
+  return { plan, texte: perdue == null ? applyEdits(text, plan.edits) : null }
+}
+
 // ---------- pilote un livre ----------
 // `offset` : amorce d'un livre VIERGE (aucune ancre → `resolveBookOffset` n'a rien à dériver) ;
 // l'appelant fournit alors l'offset qu'il a LU au pied/en-tête des pages du PDF
 // (`folio-bootstrap.mjs`). Absent → offset dérivé des ancres existantes, comme d'habitude.
 // `boites` : le JSON de `lib/pdf-lignes.py` déjà produit (sinon lu au PDF).
-export function runBook(abbr, { chapter = null, apply = false, dir: dirOverride, offset: offsetOverride = null, boites = null } = {}) {
+// `replacer` : folios dont l'ancre existante est mal posée (relevée par un témoin de folio, ex.
+// `reparer-schemas-de-progression.mjs --check`) : retirée, puis REPLACÉE par l'alignement comme un
+// folio manquant ; le fichier ne s'écrit que si chacune est reposée.
+export function runBook(abbr, { chapter = null, apply = false, dir: dirOverride, offset: offsetOverride = null, boites = null, replacer = new Set() } = {}) {
   const livre = livreDuSigle(abbr)
   const dir = dirOverride ?? livre?.dir
   if (!dir || !livre) return { abbr, ok: false, reason: `sigle sans livre extrait au registre : ${abbr}` }
@@ -543,10 +563,10 @@ export function runBook(abbr, { chapter = null, apply = false, dir: dirOverride,
   const pages = pagesEnLignes(livre.id, boites)
   const chapters = []
   for (const file of files) {
-    const text = readText(join(dir, file))
-    const plan = planChapter(file, text, off.offset, (K) => pages.get(K))
+    const lu = readText(join(dir, file))
+    const { plan, texte } = planReplace(file, lu, off.offset, (K) => pages.get(K), replacer)
     chapters.push(plan)
-    if (apply && plan.edits.size) writeFileSync(join(dir, file), applyEdits(text, plan.edits))
+    if (apply && texte != null && texte !== lu) writeFileSync(join(dir, file), texte)
   }
   return { abbr, ok: true, offset: off.offset, dir, pdfPath, chapters }
 }
@@ -576,7 +596,7 @@ function main() {
   const offIdx = args.indexOf('--offset')
   const apply = args.includes('--apply')
   if (!abbr) {
-    console.log('Usage: node scripts/raw/anchor-fill.mjs <ABBR> [--ch NN] [--offset N] [--dry|--apply]')
+    console.log('Usage: node scripts/raw/anchor-fill.mjs <ABBR> [--ch NN] [--offset N] [--replacer F[,F…]] [--dry|--apply]')
     process.exitCode = 1
     return
   }
@@ -586,7 +606,14 @@ function main() {
     process.exitCode = 1
     return
   }
-  const result = runBook(abbr, { chapter, apply, offset })
+  const repIdx = args.indexOf('--replacer')
+  const replacer = new Set(repIdx >= 0 ? String(args[repIdx + 1]).split(',').map(Number) : [])
+  if ([...replacer].some((f) => !Number.isInteger(f))) {
+    console.log(`--replacer attend des folios entiers séparés par des virgules, reçu : ${args[repIdx + 1]}`)
+    process.exitCode = 1
+    return
+  }
+  const result = runBook(abbr, { chapter, apply, offset, replacer })
   console.log(report(result))
   if (!apply) console.log('(--dry : relancer avec --apply pour écrire)')
 }

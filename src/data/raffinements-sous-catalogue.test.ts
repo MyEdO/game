@@ -14,10 +14,9 @@ import { catalogueDeTest, type LivreDeTest } from './schemas/catalogue/catalogue
 import type { Catalogue } from './schemas/catalogue/catalogue';
 import { idDeFixture } from './idDeFixture.testkit';
 import { CHAR_KEYS } from '../engine/types';
-import { parserSousCatalogue } from './schemas/catalogue/references';
+import { parserSousCatalogue, renvoiSousCatalogue } from './schemas/catalogue/references';
 import { catalogStakeSchema, gameOpSchema, mecaniqueDe } from './schemas/grammaire/mecanique';
 import { fichiersLisantLeCatalogue, validateDataset } from './schemas/validate';
-import { renvoiDeLEspaceVivant } from './overrides';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
 import { refMorte } from './schemas/grammaire/ref';
 import { traitInstanceSchema } from './schemas/grammaire/reference';
@@ -111,7 +110,7 @@ describe('la Cible tirée d’un trait octroyé (`grantTrait.cible`) se lit dans
   });
 
   it('les documents qui octroient un Trait à Cible tirée lisent le Tableau des Obsessions (`catalogueLu`)', () => {
-    expect(fichiersLisantLeCatalogue('obsessions.json', renvoiDeLEspaceVivant, catalogueDuProcessus())).toContain('mutations.json');
+    expect(fichiersLisantLeCatalogue('obsessions.json', (cle) => renvoiSousCatalogue(cle, catalogueDuProcessus()), catalogueDuProcessus())).toContain('mutations.json');
   });
 });
 
@@ -247,7 +246,7 @@ describe('l’apparence d’un objet se lit dans le catalogue passé', () => {
   });
 
   it('les documents qui portent une apparence par objet lisent le catalogue des apparences (`catalogueLu`)', () => {
-    const lecteurs = fichiersLisantLeCatalogue('apparences.json', renvoiDeLEspaceVivant, catalogueDuProcessus());
+    const lecteurs = fichiersLisantLeCatalogue('apparences.json', (cle) => renvoiSousCatalogue(cle, catalogueDuProcessus()), catalogueDuProcessus());
     expect(lecteurs).toContain('creatures.json');
     expect(lecteurs).toContain('presets-de-personnage.json');
   });

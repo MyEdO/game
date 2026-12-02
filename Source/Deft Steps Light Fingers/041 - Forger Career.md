@@ -22,9 +22,9 @@ Forgers are craftsmen who use their skills to create fakes. Many view themselves
 
 #### **FORGER ADVANCE SCHEME**
 
-| WS  | BS  | S   | T   | I   | Ag  | Dex | Int | WP  | Fel |
-|-----|-----|-----|-----|-----|-----|-----|-----|-----|-----|
-|     |     |     | h   | h   |     | h   |     |     |     |
+| WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | h | h |    | h   | ②   | ③  | ④   |
 
 ## **Career Path**
 
@@ -38,7 +38,7 @@ Numismatics
 
 **Trappings:** Coin Mould (any currency), Trade Tools
 
-#### **Forger - Silver 1**
+#### ② **Forger - Silver 1**
 
 **Skills:** Art (Any One), Bribery, Charm, Evaluate,
 
@@ -48,7 +48,7 @@ Gamble, Secret Signs (Thief)
 
 **Trappings:** Calligrapher's Tools
 
-#### **Counterfeiter - Silver 4**
+#### ③ **Counterfeiter - Silver 4**
 
 **Skills:** Lore (Art), Lore (Heraldry), Research, Trade (Any One)
 
@@ -56,7 +56,7 @@ Gamble, Secret Signs (Thief)
 
 Numerate **Trappings:** Artist's Tools, Workshop, Charlatan Contact
 
-#### **Master Counterfeiter - Gold 2**
+#### ④ **Master Counterfeiter - Gold 2**
 
 **Skills:** Leadership, Lore (History)
 

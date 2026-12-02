@@ -1,8 +1,9 @@
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import {
   MOUNT_INCIDENTS, VEHICLE_PROBLEMS, encounterTable,
   rollMountIncident, rollVehicleProblem, rollEncounter,
-  type TravelTableEntry, type EncounterCategory,
+  encounterDie, type TravelTableEntry,
 } from './travelTables';
 
 /** Une table d100 bien formée couvre 1..100 de façon CONTIGUË (pas de trou ni de chevauchement). */
@@ -42,14 +43,10 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
     expect(rollVehicleProblem(1).occupantOps).toBeUndefined();
   });
 
-  it('Rencontres : 3 tables d100 contiguës (EDOC 8 l.186-233)', () => {
-    for (const cat of ['positives', 'fortuites', 'dangereuses'] as EncounterCategory[]) {
-      expectContiguous(encounterTable(cat));
-    }
-    expect(rollEncounter('positives', 75).id).toBe('temps-libre');
-    expect(rollEncounter('positives', 75).stageOutcome).toBe('extraActivity');
-    expect(rollEncounter('positives', 96).stageOutcome).toBe('fullRecovery');
-    expect(rollEncounter('dangereuses', 70).stageOutcome).toBe('worsenWeather');
-    expect(rollEncounter('fortuites', 100).id).toBe('ami-dans-le-besoin');
+  it('les lecteurs requis nomment le document de Rencontres absent', () => {
+    const cat = catalogueDeTest({});
+    expect(() => encounterDie(cat)).toThrow('rencontres-edoc.json');
+    expect(() => encounterTable('fortuites', cat)).toThrow('rencontres-edoc.json');
+    expect(() => rollEncounter('dangereuses', 1, cat)).toThrow('rencontres-edoc.json');
   });
 });

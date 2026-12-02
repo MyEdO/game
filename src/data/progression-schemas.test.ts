@@ -1,122 +1,198 @@
 /**
- * Garde du SCHÉMA DE PROGRESSION (#905) : l'affectation marque -> Caractéristique de chaque niveau de
- * Carrière est celle que le PDF FR imprime. `refs-migrated.test.ts` ne contrôle que la CARDINALITÉ
+ * Garde du SCHÉMA DE PROGRESSION (#905, #5362) : l'affectation marque -> Caractéristique de chaque niveau
+ * de Carrière est celle que le `Source/` imprime. `refs-migrated.test.ts` ne contrôle que la CARDINALITÉ
  * (3/1/1/1) et la DISJONCTION — une PERMUTATION entre deux niveaux les satisfait toutes les deux
  * (mesuré sur `tueur`, LDB folio 76, niveaux 3 et 4 intervertis, garde verte).
  *
- * La lecture des PDF vit dans `scripts/data/gen-progression-schemas.py` et se fige dans l'artefact
- * committé `progression-schemas.derived.json` (le PDF n'est pas rejouable en CI). La COMPARAISON vit
- * dans `scripts/guards/lib/progressionSchemas.mjs` — partagée avec l'étape `docs:check`
- * (`scripts/data/check-progression-schemas.mjs`) : un seul comparateur, deux points d'entrée.
+ * La lecture des tables et la COMPARAISON vivent dans `scripts/guards/lib/progressionSchemas.mjs` —
+ * partagé avec l'étape `docs:check` (`scripts/data/check-progression-schemas.mjs`) : un seul comparateur,
+ * deux points d'entrée. Les contrats du comparateur se jouent sur un chapitre CONSTRUIT (`auditDeFixture`) ;
+ * sur la donnée et le `Source/` réels, seuls des invariants joués sur toutes les entrées.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   auditProgressionSchemas,
+  carriereDeLegende,
   formatViolation,
   normTitle,
+  schemasDuChapitre,
+  schemasDuSource,
 } from '../../scripts/guards/lib/progressionSchemas.mjs';
-import { serializeDataset } from './schemas/serialize';
+import { parseChapitre } from './schemas/source/decoupe';
 import careers from './careers.json';
 import careerLevels from './careerLevels.json';
-import artefact from './progression-schemas.derived.json';
 
+const duSource = schemasDuSource();
 const audit = auditProgressionSchemas();
+const CLI = fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url));
 
-describe('schémas de progression (PDF -> careerLevels.json)', () => {
-  it("l'affectation de chaque marque est celle du PDF, niveau par niveau", () => {
+/** Fixture : la Carrière construite `arpenteur` du livre `livre-de-base`, sa table de schéma, ses niveaux. */
+const LIVRE = 'livre-de-base';
+const FICHIER = 'chapitre.md';
+const TABLE = [
+  '| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |',
+  '|--|--|--|--|--|--|--|--|--|--|',
+  '| h |  | h | ② | ④ | ③ |  |  | h |  |',
+].join('\n');
+/** Les Caractéristiques que `TABLE` ouvre, niveau par niveau. */
+const NIVEAUX = [['capacite-de-combat', 'force', 'force-mentale'], ['endurance'], ['agilite'], ['initiative']];
+
+/** Un bloc de chapitre : une section ouverte au `folio` sous le `titre` imprimé, une légende, la table. */
+const bloc = (folio: number, titre: string, legende = "Schéma de progression de l'Arpenteur") => [
+  `# <span id="page-${folio + 2}-0" data-folio="${folio}"></span>**${titre}**`, '', `#### **${legende}**`, '', TABLE, '',
+];
+
+/** L'audit d'un chapitre construit, la Carrière `arpenteur` déclarée au folio `page` avec les niveaux `niveaux`. */
+function auditDeFixture(lignes: string[], { page = 76, niveaux = NIVEAUX } = {}) {
+  const lieu = { book: LIVRE, page };
+  return auditProgressionSchemas({
+    schemas: schemasDuChapitre(parseChapitre(lignes.join('\n')), { book: LIVRE, fichier: FICHIER }),
+    careers: [{ id: 'arpenteur', label: 'Arpenteur', source: lieu }],
+    careerLevels: niveaux.map((characteristics, i) => ({ career: { id: 'arpenteur' }, level: i + 1, source: lieu, characteristics })),
+  });
+}
+
+/** Lance le CLI avec une donnée DÉCLARÉE à la place de `careers.json` et de `careerLevels.json`. */
+function cliSur(donnee: { careers: unknown; careerLevels: unknown }) {
+  const dir = mkdtempSync(join(tmpdir(), 'progression-schemas-'));
+  try {
+    const args = Object.entries(donnee).flatMap(([nom, v]) => {
+      const chemin = join(dir, `${nom}.json`);
+      writeFileSync(chemin, JSON.stringify(v), 'utf8');
+      return [`--${nom}`, chemin];
+    });
+    return spawnSync(process.execPath, [CLI, ...args], { encoding: 'utf8' });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** Une table canonique du `Source/` dont le premier titre imprimé ne nomme qu'elle dans son livre. */
+const titresDe = (s: (typeof duSource.schemas)[number]) => [...s.titres, ...s.legendes].map(normTitle);
+const table = duSource.schemas.find(
+  (s) => s.defaut == null && s.page != null && s.titres.length > 0
+    && duSource.schemas.filter((x) => x.book === s.book && titresDe(x).includes(normTitle(s.titres[0]))).length === 1,
+)!;
+/** Donnée déclarée : la Carrière construite `carriere-de-fixture` que `table` réclame, au folio `page`,
+ *  ses niveaux tels que la table les imprime, sauf ceux de `niveaux`. */
+function donneeDeFixture({ page = table.page!, niveaux = {} as Record<number, string[]> } = {}) {
+  const career = { id: 'carriere-de-fixture', label: table.titres[0], source: { book: table.book, page } };
+  const careerLevels = ([1, 2, 3, 4] as const).map((level) => ({
+    career: { id: career.id },
+    level,
+    source: career.source,
+    characteristics: niveaux[level] ?? table.lv[level].map((m) => m.characteristic),
+  }));
+  return { careers: [career], careerLevels };
+}
+
+describe('schémas de progression (Source/ -> careerLevels.json)', () => {
+  it("l'affectation de chaque marque est celle du Source/, niveau par niveau", () => {
     expect(audit.violations.map(formatViolation)).toEqual([]);
   });
 
-  it('chaque bande lue est rapprochée dune seule Carrière (aucune ambiguïté de titre)', () => {
+  it('chaque table de schéma est dans sa forme canonique', () => {
+    expect(audit.horsForme).toEqual([]);
+  });
+
+  it('chaque table est rapprochée dune seule Carrière, et chaque Carrière dune seule table', () => {
     expect(audit.ambigus).toEqual([]);
+    expect(audit.doublons).toEqual([]);
   });
 
   it('toutes les Carrières de la donnée sont couvertes — tout angle mort est NOMMÉ', () => {
-    // Le jour où un livre à Carrières entre sans extraction lisible, ce test le nomme au lieu de le taire.
+    // Le jour où un livre à Carrières entre sans table lisible, ce test le nomme au lieu de le taire.
     expect(audit.nonCouvertes).toEqual({});
     expect(audit.couvertes).toBe(audit.totalCarrieres);
   });
 
-  it('les 4 bandes du PDF que la donnée ne réclame pas sont NOMMÉES, pas tues', () => {
-    // Une Carrière imprimée mais jamais curée doit se voir : ces 4 bandes sont attendues, et une 5e
-    // qui apparaîtrait (nouvelle Carrière d'un livre, ou titre qui cesse d'être rapproché) échoue ici.
-    expect(
-      audit.bandesHorsDonnee.map((b) => `${b.book} folio ${b.page} y=${b.y} ${b.titres[0]}`),
-    ).toEqual([
-      'core-rulebook-5e folio 43 y=212 advanCing ThroUgh YoUr Career', // exemple pédagogique du chapitre « Class and Careers »
-      'livre-de-base folio 46 y=389.5 CARRIÈRES', // exemple pédagogique du chapitre « Classes et Carrières »
-      'vents-de-la-magie folio 188 y=753.1 FAMILIER DE COMBAT', // bande de tête, colonne de droite : aucun titre ne la coiffe
-      'vents-de-la-magie folio 188 y=373.8 FAMILIER DE SORTS',
+  it('une table du Source/ que la donnée ne réclame pas est NOMMÉE à sa place, pas tue', () => {
+    const lu = auditDeFixture([...bloc(40, 'EXEMPLE', 'Schéma de progression du Soldat'), ...bloc(76, 'ARPENTEUR')]);
+    expect(lu.bandesHorsDonnee.map((b) => `${b.book} folio ${b.page} ${b.fichier}:${b.ligne}`)).toEqual([`${LIVRE} folio 40 ${FICHIER}:5`]);
+    expect([lu.violations, lu.couvertes]).toEqual([[], 1]);
+  });
+
+  it('la légende imprimée nomme la Carrière de sa table', () => {
+    expect(carriereDeLegende("Schéma de Progression de <sup>l</sup>'Herboriste")).toBe('Herboriste');
+    expect(carriereDeLegende('Schéma de Progression de Marchand')).toBe('Marchand');
+    expect(carriereDeLegende('SCHÉMA DE PROGRESSION DE LA FEMME DU FLEUVE')).toBe('FEMME DU FLEUVE');
+    expect(carriereDeLegende('AGITATOR ADVANCE SCHEME')).toBe('AGITATOR');
+    expect(carriereDeLegende('Évolution de Carrière')).toBeNull();
+  });
+
+  it('deux tables qui réclament une Carrière : le titre imprimé prime la légende, sinon DOUBLON', () => {
+    // La légende de l'Arpenteur deux fois, au folio 40 (exemple) et au folio 76, où un titre imprimé nomme
+    // aussi la Carrière — ou ne la nomme pas.
+    const lu = (titre: string) => auditDeFixture([...bloc(40, 'EXEMPLE'), ...bloc(76, titre)]);
+    const titre = lu('ARPENTEUR');
+    expect([titre.doublons, titre.violations, titre.folioEcarts, titre.couvertes]).toEqual([[], [], [], 1]);
+    expect(titre.bandesHorsDonnee.map((b) => `${b.page} ${b.fichier}:${b.ligne}`)).toEqual([`40 ${FICHIER}:5`]);
+    expect(lu('AUTRE').doublons).toEqual([{ career: 'arpenteur', tables: [`${FICHIER}:5`, `${FICHIER}:13`] }]);
+  });
+
+  it('le folio déclaré qui ment est un écart NOMMÉ (#1640)', () => {
+    expect(auditDeFixture(bloc(76, 'ARPENTEUR'), { page: 75 }).folioEcarts).toEqual([
+      { career: 'arpenteur', book: LIVRE, declare: 75, imprime: 76 },
     ]);
-    // La bande de tête de la colonne de droite n'emprunte le titre de PERSONNE : `career` est nul.
-    const tete = artefact.schemas.find((s) => s.book === 'vents-de-la-magie' && s.y === 753.1);
-    expect(tete?.career).toBeNull();
-    // Et celle du bas porte SON titre, pas celui du haut de page (le bug d'attribution de #905).
-    const bas = artefact.schemas.find((s) => s.book === 'vents-de-la-magie' && s.y === 373.8);
-    expect(bas?.career).toBe('FAMILIER DE SORTS');
   });
 
-  it('le CLI de garde SORT en 1 et NOMME le désaccord (chemin d’échec, pas seulement le vert)', () => {
-    const mute = structuredClone(careerLevels);
-    const lv2 = mute.find((l) => l.career.id === 'tueur' && l.level === 2)!;
-    lv2.characteristics = ['sociabilite'];
-    const tmp = join(tmpdir(), `careerLevels-905-${process.pid}.json`);
-    writeFileSync(tmp, JSON.stringify(mute), 'utf8');
-    try {
-      const r = spawnSync(
-        process.execPath,
-        [fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url)), '--careerLevels', tmp],
-        { encoding: 'utf8' },
-      );
-      expect(r.status).toBe(1);
-      expect(r.stderr).toContain('DÉSACCORD tueur niveau 2');
-      expect(r.stderr).toContain('livre-de-base folio 76');
-      expect(r.stderr).toContain('JSON [sociabilite] vs PDF [endurance]');
-      expect(r.stderr).toContain('1 désaccord(s)');
-      // Le chemin VERT du même CLI, pour que l'échec ci-dessus ne puisse pas venir d'un CLI cassé.
-      const ok = spawnSync(
-        process.execPath,
-        [fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url))],
-        { encoding: 'utf8' },
-      );
-      expect(ok.status).toBe(0);
-      expect(ok.stdout).toContain('BANDE HORS DONNÉE vents-de-la-magie folio 188');
-    } finally {
-      rmSync(tmp, { force: true });
-    }
+  it('la garde REFUSE une permutation entre deux niveaux (ce que la cardinalité laissait passer)', () => {
+    const permutes = [NIVEAUX[0], NIVEAUX[1], NIVEAUX[3], NIVEAUX[2]];
+    const ko = auditDeFixture(bloc(76, 'ARPENTEUR'), { niveaux: permutes });
+    expect(ko.violations.map((v) => `${v.career} ${v.level}`)).toEqual(['arpenteur 3', 'arpenteur 4']);
+    // Le rapport porte de quoi rouvrir la table : folio, `fichier:ligne` au Source/, colonne marquée.
+    expect(formatViolation(ko.violations[0])).toBe(
+      `arpenteur niveau 3 (${LIVRE} folio 76, ${FICHIER}:5) : JSON [initiative] vs Source [agilite] — colonnes marquées : Ag`,
+    );
+    // La cardinalité (3/1/1/1) et la disjonction, elles, restent satisfaites par la permutation :
+    // c'est bien ce trou-là que cette garde ferme.
+    expect(permutes.map((c) => c.length).sort()).toEqual([1, 1, 1, 3]);
+    expect(new Set(permutes.flat()).size).toBe(6);
   });
 
-  it('le folio DÉCLARÉ par careers.json est celui que le PDF imprime (#1640)', () => {
-    expect(
-      audit.folioEcarts.map((e) => `${e.career} (${e.book}) déclare p.${e.declare}, imprimé ${e.imprime}`),
-    ).toEqual([]);
+  it('un niveau sans Caractéristique est refusé par la comparaison au Source/', () => {
+    const ko = auditDeFixture(bloc(76, 'ARPENTEUR'), { niveaux: [...NIVEAUX.slice(0, 3), []] });
+    expect(ko.violations.map((v) => `${v.career} ${v.level} ${v.motif}`)).toEqual(['arpenteur 4 affectation-divergente']);
+  });
+
+  it('le CLI est vert sur une donnée déclarée fidèle à sa table', () => {
+    const r = cliSur(donneeDeFixture());
+    expect([r.status, r.stderr]).toEqual([0, '']);
+    expect(r.stdout).toContain('progression : 1/1 Carrières appariées');
+  });
+
+  it('le CLI SORT en 1 et NOMME le désaccord (chemin d’échec, pas seulement le vert)', () => {
+    const r = cliSur(donneeDeFixture({ niveaux: { 2: [] } }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain('DÉSACCORD carriere-de-fixture niveau 2 (');
+    expect(r.stderr).toContain('1 désaccord(s)');
   });
 
   it('le CLI SORT en 1 et NOMME la Carrière dont le folio déclaré ment (#1640)', () => {
-    const mute = structuredClone(careers);
-    const medecin = mute.find((c) => c.id === 'medecin')!;
-    medecin.source.page = 88; // le folio de l'extraction fausse — le PDF imprime 89
-    const tmp = join(tmpdir(), `careers-1640-${process.pid}.json`);
-    writeFileSync(tmp, JSON.stringify(mute), 'utf8');
-    try {
-      const r = spawnSync(
-        process.execPath,
-        [fileURLToPath(new URL('../../scripts/data/check-progression-schemas.mjs', import.meta.url)), '--careers', tmp],
-        { encoding: 'utf8' },
-      );
-      expect(r.status).toBe(1);
-      expect(r.stderr).toContain(
-        'FOLIO medecin (livre-de-base) : careers.json déclare p.88, le PDF imprime la page 89',
-      );
-      expect(r.stderr).toContain('1 désaccord(s)');
-    } finally {
-      rmSync(tmp, { force: true });
-    }
+    const r = cliSur(donneeDeFixture({ page: table.page! + 1 }));
+    expect(r.status).toBe(1);
+    expect(r.stderr).toContain(`FOLIO carriere-de-fixture (${table.book}) : careers.json déclare p.${table.page! + 1}, la table est au folio ${table.page}`);
+    expect(r.stderr).toContain('1 désaccord(s)');
+  });
+
+  it('le CLI vert NOMME chaque table hors donnée à sa place', () => {
+    const ok = spawnSync(process.execPath, [CLI], { encoding: 'utf8' });
+    expect(ok.status).toBe(0);
+    const tues = audit.bandesHorsDonnee
+      .map((b) => `TABLE HORS DONNÉE ${b.book} folio ${b.page} (${b.fichier}:${b.ligne})`)
+      .filter((ligne) => !ok.stdout.includes(ligne));
+    expect(tues).toEqual([]);
+  });
+
+  it('le folio DÉCLARÉ par careers.json est celui de la table au Source/ (#1640)', () => {
+    expect(
+      audit.folioEcarts.map((e) => `${e.career} (${e.book}) déclare p.${e.declare}, table au folio ${e.imprime}`),
+    ).toEqual([]);
   });
 
   it('chaque niveau déclare le folio de la Carrière qu’il prolonge (careers.json ⇄ careerLevels.json)', () => {
@@ -137,58 +213,16 @@ describe('schémas de progression (PDF -> careerLevels.json)', () => {
     expect(desaccords).toEqual([]);
   });
 
-  it("l'artefact couvre EXACTEMENT les livres qui portent des niveaux de Carrière, et porte son ENVELOPPE de document", () => {
-    // Vérité INDÉPENDANTE de l'artefact : les livres qui portent un niveau de Carrière dans la DONNÉE.
-    // L'artefact, lui, tient sa liste du lecteur de PDF (`gen-progression-schemas.py`, champ
-    // `livres`) — les deux se rejoignent ou l'extraction a sauté un livre. Aucune liste n'est
-    // écrite ici : un livre à Carrières de plus se MESURE au lieu de se recopier (#1825).
-    const porteursDeCarriere = [...new Set(careerLevels.map((l) => l.source.book))].sort();
+  it('chaque livre qui porte des niveaux de Carrière porte des tables de schéma au Source/', () => {
+    // Vérité INDÉPENDANTE du comparateur : les livres qui portent un niveau de Carrière dans la DONNÉE.
+    // Aucune liste n'est écrite ici : un livre à Carrières de plus se MESURE au lieu de se recopier (#1825).
+    const porteursDeCarriere = [...new Set(careerLevels.map((l) => l.source.book))];
     expect(porteursDeCarriere.length).toBeGreaterThan(0);
-    expect([...audit.livresArtefact].sort()).toEqual(porteursDeCarriere);
-    // L'ORDRE de `livres` est celui du parcours d'extraction : l'artefact ne le promet pas, et le
-    // figer ici gèlerait un accident de génération. C'est l'ENSEMBLE qui est le contrat.
-    // #1467 L1b V-FLIP-CONFIG : l'artefact ne porte aucune prose de provenance (aucune clé `__…`) —
-    // « généré par » décrit le def, et vit au JSDoc de `defs/progression-schemas-derived.ts`. Ce volet
-    // gèle l'ENVELOPPE de document, dont le `type` est ce que la fabrique vérifie au parse.
-    expect(artefact.id).toBe('progression-schemas-derived');
-    expect(artefact.type).toBe('progression-schemas.derived');
-    expect(artefact.label).toBe('Schémas de progression (relevé dérivé)');
-    expect(Object.keys(artefact).filter((k) => k.startsWith('__'))).toEqual([]);
-  });
-
-  it('la garde REFUSE une permutation entre deux niveaux (ce que la cardinalité laissait passer)', () => {
-    // Réfutation par construction sur `tueur` (LDB folio 76) : le défaut fondateur de #905, rejoué sur
-    // une COPIE de la donnée — les niveaux 3 et 4 échangés, tout le reste intact.
-    const mute = structuredClone(careerLevels);
-    const lv3 = mute.find((l) => l.career.id === 'tueur' && l.level === 3)!;
-    const lv4 = mute.find((l) => l.career.id === 'tueur' && l.level === 4)!;
-    [lv3.characteristics, lv4.characteristics] = [lv4.characteristics, lv3.characteristics];
-    const ko = auditProgressionSchemas({ careerLevels: mute });
-    expect(ko.violations.map((v) => `${v.career} ${v.level}`)).toEqual(['tueur 3', 'tueur 4']);
-    // Le rapport porte de quoi rouvrir la page : folio, page PDF, colonne et teinte mesurée.
-    const msg = formatViolation(ko.violations[0]);
-    expect(msg).toContain('livre-de-base folio 76');
-    expect(msg).toContain('page PDF 78');
-    expect(msg).toMatch(/teinte [\d.]+\/[\d.]+\/[\d.]+/);
-    // La cardinalité (3/1/1/1) et la disjonction, elles, restent satisfaites par la permutation :
-    // c'est bien ce trou-là que cette garde ferme.
-    const tueur = mute.filter((l) => l.career.id === 'tueur');
-    expect(tueur.map((l) => l.characteristics.length).sort()).toEqual([1, 1, 1, 3]);
-    expect(new Set(tueur.flatMap((l) => l.characteristics)).size).toBe(6);
+    expect(porteursDeCarriere.filter((b) => !audit.livres.includes(b))).toEqual([]);
   });
 
   it('le rapprochement de titre ignore casse, accents et recollage de petites capitales', () => {
     expect(normTitle('Frère Loup')).toBe(normTitle('frèreloup'));
     expect(normTitle("Joueur d'épée")).toBe(normTitle('JOUEUR D’ÉPÉE'));
-  });
-
-  it("le générateur écrit la forme CANONIQUE des datasets (serializeDataset), pas un JSON à lui", () => {
-    // `src/data/serialize.test.ts` exige le round-trip byte-identique sur TOUT `src/data/*.json` :
-    // un artefact généré doit sortir de Python exactement comme `JSON.stringify(v, null, 2)`.
-    const raw = readFileSync(fileURLToPath(new URL('./progression-schemas.derived.json', import.meta.url)), 'utf8');
-    expect(raw).toBe(serializeDataset(artefact));
-    expect(raw.includes('\r')).toBe(false);
-    const cles = artefact.schemas.map((s) => `${s.book} ${s.pdfpage} ${s.y}`);
-    expect(new Set(cles).size).toBe(cles.length);
   });
 });

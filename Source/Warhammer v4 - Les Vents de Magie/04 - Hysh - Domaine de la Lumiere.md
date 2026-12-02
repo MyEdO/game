@@ -70,10 +70,10 @@ Ces Sorciers revêtent généralement des vêtements d'un blanc immaculé, une c
 
 – Un hiérophante inconnu s'adressant à un acolyte
 
-| SCHÉMA DE PROGRESSION DU HIÉROPHANTE |    |   |   |   |    |     |     |    |     |  |
-|----------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                     | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-|                                        |    |   |   | h |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU HIÉROPHANTE |    |   |   |   |    |     |     |    |     |
+|--------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                   | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| ③                                    |    |   |   | h | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -85,7 +85,7 @@ Ces Sorciers revêtent généralement des vêtements d'un blanc immaculé, une c
 
 **Possessions :** porte-bougie et chandelle, grimoire, bâton
 
-#### **Hiérophante – Argent 3**
+#### ② **Hiérophante – Argent 3**
 
 **Compétences :** Calme, Charme, Commandement, Langue (au choix), Ragot, Savoir (Guerre)
 
@@ -95,7 +95,7 @@ Ces Sorciers revêtent généralement des vêtements d'un blanc immaculé, une c
 
 **Possessions :** licence magique, robe fonctionnelle
 
-#### **Maître Hiérophante – Or 1**
+#### ③ **Maître Hiérophante – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation,
 
@@ -105,7 +105,7 @@ Recherche, Savoir (Démonologie)
 
 objet magique, robe ordinaire
 
-#### **Gardien de l'Ordre Lumineux – Or 2**
+#### ④ **Gardien de l'Ordre Lumineux – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Menaçant, Résistance (Chaos), Vigilance, Volonté de fer
 

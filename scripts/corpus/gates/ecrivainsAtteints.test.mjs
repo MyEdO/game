@@ -804,6 +804,11 @@ const ATTENDU = {
     // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
     // que ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire, l'arbre n'est jamais écrit.
     'scripts/raw/reparer-titres-de-niveau.mjs',
+    // +1 le 2026-12-01 (#5362) : la réparation des schémas de progression, ACQUISE par l'import de son banc —
+    // son unique `writeFileSync` vit dans `main()`, derrière `import.meta.main` ET `--apply` ; le banc n'appelle
+    // que ses fonctions PURES (`reparerLivre`, `apparierBandes`, `infidelite`, `lireReleve`) sur un livre forgé
+    // en mémoire, sans lancer le relevé : l'arbre n'est jamais écrit.
+    'scripts/raw/reparer-schemas-de-progression.mjs',
     // +2 le 2026-12-02 (#5526) : la réparation typographique, ACQUISE par l'import de son banc — ses
     // `writeFileSync` vivent dans `main()`, derrière `import.meta.main` (`--apply` pour le Source, `--sortie` pour
     // le rapport), et `lireEcarts` n'écrit que sous un `mkdtempSync` d'os.tmpdir() retiré par `rmSync` ; le banc

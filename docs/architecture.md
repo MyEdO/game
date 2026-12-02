@@ -154,7 +154,9 @@ déclare les seules zones du dépôt.
 - **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
   (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard-*.test.ts` exige que chaque
-  chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON.
+  chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
+  bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
+  (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.
 - L’atelier de cartes Godot utilise le calage du noyau (`src/noyau/edition/calage.ts`).
 
 ## Arborescence
@@ -640,7 +642,8 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             `Stockage` ; les règles maison du joueur, que l'hôte tient en valeur, lues par
                             `reglesDuStockage`, dont la lecture qui élague cumule son témoin sous sa propre clé, que
                             `prendreLeTemoinDesReglesMaison` consomme au montage du panneau des règles ; une règle
-                            réglée en partie recompose son catalogue), `catalogue.ts` (`composerLeJeu` : la
+                            réglée en partie recompose son catalogue), `catalogue.ts` (la bibliothèque de l'hôte,
+                            que remplace une écriture confirmée du Compendium, et `composerLeJeu` : cette
                             bibliothèque sous les règles d'un jeu, le catalogue que l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
                             rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une et

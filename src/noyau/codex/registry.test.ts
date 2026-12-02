@@ -15,9 +15,10 @@ import { brancherLeCatalogue } from '../../engine/policy';
 import { tokenizeLinks } from './relations';
 import { woundsForSize } from '../../engine/size';
 import { replier } from '../../lib/ordre.mjs';
-import { enregistrerEntree, isEditableCategory } from '../../data/atelierDuCodex';
+import { enregistrerEntree } from '../../data/atelierDuCodex';
+import { isEditableCategory } from '../../data/schemas/catalogue/atelier';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, composer, entreeBruteDe, type EntreeDuDataset } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { charAbr } from '../../data/schemas/catalogue/libelles';
 import { file as fichierBataille } from '../../data/schemas/defs/mass-battle';
@@ -788,7 +789,7 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#3578)', () => 
     expect(gnome('brun-clair')).toMatchObject({ v: 'Auburn · 2d10 11' });
     expect(gnome('blond-blanc')).toMatchObject({ v: 'Noir' });
   });
-  it('la transaction d’atelier enregistre ensemble le dé et la bande, puis restitue les deux en cas de refus du disque', () => {
+  it('la transaction d’atelier enregistre ensemble le dé et la bande sur la bibliothèque candidate, que la pose porte à la base vivante', () => {
     const imprimees = [...datasetArray('eyes')];
     const deImprime = champDEnTete('eyes', '', 'die');
     const enTete = (sides: number) => [{ ancetre: '', champ: 'die', valeur: { n: 2, sides } }];
@@ -798,14 +799,15 @@ describe('Codex — Tableaux de couleur des yeux et des cheveux (#3578)', () => 
       setEnTete('eyes', enTete(3));
       const trouve = () => codexLookupById('eyes', couleur.id)?.sub;
       expect(trouve()).toBe('2d3 2–6');
-      const ecrit = enregistrerEntree('eyes', { ...couleur, max: 8 }, 0, enTete(4));
+      const ecrit = enregistrerEntree('eyes', { ...couleur, max: 8 }, 0, enTete(4), catalogueDuProcessus());
       expect(ecrit.ok, JSON.stringify(ecrit)).toBe(true);
       if (!ecrit.ok) return;
       expect(JSON.parse(ecrit.texte)).toMatchObject({ die: { n: 2, sides: 4 }, entries: [{ id: couleur.id, min: 2, max: 8 }] });
-      expect(trouve()).toBe('2d4 2–8');
-
-      ecrit.reprendre();
+      expect(codexLookupById('eyes', couleur.id, ecrit.bibliotheque, composer(ecrit.bibliotheque, { regles: {} }))?.sub).toBe('2d4 2–8');
       expect(trouve()).toBe('2d3 2–6');
+
+      ecrit.poserALaBaseVivante();
+      expect(trouve()).toBe('2d4 2–8');
     } finally {
       setDataset('eyes', imprimees);
       setEnTete('eyes', [{ ancetre: '', champ: 'die', valeur: deImprime }]);

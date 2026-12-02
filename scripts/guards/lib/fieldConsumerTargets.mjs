@@ -2,8 +2,7 @@
 // entre documents ou internes à une entrée, qui n'ont pas de dataset propre. Les cibles de CATALOGUE ne
 // s'écrivent pas ici : `ciblesDeCatalogue` (`schemaFieldConsumers.mjs`) les dérive de la jointure des
 // chargements. Lecteurs : le générateur (`scripts/docs/build-field-consumers.mts`) et la mesure des
-// champs de schéma (`LIENS_SCHEMA_TYPES`).
-import { markSchema } from '../../../src/data/schemas/defs/progression-schemas-derived'
+// champs de schéma (`schemaFieldConsumers.mjs`).
 import { enfantsDe } from '../../../src/data/schemas/grammaire/descente'
 import { nomDeNoeud } from '../../../src/data/schemas/grammaire/meta'
 import * as valeurs from '../../../src/data/schemas/grammaire/valeurs'
@@ -51,11 +50,6 @@ export const CIBLES_DE_GRAMMAIRE = [
   { schema: propPoint3Schema, type: 'PropPoint3', home: 'src/data/schemas/props.types.ts' },
   { schema: propSize3Schema, type: 'PropSize3', home: 'src/data/schemas/props.types.ts' },
   { schema: critEscalationSchema, type: 'CritEscalation', home: 'src/data/criticals.ts' },
-]
-
-export const LIENS_SCHEMA_TYPES = [
-  ...CIBLES_DE_GRAMMAIRE,
-  { schema: markSchema, type: 'ProgressionMark', home: 'scripts/guards/lib/progressionSchemas.d.mts' },
 ]
 
 /** Champs top-level d'un schéma zod (`.shape`), fusionnés à travers les branches d'une union

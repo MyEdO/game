@@ -4,7 +4,8 @@
 ## chaque état joue le clip de sa base qui tient son rôle (`clips` de la réponse de `modeles`, ou `clipsDeuxMains` sous son
 ## maniement tant qu'il tient un objet des deux mains, `MontageDeComposition.clip`) ;
 ## son nom et ses Points de Blessures (`pb`) en étiquette au-dessus de sa tête, l'anneau de l'actif. Il glisse vers sa nouvelle case,
-## ou parcourt le chemin qui l'y mène (`parcourir`, #3822), frappe vers une cible, accuse le coup qui le vise et tombe hors de combat. Sans corps, il garde son anneau et son
+## ou parcourt le chemin qui l'y mène (`parcourir`, #3822), frappe vers une cible, accuse le coup qui le vise et tombe hors de combat, ou,
+## sorti de la rencontre (`sorti`, #5556), y reste debout, son étiquette estompée comme celle d'un tombé. Sans corps, il garde son anneau et son
 ## étiquette, à la hauteur du nom d'une entité (`MiseEnPage.HAUTEUR_DU_NOM`). Véhicule ou engin (`vue.corps.vehicules[id]`,
 ## #2987), son corps se monte sous `Vehicule` (`MontageDeVehicule`), posé sur ses N×N cases, à sa taille réelle ou les
 ## remplissant (`poser_sur_l_empreinte`), tourné vers son cap (`tourner_au_cap`) et animé par les clips de son élément
@@ -30,6 +31,8 @@ const VIDE := MontageDeComposition.VIDE
 ## L'id du combattant (`c.id`).
 var _id := ""
 var _hors_combat := false
+## Tombé hors de combat : hors de combat sans être sorti de la rencontre (`c.sorti`), il joue la mort.
+var _tombe := false
 var _deplacement: Tween
 ## Le lieu où la vue le pose en dernier (`montrer`), qu'il gagne ou a gagné.
 var _destination := Vector3.ZERO
@@ -74,7 +77,9 @@ func montrer(c: Dictionary, lieu: Vector3, actif: bool, corps: Variant, vehicule
 	_selection.visible = actif and not c.horsCombat
 	if c.horsCombat and not _hors_combat:
 		_hors_combat = true
-		_etats.jouer(EtatsDuCorps.MORT)
+		_tombe = not c.sorti
+		if _tombe:
+			_etats.jouer(EtatsDuCorps.MORT)
 		_etiquette.modulate.a = OPACITE_HORS_COMBAT
 	if not lieu.is_equal_approx(_destination):
 		_destination = lieu
@@ -314,9 +319,9 @@ func _clip(role: String) -> String:
 
 
 ## Son arbre d'états branché sur le lecteur de ses clips (`_lecteur`), chaque rôle au clip que lui donne son modèle
-## posé (`_clip`), à l'état de sa pose : la mort hors de combat, le repos sinon (`EtatsDuCorps.brancher`).
+## posé (`_clip`), à l'état de sa pose : la mort tombé (`_tombe`), le repos sinon (`EtatsDuCorps.brancher`).
 func _brancher() -> void:
-	_etats.brancher(_lecteur(), _clip, EtatsDuCorps.MORT if _hors_combat else EtatsDuCorps.REPOS)
+	_etats.brancher(_lecteur(), _clip, EtatsDuCorps.MORT if _tombe else EtatsDuCorps.REPOS)
 
 
 ## Le glissement d'un déplacement sans chemin, en ligne droite jusqu'à `lieu`, en `DUREE_DEPLACEMENT_S`, à l'état de marche.
@@ -332,7 +337,7 @@ func _aller(lieu: Vector3) -> void:
 
 func _reposer() -> void:
 	_deplacement = null
-	if not _hors_combat:
+	if not _tombe:
 		_etats.jouer(EtatsDuCorps.REPOS)
 	deplacement_fini.emit()
 

@@ -1,8 +1,9 @@
 /**
  * CONTRAT DE FRAÎCHEUR (#1692) — une écriture au seam est vue par les LECTEURS, sans rechargement.
  *
- * CONTRAT : après une édition au Codex (`setDataset`, la porte de `CodexEdit.save`), chaque accesseur
- * sert l'entrée ÉDITÉE et voit une entrée NEUVE — aucun lecteur ne peut tenir un index figé à l'import.
+ * CONTRAT : après une édition au seam (`setDataset`) et la recomposition de la partie branchée qui la suit
+ * (`recomposerSurLaBase`, #5081), chaque accesseur sert l'entrée ÉDITÉE et voit une entrée NEUVE — aucun lecteur
+ * ne peut tenir un index figé à l'import.
  * Ces cas ne sont pas théoriques : `traits`, `trappings` et `characteristics` sont tous édités par l'atelier
  * (`exposition.edit` de leur def).
  *
@@ -10,7 +11,7 @@
  */
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc } from './banc.testkit';
+import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import {
   traits, trappings, characteristics, etats, weather, vehicles,
   findTraitById, findTrappingById, charAbr,
@@ -71,7 +72,9 @@ const OBJETS_LIVRES = tableTotale(
   ['riverNavigation', 'seaWeather', 'disponibilite', 'seaCargo', 'landCargo'] as const, (k) => structuredClone(datasetObject(k)),
 ) as { [K in 'riverNavigation' | 'seaWeather' | 'disponibilite' | 'seaCargo' | 'landCargo']: ReturnType<typeof datasetObject<K>> };
 
-beforeEach(() => { ouvrirLeBanc(); });
+/** Le banc de la partie branchée, que chaque écriture au seam recompose (`recomposerSurLaBase`). */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 afterEach(() => {
   for (const k of Object.keys(LISTES_LIVREES) as (keyof typeof LISTES_LIVREES)[]) setDataset(k, structuredClone(LISTES_LIVREES[k]) as never);
@@ -92,6 +95,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     const ancien = findTraitById('venin')!.label;
     const nouveau = `${ancien} des marais`;
     setDataset('traits', traits.map((t) => (t.id === 'venin' ? { ...t, label: nouveau } : t.id === 'morsure' ? { ...t, label: ancien } : t)));
+    banc.recomposerSurLaBase();
     expect(findTraitById('venin')!.label).toBe(nouveau);
     expect(traitLabelById('venin')).toBe(nouveau);
     // L'`id` est STABLE : un renommage ne le déplace pas — c'est le LIBELLÉ reconnu qui change (le
@@ -104,18 +108,21 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
   it('une Possession NEUVE est résolue par `findTrappingById` dès son ajout', () => {
     expect(findTrappingById('sonde-1692')).toBeUndefined();
     setDataset('trappings', [...trappings, { ...trappings[0], id: 'sonde-1692', label: 'Sonde 1692' }]);
+    banc.recomposerSurLaBase();
     expect(findTrappingById('sonde-1692')!.label).toBe('Sonde 1692');
   });
 
   it('une Caractéristique dont l’ABRÉVIATION change : l’écran la lit à la donnée', () => {
     expect(charAbr('capacite-de-combat')).toBe('CC');
     setDataset('characteristics', characteristics.map((c) => (c.id === 'capacite-de-combat' ? { ...c, abr: 'ZZ' } : c)));
+    banc.recomposerSurLaBase();
     expect(charAbr('capacite-de-combat')).toBe('ZZ');
   });
 
   it('un État RENOMMÉ : le journal reconnaît le NOUVEAU libellé, et son importance suit l’id', () => {
     expect(conditionIdInText('Grim est Sonné')).toBe('sonne');
     setDataset('etats', etats.map((e) => (e.id === 'sonne' ? { ...e, label: 'Assommé' } : e)));
+    banc.recomposerSurLaBase();
     expect(conditionIdInText('Grim est Assommé')).toBe('sonne');
     expect(conditionIdInText('Grim est Sonné')).toBeUndefined();
     // Ce que le journal en fait (`noyau/combatLog.isImportantEvent`) : la sévérité se lit sur l’ID rendu,
@@ -139,6 +146,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     expect(tableStepIds()).toContain(id);
 
     setDataset('weather', weather.filter((s) => s.id !== saison.id));
+    banc.recomposerSurLaBase();
     expect(tableStepDef(id), 'une saison supprimée au Codex garde sa table tirable').toBeUndefined();
     expect(tableStepIds()).not.toContain(id);
 
@@ -163,6 +171,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
         : t)),
       neuve,
     ]);
+    banc.recomposerSurLaBase();
 
     expect(mutationTableRows('physique')[0].max, 'la fourchette éditée n’atteint pas les lignes d’étape').toBe(99);
     expect(mutationTableRows('physique')[0].max).not.toBe(avant.max);
@@ -186,6 +195,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe(premiere.label);
 
     setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, label: 'Contrecoup révisé QC' } : r)));
+    banc.recomposerSurLaBase();
 
     expect(miscastRowAt('miscast-mineure', de).label).toBe('Contrecoup révisé QC');
     expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe('Contrecoup révisé QC');
@@ -201,6 +211,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
       ...vehicles.map((v) => (v.id === 'diligence' ? { ...v, label: 'Diligence révisée QC' } : v)),
       neuf,
     ]);
+    banc.recomposerSurLaBase();
     expect(travelVehicles().map((v) => v.id)).toContain('coche-1692');
     expect(travelModeLabels()['coche-1692']).toBe('Coche 1692');
     expect(travelModeLabels().diligence).toBe('Diligence révisée QC');
@@ -225,6 +236,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     setDataset('traumas', fiches.map((f) => (f.id === 'doigt-ampute'
       ? { ...f, cumul: { ...f.cumul!, escalade: { ...f.cumul!.escalade!, atLeast: 2 } } }
       : f)));
+    banc.recomposerSurLaBase();
 
     const apres = porteur();
     consolidateAmputations(apres);
@@ -235,6 +247,7 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     const v = versionDuDataset('traits');
     const vAutre = versionDuDataset('trappings');
     setDataset('traits', [...traits]);
+    banc.recomposerSurLaBase();
     expect(versionDuDataset('traits')).toBe(v + 1);
     expect(versionDuDataset('trappings')).toBe(vAutre);
   });
@@ -247,6 +260,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       const autre = voie === 'mer' ? 'terre' : 'mer';
       expect(findCargoById(id)).toBeUndefined();
       setDataset('cargoes', [...datasetArray('cargoes'), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
+      banc.recomposerSurLaBase();
       expect(marchandisesDe(voie).map((c) => c.id)).toContain(id);
       expect(marchandisesDe(autre).map((c) => c.id)).not.toContain(id);
       expect(findCargoById(id)!.label).toBe(`Cargo ${voie} QC`);
@@ -258,7 +272,9 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       const id = `cargo-${voie}-qc-1692`;
       expect(findCargoById(id)).toBeUndefined();
       setDataset('cargoes', [...datasetArray('cargoes'), { ...marchandisesDe(voie)[0], id, label: `Cargo ${voie} QC` } as CargoDef]);
+      banc.recomposerSurLaBase();
       setDataset('cargaisonsAleatoires', datasetArray('cargaisonsAleatoires').map((t) => (t.voie === voie && t.saison === 'ete' ? { ...t, entries: [{ ...t.entries[0], id: id as (typeof t.entries)[number]['id'], min: 1, max: 100 }] } : t)));
+      banc.recomposerSurLaBase();
       expect(rollSeasonalCargo(voie, 'ete', deFixe(37)).label).toBe(`Cargo ${voie} QC`);
       expect(rollSeasonalCargo(voie, 'hiver', deFixe(37)).id).not.toBe(id);
     }
@@ -270,33 +286,46 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     h.charAdvances = { ...h.charAdvances, agilite: 0 };
     expect(coutDeLAugmentation(h, cible)).toEqual({ ok: true, cout: 25 });
     setDataset('advancementCosts', datasetArray('advancementCosts').map((b, i) => (i === 0 ? { ...b, coutCarac: 99 } : b)));
+    banc.recomposerSurLaBase();
     expect(coutDeLAugmentation(h, cible)).toEqual({ ok: true, cout: 99 });
   });
 
   it('une bande de longueur de coque ÉDITÉE : `shipSizeOfLength` lit la NOUVELLE colonne « Taille »', () => {
     expect(shipSizeOfLength(11)).not.toBe('minuscule');
     setDataset('shipHullSizes', datasetArray('shipHullSizes').map((r) => (r.size === 'minuscule' ? { ...r, lengthM: { min: 1, max: 12 } } : r)));
+    banc.recomposerSurLaBase();
     expect(shipSizeOfLength(11)).toBe('minuscule');
   });
 
   it('la fiche de Navigation fluviale ÉDITÉE : forces de vent, leurs effets et scalaires servis NEUFS', () => {
     const fiche = structuredClone(datasetObject('riverNavigation'));
     const [calme, second] = fiche.windForces.entries;
-    expect(tickRiverWind(calme.id, deFixe(1))).toBe(second.id);
+    const avantEdition = catalogueDuProcessus();
+    // MSRC 07 l.29-33
+    expect(riverWindEffect('leger', 'arriere', avantEdition)).toEqual({ pourcentage: 5 });
+    expect(riverWindEffect('leger', 'contraire', avantEdition)).toEqual({ pourcentage: -5 });
+    expect(riverWindEffect('modere', 'cote', avantEdition)).toEqual({ pourcentage: 5, louvoyage: true });
+    expect(riverWindEffect('fort', 'arriere', avantEdition)).toEqual({ pourcentage: 20 });
+    expect(riverWindEffect('calme', 'arriere', avantEdition)).toEqual({ derive: true });
+    expect(riverWindEffect('tres-fort', 'cote', avantEdition)).toEqual({ risqueDeChavirage: true });
+    expect(riverWindEffect('tres-fort', 'contraire', avantEdition)).toEqual({ pourcentage: -25, risqueDeGreement: true });
+    expect(tickRiverWind(calme.id, deFixe(1), avantEdition)).toBe(second.id);
     setObjectDataset('riverNavigation', {
       ...fiche,
       windForces: { ...fiche.windForces, entries: fiche.windForces.entries.map((f, i) => (i === 1 ? { ...f, id: 'brise-qc' } : f)) },
       navBaseDifficulty: 'difficile', tackDifficulty: 'difficile', driftPctOfSpeed: 40, driftNavPenalty: -30,
       capsize: { ...fiche.capsize, rightDifficulty: 'difficile', rightCumulativePenalty: -15 },
     });
-    expect(tickRiverWind(calme.id, deFixe(1))).toBe('brise-qc');
-    expect(riverWindEffect('brise-qc', 'arriere')).toEqual(second.effet.arriere);
-    expect(navBaseDifficulty()).toBe('difficile');
-    expect(tackDifficulty()).toBe('difficile');
-    expect(driftPctOfSpeed()).toBe(40);
-    expect(navPenaltyMods({ derive: true })[0].value).toBe(-30);
-    expect(capsizeRightDifficulty()).toBe('difficile');
-    expect(capsizeRightCumulative()).toBe(-15);
+    banc.recomposerSurLaBase();
+    const cat = catalogueDuProcessus();
+    expect(tickRiverWind(calme.id, deFixe(1), cat)).toBe('brise-qc');
+    expect(riverWindEffect('brise-qc', 'arriere', cat)).toEqual(second.effet.arriere);
+    expect(navBaseDifficulty(cat)).toBe('difficile');
+    expect(tackDifficulty(cat)).toBe('difficile');
+    expect(driftPctOfSpeed(cat)).toBe(40);
+    expect(navPenaltyMods({ derive: true }, cat)[0].value).toBe(-30);
+    expect(capsizeRightDifficulty(cat)).toBe('difficile');
+    expect(capsizeRightCumulative(cat)).toBe(-15);
   });
 
   it('les vents de mer ÉDITÉS : `tickWindForce` passe au cran NEUF, `windEffect` lit sa rangée', () => {
@@ -304,6 +333,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const [calme, second] = fiche.vents;
     expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe(second.id);
     setObjectDataset('seaWeather', { ...fiche, vents: fiche.vents.map((v, i) => (i === 1 ? { ...v, id: 'brise-mer-qc' } : v)) });
+    banc.recomposerSurLaBase();
     expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('brise-mer-qc');
     expect(windEffect('brise-mer-qc', 'arriere', 'none', catalogueDuProcessus())).toEqual(second.effet.arriere);
     expect(windEffect('brise-mer-qc', 'arriere', 'clinfoc', catalogueDuProcessus()).pctSail).toBe(second.effetClinfoc.arriere.pctSail);
@@ -318,6 +348,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const vents = [calme, neuve, ...fiche.vents.slice(1)];
     expect(parserSousCatalogue(seaWeatherSchema, { ...fiche, vents }, catalogueDuProcessus()).success).toBe(true);
     setObjectDataset('seaWeather', { ...fiche, vents });
+    banc.recomposerSurLaBase();
     expect(tickWindForce(calme.id, deFixe(1), catalogueDuProcessus())).toBe('risee-qc');
     expect(windEffect('risee-qc', 'face', 'none', catalogueDuProcessus())).toEqual(second.effet.face);
   });
@@ -327,6 +358,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const [calme, second] = fiche.vents;
     expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(calme.id);
     setObjectDataset('seaWeather', { ...fiche, windTickThreshold: 2, windTicksPerDay: 1 });
+    banc.recomposerSurLaBase();
     expect(tickWindForceDay(calme.id, deFixe(2), catalogueDuProcessus())).toBe(second.id);
   });
 
@@ -341,6 +373,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       dispoPct: fiche.dispoPct.map((e) => (e.availability === 'limitee' ? { ...e, pct: { ...e.pct, village: 77 } } : e)),
       barterRatios: fiche.barterRatios.map((r) => (r.give === 'commune' ? { ...r, ratios: { ...r.ratios, exotique: { give: 9, get: 1 } } } : r)),
     });
+    banc.recomposerSurLaBase();
     expect(rollAvailability('limitee', 'village', deFixe(1)).test!.target).toBe(77);
     expect(barterRatio('commune', 'exotique')).toEqual({ give: 9, get: 1 });
     expect(colonneDeLaTaille(2)).toBe('ville');
@@ -351,6 +384,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     expect(isTravelDaylight(330)).toBe(true);
     setDataset('calendarPhases', datasetArray('calendarPhases').map((p) => (
       p.id === 'aube' ? { ...p, seuil: 360 } : p.id === 'crepuscule' ? { ...p, seuil: 1140 } : p)));
+    banc.recomposerSurLaBase();
     expect(dawnMinute()).toBe(360);
     expect(duskMinute()).toBe(1140);
     expect(isTravelDaylight(330)).toBe(false);
@@ -360,12 +394,14 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const avant = daysPerYear();
     const inter = datasetArray('calendarIntercalary');
     setDataset('calendarIntercalary', [...inter, { ...inter[0], id: 'jour-qc-1692', label: 'Jour QC' }]);
+    banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 1);
   });
 
   it('un mois ALLONGÉ : `daysPerYear` suit `calendarMonths`', () => {
     const avant = daysPerYear();
     setDataset('calendarMonths', datasetArray('calendarMonths').map((m, i) => (i === 0 ? { ...m, days: m.days + 3 } : m)));
+    banc.recomposerSurLaBase();
     expect(daysPerYear()).toBe(avant + 3);
   });
 
@@ -374,6 +410,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const ref = () => resolveStake(flowStakeRef('chanson-de-marin-test', { entryId: chanson })).rule;
     expect(ref()).toEqual({ category: 'seaShanties', id: chanson });
     setDataset('stakes', STAKES.map((e) => (e.id === 'chanson-de-marin-test' ? { ...e, entryCategory: undefined } : e)));
+    banc.recomposerSurLaBase();
     expect(ref(), 'la catégorie d’entrée retirée au Codex reste déclarée').toEqual({ category: 'talents', id: 'chanson-de-marin' });
   });
 
@@ -382,6 +419,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const ref = () => resolveStake(combatStakeRef('combat-fin-maladie', { entryId: maladie })).rule;
     expect(ref()).toEqual({ category: 'maladies', id: maladie });
     setDataset('stakes', STAKES.map((e) => (e.id === 'combat-fin-maladie' ? { ...e, entryCategory: undefined } : e)));
+    banc.recomposerSurLaBase();
     expect(ref(), 'la catégorie d’entrée retirée au Codex reste déclarée').toBeUndefined();
   });
 
@@ -390,6 +428,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const premier = evts[0];
     expect(tableStepDef(SEA_BOARD_EVENT_TABLE)!.rows[0].max).toBe(premier.max);
     setDataset('seaBoardEvents', evts.map((e, i) => (i === 0 ? { ...e, max: premier.max! - 1 } : e)));
+    banc.recomposerSurLaBase();
     expect(tableStepDef(SEA_BOARD_EVENT_TABLE)!.rows[0].max).toBe(premier.max! - 1);
   });
 
@@ -402,6 +441,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     setObjectDataset('landCargo', {
       ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: fiche.prixDuLivre.encParPrix / 2 },
     });
+    banc.recomposerSurLaBase();
     expect(lireLesPrix()).toEqual(avant.map((prix) => prix * 2));
   });
 
@@ -415,6 +455,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     setObjectDataset('seaCargo', {
       ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: fiche.prixDuLivre.encParPrix * 2 },
     });
+    banc.recomposerSurLaBase();
     expect(lireLesPrix()).toEqual(avant.map((prix) => prix / 2));
   });
 
@@ -428,6 +469,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
       surcharge: { ...fiche.surcharge, pctPlafond: 175 },
       vente: { ...fiche.vente, prixDOffre: fiche.vente.prixDOffre.map((b) => (b.min === 2 ? { ...b, pct: -33 } : b)) },
     });
+    banc.recomposerSurLaBase();
     expect(overloadMaxEnc(100)).toBe(175);
     expect(offerPricePct(port, 'x')).toBe(67);
   });
@@ -437,6 +479,7 @@ describe('#1692 — les vues DÉRIVÉES d’un dataset suivent son édition', ()
     const { d10, plus } = fiche.achat.competenceDuMarchand;
     expect(rollMerchantSkill(deFixe(1))).toBe(d10 + plus);
     setObjectDataset('landCargo', { ...fiche, achat: { ...fiche.achat, encMin: 20, pctSurcoutPartiel: 15, competenceDuMarchand: { d10: d10 + 1, plus } } });
+    banc.recomposerSurLaBase();
     expect(minCargoEnc()).toBe(20);
     expect(partialSurchargePct()).toBe(15);
     expect(rollMerchantSkill(deFixe(1))).toBe(d10 + 1 + plus);

@@ -20,11 +20,11 @@ Certain priests revere the wider pantheon of Law, fighting a losing battle to re
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h |    |     |     | h  |     |
+| ②  |    |   | h | h |    |     | ④   | h  | ③   |
 
 ## **Career Path**
 
-#### **Acolyte — Brass 2**
+#### h **Acolyte — Brass 2**
 
 **Skills:** Athletics, Cool, Endurance, Intimidate, Intuition, Lore (Theology), Outdoor Survival, Perception, *Pray*, Research
 
@@ -32,7 +32,7 @@ Certain priests revere the wider pantheon of Law, fighting a losing battle to re
 
 **Trappings:** Hand Weapon, Symbol of Solkan, Wooden Mask
 
-#### **Priest — Silver 1**
+#### ② **Priest — Silver 1**
 
 **Skills:** Art (Writing), Gossip, Language (Classical), Leadership, Lore (Politics), Melee (Basic),
 
@@ -40,7 +40,7 @@ Certain priests revere the wider pantheon of Law, fighting a losing battle to re
 
 **Trappings:** Ceremonial Robes, Gold-plated Mask, Staff of Law or Sundial
 
-#### **Inquisitor — Silver 3**
+#### ③ **Inquisitor — Silver 3**
 
 **Skills:** Language (Estalian *or* Tilean), Lore (Chaos), Lore (Torture), Ride (Horse)
 
@@ -48,7 +48,7 @@ Certain priests revere the wider pantheon of Law, fighting a losing battle to re
 
 **Trappings:** Black Inqusitor's Attire, Entourage of Acolytes, Instruments of Torture, Riding Horse
 
-#### **Grand Inquisitor — Silver 5**
+#### ④ **Grand Inquisitor — Silver 5**
 
 **Skills:** Charm, Entertain (Speeches)
 

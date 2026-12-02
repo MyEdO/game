@@ -64,10 +64,10 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 – Arnold Fleiss, aubergiste
 
-| SCHÉMA DE PROGRESSION DU CHAMANE |    |   |   |   |    |     |     |    |     |  |
-|------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                 | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                  |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU CHAMANE |    |   |   |   |    |     |     |    |     |
+|----------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                               | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                |    |   | ④ | ③ | ②  |     | h   | h  |     |
 
 # **Évolution de Carrière**
 
@@ -79,7 +79,7 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 **Possessions :** grimoire (souvent sous forme d'os ou de dents gravés), bâton
 
-#### **Chamane – Argent 3**
+#### ② **Chamane – Argent 3**
 
 **Compétences :** Discrétion (Rurale), Dressage (au choix), Emprise sur les animaux, Pistage, Projectiles (Arc), Savoir (Bêtes)
 
@@ -89,7 +89,7 @@ Mains agiles, Sixième sens
 
 **Possessions :** licence magique, robe fonctionnelle
 
-#### **Maître Chamane – Or 1**
+#### ③ **Maître Chamane – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Orientation, Recherche, Signes secrets (Ordre d'Ambre)
 
@@ -99,7 +99,7 @@ Menaçant, Perception de la magie
 
 **Possessions :** apprenti, objet magique, robe ordinaire
 
-#### **Seigneur Chamane – Or 2**
+#### ④ **Seigneur Chamane – Or 2**
 
 **Compétences :** Commandement, Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Réflexes foudroyants, Volonté de fer
 

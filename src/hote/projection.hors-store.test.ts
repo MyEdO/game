@@ -8,6 +8,9 @@ import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
 import { testValue } from '../engine/skills';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
 import { applyEffects } from '../noyau/combatEffects';
 import { imposerLesD100 } from '../noyau/battleRng.testkit';
@@ -56,6 +59,24 @@ describe('projection d’un objet de campagne', () => {
       expect(vue.combat!.voisins.liste.find((c) => c.id === hero.id)!.portee?.portees).toContainEqual(tenue);
     } finally {
       partie.fermer();
+    }
+  });
+});
+
+describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => {
+  it('sorti vivant de la rencontre, il est projeté hors du combat et sorti ; mort, hors du combat sans être sorti', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 })] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const [fuyard, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (
+        c.id === fuyard!.id ? { ...c, outOfRencontre: true, exitReason: 'fuite' as const } : c.id === mort!.id ? { ...c, dead: true } : c)) } }));
+      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const pion = (id: string) => vue.combat!.voisins.liste.find((c) => c.id === id);
+      expect([pion(fuyard!.id), pion(mort!.id)]).toMatchObject([{ horsCombat: true, sorti: true }, { horsCombat: true, sorti: false }]);
+    } finally {
+      banc.abandonner();
     }
   });
 });
@@ -212,6 +233,46 @@ describe('projection du temps, du voyage et de la carte', () => {
     expect(vue.recit, 'en route, aucun récit').toBeNull();
     expect(vue.repos, 'en route, aucune nuit à régler').toBeNull();
     expect([vue.marchand, vue.marche, vue.conversation, vue.interlude], 'en route, ni échoppe, ni marché, ni conversation, ni interlude').toEqual([null, null, null, null]);
+  });
+
+  it('publie le dé du catalogue de la partie pour un événement pendant le jour, au jour clos et dans le récit', () => {
+    const { banc, route } = surLaCarte(8 * 60);
+    const ambiant = ouvrirLeBanc();
+    const cat = ambiant.getState().catalogue;
+    const document = cat['rencontres-edoc.json']!;
+    const rencontre = document.tables.positives[0];
+    const evenement = {
+      source: { table: 'rencontres-positives', id: rencontre.id }, title: rencontre.label, text: rencontre.desc,
+      jet: { naturel: 5, effectif: 5 },
+    };
+    const jour = { kmFrom: 0, kmTo: 4, hours: 2, lines: [], events: [evenement] };
+    const plan = {
+      routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0,
+      hoursPerDay: 6, km: route.km, kmDone: 4, interrupted: false,
+    } as const;
+    const a = { n: 1, sides: 6 };
+    const b = { n: 2, sides: 4 };
+    for (const de of [a, b, a]) {
+      const dansLaPlage = (rangee: typeof rencontre) => ({ ...rangee, min: de.n, max: de.n * de.sides });
+      banc.recomposer(catalogueDeTest({
+        ...bibliothequeDe(cat), regles: cat.regles,
+        'rencontres-edoc.json': { ...document, die: de, tables: {
+          positives: [dansLaPlage(rencontre)],
+          fortuites: [dansLaPlage(document.tables.fortuites[0])],
+          dangereuses: [dansLaPlage(document.tables.dangereuses[0])],
+        } },
+      }));
+      expect(catalogueDu({})).toBe(cat);
+      banc.setState({ travelRecap: null, travelPlan: { ...plan, evenements: [evenement] } });
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.evenements).toEqual([{ ...evenement, de }]);
+      banc.setState({ travelPlan: { ...plan, log: [jour] } });
+      expect(projeter(banc.getState(), 0, 0, bornes).voyage?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+      banc.setState({ travelPlan: null, travelRecap: {
+        depart: route.a.id, arrivee: route.b.id, route: route.id, mode: 'pied', status: 'interrupted',
+        km: route.km, kmDone: 4, days: [jour],
+      } });
+      expect(projeter(banc.getState(), 0, 0, bornes).recit?.journees[0].evenements).toEqual([{ ...evenement, de }]);
+    }
   });
 
   it('la conversation en cours : la conversation du lecteur, en données, sans fenêtre qui tienne la main', () => {

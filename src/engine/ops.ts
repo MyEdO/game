@@ -163,6 +163,7 @@ export {
   demandesDeDes,
   demandesDeDesDuMonde,
   estOpDAttaquesSubies,
+  estOpDeDeplacement,
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
@@ -171,6 +172,7 @@ export {
   estOpDuNavire,
   estOpDuPaiementEnObjets,
   type DemandeDe,
+  type OpDeDeplacement,
   type OpDeLaTenue,
   type OpDIntermede,
   type OpDuNavire,
@@ -193,10 +195,10 @@ export type TermeDeJet =
   | { sl: true }
   | TermeLie;
 
-/** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont tirées
+/** VALEUR LIÉE dans la portée d'un Flow : `{tire, de}` la DÉFINIT, `{tire}` la RELIT. Toutes sont liées
  *  UNE fois au départ du Flow et substituées par leur valeur (`lierLesTirages`, `engine/flowCore.ts`) avant
- *  toute évaluation : « Vous pouvez les récupérer » rend les MÊMES 2d10 marins (MDG 15 l.245). Lue non
- *  liée, elle lève. */
+ *  toute évaluation ; les dés d'une définition passent par la porte des dés de monde
+ *  (`noyau/combatEffects.lierLesValeursDuFlow`). MDG 15 l.245. Lue non liée, elle lève. */
 export type TermeLie = { tire: string; de?: Formula };
 
 /** La grammaire d'une quantité, paramétrée par les termes de jet qu'elle admet (`J`). */

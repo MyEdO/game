@@ -47,6 +47,9 @@ export interface Banc {
   actions: ActionsDuNoyau & MachinerieDuNoyau;
   /** Remplace le catalogue de la partie du banc (`ProprietaireDuJeu.recomposer`). */
   recomposer: (catalogue: Catalogue) => void;
+  /** Recompose le catalogue de la partie du banc sur la base vivante, sous ses règles (`catalogueDuBanc`) : ce que l'hôte
+   *  fait après une écriture confirmée du Compendium. Une écriture au seam faite après l'ouverture ne l'atteint que par lui. */
+  recomposerSurLaBase: () => void;
   /** Presse la case `actionId` comme un hôte (#3610) : joue, par l'action de l'état, le geste que son offre déclare
    *  (`gesteDeLOffre`) sur les arguments `args` de sa case ; une case sans geste lève. */
   jouerLaCase: (actionId: string, args?: ContexteDOffre) => void;
@@ -113,7 +116,7 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
 /** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
  *  aucun contenu de projet et aucune succession du patron. */
-export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false });
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null });
 
 /** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
 export const catalogueDuBanc = (regles: Catalogue['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
@@ -154,6 +157,7 @@ function poserLeBanc({ etat, catalogue = catalogueDuBanc(), ...entrees }: Entree
     subscribe: proprietaire.abonner,
     actions: proprietaire.actions,
     recomposer: proprietaire.recomposer,
+    recomposerSurLaBase: () => proprietaire.recomposer(catalogueDuBanc(proprietaire.get().catalogue.regles)),
     jouerLaCase: (actionId, args = {}) => {
       const g = garanti(gesteDeLOffre(proprietaire.get(), garanti(offreDeId(actionId), actionId, 'offre du banc'), args), actionId, 'geste de la case');
       (proprietaire.get()[g.verbe] as (...a: unknown[]) => void)(...g.args);

@@ -20,6 +20,7 @@ import { describe, it, expect } from 'vitest';
 import { t } from '../i18n';
 import { stepDetail, stepFraction, stepPrecision } from './rollSeam';
 import { findTrappingById, dataLabel } from '../data';
+import { catalogueDuBanc } from './banc.testkit';
 import { riverForceLabel } from '../engine/riverNavigation';
 import { DIFFICULTY_LABELS, locationLabel } from '../engine/types';
 import { shipLocationLabel } from '../engine/shipCritical';
@@ -385,7 +386,7 @@ const V8C2: Site[] = [
   {
     site: 'riverVoyageFlow.ts — progression du jour (branche DÉRIVE, tiret cadratin + %)',
     avant: `Progression du jour : ${18} km${' (dérive — 25 % de la vitesse).'}`,
-    apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive') }),
+    apres: t('fleuve.progression', { km: 18, note: t('fleuve.fragmentDeDerive', { pct: 25 }) }),
   },
   {
     site: 'riverVoyageFlow.ts — échouage (le renflouage est une entrée de jet rattachée)',
@@ -393,12 +394,9 @@ const V8C2: Site[] = [
     apres: t('fleuve.echouage', { dmg: 12 }),
   },
   {
-    // CORRIGÉ (#1318 V8c₂, micro-passe) : la FORCE était l'id capitalisé à la main (« Modere », sans
-    // accent) — elle vient de la donnée (`riverForceLabel`), qui dit « Modéré ».
-    // CORRIGÉ (#1595) : la direction se nomme « vent relatif », le terme de l'écran de la mer.
     site: 'riverVoyageFlow.ts — vent du jour (force lue à la DONNÉE + direction en 2ᵉ clé)',
     avant: `Vent du jour : ${'Modéré'} ; vent relatif : ${'vent contraire'}.`,
-    apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere'), dir: t('fleuve.ventContraire') }),
+    apres: t('fleuve.ventDuJour', { force: riverForceLabel('modere', catalogueDuBanc()), dir: t('fleuve.ventContraire') }),
   },
   {
     site: 'riverVoyageFlow.ts — détection sans barreur (aucun jet)',

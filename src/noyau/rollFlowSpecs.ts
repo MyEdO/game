@@ -442,12 +442,6 @@ function currentStepFreeze(s: Jeu) {
   return p ? stepOpposedFreeze(p.participants[p.cursor]) : undefined;
 }
 
-/** L'étape COURANTE de la cascade quand `sert` la retient : la seule rangée d'un flux qui joue l'étape en cours. */
-const etapeCouranteSi = (sert: (st: CascadeStep) => boolean) => (p: PendingCascade): CascadeStep[] => {
-  const st = p.participants[p.cursor];
-  return st && sert(st) ? [st] : [];
-};
-
 /** Ce qui ferme la validation de l'étape courante de la cascade `p` (`jetValider('cascade')`) : au bilan, les étapes
  *  jouées ; une étape qui n'est pas prête (`stepReady`), le choix qu'elle attend, sinon son jet. */
 function fermetureDeLEtape(p: PendingCascade, s: Jeu): FermetureDuJet | null {
@@ -1714,17 +1708,31 @@ export const FLOWS = paresseux({
    */
   cascadeTirage: () => makeRollFlow<PendingCascade, CascadeStep>({
     key: 'pendingCascade',
-    multi: { slots: etapeCouranteSi((st) => !!deDEtape(st)), idOf: (st) => st.id, replace: remplacerLEtape, refusDuSlot: refusDuDeDEtape },
-    rolled: (st) => deDEtape(st)?.roll != null,
+    multi: {
+      slots: (p, s) => {
+        const st = p.participants[p.cursor];
+        return st && deDEtape(st, catalogueDu(s)) ? [st] : [];
+      },
+      idOf: (st) => st.id,
+      replace: remplacerLEtape,
+      refusDuSlot: refusDuDeDEtape,
+    },
+    rolled: (st, s) => deDEtape(st, catalogueDu(s))?.roll != null,
     actor: (s, st) => (st.actorId ? actorIn(s, st.actorId) : undefined),
     die: {
-      read: (st) => { const de = deDEtape(st); return de ? { roll: de.roll ?? 0, target: de.max, critable: false, max: de.max } : null; },
+      read: (st, _a, _p, s) => {
+        const de = deDEtape(st, catalogueDu(s ?? {}));
+        return de ? { roll: de.roll ?? 0, target: de.max, critable: false, max: de.max } : null;
+      },
       write: (s, st, _a, get, tr) => poserLeDeDEtape(s, get, st, tr.roll),
       teste: () => undefined, // un tirage, pas un Test
     },
     resolve: (s, st, _a, get) => tirerLeDeDEtape(s, get, st),
     caps: { forcer: true },
-    outcome: (st) => { const de = deDEtape(st); return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0); },
+    outcome: (st, s) => {
+      const de = deDEtape(st, catalogueDu(s));
+      return sealOutcome(true, 0, de?.roll ?? 0, de?.max ?? 0);
+    },
   }),
 
   /** MALADRESSE (LDB 14) de l'étape COURANTE (`jet:'maladresse'`) : le tirage sur le Tableau des Oups !, sans cible ni

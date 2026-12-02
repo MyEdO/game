@@ -208,6 +208,7 @@ import {
   runFlow,
   indiceDeMembreDuBord,
   comptePorteursDeSuite, MAIN_RENDUE,
+  cloturer,
   confierLaSuite,
   fireScheduledEffects,
 } from './combatEffects';
@@ -269,7 +270,7 @@ import { stepPrecision, idDansLaSequence, dieStep } from './rollSeam';
 import { actorIn, coqueParId, equipageApte, inBattleId } from './monde/combatants';
 import { touchActors } from './combatOrParty';
 import { garanti } from '../lib/garanti';
-import { lierLeRetourDesMarins, referentDuNavire } from './navireOps';
+import { lierLesRetoursDesMarins, referentDuNavire, scinderLeRetourDesMarins } from './navireOps';
 import type { PlayerText } from '../i18n/playerText';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { FragmentDeTables, GenreDEtape, PartDeTable } from './tablesPosees';
@@ -3132,9 +3133,12 @@ export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undef
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
   if (event.taillePortMax !== undefined && (port?.taille ?? Infinity) > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
-  const liaison = event.liaisonEquipage;
-  const suite = liaison ? lierLeRetourDesMarins(get, set, event.consequence ?? EMPTY_FLOW, liaison, battleRng()) : event.consequence;
-  if (suite) jouerFlowEntier(runFlow(get, set, suite, event.label));
+  const cle = event.liaisonEquipage;
+  if (!cle) { if (event.consequence) jouerFlowEntier(runFlow(get, set, event.consequence, event.label)); return; }
+  const { retrait, suite } = scinderLeRetourDesMarins(event.consequence ?? EMPTY_FLOW, cle);
+  const { crewLost, crew, recueillisSansSolde } = get().vessel ?? {};
+  const avant = { crewLost, crew, recueillisSansSolde };
+  cloturer(get, set, runFlow(get, set, retrait, event.label), [{ verbe: 'ramenerLesMarins', cle, suite, avant, label: event.label }]);
 }
 
 /** Résout le choix « Relâche à terre » (MDG 15 l.245) posé à l'accostage, AVANT le tirage de
@@ -3252,6 +3256,8 @@ export const TABLES = {
   clotures: {
     reprendreLeTempsEnMer: (get, set, { borneDuPas, minutes, apresLesRounds }) => reprendreLeTempsEnMerApresEffet(get, set, borneDuPas, minutes, apresLesRounds),
     finaliserLAccostage: (get, set, { arrival }) => finalizePortArrival(get, set, arrival),
+    ramenerLesMarins: (get, set, { cle, suite, avant, label }) =>
+      jouerFlowEntier(runFlow(get, set, lierLesRetoursDesMarins(suite, cle, avant, get().vessel, get().catalogue), label)),
   },
   appliers: {
     [SEA_BOARD_EVENT_KIND]: (get, set, step, _hero, { steps }) => {

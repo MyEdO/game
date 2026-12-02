@@ -66,8 +66,10 @@ import { CATEGORY_DATASET_DERIVE, OBJECT_CATEGORY_DERIVE } from './data/schemas/
 import { noeudDeLEntree, noeudsDesEntrees } from './data/schemas/validate';
 import { coDescendre, defDe, noeudsAuChemin, ouverts } from './data/schemas/grammaire/descente';
 import { adressesDe } from './noyau/edition/adresseDeProse';
-import { datasetArray, datasetObject, entreesDuDataset, type DatasetKey } from './data/overrides';
-import { editableDataset, editableObjectDataset, enregistrerEntree } from './data/atelierDuCodex';
+import { datasetArray, resetData } from './data/overrides';
+import { enregistrerEntree } from './data/atelierDuCodex';
+import { editableDataset, editableObjectDataset, entreesDeLaCategorie, objetDeLaCategorie } from './data/schemas/catalogue/atelier';
+import { bibliothequeDe } from './data/schemas/catalogue/catalogue';
 import { campagneDeTest } from './scenes/fixtures/contenuDuCommun';
 import { auChemin, estObjet } from './lib/objet.mjs';
 import { cheminsCreditesJoues, type EcritureJouee } from '../scripts/guards/lib/editabiliteDesChamps.mjs';
@@ -126,10 +128,11 @@ function indexDuCorpus(): WeakMap<object, unknown[]> {
     if (valeur === null || typeof valeur === 'object') return;
     for (const n of noeuds) ajouter(n, valeur);
   });
+  const bib = bibliothequeDe(catalogueDuProcessus());
   for (const categorie of CATEGORIES_EDITABLES) {
     const ds = editableDataset(categorie);
-    if (ds !== undefined) for (const e of entreesDuDataset(ds)) indexer(ds, e);
-    else indexer(editableObjectDataset(categorie)!.ds, datasetObject(editableObjectDataset(categorie)!.ds));
+    if (ds !== undefined) for (const e of entreesDeLaCategorie(categorie, bib)) indexer(ds, e);
+    else indexer(editableObjectDataset(categorie)!.ds, objetDeLaCategorie(categorie, bib) as object);
   }
   return index;
 }
@@ -178,8 +181,8 @@ const PAQUETS = [{ fichier: campagneDeTest.fichier, projet: paquetDisqueDuJeu(ca
  *  `id` d'un dataset-liste, « Nouvelle entrée ». */
 function atelier(categorie: string, id?: string): SessionDuCompendium {
   const s = id === undefined
-    ? [{ geste: 'famille', famille: categoryByKey(categorie)!.group }, { geste: 'categorie', categorie }].reduce((x, g) => jouerLeJeu(x, { compendium: g as GesteDuCompendium }), ouvrirLeCompendium(MANIFESTE, PAQUETS))
-    : ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id });
+    ? [{ geste: 'famille', famille: categoryByKey(categorie)!.group }, { geste: 'categorie', categorie }].reduce((x, g) => jouerLeJeu(x, { compendium: g as GesteDuCompendium }), ouvrirLeCompendium(MANIFESTE, PAQUETS, undefined, catalogueDuProcessus()))
+    : ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id }, catalogueDuProcessus());
   const geste: GesteDuCompendium = { geste: id === undefined && CATEGORY_DATASET_DERIVE[categorie] !== undefined ? 'creer' : 'modifier' };
   return jouerLeJeu(s, { compendium: geste });
 }
@@ -386,10 +389,10 @@ function orphelinsDe(m: MesureDeLaCategorie): string[] {
 interface EntreeAJouer { id: string; noeud: unknown; formes: Set<string>; champs: Set<string>; taille: number }
 
 /** Les entrées du dataset-liste `ds` que le Compendium liste dans la catégorie `categorie` (`codexLookupById`). */
-const entreesDe = (categorie: string, ds: DatasetKey): EntreeAJouer[] =>
-  (entreesDuDataset(ds) as Record<string, unknown>[]).filter((x) => codexLookupById(categorie, x.id as string)).map((e) => {
+const entreesDe = (categorie: string, ds: string): EntreeAJouer[] =>
+  entreesDeLaCategorie(categorie, bibliothequeDe(catalogueDuProcessus())).filter((x) => codexLookupById(categorie, x.id as string)).map((e) => {
     const noeud = noeudDeLEntree(ds, e, catalogueDuProcessus());
-    const s = () => compendium(ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id: e.id as string }), { geste: 'modifier' });
+    const s = () => compendium(ouvrirLeCompendium(MANIFESTE, PAQUETS, { categorie, id: e.id as string }, catalogueDuProcessus()), { geste: 'modifier' });
     return { id: e.id as string, noeud, ...casDe(noeud, e, s), taille: JSON.stringify(e).length };
   });
 
@@ -440,11 +443,11 @@ function identifierLesElements(s: SessionDuCompendium, noeud: unknown, identifie
 /** L'écriture du dé d'en-tête de la table de l'atelier `s`, s'il en porte un (`deDeLAtelier`) : son formulaire `enTete`
  *  joué, le dé relu avant et après. */
 function enTete(s: SessionDuCompendium): EcritureJouee | null {
-  const de = deDeLAtelier(s.atelier!);
+  const de = deDeLAtelier(s.atelier!, s.catalogue);
   if (de === undefined) return null;
   const vers = { n: de.n, sides: de.sides + 1 };
   const suite = jouerLeJeu(s, { type: 'enTete', args: [vers.n, vers.sides] });
-  return { avant: { die: de }, apres: { die: deDeLAtelier(suite.atelier!) }, chemin: ['die'], valeur: vers, saisie: 'saisieNombre' };
+  return { avant: { die: de }, apres: { die: deDeLAtelier(suite.atelier!, suite.catalogue) }, chemin: ['die'], valeur: vers, saisie: 'saisieNombre' };
 }
 
 /** Les écritures de chaque adresse de prose de l'atelier `s`, d'entrée de nœud `noeud`, dont le champ
@@ -597,12 +600,13 @@ function mesurerLesRaces(): MesureDeLaCategorie {
   const [imprimee] = datasetArray('talentsAleatoires');
   const ajout = enregistrerEntree('talentsAleatoires', {
     ...imprimee, id: 'table-de-talents-du-banc', label: 'Autre table de Talents du banc',
-  }, -1);
+  }, -1, [], catalogueDuProcessus());
   if (!ajout.ok) throw new Error(ajout.erreurs.join('\n'));
+  ajout.poserALaBaseVivante();
   try {
     return mesurerLaCategorie('races');
   } finally {
-    ajout.reprendre();
+    resetData();
   }
 }
 

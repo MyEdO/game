@@ -89,9 +89,10 @@ export function areneDuCombat({ effectif, adversaires, lumiere, terrain, victoir
 /**
  * Joue jusqu'à son issue la rencontre ouverte de `o`, dont les résultats reçus `recus` ne sont pas repris
  * (`jouerLaRencontre`), et relève chaque pas qu'un résultat laisse : ses entrées de journal, le plateau, ses coups et
- * ses États. `choisir` répond aux choix sans défaut (`EcouteDeLaRencontre`).
+ * ses États. `ecoute` répond aux choix sans défaut (`choisir`) et reçoit les reprises de chaque vidage de l'horloge
+ * (`surVidage`), comme l'écoute de la rencontre (`EcouteDeLaRencontre`).
  */
-export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], choisir?: EcouteDeLaRencontre['choisir']): IssueDuCombat {
+export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppel[], ecoute: Omit<EcouteDeLaRencontre, 'ecouter'> = {}): IssueDuCombat {
   const groupe = structuredClone(o.partie.etat().party);
   let coups: Coup[] = [];
   let etats: EtatGagne[] = [];
@@ -119,7 +120,7 @@ export function jouerLeCombat(o: PartieAuGroupe, recus: readonly ResultatDeLAppe
   };
 
   const r = jouerLaRencontre(o, recus, {
-    choisir,
+    ...ecoute,
     ecouter: (res) => {
       for (const e of res.evenements) {
         if (e.type === 'etatGagne') etats.push({ porteur: e.porteur, etat: e.etat });

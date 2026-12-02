@@ -183,6 +183,8 @@ export interface EncounterSpec {
   victoryCondition?: VictoryCondition;
   /** Rencontre de SIÈGE, cf. `EncounterDef.siege`. Absent = false (l'IA ne cible aucune structure). */
   siege?: boolean;
+  /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
+  adversaire?: EncounterDef['adversaire'];
 }
 
 /** RECETTE par LETTRE d'une CASE COMPLÈTE (sol + AU PLUS un rôle/structure dessus) — l'authoring unifié
@@ -966,7 +968,7 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     const built = buildEncounter({
       id: e.id, enemies: e.enemies ?? [], surprise: e.surprise, onVictory: e.onVictory, hidden: e.hidden,
       maneuverability: e.maneuverability, threat: e.threat, terrain: e.terrain, victoryCondition: e.victoryCondition,
-      siege: e.siege,
+      siege: e.siege, adversaire: e.adversaire,
     });
     encEntities.push(...built.entities);
     const bound = boundMembers.filter((b) => b.enc === e.id).map((b) => b.member);

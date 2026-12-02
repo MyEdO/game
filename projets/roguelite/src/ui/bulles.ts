@@ -2,7 +2,7 @@
  * Ce que le roguelite donne aux survols du kit (`hotes/kit/survols`) : le glossaire des abréviations du livre, en bulle
  * au survol (`gloserDans`), et le rendu du texte du livre dans un aperçu (`texteDuLivre`).
  */
-import { parseTable } from '../noyau';
+import { estLigneDeTable, parseTable } from '../noyau';
 import { gloserAvec } from '../../../../hotes/kit/survols';
 
 /** Le sens des abréviations du livre que l'interface affiche, en bulle au survol. */
@@ -45,7 +45,7 @@ function tableDuTexte(table: NonNullable<ReturnType<typeof parseTable>>): HTMLTa
 export function texteDuLivre(texte: string): Node[] {
   return texte.split(/\n{2,}/).map((bloc) => {
     const lignes = bloc.split('\n');
-    const table = lignes.every((l) => /^\s*\|/.test(l)) ? parseTable(bloc) : null;
+    const table = lignes.every(estLigneDeTable) ? parseTable(bloc) : null;
     if (table) return tableDuTexte(table);
     if (lignes.every((l) => /^\s*[-*] /.test(l))) {
       const ul = document.createElement('ul');

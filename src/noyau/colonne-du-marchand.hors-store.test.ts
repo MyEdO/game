@@ -64,6 +64,14 @@ describe('la colonne de Disponibilité se dérive de la Taille du lieu', () => {
     expect(pctLimitee()).toBe(90);
   });
 
+  it('un marchand de la scène d’un établissement du lieu lit la Taille de ce lieu (MyEdO/game#5474)', () => {
+    const services: MapPlace['services'] = [{ id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' }, scene: { id: 'forge' } }];
+    monter(carte({ taille: 4, services }), [scene('place'), scene('forge')]);
+    g().quitterLaScene('forge');
+    g().ouvrirLeMarchand('pnj');
+    expect(pctLimitee()).toBe(90);
+  });
+
   it('la colonne de l’entité l’emporte sur celle du lieu', () => {
     monter(carte({ taille: 4 }), [scene('place', 'village')]);
     g().ouvrirLeMarchand('pnj');

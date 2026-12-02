@@ -108,7 +108,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   | h  |     |     |    |     |
+| h  | ②  |   | h |   | h  |     | ④   |    | ③   |
 
 ## **Évolution de Carrière**
 
@@ -120,7 +120,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 **Possessions :** bouclier ou targe, cheval de selle avec selle et harnais, javelot, veste de cuir
 
-#### **Cavalier léger – Argent 2**
+#### ② **Cavalier léger – Argent 2**
 
 **Compétences :** Charme, Corps à Corps (Cavalerie), Pari, Projectiles (Arc), Ragot, Résistance à l'alcool
 
@@ -128,7 +128,7 @@ Comme elles comptent moins de cavalerie lourde que l'Empire, les armées de merc
 
 **Possessions :** cheval de guerre léger, cotte de mailles, heaume ouvert
 
-#### **Cavalier léger lancier – Argent 5**
+#### ③ **Cavalier léger lancier – Argent 5**
 
 **Compétences :** Commandement, Conduite d'attelage, Intuition, Savoir (Guerre)
 
@@ -138,7 +138,7 @@ Rechargement rapide, Voyageur aguerri **Possessions :** chausses de mailles, éc
 
 cavalerie, page
 
-#### **Capitaine cavalier léger – Or 1**
+#### ④ **Capitaine cavalier léger – Or 1**
 
 **Compétences :** Projectiles (Poudre noire), Savoir (Loi ou Héraldique)
 
@@ -178,10 +178,10 @@ Toutes les villes et villages du Vieux Monde ont leur milice, un effectif d'habi
 
 – Entendu au Vieux Cochon flûtier, à Marienburg
 
-|    | SCHÉMA DE PROGRESSION DU PIQUIER            |   |   |  |  |  |  |     |  |  |  |
-|----|---------------------------------------------|---|---|--|--|--|--|-----|--|--|--|
-| CC | CT<br>F<br>E<br>I<br>Ag<br>Dex<br>Int<br>FM |   |   |  |  |  |  | Soc |  |  |  |
-| h  |                                             | h | h |  |  |  |  |     |  |  |  |
+| SCHÉMA DE PROGRESSION DU PIQUIER |    |   |   |   |    |     |     |    |     |
+|----------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                               | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                |    | h | h | ② |    |     |     | ③  | ④   |
 
 ## **Évolution de Carrière**
 
@@ -193,7 +193,7 @@ Très fort
 
 **Possessions :** calotte de cuir, pique, plastron de cuir, uniforme aux couleurs de l'unité
 
-#### **Piquier – Argent 1**
+#### ② **Piquier – Argent 1**
 
 **Compétences :** Calme, Guérison, Intimidation, Ragot,
 
@@ -203,7 +203,7 @@ Savoir (Guerre), Survie en extérieur
 
 Sans peur (Cavalerie), Savoir-vivre (Mercenaires) **Possessions :** cotte de mailles, dés, heaume ouvert
 
-#### **Chef de file – Argent 4**
+#### ③ **Chef de file – Argent 4**
 
 **Compétences :** Commandement, Intuition, Marchandage,
 
@@ -211,7 +211,7 @@ Perception **Talents :** Combat instinctif, Pansement de fortune,
 
 Robuste, Vigilance **Possessions :** insigne de rang, plastron de plaques
 
-#### **Capitaine d'étendard – Or 1**
+#### ④ **Capitaine d'étendard – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Loi)
 
@@ -264,7 +264,7 @@ Assiéger des lieux fortifiés est une activité très courante un peu partout d
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  | h  | h |   |   |    |     |     |    |     |
+| h  | h  | h |   |   | ②  |     | ③   |    | ④   |
 
 ## **Évolution de Carrière**
 
@@ -274,13 +274,13 @@ Assiéger des lieux fortifiés est une activité très courante un peu partout d
 
 **Possessions :** arbalète et munitions, chapeau à plumes, pavois, veste et calotte de cuir
 
-#### **Spécialiste de siège – Argent 3**
+#### ② **Spécialiste de siège – Argent 3**
 
 **Compétences :** Corps à Corps (Deux mains), Intuition, Métier (Mineur), Perception, Piégeage, Savoir (Ingénierie) **Talents :** Combattant en espace clos, Dur à Cuire, Rat d'égout, Sens de l'orientation
 
 **Possessions :** pelle, pioche à deux mains
 
-#### **Sapeur – Argent 5**
+#### ③ **Sapeur – Argent 5**
 
 **Compétences :** Commandement, Métier (Explosifs), Projectiles (Catapulte, Ingénierie)
 
@@ -288,7 +288,7 @@ Assiéger des lieux fortifiés est une activité très courante un peu partout d
 
 Tir précis **Possessions :** livres de tableaux balistiques, lot de six mèches durant 1 minute, outils professionnels (ingénieur), plastron de plaques, pistolet avec balles et poudre
 
-#### **Maître de siège – Or 1**
+#### ④ **Maître de siège – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Loi)
 

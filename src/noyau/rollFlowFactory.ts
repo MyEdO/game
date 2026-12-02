@@ -296,7 +296,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * pour les deux — le mono est le cas dégénéré N=1 (plus de `makeMultiRollFlow` recopié).
    */
   multi?: {
-    slots: (p: P) => Slot[];
+    slots: (p: P, s: Jeu & Partial<CatalogueDeLaPartie>) => Slot[];
     idOf: (slot: Slot) => string;
     replace: (p: P, slots: Slot[]) => P;
     /** Flux SÉQUENTIEL : le refus du slot `pid` qui ne se joue pas maintenant, `null` s'il se joue. Un verbe refusé
@@ -308,7 +308,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
     sansRangee?: (get: Get, set: Set) => void;
   };
   /** Le jet a-t-il déjà été lancé ? (`slot.result != null` / `slot.roll != null`). */
-  rolled: (slot: Slot) => boolean;
+  rolled: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => boolean;
   /** L'acteur qui dépense Chance/Résilience. `undefined` → l'action de dépense est ignorée. */
   actor: (s: Jeu, slot: Slot, p: P) => Combatant | undefined;
   /**
@@ -328,7 +328,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * prédicat `failed` séparé qui pourrait DIVERGER de l'issue réelle du flux. `won` lit un jet EXISTANT ;
    * le « a-t-il été lancé ? » reste porté par `rolled(slot)` (Chance : LDB 12, jet propre raté, 1× max).
    */
-  outcome: (slot: Slot) => RollOutcome;
+  outcome: (slot: Slot, s: Jeu & Partial<CatalogueDeLaPartie>) => RollOutcome;
   /**
    * ISSUE JOURNALISÉE du flux — la MÊME donnée que la fenêtre montre (`describeX` de `flowOutcomes`),
    * DÉCLARÉE ici et rendue par le verbe terminal `apply` : le site d'acquittement ne compose plus la
@@ -381,7 +381,7 @@ export interface RollFlowSpec<P extends PendingBase, Slot extends PendingBase = 
    * au dé fixé, dont l'issue est celle du dé, échec compris.
    */
   die?: {
-    read: (slot: Slot, actor: Combatant | undefined, p?: P) => ForcedPick | null;
+    read: (slot: Slot, actor: Combatant | undefined, p?: P, s?: Jeu & Partial<CatalogueDeLaPartie>) => ForcedPick | null;
     write: (s: Jeu, slot: Slot, actor: Combatant | undefined, get: Get, tr: TestResult, p: P) => Partial<Slot> | null;
     /** POLITIQUE Résilience : plancher de DR d'une réussite forcée (défaut 1). Un Test OPPOSÉ le porte à
      *  « DR de l'opposant + 1 » — LDB 17 l.68 : « vous l'emportez avec au moins DR +1 ». PARAMÈTRE, pas
@@ -669,17 +669,20 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const slotLu = (get: Get<Jeu>, p: P, pid?: string): Slot | null => {
     if (!spec.multi) return p as unknown as Slot;
     if (pid != null && spec.multi.refusDuSlot?.(get(), pid)) return null;
-    return slotDe(p, pid);
+    return slotDe(p, get(), pid);
   };
   /** Le slot `pid` (le premier sans `pid`) d'un flux séquentiel, sans juger son refus. */
-  const slotDe = (p: P, pid?: string): Slot | null => {
-    const slots = spec.multi!.slots(p);
+  const slotDe = (p: P, s: Jeu, pid?: string): Slot | null => {
+    const slots = spec.multi!.slots(p, s);
     return (pid != null ? slots.find((x) => spec.multi!.idOf(x) === pid) : slots[0]) ?? null;
   };
   /** Le PREMIER jet du slot (non lancé, que le patch pose), quel que soit le geste qui le pose — lancer, dé choisi,
    *  Résilience, Résistance : le crochet du flux (`premierJet`) l'admet ou l'arrête. Puis la dépense du geste. */
   const admis = (get: Get, set: Set, p: P, slot: Slot, patch: Partial<Slot>, opts: Parameters<Commit<Slot>>[1]): boolean => {
-    if (spec.premierJet && !spec.rolled(slot) && spec.rolled({ ...slot, ...patch } as Slot) && !spec.premierJet(get, set, p)) return false;
+    if (spec.premierJet) {
+      const s = get();
+      if (!spec.rolled(slot, s) && spec.rolled({ ...slot, ...patch } as Slot, s) && !spec.premierJet(get, set, p)) return false;
+    }
     opts?.depense?.();
     return true;
   };
@@ -695,14 +698,15 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
         return true;
       } };
     }
-    const refus = pid != null ? spec.multi.refusDuSlot?.(get(), pid) : null;
+    const s = get();
+    const refus = pid != null ? spec.multi.refusDuSlot?.(s, pid) : null;
     if (refus) {
       refuserGeste(get, set, refus);
       return null;
     }
-    const slot = slotDe(p, pid);
+    const slot = slotDe(p, s, pid);
     if (!slot) return null;
-    const slots = spec.multi.slots(p);
+    const slots = spec.multi.slots(p, s);
     return { slot, commit: (patch, opts) => {
       if (!admis(get, set, p, slot, patch, opts)) return false;
       set({
@@ -729,14 +733,14 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   // posé (`spec.rolled`, ci-dessous). Un `passive = rolled` fermerait le cas nominal et tuerait le
   // renversement entier. C'est la POSSESSION qui tranche, pas la seule présence du dé.
   const passive = (slot: Slot, s: Jeu, get: Get<Jeu>, p: P) =>
-    !!spec.multi && spec.rolled(slot) && !surfaceOf(get, spec.actor(s, slot, p)?.id);
+    !!spec.multi && spec.rolled(slot, s) && !surfaceOf(get, spec.actor(s, slot, p)?.id);
   const reresolveOf = (s: Jeu, slot: Slot, actor: Combatant, get: Get, p: P) =>
     relancer(() => spec.reresolve ? spec.reresolve(s, slot, actor, get, p) : spec.resolve(s, slot, actor, get, undefined, p));
   const L = spec.lens; // lentille de dérivation des verbes d'influence (Chance/Résilience/Résistance)
   // « Échec » (gating de la Chance/Pacte/Résistance) DÉRIVÉ de l'issue canonique, sans prédicat
   // `failed` séparé qui pourrait diverger de l'issue réelle du flux (`won`). `won` est lu sur un jet
   // EXISTANT — les consommateurs (opReroll/opDarkPact/opResist) court-circuitent tous sur `rolled` d'abord.
-  const isFailed = (slot: Slot) => !spec.outcome(slot).won;
+  const isFailed = (slot: Slot, s: Jeu) => !spec.outcome(slot, s).won;
   // CIBLE du dé de l'acteur pour un flux à lentille. Le jet POSÉ fait foi (`actorTR().target`) : sa cible
   // reste vraie même une fois le Test réussi, alors que `dieTarget` encode « reste-t-il quelque chose à
   // forcer ? » et renvoie `null` sur une réussite — le joueur pourrait alors CHOISIR son dé de Résilience
@@ -776,8 +780,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
   const dieFloor = (slot: Slot, actor: Combatant | undefined, p: P): number =>
     spec.die?.floorSL?.(slot, actor, p) ?? (actor ? L?.floorSL?.(slot, actor) : undefined) ?? 1;
   /** Le jet de la fenêtre est POSÉ : chaque slot l'est (mono : le pending). */
-  const jetPose = (p: P): boolean =>
-    (spec.multi ? spec.jetPose?.(p) ?? spec.multi.slots(p).every(spec.rolled) : spec.rolled(p as unknown as Slot));
+  const jetPose = (p: P, s: Jeu): boolean =>
+    (spec.multi ? spec.jetPose?.(p) ?? spec.multi.slots(p, s).every((slot) => spec.rolled(slot, s)) : spec.rolled(p as unknown as Slot, s));
   /** L'annulation du pending, sauf ce que ferme sa déclaration (`annulation`), selon la clôture déclarée
    *  (`clotures.cancel`) : tant qu'aucun jet de la fenêtre n'est lancé ; avant le jet, l'action engagée
    *  (`refusDAnnuler`, refus dit au joueur) puis le jet imposé la ferment. */
@@ -785,7 +789,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     const propre = spec.annulation?.(p, s);
     if (propre) return propre;
     const toujours = spec.clotures?.annuler === 'toujours';
-    if (!toujours && (spec.multi ? spec.multi.slots(p).some(spec.rolled) : spec.rolled(p as unknown as Slot))) return 'jetLance';
+    if (!toujours && (spec.multi ? spec.multi.slots(p, s).some((slot) => spec.rolled(slot, s)) : spec.rolled(p as unknown as Slot, s))) return 'jetLance';
     if (spec.refusDAnnuler?.(s, p)) return 'actionEngagee';
     if (toujours) return null;
     return !spec.multi && spec.jetImpose?.(p as unknown as Slot) ? 'jetImpose' : null;
@@ -798,7 +802,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!rev) return 'nonOffert';
     if (spec.jetImpose?.(slot)) return 'jetImpose';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
-    if (!spec.rolled(slot)) return 'jetNonLance';
+    if (!spec.rolled(slot, s)) return 'jetNonLance';
     const actor = spec.actor(s, slot, p); if (!actor) return 'sansActeur';
     const cur = rev.current(slot, p);
     const q = cur && rev.skillOf(s, slot, actor, get, p);
@@ -822,7 +826,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     if (!spec.caps?.forcer) return 'nonOffert';
     if (passive(slot, s, get, p)) return 'rangeeTemoin';
     if (!actor) return 'sansActeur';
-    return fermetureDeLaResilience(actorInfluenceView(actor), { rolled: spec.rolled(slot), failed: isFailed(slot), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
+    return fermetureDeLaResilience(actorInfluenceView(actor), { rolled: spec.rolled(slot, s), failed: isFailed(slot, s), rerolled: slot.rerolled, lost: !!spec.perdu?.(slot) });
   };
   /** Le flux offre « +1 DR » sur ce slot (lentille, ou `bonus` sans garde ou dont la garde l'admet). */
   const bonusOffert = (slot: Slot): boolean => !!L || (!!spec.bonus && (!spec.bonus.guard || spec.bonus.guard(slot)));
@@ -858,12 +862,12 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const partout = (f: FermetureDuJet): FermeturesDuJet => tableTotale(VERBES_DE_JET, () => f);
       if (!p) return partout('sansJet');
       const fenetre = !!spec.multi && pid == null;
-      const valider = spec.clotures?.valider === 'toujours' || jetPose(p) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
-      const slot = fenetre ? slotDe(p) : slotLu(get, p, pid);
+      const valider = spec.clotures?.valider === 'toujours' || jetPose(p, s) ? spec.cloture?.(p, s) ?? null : 'jetNonLance';
+      const slot = fenetre ? slotDe(p, s) : slotLu(get, p, pid);
       if (!slot) return fenetre ? { ...partout('sansJet'), annuler: fermetureDeLAnnulation(s, p), valider } : partout('sansJet');
       const actor = spec.actor(s, slot, p);
-      const rolled = spec.rolled(slot);
-      const faits: RollInfluenceView = { rolled, failed: isFailed(slot), rerolled: slot.rerolled };
+      const rolled = spec.rolled(slot, s);
+      const faits: RollInfluenceView = { rolled, failed: isFailed(slot, s), rerolled: slot.rerolled };
       const vue = actorInfluenceView(actor, undefined, jetDuDe(s, slot, actor, p)?.teste, !!s.interlude);
       const impose = !!spec.jetImpose?.(slot);
       const temoin = passive(slot, s, get, p);
@@ -871,29 +875,27 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const voie = voieDInversion(s, get, p, slot);
       const menace = slot.menace ?? (p as PendingBase).menace;
       return {
-        lancer: fenetre ? (jetPose(p) ? 'jetLance' : null) : fermetureDuLancer(rolled),
+        lancer: fenetre ? (jetPose(p, s) ? 'jetLance' : null) : fermetureDuLancer(rolled),
         relancer: impose ? 'jetImpose' : parActeur(() => fermetureDeLaRelance(vue, faits)),
         ajouterUnDR: parActeur(() => fermetureDuBonus(vue, faits) ?? (bonusOffert(slot) ? null : 'nonOffert')),
         pactiser: impose ? 'jetImpose' : parActeur(() => fermetureDuPacte(vue, faits)),
         forcerLaReussite: fermetureDuForcage(s, get, p, slot, actor),
         // Le dé FIXÉ se juge au siège qui le pose (`canFixDie`) ; l'op ne le rejuge pas (`VerbesDeJet.jetImposerLeResultat`).
         imposerLeResultat: fermetureDuDeChoisi(slot, actor, p, s) ?? (!slot.forcee && !canFixDie(s, actor?.id) ? 'desFixesInactifs' : null),
-        resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot))),
+        resister: !spec.caps?.resister ? 'nonOffert' : temoin ? 'rangeeTemoin' : parActeur((a) => fermetureDeLaResistance(a, menace, rolled, spec.outcome(slot, s))),
         annuler: fermetureDeLAnnulation(s, p),
         inverser: typeof voie === 'string' ? voie : null,
         valider: fenetre || !spec.multi ? valider : spec.clotures?.valider === 'toujours' || rolled ? null : 'jetNonLance',
       };
     },
     slotOf(get, pid) {
-      const p = pendingOf(get());
+      const s = get(); const p = pendingOf(s);
       if (!p) return null;
-      if (!spec.multi) return p as unknown as PendingBase;
-      const slots = spec.multi.slots(p);
-      return (pid != null ? slots.find((x) => spec.multi!.idOf(x) === pid) : slots[0]) ?? null;
+      return spec.multi ? slotDe(p, s, pid) : p as unknown as PendingBase;
     },
     rangees(get) {
-      const p = pendingOf(get());
-      return p && spec.multi ? spec.multi.slots(p).map(spec.multi.idOf) : [];
+      const s = get(); const p = pendingOf(s);
+      return p && spec.multi ? spec.multi.slots(p, s).map(spec.multi.idOf) : [];
     },
     refusDuSlot: (get, pid) => (pid != null ? spec.multi?.refusDuSlot?.(get(), pid) ?? null : null),
     lancerSansRangee(get, set, duSiege) {
@@ -901,8 +903,8 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       if (!p || !spec.multi) return;
       const multi = spec.multi;
       if (multi.sansRangee) { multi.sansRangee(get, set); return; }
-      const aLancer = multi.slots(p)
-        .filter((slot) => !spec.rolled(slot) && (!duSiege || (!!(slot as { interactive?: boolean }).interactive && influencesLocally(s, multi.idOf(slot)))))
+      const aLancer = multi.slots(p, s)
+        .filter((slot) => !spec.rolled(slot, s) && (!duSiege || (!!(slot as { interactive?: boolean }).interactive && influencesLocally(s, multi.idOf(slot)))))
         .map((slot) => multi.idOf(slot))
         .filter((id) => !multi.refusDuSlot?.(s, id));
       for (const id of aLancer) handlers.lancer(get, set, id);
@@ -926,7 +928,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     },
     outcomeOf(get, pid) {
       const slot = handlers.slotOf(get, pid);
-      return slot ? spec.outcome(slot as unknown as Slot) : null;
+      return slot ? spec.outcome(slot as unknown as Slot, get()) : null;
     },
     // OÙ vit le dé de ce slot (LDB 17 l.68 : « vous choisissez le résultat ») : l'ACCESSEUR, point.
     picker: ((slot: Slot, actor: Combatant | undefined, st?: Jeu) =>
@@ -934,17 +936,17 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
     fixable,
     lancer(get, set, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return;
-      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p))) spec.onRoll(get, set, p); return; }
+      if (spec.onRoll) { if (!fermetureDuLancer(jetPose(p, s))) spec.onRoll(get, set, p); return; }
       // PAS de garde `passive` : le jet INITIAL d'un témoin doit être résolu (auto-roll IA à l'ouverture).
       const loc = locate(set, get, p, pid); if (!loc) return;
-      opRoll(spec.rolled(loc.slot), () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p), loc.commit);
+      opRoll(spec.rolled(loc.slot, s), () => spec.resolve(s, loc.slot, spec.actor(s, loc.slot, p), get, undefined, p), loc.commit);
     },
     relancer(get, set, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return;
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opReroll(loc.slot, actor, spec.rolled(loc.slot), isFailed(loc.slot), () => reresolveOf(s, loc.slot, actor!, get, p), get, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
+      opReroll(loc.slot, actor, spec.rolled(loc.slot, s), isFailed(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     ajouterUnDR(get, set, pid) {
       if (!spec.bonus && !L) return;
@@ -957,7 +959,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const derive = L
         ? () => { const cur = L.actorTR(loc.slot); return cur ? L.applyRoll(s, loc.slot, actor!, get, bumpSL(cur), p) : null; }
         : () => spec.bonus!.derive(s, loc.slot, actor!, p);
-      opBonusSL(actor, spec.rolled(loc.slot), allowed, derive, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
+      opBonusSL(actor, spec.rolled(loc.slot, s), allowed, derive, loc.commit, jetDuDe(s, loc.slot, actor, p)?.teste);
     },
     forcerLaReussite(get, set, pid, auJet) {
       const s = get(); const p = pendingOf(s); if (!p) return;
@@ -965,7 +967,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const fermee = fermetureDuForcage(s, get, p, loc.slot, spec.actor(s, loc.slot, p));
       if (fermee) { refuserGesteDuSiege(get, set, libelleDeLaFermeture(fermee)); return; }
       // Avant le jet, le geste s'encadre par `auJet`, sa fenêtre jugée avant le jet.
-      if (auJet && !spec.rolled(loc.slot)) auJet(() => forcer(get, set, pid));
+      if (auJet && !spec.rolled(loc.slot, s)) auJet(() => forcer(get, set, pid));
       else forcer(get, set, pid);
     },
     imposerLeResultat(get, set, roll, pid) {
@@ -1007,7 +1009,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       // Journal : la valeur RÉELLEMENT APPLIQUÉE, relue sur le slot FRAIS par le même `picker` qui dit où
       // vit le dé — jamais la valeur saisie (le résolveur peut en appliquer une autre).
       const fresh = handlers.slotOf(get, pid);
-      const applied = fresh ? handlers.picker?.(fresh, actor)?.roll : undefined;
+      const applied = fresh ? handlers.picker?.(fresh, actor, get())?.roll : undefined;
       if (applied != null) journaliser(get, set, [ligneDeTexte(actor ? t('roll.dieFixedBy', { name: nomDe(actor), n: applied }) : t('roll.dieFixed', { n: applied }))], 'information', { actorId: actor?.id });
     },
     resister(get, set, pid) {
@@ -1026,7 +1028,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const resolveResist = L
         ? (sl: number) => { const cur = L.actorTR(loc.slot); const tgt = lensDieTarget(loc.slot, actor, s) ?? 0; return L.applyRoll(s, loc.slot, actor!, get, forcedTR(jetDuSlot(actor, L.teste(s, loc.slot, actor!, p)), 1, tgt, sl, cur?.base), p); }
         : (sl: number) => spec.resolve(s, loc.slot, actor, get, { sl }, p);
-      opResist(slot, actor, spec.rolled(loc.slot), spec.outcome(loc.slot), resolveResist, loc.commit);
+      opResist(slot, actor, spec.rolled(loc.slot, s), spec.outcome(loc.slot, s), resolveResist, loc.commit);
     },
     annuler(get, set) {
       const p = pendingOf(get());
@@ -1049,7 +1051,7 @@ export function makeRollFlow<P extends PendingBase, Slot extends PendingBase = P
       const loc = locate(set, get, p, pid); if (!loc) return;
       if (spec.jetImpose?.(loc.slot)) return;
       const actor = spec.actor(s, loc.slot, p);
-      opDarkPact(actor, spec.rolled(loc.slot), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit);
+      opDarkPact(actor, spec.rolled(loc.slot, s), () => reresolveOf(s, loc.slot, actor!, get, p), get, set, loc.commit);
     },
     inverser(get, set, pid) {
       const s = get(); const p = pendingOf(s); if (!p) return;

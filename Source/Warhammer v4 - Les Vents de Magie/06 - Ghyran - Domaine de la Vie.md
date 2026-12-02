@@ -62,7 +62,7 @@ Les Sorciers de Jade sont plus appréciés dans les villages de l'Empire que n'i
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     | h   | h  |     |
+| ④  |    |   |   | ② | h  |     | h   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -76,7 +76,7 @@ Magie mineure, Seconde vue
 
 **Possessions :** faucille en cuivre, grimoire, bâton
 
-#### **Druide – Argent 3**
+#### ② **Druide – Argent 3**
 
 **Compétences :** Charme, Langue (au choix), Langue (Bataille), Orientation, Ragot, Recherche
 
@@ -86,7 +86,7 @@ Magie mineure, Seconde vue
 
 **Possessions :** licence magique, robe fonctionnelle, faucille en argent
 
-#### **Maître Druide – Or 1**
+#### ③ **Maître Druide – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation,
 
@@ -96,7 +96,7 @@ Savoir (Plantes), Soin aux animaux
 
 **Possessions :** apprenti, faucille en or, objet magique, robe ordinaire
 
-#### **Seigneur Druide – Or 2**
+#### ④ **Seigneur Druide – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vigilance, Volonté de fer
 

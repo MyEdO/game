@@ -10,6 +10,7 @@
  * le clic de sa case (`cliquerLaCase`), comme un saut.
  */
 import { positionDuGroupe } from './compagnies';
+import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
@@ -49,7 +50,7 @@ const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> 
  *  du meneur. */
 function gestesSansScene(s: Jeu): GesteDExploration[] {
   const out: GesteDExploration[] = [];
-  if (s.worldMap && (positionDuGroupe(s) || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
+  if (!refusDOuvrirLaCarte(s)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
   if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
   const meneur = meneurDuMonde(s);
   for (const h of marcheOuverte(s) ? s.party : []) {

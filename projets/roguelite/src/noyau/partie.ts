@@ -25,6 +25,7 @@ import {
   type EntreeEnScene,
   type SaveGame,
   type Scene,
+  type WorldMap,
   snapshotSave,
   type RegleOptionnelleId,
   type RuleValue,
@@ -85,17 +86,18 @@ export const TAILLE_DU_GROUPE = 4;
 
 /** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251 */
 export const JEU_DU_ROGUELITE = {
-  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true,
+  id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
 };
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 const sansPersistance = (): void => {};
 
-/** La partie neuve ou rouverte, avec son catalogue et ses dés. */
-export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
+/** La partie neuve, sur les scènes `scenesDeSejour` et la carte `carte`, ou rouverte, sa carte revenue de la save, avec
+ *  son catalogue et ses dés. */
+export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[]; carte: WorldMap } | { save: SaveGame }): PartieAuGroupe {
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
-  const { graine, scenesDeSejour } = entree;
+  const { graine, scenesDeSejour, carte } = entree;
   const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc });
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap: carte });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */
@@ -137,7 +139,7 @@ const PLAFOND_DE_POMPE = 200;
  *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE` et sans contenu de projet, sous les règles
  *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
 function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
-  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true }, lancement, () => {});
+  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null }, lancement, () => {});
 }
 
 /** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant
@@ -166,7 +168,7 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
   try {
-    const issue = jouerLeCombat(o, [o.lancement], choixDuRoguelite);
+    const issue = jouerLeCombat(o, [o.lancement], { choisir: choixDuRoguelite });
     return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
   } finally {
     o.partie.fermer();
@@ -182,7 +184,7 @@ export function combattreDansLaPartie(o: PartieAuGroupe, ennemis: readonly strin
   const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
   const scene = { ...arene, id: etat.forgerUnId('scene') };
   const entree = o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
-  const issue = jouerLeCombat(o, [entree], choixDuRoguelite);
+  const issue = jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
   if (issue.issue !== 'victoire') return issue;
   const pilote = piloterLaPartie(o, () => {});
   for (const lot of issue.auSol) {

@@ -18,7 +18,8 @@ import { setRule } from '../engine/policy';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
+import { t } from '../i18n';
 import { trajetsDepuis } from './carteEnVue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { encounterTable } from '../engine/travelTables';
@@ -26,14 +27,10 @@ import { noteEvent } from './evenementDuJour';
 import { recitEnVue } from './recitEnVue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { positionDuGroupe } from './compagnies';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 import { lameLedCapKmh } from '../engine/mountTravel';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
-
-/** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
-const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
-  .map((e) => noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: `rencontres-${c}`, id: e.id }, title: e.label, text: e.desc })));
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -312,6 +309,14 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(true);
     banc.getState().fenetreFermer('carteDuMonde');
+    expect(banc.getState().worldMapOpen).toBe(false);
+  });
+
+  it('ouvrirLaCarte refuse et ne propose pas la carte quand le groupe ne se tient à aucun lieu ni en route (MyEdO/game#5474)', () => {
+    setup(map());
+    banc.setState(avecLaPosition(banc.getState(), null));
+    expect(refusDOuvrirLaCarte(banc.getState())).toBe(t('carte.refus.horsDesLieux'));
+    banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(false);
   });
 });
@@ -611,7 +616,9 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
 
   it('Rencontre : un échec d’Activité déclenche une Rencontre EDOC, au journal par la ligne de l’événement du jour (nom et texte verbatim)', () => {
     setRule('voyage-etapes', true);
-    // Héros nul en Survie au poste Approvisionnement → échec quasi certain → Rencontre (dangereuse/fortuite).
+    // EDOC 08 l.201-233
+    const lignesDeRencontre = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c, banc.getState().catalogue)
+      .map((e) => noteEvent(() => ({ ...banc.getState(), travelPlan: null }), banc.setState, { source: { table: `rencontres-${c}`, id: e.id }, title: e.label, text: e.desc })));
     let met = false;
     for (let seed = 1; seed <= 20 && !met; seed++) {
       seedBattleRng(seed);
@@ -619,7 +626,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       setup(map({ km: 12, perilDie: 0 }), [h]);
       banc.getState().partirEnVoyage('r1', 'pied');
       drainCascade(); // cascade travelDay (échec de poste → Rencontre tirée après l'agrégation) → drainer
-      if (banc.getState().journal.some((l) => LIGNES_DE_RENCONTRE.includes(texteDe(l)))) met = true;
+      if (banc.getState().journal.some((l) => lignesDeRencontre.includes(texteDe(l)))) met = true;
     }
     expect(met).toBe(true);
   });

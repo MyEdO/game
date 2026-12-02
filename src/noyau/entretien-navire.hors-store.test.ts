@@ -407,11 +407,13 @@ describe('Entretien du navire (MDG 15 l.302-306)', () => {
   });
 
   it('un catalogue remplacé entre le choix et le Test rend le refus sans consommer', () => {
-    const { getState: get } = fixture('port');
+    const banc = fixture('port');
+    const get = banc.getState;
     entretien(get);
     const original = [...ACTIVITIES];
     try {
       setDataset('activities', original.map((a) => String(a.id) === ACTIVITE ? { ...a, tests: undefined } : a));
+      banc.recomposerSurLaBase();
       choisir(get, 'usure');
       expect(get().journal.map((e) => texteDe(e))).toContainEqual(expect.stringContaining('L’entretien du navire n’est plus ouvert'));
       expect(courant(get).kind).toBe('merEntretienChoix');

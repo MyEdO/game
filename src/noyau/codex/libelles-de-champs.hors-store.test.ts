@@ -16,7 +16,8 @@ import { readCorpus } from '../../../scripts/guards/lib/sourceCorpus.mjs';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { libelleDuChamp, inferFields } from './editFields';
-import { editableEntries, isEditableCategory } from '../../data/atelierDuCodex';
+import { editableObjectDataset, entreesDeLaCategorie, isEditableCategory, objetDeLaCategorie } from '../../data/schemas/catalogue/atelier';
+import { bibliothequeDe } from '../../data/schemas/catalogue/catalogue';
 import { characteristics, skills } from '../../data';
 import { CODEX } from './registry';
 import { CLES_ENVELOPPE, LIBELLES_ENVELOPPE, document } from '../../data/schemas/grammaire/document';
@@ -35,6 +36,14 @@ const handleDemo = () => document(
   { portee: { label: 'Portée' } },
   { codex: { keys: ['demo'] }, edit: { none: 'fixture de test' } },
 );
+
+
+/** Les entrées de la catégorie éditable `categorie` dans la bibliothèque du processus : celles de son dataset-liste, ou
+ *  la racine de son dataset-objet. */
+const editableEntries = (categorie: string): Record<string, unknown>[] => {
+  const bib = bibliothequeDe(catalogueDuProcessus());
+  return editableObjectDataset(categorie) ? [objetDeLaCategorie(categorie, bib) as Record<string, unknown>] : entreesDeLaCategorie(categorie, bib);
+};
 
 describe('table FR de l’enveloppe', () => {
   it('chaque clé d’enveloppe a son libellé FR non vide', () => {

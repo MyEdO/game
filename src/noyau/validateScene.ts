@@ -252,15 +252,25 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       // (`placeServices` à la scène du lieu, source unique, `noyau/worldMap.ts`), port, marché et auberge AUTOMATIQUES
       // compris (#360), chacun sous un id unique (#4277).
       const sceneDuLieu = project.find((sc) => sc.id === p.scene.id);
-      // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais sa scène. #4277
-      const hebergement = (p.services ?? []).find((s) => estUnHebergement(s, cat));
-      if (sceneDuLieu && hebergement) {
+      for (const svc of p.services ?? []) {
+        if (svc.scene && !sceneIds.has(svc.scene.id)) addWm(p.id, `Lieu « ${p.label} » → l’établissement « ${svc.label ?? svc.id} » → scène inexistante « ${svc.scene.id} »`);
+      }
+      // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais la scène du
+      // lieu ni celle d'un hébergement (`PlaceService.scene`). #4277 ; MyEdO/game#5474
+      const hebergements = (p.services ?? []).filter((s) => estUnHebergement(s, cat));
+      const scenesDuRepos = [
+        ...(hebergements[0] ? [{ scene: sceneDuLieu, hebergement: hebergements[0] }] : []),
+        ...hebergements.filter((h) => h.scene?.id !== p.scene.id)
+          .map((hebergement) => ({ scene: project.find((sc) => sc.id === hebergement.scene?.id), hebergement })),
+      ];
+      for (const { scene: sceneDuRepos, hebergement } of scenesDuRepos) {
+        if (!sceneDuRepos) continue;
         const nom = hebergement.label ?? hebergement.id;
-        const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuLieu.id, scope: 'scene', refId: sceneDuLieu.id, message });
-        if (sceneDuLieu.rest?.quality) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
-        if (sceneDuLieu.rest?.offres) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`);
-        if ((sceneDuLieu.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
-        if (sceneAubergeOffer(sceneDuLieu)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
+        const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuRepos.id, scope: 'scene', refId: sceneDuRepos.id, message });
+        if (sceneDuRepos.rest?.quality) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
+        if (sceneDuRepos.rest?.offres) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`);
+        if ((sceneDuRepos.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
+        if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
       if (colonneDeDisponibiliteDuMarchand(undefined, p) === undefined)

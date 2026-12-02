@@ -1,7 +1,6 @@
 /**
  * LE CATALOGUE DE LA PARTIE (#5069, #5063, #5081) : la partie le possède (`CatalogueDeLaPartie`), il entre par ses
- * entrées (`EntreesDeLaPartie.catalogue`), `recomposer` le remplace ; son propriétaire le recompose sous ses règles au
- * branchement et à chaque écriture au seam tant qu'il est branché, si les documents ont changé (fossile 5). Les règles
+ * entrées (`EntreesDeLaPartie.catalogue`), et seul `recomposer` le remplace. Les règles
  * lues par le moteur (`rule`), le catalogue du processus (`catalogueDuProcessus`) et les mémos clés sur les règles
  * suivent la partie branchée.
  */
@@ -34,9 +33,6 @@ const REGLE_DE_FIXTURE: NonNullable<LivreDeTest['reglesOptionnelles.json']>[numb
 };
 
 afterEach(() => resetData());
-
-/** Une écriture au seam qui ne change aucune entrée. */
-const ecrireAuSeam = (): void => setDataset('mutations', [...datasetArray('mutations')]);
 
 describe('le catalogue de la partie', () => {
   it('s’ouvre sur le catalogue de ses entrées, que `recomposer` remplace', () => {
@@ -147,19 +143,6 @@ describe('le catalogue de la partie', () => {
     }
   });
 
-  it('une écriture au seam le recompose sous ses règles, celui du processus avec lui', () => {
-    const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      const ouvert = partie.etat().catalogue;
-      expect(ouvert).toBe(catalogueDuProcessus());
-      ecrireAuSeam();
-      expect(partie.etat().catalogue).not.toBe(ouvert);
-      expect(partie.etat().catalogue).toBe(catalogueDuProcessus());
-    } finally {
-      partie.fermer();
-    }
-  });
-
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
@@ -242,54 +225,6 @@ describe('le catalogue de la partie', () => {
       expect(partie.etat().catalogue).toBe(recu);
     } finally {
       partie.fermer();
-    }
-  });
-
-  it('après `fermer`, aucune écriture au seam ne le repose', () => {
-    const partie = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    const ferme = partie.etat().catalogue;
-    partie.fermer();
-    ecrireAuSeam();
-    expect(partie.etat().catalogue).toBe(ferme);
-  });
-
-  it('une partie suspendue garde le sien sous une écriture faite ailleurs, et le reçoit à jour rebranchée', () => {
-    const suspendue = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    const garde = suspendue.etat().catalogue;
-    let ecritures = 0;
-    suspendue.abonner(() => { ecritures++; });
-    const branchee = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      ecrireAuSeam();
-      expect(branchee.etat().catalogue).toBe(catalogueDuProcessus());
-      expect(ecritures, 'la partie suspendue a reçu une écriture').toBe(0);
-      const rebranchee = suspendue.etat().catalogue;
-      expect(rebranchee).not.toBe(garde);
-      expect(rebranchee).toBe(catalogueDuProcessus());
-    } finally {
-      branchee.fermer();
-      suspendue.fermer();
-    }
-  });
-
-  it('un abonné qui relit sa partie pendant la repose d’une autre ouverture la relit sans lever', () => {
-    const a = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    let une = true;
-    a.abonner(() => {
-      if (une) {
-        une = false;
-        a.etat();
-      }
-    });
-    const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
-    try {
-      ecrireAuSeam();
-      expect(() => a.etat()).not.toThrow();
-      expect(() => b.etat()).not.toThrow();
-      expect(() => a.etat()).not.toThrow();
-    } finally {
-      a.fermer();
-      b.fermer();
     }
   });
 

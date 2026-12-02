@@ -20,8 +20,8 @@
 // Sans `--apply`, rend ce qu'il ferait. Idempotent : rejoué sur un livre réparé, il n'écrit rien.
 import { writeFileSync } from 'node:fs'
 import { readText } from './_lib.mjs'
-import { estLigneDeTable, sansJeton } from './lib/mobilier.mjs'
-import { cellulesDe, estSeparateur } from '../../src/data/schemas/source/decoupe.ts'
+import { sansJeton } from './lib/mobilier.mjs'
+import { cellulesDe, estLigneDeTable, estSeparateur } from '../../src/data/schemas/source/decoupe.ts'
 import { sitesDuLivre } from './sonde-mobilier.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 

@@ -1,7 +1,8 @@
 /**
  * LE LIEU OÙ SE TIENT LE GROUPE (#3534) : l'arrivée d'un trajet, qui pose le lieu et ouvre son écran sans entrer dans
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
- * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`).
+ * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`) ;
+ * l'op du monde `deplacerCompagnie`, qui pose la position de la compagnie du groupe (#5474).
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
@@ -12,6 +13,8 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLaPosition } from './compagnies';
 import {
   lieuDuGroupe,
+  refusDuNoeud,
+  nomDuPoi,
   placeServices,
   type EtatDuLieuDuGroupe,
   refusDAcces,
@@ -28,6 +31,8 @@ import type { CorpsDesChoix } from './choixDesFenetres';
 import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
+import { refDeLieuDe } from '../data/schemas/grammaire/lieu';
+import type { OpDeDeplacement } from '../engine/ops';
 
 /** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient (`avecLaPosition`), son écran tient la main. */
 export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
@@ -37,6 +42,28 @@ export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
 /** Le patch du groupe qui quitte son lieu et sa scène pour la route. */
 export const quitterLeLieu = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>) =>
   ({ ...avecLaPosition(s, null), lieuOuvert: false, enSceneDepuis: null });
+
+type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'compagnieDuGroupe' | 'lieuOuvert'>;
+
+/** Le refus pur de l'op `o` sur l'état `s` : le groupe en route, ou un nœud absent de la carte de l'état ; `null` : elle se
+ *  joue. */
+export const refusDuDeplacement = (o: OpDeDeplacement, s: Pick<Jeu, 'travelPlan' | 'worldMap'>): string | null =>
+  (s.travelPlan ? t('carte.refus.enRoute') : o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
+
+/** L'état où l'op `o` s'est jouée : la position de la compagnie du groupe (`avecLaPosition`), l'écran du lieu fermé hors
+ *  des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
+function apresLeDeplacement(o: OpDeDeplacement, s: EtatDuDeplacement): Pick<Jeu, 'compagnies' | 'lieuOuvert'> {
+  if (refusDuDeplacement(o, s) !== null) return { compagnies: s.compagnies, lieuOuvert: s.lieuOuvert };
+  return o.vers === null
+    ? { ...avecLaPosition(s, null), lieuOuvert: false }
+    : { ...avecLaPosition(s, refDeLieuDe(o.vers)), lieuOuvert: s.lieuOuvert };
+}
+
+/** Joue l'op `o` sur l'état de la partie. */
+export function jouerLeDeplacement(get: Get, set: Set, o: OpDeDeplacement): [] {
+  set(apresLeDeplacement(o, get()));
+  return [];
+}
 
 /** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
  *  tout lieu. */
@@ -78,12 +105,17 @@ export function hebergementsDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLa
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
-/** Un point d'intérêt du plan du lieu qui mène à une scène. */
-export type EntreeDuLieu = Extract<PlacePoi, { sceneId: { id: string } }>;
+/** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
+export interface EntreeDuLieu { id: string; label: string; sceneId: NonNullable<PlacePoi['sceneId']> }
 
-/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène (`PlacePoi.sceneId`). */
-export function entreesDuLieu(s: EtatDuLieuDuGroupe): EntreeDuLieu[] {
-  return (lieuDuGroupe(s)?.poi ?? []).filter((p): p is EntreeDuLieu => !!p.sceneId);
+/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène : la leur (`PlacePoi.sceneId`), ou
+ *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi`. */
+export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): EntreeDuLieu[] {
+  const services = servicesDuLieu(s);
+  return (lieuDuGroupe(s)?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
+    const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
+    return sceneId ? [{ id: poi.id, label: nomDuPoi(poi, services), sceneId }] : [];
+  });
 }
 
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
