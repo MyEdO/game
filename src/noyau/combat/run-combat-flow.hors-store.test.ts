@@ -192,11 +192,10 @@ describe('runCombatFlow — test enfoui + continuation after (combat)', () => {
     expect(step.result).toBeFalsy();        // pas encore lancé → influençable
     expect(step.meta?.after).toBeTruthy();  // la continuation voyage dans le meta (sérialisable, coop)
 
-    // jetValider('incantation') (combatSlice:1771-1777) avance le curseur AU-DELÀ de l'étape `jet:'incantation'` quand des
-    // conséquences se sont appendues (`participants.length > castStepIdx + 1`) → la cascade JOUE l'étape
-    // `testDeclenche`. On reproduit ce seul pas d'orchestration (le test bypass `jetValider('incantation')`).
+    // `jetValider('incantation')` valide l'hôte d'incantation par la sortie d'hôte (`sortirDeLHote`) : le curseur passe à
+    // l'étape appendue, que la cascade JOUE. On reproduit ce seul pas d'orchestration (le test bypass `jetValider('incantation')`).
     expect(enriched.cursor).toBe(0); // curseur encore sur l'étape `cast` (résolue par CastModal, hors test)
-    banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // = jetValider('incantation') : cursor → castStepIdx + 1
+    banc.setState({ pendingCascade: { ...enriched, cursor: 1 } }); // = jetValider('incantation') : curseur sur l'étape appendue
 
     // Validation : la branche succès (−5) PUIS la continuation after (−7) s'appliquent.
     banc.getState().jetLancer('cascade', step.id);

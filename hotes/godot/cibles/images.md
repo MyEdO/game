@@ -38,7 +38,7 @@ Les images de la page « Images cibles des écrans », sous `maquettes/`. Celles
 | `incantation` | J10 | cible à droite en bloc sans dé, sort en gothique au centre |
 | `coup-critique` | C1, C2, C3 | victime et silhouette à gauche, texte du livre à droite, un seul geste ; la barre compte le coup et le Critique |
 | `debut-du-round` | R1 | « Agir en premier » : carte du héros offert et son coût, sa Chance en réserve, puis la plaque |
-| `fin-victoire` | F1 | le cartouche puis, dans le bandeau du bas, Expérience, Argent, vaincus, « Dépecer », butin à attribuer par héros ; « Reprendre » |
+| `fin-victoire` | F1 | le cartouche puis, dans le bandeau du bas, l’Expérience de chaque héros, Argent, vaincus, « Dépecer », butin à attribuer par héros ; « Reprendre » |
 | `fin-defaite`, `fin-repli`, `fin-aneantissement` | F2 | un cartouche par fenêtre du noyau, sa conséquence en une ligne, le bouton au libellé du jeu |
 | `journal-ouvert` | T19 | panneau au-dessus de sa pastille, rangé par round |
 | `fiche-au-clic` | T21 | quatre panneaux entre l'ordre et le journal, les ancrages restent visibles |

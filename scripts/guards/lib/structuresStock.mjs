@@ -50,7 +50,7 @@ export const STRUCTURES_CIBLES = [
   // les 3 dénominations OPTIONNELLES, et `toMoney` (`src/engine/money.ts:45`) complète à 0 celles qui
   // manquent : un coût authoré qui n'écrit que ce qu'il chiffre EST à la forme cible. Les variantes
   // `+…` n'y sont PAS : un montant qui cohabite avec d'autres clés sur le MÊME objet est un étalement,
-  // et l'étalement se migre (les 44 `giveMoney` du même lot), il ne se blanchit pas.
+  // et l'étalement se migre, il ne se blanchit pas.
   { concept: "monnaie", signature: "brass", date: "2026-09-01" },
   { concept: "monnaie", signature: "gold", date: "2026-09-01" },
   { concept: "monnaie", signature: "silver", date: "2026-09-01" },

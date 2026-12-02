@@ -37,7 +37,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
             type: 'petitePriere',
             reward: flowFromEffects([
               { type: 'journal', desc: 'Une chaleur inattendue vous traverse — la prière a porté.' },
-              { type: 'giveXp', amount: 20 },
+              { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 20 }] },
             ]),
           },
         ]) }] },

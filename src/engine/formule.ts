@@ -6,26 +6,30 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
+import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie } from './ops';
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`) et ceux qu'il a mis hors de combat (`misHorsDeCombat`) ; pour le navire
- *  de campagne, sa Taille (`tailleDuNavire`) et la valeur de sa cargaison (`valeurCargaison`). */
+ *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`) et son barème de
+ *  récompense (`bareme`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la valeur de sa cargaison
+ *  (`valeurCargaison`). */
 export interface Referent {
   carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
-  tailleDuNavire?: () => number; valeurCargaison?: () => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number;
 }
 
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
- *  maximales, le nombre de combattants qu'il a mis hors de combat, d'id `id` s'il est posé. LDB 21 l.33 ; #5347 */
+ *  maximales, le nombre de combattants qu'il a mis hors de combat, d'id `id` s'il est posé, le barème de son modèle de
+ *  progression. LDB 21 l.33 ; #5347 */
 export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
   misHorsDeCombat: (victime) => (ref.misHorsDeCombat ?? []).filter((v) => victime === undefined || v === victime).length,
+  bareme: (t) => pxDuBareme(ref, t),
 });
 
 /** Le référent d'un profil lu par `lire` : Bonus nus. */
@@ -57,6 +61,7 @@ export function evaluer<J>(
   if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
+  if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);

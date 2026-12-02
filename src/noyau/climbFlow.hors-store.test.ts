@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyScene, type Scene, type WallClimb } from './monde/scene';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { setRule } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
 import { placeCombatant } from './monde/spawn';
 import { memeCase } from './monde/seating';
@@ -195,7 +195,7 @@ describe('franchirLArete, escalade — combat', () => {
     { de: 55, sl: -1, doubles: true, doigts: 0, chute: true, cas: 'double raté reconnu comme Maladresse' },
     { de: 51, sl: -1, doubles: false, doigts: 1, chute: true, cas: 'Maladresse liée à un doigt amputé' },
   ])('en descente : $cas', ({ de, sl, doubles, doigts, chute }) => {
-    setRule('test-critiques-doubles', doubles);
+    banc.recomposer(catalogueDeTest({ ...livreDe(banc.getState().catalogue), regles: { 'test-critiques-doubles': doubles } }));
     const { H } = setup({ kind: 'surface' }, top);
     if (doigts) H.traumas = [{ uid: 'doigt', label: 'Doigt amputé', traumaId: 'doigt-ampute', location: 'brasG', count: doigts }];
     const before = H.wounds.current;
@@ -239,7 +239,7 @@ describe('franchirLArete, escalade — combat', () => {
   });
 
   it('règle maison désactivée : un échec à −4 DR laisse le héros au sommet', () => {
-    setRule('escalade-chute-sur-echec', false);
+    banc.recomposer(catalogueDeTest({ ...livreDe(banc.getState().catalogue), regles: { 'escalade-chute-sur-echec': false } }));
     const { H } = setup({ kind: 'surface' }, top);
     banc.getState().franchirLArete(foot);
     resoudreLeTest(84, -4);

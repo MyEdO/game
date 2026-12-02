@@ -917,7 +917,7 @@ Deux restrictions posées en 0cd24a01 (#232/#91) sans ticket au moment du commit
 - **Schéma de Scène + Effets** (`data/schemas/defs-scenes/`) : `Effect` = setFlag, poserEtat/designerHeros (états de
   campagne du registre `narratif.etats`, formes `defs-scenes/formes-d-etat.ts`), journal, document, **giveTrapping**
   (donner un objet — `trappingId` = id du CATALOGUE → objet à stats ; `custom` = nom libre hors-base → objet
-  `misc` ; il n'y a PLUS de `giveItem`/inventaire de groupe), giveMoney, giveXp, startCombat, **transition**
+  `misc` ; aucun inventaire de groupe), **ops** (GameOps, dont `px` pour les PX et `money` à `groupe` pour la bourse du groupe), startCombat, **transition**
   (scène+entry), startDialogue, **test** (compétence + difficulté + `onSuccess`/`onFailure`),
   endDialogue. Tout est appliqué par `applyEffects` dans le store. Les sites de Condition et d'Effet d'un paquet
   s'énumèrent par UN module (`defs-scenes/sites-de-paquet.ts`), que lisent les références narratives et la

@@ -44,6 +44,7 @@ import { groupMatch, groupesDe } from './groups';
 import { findTableEntry } from './tables';
 import { applyFall } from './movement';
 import { ALL_MAGIC, type CastPenalty, type Difficulty, type Main } from './types';
+import { crediterLesPx, type TermeDeBareme } from './modeleDeProgression';
 import { refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 import { contexteDeTestSchema, exposureLevelSchema, type NatureDInfluence } from '../data/schemas/grammaire/valeurs';
 import { libelleDeValeur } from '../data/schemas/grammaire/meta';
@@ -234,6 +235,9 @@ export type FormuleDe<J> =
   /** NOMBRE de combattants que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`), ceux
    *  d'id `victime` seuls quand il est posé. 0 hors d'un combattant. #5347 */
   | { misHorsDeCombat: true; victime?: string }
+  /** PX d'un poste du barème de récompense, lu sur le modèle de progression du référent (`pxDuBareme`).
+   *  LDB 51 l.232-249 ; CRB 076 l.127-138 */
+  | TermeDeBareme
   /** SOMME de termes (composition) — « 1d10 + (pions − 1) » des Dégâts d'En Flammes (LDB 16 l.84). Permet
    *  d'authorer une formule composée sans coder en dur l'addition au moteur. Récursif. */
   | { sum: FormuleDe<J>[] }
@@ -281,7 +285,7 @@ export function avantageDeCampSansFiche(avant: number, ops: readonly GameOp[], p
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'tailleDuNavire', 'valeurCargaison', 'misHorsDeCombat', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -1521,8 +1525,11 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'px': {
-        target.xp = (target.xp ?? 0) + o.amount;
-        emettre(target, { genre: 'px', ...sur(target), valeur: o.amount });
+        // Le barème se lit sur le modèle du héros qui reçoit. CRB 076 l.127
+        const px = Math.round(formuleDuCtx(o.amount, target, ctx));
+        if (px === 0) break;
+        crediterLesPx(target, px);
+        emettre(target, { genre: 'px', ...sur(target), valeur: px });
         break;
       }
       case 'objetPerdu': {

@@ -5878,14 +5878,10 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
 export function renoncerALIncantation(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc) return;
-  const caster = actorIn(get(), pc.casterId);
   // Le jet lancé refuse le geste avant ce point (`FLOWS.incantation.refusDAnnuler`). Aucune fenêtre de Contre-sort
   // n'est encore ouverte (elle naît AU jet) : on la purge tout de même, l'incantation qu'elle oppose disparaît ici.
   // TERMINAL : ferme data + cascade-hôte par la sortie d'hôte (#4006).
-  sortirDeLHote(get, set, { pendingCast: null, pendingCounterspell: null }, () => {
-    // Modale d'un lanceur ENNEMI fermée sans appliquer : reprendre le tour suspendu (anti soft-lock).
-    if (caster && aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
-  });
+  sortirDeLHote(get, set, { pendingCast: null, pendingCounterspell: null }, () => {});
 }
 
 /** « Laisser passer » le Contre-sort (verbe `annuler` du flux `contreSort`, `FLOWS.contreSort.onCancel`). */
@@ -6431,31 +6427,23 @@ export function castCommitZone(get: Get, set: SetFn, pt: Pt): void {
 type PoseDeZone = { centre: Pt; rayon?: number };
 
 /** Résout la tentative d'un Sort de ZONE sur `targets`, vides pour une zone jamais posée ou posée dans le
- *  vide (LDB 47 l.28) : ferme le jet, `applyCast`, PUIS clôt par la sortie d'hôte l'étape d'incantation
- *  restée au curseur (#4248). La reprise de l'IA revient à l'appelant. */
+ *  vide (LDB 47 l.28) : la sortie d'hôte de l'incantation (#4248, #4429), dont `applyCast` est la suite. Le tour de
+ *  l'IA reprend au dénouement de la séquence de l'hôte (`dispatchCascadeDone`). */
 export function resoudreLeSortDeZone(
   get: Get, set: SetFn, pc: PendingCast, caster: Combatant, spell: NonNullable<ReturnType<typeof effectiveSpellOf>>,
   res: CastResult & Partial<MissileResult>, targets: readonly Combatant[], pose?: Required<PoseDeZone>,
 ): void {
   const [ancre] = targets;
   const r1 = pc.missile && res.cast && ancre ? evaluateMissile(caster, ancre, spell, res) : res;
-  // FOLD (parité jetValider('incantation')) : ne ferme QUE le jet ; la cascade d'incantation reste active pour
-  // qu'un Critique de Sort / Imparfaite s'y appendent. Repère l'étape `jet:'incantation'` AVANT applyCast.
-  const cascBefore = get().pendingCascade;
-  const castStepIdx = cascBefore && cascBefore.purpose === 'combat' && cascBefore.participants[cascBefore.cursor]?.jet === 'incantation'
-    ? cascBefore.cursor : -1;
-  set({ pendingCast: null }); // ferme le jet ; cascade d'incantation conservée
   const ocDur = overcastDurationParts(overcastSourceOf(spell), pc.overcast?.duration ?? 0);
-  applyCast(get, set, caster, targets, spell, r1, pc.missile, pc.critChoice, {
+  sortirDeLHote(get, set, { pendingCast: null }, () => applyCast(get, set, caster, targets, spell, r1, pc.missile, pc.critChoice, {
     durationMult: ocDur.mult,
     durationBonusRounds: ocDur.bonusRounds,
     overcastDurationSteps: pc.overcast?.duration ?? 0,
     overcastDamageSteps: pc.overcast?.damage ?? 0,
     chosenTableRolls: pc.chosenTableRolls,
     pose,
-  });
-  const casc = get().pendingCascade;
-  if (castStepIdx >= 0 && casc && casc.purpose === 'combat' && casc.cursor === castStepIdx) sortirDeLHote(get, set, { pendingCast: null }, () => {});
+  }));
 }
 
 /** Contexte de visibilité OPTIONNEL pour filtrer des cibles de sort par Ligne de Vue
@@ -7803,17 +7791,22 @@ function routeBandByPilot(
   if (others) runCascadeImmediate(get, set, [others]); // conséquence appliquée + journalisée par l'applier
 }
 
+/** La fin de rencontre de la `battle` conclue : un geste différé encore en attente ne partira plus, ses télégraphes
+ *  s'effacent (#3058), puis la fin de rencontre se décide sur ses combattants (`ouvrirLaFinDeRencontre`). */
+function ouvrirLaFinDeLaBataille(get: Get, set: SetFn, battle: BattleState, borne?: 'combatEndBoundary'): void {
+  for (const c of battle.combatants) effacerLesTelegraphes(get, set, c.id);
+  ouvrirLaFinDeRencontre(get, set, battle.combatants, borne);
+}
+
 /**
- * CASCADE de fin de combat (LDB 18/19/20) : les télégraphes de la bataille s'effacent, la fin de rencontre se décide
- * sur ses combattants (`ouvrirLaFinDeRencontre`), puis la séquence RÉELLEMENT ouverte porte `combatEndBoundary` : à
- * sa fermeture, le store enchaîne sur `finishCombatEnd` (writeback + écran de victoire).
+ * CASCADE de fin de combat (LDB 18/19/20) : la fin de rencontre de la bataille (`ouvrirLaFinDeLaBataille`), puis la
+ * séquence RÉELLEMENT ouverte porte `combatEndBoundary` : à sa fermeture, le store enchaîne sur `finishCombatEnd`
+ * (writeback + écran de victoire).
  */
 export function openCombatEndCascade(get: Get, set: SetFn): void {
   const battle = get().battle;
   if (!battle) return;
-  // La fin du combat est conclue : un geste différé encore en attente ne partira plus, ses télégraphes s'effacent (#3058).
-  for (const c of battle.combatants) effacerLesTelegraphes(get, set, c.id);
-  ouvrirLaFinDeRencontre(get, set, battle.combatants, 'combatEndBoundary');
+  ouvrirLaFinDeLaBataille(get, set, battle, 'combatEndBoundary');
   // Un Test d'amputation surfacé peut l'avoir ouverte à lui seul (`startCascade` renonce sur `steps` vide).
   // Sans la borne, sa fermeture rappellerait `openCombatEndCascade` et rejouerait l'Exposition à la
   // Corruption, dont le Degré n'est pas un marqueur.
@@ -8300,9 +8293,9 @@ export function finishVictory(get: Get, set: SetFn): void {
   finalizeBattle(get, set);
   set({ battle: { ...get().battle!, over: 'victoire', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.victoire')))] } });
   bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
-  // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (XP/or/butin)
+  // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
   // par diff avant/après, + la liste des vaincus (groupée par nom). L'écran (VictoryScreen) lit `pendingVictory`.
-  const xpBefore = get().party[0]?.xp ?? 0;
+  const xpBefore = Object.fromEntries(get().party.map((h) => [h.id, h.xp ?? 0]));
   const brassBefore = toBrass(partyMoneyTotal(get));
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS au clic « Continuer »
@@ -8352,6 +8345,18 @@ export function finishCombatEnd(get: Get, set: SetFn): void {
   // Aucun héros en action à la fermeture de la cascade → défaite.
   finalizeBattle(get, set);
   set({ battle: { ...get().battle!, over: 'defaite', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.defaite')))] } });
+}
+
+/** Clôt SANS ISSUE la bataille que le groupe quitte (`quitterLaScene`) : sa fin de rencontre, sans borne ni écran
+ *  d'issue (`ouvrirLaFinDeLaBataille`), puis le report (`finalizeBattle`), comme la série subie
+ *  (`fermerLaSerieSubie`). Une bataille déjà reportée (`over`) ne se reporte pas deux fois : son écran d'issue garde
+ *  sa sortie. Rend `true` quand elle a clos la bataille. LDB 18 l.171 ; LDB 20 l.25, l.90 */
+export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
+  const battle = get().battle;
+  if (!battle || battle.over) return false;
+  ouvrirLaFinDeLaBataille(get, set, battle);
+  finalizeBattle(get, set);
+  return true;
 }
 
 /**
@@ -10445,7 +10450,11 @@ export const TABLES = {
       set({
         pendingVictory: {
           ...c.ecran,
-          xp: Math.max(0, (get().party[0]?.xp ?? 0) - c.xpAvant),
+          xp: Object.fromEntries(get().party.flatMap((h) => {
+            const avant = c.xpAvant[h.id];
+            const gain = avant === undefined ? 0 : (h.xp ?? 0) - avant;
+            return gain > 0 ? [[h.id, gain]] : [];
+          })),
           gold: fromBrass(Math.max(0, toBrass(partyMoneyTotal(get)) - c.laitonAvant)),
         },
       });

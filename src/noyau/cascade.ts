@@ -49,7 +49,6 @@ import type {
   CascadeTableResult,
   OpposedRowFreeze,
   Cloture,
-  Suite,
   StepEvaluation,
   SeuilDeSauvegarde,
 } from './pendings';
@@ -1598,52 +1597,62 @@ export function sequenceDuPiloteAContexteHorsCombat(s: Pick<Jeu, 'pendingCascade
 const enSortieDHote = new WeakSet<Get>();
 
 /**
- * SORTIE D'HÔTE (#4006, #3981) : l'hôte d'un Flow qui se clôt hors de `dispatchCascadeDone` libère son pending
- * (`libere`) et joue la `suite` qu'on lui passe. L'hôte est UNE étape de sa séquence. Seul au slot (Test ouvert
- * hors séquence, slot vide compris), la séquence finit avec lui SANS dénouement : le slot se vide dans la même
- * écriture et la suite reçoit la séquence fermée. Suivi d'autres étapes, il est validé par le pilote interactif
- * (`advanceCascade`) et sa suite se joue COMME SA CONSÉQUENCE, dans la fenêtre d'insertion de son commit
- * (`commitStep`) : ce qu'elle pousse est la suite immédiate de l'hôte ; seulement ensuite le curseur passe à
- * l'étape suivante, et la séquence allée au bout se dénoue (`clotureDeCascade`). L'hôte est l'étape non validée
- * dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere` vide ; hors du curseur, aucune étape n'est validée
- * à sa place : il sort de la séquence (curseur gardé sur la même étape) et sa suite se joue, une fois. Seule la
- * sortie la plus externe reprend la pile (`reprendreLaPile`, muette tant qu'une sortie joue sa suite), après sa
- * suite entière. La suite CONFIÉE à l'étape-hôte (`meta.apresSuite`, #2689) suit toujours la sienne : au commit
- * quand l'hôte est validé, ici sinon — annulation comprise —, suivie de ce que la `suite` rend pour la séquence
- * qu'elle a reçue fermée.
+ * L'HÔTE AU CURSEUR REND SA DONNÉE (#1852) : son slot (`libere`) se vide et l'étape `jet` au curseur se marque validée
+ * (`committed`) dans le MÊME état — sans quoi l'état intermédiaire (slot vide, curseur encore posé dessus) est un hôte
+ * orphelin (`slotsDeJet.hoteOrphelin`) pour tout lecteur. Une autre étape au curseur (la défense déjà validée d'une
+ * ré-entrée d'attaque) n'est pas touchée : seul le slot se vide.
  */
-export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: (fermee: PendingCascade | null) => Suite | void): void {
+export function rendreLHoteAuCurseur(set: Set, jet: NonNullable<CascadeStep['jet']>, libere: PatchDeFlux): void {
+  set((s) => {
+    const casc = s.pendingCascade;
+    if (casc?.participants[casc.cursor]?.jet !== jet) return libere;
+    return { ...libere, pendingCascade: { ...casc, participants: casc.participants.map((st, i) => (i === casc.cursor ? { ...st, committed: true } : st)) } };
+  });
+}
+
+/**
+ * SORTIE D'HÔTE (#4006, #3981, #4429) : l'hôte d'un Flow qui se clôt hors de `dispatchCascadeDone` libère son pending
+ * (`libere`) et joue la `suite` qu'on lui passe. L'hôte est UNE étape de sa séquence. Hors séquence (slot vide), le slot
+ * se libère SANS dénouement et la suite se joue. Au curseur, dernier ou non, il est validé dans le même état que son
+ * slot vidé (`rendreLHoteAuCurseur`), puis par le pilote interactif (`advanceCascade`), et sa suite se joue COMME SA
+ * CONSÉQUENCE, dans la fenêtre d'insertion de son commit (`commitStep`) : ce qu'elle pousse est la suite immédiate de
+ * l'hôte ; seulement ensuite le curseur passe à l'étape suivante, et la séquence allée au bout se dénoue
+ * (`clotureDeCascade`). L'hôte est l'étape non validée dont le slot (`PENDING_BY_JET`) est l'un de ceux que `libere`
+ * vide ; hors du curseur, aucune étape n'est validée à sa place : il sort de la séquence (curseur gardé sur la même
+ * étape) et sa suite se joue, une fois. Seule la sortie la plus externe reprend la pile (`reprendreLaPile`, muette
+ * tant qu'une sortie joue sa suite), après sa suite entière. La suite CONFIÉE à l'étape-hôte (`meta.apresSuite`,
+ * #2689) suit toujours la sienne : au commit quand l'hôte est validé, ici sinon — annulation comprise.
+ */
+export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: () => void): void {
   const sequence = get().pendingCascade;
   const externe = !enSortieDHote.has(get);
   enSortieDHote.add(get);
-  let denouee: PendingCascade | null = null;
   const estLHote = (s: CascadeStep | undefined): boolean => {
     const slot = s?.jet && !s.committed ? PENDING_BY_JET[s.jet] : null;
     return slot != null && slot in libere;
   };
-  /** Hors `commitStep`, la suite CONFIÉE à l'étape-hôte (#2689) se joue ici, après la sienne et avant ce que la sortie
-   *  remet à la séquence fermée, du bon côté de ce qu'elle a ouvert. */
-  const suiviDeLaSuiteConfiee = (hote: CascadeStep | undefined, fermee: PendingCascade | null): void => {
+  /** Hors `commitStep`, la suite CONFIÉE à l'étape-hôte (#2689) se joue ici, après la sienne, du bon côté de ce
+   *  qu'elle a ouvert. */
+  const suiviDeLaSuiteConfiee = (hote: CascadeStep | undefined): void => {
     const avant = comptePorteursDeSuite(get());
-    const apres = suite(fermee) ?? [];
-    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, [...(hote?.meta?.apresSuite ?? []), ...apres]);
+    suite();
+    cloturer(get, set, comptePorteursDeSuite(get()) > avant ? MAIN_RENDUE : undefined, hote?.meta?.apresSuite ?? []);
   };
   try {
-    if (!sequence || sequence.cursor >= sequence.participants.length - 1) {
-      set({ ...libere, pendingCascade: null });
-      suiviDeLaSuiteConfiee(sequence?.participants.find(estLHote), sequence);
+    const auCurseur = sequence?.participants[sequence.cursor];
+    if (!sequence) {
+      set(libere);
+      suiviDeLaSuiteConfiee(undefined);
+    } else if (auCurseur?.jet && estLHote(auCurseur)) {
+      rendreLHoteAuCurseur(set, auCurseur.jet, libere);
+      const denouee = avancerDepuis(get, set, suite);
+      if (denouee) clotureDeCascade(denouee);
     } else {
       const { participants, cursor } = sequence;
-      if (estLHote(participants[cursor])) {
-        set(libere);
-        denouee = avancerDepuis(get, set, () => suite(null));
-      } else {
-        const hote = participants.findIndex(estLHote);
-        set(hote < 0 ? libere : { ...libere, pendingCascade: { ...sequence, participants: participants.filter((_, i) => i !== hote), cursor: hote < cursor ? cursor - 1 : cursor } });
-        suiviDeLaSuiteConfiee(participants[hote], null);
-      }
+      const hote = participants.findIndex(estLHote);
+      set(hote < 0 ? libere : { ...libere, pendingCascade: { ...sequence, participants: participants.filter((_, i) => i !== hote), cursor: hote < cursor ? cursor - 1 : cursor } });
+      suiviDeLaSuiteConfiee(participants[hote]);
     }
-    if (denouee) clotureDeCascade(denouee);
   } finally {
     if (externe) enSortieDHote.delete(get);
   }
@@ -1653,8 +1662,9 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: (f
 /**
  * LES SÉQUENCES D'UN COMBAT QU'ON QUITTE sans son issue (la retraite d'une rencontre en impasse) — couture du changement
  * de scène (`quitterLaScene`, noyau/entreeEnScene.ts), qui lève `battle` : les séquences de combat (`purpose: 'combat'`),
- * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle. Celles d'un autre purpose (le jour
- * de voyage qu'un combat a parqué) restent. #5590
+ * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle, AVANT que sa clôture
+ * (`cloreLeCombatQuitte`) n'ouvre la séquence de sa fin de rencontre, que la transition parque et que la scène
+ * d'arrivée reprend. Celles d'un autre purpose (le jour de voyage qu'un combat a parqué) restent. #5590 #5612
  */
 export function dropBattleSequences(get: Get, set: Set): void {
   const s = get();

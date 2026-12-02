@@ -43,7 +43,7 @@ describe('buildEncounter — authoring terse → entités + members canoniques',
   });
 
   it('surprise + onVictory (Flow) passent sur la rencontre', () => {
-    const onV = flowFromEffects([{ type: 'giveXp', amount: 10 }]);
+    const onV = flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] }]);
     const { encounter } = buildEncounter({ id: 'e', surprise: 'ennemis', onVictory: onV, enemies: [{ creature: { id: 'orc' }, pos: { x: 1, y: 1 } }] });
     expect(encounter.surprise).toBe('ennemis');
     expect(encounter.onVictory).toEqual(onV);
