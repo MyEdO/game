@@ -26,6 +26,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { fixtureText } from '../i18n/fixtureText';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { nomDe } from '../engine/nom';
 import { lancerLeScenario } from '../noyau/lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
 import { createHero } from '../engine/character';
@@ -215,13 +216,15 @@ describe('la fenêtre de la victoire (`fenetre.corps`, `fenetre.gestes`)', () =>
     expect(JSON.stringify(zones).includes('Gobelin'), 'les gobelins, hors de vue, ne sont pas nommés').toBe(false);
   });
 
-  it('l’Expérience, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
+  it('l’Expérience de chaque héros, l’argent, chaque adversaire vaincu et chaque message ; aucun dépeçage sans créature à dépecer', () => {
     const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
     try {
-      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: 30, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
+      const [a, b] = partie.etat().party;
+      const etat: Jeu = { ...partie.etat(), pendingVictory: { xp: { [a.id]: 30, [b.id]: 45 }, gold: { gold: 0, silver: 5, brass: 0 }, defeated: [{ nom: fixtureText('Gobelin'), count: 2, enVue: true }, { nom: fixtureText('Chef'), count: 1, enVue: true }], messages: ['La foule acclame.'] } };
       const zones = zonesDeLEcran(etat, projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 }), fenetreADessiner(etat), null, SANS_ROSTER, []);
       expect(zones['fenetre.corps'], 'en puces ce qui est gagné, puis les vaincus et les messages').toMatchObject([
-        { id: 'victoire/xp', valeur: '+30' }, { id: 'victoire/argent', valeur: '5/–' },
+        { id: `victoire/xp/${a.id}`, libelle: `Expérience — ${nomDe(a)}`, valeur: '+30' }, { id: `victoire/xp/${b.id}`, libelle: `Expérience — ${nomDe(b)}`, valeur: '+45' },
+        { id: 'victoire/argent', valeur: '5/–' },
         { id: 'victoire/vaincu/0', texte: 'Gobelin ×2' }, { id: 'victoire/vaincu/1', texte: 'Chef' }, { id: 'victoire/message/0', texte: 'La foule acclame.' },
       ]);
       const dessines = (z: typeof zones) => [...z['fenetre.gestes'], ...z['fenetre.reglages']].map((g) => g.id);

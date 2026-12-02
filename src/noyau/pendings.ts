@@ -84,10 +84,11 @@ export interface ScheduledEffect {
   cancelFlag?: string;
   respawn?: ScheduledRespawn;
 }
-/** Récompenses capturées à la victoire (pour l'écran de fin de combat) : XP de groupe gagnée, or récupéré,
+/** Récompenses capturées à la victoire (pour l'écran de fin de combat) : PX gagnés par héros, or récupéré,
  *  butin (noms d'objets, dans l'inventaire de groupe, assignables à un héros), ennemis vaincus (groupés). */
 export interface PendingVictory {
-  xp: number;
+  /** PX gagnés, par id de héros : seuls ceux qui en ont gagné. */
+  xp: Readonly<Record<string, number>>;
   gold: Money;
   /** Équipement (giveTrapping) du butin — ATTRIBUABLE par portrait sur l'écran (qualités/teinte
    *  conservées), au lieu d'aller d'office au 1er héros. Non attribué → 1er héros à la fermeture. */
@@ -1702,8 +1703,8 @@ export type Cloture =
   /** Suite du pas maritime déjà écoulé. */
   | { verbe: 'reprendreLeTempsEnMer'; borneDuPas: number; minutes: number; apresLesRounds?: true }
   /** Écran de victoire (`finalizeBattle`), POSÉ après le dé : il ne doit pas s'ouvrir devant lui, et
-   *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les deux bornes AVANT, pas un total. */
-  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: number; laitonAvant: number }
+   *  ses deltas de PX/bourse se LISENT après l'encaissement — d'où les bornes AVANT (PX de chaque héros, bourse), pas un total. */
+  | { verbe: 'ouvrirEcranDeVictoire'; ecran: Omit<PendingVictory, 'xp' | 'gold'>; xpAvant: Readonly<Record<string, number>>; laitonAvant: number }
   /** Teardown de fin de combat : reprise de la bataille de masse puis de la séquence parquée. */
   | { verbe: 'teardownDeVictoire'; kills: number; batailleDeMasse: boolean }
   /** Reste d'un lot d'Effets d'auteur, rejoué par le walker de SCÈNE (`runFlow`). */

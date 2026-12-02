@@ -1026,14 +1026,14 @@ function texteDuDocument(etat: Jeu): Element[] {
   return doc ? [ligne('lecture', redigerLeDocument(doc).texte)] : [];
 }
 
-/** La victoire en attente : l'Expérience gagnée et l'argent pris en puces, puis chaque adversaire vaincu et chaque
+/** La victoire en attente : l'Expérience gagnée par chaque héros et l'argent pris en puces, puis chaque adversaire vaincu et chaque
  *  message de la rencontre ; l'équipement s'attribue par les réglages de la fenêtre (`fenetreDuButin`). */
 function victoire(etat: Jeu, cle: string): Element[] {
   const v = etat.pendingVictory;
   if (!v) return [];
   const argent = formatMoney(v.gold);
   return [
-    ...(v.xp ? [puce(`${cle}/xp`, t('ecran.victoire.xp'), avecSigne(v.xp), null, 'reussite')] : []),
+    ...Object.entries(v.xp).map(([id, px]) => puce(`${cle}/xp/${id}`, t('ecran.victoire.xp', { nom: garanti(nomEnVue(etat, id), id, 'héros de la victoire') }), avecSigne(px), null, 'reussite')),
     ...(v.gold.gold || v.gold.silver || v.gold.brass ? [puce(`${cle}/argent`, t('ecran.victoire.argent'), argent, null, 'reussite')] : []),
     ...v.defeated.map((d, i) => ligne(`${cle}/vaincu/${i}`, d.count > 1 ? t('ecran.victoire.vaincus', { nom: d.nom, nombre: d.count }) : d.nom)),
     ...(v.messages ?? []).map((m, i) => ligne(`${cle}/message/${i}`, m)),

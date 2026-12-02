@@ -4,7 +4,8 @@ import { flowFromEffects } from './flow';
 import { EMPTY_FLOW, testFlow } from '../../engine/flowCore';
 import type { Pt } from './path';
 import { jumpNeedsTest } from '../../engine/movement';
-import { combatStakeRef } from '../../data';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { combatStakeRef } from '../../data/schemas/catalogue/enjeuDeCascade';
 import { chebyshev } from '../../engine/grid';
 import { testDeRegle } from '../../engine/reglesChiffrees';
 
@@ -21,7 +22,7 @@ export type JumpPlan =
  * `runUpCases` = élan en ligne droite avant décollage : ≥ ceil(M/2) cases ⇒ Test `avec-elan` de la fiche
  * `saut`, sinon `sans-elan` (LDB 15 l.76).
  */
-export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number): JumpPlan {
+export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: number, runUpCases: number, cat: Catalogue): JumpPlan {
   const dist = chebyshev(landing, takeoff);
   if (!jumpNeedsTest(movement, dist)) return { kind: 'free' };
   const dx = Math.sign(landing.x - takeoff.x), dy = Math.sign(landing.y - takeoff.y);
@@ -31,9 +32,9 @@ export function planJump(scene: Scene, takeoff: Pt, landing: Pt, movement: numbe
   if (sol.kind === 'aucune-surface') return { kind: 'none', raison: 'aucune-surface' };
   // Chute = hauteur métrique entre la surface de décollage et celle d'atterrissage (LDB 15 l.80).
   const metres = Math.max(0, hDepart - sol.hauteur);
-  const test = testDeRegle('saut', runUpCases >= Math.ceil(movement / 2) ? 'avec-elan' : 'sans-elan');
+  const test = testDeRegle('saut', runUpCases >= Math.ceil(movement / 2) ? 'avec-elan' : 'sans-elan', cat);
   const fall: Effect = { type: 'fall', target: 'groupe', metres, to: sol.to };
   // La réussite ne fait rien (on a déjà franchi, optimiste) ; l'échec déclenche `fall` dans le gouffre.
-  const stake = combatStakeRef('saut-test', { values: { metres } });
+  const stake = combatStakeRef('saut-test', { values: { metres } }, cat);
   return { kind: 'test', flow: testFlow<Effect>({ ...test, stake }, EMPTY_FLOW, flowFromEffects([fall])) };
 }

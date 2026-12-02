@@ -212,6 +212,8 @@ const NOMMES = [
   // `teneurSchema` (#1825 lot E) : ce que contiennent les chapitres d'un livre non couverts par une
   // fiche de l'Atlas — absente = livre de règles (`defs/books.ts`).
   'scenario|mixte',
+  // `posteDeRecompenseSchema` (#5223) : le poste du barème de récompense en PX d'un terme `bareme`.
+  'seance/insuffisante|seance/bonne|seance/exceptionnelle|finDAventure/insuffisante|finDAventure/bonne|finDAventure/exceptionnelle|finDeCampagne/insuffisante|finDeCampagne/bonne|finDeCampagne/exceptionnelle|bonus|survie|pnjSauve|information|antagoniste|objectifMineur|objectifPrincipal|serieDAventures',
   'selfWound|weaponDamageActLast|actionPenalty|loseMovement|loseAction|trauma|hitAlly|misfire',
   'weapon|ammo|armour|inventory',
   'arme|morsure|caudale|cornes|souffle|vomi|tentacules|etreinte|regard|langue|hurlement|pietinement',

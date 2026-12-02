@@ -49,8 +49,8 @@ export const argentAuGroupe = (brass: number, portee?: 'compagnie'): FlowDeScene
 /** Le prix en sous de cuivre que les bourses de la compagnie paient au comptoir. MyEdO/game#5468 */
 export const prixALaCompagnie = (brass: number): Prix => ({ montant: { brass }, payeur: 'compagnie' });
 
-/** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
-export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'giveXp', amount: px } });
+/** Le comptoir qui octroie `px` PX au groupe présent (op `px`). MyEdO/game#5200 */
+export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: px }] } });
 
 /** Le comptoir qui pose les `ops` sur chaque héros du groupe présent (Effet `ops` au groupe). MyEdO/game#5200 */
 export const opsSurLeGroupe = (ops: OpsDUnEffet, heroId?: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: heroId ? 'heros' : 'groupe', heroId, ops } });
@@ -206,7 +206,7 @@ export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: str
   if (resultat.refus) journal.push(resultat.refus);
   else {
     pomper();
-    fermerLeBilan(partie.etat, jouerDansLaFenetre, pomper);
+    fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);
   }
   return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(resultat.refus ? { refus: resultat.refus } : {}) };
 }
@@ -220,19 +220,28 @@ export function jouerAuHameau({ partie, envoyer, pomper, jouerDansLaFenetre }: P
     if (offre?.refus) journal.push(offre.refus);
     else if (offre) envoyer(offre.geste.verbe, offre.geste.args);
     pomper();
-    fermerLeBilan(partie.etat, jouerDansLaFenetre, pomper);
+    fermerLesFenetresCachees(partie.etat, jouerDansLaFenetre, pomper);
   }
   return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal };
 }
 
-/** Plafond des bilans de cascade que `fermerLeBilan` ferme à la suite. */
-const PLAFOND_DE_BILANS = 10;
+/** Plafond des fenêtres que `fermerLesFenetresCachees` ferme à la suite. */
+const PLAFOND_DE_FENETRES = 10;
 
-/** Ferme le bilan de la cascade que le geste laisse au joueur, ses étapes résolues par la pompe (`combatAuto.ts`) : le
- *  geste de sa fenêtre, sa sortie, en dénoue la suite (la nuit, le réveil). */
-function fermerLeBilan(etat: () => Jeu, jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void, pomper: () => void): void {
-  for (let n = 0; n < PLAFOND_DE_BILANS && fenetreDuJeu(etat() as never)?.cle === 'cascade'; n++) {
-    jouerDansLaFenetre((g) => g.fenetre === 'cascade');
+/** Les fenêtres que le roguelite ne montre pas, et le geste qui ferme chacune : le bilan de la cascade, ses étapes
+ *  résolues par la pompe (`combatAuto.ts`), dont la sortie dénoue la suite (la nuit, le réveil) ; le butin, dont l'or
+ *  est déjà dans les bourses. MyEdO/game#5223 */
+const FENETRES_CACHEES: Readonly<Record<string, (g: GesteDuJeu) => boolean>> = {
+  cascade: (g) => g.fenetre === 'cascade',
+  butin: (g) => g.verbe === VERBE_DE_SORTIE && g.fenetre === 'butin',
+};
+
+/** Ferme, l'une après l'autre, les fenêtres cachées (`FENETRES_CACHEES`) que le geste laisse au joueur. */
+function fermerLesFenetresCachees(etat: () => Jeu, jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void, pomper: () => void): void {
+  for (let n = 0; n < PLAFOND_DE_FENETRES; n++) {
+    const cle = fenetreDuJeu(etat() as never)?.cle;
+    if (cle === undefined || !Object.prototype.hasOwnProperty.call(FENETRES_CACHEES, cle)) return;
+    jouerDansLaFenetre(FENETRES_CACHEES[cle]);
     pomper();
   }
 }

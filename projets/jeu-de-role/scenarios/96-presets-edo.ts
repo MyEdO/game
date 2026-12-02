@@ -1,5 +1,5 @@
 import { groupeDeScenario } from '../../../src/scenes/test-scenarios/_heros';
-import { buildScene, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Catalogue, type Scene } from '../../../src/noyau';
+import { buildScene, effetDArgentDuGroupe, emptyNarratif, flowFromEffects, paquetDuJeu, type Dialogue, type Catalogue, type Scene } from '../../../src/noyau';
 import type { NarratifBlock, PresetPnj } from '../../../src/data/schemas/defs-scenes/narratif';
 import { diligenceCampaign } from '../campagnes';
 import type { TestScenario } from '../../../src/scenes/test-scenarios/_shared';
@@ -146,8 +146,8 @@ function construireScene(cat: Catalogue): Scene {
         ],
         onVictory: flowFromEffects([
           { type: 'journal', desc: 'Knud Cratinx s’effondre dans un sifflement. La route de Kemperbad est libre.' },
-          { type: 'giveXp', amount: 60 },
-          { type: 'giveMoney', montant: { silver: 5 } },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 60 }] },
+          effetDArgentDuGroupe({ silver: 5 }),
         ]),
       },
     ],

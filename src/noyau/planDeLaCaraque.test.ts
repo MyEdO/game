@@ -113,7 +113,7 @@ describe('ponts de la caraque (MDG 12 l.286), compilés par buildScene', () => {
     for (const e of ponts.walls ?? []) {
       const z = e.z ?? 0;
       const vers = { x: e.x + (e.side === 'E' ? 1 : e.side === 'O' ? -1 : 0), y: e.y + (e.side === 'S' ? 1 : e.side === 'N' ? -1 : 0), z };
-      expect(planClimb(scene, { x: e.x, y: e.y, z }, vers, false), `z${z} (${e.x},${e.y})`).toEqual({ kind: 'free' });
+      expect(planClimb(scene, { x: e.x, y: e.y, z }, vers, false, {}, CAT), `z${z} (${e.x},${e.y})`).toEqual({ kind: 'free' });
     }
   });
 });

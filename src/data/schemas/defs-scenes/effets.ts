@@ -189,19 +189,6 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Donne (ou RETIRE, montant négatif) de l'argent au groupe. La charge porte son NOM comme toute
- *  autre action du vocabulaire (`giveXp.amount`, `givePossession.ref`) : `montant` est une somme
- *  `Money` PARTIELLE — un coût authoré n'écrit que les dénominations qu'il chiffre. */
-export const giveMoneySchema = nommerChamps(z.strictObject({
-  type: z.literal('giveMoney'),
-  montant: moneyPartialSchema,
-}), { type: { label: "type"  }, montant: { label: "montant" } });
-
-/** Octroie des Points d'Expérience à TOUT le groupe (XP de session, identique pour tous). Support
- *  générique de l'attribution événementielle par scénario (`PDT 13 l.5`) : chaque scénario/campagne
- *  authore ses propres octrois via cette action, à tout point narratif (victoire, objectif, dialogue…). */
-export const giveXpSchema = nommerChamps(z.strictObject({ type: z.literal('giveXp'), amount: z.number() }), { type: { label: "type"  }, amount: { label: "quantité" } });
-
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
 const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
@@ -628,8 +615,6 @@ export type Effect =
   | z.infer<typeof clearObjectiveSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
-  | z.infer<typeof giveMoneySchema>
-  | z.infer<typeof giveXpSchema>
   | z.infer<typeof startCombatSchema>
   | z.infer<typeof startMassBattleSchema>
   | z.infer<typeof transitionSchema>
@@ -696,8 +681,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     clearObjectiveSchema,
     giveTrappingSchema,
     givePossessionSchema,
-    giveMoneySchema,
-    giveXpSchema,
     startCombatSchema,
     startMassBattleSchema,
     transitionSchema,
@@ -790,8 +773,6 @@ nommerEffet(moveEntitySchema, "Déplacer une entité");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");
-nommerEffet(giveMoneySchema, "Donner ou retirer de l’argent");
-nommerEffet(giveXpSchema, "Donner des PX");
 nommerEffet(learnSpellSchema, "Apprendre un sort");
 nommerEffet(petitePriereSchema, "Petites Prières");
 nommerEffet(sessionEndSchema, "Fin de séance");

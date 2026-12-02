@@ -353,14 +353,14 @@ export function hasStride(traits: TraitList | undefined): boolean {
 }
 
 /** Grimpant (LDB 85 l.160-162) : réussite automatique de tout Test d'Escalade — aucun jet. */
-export function hasAutoClimb(traits: TraitList | undefined): boolean {
-  return traitCapability(traits, 'autoClimb');
+export function hasAutoClimb(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'autoClimb', cat);
 }
 
 /** Grimpant (LDB 85 l.160-162) : vitesse de Mouvement MAXIMALE (coût normal) sur les surfaces
  *  d'escalade, au lieu de la ½ vitesse du Talent Grimpeur (LDB 15 l.55, joueur). */
-export function hasClimbFullSpeed(traits: TraitList | undefined): boolean {
-  return traitCapability(traits, 'climbFullSpeed');
+export function hasClimbFullSpeed(traits: TraitList | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return traitCapability(traits, 'climbFullSpeed', cat);
 }
 
 /** Rampant (MSRC 15 l.171) : « Elle ne peut pas réaliser d'Action de Course. » Capacité NON exprimable

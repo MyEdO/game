@@ -222,7 +222,7 @@ export function cloturesDesTestsDeScene(get: Get, set: Set) {
               bus.emit(EVT.SCENE_DIRTY);
             }
           } else {
-            const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur);
+            const chute = chuteSurEchecDEscalade(pt.escalade, pt.sl, lance, grimpeur, etat.catalogue);
             if (chute) branch = flowFromEffects([chute]);
           }
         }

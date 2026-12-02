@@ -15,7 +15,8 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { t } from '../i18n';
 import { garanti } from '../lib/garanti';
 import { refuserGeste } from './refusVisible';
-import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences } from './cascade';
+import { suspendActiveCascade, dropSceneEntrySteps, dropBattleSequences, resumeSuspendedCascade } from './cascade';
+import { cloreLeCombatQuitte } from './combatFlow';
 import * as partyFlow from './partyFlow';
 import { premierJeuDuGroupePourLaDestinee } from './successionDeDestinee';
 import { captureMutation, applyMutation as applySceneMutation } from './monde/sceneInstance';
@@ -133,11 +134,14 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // ni point d'entrée nommé) ; sinon vers le CONTENU de la NOUVELLE carte (le cap hérité de
       // l'ancienne scène n'a aucun sens ici — en POV il peut regarder le vide hors-carte).
       const authored = !pos && !(entry && target.entryPoints?.[entry]) ? heroStart?.facing : undefined;
-      // Un combat QUITTÉ sans son issue part avec ses séquences (`dropBattleSequences`) : `battle` tombe ci-dessous.
+      // La bataille QUITTÉE tombe ci-dessous (`battle: null`) : ses séquences partent avec elle (`dropBattleSequences`), puis,
+      // sans issue, elle se clôt (`cloreLeCombatQuitte`) — sa fin de rencontre ouvre sa propre séquence et le groupe en
+      // reçoit le report AVANT la capture de la scène quittée. LDB 18 l.171 ; LDB 20 l.25, l.90 ; #5612
       if (get().battle) dropBattleSequences(get, set);
+      const close = cloreLeCombatQuitte(get, set);
       // Couture UNIVERSELLE de suspension (noyau/cascade.ts) : une cascade active PARQUÉE au lieu d'être
-      // perdue par `resetFields('scene')` ci-dessous (ex. un abordage ouvre `lancerLeCombat` PUIS transitionne
-      // vers sa scène — l'ORDRE des deux appels varie selon l'appelant, cette couture protège les deux).
+      // perdue par `resetFields('scene')` ci-dessous (la fin de rencontre de la bataille quittée, ou la séquence
+      // qu'un appelant ouvre avant de transitionner).
       suspendActiveCascade(get, set);
       // …puis la pile parquée perd les cartes d'entrée de la scène QUITTÉE (`dropSceneEntrySteps`) :
       // elles narrent un lieu qu'on ne joue plus, et resurgiraient par-dessus la scène d'arrivée. Le
@@ -193,6 +197,9 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // poussée APRÈS `openEncounterPsych` et en séquence PROPRE (`own`), pour la même raison qu'à
       // `lancerLaScene` : la carte passe devant, les Tests de rencontre sont parqués puis repris.
       if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [ligneDeTexte(target.startMessage.texte)], sceneId: target.id }, { own: true });
+      // Teardown de la bataille close sans issue (couture UNIVERSELLE, noyau/cascade.ts), comme les sorties d'issue de
+      // combat (`sortiesDIssueDeCombat`) : la pile parquée reprend, slot libre ; sinon à la clôture de ce qui le tient.
+      if (close) resumeSuspendedCascade(get, set);
     },
     entrerDansLaScene: (scene, combat) => {
       registerScene(scene, get().catalogue);

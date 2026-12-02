@@ -129,10 +129,9 @@ import { TIME_COST } from '../engine/timeCost';
 import { feedFromMeal, applyFaimTest, applySoifTest, embarquerDesVivres, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { isWeatherWarded, exposureTarget, exposureCoatMods, type ExposureKind } from '../engine/exposure';
 import { findSpellById, type SpellData } from '../data/index';
-import { avecLeMontant, toBrass, fromBrass, toMoney } from '../engine/money';
+import { avecLeMontant, toBrass, fromBrass } from '../engine/money';
 import {
   metaDuPrix,
-  mouvementDeLaBourseDuGroupe,
   payerLePrix,
   prixDeLEtape,
   prixHorsChoix,
@@ -305,6 +304,11 @@ export function pushCombatStep(set: SetFn, step: BuiltCascadeStep | ((index: num
   pushStep(set, step, 'combat');
 }
 
+/** Feuille `ops` qui ne fait que mouvoir la bourse du groupe d'un montant littéral (op `money` à `groupe`) : la feuille
+ *  donneuse d'argent, ramassable comme un objet. */
+const estFeuilleDArgent = (e: Effect): boolean =>
+  e.type === 'ops' && e.ops.length > 0 && e.ops.every((o) => estOpDeLaBourseDuGroupe(o) && typeof o.montant.brass === 'number');
+
 /** Items ramassables d'un décor : l'objet posé au sol qu'il montre (`objetDuSol`, clé = son uid), puis un par feuille
  *  `effet` « donneuse » de CHAQUE action authorée encore jouable (`actionsAuthorees`). `key` =
  *  `<actionId>:eff:<index dans flowEffects(action.flow)>` — elle porte l'action, parce que le ramassage épuise UNE
@@ -318,7 +322,7 @@ export function entityPickables(
     flowEffects(a.flow).forEach((e, i) => {
       if (flags[cleFeuilleRamassee(ent.id, a.id, i)]) return; // déjà pris, un objet à la fois
       if (e.type === 'giveTrapping') out.push({ key: `${a.id}:eff:${i}`, label: giveTrappingLabel(e, objetDe, cat) });
-      else if (e.type === 'giveMoney') out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
+      else if (estFeuilleDArgent(e)) out.push({ key: `${a.id}:eff:${i}`, label: 'Argent' });
     });
   return out;
 }
@@ -410,15 +414,14 @@ export function applyEffectsLoot(get: Get, set: SetFn, effects: Effect[], title:
   const cat = etat.catalogue;
   const { gear, rest } = gearFromEffects(structuredClone(effects), objetDuNarratif(etat.campaignNarratif, cat), etat.forgerUnId, cat); // #2097
   // #2689
+  const avant = toBrass(totalDesBourses(etat.party));
   const differe = applyEffects(get, set, rest, sl, title, porteur);
   if (differe) {
     if (gear.length) confierLaSuite(set, [{ verbe: 'reprendreFlow', flow: flowFromEffects(gear.map((g) => g.effect)), label: title, ...(sl !== undefined ? { sl } : {}), ...(porteur !== undefined ? { porteur } : {}) }]);
     return differe;
   }
-  const found = effects
-    .filter((e): e is Extract<Effect, { type: 'giveMoney' }> => e.type === 'giveMoney')
-    .reduce((m, e) => m + toBrass(toMoney(e.montant)), 0);
-  if (!gear.length && found <= 0) return undefined; // dépense (giveMoney négatif) ou simple récit : pas de fenêtre
+  const found = toBrass(totalDesBourses(get().party)) - avant;
+  if (!gear.length && found <= 0) return undefined; // dépense ou simple récit : pas de fenêtre
   const messages = effects.flatMap((e) => (e.type === 'journal' && e.desc ? [e.desc] : []));
   set((s: Jeu) => {
     const prev = s.pendingLoot;
@@ -615,7 +618,7 @@ export function jouerFlowEntier(_applique: SignalDeSuite): void {
 
 /**
  * CONSOMME le signal d'un lot qui NE PEUT PAS ouvrir de dé (#1508) — le site applique une donnée
- * LITTÉRALE dont le type d'Effet n'a pas de canal de dés (`giveMoney`, `giveTrapping`, `giveXp`…), et
+ * LITTÉRALE dont le type d'Effet n'a pas de canal de dés (`giveTrapping`, feuille d'argent littérale…), et
  * ce qui le suit ne pourrait donc jamais passer devant un dé.
  *
  * Ce n'est pas une exemption, c'est un FAIL-FAST : si un jour ce lot atteint la porte, il lève ICI,
@@ -2173,28 +2176,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
         case 'vehicle':
           return findVehicleById(r.id) ? [] : [{ level: 'error', message: `Possession → véhicule inexistant « ${r.id || '(aucun)'} »` }];
       }
-    },
-  },
-  giveMoney: {
-    group: 'Récompenses', label: libelleEffet('giveMoney'), icon: 'ressource/bourse',
-    make: () => ({ type: 'giveMoney', montant: { gold: 0, silver: 0, brass: 0 } }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      // Argent de GROUPE sans bénéficiaire unique (`mouvementDeLaBourseDuGroupe`) : une perte > total du
-      // groupe vide tout à 0, jamais esquivée par le tout-ou-rien de `payFromGroup`.
-      const m = e.montant;
-      mouvementDeLaBourseDuGroupe(env.get, env.set, toBrass(toMoney(m)));
-      const parts = [m.gold && t('eff.piece.or', { n: m.gold }), m.silver && t('eff.piece.argent', { n: m.silver }), m.brass && t('eff.piece.cuivre', { n: m.brass })].filter(Boolean); // noms canon FR (couronne/pistole/sou)
-      if (parts.length) env.get().ecrireAuJournal(ligneDeTexte(t('eff.bourse', { sign: (m.gold ?? 0) < 0 || (m.silver ?? 0) < 0 ? '' : '+', parts: parts.join(' ') })));
-    },
-  },
-  giveXp: {
-    group: 'Récompenses', label: libelleEffet('giveXp'), icon: 'ressource/experience',
-    make: () => ({ type: 'giveXp', amount: 50 }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => ({ ...h, xp: (h.xp ?? 0) + e.amount })));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.px', { amount: e.amount })));
     },
   },
   learnSpell: {
