@@ -101,7 +101,7 @@ const CLES: Record<string, string> = {
   "ventsTourbillonnants": 'cc7975018f78a439',
   "creatures": '8e0b815c42656405',
   "traits": '5837eb6693a3d9e3',
-  "locations": '7cadf9f2dd12544f',
+  "locations": '6a1b04d87ccb88dc',
   "books": '07b120469c3198ea',
   "careerLevels": '5501677f8f8939bf',
   "eyes": '15b1ab79bf407e8a',
