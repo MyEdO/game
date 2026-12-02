@@ -17,7 +17,8 @@ import {
   allure,
   ARMURES_DE_LA_FORGE,
   armuresEnVente,
-  suivreLePlan,
+  canalDAchat,
+  selectionDuRoguelite,
   type Destination,
   type IdBatiment,
   type Role,
@@ -34,13 +35,13 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
+import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
   if (!v) return;
   acheter(e, h.c.id, { genre: 'talent', ref: { id: v.talent, spec: v.spec } });
-  for (const id of sortsProposes(h)) acheter(e, h.c.id, { genre: 'sort', id });
+  for (const id of sortsProposes(e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
 }
 
 /** Le héros `h` revêt l'armure la plus lourde que la forge lui vend et qu'il accepte (`acheterUneArmure` refuse celle
@@ -68,12 +69,12 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
   for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
-    const h = recrue(e, offertes[i % offertes.length]);
-    h.c.xp = 1e6;
-    while (suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
-    apprendreLaVoie(e, h);
-    equiper(e, h);
-    return h.c;
+    const { id } = recrue(e, offertes[i % offertes.length]).c;
+    e.heros(id)!.c.xp = 1e6;
+    while (suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+    apprendreLaVoie(e, e.heros(id)!);
+    equiper(e, e.heros(id)!);
+    return e.heros(id)!.c;
   });
 }
 
@@ -113,8 +114,9 @@ function lanceur(e: PartieDuRoguelite, p: Profil, niveau: number, dieu: string |
   Object.assign(h.c, porterAuNiveau(h.c, niveau));
   h.c.xp = 1e6;
   apprendreLaVoie(e, h);
-  if (h.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) h.c.spells = [...new Set([...(h.c.spells ?? []), ...essais])];
-  return h;
+  const voie = e.heros(h.c.id)!;
+  if (voie.c.talents.some((t) => t.talentId === 'magie-des-arcanes')) voie.c.spells = [...new Set([...(voie.c.spells ?? []), ...essais])];
+  return voie;
 }
 
 /** Les lancers du lanceur `id` sur un combat, par sort : un sort réussi porte un effet s'il inflige des Blessures, si
