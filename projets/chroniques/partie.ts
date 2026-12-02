@@ -19,7 +19,7 @@ const sansPersistance = (): void => {};
 /** Une partie neuve aux dés de la graine `graine`, sur la carte du Reikland et ses scènes, ouverte à l'écran de campagne,
  *  où le temps passe (`laisserPasserLeTemps`) sans que le groupe soit en scène. */
 export function ouvrir(graine: number): PartieAuGroupe {
-  const { carte, scenes } = reikland(composerLeJeu(REGLES));
+  const { carte, scenes } = reikland(composerLeJeu({ regles: REGLES }));
   const campaignDoc = { scenes, startSceneId: scenes[0].id, narratif: emptyNarratif(), projet: null };
   return ouvrirAuGroupe(entreesDuJeu(graine, REGLES), JEU, sansPersistance, 0, { campaignDoc, worldMap: carte, screen: 'campaign' });
 }

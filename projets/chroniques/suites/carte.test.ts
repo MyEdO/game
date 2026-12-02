@@ -5,7 +5,7 @@ import { documentDeProjet, emptyNarratif } from '../../../src/noyau';
 import { parseProject } from '../../../src/noyau/worldMap';
 import { reikland } from '../reikland';
 
-const cat = composerLeJeu({});
+const cat = composerLeJeu({ regles: {} });
 const { carte, scenes } = reikland(cat);
 
 describe('la carte du Reikland', () => {
