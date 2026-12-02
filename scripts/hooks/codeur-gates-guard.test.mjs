@@ -8,13 +8,15 @@
 // un cardinal vivant. UN cas, nommé, prouve séparément que le hook lit bien cette table réelle.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluate, gatesDeLaCi } from './codeur-gates-guard.mjs'
+import { evaluate, gatesDeLaCi, lanceursAdmis } from './codeur-gates-guard.mjs'
 import { ECRIT_LU } from '../gates/toutes.mjs'
 import { lancerHook } from '../guards/lib/lancerHook.mjs'
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { contexteSonde } from '../guards/lib/sondeVitest.mjs'
+import { envDeDepotForge, instanceDeDepot } from '../guards/lib/depotGabarit.mjs'
+import { ajouterWorktree, depotDe, reussi } from '../guards/lib/gitPorte.mjs'
 
 
 /** Sortie BRUTE du répartiteur pour un payload de hook (stdin tel que l'hôte l'envoie). */
@@ -316,6 +318,37 @@ test('EXCEPTION : au site exact, raison littérale ; le segment suivant reste re
     'cd autre; node scripts/gates/sur-demande-utilisateur.mjs --raison demande --gates lint',
     'node scripts/gates/sur-demande-utilisateur.mjs --raison demande --gates lint; cd docs',
   ]) assert.equal(evaluate({ commande: cmd })?.decision, 'deny', cmd)
+})
+
+test('WORKTREES #5508 : le lanceur de chaque worktree du dépôt est admis, l\'homonyme d\'un autre dépôt refusé', () => {
+  const lanceur = 'scripts/gates/sur-demande-utilisateur.mjs'
+  const depot = instanceDeDepot({ fichiers: { [lanceur]: '' } })
+  const autre = instanceDeDepot({ fichiers: { [lanceur]: '' } })
+  const parent = mkdtempSync(join(tmpdir(), '5508-wt-'))
+  const arbre = join(parent, 'chantier').replaceAll('\\', '/')
+  try {
+    const principal = depotDe(depot.racine, { env: envDeDepotForge() })
+    assert.ok(reussi(ajouterWorktree(principal, { chemin: arbre, branche: 'chantier', depuis: 'HEAD', sansHooks: true })))
+    const sites = lanceursAdmis(principal)
+    const demande = ' --raison "demande utilisateur" --gates lint'
+    const relatif = `node ${lanceur}${demande}`
+    for (const dir of [arbre, depot.racine]) assert.equal(evaluate({ commande: relatif, contexte: { dir }, sites }), null, dir)
+    for (const racine of [arbre, depot.racine.replaceAll('\\', '/')]) {
+      assert.equal(evaluate({ commande: `node "${racine}/${lanceur}"${demande}`, contexte: { dir: parent }, sites }), null, racine)
+    }
+    for (const [commande, dir] of [
+      [`node "${autre.racine.replaceAll('\\', '/')}/${lanceur}"${demande}`, arbre],
+      [relatif, autre.racine],
+      [relatif, parent],
+      [relatif + '; npm run lint', arbre],
+      [relatif.replace('"demande utilisateur"', '"$RAISON"'), arbre],
+      [relatif.replace(' --raison "demande utilisateur"', ''), arbre],
+      [relatif.replace('--gates lint', '--gates inconnue'), arbre],
+      [`cd docs; ${relatif}`, arbre],
+    ]) assert.equal(evaluate({ commande, contexte: { dir }, sites })?.decision, 'deny', `${commande} depuis ${dir}`)
+  } finally {
+    for (const dir of [depot.racine, autre.racine, parent]) rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 test('DRIVER Codex : canal shell sans agent_type refuse une gate', () => {
