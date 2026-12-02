@@ -30,7 +30,7 @@ import {
   type UndercrewPenalty,
 } from '../engine/crewMorale';
 import { fromBrass, canAfford, formatMoney, type Money } from '../engine/money';
-import { partyMoneyTotal, payFromGroup } from './bourseFlow';
+import { partyMoneyTotal, payerLesGages } from './bourseFlow';
 import { cadenceAuto } from '../engine/cadence';
 import { deMonde, type RNG } from '../engine/dice';
 import { REGISTRES_DU_BORD, type BattleState, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
@@ -550,7 +550,7 @@ type MoraleRoll = { id: string; label: string; rolled: number };
  * la DÉCISION `decision` (id d'un facteur de paie de `PAY_CHOICES`, ou null = pas d'équipage salarié) PUIS
  * recalcul du Moral. Ne lit ni ne mute le store — prend le navire + le TOTAL des bourses du groupe (pour la
  * solvabilité), renvoie le navire recalculé + le coût à débiter (`costBrass`) + le procès-verbal ; le DÉBIT
- * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payFromGroup`. La solde =
+ * de groupe (gages, sans bénéficiaire unique) est appliqué par l'appelant via `payerLesGages`. La solde =
  * `payChoiceCostBrass(barème, decision)` (le barème `wageMul` de chaque choix, en donnée) ; un choix
  * GRATUIT (`wageMul: 0`, ou un groupe insolvable qui s'y replie) cumule la solde due dans `wagesOwed`. Le facteur de
  * paie et, sous `maladie` (`maladieFaitRage`, calculé par l'appelant), les facteurs `maladieFaitRage` de la donnée ne
@@ -651,7 +651,7 @@ function reglerLesSemaines(get: Get, set: SetFn, decision: string | null, week: 
   const bloc = { factorRolls: [] as MoraleRoll[], delta: 0, before: vessel.morale.score, after: vessel.morale.score, lines: [] as EntreeDuJournal[] };
   for (let w = vessel.morale.lastMoraleWeek + 1; w <= week; w++) {
     const out = resolveVesselWeek(vessel, partyMoneyTotal(get), decision, w, maladie, rng);
-    if (out.costBrass > 0) payFromGroup(get, set, fromBrass(out.costBrass), { motif: 'gagesDEquipage' });
+    if (out.costBrass > 0) payerLesGages(get, set, fromBrass(out.costBrass));
     vessel = out.vessel;
     set({ vessel });
     bloc.factorRolls.push(...out.factorRolls);

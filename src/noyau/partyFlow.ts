@@ -96,7 +96,19 @@ import { ecrireActeur } from './monde/combatants';
 import { releaseSeat } from './monde/seating';
 import type { Scene } from './monde/scene';
 import { persisterLeHeros } from './plateforme';
-import { creditBourse, patchDuCredit, payWithAllocation, perHead, refusDeBourse, soloPayer, totalDesBourses } from './bourseFlow';
+import {
+  creditBourse,
+  patchDuCredit,
+  payerLesGages,
+  payWithAllocation,
+  perHead,
+  refusDeBourse,
+  refusDuMontant,
+  soloPayer,
+  totalDesBourses,
+} from './bourseFlow';
+import { gagesHebdo, semaineCourante } from '../engine/gages';
+import { entreeDeFait, faitDeGages } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -105,7 +117,7 @@ import { nomDuPorteur, poserLObjet } from './objetsAuSol';
 
 import type { Get, Set, SetDesClesReservees } from './flowTypes';
 import { battleRng } from './battleRng';
-import { herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
+import { carriereDeLEngagement, herosDeLEngagement, richesseDeLEngagement, verdictDEngagement, type HerosEngage } from './creation/engagement';
 import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { EtatDAvancement } from './monde/advancement';
 import { activiteDuChangement, refusDuChangementDeCarriere } from './verdictsDInterlude';
@@ -1031,12 +1043,14 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
  *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531). */
-export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie: IdDeCompagnie | null = null): void {
+export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie: IdDeCompagnie | null = null, options: OptionsDeRecrutement = {}): void {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
   const recrue = recrutement(s, heros, compagnie);
-  if ('refus' in recrue) {
-    compositionRefusee(get, set, recrue.refus);
+  const avance = 'refus' in recrue ? undefined : avanceDesGages(s, heros, recrue.entree, options);
+  const refus = 'refus' in recrue ? recrue.refus : avance && refusDuMontant(s, avance.montant, avance.cotisation);
+  if ('refus' in recrue || refus) {
+    compositionRefusee(get, set, refus ?? null);
     return;
   }
   const { entree, seat } = recrue;
@@ -1061,6 +1075,22 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   }
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
+  if (avance) {
+    payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: recrute.id });
+    set((etat) => ecrireActeur(etat, recrute.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
+    get().ecrireAuJournal(entreeDeFait(recrute, faitDeGages(recrute, toBrass(avance.montant))));
+  }
+}
+
+/** Ce qu'un recrutement engage : à gages, sa première semaine payée d'avance par sa compagnie. MyEdO/game#5222 */
+export interface OptionsDeRecrutement { aGages?: true }
+
+/** La première semaine de gages que coûte `heros`, recruté à gages à l'entrée `entree`, et la cotisation de la compagnie
+ *  qu'il rejoint ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
+function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'>, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie | null } } | undefined {
+  if (!options.aGages) return undefined;
+  const compagnie = entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie;
+  return { montant: gagesHebdo(carriereDeLEngagement(heros)), cotisation: { compagnie } };
 }
 
 /**
@@ -1131,7 +1161,19 @@ function patchDuRenvoi(
   const total = totalDesBourses(places.map((place) => place.heros));
   const allocation = parTete ? perHead(engages.length ? engages : effectif, total) : doyen ? soloPayer(doyen.id, total) : {};
   const credit = doyen && toBrass(total) > 0 ? patchDuCredit(s, idNeuf, allocation, undefined, s.catalogue) : undefined;
-  const compagnies = credit?.compagnies ?? s.compagnies;
+  return {
+    ...credit,
+    ...patchDuRetrait(s, places, credit ?? s),
+    possessions: doyen
+      ? s.possessions.map((p) => ids.has(p.ownerId) ? { ...p, ownerId: doyen.id } : p)
+      : s.possessions,
+  };
+}
+
+/** Retire les héros des `places` du groupe et des réserves de `apres`, leur possession réseau et leur rang levés, sans
+ *  rien léguer : bourse et possessions restent les leurs. Le retrait commun du renvoi et du départ. MyEdO/game#5222 */
+function patchDuRetrait(s: Jeu, places: readonly PlaceDuHeros[], apres: Pick<Jeu, 'party' | 'compagnies'>) {
+  const ids = new Set(places.map((place) => place.heros.id));
   const ownership = { ...s.net.ownership };
   const rangs = rangsDuGroupe(s);
   for (const id of ids) {
@@ -1139,17 +1181,21 @@ function patchDuRenvoi(
     delete rangs[id];
   }
   return {
-    ...credit,
     successionDeDestinee: places.reduce((succession, { heros }) => retirerPourLaDestinee(succession, heros), s.successionDeDestinee),
-    party: (credit?.party ?? s.party).filter((h) => !ids.has(h.id)),
-    compagnies: compagnie !== null && places.some((place) => place.ou === 'reserve')
-      ? avecLaReserve(compagnies, compagnie, (r) => r.filter((m) => !ids.has(m.heros.id)))
-      : compagnies,
-    possessions: doyen
-      ? s.possessions.map((p) => ids.has(p.ownerId) ? { ...p, ownerId: doyen.id } : p)
-      : s.possessions,
+    party: apres.party.filter((h) => !ids.has(h.id)),
+    compagnies: places.some((place) => place.ou === 'reserve')
+      ? apres.compagnies.map((c) => ({ ...c, reserve: c.reserve.filter((m) => !ids.has(m.heros.id)) }))
+      : apres.compagnies,
     net: { ...s.net, ownership, rangs },
   };
+}
+
+/** Le héros `heroId` quitte la partie sans succession ni refus de siège, avec sa bourse et ses possessions : le départ
+ *  d'un membre à gages impayé. LDB 75 l.5 ; MyEdO/game#5222 */
+export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
+  const s = get();
+  const place = placeDuHeros(s, heroId);
+  if (place) set({ ...patchDuRetrait(s, [place], s), possessions: s.possessions.filter((p) => p.ownerId !== heroId) });
 }
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
@@ -1365,7 +1411,7 @@ export function sortiesDuGroupe(_get: Get, set: Set) {
 
 export function creerActionsDuGroupe(get: Get, set: Set) {
   return {
-    recruterLeHeros: (heros, compagnie) => recruterLeHeros(get, set, heros, compagnie),
+    recruterLeHeros: (heros, compagnie, options) => recruterLeHeros(get, set, heros, compagnie, options),
     renvoyerLeHeros: (heroId) => renvoyerLeHeros(get, set, heroId),
     creerLaCompagnie: (label) => creerLaCompagnie(get, set, label),
     changerDeCompagnie: (herosPlaceId, compagnie) => changerDeCompagnie(get, set, herosPlaceId, compagnie),

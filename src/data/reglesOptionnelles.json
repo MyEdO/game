@@ -909,6 +909,20 @@
     "hint": "Quantité disponible d’un objet en stock dans une cité. La valeur par défaut de 99 représente un stock pratiquement illimité. Réduisez-la pour représenter le rationnement."
   },
   {
+    "id": "gages-taux-pct",
+    "type": "reglesOptionnelles",
+    "label": "Gages des mercenaires (%)",
+    "ref": "LDB 75 l.5",
+    "maison": "LDB 75 l.5 laisse au MJ d’augmenter ou de réduire la paie d’un mercenaire selon sa personnalité et les circonstances locales. Par défaut, le barème du livre s’applique tel quel.",
+    "group": "Marché",
+    "kind": "param",
+    "default": 100,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
+  },
+  {
     "id": "jeux-de-taverne",
     "type": "reglesOptionnelles",
     "label": "Jeux de taverne",
