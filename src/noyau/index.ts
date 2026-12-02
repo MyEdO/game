@@ -10,7 +10,7 @@ export type { InitialisationDuRecrute } from './creation/engagement';
 export * from './vocabulaireDesModeles';
 export {
   creerPartie,
-  refusDeRenouvelerLeReposDuLieu,
+  refusDePoserLeReposDeLEtablissement,
   type Partie,
   type Intention,
   type EntreesDeLaPartie,
@@ -626,7 +626,8 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc } from './worldMap';
+export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc, type ReposDAuberge, type WorldMap } from './worldMap';
+export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';

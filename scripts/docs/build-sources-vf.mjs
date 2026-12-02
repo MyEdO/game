@@ -52,8 +52,8 @@ function rendu() {
 **Périmètre mesuré / angles morts** — les chemins \`Source/…\` et abréviations ci-dessous sont LUS depuis
 \`src/data/books.json\` (\`id\`/\`abbr\`/\`dir\`) : un livre renommé/déplacé casse ce script au lieu de laisser le
 \`.md\` mentir. Le compte « ${extractedCount} livres » (paragraphe Atlas) = nombre d'entrées de \`books.json\` portant
-un champ \`dir\` (livre effectivement extrait sous \`Source/\`) ; un livre \`language: "VF"\` SANS \`dir\` (ex.
-Aventures à Ubersreik II) est une édition française CONNUE mais NON
+un champ \`dir\` (livre effectivement extrait sous \`Source/\`) ; un livre \`language: "VF"\` SANS \`dir\` (ex. les
+bestiaires d'auteur ${abbr('guide-frenchy')} et ${abbr('bestiaire-non-officiel')}) est une édition française CONNUE mais NON
 EXTRAITE — ce script ne peut pas distinguer « pas de VF » de « VF pas encore sourcé », il rapporte l'un ou
 l'autre selon le champ \`dir\`, jamais une hypothèse. Le reste (chapitres, périmètres par passage, arbitrages
 datés, méthodologie d'extraction) est de l'ÉDITORIAL fixé dans ce script, non re-dérivé à chaque run — une
@@ -160,6 +160,15 @@ Au moindre doute, **lire le \`.md\` et citer**
   autorisé 2026-07-10 (arbitrage par-passage). Périmètre constaté : **appendice I « Gnomes »**
   (espèce jouable, \`species.json\`), **« Jeux de taverne »** (\`tavernGames.json\`), des entrées de
   \`gods.json\`, \`talents.json\` et \`trappings.json\`.
+- **${abbr('indispensables-sorts-de-sullasara')}** (${book('indispensables-sorts-de-sullasara').label}) = \`${dir('indispensables-sorts-de-sullasara')}\`
+  — grimoire de **sorts des huit Domaines** (ch.8-15 : Bête, Lumière, Métal, Vie, Cieux, Ombres, Mort, Feu ; ch.6-7
+  présentation) et **cartes de sorts** (ch.16, reprise en cartes des mêmes sorts). Curation \`src/data\` à la main (tag
+  \`source.book: "${book('indispensables-sorts-de-sullasara').id}"\`) ; tout passage de règle curé s'ajoute au périmètre ici.
+- **${abbr('batiments-du-reikland')}** (${book('batiments-du-reikland').label}) = \`${dir('batiments-du-reikland')}\` — cadre :
+  bâtiments types (ch.5 commerciaux, ch.6 habitations, ch.7 auberges et tavernes, ch.8 municipaux, ch.9 religieux),
+  chacun avec un exemple nommé et une accroche d'aventure. Aucun passage de règle curé.
+- **${abbr('monuments-du-reikland')}** (${book('monuments-du-reikland').label}) = \`${dir('monuments-du-reikland')}\` — cadre :
+  cinq monuments notables (ch.4), leurs secrets et accroches d'aventure. Aucun passage de règle curé.
 - **${abbr('vents-de-la-magie')}** (Les Vents de Magie / *Winds of Magic*) = \`${dir('vents-de-la-magie')}\` —
   supplément **magie des 8 Collèges** (autorisé 2026-07-22, extrait Marker). Périmètre :
   **règles d'incantation RÉVISÉES** (ch.2 — le livre déclare *remplacer* LDB 46-51 : Focalisation,
@@ -226,8 +235,13 @@ Au moindre doute, **lire le \`.md\` et citer**
 - Tome 4 : \`${dir('rat-cornu')}\` (${abbr('rat-cornu')}, scénario) + \`${dir('rat-cornu-compagnon')}\`.
 - Suppléments VF dispo : \`${book('altdorf-couronne-de-l-empire').label}\`,
   \`${book('aventures-a-ubersreik-1').label}\` (extrait : \`${dir('aventures-a-ubersreik-1')}\`),
-  \`${book('middenheim').label}\`, \`${book('nuits-agitees-et-dures-journees').label}\`,
-  \`${book('boite-d-initiation').label}\` (+ \`WH4_FR_BI_Livre_Aventure\` / \`…_Ubersreik\`).
+  \`${book('aventures-a-ubersreik-2').label}\` (${abbr('aventures-a-ubersreik-2')}, \`${dir('aventures-a-ubersreik-2')}\`),
+  \`${book('middenheim').label}\`, \`${book('nuits-agitees-et-dures-journees').label}\`.
+- Aventures VF (scénario) : ${abbr('nuit-de-sang')} \`${dir('nuit-de-sang')}\`, ${abbr('ce-qui-frappe')} \`${dir('ce-qui-frappe')}\`,
+  ${abbr('ce-sont-tes-funerailles')} \`${dir('ce-sont-tes-funerailles')}\`, ${abbr('l-enfer-deferle-sur-hallt')} \`${dir('l-enfer-deferle-sur-hallt')}\`.
+- **Exclu des règles** (\`docs/raw/sources.md\` § *EXCLU des règles*) : \`${book('boite-d-initiation').label}\`
+  (${abbr('boite-d-initiation')}, fiche « À lire en premier » et prétirés : \`${dir('boite-d-initiation')}\` ;
+  + \`WH4_FR_BI_Livre_Aventure\` / \`…_Ubersreik\`).
 `
 
   // COMPLÉTUDE — tout livre du registre porteur d'un `dir` FIGURE dans la page : un livre extrait sous

@@ -869,12 +869,12 @@ const champsSauf = (schema: unknown, exclues: readonly string[]): CheminsOfferts
 
 /** Les champs qu'offre le formulaire d'un lieu : chacun de son schéma, hors de son identifiant, de sa position sur la
  *  carte (`pos`, donnée spatiale), de ses établissements et de ses points d'intérêt ; de chacun de ses établissements, à
- *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant et ses factions présentes, son type et son identifiant posés à sa création
+ *  son rang, son nom, son accès réservé (`champsDAcces`), son tenant, ses factions présentes et sa scène, son type et son identifiant posés à sa création
  *  (`etablissementAjoute`), et, s'il héberge
  *  (`estUnHebergement`), la qualité de son repos et, de chacune de ses offres déclarées, à son rang, chaque champ hors de
  *  son identifiant, l'offre s'ajoutant et se retirant par ses écrivains (`offreAjoutee`, `offreRetiree`) ; de chacun de
  *  ses points d'intérêt, à son rang, son icône et, s'il mène à une scène, son nom, sa position posée au plan, sa cible
- *  par son écrivain (`ciblerPoi`). #3606 #4277 */
+ *  par son écrivain (`ciblerPoi`). #3606 #4277 MyEdO/game#5474 */
 const CHAMPS_DE_LA_CALE_SECHE = ['constructeurDeBateaux', 'materiauxCaleSeche'] as const;
 const CHAMPS_DU_LIEU = champsSauf(mapPlaceSchema, ['id', 'pos', 'services', 'poi', ...CHAMPS_DE_LA_CALE_SECHE]);
 const CHAMPS_DE_L_OFFRE = champsSauf(offreDAubergeSchema, ['id']);
@@ -891,6 +891,7 @@ const champsDuLieu = (lieu: MapPlace): CheminsOfferts => [
     ['services', i, 'refus'],
     ['services', i, 'tenant'],
     ['services', i, 'presences'],
+    ['services', i, 'scene'],
     ...(estUnHebergement(sv) ? [['services', i, 'rest', 'quality'], ...champsDesOffres(['services', i, 'rest'], sv.rest?.offres)] : []),
   ]),
   ...(lieu.poi ?? []).flatMap((p, i) => [...(p.sceneId ? [['poi', i, 'label']] : []), ['poi', i, 'icon']]),

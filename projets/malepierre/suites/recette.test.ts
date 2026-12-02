@@ -16,6 +16,8 @@ import { buildScene } from '../../../src/noyau/mapSpec';
 import type { Scene } from '../../../src/noyau/monde/scene';
 import type { Combatant } from '../../../src/engine/types';
 import { maxBy } from '../../../src/engine/pick';
+import { semaineCourante } from '../../../src/engine/gages';
+import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { ouvrir, recharger, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
@@ -78,14 +80,14 @@ describe('recette du projet malepierre', () => {
     expect(brouillonDeLaPartie(7, 1).procedure).toBe('5e');
   });
 
-  it('deux bandes se recrutent par les gestes du noyau, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
+  it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
     const o = ouvrir(11);
     expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande adverse'] }).issue).toBe('appliquee');
     const adverse = o.partie.etat().compagnies.find((c) => c.id !== o.partie.etat().compagnieDuGroupe)!;
-    const recruter = (i: number, compagnie?: string) =>
-      o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(11, i)) }, compagnie] }).issue;
-    for (let i = 0; i < 15; i++) expect(recruter(i), `recrue ${i} de la bande du joueur`).toBe('appliquee');
-    for (let i = 15; i < 20; i++) expect(recruter(i, adverse.id), `recrue ${i} de la bande adverse`).toBe('appliquee');
+    const recruter = (i: number, chef: boolean, compagnie?: string) =>
+      o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(11, i)) }, compagnie, chef ? {} : { aGages: true }] }).issue;
+    for (let i = 0; i < 15; i++) expect(recruter(i, i === 0), `recrue ${i} de la bande du joueur`).toBe('appliquee');
+    for (let i = 15; i < 20; i++) expect(recruter(i, i === 15, adverse.id), `recrue ${i} de la bande adverse`).toBe('appliquee');
     const s = o.partie.etat();
     const bandeAdverse = s.compagnies.find((c) => c.id === adverse.id)!.reserve.map((m) => m.heros);
     expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
@@ -93,8 +95,19 @@ describe('recette du projet malepierre', () => {
       expect(h.progression, `${h.label} n’est pas créé en 5e`).toBe('5e');
       expect(h.items?.length, `${h.label} n’a reçu aucune dotation de carrière`).toBeGreaterThan(0);
     }
+    for (const bande of [s.party, bandeAdverse]) {
+      const [chef, ...membres] = bande;
+      expect(chef!.gages, `${chef!.label}, le chef, n’est pas à gages`).toBeUndefined();
+      for (const h of membres) expect(h.gages, `${h.label} n’a pas sa première semaine payée`).toEqual({ payeeJusqua: semaineCourante(s) });
+    }
+    const faits = s.journal.flatMap((e) => (e.sorte === 'fait' ? [e.fait] : []));
+    const payes = faits.filter((f) => f.genre === 'gages');
+    expect(payes.map((f) => f.cible)).toEqual([...s.party.slice(1), ...bandeAdverse.slice(1)].map((h) => h.id));
+    const richesse = toBrass({ gold: 100, silver: 0, brass: 0 });
+    expect(faits.filter((f) => f.genre === 'argent' && f.valeur === richesse).map((f) => f.cible), 'la richesse de départ va au chef de chaque bande').toEqual([s.party[0]!.id, bandeAdverse[0]!.id]);
     const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
     expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
+    expect(rechargee.compagnies.map((c) => c.richesseVersee), 'chaque bande a reçu sa richesse de départ, une fois').toEqual([true, true]);
   });
 
   it('les membres d’une bande se lient à son patron ; mort, son meilleur Homme de main en Commandement lui succède, et la succession revient de la sauvegarde', () => {

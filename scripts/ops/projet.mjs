@@ -19,8 +19,8 @@ const partieDuProjet = (nom) => `/** Le point d'entrée du projet ${nom} : sa pa
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { snapshotSave, type SaveGame } from '../../src/noyau';
 
-/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, et aucune réserve. */
-const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false };
+/** Ce que le projet déclare à l'ouverture de sa partie : les héros qu'engage son groupe, aucun contenu de projet, aucune succession de patron, aucune réserve, et aucune richesse de départ de compagnie. */
+const JEU: JeuOuvert = { tailleDuGroupe: 4, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null };
 /** Les règles maison du projet. */
 const REGLES = {};
 /** Le projet ne garde aucun héros hors de sa sauvegarde. */

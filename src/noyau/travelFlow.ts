@@ -78,6 +78,7 @@ import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
 import { rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
 import { t } from '../i18n';
+import { positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -1333,10 +1334,11 @@ function applyEreintant(get: Get, set: Set, avant: EntreeDuJournal[] = []) {
   return { applique: [...avant, ...lines], insert };
 }
 
-/** Pourquoi la carte du monde ne s'ouvre pas : en combat, ou sans carte ; `null` sinon. Verdict de `ouvrirLaCarte` et de
- *  l'effet `openWorldMap`. PUR. */
-export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap'>): string | null {
-  return refusEnCombat('carte.refus.enCombat')(s) ?? (s.worldMap ? null : t('carte.refus.sansCarte'));
+/** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`
+ *  sinon. Verdict de `ouvrirLaCarte`, de l'effet `openWorldMap` et du geste d'exploration (`gestesSansScene`). PUR. */
+export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): string | null {
+  return refusEnCombat('carte.refus.enCombat')(s)
+    ?? (!s.worldMap ? t('carte.refus.sansCarte') : positionDuGroupe(s) || s.travelPlan ? null : t('carte.refus.horsDesLieux'));
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {

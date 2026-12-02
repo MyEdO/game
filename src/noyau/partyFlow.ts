@@ -108,7 +108,7 @@ import {
   totalDesBourses,
 } from './bourseFlow';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDeGages } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -1043,7 +1043,8 @@ export function partieEnCours(s: Pick<Jeu, 'scene' | 'pendingCampaign'>): boolea
  *  du transport pour un intent), au rang `rangDAjout` — point d'entrée UNIQUE de la composition d'équipe (PartyScreen, HeroSelector,
  *  créateur), le héros bâti par le noyau de `heros` (`herosDeLEngagement`), refusé par `refusDAjoutAuGroupe` ou par
  *  le brouillon incomplet. Les possessions aux dés d'un pré-tiré se tirent d'abord, puis sa Richesse de départ (`richesseDeLEngagement`, LDB 05 l.578-583), tirée ICI seul au RNG du
- *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531). */
+ *  jeu (`battleRng`), crédite SA propre Bourse (SOCLE POSSESSIONS §8, #531), comme la richesse de départ de sa compagnie
+ *  qu'il reçoit s'il est le premier qu'elle recrute (`richesseDeLaCompagnie`, MyEdO/game#5202). */
 export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagnie?: IdDeCompagnie, options: OptionsDeRecrutement = {}): void {
   const s = get();
   // Tout refus se juge AVANT de bâtir : un geste refusé ne consomme aucun id (#2907).
@@ -1076,6 +1077,12 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   }
   creditBourse(get, set, recrute.id, wealth);
   get().ecrireAuJournal(ligneDeTexte(t('pf.startingWealth', { name: nomDe(recrute), money: formatMoney(wealth) })));
+  const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
+  if (richesse) {
+    creditBourse(get, set, recrute.id, richesse.montant);
+    set((etat) => ({ compagnies: etat.compagnies.map((c) => (c.id === richesse.compagnie ? { ...c, richesseVersee: true as const } : c)) }));
+    get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
+  }
   if (avance) {
     payerLesGages(get, set, avance.montant, { ...avance.cotisation, sauf: recrute.id });
     set((etat) => ecrireActeur(etat, recrute.id, (h) => ({ ...h, gages: { payeeJusqua: semaineCourante(etat) } })));
@@ -1090,8 +1097,18 @@ export interface OptionsDeRecrutement { aGages?: true }
  *  qu'il rejoint ; rien sans gages. LDB 75 l.5 ; CRB 101 l.13 */
 function avanceDesGages(s: Pick<Jeu, 'compagnieDuGroupe'>, heros: HerosEngage, entree: EntreeDuRecrute, options: OptionsDeRecrutement): { montant: Money; cotisation: { compagnie: IdDeCompagnie } } | undefined {
   if (!options.aGages) return undefined;
-  const compagnie = entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie;
-  return { montant: gagesHebdo(carriereDeLEngagement(heros)), cotisation: { compagnie } };
+  return { montant: gagesHebdo(carriereDeLEngagement(heros)), cotisation: { compagnie: compagnieDeLEntree(s, entree) } };
+}
+
+/** La compagnie que rejoint un recruté entré à `entree`. */
+const compagnieDeLEntree = (s: Pick<Jeu, 'compagnieDuGroupe'>, entree: EntreeDuRecrute): IdDeCompagnie =>
+  (entree.ou === 'groupe' ? s.compagnieDuGroupe : entree.compagnie);
+
+/** La richesse de départ (`richesseDeDepartDeCompagnie`) que la compagnie `compagnie` verse à sa recrue, si elle ne l'a
+ *  jamais versée (`Compagnie.richesseVersee`) ; rien sinon. MyEdO/game#5202 */
+function richesseDeLaCompagnie(s: Pick<Jeu, 'compagnies' | 'richesseDeDepartDeCompagnie'>, compagnie: IdDeCompagnie): { montant: Money; compagnie: IdDeCompagnie } | undefined {
+  const montant = s.richesseDeDepartDeCompagnie;
+  return montant && !compagnieParId(s, compagnie)?.richesseVersee ? { montant, compagnie } : undefined;
 }
 
 /**
@@ -1280,7 +1297,7 @@ export function refusDeChangerDeCompagnie(
 }
 
 /** Passe le héros `heroId` de sa réserve à celle de la compagnie `compagnie`, avec sa bourse et ses possessions, qu'il
- *  porte, à aucun lieu (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
+ *  porte, sans logement (`installerLeMembre`) ; refusé par `refusDeChangerDeCompagnie`. MyEdO/game#5303 */
 export function changerDeCompagnie(get: Get, set: Set, heroId: string, compagnie: IdDeCompagnie): void {
   const refus = transfererLeReserviste(get(), set, heroId, compagnie, false);
   if (refus) compositionRefusee(get, set, refus);
@@ -1420,7 +1437,7 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     affecterAuPatron: (herosPlaceId, patronId) => affecterAuPatron(get, set, herosPlaceId, patronId),
     engagerLeHeros: (heroId) => engagerLeHeros(get, set, heroId),
     mettreEnReserve: (heroId) => mettreEnReserve(get, set, heroId),
-    installerLeMembre: (membreId, sceneId) => installerLeMembre(get, set, membreId, sceneId),
+    installerLeMembre: (membreId, logement) => installerLeMembre(get, set, membreId, logement),
     remplacerLeHeros: (heroId, heros) => remplacerLeHeros(get, set, heroId, heros),
     equiperLObjet: (uid, porte) => equiperLObjet(get, set, uid, porte),
     rangerLObjet: (uid, containerUid) => rangerLObjet(get, set, uid, containerUid),

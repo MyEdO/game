@@ -1,0 +1,9 @@
+*Pages PDF 3*
+
+#### <span id="page-2-0" data-folio="3"></span>**Résumé de l'aventure**
+
+De mystérieuses attaques sur un tronçon précis du fleuve ont lieu depuis ces sept dernières années. Des bateaux sont découverts vidés de leur cargaison et de leur équipage. Seuls les ravages d'une attaque subsistent. La cause reste introuvable, malgré la surveillance et plusieurs enquêtes des patrouilleurs fluviaux locaux. Un groupe de patrouilleurs fluviaux a d'ailleurs disparu récemment, leur bateau a été retrouvé à la dérive avec le pont inondé de sang.
+
+Un culte de pirates fluviaux dirigé par Meinard Links, un fervent adepte de Khaine, est à l'origine de ces attaques. Une magie noire dissimule leur île et leur bateau, provenant du crâne enchanté du tristement célèbre capitaine pirate Klaas le Sanglant, aujourd'hui entre les mains de Meinard. Toutes les tueries de la région ont provoqué une concentration stagnante de *Shyish* et de *Dhar*, laissant de nombreuses âmes incapables d'avancer. Celles-ci s'attardent dans la région sous forme de créatures mortes-vivantes. Et, malheureusement, la magie qui dissimule la cachette des pirates et leur bateau empêche aussi les morts-vivants de se venger.
+
+Une nuit, les Personnages entendent des coups sur la coque de leur bateau. Ils doivent découvrir l'origine morte-vivante de ce bruit et un moyen de communiquer avec les entités vengeresses. Une fois la communication établie et la confiance instaurée, les nouveaux venus demandent aux Personnages de trouver l'île des pirates afin de les traduire en justice. Les morts-vivants proposent leur aide, mais les Personnages doivent d'abord se rendre au cœur du campement des pirates afin de détruire le crâne maudit. Ils se retrouvent ensuite piégés par les pirates sanguinaires qui les entourent. Pourront-ils repousser les pirates assez longtemps pour que leurs alliés morts-vivants viennent à leur secours ?

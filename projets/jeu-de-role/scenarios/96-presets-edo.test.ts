@@ -27,7 +27,7 @@ describe('Presets EDO — specs de Compétence keyées par ID (MSRC 7 l.13)', ()
 
   it('Josef Quartjin : le +1 DR de Navigation fluviale part (MSRC 7 l.13)', () => {
     const josef = spawnPreset('edo-josef-quartjin');
-    expect(savoirVoiesFluvialesBonus(josef)).toBeGreaterThan(0);
+    expect(savoirVoiesFluvialesBonus(josef, CAT)).toBeGreaterThan(0);
   });
 
   it('Phillipe Descartes : Projectiles (Poudre noire) est interrogeable par son id', () => {

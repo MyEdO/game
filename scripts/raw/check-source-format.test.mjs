@@ -127,6 +127,22 @@ test('ancre-seule : une ancre SEULE sur sa ligne est un écart, la même INLINE 
   )
 })
 
+test('#5520 ancre-seule : une ancre SANS `data-folio` seule sur sa ligne est un écart, la même INLINE ne l’est pas', () => {
+  const nue = {
+    nom: '01 - X.md',
+    texte: '*Pages PDF 6-8*\n\n<span id="page-5-0" data-folio="3"></span>Du texte.\n\n<span id="page-6-0"></span>\n',
+  }
+  assert.deepEqual(
+    sitesDuDossier(DIR, [nue]).filter((s) => s.famille === 'ancre-seule').map((s) => [s.ref, s.nombre]),
+    [['ancre(s) seule(s)', 1]],
+  )
+  assert.deepEqual(
+    sitesDuDossier(DIR, [{ ...nue, texte: nue.texte.replace('<span id="page-6-0"></span>\n', '<span id="page-6-0"></span>Suite.\n') }])
+      .filter((s) => s.famille === 'ancre-seule'),
+    [],
+  )
+})
+
 test('nom-de-signet : un titre de fichier qui est un signet Word est NOMMÉ, fichier par fichier', () => {
   assert.ok(estNomDeSignet('_GoBack'))
   assert.ok(estNomDeSignet('_gjdgxs'))

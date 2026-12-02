@@ -138,6 +138,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const premiereAube = aubeApresNuits(depart, 1);
     const banc = ouvrirLeBanc({ graine: 5277, etat: {
       screen: 'interlude', ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), party: [victime, allie], gameTime: depart,
+      worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] },
       lastUpkeepDay: dayIndex(depart), lastNightDay: dayIndex(depart),
       interlude: { phase: 'activities', weeks: 3 / joursParSemaine(), perHero: {
         v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },

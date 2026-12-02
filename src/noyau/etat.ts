@@ -5,6 +5,7 @@ import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
+import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
 import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
@@ -485,27 +486,21 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
- *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
-export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
-
-/** Le lieu où se tient un membre de la réserve, et la minute de jeu depuis laquelle il s'y tient. LDB 09 l.265 ;
- *  MyEdO/game#5302 */
-export interface LieuDuMembre {
-  scene: SceneDuLieu;
+/** Le logement d'un membre de la réserve : le nœud de la carte de l'état où il se tient (`noeud`), et la minute de jeu
+ *  depuis laquelle il s'y tient. LDB 09 l.265 ; MyEdO/game#5474 */
+export interface Logement {
+  noeud: RefDeLieu;
   depuis: number;
 }
 
-/** Le lieu quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
-export interface SejourDeLaReserve extends LieuDuMembre {
-  jusqua: number;
-}
+/** Le logement quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
+export type SejourDeLaReserve = Logement & { jusqua: number };
 
-/** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
- *  l'entretien de son sac). MyEdO/game#5302 */
+/** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
+ *  le temps ne lui joue que l'entretien de son sac). MyEdO/game#5302 ; MyEdO/game#5474 */
 export interface MembreDeLaReserve {
   heros: Combatant;
-  lieu: LieuDuMembre | null;
+  lieu: Logement | null;
   sejoursPasses?: SejourDeLaReserve[];
 }
 
@@ -516,6 +511,8 @@ export interface Compagnie {
   label: string;
   reserve: MembreDeLaReserve[];
   position: RefDeLieu | null;
+  /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
+  richesseVersee?: true;
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -556,6 +553,10 @@ export interface EtatDeJeu {
   /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
    *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
   tientUneReserve: boolean;
+  /** La richesse de départ d'une compagnie, déclaration que l'hôte pose à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) : le premier membre recruté dans une compagnie la reçoit, une fois par compagnie
+   *  (`Compagnie.richesseVersee`) ; `null` : aucune. MyEdO/game#5202 */
+  richesseDeDepartDeCompagnie: Money | null;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -1000,6 +1001,7 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
     compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
     tientUneReserve: false,
+    richesseDeDepartDeCompagnie: null,
     site: null,
     meneurChoisi: null,
     scene: null,

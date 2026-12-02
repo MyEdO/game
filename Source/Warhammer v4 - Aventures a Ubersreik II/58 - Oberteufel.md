@@ -1,0 +1,21 @@
+*Pages PDF 101-102*
+
+## <span id="page-100-0" data-folio="100"></span>**OBERTEUFEL**
+
+Oberteufel est un village situé sur la Teufel, où les bateliers peuvent se rafraîchir à l'auberge Les culottes de la Loutre et s'assurer que leurs bateaux sont en sécurité à quai. Les gardes d'Oberteufel sont réputés pour leur vigilance et leur incorruptibilité.
+
+Tous les habitants d'Oberteufel mènent une vie de discipline et de droiture. Cette attitude est grandement due à son dirigeant, un répurgateur à la retraite du nom de Klaus Laufft, qui a remodelé la population à son image. Les bâtiments et les quais sont nettoyés chaque semaine et, chaque matin, les villageois se rendent à la chapelle de Sigmar pour y prier.
+
+### LES PIEDS DANS LE PLAT
+
+La dévotion sans faille de Klaus pour la pureté d'Oberteufel est motivée par un terrible secret : Klaus est en réalité un mutant. Bien qu'ayant passé une grande partie de sa vie à mettre à mal les sorciers dissidents et les mutants, il a été incapable de se soumettre à un traitement similaire lorsque ses pieds se sont tout à coup transformés en une paire de nageoires à écailles argentées. Klaus porte une large paire de bottes pour cacher cette affliction et considère que la douleur engendrée constitue une pénitence suffisante. Cependant, une habitante du village, Hilda Borgenfeur, a découvert son secret après avoir remarqué un beau soir que l'ancien répurgateur trempait ses membres contre nature dans un étang. Consciente que porter seule l'accusation la mettra certainement dans le pétrin, et par ailleurs désireuse de mettre fin à ce qu'elle considère comme une religiosité excessive, Hilda souhaite que les Personnages démasquent le mutant. Lui viendront-ils en aide ? En cas de réussite, que feront-ils lorsqu'ils découvriront que la plupart des habitants étaient déjà au courant ?
+
+### <span id="page-101-0" data-folio="101"></span>ALLER SIMPLE
+
+- Les Sabot-Tempête vénèrent l'ogre dragon, Skarnarek, endormi à environ cinq milles de là dans un défilé au sommet d'une montagne. La chamane Sabot-Tempête G'farr Corne-tordue a eu des visions du Royaume du Chaos : elle parviendra à réveiller leur dieu grâce à une infusion concoctée à partir des bons ingrédients magiques. Malheureusement, elle ne sait pas comment se les procurer, car la plupart sont des plantes qui poussent dans la Lande de Zerzaust ou dans la vallée du Reik. Peut-être que si la tribu trouve les bons intermédiaires, elle pourra se faire aider par des demi-portions facilement manipulables ?
+- Les Personnages tombent par hasard sur un homme blessé au pied de la Crête de Nagel, occupé à soigner ses blessures dans la rivière. Son nom est Wurmat Kohn, agent des Trott. Kohn a besoin d'aide pour monter dans les grottes et explique aux Personnages qu'il doit contacter des éclaireurs du Duc. Il souligne le fait qu'ils seront grassement payés, ce qui ne devrait pas être un problème puisqu'il ne s'attend pas à ce que le groupe redescende une fois l'accord conclu.
+
+### LE BON VIEUX TEMPS
+
+- Par le passé, Karsten Rugger introduisait de nombreuses marchandises illégalement en passant par Alteberg, où la contrebande de Bretonnie était cachée dans le charbon et transportée à Ubersreik. Mais avec Absolem Trott aux commandes et le regard aiguisé d'Altdorf sur la guilde, les anciennes routes ne sont plus aussi viables qu'avant. Peut-être que s'il trouvait un groupe d'aventuriers ouverts d'esprit, il pourrait remettre l'ancienne route en service ?
+- Au fond d'une ruelle de Flussberg se trouve une boutique d'antiquités poussiéreuses marquée par le signe d'une plume d'oie. L'intérieur faiblement éclairé renferme un véritable trésor d'objets étranges et d'œuvres d'art moisies. Eustacia Meyrink en est la propriétaire, une vieille femme mince qui regarde les visiteurs avec une profonde suspicion. À l'insu des habitants, « Eustacia » était autrefois Agata Prinz, membre du Collège de l'Ordre de la Lumière d'Altdorf. Elle a fui le collège lorsque le sorcier Egrimm van Horstmann s'est révélé être un adepte de Tzeentch. Par la suite, elle a été innocentée d'hérésie, mais un sorcier rival a donné son nom aux répurgateurs, si bien qu'elle a dû fuir Altdorf sous une nouvelle identité. La semaine dernière, elle a reçu la visite de l'agent du Duc, Rikard Fischer, qui a découvert qui elle était autrefois.
