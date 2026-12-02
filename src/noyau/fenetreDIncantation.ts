@@ -316,7 +316,10 @@ function issueDeLIncantation(s: Pick<Jeu, 'pendingCast' | 'pendingCastOpposition
     || (!!primaire && (!primaire.result || primaire.result.resisted)));
   if (annule) return null;
   const jet = issueDuJetDIncantation(sort, res);
-  if (jet.id === 'lance') return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
-  if (jet.id === 'nonMaitrisee') return jet;
-  return res.isFumble ? { id: 'maladresse' } : jet.id === 'sousLeNi' ? { id: 'tropFaible', dr: jet.dr, ni: jet.ni } : { id: 'echec' };
+  switch (jet.id) {
+    case 'lance': return pc.missile && res.issue ? { id: 'touche', coup: coupDuProjectile({ ...res, issue: res.issue }) } : { id: res.isCritical ? 'lanceCritique' : 'lance' };
+    case 'nonMaitrisee': return jet;
+    case 'sousLeNi': return res.isFumble ? { id: 'maladresse' } : { id: 'tropFaible', dr: jet.dr, ni: jet.ni };
+    case 'echec': return res.isFumble ? { id: 'maladresse' } : { id: 'echec' };
+  }
 }
