@@ -18,10 +18,15 @@ const mediane = (paires) => {
  * ouvre une colonne s'il tombe au-delà de la MARGE DROITE de la colonne en cours — la médiane des `x1`
  * des boîtes qui partent de son bord, pondérée par leur nombre de lignes : un encadré en retrait ou une
  * boîte de tableau restent dans son emprise, la gouttière est l'écart entre cette marge et le bord
- * suivant.
- * @param {{ x0: number, x1: number, lignes: unknown[] }[]} boites
+ * suivant. Une police de GLYPHES est une police qui n'écrit aucune lettre sur la page ; une boîte d'UNE
+ * ligne dont tous les spans sont en police de glyphes (puce) ne pèse pas dans la marge : le corps des
+ * puces, décalé de son glyphe, ne s'ouvre pas en colonne (#5520) ; elle compte dans la grappe. Un chiffre
+ * de tableau, écrit dans une police à lettres, garde son poids.
+ * @param {{ x0: number, x1: number, lignes: { spans: [string, string, number][] }[] }[]} boites
  */
 export function colonnes(boites) {
+  const aLettres = new Set(boites.flatMap((b) => b.lignes.flatMap((l) => l.spans.filter(([t]) => /\p{L}/u.test(t)).map(([, police]) => police))))
+  const glyphe = (b) => b.lignes.length === 1 && b.lignes[0].spans.length > 0 && b.lignes[0].spans.every(([, police]) => !aLettres.has(police))
   const grappes = []
   for (const b of [...boites].sort((a, c) => a.x0 - c.x0)) {
     const g = grappes.at(-1)
@@ -33,7 +38,7 @@ export function colonnes(boites) {
   for (const g of grappes.filter((x) => x.boites.reduce((n, b) => n + b.lignes.length, 0) >= 2)) {
     if (g.x < marge) continue
     bords.push(g.x)
-    marge = mediane(g.boites.map((b) => [b.x1, b.lignes.length]))
+    marge = mediane(g.boites.map((b) => [b.x1, glyphe(b) ? 0 : b.lignes.length]))
   }
   return bords
 }

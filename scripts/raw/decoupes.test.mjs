@@ -16,6 +16,7 @@ import { DECOUPES_DIR, decoupeDe, estLivreExtrait, livresDecoupes, ongletsDe, RE
 import { nomAscii } from '../source/nom-ascii.mjs'
 import { titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { ROLES_DE_GLYPHE } from './sonde-titres.mjs'
+import motifOnglet from './onglets-motif.json' with { type: 'json' }
 
 const LIVRES_COUVERTS = new Map(REGISTRE_LIVRES.filter(estLivreExtrait).map((b) => [b.id, b]))
 const IDS = livresDecoupes()
@@ -136,8 +137,12 @@ test('#1739 : tout titre de fichier survit à `nomAscii` sans changer', () => {
 // Les ONGLETS DE CHAPITRE se lisent au PDF (`scripts/raw/onglets.py`, jamais joué ici : pas de PDF en
 // CI) ; ce banc tient leur FORME contre la liste elle-même. Le champ est REQUIS : `null` DÉCLARE un
 // livre sans onglet imprimé, son absence ne dit rien.
-// Même motif que `scripts/raw/onglets.py` (sonde Python qui écrit la donnée) : deux langages, une définition.
-const ROMAIN = /^(?=[IVXLC])C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$/
+const ROMAIN = new RegExp(motifOnglet.chiffre)
+
+test('#1739 : le chiffre d’onglet est l’étiquette imprimée — un romain, ou `A` suivi d’un romain (onglet d’annexe)', () => {
+  const lus = ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV', '', 'A', 'AA', 'IA', 'IIII', 'B']
+  assert.deepEqual(lus.filter((x) => ROMAIN.test(x)), ['I', 'IV', 'XIV', 'AI', 'AII', 'AIV'])
+})
 
 test('#1739 : `onglets` est déclaré — un tableau non vide, ou `null`', () => {
   const fautes = IDS.filter((id) => {

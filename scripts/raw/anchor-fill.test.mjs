@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
   applyEdits, buildCompactIndex, compactAnchor, existingFolioLines, folioBounds, nakedAnchorLines,
-  planChapter, remonter, sequencesDeTete,
+  planChapter, porteUnMot, remonter, sequencesDeTete,
 } from './anchor-fill.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { pageCrb } from './lib/fixtures/page-crb.mjs'
@@ -57,6 +57,13 @@ test('sequencesDeTete : page à COLONNES (CRB p.117) — la colonne gauche d’a
 test('sequencesDeTete : page sans texte (planche, folio seul) → aucun ordre', () => {
   assert.deepEqual(sequencesDeTete([{ colonne: 0, x0: 300, x1: 310, y0: 30, texte: '37', spans: [{ taille: 9 }] }]), [])
   assert.deepEqual(sequencesDeTete([]), [])
+})
+
+test('sequencesDeTete : 4e de couverture au tampon du vendeur (CSTF p.20, ISS p.28) → aucun ordre (#5520)', () => {
+  const tampon = ['Prix de vente : 5,90€', 'Powered by TCPDF (www.tcpdf.org)']
+  assert.deepEqual(sequencesDeTete(page(...tampon)), [])
+  assert.deepEqual(tampon.filter(porteUnMot), [])
+  assert.equal(porteUnMot('Prix de vente : 5,90€ la pinte'), true)
 })
 
 test('remonter : la ligne trouvée remonte sur les lignes dont tous les mots sont parmi les lignes sautées', () => {
@@ -206,6 +213,87 @@ test('planChapter : la 1re page d’un chapitre qui s’ouvre en milieu de page 
   const plan = planChapter('016 - Talents.md', lines.join('\n'), -1, (K) => pages[K])
   assert.deepEqual(plan.placed.map((p) => [p.folio, p.line]), [[40, 3]])
   assert.deepEqual(plan.skipped.map((s) => s.folio), [41])
+})
+
+// Planche de cartes (ISS 16, K14-K18) : deux cartes côte à côte par page, au dos VIDE.
+const colonnes = (gauche, droite) => [gauche, droite].flatMap((textes, c) => textes.map((texte, i) => (
+  { colonne: c, x0: 50 + 250 * c, x1: 280 + 250 * c, y0: 700 - 14 * i, texte, spans: [{ texte, police: '', taille: 10 }] })))
+const carte = (titre, ni, portee, cible, ...prose) => [titre, `NI : ${ni}`, `Portée : ${portee}`, `Cible : ${cible}`, 'Durée : Instantané', ...prose]
+const carteMd = (titre, ni, portee, cible, ...prose) => [`## **${titre}**`, '', `**NI :** ${ni}`, '', `**Portée :** ${portee}`, '', `**Cible :** ${cible}`, '', '**Durée :** Instantané', '', prose.join(' '), '']
+
+const CARTES = [
+  ['Allié sauvage', 4, 'Contact', 'Vous', 'Vous touchez une bête sauvage et lui', 'insufflez une loyauté farouche envers vous.'],
+  ['Clarté', 2, '(FM) mètres', '1', 'Une source de lumière brille beaucoup', 'plus fort sans dégager aucune chaleur.'],
+  ['Acier dur', 3, 'Contact', '1', 'Vous infusez un objet ordinaire et le', 'rendez aussi dur que le meilleur métal.'],
+  ['Sens du métal', 1, '(FM) mètres', 'Vous', 'Vous percevez tout le métal caché dans', 'les murs et les coffres autour de vous.'],
+]
+const LIGNES_CARTES = ['*Pages PDF 2-5*', '', ...CARTES.flatMap((c) => carteMd(...c))]
+const PAGES_CARTES = {
+  1: colonnes(carte(...CARTES[0]), carte(...CARTES[1])),
+  2: [],
+  3: colonnes(carte(...CARTES[2]), carte(...CARTES[3])),
+  4: [],
+}
+const ACIER = LIGNES_CARTES.indexOf('## **Acier dur**') + 1
+
+test('planChapter : la page qui suit une page SANS texte s’aligne sur la fin de la dernière page à texte', () => {
+  const plan = planChapter('16 - Cartes.md', LIGNES_CARTES.join('\n'), 0, (K) => PAGES_CARTES[K])
+  assert.deepEqual(plan.placed.filter((p) => p.folio <= 3).map((p) => [p.folio, p.line]), [[1, 3], [2, ACIER], [3, ACIER]])
+})
+
+test('localiserTete : la tête lue sans décalage l’emporte sur un préfixe court d’un ordre entrelacé, trouvé plus haut', () => {
+  const plan = planChapter('16 - Cartes.md', LIGNES_CARTES.join('\n'), 0, (K) => (K === 1 ? undefined : PAGES_CARTES[K]))
+  assert.deepEqual(plan.placed.filter((p) => p.folio === 3).map((p) => [p.folio, p.line, p.slide]), [[3, ACIER, 0]])
+})
+
+// Page de plan (CQF p.12, K11, réduite) : titre courant aux lettres espacées, numéros posés sur le
+// dessin, puis la légende — chaque numéro à gauche de son libellé, dans la même rangée.
+const lignePlan = (x0, y0, texte, taille = 7) => ({ x0, x1: x0 + 8 * texte.length, y0, texte, spans: [{ texte, police: '', taille }] })
+const PAGE_PLAN = [
+  lignePlan(281, 808, 'WA R H A M M E R   FA N TA S Y'),
+  ...[[343, 687, '7'], [156, 605, '4'], [198, 583, '1'], [279, 582, '2'], [362, 582, '3'], [439, 581, '6'], [100, 574, '7'], [434, 485, '7'], [282, 449, '5']]
+    .map(([x0, y0, t]) => lignePlan(x0, y0, t)),
+  ...['Chapelle de Khaine', 'Jardin de Morr', 'Cabane de Meinard', 'prison', 'Entrepôt', 'Enclos à chèvres', 'potager'].flatMap((libelle, i) => [
+    lignePlan(468, 339 - 13 * i, String(i + 1)), lignePlan(479, 336 - 13 * i, libelle, 11)]),
+  lignePlan(318, 20, '12', 10.8),
+]
+const LIGNES_PLAN = [
+  '*Pages PDF 11-13*', '', '<span id="page-10-0" data-folio="11"></span>Les Personnages avec Seconde vue peuvent également percevoir l’île.', '',
+  '1 Chapelle de Khaine', '', '2 Jardin de Morr', '', '3 Cabane de Meinard', '', '4 Prison', '', '5 Entrepôt', '', '6 Enclos à chèvres', '', '7 Potager', '',
+  '#### <span id="page-12-0" data-folio="13"></span>**En route pour l’île**',
+]
+
+test('planChapter : la tête d’une page de plan saute le titre courant espacé et les numéros du dessin', () => {
+  const plan = planChapter('08 - Plan.md', LIGNES_PLAN.join('\n'), -1, (K) => (K === 11 ? PAGE_PLAN : undefined))
+  assert.deepEqual(plan.placed.map((p) => [p.folio, p.line]), [[12, LIGNES_PLAN.indexOf('1 Chapelle de Khaine') + 1]])
+})
+
+// Plans d'étage (AU2 p.124-125, K124-125, réduites) : deux étiquettes par page, sous la longueur
+// d'une citation ; la page qui les précède finit sur un texte pivoté, lettre par lettre (K122), et
+// la suivante est une planche sans texte (K123).
+const PAGE_PIVOTEE = [lignePlan(207, 718, 'RECHERCHÉ !', 25), ...[...'Faites vite !!!'.replace(/ /g, '')].reverse()
+  .map((c, i) => lignePlan(483, 296 - 5 * i, c, 5))]
+const PAGES_ETAGES = new Map([
+  [122, PAGE_PIVOTEE], [123, []],
+  [124, [lignePlan(274, 734, 'Grenier', 17), lignePlan(253, 406, 'Premier étage', 17)]],
+  [125, [lignePlan(250, 754, 'Rez-de-chaussée', 17), lignePlan(274, 404, 'Jardins', 17)]],
+])
+const ETAGES = ['Grenier', '', 'Premier étage', '', 'Rez-de-chaussée', '', 'Jardins', '']
+const lignesEtages = (...entre) => ['*Pages PDF 123-127*', '', '## <span id="page-122-0" data-folio="122"></span>**RECHERCHÉ !**', '',
+  'Faites vite !!!', '', ...entre, '<span id="page-126-0" data-folio="126"></span>Numéro XII, Volume IV']
+
+test('planChapter : une page dont tout le texte tient sous une citation s’ancre sur sa suite de lignes, unique entre ses bornes', () => {
+  const lignesMd = lignesEtages(...ETAGES)
+  const plan = planChapter('74 - Aides.md', lignesMd.join('\n'), 0, (K) => PAGES_ETAGES.get(K))
+  assert.deepEqual(plan.placed.map((p) => [p.folio, p.line]), [[123, 7], [124, 7], [125, 11]])
+  assert.deepEqual(applyEdits(lignesMd.join('\n'), plan.edits).split('\n').slice(6, 11), [
+    '<span id="page-123-0" data-folio="123"></span><span id="page-124-0" data-folio="124"></span>Grenier', '',
+    'Premier étage', '', '<span id="page-125-0" data-folio="125"></span>Rez-de-chaussée'])
+})
+
+test('planChapter : la suite de lignes d’une page courte répétée entre ses bornes n’ancre rien', () => {
+  const plan = planChapter('74 - Aides.md', lignesEtages(...ETAGES, ...ETAGES).join('\n'), 0, (K) => PAGES_ETAGES.get(K))
+  assert.deepEqual(plan.skipped.map((s) => s.folio), [124, 125])
 })
 
 test('planChapter : second passage sur un chapitre déjà posé → aucune pose (idempotence)', () => {

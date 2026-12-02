@@ -72,6 +72,26 @@
       "motif": "histoire de la magie (cadre, prose pure) ; ch.15 némésis = PNJ nommés STATBLOCKÉS → catalogue-creatures (comme PDT) ; 2-14 = règles/data"
     },
     {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 1,
+      "motif": "appareil éditorial du grimoire (couverture, crédits, page de titre) — sans règle"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 2,
+      "motif": "appareil éditorial du grimoire (couverture, crédits, page de titre) — sans règle"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 4,
+      "motif": "appareil éditorial du grimoire (couverture, crédits, page de titre) — sans règle"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 16,
+      "motif": "cartes de sorts : reprise en cartes à découper des sorts des ch.8-15 — aide de jeu, la règle vit aux chapitres de Domaine"
+    },
+    {
       "book": "archives-de-l-empire-1",
       "ch": 1,
       "motif": "Chapitres-scénario explicites des compagnons MIXTES (le reste de ces livres = règles, couvertes)."
@@ -1352,6 +1372,46 @@
       "book": "vents-de-la-magie",
       "ch": 15,
       "catalogue": "creatures"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 8,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 9,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 10,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 11,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 12,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 13,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 14,
+      "catalogue": "sorts"
+    },
+    {
+      "book": "indispensables-sorts-de-sullasara",
+      "ch": 15,
+      "catalogue": "sorts"
     },
     {
       "book": "archives-de-l-empire-1",

@@ -70,7 +70,7 @@ import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 // rapporte ce que sa ligne `HEAD` rapporte ; toute autre ligne est modifiée, jamais réécrite, et se juge contre SA ligne
 // `HEAD` alignée : seule une réf restée celle-là qui bougerait, et que la passe n'écrit nulle part sur son bloc, est
 // RAPPORTÉE ; toute autre se tait.
-const MIN_QUOTE_LEN = 24   // ancre verbatim < 24 car. → trop générique, on n'ancre pas
+export const MIN_QUOTE_LEN = 24   // ancre verbatim < 24 car. → trop générique, on n'ancre pas
 export const RAWDIR = 'docs/raw'
 export const LOW_STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'reanchor-low-stock.json')
 /** Les sites LOW nomment la fiche depuis la racine du dépôt et la réf citée telle qu'écrite (`full`).

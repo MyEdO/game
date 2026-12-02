@@ -275,9 +275,9 @@ export function sitesDuDossier(dir, fichiers, liste = null, sansFolio = false) {
   }
 
   // (3) ancres SEULES sur leur ligne : la forme « scan/folio », qui casse l'adressage au texte
-  // (l'ancre ne préfixe plus le paragraphe qu'elle ouvre).
+  // (l'ancre ne préfixe plus le paragraphe qu'elle ouvre), `data-folio` posé ou non.
   for (const { nom, texte } of chapitres) {
-    const seules = texte.split('\n').filter((l) => /data-folio/.test(l) && ANCRE_SEULE.test(l.trim())).length
+    const seules = texte.split('\n').filter((l) => ANCRE_SEULE.test(l.trim())).length
     if (seules) site('ancre-seule', nom, 'ancre(s) seule(s)', seules)
   }
 
