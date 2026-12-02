@@ -623,9 +623,9 @@ export const ECRIT_LU = {
         'la page du roguelite et ses feuilles sous la sortie ignorée par git ; sa seule gate lectrice, ' +
         '`roguelite:recette`, le suit dans le job `roguelite-recette` de ci.yml, une SÉRIE',
     },
-    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json']),
+    ...lectureDesZones(['roguelite'], ['tsconfig.json', 'package.json', 'scripts/web/']),
     raison:
-      'vite (projets/roguelite/construire.mjs, #4929, #5010) empaquette la façade du noyau du roguelite et son interface, ' +
+      'vite (scripts/web/construire-une-page.mjs, lu par projets/roguelite/construire.mjs, #4929, #5010, #5582) empaquette la façade du noyau du roguelite et son interface, ' +
       'qui tirent les zones du dépôt, et recopie la page et ses feuilles sous dist/roguelite/ (`ecritFerme`)',
   },
   'roguelite:recette': {

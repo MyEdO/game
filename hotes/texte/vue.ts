@@ -7,8 +7,8 @@
 import {
   effectiveArmourAt, effectiveTalents, reservesPropres, actionGate, etatDeLaBarre, endTurnArmed, entiteConnue, porteurParId, CLIC_DU_CHAMP,
   LOCALISATIONS_DE_COUP, ACTIONS, cleDuGeste, lieuDuGroupe, trajetsDepuis, libelleDeDistance,
-  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu, tenueDuLieuEnVue,
-  type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue,
+  CADENCES_AU_CHOIX, DEFAULT_VOYAGE_ORDERS, cadenceAUnEffet, fenetreDuJeu, tenueDuLieu,
+  type ConsequenceEnVue, type TenantEnVue, type GesteDExploration, type GesteDuJeu, type Jeu, type JetEnVue, type LigneDeJet, type Offre, type SiteEnVue, type TrajetEnVue, type WorldMap,
 } from '../../src/noyau/index';
 import type { LigneNumerotee } from './partieTexte';
 import { t } from '../../src/i18n';
@@ -473,12 +473,12 @@ const SORTE_DE_TENANT: Readonly<Record<TenantEnVue['genre'], string>> = { factio
 const ligneDuTenant = (tenant: TenantEnVue | null): string =>
   (tenant ? `${SORTE_DE_TENANT[tenant.genre]} ${tenant.nom ?? tenant.id} (${tenant.id})` : 'personne');
 
-/** La tenue du lieu du groupe (`tenueDuLieuEnVue`) : son tenant, puis ses factions présentes ; rien d'un lieu sans tenant ni présence. */
-function lignesDeLaTenue(etat: Jeu, lieu: string): string[] {
-  const tenue = tenueDuLieuEnVue(etat);
-  if (!tenue || (!tenue.tenant && !tenue.presentes.length)) return [];
+/** La tenue du lieu `lieu` (`tenueDuLieu`) : son tenant, puis ses factions présentes ; rien d'un lieu sans tenant ni présence. */
+function lignesDeLaTenue(etat: Jeu, lieu: WorldMap['places'][number]): string[] {
+  const tenue = tenueDuLieu(etat, lieu.id);
+  if (!tenue.tenant && !tenue.presentes.length) return [];
   const presentes = tenue.presentes.map((f) => `${f.nom ?? f.id} (${f.id})`);
-  return [`Tenant de ${lieu} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
+  return [`Tenant de ${lieu.label} : ${ligneDuTenant(tenue.tenant)}`, `Factions présentes : ${presentes.length ? presentes.join(' · ') : 'aucune'}`];
 }
 
 /** La carte (`BORNES.lignes.carte`) : les combattants en vue en combat, la tenue du lieu du groupe et les trajets qui en
@@ -494,7 +494,7 @@ export function rendreLaCarte(etat: Jeu, p: Projection, depuis?: number): string
     const ici = lieuDuGroupe(etat);
     if (etat.worldMap && ici) {
       const trajets = trajetsDepuis(etat, etat.worldMap, ici);
-      const depart = [...lignesDeLaTenue(etat, ici.label), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
+      const depart = [...lignesDeLaTenue(etat, ici), `Trajets depuis ${ici.label} (${ici.id}) · devis et refus aux réglages par défaut`];
       if (cadenceAUnEffet(etat)) {
         const cadences = CADENCES_AU_CHOIX.map((id) => `${t(`ecran.cadence.${id}`)} (${id}${id === DEFAULT_VOYAGE_ORDERS.cadence ? ', par défaut' : ''})`);
         depart.push(`Cadence de voyage (champ cadence du 3ᵉ argument) : ${cadences.join(' · ')}`);
