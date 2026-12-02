@@ -13,7 +13,7 @@ import { applyCast } from './combatFlow';
 import { createHero } from '../engine/character';
 import { setEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserEtatAAuteur } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
@@ -66,7 +66,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
     expect([H.criticalWounds, H.critEntriesSuffered], 'chemin : un Critique antérieur porté').toEqual([1, ['machoire-fracturee']]);
     expect(H.traumas?.length, 'chemin : sa séquelle portée').toBeGreaterThan(0);
     H.wounds.current = 0;
-    if (!H.conditions.some((c) => c.id === COND.inconscient)) addCondition(H, COND.inconscient);
+    if (!H.conditions.some((c) => c.id === COND.inconscient)) poserEtatAAuteur(H, COND.inconscient, 1, null);
     const avant = etatDuPorteur(H);
     const fate = H.fate ?? 0;
     frapper(banc, E, H, [30]);
@@ -103,7 +103,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
-    addCondition(H, COND.inconscient);
+    poserEtatAAuteur(H, COND.inconscient, 1, null);
     frapper(banc, E, H, [30]);
     expect(banc.getState().pendingFateSave, 'chemin : la mort-auto suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
@@ -113,7 +113,7 @@ describe('« Comment ça a pu rater ? » en bataille : les liens du héros réta
   });
 
   it('coup à deux Critiques sur un Hémorragique, hors de combat à 0 Blessure : Engagé H↔E des deux côtés', () => {
-    const { banc, H, E } = coupADeuxCritiques((h) => addCondition(h, COND.hemorragique));
+    const { banc, H, E } = coupADeuxCritiques((h) => poserEtatAAuteur(h, COND.hemorragique, 1, null));
     banc.getState().fenetreChoisir('destin', 'issue', 'eviter');
     const h = vivant(banc, H.id);
     expect(h.engagedWith, 'chemin : le héros reste Engagé').toContain(E.id);

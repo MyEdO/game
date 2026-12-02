@@ -33,7 +33,7 @@ describe('naissance d’un objet sous le catalogue reçu', () => {
 
     const porteur = combattantDeTest({ items: [] });
     const donner = (catalogue: Catalogue) =>
-      applyOps(porteur, [op], { catalogue, idNeuf: idsDeTest, rng: makeRNG(1) });
+      applyOps(porteur, [op], { auteurId: null, catalogue, idNeuf: idsDeTest, rng: makeRNG(1) });
 
     donner(a);
     const etatAvantRefus = structuredClone(porteur);

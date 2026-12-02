@@ -12,6 +12,7 @@ import {
   raisonVerrouEtat,
   releaseConditionLocks,
   hasSurgeryLockedCondition,
+  poserEtatAAuteur,
 } from './conditions';
 import { t } from '../i18n';
 import { applyOps } from './ops';
@@ -43,7 +44,7 @@ const noHemo: Condition = { kind: 'compare', subject: { who: 'target', condition
 describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
   it('Aveuglé verrouillé tant qu’un Hémorragique subsiste : removeCondition inerte', () => {
     const c = mk();
-    addCondition(c, 'hemorragique', 2);
+    poserEtatAAuteur(c, 'hemorragique', 2, null);
     addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c)).toBe(true);
     removeCondition(c, 'aveugle', 1, []); // auto-dissipation / soin : bloqué
@@ -52,7 +53,7 @@ describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
 
   it('une fois les Hémorragique éliminés, l’Aveuglé se déverrouille et part', () => {
     const c = mk();
-    addCondition(c, 'hemorragique', 1);
+    poserEtatAAuteur(c, 'hemorragique', 1, null);
     addCondition(c, 'aveugle', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
     removeCondition(c, 'hemorragique', 1, []); // Hémorragique = 0
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'aveugle')!, c)).toBe(false);
@@ -71,7 +72,7 @@ describe('Verrou d’État de Critique — lockedUntil (LDB 18)', () => {
 describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / magic)', () => {
   const withLock = (cond: string, unlockBy: ConditionUnlock): Combatant => {
     const c = mk();
-    addCondition(c, cond, 1, undefined, undefined, undefined, undefined, { unlockBy });
+    poserEtatAAuteur(c, cond, 1, null, { ...{ unlockBy } });
     return c;
   };
 
@@ -109,18 +110,18 @@ describe('Verrou d’acte de soin — unlockBy (LDB 18 : medicalAid / surgery / 
 
   it('op condition { unlockBy } : figée sur l’instance par applyOps ; un soin de sort (magie) la lève', () => {
     const c = mk();
-    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Critique' });
+    applyOps(c, [{ op: 'condition', id: { id: 'inconscient' }, value: 1, unlockBy: 'medicalAid' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique' });
     expect(c.conditions.find((x) => x.id === 'inconscient')!.unlockBy).toBe('medicalAid');
     // Soin d’un SORT (ctx.sourceSpellId) = magie ⊇ Aide Médicale → l’op heal lève le verrou medicalAid.
-    applyOps(c, [{ op: 'heal', amount: 1 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Bénédiction', sourceSpellId: 'benediction-soin' });
     expect(hasCondition(c, 'inconscient')).toBe(false);
   });
 
   it('op heal SANS sort (potion/objet) = Aide Médicale : lève medicalAid mais PAS un verrou surgery', () => {
     const c = mk();
-    addCondition(c, 'hemorragique', 1, undefined, undefined, undefined, undefined, { unlockBy: 'surgery' });
+    poserEtatAAuteur(c, 'hemorragique', 1, null, { ...{ unlockBy: 'surgery' } });
     addCondition(c, 'sonne', 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
-    applyOps(c, [{ op: 'heal', amount: 1 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
+    applyOps(c, [{ op: 'heal', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Potion' }); // pas de sourceSpellId → medicalAid
     expect(hasCondition(c, 'sonne')).toBe(false); // verrou medicalAid levé
     expect(hasCondition(c, 'hemorragique')).toBe(true); // verrou surgery INTACT
     expect(isConditionLocked(c.conditions.find((x) => x.id === 'hemorragique')!, c)).toBe(true);
@@ -172,7 +173,7 @@ describe('Données — verrous & escapeStrength câblés (RAW)', () => {
     // Résolution du 1d10×5 (multiple de 5, borné 5..50) via applyOps.
     for (let i = 0; i < 20; i++) {
       const c = mk();
-      applyOps(c, structuredClone(ops), { idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
+      applyOps(c, structuredClone(ops), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Tenue indisciplinée' });
       const inst = c.conditions.find((x) => x.id === 'empetre')!;
       expect(inst.escapeStrength! % 5).toBe(0);
       expect(inst.escapeStrength).toBeGreaterThanOrEqual(5);
@@ -271,7 +272,7 @@ describe('verrou de TYPE — une instance NUE de l’État en hérite', () => {
   it('verrou d’INSTANCE sur un État qui porte AUSSI un verrou de type : la raison est celle de l’instance', () => {
     const c = mk();
     c.wounds.current = 5;
-    addCondition(c, 'hemorragique', 1);
+    poserEtatAAuteur(c, 'hemorragique', 1, null);
     addCondition(c, 'a-terre', 1, undefined, undefined, undefined, undefined, { lockedUntil: noHemo });
     const inst = c.conditions.find((x) => x.id === 'a-terre')!;
     expect(isConditionLocked(inst, c), 'l’Hémorragique tient encore : l’État est verrouillé').toBe(true);

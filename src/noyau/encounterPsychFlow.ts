@@ -222,14 +222,14 @@ function resolvePsychRow(get: Get, set: Set, hero: Combatant, ep: PsychBandDecl,
   // marqueur d'immunité lui-même : la Peur héritée d'une Terreur se pose à PLEIN Indice, NON surmontée
   // (LDB 21 l.56), sans quoi l'immunité du Round vaudrait une Peur vaincue à jamais.
   if (immune) {
-    applyOps(hero, psychBranchOps(ep, { success: true, calmeDR: ep.indice, surmontee: true }), { idNeuf: get().forgerUnId, rng: battleRng(), source: { kind: 'psychologie', id: ep.kind } });
+    applyOps(hero, psychBranchOps(ep, { success: true, calmeDR: ep.indice, surmontee: true }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, source: { kind: 'psychologie', id: ep.kind } });
     return [ligneDeTexte(t('cf.immunitePsychologique', { name: nomDe(hero) }))];
   }
   const res = psychResolution(ep.kind); // mode + conséquences en DONNÉES (psychology.json)
   const brise = r.success ? 0 : failConditionAmount(res.failAmount, ep.indice, r.sl);
   // Le DR du jet est versé au contexte : la quantité d'État de l'échec (`valuePerSL{onFailure}` de la
   // branche) s'y résout — même arithmétique que `failConditionAmount`, une seule fois.
-  applyOps(hero, psychBranchOps(ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }), { idNeuf: get().forgerUnId, rng: battleRng(), sl: r.sl, source: { kind: 'psychologie', id: ep.kind } });
+  applyOps(hero, psychBranchOps(ep, { success: r.success, calmeDR: r.success ? ep.indice : 0, surmontee: r.success, sansPeur }), { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, sl: r.sl, source: { kind: 'psychologie', id: ep.kind } });
   const pe: PendingEncounterPsych = {
     heroId: hero.id, kind: ep.kind, sourceId: ep.sourceId, sourceName: ep.sourceName, indice: ep.indice, cible: ep.cible,
     result: { success: r.success, brise, sl: r.sl },

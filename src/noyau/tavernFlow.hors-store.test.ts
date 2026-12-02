@@ -21,7 +21,7 @@ import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
-import { addCondition, COND, hasCondition } from '../engine/conditions';
+import { COND, hasCondition, poserEtatAAuteur } from '../engine/conditions';
 import { findTavernGameById } from '../engine/tavernGame';
 import { bonus } from '../engine/characteristics';
 import { skillBaseValue } from '../engine/skills';
@@ -186,8 +186,8 @@ describe('jouerALaTaverne', () => {
   });
   function departageParLaNue(): void {
     const [a, b] = twoHeroes();
-    addCondition(a, COND.empoisonne);
-    addCondition(b, COND.empoisonne);
+    poserEtatAAuteur(a, COND.empoisonne, 1, null);
+    poserEtatAAuteur(b, COND.empoisonne, 1, null);
     banc.setState({ party: [a, b] });
     const cat = get().catalogue;
     const game = findTavernGameById('dominos', cat)!;

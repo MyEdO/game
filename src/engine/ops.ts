@@ -22,11 +22,11 @@ import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP } from './localisations';
 import {
-  addCondition,
-  addTimedCondition,
-  addClockCondition,
+  poserEtatAAuteur,
+  sourceDeLEtat,
   removeCondition,
   loseWounds,
+  basculerHorsDeCombat,
   hasCondition,
   releaseConditionLocks,
   aUnVerrouLevePar,
@@ -232,6 +232,9 @@ export type FormuleDe<J> =
   /** VALEUR de la cargaison en cale du navire référent, en sous de cuivre (Enc × prix de base de chaque lot) :
    *  « 10 % de la valeur de toute la cargaison » (MDG 15 l.247). 0 hors du référent du navire de campagne. */
   | { valeurCargaison: true }
+  /** NOMBRE de combattants que le référent a mis hors de combat dans sa dernière rencontre (`misHorsDeCombat`), ceux
+   *  d'id `victime` seuls quand il est posé. 0 hors d'un combattant. #5347 */
+  | { misHorsDeCombat: true; victime?: string }
   /** PX d'un poste du barème de récompense, lu sur le modèle de progression du référent (`pxDuBareme`).
    *  LDB 51 l.232-249 ; CRB 076 l.127-138 */
   | TermeDeBareme
@@ -282,7 +285,7 @@ export function avantageDeCampSansFiche(avant: number, ops: readonly GameOp[], p
 /** Clés reconnues d'une `Formula` OBJET — SOURCE UNIQUE, alignée sur l'union `Formula` et sur les
  *  branches de `resolveFormula`. Réutilisée par le garde-fou d'intégrité des données
  *  (`src/data/data-wellformed.test.ts`) pour valider les champs Formula des `GameOp` sans re-coder la liste. */
-export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche'] as const;
+export const FORMULA_OBJECT_KEYS = ['bonusOf', 'charOf', 'dice', 'rolled', 'indiceOf', 'stacks', 'engagedAdvantageGap', 'woundsDealt', 'blessuresMax', 'misHorsDeCombat', 'tailleDuNavire', 'valeurCargaison', 'bareme', 'sl', 'tire', 'rule', 'sum', 'times', 'minimum', 'parTranche'] as const;
 
 /** Une valeur est-elle une `Formula` VALIDE — résoluble par `resolveFormula` sans planter ? `number` FINI,
  *  ou objet portant exactement une clé connue (`sum` récursif). PUR. Rejette une string (un `'$indice'`
@@ -561,6 +564,9 @@ export interface OpsCtx {
   resolveTrapping?: TrappingResolver;
   /** Référent des formules « (Bonus de X) » (le lanceur d'un sort) ; défaut : la cible. */
   caster?: Combatant;
+  /** L'auteur des bascules hors de combat que ces ops causent et des États qu'elles posent : le lanceur, l'assaillant
+   *  d'une Blessure critique, la source de l'État qui joue ces ops ou fait lutter ; `null` : sans auteur. #5347 */
+  auteurId: string | null;
   /** Équipage d'une COQUE (`crewIds` résolus en Combattants) — pour les ops de navire : `removeShipPoste`
    *  démancipe le chef de pièce. Passé par `applyHullCritical`. */
   crew?: Combatant[];
@@ -852,7 +858,7 @@ function zoneDeGarde(ctx: OpsCtx, cible: Combatant, op: string): { rayonM: numbe
  */
 /** GELÉS : primitifs/données pures, portés VERBATIM par le `meta` de l'étape (sérialisables, coop). */
 export const OPS_CTX_GELES = [
-  'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal',
+  'sourceSpell', 'sourceSpellId', 'conjureForm', 'label', 'source', 'effectId', 'blessuresAuTotal', 'auteurId',
   'defaultDurationRounds', 'defaultUntilTime', 'now', 'round', 'sl', 'overcastDurationSteps', 'chosenTableRolls',
   'noReentryOwnTestFailed', 'woundsDealt', 'rolled', 'indice', 'stacks', 'engagedAdvantageGap',
   'engagedAdvantageLead', 'location', 'attackKind', 'startleCause', 'foeInLoS', 'affliction', 'cibleEnVue',
@@ -887,6 +893,16 @@ export function effetDePenaliteDIncantation(cp: Pick<CastPenalty, 'skill' | 'mod
   if (cp.maxZeroDR) return t('op.penaliteDIncantation.drMaxNul');
   return cp.mod == null ? '' : t('op.penaliteDIncantation.modificateur', { mod: String(cp.mod), skill });
 }
+
+/** Le contexte d'ops d'un Flow, sans ses ressources (`rng`, `idNeuf`) : son auteur, quand il ne le dit pas, est l'acteur
+ *  du Flow qui le joue (`auteurDuFlow`). #5347 */
+export type ContexteDOps = Omit<OpsCtx, 'rng' | 'idNeuf' | 'auteurId'> & Partial<Pick<OpsCtx, 'auteurId'>>;
+/** L'auteur des ops d'un Flow joué par `acteur` : celui que son contexte nomme (`null` compris), sinon l'acteur. #5347 */
+export const auteurDuFlow = (oc: ContexteDOps | undefined, acteur: Combatant | undefined): string | null =>
+  oc?.auteurId !== undefined ? oc.auteurId : acteur?.id ?? null;
+/** L'auteur des ops d'un effet de `porteur` : la source de l'État qui le porte, sinon le porteur. #5347 */
+export const auteurDeLEffet = (porteur: Combatant, source: EffectSource | undefined): string | null =>
+  source?.kind === 'etat' ? sourceDeLEtat(porteur, source.id) : porteur.id;
 
 /** Le CONTEXTE GELÉ d'une feuille différée — la part d'`OpsCtx` qui voyage telle quelle. */
 export type OpsCtxGele = Pick<OpsCtx, (typeof OPS_CTX_GELES)[number]>;
@@ -1069,6 +1085,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const source = structuredClone(ctx.source); // #2097
   const rng = ctx.rng;
   const ref = ctx.caster ?? target;
+  /** Nul n'est l'auteur de ce qu'il se fait : les ops de son propre effet n'en nomment aucun. #5347 */
+  const auteur = ctx.auteurId === target.id ? null : ctx.auteurId;
   const cat = catalogueDu(ctx);
   const resoudreTrapping: TrappingResolver = ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const lines: EntreeDuJournal[] = [];
@@ -1078,7 +1096,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   // Une perte de Blessures (`loseWounds`) : sa ligne, puis celles de ses États. LDB 16 l.105
   const perdre = (cible: Combatant, n: number, mitigation?: Extract<FaitAvecLigne, { genre: 'blessures' }>['mitigation']): number => {
     const consequences: Applique = [];
-    const perdues = loseWounds(cible, n, consequences);
+    const perdues = loseWounds(cible, n, auteur, consequences);
     if (perdues > 0) emettre(cible, { genre: 'blessures', ...sur(cible), valeur: -perdues, ...(mitigation ? { mitigation } : {}) });
     absorber(consequences);
     return perdues;
@@ -1266,6 +1284,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const clockMin = minutesDHorloge(o, ref, ctx);
         const rounds = clockMin == null && o.durationRounds != null ? formuleDuCtx(o.durationRounds, ref, ctx) : undefined;
         const avantageAvant = target.advantage ?? 0;
+        const poseDeLOp = { escapeStrength: escape, escapeThreshold: threshold, entangleOnFail: o.entangleOnFail, struggleDamage, difficulte: o.difficulte };
         if (o.perRound) {
           // État récurrent = cas particulier de l'effet récurrent général (op `perRound`) : la
           // valeur est figée maintenant, l'op `condition` littérale est re-jouée chaque fin de Round,
@@ -1278,13 +1297,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           // État à durée d'HORLOGE (Belladone/Fleur de lune : sommeil « 1d10+4/5 heures ») — échéance
           // résolue MAINTENANT depuis ctx.now, purgée par purgeClockEffects (patron castPenalty.minutes).
           const min = clockMin;
-          for (const f of faitsDesPoses(target, [id], () => addClockCondition(target, id, v, (ctx.now ?? 0) + min, escape, threshold, o.entangleOnFail, struggleDamage, o.difficulte)))
+          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, poseDeLOp, { untilTime: (ctx.now ?? 0) + min })))
             emettre(target, { ...f, duree: { minutes: min } });
         } else if (rounds != null) {
-          for (const f of faitsDesPoses(target, [id], () => addTimedCondition(target, id, v, rounds, escape, threshold, o.entangleOnFail, struggleDamage, o.difficulte)))
+          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, poseDeLOp, { roundsLeft: rounds })))
             emettre(target, { ...f, duree: { rounds } });
         } else {
-          for (const f of faitsDesPoses(target, [id], () => addCondition(target, id, v, escape, threshold, o.entangleOnFail, struggleDamage, { lockedUntil: o.lockedUntil, unlockBy: o.unlockBy }, o.difficulte, o.finDeRencontre))) // verrous : prédicat d'état / acte de soin (LDB 18)
+          for (const f of faitsDesPoses(target, [id], () => poserEtatAAuteur(target, id, v, auteur, { ...poseDeLOp, lockedUntil: o.lockedUntil, unlockBy: o.unlockBy }, o.finDeRencontre ? { finDeRencontre: true } : undefined))) // verrous : prédicat d'état / acte de soin (LDB 18)
             emettre(target, { ...f, ...(o.finDeRencontre ? { duree: { rencontre: true } } : {}) });
         }
         if (avantageAvant > 0 && !target.advantage) emettre(target, { genre: 'avantage', ...sur(target), valeur: -avantageAvant, total: 0 }); // LDB 16 l.7
@@ -1660,7 +1679,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const cause = source?.kind === 'maladie' && source.id
           ? { genre: 'maladie' as const, maladieId: source.id }
           : { genre: 'effet' as const, ...(source?.id ? { source } : {}) };
-        const message = fateSaveOrDie(target, cause) ? 'op.mort.sauveParLeDestin' : 'op.mort';
+        const message = fateSaveOrDie(target, cause, auteur) ? 'op.mort.sauveParLeDestin' : 'op.mort';
         lines.push(ligneDeTexte(t(message, { name: nomDe(target) })));
         break;
       }
@@ -1748,7 +1767,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
       case 'reduceToZero': {
         // PB à 0 SEUL ; l'Inconscient ou l'Enflammé est posé par une op `condition` séparée
         // dans l'entrée appelante (ex. Châtiment ajoute inconscient, Tonnerre ajoute en-flammes).
-        target.wounds.current = 0;
+        basculerHorsDeCombat(target, auteur, () => { target.wounds.current = 0; });
         lines.push(ligneDeTexte(t('op.reduitAZero', { name: nomDe(target) })));
         break;
       }
@@ -1757,7 +1776,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // Retrait du jeu — pas de corps/Inconscient/Critique. Émet TOUJOURS la narration (la cible peut être
         // déjà `dead` d'un Critique létal : le retrait est l'issue NARRÉE de SA mort). L'unicité est garantie
         // en amont (déclencheur `onSlain` pour le Démoniaque, `if woundsCurrent<=0` pour l'Instable).
-        target.dead = true;
+        basculerHorsDeCombat(target, auteur, () => { target.dead = true; });
         lines.push(ligneDeTexte(t(o.narration === 'unravel' ? 'op.bannissement.dissolution' : 'op.bannissement', { name: nomDe(target) })));
         break;
       }

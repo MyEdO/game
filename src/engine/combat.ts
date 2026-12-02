@@ -10,6 +10,7 @@ import { d100, RNG } from './dice';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 import { nomDe } from './nom';
+import { garanti } from '../lib/garanti';
 import {
   rollTest,
   jeterLeDe,
@@ -158,7 +159,7 @@ export type ShipRig = 'avirons' | 'voile' | 'mixte';
 /** Localisation d'un coup sur un bateau — DISTINCTE de la `HitLocation` humaine. `equipements`/`cargaison`
  *  sont navales (MDG 13) ; `gouvernail`/`superstructure` sont fluviales (MSRC 7). `avirons` couvre
  *  aussi les « Rames » du bateau fluvial (mêmes avirons). */
-export type ShipLocation = (typeof tablesDeLocalisation)['navire']['entries'][number]['avirons'];
+export type ShipLocation = Catalogue['localisation.json']['navire']['entries'][number]['avirons'];
 
 /** Id de table de Localisation navale — union FERMÉE : `navire` (MDG 13) / `navire-fluvial` (MSRC 7).
  *  Miroir du schéma de la coque (`hull.locationTable`, `data/schemas/defs/vehicles.ts`). */
@@ -183,10 +184,11 @@ export function hitLocationByShape(reversed: number, shape: BodyShape = 'humanoi
 /** Localisation d'un coup (d100) sur un BATEAU du gréement donné — `ShipLocation`. `tableId` choisit la
  *  table : `navire` (MDG 13, défaut) ou `navire-fluvial` (MSRC 7). Un id inconnu LÈVE : une coque
  *  fluviale mal orthographiée se résoudrait sinon sur la table maritime, sans un mot. */
-export function shipHitLocation(rig: ShipRig, roll: number, tableId: string = 'navire'): ShipLocation {
+export function shipHitLocation(rig: ShipRig, roll: number, tableId: string = 'navire', cat: Catalogue = catalogueDuProcessus()): ShipLocation {
   if (!isShipLocTableId(tableId))
     throw new Error(`shipHitLocation : table de Localisation inconnue « ${tableId} » (attendu : ${Object.keys(TABLES_NAVALES).join(' | ')}).`);
-  return findTableEntry(tablesDeLocalisation[tableId].entries, roll)[rig];
+  const table = garanti(cat['localisation.json']?.[tableId], tableId, 'table de localisation navale');
+  return findTableEntry(table.entries, roll)[rig];
 }
 
 export { locationLabel } from './types';

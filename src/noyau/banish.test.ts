@@ -9,12 +9,10 @@ import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.te
 import { texteDe } from '../engine/journal.testkit';
 
 /**
- * Démoniaque — bannissement « à la mort » (LDB 85 l.98 : « son âme retourne dans les Royaumes du Chaos,
- * ce qui la retire du jeu »). L'effet est 100 % DONNÉE : op `banish` portée par l'`effects` du trait,
- * déclenchée par `onSlain` — donc QUEL QUE SOIT le chemin de mort (0 PB, Critique LÉTAL/démembrement, mort
- * comme attaquant sous un Critique défensif, mort-auto), sans branche en dur dans applyAttackResult. Le
- * porteur réagit à SA PROPRE chute (le dispatcher autorise `on:'self'` sur une cible hors-combat) ; `onSlain`
- * n'est tiré qu'UNE fois (garde `slainNotified`, posée par `notifySlain`).
+ * Démoniaque — bannissement à 0 Point de Blessure (LDB 85 l.98). L'effet est 100 % DONNÉE : op `banish` portée par
+ * l'`effects` du trait, déclenchée par `onSlain` sous la condition `woundsCurrent <= 0` (#5347), sans branche en dur
+ * dans applyAttackResult. Le porteur réagit à SA PROPRE chute (le dispatcher autorise `on:'self'` sur une cible
+ * hors-combat) ; `onSlain` n'est tiré qu'UNE fois par bascule (garde `slainNotified`, posée par `notifySlain`).
  */
 
 const mk = (over: Partial<Combatant> = {}): Combatant => combattantDeTest({
@@ -27,11 +25,9 @@ const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never
 const slain = (c: Combatant) => fireTriggers((get as (c: Combatant) => unknown)(c) as never, c, 'onSlain', {} as never);
 
 describe('Démoniaque — banni à la mort (op `banish` en DONNÉE, déclenché par onSlain)', () => {
-  it('mis hors de combat AVEC des PB restants (Critique LÉTAL — démembrement) → quand même banni + narré', () => {
+  it('mis hors de combat AVEC des PB restants (Critique LÉTAL — démembrement) : pas à 0 PB, pas banni', () => {
     const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never, wounds: blessuresDeBase(12, 6), dead: true as never });
-    const lines = slain(demon);
-    expect(demon.dead).toBe(true);
-    expect(lines.map((e) => texteDe(e)).join(' ')).toMatch(/banni/i); // narration de bannissement émise même PB > 0
+    expect(slain(demon).map((e) => texteDe(e)).join(' ')).not.toMatch(/banni/i);
   });
   it('réduit à 0 PB → banni (dead)', () => {
     const demon = mk({ traits: [{ id: 'demoniaque', value: 8 }] as never });

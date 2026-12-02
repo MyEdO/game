@@ -161,7 +161,7 @@ describe('le statbloc de scène à `@id` (EDOC 11 l.648), jusqu’à la rencontr
   it('le Test de Calme qu’il déclenche pose l’affliction envers l’individu, et lui seul', () => {
     const obs = mk('o', 'heros', { psychTraits: parsePsychTraits([pose('@p')]).psychTraits });
     const tt = targetedTrigger(obs, [sourceCombattant(mk('p', 'ennemi'))])!;
-    applyOps(obs, psychBranchOps({ kind: tt.type, sourceId: tt.sourceId, cible: tt.cible, indice: 0 }, { success: false }), { idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(obs, psychBranchOps({ kind: tt.type, sourceId: tt.sourceId, cible: tt.cible, indice: 0 }, { success: false }), { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(obs.psychState).toMatchObject([{ type: mixte!.id, cible: ciblePsy.individu('p'), active: true }]);
   });
 });

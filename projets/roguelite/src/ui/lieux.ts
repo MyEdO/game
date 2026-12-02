@@ -241,7 +241,7 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
     <span class="enjeu">${o.gain ? `<span${o.icone ? ' class="gain"' : ''}>${o.icone ? picto(icone(o.icone), 15) : ''}${esc(o.gain)}</span>` : ''}${o.risque ? `<span class="risque">${esc(o.risque)}</span>` : ''}</span>`,
     `data-a="action" data-k="${o.id}"${o.savent === undefined ? '' : ` data-bulle="${quiPeut(o.savent)}"`}${o.savent === 0 ? ' disabled' : ''}`);
   return carton({
-    ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], titre, surTitre: `${J.destinationCourante(e)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`,
+    ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], titre, surTitre: routeDeLaSalle(e),
     texte: `<div class="recit epreuve choix"><p>${esc(annonce)}</p><div class="pieces-epreuve">${offres.map(piece).join('')}</div></div>`,
     gestes: glose(choix ? 'Un second clic sur l’action y renonce.' : 'Choisissez une action.'),
   });
@@ -263,6 +263,12 @@ function socleDuChoix(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
  *  chronique) s'y pose sur la salle, le socle restant au groupe. Tant qu'aucune action n'est prise, le socle
  *  ouvre les fiches ; puis il demande qui tente l'action `choix`, ou qui reçoit le soin (`socleDuChoix`), chaque carte fermée disant
  *  pourquoi elle l'est. `relire` : le récit de la dernière salle se rouvre, son combat compris. */
+/** La salle où le groupe se trouve, sur la route de l'expédition : « <destination> · salle N sur M ». */
+export function routeDeLaSalle(e: J.PartieDuRoguelite): string {
+  const x = e.expedition!;
+  return `${J.destinationCourante(e)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`;
+}
+
 export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, recit: string, choix: ChoixDeSalle | null, relire = false): string {
   const x = e.expedition!;
   const d = J.destinationCourante(e)!;

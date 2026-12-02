@@ -150,7 +150,8 @@ export const LANE_LOCALE_DE_JOB = {
     lane: 'types',
     raison:
       '`roguelite:construire` et `roguelite:recette` (#4929) ont leur job pour raccourcir le chemin critique de la CI ' +
-      '(#5037) ; le rejeu local tient `PLAFOND_LANES` lanes, et `types` les porte',
+      '(#5037), et `chroniques:construire` (#5584) y partage la construction commune d’une page ; le rejeu local tient ' +
+      '`PLAFOND_LANES` lanes, et `types` les porte',
   },
   corpus: {
     lane: 'types',
@@ -185,7 +186,7 @@ const cheminCi = ({ cwd = process.cwd(), fichier } = {}) =>
 const lignesCi = ({ cwd, fichier, texte } = {}) => (texte ?? texteDeCi({ cwd, fichier })).split(/\r?\n/)
 
 /** Texte de `ci.yml` sur disque. */
-export const texteDeCi = ({ cwd, fichier } = {}) => readFileSync(cheminCi({ cwd, fichier }), 'utf8')
+const texteDeCi = ({ cwd, fichier } = {}) => readFileSync(cheminCi({ cwd, fichier }), 'utf8')
 
 /**
  * Plafond de durée de CHAQUE job de `ci.yml`, en minutes — la clé `timeout-minutes` de niveau JOB,

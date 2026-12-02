@@ -148,7 +148,8 @@ function indeterminee(timeout) {
 }
 
 /** `creation` : date ISO 8601 UTC du démarrage du processus, sur les deux plateformes. `pids` ne lit que ces
- *  processus ; `timeout` (ms) borne la mesure, et son échéance rend une vue `indeterminee`. */
+ *  processus ; `timeout` (ms) borne la mesure, et son échéance rend une vue `indeterminee`. Le stderr du collecteur Windows ne
+ *  va qu'à l'erreur levée, jamais au processus appelant (#5573). */
 export function mesurerProcessusWorktrees({ platform = process.platform, pids, pidsAInspecter = [], timeout, identites = false, memoireSeulement = false } = {}) {
   const debut = Date.now()
   if (platform === 'win32') {
@@ -160,7 +161,7 @@ export function mesurerProcessusWorktrees({ platform = process.platform, pids, p
     const borne = restant === undefined ? {} : { timeout: restant, windowsHide: true }
     let sortie
     try {
-      sortie = execFileSync(executable, ['-NoProfile', '-NonInteractive', '-File', fileURLToPath(new URL('../../ops/processus-worktrees.ps1', import.meta.url)), ...(pids ? ['-Pids', pids.join(',')] : []), ...(pidsAInspecter.length ? ['-PidsAInspecter', [...new Set(pidsAInspecter)].join(',')] : []), ...(identites ? ['-Identites'] : []), ...(memoireSeulement ? ['-MemoireSeulement'] : [])], { encoding: 'utf8', maxBuffer: 16 << 20, ...borne })
+      sortie = execFileSync(executable, ['-NoProfile', '-NonInteractive', '-File', fileURLToPath(new URL('../../ops/processus-worktrees.ps1', import.meta.url)), ...(pids ? ['-Pids', pids.join(',')] : []), ...(pidsAInspecter.length ? ['-PidsAInspecter', [...new Set(pidsAInspecter)].join(',')] : []), ...(identites ? ['-Identites'] : []), ...(memoireSeulement ? ['-MemoireSeulement'] : [])], { encoding: 'utf8', maxBuffer: 16 << 20, stdio: ['ignore', 'pipe', 'pipe'], ...borne })
     } catch (e) {
       if (timeout !== undefined && e.code === 'ETIMEDOUT') return indeterminee(timeout)
       throw e

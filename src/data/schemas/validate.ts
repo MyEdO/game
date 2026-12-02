@@ -21,7 +21,7 @@ import { dependancesDuRaffinement } from './grammaire/ref';
 import { SOURCES_DE_SPECS } from './grammaire/sourcesDeSpecs';
 import { atteindre, champDeCharge, cleDesLibellesDeLaSource, collectionDe, noeudsDeLElement, type EspaceDeNoms } from './grammaire/collection-cle';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from './exposition-derivee';
-import { valeursDe, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
+import { valeursDe, valeursSous, metaDesChamps, nomDeNoeud, libellesDesCles, type MetaChamp } from './grammaire/meta';
 import { proseNonMaterialisee, versDisque } from './grammaire/prose';
 import { mecaniqueDe, regimesDuNoeud, type Regimes } from './grammaire/mecanique';
 import type { Catalogue } from './catalogue/catalogue';
@@ -47,7 +47,13 @@ export type Faute = {
   readonly code: string;
 };
 
-/** #2432 ; chaque champ nommé sous `cat` (`libellesDesCles`). */
+/** Les clés d'un `z.record` à clés énumérées, nommées comme ses valeurs (`valeursSous`) ; `undefined` hors d'un record. */
+const clesNommeesDuRecord = (noeud: unknown, cat: Catalogue): Readonly<Record<string, string>> | undefined => {
+  const cle = enfantsDe(noeud).find((e) => e.segment === '{clé}');
+  return cle && valeursSous(cle.noeud, cat);
+};
+
+/** #2432 ; chaque champ nommé sous `cat` (`libellesDesCles`, ou la clé nommée d'un record). */
 export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (string | number)[], cat: Catalogue): SegmentDeLieu[] {
   const lieu: SegmentDeLieu[] = [];
   let noeuds = ouverts([schema], valeur);
@@ -65,7 +71,7 @@ export function lieuDe(schema: unknown, valeur: unknown, chemin: readonly (strin
       if (cle === undefined) lieu.push({ genre: 'rang', rang: segment + 1, nom });
       else lieu.push({ genre: 'element', liste, cle, nom, ...(estConteneur(enfant) && typeof enfant.label === 'string' ? { libelle: enfant.label } : {}) });
     } else {
-      const libelles = noeuds.map(n => libellesDesCles(n, cat)?.[segment]).filter((l): l is string => l !== undefined);
+      const libelles = noeuds.map(n => (libellesDesCles(n, cat) ?? clesNommeesDuRecord(n, cat))?.[segment]).filter((l): l is string => l !== undefined);
       const declares = noeuds.filter(n => enfantsDe(n).some(e => e.cle === segment));
       if (declares.length && !libelles.length) throw new Error(`champ connu sans nom : ${segment}`);
       const noms = [...new Set(libelles)];

@@ -66,7 +66,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
       pendingCounterspell: null,
       pendingCast: {
         casterId: caster.id, targetId: target.id, spellId: 'carreau', missile: true,
-        result: { cast: true, roll: 30, target: 60, sl, isCritical: false, isFumble: false, log: ligneDeTexte('Sort lancé') },
+        result: { cast: true, roll: 30, target: 60, sl, isCritical: false, isFumble: false },
       },
     } as unknown as Partial<Jeu>);
   }
@@ -186,7 +186,7 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     /** L'issue : la rangée de l'IA témoin a-t-elle chanté (son entrée au `battle.log`), le Sort, et son essai. */
     const issue = ({ E, lanceur }: ReturnType<typeof openVierge>) => ({
       chanteurs: entreesDuContreSort(banc.getState, lanceur.id).map((e) => (e.actorId === E.id ? 'IA' : e.actorId)),
-      sort: banc.getState().pendingCast!.result!.log,
+      sort: banc.getState().pendingCast!.result!,
       essai: !!cur(E.id).dispelledThisRound,
     });
     const v1 = openVierge();
@@ -204,7 +204,6 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     const { heroes, E } = setup();
     const [h1] = heroes;
     enemyCast(E, h1);
-    const castLog = texteDe(banc.getState().pendingCast!.result!.log);
     openCounter([h1.id]);
     // PHASE 1 (#1042/#1059) : la porte de sortie s'ouvre une fois la composition arrêtée — ici le seul
     // candidat déclare qu'il contrera, puis renonce sans jeter.
@@ -212,6 +211,6 @@ describe('Contre-sort à plusieurs candidats — N tenteurs (flux multi)', () =>
     banc.getState().jetAnnuler('contreSort'); // personne ne contre
     expect(banc.getState().pendingCounterspell).toBeNull();
     expect(banc.getState().pendingCast).toBeNull();
-    expect(castLog).not.toContain('Contre-sort'); // le jet ennemi n'a pas été opposé
+    expect(entreesDuContreSort(banc.getState, E.id), 'le jet ennemi n’a pas été opposé').toEqual([]);
   });
 });

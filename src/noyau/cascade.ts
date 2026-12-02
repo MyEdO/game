@@ -1651,6 +1651,18 @@ export function sortirDeLHote(get: Get, set: Set, libere: PatchDeFlux, suite: (f
 }
 
 /**
+ * LES SÉQUENCES D'UN COMBAT QU'ON QUITTE sans son issue (la retraite d'une rencontre en impasse) — couture du changement
+ * de scène (`quitterLaScene`, noyau/entreeEnScene.ts), qui lève `battle` : les séquences de combat (`purpose: 'combat'`),
+ * au slot comme en pile, narrent une bataille qu'on ne joue plus et partent avec elle. Celles d'un autre purpose (le jour
+ * de voyage qu'un combat a parqué) restent. #5590
+ */
+export function dropBattleSequences(get: Get, set: Set): void {
+  const s = get();
+  const deCombat = (c: PendingCascade) => c.purpose === 'combat';
+  set({ pendingCascade: s.pendingCascade && deCombat(s.pendingCascade) ? null : s.pendingCascade, suspendedCascades: s.suspendedCascades.filter((c) => !deCombat(c)) });
+}
+
+/**
  * PURGE les étapes d'ENTRÉE DE ZONE des cascades PARQUÉES — couture du changement de scène
  * (`quitterLaScene`, noyau/entreeEnScene.ts). Une carte narrative d'entrée parquée (par un combat, par une
  * autre séquence) narre la scène qu'on QUITTE : reprise plus tard, elle s'afficherait par-dessus la

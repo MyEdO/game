@@ -2,7 +2,7 @@ import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
-import { attackWeaponOf, cleaveTargets, doAttack, autoCleave } from './combatFlow';
+import { attackWeaponOf, cleaveTargets, doAttack, autoCleave, openAttackCascade } from './combatFlow';
 import { occupiesTile, footprintN } from './monde/footprint';
 import { createHero } from '../engine/character';
 import { itemFromTrappingById, recomputeLoadout, weaponFromItem } from '../engine/items';
@@ -270,6 +270,58 @@ describe('Balayage en combat (store)', () => {
     const h2 = st.combatants.find((c) => c.id === H2.id)!;
     expect(h1.wounds.current).toBeLessThan(60); // touche primaire
     expect(h2.wounds.current).toBeLessThan(60); // enchaînement (balayage)
+  });
+
+  /** L'étape-hôte au curseur est celle du slot qu'elle rend : la défense au curseur est celle du défenseur en attente. */
+  const defenseAuCurseur = () => {
+    const seq = banc.getState().pendingCascade!;
+    const etape = seq.participants[seq.cursor];
+    return [etape?.jet, etape?.actorId];
+  };
+
+  it.each([
+    { primaire: 'sans défense (Surpris)', defense: null },
+    { primaire: 'à la défense ratée', defense: 96 },
+  ])('IA : la défense du maillon, ouverte pendant l’application du coup primaire $primaire, tient le curseur et se joue (#5590)', ({ defense }) => {
+    const defendu = defense != null;
+    banc.getState().ensemencerLeTirage(2);
+    setDesFixes(true);
+    const b = setupBattle(2);
+    const enemies = b.combatants.filter((c) => c.kind === 'ennemi');
+    const E = enemies[0];
+    enemies.slice(1).forEach((e) => (e.dead = true));
+    E.size = 'enorme';
+    E.characteristics['capacite-de-combat'] = 80;
+    E.characteristics.force = 45;
+    E.pos = { x: 10, y: 10 };
+    E.weapons = [{ label: 'Gourdin', type: 'melee', damage: { plusBF: true, flat: 0, bare: true }, qualities: [], uid: 'gourdin' }];
+    const [H1, H2] = b.combatants.filter((c) => c.kind === 'heros');
+    H1.pos = { x: 9, y: 10 };
+    H2.pos = { x: 11, y: 10 };
+    H1.conditions = defendu ? [] : [{ id: 'surpris', value: 1 }];
+    H2.conditions = [];
+    for (const h of [H1, H2]) {
+      h.wounds = blessuresDeBase(60, 60, h);
+      h.armour = { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 };
+    }
+    banc.setState({ battle: { ...b } });
+    const get = banc.getState;
+
+    openAttackCascade(get, banc.setState, { attackerId: E.id, targetId: H1.id, location: null, result: null, weaponUid: 'gourdin' }, 'Attaque', 'action/attaquer');
+    if (defendu) {
+      expect(defenseAuCurseur(), 'prémisse : la fenêtre de défense du primaire').toEqual(['defense', H1.id]);
+      get().jetLancer('defense');
+      get().jetImposerLeResultat('defense', defense);
+      get().jetValider('defense');
+    }
+
+    expect(reluDans(get, H1).wounds.current, 'prémisse : la touche primaire').toBeLessThan(60);
+    expect(get().pendingDefense?.defenderId, 'prémisse : le maillon ouvre la défense de H2').toBe(H2.id);
+    expect(defenseAuCurseur(), 'le curseur a quitté l’étape validée pour la défense que le maillon a poussée').toEqual(['defense', H2.id]);
+    get().jetLancer('defense');
+    get().jetValider('defense');
+    draineCascade(get);
+    expect([get().pendingDefense, get().pendingCascade], 'la défense jouée, la séquence se dénoue').toEqual([null, null]);
   });
 
   it('Frappe Mortelle (option, hors Taille) : un attaquant de taille NORMALE qui TUE en un coup enchaîne — rien sans la règle', () => {

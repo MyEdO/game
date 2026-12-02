@@ -24,7 +24,7 @@ import { auContact, heroDuDuel } from './combatDeTest.testkit';
 import { computeMoveReach, computeRunReach } from './combatFlow';
 import { mountMovement, mountUp, movementRemaining, mouvementDeCourse } from './mount';
 import { testScene } from '../scenes/test-fixture';
-import { addCondition, refusVerrouDAction } from '../engine/conditions';
+import { addCondition, refusVerrouDAction, poserEtatAAuteur } from '../engine/conditions';
 import { engage } from '../engine/engagement';
 import { chebyshev } from '../engine/grid';
 import { distanceDeCourse } from '../engine/movement';
@@ -216,7 +216,7 @@ describe('Course : un seul verdict pour l’offre, le geste et la zone (`refusDe
       const plein = effectiveMovement(H);
       const moitie = Math.floor(plein / 2);
       const sous = (etats: string[]): number => {
-        for (const e of etats) addCondition(H, e);
+        for (const e of etats) poserEtatAAuteur(H, e, 1, null);
         const m = effectiveMovement(H);
         H.conditions = H.conditions.filter((c) => !etats.includes(c.id));
         return m;

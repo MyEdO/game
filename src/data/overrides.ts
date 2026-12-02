@@ -48,6 +48,7 @@ import {
   stars,
   locations,
   factions,
+  doctrines,
   books,
   raceAppearance,
   planDeBestiaire,
@@ -136,7 +137,6 @@ import type { CollectionDuDataset } from './schemas/_catalogue.generated';
 import { bumperDataset, memoParVersion, versionDuDataset } from './versionDataset';
 import type { EntreeVivante } from './schemas/datasets';
 import { critiqueEntries } from './criticals';
-import { SHIP_CRITICAL_TABLES, RIVER_CRIT_SET } from './shipCriticals';
 // #422 : famille RÈGLES LDB — Coût des Augmentations (07), % de Disponibilité (59), Accidents de
 // Conduite d'attelage (09) et Ivresse (09), Surchargé par palier (61).
 import advancementCostsRawJson from './advancementCosts.json';
@@ -187,7 +187,9 @@ const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 type CleDeCollectionDeVoyage =
   | 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses'
   | 'cargoes' | 'montures' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
-  | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
+  | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage'
+  | 'shipCriticalsCargaison' | 'shipCriticalsGreement' | 'shipCriticalsCoque' | 'shipCriticalsAvirons' | 'shipCriticalsEquipements'
+  | 'riverCriticalsGreement' | 'riverCriticalsAvirons' | 'riverCriticalsGouvernail' | 'riverCriticalsCoque' | 'riverCriticalsSuperstructure';
 
 function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): CollectionDuDataset[K] {
   const { fichier, chemin } = DATASET_DE_LA_CATEGORIE[cle];
@@ -211,7 +213,7 @@ const FAST_VOYAGE_PALIERS = collectionVivanteDeVoyage('seaFastVoyage');
 const ARRAYS = {
   siegeEngines: catalogueDesEngins,
   characteristics, species, classes, careers, careerLevels, skills, talents, etats, maladies, traits,
-  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, factions, books, raceAppearance, planDeBestiaire, gods, structures,
+  qualities, qualitySubtypes, qualityTypes, mutations, mutationTables, effectTables, trappings, weaponGroups, breathTypes, damageTypes, creatures, spells, maneuvers, domains, lightLevels, lightTones, rendus, props, eyes, hairs, stars, locations, factions, doctrines, books, raceAppearance, planDeBestiaire, gods, structures,
   // Matières du monde (#1686) : UN document, le domaine PORTÉ par l'entrée. Ce binding EST le seam de
   // mutation en place, et c'est lui qui rend vivante la lecture des vues par domaine (`matieresDe`,
   // `src/data/index.ts`) : une matière retouchée se voit au rendu sans rechargement. Son def déclare
@@ -260,16 +262,16 @@ const ARRAYS = {
   aaCriticalsTete, aaCriticalsBras, aaCriticalsCorps, aaCriticalsJambe,
   // #157 (suite) : jeux de Critiques de coque — MDG 13 (navire) / MSRC 7 (fluvial) — nichés PAR
   // Localisation dans LEUR fichier (même patron que `criticals.json` ci-dessus).
-  shipCriticalsCargaison: SHIP_CRITICAL_TABLES.cargaison,
-  shipCriticalsGreement: SHIP_CRITICAL_TABLES.greement,
-  shipCriticalsCoque: SHIP_CRITICAL_TABLES.coque,
-  shipCriticalsAvirons: SHIP_CRITICAL_TABLES.avirons,
-  shipCriticalsEquipements: SHIP_CRITICAL_TABLES.equipements,
-  riverCriticalsGreement: RIVER_CRIT_SET.tables.greement!,
-  riverCriticalsAvirons: RIVER_CRIT_SET.tables.avirons!,
-  riverCriticalsGouvernail: RIVER_CRIT_SET.tables.gouvernail!,
-  riverCriticalsCoque: RIVER_CRIT_SET.tables.coque!,
-  riverCriticalsSuperstructure: RIVER_CRIT_SET.tables.superstructure!,
+  shipCriticalsCargaison: collectionVivanteDeVoyage('shipCriticalsCargaison'),
+  shipCriticalsGreement: collectionVivanteDeVoyage('shipCriticalsGreement'),
+  shipCriticalsCoque: collectionVivanteDeVoyage('shipCriticalsCoque'),
+  shipCriticalsAvirons: collectionVivanteDeVoyage('shipCriticalsAvirons'),
+  shipCriticalsEquipements: collectionVivanteDeVoyage('shipCriticalsEquipements'),
+  riverCriticalsGreement: collectionVivanteDeVoyage('riverCriticalsGreement'),
+  riverCriticalsAvirons: collectionVivanteDeVoyage('riverCriticalsAvirons'),
+  riverCriticalsGouvernail: collectionVivanteDeVoyage('riverCriticalsGouvernail'),
+  riverCriticalsCoque: collectionVivanteDeVoyage('riverCriticalsCoque'),
+  riverCriticalsSuperstructure: collectionVivanteDeVoyage('riverCriticalsSuperstructure'),
   // Rencontres de voyage (EDOC 8) : 3 catégories NICHÉES dans `rencontres-edoc.json`.
   rencontresPositives, rencontresFortuites, rencontresDangereuses,
   // Longs voyages en mer (MDG 15) : Humeur de Manann (facteurs) + Événements de bord/de port + paliers

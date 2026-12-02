@@ -13,16 +13,22 @@ import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`) et son barème de récompense (`bareme`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la
- *  valeur de sa cargaison (`valeurCargaison`). */
-export interface Referent { carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number }
+ *  ses Blessures maximales (`blessuresMax`), ceux qu'il a mis hors de combat (`misHorsDeCombat`) et son barème de
+ *  récompense (`bareme`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la valeur de sa cargaison
+ *  (`valeurCargaison`). */
+export interface Referent {
+  carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; misHorsDeCombat?: (victime: string | undefined) => number;
+  bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number;
+}
 
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
- *  maximales, le barème de son modèle de progression. LDB 21 l.33 */
+ *  maximales, le nombre de combattants qu'il a mis hors de combat, d'id `id` s'il est posé, le barème de son modèle de
+ *  progression. LDB 21 l.33 ; #5347 */
 export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
+  misHorsDeCombat: (victime) => (ref.misHorsDeCombat ?? []).filter((v) => victime === undefined || v === victime).length,
   bareme: (t) => pxDuBareme(ref, t),
 });
 
@@ -52,6 +58,7 @@ export function evaluer<J>(
   if ('engagedAdvantageGap' in f) return gap ?? 0;
   if ('woundsDealt' in f) return woundsDealt ?? 0;
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
+  if ('misHorsDeCombat' in f) return ref.misHorsDeCombat?.(f.victime) ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
   if ('bareme' in f) return ref.bareme?.(f) ?? 0;

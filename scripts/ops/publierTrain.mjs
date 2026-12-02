@@ -65,8 +65,7 @@ import {
 } from '../guards/lib/gitPorte.mjs'
 import { BORNE_RAISON, DEPOT, lireTicket, poserCommentaire } from '../guards/lib/ticketsGh.mjs'
 import { coursesCi, jobsEnEchecDe } from '../guards/lib/coursesCi.mjs'
-import { texteDeCi } from '../gates/gatesDeCi.mjs'
-import { DOSSIER, PORTE, branchesDePush } from '../gates/workflowsDuDepot.mjs'
+import { filtresDePushDe } from '../gates/workflowsDuDepot.mjs'
 import { commitsDeLaPlage } from '../guards/lib/plageFermante.mjs'
 import { verdictDePublication } from '../guards/lib/livraison.mjs'
 import { GENERATORS, estCiblePure } from '../docs/build-all.mjs'
@@ -590,7 +589,7 @@ export function contexteDe({ racine, branche, options, journaliser, fdLog, publi
     fdLog,
     generators: GENERATORS,
     get filtresDePush() {
-      return branchesDePush(texteDeCi({ cwd: racine }), `${DOSSIER}/${PORTE}`)
+      return filtresDePushDe(racine)
     },
     npm(script) {
       if (typeof script !== 'string' || !/^[\w:.-]+$/.test(script)) throw new Error(`ctx.npm : un NOM de script \`npm run\`, jamais une commande — refusé : ${JSON.stringify(script)}`)

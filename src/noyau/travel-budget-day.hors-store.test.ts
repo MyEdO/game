@@ -1,3 +1,4 @@
+import { regle } from '../data/schemas/catalogue/catalogue';
 /**
  * Budget d'heures de voyage PAR JOUR CALENDAIRE + portes d'heure de départ + nuit forcée (#340).
  *
@@ -14,7 +15,7 @@ import { WorldMap } from './worldMap';
 import { maxHoursPerDay } from './travelFlow';
 import { sceneLieu } from './restFlow';
 import { campaignStart, dayIndex } from '../engine/clock';
-import { setRule, rule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { stacks } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -145,7 +146,7 @@ describe('#340 — porte d’heure de départ (terre & fleuve, maison ON par dé
   });
 
   it('porte débrayable : désactivée, un départ de nuit part directement', () => {
-    setRule('voyage-heure-de-depart', false);
+    reglerLaPartie('voyage-heure-de-depart', false);
     setup(16);
     banc.setState({ gameTime: campaignStart() + 15 * 60 });
     get().partirEnVoyage('r1', 'pied');
@@ -174,8 +175,8 @@ describe('#340 — nuit forcée (privation de sommeil, maison, défaut ON [arbit
 
 describe('#340 — voguer de nuit (÷2 mer, MDG 15 l.76) câblé sur une règle maison', () => {
   it('la capacité de navigation nocturne est portée par `mer-voguer-de-nuit` (défaut ON)', () => {
-    expect(rule('mer-voguer-de-nuit')).toBe(true); // navire équipé pour la nuit → distance pleine
-    setRule('mer-voguer-de-nuit', false);
-    expect(rule('mer-voguer-de-nuit')).toBe(false); // OFF → seaMilesPerDay(m, false) applique le ÷2
+    expect(regle('mer-voguer-de-nuit', get().catalogue)).toBe(true); // navire équipé pour la nuit → distance pleine
+    reglerLaPartie('mer-voguer-de-nuit', false);
+    expect(regle('mer-voguer-de-nuit', get().catalogue)).toBe(false); // OFF → seaMilesPerDay(m, false) applique le ÷2
   });
 });

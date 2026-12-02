@@ -41,18 +41,19 @@ async function modulesSales(depot, racine, racines, etat) {
 /**
  * Joue `runCompat` (mode `sync`) sur l'INDEX de `depot` (`dependancesDeLIndex`), dans le dépôt `racine`,
  * git sous `env` (celui de `depot`), ses marches sous `marches` (à défaut, `marchesMemoisees` de `racine`,
- * sauvées). Un producteur absent du disque comme de l'index : rien. Rend les avertissements et les chemins écrits.
- * @param {import('../guards/lib/gitPorte.mjs').Depot} depot @param {string} racine @param {{ env?: NodeJS.ProcessEnv, marches?: Marches }} [opts]
+ * sauvées), le disque écrit si `disque` (`dependancesDeLIndex`). Un producteur absent du disque comme de l'index : rien.
+ * Rend les avertissements et les chemins écrits.
+ * @param {import('../guards/lib/gitPorte.mjs').Depot} depot @param {string} racine @param {{ env?: NodeJS.ProcessEnv, marches?: Marches, disque?: boolean }} [opts]
  * @returns {Promise<{ avertissements: string[], ecrits: string[] }>}
  */
-export async function produireLesMiroirs(depot, racine, { env, marches } = {}) {
+export async function produireLesMiroirs(depot, racine, { env, marches, disque = true } = {}) {
   const avertissements = []
   const ecrits = []
   if (!existsSync(join(racine, GENERATEUR)) && !entreesDe(depot, INDEX, [GENERATEUR]).size) return { avertissements, ecrits }
   if (!marches) {
     const propres = await marchesMemoisees(racine)
     try {
-      return await produireLesMiroirs(depot, racine, { env, marches: propres })
+      return await produireLesMiroirs(depot, racine, { env, marches: propres, disque })
     } finally {
       propres.sauver()
     }
@@ -77,7 +78,7 @@ export async function produireLesMiroirs(depot, racine, { env, marches } = {}) {
       }
     }
   }
-  const dependances = dependancesDeLIndex({ cwd: racine, env })
+  const dependances = dependancesDeLIndex({ cwd: racine, env, disque })
   const restes = await runCompat({ root: racine, mode: 'sync' }, {
     ...dependances,
     registres,
@@ -90,13 +91,12 @@ export async function produireLesMiroirs(depot, racine, { env, marches } = {}) {
   return { avertissements, ecrits }
 }
 
-/** Chaque avertissement sur stderr, préfixé, sa première ligne close par le juge (la CI). @param {string} prefixe @param {string[]} avertissements */
-export function ecrireAvertissements(prefixe, avertissements) {
-  for (const a of avertissements) {
-    const [tete, ...details] = a.split('\n')
-    process.stderr.write(`${prefixe} ${tete} ; la gate \`agents:check\` de la CI juge.\n${details.map((l) => `${l}\n`).join('')}`)
-  }
-}
+/** Le texte de chaque avertissement, préfixé, sa première ligne close par le juge (la CI). PURE.
+ *  @param {string} prefixe @param {string[]} avertissements @returns {string[]} */
+export const textesDesAvertissements = (prefixe, avertissements) => avertissements.map((a) => {
+  const [tete, ...details] = a.split('\n')
+  return `${prefixe} ${tete} ; la gate \`agents:check\` de la CI juge.\n${details.map((l) => `${l}\n`).join('')}`
+})
 
 /**
  * Le post-commit produit-il ? Oui si l'index de `depot` s'écarte de HEAD sur une destination
@@ -142,7 +142,7 @@ export async function jouerLesMiroirs(hook) {
     try {
       if (hook !== 'post-commit' || await commitAProduire(depot, racine, marches)) {
         const { avertissements, ecrits } = await produireLesMiroirs(depot, racine, { env, marches })
-        ecrireAvertissements(`[${hook}]`, avertissements)
+        for (const texte of textesDesAvertissements(`[${hook}]`, avertissements)) process.stderr.write(texte)
         if (ecrits.length) {
           const tete = entreesDe(depot, 'HEAD', ecrits)
           const index = entreesDe(depot, INDEX, ecrits)

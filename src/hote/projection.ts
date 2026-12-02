@@ -180,6 +180,9 @@ export interface BornesDeLaProjection {
   entites: number;
 }
 
+/** Les bornes d'une projection qui porte tout : celle d'un hôte qui ne pagine rien. */
+export const PROJECTION_SANS_BORNE: BornesDeLaProjection = { autres: Infinity, offres: Infinity, cibles: Infinity, gestes: Infinity, entites: Infinity };
+
 /**
  * @contrat Vue
  * L'étape de cascade que la fenêtre rend.

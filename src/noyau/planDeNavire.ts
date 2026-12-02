@@ -16,6 +16,7 @@ import type { NavalTraitRef } from '../engine/types';
 import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
 import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { CAP_IDENTITE_PROP } from '../data/schemas/props.types';
@@ -29,7 +30,7 @@ import { coteDeLEmpreinte, estCoqueTerrestrePosee, propFootTiles } from './monde
 import { estAbsent } from './monde/terrain';
 import { vehiculeDuCombattant, type VehiculeDuCombattant } from './apparence/combattant';
 import { ficheDEntite } from './monde/sceneNpc';
-import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
+import { memoByRefDeps } from './monde/sceneMemo';
 import { addEntity, addLayer, paintHeight, paintTiles, patchWall, setEdgeWall } from './sceneEdit';
 import { buildScene, type MapSpec } from './mapSpec';
 import { planDeLaCaraque } from './planDeLaCaraque';
@@ -126,33 +127,34 @@ const posesParId = (scene: SceneDesNavires, cat: Catalogue) =>
   memoriserLesPoses(scene, [cat], () => new Map(posesDe(scene, cat).map((pose) => [pose.id, pose])));
 
 /** Le cap du navire dont les ponts constituent le plateau de la scène. */
-const capDuNavirePose = (scene: SceneDesNavires | null | undefined, id: string): Dir4 | undefined =>
-  scene ? posesParId(scene, catalogueDuProcessus()).get(id)?.cap : undefined;
+const capDuNavirePose = (scene: SceneDesNavires | null | undefined, id: string, cat: Catalogue): Dir4 | undefined =>
+  scene ? posesParId(scene, cat).get(id)?.cap : undefined;
 
 /** Le combattant `id` est-il un navire dont `scene` pose les ponts ? Ses ponts portent alors son corps. */
-export const estPoseParSesPonts = (scene: SceneDesNavires | null | undefined, id: string): boolean =>
-  capDuNavirePose(scene, id) !== undefined;
+export const estPoseParSesPonts = (scene: SceneDesNavires | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  capDuNavirePose(scene, id, cat) !== undefined;
 
 /** Les coques terrestres que `scene` porte (`estCoqueTerrestrePosee`), par id. */
-const coquesTerrestresParId = memoByRef((scene: SceneDesNavires) =>
-  new Map(scene.entities.filter((e) => estCoqueTerrestrePosee(scene, e)).map((e) => [e.id, e])));
+const memoriserLesCoquesTerrestres = memoByRefDeps<SceneDesNavires, ReadonlyMap<string, SceneEntity>>();
+const coquesTerrestresParId = (scene: SceneDesNavires, cat: Catalogue) =>
+  memoriserLesCoquesTerrestres(scene, [cat], () => new Map(scene.entities.filter((e) => estCoqueTerrestrePosee(scene, e, cat)).map((e) => [e.id, e])));
 
 /** Le cap que `scene` donne au corps `id` qu'elle montre par le monde (`coquesDeLaScene`) : celui de la pose de ses
  *  ponts, ou celui de son entité, le nord sans cap ; `undefined` pour un corps mobile. */
-const capDeLaScene = (scene: SceneDesNavires | null | undefined, id: string): Dir8 | undefined => {
+const capDeLaScene = (scene: SceneDesNavires | null | undefined, id: string, cat: Catalogue): Dir8 | undefined => {
   if (!scene) return undefined;
-  const coque = coquesTerrestresParId(scene).get(id);
-  return capDuNavirePose(scene, id) ?? (coque && (coque.facing ?? 'N'));
+  const coque = coquesTerrestresParId(scene, cat).get(id);
+  return capDuNavirePose(scene, id, cat) ?? (coque && (coque.facing ?? 'N'));
 };
 
 /** Le corps `id` se montre-t-il par le monde, sous le modèle de sa coque (`coquesDeLaScene`), au cap de la scène ? */
-export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id: string): boolean =>
-  capDeLaScene(scene, id) !== undefined;
+export const seMontreParLeMonde = (scene: SceneDesNavires | null | undefined, id: string, cat: Catalogue = catalogueDuProcessus()): boolean =>
+  capDeLaScene(scene, id, cat) !== undefined;
 
 /** Le cap que la scène donne à un corps qu'elle montre par le monde (`capDeLaScene`), l'orientation en jeu pour les
  *  corps mobiles. */
-export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>> }, id: string): Dir8 | undefined =>
-  capDeLaScene(etat.scene, id) ?? etat.facing?.[id];
+export const capEnCombat = (etat: { scene?: SceneDesNavires | null; facing?: Readonly<Record<string, Dir8>>; catalogue?: Catalogue }, id: string): Dir8 | undefined =>
+  capDeLaScene(etat.scene, id, catalogueDu(etat)) ?? etat.facing?.[id];
 
 /** La case hôte, en cases continues, de chaque point (x, y) des ponts `navire` posés selon `pose`. */
 function versLaScene(navire: Pick<Scene, 'dimensions'>, pose: PoseDeNavire): (x: number, y: number) => Pt {
@@ -306,8 +308,8 @@ export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = ca
 }
 
 /** Les arêtes de `scene` hors de celles des ponts de ses navires (`provenanceDesNavires`) : celles qu'un hôte dessine. */
-export function aretesHorsDesNavires(scene: SceneDesNavires & Pick<Scene, 'walls'>): WallSeg[] {
-  const { aretes } = provenanceDesNavires(scene);
+export function aretesHorsDesNavires(scene: SceneDesNavires & Pick<Scene, 'walls'>, cat: Catalogue = catalogueDuProcessus()): WallSeg[] {
+  const { aretes } = provenanceDesNavires(scene, cat);
   return (scene.walls ?? []).filter((seg) => !aretes.has(edgeKey(seg)));
 }
 
@@ -323,22 +325,22 @@ export interface CoqueDeLaScene {
 }
 
 /** Le véhicule de la coque `coque`, au cap `cap`, à sa taille réelle. */
-const vehiculeDeLaCoque = (coque: SceneEntity, cap: Dir8 | undefined): VehiculeDuCombattant => {
-  const fiche = ficheDEntite({ ...coque, inventaire: undefined }, () => undefined);
-  return { ...garanti(vehiculeDuCombattant(fiche, cap), coque.id, 'fiche de véhicule'), taille: 'reelle' };
+const vehiculeDeLaCoque = (coque: SceneEntity, cap: Dir8 | undefined, cat: Catalogue): VehiculeDuCombattant => {
+  const fiche = ficheDEntite({ ...coque, inventaire: undefined }, () => undefined, undefined, cat);
+  return { ...garanti(vehiculeDuCombattant(fiche, cap, cat), coque.id, 'fiche de véhicule'), taille: 'reelle' };
 };
 
 /** Les coques de `scene` qu'un hôte montre par le monde : ses navires posés par leurs ponts, puis ses coques
  *  terrestres. PUR. */
-export function coquesDeLaScene(scene: Scene): CoqueDeLaScene[] {
-  const navires = naviresPoses(scene, catalogueDuProcessus()).map(({ pose, navire }) => ({
+export function coquesDeLaScene(scene: Scene, cat: Catalogue = catalogueDuProcessus()): CoqueDeLaScene[] {
+  const navires = naviresPoses(scene, cat).map(({ pose, navire }) => ({
     id: pose.id,
-    vehicule: vehiculeDeLaCoque(garanti(scene.entities.find((e) => e.id === pose.id), pose.id, 'entité de navire'), pose.cap),
+    vehicule: vehiculeDeLaCoque(garanti(scene.entities.find((e) => e.id === pose.id), pose.id, 'entité de navire'), pose.cap, cat),
     centre: versLaScene(navire, pose)((navire.dimensions.w - 1) / 2, (navire.dimensions.h - 1) / 2),
   }));
-  const terrestres = [...coquesTerrestresParId(scene).values()].map((e) => {
+  const terrestres = [...coquesTerrestresParId(scene, cat).values()].map((e) => {
     const demi = (coteDeLEmpreinte(e) - 1) / 2;
-    return { id: e.id, vehicule: vehiculeDeLaCoque(e, e.facing), centre: { x: e.pos.x + demi, y: e.pos.y + demi } };
+    return { id: e.id, vehicule: vehiculeDeLaCoque(e, e.facing, cat), centre: { x: e.pos.x + demi, y: e.pos.y + demi } };
   });
   return [...navires, ...terrestres];
 }
@@ -358,8 +360,8 @@ export interface StationDeNavire {
 
 /** Les stations des cases des ponts du navire `id` de `scene` que son modèle rogne (`emprises`) : le centre de l'emprise
  *  de chacune, posé avec ses ponts. PUR. */
-export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDesCases): StationDeNavire[] {
-  const { pose, navire } = garanti(naviresPoses(scene, catalogueDuProcessus()).find((n) => n.pose.id === id), id, 'pose de navire');
+export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDesCases, cat: Catalogue = catalogueDuProcessus()): StationDeNavire[] {
+  const { pose, navire } = garanti(naviresPoses(scene, cat).find((n) => n.pose.id === id), id, 'pose de navire');
   const vers = versLaScene(navire, pose);
   return Object.entries(emprises).map(([cle, [x0, y0, x1, y1]]) => {
     const [x, y, z] = cle.split(',').map(Number);

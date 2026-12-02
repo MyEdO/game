@@ -20,12 +20,12 @@ import { battleRng } from '../battleRng';
  *  place ; renvoie le journal `applyOps`. */
 export function damageHull(hull: Combatant, amount: number, idNeuf: FabriqueDId): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return applyOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { idNeuf, rng: battleRng() });
+  return applyOps(hull, [{ op: 'wounds', amount, ignoreTB: true, ignoreAP: true }], { idNeuf, rng: battleRng(), auteurId: null });
 }
 
 /** Restaure `amount` Blessures de coque (plafonné au max) au Combattant-coque. Mute `hull` en place ;
  *  renvoie le journal `applyOps`. */
 export function healHull(hull: Combatant, amount: number, idNeuf: FabriqueDId): EntreeDuJournal[] {
   if (amount <= 0) return [];
-  return applyOps(hull, [{ op: 'heal', amount }], { idNeuf, rng: battleRng() });
+  return applyOps(hull, [{ op: 'heal', amount }], { idNeuf, rng: battleRng(), auteurId: null });
 }

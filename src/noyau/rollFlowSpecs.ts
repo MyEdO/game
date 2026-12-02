@@ -73,7 +73,7 @@ import type { PendingActivity, PendingActivityFields, ActivityOppositionOn } fro
 import type { Combatant, ReverseQuery, Weapon } from '../engine/types';
 import { catalogueDu } from '../engine/catalogueDu';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import { evalCondition, type Condition } from '../engine/flowCore';
 import { HEAL_SKILL, IDS_DU_TEST_DE_SOIN, type TestDeSoin } from '../engine/healing';
@@ -245,7 +245,7 @@ import { estOperation } from './acteDeSoin';
 import { lancerLActeDeSoin } from './medicFlow';
 import { APPRAISE_SKILL } from './merchantFlow';
 import { describeTest, describeBargain, describeReload, describeStateRecovery, describeFrenzy } from './flowOutcomes';
-import { findSpellById, byId, findCrewRoleById } from '../data/index';
+import { findSpellById, byId } from '../data/index';
 import { crewRoleValue } from '../engine/crewMorale';
 import { armeDuJetDeRecharge } from './progresEtendu';
 import { nomDe, nomOuAbsence } from '../engine/nom';
@@ -553,7 +553,7 @@ export function creerVerbesDeJet(get: Get, set: Set, clotures: CloturesDuJet): V
 function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { shipId: string; participants: ShipManeuverParticipant[] }>(
   key: 'pendingShipManeuver' | 'pendingShipBattery',
 ): import('./rollFlowFactory').RollFlowSpec<P, ShipManeuverParticipant> {
-  const die = roll3Die<ShipManeuverParticipant, P>((_s, r, actor) => testeDuRole(r, actor));
+  const die = roll3Die<ShipManeuverParticipant, P>((s: Jeu & Partial<CatalogueDeLaPartie>, r, actor) => testeDuRole(r, actor, catalogueDu(s)));
   const critiquesDuNavire = (s: Jeu, p: P) => inBattleId(s.battle, p.shipId)?.critEntriesSuffered;
   return {
     key,
@@ -562,19 +562,20 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
     die: {
       ...die,
       write: (s, r, actor, get, tr, p) => {
-        const sujet = testeDuRole(r, actor);
-        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id) : 0;
+        const { catalogue: cat } = get();
+        const sujet = testeDuRole(r, actor, cat);
+        const dr = sujet && 'skill' in sujet && sujet.skill ? drDuCritiqueDeNavire(critiquesDuNavire(s, p), sujet.skill.id, cat) : 0;
         return die.write(s, r, actor, get, { ...tr, sl: tr.sl + dr }, p);
       },
     },
     actor: (s, r) => actorIn(s, r.id),
     clotures: { annuler: 'toujours' },
     caps: { forcer: true },
-    resolve: (s, r, actor, _get, forced, p) => {
+    resolve: (s, r, actor, get, forced, p) => {
       if (!actor || !p || refusSansJet(r) != null) return null; // LDB 09 l.30 ; #2588 Q1
       const critiques = critiquesDuNavire(s, p);
-      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques);
-      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques);
+      if (!forced) return rollCrewRole(actor, r.roleId, r.navigation, battleRng(), r.cumul, r.sense, critiques, get().catalogue);
+      const rr = forceCrewRole(actor, r.roleId, r.navigation, r.cumul, r.sense, critiques, get().catalogue);
       return rr ? { result: rr } : null;
     },
     outcome: (r) => cleanRollOutcome(r.result), // d100 propre réussi (LDB 12 l.25-28)
@@ -585,9 +586,9 @@ function crewRoleFlowSpec<P extends import('./rollFlowFactory').PendingBase & { 
 
 /** Ce que teste le rôle d'équipage `r` tenu par `crew` : la Compétence que `crewRoleValue` retient (la même que son jet).
  *  MDG 14 */
-function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined): CeQueTeste | undefined {
-  const role = findCrewRoleById(r.roleId);
-  const used = crew && role ? crewRoleValue(crew, role, r.navigation, r.sense).used : undefined;
+function testeDuRole(r: ShipManeuverParticipant, crew: Combatant | undefined, cat: Catalogue): CeQueTeste | undefined {
+  const role = entreeDe('crewRoles', r.roleId, cat);
+  const used = crew && role ? crewRoleValue(crew, role, r.navigation, r.sense, cat).used : undefined;
   return used && { skill: used };
 }
 
@@ -727,7 +728,7 @@ const flatRollLens = <P extends import('./rollFlowFactory').PendingBase & { roll
  *  `actorTR`/`applyRoll` que `flatRollLens` mais imbriqués sous `result` ; seuls `dieTarget` et `teste` varient
  *  (Chanson/Dissipation). */
 const resultRollLens = <P extends import('./rollFlowFactory').PendingBase & { result: JetPose | null | undefined }>(
-  dieTarget: (p: P, actor: Combatant) => number | null,
+  dieTarget: NonNullable<RollFlowLens<P>['dieTarget']>,
   teste: CeQueTeste,
 ): RollFlowLens<P> => ({
   actorTR: (p) => p.result ? hydrateTR(p.result) : null,
@@ -1315,7 +1316,7 @@ export const FLOWS = paresseux({
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor));
         const force = forcedTR({ porteur: actor.id, teste: { skill: castInfo(spell).skill } }, cDie, tgt, dr + (malepierreConsumed ?? 0));
-        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, log: ligneDeTexte(''), malepierreConsumed };
+        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
         return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, roll: force.roll, target: tgt, sl: force.sl }, p.missile, Math.max(0, ni - force.sl)));
@@ -1340,8 +1341,9 @@ export const FLOWS = paresseux({
       derive: (s, p, actor) => {
         const target = actorIn(s, p.targetId);
         const spell = effectiveSpellOf(p);
-        if (!target || !spell) return null;
         const courant = p.result!;
+        // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
+        if (!target || !spell || courant.target <= 0) return null;
         const result = rederiveCastSL(actor, target, spell, courant, p.missile, 1);
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
@@ -2204,12 +2206,12 @@ export const FLOWS = paresseux({
     rolled: (p) => !!p.result,
     actor: (s, p) => actorIn(s, p.singerId),
     caps: { forcer: true },
-    resolve: (s, p, actor) => p.shantyId // chanson non choisie → pas de jet
-      ? simpleTestResultResolve((_p, a) => valeurDeChanson(a), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
+    resolve: (s, p, actor, get) => p.shantyId // chanson non choisie → pas de jet
+      ? simpleTestResultResolve((_p, a) => valeurDeChanson(a, get().catalogue), 'intermediaire', TEST_DE_CHANSON)(s, p, actor)
       : null,
     outcome: (p) => testOutcome(p.result),
     // Chance/Résilience GLOBALES via la lentille `result` (LDB 17) : +1 DR = +1 min de chant (MDG 09 l.38, durée ∝ DR).
-    lens: resultRollLens((_p, actor) => valeurDeChanson(actor), TEST_DE_CHANSON),
+    lens: resultRollLens((_p, actor, s) => valeurDeChanson(actor, catalogueDu(s ?? {})), TEST_DE_CHANSON),
   }),
 
   /** Focalisation (Test étendu de magie) — vaut en combat ET hors combat (`actorIn`). */
@@ -2224,7 +2226,7 @@ export const FLOWS = paresseux({
         const spell = findSpellById(p.spellId);
         if (!p.result || !actor || !spell) return null;
         const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } });
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
+        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
       },
       teste: (_s, p, actor) => { const spell = findSpellById(p.spellId); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },
@@ -2251,13 +2253,13 @@ export const FLOWS = paresseux({
             : Math.max(base?.sl ?? 1, 1);
         // `base?.malepierreConsumed` (déjà figé au Round précédent) est REPORTÉ : forcer le résultat
         // ne consomme ni ne restitue une seconde fois la réserve de malepierre.
-        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, log: ligneDeTexte(t('focalisation.forcee', { name: nomDe(actor) })), ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
+        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
       }
       return { result: resolveFocus(actor, spell, battleRng(), 'intermediaire', seaMagicContext(s).atSea, windsMagicModOf(s.battle)) };
     },
     outcome: (p) => sealOutcome((p.result?.dr ?? -1) > 0, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0), // DR nul = raté (aucun DR gagné → rejouable)
     bonus: {
-      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1, log: { ...p.result!.log, texte: `${p.result!.log.texte} (+1 DR)` } } }),
+      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1 } }),
     },
   }),
 

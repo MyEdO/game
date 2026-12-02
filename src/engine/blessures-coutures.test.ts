@@ -29,19 +29,19 @@ describe('fin d’`applyOps` : tout porteur écrit avant l’application y est r
     const c = blesse();
     const avant = c[champ];
     poser(c, PLUS_3);
-    applyOps(c, [], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 15, current: 13 });
     const reconcilie = c.wounds;
-    applyOps(c, [], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toBe(reconcilie);
     Object.assign(c, { [champ]: avant });
-    applyOps(c, [], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 12, current: 10 });
   });
 
   it('une op exécutée qui pose un porteur (`attrMod` de Blessures) : le maximum suit dans la même application', () => {
     const c = blesse();
-    applyOps(c, [{ op: 'attrMod', attr: 'wounds', mod: 3 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Source', defaultDurationRounds: 1 });
+    applyOps(c, [{ op: 'attrMod', attr: 'wounds', mod: 3 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Source', defaultDurationRounds: 1 });
     expect(c.wounds).toMatchObject({ max: 15, current: 13 });
   });
 });
@@ -85,27 +85,27 @@ describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (L
 
   it('Talent acquis par une op (`grantTalent` Très résistant, E 35 → 40) : 12 → 14, le courant suit', () => {
     const c = heros();
-    applyOps(c, [{ op: 'grantTalent', talent: { id: 'tres-resistant' } }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'grantTalent', talent: { id: 'tres-resistant' } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 14, current: 14 });
   });
 
   it('Augmentation d’Endurance écrite au profil : le maximum suit à la couture', () => {
     const c = blesse();
     c.characteristics.endurance = 40;
-    applyOps(c, [], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 14, current: 12 });
   });
 
   it('Dégâts de Caractéristique (`charDamage` E −20, E 35 → 15) : 12 → 8', () => {
     const c = heros();
-    applyOps(c, [{ op: 'charDamage', characteristic: 'endurance', amount: 20 }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'charDamage', characteristic: 'endurance', amount: 20 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 8, current: 8 });
   });
 
   it('Trait Coriace appliqué (`liveTraits`, +10 E et FM) : 12 → 15', () => {
     const c = heros();
     c.liveTraits = [{ id: 'coriace' }];
-    applyOps(c, [], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toMatchObject({ max: 15, current: 15 });
   });
 });
@@ -113,9 +113,9 @@ describe('le maximum suit le profil courant : Talent, Caractéristique, Trait (L
 describe('la part perdue sous 0 s’éteint dès que le courant remonte au-dessus de 0 (LDB 48 l.27)', () => {
   /** 1/12 ; la baisse du maximum le porte à 0 ; soigné à 2 puis frappé à 0 ; la baisse prend fin. */
   const soigneEtFrappe = (c: Combatant) => {
-    applyOps(c, [{ op: 'heal', amount: 2 }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'heal', amount: 2 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toEqual({ current: 2, max: c.wounds.max, ecart: 0 });
-    applyOps(c, [{ op: 'wounds', amount: 5 }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(c, [{ op: 'wounds', amount: 5 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(c.wounds).toEqual({ current: 0, max: c.wounds.max, ecart: 0 });
   };
 

@@ -23,7 +23,7 @@ import type { Combatant } from '../engine/types';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { frapper } from './coupHorsBataille.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
-import { addCondition, COND, isOutOfAction } from '../engine/conditions';
+import { COND, isOutOfAction, poserEtatAAuteur } from '../engine/conditions';
 import { resetRule, setRule } from '../engine/policy';
 import { applyEffects } from './combatEffects';
 
@@ -259,7 +259,7 @@ describe('#4860 — l’issue du combat attend le Destin en suspens', () => {
     expect(fate, 'chemin : un Point de Destin à dépenser').toBeGreaterThan(0);
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
-    addCondition(H, COND.inconscient);
+    poserEtatAAuteur(H, COND.inconscient, 1, null);
     frapper(banc, E, H, [30]);
     expect(g().pendingFateSave, 'chemin : la mort suspendue au Destin').toMatchObject({ heroId: H.id, source: 'hit' });
     expect(g().battle!.over, 'la défaite attend le Destin').toBeFalsy();

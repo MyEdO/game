@@ -87,7 +87,7 @@ describe('Combat Training : la relance d’un Test de Corps à corps ou de Proje
   function entraine() {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'Entraîné', seed: 7 });
     hero.fortune = 0;
-    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], enAventure: true, pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
+    applyOps(hero, [{ op: 'freeReroll', competences: ['corps-a-corps', 'projectiles'], enAventure: true, pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Combat Training' });
     return hero;
   }
 

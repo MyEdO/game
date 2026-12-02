@@ -4,17 +4,18 @@ import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
-import { libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
+import { cleNichee, libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
 import type { CountSpec, Sexe } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
 
@@ -31,6 +32,19 @@ export function libelleOuAbsence(e: { label: string } | undefined, nature: Natur
 export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerText {
   return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
 }
+
+const etatsParLivre = memoParIdentite((cat: Catalogue) => {
+  const index = new Map<string, Set<string>>();
+  for (const { id, source } of collectionDuCatalogue('etats', cat)) {
+    if (!source?.book) continue;
+    const ids = index.get(source.book) ?? new Set<string>();
+    ids.add(id);
+    index.set(source.book, ids);
+  }
+  return index;
+});
+
+export const idsDesEtatsDuLivre = (livre: string, cat: Catalogue): ReadonlySet<string> | undefined => etatsParLivre(cat).get(livre);
 
 export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
   const caracteristique = entreeDe('characteristics', k, cat);
@@ -250,3 +264,13 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
 }
 /** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
 const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
+
+/** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
+ *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
+ *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
+export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
+  const espace = cleNichee(fichier, suite);
+  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
+  const { cle } = DATASET_DE_L_ESPACE[espace];
+  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
+}

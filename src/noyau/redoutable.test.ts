@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fireTriggers } from './triggeredEffects';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import type { Combatant } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -50,7 +50,7 @@ describe('Trait Redoutable (ZI) — Avantage minimum = Indice au début du tour'
 
   it('Inconscient → ne gagne PAS d’Avantage (garde, ZI 14 l.1045)', () => {
     const c = mk({ traits: [{ id: 'redoutable', value: 2 }] as never, advantage: 0 });
-    addCondition(c, COND.inconscient);
+    poserEtatAAuteur(c, COND.inconscient, 1, null);
     fire(c);
     expect(c.advantage).toBe(0);
   });

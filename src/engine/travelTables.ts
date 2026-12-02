@@ -2,10 +2,11 @@
 import { deDeLaTableTiree, findTableEntry, type DeDeTable, type PorteurDeDe } from './tables';
 import incidentsMonteJson from '../data/incidents-monture.json';
 import problemesVehiculeJson from '../data/problemes-vehicule.json';
-import { deDeTirageDe, rangeesDe } from '../data/schemas/rangees';
+import { rangeesDe } from '../data/schemas/rangees';
 import type * as incidentsDeMonte from '../data/schemas/defs/incidents-monture';
 import type * as problemesDeVehicule from '../data/schemas/defs/problemes-vehicule';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { garanti } from '../lib/garanti';
 import type * as mecanique from '../data/schemas/grammaire/mecanique';
 import type { z } from 'zod';
@@ -22,20 +23,31 @@ export const MOUNT_INCIDENTS: TravelTableEntry[] = rangeesDe<typeof incidentsDeM
 export const VEHICLE_PROBLEMS: TravelTableEntry[] = rangeesDe<typeof problemesDeVehicule>(problemesVehiculeJson);
 
 /** Dé AUTHORÉ des Incidents de monte (`incidents-monture.json`, `die`), lu VIVANT à l'appel. */
-export const mountIncidentDie = (): DeDeTable => deDeTirageDe<typeof incidentsDeMonte>(incidentsMonteJson);
+export const mountIncidentDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(incidentsDeMonteDe(cat));
 /** Dé AUTHORÉ des Problèmes de véhicule (`problemes-vehicule.json`, `die`), lu VIVANT à l'appel. */
-export const vehicleProblemDie = (): DeDeTable => deDeTirageDe<typeof problemesDeVehicule>(problemesVehiculeJson);
+export const vehicleProblemDie = (cat: Catalogue = catalogueDuProcessus()): DeDeTable => deDeLaTableTiree(problemesDeVehiculeDe(cat));
 
-export function rollMountIncident(roll: number): TravelTableEntry {
-  return findTableEntry(MOUNT_INCIDENTS, roll);
+const incidentsDeMonteDe = (cat: Catalogue) => {
+  const document: PorteurDeDe & { readonly entries: TravelTableEntry[] } = cat['incidents-monture.json'];
+  return garanti(document, 'incidents-monture.json', 'document incidents-monture.json');
+};
+
+const problemesDeVehiculeDe = (cat: Catalogue) => {
+  const document: PorteurDeDe & { readonly entries: TravelTableEntry[] } = cat['problemes-vehicule.json'];
+  return garanti(document, 'problemes-vehicule.json', 'document problemes-vehicule.json');
+};
+
+/** EDOC 07 l.150-174 */
+export function rollMountIncident(roll: number, cat: Catalogue = catalogueDuProcessus()): TravelTableEntry {
+  return findTableEntry(incidentsDeMonteDe(cat).entries, roll);
 }
 /** SÉQUELLE déclarée par l'Incident de monte d'id `injuryId` (l'état persistant `mountInjury` d'une
  *  Possession EST l'id de son incident) — lookup par id STABLE, jamais un branchement. */
-export function mountIncidentEffects(injuryId: string | undefined): MountIncidentEffects | undefined {
-  return injuryId ? MOUNT_INCIDENTS.find((e) => e.id === injuryId)?.mount : undefined;
+export function mountIncidentEffects(injuryId: string | undefined, cat: Catalogue = catalogueDuProcessus()): MountIncidentEffects | undefined {
+  return entreeDe('incidentsMonture', injuryId, cat)?.mount;
 }
-export function rollVehicleProblem(roll: number): TravelTableEntry {
-  return findTableEntry(VEHICLE_PROBLEMS, roll);
+export function rollVehicleProblem(roll: number, cat: Catalogue = catalogueDuProcessus()): TravelTableEntry {
+  return findTableEntry(problemesDeVehiculeDe(cat).entries, roll);
 }
 
 /** EDOC 08 l.182-233 */

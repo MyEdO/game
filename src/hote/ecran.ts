@@ -11,6 +11,7 @@
  */
 import {
   ACTIONS,
+  testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
   formatSpellDuration,
@@ -399,6 +400,7 @@ const ISSUE_DU_LANCER = {
 function texteDuLancer(i: IssueDuLancer): string {
   if (i.id === 'touche') return texteDuCoup(i.coup);
   if (i.id === 'tropFaible') return t('incantation.issue.tropFaible', { dr: i.dr, ni: i.ni });
+  if (i.id === 'nonMaitrisee') return t('incantation.issue.nonMaitrisee', { competence: testSkillLabel(i.competence) });
   return t(ISSUE_DU_LANCER[i.id]);
 }
 

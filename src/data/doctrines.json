@@ -1,0 +1,155 @@
+[
+  {
+    "id": "standard",
+    "type": "doctrines",
+    "label": "Standard",
+    "desc": "Le jeu de poids neutre, celui d’un combattant sans signal tactique franc.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 3,
+      "preferredRange": 5,
+      "approachDist": 0.2,
+      "dangerAvoid": 0.5,
+      "cohesion": 1.5
+    }
+  },
+  {
+    "id": "meute",
+    "type": "doctrines",
+    "label": "Meute",
+    "desc": "Se rue sur la proie isolée ou blessée et la prend à revers.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1.8,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 8,
+      "coverGain": 3,
+      "preferredRange": 5,
+      "approachDist": 0.2,
+      "dangerAvoid": 0.5,
+      "cohesion": 1.5
+    }
+  },
+  {
+    "id": "racaille",
+    "type": "doctrines",
+    "label": "Racaille",
+    "desc": "Tape le plus faible, achève dès qu’elle peut, se préserve et se replie très entamée.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1.5,
+      "killSecure": 16,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 3,
+      "preferredRange": 5,
+      "approachDist": 0.2,
+      "dangerAvoid": 0.9,
+      "cohesion": 1.5
+    },
+    "retreatBelow": 0.3333333333333333
+  },
+  {
+    "id": "soldats",
+    "type": "doctrines",
+    "label": "Soldats",
+    "desc": "Tient la ligne : concentre les coups, tient le couvert, cherche le contact et garde la formation.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1.4,
+      "threat": 1,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 6,
+      "preferredRange": 8,
+      "approachDist": 0.2,
+      "dangerAvoid": 0.5,
+      "cohesion": 3
+    }
+  },
+  {
+    "id": "tirailleurs",
+    "type": "doctrines",
+    "label": "Tirailleurs",
+    "desc": "Garde la distance de tir, fuit le contact et vise les menaces.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1.6,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 3,
+      "preferredRange": 12,
+      "approachDist": 0.2,
+      "dangerAvoid": 1.2,
+      "cohesion": 1.5
+    }
+  },
+  {
+    "id": "artillerie",
+    "type": "doctrines",
+    "label": "Artillerie",
+    "desc": "Reste loin et à couvert pour lancer ses sorts.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 6,
+      "preferredRange": 10,
+      "approachDist": 0.2,
+      "dangerAvoid": 1.2,
+      "cohesion": 1.5
+    }
+  },
+  {
+    "id": "horde",
+    "type": "doctrines",
+    "label": "Horde",
+    "desc": "Avance droit, sans éviter le danger ni rester groupée.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1,
+      "killSecure": 12,
+      "overkill": 100,
+      "flankRear": 4,
+      "coverGain": 3,
+      "preferredRange": 5,
+      "approachDist": 0.2,
+      "dangerAvoid": 0,
+      "cohesion": 0
+    }
+  },
+  {
+    "id": "embuscade",
+    "type": "doctrines",
+    "label": "Embuscade",
+    "desc": "Frappe l’isolé de dos pour le tuer d’entrée, sans jamais reculer.",
+    "maison": "Latitude d’IA : aucune règle ne porte les poids tactiques d’un combattant. #5599",
+    "poids": {
+      "damageDealt": 1,
+      "threat": 1.8,
+      "killSecure": 18,
+      "overkill": 100,
+      "flankRear": 12,
+      "coverGain": 3,
+      "preferredRange": 5,
+      "approachDist": 0.2,
+      "dangerAvoid": 0.5,
+      "cohesion": 1.5
+    }
+  }
+]

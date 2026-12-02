@@ -28,7 +28,9 @@ import {
   validateurDeSchema,
   piloterAgent,
   controleur,
+  annexeDe,
 } from './session-runtime.mjs'
+import { racineDuCwd } from './cachePromptDonnee.mjs'
 import { rejouer, refusSession } from './session-rejeu.mjs'
 import {
   lancerSession,
@@ -503,7 +505,7 @@ function banc(t, { auSommeil = () => {}, envoyer, veiller, processus = (mesure, 
   for (const fichier of Object.values(fichiers)) writeFileSync(fichier, '')
   let maintenant = 1000
   const vivants = new Map([[10, identite(10)], [20, identite(20)], [30, identite(30)]])
-  const sessions = creerSessions({ dossier, horloge: () => maintenant, processus: (pid) => processus((p) => vivants.get(p) ?? null, pid), inventaire: () => inventaire(() => [...vivants.values(), { ...identite(99), nom: 'codex.exe' }]), dormir: async () => { maintenant += 50; await auSommeil(sessions, vivants) }, lanceur: () => identite(99), envoyer, veiller })
+  const sessions = creerSessions({ dossier, horloge: () => maintenant, processus: (pid) => processus((p) => vivants.get(p) ?? null, pid), inventaire: () => inventaire(() => [...vivants.values(), { ...identite(99), nom: 'codex.exe' }]), dormir: async () => { maintenant += 50; await auSommeil(sessions, vivants) }, lanceur: () => identite(99), envoyer, veiller, maison: join(dossier, 'maison') })
   const claim = sessions.revendiquer
   sessions.revendiquer = (...args) => {
     const carte = claim(...args)
@@ -515,6 +517,46 @@ function banc(t, { auSommeil = () => {}, envoyer, veiller, processus = (mesure, 
   const revendiquer = (r) => sessions.revendiquer(r.carte.sessionId, r.nonce, { controleur: identite(10), jobHost: identite(30) })
   return { sessions, reserver, revendiquer, vivants, dossier, fichiers, avance: (ms) => { maintenant += ms } }
 }
+
+const COUPURE = { type: 'assistant', timestamp: '2026-12-02T00:57:27.115Z', message: { model: '<synthetic>', content: [{ type: 'text', text: "You've hit your 5-hour limit · resets 4:40am (Europe/Paris)" }] }, error: 'rate_limit', isApiErrorMessage: true, quotaLimits: { status: 'rejected', resetsAt: 1796182800 } }
+
+test('#5573 : une session Claude vivante dont le transcript est coupé par la limite est mesurée « coupee-par-la-limite », en liste, en état et en attente', async (t) => {
+  const b = banc(t), r = b.reserver(), id = r.carte.sessionId
+  b.revendiquer(r)
+  b.sessions.agentDemarre(id, identite(20))
+  assert.equal(b.sessions.constaterRecu(id).ok, true)
+  assert.equal(b.sessions.lister().cartes[0].etatMesure, 'vivante')
+  const derive = join(racineDuCwd(b.dossier, join(b.dossier, 'maison')), 'native-banc.jsonl')
+  mkdirSync(dirname(derive), { recursive: true })
+  writeFileSync(derive, `${JSON.stringify(COUPURE)}\n`)
+  const limite = { depuis: '2026-12-02T00:57:27.115Z', repriseA: '2026-12-02T03:40:00.000Z', texte: "You've hit your 5-hour limit · resets 4:40am (Europe/Paris)", relanceProgrammee: false }
+  const carte = b.sessions.lister().cartes[0]
+  assert.deepEqual([carte.etat, carte.etatMesure, carte.limite], ['vivante', 'coupee-par-la-limite', limite])
+  const lue = b.sessions.etat(id)
+  assert.deepEqual([lue.etatMesure, lue.limite], ['coupee-par-la-limite', limite])
+  const attente = await b.sessions.attendre(id, { timeoutMs: 1_000 })
+  assert.deepEqual([attente.etat, attente.limite], ['coupee-par-la-limite', limite])
+  const neuf = join(b.dossier, 'neuf.jsonl')
+  writeFileSync(neuf, `${JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'repris' }] } })}\n`)
+  ajouterTransition(annexeDe(b.dossier, id, 'journalClaude'), id, 'inactif', { etat: 'inactif', transcript: neuf })
+  assert.equal(b.sessions.lister().cartes[0].etatMesure, 'vivante')
+})
+
+test('#5573 : fin en douceur, la coupure que porte la queue du transcript gagne sur la transition `inactif` du hook Stop', async (t) => {
+  const b = banc(t), r = b.reserver(), id = r.carte.sessionId
+  b.revendiquer(r)
+  b.sessions.agentDemarre(id, identite(20))
+  assert.equal(b.sessions.constaterRecu(id).ok, true)
+  const transcript = join(b.dossier, 'grace.jsonl')
+  const avertissement = { type: 'user', isMeta: true, usageLimitNote: 'wrap_up', message: { role: 'user', content: '[Usage limit reached; a short grace allowance remains.]' }, timestamp: '2026-12-01T21:11:28.955Z' }
+  const grace = { type: 'assistant', timestamp: '2026-12-01T21:11:40.000Z', message: { content: [{ type: 'text', text: 'Je consigne le point de reprise.' }] } }
+  writeFileSync(transcript, `${JSON.stringify(avertissement)}
+${JSON.stringify(grace)}
+`)
+  ajouterTransition(annexeDe(b.dossier, id, 'journalClaude'), id, 'inactif', { etat: 'inactif', transcript })
+  const attente = await b.sessions.attendre(id, { timeoutMs: 1_000 })
+  assert.deepEqual([attente.etat, attente.limite], ['coupee-par-la-limite', { depuis: '2026-12-01T21:11:28.955Z', repriseA: null, texte: '', relanceProgrammee: false }])
+})
 
 test('cycle réservé, revendiqué, mesuré, arrêt puis ACK seulement après sortie observée', async (t) => {
   const b = banc(t), r = b.reserver()

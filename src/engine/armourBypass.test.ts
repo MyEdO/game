@@ -150,7 +150,7 @@ describe('Repousser les Vents : le Trait Armure d’une matière d’armure est 
 
 
 describe('usure de l’Armure de Trait (LDB 63 l.19, LDB 85 l.39)', () => {
-  const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1), catalogue: cat });
+  const ctx = () => ({ idNeuf: idsDeTest, rng: makeRNG(1), auteurId: null, catalogue: cat });
 
   it('l’ours conserve son PA de peau à l’octroi d’une arme, puis perd durablement le PA de la localisation usée', () => {
     const ours = spawnEnemy({ presetId: 'ours-fixture', presetCreature: creature({ ...PEAU, value: 1 }) }, 'ours', undefined);

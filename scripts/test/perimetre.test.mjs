@@ -287,7 +287,9 @@ test('#4621 --liste diffère la consultation si la prise est inaccessible', asyn
     verrou: {
       chemin,
       libelle: 'banc',
-      fs: { mkdirSync() { throw Object.assign(new Error('accès au dossier Git refusé'), { code }) } },
+      fs: {
+        mkdirSync() { throw Object.assign(new Error('accès au dossier Git refusé'), { code }) },
+      },
     },
   })
   for (const code of ['EROFS', 'EACCES', 'EPERM']) {
@@ -309,25 +311,22 @@ test('#4621 --liste borne l’attente malgré un changement de génération viva
   const sortie = []
   t.mock.method(console, 'error', (texte) => erreurs.push(texte))
   t.mock.method(console, 'log', (texte) => sortie.push(texte))
-  const detenir = (commande) => {
-    const prise = prendreVerrou({ chemin, libelle: 'banc', commande })
-    assert.equal(prise.etat, 'pris')
-    return prise
-  }
-  let tenant = detenir('premier détenteur')
+  const premier = prendreVerrou({ chemin, libelle: 'banc', commande: 'premier détenteur' })
+  assert.equal(premier.etat, 'pris')
   let instant = 0
   try {
     const code = await principal(['--liste'], racine, {
       env: {},
       verrou: {
         chemin, libelle: 'banc',
-        attente: { echeanceMs: 30, pasMs: 10, parTenant: true },
+        attente: { echeanceMs: 30, pasMs: 10 },
         horloge: () => instant,
         dormir: async (ms) => {
           instant += ms
           if (instant === 10) {
-            tenant.liberer()
-            tenant = detenir('second détenteur')
+            premier.liberer()
+            // Un preneur sans file (#5573) : un `verrou.mjs` d'un autre worktree, qui prend sans s'inscrire.
+            writeFileSync(chemin, JSON.stringify({ pid: process.pid, commande: 'second détenteur', cwd: racine, date: new Date().toISOString(), generation: 'second' }), { flag: 'wx' })
           }
         },
       },
@@ -337,7 +336,10 @@ test('#4621 --liste borne l’attente malgré un changement de génération viva
     assert.match(erreurs.join('\n'), /premier détenteur[\s\S]*second détenteur/)
     assert.equal(JSON.parse(readFileSync(chemin, 'utf8')).commande, 'second détenteur')
     assert.deepEqual(sortie, [])
-  } finally { tenant.liberer() }
+  } finally {
+    premier.liberer()
+    rmSync(chemin, { force: true })
+  }
 })
 
 test('dérivation échouée : diagnostic depuis la sortie bornée sans relire le journal', async () => {

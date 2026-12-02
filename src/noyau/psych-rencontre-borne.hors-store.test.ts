@@ -119,7 +119,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
    *  Test gagné (+1 DR non dû à chaque attaque, immunité non due, bande re-proposée chaque Round). */
   it('Test d’Amour RÉUSSI + aimé présent : `active` RESTE false, aucun DR', () => {
     const h = C({ id: 'h', psychTraits: [{ type: 'amour', cible: ciblePsy.groupe('humain') }] });
-    applyOps(h, psychBranchOps({ kind: 'amour', cible: ciblePsy.groupe('humain'), sourceId: 'fam', indice: 0 }, { success: true }), { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(h, psychBranchOps({ kind: 'amour', cible: ciblePsy.groupe('humain'), sourceId: 'fam', indice: 0 }, { success: true }), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(h.psychState).toEqual([expect.objectContaining({ type: 'amour', cible: ciblePsy.groupe('humain'), active: false })]);
 
     const aime = C({ id: 'fam', groups: ['humain'] });
@@ -135,7 +135,7 @@ describe('#1224 — « tant que vous défendez les êtres aimés » (LDB 21 l.75
   it('VIGILANCE — une pose AUTHORÉE d’Amour survit à la borne, et le refresh l’éteint hors combat', () => {
     const h = phobique();
     h.psychTraits = [{ type: 'amour', cible: ciblePsy.groupe('humain') }];
-    applyOps(h as unknown as Combatant, [opPsy.pose('amour', { cible: ciblePsy.groupe('humain'), active: true })], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(h as unknown as Combatant, [opPsy.pose('amour', { cible: ciblePsy.groupe('humain'), active: true })], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     expect(h.psychState, 'pose authorée : aucun `fromTest`').toEqual([{ type: 'amour', cible: ciblePsy.groupe('humain'), active: true }]);
 
     banc.setState({ party: [h] });

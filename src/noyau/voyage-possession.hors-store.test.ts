@@ -25,7 +25,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import { buildStageSteps, buildWeatherResistanceSteps } from './travelPostes';
 import { startCascade } from './cascade';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserEtatAAuteur } from '../engine/conditions';
 import { creditBourse } from './bourseFlow';
 import { seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
@@ -34,7 +34,7 @@ import { humanControlled } from './netOwnership';
 import { seatOwns } from './sieges';
 import { surfaceOf } from './rollSeam';
 import { buildScene } from './mapSpec';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { setCadence, resetCadence, cadenceAuto } from '../engine/cadence';
 import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap, MapRouteTrace } from './worldMap';
@@ -174,7 +174,7 @@ describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le p
     get().chargerLeProjet({ scenes: [quai('quai-a', 'Grünburg'), quai('quai-b', 'Altdorf')], entryId: 'quai-a', worldMap: riverMap({ riverPerils: [{ perilId: 'debris', chancePct: 100 }] }), projet: null });
     set({ travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
     deuxSieges(gunnar.id);
-    addCondition(get().party[0], COND.inconscient);
+    poserEtatAAuteur(get().party[0], COND.inconscient, 1, null);
     get().partirEnVoyage('r-reik', 'barge-fluviale');
     const pc = get().pendingCascade;
     expect(pc?.participants.some((s) => s.kind === 'fleuveNavigation'), 'personne ne tient la barre : aucun Test de Navigation').not.toBe(true);
@@ -187,7 +187,7 @@ describe('#1262 V2 — la descente FLUVIALE : le barreur garde sa fenêtre, le p
 
 describe('#1262 V2 — l’allure FORCÉE ouvre sa cascade pour le conducteur d’un INVITÉ', () => {
   it('conducteur d’un autre siège : la journée devient influençable au lieu de se rouler en silence', () => {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const lead = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'cocher', label: 'Lead', motivation: 'x', seed: 21, id: 't-lead' });
     skill(lead, 'conduite-d-attelage', 40);
