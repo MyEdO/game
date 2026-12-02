@@ -1,14 +1,11 @@
 import type { FamilleDeMotifs } from '../types';
-import { n } from '../../paysages/formes';
-import { montagne, variantes } from '../formes';
+import { butte, ligne, pic, pt, variantes } from '../formes';
 
-/** Une colline, son pied centré en `(50, 80)`, sa largeur et sa hauteur tirées par `r`. */
+/** Une colline, son pied centré en `(50, 86)`, sa largeur et sa hauteur tirées par `r`, deux touffes d'herbe au flanc. */
 function colline(r: () => number): string {
-  const s = 3, x = 50, y = 80;
-  const w = (11 + r() * 5) * s, h = (6 + r() * 3) * s;
-  return `<path d="M${n(x - w)} ${n(y)}Q${n(x)} ${n(y - h * 2)} ${n(x + w)} ${n(y)}Z" fill="var(--carte-terre)"/>`
-    + `<path d="M${n(x + w * 0.2)} ${n(y - h * 0.8)}q${n(w * 0.4)} ${n(h * 0.1)} ${n(w * 0.6)} ${n(h * 0.8)}" fill="none" stroke="var(--carte-encre)" stroke-width="${n(0.5 * s)}" opacity="0.6"/>`
-    + `<path d="M${n(x - w)} ${n(y)}Q${n(x)} ${n(y - h * 2)} ${n(x + w)} ${n(y)}" fill="none" stroke="var(--carte-encre)" stroke-width="${n(0.8 * s)}"/>`;
+  const l = 36 + r() * 10, h = 30 + r() * 12, x = 48 + r() * 4;
+  const touffe = (tx: number, ty: number) => `M${pt(tx - 3, ty - 3)}L${pt(tx - 1.5, ty)}M${pt(tx, ty - 4.5)}L${pt(tx, ty)}M${pt(tx + 3, ty - 3)}L${pt(tx + 1.5, ty)}`;
+  return butte(x, 86, l, h, 2.6) + ligne(touffe(x - l * 0.38, 86 - h * 0.42) + touffe(x - l * 0.05, 86 - h * 0.2), 'herbe-sombre', 1.8);
 }
 
 /* Le relief semé en chaîne, ou posé seul. */
@@ -16,7 +13,7 @@ export const motifs: FamilleDeMotifs = [
   {
     id: 'relief/montagne',
     label: 'Montagne',
-    variantes: variantes(201, 4, (r) => montagne(50, 92, 2.5, r)),
+    variantes: variantes(201, 4, (r) => { const h = 62 + r() * 24; return pic(50, 92, 36 + r() * 9, h, 2.6, r, h > 70); }),
   },
   {
     id: 'relief/colline',

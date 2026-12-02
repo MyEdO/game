@@ -1,19 +1,21 @@
 import type { FamilleDeMotifs } from '../types';
 import { n } from '../../paysages/formes';
-import { variantes } from '../formes';
+import { cerne, ligne, ombre, p, poly, pt, variantes } from '../formes';
 
-/** La rose des vents centrée en `(50, 56)` : quatre pointes mi-encre mi-parchemin, son cercle, son N. */
+/** La rose des vents centrée en `(50, 54)` : un anneau d'or, quatre pointes mineures, quatre pointes majeures au pan
+ *  gauche clair et au pan droit d'encre, le nord rouge sous son N. */
 function roseDesVents(): string {
-  const [x, y, s] = [50, 56, 1.3];
-  const L = 26 * s, w = 5 * s;
-  const pointes = [[0, -1], [1, 0], [0, 1], [-1, 0]].map(([dx, dy]) => {
-    const [tx, ty, px, py] = [x + dx * L, y + dy * L, -dy * w, dx * w];
-    return `<path d="M${n(x)} ${n(y)}L${n(tx)} ${n(ty)}L${n(x + px)} ${n(y + py)}Z" fill="var(--carte-encre)"/>`
-      + `<path d="M${n(x)} ${n(y)}L${n(tx)} ${n(ty)}L${n(x - px)} ${n(y - py)}Z" fill="var(--carte-parchemin)" stroke="var(--carte-encre)" stroke-width="${n(0.6 * s)}"/>`;
+  const [x, y] = [50, 54];
+  const pointes = (longueur: number, large: number, biais: number, nord: boolean) => [0, 1, 2, 3].map((k) => {
+    const a = biais + (k * Math.PI) / 2, [dx, dy] = [Math.sin(a), -Math.cos(a)];
+    const bout = pt(x + dx * longueur, y + dy * longueur), g = pt(x - dy * -large, y + dx * -large), d = pt(x - dy * large, y + dx * large);
+    return p(poly(pt(x, y), bout, g), nord && k === 0 ? 'toit-clair' : 'parchemin', 1.2) + p(poly(pt(x, y), bout, d), nord && k === 0 ? 'toit-sombre' : 'encre', 1.2);
   }).join('');
-  const pied = y - L - 3 * s;
-  return `<circle cx="${n(x)}" cy="${n(y)}" r="${n(17 * s)}" fill="none" stroke="var(--carte-encre)" stroke-width="${n(0.7 * s)}"/>${pointes}`
-    + `<path d="M${n(x - 3 * s)} ${n(pied)}v${n(-8 * s)}L${n(x + 3 * s)} ${n(pied)}v${n(-8 * s)}" fill="none" stroke="var(--carte-encre)" stroke-width="${n(1.1 * s)}" stroke-linejoin="round"/>`;
+  return ombre(x + 2, y + 3, 30, 30, 0.12)
+    + `<circle cx="${x}" cy="${y}" r="27" fill="none" stroke="var(--carte-encre)" stroke-width="6.4"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="var(--carte-or)" stroke-width="4"/>`
+    + pointes(24, 5, Math.PI / 4, false) + pointes(38, 6.5, 0, true)
+    + `<circle cx="${x}" cy="${y}" r="3.2" fill="var(--carte-or)" ${cerne(1.2)}/>`
+    + ligne(`M${n(x - 3.5)} 12.5v-9l7 9v-9`, 'encre', 1.8);
 }
 
 /* L'habillage que l'auteur pose sur la carte. */
