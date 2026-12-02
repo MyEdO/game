@@ -48,7 +48,6 @@ export function versionDesDatasets(): number {
 export function bumperDataset(cle: CleDeDataset): void {
   cellule(cle).v += 1;
   ecritures += 1;
-  if (!notificationsRetenues) notifierLesAbonnes();
 }
 
 /** Écritures des RÈGLES MAISON (`engine/policy.ts`) : comptées sur `reglesOptionnelles`, sans écrire aucun document. */
@@ -63,37 +62,6 @@ export function bumperLesRegles(): void {
 /** Version des DOCUMENTS de la bibliothèque : les écritures au seam, hors celles des règles maison. */
 export function versionDeLaBibliotheque(): number {
   return ecritures - ecrituresDeRegles;
-}
-
-const ABONNES = new Set<() => void>();
-let notificationsRetenues = false;
-
-function notifierLesAbonnes(): void {
-  for (const abonne of ABONNES) abonne();
-}
-
-/** Publie une transaction acceptée après sa validation, avec les versions d'index à jour dès chaque pose. */
-export function publierSiAcceptee<T extends { readonly ok: boolean }>(edition: () => T): T {
-  const retenuesAvant = notificationsRetenues;
-  notificationsRetenues = true;
-  let issue: T;
-  try {
-    issue = edition();
-  } finally {
-    notificationsRetenues = retenuesAvant;
-  }
-  if (issue.ok && !notificationsRetenues) notifierLesAbonnes();
-  return issue;
-}
-
-/** ABONNEMENT aux écritures du seam : `abonne` est appelé après un `bumperDataset` direct ou une transaction acceptée. Forme de
- *  `useSyncExternalStore(abonnerAuxDatasets, versionDesDatasets)` — un écran dont le dessin dérive des
- *  catalogues se re-rend à une édition (`CodexEdit`). Rend le désabonnement. */
-export function abonnerAuxDatasets(abonne: () => void): () => void {
-  ABONNES.add(abonne);
-  return () => {
-    ABONNES.delete(abonne);
-  };
 }
 
 /**

@@ -28,8 +28,6 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => { vi.restoreAllMocks(); });
 
 poserLaPrierePnj();
@@ -41,6 +39,10 @@ const CREATURE: EntreeVivante<CreatureData> = {
   spells: [idDeFixture('spell', BENEDICTION.id)], source: { book: 'livre-de-base', page: 1 }, followsCharacterRules: true,
 };
 poserLeDataset('creatures', (livre) => [...livre, CREATURE]);
+
+/** Le banc, ouvert après la pose des fixtures : il compose son catalogue à l'ouverture. */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
 
 /** La prêtresse de la créature de fixture. */
 const PRETRESSE = { id: 'pretresse', kind: 'personnage', creature: { id: CREATURE.id }, pos: { x: 3, y: 3 } } as SceneEntity;

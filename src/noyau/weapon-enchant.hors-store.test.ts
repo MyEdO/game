@@ -60,8 +60,8 @@ describe('Invocation et forme d’arme fixée à la naissance', () => {
     ['fauchard', ['pertuisane_lance'], []],
     ['pertuisane', ['pertuisane_lance'], []],
   ] as const)('%s garde sa forme et son enchantement après le geste de fiche', (forme, refus, qualites) => {
-    const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
     installerLesFixtures();
+    const banc = ouvrirLeBanc({ cadence: 'manuel', desFixes: true });
     const pretre = combattantDeTest({
       kind: 'heros', talents: [{ talentId: TALENT_D_INVOCATION, times: 1 }],
       skills: [{ id: 'priere', characteristic: 'sociabilite', advances: 30 }], spells: [MIRACLE.id],

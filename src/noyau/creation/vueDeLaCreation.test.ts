@@ -57,7 +57,8 @@ import {
 import { procedureDe } from './procedure';
 import { avecDotations, CARRIERE_FIXTURE, DOTATIONS_FIXTURE } from '../../data/dotations.fixture';
 import { adresseDeCreation } from '../../engine/adresseDeCreation';
-import { setDataset, type DatasetKey } from '../../data/overrides';
+import { resetData, setDataset, type DatasetKey } from '../../data/overrides';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { resetRule, setRule } from '../../engine/policy';
 import { enregistrerEntree } from '../../data/atelierDuCodex';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -228,15 +229,16 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
     const avant = tirer(ogre, 'nom-humain').label;
     const transaction = enregistrerEntree('names', {
       ...humain, maleFirstNames: ['Aubrin'], femaleFirstNames: ['Aubrine'], lastNames: ['Des Saules'],
-    }, index);
+    }, index, [], catalogueDuProcessus());
     if (!transaction.ok) throw new Error(transaction.erreurs.join(', '));
+    transaction.poserALaBaseVivante();
     try {
       expect(transaction.texte).toContain('Des Saules');
       expect(tirer(ogre, 'nom-humain').label).toBe('Aubrin Des Saules');
       expect(tirer(reiklander, 'nom').label).toBe('Aubrin Des Saules');
       expect(tirer(ogre, 'nom').label).toBe('Marenn');
     } finally {
-      transaction.reprendre();
+      resetData();
     }
     expect(tirer(ogre, 'nom-humain').label).toBe(avant);
   });
@@ -250,11 +252,8 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
     ['une racine à plusieurs mots', { firstNamePrefixes: ['Grum tar'] }, 'former un seul mot'],
   ] as const)('refuse %s au Codex', (_, champs, erreur) => {
     const index = names.findIndex((pool) => pool.id === 'ogre');
-    const transaction = enregistrerEntree('names', { ...names[index], ...champs }, index);
-    if (transaction.ok) {
-      transaction.reprendre();
-      throw new Error('La banque aurait dû être refusée : ' + erreur);
-    }
+    const transaction = enregistrerEntree('names', { ...names[index], ...champs }, index, [], catalogueDuProcessus());
+    if (transaction.ok) throw new Error('La banque aurait dû être refusée : ' + erreur);
     expect(transaction.erreurs.join(' ')).toContain(erreur);
   });
 
@@ -264,20 +263,22 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
     const ancienne = enregistrerEntree('names', {
       ...banque, firstNamePrefixes: undefined, firstNameSuffixes: undefined,
       maleFirstNames: ['Athel'], femaleFirstNames: ['Athèle'], lastNames: ['Bauer'],
-    }, index);
+    }, index, [], catalogueDuProcessus());
     if (!ancienne.ok) throw new Error(ancienne.erreurs.join(', '));
+    ancienne.poserALaBaseVivante();
     try {
       expect(tirer(ogre, 'nom').label).toBe('Athel Bauer');
     } finally {
-      ancienne.reprendre();
+      resetData();
     }
   });
 
   it('édite les deux composantes ogres au Codex et les relit dans le tirage traditionnel', () => {
     const index = names.findIndex((pool) => pool.id === 'ogre');
     const banque = names[index];
-    const transaction = enregistrerEntree('names', { ...banque, firstNamePrefixes: ['Grum'], firstNameSuffixes: ['attha'] }, index);
+    const transaction = enregistrerEntree('names', { ...banque, firstNamePrefixes: ['Grum'], firstNameSuffixes: ['attha'] }, index, [], catalogueDuProcessus());
     if (!transaction.ok) throw new Error(transaction.erreurs.join(', '));
+    transaction.poserALaBaseVivante();
     try {
       expect(transaction.texte).toContain('attha');
       expect(codexLookupById('names', 'ogre')?.sections).toEqual([
@@ -286,7 +287,7 @@ describe('les deux noms offerts aux ogres (ADE II 02 l.325-382)', () => {
       ]);
       expect(tirer(ogre, 'nom').label).toBe('Grumattha');
     } finally {
-      transaction.reprendre();
+      resetData();
     }
     expect(tirer(ogre, 'nom').label).toBe('Marenn');
   });
@@ -304,14 +305,15 @@ it('une couleur renommée au Codex suit le même héros rouvert dans la créatio
 
   const index = eyes.findIndex((r) => r.id === 'gris');
   const rangee = eyes[index];
-  const transaction = enregistrerEntree('eyes', { ...rangee, color: { ...rangee.color, humain: 'Gris perle' } }, index);
+  const transaction = enregistrerEntree('eyes', { ...rangee, color: { ...rangee.color, humain: 'Gris perle' } }, index, [], catalogueDuProcessus());
   if (!transaction.ok) throw new Error(transaction.erreurs.join(', '));
+  transaction.poserALaBaseVivante();
   try {
     expect(transaction.texte).toContain('Gris perle');
     expect(yeux()).toMatchObject({ genre: 'valeur', donnee: { genre: 'yeux', couleurs: [{ ref: { id: 'gris', colonne: 'humain' }, nom: 'Gris perle' }] } });
     expect(heros.details?.eyes).toEqual([{ id: 'gris', colonne: 'humain' }]);
   } finally {
-    transaction.reprendre();
+    resetData();
   }
 });
 

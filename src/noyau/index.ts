@@ -346,7 +346,6 @@ export {
   refusDeLaValeur,
   refusDeRetrait,
   refusDuRenommage,
-  sessionSousLeCatalogue,
   idDeLaSceneEditee,
   projetEdite,
   sceneEditee,
@@ -424,6 +423,7 @@ export {
   facettesOffertes,
   formulaireDeLAtelier,
   ouvrirLeCompendium,
+  paireDuCompendium,
   renvoisDeLEntree,
   transactionDemandee,
   type GesteDuCompendium,
@@ -439,11 +439,6 @@ export {
   type CodexRow,
 } from './codex/registry';
 export { tokenizeLinks } from './codex/relations';
-export {
-  enregistrerEntree,
-  isEditableCategory,
-  supprimerEntree,
-} from '../data/atelierDuCodex';
 export { buildingsMeta } from './monde/buildings';
 export { FACADE_APPEARANCE_IDS, apparencesDeLOuverture } from './monde/facades';
 export { ciblesDAncreDeBataille } from './massBattleFlow';
