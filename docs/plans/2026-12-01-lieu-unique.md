@@ -277,7 +277,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | op `changerDeTenant { lieu: RefDeLieu, tenant \| null }` | pose ou retire le tenant |
 | op `presenceDeFaction { lieu, faction, presente }` | ajoute ou retire une faction déclarée |
 | op `poserAttitude { faction, relation: { faction, attitude } }` | pose ce que la faction pense d'une autre |
-| `deplacerCompagnie { compagnie, vers: RefDeLieu }` | entre dans un lieu, en sort |
+| op `deplacerCompagnie { vers: RefDeLieu \| null }` | la compagnie du groupe entre dans un lieu, en sort |
 | `developper { cible, sens: 1 \| -1 }` | monte (sur prérequis) ou descend d'un niveau, sans payer |
 | `batir { lieu, sorte }` | crée un établissement d'une sorte au niveau 1 (Lustria 88 l.41 : « Your colony gains one of the Colony Structures » ; une Entreprise bâtie, ADE3 06 l.20) **[N8]** |
 | `fonder { sorte, chef }` | crée une faction d'une sorte d'organisation au niveau 1 (DSLF 058 l.5 ; ADE3 06 l.20) **[N8]** |
@@ -288,10 +288,10 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | `presente { lieu, faction }` | `factionsPresentes(lieu)` |
 | `niveau { cible, min }` | le niveau d'un établissement ou d'une faction |
 | `etablissements { lieu, sortes?, min }` | le nombre d'établissements d'un lieu, de toutes sortes ou des sortes listées (Lustria 86 l.30, l.64, l.98) **[R13]** |
-| `position { compagnie?, ref }` | une compagnie (celle du groupe par défaut) au nœud |
+| `position { lieu }` | la compagnie du groupe au lieu (un lieu seul couvre ses établissements ; un établissement compare le nœud) |
 | `attitude { faction, relation: { faction, attitude } }` | une relation entre factions ; la Condition `relation` existante reste le camp d'un acteur |
 
-Les trois premières sont des ops du monde (`src/noyau/opsDuMonde.ts`), déclarées dans `DECLARATIONS_D_OPS` et
+Les quatre premières sont des ops du monde (`src/noyau/opsDuMonde.ts`), déclarées dans `DECLARATIONS_D_OPS` et
 portées par l'Effet `ops` d'un Flow ; elles se jouent sans référent. Chaque op du monde déclare son refus pur
 (`refusDOpDuMonde`), que le refus de l'Effet `ops` consulte avant tout référent ; les Effets suivants gardent le leur
 (`refusDOuverture`, #5148).

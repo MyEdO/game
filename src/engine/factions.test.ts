@@ -1,6 +1,6 @@
 /**
  * #5473 — les lectures pures de la tenue et des factions (`src/engine/factions.ts`) et les Conditions de campagne
- * `tenant`, `presente` et `attitude` qui les lisent (`evalCondition`). Factions de fixture (`factionsDeTest.testkit.ts`).
+ * `tenant`, `presente`, `attitude` et `position` (#5474) qui les lisent (`evalCondition`). Factions de fixture (`factionsDeTest.testkit.ts`).
  */
 import { describe, expect, it } from 'vitest';
 import { attitudeEnvers, factionsPresentes, memeTenant, tenantDe, tenantDesigne, type CarteTenue, type MondeEnLecture } from './factions';
@@ -24,7 +24,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1' };
+const MONDE: MondeEnLecture = { worldMap: CARTE, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -113,18 +113,31 @@ describe('Conditions de campagne — `evalCondition` sur la vue du monde (`Condi
     expect(vraie({ kind: 'attitude', faction: { id: GUILDE }, relation: { faction: { id: CONFRERIE }, attitude: 'neutre' } })).toBe(true);
   });
 
-  it('sans vue du monde, les trois sont fausses', () => {
+  it('`position` : la position du groupe (`positionDuGroupe`), au lieu seul ou au nœud de l’établissement', () => {
+    const a = (positionDuGroupe: MondeEnLecture['positionDuGroupe']) => (c: Condition) => evalCondition(c, { ...ctx, monde: { ...MONDE, positionDuGroupe } });
+    const auBourg: Condition = { kind: 'position', lieu: { lieu: { id: BOURG } } };
+    const aLAuberge: Condition = { kind: 'position', lieu: { lieu: { id: BOURG }, etablissement: { id: AUBERGE } } };
+    expect(a({ lieu: BOURG, etablissement: AUBERGE })(auBourg)).toBe(true);
+    expect(a({ lieu: BOURG, etablissement: AUBERGE })(aLAuberge)).toBe(true);
+    expect(a({ lieu: BOURG })(aLAuberge)).toBe(false);
+    expect(a({ lieu: lieuDeTest('hameau') })(auBourg)).toBe(false);
+    expect(a(null)(auBourg)).toBe(false);
+  });
+
+  it('sans vue du monde, elles sont fausses', () => {
     const sans: ConditionCtx = { flags: {}, gameTime: 0 };
     expect(evalCondition({ kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE } }, sans)).toBe(false);
     expect(evalCondition({ kind: 'attitude', faction: { id: LIGUE }, relation: { faction: { id: GUILDE }, attitude: 'neutre' } }, sans)).toBe(false);
+    expect(evalCondition({ kind: 'position', lieu: { lieu: { id: BOURG } } }, sans)).toBe(false);
   });
 });
 
-describe('les ops de la tenue sont IMPURES : jamais avalées par le chemin pur (`runPureFlowLines`)', () => {
+describe('les ops de la tenue et du déplacement sont IMPURES : jamais avalées par le chemin pur (`runPureFlowLines`)', () => {
   const OPS: GameOp[] = [
     { op: 'changerDeTenant', lieu: { lieu: { id: BOURG } }, tenant: null },
     { op: 'presenceDeFaction', lieu: { lieu: { id: BOURG } }, faction: { id: GUILDE }, presente: true },
     { op: 'poserAttitude', faction: { id: GUILDE }, relation: { faction: { id: LIGUE }, attitude: 'allie' } },
+    { op: 'deplacerCompagnie', vers: { lieu: { id: BOURG } } },
   ];
 
   it.each(OPS)('$op : un Flow qui la porte est impur, et errant hors d’une branche de Test', (o) => {
