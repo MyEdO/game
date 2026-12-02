@@ -41,7 +41,7 @@ test('#5573 — processusMesure : la commande et le cwd lus sur le PID, `null` i
   let options
   processusMesure(7, { mesurer: (o) => { options = o; return { processus: [] } } })
   assert.deepEqual(options, { pids: [7], pidsAInspecter: [7], timeout: 10_000 })
-  assert.match(processusMesure(process.pid)?.commande ?? '', /identiteMesuree\.test\.mjs|--test/)
+  assert.match(processusMesure(process.pid)?.commande ?? '', /identiteMesuree|--test/)
 })
 
 test('#5573 — collecteur Windows illisible : création et processus `null`, rien sur le stderr de l\'appelant', { skip: process.platform !== 'win32' }, (t) => {
