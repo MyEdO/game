@@ -9,7 +9,7 @@ import {
   elaguerLePersiste, initialNet, memesRegles, OPTIONAL_RULES, reglesMaisonMutables, rienDElague,
   type Partie, type RegleOptionnelleId, type RetraitsDElagage, type RuleValue,
 } from '../noyau/index';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Composition } from '../data/schemas/catalogue/catalogue';
 import { lireDictionnaire, type Stockage } from '../lib/stockage';
 import { composerLeJeu } from './catalogue';
 import { prendreLeTemoin, temoigner, TEMOIN_DES_RETRAITS } from './temoin';
@@ -18,7 +18,7 @@ const CLE_DES_REGLES = 'wfrp4.house-rules';
 const CLE_DU_TEMOIN = 'wfrp4.house-rules.temoin';
 
 /** Les règles maison d'un hôte. */
-type Regles = Catalogue['regles'];
+type Regles = Composition['regles'];
 
 /** La partie ouverte que l'hôte règle. */
 export type PartieReglee = Pick<Partie, 'etat' | 'recomposer' | 'reprojeterLEquipement'>;
@@ -62,8 +62,8 @@ function changerUneRegle(stockage: Stockage | null, regles: Regles, partie: Part
   const miennes = changer(regles);
   enregistrer(stockage, miennes);
   const avant = partie?.etat().catalogue;
-  if (partie && avant && !memesRegles(changer(avant.regles), avant.regles)) {
-    const apres = composerLeJeu(changer(avant.regles));
+  if (partie && avant && !memesRegles(changer(avant.composition.regles), avant.composition.regles)) {
+    const apres = composerLeJeu({ ...avant.composition, regles: changer(avant.composition.regles) });
     partie.recomposer(apres);
     if (OPTIONAL_RULES.find((r) => r.id === id)?.reprojetteEquipement && regle(id, apres) !== regle(id, avant)) partie.reprojeterLEquipement();
   }

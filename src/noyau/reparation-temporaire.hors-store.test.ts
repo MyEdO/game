@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  regle,
+  type Catalogue,
+  bibliothequeDe,
+} from '../data/schemas/catalogue/catalogue';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -18,7 +22,6 @@ import { creditBourse, totalDesBourses } from './bourseFlow';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { effectiveChar } from '../engine/characteristics';
 import { testValue } from '../engine/skills';
-import { setRule, resetRule, rule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { fixtureText } from '../i18n/fixtureText';
 import { t } from '../i18n';
@@ -37,9 +40,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-function composerLesRegles(regles: Catalogue['regles']): void {
+function composerLesRegles(regles: Catalogue['composition']['regles']): void {
   const catalogue = get().catalogue;
-  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, ...regles } }));
+  banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, ...regles } }));
 }
 
 const etapeJouee = (kind: GenreDeCascade, extra: Partial<Pick<CascadeStep, 'actorId' | 'result' | 'chosen' | 'meta'>> = {}): CascadeStep =>
@@ -88,7 +91,6 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 30, max: 50 } },
     } as never);
   });
-  afterEach(() => { resetRule('mer-reparation-temporaire-difficulte'); resetRule('mer-reparation-temporaire-reparation-difficulte'); });
 
   const prendreLaMer = () => set({ travelPlan: buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])! });
   /** Le reste de la journée que la Progression insère. */
@@ -108,9 +110,9 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     const [st, ...autres] = testsDeReparation(journee());
     expect(autres).toEqual([]);
     expect(st.worldOwner).toBe(true);
-    expect(st.difficulty).toBe(rule('mer-reparation-temporaire-difficulte'));
+    expect(st.difficulty).toBe(regle('mer-reparation-temporaire-difficulte', get().catalogue));
     expect(st.base).toBe(effectiveChar(get().travelPlan!.vehicle!, 'endurance'));
-    setRule('mer-reparation-temporaire-difficulte', 'difficile');
+    composerLesRegles({ 'mer-reparation-temporaire-difficulte': 'difficile' });
     expect(testsDeReparation(journee())[0].difficulty).toBe('difficile');
   });
 
@@ -118,9 +120,9 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     prendreLaMer();
     const entretien = () => journee().find((s) => s.kind === 'equipage-entretien')!;
     const parDefaut = entretien();
-    const defaut = rule('mer-reparation-temporaire-reparation-difficulte') as Difficulty;
+    const defaut = regle('mer-reparation-temporaire-reparation-difficulte', get().catalogue);
     expect(membresHorsDifficulte(parDefaut, defaut)).toEqual([]);
-    setRule('mer-reparation-temporaire-reparation-difficulte', 'tresDifficile');
+    composerLesRegles({ 'mer-reparation-temporaire-reparation-difficulte': 'tresDifficile' });
     const tresDifficile = entretien();
     expect(membresHorsDifficulte(tresDifficile, 'tresDifficile')).toEqual([]);
     expect(tresDifficile.meta?.aggregateFlatDR).toBe(parDefaut.meta?.aggregateFlatDR);
@@ -199,7 +201,6 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
     combattantDeTest({ id: 'ship', label: 'Barge', kind: 'pnj', bodyShape: 'vehicule', creatureId: 'bateau-de-patrouille', crewIds: ['helm'], pos: { x: 5, y: 5 }, conditions: [], weapons: [], wounds: blessuresDeBase(40, 30) });
   const coqueDuCombat = () => get().battle!.combatants.find((c) => c.id === 'ship')!;
 
-  afterEach(() => resetRule('mer-reparation-temporaire-difficulte'));
 
   /** Le combat du navire de campagne, réparé ou non, en mer ou, `fluvial`, pendant une descente du Reik. */
   function poser(reparationTemporaire: boolean, fluvial = false): void {
@@ -241,14 +242,14 @@ describe('combat naval — la Manœuvre du navire réparé est suivie du Test d�
   it('la Manœuvre de l’IA et de l’Auto-combat (maneuverShip) est suivie du Test ; sans réparation, aucun', () => {
     poser(true);
     expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
-    expect(testsJoues()).toEqual([`mer-reparation-temporaire:${rule('mer-reparation-temporaire-difficulte')}`]);
+    expect(testsJoues()).toEqual([`mer-reparation-temporaire:${regle('mer-reparation-temporaire-difficulte', get().catalogue)}`]);
     poser(false);
     expect(maneuverShip(get, set, 'ship', 0)).not.toBeNull();
     expect(testsJoues()).toEqual([]);
   });
 
   it('pendant une descente du fleuve, le Test est celui du fleuve (Accessible) ; règle maison de Navigation désactivée : aucun (MSRC 7 l.117)', () => {
-    setRule('mer-reparation-temporaire-difficulte', 'difficile');
+    composerLesRegles({ 'mer-reparation-temporaire-difficulte': 'difficile' });
     manoeuvrer(true, true);
     expect(testsJoues()).toEqual(['fleuve-reparation-temporaire:accessible']);
     composerLesRegles({ 'fleuve-reparation-temporaire-navigation': false });
@@ -303,7 +304,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     const plan = structuredClone(get().travelPlan!);
     const doc = origine['river-navigation.json'];
     const catalogueDeLaReparation = (variante: boolean) => catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'river-navigation.json': {
         ...doc,
         temporaryRepair: {
@@ -404,7 +405,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
   const origine = get().catalogue;
   const doc = origine['river-navigation.json'];
   const catalogueDeLaCale = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'river-navigation.json': {
       ...doc,
       permanentRepairGoldPerDamage: variante ? 3 : 1,
@@ -488,7 +489,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
   });
 
   it('le Charpentier jette la réparation temporaire sans malus, à la Difficulté de la règle maison', () => {
-    const defaut = rule('fleuve-reparation-temporaire-reparation-difficulte') as Difficulty;
+    const defaut = regle('fleuve-reparation-temporaire-reparation-difficulte', get().catalogue);
     expect(reparation().difficulty).toBe(defaut);
     expect(reparation().target).toBe(cible(defaut));
     composerLesRegles({ 'fleuve-reparation-temporaire-reparation-difficulte': 'tresDifficile' });

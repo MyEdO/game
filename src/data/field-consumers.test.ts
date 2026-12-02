@@ -507,7 +507,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
     'bladed', 'bouclierDEquipe', 'consumableDuration', 'container', 'indirect', 'minRangeBand', 'onHitEffects',
     'organicProjectile', 'perteSansEquipe', 'requiresMastery', 'service',
   ],
-  WeaponGroupData: ['lancee', 'poudre', 'siege'],
+  WeaponGroupData: ['lancee', 'manieLesDefensives', 'opposeSansMainSecondaire', 'poudre', 'siege'],
 };
 
 /** Raison d'un zéro LU hors du type de l'entrée, mesurée par la jointure (lecture reliée au dataset sous
@@ -530,6 +530,8 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'SourceRef.note': 'lu sur le JSON par les gardes de folio (`citedEntries`, `scripts/guards/lib/folioLineAlign.mjs` ; `scripts/guards/lib/folioIntegrity.mjs`)',
   'TrappingData.service':'lu par clé dynamique : marqueur de la sous-liste `INSTANCIABLE_PAR_ID` (`grammaire/sousListes.ts`)',
   'WeaponGroupData.lancee': 'lu par clé dynamique : marqueur `lancee` (`porteLeMarqueur`, `groupeLance`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.manieLesDefensives': 'lu par clé dynamique : marqueur `manieLesDefensives` (`porteLeMarqueur`, `maniementRetenu`, `src/engine/weaponGroup.ts`)',
+  'WeaponGroupData.opposeSansMainSecondaire': 'lu par clé dynamique : marqueur `opposeSansMainSecondaire` (`porteLeMarqueur`, `opposeSansMainSecondaire`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.poudre': 'lu par clé dynamique : marqueur `poudre` (`porteLeMarqueur`, `groupeAPoudre`, `src/engine/weaponGroup.ts`)',
   'WeaponGroupData.siege': 'lu par clé dynamique : marqueur `siege` (`porteLeMarqueur`, `groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`)',
 };

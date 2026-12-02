@@ -37,7 +37,7 @@ function rendu() {
     ['Avantage', /avantage/i],
     ['Blessures, dégâts, Coups Critiques', /blessur|d[ée]g[âa]ts?\b|critiques?\b|h[ée]morrag|\bamput(?:er|ations?)\b|\bPB\b/i],
     ['Caractéristiques et attributs (max de Blessures, Chance…)', /caract[ée]ristique|attribut secondaire|bonus de force/i],
-    ['Compagnies : position sur la carte', /compagnie/i],
+    ['Compagnies : position sur la carte et faction', /compagnie/i],
     ['Compétences, Talents, Carrières : octroyer, modifier', /^px\b|comp[ée]tence|talent|carri[èe]re/i],
     ['Composition : séquence d\'ops, palier, tableau, récurrence', /tableau|\btable\b|paliers?\b|jet [àa] paliers|r[ée]current|tirage sur/i],
     ['Corruption, Chaos, mutation, Péché', /corruption|chaos|\bmutations?\b|p[ée]ch[ée]|damnation|d[ée]moniaque/i],

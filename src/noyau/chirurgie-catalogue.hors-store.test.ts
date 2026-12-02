@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { regle } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { fromBrass, toBrass } from '../engine/money';
@@ -23,8 +23,8 @@ it('arme et paie la Chirurgie selon le catalogue de sa partie', () => {
   const estEnjeuDeChirurgie = (enjeu: (typeof stakes)[number]) =>
     enjeu.cascade === 'flux' && enjeu.id === 'chirurgie-test';
   expect(stakes.filter(estEnjeuDeChirurgie)).toHaveLength(1);
-  const a = catalogueDeTest({ ...bibliotheque, 'stakes.json': stakes });
-  const b = catalogueDeTest({ ...bibliotheque, 'stakes.json': stakes.filter((enjeu) => !estEnjeuDeChirurgie(enjeu)) });
+  const a = catalogueDeTest({ ...livreDe(bibliotheque), 'stakes.json': stakes });
+  const b = catalogueDeTest({ ...livreDe(bibliotheque), 'stakes.json': stakes.filter((enjeu) => !estEnjeuDeChirurgie(enjeu)) });
 
   const ouvrirInfirmerie = () => {
     const banc = ouvrirLeBanc({ catalogue: a });

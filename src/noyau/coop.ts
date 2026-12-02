@@ -39,7 +39,7 @@ export function instantaneDeLaCoop(etat: EtatDeJeu & CatalogueDeLaPartie): Recor
     : null;
   data.pendingCampaign = stub;
   for (const k of LOCALES_AU_CLIENT) delete data[k];
-  return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.regles);
+  return packHouseRules({ ...data, cadenceHote: cadence() }, etat.catalogue.composition.regles);
 }
 
 /** Un instantané appliqué : l'état de jeu de l'invité, et ce que sa couture en tire pour son interface. */

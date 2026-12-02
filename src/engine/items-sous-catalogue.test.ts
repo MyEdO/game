@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { combattantDeTest } from './combattantDeTest.testkit';
@@ -138,8 +138,8 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
   const varianteB = profil(11, reviseeB);
   const ficheA = ficheArme(baseA, varianteA);
   const ficheB = ficheArme(baseB, varianteB);
-  const a = catalogueDeTest({ ...registre, 'trappings.json': [ficheA], regles: { [ARMEMENT_AA]: true } });
-  const b = catalogueDeTest({ ...registre, 'trappings.json': [ficheB], regles: { [ARMEMENT_AA]: true } });
+  const a = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheA], regles: { [ARMEMENT_AA]: true } });
+  const b = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheB], regles: { [ARMEMENT_AA]: true } });
 
   it('copie le profil brut et conserve l’occurrence attachée à chaque reprojection', () => {
     function naissanceEtProjection(
@@ -175,7 +175,7 @@ describe('profil brut et profil effectif sous le même catalogue', () => {
     expect(ficheA.qualities).toEqual(baseA.qualities);
     expect(ficheB.qualities).toEqual(baseB.qualities);
 
-    const aSansVariante = catalogueDeTest({ ...registre, 'trappings.json': [ficheA] });
+    const aSansVariante = catalogueDeTest({ ...livreDe(registre), 'trappings.json': [ficheA] });
     expect(objetAuProfilEffectif(premier.portee, aSansVariante)).toBe(premier.portee);
   });
 

@@ -21,7 +21,7 @@ import { enTeteDuPorteur } from './ficheDuPorteur';
 import { groupeDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
@@ -100,7 +100,7 @@ it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () 
   const id = 'objet-prive-du-pnj';
   const socle = catalogueDuBanc();
   const cataloguePour = (label: string) => catalogueDeTest({
-    ...socle,
+    ...livreDe(socle),
     'trappings.json': [...socle['trappings.json'], objetDeCampagne({ id, label, categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, socle)],
   });
   const a = cataloguePour('Sceau privé du catalogue A');

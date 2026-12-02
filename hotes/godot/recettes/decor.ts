@@ -159,7 +159,7 @@ export function figerLeDecor(listage: Listage) {
     volee: appel('echantillon', { famille: 'sol', id: SOL_A_MARCHES }),
     toit: {
       ...tableTotale(PLATEAUX_DU_TOIT.map(String), (_, i) => echantillonDessine({ ...sceneDEchantillon('toit', TOIT), metresPerTile: PLATEAUX_DU_TOIT[i] })),
-      opera: sansMorceaux(echantillonDessine(buildOperaFloorplan(composerLeJeu({})))),
+      opera: sansMorceaux(echantillonDessine(buildOperaFloorplan(composerLeJeu({ regles: {} })))),
     },
   };
 }

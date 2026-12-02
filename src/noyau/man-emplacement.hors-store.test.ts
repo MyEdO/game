@@ -1,4 +1,5 @@
 import { findTrappingById } from '../data';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, beforeEach, expect } from 'vitest';
 import {
@@ -81,6 +82,28 @@ const mkGet = (sc: Scene, combatants: Combatant[], facing: Record<string, string
 // ───────────────────────────────────────────────────────────────────────────────────────────────
 // (A) DISPONIBILITÉ kind-agnostique — `servablePostes` voit un poste NON servi pour un combattant adjacent.
 // ───────────────────────────────────────────────────────────────────────────────────────────────
+it('le premier chargement de la pièce capture une munition compatible du catalogue de la partie', () => {
+  const origine = banc.getState().catalogue;
+  ouvrirLeBanc({ catalogue: origine });
+  const catalogueDeLaPiece = (munition: 'carreau-de-baliste' | 'carreau-nain-norse') => catalogueDeTest({
+    ...livreDe(origine),
+    'siege-engines.json': origine['siege-engines.json'].map((engin) => engin.id === 'baliste'
+      ? { ...engin, munitions: [munition] }
+      : engin),
+  });
+  const a = catalogueDeLaPiece('carreau-de-baliste');
+  const b = catalogueDeLaPiece('carreau-nain-norse');
+  for (const [cat, munition] of [[a, 'carreau-de-baliste'], [b, 'carreau-nain-norse'], [a, 'carreau-de-baliste']] as const) {
+    const poste = hydratePoste({
+      engin: { id: 'baliste' }, ammo: { 'carreau-de-baliste': 1, 'carreau-nain-norse': 1 },
+    }, 'poste-du-catalogue', origine);
+    const chef = mkActor('chef', 'pnj', { x: 5, y: 6 });
+    serveAtPoste(chef, poste, [chef], cat);
+    expect(poste).toMatchObject({ loaded: true, loadedAmmoUid: `poste-du-catalogue-${munition}` });
+    expect(chef.weapons).toHaveLength(1);
+  }
+});
+
 describe('(A) Disponibilité — « Servir cette pièce » est offerte à TOUT combattant adjacent (kind-agnostique)', () => {
   it.each(['heros', 'pnj', 'ennemi'] as const)('un %s adjacent à un emplacement non servi → action disponible', (kind) => {
     const poste = mkPoste('baliste');

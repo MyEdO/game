@@ -139,7 +139,7 @@ describe('la semaine des gages', () => {
   });
 
   it('`gages-taux-pct` à 50 : la moitié du barème', () => {
-    const { banc } = partie({ catalogue: composerLeJeu({ 'gages-taux-pct': 50 }) });
+    const { banc } = partie({ catalogue: composerLeJeu({ regles: { 'gages-taux-pct': 50 } }) });
     const avant = avecMercenaire(banc, ['b1']);
     const { tier, standing } = actorStatus(heros(banc, 'm'));
     expect(avant - bourse(banc, 'b1')).toBe(Math.round(24 * statusBudgetBrass(tier, standing) / 2));

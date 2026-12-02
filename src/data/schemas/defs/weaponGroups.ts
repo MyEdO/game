@@ -19,7 +19,7 @@ type Kind = keyof typeof KINDS;
 
 /** CHARGE par `kind` (`espace.chargeParDiscriminant`) : seul le `kind` qui la déclare porte une clé. #3076 */
 const chargeParDiscriminant = {
-  weapon: ['combat', 'maniement', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi'],
+  weapon: ['combat', 'maniement', 'rendu', 'poudre', 'siege', 'lancee', 'manieAussi', 'manieLesDefensives', 'opposeSansMainSecondaire'],
   ammo: ['poudre'],
   armour: ['material', 'couche', 'seuil', 'teinte'],
   inventory: [],
@@ -62,6 +62,10 @@ const doc = document(
     lancee: z.literal(true).optional(),
     /** AA 08 l.194 */
     manieAussi: manieAussiSchema.optional(),
+    /** LDB 62 l.151 */
+    manieLesDefensives: z.literal(true).optional(),
+    /** LDB 62 l.151 ; LDB 14 l.78 */
+    opposeSansMainSecondaire: z.literal(true).optional(),
   },
   {
     kind: {
@@ -86,6 +90,8 @@ const doc = document(
     siege: { label: 'Engins de siège', hint: 'Les objets du Groupe sont des engins de siège, posés en combat et servis par une équipe' },
     lancee: { label: 'Armes lancées', hint: 'Les armes du Groupe quittent la main au jet : Dispersion sur un raté, puis chute au sol' },
     manieAussi: { label: 'Armes aussi maniées en', hint: 'Par Groupe de Corps à corps qui manie aussi toute arme du Groupe : ses Atouts et Défauts, ses mains, à pied seulement' },
+    manieLesDefensives: { label: 'Manie les armes Défensives', hint: 'Sa Spécialisation manie aussi toute arme Défensive à une main d’un autre Groupe' },
+    opposeSansMainSecondaire: { label: 'Oppose sans malus de main secondaire', hint: 'Sa Spécialisation oppose une attaque sans la pénalité de main secondaire' },
   },
   {
     codex: { keys: ['weaponGroups'] },
@@ -95,10 +101,11 @@ const doc = document(
   // `kind` : la sous-liste `armour`, type d'armure d'une pièce (`subType`, `defs/trappings.ts`) ;
   // `poudre` : la sous-liste des Groupes à poudre (`groupeAPoudre`, `src/engine/weaponGroup.ts`) ;
   // `siege` : la sous-liste des Groupes d'engins de siège (`groupeDeSiege`, `src/data/schemas/catalogue/objets.ts`) ;
-  // `lancee` : la sous-liste des Groupes d'armes lancées (`isThrownWeapon`, `src/engine/weaponGroup.ts`).
+  // `lancee` : la sous-liste des Groupes d'armes lancées (`isThrownWeapon`, `src/engine/weaponGroup.ts`) ;
+  // `manieLesDefensives`, `opposeSansMainSecondaire` : les Groupes que lisent `maniementRetenu` et `parryPenalty`.
   {
     variantes: VARIANT_RESOLVED_FIELDS,
-    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee'] },
+    espace: { discriminant: ['combat', 'kind'], champDeCharge: 'kind', chargeParDiscriminant, requisesParDiscriminant, marqueurs: ['poudre', 'siege', 'lancee', 'manieLesDefensives', 'opposeSansMainSecondaire'] },
     affinerEntree: (entree) => entree
       .refine((g: { seuil?: number }) => g.seuil === undefined || g.seuil >= 0, { path: ['seuil'], message: 'le palier de PA d’un Groupe d’armure est ≥ 0' })
       .refine(

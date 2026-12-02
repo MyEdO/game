@@ -17,7 +17,7 @@ import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 const PASTILLES = testScenarios.find((s) => s.id === 'pastilles-entite')!;
 
 const emis = ({ evenements }: ResultatDeLAppel) => evenements.flatMap((e) => (e.type === 'emis' ? [e.evt] : []));

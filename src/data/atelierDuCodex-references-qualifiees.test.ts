@@ -77,7 +77,7 @@ function verifierRefusPuisEdition(
   expect(edition.ok, edition.ok ? '' : edition.erreurs.join('\n')).toBe(true);
   if (!edition.ok) return;
   expect(JSON.parse(edition.texte)).toContainEqual(expect.objectContaining(compatible));
-  const candidat = composer(edition.bibliotheque, { regles: cat.regles });
+  const candidat = composer(edition.bibliotheque, cat.composition);
   verifierEdition?.(candidat);
   expect(vivante.every((entree, i) => entree === entrees[i])).toBe(true);
   expect(relire()).toBeNull();
@@ -177,7 +177,7 @@ describe('les qualifications entre catalogues à la frontière d’écriture du 
 
           const tete = { id: nouvelleRace.id, type: 'garde-robe', label: 'Tête de test', kind: 'tete' } as const;
           const bibCandidate = bibliothequeDe(candidat);
-          const avecTete = composer({ ...bibCandidate, 'garde-robe.json': [...(bibCandidate['garde-robe.json'] as readonly unknown[]), tete] }, { regles: candidat.regles });
+          const avecTete = composer({ ...bibCandidate, 'garde-robe.json': [...(bibCandidate['garde-robe.json'] as readonly unknown[]), tete] }, candidat.composition);
           expect(validateDataset('garde-robe.json', versDisque([...datasetArray('gardeRobe'), tete]), avecTete)).toBeNull();
           expect(validateDataset('planDeBestiaire.json', plan, avecTete)).toBeNull();
         },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { carteEnVue, trajetsDepuis } from './carteEnVue';
+import { carteEnVue, mondeEnVue, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type WorldMap } from './worldMap';
@@ -10,6 +10,9 @@ import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvia
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
+import { quitterLeLieu } from './lieuFlow';
+import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 
 const CAT = catalogueDuBanc();
 
@@ -67,16 +70,18 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
 });
 
 describe('la reprise d’un voyage interrompu, à l’écran : refusée au siège qui ne tient pas le monde (#4813, #5298)', () => {
-  /** La carte ouverte au lieu de départ d'un trajet interrompu, au siège `mySeat` d'une table au siège MJ 1. */
+  /** La carte ouverte en route (`quitterLeLieu`, `ouvrirLaCarte`) sur un trajet interrompu, au siège `mySeat` d'une table
+   *  au siège MJ 1. */
   function reprise(mySeat: number) {
     const banc = ouvrirLeBanc();
     const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
-      worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: route.a.id }), mode: 'exploration', battle: null, worldMapOpen: true,
+      worldMap: carte, ...quitterLeLieu(banc.getState()), mode: 'exploration', battle: null,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
       travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
     });
+    banc.getState().ouvrirLaCarte();
     const s = banc.getState();
     return { s, reprendre: carteEnVue(s)?.reprendre, boutons: boutonsDuVerbe(s, 'reprendreLeVoyage') };
   }
@@ -89,5 +94,46 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
 
   it('au siège MJ : le geste offert, sans refus', () => {
     expect(reprise(1).boutons.map((b) => b.refus)).toEqual([null]);
+  });
+});
+
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la tenue de chaque lieu et les compagnies qui s’y tiennent', () => {
+  const BOURG = lieuDeTest('bourg');
+  const COL = lieuDeTest('col');
+  const FERME = lieuDeTest('ferme');
+  const carte = (): WorldMap => ({
+    id: 'carte', label: 'Carte',
+    places: [
+      { id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'bourg' }, tenant: { faction: { id: GUILDE } }, presences: [GUILDE, LIGUE] },
+      { id: COL, label: 'Col', pos: { x: 100, y: 0 }, scene: { id: 'col' } },
+      { id: FERME, label: 'Ferme', pos: { x: 0, y: 100 }, scene: { id: 'ferme' } },
+    ],
+    routes: [{ id: 'r-col', a: { id: BOURG }, b: { id: COL }, km: 10, modes: ['pied'] }],
+  });
+
+  /** Le monde d'une partie dont le groupe n'a aucune position ni trajet, aucune fenêtre ouverte, la bande au col, le col
+   *  tenu par elle. */
+  function monde() {
+    const banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLesFactions() });
+    const s = banc.getState();
+    banc.setState({
+      worldMap: carte(), mode: 'exploration', battle: null, worldMapOpen: false, travelPlan: null,
+      compagnies: [...avecLaPosition(s, null).compagnies, { id: 'bande', label: 'La bande', reserve: [], position: { lieu: COL } }],
+      tenants: { [cleDuNoeud({ lieu: COL })]: { compagnie: { id: 'bande' } } },
+    });
+    return mondeEnVue(banc.getState());
+  }
+
+  it('le plan de chaque lieu et de chaque route, vu de nulle part', () => {
+    const plan = monde()?.plan;
+    expect(plan?.lieux.map((l) => [l.id, l.ici, l.trajets])).toEqual([[BOURG, false, []], [COL, false, []], [FERME, false, []]]);
+    expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
+  });
+
+  it('exactement les lieux tenus ou occupés : le bourg à sa faction et ses présentes, le col à la bande qui s’y tient', () => {
+    expect(monde()?.lieux).toEqual([
+      { lieu: BOURG, tenue: { tenant: { genre: 'faction', id: GUILDE, nom: 'La guilde' }, presentes: [{ id: GUILDE, nom: 'La guilde' }, { id: LIGUE, nom: 'La ligue' }] }, compagnies: [] },
+      { lieu: COL, tenue: { tenant: { genre: 'compagnie', id: 'bande', nom: null }, presentes: [] }, compagnies: [{ id: 'bande', nom: 'La bande' }] },
+    ]);
   });
 });

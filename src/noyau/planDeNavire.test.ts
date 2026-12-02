@@ -59,7 +59,7 @@ const authored = (facing: 'N' | 'NE' | 'E' | 'O', metresPerTile?: number) => bui
 });
 
 const catalogueAvecLaHuneMontee = () => catalogueDeTest({
-  ...bibliothequeDe(CAT), regles: CAT.regles,
+  ...bibliothequeDe(CAT), regles: CAT.composition.regles,
   'vehicles.json': CAT['vehicles.json'].map((fiche) => {
     if (fiche.id !== 'caraque') return fiche;
     const [cartes, hauteurs] = garanti(fiche.ponts, fiche.id, 'ponts de la caraque');
@@ -202,7 +202,7 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
   it('la validation du départ sur un pont lit les navires offerts par son catalogue', () => {
     const bassin = authored('E');
     const catSansPonts = catalogueDeTest({
-      ...bibliothequeDe(CAT), regles: CAT.regles,
+      ...bibliothequeDe(CAT), regles: CAT.composition.regles,
       'vehicles.json': CAT['vehicles.json'].map((fiche) => fiche.id === 'caraque' ? { ...fiche, ponts: undefined } : fiche),
     });
     const posee = poserLesNavires(bassin, CAT);

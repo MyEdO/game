@@ -60,7 +60,7 @@ describe('Tables sociales — tirées au dé de leur table', () => {
 
   it('Réaction au Statut : un seul tirage, au d2 posé sur la table, « Braver le Statut » annule le mod', () => {
     sousLeDe('reactionAuStatut', { n: 1, sides: 2 }, () => {
-      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue: composerLeJeu(REACTION) });
+      const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, difficulty: 'intermediaire', vsStatus: OR }, { catalogue: composerLeJeu({ regles: REACTION }) });
       expect(int.mock.calls).toEqual([[1, 2]]);
       expect(ligneDe(pt.mods, RULE_REF.statut)).toBeUndefined();
       expect(pt.target).toBe(50);
@@ -74,7 +74,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
     [8, OR, -10], [9, OR, 10], [10, OR, 10],
     [8, ARGENT, 0], [9, ARGENT, 0], [10, ARGENT, 0],
   ] as const)('Charme, d10 = %i, Statut de l’interlocuteur %j : %i', (face, vsStatus, mod) => {
-    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, vsStatus }, { face, catalogue: composerLeJeu(REACTION) });
+    const { pt, int } = ouvrirLeTest({ skill: { id: 'charme' }, vsStatus }, { face, catalogue: composerLeJeu({ regles: REACTION }) });
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
     expect(pt.target).toBe(50 + mod);
@@ -92,7 +92,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
       : REACTION;
     const { banc, pt, int } = ouvrirLeTest(
       { skill: { id: 'commandement' }, vsStatus: BRONZE, avisSurLeStatut },
-      { face: 9, niveau: 4, catalogue: composerLeJeu(regles) },
+      { face: 9, niveau: 4, catalogue: composerLeJeu({ regles }) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)).toMatchObject({ value: mod, famille: 'jet', ref: RULE_REF.statut });
@@ -112,7 +112,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
   ] as const)('%s, Statut %j, avis %s : %i', (id, vsStatus, avisSurLeStatut, mod) => {
     const { pt, int } = ouvrirLeTest(
       { skill: { id }, vsStatus, avisSurLeStatut },
-      { face: 10, catalogue: composerLeJeu(REACTION) },
+      { face: 10, catalogue: composerLeJeu({ regles: REACTION }) },
     );
     expect(int.mock.calls).toEqual([[1, 10]]);
     expect(ligneDe(pt.mods, RULE_REF.statut)?.value ?? 0).toBe(mod);
@@ -122,7 +122,7 @@ describe('Opinions extrêmes dans le flux du Test de scène', () => {
   it('un Test de Sociabilité sans règle de Statut ne déclenche pas la réaction', () => {
     const { pt, int } = ouvrirLeTest(
       { skill: { id: 'marchandage' }, vsStatus: BRONZE, avisSurLeStatut: 'hostile' },
-      { face: 10, catalogue: composerLeJeu(REACTION) },
+      { face: 10, catalogue: composerLeJeu({ regles: REACTION }) },
     );
     expect(int.mock.calls).toEqual([]);
     expect(pt.target).toBe(50);

@@ -131,7 +131,7 @@ export interface PartieOuverte extends PartieAuGroupe {
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
   const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
-  const catalogue = composerLeJeu(entrees.regles);
+  const catalogue = composerLeJeu({ regles: entrees.regles });
   const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
   const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie }, {
     graine: entrees.graine,

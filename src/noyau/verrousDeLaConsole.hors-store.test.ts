@@ -23,7 +23,7 @@ import { catalogueDuBanc } from './banc.testkit';
 
 const CAT = catalogueDuBanc();
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 /** Un appel de la partie, puis chaque jeton programmé repris dans l'ordre d'arrivée. */
 function jouer(partie: Partie, r: ResultatDeLAppel): void {

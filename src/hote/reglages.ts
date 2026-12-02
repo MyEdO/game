@@ -177,7 +177,7 @@ function domaineEnEntite(groupe: string, surcharges: Readonly<Record<string, Rul
 export function zonesDesReglages(stockage: Stockage | null, regles: Readonly<Record<string, RuleValue>>, etat: Pick<JeuDuNoyau, 'battle' | 'net' | 'catalogue'> | null): ZonesDesReglages {
   const verrou = reglesMaisonMutables(etat ?? { battle: null, net: initialNet() });
   const refus = verrou.mutable ? null : verrou.reason;
-  const surcharges = etat?.catalogue.regles ?? regles;
+  const surcharges = etat?.catalogue.composition.regles ?? regles;
   const groupes = [...new Set(OPTIONAL_RULES.map((r) => r.group))];
   const retraits = prendreLeTemoinDesReglesMaison(stockage);
   return {

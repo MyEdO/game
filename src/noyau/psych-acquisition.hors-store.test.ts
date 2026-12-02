@@ -397,7 +397,7 @@ describe('#4056 — Trauma sur Ambition anéantie (Effet d’auteur `ambitionLos
     const groupe = { type: 'groups', id: 'groupe-de-trauma-a', label: 'Groupe propre à la partie' } as const;
     const A = catalogueDeTest({
       ...bibliothequeDe(repli),
-      regles: repli.regles,
+      regles: repli.composition.regles,
       'groups.json': [...collectionDuCatalogue('groups', repli), groupe],
     });
     banc.recomposer(A);

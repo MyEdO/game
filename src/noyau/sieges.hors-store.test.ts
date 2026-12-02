@@ -150,7 +150,7 @@ describe('emplacementsDuGroupe', () => {
 });
 
 describe('siegesOfferts (#3009)', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const HEROS = ['h0', 'h1', 'h2', 'h3'].map((id, i) => {
     const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: `Héros ${i}`, seed: 11 + i });
     h.id = id;
