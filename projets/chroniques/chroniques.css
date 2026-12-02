@@ -1,5 +1,8 @@
-/* La page d'observation (`page.ts`) : la date impériale, les pas du temps, puis la carte du monde. */
+/* La page d'observation (`page.ts`) : la date impériale, les pas du temps, puis la carte du monde, sa vue et son zoom. */
 body { margin: 0; min-height: 100vh; background: var(--chene-nuit); color: var(--ivoire); }
 #chroniques { max-width: 1100px; margin: 0 auto; padding: 24px 12px; }
 .observation .date { margin: 0 0 10px; font-family: "Fell", serif; font-size: 20px; text-align: center; }
 .observation .pas-du-temps { display: flex; justify-content: center; gap: 8px; margin-bottom: 12px; }
+.observation .vue-de-la-carte { cursor: grab; touch-action: none; }
+.observation .vue-de-la-carte:active { cursor: grabbing; }
+.observation .zoom { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }

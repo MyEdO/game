@@ -1,50 +1,90 @@
 /**
- * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le monde de la carte de la partie (`Projection.monde`,
- * `src/hote/projection.ts`) dessiné en `<svg>` : chaque lieu du plan à sa position, avec son nom, chaque route en segment
- * d'un lieu à l'autre, et sous chaque lieu tenu ou occupé le nom de son tenant, quand la vue le nomme, et ses compagnies.
- * Un lieu à symbole (`LieuDuPlan.symbole`) pose son dessin, que le projet donne (`MotifsDuProjet`). MyEdO/game#5628
+ * LA CARTE DU MONDE DES PIONS (MyEdO/game#5584) : le plan mis en page de la carte de la partie (`Projection.monde`,
+ * `src/hote/projection.ts`) dessiné en `<svg>` à l'un de ses niveaux de zoom, cadré sur une fenêtre de son emprise :
+ * chaque lieu du plan à sa position, son nom au coin que le plan pose, montré à partir de son niveau d'apparition et
+ * suivi de ses lignes, chaque route en segment d'un lieu à l'autre. Un lieu à symbole (`LieuDuPlan.symbole`) cite son
+ * dessin, que le projet donne (`MotifsDuProjet`), posé une fois. Un nom en cartouche s'écrit sur le ruban que le plan
+ * pose, à la largeur qu'il lui donne. MyEdO/game#5628, MyEdO/game#5642, MyEdO/game#5651, MyEdO/game#5652
  */
 import type { Projection } from '../../src/hote/projection';
 import { esc } from '../kit/kit';
 
-/** Le monde de la carte que la projection porte. */
+/** Le plan mis en page que la projection porte. */
 export type MondeAMontrer = NonNullable<Projection['monde']>;
+type LieuAMontrer = MondeAMontrer['lieux'][number];
 
-/** Le cadre du dessin, en unités du `viewBox`, aux proportions du plan de la carte. */
-const LARGEUR = 1000;
-const HAUTEUR = 640;
-/** L'interligne des noms sous un lieu. */
-const INTERLIGNE = 15;
+/** L'ancre SVG (`text-anchor`) de chaque ancre d'étiquette. */
+const ANCRE = { debut: 'start', milieu: 'middle', fin: 'end' } as const;
 
 /** Les dessins des symboles que le projet donne : le cadre de chaque dessin et chaque dessin par sa clé `<motif>/<n>`
  *  (`CADRE_DES_MOTIFS`, `DESSINS_DES_MOTIFS`). */
 export interface MotifsDuProjet { largeur: number; hauteur: number; dessins: Readonly<Record<string, string>> }
 
-/** Le `<svg>` du monde `monde`, ses symboles dessinés par `motifs`. */
-export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet): string {
-  const cote = monde.plan.symbole * LARGEUR;
+/** Ce que la page montre du plan : l'indice de son niveau de zoom (`MondeAMontrer.niveaux`) et le centre de sa fenêtre,
+ *  en fractions du plan. */
+export interface VueDeLaCarte { niveau: number; centre: { x: number; y: number } }
+
+/** La vue `vue` du plan `monde` bornée : son niveau parmi ceux du plan, son centre tel que sa fenêtre (l'emprise réduite
+ *  du zoom du niveau) reste dans l'emprise. */
+export function bornerLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): VueDeLaCarte {
+  const niveau = Math.max(0, Math.min(monde.niveaux.length - 1, vue.niveau));
+  const { x, y, largeur, hauteur } = monde.emprise;
+  const z = monde.niveaux[niveau];
+  const dans = (v: number, debut: number, etendue: number) => Math.max(debut + etendue / z / 2, Math.min(debut + etendue - etendue / z / 2, v));
+  return { niveau, centre: { x: dans(vue.centre.x, x, largeur), y: dans(vue.centre.y, y, hauteur) } };
+}
+
+/** La `viewBox` de la vue `vue` du plan `monde` (`bornerLaVue`), au repère de son cadre. */
+export function viewBoxDeLaVue(monde: MondeAMontrer, vue: VueDeLaCarte): string {
+  const { niveau, centre } = bornerLaVue(monde, vue);
+  const { w: L, h: H } = monde.cadre;
+  const z = monde.niveaux[niveau];
+  const l = (monde.emprise.largeur * L) / z;
+  const h = (monde.emprise.hauteur * H) / z;
+  return `${centre.x * L - l / 2} ${centre.y * H - h / 2} ${l} ${h}`;
+}
+
+/** Le `<svg>` du plan `monde` à la vue `vue`, au repère de son cadre, ses symboles dessinés par `motifs`. */
+export function dessinerLaCarte(monde: MondeAMontrer, motifs: MotifsDuProjet, vue: VueDeLaCarte): string {
+  const { w: L, h: H } = monde.cadre;
+  const { niveau } = bornerLaVue(monde, vue);
+  const z = monde.niveaux[niveau];
+  const cote = (monde.symbole * L) / z;
   const haut = (cote * motifs.hauteur) / motifs.largeur;
-  const point = new Map(monde.plan.lieux.map((l) => [l.id, [l.x * LARGEUR, l.y * HAUTEUR] as const]));
-  const occupe = new Map(monde.lieux.map((l) => [l.lieu as string, l]));
-  const routes = monde.plan.routes.map((r) => {
+  const corps = (monde.corps * L) / z;
+  const point = new Map(monde.lieux.map((l) => [l.id, [l.x * L, l.y * H] as const]));
+  const symboles = [...new Set(monde.lieux.flatMap((l) => (l.symbole ? [l.symbole] : [])))];
+  const ref = new Map(symboles.map((cle, n) => [cle, `motif-${n}`]));
+  /** Le corps `c` et son halo, en style d'un `<tspan>`. */
+  const style = (c: number) => `font-size:${c}px;stroke-width:${monde.halo * c}px`;
+  /** Le nom posé `e` du lieu `l` à la position `x`, `y` : son ruban s'il est en cartouche, son nom (à la largeur que le
+   *  plan lui donne, en cartouche), puis ses lignes, la première sous le ruban ou à une interligne du nom. */
+  const nomPose = (l: LieuAMontrer, x: number, y: number, e: NonNullable<LieuAMontrer['etiquette']>) => {
+    const corpsDuNom = (e.corps * L) / z;
+    const ex = x + (e.dx * L) / z;
+    const c = 'cartouche' in e ? e.cartouche : null;
+    const ruban = c ? `<rect class="cartouche ${l.bandeau}" x="${x + (c.dx * L) / z}" y="${y + (c.dy * H) / z}" width="${(c.largeur * L) / z}" height="${(c.hauteur * H) / z}"/>` : '';
+    const largeur = 'cartouche' in e ? ` textLength="${(e.largeur * L) / z}" lengthAdjust="spacing"` : '';
+    const sousLeNom = c ? ((c.dy + c.hauteur - e.dy) * H) / z : corpsDuNom * monde.interligne;
+    return `${ruban}<text x="${ex}" y="${y + (e.dy * H) / z}" text-anchor="${ANCRE[e.ancre]}"><tspan class="nom" x="${ex}"${largeur} style="${style(corpsDuNom)}">${esc(l.nom)}</tspan>`
+      + l.lignes.map((g, i) => `<tspan class="${g.genre}" x="${ex}" dy="${i ? corps * monde.interligne : sousLeNom}" style="${style(corps)}">${esc(g.nom)}</tspan>`).join('')
+      + '</text>';
+  };
+  const routes = monde.routes.map((r) => {
     const [x1, y1] = point.get(r.de)!;
     const [x2, y2] = point.get(r.vers)!;
     return `<line class="route" data-route="${esc(r.route)}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   });
-  const lieux = monde.plan.lieux.map((l) => {
+  const lieux = monde.lieux.map((l) => {
     const [x, y] = point.get(l.id)!;
-    const o = occupe.get(l.id);
-    const dessous = o ? [
-      ...(o.tenue.tenant?.nom ? [`<tspan class="tenant" x="${x}" dy="${INTERLIGNE}">${esc(o.tenue.tenant.nom)}</tspan>`] : []),
-      ...o.compagnies.map((c) => `<tspan class="compagnie" x="${x}" dy="${INTERLIGNE}">${esc(c.nom)}</tspan>`),
-    ].join('') : '';
     const marque = l.symbole
-      ? `<svg class="symbole" x="${x - cote / 2}" y="${y - haut / 2}" width="${cote}" height="${haut}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[l.symbole]}</svg>`
-      : `<circle cx="${x}" cy="${y}" r="6"/>`;
-    const nom = l.symbole ? y + haut / 2 + INTERLIGNE : y + 20;
-    return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ' capitale' : ''}" data-lieu="${esc(l.id)}">${marque}`
-      + `<text x="${x}" y="${nom}"><tspan class="nom" x="${x}">${esc(l.nom)}</tspan>${dessous}</text></g>`;
+      ? `<use class="symbole" href="#${ref.get(l.symbole)}" x="${x - cote / 2}" y="${y - haut / 2}" width="${cote}" height="${haut}"/>`
+      : `<circle cx="${x}" cy="${y}" r="${cote / 4}"/>`;
+    const e = l.apparition !== null && l.apparition <= niveau ? l.etiquette : null;
+    const nom = e ? nomPose(l, x, y, e) : '';
+    return `<g class="lieu${l.ici ? ' ici' : ''}${l.bandeau ? ` ${l.bandeau}` : ''}" data-lieu="${esc(l.id)}"><title>${esc(l.nom)}</title>${marque}${nom}</g>`;
   });
-  return `<svg class="carte-du-monde" viewBox="0 0 ${LARGEUR} ${HAUTEUR}" role="img" aria-label="Carte du monde">`
-    + `<g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
+  const defs = symboles.map((cle) => `<symbol id="${ref.get(cle)}" viewBox="0 0 ${motifs.largeur} ${motifs.hauteur}">${motifs.dessins[cle]}</symbol>`);
+  return `<svg class="carte-du-monde" viewBox="${viewBoxDeLaVue(monde, vue)}" data-niveau="${niveau}" role="img" aria-label="Carte du monde">`
+    + `<defs>${defs.join('')}</defs><g class="routes">${routes.join('')}</g><g class="lieux">${lieux.join('')}</g></svg>`;
 }

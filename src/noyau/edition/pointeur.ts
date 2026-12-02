@@ -35,7 +35,7 @@ import {
   FORMULAIRES,
 } from '../sceneEditLecture';
 import { provenanceDesNavires } from '../planDeNavire';
-import { CADRE, LARGEUR_DU_SYMBOLE, UNITES_DU_PLAN_DE_CARTE, type WorldMap } from '../worldMap';
+import { CADRE, LARGEUR_DU_SYMBOLE, auCadre, type WorldMap } from '../worldMap';
 import { deplacerPoi, majLieu } from '../worldMapEdit';
 import { lieuNeuf, poiNeuf, routeLiee } from '../sceneEdit';
 
@@ -291,9 +291,6 @@ const DEMI_TRAIT_DE_ROUTE = 1.5;
 /** La sélection du lieu ou de la route `id`, du type que déclare son porteur (`FORMULAIRES`, `sel`). */
 const selDuLieu = (id: string): Sel => ({ type: FORMULAIRES.lieu.sel!, id });
 const selDeLaRoute = (id: string): Sel => ({ type: FORMULAIRES.route.sel!, id });
-
-/** Le point `p` en unités de la position d'un lieu, porté au cadre de la carte (`CADRE`), où les distances se mesurent. */
-const auCadre = (p: Pt): Pt => ({ x: (p.x * CADRE.w) / UNITES_DU_PLAN_DE_CARTE, y: (p.y * CADRE.h) / UNITES_DU_PLAN_DE_CARTE });
 
 /** Celui des `points` que touche le point `f`, le plus proche : un lieu de la carte, un point d'intérêt du plan d'un
  *  lieu, dont les médaillons ont la même taille. */

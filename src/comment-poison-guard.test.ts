@@ -407,7 +407,7 @@ describe('garde-fou commentaires — pierres tombales (#136, AGENTS.md règle 6)
     expect(tombstonesIn('// un slot référençant une arme qui a quitté l’inventaire est élagué.')).toEqual([]);
     expect(tombstonesIn('// le curseur a QUITTÉ l’étape défense orpheline')).toEqual([]);
     expect(tombstonesIn('// la marque de ceux qui ont quitté la manche (`tavernFlow`).')).toEqual([]);
-    expect(tombstonesIn('// `quitterLaDefense` : le curseur quitte l’étape.')).toEqual([]);
+    expect(tombstonesIn('// `sortirDeLHote` : le curseur quitte l’étape.')).toEqual([]);
   });
 
   it('faux positif écarté : l’adverbe de DISTANCE dit une absence à l’EXÉCUTION (2026-09-05)', () => {

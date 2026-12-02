@@ -487,7 +487,7 @@ const ZEROS: Readonly<Record<string, readonly string[]>> = {
   EntreeDeGardeRobe: ['svg'],
   EtatData: ['severity'],
   GodData: ['grantGroups'],
-  LocationData: ['prefix', 'suffix'],
+  LocationData: ['prefix', 'provenanceDeLaTaille', 'suffix', 'taille'],
   ManeuverDef: ['stakeForm'],
   MaterialEntry: [
     'E', 'O', 'S', 'built', 'foot', 'metalness', 'opacity', 'palette', 'roughness', 'shadeDark', 'vueDeDessus',
@@ -519,6 +519,7 @@ const RAISONS_DES_ZEROS: Readonly<Record<string, string>> = {
   'BookData.niveauDeSection': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#niveauxDeSectionDe`',
   'BookData.pdf': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#pdfDe`',
   'BookData.teneur': 'lu sous la vue `EntreeDeLivre` par `scripts/raw/_lib.mjs#teneursDe`',
+  'LocationData.taille': 'lu hors du corpus `src/` : la Taille du lieu de la carte du Reikland (`projets/chroniques/reikland.ts`)',
   'EntreeDeGardeRobe.svg': 'lu par l’hôte Godot, hors du corpus `src/` : l’emblème offert à l’atelier (`hotes/godot/pont/atelier.ts`)',
   'DetailRecipe.courses': 'lu sous la vue apparence de structure par la teinte du joint (`wallPartColor`, `src/noyau/monde/volume/structures.ts`) et en Python par l’outillage d’arête (`scripts/personnage-3d/arete/apparences.py`)',
   'DetailRecipe.timber': 'lu en Python par l’outillage de colombage (`scripts/personnage-3d/arete/colombage/donnees.py`)',
