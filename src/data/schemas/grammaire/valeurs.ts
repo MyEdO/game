@@ -9,6 +9,7 @@ import { tableTotale } from '../../../lib/tableTotale';
 import type { Dir8 } from '../../../geometry/dir8';
 import type { Formula, FormuleSansTirage } from '../../../engine/ops';
 import type { Equipe } from '../../../engine/relations';
+import { recompenseDuPoste, type PosteDeRecompense } from '../../../engine/modeleDeProgression';
 import { z } from 'zod';
 import { ECHELONS_DE_STATUT, libelleDEchelon, type Money, type Status } from '../../../engine/money';
 import { formatDice, totalDuDe, type DiceSpec } from '../../../engine/dice';
@@ -1359,6 +1360,26 @@ export const termeBonusDe = nommerChamps(z.strictObject({ bonusOf: charKeySchema
 /** Le Maxi d'un Talent « Nombre de Sorts disponibles dans le Domaine de Magie du Chaos choisi » (`LDB 10 l.704`). */
 export const maxiSortsDuDomaine = nommerNoeud(z.literal('sortsDuDomaine'), { label: 'Sorts du Domaine' });
 
+/** Le libellé de chaque poste du barème de récompense. LDB 51 l.234, l.242-249 ; CRB 076 l.129-138 */
+export const posteDeRecompenseSchema = enumNomme({
+  'seance/insuffisante': 'Séance, Performance insuffisante', 'seance/bonne': 'Séance, bonne Performance', 'seance/exceptionnelle': 'Séance, Performance exceptionnelle',
+  'finDAventure/insuffisante': "Fin d'aventure, Performance insuffisante", 'finDAventure/bonne': "Fin d'aventure, bonne Performance", 'finDAventure/exceptionnelle': "Fin d'aventure, Performance exceptionnelle",
+  'finDeCampagne/insuffisante': 'Fin de campagne, Performance insuffisante', 'finDeCampagne/bonne': 'Fin de campagne, bonne Performance', 'finDeCampagne/exceptionnelle': 'Fin de campagne, Performance exceptionnelle',
+  bonus: 'Bonus', survie: 'Survivre à la séance', pnjSauve: 'Sauver un PNJ important', information: 'Trouver une information importante',
+  antagoniste: 'Vaincre un antagoniste notable', objectifMineur: 'Atteindre un objectif mineur', objectifPrincipal: "Atteindre l'objectif principal de l'aventure",
+  serieDAventures: "Achever une série d'aventures liées",
+} satisfies Record<PosteDeRecompense, string>);
+
+/** Le terme « poste du barème » : `valeur` exigée dans la fourchette d'un poste qui en a une, refusée sur un poste fixe. */
+const termeDeBareme = nommerChamps(z.strictObject({ bareme: posteDeRecompenseSchema, valeur: z.number().int().optional() }).superRefine((t, ctx) => {
+  const r = recompenseDuPoste(t.bareme);
+  if (typeof r === 'number') {
+    if (t.valeur !== undefined) ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » vaut ${r} PX : aucune valeur à choisir.` });
+  } else if (t.valeur === undefined || t.valeur < r[0] || t.valeur > r[1]) {
+    ctx.addIssue({ code: 'custom', path: ['valeur'], message: `le poste « ${t.bareme} » exige une valeur entre ${r[0]} et ${r[1]} PX.` });
+  }
+}), { bareme: { label: 'poste du barème' }, valeur: { label: 'valeur choisie' } });
+
 /** Les options de la grammaire d'une quantité, dans l'ordre du sélecteur ; `soi` est le schéma
  *  récursif, `avecJet` admet les termes de jet. */
 const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<unknown>[] => [
@@ -1379,6 +1400,8 @@ const optionsDeFormule = (soi: z.ZodType<unknown>, avecJet: boolean): z.ZodType<
   marquerProduit(nommerChamps(z.strictObject({ tailleDuNavire: z.literal(true) }), { tailleDuNavire: { label: "Taille du navire" } }), 'optionsDeFormule', 'tailleDuNavire'),
   // MDG 15 l.247.
   marquerProduit(nommerChamps(z.strictObject({ valeurCargaison: z.literal(true) }), { valeurCargaison: { label: "valeur de la cargaison" } }), 'optionsDeFormule', 'valeurCargaison'),
+  // LDB 51 l.232-249 ; CRB 076 l.127-138.
+  marquerProduit(termeDeBareme, 'optionsDeFormule', 'bareme'),
   // LDB 09 l.97.
   ...(avecJet ? [marquerProduit(nommerChamps(z.strictObject({ sl: z.literal(true) }), { sl: { label: "DR" } }), 'optionsDeFormule', 'sl')] : []),
   // MDG 15 l.245.

@@ -1500,13 +1500,13 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Criminels)')).toBeUndefined();
   });
 
-  it('Effet giveXp : octroie les PX à TOUT le groupe (via trigger)', () => {
+  it('op px sur le groupe : octroie les PX à TOUT le groupe (via trigger)', () => {
     const a = mkHero({ id: 'a', xp: 0 });
     const b = mkHero({ id: 'b', xp: 50 });
     const scene = emptyScene('scene-test', 6, 6);
     scene.id = 'xp-scene';
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-    scene.triggers.push({ id: 't-xp', rect: { x: 2, y: 0, w: 1, h: 1 }, once: true, flow: flowFromEffects([{ type: 'giveXp', amount: 100 }]) });
+    scene.triggers.push({ id: 't-xp', rect: { x: 2, y: 0, w: 1, h: 1 }, once: true, flow: flowFromEffects([{ type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] }]) });
     banc.setState({ party: [a, b] });
     banc.getState().lancerLaScene(scene);
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 0 }); // entre dans la zone du trigger
@@ -1519,7 +1519,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
 describe('Fouille / butin par objet cherchable (store)', () => {
   beforeEach(() => reset());
 
-  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
+  const looter = (): Combatant => combattantDeTest({ id: 'a', label: 'A', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] });
 
   it('fouiller un prop interactif applique les Effets, laisse le corps en place, et ne se refait pas', () => {
     const scene = emptyScene('scene-test', 6, 6);
@@ -1536,7 +1536,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
           unique: true,
           flow: flowFromEffects([
             { type: 'giveMoney', montant: { gold: 2 } },
-            { type: 'giveXp', amount: 10 },
+            { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
           ]),
         }],
       },

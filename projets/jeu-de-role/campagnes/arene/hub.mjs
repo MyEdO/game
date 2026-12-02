@@ -42,7 +42,7 @@ const contrat = (key, cond, propose, fait, gold, xp) => [
     flow: flowOf([
       { type: 'setFlag', flag: `contrat_${key}_paye` },
       { type: 'giveMoney', montant: { gold } },
-      { type: 'giveXp', amount: xp },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: xp }] },
       { type: 'journal', desc: 'Le Maître compte les couronnes sans sourciller. « Du travail propre. »' },
     ]),
   },
@@ -80,7 +80,7 @@ const dlgHub = {
           when: flagWhen('zone13_clear,!champion_fete'),
           flow: flowOf([
             { type: 'setFlag', flag: 'champion_fete' },
-            { type: 'giveXp', amount: 300 },
+            { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 300 }] },
             { type: 'journal', desc: 'Le Maître s’incline, et tout le Bourg avec lui : « CHAMPION DE L’ARÈNE ! »' },
             remetLeDocument(DOC_TITRE_DE_CHAMPION),
             { type: 'interlude', weeks: 2 },

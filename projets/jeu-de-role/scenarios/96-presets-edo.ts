@@ -146,7 +146,7 @@ function construireScene(cat: Catalogue): Scene {
         ],
         onVictory: flowFromEffects([
           { type: 'journal', desc: 'Knud Cratinx s’effondre dans un sifflement. La route de Kemperbad est libre.' },
-          { type: 'giveXp', amount: 60 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 60 }] },
           { type: 'giveMoney', montant: { silver: 5 } },
         ]),
       },

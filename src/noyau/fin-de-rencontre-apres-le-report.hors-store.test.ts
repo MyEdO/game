@@ -173,17 +173,27 @@ describe('#4860 — les fenêtres de fin ouvertes après le report écrivent `pa
 });
 
 describe('#4860 — `onVictory` écrit `party`', () => {
-  it('(6) ops Corruption +2 sur un héros : le groupe la porte ; `giveXp` compté une fois', () => {
+  it('(6) ops Corruption +2 sur un héros : le groupe la porte ; `px` compté une fois', () => {
     const { H } = rencontre({ auSeuil: 0, resilience: 0, corrupteur: false, onVictory: [
       { type: 'ops', on: 'heros', heroId: '', ops: [{ op: 'corruption', amount: 2 }] },
-      { type: 'giveXp', amount: 10 },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
     ] as Effect[] });
     const xp = duGroupe(H[0].id).xp ?? 0;
     checkBattleOver(g, banc.setState);
     expect(g().battle!.over).toBe('victoire');
     expect(duGroupe(H[0].id).corruption).toBe(2);
     expect(duGroupe(H[0].id).xp).toBe(xp + 10);
-    expect(g().pendingVictory?.xp).toBe(10);
+    expect(g().pendingVictory?.xp[H[0].id]).toBe(10);
+  });
+
+  it('(6b) l’écran de victoire dit les PX de chaque héros, mesurés sur chacun', () => {
+    const { H } = rencontre({ auSeuil: 2, resilience: 0, corrupteur: false, onVictory: [
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
+      { type: 'ops', on: 'heros', heroId: '', ops: [{ op: 'px', amount: 25 }] },
+    ] as Effect[] });
+    checkBattleOver(g, banc.setState);
+    expect(g().battle!.over).toBe('victoire');
+    expect(g().pendingVictory?.xp).toEqual({ [H[0].id]: 35, [H[1].id]: 10 });
   });
 
   it('(7) Exposition `corruptionExposure` sans héros désigné : sa fenêtre se résout dans le groupe', () => {

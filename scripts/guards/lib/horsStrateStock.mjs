@@ -371,7 +371,6 @@ export const STRUCTURES_LOCALES = [
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=givePossession.ref|{custom}', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=giveSin', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=giveTrapping', occurrence: 1 },
-  { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=giveXp', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=grantFavor', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=inflictDisease', occurrence: 1 },
   { fichier: 'src/scenes#projet', ref: '.scenes[].encounters[].onVictory|kind=effet.effet|type=inflictHunger', occurrence: 1 },

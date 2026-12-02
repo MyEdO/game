@@ -204,7 +204,7 @@ scenes.push(scene({
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'sel-embuscade-vaincue' },
-        { type: 'giveXp', amount: 100 },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
         { type: 'giveMoney', montant: { gold: 10 } },
         OBJ("Rallier l'îlot avec le sel — la cogue pirate écartée."),
         { type: 'journal', desc: "La cogue pirate amène son pavillon à mi-coque et rompt le combat." },

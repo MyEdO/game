@@ -185,7 +185,7 @@ export function makeZone9() {
         id: 'enc-caverne-ogre',
       enemies: [{ creature: { id: 'ogre' }, pos: { x: 27, y: 9 }, optionals: [{ id: 'affame' }] }],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 60 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 60 }] },
           { type: 'journal', desc: 'L’Ogre s’effondre en travers de son feu. Le magot n’attend plus que vous.' },
         ]),
       },
@@ -215,7 +215,7 @@ export function makeZone10() {
               [
                 { type: 'setFlag', flag: 'prisonnier_libre' },
                 { type: 'giveMoney', montant: { silver: 40 } },
-                { type: 'giveXp', amount: 50 },
+                { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] },
                 { type: 'journal', desc: 'Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface.' },
                 { type: 'endDialogue' },
               ],

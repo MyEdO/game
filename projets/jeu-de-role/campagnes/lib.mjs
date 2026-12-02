@@ -264,7 +264,7 @@ export function fightTrigger(encounter, rect, extra = {}) {
 export function zoneVictory(n, { money, xp, journal, extra = [] }) {
   return flowOf([
     { type: 'giveMoney', montant: { ...money } },
-    { type: 'giveXp', amount: xp },
+    { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: xp }] },
     { type: 'setFlag', flag: `zone${n}_clear` },
     { type: 'journal', desc: journal },
     ...extra,

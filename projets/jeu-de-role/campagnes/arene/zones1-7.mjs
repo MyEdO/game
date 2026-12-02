@@ -182,7 +182,7 @@ export function makeZone2() {
           { creature: { id: 'gobelin' }, pos: { x: 24, y: 6 } },
         ],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 50 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] },
           { type: 'journal', desc: 'Le gardien du trésor est tombé — la salle est à vous. Fouillez le coffre !' },
         ]),
       },

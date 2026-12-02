@@ -195,7 +195,7 @@ function construireScene(cat: Catalogue): Scene {
         onVictory: flowFromEffects([
           { type: 'setFlag', flag: 'embuscade_nettoyee' },
           { type: 'journal', desc: 'La bande de Knud Cratinx gît à son tour. La route, enfin, se tait.' },
-          { type: 'giveXp', amount: 100 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
           { type: 'giveMoney', montant: { silver: 15 } },
           { type: 'giveTrapping', objet: { id: 'arbalete' }, identified: true },
         ]),

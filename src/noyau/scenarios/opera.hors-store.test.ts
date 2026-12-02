@@ -209,7 +209,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
 
   it('chaque intrigue résolue récompense les PX canoniques (50 / 15 / 10)', () => {
     const xpIn = (effs: Effect[] | undefined) =>
-      (effs ?? []).filter((e): e is Extract<Effect, { type: 'giveXp' }> => e.type === 'giveXp').reduce((n, e) => n + e.amount, 0);
+      (effs ?? []).flatMap((e) => (e.type === 'ops' ? e.ops : [])).reduce((n, o) => n + (o.op === 'px' && typeof o.amount === 'number' ? o.amount : 0), 0);
     expect(xpIn(flowEffects(detect.reussite))).toBe(50); // bombe déjouée (l.275)
     expect(xpIn(flowEffects(spotNode().reussite))).toBe(15); // vol de clés empêché (l.297)
     expect(xpIn(flowEffects(scenarioConstruit.scene.encounters.find((e) => e.id === 'enc-etudiants')!.onVictory ?? EMPTY_FLOW))).toBe(10); // étudiants arrêtés (l.277)

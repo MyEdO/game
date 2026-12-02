@@ -49,8 +49,8 @@ export const argentAuGroupe = (brass: number, portee?: 'compagnie'): FlowDeScene
 /** Le prix en sous de cuivre que les bourses de la compagnie paient au comptoir. MyEdO/game#5468 */
 export const prixALaCompagnie = (brass: number): Prix => ({ montant: { brass }, payeur: 'compagnie' });
 
-/** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
-export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'giveXp', amount: px } });
+/** Le comptoir qui octroie `px` PX au groupe présent (op `px`). MyEdO/game#5200 */
+export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: px }] } });
 
 /** Le comptoir qui pose les `ops` sur chaque héros du groupe présent (Effet `ops` au groupe). MyEdO/game#5200 */
 export const opsSurLeGroupe = (ops: OpsDUnEffet, heroId?: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'ops', on: heroId ? 'heros' : 'groupe', heroId, ops } });

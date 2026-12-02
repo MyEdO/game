@@ -615,7 +615,7 @@ export function jouerFlowEntier(_applique: SignalDeSuite): void {
 
 /**
  * CONSOMME le signal d'un lot qui NE PEUT PAS ouvrir de dé (#1508) — le site applique une donnée
- * LITTÉRALE dont le type d'Effet n'a pas de canal de dés (`giveMoney`, `giveTrapping`, `giveXp`…), et
+ * LITTÉRALE dont le type d'Effet n'a pas de canal de dés (`giveMoney`, `giveTrapping`…), et
  * ce qui le suit ne pourrait donc jamais passer devant un dé.
  *
  * Ce n'est pas une exemption, c'est un FAIL-FAST : si un jour ce lot atteint la porte, il lève ICI,
@@ -2186,15 +2186,6 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       mouvementDeLaBourseDuGroupe(env.get, env.set, toBrass(toMoney(m)));
       const parts = [m.gold && t('eff.piece.or', { n: m.gold }), m.silver && t('eff.piece.argent', { n: m.silver }), m.brass && t('eff.piece.cuivre', { n: m.brass })].filter(Boolean); // noms canon FR (couronne/pistole/sou)
       if (parts.length) env.get().ecrireAuJournal(ligneDeTexte(t('eff.bourse', { sign: (m.gold ?? 0) < 0 || (m.silver ?? 0) < 0 ? '' : '+', parts: parts.join(' ') })));
-    },
-  },
-  giveXp: {
-    group: 'Récompenses', label: libelleEffet('giveXp'), icon: 'ressource/experience',
-    make: () => ({ type: 'giveXp', amount: 50 }),
-    refusDOuverture: sansRefus,
-    apply: (e, env) => {
-      env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => ({ ...h, xp: (h.xp ?? 0) + e.amount })));
-      env.get().ecrireAuJournal(ligneDeTexte(t('eff.px', { amount: e.amount })));
     },
   },
   learnSpell: {

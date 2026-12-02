@@ -431,7 +431,7 @@ scenes.push(scene({
       ],
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_cogue_vaincue' },
-        { type: 'giveXp', amount: 150 },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 150 }] },
         { type: 'giveMoney', montant: { gold: 15 } },
         OBJ('Rallier Erengrad avec le fret — la Dent de Manann écartée.'),
         { type: 'journal', desc: 'La Dent de Manann amène son pavillon à mi-coque — la cogue se rend. Des épaves flottent : Séquestre à faire valoir à quai.' },
@@ -611,7 +611,7 @@ scenes.push(scene({
       threat: { camp: 'ennemis', tier: 'dangereuse' },
       onVictory: flowOf([
         { type: 'setFlag', flag: 'ls_olg_vaincu' },
-        { type: 'giveXp', amount: 250 },
+        { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 250 }] },
         { type: 'giveMoney', montant: { gold: 40 } },
         { type: 'journal', desc: 'Olg Blóðsalt tombe. Le Serpent-de-Sel amène pavillon — la prise à armer, ~40 survivants à répartir sur deux coques.' },
         // Pas de transition en dur : l'abordage n'INTERROMPT que la traversée. Le voyage REPREND vers SA
@@ -662,7 +662,7 @@ scenes.push(scene({
             flow: flowOf([
               { type: 'giveMoney', montant: { gold: 60 } },
               { type: 'setFlag', flag: 'ls_solde_versee' },
-              { type: 'giveXp', amount: 100 },
+              { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
               { type: 'clearObjective' }, // fin d'acte : la pile d'objectifs de la campagne est vidée
               { type: 'journal', desc: 'Köhler verse la solde et la prime d’Olg. Le chantier attend le Grimm — carénage enfin, critiques réparés.' },
             ]),

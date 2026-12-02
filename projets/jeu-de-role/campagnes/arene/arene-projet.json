@@ -761,8 +761,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 100
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 100
+          }
+         ]
         }
        },
        {
@@ -3881,8 +3887,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 300
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 300
+              }
+             ]
             }
            },
            {
@@ -4333,8 +4345,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 160
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 160
+              }
+             ]
             }
            },
            {
@@ -4405,8 +4423,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 200
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 200
+              }
+             ]
             }
            },
            {
@@ -4477,8 +4501,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 240
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 240
+              }
+             ]
             }
            },
            {
@@ -7720,8 +7750,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 120
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 120
+          }
+         ]
         }
        },
        {
@@ -7777,8 +7813,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 50
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 50
+          }
+         ]
         }
        },
        {
@@ -8769,8 +8811,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 140
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 140
+          }
+         ]
         }
        },
        {
@@ -9881,8 +9929,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 160
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 160
+          }
+         ]
         }
        },
        {
@@ -10856,8 +10910,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 180
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 180
+          }
+         ]
         }
        },
        {
@@ -12172,8 +12232,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 200
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 200
+          }
+         ]
         }
        },
        {
@@ -13407,8 +13473,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 220
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 220
+          }
+         ]
         }
        },
        {
@@ -14432,8 +14504,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 240
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 240
+          }
+         ]
         }
        },
        {
@@ -15596,8 +15674,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 260
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 260
+          }
+         ]
         }
        },
        {
@@ -15642,8 +15726,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 60
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 60
+          }
+         ]
         }
        },
        {
@@ -16937,8 +17027,14 @@
             {
              "kind": "effet",
              "effet": {
-              "type": "giveXp",
-              "amount": 50
+              "type": "ops",
+              "on": "groupe",
+              "ops": [
+               {
+                "op": "px",
+                "amount": 50
+               }
+              ]
              }
             },
             {
@@ -17108,8 +17204,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 280
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 280
+          }
+         ]
         }
        },
        {
@@ -18395,8 +18497,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 300
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 300
+          }
+         ]
         }
        },
        {
@@ -19551,8 +19659,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 320
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 320
+          }
+         ]
         }
        },
        {
@@ -21248,8 +21362,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 450
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 450
+          }
+         ]
         }
        },
        {
@@ -23056,8 +23176,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 120
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 120
+          }
+         ]
         }
        },
        {
@@ -23107,8 +23233,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 160
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 160
+          }
+         ]
         }
        },
        {
@@ -24502,8 +24634,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 180
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 180
+          }
+         ]
         }
        },
        {
@@ -25818,8 +25956,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 200
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 200
+          }
+         ]
         }
        },
        {
@@ -27156,8 +27300,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 80
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 80
+          }
+         ]
         }
        },
        {

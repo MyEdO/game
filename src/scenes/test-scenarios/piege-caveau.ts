@@ -121,7 +121,7 @@ function construireScene(cat: Catalogue): Scene {
         when: HERSE_WHEN,
         flow: flowFromEffects([
           { type: 'setFlag', flag: 'herse_ouverte' },
-          { type: 'giveXp', amount: 30 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 30 }] },
           { type: 'journal', desc: 'La herse coulisse : le trésor est à vous.' },
         ]),
       },

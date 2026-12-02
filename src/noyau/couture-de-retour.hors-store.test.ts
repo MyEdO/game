@@ -80,7 +80,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'inflictDisease', disease: 'vers-de-carie', heroId: id },
       { type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id },
       { type: 'giveSin', amount: 1, heroId: id },
-      { type: 'giveXp', amount: 10 },
+      { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
       { type: 'mealParty' },
       { type: 'restoreFortune' },
       { type: 'giveMoney', montant: { gold: 1 } },
@@ -320,13 +320,13 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
 
   /** Classement TOTAL des écritures de `xp` (forme `.xp =`, `.xp -=`, `.xp +=` ou clé `xp: `) de `src`.
    *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure du moteur, que seul un
-   *  flux passé à `depenserPx` importe (test suivant). Clé : `fichier | ligne sans commentaire`. */
+   *  flux passé à `depenserPx` importe (test suivant) ; `gain` : le seul crédit, `crediterLesPx`. Clé : `fichier | ligne sans commentaire`. */
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
-    'src/noyau/pendings.ts | xp: number;': 'type',
+    'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
-    'src/noyau/combatFlow.ts | xp: Math.max(0, (get().party[0]?.xp ?? 0) - c.xpAvant),': 'lecture',
+    'src/noyau/combatFlow.ts | xp: Object.fromEntries(get().party.flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
     'src/engine/character.ts | xp: r.xp,': 'creation',
@@ -340,12 +340,9 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
-    'src/noyau/combatEffects.ts | env.set((s: Jeu) => ecrireActeur(s, idsDuGroupe(s), (h) => ({ ...h, xp: (h.xp ?? 0) + e.amount })));': 'gain',
-    'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) + amount;': 'gain',
-    'src/engine/ops.ts | target.xp = (target.xp ?? 0) + o.amount;': 'gain',
-    'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'gain',
+    'src/engine/modeleDeProgression.ts | hero.xp = (hero.xp ?? 0) + px;': 'gain',
+    'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
-    "src/noyau/partyFlow.ts | if (xp) { clone.xp = (clone.xp ?? 0) + xp; siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }": 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - cost;': 'depense',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',
@@ -368,6 +365,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     }
     expect(sites.filter((x) => !(x.cle in ECRITURES_XP)).map((x) => `${x.site} — ${x.cle}`)).toEqual([]);
     expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'depense' && !x.couture).map((x) => x.site)).toEqual([]);
+    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => x.cle), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/engine/modeleDeProgression.ts | hero.xp = (hero.xp ?? 0) + px;']);
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 

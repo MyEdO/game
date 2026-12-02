@@ -6,22 +6,24 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollDice, type DiceSpec, type RNG } from './dice';
 import type { CharKey, Combatant } from './types';
+import { pxDuBareme, type TermeDeBareme } from './modeleDeProgression';
 import type { Formula, FormuleDe, FormuleSansTirage, PerSL, TermeDeJet, TermeLie } from './ops';
 
 /** Lecture d'une valeur par Caractéristique : le profil d'un porteur au statbloc (`traitsDuPorteur`). */
 export type LectureDeCarac = (k: CharKey) => number;
 
 /** Le RÉFÉRENT d'une formule : ses Caractéristiques (`charOf`), leurs Bonus (`bonusOf`) et, pour un combattant,
- *  ses Blessures maximales (`blessuresMax`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la
+ *  ses Blessures maximales (`blessuresMax`) et son barème de récompense (`bareme`) ; pour le navire de campagne, sa Taille (`tailleDuNavire`) et la
  *  valeur de sa cargaison (`valeurCargaison`). */
-export interface Referent { carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; tailleDuNavire?: () => number; valeurCargaison?: () => number }
+export interface Referent { carac: LectureDeCarac; bonusDe: LectureDeCarac; blessuresMax?: () => number; bareme?: (t: TermeDeBareme) => number; tailleDuNavire?: () => number; valeurCargaison?: () => number }
 
 /** Le référent d'un combattant : ses Caractéristiques effectives, leurs Bonus par `bonusDe`, ses Blessures
- *  maximales. LDB 21 l.33 */
+ *  maximales, le barème de son modèle de progression. LDB 21 l.33 */
 export const caracDuCombattant = (ref: Combatant, cat: Catalogue = catalogueDuProcessus()): Referent => ({
   carac: (k) => effectiveChar(ref, k, cat),
   bonusDe: (k) => bonusDe(ref, k, undefined, cat),
   blessuresMax: () => ref.wounds.max,
+  bareme: (t) => pxDuBareme(ref, t),
 });
 
 /** Le référent d'un profil lu par `lire` : Bonus nus. */
@@ -52,6 +54,7 @@ export function evaluer<J>(
   if ('blessuresMax' in f) return ref.blessuresMax?.() ?? 0;
   if ('tailleDuNavire' in f) return ref.tailleDuNavire?.() ?? 0;
   if ('valeurCargaison' in f) return ref.valeurCargaison?.() ?? 0;
+  if ('bareme' in f) return ref.bareme?.(f) ?? 0;
   if ('rule' in f) { const v = regle(f.rule, cat); return typeof v === 'number' && Number.isFinite(v) ? v : 0; }
   if ('minimum' in f) return Math.max(f.minimum, sous(f.of));
   if ('parTranche' in f) return Math.floor(sous(f.of) / f.parTranche);

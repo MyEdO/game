@@ -1850,8 +1850,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 150
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 150
+          }
+         ]
         }
        },
        {
@@ -3190,8 +3196,14 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveXp",
-         "amount": 250
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "px",
+           "amount": 250
+          }
+         ]
         }
        },
        {
@@ -3471,8 +3483,14 @@
            {
             "kind": "effet",
             "effet": {
-             "type": "giveXp",
-             "amount": 100
+             "type": "ops",
+             "on": "groupe",
+             "ops": [
+              {
+               "op": "px",
+               "amount": 100
+              }
+             ]
             }
            },
            {

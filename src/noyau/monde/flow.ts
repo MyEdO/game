@@ -6,7 +6,7 @@
 import type { Effect, FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects as coreFlowFromEffects, testFlow as coreTestFlow } from '../../engine/flowCore';
 
-/** Builder FIXÉ sur le document : les littéraux d'effets de SCÈNE (giveXp/journal/startDialogue…) sont
+/** Builder FIXÉ sur le document : les littéraux d'effets de SCÈNE (ops/journal/startDialogue…) sont
  *  vérifiés CONTEXTUELLEMENT contre l'union `Effect` (et non élargis en `{type:string;…}`). */
 export function flowFromEffects(effects: Effect[] | undefined): FlowDeScene {
   return coreFlowFromEffects(effects);

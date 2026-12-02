@@ -49,7 +49,11 @@ Le MJ attribue les PX à la fin de chaque séance, selon la performance du group
 
 Les tomes de la campagne **L'Ennemi dans l'Ombre** et **Mort sur le Reik** donnent des listes d'objectifs narratifs en fin de chapitre, sans barème générique : chaque chapitre propose ses propres récompenses. Le **Pouvoir derrière le Trône** donne le barème d'aventure le plus détaillé (voir section T3 ci-dessous).
 
-**Sources RAW** : barème générique = `LDB 51 l.242-249` ; barème T3 = `PDT 13 l.3-59`.
+**Lecture retenue** : le scénario déclenche la récompense et choisit la Performance et le bonus, arbitrage de Clément du 2026-11-29 (#5295, #5223). Le barème est la donnée du modèle de progression 4e ; un poste 5e lu pour un héros 4e vaut 0. En 5e : [`../5e/avancement.md`](../5e/avancement.md#awarding-xp--barème-de-récompense).
+
+**Sources RAW** : barème générique = `LDB 51 l.232-249` ; barème T3 = `PDT 13 l.3-59`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eavancementgain-de-px-attribution-par-le-mj)
 
 ---
 

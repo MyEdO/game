@@ -116,7 +116,7 @@ export function makeForet() {
           { creature: { id: 'loup' }, pos: { x: 17, y: 23 } },
         ],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 120 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 120 }] },
           { type: 'journal', desc: 'La harde de lisière est dispersée. Plus profond, une fumée monte du camp des brigands…' },
         ]),
       },
@@ -131,7 +131,7 @@ export function makeForet() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_foret_fait' },
-          { type: 'giveXp', amount: 160 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 160 }] },
           { type: 'journal', desc: 'Bella la Noire est tombée, sa bande éparpillée. CONTRAT REMPLI — le Maître paiera. (Le coffre du camp est à vous ; retour par la carte du monde.)' },
         ]),
       },
@@ -233,7 +233,7 @@ export function makeMarais() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_marais_fait' },
-          { type: 'giveXp', amount: 180 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 180 }] },
           { type: 'giveMoney', montant: { gold: 3 } },
           { type: 'journal', desc: 'La chose FABRIQUÉE a cessé de se recoudre. CONTRAT REMPLI — la tourbière redevient juste sinistre. (Retour par la carte du monde.)' },
         ]),
@@ -398,7 +398,7 @@ export function makeVillage() {
         ],
         onVictory: flowOf([
           { type: 'setFlag', flag: 'contrat_village_fait' },
-          { type: 'giveXp', amount: 200 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 200 }] },
           { type: 'journal', desc: 'Felsbach repose enfin. CONTRAT REMPLI — rapportez le journal du prévôt au Maître. (Retour par la carte du monde.)' },
         ]),
       },
@@ -464,7 +464,7 @@ export function makeEmbuscade() {
           { creature: { id: 'orc' }, pos: { x: 21, y: 5 } },
         ],
         onVictory: flowOf([
-          { type: 'giveXp', amount: 80 },
+          { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 80 }] },
           { type: 'giveMoney', montant: { silver: 15 } },
           { type: 'journal', desc: 'Les détrousseurs sont détroussés (15 pa). Reprenez la route par la carte du monde.' },
         ]),

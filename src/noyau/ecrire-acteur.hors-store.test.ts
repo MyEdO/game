@@ -45,7 +45,6 @@ const auCombat = (id: string) => inBattleId(banc.getState().battle, id)!;
 /** Chaque handler de la classe : l'effet, et ce qu'il a écrit sur une copie du héros. */
 const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combatant) => unknown; avant?: (id: string) => void }[] = [
   { nom: 'giveTrapping', effet: (id) => ({ type: 'giveTrapping', objet: { id: 'corde' }, heroId: id }), ecrit: (c) => (c.items ?? []).filter((i) => i.trappingId === 'corde').length },
-  { nom: 'giveXp', effet: () => ({ type: 'giveXp', amount: 70 }), ecrit: (c) => c.xp },
   { nom: 'learnSpell', effet: (id) => ({ type: 'learnSpell', sort: { id: 'sommeil' }, heroId: id }), ecrit: (c) => (c.spells ?? []).includes('sommeil') },
   {
     nom: 'restoreFortune',

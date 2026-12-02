@@ -15,7 +15,7 @@
 import type { Flow } from '../../data/schemas/defs-scenes/effets';
 import type { Condition, EffectOp, PartySelector } from '../../engine/flowCore';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
-import { attackKindSchema, contexteDeTestSchema, effetDurableSchema } from '../../data/schemas/grammaire/valeurs';
+import { attackKindSchema, contexteDeTestSchema, effetDurableSchema, posteDeRecompenseSchema } from '../../data/schemas/grammaire/valeurs';
 import {
   armourBypassCategorieSchema,
   capaciteDeCombatSchema,
@@ -161,6 +161,10 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
   if ('tailleDuNavire' in f) return t('codex.f.tailleDuNavire');
   if ('valeurCargaison' in f) return t('codex.f.valeurCargaison');
+  if ('bareme' in f) {
+    const poste = libelleDeValeur(posteDeRecompenseSchema, f.bareme);
+    return f.valeur === undefined ? t('codex.f.bareme', { poste }) : t('codex.f.bareme.valeur', { poste, valeur: f.valeur });
+  }
   if ('sl' in f) return t('codex.f.sl');
   if ('tire' in f) return f.de === undefined ? t('codex.f.tire', { nom: f.tire }) : t('codex.f.tire.de', { de: formuleEnMots(f.de, regles, cat), nom: f.tire });
   // Un brouillon peut porter un id inconnu. Seule une règle numérique a une valeur à afficher.
@@ -702,7 +706,7 @@ export function humanizeOp(o: GameOp, cat: Catalogue = catalogueDuProcessus()): 
     case 'activitesDIntermede': return t('codex.op.activitesDIntermede', { sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
     case 'planquePillee': return t('codex.op.planquePillee') + (o.objetSousLeButin !== undefined ? t('codex.op.planquePillee.objet', { seuil: montantEnSous(o.objetSousLeButin, cat) }) : '');
     case 'argentParEchelon': return t('codex.op.argentParEchelon', { sommes: o.parEchelon.map((p) => t('codex.op.argentParEchelon.echelon', { montant: formatMoney(toMoney(p.montant)), echelon: libelleDEchelon(p.echelon) })).join(t('codex.op.argentParEchelon.choix')) }) + (o.aLaCloture ? t('codex.op.argentParEchelon.aLaCloture') : '');
-    case 'px': return t('codex.op.px', { n: o.amount });
+    case 'px': return t('codex.op.px', { n: humanizeFormula(o.amount, cat) });
     case 'objetPerdu': return t(o.tirage === 'plusPrecieux' ? 'codex.op.objetPerdu.plusPrecieux' : 'codex.op.objetPerdu.auHasard');
     case 'failliteBancaire': return t('codex.op.failliteBancaire');
     case 'coutDActivite': return t('codex.op.coutDActivite', { activites: activitesVisees(o.activites, cat), sign: o.delta > 0 ? '+' : '', n: o.delta }) + porteeDIntermede(o);
