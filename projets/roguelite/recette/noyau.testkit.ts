@@ -6,7 +6,7 @@ import { composerLeJeu } from '../../../src/hote/catalogue';
 import { ouvrirLeLancement } from '../../../src/hote/partie';
 import { conduireLEpreuve, type Epreuve, type IssueDEpreuve } from '../src/noyau/epreuve';
 import { HAMEAU, jouerAuHameau, releverLeHameau, sceneDeLaPlace, type Geste, type IssueAuHameau, type Place } from '../src/noyau/hameau';
-import { JEU_DU_ROGUELITE, ouvrirEnAuto, REGLES_DU_ROGUELITE, type PartieOuverte } from '../src/noyau/partie';
+import { JEU_DU_ROGUELITE, ouvrirEnAuto, type PartieOuverte } from '../src/noyau/partie';
 
 export function installerLeStockageDuBanc() {
   const memoire = stockageEnMemoire();
@@ -24,7 +24,7 @@ export function auHameau(groupe: readonly Combatant[], gestes: readonly Geste[],
 export function ouvrirLeBancDuHameau(groupe: readonly Combatant[]) {
   const scene = sceneDeLaPlace('hameau', HAMEAU);
   return ouvrirLeLancement(
-    { graine: 1, regles: REGLES_DU_ROGUELITE, cadence: 'auto', desFixes: false },
+    { graine: 1, regles: JEU_DU_ROGUELITE.composition.regles, cadence: 'auto', desFixes: false },
     JEU_DU_ROGUELITE,
     () => ({ party: groupe.map((c) => structuredClone(c)), scene, projet: null }),
     () => {},
@@ -68,6 +68,6 @@ export function ouvrirLeBancDesRegles(): PartieOuverte {
 
 export function ouvrirLeBancDesAchats(c: Combatant) {
   return creerPartie({ ...etatInitialDuJeu(), party: [structuredClone(c)], flags: {} }, {
-    graine: 7, catalogue: composerLeJeu({ regles: REGLES_DU_ROGUELITE }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
+    graine: 7, catalogue: composerLeJeu(JEU_DU_ROGUELITE.composition), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   });
 }

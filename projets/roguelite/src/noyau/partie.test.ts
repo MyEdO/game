@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { poserLesReglesDuRoguelite, REGLES_DU_ROGUELITE } from './partie';
+import { JEU_DU_ROGUELITE, poserLesReglesDuRoguelite } from './partie';
 import { ouvrirLeBancDesRegles } from '../../recette/noyau.testkit';
 
 describe('les règles optionnelles du roguelite', () => {
-  it('une partie ouverte par ouvrirEnAuto joue sous REGLES_DU_ROGUELITE posées au démarrage, dont l’incantation VDM', () => {
+  it('une partie ouverte par ouvrirEnAuto joue sous les règles de la composition du roguelite posées au démarrage, dont l’incantation VDM', () => {
     poserLesReglesDuRoguelite();
     const partie = ouvrirLeBancDesRegles();
-    expect(REGLES_DU_ROGUELITE).toMatchObject({ 'magie-vdm-incantation': true });
-    expect(partie.etat().catalogue.composition.regles).toEqual(REGLES_DU_ROGUELITE);
+    expect(JEU_DU_ROGUELITE.composition.regles).toMatchObject({ 'magie-vdm-incantation': true });
+    expect(partie.etat().catalogue.composition.regles).toEqual(JEU_DU_ROGUELITE.composition.regles);
     partie.fermer();
   });
 
