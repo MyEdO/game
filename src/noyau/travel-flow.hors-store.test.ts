@@ -12,6 +12,7 @@ import { combatStakeRef, refLabel, resolveStake, testSkillLabel, voyageStakeRef,
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { FLOWS } from './rollFlowSpecs';
 import { battleRng, seedBattleRng } from './battleRng';
 import { makeRNG } from '../engine/dice';
 import { contractDisease } from '../engine/disease';
@@ -405,6 +406,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     verifierLeRepli();
     const rencontre = rencontreCourante();
     expect(rencontre.table?.result ?? null).toBeNull();
+    expect(FLOWS.cascadeTirage.picker?.(rencontre, undefined, get())).toMatchObject({ max: faces.length * sides });
     expect(get().travelPlan?.evenements ?? []).toEqual([]);
     const des = vi.spyOn(battleRng(), 'int').mockImplementation(desEnSuite(faces).int);
     try {
