@@ -5,15 +5,16 @@ import {
 } from './aretes';
 import { EYE_H } from './iso';
 import type { Pt } from './path';
-import { emptyScene, setDoorOpen, setDoorRevealed, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
-import { volumeDuMonde } from './volume/volume';
+import { emptyScene, heightAt, isWalkable, setDoorOpen, setDoorRevealed, setStructureDown, setTileCollapsed, type Scene, type WallSeg } from './scene';
+import { volumeDepuis, volumeDuMonde } from './volume/volume';
 import { casesMontrees } from './volume/volume.testkit';
 import { depuisBase64 } from '../../lib/base64';
 import { METRES_PER_LEVEL } from './relief';
 import { structureAppearances, terrains } from '../../data';
 import { datasetArray, setDataset } from '../../data/overrides';
 import { garanti } from '../../lib/garanti';
-import { terrainAbsent } from './terrain';
+import { estAbsent, terrainAbsent } from './terrain';
+import { bassinDeLaCaraque } from '../planDeNavire.testkit';
 import { paintHeight } from '../sceneEdit';
 
 /** Une scène dont `walls` sont les murs, et dont un corps de bâtiment porte une façade d'auberge sur l'arête nord de (1, 1). */
@@ -490,5 +491,44 @@ describe('les arêtes dessinées suivent le catalogue des terrains édité (#404
       setDataset('terrains', catalogue);
     }
     expect(lu().cleDesAretes, 'catalogue restauré : la clé des arêtes d’avant').toBe(avant.cleDesAretes);
+  });
+});
+
+describe('plateau de la caraque — édition des terrains', () => {
+  it('le plateau et son masque suivent le catalogue des terrains édité, sur la même scène et les mêmes alliés, et reviennent à sa restauration (#4040)', () => {
+    const base = bassinDeLaCaraque('E', ['nid-de-pie']);
+    const { w } = base.dimensions;
+    const catalogue = [...datasetArray('terrains')];
+    const vide = terrainAbsent();
+    const poses = new Set(base.layers.flatMap((l) => l.tiles));
+    const avecSol = (sol: string): Scene => ({ ...base, layers: base.layers.map((l) => (l.z === 3 ? { ...l, tiles: l.tiles.map((t, i) => (i === 4 * w + 11 ? sol : t)) } : l)) });
+    const sol = garanti(catalogue.map((t) => t.id).find((id) => !poses.has(id) && !estAbsent(id) && isWalkable(avecSol(id), 11, 4, 3)), 'terrains', 'un terrain marchable que la scène ne porte pas');
+    const n = avecSol(sol);
+    expect(n.layers.flatMap((l) => l.tiles).filter((t) => t === sol), `seule la case (11, 4, 3) porte « ${sol} »`).toHaveLength(1);
+    const passerelle = [{ x: 11, y: 4, z: 3 }];
+    const lu = () => {
+      const plateau = plateauDeLaScene(n, passerelle, 'plateau');
+      const masque = masqueDuRegard(n, passerelle, 'plateau');
+      return { plateau, masque, hune: casesMontrees(volumeDepuis(n, null).volume, masque).has('11,4,2') };
+    };
+    const avant = lu();
+    expect(avant.hune, 'la hune, couvrant la passerelle où se tient le groupe, retirée').toBe(false);
+    expect(avant.plateau.coupesDesNavires, 'le navire coupé au plancher de la hune').toEqual({ c1: heightAt(n, 11, 4, 2) });
+    expect(lu().plateau, 'sans écriture au catalogue, le plateau relu est le même objet').toBe(avant.plateau);
+    try {
+      setDataset('terrains', catalogue.map((t) => (t.id === sol ? { ...t, absence: true } : t.id === vide ? { ...t, absence: undefined } : t)));
+      const edite = lu();
+      expect(edite.hune, `« ${sol} » absent : la case (11, 4, 3) n'est plus couverte par la hune, montrée`).toBe(true);
+      expect(edite.plateau.coupesDesNavires.c1, `« ${sol} » absent : le navire n’est plus coupé au plancher de la hune`).not.toBe(heightAt(n, 11, 4, 2));
+      expect(edite.masque, `« ${sol} » absent : le masque change`).not.toEqual(avant.masque);
+      expect(edite.plateau.cleDuRetrait, `« ${sol} » absent : la clé du retrait change`).not.toBe(avant.plateau.cleDuRetrait);
+      expect(edite.plateau.oeilsSousPlafond, `« ${sol} » absent : la case (11, 4, 3) ne plafonne plus l’œil`).not.toEqual(avant.plateau.oeilsSousPlafond);
+      expect(edite.plateau.cleDuMonde, 'catalogue édité : la clé du monde change').not.toBe(avant.plateau.cleDuMonde);
+    } finally {
+      setDataset('terrains', catalogue);
+    }
+    const restaure = lu();
+    expect([restaure.plateau.coupesDesNavires, restaure.masque, restaure.plateau.oeilsSousPlafond], 'catalogue restauré : coupes, masque et œils d’avant')
+      .toEqual([avant.plateau.coupesDesNavires, avant.masque, avant.plateau.oeilsSousPlafond]);
   });
 });

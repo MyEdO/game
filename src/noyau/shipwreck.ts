@@ -99,7 +99,7 @@ function shorePlace(get: Get): MapPlace | undefined {
 export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] } = {}): void {
   const cat = get().catalogue;
   const vessel = get().vessel;
-  const navire = { nom: vessel ? nomDuNavire(vessel) : nomDe(garanti(get().travelPlan?.vehicle, get().travelPlan?.routeId, 'navire qui sombre')) };
+  const navire = { nom: vessel ? nomDuNavire(vessel, cat) : nomDe(garanti(get().travelPlan?.vehicle, get().travelPlan?.routeId, 'navire qui sombre')) };
   const diff = regle('mer-naufrage-natation', cat);
   const shore = shorePlace(get);
   const aboardSet = opts.aboardIds ? new Set(opts.aboardIds) : null;
@@ -138,7 +138,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
           return p;
         }),
       });
-      cargaison = { nom: possessionLabel(sunk) };
+      cargaison = { nom: possessionLabel(sunk, cat) };
       opening.push(ligneDeTexte(t('wreck.cargoSinks', { label: cargaison.nom })));
     }
   }
