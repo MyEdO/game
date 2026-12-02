@@ -61,9 +61,9 @@ const doc = document(
     codex: { keys: ['doctrines'] },
     edit: { dataset: 'doctrines' },
   },
-  // Une doctrine n'a aucun livre : sa raison maison est exigée.
+  // Une doctrine porte une seule provenance : la référence au livre ou la raison maison.
   {
-    exiges: ['maison'],
+    provenanceExclusive: true,
     affinerDataset: (dataset) => dataset.superRefine((v, ctx) => {
       const ids = new Set((v as { id: string }[]).map((d) => d.id));
       const manquantes = DOCTRINES_DE_LA_SELECTION.filter((id) => !ids.has(id));
