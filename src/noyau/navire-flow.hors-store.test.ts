@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
@@ -19,7 +19,7 @@ import {
   vesselManann,
 } from './seaVoyageFlow';
 import { rollPortRepair } from '../engine/shipBuild';
-import { REPARATION } from '../engine/seaNavigation';
+import { reparationMaritime } from '../engine/seaNavigation';
 import { findVehicleById } from '../data';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG, rollDice, type RNG } from '../engine/dice';
@@ -51,7 +51,7 @@ import { faitsDe, nomDeSource } from '../engine/faits';
 import { findSeaHazard } from '../engine/seaPerils';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { formatMoney, fromBrass, toBrass } from '../engine/money';
-import { rule, setRule, resetRule } from '../engine/policy';
+import { setRule, resetRule } from '../engine/policy';
 import { checkBattleOver } from './combatFlow';
 import { humanizeFlow } from './codex/humanize';
 import { currentPort, devisDAchatEnPort, devisDAvitaillement, ouvrirLePort, recruterLEquipage, rolesRecrutables, vivresAchetables } from './portFlow';
@@ -62,6 +62,7 @@ import { setVesselSchema, adjustVesselSchema } from '../data/schemas/defs-scenes
 import { capEnCombat, provenanceDesNavires } from './planDeNavire';
 import { nomDe } from '../engine/nom';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
+import { regle } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
@@ -709,7 +710,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
 
 describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, valeurs maison du 2026-11-07)', () => {
   beforeEach(etatFrais);
-  afterEach(() => { resetData(); resetRule('cible-vulnerable-pct'); resetRule('abordage-taille-de-vague'); });
+  afterEach(() => resetData());
 
   /** Un jour de traversée neuf où se joue `evenement` ; la conduite du jour précédent est abandonnée. */
   function jour(evenement: string): void {
@@ -783,24 +784,25 @@ describe('Périls et navires hostiles en grammaire (#1652 lot 4 — MDG 15, vale
 
   it('navire hostile moins nombreux et moins armé : il passe son chemin (seuil `cible-vulnerable-pct`, maison)', () => {
     const ames = shipboardSouls(get()).total;
-    setRule('cible-vulnerable-pct', Math.min(300, Math.ceil((45 * 100) / ames / 10) * 10 + 10));
+    banc.recomposer(catalogueDuBanc({ 'cible-vulnerable-pct': Math.min(300, Math.ceil((45 * 100) / ames / 10) * 10 + 10) }));
     jour('langskip-skaeling');
     expect(hail()).toBeUndefined();
     expect(journal()).toContain(t('sv.hostilePasse', { label: BOARD_EVENTS.find((e) => e.id === 'langskip-skaeling')!.label }));
   });
 
   it('navire hostile mieux armé en grands canons : il attaque quel que soit l’effectif (Cogue, 6 grands canons)', () => {
-    setRule('cible-vulnerable-pct', 300);
+    banc.recomposer(catalogueDuBanc({ 'cible-vulnerable-pct': 300 }));
     jour('cogue-pirate');
     expect(hail()).toBeDefined();
   });
 
   it('abordage : tout l’équipage RAW est en jeu, il monte par vagues de `abordage-taille-de-vague` à mesure que le pont se dégage (l.171)', () => {
+    banc.recomposer(catalogueDuBanc({ 'abordage-taille-de-vague': 4 }));
     jour('cogue-pirate');
     get().jetRegler('cascade', 'choix', 'combattre', 'merPiratesSommation');
     get().jetValider('cascade');
     const coque = () => get().battle!.combatants.find((c) => c.id === 'enemy-enc-abordage-0')!;
-    const vague = Number(rule('abordage-taille-de-vague'));
+    const vague = regle('abordage-taille-de-vague', get().catalogue);
     // 25 marins, Jaego Roth compris : 24 marins, dont une première vague à bord.
     expect(coque().reserveDAbordage).toEqual({ ref: 'humain', restant: 24 - vague, vague });
     const aBord = coque().crewIds!.length;
@@ -1545,7 +1547,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   /** Les passes de `rollPortRepair` à `competence` jusqu'à `manquantes` Blessures, tirées de `rng`. */
   const passesDeReparation = (rng: RNG, competence: number, manquantes: number) => {
     const passes = [];
-    for (let restaurees = 0; restaurees < manquantes; restaurees += passes[passes.length - 1].wounds) passes.push(rollPortRepair(JET_DE_TEST, competence, manquantes - restaurees, rng));
+    for (let restaurees = 0; restaurees < manquantes; restaurees += passes[passes.length - 1].wounds) passes.push(rollPortRepair(JET_DE_TEST, competence, manquantes - restaurees, rng, undefined, get().catalogue));
     return passes;
   };
   const reparer = (graine: number, manquantes: number) => {
@@ -1558,20 +1560,20 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   };
   /** La ligne de journal d'une réparation de 40 Blessures non lissée, faite des `passes` à `competence` en `duree`. */
   const ligneDeChantier = (passes: ReturnType<typeof passesDeReparation>, competence: number, duree: string) => t('sv.hullRefit', {
-    ship: findVehicleById(get().vessel!.vehicleId)!.label, missing: 40, cost: 40 * REPARATION.portCostGoldPerWound, lissage: '', duree,
+    ship: findVehicleById(get().vessel!.vehicleId)!.label, missing: 40, cost: 40 * reparationMaritime(get().catalogue).portCostGoldPerWound, lissage: '', duree,
     competence, reussis: passes.filter((p) => p.success).length, tests: passes.length,
   });
 
   it('Réparation au port : le constructeur local teste à `constructeurLocal`, un Test raté ne restaure rien, la coque finit pleine au prix des Blessures restaurées (MDG 13 l.643)', () => {
     escale(null);
-    const passes = passesDeReparation(makeRNG(4), REPARATION.constructeurLocal, 40);
+    const passes = passesDeReparation(makeRNG(4), reparationMaritime(get().catalogue).constructeurLocal, 40);
     expect(passes.some((p) => !p.success && p.wounds === 0), 'la graine produit un Test raté').toBe(true);
     const { lignes, paye, duree } = reparer(4, 40);
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
-    expect(paye).toBe(toBrass({ gold: 40 * REPARATION.portCostGoldPerWound, silver: 0, brass: 0 }));
+    expect(paye).toBe(toBrass({ gold: 40 * reparationMaritime(get().catalogue).portCostGoldPerWound, silver: 0, brass: 0 }));
     const heures = passes.reduce((s, p) => s + p.hours, 0);
     expect(duree).toBe(heures * 60);
-    expect(lignes).toEqual([ligneDeChantier(passes, REPARATION.constructeurLocal, t('sv.dureeHeures', { n: heures }))]);
+    expect(lignes).toEqual([ligneDeChantier(passes, reparationMaritime(get().catalogue).constructeurLocal, t('sv.dureeHeures', { n: heures }))]);
   });
 
   it('Constructeur de navires itinérant : la réparation de l’escale se teste à Constructeur de navires 68 et prend 1d10 jours, tirés après ses Tests ; il part à l’appareillage (l.255)', () => {
@@ -1690,7 +1692,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
 
   it('Avitaillement à quai : les vivres achetables sont ceux qui tiennent en mer, le frais n’en est pas (MDG 14 l.238)', () => {
     aQuai(null);
-    expect(vivresAchetables(get().vessel!)).toEqual([
+    expect(vivresAchetables(get().vessel!, 1, get().catalogue)).toEqual([
       { id: 'ration-soupe-chou-fermente', prix: { gold: 0, silver: 3, brass: 0 } },
       { id: PRESERVEE, prix: { gold: 0, silver: 2, brass: 0 } },
       { id: BISCUITS, prix: { gold: 0, silver: 1, brass: 0 } },

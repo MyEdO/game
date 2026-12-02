@@ -13,7 +13,7 @@ import { currentPort, encLibreNominale, refusAQuai } from './portFlow';
 import { refuserGeste } from './refusVisible';
 import { cargoTotalEnc, removeCargo } from '../engine/cargo';
 import { blessuresPayeesParLesPieces, piecesDeLaReparation } from '../engine/shipBuild';
-import { REPARATION } from '../engine/seaNavigation';
+import { reparationMaritime } from '../engine/seaNavigation';
 import { ligneDeRegle } from '../engine/reglesChiffrees';
 import { shipHasNavalTrait, vesselNavalTraits } from '../engine/navalTraits';
 import type { ModLine } from '../engine/combat';
@@ -330,8 +330,8 @@ function etatDEntretien(get: Get): EtatDEntretien | PlayerText {
   };
 }
 
-function plafondDesBlessures(etat: EtatDEntretien): number {
-  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.lissage));
+function plafondDesBlessures(etat: EtatDEntretien, cat: Catalogue): number {
+  return Math.min(etat.manquantes, blessuresPayeesParLesPieces(etat.pieces, etat.lissage, cat));
 }
 
 function ventilationDuCritique({ taille, bois, pieces }: EtatDEntretien): { min: number; max: number } {
@@ -376,7 +376,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
   if (typeof etat === 'string') return etat;
   const refusMetier = refusDesTestsDEntretien(hero, def);
   const refusDesBlessures = etat.manquantes <= 0 ? t('sv.aucuneBlessureARestaurer')
-    : plafondDesBlessures(etat) <= 0 ? t('sact.entretienSansPieces', { enc: piecesDeLaReparation(1, etat.lissage) }) : undefined;
+    : plafondDesBlessures(etat, get().catalogue) <= 0 ? t('sact.entretienSansPieces', { enc: piecesDeLaReparation(1, etat.lissage, get().catalogue) }) : undefined;
   const critiques = etat.vessel.criticals ?? [];
   const enMer = get().pendingSeaActivities?.escale === undefined;
   const premierMat = enMer ? critiques.findIndex((cle) => reparationDeVoile(cle) !== undefined) : -1;
@@ -390,7 +390,7 @@ function choixDEntretien(get: Get, hero: Combatant, def: ActivityDef, suite: Sui
       }] : []),
       ...(!suite.blessuresTraitees ? [{
         key: 'blessures', label: t('sact.entretienBlessures'),
-        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.lissage), n: REPARATION.piecesBlessuresParTranche }),
+        detail: t('sact.entretienBareme', { enc: piecesDeLaReparation(1, etat.lissage, get().catalogue), n: reparationMaritime(get().catalogue).piecesBlessuresParTranche }),
         refus: refusDesBlessures,
       }] : []),
       ...critiques.flatMap((cle, index) => {
@@ -475,7 +475,7 @@ function preparerTravaux(get: Get, set: Set, step: CascadeStep, hero: Combatant,
     refus = refusDeLUsure(etat) ?? refusMetier;
     if (!refus) suivant = testDEntretien(get, hero, def, 'merEntretienUsure', etat, { ...suite, usureTentee: true });
   } else if (choix === 'blessures') {
-    const max = plafondDesBlessures(etat);
+    const max = plafondDesBlessures(etat, get().catalogue);
     if (max <= 0) refus = t('sact.entretienTravauxCaducs');
     else suivant = quantityStep({
       id: idDansLaSequence(get, 'merEntretienBlessures', 'seaActivities'), kind: 'merEntretienBlessures',
@@ -526,8 +526,8 @@ function soinDUsure(get: Get, set: Set, etat: EtatDEntretien): string {
 }
 
 function soinDesBlessures(get: Get, set: Set, etat: EtatDEntretien, n: number): string {
-  if (n < 1 || n > plafondDesBlessures(etat)) return t('sact.entretienTravauxCaducs');
-  const enc = piecesDeLaReparation(n, etat.lissage);
+  if (n < 1 || n > plafondDesBlessures(etat, get().catalogue)) return t('sact.entretienTravauxCaducs');
+  const enc = piecesDeLaReparation(n, etat.lissage, get().catalogue);
   const debit = debiterPiecesDetachees(etat.vessel, get().party, enc);
   if (!debit) return t('sact.entretienSansPieces', { enc });
   // MDG 15 l.306

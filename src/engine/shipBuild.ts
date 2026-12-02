@@ -25,15 +25,15 @@
  * Blessures par réparation, puis Test d'Endurance par jour de voyage et à chaque Manœuvre — chaque
  * échec inflige 1d10−4 Dégâts. Lissage : réparation +50 % sinon perte du bénéfice (ch.12 l.295).
  */
-import { shipConstruction, STEAM_BREAKDOWNS, steamBreakdownDie, type SteamBreakdownEntry } from '../data';
-import { findTableEntry } from './tables';
+import { deDeLaTableTiree, findTableEntry, type PorteurDeDe } from './tables';
 import { rollDice, tirer, type RNG } from './dice';
-import { REPARATION } from './seaNavigation';
+import { reparationMaritime } from './seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
 import { rollTest, type JetDeTest } from './tests';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { findVehicleById } from '../data';
-import type { ShipSize, NavalInstall, InstallBand, InstallBareme } from '../data';
 import type { ProfilDePropulsion } from '../data/schemas/grammaire/valeurs';
 import type { NavalTraitRef, VehicleData } from './types';
 import type { ShipRig } from './combat';
@@ -42,6 +42,11 @@ import { COMPETENCE_DU_MODE, type PropulsionKind } from './propulsion';
 import { dureeEnJours } from './clock';
 
 export { hullShipSize, shipSizeOfLength } from './coque';
+
+type ShipSize = Catalogue['ship-construction.json']['standard'][number]['size'];
+type NavalInstall = NonNullable<EntreeDuDataset<'navalTraits'>['install']>;
+type InstallBareme = NavalInstall['installation'];
+type InstallBand = Exclude<InstallBareme, 'modele'>['bands'][number];
 
 /** Milieu du FLUX qui meut le navire (voyage maritime ou fluvial) — MDG 12 l.311 ; MSRC 12 l.255. */
 export type MilieuDeNavigation = 'maritime' | 'fluvial';
@@ -83,14 +88,17 @@ function modeDeConception(vd: NonNullable<VehicleData['ship']>, mode: Propulsion
  *  dans le `milieu` du flux ; `mode` = le mode du jour d'un navire mixte. Vapeur : MDG 12 l.311
  *  (maritime), MSRC 12 l.255 (fluvial) ; voile, avirons : MDG 13 l.18-19 ; MSRC 07 l.172-178.
  *  `null` = aucune. PUR. */
-export function propulsionDuNavire(vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation, mode?: PropulsionKind): PropulsionDuNavire | null {
-  const vd = findVehicleById(vehicleId ?? '')?.ship;
+export function propulsionDuNavire(
+  vehicleId: string | undefined, upgrades: NavalTraitRef[] | undefined, milieu: MilieuDeNavigation,
+  mode: PropulsionKind | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): PropulsionDuNavire | null {
+  const vd = entreeDe('vehicles', vehicleId, cat)?.ship;
   if (!vd) return null;
   const rig = rigDuNavire(vd);
   const conception = modeDeConception(vd, mode);
   if (!conception || !rig) return null;
   const m = milieu === 'fluvial' ? (vd.fluvialMovement ?? conception.m) : conception.m;
-  if (shipHasNavalTrait(navalTraitsDe(vehicleId, upgrades), 'propulsion-a-vapeur'))
+  if (shipHasNavalTrait(navalTraitsDe(vehicleId, upgrades, cat), 'propulsion-a-vapeur'))
     return { mode: 'vapeur', m: milieu === 'maritime' ? 4 : m, competence: STEAM_SKILL, rig };
   return { ...conception, m, rig };
 }
@@ -125,8 +133,9 @@ export interface ShipBuildResult {
 
 /** Construit un navire par les 4 étapes RAW (ch.12 l.108-164) + Traits de construction (l.167-193).
  *  Les % de coût s'appliquent tous AU COÛT DE BASE (« ajoutez 10 % au coût de base ») → additifs. PUR. */
-export function buildShip(spec: ShipBuildSpec): ShipBuildResult {
-  const std = shipConstruction.standard.find((r) => r.size === spec.size)!;
+export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProcessus()): ShipBuildResult {
+  const shipConstruction = garanti(cat['ship-construction.json'], spec.size, 'document ship-construction.json');
+  const std = garanti(shipConstruction.standard.find((r) => r.size === spec.size), spec.size, 'Taille de bateau');
   const speed = shipConstruction.speedTraits.find((s) => s.id === (spec.speedTraitId ?? 'moyen')) ?? shipConstruction.speedTraits[3];
   const manChoice = shipConstruction.manoeuvrability.find((m) => m.manDR === (spec.manDR ?? 0)) ?? { manDR: 0, costPct: 0 };
 
@@ -186,7 +195,7 @@ function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | un
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
  *  `per:'5m'` (« par tranche de 5 mètres de Taille », l.225/289 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
- *  embarqué, résolu par l'appelant ; sur la durée, l'appelant retombe sur `REPARATION.joursDePose`. PUR. */
+ *  embarqué, résolu par l'appelant ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
@@ -218,48 +227,58 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
 export interface RepairTick { roll: number; target: number; success: boolean; wounds: number; hours: number; costGold: number }
 
 /** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
-const facteurDeLissage = (lissage: boolean): number => (lissage ? 1 + REPARATION.lissageRepairSurcoutPct / 100 : 1);
+const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
+  lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
 
 /** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.643 ; MDG 12 l.295 */
-export const prixDeLaReparation = (wounds: number, lissage: boolean): number =>
-  wounds * REPARATION.portCostGoldPerWound * facteurDeLissage(lissage);
+export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
+  wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
  *  au-dessus, coque lissée ou non. MDG 15 l.306 ; MDG 12 l.295 */
-export function piecesDeLaReparation(wounds: number, lissage: boolean): number {
-  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = REPARATION;
-  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage));
+export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
+  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
  *  `piecesDeLaReparation`). MDG 15 l.306 ; MDG 12 l.295 */
-export function blessuresPayeesParLesPieces(enc: number, lissage: boolean): number {
-  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = REPARATION;
-  return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage)));
+export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
+  return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
 }
 
 /** UNE passe de réparation au PORT : Test de Métier (Constructeur de navires) à `skillValue`, ou de Métier
  *  (Charpentier) déjà pénalisé par l'appelant. MDG 13 l.641-643 ; MDG 12 l.295. PUR (RNG injecté). */
-export function rollPortRepair(jet: JetDeTest, skillValue: number, woundsMissing: number, rng: RNG, opts: { lissage?: boolean; difficulty?: Difficulty } = {}): RepairTick {
+export function rollPortRepair(
+  jet: JetDeTest, skillValue: number, woundsMissing: number, rng: RNG,
+  opts: { lissage?: boolean; difficulty?: Difficulty } = {}, cat: Catalogue = catalogueDuProcessus(),
+): RepairTick {
   const t = rollTest(jet, skillValue, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
-  const hours = tirer(REPARATION.testHours, rng);
+  const { testHours, woundsPerTest } = reparationMaritime(cat);
+  const hours = tirer(testHours, rng);
   if (!t.success) return { roll: t.roll, target: t.target, success: false, wounds: 0, hours, costGold: 0 };
-  const wounds = Math.min(woundsMissing, tirer(REPARATION.woundsPerTest, rng));
-  return { roll: t.roll, target: t.target, success: true, wounds, hours, costGold: prixDeLaReparation(wounds, !!opts.lissage) };
+  const wounds = Math.min(woundsMissing, tirer(woundsPerTest, rng));
+  return { roll: t.roll, target: t.target, success: true, wounds, hours, costGold: prixDeLaReparation(wounds, !!opts.lissage, cat) };
 }
 
 // ── Panne de Vapeur (MDG 12 l.313-352) ────────────────────────────────────────────────────────
 
-/** Tirage du tableau PANNE DE VAPEUR (ch.12 l.313 : « Chaque fois que quelqu'un obtient un double sur
- *  un Test de Métier (Ingénieur) raté, que le résultat est un Échec Stupéfiant ou que le bateau subit
- *  un Coup Critique à la Coque »). PUR (RNG injecté). */
-export function steamBreakdownFor(roll: number): SteamBreakdownEntry {
-  return findTableEntry(STEAM_BREAKDOWNS, roll);
+type SteamBreakdownEntry = Catalogue['steam-breakdown.json']['entries'][number];
+
+const pannesDeVapeur = (cat: Catalogue) => {
+  const document: PorteurDeDe & { readonly entries: SteamBreakdownEntry[] } = cat['steam-breakdown.json'];
+  return garanti(document, 'steam-breakdown', 'document steam-breakdown.json');
+};
+
+/** MDG 12 l.313-352 */
+export function steamBreakdownFor(roll: number, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
+  return findTableEntry(pannesDeVapeur(cat).entries, roll);
 }
 
-/** La Panne de Vapeur tirée au dé de son tableau (`steamBreakdownDie`). PUR (RNG injecté). */
-export function rollSteamBreakdown(rng: RNG): SteamBreakdownEntry {
-  return steamBreakdownFor(rollDice(steamBreakdownDie(), rng));
+/** MDG 12 l.313-352 */
+export function rollSteamBreakdown(rng: RNG, cat: Catalogue = catalogueDuProcessus()): SteamBreakdownEntry {
+  return steamBreakdownFor(rollDice(deDeLaTableTiree(pannesDeVapeur(cat)), rng), cat);
 }
 
 /** Le Test de Métier (Ingénieur) déclenche-t-il une Panne de Vapeur (ch.12 l.313) ? Double sur un Test
