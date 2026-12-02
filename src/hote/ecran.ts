@@ -530,7 +530,7 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
 });
 
 /** Le lieu `l` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui : sa position,
- *  son symbole, et son bandeau quand il porte un nom. */
+ *  son symbole, et le rang du cartouche de son nom quand il porte un nom. */
 const pointDuLieu = (l: LieuDuPlan, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
   type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
   ...(l.symbole && { symbole: l.symbole }),

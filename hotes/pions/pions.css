@@ -94,4 +94,9 @@
 .carte-du-monde .lieu text { font-family: "Fell", serif; dominant-baseline: text-before-edge; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); }
 .carte-du-monde .lieu .tenant { font-family: "Fell SC", serif; fill: var(--or-eclat); }
 .carte-du-monde .lieu .compagnie { font-style: italic; fill: var(--creme-2); }
-.carte-du-monde .lieu.capitale .nom { font-family: "Fell SC", serif; text-transform: uppercase; fill: var(--carte-encre); stroke: var(--carte-parchemin); }
+.carte-du-monde .cartouche { stroke-width: 1; vector-effect: non-scaling-stroke; }
+.carte-du-monde .cartouche.ville { fill: var(--carte-parchemin); stroke: var(--carte-encre); }
+.carte-du-monde .cartouche.capitale { fill: var(--carte-encre); stroke: var(--carte-or); stroke-width: 2; }
+.carte-du-monde .lieu.ville .nom, .carte-du-monde .lieu.capitale .nom { font-family: "Fell SC", serif; text-transform: uppercase; stroke: none; }
+.carte-du-monde .lieu.ville .nom { fill: var(--carte-encre); }
+.carte-du-monde .lieu.capitale .nom { fill: var(--carte-parchemin); }

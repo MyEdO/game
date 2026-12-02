@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { carteEnVue, mondeEnVue, motifDuLieu, trajetsDepuis } from './carteEnVue';
+import { carteEnVue, lieuDuPlan, mondeEnVue, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
-import { placeById, type WorldMap } from './worldMap';
+import { placeById, type MapPlace, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
@@ -153,6 +153,19 @@ describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Ta
   });
 });
 
+describe('le rang du cartouche d’un nom (`lieuDuPlan`) : celui que donne le symbole du lieu (#5652)', () => {
+  /** Le rang du cartouche du lieu de Taille `taille` et de symbole `motif`. */
+  const rang = (marque: Pick<MapPlace, 'taille' | 'motif'>) => lieuDuPlan({ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'lieu' }, ...marque }, false, []).bandeau;
+
+  it('la capitale a le sien ; une ville et une grande ville, par leur Taille, celui de ville', () => {
+    expect([rang({ motif: 'lieu/capitale', taille: 4 }), rang({ taille: 3 }), rang({ taille: 4 })]).toEqual(['capitale', 'ville', 'ville']);
+  });
+
+  it('aucun pour un hameau, un village, un château de Taille 3 au symbole propre, un lieu sans Taille', () => {
+    expect([rang({ taille: 1 }), rang({ taille: 2 }), rang({ motif: 'lieu/chateau', taille: 3 }), rang({})]).toEqual([undefined, undefined, undefined, undefined]);
+  });
+});
+
 describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoom, et le plan cadré sur ses lieux (#5642, #5651), sur la carte du Reik marchand et sur une carte serrée', () => {
   /** Le plan du monde, le scénario lancé par la séquence du menu, le groupe à son quai de départ. */
   function plan() {
@@ -163,30 +176,30 @@ describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoo
   /** Les ids des lieux nommés au niveau d'indice `n` du plan `p`. */
   const nommesAuNiveau = (p: ReturnType<typeof plan>, n: number) => p.lieux.filter((l) => l.apparition !== null && l.apparition <= n).map((l) => l.id);
 
-  it('à chaque niveau, aucun nom ne coupe un autre nom ni le symbole d’un autre lieu, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
+  it('à chaque niveau, aucun nom ni ruban ne coupe un autre nom, un autre ruban ni un symbole, chaque nom en cartouche tient dans son ruban, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
     const p = plan();
     expect(p.lieux.length, 'la carte entière du Reik').toBeGreaterThan(20);
     expect(p.niveaux).toEqual([1, 2, 4]);
     expect(fautesDuPlan(p)).toEqual([]);
   });
 
-  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux du placement à un seul niveau (#5642) et Hahnbrandt, dont la boîte touche celle d’Ubersreik sans la couper', () => {
+  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux que leurs rubans laissent (#5652) : Ubersreik, Rottefach et Altdorf au deuxième', () => {
     const p = plan();
-    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([26, 27, 27]);
+    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([23, 27, 27]);
     expect(nommesAuNiveau(p, 0).sort()).toEqual([
-      'p-altdorf', 'p-ardlich', 'p-auerswald', 'p-autler', 'p-bogenhafen', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-dunkelburg',
+      'p-ardlich', 'p-auerswald', 'p-autler', 'p-bogenhafen', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-dunkelburg',
       'p-eilhart', 'p-finsterbad', 'p-grunburg', 'p-hahnbrandt', 'p-herzhald', 'p-hornlach', 'p-hugeldal', 'p-jungbach', 'p-kemperbad', 'p-koch', 'p-messingen',
-      'p-rottefach', 'p-silberwurt', 'p-ubersreik', 'p-walfen', 'p-weissbruck', 'p-worlitz',
+      'p-silberwurt', 'p-walfen', 'p-weissbruck', 'p-worlitz',
     ]);
   });
 
-  it('le lieu du groupe et les bouts des routes ouvertes depuis lui sont nommés dès le premier niveau', () => {
+  it('le lieu du groupe et les bouts des routes ouvertes depuis lui sont nommés dès le premier niveau, sauf Altdorf, au bord du cadre, dont le ruban de capitale n’y tient qu’au deuxième', () => {
     const p = plan();
     const ici = p.lieux.find((l) => l.ici)!;
     const bouts = p.routes.filter((r) => r.depuisIci).map((r) => (r.de === ici.id ? r.vers : r.de));
     expect(bouts.length).toBeGreaterThan(0);
     expect(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.apparition]))
-      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, 0]));
+      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.id === 'p-altdorf' ? 1 : 0]));
   });
 
   it('un nom posé à un niveau tient à chaque niveau plus fort : il n’y coupe aucun nom apparu à ce niveau, sur une carte serrée', () => {

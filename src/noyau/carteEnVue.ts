@@ -56,10 +56,14 @@ export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: str
  *  longueur (`distanceDeRoute`), et chacun de ses modes. */
 export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[] }
 
+/** Le rang du cartouche d'un nom : celui d'une ville, ou celui, plus riche, d'une capitale. */
+type RangDuCartouche = 'ville' | 'capitale';
+
 /** Un lieu sur le plan : son nom, sa position dans le cadre de la carte (0..1 sur chaque axe), s'il est celui où se
  *  tient le groupe, et chaque trajet qui y mène depuis lui ; son symbole (`symbole`, clé `<motif>/<n>` de
- *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point) et son nom dans un bandeau (`bandeau`, une capitale). */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; trajets: TrajetEnVue[]; symbole?: string; bandeau?: true }
+ *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point) et le rang du cartouche de son nom (`bandeau`, absent : un
+ *  nom sans cartouche). */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; trajets: TrajetEnVue[]; symbole?: string; bandeau?: RangDuCartouche }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
@@ -71,24 +75,30 @@ export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[]; sym
 /** Une ligne sous le nom d'un lieu : le nom de son tenant, ou d'une compagnie qui s'y tient. */
 export interface LigneSousLeNom { genre: 'tenant' | 'compagnie'; nom: string }
 
+/** Le ruban d'un nom en cartouche, en décalage de la position du lieu au premier niveau, en fractions du plan : `dx`,
+ *  `dy` son coin haut gauche, `largeur` et `hauteur` ; au niveau de zoom `z`, chacun divisé par `z`. */
+interface Ruban { dx: number; dy: number; largeur: number; hauteur: number }
+
 /** Le nom posé d'un lieu, en décalage de sa position au premier niveau, en fractions du plan : `dx` son ancre, côté
- *  symbole (`ancre`), `dy` le haut de sa boîte ; au niveau de zoom `z`, le décalage vaut `dx / z`, `dy / z`. */
-export interface Etiquette { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin' }
+ *  symbole (`ancre`), `dy` le haut du nom, `corps` son corps (fraction de la largeur) ; en cartouche, son ruban
+ *  (`cartouche`) et la largeur du nom dans le ruban (`largeur`, fraction de la largeur). Au niveau de zoom `z`, chaque
+ *  longueur vaut la sienne divisée par `z`. */
+interface NomPose { dx: number; dy: number; ancre: 'debut' | 'milieu' | 'fin'; corps: number }
+export type Etiquette = NomPose | (NomPose & { cartouche: Ruban; largeur: number });
 
 /** Un lieu du plan mis en page : son nom posé (`etiquette`), montré à partir du niveau d'indice `apparition` de
  *  `PlanMisEnPage.niveaux` (`null` tous deux : masqué à tous les niveaux), et les lignes sous lui. */
 export interface LieuMisEnPage extends LieuDuPlan { etiquette: Etiquette | null; apparition: number | null; lignes: LigneSousLeNom[] }
 
 /** Le plan de la carte mis en page (`planDepuis`), en fractions de sa largeur et de sa hauteur : son cadre (`CADRE`), ses
- *  niveaux de zoom (`NIVEAUX_DE_ZOOM`), le corps d'un nom et d'un nom en bandeau au premier niveau (fraction de la
- *  largeur ; au niveau `z`, divisés par `z` comme le symbole), l'interligne (en corps), le halo du texte (fraction du
- *  corps), et l'emprise de ce qu'il montre à tous ses niveaux, aux proportions du cadre. */
+ *  niveaux de zoom (`NIVEAUX_DE_ZOOM`), le corps d'une ligne sous un nom au premier niveau (fraction de la largeur ; au
+ *  niveau `z`, divisé par `z` comme le symbole), l'interligne (en corps), le halo du texte (fraction du corps), et
+ *  l'emprise de ce qu'il montre à tous ses niveaux, aux proportions du cadre. */
 export interface PlanMisEnPage extends PlanDeLaCarte {
   lieux: LieuMisEnPage[];
   cadre: { w: number; h: number };
   niveaux: readonly number[];
   corps: number;
-  corpsDuBandeau: number;
   interligne: number;
   halo: number;
   emprise: { x: number; y: number; largeur: number; hauteur: number };
@@ -104,15 +114,19 @@ export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdD
   return p.motif ?? (taille === undefined ? undefined : MOTIF_DE_LA_TAILLE[taille]);
 }
 
+/** Le rang du cartouche du nom d'un lieu à chaque symbole qui en donne un. MyEdO/game#5652 */
+const RANG_DU_MOTIF: Readonly<Partial<Record<IdDeMotif, RangDuCartouche>>> = { 'lieu/capitale': 'capitale', 'lieu/ville': 'ville', 'lieu/grande-ville': 'ville' };
+
 /** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
- *  non, sous ses `trajets` ; son symbole (`motifDuLieu`) à la variante que son id tire (`hash32`), et le bandeau d'une
- *  capitale. PUR. */
+ *  non, sous ses `trajets` ; son symbole (`motifDuLieu`) à la variante que son id tire (`hash32`), et le rang du
+ *  cartouche que ce symbole donne (`RANG_DU_MOTIF`). PUR. */
 export function lieuDuPlan(p: MapPlace, ici: boolean, trajets: TrajetEnVue[]): LieuDuPlan {
   const motif = motifDuLieu(p);
+  const bandeau = motif && RANG_DU_MOTIF[motif];
   return {
     id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici, trajets,
     ...(motif && { symbole: `${motif}/${1 + (hash32(p.id) % VARIANTES_PAR_MOTIF[motif])}` }),
-    ...(motif === 'lieu/capitale' && { bandeau: true }),
+    ...(bandeau && { bandeau }),
   };
 }
 
@@ -150,15 +164,23 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
   }));
 }
 
-/** Le corps d'un nom, et d'un nom en bandeau, en fraction de la largeur du plan. */
+/** Le corps d'une ligne sous un nom, en fraction de la largeur du plan. */
 const CORPS = 0.014;
-const CORPS_DU_BANDEAU = (CORPS * 18) / 14;
-/** L'interligne, en corps ; le halo du texte, en fraction du corps. */
+/** L'interligne, en corps ; le halo du texte, et le rembourrage du ruban d'un cartouche autour de son nom, en fraction
+ *  du corps. */
 const INTERLIGNE = 1.3;
 const HALO = 0.2;
-/** La chasse d'un caractère, en corps : le nom en Fell, le bandeau en capitales Fell SC, chaque ligne sous le nom. */
-const CHASSE_DU_NOM = 0.6;
-const CHASSE_DU_BANDEAU = 0.85;
+const RUBAN = 0.3;
+/** Le corps (en fraction de la largeur du plan) et la chasse d'un caractère (en corps) d'un nom à chaque rang : sans
+ *  cartouche en Fell, en cartouche en capitales Fell SC, celui d'une capitale plus grand. */
+const MESURE_DU_NOM: Readonly<Record<RangDuCartouche | 'sans', { corps: number; chasse: number }>> = {
+  sans: { corps: CORPS, chasse: 0.6 },
+  ville: { corps: CORPS, chasse: 0.85 },
+  capitale: { corps: (CORPS * 18) / 14, chasse: 0.85 },
+};
+/** L'ordre de chaque rang de cartouche au placement, avant le nom sans cartouche. */
+const ORDRE_DU_RANG: Readonly<Record<RangDuCartouche, number>> = { capitale: 0, ville: 1 };
+/** La chasse d'un caractère de chaque ligne sous le nom, en corps. */
 const CHASSE_DES_LIGNES: Readonly<Record<LigneSousLeNom['genre'], number>> = { tenant: 0.85, compagnie: 0.6 };
 /** La marge de l'emprise autour de ce qu'elle montre, en unités du cadre. */
 const MARGE_DE_L_EMPRISE = 2;
@@ -185,10 +207,11 @@ function lignesDuLieu(s: Jeu, lieu: IdDeLieu): LigneSousLeNom[] {
 /** Le nom de chaque lieu `lieux` de la carte `map` posé sous, à droite, à gauche puis au-dessus de son symbole, au
  *  plus petit niveau de zoom (`NIVEAUX_DE_ZOOM`) et au premier coin qui, à ce niveau et à chaque niveau plus fort, reste
  *  dans le cadre sans couper un nom déjà posé à ce niveau ni un symbole ; symboles et noms gardent leur taille à l'écran,
- *  leur taille au plan divisée par le zoom. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
- *  lieu se lit de l'état : le lieu du groupe (`lieuDuGroupe`), les bouts des routes ouvertes depuis lui, le bandeau, la
- *  Taille décroissante, sans Taille, l'ordre des lieux. Rend aussi l'emprise des symboles et des noms posés à tous les
- *  niveaux, aux proportions du cadre. PUR. */
+ *  leur taille au plan divisée par le zoom. Un nom en cartouche se pose dans son ruban, rembourré de `RUBAN` corps, et le
+ *  coin se prend sur le bord du ruban. Masqué (`null`) quand aucun coin ne tient au niveau le plus fort. Le rang d'un
+ *  lieu se lit de l'état : le lieu du groupe (`lieuDuGroupe`), les bouts des routes ouvertes depuis lui, le rang du
+ *  cartouche (`ORDRE_DU_RANG`), la Taille décroissante, sans Taille, l'ordre des lieux. Rend aussi l'emprise des
+ *  symboles et des noms posés à tous les niveaux, aux proportions du cadre. PUR. */
 function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlace; l: LieuDuPlan; lignes: LigneSousLeNom[] }[], ctx: ReturnType<typeof condCtx>) {
   const groupe = lieuDuGroupe(s);
   const bouts = new Set(groupe ? routesCliquables(map, groupe.id, ctx).filter((e) => e.ouverte).map((e) => otherEnd(e.route, groupe.id)) : []);
@@ -199,7 +222,7 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   const symboles = NIVEAUX_DE_ZOOM.map((z) => centres.map((c) => aLEchelle(c, symbole, z)));
   const rang = ({ p, l }: (typeof lieux)[number]) => {
     const taille = tailleDuLieu(p);
-    return [p.id === groupe?.id ? 0 : 1, bouts.has(p.id) ? 0 : 1, l.bandeau ? 0 : 1, taille === undefined ? 1 : 0, -(taille ?? 0)];
+    return [p.id === groupe?.id ? 0 : 1, bouts.has(p.id) ? 0 : 1, l.bandeau ? ORDRE_DU_RANG[l.bandeau] : 2, taille === undefined ? 1 : 0, -(taille ?? 0)];
   };
   const rangs = lieux.map(rang);
   const ordre = lieux.map((_, i) => i).sort((a, b) => rangs[a].reduce((d, v, k) => d || v - rangs[b][k], 0) || a - b);
@@ -208,17 +231,20 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
   for (const i of ordre) {
     const { l, lignes } = lieux[i];
     const c = centres[i];
-    const corpsDuNom = (l.bandeau ? CORPS_DU_BANDEAU : CORPS) * CADRE.w;
+    const mesure = MESURE_DU_NOM[l.bandeau ?? 'sans'];
+    const corpsDuNom = mesure.corps * CADRE.w;
     const corps = CORPS * CADRE.w;
-    const hNom = corpsDuNom * INTERLIGNE;
-    const larg = Math.max(l.nom.length * (l.bandeau ? CHASSE_DU_BANDEAU : CHASSE_DU_NOM) * corpsDuNom, ...lignes.map((g) => g.nom.length * CHASSE_DES_LIGNES[g.genre] * corps));
+    const lNom = l.nom.length * mesure.chasse * corpsDuNom;
+    const r = l.bandeau ? RUBAN * corpsDuNom : 0;
+    const hNom = corpsDuNom * INTERLIGNE + 2 * r;
+    const larg = Math.max(lNom + 2 * r, ...lignes.map((g) => g.nom.length * CHASSE_DES_LIGNES[g.genre] * corps + 2 * r));
     const haut = hNom + lignes.length * corps * INTERLIGNE;
     const m = HALO * corpsDuNom;
-    const coins: { gauche: number; haut: number; ancre: Etiquette['ancre']; x: number }[] = [
-      { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0 },
-      { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m },
-      { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m },
-      { gauche: -larg / 2, haut: -demiH - m - haut, ancre: 'milieu', x: 0 },
+    const coins: { gauche: number; haut: number; ancre: NomPose['ancre']; x: number; ruban: number }[] = [
+      { gauche: -larg / 2, haut: demiH + m, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
+      { gauche: demiL + m, haut: -hNom / 2, ancre: 'debut', x: demiL + m + r, ruban: demiL + m },
+      { gauche: -demiL - m - larg, haut: -hNom / 2, ancre: 'fin', x: -demiL - m - r, ruban: -demiL - m - lNom - 2 * r },
+      { gauche: -larg / 2, haut: -demiH - m - haut, ancre: 'milieu', x: 0, ruban: -(lNom + 2 * r) / 2 },
     ];
     const tient = (b: Boite, n: number) => {
       const ici = aLEchelle(c, b, NIVEAUX_DE_ZOOM[n]);
@@ -228,7 +254,12 @@ function placerLesEtiquettes(s: Jeu, map: WorldMap, lieux: readonly { p: MapPlac
       .find(({ k, b }) => NIVEAUX_DE_ZOOM.every((_, n) => n < k || tient(b, n)));
     if (!pris) continue;
     NIVEAUX_DE_ZOOM.forEach((z, n) => { if (n >= pris.k) posees[n].push(aLEchelle(c, pris.b, z)); });
-    places[i] = { etiquette: { dx: pris.coin.x / CADRE.w, dy: pris.coin.haut / CADRE.h, ancre: pris.coin.ancre }, apparition: pris.k };
+    const { coin } = pris;
+    const nom: NomPose = { dx: coin.x / CADRE.w, dy: (coin.haut + r) / CADRE.h, ancre: coin.ancre, corps: mesure.corps };
+    const etiquette: Etiquette = l.bandeau
+      ? { ...nom, cartouche: { dx: coin.ruban / CADRE.w, dy: coin.haut / CADRE.h, largeur: (lNom + 2 * r) / CADRE.w, hauteur: hNom / CADRE.h }, largeur: lNom / CADRE.w }
+      : nom;
+    places[i] = { etiquette, apparition: pris.k };
   }
   return { places, emprise: emprise([...symboles.flat(), ...posees.flat()]) };
 }
@@ -261,7 +292,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets:
     lieux: lieux.map(({ l, lignes }, i) => ({ ...l, ...places[i], lignes })),
     routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
     symbole: LARGEUR_DU_SYMBOLE,
-    cadre: { w: CADRE.w, h: CADRE.h }, niveaux: NIVEAUX_DE_ZOOM, corps: CORPS, corpsDuBandeau: CORPS_DU_BANDEAU, interligne: INTERLIGNE, halo: HALO, emprise,
+    cadre: { w: CADRE.w, h: CADRE.h }, niveaux: NIVEAUX_DE_ZOOM, corps: CORPS, interligne: INTERLIGNE, halo: HALO, emprise,
   };
 }
 
