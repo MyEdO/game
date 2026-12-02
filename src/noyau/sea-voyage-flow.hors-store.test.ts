@@ -4,6 +4,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { windForces } from '../engine/seaWeather';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { vehiculeDuLivreDeTest } from './navireDuLivreDeTest.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import {
@@ -2038,7 +2039,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
     ['rapide', 'mediane', 748, 622],
   ] as const)('le voyage %s prélève l’eau sous la température %s de son catalogue', (mode, temperature, litresA, litresB) => {
     const origine = get().catalogue;
-    const regime = (litres: number) => catalogueDeTest({ ...origine, regles: { ...origine.regles, 'mer-eau-litres-mediane': litres } });
+    const regime = (litres: number) => catalogueDeTest({ ...bibliothequeDe(origine), regles: { ...origine.composition.regles, 'mer-eau-litres-mediane': litres } });
     const a = regime(2);
     const b = regime(3);
     const rapide = mode === 'rapide';

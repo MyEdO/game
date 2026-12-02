@@ -53,7 +53,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 const lignesDuJournal = ({ journal }: ResultatDeLAppel) => journal.flatMap((l) => (l.de === 'journal' ? [texteDe(l.entree)] : []));
 

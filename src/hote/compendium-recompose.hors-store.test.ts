@@ -25,11 +25,11 @@ describe('une écriture du Compendium recomposée dans la partie ouverte', () =>
       if (!premiere.ok) throw new Error(premiere.erreurs.join('\n'));
       const sousLOuvert = enregistrerEntree('gods', dieu, -1, [], ouvert);
       expect(sousLOuvert.ok ? '' : sousLOuvert.erreurs.join('\n'), 'sous le catalogue ouvert, le Groupe est inconnu').toContain(`« ${GROUPE} » est absent`);
-      const seconde = enregistrerEntree('gods', dieu, -1, [], composer(premiere.bibliotheque, { regles: ouvert.regles }));
+      const seconde = enregistrerEntree('gods', dieu, -1, [], composer(premiere.bibliotheque, ouvert.composition));
       if (!seconde.ok) throw new Error(seconde.erreurs.join('\n'));
       expect(partie.etat().catalogue, 'la partie ne bouge pas avant `recomposer`').toBe(ouvert);
 
-      partie.recomposer(composer(seconde.bibliotheque, { regles: ouvert.regles }));
+      partie.recomposer(composer(seconde.bibliotheque, ouvert.composition));
       const cat = partie.etat().catalogue;
       expect([entreeDe('groups', GROUPE, cat)?.label, entreeDe('gods', DIEU, cat)?.grantGroups]).toEqual([groupe.label, [GROUPE]]);
       expect(datasetArray('groups').map(({ id }) => id), 'la base vivante n’a rien reçu').not.toContain(GROUPE);

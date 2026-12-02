@@ -439,14 +439,14 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     GENERE +
     `// Régénérer : \`npm run gen\` (une collection par document de \`SCHEMA_DEFS\`).\n` +
     `import type { DatasetDe } from ${litteralJs(specificateur(SORTIE_CATALOGUE, 'src/data/schemas/datasets'))};\n` +
-    `import type { RuleValue } from ${litteralJs(specificateur(SORTIE_CATALOGUE, 'src/engine/policy'))};\n` +
+    `import type { Composition } from ${litteralJs(specificateur(SORTIE_CATALOGUE, 'src/data/schemas/catalogue/catalogue'))};\n` +
     documents.map((d, i) => `import type * as d${i} from ${litteralJs(specificateur(SORTIE_CATALOGUE, d.def))};\n`).join('') +
     `\n` +
-    `/** CATALOGUE : fichier → dataset, une collection par document de \`SCHEMA_DEFS\`, au type de son def (\`DatasetDe\`), et les\n` +
-    ` *  règles optionnelles choisies par sa composition (#5069). */\n` +
+    `/** CATALOGUE : fichier → dataset, une collection par document de \`SCHEMA_DEFS\`, au type de son def (\`DatasetDe\`), et la\n` +
+    ` *  composition qui l'a produit (#5069, #5232). */\n` +
     `export interface Catalogue {\n` +
     documents.map((d, i) => `  readonly ${litteralJs(d.fichier)}: DatasetDe<typeof d${i}>;\n`).join('') +
-    `  readonly regles: Readonly<Record<string, RuleValue>>;\n` +
+    `  readonly composition: Composition;\n` +
     `}\n\n` +
     `/** COLLECTION de chaque clé de dataset-LISTE dans le \`Catalogue\` : au bout du chemin de sa collection (\`DATASET_DE_L_ESPACE\`),\n` +
     ` *  dont un pas \`[clé]\` lit un élément de la liste qu'il traverse (#5069). */\n` +

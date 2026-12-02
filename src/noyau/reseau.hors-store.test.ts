@@ -160,7 +160,7 @@ describe('transmettreLesIntentions — l’invité demande, l’hôte joue', () 
     const { banc, espion } = invite({}, ouvrirLeBanc({ cadence: 'auto' }));
     const instantane = instantaneDeLaCoop({
       ...etatInitialDuJeu(),
-      catalogue: composerLeJeu({}),
+      catalogue: composerLeJeu({ regles: {} }),
       ...tableDeDissipation('hote', {}),
       pendingFateSave: { heroId: 'h2', source: 'slow', cause: { genre: 'agonie' } },
     });

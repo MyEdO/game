@@ -29,7 +29,7 @@ import { composerLeJeu } from '../hote/catalogue';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
-const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({}); } };
+const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {}, get catalogue() { return composerLeJeu({ regles: {} }); } };
 const HEROS = { id: 'h', label: 'H', kind: 'heros', conditions: [], items: [] } as unknown as Combatant;
 /** Les ids du monde que porte `texte` (`<genre>-<n>`, préfixés ou non d'une dérivation). */
 const idsDuMonde = (texte: string): Set<string> => new Set(texte.match(/(?:it|hero|pos|favor)-\d+/g) ?? []);

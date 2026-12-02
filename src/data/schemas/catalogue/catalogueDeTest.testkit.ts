@@ -5,13 +5,13 @@
 import type { EntreeVivante } from '../datasets';
 import { idDe, type Id, type PorteeLocale, type TypeEntite } from '../grammaire/ref';
 import { jugerSousCatalogue } from './references';
-import { composer, type Catalogue } from './catalogue';
+import { composer, type Catalogue, type Composition } from './catalogue';
 
 /** Un document déclaré par une suite : ses entrées nomment leurs propres ids (`EntreeVivante`). */
 type DocumentDeTest<D> = D extends readonly (infer E)[] ? readonly EntreeVivante<E>[] : D;
 
 /** Les documents et les règles qu'une suite déclare. */
-export type LivreDeTest = { readonly [F in keyof Catalogue]?: DocumentDeTest<Catalogue[F]> };
+export type LivreDeTest = { readonly [F in Exclude<keyof Catalogue, 'composition'>]?: DocumentDeTest<Catalogue[F]> } & { readonly regles?: Composition['regles'] };
 
 export function catalogueDeTest(livre: LivreDeTest): Catalogue {
   const { regles = {}, ...documents } = livre;

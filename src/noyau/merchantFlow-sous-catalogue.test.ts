@@ -63,7 +63,7 @@ describe('le commerce sous le catalogue reçu', () => {
         ...socle['disponibilite.json'],
         colonneParTaille: { ...socle['disponibilite.json'].colonneParTaille, 2: colonne },
       },
-    }, { regles: socle.regles });
+    }, socle.composition);
     const village = catalogueDeColonne('village');
     const cite = catalogueDeColonne('cite');
     const scene = emptyScene('echoppe-de-la-suite', 4, 4);

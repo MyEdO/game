@@ -16,7 +16,7 @@ export type { Catalogue };
 
 /** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque. */
 export interface Composition {
-  readonly regles: Catalogue['regles'];
+  readonly regles: Readonly<Record<string, RuleValue>>;
 }
 
 /** Une clé de dataset dont la collection est une liste d'entrées à `id`. */
@@ -79,7 +79,7 @@ export function regle<I extends RegleOptionnelleId>(id: I, cat: Catalogue): Vale
 export function regle(id: RegleOptionnelleId, cat: Catalogue): RuleValue {
   const def = entreeDe('reglesOptionnelles', id, cat);
   if (!def) throw new Error(t('houseRules.refus.inconnue', { id }));
-  return cat.regles[id] ?? def.default;
+  return cat.composition.regles[id] ?? def.default;
 }
 
 /** Entrée OUVERTE au joueur (carrière, espèce, objet) sous `cat` : sans `gatedByRule`, ou sa règle optionnelle active.
@@ -107,10 +107,10 @@ export const offertSousSonEffet = (
 /** L'entrée porte-t-elle des variantes réglées ? */
 const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteReglee[] } => estObjet(e) && Array.isArray(e.variants);
 
-/** Les documents et les règles, au type du `Catalogue` : la bibliothèque est validée par ses schémas
+/** Les documents et leur composition, au type du `Catalogue` : la bibliothèque est validée par ses schémas
  *  (`src/data/schemas/validate.test.ts`), une suite déclare ses documents à leur type (`LivreDeTest`). */
-const enCatalogue = (documents: Readonly<Record<string, unknown>>, regles: Catalogue['regles']): Catalogue =>
-  ({ ...documents, regles }) as Catalogue;
+const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: Composition): Catalogue =>
+  ({ ...documents, composition }) as Catalogue;
 
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
@@ -118,7 +118,7 @@ const enCatalogue = (documents: Readonly<Record<string, unknown>>, regles: Catal
  * composition ; aucune entrée n'est retirée.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
-  const brut = enCatalogue(bibliotheque, composition.regles);
+  const brut = enCatalogue(bibliotheque, composition);
   const lire: LectureDeRegle = (id) => regle(id, brut);
   function projeter(entree: unknown): unknown {
     if (!aDesVariantes(entree)) return entree;
@@ -132,7 +132,7 @@ export function composer(bibliotheque: Readonly<Record<string, unknown>>, compos
       Array.isArray(racine) && racine.some(aDesVariantes) ? racine.map(projeter) : racine,
     ]),
   );
-  const cat = enCatalogue(effectifs, composition.regles);
+  const cat = enCatalogue(effectifs, composition);
   bibliotheques.set(cat, bibliotheque);
   return cat;
 }

@@ -6,7 +6,7 @@
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
 import { memoByDeps } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
@@ -23,9 +23,9 @@ export function remplacerLaBibliotheque(b: Readonly<Record<string, unknown>>): v
 const retenu = memoByDeps<Catalogue>();
 
 /** L'empreinte d'un jeu de règles, indépendante de l'ordre de ses ids. */
-const empreinte = (regles: Catalogue['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
+const empreinte = (regles: Composition['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
 
-/** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous les règles `regles`, mémoïsé par la
- *  bibliothèque, la version de la base vivante (#5068) et l'empreinte des règles. */
-export const composerLeJeu = (regles: Catalogue['regles']): Catalogue =>
-  retenu([bibliotheque, versionDeLaBibliotheque(), empreinte(regles)], () => composer(bibliotheque, { regles }));
+/** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition`, mémoïsé par la bibliothèque,
+ *  la version de la base vivante (#5068) et l'empreinte de ses règles. */
+export const composerLeJeu = (composition: Composition): Catalogue =>
+  retenu([bibliotheque, versionDeLaBibliotheque(), empreinte(composition.regles)], () => composer(bibliotheque, composition));

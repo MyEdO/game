@@ -187,7 +187,7 @@ describe('Surincantation d’une Bénédiction par un PNJ de scène, sans MJ', (
 });
 
 describe('Le Miracle de fixture par la Partie, en coop sans MJ', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const flow: FlowDeScene = { kind: 'effet', effet: LARMES };
 
   it('la réponse de dialogue fait prier la sœur : le Test part seul et le geste se clôt', () => {

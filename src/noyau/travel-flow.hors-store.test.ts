@@ -355,7 +355,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     const fond = ambiant.getState().catalogue;
     const autre = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', desc: 'La route continue.' };
     return catalogueDeTest({
-      ...bibliothequeDe(fond), regles: fond.regles,
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die,
         tables: { positives, fortuites: [autre], dangereuses: [{ ...autre, id: 'detour' }] } },
@@ -365,7 +365,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   function sansDocument() {
     const fond = { ...bibliothequeDe(ambiant.getState().catalogue) };
     delete fond['rencontres-edoc.json'];
-    return catalogueDeTest({ ...fond, regles: ambiant.getState().catalogue.regles });
+    return catalogueDeTest({ ...fond, regles: ambiant.getState().catalogue.composition.regles });
   }
 
   function verifierLeRepli() {

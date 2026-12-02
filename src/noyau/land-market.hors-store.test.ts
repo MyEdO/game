@@ -254,7 +254,7 @@ describe('#58 — commerce de cargaison terrestre (MSRC 13)', () => {
       const edition = composer({
         ...bibliothequeDe(catalogue),
         'land-cargo.json': { ...fiche, prixDuLivre: { ...fiche.prixDuLivre, encParPrix: 5 } },
-      }, { regles: catalogue.regles });
+      }, catalogue.composition);
       banc.recomposer(edition);
       const relue = lireSave(save, null, edition);
       if (typeof relue === 'string') throw new Error(relue);

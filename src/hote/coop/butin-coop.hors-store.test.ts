@@ -248,7 +248,7 @@ it('en coop, le choix d’une plaie reste attaché au patient affiché', async (
 it('en coop, la plaie qui remplace une plaie opérée ne reçoit pas le geste périmé', async () => {
   const a = patient('A', ['jambeG', 'brasD']);
   const hote = ouvrirLeBanc({
-    desFixes: true, catalogue: composerLeJeu({ 'chirurgie-dr-cible': 5 }),
+    desFixes: true, catalogue: composerLeJeu({ regles: { 'chirurgie-dr-cible': 5 } }),
     etat: { party: [soignant(), a] },
   });
   const { invite, appliquer, refusRecus, destinatairesDesRefus } = await relierLesSalons(hote);

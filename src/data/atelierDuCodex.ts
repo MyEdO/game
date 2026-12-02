@@ -45,9 +45,9 @@ function avecAuChemin(racine: unknown, chemin: readonly PasResolu[], f: (v: unkn
 }
 
 /** Valide la racine écrite de `fichier` dans la bibliothèque `candidate`, puis les racines des schémas qui lisent son
- *  catalogue, sous le catalogue de `candidate` composé aux règles de `cat`. */
+ *  catalogue, sous le catalogue de `candidate` composé sous la composition de `cat`. */
 function validerMutation(fichier: string, candidate: Bibliotheque, cat: Catalogue): string | null {
-  const catCandidat = composer(candidate, { regles: cat.regles });
+  const catCandidat = composer(candidate, cat.composition);
   const refus = validateDataset(fichier, versDisque(candidate[fichier]), catCandidat);
   if (refus) return refus;
   for (const lecteur of fichiersLisantLeCatalogue(fichier, (cle) => renvoiSousCatalogue(cle, catCandidat), catCandidat) ?? []) {

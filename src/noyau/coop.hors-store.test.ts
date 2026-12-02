@@ -29,7 +29,7 @@ const LOCALES = ['localIntent', 'dispelCarrierId', 'refus'] as const;
 function hoteEnPartie(regles: Readonly<Record<string, RuleValue>> = {}): EtatDeJeu & CatalogueDeLaPartie {
   return {
     ...etatInitialDuJeu(),
-    catalogue: composerLeJeu(regles),
+    catalogue: composerLeJeu({ regles }),
     screen: 'campaign',
     localIntent: { actionId: 'portee-mouvement' },
     dispelCarrierId: 'heros-hote',
@@ -80,7 +80,7 @@ describe('application de l’instantané chez l’invité', () => {
   it('les règles maison de l’hôte, composées par l’hôte de l’invité, sont celles de son catalogue', () => {
     const data = JSON.parse(JSON.stringify(instantaneDeLaCoop(hoteEnPartie({ [flag.id]: !flag.default })))) as Record<string, unknown>;
     const { rules = {} } = unpackHouseRules(data);
-    expect(regle(flag.id, composerLeJeu(rules))).toBe(!flag.default);
+    expect(regle(flag.id, composerLeJeu({ regles: rules }))).toBe(!flag.default);
   });
 
   it('lit la cadence de la table hors des sauvegardes et conserve la préférence de l’invité', () => {

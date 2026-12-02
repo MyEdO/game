@@ -466,7 +466,7 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
     const cat = get().catalogue;
     const jeux = collectionDuCatalogue('tavernGames', cat).map((g) =>
       g.id === 'cerevis' ? { ...g, scoreUnit: 'marques', scoreUnitSingular: 'marque' } : g);
-    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, { regles: cat.regles }));
+    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, cat.composition));
     const a = seul();
     banc.setState({ sequence: partie(a.id, { tour: CEREVIS.combined!.tours! }, { joueur: 1, adversaire: 3 }) });
     closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));

@@ -31,7 +31,7 @@ const CHEZ_L_INVITE: Verrou = { battle: null, net: { ...initialNet(), mode: 'inv
 
 /** Une partie ouverte au verrou `verrou`, son catalogue tenu en valeur et remplacé par `recomposer`. */
 function partieAuVerrou(verrou: Verrou): PartieReglee & { catalogue: () => Catalogue } {
-  let catalogue = composerLeJeu({});
+  let catalogue = composerLeJeu({ regles: {} });
   return {
     etat: () => ({ ...verrou, catalogue }) as unknown as JeuDuNoyau,
     recomposer: (c) => { catalogue = c; },
