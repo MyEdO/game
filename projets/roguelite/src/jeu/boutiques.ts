@@ -225,16 +225,16 @@ function essaiDeLArme(e: PartieDuRoguelite, h: Heros, armeId: string) {
   return refusEmplacementDeMain(e.etat, avecLArme, lo.id, slot, essai.uid) ?? { tenue, prix, lo, enMain, slot };
 }
 
-/** La forge joint au héros `id` la munition `munition` d'une arme de tir, s'il n'en a pas. */
+/** La forge joint au héros `id` un lot de la munition `munition` d'une arme de tir, sans prix. */
 function munir(e: PartieDuRoguelite, id: string, munition: string): void {
-  if (!e.heros(id)?.c.items?.some((it) => it.trappingId === munition)) auComptoir(e, opsSurUnMembre(id, [{ op: 'giveTrapping', objet: { id: munition } }]));
+  auComptoir(e, opsSurUnMembre(id, [{ op: 'giveTrapping', objet: { id: munition } }]));
 }
 
 /** Achète l'arme `armeId` au héros et la lui fait tenir (`essaiDeLArme`) : une arme à distance au set de tir, avec sa
- *  munition (`munir`), les autres au set de mêlée, qu'il garde en main hors du combat ; l'objet qu'elle remplace est
- *  laissé au forgeron. L'achat et la prise en main se jouent dans la même partie ; une arme qu'il ne tient pas n'est pas
- *  achetée. */
-export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string): string | null {
+ *  munition s'il n'en a pas (`munir`), les autres au set de mêlée, qu'il garde en main hors du combat ; l'objet qu'elle
+ *  remplace est laissé au forgeron si `cederLAncienne`, gardé au sac sinon. L'achat et la prise en main se jouent dans
+ *  la même partie ; une arme qu'il ne tient pas n'est pas achetée. */
+export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string, cederLAncienne = true): string | null {
   const h = heros(e, id);
   if (!h) return 'Héros introuvable.';
   const essai = essaiDeLArme(e, h, armeId);
@@ -245,13 +245,13 @@ export function acheterUneArme(e: PartieDuRoguelite, id: string, armeId: string)
   const ancien = lo[slot];
   const munition = MUNITIONS[armeId];
   let refusDeLaMain: string | null = null;
-  const achat = acheter(e, h, forge(e), armeId, ancien ? [ancien] : [], (surLeNeuf) => [
+  const achat = acheter(e, h, forge(e), armeId, ancien && cederLAncienne ? [ancien] : [], (surLeNeuf) => [
     surLeNeuf((uid) => (s) => { const g = gesteDeLaMain(h.c.id, lo.id, slot, uid)(s); refusDeLaMain = g?.refus ?? null; return g; }),
     gesteDePrendreLaPanoplie(h.c.id, enMain.id),
   ]);
   const neuve = achat.neuf;
   if (!neuve || !(e.heros(id)?.c.loadouts ?? []).some((l) => l[slot] === neuve.uid)) return refusDeLaMain ?? (neuve ? 'Le forgeron ne peut pas lui mettre cette arme en main.' : achat.ligne);
-  if (munition) munir(e, id, munition);
+  if (munition && !e.heros(id)?.c.items?.some((it) => it.trappingId === munition)) munir(e, id, munition);
   if (tenue !== 'tir') reprendreLaMainSecondaire(e, e.heros(id)!, lo.id, armeId);
   return null;
 }
@@ -378,23 +378,21 @@ export function objetDuHameau(id: string): ObjetDuHameau | undefined {
 
 /** Pourquoi le hameau ne remet pas au héros l'objet du catalogue `id`, traduit (`objetDuHameau`), son prix à part : la
  *  forge ou l'hospice ne le lui vend pas à son palier (`essaiDeLArme`, `essaiDeLArmure`, `provisionsEnVente`), une munition
- *  qu'aucune de ses armes ne tire ou qu'il a déjà ; `null` s'il le remet. */
+ *  qu'aucune de ses armes ne tire ; `null` s'il le remet. */
 export function refusDeLObjet(e: PartieDuRoguelite, h: Heros, id: string): string | null {
   const objet = objetDuHameau(id);
   if (!objet) return 'Aucune échoppe du hameau ne le tient.';
   switch (objet.genre) {
     case 'arme': { const essai = essaiDeLArme(e, h, objet.id); return typeof essai === 'string' ? essai : null; }
     case 'armure': { const essai = essaiDeLArmure(e, h, objet.id); return typeof essai === 'string' ? essai : null; }
-    case 'munition':
-      if (!(h.c.items ?? []).some((i) => i.trappingId && MUNITIONS[i.trappingId] === objet.id)) return 'Aucune de ses armes ne la tire.';
-      return (h.c.items ?? []).some((i) => i.trappingId === objet.id) ? 'Il en a déjà.' : null;
+    case 'munition': return (h.c.items ?? []).some((i) => i.trappingId && MUNITIONS[i.trappingId] === objet.id) ? null : 'Aucune de ses armes ne la tire.';
     case 'remede': return provisionsEnVente(e).some((a) => a.id === objet.id) ? null : 'L’hospice n’en vend pas encore.';
   }
 }
 
 /** Achète au héros `heroId` l'objet du catalogue `id` traduit (`objetDuHameau`), s'il le lui remet (`refusDeLObjet`) :
- *  l'arme ou l'armure à la forge, qui la lui fait tenir ou revêtir, la munition jointe à son arme, le remède à
- *  l'hospice. */
+ *  l'arme à la forge, qui la lui fait tenir et laisse au sac celle qu'elle déplace (valeur d'adaptation,
+ *  MyEdO/game#5601), l'armure à la forge, qui la lui fait revêtir, la munition jointe à son arme, le remède à l'hospice. */
 export function acheterUnObjet(e: PartieDuRoguelite, heroId: string, id: string): string | null {
   const h = heros(e, heroId);
   if (!h) return 'Héros introuvable.';
@@ -402,8 +400,9 @@ export function acheterUnObjet(e: PartieDuRoguelite, heroId: string, id: string)
   if (refus) return refus;
   const objet = objetDuHameau(id)!;
   switch (objet.genre) {
-    case 'arme': return acheterUneArme(e, heroId, objet.id);
+    case 'arme': return acheterUneArme(e, heroId, objet.id, false);
     case 'armure': return acheterUneArmure(e, heroId, objet.id);
+    // Valeur d'adaptation, MyEdO/game#5601 : la munition est jointe sans prix, comme à l'achat de l'arme (`munir`).
     case 'munition': munir(e, heroId, objet.id); return null;
     case 'remede': return acheterUneProvision(e, heroId, objet.id);
   }

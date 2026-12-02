@@ -285,6 +285,31 @@ describe('progression : plan de carrière', () => {
     expect(suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.filter((a) => a.genre === 'objet')).toEqual([]);
   });
 
+  /** Une recrue du profil `pid`, le hameau bâti au maximum, riche et pourvue de PX ; `objets` suit son plan et rend les
+   *  objets achetés. */
+  function suiviAuMaximum(pid: string) {
+    const e = nouvellePartie(7000); poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
+    for (const b of ['relais', 'salle', 'forge', 'temple'] as const) while (!ameliorer(e, b));
+    const { id } = recrue(e, PROFILS.find((p) => p.id === pid)!).c;
+    e.heros(id)!.c.xp = 1e6;
+    const objets = () => suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!)).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
+    return { e, id, objets };
+  }
+
+  it.each(PROFILS.map((p) => p.id))('%s : après un suivi du plan, rien de ce que le hameau lui remet ne manque, et un deuxième suivi ne rachète aucun objet', (pid) => {
+    const { e, id, objets } = suiviAuMaximum(pid);
+    objets();
+    expect(equipementManquant(e.heros(id)!.c).filter(({ ref }) => !refusDeLObjet(e, e.heros(id)!, ref.id))).toEqual([]);
+    expect(objets()).toEqual([]);
+  });
+
+  it('le chasseur reçoit chaque lot de munition que son plan nomme : après un suivi au niveau 3 ou au-delà, rien ne lui manque (MyEdO/game#5601)', () => {
+    const { e, id, objets } = suiviAuMaximum('chasseur');
+    objets();
+    expect(e.heros(id)!.c.careerLevel).toBeGreaterThanOrEqual(3);
+    expect(equipementManquant(e.heros(id)!.c)).toEqual([]);
+  });
+
   it('un Talent que le plan de la carrière nomme au niveau de la recrue, offert, retenu et pas encore pris, est pris par son plan et par le suivi', () => {
     const pris: string[] = [];
     for (const p of PROFILS) {

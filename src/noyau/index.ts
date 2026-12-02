@@ -165,6 +165,7 @@ export {
   unitesDeLObjet,
   unitesDuTrapping,
   wornArmourPoints,
+  type DotationResolue,
   type GabaritDObjet,
 } from '../engine/items';
 export {
@@ -496,6 +497,7 @@ export {
   budgetDeDevis,
   butDuPas,
   equipementManquant,
+  equiperDuPlan,
   exigenceDuNiveau,
   HORS_COMBAT,
   niveauSuivant,
@@ -524,6 +526,7 @@ export {
   type OffreDeTalent,
   type SelectionDuJeu,
 } from './monde/planDuNiveau';
+export { remettreEtPorter } from './remiseDObjets';
 export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {

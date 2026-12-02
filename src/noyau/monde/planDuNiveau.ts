@@ -254,7 +254,7 @@ export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity): Objet
 
 /** L'équipement que `plan` attend au niveau `n` : ses objets jusqu'à `n` (`equipementDuPlan`), moins chacun qu'un objet
  *  plus tardif du plan jusqu'à `n` remplace (`equipConflicts`). MyEdO/game#5601 */
-export function equipementAttendu(plan: PlanDeCarriere, n: number): ObjetDuPlan[] {
+function equipementAttendu(plan: PlanDeCarriere, n: number): ObjetDuPlan[] {
   const objets = equipementDuPlan(plan, n);
   const portes = objets.map((o, i) => ({ ...garanti(gabaritDObjet(o.ref.id), o.ref.id, 'objet du plan'), uid: String(i), equipped: true }));
   return objets.filter((_, i) => !portes.slice(i + 1).some((tardif) => equipConflicts({ items: [portes[i]] }, tardif).length));
@@ -271,14 +271,14 @@ function couvreAuPlan(ref: ObjetDuPlan['ref'], id: string): boolean {
   return !!armure?.remplace && !!bande && (bande.pa ?? 0) <= (armure.pa ?? 0);
 }
 
-/** L'équipement que le plan de `c` (`planDe`) attend au niveau `n` (`equipementAttendu`) et que `c` ne possède pas : une
- *  possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle couvre.
- *  CRB 018 l.25 ; MyEdO/game#5601 */
-export function equipementManquant(c: Combatant, n = c.careerLevel ?? 1): ObjetDuPlan[] {
+/** L'équipement que le plan de `c` (`planDe`) attend à son niveau courant (`equipementAttendu`) et que `c` ne possède
+ *  pas : une possession compte pour un objet qu'elle couvre (`couvreAuPlan`), l'armure d'une pièce pour tous ceux qu'elle
+ *  couvre. CRB 018 l.25 ; MyEdO/game#5601 */
+export function equipementManquant(c: Combatant): ObjetDuPlan[] {
   const plan = planDe(c);
   if (!plan) return [];
   const libres = (c.items ?? []).flatMap((i) => (i.trappingId ? [i.trappingId] : []));
-  return equipementAttendu(plan, n).filter(({ ref }) => {
+  return equipementAttendu(plan, c.careerLevel ?? 1).filter(({ ref }) => {
     const i = libres.findIndex((id) => couvreAuPlan(ref, id));
     if (i < 0) return true;
     if (!findTrappingById(libres[i])?.remplace) libres.splice(i, 1);
@@ -401,20 +401,42 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
 /** Les gestes d'un plan, chacun autant de fois que son étape l'achète. */
 const gestesDuPlan = (plan: readonly EtapeDeProgression[]): GesteDAchatDeProgression[] => plan.flatMap((x) => Array.from({ length: x.fois }, () => x.geste));
 
-/** `c` doté de l'équipement de son plan qui lui manque à son niveau courant (`equipementManquant`), remis et porté
- *  (`remettreEtPorter`) aux ids de `idNeuf`. */
-const equiperDuPlan = (c: Combatant, idNeuf: FabriqueDId): Combatant => remettreEtPorter(c, equipementManquant(c).map(({ ref }) => ({ ref })), idNeuf);
+/** Les objets du plan qui manquent au héros que rend `lu` (`equipementManquant`), un à un dans l'ordre du plan, parmi
+ *  ceux qui manquaient au premier appel et que `retenu` retient : le manque est relu à chaque objet, si bien qu'un objet
+ *  que couvre un objet obtenu avant lui n'est plus rendu. MyEdO/game#5601 */
+function* objetsManquants(lu: () => Combatant, retenu: (ref: ObjetDuPlan['ref']) => boolean = () => true): Generator<ObjetDuPlan['ref'], void, undefined> {
+  const aDemander = equipementManquant(lu()).map(({ ref }) => ref.id);
+  for (;;) {
+    const objet = equipementManquant(lu()).find(({ ref }) => aDemander.includes(ref.id) && retenu(ref));
+    if (!objet) return;
+    aDemander.splice(aDemander.indexOf(objet.ref.id), 1);
+    yield objet.ref;
+  }
+}
 
-/** `c` porté au niveau `niveau` de sa carrière, hors partie : à chaque niveau atteint, l'équipement de son plan qui lui
- *  manque (`equiperDuPlan`), puis les PX exactement nécessaires à son plan conseillé (`planDuNiveau`) crédités puis
- *  dépensés par ses gestes, le passage au niveau suivant compris (`simulerAchatsDeProgression`). Lève si un niveau
- *  n'est pas atteint ou si des PX restent ou manquent. LDB 07 l.118-131 ; CRB 048 l.45 ; MyEdO/game#5303 ;
- *  MyEdO/game#5601 */
+/** `c` doté de l'équipement que son plan attend à son niveau courant et qui lui manque (`objetsManquants`), chaque objet
+ *  remis et porté (`remettreEtPorter`) aux ids de `idNeuf` avant de relire le suivant, et les objets remis, dans
+ *  l'ordre. MyEdO/game#5601 */
+export function equiperDuPlan(c: Combatant, idNeuf: FabriqueDId): { heros: Combatant; remise: { ref: ObjetDuPlan['ref'] }[] } {
+  let heros = c;
+  const remise: { ref: ObjetDuPlan['ref'] }[] = [];
+  for (const ref of objetsManquants(() => heros)) {
+    remise.push({ ref });
+    heros = remettreEtPorter(heros, [{ ref }], idNeuf);
+  }
+  return { heros, remise };
+}
+
+/** `c` porté au niveau `niveau` de sa carrière, hors partie : au-delà du niveau 1, à chaque niveau atteint, le premier
+ *  compris, l'équipement de son plan qui lui manque (`equiperDuPlan`) ; puis les PX exactement nécessaires à son plan
+ *  conseillé (`planDuNiveau`) crédités puis dépensés par ses gestes, le passage au niveau suivant compris (`simulerAchatsDeProgression`). Lève si un niveau
+ *  n'est pas atteint ou si des PX restent ou manquent. LDB 05 l.572 ; LDB 07 l.118-131 ; CRB 018 l.77 ; CRB 048 l.45 ;
+ *  MyEdO/game#5303 ; MyEdO/game#5601 */
 export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId): Combatant {
   let porte = c;
   const xp = c.xp ?? 0;
   for (;;) {
-    porte = equiperDuPlan(porte, idNeuf);
+    if (niveau > 1) porte = equiperDuPlan(porte, idNeuf).heros;
     if ((porte.careerLevel ?? 1) >= niveau) return porte;
     const cible = (porte.careerLevel ?? 1) + 1;
     const plan = planDuNiveau(porte);
@@ -429,7 +451,7 @@ export function porterAuNiveau(c: Combatant, niveau: number, idNeuf: FabriqueDId
 }
 
 /** `c` crédité de `px` PX et de `argent` en Bourse, et porté par eux, hors partie : niveau après niveau, l'équipement de
- *  son plan qui lui manque (`equipementManquant`), objet par objet payé de sa Bourse au prix du catalogue (`prixDAchat`)
+ *  son plan qui lui manque (`objetsManquants`), objet par objet payé de sa Bourse au prix du catalogue (`prixDAchat`)
  *  jusqu'au premier trop cher, après lequel il n'achète plus d'objet ; puis les étapes de son plan conseillé
  *  (`planDuNiveau`), chacune entière (`simulerAchatsDeProgression`), jusqu'à la première dont le coût dépasse ses PX
  *  restants, ou jusqu'au plan vide ou sans niveau suivant. Lève si le noyau refuse une étape payée. MyEdO/game#5600 ;
@@ -439,7 +461,7 @@ export function porterParLeBudget(c: Combatant, { px, argent }: { px: number; ar
   crediterLesPx(porte, px);
   let argentTari = false;
   for (;;) {
-    for (const { ref } of argentTari ? [] : equipementManquant(porte)) {
+    for (const ref of argentTari ? [] : objetsManquants(() => porte)) {
       const reste = subtract(bourseOf(porte), garanti(prixDAchat(ref.id), ref.id, 'prix de l’objet du plan'));
       if (!reste) {
         argentTari = true;
@@ -476,8 +498,7 @@ function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau 
 }
 
 /** Suit le plan du héros `heroId` par les achats de `canal`, dans l'ordre et tant qu'il les accepte : au niveau
- *  courant, l'équipement de son plan qui lui manque (`equipementManquant`), relu après chaque achat, le premier manquant
- *  d'abord, puis son plan conseillé (`planDuNiveau`), sous `selection` (un objet hors sélection est sauté), puis le
+ *  courant, l'équipement de son plan qui lui manque (`objetsManquants`), relu après chaque achat, puis son plan conseillé (`planDuNiveau`), sous `selection` (un objet hors sélection est sauté), puis le
  *  niveau suivant, et recommence au niveau atteint. Le premier objet refusé clôt les achats d'objets de l'appel, les PX
  *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
  *  PX débités, le refus de PX qui l'a arrêté (sans niveau passé au dernier tour, le refus du niveau suivant) et celui de
@@ -496,16 +517,11 @@ export function suivreLePlan(
   const fin = (refus: string | null) => ({ achats, cout: total(), refus, refusDObjet });
   for (;;) {
     const depart = membre();
-    const aDemander = refusDObjet ? [] : equipementManquant(depart).map(({ ref }) => ref.id);
-    for (;;) {
-      const objet = equipementManquant(membre()).find(({ ref }) => aDemander.includes(ref.id) && (!selection || selection({ genre: 'objet', ref })));
-      if (!objet) break;
-      const { ref } = objet;
-      aDemander.splice(aDemander.indexOf(ref.id), 1);
+    for (const ref of refusDObjet ? [] : objetsManquants(membre, (ref) => !selection || selection({ genre: 'objet', ref }))) {
       const avant = membre();
       refusDObjet = canal.acheter({ genre: 'objet', ref });
       if (refusDObjet) break;
-      achats.push({ genre: 'objet', ref, label: findTrappingById(ref.id)?.label ?? ref.id, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
+      achats.push({ genre: 'objet', ref, label: garanti(findTrappingById(ref.id), ref.id, 'objet du plan').label, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
     let passe = false;
     for (const etape of planDuNiveau(membre(), selection)) {
