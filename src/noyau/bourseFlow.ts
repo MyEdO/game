@@ -13,7 +13,7 @@ import { conditionCtx, type ConditionCtx } from '../engine/flowCore';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { ecrireActeur, meneurDuMonde } from './monde/combatants';
-import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, type EtatDesCompagnies } from './compagnies';
+import { effectifDeLaCompagnie, membreParId, membresDeLaCompagnieDuGroupe, positionDuGroupe, type EtatDesCompagnies } from './compagnies';
 import type { IdDeCompagnie } from './designations';
 import type { PorteeDeCotisation, Prix } from '../data/schemas/grammaire/mecanique';
 import { valeurSansTirage } from '../engine/formule';
@@ -146,7 +146,7 @@ export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
   const porteurs = porteursDeLaCotisation(s, 'compagnie');
-  const monde = { worldMap: s.worldMap ?? null, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe };
+  const monde = { worldMap: s.worldMap ?? null, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe, positionDuGroupe: positionDuGroupe(s) };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 

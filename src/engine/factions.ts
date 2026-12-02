@@ -27,13 +27,14 @@ export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
 export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
 
 /** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les tenants et les attitudes posés, le
- *  catalogue de la partie, la compagnie du groupe. */
+ *  catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
 export interface MondeEnLecture {
   readonly worldMap: CarteTenue | null;
   readonly tenants: TenantsPoses;
   readonly attitudes: AttitudesPosees;
   readonly cat: Catalogue;
   readonly compagnieDuGroupe: string;
+  readonly positionDuGroupe: RefDeLieu | null;
 }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */

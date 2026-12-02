@@ -63,6 +63,7 @@ export function recast(cond: Condition, kind: Condition['kind']): Condition {
     case 'tenant': return cond.kind === 'tenant' ? cond : { kind: 'tenant', lieu: { lieu: { id: LIEU_NEUF } }, tenant: { faction: { id: factionSemee() } } };
     case 'presente': return cond.kind === 'presente' ? cond : { kind: 'presente', lieu: { lieu: { id: LIEU_NEUF } }, faction: { id: factionSemee() } };
     case 'attitude': return cond.kind === 'attitude' ? cond : { kind: 'attitude', faction: { id: factionSemee() }, relation: { faction: { id: factionSemee() }, attitude: attitudeSchema.options[0] } };
+    case 'position': return cond.kind === 'position' ? cond : { kind: 'position', lieu: { lieu: { id: LIEU_NEUF } } };
     case 'all': return { kind: 'all', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'any': return { kind: 'any', of: cond.kind === 'all' || cond.kind === 'any' ? cond.of : cond.kind === 'always' ? [] : [cond] };
     case 'not': return { kind: 'not', of: cond.kind === 'not' ? cond.of : cond };
