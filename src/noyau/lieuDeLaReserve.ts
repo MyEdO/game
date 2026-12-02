@@ -9,14 +9,13 @@ import type { Get, Set } from './flowTypes';
 import type { Jeu, Logement, MembreDeLaReserve, SejourDeLaReserve } from './etat';
 import type { PendingRest, RestFood, RestLodging } from './restFlow';
 import type { IdDeMembre } from './designations';
-import { carteAvecLeNoeud, placeById, placeServices, type ReposDAuberge, type ResolvedPlaceService, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, placeById, placeServices, refusDuNoeud, type ReposDAuberge, type ResolvedPlaceService, type WorldMap } from './worldMap';
 import { appariementEnChambres, chambreDeTroupe, lodgingOptions, pitancesDuLieu, prixDeLOffre } from './restFlow';
 import { reserveDuHeros } from './compagnies';
 import { refuserGeste } from './refusVisible';
 import { toBrass } from '../engine/money';
 import { aubeApresNuits, dawnMinute, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { catalogueDu } from '../engine/catalogueDu';
-import { noeudDe } from '../engine/factions';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
@@ -25,7 +24,7 @@ import { t } from '../i18n';
 
 /** L'établissement que désigne le logement `ref` sur la carte `carte`, résolu sans la scène de son lieu
  *  (`placeServices`) ; `undefined` : un lieu sans établissement, ou un nœud que la carte ne porte pas. */
-export function etablissementDuLogement(ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue): ResolvedPlaceService | undefined {
+function etablissementDuLogement(ref: RefDeLieu, carte: WorldMap | null, cat: Catalogue): ResolvedPlaceService | undefined {
   const lieu = ref.etablissement === undefined || !carte ? undefined : placeById(carte, ref.lieu);
   return lieu && placeServices(lieu, undefined, cat).find((sv) => sv.id === ref.etablissement);
 }
@@ -88,10 +87,6 @@ function refusDuLogement(etablissement: ResolvedPlaceService, sousToitRequis: bo
   return sousToitRequis && !chambre && !autreCouchage ? t('reserve.lieuACiel', { lieu: etablissement.label }) : null;
 }
 
-/** Le refus du nœud `ref` : la carte de l'état ne le porte pas. */
-const refusDuNoeud = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): string | null =>
-  (noeudDe(s.worldMap, ref) ? null : t('reserve.lieuInconnu', { lieu: ref.etablissement ?? ref.lieu }));
-
 type PorteeDeLInstallation = 'groupe' | 'toutes';
 
 function refusDInstallerLeReserviste(
@@ -121,11 +116,11 @@ export function installerLeReserviste(get: Get, set: Set, membreId: string, loge
   const compagnie = reserveDuHeros(s, membreId)?.compagnie;
   const changerDeLieu = (m: MembreDeLaReserve): MembreDeLaReserve => {
     if (m.heros.id !== membreId) return m;
-    if (logement && m.lieu && cleDuNoeud(m.lieu.ref) === cleDuNoeud(logement)) return m;
-    const lieu = logement ? { ref: logement, depuis: s.gameTime } : null;
+    if (logement && m.lieu && cleDuNoeud(m.lieu.noeud) === cleDuNoeud(logement)) return m;
+    const lieu = logement ? { noeud: logement, depuis: s.gameTime } : null;
     if (!m.lieu) return { ...m, lieu };
     const sejour = { ...m.lieu, jusqua: s.gameTime };
-    const couchage = !m.heros.dead && serviceDuLieu(m.heros, m.lieu.ref, s.worldMap, s.catalogue).couchage !== null;
+    const couchage = !m.heros.dead && serviceDuLieu(m.heros, m.lieu.noeud, s.worldMap, s.catalogue).couchage !== null;
     return sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, s.catalogue)
       ? { ...m, lieu, sejoursPasses: [...(m.sejoursPasses ?? []), sejour] }
       : { ...m, lieu };
@@ -143,7 +138,7 @@ export function preparerLeReposDeLEtablissement(
   const cat = catalogueDu(s);
   const carte = s.worldMap && carteAvecLeNoeud(s.worldMap, ref, (noeud) => ({ ...noeud, rest: structuredClone(rest) }));
   const etablissement = carte ? etablissementDuLogement(ref, carte, cat) : undefined;
-  if (!carte || !etablissement) return { refus: t('reserve.lieuInconnu', { lieu: ref.etablissement }) };
+  if (!carte || !etablissement) return { refus: t('carte.refus.lieuInconnu', { lieu: ref.etablissement }) };
   const refus = refusDuLogement(etablissement, true, cat);
   if (refus) return { refus };
   const cle = cleDuNoeud(ref);
@@ -151,15 +146,10 @@ export function preparerLeReposDeLEtablissement(
     if (heros.dead) continue;
     const sejours = [...(sejoursPasses ?? []), ...(lieu ? [{ ...lieu, jusqua: s.gameTime }] : [])];
     for (const sejour of sejours) {
-      if (cleDuNoeud(sejour.ref) !== cle) continue;
-      const couchage = serviceDuLieu(heros, sejour.ref, s.worldMap, cat).couchage !== null;
+      if (cleDuNoeud(sejour.noeud) !== cle) continue;
+      const couchage = serviceDuLieu(heros, sejour.noeud, s.worldMap, cat).couchage !== null;
       if (sejourEnAttente(sejour, s.lastUpkeepDay, s.derniereAubeDeLaReserve, couchage, cat)) return { refus: t('jet.ferme.etapesDues') };
     }
   }
   return { carte };
-}
-
-/** LDB 09 l.265 */
-export function poserLeReposDeLEtablissement(set: Set, { carte }: { carte: WorldMap }): void {
-  set({ worldMap: carte });
 }

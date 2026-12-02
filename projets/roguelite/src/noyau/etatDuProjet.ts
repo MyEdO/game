@@ -112,7 +112,7 @@ export class PartieDuRoguelite {
    *  arrivée, tant qu'il en reste. */
   private sejourDe(id: string): Sejour | undefined {
     const lieu = reserveDuGroupe(this.etat).find((m) => m.heros.id === id)?.lieu;
-    if (!lieu || cleDuNoeud(lieu.ref) !== cleDuNoeud(LOGEMENT_DE_L_HOSPICE)) return undefined;
+    if (!lieu || cleDuNoeud(lieu.noeud) !== cleDuNoeud(LOGEMENT_DE_L_HOSPICE)) return undefined;
     const aube = dawnMinute();
     const reste = this.nuitsALHospice - (dayIndex(this.etat.gameTime - aube) - dayIndex(lieu.depuis - aube));
     return reste > 0 ? { ou: 'temple', reste, total: this.nuitsALHospice } : undefined;

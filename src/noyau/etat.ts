@@ -475,10 +475,10 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Le logement d'un membre de la réserve : l'établissement de la carte de l'état où il se tient (`ref`), et la minute de
- *  jeu depuis laquelle il s'y tient. LDB 09 l.265 ; MyEdO/game#5474 */
+/** Le logement d'un membre de la réserve : le nœud de la carte de l'état où il se tient (`noeud`), et la minute de jeu
+ *  depuis laquelle il s'y tient. LDB 09 l.265 ; MyEdO/game#5474 */
 export interface Logement {
-  ref: RefDeLieu;
+  noeud: RefDeLieu;
   depuis: number;
 }
 

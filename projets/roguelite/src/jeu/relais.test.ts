@@ -57,7 +57,7 @@ describe('l’Auberge relais', () => {
         expect(couronnes(e.roster)).toBe(0);
         for (const h of [...e.roster, ...e.candidats]) {
           expect(h.sejour).toBeUndefined();
-          expect(lieu(e, h.c.id)?.ref).toEqual(LOGEMENT_DU_RELAIS);
+          expect(lieu(e, h.c.id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
         }
         expect(reposDuRelais(e)).toMatchObject({
           quality: qualite, offres: [{ id: 'chambre', prix: { brass: 0 } }, { id: 'repas', prix: { brass: 0 } }],
@@ -184,7 +184,7 @@ describe('l’Auberge relais', () => {
     try {
       expect(p.engages.map((h) => h.c.id)).toEqual([voyageur]);
       expect(lieu(p, voyageur)).toBeUndefined();
-      expect(lieu(p, id)?.ref).toEqual(LOGEMENT_DU_RELAIS);
+      expect(lieu(p, id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
       sansVivres(p);
       const avant = p.etat.gameTime;
       expect(avancer(p)).toBeNull();
@@ -193,7 +193,7 @@ describe('l’Auberge relais', () => {
       expect(p.heros(id)!.c.hunger?.days ?? 0).toBe(0);
       expect(p.heros(id)!.c.wounds.current).toBeGreaterThan(1);
       rentrer(p, false);
-      expect(lieu(p, voyageur)?.ref).toEqual(LOGEMENT_DU_RELAIS);
+      expect(lieu(p, voyageur)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
     } finally { p.session.partie.fermer(); e.session.partie.fermer(); }
   });
 
@@ -206,7 +206,7 @@ describe('l’Auberge relais', () => {
       const aube = aubeApresNuits(heure, 1);
       jouerDesGestes(e, [(s) => gesteDeLaisserPasserLeTemps(s, aube - heure - 1)]);
       expect(e.etat.gameTime).toBe(aube - 1);
-      expect(lieu(e, id)?.ref).toEqual(LOGEMENT_DE_L_HOSPICE);
+      expect(lieu(e, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
 
       const testeur = e.roster.find((x) => x.c.id !== id)!.c.id;
       expect(partir(e, 'reikwald', [testeur])).toBeNull();
@@ -215,7 +215,7 @@ describe('l’Auberge relais', () => {
       });
       expect(agirDansLaSalle(e, 'fouiller', testeur)).toHaveProperty('epreuve');
       expect(e.etat.gameTime).toBe(aube);
-      expect(lieu(e, id)).toEqual({ ref: LOGEMENT_DU_RELAIS, depuis: aube });
+      expect(lieu(e, id)).toEqual({ noeud: LOGEMENT_DU_RELAIS, depuis: aube });
       expect(reposDuRelais(e)?.quality).toBe('pietre');
       expect(e.heros(id)!.sejour).toBeUndefined();
     } finally { e.session.partie.fermer(); }
@@ -227,14 +227,14 @@ describe('l’Auberge relais', () => {
     opereALaVeilleDeSaSortie(e, id);
     const p = relireLaPartie(e);
     try {
-      expect(lieu(p, id)?.ref).toEqual(LOGEMENT_DE_L_HOSPICE);
+      expect(lieu(p, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
       expect(ameliorer(p, 'relais')).toBeNull();
       sansVivres(p);
       for (const h of p.roster) { h.c.wounds.current = 1; h.c.conditions = []; }
       const avant = p.etat.gameTime;
       expect(attendreUneSemaine(p)).toBeNull();
       expect(p.etat.gameTime - avant).toBe(SEMAINE_DE_REPOS * MINUTES_PER_DAY);
-      expect(lieu(p, id)).toEqual({ ref: LOGEMENT_DU_RELAIS, depuis: aubeApresNuits(avant, 1) });
+      expect(lieu(p, id)).toEqual({ noeud: LOGEMENT_DU_RELAIS, depuis: aubeApresNuits(avant, 1) });
       expect(reposDuRelais(p)?.quality).toBe('normale');
       expect(p.heros(id)!.sejour).toBeUndefined();
       expect(p.heros(id)!.c.hunger?.days ?? 0).toBe(0);
@@ -256,7 +256,7 @@ describe('l’engagement au relais', () => {
       const candidat = e.candidats[0];
       dotations += toBrass(bourseDe([candidat]));
       expect(recruter(e, 0)).toBeNull();
-      expect(lieu(e, candidat.c.id)?.ref).toEqual(LOGEMENT_DU_RELAIS);
+      expect(lieu(e, candidat.c.id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
     }
     for (const [id, bourse] of anciens) expect(toBrass(bourseDe([e.heros(id)!]))).toBe(bourse);
     expect(toBrass(bourseDe(e.roster))).toBe(dotations);
@@ -388,7 +388,7 @@ describe('le soin de l’hospice', () => {
       expect(opere.criticalWounds ?? 0, 'au seuil des Blessures critiques (LDB 18 l.34)').toBeGreaterThanOrEqual(limiteDeCritiques(opere));
       const soinsEntreLesPasses = (1000 - couronnes(e.roster) - TARIFS_DE_L_HOSPICE.chirurgie[2]!) / TARIFS_DE_L_HOSPICE.hemorragie[2]!;
       expect(Number.isInteger(soinsEntreLesPasses) && soinsEntreLesPasses > 0, 'l’opération, puis chaque soin entre deux passes à son tarif').toBe(true);
-      expect(lieu(e, id)?.ref).toEqual(LOGEMENT_DE_L_HOSPICE);
+      expect(lieu(e, id)?.noeud).toEqual(LOGEMENT_DE_L_HOSPICE);
       expect(e.heros(id)!.sejour).toEqual({ ou: 'temple', reste: SEMAINE_DE_REPOS, total: SEMAINE_DE_REPOS });
       expect(refusDeLHospice(e, e.heros(id)!, 'chirurgie'), 'le héros en séjour se fait réopérer').toBeNull();
     } finally { e.session.partie.fermer(); }
@@ -402,7 +402,7 @@ describe('le soin de l’hospice', () => {
       expect(1000 - couronnes(e.roster)).toBe(PRIX_DES_LARMES[2]);
       expect(e.journal[0]).toContain('Larmes de Shallya');
       expect(e.etat.party).toEqual([]);
-      expect(lieu(e, id)?.ref).toEqual(LOGEMENT_DU_RELAIS);
+      expect(lieu(e, id)?.noeud).toEqual(LOGEMENT_DU_RELAIS);
     } finally { e.session.partie.fermer(); }
   });
 

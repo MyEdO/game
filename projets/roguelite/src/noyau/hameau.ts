@@ -119,7 +119,7 @@ const SOURCE_DES_OFFRES = { book: 'livre-de-base', page: 302 };
 export const ID_DE_L_AUBERGE = 'grisefosse-auberge';
 export const ID_DE_L_HOSPICE = 'grisefosse-hospice';
 /** Le hameau, lieu de la carte de la partie, et ses deux établissements où loge la réserve. MyEdO/game#5474 */
-export const LIEU_DU_HAMEAU = idDeLieuSchema.parse('grisefosse');
+const LIEU_DU_HAMEAU = idDeLieuSchema.parse('grisefosse');
 export const LOGEMENT_DU_RELAIS: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('relais') };
 export const LOGEMENT_DE_L_HOSPICE: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('hospice') };
 

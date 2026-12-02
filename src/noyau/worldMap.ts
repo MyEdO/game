@@ -33,6 +33,8 @@ import type { offreDAubergeSchema, reposDAubergeSchema } from '../data/schemas/g
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
+import { t } from '../i18n';
+import { noeudDe } from '../engine/factions';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu, IdDEtablissement } from '../lib/idDeLieu';
 import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -306,6 +308,10 @@ export function carteAvecLeNoeud(carte: WorldMap, ref: RefDeLieu, ecrire: <N ext
     : { ...p, services: (p.services ?? []).map((sv) => (sv.id === ref.etablissement ? ecrire(sv) : sv)) });
   return { ...carte, places: carte.places.map((p) => (p.id === ref.lieu ? lieu(p) : p)) };
 }
+
+/** Le refus d'un geste qui désigne le nœud `ref` : la carte de l'état ne le porte pas. */
+export const refusDuNoeud = (s: Pick<EtatDeJeu, 'worldMap'>, ref: RefDeLieu): string | null =>
+  (noeudDe(s.worldMap, ref) ? null : t('carte.refus.lieuInconnu', { lieu: ref.etablissement ?? ref.lieu }));
 
 export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
   return map.places.find((p) => p.id === id);

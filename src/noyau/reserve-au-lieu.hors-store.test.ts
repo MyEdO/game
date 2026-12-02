@@ -150,7 +150,7 @@ const extenue = (h: Combatant) => (h.conditions ?? []).find((c) => c.id === 'ext
 const dernier = (banc: Banc) => texteDe(banc.getState().journal[banc.getState().journal.length - 1]);
 const qualiteServie = (s: Pick<Jeu, 'compagnies' | 'worldMap'>, id: string) => {
   const m = reserveDuHeros(s, id)!.membre;
-  return serviceDuLieu(m.heros, m.lieu!.ref, s.worldMap, CATALOGUE).nuit.quality;
+  return serviceDuLieu(m.heros, m.lieu!.noeud, s.worldMap, CATALOGUE).nuit.quality;
 };
 
 describe('le logement de la réserve', () => {
@@ -200,7 +200,7 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [malade('malade')]);
     banc.getState().installerLeMembre('malade', a('relais'));
     recharger(banc);
-    expect(membre(banc, 'malade').lieu?.ref).toEqual(a('relais'));
+    expect(membre(banc, 'malade').lieu?.noeud).toEqual(a('relais'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
     expect(dureeDe(membre(banc, 'malade').heros)).toBe(4 * MINUTES_PER_DAY);
@@ -270,8 +270,8 @@ describe('le logement de la réserve', () => {
     try {
       expect(partie.envoyer({ type: 'installerLeMembre', args: ['blesse', a('village')] }).issue).toBe('appliquee');
       const [membreArrive] = reserveDuGroupe(partie.etat());
-      expect(membreArrive.lieu?.ref).toEqual(a('village'));
-      expect(membreArrive.sejoursPasses?.map((s) => [cleDuNoeud(s.ref), s.jusqua])).toEqual([[cleDuNoeud(a('chambre')), minute]]);
+      expect(membreArrive.lieu?.noeud).toEqual(a('village'));
+      expect(membreArrive.sejoursPasses?.map((s) => [cleDuNoeud(s.noeud), s.jusqua])).toEqual([[cleDuNoeud(a('chambre')), minute]]);
       expect(partie.etat().gameTime).toBe(minute);
       expect(partie.etat().lastUpkeepDay).toBe(dayIndex(minute) - 1);
       expect(rations(partie.etat().party[0])).toBe(3);
@@ -291,7 +291,7 @@ describe('le logement de la réserve', () => {
       draineCascade(reprise.etat, 200, () => 1);
 
       const [membreArrive] = reserveDuGroupe(reprise.etat());
-      expect(membreArrive.lieu?.ref).toEqual(a('village'));
+      expect(membreArrive.lieu?.noeud).toEqual(a('village'));
       expect(membreArrive.sejoursPasses).toBeUndefined();
       expect(rations(membreArrive.heros)).toBe(2);
       expect(membreArrive.heros.wounds.current).toBeGreaterThan(3);
@@ -323,7 +323,7 @@ describe('le logement de la réserve', () => {
   it('au village, le repas offert sans couchage : le membre mange, mais ne dort pas et ne récupère pas', () => {
     const banc = bancALaReserve([hero('temoin')], [blesse('blesse')]);
     banc.getState().installerLeMembre('blesse', a('village'));
-    expect(membre(banc, 'blesse').lieu?.ref).toEqual(a('village'));
+    expect(membre(banc, 'blesse').lieu?.noeud).toEqual(a('village'));
 
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
@@ -447,8 +447,8 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [hero('membre')]);
     const refus: [string, RefDeLieu, string][] = [
       ['temoin', a('auberge-payante'), t('pf.horsDeLaReserve')],
-      ['membre', a('nulle-part'), t('reserve.lieuInconnu', { lieu: 'nulle-part' })],
-      ['membre', { lieu: lieuDeTest('ailleurs') }, t('reserve.lieuInconnu', { lieu: 'ailleurs' })],
+      ['membre', a('nulle-part'), t('carte.refus.lieuInconnu', { lieu: 'nulle-part' })],
+      ['membre', { lieu: lieuDeTest('ailleurs') }, t('carte.refus.lieuInconnu', { lieu: 'ailleurs' })],
       ['membre', a('auberge-payante'), t('reserve.lieuPayant', { lieu: 'auberge-payante' })],
     ];
     for (const [id, logement, message] of refus) {
@@ -463,8 +463,8 @@ describe('le logement de la réserve', () => {
     const banc = bancALaReserve([hero('temoin')], [blesse('client'), blesse('passant')]);
     banc.getState().installerLeMembre('client', a('echoppe'));
     banc.getState().installerLeMembre('passant', { lieu: AUTRE_LIEU });
-    expect(membre(banc, 'client').lieu?.ref).toEqual(a('echoppe'));
-    expect(membre(banc, 'passant').lieu?.ref).toEqual({ lieu: AUTRE_LIEU });
+    expect(membre(banc, 'client').lieu?.noeud).toEqual(a('echoppe'));
+    expect(membre(banc, 'passant').lieu?.noeud).toEqual({ lieu: AUTRE_LIEU });
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     draineCascade(banc.getState);
     for (const id of ['client', 'passant']) {
@@ -482,7 +482,7 @@ describe('le logement de la réserve', () => {
     expect(placeDuHeros(etat, 'mangeur')?.ou).toBe('reserve');
     const m = reserveDuGroupe(etat).find((r) => r.heros.id === 'mangeur')!;
     expect(m.lieu).toEqual(membre(banc, 'mangeur').lieu);
-    const service = serviceDuLieu(m.heros, m.lieu!.ref, etat.worldMap, CATALOGUE);
+    const service = serviceDuLieu(m.heros, m.lieu!.noeud, etat.worldMap, CATALOGUE);
     expect(service.pitance).toBe('repas');
     expect(service.couchage).not.toBeNull();
   });
@@ -497,12 +497,12 @@ describe('le logement de la réserve', () => {
       return lireSave(JSON.stringify(s), null, CATALOGUE);
     };
     const avecLieu = (lieu: unknown) => lire((s) => { (s.data.compagnies![0].reserve[0] as { lieu: unknown }).lieu = lieu; });
-    const { ref, depuis } = membre(banc, 'mangeur').lieu!;
-    expect(typeof avecLieu({ ref, depuis })).toBe('object');
+    const { noeud, depuis } = membre(banc, 'mangeur').lieu!;
+    expect(typeof avecLieu({ noeud, depuis })).toBe('object');
     expect(avecLieu({ depuis })).toBe('sceneInvalide');
-    expect(avecLieu({ ref, depuis: 'hier' })).toBe('sceneInvalide');
-    expect(avecLieu({ ref: a('nulle-part'), depuis })).toBe('sceneInvalide');
-    expect(avecLieu({ ref: { lieu: 'ailleurs' }, depuis })).toBe('sceneInvalide');
+    expect(avecLieu({ noeud, depuis: 'hier' })).toBe('sceneInvalide');
+    expect(avecLieu({ noeud: a('nulle-part'), depuis })).toBe('sceneInvalide');
+    expect(avecLieu({ noeud: { lieu: 'ailleurs' }, depuis })).toBe('sceneInvalide');
     expect(lire((s) => { (s.data.worldMap!.places[0].services![0] as { rest: unknown }).rest = { quality: 'BOGUS', offres: 42 }; })).toBe('sceneInvalide');
   });
 
@@ -522,7 +522,7 @@ describe('le logement de la réserve', () => {
     expect(avecSejours([{ ...sejour, jusqua: sejour.depuis }])).toBe('sceneInvalide');
     expect(avecSejours([sejour, sejour])).toBe('sceneInvalide');
     expect(avecSejours([{ ...sejour, jusqua: snap.gameTime + 1 }])).toBe('sceneInvalide');
-    expect(avecSejours([{ ...sejour, ref: a('nulle-part') }])).toBe('sceneInvalide');
+    expect(avecSejours([{ ...sejour, noeud: a('nulle-part') }])).toBe('sceneInvalide');
   });
 
   it('réinstallé au même établissement, le membre garde son arrivée sans archiver de séjour', () => {
@@ -531,7 +531,7 @@ describe('le logement de la réserve', () => {
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1) - 1);
     banc.getState().installerLeMembre('membre', a('relais'));
     const apres = membre(banc, 'membre');
-    expect(apres.lieu).toEqual({ ref: a('relais'), depuis: 0 });
+    expect(apres.lieu).toEqual({ noeud: a('relais'), depuis: 0 });
     expect(apres.sejoursPasses).toBeUndefined();
     banc.getState().installerLeMembre('membre');
     expect(membre(banc, 'membre').sejoursPasses).toBeUndefined();
@@ -624,11 +624,11 @@ describe('le repos posé à un établissement de la carte de l’état', () => {
     banc.getState().installerLeMembre('blesse', a('relais'));
     banc.getState().avancerLHorloge(aubeApresNuits(0, 1));
     banc.getState().installerLeMembre('blesse', a('village'));
-    expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.ref)).toEqual([a('relais')]);
+    expect(membre(banc, 'blesse').sejoursPasses?.map((s) => s.noeud)).toEqual([a('relais')]);
     const partie = creerPartie(banc.getState(), ENTREES);
     try {
       const repos = { quality: 'grande' as const, offres: [offre('chambre'), offre('repas')] };
-      expect(partie.poserLeReposDeLEtablissement(a('nulle-part'), repos).refus).toBe(t('reserve.lieuInconnu', { lieu: 'nulle-part' }));
+      expect(partie.poserLeReposDeLEtablissement(a('nulle-part'), repos).refus).toBe(t('carte.refus.lieuInconnu', { lieu: 'nulle-part' }));
       expect(partie.poserLeReposDeLEtablissement(a('chambre'), { offres: [offre('chambre', 2)] }).refus).toBe(t('reserve.lieuPayant', { lieu: 'chambre' }));
       expect(partie.poserLeReposDeLEtablissement(a('chambre'), { offres: [offre('repas')] }).refus).toBe(t('reserve.lieuACiel', { lieu: 'chambre' }));
       expect(partie.poserLeReposDeLEtablissement(a('relais'), repos).refus).toBe(t('jet.ferme.etapesDues'));

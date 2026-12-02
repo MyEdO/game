@@ -41,7 +41,7 @@ for (const [l, h] of [[1280, 720], [1920, 1080]]) {
       membres(e)[1].wounds.current = 3;
       membres(e)[2].traumas = [{ id: 'fracture-mineure-bras', label: 'Fracture mineure (bras)', recoveryDays: 20 }];
       const aLHospice = reserve(e).find((m) => m.heros.id === membres(e)[3].id);
-      aLHospice.lieu = { ref: { ...aLHospice.lieu.ref, etablissement: 'hospice' }, depuis: e.data.gameTime - 4 * 24 * 60 };
+      aLHospice.lieu = { noeud: { ...aLHospice.lieu.noeud, etablissement: 'hospice' }, depuis: e.data.gameTime - 4 * 24 * 60 };
       return e;
     });
     if (l === 1280) {

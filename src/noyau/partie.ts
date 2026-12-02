@@ -41,7 +41,7 @@ import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { installerLeReserviste, poserLeReposDeLEtablissement, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
+import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { ReposDAuberge } from './worldMap';
 
@@ -370,7 +370,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
           refus = pose.refus;
           return 'refusee';
         }
-        poserLeReposDeLEtablissement(set, pose);
+        set({ worldMap: pose.carte });
         return 'appliquee';
       });
       return refus === undefined ? resultat : { ...resultat, refus };

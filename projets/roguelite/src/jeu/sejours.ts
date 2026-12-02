@@ -10,7 +10,7 @@ export const SCENES_DE_SEJOUR = [sceneDeLAuberge(), sceneDeLHospice(soeurDeShall
 function installerAuLieu(e: PartieDuRoguelite, id: string, logement: RefDeLieu): string | null {
   const loge = () => {
     const lieu = reserveDuGroupe(e.etat).find((membre) => membre.heros.id === id)?.lieu;
-    return !!lieu && cleDuNoeud(lieu.ref) === cleDuNoeud(logement);
+    return !!lieu && cleDuNoeud(lieu.noeud) === cleDuNoeud(logement);
   };
   if (loge()) return null;
   const resultat = e.envoyer({ type: NOM_DE_VERBE.installerLeMembre, args: [id, logement] });

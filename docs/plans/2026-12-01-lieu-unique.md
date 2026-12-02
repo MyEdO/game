@@ -261,7 +261,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   (`compagnieDeLaPossession`) : avec N compagnies, une monture suit la sienne.
 - **Un établissement mène à sa scène.** `PlaceService.scene?: { id }` ; un `PlacePoi` qui vise un service mène
   à la scène de ce service. C'est le seul lien établissement → scène.
-- **Le logement d'un membre de réserve** : `MembreDeLaReserve.lieu` devient `{ ref: RefDeLieu; depuis }`. Sans
+- **Le logement d'un membre de réserve** : `MembreDeLaReserve.lieu` devient `{ noeud: RefDeLieu; depuis }` (la clé `ref` est une graphie de référence que refuse `src/data/grammaire-guard.test.ts`). Sans
   logement, un membre est à la position de sa compagnie. Le repos et la qualité se lisent sur l'établissement, dans
   la `worldMap` de l'état, sauvée avec la partie : c'est la réponse au motif de #5302, ne pas dépendre du registre au
   rechargement. Les veilleurs sont les PNJ de la scène de l'établissement ; le projet ré-enregistre ses scènes à

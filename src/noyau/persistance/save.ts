@@ -32,7 +32,7 @@ import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { z } from 'zod';
 import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
 import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
-import { idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -236,7 +236,7 @@ export function lireSave(brut: string, formatDuContenu: string | null, cat: Cata
 /** Le logement d'un membre de la réserve (`Logement`) à la frontière de la save : le nœud de la carte et la minute
  *  d'arrivée. MyEdO/game#5302 ; MyEdO/game#5474 */
 const logementSchema = z.strictObject({
-  ref: z.strictObject({ lieu: idDeLieuSchema, etablissement: idDEtablissementSchema.optional() }),
+  noeud: refDeLieuEtatSchema,
   depuis: z.number(),
 });
 
@@ -267,7 +267,7 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
       const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
       if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
         || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)
-        || ![...(lieux.data.lieu ? [lieux.data.lieu] : []), ...(lieux.data.sejoursPasses ?? [])].every(({ ref }) => resolu(ref))) return true;
+        || ![...(lieux.data.lieu ? [lieux.data.lieu] : []), ...(lieux.data.sejoursPasses ?? [])].every(({ noeud }) => resolu(noeud))) return true;
     }
   }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);

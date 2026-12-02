@@ -6,7 +6,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import { carteAvecLeNoeud, type WorldMap } from './worldMap';
+import { carteAvecLeNoeud, refusDuNoeud, type WorldMap } from './worldMap';
 import type { OpDeLaTenue } from '../engine/ops';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -14,7 +14,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { noeudDe, tenantDesigne } from '../engine/factions';
+import { tenantDesigne } from '../engine/factions';
 import { t } from '../i18n';
 
 type ChangerDeTenant = Extract<OpDeLaTenue, { op: 'changerDeTenant' }>;
@@ -31,10 +31,6 @@ function avecLesPresences<P extends { presences?: Id<'faction'>[] }>(p: P, ecrir
 /** La carte `carte` où les présences du nœud `ref` deviennent `ecrire(les siennes)`. */
 const carteRepeuplee = (carte: WorldMap, ref: RefDeLieu, ecrire: (presences: Presences) => Id<'faction'>[]): WorldMap =>
   carteAvecLeNoeud(carte, ref, (noeud) => avecLesPresences(noeud, ecrire));
-
-/** Le refus d'une op qui désigne le nœud `ref` : la carte de l'état ne le porte pas. */
-const refusDuNoeud = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): string | null =>
-  (noeudDe(s.worldMap, ref) ? null : t('op.tenue.lieuInconnu', { lieu: ref.etablissement ?? ref.lieu }));
 
 /** Le refus d'une op qui désigne la faction `id` : le catalogue de la partie (`catalogueDu`) ne la porte pas. */
 const refusDeLaFaction = (s: Partial<CatalogueDeLaPartie>, id: Id<'faction'>): string | null =>
