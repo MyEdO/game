@@ -15,7 +15,7 @@
 import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
 import { couronnes } from './src/jeu/bourse.testkit';
-import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite } from './src/noyau';
+import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
 import { apprendreLaVoie, attendu, equiper } from './balayage';
 
 /** L'ordre où la stratégie bâtit, et l'or qu'elle garde pour les soins. */
@@ -91,7 +91,7 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
         }
       });
       for (const h of e.roster) {
-        while (J.suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
+        while (suivreLePlan(J.canalDAchat(e, h.c.id), h.c.id, J.selectionDuRoguelite(h)).achats.some((a) => a.genre === 'niveau'));
         apprendreLaVoie(e, h);
       }
       const prets = e.roster.filter((h) => J.disponible(h) && partant(h));

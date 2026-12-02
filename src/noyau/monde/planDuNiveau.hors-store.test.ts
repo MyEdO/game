@@ -64,6 +64,15 @@ describe('plan de carrière hors partie', () => {
     expect(perception).toBeGreaterThanOrEqual(10);
   });
 
+  it('en 5e, le remplissage étale ses pas : aucune Compétence reprise au pas suivant tant qu’une offre retenue est moins avancée', () => {
+    const c = chasseur('5e');
+    const etapes = planDuNiveau(c);
+    const cle = (x: (typeof etapes)[number]) => (x.genre === 'competence' ? `${x.ref.id}:${x.ref.spec ?? ''}` : x.genre === 'carac' ? x.id : x.genre);
+    const reprises = etapes.filter((x, i) => x.genre === 'competence' && i > 0 && cle(etapes[i - 1]) === cle(x));
+    expect(etapes.filter((x) => x.genre === 'competence').length).toBeGreaterThan(2);
+    expect(reprises).toEqual([]);
+  });
+
   it.each(['4e', '5e'] as const)('en %s, porterParLeBudget garde un reliquat inférieur au coût de l’étape suivante du plan', (procedure) => {
     const c = chasseur(procedure);
     const porte = porterParLeBudget(c, 1500);

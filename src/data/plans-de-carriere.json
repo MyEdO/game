@@ -1,5 +1,1514 @@
 [
   {
+    "id": "alchimiste",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège Doré",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json alchimiste-1 à alchimiste-4). #5600",
+    "carriere": {
+      "id": "alchimiste"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "metal"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "mage-de-guerre"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "metal"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "dexterite"
+      ],
+      "3": [
+        "force-mentale",
+        "initiative"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "chamane",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège d’Ambre",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chamane-1 à chamane-4). #5600",
+    "carriere": {
+      "id": "chamane"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "bete"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "mage-de-guerre"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "bete"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "agilite"
+      ],
+      "3": [
+        "force-mentale",
+        "initiative"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "chasseur",
+    "type": "plansDeCarriere",
+    "label": "Chasseur au tir",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du tireur de la carrière parmi ceux du niveau, puis le Projectiles du niveau, la Perception et la traque, puis Capacité de Tir et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chasseur-1 à chasseur-4). #5600",
+    "carriere": {
+      "id": "chasseur"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "trappeur"
+        }
+      ],
+      "2": [
+        {
+          "id": "tir-precis"
+        }
+      ],
+      "3": [
+        {
+          "id": "tireur-d-elite"
+        }
+      ],
+      "4": [
+        {
+          "id": "tir-sur"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "projectiles",
+          "spec": "fronde"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "survie-en-exterieur"
+        }
+      ],
+      "2": [
+        {
+          "id": "projectiles",
+          "spec": "arc"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "discretion",
+          "spec": "rurale"
+        }
+      ],
+      "3": [
+        {
+          "id": "projectiles",
+          "spec": "arc"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "pistage"
+        }
+      ],
+      "4": [
+        {
+          "id": "projectiles",
+          "spec": "arc"
+        },
+        {
+          "id": "pistage"
+        },
+        {
+          "id": "discretion",
+          "spec": "rurale"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "endurance",
+        "dexterite"
+      ],
+      "2": [
+        "capacite-de-tir",
+        "endurance"
+      ],
+      "3": [
+        "capacite-de-tir",
+        "initiative"
+      ],
+      "4": [
+        "capacite-de-tir",
+        "initiative"
+      ]
+    }
+  },
+  {
+    "id": "chasseur-de-primes",
+    "type": "plansDeCarriere",
+    "label": "Chasseur de primes",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de primes parmi ceux du niveau, puis Projectiles (Arbalète), Corps à corps et la traque, puis la Capacité de l'arme et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chasseur-de-primes-1 à chasseur-de-primes-4). #5600",
+    "carriere": {
+      "id": "chasseur-de-primes"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "frappe-assommante"
+        }
+      ],
+      "2": [
+        {
+          "id": "tireur-de-precision"
+        }
+      ],
+      "3": [
+        {
+          "id": "tir-precis"
+        }
+      ],
+      "4": [
+        {
+          "id": "tir-mortel"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "2": [
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        },
+        {
+          "id": "pistage"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        }
+      ],
+      "3": [
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        },
+        {
+          "id": "pistage"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "4": [
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        },
+        {
+          "id": "pistage"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "agilite"
+      ],
+      "2": [
+        "capacite-de-tir",
+        "capacite-de-combat"
+      ],
+      "3": [
+        "capacite-de-tir",
+        "force"
+      ],
+      "4": [
+        "capacite-de-tir",
+        "agilite"
+      ]
+    }
+  },
+  {
+    "id": "druide",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège de Jade",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json druide-1 à druide-4). #5600",
+    "carriere": {
+      "id": "druide"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "vie"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "mage-de-guerre"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "vie"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "initiative"
+      ],
+      "3": [
+        "force-mentale",
+        "sociabilite"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "duelliste",
+    "type": "plansDeCarriere",
+    "label": "Duelliste",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du bretteur parmi ceux du niveau, puis Corps à corps (au choix), l'Esquive et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json duelliste-1 à duelliste-4). #5600",
+    "carriere": {
+      "id": "duelliste"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "battement"
+        }
+      ],
+      "2": [
+        {
+          "id": "combat-instinctif"
+        }
+      ],
+      "3": [
+        {
+          "id": "riposte"
+        }
+      ],
+      "4": [
+        {
+          "id": "maitrise-du-combat"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "athletisme"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "athletisme"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "intuition"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "agilite"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "initiative"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "agilite"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "initiative"
+      ]
+    }
+  },
+  {
+    "id": "hierophante",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège Lumineux",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json hierophante-1 à hierophante-4). #5600",
+    "carriere": {
+      "id": "hierophante"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "lumiere"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "volonte-de-fer"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "lumiere"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "agilite"
+      ],
+      "3": [
+        "force-mentale",
+        "capacite-de-combat"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "ingenieur",
+    "type": "plansDeCarriere",
+    "label": "Ingénieur artilleur",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé de l'ingénieur parmi ceux du niveau, puis Projectiles (Poudre noire), l'ingénierie et la Compétence d'appoint, puis Capacité de Tir et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json ingenieur-1 à ingenieur-4). #5600",
+    "carriere": {
+      "id": "ingenieur"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "artilleur"
+        }
+      ],
+      "2": [
+        {
+          "id": "tireur-de-precision"
+        }
+      ],
+      "3": [
+        {
+          "id": "tireur-embusque"
+        }
+      ],
+      "4": [
+        {
+          "id": "rechargement-rapide"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "metier",
+          "spec": "ingenieur"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "2": [
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "projectiles",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "projectiles",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "metier",
+          "spec": "ingenieur"
+        }
+      ],
+      "4": [
+        {
+          "id": "projectiles",
+          "spec": "poudre-noire"
+        },
+        {
+          "id": "projectiles",
+          "spec": "ingenierie"
+        },
+        {
+          "id": "perception"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-tir",
+        "dexterite"
+      ],
+      "2": [
+        "capacite-de-tir",
+        "initiative"
+      ],
+      "3": [
+        "capacite-de-tir",
+        "dexterite"
+      ],
+      "4": [
+        "capacite-de-tir",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "joueur-d-epee",
+    "type": "plansDeCarriere",
+    "label": "Joueur d’épée",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé de l'épéiste parmi ceux du niveau, puis Corps à corps (Deux mains), l'Esquive et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json joueur-d-epee-1 à joueur-d-epee-4). #5600",
+    "carriere": {
+      "id": "joueur-d-epee"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "guerrier-ne"
+        }
+      ],
+      "2": [
+        {
+          "id": "coup-puissant"
+        }
+      ],
+      "3": [
+        {
+          "id": "inebranlable"
+        }
+      ],
+      "4": [
+        {
+          "id": "coeur-vaillant"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "commandement"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "commandement"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "force"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "initiative"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "force"
+      ]
+    }
+  },
+  {
+    "id": "medecin",
+    "type": "plansDeCarriere",
+    "label": "Médecin",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du médecin parmi ceux du niveau, puis Guérison et ses savoirs, puis Dextérité ou Intelligence et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json medecin-1 à medecin-4). #5600",
+    "carriere": {
+      "id": "medecin"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "pansement-de-fortune"
+        }
+      ],
+      "2": [
+        {
+          "id": "chirurgie"
+        }
+      ],
+      "3": [
+        {
+          "id": "perspicace"
+        }
+      ],
+      "4": [
+        {
+          "id": "doigts-de-fee"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "calme"
+        }
+      ],
+      "2": [
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "savoir",
+          "spec": "remedes"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "3": [
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "savoir",
+          "spec": "remedes"
+        },
+        {
+          "id": "calme"
+        }
+      ],
+      "4": [
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "savoir",
+          "spec": "remedes"
+        },
+        {
+          "id": "perception"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "dexterite",
+        "intelligence"
+      ],
+      "2": [
+        "intelligence",
+        "dexterite"
+      ],
+      "3": [
+        "intelligence",
+        "initiative"
+      ],
+      "4": [
+        "dexterite",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "nonne",
+    "type": "plansDeCarriere",
+    "label": "Nonne soignante",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé de la religieuse parmi ceux du niveau (Béni et Invocation de toute divinité offerte), puis Prière, Guérison et la Compétence d'appoint, puis Force Mentale ou la Caractéristique d'entrée, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json nonne-1 à nonne-4). #5600",
+    "carriere": {
+      "id": "nonne"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "beni"
+        }
+      ],
+      "2": [
+        {
+          "id": "invocation"
+        }
+      ],
+      "3": [
+        {
+          "id": "coeur-vaillant"
+        }
+      ],
+      "4": [
+        {
+          "id": "ame-pure"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "priere"
+        },
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "calme"
+        }
+      ],
+      "2": [
+        {
+          "id": "priere"
+        },
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "corps-a-corps"
+        }
+      ],
+      "3": [
+        {
+          "id": "priere"
+        },
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "4": [
+        {
+          "id": "priere"
+        },
+        {
+          "id": "guerison"
+        },
+        {
+          "id": "calme"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "sociabilite",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "sociabilite"
+      ],
+      "3": [
+        "force-mentale",
+        "initiative"
+      ],
+      "4": [
+        "force-mentale",
+        "endurance"
+      ]
+    }
+  },
+  {
+    "id": "pretre-guerrier",
+    "type": "plansDeCarriere",
+    "label": "Prêtre guerrier",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du prêtre guerrier parmi ceux du niveau (Béni et Invocation de toute divinité offerte), puis Corps à corps (au choix), Prière et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json pretre-guerrier-1 à pretre-guerrier-4). #5600",
+    "carriere": {
+      "id": "pretre-guerrier"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "beni"
+        }
+      ],
+      "2": [
+        {
+          "id": "invocation"
+        }
+      ],
+      "3": [
+        {
+          "id": "coeur-vaillant"
+        }
+      ],
+      "4": [
+        {
+          "id": "haine-sacree"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "priere"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "priere"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "priere"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps"
+        },
+        {
+          "id": "priere"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "force-mentale"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "force"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "force-mentale"
+      ]
+    }
+  },
+  {
+    "id": "pyromancien",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège Flamboyant",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json pyromancien-1 à pyromancien-4). #5600",
+    "carriere": {
+      "id": "pyromancien"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "feu"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "mage-de-guerre"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "feu"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "agilite"
+      ],
+      "3": [
+        "force-mentale",
+        "initiative"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "ratier",
+    "type": "plansDeCarriere",
+    "label": "Ratier des caves",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de vermine parmi ceux du niveau, puis Corps à corps (Base), la Discrétion et l'Esquive, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json ratier-1 à ratier-4). #5600",
+    "carriere": {
+      "id": "ratier"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "resistance",
+          "spec": "maladie"
+        }
+      ],
+      "2": [
+        {
+          "id": "combattant-en-espace-clos"
+        }
+      ],
+      "3": [
+        {
+          "id": "dur-a-cuire"
+        }
+      ],
+      "4": [
+        {
+          "id": "robuste"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "projectiles",
+          "spec": "fronde"
+        },
+        {
+          "id": "discretion"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "discretion"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "pistage"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "capacite-de-tir"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "initiative"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "force"
+      ]
+    }
+  },
+  {
+    "id": "repurgateur",
+    "type": "plansDeCarriere",
+    "label": "Répurgateur",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de sorcières parmi ceux du niveau, puis Projectiles, Corps à corps et la Compétence d'appoint, puis la Capacité de l'arme et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json repurgateur-1 à repurgateur-4). #5600",
+    "carriere": {
+      "id": "repurgateur"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "determine"
+        }
+      ],
+      "2": [
+        {
+          "id": "tireur-de-precision"
+        }
+      ],
+      "3": [
+        {
+          "id": "impitoyable"
+        }
+      ],
+      "4": [
+        {
+          "id": "volonte-de-fer"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "intimidation"
+        },
+        {
+          "id": "perception"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "2": [
+        {
+          "id": "projectiles"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "perception"
+        }
+      ],
+      "3": [
+        {
+          "id": "projectiles"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "resistance"
+        }
+      ],
+      "4": [
+        {
+          "id": "projectiles"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "intimidation"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "force-mentale"
+      ],
+      "2": [
+        "capacite-de-tir",
+        "capacite-de-combat"
+      ],
+      "3": [
+        "capacite-de-tir",
+        "endurance"
+      ],
+      "4": [
+        "capacite-de-tir",
+        "force-mentale"
+      ]
+    }
+  },
+  {
     "id": "soldat",
     "type": "plansDeCarriere",
     "label": "Soldat de ligne",
@@ -83,6 +1592,310 @@
       "4": [
         "capacite-de-combat",
         "endurance"
+      ]
+    }
+  },
+  {
+    "id": "spirite",
+    "type": "plansDeCarriere",
+    "label": "Sorcier du Collège d’Améthyste",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json spirite-1 à spirite-4). #5600",
+    "carriere": {
+      "id": "spirite"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "harmonisation-aethyrique"
+        }
+      ],
+      "2": [
+        {
+          "id": "magie-des-arcanes",
+          "spec": "mort"
+        }
+      ],
+      "3": [
+        {
+          "id": "diction-instinctive"
+        }
+      ],
+      "4": [
+        {
+          "id": "mage-de-guerre"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "intuition"
+        }
+      ],
+      "4": [
+        {
+          "id": "focalisation",
+          "spec": "mort"
+        },
+        {
+          "id": "langue",
+          "spec": "magick"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "force-mentale",
+        "intelligence"
+      ],
+      "2": [
+        "force-mentale",
+        "agilite"
+      ],
+      "3": [
+        "force-mentale",
+        "initiative"
+      ],
+      "4": [
+        "force-mentale",
+        "intelligence"
+      ]
+    }
+  },
+  {
+    "id": "tueur",
+    "type": "plansDeCarriere",
+    "label": "Tueur nain",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du Tueur parmi ceux du niveau, puis Corps à corps, l'Esquive et la Compétence d'endurance, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json tueur-1 à tueur-4). #5600",
+    "carriere": {
+      "id": "tueur"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "tueur"
+        }
+      ],
+      "2": [
+        {
+          "id": "dur-a-cuire"
+        }
+      ],
+      "3": [
+        {
+          "id": "assaut-feroce"
+        }
+      ],
+      "4": [
+        {
+          "id": "maitrise-du-combat"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "resistance"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "resistance"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps",
+          "spec": "deux-mains"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "intuition"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "force"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "agilite"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "force"
+      ]
+    }
+  },
+  {
+    "id": "voleur",
+    "type": "plansDeCarriere",
+    "label": "Monte-en-l’air",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du voleur parmi ceux du niveau, puis Discrétion (Urbaine), l'Esquive ou l'escalade, puis Agilité et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json voleur-1 à voleur-4). #5600",
+    "carriere": {
+      "id": "voleur"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "chat-de-gouttiere"
+        }
+      ],
+      "2": [
+        {
+          "id": "discret"
+        }
+      ],
+      "3": [
+        {
+          "id": "pas-de-cote"
+        }
+      ],
+      "4": [
+        {
+          "id": "souplesse-feline"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "discretion",
+          "spec": "urbaine"
+        },
+        {
+          "id": "escalade"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "discretion",
+          "spec": "urbaine"
+        },
+        {
+          "id": "crochetage"
+        },
+        {
+          "id": "escamotage"
+        }
+      ],
+      "3": [
+        {
+          "id": "discretion",
+          "spec": "urbaine"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "projectiles",
+          "spec": "arbalete"
+        }
+      ],
+      "4": [
+        {
+          "id": "discretion",
+          "spec": "urbaine"
+        },
+        {
+          "id": "esquive"
+        },
+        {
+          "id": "escalade"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "agilite",
+        "initiative"
+      ],
+      "2": [
+        "agilite",
+        "dexterite"
+      ],
+      "3": [
+        "agilite",
+        "dexterite"
+      ],
+      "4": [
+        "agilite",
+        "initiative"
       ]
     }
   }

@@ -171,8 +171,8 @@ export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFerma
 }
 
 /** Le plan de carrière de `c` : celui que désigne `c.planDeCarriere` s'il vise sa carrière, sinon celui qui porte
- *  l'id de sa carrière (`plans-de-carriere.json`). */
-export function planDe(c: Combatant): PlanDeCarriere | undefined {
+ *  l'id de sa carrière (`plans-de-carriere.json`), le plan par défaut de la carrière. */
+export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>): PlanDeCarriere | undefined {
   const cat = catalogueDuProcessus();
   const designe = entreeDe('plansDeCarriere', c.planDeCarriere, cat);
   return designe?.carriere.id === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
@@ -239,8 +239,8 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
 
 /** Le plan conseillé du niveau courant de `c`, dans l'ordre où ses achats sont simulés : les pas de son plan de
  *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible ;
- *  puis, le niveau incomplet, un Talent du niveau et les Augmentations qui le complètent, départagés par `selection`
- *  puis par le rang du plan (`rangDansLePlan`) ; puis le niveau suivant. LDB 07 l.118-131 ; CRB 048 l.45 */
+ *  puis, le niveau incomplet, un Talent du niveau et les Augmentations qui le complètent, départagés par `selection`,
+ *  puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le niveau suivant. LDB 07 l.118-131 ; CRB 048 l.45 */
 export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true): EtapeDuPlan[] {
   const exigence = exigenceDuNiveau(c);
   if (!exigence) return [];
@@ -284,8 +284,8 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
   };
   const cleDe = ({ cible }: Cible) => cible.genre === 'carac' ? `carac:${cible.id}` : `competence:${refKey(cible.ref.id, cible.ref.spec)}`;
   const avant = (x: Cible, m: Cible) => completion
-    ? Number(x.cible.genre === 'carac') - Number(m.cible.genre === 'carac') || x.palier - m.palier || m.rang - x.rang || x.points - m.points
-    : x.palier - m.palier || m.rang - x.rang || m.points - x.points;
+    ? Number(x.cible.genre === 'carac') - Number(m.cible.genre === 'carac') || x.palier - m.palier || x.points - m.points || m.rang - x.rang
+    : x.palier - m.palier || m.points - x.points || m.rang - x.rang;
   const ciblee = (cible: CibleDuPas, o: { label: string; points: number; geste: GesteDAchatDeProgression }): Cible => ({
     cible, label: o.label, points: o.points, geste: o.geste, palier: Number(selection(cible)), rang: rang(cible),
   });

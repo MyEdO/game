@@ -8,12 +8,11 @@ import {
   planDuNiveau,
   prixDuSort,
   prochainPas,
-  suivreLePlanDuNoyau,
   talentDeCombat,
   progression,
   type AchatAuNoyau,
+  type CanalDAchat,
   type CibleDuPas,
-  type EtapeDuPlan,
   type OffreDeCompetence,
   type Progression,
   type SelectionDuJeu,
@@ -141,21 +140,11 @@ export function effetDeLAvancement(h: Heros, a: Avancement) {
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
  *  prend pour compléter le niveau (`pourLeNiveau`). */
 export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
-  const plan = planVersLeNiveau(h).etapes;
+  const plan = planDuNiveau(h.c, selectionDuRoguelite(h));
   const prise = (ref: { id: string; spec?: string }) => plan.some((x) => x.genre === 'competence' && x.ref.id === ref.id && memeSpecialisation(x.ref.spec, ref.spec));
   return offresDeCarriere(h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
 
-/** Le plan conseillé, sous la sélection du roguelite (`selectionDuRoguelite`). */
-export function planVersLeNiveau(h: Heros): { etapes: EtapeDuPlan[]; total: number } {
-  const etapes = planDuNiveau(h.c, selectionDuRoguelite(h));
-  return { etapes, total: etapes.reduce((s, x) => s + x.cout, 0) };
-}
-
-/** Suit le plan conseillé par `acheter` (`suivreLePlanDuNoyau`) : les étapes prises (la dernière peut l'être en
- *  partie), les PX débités, et le refus qui l'a arrêté. */
-export function suivreLePlan(e: PartieDuRoguelite, heroId: string): { achats: EtapeDuPlan[]; cout: number; refus: string | null } {
-  const h = heros(e, heroId);
-  if (!h) return { achats: [], cout: 0, refus: 'Héros introuvable.' };
-  return suivreLePlanDuNoyau({ etat: () => e.etat, acheter: (a) => acheter(e, heroId, a) }, heroId, selectionDuRoguelite(h));
-}
+/** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie et
+ *  l'achat du roguelite (`acheter`), qui garde ses refus propres. */
+export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat => ({ etat: () => e.etat, acheter: (a) => acheter(e, heroId, a) });

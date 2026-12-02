@@ -512,6 +512,7 @@ export {
   simulerUnPas,
   suivreLePlan,
   type AchatAuNoyau,
+  type CanalDAchat,
   type CibleDuPas,
   type EtapeDuPlan,
   type Exigence,

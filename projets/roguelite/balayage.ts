@@ -17,7 +17,8 @@ import {
   allure,
   ARMURES_DE_LA_FORGE,
   armuresEnVente,
-  suivreLePlan,
+  canalDAchat,
+  selectionDuRoguelite,
   type Destination,
   type IdBatiment,
   type Role,
@@ -34,7 +35,7 @@ import {
   type Profil,
 } from './src/jeu';
 import { poserLaBourse, poserLesTrophees } from './src/jeu/bourse.testkit';
-import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, type Combatant } from './src/noyau';
+import { combattreEnAuto, nomDeCreature, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, suivreLePlan, type Combatant } from './src/noyau';
 /** Le héros `h` apprend à la Salle d'armes le Talent de sa voie et les sorts qu'elle lui propose, s'il en a une. */
 export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
@@ -70,7 +71,7 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
     const h = recrue(e, offertes[i % offertes.length]);
     h.c.xp = 1e6;
-    while (suivreLePlan(e, h.c.id).achats.some((a) => a.genre === 'niveau'));
+    while (suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(h)).achats.some((a) => a.genre === 'niveau'));
     apprendreLaVoie(e, h);
     equiper(e, h);
     return h.c;

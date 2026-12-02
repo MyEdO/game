@@ -5,7 +5,7 @@
  * (`./ui/ecran`) et montés sur les pièces du kit (`./ui/pieces`).
  */
 import * as J from './jeu';
-import type { CharKey } from './noyau';
+import { suivreLePlan, type CharKey } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
@@ -162,7 +162,9 @@ function demarrer(): void {
         return agir(() => { const r = J.acheterUnPas(etat, id, cible); return [r.fois ? `+${r.fois} Augmentation${r.fois > 1 ? 's' : ''} pour ${r.cout} PX.` : '', r.refus ?? ''].filter(Boolean).join(' '); });
       }
       case 'plan': return agir(() => {
-        const r = J.suivreLePlan(etat, id);
+        const h = etat.roster.find((x) => x.c.id === id);
+        if (!h) return 'Héros introuvable.';
+        const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(h));
         const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
         return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refus ?? ''].filter(Boolean).join(' ');
       });
