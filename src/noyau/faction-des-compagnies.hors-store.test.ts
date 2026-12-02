@@ -15,7 +15,7 @@ import { engage } from './creation/engagement.testkit';
 import { deuxCompagnies } from './compagnies.testkit';
 import { avecLaPosition, compagnieParId, factionDuMembre, placeDuHeros } from './compagnies';
 import { jouerLaCompagnie } from './partyFlow';
-import { tenueDuLieuEnVue } from './lieuEnVue';
+import { tenueDuLieu } from './carteEnVue';
 import { lireSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
@@ -132,7 +132,7 @@ describe('#5474 — la faction d’une compagnie posée est présente à son nœ
 
   it('la tenue du lieu en vue nomme les présences déclarées, puis la faction de la compagnie posée', () => {
     jouer(changerDeFaction(CONFRERIE));
-    expect(tenueDuLieuEnVue(g())?.presentes).toEqual([{ id: GUILDE, nom: 'La guilde' }, { id: CONFRERIE, nom: 'La confrérie' }]);
+    expect(tenueDuLieu(g(), BOURG).presentes).toEqual([{ id: GUILDE, nom: 'La guilde' }, { id: CONFRERIE, nom: 'La confrérie' }]);
   });
 });
 
