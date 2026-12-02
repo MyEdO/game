@@ -23,8 +23,7 @@ import { campaignStart } from '../engine/clock';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
-import { weather } from '../data';
-import { weatherFromRoll, type Season } from '../engine/travelStages';
+import { weatherFromRoll } from '../engine/travelStages';
 import { buildAuthorPerilSteps } from './authorPerils';
 import { DE_NON_NOMME } from './monde/etalLot';
 import type { MapRoute } from './worldMap';
@@ -540,7 +539,7 @@ describe('#1426 Q2 — le pourcentage d’auteur se lit « dé ≤ nombre visé 
  */
 describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => {
   it('Météo : les 4 saisons couvrent 1..100 sans trou ni chevauchement (table DÉRIVÉE de la donnée)', () => {
-    for (const saison of weather) {
+    for (const saison of get().catalogue['weather.json'].seasons) {
       const def = tableStepDef(`stage-weather-${saison.id}`)!;
       expect(def, `table de saison « ${saison.id} » enregistrée`).toBeTruthy();
       expect(def.rows[0].min).toBe(1);
@@ -551,24 +550,24 @@ describe('#1426 — la POSE fonctionne sur les tables de monde migrées', () => 
 
   it('Météo : CHAQUE ligne de CHAQUE saison est atteignable à la pose (aucun mod saisonnier)', () => {
     const inatteignables: string[] = [];
-    for (const saison of weather) {
+    for (const saison of get().catalogue['weather.json'].seasons) {
       const tableId = `stage-weather-${saison.id}`;
       const def = tableStepDef(tableId)!;
       for (const row of def.rows) {
         const nat = naturalRollForTableRow({ tableId }, row);
         if (nat == null) inatteignables.push(`${tableId}/${row.id}`);
-        else expect(weatherFromRoll(nat, saison.id as Season)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
+        else expect(weatherFromRoll(nat, saison.id, get().catalogue)).toBe(row.id); // le naturel proposé DONNE bien cette ligne
       }
     }
     expect(inatteignables, 'une ligne qu’aucun dé ne peut viser rend la pose menteuse').toEqual([]);
   });
 
   it('Météo : le dé POSÉ décide de la météo — la table et le résolveur d’origine s’accordent', () => {
-    for (const saison of weather) {
+    for (const saison of get().catalogue['weather.json'].seasons) {
       const tableId = `stage-weather-${saison.id}`;
       for (const face of [1, 25, 50, 75, 100]) {
         const r = rollTableStep({ tableId, forcedRoll: face }, deFixe(face));
-        expect(r.id).toBe(weatherFromRoll(face, saison.id as Season));
+        expect(r.id).toBe(weatherFromRoll(face, saison.id, get().catalogue));
       }
     }
   });
