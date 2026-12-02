@@ -394,7 +394,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
     groupe();
     denouements = [];
     // Le `Get` du banc lui-même, comme `brancherLeJeu` : la garde de réentrance de la sortie d'hôte est keyée par son identité.
-    setClotureDeCascade((done) => { denouements.push(done.title); dispatchCascadeDone(banc.getState, set, done); });
+    setClotureDeCascade((done) => { if (done) denouements.push(done.title); dispatchCascadeDone(banc.getState, set, done); });
   });
   const testDeForce: Flow = { kind: 'test', test: { characteristic: 'force' }, reussite: posee('force'), echec: posee('force') };
   /** La séquence du pilote, portée par l'Automate (aucun siège ne la tient : `openSequence` la pilote d'office). */
@@ -544,7 +544,7 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
 
   it('pilote imbriqué — `openSequence` en surface I dans un applier, dont l’applier ouvre le Test : pile [externe, imbriquée], ordre Test, imbriquée, externe, une fois chacun', () => {
     flowOuvert = testDeForce;
-    setClotureDeCascade((done) => { denouements.push(`${done.title}@${apples}`); dispatchCascadeDone(banc.getState, set, done); });
+    setClotureDeCascade((done) => { if (done) denouements.push(`${done.title}@${apples}`); dispatchCascadeDone(banc.getState, set, done); });
     expect(piloter(KIND_PILOTE_IMBRIQUE), 'rien n’est rendu').toBeUndefined();
     expect(get().pendingTest?.actorId, 'prémisse : l’applier imbriqué a ouvert le Test du Meneur').toBe(get().party[0].id);
     expect(apples, 'ni l’imbriquée ni l’externe ne jouent leur suite par-dessus le Test').toBe(2);
@@ -805,7 +805,7 @@ describe('#3981 — la clôture d’un jet hôte hors combat rend le slot à son
   it('#4429 — un hôte DERNIER dont la branche ouvre un Test : B suit l’hôte dans la MÊME séquence, qui se dénoue une fois à la fin', () => {
     const denouees: { titre: string; etapes: string[] }[] = [];
     setClotureDeCascade((done) => {
-      denouees.push({ titre: done.title, etapes: done.participants.map((s) => `${s.jet ?? s.id}${s.committed ? '[C]' : ''}`) });
+      if (done) denouees.push({ titre: done.title, etapes: done.participants.map((s) => `${s.jet ?? s.id}${s.committed ? '[C]' : ''}`) });
       dispatchCascadeDone(banc.getState, set, done);
     });
     const testB: Flow = { ...testDeForce, reussite: posee('B'), echec: posee('B') };
@@ -970,7 +970,7 @@ describe('#4248 — l’hôte d’incantation se clôt par la sortie d’hôte',
   it('#4429 — lanceur IA : le Tableau d’Imparfaite que pousse `applyCast` suit l’hôte dans SA séquence, dénouée une fois', () => {
     const denouees: string[][] = [];
     setClotureDeCascade((done) => {
-      denouees.push(done.participants.map((p) => `${p.kind}${p.committed ? '[C]' : ''}`));
+      if (done) denouees.push(done.participants.map((p) => `${p.kind}${p.committed ? '[C]' : ''}`));
       dispatchCascadeDone(banc.getState, banc.setState, done);
     });
     const { lanceur, cible } = duel(true);

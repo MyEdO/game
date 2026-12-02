@@ -103,13 +103,14 @@ function poser(valeur: number): void {
 }
 
 /** SUIT l'Action : marquages (`acted` false→true), restitutions (true→false), et l'état au PREMIER instant où
- *  une étape de sauvegarde de `porteurId` attend son dé — observé même quand le dé part d'office. */
+ *  une étape de sauvegarde de `porteurId` est publiée sans être appliquée — observé même quand le dé part d'office,
+ *  posé à l'arrivée du curseur (`cascade.poserLeCurseur`) avant que l'étape ne s'applique. */
 function suitLAction(porteurId: string): { vu: { marquages: number; restitutions: number; avantLeDe: { pb: number; marquages: number; restitutions: number } | null }; unsub: () => void } {
   const vu = { marquages: 0, restitutions: 0, avantLeDe: null as { pb: number; marquages: number; restitutions: number } | null };
   const unsub = banc.subscribe((s, p) => {
     if (p.battle?.acted === false && s.battle?.acted === true) vu.marquages++;
     if (p.battle?.acted === true && s.battle?.acted === false) vu.restitutions++;
-    const enAttente = s.pendingCascade?.participants.some((x) => x.kind === 'sauvegarde' && x.actorId === porteurId && x.de?.result == null);
+    const enAttente = s.pendingCascade?.participants.some((x) => x.kind === 'sauvegarde' && x.actorId === porteurId && !x.committed);
     const pb = s.battle?.combatants.find((c) => c.id === porteurId)?.wounds.current;
     if (enAttente && !vu.avantLeDe && pb !== undefined) vu.avantLeDe = { pb, marquages: vu.marquages, restitutions: vu.restitutions };
   });
@@ -770,7 +771,7 @@ describe('LE CHEMIN RÉEL : la queue du coup entre PAR LE HAUT dans `jetValider(
     const { vu, unsub } = suitLAction('demon');
     try {
       const demon = maillonSurDemon();
-      expect(vu.avantLeDe, 'avant le dé tiré d’office : le maillon n’a pas porté, l’Action n’est pas rendue').toEqual({ pb: 30, marquages: 1, restitutions: 0 });
+      expect(vu.avantLeDe, 'avant l’application du dé tiré d’office : le maillon n’a pas porté, l’Action n’est pas rendue').toEqual({ pb: 30, marquages: 1, restitutions: 0 });
       expect(banc.getState().pendingCascade, 'le dé est tiré d’office : aucune étape ne reste à jouer').toBeNull();
       const des = [...banc.getState().journal, ...(banc.getState().battle?.log ?? []).map((l) => l.entree)].filter((e) => e.sorte === 'de');
       expect(des, lignesLues().join(' | ')).toContainEqual(expect.objectContaining({ nom: 'demon', libelle: 'Sauvegarde' }));
