@@ -118,6 +118,7 @@ describe('#5474 — une rencontre entre deux compagnies au même lieu', () => {
     entrer({ compagnie: B, membres: ['b1'] });
     const combattants = g().battle!.combatants;
     expect([combattants.find((c) => c.id === 'b1')?.kind, combattants.find((c) => c.id === 'c1')?.kind]).toEqual(['ennemi', 'heros']);
+    expect(fenetreDuJeu(g())?.cle).toBe('debutDuRound');
     g().fenetreValider('debutDuRound');
     banc.jusquA((s) => !!s.battle?.over, 500);
     expect(g().battle?.over, 'la rencontre n’a pas atteint son issue').toBeTruthy();

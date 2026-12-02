@@ -53,7 +53,7 @@ page), intégrés en v3 sans troisième ronde.
 | Créer une compagnie, recruter (à gages), engager, mettre en réserve | `creerLaCompagnie`, `recruterLeHeros`, `engagerLeHeros`, `mettreEnReserve` (`src/noyau/actionsDuNoyau.ts:184-199`) | fusionné ; une compagnie se forme au lieu du groupe (`src/noyau/partyFlow.ts:1232`) |
 | Richesse de départ, gages hebdomadaires | `JeuOuvert.richesseDeDepartDeCompagnie` (`src/hote/partie.ts:19-26`), `src/noyau/gages.ts` | fusionné |
 | Carte du monde : lieux, routes en km, taille, richesse, services, tenant, présences | `WorldMap`, `MapPlace`, `MapRoute` (`src/noyau/worldMap.ts:70`, `:164`, `:196`) | fusionné ; une carte entre dans l'état partiel de `ouvrirAuGroupe` (`src/hote/partie.ts:131`), comme le roguelite (`projets/roguelite/src/noyau/partie.ts:100`) |
-| Factions, attitudes, tenant d'un lieu ; Effets de tenue | `src/data/factions.json` (2 entrées), `src/engine/factions.ts` (`tenantDe`, `attitudeEnvers`, `factionsPresentes`), ops `changerDeTenant`, `presenceDeFaction`, `poserAttitude` (`src/engine/faitsDOp.ts:41-43`, `src/noyau/tenueFlow.ts`) | fusionné (#5473) ; une compagnie n'a pas encore de faction (`Compagnie` sans champ) |
+| Factions, attitudes, tenant d'un lieu ; Effets de tenue | `src/data/factions.json` (2 entrées), `src/engine/factions.ts` (`tenantDe`, `attitudeEnvers`, `factionsPresentes`), ops `changerDeTenant`, `presenceDeFaction`, `poserAttitude` (`src/engine/faitsDOp.ts:41-43`, `src/noyau/tenueFlow.ts`) | fusionné (#5473) ; la faction de la compagnie du groupe par l'op `changerDeFaction` (L3g de #5474) |
 | Horloge et calendrier impérial | `src/engine/clock.ts`, geste `laisserPasserLeTemps` | fusionné |
 | Combat automatique entre la compagnie du groupe et une autre compagnie | `EncounterSpec.adversaire` (`src/noyau/monde/encounterAuthoring.ts:77-78`), `jouerLeCombat` (`src/hote/combat.ts:95`), prouvé par malepierre (`projets/malepierre/bataille.ts`) | fusionné ; 15 contre 15 : 10 à 20 s (`.claude/soldes/5203.md`) |
 | Rejeu d'un combat, écran d'une bande | `hotes/pions/rejeu.ts`, `bande.ts` | fusionné |
@@ -62,7 +62,7 @@ page), intégrés en v3 sans troisième ronde.
 ### 2.2 Ce qui manque au noyau pour qu'un monde vive sans joueur
 
 - **M1. Déplacer une compagnie qui n'est pas celle du groupe.** L'op `deplacerCompagnie` n'écrit que la compagnie du
-  groupe (`avecLaPosition`, `src/noyau/compagnies.ts:57` ; `src/noyau/lieuFlow.ts:59-66`) ; jouer une autre compagnie
+  groupe (`avecLaPosition`, `src/noyau/compagnies.ts:69` ; `src/noyau/lieuFlow.ts:59-66`) ; jouer une autre compagnie
   passe par l'écran du lieu (`refusDeJouerLaCompagnie`, `src/noyau/lieuFlow.ts:130`). Le voyage (`travelFlow`) ne
   mène que le groupe.
 - **M2. Une rencontre entre deux compagnies quelconques au même lieu**, aucune n'étant celle du groupe : le camp
@@ -73,7 +73,7 @@ page), intégrés en v3 sans troisième ronde.
   #5212).
 - **M4. Les ordres de l'IA hors combat** : choisir une destination, tenir, recruter, par les verbes du joueur et un
   profil fourni par le projet (#5214, tenu par le fil roguelite).
-- **M5. La faction d'une compagnie** : `Compagnie.faction` (design du lieu § 3.4), pas encore écrite.
+- **M5. La faction d'une compagnie** : `Compagnie.faction` (design du lieu § 3.4), posée pour la seule compagnie du groupe (L3g de #5474) ; la faction de toute compagnie va à N2.
 - **M6. Une partie sans siège joueur** : toute partie ouvre la compagnie du groupe (amendement A1 du lieu). Un
   observateur n'en joue aucune ; à mesurer au design de M3 (une compagnie du groupe vide, hors carte, suffit-elle ?).
 - **M7. Une vue du monde qui ne dépend pas du groupe.** `carteEnVue` (`src/noyau/carteEnVue.ts:94-98`) rend `null`
