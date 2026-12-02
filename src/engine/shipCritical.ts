@@ -20,10 +20,9 @@ import { findTableEntry } from './tables';
 import { applyOps, type GameOp } from './ops';
 import { shipHitLocation, type ShipRig, type ShipLocation } from './combat';
 import { poserEnjeu, type FlowTestNode } from './flowCore';
-import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
-import { memoParIdentite } from '../lib/memoParIdentite';
+import { categorieDeLaNiche, idsDesEtatsDuLivre } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteAvecPas } from '../data/schemas/grammaire/cle-d-espace';
 import { hullNavalTraits, shipHasNavalTrait } from './navalTraits';
@@ -130,14 +129,10 @@ export function opsDuCritiqueDeNavire(cle: string, cat: Catalogue = catalogueDuP
   return entreeDuCritiqueDeNavire(cle, cat)?.entree.ops ?? [];
 }
 
-const idsDesEtatsNavals = memoParIdentite((cat: Catalogue) => new Set<string>(
-  collectionDuCatalogue('etats', cat).filter(({ source }) => source?.book === 'mer-des-griffes').map(({ id }) => id),
-));
-
 /** MDG 13 l.655-699 */
 export function synchroniserLesEtatsNavals(cible: Combatant, source: Combatant, cat: Catalogue = catalogueDuProcessus()): void {
-  const idsNavals = idsDesEtatsNavals(cat);
-  if (!idsNavals.size) return;
+  const idsNavals = idsDesEtatsDuLivre('mer-des-griffes', cat);
+  if (!idsNavals?.size) return;
   const naval = (etat: ConditionInstance) => idsNavals.has(etat.id);
   cible.conditions = [...cible.conditions.filter((etat) => !naval(etat)), ...source.conditions.filter(naval).map((etat) => ({ ...etat }))];
 }

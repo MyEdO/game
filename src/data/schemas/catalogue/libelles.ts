@@ -4,6 +4,7 @@ import { CHAR_LABELS, type CharKey, type QualityInstance } from '../../../engine
 import { listeEt, t, type MsgKey } from '../../../i18n';
 import type { PlayerText } from '../../../i18n/playerText';
 import { garanti } from '../../../lib/garanti';
+import { memoParIdentite } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
@@ -14,7 +15,7 @@ import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/
 import { LIBELLE_AU_LABEL, SOURCES_DE_SPECS, type SourceDeSpecs } from '../grammaire/sourcesDeSpecs';
 import type { CountSpec, Sexe } from '../grammaire/valeurs';
 import { VOCABULAIRES } from '../grammaire/vocabulaires';
-import { entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
+import { collectionDuCatalogue, entreeBruteDe, entreeDe, entreeDeLaCollection, type Catalogue, type EntreeDuDataset } from './catalogue';
 import { estDotationDArgent, estMention, type BrancheDeDotation } from './objets';
 import type { SkillRef, TalentRef } from './refFormatLivre';
 
@@ -31,6 +32,19 @@ export function libelleOuAbsence(e: { label: string } | undefined, nature: Natur
 export function bookAbr(id: string | null | undefined, cat: Catalogue): PlayerText {
   return dataLabel(id ? entreeDe('books', id, cat)?.abbr : '', id ?? '');
 }
+
+const etatsParLivre = memoParIdentite((cat: Catalogue) => {
+  const index = new Map<string, Set<string>>();
+  for (const { id, source } of collectionDuCatalogue('etats', cat)) {
+    if (!source?.book) continue;
+    const ids = index.get(source.book) ?? new Set<string>();
+    ids.add(id);
+    index.set(source.book, ids);
+  }
+  return index;
+});
+
+export const idsDesEtatsDuLivre = (livre: string, cat: Catalogue): ReadonlySet<string> | undefined => etatsParLivre(cat).get(livre);
 
 export function charAbr(k: CharKey, cat: Catalogue): PlayerText {
   const caracteristique = entreeDe('characteristics', k, cat);

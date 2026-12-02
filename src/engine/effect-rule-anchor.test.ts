@@ -139,10 +139,10 @@ function unanchoredCallsites(): Callsite[] {
  */
 const BASELINE: string[] = [
   "engine/domainAttributes.ts | ops | { rng, idNeuf, label: 'Attribut de domaine', catalogue: cat }", // ops d'un Attribut de domaine de magie
-  'engine/shipCritical.ts | ops | { rng, idNeuf, hull }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
-  'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew }', // ops d'un critique de navire (équipage)
-  'engine/shipCritical.ts | set.shrapnelHit! | { rng, idNeuf }', // éclats d'un critique de navire (le `!` tient l'anomalie NOMMÉE juste au-dessus : un jeu sans `shrapnelHit` ne peut pas porter d'Éclats)
-  'engine/shipCritical.ts | extra.ops | { rng, idNeuf }', // ops d'un critique de navire supplémentaire
+  'engine/shipCritical.ts | ops | { rng, idNeuf, hull, catalogue: cat }', // conséquence du coup à l'équipage d'un critique de navire (branche d'échec du nœud, ou ops certaines) ; la COQUE entre au contexte depuis #1657 B3-2b-c (la hauteur de chute se lit par sa Taille, MDG 13 l.684)
+  'engine/shipCritical.ts | crit.ops | { rng, idNeuf, crew, catalogue: cat }', // ops d'un critique de navire (équipage)
+  'engine/shipCritical.ts | set.shrapnelHit! | { rng, idNeuf, catalogue: cat }', // éclats d'un critique de navire (le `!` tient l'anomalie NOMMÉE juste au-dessus : un jeu sans `shrapnelHit` ne peut pas porter d'Éclats)
+  'engine/shipCritical.ts | extra.ops | { rng, idNeuf, catalogue: cat }', // ops d'un critique de navire supplémentaire
   "noyau/monde/aiSpellValue.ts | [...ops] | { idNeuf: fabriqueLocale('simulation'), caster: c, rng: makeRNG(GRAINE_DU_CLONE) }", // simulation d'IA sur un CLONE — jamais affichée au joueur
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | contexte', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
