@@ -19,6 +19,7 @@ import type { WorldMap, MapPlace, PlacePoi } from './worldMap';
 import type { SeatAssignments } from './monde/seating';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { catalogueDuBanc } from './banc.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -578,7 +579,7 @@ describe('validateScene', () => {
 describe('validateScene — POI de plan (#345 phase 5)', () => {
   // `services` : le lieu doit RÉSOUDRE (`placeServices`) la cible d'un POI de service (#360 — un POI
   // peut aussi cibler le port/marché AUTOMATIQUES du lieu, `port`/`marche`, sans service déclaré).
-  const place = (poi: MapPlace['poi'], services?: MapPlace['services']): MapPlace => ({ id: 'lieu', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, poi, services });
+  const place = (poi: MapPlace['poi'], services?: MapPlace['services']): MapPlace => ({ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, poi, services });
   const wm = (poi: MapPlace['poi'], services?: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [place(poi, services)], routes: [] });
 
   it('POI bien formé ciblant une scène du projet → aucune erreur', () => {
@@ -589,7 +590,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   it('POI bien formé ciblant un établissement DÉCLARÉ par le lieu, sans libellé → aucune erreur', () => {
     const w = validateScene([base()], wm(
       [{ id: 'poi-1', pos: { x: 10, y: 10 }, service: { id: 'auberge-miteuse' } }],
-      [{ id: 'auberge-miteuse', kind: { id: 'auberge' }, label: 'Les lits miteux' }],
+      [{ id: etablissementDeTest('auberge-miteuse'), kind: { id: 'auberge' }, label: 'Les lits miteux' }],
     ));
     expect(w.filter((x) => x.level === 'error')).toEqual([]);
   });
@@ -598,7 +599,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], {
       id: 'w', label: 'Carte',
       places: [{
-        id: 'lieu', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' },
+        id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' },
         port: { ref: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
         poi: [{ id: 'poi-1', pos: { x: 10, y: 10 }, service: { id: 'port' } }],
       }],
@@ -621,8 +622,8 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], {
       id: 'w', label: 'Carte', routes: [],
       places: [
-        { ...place([{ id: 'poi-1', label: 'A', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } }]), id: 'lieu-1', label: 'Lieu 1' },
-        { ...place([{ id: 'poi-1', label: 'B', pos: { x: 2, y: 2 }, sceneId: { id: 'A' } }]), id: 'lieu-2', label: 'Lieu 2' },
+        { ...place([{ id: 'poi-1', label: 'A', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } }]), id: lieuDeTest('lieu-1'), label: 'Lieu 1' },
+        { ...place([{ id: 'poi-1', label: 'B', pos: { x: 2, y: 2 }, sceneId: { id: 'A' } }]), id: lieuDeTest('lieu-2'), label: 'Lieu 2' },
       ],
     });
     expect(w.filter((x) => x.level === 'error')).toEqual([
@@ -644,7 +645,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], wm([
       { id: 'poi-1', pos: { x: 1, y: 1 }, sceneId: { id: 'A' } } as unknown as PlacePoi,
       { id: 'poi-2', label: 'Copie', pos: { x: 2, y: 2 }, service: { id: 'auberge' } } as unknown as PlacePoi,
-    ], [{ id: 'auberge', kind: { id: 'auberge' } }]));
+    ], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
     expect(msgs(w).filter((m) => /« label »/.test(m))).toEqual([
       expect.stringContaining('un point d’intérêt qui mène à une scène porte son « label »'),
       expect.stringContaining('un point d’intérêt qui vise un service ne porte aucun « label »'),
@@ -657,7 +658,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   });
 
   it('POI vers un établissement que le lieu ne déclare pas → erreur du SCHÉMA (les établissements du lieu nommés) et du lieu', () => {
-    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'nawak' } }], [{ id: 'auberge', kind: { id: 'auberge' } }]));
+    const w = validateScene([base()], wm([{ id: 'poi-1', pos: { x: 1, y: 1 }, service: { id: 'nawak' } }], [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
     const erreurs = msgs(w.filter((x) => x.level === 'error'));
     expect(erreurs.some((m) => /nawak/.test(m) && /établissements du lieu/.test(m)), erreurs.join('\n')).toBe(true);
     expect(erreurs).toContain('POI « nawak » → service absent du lieu « nawak »');
@@ -669,7 +670,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   });
 
   it('deux établissements du même id dans un lieu → erreur du SCHÉMA', () => {
-    const w = validateScene([base()], wm(undefined, [{ id: 'auberge', kind: { id: 'auberge' } }, { id: 'auberge', kind: { id: 'auberge' } }]));
+    const w = validateScene([base()], wm(undefined, [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }, { id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]));
     expect(msgs(w.filter((x) => x.level === 'error')).some((m) => /« auberge » dupliqué/.test(m))).toBe(true);
   });
 
@@ -677,7 +678,7 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
     const w = validateScene([base()], {
       id: 'w', label: 'Carte', routes: [],
       places: [{
-        ...place(undefined, [{ id: 'port', kind: { id: 'temple' } }]),
+        ...place(undefined, [{ id: etablissementDeTest('port'), kind: { id: 'temple' } }]),
         port: { ref: undefined, taille: 1, richesse: 1, production: [] } as unknown as MapPlace['port'],
       }],
     });
@@ -687,9 +688,9 @@ describe('validateScene — POI de plan (#345 phase 5)', () => {
   it('établissement sous l’id `auberge` alors que la scène du lieu offre l’auberge : refusé en doublon s’il n’héberge pas, l’auberge de la scène refusée s’il héberge', () => {
     const scene = { ...base(), rest: { auberge: true } };
     const erreurs = (services: MapPlace['services']) => msgs(validateScene([scene], wm(undefined, services)).filter((x) => x.level === 'error'));
-    expect(erreurs([{ id: 'auberge', kind: { id: 'temple' } }]), 'un temple nommé « auberge » croise l’auberge de la scène')
+    expect(erreurs([{ id: etablissementDeTest('auberge'), kind: { id: 'temple' } }]), 'un temple nommé « auberge » croise l’auberge de la scène')
       .toEqual(['Lieu « Lieu » → deux services du lieu portent l’identifiant « auberge »']);
-    expect(erreurs([{ id: 'auberge', kind: { id: 'auberge' } }]), 'l’auberge déclarée porte seule l’offre de repos')
+    expect(erreurs([{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }]), 'l’auberge déclarée porte seule l’offre de repos')
       .toEqual([`Scène « ${scene.label} » → le lieu « Lieu » déclare l’hébergement « auberge » : l’auberge est celle de l’établissement, retire-la de la scène`]);
   });
 });
@@ -794,7 +795,7 @@ describe('validateScene — une écriture rend les avertissements d’une valida
     const scenes = [relaisAEtage(CAT), fenetreEcuries.construire(idsDeTest, CAT).scene];
     const worldMap: WorldMap = {
       id: 'carte-de-test', label: 'Carte de test', routes: [],
-      places: scenes.map((scene, i) => ({ id: `lieu-${i}`, label: scene.label, pos: { x: i, y: 0 }, scene: { id: scene.id } })),
+      places: scenes.map((scene, i) => ({ id: lieuDeTest(`lieu-${i}`), label: scene.label, pos: { x: i, y: 0 }, scene: { id: scene.id } })),
     };
     return { scenes, worldMap, narratif: { ...emptyNarratif(), objets: [objetDeCampagne({}, CAT)] } };
   };
@@ -851,9 +852,9 @@ describe('validateScene — une écriture rend les avertissements d’une valida
 });
 
 describe('validateScene — l’offre de repos d’un lieu à hébergement a un porteur, l’établissement (#4277)', () => {
-  const carte = (services: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [{ id: 'lieu', label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, services }], routes: [] });
+  const carte = (services: MapPlace['services']): WorldMap => ({ id: 'w', label: 'Carte', places: [{ id: lieuDeTest('lieu'), label: 'Lieu', pos: { x: 0, y: 0 }, scene: { id: 'A' }, services }], routes: [] });
   const ACE = { book: 'altdorf-couronne-de-l-empire', page: 50, note: 'ACE 04 l.247' };
-  const asile: MapPlace['services'] = [{ id: 'asile', kind: { id: 'auberge' }, label: 'L’asile' }];
+  const asile: MapPlace['services'] = [{ id: etablissementDeTest('asile'), kind: { id: 'auberge' }, label: 'L’asile' }];
   const erreurs = (scene: Scene, services: MapPlace['services']) => msgs(validateScene([scene], carte(services)).filter((w) => w.level === 'error'));
 
   it('la qualité du repos de la scène du lieu est refusée, à la scène', () => {
@@ -888,9 +889,19 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
     expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › offres « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
+  it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {
+    const chambre: Scene = { ...emptyScene('scene-test', 5, 5), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
+    const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }])).filter((x) => x.level === 'error');
+    expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', 'B', 'Scène « Chambre » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène']]);
+  });
+
+  it('la scène d’un établissement absente du projet est refusée, au lieu (MyEdO/game#5474)', () => {
+    expect(erreurs(base(), [{ ...asile[0], scene: { id: 'Z' } }])).toEqual(['Lieu « Lieu » → l’établissement « L’asile » → scène inexistante « Z »']);
+  });
+
   it('témoin : sans hébergement au lieu, la scène porte sa qualité et son auberge', () => {
     const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, quality: 'pietre' }];
-    expect(erreurs({ ...base(), rest: { auberge: true, quality: 'grande' }, restZones: zones }, [{ id: 'temple', kind: { id: 'temple' } }])).toEqual([]);
+    expect(erreurs({ ...base(), rest: { auberge: true, quality: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);
   });
 });
 
@@ -911,5 +922,36 @@ describe('validateScene — l’empreinte d’un membre se juge hors de son prop
     const [avis] = avisDEmpreinte(cour({ id: 'feu', kind: 'prop', decor: { id: 'brasero' }, pos: { x: 5, y: 5 } }));
     expect(avis?.message).toContain('1 case(s) non marchable(s)');
     expect(avis?.message).toContain('(5,5)');
+  });
+});
+
+describe('#5473 — le lieu d’un Effet `openPort` se juge dans la carte du projet, à l’éditeur comme au projet', () => {
+  const ouvrir = (lieu: string): Effect => ({ type: 'openPort', lieu: { id: lieuDeTest(lieu) } });
+  const lieu = (id: string, x: number) => ({ id: lieuDeTest(id), label: id, pos: { x, y: 0 }, scene: { id: 'A' } });
+  const carte = (perils: Effect[] = [], places = [lieu('port', 0), lieu('quai', 50)]): WorldMap => ({
+    id: 'w', label: 'Carte', places,
+    routes: [{ id: 'r', a: { id: lieuDeTest('port') }, b: { id: lieuDeTest('quai') }, km: 10, modes: ['pied'], ...(perils.length ? { perils: [{ label: 'Dérive', chancePct: 10, effects: perils }] } : {}) }],
+  });
+  const enScene = (effet: Effect) => {
+    const s = base();
+    s.triggers = [{ id: 't', rect: { x: 0, y: 0, w: 1, h: 1 }, flow: { kind: 'effet', effet } } as Scene['triggers'][number]];
+    return s;
+  };
+  const refus = (id: string) => `« ${id} » est absent du catalogue des lieux de la carte (collection « worldMap.places » du document).`;
+  const erreurs = (scenes: Scene[], wm: WorldMap) => msgs(validateScene(scenes, wm, undefined, CAT).filter((w) => w.level === 'error'));
+
+  it.each(['inconnu', ''])('en scène : un lieu « %s » hors de la carte est refusé', (id) => {
+    expect(erreurs([enScene(ouvrir(id))], carte())).toContain(`déclencheur « t » › effet Ouvrir un port › lieu › identifiant : ${refus(id)}`);
+  });
+
+  it.each(['inconnu', ''])('en péripétie de route : un lieu « %s » hors de la carte est refusé', (id) => {
+    expect(erreurs([base()], carte([ouvrir(id)]))).toContain(`routes « r » › périls 1 › effets 1 › lieu › identifiant : ${refus(id)}`);
+  });
+
+  it('un lieu de la carte se désigne ; retiré de la carte, il est refusé', () => {
+    expect(erreurs([enScene(ouvrir('quai'))], carte())).toEqual([]);
+    const sansLeQuai = carte([], [lieu('port', 0), lieu('quai', 50), lieu('ile', 90)]);
+    expect(erreurs([enScene(ouvrir('ile'))], sansLeQuai)).toEqual([]);
+    expect(erreurs([enScene(ouvrir('ile'))], { ...sansLeQuai, places: sansLeQuai.places.filter((p) => p.id !== 'ile') })).toContain(`déclencheur « t » › effet Ouvrir un port › lieu › identifiant : ${refus('ile')}`);
   });
 });

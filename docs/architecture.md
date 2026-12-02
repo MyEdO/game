@@ -118,8 +118,9 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus et les pions d'un combat rejoué | `hote` et les feuilles |
-| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), l'affichage `pions` et les ouvertures déclarées dans `COUCHES` |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, et les écrans de gestion d'une bande, au kit commun | `hote`, le kit (`kit`) et les feuilles |
+| `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les projets web | rien |
+| `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
@@ -208,8 +209,9 @@ porte) ; `tsconfig.json` et `knip.json`, du JSON, ont pour témoin `src/racines-
 Hôtes du noyau (#2898, #2928, #4903 H3) : une zone bâtie sur les droits d'un hôte ou d'un projet, dont la ligne
 importe chaque zone des droits d'un projet (`HOTES_DU_NOYAU`) ; un hôte lit le noyau par ses portes (`SURFACES_DU_NOYAU`) : `src/noyau/index.ts`, et le vocabulaire des modèles 3D `src/noyau/vocabulaireDesModeles.ts` qu'elle réexporte (#5187). Le module commun `hote` (`src/hote/`) importe la porte du noyau, `scenes`, les
 feuilles, et `data` et `schemas`, dont il compose le catalogue d'une partie (#5081) ; un affichage (`texte`, `godot`) a les
-droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; l'affichage `pions` ne lit que `hote` et les feuilles, sans le noyau. Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
-leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage. Un projet (un jeu ou un
+droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_DES_HOTES`) ; l'affichage `pions` ne lit que `hote`, le kit (`kit`) et les feuilles, sans le noyau. Les affichages vivent sous `hotes/` (#4903), un dossier et une zone chacun :
+leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage, hors `pions`, qui compose ses écrans au kit
+commun (#5220). Un projet (un jeu ou un
 outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
 `npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
 `docs/vocabulaire-mecanique.md` : son point d'entrée `partie.ts`, une partie du noyau dont la sauvegarde est le seul état
@@ -682,12 +684,32 @@ hotes/texte/                HÔTE TEXTE du noyau (#2898, zone `texte`) : une par
                             virtuelle), `vue.ts` (projection à ses bornes et rendus bornés), `outils.ts` (les trois
                             outils et leur schéma), `serveur.ts` (ce qu'ils font) ; servi par
                             `scripts/hote-texte.mjs` (SDK MCP, stdio), déclaré par `.mcp.json`.
-hotes/pions/                LE PLATEAU DES PIONS (#5200, zone `pions`) : la carte tactique d'une page web, sans le noyau
-                            (`hote` et les feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu,
-                            `terrainEnVue` de `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce,
-                            décors ; l'`Habillage` du projet dessine le décor hors des cases et les figurines),
-                            `rejeu.ts` (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à
-                            terre hors de combat), `pions.css` (que le projet recolle à sa feuille).
+hotes/pions/                LE PLATEAU DES PIONS ET SES ÉCRANS (#5200, #5220, zone `pions`) : la carte tactique d'une
+                            page web et les écrans qui la montrent, au kit commun, sans le noyau (`hote`, `kit` et les
+                            feuilles). `plateau.ts` (`dessinerLePlateau` : le terrain connu, `terrainEnVue` de
+                            `src/hote/projection.ts`, en cases isométriques, arêtes par leur pièce, décors ;
+                            l'`Habillage` du projet dessine le décor hors des cases et les figurines), `rejeu.ts`
+                            (`poserLePas` : les pions d'un `Pas` de `src/hote/combat.ts` à leurs cases, à terre hors
+                            de combat ; `ouvrirLeRejeu` : l'écran qui rejoue une `IssueDuCombat`, cartouche, ordre du
+                            round, vitesse, coups, annonces, journal et issue, sur les mots, l'habillage et la suite
+                            que le projet donne, `RejeuDuProjet`), `bande.ts` (`ecranDeLaBande` : la composition d'une
+                            bande, la bourse et les séquelles de chaque membre, pour les porteurs que le projet lit au
+                            noyau), `pions.css` (que le projet recolle à sa feuille, après `page.css` du kit).
+hotes/kit/                  LE KIT D'INTERFACE WEB COMMUN (#5220, zone `kit`) : sans aucun import, l'union du kit du
+                            roguelite et de celui des maquettes. `kit.css` (polices, jetons de teinte, matières et
+                            pièces, né du kit des maquettes), `page.css` (le kit dans une page web libre, lu après
+                            `kit.css` : pièces en flux, plaque, rond, gestes et signets en boutons, case d'objet,
+                            carton, survols). Les primitives, en chaînes HTML dont chaque racine porte
+                            `data-primitive` : `kit.ts` (matières, pictogramme, cadre et ruban, plaque, rond et ses
+                            gestes, médaillon, jauge, portrait, note, onglets et signets, case d'objet, carton),
+                            `textes.ts`, `listes.ts`, `marques.ts`, `figures.ts` (cartouche, rang, carte de choix,
+                            bourses), `saisies.ts`, `pages.ts` (défilement, colonne, issue) ; leur pictogramme est le
+                            dessin `IconDef.svg` d'une icône de `src/data/schemas/icons`, que le projet passe, leur
+                            buste celui que le projet rend. `survols.ts` (la bulle, l'aperçu et le glossaire au
+                            survol), `polices/` (les fichiers et leurs licences). `planche.ts` compose chaque
+                            primitive à ses tailles et ses états, sur bois et sur parchemin (`planche.html`, servie
+                            par `npx vite hotes/kit`). Un projet web le déclare en affichage, recolle `kit.css` et
+                            `page.css` à sa page et sert `polices/` à côté.
 hotes/godot/                HÔTE GODOT du noyau (#2928, zone `godot`) : le pont JSON que Godot appelle, dans la page de
                             l'export web ou, hors d'une page, par un processus Node (`processus.mjs` : `vivant.mjs`
                             sous l'éditeur, #3945, que `npm run godot:ouvrir` ouvre sur le projet ; `embarque.mjs`,

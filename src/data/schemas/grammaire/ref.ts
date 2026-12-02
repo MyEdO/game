@@ -159,6 +159,8 @@ export const TYPES = {
   activity: { espace: 'activities.json', catalogue: 'activités' },
   sceneDeBataille: { espace: 'activities.json?sceneKind', catalogue: 'scènes de bataille' },
   location: { espace: 'locations.json', catalogue: 'lieux' },
+  // EDOC 13 l.79 ; #5473
+  faction: { espace: 'factions.json', catalogue: 'factions' },
   serviceDeLieu: { espace: 'lieux-services.json', catalogue: 'services de lieu' },
   // #2968 P-art : registre `src/data/schemas/fonds/defs`.
   fond: { espace: 'vocabulaire:fonds', catalogue: 'bandes d’ambiance' },
@@ -166,13 +168,17 @@ export const TYPES = {
 
 export type TypeEntite = keyof typeof TYPES;
 
+declare const CLE_DE_LA_PORTEE: unique symbol;
+
 /** PORTÉE LOCALE : la collection `collection` de l'objet qui l'ouvre, et son `catalogue` tel que l'auteur le
  *  nomme, comme `DeclarationDeType` ; `retient` : les filtres (`retenuParFiltre`) que chaque entrée admise passe tous,
  *  toute la collection sans eux. Une référence la désigne par IDENTITÉ. */
-export interface PorteeLocale {
+export interface PorteeLocale<K extends string = string> {
   readonly collection: string;
   readonly catalogue: string;
   readonly retient?: readonly FiltreDEspace[];
+  /** Le type des ids qu'elle désigne, que rend sa feuille (`ref(portee)`, `refs(portee)`) ; `string` sans marque. */
+  readonly [CLE_DE_LA_PORTEE]?: K;
 }
 
 /** Ce que désigne une référence validée : un type de `TYPES`, ou la portée locale `local:<collection>`. */
@@ -849,7 +855,7 @@ export function reperesDuParse(schema: z.ZodType, donnee: unknown): readonly Rep
  * `INSTANCIABLE_PAR_ID`). Le retour n'est PAS érasé en `z.ZodType` — sinon `.min()` ne survivrait pas à
  * l'appel, et le site le réécrirait à la main. Sur une PORTÉE LOCALE, des ids d'entrées de sa collection.
  */
-export function refs(portee: PorteeLocale): z.ZodArray<z.ZodString>;
+export function refs<K extends string>(portee: PorteeLocale<K>): z.ZodArray<z.ZodType<K, string>>;
 export function refs<T extends TypeEntite, S extends SousListe | undefined = undefined>(type: T, opts?: { min?: number; sousListe?: S }): z.ZodArray<z.ZodType<Id<T, S>, string>>;
 export function refs(cible: TypeEntite | PorteeLocale, opts?: { min?: number; sousListe?: SousListe }) {
   const liste = z.array(typeof cible === 'string' ? idDe(cible, opts?.sousListe) : feuilleLocale(cible));
@@ -892,11 +898,12 @@ function objetDeRef<F extends z.ZodType, E extends Record<string, z.ZodType>>(
   return marquerProduit(nommerChamps(z.strictObject({ id: feuille, ...extra }), { id: META_ID, ...metas } as MetaDesChamps<{ id: z.ZodType } & E>), 'objetDeRef', role, extraDuPorteur);
 }
 
-/** La feuille d'une référence LOCALE : une chaîne, que juge l'objet qui ouvre sa portée (`ouvrirPortees`). */
-function feuilleLocale(portee: PorteeLocale): z.ZodString {
+/** La feuille d'une référence LOCALE : une chaîne, que juge l'objet qui ouvre sa portée (`ouvrirPortees`), sortie au type
+ *  des ids de sa portée. */
+function feuilleLocale<K extends string>(portee: PorteeLocale<K>): z.ZodType<K, string> {
   const feuille = z.string();
   FEUILLES_LOCALES.set(feuille, portee);
-  return feuille;
+  return feuille as z.ZodType<string, string> as z.ZodType<K, string>;
 }
 
 /** Les feuilles locales OUVERTES (`idDActeur`). */
@@ -907,7 +914,7 @@ export const estFeuilleOuverte = (noeud: unknown): boolean => typeof noeud === '
 
 /** L'id nu d'un ACTEUR : une entrée de la portée `portee`, que l'objet qui l'ouvre rend parmi ses sites
  *  (`sitesDeLaPortee`), ou un acteur hors du document, un héros du groupe, admis sans refus. #5403 */
-export function idDActeur(portee: PorteeLocale): z.ZodString {
+export function idDActeur(portee: PorteeLocale): z.ZodType<string, string> {
   const feuille = feuilleLocale(portee);
   FEUILLES_OUVERTES.add(feuille);
   return feuille;
@@ -921,7 +928,7 @@ type FeuilleOuReservee<T extends TypeEntite> = z.ZodUnion<readonly [z.ZodType<Id
  *  Sur une PORTÉE LOCALE, `{ id }` d'une entrée de sa collection. Sur une feuille `ouReserve(idDe(type), …)`,
  *  `{ id }` d'une entrée du catalogue ou d'une valeur réservée. Sur une feuille `idDe(type, …, { portee, nue })`,
  *  `{ id }` d'une entrée du catalogue ou de la collection de sa portée. */
-export function ref(portee: PorteeLocale): ReturnType<typeof objetDeRef<z.ZodString, Record<never, never>>>;
+export function ref<K extends string>(portee: PorteeLocale<K>): ReturnType<typeof objetDeRef<z.ZodType<K, string>, Record<never, never>>>;
 export function ref<T extends TypeEntite>(feuille: FeuilleOuReservee<T>): ReturnType<typeof objetDeRef<FeuilleOuReservee<T>, Record<never, never>>>;
 export function ref<F extends z.ZodType<string, string>>(feuille: F): ReturnType<typeof objetDeRef<F, Record<never, never>>>;
 export function ref<F extends z.ZodType<string, string>, E extends Record<string, z.ZodType>>(feuille: F, extra: E): ReturnType<typeof objetDeRef<F, E>>;

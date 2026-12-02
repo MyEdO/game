@@ -47,6 +47,8 @@ import type * as seaVoyageFlow from './seaVoyageFlow';
 import type * as shipwreck from './shipwreck';
 import type * as tavernFlow from './tavernFlow';
 import type * as trainDeVie from './trainDeVie';
+import type * as gages from './gages';
+import type * as deroute from './deroute';
 import type * as travelFlow from './travelFlow';
 import type * as travelPostes from './travelPostes';
 
@@ -100,6 +102,8 @@ export type GenreDEtape =
   | (typeof shipwreck.GENRES_D_ETAPE)[number]
   | (typeof tavernFlow.GENRES_D_ETAPE)[number]
   | (typeof trainDeVie.GENRES_D_ETAPE)[number]
+  | (typeof gages.GENRES_D_ETAPE)[number]
+  | (typeof deroute.GENRES_D_ETAPE)[number]
   | (typeof travelFlow.GENRES_D_ETAPE)[number]
   | (typeof travelPostes.GENRES_D_ETAPE)[number];
 /** Les genres d'étape SANS applier, que l'hôte ou le jet traite : l'union des `GENRES_HOTES` des

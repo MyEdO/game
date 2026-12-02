@@ -27,9 +27,10 @@ import { byId, stakeSpeaks, matieresDe } from '../data';
 import { individusNommes } from '../engine/psych/ciblage';
 import { PENTE_TOIT_DEG, sceneSchema } from '../data/schemas/defs-scenes/scene';
 import { PERSONNAGES_DE_LA_SCENE } from '../data/schemas/defs-scenes/communs';
-import { idsDeLaPortee, ouvrirPortees } from '../data/schemas/grammaire/collection-cle';
+import { idsDeLaPortee, ouvrirPortees, porteesDesignees } from '../data/schemas/grammaire/collection-cle';
 import { OBJETS_DU_PROJET } from '../data/schemas/grammaire/valeurs';
-import { nommerChamps } from '../data/schemas/grammaire/meta';
+import { metaDesChamps, nommerChamps } from '../data/schemas/grammaire/meta';
+import { LIEUX_DU_PROJET } from '../data/schemas/grammaire/route';
 import { z } from 'zod';
 import { metaNarratif, narratifSchema } from '../data/schemas/defs-scenes/narratif';
 import { worldMapSchema } from '../data/schemas/defs-scenes/worldmap';
@@ -119,29 +120,38 @@ export function architectureSelectionForWarning(warning: Warning): ArchitectureW
   return warning.scope === 'architecture' ? warning.architectureRef ?? null : null;
 }
 
+/** Le projet autour d'un objet validé : son narratif et sa carte, dont la racine du projet ouvre les portées. */
+type ProjetAutour = { readonly narratif?: NarratifBlock; readonly worldMap?: WorldMap | null };
+
 /** Verdict d'un SCHÉMA par objet validé (une scène, la carte), par le mémo CANONIQUE (`memoByRefDeps`),
- *  daté par le catalogue `cat` : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
+ *  daté par le catalogue `cat` et le projet autour : les éditions de l'éditeur sont IMMUABLES (`useSceneHistory`),
  *  seul l'objet modifié se re-parse, et un catalogue neuf (Compendium) re-date tous les
  *  verdicts — les réfs se jugent sous `cat`. */
 const verdictsDeSchema = memoByRefDeps<object, readonly Faute[] | null>();
-const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, narratif?: NarratifBlock): readonly Faute[] | null =>
-  verdictsDeSchema(objet, [schema, cat, narratif], () => {
-    if (!narratif) return validerFormeVivante(schema, objet, cat)?.fautes ?? null;
-    const fautes = (validerFormeVivante(sousLesObjetsDuProjet(schema), { narratif: { objets: narratif.objets }, valeur: objet }, cat)?.fautes ?? [])
+const fautesDeSchema = (schema: z.ZodType, objet: object, cat: Catalogue, { narratif, worldMap }: ProjetAutour): readonly Faute[] | null =>
+  verdictsDeSchema(objet, [schema, cat, narratif, worldMap], () => {
+    const autour = { ...(narratif ? { narratif: { objets: narratif.objets } } : {}), ...(worldMap ? { worldMap: { places: worldMap.places } } : {}) };
+    const fautes = (validerFormeVivante(sousLesPorteesDuProjet(schema, narratif !== undefined), { ...autour, valeur: objet }, cat)?.fautes ?? [])
       .filter((f) => f.chemin[0] === 'valeur')
       .map((f) => ({ ...f, chemin: f.chemin.slice(1), lieu: f.lieu.slice(1) }));
     return fautes.length ? fautes : null;
   });
 
-/** `schema` sous la portée des objets de la campagne (`OBJETS_DU_PROJET`), qu'ouvre la racine du projet : la valeur
- *  validée sous `valeur`, les objets du narratif sous `narratif.objets`, comme au projet. */
-const OUVREURS_DES_OBJETS = new Map<z.ZodType, z.ZodType>();
-function sousLesObjetsDuProjet(schema: z.ZodType): z.ZodType {
-  const connu = OUVREURS_DES_OBJETS.get(schema);
+/** `schema` sous les portées que la racine du projet (`projetSchema`) ouvre et qu'il désigne (`porteesDesignees`), à
+ *  leur collection au projet : la valeur validée sous `valeur`, les lieux de la carte sous `worldMap.places` (`LIEUX_DU_PROJET`), et, sous un narratif
+ *  (`avecObjets`), les objets de la campagne sous `narratif.objets` (`OBJETS_DU_PROJET`). */
+const OUVREURS_DU_PROJET = new Map<z.ZodType, Map<boolean, z.ZodType>>();
+function sousLesPorteesDuProjet(schema: z.ZodType, avecObjets: boolean): z.ZodType {
+  const siens = OUVREURS_DU_PROJET.get(schema) ?? new Map<boolean, z.ZodType>();
+  OUVREURS_DU_PROJET.set(schema, siens);
+  const connu = siens.get(avecObjets);
   if (connu) return connu;
   const narratif = nommerChamps(z.strictObject({ objets: narratifSchema.shape.objets }), { objets: metaNarratif.objets });
-  const ouvreur = ouvrirPortees(nommerChamps(z.strictObject({ narratif, valeur: schema }), { narratif: { label: 'Bloc narratif' }, valeur: { label: 'valeur' } }), [OBJETS_DU_PROJET]);
-  OUVREURS_DES_OBJETS.set(schema, ouvreur);
+  const worldMap = nommerChamps(z.strictObject({ places: worldMapSchema.shape.places }), { places: metaDesChamps(worldMapSchema, { exigees: true }).places });
+  const racine = nommerChamps(z.strictObject({ narratif: narratif.optional(), worldMap: worldMap.optional(), valeur: schema }), { narratif: { label: 'Bloc narratif' }, worldMap: { label: 'Carte du monde' }, valeur: { label: 'valeur' } });
+  const designees = porteesDesignees(schema);
+  const ouvreur = ouvrirPortees(racine, (avecObjets ? [OBJETS_DU_PROJET, LIEUX_DU_PROJET] : [LIEUX_DU_PROJET]).filter((portee) => designees.has(portee)));
+  siens.set(avecObjets, ouvreur);
   return ouvreur;
 }
 
@@ -202,9 +212,9 @@ function messageDeFaute(f: ReturnType<typeof fautifDe>, message: string): string
 function fautesDeFormeDuProjet(project: Scene[], cat: Catalogue, worldMap?: WorldMap | null, narratif?: NarratifBlock): Faute[] {
   const sous = (racine: readonly (string | number)[], segment: SegmentDeLieu) => (f: Faute): Faute => ({ ...f, chemin: [...racine, ...f.chemin], lieu: [segment, ...f.lieu] });
   return [
-    ...(worldMap ? fautesDeSchema(worldMapSchema, worldMap, cat, narratif) ?? [] : []).map(sous(['worldMap'], { genre: 'champ', cle: 'worldMap', nom: 'carte du monde' })),
-    ...(narratif ? fautesDeSchema(narratifSchema, narratif, cat, narratif) ?? [] : []).map(sous(['narratif'], { genre: 'champ', cle: 'narratif', nom: 'Bloc narratif' })),
-    ...project.flatMap((scene, i) => (fautesDeSchema(sceneSchema, scene, cat, narratif) ?? []).map(sous(['scenes', i], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }))),
+    ...(worldMap ? fautesDeSchema(worldMapSchema, worldMap, cat, { narratif, worldMap }) ?? [] : []).map(sous(['worldMap'], { genre: 'champ', cle: 'worldMap', nom: 'carte du monde' })),
+    ...(narratif ? fautesDeSchema(narratifSchema, narratif, cat, { narratif, worldMap }) ?? [] : []).map(sous(['narratif'], { genre: 'champ', cle: 'narratif', nom: 'Bloc narratif' })),
+    ...project.flatMap((scene, i) => (fautesDeSchema(sceneSchema, scene, cat, { narratif, worldMap }) ?? []).map(sous(['scenes', i], { genre: 'element', liste: 'scenes', cle: scene.id, nom: 'scène' }))),
   ];
 }
 
@@ -223,7 +233,7 @@ export function exigerUnProjetJouable(project: Scene[], worldMap?: WorldMap | nu
  */
 export function validateScene(project: Scene[], worldMap?: WorldMap | null, narratif?: NarratifBlock, cat: Catalogue = catalogueDuProcessus()): Warning[] {
   const presetDe = presetDuNarratif(narratif);
-  const resolveTrapping = objetInstanciableDuNarratif(narratif);
+  const resolveTrapping = objetInstanciableDuNarratif(narratif, cat);
   const out: Warning[] = [];
   const sceneIds = new Set(project.map((s) => s.id));
   if (worldMap) {
@@ -231,7 +241,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       out.push({ level: 'error', sceneId: worldMap.id, scope: 'worldMap', refId, message });
     // Le SCHÉMA de carte (`worldMapSchema`) : unicité des lieux, routes et POI, lieux et routes désignés,
     // cibles exclusives d'un POI — une carte VIVANTE de l'éditeur ne repasse pas par le parse, l'auteur l'apprend ici.
-    for (const faute of fautesDeSchema(worldMapSchema, worldMap, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(worldMapSchema, worldMap, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'worldMap');
       out.push({ level: 'error', sceneId: worldMap.id, scope: f.scope, refId: f.element?.cle, message: messageDeFaute(f, faute.message) });
     }
@@ -242,15 +252,25 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
       // (`placeServices` à la scène du lieu, source unique, `noyau/worldMap.ts`), port, marché et auberge AUTOMATIQUES
       // compris (#360), chacun sous un id unique (#4277).
       const sceneDuLieu = project.find((sc) => sc.id === p.scene.id);
-      // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais sa scène. #4277
-      const hebergement = (p.services ?? []).find((s) => estUnHebergement(s, cat));
-      if (sceneDuLieu && hebergement) {
+      for (const svc of p.services ?? []) {
+        if (svc.scene && !sceneIds.has(svc.scene.id)) addWm(p.id, `Lieu « ${p.label} » → l’établissement « ${svc.label ?? svc.id} » → scène inexistante « ${svc.scene.id} »`);
+      }
+      // L'offre de repos d'un lieu à hébergement a UN porteur, l'établissement (`PlaceService.rest`), jamais la scène du
+      // lieu ni celle d'un hébergement (`PlaceService.scene`). #4277 ; MyEdO/game#5474
+      const hebergements = (p.services ?? []).filter((s) => estUnHebergement(s, cat));
+      const scenesDuRepos = [
+        ...(hebergements[0] ? [{ scene: sceneDuLieu, hebergement: hebergements[0] }] : []),
+        ...hebergements.filter((h) => h.scene?.id !== p.scene.id)
+          .map((hebergement) => ({ scene: project.find((sc) => sc.id === hebergement.scene?.id), hebergement })),
+      ];
+      for (const { scene: sceneDuRepos, hebergement } of scenesDuRepos) {
+        if (!sceneDuRepos) continue;
         const nom = hebergement.label ?? hebergement.id;
-        const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuLieu.id, scope: 'scene', refId: sceneDuLieu.id, message });
-        if (sceneDuLieu.rest?.quality) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
-        if (sceneDuLieu.rest?.offres) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`);
-        if ((sceneDuLieu.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
-        if (sceneAubergeOffer(sceneDuLieu)) addScene(`Scène « ${sceneDuLieu.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
+        const addScene = (message: string) => out.push({ level: 'error', sceneId: sceneDuRepos.id, scope: 'scene', refId: sceneDuRepos.id, message });
+        if (sceneDuRepos.rest?.quality) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la de la scène`);
+        if (sceneDuRepos.rest?.offres) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : les offres d’auberge se règlent sur l’établissement, retire-les de la scène`);
+        if ((sceneDuRepos.restZones ?? []).some((z) => z.quality)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : la qualité du repos se règle sur l’établissement, retire-la des zones de repos`);
+        if (sceneAubergeOffer(sceneDuRepos)) addScene(`Scène « ${sceneDuRepos.label} » → le lieu « ${p.label} » déclare l’hébergement « ${nom} » : l’auberge est celle de l’établissement, retire-la de la scène`);
       }
       const resolus = placeServices(p, sceneDuLieu, cat);
       if (colonneDeDisponibiliteDuMarchand(undefined, p) === undefined)
@@ -299,7 +319,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
   // Le SCHÉMA du narratif (`narratifSchema`) : un narratif VIVANT de l'éditeur ne repasse pas par le parse, l'auteur
   // l'apprend ici, comme pour la carte.
   if (narratif) {
-    for (const faute of fautesDeSchema(narratifSchema, narratif, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(narratifSchema, narratif, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'narratif');
       out.push({ level: 'error', sceneId: 'narratif', scope: f.scope, refId: f.element?.cle, message: messageDeFaute(f, faute.message) });
     }
@@ -321,7 +341,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const refCtx: EffectRefCtx = {
       sceneIds,
       entityIds: new Set(idsDeLaPortee(sceneSchema, s, PERSONNAGES_DE_LA_SCENE)),
-      npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping),
+      npcSheet: (id) => sceneNpc(s, id, presetDe, resolveTrapping, cat),
       within,
       walkable: (x, y, z) => groupePosable(vue, { x, y, z }),
     };
@@ -331,14 +351,14 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     // Cible d'individu : un personnage de CETTE scène (EDOC 11 l.648 ; #3045).
     const individuAbsent = (id: string) => !refCtx.entityIds.has(id);
     for (const e of s.entities) for (const id of individusNommes(e, cat).filter(individuAbsent))
-      add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
+      add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
     for (const id of individusNommes({ ...s, entities: [] }, cat).filter(individuAbsent))
       add('error', 'scene', undefined, `Cible psy « ${id} » : aucun personnage de la scène ne porte cet id.`);
     // La colonne de Disponibilité d'un marchand se résout (`colonneDeDisponibiliteDuMarchand`) au lieu où se tient la scène.
     const lieuDeLaSceneValidee = lieuDeLaScene(worldMap, s.id);
     for (const e of s.entities)
       if (e.merchant && colonneDeDisponibiliteDuMarchand(e.merchant.settlement, lieuDeLaSceneValidee) === undefined)
-        add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
+        add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → marchand hors de tout lieu de Taille connue : pose une Taille au lieu de la scène, ou choisis sa colonne de Disponibilité hors lieu.`);
     const checkEffect = (eff: Effect, refId: string, scope: Warning['scope']) => {
       const handler = EFFECT_HANDLERS[eff.type] as EffectHandler;
       if (handler.refs) for (const issue of handler.refs(eff, refCtx)) add(issue.level, scope, refId, issue.message);
@@ -348,7 +368,7 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     // Le SCHÉMA de scène (`sceneSchema`) : il prouve au parse toutes les références de catalogue, la
     // forme de la scène et l'unicité des clés de ses listes ; une scène VIVANTE de l'éditeur ne repasse
     // pas par le parse, l'auteur l'apprend donc ici, rattaché à son fautif (#877, #1897).
-    for (const faute of fautesDeSchema(sceneSchema, s, cat, narratif) ?? []) {
+    for (const faute of fautesDeSchema(sceneSchema, s, cat, { narratif, worldMap }) ?? []) {
       const f = fautifDe(faute.lieu, 'scene');
       add('error', f.scope, f.element?.cle, messageDeFaute(f, faute.message), f.architectureRef);
     }
@@ -362,22 +382,22 @@ export function validateScene(project: Scene[], worldMap?: WorldMap | null, narr
     const couchesDesEntites = new Set(vue.layers.map((l) => l.z));
     const realFloor = realFloorAt(s); // plancher RÉEL par étage — la vérité partagée avec la dérivation
     for (const e of s.entities) {
-      if (!within(e.pos.x, e.pos.y)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} hors carte (${e.pos.x},${e.pos.y})`);
+      if (!within(e.pos.x, e.pos.y)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors carte (${e.pos.x},${e.pos.y})`);
       else if (aUnRoleEnJeu(s, e)) {
         // Une case hors de la grille se dit « hors de la carte » (empreinte des membres de rencontre, plus bas).
         const horsZone = entiteFootTiles(e, sceneMetresPerTile(s)).filter((t) => within(t.x, t.y) && !dansLaZoneJouable(s, t.x, t.y));
         if (horsZone.length)
-          add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
+          add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} hors de la zone jouable — ${horsZone.map((t) => `(${t.x},${t.y})`).join(' ')} : il a un rôle en jeu (rencontre, dialogue, marchand, usage ou départ du groupe) — ramène-le dans la zone au glissé, ou agrandis la zone.`);
       }
-      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} sur étage ${e.z} inexistant`);
+      if (e.z && !couchesDesEntites.has(e.z)) add('warn', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} sur étage ${e.z} inexistant`);
       const appui = fauteDAppui(vue, e);
-      if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
-      const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping) : undefined;
-      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? []);
-      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} → ${refusDesSorts}`);
+      if (appui) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} ${DIT_DE_L_APPUI[appui.faute](appui.support)} — repose-le au glissé`);
+      const npc = e.combat?.spells?.length ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
+      const refusDesSorts = npc && refusDesSortsChoisis(npc, e.combat?.spells ?? [], cat);
+      if (refusDesSorts) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} → ${refusDesSorts}`);
       // LDB 09 l.265 ; un veilleur sans fiche a déjà la faute de tout personnage sans fiche (#1882)
-      const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping) : undefined;
-      if (veilleur && !possesses(veilleur, { id: HEAL_SKILL })) add('error', 'entity', e.id, `${nomDEntite(e, presetDe) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);
+      const veilleur = e.kind === 'personnage' && e.veilleLesMalades ? sceneNpc(s, e.id, presetDe, resolveTrapping, cat) : undefined;
+      if (veilleur && !possesses(veilleur, { id: HEAL_SKILL }, cat)) add('error', 'entity', e.id, `${nomDEntite(e, presetDe, cat) ?? e.id} veille les malades sans la Compétence Guérison sur sa fiche.`);
     }
     // Point d'entrée hors de la convention de pose du noyau (`borneALaCarte`) : une scène chargée, importée
     // ou écrite à la main n'est pas passée par `editEntry`.

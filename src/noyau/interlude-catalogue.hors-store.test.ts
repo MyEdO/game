@@ -26,6 +26,9 @@ import { applyOps } from '../engine/ops';
 import { makeRNG } from '../engine/dice';
 import { horsComposition, pratiquer, tirerSansEffet } from './interlude.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -46,7 +49,7 @@ function auLieu(fiche: Fiche = {}, favors: (heroId: string) => Favor[] = () => [
     h.talents.push({ talentId: fiche.magie.talent, spec: fiche.magie.spec, times: 1 } as never);
     h.spells = fiche.magie.sorts;
   }
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, lieu, favors: favors(h.id) } });
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }), favors: favors(h.id) } });
   banc.actions.ouvrirLInterlude(3);
   tirerSansEffet(banc.getState);
   expect(banc.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');
@@ -234,7 +237,7 @@ describe('Mécénat — le retrait s’ouvre comme son Activité (ACE 12 l.47-49
     const { banc, heroId } = auLieu();
     banc.actions.deposerALaBanque(heroId, 'mecenat', 1200);
     expect(banc.getState().bank.map((d) => d.kind), 'témoin : le dépôt de Mécénat est fait à Altdorf').toEqual(['mecenat']);
-    banc.setState(() => ({ lieu: 'ubersreik' }));
+    banc.setState(() => avecLaPosition(banc.getState(), { lieu: lieuDeTest('ubersreik') }));
     const depot = banc.getState().bank[0].uid;
     const ecran = refusDeRetrait(banc.getState(), depot);
     expect(ecran).toBe('Mécénat n\'est praticable qu\'en un lieu précis — pas ici.');

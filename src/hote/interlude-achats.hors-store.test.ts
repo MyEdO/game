@@ -16,11 +16,13 @@ import { envoyerLIntention, intentionDuGeste, lireGeste } from './geste';
 import { fenetreADessiner } from './gestes';
 import { projeter } from './projection';
 import { SANS_ROSTER } from './roster';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from '../noyau/compagnies';
 
-const LIEU = 'bourg';
-const FORGE = { id: 'forge', kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
+const LIEU = lieuDeTest('bourg');
+const FORGE = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
 const FORGE_FERMEE = {
-  id: 'forge-fermee', kind: { id: 'forgeron' }, label: 'Forge de la Guilde',
+  id: etablissementDeTest('forge-fermee'), kind: { id: 'forgeron' }, label: 'Forge de la Guilde',
   when: { kind: 'flag', expr: 'invitation-de-la-guilde' }, refus: { texte: 'Réservée aux membres de la guilde.' },
 } satisfies PlaceService;
 
@@ -30,7 +32,7 @@ function auBourg(progression: '4e' | '5e', services: PlaceService[]): Partie {
     idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: carriere, label: 'Porteur', seed: 7, progression: progression === '5e' ? progression : undefined,
   }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
   return creerPartie({
-    ...etatInitialDuJeu(), screen: 'campaign', party: [hero], lieu: LIEU, scene: emptyScene('place', 2, 2), lieuOuvert: true,
+    ...etatInitialDuJeu(), screen: 'campaign', party: [hero], ...avecLaPosition(etatInitialDuJeu(), { lieu: LIEU }), scene: emptyScene('place', 2, 2), lieuOuvert: true,
     worldMap: { id: 'carte', label: 'Carte', routes: [], places: [
       { id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 4, scene: { id: 'place' }, services },
     ] },
@@ -74,7 +76,7 @@ describe('achats d’interlude depuis l’écran de jeu', () => {
       jouer(partie, bouton(zones['fenetre.corps'], FORGE.label));
       const magasin = partie.etat().merchant!;
       expect(rendre(partie).fenetre?.disposition).toBe('marchand');
-      expect(magasin.entityId).toBe(placeServiceMerchantId(LIEU, FORGE.id));
+      expect(magasin.entityId).toBe(placeServiceMerchantId({ lieu: LIEU, etablissement: FORGE.id }));
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       expect(partie.etat().interlude?.phase).toBe('achats');
 

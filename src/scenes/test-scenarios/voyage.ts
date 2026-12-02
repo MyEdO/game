@@ -6,7 +6,7 @@ import { contractDisease } from '../../engine/disease';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import { Combatant } from '../../engine/types';
 import { especeDApparence } from '../../engine/authoringAppearance';
-import { WorldMap } from '../../noyau/worldMap';
+import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
 import { buildScene } from '../../noyau/mapSpec';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
@@ -85,7 +85,7 @@ const construireVillage = (cat: Catalogue): Scene => buildScene({
           desc: 'Une table, une chope, un lit ? Tout se paie, mais tout est bon.',
           choices: [
             { id: 'prendre-chambres', label: 'Prendre des chambres pour la nuit.', flow: flowFromEffects([{ type: 'rest', lodging: 'auberge' }]) },
-            { id: 'juste-repas', label: 'Juste un repas.', cost: { brass: 4 }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
+            { id: 'juste-repas', label: 'Juste un repas.', prix: { montant: { brass: 4 }, payeur: 'groupe' }, aliment: true, flow: flowFromEffects([{ type: 'mealParty' }]) },
             { id: 'autre-fois-partir', label: 'Une autre fois. (Partir)' },
           ],
         },
@@ -172,7 +172,7 @@ const construireEmbuscade = (cat: Catalogue): Scene => buildScene({
 }, cat);
 
 // ── Carte du monde : Weiler ↔ Federholz (piste dangereuse), Weiler ↔ Steinbruck (diligence), longue route ──
-const construireCarte = (): WorldMap => ({
+const construireCarte = (): CarteEcrite => ({
   id: 'test-voyage-carte',
   label: 'Marches de Weiler (test)',
   places: [
@@ -183,7 +183,7 @@ const construireCarte = (): WorldMap => ({
     { id: 'p-bourg', label: 'Steinbruck', pos: { x: 70, y: 78 }, scene: { id: 'test-voyage-bourg' }, icon: 'scenario/port', taille: 3, services: [{ id: 'auberge', kind: { id: 'auberge' } }, { id: 'forgeron', kind: { id: 'forgeron' } }],
       prose: 'Un bourg de pierre grise au carrefour des routes, où les diligences changent de chevaux. L’auberge et la forge se font face sur la place, et l’on entend le marteau jusque dans la cour du relais.' },
     // id 'altdorf' (pas juste 'p-cite') : les Activités d'Altdorf (ACE Annexe I) gatées `where:['altdorf']`
-    // (activities.json — Pénitence, Entraînement, Tester des objets…) lisent le `lieu` du groupe par son id.
+    // (activities.json — Pénitence, Entraînement, Tester des objets…) lisent le lieu du groupe (`positionDuGroupe`) par son id.
     { id: 'altdorf', label: 'Altdorf', pos: { x: 90, y: 20 }, scene: { id: 'test-voyage-cite' }, icon: 'scenario/siege',
       prose: 'La capitale s’annonce par l’odeur de son fleuve bien avant ses murs. Passé la porte, la foule, les étals et les crieurs avalent le voyageur : ici tout s’achète, et tout se sait.' },
   ],
@@ -243,7 +243,7 @@ export const scenario: TestScenario = {
     party: groupe(idNeuf, cat),
     scene: construireVillage(cat),
     extraScenes: [construireHameau(cat), construireBourg(cat), construireCite(cat), construireEmbuscade(cat)],
-    worldMap: construireCarte(),
+    worldMap: carteEcrite(construireCarte()),
   }),
   rules: { 'voyage-etapes': true }, // mode Étapes EDOC pré-activé (coupable au panneau Règles maison)
   money: { gold: 6, silver: 10, brass: 0 },

@@ -7,7 +7,7 @@ import type { JeuOuvert, PartieOuverte } from '../../src/hote/partie';
 import { nouvelEntete, ouvrirLaPartie } from '../../src/hote/partieDeTest';
 
 const CATALOGUE = catalogueDeLaPartie([]);
-const JEU: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null };
+const JEU: JeuOuvert = { tailleDuGroupe: 2, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null };
 
 /** La partie du scénario `scenario` à la graine `graine`, en cadence automatique. */
 export const partieDuScenario = (scenario: string, graine: number): PartieOuverte =>

@@ -1,14 +1,15 @@
-/** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 */
+/** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 ; MyEdO/game#5474 */
 import {
-  agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, ID_DE_L_AUBERGE, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
+  agirAuHameau, brouillonDeLaRecrue, carteDuHameau, dotationsDeCarriere, HAMEAU, idDObjet, LOGEMENT_DU_RELAIS, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
   ouvrirLaPartieDuRoguelite, PartieDuRoguelite, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
   type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
-import { candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
+import { CHAMBRE_DU_RELAIS, candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
+import { poserLesQuetes } from './quete';
 
 export type { Salle } from '../../format';
 export type { Sejour };
@@ -16,13 +17,13 @@ export type Heros = HerosEnVue;
 export type { PartieDuRoguelite } from '../noyau';
 
 export function nouvellePartie(graine: number): PartieDuRoguelite {
-  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }), SEMAINE_DE_REPOS);
+  const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR, carte: carteDuHameau(CHAMBRE_DU_RELAIS[0]) }), SEMAINE_DE_REPOS);
   try {
-    e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Compagnie de Grisefosse'] });
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
     for (const p of compagnieDeDepart(e)) placerUneRecrue(e, p);
     agirAuHameau(e.session, [], HAMEAU);
+    poserLesQuetes(e);
     renouvelerLesCandidats(e);
     const refus = installerLesResidents(e);
     if (refus) throw new Error(refus);
@@ -101,7 +102,7 @@ export function renouvelerLesCandidats(e: PartieDuRoguelite): void {
     const p = choisir(rng, neuves.length ? neuves : ouvertes);
     tires.push(p);
     const candidat = placerUneRecrue(e, p, e.idDesCandidats);
-    const { refus } = e.installerLeReserviste(candidat.c.id, ID_DE_L_AUBERGE);
+    const { refus } = e.installerLeReserviste(candidat.c.id, LOGEMENT_DU_RELAIS);
     if (refus) throw new Error(refus);
   }
 }

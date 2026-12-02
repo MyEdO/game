@@ -19,6 +19,7 @@ import { ouverts } from '../grammaire/descente';
 import { controlerSousPortee } from '../grammaire/collection-cle';
 import { estObjet } from '../../../lib/objet.mjs';
 import { listeSansCle } from '../grammaire/liste-sans-cle';
+import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { proseNommee } from '../grammaire/prose';
 import {
   cell2Schema,
@@ -37,6 +38,7 @@ import {
   effectOpSchema,
   executeesDe,
   extendedTestSchema,
+  montantSansTirageSchema,
   porteeDeCotisationSchema,
   refuserLeVivreDuNavire,
   testDeSceneSchema,
@@ -44,6 +46,7 @@ import {
 import { designerHerosSchema, documentSchema, poserEtatSchema, revealClueSchema } from '../grammaire/campagne';
 import { idDActeur, idDe, recordDIds, ref, refs, refOuSpec, refTypee } from '../grammaire/ref';
 import { typeDePossessionSchema } from '../grammaire/reference';
+import { LIEUX_DU_PROJET } from '../grammaire/route';
 import {
   customStatblockSchema,
   DIALOGUES_DE_LA_SCENE,
@@ -144,7 +147,9 @@ export const setObjectiveSchema = proseNommee(nommerChamps(z.strictObject({
   type: z.literal('setObjective'),
   id: z.string(),
   ...scheduleShape,
-}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta }), 'setObjective.desc');
+  /** Soldé dès que vraie, relue à la fin de chaque verbe (`relireLesConditionsDEtat`, #5213). */
+  quand: conditionCondCtxSchema.optional(),
+}), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} }, ...scheduleMeta, quand: { label: "condition de solde" } }), 'setObjective.desc');
 
 /** Retire un objectif de la pile : `id` précis, ou TOUS si absent (fin d'acte). */
 export const clearObjectiveSchema = nommerChamps(z.strictObject({ type: z.literal('clearObjective'), id: z.string().optional() }), { type: { label: "type"  }, id: { label: "identifiant" , texte: { regime: "technique"} } });
@@ -277,9 +282,9 @@ export const openMerchantSchema = nommerChamps(z.strictObject({ type: z.literal(
 /** Ouvre le PORT d'un lieu de la carte du monde — SCRIPTÉ (arrivée mise en scène, cinématique
  *  de quête) sur le MÊME chemin que l'accostage en mer (`openPortAt`, noyau/seaVoyageFlow) : avec profil
  *  de port → relâche à terre en attente de décision (`pendingShoreLeave`) ; sans profil → transition
- *  directe. `placeId` = id d'un `MapPlace` de `state.worldMap`. */
+ *  directe. `lieu` = un lieu de la carte du projet (`LIEUX_DU_PROJET`). */
 /** MDG 15 l.127-129 */
-export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), placeId: z.string() }), { type: { label: "type"  }, placeId: { label: "lieu" , texte: { regime: "technique"} } });
+export const openPortSchema = nommerChamps(z.strictObject({ type: z.literal('openPort'), lieu: ref(LIEUX_DU_PROJET) }), { type: { label: "type"  }, lieu: { label: "lieu" , texte: { regime: "technique"} } });
 
 /** LDB 75 l.19 */
 /** Les actes de l'infirmerie (`HealMode`), dans l'ordre où elle les présente. */
@@ -291,7 +296,7 @@ const acteDeSoinSchema = enumNomme({
 export const medicalAidSchema = nommerChamps(z.strictObject({
   type: z.literal('medicalAid'),
   acts: z
-    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, cost: moneyPartialSchema.optional() }), { act: { label: "acte"  }, cost: { label: "coût" } }))
+    .array(nommerChamps(z.strictObject({ act: acteDeSoinSchema, montant: montantSansTirageSchema.optional() }), { act: { label: "acte"  }, montant: { label: "tarif" } }))
     .optional(),
   entityId: ref(PERSONNAGES_DE_LA_SCENE),
   portee: porteeDeCotisationSchema.optional(),

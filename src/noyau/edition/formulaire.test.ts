@@ -94,6 +94,7 @@ import { dialogueNodeSchema, dialogueSchema, encounterDefSchema, victoryConditio
 import { jsonCanonique } from '../../lib/jsonCanonique.mjs';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
+import { etablissementDeTest, lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 /** Le catalogue sous lequel le formulaire juge chaque parse. */
 const CAT = catalogueDuProcessus();
@@ -582,7 +583,7 @@ const DIALOGUE: Dialogue = {
   id: 'd',
   start: { id: 'a' },
   nodes: [
-    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, cost: { gold: 1 }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
+    { id: 'a', choices: [{ id: 'suivre', label: 'Suivre', when: { kind: 'flag', expr: 'x' }, prix: { montant: { brass: 240 }, payeur: 'groupe' }, flow: { kind: 'effet', effet: { type: 'fall', target: 'groupe', metres: 4 } }, next: { id: 'b' } }] },
     { id: 'b', choices: [] },
   ],
 };
@@ -630,7 +631,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
     const leDialogue = (s: SessionDEdition) => sceneEditee(s).dialogues[0];
     const laReponse = (s: SessionDEdition) => leDialogue(s).nodes[0].choices[0];
 
-    it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le coût et la condition d’une réponse, les entrées couvertes', () => {
+    it('écrit le départ, ajoute un nœud et une réponse, écrit son libellé, son suivant, le locuteur, le prix et la condition d’une réponse, les entrées couvertes', () => {
       const [neuf] = choixDuChamp('dialogue', DIALOGUE, ['nodes', 2], CADRE_DU_DIALOGUE)!;
       const ajoute = jouer(depart, ['nodes', 2], neuf.valeur);
       const [reponse] = choixDuChamp('dialogue', leDialogue(ajoute), ['nodes', 2, 'choices', 0], CADRE_DU_DIALOGUE)!;
@@ -640,7 +641,7 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         [['nodes', 2, 'choices', 0, 'label'], 'Partir'],
         [['nodes', 2, 'choices', 0, 'next'], { id: 'a' }],
         [['nodes', 2, 'speakerId'], { id: 'pnj' }],
-        [['nodes', 0, 'choices', 0, 'cost', 'silver'], 3],
+        [['nodes', 0, 'choices', 0, 'prix', 'montant', 'brass'], 36],
         [['nodes', 0, 'choices', 0, 'when', 'expr'], 'y'],
         [['couvre'], ['EDO-01#beat1']],
       ] as [Segment[], unknown][]).reduce((s, [chemin, valeur]) => jouer(s, chemin, valeur), ajoute);
@@ -649,15 +650,15 @@ describe('le formulaire d’un dialogue (#3606 M3b1a)', () => {
         start: { id: 'n3' },
         couvre: ['EDO-01#beat1'],
         nodes: [
-          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, cost: { gold: 1, silver: 3 } }] },
+          { id: 'a', choices: [{ ...DIALOGUE.nodes[0].choices[0], when: { kind: 'flag', expr: 'y' }, prix: { montant: { brass: 36 }, payeur: 'groupe' } }] },
           DIALOGUE.nodes[1],
           { id: 'n3', speakerId: { id: 'pnj' }, choices: [{ id: 'choix-0', label: 'Partir', next: { id: 'a' } }] },
         ],
       });
     });
 
-    it('un coût dont la dernière clé est retirée et un enchaînement retiré quittent la réponse', () => {
-      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choices', 0, 'cost', 'gold']), ['nodes', 0, 'choices', 0, 'flow']);
+    it('un prix retiré et un enchaînement retiré quittent la réponse', () => {
+      const sansCout = jouer(jouer(depart, ['nodes', 0, 'choices', 0, 'prix']), ['nodes', 0, 'choices', 0, 'flow']);
       expect(Object.keys(laReponse(sansCout))).toEqual(['id', 'label', 'when', 'next']);
     });
   });
@@ -683,7 +684,7 @@ const CADRE_DE_LA_RENCONTRE: CadreDuPorteur = {
 describe('le formulaire d’une rencontre (#3606 M4b)', () => {
   it('offre ses circonstances, sa fin, les entrées qu’elle couvre, et de chaque membre seulement sa monture (#3606)', () => {
     const champs = formulaireDe('rencontre', RENCONTRE, CADRE_DE_LA_RENCONTRE);
-    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'couvre', 'adversaire', 'members']);
+    expect(champs.map((c) => c.key)).toEqual(['victoryCondition', 'onVictory', 'surprise', 'maneuverability', 'threat', 'terrain', 'banRanged', 'siege', 'dangereuse', 'couvre', 'adversaire', 'members']);
     const offert = champs.find((c) => c.key === 'members')!.contexte!.offert;
     const sousLeMembre = (rang: number) => ['entityId', 'side', 'ai', 'mount', 'ridesEntityId'].filter((cle) => offert(['members', rang, cle]));
     expect([sousLeMembre(0), sousLeMembre(2)]).toEqual([['mount', 'ridesEntityId'], ['mount', 'ridesEntityId']]);
@@ -840,8 +841,8 @@ const segmentsDe = (chemin: string): Segment[] => chemin.replace(/<[^>]*>|\{\d*\
 /** La carte où vivent les porteurs de la carte de `PORTEURS` : deux lieux, reliés par une route à pied et en diligence. */
 const CARTE_DES_PORTEURS: WorldMap = {
   ...emptyWorldMap('monde'),
-  places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
-  routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied', 'diligence'] }],
+  places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 's' } }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 's' } }],
+  routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied', 'diligence'] }],
 };
 
 /** Les données de chaque sorte de porteur que descend `saisiesDesFormulaires` : la table est totale. */
@@ -986,7 +987,7 @@ describe('chaque feuille des formulaires tirés du schéma a un contrôle typé 
 describe('l’accès d’un porteur à son document du projet (#3606)', () => {
   const MURS = [{ x: 1, y: 2, side: 'N' as const }, { x: 3, y: 0, side: 'E' as const, z: 1 }];
   const SCENE: Scene = { ...emptyScene('salle', 4, 4), walls: MURS };
-  const CARTE: WorldMap = { ...emptyWorldMap('carte'), routes: [{ id: 'route', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }] };
+  const CARTE: WorldMap = { ...emptyWorldMap('carte'), routes: [{ id: 'route', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }] };
   const projet = (worldMap?: WorldMap) => ({ scenes: [SCENE], narratif: NARRATIF_VIDE, ...(worldMap ? { worldMap } : {}) }) as ProjetDEdition;
   type Route = WorldMap['routes'][number];
   type Mur = NonNullable<Scene['walls']>[number];
@@ -1024,8 +1025,8 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   const POI = { id: 'temple', label: 'Temple', pos: { x: 1, y: 1 }, sceneId: { id: 'salle' } };
   const CARTE: WorldMap = {
     ...emptyWorldMap('monde'),
-    places: [{ id: 'x', label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: 'y', label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
-    routes: [{ id: 'r', a: { id: 'x' }, b: { id: 'y' }, km: 1, modes: ['pied'] }],
+    places: [{ id: lieuDeTest('x'), label: 'X', pos: { x: 20, y: 20 }, scene: { id: 'salle' }, poi: [POI] }, { id: lieuDeTest('y'), label: 'Y', pos: { x: 60, y: 20 }, scene: { id: 'salle' } }],
+    routes: [{ id: 'r', a: { id: lieuDeTest('x') }, b: { id: lieuDeTest('y') }, km: 1, modes: ['pied'] }],
   };
   const projet = { scenes: [SALLE], narratif: NARRATIF_VIDE, worldMap: CARTE } as ProjetDEdition;
   const cadre: CadreDuPorteur = { ...CADRE_VIDE, scene: SALLE, projet, source: { manifeste: null, chapitres: {} } };
@@ -1040,14 +1041,15 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
     const lieuDeLaCarte = CARTE.places[0];
     const champsDuLieu = (lieu: MapPlace) => cles(formulaireDe('lieu', lieu, cadre));
     const champsDeBase = champsDuLieu(lieuDeLaCarte);
-    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'icon', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'prose', 'source', 'adapteDe', 'poi']);
+    expect(champsDeBase).toEqual(['label', 'scene', 'entry', 'icon', 'taille', 'richesse', 'port', 'amarrage', 'market', 'backdrop', 'when', 'couvre', 'tenant', 'presences', 'prose', 'source', 'adapteDe', 'poi']);
     expect(champsDuLieu({ ...lieuDeLaCarte, amarrage: 'simple' })).toEqual(champsDeBase);
     const avecCale = champsDuLieu({ ...lieuDeLaCarte, amarrage: 'cale-seche' });
     expect(avecCale.filter((cle) => !champsDeBase.includes(cle))).toEqual(['constructeurDeBateaux', 'materiauxCaleSeche']);
-    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: 'auberge', kind: { id: 'auberge' } }], poi: [POI, { id: 'forge', pos: { x: 2, y: 2 }, service: { id: 'auberge' } }] };
+    const lieu: MapPlace = { ...CARTE.places[0], services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' } }], poi: [POI, { id: 'forge', pos: { x: 2, y: 2 }, service: { id: 'auberge' } }] };
     const offert = (c: Segment[], v: unknown) => avecLaValeurDuPorteur('lieu', lieu, c, v, cadre).ok;
     expect([offert(['poi', 0, 'label'], 'Chapelle'), offert(['poi', 1, 'label'], 'Forge'), offert(['poi', 0, 'pos'], { x: 2, y: 2 }), offert(['poi', 0, 'id'], 'x'), offert(['poi', 0, 'sceneId'], { id: 'salle' }), offert(['poi'], [])]).toEqual([true, false, false, false, false, false]);
     expect([offert(['services', 0, 'label'], 'Le Cerf'), offert(['services', 0, 'rest'], {}), offert(['services', 0, 'id'], 'x'), offert(['services', 0, 'kind'], { id: 'temple' }), offert(['services'], [])]).toEqual([true, true, false, false, false]);
+    expect([offert(['services', 0, 'scene'], { id: SALLE.id }), offert(['services', 0, 'scene'], { id: 'hors-projet' })], 'la scène d’un établissement, parmi les scènes du projet').toEqual([true, false]);
   });
 
   it('la route offre chaque champ de son schéma hors de son identifiant, de ses extrémités et de son sens ; la carte, son libellé, son fond et ses réglages', () => {
@@ -1064,9 +1066,9 @@ describe('les porteurs de la carte du monde : lieu, route et carte (#3606 M5)', 
   });
 
   it('les choix d’un porteur restreignent ceux d’une référence locale : le départ d’un billet d’une route à sens unique, son seul lieu de départ, parmi les lieux de la carte', () => {
-    const sensUnique = { ...CARTE.routes[0], from: { id: 'y' }, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: 'y' } } } };
+    const sensUnique = { ...CARTE.routes[0], from: { id: lieuDeTest('y') }, modes: ['pied', 'diligence'], billets: { diligence: { prix: {}, depuis: { id: lieuDeTest('y') } } } };
     expect(choixDuChamp('route', sensUnique, ['billets', 'diligence', 'depuis'], cadre)?.map((c) => [c.valeur, c.libelle])).toEqual([[{ id: 'y' }, 'Y']]);
-    const horsCarte = { ...sensUnique, from: { id: 'w' } };
+    const horsCarte = { ...sensUnique, from: { id: lieuDeTest('w') } };
     expect(choixDuChamp('route', horsCarte, ['billets', 'diligence', 'depuis'], cadre), 'un départ que la carte n’a pas ne s’offre pas').toEqual([]);
   });
 

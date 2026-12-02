@@ -2,8 +2,9 @@
  * Registre des POSSESSIONS (#615, SOCLE POSSESSIONS T1-c1) — plomberie pure `(get, set)`, même
  * patron que `merchantFlow`/`bourseFlow`. Le registre
  * `Jeu.possessions` est le SEUL foyer d'existence des possessions (bêtes/serviteurs/véhicules/
- * navires/immeubles) : aucun mirroir, aucune copie par kind.
+ * navires/engins) : aucun mirroir, aucune copie par kind.
  */
+import { compagnieDeLaPossession, positionDuGroupe } from './compagnies';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -80,7 +81,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'lieu' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
 
 const texteDEmbarquement = (child: Possession, host: Possession, r: RefusDEmbarquement): string =>
   r.motif === 'nature'
@@ -97,7 +98,7 @@ interface RegleDeGeste<G extends GesteDePossession> {
   autreBout?: (p: Possession, s: EtatDesPossessions, geste: G) => Possession | undefined;
 }
 
-type EtatDAcces = Pick<EtatDesPossessions, 'possessions' | 'lieu'>;
+type EtatDAcces = Pick<EtatDesPossessions, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
 
 function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
@@ -108,25 +109,24 @@ function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
 const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePossession, { kind: K }>> } = {
   laisser: {
     condition: (p, s) =>
-      p.location.kind !== 'avec-le-groupe' ? t('pos.pasAvecLeGroupe') : s.lieu == null ? t('pos.aucunLieu') : null,
+      p.location.kind !== 'avec-son-proprietaire' ? t('pos.pasAvecLeGroupe') : positionDuGroupe(s) === null ? t('pos.aucunLieu') : null,
   },
   reprendre: {
     condition: (p) => {
-      if (p.nature === 'immeuble') return t('pos.immeubleImmobile');
       if (p.location.kind === 'au-lieu') return null;
-      return p.location.kind === 'avec-le-groupe' ? t('pos.dejaAvecLeGroupe') : t('pos.reprendreEmbarquee');
+      return p.location.kind === 'avec-son-proprietaire' ? t('pos.dejaAvecLeGroupe') : t('pos.reprendreEmbarquee');
     },
     autreBout: (p) => p,
   },
   debarquer: {
     condition: (p) =>
-      p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-le-groupe' ? t('pos.dejaAvecLeGroupe') : t('pos.pasEmbarquee'),
+      p.location.kind === 'embarquee' ? null : p.location.kind === 'avec-son-proprietaire' ? t('pos.dejaAvecLeGroupe') : t('pos.pasEmbarquee'),
     autreBout: hoteDe,
   },
   abandonner: { condition: () => null },
   embarquer: {
     condition: (p, s, { hostUid }) => {
-      if (p.location.kind !== 'avec-le-groupe') return t('pos.embarquerPasAvecLeGroupe');
+      if (p.location.kind !== 'avec-son-proprietaire') return t('pos.embarquerPasAvecLeGroupe');
       const host = s.possessions.find((h) => h.uid === hostUid && !h.destroyed);
       if (!host) return t('pos.embarkNotFound');
       const r = refusDEmbarquer(p, host, s.possessions);
@@ -137,7 +137,7 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
   monter: {
     condition: (p, s) => {
       if (rencontreEngagee(s)) return t('pos.batailleEnCours');
-      if (p.location.kind !== 'avec-le-groupe') return t('pos.pasAvecLeGroupe');
+      if (p.location.kind !== 'avec-son-proprietaire') return t('pos.pasAvecLeGroupe');
       if (p.nature !== 'bete' || !possessionRideable(p)) return t('pos.pasMontable');
       return accepteUnCavalier(profilDeLaBete(p), proprietaire(p, s)) ? null : t('pos.refuseLeCavalier');
     },
@@ -153,14 +153,14 @@ const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePo
 /** Le héros propriétaire de `p`, que `refusDeDetention` a trouvé au groupe. */
 const proprietaire = (p: Possession, s: EtatDesPossessions): Combatant => s.party.find((h) => h.id === p.ownerId)!;
 
-/** La possession `chose` est-elle là où est le groupe ? Avec le groupe, au lieu courant, ou embarquée sur un
- *  hôte qui l'est lui-même. `null` = oui ; sinon la raison. Condition PARTAGÉE de tout geste qui déplace
+/** La possession `chose` est-elle là où est le groupe ? Avec la compagnie du groupe (`compagnieDeLaPossession`), au
+ *  lieu courant, ou embarquée sur un hôte qui l'est lui-même. `null` = oui ; sinon la raison. Condition PARTAGÉE de tout geste qui déplace
  *  une possession entre le groupe et un autre endroit. */
 export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: ReadonlySet<string> = new Set()): string | null {
   if (!chose) return t('pos.introuvable');
   if (vus.has(chose.uid)) return t('pos.ailleurs', { chose: possessionLabel(chose) });
-  const ici = chose.location.kind === 'avec-le-groupe'
-    || (chose.location.kind === 'au-lieu' && chose.location.placeId === s.lieu);
+  const ici = (chose.location.kind === 'avec-son-proprietaire' && compagnieDeLaPossession(s, chose) === s.compagnieDuGroupe)
+    || (chose.location.kind === 'au-lieu' && chose.location.ref.lieu === positionDuGroupe(s)?.lieu);
   if (ici) return null;
   if (chose.location.kind === 'embarquee') {
     const hote = hoteDe(chose, s);
@@ -194,7 +194,7 @@ export function ciblesDEmbarquement(s: EtatDesPossessions, uid: string): { cible
   if (cibles.length) return { cibles, refus: null };
   const p = s.possessions.find((x) => x.uid === uid);
   const refus = refusDeDetention(s, p)
-    ?? (p!.location.kind !== 'avec-le-groupe' ? t('pos.embarquerPasAvecLeGroupe') : navires.length === 0 ? t('pos.aucunNavire') : t('pos.calesPleines'));
+    ?? (p!.location.kind !== 'avec-son-proprietaire' ? t('pos.embarquerPasAvecLeGroupe') : navires.length === 0 ? t('pos.aucunNavire') : t('pos.calesPleines'));
   return { cibles, refus };
 }
 
@@ -217,12 +217,12 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
-  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', placeId: s.lieu! })));
+  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
 }
 
-/** Reprend une possession déposée — elle voyage de nouveau avec le groupe. */
+/** Reprend une possession déposée — elle suit de nouveau son propriétaire. */
 export function recupererLaPossession(get: Get, set: Set, uid: string): void {
-  gesteDePossession(get, set, uid, { kind: 'reprendre' }, deplacer(uid, () => ({ kind: 'avec-le-groupe' })));
+  gesteDePossession(get, set, uid, { kind: 'reprendre' }, deplacer(uid, () => ({ kind: 'avec-son-proprietaire' })));
 }
 
 /** Embarque la possession sur un hôte (navire — `hostUid` d'une autre possession du registre) : nature ET
@@ -231,9 +231,9 @@ export function embarquer(get: Get, set: Set, uid: string, hostUid: string): voi
   gesteDePossession(get, set, uid, { kind: 'embarquer', hostUid }, deplacer(uid, () => ({ kind: 'embarquee', hostUid })));
 }
 
-/** Débarque — la possession voyage de nouveau avec le groupe. */
+/** Débarque — la possession suit de nouveau son propriétaire. */
 export function debarquer(get: Get, set: Set, uid: string): void {
-  gesteDePossession(get, set, uid, { kind: 'debarquer' }, deplacer(uid, () => ({ kind: 'avec-le-groupe' })));
+  gesteDePossession(get, set, uid, { kind: 'debarquer' }, deplacer(uid, () => ({ kind: 'avec-son-proprietaire' })));
 }
 
 /** Le propriétaire monte la bête `uid` hors combat : elle devient sa monture (`heroCombatMount`), toute autre bête qui
@@ -295,12 +295,6 @@ export const ownedPossessions = (possessions: Possession[], ownerId: string): Po
 
 export function possessionsByOwner(get: Get, ownerId: string): Possession[] {
   return ownedPossessions(get().possessions, ownerId);
-}
-
-/** Possessions par localisation — exclut les détruites (une possession détruite n'est plus « quelque
- *  part », elle est filtrée partout, `engine/possession.ts` PossessionCommon.destroyed). */
-export function possessionsByLocation(get: Get, location: PossessionLocation['kind']): Possession[] {
-  return get().possessions.filter((p) => !p.destroyed && p.location.kind === location);
 }
 
 export function creerActionsDesPossessions(get: Get, set: Set) {

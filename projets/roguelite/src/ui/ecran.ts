@@ -7,7 +7,8 @@ import { stockageWeb } from '../../../../src/hote/stockageWeb';
 import * as J from '../jeu';
 import type { Visee } from '../noyau';
 import { vignetteDeSalle, type Vignette } from '../vignettes';
-import { cadreA, carteDeHeros, esc, place } from './pieces';
+import { croix, esc, fondDeCarton, type FondDeCarton } from '../../../../hotes/kit/kit';
+import { cadreA, carteDeHeros, icone } from './pieces';
 
 type Rect = [number, number, number, number];
 
@@ -32,21 +33,11 @@ export const CADRES_DE_L_HOTE = {
 const ETIREMENT_EN_LARGEUR = 240;
 
 
-/** Les places du carton, relatives à son fond (`carton/*` de `rendu.js`). Sans sceau à droite, le texte prend la
- *  largeur du titre ; les gestes, au pied, se centrent sur toute la largeur du carton. */
-const PLACES_DU_CARTON = { vignette: [20, 24, 140, 140], tete: [184, 22, 734, 34], texte: [184, 60, 734, 154], gestes: [20, 218, 902, 40] };
-
-/** Un carton : récit, confirmation. Il s'ouvre au-dessus du socle, qui reste ; la scène du lieu ne garde que son
- *  cartouche. `texte` défile entre le titre et les gestes, qui restent au pied. */
-export interface Carton { ruban: string; vignette: Vignette; titre: string; surTitre: string; texte: string; gestes: string }
+/** Un carton : récit, confirmation, sa vignette de salle rendue au fond du kit (`fondDeCarton`). Il s'ouvre au-dessus
+ *  du socle, qui reste ; la scène du lieu ne garde que son cartouche. */
+export interface Carton extends Omit<FondDeCarton, 'vignette'> { ruban: string; vignette: Vignette }
 export function carton(o: Carton): string {
-  const ici = (nom: keyof typeof PLACES_DU_CARTON, contenu: string) => {
-    const [x, y, l, h] = PLACES_DU_CARTON[nom];
-    return `<div class="place-carton" data-place="${nom}" style="left:${x}px;top:${y}px;width:${l}px;height:${h}px">${contenu}</div>`;
-  };
-  return cadreA(CADRES.carton, ici('vignette', vignetteDeSalle(o.vignette))
-    + ici('tete', `<span class="nom-propre grand gothique">${esc(o.titre)}</span><span class="sous-titre">${esc(o.surTitre)}</span>`)
-    + ici('texte', o.texte) + ici('gestes', `<div class="gestes">${o.gestes}</div>`), { ruban: o.ruban, classe: 'carton' });
+  return cadreA(CADRES.carton, fondDeCarton({ ...o, vignette: vignetteDeSalle(o.vignette) }), { ruban: o.ruban, classe: 'carton' });
 }
 
 /** Le socle : la compagnie en cartes, seul endroit où l'on choisit un héros ; `geste` dit ce qu'un clic fait,
@@ -69,7 +60,7 @@ export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: 
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`}><div class="scene-fixe">
     ${o.cadres}
     ${cadreA(CADRES.socle, cartes ? `<div class="rang-heros${o.socle.heros.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, o.socle.heros.length))}">${cartes}</div>` : `<p class="glose courante vide">${esc(o.vide ?? '')}</p>`, { fond: '', classe: `socle-compagnie${o.socle.consigne ? ' a-choisir' : ''}`, ruban: o.socle.consigne ? esc(o.socle.consigne) : '' })}
-    ${o.classe ? '' : `<button type="button" class="croix-ecran" ${place(CADRES.fermer)} data-a="fermer-panneau" aria-label="Fermer">×</button>`}
+    ${o.classe ? '' : croix(icone('interface/fermer'), 'data-a="fermer-panneau"')}
   </div></div>`;
 }
 

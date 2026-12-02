@@ -45,6 +45,17 @@
     "folder": "Livre de Règle"
   },
   {
+    "id": "indispensables-sorts-de-sullasara",
+    "type": "books",
+    "label": "Les Indispensables Sorts de Sullasara",
+    "abbr": "ISS",
+    "dir": "Source/Warhammer v4 - Les indispensables sorts de Sullasara",
+    "pdf": "Warhammer v4 - Les indispensables sorts de Sullasara.pdf",
+    "language": "VF",
+    "niveauDeSection": 4,
+    "folder": "Livre de Règle"
+  },
+  {
     "id": "archives-de-l-empire-1",
     "type": "books",
     "label": "Les Archives de l'Empire — Volume I",
@@ -112,6 +123,28 @@
     "niveauDeSection": 3,
     "folder": "Cadre de campagne",
     "desc": "*« Frau Vera Warnicke – C'est avec grand plaisir que je vous écris pour vous informer que j'ai enfin reçu des fonds pour les expéditions dont nous avons parlé récemment. En effet, je m’attends à ce que notre mécène étende ses largesses pour payer, pas un, mais trois voyages dans les régions sauvages de l’Empire et au-delà, à la recherche de la connaissance… »*\n\nLe Zoo Impérial est un bestiaire et le récit de voyage de trois expéditions audacieuses du Vieux Monde, des hauteurs de Karak Kadrin à la ville de Miragliano, dans le sud de la Tilée. Il comprend les caractéristiques de plus de 60 créatures, bêtes et monstres uniques du Vieux Monde, parfaits pour défier les aventuriers les plus doués. Vous y trouverez également six nouveaux personnages prétirés, chacun avec ses Compétences, ses Talents et son passé trouble, parfaits pour se lancer dans une campagne axée sur les terribles menaces qui planent sur le Vieux Monde.\n\n**Le Zoo Impérial comprend :**\n\n-   Un récit palpitant relatant les exploits d’un groupe d’aventuriers traversant le Vieux Monde à la recherche de connaissances et de gloires moins avenantes.\n    \n-   Des dizaines de créatures, dont des bêtes au nom unique qui menacent tous ceux qui croisent leur chemin, de l’insolite mais mortel preyton au dragon dévastateur Caledair, la Faux de Feu.\n    \n-   De nouveaux Traits de créature pour s’assurer que chaque groupe trouve un défi à relever dans ces pages.\n    \n-   Des règles de conservation et de vente des ingrédients alchimiques pris sur les créatures, en particulier celles qui ont été touchées par les Vents de la magie.\n    \n-   Un tableau de référence rapide des caractéristiques des créatures, pour que le jeu demeure fluide pendant les combats.\n    \n-   Six personnages prétirés, vous offrant tout ce dont vous avez besoin pour démarrer sur le champ vos aventures."
+  },
+  {
+    "id": "batiments-du-reikland",
+    "type": "books",
+    "label": "Bâtiments du Reikland",
+    "abbr": "BDR",
+    "dir": "Source/Warhammer v4 - Batiments du Reikland",
+    "pdf": "Warhammer v4 - Batiments du Reikland.pdf",
+    "language": "VF",
+    "teneur": "mixte",
+    "folder": "Cadre de campagne"
+  },
+  {
+    "id": "monuments-du-reikland",
+    "type": "books",
+    "label": "Monuments du Reikland",
+    "abbr": "MDR",
+    "dir": "Source/Warhammer v4 - Monuments du Reikland",
+    "pdf": "Warhammer v4 - Monuments du Reikland.pdf",
+    "language": "VF",
+    "teneur": "mixte",
+    "folder": "Cadre de campagne"
   },
   {
     "id": "mer-des-griffes",
@@ -239,7 +272,10 @@
     "type": "books",
     "label": "Boîte d'Initiation",
     "abbr": "BI",
+    "dir": "Source/Warhammer v4 - Boite d'Initiation Personnages",
+    "pdf": "Warhammer v4 - Boite d'Initiation Personnages.pdf",
     "language": "VF",
+    "teneur": "scenario",
     "folder": "Scénario",
     "desc": "La boîte d'initiation du jeu de rôle **Warhammer Fantasy** contient tout ce qu’il vous faut pour donner vie à cet univers. Que vous jouiez pour la première fois ou que vous prépariez votre prochaine campagne épique, voici le point de départ idéal pour tous ceux qui s’intéressent au jeu de rôle **Warhammer Fantasy**.\n\n**Le Livre d’Aventures** invite les joueurs de tous les niveaux d’expérience dans cette ville riche en opportunités qu’est Ubersreik. Un scénario d’initiation permet aux débutants d’apprendre les règles du jeu. Pour les plus expérimentées, dix autres aventures visent à prolonger vos parties de **WFJDR**, avec de nouveaux lieux, de nouveaux personnages et de nouvelles horreurs à découvrir.\n\n**Le Guide d’Ubersreik** met en lumière l’histoire sanglante et les invasions récentes de cette ville, avec plus de soixante-dix sites à explorer, détaille les fiefs environnants et présente un large éventail de cultes sombres, sévissant dans la région.\n\nCe kit de départ contient tout ce dont vous avez besoin pour débuter une campagne épique.\n\n-   1 fiche d’introduction : Lisez d’abord ce qui suit !\n    \n-   6 personnages prêts à l’emploi\n    \n-   Le Livre d’Aventures\n    \n-   Le Guide d’Ubersreik\n    \n-   3 fiches de référence sur les règles\n    \n-   3 feuilles à distribuer\n    \n-   49 jetons Avantage\n    \n-   4 cartes très détaillées\n    \n-   2 dés à dix faces\n    \n-   Un simple écran\n\nIl est temps d’entamer le nouveau chapitre d’une aventure inoubliable."
   },
@@ -261,7 +297,10 @@
     "type": "books",
     "label": "Aventures à Ubersreik II",
     "abbr": "AU2",
+    "dir": "Source/Warhammer v4 - Aventures a Ubersreik II",
+    "pdf": "Warhammer v4 - Aventures a Ubersreik II.pdf",
     "language": "VF",
+    "teneur": "scenario",
     "folder": "Scénario",
     "desc": "D'autres aventures sombres et périlleuses dans le duché d’Ubersreik !\n\n*Ubersreik est une cité en ébullition, déchirée par des loyautés adverses. Même ceux qui soutiennent la férule d’Altdorf savent que cette situation ne peut durer. Alors que parviennent de Middenheim, Altdorf, et au-delà, des rumeurs d’événements propres à faire trembler l’Empire, l’éventualité d’une consolidation de pouvoir s’affirme à Ubersreik. Au milieu de marchands querelleurs, de nobles nantis, d’espions cruels et de voyous incontestés, un petit groupe d’aventuriers et de mercenaires se sont faits un nom. Ils ont été arrêtés, incorporés, applaudis comme des sauveurs, vilipendés comme des traîtres et traités d’imbéciles. Mais s’ils peuvent aussi se montrer impitoyables, ils pourraient bien être les seuls capables de renverser la machination qui déterminera le destin d’Ubersreik.* \n\n**Aventures à Ubersreik  II** propose cinq nouvelles aventures, accompagnées d’informations développant les événements de la cité d’Ubersreik, le cadre proposé dans la Boîte d’Initiation de Warhammer Fantasy Le Jeu de Rôle, selon les faits nouveaux que vos personnages ont vécus (ou provoqués !) durant la campagne de l’Ennemi Intérieur. Un guide du duché de Roche noire, le foyer des Jungfreud, jadis si puissants, que l’Empereur a si cruellement dépouillé de leur noble droit à diriger Ubersreik, accompagne les aventures. Apprenez-en plus sur cette famille, ses alliés et ses ennemis, ses complots et plans, à point pour être découverts par les joueurs."
   },
@@ -271,6 +310,52 @@
     "label": "Aventures à Ubersreik III",
     "abbr": "AU3",
     "language": "VO",
+    "folder": "Scénario"
+  },
+  {
+    "id": "nuit-de-sang",
+    "type": "books",
+    "label": "Nuit de Sang",
+    "abbr": "NDS",
+    "dir": "Source/Warhammer v4 - Nuit de Sang",
+    "pdf": "Warhammer v4 - Nuit de Sang.pdf",
+    "language": "VF",
+    "teneur": "scenario",
+    "niveauDeSection": 4,
+    "folder": "Scénario"
+  },
+  {
+    "id": "ce-qui-frappe",
+    "type": "books",
+    "label": "Ce qui frappe",
+    "abbr": "CQF",
+    "dir": "Source/Warhammer v4 - Ce qui frappe",
+    "pdf": "Warhammer v4 - Ce qui frappe.pdf",
+    "language": "VF",
+    "teneur": "scenario",
+    "niveauDeSection": 4,
+    "folder": "Scénario"
+  },
+  {
+    "id": "ce-sont-tes-funerailles",
+    "type": "books",
+    "label": "Ce sont tes funérailles",
+    "abbr": "CSTF",
+    "dir": "Source/Warhammer v4 - Ce sont tes funerailles",
+    "pdf": "Warhammer v4 - Ce sont tes funerailles.pdf",
+    "language": "VF",
+    "teneur": "scenario",
+    "folder": "Scénario"
+  },
+  {
+    "id": "l-enfer-deferle-sur-hallt",
+    "type": "books",
+    "label": "L'Enfer déferle sur Hallt",
+    "abbr": "EDSH",
+    "dir": "Source/Warhammer v4 - L'enfer deferle sur Hallt",
+    "pdf": "Warhammer v4 - L'enfer deferle sur Hallt.pdf",
+    "language": "VF",
+    "teneur": "scenario",
     "folder": "Scénario"
   },
   {

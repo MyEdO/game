@@ -3,7 +3,7 @@
  * Un combattant possède plusieurs IDS de Groupe STABLES (jamais traduits, cf. `src/data/groups.json`).
  * DEUX parts : les Groupes DÉCLARÉS, posés une fois sur `Combatant.groups` (espèce, entrée du bestiaire et
  * son genre, statbloc, extras d'éditeur) et les Groupes que l'état VIVANT du porteur confère (Traits portés,
- * carrière et classe, Talents et leur spécialisation, États, maladie déclarée, mutations, monture), lus en direct par `groupesDe`, SEUL accesseur
+ * carrière et classe, faction, Talents et leur spécialisation, États, maladie déclarée, mutations, monture), lus en direct par `groupesDe`, SEUL accesseur
  * des Groupes effectifs. Les Cibles des traits psy (Animosité (Elfes), Haine (Skavens)…) sont
  * normalisées en id de Groupe (cf. `psych/registry.ts`) et mises en correspondance avec ces ids. Pur.
  * Cf. spec : docs/superpowers/specs/2026-06-07-psychologie-design.md (§3).
@@ -54,13 +54,14 @@ export function groupsFor(
   return out;
 }
 
-/** Ce que `groupesDe` lit d'un porteur : ses Groupes déclarés, ses Traits par leur désignation, sa carrière,
+/** Ce que `groupesDe` lit d'un porteur : ses Groupes déclarés, ses Traits par leur désignation, sa carrière, sa faction,
  *  la VUE de ses Talents (`talentId` + `spec`) et ses effets actifs (porte `effectiveTalents`), ses États,
  *  ses maladies, ses mutations et sa monture. */
 export interface PorteurDeGroupes {
   groups?: readonly string[];
   traits?: readonly Pick<TraitInstance, 'id' | 'arg' | 'hidden'>[];
   career?: string;
+  faction?: string;
   talents?: readonly { talentId: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
   diseases?: readonly Pick<Disease, 'phase'>[];
@@ -83,7 +84,8 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>): string[] {
 }
 
 /** Groupes EFFECTIFS d'un porteur, lus en direct : Groupes DÉCLARÉS (`Combatant.groups`) ∪ Traits portés
- *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ Talents (`TalentData.grantGroups`, et ceux de leur
+ *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ faction (`grantGroups` de son entrée au catalogue de la
+ *  partie) ∪ Talents (`TalentData.grantGroups`, et ceux de leur
  *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Mutants
  *  pour le porteur d'au moins une mutation ∪ Cavalerie pour le combattant monté. Dédupliqué par id EXACT,
  *  ordre stable. */
@@ -99,6 +101,7 @@ export function groupesDe(c: PorteurDeGroupes): string[] {
     pushAll(career?.grantGroups);
     pushAll(findClassById(career?.class.id)?.grantGroups);
   }
+  pushAll(entreeDe('factions', c.faction, catalogueDuProcessus())?.grantGroups);
   for (const t of effectiveTalents(c)) {
     const def = findTalentById(t.talentId);
     pushAll(def?.grantGroups);

@@ -6,7 +6,6 @@ import { porteurDObjetDeCampagne } from '../scenes/fixtures/objetDeCampagne.test
 import { frenzyTarget } from '../noyau/combatFlow';
 import type { Combatant } from '../engine/types';
 import { createHero } from '../engine/character';
-import { setRule, resetRule } from '../engine/policy';
 import { testValue } from '../engine/skills';
 import { catalogueDuBanc, ouvrirLeBanc } from '../noyau/banc.testkit';
 import { contenu as contenuDuCommun } from '../scenes/fixtures/contenuDuCommun';
@@ -26,6 +25,7 @@ import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvia
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
+import { avecLaPosition } from '../noyau/compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -148,14 +148,13 @@ describe('projection du verdict propre et de l’opposition', () => {
   });
 
   it('les Dominos contre la salle gardent la victoire de l’opposition distincte du double échec individuel', () => {
-    onTestFinished(() => { vi.restoreAllMocks(); resetRule('jeux-de-taverne'); });
+    onTestFinished(() => { vi.restoreAllMocks(); });
     const h = heros();
     h.skills = h.skills.filter((s) => s.id !== 'pari');
     h.skills.push({ id: 'pari', characteristic: 'intelligence', advances: 70 - testValue(h, { skill: { id: 'pari' } }) });
-    const banc = ouvrirLeBanc({ desFixes: true, etat: { party: [h] } });
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }), desFixes: true, etat: { party: [h] } });
     const get = banc.getState;
     const jet = () => projeter(get(), 0, 0, bornes).jets.find((j) => j.flux === 'cascade');
-    setRule('jeux-de-taverne', true);
     imposerLesD100(99);
     get().jouerALaTaverne(h.id, { gameId: 'dominos', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const etape = get().pendingCascade!.participants[0];
@@ -191,7 +190,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const banc = ouvrirLeBanc();
     const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
-    banc.setState({ worldMap: carte, lieu: route.a.id, gameTime: heure, mode: 'exploration', battle: null });
+    banc.setState({ worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: route.a.id }), gameTime: heure, mode: 'exploration', battle: null });
     return { banc, route };
   }
 

@@ -5,17 +5,16 @@
  * Disponibilité (LDB 59 l.50) — cumulable avec la Carrière cohérente jusqu'au plafond +20 %.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { availabilitySearchBonus } from '../engine/disponibilite';
-import { setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { battleRng } from './battleRng';
 import { cibleDuTest, evaluateTest } from '../engine/tests';
 import { partyAssisted } from '../engine/skills';
 import { stepDetail } from './rollSeam';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { t } from '../i18n';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { donneeDe } from '../engine/journal.testkit';
@@ -108,7 +107,7 @@ describe('#57 — recherche active de Disponibilité (LDB 59 l.50)', () => {
   });
 
   it('système simplifié (pas de Test de Disponibilité) : recherche = no-op (rien à améliorer, pas de journée perdue)', () => {
-    setRule('marche-mode', 'simplifie');
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'simplifie' }));
     banc.setState({ party: [gossiper(90)], scene: merchantScene(), merchantStocks: {}, gameTime: 8 * 60 });
     banc.getState().ouvrirLeMarchand('pnj');
     const t0 = banc.getState().gameTime;

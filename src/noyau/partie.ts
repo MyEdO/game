@@ -9,13 +9,14 @@
  */
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
+import type { Prix } from '../data/schemas/grammaire/mecanique';
+import { payerLePrix, prixHorsChoix, refusDuPrix } from './bourseFlow';
 import { objetDeCatalogueSchema } from '../data/schemas/grammaire/reference';
 import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import type { CombatEvent } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import type { EtatDeJeu, Jeu } from './etat';
-import type { Scene } from './monde/scene';
 import type { Get } from './flowTypes';
 import type { Jeton } from './plateforme';
 import { ouvrirLeProprietaire, type ProprietaireDuJeu } from './proprietaireDuJeu';
@@ -32,7 +33,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { patchDeLEquipement } from './monde/carrier';
 import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
-import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
 import { refusComposition, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
@@ -40,7 +41,9 @@ import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
 import { ecrireActeur } from './monde/combatants';
 import { recevoirLesObjetsDuCatalogue } from './remiseDObjets';
-import { installerLeReserviste, preparerLeReposDuLieu, renouvelerLeReposDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, preparerLeReposDeLEtablissement } from './lieuDeLaReserve';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { ReposDAuberge } from './worldMap';
 
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
@@ -48,15 +51,15 @@ function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   return refusComposition(s) ?? (s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null);
 }
 
-function preparerLeRenouvellementDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>) {
-  const refus = s.scene?.id === sceneId ? t('coop.intentRefused') : refusDeGererUnLieuDeReserve(s);
-  return refus ? { refus } : preparerLeReposDuLieu(s, sceneId, rest);
+function preparerLaPoseDuRepos(s: Jeu, ref: Required<RefDeLieu>, rest: ReposDAuberge) {
+  const refus = refusDeGererUnLieuDeReserve(s);
+  return refus ? { refus } : preparerLeReposDeLEtablissement(s, ref, rest);
 }
 
-/** Le verdict du renouvellement d'un lieu annexe, lu avant l'action qui le finance. */
-export function refusDeRenouvelerLeReposDuLieu(s: Jeu, sceneId: string, rest: NonNullable<Scene['rest']>): string | null {
-  const renouvellement = preparerLeRenouvellementDuLieu(s, sceneId, rest);
-  return 'refus' in renouvellement ? renouvellement.refus : null;
+/** Le verdict de la pose du repos `rest` à l'établissement `ref`, lu avant l'action qui la finance. */
+export function refusDePoserLeReposDeLEtablissement(s: Jeu, ref: Required<RefDeLieu>, rest: ReposDAuberge): string | null {
+  const pose = preparerLaPoseDuRepos(s, ref, rest);
+  return 'refus' in pose ? pose.refus : null;
 }
 
 /** Une intention : l'appel d'une action du noyau, au nom du siège `siege` s'il est posé. */
@@ -127,10 +130,13 @@ export interface Partie {
   /** Fait entrer le groupe dans la scène construite par l'hôte, le monde gardé (`entrerDansLaSceneConstruite`), comme
    *  tout appel. */
   entrer: (entree: EntreeEnScene) => ResultatDeLAppel;
-  /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante. */
-  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number }) => ResultatDeLAppel;
-  renouvelerLeReposDuLieu: (sceneId: string, rest: NonNullable<Scene['rest']>) => ResultatDeLAppel;
-  installerLeReserviste: (id: string, sceneId: string) => ResultatDeLAppel;
+  /** Joue un Flow fourni par l'hôte dans la scène d'exploration courante ; son `prix` s'encaisse avant lui, refusé quand les
+   *  bourses ne le couvrent pas (`refusDuMontant`). */
+  jouerLeFlowDeScene: (entree: { flow: FlowDeScene; label?: string; minutes?: number; prix?: Prix }) => ResultatDeLAppel;
+  /** Pose le repos `rest` à l'établissement d'hébergement `ref` de la carte de l'état ; refusé par
+   *  `refusDePoserLeReposDeLEtablissement`. */
+  poserLeReposDeLEtablissement: (ref: Required<RefDeLieu>, rest: ReposDAuberge) => ResultatDeLAppel;
+  installerLeReserviste: (id: string, logement: RefDeLieu) => ResultatDeLAppel;
   transfererLeReservisteSurPlace: (id: string, compagnie: string) => ResultatDeLAppel;
   renvoyerLesHeros: (ids: readonly string[], portee: PorteeDeSuccession) => ResultatDeLAppel;
   remettreLesDotations: (remises: Readonly<Record<string, readonly DemandeDeDotation[]>>) => ResultatDeLAppel;
@@ -257,7 +263,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
     enAppel = proprietaire;
     try {
       const issue = jouer();
-      if (!englobant) rattraperLesInstructionsDeDestinee(get(), set);
+      if (!englobant) {
+        relireLesConditionsDEtat(get, set);
+        rattraperLesInstructionsDeDestinee(get(), set);
+      }
       capter();
       return { issue, evenements: [...vusParLeGroupe(tampon.splice(0)), ...etatsGagnes()], journal: lignes.splice(0) };
     } catch (erreur) {
@@ -334,7 +343,7 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       entrerDansLaSceneConstruite(get, entree);
       return 'appliquee';
     }),
-    jouerLeFlowDeScene: ({ flow, label, minutes }) => {
+    jouerLeFlowDeScene: ({ flow, label, minutes, prix }) => {
       let refus: string | null = null;
       const resultat = appeler('jouerLeFlowDeScene', () => {
         const s = get();
@@ -342,9 +351,10 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
         else if (surfaceTientLaMain(s)) refus = t('jouerAction.refus.mainTenue');
         else if (s.battle || s.mode !== 'exploration') refus = t('jouerAction.refus.enCombat');
         else if (!s.scene || s.dialogue) refus = t('jouerAction.refus.offreAbsente', { action: label ?? t('eff.titreDeFlux') });
-        else refus = refusDOuvrirLeFlow(s, flow);
+        else refus = refusDOuvrirLeFlow(s, flow) ?? (prix ? refusDuPrix(s, prixHorsChoix(s, prix)) : null);
         if (refus) return 'refusee';
 
+        if (prix) payerLePrix(get, set, prixHorsChoix(s, prix));
         const suite = runFlow(get, set, flow, label);
         if (minutes === undefined) jouerFlowEntier(suite);
         else cloturer(get, set, suite, [{ verbe: 'avancerHorloge', minutes }]);
@@ -352,22 +362,21 @@ export function creerPartie(etatInitial: EtatDeJeu, entrees: EntreesDeLaPartie):
       });
       return refus === null ? resultat : { ...resultat, refus };
     },
-    renouvelerLeReposDuLieu: (sceneId, rest) => {
+    poserLeReposDeLEtablissement: (ref, rest) => {
       let refus: string | undefined;
-      const resultat = appeler('renouvelerLeReposDuLieu', () => {
-        const s = get();
-        const renouvellement = preparerLeRenouvellementDuLieu(s, sceneId, rest);
-        if ('refus' in renouvellement) {
-          refus = renouvellement.refus;
+      const resultat = appeler('poserLeReposDeLEtablissement', () => {
+        const pose = preparerLaPoseDuRepos(get(), ref, rest);
+        if ('refus' in pose) {
+          refus = pose.refus;
           return 'refusee';
         }
-        renouvelerLeReposDuLieu(s, set, renouvellement);
+        set({ worldMap: pose.carte });
         return 'appliquee';
       });
       return refus === undefined ? resultat : { ...resultat, refus };
     },
-    installerLeReserviste: (id, sceneId) => agirSurUnLieuDeReserve('installerLeReserviste',
-      () => installerLeReserviste(get, set, id, sceneId, 'toutes')),
+    installerLeReserviste: (id, logement) => agirSurUnLieuDeReserve('installerLeReserviste',
+      () => installerLeReserviste(get, set, id, logement, 'toutes')),
     transfererLeReservisteSurPlace: (id, compagnie) => agirSurUnLieuDeReserve('transfererLeReservisteSurPlace',
       (s) => transfererLeReserviste(s, set, id, compagnie, true)),
     renvoyerLesHeros: (ids, portee) => {

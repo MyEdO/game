@@ -225,6 +225,15 @@ export interface DetailDeStanding {
 
 /**
  * @contrat Vue
+ * Le détail d'une conséquence de genre `gages`.
+ */
+export interface DetailDeGages {
+  /** Présent si le membre part impayé. */
+  depart?: true;
+}
+
+/**
+ * @contrat Vue
  * Le détail d'une conséquence de genre `planDInvention`.
  */
 export interface DetailDePlanDInvention {
@@ -257,6 +266,8 @@ export type DetailDeConsequence =
   | DetailDeStanding
   /** Genre `acquisition`. */
   | DetailDAcquisition
+  /** Genre `gages`. */
+  | DetailDeGages
   /** Genre `planDInvention`. */
   | DetailDePlanDInvention
   /** Genre `effet`. */
@@ -269,13 +280,13 @@ export type DetailDeConsequence =
  * (`jetFigeRevele` faux) n'en publie aucune.
  */
 export interface ConsequenceEnVue {
-  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`,
-   *  `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
+  /** Le genre du fait : `blessures`, `avantage`, `etat`, `corruption`, `argent`, `standing`, `trainDeVie`, `gages`,
+   *  `fuite`, `localisation`, `prix`, `objet`, `acquisition`, `px`, `effet` ou `planDInvention`. */
   genre: FaitApplique['genre'];
   /** Un nombre signé (Blessures, Avantage, pions d'État, Points de Corruption, sous de cuivre, Point de Standing perçu,
-   *  manque d'une semaine de train de vie en sous de cuivre, points de pourcentage d'un prix, −1 d'un objet entamé ou
-   *  brisé, nombre d'objets reçus), ou l'id de ce que la conséquence désigne (`localisation` : l'id de la
-   *  Localisation frappée). */
+   *  manque d'une semaine de train de vie en sous de cuivre, gages payés en sous de cuivre, −1 d'un membre qui fuit,
+   *  points de pourcentage d'un prix, −1 d'un objet entamé ou brisé, nombre d'objets reçus), ou l'id de ce que la
+   *  conséquence désigne (`localisation` : l'id de la Localisation frappée). */
   valeur: number | HitLocation;
   /** L'id du combattant qui subit le fait, `null` s'il est hors de la vue du groupe. */
   qui: string | null;
@@ -571,7 +582,9 @@ const LECTEURS: Record<FlowKey, (s: Jeu & Partial<CatalogueDeLaPartie>) => JetLu
     if (!pa) return null;
     const attaquant = actorIn(s, pa.attackerId);
     const cible = actorIn(s, pa.targetId);
-    const arme = s.battle && attaquant && cible ? attackWeaponOf(objetDuNarratif(s.campaignNarratif), s.scene, s.battle, attaquant, cible, pa) : pa.weapon;
+    const arme = s.battle && attaquant && cible
+      ? attackWeaponOf(objetDuNarratif(s.campaignNarratif, catalogueDu(s)), s.scene, s.battle, attaquant, cible, pa)
+      : pa.weapon;
     const referenceAttaque = referenceDeLAttaque(attaquant, arme);
     if (pa.result) {
       const mode = pa.result.defenderDetail?.mode;
@@ -855,12 +868,12 @@ function etapeCourante(s: Jeu): CascadeStep | undefined {
  *  son application prévoit — la Blessure critique de sa fenêtre de Déviation (`faitsPrevusDuCritique`), les États
  *  Brisés de sa Fuite (`faitsPrevusDeLaFuite`), l'arme de sa Maladresse tirée (`faitsPrevusDeLOups`), son annonce
  *  (`faitsAnnonces`). Un fait stocké est un fait appliqué. */
-export function faitsDeLEtape(s: Jeu, step: CascadeStep): FaitApplique[] {
+export function faitsDeLEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep): FaitApplique[] {
   if (step.faits || step.committed) return step.faits ?? [];
   if (step.deviation && step.options) return faitsPrevusDuCritique(s, step.deviation);
   if (step.fuite) return faitsPrevusDeLaFuite(s, step.fuite);
   if (step.maladresse?.result) return faitsPrevusDeLOups(s, step.actorId, step.maladresse.weapon, step.maladresse.result);
-  return faitsAnnonces(s, step);
+  return faitsAnnonces(s, step, catalogueDu(s));
 }
 
 /** Les faits qu'une étape publie : aucun tant que le jet figé d'une étape opposée n'est pas révélé
@@ -881,7 +894,7 @@ function ligneDeBande(s: Jeu, step: CascadeStep, part: BatchParticipant): LigneL
 }
 
 /** Le jet FIGÉ d'une étape opposée (`meta.opposed`) face à une réponse, révélé selon le calendrier (`jetFigeRevele`). */
-function opposeDEtape(s: Jeu, step: CascadeStep, reponse: LigneLue, r: CascadeRoll | null, base?: number): JetLuEnVue {
+function opposeDEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, reponse: LigneLue, r: CascadeRoll | null, base?: number): JetLuEnVue {
   const flux = step.participants ? 'cascadeEnBande' : 'cascade';
   const opp = step.meta?.opposed;
   const fige = stepOpposedFreeze(step);
@@ -895,7 +908,7 @@ function opposeDEtape(s: Jeu, step: CascadeStep, reponse: LigneLue, r: CascadeRo
   const jetDeReponse = reponse.genre === 'test' && reponse.jet;
   const test = r && jetDeReponse && hydrateTR({ ...r, base, success: jetDeReponse.reussi });
   const opposition = revele && test && !jetDeReponse.forcee ? oppositionEnVue(resoudreOppositionDeCascade(test, fige, base)) : null;
-  const taverne = mancheOpposeeDeTaverneEnVue(s, step);
+  const taverne = mancheOpposeeDeTaverneEnVue(s, step, catalogueDu(s));
   const issue = taverne?.issue;
   const gagnante = issue?.gagnant === 'joueur' ? 1 : issue?.gagnant === 'adversaire' ? 0 : null;
   return vue(flux, [adversaire, reponse], revele && issue ? { gagnante, drNet: issue.drNet } : opposition, undefined,
@@ -907,12 +920,12 @@ function jetPropre(r: CascadeRoll | null, oppose: boolean, forcee?: boolean): Ca
 }
 
 /** Étape de cascade non hôte, courante puis au bilan. */
-function lireEtape(s: Jeu, step: CascadeStep, courante: boolean): JetLuEnVue[] {
+function lireEtape(s: Jeu & Partial<CatalogueDeLaPartie>, step: CascadeStep, courante: boolean): JetLuEnVue[] {
   if (step.participants) {
     if (step.meta?.opposed) return step.participants.filter((p) => p.refus == null).map((p) => opposeDEtape(s, step,
       ligneDeBande(s, step, { ...p, result: jetPropre(jete(p.result), true, p.forcee) }), jete(p.result), p.base));
     const lignes = rangees(step.participants, (p) => ligneDeBande(s, step, p));
-    const taverne = mancheOpposeeDeTaverneEnVue(s, step);
+    const taverne = mancheOpposeeDeTaverneEnVue(s, step, catalogueDu(s));
     const issue = taverne?.issue;
     const gagnant = issue?.gagnant === 'joueur' ? taverne?.joueurId : issue?.gagnant === 'adversaire' ? taverne?.adversaireId : null;
     const indexGagnant = lignes.findIndex((l) => l.qui === gagnant);

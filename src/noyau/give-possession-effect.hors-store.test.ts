@@ -28,7 +28,7 @@ describe('Effet givePossession (#617/#618 Lot 1)', () => {
     expect(possessions[0].ownerId).toBe(heroId);
     expect(possessions[0].nature).toBe('bete');
     expect(possessions[0].nature === 'bete' && possessions[0].ref).toEqual({ id: 'mule' });
-    expect(possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+    expect(possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
   it('heroId absent → propriétaire = le premier héros du groupe', () => {

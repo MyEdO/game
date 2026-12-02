@@ -1,13 +1,17 @@
 /**
  * Le hameau : bâtir, engager, loger, renvoyer.
  */
-import { ID_DE_L_AUBERGE, nomDeCarriere, paiementEnTrophees, refusDeRenouvelerLeReposDuLieu, reposDeLAuberge, TROPHEE } from '../noyau';
+import {
+  EMPTY_FLOW, LOGEMENT_DU_RELAIS, nomDeCarriere, paiementEnTrophees, prixALaCompagnie, refusDePoserLeReposDeLEtablissement, refusDuMontant, reposDeLAuberge, toBrass,
+  TROPHEE,
+} from '../noyau';
 
 import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './valeurs';
 import { PartieDuRoguelite, Heros, renouvelerLesCandidats } from './etat';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents } from './sejours';
-import { auComptoir, bourseDe, cotiser, enCouronnes, heros, noter, refusDeLaBourse } from './outils';
+import { enCouronnes, heros, noter } from './outils';
+import { etapesQueSoldeLePalier, flowDuSolde, jouerLeFait } from './quete';
 
 /** Les bâtiments qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
 const SERVENT_DES_LE_DEBUT: ReadonlySet<IdBatiment> = new Set(['relais', 'forge', 'cartographe']);
@@ -20,17 +24,18 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
   if (!p) return 'Déjà au plus haut.';
   const prix = enCouronnes(p.cout);
   const repos = id === 'relais' ? reposDeLAuberge(qualiteDeLaChambre({ batiments: { relais: e.batiments.relais + 1 } })) : null;
-  const refus = refusDeLaBourse(bourseDe(e.roster), prix)
+  const refus = refusDuMontant(e.etat, prix, 'compagnie')
     ?? (e.trophees < p.trophees ? `Il faut ${p.trophees} trophée(s).` : null)
-    ?? (repos ? refusDeRenouvelerLeReposDuLieu(e.etat, ID_DE_L_AUBERGE, repos) : null);
+    ?? (repos ? refusDePoserLeReposDeLEtablissement(e.etat, LOGEMENT_DU_RELAIS, repos) : null);
   if (refus) return refus;
   if (repos) {
-    const resultat = e.renouvelerLeReposDuLieu(ID_DE_L_AUBERGE, repos);
+    const resultat = e.poserLeReposDeLEtablissement(LOGEMENT_DU_RELAIS, repos);
     if (resultat.refus) return resultat.refus;
   }
-  const manque = cotiser(e, prix);
-  if (manque) return manque;
-  if (p.trophees) auComptoir(e, paiementEnTrophees(p.trophees, TROPHEE));
+  const paiement = p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW;
+  const aSolder = flowDuSolde(etapesQueSoldeLePalier(e, id, e.batiments[id] + 1));
+  const refusDuPaiement = jouerLeFait(e, { kind: 'sequence', etapes: [paiement, aSolder] }, undefined, prixALaCompagnie(toBrass(prix)));
+  if (refusDuPaiement) return refusDuPaiement;
   e.modifierContenu((contenu) => { contenu.batiments[id]++; });
   noter(e, `${BATIMENTS.find((b) => b.id === id)!.nom} : ${phraseDuPalier(p)}.`);
   if (id === 'relais') renouvelerLesCandidats(e);
@@ -41,7 +46,7 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
 export function recruter(e: PartieDuRoguelite, i: number): string | null {
   const h = e.candidats[i];
   if (!h) return 'Candidat parti.';
-  const compagnie = e.etat.compagnieDuGroupe!;
+  const compagnie = e.etat.compagnieDuGroupe;
   const retour = e.transfererLeReservisteSurPlace(h.c.id, compagnie);
   if (retour.refus) return retour.refus;
   armerLaRecrue(e, e.heros(h.c.id)!);

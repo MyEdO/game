@@ -11,6 +11,7 @@ import { areneCampaign } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -140,7 +141,7 @@ describe('Arène — la boucle tourne sur le moteur existant (zéro code)', () =
         }
       }
     }
-    const scenes = [...dests].map((id) => placeById(wm, id)!.scene.id);
+    const scenes = [...dests].map((id) => placeById(wm, lieuDeTest(id))!.scene.id);
     // La population des destinations se DÉRIVE de la carte livrée, elle ne se recopie pas (#1709) :
     // une expédition ajoutée ou renommée par le générateur entre dans la mesure sans toucher ce test.
     expect(scenes.length, 'aucune destination : la carte ne mène nulle part').toBeGreaterThan(0);
@@ -157,8 +158,8 @@ describe('Médecin (PNJ) — soins payants (LDB 75), via l’infirmerie', () => 
     // TOUT-EN-SCÈNE : le médecin (place) ET Prêtre (chapelle) vivent tous deux dans `arene-hub`.
     const dlgs = [hub.dialogues.find((d) => d.id === 'dlg-medecin')!, hub.dialogues.find((d) => d.id === 'dlg-frere')!];
     const aids = dlgs.flatMap((d) => d.nodes.flatMap((n) => n.choices.flatMap((c) => (c.flow ? flowEffects(c.flow) : []).filter((e) => e.type === 'medicalAid'))));
-    const acts = aids.flatMap((e: any) => e.acts as { act: string; cost?: { silver?: number } }[]);
-    expect(acts.every((a) => (a.cost?.silver ?? 0) >= 4 && (a.cost?.silver ?? 0) <= 6)).toBe(true); // 4-6 pistoles RAW
+    const acts = aids.flatMap((e: any) => e.acts as { act: string; montant?: { brass?: unknown } }[]);
+    expect(acts.every((a) => typeof a.montant?.brass === 'number' && a.montant.brass >= 4 * 12 && a.montant.brass <= 6 * 12)).toBe(true); // 4-6 pistoles RAW
     const medecin = aids.find((e: any) => e.entityId.id === 'medecin') as any;
     expect(new Set(medecin.acts.map((a: { act: string }) => a.act))).toEqual(new Set(['blessures', 'hemorragie', 'traumatisme', 'chirurgie']));
   });

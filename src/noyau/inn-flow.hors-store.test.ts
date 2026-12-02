@@ -12,6 +12,8 @@ import { buildScene } from './mapSpec';
 import type { CharKey, Combatant, Difficulty } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { stacks } from '../engine/conditions';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -31,8 +33,8 @@ function tavernMap(): WorldMap {
   return {
     id: 'm', label: 'Le Reik',
     places: [
-      { id: 'A', label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: 'cerf', kind: { id: 'auberge' } }] },
-      { id: 'B', label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'altdorf-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre'] } },
+      { id: lieuDeTest('A'), label: 'Auberge du Cerf', pos: { x: 0, y: 0 }, scene: { id: 'auberge-a' }, services: [{ id: etablissementDeTest('cerf'), kind: { id: 'auberge' } }] },
+      { id: lieuDeTest('B'), label: 'Altdorf', pos: { x: 90, y: 0 }, scene: { id: 'altdorf-b' }, taille: 4, richesse: 4, market: { produits: ['commerce-terre'] } },
     ],
     routes: [],
   };
@@ -144,7 +146,7 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
         combattantDeTest({ id: 'h-lise', label: 'Lise', kind: 'heros', characteristics: { sociabilite: 24, intelligence: 66 } }),
       ];
       const porteur = party.find((c) => c.id === porteurId)!;
-      set({ party, pendingCascade: null, gameTime: avant, worldMap: null, lieu: null });
+      set({ party, pendingCascade: null, gameTime: avant, worldMap: null, ...avecLaPosition(get(), null) });
       const lire = sousCatalogue(cat);
       recueillirLesRumeurs(lire, set);
       const step = get().pendingCascade?.participants[0];
@@ -165,13 +167,13 @@ describe('Recueillir des informations sous le Catalogue du jeu', () => {
   });
 
   it('laisse la fenêtre fermée si le Catalogue omet l’activité', () => {
-    set({ party: [hero(0)], pendingCascade: null, worldMap: null, lieu: null });
+    set({ party: [hero(0)], pendingCascade: null, worldMap: null, ...avecLaPosition(get(), null) });
     recueillirLesRumeurs(sousCatalogue(catalogueDeTest({})), set);
     expect(get().pendingCascade).toBeNull();
   });
 
   it('refuse l’ouverture si le Catalogue omet l’enjeu de l’activité déclarée', () => {
-    set({ party: [hero(0)], pendingCascade: null, worldMap: null, lieu: null });
+    set({ party: [hero(0)], pendingCascade: null, worldMap: null, ...avecLaPosition(get(), null) });
     expect(() => recueillirLesRumeurs(sousCatalogue(catalogueAuberge(offreA, false)), set))
       .toThrow("stakeRef('activite/recueillir-informations')");
     expect(get().pendingCascade).toBeNull();

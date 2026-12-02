@@ -21,7 +21,8 @@
 - [Fabrication (LDB) — Atouts et Défauts d'objet](#fabrication-ldb--atouts-et-défauts-dobjet)
 - [Option Guildes d'artisans](#option-guildes-dartisans)
 - [Commerce de cargaison (MSRC Compagnon ch.11)](#commerce-de-cargaison-msrc-compagnon-ch11)
-- [Mercenaires — paie au Statut et Test de Commandement](#mercenaires--paie-au-statut-et-test-de-commandement)
+- [Mercenaires — paie au Statut et paie double du danger](#mercenaires--paie-au-statut-et-paie-double-du-danger)
+- [Mercenaires — Test de Commandement pour fuir](#mercenaires--test-de-commandement-pour-fuir)
 - [Voir aussi](#voir-aussi)
 - [Implémente (refs code)](#implémente-refs-code)
 
@@ -407,18 +408,37 @@ Test de **Ragot Complexe (−10)** dans une auberge → lancer d100 sur l'Index 
 
 ---
 
-## Mercenaires — paie au Statut et Test de Commandement
+## Mercenaires — paie au Statut et paie double du danger
 
-On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ. Il est payé un montant égal à son Statut pour un travail rapide, ou le triple pour une journée complète (`LDB 75 l.5`). Un travail qui devient dangereux double la paie, à moins de réussir un Test de Commandement. Ce même Test peut être demandé pour une tâche autonome complexe, ou quand les Mercenaires ont une bonne raison de fuir une rencontre. Le profil rapide d'un Mercenaire ajoute 5 Augmentations à chaque Caractéristique et Compétence de Carrière par niveau, et 1 Talent par niveau (`LDB 75 l.7`). La table « Exemples de Mercenaires » donne des coûts à la tâche, à la journée et à la semaine (`LDB 75 l.15-22`).
+On peut engager un Mercenaire de n'importe quelle Carrière, avec l'accord du MJ. Il est payé un montant égal à son Statut pour un travail rapide, ou le triple pour une journée complète ; le MJ peut augmenter ou réduire ce montant (`LDB 75 l.5`). Un travail qui devient dangereux double la paie, à moins de réussir un Test de Commandement (`LDB 75 l.7`). La table « Exemples de Mercenaires » donne des coûts à la tâche, à la journée et à la semaine (`LDB 75 l.15-22`) : la semaine y vaut 24 fois le Statut.
 
-> « Si le travail à accomplir s'avère soudain dangereux, les Mercenaires s'attendront au double du salaire normal, à moins que vous ne réussissiez un Test de Commandement. »
-> — LDB 75 l.7
+> « ils sont rémunérés à un montant égal à leur Statut pour un travail rapide, ou le triple pour une journée complète de travail. » — LDB 75 l.5
 
-**Sources RAW** : `LDB 75 l.5-7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hommes-de-main-henchmen).
+> « Si le travail à accomplir s'avère soudain dangereux, les Mercenaires s'attendront au double du salaire normal, à moins que vous ne réussissiez un Test de Commandement. » — LDB 75 l.7
+
+**Lecture du jeu.** Un membre engagé à gages coûte à sa compagnie, sans lui, 24 fois son Statut par semaine, la première semaine payée d'avance à l'embauche. Impayé, il part avec sa bourse. La part que le MJ règle est la règle optionnelle `gages-taux-pct`, 100 % par défaut. Une rencontre marquée dangereuse par son auteur fait tester le Commandement du meneur à son ouverture ; l'échec double la paie de la semaine (arbitrage du 2026-12-01, #5222).
+
+**Écart de la table.** La table suit le barème sur cinq lignes. Le Docteur en médecine fait exception : 5/– × 24 = 6 CO, quand la table dit 5 CO (`LDB 75 l.15-22`). Le barème suit le texte.
+
+**Omission documentée.** Le Mercenaire expérimenté « Demande un partage du butin au lieu d'une indemnité pour le danger » (`LDB 75 l.20`). Cette remarque d'un exemple de la table ne s'implémente pas : aucun partage du butin n'est modélisé.
+
+**Sources RAW** : `LDB 75 l.5`, `l.7`, `l.15-22`. En 5e : [`../5e/avancement.md`](../5e/avancement.md#hirelings--paie).
 
 **Voir aussi** : Hommes de main → [`avancement.md`](avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur).
 
-**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-test-de-commandement)
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-paie-au-statut-et-paie-double-du-danger)
+
+---
+
+## Mercenaires — Test de Commandement pour fuir
+
+Les Tests de Commandement peuvent aussi être requis quand les Mercenaires sont assignés à des tâches autonomes complexes, ou quand ils ont une bonne raison de fuir une rencontre. Le profil rapide d'un Mercenaire ajoute 5 Augmentations à chaque Caractéristique et Compétence de Carrière par niveau, et 1 Talent par niveau (`LDB 75 l.7`).
+
+> « Les Tests de Commandement peuvent aussi être requis quand les Mercenaires sont assignés à des tâches autonomes complexes ou s'ils ont une bonne raison de fuir une rencontre. » — LDB 75 l.7
+
+**Sources RAW** : `LDB 75 l.7`.
+
+**Implémente :** [État calculé](../implemente.generated.md#4eeconomiemercenaires-test-de-commandement-pour-fuir)
 
 ---
 

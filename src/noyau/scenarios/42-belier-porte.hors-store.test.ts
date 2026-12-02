@@ -1,15 +1,15 @@
-import { findTrappingById } from '../../data';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { scenario } from '../../scenes/test-scenarios/42-belier-porte';
 import { resolveAttack, firedWeapon, firedAttackBlock, attackPlan } from '../../noyau/combatFlow';
+import { objetDuNarratif } from '../../noyau/monde/resolveursDuNarratif';
 import { placeCombatant } from '../../noyau/monde/spawn';
 import { seedBattleRng } from '../../noyau/battleRng';
 import { combatValue } from '../../engine/combat';
 import { effectiveChar } from '../../engine/characteristics';
-import { rule } from '../../engine/policy';
-import { pushSlot } from '../../noyau/siegePush';
+import { pushMovement, pushReachable, pushSlot } from '../../noyau/siegePush';
+import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { hoverTargeting } from '../../noyau/targeting';
 import type { Combatant } from '../../engine/types';
 import { chebyshev } from '../../engine/grid';
@@ -19,6 +19,11 @@ const CAT = catalogueDuBanc();
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
+
+function resolveurDObjetDuBanc() {
+  const { campaignNarratif, catalogue } = banc.getState();
+  return objetDuNarratif(campaignNarratif, catalogue);
+}
 
 /**
  * BÉLIER — PORTE : consommateur LIVE du modèle ENGIN DE SIÈGE CREWÉ (poste `ShipPoste`,
@@ -70,7 +75,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(belier.resolveChar).toBe('force');
     expect(belier.weaponGroup).toBe('machine-de-guerre');
     expect(belier.qualities.map((q) => q.id).sort()).toEqual(['belier', 'devastatrice', 'equipe', 'percutante', 'siege'].sort());
-    const w = firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
+    const w = firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
     expect(w.crewTeamIncomplete).toBeUndefined(); // Équipe au complet → arme nette
   });
 
@@ -82,7 +87,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     soldat.characteristics['capacite-de-combat'] = 20;
     soldat.characteristics.force = 65;
     expect(combatValue(soldat, 'melee', belier)).toBe(65); // Force brute, aucune Spé n'entre en jeu
-    expect(combatValue(soldat, 'melee', belier)).not.toBe(effectiveChar(soldat, 'capacite-de-combat'));
+    expect(combatValue(soldat, 'melee', belier)).not.toBe(effectiveChar(soldat, 'capacite-de-combat', CAT));
   });
 
   it('une touche RÉUSSIE contre la porte lui inflige des Blessures (Atout Bélier + Siège, ×2 dégâts structure)', () => {
@@ -100,7 +105,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     // Arme EXPLICITE (Bélier) : le Soldat garde SON arme personnelle en plus du poste servi (kind-agnostique,
     // comme un canonnier qui garde sa dague) — l'auto-sélection `attackWeapon` prendrait sinon sa propre arme.
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
+    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.weapon.resolveChar).toBe('force'); // le jet qui vient de se résoudre était bien un Test de Force
     expect(r!.res.hit).toBe(true); // Force 90 → Test quasi-garanti
@@ -112,7 +117,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     // Neutralise 3 des 5 servants PNJ (jamais le chef) → 3/6 restants (chef + 2 servants).
     for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 3)) c.wounds = { ...c.wounds, current: 0 };
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const w = firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
+    const w = firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
     expect(w.crewTeamIncomplete).toBe(true);
     expect(firedAttackBlock(() => banc.getState(), soldat, porte, belier.uid)).toBeNull(); // toujours utilisable
   });
@@ -132,14 +137,14 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     const { soldat, crew } = startBelier();
     const combatants = banc.getState().battle!.combatants;
     // CHEF d'un engin mobile → bouton VISIBLE et actif (Équipe complète 6/6).
-    expect(pushSlot(soldat, combatants)).toEqual({ show: true, undercrew: false });
+    expect(pushSlot(soldat, combatants, banc.getState().catalogue)).toEqual({ show: true, undercrew: false });
     // Un autre héros du groupe (ne sert AUCUN poste) → aucun bouton.
     const other = combatants.find((c) => c.kind === 'heros' && !c.mannedPoste)!;
     expect(other).toBeTruthy();
-    expect(pushSlot(other, combatants)).toEqual({ show: false, undercrew: false });
+    expect(pushSlot(other, combatants, banc.getState().catalogue)).toEqual({ show: false, undercrew: false });
     // Sous la moitié de l'Équipe (2/6) → bouton VISIBLE mais DÉSACTIVÉ (parité tir sous-effectif).
     for (const c of crew.filter((x) => x.id !== soldat.id).slice(0, 4)) c.wounds = { ...c.wounds, current: 0 };
-    expect(pushSlot(soldat, combatants)).toEqual({ show: true, undercrew: true });
+    expect(pushSlot(soldat, combatants, banc.getState().catalogue)).toEqual({ show: true, undercrew: true });
   });
 
   it("pousserLEngin peuple `battle.reachable` de cases VALIDES (aperçu de portée non vide) — pas seulement le commit", () => {
@@ -153,7 +158,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     const destinations = [...reach.keys()].filter((k) => k !== `${start.x},${start.y}`);
     expect(destinations.length).toBeGreaterThan(0);
     // Toutes dans le plafond maison (chebyshev ≤ vitesse de poussée) depuis la case du chef.
-    const cap = Number(rule('engin-de-siege-vitesse-de-poussee'));
+    const cap = pushMovement(banc.getState().catalogue);
     for (const k of reach.keys()) {
       const [x, y] = k.split(',').map(Number);
       expect(chebyshev({ x, y }, start)).toBeLessThanOrEqual(cap);
@@ -192,10 +197,26 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(banc.getState().battle!.order).not.toContain(ram.id);
   });
 
+  it('la même formation atteint une case à deux pas selon le plafond du catalogue', () => {
+    const { soldat, ram } = startBelier();
+    const id = 'engin-de-siege-vitesse-de-poussee';
+    const registre = [{
+      id, type: 'reglesOptionnelles', label: 'Vitesse de poussée', kind: 'param',
+      ref: 'ADE II 08 l.258', maison: 'Vitesse de poussée du banc', group: 'Combat', default: 2, min: 1, max: 6,
+    }] as const;
+    const a = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 1 } });
+    const b = catalogueDeTest({ 'reglesOptionnelles.json': registre, regles: { [id]: 2 } });
+    const position = soldat.pos!;
+    const cible = `${position.x},${position.y - 2}`;
+    const bataille = banc.getState().battle!;
+    expect([a, b, a].map((cat) => pushReachable(bataille, scenarioConstruit.scene, soldat, ram, cat).get(cible)))
+      .toEqual([undefined, 2, undefined]);
+  });
+
   it('portée de poussée PLAFONNÉE à la vitesse maison (`engin-de-siege-vitesse-de-poussee`, défaut 2 cases) — RAW muet, ADE II 8 l.258', () => {
     const { soldat, ram } = startBelier();
     setActive(soldat.id);
-    const cap = Number(rule('engin-de-siege-vitesse-de-poussee'));
+    const cap = pushMovement(banc.getState().catalogue);
     expect(cap).toBe(2);
     const start = { ...soldat.pos! };
     banc.getState().pousserLEngin();
@@ -262,7 +283,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     expect(ram.pos).toEqual({ x: 4, y: 5 }); // formation rigide : offset chef↔engin inchangé après 2 poussées cumulées
     seedBattleRng(1);
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
+    const r = resolveAttack(() => banc.getState(), soldat, porte, firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants), undefined, false, false, false);
     expect(r).not.toBeNull();
     expect(r!.res.hit).toBe(true); // Force 90 → Test quasi-garanti
     expect(r!.res.woundsLost ?? 0).toBeGreaterThan(0); // la porte encaisse RÉELLEMENT, après le trajet poussé
@@ -281,7 +302,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     pushBy(2);
     pushBy(1); // coque adjacente à la porte ; le chef (3,5) en reste à distance 2
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const w = firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, undefined, banc.getState().battle!.combatants);
+    const w = firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, undefined, banc.getState().battle!.combatants);
     expect(w.uid).not.toBe(belier.uid); // jamais auto-choisi
     expect(w.type).toBe('melee'); // une arme PERSONNELLE (ou le repli générique), jamais la pièce
   });
@@ -293,7 +314,7 @@ describe('Bélier — porte (belier-porte) : engin de siège CREWÉ, jamais une 
     soldat.pos = { x: 0, y: 0 }; // chef très loin — hors-sujet pour la pièce servie
     placeCombatant(soldat, banc.getState().scene!, soldat.pos);
     const belier = soldat.weapons.find((w) => w.label === 'Bélier')!;
-    const w = firedWeapon(findTrappingById, banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
+    const w = firedWeapon(resolveurDObjetDuBanc(), banc.getState().scene, soldat, porte, belier.uid, banc.getState().battle!.combatants);
     expect(w.uid).toBe(belier.uid);
   });
 

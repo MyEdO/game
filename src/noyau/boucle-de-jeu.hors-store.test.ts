@@ -52,7 +52,12 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { blessuresPosees } from '../engine/characteristics';
 import { nomDe } from '../engine/nom';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import {
+  catalogueDuBanc,
+  ouvrirLeBanc,
+  type Banc,
+  SANS_DEROUTE,
+} from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -62,7 +67,7 @@ import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
-  banc = ouvrirLeBanc();
+  banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
 });
 
 /** Seede la Bourse d'un héros (défaut 'h', bénéficiaire des tests marchand) — la monnaie est portée par
@@ -3633,7 +3638,6 @@ describe('transmettreLObjet — donner un objet à un autre héros', () => {
 
 describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () => {
   beforeEach(() => reset());
-  afterEach(() => { resetRule('marche-mode'); resetRule('marche-guildes'); });
   const hero = (): Combatant => combattantDeTest({ id: 'h', label: 'H', items: [], characteristics: { sociabilite: 35 }, skills: [], wounds: blessuresDeBase(10), conditions: [], weapons: [] });
   const merchantScene = () => {
     const sc = emptyScene('scene-test', 4, 4); sc.id = 'm';
@@ -3646,7 +3650,7 @@ describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () =
     banc.getState().ouvrirLeMarchand('pnj');
     const complet = banc.getState().merchant!.stock.length;
     banc.setState({ merchant: null, merchantStocks: {} });
-    setRule('marche-mode', 'sans-disponibilite');
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-disponibilite' }));
     banc.getState().ouvrirLeMarchand('pnj');
     const sansDispo = banc.getState().merchant!.stock.length;
     expect(sansDispo).toBeGreaterThan(0);
@@ -3659,14 +3663,14 @@ describe('Marché — règles optionnelles (marche-mode / marche-guildes)', () =
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
     expect(banc.getState().pendingBargain).not.toBeNull(); // complet : Marchandage proposé
     banc.setState({ pendingBargain: null });
-    setRule('marche-mode', 'sans-marchandage');
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-marchandage' }));
     banc.getState().fenetreChoisir('marchand', 'marchander', 'achat');
     expect(banc.getState().pendingBargain).toBeNull(); // désactivé
   });
 
   it('marche-guildes : ouvrirLeMarchand produit un stock valide (Guildes câblées sans casse)', () => {
     banc.setState({ party: [hero()], scene: merchantScene() });
-    setRule('marche-guildes', true);
+    banc.recomposer(catalogueDuBanc({ 'marche-guildes': true }));
     banc.getState().ouvrirLeMarchand('pnj');
     expect(banc.getState().merchant!.stock.length).toBeGreaterThan(0);
   });

@@ -5,14 +5,15 @@ import * as J from '../jeu';
 import { poserLaBourse, poserLesTrophees } from '../jeu/bourse.testkit';
 import { tombeDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import { poserLesReglesDuRoguelite } from '../noyau';
-import { installerLesSurvols } from './bulles';
+import type { Apercu } from '../../../../hotes/kit/kit';
+import { installerLesSurvols } from '../../../../hotes/kit/survols';
+import { texteDuLivre } from './bulles';
 import { ecranDuHeros, type Onglet } from './fiche';
 import { ecranDeLExpedition, ecranDuHameau, type ChoixDeSalle } from './lieux';
-import type { Apercu } from './pieces';
 import { panneauDeService, type Emplacement, type Service } from './services';
 
 poserLesReglesDuRoguelite();
-beforeAll(installerLesSurvols);
+beforeAll(() => installerLesSurvols(texteDuLivre));
 
 /** Une partie où presque tout se ferme : la bourse vide, les bâtiments au premier palier, le Cartographe et l'hospice
  *  en ruine selon `ruines`, un héros à l'hospice, un autre hors de combat, sans PX. */
@@ -96,9 +97,9 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
     const fermes = new Set<string>();
     for (const [, html] of ecrans) {
       hote.innerHTML = html;
-      for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) fermes.add(el.classList[0]);
+      for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) fermes.add(el.dataset.primitive ?? el.classList[0]);
     }
-    expect([...fermes].sort()).toEqual(['boite-objet', 'carte-heros', 'lien', 'piece-epreuve', 'plaque']);
+    expect([...fermes].sort()).toEqual(['boite-objet', 'carte', 'lien', 'piece-epreuve', 'plaque']);
   });
 
   it.each(ecrans)('%s', (_, html) => {

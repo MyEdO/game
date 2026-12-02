@@ -5,6 +5,7 @@
  * avec exactement les sémantiques du héros (equipped/inside/contenants). Tronc commun minimal + union
  * discriminée par `nature` (§4.1 « pas de God-object » — arbitrage user 2026-07-19).
  */
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Combatant, ItemInstance, Characteristics, NavalTraitRef } from './types';
 import type { CargoLot } from './cargo';
 import { cargoTotalEnc } from './cargo';
@@ -22,8 +23,8 @@ import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
-  | { kind: 'avec-le-groupe' }
-  | { kind: 'au-lieu'; placeId: string }
+  | { kind: 'avec-son-proprietaire' }
+  | { kind: 'au-lieu'; ref: RefDeLieu }
   | { kind: 'embarquee'; hostUid: string };
 
 /** Réf du VIVANT — la même dualité que le spawn (spawnEnemy ref|statblock, spawn.ts:347). */
@@ -98,11 +99,6 @@ export type Possession = PossessionCommon &
         naval: NavalPossessionState; // cf. CampaignVessel (T2/#267)
       }
     | {
-        // T4 (#356) — location contrainte à au-lieu (fixe)
-        nature: 'immeuble';
-        buildingId: string;
-      }
-    | {
         // Engin de siège possédé, servi en poste, jamais un objet de sac (#4143). AA 02 l.335-339
         nature: 'engin';
         trappingId: string; // siege-engines.json
@@ -121,19 +117,17 @@ export type PossessionInput = Distribute<Possession>;
 
 /** Capacité de PORT (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
- *  ne porte que son propre sac, immeuble T4 sans catalogue). PUR. */
-export function possessionCapacity(p: Possession): number | undefined {
+ *  ne porte que son propre sac). PUR. */
+export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
     case 'bete':
-      return 'id' in p.ref ? mountProfileForCreature(p.ref.id)?.encPortee : undefined;
+      return 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined;
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return findVehicleById(p.vehicleId)?.chargement;
+      return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
     case 'navire':
-      return findVehicleById(p.vehicleId)?.ship?.capacity;
-    case 'immeuble':
-      return undefined; // pas de capacité de bât (T4, #356)
+      return entreeDe('vehicles', p.vehicleId, cat)?.ship?.capacity;
     case 'engin':
       return undefined;
   }
@@ -174,23 +168,21 @@ export function ecrireLesBlessuresDeLaBete(p: Possession & { nature: 'bete' }, c
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
-export function possessionLabel(p: Possession): string {
+export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProcessus()): string {
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':
     case 'serviteur':
-      return 'id' in p.ref ? (findCreatureById(p.ref.id)?.label ?? p.ref.id) : p.ref.custom.label;
+      return 'id' in p.ref ? (entreeDe('creatures', p.ref.id, cat)?.label ?? p.ref.id) : p.ref.custom.label;
     case 'vehicule':
     case 'navire':
-      return findVehicleById(p.vehicleId)?.label ?? p.vehicleId;
-    case 'immeuble':
-      return p.buildingId; // catalogue immeuble = T4 (#356), pas encore de label
+      return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;
     case 'engin':
-      return findSiegeEngineById(p.trappingId)?.label ?? p.trappingId;
+      return entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
   }
 }
 
-/** L'id de catalogue d'une possession (créature, véhicule, immeuble, engin), `undefined` pour un statbloc custom. PUR. */
+/** L'id de catalogue d'une possession (créature, véhicule, engin), `undefined` pour un statbloc custom. PUR. */
 export function idDuCatalogue(p: PossessionInput): string | undefined {
   switch (p.nature) {
     case 'bete':
@@ -199,8 +191,6 @@ export function idDuCatalogue(p: PossessionInput): string | undefined {
     case 'vehicule':
     case 'navire':
       return p.vehicleId;
-    case 'immeuble':
-      return p.buildingId;
     case 'engin':
       return p.trappingId;
   }
@@ -215,7 +205,7 @@ function livingSize(ref: LivingRef): SizeCategory {
 /** Poids PROPRE d'une possession (hors items/cargo/embarquées) — véhicule/navire : `enc` du catalogue
  *  (`vehicles.json`, LDB 70/MDG 12) ; bête/serviteur : Enc qu'occupe un ÊTRE selon sa Taille à bord
  *  (`SIZE_SHIPBOARD_ENC`, MDG 12 l.25-33) ; engin : `enc` numérique de `siege-engines.json` (AA 10 l.175-193),
- *  0 sans lui ; immeuble : 0 (jamais transporté comme fret). */
+ *  0 sans lui. */
 function ownEnc(p: Possession): number {
   switch (p.nature) {
     case 'vehicule':
@@ -224,8 +214,6 @@ function ownEnc(p: Possession): number {
     case 'bete':
     case 'serviteur':
       return SIZE_SHIPBOARD_ENC[livingSize(p.ref)];
-    case 'immeuble':
-      return 0;
     case 'engin': {
       const enc = findSiegeEngineById(p.trappingId)?.enc;
       return typeof enc === 'number' ? enc : 0;
@@ -237,8 +225,7 @@ function ownEnc(p: Possession): number {
  *  navire : non ») — seul un navire a la coque pour porter une AUTRE possession entière comme fret. */
 const EMBARK_HOST_NATURES: ReadonlySet<Possession['nature']> = new Set(['navire']);
 
-/** Natures pouvant ÊTRE embarquées — un navire ne se charge pas comme du fret (trop gros), un
- *  immeuble ne bouge jamais (`location` toujours `au-lieu`, T4 #356). */
+/** Natures pouvant ÊTRE embarquées — un navire ne se charge pas comme du fret (trop gros). */
 const EMBARK_CHILD_NATURES: ReadonlySet<Possession['nature']> = new Set(['bete', 'serviteur', 'vehicule']);
 
 /** Une possession peut-elle embarquer sur cet hôte ? Borne de chaîne par NATURE (§5) — la capacité

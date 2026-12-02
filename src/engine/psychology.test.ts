@@ -21,7 +21,7 @@ import type { Combatant } from './types';
 import { applyOps } from './ops';
 import { deFixe } from './dice.testkit';
 import { ciblePsy } from './psych/ciblage';
-import { groups } from '../data';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { blessuresSurLeProfil, blessuresDeBase, combattantDeTest } from './combattantDeTest.testkit';
 
 describe('Psychologie (pur)', () => {
@@ -149,11 +149,16 @@ describe('Acquisition de Traits psychologiques (ADE II Annexe I, règle FACULTAT
 
   it('Trauma : Hostilité (Animosité) ou Haine envers un Groupe, ou une Phobie, sans défaut (LDB 21 l.93 ; arbitrage du 2026-11-18)', () => {
     expect([...TRAITS_DE_TRAUMA].sort()).toEqual(['animosite', 'haine', 'phobie']);
-    const { candidats, parDefaut } = ciblesDeTrauma();
+    const cat = catalogueDeTest({
+      'groups.json': [
+        { type: 'groups', id: 'groupe-z', label: 'Groupe Z' },
+        { type: 'groups', id: 'etrangers', label: 'Étrangers', relatif: 'etrangersAuPorteur' },
+        { type: 'groups', id: 'groupe-a', label: 'Groupe A' },
+      ],
+    });
+    const { candidats, parDefaut } = ciblesDeTrauma(cat);
+    expect(candidats).toEqual([ciblePsy.groupe('groupe-z'), ciblePsy.groupe('groupe-a')]);
     expect(parDefaut).toBeUndefined();
-    expect(candidats).toContain(ciblePsy.groupe('elfe'));
-    for (const relatif of groups.filter((g) => g.relatif)) expect(candidats, 'un Groupe relatif ne se lit qu’envers un porteur').not.toContain(ciblePsy.groupe(relatif.id));
-    expect(candidats).toHaveLength(groups.filter((g) => !g.relatif).length);
   });
 
   it('une Haine de Trauma ne remplace pas l’Animosité possédée envers la même Cible (ADE II 09 l.15 : la promotion est propre à l’Animosité)', () => {

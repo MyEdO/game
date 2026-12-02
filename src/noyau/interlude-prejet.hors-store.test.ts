@@ -23,6 +23,9 @@ import type { Combatant, Difficulty, ItemInstance } from '../engine/types';
 import type { ActivityDef } from '../engine/activities';
 import { pratiquer, tirerSansEffet } from './interlude.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -50,7 +53,7 @@ function vétéran(seed = 1601, instruit = false): Combatant {
 
 /** Un banc à Altdorf, dés d'Événement posés, sur `party`. */
 function banc(party: Combatant[]): Banc {
-  const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party, scene: SCENE, lieu: 'altdorf' } });
+  const b = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party, scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
   b.actions.ouvrirLInterlude(3);
   tirerSansEffet(b.getState);
   expect(b.getState().interlude?.phase, 'témoin : le tirage est dénoué').toBe('activities');

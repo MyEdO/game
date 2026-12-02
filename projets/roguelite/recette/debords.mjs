@@ -11,7 +11,7 @@ const LANCEUR = 2;
 
 // À la taille `grande` (vue de 720 de haut), l'étal d'une forge agrandie (plus de quatre offres) défile : ses offres ne
 // tiennent pas toutes.
-const DOIVENT_TENIR = `.cartouche-lieu-fixe > .fond, .socle-compagnie > .fond, .frise-route, .tete-service, .corps-service, .porteur, ${TAILLE === 'grande' ? '.etal:not(.forge > :not(.ample))' : '.etal'}, .corps-service .colonne, .pied-service, .bande > .fond`;
+const DOIVENT_TENIR = `.cadre.de-titre > .fond, .socle-compagnie > .fond, .frise-route, .tete-service, .corps-service, .porteur, ${TAILLE === 'grande' ? '.etal:not(.forge > :not(.ample))' : '.etal'}, .corps-service .colonne, .pied-service, .bande > .fond`;
 
 (async () => {
   const b = await lancer();
@@ -38,15 +38,15 @@ const DOIVENT_TENIR = `.cartouche-lieu-fixe > .fond, .socle-compagnie > .fond, .
       await geste(p, 'fermer-panneau');
     }
     // Le lanceur passé au niveau 2 : ses Compétences et les sorts de sa voie tiennent à la salle d'armes.
-    await geste(p, 'batiment', 'salle'); await p.click(`.socle-compagnie .carte-heros >> nth=${LANCEUR}`);
+    await geste(p, 'batiment', 'salle'); await p.click(`.socle-compagnie .carte >> nth=${LANCEUR}`);
     await p.click('.salle [data-a="plan"]'); await p.locator('.salle :has(> [data-a="talent"])', { hasText: 'Magie des Arcanes' }).locator('[data-a="talent"]').click();
     if (!(await p.$('.salle [data-a="sort"]'))) { defauts++; console.log(`${taille.join('x')} : le lanceur n'a pas atteint sa voie`); }
     await relever('salle, lanceur de niveau 2'); await geste(p, 'fermer-panneau');
     await geste(p, 'chronique'); await relever('chronique'); await geste(p, 'fermer-panneau');
     await geste(p, 'batiment', 'cartographe'); await p.click('[data-a="preparer"]'); await relever('départ');
-    await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte-heros');
+    await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte');
     for (const o of ['progression', 'talents', 'sorts', 'equipement']) { const t = await p.$(`[data-a="onglet"][data-k="${o}"]`); if (t) await t.click(); await relever(`fiche ${o}`); }
-    await p.click('.croix-ecran');
+    await p.click('.scene-fixe > .croix button');
     // Une compagnie à 1 Blessure ne part pas (`compagnieEpuisee`) : l'expédition s'éprouve sur la compagnie guérie.
     p = await recharger(p, (e) => { for (const h of membres(e)) h.wounds.current = h.wounds.max; });
     await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); await relever('expédition');

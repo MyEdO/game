@@ -3,8 +3,8 @@
  *
  * Rien n'est archivé au fil du jeu : le récap se déduit d'un INSTANTANÉ pris à l'acquittement de
  * l'ouverture (`chapitreDepuis`) et des objectifs soldés (`objectifsSoldes`, poussés par l'Effet
- * `clearObjective`). La dérivation est PURE et testable hors store ; seul `armChapterRecapIfDue`
- * touche l'état, depuis la couture UNIQUE de fin d'application d'effets (`applyEffects`).
+ * `clearObjective` ou le `quand` d'un objectif). La dérivation est PURE et testable hors store ; seul `armChapterRecapIfDue`
+ * touche l'état, depuis la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
 import type { Combatant } from '../engine/types';
 import { evalCondition } from '../engine/flowCore';
@@ -74,13 +74,13 @@ export function deriveChapterRecap(args: {
 }
 
 /**
- * Arme le récap si la CLÔTURE authorée est vraie — couture UNIQUE, appelée à la fin de chaque lot
- * d'effets appliqué (`applyEffects`). Idempotente (un récap déjà armé ne se re-dérive pas) et
+ * Arme le récap si la CLÔTURE authorée est vraie — couture UNIQUE, appelée à la fin de chaque verbe
+ * (`relireLesConditionsDEtat`). Idempotente (un récap déjà armé ne se re-dérive pas) et
  * neutre hors campagne à `cloture`. Une CASCADE active (jour de voyage, psychologie…) tient l'écran :
- * le récap attend le lot d'effets suivant plutôt que de s'ouvrir par-dessus elle.
+ * le récap attend le verbe suivant plutôt que de s'ouvrir par-dessus elle.
  *
  * Une clôture CONSOMMÉE (`clotureConsommee`, posé par la validation du récap, `fenetreValider('finDeChapitre')`) n'arme plus rien : la Condition
- * reste vraie après la séance close, si bien que sans ce fait le lot d'effets suivant — et chacun de
+ * reste vraie après la séance close, si bien que sans ce fait le verbe suivant — et chacun de
  * ceux d'après — rouvrirait un récap VIDE (archive vidée, borne re-posée : 0 PX, chronique vide).
  */
 export function armChapterRecapIfDue(get: Get, set: SetFn): void {
@@ -116,7 +116,7 @@ export function validationsDuChapitre(get: Get, set: SetFn) {
 }
 
 /** AJOURNE le récap (Échap / « Plus tard ») et sa fin de séance : le chapitre reste clos en donnée, donc le récap se
- *  re-pose au prochain lot d'effets — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
+ *  re-pose au prochain verbe — rien n'est appliqué, rien n'est forcé. Sortie de l'hôte (`HORS_MODAL.finDeChapitre`). */
 export function sortiesDuChapitre(_get: Get, set: SetFn) {
   return { finDeChapitre: () => set({ pendingChapterRecap: null, finDeSeance: null }) } satisfies Partial<SortiesDeFenetre>;
 }

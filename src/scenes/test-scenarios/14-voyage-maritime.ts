@@ -3,7 +3,7 @@ import { createHero } from '../../engine/character';
 import { contexteDeNaissanceDObjet, itemFromTrappingById } from '../../engine/items';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
-import type { WorldMap } from '../../noyau/worldMap';
+import { carteEcrite, type CarteEcrite } from '../../noyau/worldMap';
 import { renforcerCompetence, type TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
 import { especeDApparence } from '../../engine/authoringAppearance';
@@ -88,7 +88,7 @@ const construireArrivee = (cat: Catalogue): Scene => buildScene({
 }, cat);
 
 // ── Carte du monde : une seule route, MARITIME (milles), avec phare à l'arrivée ──
-const construireCarte = (): WorldMap => ({
+const construireCarte = (): CarteEcrite => ({
   id: 'test-mer-carte',
   label: 'Mer des Griffes (test)',
   places: [
@@ -140,7 +140,7 @@ export const scenario: TestScenario = {
     party: crew(idNeuf, cat),
     scene: construireDepart(cat),
     extraScenes: [construireArrivee(cat)],
-    worldMap: construireCarte(),
+    worldMap: carteEcrite(construireCarte()),
     // Cogue de campagne : coque ENDOMMAGÉE (déclenche l'entretien du soir), tonneaux d'eau suivis, Moral neuf.
     vessel: {
       vehicleId: 'cogue',

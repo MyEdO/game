@@ -17772,6 +17772,230 @@
     },
     {
       "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/02 - Salundra von Drakenberg.md",
+      "ref": "fortune-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/02 - Salundra von Drakenberg.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/02 - Salundra von Drakenberg.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/02 - Salundra von Drakenberg.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 3,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/02 - Salundra von Drakenberg.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 4,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/03 - Gunnar Hrolfsson.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/03 - Gunnar Hrolfsson.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/03 - Gunnar Hrolfsson.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 3,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/03 - Gunnar Hrolfsson.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 4,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/03 - Gunnar Hrolfsson.md",
+      "ref": "richesse-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/04 - Molrella Tuilecaramel.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/04 - Molrella Tuilecaramel.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/04 - Molrella Tuilecaramel.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 3,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/04 - Molrella Tuilecaramel.md",
+      "ref": "richesse-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 3,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 4,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 5,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/05 - Ferdinand Gruber.md",
+      "ref": "richesse-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/06 - Amris Pluiedebraise.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/06 - Amris Pluiedebraise.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/06 - Amris Pluiedebraise.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 3,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/06 - Amris Pluiedebraise.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 4,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/06 - Amris Pluiedebraise.md",
+      "ref": "richesse-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/07 - Else Sigloben.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/07 - Else Sigloben.md",
+      "ref": "possessions#2 :: nom|comp.|portée|dégâts|atouts / défauts",
+      "occurrence": 2,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
+      "fichier": "Source/Warhammer v4 - Boite d'Initiation Personnages/07 - Else Sigloben.md",
+      "ref": "richesse-de-depart#1 :: or|argent|cuivre",
+      "occurrence": 1,
+      "lot": "#5520",
+      "date": "2026-12-02"
+    },
+    {
+      "famille": "rangee-vide",
       "fichier": "Source/Warhammer v4 - Les Vents de Magie/03 - Travaux arcaniques.md",
       "ref": "augure-int#1 :: |tableau des symboles",
       "occurrence": 1,

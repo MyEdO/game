@@ -179,7 +179,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
   // drapeau d'étape. La clôture (dernière étape validée) exécute `finishShipwreck` —
   // `purpose:'test'` : aucun crochet dédié requis dans le store (générique, `dispatchCascadeDone`
   // n'a rien à router).
-  const meta = { shoreId: shore?.id ?? '', navire: navire.nom, cargaison: cargaison?.nom, inconscients };
+  const meta = { ...(shore ? { lieu: shore.id } : {}), navire: navire.nom, cargaison: cargaison?.nom, inconscients };
   const steps: CascadeStep[] = swimmers.map((h) => {
     const value = testValue(h, SUJET_NATATION, undefined, cat);
     const human = pilotes.has(h.id);
@@ -220,7 +220,7 @@ function finishShipwreck(get: Get, set: Set, naufrage: NaufrageEnCours, nages: N
     ? t('wreck.survivors', { names: survivors.join(', '), place: shore.label })
     : t('wreck.noSurvivor')));
   // #686
-  if (survivors.length && shore) arriverAuLieu(set, shore);
+  if (survivors.length && shore) arriverAuLieu(get, set, shore);
   get().remettreLeDocument({
     genre: 'naufrage', navire: naufrage.navire, cargaison: naufrage.cargaison, heros,
     rivage: shore ? { id: shore.id, nom: shore.label } : null,
@@ -251,12 +251,11 @@ export const TABLES = {
       set({ party: [...get().party] });
       if (ctx.index !== ctx.steps.length - 1) return { applique: [ligneDeTexte(line)] };
       const m = step.meta ?? {};
-      const shoreId = String(m.shoreId ?? '');
       const naufrage: NaufrageEnCours = {
         navire: { nom: String(m.navire) },
         cargaison: m.cargaison ? { nom: String(m.cargaison) } : null,
         inconscients: (m.inconscients as string[] | undefined) ?? [],
-        rivage: shoreId ? placeById(get().worldMap as WorldMap, shoreId) : undefined,
+        rivage: m.lieu ? placeById(get().worldMap as WorldMap, m.lieu) : undefined,
       };
       // L'étape en cours porte SON résultat ; les nageurs précédents, le leur (`ctx.steps`).
       const nages = ctx.steps.filter((s) => s.kind === 'naufrageNatation').map((s) => {

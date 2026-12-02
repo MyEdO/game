@@ -18,13 +18,19 @@ import { setRule } from '../engine/policy';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
+import { t } from '../i18n';
 import { trajetsDepuis } from './carteEnVue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { encounterTable } from '../engine/travelTables';
 import { noteEvent } from './evenementDuJour';
 import { recitEnVue } from './recitEnVue';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
+import { lameLedCapKmh } from '../engine/mountTravel';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 /** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
 const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
@@ -66,10 +72,10 @@ function map(routePatch: Partial<MapRouteTrace> = {}): WorldMap {
   return {
     id: 'carte-test', label: 'Carte de test',
     places: [
-      { id: 'pa', label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
-      { id: 'pb', label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
+      { id: lieuDeTest('pa'), label: 'Village A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
+      { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
     ],
-    routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 12, modes: ['pied'], perilDie: 0, ...routePatch }],
+    routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0, ...routePatch }],
   };
 }
 
@@ -113,7 +119,7 @@ describe('partirEnVoyage — à pied', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(180); // 12 km ÷ 4 km/h = 3 h (l.222)
     expect(st.journal.some((l) => texteDe(l).includes('Arrivée à Bourg B'))).toBe(true);
   });
@@ -129,7 +135,7 @@ describe('partirEnVoyage — à pied', () => {
     expect(st.pendingRest?.places.auberge).toBeFalsy();
     sleepThroughHalt(); // « Dormir » → cascade (ou reprise directe) → la route repart au matin
     st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     // Jour 1 : 6 h de marche (24 km) + nuit jusqu'à l'aube ; jour 2 : 1 h 30 (6 km) → > 17 h au total.
     expect(st.gameTime - t0).toBeGreaterThan(17 * 60);
     expect(st.journal.some((l) => /dort jusqu|aube/i.test(texteDe(l)))).toBe(true);
@@ -160,7 +166,7 @@ describe('partirEnVoyage — à pied', () => {
     const before = toBrass(partyMoneyTotal(banc.getState));
     sleepThroughHalt();
     expect(toBrass(partyMoneyTotal(banc.getState))).toBe(before - 120 - 12); // chambre 10 pa + repas 1 pa
-    expect(banc.getState().lieu).toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
   it('la vitesse est celle du PLUS LENT (l.222) : M3 dans le groupe → 4 h pour 12 km', () => {
@@ -175,7 +181,7 @@ describe('partirEnVoyage — à pied', () => {
     const t0 = banc.getState().gameTime;
     banc.getState().partirEnVoyage('r1', 'pied', { hoursPerDay: 10 });
     const st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(450); // 30 km ÷ 4 km/h = 7 h 30, d'une traite
     // Marche forcée (LDB 51 l.195) : Tests de Résistance journalisés.
     expect(st.journal).toContainEqual(expect.objectContaining({ sorte: 'jet', contexte: expect.objectContaining({ id: 'marcheForcee' }) }));
@@ -188,7 +194,7 @@ describe('partirEnVoyage — transports payants (LDB 51 l.178-189)', () => {
     const t0 = banc.getState().gameTime;
     banc.getState().partirEnVoyage('r1', 'diligence', { classeId: 'exterieur' }); // 1 sou/km × 12 × 1 passager
     const st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(toBrass(partyMoneyTotal(() => st))).toBe(48); // 60 − 12
     expect(st.gameTime - t0).toBe(120); // 12 km ÷ 6 km/h = 2 h
   });
@@ -244,7 +250,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     sleepThroughHalt();
     st = banc.getState();
     expect(st.travelPlan).toBeNull();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
   });
 
   it('interrompu sur le DERNIER kilomètre (kmDone = km) : la reprise arrive sans rejouer la journée', () => {
@@ -260,14 +266,14 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     banc.getState().reprendreLeVoyage(); // péripétie TOUJOURS à 100 % — ne doit plus se déclencher
     const st = banc.getState();
     expect(st.travelPlan).toBeNull();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
   });
 
   it('« Attaqués ! » (table d10) configuré : l’acquittement transitionne et lance la rencontre (noSurprise)', () => {
     setup(map());
     banc.setState({
       travelRecap: {
-        depart: 'pa', arrivee: 'pb', route: 'r1', mode: 'pied', status: 'interrupted', km: 12, kmDone: 6, days: [],
+        depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied', status: 'interrupted', km: 12, kmDone: 6, days: [],
         then: { kind: 'ambush', scene: 'lieu-a-scene', encounter: 'enc-test', noSurprise: true },
       },
     });
@@ -282,7 +288,7 @@ describe('péripéties d’auteur — interruption et reprise', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // péripétie narrative en cascade travelDay → drainer, puis arrivée
     const st = banc.getState();
-    expect(st.lieu).toBe('pb'); // arrivé malgré la péripétie
+    expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrivé malgré la péripétie
     expect(st.journal.some((l) => texteDe(l).includes('colporteur'))).toBe(true);
   });
 });
@@ -296,7 +302,7 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
       sleepThroughHalt();
     }
     const st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const h = st.party[0];
     expect(h.hunger?.days).toBeGreaterThanOrEqual(2); // plusieurs jours sans manger
     expect(st.journal.some((l) => texteDe(l).includes('affamé'))).toBe(true); // récup bloquée journalisée (rest.ts)
@@ -307,6 +313,14 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(true);
     banc.getState().fenetreFermer('carteDuMonde');
+    expect(banc.getState().worldMapOpen).toBe(false);
+  });
+
+  it('ouvrirLaCarte refuse et ne propose pas la carte quand le groupe ne se tient à aucun lieu ni en route (MyEdO/game#5474)', () => {
+    setup(map());
+    banc.setState(avecLaPosition(banc.getState(), null));
+    expect(refusDOuvrirLaCarte(banc.getState())).toBe(t('carte.refus.horsDesLieux'));
+    banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(false);
   });
 });
@@ -354,7 +368,7 @@ describe('récapitulatif de voyage (audit M4) — modale à l’arrivée/interru
     sleepThroughHalt(); // budget du jour épuisé (LDB 51 l.195) : halte, puis la route au matin
     r = banc.getState().travelRecap!;
     expect(r.status).toBe('arrived');
-    expect(banc.getState().lieu).toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
   it('surcharge EN ROUTE (le groupe se charge à la halte) : recap « stalled »', () => {
@@ -405,12 +419,12 @@ describe('rations des nuits en route — les haltes consomment (LDB 66 l.20)', (
   const nuitsConsommees = (h: Combatant): number => {
     setup(map({ km: 90 }), [h]);
     const st = banc.getState();
-    const devis = devisDeTrajet(st, st.worldMap!.routes[0], 'pa', 'pied');
+    const devis = devisDeTrajet(st, st.worldMap!.routes[0], lieuDeTest('pa'), 'pied');
     expect(devis.plan?.days).toBe(4); // 24 + 24 + 24 + 18 km : trois nuits en route
     banc.getState().partirEnVoyage('r1', 'pied');
     let garde = 0;
     while (banc.getState().pendingRest && garde++ < 10) sleepThroughHalt();
-    expect(banc.getState().lieu).toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
     return 10 - rationCount(banc.getState().party[0]);
   };
 
@@ -435,7 +449,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     const st = banc.getState();
     // Comportement de base : arrive le jour même (12 km à M4 = 3 h), comme le test de référence.
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(180);
     expect(st.journal.some((l) => texteDe(l).includes('Arrivée à Bourg B'))).toBe(true);
     // Aucune trace du sous-système d'Étapes (la règle est éteinte → chemin court-circuité).
@@ -450,7 +464,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     banc.getState().partirEnVoyage('r1', 'pied');
     drainCascade(); // cascade travelDay (postes) → drainer, puis arrivée
     const st = banc.getState();
-    expect(st.lieu).toBe('pb'); // arrive toujours (l'enrichissement ne bloque pas la route)
+    expect(positionDuGroupe(st)?.lieu).toBe('pb'); // arrive toujours (l'enrichissement ne bloque pas la route)
     const weatherLine = texteDe(st.journal.find((l) => texteDe(l).includes('Météo')));
     expect(weatherLine).toBeDefined();
     expect(weatherLine).not.toMatch(/\(\d+\)/); // aucun d100 dans la prose (« y'a que le MJ qui voit le jet »)
@@ -518,7 +532,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
     }
     expect(sick, 'aucune Exposition ratée en saison froide sur 40 graines').toBeDefined();
     // Le trajet (12 km à pied) tient dans la journée : le groupe est ARRIVÉ à destination…
-    expect(banc.getState().lieu, 'le voyage doit avoir abouti au lieu de destination').toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu, 'le voyage doit avoir abouti au lieu de destination').toBe('pb');
     // …et la Phase d'arrivée a déclaré la maladie contractée en route : phase active, durée authorée
     // en place du reste d'incubation, ligne au journal.
     expect(sick!.phase).toBe('active');
@@ -638,7 +652,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
   const mountPossession = (
     uid: string, ownerId: string, creatureId = 'cheval-de-monte',
     injury?: 'sangle-cassee' | 'perte-d-un-fer' | 'boiteux' | 'patte-brisee',
-  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-le-groupe' }, items: [], mountInjury: injury });
+  ): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: creatureId }, location: { kind: 'avec-son-proprietaire' }, items: [], mountInjury: injury });
   /** Chien de trait (EDOC 07, BE 2) dressé à la monte : Dressé (Monture) appris (AA 09 l.23 ; #4816). */
   const chienDeTraitDresse = (uid: string, ownerId: string): Possession =>
     ({ ...mountPossession(uid, ownerId, 'chien-de-trait'), learnedTraits: ['dresse-monture'] }) as Possession;
@@ -667,7 +681,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     const t0 = banc.getState().gameTime;
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
     const st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.gameTime - t0).toBe(Math.round((12 / 17.5) * 60)); // 41 min
     expect(st.journal.some((l) => texteDe(l).includes('en selle') && texteDe(l).includes('trot'))).toBe(true);
   });
@@ -677,7 +691,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     const h = hero();
     setup(map({ modes: ['monture'] }), [h], [mountPossession('m1', h.id)]);
     banc.getState().partirEnVoyage('r1', 'monture');
-    expect(banc.getState().lieu).toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
   it('une route à pied et en selle propose chaque mode une fois au groupe monté', () => {
@@ -706,7 +720,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     banc.setState({ pendingDeparture: null, travelDayHours: { day: jour, foot: 6, mount: 0, marched: false } });
     banc.getState().partirEnVoyage('r1', 'monture', { allure: 'trot' });
     expect(banc.getState().pendingDeparture).toBeNull();
-    expect(banc.getState().lieu).toBe('pb');
+    expect(positionDuGroupe(banc.getState())?.lieu).toBe('pb');
   });
 
   it('sur-endurance au galop (Chien BE 2, 6 h) : la bête s’épuise — Incident de monte ou effondrement', () => {
@@ -746,7 +760,7 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     setup(map(), [h], [mountPossession('m1', h.id, 'cheval-de-monte', 'perte-d-un-fer')]);
     banc.getState().partirEnVoyage('r1', 'monture'); // au pas (le fer force déjà le pas)
     const st = banc.getState();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     const mount = st.possessions.find((p) => p.uid === 'm1')!;
     expect(mount.nature === 'bete' ? mount.mountInjury : undefined).toBeUndefined();
     expect(st.journal.some((l) => texteDe(l).includes('remise en état'))).toBe(true);
@@ -761,13 +775,35 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
     ]);
     banc.getState().partirEnVoyage('r1', 'pied'); // aucune des deux bêtes n'est montable (`preventsMount`)
     const st = banc.getState();
-    expect(st.lieu).toBe('pb'); // le voyage est bien ARRIVÉ (sinon l'assertion suivante serait vide)
+    expect(positionDuGroupe(st)?.lieu).toBe('pb'); // le voyage est bien ARRIVÉ (sinon l'assertion suivante serait vide)
     const injuryOf = (uid: string) => {
       const p = st.possessions.find((x) => x.uid === uid)!;
       return p.nature === 'bete' ? p.mountInjury : undefined;
     };
     expect(injuryOf('m2')).toBeUndefined(); // TÉMOIN : les soins d'arrivée ont bien tourné
     expect(injuryOf('m1')).toBe('patte-brisee'); // …et n'ont rien pu pour celle-ci (`notHealedByCare`)
+  });
+
+  it('une bête laissée au lieu ne bride plus la marche (EDOC 07 l.157) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
+    banc.recomposer(catalogueAvec(LIVRE_DE_LA_BETE));
+    setRule('voyage-allures', true);
+    const h = hero();
+    setup(map(), [h], [
+      mountPossession('m1', h.id, BETE_DE_FIXTURE, 'perte-d-un-fer'),
+      mountPossession('m2', h.id, BETE_DE_FIXTURE, 'boiteux'),
+    ]);
+    expect(lameLedCapKmh(banc.getState().party, banc.getState().possessions)).toBe(3);
+    banc.getState().remiserLaPossession('m2');
+    expect(lameLedCapKmh(banc.getState().party, banc.getState().possessions)).toBeNull();
+    banc.getState().partirEnVoyage('r1', 'pied');
+    const st = banc.getState();
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
+    const injuryOf = (uid: string) => {
+      const p = st.possessions.find((x) => x.uid === uid)!;
+      return p.nature === 'bete' ? p.mountInjury : undefined;
+    };
+    expect(injuryOf('m1')).toBeUndefined();
+    expect(injuryOf('m2')).toBe('boiteux');
   });
 
   it('chute de selle (Dégâts de Chute, EDOC 07 l.167/l.174) : le héros encaisse ET `party` est FLUSHÉ (nouvelle référence, re-rendu HUD/fiche)', () => {

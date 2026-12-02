@@ -43,6 +43,7 @@ function rendu() {
     ['Durée, horloge, effet différé, expiration', /dur[ée]e|temporis|diff[ée]r[ée]e?s?\b|[ée]ch[ée]ance|horloge|expiration|multi-rounds|^(?:leverL)?effetDurable\b/i],
     ['Empoignade, entrave, immobilisation', /empoign|emp[êe]tr|entrav|immobilis|grapple|escapeStrength|entangle/i],
     ['États (LDB 16) : poser, retirer, ignorer une pénalité d\'État', /[ÉéEe]tats?\b|condition/i],
+    ['Factions : tenue d\'un lieu, présence, attitude', /faction|\btenant\b|attitude/i],
     ['Faim, provisions, alcool, ivresse', /\bfaim\b|manger|\bboire\b|provision|\brations?\b|alcool|ivresse|boisson/i],
     ['Intermède : activités, événements et marchés', /^(?:rabaisDIntermede|modificateurDuMarche|revenusInterdits|depotsDIntermede|incidentDeBete|activitesDIntermede|planquePillee|argentParEchelon|coutDActivite|activiteOfferte|depotsRestreints|activitesDuGroupe|failliteBancaire|faveurAcquise)\b/i],
     ['Lumière, vision, brouillard de guerre', /lumi[èe]re|\bvision\b|brouillard/i],

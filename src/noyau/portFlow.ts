@@ -15,6 +15,7 @@
  * Marchandage, conclusion : chacun une étape de cascade, que l'applier de la précédente enchaîne (`chainStep`) ou
  * insère. Le BRADAGE (`jeterAuPort`) est synchrone : MDG 15 l.399.
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { MARCHANDAGE } from '../engine/bargain';
 import { nomDe } from '../engine/nom';
 import { battleRng } from './battleRng';
@@ -99,7 +100,7 @@ export interface PortOffer {
 
 /** État PORT ouvert (généré une fois à l'escale — le d10 de disponibilité ne se re-tire pas par rendu). */
 export interface PortState {
-  placeId: string;
+  placeId: IdDeLieu;
   label: string;
   /** id `naval-ports.json` du lieu-port (#217, `MapPlace.port.ref`) — source de la desc/région du
    *  catalogue pour l'en-tête du hub. Absent = port authoré sans référence de catalogue. */
@@ -116,7 +117,7 @@ const log = (get: Get, _set: Set, lines: EntreeDuJournal[]) => {
 
 /** Lieu portuaire courant (place de la carte dont la scène EST la scène courante + `port`), son profil de marché
  *  sous les altérations actives (`profilDuMarche`). */
-export function currentPort(get: Get): { placeId: string; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
+export function currentPort(get: Get): { placeId: IdDeLieu; label: string; ref?: string; port: PortProfile; cosmopolite: boolean } | null {
   const place = lieuDuGroupe(get());
   if (!place?.port) return null;
   const port = profilDuMarche(place.port, alterationsDuPort(get().alterationsDuMarche, place.id, get().gameTime));
@@ -210,13 +211,13 @@ export function devisDAchatEnPort(s: Jeu, porteurId: IdDePorteurDeCargaison, car
 }
 
 /** Présence du navire de campagne à quai au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */
-export function refusAQuai(s: Pick<Jeu, 'vessel' | 'lieu' | 'worldMap'>): string | null {
+export function refusAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
   if (!s.vessel) return t('port.sansNavire');
   return s.vessel.escale !== undefined && s.vessel.escale === lieuDuGroupe(s)?.id ? null : t('port.pasAQuai');
 }
 
 /** Refus d'un geste maritime à quai : chantier, équipage, avitaillement. */
-export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'lieu' | 'worldMap'>): string | null {
+export function refusDeGesteAQuai(s: Pick<Jeu, 'vessel' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap'>): string | null {
   return refusAQuai(s)
     ?? (s.vessel && estBateauFluvial(s.vessel) ? t('port.gesteMaritimeIndisponible') : null);
 }

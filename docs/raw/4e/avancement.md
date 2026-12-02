@@ -68,7 +68,7 @@ Un Homme de main est un membre permanent du groupe (Mercenaire, compagnon, ami, 
 
 **Sources RAW** : `LDB 75 l.11`. En 5e, le même texte : [`../5e/avancement.md`](../5e/avancement.md#hommes-de-main-henchmen).
 
-**Voir aussi** : paie des Mercenaires → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-test-de-commandement) ; personnalisation d'une créature → [`bestiaire.md`](bestiaire.md).
+**Voir aussi** : paie des Mercenaires → [`economie.md`](economie.md#mercenaires--paie-au-statut-et-paie-double-du-danger) ; personnalisation d'une créature → [`bestiaire.md`](bestiaire.md).
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementhommes-de-main-la-moitie-des-px-de-leur-joueur)
 

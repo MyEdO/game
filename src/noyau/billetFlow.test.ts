@@ -7,19 +7,20 @@ import { offreDePassage } from './billetFlow';
 import { billetImplicite, transportCost } from '../engine/travel';
 import { cleDeBillet, type MapRoute, type WorldMap } from './worldMap';
 import { toBrass } from '../engine/money';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const route: MapRoute = {
-  id: 'r', a: { id: 'A' }, b: { id: 'B' }, km: 100, modes: ['diligence'],
+  id: 'r', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 100, modes: ['diligence'],
   billets: {
     diligence: {
-      prix: { exterieur: 48, interieur: 96 }, depuis: { id: 'A' }, maison: 'test',
+      prix: { exterieur: 48, interieur: 96 }, depuis: { id: lieuDeTest('A') }, maison: 'test',
       marchandage: { presetId: 'vendeur', paliers: [{ seuil: 0, prix: { exterieur: 36, interieur: 72 } }] },
     },
   },
 };
 const carte: WorldMap = {
   id: 'm', label: 'Carte',
-  places: [{ id: 'A', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } }, { id: 'B', label: 'B', pos: { x: 9, y: 0 }, scene: { id: 'b' } }],
+  places: [{ id: lieuDeTest('A'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } }, { id: lieuDeTest('B'), label: 'B', pos: { x: 9, y: 0 }, scene: { id: 'b' } }],
   routes: [route],
 };
 /** L'état que `jetValider('marchandage')` écrit après un Marchandage du billet gagné au départ de A. */
@@ -27,12 +28,12 @@ const gagneDepuisA = { [cleDeBillet('r', 'diligence', 'A')]: { won: true, drNet:
 
 describe('#2534 M1 — route à double sens, billet d’auteur au départ de A, marchandé et gagné', () => {
   it('au départ de A : le billet d’auteur porte l’issue (palier marchandé)', () => {
-    const offre = offreDePassage(carte, route, 'diligence', 'A', null, gagneDepuisA);
+    const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('A'), null, gagneDepuisA);
     if (!offre || offre.couvert) throw new Error('aucune offre au départ de A');
     expect(toBrass(transportCost(offre.tarif, 'exterieur', 1, offre.issue)), 'palier 3/- × 0,9 (Négociateur, LDB 10 l.818)').toBe(33);
   });
   it('au départ de B : billet implicite au km, prix PLEIN — l’issue de A ne s’y applique pas', () => {
-    const offre = offreDePassage(carte, route, 'diligence', 'B', null, gagneDepuisA);
+    const offre = offreDePassage(carte, route, 'diligence', lieuDeTest('B'), null, gagneDepuisA);
     if (!offre || offre.couvert) throw new Error('aucune offre au départ de B');
     expect(offre.issue).toBeUndefined();
     expect(offre.vendeurPresetId).toBeUndefined();

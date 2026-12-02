@@ -1,9 +1,13 @@
 import type { DocumentRemis } from './campagne';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
+import type { Money } from '../engine/money';
 import type { Formula } from '../engine/ops';
+import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
@@ -25,6 +29,8 @@ import type { ClueState } from './monde/clues';
 import type { CombatEvent, ActorAim } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
+import { t } from '../i18n';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { NavalPossessionState, Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
@@ -167,6 +173,13 @@ export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
  *  tel qu'avant le coup (`instantaneAvantLeCoup`), lu et retiré par l'applier de l'étape. LDB 17 l.32 */
 export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant }
 
+/** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
+ *  Blessure. MSRC 14 l.163-165 */
+export interface BandeDeRencontre {
+  effectif: string[];
+  pertes: string[];
+}
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -233,6 +246,11 @@ export interface BattleState {
    *  `siegeActif` et lue par `buildAiInput` (vivier de structures offert à l'IA ennemie).
    *  Absent/false = pas de siège. */
   siege?: boolean;
+  /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
+  dangereuse?: true;
+  /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
+   *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
+  bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
   /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
@@ -292,6 +310,8 @@ export interface Objective {
   /** Échéance absolue `gameTime` — affichée en compte à rebours par le bandeau ; posée par
    *  `setObjective` avec une `ScheduleSpec` (#668). */
   deadline?: number;
+  /** Soldé dès que vraie (`solderLesObjectifsAtteints`, #5213). */
+  quand?: ConditionCondCtx;
 }
 
 /** DOCUMENT SOURCE de la partie en cours (#766) — snapshot AUTO-SUFFISANT du paquet de campagne chargé
@@ -396,10 +416,10 @@ export interface CampaignVessel {
   recueillisSansSolde?: import('../engine/crewMorale').CrewHire[];
   /** Lieu de la carte où stationne la coque, posé à l'accostage et levé à l'appareillage.
    *  MDG 15 l.129 ; MSRC 7 l.109-111 */
-  escale?: string;
+  escale?: IdDeLieu;
   /** Colis à livrer (op `commission`) : le lieu de destination (`placeId`), le montant reçu à l'accostage dans ce
    *  lieu (sous de cuivre) et la source ; chaque commission tombe à sa livraison. MDG 15 l.261 */
-  commissions?: { label: string; placeId: string; brass: number }[];
+  commissions?: { label: string; placeId: IdDeLieu; brass: number }[];
   /** Constructeur de navires de l'escale (op `constructeurDEscale`) : la Compétence de son Test de réparation et la
    *  durée en jours de chacun de ses travaux, tirée à chaque réparation ou Amélioration ; levé à l'appareillage.
    *  MDG 15 l.255 */
@@ -466,35 +486,33 @@ export interface ContenuDuProjet {
   donnees: ValeurJson;
 }
 
-/** Ce qu'un lieu fournit à qui s'y tient : la scène désignée à l'installation, réduite à son nom, son repos (`rest`) et
- *  ses veilleurs (`entities`, `SceneEntity.veilleLesMalades`). Valeur d'adaptation posée par le projet. MyEdO/game#5302 */
-export type SceneDuLieu = Pick<Scene, 'id' | 'label' | 'rest' | 'entities'>;
-
-/** Le lieu où se tient un membre de la réserve, et la minute de jeu depuis laquelle il s'y tient. LDB 09 l.265 ;
- *  MyEdO/game#5302 */
-export interface LieuDuMembre {
-  scene: SceneDuLieu;
+/** Le logement d'un membre de la réserve : le nœud de la carte de l'état où il se tient (`noeud`), et la minute de jeu
+ *  depuis laquelle il s'y tient. LDB 09 l.265 ; MyEdO/game#5474 */
+export interface Logement {
+  noeud: RefDeLieu;
   depuis: number;
 }
 
-/** Le lieu quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
-export interface SejourDeLaReserve extends LieuDuMembre {
-  jusqua: number;
-}
+/** Le logement quitté à `jusqua`, gardé jusqu'au règlement de ses bornes d'entretien. MyEdO/game#5302 */
+export type SejourDeLaReserve = Logement & { jusqua: number };
 
-/** Un membre de la réserve : le héros, et le lieu où il se tient (`null` : aucun lieu, le temps ne lui joue que
- *  l'entretien de son sac). MyEdO/game#5302 */
+/** Un membre de la réserve : le héros, et son logement (`null` : sans logement, il est à la position de sa compagnie, et
+ *  le temps ne lui joue que l'entretien de son sac). MyEdO/game#5302 ; MyEdO/game#5474 */
 export interface MembreDeLaReserve {
   heros: Combatant;
-  lieu: LieuDuMembre | null;
+  lieu: Logement | null;
   sejoursPasses?: SejourDeLaReserve[];
 }
 
-/** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
+/** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, et le lieu de la carte où elle se tient
+ *  (`null` en route ou hors carte). MyEdO/game#5251 ; MyEdO/game#5474 */
 export interface Compagnie {
   id: IdDeCompagnie;
   label: string;
   reserve: MembreDeLaReserve[];
+  position: RefDeLieu | null;
+  /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
+  richesseVersee?: true;
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -529,8 +547,16 @@ export interface EtatDeJeu {
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
    *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
-  /** La compagnie dont le groupe engagé (`party`) fait partie ; null sans compagnie. MyEdO/game#5251 */
-  compagnieDuGroupe: IdDeCompagnie | null;
+  /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
+   *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
+  compagnieDuGroupe: IdDeCompagnie;
+  /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
+   *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
+  tientUneReserve: boolean;
+  /** La richesse de départ d'une compagnie, déclaration que l'hôte pose à chaque ouverture de la partie
+   *  (`ouvrirAuGroupe`) : le premier membre recruté dans une compagnie la reçoit, une fois par compagnie
+   *  (`Compagnie.richesseVersee`) ; `null` : aucune. MyEdO/game#5202 */
+  richesseDeDepartDeCompagnie: Money | null;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -575,12 +601,12 @@ export interface EtatDeJeu {
    *  EDO 02 l.114) : la ligne d'identité qu'on lit (`identitesResolues`). Traversent les scènes ; vidés en nouvelle partie. */
   identitesFigees: Record<string, { espece: RaceKey; sexe: Sexe }>;
   /** PILE d'objectifs courants (« je fais quoi maintenant ? »), keyés par id STABLE — posés/mis à jour/
-   *  retirés par les Effets `setObjective`/`clearObjective`. Le HUD affiche le plus récent (dernier de
+   *  retirés par les Effets `setObjective`/`clearObjective` ou par leur `quand` (#5213). Le HUD affiche le plus récent (dernier de
    *  la pile). PERSISTE entre transitions de scène (hors `stateFields`, comme `flags`) — un objectif
    *  traverse les scènes ; vidé en nouvelle partie (`lancerLaScene`). #238. */
   objectives: Objective[];
-  /** Objectifs SOLDÉS de la partie (#717) — MÊME objet `Objective`, DÉPLACÉ ici par l'Effet
-   *  `clearObjective` au lieu d'être perdu : c'est la seule archive dont le récap de chapitre
+  /** Objectifs SOLDÉS de la partie (#717) — MÊME objet `Objective`, DÉPLACÉ ici par son solde
+   *  (`clearObjective`, `quand`) au lieu d'être perdu : c'est la seule archive dont le récap de chapitre
    *  dérive. CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). */
   objectifsSoldes: Objective[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
@@ -588,7 +614,7 @@ export interface EtatDeJeu {
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
    *  `armChapterRecapIfDue`. La clôture est une Condition, et une Condition vraie le RESTE (un drapeau
-   *  ne se retire pas) : sans ce fait, le lot d'effets suivant ré-armerait un récap vide, à l'infini.
+   *  ne se retire pas) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
    *  Un seul booléen suffit : un paquet porte UNE `narratif.cloture`, et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;
@@ -864,11 +890,14 @@ export interface EtatDeJeu {
   // ── Voyage & nourriture (#T2) ──
   /** Carte du monde du projet courant (graphe de lieux/routes, éditable) — null si le projet n'en a pas. */
   worldMap: import('./worldMap').WorldMap | null;
+  /** Les tenants des nœuds de la carte que les ops `changerDeTenant` ont posés (`noyau/tenueFlow.ts`), par `cleDuNoeud` ;
+   *  le reste se lit à la carte (`tenantDe`). #5473 */
+  tenants: import('../engine/factions').TenantsPoses;
+  /** Les attitudes entre factions que les ops `poserAttitude` ont posées (`noyau/tenueFlow.ts`) ; le reste se lit au
+   *  catalogue de la partie (`attitudeEnvers`). #5473 */
+  attitudes: import('../engine/factions').AttitudesPosees;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
-  /** Le lieu de la carte où se tient le groupe (id de `worldMap.places`), posé à l'arrivée et au chargement du
-   *  projet, `null` en route ou hors carte. Ses scènes, celle du lieu et celles où l'on y entre, ne le changent pas. */
-  lieu: string | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
   /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
@@ -903,7 +932,7 @@ export interface EtatDeJeu {
    *  semaine par l'entretien quotidien via `tickCampaignVesselWeek`). `null` hors campagne navale. */
   vessel: CampaignVessel | null;
   /** Registre UNIQUE des Possessions (#615, SOCLE POSSESSIONS §6) — bêtes/serviteurs/véhicules/navires/
-   *  immeubles, hors héros de `party`. Aucun mirroir par kind ; `possessionsFlow.ts` en est la plomberie. */
+   *  engins, hors héros de `party`. Aucun mirroir par kind ; `possessionsFlow.ts` en est la plomberie. */
   possessions: Possession[];
   /** Les objets posés au sol (#3741), par l'id du décor de la scène qui les montre (`poserLObjet`) : l'objet posé puis le
    *  contenu de son contenant, uids et état intacts. Le funnel de retrait des entités (`removeEntities`) retire l'entrée
@@ -952,8 +981,9 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     alterationsDuMarche: [],
     landMarket: null,
     worldMap: null,
+    tenants: {},
+    attitudes: {},
     worldMapOpen: false,
-    lieu: null,
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,
@@ -968,8 +998,10 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     successionDeDestinee: { titulaireParHeros: {}, droits: [] },
     dossiersDeDestinee: {},
     contenuDuProjet: null,
-    compagnies: [],
-    compagnieDuGroupe: null,
+    compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
+    compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    tientUneReserve: false,
+    richesseDeDepartDeCompagnie: null,
     site: null,
     meneurChoisi: null,
     scene: null,

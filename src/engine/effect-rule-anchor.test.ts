@@ -144,7 +144,7 @@ const BASELINE: string[] = [
   'engine/shipCritical.ts | set.shrapnelHit! | { rng, idNeuf }', // éclats d'un critique de navire (le `!` tient l'anomalie NOMMÉE juste au-dessus : un jeu sans `shrapnelHit` ne peut pas porter d'Éclats)
   'engine/shipCritical.ts | extra.ops | { rng, idNeuf }', // ops d'un critique de navire supplémentaire
   "noyau/monde/aiSpellValue.ts | [...ops] | { idNeuf: fabriqueLocale('simulation'), caster: c, rng: makeRNG(GRAINE_DU_CLONE) }", // simulation d'IA sur un CLONE — jamais affichée au joueur
-  'noyau/combatEffects.ts | e.ops | { idNeuf: env.get().forgerUnId, rng: battleRng(), resolveTrapping }', // ops d'un Souffle de zone (effet de scène)
+  'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | contexte', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
   'noyau/combatFlow.ts | outcome.ops | { idNeuf, rng: battleRng() }', // ops de l'issue d'une manœuvre
   'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime }', // brûlure de vapeur (scaldOps) d'une pièce de machine

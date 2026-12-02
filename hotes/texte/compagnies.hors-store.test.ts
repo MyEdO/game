@@ -1,7 +1,8 @@
 /**
- * Les compagnies jouées à l'hôte texte (MyEdO/game#5251) : un héros de la réserve d'une compagnie hors du groupe se
- * renvoie ; deux compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs ; un
- * héros passe d'une compagnie à une autre, un héros recruté au niveau 3 compris (#5303).
+ * Les compagnies jouées à l'hôte texte (MyEdO/game#5251), d'un jeu qui tient une réserve (MyEdO/game#5474) : la
+ * compagnie du groupe et une compagnie créée ; un héros de la réserve d'une compagnie hors du groupe se renvoie ; deux
+ * compagnies de 15, 12 héros engagés, la partie sauvée puis rechargée retrouve les deux effectifs ; un héros passe d'une
+ * compagnie à une autre, un héros recruté au niveau 3 compris (#5303).
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { fermerLaTable, table, verbe } from './hote.testkit';
@@ -22,7 +23,7 @@ afterEach(fermerLaTable);
 /** Une partie de l'hôte texte à `TAILLE` engagés : `jouer` lève sur un geste refusé, `refus` rend le texte du refus
  *  d'un geste, `etat` rejoue son fichier. */
 function partie() {
-  const t = table(undefined, [], TAILLE);
+  const t = table(undefined, [], TAILLE, true);
   expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
   const jouer = (...gestes: Parameters<typeof t.jouer>) => {
     const r = t.jouer(...gestes);
@@ -35,7 +36,7 @@ function partie() {
   };
   const etat = () => {
     const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null }, entete, gestes);
+    const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null }, entete, gestes);
     try {
       return r.partie.etat();
     } finally {
@@ -54,7 +55,7 @@ const placesUniques = (s: Pick<Jeu, 'party' | 'compagnies'>) => {
 describe('les compagnies à l’hôte texte', () => {
   it('renvoyer retire un héros de la réserve d’une compagnie hors du groupe', () => {
     const { jouer, etat } = partie();
-    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    jouer(verbe('creerLaCompagnie', 'Candidats'));
     const candidats = etat().compagnies[1].id;
     jouer(verbe('recruterLeHeros', engage('c1'), candidats), verbe('recruterLeHeros', engage('c2'), candidats));
     jouer(verbe('renvoyerLeHeros', 'c1'));
@@ -63,7 +64,7 @@ describe('les compagnies à l’hôte texte', () => {
 
   it('deux compagnies de 15, 12 engagés, sauvées puis rechargées', () => {
     const { jouer, etat } = partie();
-    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    jouer(verbe('creerLaCompagnie', 'Candidats'));
     const avant = etat();
     const [bande, candidats] = avant.compagnies.map((c) => c.id);
     const fixes = avant.party.map((h) => h.id);
@@ -91,7 +92,7 @@ describe('les compagnies à l’hôte texte', () => {
 
   it('un héros passe de la réserve d’une compagnie à celle d’une autre, place unique gardée, puis sauvé et rechargé', () => {
     const { jouer, etat } = partie();
-    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
     jouer(verbe('recruterLeHeros', engage('c1'), candidats), verbe('recruterLeHeros', engage('c2'), candidats));
 
@@ -115,7 +116,7 @@ describe('les compagnies à l’hôte texte', () => {
 
   it('un héros recruté au niveau 3 dans la seconde compagnie passe à la première, s’engage, et se recharge au niveau 3', () => {
     const { jouer, etat } = partie();
-    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
     jouer(verbe('recruterLeHeros', { ...engage('n3'), niveau: 3 }, candidats));
     placesUniques(etat());
@@ -136,7 +137,7 @@ describe('les compagnies à l’hôte texte', () => {
 
   it('le passage se refuse pour un héros engagé, vers sa propre compagnie, vers une compagnie inconnue, et en combat', () => {
     const { jouer, refus, etat } = partie();
-    jouer(verbe('creerLaCompagnie', 'Bande'), verbe('creerLaCompagnie', 'Candidats'));
+    jouer(verbe('creerLaCompagnie', 'Candidats'));
     const [bande, candidats] = etat().compagnies.map((c) => c.id);
     jouer(verbe('recruterLeHeros', engage('c1'), candidats));
     const engage1 = etat().party[0].id;

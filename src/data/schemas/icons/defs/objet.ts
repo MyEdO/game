@@ -61,4 +61,73 @@ export const icons: IconFamily = [
       `<path ${KF} d="M8.3 9.7 C8.6 6.4 15.4 6.4 15.7 9.7"/>` +
       `<path ${FE} d="M5.6 9.8 C5.1 13.2 5.4 16.4 6.4 19.1 C10.1 20.2 13.9 20.2 17.6 19.1 C18.6 16.4 18.9 13.2 18.4 9.8 Z M6.8 13.2 C10.2 12.1 13.8 12.1 17.2 13.2 L17.4 14.6 C13.8 13.5 10.2 13.5 6.6 14.6 Z M11 16.3 C11.6 15.8 12.4 15.8 13 16.3 C13.5 16.8 13.5 17.5 12.9 18 C12.4 18.4 11.6 18.4 11.1 18 C10.6 17.5 10.6 16.8 11 16.3 Z"/>`,
   },
+  {
+    id: 'objet/hache',
+    label: 'Hache',
+    // Manche en biais, fer plein à tranchant courbe.
+    svg:
+      `<path ${K} d="M5.2 20.6 C8.5 15.3 11.9 10 15.3 4.5"/>` +
+      `<path ${F} d="M14.9 4.1 C17.1 3.8 19.2 4.3 20.9 5.6 C21.6 8.7 20.4 11.7 17.8 13.8 C16.3 11.8 14.5 10.2 12.4 8.9 Z"/>`,
+  },
+  {
+    id: 'objet/lance',
+    label: 'Lance',
+    // Hampe en biais, fer plein en losange effilé.
+    svg:
+      `<path ${F} d="M21.2 2.8 C19 4 16.1 5.5 13.9 7.1 L12.9 9.8 L14.2 11.1 L16.9 10.1 C18.5 7.9 20 5 21.2 2.8 Z"/>` +
+      `<path ${K} d="M3.5 20.5 C6.9 17.1 10.3 13.7 13.7 10.3"/>`,
+  },
+  {
+    id: 'objet/arbalete',
+    label: 'Arbalète',
+    // Arbrier plein, arc plein, corde tendue.
+    svg:
+      `<path ${F} d="M2.9 10.7 C5.6 5.3 18.4 5.3 21.1 10.7 C21.4 11.4 20.5 11.9 20 11.3 C17.4 8.1 6.6 8.1 4 11.3 C3.5 11.9 2.6 11.4 2.9 10.7 Z"/>` +
+      `<path ${F} d="M11.1 3.9 C11.7 3.4 12.3 3.4 12.9 3.9 C13.2 9.3 13.6 14.8 14 20.2 C12.7 20.9 11.3 20.9 10 20.2 C10.4 14.8 10.8 9.3 11.1 3.9 Z"/>` +
+      `<path ${KF} d="M3.6 10.9 L12 15.2 L20.4 10.9"/>`,
+  },
+  {
+    id: 'objet/dague',
+    label: 'Dague',
+    // Lame courte en feuille, pleine ; garde et fusée sans pommeau.
+    svg:
+      `<path ${F} d="M19.2 4.8 C18.7 8 16.6 11.4 13 14.6 L9.4 11 C12.6 7.4 16 5.3 19.2 4.8 Z"/>` +
+      `<path ${K} d="M7.6 11.2 L12.8 16.4"/>` +
+      `<path ${K} d="M9.9 14.1 L5.2 18.8"/>`,
+  },
+  {
+    id: 'objet/baton',
+    label: 'Bâton',
+    // Bâton à crosse ouverte.
+    svg:
+      `<path ${K} d="M5.2 20.8 C8.2 16.7 11.2 12.6 14.1 8.5 C12.5 5.4 14.8 2.7 17.7 3.1 C20.2 3.5 21.3 6.1 19.9 8.3"/>`,
+  },
+  {
+    id: 'objet/marteau',
+    label: 'Marteau',
+    // Marteau de guerre : manche en biais, tête pleine.
+    svg:
+      `<path ${K} d="M4.6 20.4 C7.6 17.2 10.6 14 13.6 10.8"/>` +
+      `<path ${F} d="M10.7 6.3 C11.8 4.9 13 3.7 14.4 2.6 C16.9 4.8 19.2 7.1 21.4 9.6 C20.3 11 19.1 12.2 17.7 13.3 C15.2 11.1 12.9 8.8 10.7 6.3 Z"/>`,
+  },
+  {
+    id: 'objet/fleau',
+    label: 'Fléau',
+    // Manche, chaîne en trois points, boule pleine pendante à quatre pointes.
+    svg:
+      `<path ${K} d="M4.6 20.5 C6.2 15.3 7.8 10.1 9.4 4.9"/>` +
+      `<circle ${F} cx="11.7" cy="4.1" r="1"/>` +
+      `<circle ${F} cx="13.9" cy="5.1" r="1"/>` +
+      `<circle ${F} cx="15.5" cy="6.9" r="1"/>` +
+      `<circle ${F} cx="16.6" cy="12.6" r="3.7"/>` +
+      `<path ${K} d="M19.2 10 L20.2 9 M19.2 15.2 L20.2 16.2 M14 15.2 L13 16.2 M14 10 L13 9"/>`,
+  },
+  {
+    id: 'objet/pot',
+    label: 'Pot',
+    // Pot de terre bouché : corps plein ceint d'une bande.
+    svg:
+      `<path ${F} d="M9.9 3.2 C11.3 3 12.7 3 14.1 3.2 L14.1 5.3 L16.3 5.3 L16.3 7.1 L15.4 7.1 C16.9 8 17.9 9.3 18.3 11 L5.7 11 C6.1 9.3 7.1 8 8.6 7.1 L7.7 7.1 L7.7 5.3 L9.9 5.3 Z"/>` +
+      `<path ${F} d="M5.5 12.6 L18.5 12.6 C18.7 15.6 17.9 18.3 16.2 20.3 C13.4 20.7 10.6 20.7 7.8 20.3 C6.1 18.3 5.3 15.6 5.5 12.6 Z"/>`,
+  },
 ];

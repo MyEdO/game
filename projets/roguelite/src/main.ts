@@ -9,7 +9,8 @@ import type { CharKey } from './noyau';
 import { charger, effacer, sauver } from './sauvegarde';
 import type { Vignette } from './vignettes';
 import { DEGRADES_DES_FIGURINES } from '../../../hotes/pions/figures';
-import { poserLesTextures } from './kit';
+import { poserLesTextures } from '../../../hotes/kit/kit';
+import { installerLesSurvols } from '../../../hotes/kit/survols';
 import { ajusterLaScene, choisirLaTaille, type Taille } from './ui/ecran';
 import { panneauDeService, type Emplacement } from './ui/services';
 import {
@@ -24,8 +25,9 @@ import {
   type ChoixDeSalle,
 } from './ui/lieux';
 import { ecranDuHeros, type Onglet } from './ui/fiche';
-import { gloserDans, installerLesSurvols } from './ui/bulles';
-import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, ouvrirLeRejeu, rejeuOuvert } from './ui/rejeu';
+import { gloserDans, texteDuLivre } from './ui/bulles';
+import { ouvrirLeRejeu } from './ui/rejeu';
+import { cliquerDansLeRejeu, fermerLeRejeu, mettreALEchelle, rejeuOuvert } from '../../../hotes/pions/rejeu';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 type Panneau = { type: 'batiment'; id: J.IdBatiment } | { type: 'heros'; id: string; onglet: Onglet | null } | { type: 'depart'; dest: string; choix: Set<string> } | { type: 'chronique' };
@@ -57,7 +59,6 @@ function toast(msg: string | null) {
 function agir(f: () => string | null | void) {
   const avant = etat.journal[0];
   const err = f();
-  J.solderLeTutoriel(etat);
   sauver(etat);
   rendre();
   const fin = etat.journal.indexOf(avant);
@@ -108,9 +109,9 @@ function rendre() {
 
 // ─── Gestes ─────────────────────────────────────────────────────────────────────────────────────────────────
 
-/** L'écran ouvert, noté pour le tutoriel (`J.voir`), puis rendu. */
-function voir(ecran: J.EcranVu) {
-  J.voir(etat, ecran);
+/** L'écran ouvert, constaté par son drapeau de fait (`J.faitDeLEcran`), puis rendu. */
+function voir(ecran: J.EcranDeQuete) {
+  toast(J.constater(etat, J.faitDeLEcran(ecran)));
   sauver(etat);
   rendre();
 }
@@ -277,7 +278,7 @@ function demarrer(): void {
     if (pano) pano.scrollLeft = (pano.scrollWidth - pano.clientWidth) * 0.42;
   });
 
-  installerLesSurvols();
+  installerLesSurvols(texteDuLivre);
   document.body.insertAdjacentHTML('beforeend', DEGRADES_DES_FIGURINES);
   poserLesTextures();
   sauver(etat);

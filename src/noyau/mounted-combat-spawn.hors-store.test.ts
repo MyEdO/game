@@ -25,6 +25,7 @@ import { tientDebout } from './monde/combatGeometry';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import type { Scene } from './monde/scene';
 import type { Possession } from '../engine/possession';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -47,11 +48,11 @@ function startFixtureCombat(hero: ReturnType<typeof makeHero>, possessions: Poss
 }
 
 describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () => {
-  it('un CHEVAL (LDB) avec-le-groupe, Dressé (Monture) appris, est spawné en allié, appairé au héros', () => {
+  it('un CHEVAL (LDB) avec-son-proprietaire, Dressé (Monture) appris, est spawné en allié, appairé au héros', () => {
     const hero = makeHero();
     const cheval: Possession = {
       uid: 'pos-cheval-1', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'],
-      location: { kind: 'avec-le-groupe' }, items: [],
+      location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [cheval]);
 
@@ -69,7 +70,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     banc.setState({ party: [hero], battle: null });
     banc.getState().lancerLaScene(testScene());
-    banc.setState({ possessions: [{ uid: 'pos-cheval-1', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-le-groupe' }, items: [] }] });
+    banc.setState({ possessions: [{ uid: 'pos-cheval-1', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [] }] });
     banc.getState().quitterLaSelle('pos-cheval-1');
     expect(banc.getState().possessions[0], 'prémisse : il en est descendu').toMatchObject({ sansCavalier: true });
     banc.getState().lancerLeCombat('enc-mutants');
@@ -86,7 +87,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     const mule: Possession = {
       uid: 'pos-mule-1', ownerId: hero.id, nature: 'bete', ref: { id: 'mule' },
-      location: { kind: 'avec-le-groupe' }, items: [],
+      location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [mule]);
 
@@ -103,7 +104,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     const hippogriffe: Possession = {
       uid: 'pos-hippo-1', ownerId: hero.id, nature: 'bete', ref: { id: 'hyppogriffe' },
-      location: { kind: 'avec-le-groupe' }, items: [],
+      location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [hippogriffe]);
 
@@ -117,7 +118,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     const cheval: Possession = {
       uid: 'pos-cheval-defaite', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'],
-      location: { kind: 'avec-le-groupe' }, items: [],
+      location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [cheval]);
 
@@ -142,7 +143,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
       uid: 'pos-destrier-custom', ownerId: hero.id, nature: 'bete',
       ref: { custom: { type: 'statblock', label: 'Destrier', char: { 'capacite-de-combat': 25, force: 40, endurance: 35, M: 8 }, traits: [{ id: 'belliqueux' }] } },
       charsRolled, learnedTraits: ['dresse-monture'],
-      location: { kind: 'avec-le-groupe' }, items: [],
+      location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     startFixtureCombat(hero, [destrier]);
 
@@ -156,7 +157,7 @@ describe('#621 — montures-possession spawnées en combat monté (LDB 14)', () 
     const hero = makeHero();
     const chevalEnPension: Possession = {
       uid: 'pos-cheval-2', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' },
-      location: { kind: 'au-lieu', placeId: 'ecurie-x' }, items: [],
+      location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie-x') } }, items: [],
     };
     startFixtureCombat(hero, [chevalEnPension]);
 
@@ -232,8 +233,8 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
   it('deux compagnons ne partagent aucune case, ni entre eux ni avec leur maître (empreinte N×N)', () => {
     const hero = makeHero();
     startFixtureCombat(hero, [
-      { uid: 'pos-cheval-pied', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-le-groupe' }, items: [], sansCavalier: true },
-      { uid: 'pos-chien-1', ownerId: hero.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-le-groupe' }, items: [] },
+      { uid: 'pos-cheval-pied', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [], sansCavalier: true },
+      { uid: 'pos-chien-1', ownerId: hero.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-son-proprietaire' }, items: [] },
     ]);
     const battle = banc.getState().battle!;
     const tenues = [hero.id, 'pos-cheval-pied', 'pos-chien-1'].map((id) => casesDe(inBattleId(battle, id)!));
@@ -254,7 +255,7 @@ describe('#4804 — la bête-compagnon entre en rencontre comme membre du groupe
   it('une invocation alliée ne monte pas le cheval d’un héros démonté ; son propriétaire le remonte', () => {
     const hero = makeHero();
     startFixtureCombat(hero, [
-      { uid: 'pos-cheval-pied', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-le-groupe' }, items: [], sansCavalier: true },
+      { uid: 'pos-cheval-pied', ownerId: hero.id, nature: 'bete', ref: { id: 'cheval' }, learnedTraits: ['dresse-monture'], location: { kind: 'avec-son-proprietaire' }, items: [], sansCavalier: true },
     ]);
     banc.getState().fenetreValider('debutDuRound');
     banc.abandonner();

@@ -21,6 +21,8 @@ import { resetCadence, setCadence } from '../engine/cadence';
 import { draineCascade } from './cascade.testkit';
 import { garanti } from '../lib/garanti';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,10 +41,10 @@ const set: Banc['setState'] = (p) => banc.setState(p);
 const seaMap: WorldMap = {
   id: 'm', label: 'Mer des Griffes',
   places: [
-    { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
+    { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+    { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
   ],
-  routes: [{ id: 'r1', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+  routes: [{ id: 'r1', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
 };
 
 /** Fixe la valeur de Natation d'un héros par sa Force (Natation non possédée → carac F, cf. `testValue`). */
@@ -82,7 +84,7 @@ function freshState() {
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     battle: null,
     worldMap: seaMap,
-    lieu: 'A',
+    ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }),
     lieuOuvert: false,
     travelPlan: null,
     partyWiped: false,
@@ -317,7 +319,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
   it('runSeaDay déroule la journée sur une coque à 0 : ni naufrage ni perte du navire', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: get().party.map((h) => swim(h, 200)) } as never);
-    const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0])!;
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     plan.vehicle!.wounds.current = 0;
     set({ travelPlan: plan });
     runSeaDay(get, set);
@@ -329,7 +331,7 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
 
   it('buildSeaPlan arme une traversée sur un navire de campagne à 0 Blessure', () => {
     set({ vessel: { ...get().vessel!, wounds: { current: 0, max: 30 } } });
-    const plan = buildSeaPlan(get, 'r1', 'A', 'B', seaMap.routes[0]);
+    const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0]);
     expect(plan).not.toBeNull();
     expect(plan!.vehicle!.wounds.current).toBe(0);
   });
@@ -338,11 +340,11 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
 describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier item DoD)', () => {
   beforeEach(freshState);
 
-  it('navire coulé (vehicleId=cogue) → possessions EMBARQUÉES dessus toutes destroyed ; avec-le-groupe intacte', () => {
+  it('navire coulé (vehicleId=cogue) → possessions EMBARQUÉES dessus toutes destroyed ; avec-son-proprietaire intacte', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: [swim(get().party[0], 200)] } as never);
     const navire: Possession = {
-      uid: 'pos-navire', nature: 'navire', ownerId: get().party[0].id, location: { kind: 'avec-le-groupe' },
+      uid: 'pos-navire', nature: 'navire', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
       items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     };
     const embarquee1: Possession = {
@@ -354,7 +356,7 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
       items: [], vehicleId: 'charrette',
     };
     const surLaTerreFerme: Possession = {
-      uid: 'pos-3', nature: 'bete', ownerId: get().party[0].id, location: { kind: 'avec-le-groupe' },
+      uid: 'pos-3', nature: 'bete', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
       items: [], ref: { id: 'mule' },
     };
     set({ possessions: [navire, embarquee1, embarquee2, surLaTerreFerme] });
@@ -366,7 +368,7 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
     expect(byUid('pos-navire')?.destroyed).toBe(true);
     expect(byUid('pos-1')?.destroyed).toBe(true);
     expect(byUid('pos-2')?.destroyed).toBe(true);
-    expect(byUid('pos-3')?.destroyed).toBeFalsy(); // avec-le-groupe, PAS embarquée sur le navire coulé → intacte
+    expect(byUid('pos-3')?.destroyed).toBeFalsy(); // avec-son-proprietaire, PAS embarquée sur le navire coulé → intacte
   });
 });
 

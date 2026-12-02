@@ -13,6 +13,7 @@ import {
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
+  estOpDeLaTenue,
   estOpDuMarche,
   estOpDuPaiementEnObjets,
   resolveFormula,
@@ -27,11 +28,20 @@ import { jouerLOpDIntermede } from './opsDIntermede';
 import { applyEffects, jouerFlowEntier, ouvrirLeDeDuMonde } from './combatEffects';
 import { priestCult } from '../engine/magic';
 import { nomDe } from '../engine/nom';
+import type { Jeu } from './etat';
+import { jouerLOpDeLaTenue, refusDeLOpDeLaTenue } from './tenueFlow';
 
-/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède ou du dieu
- *  tiré. */
+/** Op du MONDE : de la bourse du groupe, du paiement en objets du groupe, du marché d'un port, de l'intermède, du dieu
+ *  tiré ou de la tenue. */
 export const estOpDuMonde = (o: GameOp): boolean =>
-  estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o);
+  estOpDeLaBourseDuGroupe(o) || estOpDuPaiementEnObjets(o) || estOpDuMarche(o) || estOpDIntermede(o) || estOpDeTirageDeDivinite(o) || estOpDeLaTenue(o);
+
+/** L'op du monde `o` demande-t-elle un référent (`ContexteDuMonde.referent`) ? Celles de la tenue se jouent sans. */
+export const exigeUnReferent = (o: GameOp): boolean => !estOpDeLaTenue(o);
+
+/** Le refus PUR de l'op du monde `o` sur l'état `s`, déclaré par sa famille ; `null` : elle se joue. */
+export const refusDOpDuMonde = (s: Jeu, o: GameOp): string | null =>
+  (estOpDeLaTenue(o) ? refusDeLOpDeLaTenue(o, s) : null);
 
 /** Ce que l'appelant sait de la liste qui porte les ops : son libellé, son dé, le référent de ses quantités, les héros
  *  qu'elle vise, la rangée de table qui l'a tirée (`source`, id stable), s'il en est une, et les dés déjà tombés à la
@@ -52,6 +62,7 @@ type LigneDuMonde = string | EntreeDuJournal;
  *  joue à sa chute. #1508 */
 export function jouerLesOpsDuMonde(get: Get, set: Set, ops: readonly GameOp[], ctx: ContexteDuMonde): { reste: GameOp[]; lignes: LigneDuMonde[] } {
   const lignes = ops.filter(estOpDuMonde).flatMap((o) => {
+    if (estOpDeLaTenue(o)) return jouerLOpDeLaTenue(get, set, o);
     const ref = ctx.referent(o);
     if (!ref) return [];
     const demande = demandesDeDesDuMonde([o]).find((d) => !ctx.des?.has(d.cle));

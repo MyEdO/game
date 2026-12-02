@@ -1,6 +1,6 @@
 /**
  * GARDE ABSOLUE (#1869) — un libellé de réponse de dialogue ne RECOPIE JAMAIS le Test de son flux,
- * ni le coût de son `cost`.
+ * ni le montant de son `prix`.
  *
  * Ce qu'une réponse annonce est DÉRIVÉ : `testAnnonce` (`noyau/dialogue.ts`) lit la Compétence et la
  * difficulté DANS le flux, et `DialogueBox` les rend en tête de ligne (« 2. [Crochetage —
@@ -53,21 +53,21 @@ const JOUET = 'src/scenes/jouet/jouet-projet.json';
 /** Dépôt JOUET hors dépôt (dossier temporaire) : un document de scène et son catalogue de
  *  Compétences. HORS `src/scenes` du dépôt réel — un document fautif posé en fixture y serait vu par
  *  la mesure ci-dessus (et par toutes les autres gardes qui scannent ce dossier). */
-function depotJouet(label: string, flow: unknown = fluxDeTest(), cost?: Record<string, number>): string {
+function depotJouet(label: string, flow: unknown = fluxDeTest(), brass?: number): string {
   const racine = fs.mkdtempSync(path.join(os.tmpdir(), 'garde-libelle-'));
   fs.mkdirSync(path.join(racine, 'src/data'), { recursive: true });
   fs.mkdirSync(path.join(racine, 'src/scenes/jouet'), { recursive: true });
   fs.writeFileSync(path.join(racine, 'src/data/skills.json'), JSON.stringify([{ id: 'crochetage', label: 'Crochetage' }]));
   const doc = {
-    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow, ...(cost ? { cost } : {}) }] }] }],
+    dialogues: [{ id: 'd', start: { id: 'n' }, nodes: [{ id: 'n', desc: '…', choices: [{ id: 'choix', label, flow, ...(brass ? { prix: { montant: { brass }, payeur: 'groupe' } } : {}) }] }] }],
   };
   fs.writeFileSync(path.join(racine, JOUET), JSON.stringify(doc, null, 1));
   return racine;
 }
 
 /** Le terme NOMMÉ par la garde pour ce libellé jouet, ou `null` si elle le laisse passer. */
-function trouvaille(label: string, flow?: unknown, cost?: Record<string, number>): string | null {
-  const trouves = mesurerLibellesDeReponse(VOC, depotJouet(label, flow, cost), [JOUET]);
+function trouvaille(label: string, flow?: unknown, brass?: number): string | null {
+  const trouves = mesurerLibellesDeReponse(VOC, depotJouet(label, flow, brass), [JOUET]);
   if (!trouves.length) return null;
   expect(trouves, 'un libellé fautif se nomme UNE fois').toHaveLength(1);
   expect(trouves[0]).toContain(`${JOUET}:`);
@@ -125,16 +125,16 @@ describe('#1869 — le libellé d’une réponse ne dit pas le Test de son propr
   const sansTest = { kind: 'sequence', etapes: [] };
 
   it('le COÛT recopié dans le libellé : nommé, par sa notation de puce, son nom de pièce ou son abréviation', () => {
-    expect(trouvaille('Repas chaud pour le groupe — 4 pa.', sansTest, { silver: 4 })).toBe('4 pa');
-    expect(trouvaille('Faire un don au tronc — 1 co.', sansTest, { gold: 1 })).toBe('1 CO');
-    expect(trouvaille('Juste un repas (4 sous).', sansTest, { brass: 4 })).toBe('4 sous');
-    expect(trouvaille('Juste un repas (4 sc).', sansTest, { brass: 4 })).toBe('4 sc');
+    expect(trouvaille('Repas chaud pour le groupe — 4 pa.', sansTest, 48)).toBe('4 pa');
+    expect(trouvaille('Faire un don au tronc — 1 co.', sansTest, 240)).toBe('1 CO');
+    expect(trouvaille('Juste un repas (4 sous).', sansTest, 4)).toBe('4 sous');
+    expect(trouvaille('Juste un repas (4 sc).', sansTest, 4)).toBe('4 sc');
   });
 
-  it('le coût : un libellé SANS montant passe, un montant SANS rapport avec le `cost` aussi', () => {
-    expect(trouvaille('Repas chaud pour le groupe.', sansTest, { silver: 4 })).toBeNull();
-    expect(trouvaille('Nourrir les 4 compagnons.', sansTest, { silver: 4 })).toBeNull();
-    expect(trouvaille('Payer 12 pa au passeur.', sansTest, { silver: 4 })).toBeNull();
+  it('le coût : un libellé SANS montant passe, un montant SANS rapport avec le `prix` aussi', () => {
+    expect(trouvaille('Repas chaud pour le groupe.', sansTest, 48)).toBeNull();
+    expect(trouvaille('Nourrir les 4 compagnons.', sansTest, 48)).toBeNull();
+    expect(trouvaille('Payer 12 pa au passeur.', sansTest, 48)).toBeNull();
   });
 
   it('le masque ne mord PAS le libellé qui dit l’ACTE sans rien annoncer', () => {
@@ -166,7 +166,7 @@ describe('#1869 — le MÊME masque à la validation de scène rendue à l’éd
   it('un libellé qui répète le COÛT de sa réponse sort en AVERTISSEMENT, terme nommé', () => {
     const [scene] = projet('Repas chaud pour le groupe — 4 pa.');
     const choix = scene.dialogues[0].nodes[0].choices[0];
-    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choices: [{ id: choix.id, label: choix.label, cost: { silver: 4 } }] }] }] }])
+    const w = validateScene([{ ...scene, dialogues: [{ ...scene.dialogues[0], nodes: [{ ...scene.dialogues[0].nodes[0], choices: [{ id: choix.id, label: choix.label, prix: { montant: { brass: 48 }, payeur: 'groupe' } }] }] }] }])
       .filter((x) => x.scope === 'dialogue' && x.level === 'warn');
     expect(w.map((x) => x.message)).toEqual([avisLibelleRecopie('d', 'Repas chaud pour le groupe — 4 pa.', '4 pa')]);
   });

@@ -10,6 +10,8 @@ import { emptyScene, type Scene } from './monde/scene';
 import { flowFromEffects } from './monde/flow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { DescRef } from '../data/schemas/grammaire/valeurs';
+import { books } from '../data';
+import { estLivreExtrait } from '../data/schemas/source/livre-extrait';
 
 const DESC_REF = {
   book: 'ennemi-dans-l-ombre',
@@ -18,6 +20,7 @@ const DESC_REF = {
 } satisfies DescRef;
 const ADAPTE = { book: 'ennemi-dans-l-ombre', page: 14 };
 const TEXTE = 'Le propriétaire essuie un gobelet.';
+const NON_EXTRAIT = books.find((b) => !estLivreExtrait(b))!.id;
 
 /** Une scène dont l'unique nœud de dialogue et l'unique journal portent `prose`. */
 function scene(noeud: Record<string, unknown>, journal: Record<string, unknown> = noeud): Scene {
@@ -102,7 +105,7 @@ describe('parseProject — forme vivante', () => {
   });
 
   it('T5 : une adresse dans un livre NON extrait est refusée', () => {
-    const r = refus(() => parseProject(projet(scene({ desc: TEXTE, descRef: { ...DESC_REF, book: 'boite-d-initiation' } }, MATERIALISE))));
+    const r = refus(() => parseProject(projet(scene({ desc: TEXTE, descRef: { ...DESC_REF, book: NON_EXTRAIT } }, MATERIALISE))));
     expect(r.cause).toBe('schema');
     expect(r.fautes.map((f) => f.chemin)).toEqual([[...CHEMIN_NOEUD, 'descRef', 'book']]);
   });

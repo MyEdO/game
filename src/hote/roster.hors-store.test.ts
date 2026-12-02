@@ -179,7 +179,7 @@ describe('engager un brouillon de création (#3059)', () => {
     const [a, b] = [membre(1), membre(2)];
     const banc = ouvrirLeBanc({ etat: {
       party: [a, b],
-      possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-le-groupe' }, items: [], beastId: 'cheval-de-selle', label: 'Cheval' } as never],
+      possessions: [{ uid: 'pos-a', nature: 'bete', ownerId: a.id, location: { kind: 'avec-son-proprietaire' }, items: [], beastId: 'cheval-de-selle', label: 'Cheval' } as never],
       etats: { sosie: a.id },
       pendingOrders: [{ heroId: a.id, trappingId: 'corde' }],
     } });

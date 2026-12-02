@@ -30,7 +30,10 @@ import { elaguerLePersiste, rienDElague, type RetraitsDElagage } from './elagage
 import { FORMAT_SAVE } from './formats.generated';
 import { exigerUnRefus, parseSceneDeProjet } from '../worldMap';
 import { z } from 'zod';
-import { sceneEntitySchema, sceneSchema } from '../../data/schemas/defs-scenes/scene';
+import { sceneEntitySchema } from '../../data/schemas/defs-scenes/scene';
+import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
+import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
+import { noeudDe } from '../../engine/factions';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
@@ -64,6 +67,8 @@ const HORS_SAVE = {
   tailleDuGroupe: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   formatDuContenu: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   successionDuPatron: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  tientUneReserve: 'déclaré par le jeu, posé par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
+  richesseDeDepartDeCompagnie: 'déclarée par le jeu, posée par l’hôte à chaque ouverture de la partie (`ouvrirAuGroupe`)',
   // #767 · #766
   campaignNarratif: 'couche runtime de projet, re-dérivée de `campaignDoc` (`narratifDuPaquet`, registreDesScenes.ts)',
 } as const satisfies Partial<Record<keyof EtatDeJeu, string>>;
@@ -202,6 +207,7 @@ function isValidSave(s: unknown): s is SaveGame {
     && participantsDeCampagneSchema.safeParse(data.participantsDeCampagne).success
     && successionDeDestineeValide(data.successionDeDestinee, data.participantsDeCampagne.length)
     && dossiersDeDestineeValides(data)
+    && Array.isArray(data.compagnies) && data.compagnies.some((c) => c?.id === data.compagnieDuGroupe)
     && Number.isInteger(tirage) && tirage >>> 0 === tirage;
 }
 
@@ -228,34 +234,42 @@ export function lireSave(brut: string, formatDuContenu: string | null, cat: Cata
   return parsed;
 }
 
-/** Le lieu d'un membre de la réserve (`LieuDuMembre`) à la frontière de la save : la scène réduite que copie
- *  `installerLeMembre`, ses entités par la porte des entités, son repos par celle du repos de scène. MyEdO/game#5302 */
-const lieuDuMembreSchema = z.strictObject({
-  scene: z.strictObject({ id: sceneSchema.shape.id, label: sceneSchema.shape.label, rest: sceneSchema.shape.rest, entities: z.array(sceneEntitySchema) }),
+/** Le logement d'un membre de la réserve (`Logement`) à la frontière de la save : le nœud de la carte et la minute
+ *  d'arrivée. MyEdO/game#5302 ; MyEdO/game#5474 */
+const logementSchema = z.strictObject({
+  noeud: refDeLieuEtatSchema,
   depuis: z.number(),
 });
 
-const sejourDeLaReserveSchema = lieuDuMembreSchema.extend({ jusqua: z.number() })
+const sejourDeLaReserveSchema = logementSchema.extend({ jusqua: z.number() })
   .refine(({ depuis, jusqua }) => depuis < jusqua);
 
 const lieuxDuMembreSchema = z.object({
-  lieu: lieuDuMembreSchema.nullable(),
+  lieu: logementSchema.nullable(),
   sejoursPasses: z.array(sejourDeLaReserveSchema).min(1).optional(),
 }).refine(({ sejoursPasses = [], lieu }) => sejoursPasses.every((sejour, i) =>
   (i === 0 || sejoursPasses[i - 1].jusqua <= sejour.depuis) && (!lieu || sejour.jusqua <= lieu.depuis)));
 
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
- *  (`parseSceneDeProjet`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), ou une entité qu'une
- *  instance de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
+ *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), ou une entité qu'une instance
+ *  de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
   if (paquet?.regions !== undefined && !parserSousCatalogue(regionsDuPaquetSchema, paquet, cat).success) return true;
-  const membres = (data.compagnies ?? []).flatMap((c) => c.reserve);
-  for (const membre of membres) {
-    const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
-    if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
-      || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)) return true;
+  const repos = (data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest])));
+  if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
+  const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
+  for (const compagnie of data.compagnies ?? []) {
+    if (compagnie.position && !resolu(compagnie.position)) return true;
+    for (const membre of compagnie.reserve) {
+      const lieux = parserSousCatalogue(lieuxDuMembreSchema, membre, cat);
+      if (!lieux.success || (lieux.data.lieu && lieux.data.lieu.depuis > data.gameTime)
+        || lieux.data.sejoursPasses?.some(({ jusqua }) => jusqua > data.gameTime)
+        || ![...(lieux.data.lieu ? [lieux.data.lieu] : []), ...(lieux.data.sejoursPasses ?? [])].every(({ noeud }) => resolu(noeud))) return true;
+    }
   }
   const entites = Object.values(data.sceneInstances ?? {}).flatMap((m) => m.entitesChangees ?? []);
   if (!entites.every((e) => parserSousCatalogue(sceneEntitySchema, e, cat).success)) return true;

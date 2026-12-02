@@ -11,7 +11,9 @@ import type { GesteDuNoyau, GesteFermable } from './actionsDuNoyau';
 import { AVAILABILITIES } from '../engine/types';
 import type { Money } from '../engine/money';
 import { isShieldTrapping } from '../engine/items';
-import { findTrappingById, merchantFamilies } from '../data/index';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import {
   catalogEntryOf,
   contexteDAchat,
@@ -63,31 +65,38 @@ const choix = <A extends AxeDe<'marchand'>>(axe: A, valeur: ChoixDesFenetres['ma
 
 /** Le rang de rareté de l'article `id` : l'indice de sa Disponibilité dans le canon ordonné, après le dernier palier
  *  hors canon. */
-export function rangDeRarete(id: string): number {
-  const i = (AVAILABILITIES as readonly string[]).indexOf(catalogEntryOf(id)?.availability ?? '');
+export function rangDeRarete(id: string, cat: Catalogue = catalogueDuProcessus()): number {
+  const i = (AVAILABILITIES as readonly string[]).indexOf(catalogEntryOf(id, cat)?.availability ?? '');
   return i < 0 ? AVAILABILITIES.length : i;
 }
 
-const FAMILLE_DES_UNITES = merchantFamilies.find((f) => f.match.unit)?.id;
-const FAMILLE_DES_BOUCLIERS = merchantFamilies.find((f) => f.match.shield)?.id;
-const FAMILLE_PAR_DEFAUT = garanti(merchantFamilies.find((f) => !f.match.categorie && !f.match.shield && !f.match.unit), 'divers', 'famille par défaut de l’étal').id;
-const FAMILLE_PAR_CATEGORIE = new Map(merchantFamilies.flatMap((f) => (f.match.categorie ? [[f.match.categorie, f.id] as const] : [])));
+const indexDesFamilles = memoParIdentite((cat: Catalogue) => {
+  const familles = cat['merchantFamilies.json'];
+  return {
+    familles,
+    unites: familles.find((f) => f.match.unit)?.id,
+    boucliers: familles.find((f) => f.match.shield)?.id,
+    repli: garanti(familles.find((f) => !f.match.categorie && !f.match.shield && !f.match.unit), 'divers', 'famille par défaut de l’étal').id,
+    parCategorie: new Map(familles.flatMap((f) => (f.match.categorie ? [[f.match.categorie, f.id] as const] : []))),
+  };
+});
 
 /** La famille de l'article `id` : une unité (`catalogEntryOf`), puis un bouclier, puis la catégorie de l'objet,
  *  sinon la famille par défaut. */
-export function familleDeLArticle(id: string): string {
-  if (catalogEntryOf(id)?.unit) return FAMILLE_DES_UNITES ?? FAMILLE_PAR_DEFAUT;
-  const objet = findTrappingById(id);
-  if (!objet) return FAMILLE_PAR_DEFAUT;
-  if (isShieldTrapping(id)) return FAMILLE_DES_BOUCLIERS ?? FAMILLE_PAR_DEFAUT;
-  return FAMILLE_PAR_CATEGORIE.get(objet.categorie) ?? FAMILLE_PAR_DEFAUT;
+export function familleDeLArticle(id: string, cat: Catalogue = catalogueDuProcessus()): string {
+  const familles = indexDesFamilles(cat);
+  if (catalogEntryOf(id, cat)?.unit) return familles.unites ?? familles.repli;
+  const objet = entreeDe('trappings', id, cat);
+  if (!objet) return familles.repli;
+  if (isShieldTrapping(id, undefined, cat)) return familles.boucliers ?? familles.repli;
+  return familles.parCategorie.get(objet.categorie) ?? familles.repli;
 }
 
 /** L'étal de l'échoppe `m`, dans l'ordre de `merchantFamilies`. */
-function etalDe(s: Jeu, m: MerchantState): FamilleEnVue[] {
-  const lignes = lignesDAchat(s, m)
+function etalDe(s: Jeu, m: MerchantState, cat: Catalogue): FamilleEnVue[] {
+  const lignes = lignesDAchat(s, m, cat)
     .filter((l) => l.qty > 0 || l.demandeALaGuilde)
-    .sort((a, b) => rangDeRarete(a.id) - rangDeRarete(b.id) || a.nom.localeCompare(b.nom));
+    .sort((a, b) => rangDeRarete(a.id, cat) - rangDeRarete(b.id, cat) || a.nom.localeCompare(b.nom));
   const article = (l: (typeof lignes)[number]): ArticleEnVue => ({
     id: l.id,
     nom: l.nom,
@@ -97,27 +106,27 @@ function etalDe(s: Jeu, m: MerchantState): FamilleEnVue[] {
     recoursDeGuilde: !!l.demandeALaGuilde,
     ajouter: { geste: choix('ajouterAuPanier', l.id), refus: l.refus },
   });
-  return merchantFamilies.flatMap((f): FamilleEnVue[] => {
-    const siens = lignes.filter((l) => familleDeLArticle(l.id) === f.id);
+  return indexDesFamilles(cat).familles.flatMap((f): FamilleEnVue[] => {
+    const siens = lignes.filter((l) => familleDeLArticle(l.id, cat) === f.id);
     return siens.length ? [{ id: f.id, nom: f.label, articles: siens.map(article) }] : [];
   });
 }
 
 /** L'échoppe qui tient la main (`fenetreDuJeu`) ; `null` : elle ne tient pas la main. PUR. */
-export function marchandEnVue(s: Jeu): MarchandEnVue | null {
+export function marchandEnVue(s: Jeu, cat: Catalogue = catalogueDuProcessus()): MarchandEnVue | null {
   const m = fenetreDuJeu(s)?.cle === 'marchand' ? s.merchant : null;
   if (!m) return null;
-  const contexte = contexteDAchat(s, m);
-  const devis = devisDuPanier(m, contexte);
-  const resolveTrapping = objetDuNarratif(s.campaignNarratif);
-  const vente = devisDeVente(m, s, resolveTrapping);
+  const contexte = contexteDAchat(s, m, cat);
+  const devis = devisDuPanier(m, contexte, cat);
+  const resolveTrapping = objetDuNarratif(s.campaignNarratif, cat);
+  const vente = devisDeVente(m, s, resolveTrapping, cat);
   const auLot = new Set((m.sellCart ?? []).map((c) => c.uid));
   return {
     marchand: m.entityId,
     bourse: totalDesBourses(contexte.party),
-    etal: etalDe(s, m),
+    etal: etalDe(s, m, cat),
     panier: {
-      lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
+      lignes: devis.lignes.map((l) => ({ id: l.id, nom: catalogEntryOf(l.id, cat)?.label ?? l.id, qty: l.qty, unitaire: l.unitaire, sousTotal: l.sousTotal, oter: choix('oterDuPanier', l.id) })),
       total: devis.total,
       payer: { geste: choix('payer', true), refus: devis.refus },
     },
@@ -125,7 +134,7 @@ export function marchandEnVue(s: Jeu): MarchandEnVue | null {
       heros: herosHorsScene(s).map((h) => ({
         id: h.id, nom: nomDuMembre(s, h),
         possessions: (h.items ?? []).map((it) => ({
-          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s), refus: sellRefusal(it, resolveTrapping, s), auLot: auLot.has(it.uid),
+          uid: it.uid, objet: it.trappingId ?? null, nom: it.label, gain: sellGain(it, m, resolveTrapping, s, cat), refus: sellRefusal(it, resolveTrapping, s, cat), auLot: auLot.has(it.uid),
           basculer: choix(auLot.has(it.uid) ? 'retirerDeLaVente' : 'ajouterALaVente', it.uid),
         })),
       })),

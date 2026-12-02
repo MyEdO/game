@@ -3,6 +3,7 @@
  * `noyau/favorFlow.ts`) et l'écran d'interlude les lisent, sans que l'un importe l'autre.
  * Le geste applique le verdict en tête (`refuseSi`) ; l'écran le lit sans le recalculer.
  */
+import { positionDuGroupe } from './compagnies';
 import {
   ACTIVITIES,
   combatStakeRef,
@@ -408,7 +409,7 @@ export function refusDeCommande(s: EtatDInterlude, heroId: string, trappingId: s
 }
 
 /** L'état que lit le devis d'un dépôt : celui de l'interlude, et le lieu (Mécénat). */
-export type EtatDeDepot = EtatDInterlude & Pick<Jeu, 'lieu'>;
+export type EtatDeDepot = EtatDInterlude & Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>;
 
 /** L'ouverture et le Test d'une Activité peuvent lire les animaux réellement présents. */
 type EtatDeComposition = EtatDInterlude & EtatDesBetesDInterlude;
@@ -436,7 +437,7 @@ function refusDeDepot(s: EtatDeDepot, heroId: string, kind: GenreDeDepot, montan
   if (kind === 'investir' && actorStatus(h).tier === 'bronze') return t('if.bankTierKo', { name: nomDe(h) });
   if (kind === 'mecenat') {
     const def = activiteDeMecenat();
-    if (!def || !activityAvailableAt(def, s.lieu)) return t('if.mecenatHorsLieu');
+    if (!def || !activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return t('if.mecenatHorsLieu');
     const min = toBrass(toMoney(def.minInvest ?? {}));
     if (montant < min) return t('if.mecenatMin', { min: formatMoney(fromBrass(min)) });
   }
@@ -602,7 +603,7 @@ export function refusDeLActivite(s: EtatDeDepot, heroId: string, def: ActivityDe
   }
   if (ouverture === 'horsCatalogue') return t('if.horsCatalogue', { label: def.label });
   if (ouverture === 'voie' && !def.tests?.length) return t('if.activiteSansCompetence', { label: def.label });
-  if (!activityAvailableAt(def, s.lieu)) return t('if.placeOnly', { label: def.label });
+  if (!activityAvailableAt(def, positionDuGroupe(s)?.lieu ?? null)) return t('if.placeOnly', { label: def.label });
   if (def.resolver === 'dissensionEmeute' && !s.interlude?.perHero[heroId]?.dissensionReady) return t('if.dissensionNotReady', { name: nomDe(h) });
   return null;
 }

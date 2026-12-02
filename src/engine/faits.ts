@@ -100,6 +100,21 @@ export interface FaitDeTrainDeVie extends FaitSurUneCible {
   valeur: number;
 }
 
+/** Les gages d'un membre engagé à gages : payés par sa compagnie, ou impayés et le membre part. LDB 75 l.5 ; MyEdO/game#5222 */
+export interface FaitDeGages extends FaitSurUneCible {
+  genre: 'gages';
+  /** Ce que sa compagnie a payé, en sous de cuivre ; 0 quand il part impayé. */
+  valeur: number;
+  depart?: true;
+}
+
+/** Un membre d'une bande en déroute fuit la rencontre. MSRC 14 l.163-165 ; LDB 13 l.19 ; MyEdO/game#5539 */
+export interface FaitDeFuite extends FaitSurUneCible {
+  genre: 'fuite';
+  /** Un membre de moins à la rencontre. */
+  valeur: -1;
+}
+
 /** Points d'Expérience reçus ou perdus. */
 export interface FaitDePx extends FaitSurUneCible {
   genre: 'px';
@@ -179,7 +194,7 @@ export type FaitDePlanDInvention = FaitSurUneCible & { genre: 'planDInvention'; 
 
 /** Un fait que le journal dit par une phrase (`redigerLEntree`). */
 export type FaitAvecLigne = FaitDeBlessures | FaitDAvantage | FaitDEtat | FaitDeCorruption | FaitDArgent | FaitDeStanding
-  | FaitDeTrainDeVie | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
+  | FaitDeTrainDeVie | FaitDeGages | FaitDeFuite | FaitDAcquisition | FaitDePx | FaitDEffet | FaitDePlanDInvention;
 
 export type FaitApplique = FaitAvecLigne | FaitDeLocalisation | FaitDePrix | FaitDObjet;
 
@@ -202,6 +217,13 @@ export const faitDAcquisition = (cible: Pick<Combatant, 'id' | 'kind'>, objet: F
 /** Le fait d'argent de `valeur` sous de cuivre (signée) sur `cible`. */
 export const faitDArgent = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number): FaitDArgent =>
   ({ genre: 'argent', cible: cible.id, camp: campOf(cible), valeur });
+
+/** Le fait de gages de `cible` : `valeur` sous de cuivre payés, ou son départ impayé. */
+export const faitDeGages = (cible: Pick<Combatant, 'id' | 'kind'>, valeur: number, depart?: true): FaitDeGages =>
+  ({ genre: 'gages', cible: cible.id, camp: campOf(cible), valeur, ...(depart ? { depart } : {}) });
+
+/** Le fait de fuite de `cible`. */
+export const faitDeFuite = (cible: Pick<Combatant, 'id' | 'kind'>): FaitDeFuite => ({ genre: 'fuite', cible: cible.id, camp: campOf(cible), valeur: -1 });
 
 export type NatureDEffet = 'effet' | 'metamorphose' | 'mutation' | 'contrecoup' | 'lumiere' | 'sequelle';
 

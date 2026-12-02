@@ -11,8 +11,8 @@ import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
-const MARQUES = '/^(Built(CascadeStep|RollRow)|PlayerText|AdresseDeCreation|CiblePsy|MaximumDesBlessures|DeDeTable)$/';
-const MSG_FORGE = 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : forger un `Built*`/`PlayerText`/`AdresseDeCreation`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable` par cast rend la marque décorative. Passer par un constructeur de la porte (rollSeam), par `revealToStep`, par un minteur de texte (`t`, `refLabel`, `composeRollLabel`, `nomDe`), par une fabrique d’adresse (`adresseDeCreation`, `adresseLue`), par la fabrique de Cible (`ciblePsy`), par celles des Blessures (`blessuresPosees`, `blessuresReconciliees`), ou par le constructeur du dé de table (`deDeLaTableTiree`).';
+const MARQUES = '/^(Built(CascadeStep|RollRow)|PlayerText|AdresseDeCreation|CiblePsy|MaximumDesBlessures|DeDeTable|IdDeLieu|IdDEtablissement)$/';
+const MSG_FORGE = 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : forger un `Built*`/`PlayerText`/`AdresseDeCreation`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable`/`IdDeLieu`/`IdDEtablissement` par cast rend la marque décorative. Passer par un constructeur de la porte (rollSeam), par `revealToStep`, par un minteur de texte (`t`, `refLabel`, `composeRollLabel`, `nomDe`), par une fabrique d’adresse (`adresseDeCreation`, `adresseLue`), par la fabrique de Cible (`ciblePsy`), par celles des Blessures (`blessuresPosees`, `blessuresReconciliees`), par le constructeur du dé de table (`deDeLaTableTiree`), ou par le parse des feuilles de lieu (`idDeLieuSchema`, `idDEtablissementSchema`, #5473).';
 
 const VERROU_MARQUES = [{
   selector: `TSAsExpression TSTypeReference > Identifier[name=${MARQUES}]`,
@@ -29,7 +29,7 @@ const VERROU_MARQUES = [{
     `TSTypeAliasDeclaration > TSUnionType > TSArrayType > TSTypeReference > Identifier[name=${MARQUES}]`,
     `TSTypeAliasDeclaration > TSUnionType > TSTypeOperator > TSArrayType > TSTypeReference > Identifier[name=${MARQUES}]`,
   ].join(', '),
-  message: 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : aliaser un `Built*`/`PlayerText`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable` rouvre la route de forge par cast (le verrou filtre par NOM). Nommer la marque au site, ou passer par un minteur.',
+  message: 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : aliaser un `Built*`/`PlayerText`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable`/`IdDeLieu`/`IdDEtablissement` rouvre la route de forge par cast (le verrou filtre par NOM). Nommer la marque au site, ou passer par un minteur.',
 }, {
 
   selector: [

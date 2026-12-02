@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { availableAttacks } from './combatManeuvers';
 import { createHero } from '../engine/character';
 import { recomputeLoadout, damageString } from '../engine/items';
@@ -18,7 +18,7 @@ import { forceDuPorteur } from '../engine/characteristics';
 import { effectiveWeaponDamage } from '../engine/weaponDamage';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 // ---------------------------------------------------------------------------
 // Tentacule épais (LDB 19) → trait Tentacules (LDB 85 l.405) : arme naturelle +

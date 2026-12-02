@@ -1,6 +1,7 @@
 /**
  * ENTRER À UN POINT D'INTÉRÊT DU LIEU (#3611) : le choix `ecranDuLieu.entrer` désigne un point du plan du lieu où se
- * tient le groupe (`IdDePointDInteret`), le noyau en lit la scène ; l'écran du lieu fermé, un point hors de ses entrées,
+ * tient le groupe (`IdDePointDInteret`), le noyau en lit la scène, la sienne ou celle de l'établissement qu'il vise
+ * (`PlaceService.scene`, MyEdO/game#5474) ; l'écran du lieu fermé, un point hors de ses entrées,
  * un autre écran par-dessus ou une scène absente du registre, il refuse et le dit (`refusDuChoix`, `refusDEntrerAuPoint`).
  * L'écran du lieu le projette en geste (`lieuEnVue`).
  */
@@ -15,6 +16,14 @@ import { lieuEnVue } from './lieuEnVue';
 import { DESIGNATIONS } from './designations';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+/** La sorte d'établissement de la suite. */
+const SORTE = 'sorte-de-test';
+const CATALOGUE = catalogueAvec({ 'lieux-services.json': [{ id: SORTE, type: 'lieux-services', label: 'Sorte de test' }] });
+const kind = { id: idDeFixtureSousCatalogue('serviceDeLieu', SORTE, undefined, CATALOGUE) };
 
 function scene(id: string): Scene {
   const s = emptyScene('scene-test', 6, 6);
@@ -27,11 +36,17 @@ function scene(id: string): Scene {
 const worldMap: WorldMap = {
   id: 'poi-carte', label: 'Carte', routes: [],
   places: [{
-    id: 'bourg', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'poi-place' },
+    id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'poi-place' },
+    services: [
+      { id: etablissementDeTest('chais'), kind, label: 'Le chais', scene: { id: 'poi-chais' } },
+      { id: etablissementDeTest('atelier'), kind, label: 'L’atelier' },
+    ],
     poi: [
       { id: 'poi-cave', label: 'La cave', pos: { x: 10, y: 10 }, sceneId: { id: 'poi-cave' } },
       { id: 'poi-perdu', label: 'Le puits', pos: { x: 20, y: 20 }, sceneId: { id: 'nulle-part' } },
       { id: 'poi-auberge', pos: { x: 30, y: 30 }, service: { id: 'auberge' } },
+      { id: 'poi-chais', pos: { x: 40, y: 40 }, service: { id: 'chais' } },
+      { id: 'poi-atelier', pos: { x: 50, y: 50 }, service: { id: 'atelier' } },
     ],
   }],
 };
@@ -43,21 +58,28 @@ const dernier = () => texteDe(g().journal[g().journal.length - 1]);
 describe('le choix `ecranDuLieu.entrer`', () => {
   beforeEach(() => {
     resetSceneRegistry();
-    banc = ouvrirLeBanc();
+    banc = ouvrirLeBanc({ catalogue: CATALOGUE });
     g().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
-    g().chargerLeProjet({ scenes: [scene('poi-place'), scene('poi-cave')], entryId: 'poi-place', worldMap, projet: null });
+    g().chargerLeProjet({ scenes: [scene('poi-place'), scene('poi-cave'), scene('poi-chais')], entryId: 'poi-place', worldMap, projet: null });
     g().ouvrirLeLieu();
   });
 
-  it('désigne les points du lieu qui mènent à une scène', () => {
-    expect(DESIGNATIONS.IdDePointDInteret.lire(g())).toEqual(['poi-cave', 'poi-perdu']);
+  it('désigne les points du lieu qui mènent à une scène : la leur, ou celle de l’établissement qu’ils visent', () => {
+    expect(DESIGNATIONS.IdDePointDInteret.lire(g())).toEqual(['poi-cave', 'poi-perdu', 'poi-chais']);
   });
 
   it('l’écran du lieu projette chaque entrée en geste, fermée par sa raison', () => {
     expect(lieuEnVue(g())?.pointsDInteret.map((p) => [p.id, p.geste.geste, p.geste.refus])).toEqual([
       ['poi-cave', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-cave'] }, null],
       ['poi-perdu', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-perdu'] }, t('lieu.pointSansScene', { poi: 'Le puits' })],
+      ['poi-chais', { verbe: 'fenetreChoisir', args: ['ecranDuLieu', 'entrer', 'poi-chais'] }, null],
     ]);
+    expect(lieuEnVue(g())?.pointsDInteret.find((p) => p.id === 'poi-chais')?.nom).toBe('Le chais');
+  });
+
+  it('entre dans la scène de l’établissement que vise le point', () => {
+    g().fenetreChoisir('ecranDuLieu', 'entrer', 'poi-chais');
+    expect([g().scene?.id, g().lieuOuvert]).toEqual(['poi-chais', false]);
   });
 
   it('entre dans la scène du point et ferme l’écran du lieu', () => {
@@ -68,6 +90,7 @@ describe('le choix `ecranDuLieu.entrer`', () => {
   it.each([
     ['un id hors des entrées du lieu', 'nulle-part', () => t('choix.refus.valeur')],
     ['un point qui mène à un service, pas à une scène', 'poi-auberge', () => t('choix.refus.valeur')],
+    ['un point qui vise un établissement sans scène', 'poi-atelier', () => t('choix.refus.valeur')],
     ['un point vers une scène absente du registre', 'poi-perdu', () => t('lieu.pointSansScene', { poi: 'Le puits' })],
   ] as const)('refuse et le dit : %s', (_cas, poi, raison) => {
     g().fenetreChoisir('ecranDuLieu', 'entrer', poi);

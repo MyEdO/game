@@ -1,0 +1,74 @@
+/* Le kit dans une page web libre, lu après `kit.css` : ses pièces remises dans le flux de la page, la matière
+   parchemin, la plaque, le rond, les gestes à rond et les signets en boutons, les notes, la case d'objet,
+   le panneau et ses onglets, le carton, et la bulle et l'aperçu des survols (`survols.ts`). */
+.cadre { position: relative; padding: 9px; }
+.cadre > .fond { height: auto; padding: 22px 18px 18px; }
+.cadre > .fond:not(.parchemin) { background: radial-gradient(130% 120% at 50% 0%, rgba(59,39,24,.75), rgba(13,8,6,.94)); }
+.ruban { font-family: "Grenze Gotisch", serif; font-weight: 600; }
+button.plaque { border: 0; cursor: pointer; color: inherit; font: inherit; flex: none; }
+button.plaque > div { width: 100%; }
+button.plaque.armee:hover:not(:disabled) > div { color: var(--encre); filter: brightness(1.06); }
+button.plaque:disabled { cursor: not-allowed; }
+/* le rond, les gestes à rond et libellé (outil, retour, ouvrir) et les signets, en bouton */
+button:is(.bouton-rond, .outil, .retour, .ouvrir, .signet) { border: 0; cursor: pointer; font: inherit; }
+button:is(.outil, .retour, .ouvrir) { padding: 0; color: inherit; background: none; }
+button:is(.signet, .retour) { text-align: left; }
+button:is(.bouton-rond, .outil, .retour, .ouvrir):disabled { cursor: not-allowed; }
+.plaque .prix { margin-left: 10px; }
+.parchemin { color: var(--encre); }
+.parchemin .glose, .parchemin .sous-titre { color: var(--encre-2); }
+.parchemin .nom-propre { color: var(--sepia); text-shadow: none; }
+.lien { background: none; border: 0; padding: 4px 2px; font-family: "Fell SC", serif; letter-spacing: 1px; color: var(--rouille); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.lien:disabled { cursor: default; color: var(--encre-2); text-decoration: none; opacity: .6; }
+.gestes { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.gestes.colonne { flex-direction: column; align-items: stretch; }
+.etats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ressources { display: flex; flex-wrap: wrap; gap: 6px; }
+#toast { position: fixed; z-index: 40; left: 50%; bottom: calc(var(--bandeau) + 30px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); max-width: calc(100% - 32px); padding: 10px 18px; border-radius: 3px; color: var(--encre);
+  background: var(--parchemin); background-image: var(--tex-parchemin); background-blend-mode: multiply; box-shadow: 0 8px 20px var(--ombre-forte), inset 0 0 0 1px var(--trait-encre); }
+.pan>.fond{padding:15px 19px 14px}
+.pan>.fond.bois{padding:14px 16px}
+.pan:has(>.onglets)>.fond{padding-top:26px}
+.pan .lignes+.rub,.pan .deux+.rub,.pan .trois+.rub,.pan .tire+.rub{margin-top:10px}
+/* le carton : ses places au fond, le texte qui défile entre le titre et les gestes du pied */
+.carton > .fond { position: relative; padding: 0; overflow: hidden; }
+.place-carton { position: absolute; min-width: 0; }
+.place-carton[data-place="vignette"] { display: grid; place-items: center; border-radius: 2px; background: radial-gradient(90% 90% at 50% 40%, #3b2718, #120b07); box-shadow: 0 0 0 1px var(--trait-encre), 0 4px 10px var(--ombre); overflow: hidden; }
+.place-carton[data-place="vignette"] > svg { width: 100%; height: 100%; display: block; }
+.place-carton[data-place="tete"] { display: flex; align-items: baseline; gap: 14px; white-space: nowrap; overflow: hidden; }
+.place-carton[data-place="tete"] .nom-propre { font-size: 28px; line-height: 34px; }
+.place-carton[data-place="texte"] { overflow-y: auto; scrollbar-width: thin; padding-right: 8px; }
+.place-carton[data-place="gestes"] > .gestes { height: 100%; justify-content: center; }
+.place-carton[data-place="gestes"] .glose { font-size: 15px; line-height: 20px; color: var(--encre); }
+.vide { margin: 4px 8px; }
+.case-objet { display: grid; justify-items: center; gap: 3px; min-width: 0; }
+.boite-objet { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--laiton); border-radius: 4px; color: var(--sepia); font: inherit; background: radial-gradient(90% 80% at 50% 35%, rgba(255,246,208,.95), rgba(228,203,134,.85)); box-shadow: 0 0 0 1px var(--contour), 0 2px 5px var(--brou); }
+.case-objet.grande .boite-objet { width: 64px; height: 64px; }
+button.boite-objet { cursor: pointer; }
+button.boite-objet:hover:not(:disabled) { box-shadow: 0 0 0 1px var(--contour), 0 0 10px var(--halo-vif); }
+.boite-objet:disabled { cursor: default; opacity: .5; filter: grayscale(.6); }
+.case-objet.vide .boite-objet { border: 1.5px dashed var(--trait-encre); background: rgba(60,40,20,.06); box-shadow: none; }
+.boite-objet em { position: absolute; right: -6px; bottom: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; font-style: normal; font-size: 11px; line-height: 18px; color: var(--ivoire); background: #5a1a10; box-shadow: 0 0 0 1px var(--contour); }
+.nom-objet { max-width: 100%; font: 11px "Fell SC", serif; letter-spacing: .5px; color: var(--encre-2); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.case-objet.grande .nom-objet { font-size: 12px; white-space: normal; line-height: 14px; }
+.bulle-du-jeu { position: fixed; z-index: 50; transform: none; bottom: auto; pointer-events: none; }
+.bulle-du-jeu[hidden] { display: none; }
+.apercu-du-jeu { position: fixed; z-index: 50; pointer-events: none; }
+.apercu-du-jeu[hidden] { display: none; }
+/* l'aperçu de bois : posé hors de la scène, il se lit à son échelle (`--echelle`, `ajusterLaScene`) ; ses mesures en em */
+.apercu-du-jeu.bois { width: max-content; max-width: calc(100vw - 12px); padding: .8em 1.1em .85em; font-size: calc(16px * var(--echelle, 1)); line-height: 1.35; color: var(--ivoire); box-shadow: 0 14px 30px var(--ombre-forte), 0 0 0 1px var(--contour), 0 0 0 3px var(--laiton), 0 0 0 4px var(--contour), inset 0 0 0 1px var(--filet-or), inset 0 0 30px var(--ombre); }
+.apercu-du-jeu.bois::before { background: var(--chene); box-shadow: none; outline: 1px solid var(--contour); border: 2px solid var(--laiton); z-index: -1; }
+.apercu-du-jeu.bois.vers-gauche::before { left: -11px; }
+.apercu-du-jeu.bois.vers-droite::before { right: -11px; }
+.apercu-du-jeu.bois.vers-haut::before { top: -11px; }
+.apercu-du-jeu.bois.vers-bas::before { bottom: -11px; }
+.apercu-du-jeu.bois .tete { height: auto; }
+.apercu-du-jeu.bois .tete .nom-propre { font-size: 1.5em; line-height: 1.15; color: var(--or-eclat); }
+.apercu-du-jeu.bois > .sous-titre { font-size: .9em; line-height: 1.3; color: var(--creme); }
+.apercu-du-jeu.bois .pied { margin-top: .55em; padding-top: .5em; border-top-color: var(--filet-or-vif); color: #ffb9a3; font-size: 1em; line-height: 1.35; font-style: normal; font-weight: 500; }
+.planche-apercu::before { content: ""; display: block; height: 1px; margin: .55em 0 .3em; background: linear-gradient(90deg, var(--filet-or-vif), transparent); }
+.apercu-du-jeu .corps-apercu { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 14; overflow: hidden; margin-top: 4px; }
+.apercu-du-jeu .corps-apercu p { margin: 0 0 4px; font-style: normal; font-size: 13.5px; line-height: 18px; color: var(--encre); }
+.apercu-du-jeu .corps-apercu ul { margin: 0 0 4px; padding-left: 16px; font-size: 13.5px; line-height: 18px; }
+abbr[data-bulle] { text-decoration: underline dotted rgba(168,132,47,.7); text-underline-offset: 2px; cursor: help; }
+.traits { display: flex; flex-wrap: wrap; gap: 4px; }

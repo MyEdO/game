@@ -149,12 +149,18 @@ qui crée le quartier.
 
 ### 3.2 La tenue, sur les quatre échelles et sur la faction
 
-`Tenue = { tenant?: Tenant; presences?: IdDeFaction[] }`, portée par la région, `MapPlace`, le quartier et
-`PlaceService`.
+La région, `MapPlace`, le quartier et `PlaceService` portent à plat `tenant?` et `presences?: refs('faction')` ; aucun
+objet de tenue ne les enveloppe.
 
 - `Tenant = { faction } | { compagnie } | { pnj: IdDEntite } | { heros: IdDeHeros }`. Absent : personne.
-- Un héros n'est jamais écrit par l'auteur : un Effet le désigne par un état de campagne de forme `heros`
-  (`designerHeros`, `src/data/schemas/grammaire/mecanique.ts:1495`) **[C14]**.
+- En donnée d'auteur, le tenant est le nœud `{ faction: ref('faction') }`, le même que la branche faction des tenants
+  que l'op du monde `changerDeTenant` désigne. Le tenant joué (faction, compagnie, PNJ, héros) est posé dans l'état
+  (`EtatDeJeu.tenants`, par la clé du nœud `cleDuNoeud(RefDeLieu)`, `null` pour personne), jamais dans la carte ni
+  dans le document d'auteur, qui gardent le seul type d'auteur. Une seule lecture, `tenantDe(etat, ref)` : le tenant
+  posé, sinon le tenant d'auteur du nœud. Un PNJ tient par l'op `changerDeTenant` de sa scène, qui le désigne parmi
+  les personnages de la scène.
+- Un héros n'est jamais écrit par l'auteur : une op le désigne par un état de campagne de forme `heros`
+  (`{ heros: { etat } }`, le sélecteur de héros par état) **[C14]**.
 - `presences` porte les factions **déclarées** présentes. Les factions des compagnies posées au lieu s'y ajoutent
   **par lecture**, sans recopie : une seule lecture, `factionsPresentes(ref)`.
 - Le Dirigeant de MSRC 13 l.185 et de MDG 15 l.479, et le Ruler de Lustria 86 l.56, sont le tenant du lieu.
@@ -211,11 +217,14 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 ### 3.4 La faction [B5]
 
-`Faction = { id, label, chef?: Tenant; groupes?: IdDeGroupe[]; relations?: { faction; attitude: 'allie' | 'neutre' | 'hostile' }[]; sorte?; niveau?; source }`.
+`Faction = { id, label, chef?: Tenant; grantGroups?: IdDeGroupe[]; relations?: { faction; attitude: 'allie' | 'neutre' | 'hostile' }[]; sorte?; niveau?; source }`.
 
-- **Déclarée** par la campagne (`CampaignDoc.factions`, à côté de `worldMap`) et **jouée** dans
-  `EtatDeJeu.factions`, comme `worldMap` (`etat.ts:866`), qui entre dans la save sans liste tenue à la main
-  (`src/noyau/persistance/save.ts:62-72`).
+- **Déclarée** au catalogue : une entrée de `factions.json` (famille `entite`), désignée par `ref('faction')`, éditée
+  au Compendium. Les factions propres d'un projet viennent avec son livre (#5218), aux mêmes schémas que la base.
+  `chef` naît avec son premier lecteur ; `grantGroups` est né avec `groupesDe` (#5513).
+- **Jouée** : la partie ne copie aucune faction. `EtatDeJeu.attitudes` porte les seules attitudes que l'op
+  `poserAttitude` a posées, sauvées avec l'état ; le libellé et les relations d'auteur se lisent au catalogue de la
+  partie, par la lecture unique `attitudeEnvers` (l'attitude posée, sinon la relation du catalogue, sinon `neutre`).
 - **Chef** : le Boss d'un gang (DSLF 058 l.5), un héros, un PNJ, une compagnie. Diriger une faction n'est pas en
   être membre. Les associés d'ADE3 06 l.22 peuvent n'être qu'une partie de la compagnie, et un personnage ne gère
   qu'une Entreprise (même ligne) : L6 étend le tenant à plusieurs héros et pose ce refus, avec ses cas **[N11]**.
@@ -223,15 +232,19 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   dont ses membres héritent par lecture ; un héros hors compagnie par `Combatant.faction`. Une seule faction par
   membre : le héros patron d'un gang en est le chef, pas un membre ; le criminel enregistré auprès d'un Petit Roi
   (MCLB 06 l.80) lui doit un quota, ce qui est une Faveur ou une dette, pas une appartenance.
-- **Appartenance** : un membre porte les Groupes de sa faction, par la lecture unique `groupesDe`
-  (`src/engine/groups.ts:90`), qui reçoit la table des factions en argument (le moteur reste pur). Une faction n'est
-  pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
+- **Appartenance** : un membre porte les Groupes de sa faction (`grantGroups`, comme une carrière ou une classe), par la
+  lecture unique `groupesDe` (`src/engine/groups.ts`), qui lit l'entrée de sa faction au catalogue de la partie
+  (`entreeDe('factions', …, catalogueDuProcessus())`) : aucune table n'entre par les contextes (#5513). Le PNJ en est
+  membre par `SceneEntity.faction`, que `fiche()` (`src/noyau/monde/sceneNpc.ts`) recopie en `Combatant.faction`. Une
+  faction n'est pas un Groupe : le Groupe est une catégorie du LDB (LDB 21), la faction une instance du monde.
 - **Niveau** : une faction d'une sorte d'organisation (gang de DSLF, gang d'ADE3) porte `niveau`, sur le patron du
   § 3.3 ; la collection des sortes d'organisation naît avec le premier des lots L6 et L7. Elle ne fusionne pas avec
   `lieux-services.json` : la règle de fusion vise N instances d'un même système, or une sorte d'établissement a des
   offres, une scène et un accueil, lus par `placeServices`, et une sorte d'organisation a du Muscle, des Ressources
   et de l'Influence (DSLF 059 l.15-21), lus par les factions. Ce qu'elles partagent, la déclaration des niveaux, est
   une forme de `src/data/schemas/grammaire/`, composée par les deux **[N11]**.
+- **Relations** : une liste, lue dans un seul sens (ce que la faction pense de `faction`) ; une faction absente de la
+  liste est `neutre`. Deux factions peuvent ne pas se voir de la même façon.
 - **Camps** : #5210 les déduit des factions et de leurs `relations`.
 - `Favor.owedTo` reste une chaîne tant qu'aucun lot ne lit une Faveur par faction ; il devient une `IdDeFaction`
   avec le créancier d'ADE3 (L6).
@@ -243,11 +256,12 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   de scène du groupe engagé.
 - **Amendement A1 du design de #5199 (D1)** : toute partie ouvre la compagnie du groupe, y compris le jeu de rôle,
   dont la réserve reste vide. Sans cela, `EtatDeJeu.lieu` survit à côté de `Compagnie.position`.
-- `PossessionLocation 'avec-le-groupe'` devient `{ kind: 'avec'; compagnie: IdDeCompagnie }` : avec N compagnies,
-  une monture suit la sienne.
+- Une possession qui n'est ni laissée à un lieu ni embarquée est stockée `{ kind: 'avec-son-proprietaire' }` et
+  résolue `{ kind: 'avec'; compagnie: IdDeCompagnie }` (`porteurLocalise`), dérivée de la place de son propriétaire
+  (`compagnieDeLaPossession`) : avec N compagnies, une monture suit la sienne.
 - **Un établissement mène à sa scène.** `PlaceService.scene?: { id }` ; un `PlacePoi` qui vise un service mène
   à la scène de ce service. C'est le seul lien établissement → scène.
-- **Le logement d'un membre de réserve** : `MembreDeLaReserve.lieu` devient `{ ref: RefDeLieu; depuis }`. Sans
+- **Le logement d'un membre de réserve** : `MembreDeLaReserve.lieu` devient `{ noeud: RefDeLieu; depuis }` (la clé `ref` est une graphie de référence que refuse `src/data/grammaire-guard.test.ts`). Sans
   logement, un membre est à la position de sa compagnie. Le repos et la qualité se lisent sur l'établissement, dans
   la `worldMap` de l'état, sauvée avec la partie : c'est la réponse au motif de #5302, ne pas dépendre du registre au
   rechargement. Les veilleurs sont les PNJ de la scène de l'établissement ; le projet ré-enregistre ses scènes à
@@ -258,11 +272,11 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 ### 3.6 Effets et Conditions
 
-| Effet du Flow | Ce qu'il fait |
+| Op du monde ou Effet du Flow | Ce qu'il fait |
 |---|---|
-| `changerDeTenant { ref, tenant \| null }` | pose ou retire le tenant |
-| `presenceDeFaction { ref, faction, presente }` | ajoute ou retire une faction déclarée |
-| `poserAttitude { faction, envers, attitude }` | change une relation |
+| op `changerDeTenant { lieu: RefDeLieu, tenant \| null }` | pose ou retire le tenant |
+| op `presenceDeFaction { lieu, faction, presente }` | ajoute ou retire une faction déclarée |
+| op `poserAttitude { faction, relation: { faction, attitude } }` | pose ce que la faction pense d'une autre |
 | `deplacerCompagnie { compagnie, vers: RefDeLieu }` | entre dans un lieu, en sort |
 | `developper { cible, sens: 1 \| -1 }` | monte (sur prérequis) ou descend d'un niveau, sans payer |
 | `batir { lieu, sorte }` | crée un établissement d'une sorte au niveau 1 (Lustria 88 l.41 : « Your colony gains one of the Colony Structures » ; une Entreprise bâtie, ADE3 06 l.20) **[N8]** |
@@ -270,15 +284,22 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 
 | Condition | Ce qu'elle lit |
 |---|---|
-| `tenant { ref, tenant }` | qui tient le nœud |
-| `presente { ref, faction }` | `factionsPresentes(ref)` |
+| `tenant { lieu, tenant }` | qui tient le nœud (`tenantDe`) |
+| `presente { lieu, faction }` | `factionsPresentes(lieu)` |
 | `niveau { cible, min }` | le niveau d'un établissement ou d'une faction |
 | `etablissements { lieu, sortes?, min }` | le nombre d'établissements d'un lieu, de toutes sortes ou des sortes listées (Lustria 86 l.30, l.64, l.98) **[R13]** |
 | `position { compagnie?, ref }` | une compagnie (celle du groupe par défaut) au nœud |
-| `attitude { faction, envers, attitude }` | une relation entre factions ; la Condition `relation` existante reste le camp d'un acteur |
+| `attitude { faction, relation: { faction, attitude } }` | une relation entre factions ; la Condition `relation` existante reste le camp d'un acteur |
 
-`ConditionCtx` reçoit une vue en lecture du monde (carte, factions, compagnies). Chaque Effet a son refus pur
-(`refusDOuverture`, #5148). Aucun Effet ne change la Taille ou la Richesse : aucun cas ne le demande **[C7]**.
+Les trois premières sont des ops du monde (`src/noyau/opsDuMonde.ts`), déclarées dans `DECLARATIONS_D_OPS` et
+portées par l'Effet `ops` d'un Flow ; elles se jouent sans référent. Chaque op du monde déclare son refus pur
+(`refusDOpDuMonde`), que le refus de l'Effet `ops` consulte avant tout référent ; les Effets suivants gardent le leur
+(`refusDOuverture`, #5148).
+
+`ConditionCtx` reçoit une vue en lecture du monde (carte et attitudes de l'état, catalogue de la partie, compagnies).
+La relation `{ faction, attitude }` est un seul nœud de la grammaire, composé par `factions.json`, l'op
+`poserAttitude` et la Condition `attitude`. Aucun Effet ne change la Taille ou la Richesse : aucun cas ne le demande
+**[C7]**.
 
 ### 3.7 Une Richesse unique [C6]
 
@@ -480,7 +501,7 @@ forme.
 
 | Ce qui s'offre | Porteur | Temps | Prix | Test | Issues |
 |---|---|---|---|---|---|
-| Action d'une entité | `actionAuthoreeSchema` (`src/data/schemas/defs-scenes/scene.ts:177`), lue par `refusDeJouerAction` et `jouerAction` (`src/noyau/interactionsDExploration.ts:96`, `:355`) ; sans `when` propre | `minutes` | aucun (#5468) ; recopié dans le flow au roguelite (`mouvementDeBourse`) | nœud `test` du Flow ; ses branches lisent le DR par la Condition `slThreshold` (`src/engine/flowCore.ts:335`, `src/noyau/testsDeScene.ts:231`) | le Flow |
+| Action d'une entité | `actionAuthoreeSchema` (`src/data/schemas/defs-scenes/scene.ts:177`), lue par `refusDeJouerAction` et `jouerAction` (`src/noyau/interactionsDExploration.ts:96`, `:355`) ; sans `when` propre | `minutes` | `prix`, payé avant le flow (#5468) | nœud `test` du Flow ; ses branches lisent le DR par la Condition `slThreshold` (`src/engine/flowCore.ts:335`, `src/noyau/testsDeScene.ts:231`) | le Flow |
 | Service d'un lieu | `PlaceService`, gestes codés par sorte dans `gestesOfferts` (`src/noyau/lieuEnVue.ts:44-53` : boutique, repos, rumeurs, mais aussi `ouvrirLePort` avec `refusAQuai`, `ouvrirLeMarche`, et le chantier par `opensScreen`) **[D9]** ; les couchages et le repas d'une sorte s'appellent déjà `offres` (`offresDAubergeSchema`, `src/data/schemas/defs/lieux-services.ts:35`, LDB 302 ; aussi `PlaceService.rest.offres` et `Scene.rest.offres`) **[D3]** | selon l'écran | choisi dans l'écran : repos par couchage et par nuit (`restFlow.ts:605`, `:866`), panier de la boutique (`merchantFlow.ts:813-816`), soin par acte (`medicFlow.ts:230`) | rumeurs : `openPartyTest` sur une Activité (`innFlow.ts:44`) | par écran |
 | Activité | `src/data/activities.json` : 96 entrées, dont 56 d'interlude ou d'auberge ; les autres sont de bataille (19), de voyage (7), de mer (4) et de site à la journée (10, `contexts: []`, Lustria 84 l.44-51) **[D7]** | une Activité (`endeavours`), budget de LDB 23 l.5 | aucun champ ; calculé par les resolvers, débité par `payWithAllocation` (`interludeFlow.ts:553` à `:1360`) | `tests` au choix (4 Activités d'interlude en proposent plusieurs), modale de jet | `outcomes` à bandes de DR ; ou un resolver |
 | Effets prestataires | `medicalAid` (soigneur à fiche, tarif par acte), `castSpell` (lanceur PNJ), `openMerchant` | | | le PNJ teste | |
@@ -572,8 +593,8 @@ aujourd'hui). Son temps à l'auberge est la règle optionnelle `auberge-recueill
 - **Une seule couture de paiement** : le prix de l'offre, l'op `money`, l'op `payerEnObjets` et les écrans à panier
   passent tous par `bourseFlow`. `canAfford` reste la primitive pure ; un seul refus de solvabilité, celui de
   `bourseFlow`, remplace les appels en ligne qui portent leur propre message (§ 7.2) **[D8]**.
-- **Les gains** que `mouvementDeBourse` verse aussi (`projets/roguelite/src/jeu/outils.ts:50`, `:54`) passent à l'op
-  `money` directe, pas au `prix` **[D12]**.
+- **Les gains** du roguelite (`argentAuGroupe`, `projets/roguelite/src/noyau/hameau.ts`) passent par l'op `money`
+  directe, pas au `prix` **[D12]**.
 - **Les objets [N6]** se paient par `payerEnObjets` (tout ou rien, avec une portée) ; `paiementEnTrophees`
   disparaît. Payer en fret n'a pas d'op aujourd'hui : `payerEnObjets` s'étend au fret dans L5, son premier cas (le
   bois d'une colonie).
@@ -657,7 +678,7 @@ la colle au ticket avant de migrer.
 | Lot | Contenu | Bloqué par |
 |---|---|---|
 | O0 Jugement | ronde 1 faite (D1 à D12, intégrés) ; ronde 2 sur D2 seul, avec la région | — |
-| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow, par le meneur faute de preneur (né en O2) **[R4]** ; `mouvementDeBourse` disparaît | (fil des soins) |
+| O1 = #5468 | le `prix` de l'action authorée, payé avant son flow, par le meneur faute de preneur (né en O2) **[R4]** ; la fabrique de bourse du roguelite disparaît | (fil des soins) |
 | O2 L'offre au lieu | le preneur et `choix` ; `when`/`refus` et `temps` sur l'offre ; l'ancien `offres` devient `couchages` **[D3]** ; `offres` sur les nœuds de lieu et les sortes ; `gestesOfferts` lit les offres ; boutique, repos, rumeurs, port, marché et chantier passent en offres **[D9]** ; `merchantArchetype` et `merchant` ne font plus qu'un chemin ; les appels en ligne de `canAfford` passent au refus de `bourseFlow` **[D8]** ; `paiementEnTrophees` disparaît | O0, O1, L2 |
 | O3 L'interlude | `temps: { activites }` par `coutDeLActivite` ; le catalogue d'interlude lit les offres ; la Condition de Maladresse **[D1]** ; la Difficulté selon la classe de carrière **[D6]** ; les destinations des champs du § 7.5 **[D4]** ; les 23 Activités d'interlude sans resolver ni resolver de bande migrent (`penitence` part avec la colère des dieux) ; l'offre d'auberge joue `recueillir-informations` **[D11]** ; `where` disparaît | O2 |
 | O4 à On, par famille de resolvers | chaque famille devient un ou des Effets, ses Activités migrent ; découpage en lots de fichiers disjoints au démarrage d'O4 | O3 |

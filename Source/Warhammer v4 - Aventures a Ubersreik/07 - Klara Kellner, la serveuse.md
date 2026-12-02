@@ -268,9 +268,7 @@ Cependant, si vous voulez faciliter la tâche au groupe, vous pourriez dire qu'i
 Bien sûr, de telles actions entraîneront inévitablement la destruction du village. Une fois régénéré, le jabberslythe aura vite fait d'éliminer tous les survivants restants dès son premier assaut (à moins que les villageois déments ne s'entretuent d'eux-mêmes avant cela). Ainsi, si les Personnages choisissent d'aller chercher de l'aide pour retourner à Gotheim à la tête d'une unité militaire, le prix à payer pour leur circonspection sera l'anéantissement de Gotheim.
 
 
-<span id="page-45-0"></span>
-
-|                  | SYNTHÈSE DES MESURES ANTI-JABBERSLYTHE<br>IMAGINÉES PAR LES VILLAGEOIS                                                                                                                                                                   |  |  |  |  |
+<span id="page-45-0"></span>|                  | SYNTHÈSE DES MESURES ANTI-JABBERSLYTHE<br>IMAGINÉES PAR LES VILLAGEOIS                                                                                                                                                                   |  |  |  |  |
 |------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|--|--|--|--|
 | Armure à pointes | Un Personnage pourrait porter l'armure à pointes bricolée par Hugo, ce qui pourrait causer des<br>dégâts au jabberslythe s'il décide d'attaquer avec sa langue.                                                                          |  |  |  |  |
 | Pièges enflammés | Des objets lourds ou enflammés pourraient être jetés sur le jabberslythe à partir des branches des<br>arbres à proximité, à condition qu'il soit bien en position… un appât pourrait aider.                                              |  |  |  |  |

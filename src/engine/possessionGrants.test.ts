@@ -4,24 +4,24 @@ import type { TrappingRef } from '../data';
 import { makeRNG } from './dice';
 
 describe('possessionGrantsFromRefs (#617/#618 SOCLE POSSESSIONS Lot 1)', () => {
-  it('{id, type: vehicle} → grant vehicule avec-le-groupe, owner = ownerId', () => {
+  it('{id, type: vehicle} → grant vehicule avec-son-proprietaire, owner = ownerId', () => {
     const refs: TrappingRef[] = [{ id: 'barque-fluviale', type: 'vehicle' }];
     const grants = possessionGrantsFromRefs(refs, 'hero-1', makeRNG(1));
     expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({ nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [] });
+    expect(grants[0]).toMatchObject({ nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [] });
   });
 
-  it('{id, type: creature} → grant bete (ref.id), avec-le-groupe, owner = ownerId', () => {
+  it('{id, type: creature} → grant bete (ref.id), avec-son-proprietaire, owner = ownerId', () => {
     const refs: TrappingRef[] = [{ id: 'mule', type: 'creature' }];
     const grants = possessionGrantsFromRefs(refs, 'hero-2', makeRNG(1));
     expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({ nature: 'bete', ref: { id: 'mule' }, ownerId: 'hero-2', location: { kind: 'avec-le-groupe' }, items: [] });
+    expect(grants[0]).toMatchObject({ nature: 'bete', ref: { id: 'mule' }, ownerId: 'hero-2', location: { kind: 'avec-son-proprietaire' }, items: [] });
   });
 
-  it('{id, type: engin} → grant engin (trappingId), avec-le-groupe, owner = ownerId (#4143)', () => {
+  it('{id, type: engin} → grant engin (trappingId), avec-son-proprietaire, owner = ownerId (#4143)', () => {
     const refs: TrappingRef[] = [{ id: 'canon-petit', type: 'engin' }];
     const grants = possessionGrantsFromRefs(refs, 'hero-4', makeRNG(1));
-    expect(grants).toEqual([{ nature: 'engin', trappingId: 'canon-petit', ownerId: 'hero-4', location: { kind: 'avec-le-groupe' }, items: [] }]);
+    expect(grants).toEqual([{ nature: 'engin', trappingId: 'canon-petit', ownerId: 'hero-4', location: { kind: 'avec-son-proprietaire' }, items: [] }]);
   });
 
   it('count.fixed > 1 → autant de grants DISTINCTS (aucun aliasing d\'objet/items/location)', () => {

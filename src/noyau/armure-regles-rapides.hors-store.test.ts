@@ -29,7 +29,7 @@ const objet = (id: string, equipped = true): ItemInstance => ({ ...itemFromTrapp
 const heros = (id: string, items: ItemInstance[] = []): Combatant =>
   ({ ...createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: id, seed: 1, id }), items, progression: '5e' });
 const mule = (items: ItemInstance[]): Possession =>
-  ({ uid: 'mule', ownerId: 'a', nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items });
+  ({ uid: 'mule', ownerId: 'a', nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items });
 const armures = (items: readonly ItemInstance[] | undefined) => (items ?? []).filter((i) => i.kind === 'armor').map((i) => i.trappingId);
 const herosDe = (banc: Banc, id: string) => banc.getState().party.find((h) => h.id === id)!;
 

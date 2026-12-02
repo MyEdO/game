@@ -13,7 +13,9 @@
  *  - Rumeurs commerciales (l.176-303) : Test de Ragot Complexe (−10) → Emplacement aléatoire → rumeur → un
  *    bien correspondant s'y vend le DOUBLE de son prix de base.
  */
-import { landCargo, type LandCargoData } from '../data';
+import type { IdDeLieu } from '../lib/idDeLieu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d100, roll, rollDice, type RNG } from './dice';
 import { deDeLaTableTiree, findTableEntry, findTableEntryIndex } from './tables';
 import type { Difficulty } from './types';
@@ -24,9 +26,7 @@ import { type CargoDef, type Voie, isTradeHubColumn, rollSeasonalCargo, cargoBas
 export const VOIE_TERRESTRE: Voie = 'terre';
 
 /** Rangée du Tableau des rumeurs commerciales (l.281-303). */
-export type RumourRow = LandCargoData['rumeurs']['entries'][number];
-
-const LAND = landCargo;
+export type RumourRow = Catalogue['land-cargo.json']['rumeurs']['entries'][number];
 
 /** Profil COMMERCIAL d'un Lieu terrestre/fluvial (Index géographique, l.183-278) — composé du LIEU de la carte du monde
  *  (`marcheDuLieu` : son marché d'auteur à sa Taille et à sa Richesse). Reproduit les colonnes de l'Index. */
@@ -57,22 +57,22 @@ export interface LandMarketProfile {
 }
 
 /** Le Lieu est-il une plaque tournante du Commerce (colonne Produits « Commerce », l.28) ? PUR. */
-export function hasCommerce(place: LandMarketProfile): boolean {
-  return isTradeHubColumn(place.produits);
+export function hasCommerce(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return isTradeHubColumn(place.produits, cat);
 }
 
 /** % de CHANCE de trouver un marchand ayant une cargaison à vendre (l.24-26) : (Taille + Richesse) × 10. PUR. */
-export function availabilityPct(place: LandMarketProfile): number {
-  return (place.taille + place.richesse) * LAND.achat.multiplicateurDeDisponibilite;
+export function availabilityPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
+  return (place.taille + place.richesse) * cat['land-cargo.json'].achat.multiplicateurDeDisponibilite;
 }
 
 /** Recherche d'une cargaison à l'ACHAT (l.22-34) : 1d100 ≤ %chance → un marchand est trouvé. Un Emplacement
  *  « Commerce » lance DEUX fois (marchandises locales + une cargaison aléatoire de la table). PUR. */
-export function rollFindMerchant(place: LandMarketProfile, rng: RNG): { pct: number; localRoll: number; localFound: boolean; randomRoll?: number; randomFound?: boolean } {
-  const pct = availabilityPct(place);
+export function rollFindMerchant(place: LandMarketProfile, rng: RNG, cat: Catalogue = catalogueDuProcessus()): { pct: number; localRoll: number; localFound: boolean; randomRoll?: number; randomFound?: boolean } {
+  const pct = availabilityPct(place, cat);
   const localRoll = d100(rng);
   const out = { pct, localRoll, localFound: localRoll <= pct } as { pct: number; localRoll: number; localFound: boolean; randomRoll?: number; randomFound?: boolean };
-  if (hasCommerce(place)) {
+  if (hasCommerce(place, cat)) {
     const randomRoll = d100(rng);
     out.randomRoll = randomRoll;
     out.randomFound = randomRoll <= pct;
@@ -101,8 +101,8 @@ export function rollCargoQuantity(place: LandMarketProfile, rng: RNG): { d100: n
 }
 
 /** Cargaison ALÉATOIRE de la saison (Tableau des cargaisons aléatoires, l.71-78) — table TERRESTRE. PUR. */
-export function rollRandomLandCargo(season: Season, rng: RNG): CargoDef {
-  return rollSeasonalCargo(VOIE_TERRESTRE, season, rng);
+export function rollRandomLandCargo(season: Season, rng: RNG, cat: Catalogue = catalogueDuProcessus()): CargoDef {
+  return rollSeasonalCargo(VOIE_TERRESTRE, season, rng, cat);
 }
 
 /** Rang et libellés du barème au tirage de l’offre. MSRC 13 l.93-104 */
@@ -112,39 +112,41 @@ export interface QualiteSecreteDuVin {
 }
 
 /** MSRC 13 l.91, l.95-104, l.166 */
-export function rollWineQuality(rng: RNG, bonusEchelons = 0): {
+export function rollWineQuality(rng: RNG, bonusEchelons = 0, cat: Catalogue = catalogueDuProcessus()): {
   roll: number;
   label: string;
   price: number;
   qualite: QualiteSecreteDuVin;
 } {
-  const { entries } = LAND.qualiteDuVin;
-  const tirage = rollDice(deDeLaTableTiree(LAND.qualiteDuVin), rng);
+  const table = cat['land-cargo.json'].qualiteDuVin;
+  const { entries } = table;
+  const tirage = rollDice(deDeLaTableTiree(table), rng);
   const rangTire = Math.max(0, findTableEntryIndex(entries, tirage));
   const rang = Math.min(entries.length - 1, rangTire + Math.max(0, bonusEchelons));
   const tier = entries[rang];
   return {
     roll: tirage,
     label: tier.label,
-    price: prixParPointDEnc(tier.price, VOIE_TERRESTRE),
+    price: prixParPointDEnc(tier.price, VOIE_TERRESTRE, cat),
     qualite: { rang, libelles: entries.map((e) => e.label) },
   };
 }
 
 /** Prix en CO par point d'Enc et qualité secrète issue du même tirage. MSRC 13 l.80-104, l.166 */
-export function landCargoBasePrice(cargo: CargoDef, season: Season, place: LandMarketProfile | undefined, rng: RNG): {
+export function landCargoBasePrice(cargo: CargoDef, season: Season, place: LandMarketProfile | undefined, rng: RNG, cat: Catalogue = catalogueDuProcessus()): {
   basePrice: number;
   qualiteSecreteDuVin?: QualiteSecreteDuVin;
 } {
-  if (!cargo.wine) return { basePrice: cargoBasePrice(cargo, season, rng) };
-  const { price, qualite } = rollWineQuality(rng, place?.wineBonusEchelons ?? 0);
+  if (!cargo.wine) return { basePrice: cargoBasePrice(cargo, season, rng, cat) };
+  const { price, qualite } = rollWineQuality(rng, place?.wineBonusEchelons ?? 0, cat);
   return { basePrice: price, qualiteSecreteDuVin: qualite };
 }
 
 /** Difficulté du Test d'Évaluation de la qualité du Vin (l.95) : Intermédiaire, ou Accessible si le
  *  personnage a une Compétence Résistance à l'alcool ≥ 50. PUR. */
-export function wineEvalDifficulty(alcoholResist: number): Difficulty {
-  return alcoholResist >= LAND.achat.seuilResistanceAlcool ? LAND.achat.difficulteEvaluationVinFacile : LAND.achat.difficulteEvaluationVin;
+export function wineEvalDifficulty(alcoholResist: number, cat: Catalogue = catalogueDuProcessus()): Difficulty {
+  const { seuilResistanceAlcool, difficulteEvaluationVinFacile, difficulteEvaluationVin } = cat['land-cargo.json'].achat;
+  return alcoholResist >= seuilResistanceAlcool ? difficulteEvaluationVinFacile : difficulteEvaluationVin;
 }
 
 /** MSRC 13 l.95 */
@@ -157,46 +159,50 @@ export function wineEvalReveal({ rang, libelles }: QualiteSecreteDuVin, success:
 
 /** Surcoût d'un LOT PARTIEL à l'achat (l.131) : « le prix de base par 10 Points d'Encombrement doit être
  *  augmenté de 10 % ». Les marchands ne vendent pas moins de `encMin` (l.131). */
-export const partialSurchargePct = (): number => LAND.achat.pctSurcoutPartiel;
-export const minCargoEnc = (): number => LAND.achat.encMin;
+export const partialSurchargePct = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.pctSurcoutPartiel;
+export const minCargoEnc = (cat: Catalogue = catalogueDuProcessus()): number => cat['land-cargo.json'].achat.encMin;
 
 /** Compétence Marchandage d'un petit marchand pris au hasard (l.129) : 2d10 + 30 (≈ 32-50). PUR. */
-export function rollMerchantSkill(rng: RNG): number {
-  return roll(LAND.achat.competenceDuMarchand.d10, 10, rng) + LAND.achat.competenceDuMarchand.plus;
+export function rollMerchantSkill(rng: RNG, cat: Catalogue = catalogueDuProcessus()): number {
+  const { d10, plus } = cat['land-cargo.json'].achat.competenceDuMarchand;
+  return roll(d10, 10, rng) + plus;
 }
 
 /** Nombre visé du d100 « trouver un acheteur » à la VENTE (l.146) : Taille × 10, +30 si le Lieu a le
  *  Commerce en Produits. Un échec autorise une 2ᵉ tentative sur la moitié de la cargaison (couche flux). PUR. */
-export function sellDemandTarget(place: LandMarketProfile): number {
-  return place.taille * LAND.vente.cibleParTaille + (hasCommerce(place) ? LAND.vente.bonusDeCommerce : 0);
+export function sellDemandTarget(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
+  const { cibleParTaille, bonusDeCommerce } = cat['land-cargo.json'].vente;
+  return place.taille * cibleParTaille + (hasCommerce(place, cat) ? bonusDeCommerce : 0);
 }
 
 /** Mise à prix d'un acheteur (l.148-156) : % du prix de base selon l'Indice de richesse du Lieu. PUR.
  *  Renvoie le POURCENTAGE (ex. 80, 100). Le tableau donne une ligne par indice de 1 à 5 et rien
  *  au-delà : un indice hors de ce domaine est NOMMÉ, jamais rabattu en silence sur une bande. */
-export function sellOfferPct(place: LandMarketProfile): number {
-  const i = findTableEntryIndex(LAND.vente.offreParRichesse, place.richesse);
+export function sellOfferPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number {
+  const { offreParRichesse } = cat['land-cargo.json'].vente;
+  const i = findTableEntryIndex(offreParRichesse, place.richesse);
   if (i < 0) {
     throw new Error(
       `Mise à prix : Indice de richesse ${place.richesse} hors du tableau (MSRC 13 l.150-156, une ligne par indice de 1 à 5) — aucune ligne d'offre ne le couvre.`,
     );
   }
-  return 100 + LAND.vente.offreParRichesse[i].pct;
+  return 100 + offreParRichesse[i].pct;
 }
 
 /** BRADER une cargaison invendable (l.160) : « pour la moitié de son prix de base » à tout Lieu ayant le
  *  Commerce en Produits. `null` si le Lieu ne s'y prête pas. PUR. */
-export function landDumpingPct(place: LandMarketProfile): number | null {
-  return hasCommerce(place) ? LAND.vente.pctDeBradage : null;
+export function landDumpingPct(place: LandMarketProfile, cat: Catalogue = catalogueDuProcessus()): number | null {
+  return hasCommerce(place, cat) ? cat['land-cargo.json'].vente.pctDeBradage : null;
 }
 
 /** Difficulté du Test de Ragot pour dénicher une rumeur commerciale. MSRC 13 l.180 */
-export const gossipRule = LAND.ragot;
+export const gossipRule = (cat: Catalogue = catalogueDuProcessus()) => cat['land-cargo.json'].ragot;
 
 /** Tire une RUMEUR commerciale (Tableau des rumeurs, l.281-303) : le dé de la table (l.283) → une rumeur
  *  pointant les biens très demandés à un Emplacement. PUR. */
-export function rollTradeRumour(rng: RNG): RumourRow {
-  return structuredClone(findTableEntry(LAND.rumeurs.entries, rollDice(deDeLaTableTiree(LAND.rumeurs), rng))); // #2097
+export function rollTradeRumour(rng: RNG, cat: Catalogue = catalogueDuProcessus()): RumourRow {
+  const table = cat['land-cargo.json'].rumeurs;
+  return structuredClone(findTableEntry(table.entries, rollDice(deDeLaTableTiree(table), rng))); // #2097
 }
 
 /** La cargaison `cargoId` correspond-elle à une rumeur (l.180 : « ils peuvent en vendre autant qu'ils le
@@ -210,7 +216,7 @@ export function rumourMatches(rumour: RumourRow, cargoId: string): boolean {
  *  vendent au `mult` du prix de base. Entendue sur un Test de Ragot Complexe (−10) ; le RAW ne lui donne
  *  aucune échéance (« ils peuvent en vendre autant qu'ils le souhaitent ») → non consommée, sans expiration. */
 export interface TradeRumour {
-  placeId: string;
+  placeId: IdDeLieu;
   biens: string[];
   mult: number;
   /** Libellé de la rumeur (Tableau des rumeurs) — affichage. */
@@ -220,13 +226,13 @@ export interface TradeRumour {
 }
 
 /** Une rumeur du board vise-t-elle la vente de `cargoId` au Lieu `placeId` (l.180) ? PUR. */
-export function tradeRumourApplies(r: TradeRumour, placeId: string, cargoId: string): boolean {
+export function tradeRumourApplies(r: TradeRumour, placeId: IdDeLieu, cargoId: string): boolean {
   return r.placeId === placeId && r.biens.includes(cargoId);
 }
 
 /** Multiplicateur de prix de vente de `cargoId` à `placeId` d'après le board (l.180 : ×2 si une rumeur
  *  correspond, 1 sinon). PUR. */
-export function tradeRumourMult(board: readonly TradeRumour[], placeId: string, cargoId: string): number {
+export function tradeRumourMult(board: readonly TradeRumour[], placeId: IdDeLieu, cargoId: string): number {
   const hit = board.find((r) => tradeRumourApplies(r, placeId, cargoId));
   return hit ? hit.mult : 1;
 }

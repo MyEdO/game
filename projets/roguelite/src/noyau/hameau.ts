@@ -5,7 +5,8 @@
 import {
   arena, gestesDExploration, gestesDeLObjet, gesteDeLaPanoplie, gesteDIncantation, gesteDuRepos,
   fenetreDuJeu, fermeturesDeLaFenetre, cleDuGeste, libelleDeLaFermeture, marchandEnVue, VERBE_DE_CHOIX, VERBE_DE_SORTIE,
-  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type FlowDeScene, type Main, type QualiteDeRepos, type Scene,
+  type GesteDuJeu, type GesteFermable, type Jeu, type Combatant, type FlowDeScene, type Main, type Prix, type QualiteDeRepos, type Scene,
+  idDeLieuSchema, idDEtablissementSchema, type RefDeLieu, type ReposDAuberge, type WorldMap,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { entrerEnAuto, lignesDuJournal, piloterLaPartie, type PartieEnAuto, type Resultat } from './partie';
@@ -39,14 +40,14 @@ export const gesteSur = (entite: string, action?: string): Geste => (s) => {
 /** Les ops d'un Effet `ops` de scène. */
 type OpsDUnEffet = Extract<Extract<FlowDeScene, { kind: 'effet' }>['effet'], { type: 'ops' }>['ops'];
 
-/** Le comptoir du lieu : son action fait passer `brass` sous de cuivre par la bourse du groupe (op `money` au groupe),
- *  un gain réparti par tête, un paiement tiré des bourses seulement si le groupe le couvre (`si` `money atLeast`), tout
- *  ou rien ; le service payé, `puis`, suit le paiement. Valeur d'adaptation, MyEdO/game#5219. */
-export function mouvementDeBourse(brass: number, portee?: 'compagnie', puis?: FlowDeScene): FlowDeScene {
-  const effet: FlowDeScene = { kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: portee ?? true }] } };
-  const suite: FlowDeScene = puis ? { kind: 'sequence', etapes: [effet, puis] } : effet;
-  return brass < 0 ? { kind: 'si', condition: { kind: 'money', atLeast: { brass: -brass }, portee }, alors: suite } : suite;
-}
+/** Le comptoir qui fait passer `brass` sous de cuivre par les bourses du groupe, ou de la compagnie (op `money` au
+ *  groupe) : un gain se répartit par tête, une perte se prend sur ce qu'elles tiennent. Un service payé déclare son
+ *  `prix` (`agirAuComptoir`). MyEdO/game#5468 */
+export const argentAuGroupe = (brass: number, portee?: 'compagnie'): FlowDeScene =>
+  ({ kind: 'effet', effet: { type: 'ops', ops: [{ op: 'money', montant: { brass }, groupe: portee ?? true }] } });
+
+/** Le prix en sous de cuivre que les bourses de la compagnie paient au comptoir. MyEdO/game#5468 */
+export const prixALaCompagnie = (brass: number): Prix => ({ montant: { brass }, payeur: 'compagnie' });
 
 /** Le comptoir qui octroie `px` PX au groupe présent (Effet `giveXp`). MyEdO/game#5200 */
 export const gainDePX = (px: number): FlowDeScene => ({ kind: 'effet', effet: { type: 'giveXp', amount: px } });
@@ -107,28 +108,40 @@ export function achatALEchoppe(echoppe: Echoppe, id: string, beneficiaire?: stri
   };
 }
 
-export interface IssueAuHameau { groupe: Combatant[]; journal: string[] }
-/** Où la partie se tient : le nom de la place, le repos qu'elle offre (`Scene.rest`, le camp s'il est absent), et les
- *  entités qui s'y tiennent avec le groupe (`Scene.entities`). */
-export interface Place { label: string; rest?: Scene['rest']; entites?: Scene['entities'] }
+/** Le groupe et le journal que rend la place ; `refus` : pourquoi le noyau a refusé le flux du comptoir. */
+export interface IssueAuHameau { groupe: Combatant[]; journal: string[]; refus?: string }
+/** Où la partie se tient : le nom de la place, et les entités qui s'y tiennent avec le groupe (`Scene.entities`). */
+export interface Place { label: string; entites?: Scene['entities'] }
 /** Le hameau, la place dégagée. */
 export const HAMEAU: Place = { label: 'Grisefosse' };
 
 const SOURCE_DES_OFFRES = { book: 'livre-de-base', page: 302 };
 export const ID_DE_L_AUBERGE = 'grisefosse-auberge';
 export const ID_DE_L_HOSPICE = 'grisefosse-hospice';
+/** Le hameau, lieu de la carte de la partie, et ses deux établissements où loge la réserve. MyEdO/game#5474 */
+const LIEU_DU_HAMEAU = idDeLieuSchema.parse('grisefosse');
+export const LOGEMENT_DU_RELAIS: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('relais') };
+export const LOGEMENT_DE_L_HOSPICE: Required<RefDeLieu> = { lieu: LIEU_DU_HAMEAU, etablissement: idDEtablissementSchema.parse('hospice') };
+
+const offreGratuite = (id: 'commune' | 'chambre' | 'repas') => ({ id, prix: { brass: 0 }, source: SOURCE_DES_OFFRES });
 
 /** LDB 66 l.12-16 ; LDB 18 l.296, l.337-343 ; MyEdO/game#5251 */
-export const reposDeLAuberge = (quality: QualiteDeRepos): NonNullable<Scene['rest']> => ({
-  auberge: true, quality,
-  offres: [
-    { id: 'chambre', prix: { brass: 0 }, source: SOURCE_DES_OFFRES },
-    { id: 'repas', prix: { brass: 0 }, source: SOURCE_DES_OFFRES },
-  ],
+export const reposDeLAuberge = (quality: QualiteDeRepos): ReposDAuberge => ({ quality, offres: [offreGratuite('chambre'), offreGratuite('repas')] });
+
+/** La carte de la partie : le hameau, son relais au repos de qualité `qualiteDuRelais` et son hospice, chacun à sa
+ *  scène. LDB 66 l.12-16 ; MyEdO/game#5474 */
+export const carteDuHameau = (qualiteDuRelais: QualiteDeRepos): WorldMap => ({
+  id: 'grisefosse', label: HAMEAU.label, routes: [],
+  places: [{
+    id: LIEU_DU_HAMEAU, label: HAMEAU.label, pos: { x: 50, y: 50 }, scene: { id: ID_DE_L_AUBERGE },
+    services: [
+      { id: LOGEMENT_DU_RELAIS.etablissement, kind: { id: 'auberge' }, rest: reposDeLAuberge(qualiteDuRelais), scene: { id: ID_DE_L_AUBERGE } },
+      { id: LOGEMENT_DE_L_HOSPICE.etablissement, kind: { id: 'auberge' }, label: 'Hospice', rest: { offres: [offreGratuite('commune'), offreGratuite('repas')] }, scene: { id: ID_DE_L_HOSPICE } },
+    ],
+  }],
 });
 
-export const sceneDeLAuberge = (qualite: QualiteDeRepos): Scene =>
-  sceneDeLaPlace(ID_DE_L_AUBERGE, { label: 'Auberge', rest: reposDeLAuberge(qualite) });
+export const sceneDeLAuberge = (): Scene => sceneDeLaPlace(ID_DE_L_AUBERGE, { label: 'Auberge' });
 
 export const ID_DE_LA_SOEUR = 'soeur-de-shallya';
 export const ID_DU_CHIRURGIEN = 'chirurgien-de-l-hospice';
@@ -164,12 +177,12 @@ export const chirurgienDeLHospice = (fiche: FicheDeSoigneur, actions: readonly A
   soigneurDeLHospice(ID_DU_CHIRURGIEN, 'Chirurgien', 1, fiche, { skills: [], talents: [{ id: 'chirurgie' }] }, actions);
 
 /** L'hospice où séjournent les malades, que la sœur `soeur` veille. */
-export const sceneDeLHospice = (soeur: Scene['entities'][number]): Scene => sceneDeLaPlace(ID_DE_L_HOSPICE, { label: 'Hospice', rest: { maison: true }, entites: [soeur] });
+export const sceneDeLHospice = (soeur: Scene['entities'][number]): Scene => sceneDeLaPlace(ID_DE_L_HOSPICE, { label: 'Hospice', entites: [soeur] });
 
 /** La scène que le lieu du hameau met au registre. */
 export function sceneDeLaPlace(id: string, place: Place): Scene {
   const scene = arena({ id, label: place.label, w: 8, h: 8, heroStart: DEPART });
-  return { ...scene, ...(place.rest ? { rest: place.rest } : {}), ...(place.entites ? { entities: [...scene.entities, ...structuredClone(place.entites)] } : {}) };
+  return { ...scene, ...(place.entites ? { entities: [...scene.entities, ...structuredClone(place.entites)] } : {}) };
 }
 
 /** Joue les gestes de la place dans la partie que le roguelite garde. */
@@ -182,19 +195,20 @@ export function agirAuHameau(o: PartieAuGroupe, gestes: readonly Geste[], place?
   return jouerAuHameau(pilote, gestes, journal);
 }
 
-/** Joue un flux du comptoir dans la scène d'exploration où le groupe se tient. */
-export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: string): IssueAuHameau {
+/** Joue un flux du comptoir dans la scène d'exploration où le groupe se tient ; son `prix`, payé avant lui, le refuse
+ *  si les bourses ne le couvrent pas. */
+export function agirAuComptoir(o: PartieAuGroupe, flow: FlowDeScene, label?: string, prix?: Prix): IssueAuHameau {
   const journal: string[] = [];
   const { partie, recevoir, pomper, jouerDansLaFenetre } = piloterLaPartie(o, releverLeHameau(journal));
   pomper();
-  const resultat = partie.jouerLeFlowDeScene({ flow, label });
+  const resultat = partie.jouerLeFlowDeScene({ flow, label, prix });
   recevoir(resultat);
   if (resultat.refus) journal.push(resultat.refus);
   else {
     pomper();
     fermerLeBilan(partie.etat, jouerDansLaFenetre, pomper);
   }
-  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal };
+  return { groupe: partie.etat().party.map((c) => structuredClone(c)), journal, ...(resultat.refus ? { refus: resultat.refus } : {}) };
 }
 
 export const releverLeHameau = (journal: string[]) => (r: Resultat): void => { journal.push(...lignesDuJournal(r)); };

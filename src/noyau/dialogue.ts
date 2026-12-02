@@ -16,7 +16,7 @@
 import type { IconId } from '../data/schemas/icons';
 import type { CharKey, Difficulty } from '../engine/types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { canAfford, fromBrass, toBrass, toMoney, type Money } from '../engine/money';
+import { fromBrass, toBrass, type Money } from '../engine/money';
 import { evalCondition } from '../engine/flowCore';
 import { resoudreFlowTest, type ContexteDuTest } from '../engine/decisionDuTest';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
@@ -27,7 +27,7 @@ import { testSkillLabel } from '../data';
 import { DIFFICULTY_LABELS } from '../engine/types';
 import type { DialogueTurn } from './monde/dialogueHistory';
 import type { EtatDialogue } from './pendings';
-import { condCtx, partyMoneyTotal } from './bourseFlow';
+import { condCtx, prixHorsChoix, refusDuPrix, type PrixResolu } from './bourseFlow';
 import { facteurDuPrixDesAliments, refusDuPrixDesAliments } from './opsDIntermede';
 import { ownsGroupDecision } from './netOwnership';
 import { t } from '../i18n';
@@ -89,24 +89,23 @@ export interface ReponseDeDialogue {
   rang: number;
   label: string;
   icon?: IconId;
-  /** Coût normalisé de la réponse payante (affiché, et payé par le choix `dialogue.reponse`). */
-  cost?: Money;
+  /** Prix résolu de la réponse payante (affiché, et payé par le choix `dialogue.reponse`). */
+  prix?: Money;
   /** Motif de refus affiché et appliqué par `dialogue.reponse`. */
   refus?: string;
   test?: TestAnnonce;
 }
 
 // LDB 22 l.64 ; CRB 046 l.5, l.89
-export function devisDeReponse(s: Jeu, choix: DialogueChoice, argent = partyMoneyTotal(() => s)): Pick<ReponseDeDialogue, 'cost' | 'refus'> {
-  if (!choix.cost) return {};
-  const nominal = toMoney(choix.cost);
-  const cuivre = toBrass(nominal);
+export function devisDeReponse(s: Jeu, choix: DialogueChoice): { prix?: PrixResolu; refus?: string } {
+  if (!choix.prix) return {};
+  const nominal = prixHorsChoix(s, choix.prix);
+  const cuivre = toBrass(nominal.montant);
   const alimentPayant = choix.aliment && cuivre > 0;
   const facteur = alimentPayant ? facteurDuPrixDesAliments(s) : 1;
-  const cost = facteur === 1 ? nominal : fromBrass(cuivre * facteur);
-  const refusRegional = alimentPayant ? refusDuPrixDesAliments(s) : null;
-  const refus = refusRegional ?? (canAfford(argent, cost) ? null : t('store.dialogueNoMoney'));
-  return refus ? { cost, refus } : { cost };
+  const prix = facteur === 1 ? nominal : { ...nominal, montant: fromBrass(cuivre * facteur) };
+  const refus = (alimentPayant ? refusDuPrixDesAliments(s) : null) ?? refusDuPrix(s, prix);
+  return refus ? { prix, refus } : { prix };
 }
 
 /**
@@ -123,18 +122,18 @@ export function reponsesDuNoeud(s: Jeu): ReponseDeDialogue[] {
   // Contexte de Condition de SCÈNE par la couture canonique (`bourseFlow.condCtx`) : la Condition
   // `money` y lit le total des bourses du groupe, comme les triggers et les `si` de scène.
   const cc = condCtx(get);
-  const money = partyMoneyTotal(get);
   const out: ReponseDeDialogue[] = [];
   node.choices.forEach((c) => {
     if (c.when && !evalCondition(c.when, cc)) return;
-    const devis = devisDeReponse(s, c, money);
+    const devis = devisDeReponse(s, c);
     const test = testAnnonce(c.flow, { cc, groupe: s.party });
     out.push({
       id: c.id,
       rang: out.length + 1,
       label: c.label,
       ...(c.icon ? { icon: c.icon } : {}),
-      ...devis,
+      ...(devis.prix ? { prix: devis.prix.montant } : {}),
+      ...(devis.refus ? { refus: devis.refus } : {}),
       ...(test ? { test } : {}),
     });
   });

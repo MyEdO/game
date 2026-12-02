@@ -43,6 +43,8 @@ import { formatMoney, fromBrass } from '../engine/money';
 import type { Choix } from './elements';
 import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from '../noyau/compagnies';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -115,14 +117,14 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     const [navigateur, vigie] = tousLesHerosDeScenario(idsDeTest);
     banc.setState({
       party: [{ ...navigateur, shipRole: 'navigateur' }, { ...vigie, shipRole: 'vigie' }],
-      scene: emptyScene('port-a', 2, 2), lieu: 'A', gameTime: 8 * 60, vessel: vessel(),
+      scene: emptyScene('port-a', 2, 2), ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60, vessel: vessel(),
       worldMap: {
         id: 'mer', label: 'Mer des Griffes',
         places: [
-          { id: 'A', label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-          { id: 'B', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
+          { id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+          { id: lieuDeTest('B'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'port-b' } },
         ],
-        routes: [{ id: 'vers-b', a: { id: 'A' }, b: { id: 'B' }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
+        routes: [{ id: 'vers-b', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 550, modes: ['mer'], sea: true, seaHeading: 'est' }],
       },
     });
     banc.getState().ensemencerLeTirage(1);
@@ -150,7 +152,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     banc.setState({ party: [heroDuDuel()] });
     jouer().lancerLaScene({ ...testScene(), metresPerTile: 2 });
     banc.setState({ gameTime: 8 * 60, vessel: vessel() });
-    const plan = buildSeaPlan(jouer, 'vers-b', 'A', 'B', { km: 550, seaHeading: 'est' })!;
+    const plan = buildSeaPlan(jouer, 'vers-b', lieuDeTest('A'), lieuDeTest('B'), { km: 550, seaHeading: 'est' })!;
     banc.setState({ travelPlan: { ...plan, interrupted: true } });
     jouer().lancerLeCombat('enc-mutants');
     jouer().fenetreValider('debutDuRound');
@@ -343,8 +345,8 @@ describe('l’établissement fermé à l’écran du lieu (`fenetre.corps`, #427
     banc.getState().fixerLeGroupe(tousLesHerosDeScenario(idsDeTest));
     banc.getState().chargerLeProjet({ scenes: [place], entryId: 'place', projet: null, worldMap: {
       id: 'carte', label: 'Carte', routes: [],
-      places: [{ id: 'bourg', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
-        { id: 'club', kind: { id: 'auberge' }, label: 'Le Club', when: { kind: 'flag', expr: 'membre' }, refus: { texte: 'Réservé aux membres.' } },
+      places: [{ id: lieuDeTest('bourg'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [
+        { id: etablissementDeTest('club'), kind: { id: 'auberge' }, label: 'Le Club', when: { kind: 'flag', expr: 'membre' }, refus: { texte: 'Réservé aux membres.' } },
       ] }],
     } });
     banc.getState().ouvrirLeLieu();
@@ -365,10 +367,10 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       worldMap: {
         id: 'carte', label: 'Carte',
         places: [
-          { id: 'pa', label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
-          { id: 'pb', label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
+          { id: lieuDeTest('pa'), label: 'Altdorf', pos: { x: 0, y: 0 }, scene: { id: 'bourg' } },
+          { id: lieuDeTest('pb'), label: 'Bourg B', pos: { x: 10, y: 0 }, scene: { id: 'bourg' } },
         ],
-        routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 30, modes: ['pied'] }],
+        routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 30, modes: ['pied'] }],
       },
     });
     const etat = banc.getState();
@@ -377,7 +379,7 @@ describe('le récit du voyage à l’écran (`Projection.recit`, #4574)', () => 
       ? [e.id, e.nom, e.elements.map((l) => (l.type === 'ligne' ? [l.texte, l.ton] : l.type))]
       : [e.id, ...(e.type === 'ligne' ? [e.texte, e.ton] : [e.type])]);
   };
-  const base = { depart: 'pa', arrivee: 'pb', route: 'r1', mode: 'pied' } as const;
+  const base = { depart: lieuDeTest('pa'), arrivee: lieuDeTest('pb'), route: 'r1', mode: 'pied' } as const;
   const jour = { kmFrom: 0, kmTo: 11.7, hours: 5.6, lines: [{ entree: ligneDeTexte('Une ornière casse l’allure.', { ton: 'echec' }) }, { entree: ligneDeTexte('La route est calme.') }] };
 
   it('arrivée : le titre, la route élidée, la durée exacte du voyage, sans les journées ni la suite', () => {
@@ -467,7 +469,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     const sonder = { kind: 'test', test: { skill: { id: 'intuition' }, difficulty: 'difficile', label: 'Quelque chose cloche' }, reussite: { kind: 'sequence', etapes: [] }, echec: { kind: 'sequence', etapes: [] } };
     const dialogue = { id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Une chambre ?', choices: [
       { id: 'sonder', label: 'La sonder', flow: sonder },
-      { id: 'chambre', label: 'Prendre une chambre', cost: { silver: 5 } },
+      { id: 'chambre', label: 'Prendre une chambre', prix: { montant: { brass: 60 }, payeur: 'groupe' } },
       { id: 'partir', label: 'Partir' },
     ] }] } as unknown as Dialogue;
     banc.setState({ dialogue: ouvrirDialogue(banc.getState(), dialogue, 'aubergiste') });
@@ -476,7 +478,7 @@ describe('la conversation à l’écran (`Projection.conversation`, #4574)', () 
     expect(zones['dialogue.orateur'].map((l) => l.texte)).toEqual(['Isolde']);
     expect(zones['dialogue.reponses'].map((b) => [b.id, b.libelle, b.refus])).toEqual([
       ['reponse/sonder', '[Intuition — Difficile (−20)] La sonder', null],
-      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent pour cette option.'],
+      ['reponse/chambre', 'Prendre une chambre 5/–', 'Pas assez d’argent : il faut 5/–.'],
       ['reponse/partir', 'Partir', null],
     ]);
   });

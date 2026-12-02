@@ -8,7 +8,7 @@ import { t } from '../i18n';
 import { ouvrirLeBanc } from './banc.testkit';
 import { refusDuChoixNomme, reglageDuChoixDeFenetre, semaineAReprendre } from './choixDeFenetre';
 import { DESIGNATIONS } from './designations';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import { choixDInterlude, cloturesDInterlude } from './interludeFlow';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { choixDeLaBataille, type MassBattleState } from './massBattleFlow';
@@ -16,6 +16,9 @@ import { flowFromEffects } from './monde/flow';
 import { emptyScene } from './monde/scene';
 import { seaActivitiesCatalog, validationsDeLaSemaineEnMer } from './seaActivities';
 import { brouillonDe, refusDeConfirmerLActivite } from './verdictsDInterlude';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 type SortDeTest = NonNullable<LivreDeTest['spells.json']>[number];
 
@@ -109,7 +112,7 @@ it('valide la semaine avec l’activité ouverte dans le catalogue de la partie'
     party: [heros],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     travelPlan: {
-      routeId: 'traversee', fromPlaceId: 'port-depart', toPlaceId: 'port-arrivee', mode: 'mer',
+      routeId: 'traversee', fromPlaceId: lieuDeTest('port-depart'), toPlaceId: lieuDeTest('port-arrivee'), mode: 'mer',
       km: 80, kmDone: jour.kmTo, hoursPerDay: jour.hours, interrupted: false,
     },
     pendingSeaActivities: {
@@ -166,7 +169,7 @@ it('désigne chaque site et ses fouilles dans le catalogue de la partie', () => 
 it('nomme le dépôt choisi même après le départ du héros d’un autre dépôt', () => {
   const heros = combattantDeTest({ id: 'heros-present', label: 'Hilde', kind: 'heros' });
   const etatDesDepots: Pick<Jeu, 'battle' | 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'bank'> & CatalogueDeLaPartie = {
-    battle: null, party: [heros], possessions: [], compagnies: [], compagnieDuGroupe: null,
+    battle: null, party: [heros], possessions: [], compagnies, compagnieDuGroupe,
     bank: [
       { uid: 'depot-orphelin', heroId: 'heros-renvoye', kind: 'planque', brass: 24, rate: 0 },
       { uid: 'depot-valide', heroId: heros.id, kind: 'planque', brass: 48, rate: 0 },

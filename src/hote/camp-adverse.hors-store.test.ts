@@ -26,7 +26,7 @@ import { limiteDeCritiques } from '../engine/conditions';
 const ENTREES = { graine: 5252, regles: {}, cadence: 'auto', desFixes: false } as const;
 const TAILLE = 12;
 /** Le jeu ouvert : douze héros au groupe, sans format de contenu. */
-const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null } as const;
+const JEU = { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null } as const;
 const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => `${prefixe}${i + 1}`);
 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
@@ -151,7 +151,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
       refuse({ rencontre: 'bataille' }, t('combat.refus.adversaireAttendu', { id: 'bataille' }));
       refuse({ rencontre: 'gobelins', adversaire: { compagnie: o.candidats, membres: ['c1'] } }, t('combat.refus.adversaireSansEmplacement', { id: 'gobelins' }));
       refuse({ rencontre: 'bataille', adversaire: { compagnie: 'inconnue', membres: ['c1'] } }, t('combat.refus.compagnieInconnue', { id: 'inconnue' }));
-      refuse({ rencontre: 'bataille', adversaire: { compagnie: o.bande, membres: ['b1'] } }, t('combat.refus.compagnieDuGroupe', { id: o.bande }));
+      refuse({ rencontre: 'bataille', adversaire: { compagnie: o.bande, membres: ['b1'] } }, t('combat.refus.compagnieDuGroupe', { nom: t('compagnie.duGroupe') }));
       refuse({ rencontre: 'bataille', adversaire: { compagnie: o.candidats, membres: [] } }, t('combat.refus.adversaireVide'));
       refuse({ rencontre: 'bataille', adversaire: { compagnie: o.candidats, membres: [...ids(TAILLE, 'c'), 'b1'] } }, t('combat.refus.adversaireTropNombreux', { n: TAILLE + 1, max: TAILLE }));
       refuse({ rencontre: 'bataille', adversaire: { compagnie: o.candidats, membres: ['b1'] } }, t('combat.refus.membreHorsReserve', { id: 'b1', compagnie: o.candidats }));

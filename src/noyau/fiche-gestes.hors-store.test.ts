@@ -22,6 +22,8 @@ import { t } from '../i18n';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -124,7 +126,7 @@ describe('supprimerLaPanoplie — le verdict (`refusDeSupprimerSet`) est celui d
 });
 
 describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, co-localisation) est celui des gestes', () => {
-  const mule = (ownerId: string, location: Possession['location'] = { kind: 'avec-le-groupe' }): Possession =>
+  const mule = (ownerId: string, location: Possession['location'] = { kind: 'avec-son-proprietaire' }): Possession =>
     ({ uid: 'pos-1', ownerId, nature: 'bete', ref: { id: 'mule' }, location, items: [] }) as Possession;
 
   it('en combat, le héros ne donne pas son armure portée à sa mule (le verrou d’`equiperLObjet` ne se contourne pas)', () => {
@@ -154,7 +156,7 @@ describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, 
   it('hors combat : vers une mule laissée ailleurs, refusé ; vers soi-même, refusé avec sa propre raison', () => {
     const heros = heroDuDuel();
     const objet = (heros.items ?? [])[0];
-    avecPartie({ ...etatInitialDuJeu(), party: [heros], possessions: [mule(heros.id, { kind: 'au-lieu', placeId: 'altdorf' })] }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros], possessions: [mule(heros.id, { kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] }, (partie) => {
       const loin = partie.envoyer({ type: 'transmettreLObjet', args: [objet.uid, 'pos-1'] });
       expect(partie.etat().possessions[0].items, 'l’objet a voyagé jusqu’à la mule laissée ailleurs').toEqual([]);
       expect(lignesDuJournal(loin)).toEqual([t('pf.giveNotColocated', { from: nomDe(heros), to: possessionLabel(partie.etat().possessions[0]), item: objet.label })]);
@@ -212,7 +214,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
 describe('deplacerLaCargaison — co-localisation des porteurs de cargaison (`carriersColocated`)', () => {
   it('hors carte, la cale du navire et la mule, tous deux avec le groupe, échangent leur vrac', () => {
     const h = heroDuDuel();
-    const mule = { uid: 'pos-mule', ownerId: h.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-le-groupe' }, items: [], cargo: [] } as unknown as Possession;
+    const mule = { uid: 'pos-mule', ownerId: h.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [] } as unknown as Possession;
     const vessel = { vehicleId: 'barge-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 10, basePriceGold: 1 }] } as unknown as EtatDeJeu['vessel'];
     avecPartie({ ...etatInitialDuJeu(), party: [h], possessions: [mule], vessel, worldMap: null }, (partie) => {
       partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'pos-mule', 2] });
@@ -324,7 +326,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
 });
 
 describe('gestes de possession — le verdict (`refusGestePossession`) est celui des cinq gestes', () => {
-  const mule: Possession = { uid: 'pos-1', ownerId: 'h1', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession;
+  const mule: Possession = { uid: 'pos-1', ownerId: 'h1', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
   const navire = (location: Possession['location']): Possession => ({
     uid: 'pos-2', ownerId: 'h1', nature: 'navire', vehicleId: 'barge-fluviale', location, items: [],
     naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
@@ -332,12 +334,12 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   const heros = () => ({ ...heroDuDuel(), id: 'h1' });
 
   it('embarquer sur un navire laissé à quai ailleurs : refusé, la mule reste avec le groupe', () => {
-    const etat = { ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'au-lieu', placeId: 'altdorf' })] };
+    const etat = { ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } })] };
     avecPartie(etat, (partie) => {
       const attendu = refusGestePossession(partie.etat(), mule.uid, { kind: 'embarquer', hostUid: 'pos-2' });
       expect(attendu).toBe(t('pos.ailleurs', { chose: possessionLabel(partie.etat().possessions[1]) }));
       const appel = partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
-      expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-son-proprietaire' });
       expect(lignesDuJournal(appel)).toEqual([attendu]);
       expect(ciblesDEmbarquement(partie.etat(), mule.uid)).toEqual({ cibles: [], refus: t('pos.aucunNavire') });
     });
@@ -346,31 +348,31 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   it('laisser sans lieu courant (hors campagne) : refusé, la mule ne part nulle part', () => {
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule] }, (partie) => {
       const appel = partie.envoyer({ type: 'remiserLaPossession', args: [mule.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
       expect(lignesDuJournal(appel)).toEqual([t('pos.aucunLieu')]);
     });
   });
 
   it('reprendre une possession laissée à un AUTRE Lieu que celui du groupe : refusé ; au bon Lieu, elle revient', () => {
-    const aAltdorf = { ...mule, location: { kind: 'au-lieu', placeId: 'altdorf' } } as Possession;
+    const aAltdorf = { ...mule, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } } } as Possession;
     const carte = { places: [{ id: 'altdorf' }, { id: 'ubersreik' }] } as unknown as EtatDeJeu['worldMap'];
-    const etat = (lieu: string) => ({ ...etatInitialDuJeu(), lieu, party: [heros()], possessions: [aAltdorf], worldMap: carte });
+    const etat = (lieu: string) => ({ ...etatInitialDuJeu(), ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }), party: [heros()], possessions: [aAltdorf], worldMap: carte });
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
-      expect(partie.etat().possessions[0].location, 'la mule a rejoint le groupe depuis un autre Lieu').toEqual({ kind: 'au-lieu', placeId: 'altdorf' });
+      expect(partie.etat().possessions[0].location, 'la mule a rejoint le groupe depuis un autre Lieu').toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
       expect(lignesDuJournal(appel)).toEqual([t('pos.ailleurs', { chose: possessionLabel(aAltdorf) })]);
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
     });
   });
 
   it('débarquer d’un navire laissé à un autre Lieu : refusé (la mule ne contourne pas « Reprendre ») ; au Lieu du navire, elle débarque', () => {
-    const aQuai = navire({ kind: 'au-lieu', placeId: 'altdorf' });
+    const aQuai = navire({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
     const aBord = { ...mule, location: { kind: 'embarquee', hostUid: 'pos-2' } } as Possession;
     const carte = { places: [{ id: 'altdorf' }, { id: 'ubersreik' }] } as unknown as EtatDeJeu['worldMap'];
-    const etat = (lieu: string) => ({ ...etatInitialDuJeu(), lieu, party: [heros()], possessions: [aBord, aQuai], worldMap: carte });
+    const etat = (lieu: string) => ({ ...etatInitialDuJeu(), ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest(lieu) }), party: [heros()], possessions: [aBord, aQuai], worldMap: carte });
     avecPartie(etat('ubersreik'), (partie) => {
       const appel = partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
       expect(partie.etat().possessions[0].location, 'la mule a quitté un navire resté à Altdorf').toEqual({ kind: 'embarquee', hostUid: 'pos-2' });
@@ -378,27 +380,17 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
     });
   });
 
   it('embarquer sur un navire à quai AU LIEU COURANT : accepté (même règle que pour le quitter)', () => {
-    const aQuai = navire({ kind: 'au-lieu', placeId: 'altdorf' });
+    const aQuai = navire({ kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } });
     const carte = { places: [{ id: 'altdorf' }] } as unknown as EtatDeJeu['worldMap'];
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, aQuai], worldMap: carte, lieu: 'altdorf' }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, aQuai], worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) }, (partie) => {
       expect(ciblesDEmbarquement(partie.etat(), mule.uid).cibles.map((p) => p.uid)).toEqual(['pos-2']);
       partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'embarquee', hostUid: 'pos-2' });
-    });
-  });
-
-  it('un immeuble ne se reprend pas, même au bon Lieu', () => {
-    const maison = { uid: 'pos-1', ownerId: 'h1', nature: 'immeuble', ref: {}, location: { kind: 'au-lieu', placeId: 'altdorf' }, items: [] } as unknown as Possession;
-    const carte = { places: [{ id: 'altdorf' }] } as unknown as EtatDeJeu['worldMap'];
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [maison], worldMap: carte, lieu: 'altdorf' }, (partie) => {
-      const appel = partie.envoyer({ type: 'recupererLaPossession', args: [maison.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'au-lieu', placeId: 'altdorf' });
-      expect(lignesDuJournal(appel)).toEqual([t('pos.immeubleImmobile')]);
     });
   });
 
@@ -415,15 +407,15 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
 
   it('une possession dont le propriétaire n’est pas du groupe ne se déplace pas', () => {
     const orpheline = { ...mule, ownerId: 'parti' } as Possession;
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [orpheline, navire({ kind: 'avec-le-groupe' })] }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [orpheline, navire({ kind: 'avec-son-proprietaire' })] }, (partie) => {
       partie.envoyer({ type: 'embarquer', args: [orpheline.uid, 'pos-2'] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
       expect(refusGestePossession(partie.etat(), orpheline.uid, { kind: 'abandonner' })).toBe(t('pos.horsDuGroupe'));
     });
   });
 
   it('témoin : sur un navire du groupe, la mule embarque', () => {
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'avec-le-groupe' })] }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'avec-son-proprietaire' })] }, (partie) => {
       expect(ciblesDEmbarquement(partie.etat(), mule.uid).cibles.map((p) => p.uid)).toEqual(['pos-2']);
       partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'embarquee', hostUid: 'pos-2' });

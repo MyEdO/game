@@ -5,18 +5,18 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { applierDe } from './cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
-import { setRule } from '../engine/policy';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { lignesDeLApplier } from './cascade.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -381,8 +381,8 @@ describe('Effet openPort (#93 — MÊME chemin que l’accostage en mer)', () =>
   const worldMap: WorldMap = {
     id: 'm', label: 'Carte',
     places: [
-      { id: 'sans-port', label: 'Village', pos: { x: 0, y: 0 }, scene: { id: 'sc-village' } },
-      { id: 'avec-port', label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'sc-port' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
+      { id: lieuDeTest('sans-port'), label: 'Village', pos: { x: 0, y: 0 }, scene: { id: 'sc-village' } },
+      { id: lieuDeTest('avec-port'), label: 'Erengrad', pos: { x: 10, y: 0 }, scene: { id: 'sc-port' }, port: { taille: 3, richesse: 3, production: ['bois-mer'] } },
     ],
     routes: [],
   };
@@ -392,31 +392,31 @@ describe('Effet openPort (#93 — MÊME chemin que l’accostage en mer)', () =>
   });
 
   it('lieu SANS profil de port : aucune relâche à terre en attente (résout directement)', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', placeId: 'sans-port' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', lieu: { id: lieuDeTest('sans-port') } }]);
     expect(banc.getState().pendingShoreLeave).toBeNull();
   });
 
   it('lieu AVEC profil de port : ouvre `pendingShoreLeave` — MÊME état que l’accostage en mer', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', placeId: 'avec-port' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', lieu: { id: lieuDeTest('avec-port') } }]);
     expect(banc.getState().pendingShoreLeave?.to.id).toBe('avec-port');
   });
 
   it('placeId inconnu → no-op (aucune casse)', () => {
-    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', placeId: 'zzz' }]);
+    applyEffects(banc.getState, banc.setState, [{ type: 'openPort', lieu: { id: lieuDeTest('zzz') } }]);
     expect(banc.getState().pendingShoreLeave).toBeNull();
   });
 });
 
 describe('Effet openTavernGames (NADJ 16)', () => {
   it('option active → ouvre la modale (state tavernGames posé)', () => {
-    setRule('jeux-de-taverne', true);
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'openTavernGames' }]);
     expect(banc.getState().tavernGames).not.toBeNull();
   });
 
   it('option éteinte → sans effet (comme interlude désactivé)', () => {
-    setRule('jeux-de-taverne', false);
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false }));
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'openTavernGames' }]);
     expect(banc.getState().tavernGames).toBeNull();

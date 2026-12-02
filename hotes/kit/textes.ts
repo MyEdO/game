@@ -1,0 +1,37 @@
+/**
+ * Les textes du kit (#5220) : titre de panneau, nom, sous-titre, rubrique, ligne libellé-valeur (et la mesure), étiquette.
+ * Chaînes HTML que dessine `kit.css`.
+ */
+import { glose } from './kit';
+
+/** Le titre d'un panneau, ou d'un écran hors cartouche (`ecran`, la forme du cartouche de titre). */
+export const titre = ({ texte, ecran = false }: { texte: string; ecran?: boolean }) =>
+  `<div class="titre${ecran ? ' ecran' : ''} gothique" data-primitive="titre">${texte}</div>`;
+
+/** Le nom d'une personne, d'un lieu, d'un objet, à sa taille. */
+export const nom = ({ texte, taille = 'moyen' }: { texte: string; taille?: 'grand' | 'moyen' | 'petit' }) =>
+  `<div class="nom-propre ${taille} gothique" data-primitive="nom">${texte}</div>`;
+
+/** Ce qu'est ce que nomme le titre ou le nom au-dessus de lui. */
+export const sousTitre = ({ texte }: { texte: string }) => `<div class="sous-titre" data-primitive="sousTitre">${texte}</div>`;
+
+/** L'intertitre d'un bloc, sa note et ce qui se pose à sa fin ; un trait voulu est un `filet()` posé au-dessus. */
+export const rubrique = ({ texte, note = '', fin = '' }: { texte: string; note?: string; fin?: string }) =>
+  `<div class="rub" data-primitive="rubrique">${texte}${note ? ` ${glose(note)}` : ''}${fin}</div>`;
+
+/** Une ligne libellé-valeur : `courante`, la valeur à droite ; `empilee`, la valeur dessous ; `mesure`, la valeur « x / y »
+ *  à droite et, collée dessous (`dessous`), sa jauge ou son rang de pas ; `tabulaire`, la rangée d'un tableau. `format` :
+ *  `nombre`, la valeur en chiffres ; `etat` : `somme`, `tombee`, `seuil` ou `grise`. */
+export interface Ligne {
+  libelle: string; valeur: string; variante?: 'courante' | 'empilee' | 'mesure' | 'tabulaire'; format?: 'texte' | 'nombre';
+  dessous?: string; etat?: '' | 'somme' | 'tombee' | 'seuil' | 'grise';
+}
+export const ligne = ({ libelle, valeur, variante = 'courante', format = 'texte', dessous = '', etat = '' }: Ligne) =>
+  variante === 'tabulaire'
+    ? `<tr class="libelle-valeur tabulaire${etat ? ` ${etat}` : ''}" data-primitive="ligne"><td>${libelle}</td><td class="valeur ${format}">${valeur}</td></tr>`
+    : `<div class="libelle-valeur ${variante}${etat ? ` ${etat}` : ''}" data-primitive="ligne">${rubrique({ texte: libelle })}<div class="valeur ${format}">${valeur}</div>${dessous}</div>`;
+
+/** L'étiquette : `rectangle`, `pastille` ou `compte` (en chiffres) ; `teinte` or, cire ou fer, sinon au repos ; `valeur` :
+ *  le nombre qui suit le texte. */
+export const etiquette = ({ texte, variante = 'rectangle', teinte = '', valeur }: { texte: string; variante?: 'rectangle' | 'pastille' | 'compte'; teinte?: '' | 'or' | 'cire' | 'fer'; valeur?: number | string }) =>
+  `<span class="etiquette ${variante}${teinte ? ` ${teinte}` : ''}" data-primitive="etiquette">${texte}${valeur == null ? '' : `<em>${valeur}</em>`}</span>`;

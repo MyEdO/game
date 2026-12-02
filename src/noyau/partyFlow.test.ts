@@ -23,6 +23,10 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { catalogueDuBanc } from './banc.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 const CAT = catalogueDuBanc();
 
@@ -30,7 +34,7 @@ const CAT = catalogueDuBanc();
  *  les deux ; `poserLApparence` (loadout, héros seul) ne lit/écrit que `party` (via mutLoadout). Le `set`
  *  fonctionnel de Zustand est miroité (merge du partiel renvoyé). */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
-  let state = { party, compagnies: [], possessions, campaignNarratif: emptyNarratif(), ecrireAuJournal: () => {} } as unknown as JeuDuNoyau;
+  let state = { party, compagnies, compagnieDuGroupe, possessions, campaignNarratif: emptyNarratif(), ecrireAuJournal: () => {} } as unknown as JeuDuNoyau;
   const get: Get = () => state;
   const set: Set = (p) => { state = { ...state, ...(typeof p === 'function' ? p(state) : p) }; };
   return { get, set };
@@ -40,7 +44,7 @@ function makeHarness(party: Combatant[], possessions: Possession[] = []): { get:
 function makeMulePossession(items: ItemInstance[]): Possession {
   return {
     uid: 'pos-1', ownerId: 'h1', label: 'Grisette', nature: 'bete', ref: { id: 'mule' },
-    location: { kind: 'avec-le-groupe' }, items,
+    location: { kind: 'avec-son-proprietaire' }, items,
   } as unknown as Possession;
 }
 
@@ -330,10 +334,10 @@ describe('généralisation porteur (#620 SOCLE POSSESSIONS T1-e) — héros OU p
 });
 
 describe('transmettreLObjet — invariant de CO-LOCALISATION (#723, garde store, source de vérité)', () => {
-  it('héros→possession « avec-le-groupe » : co-localisés, l’objet arrive', () => {
+  it('héros→possession « avec-son-proprietaire » : co-localisés, l’objet arrive', () => {
     const it: ItemInstance = { uid: 'lanterne', label: 'Lanterne', kind: 'misc', qualities: [], enc: 1, equipped: false } as unknown as ItemInstance;
     const hero = { ...twoHeroes([it]).from };
-    const mule = makeMulePossession([]); // location par défaut : avec-le-groupe
+    const mule = makeMulePossession([]); // location par défaut : avec-son-proprietaire
     const { get, set } = makeHarness([hero], [mule]);
 
     transmettreLObjet(get, set, 'lanterne', mule.uid);
@@ -345,7 +349,7 @@ describe('transmettreLObjet — invariant de CO-LOCALISATION (#723, garde store,
   it('héros→possession « au-lieu » (à l’écurie ailleurs) : NON co-localisés, NO-OP', () => {
     const it: ItemInstance = { uid: 'lanterne', label: 'Lanterne', kind: 'misc', qualities: [], enc: 1, equipped: false } as unknown as ItemInstance;
     const hero = { ...twoHeroes([it]).from };
-    const mule = { ...makeMulePossession([]), location: { kind: 'au-lieu', placeId: 'altdorf' } } as Possession;
+    const mule = { ...makeMulePossession([]), location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('altdorf') } } } as Possession;
     const { get, set } = makeHarness([hero], [mule]);
 
     transmettreLObjet(get, set, 'lanterne', mule.uid);

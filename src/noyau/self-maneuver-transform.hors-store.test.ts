@@ -5,7 +5,7 @@
  * Fixtures déclarées au seam des datasets : le trait `forme-de-test` et ses deux manœuvres.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
 import { ACTION_CANDIDATES } from './actionRegistry';
@@ -32,7 +32,7 @@ poserLeDataset('traits', (livre) => [...livre,
 ]);
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 const g = () => banc.getState();
 
 /** Le héros au tour, porteur du trait de forme. */

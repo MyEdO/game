@@ -30,6 +30,8 @@ import { pnjAuPreset } from '../../../src/noyau/monde/sceneNpc';
 import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { positionDuGroupe } from '../../../src/noyau/compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -65,7 +67,7 @@ function arriver(lieu: string): void {
   draineCascade(get);
   if (get().travelRecap) get().fenetreFermer('recitDeVoyage');
   expect(get().travelPlan).toBeNull();
-  expect(get().lieu, `arrivée à ${lieu}`).toBe(lieu);
+  expect(positionDuGroupe(get())?.lieu, `arrivée à ${lieu}`).toBe(lieu);
   get().fenetreFermer('ecranDuLieu');
   draineCascade(get);
 }
@@ -81,7 +83,7 @@ function fouillerLeCorps(): void {
 
 /** Le tarif d'auteur du billet, tel que l'offre de départ le lit. */
 function tarifDuBillet(): TarifDePassage {
-  const offre = offreDePassage(map, map.routes.find((r) => r.id === T1)!, 'diligence', 'la-diligence', null, {});
+  const offre = offreDePassage(map, map.routes.find((r) => r.id === T1)!, 'diligence', lieuDeTest('la-diligence'), null, {});
   if (!offre || offre.couvert) throw new Error('aucune offre d’achat au départ de La Diligence');
   return offre.tarif;
 }
@@ -217,7 +219,7 @@ describe('(d) billet abandonné quand le groupe quitte la diligence', () => {
 
 describe('(e) tronçon sans billet d’auteur : tarif au km (LDB 51 l.178)', () => {
   it('Sept Rayons → Altdorf : 115 km × 1 sou au toit, × 2 en intérieur, par passager', () => {
-    const offre = offreDePassage(map, map.routes.find((r) => r.id === T3)!, 'diligence', 'auberge-des-sept-rayons', null, {});
+    const offre = offreDePassage(map, map.routes.find((r) => r.id === T3)!, 'diligence', lieuDeTest('auberge-des-sept-rayons'), null, {});
     if (!offre || offre.couvert) throw new Error('aucune offre au départ des Sept Rayons');
     expect(offre.vendeurPresetId).toBeUndefined();
     expect(offre.suite).toEqual([]);
@@ -247,7 +249,7 @@ describe('(f) validation du billet au chargement', () => {
     t2.billets = { diligence: { prix: { exterieur: 10 }, maison: 'second billet' } };
     expect(refus(d)).toMatch(/par deux billets/);
     delete t2.from;
-    t2.billets.diligence!.depuis = { id: 'auberge-des-sept-rayons' };
+    t2.billets.diligence!.depuis = { id: lieuDeTest('auberge-des-sept-rayons') };
     expect(refus(d), 'le sens inverse est un autre tronçon').toBe('');
   });
   it('une suite vers une route inconnue est refusée', () => {
@@ -259,7 +261,7 @@ describe('(f) validation du billet au chargement', () => {
     const d = doc();
     delete d.worldMap!.routes.find((r) => r.id === T1)!.from;
     expect(refus(d)).toMatch(/double sens/);
-    billet(d).depuis = { id: 'la-diligence' };
+    billet(d).depuis = { id: lieuDeTest('la-diligence') };
     expect(refus(d)).toBe('');
   });
   it('un vendeur qui n’est pas un preset du narratif est refusé', () => {

@@ -19,6 +19,7 @@
  * Une péripétie qui déclenche un combat/une transition INTERROMPT le voyage : `travelPlan` mémorise
  * la progression (`kmDone`) et la carte propose « Reprendre le voyage » (`reprendreLeVoyage`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import { battleRng } from './battleRng';
 import { garanti } from '../lib/garanti';
 import { buildAuthorPerilSteps } from './authorPerils';
@@ -77,6 +78,7 @@ import { rangerLesEvenements } from './evenementDuJour';
 import { jouerLaJournee, type TableStepDef, type TableStepRow } from './cascade';
 import { rollSansPilote, monoStep, surfaceOf, tableStep, pousseSi } from './rollSeam';
 import { t } from '../i18n';
+import { positionDuGroupe } from './compagnies';
 import { WORLD_STEP_OWNER, type CascadeStep, type PendingCascade } from './pendings';
 import { type RecapLine, recapDe } from './recapLine';
 import { phaseOfKind } from './recapLine';
@@ -137,8 +139,8 @@ export type TravelThen =
  *  l'interruption (péripétie) et à l'arrêt (surcharge). */
 export interface TravelRecap {
   /** Les lieux de départ et d'arrivée et la route du trajet, par leur id. */
-  depart: string;
-  arrivee: string;
+  depart: IdDeLieu;
+  arrivee: IdDeLieu;
   route: string;
   mode: TravelMode;
   status: 'arrived' | 'interrupted' | 'stalled';
@@ -158,8 +160,8 @@ export interface TravelRecap {
  *  par `transportCost` : le plan n'en porte pas trace, aucune reprise ne la relit. */
 export interface TravelPlan {
   routeId: string;
-  fromPlaceId: string;
-  toPlaceId: string;
+  fromPlaceId: IdDeLieu;
+  toPlaceId: IdDeLieu;
   mode: TravelMode;
   /** Heure de jeu (`gameTime`) au DÉPART d'un voyage TERRESTRE — la durée de son récapitulatif en part. */
   departAt?: number;
@@ -358,7 +360,7 @@ export interface DevisDeTrajet {
   passage: { offre: OffreDePassage | null; classeId: string; cost: Money | null; abordable: boolean } | null;
 }
 
-export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: string, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
+export function devisDeTrajet(s: Jeu, route: MapRoute, fromId: IdDeLieu, mode: TravelMode, opts: OptionsDeDepart = {}): DevisDeTrajet {
   const map = garanti(s.worldMap, route.id, 'carte du monde du trajet');
   const base = baseHoursPerDay(map);
   const hours = mode === 'pied'
@@ -471,7 +473,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
       return;
     }
     const seaPlan = garanti(buildSeaPlan(get, routeId, from.id, to.id, route, seaOpts), routeId, 'plan de traversée (`refusDuDepartEnMer`)');
-    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu });
+    set({ travelPlan: seaPlan, worldMapOpen: false, travelRecap: null, billetEnMain, ...quitterLeLieu(get()) });
     log(get, set, [ligneDeTexte(t('tf.departEnMer', { ship: nomDe(seaPlan.vehicle!), to: to.label, km: route.km }))]);
     runSeaDay(get, set);
     return;
@@ -491,7 +493,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     }
     set({
       travelPlan: riverPlan, worldMapOpen: false, travelRecap: null,
-      billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu, ...appareillage,
+      billetEnMain: billetApresDepart(billetEnMain, routeId, mode), ...quitterLeLieu(get()), ...appareillage,
     });
     log(get, set, [ligneDeTexte(t('tf.departFluvial', { ship: nomDe(riverPlan.vehicle!), to: to.label, km: route.km }))]);
     runRiverDays(get, set);
@@ -533,7 +535,7 @@ export function partirEnVoyage(get: Get, set: Set, routeId: string, mode: Travel
     postes: rule('voyage-etapes') ? stageAssignmentFromRoles(party) : undefined,
     ...(vehicle ? { vehicle } : {}),
   };
-  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu });
+  set({ travelPlan: plan, worldMapOpen: false, travelRecap: null, billetEnMain: billet, ...quitterLeLieu(get()) });
   const allureLabel = allure ? t('tf.fragmentDAllure', { allure: allureName(allure).toLowerCase() }) : '';
   log(get, set, [ligneDeTexte(t('tf.depart', { to: to.label, km: route.km, mode: travelModeLabels()[mode].toLowerCase(), allure: allureLabel }))]);
   runTravelDays(get, set);
@@ -631,7 +633,7 @@ function runTravelDays(get: Get, set: Set): void {
       set({ travelPlan: null });
       log(get, set, [ligneDeTexte(t('tf.arrivee', { to: to.label })), ...travelArrivalCare(get, set), ...declareArrivalDiseases(get, set, atStart)]);
       finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-      arriverAuLieu(set, to);
+      arriverAuLieu(get, set, to);
       return;
     }
 
@@ -936,7 +938,7 @@ export function continueTravelDayAfterCascade(get: Get, set: Set, done?: Pending
     if (recapDay) recapDay.lines.push(...recapDe(care));
     log(get, set, [ligneDeTexte(t('tf.arrivee', { to: ctx.toLabel })), ...care]);
     finishRecap(get, set, recap, 'arrived', undefined, dureeMin);
-    arriverAuLieu(set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
+    arriverAuLieu(get, set, garanti(placeById(get().worldMap!, plan.toPlaceId), plan.toPlaceId, 'lieu d’arrivée'));
     return true;
   }
   // Nuit en route : HALTE — fenêtre `repos` (auberge de relais si la route en a, sinon campement). Le
@@ -1303,9 +1305,9 @@ function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
   let touched = false;
   const possessions = get().possessions.map((p) => {
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury) : undefined;
-    if (!eff || eff.notHealedByCare) return p; // séquelle hors de portée des soins d'étape (Patte brisée)
     const h = heroById.get(p.ownerId);
-    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p), owner: h ? t('tf.fragmentDeCavalier', { name: nomDe(h) }) : '', soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
+    if (!eff || eff.notHealedByCare || !h || p.location.kind !== 'avec-son-proprietaire') return p; // séquelle hors de portée des soins d'étape (Patte brisée), ou bête hors du groupe
+    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p), owner: nomDe(h), soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
     touched = true;
     return { ...p, mountInjury: undefined };
   });
@@ -1332,10 +1334,11 @@ function applyEreintant(get: Get, set: Set, avant: EntreeDuJournal[] = []) {
   return { applique: [...avant, ...lines], insert };
 }
 
-/** Pourquoi la carte du monde ne s'ouvre pas : en combat, ou sans carte ; `null` sinon. Verdict de `ouvrirLaCarte` et de
- *  l'effet `openWorldMap`. PUR. */
-export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap'>): string | null {
-  return refusEnCombat('carte.refus.enCombat')(s) ?? (s.worldMap ? null : t('carte.refus.sansCarte'));
+/** Pourquoi la carte du monde ne s'ouvre pas : en combat, sans carte, ou le groupe ni à un lieu ni en route ; `null`
+ *  sinon. Verdict de `ouvrirLaCarte`, de l'effet `openWorldMap` et du geste d'exploration (`gestesSansScene`). PUR. */
+export function refusDOuvrirLaCarte(s: Pick<Jeu, 'battle' | 'worldMap' | 'travelPlan' | 'compagnies' | 'compagnieDuGroupe'>): string | null {
+  return refusEnCombat('carte.refus.enCombat')(s)
+    ?? (!s.worldMap ? t('carte.refus.sansCarte') : positionDuGroupe(s) || s.travelPlan ? null : t('carte.refus.horsDesLieux'));
 }
 
 export function creerActionsDuVoyage(get: Get, set: Set) {

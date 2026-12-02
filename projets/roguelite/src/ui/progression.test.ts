@@ -12,7 +12,7 @@ import { createHero } from '../../../../src/engine/character';
 import { casesDuNiveau, testValue } from '../../../../src/noyau';
 import { ecranDuHeros, progressionDuHeros } from './fiche';
 import { panneauDeService } from './services';
-import { esc } from './pieces';
+import { esc } from '../../../../hotes/kit/kit';
 import { alchimiste4eAvecMetiers, heros4e, recrue5e } from '../jeu/recrue5e.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());

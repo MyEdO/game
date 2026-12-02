@@ -719,9 +719,7 @@ Le capitaine Erwin Blücher est l'une de ces personnes qui sont là depuis si lo
 Blücher est homme courtaud, aux cheveux bruns clairsemés et grisonnants. Suite à de trop nombreux combats, son nez est plat et sa forte consommation d'alcool est à l'origine de son teint rougeaud.
 
 
-<span id="page-74-0"></span>
-
-|   | ERWIN BLÜCHER – OFFICIER (OR 1) |    |    |    |    |    |     |     |    |     |    |
+<span id="page-74-0"></span>|   | ERWIN BLÜCHER – OFFICIER (OR 1) |    |    |    |    |    |     |     |    |     |    |
 |---|---------------------------------|----|----|----|----|----|-----|-----|----|-----|----|
 | M | CC                              | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B  |
 | 4 | 55                              | 24 | 48 | 59 | 48 | 27 | 28  | 39  | 41 | 50  | 18 |

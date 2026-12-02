@@ -29,6 +29,8 @@ import { cliquerSurLeCombattant } from './combatOrParty';
 import { pratiquer } from './interlude.testkit';
 import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /**
  * CÂBLAGE des Tests nommés (#2779, #1173) : la compétence et la Difficulté d'un Test que nomme une règle
@@ -227,7 +229,7 @@ describe('Tests nommés — compétence et Difficulté de la fiche, posées par 
     banc.setState({ party: [hero], interlude: null, bank: [], pendingOrders: [], pendingActivity: null });
     g().lancerLaScene(testScene());
     banc.abandonner();
-    banc.setState({ worldMap: { id: 'w', label: 'Monde', places: [{ id: 'altdorf', label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] }, lieu: 'altdorf' });
+    banc.setState({ worldMap: { id: 'w', label: 'Monde', places: [{ id: lieuDeTest('altdorf'), label: 'Altdorf', pos: { x: 50, y: 50 }, scene: { id: testScene().id } }], routes: [] }, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }) });
     g().ouvrirLInterlude(3);
     draineCascade(g);
     const itl = g().interlude!;

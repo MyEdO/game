@@ -10,7 +10,6 @@ import {
   cederLaPossession,
   apprendreLeTrait,
   possessionsByOwner,
-  possessionsByLocation,
   monterLaBete,
   quitterLaSelle,
   refusGestePossession,
@@ -27,17 +26,20 @@ import type { JeuDuNoyau } from './machinerieDuNoyau';
 import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { creerFabriqueDIds } from './idsDuMonde';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
+
+const initial = etatInitialDuJeu();
 
 /** Harnais MINIMAL (get/set) — même patron que `bourseFlow.test.ts`/`partyFlow.test.ts`. */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
   let state = {
     party,
     possessions,
-    compagnies: [],
-    compagnieDuGroupe: null,
+    compagnieDuGroupe: initial.compagnieDuGroupe,
+    ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
     gameTime: 0,
-    lieu: 'lieu-1',
     ecrireAuJournal: () => {},
     net: initialNet(),
     successionDeDestinee: etatInitialDuJeu().successionDeDestinee,
@@ -56,7 +58,7 @@ type NavirePossession = Extract<Possession, { nature: 'navire' }>;
 const barge = (ownerId: string): Omit<NavirePossession, 'uid'> => ({
   nature: 'navire',
   ownerId,
-  location: { kind: 'avec-le-groupe' },
+  location: { kind: 'avec-son-proprietaire' },
   items: [],
   vehicleId: 'barge-fluviale',
   naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
@@ -71,7 +73,7 @@ const vehicule = (
 ): Omit<VehiculePossession, 'uid'> => ({
   nature: 'vehicule',
   ownerId,
-  location: { kind: 'avec-le-groupe' },
+  location: { kind: 'avec-son-proprietaire' },
   items: [],
   vehicleId,
   cargo,
@@ -90,7 +92,7 @@ type BetePossession = Extract<Possession, { nature: 'bete' }>;
 const mule = (ownerId: string): Omit<BetePossession, 'uid'> => ({
   nature: 'bete',
   ownerId,
-  location: { kind: 'avec-le-groupe' },
+  location: { kind: 'avec-son-proprietaire' },
   items: [],
   ref: { id: 'mule' },
 });
@@ -137,30 +139,30 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     expect(get().possessions.find((p) => p.uid === uid)?.ownerId).toBe('h2');
   });
 
-  it('remiserLaPossession → au-lieu, recupererLaPossession → avec-le-groupe', () => {
+  it('remiserLaPossession → au-lieu, recupererLaPossession → avec-son-proprietaire', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid = ajouterLaPossession(get, set, mule('h1'));
     remiserLaPossession(get, set, uid);
-    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'au-lieu', placeId: 'lieu-1' });
+    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('lieu-1') } });
     recupererLaPossession(get, set, uid);
-    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
-  it('embarquer → embarquee sur hostUid, debarquer → avec-le-groupe', () => {
+  it('embarquer → embarquee sur hostUid, debarquer → avec-son-proprietaire', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid = ajouterLaPossession(get, set, mule('h1'));
     const hostUid = ajouterLaPossession(get, set, barge('h1'));
     embarquer(get, set, uid, hostUid);
     expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'embarquee', hostUid });
     debarquer(get, set, uid);
-    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
   it('embarquer refuse un hôte introuvable — no-op (registre incohérent)', () => {
     const { get, set } = makeHarness([makeHero('h1')]);
     const uid = ajouterLaPossession(get, set, mule('h1'));
     embarquer(get, set, uid, 'pos-inexistant');
-    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(get().possessions.find((p) => p.uid === uid)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
   it('embarquer refuse navire sur navire — nature incompatible (§5)', () => {
@@ -168,7 +170,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     const uidA = ajouterLaPossession(get, set, barge('h1'));
     const uidB = ajouterLaPossession(get, set, barge('h1'));
     embarquer(get, set, uidA, uidB);
-    expect(get().possessions.find((p) => p.uid === uidA)?.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(get().possessions.find((p) => p.uid === uidA)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
   it('embarquer refuse si la capacité libre de l’hôte est dépassée', () => {
@@ -180,7 +182,7 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     expect(get().possessions.find((p) => p.uid === idA)?.location).toEqual({ kind: 'embarquee', hostUid });
     const idB = ajouterLaPossession(get, set, vehicule('h1', 'chariot-leger'));
     embarquer(get, set, idB, hostUid); // 290 (charrette 10+280) déjà + 30 (chariot-leger) > 300
-    expect(get().possessions.find((p) => p.uid === idB)?.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(get().possessions.find((p) => p.uid === idB)?.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 
   it('cederLaPossession pose destroyed=true (la confirmation reste côté appelant)', () => {
@@ -205,15 +207,6 @@ describe('possessionsFlow — registre (#615 SOCLE POSSESSIONS T1-c1)', () => {
     ajouterLaPossession(get, set, mule('h2'));
     expect(possessionsByOwner(get, 'h1')).toHaveLength(1);
     expect(possessionsByOwner(get, 'h2')).toHaveLength(1);
-  });
-
-  it('possessionsByLocation filtre par localisation et exclut les détruites', () => {
-    const { get, set } = makeHarness([makeHero('h1')]);
-    const uid1 = ajouterLaPossession(get, set, mule('h1'));
-    ajouterLaPossession(get, set, { ...mule('h1'), location: { kind: 'au-lieu', placeId: 'l1' } });
-    cederLaPossession(get, set, uid1);
-    expect(possessionsByLocation(get, 'avec-le-groupe')).toHaveLength(0); // uid1 détruite, exclue
-    expect(possessionsByLocation(get, 'au-lieu')).toHaveLength(1);
   });
 });
 

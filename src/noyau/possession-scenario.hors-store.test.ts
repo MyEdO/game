@@ -4,6 +4,7 @@ import { ajouterLaPossession } from './possessionsFlow';
 import { snapshotSave, lireSave, type SaveGame } from './persistance/save';
 import { possessionTotalEnc } from '../engine/possession';
 import type { Possession } from '../engine/possession';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -12,16 +13,16 @@ type VehiculePossession = Extract<Possession, { nature: 'vehicule' }>;
 type BetePossession = Extract<Possession, { nature: 'bete' }>;
 
 const vehicule = (vehicleId: string, cargo: VehiculePossession['cargo']): Omit<VehiculePossession, 'uid'> => ({
-  nature: 'vehicule', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [], vehicleId, cargo,
+  nature: 'vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], vehicleId, cargo,
 });
 
 const bete = (creatureId: string, cargo: BetePossession['cargo']): Omit<BetePossession, 'uid'> => ({
-  nature: 'bete', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [], ref: { id: creatureId }, cargo,
+  nature: 'bete', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: creatureId }, cargo,
 });
 
 /**
  * Scénario-étalon TERRESTRE (§5 spec, T1-c2, #616) : une charrette déposée à l'écurie (`au-lieu`) +
- * une mule chargée voyageant `avec-le-groupe` — porteurs terrestres seuls, aucune embarquée (récursion
+ * une mule chargée voyageant `avec-son-proprietaire` — porteurs terrestres seuls, aucune embarquée (récursion
  * triviale). Vérifie la CONSERVATION de `possessionTotalEnc` à travers un round-trip de sauvegarde
  * (snapshotSave → lireSave) — l'invariant de contenance survit la sérialisation.
  */
@@ -30,7 +31,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 
 describe('scénario-étalon possessions — charrette + mule chargée (terrestre, §5)', () => {
   it('possessionTotalEnc survit à un round-trip snapshotSave → lireSave', () => {
-    const charretteUid = ajouterLaPossession(get, set, { ...vehicule('charrette', [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }]), location: { kind: 'au-lieu', placeId: 'ecurie' } });
+    const charretteUid = ajouterLaPossession(get, set, { ...vehicule('charrette', [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }]), location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } } });
     const muleUid = ajouterLaPossession(get, set, bete('mule', [{ uid: 'lot-2', cargoId: 'vin-eau-de-vie', enc: 4, basePriceGold: 8 }]));
 
     const before = get().possessions;
@@ -49,7 +50,7 @@ describe('scénario-étalon possessions — charrette + mule chargée (terrestre
 
     expect(possessionTotalEnc(charretteAfter, after)).toBe(encCharretteBefore);
     expect(possessionTotalEnc(muleAfter, after)).toBe(encMuleBefore);
-    expect(charretteAfter.location).toEqual({ kind: 'au-lieu', placeId: 'ecurie' });
-    expect(muleAfter.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(charretteAfter.location).toEqual({ kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } });
+    expect(muleAfter.location).toEqual({ kind: 'avec-son-proprietaire' });
   });
 });

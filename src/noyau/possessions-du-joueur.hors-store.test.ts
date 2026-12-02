@@ -24,6 +24,7 @@ import type { Possession } from '../engine/possession';
 import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 const NOMS = { 0: 'Hôte', 1: 'Meneuse', 2: 'Joueur' };
@@ -33,8 +34,8 @@ const SIEGES = { [ALDO.id]: 0, [BRUNA.id]: 2 };
 const OBJET_DE_LA_MULE = itemFromTrappingById('dague', idsDeTest)!;
 const OBJET_DE_BRUNA = itemFromTrappingById('dague', idsDeTest)!;
 /** La mule de Bruna, remisée au lieu, qui porte une dague ; le chien de Bruna, avec le groupe. */
-const MULE: Possession = { uid: 'pos-mule', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'au-lieu', placeId: 'ubersreik' }, items: [OBJET_DE_LA_MULE] } as Possession;
-const CHIEN: Possession = { uid: 'pos-chien', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession;
+const MULE: Possession = { uid: 'pos-mule', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, items: [OBJET_DE_LA_MULE] } as Possession;
+const CHIEN: Possession = { uid: 'pos-chien', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
 
 /** Bruna, une dague sur elle, et ses deux possessions ; la session `net` posée. */
 function etatDuGroupe(net: Partial<NetState>): EtatDeJeu {

@@ -15,6 +15,7 @@ import { effectSchema, refuserLeTesteurHorsDuTest, waterExposureModeSchema } fro
 import { conditionCondCtxSchema } from '../grammaire/campagne';
 import { enumNomme, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
+import { tenantDeFactionSchema } from '../grammaire/faction';
 import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
 import { affinerAvecCatalogues, idDe, recordDIds, ref, refs, type PorteeLocale } from '../grammaire/ref';
 import { refuserLesIndividus } from '../grammaire/reference';
@@ -23,6 +24,8 @@ import { listeSansCle } from '../grammaire/liste-sans-cle';
 import { couvreSchema, PORTEES_DE_LA_SCENE, SCENES_DU_PROJET } from './communs';
 import { entreeDe, type Catalogue } from '../catalogue/catalogue';
 import { signalDuPortSchema } from '../defs/naval-ports';
+import { idDeLieuSchema, idDEtablissementSchema } from '../grammaire/lieu';
+import type { IdDEtablissement } from '../../../lib/idDeLieu';
 
 /** `WindDirection` (`engine/seaWeather.ts`) — cap dominant d'une route maritime (`MDG 13 l.262-270`). */
 export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'Est', ouest: 'Ouest' });
@@ -87,23 +90,28 @@ export const landMarketProfileSchema = nommerChamps(z.strictObject({
 
 /** Les établissements d'un lieu (`MapPlace.services`), que désigne hors du catalogue le point d'intérêt de son plan
  *  (`PlacePoi.service`) ; le lieu l'ouvre (`mapPlaceSchema`). #4277 */
-export const SERVICES_DU_LIEU = { collection: 'services', catalogue: 'établissements du lieu' } as const satisfies PorteeLocale;
+export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 'services', catalogue: 'établissements du lieu' };
 
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et offres d'auberge d'un établissement
- *  d'hébergement ; `offres` absent : les offres du livre ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 */
+ *  d'hébergement ; `offres` absent : les offres du livre ; `scene` : la scène de l'établissement, l'unique lien
+ *  établissement → scène ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
 export const placeServiceSchema = nommerChamps(z.strictObject({
-  id: z.string(),
+  id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
   rest: reposDAubergeSchema.optional(),
+  scene: ref(SCENES_DU_PROJET).optional(),
+  tenant: tenantDeFactionSchema.optional(),
+  presences: refs('faction').optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, ...META_DE_L_ACCES });
+}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 const libelleDuPoiSchema = z.string();
 
 /** `PlacePoi` (#345) — marqueur de PLAN, cible EXCLUSIVE `sceneId`, nommée par son `label`, OU `service` (un service
- *  RÉSOLU du lieu : établissement déclaré, ou port/marché automatique du catalogue), nommé par ce service. #4277 */
+ *  RÉSOLU du lieu : établissement déclaré, ou port/marché automatique du catalogue), nommé par ce service ; un point qui
+ *  vise un établissement à `scene` mène à cette scène (`entreesDuLieu`). #4277 ; MyEdO/game#5474 */
 export const placePoiSchema = nommerChamps(z
   .strictObject({
     id: z.string(),
@@ -136,7 +144,7 @@ const amarrageSchema = enumNomme({ simple: 'Amarrage simple', 'cale-seche': 'Cal
  *  porteur (`tailleDuLieu`, `richesseDuLieu`) : son port, sinon `taille` et `richesse` ; un marché exige l'un des deux.
  *  MSRC 13 l.44-60 */
 export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObject({
-  id: z.string(),
+  id: idDeLieuSchema,
   label: z.string(),
   /** Position sur la carte du monde. */
   pos: pointDuPlanSchema,
@@ -161,7 +169,9 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
    *  narratif : la destination n'apparaît qu'une fois révélée. Absente = toujours visible. */
   when: conditionCondCtxSchema.optional(),
   couvre: couvreSchema.optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, icon: { label: "icône" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+  tenant: tenantDeFactionSchema.optional(),
+  presences: refs('faction').optional(),
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, icon: { label: "icône" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)
@@ -191,12 +201,12 @@ export const routePerilSchema = nommerChamps(ouvrirPortees(affinerAvecCatalogues
   };
 }), PORTEES_DE_LA_SCENE, 'vide'), { label: { label: "libellé" , texte: { regime: "designation"} }, chancePct: { label: "probabilité" }, effects: { label: "effets" } });
 
-/** Une référence à un lieu de la carte (`ref(LIEUX_DE_LA_CARTE)`). */
-type RefDeLieu = { id: string };
+/** Une référence à un lieu de la carte, extrémité de route ou départ de billet. */
+type RefDuLieu = NonNullable<z.output<typeof routeBilletSchema>['depuis']>;
 
 /** Fautes d'un billet contre SA route : véhicule de `cat` à classes de passage offert sur la route, classes connues,
  *  `depuis` exigé sur une route à double sens et désignant une de ses extrémités. */
-function fautesDuBillet(route: { a: RefDeLieu; b: RefDeLieu; from?: RefDeLieu; modes: string[] }, mode: string, billet: z.infer<typeof routeBilletSchema>, cat: Catalogue): string[] {
+function fautesDuBillet(route: { a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; modes: string[] }, mode: string, billet: z.infer<typeof routeBilletSchema>, cat: Catalogue): string[] {
   const travel = entreeDe('vehicles', mode, cat)?.travel;
   if (!travel) return [`« ${mode} » n'est pas un véhicule à passage payant (\`vehicles.json\` sans \`travel\`).`];
   const fautes: string[] = [];
@@ -285,10 +295,10 @@ export const worldMapParamsSchema = nommerChamps(z.strictObject({
  *  de sa `suite` — chaque route porte le mode, part du lieu où arrive la précédente (dans son sens unique
  *  s'il y en a un), et n'est couverte qu'une fois. */
 function parcoursDuBillet(
-  routes: readonly { id: string; a: RefDeLieu; b: RefDeLieu; from?: RefDeLieu; modes: string[] }[],
-  premiere: { id: string; a: RefDeLieu; b: RefDeLieu; from?: RefDeLieu },
+  routes: readonly { id: string; a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu; modes: string[] }[],
+  premiere: { id: string; a: RefDuLieu; b: RefDuLieu; from?: RefDuLieu },
   mode: string,
-  billet: { suite?: string[]; depuis?: RefDeLieu },
+  billet: { suite?: string[]; depuis?: RefDuLieu },
 ): { fautes: string[]; troncons: string[] } {
   const depart = (premiere.from ?? billet.depuis)?.id;
   const fautes: string[] = [];

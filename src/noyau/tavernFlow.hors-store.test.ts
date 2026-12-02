@@ -6,8 +6,8 @@
  * dont la ré-opposition sous influence (Chance « +1 DR ») est vérifiée contre `resolveOpposed`.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { toBrass } from '../engine/money';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
@@ -18,7 +18,7 @@ import { activeSequence, sequenceAbandonOf } from './sequenceCore';
 import { advantageCapFor } from '../engine/advantage';
 import { HABITUE, tavernPartieEnCours, tavernParams } from './tavernFlow';
 import { TAVERN_FAST_RULE } from '../engine/tavernGame';
-import { TAVERN_GAMES } from '../data';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { setRule, resetRule } from '../engine/policy';
 import { addCondition, COND, hasCondition } from '../engine/conditions';
 import { findTavernGameById } from '../engine/tavernGame';
@@ -31,7 +31,7 @@ import { refDeRegle } from '../engine/reglesChiffrees';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc({ 'jeux-de-taverne': true }) }); });
 
 const get = () => banc.getState();
 
@@ -59,9 +59,7 @@ function twoHeroes(): [Combatant, Combatant] {
 beforeEach(() => {
   banc.setState({ battle: null, party: [], journal: [], tavernGames: null, pendingCascade: null });
   seedBattleRng(3);
-  setRule('jeux-de-taverne', true); // la table s'ouvre sous l'option (`refusDOuvrirLaTaverne`)
 });
-afterEach(() => resetRule('jeux-de-taverne'));
 
 describe('jouerALaTaverne', () => {
   it('HÉROS contre HÉROS : la manche s’ouvre en BANDE (une rangée par camp), jamais mono + jet figé', () => {
@@ -182,23 +180,24 @@ describe('jouerALaTaverne', () => {
    * remplace sinon le départage général.
    */
   it('DR égal : les DEUX rangées opposent leur Compétence NUE — l’État ne vole pas la manche (LDB 12 l.160)', () => {
-    setRule(TAVERN_FAST_RULE, true);
-    try { departageParLaNue(); } finally { resetRule(TAVERN_FAST_RULE); }
+    banc.recomposer(catalogueDuBanc({ ...get().catalogue.regles, [TAVERN_FAST_RULE]: true }));
+    departageParLaNue();
   });
   function departageParLaNue(): void {
     const [a, b] = twoHeroes();
     addCondition(a, COND.empoisonne);
     addCondition(b, COND.empoisonne);
     banc.setState({ party: [a, b] });
-    const game = findTavernGameById('dominos')!;
+    const cat = get().catalogue;
+    const game = findTavernGameById('dominos', cat)!;
     // Le défiant est le PLUS FAIBLE des deux — mais sa Compétence NUE dépasse la valeur de Test
     // EMPOISONNÉE de son vis-à-vis. C'est le piège du mixte, et il ne tient que si les deux nues
     // diffèrent : l'assertion le VERROUILLE au lieu de le supposer.
-    const nue = (h: Combatant): number => skillBaseValue(h, { skill: game.skill! });
+    const nue = (h: Combatant): number => skillBaseValue(h, { skill: game.skill! }, cat);
     const [faible, fort] = nue(a) <= nue(b) ? [a, b] : [b, a];
     expect(nue(faible), 'les deux nues diffèrent, sinon rien ne trancherait').toBeLessThan(nue(fort));
-    expect(tavernGameValue(faible, game), 'l’État n’entre pas dans la NUE').toBe(nue(faible) - 10);
-    expect(tavernGameValue(fort, game)).toBe(nue(fort) - 10);
+    expect(tavernGameValue(faible, game, cat), 'l’État n’entre pas dans la NUE').toBe(nue(faible) - 10);
+    expect(tavernGameValue(fort, game, cat)).toBe(nue(fort) - 10);
     get().jouerALaTaverne(faible.id, { gameId: 'dominos', opponent: { kind: 'heros', id: fort.id } });
     const pc = get().pendingCascade!;
     const band = pc.participants[0];
@@ -217,8 +216,8 @@ describe('jouerALaTaverne', () => {
 
   /** Au régime RAPIDE (NADJ 16 l.11) : aucune clause d'égalité déclarée, `resolveOpposed` juge seul. */
   it('zéro divergence de maths avec `resolveTavernRound` : le verdict final recompose EXACTEMENT depuis le meta figé', async () => {
-    setRule(TAVERN_FAST_RULE, true);
-    try { await recomposeDepuisLeMetaFige(); } finally { resetRule(TAVERN_FAST_RULE); }
+    banc.recomposer(catalogueDuBanc({ ...get().catalogue.regles, [TAVERN_FAST_RULE]: true }));
+    await recomposeDepuisLeMetaFige();
   });
   async function recomposeDepuisLeMetaFige(): Promise<void> {
     const [a] = twoHeroes();
@@ -614,7 +613,7 @@ describe('#1279 S4 — le formulaire est masqué pendant TOUTE partie, quel que 
   // ouverture, et on mesure à part que le lot n'est pas vide — sans quoi la boucle passerait par
   // vacuité, ce qui est précisément la façon dont ce défaut avait survécu.
   const survivantes: string[] = [];
-  for (const jeu of TAVERN_GAMES.map((x) => x.id)) {
+  for (const { id: jeu } of collectionDuCatalogue('tavernGames', catalogueDuBanc())) {
     it(`${jeu} : tant que la partie court, le formulaire est masqué`, () => {
       const g = banc.getState;
       const [a, b] = g().party;

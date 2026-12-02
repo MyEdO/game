@@ -60,8 +60,10 @@ import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTes
 import { texteDe, jetDe, faitDEtat } from '../engine/journal.testkit';
 import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { positionDuGroupe } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -99,9 +101,9 @@ function sceneBAvecLaRencontre(surprise?: 'groupe' | 'ennemis'): Scene {
 }
 function map(rp: Partial<MapRouteTrace> = {}): WorldMap {
   return { id: 'c', label: 'c', places: [
-    { id: 'pa', label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
-    { id: 'pb', label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
-  ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km: 12, modes: ['pied'], perilDie: 0, ...rp }] };
+    { id: lieuDeTest('pa'), label: 'A', pos: { x: 20, y: 50 }, scene: { id: 'lieu-a-scene' } },
+    { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 40 }, scene: { id: 'lieu-b-scene' } },
+  ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km: 12, modes: ['pied'], perilDie: 0, ...rp }] };
 }
 function setup(wm: WorldMap, party: Combatant[], scenes = [sceneA(), sceneB()]) {
   banc.setState({ party, gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -227,7 +229,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     drainCascade();
     const st = get();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect((st.party[0].items ?? []).length).toBe(1); // ration trouvée
     const j = st.journal.map((e) => texteDe(e)).join('\n');
     // Le jet est DÉJÀ affiché par la rangée de l'étape (CascadeModal) — succès sans effet PROPRE (le
@@ -272,7 +274,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     get().partirEnVoyage('r1', 'pied');
     drainCascade();
     const st = get();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.party[0].conditions.some((c) => c.id === 'extenue')).toBe(false); // Survie réussie → pas d'Exténué
     const j = st.journal.map((e) => texteDe(e)).join('\n');
     expect(j).toContain('Voyage éreintant');
@@ -287,7 +289,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
     get().partirEnVoyage('r1', 'pied');
     drainCascade();
     const st = get();
-    expect(st.lieu).toBe('pb');
+    expect(positionDuGroupe(st)?.lieu).toBe('pb');
     expect(st.party[0].wounds.current).toBe(12); // soin total (non-régression sans munition logée)
     expect(st.journal.map((e) => texteDe(e)).join('\n')).toContain('Hilda récupère toutes ses Blessures.');
   });
@@ -421,7 +423,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     // Dormir puis reprendre : arrivée.
     runToEnd();
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('pb');
+    expect(positionDuGroupe(get())?.lieu).toBe('pb');
   });
 
   it.each([true, false])('pendant la halte, l’incubation acquise en route attend l’arrivée seulement par Étapes (%s)', (etapes) => {
@@ -441,7 +443,7 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
     expect(phase(auDepart.id)).toBe('active');
     expect(phase(enRoute.id)).toBe(etapes ? 'incubation' : 'active');
     runToEnd();
-    expect(get().lieu).toBe('pb');
+    expect(positionDuGroupe(get())?.lieu).toBe('pb');
     expect(phase(enRoute.id)).toBe('active');
   });
 
@@ -468,9 +470,9 @@ describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => 
 describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
   function forcedRoute(km: number): WorldMap {
     return { id: 'c', label: 'c', places: [
-      { id: 'pa', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
-      { id: 'pb', label: 'B', pos: { x: 70, y: 0 }, scene: { id: 'lieu-b-scene' } },
-    ], routes: [{ id: 'r1', a: { id: 'pa' }, b: { id: 'pb' }, km, modes: ['diligence', 'pied'], perilDie: 0 }] };
+      { id: lieuDeTest('pa'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'lieu-a-scene' } },
+      { id: lieuDeTest('pb'), label: 'B', pos: { x: 70, y: 0 }, scene: { id: 'lieu-b-scene' } },
+    ], routes: [{ id: 'r1', a: { id: lieuDeTest('pa') }, b: { id: lieuDeTest('pb') }, km, modes: ['diligence', 'pied'], perilDie: 0 }] };
   }
 
   it('conducteur JOUEUR (humanControlled) → la cascade travelDay s’ouvre sur une étape rythmeForceATerre influençable', () => {
@@ -1020,7 +1022,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   ];
   const volontaire: ChoisitCle = (etape) => (etape.kind === 'volontaireDeFlux' ? 'oui' : undefined);
   const jours = () => get().travelPlan?.log?.length ?? 0;
-  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${!!s.pendingTest} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} lieu=${s.lieu}`; };
+  const etat = () => { const s = get(); const p = s.pendingCascade; return `slot=${p ? `${p.purpose}@${p.cursor}/${p.participants.length}:${p.participants[p.cursor]?.kind}` : '-'} test=${!!s.pendingTest} pile=[${s.suspendedCascades.map((c) => `${c.purpose}@${c.cursor}/${c.participants.length}`)}] jours=${jours()} halte=${!!s.pendingRest} lieu=${positionDuGroupe(s)?.lieu}`; };
   const rencontreQuiOuvre = (flow: FlowDeScene | null) => applierQuiOuvre('etapeRencontre', flow);
   /** Le jour : l'Approvisionnement de Hilda au slot, puis le pilote joue le bilan d'Étape et sa Rencontre tirée. */
   const partir = (km: number, graine: number) => {
@@ -1068,7 +1070,7 @@ describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée 
   });
 
   /** Le dénouement « arrivée », que le témoin sans nœud fixe : plan clos au lieu d'arrivée, sans halte. */
-  const arrivee = () => [get().travelPlan, get().lieu, get().pendingRest, get().scene?.id, get().journal.map((e) => texteDe(e)).slice(-1)[0]];
+  const arrivee = () => [get().travelPlan, positionDuGroupe(get())?.lieu, get().pendingRest, get().scene?.id, get().journal.map((e) => texteDe(e)).slice(-1)[0]];
   const ARRIVEE = [null, 'pb', null, 'lieu-a-scene', t('tf.arrivee', { to: 'B' })];
   it('témoin sans nœud, 12 km : le jour de la Rencontre finit sur l’arrivée', () => {
     const passages = rencontreQuiOuvre(null);
@@ -1138,7 +1140,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     setup(map({ km: 12, perilDie: 8 }), [hero({ items: [ration('r1')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any, { id: 'perception', advances: 20 } as any] })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     expect(get().pendingCascade, 'le Test de la péripétie n’ouvre aucune fenêtre').toBeNull();
-    expect(get().lieu).toBe('pb');
+    expect(positionDuGroupe(get())?.lieu).toBe('pb');
     expect(get().journal).toContainEqual(jetDe({ skill: 'survie-en-exterieur' }, { nom: 'Hilda', roll: 29, cible: 70, dr: 5 }, { reussi: true }));
     expect(get().journal.map((e) => texteDe(e))).toContain('Hilda — Survie en extérieur (+20) : un itinéraire de substitution est trouvé.');
   });
@@ -1198,7 +1200,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   /** Chaque moyen de terre, sous ordres puis sans cadence déclarée : en selle, transport payant, attelage conduit. */
-  const monture = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession);
+  const monture = (uid: string, ownerId: string): Possession => ({ uid, ownerId, nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession);
   it.each([
     { moyen: 'en selle', mode: 'monture', opts: { allure: 'trot' }, montures: true },
     { moyen: 'transport payant', mode: 'diligence', opts: {}, montures: false },
@@ -1217,7 +1219,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       get().partirEnVoyage('r1', mode, { ...opts, ...(cadence ? { cadence } : {}) });
       if (cadence) {
         expect(get().pendingCascade, 'sous ordres : aucune fenêtre').toBeNull();
-        expect(get().lieu, 'la route va au bout sans arrêt').toBe('pb');
+        expect(positionDuGroupe(get())?.lieu, 'la route va au bout sans arrêt').toBe('pb');
       } else {
         expect(get().travelPlan?.mode, 'le trajet part par ce moyen').toBe(mode);
         expect(get().pendingCascade?.purpose, 'jour par jour : la journée ouvre sa fenêtre').toBe('travelDay');
@@ -1395,7 +1397,7 @@ describe('#4804 — la route passe à pied en tête de la journée où un héros
     setRule('voyage-allures', true);
     seedBattleRng(1);
     setup(map({ km, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')] })]);
-    banc.setState({ possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession] });
+    banc.setState({ possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession] });
     get().partirEnVoyage('r1', 'monture', { cadence: 'commande' });
     expect(get().pendingRest, 'prémisse : la halte du premier soir').toBeTruthy();
     expect(get().travelPlan?.mode).toBe('monture');

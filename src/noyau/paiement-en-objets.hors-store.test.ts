@@ -1,3 +1,6 @@
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, capterLeJournal, type Banc } from './banc.testkit';
@@ -26,8 +29,8 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 /** Le héros `h` portant `n` Trophées, un objet par unité ; `paquet` en ajoute un seul de cette quantité. */
 function porteur(h: Combatant, n: number, paquet?: number): Combatant {
   let c = h;
-  for (let i = 0; i < n; i++) c = avecObjet(c, itemFromTrappingById(TROPHEE, idsDeTest)!);
-  if (paquet) c = avecObjet(c, { ...itemFromTrappingById(TROPHEE, idsDeTest)!, qty: paquet });
+  for (let i = 0; i < n; i++) c = avecObjet(c, itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!, CAT);
+  if (paquet) c = avecObjet(c, { ...itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!, qty: paquet }, CAT);
   return c;
 }
 
@@ -35,7 +38,7 @@ const payer = (count: number, objet = TROPHEE): Effect => ({ type: 'ops', on: 'g
 const stocks = () => get().party.map((h) => unitesDuTrapping([h], TROPHEE));
 
 beforeEach(() => {
-  banc = ouvrirLeBanc();
+  banc = ouvrirLeBanc({ etat: { tientUneReserve: true } });
   const [a, b, c] = tousLesHerosDeScenario(idsDeTest);
   set({
     party: [porteur(a, 2), porteur(b, 1), porteur(c, 0, 3)],
@@ -59,6 +62,37 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
     expect(journal).toContain(t('eff.paiementEnObjetsRefuse', { n: 2, item: 'Trophée', stock: 1 }));
   });
 
+  // LDB 62 l.28
+  it('nomme le paiement et recompose les Mains nues sous le catalogue de la partie', () => {
+    const catalogueDuPaiement = (trophee: string, mainsNues: string) => ({
+      ...CAT,
+      'trappings.json': collectionDuCatalogue('trappings', CAT).map((objet) => {
+        if (objet.id === TROPHEE) return { ...objet, label: trophee };
+        if (objet.id === 'mains-nues') return { ...objet, label: mainsNues };
+        return objet;
+      }),
+    });
+    const a = catalogueDuPaiement('Insigne', 'Poings');
+    const b = catalogueDuPaiement('Fanion', 'Paumes');
+    const heros = combattantDeTest({ kind: 'heros', items: [itemFromTrappingById(TROPHEE, idsDeTest, undefined, undefined, CAT)!] });
+    const cible = banc;
+    const journal = capterLeJournal(cible);
+    const ambiant = ouvrirLeBanc({ catalogue: CAT });
+    expect(catalogueDuProcessus()).toBe(ambiant.getState().catalogue);
+
+    for (const [catalogue, item, arme] of [[a, 'Insigne', 'Poings'], [b, 'Fanion', 'Paumes'], [a, 'Insigne', 'Poings']] as const) {
+      cible.recomposer(catalogue);
+      cible.setState({ party: [heros] });
+      expect(cible.getState().catalogue).toBe(catalogue);
+      expect(catalogueDuProcessus()).toBe(CAT);
+      const debut = journal.length;
+      applyEffects(cible.getState, cible.setState, [payer(1)]);
+      expect(journal.slice(debut)).toContain(t('eff.paiementEnObjets', { n: 1, item }));
+      expect(unitesDuTrapping(cible.getState().party, TROPHEE)).toBe(0);
+      expect(cible.getState().party[0].weapons).toContainEqual(expect.objectContaining({ builtinId: 'mains-nues', label: arme }));
+    }
+  });
+
   it('un objet de campagne se nomme par la campagne dans la ligne du journal', () => {
     set({ campaignNarratif: { ...emptyNarratif(), objets: [objetDeCampagne({ id: 'cle-du-hameau', label: 'Clé du hameau' }, CAT)] } });
     const journal = capterLeJournal(banc);
@@ -72,7 +106,6 @@ describe('payer en objets : un coût en trapping prélevé sur les inventaires d
   });
 
   it('l’objet détenu en réserve compte pour la même portée que le paiement', () => {
-    get().creerLaCompagnie('Bande');
     const id = get().party[2].id;
     get().mettreEnReserve(id);
     expect(get().party).toHaveLength(2);

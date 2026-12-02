@@ -20,6 +20,7 @@
  *  - Dehors : Exposition (LDB 18 l.327-334 — engine/exposure) selon `activeExposureSeverity` (combatFlow) ;
  *  - Faim (LDB 18 l.337-343) : un héros sans pitance ne récupère pas (engine/provisions).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { z } from 'zod';
 import type { IconId } from '../data/schemas/icons';
 import type { restPlacesSchema } from '../data/schemas/defs-scenes/scene';
@@ -121,7 +122,7 @@ export function placesOfKind(kind: RestKind): RestPlaces {
 
 /** Où le groupe passe la nuit : un lieu nommé (scène, établissement, navire), ou la route d'une halte de voyage par les
  *  ids de ses deux extrémités. */
-export type LieuDuRepos = { nom: PlayerText } | { route: { de: string; vers: string } };
+export type LieuDuRepos = { nom: PlayerText } | { route: { de: IdDeLieu; vers: IdDeLieu } };
 
 /** Le lieu de la scène COURANTE, pour une nuit qui s'y passe (bouton de Repos, hôtellerie de ville,
  *  effet `rest`, attente de l'aube au départ). */
@@ -130,7 +131,7 @@ export function sceneLieu(get: Get): LieuDuRepos {
 }
 
 /** Le lieu d'une halte de nuit SUR LA ROUTE du voyage (terre et fleuve) : ses deux extrémités. */
-export function routeLieu(plan: { fromPlaceId: string; toPlaceId: string }): LieuDuRepos {
+export function routeLieu(plan: { fromPlaceId: IdDeLieu; toPlaceId: IdDeLieu }): LieuDuRepos {
   return { route: { de: plan.fromPlaceId, vers: plan.toPlaceId } };
 }
 

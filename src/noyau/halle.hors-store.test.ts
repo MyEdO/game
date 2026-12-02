@@ -22,6 +22,8 @@ import { t } from '../i18n';
 import { acheterAuMarche } from './cargaison.testkit';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /** Achète par les choix de la halle, chacun envoyé comme un hôte l'envoie. */
 const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) =>
@@ -29,7 +31,7 @@ const acheter = (partie: Partie, porteur: string, cargoId: string, enc: number) 
 
 const carte: WorldMap = {
   id: 'm', label: 'Reikland',
-  places: [{ id: 'A', label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'ville-a' }, taille: 4, richesse: 4, market: { produits: ['vivres', 'vin-eau-de-vie', 'metal', 'commerce-terre'] } }],
+  places: [{ id: lieuDeTest('A'), label: 'Grünburg', pos: { x: 0, y: 0 }, scene: { id: 'ville-a' }, taille: 4, richesse: 4, market: { produits: ['vivres', 'vin-eau-de-vie', 'metal', 'commerce-terre'] } }],
   routes: [],
 };
 
@@ -37,12 +39,12 @@ const carte: WorldMap = {
 function ouvrir(avecPorteur: boolean, bourseDuMeneur = 0): Partie {
   const party = tousLesHerosDeScenario(idsDeTest).slice(0, 3).map((h, i) => (i === 0 ? withBourseMoney(h, { gold: bourseDuMeneur, silver: 0, brass: 0 }, idsDeTest) : h));
   const possessions: Possession[] = avecPorteur
-    ? [{ uid: 'convoi', ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }]
+    ? [{ uid: 'convoi', ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }]
     : [];
   const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
-    party, possessions, worldMap: carte, lieu: 'A', gameTime: 8 * 60,
+    party, possessions, worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
   }, entrees);
   partie.envoyer({ type: 'ouvrirLeMarche', args: [] });
@@ -104,10 +106,10 @@ function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits =
   const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   return creerPartie({
     ...etatInitialDuJeu(),
-    party: [heros], worldMap: carte, lieu: 'A', gameTime: 8 * 60,
-    possessions: [{ uid: 'convoi', ownerId: heros.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [], cargo }],
+    party: [heros], worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
+    possessions: [{ uid: 'convoi', ownerId: heros.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [], cargo }],
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    landMarket: { placeId: 'A', label: 'Grünburg', market: { ...marcheDuLieu(carte.places[0])!, produits: [...produits] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] },
+    landMarket: { placeId: lieuDeTest('A'), label: 'Grünburg', market: { ...marcheDuLieu(carte.places[0])!, produits: [...produits] }, offers: [{ cargoId: 'metal', label: 'Métal', enc: 20, basePrice: 10, wine: false }] },
     net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
   }, entrees);
 }

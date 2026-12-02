@@ -9,6 +9,8 @@
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
  * le clic de sa case (`cliquerLaCase`), comme un saut.
  */
+import { positionDuGroupe } from './compagnies';
+import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
@@ -25,6 +27,7 @@ import { nomDe } from '../engine/nom';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { Jeu } from './etat';
+import { avecLeMontant } from '../engine/money';
 
 /** Un geste d'exploration : son libellé joueur, la suite de gestes du noyau qui le joue, et la raison qui le refuse. */
 export interface GesteDExploration {
@@ -47,8 +50,8 @@ const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> 
  *  du meneur. */
 function gestesSansScene(s: Jeu): GesteDExploration[] {
   const out: GesteDExploration[] = [];
-  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
-  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  if (!refusDOuvrirLaCarte(s)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
+  if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
   const meneur = meneurDuMonde(s);
   for (const h of marcheOuverte(s) ? s.party : []) {
     if (h === meneur || !estDebout(h)) continue;
@@ -87,7 +90,7 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
   for (const p of offresDExploration(s)) {
     for (const o of p.offres) {
       out.push({
-        libelle: p.porteurLabel ? t('exploration.offre', { porteur: p.porteurLabel, action: o.label }) : o.label,
+        libelle: avecLeMontant(p.porteurLabel ? t('exploration.offre', { porteur: p.porteurLabel, action: o.label }) : o.label, o.prix?.montant),
         gestes: [{ verbe: 'jouerAction', args: [p.porteurId, o.id] }],
         ...(o.gate.ok ? {} : { refus: o.gate.reason }),
       });

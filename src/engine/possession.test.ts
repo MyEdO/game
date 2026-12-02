@@ -17,6 +17,7 @@ import { CHAR_KEYS, type Characteristics } from './types';
 import { ruleDef } from './policy';
 import { SIZE_SHIPBOARD_ENC } from './size';
 import type { CustomStatblock } from './statblock';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 function baseChars(v = 30): Characteristics {
   const out = {} as Characteristics;
@@ -28,7 +29,7 @@ function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possess
   return {
     uid: 'pos-1',
     ownerId: 'hero-1',
-    location: { kind: 'avec-le-groupe' },
+    location: { kind: 'avec-son-proprietaire' },
     items: [],
     nature: 'bete',
     ref: { id: 'mule' },
@@ -38,7 +39,7 @@ function bete(overrides: Partial<Possession & { nature: 'bete' }> = {}): Possess
 
 /** Un petit canon possédé (AA 10 l.175-193 : Enc 30), servi en poste. #4143 */
 function engin(): Possession {
-  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'engin', trappingId: 'canon-petit' };
+  return { uid: 'pos-engin', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'engin', trappingId: 'canon-petit' };
 }
 
 describe('possessionCapacity — source par nature (§4.2/§5)', () => {
@@ -57,13 +58,13 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
   });
 
   it('véhicule : chargement du catalogue (charrette → 25 Enc, LDB 70)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
     expect(possessionCapacity(p)).toBe(25);
   });
 
   it('navire : Contenance de la coque (barge → 300 Enc, MDG 12)', () => {
     const p: Possession = {
-      uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'navire',
+      uid: 'pos-3', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'navire',
       vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } as any },
     };
     expect(possessionCapacity(p)).toBe(300);
@@ -71,11 +72,6 @@ describe('possessionCapacity — source par nature (§4.2/§5)', () => {
 
   it('engin de siège : servi en poste, aucune capacité de port (#4143) → undefined', () => {
     expect(possessionCapacity(engin())).toBeUndefined();
-  });
-
-  it('immeuble : pas de catalogue de capacité (T4, #356) → undefined', () => {
-    const p: Possession = { uid: 'pos-4', ownerId: 'hero-1', location: { kind: 'au-lieu', placeId: 'ville-x' }, items: [], nature: 'immeuble', buildingId: 'maison-1' };
-    expect(possessionCapacity(p)).toBeUndefined();
   });
 });
 
@@ -101,7 +97,7 @@ describe('possessionRideable — EDOC 07 l.157-161 (Incidents de monte)', () => 
   });
 
   it('un véhicule ne se « monte » pas (se conduit)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
     expect(possessionRideable(p)).toBe(false);
   });
 });
@@ -121,7 +117,7 @@ describe('possessionLabel — label d’instance sinon libellé du catalogue (do
   });
 
   it('véhicule sans label d’instance : libellé du catalogue (« Charrette »)', () => {
-    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
+    const p: Possession = { uid: 'pos-2', ownerId: 'hero-1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette' };
     expect(possessionLabel(p)).toBe('Charrette');
   });
 
@@ -132,13 +128,13 @@ describe('possessionLabel — label d’instance sinon libellé du catalogue (do
 
 describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)', () => {
   const charrette: Possession = {
-    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', placeId: 'ecurie' },
+    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
     nature: 'vehicule', vehicleId: 'charrette',
     cargo: [{ uid: 'lot-1', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
-    uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-le-groupe' },
+    uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
     items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
     nature: 'bete', ref: { id: 'mule' },
     cargo: [{ uid: 'lot-2', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
@@ -149,7 +145,7 @@ describe('possessionTotalEnc — scénario-étalon TERRESTRE (§5, T1-c2, #616)'
     expect(possessionTotalEnc(charrette, registry)).toBe(27);
   });
 
-  it('mule chargée (avec-le-groupe, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
+  it('mule chargée (avec-son-proprietaire, rien d’embarqué) : ownEnc bête (6, Taille Moyenne, MDG 12 l.25-33) + cargo (4) + items (1) = 11', () => {
     expect(possessionTotalEnc(muleChargee, registry)).toBe(11);
   });
 
@@ -163,7 +159,7 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l
   /** Une bête à fiche d'auteur, seule, sans charge : son total est son poids propre. */
   const enc = (custom: Partial<CustomStatblock>): number => {
     const bete: Possession = {
-      uid: 'pos-custom', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [],
+      uid: 'pos-custom', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
       nature: 'bete', ref: { custom: { type: 'statblock', label: 'Bête d’auteur', char: {}, ...custom } as CustomStatblock },
     };
     return possessionTotalEnc(bete, [bete]);
@@ -188,13 +184,13 @@ describe('possessionTotalEnc — Taille d’un statbloc CUSTOM à bord (MDG 12 l
 
 describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot 2, bug utilisateur : bête vide affichait son corps)', () => {
   const charrette: Possession = {
-    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', placeId: 'ecurie' },
+    uid: 'pos-charrette', ownerId: 'h1', location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ecurie') } },
     items: [{ uid: 'it-1', trappingId: 'lanterne', enc: 2 }] as Possession['items'],
     nature: 'vehicule', vehicleId: 'charrette',
     cargo: [{ uid: 'lot-3', cargoId: 'grain', enc: 15, basePriceGold: 3 }],
   };
   const muleChargee: Possession = {
-    uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-le-groupe' },
+    uid: 'pos-mule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' },
     items: [{ uid: 'it-2', trappingId: 'sac-de-couchage', enc: 1 }] as Possession['items'],
     nature: 'bete', ref: { id: 'mule' },
     cargo: [{ uid: 'lot-4', cargoId: 'vin', enc: 4, basePriceGold: 8 }],
@@ -222,7 +218,7 @@ describe('possessionLoadEnc — charge PORTÉE, EXCLUT le poids propre (#620 Lot
 
   it('embarquée sur un navire : le corps compte TOUJOURS dans la cale (embarkedEnc/possessionTotalEnc, INCHANGÉS)', () => {
     const navire: Possession = {
-      uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [],
+      uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
       nature: 'navire', vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } } as never,
     };
     const muleVideEmbarquee: Possession = { ...bete(), location: { kind: 'embarquee', hostUid: 'pos-navire' } };
@@ -240,11 +236,11 @@ function findVehicleEnc(_vehicleId: 'barge-fluviale'): number {
 
 describe('canEmbark — bornes de chaîne par nature (§5)', () => {
   const navire: Possession = {
-    uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [],
+    uid: 'pos-navire', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [],
     nature: 'navire', vehicleId: 'barge-fluviale', naval: { morale: { score: 0, factors: [] } } as never,
   };
   const vehicule: Possession = {
-    uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-le-groupe' }, items: [], nature: 'vehicule', vehicleId: 'charrette',
+    uid: 'pos-vehicule', ownerId: 'h1', location: { kind: 'avec-son-proprietaire' }, items: [], nature: 'vehicule', vehicleId: 'charrette',
   };
 
   it('bête sur navire : oui', () => {
@@ -311,7 +307,7 @@ describe('accepteUnCavalier — LDB 85 l.112 ; AA 09 l.23 ; arbitrages du 2026-1
     return chevaucher ? { ...h, skills: [...h.skills, { id: 'chevaucher', spec: chevaucher.spec, characteristic: 'agilite' as const, advances: chevaucher.advances }] } : h;
   };
   const monture = (id: string, learnedTraits?: string[]) =>
-    profilDeLaBete({ uid: `pos-${id}`, ownerId: 'h', nature: 'bete', ref: { id }, location: { kind: 'avec-le-groupe' }, items: [], learnedTraits });
+    profilDeLaBete({ uid: `pos-${id}`, ownerId: 'h', nature: 'bete', ref: { id }, location: { kind: 'avec-son-proprietaire' }, items: [], learnedTraits });
 
   it('une bête sans Dressé (Monture) refuse tout cavalier ; inné, appris ou facultatif retenu, elle l’accepte', () => {
     expect(accepteUnCavalier(monture('cheval'), cavalier('humains-reiklander'))).toBe(false);

@@ -22,7 +22,7 @@ describe('les Hommes de main à l’hôte texte', () => {
     expect(t.nouvelle('porte-close', { graine: 7 }).erreur).toBeFalsy();
     const patronDe = (id: string) => {
       const { entete, gestes } = lireLeFichier(CATALOGUE, t.fichier());
-      const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null }, entete, gestes);
+      const r = rejouer(CATALOGUE, { tailleDuGroupe: TAILLE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null }, entete, gestes);
       try {
         return placeDuHeros(r.partie.etat(), id)?.heros.patron;
       } finally {

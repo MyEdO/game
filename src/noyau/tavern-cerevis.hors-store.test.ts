@@ -11,10 +11,7 @@
  * `LDB 12 l.202-208` (Tests Combinés) : « Faire un seul Test, en comparant donc un unique jet de
  * pourcentage avec la valeur de ces deux Compétences. »
  *
- * CE QUI EST ARBITRÉ MAISON (le RAW est muet, et cela se mesure ici comme tel) : le NOMBRE DE TOURS
- * (donnée éditable `combined.tours`) et le vainqueur = le MOINS de chouettes. La source ne nomme
- * aucune fin de partie ; elle nomme en revanche l'image de celui qui « roule sous la table » (l.88),
- * d'où l'arrêt anticipé sur un joueur Inconscient.
+ * NADJ 16 l.88-90.
  */
 import { effectiveChar } from '../engine/characteristics';
 import { d100, makeRNG } from '../engine/dice';
@@ -28,8 +25,7 @@ import { evaluateTest } from '../engine/tests';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById } from '../engine/tavernGame';
-import { TAVERN_GAMES } from '../data';
-import { setDataset } from '../data/overrides';
+import { bibliothequeDe, collectionDuCatalogue, composer } from '../data/schemas/catalogue/catalogue';
 import { effectiveTarget } from './rollSeam';
 import { testValue } from '../engine/skills';
 import { addCondition, COND } from '../engine/conditions';
@@ -467,14 +463,14 @@ describe('Le Cerevis — la fin de partie (arbitrage maison assumé)', () => {
   });
 
   it('la ligne finale dit l’unité de score DÉCLARÉE par le jeu (`scoreUnit`), jamais un mot en dur', () => {
-    const catalogue = [...TAVERN_GAMES];
-    setDataset('tavernGames', catalogue.map((g) => (g.id === 'cerevis' ? { ...g, scoreUnit: 'marques', scoreUnitSingular: 'marque' } : g)));
-    try {
-      const a = seul();
-      banc.setState({ sequence: partie(a.id, { tour: CEREVIS.combined!.tours! }, { joueur: 1, adversaire: 3 }) });
-      closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
-      expect(get().tavernGames!.result!.detail).toContain('1 marque contre 3 en');
-    } finally { setDataset('tavernGames', catalogue); }
+    const cat = get().catalogue;
+    const jeux = collectionDuCatalogue('tavernGames', cat).map((g) =>
+      g.id === 'cerevis' ? { ...g, scoreUnit: 'marques', scoreUnitSingular: 'marque' } : g);
+    banc.recomposer(composer({ ...bibliothequeDe(cat), 'tavernGames.json': jeux }, { regles: cat.regles }));
+    const a = seul();
+    banc.setState({ sequence: partie(a.id, { tour: CEREVIS.combined!.tours! }, { joueur: 1, adversaire: 3 }) });
+    closeSequenceRound(get, banc.setState, tour(a.id, { roll: 20, target: 90, sl: 5 }, { roll: 20, sl: 5 }));
+    expect(get().tavernGames!.result!.detail).toContain('1 marque contre 3 en');
   });
 
   it('un joueur SOUS LA TABLE arrête la partie avant terme (l.88)', () => {

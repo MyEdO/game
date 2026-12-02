@@ -1,0 +1,53 @@
+/**
+ * Les figures du kit (#5220), une image et ses mots : le cartouche, le rang d'un personnage, la carte de choix, la bourse
+ * et la rangée des bourses. Chaînes HTML que dessine `kit.css`.
+ */
+import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type Reglage } from './kit';
+import { etiquette, nom, sousTitre } from './textes';
+
+/** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
+ *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
+ *  `titre` : celui de l'écran, dans son cadre de chêne, médaillon de fer inerte. */
+export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean }) => {
+  const deTitre = taille === 'titre';
+  const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
+  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique">${tenu}</div>` : nom({ texte: tenu, taille: 'grand' })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+  return deTitre
+    ? cadre(`<div class="cartouche de-titre" data-primitive="cartouche">${corps}</div>`, { fond: 'bois', classe: 'de-titre', balise: 'div' })
+    : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
+};
+
+/** Le rang d'un personnage : son `portrait` (`portrait`, rendu), son nom (`gothique` : celui qui agit, à la taille de son
+ *  `nom` ; sinon en petites capitales), tronqué par points de suspension, `sous` ce qu'il est, `corps` sous son nom, `fin`
+ *  au bout du rang ; `ennemi` : son nom à la teinte du camp ; `classe` : un état du projet (`hors`). */
+export interface Rang { portrait: string; nom: string; gothique?: '' | 'grand' | 'moyen' | 'petit'; sous?: string; corps?: string; fin?: string; ennemi?: boolean; classe?: string }
+export const rang = ({ portrait, nom: nomme, gothique = '', sous = '', corps = '', fin = '', ennemi = false, classe = '' }: Rang) =>
+  `<div class="rang${ennemi ? ' ennemi' : ''} ${classe}" data-primitive="rang">${portrait}<div class="qui">${gothique ? nom({ texte: nomme, taille: gothique }) : `<div class="nom rubrique ombre">${nomme}</div>`}${sous ? sousTitre({ texte: sous }) : ''}${corps}</div>${fin}</div>`;
+
+/** La carte de choix : une plaque haute, son `portrait` (rendu), son nom, son sous-titre, son `corps` dessous (une
+ *  mesure, une ligne d'état), son étiquette (`marque`) sur sa ligne. États : `armee` (l'appel principal), `fermee`
+ *  (désactivée, au fer ; `refus` se dit au survol), `choisie` (celle que l'écran sert, distincte de l'armée), `hors`
+ *  (portrait éteint), `retrait` ; `apercu`, son détail au survol. */
+export interface Carte {
+  nom: string; sous: string; attrs: string; portrait?: string; corps?: string; marque?: string; refus?: string; apercu?: Apercu;
+  armee?: boolean; fermee?: boolean; choisie?: boolean; hors?: boolean; retrait?: boolean;
+}
+export const carte = ({ nom: nomme, sous, attrs, portrait = '', corps = '', marque = '', refus = '', apercu, armee = false, fermee = false, choisie = false, hors = false, retrait = false }: Carte) =>
+  `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} carte${armee ? ' armee' : ''}${choisie ? ' choisie' : ''}${hors ? ' hors' : ''}${retrait ? ' retrait' : ''}${corps ? ' a-corps' : ''}" ${attrs} aria-pressed="${choisie}"${fermee ? ' disabled' : ''}${refus ? ` data-bulle="${refus}"` : ''}${apercu ? apercuDe(apercu) : ''} data-primitive="carte"><div>${portrait}<div class="qui"><div class="n gothique">${nomme}</div><div class="c">${sous}</div>${corps ? `<div class="corps-de-carte">${corps}</div>` : ''}</div>${marque ? `<div class="marque-de-carte">${etiquette({ texte: marque })}</div>` : ''}</div></button>`;
+
+/** « de » devant un nom, élidé devant une voyelle (« Bourse d’Ilyanwe »). */
+const de = (n: string) => (/^[aeiouàâäéèêëîïôöùûüœæ]/i.test(n) ? `d’${n}` : `de ${n}`);
+/** La part d'un héros dans un paiement commun : son nom, sa part, son avoir ; `reglage`, son −/+ si qui regarde la règle. */
+export interface Part { nom: string; part: string; avoir: string; reglage?: Reglage }
+const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
+/** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, `avoir`), ou, pour une entreprise
+ *  commune, la part de chacun (`parts`), réglable avant validation, et le `total`. */
+export const bourse = (o: { icone: string } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
+  `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone)}<div class="q">${'parts' in o
+    ? `<span class="rubrique">Bourses du groupe</span>${o.parts.map(({ nom: n, part, avoir, reglage }) => `<div class="part"><span>${n}</span>${reglage ? moinsPlus(chiffres(part), reglage) : chiffres(part)}<i>sur ${avoir}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span>${chiffres(o.total)}</div>`
+    : `<span class="rubrique">Bourse ${de(o.heros)}</span>${chiffres(o.avoir)}`}</div></div>`;
+
+/** Les bourses du groupe au pied d'une page : une case fixe par héros, son portrait (rendu, taille `menu`) et sa part,
+ *  le −/+ de la part réglée autour du portrait, ce que la bourse contient dans la bulle du survol ; puis le total. */
+export const rangeeDeBourses = ({ icone, parts, total }: { icone: string; parts: (Part & { portrait: string })[]; total: string }) =>
+  `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ portrait, nom: n, part, avoir, reglage }) => `<div class="case-bourse" data-bulle="${n} : ${part} sur ${avoir}">${reglage ? moinsPlus(portrait, reglage) : portrait}${chiffres(part)}</div>`).join('')}<div class="case-bourse total">${medaillon(icone, { taille: 'petit' })}${chiffres(total)}</div></div>`;

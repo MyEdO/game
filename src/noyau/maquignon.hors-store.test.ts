@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
 import { creditBourse, partyMoneyTotal } from './bourseFlow';
-import { setRule } from '../engine/policy';
 import { toBrass } from '../engine/money';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -29,7 +28,7 @@ const maquignonScene = () => {
 describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
   beforeEach(() => {
     banc.setState({ party: [], scene: null, merchant: null, merchantStocks: {}, possessions: [], journal: [] });
-    setRule('marche-mode', 'sans-disponibilite'); // déterministe : toute Dispo Commune/Limitée/Rare en stock (LDB 59 l.15)
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'sans-disponibilite' })); // déterministe : toute Dispo Commune/Limitée/Rare en stock (LDB 59 l.15)
   });
 
   it('le stock liste la mule avec sa Disponibilité, échoue sans le maquignon (garde de câblage)', () => {
@@ -70,7 +69,7 @@ describe('#619 Lot A — maquignon : achat d\'unité → possession', () => {
     const pos = st.possessions.find((p) => p.nature === 'bete' && 'id' in p.ref && p.ref.id === 'mule');
     expect(pos).toBeDefined();
     expect(pos!.ownerId).toBe('h2');
-    expect(pos!.location).toEqual({ kind: 'avec-le-groupe' });
+    expect(pos!.location).toEqual({ kind: 'avec-son-proprietaire' });
     expect(st.merchant!.pendingDistribution).toBeFalsy();
   });
 

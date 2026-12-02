@@ -8,18 +8,21 @@ import { emptyScene } from './monde/scene';
 import { exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import type { WorldMap } from './worldMap';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 const mer: WorldMap = {
   id: 'mer',
   label: 'Mer',
   places: [
-    { id: 'A', label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
-    { id: 'B', label: 'Escale', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: [] } },
-    { id: 'C', label: 'Destination', pos: { x: 20, y: 0 }, scene: { id: 'port-c' } },
+    { id: lieuDeTest('A'), label: 'Départ', pos: { x: 0, y: 0 }, scene: { id: 'port-a' } },
+    { id: lieuDeTest('B'), label: 'Escale', pos: { x: 10, y: 0 }, scene: { id: 'port-b' }, port: { taille: 3, richesse: 3, production: [] } },
+    { id: lieuDeTest('C'), label: 'Destination', pos: { x: 20, y: 0 }, scene: { id: 'port-c' } },
   ],
   routes: [
-    { id: 'ab', a: { id: 'A' }, b: { id: 'B' }, km: 370, modes: ['mer'], sea: true, seaHeading: 'est' },
-    { id: 'bc', a: { id: 'B' }, b: { id: 'C' }, km: 5000, modes: ['mer'], sea: true, seaHeading: 'est' },
+    { id: 'ab', a: { id: lieuDeTest('A') }, b: { id: lieuDeTest('B') }, km: 370, modes: ['mer'], sea: true, seaHeading: 'est' },
+    { id: 'bc', a: { id: lieuDeTest('B') }, b: { id: lieuDeTest('C') }, km: 5000, modes: ['mer'], sea: true, seaHeading: 'est' },
   ],
 };
 
@@ -30,7 +33,7 @@ function monter(graine: number): Banc {
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: emptyScene('port-a', 2, 2),
       worldMap: mer,
-      lieu: 'A',
+      ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       gameTime: 160 * MINUTES_PER_DAY + 8 * 60,
       lastUpkeepDay: 160,
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
@@ -74,7 +77,7 @@ it.each([
   expect(get().pendingShoreLeave?.to.id).toBe('B');
   get().ensemencerLeTirage(3);
   get().fenetreChoisir('relacheATerre', 'accorder', false);
-  expect(get().lieu).toBe('B');
+  expect(positionDuGroupe(get())?.lieu).toBe('B');
   expect(get().vessel?.escale).toBe('B');
   expect(get().vessel?.daysToEvent).toBe(3);
 

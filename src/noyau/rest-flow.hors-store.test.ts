@@ -40,6 +40,8 @@ import { cascadeDeTest, draineEtapes, TESTE_DE_TEST } from './cascade.testkit';
 import type { WorldMap } from './worldMap';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { positionDuGroupe } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -587,10 +589,10 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
     banc.recomposer(catalogueDeTest({ ...bibliothequeDe(get().catalogue), regles: { 'voyage-heure-de-depart': false } }));
     const carte: WorldMap = {
       id: 'contagion', label: 'Contagion', places: [
-        { id: 'a', label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } },
-        { id: 'b', label: 'B', pos: { x: 100, y: 0 }, scene: { id: 'b' } },
+        { id: lieuDeTest('a'), label: 'A', pos: { x: 0, y: 0 }, scene: { id: 'a' } },
+        { id: lieuDeTest('b'), label: 'B', pos: { x: 100, y: 0 }, scene: { id: 'b' } },
       ],
-      routes: [{ id: 'r', a: { id: 'a' }, b: { id: 'b' }, km: 8, modes: ['pied'], speed: { pied: 4 }, perilDie: 0 }],
+      routes: [{ id: 'r', a: { id: lieuDeTest('a') }, b: { id: lieuDeTest('b') }, km: 8, modes: ['pied'], speed: { pied: 4 }, perilDie: 0 }],
     };
     banc.setState({ party: [hero({ id: 'm1', diseases: [verole()], items: [ration('r-m1')] }), hero({ id: 's1', items: [ration('r-s1')] })] });
     get().chargerLeProjet({ scenes: [emptyScene('a', 10, 10), emptyScene('b', 10, 10)], entryId: 'a', worldMap: carte, projet: null });
@@ -603,7 +605,7 @@ describe('Contagion de proximité (LDB 20 l.206 ; MDG 14 l.208)', () => {
     get().fenetreValider('repos');
     const halteEtReprise = draineContagion();
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('b');
+    expect(positionDuGroupe(get())?.lieu).toBe('b');
     expect(get().gameTime - depart).toBe(450);
     expect({ jour, halteEtReprise }).toEqual({ jour: ['s1', 's1'], halteEtReprise: Array(6).fill('s1') });
     expect(get().party.find((h) => h.id === 's1')!.diseases ?? []).toEqual([]);

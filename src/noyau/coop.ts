@@ -23,9 +23,9 @@ export function buildDeLaCoop(): string {
 }
 
 /** Les clés de `EtatDeJeu` LOCALES au client, hors instantané (spec HUD zone 4, spec HUD §1d, `refusVisible.ts`, et la
- *  taille du groupe, le format du contenu et la succession du patron que son jeu déclare, `ouvrirAuGroupe`) : l'invité
+ *  taille du groupe, le format du contenu, la succession du patron, la tenue d'une réserve et la richesse de départ d'une compagnie que son jeu déclare, `ouvrirAuGroupe`) : l'invité
  *  garde les siennes. */
-export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe', 'formatDuContenu', 'successionDuPatron'] as const satisfies readonly (keyof EtatDeJeu)[];
+export const LOCALES_AU_CLIENT = ['localIntent', 'dispelCarrierId', 'refus', 'tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'richesseDeDepartDeCompagnie'] as const satisfies readonly (keyof EtatDeJeu)[];
 
 /** L'instantané coop de `etat` (spec coop §3, spec v2 §5) : les clés de la sauvegarde (`snapshotSave`), le paquet de
  *  campagne réduit à son stub (`campaignDoc` porte ses scènes), les règles maison de son catalogue et la cadence de table de l'hôte.

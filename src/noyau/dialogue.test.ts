@@ -14,25 +14,30 @@ import { conversationEnVue, reponsesDuNoeud, testAnnonce, ouvrirDialogue } from 
 import { conditionCtx } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Dialogue, DialogueNode } from './monde/scene';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './monde/dialogueHistory';
 import { campaignStart } from '../engine/clock';
 import { withBourseMoney } from '../engine/bourse';
+import { formatMoney } from '../engine/money';
+import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 
 const cc = conditionCtx({ flags: {}, gameTime: campaignStart() });
 
 /** Héros porteur d'une bourse — la solvabilité d'une réponse payante se lit sur le GROUPE. */
 const hero = (brass: number): Combatant =>
-  withBourseMoney({ id: 'h1', name: 'Hero', kind: 'heros', chars: {}, items: [] } as unknown as Combatant, { gold: 0, silver: 0, brass }, idsDeTest);
+  withBourseMoney({ id: 'h1', name: 'Hero', kind: 'heros', chars: {}, items: [], conditions: [], wounds: { current: 10, max: 10 } } as unknown as Combatant, { gold: 0, silver: 0, brass }, idsDeTest);
 
 const noeud = (choices: DialogueNode['choices']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices }] } as Dialogue);
 
-/** État minimal : SOLO (un seul siège, il décide), une conversation ouverte sur son unique nœud. */
+const initial = etatInitialDuJeu();
+
+/** État minimal : SOLO (un seul siège, il décide), la compagnie du groupe, une conversation ouverte sur son unique nœud. */
 const etat = (dlg: Dialogue, over: Partial<Jeu> = {}): Jeu =>
   ({
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     flags: {}, gameTime: campaignStart(), party: [hero(0)],
+    compagnies: initial.compagnies, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
     battle: null,
     ...over,
@@ -65,9 +70,9 @@ describe('reponsesDuNoeud — le RANG est celui de la liste VISIBLE', () => {
 
 describe('reponsesDuNoeud — l’OFFRE, verdict partagé par le clic et par la touche', () => {
   it('bourse trop courte : la réponse payante est VISIBLE mais FERMÉE, avec sa raison', () => {
-    const dlg = noeud([{ id: 'payer', label: 'Payer', cost: { silver: 5 } }] as DialogueNode['choices']);
+    const dlg = noeud([{ id: 'payer', label: 'Payer', prix: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
     const pauvre = reponsesDuNoeud(etat(dlg))[0];
-    expect(pauvre.refus).toBe('Pas assez d’argent pour cette option.');
+    expect(pauvre.refus).toBe(t('bourse.montantRefuse', { cost: formatMoney(pauvre.prix!) }));
     const riche = reponsesDuNoeud(etat(dlg, { party: [hero(240)] }))[0];
     expect(riche.refus).toBeUndefined();
   });
@@ -156,7 +161,7 @@ describe('ouvrirDialogue — une conversation naît avec sa SESSION', () => {
 });
 
 describe('conversationEnVue — la conversation en données (#4574)', () => {
-  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', cost: { silver: 5 } }] as DialogueNode['choices']);
+  const dlg = noeud([{ id: 'sonder', label: 'Le sonder', flow: testDIntuition }, { id: 'payer', label: 'Payer', prix: { montant: { brass: 60 }, payeur: 'groupe' } }] as DialogueNode['choices']);
   const avec = (entities: object[]) => etat(dlg, { scene: { entities } as never, dialogue: { dialogue: dlg, nodeId: 'n1', speakerId: 'gustav', session: 1 } });
 
   it('l’orateur par son id et son nom ; chaque réponse porte son Test en ids, son coût en Money, sans annonce composée', () => {
@@ -165,7 +170,7 @@ describe('conversationEnVue — la conversation en données (#4574)', () => {
       replique: '…',
       reponses: [
         { id: 'sonder', rang: 1, label: 'Le sonder', test: { skill: { id: 'intuition' }, difficulty: 'difficile' }, geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'sonder'] } },
-        { id: 'payer', rang: 2, label: 'Payer', cost: { gold: 0, silver: 5, brass: 0 }, refus: 'Pas assez d’argent pour cette option.', geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
+        { id: 'payer', rang: 2, label: 'Payer', prix: { gold: 0, silver: 5, brass: 0 }, refus: t('bourse.montantRefuse', { cost: '5/–' }), geste: { verbe: 'fenetreChoisir', args: ['dialogue', 'reponse', 'payer'] } },
       ],
     });
   });

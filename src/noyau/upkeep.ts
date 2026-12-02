@@ -17,6 +17,7 @@
  *  4. effets déclenchés d'HORLOGE authorés en DONNÉE (`onDayStart`, et `onWake` le jour d'une nuit
  *     jouée) — `fireClockTriggers` (noyau/clockHooks), sans code par KIND de porteur.
  *  5. TRAIN DE VIE : jours comptés et semaines jugées — `jugerLesTrainsDeVie` (noyau/trainDeVie), LDB 08 l.93-101.
+ *  6. GAGES : chaque semaine franchie, la solde des membres à gages — `reglerLesGages` (noyau/gages), LDB 75 l.5.
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
  * mutations à cadence quotidienne des suppléments passent par leurs `effects: onDayStart`.)
  *
@@ -28,12 +29,13 @@
  * de nuit.
  *
  * Importe le moteur, les données, l'i18n et, du noyau : `battleRng`, `rollSeam`, le bus d'horloge (`clockHooks`, `bus`,
- * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
+ * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
 import { battleRng } from './battleRng';
 import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
+import { reglerLesGages } from './gages';
 import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { avancerLesMaladies } from '../engine/disease';
@@ -78,11 +80,13 @@ import { fichesGardees, veilleursDeLaScene } from './monde/sceneNpc';
 import { garderLesFichesDesPnj, hebergerLePnjGarde } from './combatPlacement';
 import { bus, EVT } from './bus';
 import { reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
-import { lieuALaBorne, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
+import { lieuALaBorne, sceneDuLogement, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
 import { contagionsDesOffres } from './restFlow';
 import { ecrireActeur } from './monde/combatants';
 import type { ContagionSpec } from './contagion';
-import type { LieuDuMembre } from './etat';
+import type { Logement } from './etat';
+import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
+import { sceneDuRegistre } from './monde/registreDesScenes';
 
 import type { Get, Set } from './flowTypes';
 import type { Applique } from '../engine/faits';
@@ -311,7 +315,7 @@ function maladiesEtConvalescence(
  *  + nuits de la réserve et purge des effets d'horloge. Appelé par le pas
  *  d'horloge (`preparerLEntretienQuotidien`), la nuit (`buildNightCascade`) et le sommeil d'office (`sleepParty`).
  *  Le temps passe pour le groupe engagé ET pour les réservistes suivis (`reserveSoumiseALEntretien`), chaque membre
- *  au lieu où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302). Les Tests vont à `onDeferTest`, les
+ *  au logement où il se tient (`serviceDuLieu`) : repas, veille, nuit (MyEdO/game#5302). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion`.
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
  *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). */
@@ -333,7 +337,7 @@ export function runDailyUpkeep(
   const idsDeLaReserveDuGroupe = new Set(reserveDuGroupe(etat).map(({ heros }) => heros.id));
   const servicesDeLaReserve = reserve.map((membre) => {
     const lieux = membre.heros.dead ? [] : [...(membre.sejoursPasses ?? []), ...(membre.lieu ? [membre.lieu] : [])];
-    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.scene, cat)] as const));
+    const services = new Map(lieux.map((lieu) => [lieu, serviceDuLieu(membre.heros, lieu.noeud, etat.worldMap, cat)] as const));
     return { membre, services };
   });
   const aUnCouchage = servicesDeLaReserve.some(({ services }) => [...services.values()].some((service) => service.couchage !== null));
@@ -350,7 +354,10 @@ export function runDailyUpkeep(
     ...etat.compagnies.flatMap((c) => c.reserve.map((m) => [m.heros.id, c.id] as const)),
   ]);
   const veilleursDuGroupe = veilleursDeLaScene(etat);
-  const veilleursDuLieu = (lieu: LieuDuMembre) => veilleursDeLaScene({ ...etat, scene: lieu.scene });
+  const veilleursDuLieu = (sceneId: string | undefined) => {
+    const sceneDuLieu = sceneId === undefined ? undefined : sceneDuRegistre(sceneId);
+    return sceneDuLieu ? veilleursDeLaScene({ ...etat, scene: sceneDuLieu }) : [];
+  };
   const lines: LigneDEntretien[] = [];
   let rations = 0;
   // LDB 18 l.340 ; MDG 14 l.238, l.242
@@ -369,22 +376,25 @@ export function runDailyUpkeep(
       const reserveDuJour = servicesDeLaReserve.map(({ membre, services }) => ({
         heros: membre.heros, lieu: lieuALaBorne(membre, minuit), services,
       })).filter(({ heros, lieu }) => lieu !== null || idsDeLaReserveDuGroupe.has(heros.id));
-      const groupeAuLieu = (id: string) => scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
-      const membresAuLieu = (id: string) => reserveDuJour
-        .filter(({ lieu }) => lieu?.scene.id === id && lieu.depuis <= debut)
+      const groupeAuLieu = (id: string | undefined) => id !== undefined && scene?.id === id && enSceneDepuis !== null && enSceneDepuis <= debut;
+      const logesDepuisLaVeille = (loge: (lieu: Logement) => boolean) => reserveDuJour
+        .filter(({ lieu }) => lieu && loge(lieu) && lieu.depuis <= debut)
         .map(({ heros }) => heros);
+      const membresAuLogement = (ref: RefDeLieu) => logesDepuisLaVeille((lieu) => cleDuNoeud(lieu.noeud) === cleDuNoeud(ref));
+      const membresALaScene = (id: string) => logesDepuisLaVeille((lieu) => sceneDuLogement(lieu.noeud, etat.worldMap, cat) === id);
       // LDB 09 l.265
-      const soigne = (patient: Combatant, lieu: LieuDuMembre | null | 'groupe') => {
+      const soigne = (patient: Combatant, lieu: Logement | null | 'groupe') => {
         const saitVeiller = (h: Combatant) => h !== patient && peutTenter(h, { skill: { id: HEAL_SKILL } }, cat);
         const memeCompagnie = (h: Combatant) => compagnieParHeros.get(h.id) === compagnieParHeros.get(patient.id);
         if (lieu === 'groupe') {
           return party.some(saitVeiller) || !!(scene && groupeAuLieu(scene.id)
-            && (veilleursDuGroupe.some(saitVeiller) || membresAuLieu(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
+            && (veilleursDuGroupe.some(saitVeiller) || membresALaScene(scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))));
         }
         if (!lieu || lieu.depuis > debut) return false;
-        return veilleursDuLieu(lieu).some(saitVeiller)
-          || membresAuLieu(lieu.scene.id).some((h) => memeCompagnie(h) && saitVeiller(h))
-          || (groupeAuLieu(lieu.scene.id) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
+        const sceneDuLieu = sceneDuLogement(lieu.noeud, etat.worldMap, cat);
+        return veilleursDuLieu(sceneDuLieu).some(saitVeiller)
+          || membresAuLogement(lieu.noeud).some((h) => memeCompagnie(h) && saitVeiller(h))
+          || (groupeAuLieu(sceneDuLieu) && party.some((h) => memeCompagnie(h) && saitVeiller(h)));
       };
       for (const h of party) {
         if (h.dead) continue;
@@ -491,6 +501,7 @@ export function runDailyUpkeep(
     garderSousLeursScenes(get, set, gardees);
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
+    lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily));
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));

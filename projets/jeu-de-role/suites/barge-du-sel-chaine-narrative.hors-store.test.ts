@@ -5,13 +5,15 @@
  */
 import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
 import { campagnes } from '../campagnes';
 import { poserLaCampagne } from '../../../src/noyau/campagne.testkit';
 import { campagneDuJeu, paquetDuJeu } from '../../../src/noyau/campagneLivree';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
+import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
 
 let banc: Banc;
 // Le groupe qui part : un pré-tiré (un groupe vide ne se lance pas, `refusDeLancer`).
@@ -45,12 +47,12 @@ describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, su
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 4 }); // un pas dans le sable : le départ s'énonce, pas le cap
     expect(get().flags[CAP]).toBeFalsy();
     expect(visiblePlaces(carte, ctx()).map((p) => p.id)).toEqual(['quai-du-sel']);
-    expect(routesFrom(carte, 'quai-du-sel', ctx())).toEqual([]);
+    expect(routesFrom(carte, lieuDeTest('quai-du-sel'), ctx())).toEqual([]);
 
     poserLeGroupe(banc.getState, banc.setState, { x: 2, y: 5 }); // les planches d'embarquement
     expect(get().flags[CAP]).toBe(true);
     expect(visiblePlaces(carte, ctx()).map((p) => p.id)).toEqual(['quai-du-sel', 'ilot-du-sel']);
-    expect(routesFrom(carte, 'quai-du-sel', ctx()).map((r) => r.id)).toEqual(['route-quai-ilot']);
+    expect(routesFrom(carte, lieuDeTest('quai-du-sel'), ctx()).map((r) => r.id)).toEqual(['route-quai-ilot']);
   });
 
   it('ARRIVER ne suffit pas : le drapeau d’accostage se pose au premier PAS sur l’îlot, et le récap s’arme là', () => {
@@ -74,12 +76,18 @@ describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, su
     expect(get().flags[ACCOSTE]).toBeFalsy();
     expect(get().pendingChapterRecap).toBeNull();
 
-    poserLeGroupe(banc.getState, banc.setState, { x: 3, y: 2 });
-    expect(get().flags[ACCOSTE]).toBe(true);
+    // Le pas est un verbe de la partie : la clôture se relit à sa fin (`relireLesConditionsDEtat`).
+    const partie = creerPartie(get(), ENTREES_DU_BANC);
+    try {
+      partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 3, y: 2 }] });
+      expect(partie.etat().flags[ACCOSTE]).toBe(true);
 
-    const recap = get().pendingChapterRecap!;
-    expect(recap.titre).toBe(barge.narratif.cloture!.titre);
-    expect(recap.chronique.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
-    expect(recap.lieux).toEqual(['Le quai de départ', 'L’îlot du sel']); // les deux lieux, l'îlot révélé
+      const recap = partie.etat().pendingChapterRecap!;
+      expect(recap.titre).toBe(barge.narratif.cloture!.titre);
+      expect(recap.chronique.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
+      expect(recap.lieux).toEqual(['Le quai de départ', 'L’îlot du sel']); // les deux lieux, l'îlot révélé
+    } finally {
+      partie.fermer();
+    }
   });
 });

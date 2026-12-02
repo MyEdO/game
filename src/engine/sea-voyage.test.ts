@@ -7,6 +7,7 @@ import {
 } from './seaVoyage';
 import type { RNG } from './dice';
 import { desDuTest, desEnSuite } from './dice.testkit';
+import { lieuDeTest } from './lieuDeTest.testkit';
 
 const seq = (...vals: number[]): RNG => desEnSuite(vals, { boucle: true, borne: true });
 
@@ -103,9 +104,9 @@ describe('marché d’un port altéré (MDG 15 l.253, l.259, l.263)', () => {
   });
 
   it('seules les altérations du port et encore actives comptent', () => {
-    const liste = [alteration({ colonnes: 'penurie' }), alteration({ placeId: 'Q', colonnes: 'saturation' }), alteration({ jusqua: 100, demande: { cargoId: 'sel', delta: 2 } })];
-    expect(alterationsDuPort(liste, 'P', 99)).toHaveLength(2);
-    expect(alterationsDuPort(liste, 'P', 100)).toEqual([liste[0]]);
+    const liste = [alteration({ colonnes: 'penurie' }), alteration({ placeId: lieuDeTest('Q'), colonnes: 'saturation' }), alteration({ jusqua: 100, demande: { cargoId: 'sel', delta: 2 } })];
+    expect(alterationsDuPort(liste, lieuDeTest('P'), 99)).toHaveLength(2);
+    expect(alterationsDuPort(liste, lieuDeTest('P'), 100)).toEqual([liste[0]]);
   });
 });
 

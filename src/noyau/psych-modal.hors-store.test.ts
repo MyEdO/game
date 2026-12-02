@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { openRoundStartPsych, openRoundEndCascade } from './combatFlow';
 import { FLOWS } from './rollFlowSpecs';
 import { jete } from '../engine/tests.testkit';
@@ -19,7 +19,7 @@ import { nomDe } from '../engine/nom';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * Psychologie de COMBAT — passes de Round (LDB 21 l.9, l.25) : `openRoundStartPsych`,

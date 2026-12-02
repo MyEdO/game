@@ -29,6 +29,7 @@
  * l'effectif minimal → Manque de bras (MDG 14 l.55). En combat, l'équipage est réel
  * (`battle.combatants`) et le Manque de bras s'applique aussi (`shipCrew.ts`).
  */
+import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
 import { battleRng } from './battleRng';
 import { activitiesFor } from '../engine/activities';
@@ -1393,7 +1394,7 @@ function meteoDuJour(get: Get, coque: Combatant, ventDeLaVeille: SeaWeather['ven
 /** Construit le TravelPlan d'une TRAVERSÉE (route `sea`) sur le navire de campagne — `null` si aucun
  *  navire ; une coque à 0 Blessure navigue (MDG 13 l.656, l.674). La coque de trajet repart des Blessures PERSISTÉES (#30). */
 export function buildSeaPlan(
-  get: Get, routeId: string, fromPlaceId: string, toPlaceId: string,
+  get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: { km: number; seaHeading?: WindDirection },
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
@@ -1465,14 +1466,14 @@ const TEST_DU_VOYAGE_RAPIDE = 'rude-epreuve';
  *  Rude épreuve (modale existante). Sans équipage apte : palier au DR 0, résolution immédiate. `false`
  *  = aucun navire en état (l'appelant journalise). */
 export function startFastVoyage(
-  get: Get, set: Set, routeId: string, fromPlaceId: string, toPlaceId: string,
+  get: Get, set: Set, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu,
   route: { km: number; seaHeading?: WindDirection }, opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): boolean {
   const plan = buildSeaPlan(get, routeId, fromPlaceId, toPlaceId, route, opts);
   if (!plan) return false;
   const days = dureeDeTraversee(plan.km, mDeCroisiere(navireDeLaCoque(plan.vehicle!)));
   const weeks = semainesCompletes(days); // « par semaine passée en mer » (l.28)
-  set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu });
+  set({ travelPlan: { ...plan, sea: { ...plan.sea!, fast: { days, weeks } } }, worldMapOpen: false, travelRecap: null, ...quitterLeLieu(get()) });
   log(get, set, [ligneDeTexte(t('sv.departFast', { ship: nomDe(plan.vehicle!), to: nomDuLieu(get().worldMap, toPlaceId), days, km: plan.km }))]);
   const st = buildVoyageCrewStep(get, TEST_DU_VOYAGE_RAPIDE, 'equipage-voyage-rapide');
   if (st) { startCascade(get, set, { title: t('sv.fastTitle'), icon: 'voyage/vague', purpose: 'test', steps: [st] }); return true; }
@@ -2707,8 +2708,8 @@ export function entrerDansLeTourbillon(get: Get, set: Set, whirlpoolId: string, 
 
 /** Jours d'UN travail du chantier (réparation ou pose), tirés de `f` sur le référent du navire de campagne :
  *  au moins un. MDG 15 l.255 ; MDG 12 l.230 ; MDG 12 l.293 */
-function joursDuChantier(get: Get, set: Set, f: Formula, rng: RNG): number {
-  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(get, set), 'navire', 'référent du navire au chantier'), rng)));
+function joursDuChantier(s: Jeu, f: Formula, rng: RNG): number {
+  return Math.max(1, Math.round(resolveFormula(f, garanti(referentDuNavire(s), 'navire', 'référent du navire au chantier'), rng)));
 }
 
 /** Devis du CHANTIER naval d'un navire contre la bourse `bourse` du groupe : réparation (ch.13 l.643 ;
@@ -2774,7 +2775,7 @@ export function portRepairVessel(get: Get, set: Set): EntreeDuJournal[] {
   payFromGroup(get, set, toMoney({ gold: cost }), { motif: 'navire' });
   const repare = avecBlessuresDeCoque(get().vessel!, max, max);
   fixerLesCritiquesDuNavire(get, set, { ...repare, reparationTemporaire: undefined }, []);
-  const jours = constructeur ? joursDuChantier(get, set, constructeur.duree, rng) : null;
+  const jours = constructeur ? joursDuChantier(get(), constructeur.duree, rng) : null;
   const duree = jours !== null ? t('sv.dureeJours', { n: jours }) : t('sv.dureeHeures', { n: Math.max(1, heures) });
   get().avancerLeTemps(jours !== null ? jours * MINUTES_PER_DAY : Math.max(1, heures) * 60);
   return [ligneDeTexte(t('sv.hullRefit', { ship: v.label, missing, cost, lissage: lissage ? t('sv.fragSmoothed', { pct: REPARATION.lissageRepairSurcoutPct }) : '', duree, competence, reussis, tests }))];
@@ -3085,7 +3086,7 @@ export function installerLAmelioration(get: Get, set: Set, traitId: string, unit
   if (devis.refus !== null) { refuserGeste(get, set, devis.refus); return []; }
   const navire = garanti(vessel, 'vessel', 'navire du devis d’Amélioration');
   const { gold, enc, label } = devis;
-  const jours = joursDuChantier(get, set, devis.duree, battleRng());
+  const jours = joursDuChantier(get(), devis.duree, battleRng());
   payFromGroup(get, set, toMoney({ gold }), { motif: 'navire' });
   set({ vessel: { ...navire, upgrades: [...(navire.upgrades ?? []), { id: traitId, ...(units > 1 ? { value: units } : {}) }] } });
   get().avancerLeTemps(jours * MINUTES_PER_DAY);
@@ -3178,12 +3179,12 @@ export function finalizePortArrivalTo(get: Get, set: Set, to: MapPlace, allow: b
   const ouverte = get().pendingCascade;
   // L'événement a SUSPENDU sur sa propre cascade (Test, choix) : l'arrivée au lieu attend sa clôture.
   if (ouverte && ouverte !== avant) { set({ pendingCascade: { ...ouverte, portArrival: { toPlaceId: to.id, allow, evenementJoue: true } } }); return; }
-  arriverAuLieu(set, to);
+  arriverAuLieu(get, set, to);
 }
 
 /** À l'ACCOSTAGE au lieu `placeId` : le navire y est à quai (`escale`), les recueillis sans solde rejoignent
  *  l'équipage pour une paie normale, la perte au déchargement est levée. MDG 15 l.129, l.213-218, l.250 */
-function accosterLeNavire(get: Get, set: Set, placeId: string): EntreeDuJournal[] {
+function accosterLeNavire(get: Get, set: Set, placeId: IdDeLieu): EntreeDuJournal[] {
   const vessel = get().vessel;
   if (!vessel) return [];
   const recueillis = vessel.recueillisSansSolde ?? [];
@@ -3207,7 +3208,7 @@ function accosterLeNavire(get: Get, set: Set, placeId: string): EntreeDuJournal[
 export function finalizePortArrival(get: Get, set: Set, arrival: NonNullable<PendingCascade['portArrival']>): void {
   const to = placeById(get().worldMap as WorldMap, arrival.toPlaceId);
   if (!to) return;
-  if (arrival.evenementJoue) arriverAuLieu(set, to);
+  if (arrival.evenementJoue) arriverAuLieu(get, set, to);
   else finalizePortArrivalTo(get, set, to, arrival.allow);
 }
 

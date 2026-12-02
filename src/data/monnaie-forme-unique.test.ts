@@ -11,15 +11,15 @@
  *  A. le concept `monnaie` ne s'écrit qu'en dénominations de `Money` — `{gold?, silver?, brass?}` —
  *     et TOUJOURS dans un objet qui ne porte QU'ELLES : une action nomme sa charge (`giveMoney.montant`,
  *     `giveXp.amount`, `givePossession.ref`), elle ne l'étale pas parmi ses propres clés.
- *  B. les noms RÉSERVÉS `price`/`cost` : recensement par CLASSE réelle et par SIGNATURE d'objet —
- *     un nom de concept est réservé à son type (#1463 S2). `cost` est SOLDÉ (L-monnaie-4) : il porte seulement une classe. `price` en porte trois de plus que la monnaie — `null` et `'ND'` sont
+ *  B. le nom RÉSERVÉ `price` : recensement par CLASSE réelle et par SIGNATURE d'objet — un nom de concept est réservé
+ *     à son type (#1463 S2). `price` porte trois classes de plus que la monnaie — `null` et `'ND'` sont
  *     la colonne Prix telle que le livre l'imprime, `number` est le facteur de qualité du vin (`land-cargo.json`, `qualiteDuVin`).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listerArbre } from '../../scripts/guards/lib/lister.mjs';
-import { CLASSES_DE_PRICE, SIGNATURES_DE_PRICE, coutsHorsMonnaie, hors, recenserMonnaie } from './monnaieFormeUnique.testkit';
+import { CLASSES_DE_PRICE, SIGNATURES_DE_PRICE, hors, recenserMonnaie } from './monnaieFormeUnique.testkit';
 
 const ROOT = process.cwd();
 const RACINES = ['src/data', 'src/scenes'];
@@ -49,18 +49,12 @@ describe('monnaie — forme UNIQUE dans la donnée authorée (#1463)', () => {
     expect(etales, 'objets-action qui étalent une monnaie à plat').toEqual({});
   });
 
-  it('B. les noms réservés `price` et `cost` : recensement par CLASSE réelle et par signature d’objet', () => {
+  it('B. le nom réservé `price` : recensement par CLASSE réelle et par signature d’objet', () => {
     const { classes, signatures } = RECENSEMENT;
     // La classe `number` de `price` est le barème qui USURPE le nom (solde L-monnaie-4).
     expect(hors(classes.price, CLASSES_DE_PRICE), 'classes de `price`').toEqual([]);
     expect(hors(signatures.price, SIGNATURES_DE_PRICE), 'signatures d’objet sous `price`').toEqual([]);
     expect(signatures.price['brass,gold,silver'], 'colonne Prix chiffrée').toBeGreaterThan(0);
 
-    // `cost` est RENDU à son type (L-monnaie-4) : il nomme seulement de la monnaie. L'économie du
-    // Tour dit `coutAction`, le barème d'installation navale `installation`, les paliers de prothèse
-    // `px`, les deux coûts d'Avantage du Flow `coutEnAvantage` / `avantageOuMouvement`, la réaction de
-    // défense `avantage`. Le contenu du commun n'en porte aucun : son témoin positif vit au projet qui en écrit.
-    expect(hors(classes.cost, ['object']), 'classes de `cost`').toEqual([]);
-    expect(coutsHorsMonnaie(signatures.cost), 'signatures d’objet sous `cost`').toEqual([]);
   });
 });

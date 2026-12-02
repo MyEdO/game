@@ -35,7 +35,7 @@ import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatal
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
-import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
+import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
@@ -148,6 +148,7 @@ import type * as semencesDeSceneDef from './schemas/defs/semences-de-scene';
 import type * as defautsDeCompilationDef from './schemas/defs/defauts-de-compilation';
 import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
+import type * as factionsDef from './schemas/defs/factions';
 import type * as godsDef from './schemas/defs/gods';
 import type * as namesDef from './schemas/defs/names';
 import type * as breathTypesDef from './schemas/defs/breath-types';
@@ -183,7 +184,6 @@ import type * as etatsDef from './schemas/defs/etats';
 import type * as maladiesDef from './schemas/defs/maladies';
 import type * as symptomsDef from './schemas/defs/symptoms';
 import type * as mutationsDef from './schemas/defs/mutations';
-import type { qualityCapabilitiesSchema } from './schemas/defs/qualities';
 import type * as tablesDeCorruption from './schemas/defs/mutationTables';
 import type * as activitiesDef from './schemas/defs/activities';
 import { datasetDe, type DatasetDe, type EntreeDe } from './schemas/datasets';
@@ -228,7 +228,6 @@ import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
 import shipStationsJson from './ship-stations.json';
 import weaponGroupsJson from './weaponGroups.json';
-import merchantFamiliesJson from './merchantFamilies.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
 import qualityTypesJson from './qualityTypes.json';
 import groupsJson from './groups.json';
@@ -257,6 +256,7 @@ import defautsDeCompilationJson from './defauts-de-compilation.json';
 import starsJson from './stars.json';
 import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
+import factionsJson from './factions.json';
 import namesJson from './names.json';
 import raceAppearanceJson from './raceAppearance.json';
 import gabaritsJson from './gabarits.json';
@@ -291,7 +291,6 @@ import activitiesStakeJson from './activities.json';
 import actionsJson from './actions.json';
 import type * as classesDef from './schemas/defs/classes';
 import type * as skillsDef from './schemas/defs/skills';
-import type * as merchantFamiliesDef from './schemas/defs/merchantFamilies';
 import type * as raceAppearanceDef from './schemas/defs/raceAppearance';
 import type * as actionsDef from './schemas/defs/actions';
 import axesJson from './axes.json';
@@ -653,10 +652,6 @@ export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
  *  `id` STABLE (jamais traduit) ; `label` = rendu FR localisable. Registre SSOT (`groups.json`),
  *  référencé par les cibles de Traits psy et les filtres `onlyGroups`/`exceptGroups`/zones. */
 export type GroupData = EntreeDe<typeof groupsDef>;
-/** Famille du stock marchand dans l'ordre d'affichage. La règle `match` classe les articles par unité,
- *  bouclier ou catégorie, puis les range dans la famille dont le `match` est vide. */
-type MerchantFamilyData = EntreeDe<typeof merchantFamiliesDef>;
-export const merchantFamilies: MerchantFamilyData[] = datasetDe<typeof merchantFamiliesDef>(merchantFamiliesJson);
 
 export type { CreatureData } from './schemas/creatures.types';
 /** État (LDB 16), son id fermé sur l'union générée (`Id<'etat'>`). */
@@ -677,8 +672,6 @@ export type ManeuverMeasure = NonNullable<ManeuverDef['range']>;
 export type TraitCapabilities = z.infer<typeof traitCapabilitiesSchema>;
 /** Trait de créature (LDB 85), son id fermé sur l'union générée (`Id<'trait'>`). */
 export type TraitData = EntreeDe<typeof traitsDef>;
-/** Capacités irréductibles d'une qualité (`qualityCapabilitiesSchema`, `schemas/defs/qualities.ts`). */
-export type QualityCapabilities = z.output<typeof qualityCapabilitiesSchema>;
 /** Atout/Défaut d'arme, d'armure ou d'objet. LDB 60 ; LDB 62-63 */
 export type QualityData = EntreeDe<typeof qualitiesDef>;
 /** Symptôme de maladie (LDB 20), son id fermé sur l'union générée (`Id<'symptome'>`). */
@@ -794,8 +787,6 @@ const mutationParId = indexParId('mutations', mutations);
 export function findMutationById(id: string | null | undefined): MutationData | undefined {
   return mutationParId(id);
 }
-/** Groupe d'engins de siège sous `cat` : marqueur `siege` de `weaponGroups.json`. AA 10 l.136 */
-export const groupeDeSiege = (id: string | null | undefined, cat: Catalogue = catalogueDuProcessus()): boolean => objetsSousCatalogue.groupeDeSiege(id, cat);
 /** AA 10 l.175-193 ; ADE II 08 l.235-247. */
 export const siegeEngines = () => catalogueDesEngins;
 
@@ -988,19 +979,13 @@ export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigat
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
-export type LandCargoData = DatasetDe<typeof landCargoDef>;
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
  *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`
  *  (`src/noyau/worldMap.ts`). `port`/`marche` y donnent le libellé, l'icône et le fond par défaut du port et du
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
-export type LieuServiceData = EntreeDe<typeof lieuxServicesDef>;
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
-const lieuServiceById = new Map<string, LieuServiceData>(lieuxServices.map((s) => [s.id, s]));
-export function findLieuServiceById(id: string): LieuServiceData | undefined {
-  return lieuServiceById.get(id);
-}
 /** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
  *  (`noyau/combatSlice`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
@@ -1205,6 +1190,8 @@ export const piecesDeLObjet = (trappingId: string | undefined, locs?: readonly H
 export const presetsDePersonnage = datasetDe<typeof presetsDePersonnageDef>(presetsDePersonnageJson);
 export const findPresetDePersonnageById = indexParId('presetsDePersonnage', presetsDePersonnage);
 export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
+/** Les factions du monde (`factions.json`, #5473). */
+export const factions = datasetDe<typeof factionsDef>(factionsJson);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */
@@ -1367,17 +1354,18 @@ export function findFicheDeVehicule(id: string): { readonly label: string; reado
  * Ce qu'un pinceau ou un effet neuf porte AVANT tout choix d'auteur : le PREMIER élément OFFERT par son
  * catalogue (#877, #1882). Un catalogue VIDE n'a PAS de défaut : l'appelant le DIT, jamais un littéral.
  */
-export const premierOffert = (catalogue: readonly { id: string }[], quoi: string): string => {
+export const premierOffert = <E extends { readonly id: string }>(catalogue: readonly E[], quoi: string): E['id'] => {
   const premier = catalogue[0];
   if (!premier) throw new Error(`${quoi} : le catalogue est VIDE — l’outil n’a plus de pinceau dérivable.`);
   return premier.id;
 };
 /** Ce qu'un effet NEUF sème avant tout choix d'auteur (`givePossession`, `startPursuit`, `setVessel`, `payerEnObjets`,
- *  Condition `hasItem`). */
+ *  Conditions `hasItem`, `tenant`, `presente` et `attitude`). */
 export const creatureSemee = (): string => premierOffert(creatures, 'Créature semée par un effet neuf');
 export const vehiculeSeme = (): string => premierOffert(vehicles, 'Véhicule semé par un effet neuf');
 export const navireSeme = (): string => premierOffert(vehicles.filter((v) => v.ship), 'Navire semé par un effet neuf');
 export const objetSeme = (): string => premierOffert(trappingsInstanciables(), 'Objet semé par un effet neuf');
+export const factionSemee = () => premierOffert(factions, 'Faction semée par une Condition neuve');
 /** La Taille que porte un Talent du catalogue (`TalentData.size`) : la lecture que les primitives de Taille
  *  de `engine/size.ts` (`sizeFromTalents`, `sizeFromProfile`) reçoivent injectée. */
 export const tailleDuTalent = (talentId: string): import('../engine/size').SizeCategory | undefined =>
@@ -1643,8 +1631,8 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, QualityRef, Somme, TrappingRef };
-export { estDotationDArgent, estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
+export type { CountSpec, Somme, TrappingRef };
+export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son
  *  chemin dans la racine vivante de son fichier (`DATASET_DE_LA_CATEGORIE`, `RACINES_VIVANTES`) — par

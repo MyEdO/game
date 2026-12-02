@@ -32,9 +32,11 @@ import { creerPartie, type EntreesDeLaPartie, type Partie } from './partie';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { tableDIntermede } from './verdictsDInterlude';
 import type { PlaceService } from './worldMap';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
-const LIEU = 'bourg';
-const FORGE = { id: 'forge', kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
+const LIEU = lieuDeTest('bourg');
+const FORGE = { id: etablissementDeTest('forge'), kind: { id: 'forgeron' }, label: 'Forge du Bourg' } satisfies PlaceService;
 const TITULAIRE = 'titulaire-du-rabais';
 const PAYEUR = 'payeur-du-panier';
 
@@ -55,7 +57,7 @@ function preparerLaPartie(services: PlaceService[] = [FORGE], progression: '4e' 
     }), { gold: 100, silver: 0, brass: 0 }, idsDeTest);
   });
   const partie = creerPartie({
-    ...etatInitialDuJeu(), screen: 'campaign', party, lieu: LIEU, scene: emptyScene('place', 2, 2), lieuOuvert: true,
+    ...etatInitialDuJeu(), screen: 'campaign', party, ...avecLaPosition(etatInitialDuJeu(), { lieu: LIEU }), scene: emptyScene('place', 2, 2), lieuOuvert: true,
     worldMap: { id: 'carte', label: 'Carte', routes: [], places: [
       { id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 4, scene: { id: 'place' }, services },
     ] },
@@ -160,9 +162,9 @@ describe('conditions du marché pour la prochaine aventure', () => {
   const EXOTIQUE = 'miroir-a-main';
   const PREMIER = 'marchand-du-bourg';
   const SECOND = 'autre-marchand-du-bourg';
-  const AUTRE_BOURG = 'autre-bourg';
-  const HORS_REGION = 'hors-region';
-  const ICI_INCONNU = 'lieu-sans-region';
+  const AUTRE_BOURG = lieuDeTest('autre-bourg');
+  const HORS_REGION = lieuDeTest('hors-region');
+  const ICI_INCONNU = lieuDeTest('lieu-sans-region');
   const ANNEXE = 'annexe';
 
   const commerceDe = (id: string) => `commerce-${id}`;
@@ -192,7 +194,7 @@ describe('conditions du marché pour la prochaine aventure', () => {
       ...autresLieux.map((id) => ({ ...bourg, id, scene: { id } })),
     ] };
     return creerPartie({
-      ...etat, party, scene, lieu, lieuOuvert: lieu !== null, worldMap,
+      ...etat, party, scene, ...avecLaPosition(etat, lieu === null ? null : { lieu: lieuDeTest(lieu) }), lieuOuvert: lieu !== null, worldMap,
       campaignDoc: {
         scenes: [scene, ...[...autresLieux, ANNEXE].map((id) => ({
           ...emptyScene(id, 2, 2), ambientLight: 'jour' as const,
@@ -244,11 +246,11 @@ describe('conditions du marché pour la prochaine aventure', () => {
 
       const m = s.merchant!;
       const totalAvec = (etat: typeof s) => toBrass(devisDuPanier(m, contexteDAchat(etat, m)).total);
-      expect(totalAvec({ ...s, lieu: AUTRE_BOURG })).toBe(prix + 3);
-      expect(totalAvec({ ...s, lieu: HORS_REGION })).toBe(region ? 13 : prix + 3);
-      expect(totalAvec({ ...s, lieu: ICI_INCONNU })).toBe(region ? 13 : prix + 3);
-      expect(totalAvec({ ...s, lieu: null, worldMap: null })).toBe(prix + 3);
-      expect(totalAvec({ ...s, lieu: null, scene: emptyScene(ANNEXE, 2, 2) })).toBe(prix + 3);
+      expect(totalAvec({ ...s, ...avecLaPosition(s, { lieu: AUTRE_BOURG }) })).toBe(prix + 3);
+      expect(totalAvec({ ...s, ...avecLaPosition(s, { lieu: HORS_REGION }) })).toBe(region ? 13 : prix + 3);
+      expect(totalAvec({ ...s, ...avecLaPosition(s, { lieu: ICI_INCONNU }) })).toBe(region ? 13 : prix + 3);
+      expect(totalAvec({ ...s, ...avecLaPosition(s, null), worldMap: null })).toBe(prix + 3);
+      expect(totalAvec({ ...s, ...avecLaPosition(s, null), scene: emptyScene(ANNEXE, 2, 2) })).toBe(prix + 3);
       partie.envoyer({ type: 'fenetreFermer', args: ['marchand'] });
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
       partie.envoyer({ type: 'fenetreValider', args: ['interlude'] });
@@ -329,7 +331,8 @@ describe('conditions du marché pour la prochaine aventure', () => {
       partie.envoyer({ type: 'fenetreFermer', args: ['ecranDuLieu'] });
       tirer(partie, 'local-crop-failure', 'region');
       partie.etat().quitterLaScene(ICI_INCONNU);
-      expect(partie.etat()).toMatchObject({ scene: { id: ICI_INCONNU }, lieu: LIEU, lieuOuvert: false });
+      expect(partie.etat()).toMatchObject({ scene: { id: ICI_INCONNU }, lieuOuvert: false });
+      expect(positionDuGroupe(partie.etat())).toEqual({ lieu: LIEU });
       partie.envoyer({ type: 'jouerAction', args: [commerceDe(ICI_INCONNU), 'commercer'] });
       const s = partie.etat();
       const devisIndeterminable = t('if.prixDesAlimentsRegionInconnue');

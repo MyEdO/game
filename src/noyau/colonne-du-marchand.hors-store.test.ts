@@ -13,6 +13,7 @@ import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { rollAvailability } from '../engine/disponibilite';
 import { makeRNG } from '../engine/dice';
 import type { Settlement } from '../data/schemas/grammaire/valeurs';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 const g = () => banc.getState();
@@ -26,7 +27,7 @@ const scene = (id: string, settlement?: Settlement): Scene => {
 
 const carte = (lieu: Partial<MapPlace>): WorldMap => ({
   id: 'carte', label: 'Carte', routes: [],
-  places: [{ id: 'bourg', label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: 'forgeron', kind: { id: 'forgeron' } }], ...lieu }],
+  places: [{ id: lieuDeTest('bourg'), label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, services: [{ id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' } }], ...lieu }],
 });
 
 function monter(worldMap: WorldMap | undefined, scenes: Scene[] = [scene('place')]): void {
@@ -59,6 +60,14 @@ describe('la colonne de Disponibilité se dérive de la Taille du lieu', () => {
   it('un marchand d’une scène où mène un point d’intérêt du lieu lit la Taille de ce lieu', () => {
     monter(carte({ taille: 4, poi: [{ id: 'echoppe', label: 'Échoppe', pos: { x: 1, y: 1 }, sceneId: { id: 'echoppe' } }] }), [scene('place'), scene('echoppe')]);
     g().quitterLaScene('echoppe');
+    g().ouvrirLeMarchand('pnj');
+    expect(pctLimitee()).toBe(90);
+  });
+
+  it('un marchand de la scène d’un établissement du lieu lit la Taille de ce lieu (MyEdO/game#5474)', () => {
+    const services: MapPlace['services'] = [{ id: etablissementDeTest('forgeron'), kind: { id: 'forgeron' }, scene: { id: 'forge' } }];
+    monter(carte({ taille: 4, services }), [scene('place'), scene('forge')]);
+    g().quitterLaScene('forge');
     g().ouvrirLeMarchand('pnj');
     expect(pctLimitee()).toBe(90);
   });

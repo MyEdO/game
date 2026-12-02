@@ -184,6 +184,17 @@ describe('états de campagne (#2539) — lus et posés résolus au parse du proj
     ]);
   });
 
+  it('le héros d’un tenant désigné (#5473), Condition `tenant` comme op `changerDeTenant`, est jugé : déclaré et de forme `heros`', () => {
+    const lieu = { lieu: { id: 'bourg' } };
+    expect(messages(avecEtats([scene({ triggers: [declencheur(
+      { kind: 'tenant', lieu, tenant: { heros: { etat: 'spectre' } } },
+      { type: 'ops', ops: [{ op: 'changerDeTenant', lieu, tenant: { heros: { etat: 'issue' } } }] },
+    )] })])).filter((m) => m.includes('état'))).toEqual([
+      'état de campagne non déclaré « spectre » (narratif.etats).',
+      "l'état « issue » (Issue énumérée) ne se prête pas à : sélectionner le héros désigné.",
+    ]);
+  });
+
   it('un état POSÉ non déclaré est refusé, nommé', () => {
     expect(messages(avecEtats([scene({ triggers: [declencheur(undefined, { type: 'designerHeros', etat: 'fantome' })] })])))
       .toEqual(['état de campagne non déclaré « fantome » (narratif.etats).']);

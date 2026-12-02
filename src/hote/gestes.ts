@@ -16,7 +16,7 @@ import {
   VERBES_D_INTERACTION, type Designation, type FlowKey, type GesteDuJeu, type Jeu, type Reglage, type ValeurDuReglage,
 } from '../noyau/index';
 import { garanti } from '../lib/garanti';
-import { proprietaireDeLaFenetre, type ProprietaireDeLaFenetre } from './projection';
+import { proprietaireDeLaFenetre, type EtatPourLaProjection, type ProprietaireDeLaFenetre } from './projection';
 import type { Valeur } from './elements';
 import type { Forme, ParametreDeVerbe } from './formes';
 import { parametresDeLAxe } from './geste';
@@ -134,7 +134,7 @@ const LECTEURS: readonly { lire: (s: Jeu) => object | null; regle?: (g: GesteDuJ
 
 /** Les réglages de la fenêtre `fenetre` : ceux que nomment les fenêtres lues ouvertes, l'étape de séquence courante et
  *  ses choix qu'aucune d'elles ne règle (`reglagesDesChoix`), et les gestes que ces fenêtres règlent. */
-function reglagesDeLaFenetre(etat: Jeu, fenetre: NonNullable<ReturnType<typeof fenetreDuJeu>>): { reglages: Reglage[]; regle: (g: GesteDuJeu) => boolean } {
+function reglagesDeLaFenetre(etat: EtatPourLaProjection, fenetre: NonNullable<ReturnType<typeof fenetreDuJeu>>): { reglages: Reglage[]; regle: (g: GesteDuJeu) => boolean } {
   const { etape } = fenetre;
   const parEtape = etape ? VERBES_D_INTERACTION[stepInteraction(etape)].reglage?.(etape) : undefined;
   const ouverts = LECTEURS.flatMap((l) => {
@@ -143,7 +143,7 @@ function reglagesDeLaFenetre(etat: Jeu, fenetre: NonNullable<ReturnType<typeof f
   });
   const regle = (g: GesteDuJeu): boolean => ouverts.some((l) => l.regle(g));
   return {
-    reglages: [...ouverts.flatMap((l) => reglagesDesElements(l.lecture)), ...(parEtape ? [parEtape] : []), ...reglagesDesChoix(etat, fenetre.gestes.filter((g) => !regle(g)))],
+    reglages: [...ouverts.flatMap((l) => reglagesDesElements(l.lecture)), ...(parEtape ? [parEtape] : []), ...reglagesDesChoix(etat, fenetre.gestes.filter((g) => !regle(g)), etat.catalogue)],
     regle,
   };
 }
@@ -225,7 +225,7 @@ function gesteAttendu(drive: readonly GesteDuJeu[] | undefined, fermetures: Read
  * n'en nomment aucun.
  */
 /** La fenêtre qui tient la main, prête à dessiner ; `null` : rien ne tient la main. */
-export function fenetreADessiner(etat: Jeu): FenetreADessiner | null {
+export function fenetreADessiner(etat: EtatPourLaProjection): FenetreADessiner | null {
   const fenetre = fenetreDuJeu(etat);
   if (!fenetre) return null;
   const { reglages: lus, regle } = reglagesDeLaFenetre(etat, fenetre);

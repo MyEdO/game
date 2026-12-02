@@ -17,8 +17,8 @@ import {
   poserLesTrophees,
 } from './commun.mjs';
 
-/** Le refus du noyau d'un acte de soin que les bourses de la compagnie ne couvrent pas (`medic.tooExpensive`). */
-const TROP_CHER = 'Le groupe n’a pas assez d’argent pour cet acte.';
+/** Le refus du noyau d'un acte de soin de 20 CO que les bourses de la compagnie ne couvrent pas (`bourse.montantRefuse`). */
+const TROP_CHER = 'Pas assez d’argent : il faut 20 CO.';
 /** Les bâtiments d'une partie neuve (`nouvellePartie`) : la partie bâtit depuis le premier palier. */
 const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)) contenu(e).batiments[k] = 0; };
 
@@ -50,8 +50,8 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const or = async () => enSous(await p.textContent('.ressources .etiquette'));
   // Au socle qui demande qui tente : chaque carte ouverte dit sa Compétence, sa cible et ses chances, une seule marque au moins les meilleures.
   const chancesAuSocle = async () => ({
-    ouvertes: await p.$$eval('.socle-compagnie .carte-heros:not([disabled])', (e) => e.map((x) => x.querySelector('.ligne-etat.visee')?.textContent ?? '')),
-    meilleures: await p.$$eval('.socle-compagnie .carte-heros.meilleur:not([disabled])', (e) => e.length),
+    ouvertes: await p.$$eval('.socle-compagnie .carte:not([disabled])', (e) => e.map((x) => x.querySelector('.ligne-etat.visee')?.textContent ?? '')),
+    meilleures: await p.$$eval('.socle-compagnie .carte:not([disabled]) .ligne-etat.visee.meilleure', (e) => e.length),
   });
   const lesChancesSeDisent = (s) => s.ouvertes.length > 0 && s.ouvertes.every((t) => /\d+ · \d+\s%$/.test(t)) && s.meilleures > 0;
 
@@ -104,11 +104,11 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
   const px = await pxDe();
   await p.click('.page-service .c.carr [data-a="pas"]');
   constater((await pxDe()) < px, 'la salle d’armes augmente une Caractéristique d’un pas de +5 contre des PX');
-  await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte-heros');
+  await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte');
   const pxDeLaFiche = await pxDe();
   await p.click('.progression .achat [data-a="pas"]:not(:disabled)');
   constater((await pxDe()) < pxDeLaFiche, 'la fiche augmente une Compétence contre des PX, en deux clics depuis le hameau');
-  await p.click('.croix-ecran'); await geste(p, 'batiment', 'salle');
+  await p.click('.scene-fixe > .croix button'); await geste(p, 'batiment', 'salle');
   // « Suivre le plan » : un clic dépense des PX et coche des cases de carrière (CRB 048 l.45).
   const cases = () => p.$$eval('.page-service .exige', (e) => parseInt(e.find((x) => x.textContent.includes('Cases de carrière'))?.querySelector('.cpt')?.textContent ?? 'NaN', 10));
   const [pxAvantPlan, casesAvantPlan] = [await pxDe(), await cases()];
@@ -175,7 +175,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
       await p.click('.sacs [data-a="soigneur"]:not([disabled])');
       const consigne = await p.textContent('.socle-compagnie').catch(() => '');
       constater(consigne.includes('Qui est soigné'), 'la Guérison entre deux salles demande qui est soigné');
-      await p.click('.socle-compagnie .carte-heros:not([disabled])');
+      await p.click('.socle-compagnie .carte:not([disabled])');
       constater((await p.textContent('.carton').catch(() => '')).includes('Les soins de la route'), 'le soin de la route se raconte au carton');
       console.log('  soin :', (await p.$$eval('.carton .recit p', (e) => e.map((x) => x.textContent))).join(' / ').slice(0, 160));
       await p.click('.carton [data-a="fermer"]');
@@ -185,7 +185,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
     let suite = '';
     if (await p.isVisible('#combat')) {
       await p.waitForTimeout(600);
-      constater(await p.isVisible('.ordre li.actif') && await p.isVisible('#combat .rang-heros .carte-heros'), 'le rejeu montre l’ordre du tour et les cartes des héros');
+      constater(await p.isVisible('.ordre li.actif') && await p.isVisible('#combat .rang-heros .rang'), 'le rejeu montre l’ordre du tour et les cartes des héros');
       await p.click('[data-v="0"]');
       suite = (await p.$('.suite-issue')) ? await p.textContent('.suite-issue') : '';
       constater(await p.isVisible('#combat-fin'), 'l’issue du combat porte son geste');
@@ -213,7 +213,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
         const avantLeTest = await sauvegarde(p);
         for (let essai = 1; essai <= 12; essai++) {
           await p.click('.carton [data-a="action"][data-k="intimider"]');
-          await p.click('.socle-compagnie .carte-heros:not([disabled])');
+          await p.click('.socle-compagnie .carte:not([disabled])');
           if (await p.$('.carton [data-a="avancer"]')) break;
           p = await recharger(p, () => ({ ...avantLeTest, tirage: (avantLeTest.tirage + essai) >>> 0 }), '.carton [data-a="action"][data-k="intimider"]');
         }
@@ -229,7 +229,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
           constater(await p.isVisible('.socle-compagnie.a-choisir'), `${salle} : le socle demande qui tente l’action`);
           const tentent = await chancesAuSocle();
           constater(lesChancesSeDisent(tentent), `${salle} : chaque héros qui peut tenter dit sa cible et ses chances (${tentent.ouvertes.join(' ; ')})`);
-          await p.click('.socle-compagnie .carte-heros:not([disabled])');
+          await p.click('.socle-compagnie .carte:not([disabled])');
         }
       }
     }
@@ -238,7 +238,7 @@ const SANS_BATIMENT = (e) => { for (const k of Object.keys(contenu(e).batiments)
       console.log('  salle :', await p.textContent('.carton .ruban'), '·', (await p.$$eval('.carton .recit p', (e) => e.map((x) => x.textContent))).join(' / ').slice(0, 120));
       if (!aVuUnCarton) {
         aVuUnCarton = true;
-        await p.click('.socle-compagnie .carte-heros');
+        await p.click('.socle-compagnie .carte');
         constater(await p.isVisible('.carton') && !(await p.$('.ident')), 'le carton ouvert ignore un clic au socle');
         const auPied = await p.$eval('.carton [data-a="fermer"]', (el) => { const r = el.getBoundingClientRect(); const f = el.closest('.fond').getBoundingClientRect(); return r.bottom <= f.bottom && r.top >= f.top; });
         constater(auPied, '« Continuer » est au pied du carton');

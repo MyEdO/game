@@ -251,7 +251,7 @@ chaîne de nom dupliquée dans la donnée.
   « `N. [Compétence — Difficulté] libellé (coût)` » : le NUMÉRO est le rang de la réponse dans la
   liste VISIBLE (une réponse masquée par son `when` ne prend pas de numéro, et la touche 1-9 adresse
   ce rang-là), le TAG vient du `flow` de la réponse (`testAnnonce`, `src/noyau/dialogue.ts` : nœud
-  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `cost`
+  `test`, ou effet `extendedTest` — qui ajoute son DR cumulé), et la PUCE de coût vient de son `prix`
   (`Coins`). **N'écris JAMAIS la Compétence, « (Test de …) » ni le coût (« — 4 pa », « (4 sous) »)
   dans le `label`** : la mention ment au premier changement de flux ou de prix, et le joueur la lit
   deux fois. Garde ABSOLUE : `src/scenes/dialogue-label-sans-test.test.ts`. Le `label` du
@@ -500,8 +500,8 @@ directement sur sa scène d'entrée et ne se ferme jamais — aucun paquet exist
 - **`cloture`** (`ClotureBlock`) : `when` (`Condition`), `titre`, `sousTitre?`. Le `when` est ÉVALUÉ
   au contexte HORS COMBAT (`condCtx`, `src/noyau/bourseFlow.ts`) — même sous-ensemble borné qu'un
   `when` de carte (`CONDITION_KINDS_CARTE`), sinon la Condition serait FAUSSE en silence. Il est relu
-  APRèS CHAQUE lot d'effets appliqué (`applyEffects` → `armChapterRecapIfDue`), jamais par un
-  branchement dans `setFlag` : une clôture peut dépendre de l'horloge, du groupe ou de la bourse.
+  à la fin de CHAQUE verbe de la partie (`relireLesConditionsDEtat` → `armChapterRecapIfDue`), jamais par un
+  branchement chez un écrivain de fait : une clôture peut dépendre de l'horloge, du groupe ou de la bourse.
 - **Le récap est une DIFFÉRENCE.** « Prendre la route » pose la borne `chapitreDepuis` (PX par héros,
   vivants, date) ; l'Effet `clearObjective` DÉPLACE désormais l'objectif soldé dans `objectifsSoldes`
   au lieu de le perdre. `ChapterRecapScreen` en dérive PX du chapitre, chronique, tombés en chemin et

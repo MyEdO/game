@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   type Alignement, type ChapitreParse, type Section, type Unite,
-  aligner, estDeContenu, estErreur, estSeparateur, fragmentBlocs, parseTable, unitesDe, unitesDuBloc, unitesDuTexte,
+  aligner, estDeContenu, estErreur, estLigneDeTable, estSeparateur, fragmentBlocs, parseTable, unitesDe, unitesDuBloc, unitesDuTexte,
 } from './decoupe.ts';
 // @ts-expect-error - lecteur ESM JS (pas de types) — même convention que `vitest.config.ts`
 import { chapitresDe, lireChapitre } from '../../../../scripts/source/lecteur-fs.mjs';
@@ -277,7 +277,7 @@ describe('11, 12. forges GÉNÉRÉES sur le corpus', () => {
     expect(fb.length).toBeGreaterThan(0);
     const rates = fb.filter((t) => {
       const lignes = t.md.split(NL);
-      const forge = lignes.filter((_, i) => i !== lignes.findIndex((l) => /^\s*\|/.test(l))).join(NL);
+      const forge = lignes.filter((_, i) => i !== lignes.findIndex(estLigneDeTable)).join(NL);
       const al = aligner(unitesDuTexte(forge), unitesDuBloc(t.s, t.rang));
       return !al || al.ajoute.length !== 1 || !al.ajoute[0].habillage || al.ajoute[0].cote !== 'entiere';
     }).map((t) => t.ou);

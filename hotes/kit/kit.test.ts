@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { bourse, carte, cartouche } from './figures';
+import { apercuDe, cadre, caseObjet, esc, fondDeCarton, glose, jauge, medaillon, moinsPlus, onglets, outil, plaque, portrait, rondMuet, signets } from './kit';
+import { ligneDeListe } from './listes';
+import { rangDePas, reglette, reserves } from './marques';
+import { champ, segments } from './saisies';
+import { ligne } from './textes';
+
+/** Le fragment HTML `html` posé dans un conteneur. */
+const poser = (html: string) => {
+  const hote = document.createElement('div');
+  hote.innerHTML = html;
+  return hote;
+};
+
+describe('les primitives du kit', () => {
+  it('la plaque est un bouton : fermée, il ne se presse pas ; armée, elle porte l’appel principal', () => {
+    const fermee = poser(plaque('Partir', 'data-a="partir"', { fermee: true })).querySelector('button')!;
+    const armee = poser(plaque('Partir', 'data-a="partir"', { armee: true })).querySelector('button')!;
+    expect(fermee.disabled).toBe(true);
+    expect(fermee.classList.contains('fermee')).toBe(true);
+    expect(armee.disabled).toBe(false);
+    expect(armee.classList.contains('armee')).toBe(true);
+    expect(armee.dataset.a).toBe('partir');
+  });
+
+  it('la jauge borne sa part entre vide et pleine, et sa part prévue au reste', () => {
+    const largeur = (part: number) => poser(jauge(part)).querySelector<HTMLElement>('.jauge > i')!.style.width;
+    expect([largeur(-1), largeur(0.25), largeur(2)]).toEqual(['0%', '25%', '100%']);
+    expect(poser(jauge(0.75, { ajout: 0.5 })).querySelector<HTMLElement>('.jauge > u')!.style.width).toBe('25%');
+  });
+
+  it('la réglette borne sa part entre vide et pleine', () => {
+    const curseur = (part: number) => poser(reglette(part)).querySelector<HTMLElement>('.reglette > i')!.style.left;
+    expect([curseur(-1), curseur(0.5), curseur(3)]).toEqual(['0%', '50%', '100%']);
+  });
+
+  it('le rang de pas compte ses pas pleins puis vides, bornés à son total, et se dit', () => {
+    const pas = (pleins: number) => poser(rangDePas({ pleins, total: 4 })).querySelector<HTMLElement>('.pas')!;
+    expect([...pas(3).children].map((i) => i.classList.contains('vide'))).toEqual([false, false, false, true]);
+    expect([...pas(9).children].every((i) => !i.classList.contains('vide'))).toBe(true);
+    expect(pas(-2).getAttribute('aria-label')).toBe('0 sur 4');
+  });
+
+  it('la mesure porte son libellé, sa valeur et, collée dessous, sa jauge', () => {
+    const m = poser(ligne({ libelle: 'Blessures', valeur: '7 / 8', variante: 'mesure', format: 'nombre', dessous: jauge(7 / 8, { taille: 'forte' }) })).querySelector('.libelle-valeur.mesure')!;
+    expect([...m.children].map((e) => e.className)).toEqual(['rub', 'valeur nombre', 'jauge cire forte']);
+    expect([m.querySelector('.rub')?.textContent, m.querySelector('.valeur')?.textContent]).toEqual(['Blessures', '7 / 8']);
+  });
+
+  it('le rond est un bouton nommé : fermé, il ne se presse pas ; il porte un pictogramme ou un chiffre', () => {
+    const ferme = poser(rondMuet('<path d="M1 1h2"/>', 'Journal', 'data-a="journal"', 'moyen', { ferme: true })).querySelector('button')!;
+    expect([ferme.disabled, ferme.getAttribute('aria-label'), ferme.dataset.a]).toEqual([true, 'Journal', 'journal']);
+    expect(poser(rondMuet(2, 'Deux', '')).querySelector('button > div > b')?.textContent).toBe('2');
+  });
+
+  it('l’outil est un bouton qui dit son écran ouvert ; fermé, il ne se presse pas', () => {
+    const ouvert = poser(outil('<path d="M1 1h2"/>', 'Carte', 'data-a="carte"', { ouvert: true })).querySelector('button')!;
+    const ferme = poser(outil('<path d="M1 1h2"/>', 'Carte', '', { ferme: true })).querySelector('button')!;
+    expect([ouvert.getAttribute('aria-pressed'), ouvert.disabled, ouvert.textContent]).toEqual(['true', false, 'Carte']);
+    expect(ferme.disabled).toBe(true);
+  });
+
+  it('le −/+ ferme le rond du bord atteint', () => {
+    const r = poser(moinsPlus('<b>0</b>', { dessins: { moins: '<path/>', plus: '<path/>' }, attrsMoins: 'data-a="moins"', attrsPlus: 'data-a="plus"', moins: false }));
+    expect([...r.querySelectorAll('button')].map((b) => [b.dataset.a, b.disabled])).toEqual([['moins', true], ['plus', false]]);
+  });
+
+  it('la carte de choix est un bouton : choisie, elle se distingue de l’armée ; fermée, elle ne se presse pas et dit son refus', () => {
+    const choisie = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: 'data-id="b"', choisie: true, corps: '<p>13 / 13</p>' })).querySelector('button')!;
+    expect([choisie.getAttribute('aria-pressed'), choisie.classList.contains('choisie'), choisie.classList.contains('armee')]).toEqual(['true', true, false]);
+    expect(choisie.querySelector('.qui > .c + .corps-de-carte > p')?.textContent).toBe('13 / 13');
+    const fermee = poser(carte({ nom: 'Bjorn', sous: 'Chasseur', attrs: '', fermee: true, refus: 'Il attend au hameau.' })).querySelector('button')!;
+    expect([fermee.disabled, fermee.dataset.bulle, fermee.getAttribute('aria-pressed')]).toEqual([true, 'Il attend au hameau.', 'false']);
+  });
+
+  it('les segments font de chaque valeur un bouton à sa clé, la tenue pressée', () => {
+    const s = poser(segments([['fer', 'Fer'], ['bois', 'Bois']], 'bois', 'data-a="matiere"'));
+    expect([...s.querySelectorAll('button')].map((b) => [b.dataset.a, b.dataset.k, b.getAttribute('aria-pressed')])).toEqual([['matiere', 'fer', 'false'], ['matiere', 'bois', 'true']]);
+  });
+
+  it('les signets font de chaque section un bouton à sa clé, l’ouverte pressée', () => {
+    const s = poser(signets([{ id: 'tests', nom: 'Tests', compte: 11 }, { id: 'combat', nom: 'Combat' }], 'combat'));
+    expect([...s.querySelectorAll('button')].map((b) => [b.dataset.k, b.getAttribute('aria-pressed')])).toEqual([['tests', 'false'], ['combat', 'true']]);
+  });
+
+  it('le champ est une saisie de texte qui garde sa valeur ou son attente, échappées', () => {
+    const c = poser(champ('Nom', 'data-a="nom"', { valeur: 'Bjorn "le Roux"', attente: 'Un nom…' }));
+    const saisie = c.querySelector<HTMLInputElement>('label.champ > input')!;
+    expect([saisie.value, saisie.placeholder, saisie.dataset.a, c.querySelector('.rubrique')?.textContent]).toEqual(['Bjorn "le Roux"', 'Un nom…', 'nom', 'Nom']);
+  });
+
+  it('la ligne de liste dit son choix, son refus, et porte son aperçu', () => {
+    const l = poser(ligneDeListe({ nom: 'Lettrés', choisie: true, refusee: true, apercu: { nom: 'Lettrés' } })).querySelector<HTMLElement>('.ligne-de-liste')!;
+    expect([l.classList.contains('choisie'), l.classList.contains('refusee'), JSON.parse(l.dataset.apercu!).nom]).toEqual([true, true, 'Lettrés']);
+  });
+
+  it('les réserves disent le nom et la valeur de chaque jeton au survol, et marquent l’épuisée', () => {
+    const r = poser(reserves([{ valeur: 2, icone: '', nom: 'Destin' }, { valeur: 0, icone: '', nom: 'Résilience' }]));
+    expect([...r.querySelectorAll<HTMLElement>('.res')].map((e) => [e.dataset.bulle, e.classList.contains('vide')])).toEqual([['Destin : 2', false], ['Résilience : 0', true]]);
+  });
+
+  it('le cartouche de titre porte un médaillon inerte, de fer ; celui d’une ligne, de laiton', () => {
+    expect(poser(cartouche({ icone: '<path/>', nom: 'Grisefosse', taille: 'titre' })).querySelector('.cartouche .medaillon')!.className).toContain('fer');
+    expect(poser(cartouche({ icone: '<path/>', nom: 'Grisefosse', taille: 'titre' })).querySelector('.medaillon.inerte')).not.toBeNull();
+    expect(poser(cartouche({ icone: '<path/>', nom: 'Forge' })).querySelector('.cartouche .medaillon.laiton')).not.toBeNull();
+  });
+
+  it('le médaillon d’un titre est inerte et de fer ; visé, il le dit', () => {
+    expect(poser(medaillon('<path/>', { taille: 'grand', inerte: true, vise: true })).querySelector('.medaillon')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['fer', 'inerte', 'vise']));
+  });
+
+  it('le portrait d’une place libre est de fer, vide ; choisi, il porte son halo', () => {
+    expect(poser(portrait('<svg></svg>', 'libre', { taille: 'grand' })).querySelector('.portrait.fer.vide')).not.toBeNull();
+    expect(poser(portrait('<svg></svg>', 'heros', { taille: 'grand', choisi: true })).querySelector('.portrait.laiton.heros.choisi')).not.toBeNull();
+  });
+
+  it('la bourse commune pose la part de chacun et le total', () => {
+    const b = poser(bourse({ icone: '<path/>', parts: [{ nom: 'Bjorn', part: '10/-', avoir: '14/-' }, { nom: 'Mira', part: '5/-', avoir: '9/-' }], total: '15/-' }));
+    expect([...b.querySelectorAll('.part > span')].map((e) => e.textContent)).toEqual(['Bjorn', 'Mira']);
+    expect(b.querySelector('.total > b')?.textContent).toBe('15/-');
+  });
+
+  it('le cadre pose son contenu dans son fond, et son ruban sur lui', () => {
+    const c = poser(cadre('<p>corps</p>', { ruban: 'Titre', fond: 'parchemin' })).firstElementChild!;
+    expect(c.querySelector(':scope > .fond.parchemin > p')?.textContent).toBe('corps');
+    expect(c.querySelector(':scope > .ruban')?.textContent).toBe('Titre');
+  });
+
+  it('esc échappe ce que le HTML lirait comme balise, entité ou fin d’attribut', () => {
+    expect(esc('<b a="1">&</b>')).toBe('&lt;b a=&quot;1&quot;&gt;&amp;&lt;/b&gt;');
+    expect(poser(`<span title="${esc('"><i>')}">${esc('<i>x</i>')}</span>`).querySelector('span')!.textContent).toBe('<i>x</i>');
+  });
+
+  it('la glose est une note à sa variante', () => {
+    expect(poser(glose('Coûte 20 PX', 'avertissement')).querySelector('.glose.avertissement')?.textContent).toBe('Coûte 20 PX');
+  });
+
+  it('l’aperçu d’une chose se relit tel quel sur son porteur', () => {
+    const a = { nom: 'Épée « longue »', nature: 'Arme', texte: 'Dégâts +4 & <rapide>' };
+    expect(JSON.parse(poser(`<span${apercuDe(a)}></span>`).querySelector('span')!.dataset.apercu!)).toEqual(a);
+  });
+
+  it('la case d’objet montre son pictogramme, son compte et son nom ; un `refus` la ferme et se dit en bulle', () => {
+    const c = poser(caseObjet({ icone: '<path d="M1 1h2"/>', nom: 'Potion <soin>', apercu: { nom: 'Potion' }, compte: 3, attrs: 'data-a="utiliser"', refus: 'Sac plein' }));
+    const boite = c.querySelector<HTMLButtonElement>('.case-objet.petite > button.boite-objet')!;
+    expect([boite.disabled, boite.dataset.bulle, boite.dataset.a, boite.querySelector('em')?.textContent]).toEqual([true, 'Sac plein', 'utiliser', '3']);
+    expect(c.querySelector('.nom-objet')?.textContent).toBe('Potion <soin>');
+    expect(poser(caseObjet({ nom: 'Vide', apercu: { nom: 'Vide' } })).querySelector('.case-objet.vide > span.boite-objet > svg')).toBeNull();
+  });
+
+  it('les onglets font de l’actif le ruban, des autres des plaques qui portent leur clé', () => {
+    const o = poser(onglets([['talents', 'Talents'], ['sorts', 'Sorts']], 'talents')).querySelector('.onglets')!;
+    expect(o.querySelector(':scope > .ruban')?.textContent).toBe('Talents');
+    expect([...o.querySelectorAll<HTMLButtonElement>(':scope > button.plaque')].map((b) => b.dataset.k)).toEqual(['sorts']);
+  });
+
+  it('le fond du carton pose sa vignette, sa tête, son texte et ses gestes à leurs places', () => {
+    const f = poser(fondDeCarton({ vignette: '<svg></svg>', titre: 'Le pont', surTitre: 'Salle 1', texte: '<p>Récit</p>', gestes: '<button>Continuer</button>' }));
+    expect([...f.querySelectorAll<HTMLElement>(':scope > .place-carton')].map((p) => p.dataset.place)).toEqual(['vignette', 'tete', 'texte', 'gestes']);
+    expect(f.querySelector('[data-place="vignette"] > svg')).not.toBeNull();
+    expect(f.querySelector('[data-place="tete"] .nom-propre')?.textContent).toBe('Le pont');
+    expect(f.querySelector('[data-place="gestes"] > .gestes > button')?.textContent).toBe('Continuer');
+  });
+});

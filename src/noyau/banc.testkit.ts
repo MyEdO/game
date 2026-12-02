@@ -113,10 +113,14 @@ export const TAILLE_DU_GROUPE_DE_TEST = 4;
 
 /** Ce que déclare le jeu des tests à l'ouverture d'une partie par l'hôte (`ouvrirAuGroupe`) : sa taille du groupe,
  *  aucun contenu de projet et aucune succession du patron. */
-export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null });
+export const JEU_DE_TEST = Object.freeze({ tailleDuGroupe: TAILLE_DU_GROUPE_DE_TEST, formatDuContenu: null, successionDuPatron: null, tientUneReserve: false, richesseDeDepartDeCompagnie: null });
 
 /** Le catalogue de la bibliothèque sous les règles maison `regles`, composé comme l'hôte le compose (`hote/catalogue`). */
 export const catalogueDuBanc = (regles: Catalogue['regles'] = {}): Catalogue => composer(BIBLIOTHEQUE, { regles });
+
+/** Les règles maison d'un banc qui joue une autre mécanique que la déroute d'une bande (`deroute.ts`) : ni fuite, ni Test
+ *  avant que toute la bande soit tombée. */
+export const SANS_DEROUTE = { 'deroute-seuil-premier-test': 100, 'deroute-seuil-fuite': 100 } as const satisfies Catalogue['regles'];
 
 /** Les entrées de D8 d'un banc sans entrée : la graine 1, le catalogue sans règle maison composé à l'heure où on les
  *  lit (`catalogueDuBanc`), la cadence et les dés fixés par défaut, le héros persisté nulle part. */

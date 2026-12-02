@@ -25,6 +25,8 @@ import {
   type OptionalSwap,
 } from '../../engine/statEntry';
 import type { TraitPose } from '../../data/schemas/grammaire/reference';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import {
   findCreatureById,
   estDotationDObjet,
@@ -32,9 +34,6 @@ import {
   byId,
   findTalentById,
   tailleDuProfil,
-  findVehicleById,
-  findSiegeEngineById,
-  findTrappingById,
   specPoolOf,
   CreatureData,
   type SkillData,
@@ -130,7 +129,10 @@ function tileAt2(scene: Scene | null, x: number, y: number, z: number): string {
  *  (donnée neutre `bodyShapeForSpecies`). Une Nuée retombe sur
  *  la table par défaut. Une créature sans espèce, un statbloc (nom hors bestiaire) → humanoïde. */
 export function bodyShapeOf(id: string): BodyShape {
-  const rec = findCreatureById(id);
+  return formeDuProfil(findCreatureById(id));
+}
+
+function formeDuProfil(rec: CreatureData | undefined): BodyShape {
   if (rec && isSwarm(rec.traits)) return 'humanoide';
   return bodyShapeForSpecies(rec?.appearance?.species);
 }
@@ -380,7 +382,7 @@ export function creatureToCombatant(creature: CreatureData, id: string, pos?: { 
     weapons: [],
     armour: emptyArmour(),
     size,
-    bodyShape: bodyShapeOf(creature.id), // Tableau de Localisation par forme du corps (LDB 76 l.15-29)
+    bodyShape: formeDuProfil(creature), // Tableau de Localisation par forme du corps (LDB 76 l.15-29)
     ...(creature.followsCharacterRules ? { followsCharacterRules: true } : {}), // #152 : bestiaire HUMAIN rétro-flagué (CreatureData) — même prédicat unique que statblockToCombatant (#143)
     ...(creature.corruption != null ? { corruption: creature.corruption } : {}), // EDO 01 l.504 ; LDB 19
     ...parsePsychTraits(traits), // Peur/Terreur/Immunité (Nuée, Fabriqué compris) + traits ciblés depuis les traits (LDB 21+85)
@@ -469,23 +471,23 @@ export class RefIrresoluble extends Error {
 
 /** La fiche du corps que porte `porteur` : sa créature, portée à son `parcours` de carrière s'il en a un
  *  (`porterAuParcours`), sa coque, son engin ; lève `RefIrresoluble` hors de son catalogue. */
-function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehicule: string } | { engin: string }>, id: string, pos?: { x: number; y: number; z?: number }, opts?: SpawnExtras): Combatant {
+function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehicule: string } | { engin: string }>, cat: Catalogue, id: string, pos?: { x: number; y: number; z?: number }, opts?: SpawnExtras): Combatant {
   if (porteur.vehicule !== undefined) {
     // MDG 13 : la coque (`vehicleCombatant`, facette `hull`), à PV, sans arme ni Mouvement, immune à la Psychologie,
     // sans `inert` : elle garde son tour et compte à la fin du combat (`checkBattleOver`). `kind: 'ennemi'`, que
     // `side: 'allie'` du membre change en `'heros'` (`combatSlice`).
-    const coque = findVehicleById(porteur.vehicule);
+    const coque = entreeDe('vehicles', porteur.vehicule, cat);
     const c = coque && vehicleCombatant(coque, id);
     if (!c) throw new RefIrresoluble(porteur.vehicule, id);
     return { ...c, kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
   }
   if (porteur.engin !== undefined) {
     // AA 10 l.175-193
-    const t = findSiegeEngineById(porteur.engin);
+    const t = entreeDe('siegeEngines', porteur.engin, cat);
     if (!t) throw new RefIrresoluble(porteur.engin, id);
     return { ...inanimateCombatant({ id, label: t.label, refId: porteur.engin, bodyShape: 'engin', inert: true, footprint: t.siegeFootprint }), kind: 'ennemi', ...(pos ? { pos: { ...pos } } : {}) };
   }
-  const creature = findCreatureById(porteur.ref);
+  const creature = entreeDe('creatures', porteur.ref, cat);
   if (!creature) throw new RefIrresoluble(porteur.ref, id);
   const c = creatureToCombatant(creature, id, pos, opts);
   if (porteur.parcours) porterAuParcours(c, porteur.parcours);
@@ -493,21 +495,28 @@ function ficheDuCorps(porteur: Extract<PorteurDeFiche, { ref: string } | { vehic
 }
 
 /** LDB 77 l.7 ; #3684 ; #4348 ; #4208 */
-function equiperDeLInventaire(c: Combatant, inventaire: InventaireDAuteur, resolveTrapping: TrappingResolver, trappings: CreatureData['trappings'] = []): void {
-  const contexte = contexteDeNaissanceDObjet(c);
-  const armureDecriteParLeTrait = new Set<string>(trappings.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
-  const refs = trappings.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
+function equiperDeLInventaire(
+  c: Combatant,
+  inventaire: InventaireDAuteur,
+  resolveTrapping: TrappingResolver,
+  trappings: CreatureData['trappings'] | undefined,
+  cat: Catalogue,
+): void {
+  const contexte = contexteDeNaissanceDObjet(c, cat);
+  const objetsDeLaFiche = trappings ?? [];
+  const armureDecriteParLeTrait = new Set<string>(objetsDeLaFiche.flatMap((r) => 'decritLeTraitArmure' in r ? [r.id] : []));
+  const refs = objetsDeLaFiche.filter((r) => (estDotationDObjet(r) && !('decritLeTraitArmure' in r)) || estMention(r));
   let n = 0;
-  const fiche = doterLePorteur(refs, makeRNG(hashSeed(`dotations-de-fiche:${c.id}`)), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping);
+  const fiche = doterLePorteur(refs, makeRNG(hashSeed(`dotations-de-fiche:${c.id}`)), () => `${c.id}-fiche-${n++}`, contexte, resolveTrapping, cat);
   if (fiche.mentions) c.mentions = [...c.mentions ?? [], ...fiche.mentions];
   const carriere = c.items ?? [];
-  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId), resolveTrapping, contexte)
+  const auteur = objetsDeLInventaire(inventaire, (t) => `${c.id}-objet-${t}`, apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat), resolveTrapping, contexte, cat)
     .filter((o) => !armureDecriteParLeTrait.has(o.trappingId ?? ''));
   if (!carriere.length && !fiche.items.length && !auteur.length) return;
 
   for (const o of fiche.items) {
-    if (itemCapability(o, 'armureDeMonture')) o.equipped = !equipConflicts({ items: fiche.items }, o).length;
-    if (o.equipped && equipConflicts({ items: carriere }, o).length) o.equipped = false;
+    if (itemCapability(o, 'armureDeMonture')) o.equipped = !equipConflicts({ items: fiche.items }, o, cat).length;
+    if (o.equipped && equipConflicts({ items: carriere }, o, cat).length) o.equipped = false;
   }
   const auteurSeul = [];
   const redefinis = [];
@@ -523,19 +532,19 @@ function equiperDeLInventaire(c: Combatant, inventaire: InventaireDAuteur, resol
   }
   const dotations = [...carriere, ...fiche.items];
   for (const o of [...auteurSeul, ...redefinis]) {
-    if (o.equipped) for (const x of equipConflicts({ items: dotations }, o)) x.equipped = false;
+    if (o.equipped) for (const x of equipConflicts({ items: dotations }, o, cat)) x.equipped = false;
   }
-  c.items = armuresRapides([...dotations, ...auteurSeul]);
+  c.items = armuresRapides([...dotations, ...auteurSeul], cat);
   const deLaFiche = new Set(fiche.items.map((o) => o.uid));
-  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0 });
-  const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid));
+  ajusterTraitsDuProfil(c, c.items.filter((o) => deLaFiche.has(o.uid)), c.items.filter((o) => !deLaFiche.has(o.uid)), { armureDecriteParLeTrait: armureDecriteParLeTrait.size > 0 }, cat);
+  const armeDEquipe = fiche.items.find((o) => o.bouclierDEquipe && objetDeSlot(c, o.uid, cat));
   if (armeDEquipe) {
-    ensureDefaultLoadout(c);
+    ensureDefaultLoadout(c, cat);
     // ZI 13 l.193.
     const panoplie = c.loadouts?.find((set) => set.main === armeDEquipe.uid);
     if (panoplie) loadoutSetActive(c, panoplie.id);
   }
-  recomputeLoadout(c);
+  recomputeLoadout(c, cat);
 }
 
 export function spawnEnemy(
@@ -543,15 +552,16 @@ export function spawnEnemy(
   id: string,
   pos: { x: number; y: number; z?: number } | undefined, // z (étage) conservé sur c.pos via les spreads/shorthands ; absente : un assaillant sans case (`serieSubie`)
   opts?: { appearance?: EntityAppearance; inventaire?: InventaireDAuteur; resolveTrapping?: TrappingResolver } & SpawnExtras,
+  cat: Catalogue = catalogueDuProcessus(),
 ): Combatant {
   const c = porteur.presetCreature ? creatureToCombatant(porteur.presetCreature, id, pos, opts)
     : porteur.statblock ? statblockToCombatant(porteur.statblock, id, pos, opts?.appearance, opts)
-    : ficheDuCorps(porteur, id, pos, opts);
+    : ficheDuCorps(porteur, cat, id, pos, opts);
   c.porteurDeFiche = porteur;
   const sorts = sortsDuPnj(c, opts?.spells ?? []);
   if (sorts.length) c.spells = sorts;
   if (opts?.crewIds) c.crewIds = opts.crewIds;
-  if (opts?.postes) c.postes = opts.postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
+  if (opts?.postes) c.postes = opts.postes.map((a, i) => hydratePoste(a, `${id}-poste-${i}`, cat)); // #222 — réf catalogue → base HYDRATÉE (couture unique)
   if (opts?.upgrades) c.upgrades = opts.upgrades;
   // Blindage (MDG 12 l.234/236) : PA de coque depuis les Traits du TYPE (`ship.traits`) + les Améliorations
   // d'INSTANCE (`upgrades`). Self-contained → posé ici (pas de post-pass type `applyShipPostes`). Consommé par
@@ -567,26 +577,26 @@ export function spawnEnemy(
   if (a && Object.values(a).some((v) => v !== undefined)) c.appearanceOverride = a;
   // Tenue d'auteur (id) → `Combatant.career`, en combat comme en exploration.
   if (a?.tenue) c.career = a.tenue;
-  const resolveTrapping = opts?.resolveTrapping ?? findTrappingById;
-  const trappings = (porteur.presetCreature ?? findCreatureById(porteur.ref))?.trappings;
+  const resolveTrapping: TrappingResolver = opts?.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
+  const trappings = (porteur.presetCreature ?? entreeDe('creatures', porteur.ref, cat))?.trappings;
   if (trappings?.length || c.items?.length || Object.keys(opts?.inventaire ?? {}).length) {
-    equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings);
+    equiperDeLInventaire(c, opts?.inventaire ?? {}, resolveTrapping, trappings, cat);
   }
   if (porteur.parcours) argentDuPnj(c);
-  lierLesComposants(c);
-  deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items);
+  lierLesComposants(c, cat);
+  deciderApparencesDesArmes(resolveTrapping, c.weapons, c.appearanceOverride, c.creatureId, c.items, cat);
   // Arme à distance CHARGÉE au spawn (miroir du héros dans lancerLeCombat) — LDB 62 l.335 : le `loaded` ne gate
   // que les armes à Recharge, un tireur fraîchement engagé peut donc tirer au 1er Round (pas de recharge à vide).
   // Couture UNIQUE : le coup porte SA munition dès le spawn (aucune capture posée ailleurs).
   const spawnRanged = c.weapons.find((w) => w.type === 'distance');
-  if (spawnRanged) loadWeapon(resolveTrapping, c, spawnRanged);
+  if (spawnRanged) loadWeapon(resolveTrapping, c, spawnRanged, undefined, cat);
   if (trappings?.some(estDotationDObjet)) {
     const chargees = new Set([spawnRanged?.uid]);
     for (const set of c.loadouts ?? []) for (const uid of [set.main, set.secondaire]) {
       if (chargees.has(uid)) continue;
-      const item = objetDeSlot(c, uid);
+      const item = objetDeSlot(c, uid, cat);
       if (item?.kind !== 'distance') continue;
-      loadWeapon(resolveTrapping, c, weaponFromItem(item));
+      loadWeapon(resolveTrapping, c, weaponFromItem(item, undefined, undefined, undefined, cat), undefined, cat);
       chargees.add(uid);
     }
   }

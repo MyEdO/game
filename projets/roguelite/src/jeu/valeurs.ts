@@ -16,6 +16,7 @@ import {
   type QualiteDeRepos,
   type DoctrineId,
   type HealMode,
+  type IconId,
   TAILLE_DU_GROUPE,
 } from '../noyau';
 
@@ -23,18 +24,18 @@ import { profil } from './outils';
 
 export type IdBatiment = 'relais' | 'temple' | 'salle' | 'forge' | 'cartographe';
 
-/** Un apport d'un palier : son pictogramme (`PICTOS` de `../kit`), sa phrase, et le chiffre de la phrase à marquer. */
-export interface Apport { picto: string; chiffre?: string; texte: string }
+/** Un apport d'un palier : son icône (`src/data/schemas/icons`), sa phrase, et le chiffre de la phrase à marquer. */
+export interface Apport { icone: IconId; chiffre?: string; texte: string }
 export interface Batiment { id: IdBatiment; nom: string; role: string; paliers: { cout: number; trophees: number; apports: Apport[] }[] }
 /** Ce qu'apporte un palier, en une phrase : ses apports joints. */
 export const phraseDuPalier = (p: Batiment['paliers'][number]): string => p.apports.map((a) => a.texte).join(' ; ');
-const apport = (picto: string, texte: string, chiffre?: string): Apport => (chiffre ? { picto, chiffre, texte } : { picto, texte });
+const apport = (icone: IconId, texte: string, chiffre?: string): Apport => (chiffre ? { icone, chiffre, texte } : { icone, texte });
 
 /** Les voyageurs que le relais propose à son palier, tous engagés sans frais : de quoi monter un groupe entier, et un
  *  de plus par palier. */
 export const candidatsAuPalier = (palier: number): number => TAILLE_DU_GROUPE + palier;
 const candidatsDuPalier = (palier: number, carrieres?: string): Apport =>
-  apport('chope', `${candidatsAuPalier(palier)} candidats engagés sans frais${carrieres ? `, ${carrieres}` : ''}`, String(candidatsAuPalier(palier)));
+  apport('repos/chope', `${candidatsAuPalier(palier)} candidats engagés sans frais${carrieres ? `, ${carrieres}` : ''}`, String(candidatsAuPalier(palier)));
 
 /** Les actes que l'hospice vend, et leur tarif en CO à chaque palier : `null`, l'hospice ne le
  *  pratique pas à ce palier ; 0, il est gratuit. Valeurs d'adaptation, MyEdO/game#4963, MyEdO/game#5122. */
@@ -53,33 +54,33 @@ const soinsDuPalier = (palier: number): string => `Soins à ${TARIFS_DE_L_HOSPIC
 
 export const BATIMENTS: readonly Batiment[] = [
   { id: 'relais', nom: 'Auberge relais', role: 'Recrues', paliers: [
-    { cout: 0, trophees: 0, apports: [candidatsDuPalier(0), apport('lit', 'repos en chambre piètre')] },
-    { cout: 120, trophees: 0, apports: [candidatsDuPalier(1, 'carrières d’aventure'), apport('lit', 'repos en chambre normale')] },
-    { cout: 300, trophees: 1, apports: [candidatsDuPalier(2, 'carrières d’élite'), apport('lit', 'repos en chambre de grande qualité')] },
+    { cout: 0, trophees: 0, apports: [candidatsDuPalier(0), apport('repos/lit', 'repos en chambre piètre')] },
+    { cout: 120, trophees: 0, apports: [candidatsDuPalier(1, 'carrières d’aventure'), apport('repos/lit', 'repos en chambre normale')] },
+    { cout: 300, trophees: 1, apports: [candidatsDuPalier(2, 'carrières d’élite'), apport('repos/lit', 'repos en chambre de grande qualité')] },
   ] },
   { id: 'temple', nom: 'Hospice de Shallya', role: 'Soins, chirurgie et remèdes', paliers: [
-    { cout: 0, trophees: 0, apports: [apport('lit', 'Fermée : on ne se repose qu’en chambre à l’auberge')] },
-    { cout: 80, trophees: 0, apports: [apport('soin', soinsDuPalier(1), `${TARIFS_DE_L_HOSPICE.blessures[1]} CO`), apport('lit', 'les sœurs soignent les déchirures à l’hospice'), apport('fiole', 'potions et remèdes communs et limités')] },
-    { cout: 220, trophees: 1, apports: [apport('soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('soin', 'un chirurgien opère, les sœurs prient les Larmes de Shallya'), apport('fiole', 'remèdes rares')] },
-    { cout: 450, trophees: 2, apports: [apport('soin', 'Soins gratuits ; déchirures, opérations et Larmes à moitié prix', 'gratuits'), apport('fiole', 'remèdes exotiques')] },
+    { cout: 0, trophees: 0, apports: [apport('repos/lit', 'Fermée : on ne se repose qu’en chambre à l’auberge')] },
+    { cout: 80, trophees: 0, apports: [apport('journal/soin', soinsDuPalier(1), `${TARIFS_DE_L_HOSPICE.blessures[1]} CO`), apport('medical/dechirure', 'les sœurs soignent les déchirures à l’hospice'), apport('objet/consommable', 'potions et remèdes communs et limités')] },
+    { cout: 220, trophees: 1, apports: [apport('journal/soin', soinsDuPalier(2), `${TARIFS_DE_L_HOSPICE.blessures[2]} CO`), apport('journal/soin', 'un chirurgien opère, les sœurs prient les Larmes de Shallya'), apport('objet/consommable', 'remèdes rares')] },
+    { cout: 450, trophees: 2, apports: [apport('journal/soin', 'Soins gratuits ; déchirures, opérations et Larmes à moitié prix', 'gratuits'), apport('objet/consommable', 'remèdes exotiques')] },
   ] },
   { id: 'salle', nom: 'Salle d’armes', role: 'Carrières', paliers: [
-    { cout: 0, trophees: 0, apports: [apport('epee', 'Fermée : les PX attendent')] },
-    { cout: 100, trophees: 0, apports: [apport('epee', 'Avancements, jusqu’au niveau 2 de carrière', 'niveau 2')] },
-    { cout: 260, trophees: 1, apports: [apport('epee', 'Jusqu’au niveau 3 de carrière', 'niveau 3')] },
-    { cout: 500, trophees: 2, apports: [apport('epee', 'Jusqu’au niveau 4 de carrière', 'niveau 4')] },
+    { cout: 0, trophees: 0, apports: [apport('objet/arme', 'Fermée : les PX attendent')] },
+    { cout: 100, trophees: 0, apports: [apport('objet/arme', 'Avancements, jusqu’au niveau 2 de carrière', 'niveau 2')] },
+    { cout: 260, trophees: 1, apports: [apport('objet/arme', 'Jusqu’au niveau 3 de carrière', 'niveau 3')] },
+    { cout: 500, trophees: 2, apports: [apport('objet/arme', 'Jusqu’au niveau 4 de carrière', 'niveau 4')] },
   ] },
   { id: 'forge', nom: 'Forge', role: 'Armes et armures', paliers: [
-    { cout: 0, trophees: 0, apports: [apport('hache', 'Armes communes, armure de cuir')] },
-    { cout: 110, trophees: 0, apports: [apport('hache', 'Armes limitées : épée bâtarde, arc long ; armure de mailles')] },
-    { cout: 280, trophees: 1, apports: [apport('hache', 'Armes rares : pistolet, armes d’ingénierie ; harnois de plates')] },
-    { cout: 520, trophees: 2, apports: [apport('hache', 'Armes exotiques : arc elfique, long fusil d’Hochland')] },
+    { cout: 0, trophees: 0, apports: [apport('objet/hache', 'Armes communes, armure de cuir')] },
+    { cout: 110, trophees: 0, apports: [apport('objet/hache', 'Armes limitées : épée bâtarde, arc long ; armure de mailles')] },
+    { cout: 280, trophees: 1, apports: [apport('objet/hache', 'Armes rares : pistolet, armes d’ingénierie ; harnois de plates')] },
+    { cout: 520, trophees: 2, apports: [apport('objet/hache', 'Armes exotiques : arc elfique, long fusil d’Hochland')] },
   ] },
   { id: 'cartographe', nom: 'Cartographe', role: 'Destinations', paliers: [
-    { cout: 0, trophees: 0, apports: [apport('carte', 'La lisière du Reikwald')] },
-    { cout: 150, trophees: 1, apports: [apport('carte', 'Ouvre les Tertres de Grisefosse')] },
-    { cout: 320, trophees: 2, apports: [apport('carte', 'Ouvre la Clairière des hardes')] },
-    { cout: 600, trophees: 3, apports: [apport('carte', 'Ouvre l’Autel du Chaos')] },
+    { cout: 0, trophees: 0, apports: [apport('expedition/cartographie', 'La lisière du Reikwald')] },
+    { cout: 150, trophees: 1, apports: [apport('expedition/cartographie', 'Ouvre les Tertres de Grisefosse')] },
+    { cout: 320, trophees: 2, apports: [apport('expedition/cartographie', 'Ouvre la Clairière des hardes')] },
+    { cout: 600, trophees: 3, apports: [apport('expedition/cartographie', 'Ouvre l’Autel du Chaos')] },
   ] },
 ];
 
@@ -122,9 +123,9 @@ export interface Voie { talent: 'magie-des-arcanes' | 'invocation'; spec: string
 export interface SortDeVoie { id: string; niveau: number }
 /** Le rôle d'une carrière dans la compagnie, que le joueur lit d'un pictogramme : il choisit un groupe par rôles. */
 export type Role = 'front' | 'tireur' | 'eclaireur' | 'soigneur' | 'lanceur';
-export const ROLES: Record<Role, { nom: string; picto: string }> = {
-  front: { nom: 'Ligne de front', picto: 'bouclier' }, tireur: { nom: 'Tireur', picto: 'arc' }, eclaireur: { nom: 'Éclaireur', picto: 'oeil' },
-  soigneur: { nom: 'Soigneur', picto: 'soin' }, lanceur: { nom: 'Lanceur de sorts', picto: 'etoile' },
+export const ROLES: Record<Role, { nom: string; icone: IconId }> = {
+  front: { nom: 'Ligne de front', icone: 'action/se-defendre' }, tireur: { nom: 'Tireur', icone: 'action/tirer' }, eclaireur: { nom: 'Éclaireur', icone: 'interface/oeil' },
+  soigneur: { nom: 'Soigneur', icone: 'journal/soin' }, lanceur: { nom: 'Lanceur de sorts', icone: 'action/incanter' },
 };
 /** Le rang d'un héros à l'entrée d'une rencontre : la tête du groupe, face à l'ennemi, ou derrière elle. */
 export type Rang = 'devant' | 'derriere';
@@ -384,7 +385,7 @@ export const CHIRURGIEN_DE_L_HOSPICE = { intelligence: 35, sociabilite: 35, guer
 export const CHAMBRE_DU_RELAIS: readonly QualiteDeRepos[] = ['pietre', 'normale', 'grande'];
 export const qualiteDeLaChambre = (e: { batiments: { relais: number } }): QualiteDeRepos => CHAMBRE_DU_RELAIS[e.batiments.relais];
 /** Les bâtiments où un héros séjourne sans partir en expédition : le nom de son séjour, la marque de sa carte. */
-export const LIEUX_DE_SEJOUR = { temple: { nom: 'Hospice', picto: 'soin' } } as const;
+export const LIEUX_DE_SEJOUR = { temple: { nom: 'Hospice', icone: 'journal/soin' } } as const satisfies Record<string, { nom: string; icone: IconId }>;
 export type LieuDeSejour = keyof typeof LIEUX_DE_SEJOUR;
 
 /** Les Disponibilités (`DISPONIBILITES`) qu'ouvre le palier `palier` de la forge ou de l'hospice : une de plus par palier. */

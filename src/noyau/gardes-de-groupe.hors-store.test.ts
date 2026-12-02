@@ -207,16 +207,16 @@ describe('nuit — la validation du repos (`refusDeLaValidationNommee`, LDB 66)'
 });
 
 describe('dialogue — le refus d’une réponse est un TEXTE, dit par le choix `dialogue.reponse`', () => {
-  const dlg: Dialogue = { id: 'dlg-l7', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Alors ?', choices: [{ id: 'payer', label: 'Payer', cost: { gold: 50 }, next: { id: 'n1' } }] }] } as Dialogue;
+  const dlg: Dialogue = { id: 'dlg-l7', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: 'Alors ?', choices: [{ id: 'payer', label: 'Payer', prix: { montant: { brass: 12000 }, payeur: 'groupe' }, next: { id: 'n1' } }] }] } as Dialogue;
 
   it('bourse trop courte : l’écran et le geste disent le même texte', () => {
     const [a] = heros(1);
     setBourseBrass(a, 0, idsDeTest);
     banc.setState({ party: [a] });
     banc.setState({ screen: 'campaign', dialogue: ouvrirDialogue(get(), dlg) });
-    expect(reponsesDuNoeud(get())[0].refus).toBe('Pas assez d’argent pour cette option.');
+    expect(reponsesDuNoeud(get())[0].refus).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
     get().fenetreChoisir('dialogue', 'reponse', 'payer');
-    expect(dernier()).toBe('Pas assez d’argent pour cette option.');
+    expect(dernier()).toBe(t('bourse.montantRefuse', { cost: '50 CO' }));
   });
 
   it('siège qui ne décide pas pour le groupe : l’écran et le clic nomment le siège qui répond (#5298)', () => {

@@ -21,6 +21,9 @@ import { evenementDuJet } from './verdictsDInterlude';
 import { ACTIVITIES } from '../data';
 import { fenetreADessiner } from '../hote/gestes';
 import { texteDe } from '../engine/journal.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 /** L'id de l'Activité que résout `resolver`. */
 const activiteDe = (resolver: string): string => ACTIVITIES.find((a) => a.resolver === resolver)!.id;
@@ -117,7 +120,7 @@ describe('l’ouvrage et le dépôt de l’interlude en vue', () => {
 
   it('chaque sort à mémoriser nommé seul, son coût en PX (Altdorf, recherche universitaire)', () => {
     const h = withBourseMoney(herosDeScenario(idsDeTest, 'sorcier'), { gold: 10, silver: 0, brass: 0 }, idsDeTest);
-    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude', lieu: 'altdorf' } });
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], screen: 'interlude', ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
     banc.actions.ouvrirLInterlude(1);
     draineCascade(banc.getState);
     banc.actions.fenetreChoisir('interlude', 'activite', 'recherche-universitaire', h.id);

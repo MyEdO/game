@@ -8,6 +8,8 @@ import { placeById, type WorldMap } from './worldMap';
 import { scenario as maritime } from '../scenes/test-scenarios/14-voyage-maritime';
 import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvial';
 import { scenario as voyage } from '../scenes/test-scenarios/voyage';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -15,7 +17,7 @@ const CAT = catalogueDuBanc();
 function departs(carte: WorldMap, route: string, ici: string) {
   const banc = ouvrirLeBanc();
   banc.setState({ worldMap: carte });
-  const tr = trajetsDepuis(banc.getState(), carte, placeById(carte, ici)!).find((x) => x.route === route)!;
+  const tr = trajetsDepuis(banc.getState(), carte, placeById(carte, lieuDeTest(ici))!).find((x) => x.route === route)!;
   return tr.modes.map((m) => m.geste);
 }
 
@@ -48,7 +50,7 @@ describe('la longueur d’un trajet (`trajetsDepuis`) : une distance exacte et s
   function trajet(carte: WorldMap, route: string, ici: string) {
     const banc = ouvrirLeBanc();
     banc.setState({ worldMap: carte });
-    return trajetsDepuis(banc.getState(), carte, placeById(carte, ici)!).find((x) => x.route === route)!;
+    return trajetsDepuis(banc.getState(), carte, placeById(carte, lieuDeTest(ici))!).find((x) => x.route === route)!;
   }
 
   it('à terre, en km, la longueur de la route', () => {
@@ -71,7 +73,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
     const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
     banc.setState({
-      worldMap: carte, lieu: route.a.id, mode: 'exploration', battle: null, worldMapOpen: true,
+      worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: route.a.id }), mode: 'exploration', battle: null, worldMapOpen: true,
       net: { ...initialNet(), mode: mySeat === 0 ? 'hote' : 'invite', mySeat, gmSeat: 1, seatNames: { 0: 'Hôte', 1: 'Meneuse' }, roomCode: 'ABCDEF' },
       travelPlan: { routeId: route.id, fromPlaceId: route.a.id, toPlaceId: route.b.id, mode: 'pied', departAt: 0, hoursPerDay: 6, km: route.km, kmDone: 1, interrupted: true },
     });

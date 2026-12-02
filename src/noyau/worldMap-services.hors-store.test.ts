@@ -6,6 +6,9 @@ import { t } from '../i18n';
 import { findTrappingById } from '../data';
 import { toBrass, priceToMoney } from '../engine/money';
 import { emptyScene } from './monde/scene';
+import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 /**
  * SERVICES D'UN LIEU (#343) : composition des services d'un lieu, porte d'entrée au port, et convergence des prix
@@ -16,13 +19,13 @@ import { emptyScene } from './monde/scene';
 const market: MarcheDAuteur = { produits: ['commerce-terre'] };
 
 const place = (over: Partial<MapPlace> = {}): MapPlace => ({
-  id: 'bogenhafen', label: 'Bögenhafen', pos: { x: 40, y: 30 }, scene: { id: 'sc-bogen' }, ...over,
+  id: lieuDeTest('bogenhafen'), label: 'Bögenhafen', pos: { x: 40, y: 30 }, scene: { id: 'sc-bogen' }, ...over,
 });
 
 const townPlace = (): MapPlace => place({
   port: { taille: 4, richesse: 3, production: ['commerce-mer'] } as MapPlace['port'],
   market,
-  services: [{ id: 'auberge', kind: { id: 'auberge' }, rest: { quality: 'grande' } }],
+  services: [{ id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, rest: { quality: 'grande' } }],
 });
 
 describe('placeServices — composition des services d’un lieu au hub (#343)', () => {
@@ -48,6 +51,14 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
     expect(placeServices(place(), scene).find((s) => s.id === 'auberge')?.rest?.quality).toBe('grande');
   });
 
+  it('l’établissement résolu porte sa scène, l’unique lien établissement → scène (MyEdO/game#5474)', () => {
+    const lieu = place({ services: [
+      { id: etablissementDeTest('auberge'), kind: { id: 'auberge' }, scene: { id: 'sc-auberge' } },
+      { id: etablissementDeTest('annexe'), kind: { id: 'auberge' } },
+    ] });
+    expect(placeServices(lieu).map((s) => [s.id, s.scene])).toEqual([['auberge', { id: 'sc-auberge' }], ['annexe', undefined]]);
+  });
+
   it('lieu sans service ni offre : liste vide (le hub n’a alors rien à ouvrir)', () => {
     expect(placeServices(place())).toEqual([]);
   });
@@ -55,14 +66,16 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
 
 describe('refusAQuai — le navire de campagne à quai au lieu du groupe (#4214)', () => {
   const carte = { id: 'm', label: 'Mer', places: [{ id: 'S', label: 'Salzenmund', pos: { x: 0, y: 0 } }, { id: 'D', label: 'Dietershafen', pos: { x: 1, y: 0 } }], routes: [] } as never;
+  const initial = etatInitialDuJeu();
+  const enD = { ...initial, ...avecLaPosition(initial, { lieu: lieuDeTest('D') }), worldMap: carte };
   it('sans navire de campagne : refus nommé', () => {
-    expect(refusAQuai({ vessel: null, lieu: 'D', worldMap: carte })).toBe(t('port.sansNavire'));
+    expect(refusAQuai({ ...enD, vessel: null })).toBe(t('port.sansNavire'));
   });
   it('navire à quai au lieu du groupe : aucun refus', () => {
-    expect(refusAQuai({ vessel: { vehicleId: 'barge-fluviale', escale: 'D' } as never, lieu: 'D', worldMap: carte })).toBeNull();
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale: 'D' } as never })).toBeNull();
   });
   it.each([['à quai ailleurs', 'S'], ['en mer', undefined]])('navire %s : refus nommé', (_cas, escale) => {
-    expect(refusAQuai({ vessel: { vehicleId: 'barge-fluviale', escale } as never, lieu: 'D', worldMap: carte })).toBe(t('port.pasAQuai'));
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale } as never })).toBe(t('port.pasAQuai'));
   });
 });
 

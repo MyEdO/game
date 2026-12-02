@@ -3,12 +3,24 @@
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
  * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`).
  */
+import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { lieuDuGroupe, placeServices, refusDAcces, type MapPlace, type PlacePoi, type ResolvedPlaceService, type ServiceDHebergement } from './worldMap';
+import { avecLaPosition } from './compagnies';
+import {
+  lieuDuGroupe,
+  nomDuPoi,
+  placeServices,
+  type EtatDuLieuDuGroupe,
+  refusDAcces,
+  type MapPlace,
+  type PlacePoi,
+  type ResolvedPlaceService,
+  type ServiceDHebergement,
+} from './worldMap';
 import { sceneDuRegistre } from './monde/registreDesScenes';
 import { condCtx } from './bourseFlow';
 import { refuserGeste } from './refusVisible';
@@ -18,17 +30,18 @@ import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { t } from '../i18n';
 
-/** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient, son écran tient la main. */
-export function arriverAuLieu(set: Set, to: MapPlace): void {
-  set({ lieu: to.id, lieuOuvert: true });
+/** Le groupe arrive au lieu `to` au bout d'un trajet : il s'y tient (`avecLaPosition`), son écran tient la main. */
+export function arriverAuLieu(get: Get, set: Set, to: MapPlace): void {
+  set({ ...avecLaPosition(get(), { lieu: to.id }), lieuOuvert: true });
 }
 
-/** Le groupe quitte son lieu et sa scène pour la route. */
-export const quitterLeLieu = { lieu: null, lieuOuvert: false, enSceneDepuis: null } as const;
+/** Le patch du groupe qui quitte son lieu et sa scène pour la route. */
+export const quitterLeLieu = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>) =>
+  ({ ...avecLaPosition(s, null), lieuOuvert: false, enSceneDepuis: null });
 
 /** Les services du lieu où se tient le groupe (`placeServices`, à l'offre de repos de la scène du lieu) ; aucun hors de
  *  tout lieu. */
-export function servicesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): ResolvedPlaceService[] {
+export function servicesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ResolvedPlaceService[] {
   const ici = lieuDuGroupe(s);
   return ici ? placeServices(ici, sceneDuRegistre(ici.scene.id), catalogueDu(s)) : [];
 }
@@ -53,25 +66,30 @@ export function refuserLeServiceFerme(get: Get, set: Set, id: string | undefined
 }
 
 /** Un service à échoppe : il porte l'archétype de son marchand (`merchantArchetype`). */
-export type Echoppe = ResolvedPlaceService & { merchantArchetype: string };
+export type Echoppe = ResolvedPlaceService & { id: IdDEtablissement; merchantArchetype: string };
 
 /** Les échoppes du lieu où se tient le groupe : ce qu'ouvre `ouvrirLaBoutique`. */
-export function echoppesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): Echoppe[] {
+export function echoppesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): Echoppe[] {
   return servicesDuLieu(s).filter((svc): svc is Echoppe => svc.merchantArchetype !== undefined);
 }
 
 /** Les établissements d'hébergement du lieu où se tient le groupe : où `ouvrirLeRepos` et `recueillirLesRumeurs` se
  *  jouent. */
-export function hebergementsDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'> & Partial<CatalogueDeLaPartie>): ServiceDHebergement[] {
+export function hebergementsDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): ServiceDHebergement[] {
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
-/** Un point d'intérêt du plan du lieu qui mène à une scène. */
-export type EntreeDuLieu = Extract<PlacePoi, { sceneId: { id: string } }>;
+/** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
+export interface EntreeDuLieu { id: string; label: string; sceneId: NonNullable<PlacePoi['sceneId']> }
 
-/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène (`PlacePoi.sceneId`). */
-export function entreesDuLieu(s: Pick<Jeu, 'lieu' | 'worldMap'>): EntreeDuLieu[] {
-  return (lieuDuGroupe(s)?.poi ?? []).filter((p): p is EntreeDuLieu => !!p.sceneId);
+/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène : la leur (`PlacePoi.sceneId`), ou
+ *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi`. */
+export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): EntreeDuLieu[] {
+  const services = servicesDuLieu(s);
+  return (lieuDuGroupe(s)?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
+    const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
+    return sceneId ? [{ id: poi.id, label: nomDuPoi(poi, services), sceneId }] : [];
+  });
 }
 
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène

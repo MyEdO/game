@@ -38,6 +38,7 @@ import { garanti } from '../../lib/garanti';
 import { testScene } from '../../scenes/test-fixture';
 import { scenario as conditionsEtendues } from '../../scenes/test-scenarios/98-conditions-etendues';
 import { composerLeJeu } from '../../hote/catalogue';
+import { lieuDeTest } from '../../engine/lieuDeTest.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -50,12 +51,12 @@ const heros = (id: string, ...etats: string[]) => ({ id, label: id, kind: 'heros
 const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persisterLeHeros: () => {} };
 
 describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte', () => {
-  it('ses clés sont celles de l’état initial du jeu, hors `tailleDuGroupe` et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
+  it('ses clés sont celles de l’état initial du jeu, hors ce que le jeu déclare et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
     const save = snapshotSave(etatDUnHote(), '2026-10-27T00:00:00.000Z', { 'regle-x': true });
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
-    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'campaignNarratif']);
+    expect(jeu.filter((k) => !cles.includes(k))).toEqual(['tailleDuGroupe', 'formatDuContenu', 'successionDuPatron', 'tientUneReserve', 'richesseDeDepartDeCompagnie', 'campaignNarratif']);
     expect(save).toMatchObject({ version: FORMAT_SAVE, savedAt: '2026-10-27T00:00:00.000Z', sceneLabel: 'Sans scène', gameTime: etatInitialDuJeu().gameTime });
     expect(save.rules).toEqual({ 'regle-x': true });
   });
@@ -181,7 +182,7 @@ describe('lireSave — reprise ou refus', () => {
     const vessel = { vehicleId, uid: 'barge-du-groupe', morale: { score: 75, lastMoraleWeek: 0, factors: [] } };
     const vehicle = vehicleCombatant(findVehicleById(vehicleId)!, vessel.uid, 'maritime')!;
     const travelPlan: NonNullable<EtatDeJeu['travelPlan']> = {
-      routeId: 'traversee', fromPlaceId: 'a', toPlaceId: 'b', km: 25, kmDone: 0, mode: 'mer',
+      routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
       hoursPerDay: 6, interrupted: false, vehicle,
     };
     const courante = snapshotSave({ ...base, vessel, travelPlan }, 'x');

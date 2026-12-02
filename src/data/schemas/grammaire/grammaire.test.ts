@@ -61,11 +61,12 @@ const declareDesSpecs = (e: EntreeASpecs) => !!(e.specs?.length || e.specsSource
 const SOURCE_REELLE = { book: 'livre-de-base', page: 118 };
 const FRAGMENT = { kind: 'blocs', sec: 'les-tests', secOcc: 1, b0: 0, b1: 2, sum: '0123456789abcdef' } as const;
 const ADRESSE = { book: 'livre-de-base', ch: '13', parts: [FRAGMENT] };
-/** Livre VF RÉEL dont `books.json` ne porte AUCUN `dir` : rien n'est extrait, donc rien n'est
- *  adressable — une prose y reste inline légitimement (verrou V3, `grammaire/prose.ts`).
+/** Livre VF RÉEL SANS EXTRACTION par construction (bestiaire d'auteur du rayon `Contenu fan`, ni `dir` ni
+ *  `pdf` dans `books.json`, `docs/ajouter-un-livre-source.md` § 3) : rien n'est adressable — une prose y
+ *  reste inline légitimement (verrou V3, `grammaire/prose.ts`).
  *  Fixture SYNTHÉTIQUE : `page: 1` est un remplissage de forme, PAS une citation — aucun folio de ce
  *  livre n'est allégué ici. Le livre, lui, est bien VF (AGENTS.md § Sources VF : la VO ne se cite pas). */
-const SOURCE_SANS_EXTRACTION = { book: 'boite-d-initiation', page: 1 };
+const SOURCE_SANS_EXTRACTION = { book: 'bestiaire-non-officiel', page: 1 };
 const EXPOSITION: DeclarationExposition = { codex: { keys: ['talents'] }, edit: { dataset: 'talents.json' } };
 
 describe('document() — enveloppe posée par la fabrique', () => {
@@ -739,6 +740,7 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     'characteristics.json · desc',
     'characteristics.json · source',
     'locations.json · source',
+    'factions.json · source',
     'mutations.json · desc',
     'qualities.json · desc',
     'qualities.json · source',

@@ -14,7 +14,7 @@ import type { ReachId, ProprietesIntrinsequesDObjet, ProprietesIntrinsequesDArme
 import type { CodexTarget, ModProvenance, RangeeDe } from './ruleRefs';
 import type { WallSide as WallSideCanon } from '../data/schemas/defs-scenes/communs';
 import type { ArmourBypass, SujetDuJet } from '../data/schemas/grammaire/mecanique';
-import type { RefDesignee } from '../data/schemas/grammaire/ref';
+import type { Id, RefDesignee } from '../data/schemas/grammaire/ref';
 import type { CibleEtendue, NatureDeMention, RaceKey } from '../data/schemas/grammaire/valeurs';
 import type { StagePosting } from './activities';
 import type { RegimeDeBord } from './disease';
@@ -1386,8 +1386,14 @@ export interface Combatant {
   /** L'id du héros dont CE héros est l'Homme de main, son patron (`affecterAuPatron`, `src/noyau/partyFlow.ts`) : le siège du
    *  patron le tient (`siegeDuHeros`). LDB 75 l.11, CRB 101 l.17 */
   patron?: string;
+  /** Le contrat d'un membre engagé à gages : la dernière semaine payée (`semainesCompletes`), et la marque de la semaine
+   *  en cours devenue dangereuse, dont la paie double. LDB 75 l.5, l.7 ; CRB 101 l.13 */
+  gages?: { payeeJusqua: number; dangereuse?: true };
   species?: string;
   career?: string;
+  /** La faction dont il est membre (`factions.json`), posée au spawn depuis son entité de scène
+   *  (`SceneEntity.faction`) ; ses `grantGroups` sont lus en direct par `groupesDe`. */
+  faction?: Id<'faction'>;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
    *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —
    *  distingue « appartenez » (LDB 23 l.197, Classe COURANTE) de « n'a jamais appartenu » (AA 12 l.5,
@@ -1571,7 +1577,7 @@ export interface Combatant {
    *  fabriqué ; `atouts`/`defauts` = ids de qualité (runtime). Une invention y vit aussi : `etape` `plan` le temps du Test
    *  du Plan, `pret` du Plan réussi à l'engagement de sa Construction ; `drDuPlan`, les DR du Plan ajoutés à chaque Test
    *  d'Artisanat. CRB 048 l.163-170 */
-  craft?: { trappingId: import('../data/schemas/grammaire/ref').Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
+  craft?: { trappingId: Id<'trapping'>; tier: import('./money').StatusTier; avail: Availability; atouts: string[]; defauts: string[]; drDone: number; drTarget: number; difficulty: Difficulty; etape?: EtapeDInvention; drDuPlan?: number };
   /** Rituel en cours de Focalisation (Activité « Accomplir un Rituel », `VDM 02 l.777`) — DONNÉE
    *  PERSISTÉE AU HÉROS (même raison que `craft` ci-dessus). DR cumulé par Round, un Round par
    *  Activité, jusqu'à `drTarget` (NI réduit de moitié, arrondi sup., l.777). Composants/Conditions/
@@ -1713,10 +1719,10 @@ export interface Combatant {
   /** MOTIF de sortie de rencontre (#237/#215/#471), pose le langage visuel de fin : `reddition` (seuil
    *  de dommage franchi), `prise` (coque amenée à l'abordage) → lus « rendu » (pavillon amené) ;
    *  `destin` (Meurs un autre jour), `naufrage` (passé par-dessus bord), `firstBlood` (Duel judiciaire,
-   *  premier sang, NADJ 06 l.175-177), `repousse` (créature repoussée au seuil de dommage, MDG 15 l.143)
-   *  → lus « hors-combat ». Absent = sortie générique (hors-combat).
-   *  Seul champ distinguant `rendu` de `hors-combat`. */
-  exitReason?: 'reddition' | 'prise' | 'destin' | 'naufrage' | 'firstBlood' | 'repousse';
+   *  premier sang, NADJ 06 l.175-177), `repousse` (créature repoussée au seuil de dommage, MDG 15 l.143),
+   *  `fuite` (bande en déroute, MSRC 14 l.163-165, LDB 13 l.19) → lus « hors-combat ». Absent = sortie générique
+   *  (hors-combat). Seul champ distinguant `rendu` de `hors-combat`. */
+  exitReason?: 'reddition' | 'prise' | 'destin' | 'naufrage' | 'firstBlood' | 'repousse' | 'fuite';
   /** Combattant INVOQUÉ par un Sort (champ `SpellSpec.summon` — Nécromancie, Hurlement du loup,
    *  Manifestation de démon…) : `byId` = le lanceur ; `expiresAtRound` = la créature se dissipe au
    *  franchissement de Round une fois ce numéro dépassé ; `despawnIfSummonerDown` = elle s'effondre

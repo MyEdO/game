@@ -4,6 +4,7 @@
  * Séquence : Événements, dénouement, achats, Activités, clôture. LDB 22 l.5 ; LDB 23 l.5, l.15, l.191 ;
  * CRB 044 l.21-25
  */
+import { positionDuGroupe } from './compagnies';
 import type { Jeu } from './etat';
 import type { GesteDuNoyau } from './actionsDuNoyau';
 import type { CloturesDuJet } from './rollFlowSpecs';
@@ -599,9 +600,9 @@ function construireLInvention(get: Get, set: Set, heroId: string): void {
  *  écran à part (ADE II 8 l.65 : budget d'Activités UNIQUE). Le rendu gate les prérequis (Infiltration ⇐ Planification,
  *  Sabotage ⇐ Repérage) et l'anti-répétition — cf. `battlePrepEntries`. Sans bataille pendante, catalogue inchangé.
  *  CRB 116 l.3-35 */
-export function interludeCatalog(s: Pick<Jeu, 'lieu' | 'massBattle'> & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
+export function interludeCatalog(s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe' | 'massBattle'> & Partial<CatalogueDeLaPartie>, hero: Pick<Combatant, 'progression' | 'activeEffects'>): ActivityDef[] {
   const cat = catalogueDu(s);
-  const place = s.lieu;
+  const place = positionDuGroupe(s)?.lieu ?? null;
   const edition = cleDeProgression(hero);
   const base = activitiesFor('interlude', cat).filter((d) => activityAvailableAt(d, place) && offertASonEdition(d, edition, cat) && offertSousSonEffet(d, hero));
   if (s.massBattle?.phase !== 'prep') return base;

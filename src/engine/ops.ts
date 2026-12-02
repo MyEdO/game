@@ -16,8 +16,8 @@
 import type { z } from 'zod';
 import type { RegleOptionnelleId } from './policy';
 import type { FabriqueDId } from './fabriqueDId';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
-import { refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { qualityRefLabel, refLabel as libelleDeRef } from '../data/schemas/catalogue/libelles';
 import { RNG, roll, type DiceSpec, rollDice, totalDuDe } from './dice';
 import { bonus, effectiveChar, effectiveArmourAt, blessuresReconciliees } from './characteristics';
 import { LOCALISATIONS_DE_COUP } from './localisations';
@@ -37,7 +37,7 @@ import {
   faitsDesPoses,
   COND,
 } from './conditions';
-import { conditionLabel, diseaseLabel, findPsychologyById, psychologyLabel, qualityRefLabel, findTraitById, findTrappingById, refLabel } from '../data';
+import { conditionLabel, diseaseLabel, findPsychologyById, psychologyLabel, findTraitById, refLabel } from '../data';
 import { MINUTES_PER_DAY, joursParSemaine, minutesParSemaine } from './clock';
 import { contractDiseaseOnce, exposerALaMaladie, aggravateDiseaseSymptom, attenuateDiseaseSymptom, grantDiseaseSymptom, suspendSymptom } from './disease';
 import { groupMatch, groupesDe } from './groups';
@@ -166,10 +166,12 @@ export {
   estOpDeLaBourseDuGroupe,
   estOpDIntermede,
   estOpDeTirageDeDivinite,
+  estOpDeLaTenue,
   estOpDuMarche,
   estOpDuNavire,
   estOpDuPaiementEnObjets,
   type DemandeDe,
+  type OpDeLaTenue,
   type OpDIntermede,
   type OpDuNavire,
 } from './faitsDOp';
@@ -1062,6 +1064,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
   const rng = ctx.rng;
   const ref = ctx.caster ?? target;
   const cat = catalogueDu(ctx);
+  const resoudreTrapping: TrappingResolver = ctx.resolveTrapping ?? ((id) => entreeDe('trappings', id, cat));
   const lines: EntreeDuJournal[] = [];
   const sortie: Applique = lines;
   // LA seule émission d'un fait de la classe (#4574) : le fait et sa ligne, ensemble.
@@ -1158,10 +1161,10 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const tb = o.ignoreTB === false ? bonus(effectiveChar(target, 'endurance')) : 0;
         // `apFrom:'least'` → PA de la Localisation la moins protégée (En Flammes) ; sinon le Corps.
         const locDesPA = o.apFrom === 'least'
-          ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l) < effectiveArmourAt(target, m) ? l : m))
+          ? LOCALISATIONS_DE_COUP.reduce((m, l) => (effectiveArmourAt(target, l, cat) < effectiveArmourAt(target, m, cat) ? l : m))
           : 'corps';
-        const totalAP = effectiveArmourAt(target, locDesPA);
-        const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP) : 0; // attribut de Domaine : perce le métal/non-magique
+        const totalAP = effectiveArmourAt(target, locDesPA, cat);
+        const bypass = o.bypassArmour ? bypassedAP(target, locDesPA, o.bypassArmour, totalAP, cat) : 0; // attribut de Domaine : perce le métal/non-magique
         // PA de la Localisation (si non ignorés) + PA situationnels du coup (`extraAP` : poupe/Bélier de collision…).
         const ap = (o.ignoreAP === false ? Math.max(0, totalAP - bypass) : 0) + (o.extraAP ?? 0);
         const n = Math.max(o.min ?? 0, raw - tb - ap);
@@ -1569,7 +1572,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         // LDB 42 l.145 ; LDB 43 l.252/281
         const lo = activeLoadout(target);
         const held = [lo?.main, lo?.secondaire]
-          .map((u) => objetDeSlot(target, u))
+          .map((u) => objetDeSlot(target, u, cat))
           .filter((i): i is ItemInstance => !!i && isWeaponActive(target, i.uid));
         const item = held.find((i) => !o.requiresWeapon || o.requiresWeapon.some((id) => id === i.shape?.id));
         if (!item) {
@@ -1597,12 +1600,12 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: durationFromCtx(ctx),
           enchantRef: { itemUid: item.uid, enchantId },
         });
-        recomputeLoadout(target); // replie l'enchant dans l'arme active (visible + appliqué)
+        recomputeLoadout(target, cat); // replie l'enchant dans l'arme active (visible + appliqué)
         const parts = [
-          ...(o.addQualities ?? []).map((id) => qualityRefLabel({ id })), // id stable → libellé affiché
+          ...(o.addQualities ?? []).map((id) => qualityRefLabel({ id }, cat)), // id stable → libellé affiché
           ...(dmg ? [`+${dmg} Dégâts`] : []),
           ...(o.onHitEffects?.length ? ['effet à la touche'] : []),
-          ...retraitsDits(o),
+          ...retraitsDits(o, cat),
           ...(o.suppressEnchants ? [t('op.frag.enchantementsSuspendus')] : []),
           ...(o.passive?.length ? [t('op.frag.passifDArme')] : []),
         ];
@@ -1759,7 +1762,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           if (chef?.mannedPoste === lost) { // il ne sert plus rien
             chef.mannedPoste = undefined;
             const piece = (chef.weapons ?? []).find((w) => w.uid === lost.item.uid);
-            if (piece) lacherLArme(chef, piece);
+            if (piece) lacherLArme(chef, piece, cat);
           }
           lines.push(ligneDeTexte(t('op.posteDeNavireRetire', { name: lost.item.label })));
         }
@@ -1800,7 +1803,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageArmour': {
-        const loc = damageLeatherArmour(target);
+        const loc = damageLeatherArmour(target, cat);
         if (loc) sortie.push(entreeDeFait(target, faitDObjet(target, { armure: loc }, 'usee')));
         lines.push(ligneDeTexte(loc
           ? t('op.cuirRetreci', { name: nomDe(target), loc: HIT_LOCATION_LABELS[loc] })
@@ -1808,7 +1811,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         break;
       }
       case 'damageWornGear': {
-        const { localisations, armes } = endommagerLEquipementPorte(target);
+        const { localisations, armes } = endommagerLEquipementPorte(target, cat);
         lines.push(ligneDeTexte(t('op.equipementAbime', { name: nomDe(target), localisations, armes })));
         break;
       }
@@ -1948,9 +1951,13 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = Math.max(1, (o.count === undefined ? 1 : Math.round(formuleDuCtx(o.count, ref, ctx))) + slBonus(ctx.sl, o.perSL));
         const price = o.price && { gold: Math.round(formuleDuCtx(o.price.gold, ref, ctx)), silver: Math.round(formuleDuCtx(o.price.silver, ref, ctx)), brass: Math.round(formuleDuCtx(o.price.brass, ref, ctx)) };
         for (let i = 0; i < n; i++) {
-          recevoirLObjet(target, itemFromGive({ ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target)));
+          const objet = itemFromGive(
+            { ...o, trappingId: o.objet?.id, price }, ctx.idNeuf, source, ctx.resolveTrapping, contexteDeNaissanceDObjet(target, cat), cat,
+          );
+          recevoirLObjet(target, objet, cat);
         }
-        emettre(target, faitDAcquisition(target, o.objet ? { trapping: o.objet.id, nom: giveTrappingLabel(o, ctx.resolveTrapping) } : { custom: giveTrappingLabel(o) }, n));
+        const nom = giveTrappingLabel(o, ctx.resolveTrapping, cat);
+        emettre(target, faitDAcquisition(target, o.objet ? { trapping: o.objet.id, nom } : { custom: nom }, n));
         break;
       }
       case 'money': {
@@ -1958,7 +1965,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const n = Math.round(formuleDuCtx(o.montant.brass, ref, ctx));
         if (n === 0) break;
         const avant = bourseBrass(target);
-        const apres = setBourseBrass(target, avant + n, ctx.idNeuf); // plancher 0 : on ne doit jamais d'argent
+        const apres = setBourseBrass(target, avant + n, ctx.idNeuf, cat); // plancher 0 : on ne doit jamais d'argent
         const delta = apres - avant;
         if (delta === 0) break;
         emettre(target, faitDArgent(target, delta));
@@ -1999,7 +2006,7 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           target.activeEffects = target.activeEffects ?? [];
           target.activeEffects.push({ label: nomDeSource(ctx, 'mutation'), bonus: 0, duration: dur, grantedMutation: m });
         }
-        if (target.items?.length) recomputeLoadout(target); // armes/PA naturels de mutation → loadout
+        if (target.items?.length) recomputeLoadout(target, cat); // armes/PA naturels de mutation → loadout
         // Libellé FIDÈLE à la durée RÉELLE (jamais « permanente » en dur pour un octroi temporisé,
         // même vocabulaire que les autres effets à durée, cf. `op.psychologieSuspendue`/`op.symptomeSuspendu`
         // « pour la durée »).
@@ -2026,8 +2033,8 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
           duration: durationFromCtx(ctx),
           naturalWeapon: weapon,
         });
-        recomputeLoadout(target);
-        const natQuals = weapon.qualities.map(qualityRefLabel).join(', ');
+        recomputeLoadout(target, cat);
+        const natQuals = weapon.qualities.map((qualite) => qualityRefLabel(qualite, cat)).join(', ');
         lines.push(ligneDeTexte(t('op.armeNaturelleAccordee', { name: nomDe(target), weapon: o.label, dmg: damageString(weapon.damage), quals: weapon.qualities.length ? `, ${natQuals}` : '', src: nomDeSource(ctx) })));
         break;
       }
@@ -2035,22 +2042,22 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const flat = Math.max(0, formuleDuCtx(o.damage, ref, ctx) + (o.damagePlus ?? 0));
         // #2967
         const range = 'range' in o && o.range !== undefined ? Math.max(0, formuleDuCtx(o.range, ref, ctx)) : undefined;
-        const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref)[0]) : null;
-        const item = weaponItem(specDArmeInvoquee(ctx.resolveTrapping ?? findTrappingById, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`));
+        const form = 'chooseForm' in o && o.chooseForm ? (ctx.conjureForm ?? conjureFormOptions(ref, cat)[0]) : null;
+        const item = weaponItem(specDArmeInvoquee(resoudreTrapping, o, flat, range, source, form, `conjure-${ctx.idNeuf('it')}`, cat));
         // SET d'armes DÉDIÉ rendu actif (réutilise les loadouts) — le joueur peut rebasculer sur ses
         // armes ; à l'expiration, le set d'origine est restauré (engine/conjuredWeapons).
         // Effets « à la touche » (Épée ardente → En flammes) PORTÉS PAR L'OBJET invoqué (enchant) ;
         // equipConjuredWeapon recompose le loadout → repliés dans l'arme active. Pas d'enchantRef :
         // l'objet est retiré en bloc à l'expiration (dropExpiredGrantedWeapons).
         if (o.onHitEffects?.length) item.enchants = [{ id: ctx.idNeuf('it'), onHitEffects: stampSource(o.onHitEffects, source) }];
-        const conjuredSet = equipConjuredWeapon(target, item);
+        const conjuredSet = equipConjuredWeapon(target, item, cat);
         target.activeEffects = target.activeEffects ?? [];
         target.activeEffects.push({
           label: ctx.label ?? o.label, bonus: 0,
           duration: durationFromCtx(ctx),
           conjuredSet,
         });
-        const conjQuals = item.qualities.map(qualityRefLabel).join(', ');
+        const conjQuals = item.qualities.map((qualite) => qualityRefLabel(qualite, cat)).join(', ');
         lines.push(ligneDeTexte(t('op.armeAccordee', { name: nomDe(target), item: item.label, dmg: item.damage ? damageString(item.damage) : '—', quals: item.qualities.length ? `, ${conjQuals}` : '', src: nomDeSource(ctx) })));
         break;
       }
@@ -2397,19 +2404,19 @@ export function applyOps(target: Combatant, opsRecues: GameOp[], ctx: OpsCtx): A
         const tenue = (target.weapons ?? []).find((w) => estUneVraieArme(w) && w.derivedFromItem == null
           && (w.hands === 2 || (w.hand === 'secondaire') === (hand === 'secondaire')));
         const objet = tenue && (objetSourceDeLArme(target, tenue)
-          ?? ficheDObjetPorte(tenue, ctx.resolveTrapping ?? findTrappingById));
+          ?? ficheDObjetPorte(tenue, resoudreTrapping));
         if (objet && itemCapability(objet, 'disarmImmune')) {
           // ADE II 02 l.738.
           lines.push(ligneDeTexte(t('op.desarmementImmunise', { name: nomDe(target), item: objet.label })));
         } else if (!tenue) {
           lines.push(ligneDeTexte(t('op.desarmementVain', { name: nomDe(target) })));
         } else {
-          const retenue = ganteletRetient(target, tenue);
+          const retenue = ganteletRetient(target, tenue, cat);
           if (retenue) lines.push(ligneDeTexte(t('op.ganteletRetient', { name: nomDe(target), item: tenue.label, mod: retenue.testMod })));
           else {
-            if (!ctx.onLacher) lacherLArme(target, tenue);
+            if (!ctx.onLacher) lacherLArme(target, tenue, cat);
             else {
-              const tombe = laisserTomber(target, tenue, ctx.idNeuf);
+              const tombe = laisserTomber(target, tenue, ctx.idNeuf, cat);
               if (tombe) ctx.onLacher(target, tombe);
             }
             lines.push(ligneDeTexte(t('op.desarmement', { name: nomDe(target), item: tenue.label })));

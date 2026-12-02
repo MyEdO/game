@@ -3,7 +3,7 @@
  * par les deux portes de la classe : la garde de corpus (`scripts/guards/lib/dialogueLabelTest.mjs`,
  * sur les documents committés) et la validation de scène rendue à l'éditeur (`validateScene`, sur le
  * projet qu'on édite). Ce qu'une réponse annonce est DÉRIVÉ de sa DONNÉE — le Test de son flux
- * (`testAnnonce`), le coût de son `cost` (`Coins`) ; un libellé qui le répète est une seconde vérité.
+ * (`testAnnonce`), le montant de son `prix` ; un libellé qui le répète est une seconde vérité.
  *
  * Aucun vocabulaire n'est redéclaré ici : l'appelant INJECTE le libellé des Compétences (donnée
  * `skills.json`), des Caractéristiques et des Difficultés (`CHAR_LABELS`, `DIFFICULTY_LABELS`), et les
@@ -11,6 +11,7 @@
  */
 
 import { replier } from '../lib/ordre.mjs';
+import { fromBrass } from '../engine/money';
 
 /** Vocabulaire du tag dérivé, injecté depuis ses sources. */
 export interface VocabulaireDuTag {
@@ -22,7 +23,7 @@ export interface VocabulaireDuTag {
   monnaie: { formater: (m: Montant) => string; epeler: (m: Montant) => string };
 }
 
-/** Montant tel que `cost` le porte. */
+/** Montant en pièces, celui d'un `prix` au montant littéral. */
 export interface Montant { gold: number; silver: number; brass: number }
 
 /** Nœud de flux tel que la DONNÉE le porte (document JSON ou `Flow` typé) : lu champ à champ. */
@@ -74,15 +75,15 @@ function termesDuFlux(flow: NoeudBrut, voc: VocabulaireDuTag, out: string[] = []
 const MOTS_OUTILS = new Set(['de', 'd']);
 
 /**
- * Termes qu'un `cost` INTERDIT à son libellé — ce que la puce de coût dira déjà : pour CHAQUE pièce
- * du montant, sa notation de puce, son épellation, le nombre suivi du nom de la pièce (« 4 sous »),
+ * Termes qu'un `prix` au montant LITTÉRAL INTERDIT à son libellé (un montant calculé n'en interdit aucun) — ce que la
+ * puce de coût dira déjà : pour CHAQUE pièce du montant, sa notation de puce, son épellation, le nombre suivi du nom de la pièce (« 4 sous »),
  * et suivi de son abréviation (initiales des mots de l'épellation : « 4 pa », « 1 co », « 4 sc ») ;
  * plus la notation du montant entier (« 6/8 »). Un nombre SANS rapport avec le montant ne lève rien.
  */
-function termesDuCout(cost: unknown, voc: VocabulaireDuTag): string[] {
-  if (!cost || typeof cost !== 'object') return [];
-  const brut = cost as Partial<Montant>;
-  const montant: Montant = { gold: brut.gold ?? 0, silver: brut.silver ?? 0, brass: brut.brass ?? 0 };
+function termesDuPrix(prix: unknown, voc: VocabulaireDuTag): string[] {
+  const brass = (prix as { montant?: { brass?: unknown } } | undefined)?.montant?.brass;
+  if (typeof brass !== 'number' || !brass) return [];
+  const montant: Montant = fromBrass(brass);
   const out = [voc.monnaie.formater(montant)];
   for (const piece of ['gold', 'silver', 'brass'] as const) {
     const n = montant[piece];
@@ -97,10 +98,10 @@ function termesDuCout(cost: unknown, voc: VocabulaireDuTag): string[] {
 }
 
 /** Une réponse telle que la donnée la porte : son libellé, et ce dont la fenêtre dérive l'annonce. */
-export interface ReponseBrute { label: string; flow?: unknown; cost?: unknown }
+export interface ReponseBrute { label: string; flow?: unknown; prix?: unknown }
 
 /** Le PREMIER terme annoncé (Test du flux, puis coût) que le libellé recopie, ou `undefined`. */
 export function termeRecopie(reponse: ReponseBrute, voc: VocabulaireDuTag): string | undefined {
-  return [...termesDuFlux(reponse.flow as NoeudBrut, voc), ...termesDuCout(reponse.cost, voc)]
+  return [...termesDuFlux(reponse.flow as NoeudBrut, voc), ...termesDuPrix(reponse.prix, voc)]
     .find((terme) => contientLeTerme(reponse.label, terme));
 }

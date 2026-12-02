@@ -621,6 +621,7 @@ import { chargeReach, distanceDeCourse } from '../engine/movement';
 import type { RNG } from '../engine/dice';
 import { bus, EVT } from './bus';
 import { emitCombatEvent } from './combatEvents';
+import { peserLesBandes } from './deroute';
 import { massBattleTrackHit } from './massBattleFlow';
 // Géométrie de combat (`combatGeometry`) et gestes de placement (`combatPlacement`) — usage interne.
 import {
@@ -7439,7 +7440,7 @@ export function applyCast(
   // Effet déclenché « après incantation résolue » (réussie ou non) — dispatcher générique via le bus.
   // Point d'émission = incantation résolue (LDB 46, post-runCastFlow). Inerte sans donnée. Hors combat :
   // battle absent, runCombatHooks('onCastResolved') est un no-op (aucune machinerie abonnée).
-  emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
+  emitCombatEvent('onCastResolved', { get, set, battle: battle!, self: caster, targets: res.cast && !res.dispelled ? ciblesDuLancer : undefined, sink: (entree) => logLines.push(entree), triggerCtx: { ...(ancre ? { victim: ancre } : {}), rng: battleRng() } });
   finishPlayerAction(get, set, logLines, 'sort'); // sortie commune combat (log+conso Action) / hors combat (journal)
   // Téléportation (Jalon 2.6) : le choix de case suit la clôture du cast (qui remet action: null).
   if (teleportReach && get().battle) {
@@ -8173,6 +8174,13 @@ export function checkBattleOver(get: Get, set: SetFn): boolean {
   const surrendered = resolveSurrenderThreshold(battle, battle.victoryCondition);
   if (surrendered.length) {
     set({ battle: { ...battle, log: [...battle.log, ...evLines(surrendered, 'detail')] } });
+    bus.emit(EVT.SCENE_DIRTY);
+  }
+  // La déroute des bandes, sur les pertes de toute voie, AVANT le calcul de victoire. MSRC 14 l.163-165 ; AU1 10 l.387
+  const enFuite = peserLesBandes(get, set, battle);
+  if (enFuite.length) {
+    const b = get().battle!;
+    set({ battle: { ...b, log: [...b.log, ...evLines(enFuite, 'fuite')] } });
     bus.emit(EVT.SCENE_DIRTY);
   }
   // NAUFRAGE du NAVIRE DE CAMPAGNE (MDG 13 l.674) : détecté AVANT le calcul victoire/défaite — si la coque

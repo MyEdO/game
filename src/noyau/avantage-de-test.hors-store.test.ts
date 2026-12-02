@@ -17,6 +17,9 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { draineEtapes } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { poseSansEffet, pratiquer } from './interlude.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const SCENE = { ...emptyScene('altdorf-centre', 2, 2), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] };
 
@@ -32,7 +35,7 @@ const heros = (): Combatant => ({ ...createHero({ idNeuf: idsDeTest, speciesId: 
 function jetDActivite(ops: GameOp[], activite: string, de: number): { roll: number; target: number; banc: Banc } {
   const h = heros();
   return avecActivite(NOUVELLES, () => avecActivite(AUTRE, () => {
-    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, lieu: 'altdorf', bank: [] } });
+    const banc = ouvrirLeBanc({ graine: 7, desFixes: false, etat: { party: [h], scene: SCENE, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }), bank: [] } });
     banc.actions.ouvrirLInterlude(1);
     draineEtapes(banc.getState, 20, poseSansEffet);
     applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: h.id, ops, label: 'Source' }]);
