@@ -21,7 +21,7 @@
  * Test d'Exposition par la couture de l'Effet de scène (`combatEffects.openWaterExposure`), sous le `kind`
  * propre à la descente (`fleuveExposition`) ; tables hydriques : `engine/waterExposure.ts`.
  */
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { positionDuGroupe } from './compagnies';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { IconId } from '../data/schemas/icons';
@@ -46,7 +46,6 @@ import {
   appliquerLaReparationTemporaire,
   poserLaReparationTemporaire,
 } from './seaVoyageFlow';
-import { rule } from '../engine/policy';
 import { baseHoursPerDay, finishRecap, segmentDuVoyage, stepRecapLines } from './travelFlow';
 import type { TravelPlan, TravelRecapDay } from './travelFlow';
 import type { TravelMode } from '../engine/travel';
@@ -71,7 +70,7 @@ import {
   driftNavPenalty, driftPctOfSpeed, horsDeControleDe,
   riverControlKept, capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes, riverCritical, findRiverPeril,
   resolveRiverImpact, rollBarrage, rollBarrageClearing, echouageDamage, navBaseDifficulty, tackDifficulty,
-  chavirageDe, TEMPORARY_REPAIR, riverForceLabel,
+  chavirageDe, navigationFluviale, riverForceLabel,
 } from '../engine/riverNavigation';
 import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { type Combatant, type Difficulty, type VehicleData } from '../engine/types';
@@ -375,7 +374,7 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   if ((river.broken || river.horsDeControle)) {
     const repair = bestShipwright(get);
     if (repair) pousseSi(steps, riverStep('river-repair', 'fleuveReparationDeCommande', repair.actor, t('step.riverRepair'), 'voyage/reparer',
-      refLabel('skills', { id: 'metier' }), repair.ligne, reparationTemporaireDifficulty(), undefined,
+      refLabel('skills', { id: 'metier' }), repair.ligne, regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue), undefined,
       { stake: voyageStakeRef('fleuve-reparation-greement', { malusDeDerive: driftNavPenalty(catalogue), malusHorsDeControle: horsDeControleDe(catalogue).navPenalty }) }));
     else { logs.push(ligneDeTexte(t('fleuve.greementSansReparateur'))); patchDay(get, set, { sansReparateur: true }); }
   }
@@ -655,12 +654,6 @@ function bestShipwright(get: Get): { actor: Combatant; value: number; teste: Tes
   return r && { actor: r.item.a.actor, value: r.item.a.value, teste: r.item.test, ligne: { test: r.item.test, valeur: r.item.a.value, soutien: r.item.a.support } };
 }
 
-/** Difficulté des Tests de réparation temporaire (calfatage, gréement) : règle maison
- *  `fleuve-reparation-temporaire-reparation-difficulte`. MSRC 7 l.115 */
-function reparationTemporaireDifficulty(): Difficulty {
-  return rule('fleuve-reparation-temporaire-reparation-difficulte') as Difficulty;
-}
-
 /** Coque PERCÉE (« Y a un trou », l.101-105) : le bateau prend l'eau et coule en E minutes ; on tente une
  *  réparation temporaire (l.113-117), INFLUENÇABLE
  *  (#270, `fleuveReparationDeBreche`) quand le jet du réparateur se surface — sinon inline. */
@@ -668,7 +661,8 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
   tell(spoilVesselCargoOnLeak(get, set)); // la coque prend l'eau → voie d'eau gâte 1d10 Enc (lot D #327)
   const minutes = holeSinkMinutes(effectiveChar(plan.vehicle!, 'endurance')); // « coule en E minutes » (l.103)
   const repair = bestShipwright(get);
-  const difficulty = reparationTemporaireDifficulty();
+  const { catalogue } = get();
+  const difficulty = regle('fleuve-reparation-temporaire-reparation-difficulte', catalogue);
   if (repair && surfaceOf(get, repair.actor.id)) {
     tell([ligneDeTexte(t('fleuve.coquePercee', { min: minutes }))]);
     const st = monoStep({
@@ -690,7 +684,7 @@ function holeBoat(get: Get, set: Set, plan: TravelPlan, tell: (l: EntreeDuJourna
     ]);
     if (res.success) {
       // Réparation temporaire (l.116) : restaure 1d10 Blessures de coque.
-      const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(TEMPORARY_REPAIR.woundsPerRepair, rng));
+      const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(navigationFluviale(catalogue).temporaryRepair.woundsPerRepair, rng));
       healVesselHull(get, set, plan.vehicle!, healed);
       set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } });
       poserLaReparationTemporaire(get, set); // MSRC 7 l.117
@@ -890,9 +884,10 @@ function suiviDeLaReparationTemporaire(appliers: PartDeTable<'appliers', typeof 
     const tenait = !!coque && reparationTemporaireTient(get, coque);
     const avant = coque?.wounds.current;
     const issue = applier(get, set, step, hero, ctx);
-    const apres = get().travelPlan?.vehicle?.wounds.current;
-    const declenche = tenait && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && rule('fleuve-reparation-temporaire-navigation'))
-      || (avant !== undefined && apres !== undefined && apres < avant && rule('fleuve-reparation-temporaire-degats')));
+    const { catalogue, travelPlan } = get();
+    const apres = travelPlan?.vehicle?.wounds.current;
+    const declenche = tenait && ((!!step.result && NAVIGATION_DU_BARREUR.has(kind) && regle('fleuve-reparation-temporaire-navigation', catalogue))
+      || (avant !== undefined && apres !== undefined && apres < avant && regle('fleuve-reparation-temporaire-degats', catalogue)));
     const suite = declenche ? reparationTemporaireDuBateau(get, step.id) : undefined;
     return suite ? { ...issue, insert: [...(issue?.insert ?? []), suite] } : issue;
   };
@@ -1091,7 +1086,7 @@ const APPLIERS = {
     const plan = get().travelPlan!;
     const name = nomDe(garanti(hero, step.actorId, 'charpentier'));
     if (step.result.success) {
-      const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(TEMPORARY_REPAIR.woundsPerRepair, battleRng()));
+      const healed = Math.min(plan.vehicle!.wounds.max - plan.vehicle!.wounds.current, tirer(navigationFluviale(get().catalogue).temporaryRepair.woundsPerRepair, battleRng()));
       healVesselHull(get, set, plan.vehicle!, healed);
       set({ travelPlan: { ...get().travelPlan!, river: { ...get().travelPlan!.river!, holed: false } } });
       poserLaReparationTemporaire(get, set); // MSRC 7 l.117
@@ -1129,7 +1124,7 @@ const APPLIERS = {
       ? ligneDeTexte(t('fleuve.remisAFlot', { name }), { ton: 'reussite' })
       : ligneDeTexte(t('fleuve.pasRemisAFlot', { name }), { ton: 'echec' })] };
   },
-  'fleuve-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, TEMPORARY_REPAIR.failDamage),
+  'fleuve-reparation-temporaire': (get, set, step) => appliquerLaReparationTemporaire(get, set, step, navigationFluviale(get().catalogue).temporaryRepair.failDamage),
 } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>;
 
 /** Les tables que ce module déclare au jeu (`noyau/tablesDuJeu.ts`). */

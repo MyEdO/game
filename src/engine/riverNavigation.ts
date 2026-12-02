@@ -26,7 +26,7 @@ interface CritDef { driftUntilRepair?: boolean; hole?: boolean }
 
 const DATA: RiverNavigationData = riverNavigation;
 
-const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
+export const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
 
 /** MSRC 07 l.21-33 */
 export const riverForces = memoParIdentite((cat: Catalogue): string[] => navigationFluviale(cat).windForces.entries.map((f) => f.id));
@@ -38,7 +38,6 @@ export const tackDifficulty = (cat: Catalogue): Difficulty => navigationFluviale
 export const chavirageDe = (cat: Catalogue) => navigationFluviale(cat).capsize;
 /** MSRC 07 l.41 */
 export const horsDeControleDe = (cat: Catalogue) => navigationFluviale(cat).horsDeControle;
-export const TEMPORARY_REPAIR = DATA.temporaryRepair;
 /** MSRC 07 l.38 */
 export const driftPctOfSpeed = (cat: Catalogue): number => navigationFluviale(cat).driftPctOfSpeed;
 /** MSRC 07 l.38 */
