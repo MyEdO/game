@@ -216,6 +216,19 @@ export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] 
   });
 }
 
+/** Un objet de l'équipement d'un plan de carrière : son niveau de carrière et sa référence au catalogue. */
+export interface ObjetDuPlan { niveau: number; ref: RefDesignee }
+
+/** Les objets de l'équipement de `plan` jusqu'au niveau `jusquA`, par niveau croissant, dans l'ordre de la donnée ; le
+ *  même objet nommé deux fois vaut deux objets. */
+export function equipementDuPlan(plan: PlanDeCarriere, jusquA = Infinity): ObjetDuPlan[] {
+  return Object.entries(plan.equipement)
+    .map(([cle, refs]) => ({ niveau: Number(cle), refs: refs ?? [] }))
+    .filter(({ niveau }) => niveau <= jusquA)
+    .sort((a, b) => a.niveau - b.niveau)
+    .flatMap(({ niveau, refs }) => refs.map((ref) => ({ niveau, ref })));
+}
+
 /** Le pas `pas` nomme-t-il `achat` ? Une Caractéristique par sa clé ; un Talent ou une Compétence par son id, et par sa
  *  spécialisation si le pas en porte une (`refCouvre`). */
 const nomme = (pas: AchatDuPlan, achat: AchatDuPlan): boolean => pas.genre === 'carac'

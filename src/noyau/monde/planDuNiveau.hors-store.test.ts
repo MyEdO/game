@@ -7,15 +7,19 @@ import { ouvrirLeBanc } from '../banc.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
 import { buildAdvancementView } from './advancement';
-import { offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan } from './planDuNiveau';
+import { equipementDuPlan, offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan } from './planDuNiveau';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { chargeLArme, itemFromTrappingById, libelleMunitionRequise } from '../../engine/items';
+import { toBrass } from '../../engine/money';
+import { prixDAchat } from '../merchantFlow';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
 import { brancherLeCatalogue } from '../../engine/policy';
 import type { Combatant } from '../../engine/types';
 import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import { careersForSpecies, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
+import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -171,6 +175,26 @@ describe('plans de carrière livrés', () => {
           if (!possede(apres, vise)) ecarts.push(`${nom} non possédé au niveau suivant`);
         }
         h = apres;
+      }
+      expect(ecarts).toEqual([]);
+    },
+  );
+
+  it.each(plansDeCarriere.map((plan) => [plan.id, plan] as const))(
+    '%s : chaque objet de l’équipement est au catalogue et a un prix ; une arme de tir a sa munition au même niveau ou avant',
+    (_id, plan) => {
+      const ecarts: string[] = [];
+      for (const { niveau, ref } of equipementDuPlan(plan)) {
+        const fiche = findTrappingById(ref.id);
+        const prix = prixDAchat(ref.id);
+        if (!fiche || !prix || toBrass(prix) === 0) ecarts.push(`niveau ${niveau}, ${ref.id} sans fiche ou sans prix`);
+        const arme = itemFromTrappingById(ref.id, idsDeTest);
+        if (fiche?.categorie !== 'distance' || !arme || libelleMunitionRequise(findTrappingById, arme) === undefined) continue;
+        const chargee = equipementDuPlan(plan, niveau).some((o) => {
+          const munition = itemFromTrappingById(o.ref.id, idsDeTest);
+          return munition?.kind === 'ammo' && chargeLArme(findTrappingById, munition, arme);
+        });
+        if (!chargee) ecarts.push(`niveau ${niveau}, ${ref.id} sans munition au plan`);
       }
       expect(ecarts).toEqual([]);
     },

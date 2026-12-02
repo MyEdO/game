@@ -5824,6 +5824,7 @@ export const fr = {
   'codex.plan.niveau': 'Niveau {niveau}',
   'codex.plan.rangVise': 'rang {rang}',
   'codex.plan.augmentationsVisees': '+{avances}',
+  'codex.plan.equipement': 'Équipement',
   'codex.fiche.relations': 'Relations',
   'codex.fiche.livres': 'Livres',
   'codex.fiche.niveauxDeCarriere': 'Niveaux de carrière',
