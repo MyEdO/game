@@ -5,7 +5,7 @@
  * le trait `rage-de-test`, ses manœuvres `haine-de-test` et `frenesie-de-test`, le Groupe `engages-de-test`.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { buildAiInput, collectRoundEndPsych } from '../combatFlow';
 import { chooseEnemyAction, degatsDeLaFrappe } from '../monde/ai';
@@ -48,7 +48,7 @@ poserLeDataset('traits', (livre) => [...livre,
 poserLeDataset('groups', (livre) => [...livre, { id: GROUPE, type: 'groups', label: 'Engagés de test', relatif: 'engagesAvecPorteur', source: { book: 'LDB', page: 0 } } as never]);
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 afterEach(() => resetRule('combat-aa-avantage-groupe'));
 const g = () => banc.getState();
 

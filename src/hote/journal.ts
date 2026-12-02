@@ -11,7 +11,7 @@ import {
 
 /** Les genres de fait que le journal dit par une phrase : un genre neuf s'y déclare ; les autres sont muets. */
 const GENRE_AVEC_LIGNE: Readonly<Record<FaitApplique['genre'], boolean>> = {
-  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
+  blessures: true, avantage: true, etat: true, corruption: true, argent: true, standing: true, trainDeVie: true, gages: true, fuite: true, acquisition: true, px: true, effet: true, planDInvention: true, localisation: false, prix: false, objet: false,
 };
 
 /** Le nom de l'objet d'une acquisition : son libellé au catalogue, ou le nom de son profil personnalisé. */
@@ -363,6 +363,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
       : t(f.valeur > 0 ? 'trainDeVie.regagne' : 'trainDeVie.perdu', { name, statut: libelleDuStatut(f.statut) });
     case 'trainDeVie': return t('trainDeVie.manque', { name, cost: formatMoney(fromBrass(-f.valeur)) });
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
+    case 'fuite': return t('deroute.fuite', { name });
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
     case 'px': return t('op.px', { name, n: f.valeur });
     case 'planDInvention': {

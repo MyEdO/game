@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { draineCascade, cascadeDeTest } from './cascade.testkit';
 import { createHero } from '../engine/character';
@@ -15,7 +15,7 @@ import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { jetDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 describe('fleeReachable — Fuite dans la direction OPPOSÉE à l’adversaire (LDB 15 l.68)', () => {
   const scene = emptyScene('scene-test', 14, 14);

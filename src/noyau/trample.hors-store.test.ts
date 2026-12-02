@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiCreatureFreeAttacks, runEnemyAI } from './combatFlow';
 import { cibleDEcartDeTaille, availableAttacks } from './combatManeuvers';
 import { mountMovement } from './mount';
@@ -51,7 +51,7 @@ describe('cibleDEcartDeTaille — cible au contact plus petite d’au moins N ca
 
 describe('Piétinement en combat (store)', () => {
   beforeEach(() => {
-    banc = ouvrirLeBanc();
+    banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     banc.setState({ battle: null, pendingAttack: null });
   });
   afterEach(() => {
@@ -406,6 +406,9 @@ describe('Piétinement en combat (store)', () => {
     const pc = banc.getState().pendingCascade!;
     expect(pc.participants[pc.cursor]?.kind, 'la fenêtre de Blessure critique attend le héros').toBe('deviation');
     avanceEtapeCascade(banc.getState, undefined, (etape) => (etape.kind === 'deviation' ? 'devier' : undefined));
+    banc.avancer(4000);
+    // Le héros, seul de sa bande, est à 0 Blessure : son Commandement la tient (MSRC 14 l.163).
+    expect(avanceEtapeCascade(banc.getState, () => 1), 'la déroute du héros seul').toBe('deroute');
     banc.avancer(4000);
     const st = banc.getState();
     const e = st.battle!.combatants.find((c) => c.id === E.id)!;

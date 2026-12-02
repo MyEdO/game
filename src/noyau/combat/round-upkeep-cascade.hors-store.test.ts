@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { openRoundEndCascade } from '../combatFlow';
 import { startCascade } from '../cascade';
 import { createHero } from '../../engine/character';
@@ -17,7 +17,7 @@ import { deFixe } from '../../engine/dice.testkit';
 import { ligneDeTexte } from '../../engine/journal';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * Jets d'upkeep de fin de Round concernant un HÉROS → étapes de CASCADE influençable (Mâchoires

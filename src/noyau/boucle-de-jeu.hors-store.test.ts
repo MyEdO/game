@@ -52,7 +52,12 @@ import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { blessuresPosees } from '../engine/characteristics';
 import { nomDe } from '../engine/nom';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import {
+  catalogueDuBanc,
+  ouvrirLeBanc,
+  type Banc,
+  SANS_DEROUTE,
+} from './banc.testkit';
 import { cliquerSurLeCombattant } from './combatOrParty';
 import { creneauxDuHeros, designationDeCompetence } from './partyFlow';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
@@ -62,7 +67,7 @@ import { texteRedige } from '../hote/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => {
-  banc = ouvrirLeBanc();
+  banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
 });
 
 /** Seede la Bourse d'un héros (défaut 'h', bénéficiaire des tests marchand) — la monnaie est portée par

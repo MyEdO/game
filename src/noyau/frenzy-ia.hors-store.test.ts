@@ -8,7 +8,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { chooseEnemyAction, EnemyTurnInput } from './monde/ai';
 import { emptyScene } from './monde/scene';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiAvailableFreeAttack, buildAiInput } from './combatFlow';
 import { isFrenzied } from '../engine/psychology';
 import { createHero } from '../engine/character';
@@ -23,7 +23,7 @@ import type { Scene } from './monde/scene';
 import { ciblePsy } from '../engine/psych/ciblage';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 const g = () => banc.getState();
 
 const MELEE: Weapon = { label: 'Épée', type: 'melee', damage: { plusBF: true, flat: 4 }, qualities: [] };

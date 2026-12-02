@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { activeCombatant, advanceTurn } from './combatFlow';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
 import { initialFields } from './stateFields';
 import { initialNet } from './etat';
@@ -27,7 +27,7 @@ import { addCondition, COND, isOutOfAction } from '../engine/conditions';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(3); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(3); });
 afterEach(() => { resetRule('combat-cible-inconsciente'); });
 
 const ARC = (): Weapon => ({ uid: 'arc', label: 'Arc', type: 'distance', damage: { plusBF: false, flat: 1 }, range: 30, qualities: [], loaded: true } as unknown as Weapon);

@@ -4,7 +4,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { createHero } from '../engine/character';
 import { testScene } from '../scenes/test-fixture';
@@ -17,7 +17,7 @@ import { actorIn } from './monde/combatants';
 import { sceneMetresPerTile } from './monde/scene';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 const NET_SOLO = { mode: 'local' as const, mySeat: 0, gmSeat: undefined, ownership: {} };
 const lire = (id: string) => actorIn(banc.getState(), id)!;

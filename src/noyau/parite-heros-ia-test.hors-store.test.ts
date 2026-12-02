@@ -5,7 +5,7 @@
  * (réussite), puis juste au-dessus (échec).
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { aiHandGate, attackWardGate, openAttackCascade } from './combatFlow';
 import { actionALaClotureDeLaFrenesie, deDeCombat, franchirLeRound, jouerLeTourDeLIA, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { heroFaceAUnEnnemi, reluDans } from './combatDeTest.testkit';
@@ -17,7 +17,7 @@ import type { Combatant } from '../engine/types';
 import { deFixe } from '../engine/dice.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 const g = () => banc.getState();
 

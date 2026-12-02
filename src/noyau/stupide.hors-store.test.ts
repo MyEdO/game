@@ -5,7 +5,7 @@
  * Matrice : porteur × guidé/seul × réussite/échec, au franchissement de Round et à l'ouverture du Round 1.
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { heroDuDuel, ouvrirLeCombat } from './combatDeTest.testkit';
 import { deDeCombat, franchirLeRound, lancerLeRoundDu } from './ouvertureDuTour.testkit';
 import { advanceTurn } from './combatFlow';
@@ -24,7 +24,7 @@ import type { Combatant } from '../engine/types';
 const CAT = catalogueDuBanc();
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 afterEach(() => setCadence('manuel'));
 
 const g = () => banc.getState();

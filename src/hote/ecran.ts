@@ -1060,6 +1060,7 @@ function puceDuFait(etat: Jeu, cle: string, f: FaitApplique, i: number): Puce {
     case 'standing': return puce(`${cle}/standing/${i}`, t('ecran.standing'), libelleDuStatut(f.statut), null, ton);
     case 'trainDeVie': return puce(`${cle}/trainDeVie/${i}`, t('ecran.trainDeVie'), `−${formatMoney(fromBrass(-f.valeur))}`, null, ton);
     case 'gages': return puce(`${cle}/gages/${i}`, t('ecran.gages'), f.depart ? t('ecran.gages.depart') : formatMoney(fromBrass(f.valeur)), null, ton);
+    case 'fuite': return puce(`${cle}/fuite/${i}`, t('ecran.fuite'), null, null, ton);
     case 'px': return puce(`${cle}/px/${i}`, t('ecran.experience'), avecSigne(f.valeur), null, ton);
     case 'planDInvention': return puce(`${cle}/planDInvention/${i}`, refLabel('trappings', { id: f.ouvrage }),
       f.valeur === 1 ? avecSigne(f.bonus) : t('ecran.jet.echec'), null, ton);

@@ -1,6 +1,6 @@
 /**
- * Les pièces communes de l'interface, montées sur le kit (`hotes/kit/kit`) : la vie, les États, les séquelles, le
- * portrait d'un héros, sa carte, l'entrée (Talent, sort, provision), les cases d'objet du sac, et le geste d'achat,
+ * Les pièces communes de l'interface, montées sur le kit (`hotes/kit`) : la vie, les États, les séquelles, le
+ * portrait d'un héros, sa carte, son rang, les cases d'objet du sac, et le geste d'achat,
  * seule forme d'un prix : une plaque « verbe · prix », fermée avec sa raison au survol. Chaque chose porte son aperçu au
  * survol (`apercuDe`) : son nom, sa nature, le texte du livre.
  */
@@ -29,6 +29,8 @@ import {
 import { buste } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { carte, rang } from '../../../../hotes/kit/figures';
+import { ligne } from '../../../../hotes/kit/textes';
 
 // ─── Le héros ───────────────────────────────────────────────────────────────────────────────────────────────
 
@@ -67,69 +69,85 @@ export function carriereDe(h: Porteur): string {
   return v && !carriere.includes(v.nom) ? `${carriere} · ${v.nom}` : carriere;
 }
 /** Le portrait d'un héros, le signe de sa voie à son coin ; `nomme` : le nom de la voie à côté du signe. */
-export function portraitDeHeros(h: Porteur, taille: 'petit' | 'moyen' | 'grand' | 'affiche', etat = '', nomme = false): string {
+export function portraitDeHeros(h: Porteur, taille: 'petit' | 'moyen' | 'grand' | 'affiche', nomme = false): string {
   const v = voieLisible(h);
-  return portrait(busteDuHeros(h), 'heros', taille, etat).replace(/<\/div>$/, `${v?.signe ? `<span class="voie-au-portrait">${v.signe}${nomme ? `<b>${esc(v.nom)}</b>` : ''}</span>` : ''}</div>`);
+  return portrait(busteDuHeros(h), 'heros', { taille }).replace(/<\/div>$/, `${v?.signe ? `<span class="voie-au-portrait">${v.signe}${nomme ? `<b>${esc(v.nom)}</b>` : ''}</span>` : ''}</div>`);
 }
-export const ligneDeVie = (c: Combatant) => `<span class="vie"><span>Blessures</span><span class="chiffres">${Math.max(0, c.wounds.current)} / ${c.wounds.max}</span></span>${jauge(Math.max(0, c.wounds.current) / Math.max(1, c.wounds.max), { taille: 'forte' })}`;
+/** Une mesure du kit (`ligne`, variante `mesure`) : son libellé, sa valeur « x / y » et, collée dessous, sa jauge. */
+const mesure = (libelle: string, valeur: string, dessous: string) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous });
+/** Les Blessures `pv` sur `max`, et leur jauge. */
+export const mesureDesBlessures = (pv: number, max: number) => mesure('Blessures', `${pv} / ${max}`, jauge(pv / Math.max(1, max), { taille: 'forte' }));
+export const ligneDeVie = (c: Combatant) => mesureDesBlessures(Math.max(0, c.wounds.current), c.wounds.max);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
 export const causeDEtat = (c: Combatant, e: Combatant['conditions'][number]): string => causesDEtat(c, e).join(' ') || 'Cause non précisée.';
 export const etats = (c: Combatant) => (c.conditions.length ? `<div class="etats">${c.conditions.map((e) => `<span class="etiquette rectangle cire"${apercuDe({ nom: libelleDEtat(e.id, e.value), nature: 'État', texte: causeDEtat(c, e) })}>${esc(libelleDEtat(e.id, e.value))}</span>`).join('')}</div>` : '');
 
 /** Le séjour d'un héros, à la place de sa vie : son bâtiment, les jours qui restent, et la jauge du séjour écoulé. */
 export const sejourDe = ({ ou, reste, total }: J.Sejour) =>
-  `<span class="vie sejour-hospice"><span>${J.LIEUX_DE_SEJOUR[ou].nom}</span><span class="chiffres">${reste} j</span></span>${jauge(1 - reste / Math.max(reste, total), { teinte: 'or', taille: 'forte' })}`;
+  mesure(J.LIEUX_DE_SEJOUR[ou].nom, `${reste} j`, jauge(1 - reste / Math.max(reste, total), { teinte: 'or', taille: 'forte' }));
 
-/** La carte d'un héros : portrait, nom, rôle, carrière et voie, vie, état ; son identité et la cause de ses États au survol. `geste` : ce qu'un
- *  clic fait (ouvrir sa fiche, le servir, l'emmener) ; `refus` : pourquoi il n'est pas disponible pour ce geste, qui
- *  ferme la carte et se dit au survol ; `visee` : sa Compétence, la cible de son Test et ses chances, dites à la
- *  place de son état ; `meilleur` : ses chances sont les meilleures du socle ;
- *  `progresse` : il peut acheter un avancement. Un héros en séjour garde sa place et ses couleurs : sa carte porte
- *  la marque du bâtiment sur son portrait, et son séjour (jours restants, jauge) à la place de sa vie. */
+/** La ligne d'état d'une carte de héros : sa visée, ses États, son retour de séjour, hors de combat, ses séquelles ou ses
+ *  maladies, sinon ses PX et son Destin. */
+function ligneDEtat(h: J.Heros, visee: Visee | undefined, meilleur: boolean): string {
+  const c = h.c;
+  const s = h.sejour;
+  const dit = visee ? `${esc(visee.competence)} ${visee.cible} · <b class="chiffres">${visee.chances}\u00a0%</b>`
+    : c.conditions.length ? esc(c.conditions.map((e) => libelleDEtat(e.id, e.value)).join(', '))
+      : s ? `<span class="revient">de retour dans ${s.reste} jour${s.reste > 1 ? 's' : ''}</span>`
+        : !J.valide(h) ? 'hors de combat'
+          : sequelles(c).length ? `<span class="marque">${sequelles(c).length > 1 ? `${sequelles(c).length} séquelles` : esc(sequelles(c)[0].label)}</span>`
+            : maladies(c).length ? `<span class="marque">${maladies(c).length > 1 ? `${maladies(c).length} maladies` : esc(maladies(c)[0].label)}</span>`
+              : `${c.xp ?? 0} PX · Destin ${c.fate ?? 0}`;
+  return `<span class="ligne-etat${visee ? ' visee' : ''}${meilleur ? ' meilleure' : ''}">${dit}</span>`;
+}
+
+/** La carte d'un héros, la carte de choix du kit (`carte`) : portrait, nom, carrière et rôle, et en corps sa vie et sa
+ *  ligne d'état ; son identité et la cause de ses États au survol. `geste` : ce qu'un clic fait (ouvrir sa fiche, le
+ *  servir, l'emmener) ; `refus` : pourquoi il n'est pas disponible pour ce geste, qui ferme la carte et se dit au survol ;
+ *  `visee` : sa Compétence, la cible de son Test et ses chances, dites à la place de son état ; `meilleur` : ses chances
+ *  sont les meilleures du socle ; `progresse` : il peut acheter un avancement. Un héros en séjour garde sa place et ses
+ *  couleurs : sa carte, en retrait, porte la marque du bâtiment sur son portrait, et son séjour (jours restants, jauge)
+ *  à la place de sa vie. */
 export function carteDeHeros(h: J.Heros, choisi: boolean, geste = 'heros', o: { refus?: string | null; progresse?: boolean; visee?: Visee; meilleur?: boolean } = {}) {
   const c = h.c;
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
   const voie = voieLisible(h);
-  const lePortrait = portraitDeHeros(h, 'grand', choisi ? 'choisi' : '', true);
+  const s = h.sejour;
   const identite: Apercu = {
     nom: c.label, nature: [carriereDe(h), r?.nom, J.nomDEspece(h.c.species)].filter(Boolean).join(' · '),
     texte: [J.deviseDe(h.c.career), voie && [`**${voie.apercu.nom}**`, voie.apercu.texte].filter(Boolean).join(' : '), ...c.conditions.map((e) => `**${libelleDEtat(e.id, e.value)}** : ${causeDEtat(c, e)}`)].filter(Boolean).join('\n\n'),
   };
-  const s = h.sejour;
-  return `<button type="button" class="carte-heros${J.valide(h) ? '' : ' hors'}${s ? ' retrait' : ''}${choisi ? ' choisi' : ''}${o.meilleur ? ' meilleur' : ''}" data-a="${geste}" data-id="${c.id}"${o.refus ? ` disabled data-bulle="${esc(o.refus)}"` : ''}${apercuDe(identite)}>
-    ${s ? `<span class="au-batiment">${lePortrait}${medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), 'petit')}</span>` : lePortrait}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}
-    <span class="qui"><span class="nom-propre petit gothique">${esc(c.label)}</span><span class="sous-titre">${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}</span>
-    ${s ? sejourDe(s) : ligneDeVie(c)}<span class="ligne-etat${o.visee ? ' visee' : ''}">${o.visee ? `${esc(o.visee.competence)} ${o.visee.cible} · <b class="chiffres">${o.visee.chances}\u00a0%</b>` : c.conditions.length ? esc(c.conditions.map((e) => libelleDEtat(e.id, e.value)).join(', ')) : s ? `<span class="revient">de retour dans ${s.reste} jour${s.reste > 1 ? 's' : ''}</span>` : !J.valide(h) ? 'hors de combat' : sequelles(c).length ? `<span class="marque">${sequelles(c).length > 1 ? `${sequelles(c).length} séquelles` : esc(sequelles(c)[0].label)}</span>` : maladies(c).length ? `<span class="marque">${maladies(c).length > 1 ? `${maladies(c).length} maladies` : esc(maladies(c)[0].label)}</span>` : `${c.xp ?? 0} PX · Destin ${c.fate ?? 0}`}</span></span>
-  </button>`;
+  return carte({
+    nom: esc(c.label), sous: `${r ? picto(icone(r.icone), 12) : ''}${esc(nomDeCarriere(h.c))}`, attrs: `data-a="${geste}" data-id="${c.id}"`,
+    portrait: `<span class="au-portrait">${portraitDeHeros(h, 'grand', true)}${s ? medaillon(icone(J.LIEUX_DE_SEJOUR[s.ou].icone), { taille: 'petit' }) : ''}${o.progresse ? '<i class="pastille-progres" aria-label="Peut progresser"></i>' : ''}</span>`,
+    corps: `${s ? sejourDe(s) : ligneDeVie(c)}${ligneDEtat(h, o.visee, !!o.meilleur)}`,
+    fermee: !!o.refus, refus: o.refus ? esc(o.refus) : '', apercu: identite, choisie: choisi, hors: !s && !J.valide(h), retrait: !!s,
+  });
 }
 
-/** Le héros qu'un bâtiment sert, en tête de sa page : portrait, nom, rôle et carrière, et sa `mesure` (sa vie, à
- *  défaut d'une autre). */
+/** Le héros qu'un bâtiment sert, en tête de sa page, au rang du kit (`rang`) : portrait, nom, rôle et carrière, et sa
+ *  `mesure` (sa vie, à défaut d'une autre). */
 export function herosEnTete(h: J.Heros, taille: 'grand' | 'affiche' = 'grand', mesure = ligneDeVie(h.c)): string {
   const role = J.roleDe(h.c.career);
   const r = role && J.ROLES[role];
-  return `<div class="heros-en-tete${J.valide(h) ? '' : ' hors'}">${portraitDeHeros(h, taille)}<div class="qui"><span class="nom-propre moyen gothique">${esc(h.c.label)}</span>
-    <span class="sous-titre">${r ? `${picto(icone(r.icone), 13)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}</span>${mesure}</div></div>`;
+  return rang({ portrait: portraitDeHeros(h, taille), nom: esc(h.c.label), gothique: 'moyen', sous: `${r ? `${picto(icone(r.icone), 13)}${esc(r.nom)} · ` : ''}${esc(carriereDe(h))}`, corps: mesure, classe: J.valide(h) ? '' : 'hors' });
 }
 
-/** La carte d'un héros en ligne, là où il est déjà choisi (ses sacs) : la même grammaire que la carte,
- *  portrait, nom, vie et état hors de combat, sans geste. */
-export function herosEnLigne(h: J.Heros): string {
-  const c = h.c;
-  return `<div class="heros-en-ligne${J.valide(h) ? '' : ' hors'}">${portrait(busteDuHeros(h), 'heros', 'petit')}<span class="qui"><span class="nom-propre petit gothique">${esc(c.label)}</span>${jauge(Math.max(0, c.wounds.current) / Math.max(1, c.wounds.max))}</span></div>`;
-}
+/** Le héros en ligne, là où il est déjà choisi (ses sacs), au rang du kit : portrait, nom, vie et état hors de combat. */
+export const herosEnLigne = (h: J.Heros): string =>
+  rang({ portrait: portrait(busteDuHeros(h), 'heros', { taille: 'petit' }), nom: esc(h.c.label), gothique: 'petit', corps: jauge(Math.max(0, h.c.wounds.current) / Math.max(1, h.c.wounds.max)), classe: J.valide(h) ? '' : 'hors' });
 
-/** Ceux qui séjournent à l'hospice : chacun, ses jours restants et la jauge de son séjour ; un clic ouvre sa fiche. */
+/** Ceux qui séjournent à l'hospice : chacun à son rang, ses jours restants et la jauge de son séjour ; un clic ouvre sa
+ *  fiche. */
 export const sejours = (e: J.PartieDuRoguelite): string => e.roster.flatMap((h) => (h.sejour ? [
-  `<button type="button" class="sejour" data-a="heros" data-id="${h.c.id}">${portrait(busteDuHeros(h), 'heros', 'petit')}<span class="qui"><span class="nom-propre petit gothique">${esc(h.c.label)}</span>${sejourDe(h.sejour)}</span></button>`] : [])).join('');
+  `<button type="button" class="sejour" data-a="heros" data-id="${h.c.id}">${rang({ portrait: portrait(busteDuHeros(h), 'heros', { taille: 'petit' }), nom: esc(h.c.label), gothique: 'petit', corps: sejourDe(h.sejour) })}</button>`] : [])).join('');
 
-/** L'encombrement porté et sa jauge ; au-delà de la capacité, ses pénalités. LDB 61 l.35-40 */
+/** L'encombrement porté face à sa capacité, en mesure, et sa jauge ; au-delà de la capacité, ses pénalités. LDB 61 l.35-40 */
 export function encombrementDe(c: Combatant) {
   const e = encombrement(c);
   const trop = e.porte > e.capacite;
-  return `<div class="rub">Encombrement ${glose(`${e.porte} / ${e.capacite}${trop ? (e.immobile ? ' · immobilisé' : ` · Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`) : ''}`, trop ? 'avertissement' : 'courante')}</div>
-    ${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}`;
+  return mesure('Encombrement', `${e.porte} / ${e.capacite}`, `${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}${trop ? glose(e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`, 'avertissement') : ''}`);
 }
 
 /** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue ; le texte du livre au survol. */
@@ -159,12 +177,6 @@ export function etiquettesDeSouillure(c: Combatant) {
 }
 
 // ─── Ce qu'on possède ou qu'on achète ───────────────────────────────────────────────────────────────────────
-
-/** Une entrée : médaillon (ou portrait d'une personne), nom, état ; une action à droite (une plaque) ; l'aperçu au
- *  survol. Talents, sorts, provisions, prières, voyageurs et routes s'y montrent de la même façon. */
-export function entree(o: { icone: IconId; portrait?: string; nom: string; etat: string; acquis?: boolean; ferme?: boolean; action?: string; apercu: Apercu }) {
-  return `<div class="talent${o.acquis ? ' acquis' : ''}${o.ferme ? ' clos' : ''}"${apercuDe(o.apercu)}>${o.portrait ? portrait(o.portrait, 'heros', 'petit') : medaillon(icone(o.icone), 'moyen', !!o.ferme)}<div class="t"><div class="nom-propre petit gothique">${esc(o.nom)}</div><i>${esc(o.etat)}</i></div>${o.action ?? ''}</div>`;
-}
 
 const PICTO_D_ARME = new Map<string, IconId>([
   ['epee', 'objet/arme'], ['rapiere', 'objet/arme'], ['sabre', 'objet/arme'], ['epee_batarde', 'objet/arme'], ['zweihander', 'objet/arme'],

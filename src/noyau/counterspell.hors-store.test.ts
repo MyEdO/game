@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { castSpell, resolveRoundBoundary, counterspellCandidates, routeCounterspell, advanceTurn } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -13,7 +13,7 @@ import { entreesDuContreSort, reluDans } from './combatDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /** Dissipation / Contre-sort (LDB 46 l.156) : Test opposé de Langue (Magick) contre une
  *  incantation — IA (ennemi → héros) et action joueur (héros → ennemi), un seul par Round. */

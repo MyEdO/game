@@ -6,12 +6,12 @@ import { apercuDe, cadre, medaillon, moinsPlus, type Apercu, type Reglage } from
 import { etiquette, nom, sousTitre } from './textes';
 
 /** Le cartouche : le médaillon de ce dont on parle (`icone`, son dessin), son nom, son étiquette (`marque`) et ce qu'il est
- *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen), ou `titre` : celui de l'écran, dans son cadre de
- *  chêne, médaillon de fer inerte. */
-export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne' }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre' }) => {
+ *  (`sous`, une ligne ou plusieurs) ; `taille` `ligne` (médaillon moyen ; `ferme` : ce qu'il nomme est fermé), ou
+ *  `titre` : celui de l'écran, dans son cadre de chêne, médaillon de fer inerte. */
+export const cartouche = ({ icone, nom: nomme, sous = '', marque = '', taille = 'ligne', ferme = false }: { icone: string; nom: string; sous?: string | string[]; marque?: string; taille?: 'ligne' | 'titre'; ferme?: boolean }) => {
   const deTitre = taille === 'titre';
   const tenu = `${nomme}${marque ? etiquette({ texte: marque, teinte: 'or' }) : ''}`;
-  const corps = `${deTitre ? medaillon(icone, 'grand', false, { inerte: true }) : medaillon(icone, 'moyen')}<div>${deTitre ? `<div class="n gothique">${tenu}</div>` : nom({ texte: tenu, taille: 'grand' })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
+  const corps = `${deTitre ? medaillon(icone, { taille: 'grand', inerte: true }) : medaillon(icone, { ferme })}<div>${deTitre ? `<div class="n gothique">${tenu}</div>` : nom({ texte: tenu, taille: 'grand' })}${[sous].flat().filter(Boolean).map((s) => sousTitre({ texte: s })).join('')}</div>`;
   return deTitre
     ? cadre(`<div class="cartouche de-titre" data-primitive="cartouche">${corps}</div>`, { fond: 'bois', classe: 'de-titre', balise: 'div' })
     : `<div class="cartouche" data-primitive="cartouche">${corps}</div>`;
@@ -43,11 +43,11 @@ const chiffres = (texte: string) => `<b class="chiffres">${texte}</b>`;
 /** Qui paie (`icone`, le dessin de la bourse) : la bourse de celui qui agit (`heros`, `avoir`), ou, pour une entreprise
  *  commune, la part de chacun (`parts`), réglable avant validation, et le `total`. */
 export const bourse = (o: { icone: string } & ({ heros: string; avoir: string } | { parts: Part[]; total: string })) =>
-  `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone, 'moyen')}<div class="q">${'parts' in o
+  `<div class="qui-paie${'parts' in o ? ' parts' : ''}" data-primitive="bourse">${medaillon(o.icone)}<div class="q">${'parts' in o
     ? `<span class="rubrique">Bourses du groupe</span>${o.parts.map(({ nom: n, part, avoir, reglage }) => `<div class="part"><span>${n}</span>${reglage ? moinsPlus(chiffres(part), reglage) : chiffres(part)}<i>sur ${avoir}</i></div>`).join('')}<div class="total"><span class="rubrique">Total</span>${chiffres(o.total)}</div>`
     : `<span class="rubrique">Bourse ${de(o.heros)}</span>${chiffres(o.avoir)}`}</div></div>`;
 
 /** Les bourses du groupe au pied d'une page : une case fixe par héros, son portrait (rendu, taille `menu`) et sa part,
  *  le −/+ de la part réglée autour du portrait, ce que la bourse contient dans la bulle du survol ; puis le total. */
 export const rangeeDeBourses = ({ icone, parts, total }: { icone: string; parts: (Part & { portrait: string })[]; total: string }) =>
-  `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ portrait, nom: n, part, avoir, reglage }) => `<div class="case-bourse" data-bulle="${n} : ${part} sur ${avoir}">${reglage ? moinsPlus(portrait, reglage) : portrait}${chiffres(part)}</div>`).join('')}<div class="case-bourse total">${medaillon(icone, 'petit')}${chiffres(total)}</div></div>`;
+  `<div class="bourses" data-primitive="rangeeDeBourses">${parts.map(({ portrait, nom: n, part, avoir, reglage }) => `<div class="case-bourse" data-bulle="${n} : ${part} sur ${avoir}">${reglage ? moinsPlus(portrait, reglage) : portrait}${chiffres(part)}</div>`).join('')}<div class="case-bourse total">${medaillon(icone, { taille: 'petit' })}${chiffres(total)}</div></div>`;

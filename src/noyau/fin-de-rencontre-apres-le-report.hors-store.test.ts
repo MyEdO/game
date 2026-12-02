@@ -5,7 +5,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { applyCast, checkBattleOver } from './combatFlow';
@@ -29,7 +29,7 @@ import { applyEffects } from './combatEffects';
 
 let banc: Banc;
 const g = () => banc.getState();
-beforeEach(() => { banc = ouvrirLeBanc(); seedBattleRng(4); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); seedBattleRng(4); });
 
 interface Fixture {
   /** Héros au seuil de Corruption, en nombre. */

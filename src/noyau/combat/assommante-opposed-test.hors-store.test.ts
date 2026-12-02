@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { fireTriggers } from '../triggeredEffects';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
@@ -19,7 +19,7 @@ import { doAttack } from '../combatFlow';
 import { armeDeTest } from '../../engine/objetsDeTest.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * Assommante (LDB 62 l.235) en nœud Flow `test` OPPOSÉ (Lot 4c) : « Si vous touchez la Tête avec une

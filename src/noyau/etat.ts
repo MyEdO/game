@@ -172,6 +172,13 @@ export interface MembreDuBord { combattant: Combatant; poste: PosteDuBord }
  *  tel qu'avant le coup (`instantaneAvantLeCoup`), lu et retiré par l'applier de l'étape. LDB 17 l.32 */
 export interface CritiqueSuspendu { etapeId: string; porteurId: string; avantLeCoup: Combatant }
 
+/** Une bande de la rencontre : ses membres présents au début du combat, et ceux déjà comptés tués ou réduits à 0
+ *  Blessure. MSRC 14 l.163-165 */
+export interface BandeDeRencontre {
+  effectif: string[];
+  pertes: string[];
+}
+
 export interface BattleState {
   combatants: import('./monde/coqueDeCampagne').CombattantDeRencontreOuTrajet[];
   order: string[];
@@ -240,6 +247,9 @@ export interface BattleState {
   siege?: boolean;
   /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
   dangereuse?: true;
+  /** Les bandes de la rencontre, par camp (`campOf`) : l'effectif figé à l'ouverture du combat et les membres déjà
+   *  comptés comme pertes (`noyau/deroute.ts`). MSRC 14 l.163-165 ; AU1 10 l.387 */
+  bandes?: Partial<Record<import('../engine/relations').Camp, BandeDeRencontre>>;
   /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */

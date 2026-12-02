@@ -15,10 +15,10 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { emptyScene } from './monde/scene';
 import { EMPTY_FLOW } from '../engine/flowCore';
 import { addCondition } from '../engine/conditions';
-import { surUnBancHorsTest } from './banc.testkit';
+import { SANS_DEROUTE, surUnBancHorsTest } from './banc.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu(SANS_DEROUTE); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 /** Les Tests qu'un appel a jetés, dans l'ordre. */
 const testsJetes = (r: ResultatDeLAppel): TestJete[] =>
