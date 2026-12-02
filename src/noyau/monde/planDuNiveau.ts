@@ -465,12 +465,15 @@ function achatDeLEtape(etape: EtapeDeProgression, niveau: number): AchatAuNoyau 
 }
 
 /** Suit le plan du héros `heroId` par les achats de `canal`, dans l'ordre et tant qu'il les accepte : au niveau
- *  courant, l'équipement de son plan qui lui manque (`equipementManquant`), puis son plan conseillé (`planDuNiveau`),
- *  sous `selection` (un objet hors sélection est sauté), puis le niveau suivant, et recommence au niveau atteint. Rend
- *  les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les PX débités, et
- *  le refus qui l'a arrêté ; sans niveau passé au dernier tour, le refus du niveau suivant. MyEdO/game#5600 ;
- *  MyEdO/game#5601 */
-export function suivreLePlan(canal: CanalDAchat, heroId: string, selection?: SelectionDuJeu): { achats: EtapeDuPlan[]; cout: number; refus: string | null } {
+ *  courant, l'équipement de son plan qui lui manque (`equipementManquant`), relu après chaque achat, le premier manquant
+ *  d'abord, puis son plan conseillé (`planDuNiveau`), sous `selection` (un objet hors sélection est sauté), puis le
+ *  niveau suivant, et recommence au niveau atteint. Le premier objet refusé clôt les achats d'objets de l'appel, les PX
+ *  continuent. Rend les étapes prises, objets compris (la dernière peut l'être en partie, à ses PX et points réels), les
+ *  PX débités, le refus de PX qui l'a arrêté (sans niveau passé au dernier tour, le refus du niveau suivant) et celui de
+ *  l'objet refusé. MyEdO/game#5600 ; MyEdO/game#5601 */
+export function suivreLePlan(
+  canal: CanalDAchat, heroId: string, selection?: SelectionDuJeu,
+): { achats: EtapeDuPlan[]; cout: number; refus: string | null; refusDObjet: string | null } {
   const membre = (): Combatant => {
     const c = membreParId(canal.etat(), heroId);
     if (!c) throw new Error(`suivreLePlan : héros ${heroId} absent de la partie`);
@@ -478,14 +481,19 @@ export function suivreLePlan(canal: CanalDAchat, heroId: string, selection?: Sel
   };
   const achats: EtapeDuPlan[] = [];
   const total = () => achats.reduce((s, x) => s + x.cout, 0);
+  let refusDObjet: string | null = null;
+  const fin = (refus: string | null) => ({ achats, cout: total(), refus, refusDObjet });
   for (;;) {
     const depart = membre();
-    for (const { ref } of equipementManquant(depart)) {
-      const achat: AchatDObjet = { genre: 'objet', ref };
-      if (selection && !selection(achat)) continue;
+    const aDemander = refusDObjet ? [] : equipementManquant(depart).map(({ ref }) => ref.id);
+    for (;;) {
+      const objet = equipementManquant(membre()).find(({ ref }) => aDemander.includes(ref.id) && (!selection || selection({ genre: 'objet', ref })));
+      if (!objet) break;
+      const { ref } = objet;
+      aDemander.splice(aDemander.indexOf(ref.id), 1);
       const avant = membre();
-      const refus = canal.acheter(achat);
-      if (refus) return { achats, cout: total(), refus };
+      refusDObjet = canal.acheter({ genre: 'objet', ref });
+      if (refusDObjet) break;
       achats.push({ genre: 'objet', ref, label: findTrappingById(ref.id)?.label ?? ref.id, fois: 1, cout: (avant.xp ?? 0) - (membre().xp ?? 0) });
     }
     let passe = false;
@@ -504,8 +512,8 @@ export function suivreLePlan(canal: CanalDAchat, heroId: string, selection?: Sel
         });
         passe ||= etape.genre === 'niveau';
       }
-      if (refus) return { achats, cout: total(), refus };
+      if (refus) return fin(refus);
     }
-    if (!passe) return { achats, cout: total(), refus: niveauSuivant(buildAdvancementView(HORS_COMBAT, membre()))?.refus ?? null };
+    if (!passe) return fin(niveauSuivant(buildAdvancementView(HORS_COMBAT, membre()))?.refus ?? null);
   }
 }

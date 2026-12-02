@@ -157,7 +157,7 @@ describe('progression : plan conseillé', () => {
     const joue = jouerLesAchatsAuNoyau(c, [...plan, { genre: 'niveau', fois: 1 }]);
     expect(joue.refus).toBeTruthy();
     const r = suivre(e, h);
-    expect({ ...r, achats: r.achats.filter((a) => a.genre !== 'objet') }).toEqual({ achats: plan, cout: totalDe(plan), refus: joue.refus });
+    expect({ achats: r.achats.filter((a) => a.genre !== 'objet'), cout: r.cout, refus: r.refus }).toEqual({ achats: plan, cout: totalDe(plan), refus: joue.refus });
     const membre = e.heros(h.c.id)!.c;
     expect(membre.careerLevel).toBe(1);
     expect(membre.skills.filter((s) => s.id === 'musicien').map((s) => s.advances)).toEqual([5, 5]);

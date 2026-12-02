@@ -166,7 +166,7 @@ function demarrer(): void {
         if (!h) return 'Héros introuvable.';
         const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
         const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
-        return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refus ?? ''].filter(Boolean).join(' ');
+        return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refusDObjet ?? '', r.refus ?? ''].filter(Boolean).join(' ');
       });
       case 'sort': return agir(() => J.acheter(etat, id, { genre: 'sort', id: k! }));
       case 'niveau': return agir(() => J.acheter(etat, id, { genre: 'niveau' }));

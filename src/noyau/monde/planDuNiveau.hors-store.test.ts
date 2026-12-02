@@ -2,14 +2,14 @@
  * Le plan de carrière d'un archétype guide le plan conseillé d'un niveau (MyEdO/game#5600) : ses pas avant le
  * remplissage, son rang en départage, et ce que ses entrées et son exécuteur en font.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
 import { buildAdvancementView } from './advancement';
 import {
   equipementAttendu, equipementDuPlan, equipementManquant, offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
-  type AchatAuNoyau, type SelectionDuJeu,
+  type AchatAuNoyau, type AchatDObjet, type SelectionDuJeu,
 } from './planDuNiveau';
 import { herosDeLEngagement } from '../creation/engagement';
 import { remettreEtPorter } from '../remiseDObjets';
@@ -22,7 +22,7 @@ import { fromBrass, toBrass, type Money } from '../../engine/money';
 import { prixDAchat } from '../merchantFlow';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
-import { brancherLeCatalogue } from '../../engine/policy';
+import { brancherLeCatalogue, resetRule, setRule } from '../../engine/policy';
 import type { Combatant } from '../../engine/types';
 import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
@@ -255,9 +255,10 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(toBrass(bourseOf(pauvre))).toBe(toBrass(bourseOf(c)) + prix('lance'));
   });
 
-  /** Un canal de test : un objet remis par `remettreEtPorter` (ou refusé par `refusDObjet`), le niveau refusé, le reste
-   *  acheté par le geste de son offre ; `appels` : les achats demandés, dans l'ordre. */
-  const canalDeTest = (banc: ReturnType<typeof ouvrirLeBanc>, heroId: string, refusDObjet: string | null = null) => {
+  /** Un canal de test : un objet remis par `remettreEtPorter` tel que le traduit `remis` (ou refusé par
+   *  `refusDObjet`), le niveau refusé, le reste acheté par le geste de son offre ; `appels` : les achats demandés, dans
+   *  l'ordre. */
+  const canalDeTest = (banc: ReturnType<typeof ouvrirLeBanc>, heroId: string, refusDObjet: string | null = null, remis = (ref: AchatDObjet['ref']): AchatDObjet['ref'] => ref) => {
     const appels: AchatAuNoyau[] = [];
     const canal = {
       etat: banc.getState,
@@ -267,7 +268,7 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
         if (a.genre === 'objet') {
           if (refusDObjet) return refusDObjet;
           const h = banc.getState().party.find((x) => x.id === heroId)!;
-          banc.setState({ party: [remettreEtPorter(h, [{ ref: a.ref }], banc.getState().forgerUnId)] });
+          banc.setState({ party: [remettreEtPorter(h, [{ ref: remis(a.ref) }], banc.getState().forgerUnId)] });
           return null;
         }
         const offre = offreDAchat(banc.getState(), heroId, a);
@@ -302,14 +303,34 @@ describe('équipement du plan (MyEdO/game#5601)', () => {
     expect(objets(lu(), 'plastron-de-cuir')).toHaveLength(1);
   });
 
-  it('suivreLePlan s’arrête au refus de l’objet par le canal, avant tout PX', () => {
-    const cat = brancher({ 1: [{ id: 'plastron-de-cuir' }] });
+  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.95-103)', () => {
+    setRule('armure-regles-rapides', true);
+    onTestFinished(() => resetRule('armure-regles-rapides'));
+    const cat = brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const c = { ...chasseur('4e'), xp: 0 };
+    banc.setState({ party: [c] });
+    const { canal, appels } = canalDeTest(banc, c.id, null, (ref) => (ref.id === 'plastron' ? { id: 'armure-lourde' } : ref));
+    const r = suivreLePlan(canal, c.id);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([{ genre: 'objet', ref: { id: 'plastron' } }]);
+    expect(r.achats.filter((a) => a.genre === 'objet').map((a) => a.genre === 'objet' && a.ref.id)).toEqual(['plastron']);
+    expect(objets(banc.getState().party[0], 'heaume')).toEqual([]);
+  });
+
+  it('suivreLePlan, au refus d’un objet par le canal, ne demande plus d’objet mais poursuit les PX, et rend le refus de l’objet', () => {
+    const cat = brancher({ 1: [{ id: 'plastron-de-cuir' }, { id: 'hallebarde' }] });
     const banc = ouvrirLeBanc({ catalogue: cat });
     const c = { ...chasseur('4e'), xp: 5000 };
     banc.setState({ party: [c] });
-    const r = suivreLePlan(canalDeTest(banc, c.id, 'Bourse vide.').canal, c.id);
-    expect(r).toEqual({ achats: [], cout: 0, refus: 'Bourse vide.' });
-    expect(banc.getState().party[0].xp).toBe(5000);
+    const { canal, appels } = canalDeTest(banc, c.id, 'Bourse vide.');
+    const r = suivreLePlan(canal, c.id);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([{ genre: 'objet', ref: { id: 'plastron-de-cuir' } }]);
+    expect(r.refusDObjet).toBe('Bourse vide.');
+    expect(r.refus).toBe('niveau refusé.');
+    expect(r.achats.length).toBeGreaterThan(0);
+    expect(r.achats.every((a) => a.genre !== 'objet')).toBe(true);
+    expect(banc.getState().party[0].xp).toBe(5000 - r.cout);
+    expect(r.cout).toBeGreaterThan(0);
   });
 
   it('une recrue engagée dont la dotation d’initialisation est aussi au plan n’a pas l’objet en double', () => {
