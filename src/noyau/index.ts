@@ -644,4 +644,4 @@ export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { DoctrineId } from './monde/ai';
 export { catalogueDu } from '../engine/catalogueDu';
-export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+export type { Catalogue } from '../data/schemas/catalogue/catalogue';
