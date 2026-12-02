@@ -90,9 +90,9 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
           if (!J.provisionsPortees(e, h).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, h.c.id, 'potion-de-guerison');
         }
       });
-      for (const h of e.roster) {
-        while (suivreLePlan(J.canalDAchat(e, h.c.id), h.c.id, J.selectionDuRoguelite(h)).achats.some((a) => a.genre === 'niveau'));
-        apprendreLaVoie(e, h);
+      for (const { c: { id } } of e.roster) {
+        while (suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+        apprendreLaVoie(e, e.heros(id)!);
       }
       const prets = e.roster.filter((h) => J.disponible(h) && partant(h));
       const groupe = (prets.length ? prets : e.roster.filter((h) => J.disponible(h) && h.c.wounds.current * 2 >= h.c.wounds.max)).sort((a, b) => (b.c.careerLevel ?? 1) - (a.c.careerLevel ?? 1)).slice(0, J.TAILLE_DU_GROUPE);

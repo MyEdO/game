@@ -344,6 +344,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) + amount;': 'gain',
     'src/engine/ops.ts | target.xp = (target.xp ?? 0) + o.amount;': 'gain',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'gain',
+    'src/noyau/monde/planDuNiveau.ts | let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };': 'gain',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
     "src/noyau/partyFlow.ts | if (xp) { clone.xp = (clone.xp ?? 0) + xp; siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }": 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - cost;': 'depense',

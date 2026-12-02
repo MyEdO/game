@@ -1475,7 +1475,7 @@ export const fr = {
   'elagage.regles': 'règles optionnelles {ids}',
   'elagage.etats': 'États {ids}',
   'elagage.groupes': 'Traits psychologiques envers {ids}',
-  'elagage.entrees': 'entrées de catalogue {ids}',
+  'elagage.entrees': '{catalogues} {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',

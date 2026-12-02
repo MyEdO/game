@@ -16,11 +16,11 @@ import { catalogueAvec } from '../../data/catalogueAvec.testkit';
 import type { PlanDeCarriere } from '../../data/index';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
-/** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, des
- *  Compétences et des Caractéristiques des niveaux 1 à 3 des deux éditions. */
+/** Le plan de test d'une carrière de chasseur : un Talent offert au niveau 1 hors de l'ordre de la vue, un Talent par
+ *  niveau jusqu'au 4, des Compétences et des Caractéristiques des niveaux 1 à 3 des deux éditions. */
 const planDeTest = (carriere: string): PlanDeCarriere => ({
-  id: carriere, type: 'plansDeCarriere', label: 'Chasseur de test', maison: 'Plan de test.', carriere: { id: carriere },
-  talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }], 3: [{ id: 'tir-mortel' }] },
+  id: carriere, type: 'plans-de-carriere', label: 'Chasseur de test', maison: 'Plan de test.', carriere: { id: carriere },
+  talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }], 3: [{ id: 'tir-mortel' }], 4: [{ id: 'tir-rapide' }] },
   competences: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
   caracteristiques: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
 } as PlanDeCarriere);
@@ -43,7 +43,7 @@ describe('plan de carrière hors partie', () => {
     const c = chasseur(procedure);
     expect(planDe(c)?.id).toBe(c.career);
     expect(aLeTalent(c, 'trappeur')).toBe(false);
-    expect(planDuNiveau(c)).toContainEqual(expect.objectContaining({ genre: 'talent', ref: { id: 'trappeur' } }));
+    expect(planDuNiveau(c)).toContainEqual(expect.objectContaining({ genre: 'talent', ref: expect.objectContaining({ id: 'trappeur' }) }));
     expect(aLeTalent(porterAuNiveau(c, 2), 'trappeur')).toBe(true);
   });
 
@@ -71,6 +71,12 @@ describe('plan de carrière hors partie', () => {
     const reprises = etapes.filter((x, i) => x.genre === 'competence' && i > 0 && cle(etapes[i - 1]) === cle(x));
     expect(etapes.filter((x) => x.genre === 'competence').length).toBeGreaterThan(2);
     expect(reprises).toEqual([]);
+  });
+
+  it('en 5e, au niveau 4, sans seuil à remplir, porterParLeBudget prend le Talent que le plan nomme au niveau 4 (CRB 045 l.58)', () => {
+    const c = porterAuNiveau(chasseur('5e'), 4);
+    expect(aLeTalent(c, 'tir-rapide')).toBe(false);
+    expect(aLeTalent(porterParLeBudget(c, 5000), 'tir-rapide')).toBe(true);
   });
 
   it.each(['4e', '5e'] as const)('en %s, porterParLeBudget garde un reliquat inférieur au coût de l’étape suivante du plan', (procedure) => {

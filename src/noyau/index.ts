@@ -24,7 +24,6 @@ export { campagneDuJeu, campagneDuPaquet, paquetDisqueDuJeu, paquetDuJeu, type B
 export { etatInitialDuJeu, initialNet, type EtatDeJeu, type Jeu } from './etat';
 export {
   effectifDeLaCompagnie,
-  membreParId,
   membresDeLaCompagnieDuGroupe,
   placeDuHeros,
   reserveDuGroupe,
@@ -98,7 +97,7 @@ export { corruptionThreshold } from '../engine/corruption';
 export { HEAL_SKILL, type HealMode } from '../engine/healing';
 export type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 export type { Prix } from '../data/schemas/grammaire/mecanique';
-export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
+export { memeSpecialisation, refCouvre, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
@@ -511,6 +510,7 @@ export {
   rangDansLePlan,
   simulerUnPas,
   suivreLePlan,
+  talentDeLaVue,
   type AchatAuNoyau,
   type CanalDAchat,
   type CibleDuPas,

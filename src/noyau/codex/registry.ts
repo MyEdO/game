@@ -156,9 +156,9 @@ import {
 import { formatManeuverMeasure } from './maneuverMeasure';
 import { metaPourFichier, chargeDiscriminee, noeudDuChamp } from '../../data/schemas/validate';
 import { libelleDuChamp } from './editFields';
+import { pasDuPlan } from '../monde/planDuNiveau';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
-import { PAS } from '../monde/planDuNiveau';
 import { terrainStopsOrdonnes } from '../monde/terrain';
 import { t as tr, type MsgKey } from '../../i18n'; // alias : `t` est un identifiant local très fréquent ici (traits, talents, tables)
 import type { EtatDeclare } from '../../data/schemas/defs-scenes/formes-d-etat';
@@ -1888,28 +1888,20 @@ const CODEX_SPECS = {
   },
   plansDeCarriere: {
     label: 'codex.fiche.plansDeCarriere', group: 'competences',
-    // Une section par niveau, les pas dans l'ordre du plan, chacun à sa fiche ; le badge dit la cible cumulée. #5600
+    // Une section par niveau, les pas dans l'ordre du plan (`pasDuPlan`), chacun à sa fiche ; le badge dit sa cible. #5600
     build: (_bibliotheque, cat) => collectionDuCatalogue('plansDeCarriere', cat).map((p) => {
-      const cumul = new Map<string, number>();
-      const pas = (category: string, id: string, spec: string | undefined, badge: (n: number) => string): CodexRow => {
-        const cle = `${category}/${id}/${spec ?? ''}`;
-        const n = (cumul.get(cle) ?? 0) + 1;
-        cumul.set(cle, n);
-        return { ...idRefRow(category, id, spec, undefined, cat), badge: badge(n) } as CodexRow;
-      };
-      const rang = (n: number) => tr('codex.plan.rangVise', { rang: n });
-      const avances = (n: number) => tr('codex.plan.augmentationsVisees', { avances: PAS * n });
-      const niveaux = [...new Set([...Object.keys(p.talents), ...Object.keys(p.competences), ...Object.keys(p.caracteristiques)])].sort() as (keyof typeof p.talents)[];
+      const rangees = new Map<number, CodexRow[]>();
+      for (const { niveau, achat, cible } of pasDuPlan(p)) {
+        const rangee = achat.genre === 'talent'
+          ? { ...idRefRow('talents', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.rangVise', { rang: cible }) }
+          : achat.genre === 'competence'
+            ? { ...idRefRow('skills', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) }
+            : { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) };
+        rangees.set(niveau, [...(rangees.get(niveau) ?? []), rangee as CodexRow]);
+      }
       return depuisEnveloppe(p, {
         meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label)),
-        sections: sections(...niveaux.map((n) => ({
-          title: tr('codex.plan.niveau', { niveau: n }),
-          rows: [
-            ...(p.talents[n] ?? []).map((t) => pas('talents', t.id, t.spec, rang)),
-            ...(p.competences[n] ?? []).map((c) => pas('skills', c.id, c.spec, avances)),
-            ...(p.caracteristiques[n] ?? []).map((c) => pas('characteristics', c, undefined, avances)),
-          ],
-        }))),
+        sections: sections(...[...rangees].map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
       }, cat);
     }),
   },

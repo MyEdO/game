@@ -40,6 +40,7 @@ import {
   offresDeTalent,
   pointsDe,
   simulerUnPas,
+  talentDeLaVue,
   type CibleDuPas,
   type Exigence,
   type OffreDAchat,
@@ -53,7 +54,6 @@ export {
   offreDAchat,
   PAS,
   planDuNiveau,
-  pointsDe,
   porterAuNiveau,
   porterParLeBudget,
   suivreLePlan,
@@ -89,9 +89,6 @@ export interface Progression {
 }
 
 type VueDAvancement = ReturnType<typeof buildAdvancementView>;
-
-const talentDeLaVue = (vue: VueDAvancement, ref: RefDesignee) =>
-  offresDeTalent(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
 
 /** Les offres de progression du noyau avec les valeurs affichées par le roguelite. */
 export function progression(c: Combatant): Progression {

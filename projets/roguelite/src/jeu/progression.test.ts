@@ -16,7 +16,7 @@ import {
   type Heros,
 } from './index';
 import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite, suivreLePlan, type EtapeDuPlan } from '../noyau';
-import { planDe } from '../../../../src/noyau';
+import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
 import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
@@ -221,6 +221,16 @@ describe('progression : plan conseillé', () => {
 });
 
 describe('progression : plan de carrière', () => {
+  it('le suivi du plan, rejoué tant qu’il passe un niveau, porte le héros relu au niveau que la salle d’armes enseigne', () => {
+    const e = nouvellePartie(7000);
+    poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
+    ameliorer(e, 'relais'); ameliorer(e, 'salle'); ameliorer(e, 'salle');
+    const { id } = recrue(e, PROFILS[0]).c;
+    e.heros(id)!.c.xp = 1e6;
+    while (suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+    expect(e.heros(id)!.c.careerLevel).toBe(3);
+  });
+
   it('un Talent que le plan de la carrière nomme au niveau de la recrue, offert, retenu et pas encore pris, est pris par son plan et par le suivi', () => {
     const pris: string[] = [];
     for (const p of PROFILS) {
@@ -228,12 +238,12 @@ describe('progression : plan de carrière', () => {
       const niveau = String(h.c.careerLevel ?? 1) as '1';
       const retenu = selectionDuRoguelite(h);
       const nommes = (planDe(h.c)?.talents[niveau] ?? []).flatMap((t) => progression(h.c).talents
-        .filter((o) => o.ref.id === t.id && (!t.spec || t.spec === o.ref.spec) && retenu({ genre: 'talent', ref: o.ref }) && !h.c.talents.some((x) => x.talentId === o.ref.id))
+        .filter((o) => refCouvre(t, o.ref) && retenu({ genre: 'talent', ref: o.ref }) && !h.c.talents.some((x) => x.talentId === o.ref.id))
         .slice(0, 1).map((o) => o.ref));
       for (const ref of nommes) {
         expect(planDuHeros(h), `${p.id} ${ref.id}`).toContainEqual(expect.objectContaining({ genre: 'talent', ref }));
         suivre(e, h);
-        expect(e.heros(h.c.id)!.c.talents.some((x) => x.talentId === ref.id && (x.spec ?? undefined) === ref.spec), `${p.id} ${ref.id}`).toBe(true);
+        expect(e.heros(h.c.id)!.c.talents.some((x) => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec)), `${p.id} ${ref.id}`).toBe(true);
         pris.push(`${p.id}:${ref.id}`);
       }
     }

@@ -41,7 +41,7 @@ export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   const v = voieDe(h.c.career, h.c);
   if (!v) return;
   acheter(e, h.c.id, { genre: 'talent', ref: { id: v.talent, spec: v.spec } });
-  for (const id of sortsProposes(h)) acheter(e, h.c.id, { genre: 'sort', id });
+  for (const id of sortsProposes(e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
 }
 
 /** Le héros `h` revêt l'armure la plus lourde que la forge lui vend et qu'il accepte (`acheterUneArmure` refuse celle
@@ -69,12 +69,12 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
   for (const [b, palier] of Object.entries(cibles) as [IdBatiment, number][]) while (e.batiments[b] < palier) ameliorer(e, b);
   return ROLES_DU_GROUPE.map((role) => {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
-    const h = recrue(e, offertes[i % offertes.length]);
-    h.c.xp = 1e6;
-    while (suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(h)).achats.some((a) => a.genre === 'niveau'));
-    apprendreLaVoie(e, h);
-    equiper(e, h);
-    return h.c;
+    const { id } = recrue(e, offertes[i % offertes.length]).c;
+    e.heros(id)!.c.xp = 1e6;
+    while (suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+    apprendreLaVoie(e, e.heros(id)!);
+    equiper(e, e.heros(id)!);
+    return e.heros(id)!.c;
   });
 }
 

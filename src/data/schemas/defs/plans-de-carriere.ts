@@ -1,7 +1,7 @@
 /**
  * Schéma de `plans-de-carriere.json` — le plan de carrière d'un archétype (MyEdO/game#5600) : par niveau de carrière
  * (CRB 048 l.45), les Talents, Compétences et Caractéristiques qu'un héros de la carrière `carriere` vise. Valeur maison,
- * aucun folio : `maison` exigée, provenance exclusive. Le plan par défaut d'une carrière porte l'id de la carrière.
+ * aucun folio : provenance exclusive. Le plan par défaut d'une carrière porte l'id de la carrière.
  *
  * Chaque élément d'une liste est UN PAS du plan : un Talent, un rang de plus (le même Talent deux fois vise le rang 2) ;
  * une Compétence ou une Caractéristique, +5 Augmentations de plus (CRB 045 l.15). La cible d'un achat au niveau n est le
@@ -21,7 +21,7 @@ const niveauSchema = enumNomme({ '1': 'Niveau 1', '2': 'Niveau 2', '3': 'Niveau 
 const parNiveau = <T extends z.ZodType>(pas: T) => z.partialRecord(niveauSchema, z.array(pas).min(1));
 
 const doc = document(
-  'plansDeCarriere',
+  'plans-de-carriere',
   famille,
   {
     carriere: ref('career'),
@@ -40,7 +40,6 @@ const doc = document(
     edit: { dataset: 'plansDeCarriere' },
   },
   {
-    exiges: ['maison'],
     provenanceExclusive: true,
     affinerEntree: (entree) =>
       entree.refine(

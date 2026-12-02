@@ -1,9 +1,9 @@
 [
   {
     "id": "alchimiste",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège Doré",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json alchimiste-1 à alchimiste-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège Doré, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json alchimiste-1 à alchimiste-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Métal) ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Dextérité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Chamon), Langue (Magick) et Perception ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Chamon), Langue (Magick) et Intuition ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "alchimiste"
     },
@@ -105,9 +105,9 @@
   },
   {
     "id": "chamane",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège d’Ambre",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chamane-1 à chamane-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège d’Ambre, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chamane-1 à chamane-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Bête) ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghur), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghur), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "chamane"
     },
@@ -209,9 +209,9 @@
   },
   {
     "id": "chasseur",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Chasseur au tir",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du tireur de la carrière parmi ceux du niveau, puis le Projectiles du niveau, la Perception et la traque, puis Capacité de Tir et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chasseur-1 à chasseur-4). #5600",
+    "maison": "Plan d'archétype maison du chasseur au tir, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-1 à chasseur-4). Niveau 1 : Trappeur ; +5 en Projectiles (Fronde), Perception et Survie en extérieur ; +5 en Endurance et Dextérité. Niveau 2 : Tir précis ; +5 en Projectiles (Arc), Perception et Discrétion (Rurale) ; +5 en Capacité de Tir et Endurance. Niveau 3 : Tireur d'élite ; +5 en Projectiles (Arc), Perception et Pistage ; +5 en Capacité de Tir et Initiative. Niveau 4 : Tir sûr ; +5 en Projectiles (Arc), Pistage et Discrétion (Rurale) ; +5 en Capacité de Tir et Initiative. #5600",
     "carriere": {
       "id": "chasseur"
     },
@@ -310,9 +310,9 @@
   },
   {
     "id": "chasseur-de-primes",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Chasseur de primes",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de primes parmi ceux du niveau, puis Projectiles (Arbalète), Corps à corps et la traque, puis la Capacité de l'arme et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json chasseur-de-primes-1 à chasseur-de-primes-4). #5600",
+    "maison": "Plan d'archétype maison du chasseur de primes, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json chasseur-de-primes-1 à chasseur-de-primes-4). Niveau 1 : Frappe assommante ; +5 en Corps à corps (Base), Perception et Intuition ; +5 en Capacité de Combat et Agilité. Niveau 2 : Tireur de précision ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Capacité de Combat. Niveau 3 : Tir précis ; +5 en Projectiles (Arbalète), Pistage et Perception ; +5 en Capacité de Tir et Force. Niveau 4 : Tir mortel ; +5 en Projectiles (Arbalète), Pistage et Corps à corps (Base) ; +5 en Capacité de Tir et Agilité. #5600",
     "carriere": {
       "id": "chasseur-de-primes"
     },
@@ -411,9 +411,9 @@
   },
   {
     "id": "druide",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège de Jade",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json druide-1 à druide-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège de Jade, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json druide-1 à druide-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Vie) ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Initiative. Niveau 3 : Diction instinctive ; +5 en Focalisation (Ghyran), Langue (Magick) et Intuition ; +5 en Force Mentale et Sociabilité. Niveau 4 : Mage de guerre ; +5 en Focalisation (Ghyran), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "druide"
     },
@@ -515,9 +515,9 @@
   },
   {
     "id": "duelliste",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Duelliste",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du bretteur parmi ceux du niveau, puis Corps à corps (au choix), l'Esquive et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json duelliste-1 à duelliste-4). #5600",
+    "maison": "Plan d'archétype maison du bretteur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json duelliste-1 à duelliste-4). Niveau 1 : Battement ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité. Niveau 2 : Combat instinctif ; +5 en Corps à corps, Esquive et Projectiles (Poudre noire) ; +5 en Capacité de Combat et Initiative. Niveau 3 : Riposte ; +5 en Corps à corps, Esquive et Athlétisme ; +5 en Capacité de Combat et Agilité. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps, Esquive et Intuition ; +5 en Capacité de Combat et Initiative. #5600",
     "carriere": {
       "id": "duelliste"
     },
@@ -611,9 +611,9 @@
   },
   {
     "id": "hierophante",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège Lumineux",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json hierophante-1 à hierophante-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège Lumineux, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json hierophante-1 à hierophante-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Lumière) ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Hysh), Langue (Magick) et Intuition ; +5 en Force Mentale et Capacité de Combat. Niveau 4 : Volonté de fer ; +5 en Focalisation (Hysh), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "hierophante"
     },
@@ -715,9 +715,9 @@
   },
   {
     "id": "ingenieur",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Ingénieur artilleur",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé de l'ingénieur parmi ceux du niveau, puis Projectiles (Poudre noire), l'ingénierie et la Compétence d'appoint, puis Capacité de Tir et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json ingenieur-1 à ingenieur-4). #5600",
+    "maison": "Plan d'archétype maison de l’ingénieur artilleur, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ingenieur-1 à ingenieur-4). Niveau 1 : Artilleur ; +5 en Projectiles (Poudre noire), Métier (Ingénieur) et Perception ; +5 en Capacité de Tir et Dextérité. Niveau 2 : Tireur de précision ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Esquive ; +5 en Capacité de Tir et Initiative. Niveau 3 : Tireur embusqué ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Métier (Ingénieur) ; +5 en Capacité de Tir et Dextérité. Niveau 4 : Rechargement rapide ; +5 en Projectiles (Poudre noire), Projectiles (Ingénierie) et Perception ; +5 en Capacité de Tir et Intelligence. #5600",
     "carriere": {
       "id": "ingenieur"
     },
@@ -819,9 +819,9 @@
   },
   {
     "id": "joueur-d-epee",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Joueur d’épée",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé de l'épéiste parmi ceux du niveau, puis Corps à corps (Deux mains), l'Esquive et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json joueur-d-epee-1 à joueur-d-epee-4). #5600",
+    "maison": "Plan d'archétype maison de l’épéiste, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json joueur-d-epee-1 à joueur-d-epee-4). Niveau 1 : Guerrier né ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Force. Niveau 2 : Coup puissant ; +5 en Corps à corps (Deux-mains), Esquive et Perception ; +5 en Capacité de Combat et Initiative. Niveau 3 : Inébranlable ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Endurance. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Deux-mains), Esquive et Commandement ; +5 en Capacité de Combat et Force. #5600",
     "carriere": {
       "id": "joueur-d-epee"
     },
@@ -919,9 +919,9 @@
   },
   {
     "id": "medecin",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Médecin",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du médecin parmi ceux du niveau, puis Guérison et ses savoirs, puis Dextérité ou Intelligence et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json medecin-1 à medecin-4). #5600",
+    "maison": "Plan d'archétype maison du médecin, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json medecin-1 à medecin-4). Niveau 1 : Pansement de fortune ; +5 en Guérison, Perception et Calme ; +5 en Dextérité et Intelligence. Niveau 2 : Chirurgie ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Intelligence et Dextérité. Niveau 3 : Perspicace ; +5 en Guérison, Savoir (Remèdes) et Calme ; +5 en Intelligence et Initiative. Niveau 4 : Doigts de fée ; +5 en Guérison, Savoir (Remèdes) et Perception ; +5 en Dextérité et Intelligence. #5600",
     "carriere": {
       "id": "medecin"
     },
@@ -1017,9 +1017,9 @@
   },
   {
     "id": "nonne",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Nonne soignante",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé de la religieuse parmi ceux du niveau (Béni et Invocation de toute divinité offerte), puis Prière, Guérison et la Compétence d'appoint, puis Force Mentale ou la Caractéristique d'entrée, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json nonne-1 à nonne-4). #5600",
+    "maison": "Plan d'archétype maison de la religieuse soignante, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json nonne-1 à nonne-4). Niveau 1 : Béni (toute divinité offerte) ; +5 en Prière, Guérison et Calme ; +5 en Sociabilité et Intelligence. Niveau 2 : Invocation (toute divinité offerte) ; +5 en Prière, Guérison et Corps à corps ; +5 en Force Mentale et Sociabilité. Niveau 3 : Cœur vaillant ; +5 en Prière, Guérison et Perception ; +5 en Force Mentale et Initiative. Niveau 4 : Âme pure ; +5 en Prière, Guérison et Calme ; +5 en Force Mentale et Endurance. #5600",
     "carriere": {
       "id": "nonne"
     },
@@ -1112,9 +1112,9 @@
   },
   {
     "id": "pretre-guerrier",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Prêtre guerrier",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du prêtre guerrier parmi ceux du niveau (Béni et Invocation de toute divinité offerte), puis Corps à corps (au choix), Prière et la Compétence d'appoint, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json pretre-guerrier-1 à pretre-guerrier-4). #5600",
+    "maison": "Plan d'archétype maison du prêtre guerrier, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pretre-guerrier-1 à pretre-guerrier-4). Niveau 1 : Béni (toute divinité offerte) ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale. Niveau 2 : Invocation (toute divinité offerte) ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force. Niveau 3 : Cœur vaillant ; +5 en Corps à corps, Prière et Perception ; +5 en Capacité de Combat et Endurance. Niveau 4 : Haine sacrée ; +5 en Corps à corps, Prière et Esquive ; +5 en Capacité de Combat et Force Mentale. #5600",
     "carriere": {
       "id": "pretre-guerrier"
     },
@@ -1207,9 +1207,9 @@
   },
   {
     "id": "pyromancien",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège Flamboyant",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json pyromancien-1 à pyromancien-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège Flamboyant, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json pyromancien-1 à pyromancien-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Feu) ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Aqshy), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Aqshy), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "pyromancien"
     },
@@ -1311,9 +1311,9 @@
   },
   {
     "id": "ratier",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Ratier des caves",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de vermine parmi ceux du niveau, puis Corps à corps (Base), la Discrétion et l'Esquive, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json ratier-1 à ratier-4). #5600",
+    "maison": "Plan d'archétype maison du chasseur de vermine, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json ratier-1 à ratier-4). Niveau 1 : Résistance (Maladie) ; +5 en Corps à corps (Base), Projectiles (Fronde) et Discrétion ; +5 en Capacité de Combat et Capacité de Tir. Niveau 2 : Combattant en espace clos ; +5 en Corps à corps (Base), Perception et Discrétion ; +5 en Capacité de Combat et Endurance. Niveau 3 : Dur à cuire ; +5 en Corps à corps (Base), Esquive et Perception ; +5 en Capacité de Combat et Initiative. Niveau 4 : Robuste ; +5 en Corps à corps (Base), Esquive et Pistage ; +5 en Capacité de Combat et Force. #5600",
     "carriere": {
       "id": "ratier"
     },
@@ -1412,9 +1412,9 @@
   },
   {
     "id": "repurgateur",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Répurgateur",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du chasseur de sorcières parmi ceux du niveau, puis Projectiles, Corps à corps et la Compétence d'appoint, puis la Capacité de l'arme et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json repurgateur-1 à repurgateur-4). #5600",
+    "maison": "Plan d'archétype maison du chasseur de sorcières, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json repurgateur-1 à repurgateur-4). Niveau 1 : Déterminé ; +5 en Intimidation, Perception et Intuition ; +5 en Capacité de Combat et Force Mentale. Niveau 2 : Tireur de précision ; +5 en Projectiles, Corps à corps (Base) et Perception ; +5 en Capacité de Tir et Capacité de Combat. Niveau 3 : Impitoyable ; +5 en Projectiles, Corps à corps (Base) et Résistance ; +5 en Capacité de Tir et Endurance. Niveau 4 : Volonté de fer ; +5 en Projectiles, Corps à corps (Base) et Intimidation ; +5 en Capacité de Tir et Force Mentale. #5600",
     "carriere": {
       "id": "repurgateur"
     },
@@ -1510,9 +1510,9 @@
   },
   {
     "id": "soldat",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Soldat de ligne",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du Soldat parmi ceux du niveau, puis Corps à corps (Base) et Esquive, puis Capacité de Combat et Endurance, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json soldat-1 à soldat-4). #5600",
+    "maison": "Plan d'archétype maison du soldat de ligne, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json soldat-1 à soldat-4). Niveau 1 : Guerrier né ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. Niveau 2 : Coude-à-coude ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. Niveau 3 : Inébranlable ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. Niveau 4 : Cœur vaillant ; +5 en Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. #5600",
     "carriere": {
       "id": "soldat"
     },
@@ -1597,9 +1597,9 @@
   },
   {
     "id": "spirite",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Sorcier du Collège d’Améthyste",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du sorcier de Collège parmi ceux du niveau, puis la Focalisation de son domaine, la Langue (Magick) et la Compétence de survie, puis Force Mentale et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json spirite-1 à spirite-4). #5600",
+    "maison": "Plan d'archétype maison du sorcier du Collège d’Améthyste, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json spirite-1 à spirite-4). Niveau 1 : Harmonisation aethyrique ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. Niveau 2 : Magie des Arcanes (Mort) ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Agilité. Niveau 3 : Diction instinctive ; +5 en Focalisation (Shyish), Langue (Magick) et Intuition ; +5 en Force Mentale et Initiative. Niveau 4 : Mage de guerre ; +5 en Focalisation (Shyish), Langue (Magick) et Esquive ; +5 en Force Mentale et Intelligence. #5600",
     "carriere": {
       "id": "spirite"
     },
@@ -1701,9 +1701,9 @@
   },
   {
     "id": "tueur",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Tueur nain",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du Tueur parmi ceux du niveau, puis Corps à corps, l'Esquive et la Compétence d'endurance, puis Capacité de Combat et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json tueur-1 à tueur-4). #5600",
+    "maison": "Plan d'archétype maison du Tueur nain, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json tueur-1 à tueur-4). Niveau 1 : Tueur ; +5 en Corps à corps (Base), Esquive et Résistance ; +5 en Capacité de Combat et Force. Niveau 2 : Dur à cuire ; +5 en Corps à corps (Deux-mains), Corps à corps (Base) et Esquive ; +5 en Capacité de Combat et Endurance. Niveau 3 : Assaut féroce ; +5 en Corps à corps (Deux-mains), Esquive et Résistance ; +5 en Capacité de Combat et Agilité. Niveau 4 : Maîtrise du combat ; +5 en Corps à corps (Deux-mains), Esquive et Intuition ; +5 en Capacité de Combat et Force. #5600",
     "carriere": {
       "id": "tueur"
     },
@@ -1801,9 +1801,9 @@
   },
   {
     "id": "voleur",
-    "type": "plansDeCarriere",
+    "type": "plans-de-carriere",
     "label": "Monte-en-l’air",
-    "maison": "Plan d'archétype maison : par niveau, le Talent clé du voleur parmi ceux du niveau, puis Discrétion (Urbaine), l'Esquive ou l'escalade, puis Agilité et la Caractéristique d'appoint, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json voleur-1 à voleur-4). #5600",
+    "maison": "Plan d'archétype maison du monte-en-l’air, le Talent clé de chaque niveau puis ses Compétences et Caractéristiques, chacun offert par la carrière au niveau où il est visé (careerLevels.json voleur-1 à voleur-4). Niveau 1 : Chat de gouttière ; +5 en Discrétion (Urbaine), Escalade et Esquive ; +5 en Agilité et Initiative. Niveau 2 : Discret ; +5 en Discrétion (Urbaine), Crochetage et Escamotage ; +5 en Agilité et Dextérité. Niveau 3 : Pas de côté ; +5 en Discrétion (Urbaine), Esquive et Projectiles (Arbalète) ; +5 en Agilité et Dextérité. Niveau 4 : Souplesse féline ; +5 en Discrétion (Urbaine), Esquive et Escalade ; +5 en Agilité et Initiative. #5600",
     "carriere": {
       "id": "voleur"
     },

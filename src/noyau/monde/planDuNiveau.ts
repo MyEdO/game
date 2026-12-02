@@ -155,6 +155,10 @@ type AchatDuPlan = Extract<AchatAuNoyau, { genre: 'talent' | 'competence' | 'car
 /** Ce que le jeu fait jouer : un achat hors sélection est sauté par le plan et départagé après les autres. */
 export type SelectionDuJeu = (achat: AchatDuPlan) => boolean;
 
+/** L'offre du Talent `ref` dans la vue `vue`, sa spécialisation comprise. */
+export const talentDeLaVue = (vue: VueDAvancement, ref: RefDesignee): OffreDeTalent | undefined =>
+  offresDeTalent(vue).find((r) => r.ref.id === ref.id && memeSpecialisation(r.ref.spec, ref.spec));
+
 /** L'offre de l'achat `a` au héros `heroId` de l'état `s`, lue du noyau : la rangée de sa vue d'avancement
  *  (`buildAdvancementView`) ou l'achat du sort (`gesteDAchatDuSort`) ; `null` si le noyau ne l'offre pas. */
 export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFermable | null {
@@ -165,7 +169,7 @@ export function offreDAchat(s: Jeu, heroId: string, a: AchatAuNoyau): GesteFerma
   switch (a.genre) {
     case 'carac': return vue.chars.find((r) => r.key === a.id) ?? null;
     case 'competence': return [...vue.skills, ...vue.skillSlotsOpen.flatMap((r) => r.options)].find((r) => r.skill.id === a.ref.id && memeSpecialisation(r.skill.spec, a.ref.spec)) ?? null;
-    case 'talent': return offresDeTalent(vue).find((r) => r.ref.id === a.ref.id && memeSpecialisation(r.ref.spec, a.ref.spec)) ?? null;
+    case 'talent': return talentDeLaVue(vue, a.ref) ?? null;
     case 'niveau': return vue.targets.find((t) => t.level === a.niveau) ?? null;
   }
 }
@@ -178,13 +182,14 @@ export function planDe(c: Pick<Combatant, 'career' | 'planDeCarriere'>): PlanDeC
   return designe?.carriere.id === c.career ? designe : entreeDe('plansDeCarriere', c.career, cat);
 }
 
-/** Un pas d'un plan de carrière : l'achat qu'il nomme et sa cible, le rang du Talent ou les points d'Augmentations. */
-interface PasDuPlan { achat: AchatDuPlan; cible: number }
+/** Un pas d'un plan de carrière : son niveau de carrière, l'achat qu'il nomme et sa cible, le rang du Talent ou les
+ *  points d'Augmentations. */
+export interface PasDuPlan { niveau: number; achat: AchatDuPlan; cible: number }
 
 /** Les pas de `plan` jusqu'au niveau `jusquA`, dans l'ordre du plan : par niveau croissant, les Talents, puis les
  *  Compétences, puis les Caractéristiques ; le k-ième pas d'un même achat vise le rang k d'un Talent, k `PAS` d'une
  *  Compétence ou d'une Caractéristique. */
-function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
+export function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
   const niveaux = [...new Set([plan.talents, plan.competences, plan.caracteristiques].flatMap((r) => Object.keys(r).map(Number)))]
     .filter((n) => n <= jusquA).sort((a, b) => a - b);
   const vus = new Map<string, number>();
@@ -199,7 +204,7 @@ function pasDuPlan(plan: PlanDeCarriere, jusquA = Infinity): PasDuPlan[] {
       const k = achat.genre === 'carac' ? `carac:${achat.id}` : `${achat.genre}:${refKey(achat.ref.id, achat.ref.spec)}`;
       const fois = (vus.get(k) ?? 0) + 1;
       vus.set(k, fois);
-      return { achat, cible: achat.genre === 'talent' ? fois : fois * PAS };
+      return { niveau: n, achat, cible: achat.genre === 'talent' ? fois : fois * PAS };
     });
   });
 }
@@ -239,11 +244,10 @@ function simulerLePasDuPlan(heros: Combatant, vue: VueDAvancement, { achat, cibl
 
 /** Le plan conseillé du niveau courant de `c`, dans l'ordre où ses achats sont simulés : les pas de son plan de
  *  carrière (`planDe`) jusqu'au niveau courant que la vue offre et que `selection` retient, chacun jusqu'à sa cible ;
- *  puis, le niveau incomplet, un Talent du niveau et les Augmentations qui le complètent, départagés par `selection`,
- *  puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le niveau suivant. LDB 07 l.118-131 ; CRB 048 l.45 */
+ *  puis, le niveau incomplet sous une exigence (`exigenceDuNiveau`), un Talent du niveau et les Augmentations qui le
+ *  complètent, départagés par `selection`, puis par les points, puis par le rang du plan (`rangDansLePlan`) ; puis le
+ *  niveau suivant. LDB 07 l.118-131 ; CRB 045 l.58 ; CRB 048 l.45 */
 export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => true): EtapeDuPlan[] {
-  const exigence = exigenceDuNiveau(c);
-  if (!exigence) return [];
   const plan = planDe(c);
   const rang = (achat: AchatDuPlan) => (plan ? rangDansLePlan(plan, achat) : undefined) ?? Number.MAX_SAFE_INTEGER;
   let heros = budgetDeDevis(c);
@@ -256,6 +260,8 @@ export function planDuNiveau(c: Combatant, selection: SelectionDuJeu = () => tru
     heros = r.heros;
     vue = buildAdvancementView(HORS_COMBAT, heros);
   }
+  const exigence = exigenceDuNiveau(c);
+  if (!exigence) return etapes;
 
   const completion = exigence.type === 'completion' ? exigence : null;
   const talents = offresDeTalent(vue).map((t) => ({ t, achat: { genre: 'talent', ref: t.ref } as const }))
