@@ -37,7 +37,7 @@ describe('Contre-sort — le refus de la rangée vaut pour tous ses verbes', () 
       battle: { ...b },
       pendingCast: {
         casterId: E.id, targetId: A.id, spellId: 'carreau', missile: true, counterspellRouted: true,
-        result: { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') },
+        result: { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false },
       },
     } as unknown as Partial<Jeu>);
     return { A, B };

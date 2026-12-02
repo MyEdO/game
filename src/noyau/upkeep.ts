@@ -285,13 +285,13 @@ function journeeDuHeros(
     h, service.gardeManger, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer, cat,
   );
   const lignes: EntreeDuJournal[] = [...r.log];
-  loseWounds(h, r.damage, lignes);
+  loseWounds(h, r.damage, null, lignes);
   // LDB 18 l.340
   const w = dailyWaterUpkeep(
     h, service.hasWater, testValue(h, resistance, undefined, cat), bonus(effectiveChar(h, 'endurance', cat)), battleRng(), defer,
   );
   lignes.push(...w.log);
-  loseWounds(h, w.damage, lignes);
+  loseWounds(h, w.damage, null, lignes);
   // LDB 09 l.485
   if (h.drunk) {
     const alcool = { skill: { id: 'resistance-a-l-alcool' }, characteristic: 'endurance' } as const;
@@ -445,7 +445,7 @@ export function runDailyUpkeep(
         if (h.dead) continue;
         lines.push({ entree: ligneDeTexte(t('upkeep.sleepDeprived', { name: nomDe(h), n: missed, s: missed > 1 ? 's' : '' })), actorId: h.id });
         const applique = applyOps(h, [{ op: 'condition', id: { id: 'extenue' }, value: missed }], {
-          idNeuf: get().forgerUnId, rng: battleRng(), catalogue: cat,
+          idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: cat,
         });
         lines.push(...lignesDEntretien(applique, h.id));
       }

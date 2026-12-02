@@ -39,6 +39,7 @@ import {
   syncDerivedConditions,
   derivedStacks,
   faitsDesPoses,
+  basculerHorsDeCombat,
   COND,
   TEST_DES_CAUCHEMARS,
 } from './conditions';
@@ -248,7 +249,7 @@ export function applyRecoveryDay(
   // volet b : +BE INCONDITIONNEL.
   if (soin && c.wounds.current < c.wounds.max) applyHealWounds(c, be, { wake: false, log: () => [] }, cat);
   // Symptôme « blessé » : la plaie reste ouverte.
-  if (blesse > 0) c.wounds.current = Math.max(dayStartPB, c.wounds.current - blesse);
+  if (blesse > 0) basculerHorsDeCombat(c, null, () => { c.wounds.current = Math.max(dayStartPB, c.wounds.current - blesse); });
   // Réveil : > 0 PB lève l'Inconscient et relève l'À Terre (l.28). PAS applyHealWounds (soin de rencontre).
   let wokeUp = false;
   if (c.wounds.current > 0) {

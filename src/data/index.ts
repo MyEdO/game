@@ -148,6 +148,7 @@ import type * as defautsDeCompilationDef from './schemas/defs/defauts-de-compila
 import type * as astrologyDef from './schemas/defs/astrology';
 import type * as locationsDef from './schemas/defs/locations';
 import type * as factionsDef from './schemas/defs/factions';
+import type * as doctrinesDef from './schemas/defs/doctrines';
 import type * as godsDef from './schemas/defs/gods';
 import type * as namesDef from './schemas/defs/names';
 import type * as breathTypesDef from './schemas/defs/breath-types';
@@ -256,6 +257,7 @@ import starsJson from './stars.json';
 import astrologyJson from './astrology.json';
 import locationsJson from './locations.json';
 import factionsJson from './factions.json';
+import doctrinesJson from './doctrines.json';
 import namesJson from './names.json';
 import raceAppearanceJson from './raceAppearance.json';
 import gabaritsJson from './gabarits.json';
@@ -610,6 +612,7 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
  *  pregens, draft), le `label` ne sert qu'à l'affichage. */
 export type SpeciesData = EntreeDe<typeof speciesDef>;
 export type ClassData = EntreeDe<typeof classesDef>;
+export type DoctrineData = EntreeDe<typeof doctrinesDef>;
 export type CareerData = EntreeDe<typeof careersDef>;
 /** Un Niveau de Carrière, au type de son schéma (`schemas/defs/careerLevels.ts`). LDB 7 */
 export type CareerLevelData = EntreeDe<typeof careerLevelsDef>;
@@ -1161,6 +1164,10 @@ export const findPresetDePersonnageById = indexParId('presetsDePersonnage', pres
 export const locations: LocationData[] = datasetDe<typeof locationsDef>(locationsJson);
 /** Les factions du monde (`factions.json`, #5473). */
 export const factions = datasetDe<typeof factionsDef>(factionsJson);
+/** Les doctrines tactiques de l'IA de combat (`doctrines.json`, #5599). */
+export const doctrines = datasetDe<typeof doctrinesDef>(doctrinesJson);
+/** La doctrine d'id `id`, lue au registre vivant ; `undefined` hors du catalogue. */
+export const findDoctrineById = indexParId('doctrines', doctrines);
 export const books = datasetDe<typeof booksDef>(booksJson);
 const livreParId = indexParId('books', books);
 /** Résout un Livre par son `id` STABLE (cible de `source.book`) — `abbr`/`label` ne servent qu'à l'affichage. */

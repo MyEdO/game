@@ -2,7 +2,6 @@
  * Hâte (`poudre-d-escampette`), LRCC 23 l.467 : le Mouvement monte du Bonus de Force Mentale, plus un
  * point par +2 DR. Lancé du catalogue par `applyCast`, l'appel de la confirmation d'incantation.
  */
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import type { BattleState } from './etat';
@@ -43,7 +42,7 @@ beforeEach(() => {
 
 function mouvementApresHate(sl: number): number {
   const mage = banc.getState().battle!.combatants[0];
-  const res: CastResult = { cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+  const res: CastResult = { cast: true, roll: 44, target: 60, sl, isCritical: false, isFumble: false };
   applyCast(banc.getState, banc.setState, mage, [mage], findSpellById('poudre-d-escampette')!, res, false);
   return effectiveMovement(banc.getState().battle!.combatants[0]);
 }

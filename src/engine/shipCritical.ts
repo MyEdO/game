@@ -361,14 +361,14 @@ function crewHitVictims(hull: Combatant, crew: Combatant[], crewTarget: CrewTarg
  * touchés par un coup CERTAIN via `applyOps`) ; le RNG injecté sert au
  * SEUL tirage du poste (MDG 13 l.763), jamais à l'issue d'un Test.
  */
-export function applyCrewHit(hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, rng: RNG, idNeuf: FabriqueDId, cat: Catalogue = catalogueDuProcessus()): CrewHitOutcome {
+export function applyCrewHit(hull: Combatant, crew: Combatant[], crewHit: ShipCrewHit, rng: RNG, idNeuf: FabriqueDId, auteur: string | null, cat: Catalogue = catalogueDuProcessus()): CrewHitOutcome {
   const { victims, fermees } = crewHitVictims(hull, crew, crewHit.crewTarget, rng, cat);
   const ids = victims.map((c) => c.id);
   if (crewHit.test) return { victims: ids, testFlow: crewHit.test, hits: [], stationsFermees: fermees };
   const ops = crewHit.ops ?? [];
   const hits: { crewId: string }[] = [];
   for (const sailor of victims) {
-    applyOps(sailor, ops, { rng, idNeuf, hull, catalogue: cat });
+    applyOps(sailor, ops, { rng, idNeuf, hull, auteurId: auteur, catalogue: cat });
     hits.push({ crewId: sailor.id });
   }
   return { victims: ids, hits, stationsFermees: fermees };
@@ -384,7 +384,7 @@ export function applyCrewHit(hull: Combatant, crew: Combatant[], crewHit: ShipCr
  *    autant de marins exposés ; les Critiques de Coque supplémentaires (1d10…) sont résolus sur la coque.
  */
 export function applyHullCritical(
-  hull: Combatant, crew: Combatant[], rig: ShipRig, rng: RNG, idNeuf: FabriqueDId, forcedLocRoll: number | undefined = undefined, forcedCritRoll: number | undefined = undefined,
+  hull: Combatant, crew: Combatant[], rig: ShipRig, rng: RNG, idNeuf: FabriqueDId, auteur: string | null, forcedLocRoll: number | undefined = undefined, forcedCritRoll: number | undefined = undefined,
   opts: HullCritOpts | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
   const set = jeuDeCritiquesParId(opts?.criticalTable, cat);
@@ -407,13 +407,13 @@ export function applyHullCritical(
     return { location: 'equipage', hullOps: [], shrapnel: [], extraHullCrits: [], marinId: marin.id, lines };
   }
 
-  const outcome = appliquerCritiqueDeNavire(hull, crew, hit.crit!, rng, idNeuf, { set }, cat);
+  const outcome = appliquerCritiqueDeNavire(hull, crew, hit.crit!, rng, idNeuf, auteur, { set }, cat);
   return { ...outcome, lines: [...lines, ...outcome.lines] };
 }
 
 /** MDG 13 l.664-668 ; MDG 15 l.49-51 ; MSRC 07 l.72-94 */
 export function appliquerCritiqueDeNavire(
-  hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId,
+  hull: Combatant, crew: Combatant[], crit: ShipCriticalResolved, rng: RNG, idNeuf: FabriqueDId, auteur: string | null,
   { set: jeu, equipageEpargne }: { set?: ShipCritSet; equipageEpargne?: boolean } = {},
   cat: Catalogue = catalogueDuProcessus(),
 ): HullCriticalOutcome {
@@ -433,7 +433,7 @@ export function appliquerCritiqueDeNavire(
   lines.push(ligneDeTexte(crit.log));
   // Effets de coque en `GameOp` : États navals (Voie d'eau / En flammes) ET « Canon perdu » (op
   // `removeShipPoste`, qui démancipe le chef via `crew`). On capte leurs lignes de journal.
-  lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew, catalogue: cat }));
+  lines.push(...applyOps(hull, crit.ops, { rng, idNeuf, crew, auteurId: auteur, catalogue: cat }));
 
   // Coup à l'équipage consécutif au Critique (`crewHit` data-driven) : l'équipage d'un poste tiré au
   // sort (MDG 13 l.763), les PRÉSENCES nommées (MDG 13 l.680/l.714/l.730/l.751, MSRC 07 l.78/l.82/
@@ -442,7 +442,7 @@ export function appliquerCritiqueDeNavire(
   // l'appelant ouvre par la porte.
   let crewHitOut: (CrewHitOutcome & { label: string }) | undefined;
   if (crit.crewHit && !equipageEpargne) {
-    const out = applyCrewHit(hull, crew, crit.crewHit, rng, idNeuf, cat);
+    const out = applyCrewHit(hull, crew, crit.crewHit, rng, idNeuf, auteur, cat);
     crewHitOut = { ...out, label: crit.label };
     for (const id of out.stationsFermees) lines.push(ligneDeTexte(t('shipCrit.stationFermee', { loc: entreeDe('shipStations', id, cat)?.label ?? id })));
     if (out.hits.length) lines.push(ligneDeTexte(t('shipCrit.crewTakes', { n: out.hits.length, label: crit.label })));
@@ -458,7 +458,7 @@ export function appliquerCritiqueDeNavire(
   }
   for (let i = 0; i < crit.shrapnel && i < exposed.length; i++) {
     const sailor = exposed[i];
-    shrapnelLines.push(...applyOps(sailor, set.shrapnelHit!, { rng, idNeuf, catalogue: cat }));
+    shrapnelLines.push(...applyOps(sailor, set.shrapnelHit!, { rng, idNeuf, auteurId: auteur, catalogue: cat }));
     shrapnel.push({ crewId: sailor.id });
   }
   if (shrapnel.length) {
@@ -471,7 +471,7 @@ export function appliquerCritiqueDeNavire(
   for (let i = 0; i < crit.extraHullCrits; i++) {
     const extra = rollShipCritical('coque', rng, undefined, set, cat);
     memoriser(extra);
-    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf, catalogue: cat }));
+    lines.push(...applyOps(hull, extra.ops, { rng, idNeuf, auteurId: auteur, catalogue: cat }));
     extraHullCrits.push(extra);
   }
   if (extraHullCrits.length) lines.push(ligneDeTexte(t('shipCrit.extraHull', { n: extraHullCrits.length })));

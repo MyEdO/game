@@ -1316,7 +1316,7 @@ export const FLOWS = paresseux({
         // Malepierre se compte sur le DR du dé choisi, comme au jet. LDB 46 l.173
         const malepierreConsumed = p.result ? undefined : malepierreDR(Math.max(0, dr), malepierreReserveOf(actor));
         const force = forcedTR({ porteur: actor.id, teste: { skill: castInfo(spell).skill } }, cDie, tgt, dr + (malepierreConsumed ?? 0));
-        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, log: ligneDeTexte(''), malepierreConsumed };
+        const cur = p.result ?? { cast: false, roll: force.roll, target: tgt, sl: force.sl, isCritical: false, isFumble: false, malepierreConsumed };
         // `Math.max(0, …)` : le DR du MEILLEUR dé suffit — un +1 fantôme au-dessus du maximum
         // nourrirait la Surincantation (LDB 47) sans rien dans la source pour le justifier.
         return castRelance(s, p, rederiveCastSL(actor, target, spell, { ...cur, roll: force.roll, target: tgt, sl: force.sl }, p.missile, Math.max(0, ni - force.sl)));
@@ -1341,8 +1341,9 @@ export const FLOWS = paresseux({
       derive: (s, p, actor) => {
         const target = actorIn(s, p.targetId);
         const spell = effectiveSpellOf(p);
-        if (!target || !spell) return null;
         const courant = p.result!;
+        // Un refus d'incanter n'a pas de Test auquel ajouter le DR. LDB 17 l.24
+        if (!target || !spell || courant.target <= 0) return null;
         const result = rederiveCastSL(actor, target, spell, courant, p.missile, 1);
         return castRelance(s, p, courant.slPropre == null ? result : { ...result, slPropre: courant.slPropre + 1 });
       },
@@ -2225,7 +2226,7 @@ export const FLOWS = paresseux({
         const spell = findSpellById(p.spellId);
         if (!p.result || !actor || !spell) return null;
         const adj = withCastTestDRMods(actor, 'focalisation', tr, { spell, sea: { atSea: seaMagicContext(s).atSea } });
-        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
+        return { result: { ...p.result, roll: adj.roll, target: adj.target, sl: adj.sl, success: adj.success, dr: Math.max(0, adj.sl), isCritical: adj.isDouble && adj.success, isFumble: adj.isDouble && !adj.success } };
       },
       teste: (_s, p, actor) => { const spell = findSpellById(p.spellId); return actor && spell ? testeDeFocalisation(actor, spell) : undefined; },
     },
@@ -2252,13 +2253,13 @@ export const FLOWS = paresseux({
             : Math.max(base?.sl ?? 1, 1);
         // `base?.malepierreConsumed` (déjà figé au Round précédent) est REPORTÉ : forcer le résultat
         // ne consomme ni ne restitue une seconde fois la réserve de malepierre.
-        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, log: ligneDeTexte(t('focalisation.forcee', { name: nomDe(actor) })), ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
+        return { result: { dr: Math.max(base?.dr ?? 0, sl), success: true, isCritical: base?.isCritical ?? false, isFumble: false, roll: die, target: base?.target, sl, ...(base?.malepierreConsumed ? { malepierreConsumed: base.malepierreConsumed } : {}) } };
       }
       return { result: resolveFocus(actor, spell, battleRng(), 'intermediaire', seaMagicContext(s).atSea, windsMagicModOf(s.battle)) };
     },
     outcome: (p) => sealOutcome((p.result?.dr ?? -1) > 0, p.result?.dr ?? 0, p.result?.roll ?? 0, p.result?.target ?? 0), // DR nul = raté (aucun DR gagné → rejouable)
     bonus: {
-      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1, log: { ...p.result!.log, texte: `${p.result!.log.texte} (+1 DR)` } } }),
+      derive: (_s, p) => ({ result: { ...p.result!, dr: p.result!.dr + 1 } }),
     },
   }),
 

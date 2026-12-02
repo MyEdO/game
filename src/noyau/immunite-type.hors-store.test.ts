@@ -5,7 +5,6 @@
  * aussi par les zones persistantes (`zoneSansEffetSur`). ZI 08 l.28 ; VDM 10 l.153 ; VDM 13 l.24.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { runCombatHooks, type CombatHookCtx } from './combatHooks';
@@ -17,7 +16,7 @@ import { draineEtLit } from './cascade.testkit';
 import { ev } from './combatLog';
 import { creatureToCombatant } from './monde/spawn';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { findCreatureById, findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -76,7 +75,7 @@ function finDeRound() {
   runCombatHooks('onRoundEnd', ctx);
 }
 
-const lance: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') };
+const lance: CastResult = { cast: true, roll: 21, target: 70, sl: 2, isCritical: false, isFumble: false };
 
 /** Le Projectile `spell` par le chemin du jeu (`applyCast` en Projectile), ses étapes de dé jouées. */
 function projeter(H: Combatant, E: Combatant, spell: NonNullable<ReturnType<typeof findSpellById>>): string[] {
@@ -109,7 +108,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunitesDe('caledair-la-faux-de-feu');
-    addCondition(E, 'en-flammes', 2);
+    poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBe(avant);
@@ -119,7 +118,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunitesDe('basilic');
-    addCondition(E, 'en-flammes', 2);
+    poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);

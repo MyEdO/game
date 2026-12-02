@@ -60,7 +60,7 @@ describe('roster — lecture et écriture sous `FORMAT_ROSTER`', () => {
     const lu = lireLeRoster(ecrireLeRoster([entry('h1'), porteur('h2', ETAT_CONNU, ETAT_INCONNU)]));
     expect(lu?.heros.map((e) => e.hero.id), 'aucun héros perdu').toEqual(['h1', 'h2']);
     expect(lu?.heros[1].hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
-    expect(lu?.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [] });
+    expect(lu?.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [], doctrines: [] });
   });
 });
 
@@ -81,11 +81,11 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
     const lu = lireLeRoster(ecrireLeRoster([entry('h0'), avecPsy([inconnu, connu])]));
     expect(lu?.heros.map((e) => e.hero.id), 'aucun héros perdu').toEqual(['h0', 'h1']);
     expect(lu?.heros[1].hero).toEqual(attendu);
-    expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU] });
+    expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], doctrines: [] });
     expect(nommerLesRetraits(lu!.retraits!)).toBe(t('elagage.groupes', { ids: GROUPE_INCONNU }));
     const importe = rosterImport(rosterExport(avecPsy([inconnu, connu])));
     expect(importe.entry?.hero).toEqual(attendu);
-    expect(importe.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU] });
+    expect(importe.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], doctrines: [] });
   });
 
   it('Cibles connues : rien retiré', () => {
@@ -104,7 +104,7 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
     for (const [champs, attendu] of cas) {
       const lu = lireLeRoster(ecrireLeRoster([malForme(champs)]));
       expect(lu?.heros[0].hero).toEqual({ ...hero('h1'), ...attendu });
-      expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU] });
+      expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], doctrines: [] });
     }
   });
 
@@ -112,7 +112,7 @@ describe('roster — Trait psychologique à Cible hors de `groups.json` (#1463 L
     const vide = { type: 'haine', cible: '' };
     const lu = lireLeRoster(ecrireLeRoster([avecPsy([vide, connu, inconnu])]));
     expect(lu?.heros[0].hero).toEqual(avecPsy([connu]).hero);
-    expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU] });
+    expect(lu?.retraits).toEqual({ regles: [], etats: [], groupes: [GROUPE_INCONNU], doctrines: [] });
     const seule = lireLeRoster(ecrireLeRoster([avecPsy([vide])]));
     expect(seule?.heros[0].hero).toEqual(avecPsy([]).hero);
     expect(seule?.retraits).toBeNull();
@@ -158,7 +158,7 @@ describe('roster — export / import (portabilité, sous `FORMAT_EXPORT_HEROS`)'
     const res = rosterImport(rosterExport(porteur('h1', ETAT_CONNU, ETAT_INCONNU)));
     expect(res.error).toBeUndefined();
     expect(res.entry?.hero.conditions).toEqual([{ id: ETAT_CONNU, value: 1 }]);
-    expect(res.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [] });
+    expect(res.retraits).toEqual({ regles: [], etats: [ETAT_INCONNU], groupes: [], doctrines: [] });
     expect(rosterImport(rosterExport(porteur('h1', ETAT_CONNU))).retraits, 'un héros connu entier ne rend aucun retrait').toBeUndefined();
   });
 

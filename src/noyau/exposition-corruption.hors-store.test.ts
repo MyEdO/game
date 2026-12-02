@@ -120,13 +120,13 @@ describe('Exposition à la Corruption en combat — LDB 19 l.29', () => {
 describe('Exposition : le chemin direct et la reprise d’un contexte porté posent la même chose (#1508)', () => {
   it('direct, par la porte d’une feuille (`applyLeafOps`)', () => {
     const { H } = setup();
-    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [EXPOSITION] }, { idNeuf: idsDeTest, rng: battleRng() });
+    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [EXPOSITION] }, { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
     expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
   });
 
   it('repris, après un aller-retour JSON du contexte porté (`ctxRepris`)', () => {
     const { H } = setup();
-    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ idNeuf: idsDeTest, rng: battleRng() })));
+    const porte = JSON.parse(JSON.stringify(porterOpsCtx({ auteurId: null, idNeuf: idsDeTest, rng: battleRng() })));
     applyOps(combattant(H.id), [EXPOSITION], ctxRepris(get, banc.setState, porte)!);
     expect(get().pendingCorruption).toMatchObject({ heroId: H.id, ...PENDING_MINEURE });
   });
@@ -159,7 +159,7 @@ describe('Exposition à la Difficulté imprimée par la source (ZI 13 l.197, l.2
 
   it('nature laissée au joueur : la Difficulté imposée survit à son choix', () => {
     const { H } = setup();
-    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', difficulty: 'accessible' }] }, { idNeuf: idsDeTest, rng: battleRng() });
+    applyLeafOps(get, banc.setState, combattant(H.id), { type: 'ops', ops: [{ op: 'corruptionExposure', level: 'mineure', difficulty: 'accessible' }] }, { auteurId: null, idNeuf: idsDeTest, rng: battleRng() });
     get().jetRegler('corruption', 'nature', 'spirituelle');
     expect(get().pendingCorruption).toMatchObject({ nature: 'spirituelle', test: { skill: { id: 'calme' }, difficulty: 'accessible' } });
   });

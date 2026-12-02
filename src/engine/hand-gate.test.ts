@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import type { Combatant, Main } from './types';
 import { applyOps } from './ops';
 import { attackHandGate } from './combat';
-import { addCondition, removeCondition } from './conditions';
+import { removeCondition, poserEtatAAuteur } from './conditions';
 import { makeRNG } from './dice';
 import { blessuresSurLeProfil, blessuresDeBase } from './combattantDeTest.testkit';
 
@@ -26,24 +26,24 @@ function hero(p: Partial<Combatant> = {}): Combatant {
 describe("op:'handGate' — marqueur PAR-MAIN keyé par la Localisation du coup (convention DROITIER)", () => {
   it('brasD → main, brasG → off (comme `disarm`)', () => {
     const cd = hero();
-    applyOps(cd, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(cd, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
     expect(cd.handGates).toEqual(['main']);
     const cg = hero();
-    applyOps(cg, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
+    applyOps(cg, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
     expect(cg.handGates).toEqual(['secondaire']);
   });
 
   it('idempotent : un 2ᵉ Critique sur la MÊME main ne duplique pas le marqueur', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
     expect(c.handGates).toEqual(['main']);
   });
 
   it('les deux mains peuvent être gatées (deux Critiques distincts)', () => {
     const c = hero();
-    applyOps(c, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
-    applyOps(c, [{ op: 'handGate' }], { idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasD' });
+    applyOps(c, [{ op: 'handGate' }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), location: 'brasG' });
     expect(new Set(c.handGates)).toEqual(new Set(['main', 'secondaire']));
   });
 });
@@ -75,7 +75,7 @@ describe('attackHandGate — gate actif = marqueur présent (durée purgée par 
 describe('removeCondition — l\'Hémorragique tombé à 0 PURGE les marqueurs de main (le gate suit l\'État)', () => {
   it('tant qu\'il reste des pions Hémorragique, le marqueur tient ; à 0, il est purgé', () => {
     const c = hero({ handGates: ['main', 'secondaire'] });
-    addCondition(c, 'hemorragique', 2);
+    poserEtatAAuteur(c, 'hemorragique', 2, null);
     removeCondition(c, 'hemorragique', 1, []); // reste 1 pion
     expect(c.handGates).toEqual(['main', 'secondaire']);
     removeCondition(c, 'hemorragique', 1, []); // 0 → purge

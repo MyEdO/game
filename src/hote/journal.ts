@@ -37,6 +37,8 @@ function texteDeLEntree(e: EntreeDuJournal): string | null {
     case 'jet': return texteDuJet(e);
     case 'opposition': return texteDeLOpposition(e);
     case 'coup': return texteDuCoup(e);
+    case 'incantation': return texteDeLIncantation(e);
+    case 'focalisation': return texteDeLaFocalisation(e);
     case 'de': return t(e.nom ? 'casc.dieTrace' : 'casc.dieTraceAnon', {
       ...(e.nom != null ? { who: e.nom } : {}),
       label: e.libelle ?? t('casc.dieTraceLabel'),
@@ -221,6 +223,31 @@ function teteDuCoup(e: EntreeDuCoup): string {
   }
 }
 
+/** La ligne d'une incantation. LDB 46 l.22-24, l.31 ; VDM 02 l.55 */
+function texteDeLIncantation(e: Extract<EntreeDuJournal, { sorte: 'incantation' }>): string {
+  const i = e.issue;
+  const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
+  switch (i.id) {
+    case 'echec': return t('incantation.echec', nom);
+    case 'sousLeNi': return t('incantation.sousLeNi', { ...nom, dr: i.dr, ni: i.ni });
+    case 'lance': return t('incantation.lance', { ...nom, dr: i.dr });
+    case 'puissanceTotale': return t('incantation.puissanceTotale', nom);
+    case 'nonMaitrisee': return t('incantation.nonMaitrisee', { ...nom, competence: testSkillLabel(i.competence) });
+  }
+}
+
+/** La ligne d'un Round de Focalisation. LDB 46 l.128-132 ; LDB 17 l.68 */
+function texteDeLaFocalisation(e: Extract<EntreeDuJournal, { sorte: 'focalisation' }>): string {
+  const i = e.issue;
+  const nom = { name: e.lanceur, sort: refLabel('spells', e.sort) };
+  switch (i.id) {
+    case 'reussie': return t('focalisation.reussie', { ...nom, dr: i.dr });
+    case 'echec': return t('focalisation.echec', nom);
+    case 'forcee': return t('focalisation.forcee', { name: e.lanceur });
+    case 'nonMaitrisee': return t('focalisation.nonMaitrisee', { name: e.lanceur, competence: testSkillLabel(i.competence) });
+  }
+}
+
 /** Le libellé de ce qui a mitigé les Dégâts d'une touche. AA 10 l.98 */
 function libelleDeMitigation(touche: ToucheDuCoup): string {
   const s = touche.structure;
@@ -291,7 +318,7 @@ export function tonDeLEntree(e: EntreeDuJournal): RecapTone {
   switch (e.sorte) {
     case 'fait': return tonDuFait(e.fait);
     case 'ligne': return e.ton ?? 'neutre';
-    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': return 'neutre';
+    case 'donnee': case 'jet': case 'opposition': case 'de': case 'coup': case 'incantation': case 'focalisation': return 'neutre';
   }
 }
 

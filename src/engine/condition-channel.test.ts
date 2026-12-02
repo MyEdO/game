@@ -7,7 +7,7 @@ import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import type { Combatant } from './types';
 import { applyOps, type GameOp } from './ops';
-import { addCondition, hasCondition, releaseConditionLocks, COND } from './conditions';
+import { addCondition, hasCondition, releaseConditionLocks, COND, poserEtatAAuteur } from './conditions';
 import type { FaitApplique } from './faits';
 import { desDuTest } from './dice.testkit';
 import { blessuresDeBase, blessuresSurLeProfil } from './combattantDeTest.testkit';
@@ -24,7 +24,7 @@ function hero(p: Partial<Combatant> = {}): Combatant {
   }) as Combatant;
 }
 
-const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { idNeuf: idsDeTest, rng: desDuTest, now: 0 });
+const appliquer = (c: Combatant, ops: GameOp[]) => applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, now: 0 });
 const etats = (faits: FaitApplique[]) => faits.filter((f) => f.genre === 'etat');
 
 describe("op 'condition' → fait `etat`", () => {
@@ -65,7 +65,7 @@ describe("op 'removeCondition' → fait `etat` négatif, mesuré au retrait effe
   // LDB 16 l.76, l.78
   it('une demande de 2 sur UN seul pion : la ligne dit 1, le fait vaut −1, puis la sortie de l’État', () => {
     const c = hero();
-    addCondition(c, COND.empoisonne, 1);
+    poserEtatAAuteur(c, COND.empoisonne, 1, null);
     const lignes = appliquer(c, [{ op: 'removeCondition', id: { id: COND.empoisonne }, value: 2 }]);
     const faits = faitsDe(lignes);
     expect(lignes.map((e) => e.sorte), 'une entrée par fait, aucune prose').toEqual(['fait', 'fait']);
@@ -99,7 +99,7 @@ describe('les autres sources de mouvement d’État', () => {
   // LDB 18 ; LDB 16 l.109
   it('un verrou levé par un acte de soin rend la PERTE de son État, puis sa sortie', () => {
     const c = hero();
-    addCondition(c, COND.hemorragique, 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
+    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } });
     const lignes = releaseConditionLocks(c, 'medicalAid');
     const faits = faitsDe(lignes);
     expect(lignes).toHaveLength(2);

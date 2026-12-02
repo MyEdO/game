@@ -192,7 +192,7 @@ describe('Effets curés — suffocation (lus de SpellData.effects)', () => {
   });
   it('op suffocate : pose l’effet porteur à la durée du sort', () => {
     const c = mk({ activeEffects: [] });
-    applyOps(c, [{ op: 'suffocate' }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4 });
+    applyOps(c, [{ op: 'suffocate' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Ombres étrangleuses', defaultDurationRounds: 4 });
     expect(c.activeEffects?.find((e) => e.suffocates)?.duration).toEqual({ scale: "rounds", left: 4 });
   });
 });

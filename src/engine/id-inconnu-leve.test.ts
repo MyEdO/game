@@ -21,6 +21,7 @@ import {
   etatNonCumulable,
   soinDeDetermination,
   etatsPortesInconnus,
+  poserEtatAAuteur,
 } from './conditions';
 import { conditionIds } from '../data';
 import { t } from '../i18n';
@@ -87,7 +88,7 @@ describe('conditions — un id d’État hors du registre lève', () => {
 
   it('un id du registre se pose, se lit et se retire', () => {
     const c = porteur();
-    addCondition(c, connu);
+    poserEtatAAuteur(c, connu, 1, null);
     expect(hasCondition(c, connu)).toBe(true);
     expect(stacks(c, connu)).toBe(1);
     removeCondition(c, connu, 1, []);

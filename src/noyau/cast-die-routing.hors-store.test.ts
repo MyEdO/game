@@ -28,7 +28,7 @@ const mk = (id: string, kind: Combatant['kind'] = 'heros'): Combatant => (blessu
 const T = 45;
 const rateTR = { roll: 88, target: T, sl: -4, success: false, isDouble: true };
 /** Incantation ENNEMIE figée = l'« attaquant » des deux Tests opposés. */
-const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+const ENEMY_CAST = { cast: true, roll: 20, target: 50, sl: 3, isCritical: false, isFumble: false };
 const CHOISI = 11; // ≤ cible (45) : le dé de l'exemple Salundra (LDB 17 l.70)
 
 const st = () => banc.getState() as unknown as Record<string, (...a: unknown[]) => void>;

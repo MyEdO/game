@@ -6,7 +6,7 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "S'érigeant fièrement au cœur du Vieux Monde, le Reikland est la plus riche et la plus puissante des grandes provinces de l'Empire. Réputé pour ses ingénieurs, sorciers et marchands, et pour être le berceau du Culte de Sigmar, c'est un royaume de montagnes grandioses, de rivières sinueuses, de sombres forêts et d'importants centres de commerce. Depuis son trône dans la cité d'Altdorf, l'Empereur Karl Franz Ier règne, non seulement sur le Reikland, mais sur tout l'Empire qui s'étend bien au-delà.\n\nLe Reikland s'étend dans l'ombre des inhospitalières Montagnes Grises. Ses plaines sont entièrement boisées, à l'exception des régions défrichées autour de la multitude de villes et villages prospères de la grande province. Il ne possède pas de littoral, mais le Reik – le plus grand fleuve du Vieux Monde, qui définit la et plupart profonddes que frontières des flottes est entières et nord de du navires Reikland, de guerre est si et large de vaisseaux marchands le sillonnent.\n\nUne grande partie des terres bordant le Reik est inondée et marécageuse, avec de vastes étendues de tourbières, de marais et de plaines boueuses et dangereuses, dont la plus grande est le marais Grootscher, à la frontière entre le Wasteland et l'Ouest. Plus à l'intérieur des terres, le Reikland s'élève vers les collines escarpées de Skaag et les Hägercrybs hantées, deux hautes terres boisées qui dissimulent des régions isolées presque épargnées par la main de l'homme. Les forêts finissent par s'évanouir tandis que la terre s'élève vers les Montagnes Grises, la frontière naturelle du Reikland avec la Bretonnie au sud, et s'ouvre sur une vaste étendue de collines fertiles et de prairies connues sous le nom de Vorbergland.",
+    "desc": "S'érigeant fièrement au cœur du Vieux Monde, le Reikland est la plus riche et la plus puissante des grandes provinces de l'Empire. Réputé pour ses ingénieurs, sorciers et marchands, et pour être le berceau du Culte de Sigmar, c'est un royaume de montagnes grandioses, de rivières sinueuses, de sombres forêts et d'importants centres de commerce. Depuis son trône dans la cité d'Altdorf, l'Empereur Karl Franz Ier règne, non seulement sur le Reikland, mais sur tout l'Empire qui s'étend bien au-delà.\n\nLe Reikland s'étend dans l'ombre des inhospitalières Montagnes Grises. Ses plaines sont entièrement boisées, à l'exception des régions défrichées autour de la multitude de villes et villages prospères de la grande province. Il ne possède pas de littoral, mais le Reik – le plus grand fleuve du Vieux Monde, qui définit la plupart des frontières est et nord du Reikland, est si large et profond que des flottes entières de navires de guerre et de vaisseaux marchands le sillonnent.\n\nUne grande partie des terres bordant le Reik est inondée et marécageuse, avec de vastes étendues de tourbières, de marais et de plaines boueuses et dangereuses, dont la plus grande est le marais Grootscher, à la frontière entre le Wasteland et l'Ouest. Plus à l'intérieur des terres, le Reikland s'élève vers les collines escarpées de Skaag et les Hägercrybs hantées, deux hautes terres boisées qui dissimulent des régions isolées presque épargnées par la main de l'homme. Les forêts finissent par s'évanouir tandis que la terre s'élève vers les Montagnes Grises, la frontière naturelle du Reikland avec la Bretonnie au sud, et s'ouvre sur une vaste étendue de collines fertiles et de prairies connues sous le nom de Vorbergland.",
     "source": {
       "book": "livre-de-base",
       "page": 267
@@ -408,9 +408,9 @@
     }
   },
   {
-    "id": "dunkerlberg",
+    "id": "dunkelberg",
     "type": "locations",
-    "label": "Dunkerlberg",
+    "label": "Dunkelberg",
     "parent": {
       "id": "altdorf-et-les-villes-libres"
     },
@@ -573,6 +573,314 @@
     }
   },
   {
+    "id": "essel",
+    "type": "locations",
+    "label": "Essel",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "tahme",
+    "type": "locations",
+    "label": "Tahme",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "fielbach",
+    "type": "locations",
+    "label": "Fielbach",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "geetberg",
+    "type": "locations",
+    "label": "Geetberg",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "pfront",
+    "type": "locations",
+    "label": "Pfront",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "garmdek",
+    "type": "locations",
+    "label": "Garmdek",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "prie",
+    "type": "locations",
+    "label": "Prie",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "kalegan",
+    "type": "locations",
+    "label": "Kalegan",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "gient",
+    "type": "locations",
+    "label": "Gient",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "gerlbach",
+    "type": "locations",
+    "label": "Gerlbach",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "jettenberg",
+    "type": "locations",
+    "label": "Jettenberg",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
+    "id": "hallt",
+    "type": "locations",
+    "label": "Hallt",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hallt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a7d0ff84fa3846d7"
+        }
+      ]
+    },
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 4
+    }
+  },
+  {
+    "id": "bogensee",
+    "type": "locations",
+    "label": "Bögensee",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "ennemi-dans-l-ombre",
+      "page": 130
+    }
+  },
+  {
+    "id": "schrabwald",
+    "type": "locations",
+    "label": "Schrabwald",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 26
+    }
+  },
+  {
+    "id": "havelfurt",
+    "type": "locations",
+    "label": "Havelfurt",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 14
+    }
+  },
+  {
+    "id": "siedlung",
+    "type": "locations",
+    "label": "Siedlung",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 278
+    }
+  },
+  {
+    "id": "bruckthin",
+    "type": "locations",
+    "label": "Bruckthin",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "aventures-a-ubersreik-1",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "partie-4-reunion-avec-andreas",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "529cdd8b355c82ae"
+        }
+      ]
+    },
+    "source": {
+      "book": "aventures-a-ubersreik-1",
+      "page": 125
+    }
+  },
+  {
+    "id": "prieze",
+    "type": "locations",
+    "label": "Prieze",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 271
+    }
+  },
+  {
+    "id": "badenborn",
+    "type": "locations",
+    "label": "Badenborn",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 271
+    }
+  },
+  {
+    "id": "buxhead",
+    "type": "locations",
+    "label": "Buxhead",
+    "parent": {
+      "id": "altdorf-et-les-villes-libres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 271
+    }
+  },
+  {
     "id": "les-bastions-et-forteresses",
     "type": "locations",
     "label": "Les bastions et forteresses",
@@ -646,6 +954,104 @@
     }
   },
   {
+    "id": "chateau-grauenberg",
+    "type": "locations",
+    "label": "Château Grauenberg",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-lieu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a2d7a17517e7d542"
+        }
+      ]
+    },
+    "source": {
+      "book": "nuits-agitees-et-dures-journees",
+      "page": 54
+    }
+  },
+  {
+    "id": "chateau-reikguard",
+    "type": "locations",
+    "label": "Château Reikguard",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chateau-reikguard",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4aa9fa961cdabd59"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 27
+    }
+  },
+  {
+    "id": "chateau-wittgenstein",
+    "type": "locations",
+    "label": "Château Wittgenstein",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chapitre-7-chateau-wittgenstein",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f20366fa93ccc94"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 84
+    }
+  },
+  {
+    "id": "fort-du-sang",
+    "type": "locations",
+    "label": "Fort du Sang",
+    "parent": {
+      "id": "les-bastions-et-forteresses"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 14
+    }
+  },
+  {
     "id": "les-villages-hameaux-et-sites-sacres",
     "type": "locations",
     "label": "Les villages,  hameaux et sites sacrés",
@@ -716,6 +1122,216 @@
     "source": {
       "book": "livre-de-base",
       "page": 286
+    }
+  },
+  {
+    "id": "mellerfelden",
+    "type": "locations",
+    "label": "Mellerfelden",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "page": 10
+    }
+  },
+  {
+    "id": "penzkirchen",
+    "type": "locations",
+    "label": "Penzkirchen",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 66
+    }
+  },
+  {
+    "id": "walfen",
+    "type": "locations",
+    "label": "Walfen",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 75
+    }
+  },
+  {
+    "id": "skaggerdorf",
+    "type": "locations",
+    "label": "Skaggerdorf",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 277
+    }
+  },
+  {
+    "id": "drakenburg",
+    "type": "locations",
+    "label": "Drakenburg",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "boite-d-initiation",
+      "page": 4
+    }
+  },
+  {
+    "id": "blutroch",
+    "type": "locations",
+    "label": "Blutroch",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 75
+    }
+  },
+  {
+    "id": "mackenstein",
+    "type": "locations",
+    "label": "Mackenstein",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "monuments-du-reikland",
+      "page": 11
+    }
+  },
+  {
+    "id": "oberwald",
+    "type": "locations",
+    "label": "Oberwald",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "monuments-du-reikland",
+      "page": 11
+    }
+  },
+  {
+    "id": "stromdorf",
+    "type": "locations",
+    "label": "Stromdorf",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "altdorf-couronne-de-l-empire",
+      "page": 173
+    }
+  },
+  {
+    "id": "stirgau",
+    "type": "locations",
+    "label": "Stirgau",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "livre-de-base",
+      "page": 25
+    }
+  },
+  {
+    "id": "grissenwald-hameau",
+    "type": "locations",
+    "label": "Grissenwald",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grissenwald",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "14797790083bfa97"
+        }
+      ]
+    },
+    "source": {
+      "book": "mort-sur-le-reik",
+      "page": 39
+    }
+  },
+  {
+    "id": "grand-hospice",
+    "type": "locations",
+    "label": "Grand Hospice",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-hospice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9047980ba524bcb6"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-2",
+      "page": 69
+    }
+  },
+  {
+    "id": "uhland",
+    "type": "locations",
+    "label": "Uhland",
+    "parent": {
+      "id": "les-villages-hameaux-et-sites-sacres"
+    },
+    "prefix": null,
+    "suffix": null,
+    "source": {
+      "book": "zoo-imperial",
+      "page": 52
     }
   },
   {
@@ -804,6 +1420,86 @@
     "source": {
       "book": "livre-de-base",
       "page": 287
+    }
+  },
+  {
+    "id": "tertre-de-krell",
+    "type": "locations",
+    "label": "Tertre de Krell",
+    "parent": {
+      "id": "sites-anciens-et-ruines-terrifiantes"
+    },
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tertre-de-krell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9782964e80bbde75"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 70
+    }
+  },
+  {
+    "id": "nuln",
+    "type": "locations",
+    "label": "Nuln",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geographie",
+          "secOcc": 3,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c89794b6212b534"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 11
+    }
+  },
+  {
+    "id": "carroburg",
+    "type": "locations",
+    "label": "Carroburg",
+    "parent": null,
+    "prefix": null,
+    "suffix": null,
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carroburg",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e5c08b7b31d37508"
+        }
+      ]
+    },
+    "source": {
+      "book": "archives-de-l-empire-1",
+      "page": 10
     }
   }
 ]

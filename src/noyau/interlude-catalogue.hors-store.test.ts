@@ -190,7 +190,7 @@ describe('Convalescence — le Trait psychologique est une cible choisie (ADE II
     pratiquer(banc.getState, heroId, 'convalescence', { traitPsy: 'peur' });
     expect(banc.getState().pendingActivity?.activityId, 'témoin : le jet s’ouvre').toBe('convalescence');
     const h = heros(banc, heroId);
-    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { idNeuf: idsDeTest, rng: makeRNG(1) }); // la Peur part entre l'ouverture et la confirmation
+    applyOps(h, [{ op: 'removePsychTrait', psychType: { id: 'peur' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) }); // la Peur part entre l'ouverture et la confirmation
     banc.setState((s) => ({ party: [...s.party] }));
     const avant = banc.getState().journal.length;
     confirmer(banc, true, 1);

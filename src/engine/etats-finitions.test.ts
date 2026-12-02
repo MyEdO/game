@@ -26,7 +26,7 @@ describe('Finitions d\'États (LDB 16)', () => {
 
   it('testMod (Malédiction de malchance −10) : stacke par-dessus l\'État, hors non-cumul/ignoreState', () => {
     const c = C({ conditions: [] });
-    applyOps(c, [{ op: 'testMod', amount: -10 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction de malchance', defaultDurationRounds: 9999 });
+    applyOps(c, [{ op: 'testMod', amount: -10 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction de malchance', defaultDurationRounds: 9999 });
     expect(testStatePenalty(c)).toBe(-10); // tests hors combat
     expect(combatTestPenalty(c)).toBe(-10); // tests de combat
     addCondition(c, 'sonne'); // État −10 → STACKE avec le −10 du Sort (sources distinctes)

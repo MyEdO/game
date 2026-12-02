@@ -62,7 +62,7 @@ export const TABLES = {
       if (!def || !wr || !h) return {};
       // ÉVITÉ : le dé garde sa ligne et la conséquence DIT l'issue (patron `authorPerils`).
       if (!step.result.success) return { applique: [ligneDeTexte(t('out.rienNAdvient', { label: wr.label }), { ton: 'neutre' })] };
-      const lignes = applyOps(h, wr.ops, { idNeuf: get().forgerUnId,
+      const lignes = applyOps(h, wr.ops, { idNeuf: get().forgerUnId, auteurId: null,
         rng: battleRng(), label: wr.label, now: get().gameTime, source: { kind: 'activite', id: def.id },
       });
       set({ party: [...get().party] });

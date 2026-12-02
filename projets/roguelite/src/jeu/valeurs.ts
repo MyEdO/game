@@ -14,9 +14,9 @@ import {
   type FluxDEpreuve,
   type Designation,
   type QualiteDeRepos,
-  type DoctrineId,
   type HealMode,
   type IconId,
+  type Id,
   TAILLE_DU_GROUPE,
 } from '../noyau';
 
@@ -139,7 +139,7 @@ export const RANG_DU_ROLE: Record<Role, Rang> = { front: 'devant', eclaireur: 'd
  *  le noyau déduit du héros. `meute` (une bête), `horde` (un esprit absent), `embuscade` (la charge d'un embusqué) et
  *  `standard` (le défaut neutre) ne décrivent pas un aventurier ; `artillerie`, que le noyau déduit d'un lanceur, double
  *  `tirailleurs` pour un héros. */
-export const CONSIGNES: readonly { doctrine: DoctrineId | null; nom: string; bulle: string }[] = [
+export const CONSIGNES: readonly { doctrine: Id<'doctrine'> | null; nom: string; bulle: string }[] = [
   { doctrine: null, nom: 'À son idée', bulle: 'Combat selon ce qu’il porte et ce qu’il sait faire.' },
   { doctrine: 'soldats', nom: 'Tenir la ligne', bulle: 'Cherche le contact et reste au coude à coude avec les siens.' },
   { doctrine: 'tirailleurs', nom: 'Harceler', bulle: 'Garde ses distances, recule devant l’ennemi et vise les plus dangereux.' },

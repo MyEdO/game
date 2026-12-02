@@ -4,14 +4,13 @@
  * sort, ré-application « un par Round » via effet actif porteur.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyCast, overcastTargetCandidates } from './combatFlow';
 import { herosDeScenario, groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { findSpellById } from '../data';
 import { applyOps } from '../engine/ops';
-import { addTimedCondition, addCondition, endOfRound, hasCondition } from '../engine/conditions';
+import { addTimedCondition, addCondition, endOfRound, hasCondition, poserEtatAAuteur } from '../engine/conditions';
 import { makeRNG } from '../engine/dice';
 import type { Combatant } from '../engine/types';
 import type { CastResult } from '../engine/magic';
@@ -23,7 +22,7 @@ import { texteDe } from '../engine/journal.testkit';
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
-const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false, log: ligneDeTexte('lancé') });
+const okRes = (sl: number): CastResult => ({ cast: true, roll: 21, target: 70, sl, isCritical: false, isFumble: false });
 
 function pair() {
   const [priest, ally] = groupeDeScenario(idsDeTest, 'pretre', 'soldat');
@@ -55,7 +54,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 
   it('op condition.durationRounds → addTimedCondition (Régurgitation : Sonné 1d10 Rounds)', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { idNeuf: idsDeTest, rng: makeRNG(2) });
+    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, durationRounds: { dice: { n: 1, sides: 10 } } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(2) });
     const inst = c.conditions.find((x) => x.id === 'sonne')!;
     expect(inst.roundsLeft).toBeGreaterThanOrEqual(1);
     expect(inst.roundsLeft).toBeLessThanOrEqual(10);
@@ -65,7 +64,7 @@ describe('États à durée (ConditionInstance.roundsLeft)', () => {
 describe('États récurrents (« un par Round »)', () => {
   it('op condition.perRound : ré-appliqué chaque fin de Round pendant la durée du sort', () => {
     const c = pair().ally;
-    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction', defaultDurationRounds: 2 });
+    applyOps(c, [{ op: 'condition', id: { id: 'hemorragique' }, perRound: true }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Malédiction', defaultDurationRounds: 2 });
     expect(hasCondition(c, 'hemorragique')).toBe(false); // récurrent : agit en fin de Round
     endOfRound(c, makeRNG(1), idsDeTest);
     // fin de Round 1 : +1 Hémorragique (le saignement immédiat tick aussi via endOfRound → PB)
@@ -82,7 +81,7 @@ describe('États récurrents (« un par Round »)', () => {
     c.items = [];
     // Durée 1 Round portée à 3 par Surincantation de Durée → 3 Rations (1 par Round actif).
     applyOps(c, [{ op: 'perRound', ops: [{ op: 'giveTrapping', objet: { id: 'ration' } }] }],
-      { idNeuf: idsDeTest, rng: desDuTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
+      { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Récolte de Rhya', defaultDurationRounds: 3 });
     expect((c.items ?? []).filter((it) => it.trappingId === 'ration').length).toBe(0); // rien à l'incantation
     endOfRound(c, makeRNG(1), idsDeTest);
     endOfRound(c, makeRNG(1), idsDeTest);
@@ -123,7 +122,7 @@ describe('overcastTargetCandidates — cibles supplémentaires proposables (moda
   it('bénéfique : le lanceur et un allié Inconscient restent proposables (un soin le réveille), un mort non', () => {
     const caster = stub('w', 'heros', 0);
     const ko = stub('h2', 'heros', 1, 0);
-    addCondition(ko, 'inconscient', 1);
+    poserEtatAAuteur(ko, 'inconscient', 1, null);
     const dead = { ...stub('h3', 'heros', 2), dead: true };
     const ids = overcastTargetCandidates(null, [caster, stub('h1', 'heros', 3), ko, dead], caster, 'h1', findSpellById('benediction-de-guerison')!, 'blessing', 0).map((c) => c.id);
     expect(ids).toEqual(['w', 'h2']);
