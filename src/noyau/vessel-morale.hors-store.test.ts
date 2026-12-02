@@ -60,9 +60,20 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
 
   it('#1652 — le facteur « nourriture-biscuits-de-mer » tire −1d10 au recalcul hebdomadaire (MDG 14 l.143, l.166)', () => {
     const vessel = { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } };
-    const r = resolveVesselWeek(vessel, { gold: 0, silver: 0, brass: 0 }, null, 1, false, { int: () => 4 });
-    expect(r.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
-    expect(r.after).toBe(71);
+    const a = banc.getState().catalogue;
+    const document = a['crew-morale.json'];
+    const b = catalogueDeTest({
+      ...a,
+      'crew-morale.json': { ...document, factors: document.factors.map((f) => f.id === 'nourriture-biscuits-de-mer'
+        ? { ...f, label: 'Biscuits du catalogue B', effect: { ...f.effect, dice: { n: 2, sides: 10 } } }
+        : f) },
+    });
+    const [semaineA, semaineB, retour] = [a, b, a].map((cat) => resolveVesselWeek(
+      vessel, { gold: 0, silver: 0, brass: 0 }, null, 1, false, { int: () => 4 }, cat,
+    ));
+    expect(semaineA.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
+    expect(semaineB.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'Biscuits du catalogue B', rolled: -8 }]);
+    expect([semaineA.after, semaineB.after, retour.after]).toEqual([71, 67, 71]);
   });
 
   it('sans navire (vessel null) → aucun effet, aucun plantage', () => {
