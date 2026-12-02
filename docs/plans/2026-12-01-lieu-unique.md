@@ -269,6 +269,15 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   `renouvelerLeReposDuLieu` disparaît (le niveau `apporte` la qualité) ; `sejoursPasses` garde des `RefDeLieu`.
 - Une rencontre entre compagnies se lance entre les compagnies de même `position.lieu` (#5212) ; le tour qui la
   déclenche est #5221.
+- **Amendement L3f (#5474) : la compagnie jouée.** L'écran du lieu joue une autre compagnie
+  (`fenetreChoisir('ecranDuLieu', 'jouer', compagnie)`, `jouerLaCompagnie`) : le groupe engagé passe à la réserve de
+  la compagnie qu'il quitte, sans logement, et la compagnie choisie devient la compagnie du groupe, son groupe engagé
+  vide et hors de toute scène (`enSceneDepuis` à `null`) ; personne ne change de lieu. Le choix est refusé pour une
+  compagnie à aucun lieu de la carte, dans un jeu sans réserve et tant que l'entretien attend ; le combat, la route et
+  la scène ferment l'écran. Une compagnie se forme au lieu où se tient le groupe (`creerLaCompagnie`), jamais en route.
+  Un héros ne passe d'une compagnie à une autre (`refusDeChangerDeCompagnie`) qu'entre deux compagnies de même
+  `position.lieu`, deux compagnies hors de la carte se tenant ensemble, et jamais depuis ou vers la compagnie du
+  groupe en route.
 
 ### 3.6 Effets et Conditions
 

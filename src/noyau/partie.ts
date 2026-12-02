@@ -35,7 +35,7 @@ import { detientLAutoriteDuJeu } from './netOwnership';
 import { testJeteEnVue, testsJetesMasques } from './jetsEnVue';
 import { cloturer, jouerFlowEntier, refusDOuvrirLeFlow, relireLesConditionsDEtat, runFlow } from './combatEffects';
 import { surfaceTientLaMain } from './modalArbiter';
-import { refusComposition, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
+import { refusComposition, refusDEntretienDu, renvoyerLesHeros, transfererLeReserviste, type PorteeDeSuccession } from './partyFlow';
 import { gabaritDObjet, type DotationResolue } from '../engine/items';
 import { membresDeLaCompagnieDuGroupe } from './compagnies';
 import { patchAvecIdsNeufs } from './idsDuMonde';
@@ -48,7 +48,7 @@ import type { ReposDAuberge } from './worldMap';
 function refusDeGererUnLieuDeReserve(s: Jeu): string | null {
   if (!detientLAutoriteDuJeu(s)) return t('coop.intentRefused');
   if (surfaceTientLaMain(s)) return t('jouerAction.refus.mainTenue');
-  return refusComposition(s) ?? (s.suspendedCascades.some((cascade) => cascade.purpose === 'upkeep') ? t('jet.ferme.etapesDues') : null);
+  return refusComposition(s) ?? refusDEntretienDu(s);
 }
 
 function preparerLaPoseDuRepos(s: Jeu, ref: Required<RefDeLieu>, rest: ReposDAuberge) {

@@ -9,6 +9,7 @@ import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { actorIn } from './monde/combatants';
+import { t } from '../i18n';
 
 /** L'id de la compagnie du groupe, née avec l'état (`etatInitialDuJeu`) ; hors de la forme des ids forgés
  *  (`forgerUnId`). MyEdO/game#5474 */
@@ -46,6 +47,10 @@ export const reserveDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>
  *  MyEdO/game#5474 */
 export const positionDuGroupe = (s: Pick<Jeu, 'compagnies' | 'compagnieDuGroupe'>): RefDeLieu | null =>
   compagnieParId(s, s.compagnieDuGroupe)?.position ?? null;
+
+/** Le refus d'un geste sur la position ou la composition de la compagnie du groupe tant qu'elle est en route
+ *  (`travelPlan`), ou `null`. MyEdO/game#5474 */
+export const refusEnRoute = (s: Pick<Jeu, 'travelPlan'>): string | null => (s.travelPlan ? t('carte.refus.enRoute') : null);
 
 /** Le patch qui pose `position` à la compagnie du groupe, seule changée : l'écriture unique de la position du groupe.
  *  MyEdO/game#5474 */

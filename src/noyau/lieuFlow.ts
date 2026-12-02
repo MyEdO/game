@@ -2,7 +2,8 @@
  * LE LIEU OÙ SE TIENT LE GROUPE (#3534) : l'arrivée d'un trajet, qui pose le lieu et ouvre son écran sans entrer dans
  * sa scène ; « Explorer », la sortie de l'écran, qui entre dans la scène du lieu ; le geste qui rouvre l'écran ; et
  * l'entrée à un point d'intérêt du plan du lieu, qui mène à sa scène (#3611, `fenetreChoisir('ecranDuLieu', 'entrer', …)`) ;
- * l'op du monde `deplacerCompagnie`, qui pose la position de la compagnie du groupe (#5474).
+ * l'op du monde `deplacerCompagnie`, qui pose la position de la compagnie du groupe, et le choix d'une autre compagnie à
+ * jouer (`fenetreChoisir('ecranDuLieu', 'jouer', …)`, #5474).
  */
 import type { IdDEtablissement } from '../lib/idDeLieu';
 import type { Get, Set } from './flowTypes';
@@ -10,7 +11,9 @@ import type { Jeu } from './etat';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { ActionsDuNoyau } from './actionsDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
-import { avecLaPosition } from './compagnies';
+import { avecLaPosition, compagnieParId, refusEnRoute } from './compagnies';
+import type { IdDeCompagnie } from './designations';
+import { jouerLaCompagnie, refusDEntretienDu } from './partyFlow';
 import {
   lieuDuGroupe,
   refusDuNoeud,
@@ -48,7 +51,7 @@ type EtatDuDeplacement = Pick<Jeu, 'travelPlan' | 'worldMap' | 'compagnies' | 'c
 /** Le refus pur de l'op `o` sur l'état `s` : le groupe en route, ou un nœud absent de la carte de l'état ; `null` : elle se
  *  joue. */
 export const refusDuDeplacement = (o: OpDeDeplacement, s: Pick<Jeu, 'travelPlan' | 'worldMap'>): string | null =>
-  (s.travelPlan ? t('carte.refus.enRoute') : o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
+  refusEnRoute(s) ?? (o.vers === null ? null : refusDuNoeud(s, refDeLieuDe(o.vers)));
 
 /** L'état où l'op `o` s'est jouée : la position de la compagnie du groupe (`avecLaPosition`), l'écran du lieu fermé hors
  *  des lieux ; une op refusée (`refusDuDeplacement`) le laisse tel quel. PUR. */
@@ -118,12 +121,24 @@ export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaParti
   });
 }
 
+/** Refus d'un choix de l'écran du lieu tant qu'une autre fenêtre tient la main : la raison, ou `null`. */
+const refusHorsDeLEcran = (s: Jeu): string | null => (fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? null : t('lieu.horsDeLEcran'));
+
+/** Raison du refus de JOUER la compagnie `compagnie` : hors de l'écran du lieu (`refusHorsDeLEcran`), jeu sans réserve
+ *  (le groupe engagé y passe), entretien dû (`refusDEntretienDu`), compagnie à aucun lieu de la carte ; `null` si elle se
+ *  joue. MyEdO/game#5474 */
+export function refusDeJouerLaCompagnie(s: Jeu, compagnie: IdDeCompagnie): string | null {
+  const c = compagnieParId(s, compagnie);
+  return refusHorsDeLEcran(s)
+    ?? (s.tientUneReserve ? null : t('pf.sansReserve'))
+    ?? refusDEntretienDu(s)
+    ?? (c?.position ? null : t('pf.compagnieHorsDesLieux', { nom: c?.label ?? compagnie }));
+}
+
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
  *  absente du registre. */
 export function refusDEntrerAuPoint(s: Jeu, poi: EntreeDuLieu): string | null {
-  if (fenetreDuJeu(s)?.cle !== 'ecranDuLieu') return t('lieu.horsDeLEcran');
-  if (!sceneDuRegistre(poi.sceneId.id)) return t('lieu.pointSansScene', { poi: poi.label });
-  return null;
+  return refusHorsDeLEcran(s) ?? (sceneDuRegistre(poi.sceneId.id) ? null : t('lieu.pointSansScene', { poi: poi.label }));
 }
 
 /** Rouvre l'écran du lieu où se tient le groupe, hors trajet. */
@@ -133,7 +148,8 @@ export function creerActionsDuLieu(get: Get, set: Set) {
   } satisfies Partial<ActionsDuNoyau>;
 }
 
-/** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène. */
+/** Entre au point d'intérêt du lieu : l'écran se ferme sur la scène où il mène ; ou joue une autre compagnie
+ *  (`jouerLaCompagnie`), l'écran ouvert sur son lieu. */
 export function choixDuLieu(get: Get, set: Set) {
   return {
     ecranDuLieu: {
@@ -142,6 +158,7 @@ export function choixDuLieu(get: Get, set: Set) {
         set({ lieuOuvert: false });
         get().quitterLaScene(p.sceneId.id);
       },
+      jouer: (compagnie) => jouerLaCompagnie(get, set, compagnie),
     },
   } satisfies Partial<CorpsDesChoix>;
 }
