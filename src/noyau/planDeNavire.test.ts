@@ -45,7 +45,7 @@ import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
 
-const CAT = catalogueDeTest(catalogueDuBanc());
+const CAT = catalogueDuBanc();
 const pontsDeCaraque = planDeLaCaraque(CAT).ponts;
 const plan = buildScene(pontsDeCaraque, CAT);
 
