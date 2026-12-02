@@ -1,0 +1,89 @@
+[
+  {
+    "id": "soldat",
+    "type": "plansDeCarriere",
+    "label": "Soldat de ligne",
+    "maison": "Plan d'archétype maison : par niveau, le Talent clé du Soldat parmi ceux du niveau, puis Corps à corps (Base) et Esquive, puis Capacité de Combat et Endurance, chacun à +5 par niveau, tous offerts par la carrière (careerLevels.json soldat-1 à soldat-4). #5600",
+    "carriere": {
+      "id": "soldat"
+    },
+    "talents": {
+      "1": [
+        {
+          "id": "guerrier-ne"
+        }
+      ],
+      "2": [
+        {
+          "id": "coude-a-coude"
+        }
+      ],
+      "3": [
+        {
+          "id": "inebranlable"
+        }
+      ],
+      "4": [
+        {
+          "id": "coeur-vaillant"
+        }
+      ]
+    },
+    "competences": {
+      "1": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "2": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "3": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ],
+      "4": [
+        {
+          "id": "corps-a-corps",
+          "spec": "base"
+        },
+        {
+          "id": "esquive"
+        }
+      ]
+    },
+    "caracteristiques": {
+      "1": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "2": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "3": [
+        "capacite-de-combat",
+        "endurance"
+      ],
+      "4": [
+        "capacite-de-combat",
+        "endurance"
+      ]
+    }
+  }
+]

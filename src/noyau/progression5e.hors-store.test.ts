@@ -184,6 +184,15 @@ describe('Cases de carrière et passage de niveau (CRB 018 l.19-27 ; CRB 048 l.2
     expect(lu().casesDeCarriere?.voleur?.[1]).toEqual({ achats: 1, dotations: ['corde'] });
     expect(casesDuNiveau(lu(), 'voleur', 1)).toBe(2);
   });
+  it('au seuil du niveau, ni une Augmentation de carrière ni une dotation du niveau suivant ne cochent de case (CRB 018 l.21-25 ; CRB 048 l.45)', () => {
+    const { banc, lu } = banc5e();
+    acheter(banc, lu().id, ['agilite', 'initiative', 'force-mentale'], 13);
+    expect(lu().charAdvances).toEqual({ agilite: 25, initiative: 20, 'force-mentale': 20 });
+    expect(casesDuNiveau(lu(), 'voleur', 1)).toBe(10);
+    const recu = recevoirLesObjetsDuCatalogue(lu(), [{ ref: { id: 'corde' }, n: 1 }], banc.getState().forgerUnId);
+    banc.setState({ party: [recu.heros] });
+    expect(lu().casesDeCarriere?.voleur?.[1]).toEqual({ achats: 10, dotations: [] });
+  });
   it('passe au niveau 2 sans créer d’objet puis remet la possession choisie', () => {
     const { banc, lu } = banc5e();
     aLIntermede(banc);

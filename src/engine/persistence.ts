@@ -49,7 +49,7 @@ export const REPORT_DE_COMBATTANT = {
   teamCommanderId: rencontre(REGLE), // AA 13 l.29-35
   patron: PERSISTE, // LDB 75 l.11
   gages: PERSISTE, // LDB 75 l.5
-  species: PERSISTE, career: PERSISTE, faction: PERSISTE, careerHistory: PERSISTE,
+  species: PERSISTE, career: PERSISTE, faction: PERSISTE, planDeCarriere: PERSISTE, careerHistory: PERSISTE,
   offTerrain: rencontre(POSITION), surSesPonts: rencontre(POSITION), size: PERSISTE, footprint: PERSISTE, bodyShape: PERSISTE,
   structureEdge: rencontre(COQUE), inert: rencontre(COQUE), aiControlled: rencontre('pilotage d’un allié PNJ de la rencontre'),
   effondree: rencontre(REGLE), // AA 10 l.127

@@ -1395,6 +1395,8 @@ export interface Combatant {
    *  (`SceneEntity.faction`) ; un héros placé est membre par sa compagnie (`factionDuMembre`, `noyau/compagnies.ts`).
    *  Ses `grantGroups` sont lus en direct par `groupesDe`. */
   faction?: Id<'faction'>;
+  /** Le plan de carrière que suit le héros (`plans-de-carriere.json`) ; sans lui, celui qui porte l'id de sa carrière. #5600 */
+  planDeCarriere?: Id<'planDeCarriere'>;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
    *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —
    *  distingue « appartenez » (LDB 23 l.197, Classe COURANTE) de « n'a jamais appartenu » (AA 12 l.5,

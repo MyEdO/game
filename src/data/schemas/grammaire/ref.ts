@@ -74,6 +74,8 @@ export const TYPES = {
   structure: { espace: 'structures.json', catalogue: 'structures' },
   apparenceCrenelee: { espace: 'structureAppearance.json?parapet', catalogue: 'apparences crénelées' },
   career: { espace: 'careers.json', catalogue: 'carrières' },
+  // #5600
+  planDeCarriere: { espace: 'plans-de-carriere.json', catalogue: 'plans de carrière' },
   // CRB 046 l.9
   god: { espace: 'gods.json', catalogue: 'dieux' },
   species: { espace: 'species.json', catalogue: 'espèces' },

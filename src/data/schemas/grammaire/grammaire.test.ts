@@ -814,6 +814,8 @@ describe('exigences d’enveloppe des defs ADOPTÉS — le verrou que le mesureu
     // (MDG 15, MSRC 13).
     'cargoes.json · source',
     'siege-engines.json · source',
+    // #5600 — les plans de carrière d'archétype naissent en valeur maison : aucun folio, chaque plan dit sa raison.
+    'plans-de-carriere.json · maison',
   ];
 
   it('la 1ʳᵉ entrée réelle de chaque def adopté est ACCEPTÉE — témoin positif de chaque paire', () => {

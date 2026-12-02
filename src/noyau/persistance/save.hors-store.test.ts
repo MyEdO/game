@@ -32,6 +32,8 @@ import { avecRencontres } from '../monde/encounterAuthoring';
 import { emptyScene } from '../monde/scene';
 import { OPTIONAL_RULES, rule } from '../../engine/policy';
 import { conditionIds, findVehicleById, type TrappingData } from '../../data/index';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { collectionDuCatalogue } from '../../data/schemas/catalogue/catalogue';
 import { vehicleCombatant } from '../../engine/vehicle';
 import { FORMAT_SAVE } from './formats.generated';
 import { ciblePsy } from '../../engine/psych/ciblage';
@@ -312,7 +314,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, regles, retraits } = chargerLaSave(save);
     expect(regles).toEqual({});
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [] });
+    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [], entrees: [] });
   });
 
   it('retire ENTIER le Trait psychologique dont la Cible est hors de `groups.json`, la nomme, garde le reste (LDB 21 l.17-21)', () => {
@@ -324,10 +326,20 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, retraits } = chargerLaSave(save);
     expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'] });
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], entrees: [] });
     const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();
+  });
+
+  it('retire le plan de carrière hors du catalogue de la partie et le nomme, garde un plan connu', () => {
+    const connu = collectionDuCatalogue('plansDeCarriere', catalogueDuProcessus())[0].id;
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
+    save.data = { ...save.data, party: [{ ...heros('h'), planDeCarriere: 'plan-hors-catalogue' }, { ...heros('k'), planDeCarriere: connu }] as unknown as SaveGame['data']['party'] };
+    const { etat, retraits } = chargerLaSave(save);
+    expect(etat.party.map((h) => h.planDeCarriere)).toEqual([undefined, connu]);
+    expect('planDeCarriere' in etat.party[0]).toBe(false);
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: ['plan-hors-catalogue'] });
   });
 
   it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {

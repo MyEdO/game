@@ -1475,6 +1475,7 @@ export const fr = {
   'elagage.regles': 'règles optionnelles {ids}',
   'elagage.etats': 'États {ids}',
   'elagage.groupes': 'Traits psychologiques envers {ids}',
+  'elagage.entrees': 'entrées de catalogue {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
@@ -5821,6 +5822,10 @@ export const fr = {
   'codex.fiche.valeur1EncConserve': 'Valeur (1 Enc, conservé)',
   'codex.fiche.lieux': 'Lieux',
   'codex.fiche.factions': 'Factions',
+  'codex.fiche.plansDeCarriere': 'Plans de carrière',
+  'codex.plan.niveau': 'Niveau {niveau}',
+  'codex.plan.rangVise': 'rang {rang}',
+  'codex.plan.augmentationsVisees': '+{avances}',
   'codex.fiche.relations': 'Relations',
   'codex.fiche.livres': 'Livres',
   'codex.fiche.niveauxDeCarriere': 'Niveaux de carrière',
