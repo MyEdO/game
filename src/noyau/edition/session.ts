@@ -550,7 +550,7 @@ export interface SessionDEdition {
    *  s'il n'en sert aucune, l'écart n'en offrant alors aucune. */
   entreesDeFiche: readonly EntreeNommee[];
   /** Le catalogue que l'hôte sert, sous lequel la session juge chaque geste, sa validation et sa porte du projet ;
-   *  l'hôte le repose avant chaque geste (`sessionSousLeCatalogue`). */
+   *  l'hôte le remplace à chaque écriture confirmée du Compendium. */
   catalogue: Catalogue;
   /** Les calques que l'hôte gardait étaient d'un autre format, retirés à l'ouverture. */
   ecartes: boolean;
@@ -697,11 +697,6 @@ export function ouvrirLEdition(projet: ProjetDEdition, { duDepot, gardes, manife
     source: sourceServie(manifeste), entreesDeFiche, catalogue, planDuLieu: null,
   };
 }
-
-/** La session `s` sous le catalogue `cat` que l'hôte sert : `s` elle-même s'il est le sien. Le fossile 9 du plan
- *  `docs/plans/2026-11-25-composition-d-un-jeu.md` (§ 5) : `cat`, à défaut, est le catalogue du processus. */
-export const sessionSousLeCatalogue = (s: SessionDEdition, cat: Catalogue = catalogueDuProcessus()): SessionDEdition =>
-  cat === s.catalogue ? s : { ...s, catalogue: cat };
 
 /** Le calage au repos. */
 const HORS_DU_CALAGE: CalibProgress = { step: 'idle' };

@@ -1,9 +1,9 @@
 /**
  * La session d'édition juge chaque lecture sous le catalogue qu'elle porte (#5070, plan
- * `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1, point 2, et fossile 9) : la table d'écriture, la pose des
+ * `docs/plans/2026-11-25-composition-d-un-jeu.md` § 5.1, points 2 et 4) : la table d'écriture, la pose des
  * ponts d'`editer`, l'inspecteur de l'hôte, la fiche d'un personnage, les fiches que la palette et l'inspecteur offrent
  * et que l'outil pose, la fiche que le profil personnalisé copie et dont une option offre les notes, la validation et la
- * porte du projet. Fixtures : un navire à ponts présent SEULEMENT dans le catalogue de la suite
+ * porte du projet ; un catalogue remis par l'hôte remplace le sien. Fixtures : un navire à ponts présent SEULEMENT dans le catalogue de la suite
  * (`navireDuLivreDeTest`), le même navire posé au seam du processus et sans ponts sous un catalogue déclaré, un catalogue
  * privé de toute créature, où la fiche se juge par son absence, des créatures à Blessures déclarées par la suite, dont
  * l'une, à Trait de sorts, est posée au seam, une espèce déclarée dont l'une est le profil standard, et une créature du
@@ -21,7 +21,6 @@ import {
   refusDeLaValeur,
   refusDuRenommage,
   sceneEditee,
-  sessionSousLeCatalogue,
   texteAEnregistrer,
   type GesteDEdition,
   type SessionDEdition,
@@ -110,14 +109,14 @@ it('l’inspecteur offre l’ajout et le port d’une armure sous le seul catalo
   expect(entite(ajoutee).inventaire).toEqual({ [id]: false });
   expect(entite(presser(ajoutee, porter)).inventaire).toEqual({ [id]: true });
 
-  const videSousB = sessionSousLeCatalogue(sousA, b);
+  const videSousB = { ...sousA, catalogue: b };
   expect(bouton(videSousB, ajouter)).toBeUndefined();
-  const ajouteeSousB = sessionSousLeCatalogue(ajoutee, b);
+  const ajouteeSousB = { ...ajoutee, catalogue: b };
   expect(bouton(ajouteeSousB, porter)).toBeUndefined();
   expect(editer(ajouteeSousB, porter)).toBe(ajouteeSousB);
 
-  expect(bouton(sessionSousLeCatalogue(videSousB, a), ajouter)?.id).toBe(`inventaire/ajouter/${id}`);
-  const portee = presser(sessionSousLeCatalogue(ajouteeSousB, a), porter);
+  expect(bouton({ ...videSousB, catalogue: a }, ajouter)?.id).toBe(`inventaire/ajouter/${id}`);
+  const portee = presser({ ...ajouteeSousB, catalogue: a }, porter);
   expect(entite(portee).inventaire).toEqual({ [id]: true });
   expect(bouton(portee, porter)?.presse).toBe(true);
 });
@@ -296,12 +295,10 @@ describe('la validation et la porte du projet se jugent sous le catalogue de la 
   });
 });
 
-describe('la session reposée sous un catalogue (`sessionSousLeCatalogue`, fossile 9)', () => {
-  it('reposée sous son propre catalogue, elle reste la même ; sous un autre, elle juge le geste suivant et sa validation sous lui', () => {
+describe('la session au catalogue que l’hôte lui remet', () => {
+  it('sous un autre catalogue, elle juge le geste suivant et sa validation sous lui', () => {
     const s = ouverteSous(undefined, bassin(navire('N', { pos: { x: 6, y: 12 } })), 'n');
-    expect(sessionSousLeCatalogue(s, s.catalogue)).toBe(s);
-    expect(sessionSousLeCatalogue(s)).toBe(s);
-    const reposee = sessionSousLeCatalogue(s, CAT);
+    const reposee = { ...s, catalogue: CAT };
     const ouest = { geste: 'entite', patch: { facing: 'O' } } as const;
     expect(entite(editer(s, ouest)).facing).toBe('O');
     expect(editer(reposee, ouest)).toBe(reposee);
@@ -309,7 +306,7 @@ describe('la session reposée sous un catalogue (`sessionSousLeCatalogue`, fossi
     const deBiais = ouverteSous(undefined, bassin(navire('NE', { pos: { x: 12, y: 12 } })));
     const caps = (t: SessionDEdition) => avertissementsDeLaSession(t).map((w) => w.message).filter((m) => m.endsWith(CAP_NE));
     expect(caps(deBiais), 'le navire inconnu du processus n’a pas de cap jugé').toEqual([]);
-    expect(caps(sessionSousLeCatalogue(deBiais, CAT)), 'mêmes scènes, autre catalogue : la validation le relit').toHaveLength(1);
+    expect(caps({ ...deBiais, catalogue: CAT }), 'mêmes scènes, autre catalogue : la validation le relit').toHaveLength(1);
   });
 });
 

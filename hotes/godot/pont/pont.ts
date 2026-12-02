@@ -38,16 +38,13 @@ import {
   ficheDuPorteur,
   editer,
   compendium,
-  enregistrerEntree,
   ouvrirLeCompendium,
-  supprimerEntree,
   transactionDemandee,
   type SessionDuCompendium,
   type Catalogue,
   herosDuRosterOfferts,
   ouvrirLEdition,
   projetDuDepot,
-  sessionSousLeCatalogue,
   essaiDeLaScene,
   texteAEnregistrer,
   pagesDeCreation,
@@ -64,6 +61,7 @@ import {
   lumiereDeLaScene,
   porteeDuCombattant,
   type Jeu,
+  type JeuDuNoyau,
   effetsDeLAppel,
   vitrineDesEffets,
   type Effet,
@@ -198,7 +196,15 @@ import {
   surcoucheDeLEdition,
   zonesDeLEditeur,
 } from '../../../src/hote/editeur';
-import { boutonDuCompendium, estLIssueDUneTransaction, gesteDuCompendium, refusDuCompendiumDit, zonesDuCompendium } from '../../../src/hote/compendium';
+import {
+  boutonDuCompendium,
+  confirmerLaTransaction,
+  estLIssueDUneTransaction,
+  gesteDuCompendium,
+  jouerLaTransaction,
+  refusDuCompendiumDit,
+  zonesDuCompendium,
+} from '../../../src/hote/compendium';
 import { hash32 } from '../../../src/lib/hash';
 import { catalogueDeLaPartie, type ContenuDUnJeu } from '../../../src/hote/contenu';
 import { zonesDesScenarios } from '../../../src/hote/scenarios';
@@ -843,8 +849,8 @@ function valeurLue<T>(methode: string, champ: string, lu: LectureAuSchema<T>): T
   throw new ErreurDeGeste('validation', `${methode} : ${champ}, ${lu.fautes.map(({ chemin, message }) => `${chemin.join('.') || '(racine)'} : ${message}`).join(' ; ')}`);
 }
 
-/** La composition `brut` de `methode`, lue par le noyau (`lireComposition`). */
-const compositionDe = (methode: string, brut: unknown): Composition => valeurLue(methode, 'composition', lireComposition(brut));
+/** La composition `brut` de `methode`, lue par le noyau sous `cat` (`lireComposition`). */
+const compositionDe = (methode: string, brut: unknown, cat: Catalogue): Composition => valeurLue(methode, 'composition', lireComposition(brut, cat));
 
 /** L'entrée d'une méthode : l'objet JSON de `json` (aucune entrée, ou `null` : `{}`), dont chaque clé est l'une de ses
  *  `cles`. */
@@ -865,8 +871,8 @@ function entreeDe(methode: string, json: string | null | undefined, cles: readon
 }
 
 /** Le projet de la campagne `id` que porte `texte`, le texte que le dépôt sert (`servir.mjs`, `depot/<id>`) : du JSON,
- *  que la porte prouve sous le catalogue `cat` (`projetDuDepot`, celui du processus sans lui), de cet `id`. */
-function projetServi(id: string, texte: unknown, cat: Catalogue | undefined): ProjectDoc {
+ *  que la porte prouve sous le catalogue `cat` (`projetDuDepot`), de cet `id`. */
+function projetServi(id: string, texte: unknown, cat: Catalogue): ProjectDoc {
   valider(typeof texte === 'string', 'editer : projet, le texte du projet que sert le dépôt');
   let lu: unknown;
   try {
@@ -1008,8 +1014,24 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   let edition: { session: SessionDEdition; coucheRendue: number } | null = null;
   /** La session du Compendium (`compendium`), `null` avant qu'il s'ouvre. */
   let codex: SessionDuCompendium | null = null;
-  /** La reprise de la dernière transaction du Compendium jouée en mémoire, dont l'hôte n'a pas rendu l'issue. */
-  let reprise: (() => void) | null = null;
+  /** La transaction du Compendium jouée sur sa bibliothèque candidate, dont l'hôte n'a pas rendu l'issue de l'écriture
+   *  disque ; elle survit à la réouverture du Compendium. */
+  let enAttente: Extract<ReturnType<typeof jouerLaTransaction>, { ok: true }> | null = null;
+  /** Le catalogue que le pont sert : celui de la partie qu'il tient, sinon celui de l'hôte sous ses règles. */
+  const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu(regles);
+  /** Remet le catalogue de l'hôte sous ses règles aux sessions de l'éditeur et du Compendium. */
+  const remettreLesSessions = (): void => {
+    const cat = composerLeJeu(regles);
+    if (codex) codex = { ...codex, catalogue: cat };
+    if (edition) edition = { ...edition, session: { ...edition.session, catalogue: cat } };
+  };
+  /** Remet le catalogue de l'hôte aux sessions (`remettreLesSessions`) et le recompose dans la partie tenue, sous ses
+   *  règles, après qu'une écriture du Compendium a remplacé la bibliothèque de l'hôte. */
+  const remettre = (): void => {
+    remettreLesSessions();
+    const tenue = (ouverte ?? jonction)?.partie;
+    tenue?.recomposer(composerLeJeu(tenue.etat().catalogue.regles));
+  };
   /** Ce qui construit le lancement de la dernière scène mise à l'essai par l'éditeur, que `demarrer { essai }` ouvre. */
   let essai: Parameters<typeof ouvrirLeLancement>[2] | null = null;
 
@@ -1082,12 +1104,12 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
   /** Les corps des combattants dessinés de `projection`, puis des héros du groupe de `etat` qu'elle ne dessine pas, chacun
    *  sa portée composée sur l'unique base servie, leurs véhicules servis, hors des coques que la scène montre par le
    *  monde, et ces coques servies. */
-  const corpsDe = (projection: Projection, etat: Jeu, selection: SelectionDeDecors | null): CorpsDuCombat => {
+  const corpsDe = (projection: Projection, etat: JeuDuNoyau, selection: SelectionDeDecors | null): CorpsDuCombat => {
     const { scene } = etat;
     const dessines = projection.combat?.voisins.liste ?? projection.exploration?.heros ?? [];
     const portees = [
       ...dessines.map(({ id, portee }) => ({ id, portee })),
-      ...etat.party.filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h) })),
+      ...etat.party.filter((h) => !dessines.some((d) => d.id === h.id)).map((h) => ({ id: h.id, portee: porteeDuCombattant(h, etat.catalogue) })),
     ];
     const coques = scene ? coquesDeLaScene(scene) : [];
     const bases = modeles?.modeles.bases ?? [];
@@ -1129,7 +1151,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       lumiere: etat.scene ? lumiereDeLaScene({ ...etat, scene: etat.scene }, regard) : null,
       musique: musiqueDeLaPartie(etat),
       zonesQuiDurent: zonesQuiDurentEnVue(etat),
-      marques: Object.fromEntries((combat?.voisins.liste ?? projection.exploration?.heros ?? []).map((c) => [c.id, marquesDesEtats(c.etats)])),
+      marques: Object.fromEntries((combat?.voisins.liste ?? projection.exploration?.heros ?? []).map((c) => [c.id, marquesDesEtats(c.etats, etat.catalogue)])),
       champ: (combat ? combat.barre.forme === 'ouverte' : projection.exploration && !fenetre) ? CLIC_DU_CHAMP : null,
       occupants: Object.fromEntries(etat.battle
         ? etat.battle.combatants.flatMap((c) => {
@@ -1321,7 +1343,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       sansPartie('demarrer');
       if ('essai' in e) {
         valider(e.essai === true && essai, 'demarrer : essai, aucune scène mise à l’essai par editer');
-        const entrees = nouvellesEntrees({ graine: e.graine as number | undefined });
+        const entrees = nouvellesEntrees({ graine: e.graine as number | undefined, regles });
         const o = ouvrirLeLancement(entrees, contenu, essai!, persisterLeHeros, premierJeton);
         return suite((ouverte = tenir(o, entrees.graine)));
       }
@@ -1831,8 +1853,9 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       valider(modeles !== null, 'composer : aucun modèle, appeler modeles d’abord');
       const base = modeles!.modeles.bases.find((b) => b.id === e.base);
       valider(base !== undefined, `composer : base, l’id d’une base servie par modeles (${modeles!.modeles.bases.map((b) => b.id).join(', ') || 'aucune'})`);
-      const emblemes = valeurLue('composer', 'emblemes', lireSurchargesDEmblemes(e.emblemes === undefined ? {} : e.emblemes));
-      return composerSurLaBase(base!, modeles!.manifestes, porteeDeComposition(compositionDe('composer', e.composition)), emblemes);
+      const cat = catalogueDuPont();
+      const emblemes = valeurLue('composer', 'emblemes', lireSurchargesDEmblemes(e.emblemes === undefined ? {} : e.emblemes, cat));
+      return composerSurLaBase(base!, modeles!.manifestes, porteeDeComposition(compositionDe('composer', e.composition, cat), cat), emblemes);
     },
     /**
      * `{ definition, postes?, ameliorations?, couleurs?, embleme? }` : la fiche d'un véhicule ou d'un engin dont le
@@ -1861,14 +1884,15 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
       const offertes = Object.keys(servis.modeles.ameliorations);
       const ameliorations = e.ameliorations ?? [];
       valider(estListeDeChaines(ameliorations) && ameliorations.every((a) => offertes.includes(a)), `vehicule : ameliorations, une liste d’Améliorations servies par modeles (${offertes.join(', ') || 'aucune'})`);
-      const appearance = valeurLue('vehicule', 'apparence', lireApparenceDAuteur(Object.fromEntries(Object.entries({ couleurs: e.couleurs, embleme: e.embleme }).filter(([, v]) => v !== undefined))));
+      const cat = catalogueDuPont();
+      const appearance = valeurLue('vehicule', 'apparence', lireApparenceDAuteur(Object.fromEntries(Object.entries({ couleurs: e.couleurs, embleme: e.embleme }).filter(([, v]) => v !== undefined)), cat));
       const definition = e.definition as string;
       const fiche = ficheDEntite({
         id: 'atelier', kind: 'personnage', ...(pieces.includes(definition) ? { engin: { id: definition } } : { vehicule: { id: definition } }), pos: { x: 0, y: 0 }, appearance,
         postes: (postes as { definition: string; bord: FireArc }[]).map(({ definition, bord }) => ({ engin: { id: definition }, side: bord })),
         upgrades: (ameliorations as string[]).map((id) => ({ id })),
       }, () => undefined);
-      const vehicule = vehiculeDuCombattant(fiche, undefined)!;
+      const vehicule = vehiculeDuCombattant(fiche, undefined, cat)!;
       const manifeste = servis.manifestes[servis.modeles.vehicules[vehicule.definition]];
       const enVigueur = postesEnVigueur(manifeste, vehicule.ameliorations) ?? {};
       return {
@@ -1890,7 +1914,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     catalogues(json) {
       entreeDe('catalogues', json, []);
-      return cataloguesDeComposition();
+      return cataloguesDeComposition(catalogueDuPont());
     },
     /**
      * aucune
@@ -1901,7 +1925,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     vitrine(json): VitrineDesEffets {
       entreeDe('vitrine', json, []);
-      return vitrineDesEffets();
+      return vitrineDesEffets(catalogueDuPont());
     },
     /**
      * aucune
@@ -1929,7 +1953,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     reglages(json) {
       const e = entreeDe('reglages', json, (e) => ('type' in e ? ['type', 'args'] : []));
-      if ('type' in e) regles = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null);
+      if ('type' in e) {
+        regles = jouerUnReglage(stockage, regles, { type: e.type, args: e.args }, ouverte?.partie ?? null);
+        remettreLesSessions();
+      }
       return { zones: zonesDesReglages(stockage, regles, ouverte?.partie.etat() ?? null) };
     },
     /**
@@ -2084,9 +2111,10 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      */
     presetDeComposition(json) {
       const e = entreeDe('presetDeComposition', json, ['composition', 'preset']);
-      const composition = compositionDe('presetDeComposition', e.composition);
+      const cat = catalogueDuPont();
+      const composition = compositionDe('presetDeComposition', e.composition, cat);
       valider(e.preset === undefined || typeof e.preset === 'string', 'presetDeComposition : preset, l’id d’un preset de catalogues');
-      const rendu = presetDeComposition(composition, e.preset as string | undefined);
+      const rendu = presetDeComposition(composition, e.preset as string | undefined, cat);
       if (!rendu.ok) throw new ErreurDeGeste('validation', `presetDeComposition : preset, l’id d’un preset de catalogues (${rendu.presets.join(', ')})`);
       return rendu;
     },
@@ -2137,8 +2165,6 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
     editer(json) {
       const e = entreeDe('editer', json, (e) => ('ouvrir' in e ? ['ouvrir', 'projet', 'calques', 'manifeste'] : 'type' in e ? ['type', 'args'] : ['edition']));
       const avant = 'ouvrir' in e ? null : edition?.session ?? null;
-      /** Le catalogue du jeu ouvert ; sans lui, celui du processus, au défaut de la session (fossile 9). */
-      const catalogue = ouverte?.partie.etat().catalogue;
       let session: SessionDEdition;
       let depot: { id: string; texte: string } | null = null;
       if ('ouvrir' in e) {
@@ -2148,10 +2174,11 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const servis = { gardes, manifeste, entreesDeFiche: entreesServies };
+        const catalogue = composerLeJeu(regles);
         session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
-        const s = sessionSousLeCatalogue(edition!.session, catalogue);
+        const s = edition!.session;
         const nomme = 'type' in e ? gesteDuFormulaire(zonesDeLEditeur(s), e) : undefined;
         if ('type' in e) {
           valider(nomme, 'editer : un formulaire des zones editeur.*, { type: nommer | identifier | decrire | drapeau, args: [texte] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
@@ -2219,15 +2246,18 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
      * que le jeu remet à `creerPont` ; ou `{ compendium }` : le geste
      * du Compendium (`GesteDuCompendium`, `src/noyau/codex/session.ts`) que porte un bouton des zones `compendium.*`, un
      * qui l'offre sans refus d'abord, l'issue de l'écriture au dépôt (`{ geste: 'enregistrement', reussi, refus? }`,
-     * refusée en `validation` hors d'une transaction demandée) ou celle du chapitre attendu ; ou `{ type: 'recherche' |
+     * refusée en `validation` sans transaction en attente) ou celle du chapitre attendu ; ou `{ type: 'recherche' |
      * 'identifier' | 'enTete' | 'valeur', args }` : un formulaire des zones (section « Compendium »)
      *
      * @returns `{ zones, chapitre?, donnees? }` : les zones `compendium.*` ; `chapitre` le `{ book, ch }` que la session
      * se met à attendre, que l'hôte charge puis rend en `{ compendium: { geste: 'chapitre', book, ch, texte } }` ;
-     * `donnees` le `{ fichier, texte, avant }` qu'« Enregistrer » ou « Supprimer » vient d'écrire en mémoire, `avant`
-     * l'empreinte (`hash32`) du texte du fichier d'avant, que l'hôte écrit au dépôt (`PUT donnees/<fichier>`) puis dont
-     * il rend l'issue, une issue échouée remettant la donnée en mémoire telle qu'avant ; un bouton ou un formulaire
-     * refusé se refuse en `regle`, avec sa raison, comme une transaction que la donnée refuse
+     * `donnees` le `{ fichier, texte, avant }` qu'« Enregistrer » ou « Supprimer » vient de juger sur une bibliothèque
+     * candidate, `avant` l'empreinte (`hash32`) du texte du fichier d'avant, que l'hôte écrit au dépôt
+     * (`PUT donnees/<fichier>`) puis dont il rend l'issue : réussie, l'écriture est confirmée (`confirmerLaTransaction`)
+     * et le catalogue de l'hôte remis au Compendium, à l'éditeur et à la partie tenue ; échouée, rien ne change. L'issue
+     * vaut pour la transaction en attente, même après une réouverture du Compendium, qu'elle ne change pas alors ; une
+     * transaction se refuse en `validation` tant qu'une autre attend son issue. Un bouton ou un formulaire refusé se
+     * refuse en `regle`, avec sa raison, comme une transaction que la donnée refuse
      */
     compendium(json) {
       const e = entreeDe('compendium', json, (e) => ('ouvrir' in e ? ['ouvrir', 'manifeste', 'categorie', 'id', 'instance'] : 'type' in e ? ['type', 'args'] : ['compendium']));
@@ -2239,21 +2269,22 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        reprise = null;
-        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) });
+        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu(regles));
         valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');
         const s = codex!;
         const z = zonesDuCompendium(s);
         let geste;
+        let confirmee = false;
         if ('type' in e) {
           geste = gesteDuCompendium(z, s, e);
           valider(geste, 'compendium : un formulaire des zones compendium.*, { type: recherche | identifier, args: [texte] }, { type: identifier, args: [chemin, texte] }, { type: enTete, args: [nombre, faces] } ou { type: valeur, args: [porteur, chemin, valeur?] }');
         } else if (estLIssueDUneTransaction(e.compendium)) {
-          valider(transactionDemandee(s), 'compendium : aucun enregistrement ni suppression en cours');
-          if (!e.compendium.reussi) reprise?.();
-          reprise = null;
+          valider(enAttente, 'compendium : aucun enregistrement ni suppression en cours');
+          if (e.compendium.reussi) confirmerLaTransaction(enAttente!);
+          confirmee = e.compendium.reussi;
+          enAttente = null;
           geste = e.compendium;
         } else if (estLIssueDUnChapitre(e.compendium)) {
           const { book, ch } = e.compendium;
@@ -2265,22 +2296,22 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
           if (b!.refus) throw new ErreurDeGeste('regle', b!.refus);
           geste = e.compendium as Parameters<typeof compendium>[1];
         }
-        let suite = compendium(s, geste!);
+        const absorbee = geste!.geste === 'enregistrement' && !transactionDemandee(s);
+        let suite = absorbee ? s : compendium(s, geste!);
         if (suite.refus !== null && geste!.geste !== 'enregistrement') throw new ErreurDeGeste('regle', refusDuCompendiumDit(suite.refus));
-        const transaction = transactionDemandee(suite);
-        if (transaction && !transactionDemandee(s)) {
-          const issue = transaction.sorte === 'enregistrer'
-            ? enregistrerEntree(transaction.categorie, transaction.entree, transaction.index, transaction.enTete)
-            : supprimerEntree(transaction.categorie, transaction.index, suite.paquets);
+        if (transactionDemandee(suite) && !transactionDemandee(s)) {
+          valider(!enAttente, 'compendium : une écriture au dépôt attend son issue');
+          const issue = jouerLaTransaction(suite);
           if (!issue.ok) {
             suite = compendium(suite, { geste: 'enregistrement', reussi: false, refus: issue.erreurs.join(' ; ') });
             codex = suite;
             throw new ErreurDeGeste('regle', refusDuCompendiumDit(suite.refus!));
           }
           donnees = { fichier: issue.fichier, texte: issue.texte, avant: hash32(issue.avant) };
-          reprise = issue.reprendre;
+          enAttente = issue;
         }
         codex = suite;
+        if (confirmee) remettre();
       }
       const attendu = codex!.source.chapitreEnAttente;
       const demande = attendu && (attendu.book !== avant?.source.chapitreEnAttente?.book || attendu.ch !== avant.source.chapitreEnAttente.ch) ? attendu : null;

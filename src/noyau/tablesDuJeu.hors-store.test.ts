@@ -11,19 +11,22 @@ import { rollTableStep } from './cascade';
 import { tablesDuJeu } from './tablesDuJeu';
 import { tablesPosees } from './tablesPosees';
 
-/** Réécrit chaque dataset à l'identique par son seam d'édition : le contenu ne change pas, la version
- *  si. Rend les clés dont la réécriture a fait relire `famille`. */
+/** Réécrit chaque dataset à l'identique par son seam d'édition, la partie du banc recomposée sur lui
+ *  (`recomposerSurLaBase`) : le contenu ne change pas, la version si. Rend les clés dont la réécriture a fait
+ *  relire `famille`. */
 function datasetsRelusPar(famille: () => ReadonlyMap<string, unknown>): string[] {
   const relus: string[] = [];
   for (const cle of DATASET_KEYS) {
     const avant = famille();
     const copie = [...datasetArray(cle)];
     setDataset(cle, copie as never);
+    banc.recomposerSurLaBase();
     if (famille() !== avant) relus.push(cle);
   }
   for (const cle of OBJECT_DATASET_KEYS) {
     const avant = famille();
     setObjectDataset(cle, datasetObject(cle));
+    banc.recomposerSurLaBase();
     if (famille() !== avant) relus.push(cle);
   }
   return relus;

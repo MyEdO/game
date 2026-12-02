@@ -30,7 +30,7 @@ function formeDeLEntree(entry: Readonly<Record<string, unknown>>): FormeDeContro
  * Règle optionnelle (V9 #1318) : ses VALEURS (`default`, `action.when`) sont de sa forme (`ecartDeValeur`), celle que
  * rend `rule(id)` (`ValeurDeRegle`, `engine/policy.ts`) ; un `mode` propose au moins deux valeurs, chaque clé de ses
  * `libelles` en est une ; un `param` déclare ses bornes. Porté par le schéma au chargement (`affinerEntree`) et par
- * l'atelier du Codex avant l'enregistrement (`validateEntry`, `atelierDuCodex.ts`), en plus du contrôle typé du
+ * l'atelier du Codex avant l'enregistrement (`validateEntry`, `schemas/catalogue/atelier.ts`), en plus du contrôle typé du
  * formulaire (`RuleValueField`).
  */
 export function ecartsDeLaRegle(entry: Readonly<Record<string, unknown>>): string[] {

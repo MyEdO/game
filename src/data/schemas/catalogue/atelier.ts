@@ -1,0 +1,294 @@
+/**
+ * Atelier du Codex, LECTURES PURES (#3059, #4020, #5081) : routes d'édition d'une catégorie, entrées et en-tête d'une
+ * catégorie lus sur une bibliothèque, validation d'une entrée éditée et ce qui la désigne, chacune sous le catalogue
+ * qu'elle reçoit. Les transactions sont dans `src/data/atelierDuCodex.ts`.
+ */
+import { z } from 'zod';
+import { CATEGORY_DATASET_DERIVE, DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, OBJECT_CATEGORY_DERIVE } from '../exposition-derivee';
+import { cheminLisible, lieuDe, noeudsDesEntrees, schemaForFile, validateDocument } from '../validate';
+import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE, type CleDeDataset } from '../_cles-de-dataset.generated';
+import { cleNichee, pasDeLaSuite, suiteAvecPas, suivreLeChemin, type PasResolu } from '../grammaire/cle-d-espace';
+import { elementDeLaListe } from '../grammaire/collection-cle';
+import { estFeuilleDId, reperesDuParse, TYPES, type CibleDeReference } from '../grammaire/ref';
+import { coDescendre, declarationDEnfants, noeudsAuChemin } from '../grammaire/descente';
+import { projetSchema } from '../defs-scenes/projet';
+import { versDisque } from '../grammaire/prose';
+import { ecartsDeLaRegle } from '../defs/reglesOptionnelles';
+import { jugerSousCatalogue } from './references';
+import { bibliothequeDe, collectionDuCatalogue, type Catalogue } from './catalogue';
+import { entryKey } from './libelles';
+import { auChemin, estObjet } from '../../../lib/objet.mjs';
+
+type Entry = Record<string, unknown>;
+
+/** Une bibliothèque : fichier → racine du document (`bibliothequeDe`). */
+type Bibliotheque = Readonly<Record<string, unknown>>;
+
+/** Catégorie Codex → dataset-LISTE éditable, et catégorie Codex → dataset-OBJET : dérivés des déclarations
+ *  `exposition` des defs de schéma (`exposition-derivee.ts`, #1472). */
+const CATEGORY_DATASET = CATEGORY_DATASET_DERIVE as Readonly<Record<string, CleDeDataset>>;
+const OBJECT_CATEGORY = OBJECT_CATEGORY_DERIVE as Readonly<Record<string, { ds: CleDeDataset }>>;
+export const editableObjectDataset = (categoryKey: string): { ds: CleDeDataset } | undefined => OBJECT_CATEGORY[categoryKey];
+export const editableDataset = (categoryKey: string): CleDeDataset | undefined => CATEGORY_DATASET[categoryKey];
+/** Une catégorie est éditable au Codex ssi elle a un dataset tableau OU un dataset-objet. */
+export const isEditableCategory = (categoryKey: string): boolean => !!CATEGORY_DATASET[categoryKey] || !!OBJECT_CATEGORY[categoryKey];
+
+/** Le document du dataset-liste de la catégorie `categorie` et le chemin de sa collection dans sa racine de `bib`, la
+ *  suite de son dataset (`DATASET_SUITE_DERIVE`) résolue pas à pas : un pas `[clé]` par la marque de sa liste
+ *  (`elementDeLaListe`). */
+export function cheminDeLaCategorie(categorie: string, bib: Bibliotheque): { fichier: string; chemin: readonly PasResolu[] } {
+  const ds = editableDataset(categorie)!;
+  const fichier = DATASET_FICHIER_DERIVE[ds];
+  const chemin: PasResolu[] = [];
+  let prefixe = '';
+  for (const pas of pasDeLaSuite(DATASET_SUITE_DERIVE[ds] ?? '')) {
+    if ('champ' in pas) chemin.push(pas);
+    else if ('cle' in pas) chemin.push({ cle: pas.cle, par: elementDeLaListe(schemaForFile(fichier), bib[fichier], prefixe, pas.cle)!.par });
+    prefixe = suiteAvecPas(prefixe, pas);
+  }
+  return { fichier, chemin };
+}
+
+/** Les entrées BRUTES du dataset-liste de la catégorie `categorie` dans `bib`, au bout de son chemin
+ *  (`cheminDeLaCategorie`) ; aucune si sa collection n'y est pas. */
+export function entreesDeLaCategorie(categorie: string, bib: Bibliotheque): Entry[] {
+  const { fichier, chemin } = cheminDeLaCategorie(categorie, bib);
+  const collection = suivreLeChemin(bib[fichier], chemin);
+  return Array.isArray(collection) ? collection.filter(estObjet) : [];
+}
+
+/** La racine du dataset-objet de la catégorie `categorie` dans `bib`. */
+export const objetDeLaCategorie = (categorie: string, bib: Bibliotheque): unknown => bib[DATASET_FICHIER_DERIVE[OBJECT_CATEGORY[categorie].ds]];
+
+/** Le nœud ancêtre `ancetre` (un préfixe de la suite de sa collection) de la catégorie `categorie` dans `bib`. */
+function noeudDeLAncetre(categorie: string, ancetre: string, bib: Bibliotheque): unknown {
+  const { fichier, chemin } = cheminDeLaCategorie(categorie, bib);
+  return suivreLeChemin(bib[fichier], chemin.slice(0, pasDeLaSuite(ancetre).length));
+}
+
+/** L'ANCÊTRE le plus proche de la collection de la catégorie `categorie` qui porte un dé de tirage `die` dans `bib`,
+ *  par sa suite ; `undefined` quand aucun n'en porte. */
+export function ancetreDeSonDe(categorie: string, bib: Bibliotheque): string | undefined {
+  const ds = editableDataset(categorie);
+  const suite = ds && DATASET_SUITE_DERIVE[ds];
+  if (!suite) return undefined;
+  const prefixes = pasDeLaSuite(suite).slice(0, -1).reduce((acc, pas) => [...acc, suiteAvecPas(acc[acc.length - 1], pas)], ['']);
+  return prefixes.reverse().find((a) => { const n = noeudDeLAncetre(categorie, a, bib); return estObjet(n) && estObjet(n.die); });
+}
+
+/** La valeur du champ `champ` de l'ancêtre `ancetre` de la collection de la catégorie `categorie` dans `bib`. */
+export function champDeLAncetre(categorie: string, ancetre: string, champ: string, bib: Bibliotheque): unknown {
+  const noeud = noeudDeLAncetre(categorie, ancetre, bib);
+  return estObjet(noeud) ? noeud[champ] : undefined;
+}
+
+/** Une écriture d'EN-TÊTE : le champ `champ` du nœud ANCÊTRE de la collection d'une catégorie de niche, nommé par son
+ *  préfixe de suite `ancetre` (`''`, la racine) ; `valeur` `undefined` retire le champ. */
+export interface EcritureDEnTete {
+  readonly ancetre: string;
+  readonly champ: string;
+  readonly valeur: unknown;
+}
+
+/** Références non déclarées par la grammaire, lues sous un sous-objet ou un sous-tableau (#173). */
+const NESTED_REF_FIELDS: { key: string; ds: 'etats' | 'trappings'; get: (entry: Entry) => (string | undefined)[] }[] = [
+  { key: 'castBonus.perCondition', ds: 'etats', get: (e) => [(e.castBonus as { perCondition?: string } | undefined)?.perCondition] },
+  { key: 'prosthesis[].id', ds: 'trappings', get: (e) => ((e.prosthesis as { id?: string }[] | undefined) ?? []).map((p) => p.id) },
+];
+
+/** Refus des références d'op encore à choisir, sur le schéma d'atelier de la rangée, sous `cat`. */
+function refsDOpAChoisir(dataset: CleDeDataset, entree: Entry, cat: Catalogue): string[] {
+  const erreurs = new Map<string, string>();
+  for (const racine of noeudsDesEntrees(dataset)) coDescendre(racine, entree, ({ noeuds, valeur, chemin }) => {
+    const op = noeuds.find((n): n is z.ZodType => n instanceof z.ZodType && declarationDEnfants(n)?.nature === 'payloads-op');
+    if (!op) return;
+    const fautes = validateDocument(op, valeur, cat);
+    if (!fautes) return 'elaguer';
+    const estId = (cheminDeLOp: readonly (string | number)[]) => noeudsAuChemin(op, valeur, cheminDeLOp).some(estFeuilleDId);
+    for (const faute of fautes) {
+      const saisie = auChemin(valeur, faute.chemin);
+      if (saisie != null && saisie !== '') continue;
+      if (estId(faute.chemin) || (saisie == null && estId([...faute.chemin, 'id']))) {
+        erreurs.set(JSON.stringify([...chemin, ...faute.chemin]), `${cheminLisible(faute.lieu)} : ${faute.message}`);
+      }
+    }
+  });
+  return [...erreurs.values()];
+}
+
+/** Valide l'entrée `entry` de la catégorie `categoryKey` AVANT persist, au rang `selfIndex` (−1 pour une création) de
+ *  sa collection dans la bibliothèque de `cat`, sous `cat` : identité (id non vide + unique, libellé non vide),
+ *  références nichées et références d'op à choisir. Le parse de la racine juge la mutation complète. */
+export function validateEntry(categoryKey: string, entry: Entry, selfIndex: number, cat: Catalogue): string[] {
+  const errors: string[] = [];
+  const ds = editableDataset(categoryKey);
+  const entries = ds ? entreesDeLaCategorie(categoryKey, bibliothequeDe(cat)) : [];
+  if (entries.some((e) => typeof e.id === 'string')) {
+    const id = typeof entry.id === 'string' ? entry.id.trim() : '';
+    if (!id) errors.push('id vide — identifiant stable requis');
+    else if (entries.some((e, i) => i !== selfIndex && e.id === id)) errors.push(`id « ${id} » déjà pris par une autre entrée`);
+  }
+  if (!entryKey(entry, cat).trim()) errors.push('libellé vide');
+  for (const { key, ds: cible, get } of NESTED_REF_FIELDS) {
+    const known = new Set<string>(collectionDuCatalogue(cible, cat).map((e) => e.id));
+    for (const id of get(entry)) {
+      if (id == null) continue;
+      if (id === '') errors.push(`${key} : réf à choisir (${cible})`);
+      else if (!known.has(id)) errors.push(`${key} : réf « ${id} » introuvable (${cible})`);
+    }
+  }
+  if (ds) errors.push(...refsDOpAChoisir(ds, entry, cat));
+  if (categoryKey === 'reglesOptionnelles') errors.push(...ecartsDeLaRegle(entry));
+  return errors;
+}
+
+/** Un paquet de campagne que le jeu embarque, en forme disque (`projetSchema`), sous le nom de son fichier. La
+ *  couche donnée ne lit pas `src/scenes` (`COUCHES`) : l'hôte les lui passe. */
+export interface PaquetLu {
+  readonly fichier: string;
+  readonly projet: unknown;
+}
+
+/** Une occurrence d'un id dans un document : le document qui la porte, son schéma et son chemin. */
+interface Designation {
+  readonly fichier: string;
+  readonly schema: unknown;
+  readonly document: unknown;
+  readonly chemin: readonly (string | number)[];
+}
+
+/** Les occurrences d'ids des documents et des paquets : les références typées, par `cleDeReference`, et toute autre
+ *  chaîne, par sa valeur. */
+interface IndexDesReferences {
+  readonly typees: ReadonlyMap<string, readonly Designation[]>;
+  readonly chaines: ReadonlyMap<string, readonly Designation[]>;
+}
+
+/** Les documents qui portent une clé de dataset (`DATASET_FICHIER_DERIVE`). */
+const FICHIERS_DES_DATASETS: readonly string[] = [...new Set(Object.values(DATASET_FICHIER_DERIVE))];
+
+/** Le dernier index des références (`indexDesReferences`), avec les paquets qu'il a lus et le catalogue qui l'a jugé. */
+let dernierIndex: { paquets: readonly PaquetLu[]; cat: Catalogue; index: IndexDesReferences } | undefined;
+
+/** La clé d'index d'une référence : sa cible et l'id désigné. */
+const cleDeReference = (type: CibleDeReference, id: string): string => `${type}|${id}`;
+
+/** `occurrence` rangée sous `cle` dans `index`. */
+function ranger(index: Map<string, Designation[]>, cle: string, occurrence: Designation): void {
+  const deja = index.get(cle);
+  if (deja) deja.push(occurrence);
+  else index.set(cle, [occurrence]);
+}
+
+/** Les entrées de chaque collection de dataset (`DATASET_DE_LA_CATEGORIE`) de `bib` : leur `id` est leur clé
+ *  d'identité, jamais une occurrence. */
+function entreesDesCollections(bib: Bibliotheque): ReadonlySet<unknown> {
+  const entrees = new Set<unknown>();
+  for (const d of Object.values(DATASET_DE_LA_CATEGORIE)) {
+    const collection = suivreLeChemin(bib[d.fichier], d.chemin);
+    if (Array.isArray(collection)) for (const e of collection) entrees.add(e);
+  }
+  return entrees;
+}
+
+/**
+ * Les occurrences d'ids de chaque document de la bibliothèque de `cat` qui porte une clé de dataset et de chaque paquet
+ * `paquets`, sur leur forme disque (`versDisque`) : chaque référence typée mesurée au parse sous `cat`
+ * (`reperesDuParse`, `jugerSousCatalogue`), par `cleDeReference` (la valeur au chemin du repère, ou la clé de record
+ * qui la porte, `parCle`) ; et toute autre chaîne, par sa valeur (#4020, `.claude/rules/donnees.md`), hors de la clé
+ * d'identité d'une entrée de collection (`entreesDesCollections`) et des chemins qu'une référence typée attribue à son
+ * espace. Relu pour d'autres paquets ou un autre catalogue.
+ */
+function indexDesReferences(paquets: readonly PaquetLu[], cat: Catalogue): IndexDesReferences {
+  if (dernierIndex?.paquets === paquets && dernierIndex.cat === cat) return dernierIndex.index;
+  const bib = bibliothequeDe(cat);
+  const typees = new Map<string, Designation[]>();
+  const chaines = new Map<string, Designation[]>();
+  const identites = entreesDesCollections(bib);
+  const lire = (fichier: string, schema: unknown, document: unknown) => {
+    const cheminsTypes = new Set<string>();
+    for (const r of jugerSousCatalogue(cat, () => reperesDuParse(schema as Parameters<typeof reperesDuParse>[0], versDisque(document)))) {
+      const chemin = r.path as readonly (string | number)[];
+      const id = r.parCle ? chemin[chemin.length - 1] : auChemin(document, chemin);
+      if (!r.parCle) cheminsTypes.add(JSON.stringify(chemin));
+      if (typeof id === 'string') ranger(typees, cleDeReference(r.type, id), { fichier, schema, document, chemin });
+    }
+    const parcourir = (valeur: unknown, chemin: (string | number)[]): void => {
+      if (typeof valeur === 'string') {
+        if (!cheminsTypes.has(JSON.stringify(chemin))) ranger(chaines, valeur, { fichier, schema, document, chemin });
+      } else if (Array.isArray(valeur)) valeur.forEach((v, i) => parcourir(v, [...chemin, i]));
+      else if (estObjet(valeur)) {
+        for (const [cle, v] of Object.entries(valeur)) {
+          if ((cle === 'desc' && 'descRef' in valeur) || (cle === 'id' && identites.has(valeur))) continue;
+          parcourir(v, [...chemin, cle]);
+        }
+      }
+    };
+    parcourir(document, []);
+  };
+  for (const fichier of FICHIERS_DES_DATASETS) lire(fichier, schemaForFile(fichier), bib[fichier]);
+  for (const { fichier, projet } of paquets) lire(fichier, projetSchema, projet);
+  const index = { typees, chaines };
+  dernierIndex = { paquets, cat, index };
+  return index;
+}
+
+/** Les types de référence (`TYPES`) dont l'espace est porté par le dataset-liste de la catégorie `categoryKey`
+ *  (`DATASET_DE_L_ESPACE`). */
+function typesDeLaCategorie(categoryKey: string): readonly CibleDeReference[] {
+  const ds = editableDataset(categoryKey);
+  const espaces = Object.keys(DATASET_DE_L_ESPACE).filter((e) => DATASET_DE_L_ESPACE[e].cle === ds);
+  return (Object.keys(TYPES) as (keyof typeof TYPES)[]).filter((t) => espaces.includes(TYPES[t].espace));
+}
+
+/** Le chemin `chemin` du document `document` traverse-t-il l'objet `entree` ? */
+const traverse = (document: unknown, chemin: readonly (string | number)[], entree: unknown): boolean => {
+  let noeud = document;
+  for (const pas of chemin) {
+    if (noeud === entree) return true;
+    noeud = estObjet(noeud) || Array.isArray(noeud) ? (noeud as Record<string | number, unknown>)[pas] : undefined;
+  }
+  return noeud === entree;
+};
+
+/** Les désignations de l'id `id` (`indexDesReferences`, sous le catalogue `cat`) : une référence typée de l'une des
+ *  cibles `cibles`, ou une chaîne égale à `id` qu'aucune référence typée n'attribue à un autre espace, hors de l'objet
+ *  `hors` qui le porte ; chacune dite « fichier › chemin » (`cheminLisible`). Une collision d'ids entre espaces non
+ *  typés désigne. */
+function designationsHors(cibles: readonly CibleDeReference[], id: string, hors: unknown, paquets: readonly PaquetLu[], cat: Catalogue, memeDocument?: (d: Designation) => boolean): string[] {
+  const { typees, chaines } = indexDesReferences(paquets, cat);
+  return [...cibles.flatMap((cible) => (typees.get(cleDeReference(cible, id)) ?? []).filter((d) => !cible.startsWith('local:') || memeDocument!(d))), ...(chaines.get(id) ?? [])]
+    .filter((d) => hors === undefined || !traverse(d.document, d.chemin, hors))
+    .map((d) => `${d.fichier} › ${cheminLisible(lieuDe(d.schema, d.document, d.chemin, cat))}`);
+}
+
+/** Qui désigne l'entrée `id` de la catégorie `categoryKey` dans la bibliothèque de `cat` et dans les paquets
+ *  `paquets`, sous `cat` (`designationsHors`), une référence typée de son espace, hors de l'entrée elle-même : la
+ *  suppression se refuse. Aucune pour un dataset-objet, qu'aucune référence ne vise. */
+export function designations(categoryKey: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
+  if (!editableDataset(categoryKey)) return [];
+  const hors = entreesDeLaCategorie(categoryKey, bibliothequeDe(cat)).find((e) => e.id === id);
+  return designationsHors(typesDeLaCategorie(categoryKey), id, hors, paquets, cat);
+}
+
+/** Qui désigne l'élément de clé `cle` valant `id` de la liste au chemin `liste` de l'entrée enregistrée au rang `index`
+ *  de la catégorie `categoryKey` (sa configuration, d'un dataset-objet) dans la bibliothèque de `cat`, hors de
+ *  l'élément lui-même (`designationsHors`) : une référence typée de l'espace de la liste (`fichier#…`, `cleNichee`), une
+ *  référence locale de sa collection dans son propre document, ou une chaîne égale, sous `cat` ; aucune si l'entrée
+ *  enregistrée ne porte pas cet élément. */
+export function designationsDeLElement(categoryKey: string, index: number, liste: readonly (string | number)[], cle: string, id: string, paquets: readonly PaquetLu[], cat: Catalogue): string[] {
+  const bib = bibliothequeDe(cat);
+  const ds = editableDataset(categoryKey);
+  const entree: unknown = ds ? entreesDeLaCategorie(categoryKey, bib)[index] : objetDeLaCategorie(categoryKey, bib);
+  const elements = auChemin(entree, liste);
+  const element = Array.isArray(elements) ? elements.find((e) => estObjet(e) && e[cle] === id) : undefined;
+  if (element === undefined) return [];
+  const { fichier, chemin } = ds ? cheminDeLaCategorie(categoryKey, bib) : { fichier: DATASET_FICHIER_DERIVE[editableObjectDataset(categoryKey)!.ds], chemin: [] };
+  const versLEntree = chemin.reduce((suite, pas) => suiteAvecPas(suite, pas), '');
+  const suite = liste.reduce<string>((x, pas) => suiteAvecPas(x, typeof pas === 'number' ? { rang: true } : { champ: pas }), ds ? suiteAvecPas(versLEntree, { cle: String((entree as Entry).id) }) : versLEntree);
+  const espace = cleNichee(fichier, suite);
+  const champs = liste.filter((pas): pas is string => typeof pas === 'string');
+  const collection = champs[champs.length - 1];
+  const cibles: CibleDeReference[] = [...(Object.keys(TYPES) as (keyof typeof TYPES)[]).filter((t) => TYPES[t].espace === espace), `local:${collection}`];
+  return designationsHors(cibles, id, element, paquets, cat, (d) => d.document === bib[fichier]);
+}
