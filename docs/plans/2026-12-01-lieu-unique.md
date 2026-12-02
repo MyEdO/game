@@ -256,8 +256,9 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   de scène du groupe engagé.
 - **Amendement A1 du design de #5199 (D1)** : toute partie ouvre la compagnie du groupe, y compris le jeu de rôle,
   dont la réserve reste vide. Sans cela, `EtatDeJeu.lieu` survit à côté de `Compagnie.position`.
-- `PossessionLocation 'avec-le-groupe'` devient `{ kind: 'avec'; compagnie: IdDeCompagnie }` : avec N compagnies,
-  une monture suit la sienne.
+- Une possession qui n'est ni laissée à un lieu ni embarquée est stockée `{ kind: 'avec-son-proprietaire' }` et
+  résolue `{ kind: 'avec'; compagnie: IdDeCompagnie }` (`porteurLocalise`), dérivée de la place de son propriétaire
+  (`compagnieDeLaPossession`) : avec N compagnies, une monture suit la sienne.
 - **Un établissement mène à sa scène.** `PlaceService.scene?: { id }` ; un `PlacePoi` qui vise un service mène
   à la scène de ce service. C'est le seul lien établissement → scène.
 - **Le logement d'un membre de réserve** : `MembreDeLaReserve.lieu` devient `{ ref: RefDeLieu; depuis }`. Sans

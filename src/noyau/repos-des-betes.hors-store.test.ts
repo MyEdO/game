@@ -15,7 +15,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 const heros = () => createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
 const mule = (ownerId: string, extra: Partial<Possession & { nature: 'bete' }> = {}): Possession & { nature: 'bete' } => ({
-  uid: 'pos-mule', nature: 'bete', ownerId, label: 'Marguerite', location: { kind: 'avec-le-groupe' }, items: [], ref: { id: 'mule' }, blessures: 1, ...extra,
+  uid: 'pos-mule', nature: 'bete', ownerId, label: 'Marguerite', location: { kind: 'avec-son-proprietaire' }, items: [], ref: { id: 'mule' }, blessures: 1, ...extra,
 });
 const profil = (p: Possession & { nature: 'bete' }) => {
   const c = projeterLaBete(p, undefined);

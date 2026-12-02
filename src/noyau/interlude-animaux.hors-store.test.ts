@@ -22,7 +22,7 @@ function bancAnimal(speciesId = 'humains-reiklander') {
   const chien = banc.getState().possessions.find((p) => p.nature === 'bete' && 'id' in p.ref && p.ref.id === 'chien' && p.ownerId === ratier.id);
   expect(chien).toBeDefined();
   const ajouter = (id: string) => banc.actions.ajouterLaPossession({
-    ownerId: ratier.id, nature: 'bete', ref: { id }, location: { kind: 'avec-le-groupe' }, items: [],
+    ownerId: ratier.id, nature: 'bete', ref: { id }, location: { kind: 'avec-son-proprietaire' }, items: [],
   });
   const possession = (uid: string) => banc.getState().possessions.find((p) => p.uid === uid);
   const evenement = (rang: number, de = 1, choisi?: string) => {

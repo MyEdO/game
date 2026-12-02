@@ -41,7 +41,7 @@ function heros(id: string, p: Partial<Combatant> = {}): Combatant {
 }
 
 const mule = (items: ItemInstance[]): Possession => ({
-  uid: 'pos-1', ownerId: 'a', label: 'Grisette', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-le-groupe' }, items,
+  uid: 'pos-1', ownerId: 'a', label: 'Grisette', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items,
 } as unknown as Possession);
 
 const marchand = (): Scene => {

@@ -107,7 +107,7 @@ describe('#1153 L2 — PORT : l’État ne se fond plus dans la grandeur du dép
 
 const LAND_CARRIER = 'convoi-test';
 const convoiPossession = (ownerId: string): Possession =>
-  ({ uid: LAND_CARRIER, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }) as Possession;
+  ({ uid: LAND_CARRIER, ownerId, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }) as Possession;
 
 function setupLand(): Combatant {
   const [leader] = tousLesHerosDeScenario(idsDeTest);

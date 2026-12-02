@@ -1304,9 +1304,9 @@ function travelArrivalCare(get: Get, set: Set): EntreeDuJournal[] {
   let touched = false;
   const possessions = get().possessions.map((p) => {
     const eff = p.nature === 'bete' ? mountIncidentEffects(p.mountInjury) : undefined;
-    if (!eff || eff.notHealedByCare) return p; // séquelle hors de portée des soins d'étape (Patte brisée)
     const h = heroById.get(p.ownerId);
-    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p), owner: h ? t('tf.fragmentDeCavalier', { name: nomDe(h) }) : '', soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
+    if (!eff || eff.notHealedByCare || !h || p.location.kind !== 'avec-son-proprietaire') return p; // séquelle hors de portée des soins d'étape (Patte brisée), ou bête hors du groupe
+    lines.push(ligneDeTexte(t('tf.montureSoignee', { mount: possessionLabel(p), owner: nomDe(h), soin: t(eff.preventsMount ? 'tf.montureGuerie' : 'tf.vehiculeRepare') })));
     touched = true;
     return { ...p, mountInjury: undefined };
   });

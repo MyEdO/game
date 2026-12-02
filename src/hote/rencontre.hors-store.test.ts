@@ -206,7 +206,7 @@ it('rejoue la graine 1028 du roguelite : les cavaliers fuient par un trajet cont
   );
   try {
     for (const c of cavaliers) o.partie.etat().ajouterLaPossession({
-      ownerId: c.id, nature: 'bete', ref: { custom: monture }, location: { kind: 'avec-le-groupe' }, items: [],
+      ownerId: c.id, nature: 'bete', ref: { custom: monture }, location: { kind: 'avec-son-proprietaire' }, items: [],
     });
     o.partie.etat().lancerLeCombat('rencontre');
     const debut = o.partie.relever();

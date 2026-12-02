@@ -70,7 +70,7 @@ function embarquer(cat: typeof catA, party: Combatant[]) {
   banc.setState({
     party, vessel: { vehicleId, label: 'Alouette', morale },
     possessions: [{
-      uid: 'coque', nature: 'navire', vehicleId, ownerId: party[0].id, location: { kind: 'avec-le-groupe' },
+      uid: 'coque', nature: 'navire', vehicleId, ownerId: party[0].id, location: { kind: 'avec-son-proprietaire' },
       label: 'Cale du banc', items: [], naval: { morale },
     }],
     travelPlan: { routeId: 'route', fromPlaceId: lieuDeTest('port'), toPlaceId: lieuDeTest('rive'), mode: 'mer', km: 10, kmDone: 2, hoursPerDay: 8, interrupted: false },

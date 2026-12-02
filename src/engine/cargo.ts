@@ -182,11 +182,14 @@ export function cargoRaidLossPct(outcome: CargoRaidOutcome, fleePct: number, los
   return Math.max(0, Math.min(100, outcome === 'fuite' ? fleePct : lossPct));
 }
 
+/** Où se trouve un porteur, résolu : avec une compagnie (par son id), laissé à un Lieu, ou embarqué sur un hôte. */
+export type LieuDuPorteur = { kind: 'avec'; compagnie: string } | Exclude<PossessionLocation, { kind: 'avec-son-proprietaire' }>;
+
 /** Ce qui SITUE un porteur (décision 5) : son id STABLE — id de Combattant, uid de Possession, ou id du
- *  navire de campagne — et sa localisation : avec le groupe, laissé à un Lieu, ou embarqué sur un hôte. */
+ *  navire de campagne — et son lieu résolu (`LieuDuPorteur`), `null` s'il n'est nulle part. */
 export interface PorteurLocalise {
   id: string;
-  location: PossessionLocation;
+  location: LieuDuPorteur | null;
 }
 
 // ── LE PORTEUR DE CHARGE (« CargoCarrier ») — tronc générique #327 ─────────────────────────────────
@@ -245,17 +248,17 @@ export function unloadCargo(c: CargoCarrier, cargoId: string, enc: number): { ca
   return { carrier: { ...c, cargo: lots }, removed };
 }
 
-/** Deux porteurs sont-ils CO-LOCALISÉS (décision 5) ? L'un est embarqué sur l'autre, ou ils partagent la
- *  MÊME localisation : avec le groupe, au même Lieu, embarqués sur le même hôte. Un porteur n'est jamais
- *  co-localisé avec lui-même. Verdict UNIQUE du transfert d'objet (`noyau/partyFlow.ts`) et de cargaison
- *  (`transferCargo`). PUR. */
+/** Deux porteurs sont-ils CO-LOCALISÉS (décision 5) ? L'un est embarqué sur l'autre, ou ils partagent le
+ *  MÊME lieu : avec la même compagnie, au même Lieu, embarqués sur le même hôte. Un porteur n'est jamais
+ *  co-localisé avec lui-même, ni un porteur qui n'est nulle part. Verdict UNIQUE du transfert d'objet
+ *  (`noyau/partyFlow.ts`) et de cargaison (`transferCargo`). PUR. */
 export function carriersColocated(a: PorteurLocalise, b: PorteurLocalise): boolean {
-  if (a.id === b.id) return false;
   const la = a.location;
   const lb = b.location;
+  if (a.id === b.id || !la || !lb) return false;
   if ((la.kind === 'embarquee' && la.hostUid === b.id) || (lb.kind === 'embarquee' && lb.hostUid === a.id)) return true;
   switch (la.kind) {
-    case 'avec-le-groupe': return lb.kind === 'avec-le-groupe';
+    case 'avec': return lb.kind === 'avec' && lb.compagnie === la.compagnie;
     case 'au-lieu': return lb.kind === 'au-lieu' && lb.ref.lieu === la.ref.lieu;
     case 'embarquee': return lb.kind === 'embarquee' && lb.hostUid === la.hostUid;
   }

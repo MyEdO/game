@@ -35,7 +35,7 @@ const OBJET_DE_LA_MULE = itemFromTrappingById('dague', idsDeTest)!;
 const OBJET_DE_BRUNA = itemFromTrappingById('dague', idsDeTest)!;
 /** La mule de Bruna, remisée au lieu, qui porte une dague ; le chien de Bruna, avec le groupe. */
 const MULE: Possession = { uid: 'pos-mule', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'au-lieu', ref: { lieu: lieuDeTest('ubersreik') } }, items: [OBJET_DE_LA_MULE] } as Possession;
-const CHIEN: Possession = { uid: 'pos-chien', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession;
+const CHIEN: Possession = { uid: 'pos-chien', ownerId: BRUNA.id, nature: 'bete', ref: { id: 'chien' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
 
 /** Bruna, une dague sur elle, et ses deux possessions ; la session `net` posée. */
 function etatDuGroupe(net: Partial<NetState>): EtatDeJeu {

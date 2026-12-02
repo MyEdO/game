@@ -23,7 +23,7 @@ describe('finalizeBattle — writeback de la bête possédée (#618, #4804)', ()
     banc.getState().lancerLaScene(testScene());
     const mule: Possession = {
       uid: 'pos-1', nature: 'bete', ownerId: W.id, label: 'Marguerite',
-      location: { kind: 'avec-le-groupe' }, items: [{ itemId: 'sac-a-dos', qty: 1 } as unknown as ItemInstance],
+      location: { kind: 'avec-son-proprietaire' }, items: [{ itemId: 'sac-a-dos', qty: 1 } as unknown as ItemInstance],
       ref: { id: 'mule' }, sansCavalier: true, ...(blessures !== undefined ? { blessures } : {}),
     };
     banc.setState({ possessions: [mule] });

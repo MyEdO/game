@@ -20,7 +20,6 @@ import { avecLeLot, ecrireLesPorteurs, lotDeLObjet, porteurDeLObjet, porteurLoca
 import { possessionLabel } from '../engine/possession';
 import { aPorteeDe } from './monde/exploreNav';
 import { meneurDuMonde } from './monde/combatants';
-import { placeDuHeros } from './compagnies';
 import { removeEntity } from './combatPlacement';
 import { etatDeLaBarre } from './actionRegistry';
 import { ev, journaliser } from './combatLog';
@@ -38,10 +37,10 @@ const objetsDe = (c: Carrier): ItemInstance[] => (c.kind === 'heros' ? (c.hero.i
 export const nomDuPorteur = (c: Carrier): string => (c.kind === 'heros' ? nomDe(c.hero) : possessionLabel(c.possession));
 
 /** Pourquoi l'objet `uid` ne se pose pas au sol hors combat, `null` s'il se pose : en combat, l'inventaire de la fiche
- *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas avec le groupe, ou c'est un héros
- *  en réserve, qui n'est pas en scène (`placeDuHeros`, MyEdO/game#5251) ; une arme
+ *  est fermé (`refusDInventaire`) ; personne ne le porte ; aucune scène ; son porteur n'est pas en scène : ni un héros engagé au
+ *  groupe, ni une possession qui le suit (`porteurLocalise`, MyEdO/game#5251, MyEdO/game#5474) ; une arme
  *  conjurée, qui ne vit que le temps de son Sort, ne quitte pas son lanceur. */
-export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'possessions' | 'scene'>, uid: string): string | null {
+export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'compagnieDuGroupe' | 'possessions' | 'scene'>, uid: string): string | null {
   const verrou = refusDInventaire(s);
   if (verrou) return verrou;
   const porteurId = porteurDeLObjet(s, uid);
@@ -49,7 +48,8 @@ export function refusDePoser(s: Pick<Jeu, 'battle' | 'party' | 'compagnies' | 'p
   if (!porteur) return t('pf.objetSansPorteur');
   const objet = objetsDe(porteur).find((i) => i.uid === uid)!;
   if (!s.scene) return t('pf.poserSansScene', { item: itemLabel(objet) });
-  if (porteurLocalise(porteur).location.kind !== 'avec-le-groupe' || placeDuHeros(s, porteurId!)?.ou === 'reserve') return t('pf.poserHorsDuGroupe', { from: nomDuPorteur(porteur), item: itemLabel(objet) });
+  const engage = s.party.some((h) => h.id === (porteur.kind === 'heros' ? porteur.hero.id : porteur.possession.ownerId));
+  if (porteurLocalise(s, porteur).location?.kind !== 'avec' || !engage) return t('pf.poserHorsDuGroupe', { from: nomDuPorteur(porteur), item: itemLabel(objet) });
   if (objet.conjured) return t('pf.poserConjure', { item: itemLabel(objet) });
   return null;
 }

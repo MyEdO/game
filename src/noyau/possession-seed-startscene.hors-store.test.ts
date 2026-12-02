@@ -19,7 +19,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     banc = ouvrirLeBanc();
   });
 
-  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession vehicule avec-le-groupe, owner = héros', () => {
+  it('dotation {vehicleId} (contrebandier niv.2 → barque-fluviale, careerLevels.json) → possession vehicule avec-son-proprietaire, owner = héros', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'contrebandier', label: 'Contreb.', seed: 1 });
     hero.careerLevel = 2; // la dotation barque-fluviale est portée par ce Niveau, pas le 1
     banc.getState().fixerLeGroupe([hero]);
@@ -30,7 +30,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
     const vehicule = possessions.find((p) => p.nature === 'vehicule');
     expect(vehicule).toBeDefined();
     expect(vehicule).toMatchObject({
-      nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-le-groupe' }, items: [],
+      nature: 'vehicule', vehicleId: 'barque-fluviale', ownerId: hero.id, location: { kind: 'avec-son-proprietaire' }, items: [],
     });
   });
 
@@ -63,7 +63,7 @@ describe('Semis de Possessions — lancerLaScene (#617/#618 Lot 1)', () => {
   it("anti-double-semis : héros ayant DÉJÀ une possession au registre n'est pas re-semé", () => {
     const hero = combattantDeTest({ id: 'h1', career: 'contrebandier', careerLevel: 2 });
     const existing: Possession = {
-      uid: 'pos-1', ownerId: 'h1', nature: 'vehicule', vehicleId: 'chariot-leger', location: { kind: 'avec-le-groupe' }, items: [],
+      uid: 'pos-1', ownerId: 'h1', nature: 'vehicule', vehicleId: 'chariot-leger', location: { kind: 'avec-son-proprietaire' }, items: [],
     };
     banc.setState({ party: [hero], possessions: [existing], flags: {}, gameTime: 0 });
     seedStartingPossessions(banc.getState, banc.setState);
