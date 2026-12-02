@@ -12,7 +12,8 @@ import type { WorldMap } from './worldMap';
 import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles, type ActivityDef } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
-import { refLabel, skills, specPoolOf } from '../data';
+import { poolDeSpecs } from '../data/schemas/catalogue/ids';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 import { avecActivite } from '../engine/activiteMer.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
@@ -25,6 +26,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+const catalogue = () => banc.getState().catalogue;
 
 const heros = (over: Partial<Combatant> = {}): Combatant =>
   (blessuresSurLeProfil({
@@ -89,17 +91,17 @@ describe('Pratiquer une Compétence : les Compétences offertes', () => {
     const offertes = competencesAPratiquer(heros(), pratiquer());
     expect(offertes).toContainEqual({ ref: { id: 'orientation' } });
     const horsFiche = offertes.slice(2);
-    expect(horsFiche.every((o) => skills.find((sd) => sd.id === o.ref.id)?.acces === 'base' && !o.refus)).toBe(true);
+    expect(horsFiche.every((o) => catalogue()['skills.json'].find((sd) => sd.id === o.ref.id)?.acces === 'base' && !o.refus)).toBe(true);
     expect(offertes.some((o) => o.ref.id === 'metier')).toBe(false);
   });
 
   it('une Compétence de base GROUPÉE s’offre par chacune de ses Spécialisations, jamais nue (LDB 09 l.36, l.44)', () => {
     const offertes = competencesAPratiquer(heros({ skills: [] }), pratiquer());
-    const groupees = skills.filter((sd) => sd.acces === 'base' && specPoolOf(sd).length > 0);
+    const groupees = catalogue()['skills.json'].filter((sd) => sd.acces === 'base' && poolDeSpecs(sd, catalogue()).length > 0);
     expect(groupees.map((sd) => sd.id).sort()).toEqual(['art', 'chevaucher', 'corps-a-corps', 'discretion', 'divertissement']);
     for (const sd of groupees) {
       expect(offertes.filter((o) => o.ref.id === sd.id && !o.ref.spec), sd.id).toEqual([]);
-      expect(offertes.filter((o) => o.ref.id === sd.id).map((o) => o.ref.spec), sd.id).toEqual(specPoolOf(sd));
+      expect(offertes.filter((o) => o.ref.id === sd.id).map((o) => o.ref.spec), sd.id).toEqual(poolDeSpecs(sd, catalogue()));
     }
   });
 
@@ -129,8 +131,8 @@ describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendiu
 
   it('une Spécialisation listée ne couvre qu’elle ; la Compétence listée sans Spécialisation les couvre toutes', () => {
     const offertes = avecListe([{ id: 'divertissement', spec: 'chant' }, { id: 'art' }], () => competencesAPratiquer(heros({ skills: [] }), pratiquer()));
-    const art = skills.find((sd) => sd.id === 'art')!;
-    expect(offertes.map((o) => o.ref)).toEqual([...specPoolOf(art).map((spec) => ({ id: 'art', spec })), { id: 'divertissement', spec: 'chant' }]);
+    const art = catalogue()['skills.json'].find((sd) => sd.id === 'art')!;
+    expect(offertes.map((o) => o.ref)).toEqual([...poolDeSpecs(art, catalogue()).map((spec) => ({ id: 'art', spec })), { id: 'divertissement', spec: 'chant' }]);
   });
 
   it('un rôle épinglé sur une Compétence retirée de la liste n’est plus tenu, et la liste vidée de ce qu’il peut tenter le ferme', () => {
@@ -148,7 +150,7 @@ describe('Pratiquer une Compétence : du rôle épinglé à la rangée de l’É
 
   it('Compétence choisie : la rangée de la bande la teste, elle', () => {
     const rangee = rangeeAuDepart({ activityId: 'pratiquer-competence', freeSkill: { id: 'escalade' } })!;
-    expect(rangee.label).toBe(refLabel('skills', { id: 'escalade' }));
+    expect(rangee.label).toBe(refLabel('skills', { id: 'escalade' }, undefined, catalogue()));
     expect(rangee.result).toBeNull();
   });
 
