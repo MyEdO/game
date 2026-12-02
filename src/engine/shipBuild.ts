@@ -28,7 +28,9 @@
 import { shipConstruction, STEAM_BREAKDOWNS, steamBreakdownDie, type SteamBreakdownEntry } from '../data';
 import { findTableEntry } from './tables';
 import { rollDice, tirer, type RNG } from './dice';
-import { REPARATION } from './seaNavigation';
+import { reparationMaritime } from './seaNavigation';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { rollTest, type JetDeTest } from './tests';
 import { DIFFICULTE_PAR_DEFAUT, type Difficulty } from './types';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
@@ -186,7 +188,7 @@ function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | un
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
  *  `per:'5m'` (« par tranche de 5 mètres de Taille », l.225/289 — tranches ENTAMÉES comptées) ou
  *  `per:'unite'` (× `units`). `'modele'` (Embarcation de bord) → `null` : le prix est celui du modèle
- *  embarqué, résolu par l'appelant ; sur la durée, l'appelant retombe sur `REPARATION.joursDePose`. PUR. */
+ *  embarqué, résolu par l'appelant ; sur la durée, l'appelant lit `joursDePose` sous son catalogue. PUR. */
 export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
@@ -218,34 +220,39 @@ export function installCost(install: NavalInstall, coque: CoqueAEquiper | number
 export interface RepairTick { roll: number; target: number; success: boolean; wounds: number; hours: number; costGold: number }
 
 /** Facteur du coût de réparation d'une coque lissée ou non. MDG 12 l.295 */
-const facteurDeLissage = (lissage: boolean): number => (lissage ? 1 + REPARATION.lissageRepairSurcoutPct / 100 : 1);
+const facteurDeLissage = (lissage: boolean, cat: Catalogue): number =>
+  lissage ? 1 + reparationMaritime(cat).lissageRepairSurcoutPct / 100 : 1;
 
 /** Prix au port de `wounds` Blessures restaurées, coque lissée ou non. MDG 13 l.643 ; MDG 12 l.295 */
-export const prixDeLaReparation = (wounds: number, lissage: boolean): number =>
-  wounds * REPARATION.portCostGoldPerWound * facteurDeLissage(lissage);
+export const prixDeLaReparation = (wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number =>
+  wounds * reparationMaritime(cat).portCostGoldPerWound * facteurDeLissage(lissage, cat);
 
 /** Enc de pièces détachées de navire que coûtent `wounds` Blessures restaurées, tranche entamée comptée, arrondi
  *  au-dessus, coque lissée ou non. MDG 15 l.306 ; MDG 12 l.295 */
-export function piecesDeLaReparation(wounds: number, lissage: boolean): number {
-  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = REPARATION;
-  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage));
+export function piecesDeLaReparation(wounds: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
+  return Math.ceil(Math.ceil(wounds / blessuresParTranche) * encParTranche * facteurDeLissage(lissage, cat));
 }
 
 /** Blessures que `enc` Enc de pièces détachées de navire paient au plus, en tranches entières (réciproque de
  *  `piecesDeLaReparation`). MDG 15 l.306 ; MDG 12 l.295 */
-export function blessuresPayeesParLesPieces(enc: number, lissage: boolean): number {
-  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = REPARATION;
-  return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage)));
+export function blessuresPayeesParLesPieces(enc: number, lissage: boolean, cat: Catalogue = catalogueDuProcessus()): number {
+  const { piecesEncParTranche: encParTranche, piecesBlessuresParTranche: blessuresParTranche } = reparationMaritime(cat);
+  return blessuresParTranche * Math.floor(enc / (encParTranche * facteurDeLissage(lissage, cat)));
 }
 
 /** UNE passe de réparation au PORT : Test de Métier (Constructeur de navires) à `skillValue`, ou de Métier
  *  (Charpentier) déjà pénalisé par l'appelant. MDG 13 l.641-643 ; MDG 12 l.295. PUR (RNG injecté). */
-export function rollPortRepair(jet: JetDeTest, skillValue: number, woundsMissing: number, rng: RNG, opts: { lissage?: boolean; difficulty?: Difficulty } = {}): RepairTick {
+export function rollPortRepair(
+  jet: JetDeTest, skillValue: number, woundsMissing: number, rng: RNG,
+  opts: { lissage?: boolean; difficulty?: Difficulty } = {}, cat: Catalogue = catalogueDuProcessus(),
+): RepairTick {
   const t = rollTest(jet, skillValue, opts.difficulty ?? DIFFICULTE_PAR_DEFAUT, rng);
-  const hours = tirer(REPARATION.testHours, rng);
+  const { testHours, woundsPerTest } = reparationMaritime(cat);
+  const hours = tirer(testHours, rng);
   if (!t.success) return { roll: t.roll, target: t.target, success: false, wounds: 0, hours, costGold: 0 };
-  const wounds = Math.min(woundsMissing, tirer(REPARATION.woundsPerTest, rng));
-  return { roll: t.roll, target: t.target, success: true, wounds, hours, costGold: prixDeLaReparation(wounds, !!opts.lissage) };
+  const wounds = Math.min(woundsMissing, tirer(woundsPerTest, rng));
+  return { roll: t.roll, target: t.target, success: true, wounds, hours, costGold: prixDeLaReparation(wounds, !!opts.lissage, cat) };
 }
 
 // ── Panne de Vapeur (MDG 12 l.313-352) ────────────────────────────────────────────────────────
