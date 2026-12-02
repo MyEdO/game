@@ -374,8 +374,8 @@ export function hasCommandTeam(c: Combatant): boolean {
 /** Chansons de marin CONNUES du combattant (MDG 09 l.36 : « Chaque fois qu'un Personnage achète un
  *  nouveau niveau dans ce Talent, il apprend une nouvelle chanson ») — les SPECS de ses acquisitions du
  *  Talent à `seaShanty` (ids de `sea-shanties.json`, résolus en `SeaShantyData` par `findSeaShantyById`). */
-export function knownShanties(c: Combatant): string[] {
+export function knownShanties(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   const out: string[] = [];
-  for (const { def, ctx } of featuresOf(c)) if (def.seaShanty && ctx.spec) out.push(ctx.spec);
+  for (const { def, ctx } of featuresOf(c, cat)) if (def.seaShanty && ctx.spec) out.push(ctx.spec);
   return out;
 }
