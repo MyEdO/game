@@ -5,7 +5,15 @@ import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testk
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { shipboardSouls } from './shipCrew';
-import { buildRiverPlan, coqueDeDescente, buildRiverDayCascade, runRiverDays, continueRiverDayAfterCascade, hasBatelier, applyEchouage } from './riverVoyageFlow';
+import {
+  buildRiverPlan,
+  coqueDeDescente,
+  buildRiverDayCascade,
+  runRiverDays,
+  continueRiverDayAfterCascade,
+  hasBatelier,
+  applyEchouage,
+} from './riverVoyageFlow';
 import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { composeRollLabel } from './rollSeam';
