@@ -7,6 +7,7 @@ import type { FabriqueDId, FabriqueDuRoster } from '../../engine/fabriqueDId';
 import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Combatant } from '../../engine/types';
 import type { Money } from '../../engine/money';
+import type { PorteurDeStatut } from '../../engine/social';
 import type { Jeu } from '../etat';
 import type { Intention } from '../partie';
 import type { RosterEntry } from '../persistance/roster';
@@ -89,6 +90,16 @@ export function herosDeLEngagement(h: HerosEngage, idNeuf: FabriqueDId, rng: RNG
     recomputeLoadout(hero);
   }
   return h.idDeRoster ? { ...hero, idDeRoster: h.idDeRoster } : hero;
+}
+
+/** La carrière et le Niveau du héros que `h` bâtira, lus avant de le bâtir : la carrière actuelle du pré-tiré, ou celle du
+ *  brouillon au Niveau de son engagement. MyEdO/game#5222 */
+export function carriereDeLEngagement(h: HerosEngage): PorteurDeStatut {
+  if ('pretire' in h) {
+    const actuelle = carriereActuelle(garanti(pregens.find((p) => p.id === h.pretire), String(h.pretire), 'pré-tiré'));
+    return { career: actuelle?.id, careerLevel: actuelle?.niveau };
+  }
+  return { career: h.brouillon.careerId, careerLevel: h.niveau ?? 1 };
 }
 
 /** La Richesse de départ de `h` au recrutement : le dé imprimé de la fiche du pré-tiré (`richesseDuPretire`), tiré à

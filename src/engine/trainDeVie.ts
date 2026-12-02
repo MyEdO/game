@@ -25,7 +25,7 @@ export const MOTIFS_DE_DEPENSE = {
   depot: false,
   perte: false,
   gaspillage: false,
-  gagesDEquipage: false,
+  gages: false,
   cargaison: false,
   avitaillement: false,
   commerce: false,

@@ -17,6 +17,7 @@
  *  4. effets déclenchés d'HORLOGE authorés en DONNÉE (`onDayStart`, et `onWake` le jour d'une nuit
  *     jouée) — `fireClockTriggers` (noyau/clockHooks), sans code par KIND de porteur.
  *  5. TRAIN DE VIE : jours comptés et semaines jugées — `jugerLesTrainsDeVie` (noyau/trainDeVie), LDB 08 l.93-101.
+ *  6. GAGES : chaque semaine franchie, la solde des membres à gages — `reglerLesGages` (noyau/gages), LDB 75 l.5.
  * (Corruption : AUCUN déclencheur temporel dans LDB 19 — rien à câbler, vérifié à la source ; les
  * mutations à cadence quotidienne des suppléments passent par leurs `effects: onDayStart`.)
  *
@@ -28,12 +29,13 @@
  * de nuit.
  *
  * Importe le moteur, les données, l'i18n et, du noyau : `battleRng`, `rollSeam`, le bus d'horloge (`clockHooks`, `bus`,
- * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
+ * `flowTypes`), les porteurs à bord (`shipCrew`), le train de vie (`trainDeVie`), les gages (`gages`), `pendings` et les PNJ de la scène (`monde/sceneNpc`,
  * `monde/resolveursDuNarratif`).
  */
 import { battleRng } from './battleRng';
 import { porteursABord, tickCampaignVesselWeek } from './shipCrew';
 import { jugerLesTrainsDeVie } from './trainDeVie';
+import { reglerLesGages } from './gages';
 import { WORLD_STEP_OWNER } from './pendings';
 import { estBateauFluvial } from './worldMap';
 import { avancerLesMaladies } from '../engine/disease';
@@ -491,6 +493,7 @@ export function runDailyUpkeep(
     garderSousLeursScenes(get, set, gardees);
     if (reposDesPnj.length) get().ecrireAuJournal(reposDesPnj);
     lines.push(...lignesDEntretien(tickCampaignVesselWeek(get, set, today, battleRng())));
+    lines.push(...lignesDEntretien(reglerLesGages(get, set, today)));
     lines.push(...jugerLesTrainsDeVie(get, set, last, today, !!opts.fedDaily));
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));

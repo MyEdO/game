@@ -89,6 +89,7 @@ export const FILE_CONCEPTS = new Map([
   ['src/engine/formule.ts', 'Formules : évaluation, échelle par DR'],
   ['src/engine/fortune.ts', 'Points de Chance et de Destin'],
   ['src/engine/forceDuVent.ts', 'Force du vent : bascules (mer, fleuve)'],
+  ['src/engine/gages.ts', 'Gages des Mercenaires'],
   ['src/engine/grid.ts', 'Grille : distance de cases'],
   ['src/engine/grantedResources.ts', 'Ressources octroyées'],
   ['src/engine/grantedTraits.ts', 'Traits octroyés'],

@@ -238,6 +238,8 @@ export interface BattleState {
    *  `siegeActif` et lue par `buildAiInput` (vivier de structures offert à l'IA ennemie).
    *  Absent/false = pas de siège. */
   siege?: boolean;
+  /** Rencontre marquée dangereuse (`EncounterDef.dangereuse`), copiée au démarrage du combat. LDB 75 l.7 */
+  dangereuse?: true;
   /** Zones persistantes (L11 — généralise l'ancienne fumée) : fumée du Souffle (blocksLoS),
    *  Mur de feu (onCross), Grands feux d'U'Zhul (perRound)… TTL décrémenté à chaque frontière
    *  de Round (noyau/monde/zones.ts). */
