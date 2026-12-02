@@ -15,7 +15,7 @@ import { listerDossier } from '../../../../scripts/guards/lib/lister.mjs';
 import {
   type ChapitreParse, type Fragment, type FragmentBlocs, type FragmentCellule, type Resolu,
   type Section, type TableParse,
-  adresseDe, aligner, cellRefFor, couvertureDe, estErreur, estGraphieDeChapitre, estSeparateur, filDuChapitre,
+  adresseDe, aligner, cellRefFor, couvertureDe, estErreur, estGraphieDeChapitre, estLigneDeTable, estSeparateur, filDuChapitre,
   findAllRuns, fragmentBlocs, fragmentCellule, intervalleDe, joinNorm, positionDuBloc, scelle, unitesDeLAdresse, unitesDuTexte,
   estNomDExtraction, estNumeroDeChapitre, fichierDuChapitre, findCells, graphieDeChapitre,
   graphieDuFichier, largeurDeChapitre, normText, numeroDuFichier, parseChapitre, parseTable,
@@ -500,7 +500,7 @@ function sansAbsorption(chapitre: ChapitreParse): ChapitreParse {
     blocks: s.blocks.map((b) => {
       if (!parseTable(b.md)?.titre) return b;
       const lignes = b.md.split('\n');
-      const i = lignes.findIndex((l) => /^\s*\|/.test(l));
+      const i = lignes.findIndex(estLigneDeTable);
       return { ...b, md: lignes.map((l, k) => (k === i ? l.toLowerCase() : l)).join('\n') };
     }),
   });
@@ -619,7 +619,20 @@ describe('estSeparateur — la ligne délimiteuse de table, prédicat UNIQUE (#1
   });
 });
 
-/* Le `<br>` de cellule (#1384 B2), sur le SITE RÉEL `07 - Carrieres.md:49`, section
+/* Rangée de table ouverte par une ancre de page, SITE RÉEL MCLB `10 - ANNEXE III.md:126`
+ * (`<span id="page-160-0" data-folio="158"></span>|`), première ligne de la table d'index de la section
+ * « Le rôle de la Couronne Rouge » (#5362). */
+describe('estLigneDeTable — la ligne de table, prédicat UNIQUE (#5362)', () => {
+  it('une rangée ouverte par une ancre de page est une ligne de table, au brut comme au bloc', () => {
+    const brute = readFileSync(cheminChapitre('middenheim', '10'), 'utf8').replace(/\r\n|\r/g, '\n').split('\n')[125];
+    expect(brute.startsWith('<span id="page-')).toBe(true);
+    expect(estLigneDeTable(brute)).toBe(true);
+    const section = chapitreDe('middenheim', '10').sections.find((s) => s.slug === 'le-role-de-la-couronne-rouge' && s.occ === 1)!;
+    expect(tablesOf(section).map((t) => t.block.line)).toContain(126);
+  });
+});
+
+/* Le `<br>` de cellule (#1384 B2), sur le SITE RÉEL `07 - Carrieres.md:154`, section
  * « Coût des changements de Carrière et de Talent » : UNE seule table (donc aucune ambiguïté de clé),
  * et elle porte les deux formes à la fois — une CLÉ coupée (`Quitter une Carrière<br>Achevée`) et une
  * CELLULE non-clé coupée (`100 PX +100 PX par fois où<br>le Talent a déjà été pris`). Mesuré le
