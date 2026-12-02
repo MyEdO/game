@@ -2,9 +2,9 @@
  * Les tables du jeu se rassemblent une fois, mais une table tirable dérivée d'une donnée éditable se
  * relit à chaque tirage (#1692, #2889 D10) : le conteneur est figé, jamais la donnée qu'il interroge.
  */
-import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
-import { peripeties } from '../data';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { DATASET_KEYS, OBJECT_DATASET_KEYS, datasetArray, datasetObject, setDataset, setObjectDataset } from '../data/overrides';
 import { makeRNG } from '../engine/dice';
 import { rollTableStep } from './cascade';
@@ -51,19 +51,23 @@ describe('tablesDuJeu — une donnée tirable éditée se relit au tirage suivan
 
   it('fourchettes des péripéties éditées après le rassemblement : le même dé tire la ligne éditée, puis la livrée une fois restaurée', () => {
     expect(tablesPosees(), 'les tables posées sont celles du jeu, déjà rassemblées').toBe(tablesDuJeu());
-    const livrees = [...peripeties];
-    onTestFinished(() => setDataset('peripeties', livrees));
+    const { catalogue } = banc.getState();
+    const document = catalogue['peripeties.json'];
+    const livrees = document.entries;
     const tirer = () => rollTableStep({ tableId: 'route-peripetie-table' }, makeRNG(7));
     const avant = tirer();
     expect(avant.id, 'le tirage de référence lit la donnée livrée').toBe(livrees.find((p) => p.roll === avant.roll)!.id);
 
     // L'édition du Codex RENVERSE les fourchettes du d10 : la face tirée désigne une autre péripétie.
-    setDataset('peripeties', livrees.map((p) => ({ ...p, roll: 11 - p.roll })).reverse());
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(catalogue),
+      'peripeties.json': { ...document, entries: livrees.map((p) => ({ ...p, roll: 11 - p.roll })).reverse() },
+    }));
     const edite = tirer();
     expect(edite.roll, 'même graine, même dé').toBe(avant.roll);
     expect(edite.id, 'la ligne tirée est celle que la donnée éditée met sur cette face').toBe(livrees.find((p) => p.roll === 11 - avant.roll)!.id);
 
-    setDataset('peripeties', livrees);
+    banc.recomposer(catalogue);
     expect(tirer(), 'restaurée, la donnée livrée revient au même tirage').toEqual(avant);
   });
 });

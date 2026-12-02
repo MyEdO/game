@@ -34,7 +34,7 @@ import { combatConditionCtx } from './combat/flowEval';
 import { effectSourcesOf } from './triggeredEffects';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { EMPTY_FLOW } from '../engine/flowCore';
-import { seaEvents } from '../data';
+import { catalogueDuBanc } from './banc.testkit';
 import { noeudsDeTest, KIND_PAR_FICHIER } from './noeudsDeTest.testkit';
 import { findTrappingById, resolveStake, findById, combatStakeRef, regles, type StakeRef, TAVERN_GAMES } from '../data';
 import { ACTIVITIES, rangeesNommees } from '../data';
@@ -42,7 +42,7 @@ import { consequenceDeLaRangee } from './verdictsDInterlude';
 import { CRITIQUE_DOCS } from '../data/criticals';
 import { scanFlowTestEngineRoll, siteLabel } from '../../scripts/guards/lib/flowTestEngineRoll.mjs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
-import { SHIP_CRIT_SET, RIVER_CRIT_SET, type ShipCritSet, type ShipCritKey } from '../data/shipCriticals';
+import { jeuDesCritiquesFluviales, jeuDesCritiquesMaritimes, type ShipCritSet, type ShipCritKey } from '../data/schemas/catalogue/shipCriticals';
 import { resolveCritique } from '../engine/critical';
 import { rollShipCritical } from '../engine/shipCritical';
 import { makeRNG } from '../engine/dice';
@@ -52,6 +52,9 @@ import type { TriggeredEffect } from '../engine/flowCore';
 import { CATEGORY_BY_SOURCE_KIND, type Combatant, type HitLocation, type ItemInstance } from '../engine/types';
 import { desDuTest } from '../engine/dice.testkit';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
+
+const catalogueNaval = catalogueDuBanc();
+const evenementsMaritimes = catalogueNaval['sea-events.json'];
 
 /**
  * Familles dont l'ENJEU est POSÉ PAR LE PRODUCTEUR moteur (patron `miscast.mkTest`) — ni une exemption
@@ -73,11 +76,11 @@ const ENJEU_AU_PRODUCTEUR: Record<string, () => { entryId: string; stake: StakeR
   // Coup à l'ÉQUIPAGE d'un Critique de coque (MSRC 07 l.78/l.94, MDG 13 l.763) : même raison exactement
   // — le foyer est la RANGÉE (`greement-fluvial`, `canon-detache`), qui vit dans l'une des 10
   // catégories Codex de coque choisies à la LOCALISATION touchée, jamais le document-table.
-  'river-criticals.json': () => enjeuxDesCoupsAEquipage(RIVER_CRIT_SET),
-  'ship-criticals.json': () => enjeuxDesCoupsAEquipage(SHIP_CRIT_SET),
+  'river-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesFluviales(catalogueNaval)),
+  'ship-criticals.json': () => enjeuxDesCoupsAEquipage(jeuDesCritiquesMaritimes(catalogueNaval)),
   // `consequence` d'un événement de bord ou d'escale : le document est la TABLE (`sea-events`), le foyer est la
   // RANGÉE, que l'enjeu authoré nomme (`entryId`) ; `runFlow` le passe tel quel à la porte du Test.
-  'sea-events.json': () => [...seaEvents.boardEvents.entries, ...seaEvents.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
+  'sea-events.json': () => [...evenementsMaritimes.boardEvents.entries, ...evenementsMaritimes.portEvents.entries].flatMap((e) => noeudsTestDe(e.consequence).map((n) => ({ entryId: e.id, stake: n.test.stake }))),
   // `consequence` d'une rangée tirée de `tables.json` (événement d'intermède) : même raison — le foyer est la RANGÉE à
   // `id`, que son producteur nomme (`consequenceDeLaRangee`, la suite que `jouerLaRangee` passe à `runFlow`).
   'tables.json': () => rangeesNommees().flatMap(({ rangee }) => noeudsTestDe(consequenceDeLaRangee(rangee)).map((n) => ({ entryId: rangee.id, stake: n.test.stake }))),
@@ -104,7 +107,7 @@ function enjeuxDesCoupsAEquipage(jeu: ShipCritSet): { entryId: string; stake: St
   for (const [loc, rows] of Object.entries(jeu.tables)) {
     for (const e of rows ?? []) {
       if (!e.crewHit?.test) continue;
-      const resolu = rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu);
+      const resolu = rollShipCritical(loc as ShipCritKey, makeRNG(1), e.min, jeu, catalogueNaval);
       out.push({ entryId: e.id, stake: resolu.crewHit?.test?.test.stake });
     }
   }

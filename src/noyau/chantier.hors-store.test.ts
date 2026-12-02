@@ -10,7 +10,8 @@ import { reparationMaritime } from '../engine/seaNavigation';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { creerPartie, etatInitialDuJeu, type EntreesDeLaPartie, type EtatDeJeu, type Partie } from './index';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { findNavalTrait, findVehicleById, NAVAL_TRAITS } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
 import { emptyScene } from './monde/scene';
 import { toBrass, toMoney, add as moneyAdd, fromBrass, type Money } from '../engine/money';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
@@ -22,13 +23,11 @@ import {
   devisDAmelioration,
 } from './seaVoyageFlow';
 import { resolvePortRef } from './worldMap';
-import { PORT_A_CHANTIER, PORT_SANS_CHANTIER } from '../data/navalPorts.testkit';
 import { refusAQuai, rolesRecrutables } from './portFlow';
 import { plafondDePlanque } from './seaActivities';
 import { installCost, piecesDeLaReparation } from '../engine/shipBuild';
 import { encDeLaCapacite, itemFromTrappingById } from '../engine/items';
 import type { CargoLot } from '../engine/cargo';
-import { resolveStake, voyageStakeRef } from '../data';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde, type Banc } from './banc.testkit';
 import { avanceEtapeCascade, draineCascade, inexplique, soutienDe } from './cascade.testkit';
 import type { Combatant } from '../engine/types';
@@ -38,13 +37,17 @@ import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-const COGUE = findVehicleById('cogue')!;
+const catalogueDuChantier = catalogueDuBanc();
+const COGUE = entreeDe('vehicles', 'cogue', catalogueDuChantier)!;
+const ports = catalogueDuChantier['naval-ports.json'];
+const PORT_A_CHANTIER = ports.find((port) => port.chantierNavalSpecialise)!.id;
+const PORT_SANS_CHANTIER = ports.find((port) => !port.chantierNavalSpecialise)!.id;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
   ({ vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, ...patch }) as CampaignVessel;
 
 /** Partie à quai : un héros à la bourse `bourse` au lieu `A`, le navire `vessel` à quai à ce lieu (`escale`). */
 function aQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invite' = 'local', etat: Partial<EtatDeJeu> = {}): Partie {
-  const entrees: EntreesDeLaPartie = { graine: 2, catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 2, catalogue: catalogueDuChantier, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   return creerPartie(etatAQuai(vessel, bourse, mode, etat), entrees);
 }
 
@@ -111,7 +114,7 @@ describe('#3059 — chantier naval : un seul devis pour l’écran et le geste',
 });
 
 describe('#3059 — Amélioration et entrée au port : le geste applique le verdict de l’écran', () => {
-  const trait = NAVAL_TRAITS.find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1).gold ?? 0) > 0)!;
+  const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
   const gold = installCost(trait.install!, COGUE.ship!.lengthM, 1).gold!;
 
   it('bourse suffisante : la pose débite le devis et porte l’Amélioration', () => {
@@ -163,7 +166,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
   });
 
   it('sans navire de campagne : entrer au port est refusé, et le geste le dit', () => {
-    const entrees: EntreesDeLaPartie = { graine: 2, catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+    const entrees: EntreesDeLaPartie = { graine: 2, catalogue: catalogueDuChantier, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
     const partie = creerPartie({
       ...etatInitialDuJeu(),
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
@@ -186,7 +189,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
 
 describe('#3059 — siège invité : les dépenses du chantier sont au siège du monde', () => {
   it('réparation, carénage, Amélioration et embauche envoyés se refusent au siège qui ne tient pas le monde, rien de débité ni posé ; l’écran dit le même refus', () => {
-    const trait = NAVAL_TRAITS.find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1).gold ?? 0) > 0)!;
+    const trait = catalogueDuChantier['naval-traits.json'].find((tr) => tr.kind === 'amelioration' && tr.install && (installCost(tr.install, COGUE.ship!.lengthM, 1, catalogueDuChantier).gold ?? 0) > 0)!;
     const partie = aQuai(navire({ wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 } }), { gold: 10000, silver: 0, brass: 0 }, 'invite');
     try {
       const avant = bourseDuGroupe(partie);
@@ -287,7 +290,7 @@ describe('#3059 — Activités en mer : valider la semaine est une décision du 
       vessel: navire(),
       net: { ...etatInitialDuJeu().net, mode: 'invite', mySeat: 1 },
       pendingSeaActivities: { picks: { [heros[0].id]: { activityId: 'commerce-opportunite', investGold: 10 }, [heros[1].id]: { activityId: 'cartographie', stashGold: 5 } }, day: { kmFrom: 0, kmTo: 0, hours: 0, lines: [] } } as never,
-    }, { graine: 5, catalogue: catalogueDuBanc(), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
+    }, { graine: 5, catalogue: catalogueDuChantier, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} });
     try {
       const fenetres = () => Object.entries(partie.etat()).filter(([k, v]) => k.startsWith('pending') && v).map(([k]) => k);
       const avant = fenetres();
@@ -335,7 +338,7 @@ describe('#1652 — la pose d’une Amélioration fait passer sa durée (MDG 12 
   });
 
   it('Amélioration sans durée au livre (Ancre) : 1d10 jours, maison (`reparation.joursDePose`)', () => {
-    expect(findNavalTrait('ancre')!.install!.jours).toBeUndefined();
+    expect(entreeDe('navalTraits', 'ancre', catalogueDuChantier)!.install!.jours).toBeUndefined();
     expect(poser('cogue', 'ancre', 40)).toEqual({ duree: reparationMaritime(catalogueDuBanc()).joursDePose, jours: 4 });
     expect(poser('cogue', 'ancre', 90).jours).toBe(9);
   });
@@ -347,7 +350,7 @@ describe('#4052 — le Blindage ne s’installe que sur un chantier naval spéci
   const auChantier = (portRef: string, traitId: string) => ameliorationsAuChantier(navire(), riche, null, portRef, catalogueDuBanc()).find((d) => d.traitId === traitId);
 
   it.each(['blindage-fer', 'blindage-bronze'])('%s : refusé avec sa cause dans un port sans chantier, le geste le dit, rien de posé ni débité', (traitId) => {
-    const refus = t('sv.upgradeNeedsShipyard', { label: findNavalTrait(traitId)!.label });
+    const refus = t('sv.upgradeNeedsShipyard', { label: entreeDe('navalTraits', traitId, catalogueDuChantier)!.label });
     expect(auChantier(SANS, traitId)?.refus).toBe(refus);
     const partie = aQuai(navire(), riche, 'local', auPort(SANS));
     try {
@@ -552,7 +555,9 @@ describe('#4239 — le groupe répare lui-même la coque au chantier (MDG 13 l.6
     const { getState: get } = bancDe([reparateur({ [CONSTRUCTEUR]: 10 }, 0)], navire({ wounds: { current: B, max: B }, reparationTemporaire: true }));
     expect(refus(get)).toBeNull();
     get().reparerParLeGroupe();
-    expect(resolveStake(etape(get).stake!).text).toBe(resolveStake(voyageStakeRef('mer-reparation-du-groupe-permanente')).text);
+    const cle = { dataset: 'voyage', kind: 'mer-reparation-du-groupe-permanente' } as const;
+    expect(etape(get).stake).toHaveProperty('key', cle);
+    expect(texteDeLEnjeu(cle, get().catalogue)?.texte).toBeTruthy();
     imposerLesD100(1, 30);
     expect(draineCascade(get, 10)).toEqual(['mer-reparation-du-groupe', 'mer-reparation-du-groupe-duree']);
     expect(get().vessel!.reparationTemporaire).toBeUndefined();

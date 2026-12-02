@@ -20,7 +20,7 @@ import { fixtureText } from '../i18n/fixtureText';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { emptyScene, type Scene } from './monde/scene';
 import { campaignStart } from '../engine/clock';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import type { CascadeStep } from './pendings';
 import { weather } from '../data';
@@ -760,7 +760,7 @@ function siegeDuMonde(): void {
 function prepareJourTerrestre(seed: number): void {
   seedBattleRng(seed);
   siegeDuMonde();
-  setRule('voyage-etapes', true);
+  reglerLaPartie('voyage-etapes', true);
   set({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 3), gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], travelRecap: null, journal: [], battle: null });
   get().chargerLeProjet({ scenes: [scenePlate('monde-a'), scenePlate('monde-b')], entryId: 'monde-a', worldMap: carteMonde, projet: null });
   set({ gameTime: campaignStart() });

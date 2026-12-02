@@ -1,12 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { vehicles } from '../data';
-import { setDataset } from '../data/overrides';
+import { describe, expect, it } from 'vitest';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { seaEvents } from '../data';
 import type { SeaEventDef } from '../engine/seaVoyage';
 import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { emptyScene } from './monde/scene';
 import { buildSeaPlan, damageCampaignVessel, healVesselHull, runSeaDay, setVesselHull } from './seaVoyageFlow';
@@ -40,7 +39,14 @@ const USURE: SeaEventDef = {
 };
 
 function jouerUnJourDUsure(current: number) {
-  const { getState: get, setState: set } = ouvrirLeBanc();
+  const base = catalogueDuBanc();
+  const evenements = base['sea-events.json'];
+  const catalogue = catalogueDeTest({
+    ...bibliothequeDe(base),
+    'vehicles.json': [...base['vehicles.json'], NAVIRE],
+    'sea-events.json': { ...evenements, boardEvents: { ...evenements.boardEvents, entries: [USURE] } },
+  });
+  const { getState: get, setState: set } = ouvrirLeBanc({ catalogue });
   seedBattleRng(3);
   set({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
@@ -59,21 +65,6 @@ function jouerUnJourDUsure(current: number) {
 }
 
 describe('Usure du voyage (MDG 15 l.200)', () => {
-  let naviresAvant: VehicleData[];
-  let evenementsAvant: SeaEventDef[];
-
-  beforeEach(() => {
-    naviresAvant = [...vehicles];
-    evenementsAvant = [...seaEvents.boardEvents.entries];
-    setDataset('vehicles', [...naviresAvant, NAVIRE]);
-    setDataset('seaBoardEvents', [USURE]);
-  });
-
-  afterEach(() => {
-    setDataset('vehicles', naviresAvant);
-    setDataset('seaBoardEvents', evenementsAvant);
-  });
-
   it('ne compte que les Blessures effectivement perdues, même si le dé dépasse la coque restante', () => {
     const { get } = jouerUnJourDUsure(1);
     expect(get().vessel).toMatchObject({ usure: 1, wounds: { current: 0, max: 50 } });

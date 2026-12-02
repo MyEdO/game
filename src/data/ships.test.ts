@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { findVehicleById, vehicles } from './index';
+import { findNavalTrait, findVehicleById, vehicles } from './index';
 import { schema as schemaDesVehicules } from './schemas/defs/vehicles';
 import { vehicleCombatant } from '../engine/vehicle';
 import { shipHitLocation } from '../engine/combat';
-import { rigDuNavire } from '../engine/shipBuild';
+import { installCost, rigDuNavire } from '../engine/shipBuild';
 import { shipCritSet, shipCritSetIds } from './shipCriticals';
 import { parserSousCatalogue } from './schemas/catalogue/references';
 import { catalogueDuProcessus } from './catalogueDuProcessus';
@@ -122,5 +122,36 @@ describe('Jeu de Critiques d’une COQUE — vocabulaire fermé, résolution fai
 
   it('un id de jeu INCONNU LÈVE au lieu de retomber en silence sur les tables maritimes', () => {
     expect(() => shipCritSet('critiques-fluviaux')).toThrow(/critiques-fluviaux/);
+  });
+});
+
+describe('Tarifs de pose des améliorations (MDG 12 l.195-364)', () => {
+  it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
+    const ancre = findNavalTrait('ancre')!.install!;
+    expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
+    expect(installCost(ancre, 60)).toEqual({ gold: 20, enc: 75 });
+  });
+
+  it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
+    // Bélier (MDG 12 l.221) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
+    const belier = findNavalTrait('belier')!.install!;
+    expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
+    expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)
+    expect(installCost(belier, 36)).toEqual({ gold: 60, enc: 120 }); // 36 m = Grande (avant) = palier suivant (après)
+  });
+
+  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (l.225) — caraque 35 m = 7 tranches × 330 CO', () => {
+    const fer = findNavalTrait('blindage-fer')!.install!;
+    expect(installCost(fer, 35)).toEqual({ gold: 2310, enc: 1120 }); // 7 × 330 / 7 × 160
+  });
+
+  it('Cabine de luxe : « par cabine » (l.240) — 2 cabines = 310 CO / 80 Enc', () => {
+    const cab = findNavalTrait('cabine-de-luxe')!.install!;
+    expect(installCost(cab, 35, 2)).toEqual({ gold: 310, enc: 80 });
+  });
+
+  it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
+    const emb = findNavalTrait('embarcation-de-bord')!.install!;
+    expect(installCost(emb, 35).gold).toBeNull();
   });
 });

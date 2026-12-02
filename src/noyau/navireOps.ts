@@ -11,7 +11,7 @@ import { meneurDuMonde } from './monde/combatants';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
 import { tirerSigne, type RNG } from '../engine/dice';
 import { MINUTES_PER_DAY } from '../engine/clock';
-import { estOpDuNavire, resolveFormula, tirerLaTable, type GameOp, type OpDuNavire, type OpsCtx } from '../engine/ops';
+import { estOpDuNavire, resolveFormula, tirerLaTable, type Formula, type GameOp, type OpDuNavire, type OpsCtx } from '../engine/ops';
 import { nomDeSource } from '../engine/faits';
 import { reecrireLesOps, tiragesDuFlow, type EffectOp } from '../engine/flowCore';
 import type { Combatant } from '../engine/types';
@@ -34,6 +34,8 @@ import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDeCale, ration
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 
 import { rollShipCritical } from '../engine/shipCritical';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
@@ -88,32 +90,32 @@ function coqueVisee(get: Get, set: Set): { coque: Combatant; persister: () => vo
 
 /** Le RÉFÉRENT des formules du navire de campagne : sa coque, sa Taille (longueur, MDG 12 l.54) et la valeur de
  *  sa cargaison (MDG 15 l.247) ; `null` sans navire de campagne à coque. PUR. */
-export function referentDuNavire(s: Jeu): Referent | null {
+export function referentDuNavire(s: Jeu & Partial<CatalogueDeLaPartie>): Referent | null {
   const visee = navireVise(s);
-  return visee && referentDeLaCoque(() => s, 'enVoyage' in visee ? visee.enVoyage : visee.bati.hull);
+  return visee && referentDeLaCoque(() => s, 'enVoyage' in visee ? visee.enVoyage : visee.bati.hull, catalogueDu(s));
 }
 
 /** Référent d'une valeur de scène sans combattant (valeur liée `combatEffects.lierLesValeursDuFlow`, op de la bourse du groupe, prix d'un
  *  service) payée par la cotisation `portee` : le navire de campagne (Taille, valeur de la cargaison) quand il y en a un,
  *  sinon le meneur du groupe, sinon, à la cotisation de la compagnie, son premier membre vivant ; `undefined` sans
  *  personne. MDG 15 l.246-247 ; MyEdO/game#5251 ; PUR. */
-export function referentDeScene(s: Jeu, portee?: PorteeDeCotisation): Referent | Combatant | undefined {
+export function referentDeScene(s: Jeu & Partial<CatalogueDeLaPartie>, portee?: PorteeDeCotisation): Referent | Combatant | undefined {
   const porteur = meneurDuMonde(s) ?? (portee === 'compagnie' ? porteursDeLaCotisation(s, portee).find((h) => !h.dead) : undefined);
   return porteur && (referentDuNavire(s) ?? porteur);
 }
 
-const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant): Referent => ({
-  ...caracDuCombattant(coque),
-  tailleDuNavire: () => profilNavalDe(coque)?.lengthM ?? 0,
+const referentDeLaCoque = (lire: () => Pick<Jeu, 'vessel'>, coque: Combatant, cat: Catalogue): Referent => ({
+  ...caracDuCombattant(coque, cat),
+  tailleDuNavire: () => profilNavalDe(coque, cat)?.lengthM ?? 0,
   valeurCargaison: () => valeurDeLaCargaison(lire().vessel?.cargo ?? []),
 });
 
-/** Jours tirés d'une durée de navire, sur son référent : jamais négatifs. */
-const joursTires = (f: Parameters<typeof resolveFormula>[0], ref: Referent, ctx: OpsCtx): number => Math.max(0, Math.round(resolveFormula(f, ref, ctx.rng)));
-
 /** Résout UNE op de navire sur `coque` ; rend ses lignes. `ctx.label` = la source de l'état posé. */
 function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire, ctx: OpsCtx): EntreeDuJournal[] {
-  const ref = referentDeLaCoque(get, coque);
+  const cat = catalogueDu(ctx);
+  const ref = referentDeLaCoque(get, coque, cat);
+  const quantite = (formule: Formula) => resolveFormula(formule, ref, ctx.rng, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  const joursTires = (duree: Formula) => Math.max(0, Math.round(quantite(duree)));
   switch (o.op) {
     case 'shipMorale':
       return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng));
@@ -134,17 +136,17 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return [ligneDeTexte(t('sv.manannMood', { delta: `${delta >= 0 ? '+' : ''}${delta}`, score: vesselManann(get().vessel, catalogue).score }))];
     }
     case 'shipCritical': {
-      const n = Math.max(0, Math.round(resolveFormula(o.count, ref, ctx.rng)));
+      const n = Math.max(0, Math.round(quantite(o.count)));
       for (let i = 0; i < n; i++) {
         const localisation = o.location === 'aleatoire' ? localisationAleatoire(ctx.rng) : o.location;
-        applyVesselCritical(get, set, rollShipCritical(localisation, ctx.rng), o.equipageEpargne, coque, ctx.rng);
+        applyVesselCritical(get, set, rollShipCritical(localisation, ctx.rng, undefined, undefined, cat), o.equipageEpargne, coque, ctx.rng);
       }
       return [];
     }
     case 'navireMod': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const now = get().gameTime;
-      const jusqua: ModificateurDuNavire['jusqua'] = typeof o.jusqua === 'string' ? o.jusqua : now + joursTires(o.jusqua.jours, ref, ctx) * MINUTES_PER_DAY;
+      const jusqua: ModificateurDuNavire['jusqua'] = typeof o.jusqua === 'string' ? o.jusqua : now + joursTires(o.jusqua.jours) * MINUTES_PER_DAY;
       const label = nomDeSource(ctx);
       const mod: ModificateurDuNavire = {
         label, ...(o.m !== undefined ? { m: o.m } : {}), ...(o.manDR !== undefined ? { manDR: o.manDR } : {}), ...(o.evite ? { evite: [...o.evite] } : {}), jusqua,
@@ -153,7 +155,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       const axes = [
         ...(o.m !== undefined ? [t('eff.modificateurDuNavireM', { m: signe(o.m) })] : []),
         ...(o.manDR !== undefined ? [t('eff.modificateurDuNavireManoeuvre', { dr: signe(o.manDR) })] : []),
-        ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map(libelleDuPeril).join(', ') })] : []),
+        ...(o.evite ? [t('eff.modificateurDuNavireEvite', { perils: o.evite.map((id) => libelleDuPeril(id, cat)).join(', ') })] : []),
       ];
       const duree = typeof jusqua === 'number' ? t('eff.pendantNJours', { n: (jusqua - now) / MINUTES_PER_DAY }) : jusqua === 'carenage' ? t('eff.jusquAuCarenage') : t('eff.jusquAuProchainEvenement');
       return [ligneDeTexte(t('eff.modificateurDuNavire', { label, axes: axes.join(', '), duree }))];
@@ -161,7 +163,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
     case 'meteoImposee': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       const now = get().gameTime;
-      const jours = joursTires(o.jours, ref, ctx);
+      const jours = joursTires(o.jours);
       const label = nomDeSource(ctx);
       const meteo = {
         label, jusqua: now + jours * MINUTES_PER_DAY,
@@ -180,31 +182,31 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         return [ligneDeTexte(t('eff.cargaisonPerdue', { pct: o.perduePct, enc: removed }))];
       }
       if (o.perteAuDechargement !== undefined) {
-        const perte = Math.max(0, Math.round(resolveFormula(o.perteAuDechargement, ref, ctx.rng)));
+        const perte = Math.max(0, Math.round(quantite(o.perteAuDechargement)));
         set({ vessel: { ...vessel, perteAuDechargement: perte } });
         return [ligneDeTexte(t('eff.perteAuDechargement', { enc: perte }))];
       }
       if (o.perdueEnc !== undefined) {
-        const { lots, removed } = spoilCargoByEnc(vessel.cargo ?? [], resolveFormula(o.perdueEnc, ref, ctx.rng));
+        const { lots, removed } = spoilCargoByEnc(vessel.cargo ?? [], quantite(o.perdueEnc));
         set({ vessel: { ...vessel, cargo: lots } });
         return [ligneDeTexte(t('eff.cargaisonPerdueEnc', { enc: removed }))];
       }
-      const enc = Math.max(0, Math.round(resolveFormula(o.enc, ref, ctx.rng)));
+      const enc = Math.max(0, Math.round(quantite(o.enc)));
       const { catalogue, gameTime } = get();
-      const season = currentSeason(gameTime);
+      const season = currentSeason(gameTime, cat);
       const cargo = rollRandomCargo(season, ctx.rng, catalogue);
       set({ vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, ctx.rng, catalogue) }] } });
       return [ligneDeTexte(t('eff.cargaison', { enc, cargo: cargo.label }))];
     }
     case 'provisions':
       if (o.gateesPct !== undefined) return gaterLesProvisions(get, set, o.gateesPct);
-      if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations, ref, ctx), o.vivre.id);
-      if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux, ref, ctx));
-      return ajouterDesVivres(get, set, joursTires(o.jours, ref, ctx), o.vivre.id);
+      if (o.rations !== undefined) return ajouterDesRations(get, set, joursTires(o.rations), o.vivre.id);
+      if (o.eauTonneaux !== undefined) return ajouterDeLEau(get, set, joursTires(o.eauTonneaux));
+      return ajouterDesVivres(get, set, joursTires(o.jours), o.vivre.id);
     case 'equipage':
       return o.perdusPct !== undefined
         ? changerLEquipage(get, set, -Math.round(shipboardSouls(get()).crew * o.perdusPct / 100), undefined, undefined, ctx.rng)
-        : changerLEquipage(get, set, Math.round(resolveFormula(o.delta, ref, ctx.rng)), o.role?.id, o.sansSolde, ctx.rng);
+        : changerLEquipage(get, set, Math.round(quantite(o.delta)), o.role?.id, o.sansSolde, ctx.rng);
     case 'perilDeMer':
       return o.collision !== undefined ? heurterLePeril(get, set, coque, o.collision.id, ctx.rng) : entrerDansLeTourbillon(get, set, o.tourbillon.id, nomDeSource(ctx));
     case 'navireHostile':
@@ -216,18 +218,18 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       const label = nomDeSource(ctx);
       const port = autrePortAuHasard(get, ctx.rng);
       if (!port) return [ligneDeTexte(t('eff.commissionSansPort', { label }))];
-      const brass = Math.max(0, Math.round(resolveFormula(o.montant.brass, ref, ctx.rng)));
+      const brass = Math.max(0, Math.round(quantite(o.montant.brass)));
       set({ vessel: { ...vessel, commissions: [...(vessel.commissions ?? []), { label, placeId: port.id, brass }] } });
       return [ligneDeTexte(t('eff.commission', { label, port: port.label, montant: formatMoney(fromBrass(brass)) }))];
     }
     case 'constructeurDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
       set({ vessel: { ...vessel, constructeurDEscale: { competence: o.competence, duree: o.duree } } });
-      return [ligneDeTexte(t('eff.constructeurDEscale', { label: nomDeSource(ctx), competence: o.competence, duree: humanizeFormula(o.duree) }))];
+      return [ligneDeTexte(t('eff.constructeurDEscale', { label: nomDeSource(ctx), competence: o.competence, duree: humanizeFormula(o.duree, cat) }))];
     }
     case 'rationsDEscale': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const brass = Math.max(0, Math.round(resolveFormula(o.montant.brass, ref, ctx.rng)));
+      const brass = Math.max(0, Math.round(quantite(o.montant.brass)));
       set({ vessel: { ...vessel, rationsDEscale: brass } });
       return [ligneDeTexte(t('eff.rationsDEscale', { label: nomDeSource(ctx), prix: formatMoney(fromBrass(brass)) }))];
     }
@@ -241,7 +243,7 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
 }
 
 /** Libellé d'un péril de `sea-perils.json`. */
-const libelleDuPeril = (id: string): string => garanti(findSeaHazard(id), id, 'péril en mer').label;
+const libelleDuPeril = (id: string, cat: Catalogue): string => garanti(findSeaHazard(id, cat), id, 'péril en mer').label;
 
 /** Change l'effectif de `delta` marins (`applyVesselCrewLoss`, borné à l'effectif nominal) ; un recueilli au
  *  rôle `roleId` entre au roster `crew`, ou à `recueillisSansSolde` jusqu'au prochain port. MDG 15 l.202-204,
@@ -418,7 +420,7 @@ export function appliquerAuNavire(get: Get, set: Set, e: EffectOp, base: OpsCtx)
   const visee = coqueVisee(get, set);
   if (!visee) return [ligneDeTexte(t('eff.navireAbsent'))];
   const { coque, persister } = visee;
-  const ctx: OpsCtx = { ...base, hull: coque };
+  const ctx: OpsCtx = { ...base, hull: coque, catalogue: get().catalogue };
   const lignes: EntreeDuJournal[] = [];
   let pures: GameOp[] = [];
   const viderLesPures = (): void => {
