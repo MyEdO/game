@@ -250,7 +250,8 @@ function rendu() {
         `\`core.hooksPath\` → \`scripts/git-hooks\` : les hooks ${listeCode(HOOKS_GIT)} ne tournent plus. Le
    \`pre-commit\` REFUSE au nom de l'intégrité (arbre imbriqué, lock npm amputé, fins de ligne) et
     AVERTIT sur la forme, que la CI refuse ; les tests du périmètre se jouent à la main
-    (\`npm run test:perimetre\`). \`post-checkout\`,
+    (\`npm run test:perimetre\`). Avant le commit, \`npm run porte:essai\` rend à blanc les refus à
+    venir. \`post-checkout\`,
     \`post-merge\` et \`post-rewrite\` lisent d'abord la plage Git reçue. \`post-commit\` traite les
     commits de fusion résolus manuellement, depuis l'ancien HEAD du reflog vers le nouveau HEAD ;
     un amend du seul message ne réinstalle rien. Un reflog absent impose la réparation conservatrice
@@ -565,6 +566,15 @@ les non-versionnés locaux, elle ne touche pas au repo.
 **Hooks Git locaux** (${listeCode(HOOKS_GIT)}) : posés par \`npm install\` via \`core.hooksPath\`.
 Vérifier : \`git config core.hooksPath\` doit répondre \`scripts/git-hooks\`. Si vide → hooks MORTS,
 refaire \`npm install\`.
+
+**Essai à blanc** : \`npm run porte:essai -- [--message <fichier>] [--index]\` (\`scripts/git-hooks/essai.mjs\`)
+appelle les juges du \`pre-commit\`, du \`commit-msg\` (comptes et soldes compris), du \`pre-push\`, de l'état local
+du préflight de \`ops:publier\`, de la publication, de la couverture \`ECRIT_LU\`, le banc des écrivains et le plan
+du périmètre. Son message synthétisé ferme chaque solde de l'image ; un \`--message\` fourni n'est pas complété,
+et les soldes qu'il ne ferme pas sont une note. Il juge le diff
+indexé et non indexé, ou l'index seul sous \`--index\`. Il n'écrit ni l'index, ni HEAD, ni aucune ref. Il liste
+les refus à venir porte par porte et sort en 1 s'il en existe un. Sans \`--message\`, il imprime le message
+qu'il a synthétisé.
 
 **Hooks de session Claude Code** (mise en conformité au démarrage, gardes anti-dérive à l'écriture), déclarés dans
 \`.claude/settings.json\` :
