@@ -630,7 +630,8 @@ function validateFloorSupport(scene: Scene, tolerated: ReadonlySet<string>): voi
 
 /** Compile un `MapSpec` en `Scene`, ses ids jugés sous `cat` — PUR, rejoue les primitives de `sceneEdit` dans l'ordre
  *  figé (cf. header). */
-export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus()): Scene {
+export function buildScene(spec: MapSpec, catalogue?: Catalogue): Scene {
+  const cat = catalogue ?? catalogueDuProcessus();
   const [w, h] = spec.size;
 
   // 1. base + scalaires
@@ -676,8 +677,8 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
       const z = parseInt(key.replace('z', ''), 10);
       const { positions, cleaned } = scanMarkers(rowsOf(rows), bindChars, spec.markerFill);
       for (const [ch, list] of Object.entries(positions)) for (const p of list) scanned.push({ char: ch, pos: p, z });
-      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent();
-      const tiles = parseAsciiRows(cleaned, base, effLegend).tiles;
+      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent(catalogue);
+      const tiles = parseAsciiRows(cleaned, base, effLegend, catalogue).tiles;
       s = putLayer(s, z, tiles);
       scanChars(cleaned, z, (r, x) => r[x] ?? ' ');
     }
@@ -687,9 +688,9 @@ export function buildScene(spec: MapSpec, cat: Catalogue = catalogueDuProcessus(
     // recomplétée à 2W+1 (les ASCII éditables retirent les espaces de fin) ; les murs héritent du `z` de l'étage.
     for (const [key, rows] of Object.entries(spec.walled)) {
       const z = parseInt(key.replace('z', ''), 10);
-      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent();
+      const base: Terrain = z === 0 ? (spec.terrain ?? DEFAULT_TERRAIN) : terrainAbsent(catalogue);
       const padded = walledRowsOf(rows, w);
-      const parsed = parseWalledAscii(padded, base, effLegend, { wallLegend: spec.wallLegend });
+      const parsed = parseWalledAscii(padded, base, effLegend, { wallLegend: spec.wallLegend, catalogue });
       s = putLayer(s, z, parsed.tiles);
       for (const seg of parsed.walls) walledWalls.push({ x: seg.x, y: seg.y, side: seg.side, ...(z ? { z } : {}), ...(porteAuteur(seg) ? { door: true } : {}), ...(seg.window ? { window: true } : {}), ...wallOverlayOf(seg) });
       scanChars(padded.filter((_, i) => i % 2 === 1), z, (r, x) => r[2 * x + 1] ?? ' '); // tuiles aux slots impairs
