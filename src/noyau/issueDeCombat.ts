@@ -16,8 +16,9 @@ import type { FragmentDeTables } from './tablesPosees';
 export function creerActionsDIssueDeCombat(get: Get, set: Set) {
   return {
     denouerLeVol: (outcome) => {
-      if (!get().cargoRaid) return;
-      const { patch, pct, losses } = applyLandCargoRaid(get(), outcome);
+      const etat = get();
+      if (!etat.cargoRaid) return;
+      const { patch, pct, losses } = applyLandCargoRaid(etat, outcome, etat.catalogue);
       const total = losses.reduce((n, l) => n + l.removed, 0);
       set({ ...patch, cargoRaid: false });
       if (total > 0) {

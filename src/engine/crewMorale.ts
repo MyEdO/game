@@ -14,11 +14,11 @@
  * `rollTest` (un jet par contributeur) et la bande de Moral (`crewTestDR`). `tirerSigne` roule les
  * modificateurs de Moral ; `findTableEntry` classe le score dans sa bande.
  */
-import crewMoraleJson from '../data/crew-morale.json';
-import type * as crewMoraleDef from '../data/schemas/defs/crew-morale';
-import { datasetDe, type DatasetDe } from '../data/schemas/datasets';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { findTableEntry, tableOuverte } from './tables';
-import { memoParVersion } from '../data/versionDataset';
 import { tirerSigne, type RNG } from './dice';
 import { rollTest, easeDifficulty, ECHEC_SANS_JET, type JetDeTest } from './tests';
 import { bestForTests, refusNePeutTenter } from './skills';
@@ -26,8 +26,6 @@ import type { PlayerText } from '../i18n/playerText';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
 import { talentTestSLBonus } from './magic';
 import { skillDRBonus } from './ops';
-import { rule } from './policy';
-import { findCreatureById, findCrewRoleById, findCrewTestTypeById, type CreatureData, type CrewRoleData } from '../data';
 import { priceToMoney, toBrass } from './money';
 import { effectRef, type Combatant, type Difficulty } from './types';
 import type { ModLine } from './combat';
@@ -35,24 +33,23 @@ import type { PairedSense } from './ops';
 import { precipitationTestMods } from './seaWeather';
 import { contagiousDiseases, maladieDeclaree, type PorteurDeMaladies } from './disease';
 
-const MORAL = datasetDe<typeof crewMoraleDef>(crewMoraleJson);
-/** Facteur de Moral (MODIFICATEURS DE MORAL, MDG 14). */
-export type MoraleFactor = DatasetDe<typeof crewMoraleDef>['factors'][number];
-/** Bande d'effet du Moral (EFFETS DU MORAL, MDG 14). */
-export type MoraleBand = DatasetDe<typeof crewMoraleDef>['bands'][number];
+type CrewRoleData = EntreeDuDataset<'crewRoles'>;
+export type MoraleFactor = Catalogue['crew-morale.json']['factors'][number];
+export type MoraleBand = Catalogue['crew-morale.json']['bands'][number];
 
-/** Moral de départ d'un nouvel équipage / nouveau capitaine (MDG 14). */
-export const moraleBase = (): number => MORAL.base;
-export const MORALE_FACTORS = MORAL.factors;
-export const MORALE_BANDS = MORAL.bands;
+/** MDG 14 l.141 */
+export const moraleBase = (cat: Catalogue = catalogueDuProcessus()): number =>
+  garanti(cat['crew-morale.json']?.base, 'crew-morale.json', 'score de Moral de départ');
+
+const facteursDuMoral = (cat: Catalogue): readonly MoraleFactor[] => collectionDuCatalogue('crewMoraleFactors', cat);
 
 /** Les bandes telles que `findTableEntry` les lit (`tableOuverte`) : « 101 ou plus » et « 50 ou moins »
  *  (MDG 14 l.188, l.199) sont ouvertes. */
-const bandesDuMoral = memoParVersion('crewMoraleBands', () => tableOuverte(MORALE_BANDS));
+const bandesDuMoral = memoParIdentite((cat: Catalogue) => tableOuverte(collectionDuCatalogue('crewMoraleBands', cat)));
 
 /** Bande d'effet du Moral courant (DR aux Tests, seuil de désertion). PUR. */
-export function moraleBand(score: number): MoraleBand {
-  return findTableEntry(bandesDuMoral(), score);
+export function moraleBand(score: number, cat: Catalogue = catalogueDuProcessus()): MoraleBand {
+  return findTableEntry(bandesDuMoral(cat), score);
 }
 
 export interface MoraleRecalc {
@@ -70,12 +67,12 @@ export interface MoraleRecalc {
  * Recalcul HEBDOMADAIRE du Moral (MDG 14) : chaque facteur ACTIF (référencé par `id`) roule son
  * effet en dés signés et fait MONTER ou DESCENDRE le Moral courant. PUR (RNG injecté pour le déterminisme).
  */
-export function recalcMorale(current: number, activeFactorIds: string[], rng: RNG): MoraleRecalc {
+export function recalcMorale(current: number, activeFactorIds: string[], rng: RNG, cat: Catalogue = catalogueDuProcessus()): MoraleRecalc {
   let delta = 0;
   const rolls: { id: string; label: string; rolled: number }[] = [];
   const lines: string[] = [];
   for (const id of activeFactorIds) {
-    const f = findMoraleFactor(id);
+    const f = findMoraleFactor(id, cat);
     if (!f) continue;
     const rolled = tirerSigne(f.effect, rng);
     delta += rolled;
@@ -85,37 +82,36 @@ export function recalcMorale(current: number, activeFactorIds: string[], rng: RN
   return { delta, score: current + delta, rolls, lines };
 }
 
-/** Facteur de Moral par id (crew-morale.json) — lookup par id STABLE, AFFICHAGE du label. Lu sur le
- *  tableau LIVE (édition Codex visible en direct), jamais sur un index figé au chargement. */
-export function findMoraleFactor(id: string): MoraleFactor | undefined {
-  return MORALE_FACTORS.find((f) => f.id === id);
+/** MDG 14 l.147-179 */
+export function findMoraleFactor(id: string, cat: Catalogue = catalogueDuProcessus()): MoraleFactor | undefined {
+  return entreeDe('crewMoraleFactors', id, cat);
 }
 
 /** Le facteur de Moral d'une nourriture faite du seul vivre `vivre` (`vivreSeul`), s'il en est un. MDG 14 l.156, l.166 */
-export function facteurDuVivreSeul(vivre: string): MoraleFactor | undefined {
-  return MORALE_FACTORS.find((f) => f.vivreSeul?.id === vivre);
+export function facteurDuVivreSeul(vivre: string, cat: Catalogue = catalogueDuProcessus()): MoraleFactor | undefined {
+  return facteursDuMoral(cat).find((f) => f.vivreSeul?.id === vivre);
 }
 
 /** Les ids des facteurs de Moral d'une nourriture faite d'un seul vivre (`vivreSeul`). MDG 14 l.156, l.166 */
-export function facteursDeVivreSeul(): string[] {
-  return MORALE_FACTORS.filter((f) => f.vivreSeul).map((f) => f.id);
+export function facteursDeVivreSeul(cat: Catalogue = catalogueDuProcessus()): string[] {
+  return facteursDuMoral(cat).filter((f) => f.vivreSeul).map((f) => f.id);
 }
 
 /** Les ids des facteurs de Moral que pose une maladie qui fait rage à bord (`maladieFaitRage`). MDG 14 l.172 */
-export function facteursDeMaladieFaitRage(): string[] {
-  return MORALE_FACTORS.filter((f) => f.maladieFaitRage).map((f) => f.id);
+export function facteursDeMaladieFaitRage(cat: Catalogue = catalogueDuProcessus()): string[] {
+  return facteursDuMoral(cat).filter((f) => f.maladieFaitRage).map((f) => f.id);
 }
 
 /** Un Personnage vivant de `personnages` porte-t-il une maladie contagieuse déclarée (`contagiousDiseases`), sous la règle
  *  maison `mer-moral-maladie-contagieuse-a-bord` ? MDG 14 l.143, l.172, l.208 */
-function contagionABord(personnages: readonly Combatant[]): boolean {
-  return rule('mer-moral-maladie-contagieuse-a-bord') && personnages.some((p) => !p.dead && contagiousDiseases(p).length > 0);
+function contagionABord(personnages: readonly Combatant[], cat: Catalogue): boolean {
+  return regle('mer-moral-maladie-contagieuse-a-bord', cat) && personnages.some((p) => !p.dead && contagiousDiseases(p, cat).length > 0);
 }
 
 /** Les facteurs `maladieFaitRage` comptent-ils cette semaine : une maladie déclarée du porteur collectif de l'équipage
  *  (`porteursABord`), ou la contagion d'un Personnage (`contagionABord`). MDG 14 l.172 */
-export function maladieFaitRage(personnages: readonly Combatant[], equipage: PorteurDeMaladies | undefined): boolean {
-  return (equipage?.diseases ?? []).some(maladieDeclaree) || contagionABord(personnages);
+export function maladieFaitRage(personnages: readonly Combatant[], equipage: PorteurDeMaladies | undefined, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return (equipage?.diseases ?? []).some(maladieDeclaree) || contagionABord(personnages, cat);
 }
 
 /** Un CHOIX de paie du Conseil de bord : le facteur de Moral + son multiplicateur de solde. */
@@ -132,38 +128,38 @@ export interface PayChoice {
  * hebdomadaire (`weeklyCrewWageBrass`) valant la paie RÉGULIÈRE (×1). L'ORDRE d'affichage = celui de
  * la donnée. Ajouter/retirer un choix de paie = ajouter/retirer un `wageMul`, zéro ligne de code.
  */
-export function payChoices(): PayChoice[] {
-  return MORALE_FACTORS.filter((f) => f.wageMul != null).map((f) => ({ factorId: f.id, wageMul: f.wageMul! }));
+export function payChoices(cat: Catalogue = catalogueDuProcessus()): PayChoice[] {
+  return facteursDuMoral(cat).filter((f) => f.wageMul != null).map((f) => ({ factorId: f.id, wageMul: f.wageMul! }));
 }
 
 /** Un id de facteur est-il un CHOIX de paie du Conseil de bord (#229) ? PUR. */
-export function isPayChoice(factorId: string): boolean {
-  return findMoraleFactor(factorId)?.wageMul != null;
+export function isPayChoice(factorId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return findMoraleFactor(factorId, cat)?.wageMul != null;
 }
 
 /** Ce choix de paie est-il GRATUIT (barème `wageMul: 0` — l'équipage ne touche rien) ? Dérivé du
  *  registre, jamais d'un id : c'est ce qui rend le choix toujours offrable (0 ≤ toute bourse) et ce
  *  qui fait cumuler la solde due en dette. Un choix inconnu n'est pas gratuit (il n'est pas un choix). PUR. */
-export function isFreePayChoice(factorId: string): boolean {
-  return findMoraleFactor(factorId)?.wageMul === 0;
+export function isFreePayChoice(factorId: string, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return findMoraleFactor(factorId, cat)?.wageMul === 0;
 }
 
 /** Le choix de paie GRATUIT offert par le registre (`wageMul: 0`) — repli d'un groupe insolvable.
  *  `null` si la donnée n'en offre aucun (le repli n'injecte alors aucun facteur). PUR. */
-export function freePayChoiceId(): string | null {
-  return MORALE_FACTORS.find((f) => f.wageMul === 0)?.id ?? null;
+export function freePayChoiceId(cat: Catalogue = catalogueDuProcessus()): string | null {
+  return facteursDuMoral(cat).find((f) => f.wageMul === 0)?.id ?? null;
 }
 
 /** Le choix de paie RECOMMANDÉ par le registre (`recommendedPay`) — décision par défaut de la cadence
  *  auto et action principale du Conseil. `null` si la donnée n'en désigne aucun. PUR. */
-export function recommendedPayChoiceId(): string | null {
-  return MORALE_FACTORS.find((f) => f.recommendedPay && f.wageMul != null)?.id ?? null;
+export function recommendedPayChoiceId(cat: Catalogue = catalogueDuProcessus()): string | null {
+  return facteursDuMoral(cat).find((f) => f.recommendedPay && f.wageMul != null)?.id ?? null;
 }
 
 /** Solde EFFECTIVEMENT versée (sous de cuivre) pour un choix de paie, sur la base du barème hebdomadaire
  *  `wageBrass` (paie régulière) × multiplicateur de la donnée. `pas-de-paie` → 0. Choix inconnu → 0. PUR. #229 */
-export function payChoiceCostBrass(wageBrass: number, factorId: string): number {
-  return Math.round(Math.max(0, wageBrass) * (findMoraleFactor(factorId)?.wageMul ?? 0));
+export function payChoiceCostBrass(wageBrass: number, factorId: string, cat: Catalogue = catalogueDuProcessus()): number {
+  return Math.round(Math.max(0, wageBrass) * (findMoraleFactor(factorId, cat)?.wageMul ?? 0));
 }
 
 /** Un contributeur à un Test d'équipage (un rôle tenu par un Personnage). `essential` → son DR compte DOUBLE. */
@@ -212,6 +208,7 @@ export function resolveCrewTest(
   moraleScore: number,
   rng: RNG,
   extraDR = 0,
+  cat: Catalogue = catalogueDuProcessus(),
 ): CrewTestResult {
   const contributions = contributors.map((c) => {
     const t = c.refus != null ? ECHEC_SANS_JET : rollTest(c.jet, c.value, c.difficulty ?? difficulty, rng, c.modifier ?? 0);
@@ -220,7 +217,7 @@ export function resolveCrewTest(
     return { label: c.label, sl, essential: !!c.essential, counted, ...(c.refus != null ? { refus: c.refus } : {}) };
   });
   const baseTotal = contributions.reduce((s, c) => s + c.counted, 0);
-  const moraleDR = moraleBand(moraleScore).crewTestDR;
+  const moraleDR = moraleBand(moraleScore, cat).crewTestDR;
   const total = baseTotal + moraleDR + extraDR;
   const lines = contributions.map((c) => (c.refus != null
     ? `${c.label} : ${c.refus}`
@@ -259,8 +256,8 @@ export function capToSuccesMinime(total: number): number { return Math.min(SUCCE
  * `total >= 1` en dur ailleurs (moteur, flux de voyage, combat, modale). La règle optionnelle
  * `equipage-zero-dr-succes` (l.13, seconde phrase) abaisse le seuil à 0. PUR.
  */
-export function crewTestSuccess(total: number): boolean {
-  return total >= (rule('equipage-zero-dr-succes') ? 0 : 1);
+export function crewTestSuccess(total: number, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return total >= (regle('equipage-zero-dr-succes', cat) ? 0 : 1);
 }
 
 export function undercrewPenalty(nominal: number, present: number): UndercrewPenalty {
@@ -285,16 +282,16 @@ export function ajouterAuRoster(roster: readonly CrewHire[] | undefined, roleId:
 }
 
 /** Barème d'embauche du rôle : celui de son profil du bestiaire (`embauche`). MDG 14 l.293-302 #216 */
-export function soldeDuRole(role: CrewRoleData): CreatureData['embauche'] {
-  return findCreatureById(role.profil.id)?.embauche;
+export function soldeDuRole(role: CrewRoleData, cat: Catalogue = catalogueDuProcessus()): EntreeDuDataset<'creatures'>['embauche'] {
+  return entreeDe('creatures', role.profil.id, cat)?.embauche;
 }
 
 /** Solde HEBDOMADAIRE due par un roster salarié (Σ count × coût hebdomadaire du rôle), en sous de
  *  cuivre (MDG 14 l.293-302). Un rôle sans barème ne coûte rien. PUR. #216 */
-export function weeklyCrewWageBrass(crew: CrewHire[] | undefined): number {
+export function weeklyCrewWageBrass(crew: CrewHire[] | undefined, cat: Catalogue = catalogueDuProcessus()): number {
   return (crew ?? []).reduce((s, h) => {
-    const role = findCrewRoleById(h.roleId);
-    const w = role && soldeDuRole(role)?.weekly;
+    const role = entreeDe('crewRoles', h.roleId, cat);
+    const w = role && soldeDuRole(role, cat)?.weekly;
     return s + (w ? toBrass(priceToMoney(w)) * Math.max(0, h.count) : 0);
   }, 0);
 }
@@ -388,11 +385,11 @@ export function crewRoleTestMods(crew: Combatant, role: CrewRoleData, navigation
  *  individuels » — ici la moitié Tests d'équipage. Compétence = celle que le rôle utilise (`crewRoleValue.used`).
  *  S'y AJOUTE le +DR d'effet/trait/objet par Compétence (`skillDRBonus` — Boussole : +1 DR Orientation,
  *  MDG 14 l.275 ; MÊME règle d'application « sur un jet réussi » que dans le combat, combat.ts). PUR. */
-export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee): number {
+export function crewTalentDR(crew: Combatant, role: CrewRoleData, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): number {
   const rv = crewRoleValue(crew, role, navigation);
   const used = rv.used;
   if (!used || rv.refus) return 0;
-  return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest')
+  return talentTestSLBonus(crew, { skill: used }, (cond) => cond.kind === 'crewTest', cat)
     + skillDRBonus(crew, used);
 }
 
@@ -416,10 +413,11 @@ export function resolveCrewTestByRoles(
   navigation: RefDesignee,
   rng: RNG,
   opts: { understaffed?: boolean; extraDR?: number; drParCompetence?: (id: string) => number } = {},
+  cat: Catalogue = catalogueDuProcessus(),
 ): CrewTestResult {
-  const essentialRole = findCrewTestTypeById(testTypeId)?.essential.id;
+  const essentialRole = entreeDe('crewTestTypes', testTypeId, cat)?.essential.id;
   const contributors: CrewContributor[] = assignments.map((a) => {
-    const role = findCrewRoleById(a.roleId);
+    const role = entreeDe('crewRoles', a.roleId, cat);
     if (!role) throw new Error(`Test d'équipage : rôle inconnu « ${a.roleId} »`);
     const rv = crewRoleValue(a.crew, role, navigation);
     return {
@@ -429,10 +427,10 @@ export function resolveCrewTestByRoles(
       label: role.label,
       difficulty: a.doubleRole ? easeDifficulty(difficulty, -2) : undefined,
       drDeCompetence: rv.used && opts.drParCompetence?.(rv.used.id),
-      successDR: crewTalentDR(a.crew, role, navigation), // Commandant émérite (MDG 09 l.54)
+      successDR: crewTalentDR(a.crew, role, navigation, cat), // Commandant émérite (MDG 09 l.54)
     };
   });
-  const res = resolveCrewTest(contributors, difficulty, moraleScore, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0));
+  const res = resolveCrewTest(contributors, difficulty, moraleScore, rng, (opts.understaffed ? UNDERCREW_DR : 0) + (opts.extraDR ?? 0), cat);
   const capped = capToSuccesMinime(res.total);
   if (opts.understaffed && res.total > capped) {
     // MDG 14 l.55 · LDB 12 l.110

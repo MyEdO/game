@@ -59,7 +59,7 @@ function gestesOfferts(s: Jeu, svc: ResolvedPlaceService): GesteDuService[] {
 }
 
 /** L'écran du lieu qui tient la main (`fenetreDuJeu`) ; `null` : il ne tient pas la main. PUR. */
-export function lieuEnVue(s: Jeu): LieuEnVue | null {
+export function lieuEnVue(s: Jeu & Partial<CatalogueDeLaPartie>): LieuEnVue | null {
   const ici = fenetreDuJeu(s)?.cle === 'ecranDuLieu' ? lieuDuGroupe(s) : undefined;
   if (!s.worldMap || !ici) return null;
   const services = servicesDuLieu(s)
@@ -68,7 +68,7 @@ export function lieuEnVue(s: Jeu): LieuEnVue | null {
       gestes: gestesDuService(s, svc),
     }))
     .filter((svc) => svc.gestes.length > 0);
-  const offres = offresDeLaCaleSeche(s);
+  const offres = offresDeLaCaleSeche(s, catalogueDu(s));
   if (offres.length) services.push({
     id: 'cale-seche', nom: t('fleuve.caleSeche'), icone: 'voyage/reparer', fond: null, accueil: null,
     gestes: offres.map(({ voie, refus }): GesteDuService => (voie === 'constructeur'

@@ -714,14 +714,15 @@ export function aggregateBatchRolls(
  *  fonction : un pending est snapshoté en JSON (sauvegarde, coop). Un id de règle de succès INCONNU
  *  jette (fail-closed) : retomber en silence sur le seuil générique appliquerait à un domaine un seuil
  *  qui n'est pas le sien. */
-function aggregateBatchStep(step: CascadeStep): CascadeRoll {
+function aggregateBatchStep(step: CascadeStep, cat: Catalogue): CascadeRoll {
   const meta = step.meta;
   const flatDR = (typeof meta?.aggregateFlatDR === 'number' ? meta.aggregateFlatDR : 0) + sommeDesModificateursDR(meta?.aggregateDRMods);
   const capTo = typeof meta?.aggregateCapTo === 'number' ? meta.aggregateCapTo : undefined;
   const opposeSl = typeof meta?.aggregateOpposeSl === 'number' ? meta.aggregateOpposeSl : 0;
   const ruleId = typeof meta?.aggregateSuccessRule === 'string' ? meta.aggregateSuccessRule : undefined;
-  const successOf = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
-  if (ruleId && !successOf) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
+  const regleDeSucces = ruleId ? tablesPosees().reglesDeSucces[ruleId] : undefined;
+  if (ruleId && !regleDeSucces) throw new Error(`aggregateBatchStep : règle de succès « ${ruleId} » absente des tables (\`reglesDeSucces\`).`);
+  const successOf = regleDeSucces ? (sl: number) => regleDeSucces(sl, cat) : undefined;
   const { sl, success } = aggregateBatchRolls(step.participants!, step.aggregate ?? 'summed-dr', { flatDR, capTo, opposeSl, successOf });
   return { roll: 0, target: 0, sl, success };
 }
@@ -1382,7 +1383,7 @@ function commitStep(get: Get, set: Set, steps: CascadeStep[], i: number, pilote:
   // n'importe quelle étape mono, kind-agnostique du nombre de rangées. `aggregate:'none'` (#351) : jets
   // INDÉPENDANTS — RIEN à agréger, l'applier lit CHAQUE `participants[i].result` lui-même.
   let step = steps[i];
-  if (step.participants && !step.result && step.aggregate !== 'none') step = { ...step, result: aggregateBatchStep(step) };
+  if (step.participants && !step.result && step.aggregate !== 'none') step = { ...step, result: aggregateBatchStep(step, get().catalogue) };
   const hero = step.actorId ? actorIn(get(), step.actorId) : undefined;
   // TRACE des jets qu'aucune SURFACE n'a montrés — AVANT la conséquence : le dé se lit d'abord, l'effet
   // ensuite, comme dans la fenêtre qui ne s'est pas ouverte.

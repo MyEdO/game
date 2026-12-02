@@ -108,6 +108,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const get = () => banc.getState();
+
+function permettreLeSuccesDEquipageAZero(): void {
+  const { catalogue } = get();
+  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, 'equipage-zero-dr-succes': true } }));
+}
 const set: Banc['setState'] = (e) => banc.setState(e);
 
 const seaMap: WorldMap = {
@@ -436,7 +441,6 @@ describe('journée en mer — la journée est UNE cascade `purpose:travelDay` (#
  */
 describe('Test d’équipage par CASCADE — seuil de succès injecté par le flux naval (MDG 14 l.13, #1019)', () => {
   beforeEach(freshState);
-  afterEach(() => resetRule('equipage-zero-dr-succes'));
 
   /** Avance la journée jusqu'à l'étape d'équipage `kind` (non encore jouée), et la rend. */
   function driveToCrewStep(kind: string): CascadeStep | undefined {
@@ -475,7 +479,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
   });
 
   it('DR total 0 → SUCCÈS sous la règle optionnelle « 0 DR compte comme un succès » (l.13, 2ᵉ phrase)', () => {
-    setRule('equipage-zero-dr-succes', true);
+    permettreLeSuccesDEquipageAZero();
     const r = crewStepAtZero();
     expect(r.sl).toBe(0);
     expect(r.success).toBe(true); // le bord qui manquait avant l'injection
@@ -803,7 +807,7 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
 
 describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.161-164, l.176-178)', () => {
   beforeEach(freshState);
-  afterEach(() => { resetRule('test-etendu-dr-minimum'); resetRule('equipage-zero-dr-succes'); });
+  afterEach(() => resetRule('test-etendu-dr-minimum'));
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
    *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine `graine` posée au moment de ce jet (elle tire
@@ -886,7 +890,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('réussite à DR 0, `test-etendu-dr-minimum` activée : l’étape compte +1 DR, aucune attaque (LDB 12 l.185 ; MDG 14 l.13)', () => {
     setRule('test-etendu-dr-minimum', true);
-    setRule('equipage-zero-dr-succes', true);
+    permettreLeSuccesDEquipageAZero();
     const s = journeeInfestee('infestation-de-rats', (cible) => cible, 3);
     expect(s.vessel!.infestation!.progres).toBe(1);
     expect(etapesDAttaques(s)).toEqual([]);
