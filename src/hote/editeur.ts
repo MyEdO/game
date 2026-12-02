@@ -2262,7 +2262,7 @@ export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
 const planDuLieu = ({ lieu, poi }: NonNullable<ReturnType<typeof planDuLieuOuvert>>): Plan => {
   const services = placeServices(lieu);
   return {
-    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE,
+    type: 'plan', id: 'lieu/plan', traits: [], unites: UNITES_DU_PLAN_DE_CARTE, symbole: LARGEUR_DU_SYMBOLE,
     points: (lieu.poi ?? []).map((p) => ({ type: 'point', id: p.id, nom: nomDuPoi(p, services), x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ton: p.id === poi ? 'alerte' : 'neutre', elements: [] })),
   };
 };

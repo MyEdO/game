@@ -1,9 +1,12 @@
 ## Le plan d'un élément `plan` (#3534, `src/hote/elements.ts`) : chaque trait d'un point à l'autre et chaque point à sa
 ## position dans le contrôle (`MiseEnPage.point_du_plan`), chacun à la couleur de son ton (`font_color` de la variation
 ## du thème qui porte ce nom), à l'épaisseur du thème (`epaisseur` de `Plan`) et au rayon de son ton (`rayon` de la
-## variation du ton quand elle en porte un, sinon celui de `Plan`) ; sous chaque point, son composant (`point`), que la
-## zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point`. `points`, `traits` et `unites` se posent par une
-## `Liaison`.
+## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
+## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du plan, bornée par le bas
+## (`MiseEnPage.rect_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
+## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point en `bandeau`
+## (une capitale) se nomme sur le ruban du thème de portée `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui,
+## quand il est lui-même le nom). `points`, `traits`, `symbole` et `unites` se posent par une `Liaison`.
 class_name Plan
 extends Container
 
@@ -29,6 +32,15 @@ extends Container
 @export var pointeur: StringName = &""
 ## Ce que vaut le côté du cadre au pointeur (champ `unites` du `Plan`, `src/hote/elements.ts`).
 @export var unites := 0.0
+## La largeur d'un symbole, en fraction de la largeur du cadre du plan (champ `symbole` du `Plan`).
+@export var symbole := 0.0:
+	set(valeur):
+		symbole = valeur
+		queue_redraw()
+		queue_sort()
+
+const FAMILLE_DES_SYMBOLES := "motif"
+const BANDEAU := preload("res://art/bandeau_du_lieu.tres")
 
 ## La case du cadre sous le bouton tenu, `null` relâché.
 var _tenu: Variant = null
@@ -42,9 +54,12 @@ func _notification(quoi: int) -> void:
 				composants[enfant.get_meta(Zone.META)] = enfant
 		for p in points:
 			var composant: Control = composants[Zone.cle(p)]
+			if p.get("bandeau", false):
+				(composant if composant is Label else composant.find_child("Nom", true, false) as Control).theme = BANDEAU
 			var taille := composant.get_combined_minimum_size()
 			var centre := MiseEnPage.point_du_plan(size, float(p.x), float(p.y))
-			fit_child_in_rect(composant, Rect2(MiseEnPage.sous_le_point(centre, _rayon(p.ton), taille.x, taille.y, size.x, size.y), taille))
+			var rayon := _rect_du_symbole(centre).size.y / 2.0 if p.has("symbole") else float(_rayon(p.ton))
+			fit_child_in_rect(composant, Rect2(MiseEnPage.sous_le_point(centre, rayon, taille.x, taille.y, size.x, size.y), taille))
 
 
 func _draw() -> void:
@@ -54,7 +69,18 @@ func _draw() -> void:
 	for t in traits:
 		draw_line(places[t.de], places[t.vers], _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
 	for p in points:
-		draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
+		if p.has("symbole"):
+			var rect := _rect_du_symbole(places[p.id])
+			var famille := Dessin.famille_du_catalogue(FAMILLE_DES_SYMBOLES)
+			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(rect.size.x, rect.size.y, famille.largeur, famille.hauteur)), rect, false)
+		else:
+			draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
+
+
+## Le rectangle du symbole d'un point posé en `centre` (`MiseEnPage.rect_du_symbole`).
+func _rect_du_symbole(centre: Vector2) -> Rect2:
+	var famille := Dessin.famille_du_catalogue(FAMILLE_DES_SYMBOLES)
+	return MiseEnPage.rect_du_symbole(size, centre, symbole, famille.largeur, famille.hauteur)
 
 
 ## La couleur du ton `ton` : celle du texte de sa variation du thème.

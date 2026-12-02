@@ -11,6 +11,7 @@
  */
 import {
   ACTIONS,
+  LARGEUR_DU_SYMBOLE,
   testSkillLabel,
   DESSINS_DES_PARTS,
   findSpellById,
@@ -118,6 +119,7 @@ import {
   type PanneauDeLHote,
   type Paysage,
   type Plan,
+  type PointDuPlan,
   type Puce,
   type Saisie,
   type Ton,
@@ -527,12 +529,21 @@ const departDuTrajet = (tr: TrajetEnVue): Choix => ({
   valeurs: tr.modes.map((m) => boutonDeGeste(m.mode.id, m.jours === null ? m.mode.nom : t('ecran.carte.mode', { mode: m.mode.nom, jours: m.jours }), m.geste, m.refus)),
 });
 
-/** Le plan de la carte en élément : chaque lieu à sa place, celui du groupe en `alerte`, chaque route qui part d'ici
- *  en `reussite` ; sous chaque lieu, `sous`. */
+/** Le lieu `l` en point du plan, sous l'`id` et le `nom` de son plan, à son `ton`, `elements` sous lui : sa position,
+ *  son symbole, et son bandeau quand il porte un nom. */
+const pointDuLieu = (l: LieuDuPlan, id: string, nom: string, ton: Ton, elements: Element[]): PointDuPlan => ({
+  type: 'point', id, nom, x: l.x, y: l.y, ton, elements,
+  ...(l.symbole && { symbole: l.symbole }),
+  ...(l.bandeau && nom && { bandeau: l.bandeau }),
+});
+
+/** Le plan de la carte en élément : chaque lieu à sa place (`pointDuLieu`), celui du groupe en `alerte`, chaque route
+ *  qui part d'ici en `reussite` ; sous chaque lieu, `sous`. */
 export const planDeLaCarte = (id: string, plan: PlanDeLaCarte, sous: (l: LieuDuPlan) => Element[]): Plan => ({
   type: 'plan', id,
-  points: plan.lieux.map((l) => ({ type: 'point', id: l.id, nom: l.nom, x: l.x, y: l.y, ton: l.ici ? 'alerte' : 'neutre', elements: sous(l) })),
+  points: plan.lieux.map((l) => pointDuLieu(l, l.id, l.nom, l.ici ? 'alerte' : 'neutre', sous(l))),
   traits: plan.routes.map((r) => ({ id: r.route, de: r.de, vers: r.vers, ton: r.depuisIci ? 'reussite' : 'neutre' })),
+  symbole: plan.symbole,
 });
 
 /** La carte du monde ouverte (`Projection.carte`) : son plan (`planDeLaCarte`), sous chaque lieu le départ de chaque trajet
@@ -884,7 +895,7 @@ function friseDuVoyage(v: Voyage): Plan {
   const nuit: Icone = { type: 'icone', id: 'nuit', icone: 'voyage/nuit-passee' };
   const faits = [point('depart', v.de, 0, 'neutre'), ...v.journees.map((j, i) => point(`nuit/${i}`, '', j.jusqua, 'neutre', [nuit])), point('ici', '', v.fait, 'reussite')];
   const points = [...faits, point('arrivee', v.vers, v.km, 'neutre')];
-  return { type: 'plan', id: 'voyage/frise', points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
+  return { type: 'plan', id: 'voyage/frise', symbole: LARGEUR_DU_SYMBOLE, points, traits: points.slice(1).map((p, i) => ({ id: p.id, de: points[i].id, vers: p.id, ton: i < faits.length - 1 ? 'alerte' : 'neutre' })) };
 }
 
 /** La carte du trajet, en plan : chaque lieu que la carte montre, nommé s'il est le départ ou l'arrivée du trajet,
@@ -895,15 +906,15 @@ function carteDuVoyage(v: Voyage): Plan {
   const lieu = (id: string) => v.carte.lieux.find((l) => l.id === id);
   const [de, vers] = [lieu(v.depart), lieu(v.arrivee)];
   const part = v.km > 0 ? v.fait / v.km : 1;
-  const point = (id: string, nom: string, x: number, y: number, ton: Ton): Plan['points'][number] => ({ type: 'point', id, nom, x, y, ton, elements: [] });
   const nom = (id: string) => (id === v.depart ? v.de : id === v.arrivee ? v.vers : '');
-  const lieux = v.carte.lieux.map((l) => point(`lieu/${l.id}`, nom(l.id), l.x, l.y, l.id === v.arrivee ? 'reussite' : 'neutre'));
+  const lieux = v.carte.lieux.map((l) => pointDuLieu(l, `lieu/${l.id}`, nom(l.id), l.id === v.arrivee ? 'reussite' : 'neutre', []));
   const routes = v.carte.routes.filter((r) => r.route !== v.route).map((r) => ({ id: r.route, de: `lieu/${r.de}`, vers: `lieu/${r.vers}`, ton: 'neutre' as const }));
-  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes };
+  if (!de || !vers) return { type: 'plan', id: 'voyage/carte', points: lieux, traits: routes, symbole: v.carte.symbole };
   return {
     type: 'plan', id: 'voyage/carte',
-    points: [...lieux, point('ici', '', de.x + (vers.x - de.x) * part, de.y + (vers.y - de.y) * part, 'alerte')],
+    points: [...lieux, { type: 'point', id: 'ici', nom: '', x: de.x + (vers.x - de.x) * part, y: de.y + (vers.y - de.y) * part, ton: 'alerte', elements: [] }],
     traits: [...routes, { id: 'reste', de: 'ici', vers: `lieu/${v.arrivee}`, ton: 'neutre' }, { id: 'fait', de: `lieu/${v.depart}`, vers: 'ici', ton: 'alerte' }],
+    symbole: v.carte.symbole,
   };
 }
 
