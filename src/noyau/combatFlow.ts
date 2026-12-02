@@ -657,6 +657,7 @@ import {
   pushCombatStep,
   applyEffects,
   gearFromEffects,
+  butinDesVaincus,
   drainPendingLog,
   enfilerAuJournal,
   ouvrirChute,
@@ -8322,7 +8323,8 @@ export function finishVictory(get: Get, set: SetFn): void {
   // L'ÉQUIPEMENT (giveTrapping sans heroId) devient du butin ATTRIBUABLE sur l'écran (qualités
   // conservées) au lieu d'aller d'office au 1er héros — même brique que la fenêtre de loot
   // (gearFromEffects). Un giveTrapping ciblé (heroId d'auteur) s'applique directement.
-  const { gear, rest: immediate } = gearFromEffects(all.filter((e) => !CONTEXT.has(e.type)), objetDuNarratif(get().campaignNarratif), get().forgerUnId);
+  const { gear: dons, rest: immediate } = gearFromEffects(all.filter((e) => !CONTEXT.has(e.type)), objetDuNarratif(get().campaignNarratif), get().forgerUnId);
+  const gear = battle.butinDesVaincus ? [...dons, ...butinDesVaincus(get().battle!.combatants, get().forgerUnId)] : dons;
   const messages = immediate.flatMap((e) => (e.type === 'journal' && e.desc ? [e.desc] : []));
   const issue = immediate.length ? applyEffects(get, set, immediate) : undefined;
   const counts = new Map<string, PendingVictory['defeated'][number]>();

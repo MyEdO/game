@@ -1988,6 +1988,7 @@ export function createCombatSlice(get: Get, set: Set) {
         banRanged: enc.banRanged,
         siege: enc.siege,
         dangereuse: enc.dangereuse,
+        butinDesVaincus: enc.butinDesVaincus,
         // Pièges/hasards authorés de la scène → zones de bataille PERMANENTES (même runtime que les sorts).
         zones,
         // Réserves d'Avantage par camp (AA 11 l.53-65) : seulement en mode « Avantage de groupe ».

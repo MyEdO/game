@@ -787,9 +787,12 @@ export const encounterDefSchema = nommerChamps(ouvrirPortees(z.strictObject({
   couvre: couvreSchema.optional(),
   /** LDB 75 l.7 ; MyEdO/game#5222 */
   dangereuse: z.literal(true).optional(),
+  /** Les possessions des adversaires hors de combat restés sur le terrain vont au butin de la victoire
+   *  (`butinDesVaincus`). #5201 § 7 */
+  butinDesVaincus: z.literal(true).optional(),
   /** Camp adverse tenu par une compagnie de héros, nommée au lancement : le point d'entrée où il se déploie. #5252, D3 de #5199 */
   adversaire: ref(POINTS_D_ENTREE_DE_LA_SCENE).optional(),
-}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, adversaire: { label: "adversaire" } });
+}), PORTEES_DE_LA_RENCONTRE), { id: { label: "identifiant" , texte: { regime: "technique"} }, members: { label: "participants" }, onVictory: { label: "à la victoire" }, victoryCondition: { label: "condition de victoire" }, surprise: { label: "surprise"  }, maneuverability: { label: "manœuvrabilité"  }, threat: { label: "menace" }, terrain: { label: "terrain" }, banRanged: { label: "interdire le tir" }, siege: { label: "siège" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, dangereuse: { label: "dangereuse" }, butinDesVaincus: { label: "butin des vaincus" }, adversaire: { label: "adversaire" } });
 
 // ── Couches, zones, murs ────────────────────────────────────────────────────────────────────────
 
