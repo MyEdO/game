@@ -11,7 +11,9 @@ import { appraiseRefus, refusDeDetection } from './merchantFlow';
 import { groupeDeScenario } from '../scenes/test-scenarios/_heros';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { t } from '../i18n';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 /** Deux pré-tirés hors combat, au jour 3 ; `rosa`, la seconde, porte un objet non identifié (`inconnu`). */
 function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] } = {}) {
@@ -19,7 +21,7 @@ function partie(inconnu: { appraiseTriedDay?: number; detectTriedBy?: string[] }
   const rosa = party[1];
   const pilon = rosa.items!.find((i) => i.label === 'Pilon et Mortier')!;
   Object.assign(pilon, { identified: false, ...inconnu });
-  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies: [], compagnieDuGroupe: null, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
+  const s: Parameters<typeof gestesDeLObjet>[0] = { battle: null, party, compagnies, compagnieDuGroupe, possessions: [], gameTime: 3 * MINUTES_PER_DAY + 10, scene: null, campaignNarratif: null, flags: {}, etats: {} };
   return { s, rosa, uid: (label: string) => rosa.items!.find((i) => i.label === label)!.uid };
 }
 

@@ -16,6 +16,7 @@ import type { Combatant, SkillInstance } from '../engine/types';
 import type { WorldMap } from './worldMap';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -43,7 +44,7 @@ function freshSea() {
   banc.setState({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, worldMap: seaMap, lieu: 'A', travelPlan: null, travelRecap: null,
+    battle: null, worldMap: seaMap, ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null,
     pendingRest: null, pendingSteamSave: null,
     gameTime: 8 * 60, lastUpkeepDay: 0,
     vessel: { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },

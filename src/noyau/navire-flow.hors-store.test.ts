@@ -66,6 +66,7 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -86,7 +87,7 @@ function etatFrais(): void {
   set({
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-    battle: null, worldMap: carte, lieu: lieuDeTest('A'), travelPlan: null, pendingCascade: null, suspendedCascades: [],
+    battle: null, worldMap: carte, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, pendingCascade: null, suspendedCascades: [],
     flags: {}, journal: [],
     vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
   });
@@ -221,10 +222,10 @@ describe('Escale : une `consequence` qui suspend reprend AVANT l’arrivée au l
     setDataset('seaPortEvents', PORT_EVENTS.map(({ min, max, id, label, desc }) => ({ min, max, id, label, desc, consequence: choix })) as never);
     finalizePortArrivalTo(get, set, carte.places[1], true);
     expect(get().pendingCascade?.participants[0].kind).toBe('choixDeFlux');
-    expect(get().lieu).toBe('A');
+    expect(positionDuGroupe(get())?.lieu).toBe('A');
     avanceEtapeCascade(get, undefined, () => 'oui');
     expect(get().flags.paye).toBe(true);
-    expect(get().lieu).toBe('B');
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
   });
 });
 
@@ -529,7 +530,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   });
 
   it('setVessel au lieu portuaire du groupe pose le navire à quai : l’embauche y est acceptée (MDG 15 l.129)', () => {
-    set({ vessel: null, lieu: lieuDeTest('B') });
+    set({ vessel: null, ...avecLaPosition(get(), { lieu: lieuDeTest('B') }) });
     applyEffects(get, set, [{ type: 'setVessel', navire: { id: 'cogue' } } as never]);
     expect(get().vessel!.escale).toBe('B');
     const role = rolesRecrutables()[0]!.id;
@@ -538,7 +539,7 @@ describe('Ressources de bord en grammaire (#1652 lot 3 — MDG 15)', () => {
   });
 
   it('setVessel hors d’un lieu portuaire pose le navire hors de tout quai (MDG 15 l.129)', () => {
-    set({ vessel: null, lieu: lieuDeTest('A') });
+    set({ vessel: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }) });
     applyEffects(get, set, [{ type: 'setVessel', navire: { id: 'cogue' } } as never]);
     expect(get().vessel).not.toHaveProperty('escale');
   });
@@ -670,10 +671,10 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     setDataset('seaPortEvents', PORT_EVENTS.map(({ min, max, id, label, desc }) => ({ min, max, id, label, desc, consequence: consequence('passager-clandestin', 'portEvents') })) as never);
     finalizePortArrivalTo(get, set, carte.places[1], true);
     joueLeTest(true);
-    expect(get().lieu).toBe('A');
+    expect(positionDuGroupe(get())?.lieu).toBe('A');
     avanceEtapeCascade(get, undefined, () => 'oui');
     expect(get().vessel!.crewLost).toBe(1);
-    expect(get().lieu).toBe('B');
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
   });
 
   it('Passager clandestin non repéré : sa présence se découvre après 1d10 jours de voyage, et il rejoint l’équipage alors (l.258)', () => {
@@ -681,7 +682,7 @@ describe('Équipage recueilli et pertes au port (#1652 lot 3 — MDG 15, valeurs
     setDataset('seaPortEvents', PORT_EVENTS.map(({ min, max, id, label, desc }) => ({ min, max, id, label, desc, consequence: consequence('passager-clandestin', 'portEvents') })) as never);
     finalizePortArrivalTo(get, set, carte.places[1], true);
     joueLeTest(false);
-    expect(get().lieu).toBe('B');
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
     expect(get().vessel!.crewLost).toBe(2);
     const [{ executeAt }] = get().scheduledEffects;
     const jours = (executeAt - get().gameTime) / MINUTES_PER_DAY;
@@ -1593,7 +1594,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     expect(get().vessel!.wounds).toEqual({ current: 50, max: 50 });
     expect(duree).toBe(jours * MINUTES_PER_DAY);
     expect(lignes).toEqual([ligneDeChantier(passes, 68, t('sv.dureeJours', { n: jours }))]);
-    set({ lieu: lieuDeTest('B') });
+    set(avecLaPosition(get(), { lieu: lieuDeTest('B') }));
     get().partirEnVoyage('r1', 'mer');
     expect(get().vessel!.constructeurDEscale).toBeUndefined();
   });
@@ -1675,7 +1676,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const avant = cale();
     const raison = t('if.prixDesAlimentsRegionInconnue');
     const achat = commande({ [PRESERVEE]: 1 });
-    expect(devisDAvitaillement({ ...get(), lieu: null }, achat, 0).refus).toBe(t('port.pasAQuai'));
+    expect(devisDAvitaillement({ ...get(), ...avecLaPosition(get(), null) }, achat, 0).refus).toBe(t('port.pasAQuai'));
     expect(devisDAvitaillement(get(), achat, -1).refus).toBe(t('port.avitaillementVide'));
     expect(devisDAvitaillement(get(), commande({ [FRAIS]: 1 }), 0).refus)
       .toBe(t('port.vivreHorsVente', { vivre: 'Nourriture, courses/journée' }));
@@ -1734,7 +1735,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     let avant = cale();
     get().avitaillerLeNavire(commande({ [FRAIS]: 4, [PRESERVEE]: 1 }), 0);
     expect(cale()).toEqual({ ...avant, provisions: { [PRESERVEE]: 11, [FRAIS]: 4 }, bourse: avant.bourse - 4 * 3 - RATION_PRESERVEE });
-    set({ lieu: lieuDeTest('B') });
+    set(avecLaPosition(get(), { lieu: lieuDeTest('B') }));
     get().partirEnVoyage('r1', 'mer');
     set({ travelPlan: null });
     escale(null);
@@ -1748,14 +1749,14 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
   it('l’accostage met le navire à quai, l’appareillage l’en retire', () => {
     escale(null);
     expect(get().vessel!.escale).toBe('B');
-    set({ lieu: lieuDeTest('B') });
+    set(avecLaPosition(get(), { lieu: lieuDeTest('B') }));
     get().partirEnVoyage('r1', 'mer');
     expect(get().vessel!.escale).toBeUndefined();
   });
 
   it('Pénuries : au port de l’escale, la Production manque et le Surplus passe en Production, jusqu’au départ du navire (l.253)', () => {
     escale('penuries');
-    expect(get().lieu).toBe('B');
+    expect(positionDuGroupe(get())?.lieu).toBe('B');
     expect(profil().production).toEqual(['commerce-mer', 'vin']);
     expect(profil().surplus).toEqual({});
     get().partirEnVoyage('r1', 'mer');
@@ -1822,7 +1823,7 @@ describe('Événements laissés au MJ et marché du port (#1652 lot 9 — MDG 15
     const jours = ((a.jusqua as number) - get().gameTime) / MINUTES_PER_DAY;
     expect(jours).toBeGreaterThanOrEqual(12);
     expect(jours).toBeLessThanOrEqual(30);
-    set({ lieu: lieuDeTest('A') });
+    set(avecLaPosition(get(), { lieu: lieuDeTest('A') }));
     expect(profil().demande?.[a.demande!.cargoId]).toBe(2);
     set({ gameTime: a.jusqua as number });
     expect(profil().demande?.[a.demande!.cargoId]).toBeUndefined();

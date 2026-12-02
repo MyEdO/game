@@ -21,6 +21,7 @@ import { avanceEtapeCascade, draineCascade, draineCascadeDifferee, draineEtapes,
 import { carrierFreeEnc } from '../../engine/cargo';
 import { REIK_INDEX } from '../../scenes/test-scenarios/_reik-index';
 import type { VoyageCadence } from '../voyageCadence';
+import { positionDuGroupe } from '../compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -50,7 +51,7 @@ function drainCascade(poser?: PoseDe): void {
 
 function terminerLeVoyage(destPlaceId: string, poser?: PoseDe): void {
   for (let i = 0; i < 60; i++) {
-    if (!get().travelPlan && get().lieu === destPlaceId) return;
+    if (!get().travelPlan && positionDuGroupe(get())?.lieu === destPlaceId) return;
     // Les jets du JOUR fluvial (et l'exposition) sont une cascade influençable : la drainer.
     if (get().pendingCascade) { drainCascade(poser); continue; }
     if (get().pendingRest) { get().fenetreValider('repos'); drainCascade(poser); continue; }
@@ -137,7 +138,7 @@ describe('Scénario Commerce fluvial — boucle acheter → barge → revendre a
     // ── DESCENTE du Reik en BARGE ──
     bargeTo('r-grunburg-altdorf', 'p-altdorf');
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('p-altdorf'); // arrivé à la capitale
+    expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf'); // arrivé à la capitale
     expect(primaryCargoCarrier(get())!.cargo.length).toBe(1); // cargaison PERSISTÉE pendant le voyage
 
     // ── VENTE à Altdorf (Florissant R 5 → Mise à prix +10 %, l.156) ──
@@ -200,7 +201,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     seedBattleRng(7);
     bargeTo(ROUTE, 'p-altdorf', navigationReussie);
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('p-altdorf');
+    expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf');
     expect(get().vessel?.escale).toBe('p-altdorf');
     expect(get().travelRecap?.status, 'le récit de la descente tient la main à l’accostage').toBe('arrived');
     get().fenetreFermer('recitDeVoyage');
@@ -290,7 +291,7 @@ describe('Scénario Commerce fluvial — réparation permanente à la cale sèch
     expect(lieuEnVue(get())).toBeNull();
     terminerLeVoyage('p-grunburg', navigationReussie);
     expect(get().travelPlan).toBeNull();
-    expect(get().lieu).toBe('p-grunburg');
+    expect(positionDuGroupe(get())?.lieu).toBe('p-grunburg');
     expect(get().vessel).toMatchObject({
       uid, escale: 'p-grunburg', wounds: apresConstructeur.coque, criticals: [CRITIQUE],
     });
@@ -426,7 +427,7 @@ describe('Scénario Commerce fluvial — descente commandée sans fenêtre (#254
     }
     expect(decisions.length, 'le barrage posé est rencontré').toBeGreaterThan(0);
     expect(new Set(decisions), 'le barrage (MSRC 7 l.128) est la seule décision de la descente').toEqual(new Set(['fleuveChoixDObstacle']));
-    expect(get().lieu).toBe('p-altdorf');
+    expect(positionDuGroupe(get())?.lieu).toBe('p-altdorf');
     const jours = journal.filter((l) => /^Progression du jour/.test(l)).length;
     expect(jours, `journal :\n${journal.join('\n')}`).toBeGreaterThan(1);
     // Un dé d'Exposition par jour, et un Test de Résistance par héros pour chaque exposition.

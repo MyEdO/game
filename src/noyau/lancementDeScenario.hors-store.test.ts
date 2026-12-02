@@ -15,6 +15,7 @@ import { PRETIRE_DE_TEST, poserLesPretires } from './creation/pretireDeTest.test
 import { resetRule, setRule } from '../engine/policy';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { dayIndex } from '../engine/clock';
+import { positionDuGroupe } from './compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -67,7 +68,7 @@ describe('le navire d’un scénario au lancement', () => {
   it('est à quai au lieu portuaire où le lancement pose le groupe (MDG 15 l.129)', () => {
     lancer('voyage-maritime');
     const s = banc.getState();
-    expect(s.lieu).toBe('p-salzenmund');
+    expect(positionDuGroupe(s)?.lieu).toBe('p-salzenmund');
     expect(s.vessel?.escale).toBe('p-salzenmund');
   });
 });

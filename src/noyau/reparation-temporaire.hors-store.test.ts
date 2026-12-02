@@ -27,6 +27,7 @@ import type { GenreDeCascade } from './tablesPosees';
 import type { MapRoute, WorldMap } from './worldMap';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /** La réparation temporaire d'un navire et son Test d'Endurance de suivi. MDG 13 l.649-651 ; MSRC 7 l.115-117 */
 let banc: Banc;
@@ -75,7 +76,7 @@ describe('mer — réparation temporaire de l’Entretien du soir (MDG 13 l.651,
     set({
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      battle: null, worldMap: seaMap, lieu: 'A', travelPlan: null, travelRecap: null, pendingRest: null, pendingCascade: null,
+      battle: null, worldMap: seaMap, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelPlan: null, travelRecap: null, pendingRest: null, pendingCascade: null,
       suspendedCascades: [], gameTime: 8 * 60, lastUpkeepDay: 0, journal: [],
       vessel: { uid: 'navire-1', vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: [] }, wounds: { current: 30, max: 50 } },
     } as never);
@@ -262,7 +263,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
   beforeEach(() => {
     seedBattleRng(7);
     set({
-      party: [batelier()], battle: null, lieu: 'A', travelRecap: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], journal: [],
+      party: [batelier()], battle: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelRecap: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], journal: [],
       worldMap: carteDuReik,
       vessel: null,
     } as never);
@@ -374,7 +375,7 @@ describe('fleuve — le Test de réparation temporaire du gréement (MSRC 7 l.11
   beforeEach(() => {
     seedBattleRng(7);
     set({
-      party: [charpentier()], battle: null, lieu: 'A', travelRecap: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], journal: [],
+      party: [charpentier()], battle: null, ...avecLaPosition(get(), { lieu: lieuDeTest('A') }), travelRecap: null, pendingRest: null, pendingCascade: null, suspendedCascades: [], journal: [],
       worldMap: carteDuReik, vessel: null,
     } as never);
     const plan = buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), routeDuReik, 'barge-fluviale')!;

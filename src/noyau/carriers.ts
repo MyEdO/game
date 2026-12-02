@@ -10,6 +10,7 @@
  * mutations passent par le tronc (`loadCargo`/`unloadCargo`/`transferCargo`) puis sont RE-PERSISTÉES sur
  * ces mêmes champs par `persistCarriersCargo` (patron `shipDamage.ts`).
  */
+import { positionDuGroupe } from './compagnies';
 import type { Combatant } from '../engine/types';
 import type { Possession, PossessionLocation } from '../engine/possession';
 import { possessionCapacity, possessionLabel } from '../engine/possession';
@@ -37,7 +38,7 @@ import { estBateauFluvial } from './worldMap';
 import { nomDe } from '../engine/nom';
 
 /** Tranche d'état lue pour dresser les porteurs — évite de dépendre du store entier (testable à plat). */
-export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'lieu'>;
+export type CarrierStateSlice = Pick<Jeu, 'party' | 'vessel' | 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
 
 /** id STABLE du porteur « navire de campagne » (un seul en jeu). */
 export const CAMPAIGN_VESSEL_CARRIER_ID = 'vessel';
@@ -77,8 +78,9 @@ export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: 
 }
 
 /** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1). */
-function vesselCarrier({ vessel, lieu }: Pick<CarrierStateSlice, 'vessel' | 'lieu'>, cat: Catalogue): CargoCarrier | undefined {
-  if (!vessel || (vessel.escale !== undefined && vessel.escale !== lieu && estBateauFluvial(vessel, cat))) return undefined;
+function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): CargoCarrier | undefined {
+  const { vessel } = s;
+  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
   const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
   return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel, cat), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: AVEC_LE_GROUPE };
 }
@@ -197,7 +199,7 @@ export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessio
  *  RÉELS (tronc `spoilCargoByPct`) et renvoie le patch d'état (`persistCarriersCargo`) + l'Enc perdu par
  *  porteur — le call-site (store) journalise en entrées structurées (`Applique`). */
 export function applyLandCargoRaid(
-  s: Omit<CarrierStateSlice, 'lieu'>, outcome: CargoRaidOutcome,
+  s: Omit<CarrierStateSlice, 'compagnies' | 'compagnieDuGroupe'>, outcome: CargoRaidOutcome,
 ): { patch: PatchDeFlux; pct: number; losses: { label: string; removed: number }[] } {
   const pct = cargoRaidLossPct(outcome, Number(rule('vol-terrestre-fuite-pct')), Number(rule('vol-terrestre-defaite-pct')));
   const losses: { label: string; removed: number }[] = [];

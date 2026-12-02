@@ -84,11 +84,10 @@ describe('`memeTenant` et `tenantDesigne`', () => {
     expect(memeTenant(null, { faction: { id: GUILDE } })).toBe(false);
   });
 
-  it('le héros d’un état de campagne posé, la compagnie du groupe ; rien sans état ni compagnie', () => {
-    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: { elu: 'hero-1' }, compagnieDuGroupe: null })).toEqual({ heros: { id: 'hero-1' } });
-    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: {}, compagnieDuGroupe: null })).toBeUndefined();
+  it('le héros d’un état de campagne posé, la compagnie du groupe ; rien sans état', () => {
+    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: { elu: 'hero-1' }, compagnieDuGroupe: 'compagnie-1' })).toEqual({ heros: { id: 'hero-1' } });
+    expect(tenantDesigne({ heros: { etat: 'elu' } }, { etats: {}, compagnieDuGroupe: 'compagnie-1' })).toBeUndefined();
     expect(tenantDesigne({ compagnie: 'groupe' }, { compagnieDuGroupe: 'compagnie-1' })).toEqual({ compagnie: { id: 'compagnie-1' } });
-    expect(tenantDesigne({ compagnie: 'groupe' }, { compagnieDuGroupe: null })).toBeUndefined();
   });
 });
 

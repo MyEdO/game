@@ -28,13 +28,14 @@ import { partyMoneyTotal } from './bourseFlow';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { marcheEnVue } from './marcheEnVue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 function partie(carte: WorldMap, etat: Partial<EtatDeJeu>, desFixes = false): Partie {
   return creerPartie({
     ...etatInitialDuJeu(),
-    party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), worldMap: carte, lieu: lieuDeTest('A'), gameTime: 8 * 60,
+    party: tousLesHerosDeScenario(idsDeTest).slice(0, 1), worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
     scene: { ...emptyScene('lieu-a', 2, 2), label: 'Lieu', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     ...etat,
   }, { ...entrees, desFixes });

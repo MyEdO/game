@@ -51,6 +51,7 @@ import { HORS_COMBAT } from './monde/planDuNiveau';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
@@ -621,7 +622,7 @@ describe('gesteDuRepos et gesteDeLaisserPasserLeTemps — la nuit et le jour qui
 
   it('revenu au lieu de l’hospice sans être entré ailleurs, « Explorer » l’y tient de nouveau : le jour complet est veillé (LDB 09 l.265)', () => {
     const { banc, duree, unJour } = projetDeLHospice([malade()], 'hospice');
-    banc.setState({ lieu: lieuDeTest('pa'), lieuOuvert: true, enSceneDepuis: null, travelPlan: null });
+    banc.setState({ ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('pa') }), lieuOuvert: true, enSceneDepuis: null, travelPlan: null });
     banc.getState().fenetreFermer('ecranDuLieu');
     expect(banc.getState().scene?.id).toBe('hospice');
     expect(banc.getState().enSceneDepuis).toBe(banc.getState().gameTime);

@@ -187,7 +187,7 @@ const combattant = (s: Jeu, id: string): ValeurDuReglage => ouverte(id, nomDuPor
  *  hors du catalogue (`ouvertureDe`). LDB 23 l.5 */
 export const activitesComposables = (
   s: Jeu & Partial<CatalogueDeLaPartie>, h: Combatant, cat: Catalogue = catalogueDu(s),
-): ActivityDef[] => interludeCatalog({ lieu: s.lieu, massBattle: s.massBattle, catalogue: cat }, h)
+): ActivityDef[] => interludeCatalog({ ...s, catalogue: cat }, h)
   .filter((d) => !d.contexts.includes('bataille') && d.resolver !== 'mecenat' && ouvertureDe(d) !== 'horsCatalogue');
 
 /** Le héros `pid` de l'interlude ouvert, l'Activité qu'il compose et sa composition, quand ce que lit `lue` (le

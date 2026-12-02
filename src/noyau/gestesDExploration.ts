@@ -9,6 +9,7 @@
  * plus proche au plus lointain. Ce qui ne se joue pas depuis sa case se rejoint par le chemin du groupe (`exploreMovePlan`), joué par
  * le clic de sa case (`cliquerLaCase`), comme un saut.
  */
+import { positionDuGroupe } from './compagnies';
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
@@ -48,8 +49,8 @@ const estTransition = (e: Effect): e is Extract<Effect, { type: 'transition' }> 
  *  du meneur. */
 function gestesSansScene(s: Jeu): GesteDExploration[] {
   const out: GesteDExploration[] = [];
-  if (s.worldMap && (s.lieu || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
-  if (s.lieu && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
+  if (s.worldMap && (positionDuGroupe(s) || s.travelPlan)) out.push({ libelle: t('exploration.carte'), gestes: [{ verbe: 'ouvrirLaCarte', args: [] }] });
+  if (positionDuGroupe(s) && !s.travelPlan) out.push({ libelle: t('exploration.lieu'), gestes: [{ verbe: 'ouvrirLeLieu', args: [] }] });
   const meneur = meneurDuMonde(s);
   for (const h of marcheOuverte(s) ? s.party : []) {
     if (h === meneur || !estDebout(h)) continue;

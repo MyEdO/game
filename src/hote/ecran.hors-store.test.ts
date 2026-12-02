@@ -44,6 +44,7 @@ import type { Choix } from './elements';
 import { catalogueDeLaPartie } from './contenu';
 import { redigerLEntree } from './journal';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from '../noyau/compagnies';
 
 const CATALOGUE = catalogueDeLaPartie([]);
 
@@ -116,7 +117,7 @@ describe('les modificateurs de visibilité dans l’écran de jet (MDG 13 l.234-
     const [navigateur, vigie] = tousLesHerosDeScenario(idsDeTest);
     banc.setState({
       party: [{ ...navigateur, shipRole: 'navigateur' }, { ...vigie, shipRole: 'vigie' }],
-      scene: emptyScene('port-a', 2, 2), lieu: lieuDeTest('A'), gameTime: 8 * 60, vessel: vessel(),
+      scene: emptyScene('port-a', 2, 2), ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60, vessel: vessel(),
       worldMap: {
         id: 'mer', label: 'Mer des Griffes',
         places: [

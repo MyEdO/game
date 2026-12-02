@@ -10,6 +10,8 @@ import { emptyScene } from './monde/scene';
 import type { SeaVoyageState } from './seaVoyageFlow';
 import type { WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 const navire = (daysToEvent?: number) => ({
   uid: 'cogue-des-pj',
@@ -32,7 +34,7 @@ function monterLeTrajet(route: WorldMap['routes'][number], daysToEvent?: number)
     graine: 7,
     etat: {
       worldMap,
-      lieu: lieuDeTest('A'),
+      ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       scene: emptyScene('quai-a', 2, 2),
       gameTime: 8 * 60,
       lastUpkeepDay: 0,
@@ -103,7 +105,7 @@ describe('le délai de l’événement de bord hors des jours de mer détaillés
     expect(bourse - toBrass(partyMoneyTotal(get))).toBe(3 * 13);
     expect([...plans]).toEqual([['barge-fluviale', { mer: false, fleuveJoue: false }]]);
     expect(arrive.gameTime - debut).toBe(120);
-    expect(arrive.lieu).toBe('B');
+    expect(positionDuGroupe(arrive)?.lieu).toBe('B');
     expect(arrive.vessel).toMatchObject({ uid: 'cogue-des-pj', escale: 'A', daysToEvent: 3 });
   });
 });

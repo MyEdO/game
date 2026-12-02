@@ -18,6 +18,7 @@ import { dureeDeTraversee, mDeCroisiere, refusDAppareiller } from './seaVoyageFl
 import type { RuleValue } from '../engine/policy';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const KM = 550;
 
@@ -41,7 +42,7 @@ function joursDeLaTraverseeRapide(navire: Navire, regles: Readonly<Record<string
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),
     scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     worldMap: carte,
-    lieu: lieuDeTest('A'),
+    ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
     gameTime: 8 * 60,
     vessel: { ...navire, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
   }, entrees);

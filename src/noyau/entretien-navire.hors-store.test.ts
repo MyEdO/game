@@ -23,6 +23,8 @@ import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const ACTIVITE = 'entretien-de-test';
 const REGLE_DU_LIEU = 'lieu-de-l-entretien-du-navire';
@@ -122,7 +124,7 @@ function fixture(lieu: Lieu, navire: Partial<CampaignVessel> = {}, party = [hero
     graine: 3, cadence: 'manuel', desFixes: true, etat: {
       party,
       scene: { ...emptyScene('port', 2, 2), layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
-      worldMap, lieu: lieuDeTest('A'), gameTime: 8 * 60,
+      worldMap, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
       vessel: {
         uid: 'navire-essai', vehicleId: NAVIRE, escale: lieuDeTest('A'), morale: { score: 75, lastMoraleWeek: 0, factors: [] },
         wounds: { current: 42, max: 50 }, usure: 4,

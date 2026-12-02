@@ -9,6 +9,7 @@ import { desEnSuite } from '../engine/dice.testkit';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 /** La Richesse d'un lieu a un porteur : son port, sinon le lieu ; le marché la lit. MSRC 13 l.52-60 */
 
@@ -19,7 +20,7 @@ const lieu = (over: Partial<MapPlace>): MapPlace => ({ id: lieuDeTest('l'), labe
 /** Le marché que le jeu ouvre au lieu `place` où se tient le groupe (`currentMarket`). */
 function marcheAuLieu(place: MapPlace) {
   const banc = ouvrirLeBanc();
-  banc.setState({ worldMap: { id: 'w', label: 'W', places: [place], routes: [] }, lieu: place.id });
+  banc.setState({ worldMap: { id: 'w', label: 'W', places: [place], routes: [] }, ...avecLaPosition(banc.getState(), { lieu: place.id }) });
   return currentMarket(() => banc.getState())?.market;
 }
 

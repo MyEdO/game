@@ -28,17 +28,19 @@ import type { Get, Set } from './flowTypes';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { creerFabriqueDIds } from './idsDuMonde';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
+
+const initial = etatInitialDuJeu();
 
 /** Harnais MINIMAL (get/set) — même patron que `bourseFlow.test.ts`/`partyFlow.test.ts`. */
 function makeHarness(party: Combatant[], possessions: Possession[] = []): { get: Get; set: Set } {
   let state = {
     party,
     possessions,
-    compagnies: [],
-    compagnieDuGroupe: null,
+    compagnieDuGroupe: initial.compagnieDuGroupe,
+    ...avecLaPosition(initial, { lieu: lieuDeTest('lieu-1') }),
     flags: {},
     gameTime: 0,
-    lieu: 'lieu-1',
     ecrireAuJournal: () => {},
     net: initialNet(),
     successionDeDestinee: etatInitialDuJeu().successionDeDestinee,

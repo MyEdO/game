@@ -14,12 +14,14 @@ import { composerLeJeu } from './catalogue';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Ce que le jeu déclare à chaque ouverture de sa partie (`ouvrirAuGroupe`) : le nombre de héros qu'engage son groupe,
- *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, et le critère de
- *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession. */
+ *  le format du contenu de son projet (`EtatDeJeu.formatDuContenu`), `null` sans contenu de projet, le critère de
+ *  succession d'un patron mort (`EtatDeJeu.successionDuPatron`), `null` sans succession, et s'il tient une réserve
+ *  (`EtatDeJeu.tientUneReserve`). */
 export interface JeuOuvert {
   readonly tailleDuGroupe: number;
   readonly formatDuContenu: string | null;
   readonly successionDuPatron: SujetDuJet | null;
+  readonly tientUneReserve: boolean;
 }
 
 /** Les trois catégories d'erreur d'un geste (plan v3 de #2898, « L'issue d'un geste »). */
@@ -121,15 +123,15 @@ export interface PartieOuverte extends PartieAuGroupe {
 /** Ouvre la partie des entrées `entrees` sur l'état `etat` (`creerPartie`) : l'état initial, au groupe, sans scène ni
  *  lancement, dont le groupe se compose par les verbes du noyau avant de se lancer (`Partie.lancer`) ; ou l'état d'une
  *  sauvegarde chargée (`chargerLaSave`). Le jeu `jeu` déclare la taille de son groupe, un entier d'au moins 1, le
- *  format du contenu de son projet et la succession d'un patron mort. Son catalogue est la bibliothèque sous les règles
+ *  format du contenu de son projet, la succession d'un patron mort et s'il tient une réserve. Son catalogue est la bibliothèque sous les règles
  *  des entrées (`composerLeJeu`). Le héros est persisté par le service `persisterLeHeros` de l'hôte (`EntreesDeLaPartie`), ses jetons
  *  numérotés à partir de `premierJeton`. */
 export function ouvrirAuGroupe(entrees: EntreesDeLEntete, jeu: JeuOuvert, persisterLeHeros: EntreesDeLaPartie['persisterLeHeros'], premierJeton = 0, etat?: Partial<EtatDeJeu>): PartieAuGroupe {
-  const { tailleDuGroupe, formatDuContenu, successionDuPatron } = jeu;
+  const { tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve } = jeu;
   valider(Number.isInteger(tailleDuGroupe) && tailleDuGroupe >= 1, `taille du groupe non entière ou nulle : ${tailleDuGroupe}`);
   const catalogue = composerLeJeu(entrees.regles);
   const initial = etatInitialDuJeu(etat?.gameTime ?? campaignStart(catalogue));
-  const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron }, {
+  const partie = creerPartie({ ...initial, ...etat, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve }, {
     graine: entrees.graine,
     catalogue,
     cadence: entrees.cadence,

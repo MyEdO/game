@@ -32,8 +32,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 /** Un banc à deux engagés et deux compagnies ; `r` passe à la réserve de la compagnie du groupe. */
 function unMembreEnReserve() {
   const persistes: Combatant[] = [];
-  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2 }, persisterLeHeros: (h) => void persistes.push(h) });
-  banc.getState().creerLaCompagnie('Bande');
+  const banc = ouvrirLeBanc({ etat: { tailleDuGroupe: 2, tientUneReserve: true }, persisterLeHeros: (h) => void persistes.push(h) });
   banc.getState().creerLaCompagnie('Candidats');
   banc.getState().recruterLeHeros(engage('g'));
   banc.getState().recruterLeHeros(engage('r'));

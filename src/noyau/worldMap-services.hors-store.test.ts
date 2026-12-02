@@ -7,6 +7,8 @@ import { findTrappingById } from '../data';
 import { toBrass, priceToMoney } from '../engine/money';
 import { emptyScene } from './monde/scene';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 /**
  * SERVICES D'UN LIEU (#343) : composition des services d'un lieu, porte d'entrée au port, et convergence des prix
@@ -56,14 +58,16 @@ describe('placeServices — composition des services d’un lieu au hub (#343)',
 
 describe('refusAQuai — le navire de campagne à quai au lieu du groupe (#4214)', () => {
   const carte = { id: 'm', label: 'Mer', places: [{ id: 'S', label: 'Salzenmund', pos: { x: 0, y: 0 } }, { id: 'D', label: 'Dietershafen', pos: { x: 1, y: 0 } }], routes: [] } as never;
+  const initial = etatInitialDuJeu();
+  const enD = { ...initial, ...avecLaPosition(initial, { lieu: lieuDeTest('D') }), worldMap: carte };
   it('sans navire de campagne : refus nommé', () => {
-    expect(refusAQuai({ vessel: null, lieu: lieuDeTest('D'), worldMap: carte })).toBe(t('port.sansNavire'));
+    expect(refusAQuai({ ...enD, vessel: null })).toBe(t('port.sansNavire'));
   });
   it('navire à quai au lieu du groupe : aucun refus', () => {
-    expect(refusAQuai({ vessel: { vehicleId: 'barge-fluviale', escale: 'D' } as never, lieu: lieuDeTest('D'), worldMap: carte })).toBeNull();
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale: 'D' } as never })).toBeNull();
   });
   it.each([['à quai ailleurs', 'S'], ['en mer', undefined]])('navire %s : refus nommé', (_cas, escale) => {
-    expect(refusAQuai({ vessel: { vehicleId: 'barge-fluviale', escale } as never, lieu: lieuDeTest('D'), worldMap: carte })).toBe(t('port.pasAQuai'));
+    expect(refusAQuai({ ...enD, vessel: { vehicleId: 'barge-fluviale', escale } as never })).toBe(t('port.pasAQuai'));
   });
 });
 

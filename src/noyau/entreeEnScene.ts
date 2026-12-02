@@ -23,6 +23,7 @@ import { resetFields } from './stateFields';
 import { TIME_COST } from '../engine/timeCost';
 import { campaignStart, dayIndex, MINUTES_PER_DAY } from '../engine/clock';
 import { placeOfScene } from './worldMap';
+import { avecLaPosition } from './compagnies';
 import type { Get, SetDesClesReservees } from './flowTypes';
 import type { FabriqueDuNoyau } from './machinerieDuNoyau';
 import { compteursDeRencontreRemis } from '../engine/persistence';
@@ -48,15 +49,16 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       const start = scene.entities.find((e) => e.kind === 'heroStart');
       const pos = startOf(scene) ?? findFreeTile(scene);
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
-      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies, les réglages du projet,
-      // les registres de participants et de Destinée, les compteurs du monde et la session coop.
+      // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), les
+      // réglages du projet, les registres de participants et de Destinée, les compteurs du monde et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
       const s = get();
       const {
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts,
       } = s;
       const groupe = premierJeuDuGroupePourLaDestinee(s, s.party);
+      const { compagnies } = avecLaPosition(s, null);
       const journal = scene.startMessage ? [ligneDeTexte(scene.startMessage.texte)] : [];
       const capEntrant = start?.facing ?? spawnFacing(pos, rectJouable(scene));
       const neuf = etatInitialDuJeu(campaignStart(s.catalogue));
@@ -64,7 +66,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
         ...neuf,
         enSceneDepuis: dayIndex(neuf.gameTime) * MINUTES_PER_DAY,
         ...groupe,
-        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, compagnies, compagnieDuGroupe,
+        screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, compagnies, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, combatsOuverts,
         lignesAuJournal: lignesAuJournal + journal.length,
         scene: JSON.parse(JSON.stringify(scene)),
@@ -103,7 +105,10 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       get().lancerLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
       // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée.
-      if (worldMap !== undefined) set({ worldMap, lieu: placeOfScene(worldMap, entry.id)?.id ?? null });
+      if (worldMap !== undefined) {
+        const lieu = placeOfScene(worldMap, entry.id)?.id;
+        set({ worldMap, ...avecLaPosition(get(), lieu === undefined ? null : { lieu }) });
+      }
       // Ouverture cérémonielle du chapitre (#717) : posée ICI, `lancerLaScene` vient de remettre l'état à
       // l'init. Absente du paquet = démarrage direct.
       set({ pendingOuverture: structuredClone(narratif?.ouverture ?? null) }); // #2097

@@ -41,17 +41,16 @@ export function partyMoneyTotal(get: Get<Jeu>, portee?: PorteeDeCotisation): Mon
 }
 
 /** Qui cotise : toute la compagnie du groupe, le seul héros `heros` (absent : personne ne porte la dépense), l'effectif
- *  de la compagnie `compagnie` (le groupe sans compagnie) hormis le héros `sauf`, sinon le groupe.
+ *  de la compagnie `compagnie` hormis le héros `sauf`, sinon le groupe.
  *  MyEdO/game#5468 ; MyEdO/game#5222 */
-type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie | null; sauf?: string };
+type Cotisation = PorteeDeCotisation | { heros: string | undefined } | { compagnie: IdDeCompagnie; sauf?: string };
 
 /** Les porteurs que la cotisation peut solliciter, dans leur ordre de prélèvement. MyEdO/game#5251 ; MyEdO/game#5468 */
 export function porteursDeLaCotisation(s: EtatDesCompagnies, cotisation?: Cotisation): Combatant[] {
   if (cotisation === 'compagnie') return membresDeLaCompagnieDuGroupe(s);
   if (cotisation === undefined) return s.party;
   if ('compagnie' in cotisation) {
-    const effectif = cotisation.compagnie === null ? s.party : effectifDeLaCompagnie(s, cotisation.compagnie);
-    return effectif.filter((h) => h.id !== cotisation.sauf);
+    return effectifDeLaCompagnie(s, cotisation.compagnie).filter((h) => h.id !== cotisation.sauf);
   }
   const id = cotisation.heros;
   const heros = id === undefined ? undefined : s.party.find((h) => h.id === id) ?? membresDeLaCompagnieDuGroupe(s).find((h) => h.id === id);
@@ -140,14 +139,14 @@ export function condCtx(get: Get<Jeu>): ConditionCtx {
 }
 
 /** Ce que lit le `ConditionCtx` de scène. */
-export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats'> & Partial<Pick<Jeu, 'interlude' | 'compagnies' | 'compagnieDuGroupe' | 'worldMap' | 'tenants' | 'attitudes'>> & Partial<CatalogueDeLaPartie>;
+export type EtatDesConditions = Pick<Jeu, 'flags' | 'gameTime' | 'party' | 'etats' | 'compagnies' | 'compagnieDuGroupe'> & Partial<Pick<Jeu, 'interlude' | 'worldMap' | 'tenants' | 'attitudes'>> & Partial<CatalogueDeLaPartie>;
 
 /** `condCtx` d'un état lu : forme PURE, pour un verdict sur un état. */
 export function conditionCtxDe(s: EtatDesConditions): ConditionCtx {
   const activites = s.interlude ? tableTotale(Object.keys(s.interlude.perHero), (id) => activitesNettes(s, id)) : undefined;
   const ctx = conditionCtx({ flags: s.flags, gameTime: s.gameTime, party: s.party, money: totalDesBourses(s.party), etats: s.etats, activites });
-  const porteurs = porteursDeLaCotisation({ ...s, compagnies: s.compagnies ?? [], compagnieDuGroupe: s.compagnieDuGroupe ?? null }, 'compagnie');
-  const monde = { worldMap: s.worldMap ?? null, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe ?? null };
+  const porteurs = porteursDeLaCotisation(s, 'compagnie');
+  const monde = { worldMap: s.worldMap ?? null, tenants: s.tenants ?? {}, attitudes: s.attitudes ?? {}, cat: catalogueDu(s), compagnieDuGroupe: s.compagnieDuGroupe };
   return { ...ctx, compagnie: { porteurs, bourse: totalDesBourses(porteurs) }, monde };
 }
 

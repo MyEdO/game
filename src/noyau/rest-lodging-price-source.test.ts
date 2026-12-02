@@ -15,6 +15,8 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { reposEnVue } from './reposEnVue';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const hero = (id: string): Combatant => ({ id, name: id, items: [], wounds: { current: 10, max: 10 }, conditions: [] } as unknown as Combatant);
 
@@ -212,7 +214,7 @@ describe('La nuit d’auberge sous le Catalogue de la partie', () => {
     const cible = ouvrirLeBanc({ etat: {
       ...etatAvantLaNuit, scene,
       ...(ouverture === 'établissement du lieu' ? {
-        lieu: lieuDeTest('halte'),
+        ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('halte') }),
         worldMap: {
           id: 'carte', label: 'Carte', routes: [],
           places: [{

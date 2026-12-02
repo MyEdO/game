@@ -1809,7 +1809,7 @@ export function refusDeLancerLeCombat(
   if (!rencontre.adversaire) return t('combat.refus.adversaireSansEmplacement', { id: encounterId });
   const compagnie = compagnieParId(s, adversaire.compagnie);
   if (!compagnie) return t('combat.refus.compagnieInconnue', { id: adversaire.compagnie });
-  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { id: compagnie.id });
+  if (compagnie.id === s.compagnieDuGroupe) return t('combat.refus.compagnieDuGroupe', { nom: compagnie.label });
   if (!adversaire.membres.length) return t('combat.refus.adversaireVide');
   if (adversaire.membres.length > s.tailleDuGroupe) return t('combat.refus.adversaireTropNombreux', { n: adversaire.membres.length, max: s.tailleDuGroupe });
   const vus = new Set<string>();

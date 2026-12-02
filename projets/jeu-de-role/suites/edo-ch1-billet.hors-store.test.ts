@@ -31,6 +31,7 @@ import { draineCascade } from '../../../src/noyau/cascade.testkit';
 import { presetDuNarratif } from '../../../src/noyau/monde/resolveursDuNarratif';
 import { poserLeGroupe } from '../../../src/noyau/marcheDuGroupe';
 import { lieuDeTest } from '../../../src/engine/lieuDeTest.testkit';
+import { positionDuGroupe } from '../../../src/noyau/compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -66,7 +67,7 @@ function arriver(lieu: string): void {
   draineCascade(get);
   if (get().travelRecap) get().fenetreFermer('recitDeVoyage');
   expect(get().travelPlan).toBeNull();
-  expect(get().lieu, `arrivée à ${lieu}`).toBe(lieu);
+  expect(positionDuGroupe(get())?.lieu, `arrivée à ${lieu}`).toBe(lieu);
   get().fenetreFermer('ecranDuLieu');
   draineCascade(get);
 }

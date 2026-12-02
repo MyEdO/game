@@ -1,5 +1,6 @@
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
+import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -27,6 +28,8 @@ import type { ClueState } from './monde/clues';
 import type { CombatEvent, ActorAim } from './combatLog';
 import type { EntreeDuJournal } from '../engine/journal';
 import { campaignStart, dayIndex } from '../engine/clock';
+import { t } from '../i18n';
+import { ID_DE_LA_COMPAGNIE_DU_GROUPE } from './compagnies';
 import type { NavalPossessionState, Possession } from '../engine/possession';
 import type { MerchantState, MerchantStocks } from './merchantFlow';
 import type { ModificateurDuMarcheDIntermede } from './opsDIntermede';
@@ -496,11 +499,13 @@ export interface MembreDeLaReserve {
   sejoursPasses?: SejourDeLaReserve[];
 }
 
-/** Une compagnie : son nom et sa réserve, ses membres hors du groupe engagé. MyEdO/game#5251 */
+/** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, et le lieu de la carte où elle se tient
+ *  (`null` en route ou hors carte). MyEdO/game#5251 ; MyEdO/game#5474 */
 export interface Compagnie {
   id: IdDeCompagnie;
   label: string;
   reserve: MembreDeLaReserve[];
+  position: RefDeLieu | null;
 }
 
 /** La fiche gardée d'un PNJ de scène (`EtatDeJeu.fichesDesPnj`) : la scène où il vit et sa fiche, à l'id de son entité. */
@@ -535,8 +540,12 @@ export interface EtatDeJeu {
   /** Les compagnies de la partie : chacune tient sa réserve, des héros hors du groupe engagé (`party`). Un héros n'a
    *  qu'une place, `party` ou une réserve (`placeDuHeros`). MyEdO/game#5251 */
   compagnies: Compagnie[];
-  /** La compagnie dont le groupe engagé (`party`) fait partie ; null sans compagnie. MyEdO/game#5251 */
-  compagnieDuGroupe: IdDeCompagnie | null;
+  /** La compagnie dont le groupe engagé (`party`) fait partie, née avec l'état (`ID_DE_LA_COMPAGNIE_DU_GROUPE`) ; sa
+   *  `position` est celle du groupe (`positionDuGroupe`). MyEdO/game#5251 ; MyEdO/game#5474 */
+  compagnieDuGroupe: IdDeCompagnie;
+  /** Le jeu tient-il une réserve, déclaration que l'hôte pose à chaque ouverture de la partie (`ouvrirAuGroupe`) :
+   *  sans réserve, une recrue au groupe plein est refusée et nul héros ne passe dans la réserve de la compagnie du groupe. MyEdO/game#5474 */
+  tientUneReserve: boolean;
   /** Le site où se tient le groupe (`entrerAuSite`) ; null hors de tout site. Lustria 84 l.9 */
   site: EtatDuSite | null;
   /** Id du héros que le siège du monde a désigné meneur (`designerLeMeneur`, #4530) ; null = élection (`meneurDuMonde`). */
@@ -878,9 +887,6 @@ export interface EtatDeJeu {
   attitudes: import('../engine/factions').AttitudesPosees;
   /** Overlay carte du monde ouvert (exploration). */
   worldMapOpen: boolean;
-  /** Le lieu de la carte où se tient le groupe (id de `worldMap.places`), posé à l'arrivée et au chargement du
-   *  projet, `null` en route ou hors carte. Ses scènes, celle du lieu et celles où l'on y entre, ne le changent pas. */
-  lieu: IdDeLieu | null;
   /** L'écran du lieu tient la main (`lieuEnVue`) ; « Explorer » le ferme sur la scène du lieu. */
   lieuOuvert: boolean;
   /** Minute de jeu (`gameTime`) depuis laquelle le groupe se tient dans la scène courante ; `null` en route ou entré
@@ -967,7 +973,6 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     tenants: {},
     attitudes: {},
     worldMapOpen: false,
-    lieu: null,
     lieuOuvert: false,
     enSceneDepuis: null,
     travelPlan: null,
@@ -982,8 +987,9 @@ export function etatInitialDuJeu(debut = campaignStart()): EtatDeJeu {
     successionDeDestinee: { titulaireParHeros: {}, droits: [] },
     dossiersDeDestinee: {},
     contenuDuProjet: null,
-    compagnies: [],
-    compagnieDuGroupe: null,
+    compagnies: [{ id: ID_DE_LA_COMPAGNIE_DU_GROUPE, label: t('compagnie.duGroupe'), reserve: [], position: null }],
+    compagnieDuGroupe: ID_DE_LA_COMPAGNIE_DU_GROUPE,
+    tientUneReserve: false,
     site: null,
     meneurChoisi: null,
     scene: null,

@@ -29,12 +29,14 @@ import { estVerbeDeFenetre, FLOW_VERBS, NOM_DU_VERBE_DE_JET, type JetOwnerRef, t
 import { intentAllowedFor, seatInfluences } from './netOwnership';
 import { modalOwnerOf } from './modalArbiter';
 import { GUEST_INTENTS } from './intentionsDeSiege';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import { cascadeDeTest } from './cascade.testkit';
 import { PENDING_BY_JET, type HostJet } from './slotsDeJet';
 import { testDeRegle } from '../engine/reglesChiffrees';
 import { cleDeFixture } from './noyau.testkit';
 import { REGLAGES_DU_JET, type DeclarationDuReglage } from './reglagesDuJet';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 type Entry = { kind: 'mono' | 'multi'; verbs: readonly RollVerb[]; jetOwner?: JetOwnerRef };
 const ENTRIES = Object.entries(FLOW_VERBS) as [string, Entry][];
@@ -96,8 +98,8 @@ const state = (jet: JetOwnerRef, ownerId: string, over: Partial<Jeu> = {}): Jeu 
   ({
     net: { mode: 'hote', mySeat: 0, gmSeat: 2, seatNames: { 0: 'Hôte', 1: 'Antoine', 2: 'MJ' }, ownership: { h2: 1 }, slots: [0, 1, 0, 0] },
     party: [{ id: H_HOST }, { id: H_GUEST }],
-    compagnies: [],
-    compagnieDuGroupe: null,
+    compagnies,
+    compagnieDuGroupe,
     possessions: [],
     battle: { order: [H_HOST, H_GUEST, ENEMY], turn: 0, combatants: [
       { id: H_HOST, kind: 'heros' }, { id: H_GUEST, kind: 'heros' }, { id: ENEMY, kind: 'ennemi' },

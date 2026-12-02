@@ -19,6 +19,7 @@ import type { CargoLot } from '../engine/cargo';
 import type { Possession } from '../engine/possession';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -72,7 +73,7 @@ function freshState(withCarrier = true) {
     scene: { ...emptyScene('ville-a', 2, 2), label: 'Ville', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     battle: null,
     worldMap: landMap,
-    lieu: 'A',
+    ...avecLaPosition(banc.getState(), { lieu: lieuDeTest('A') }),
     travelPlan: null,
     travelRecap: null,
     landMarket: null,

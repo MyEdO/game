@@ -25,6 +25,7 @@ import { scenario as fluvial } from '../scenes/test-scenarios/15-commerce-fluvia
 import { testScene } from '../scenes/test-fixture';
 import { catalogueDeLaPartie } from './contenu';
 import { formeDuCombattant, porteeDuCombattant } from '../noyau/apparence/combattant';
+import { avecLaPosition } from '../noyau/compagnies';
 
 const CAT = catalogueDuBanc();
 
@@ -189,7 +190,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     const banc = ouvrirLeBanc();
     const carte = fluvial.construire(idsDeTest, CAT).worldMap!;
     const route = carte.routes.find((r) => r.modes.includes('pied'))!;
-    banc.setState({ worldMap: carte, lieu: route.a.id, gameTime: heure, mode: 'exploration', battle: null });
+    banc.setState({ worldMap: carte, ...avecLaPosition(banc.getState(), { lieu: route.a.id }), gameTime: heure, mode: 'exploration', battle: null });
     return { banc, route };
   }
 

@@ -17,6 +17,7 @@ import { emptyNarratif } from './monde/campaignNarratif';
 import { emptyScene } from './monde/scene';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { positionDuGroupe } from './compagnies';
 
 const depart = emptyScene('depart-camp', 10, 10);
 const arrivee = emptyScene('arrivee-camp', 10, 10);
@@ -102,7 +103,7 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
       });
       expect(avanceEtapeCascade(get, undefined, () => 'guerison:blesse')).toBe('etapePosteCamp');
       draineCascade(get);
-      expect([etats(), pbs(), get().lieu]).toEqual([1, 8, 'arrivee']);
+      expect([etats(), pbs(), positionDuGroupe(get())?.lieu]).toEqual([1, 8, 'arrivee']);
     },
   );
 
@@ -119,10 +120,10 @@ describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {
     expect(optionDeCamp(get())).toMatchObject({ valeurs: [{ libelle: 'Renoncer aux DR restants' }] });
     get().jetValider('cascade');
     expect(etape()?.kind).toBe('etapePosteCamp');
-    expect(get().lieu).toBeNull();
+    expect(positionDuGroupe(get())).toBeNull();
     avanceEtapeCascade(get, undefined, () => 'renoncer');
     draineCascade(get);
-    expect(get().lieu).toBe('arrivee');
+    expect(positionDuGroupe(get())?.lieu).toBe('arrivee');
   });
 
   it('le renoncement du premier campeur laisse le second répartir ses propres DR', () => {

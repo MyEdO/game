@@ -4,6 +4,7 @@
  * `Jeu.possessions` est le SEUL foyer d'existence des possessions (bêtes/serviteurs/véhicules/
  * navires/engins) : aucun mirroir, aucune copie par kind.
  */
+import { positionDuGroupe } from './compagnies';
 import type { Possession, PossessionLocation, PossessionInput } from '../engine/possession';
 import { findTraitById } from '../data';
 import type { Combatant } from '../engine/types';
@@ -80,7 +81,7 @@ export type GesteDePossession =
 
 /** Tranche d'état que lit le verdict : le registre, le groupe (propriétaires), le lieu courant et la rencontre
  *  engagée (`rencontreEngagee`). */
-export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'lieu' | 'battle' | 'serieSubie'>;
+export type EtatDesPossessions = Pick<Jeu, 'party' | 'possessions' | 'compagnies' | 'compagnieDuGroupe' | 'battle' | 'serieSubie'>;
 
 const texteDEmbarquement = (child: Possession, host: Possession, r: RefusDEmbarquement): string =>
   r.motif === 'nature'
@@ -97,7 +98,7 @@ interface RegleDeGeste<G extends GesteDePossession> {
   autreBout?: (p: Possession, s: EtatDesPossessions, geste: G) => Possession | undefined;
 }
 
-type EtatDAcces = Pick<EtatDesPossessions, 'possessions' | 'lieu'>;
+type EtatDAcces = Pick<EtatDesPossessions, 'possessions' | 'compagnies' | 'compagnieDuGroupe'>;
 
 function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
   const l = p.location;
@@ -108,7 +109,7 @@ function hoteDe(p: Possession, s: EtatDAcces): Possession | undefined {
 const REGLES: { [K in GesteDePossession['kind']]: RegleDeGeste<Extract<GesteDePossession, { kind: K }>> } = {
   laisser: {
     condition: (p, s) =>
-      p.location.kind !== 'avec-le-groupe' ? t('pos.pasAvecLeGroupe') : s.lieu == null ? t('pos.aucunLieu') : null,
+      p.location.kind !== 'avec-le-groupe' ? t('pos.pasAvecLeGroupe') : positionDuGroupe(s) === null ? t('pos.aucunLieu') : null,
   },
   reprendre: {
     condition: (p) => {
@@ -159,7 +160,7 @@ export function refusDAcces(s: EtatDAcces, chose: Possession | undefined, vus: R
   if (!chose) return t('pos.introuvable');
   if (vus.has(chose.uid)) return t('pos.ailleurs', { chose: possessionLabel(chose) });
   const ici = chose.location.kind === 'avec-le-groupe'
-    || (chose.location.kind === 'au-lieu' && chose.location.ref.lieu === s.lieu);
+    || (chose.location.kind === 'au-lieu' && chose.location.ref.lieu === positionDuGroupe(s)?.lieu);
   if (ici) return null;
   if (chose.location.kind === 'embarquee') {
     const hote = hoteDe(chose, s);
@@ -216,7 +217,7 @@ const deplacer = (uid: string, location: (s: EtatDesPossessions) => PossessionLo
 
 /** Dépose la possession au lieu courant du groupe (auberge, écurie…). */
 export function remiserLaPossession(get: Get, set: Set, uid: string): void {
-  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: s.lieu! } })));
+  gesteDePossession(get, set, uid, { kind: 'laisser' }, deplacer(uid, (s) => ({ kind: 'au-lieu', ref: { lieu: positionDuGroupe(s)!.lieu } })));
 }
 
 /** Reprend une possession déposée — elle voyage de nouveau avec le groupe. */

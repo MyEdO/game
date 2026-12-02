@@ -1,4 +1,4 @@
-/** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 */
+/** La compagnie de départ, les candidats du relais et leur projet durable. MyEdO/game#5251 ; MyEdO/game#5474 */
 import {
   agirAuHameau, brouillonDeLaRecrue, dotationsDeCarriere, HAMEAU, idDObjet, ID_DE_L_AUBERGE, lireLaRecrue, NOM_DE_VERBE, nouveauContenu,
   ouvrirLaPartieDuRoguelite, PartieDuRoguelite, tirerUneEspece, type HerosEnVue, type InitialisationDuRecrute,
@@ -19,7 +19,6 @@ export type { PartieDuRoguelite } from '../noyau';
 export function nouvellePartie(graine: number): PartieDuRoguelite {
   const e = new PartieDuRoguelite(ouvrirLaPartieDuRoguelite({ graine, scenesDeSejour: SCENES_DE_SEJOUR }), SEMAINE_DE_REPOS);
   try {
-    e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Compagnie de Grisefosse'] });
     e.envoyer({ type: NOM_DE_VERBE.creerLaCompagnie, args: ['Candidats du relais'] });
     e.envoyer({ type: NOM_DE_VERBE.poserLeContenuDuProjet, args: [nouveauContenu(graine)] });
     for (const p of compagnieDeDepart(e)) placerUneRecrue(e, p);

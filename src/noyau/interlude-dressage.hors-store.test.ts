@@ -18,6 +18,8 @@ import { projeterLaBete } from './monde/spawn';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { preJetDActivite } from './verdictsDInterlude';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { etatInitialDuJeu } from './etat';
+import { avecLaPosition } from './compagnies';
 
 const SCENE = { ...emptyScene('altdorf-centre', 1, 1), label: 'Altdorf', layers: [{ z: 0, tiles: ['sol'] }] };
 const DISCIPLINES = [
@@ -29,7 +31,7 @@ const CHIEN = { skill: { id: 'dressage', spec: 'chien' } };
 function unRatier(careerId: string, progression: Combatant['progression']) {
   const h = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId, progression, label: 'Ratier', seed: 1 });
   expect(peutTenter(h, CHIEN)).toBe(true);
-  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], lieu: lieuDeTest('altdorf') } });
+  const banc = ouvrirLeBanc({ graine: 7, desFixes: true, etat: { party: [h], ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('altdorf') }) } });
   banc.actions.lancerLaScene(SCENE);
   const chien = banc.getState().possessions.find((p): p is Extract<Possession, { nature: 'bete' }> => p.nature === 'bete' && 'id' in p.ref && p.ref.id === 'chien' && p.ownerId === h.id);
   expect(chien, 'la dotation de la carrière crée le chien').toBeDefined();

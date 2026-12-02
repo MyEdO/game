@@ -46,7 +46,7 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
 export function recruter(e: PartieDuRoguelite, i: number): string | null {
   const h = e.candidats[i];
   if (!h) return 'Candidat parti.';
-  const compagnie = e.etat.compagnieDuGroupe!;
+  const compagnie = e.etat.compagnieDuGroupe;
   const retour = e.transfererLeReservisteSurPlace(h.c.id, compagnie);
   if (retour.refus) return retour.refus;
   armerLaRecrue(e, e.heros(h.c.id)!);

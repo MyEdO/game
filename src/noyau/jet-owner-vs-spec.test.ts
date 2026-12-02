@@ -23,8 +23,10 @@
 import { describe, it, expect } from 'vitest';
 import { FLOW_VERBS, type JetOwnerRef } from './flowVerbs';
 import { FLOWS } from './rollFlowSpecs';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import type { Get } from './flowTypes';
+
+const { compagnies, compagnieDuGroupe } = etatInitialDuJeu();
 
 const MONO = (Object.entries(FLOW_VERBS) as [string, { kind: string; jetOwner?: JetOwnerRef }][])
   .filter(([, w]) => w.kind === 'mono');
@@ -48,7 +50,7 @@ const stateWith = (pendingKey: string, pending: unknown, ids: string[]): Jeu =>
     battle: null, // hors combat : `actorIn` résout dans le GROUPE
     party: ids.map((id) => ({ id, kind: 'heros' })),
     possessions: [],
-    compagnies: [], compagnieDuGroupe: null,
+    compagnies, compagnieDuGroupe,
     [pendingKey]: pending,
   }) as unknown as Jeu;
 

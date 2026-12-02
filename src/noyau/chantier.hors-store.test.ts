@@ -37,6 +37,7 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 const COGUE = findVehicleById('cogue')!;
 const navire = (patch: Partial<CampaignVessel> = {}): CampaignVessel =>
@@ -56,7 +57,7 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
     scene: { ...emptyScene('port', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
     gameTime: 8 * 60,
     worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' } }], routes: [] },
-    lieu: lieuDeTest('A'),
+    ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
     vessel: { escale: lieuDeTest('A'), ...vessel },
     net: { ...etatInitialDuJeu().net, mode, mySeat: mode === 'invite' ? 1 : 0 },
     ...etat,
@@ -66,7 +67,7 @@ function etatAQuai(vessel: CampaignVessel, bourse: Money, mode: 'local' | 'invit
 /** Le groupe au lieu-port `A` (scène `port`) du catalogue `ref` (`MapPlace.port.ref`). */
 const auPort = (ref: string): Partial<EtatDeJeu> => ({
   worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Port', pos: { x: 0, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref }) }], routes: [] },
-  lieu: lieuDeTest('A'),
+  ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
 });
 
 const bourseDuGroupe = (p: Partie) => toBrass(p.etat().party.reduce((s, h) => moneyAdd(s, bourseOf(h)), fromBrass(0)));
@@ -169,7 +170,7 @@ describe('#3059 — Amélioration et entrée au port : le geste applique le verd
       party: tousLesHerosDeScenario(idsDeTest).slice(0, 1),
       scene: { ...emptyScene('port-a', 2, 2), label: 'Port', layers: [{ z: 0, tiles: ['sol', 'sol', 'sol', 'sol'] }] },
       worldMap: { id: 'm', label: 'Mer', places: [{ id: lieuDeTest('A'), label: 'Salzenmund', pos: { x: 0, y: 0 }, scene: { id: 'port-a' }, port: { taille: 4, richesse: 4, production: ['commerce-mer'] } as never }], routes: [] },
-      lieu: lieuDeTest('A'),
+      ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }),
       vessel: null,
     }, entrees);
     try {
@@ -387,7 +388,7 @@ describe('#4214 — un geste à quai porte sur le navire à quai au lieu du grou
         { id: lieuDeTest('D'), label: 'Dietershafen', pos: { x: 1, y: 0 }, scene: { id: 'port' }, port: resolvePortRef({ ref: 'dietershafen' }) },
       ],
     },
-    lieu: lieuDeTest('D'),
+    ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('D') }),
   });
   const navireAbime = { wounds: { current: B - 4, max: B }, fouling: { level: 2, lastTestDay: 0 }, waterLitres: 0 };
   const role = rolesRecrutables()[0].id;

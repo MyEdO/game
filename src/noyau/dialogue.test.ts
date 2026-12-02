@@ -14,7 +14,7 @@ import { conversationEnVue, reponsesDuNoeud, testAnnonce, ouvrirDialogue } from 
 import { conditionCtx } from '../engine/flowCore';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import type { Dialogue, DialogueNode } from './monde/scene';
-import type { Jeu } from './etat';
+import { etatInitialDuJeu, type Jeu } from './etat';
 import { recordTurn, DIALOGUE_HISTORY_CAP, type DialogueTurn } from './monde/dialogueHistory';
 import { campaignStart } from '../engine/clock';
 import { withBourseMoney } from '../engine/bourse';
@@ -30,11 +30,14 @@ const hero = (brass: number): Combatant =>
 
 const noeud = (choices: DialogueNode['choices']): Dialogue => ({ id: 'd', start: { id: 'n1' }, nodes: [{ id: 'n1', desc: '…', choices }] } as Dialogue);
 
-/** État minimal : SOLO (un seul siège, il décide), une conversation ouverte sur son unique nœud. */
+const initial = etatInitialDuJeu();
+
+/** État minimal : SOLO (un seul siège, il décide), la compagnie du groupe, une conversation ouverte sur son unique nœud. */
 const etat = (dlg: Dialogue, over: Partial<Jeu> = {}): Jeu =>
   ({
     dialogue: { dialogue: dlg, nodeId: 'n1', session: 1 },
     flags: {}, gameTime: campaignStart(), party: [hero(0)],
+    compagnies: initial.compagnies, compagnieDuGroupe: initial.compagnieDuGroupe,
     net: { mode: 'local', mySeat: 0, ownership: {} },
     battle: null,
     ...over,

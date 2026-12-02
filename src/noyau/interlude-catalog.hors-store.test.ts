@@ -24,6 +24,7 @@ import { t } from '../i18n';
 import { texteDe } from '../engine/journal.testkit';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -35,7 +36,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
     a.skills.push({ id: 'priere', characteristic: 'sociabilite', advances: 5 }, { id: 'recherche', characteristic: 'intelligence', advances: 5 });
     banc.setState({ party: [a] });
     banc.getState().lancerLaScene(testScene());
-    banc.setState({ lieu: lieuDeTest('altdorf') });
+    banc.setState(avecLaPosition(banc.getState(), { lieu: lieuDeTest('altdorf') }));
     creditBourse(banc.getState, banc.setState, banc.getState().party[0].id, fromBrass(5000));
     banc.getState().ensemencerLeTirage(13);
     banc.getState().ouvrirLInterlude(3);
@@ -55,7 +56,7 @@ describe('Catalogue d’Activités d’interlude (ACE Annexe I, data-driven)', (
   };
 
   it('gate `where` : hors d’Altdorf (le groupe à aucun lieu), la Pénitence n’est pas offerte, et le geste est refusé', () => {
-    banc.setState({ lieu: null });
+    banc.setState(avecLaPosition(banc.getState(), null));
     const offertes = reglageDuChoixDeFenetre(banc.getState(), 'interlude', 'activite', hero().id).valeurs?.map((v) => v.valeur);
     expect(offertes, 'témoin : le catalogue de ce lieu est offert').toContain('convalescence');
     expect(offertes).not.toContain('penitence');

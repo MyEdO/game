@@ -33,7 +33,7 @@ export interface MondeEnLecture {
   readonly tenants: TenantsPoses;
   readonly attitudes: AttitudesPosees;
   readonly cat: Catalogue;
-  readonly compagnieDuGroupe: string | null;
+  readonly compagnieDuGroupe: string;
 }
 
 /** Le nœud que désigne `ref` sur la carte `carte` (le lieu, ou l'un de ses établissements) ; `undefined` : il n'y est pas. */
@@ -72,13 +72,13 @@ export function memeTenant(a: Tenant | null, b: Tenant): boolean {
 }
 
 /** Le tenant que désigne `d` : la faction, le héros posé à son état de campagne (`etats`), la compagnie du groupe
- *  (`compagnieDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé, ou le groupe n'a pas de compagnie. */
-export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>>; readonly compagnieDuGroupe: string | null }): Tenant | undefined {
+ *  (`compagnieDuGroupe`), le PNJ ; `undefined` : l'état n'est pas posé. */
+export function tenantDesigne(d: TenantDesigne, ctx: { readonly etats?: Readonly<Record<string, string>>; readonly compagnieDuGroupe: string }): Tenant | undefined {
   if ('faction' in d) return { faction: { id: d.faction.id } };
   if ('pnj' in d) return { pnj: { id: d.pnj.id } };
   if ('heros' in d) {
     const id = ctx.etats?.[d.heros.etat];
     return id === undefined ? undefined : { heros: { id } };
   }
-  return ctx.compagnieDuGroupe === null ? undefined : { compagnie: { id: ctx.compagnieDuGroupe } };
+  return { compagnie: { id: ctx.compagnieDuGroupe } };
 }

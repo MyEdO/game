@@ -87,10 +87,9 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
     const { partie } = o;
     try {
       const gestes = [
-        partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande'] }),
         ...['Ada', 'Bert', 'Cuno'].map((nom) => partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonComplet(nom) }] })),
       ];
-      expect(gestes.map((g) => g.issue)).toEqual(['appliquee', 'appliquee', 'appliquee', 'appliquee']);
+      expect(gestes.map((g) => g.issue)).toEqual(['appliquee', 'appliquee', 'appliquee']);
       const gobelin: EncounterSpec = { id: 'gobelin', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 8, y: 6 } }] };
       const entree = partie.entrer({ scene: arene('lisiere', {}, [gobelin]), combat: { rencontre: 'gobelin' } });
       expect(partie.etat().screen, 'la scène entrée n’est pas à l’écran').toBe('campaign');
