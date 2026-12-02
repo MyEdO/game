@@ -5,12 +5,14 @@
 import { redigerLEntree } from '../../../../src/hote/journal';
 import { areneDuCombat, jouerLeCombat, RENCONTRE_DE_L_ARENE, type IssueDuCombat } from '../../../../src/hote/combat';
 import type { LotAuSol } from '../../../../src/hote/rencontre';
+import type { JeuQuiSauvegarde } from '../../../../src/hote/sauvegardes';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import {
   nouvellesEntrees,
   ouvrirAuGroupe,
   ouvrirLeLancement,
   rouvrirLaSauvegarde,
+  type JeuOuvert,
   type PartieAuGroupe,
   type PartieOuverte as PartieDuLancement,
 } from '../../../../src/hote/partie';
@@ -62,32 +64,40 @@ export interface PartieEnAuto {
   jouerDansLaFenetre: (choisi: (g: GesteDuJeu) => boolean) => void;
 }
 
-/** Les règles optionnelles du noyau que le roguelite pose hors partie à son démarrage (`poserLesReglesDuRoguelite`), sous
- *  lesquelles il calcule hors partie et chacune de ses parties s'ouvre (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
- *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
- *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
- *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
- *  `interlude-avancement-par-endeavour` écartée : le roguelite n'a pas d'intermède, ses héros montent au retour.
- *  CRB 048 l.45, l.72. MyEdO/game#5277. */
-export const REGLES_DU_ROGUELITE: Readonly<Record<string, RuleValue>> = {
-  'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
-  'interlude-avancement-par-endeavour': false,
-};
-
-/** Pose hors partie `REGLES_DU_ROGUELITE`, aux `ecarts` près (une mesure qui compare le jeu avec et sans une règle), à la
+/** Pose hors partie les règles de la composition du roguelite (`JEU_DU_ROGUELITE`), aux `ecarts` près (une mesure qui compare le jeu avec et sans une règle), à la
  *  place des règles posées avant (`surchargerUneSaisie`) : le démarrage du roguelite, avant toute recrue. */
 export function poserLesReglesDuRoguelite(ecarts: Readonly<Record<string, RuleValue>> = {}): void {
   effacerLesSurcharges();
-  for (const [id, valeur] of Object.entries({ ...REGLES_DU_ROGUELITE, ...ecarts })) surchargerUneSaisie(id as RegleOptionnelleId, valeur);
+  for (const [id, valeur] of Object.entries({ ...JEU_DU_ROGUELITE.composition.regles, ...ecarts })) surchargerUneSaisie(id as RegleOptionnelleId, valeur);
 }
 
 /** Le nombre de héros qu'engage chaque partie du roguelite, posé à son ouverture (`ouvrirLaPartieAuto`). MyEdO/game#4947 */
 export const TAILLE_DU_GROUPE = 4;
 
-/** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251 */
+/** Les libellés d'espèce du roguelite. MyEdO/game#5232, MyEdO/game#4947 */
+const MODIFICATIONS_DU_ROGUELITE = {
+  species: { 'humains-reiklander': { label: 'Humain' }, nains: { label: 'Nain' }, halflings: { label: 'Halfling' } },
+} satisfies NonNullable<JeuOuvert['composition']['modifications']>;
+
+/** La déclaration que partagent la partie neuve et la lecture de son emplacement. MyEdO/game#5251
+ *  Sa composition : les règles optionnelles du noyau que le roguelite pose aussi hors partie à son démarrage
+ *  (`poserLesReglesDuRoguelite`), sous lesquelles il calcule hors partie et chacune de ses parties s'ouvre
+ *  (`ouvrirLaPartieAuto`) : création, combat, hameau et épreuve. MyEdO/game#4947.
+ *  `creation-5e` : CRB 005, `src/noyau/creation/procedure.ts` ; `magie-vdm-incantation` : VDM 02 l.5-7,
+ *  `src/engine/magic.ts` ; `armure-regles-rapides` : LDB 63 l.95-103, MyEdO/game#4966 ; `voyage-privation-de-sommeil`
+ *  écartée : un jour sans nuit de repos, une salle ou un jour au hameau, n'est pas une nuit blanche, MyEdO/game#5121 ;
+ *  `interlude-avancement-par-endeavour` écartée : le roguelite n'a pas d'intermède, ses héros montent au retour.
+ *  CRB 048 l.45, l.72. MyEdO/game#5277. */
 export const JEU_DU_ROGUELITE = {
   id: 'grisefosse', tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: FORMAT_DES_CONTENUS_DE_PROJET.roguelite, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null,
-};
+  composition: {
+    regles: {
+      'creation-5e': true, 'magie-vdm-incantation': true, 'armure-regles-rapides': true, 'voyage-privation-de-sommeil': false,
+      'interlude-avancement-par-endeavour': false,
+    },
+    modifications: MODIFICATIONS_DU_ROGUELITE,
+  },
+} satisfies JeuOuvert & JeuQuiSauvegarde;
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 const sansPersistance = (): void => {};
 
@@ -97,7 +107,7 @@ export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejo
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
   const { graine, scenesDeSejour, carte } = entree;
   const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap: carte });
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: JEU_DU_ROGUELITE.composition.regles, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap: carte });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */
@@ -136,10 +146,10 @@ function choixDuRoguelite(f: FenetreDuJeu, s: Jeu): Intention | null {
 const PLAFOND_DE_POMPE = 200;
 
 /** Ouvre la partie du noyau en cadence automatique à la graine `graine` sur ce que `lancement` construit
- *  (`ouvrirLeLancement`, `src/hote/partie.ts`), groupe de `TAILLE_DU_GROUPE` et sans contenu de projet, sous les règles
+ *  (`ouvrirLeLancement`, `src/hote/partie.ts`), sous ce que déclare le roguelite (`JEU_DU_ROGUELITE`) sans contenu de projet, sous les règles
  *  posées hors partie (`surchargesHorsPartie`), que l'hôte compose dans son catalogue. */
 function ouvrirLaPartieAuto(graine: number, lancement: Lancement): PartieDuLancement {
-  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { tailleDuGroupe: TAILLE_DU_GROUPE, formatDuContenu: null, successionDuPatron: null, tientUneReserve: true, richesseDeDepartDeCompagnie: null }, lancement, () => {});
+  return ouvrirLeLancement({ graine, regles: surchargesHorsPartie(), cadence: 'auto', desFixes: false }, { ...JEU_DU_ROGUELITE, formatDuContenu: null }, lancement, () => {});
 }
 
 /** Les lots que les héros ont laissés au sol pendant la rencontre (`LotAuSol` : on lâche ce qu'on tient en tombant

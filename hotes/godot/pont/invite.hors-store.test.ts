@@ -7,10 +7,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drainer, erreurDe, suiteDe, table, type Reponse } from './pont.testkit';
 import type { ReseauDuPont } from './pont';
+import type { ContenuDUnJeu } from '../../../src/hote/contenu';
+import { COULEUR_A_MODIFIER, poserLaCouleurAModifier, remettreLaBibliotheque, renommerLaCouleur } from '../../../src/hote/catalogue.testkit';
 import { FakeSocket, compressionFactice, minuterieDuTest, roomOuverte, stockageEnMap, instantanesAuSiege1 } from '../../../src/hote/coop/relay.testkit';
 import { PROTOCOL_VERSION, serializeMessage } from '../../../src/hote/coop/protocol';
 import {
   buildDeLaCoop,
+  type cataloguesDeComposition,
   etatInitialDuJeu,
   horlogeVirtuelle,
   OPTIONAL_RULES,
@@ -113,10 +116,10 @@ function plafondDe(appel: Appel): number {
   return (aplatir(zones['reglages.regles']).find((e) => e.id === `regle/${PLAFOND.id}`) as Curseur).valeur;
 }
 
-/** Un hôte (règle maison PLAFOND à 12) qui a ouvert une partie et recruté deux prétirés : son `appel` et sa
- *  dernière `Suite`. */
-function groupeDeLHote() {
-  const { appel } = table(stockageEnMemoire(), reseau());
+/** Un hôte (règle maison PLAFOND à 12) du contenu `contenu` qui a ouvert une partie et recruté deux prétirés : son
+ *  `appel` et sa dernière `Suite`. */
+function groupeDeLHote(contenu: ContenuDUnJeu = contenuDeTest) {
+  const { appel } = table(stockageEnMemoire(), reseau(), contenu);
   appel('reglages', { type: 'regle', args: [PLAFOND.id, 12] });
   let s = suiteDe(appel('ouvrir', { graine: 7 }));
   s = suiteDe(appel('jouer', bouton(s.vue.zones['groupe.pretires'], 'pretire/harbull-piedvelu', 'recruter').jeu));
@@ -126,8 +129,8 @@ function groupeDeLHote() {
 
 /** Le dernier instantané envoyé au siège 1 par l'hôte de `groupeDeLHote`, Anna assise, sans campagne lancée : le
  *  lobby. L'hôte quitté ensuite. */
-async function lobbyDeLHote() {
-  const { appel } = groupeDeLHote();
+async function lobbyDeLHote(contenu: ContenuDUnJeu = contenuDeTest) {
+  const { appel } = groupeDeLHote(contenu);
   const instantanes = instantanesAuSiege1(await hebergerAnna(appel));
   quitterLHote(appel);
   return instantanes[instantanes.length - 1];
@@ -178,11 +181,11 @@ async function combatDeLHote(actif: 'heros' | 'ennemi' = 'heros') {
   return instantanes[instantanes.length - 1];
 }
 
-/** Un pont invité sur un stockage où le joueur a écrit son emplacement automatique et PLAFOND à 8. */
-function invite(r: ReseauDuPont = reseau()) {
+/** Un pont invité du contenu `contenu` sur un stockage où le joueur a écrit son emplacement automatique et PLAFOND à 8. */
+function invite(r: ReseauDuPont = reseau(), contenu: ContenuDUnJeu = contenuDeTest) {
   const stockage = stockageEnMemoire();
-  stockage.setItem(cleDEmplacement(contenuDeTest, AUTO_SLOT), OCTETS_DU_JOUEUR);
-  const { appel } = table(stockage, r);
+  stockage.setItem(cleDEmplacement(contenu, AUTO_SLOT), OCTETS_DU_JOUEUR);
+  const { appel } = table(stockage, r, contenu);
   appel('reglages', { type: 'regle', args: [PLAFOND.id, 8] });
   courant = appel;
   return { appel, stockage };
@@ -383,6 +386,22 @@ describe('le pont rejoint un salon', () => {
     const { message } = erreurDe(appel('jouer', { type: 'ouvrirLaCarte', args: [] }));
     expect(message, '(c) un verbe du monde, hors du siège du monde').toBe(t('groupe.refus.siege', { siege: nomDuSiege(net as never, 0) }));
     expect(await intentionsParties(ws), '(c) le verbe du monde est parti d’un siège qui ne le tient pas').toEqual(partiesEnA);
+  });
+
+  it('les règles de l’hôte reçues recomposent le catalogue de l’invité sous la composition de son contenu (#5232)', async () => {
+    poserLaCouleurAModifier();
+    try {
+      const contenu = { ...contenuDeTest, composition: { regles: {}, modifications: renommerLaCouleur('Couleur renommée') } };
+      const instantane = await lobbyDeLHote(contenu);
+      const { appel } = invite(reseau(), contenu);
+      await recevoir(await assis(appel), instantane);
+      suiteDe(appel('nouvelles'));
+      expect(plafondDe(appel), 'témoin : les règles de l’hôte reçues recomposent le catalogue de l’invité').toBe(12);
+      const nuancier = (appel('catalogues') as unknown as ReturnType<typeof cataloguesDeComposition>).nuancier;
+      expect(nuancier.find((c) => c.id === COULEUR_A_MODIFIER)?.label).toBe('Couleur renommée');
+    } finally {
+      remettreLaBibliotheque();
+    }
   });
 
   it('M3 (d) — le miroir d’un lobby : `lancer` et une règle maison en `regle` avec la raison du noyau, les règles et le stockage intacts', async () => {
