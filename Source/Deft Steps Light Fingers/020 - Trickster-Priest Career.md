@@ -20,7 +20,7 @@ Ranald's Trickster-Priests dance through life spinning a web of falsehoods, hidi
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    |     |     | h  | h   |
+|    |    |   |   | h | ③  | ②   | ④   | h  | h   |
 
 ## **Career Path**
 
@@ -30,7 +30,7 @@ Ranald's Trickster-Priests dance through life spinning a web of falsehoods, hidi
 
 **Talents:** Bless (Ranald), Cat-tongued, Luck, Suave **Trappings:** Discrete Symbol of Ranald, 2 Sets of Clothing
 
-#### **Trickster-Priest – Silver 1**
+#### ② **Trickster-Priest – Silver 1**
 
 **Skills:** Athletics, Entertain (Acting), Intimidate, Language (Any), Melee (Basic), Stealth
 
@@ -40,7 +40,7 @@ Deceiver), Secret Identity
 
 **Trappings:** Disguise Kit, Hand Weapon, Book (Ranald)
 
-#### **High Priest — Silver 3**
+#### ③ **High Priest — Silver 3**
 
 **Skills:** Art, Dodge, Perform (Acting), Secret Signs (Thieves)
 
@@ -48,7 +48,7 @@ Deceiver), Secret Identity
 
 **Trappings:** Initiate Apprentice, Cloak or Coat with Hidden Pockets
 
-#### **Lord of Misrule – Gold 1**
+#### ④ **Lord of Misrule – Gold 1**
 
 **Skills:** Leadership, Consume Alcohol
 

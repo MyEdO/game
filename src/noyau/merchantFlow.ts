@@ -7,7 +7,7 @@ import { nomDe } from '../engine/nom';
 import type { Jeu } from './etat';
 import { Combatant, ItemInstance, type TestIds } from '../engine/types';
 import {
-  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, type TrappingResolver,
+  recomputeLoadout, contexteDeNaissanceDObjet, itemFromTrappingById, avecObjet, ficheDObjetPorte, objetDuTrapping, prixListeDeLObjet, type TrappingResolver,
 } from '../engine/items';
 import { effetActif, removeActiveEffects } from '../engine/conditions';
 import { EFFET_DU_RABAIS_D_INTERMEDE } from '../engine/effetsActifs';
@@ -909,7 +909,7 @@ export function sellRefusal(item: ItemInstance, resolveTrapping: TrappingResolve
   if (!t) return null;
   if (!item.price && !isTradable(t.availability)) return outOfTradeReason(t.label);
   if (!s || !t.aliment) return null;
-  const prix = item.price ? toBrass(item.price) : listedBrassOf({ price: t.price, qualities: item.qualities }, cat);
+  const prix = prixListeDeLObjet(item, t, cat);
   return refusDeLaCotationAlimentaire(t, prix, s);
 }
 

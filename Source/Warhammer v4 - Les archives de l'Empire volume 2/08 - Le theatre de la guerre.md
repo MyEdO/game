@@ -58,7 +58,7 @@ L'entretien d'une armée peut se révéler coûteux. Il faut nourrir les soldats
 
 ## <span id="page-85-0" data-folio="84"></span>**ACTIVITÉS DE BATAILLE**
 
-*« Maître nain, même si je conçois qu'affronter les peaux-vertes sur un champ de bataille serait honorable, cela entraînerait de lourdes pertes. La faiblesse des orcs, c'est qu'ils aiment trop se battre entre eux. Confiez-moi une dizaine de nos meilleurs éclaireurs et je me charge de les faire transformer leur camp en bain de sang d'euxmêmes. »*
+*« Maître nain, même si je conçois qu'affronter les peaux-vertes sur un champ de bataille serait honorable, cela entraînerait de lourdes pertes. La faiblesse des orcs, c'est qu'ils aiment trop se battre entre eux. Confiez-moi une dizaine de nos meilleurs éclaireurs et je me charge de les faire transformer leur camp en bain de sang d'eux-mêmes. »*
 
 — Lukas Vogel, explorateur et conseiller du comte
 

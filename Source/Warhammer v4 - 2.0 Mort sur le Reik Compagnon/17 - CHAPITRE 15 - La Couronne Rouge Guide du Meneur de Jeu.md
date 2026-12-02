@@ -33,7 +33,7 @@ Les cultistes de la Couronne Rouge opèrent par le biais de cellules encore plus
 
 Le chef de ce culte est connu comme L'Ordonnateur du Changement . Bien que le culte ait connu de nombreux Magi , ce titre n'a jamais changé . On pense que le quartier général du culte se trouve à Altdorf, bien que tous les efforts pour le découvrir aient été vains. Cependant, on sait que les membres les plus anciens errent parfois à travers le pays, reconnaissant les autres cultistes et communiquant avec eux par
 
-le biais de signes secrets. Le culte gagne des membres en faisant appel à des sympathisants , des parasites et des pions. Il s' agit notamment d'agitateurs qui défendent les droits des mutants et de bénévoles qui entretiennent des sanctuaires secrets où les mutants qui n'ont rien à se reprocher peuvent se réfugier pour ne pas tomber entre les mains des répurgateurs. Certains sont des cultistes de Tzeentch euxmêmes , mais beaucoup d'autres sont des âmes bien intentionnées qui ne connaissent rien aux cultes du Chaos. Toutefois, les dirigeants locaux de la Couronne Rouge sont disposés à les préparer à rejoindre le culte , leur révélant progressivement ses secrets jusqu'à ce que leur esprit soit prêt à embrasser la philosophie de Tzeentch.
+le biais de signes secrets. Le culte gagne des membres en faisant appel à des sympathisants , des parasites et des pions. Il s' agit notamment d'agitateurs qui défendent les droits des mutants et de bénévoles qui entretiennent des sanctuaires secrets où les mutants qui n'ont rien à se reprocher peuvent se réfugier pour ne pas tomber entre les mains des répurgateurs. Certains sont des cultistes de Tzeentch eux-mêmes , mais beaucoup d'autres sont des âmes bien intentionnées qui ne connaissent rien aux cultes du Chaos. Toutefois, les dirigeants locaux de la Couronne Rouge sont disposés à les préparer à rejoindre le culte , leur révélant progressivement ses secrets jusqu'à ce que leur esprit soit prêt à embrasser la philosophie de Tzeentch.
 
 #### LE *LIBER MUTANDIS*
 
@@ -62,7 +62,7 @@ Les aventuriers mènent une vie dangereuse, et d'ici peu, surtout après avoir s
 
 Si le MJ et les joueurs aiment les parties impliquant tension et complexité, les agents de la Couronne Rouge peuvent se montrer sympathiques et utiles, en présentant le Personnage mutant à des « amis » locaux qui sont prêts à l'aider en lui fournissant, entre autres, un endroit sûr où vivre. Ils promettent de l'aider à trouver un remède, mais ont toujours une raison de retarder l'échéance : la personne concernée n'est pas en ville en ce moment ou les groupes locaux de chasseurs de mutants rendent les demandes trop dangereuses. Au bout d'un certain temps, la mutation s'aggravant au lieu de s'améliorer, le Personnage peut se rendre compte que cette aide ne viendra jamais. De plus, les PNJ utiles commencent à consoler le Personnage, en lui expliquant que la vie de mutant n'est pas si mauvaise, qu'un accompagnement et de l'aide sont facilement disponibles et qu'il n'y a vraiment pas de quoi s'inquiéter. Après tout, ce n'est pas de la faute du Personnage s'il a muté et rien de mal ne pourra lui arriver. Il s'agit de la première étape pour préparer le Personnage à devenir un membre de la Couronne Rouge. Le MJ peut rendre ce processus aussi rapide ou lent que le jeu l'exige. Après avoir surmonté le choc de réaliser qu'il s'agit du même culte qui a essayé de les tuer dans les Collines stériles, certains joueurs peuvent comprendre ce qui se passe et demander à leurs Personnages de jouer le jeu afin d'en apprendre plus sur ce culte et de le détruire.
 
-Pour une option plus directe, les agents de la Couronne Rouge ont été alertés de la présence des Personnages par Etelka Herzen, Ernst Heidelmann ou un autre survivant de leur cellule (Boulette Piedfoin n'est peutêtre pas si innocente qu'elle en a l'air : tout le monde a tendance à sous-estimer les halflings) et préparent une terrible vengeance : soit en attirant le groupe dans une
+Pour une option plus directe, les agents de la Couronne Rouge ont été alertés de la présence des Personnages par Etelka Herzen, Ernst Heidelmann ou un autre survivant de leur cellule (Boulette Piedfoin n'est peut-être pas si innocente qu'elle en a l'air : tout le monde a tendance à sous-estimer les halflings) et préparent une terrible vengeance : soit en attirant le groupe dans une
 
 > situation où leur mutation peut progresser, ils n'auront alors pas le choix et devront rejoindre leurs nouveaux « amis » au sein du culte, soit en préparant simplement un plan pour les assassiner.
 
@@ -107,7 +107,7 @@ Selon leur degré d'implication dans le culte, les mutants de la Couronne Rouge 
 
 Les profils de base des hommes-bêtes se trouvent aux pages 331 et 332 du livre de règles **WFJDR**. Ceux qui sont affiliés à la Couronne Rouge ont des mutations tirées de la colonne Tzeentch du Tableau des mutations, p. 66 de **L'Ennemi dans l'Ombre - Compagnon**.
 
-Se terrant dans les forêts de l'Empire, les bandes d'hommesbêtes attaquent régulièrement les routes et les fermes isolées. La plupart des groupes suivent une des quatre Puissances de la Ruine, mais quelques-uns vénèrent un concept vague et unifié du Chaos. Les partisans de Tzeentch sont souvent en contact avec les cultistes locaux de la Couronne Rouge, qui leur apportent aide et soutien en leur laissant des provisions, en guidant de nouveaux mutants vers eux pour gonfler leurs rangs (ou leur remplir le ventre) et en détournant les parties de chasse loin d'eux. Les hommes-bêtes sont rarement, voire jamais, intronisés dans le culte, mais un sorcier de la Couronne Rouge et un chef hommebête ou un chamane-bray se serviront volontiers l'un de l'autre s'ils y voient un avantage mutuel. Les plus fervents cultistes de la Couronne Rouge vénèrent les hommes-bêtes, car ils les considèrent comme plus prometteurs aux yeux de Tzeentch en raison de leurs mutations plus étendues et plus évidentes.
+Se terrant dans les forêts de l'Empire, les bandes d'hommes-bêtes attaquent régulièrement les routes et les fermes isolées. La plupart des groupes suivent une des quatre Puissances de la Ruine, mais quelques-uns vénèrent un concept vague et unifié du Chaos. Les partisans de Tzeentch sont souvent en contact avec les cultistes locaux de la Couronne Rouge, qui leur apportent aide et soutien en leur laissant des provisions, en guidant de nouveaux mutants vers eux pour gonfler leurs rangs (ou leur remplir le ventre) et en détournant les parties de chasse loin d'eux. Les hommes-bêtes sont rarement, voire jamais, intronisés dans le culte, mais un sorcier de la Couronne Rouge et un chef homme-bête ou un chamane-bray se serviront volontiers l'un de l'autre s'ils y voient un avantage mutuel. Les plus fervents cultistes de la Couronne Rouge vénèrent les hommes-bêtes, car ils les considèrent comme plus prometteurs aux yeux de Tzeentch en raison de leurs mutations plus étendues et plus évidentes.
 
 ### **Engeance du Chaos**
 
@@ -136,7 +136,7 @@ Certains sorts du Domaine de Tzeentch sont donnés dans **L'Ennemi dans l'Ombre 
 
 **Durée :** (Force Mentale) minutes
 
-Vous pouvez parler et comprendre la Langue bestiale des hommesbêtes, même sans posséder la Compétence correspondante.
+Vous pouvez parler et comprendre la Langue bestiale des hommes-bêtes, même sans posséder la Compétence correspondante.
 
 #### **Œil de la bête**
 
@@ -156,7 +156,7 @@ Vos yeux brillent d'une lumière verte impie, vous permettant de voir comme si v
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Votre visage change subtilement, affichant la marque de Tzeentch et les signes de votre nature bestiale. Les hommesbêtes de Tzeentch vous considèrent comme un ami et un allié. Vous gagnez +20 à tous les Tests de **Sociabilité** lorsque vous traitez avec ces créatures. Tous les adeptes ou créatures de Khorne ou Slaanesh expriment de l'*Animosité* à votre égard, tandis que ceux de Nurgle vous considèrent avec *Haine*.
+Votre visage change subtilement, affichant la marque de Tzeentch et les signes de votre nature bestiale. Les hommes-bêtes de Tzeentch vous considèrent comme un ami et un allié. Vous gagnez +20 à tous les Tests de **Sociabilité** lorsque vous traitez avec ces créatures. Tous les adeptes ou créatures de Khorne ou Slaanesh expriment de l'*Animosité* à votre égard, tandis que ceux de Nurgle vous considèrent avec *Haine*.
 
 #### ACCROCHE D'AVENTURE : UN TALENT IMPORTUN
 
@@ -321,7 +321,7 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     | h   |    |     |
+| h  |    | ④ | h |   | ③  |     | h   | ②  |     |
 
 ### **Évolution de Carrière**
 
@@ -331,13 +331,13 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 **Talents :** Corruption choisie, Coup puissant, Maniement de deux armes ou Porte-bouclier, Savoir-vivre (Hommes-bêtes) **Possessions :** arme simple rudimentaire, symbole religieux (Talisman de Tzeentch), veste de cuir
 
-#### **Guerrier de Tzeentch – Bronze 5**
+#### ② **Guerrier de Tzeentch – Bronze 5**
 
 **Compétences :** Esquive, Intimidation, Intuition, Langue (Langue sombre), Résistance, Subornation
 
 **Talents :** Intrigant, Magie mineure, Menaçant, Renversement **Possessions :** chemise de mailles, volume des Savoirs interdits
 
-#### **Favori de Tzeentch – Argent 4**
+#### ③ **Favori de Tzeentch – Argent 4**
 
 **Compétences :** Commandement, Corps à corps (au choix), Focalisation (*Dhar*), Savoir (au choix)
 
@@ -345,7 +345,7 @@ Contrairement à leurs homologues de la Main Pourpre, les cultistes de la Couron
 
 **Possessions :** armure de plate et heaume, grimoire de Magie noire, composants pour 5 sorts
 
-#### **Élu de Tzeentch – Or 1**
+#### ④ **Élu de Tzeentch – Or 1**
 
 **Compétences :** Calme, Savoir (au choix)
 

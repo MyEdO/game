@@ -12,7 +12,7 @@ Brise-fer est une Carrière de Guerrier. Si les Carrières sont déterminées de
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  |    | ② | h | ③ |    |     |     | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -24,13 +24,13 @@ Brise-fer est une Carrière de Guerrier. Si les Carrières sont déterminées de
 
 **Possessions :** bouclier (Grand), brassards, hache, heaume ouvert, jambières, plastron
 
-#### **Brise-fer - Argent 3**
+#### ② **Brise-fer - Argent 3**
 
 **Compétences :** Corps à corps (Parade), Projectiles (Explosifs), Ragot, Résistance à l'alcool, Savoir (Géologie), Survie en extérieur
 
 **Talents :** Battement, Inébranlable, Porte-bouclier, Vigilance **Possessions :** 3 bombes soufflebraise, une arme ou une pièce d'armure en gromril
 
-#### **Barbe de fer - Or 1**
+#### ③ **Barbe de fer - Or 1**
 
 **Compétences :** Commandement, Corps à corps (Deux mains), Intuition, Perception
 
@@ -38,7 +38,7 @@ Brise-fer est une Carrière de Guerrier. Si les Carrières sont déterminées de
 
 **Possessions :** Hache à deux-mains, armure complète de gromril
 
-#### **Vieux garde - Or 3**
+#### ④ **Vieux garde - Or 3**
 
 **Compétences :** Orientation, Savoir (Guerre) **Talents :** Cœur vaillant, Endurci, Exaltant, Présence
 
@@ -52,4 +52,4 @@ imposante **Possessions :** unité de brise-fers, arme portant une Rune majeure
 
 — Rogni Barnisson, Brise-fer
 
-Si la plupart des brise-fers restent proches des habitations qu'ils ont juré de défendre, quelques-uns s'aventurent dans le monde pour chasser plus activement les ennemis des nains. Toutefois, une inquiétude particulière demeure lorsqu'un brisefer à qui on a confié une armure de gromril quitte le karak. Mais rares sont ceux qui remettent en question la ténacité d'un nain, encore moins la volonté et la détermination d'un brisefer. Si un nain porte du gromril, il saura le protéger comme bon lui semble. S'il n'était pas digne d'un tel fardeau, il n'aurait pas reçu cette précieuse armure en premier lieu.
+Si la plupart des brise-fers restent proches des habitations qu'ils ont juré de défendre, quelques-uns s'aventurent dans le monde pour chasser plus activement les ennemis des nains. Toutefois, une inquiétude particulière demeure lorsqu'un brise-fer à qui on a confié une armure de gromril quitte le karak. Mais rares sont ceux qui remettent en question la ténacité d'un nain, encore moins la volonté et la détermination d'un brise-fer. Si un nain porte du gromril, il saura le protéger comme bon lui semble. S'il n'était pas digne d'un tel fardeau, il n'aurait pas reçu cette précieuse armure en premier lieu.

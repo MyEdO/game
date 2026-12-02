@@ -12,8 +12,13 @@ export const prefixeDId = (genre: string): string => `${genre}-`;
 /** Le genre d'id d'un héros, forgé par la partie (`idDuGenre`) ou par l'entropie du roster (`idDEntropie`). */
 export const GENRE_DU_HEROS = 'hero';
 
-/** Le préfixe de l'id d'un pré-tiré (`idDuPretire`, `src/data/pregens.ts`). */
+/** Le préfixe de l'id d'un pré-tiré (`idDuPretire`). */
 export const PREFIXE_DU_PRETIRE = prefixeDId('pretire');
+
+/** L'id STABLE du héros du prétiré `id`. */
+export const idDuPretire = (id: string): IdDeHerosDuRoster =>
+  // eslint-disable-next-line murs/marques -- #5509 : l'unique cast de la marque de héros de roster hors de l'entropie de l'hôte — l'id d'un prétiré se forge de son id de donnée.
+  `${PREFIXE_DU_PRETIRE}${id}` as IdDeHerosDuRoster;
 
 /** Les préfixes d'un id de héros, qu'aucun personnage de scène ne prend (`projetSchema`). #5350 */
 export const PREFIXES_D_ID_DE_HEROS = [prefixeDId(GENRE_DU_HEROS), PREFIXE_DU_PRETIRE] as const;

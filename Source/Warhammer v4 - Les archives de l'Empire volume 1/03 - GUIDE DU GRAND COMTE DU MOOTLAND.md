@@ -66,7 +66,7 @@ La Guerre de la Tourte se termine sur une trêve, même si les Kuekenmeister res
 
 #### **v. 500 CI**
 
-Les communautés halflings sont intégrées dans l'Empire élargi lorsque celuici étend ses frontières, une période appelée la « Course aux frontières ».
+Les communautés halflings sont intégrées dans l'Empire élargi lorsque celui-ci étend ses frontières, une période appelée la « Course aux frontières ».
 
 #### **572 CI**
 
@@ -237,7 +237,7 @@ Les halflings ont un euphémisme pour tout, et ces derniers sont utilisés massi
 | 9   | Tirer sur   | …les snotlings         |
 | 10  | Piller      | …la Tour du Sorcier    |
 
-Les patrouilleurs routiers et les patrouilleurs fluviaux sont chargés de défendre l'intégralité de l'Empire, « jusqu'aux cieux les plus reculés », mais arrêtent généralement leurs patrouilles aux frontières du Mootland. Aucun des fonds impériaux ne sert à engager des troupes pour repousser les invasions de peauxvertes ou de morts-vivants. Aucun collecteur ne vient s'assurer que les impôts du Moot ne sont pas excessifs ou injustes.
+Les patrouilleurs routiers et les patrouilleurs fluviaux sont chargés de défendre l'intégralité de l'Empire, « jusqu'aux cieux les plus reculés », mais arrêtent généralement leurs patrouilles aux frontières du Mootland. Aucun des fonds impériaux ne sert à engager des troupes pour repousser les invasions de peaux-vertes ou de morts-vivants. Aucun collecteur ne vient s'assurer que les impôts du Moot ne sont pas excessifs ou injustes.
 
 Le mythe populaire est que le Mootland est isolé et agit comme si le reste de l'Empire n'existait pas. La vérité est toute autre : c'est l'Empire qui souhaiterait que le Mootland n'existe pas. Le Moot est un endroit où les halflings se préoccupent d'affaires qui les concernent, car ils sont les seuls à le faire. Et ils appliquent souvent cette politique à l'extérieur. Si les visiteurs appartenant à une espèce de « grandes gens » (les humains, nains et elfes) souhaitent obtenir justice pour des crimes commis à leur encontre, les habitants du Moot hausseront les épaules et diront *« les halflings n'ont pas de lois »*.
 
@@ -406,7 +406,7 @@ Le Moot est un sujet de moquerie dans la majorité de l'Empire. Mais les apparen
 
 ## **Les morts sans repos**
 
-La terre de Sylvanie, où les morts se réveillent et marchent à nouveau à une fréquence alarmante, se trouve au nordest du Mootland. Il y a plusieurs siècles, elle était régie par de puissants princes vampires, qui ont manqué d'anéantir la totalité du Vieux Monde à l'aide de leurs armées de squelettes. Depuis, les vampires se font rares et vivent dans la solitude. Récemment, des rumeurs racontent que les princes vampires sont revenus dans leurs vieux châteaux. De toute évidence, les
+La terre de Sylvanie, où les morts se réveillent et marchent à nouveau à une fréquence alarmante, se trouve au nord-est du Mootland. Il y a plusieurs siècles, elle était régie par de puissants princes vampires, qui ont manqué d'anéantir la totalité du Vieux Monde à l'aide de leurs armées de squelettes. Depuis, les vampires se font rares et vivent dans la solitude. Récemment, des rumeurs racontent que les princes vampires sont revenus dans leurs vieux châteaux. De toute évidence, les
 
 ## NAVET GÉANT
 

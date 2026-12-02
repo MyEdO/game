@@ -103,7 +103,7 @@ export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejo
 /** L'instantané de la partie et des règles de son catalogue ouvert. */
 export function sauvegarderLaPartieDuRoguelite(o: PartieAuGroupe, date: string): SaveGame {
   const s = o.partie.etat();
-  return snapshotSave(s, date, s.catalogue.regles);
+  return snapshotSave(s, date);
 }
 
 /** Entre dans une scène de la même partie et joue ses automates jusqu'à ce qu'ils rendent la main. */
@@ -168,7 +168,7 @@ export function combattreEnAuto(groupe: readonly Combatant[], ennemis: readonly 
   const scene = areneDuCombat({ effectif: groupe.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain, victoire });
   const o = ouvrirLaPartieAuto(graine, () => ({ party: groupe.map((h) => structuredClone(h)), scene, projet: null, combatDirect: RENCONTRE_DE_L_ARENE }));
   try {
-    const issue = jouerLeCombat(o, [o.lancement], choixDuRoguelite);
+    const issue = jouerLeCombat(o, [o.lancement], { choisir: choixDuRoguelite });
     return issue.issue === 'victoire' ? { ...issue, groupe: ramasser(groupe, issue.groupe, issue.auSol) } : issue;
   } finally {
     o.partie.fermer();
@@ -184,7 +184,7 @@ export function combattreDansLaPartie(o: PartieAuGroupe, ennemis: readonly strin
   const arene = areneDuCombat({ effectif: etat.party.length, adversaires: ennemis.map((id) => ({ creature: { id } })), lumiere: lieu.lumiere, terrain: lieu.terrain });
   const scene = { ...arene, id: etat.forgerUnId('scene') };
   const entree = o.partie.entrer({ scene, combat: { rencontre: RENCONTRE_DE_L_ARENE, onVictory: victoire } });
-  const issue = jouerLeCombat(o, [entree], choixDuRoguelite);
+  const issue = jouerLeCombat(o, [entree], { choisir: choixDuRoguelite });
   if (issue.issue !== 'victoire') return issue;
   const pilote = piloterLaPartie(o, () => {});
   for (const lot of issue.auSol) {

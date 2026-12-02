@@ -17,7 +17,7 @@ import { bus, EVT } from './bus';
 import { projeter } from '../hote/projection';
 import { refusDesGestesDExploration } from '../hote/ecran.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { idDuPretire } from '../data/pregens';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import { engage } from './creation/engagement.testkit';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';

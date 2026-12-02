@@ -12,11 +12,11 @@ import type { SceneEntity } from './monde/scene';
 import type { Dir4 } from '../geometry/dir8';
 import type { ApportAuxPonts } from './planDeNavire';
 import type { Calage } from '../data/schemas/props.types';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { MOTS_DES_PONTS } from '../data/schemas/grammaire/carte-ascii';
 import { garanti } from '../lib/garanti';
 import { pontsDeLaFiche } from './pontsDeLaFiche';
-
-const { hauteurs: HAUTEURS, grille: GRILLE, aretesDe, plan: PONTS_DE_LA_CARAQUE } = pontsDeLaFiche('caraque');
 
 /** Les pièces de la légende des plans, par pont (`.` : aucune ; `^` : une trappe, dans la pièce du pont où elle
  *  débouche, `pieceDeLaTrappe`). */
@@ -53,23 +53,19 @@ const PIECES: Record<string, string[]> = {
 
 /** La pièce de la trappe (x, y) du pont `z` : celle de ses voisines du pont du dessus à sa hauteur, sans mot sur leur
  *  arête (#3815). */
-function pieceDeLaTrappe(x: number, y: number, z: number): string {
-  const glyphe = (cx: number, cy: number, cz: number) => GRILLE.cases.find((c) => c.x === cx && c.y === cy && c.z === cz)?.glyphe;
-  const hauteur = HAUTEURS[garanti(glyphe(x, y, z), `${x},${y},${z}`, 'case de trappe')];
+function pieceDeLaTrappe(fiche: ReturnType<typeof pontsDeLaFiche>, x: number, y: number, z: number): string {
+  const { grille, hauteurs } = fiche;
+  const glyphe = (cx: number, cy: number, cz: number) => grille.cases.find((c) => c.x === cx && c.y === cy && c.z === cz)?.glyphe;
+  const hauteur = hauteurs[garanti(glyphe(x, y, z), `${x},${y},${z}`, 'case de trappe')];
   const lettres = new Set(([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).flatMap(([dx, dy]) => {
     const [nx, ny] = [x + dx, y + dy];
     const voisine = glyphe(nx, ny, z + 1);
     const [sens, ax, ay] = dx ? ['t', Math.max(x, nx), y] : ['l', x, Math.max(y, ny)];
-    const mot = GRILLE.aretes.some((e) => e.z === z + 1 && e.sens === sens && e.x === ax && e.y === ay);
-    return voisine !== undefined && HAUTEURS[voisine] === hauteur && !mot ? [PIECES[`z${z + 1}`][ny][nx]] : [];
+    const mot = grille.aretes.some((e) => e.z === z + 1 && e.sens === sens && e.x === ax && e.y === ay);
+    return voisine !== undefined && hauteurs[voisine] === hauteur && !mot ? [PIECES[`z${z + 1}`][ny][nx]] : [];
   }));
   return garanti(lettres.size === 1 ? [...lettres][0] : undefined, `${x},${y},${z}`, 'pièce où débouche la trappe');
 }
-
-/** `PIECES`, chaque trappe dans la pièce où elle débouche : sous la minuscule de sa lettre, une pièce à l'étage de la
- *  trappe (une pièce vit à un seul étage, `roomTiles`). */
-const PIECES_DU_PLAN: Record<string, string[]> = Object.fromEntries(Object.entries(PIECES).map(([etage, rangs]) =>
-  [etage, rangs.map((rang, y) => [...rang].map((l, x) => (l === '^' ? pieceDeLaTrappe(x, y, Number(etage.slice(1))).toLowerCase() : l)).join(''))]));
 
 const LEGENDE_DES_PIECES: NonNullable<MapSpec['zoneLegend']> = {
   C: { id: 'cale', label: 'Cale', presentation: 'interior' },
@@ -95,15 +91,6 @@ const LEGENDE_DES_PIECES: NonNullable<MapSpec['zoneLegend']> = {
   W: { id: 'gaillard-d-avant', label: "Gaillard d'avant", presentation: 'exterior' },
   Z: { id: 'passerelle', label: 'Passerelle', presentation: 'exterior' },
   U: { id: 'plage-arriere', label: 'Plage arrière', presentation: 'exterior' },
-};
-
-/** `LEGENDE_DES_PIECES` et, pour chaque minuscule de `PIECES_DU_PLAN`, la part de sa pièce à l'étage de ses trappes. */
-const LEGENDE_DU_PLAN: NonNullable<MapSpec['zoneLegend']> = {
-  ...LEGENDE_DES_PIECES,
-  ...Object.fromEntries(Object.entries(PIECES_DU_PLAN).flatMap(([etage, rangs]) => [...new Set(rangs.join('').match(/[a-z]/g))].map((l) => {
-    const piece = garanti(LEGENDE_DES_PIECES[l.toUpperCase()], l, 'pièce où débouche une trappe');
-    return [l, { ...piece, id: `${piece.id}-${etage}` }];
-  }))),
 };
 
 /** Le mobilier de chaque pièce intérieure, par lettre de la légende : le décor (`ref` de `props.json`), la case
@@ -181,18 +168,9 @@ const DECORS: SceneEntity[] = DECOR.map(([ref, x, y, z, facing, calage], i): Sce
   calage,
 }));
 
-/** La caraque en `MapSpec`. */
-export const PLAN_DE_LA_CARAQUE: MapSpec = {
-  ...PONTS_DE_LA_CARAQUE,
-  zoneMap: PIECES_DU_PLAN,
-  zoneLegend: LEGENDE_DU_PLAN,
-  entities: [...MEUBLES, ...DECORS],
-};
-
 /** Le glyphe de la case du grand mât dans la source, et celui de la hauteur du plancher de sa hune. */
 const MAT = 'm';
 const HUNE = 'n';
-const CASE_DU_MAT = garanti(GRILLE.cases.find((c) => c.glyphe === MAT), MAT, 'case du grand mât');
 
 /** Le glyphe de la passerelle dans la source ; le canot de l'Embarcation de bord, de sa case du coin nord-ouest (le pied
  *  de son sol) à celle du bout de sa coque, au pont de la passerelle. */
@@ -200,26 +178,49 @@ const PASSERELLE = 'z';
 const CANOT: { pos: { x: number; y: number }; bout: { x: number; y: number }; z: number } = { pos: { x: 6, y: 3 }, bout: { x: 7, y: 3 }, z: 3 };
 
 /**
- * Ce que chaque Amélioration ajoute aux ponts de la caraque, aux cases de la source :
+ * La caraque en `MapSpec` et ce que ses Améliorations ajoutent aux ponts :
  * - Nid-de-pie (MDG 12 l.297) : la case du grand mât monte au plancher de sa hune, au bout de l'échelle de ses
  *   haubans depuis l'embelle à tribord, bordée de son garde-corps ;
  * - Embarcation de bord (MDG 12 l.266) : le canot de 5 m sur les poutres de support de la passerelle (planche, « 5 »),
  *   à bâbord, au-dessus de l'embelle, son sol à la hauteur de la passerelle, valeur d'adaptation (#3815) ;
  * - Sabord (MDG 12 l.364) : les sabords de la source, fermés.
  */
-export const AMELIORATIONS_DE_LA_CARAQUE: Readonly<Record<string, ApportAuxPonts>> = {
-  'nid-de-pie': {
-    elevate: { [MAT]: garanti(HAUTEURS[HUNE], HUNE, 'hauteur de la hune') },
-    walls: [
-      { x: CASE_DU_MAT.x, y: CASE_DU_MAT.y, side: 'N', z: CASE_DU_MAT.z, climb: { kind: 'ladder' } },
-      ...(['S', 'O', 'E'] as const).map((side): WallSpec => ({ x: CASE_DU_MAT.x, y: CASE_DU_MAT.y, side, z: CASE_DU_MAT.z, window: true })),
-    ],
-  },
-  'embarcation-de-bord': {
-    relief: [{ rect: [CANOT.pos.x, CANOT.pos.y, CANOT.bout.x, CANOT.bout.y], height: garanti(HAUTEURS[PASSERELLE], PASSERELLE, 'hauteur de la passerelle'), z: CANOT.z }],
-    entities: [{ id: 'embarcation-de-bord', kind: 'prop', decor: { id: 'barque' }, pos: CANOT.pos, z: CANOT.z, facing: 'S' }],
-  },
-  sabord: {
-    walls: aretesDe(MOTS_DES_PONTS.sabord).map((e): WallSpec => ({ ...e, window: true, shuttered: true })),
-  },
-};
+export const planDeLaCaraque = memoParIdentite((cat: Catalogue): {
+  ponts: MapSpec;
+  ameliorations: Readonly<Record<string, ApportAuxPonts>>;
+} => {
+  const fiche = pontsDeLaFiche('caraque', cat);
+  const { grille, hauteurs, aretesDe, plan } = fiche;
+  /** `PIECES`, chaque trappe dans la pièce où elle débouche : sous la minuscule de sa lettre, une pièce à l'étage de la
+   *  trappe (une pièce vit à un seul étage, `roomTiles`). */
+  const piecesDuPlan: Record<string, string[]> = Object.fromEntries(Object.entries(PIECES).map(([etage, rangs]) =>
+    [etage, rangs.map((rang, y) => [...rang].map((l, x) => (l === '^' ? pieceDeLaTrappe(fiche, x, y, Number(etage.slice(1))).toLowerCase() : l)).join(''))]));
+  /** `LEGENDE_DES_PIECES` et, pour chaque minuscule de `piecesDuPlan`, la part de sa pièce à l'étage de ses trappes. */
+  const legendeDuPlan: NonNullable<MapSpec['zoneLegend']> = {
+    ...LEGENDE_DES_PIECES,
+    ...Object.fromEntries(Object.entries(piecesDuPlan).flatMap(([etage, rangs]) => [...new Set(rangs.join('').match(/[a-z]/g))].map((l) => {
+      const piece = garanti(LEGENDE_DES_PIECES[l.toUpperCase()], l, 'pièce où débouche une trappe');
+      return [l, { ...piece, id: `${piece.id}-${etage}` }];
+    }))),
+  };
+  const caseDuMat = garanti(grille.cases.find((c) => c.glyphe === MAT), MAT, 'case du grand mât');
+  return {
+    ponts: { ...plan, zoneMap: piecesDuPlan, zoneLegend: legendeDuPlan, entities: [...MEUBLES, ...DECORS] },
+    ameliorations: {
+      'nid-de-pie': {
+        elevate: { [MAT]: garanti(hauteurs[HUNE], HUNE, 'hauteur de la hune') },
+        walls: [
+          { x: caseDuMat.x, y: caseDuMat.y, side: 'N', z: caseDuMat.z, climb: { kind: 'ladder' } },
+          ...(['S', 'O', 'E'] as const).map((side): WallSpec => ({ x: caseDuMat.x, y: caseDuMat.y, side, z: caseDuMat.z, window: true })),
+        ],
+      },
+      'embarcation-de-bord': {
+        relief: [{ rect: [CANOT.pos.x, CANOT.pos.y, CANOT.bout.x, CANOT.bout.y], height: garanti(hauteurs[PASSERELLE], PASSERELLE, 'hauteur de la passerelle'), z: CANOT.z }],
+        entities: [{ id: 'embarcation-de-bord', kind: 'prop', decor: { id: 'barque' }, pos: CANOT.pos, z: CANOT.z, facing: 'S' }],
+      },
+      sabord: {
+        walls: aretesDe(MOTS_DES_PONTS.sabord).map((e): WallSpec => ({ ...e, window: true, shuttered: true })),
+      },
+    },
+  };
+});

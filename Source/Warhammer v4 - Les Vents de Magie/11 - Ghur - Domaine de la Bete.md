@@ -64,10 +64,10 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 – Arnold Fleiss, aubergiste
 
-| SCHÉMA DE PROGRESSION DU CHAMANE |    |   |   |   |    |     |     |    |     |  |
-|------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                 | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                  |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DU CHAMANE |    |   |   |   |    |     |     |    |     |
+|----------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                               | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                |    |   | ④ | ③ | ②  |     | h   | h  |     |
 
 # **Évolution de Carrière**
 
@@ -79,7 +79,7 @@ Les sorciers d'Ambre sont célèbres pour leur apparence et leur mode de vie sau
 
 **Possessions :** grimoire (souvent sous forme d'os ou de dents gravés), bâton
 
-#### **Chamane – Argent 3**
+#### ② **Chamane – Argent 3**
 
 **Compétences :** Discrétion (Rurale), Dressage (au choix), Emprise sur les animaux, Pistage, Projectiles (Arc), Savoir (Bêtes)
 
@@ -89,7 +89,7 @@ Mains agiles, Sixième sens
 
 **Possessions :** licence magique, robe fonctionnelle
 
-#### **Maître Chamane – Or 1**
+#### ③ **Maître Chamane – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Orientation, Recherche, Signes secrets (Ordre d'Ambre)
 
@@ -99,7 +99,7 @@ Menaçant, Perception de la magie
 
 **Possessions :** apprenti, objet magique, robe ordinaire
 
-#### **Seigneur Chamane – Or 2**
+#### ④ **Seigneur Chamane – Or 2**
 
 **Compétences :** Commandement, Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Réflexes foudroyants, Volonté de fer
 
@@ -211,7 +211,7 @@ Afin de ne pas alarmer la population locale, les Personnages devront opérer dan
 
 #### **Entre l'arbre et l'écorce**
 
-Martak a reçu la vision d'hommes-bêtes en train de profaner une grande pierre levée et de chamanes-brays se servant de son pouvoir. Il prédit que la pierre servira de point de ralliement important aux légions d'hommesbêtes avant qu'elles ne traversent le Nordland et sèment la destruction. Même si cela aura lieu prochainement, qui peut dire quand exactement ? Il n'est pas trop tard pour empêcher l'inéluctable.
+Martak a reçu la vision d'hommes-bêtes en train de profaner une grande pierre levée et de chamanes-brays se servant de son pouvoir. Il prédit que la pierre servira de point de ralliement important aux légions d'hommes-bêtes avant qu'elles ne traversent le Nordland et sèment la destruction. Même si cela aura lieu prochainement, qui peut dire quand exactement ? Il n'est pas trop tard pour empêcher l'inéluctable.
 
 Si les Personnages pouvaient traverser la forêt, trouver la pierre, la démolir et la réduire en poussière, cela servirait grandement l'Empire. Le problème de ce projet est que la pierre se trouve en plein territoire elfe et que les Éonirs s'en servent toujours comme lieu de culte et source de pouvoir.
 

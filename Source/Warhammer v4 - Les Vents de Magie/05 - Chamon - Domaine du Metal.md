@@ -64,10 +64,10 @@ On suppose que les sorciers Dorés cèdent à la vanité intellectuelle afin de 
 
 – L'agitateur Benno Metzger de la LAPIN (Ligue Armée et Populaire contre les Impôts et la Noblesse)
 
-| SCHÉMA DE PROGRESSION DE L'ALCHIMISTE |    |   |   |   |    |     |     |    |     |  |  |
-|---------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|--|
-| CC                                    | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |  |
-|                                       |    |   | h |   |    |     | h   | h  |     |  |  |
+| SCHÉMA DE PROGRESSION DE L'ALCHIMISTE |    |   |   |   |    |     |     |    |     |
+|---------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                    | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|                                       |    |   | h | ③ |    | ②   | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -79,19 +79,19 @@ On suppose que les sorciers Dorés cèdent à la vanité intellectuelle afin de 
 
 Magie mineure, Seconde vue **Possessions :** grimoire, bâton
 
-#### **Alchimiste – Argent 4**
+#### ② **Alchimiste – Argent 4**
 
 **Compétences :** Calme, Charme, Intimidation, Métier (Forgeron *ou* Orfèvre), Recherche, Savoir (Métallurgie) **Talents :** Détection d'artefact, Ergoteur, Magie des Arcanes (Métal), Sixième sens
 
 **Possessions :** licence magique, laboratoire alchimique portatif, robe fonctionnelle
 
-#### **Maître Alchimiste – Or 3**
+#### ③ **Maître Alchimiste – Or 3**
 
 **Compétences :** Chevaucher (Cheval), Métier (Ingénieur), Savoir (Ingénierie), Savoir (Science) **Talents :** Diction instinctive, Maître artisan (Forgeron, Ingénieur *ou* Orfèvre), Perception de la magie,
 
 Studieux **Possessions :** apprenti alchimiste, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Alchimiste – Or 4**
+#### ④ **Seigneur Alchimiste – Or 4**
 
 **Compétences :** Langue (Khazalid), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Nanti, Volonté de fer
 
@@ -207,7 +207,7 @@ Les renégats, ces membres déchus dont les crimes obligent l'intervention des a
 
 **Traits :** Arme (Bâton de combat +7, Épée, +7)
 
-**Possessions :** Amulette d'Or Marin, bâton enchanté, épée, la Robe Scintillante, fiole d'Al-kahest (voir page 52), fiole de Panacea Universalis (voir page 162), Vifargent (pégase hébergé au Zoo impérial), bibliothèque et atelier privés au Collège Doré, autant de pièces d'or que nécessaire à n'importe quel moment (aujourd'hui ce sont probablement de vraies Couronnes)
+**Possessions :** Amulette d'Or Marin, bâton enchanté, épée, la Robe Scintillante, fiole d'Al-kahest (voir page 52), fiole de Panacea Universalis (voir page 162), Vif-argent (pégase hébergé au Zoo impérial), bibliothèque et atelier privés au Collège Doré, autant de pièces d'or que nécessaire à n'importe quel moment (aujourd'hui ce sont probablement de vraies Couronnes)
 
 **Marques :** Orbites luisantes, Marque de *Chamon*, Solidité
 

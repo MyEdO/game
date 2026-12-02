@@ -8,7 +8,7 @@
 // capitale est un en-tête de lettre ; une cellule sans numéro final est un terme REPLIÉ, complété
 // par la cellule suivante de la même colonne, d'une ligne à l'autre comme d'une table à l'autre.
 // Une cellule vide ne porte rien. Un terme replié qui ne trouve jamais sa page est une ERREUR.
-import { cellulesDe, estSeparateur, stripSpans } from './decoupe.ts';
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from './decoupe.ts';
 
 /** Formes d'un index imprimé dans une LANGUE : mesurées sur le corpus, jamais écrites par livre. */
 export interface MotifsDIndexImprime {
@@ -67,7 +67,7 @@ export function lireIndexImprime(md: string, langue: string): EntreeDIndexImprim
   const out: EntreeDIndexImprime[] = [];
   md.split(/\r?\n/).forEach((brute, i) => {
     const l = stripSpans(brute);
-    if (!/^\s*\|/.test(l) || estSeparateur(l)) return;
+    if (!estLigneDeTable(brute) || estSeparateur(l)) return;
     cellulesDe(l).forEach((cellule, col) => {
       if (!cellule || LETTRE.test(cellule)) return;
       const ouvert = replis.get(col);

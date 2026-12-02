@@ -45,14 +45,14 @@ export const refusDeQuitterLaScene = (sceneId: string): string | null =>
 export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
   return {
     lancerLaScene: (authored, narratif) => {
-      const scene = registerScene(authored);
+      const s = get();
+      const scene = registerScene(authored, s.catalogue);
       const start = scene.entities.find((e) => e.kind === 'heroStart');
       const pos = startOf(scene) ?? findFreeTile(scene);
       // Démarrage d'une partie / d'un scénario : on repart de l'état NEUF du jeu (`etatInitialDuJeu`). On ne
       // conserve l'écran, le groupe posé par `fixerLeGroupe` et ses compagnies (celle du groupe sans position), les
       // réglages du projet, les registres de participants et de Destinée, les compteurs du monde et la session coop.
       // L'interface se remet chez son hôte à l'entrée en scène (`EVT.ARRIVEE_EN_SCENE`).
-      const s = get();
       const {
         screen, tailleDuGroupe, formatDuContenu, successionDuPatron, tientUneReserve, richesseDeDepartDeCompagnie, compagnieDuGroupe,
         dossiersDeDestinee, prochainId, lignesAuJournal, combatsOuverts,
@@ -101,7 +101,8 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       // résolvent leurs intérieurs), puis démarre la scène d'entrée.
       const entry = scenes.find((s) => s.id === entryId);
       if (!entry) throw new Error(`chargerLeProjet : scène d’entrée « ${entryId} » absente (${scenes.map((s) => s.id).join(', ')})`);
-      for (const s of scenes) registerScene(s);
+      const cat = get().catalogue;
+      for (const s of scenes) registerScene(s, cat);
       get().lancerLaScene(entry, narratif);
       // La carte du PROJET remplace la carte vide de l'état de départ (remise par le reset de
       // lancerLaScene) ; un projet sans carte n'offre pas de voyage. Le groupe se tient au lieu de la scène d'entrée.
@@ -192,7 +193,7 @@ export function creerActionsDEntreeEnScene(get: Get, set: SetDesClesReservees) {
       if (target.startMessage) pushReveal(set, { kind: 'entreeEnScene', title: target.label, lines: [ligneDeTexte(target.startMessage.texte)], sceneId: target.id }, { own: true });
     },
     entrerDansLaScene: (scene, combat) => {
-      registerScene(scene);
+      registerScene(scene, get().catalogue);
       get().quitterLaScene(scene.id);
       set({ screen: 'campaign' });
       if (combat) get().lancerLeCombat(...combat);

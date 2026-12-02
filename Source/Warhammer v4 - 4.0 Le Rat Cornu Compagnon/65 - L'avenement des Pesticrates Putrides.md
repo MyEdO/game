@@ -4,7 +4,7 @@
 
 # <span id="page-79-0" data-folio="76"></span>**PÉNÉTRER DANS LA FORTERESSE**
 
-Malgré les nombreux signes qui indiquent aux Personnages de ne pas se plonger au cœur d'une guerre opposant les forces surnaturelles de Nurgle aux hordes grouillantes de skavens, il se peut que les Joueurs insistent pour se rendre au Fort d'Airain. Si vous estimez les avoir suffisamment mis en garde, il est peutêtre préférable de les laisser faire.
+Malgré les nombreux signes qui indiquent aux Personnages de ne pas se plonger au cœur d'une guerre opposant les forces surnaturelles de Nurgle aux hordes grouillantes de skavens, il se peut que les Joueurs insistent pour se rendre au Fort d'Airain. Si vous estimez les avoir suffisamment mis en garde, il est peut-être préférable de les laisser faire.
 
 # **Agencement du Fort d'Airain**
 

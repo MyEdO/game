@@ -23,7 +23,7 @@ Le château Wittgenstein n'a jamais été attaqué, et ses occupants n'ont aucun
 
 Ils donnent l'alarme dès qu'ils se font attaquer. Cela pousse les gardes postés ailleurs à les rejoindre pour les assister, sous le commandement de Doppler ou de l'un des sergents. En l'absence de sergent ou d'officier, les gardes ne viendront pas en renfort, mais se prépareront à défendre leur position.
 
-Le lieutenant Doppler et ses sergents suivent une stratégie de défense classique. D'abord, ils vont renforcer les défenses la porte principale. Si cela n'est pas suffisant, ils envoient des gardes dans la barbacane pour tirer sur les attaquants parderrière. Si la porte principale tombe, les gardes se replient vers la porte extérieure, puis dans la tour de garde, et enfin
+Le lieutenant Doppler et ses sergents suivent une stratégie de défense classique. D'abord, ils vont renforcer les défenses la porte principale. Si cela n'est pas suffisant, ils envoient des gardes dans la barbacane pour tirer sur les attaquants par-derrière. Si la porte principale tombe, les gardes se replient vers la porte extérieure, puis dans la tour de garde, et enfin
 
 <span id="page-84-0" data-folio="85"></span>
 vers la porte intérieure. Si la porte intérieure tombe, les gardes perdront leur résolution et fuiront. Ils ne continueront à se battre que si Doppler ou l'un des sergents arrive à les motiver.
@@ -97,7 +97,7 @@ Si les aventuriers trouvent un autre plan, qu'ils en discutent en détail. Sigri
 Si le groupe de hors-la-loi dirigé par Sigrid perd 25 % de son effectif, elle doit faire un Test de **Commandement Accessible (+20)** pour les remotiver. Si le groupe n'est dirigé par personne, faites un seul Test de **Calme Intermédiaire (+0)** pour tous les hors-la-loi du groupe. S'il est réussi, les hors-la-loi continuent à se battre jusqu'à la prochaine perte. Le Test sera alors à refaire. En cas d'échec, les hors-la-loi tentent de fuir le château ou, si c'est impossible, de se mettre à couvert et d'attendre. Ils ont peur de se faire capturer et se battront jusqu'à la mort plutôt que de se rendre.
 
 <span id="page-85-0" data-folio="86"></span>
-Vous devrez décrire la bataille de façon dramatique, en mettant en avant les aventuriers. Leur combat à eux est joué en détail : quand un ennemi tombe, ils n'ont qu'une fraction de seconde pour se tourner vers les hors-la-loi et voir comment ils s'en sortent. N'ayez pas peur de changer l'issue des combats qui n'impliquent pas les joueurs. Si les aventuriers sont en difficulté, donnez-leur de l'espoir en décrivant les progrès impressionnants des hors-laloi. S'ils s'en sortent trop facilement, dites-leur que les autres ont du mal à venir à bout de leurs ennemis et qu'ils ont besoin d'aide. Décrivez chaque scène de façon épique et théâtrale, comme la bataille finale d'un film d'action à gros budget.
+Vous devrez décrire la bataille de façon dramatique, en mettant en avant les aventuriers. Leur combat à eux est joué en détail : quand un ennemi tombe, ils n'ont qu'une fraction de seconde pour se tourner vers les hors-la-loi et voir comment ils s'en sortent. N'ayez pas peur de changer l'issue des combats qui n'impliquent pas les joueurs. Si les aventuriers sont en difficulté, donnez-leur de l'espoir en décrivant les progrès impressionnants des hors-la-loi. S'ils s'en sortent trop facilement, dites-leur que les autres ont du mal à venir à bout de leurs ennemis et qu'ils ont besoin d'aide. Décrivez chaque scène de façon épique et théâtrale, comme la bataille finale d'un film d'action à gros budget.
 
 ### **Mettre fin <sup>à</sup> l'attaque**
 
@@ -111,7 +111,7 @@ Les joueurs grognards risquent de ne pas prendre cette section de l'aventure au 
 
 # NE JAMAIS FAIRE CONFIANCE À DES CRIMINELS
 
-Comme cela a déjà été mentionné (voir l'encadré *Les hors-la-loi*, p. 79), les hors-la-loi ne sont peut-être pas ce qu'ils semblent être. Vous pouvez faire en sorte que les aventuriers le découvrent alors qu'ils sont en train de se battre dans les tunnels pour atteindre le château : au pire moment. Alors qu'ils sont accaparés par un combat contre une créature ou une autre, quelqu'un leur tire dessus par-derrière : ils se rendent compte que les hors-la-loi s'avancent vers eux, l'air menaçant (certains ont commencé à muter, ou bien sont accompagnés par des skavens et portent des vêtements à l'emblème du Croc Jaune, pour que les hommesrats puissent distinguer leurs alliés dans la bataille). Plus tard dans la campagne, les aventuriers apprendront à connaître et à haïr le Croc Jaune.
+Comme cela a déjà été mentionné (voir l'encadré *Les hors-la-loi*, p. 79), les hors-la-loi ne sont peut-être pas ce qu'ils semblent être. Vous pouvez faire en sorte que les aventuriers le découvrent alors qu'ils sont en train de se battre dans les tunnels pour atteindre le château : au pire moment. Alors qu'ils sont accaparés par un combat contre une créature ou une autre, quelqu'un leur tire dessus par-derrière : ils se rendent compte que les hors-la-loi s'avancent vers eux, l'air menaçant (certains ont commencé à muter, ou bien sont accompagnés par des skavens et portent des vêtements à l'emblème du Croc Jaune, pour que les hommes-rats puissent distinguer leurs alliés dans la bataille). Plus tard dans la campagne, les aventuriers apprendront à connaître et à haïr le Croc Jaune.
 
 ### C'EST QUOI ÇA ?
 
@@ -204,7 +204,7 @@ Ces grottes sont remplies de champignons scintillants de toutes formes et de tou
 
 ### **6. Chauves-souris**
 
-Le plafond de la caverne abrite une demi-douzaine de chauvessouris géantes. Si les aventuriers pénètrent dans leur antre, ils se feront attaquer d'en haut. Les créatures ont été irradiées à la malepierre et ont atteint une envergure de 3 à 3,5 m. Ce sont des prédateurs agressifs, qui attaquent tout ce qui est de taille humaine (ou plus petite) en leur crachant des vapeurs toxiques saturées de poudre de malepierre.
+Le plafond de la caverne abrite une demi-douzaine de chauves-souris géantes. Si les aventuriers pénètrent dans leur antre, ils se feront attaquer d'en haut. Les créatures ont été irradiées à la malepierre et ont atteint une envergure de 3 à 3,5 m. Ce sont des prédateurs agressifs, qui attaquent tout ce qui est de taille humaine (ou plus petite) en leur crachant des vapeurs toxiques saturées de poudre de malepierre.
 
 | CHAUVES-SOURIS GÉANTES (6) |    |    |    |    |    |    |     |     |    |     |   |
 |----------------------------|----|----|----|----|----|----|-----|-----|----|-----|---|
@@ -259,7 +259,7 @@ De temps en temps, des hurlements à glacer le sang résonnent dans les galeries
 
 #### 0 *Cliquetis de pierres*
 
-Brutagh se sert du son de pierres qui s'entrechoquent pour attirer les aventuriers dans une direction plutôt qu'une autre ; par exemple, vers l'antre des chauvessouris (Zone 6) ou des rats (Zone 4).
+Brutagh se sert du son de pierres qui s'entrechoquent pour attirer les aventuriers dans une direction plutôt qu'une autre ; par exemple, vers l'antre des chauves-souris (Zone 6) ou des rats (Zone 4).
 
 La herse empêche les aventuriers de prendre leur bateau et partir par le fleuve. S'ils essayent et approchent de la porte fluviale, attirez leur attention sur les tourbillons mystérieux dans l'eau, et sur l'immense silhouette sombre et écailleuse qui brise la surface de l'eau de temps en temps. Il n'y a pas de monstre dans l'eau à cet endroit, mais les aventuriers devraient être découragés d'y plonger malgré tout !
 
@@ -320,7 +320,7 @@ Les portes extérieure et intérieure sont généralement laissées ouvertes, ma
 
 Au centre de la pièce se trouvent des mâchicoulis d'environ 15 cm de largeur. Le long des murs est et ouest, 54 lances sont rangées sur leur support. Les lances sont courtes et munies de pointes lourdes. Elles sont conçues pour être lancées par les mâchicoulis. Si elles sont utilisées normalement au combat au corps à corps, elles subissent un malus de -10 à la CC ou à la CT selon la situation.
 
-C'est dans cette pièce qu'on trouve deux énormes chaudrons, l'un rempli d'eau et l'autre de plomb. Ils sont suspendus audessus de foyers éteints sur une structure en fer, conçue pour pouvoir déplacer les chaudrons et les renverser dans les mâchicoulis. La partie du sol qui entoure les mâchicoulis est concave, pour assurer le bon écoulement de l'eau ou du plomb. La partie nord de la pièce accueille deux lits rudimentaires destinés aux gardes en faction ici.
+C'est dans cette pièce qu'on trouve deux énormes chaudrons, l'un rempli d'eau et l'autre de plomb. Ils sont suspendus au-dessus de foyers éteints sur une structure en fer, conçue pour pouvoir déplacer les chaudrons et les renverser dans les mâchicoulis. La partie du sol qui entoure les mâchicoulis est concave, pour assurer le bon écoulement de l'eau ou du plomb. La partie nord de la pièce accueille deux lits rudimentaires destinés aux gardes en faction ici.
 
 Si les Personnages se retrouvent coincés en dessous, les gardes se feront un plaisir de leur jeter des lances. Les gardes utilisent leur Compétence **Projectiles (Lancer)** normalement, mais les Personnages disposant de boucliers reçoivent un bonus de +20 à leur tentative de parade, puisque les projectiles ne peuvent venir que d'une direction.
 
@@ -412,7 +412,7 @@ Vous trouverez des statistiques pour les différentes portes du château dans le
 
 Le donjon abrite la majorité des gardes, ainsi que le lieutenant Doppler et le sergent Kratz (ou le sergent Klinger si Kratz est mort). Les gardes battront en retraite dans ce bâtiment et barreront la porte s'ils sont submergés par les assaillants dans la cour.
 
-Le donjon est chichement meublé, des couches de poussière et de crasse recouvrent la plupart des surfaces, et des toiles d'araignées ont été tissées un peu partout. Le sol du rez-dechaussée est constamment humide : une substance liquide suinte des moisissures qui tapissent les murs.
+Le donjon est chichement meublé, des couches de poussière et de crasse recouvrent la plupart des surfaces, et des toiles d'araignées ont été tissées un peu partout. Le sol du rez-de-chaussée est constamment humide : une substance liquide suinte des moisissures qui tapissent les murs.
 
 ### **10. Bureau des gardes**
 
@@ -503,7 +503,7 @@ Mais les apparences sont parfois trompeuses. Une cage en fer est suspendue dans 
 
 À moins que l'alarme n'ait été sonnée, c'est ici que se trouve Doppler. La pièce est somptueusement meublée, et le lit est recouvert de peaux d'ours. Un cordon pend près de la tête de lit : il est relié à la chaîne autour du cou du mendiant de la cuisine (Zone 17). Si les domestiques sont conscients de la présence des aventuriers dans le donjon, ils ne quitteront pas la cuisine pour répondre à ses appels.
 
-Un coffre verrouillé (D -10, DR 2) posé contre le mur ouest contient les plus beaux atours de Doppler : trois hauts-dechausses en cuir, trois chemises en soie, et des dessous en cuir. Sous les vêtements, se trouve un sac contenant un collier en argent (3 CO) et un anneau orné d'un rubis (4 CO).
+Un coffre verrouillé (D -10, DR 2) posé contre le mur ouest contient les plus beaux atours de Doppler : trois hauts-de-chausses en cuir, trois chemises en soie, et des dessous en cuir. Sous les vêtements, se trouve un sac contenant un collier en argent (3 CO) et un anneau orné d'un rubis (4 CO).
 
 #### D'OS EN OS
 
@@ -561,7 +561,7 @@ Hegel était capitaine de la garde avant son fâcheux trépas, il y a trois mois
 
 **Compétences :** Corps à corps (Base) 70, Perception 55
 
-**Talents :** Assaut féroce, Maîtrise du combat 2, Portebouclier 2, Renversement 1
+**Talents :** Assaut féroce, Maîtrise du combat 2, Porte-bouclier 2, Renversement 1
 
 **Traits :** À distance (Arbalète) +9 (60), Arme (Épée bâtarde) +9, Armure (Casque complet sur coiffe de mailles) 4, Armure (Chausses de mailles, Cotte de mailles) 3, Champion, Fabriqué, Infect, Infravision, Insensible à la douleur, Mort-vivant, Peur 2
 
@@ -622,9 +622,9 @@ Même s'ils voulaient partir, leurs ailes ne le leur permettraient pas. C'est da
 
 Si les aventuriers tentent de communiquer avec eux, les hommes-oiseaux répondent en criant pour réclamer de la nourriture. Une armoire fermée à clef (D +20, DR 0) dans le coin sud-est de la volière contient des sacs de graines et une grande louche. Si la nourriture est déversée sur le sol, les hommes-oiseaux descendront de leur perchoir pour la dévorer avidement. Ils mettent environ 10 minutes à tout manger, et quand ils ont fini, ils retournent chanter sur leur perchoir sans plus prêter attention aux aventuriers.
 
-La seule façon d'obtenir des informations de ces créatures et d'en attraper une et de la forcer à parler. Le meilleur moyen est d'attendre qu'elles se soient posées au sol. Pour attraper les hommes-oiseaux alors qu'ils sont sur leur perchoir, il faut faire un bond de 4 m depuis le promontoire le plus proche. Un Test d'**Athlétisme Accessible (+20)** doit être effectué à chaque Round pour ne pas tomber. En cas d'échec, un Test d'**Escalade Intermédiaire (+0)** peut permettre au Personnage de se rattraper à une branche. Peu importe à quel point les aventuriers réussissent à négocier leur ascension, les hommesoiseaux feront de leur mieux pour les éviter en sautant d'un perchoir à l'autre.
+La seule façon d'obtenir des informations de ces créatures et d'en attraper une et de la forcer à parler. Le meilleur moyen est d'attendre qu'elles se soient posées au sol. Pour attraper les hommes-oiseaux alors qu'ils sont sur leur perchoir, il faut faire un bond de 4 m depuis le promontoire le plus proche. Un Test d'**Athlétisme Accessible (+20)** doit être effectué à chaque Round pour ne pas tomber. En cas d'échec, un Test d'**Escalade Intermédiaire (+0)** peut permettre au Personnage de se rattraper à une branche. Peu importe à quel point les aventuriers réussissent à négocier leur ascension, les hommes-oiseaux feront de leur mieux pour les éviter en sautant d'un perchoir à l'autre.
 
-Sinon, une flèche bien placée peut les forcer à coopérer. Ils n'ont pas l'habitude d'être confrontés à la violence, et préfèrent négocier plutôt que risquer d'être blessé. Même si les aventuriers réussissent à les convaincre de parler, et même si les hommesoiseaux sont plus intelligents qu'un chat ou un chien, ils restent des animaux de compagnie qui passent leur temps à chanter. Ils disposent néanmoins d'informations utiles sur la configuration du château et ses occupants : il suffit de leur poser les bonnes questions. Ils connaissent assez bien les bâtiments qui peuvent être vus depuis la volière, mais n'ont aucune information sur la basse lice, par exemple. Leurs réponses sont courtes et assez vagues, car quelques secondes leur suffisent pour oublier une question.
+Sinon, une flèche bien placée peut les forcer à coopérer. Ils n'ont pas l'habitude d'être confrontés à la violence, et préfèrent négocier plutôt que risquer d'être blessé. Même si les aventuriers réussissent à les convaincre de parler, et même si les hommes-oiseaux sont plus intelligents qu'un chat ou un chien, ils restent des animaux de compagnie qui passent leur temps à chanter. Ils disposent néanmoins d'informations utiles sur la configuration du château et ses occupants : il suffit de leur poser les bonnes questions. Ils connaissent assez bien les bâtiments qui peuvent être vus depuis la volière, mais n'ont aucune information sur la basse lice, par exemple. Leurs réponses sont courtes et assez vagues, car quelques secondes leur suffisent pour oublier une question.
 
 ### **32. Potager**
 
@@ -949,7 +949,7 @@ De nombreuses oriflammes décolorées décorent les murs, dont certaines remonte
 
 Kurt, le jeune frère de Margritte, en a récemment fait ses quartiers pour pouvoir s'adonner à son passe-temps : la taxidermie. Lorsque les aventuriers se rendent pour la première fois dans cette pièce, ils pourraient bien le confondre avec l'un de ses spécimens !
 
-Tout un tas d'animaux empaillés décorent les murs. On retrouve des cerfs, des loutres, des ours, divers oiseaux et petits mammifères, mais aussi des hommes-oiseaux, des hommesbêtes, des mutants et des humains. Un établi trône au centre de la pièce à côté d'une table contenant des outils de taxidermie : des scalpels, des yeux de verre, du rembourrage, des bols, des tubes pour drainer les liquides et d'autres équipements plus difficiles à identifier.
+Tout un tas d'animaux empaillés décorent les murs. On retrouve des cerfs, des loutres, des ours, divers oiseaux et petits mammifères, mais aussi des hommes-oiseaux, des hommes-bêtes, des mutants et des humains. Un établi trône au centre de la pièce à côté d'une table contenant des outils de taxidermie : des scalpels, des yeux de verre, du rembourrage, des bols, des tubes pour drainer les liquides et d'autres équipements plus difficiles à identifier.
 
 Le cadavre d'un homme d'âge mûr tenant dans sa main une pipe est assis sur une chaise contre le mur du fond. Une jeune domestique, dont Kurt s'était entiché, est exposée au dos de la porte. Un homme-oiseau aux couleurs vives a été accroché à une perche près du plafond. Deux hommes-bêtes, l'un avec une tête de sanglier, l'autre de chèvre, sont posés sur un support contre le mur extérieur. Deux mutants sont également de la partie, l'un avec une fourrure verte, l'autre avec quatre bras. Celui à quatre bras se tient derrière la porte et ses traits font immédiatement penser aux membres de la famille Wittgenstein, ce qui n'est pas surprenant, étant donné qu'il s'agit de Kurt, qui lui, est bel et bien vivant.
 
@@ -1001,7 +1001,7 @@ La chambre est meublée sobrement d'un lit et d'un coffre. Le lit n'est pas fait
 
 #### **Ulfhednar le Destructeur - Guerrier du Chaos**
 
-Ulfhednar est à la tête d'une bande de mutants et d'hommesbêtes dans la Grande Forêt. Ayant eu vent de la réputation de la famille Wittgenstein, il a voyagé jusqu'au château pour obtenir le soutien de dame Ingrid. Ulfhednar espère faire de ce lieu un terrain d'entraînement pour des armées du Chaos et de s'en servir comme une base pour permettre à ses forces de frapper le cœur de l'Empire. Pour l'instant, dame Ingrid n'a pas montré de signe d'intérêt pour ce plan, mais si elle venait à passer le flambeau, Ulfhednar pense que dame Margritte serait davantage disposée à l'écouter. En tant que fidèle de Tzeentch, Ulfhednar ne comprend pas pourquoi un château rempli de mutants refuserait de rejoindre sa cause.
+Ulfhednar est à la tête d'une bande de mutants et d'hommes-bêtes dans la Grande Forêt. Ayant eu vent de la réputation de la famille Wittgenstein, il a voyagé jusqu'au château pour obtenir le soutien de dame Ingrid. Ulfhednar espère faire de ce lieu un terrain d'entraînement pour des armées du Chaos et de s'en servir comme une base pour permettre à ses forces de frapper le cœur de l'Empire. Pour l'instant, dame Ingrid n'a pas montré de signe d'intérêt pour ce plan, mais si elle venait à passer le flambeau, Ulfhednar pense que dame Margritte serait davantage disposée à l'écouter. En tant que fidèle de Tzeentch, Ulfhednar ne comprend pas pourquoi un château rempli de mutants refuserait de rejoindre sa cause.
 
 <span id="page-110-0" data-folio="111"></span>
 | ULFHEDNAR LE DESTRUCTEUR - GUERRIER DU CHAOS |   |    |    |    |    |    |    |     |     |    |     |    |
@@ -1143,7 +1143,7 @@ Une porte mène à l'étage le plus bas de la tour de sorcellerie.
 <span id="page-113-0" data-folio="114"></span>
 ### **LA TOUR DE SORCELLERIE**
 
-C'est dans cette tour que dame Margritte mène toutes ses expériences dépravées. L'édifice est soutenu par des arcsboutants, et non seulement il ne possède pas de rez-dechaussée, mais son étage le plus bas surplombe la haute lice.
+C'est dans cette tour que dame Margritte mène toutes ses expériences dépravées. L'édifice est soutenu par des arcsboutants, et non seulement il ne possède pas de rez-de-chaussée, mais son étage le plus bas surplombe la haute lice.
 
 #### **60. La sall e des lentilles**
 
@@ -1417,13 +1417,13 @@ Les grognards se rappelleront trop bien la frustration de s'être vu refuser l'o
 
 Il existe quatre façons de rejoindre les cachots : en montant les escaliers au niveau de la porte fluviale (Zone 10), par la porte condamnée du charnier (Zone 33), via le passage secret caché derrière l'autel du temple de Slaanesh (Zone 38) ou en empruntant les escaliers dans la salle de banquet (Zone 47).
 
-Si les joueurs grognards ont l'air d'avoir envie d'explorer à nouveau le château par goût de l'aventure (ce qui est probable si vous avez tiré parti des nouveautés détaillées dans les encadrés réservés aux joueurs grognards), les changements listés cidessous ne seront alors peut-être pas nécessaires. Vous pourrez malgré tout vous en servir si vous le souhaitez.
+Si les joueurs grognards ont l'air d'avoir envie d'explorer à nouveau le château par goût de l'aventure (ce qui est probable si vous avez tiré parti des nouveautés détaillées dans les encadrés réservés aux joueurs grognards), les changements listés ci-dessous ne seront alors peut-être pas nécessaires. Vous pourrez malgré tout vous en servir si vous le souhaitez.
 
 #### **Les escaliers**
 
 Les joueurs qui veulent à tout prix mettre la main sur la malepierre se dirigeront sans doute droit vers les escaliers de la porte fluviale pour chercher une porte secrète non loin, et suivre ainsi le passage vers la chambre de la malepierre. Ce raccourci leur enlève l'exploration du château et les mène directement à la fin de l'aventure, ce qui les prive d'une bonne partie de ce qui rend le jeu amusant.
 
-Deux moyens cruels mais efficaces vous permettent d'éviter ça : faire en sorte qu'une section de l'escalier soit bouchée par des gravats, ou intervertir les deux escaliers, de sorte que celui de la porte fluviale (Zone 10) débouche sur les ruines de la basse lice tandis que celui du réseau de tunnels (Zone 11) cesse d'exister ou traverse les oubliettes pour les mener au château (voir cidessous). Toutes les incohérences peuvent alors être qualifiées d'erreurs de cartographe. Même les professionnels font parfois des erreurs grossières. Vous aurez l'occasion de leur rappeler ce fait lorsqu'ils entendront parler de Gulhein Tobwurst, le cartographe en chef qui travaille pour le graf Boris Todbringer de Middenheim, au tout début de l'intrigue **Le Pouvoir derrière le Trône**.
+Deux moyens cruels mais efficaces vous permettent d'éviter ça : faire en sorte qu'une section de l'escalier soit bouchée par des gravats, ou intervertir les deux escaliers, de sorte que celui de la porte fluviale (Zone 10) débouche sur les ruines de la basse lice tandis que celui du réseau de tunnels (Zone 11) cesse d'exister ou traverse les oubliettes pour les mener au château (voir ci-dessous). Toutes les incohérences peuvent alors être qualifiées d'erreurs de cartographe. Même les professionnels font parfois des erreurs grossières. Vous aurez l'occasion de leur rappeler ce fait lorsqu'ils entendront parler de Gulhein Tobwurst, le cartographe en chef qui travaille pour le graf Boris Todbringer de Middenheim, au tout début de l'intrigue **Le Pouvoir derrière le Trône**.
 
 Vous pouvez aussi faire en sorte que l'escalier les fasse traverser les cachots sans s'y arrêter, puis passe à l'intérieur de l'un des piliers de la salle de banquet (Zone 47) et se termine à l'étage supérieur du donjon, soit dans la chambre de dame Ingrid (Zone 57), soit dans celle de dame Margritte (Zone 59). Il aurait alors été conçu comme sortie de secours en cas d'assaut contre le château, et pas comme escaliers de service pour les gardes.
 
@@ -1479,7 +1479,7 @@ En plus des points que vous pouvez donner pour une bonne interprétation et des 
 - 0 30 points pour avoir trouvé la chambre de la malepierre.
 - 0 1 Point de Destin et 150 PX si le château a été détruit.
 
-Comme toujours, n'hésitez pas à attribuer des PX aux joueurs qui selon vous le méritent, en utilisant les récompenses cidessus comme modèle.
+Comme toujours, n'hésitez pas à attribuer des PX aux joueurs qui selon vous le méritent, en utilisant les récompenses ci-dessus comme modèle.
 
 ### **PNJ**
 
@@ -1501,7 +1501,7 @@ Les gardes du château étaient autrefois humains, mais le fait d'avoir vécu si
 
 **Compétences :** Athlétisme 45, Calme 35, Corps à corps (Base 45, Fléau 45), Esquive 50, Intimidation 40, Intuition 40, Pari 35, Perception 45, Ragot 35, Résistance à l'alcool 45, Résistance 45
 
-**Traits & Talents :** Arme (Fléau) +8, Arme (Coup-depoing) +5, Arme (Bouclier) +5, Armure (Casque, Chemise de mailles, Chausses de mailles) 2, Coude-à-coude 1, Mutation (Chair en putréfaction, voir ci-dessus),
+**Traits & Talents :** Arme (Fléau) +8, Arme (Coup-de-poing) +5, Arme (Bouclier) +5, Armure (Casque, Chemise de mailles, Chausses de mailles) 2, Coude-à-coude 1, Mutation (Chair en putréfaction, voir ci-dessus),
 
 **Possessions :** bouclier, chemise de mailles et chausses de mailles, coup-de-poing, fléau, casque intégral
 
@@ -1541,7 +1541,7 @@ Doppler est affecté d'une étrange mutation qui lui permet de tourner sa tête 
 <span id="page-123-0" data-folio="124"></span>
 ### **Kratz, Sergent de la garde**
 
-Le sergent Kratz est un homme grand et musclé à l'air menaçant. Il porte une armure noire et ne retire jamais son casque (son visage est si putréfié qu'il en arrive à apprécier luimême l'effet que son apparence produit sur les autres résidents du château). Kratz adore persécuter les villageois, et il verra dans un premier temps les aventuriers comme de potentielles nouvelles victimes de son sens de l'humour particulier. Kratz ne se limite pas à de l'intimidation, il n'hésitera pas à mettre ses menaces à exécution et à attaquer quiconque s'oppose à lui. Il frappera ceux qui l'agacent avec son coup-de-poing, mais face à quelqu'un de déterminé à lui résister, il sortira son fléau. Kratz n'est toutefois pas stupide et battra en retraite s'il se rend compte qu'il n'a aucune chance de vaincre.
+Le sergent Kratz est un homme grand et musclé à l'air menaçant. Il porte une armure noire et ne retire jamais son casque (son visage est si putréfié qu'il en arrive à apprécier lui-même l'effet que son apparence produit sur les autres résidents du château). Kratz adore persécuter les villageois, et il verra dans un premier temps les aventuriers comme de potentielles nouvelles victimes de son sens de l'humour particulier. Kratz ne se limite pas à de l'intimidation, il n'hésitera pas à mettre ses menaces à exécution et à attaquer quiconque s'oppose à lui. Il frappera ceux qui l'agacent avec son coup-de-poing, mais face à quelqu'un de déterminé à lui résister, il sortira son fléau. Kratz n'est toutefois pas stupide et battra en retraite s'il se rend compte qu'il n'a aucune chance de vaincre.
 
 #### KRATZ, SERGENT DE LA GARDE - GARDE HUMAIN (ARGENT 2)
 
@@ -1581,7 +1581,7 @@ La destruction du château donne aux aventuriers plusieurs raisons impérieuses 
 
 D'une part, les skavens et la malepierre ont disparu et le chemin qu'ils ont emprunté pour fuir est enseveli sous les décombres. Il faudrait des mois, voire des années, pour creuser jusqu'au niveau des oubliettes et trouver ce qui reste de leur tunnel.
 
-De plus, personne à part les aventuriers ne sait que ce sont les skavens qui ont détruit le château. Les villageois, les horsla-loi, les Wittgenstein survivants, les gardes, les invités et les autres habitants du château savent simplement que ce groupe d'aventuriers est entré dans le château avant que celui-ci ne s'effondre. Naturellement, ils accusent tous les Personnages, et même si ces PNJ et monstres dangereux sont morts, une foule de villageois et de hors-la-loi brandissant des torches peut tout de même être un inconvénient.
+De plus, personne à part les aventuriers ne sait que ce sont les skavens qui ont détruit le château. Les villageois, les hors-la-loi, les Wittgenstein survivants, les gardes, les invités et les autres habitants du château savent simplement que ce groupe d'aventuriers est entré dans le château avant que celui-ci ne s'effondre. Naturellement, ils accusent tous les Personnages, et même si ces PNJ et monstres dangereux sont morts, une foule de villageois et de hors-la-loi brandissant des torches peut tout de même être un inconvénient.
 
 Si les Personnages ont fait bonne impression à Sigrid et que la majorité de ses hors-la-loi ont survécu, il est possible que les habitants de Wittgendorf se montrent plus sympathiques à leur égard. Malgré cela, une dynastie ne peut disparaître dans le Reikland sans une enquête approfondie. Quoi qu'ils soient devenus, les Wittgenstein étaient, malgré tout, les souverains de la région environnante, et tôt ou tard, les autorités découvriront que leur château a été réduit à néant et enverront quelqu'un pour enquêter. S'ils restent, les Personnages sont certains d'être arrêtés par les autorités, décidément peu sympathiques, qui vont sans doute affluer à Wittgendorf dans les prochains jours.
 

@@ -18,7 +18,7 @@ import type { EntreesDeLaPartie } from './partie';
 import { creerActionsDuNoyau } from './fabriquesDuNoyau';
 import { brancherLeJeu, debrancherLeJeu, jeuBranche, suspendreLeJeuBranche, type Branchement } from './branchement';
 import { tablesDuJeu } from './tablesDuJeu';
-import { poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
+import { jetonNeuf, poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
 import { transitionDuJeu } from './transitionDuJeu';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
 import { nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
@@ -32,9 +32,7 @@ import type { RNGAGraine } from '../engine/dice';
 import { patchDeLEquipement } from './monde/carrier';
 import { poserLeRegistre, reposerPaquetDeCampagne, retirerLeRegistre } from './monde/registreDesScenes';
 import type { Scene } from './monde/scene';
-import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
-import { composer, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { abonnerAuxDatasets, versionDeLaBibliotheque } from '../data/versionDataset';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 
 /** Un écrit de zustand : un objet, ou une fonction de l'état, fusionné au premier niveau. */
 export type Ecrit = Partial<JeuDuNoyau> | ((s: JeuDuNoyau) => Partial<JeuDuNoyau>);
@@ -119,12 +117,10 @@ export function ouvrirLeProprietaire(
   // L'équipement se projette sous les règles des entrées (`armuresRapides`).
   brancherSonCatalogue();
   etat = stabiliserAvantPublication({ ...etat, ...patchDeLEquipement(etatInitial) });
-  /** La version des documents de la bibliothèque sur laquelle le catalogue de la partie est composé. */
-  let composeSur = versionDeLaBibliotheque();
 
   const plateforme: Plateforme = {
     programmer: (suite, delai, apresDeplacement) => {
-      const jeton = Object.freeze({}) as Jeton;
+      const jeton = jetonNeuf();
       enVol.set(jeton, suite);
       surProgramme(jeton, delai, apresDeplacement);
       return jeton;
@@ -135,15 +131,6 @@ export function ouvrirLeProprietaire(
   /** Les écoutes posées tant que le propriétaire est branché, et leurs coupures quand elles le sont. */
   const ecoutes: (() => () => void)[] = [];
   let coupures: (() => void)[] = [];
-  /** Le fossile 5 (#5069) : le catalogue recomposé sur la base vivante sous les règles de la partie, au branchement et à
-   *  chaque écriture au seam tant que le propriétaire est branché, si la version des documents diffère de `composeSur`. */
-  const reposerLeCatalogue = (): void => {
-    const bibliotheque = versionDeLaBibliotheque();
-    if (bibliotheque === composeSur) return;
-    composeSur = bibliotheque;
-    ecrire({ catalogue: composer(BIBLIOTHEQUE, { regles: etat.catalogue.regles }) });
-  };
-  ecoutes.push(() => abonnerAuxDatasets(reposerLeCatalogue));
   const couper = (): void => {
     for (const c of coupures) c();
     coupures = [];
@@ -170,13 +157,12 @@ export function ouvrirLeProprietaire(
     coupures = ecoutes.map((e) => e());
     brancherLeJeu(branchement, tablesDuJeu());
     brancherSonCatalogue();
-    reposerLeCatalogue();
   };
   seedBattleRng(entrees.graine);
   setCadence(entrees.cadence);
   setDesFixes(entrees.desFixes);
   poser();
-  reposerPaquetDeCampagne(etatInitial.campaignDoc);
+  reposerPaquetDeCampagne(etatInitial.campaignDoc, etat.catalogue);
 
   return {
     get,

@@ -42,6 +42,7 @@
 import { normalize as normalizeCitation, sansBr, brEnSaut } from './normalize.ts';
 import { hash32 } from '../../../lib/hash.ts';
 import { ANCRE_FOLIO, FOLIO_ATTR, ancreVide, foliosRoulants } from './ancre-vide.ts';
+import { sansGlypheDeNiveau } from './glyphes-de-niveau.ts';
 
 /** Bloc d'affichage : le markdown rendu, sa ligne de début dans le fichier du chapitre, le folio
  *  courant à son ouverture, ses marqueurs internes. */
@@ -290,13 +291,17 @@ function foliosIn(s: string): number[] {
 const cleanTitle = (s: string): string =>
   stripSpans(s).replace(/#+\s*$/, '').replace(/[*_`]/g, '').trim();
 
+/** LE titre d'une section, lu du corps de sa ligne `HEADING` : son titre affichable (`cleanTitle`), sans
+ *  le glyphe de niveau de Carrière qui l'ouvre (`sansGlypheDeNiveau`). Titre affiché, comparé et slugifié. */
+const titreDeSection = (corps: string): string => cleanTitle(sansGlypheDeNiveau(stripSpans(corps).trim()));
+
 /** Md d'un TITRE de section tel que le fil le rend (`filDuChapitre`) et que le texte libre le
- *  traduit (`unitesDuTexte`) : son titre affichable (`cleanTitle`, `Section.title`) en gras. */
+ *  traduit (`unitesDuTexte`) : son titre (`titreDeSection`, `Section.title`) en gras. */
 const mdDuTitre = (titreAffichable: string): string => `**${titreAffichable}**`;
 
-/** Slugifie un titre : minuscules, accents TRANSLITTÉRÉS, tout le reste en tirets. */
+/** Slugifie un titre de section (`titreDeSection`) : minuscules, accents TRANSLITTÉRÉS, tout le reste en tirets. */
 function slugify(titre: string): string {
-  return cleanTitle(titre)
+  return titre
     .normalize('NFD')
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
@@ -379,7 +384,7 @@ function decoupeDuParagraphe(md: string): { lue: TableParse | null; morceaux: st
  *  ligne telle quelle. */
 const titreTraduit = (ligne: string): string => {
   const m = HEADING.exec(ligne);
-  return m ? mdDuTitre(cleanTitle(m[2])) : ligne;
+  return m ? mdDuTitre(titreDeSection(m[2])) : ligne;
 };
 
 /**
@@ -613,8 +618,8 @@ export function parseChapitre(texte: string): ChapitreParse {
     const m = HEADING.exec(lignes[i]);
     if (!m) { cur.lines.push(lignes[i]); continue; }
     push();
-    const title = cleanTitle(m[2]);
-    const slug = slugify(m[2]) || '-';
+    const title = titreDeSection(m[2]);
+    const slug = slugify(title) || '-';
     const occ = (seen.get(slug) ?? 0) + 1;
     seen.set(slug, occ);
     const head = foliosIn(lignes[i]);

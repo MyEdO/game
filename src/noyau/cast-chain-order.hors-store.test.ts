@@ -123,6 +123,7 @@ describe('Chaîne d’incantation — le Contre-sort se règle avant l’opposit
     const originaux = [...spells];
     onTestFinished(() => setDataset('spells', originaux));
     setDataset('spells', [...originaux, sortDeZone]);
+    banc.recomposerSurLaBase();
     const zdeNonPosee = () => {
       const { H } = setup();
       const jeu = banc.getState;

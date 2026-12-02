@@ -387,7 +387,7 @@ Chaque familier est créé à l'aide du vent dont se sert son créateur ; il lui
 
 ### **Les difficultés de jouer des familiers**
 
-Les familiers de sorts sont des magiciens nés, mais ils sont petits et faibles. Les familiers de combat, même s'ils sont forts et bien protégés, possèdent peu de compétences audelà de celles du combat au corps à corps et ne peuvent encaisser que quelques coups avant d'être détruits. Étant petits et à peine plus résistants qu'un halfling ordinaire, ils ne sont pas conçus pour subir beaucoup de dégâts, quand bien même il existe des sorts que leurs créateurs peuvent lancer pour les revigorer.
+Les familiers de sorts sont des magiciens nés, mais ils sont petits et faibles. Les familiers de combat, même s'ils sont forts et bien protégés, possèdent peu de compétences au-delà de celles du combat au corps à corps et ne peuvent encaisser que quelques coups avant d'être détruits. Étant petits et à peine plus résistants qu'un halfling ordinaire, ils ne sont pas conçus pour subir beaucoup de dégâts, quand bien même il existe des sorts que leurs créateurs peuvent lancer pour les revigorer.
 
 Les familiers sont restreints dans leur choix de Carrière. Les familiers de combat ne peuvent prendre que la Carrière homonyme, de même pour les familiers de sorts. Comme ils atteignent rapidement la totalité des Caractéristiques, Compétences et Talents qu'ils peuvent augmenter, ils sont également limités.
 
@@ -451,7 +451,7 @@ Si, pour une quelconque raison, vous deviez leur en donner un, ils seraient cons
 
 Au sein de milieux comme les Collèges de Magie, les familiers peuvent acquérir leur propre réputation. Ils sont considérés comme étant de Statut Argent 1 lorsqu'ils font face à des Personnages ayant la Compétence Savoir (Magie).
 
-Les MJ et les Joueurs doivent prendre en compte que, même s'ils acquièrent des compétences comme Charme ou Ragot, la plupart des gens dans le Vieux Monde et audelà les considéreront avec crainte et méfiance. Lorsqu'ils s'entretiennent avec des inconnus, les Tests basés sur la Sociabilité leur sont généralement Difficiles (–20).
+Les MJ et les Joueurs doivent prendre en compte que, même s'ils acquièrent des compétences comme Charme ou Ragot, la plupart des gens dans le Vieux Monde et au-delà les considéreront avec crainte et méfiance. Lorsqu'ils s'entretiennent avec des inconnus, les Tests basés sur la Sociabilité leur sont généralement Difficiles (–20).
 
 En règle générale, les familiers n'accordent pas d'intérêt aux possessions matérielles et il est ainsi difficile de les soudoyer. Si un étranger essayait de les manipuler avec des offres ou des pots-de-vin, la plupart se concerteraient avec leur sorcier créateur.
 
@@ -566,29 +566,29 @@ Contrairement aux familiers animaux, ceux créés par les Sorciers et ceux d'ori
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  |    | h |   | h | ②  | ③   |     | ④  |     |
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Nouvellement créé**
+#### h **Nouvellement créé**
 
 **Compétences :** Athlétisme, Calme, Corps à corps (Deux au choix), Escalade, Esquive, Intuition, Langue (Bataille), Perception, Résistance
 
 **Talents :** Ambidextre, Distraire, Frappe réactive, Guerrier né
 
-#### **Familier de combat**
+#### ② **Familier de combat**
 
 **Compétences :** Corps à corps (Au choix), Chevaucher (Cheval), Discrétion (Rurale ou Urbaine), Intimidation, Savoir (Guerre)
 
 **Talents :** Combat instinctif, Endurci, Riposte, Très fort
 
-#### **Teigne en armure**
+#### ③ **Teigne en armure**
 
 **Compétences :** Corps à corps (Au choix), Discrétion (Rurale ou Urbaine), Pari, Savoir (Héraldique) **Talents :** Assaut féroce, Impitoyable, Frénésie,
 
 Maniement de deux armes
 
-#### **Diablotin blindé**
+#### ④ **Diablotin blindé**
 
 **Compétences :** Commandement, Corps à corps (Au choix)
 
@@ -598,28 +598,28 @@ Maniement de deux armes
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   | h  |     |
+|    |    |   |   | ② | ③  | h   | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
-#### <sup>h</sup> **Nouvellement invoqué**
+#### h **Nouvellement invoqué**
 
 **Compétences :** Calme, Corps à corps (Base), Discrétion (Rurale ou Urbaine), Esquive, Focalisation (Vent au choix), Intuition, Langue (Magick), Perception, Ragot, Savoir (Magie)
 
 **Talents :** Harmonisation aethyrique, Imperturbable, Perception de la magie, Perspicace
 
-#### **Familier de sorts**
+#### ② **Familier de sorts**
 
 **Compétences :** Charme, Corps à corps (Arme d'hast), Chevaucher (Cheval), Langue (Au choix), Recherche, Savoir (Au choix),
 
 **Talents :** Chanceux, Diction instinctive, Magie des Arcanes (Vent au choix), Sixième sens
 
-#### **Diablotin énigmatique**
+#### ③ **Diablotin énigmatique**
 
 **Compétences :** Escamotage, Évaluation, Langue (Au choix), Savoir (Au choix)
 
 **Talents :** Détection d'artefact, Flairer les ennuis, Oreille absolue, Studieux,
 
-#### **Sorcelin**
+#### ④ **Sorcelin**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mains agiles, Mage de guerre, Sorcier !

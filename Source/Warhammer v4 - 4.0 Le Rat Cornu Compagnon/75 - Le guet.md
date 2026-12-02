@@ -36,7 +36,7 @@ Le chien fait lui aussi sa commission, puis se met à renifler le jardin et les 
 
 #### **23 h30**
 
-Ilona entre dans la cuisine, et elle et Britta vont réveiller Knud et Mikhail. Les deux binômes échangent leurs places : Ilona et Britta vont se coucher, Knud monte la garde dans la cuisine et Mikhail va se poster dans un endroit inconnu au rez-dechaussée (dans le vestibule).
+Ilona entre dans la cuisine, et elle et Britta vont réveiller Knud et Mikhail. Les deux binômes échangent leurs places : Ilona et Britta vont se coucher, Knud monte la garde dans la cuisine et Mikhail va se poster dans un endroit inconnu au rez-de-chaussée (dans le vestibule).
 
 #### **00 h – 8 h 00**
 
@@ -82,7 +82,7 @@ Les Personnages pourraient ajouter un ingrédient secret au repas réservé aux 
 
 Le groupe pourrait tendre une embuscade à Ilona pendant qu'elle se rend à l'auberge, puis l'un des aventuriers irait se présenter à la porte d'entrée en se faisant passer pour elle. Il y a de fortes chances que le « mot de passe » à utiliser soit simplement son nom (comme pour la porte de derrière).
 
-Lorsque la porte d'entrée s'ouvrirait, les autres Personnages, cachés non loin de là, accourraient et maîtriseraient les coupejarrets postés là. Bien sûr, le plan échouerait si le Personnage déguisé en Ilona donnait le mauvais mot de passe, ou si l'un des ravisseurs s'aperçevait qu'il n'est pas Ilona avant que la porte ne lui soit ouverte. De plus, l'imposteur devrait tenir la porte seul jusqu'à l'arrivée du reste du groupe.
+Lorsque la porte d'entrée s'ouvrirait, les autres Personnages, cachés non loin de là, accourraient et maîtriseraient les coupe-jarrets postés là. Bien sûr, le plan échouerait si le Personnage déguisé en Ilona donnait le mauvais mot de passe, ou si l'un des ravisseurs s'aperçevait qu'il n'est pas Ilona avant que la porte ne lui soit ouverte. De plus, l'imposteur devrait tenir la porte seul jusqu'à l'arrivée du reste du groupe.
 
 #### **Attaque par-derrière**
 

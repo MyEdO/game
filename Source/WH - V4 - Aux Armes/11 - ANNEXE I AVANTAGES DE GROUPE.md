@@ -16,7 +16,7 @@ Les changements généraux suivants s'appliquent aux règles d'Avantage de cette
 
 Un Personnage peut gagner un Avantage par les méthodes suivantes, qui modifient les règles en page 164 de **WFJDR**.
 
-Un combattant obtient un Avantage à chaque fois qu'il remporte un Test opposé en combat, lorsqu'il attaque un adversaire depuis une position qui lui confère un avantage tactique, ou lorsqu'il est plein d'espoir. Vous trouverez ciaprès certains exemples, mais qui sont loin d'être exhaustifs, et le MJ est encouragé à gérer les pions Avantage en fonction des circonstances.
+Un combattant obtient un Avantage à chaque fois qu'il remporte un Test opposé en combat, lorsqu'il attaque un adversaire depuis une position qui lui confère un avantage tactique, ou lorsqu'il est plein d'espoir. Vous trouverez ci-après certains exemples, mais qui sont loin d'être exhaustifs, et le MJ est encouragé à gérer les pions Avantage en fonction des circonstances.
 
 - 0 **Surprise :** attaquer un ennemi Surpris confère +1 Avantage. Voir page 169 de **WFJDR**.
 - 0 **Évaluer :** si vous utilisez une de vos Compétences pour obtenir un avantage tactique, gagnez +2 Avantages. Si votre Test est un Succès avec 6 DR ou plus, gagnez +3 Avantages. Voir les descriptions des Compétences dans le *Chapitre 4 : Compétences et Talents du Livre de Règles* pour plus d'informations à ce sujet.
@@ -68,7 +68,7 @@ Seul le modificateur le plus élevé applicable à une circonstance donnée doit
 
 ## **Les Talents modifiés**
 
-Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. Reportez-vous à la section Nouveaux Talents et Talents mis à jour en page 140 pour savoir en quoi les Talents suivants sont affectés : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Portebouclier, Rechargement rapide et Renversement.
+Plusieurs Talents ont été modifiés pour correspondre à ces règles d'Avantage alternatives. Reportez-vous à la section Nouveaux Talents et Talents mis à jour en page 140 pour savoir en quoi les Talents suivants sont affectés : Artilleur, Battement, Coude-à-coude, Distraire, Impitoyable, Porte-bouclier, Rechargement rapide et Renversement.
 
 ## **Les Traits de créature modifiés**
 

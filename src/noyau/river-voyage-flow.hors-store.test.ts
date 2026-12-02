@@ -578,6 +578,49 @@ describe('GOLDEN — km / Dégâts de coque figés à graine égale', () => {
   });
 });
 
+it('l’évitement et les Dégâts d’échouage suivent le catalogue de la même descente', () => {
+  launch(false, 45, { riverPerils: [{ perilId: 'debris', chancePct: 100 }] });
+  const origine = get().catalogue;
+  const trajet = get().worldMap!.routes[0];
+  const plan = buildRiverPlan(get, trajet.id, lieuDeTest('A'), lieuDeTest('B'), trajet, 'barge-fluviale')!;
+  const navigation = origine['river-navigation.json'];
+  const perils = origine['river-perils.json'];
+  const debris = perils.perils.find((peril) => peril.id === 'debris')!;
+  const catalogueDuPeril = (variante: boolean) => catalogueDeTest({
+    ...origine,
+    'river-perils.json': {
+      ...perils,
+      perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',
+        onFail: variante ? { hullHits: 3, damagePerHit: 4 } : { hullHits: 2, damagePerHit: 10 } }],
+    },
+    'river-navigation.json': { ...navigation, echouage: { ...navigation.echouage, hullDamage: variante ? 7 : 12 } },
+  });
+  const a = catalogueDuPeril(false);
+  const b = catalogueDuPeril(true);
+  for (const cat of [a, b, a]) {
+    banc.recomposer(cat);
+    set({ travelPlan: structuredClone(plan) });
+    const variante = cat === b;
+    const coque = () => get().travelPlan!.vehicle!.wounds.current;
+    const avant = coque();
+    const { steps } = buildRiverDayCascade(get, set, trajet);
+    const peril = steps.find((step) => step.kind === 'fleuveTestDePeril')!;
+    expect(peril.label).toBe(variante ? 'Arbres charriés' : 'Débris flottants');
+    const evitement = applierDe(peril.kind)!(get, set, peril, get().party[0], { steps: [peril], index: 0 })!.insert![0];
+    expect(evitement.kind).toBe('fleuvePerilNavigation');
+    expect(evitement.stake).toMatchObject({ values: variante ? { hits: 3, damagePerHit: 4 } : { hits: 2, damagePerHit: 10 } });
+    const rate = { ...evitement, result: { roll: 99, target: evitement.target!, sl: -3, success: false } };
+    applierDe(rate.kind)!(get, set, rate, get().party[0], { steps: [rate], index: 0 });
+    const apresCollision = avant - (variante ? 12 : 20);
+    expect(coque()).toBe(apresCollision);
+    const lignes: EntreeDuJournal[] = [];
+    applyEchouage(get, set, (entrees) => lignes.push(...entrees));
+    const echouage = variante ? 7 : 12;
+    expect(coque()).toBe(apresCollision - echouage);
+    expect(texteDe(lignes[0])).toBe(t('fleuve.echouage', { dmg: echouage }));
+  }
+});
+
 /**
  * BARRAGE de débris (MSRC 7 l.128) — CHOIX joueur : forcer au bélier (+10 Dégâts à la coque) ou déblayer
  * à la main (3d10 objets × 4d10 Enc, coque intacte, temps perdu). Aucun défaut : la décision revient au joueur.

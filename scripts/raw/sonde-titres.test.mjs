@@ -719,7 +719,7 @@ test('#1739 : présent ≠ absent — un corps CANDIDAT trouvé par une clé de 
   assert.deepEqual(ss.map((s) => [s.forme, s.titre, s.corpsCandidat]), [['place-non-prouvee', 'CONDITIONS', null]])
 })
 
-test('#1739 : glyphe FUITÉ dans le `.md` — un caractère d’un glyphe `titre` (`gabarit.glyphes[].caracteres`) suivi du titre en gras seul est ce titre, PRÉSENT : `glyphe-fuite`, jamais S′ ni M ; réparé en ligne de titre au niveau du frère, le glyphe seul mot retiré, puis à sa place (CRB p.76, 018 d’origin/main « h **Scion — Gold 1** »)', () => {
+test('#1739 : glyphe FUITÉ dans le `.md` — un caractère d’un glyphe `titre` (`gabarit.glyphes[].caracteres`) suivi du titre en gras seul est ce titre, PRÉSENT : `glyphe-fuite`, jamais S′ ni M ; réparé en ligne de titre au niveau du frère ; devant un titre de niveau de carrière, le glyphe est son icône et se GARDE (#5362), puis à sa place (CRB p.76, 018 d’origin/main « h **Scion — Gold 1** »)', () => {
   const niveau9 = (y0, texte) => ({ colonne: 1, x0: 302, y0, texte: `h ${texte}`, spans: [{ texte: 'h', police: 'crossbatstfb', taille: 7 }, { texte: ` ${texte}`, police: 'ACaslonPro-Bold', taille: 9 }] })
   const pages = [{ page: 10, lignes: [L(1, 400, 'Career Path', 'CaslonAntique-Bold-SC700', 16), niveau9(385, 'Scion — Gold 1'), L(1, 370, 'Skills: Consume Alcohol, Gamble, Gossip'), NIVEAU(300, 'Noble — Gold 2'), L(1, 285, 'Skills: Charm, Gossip, Leadership')] }]
   const md = ['## **Career Path**', '', 'h **Scion — Gold 1**', '', '**Skills:** Consume Alcohol, Gamble, Gossip', '', '#### **Noble — Gold 2**', '', '**Skills:** Charm, Gossip, Leadership']
@@ -729,9 +729,9 @@ test('#1739 : glyphe FUITÉ dans le `.md` — un caractère d’un glyphe `titre
   assert.deepEqual(ss.map((s) => [s.forme, s.site, s.ligneMd, s.glyphe, s.ligneTitre]), [['glyphe-fuite', '018:3', 'h **Scion — Gold 1**', 'h', '#### **Scion — Gold 1**']])
   const avant = new Map([['018', md.join('\n')]])
   const r = reparerLivre(avant, ss)
-  assert.deepEqual([r.appliques, r.refus, infidelite(avant, r.textes, ss)], [['glyphe-fuite 018:3 « Scion — Gold 1 » = « #### **Scion — Gold 1** »'], [], null])
-  assert.equal(r.textes.get('018').split('\n')[2], '#### **Scion — Gold 1**')
-  assert.match(infidelite(avant, r.textes, []), /mots retirés h×1/, 'le glyphe retiré est COMPTÉ : sans son site, la fidélité refuse')
+  assert.deepEqual([r.appliques, r.refus, infidelite(avant, r.textes, ss)], [['glyphe-fuite 018:3 « Scion — Gold 1 » = « #### h **Scion — Gold 1** »'], [], null])
+  assert.equal(r.textes.get('018').split('\n')[2], '#### h **Scion — Gold 1**')
+  assert.equal(infidelite(avant, r.textes, []), null, 'aucun mot ne part : le glyphe gardé n’est pas un retrait')
   const apres = sonder(r.textes.get('018').split('\n'))
   assert.deepEqual([apres.titres.map((t) => t.forme), apres.sites], [['ok', 'ok', 'ok'], []])
   assert.equal(glypheFuite('0 **Scion — Gold 1**', GABARIT), null, 'un caractère de PUCE n’est pas un glyphe de titre')

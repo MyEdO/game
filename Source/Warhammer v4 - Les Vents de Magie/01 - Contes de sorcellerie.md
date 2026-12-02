@@ -155,7 +155,7 @@ Dès les premiers temps, les Teutogens avaient montré plus de tolérance pour l
 
 En 1152 CI, l'Empire entra dans une longue période de querelles, de troubles et de morcellement qui rendit la répression de la sorcellerie presque impossible. Elle commença, comme bien souvent, par de la corruption : les dignitaires reçurent des « cadeaux » pour qu'ils détournent le regard. Des nobles, des membres de guildes, et même des prêtres purent alors s'essayer prudemment à la magie se pensant plus malins que les générations précédentes qui avaient échoué dans cette entreprise. À l'époque des Trois Empereurs, les cours rivales du nord ne sanctionnèrent que verbalement la sorcellerie afin de contrer le pouvoir d'Altdorf et de Nuln. Mais même lorsque la Guerre des Sorciers détruisit Middenheim en 1979 CI, les Grafs estimèrent les pouvoirs des sorciers trop utiles pour les réprimer. À la place, le scandale fut étouffé.
 
-Avec l'effondrement du système impérial cette annéelà, l'autorité même des Électeurs commença à s'effriter. Voyant que ceux-ci pouvaient bafouer le commandement de Sigmar, les notables provinciaux engagèrent leurs propres sorciers de cour et pratiquèrent eux-mêmes la magie au grand jour. Dans les villes et les campagnes, les sorciers de village et dissidents firent de même, n'ayant qu'une faible crainte d'être sanctionnés.
+Avec l'effondrement du système impérial cette année-là, l'autorité même des Électeurs commença à s'effriter. Voyant que ceux-ci pouvaient bafouer le commandement de Sigmar, les notables provinciaux engagèrent leurs propres sorciers de cour et pratiquèrent eux-mêmes la magie au grand jour. Dans les villes et les campagnes, les sorciers de village et dissidents firent de même, n'ayant qu'une faible crainte d'être sanctionnés.
 
 La magie était officieusement légale, mais elle n'était pas contrôlée et encore bien trop sujette à la corruption. Le moment d'une réforme était venu, quelque chose qui en accepte l'existence, mais qui rende sa pratique plus sûre et maintenue dans des proportions raisonnables.
 
@@ -316,7 +316,7 @@ Une journée heureuse ! J'ai enfin mêlé Ghyran au Dhar pour animer un petit bo
 
 bâtonnet du milieu. J'ai fait porter au petit gars des graines d'une pile à une autre pendant un moment avant que son minuscule cœur ne cède. Je me demande si je dois mieux l'attacher la prochaine fois. J'ai eu recours aux compétences d'un vannier pour fabriquer quelque chose en forme de chien ou de loup. Tout en bois mort : des épines pour les dents, des ronces pour la queue, mais avec un cœur de loup dans le panier qui lui sert de poitrail. C'est peut-être un bon chien de garde, mais il n'est pas discret. À mon avis, il grince trop !
 
-Les bonhommes-brindilles me divertissent, mais comme serviteurs à proprement parler ? Ou gardes ? Des épouvantails seraient plus appropriés. Leurs articulations pourraient être compliquées à fabriquer et demander du travail. Des boyaux de chats et des nerfs pour les lier ? Les morceaux d'animaux morts attirent Dhar. Un cœur peutêtre bien. De chien ou d'humain ? Et pour la tête… un navet ?
+Les bonhommes-brindilles me divertissent, mais comme serviteurs à proprement parler ? Ou gardes ? Des épouvantails seraient plus appropriés. Leurs articulations pourraient être compliquées à fabriquer et demander du travail. Des boyaux de chats et des nerfs pour les lier ? Les morceaux d'animaux morts attirent Dhar. Un cœur peut-être bien. De chien ou d'humain ? Et pour la tête… un navet ?
 
 # Sur le bureau de Lorenz
 

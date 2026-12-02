@@ -58,10 +58,10 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 – Amiral Klaus von Nesselzelt de la Marine impériale
 
-| SCHÉMA DE PROGRESSION DE L'ASTROMANCIEN |    |   |   |   |    |     |     |    |     |  |
-|--------------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                         | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                          |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DE L'ASTROMANCIEN |    |   |   |   |    |     |     |    |     |
+|-----------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                      | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                       |    |   |   | ③ | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -73,13 +73,13 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 **Possessions :** grimoire, bâton, guide de l'observateur des étoiles
 
-#### **Astromancien – Argent 4**
+#### ② **Astromancien – Argent 4**
 
 **Compétences :** Calme, Intimidation, Langue (Bataille), Ragot, Recherche, Savoir (Astronomie) **Talents :** Détection d'artefact, Magie des Arcanes (Cieux), Sens de l'orientation, Sixième sens
 
 **Possessions :** télescope cérémoniel, licence magique, robe fonctionnelle, sextant
 
-#### **Grand Astromancien – Or 1**
+#### ③ **Grand Astromancien – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Orientation, Savoir (Prophétie)
 
@@ -87,7 +87,7 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 **Possessions :** apprenti, sphère armillaire ou planétaire de valeur, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Céleste – Or 2**
+#### ④ **Seigneur Céleste – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vision nocturne, Volonté de fer
 
@@ -148,7 +148,7 @@ Surplombant Altdorf, les seize tours effilées du Collège Céleste s'élèvent 
 
 Il y a 102 ans, le collège était un imposant, mais quelconque, bâtiment de cinq étages de l'Hexxerbezrik que l'on disait édifié sur des ruines elfiques. Lorsque Helmut Rosenkrantz devint Grand Maître Céleste, il construisit la première tour à dôme de verre. Ceci déclencha ce que l'on appelle l'Âge des Tours, époque à laquelle les Seigneurs Sorciers entrèrent en compétition pour ériger les observatoires les plus hauts. Lorsque le Celestarium fut achevé, plus haut que tous les autres, l'Empereur décréta la fin de leurs rivalités. Cette tour est un spectacle extraordinaire en raison de son verre enchanté et son immense planétaire installé au sommet. Les autres tours sont nommées d'après leurs occupants originels comme la Tour de Cassandora, l'Observatoire d'Urannon et la Chambre de Gabriel avec son impressionnant cadran lunaire.
 
-Sur les murs extérieurs du collège des comètes, des étoiles, des planètes et des lunes sont gravées. L'air est frais audelà des portes d'entrée, et des tapisseries et des tentures murales ondulent sous une légère brise qui semble provenir de nulle part. Non loin, une suite comprend des salles de réception où les astromanciens accueillent des visiteurs, y compris ceux qui sont prêts à payer une somme coquette pour leurs augures.
+Sur les murs extérieurs du collège des comètes, des étoiles, des planètes et des lunes sont gravées. L'air est frais au-delà des portes d'entrée, et des tapisseries et des tentures murales ondulent sous une légère brise qui semble provenir de nulle part. Non loin, une suite comprend des salles de réception où les astromanciens accueillent des visiteurs, y compris ceux qui sont prêts à payer une somme coquette pour leurs augures.
 
 Le collège possède des quartiers d'habitation pour les acolytes et les serviteurs, plusieurs bibliothèques et des quartiers privés pour les sorciers Célestes résidents. Au centre du bâtiment, des présages sont inscrits sur un grand astrolabe en argent : il s'agit de la Grande Expérience. Les astromanciens pensent que cet instrument leur permettra un jour de prédire le futur avec une précision parfaite.
 

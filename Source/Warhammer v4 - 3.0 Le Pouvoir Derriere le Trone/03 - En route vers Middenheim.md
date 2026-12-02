@@ -218,11 +218,11 @@ L'auberge de la Diligence (**L'Ennemi dans l'Ombre - Campagne**, p. 11) peut ser
 
 #### **Frederheim**
 
-Connu principalement pour le Grand Hospice de Shallya (qui se trouve en réalité à une certaine distance du village, au plus profond de la forêt), Frederheim ne comprend que l'aubergerelais La Colombe (indépendante) ainsi qu'une poignée de petites échoppes qui se sont développées pour répondre à certains besoins et pour accueillir un marché bihebdomadaire réservé aux fermes environnantes.
+Connu principalement pour le Grand Hospice de Shallya (qui se trouve en réalité à une certaine distance du village, au plus profond de la forêt), Frederheim ne comprend que l'auberge-relais La Colombe (indépendante) ainsi qu'une poignée de petites échoppes qui se sont développées pour répondre à certains besoins et pour accueillir un marché bihebdomadaire réservé aux fermes environnantes.
 
 #### **Kutenholz**
 
-Kutenholz est le premier arrêt dans le Middenland. On y trouve l'auberge-relais La Tête de Loup, ainsi qu'un grand sanctuaire dédié à Ulric à proximité. La Tête de Loup arbore fièrement l'emblème des Diligences de la Tour du Roc. Bien que son personnel ne refuse pas les diligences des autres lignes, la Tour du Roc bénéficie tout de même d'un traitement préférentiel. Celuici comprend quelques petits avantages : le choix des chambres, une réduction de 10 % sur la nourriture et l'hébergement, ainsi qu'une boisson de bienvenue offerte à l'arrivée.
+Kutenholz est le premier arrêt dans le Middenland. On y trouve l'auberge-relais La Tête de Loup, ainsi qu'un grand sanctuaire dédié à Ulric à proximité. La Tête de Loup arbore fièrement l'emblème des Diligences de la Tour du Roc. Bien que son personnel ne refuse pas les diligences des autres lignes, la Tour du Roc bénéficie tout de même d'un traitement préférentiel. Celui-ci comprend quelques petits avantages : le choix des chambres, une réduction de 10 % sur la nourriture et l'hébergement, ainsi qu'une boisson de bienvenue offerte à l'arrivée.
 
 
 #### <span id="page-14-0" data-folio="12"></span>**Le Cœur de la Forêt**
@@ -343,7 +343,7 @@ I
 
 #### SITE DE L'ILLUSTRE PIERRE
 
-Les Joueurs qui connaissent déjà *Charogne sur le Reik* de l'édition Hogshead du **Pouvoir derrière le Trône** s'attendent peutêtre à visiter ce temple légendaire pour aider à sauver le Grand Théogoniste lui-même d'une tentative d'assassinat par les Fils d'Ulric. Si tel est le cas, ils risquent fort d'être déçus.
+Les Joueurs qui connaissent déjà *Charogne sur le Reik* de l'édition Hogshead du **Pouvoir derrière le Trône** s'attendent peut-être à visiter ce temple légendaire pour aider à sauver le Grand Théogoniste lui-même d'une tentative d'assassinat par les Fils d'Ulric. Si tel est le cas, ils risquent fort d'être déçus.
 
 Le sanctuaire est à l'écart de la route et la diligence ne s'y arrête que sur demande : il faut une heure de marche pour le rejoindre depuis la route principale. S'ils s'arrêtent à cet endroit, les aventuriers devront attendre au moins une journée avant de pouvoir retrouver une diligence pour Middenheim. Avec un colis urgent à livrer, leur emploi du temps ne le leur permet pas.
 
@@ -460,7 +460,7 @@ Malgré leur attitude parfois austère, les Middenheimers adorent les ragots, no
 
 - 0 L'état de l'empereur Karl Franz est devenu critique. Sa maladie est connue de tous depuis un certain temps, mais il semble maintenant que sa santé se soit détériorée. Les médecins de la cour ont travaillé de concert avec les collèges de magie, mais n'ont pas réussi à découvrir la nature de sa maladie. Et qui s'occupe des affaires importantes de l'État pendant cette crise ? Personne. Le mécontentement dans la capitale augmente et se propage actuellement dans les provinces.
 - 0 Le grand-duc Gustav von Krieglitz du Talabecland a envoyé des émissaires au Palais du grand prince Hans-Hals von Tasseninck d'Ostland. Le Grand-Duc nie l'accusation de meurtre du fils de von Tasseninck, Hergard. Il est également irrité par les récentes attaques de ses patrouilles frontalières par les soldats du Grand Prince.
-- 0 Le baron Heinrich s'est vu confier une mission diplomatique de la plus haute importance. Il se rend à Wolfenburg pour essayer de faire entendre raison aux von Tasseninck. J'ai entendu dire qu'il allait leur demander de cesser de sousentendre que von Krieglitz ait porté atteinte au Prince héritier. C'est une situation délicate, mais si quelqu'un peut convaincre le Talabecland et l'Ostland de ne pas entrer en guerre, c'est bien notre Heinrich.
+- 0 Le baron Heinrich s'est vu confier une mission diplomatique de la plus haute importance. Il se rend à Wolfenburg pour essayer de faire entendre raison aux von Tasseninck. J'ai entendu dire qu'il allait leur demander de cesser de sous-entendre que von Krieglitz ait porté atteinte au Prince héritier. C'est une situation délicate, mais si quelqu'un peut convaincre le Talabecland et l'Ostland de ne pas entrer en guerre, c'est bien notre Heinrich.
 - 0 La Blitztruppen de Baumann, une unité de mercenaires d'élite, a recruté de nouveaux membres pour une mission confidentielle dans l'est de l'Empire. Baumann lui-même a quitté la ville il y a plusieurs semaines. Personne ne sait dire si cela a un rapport avec l'augmentation soudaine des vols de bétail, les incendies des cultures et les raids visant à perturber les transports à la frontière de l'Ostland. Les Gardes locales ont été débordées par l'augmentation soudaine du nombre de réfugiés due à ce cycle croissant de raids et de représailles.
 - 0 L'édit de l'Empereur interdisant le massacre ou l'exil des mutants dans l'Empire n'a pas été bien accueilli. Certains villageois ont été pendus pour meurtre en vertu de cette nouvelle loi. Il y a quelques semaines à peine, des villageois du Reikland se sont révoltés après qu'un aubergiste a été reconnu coupable du meurtre d'un client dont on a découvert qu'il avait des écailles dans le dos.
 
@@ -559,7 +559,7 @@ Uli est un homme sympathique et sociable qui aime son travail. Il est fier de so
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 44 | 26 | 33 | 61 | 28 | 33 | 39  | 44  | 45 | 46  | 19 |
 
-**Compétences :** Athlétisme 43, Charme 56, Conduite d'attelage 38, Corps à corps (Bagarre 54, Base 59, Deuxmains 59), Divertissement (Chant) 56, Escalade 43, Escamotage 45, Évaluation 54, Intuition 35, Langue (Guilde 46, Tiléen 46), Marchandage 61, Pari 49, Perception 36, Ragot 51, Représentation ( Jonglage) 51, Résistance à l'alcool 55, Savoir (Middenheim 64, Tilée 64), Soin aux animaux 49, Subornation 56
+**Compétences :** Athlétisme 43, Charme 56, Conduite d'attelage 38, Corps à corps (Bagarre 54, Base 59, Deux-mains 59), Divertissement (Chant) 56, Escalade 43, Escamotage 45, Évaluation 54, Intuition 35, Langue (Guilde 46, Tiléen 46), Marchandage 61, Pari 49, Perception 36, Ragot 51, Représentation ( Jonglage) 51, Résistance à l'alcool 55, Savoir (Middenheim 64, Tilée 64), Soin aux animaux 49, Subornation 56
 
 **Talents :** Ambidextre, Baratiner, Imperturbable, Lire/ Écrire, Maîtrise des dés, Négociateur, Perspicace
 

@@ -286,7 +286,7 @@ Si votre cible ne résiste pas et qu'elle est suffisamment fatiguée, elle plong
 
 **Durée :** (Bonus de Force Mentale) Rounds
 
-Vous touchez le sol et de l'eau en jaillit au rythme de 1 demilitre par Round, jusqu'à un total de votre Bonus d'Initiative en litres.
+Vous touchez le sol et de l'eau en jaillit au rythme de 1 demi-litre par Round, jusqu'à un total de votre Bonus d'Initiative en litres.
 
 ### **Tendre l'oreille**
 

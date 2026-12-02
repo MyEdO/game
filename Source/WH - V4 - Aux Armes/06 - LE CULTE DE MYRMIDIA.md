@@ -149,9 +149,9 @@ Mana-Lisi était la fille du vieux général Galeazzo, châtelain de Monte Caste
 
 Pendant le dernier, Mana-Lisi perdit son heaume et les hommes comprirent la ruse. Presque démoralisés pour de bon, ils se mirent à parler de tout risquer dans une sortie désespérée.
 
-Mana-Lisi, qui avait étudié la stratégie myrmidéenne, déclara aux hommes vacillants que si les orcs parvenaient à entrer dans la forteresse, ils souilleraient le plus grand chefd'œuvre de Tintoverdi, *Les cinq saisons*, qui ornait la salle de banquet des commandants. Tout le monde considérait cette fresque comme l'une des plus belles au monde et Mana-Lisi demanda à ceux qui souhaitaient la défendre de rester, tandis que les autres étaient libres de partir.
+Mana-Lisi, qui avait étudié la stratégie myrmidéenne, déclara aux hommes vacillants que si les orcs parvenaient à entrer dans la forteresse, ils souilleraient le plus grand chef-d'œuvre de Tintoverdi, *Les cinq saisons*, qui ornait la salle de banquet des commandants. Tout le monde considérait cette fresque comme l'une des plus belles au monde et Mana-Lisi demanda à ceux qui souhaitaient la défendre de rester, tandis que les autres étaient libres de partir.
 
-Pris de honte face à une telle bravoure, les soldats se battirent jusqu'au dernier. Trois mois plus tard, une force de secours de Luccini libéra le château et ne trouva que vingt-cinq piquiers en vie à l'intérieur. Mana-Lisi ellemême avait été abattue par la flèche d'un gobelin. À ce jour, beaucoup de mercenaires portent encore un blason représentant Myrmidia, mais avec le visage de Mana-Lisi.
+Pris de honte face à une telle bravoure, les soldats se battirent jusqu'au dernier. Trois mois plus tard, une force de secours de Luccini libéra le château et ne trouva que vingt-cinq piquiers en vie à l'intérieur. Mana-Lisi elle-même avait été abattue par la flèche d'un gobelin. À ce jour, beaucoup de mercenaires portent encore un blason représentant Myrmidia, mais avec le visage de Mana-Lisi.
 
 #### **Ennio Mordini (2369 CI à 2411 CI puis 2416 CI à ce jour)**
 
@@ -425,9 +425,9 @@ Les prêtres de Myrmidia de l'Ordre de la Lance Vertueuse et de l'Ordre de la Fu
 | SCHÉMA DE PROGRESSION DU PRÊTRE DE MYRMIDIA |    |   |   |   |    |     |     |    |     |
 |---------------------------------------------|----|---|---|---|----|-----|-----|----|-----|
 | CC                                          | CT | F | E | I | Ag | Dex | Int | FM | Soc |
-|                                             |    |   |   |   |    |     |     |    |     |
+| h                                           |    | ④ |   | ② | ③  |     | h   |    | h   |
 
-h h h
+
 
 ## **Évolution de Carrière**
 
@@ -439,7 +439,7 @@ h h h
 
 **Possessions :** justaucorps de cuir, symbole de Myrmidia, lance, livre saint myrmidéen, robes blanches
 
-#### **Prêtre de Myrmidia – Argent 3**
+#### ② **Prêtre de Myrmidia – Argent 3**
 
 **Compétences :** Charme, Corps à Corps (Au choix), Divertissement (Discours), Guérison, Intuition, Projectiles (Au choix)
 
@@ -447,13 +447,13 @@ h h h
 
 **Possessions :** bouclier, plastron et heaume
 
-#### **Prêtre sergent – Argent 4**
+#### ③ **Prêtre sergent – Argent 4**
 
 **Compétences :** Corps à Corps (Au choix), Métier (Forgeron ou Armurier), Recherche, Savoir (Au choix) **Talents :** Âme pure, Cœur vaillant, Studieux, Visions sacrées
 
 **Possessions :** armure de plates complète
 
-#### **Prêtre capitaine – Argent 5**
+#### ④ **Prêtre capitaine – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Soin aux animaux **Talents :** Combat instinctif, Maîtrise du combat, Sans
 

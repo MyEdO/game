@@ -37,6 +37,8 @@
 .pion.camp-ennemi.gisant .corps { transform: translate(28px, -6px) rotate(-84deg); }
 .pion.gisant .pv-fig { opacity: 0; }
 .pion.gisant .socle { opacity: .5; }
+.pion.sorti .figurine { opacity: .45; }
+.pion.sorti .pv-fig { opacity: 0; }
 .pion.fente .figurine { animation: fente var(--duree, 560ms) ease-in-out; }
 @keyframes fente { 40% { transform: translate(var(--fx), var(--fy)) scale(1.05); } 100% { transform: none; } }
 .pion.tire .figurine { animation: recul .3s ease-out; }

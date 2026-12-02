@@ -11,6 +11,7 @@ import { cleDEmplacement } from '../../../src/hote/sauvegardes';
 import { contenu as contenuDeTest } from '../../../src/scenes/fixtures/contenuDuCommun';
 import type { SaveGame } from '../../../src/noyau/index';
 import type { Pont, Suite } from './pont';
+import { catalogueDuBanc } from '../../../src/noyau/banc.testkit';
 import { encounterTable } from '../../../src/engine/travelTables';
 import { noteEvent } from '../../../src/noyau/evenementDuJour';
 import type { TravelRecapDay } from '../../../src/noyau/travelFlow';
@@ -147,7 +148,7 @@ describe('la journée de route par le pont', () => {
     const textes = r.lignes.map((l) => l.texte);
     const carte = textes.indexOf('Cartographie : 2/4 DR.');
     expect(carte, 'le bilan de l’Étape, au journal').toBeGreaterThanOrEqual(0);
-    const utile = encounterTable('positives').find((e) => e.id === 'utile')!;
+    const utile = encounterTable('positives', catalogueDuBanc()).find((e) => e.id === 'utile')!;
     const ligne = noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: 'rencontres-positives', id: utile.id }, title: utile.label, text: utile.desc });
     expect(textes.slice(carte + 1), 'puis la Rencontre tirée, par la ligne de l’événement du jour : son nom et son texte verbatim, sans redire sa catégorie').toContain(ligne);
   });

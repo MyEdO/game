@@ -262,7 +262,7 @@ Le plus grand des léviathans est le léviathan noir, un énorme poisson des aby
 
 **Appât du léviathan :** le premier signe de l'attaque imminente d'un léviathan-phare est une lumière jaune chatoyante dérivant lentement sous l'eau. Si un Personnage réussit un Test de **Savoir (Océans) Difficile (–20)**, il a entendu parler de l'appât de cette bête et peut détourner le regard avant que la lueur fasse effet. Ceux qui ratent le Test de Savoir doivent réussir un Test de **Calme Facile (+40)** sous peine de subir l'État *Sonné*.
 
-**Résistant au froid :** toute arme, Sort ou effet infligeant des Dégâts ou des altérations négatives à cause du froid aura probablement un impact réduit sur un léviathanphare. Le monstre peut effectuer un Test de **Résistance Intermédiaire (+0)** pour ignorer tout effet négatif venant du froid et de la glace.
+**Résistant au froid :** toute arme, Sort ou effet infligeant des Dégâts ou des altérations négatives à cause du froid aura probablement un impact réduit sur un léviathan-phare. Le monstre peut effectuer un Test de **Résistance Intermédiaire (+0)** pour ignorer tout effet négatif venant du froid et de la glace.
 
 | LÉVIATHAN NOIR |       |   |         |   |    |    |            |   |    |        |     |  |  |
 |----------------|-------|---|---------|---|----|----|------------|---|----|--------|-----|--|--|
@@ -282,7 +282,7 @@ Pour considérer l'impact psychologique des autres sources de Peur et de Terreur
 
 Aucune autre créature au monde ne suscite autant de légendes et de spéculation que Triton. Malgré la fascination qu'il génère aussi bien chez les marins que chez les érudits, les sorciers et les prêtres, l'immense majorité des informations concernant sa nature fait l'objet d'une intense controverse.
 
-Bien qu'il soit rarement aperçu, les rumeurs affirment qu'il parcourt les mers du monde. Sa morphologie ressemble à celle des séduisantes sirènes qui sont parfois vues en train de sillonner les eaux entre les îles de la mer Tiléenne. Audessus de la ceinture, il a la forme physique d'un homme à la carrure puissante et au visage beau, mais féroce. Ses cheveux forment une épaisse crinière et il arbore une grosse barbe broussailleuse. Sous le nombril et à partir des hanches, il est doté d'une queue de poisson. Il est aussi véritablement titanesque : même les immenses géants broyeurs d'os semblent petits à côté du formidable Triton.
+Bien qu'il soit rarement aperçu, les rumeurs affirment qu'il parcourt les mers du monde. Sa morphologie ressemble à celle des séduisantes sirènes qui sont parfois vues en train de sillonner les eaux entre les îles de la mer Tiléenne. Au-dessus de la ceinture, il a la forme physique d'un homme à la carrure puissante et au visage beau, mais féroce. Ses cheveux forment une épaisse crinière et il arbore une grosse barbe broussailleuse. Sous le nombril et à partir des hanches, il est doté d'une queue de poisson. Il est aussi véritablement titanesque : même les immenses géants broyeurs d'os semblent petits à côté du formidable Triton.
 
 Triton maîtrise plusieurs pouvoirs mystiques : il peut contrôler les éléments et dompter les monstres des profondeurs. Ses capacités ont des points communs avec la pratique de la magie des mers et les miracles accomplis par les prêtres de Manann. Mais malgré ces preuves d'intelligence complexe, personne ne l'a jamais vu communiquer avec les marins. Il émet des sons incompréhensibles quand il lance ses sorts, et s'il parle une langue, ni les elfes, ni les sorciers ne la connaissent.
 
@@ -357,7 +357,7 @@ Quart de nuit 50 10 (25) 6 (40) – 55 65 200 1 000 Bélier, Renforcé, Solide
 
 **Compétences :** Athlétisme 75, Calme 86, Commandement 102, Corps à corps (Base 87, Escrime 90), Escalade 52, Esquive 73, Guérison 84, Intimidation 63, Intuition 85, Langue (Khazalid 78, Tiléen 93), Marchandage 95, Natation 58, Orientation 98, Perception 92, Projectiles (Poudre noire) 58, Ragot 94, Ramer 67, Résistance 78, Résistance à l'alcool 60, Savoir (Guerre 97, Navigation 103, Politique 78), Survie en extérieur 83, Voile 92
 
-**Talents :** Battement, Ergoteur, Exaltant 5, Ferveur ardente, Frappe précise, Frappe réactive, Haine (Mortsvivants), Imperturbable, Lire/Écrire, Loup de mer, Maîtrise du combat 3, Marinier, Menaçant 3, Nageur endurant, Négociateur, Persévérant, Perspicace, Pied marin, Pilote, Présence imposante, Riposte, Savoirvivre (Marins, Nobles, Pirates), Seigneur de guerre, Sens de l'orientation, Suborneur 3, Vigilance, Volonté de fer, Voyageur aguerri
+**Talents :** Battement, Ergoteur, Exaltant 5, Ferveur ardente, Frappe précise, Frappe réactive, Haine (Morts-vivants), Imperturbable, Lire/Écrire, Loup de mer, Maîtrise du combat 3, Marinier, Menaçant 3, Nageur endurant, Négociateur, Persévérant, Perspicace, Pied marin, Pilote, Présence imposante, Riposte, Savoir-vivre (Marins, Nobles, Pirates), Seigneur de guerre, Sens de l'orientation, Suborneur 3, Vigilance, Volonté de fer, Voyageur aguerri
 
 **Traits :** À distance (Pistolet) +8 (20), Arme (Crochet) +6, Arme (Rapière) +8, Armure 3 (8)
 

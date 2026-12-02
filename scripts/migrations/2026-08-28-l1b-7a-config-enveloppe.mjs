@@ -67,7 +67,14 @@ const rapport = [];
 
 for (const [fichier, identite] of Object.entries(IDENTITES)) {
   const cible = path.join(ROOT, 'src/data', fichier);
-  const brut = fs.readFileSync(cible, 'utf8');
+  let brut;
+  try {
+    brut = fs.readFileSync(cible, 'utf8');
+  } catch (erreur) {
+    if (erreur?.code !== 'ENOENT') throw erreur;
+    rapport.push(`  no-op ${fichier} — dataset absent`);
+    continue;
+  }
   const data = JSON.parse(brut);
 
   if (JSON.stringify(data, null, 2) !== brut) {

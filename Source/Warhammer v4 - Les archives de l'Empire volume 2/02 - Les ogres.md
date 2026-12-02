@@ -646,7 +646,7 @@ Bien entendu, les ogres peuvent également tirer profit de leur réputation inti
 
 ## **ÉQUIPEMENT DES OGRES**
 
-Comme indiqué à la page 11, la plupart des armes et équipements ordinaires sont disponibles en « taille ogre ». En dehors du fait qu'elles sont plus lourdes, ces armes n'ont pas d'effets supplémentaires, si ce n'est qu'elles peuvent potentiellement acquérir les Atouts Dévastatrice et Percutante en plus d'augmenter les dégâts contre les Petites créatures, comme indiqué dans la section *De l'importance de la taille*, cicontre.
+Comme indiqué à la page 11, la plupart des armes et équipements ordinaires sont disponibles en « taille ogre ». En dehors du fait qu'elles sont plus lourdes, ces armes n'ont pas d'effets supplémentaires, si ce n'est qu'elles peuvent potentiellement acquérir les Atouts Dévastatrice et Percutante en plus d'augmenter les dégâts contre les Petites créatures, comme indiqué dans la section *De l'importance de la taille*, ci-contre.
 
 Toutefois, les ogres forgent et utilisent leurs propres armes et armures, notamment leurs immenses massues et leurs impressionnantes pansières. Les règles de ces créations sont détaillées ci-dessous. Attention : il s'agit d'armes réservées aux ogres, les points d'Encombrement n'ont donc pas besoin d'être doublés comme pour les autres Possessions (voir p. 31). Inutile de préciser que ces armes sont pratiquement inutilisables entre les mains des créatures de Taille Moyenne et que la plupart des Petites créatures auront même du mal à les soulever.
 
@@ -912,7 +912,7 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  | ②  | h | h |   |    |     |     | ③  | ④   |
 
 ## **Évolution de Carrière**
 
@@ -922,7 +922,7 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 **Talents :** Combat déloyal, Costaud, Infatigable, Menaçant **Possessions :** dague, gros morceau de viande, envie de voyager
 
-#### **Mangeur d'hommes — Argent 1**
+#### ② **Mangeur d'hommes — Argent 1**
 
 **Compétences :** Corps à corps (Bagarre), Corps à corps (Deuxmains), Divertissement (Beuglement), Projectiles (Poudre noire), Ragot, Savoir (Région)
 
@@ -930,13 +930,13 @@ Les mangeurs d'hommes passent souvent des années loin de leur foyer dans les Mo
 
 **Possessions :** pansière, vêtements locaux, arme à deux mains ou pistolet ogre
 
-#### **Broyeur d'hommes — Argent 3**
+#### ③ **Broyeur d'hommes — Argent 3**
 
 **Compétences :** Chevaucher (Rhinox), Commandement, Corps à corps (au choix), Intuition
 
 **Talents :** Combat instinctif, Dur à Cuire, Effrayant, Tir précis **Possessions :** unité de mercenaires, respect
 
-#### **Capitaine mangeur d'hommes — Argent 5**
+#### ④ **Capitaine mangeur d'hommes — Argent 5**
 
 **Compétences :** Langue (au choix), Projectiles (au choix) **Talents :** Assaut féroce, Frappe réactive, Maîtrise du combat,
 
@@ -951,7 +951,7 @@ Dans les Montagnes des Larmes, leurs talents rendent les gardiens de troupeau in
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  | h | h |   |    |     |     |    |     |
+| ③  | h  | h | h |   | ④  |     |     |    | ②   |
 
 ## **Évolution de Carrière**
 
@@ -963,7 +963,7 @@ Dans les Montagnes des Larmes, leurs talents rendent les gardiens de troupeau in
 
 **Possessions :** sac à dos, arme simple, lasso, veste de cuir
 
-#### **Gardien de troupeaux de rhinox — Argent 3**
+#### ② **Gardien de troupeaux de rhinox — Argent 3**
 
 **Compétences :** Dressage (Rhinox), Emprise sur les animaux, Pistage, Projectiles (Lancer), Savoir (Rhinox), Soin aux animaux
 
@@ -971,7 +971,7 @@ Dans les Montagnes des Larmes, leurs talents rendent les gardiens de troupeau in
 
 **Possessions :** harpon ou grande lance de jet, fourrures de rhinox
 
-#### **Dompteur de rhinox — Argent 5**
+#### ③ **Dompteur de rhinox — Argent 5**
 
 **Compétences :** Calme, Chevaucher (Rhinox), Intimidation, Survie en extérieur
 
@@ -979,7 +979,7 @@ Dans les Montagnes des Larmes, leurs talents rendent les gardiens de troupeau in
 
 **Possessions :** rhinox, pansière avec un crâne de rhinox, fontes de selle
 
-#### **Maître des rhinox — Or 1**
+#### ④ **Maître des rhinox — Or 1**
 
 **Compétences :** Commandement, Intuition
 
@@ -998,9 +998,9 @@ Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout �
 
 **Schéma de progression du boucher ogre**
 
-| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | étranges rituels des bouchers changent rapidement d'avis. |
-|----|----|---|---|---|----|-----|-----|----|-----|-----------------------------------------------------------|
-| h  |    |   | h |   |    |     |     | h  |     |                                                           |
+| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|----|----|---|---|---|----|-----|-----|----|-----|
+| h  |    |   | h | ④ |    | ②   |     | h  | ③   |
 
 ## **Évolution de Carrière**
 
@@ -1010,13 +1010,13 @@ Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout �
 
 **Talents :** Endurci, Infatigable, Magie mineure, Sixième sens **Possessions :** tablier de boucher, arme simple (couperet ou maillet)
 
-#### **Boucher ogre — Argent 1**
+#### ② **Boucher ogre — Argent 1**
 
 **Compétences :** Art (Boucherie), Focalisation (*Azyr*, *Ghur*  ou *Shyish*), Métier (Cuisine), Projectiles (Lancer), Savoir (La Gueule), Signes secrets (La Gueule)
 
 **Talents :** Harmonisation aethyrique, Magie des Arcanes (Domaine de la Gueule), Sens aiguisé (Goût), Visions sacrées **Possessions :** os d'animaux sculptés (Grimoire), outils professionnels (Boucher)
 
-#### **Sage de la Gueule — Argent 2**
+#### ③ **Sage de la Gueule — Argent 2**
 
 **Compétences :** Divertissement (Discours), Guérison, Intuition, Perception
 
@@ -1024,7 +1024,7 @@ Dans l'histoire des ogres, il fut un temps où le rôle du boucher était tout �
 
 **Possessions :** apprenti boucher, sac sanglant contenant 10 ingrédients ésotériques, collection de crânes
 
-#### **Maître massacreur — Argent 4**
+#### ④ **Maître massacreur — Argent 4**
 
 **Compétences :** Langue (au choix), Savoir (Magie)
 
@@ -1038,4 +1038,4 @@ Perception de la Magie
 
 — Gutrug Quêtegueule, mercenaire, à un camarade humain quelque peu confus
 
-Les bouchers ogres sont choisis dès leur plus jeune âge pour être éveillés aux mystères de la Gueule. Ils gagnent souvent le Grand Nom de Quêtegueule à un moment dans leur vie. Le pouvoir et la faim dévorante de la Gueule coulent dans leurs veines. Grâce à leurs accomplissements, ils rappellent à tous les ogres que le désir de dévorer et de consommer est au cœur de leur nature profonde. Peu d'entre eux quittent les Montagnes des Larmes, mais comme tous les ogres, certains ont envie de voyager. Ils sont très respectés par les autres ogres, qui les considèrent avec un mélange de crainte et d'appréhension. Si la notion de magie ogre est largement perçue comme une plaisanterie par les érudits, ceux qui se familiarisent avec les
+Les bouchers ogres sont choisis dès leur plus jeune âge pour être éveillés aux mystères de la Gueule. Ils gagnent souvent le Grand Nom de Quêtegueule à un moment dans leur vie. Le pouvoir et la faim dévorante de la Gueule coulent dans leurs veines. Grâce à leurs accomplissements, ils rappellent à tous les ogres que le désir de dévorer et de consommer est au cœur de leur nature profonde. Peu d'entre eux quittent les Montagnes des Larmes, mais comme tous les ogres, certains ont envie de voyager. Ils sont très respectés par les autres ogres, qui les considèrent avec un mélange de crainte et d'appréhension. Si la notion de magie ogre est largement perçue comme une plaisanterie par les érudits, ceux qui se familiarisent avec les étranges rituels des bouchers changent rapidement d'avis.

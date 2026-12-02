@@ -285,6 +285,7 @@ function depasse(jeu: JeuDeCritique, lost: number, current: number): boolean {
 
 /** Le compte, marqué : seul constructeur de `CompteDesCritiques`. */
 function compteNe(critiques: readonly CritiqueDuCoup[], mortSubite: boolean, relance: boolean, blessures: number): CompteDesCritiques {
+  // eslint-disable-next-line murs/marques -- #5509 : l'unique cast de la marque de compte — `compteNe` en est le seul constructeur.
   return { critiques, mortSubite, relance, blessures } as CompteDesCritiques;
 }
 

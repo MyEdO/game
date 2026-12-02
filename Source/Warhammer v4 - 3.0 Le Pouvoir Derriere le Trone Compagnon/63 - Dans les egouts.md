@@ -44,7 +44,7 @@ C'est sous ces galeries que se trouve l'antre des skavens de Sous-Middenheim. Ce
 
 Si les Personnages continuent dans cette direction malgré tout, n'hésitez pas à mettre sur leur chemin autant de skavens et de mutants que vous voulez. Peu importe leurs Compétences, leur équipement, ou leur niveau de préparation, aucun petit groupe de Personnages ne peut espérer attaquer le domaine skaven de front et survivre. Si vous vous sentez magnanime, laissez-les apercevoir les immenses cavernes grouillantes d'hommes-rats, puis jetez un œil au Talent Destinée des Personnages pour voir quels mauvais tours les skavens ont en réserve pour eux.
 
-S'ils décident de fuir, laissez-les faire. Les skavens leur donneront la chasse, mais ils ne les suivront pas dans les galeries les plus hautes patrouillées par les nains, ni dans les étages qui abritent les horreurs élémentaires (même eux les évitent). C'est peutêtre un choix entre la peste et le choléra, mais la plupart des Personnages auront une meilleure chance de survie contre un monstre seul que contre une armée d'hommes-rats bien équipée.
+S'ils décident de fuir, laissez-les faire. Les skavens leur donneront la chasse, mais ils ne les suivront pas dans les galeries les plus hautes patrouillées par les nains, ni dans les étages qui abritent les horreurs élémentaires (même eux les évitent). C'est peut-être un choix entre la peste et le choléra, mais la plupart des Personnages auront une meilleure chance de survie contre un monstre seul que contre une armée d'hommes-rats bien équipée.
 
 ## <span id="page-94-0" data-folio="92"></span>**Zones sombres, humides et mortelles**
 

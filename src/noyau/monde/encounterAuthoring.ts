@@ -74,6 +74,8 @@ export interface AuthoredEncounter {
   victoryCondition?: VictoryCondition;
   /** Rencontre de SIÈGE, cf. `EncounterDef.siege`. Absent = false (l'IA ne cible aucune structure). */
   siege?: boolean;
+  /** Camp adverse tenu par une compagnie de héros, cf. `EncounterDef.adversaire`. */
+  adversaire?: EncounterDef['adversaire'];
 }
 
 export interface BuiltEncounter {
@@ -134,6 +136,7 @@ export function buildEncounter(a: AuthoredEncounter): BuiltEncounter {
   if (a.terrain) encounter.terrain = a.terrain;
   if (a.victoryCondition) encounter.victoryCondition = a.victoryCondition;
   if (a.siege) encounter.siege = a.siege;
+  if (a.adversaire) encounter.adversaire = a.adversaire;
   return { entities, encounter };
 }
 

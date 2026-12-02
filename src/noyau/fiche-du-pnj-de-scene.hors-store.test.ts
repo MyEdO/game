@@ -45,11 +45,7 @@ import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { EncounterMember, Scene } from './monde/scene';
 import { texteDe } from '../engine/journal.testkit';
 
-let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 afterEach(() => { vi.restoreAllMocks(); });
-
-const s = () => banc.getState();
 
 poserLaPrierePnj();
 
@@ -70,6 +66,12 @@ const BEUVERIE: EntreeVivante<TavernGame> = {
   scoreUnit: 'marques', scoreUnitSingular: 'marque', desc: '', source: SOURCE,
 };
 poserLeDataset('tavernGames', (livre) => [...livre, LUTTE, BEUVERIE]);
+
+/** Le banc, ouvert après la pose des fixtures : il compose son catalogue à l'ouverture. */
+let banc: Banc;
+beforeEach(() => { banc = ouvrirLeBanc(); });
+
+const s = () => banc.getState();
 
 const BRUTE = sansPriere('brute');
 

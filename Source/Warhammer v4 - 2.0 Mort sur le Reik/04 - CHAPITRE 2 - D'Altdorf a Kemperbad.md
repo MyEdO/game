@@ -218,7 +218,7 @@ Il a été écrit à la main en langue classique, et ses marges sont intégralem
 <span id="page-30-0" data-folio="31"></span>
 à bout. Il faut le feuilleter quelques heures avant de comprendre que son propriétaire faisait des recherches sur l'invocation et le contrôle des squelettes, des zombies et des goules.
 
-Un Test de **Recherche Difficile (-20)** réussi révélera aux lecteurs plusieurs références brèves et volontairement cryptiques à la malepierre. Les informations contenues dans le livre peuvent être étudiées comme n'importe quel sort. Elles permettent à un sorcier de contrôler ces types de morts-vivants, mais pas de les invoquer. Une pincée de malepierre en poudre par mortvivant est nécessaire pour lancer le sort, qui fonctionne comme *Réanimation* (**WFJDR**, p. 257).
+Un Test de **Recherche Difficile (-20)** réussi révélera aux lecteurs plusieurs références brèves et volontairement cryptiques à la malepierre. Les informations contenues dans le livre peuvent être étudiées comme n'importe quel sort. Elles permettent à un sorcier de contrôler ces types de morts-vivants, mais pas de les invoquer. Une pincée de malepierre en poudre par mort-vivant est nécessaire pour lancer le sort, qui fonctionne comme *Réanimation* (**WFJDR**, p. 257).
 
 #### **D. Bureau**
 
@@ -335,9 +335,9 @@ Utilisez ces rumeurs en réponse à d'éventuelles questions sur le château Wit
 
 Les aventuriers vont sans doute arriver à Kemperbad pour la première fois alors qu'ils voyagent vers le sud le long du Reik, en direction de Grissenwald et des Crêtes Noires. Ils vont sans doute s'y arrêter à nouveau sur leur route jusqu'aux Collines Stériles.
 
-Le jour, les quais débordent d'activité. Les matelots chargent et déchargent les marchandises sur leur bateau, les montecharge qui mènent à la ville n'ont aucun instant de répit. Si les aventuriers ont des objets à vendre, ou s'ils cherchent à en acheter, il n'y a pas de meilleur endroit !
+Le jour, les quais débordent d'activité. Les matelots chargent et déchargent les marchandises sur leur bateau, les monte-charge qui mènent à la ville n'ont aucun instant de répit. Si les aventuriers ont des objets à vendre, ou s'ils cherchent à en acheter, il n'y a pas de meilleur endroit !
 
-En plus de faire du commerce, les aventuriers auront peutêtre envie de développer leurs compétences, d'en apprendre de nouvelles, ou de changer de Carrière. Si les joueurs décident de prendre le temps pour faire ça, consultez la section *L'Entraînement et les Mentors* (p. 140).
+En plus de faire du commerce, les aventuriers auront peut-être envie de développer leurs compétences, d'en apprendre de nouvelles, ou de changer de Carrière. Si les joueurs décident de prendre le temps pour faire ça, consultez la section *L'Entraînement et les Mentors* (p. 140).
 
 ### **La Main Pourpre à Kemperbad**
 

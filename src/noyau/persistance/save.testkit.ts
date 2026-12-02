@@ -7,11 +7,17 @@ import { catalogueDu } from '../../engine/catalogueDu';
 import { catalogueDuBanc, type Banc } from '../banc.testkit';
 import { reposerPaquetDeCampagne } from '../monde/registreDesScenes';
 import { seedBattleRng } from '../battleRng';
+import type { EtatDeJeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './save';
+
+/** `etat`, un état de jeu hors partie, sous le catalogue du banc sans règle maison (`catalogueDuBanc`) : ce que
+ *  `snapshotSave` sauve. */
+export const sousLeBanc = <E extends EtatDeJeu>(etat: E): E & CatalogueDeLaPartie => ({ ...etat, catalogue: catalogueDuBanc() });
 
 /** Le texte de la save de l'état du banc. */
 export function sauverLeBanc(banc: Banc): string {
-  return exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-03T00:00:00.000Z', banc.getState().catalogue.regles));
+  return exporterLaSauvegarde(snapshotSave(banc.getState(), '2026-11-03T00:00:00.000Z'));
 }
 
 /** Charge la save `texte` sur le banc ouvert, qui en enregistre le paquet de campagne (`reposerPaquetDeCampagne`) ;

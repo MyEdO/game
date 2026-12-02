@@ -54,7 +54,7 @@ Parzival considère les attaques de crânes comme un cadeau des dieux, une chanc
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 4 | 42 | 35 | 39 | 36 | 39 | 33 | 36  | 32  | 38 | 36  | 12 |
 
-**Compétences :** Athlétisme 46, Calme 43, Commandement 45, Corps à corps (Base) 58, Esquive 38 **Talents :** Coude-à-coude, Lire/Écrire, Noblesse, Savoirvivre (Nobles)
+**Compétences :** Athlétisme 46, Calme 43, Commandement 45, Corps à corps (Base) 58, Esquive 38 **Talents :** Coude-à-coude, Lire/Écrire, Noblesse, Savoir-vivre (Nobles)
 
 **Possessions :** heaume, bijoux valant 20 CO, cotte de maille et coiffe, bourse contenant 17 CO, rapière, bouclier, épée, Cheval de guerre (Friedrich)
 
@@ -187,7 +187,7 @@ Gräber a animé un zombie pour monter la garde devant la caverne. De son vivant
 
 Gräber est petit et mince, ses cheveux noirs sont raides et coupés au bol, il a les yeux bleu pâle et un nez proéminent. Il passe le plus clair de son temps à perfectionner son « visage mort », qui se résume essentiellement à des capuches, des robes et autres attirails soigneusement choisis. Sa voix grave se transforme en un gémissement strident lorsqu'il s'oublie. Sans ses robes ou lorsqu'il est tiré de sa sombre caverne, Gräber semble beaucoup moins imposant et bien plus jeune que son âge réel de 24 ans, ce qui le dérange énormément. Extrêmement sensible aux affronts, qu'ils soient véritables ou imaginaires, il a fait de sa propension presque surhumaine à apprendre et de son imagination débordante un moyen de se venger de tous ceux qui lui ont fait du tort et de tous ceux qui lui en feront (en fait, de tout le monde).
 
-Son personnage du « Seigneur des tombes » est une tentative d'imitation de son héros Heinrich Kemmler, le « Lichemeister », et ses attaques théâtrales soigneusement planifiées sont destinées à répandre la terreur et à gagner le respect d'autrui, tout en se vengeant de tous ceux qui croisent son chemin. Bien que vaniteux et plutôt ridicule, il est loin d'être stupide, et même s'il déteste l'admettre, surtout à luimême, la difficulté qu'ont les autres à le prendre au sérieux est l'une de ses armes les plus redoutables.
+Son personnage du « Seigneur des tombes » est une tentative d'imitation de son héros Heinrich Kemmler, le « Lichemeister », et ses attaques théâtrales soigneusement planifiées sont destinées à répandre la terreur et à gagner le respect d'autrui, tout en se vengeant de tous ceux qui croisent son chemin. Bien que vaniteux et plutôt ridicule, il est loin d'être stupide, et même s'il déteste l'admettre, surtout à lui-même, la difficulté qu'ont les autres à le prendre au sérieux est l'une de ses armes les plus redoutables.
 
 #### HANS GRÄBER - NOVICE, SEIGNEUR SORCIER (NÉCROMANCIEN)
 

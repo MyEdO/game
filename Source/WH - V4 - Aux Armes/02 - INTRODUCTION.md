@@ -152,7 +152,7 @@ Respectés pour leur Compétence et leur maîtrise du champ de bataille ou mépr
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   | h | h  |     |     |    |     |
+|    | h  | ② | ③ | h | h  |     | ④   |    |     |
 
 ## **Évolution de Carrière**
 
@@ -164,7 +164,7 @@ Respectés pour leur Compétence et leur maîtrise du champ de bataille ou mépr
 
 uniforme
 
-#### **Archer – Argent 3**
+#### ② **Archer – Argent 3**
 
 **Compétences :** Corps à Corps (Base), Métier (Fabricant de flèches), Pari, Pistage, Ragot, Survie en extérieur **Talents :** Coude-à-coude, Étiquette (Soldats), Tir sûr,
 
@@ -172,7 +172,7 @@ Tireur de précision
 
 **Possessions :** arc de qualité, couvre-chef, épée
 
-#### **Sergent archer – Argent 5**
+#### ③ **Sergent archer – Argent 5**
 
 **Compétences :** Calme, Chevaucher (Cheval),
 
@@ -182,7 +182,7 @@ Commandement, Orientation
 
 **Possessions :** uniforme de qualité, insigne de son rang
 
-#### **Capitaine archer – Or 1**
+#### ④ **Capitaine archer – Or 1**
 
 **Compétences :** Savoir (Guerre), Signes secrets (Éclaireurs) **Talents :** Cœur vaillant, Exaltant, Seigneur de guerre,
 
@@ -220,7 +220,7 @@ Les elfes de la forêt sont connus pour leurs formations d'archers, qui utilisen
 
 L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont présents depuis quelques centaines d'années, les autres corps militaires ne leur font pas complètement confiance. Malgré cela, grâce aux progrès technologiques, ils se révèlent de plus en plus efficaces sur le champ de bataille, et les régiments d'arquebusiers sont de plus en plus nombreux dans les Armées Impériales.
 
-*« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peauxvertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »*
+*« Nous avions quelques archers nordlanders sur la gauche et les arquebusiers d'Altdorf sur notre droite alors que les peaux-vertes avançaient. Je vous avoue sans fard que je craignais le pire. Au commandement, les archers ont envoyé leurs flèches et les arquebusiers ont fait feu. C'est à gauche que le plus de peaux-vertes sont tombés, c'est sûr. Mais ce sont ceux sur la droite qui se sont enfuis. »*
 
 > – Holger Kass, 1er bataillon de hallebardiers de Bögenhafen
 
@@ -228,7 +228,7 @@ L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont pr�
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  | h   |     |    |     |
+|    | h  |   |   | ② | h  | h   | ③   | ④  |     |
 
 ## **Évolution de Carrière**
 
@@ -238,7 +238,7 @@ L'arquebusier est un nouveau venu dans l'Armée Impériale. Même s'ils sont pr�
 
 **Possessions :** arquebuse, uniforme
 
-#### **Arquebusier – Argent 3**
+#### ② **Arquebusier – Argent 3**
 
 **Compétences :** Escalade, Intuition, Métier (Armurier),
 
@@ -250,7 +250,7 @@ Rechargement rapide, Tir rapide
 
 **Possessions :** arquebuse de qualité, grand chapeau à plumes
 
-#### **Sergent arquebusier – Argent 5**
+#### ③ **Sergent arquebusier – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Commandement,
 
@@ -258,7 +258,7 @@ Orientation, Projectiles (Ingénierie)
 
 **Talents :** Inébranlable, Tir sûr, Tireur d'élite, Vigilance **Possessions :** insigne de rang, uniforme de qualité
 
-#### **Capitaine arquebusier – Or 1**
+#### ④ **Capitaine arquebusier – Or 1**
 
 **Compétences :** Charme, Savoir (Guerre)
 
@@ -283,7 +283,7 @@ Les arquebusiers peuvent se révéler de bons aventuriers, s'ils peuvent s'absen
 
 #### **Les Côtes-de-fer de Nuln**
 
-Les Côtes-de-fer de Nuln sont issus des recherches militaires de l'École impériale. Ils constituent un régiment d'élite, sélectionnés dans les autres régiments d'arquebusiers et équipés du meilleur équipement de l'École. Non seulement ils bénéficient d'armes à feu de pointe, mais ils portent également une armure lourde. C'est un facteur déterminant lorsqu'ils engagent le combat contre d'autres troupes à distances, mais qui peut également faire la différence s'ils se retrouvent à devoir combattre au corpsà-corps.
+Les Côtes-de-fer de Nuln sont issus des recherches militaires de l'École impériale. Ils constituent un régiment d'élite, sélectionnés dans les autres régiments d'arquebusiers et équipés du meilleur équipement de l'École. Non seulement ils bénéficient d'armes à feu de pointe, mais ils portent également une armure lourde. C'est un facteur déterminant lorsqu'ils engagent le combat contre d'autres troupes à distances, mais qui peut également faire la différence s'ils se retrouvent à devoir combattre au corps-à-corps.
 
 #### **Les arquebusiers de Ferlangen**
 
@@ -294,7 +294,7 @@ Les arquebusiers de Ferlangen se sont attirés, même chez les Ostlanders pourta
 <span id="page-16-0" data-folio="14"></span>
 *Vous introduisez les grosses armes à feu dans le combat. Vous entretenez, vous utilisez le matériel d'artillerie et vous connaissez les meilleurs moyens d'utiliser la poudre noire.*
 
-L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant qui frappe de terreur le cœur de tous ses ennemis. Toutefois, les régiments d'artillerie ne détiennent pas le glamour des ordres de chevalerie ou des joueurs d'épée. C'est un dur labeur consistant à soulever de lourds poids, aller chercher, porter et entreprendre de pénibles excavations. Malgré cela, ils sont indispensables dans l'effort de guerre de l'Empire, et les artilleurs se considèrent euxmêmes comme les héros de l'ombre des armées impériales.
+L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant qui frappe de terreur le cœur de tous ses ennemis. Toutefois, les régiments d'artillerie ne détiennent pas le glamour des ordres de chevalerie ou des joueurs d'épée. C'est un dur labeur consistant à soulever de lourds poids, aller chercher, porter et entreprendre de pénibles excavations. Malgré cela, ils sont indispensables dans l'effort de guerre de l'Empire, et les artilleurs se considèrent eux-mêmes comme les héros de l'ombre des armées impériales.
 
 *« Je n'ai pas remarqué la moindre odeur de fumier. En quoi est-ce pertinent ? »*
 
@@ -304,7 +304,7 @@ L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   | h |    |     | h   |    |     |
+|    | h  |   | ② | h | ④  |     | h   | ③  |     |
 
 ## **Évolution de Carrière**
 
@@ -316,7 +316,7 @@ L'Empire est fier de son artillerie, réputée pour le spectacle impressionnant 
 
 Tireur de précision **Possessions :** tablier de cuir
 
-#### **Artilleur – Argent 3**
+#### ② **Artilleur – Argent 3**
 
 **Compétences :** Métier (Charpentier ou Armurier), Pari, Projectiles (Arbalète, Catapulte, Poudre noire ou Ingénierie), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Commandant d'équipe, Étiquette (Soldats),
 
@@ -324,7 +324,7 @@ Orientation, Tireur embusqué
 
 **Possessions :** télescope, outils, uniforme, arme (au choix)
 
-#### **Capitaine artilleur – Argent 5**
+#### ③ **Capitaine artilleur – Argent 5**
 
 **Compétences :** Intuition, Commandement, Savoir (Artillerie), Chevaucher (Cheval)
 
@@ -332,7 +332,7 @@ Orientation, Tireur embusqué
 
 **Possessions :** insigne de rang, uniforme de qualité
 
-#### **Maître artilleur – Or 1**
+#### ④ **Maître artilleur – Or 1**
 
 **Compétences :** Charme, Savoir (Guerre)
 
@@ -390,7 +390,7 @@ Il devient nécessaire de cartographier le monde de manière de plus en plus dé
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   | h   |    |     |
+| ③  |    |   |   | h | ②  | h   | h   | ④  |     |
 
 ## **Évolution de Carrière**
 
@@ -402,7 +402,7 @@ Il devient nécessaire de cartographier le monde de manière de plus en plus dé
 
 **Possessions :** nécessaire d'écriture, vélin
 
-#### **Cartographe – Argent 3**
+#### ② **Cartographe – Argent 3**
 
 **Compétences :** Charme, Chevaucher (Cheval), Marchandage, Ragot, Résistance, Savoir (Héraldique) **Talents :** Bon marcheur (Au choix), Fuite !, Imperturbable,
 
@@ -410,7 +410,7 @@ Voyageur aguerri
 
 **Possessions :** cheval avec selle et harnais, théodolite
 
-#### **Cartographe reconnu – Argent 5**
+#### ③ **Cartographe reconnu – Argent 5**
 
 **Compétences :** Intuition, Langue (Guilde), Recherche, Signes secrets (Guilde)
 
@@ -420,7 +420,7 @@ Studieux
 
 **Possessions :** lettre de marque, vêtements de voyage de qualité
 
-#### **Maître cartographe – Or 1**
+#### ④ **Maître cartographe – Or 1**
 
 **Compétences :** Langue (Au choix), Savoir (Au choix) **Talents :** Cœur vaillant, Magnum Opus, Négociateur,
 
@@ -460,7 +460,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   | h  |     |     |    |     |
+| h  |    | ② | h | ③ | h  |     | ④   |    |     |
 
 ## **Évolution de Carrière**
 
@@ -472,7 +472,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** hallebarde, plastron de cuir, uniforme
 
-#### **Hallebardier – Argent 3**
+#### ② **Hallebardier – Argent 3**
 
 **Compétences :** Escalade, Intimidation, Pari, Perception, Ragot, Survie en extérieur
 
@@ -482,7 +482,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** hallebarde de qualité, heaume, plastron métallique
 
-#### **Sergent hallebardier – Argent 5**
+#### ③ **Sergent hallebardier – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Intuition, Orientation
 
@@ -490,7 +490,7 @@ Soutien de toutes les armées impériales, les hallebardiers se retrouvent dans 
 
 **Possessions :** insigne du rang, uniforme de qualité
 
-#### **Capitaine hallebardier – Or 1**
+#### ④ **Capitaine hallebardier – Or 1**
 
 **Compétences :** Charme, Savoir (Guerre)
 
@@ -536,7 +536,7 @@ Ces joueurs d'épée forment l'élite emblématique de l'infanterie des Armées 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   |    |     |     | h  |     |
+| h  |    | h | ③ | ② |    |     | ④   | h  |     |
 
 ## **Évolution de Carrière**
 
@@ -546,13 +546,13 @@ Ces joueurs d'épée forment l'élite emblématique de l'infanterie des Armées 
 
 **Possessions :** plastron métallique, uniforme, zweihänder
 
-#### **Joueur d'épée – Argent 4**
+#### ② **Joueur d'épée – Argent 4**
 
 **Compétences :** Corps à Corps (Au choix), Intimidation, Pari, Perception, Savoir (Héraldique), Survie en extérieur **Talents :** Combat instinctif, Coup puissant, Étiquette (Soldats), Sans peur (Au choix)
 
 **Possessions :** armure de plates complète, grand chapeau à plumes
 
-#### **Sergent joueur d'épée – Or 1**
+#### ③ **Sergent joueur d'épée – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Intuition, Orientation
 
@@ -560,7 +560,7 @@ Ces joueurs d'épée forment l'élite emblématique de l'infanterie des Armées 
 
 **Possessions :** manuel sur l'art de combattre à la zweihänder, zweihänder, insigne de rang
 
-#### **Capitaine joueur d'épée – Or 2**
+#### ④ **Capitaine joueur d'épée – Or 2**
 
 **Compétences :** Charme, Savoir (Guerre)
 
@@ -612,7 +612,7 @@ La logistique des manœuvres militaires peut être presque incompréhensible. Te
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   |   | h  |     |     |    | h   |
+| h  |    |   | ④ | ③ | h  |     | ②   |    | h   |
 
 ## **Évolution de Carrière**
 
@@ -622,7 +622,7 @@ La logistique des manœuvres militaires peut être presque incompréhensible. Te
 
 **Talents :** Attirant, Baratiner, Combat déloyal, Insignifiant **Possessions :** sac de couchage, paquetage
 
-#### **Suiveur de camp – Bronze 4**
+#### ② **Suiveur de camp – Bronze 4**
 
 **Compétences :** Athlétisme, Discrétion (Rurale), Pari,
 
@@ -630,7 +630,7 @@ Projectiles (Au choix), Résistance, Subornation **Talents :** Brouet, Étiquett
 
 Nomade **Possessions :** chapeau de qualité, tente
 
-#### **Pillard chevronné – Argent 1**
+#### ③ **Pillard chevronné – Argent 1**
 
 **Compétences :** Calme, Intimidation, Intuition, Langue (Au choix)
 
@@ -638,7 +638,7 @@ Nomade **Possessions :** chapeau de qualité, tente
 
 **Possessions :** vêtements de qualité
 
-#### **Chef de camp – Argent 4**
+#### ④ **Chef de camp – Argent 4**
 
 **Compétences :** Commandement, Évaluation, **Talents :** Cœur vaillant, Exaltant, Obstiné, Orateur **Possessions :** cercle de suiveurs de camp, cheval avec selle et harnais
 

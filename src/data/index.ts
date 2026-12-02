@@ -970,9 +970,7 @@ export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBre
 /** Le dé du tableau PANNE DE VAPEUR, lu à l'appel. */
 export const steamBreakdownDie = (): DeDeTable => deDeTirageDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
-/** LOT 2 #422 : Navigation fluviale (MSRC 7) — pendant fluvial de `seaNavigation`, même patron
- *  d'export (référence LIVE au même fichier physique relu par `engine/riverNavigation.ts`). */
-export type RiverNavigationData = DatasetDe<typeof riverNavigationDef>;
+/** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
 
 /** Règles de négoce (#3433) : MDG 15 maritime, MSRC 13 terrestre — lues par `engine/seaVoyage.ts`,

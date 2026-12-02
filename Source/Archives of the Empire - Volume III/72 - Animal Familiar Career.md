@@ -10,11 +10,11 @@ Gifted Animal
 
 | WS | BS | S | T | I | Agi | Dex | Int | WP | Fel |
 |----|----|---|---|---|-----|-----|-----|----|-----|
-|    |    |   |   |   |     |     | h   | h  | h   |
+| ④  |    |   |   | ③ | ②   |     | h   | h  | h   |
 
 ## **Career Path**
 
-#### **Newly Bonded**
+#### h **Newly Bonded**
 
 **Skills:** Cool, Dodge, Entertain, Intuition, Language (Barnyard *or* Wilds), Outdoor Survival, Perception, Stealth (Rural *or* Urban)
 
@@ -22,7 +22,7 @@ Gifted Animal
 
 **Creature Traits:** Companion Trait (Species)
 
-#### **Animal Familiar**
+#### ② **Animal Familiar**
 
 **Skills:** Charm Animal, Navigation
 
@@ -30,7 +30,7 @@ Gifted Animal
 
 **Creature Traits:** Animal Telepathy, Messenger
 
-#### **Spirit Companion**
+#### ③ **Spirit Companion**
 
 **Skills:** Language (Any known by the Caster), Lore (Magic)
 
@@ -38,7 +38,7 @@ Gifted Animal
 
 **Creature Traits:** Sensory Sharing
 
-#### **Witchling**
+#### ④ **Witchling**
 
 **Skills:** Charm, Leadership
 

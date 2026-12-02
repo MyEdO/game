@@ -108,7 +108,7 @@ Avant que vous ne puissiez entreprendre une Activité *Opérations bancaires*, v
 
 # **80–82 : Émeutes**
 
-Les gens sont furieux contre les grands et les puissants ! Les Personnages de la Classe Courtisan ne peuvent entreprendre l'Activité *Revenus*, car quel que soit le nombre de gardes du corps qu'ils emploient, il est risqué pour eux de sortir de chez eux pour s'occuper de leurs affaires. De plus, tous les dépôts des banques réputées (voir l'Activité *Opérations bancaires* cidessous) doivent vérifier immédiatement si la violence et le désordre ont causé la faillite de leur banque. Cependant, les Joueurs qui tentent une Activité *Semer la dissension* reçoivent un bonus de +10 à tous les Tests associés.
+Les gens sont furieux contre les grands et les puissants ! Les Personnages de la Classe Courtisan ne peuvent entreprendre l'Activité *Revenus*, car quel que soit le nombre de gardes du corps qu'ils emploient, il est risqué pour eux de sortir de chez eux pour s'occuper de leurs affaires. De plus, tous les dépôts des banques réputées (voir l'Activité *Opérations bancaires* ci-dessous) doivent vérifier immédiatement si la violence et le désordre ont causé la faillite de leur banque. Cependant, les Joueurs qui tentent une Activité *Semer la dissension* reçoivent un bonus de +10 à tous les Tests associés.
 
 # **83–85 : Kleptomane**
 

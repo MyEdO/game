@@ -6,7 +6,7 @@ Nastassia est une espionne au service du baron Heinrich Todbringer. Elle opère 
 
 **Le Pouvoir derrière le Trône** propose aux MJ d'utiliser Nastassia pour fournir des informations aux Personnages si ces derniers peinent à faire la lumière sur les machinations de la Main Pourpre. Le profil présenté ici permet de faire de Nastassia un personnage à part entière, qui mène sa propre investigation parallèlement à celle du groupe. Heinrich n'est pas en ville, elle travaille donc seule pour déjouer un complot dont elle ne comprend pas encore toute l'étendue.
 
-Nastassia peut être utilisée pour pousser les Personnages à mener l'enquête à Middenheim. Dans ce cas, elle connaît l'existence du groupe depuis leurs exploits à Bögenhafen, grâce au rapport de l'un de ses agents sur place qui lui a fait part de l'arrivée d'un curieux groupe d'aventuriers posant des questions à propos de Johannes Teugen et semblant être à l'origine de la chute de celuici. Nastassia peut discrètement entrer en contact avec le groupe aux Armes du Templier (ou bien à l'auberge où les Personnages ont décidé de résider) en laissant une note sur l'un de leurs lits, leur suggérant de faire attention aux personnes derrière les nouveaux impôts.
+Nastassia peut être utilisée pour pousser les Personnages à mener l'enquête à Middenheim. Dans ce cas, elle connaît l'existence du groupe depuis leurs exploits à Bögenhafen, grâce au rapport de l'un de ses agents sur place qui lui a fait part de l'arrivée d'un curieux groupe d'aventuriers posant des questions à propos de Johannes Teugen et semblant être à l'origine de la chute de celui-ci. Nastassia peut discrètement entrer en contact avec le groupe aux Armes du Templier (ou bien à l'auberge où les Personnages ont décidé de résider) en laissant une note sur l'un de leurs lits, leur suggérant de faire attention aux personnes derrière les nouveaux impôts.
 
 #### NASTASSIA - AGENT SECRET HUMAIN (OR 1)
 
@@ -78,7 +78,7 @@ Au cours de ses investigations, Nastassia a récolté une multitude de renseigne
 
 **Dieter Schmiedehammer, Champion :** elle l'a observé de près et, n'ayant rien remarqué de négatif chez lui, elle l'apprécie. Elle sait qu'il a l'intention de laisser sa place à quelqu'un d'autre. Elle s'étonne de son enthousiasme vis-à-vis des taxes et soupçonne qu'il s'agit de l'œuvre de Klaglich, mais elle n'a pas encore découvert que Dieter était hypnotisé.
 
-**Rallane Lafarel, Ménestrel :** il n'est pas stupide au point d'avoir suggéré la création de l'impôt nain, mais l'existence de celuici n'a pas l'air de le déranger plus que cela, étant donné qu'il n'aime pas les nains. Son amitié avec Emmanuelle Schlagen est intéressante, et il semblerait qu'il soit au courant de sa liaison avec Ar-Ulric.
+**Rallane Lafarel, Ménestrel :** il n'est pas stupide au point d'avoir suggéré la création de l'impôt nain, mais l'existence de celui-ci n'a pas l'air de le déranger plus que cela, étant donné qu'il n'aime pas les nains. Son amitié avec Emmanuelle Schlagen est intéressante, et il semblerait qu'il soit au courant de sa liaison avec Ar-Ulric.
 
 **Katarina Todbringer, « Princesse » :** la Princesse est plus intelligente qu'elle ne s'en donne l'air, mais elle a un faible pour les hommes séduisants et romantiques. Les autres PNJ la considèrent peut-être comme une sotte, mais la plupart d'entre eux ne se rendent pas compte à quel point le Graf se soucie de son opinion.
 

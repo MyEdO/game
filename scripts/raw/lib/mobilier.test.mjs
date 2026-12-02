@@ -2,7 +2,8 @@
 // les trois familles de sites (onglet seul, folios de tête, onglet mot), l'exclusion des en-têtes de PROFIL et des numéros de CHAPITRE, le retrait d'un jeton.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { chiffresDes, exempter, exemptionsFausses, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
+import { chiffresDes, fenetreDe, sansJeton, sitesDeMobilier, sitesDuFichier } from './mobilier.mjs'
+import { exempter, exemptionsFausses } from '../../guards/lib/exemptionsAuSite.mjs'
 
 const ONGLETS = [{ chiffre: 'I', pages: [3, 7] }, { chiffre: 'II', pages: [23, 41] }, { chiffre: 'III', pages: [43, 107] }]
 
@@ -92,6 +93,7 @@ test('sansJeton : une espace entre deux textes, rien en bord de ligne ; la cellu
   assert.equal(sansJeton('# V **EXAMPLE OUTCOMES**', 2, 'V'), '# **EXAMPLE OUTCOMES**')
   assert.equal(sansJeton('carry sceptres to XI indicate', 18, 'XI'), 'carry sceptres to indicate')
   assert.equal(sansJeton('| TITRE | V |', 10, 'V'), '| TITRE |   |')
+  assert.equal(sansJeton('<span id="page-160-0"></span>| TITRE | V |', 39, 'V'), '<span id="page-160-0"></span>| TITRE |   |')
   assert.equal(sansJeton('<span id="page-38-0"></span>II You may', 28, 'II'), '<span id="page-38-0"></span>You may')
   assert.throws(() => sansJeton('abc', 0, 'V'), /absent/)
 })

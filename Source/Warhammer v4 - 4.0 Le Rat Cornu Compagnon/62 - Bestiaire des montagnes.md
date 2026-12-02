@@ -51,7 +51,7 @@ Une fois qu'elle est en possession de sa victime, l'araignée l'achève avec une
 
 # **Grand aigle**
 
-Les grands aigles sont les plus grands oiseaux de proie de l'Empire. Avec leurs serres acérées et leur envergure de plus de 10 mètres, ces oiseaux sont des prédateurs redoutables. Il s'agit d'une race ancienne, qui planait déjà au-dessus des montagnes du Vieux Monde bien avant l'arrivée des humains. La plupart d'entre eux nichent dans les Montagnes Grises, mais quelquesuns vivent dans les Montagnes du Bord du Monde et une poignée dans les Montagnes du Milieu.
+Les grands aigles sont les plus grands oiseaux de proie de l'Empire. Avec leurs serres acérées et leur envergure de plus de 10 mètres, ces oiseaux sont des prédateurs redoutables. Il s'agit d'une race ancienne, qui planait déjà au-dessus des montagnes du Vieux Monde bien avant l'arrivée des humains. La plupart d'entre eux nichent dans les Montagnes Grises, mais quelques-uns vivent dans les Montagnes du Bord du Monde et une poignée dans les Montagnes du Milieu.
 
 Ils sont extrêmement intelligents et on raconte même que certains de leurs aînés sont capables de parler la langue des elfes. Dans tous les cas, ils sont particulièrement bien disposés à l'égard des elfes sylvains. Leur vision est si perçante qu'ils peuvent voir clairement les mouvements des animaux se déplaçant au sol jusqu'à 3 milles de distance. Ils sont connus pour fondre sur leur proie de très haut, s'abattant comme la foudre sur la malheureuse victime avant même qu'elle ne prenne conscience du danger qui plane au-dessus d'elle.
 

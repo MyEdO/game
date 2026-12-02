@@ -3,6 +3,7 @@
  * d'un autre format est refusée, une save chargée ouvre une partie (`creerPartie`) avec ses règles maison, et le
  * refus d'écrire se décide ici.
  */
+import { sousLeBanc } from './save.testkit';
 import { combattantDeTest } from '../../engine/combattantDeTest.testkit';
 import { effectiveArmourAt } from '../../engine/characteristics';
 import { tickDurations } from '../../engine/conditions';
@@ -52,7 +53,7 @@ const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persist
 
 describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte', () => {
   it('ses clés sont celles de l’état initial du jeu, hors ce que le jeu déclare et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
-    const save = snapshotSave(etatDUnHote(), '2026-10-27T00:00:00.000Z', { 'regle-x': true });
+    const save = snapshotSave({ ...etatDUnHote(), catalogue: composerLeJeu({ 'regle-x': true }) }, '2026-10-27T00:00:00.000Z');
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
@@ -63,13 +64,13 @@ describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte',
 
   it('le mémo de pli d’une étape à table ne part pas', () => {
     const etat = { ...etatInitialDuJeu(), pendingCascade: { steps: [{ id: 's', foldMemo: { secret: 1 } }] } } as unknown as EtatDeJeu;
-    expect(JSON.stringify(snapshotSave(etat, 'x').data.pendingCascade)).not.toMatch(/foldMemo/);
+    expect(JSON.stringify(snapshotSave(sousLeBanc(etat), 'x').data.pendingCascade)).not.toMatch(/foldMemo/);
   });
 });
 
 describe('lireSave — format courant', () => {
   it('refuse la save de l’empreinte qui précède les événements racontés en données (#4574), relit la courante', () => {
-    const courante = snapshotSave({ ...etatInitialDuJeu(), meneurChoisi: 'b' }, '2026-11-23T06:30:00.000Z');
+    const courante = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), meneurChoisi: 'b' }), '2026-11-23T06:30:00.000Z');
     expect(lireSave(exporterLaSauvegarde(courante), null)).toEqual(courante);
     expect(lireSave(exporterLaSauvegarde({ ...courante, version: 'e5850d7c5e152ce4' }), null)).toBe('autreFormat');
   });
@@ -118,7 +119,7 @@ describe('lireSave — format courant', () => {
   });
 
   it('refuse le format qui incluait les PA du Trait dans l’instantané d’armure', () => {
-    const save = snapshotSave(etatInitialDuJeu(), '2026-11-21T06:30:00.000Z');
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-21T06:30:00.000Z');
     const fiche = combattantDeTest({ kind: 'heros', traits: [{ id: 'armure', value: 2, matiere: 'peau' }] });
     const ancienPorteur = { ...fiche, armour: emptyArmour(2) };
     const ancienne = { ...save, version: '53cdffa19bea1f90', data: { ...save.data, party: [ancienPorteur] } };
@@ -145,7 +146,7 @@ describe('lireSave — format courant', () => {
       items: [arme],
       details: { age: 24, eyes: [{ id: 'bleu', colonne: 'humain' }], hair: { label: 'Brun clair' } },
     });
-    const courante = snapshotSave({ ...etatInitialDuJeu(), party: [porteur] }, '2026-11-21T06:30:00.000Z');
+    const courante = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [porteur] }), '2026-11-21T06:30:00.000Z');
 
     expect(lireSave(exporterLaSauvegarde(courante), null)).toEqual(courante);
   });
@@ -163,7 +164,7 @@ describe('lireSave — reprise ou refus', () => {
       kind: 'heros',
       details: { eyes: [{ id: 'gris-pale', colonne: 'elfe-sylvain' }, { id: 'gris-pale', colonne: 'elfe-sylvain' }] },
     });
-    const save = snapshotSave({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }, '2026-11-21T06:30:00.000Z');
+    const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [hautElfe, elfeSylvain] }), '2026-11-21T06:30:00.000Z');
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(lue);
     const { etat } = chargerLaSave(lue);
@@ -171,7 +172,7 @@ describe('lireSave — reprise ou refus', () => {
   });
 
   it('une save écrite par `snapshotSave` se relit telle quelle ; d’un autre format, refusée', () => {
-    const save = JSON.parse(JSON.stringify(snapshotSave(etatInitialDuJeu(), 'x'))) as SaveGame;
+    const save = JSON.parse(JSON.stringify(snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x'))) as SaveGame;
     expect(lireSave(JSON.stringify(save), null)).toEqual(save);
     expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }), null)).toBe('autreFormat');
   });
@@ -185,24 +186,24 @@ describe('lireSave — reprise ou refus', () => {
       routeId: 'traversee', fromPlaceId: lieuDeTest('a'), toPlaceId: lieuDeTest('b'), km: 25, kmDone: 0, mode: 'mer',
       hoursPerDay: 6, interrupted: false, vehicle,
     };
-    const courante = snapshotSave({ ...base, vessel, travelPlan }, 'x');
+    const courante = snapshotSave(sousLeBanc({ ...base, vessel, travelPlan }), 'x');
     const relue = lireSave(exporterLaSauvegarde(courante), null);
     if (typeof relue === 'string') throw new Error(relue);
     expect(chargerLaSave(relue).etat.travelPlan?.vehicle).toMatchObject({ creatureId: vehicleId, milieuNaval: 'maritime' });
 
-    const ancienne = snapshotSave({ ...base, vessel: { ...vessel, vehicleId: 'barge' } }, 'x');
+    const ancienne = snapshotSave(sousLeBanc({ ...base, vessel: { ...vessel, vehicleId: 'barge' } }), 'x');
     for (const version of ['75cda557adb5237f', 'a198864262579dc1']) {
       expect(lireSave(exporterLaSauvegarde({ ...ancienne, version }), null), `format ${version}`).toBe('autreFormat');
     }
   });
 
   it('refuse le format qui persistait les semaines de sept jours et les anciennes Cartes marines (#2404)', () => {
-    const save = snapshotSave(etatInitialDuJeu(), '2026-11-20T00:00:00.000Z');
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-11-20T00:00:00.000Z');
     expect(lireSave(exporterLaSauvegarde({ ...save, version: '188b93914cd22280' }), null)).toBe('autreFormat');
   });
 
   it('la lecture rend la save exportée, ou la cause du refus', () => {
-    const save = snapshotSave(etatInitialDuJeu(), '2026-10-27T00:00:00.000Z');
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), '2026-10-27T00:00:00.000Z');
     expect(lireSave(exporterLaSauvegarde(save), null)).toEqual(save);
     expect(lireSave('{pas du json', null)).toBe('illisible');
     expect(lireSave(JSON.stringify({ ...save, version: 'autre-format' }), null)).toBe('autreFormat');
@@ -219,12 +220,12 @@ it('charge les anciens registres dans les bornes de l’effectif, avec la solde 
     recueillisSansSolde: [{ roleId: 'navigateur', count: 2 }],
   };
   const pendingCouncil = { today: 7, wageBrass: 12 * 288, phase: 'choix' as const };
-  const charge = chargerLaSave(snapshotSave({ ...base, vessel, pendingCouncil }, 'x')).etat;
+  const charge = chargerLaSave(snapshotSave(sousLeBanc({ ...base, vessel, pendingCouncil }), 'x')).etat;
   expect(charge.vessel).toEqual({ ...vessel, crew: [{ roleId: 'mousse', count: 10 }], recueillisSansSolde: [] });
   expect(charge.pendingCouncil).toEqual({ ...pendingCouncil, wageBrass: 10 * 288 });
 
   const valide = { ...vessel, crew: [{ roleId: 'mousse', count: 8 }] };
-  const chargeValide = chargerLaSave(snapshotSave({ ...base, vessel: valide }, 'x')).etat;
+  const chargeValide = chargerLaSave(snapshotSave(sousLeBanc({ ...base, vessel: valide }), 'x')).etat;
   expect(chargeValide.vessel).toEqual(valide);
 });
 
@@ -234,7 +235,7 @@ describe('lireSave — la porte des scènes (`parseSceneDeProjet`)', () => {
   const texteDeSave = (): string => {
     const scene = conditionsEtendues.construire(idsDeTest, CAT).scene;
     const campaignDoc = { scenes: [scene], narratif: { presetsPnj: [] }, startSceneId: scene.id, projet: null };
-    return exporterLaSauvegarde(snapshotSave({ ...etatInitialDuJeu(), scene, campaignDoc } as unknown as EtatDeJeu, 'x'));
+    return exporterLaSauvegarde(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene, campaignDoc } as unknown as EtatDeJeu), 'x'));
   };
 
   it('une save dont les scènes passent la porte se relit', () => {
@@ -252,7 +253,10 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   it('ouvre une partie sur l’état chargé, écran campagne, session réseau neuve, règles maison posées', () => {
     const r = OPTIONAL_RULES.find((x) => x.kind === 'flag')!;
     const avant = { ...etatInitialDuJeu(), flags: { 'quete-x': true }, gameTime: 12345, net: { ...initialNet(), mode: 'hote' as const, roomCode: 'ABCDEF' } };
-    const save = JSON.parse(JSON.stringify(snapshotSave(avant, 'x', { [r.id]: !r.default }))) as SaveGame;
+    const ouverte = creerPartie(avant, { ...ENTREES, catalogue: composerLeJeu({ [r.id]: !r.default }) });
+    const save = JSON.parse(JSON.stringify(snapshotSave(ouverte.etat(), 'x'))) as SaveGame;
+    ouverte.fermer();
+    expect(save.rules[r.id], 'la save porte les règles de la partie').toBe(!r.default);
     const { etat, regles, retraits } = chargerLaSave(save);
     expect(retraits).toBeNull();
     expect([etat.screen, etat.flags, etat.gameTime]).toEqual(['campaign', { 'quete-x': true }, 12345]);
@@ -296,14 +300,14 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   });
 
   it('une save dont l’état du tirage n’est pas une graine (entier de 0 à 2³²−1) est refusée', () => {
-    const save = snapshotSave(etatInitialDuJeu(), 'x');
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     expect(typeof lireSave(JSON.stringify(save), null), 'témoin : la save telle qu’écrite se lit').toBe('object');
     for (const tirage of [1.5, -1, 2 ** 32, '7', null]) expect(lireSave(JSON.stringify({ ...save, tirage }), null), String(tirage)).toBe('autreFormat');
   });
 
   it('élague les règles et les États hors du registre, et les nomme', () => {
     const connu = conditionIds()[0];
-    const save = { ...snapshotSave(etatInitialDuJeu(), 'x'), rules: { 'regle-hors-registre': true } } as SaveGame;
+    const save = { ...snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x'), rules: { 'regle-hors-registre': true } } as SaveGame;
     save.data = { ...save.data, party: [heros('h', connu, 'etat-hors-registre')] as unknown as SaveGame['data']['party'] };
     const { etat, regles, retraits } = chargerLaSave(save);
     expect(regles).toEqual({});
@@ -314,21 +318,21 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   it('retire ENTIER le Trait psychologique dont la Cible est hors de `groups.json`, la nomme, garde le reste (LDB 21 l.17-21)', () => {
     const connu = conditionIds()[0];
     const animosite = { type: 'animosite', cible: ciblePsy.groupe('skaven') };
-    const save = snapshotSave(etatInitialDuJeu(), 'x');
+    const save = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     const h = { ...heros('h', connu), psychTraits: [{ type: 'haine', cible: ciblePsy.groupe('groupe-hors-registre') }, animosite, { type: 'trauma' }] };
     save.data = { ...save.data, party: [h] as unknown as SaveGame['data']['party'] };
     const { etat, retraits } = chargerLaSave(save);
     expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
     expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'] });
-    const intacte = snapshotSave(etatInitialDuJeu(), 'x');
+    const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();
   });
 
   it('les Terreurs subies d’un héros traversent l’écriture et la relecture de la save (ADE II 09 l.9)', () => {
     const terreursSubies = [{ brise: 2, groupes: ['skaven'] }, { brise: 1, groupes: [] }];
-    const save = snapshotSave({ ...etatInitialDuJeu(), party: [{ ...heros('h'), terreursSubies }] as unknown as EtatDeJeu['party'] }, 'x');
+    const save = snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), party: [{ ...heros('h'), terreursSubies }] as unknown as EtatDeJeu['party'] }), 'x');
     const lue = lireSave(exporterLaSauvegarde(save), null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     expect(chargerLaSave(lue).etat.party[0].terreursSubies).toEqual(terreursSubies);
@@ -336,15 +340,15 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
 
   it('une assise d’un héros absent du groupe est élaguée ; une scène sans assise n’en gagne pas le champ', () => {
     const sans = emptyScene('scene-sans-assise', 4, 4);
-    expect('seatAssignments' in chargerLaSave(snapshotSave({ ...etatInitialDuJeu(), scene: sans }, 'x')).etat.scene!).toBe(false);
+    expect('seatAssignments' in chargerLaSave(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: sans }), 'x')).etat.scene!).toBe(false);
     const avec = { ...emptyScene('scene-assise', 4, 4), seatAssignments: { 'table-absente': { 'place-1': { kind: 'groupe' as const, rang: 0 } } } };
-    expect(chargerLaSave(snapshotSave({ ...etatInitialDuJeu(), scene: avec }, 'x')).etat.scene!.seatAssignments).toEqual({});
+    expect(chargerLaSave(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), scene: avec }), 'x')).etat.scene!.seatAssignments).toEqual({});
   });
 
   it('re-dérive la couche narrative du paquet de campagne', () => {
     const narratif = { chapitres: [] } as unknown as NonNullable<EtatDeJeu['campaignNarratif']>;
     const campaignDoc = { scenes: [emptyScene('scene-du-paquet', 4, 4)], narratif, startSceneId: 'scene-du-paquet', projet: null };
-    expect(chargerLaSave(snapshotSave({ ...etatInitialDuJeu(), campaignDoc }, 'x')).etat.campaignNarratif).toEqual(narratif);
+    expect(chargerLaSave(snapshotSave(sousLeBanc({ ...etatInitialDuJeu(), campaignDoc }), 'x')).etat.campaignNarratif).toEqual(narratif);
   });
 });
 

@@ -35,7 +35,7 @@ Les rares érudits qui ont appris l'existence des Chevaucheurs de blaireau grâc
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  |     | h   |    |     |
+| ②  | h  | ③ |   |   | h  |     | h   |    | ④   |
 
 ## **Évolution de Carrière**
 
@@ -47,7 +47,7 @@ Les rares érudits qui ont appris l'existence des Chevaucheurs de blaireau grâc
 
 précision **Possessions :** sac à dos, veste de cuir, fronde, blaireau apprivoisé avec selle et harnais
 
-#### **Chevaucheur de blaireau - Argent 3**
+#### ② **Chevaucheur de blaireau - Argent 3**
 
 **Compétences :** Charme, Corps à corps (Base), Orientation,
 
@@ -55,7 +55,7 @@ Projectiles (Entraves), Résistance, Soin aux animaux **Talents :** Cœur vailla
 
 ou d'entraves
 
-#### **Sergent blaireau - Argent 5**
+#### ③ **Sergent blaireau - Argent 5**
 
 **Compétences :** Corps à corps (Cavalerie), Intimidation,
 
@@ -65,7 +65,7 @@ Pistage, Survie en extérieur
 
 **Possessions :** caparaçon pour blaireau (2 PA sur la tête et le torse), arme de corps à corps (base *ou* cavalerie)
 
-#### **Maître blaireau - Or 1**
+#### ④ **Maître blaireau - Or 1**
 
 **Compétences :** Commandement, Résistance à l'alcool **Talents :** Effrayant, Exaltant, Frappe blessante,
 
@@ -88,7 +88,7 @@ Les Chevaucheurs de blaireau sont trop peu nombreux pour former une unité de ca
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  |     |     | h  |     |
+| ③  | h  |   | ④ |   | h  |     | ②   | h  |     |
 
 ## **Évolution de Carrière**
 
@@ -98,7 +98,7 @@ Les Chevaucheurs de blaireau sont trop peu nombreux pour former une unité de ca
 
 **Talents :** Cœur vaillant, Distraire, Frappe précise, Tir rapide **Possessions :** sac à dos, tente, carte de la région, fronde avec 10 pierres, outils professionnels (même spécialisation que Métier)
 
-#### **Gardechamps – Argent 1**
+#### ② **Gardechamps – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Base), Esquive, Résistance à l'alcool, Signes secrets (Éclaireurs), Survie en extérieur
 
@@ -106,13 +106,13 @@ Les Chevaucheurs de blaireau sont trop peu nombreux pour former une unité de ca
 
 **Possessions :** veste de cuir, arme simple, lanterne et huile
 
-#### **Sergent Gardechamps – Argent 3**
+#### ③ **Sergent Gardechamps – Argent 3**
 
 **Compétences :** Calme, Piégeage, Résistance, Savoir (Nécromancie)
 
 **Talents :** Dur à Cuire, Nomade, Véloce, Vision nocturne **Possessions :** chemise de mailles de bonne qualité, escouade de Gardes novices
 
-#### **Capitaine Gardechamps – Argent 5**
+#### ④ **Capitaine Gardechamps – Argent 5**
 
 **Compétences :** Commandement, Savoir (Art de la guerre) **Talents :** Exaltant, Robuste, Sans peur (Morts-vivants), Savant (Terrain du Moot)
 
@@ -133,13 +133,13 @@ Les Gardechamps qui patrouillent le long des frontières sont au cœur de l'acti
 
 – Snori Brakisson pendant la création d'une nouvelle route marchande entre Ubersreik et son clan des Montagnes Grises
 
-Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le terrain, loin de toute civilisation. Cependant, leur proximité avec la nature ne les rend pas plus sauvages, contrairement aux itinérants humains et halflings (mais pas elfes, qui ont toujours été *« des sauvages qui adorent les arbres »*) : les Patrouilleurs des karak restent fidèles à leur peuple. Les montagnes sont brutales et sans pitié, et la seule manière de vivre en « harmonie » avec elles serait d'abandonner son peuple et ses traditions, ce qui ne viendrait même pas à l'esprit de tout nain digne de ce nom. Les Patrouilleurs des karak ne se soumettent pas à la nature : ils la domptent. Certains Patrouilleurs dressent un compagnon animal comme un chien, un rapace ou même une robuste chèvre des montagnes, à la fois pour leur tenir compagnie et pour les aider à explorer ou
+Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le terrain, loin de toute civilisation. Cependant, leur proximité avec la nature ne les rend pas plus sauvages, contrairement aux itinérants humains et halflings (mais pas elfes, qui ont toujours été *« des sauvages qui adorent les arbres »*) : les Patrouilleurs des karak restent fidèles à leur peuple. Les montagnes sont brutales et sans pitié, et la seule manière de vivre en « harmonie » avec elles serait d'abandonner son peuple et ses traditions, ce qui ne viendrait même pas à l'esprit de tout nain digne de ce nom. Les Patrouilleurs des karak ne se soumettent pas à la nature : ils la domptent. Certains Patrouilleurs dressent un compagnon animal comme un chien, un rapace ou même une robuste chèvre des montagnes, à la fois pour leur tenir compagnie et pour les aider à explorer ou à chasser.
 
 #### **Schéma de progression du Patrouilleur des karak**
 
-| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc | à chasser. |
-|----|----|---|---|---|----|-----|-----|----|-----|------------|
-| h  |    | h | h |   |    |     |     |    |     |            |
+| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+|----|----|---|---|---|----|-----|-----|----|-----|
+| h  | ②  | h | h |   | ③  |     | ④   |    |     |
 
 ## **Évolution de Carrière**
 
@@ -151,11 +151,11 @@ Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le ter
 
 **Possessions :** sac à dos, arme simple, veste de cuir, outils professionnels (Cartographe)
 
-#### **Patrouilleur des karak – Argent 1**
+#### ② **Patrouilleur des karak – Argent 1**
 
 **Compétences :** Emprise sur les animaux, Intuition, Pistage, Projectiles (Poudre noire), Signes secrets (Éclaireurs, Ranger) **Talents :** Coup puissant, Flairer les ennuis, Grimpeur, Nomade **Possessions :** arme à poudre noire avec munitions, grappin et corde
 
-#### **Gardien des routes des karak – Argent 2**
+#### ③ **Gardien des routes des karak – Argent 2**
 
 **Compétences :** Discrétion (Souterraine), Orientation, Piégeage, Savoir (Ingénierie)
 
@@ -163,7 +163,7 @@ Les Patrouilleurs des karak passent souvent plusieurs mois d'affilée sur le ter
 
 **Possessions :** outils (Maçonnerie)
 
-#### **Arpenteur des karak – Argent 4**
+#### ④ **Arpenteur des karak – Argent 4**
 
 **Compétences :** Calme, Langue (au choix)
 
@@ -180,7 +180,7 @@ de nombreux voyages
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  |     | h   |    |     |
+| ③  | h  | ④ |   |   | h  | ②   | h   |    |     |
 
 ## **Évolution de Carrière**
 
@@ -192,7 +192,7 @@ de nombreux voyages
 
 **Possessions :** sac à dos, cape à capuche, arc long et 10 flèches, outils professionnels (Fabricant d'arcs)
 
-#### **Rôdeur fantôme – Bronze 5**
+#### ② **Rôdeur fantôme – Bronze 5**
 
 **Compétences :** Athlétisme, Corps à corps (Base), Emprise sur les animaux, Piégeage, Pistage, Signes secrets (Ranger) **Talents :** Affinité avec les animaux, Grimpeur, Sens de
 
@@ -200,7 +200,7 @@ l'orientation, Tir rapide
 
 **Possessions :** arc elfique et 10 flèches fabriquées par le Personnage, assortiment de pièges, veste de cuir
 
-#### **Esprit du vent – Argent 1**
+#### ③ **Esprit du vent – Argent 1**
 
 **Compétences :** Calme, Esquive, Natation, Résistance
 
@@ -208,7 +208,7 @@ l'orientation, Tir rapide
 
 **Possessions :** arc elfique et armure de cuir avec au moins 1 Atout chacun, 10 flèches elfiques
 
-#### **Courroux de la forêt – Argent 3**
+#### ④ **Courroux de la forêt – Argent 3**
 
 **Compétences :** Intimidation, Langue (au choix)
 

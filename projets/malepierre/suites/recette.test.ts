@@ -1,17 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  apresLeGeste,
-  brouillonDeLaPartie,
-  exporterLaSauvegarde,
-  lireSave,
-  pagesDeCreation,
-  refusDeLaPage,
-  rubriquesDeLaPage,
-  type CreatorDraft,
-  type GesteDuBrouillon,
-  type PageDeCreation,
-  type SaveGame,
-} from '../../../src/noyau';
+import { brouillonDeLaPartie, exporterLaSauvegarde, lireSave, type SaveGame } from '../../../src/noyau';
+import { validateScene } from '../../../src/noyau/validateScene';
 import { buildScene } from '../../../src/noyau/mapSpec';
 import type { Scene } from '../../../src/noyau/monde/scene';
 import type { Combatant } from '../../../src/engine/types';
@@ -21,6 +10,9 @@ import { toBrass } from '../../../src/engine/money';
 import { testValue } from '../../../src/engine/skills';
 import { ouvrir, recharger, sauver } from '../partie';
 import { FOUILLES, RANGEES, poserLaTableDesSites } from '../../../src/noyau/sites.testkit';
+import { brouillonMene, deuxBandes } from './bandes.testkit';
+import { livrerBataille } from '../bataille';
+import { ruines } from '../ruines';
 
 const DATE = '2026-01-01T00:00:00.000Z';
 
@@ -29,32 +21,6 @@ function relue(save: SaveGame): SaveGame {
   const lue = lireSave(exporterLaSauvegarde(save), null);
   if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
   return lue;
-}
-
-/** Les gestes que la page `p` du brouillon `d` offre : ses boutons non refusés et non pressés, puis les options non
- *  refusées et non choisies de ses choix. */
-function gestesOfferts(d: CreatorDraft, p: PageDeCreation): GesteDuBrouillon[] {
-  const rubriques = rubriquesDeLaPage(d, p);
-  return [
-    ...rubriques.flatMap((r) => (r.genre === 'geste' && !r.refus && !r.presse ? [r.geste] : [])),
-    ...rubriques.flatMap((r) => (r.genre === 'choix' ? r.options.filter((o) => !o.refus && !o.choisie).map((o) => o.geste) : [])),
-  ];
-}
-
-/** Le brouillon `d` mené page après page, chacune par le premier geste offert qu'elle n'a pas encore joué, jusqu'à ce
- *  qu'elle se quitte. */
-function brouillonMene(d: CreatorDraft): CreatorDraft {
-  let mene = d;
-  for (const p of pagesDeCreation(mene)) {
-    const joues = new Set<string>();
-    while (refusDeLaPage(mene, p) !== null) {
-      const geste = gestesOfferts(mene, p).find((g) => !joues.has(JSON.stringify(g)));
-      if (!geste) throw new Error(`page ${p} : ${refusDeLaPage(mene, p)}`);
-      joues.add(JSON.stringify(geste));
-      mene = apresLeGeste(mene, geste);
-    }
-  }
-  return mene;
 }
 
 describe('recette du projet malepierre', () => {
@@ -81,15 +47,9 @@ describe('recette du projet malepierre', () => {
   });
 
   it('deux bandes se recrutent par les gestes du noyau, chaque membre après le chef à gages payés d’avance par sa compagnie, la bande du joueur au groupe jusqu’à 15, la bande adverse dans sa compagnie, et reviennent de la sauvegarde', () => {
-    const o = ouvrir(11);
-    expect(o.partie.envoyer({ type: 'creerLaCompagnie', args: ['Bande adverse'] }).issue).toBe('appliquee');
-    const adverse = o.partie.etat().compagnies.find((c) => c.id !== o.partie.etat().compagnieDuGroupe)!;
-    const recruter = (i: number, chef: boolean, compagnie?: string) =>
-      o.partie.envoyer({ type: 'recruterLeHeros', args: [{ brouillon: brouillonMene(brouillonDeLaPartie(11, i)) }, compagnie, chef ? {} : { aGages: true }] }).issue;
-    for (let i = 0; i < 15; i++) expect(recruter(i, i === 0), `recrue ${i} de la bande du joueur`).toBe('appliquee');
-    for (let i = 15; i < 20; i++) expect(recruter(i, i === 15, adverse.id), `recrue ${i} de la bande adverse`).toBe('appliquee');
+    const { o, adversaire } = deuxBandes(11, [15, 5]);
     const s = o.partie.etat();
-    const bandeAdverse = s.compagnies.find((c) => c.id === adverse.id)!.reserve.map((m) => m.heros);
+    const bandeAdverse = s.compagnies.find((c) => c.id === adversaire.compagnie)!.reserve.map((m) => m.heros);
     expect([s.party.length, bandeAdverse.length]).toEqual([15, 5]);
     for (const h of [...s.party, ...bandeAdverse]) {
       expect(h.progression, `${h.label} n’est pas créé en 5e`).toBe('5e');
@@ -160,4 +120,22 @@ describe('recette du projet malepierre', () => {
     expect(site?.closes).toEqual([FOUILLES.sansTest]);
     expect(recharger(relue(sauver(o, DATE))).partie.etat().site).toEqual(site);
   });
+  for (const graine of [1, 2, 3]) {
+    it(`graine ${graine} : la bande du joueur et la bande adverse, quinze contre quinze, se livrent bataille dans les ruines jusqu’à la victoire ou la défaite, les deux camps sur le plateau, et la partie revient de la sauvegarde`, () => {
+      expect(validateScene([ruines()]).filter((w) => w.level === 'error')).toEqual([]);
+      const { o, adversaire } = deuxBandes(graine, [15, 15]);
+      try {
+        const groupe = o.partie.etat().party.map((h) => h.id);
+        const issue = livrerBataille(o, adversaire);
+        expect(['victoire', 'defaite'], `la bataille finit en ${issue.issue}`).toContain(issue.issue);
+        const vus = new Set(issue.pas.flatMap((p) => p.plateau.map((c) => `${c.camp}:${c.id}`)));
+        expect([groupe.every((id) => vus.has(`heros:${id}`)), adversaire.membres.every((id) => vus.has(`ennemi:${id}`))], 'un combattant d’une bande n’est jamais vu dans son camp').toEqual([true, true]);
+        const s = o.partie.etat();
+        const rechargee = recharger(relue(sauver(o, DATE))).partie.etat();
+        expect([rechargee.party, rechargee.compagnies, rechargee.compagnieDuGroupe]).toEqual([s.party, s.compagnies, s.compagnieDuGroupe]);
+      } finally {
+        o.partie.fermer();
+      }
+    }, 180_000); // banc : trente héros créés puis quinze contre quinze en cadence auto (MyEdO/game#5203)
+  }
 });

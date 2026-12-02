@@ -108,6 +108,11 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const get = () => banc.getState();
+
+function permettreLeSuccesDEquipageAZero(): void {
+  const { catalogue } = get();
+  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, 'equipage-zero-dr-succes': true } }));
+}
 const set: Banc['setState'] = (e) => banc.setState(e);
 
 const seaMap: WorldMap = {
@@ -436,7 +441,6 @@ describe('journée en mer — la journée est UNE cascade `purpose:travelDay` (#
  */
 describe('Test d’équipage par CASCADE — seuil de succès injecté par le flux naval (MDG 14 l.13, #1019)', () => {
   beforeEach(freshState);
-  afterEach(() => resetRule('equipage-zero-dr-succes'));
 
   /** Avance la journée jusqu'à l'étape d'équipage `kind` (non encore jouée), et la rend. */
   function driveToCrewStep(kind: string): CascadeStep | undefined {
@@ -475,7 +479,7 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
   });
 
   it('DR total 0 → SUCCÈS sous la règle optionnelle « 0 DR compte comme un succès » (l.13, 2ᵉ phrase)', () => {
-    setRule('equipage-zero-dr-succes', true);
+    permettreLeSuccesDEquipageAZero();
     const r = crewStepAtZero();
     expect(r.sl).toBe(0);
     expect(r.success).toBe(true); // le bord qui manquait avant l'injection
@@ -803,7 +807,7 @@ describe('Infestation de rats géants — Extermination des nuisibles Complexe (
 
 describe('Infestation — les rats attaquent sur une étape d’Extermination à DR négatif (MDG 15 l.161-164, l.176-178)', () => {
   beforeEach(freshState);
-  afterEach(() => { resetRule('test-etendu-dr-minimum'); resetRule('equipage-zero-dr-succes'); });
+  afterEach(() => resetRule('test-etendu-dr-minimum'));
 
   /** La journée de mer RÉELLE sous l'Infestation `ligne` de la donnée (son op appliquée par son Flow) : le d100 de
    *  chaque rangée de l'Extermination POSÉ à `d100(cible)`, la graine `graine` posée au moment de ce jet (elle tire
@@ -886,7 +890,7 @@ describe('Infestation — les rats attaquent sur une étape d’Extermination à
 
   it('réussite à DR 0, `test-etendu-dr-minimum` activée : l’étape compte +1 DR, aucune attaque (LDB 12 l.185 ; MDG 14 l.13)', () => {
     setRule('test-etendu-dr-minimum', true);
-    setRule('equipage-zero-dr-succes', true);
+    permettreLeSuccesDEquipageAZero();
     const s = journeeInfestee('infestation-de-rats', (cible) => cible, 3);
     expect(s.vessel!.infestation!.progres).toBe(1);
     expect(etapesDAttaques(s)).toEqual([]);
@@ -2857,8 +2861,11 @@ describe('Relâche à terre — #185 (choix joueur AVANT événement de port, MD
   it('relâche ACCORDÉE (défaut) : Embrigadement se produit normalement (2d10 marins perdus, MDG 15 l.245)', () => {
     moodMinus1();
     resolvePortArrival(get, set, undefined, seq(1, 1, 1, 1), true);
-    expect(get().vessel!.crewLost).toBeGreaterThanOrEqual(2);
-    expect(get().vessel!.crewLost).toBeLessThanOrEqual(15); // cogue : effectif nominal 15
+    const enleves = get().pendingCascade!.participants[get().pendingCascade!.cursor];
+    expect([enleves.kind, enleves.de?.spec], 'les 2d10 enlevés tombent à la porte').toEqual(['valeurLieeDe', { n: 2, sides: 10 }]);
+    get().jetImposerLeResultat('cascadeTirage', 7, enleves.id);
+    get().jetValider('cascade');
+    expect(get().vessel!.crewLost).toBe(7);
   });
 
   it('relâche REFUSÉE : Fête de Manann (2d10 → 18) perd son bonus d\'Humeur (MDG 15 l.260)', () => {
@@ -3307,6 +3314,7 @@ describe('Mal de mer — #460 (MDG 14 l.211-222, câblage jamais branché, cycle
   it('l’immunité suit le groupe `elfe` de l’espèce (`grantGroups`), pas son id : groupe retiré → testé', () => {
     set({ net: mjAuSiege1(get().net) });
     setDataset('species', species.map((s) => (s.id === 'hauts-elfes' ? { ...s, grantGroups: s.grantGroups.filter((g) => g !== 'elfe') } : s)));
+    banc.recomposerSurLaBase();
     set({ party: get().party.map((h) => ({ ...h, species: 'hauts-elfes' })) });
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0], { cadence: 'jourParJour' })!;
     set({ travelPlan: { ...plan, sea: { ...plan.sea!, daysAtSea: 0, weather: { ...plan.sea!.weather, vent: 'calme-plat' } } } });

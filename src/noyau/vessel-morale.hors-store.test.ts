@@ -1,5 +1,5 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { resolveShoreLeaveDesertion, semainesDuConseil, choixDePaieOuverts, resolveVesselWeek, porteursABord, applyVesselCrewLoss } from './shipCrew';
@@ -17,12 +17,17 @@ import { fixtureText } from '../i18n/fixtureText';
 import { contractDisease, contagiousDiseases, applyContraction } from '../engine/disease';
 import { deFixe } from '../engine/dice.testkit';
 import { findMoraleFactor } from '../engine/crewMorale';
-import { setRule, resetRule } from '../engine/policy';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+
+function desactiverLeMoralDeLaContagion(): void {
+  const { catalogue } = banc.getState();
+  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, 'mer-moral-maladie-contagieuse-a-bord': false } }));
+}
 
 /**
  * Navire de campagne PERSISTANT (MDG 14) : le Moral de l'équipage est recalculé une fois par SEMAINE
@@ -55,9 +60,20 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
 
   it('#1652 — le facteur « nourriture-biscuits-de-mer » tire −1d10 au recalcul hebdomadaire (MDG 14 l.143, l.166)', () => {
     const vessel = { vehicleId: 'cogue', morale: { score: 75, lastMoraleWeek: 0, factors: ['nourriture-biscuits-de-mer'] } };
-    const r = resolveVesselWeek(vessel, { gold: 0, silver: 0, brass: 0 }, null, 1, false, { int: () => 4 });
-    expect(r.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
-    expect(r.after).toBe(71);
+    const a = banc.getState().catalogue;
+    const document = a['crew-morale.json'];
+    const b = catalogueDeTest({
+      ...a,
+      'crew-morale.json': { ...document, factors: document.factors.map((f) => f.id === 'nourriture-biscuits-de-mer'
+        ? { ...f, label: 'Biscuits du catalogue B', effect: { ...f.effect, dice: { n: 2, sides: 10 } } }
+        : f) },
+    });
+    const [semaineA, semaineB, retour] = [a, b, a].map((cat) => resolveVesselWeek(
+      vessel, { gold: 0, silver: 0, brass: 0 }, null, 1, false, { int: () => 4 }, cat,
+    ));
+    expect(semaineA.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'La nourriture est uniquement composée de biscuits de mer', rolled: -4 }]);
+    expect(semaineB.factorRolls).toEqual([{ id: 'nourriture-biscuits-de-mer', label: 'Biscuits du catalogue B', rolled: -8 }]);
+    expect([semaineA.after, semaineB.after, retour.after]).toEqual([71, 67, 71]);
   });
 
   it('sans navire (vessel null) → aucun effet, aucun plantage', () => {
@@ -67,7 +83,6 @@ describe('Moral du navire de campagne — recalcul hebdomadaire dans l’entreti
 });
 
 describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 l.172, l.208 ; règle maison `mer-moral-maladie-contagieuse-a-bord`)', () => {
-  afterEach(() => resetRule('mer-moral-maladie-contagieuse-a-bord'));
   const MALADIE = findMoraleFactor('maladie-fait-rage')!.label;
   /** Le premier Personnage du groupe porte `maladie` (incubation et durée en jours), puis une semaine passe. */
   function uneSemaineMalade(maladie: string, incubation: number): void {
@@ -105,7 +120,7 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
   });
 
   it('règle désactivée → aucun facteur de maladie', () => {
-    setRule('mer-moral-maladie-contagieuse-a-bord', false);
+    desactiverLeMoralDeLaContagion();
     uneSemaineMalade('verole-urticante', 0);
     expect(contagiousDiseases(banc.getState().party[0]).length).toBe(1);
     expect(banc.getState().vessel!.morale.lastMoraleWeek).toBe(1);
@@ -114,7 +129,6 @@ describe('#4058 — « La maladie fait rage au sein de l’équipage » (MDG 14 
 });
 
 describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait rage au sein de l’équipage » (MDG 14 l.172)', () => {
-  afterEach(() => resetRule('mer-moral-maladie-contagieuse-a-bord'));
   const MALADIE = findMoraleFactor('maladie-fait-rage')!.label;
   const equipage = () => porteursABord(banc.getState, banc.setState).find((p) => p.id === WORLD_STEP_OWNER);
   /** L'équipage collectif contracte `maladie` par la couture de bord (incubation de `incubationJours` quand elle est
@@ -129,7 +143,7 @@ describe('#4243 — l’équipage PNJ, porteur collectif : « La maladie fait ra
   }
 
   it('scorbut déclaré du collectif → −2d10 au procès-verbal de la semaine, règle des Personnages désactivée comprise', () => {
-    setRule('mer-moral-maladie-contagieuse-a-bord', false);
+    desactiverLeMoralDeLaContagion();
     equipageMalade('scorbut');
     const v = banc.getState().vessel!;
     expect(v.porteurDeLEquipage?.diseases?.map((d) => `${d.id}/${d.phase}`)).toEqual(['scorbut/active']);

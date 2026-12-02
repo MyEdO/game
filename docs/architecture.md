@@ -123,6 +123,7 @@ déclare les seules zones du dépôt.
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
+| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`) |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par
@@ -154,7 +155,9 @@ déclare les seules zones du dépôt.
 - **Les données s'éditent au Compendium Godot** (#4020) : sa session vit au noyau
   (`src/noyau/codex/session.ts`), son formulaire se tire du schéma de chaque catégorie
   (`src/hote/compendium.ts`), et `src/compendium-field-editability-guard-*.test.ts` exige que chaque
-  chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON.
+  chemin du schéma s'écrive par un geste joué, jamais par une saisie JSON. Une écriture se juge sur une
+  bibliothèque candidate (`src/data/atelierDuCodex.ts`) ; à la confirmation disque, l'hôte la retient
+  (`confirmerLaTransaction`) et en recompose le catalogue de la partie, de l'éditeur et du Compendium.
 - L’atelier de cartes Godot utilise le calage du noyau (`src/noyau/edition/calage.ts`).
 
 ## Arborescence
@@ -213,9 +216,10 @@ droits d'un hôte plus `hote`, lus d'une seule constante de `COUCHES` (`DROITS_D
 leur règle est leur ligne de la table, rien d'autre, et aucun n'importe un autre affichage, hors `pions`, qui compose ses écrans au kit
 commun (#5220). Un projet (un jeu ou un
 outil) vit sous `projets/`, un dossier et une zone chacun ; un dossier de `projets/` naît avec sa ligne, par le geste
-`npm run ops:projet -- <nom>` (#5233), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
+`npm run ops:projet -- <nom> --epique <N>` (#5233, #5581), après l'inventaire de ses besoins confronté à `docs/primitives.md` et
 `docs/vocabulaire-mecanique.md` : son point d'entrée `partie.ts`, une partie du noyau dont la sauvegarde est le seul état
-durable, et sa recette `suites/recette.test.ts`. Aucune
+durable, sa recette `suites/recette.test.ts` et sa règle d'agent `.claude/rules/<nom>.md`, qui renvoie au contrat commun
+des projets (`.claude/rules/projets.md`) et nomme son épique. Aucune
 zone qui survit ne lit un module de `projets/` sans ligne (« hors zone »). Vitest joue les suites TypeScript des hôtes. La garde
 `src/hote/derive-du-noyau.hors-store.test.ts` refuse, dans leur code, un verbe ou une fenêtre nommé en dur.
 
@@ -640,7 +644,8 @@ src/hote/                   COMMUN AUX HÔTES du noyau (#2928) : ce qu'un hôte 
                             `Stockage` ; les règles maison du joueur, que l'hôte tient en valeur, lues par
                             `reglesDuStockage`, dont la lecture qui élague cumule son témoin sous sa propre clé, que
                             `prendreLeTemoinDesReglesMaison` consomme au montage du panneau des règles ; une règle
-                            réglée en partie recompose son catalogue), `catalogue.ts` (`composerLeJeu` : la
+                            réglée en partie recompose son catalogue), `catalogue.ts` (la bibliothèque de l'hôte,
+                            que remplace une écriture confirmée du Compendium, et `composerLeJeu` : cette
                             bibliothèque sous les règles d'un jeu, le catalogue que l'hôte remet à la partie),
                             `reglages.ts` (les préférences et les règles maison en zones `reglages.*`, chaque entrée
                             rendue par la forme de son contrôle, et `jouerUnReglage`, le geste qui en règle une et

@@ -87,7 +87,7 @@ Il n'y a pas vraiment d'aide-soignant type au Grand Hospice. Il s'agit d'un ense
 
 ## LE TÉMOIN CLÉ
 
-0 Les Personnages sont engagés par un éminent plaideur, ou peutêtre même par un répurgateur. Un procès de grande ampleur est sur le point de s'ouvrir (il peut avoir lieu à Altdorf, à Middenheim, à Marienburg ou dans n'importe quelle autre grande ville) et un témoin crucial s'est volatilisé. Le procès pourrait impliquer un important réseau criminel, un culte puissant du Chaos dont certains des membres sont encore en liberté, ou toute autre organisation de poids. Le témoin clé a été admis dans un asile sous un faux nom, et doit être retrouvé, libéré et ramené en ville pour témoigner au procès. Cependant, il pourrait être nécessaire d'avoir à prouver la bonne santé mentale de cette personne avant que son témoignage ne soit entendu à la barre.
+0 Les Personnages sont engagés par un éminent plaideur, ou peut-être même par un répurgateur. Un procès de grande ampleur est sur le point de s'ouvrir (il peut avoir lieu à Altdorf, à Middenheim, à Marienburg ou dans n'importe quelle autre grande ville) et un témoin crucial s'est volatilisé. Le procès pourrait impliquer un important réseau criminel, un culte puissant du Chaos dont certains des membres sont encore en liberté, ou toute autre organisation de poids. Le témoin clé a été admis dans un asile sous un faux nom, et doit être retrouvé, libéré et ramené en ville pour témoigner au procès. Cependant, il pourrait être nécessaire d'avoir à prouver la bonne santé mentale de cette personne avant que son témoignage ne soit entendu à la barre.
 
 # **Aide-soignante en chef, soeur Hanna Bratsch**
 

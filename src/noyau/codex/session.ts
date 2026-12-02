@@ -2,32 +2,36 @@
  * LA SESSION DU COMPENDIUM (#4020), PURE : la consultation du Codex (famille, catégorie, recherche, facettes, entrée
  * montrée et son instance, renvoi suivi) et l'atelier d'une entrée d'une catégorie éditable (modifier, créer, écrire une
  * valeur, monter un élément de liste, resceller une adresse de prose, identifier, écrire le dé d'en-tête, abandonner, enregistrer, supprimer). Elle
- * lit le registre et les datasets et DÉCRIT la transaction demandée (`transactionDemandee`) ; l'hôte la joue
- * (`enregistrerEntree`, `supprimerEntree`) et en rapporte l'issue (`enregistrement`). Le formulaire de l'atelier est
+ * lit le registre et les entrées BRUTES de la bibliothèque de son catalogue (`catalogue`, que l'hôte lui remet), et
+ * DÉCRIT la transaction demandée (`transactionDemandee`) ; l'hôte la joue (`jouerLaTransaction`, `src/hote/compendium.ts`)
+ * et en rapporte l'issue (`enregistrement`). Le formulaire de l'atelier est
  * celui de l'éditeur de carte (`src/noyau/edition/formulaire.ts`), le `Source/` servi aussi (`SourceServie`).
  */
 import {
+  ancetreDeSonDe,
+  champDeLAncetre,
   designations,
   designationsDeLElement,
   editableDataset,
   editableObjectDataset,
+  entreesDeLaCategorie,
   isEditableCategory,
+  objetDeLaCategorie,
   validateEntry,
+  type EcritureDEnTete,
   type PaquetLu,
-} from '../../data/atelierDuCodex';
-import { ancetreDuDe, champDEnTete, datasetObject, entreesDuDataset, type EcritureDEnTete } from '../../data/overrides';
+} from '../../data/schemas/catalogue/atelier';
+import { bibliothequeDe, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import type { DiceSpec } from '../../engine/dice';
 import { DATASET_FICHIER_DERIVE } from '../../data/schemas/exposition-derivee';
-import { RACINES_VIVANTES } from '../../data/_racines-vivantes.generated';
 import { champDeProvenanceEcarte, noeudDeLEntree, noeudsDesEntrees, schemaForFile } from '../../data/schemas/validate';
 import { lecteurDesPoints, noeudsAuChemin, type PointDuChemin } from '../../data/schemas/grammaire/descente';
 import { apparencesDObjetsSchema, deDeTirageSchema } from '../../data/schemas/grammaire/valeurs';
-import { findTrappingById } from '../../data/apparencesObjets';
 import type { Manifeste } from '../../data/schemas/source/chapitres';
 import { t as tr } from '../../i18n';
 import { CODEX_GROUPS, categoryByKey, clustersIn, codexLookupById, type CibleDuCompendium, type CodexGroup, type CodexItem } from './registry';
 import { facetRows, filterItems, type FacetSelection } from './search';
-import { reverseGroups, type ReverseGroup } from './relations';
+import { reverseGroups, type PaireDuCodex, type ReverseGroup } from './relations';
 import { champsOfferts, identiteFigee, identiteTenue, type FieldDesc } from './editFields';
 import { valeurNeuveDe } from '../valeursNeuves';
 import { choixDeLaReferenceLocale, choixDesApparencesDObjets } from '../sceneEditLecture';
@@ -55,13 +59,12 @@ import {
   sourceServie,
   type SourceServie,
 } from '../edition/adresseDeProse';
-import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 type Entree = Record<string, unknown>;
 
 /** L'entrée ouverte à l'atelier : sa catégorie, son rang dans son dataset-liste (`-1` : création, ou dataset-objet),
  *  l'id qu'elle portait à l'ouverture (`null` : création, ou dataset-objet), son brouillon, le dé d'en-tête saisi de sa
- *  table (`ancetreDuDe`), et la transaction demandée, que l'hôte joue. */
+ *  table (`ancetreDeSonDe`), et la transaction demandée, que l'hôte joue. */
 export interface AtelierDuCompendium {
   categorie: string;
   index: number;
@@ -90,6 +93,8 @@ export interface SessionDuCompendium {
   source: SourceServie;
   /** Les paquets de campagne que le jeu embarque, où une désignation se cherche aussi (`designations`). */
   paquets: readonly PaquetLu[];
+  /** Le catalogue de l'hôte, que la session lit et sous lequel elle juge ; l'hôte le remplace à chaque écriture. */
+  catalogue: Catalogue;
 }
 
 /** Un geste du Compendium. Consultation : choisir la famille, la catégorie, le terme de recherche, basculer une valeur
@@ -119,9 +124,9 @@ export type GesteDuCompendium =
   | { geste: 'chapitre'; book: string; ch: string; texte: string | null };
 
 
-/** Le Compendium ouvert sur la première famille, le `Source/` d'index `manifeste` servi, les paquets `paquets` lus ; sur
- *  l'entrée `cible`, si elle est donnée, comme un renvoi suivi (`suivre`). */
-export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonly PaquetLu[], cible?: CibleDuCompendium): SessionDuCompendium {
+/** Le Compendium ouvert sur la première famille, le `Source/` d'index `manifeste` servi, les paquets `paquets` lus, sous
+ *  le catalogue `catalogue` ; sur l'entrée `cible`, si elle est donnée, comme un renvoi suivi (`suivre`). */
+export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonly PaquetLu[], cible: CibleDuCompendium | undefined, catalogue: Catalogue): SessionDuCompendium {
   const ouverte: SessionDuCompendium = {
     famille: CODEX_GROUPS[0],
     categorie: null,
@@ -132,9 +137,13 @@ export function ouvrirLeCompendium(manifeste: Manifeste | null, paquets: readonl
     refus: null,
     source: sourceServie(manifeste),
     paquets,
+    catalogue,
   };
   return cible ? compendium(ouverte, { geste: 'suivre', ...cible }) : ouverte;
 }
+
+/** La paire du registre du Codex de `s` : la bibliothèque de son catalogue, et son catalogue. */
+export const paireDuCompendium = (s: SessionDuCompendium): PaireDuCodex => [bibliothequeDe(s.catalogue), s.catalogue];
 
 /** La clé du dataset de la catégorie éditable `categorie` : son dataset-liste, ou son dataset-objet. */
 const datasetDe = (categorie: string): string => editableDataset(categorie) ?? editableObjectDataset(categorie)!.ds;
@@ -142,12 +151,12 @@ const datasetDe = (categorie: string): string => editableDataset(categorie) ?? e
 /** Le champ d'identité d'une entrée, que seul `identifier` écrit, et seulement d'un atelier identifiable (`atelierIdentifiable`). */
 export const CLE_D_IDENTITE = 'id';
 
-/** La forme du formulaire de l'atelier `a` : le nœud de son entrée (`noeudDeLEntree`), ouvert sur son cas, chacun de ses
+/** La forme du formulaire de l'atelier `a` sous `cat` : le nœud de son entrée (`noeudDeLEntree`), ouvert sur son cas, chacun de ses
  *  champs offerts (`champsOfferts`) hors de son identité, que change `identifier`, et de ce qu'une adresse de prose
  *  dérive (`estCheminDerive`), aucun retrait déclaré. */
-function formeDeLAtelier(a: AtelierDuCompendium): FormeDuFormulaire {
+function formeDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): FormeDuFormulaire {
   const dataset = datasetDe(a.categorie);
-  const noeud = noeudDeLEntree(dataset, a.entree, catalogueDuProcessus());
+  const noeud = noeudDeLEntree(dataset, a.entree, cat);
   const provenanceEcartee = champDeProvenanceEcarte(DATASET_FICHIER_DERIVE[dataset], a.entree);
   const champs = champsOfferts(noeud, a.entree, [CLE_D_IDENTITE])
     .filter((f) => f.key !== provenanceEcartee && !estCheminDerive(noeud, a.entree, [f.key]))
@@ -155,28 +164,29 @@ function formeDeLAtelier(a: AtelierDuCompendium): FormeDuFormulaire {
   return { noeud, champs, retraits: [] };
 }
 
-/** Les choix que le contexte de l'atelier `a`, de nœud `noeud`, pose à un chemin de son brouillon : sous une adresse de
+/** Les choix que le contexte de l'atelier `a`, de nœud `noeud`, pose sous `cat` à un chemin de son brouillon : sous une adresse de
  *  prose, ceux du `Source/` `source` (`choixSousUneAdresse`) ; sous une apparence d'objets, ceux des armes de l'entrée
  *  (`choixSousLesApparencesDObjets`) ; d'une référence locale, ceux de la portée que l'entrée ou la racine de son fichier
- *  ouvre (`choixDeLaReferenceLocale`) ; sinon ceux du nœud. */
-function choixDeLAtelier(a: AtelierDuCompendium, noeud: unknown, source: SourceServie): ChoixDuFormulaire {
+ *  ouvre dans la bibliothèque de `cat` (`choixDeLaReferenceLocale`) ; sinon ceux du nœud. */
+function choixDeLAtelier(a: AtelierDuCompendium, noeud: unknown, source: SourceServie, cat: Catalogue): ChoixDuFormulaire {
   const fichier = DATASET_FICHIER_DERIVE[datasetDe(a.categorie)];
-  const ouvreurs = [[noeud, a.entree], [schemaForFile(fichier), RACINES_VIVANTES[fichier]]] as const;
+  const ouvreurs = [[noeud, a.entree], [schemaForFile(fichier), bibliothequeDe(cat)[fichier]]] as const;
   const lire = lecteurDesPoints(noeud, a.entree);
   return (chemin) =>
     choixSousUneAdresse(lire, chemin, source) ??
-    choixSousLesApparencesDObjets(lire, a.entree, chemin) ??
+    choixSousLesApparencesDObjets(lire, a.entree, chemin, cat) ??
     choixDeLaReferenceLocale(lire(chemin).noeuds, ouvreurs);
 }
 
 /** Les choix que l'entrée `entree`, que lit `lire` (`lecteurDesPoints`), pose au chemin `chemin` sous la première
  *  apparence d'objets (`apparencesDObjetsSchema`) qu'il traverse ou désigne : ceux des armes de son profil
- *  (`armesDEntite`), comme un PNJ (`choixDuPreset`), par `choixDesApparencesDObjets` ; `undefined` hors d'elle. #2948 */
-function choixSousLesApparencesDObjets(lire: (chemin: readonly Segment[]) => PointDuChemin, entree: Entree, chemin: readonly Segment[]): ReturnType<ChoixDuFormulaire> {
+ *  (`armesDEntite`) sous `cat`, comme un PNJ (`choixDuPreset`), par `choixDesApparencesDObjets` ; `undefined` hors d'elle. #2948 */
+function choixSousLesApparencesDObjets(lire: (chemin: readonly Segment[]) => PointDuChemin, entree: Entree, chemin: readonly Segment[], cat: Catalogue): ReturnType<ChoixDuFormulaire> {
   for (let k = 0; k <= chemin.length; k++) {
     if (lire(chemin.slice(0, k)).noeuds.includes(apparencesDObjetsSchema)) {
       const { traits, char } = entree as NonNullable<Parameters<typeof armesDEntite>[2]>;
-      return choixDesApparencesDObjets(() => armesDEntite(findTrappingById, undefined, { traits, char }), findTrappingById, chemin.slice(k));
+      const objet = (id: string) => entreeDe('trappings', id, cat);
+      return choixDesApparencesDObjets(() => armesDEntite(objet, undefined, { traits, char }, cat), objet, chemin.slice(k), cat);
     }
   }
   return undefined;
@@ -188,9 +198,9 @@ function choixSousLesApparencesDObjets(lire: (chemin: readonly Segment[]) => Poi
 export function formulaireDeLAtelier(s: SessionDuCompendium): { champs: FieldDesc[]; donnee: Entree; retire: (chemin: readonly Segment[]) => boolean; retraits: CheminsOfferts } | undefined {
   const a = s.atelier;
   if (!a) return undefined;
-  const forme = formeDeLAtelier(a);
-  const choix = choixDeLAtelier(a, forme.noeud, s.source);
-  return { champs: champsDuFormulaire(forme, a.entree, choix, s.source, catalogueDuProcessus()), donnee: a.entree, retire: retraitAuFormulaire(forme, a.entree, choix, catalogueDuProcessus()), retraits: forme.retraits };
+  const forme = formeDeLAtelier(a, s.catalogue);
+  const choix = choixDeLAtelier(a, forme.noeud, s.source, s.catalogue);
+  return { champs: champsDuFormulaire(forme, a.entree, choix, s.source, s.catalogue), donnee: a.entree, retire: retraitAuFormulaire(forme, a.entree, choix, s.catalogue), retraits: forme.retraits };
 }
 
 /** La transaction que l'atelier de `s` demande, que l'hôte joue : l'enregistrement de son brouillon à son rang, son dé
@@ -211,44 +221,45 @@ export function transactionDemandee(s: SessionDuCompendium): TransactionDuCompen
 /** L'entrée de l'atelier `a` porte-t-elle un identifiant : une entrée d'un dataset-liste, jamais une configuration unique. */
 export const atelierIdentifiable = (a: AtelierDuCompendium): boolean => editableDataset(a.categorie) !== undefined;
 
-/** Le dé d'en-tête de la table de l'atelier `a` (`ancetreDuDe`), saisi sinon imprimé ; `undefined` si sa table n'en porte pas. */
-export function deDeLAtelier(a: AtelierDuCompendium): DiceSpec | undefined {
-  const ds = editableDataset(a.categorie);
-  const ancetre = ds && ancetreDuDe(ds);
-  if (!ds || ancetre === undefined) return undefined;
+/** Le dé d'en-tête de la table de l'atelier `a` dans la bibliothèque de `cat` (`ancetreDeSonDe`), saisi sinon imprimé ;
+ *  `undefined` si sa table n'en porte pas. */
+export function deDeLAtelier(a: AtelierDuCompendium, cat: Catalogue): DiceSpec | undefined {
+  const bib = bibliothequeDe(cat);
+  const ancetre = ancetreDeSonDe(a.categorie, bib);
+  if (ancetre === undefined) return undefined;
   const saisi = a.enTete.find((e) => e.champ === 'die');
-  return (saisi ? saisi.valeur : champDEnTete(ds, ancetre, 'die')) as DiceSpec;
+  return (saisi ? saisi.valeur : champDeLAncetre(a.categorie, ancetre, 'die', bib)) as DiceSpec;
 }
 
 /** Les catégories de la famille de `s`, à plat et par sous-groupe (`clustersIn`). */
-export const categoriesDeLaFamille = (s: SessionDuCompendium): ReturnType<typeof clustersIn> => clustersIn(s.famille);
+export const categoriesDeLaFamille = (s: SessionDuCompendium): ReturnType<typeof clustersIn> => clustersIn(s.famille, ...paireDuCompendium(s));
 
 /** Les entrées de la catégorie de `s` qui passent sa recherche et ses facettes (`filterItems`) ; aucune sans catégorie. */
 export function entreesListees(s: SessionDuCompendium): CodexItem[] {
-  const c = s.categorie === null ? undefined : categoryByKey(s.categorie);
+  const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
   return c ? filterItems(c.items, s.recherche, c.facets ?? [], s.facettes) : [];
 }
 
 /** Les facettes utiles de la catégorie de `s`, chacune avec ses valeurs comptées (`facetRows`) ; aucune sans catégorie. */
 export function facettesOffertes(s: SessionDuCompendium): ReturnType<typeof facetRows> {
-  const c = s.categorie === null ? undefined : categoryByKey(s.categorie);
+  const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
   return c ? facetRows(c.items, s.recherche, c.facets ?? [], s.facettes) : [];
 }
 
 /** La fiche de l'entrée montrée de `s` (`codexLookupById`), `undefined` sans elle. */
 export const entreeMontree = (s: SessionDuCompendium): CodexItem | undefined =>
-  s.montree && s.categorie !== null ? codexLookupById(s.categorie, s.montree.id) : undefined;
+  s.montree && s.categorie !== null ? codexLookupById(s.categorie, s.montree.id, ...paireDuCompendium(s)) : undefined;
 
 /** Les renvois inverses vers l'entrée montrée de `s` (`reverseGroups`) ; aucun sans elle. */
 export const renvoisDeLEntree = (s: SessionDuCompendium): ReverseGroup[] =>
-  s.montree && s.categorie !== null ? reverseGroups(s.categorie, s.montree.id) : [];
+  s.montree && s.categorie !== null ? reverseGroups(s.categorie, s.montree.id, ...paireDuCompendium(s)) : [];
 
 /** La session `s` où le geste n'a rien changé, pour `refus`. */
 const refusee = (s: SessionDuCompendium, refus: RefusDuCompendium): SessionDuCompendium => ({ ...s, refus });
 
 /** Les désignations de l'entrée d'origine de l'atelier `a`, dites en une ligne ; `undefined` si rien ne la désigne. */
 function designee(s: SessionDuCompendium, a: AtelierDuCompendium): string | undefined {
-  const par = a.idDOrigine === null ? [] : designations(a.categorie, a.idDOrigine, s.paquets, catalogueDuProcessus());
+  const par = a.idDOrigine === null ? [] : designations(a.categorie, a.idDOrigine, s.paquets, s.catalogue);
   return par.length ? par.join(' ; ') : undefined;
 }
 
@@ -259,23 +270,23 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
     case 'famille':
       return CODEX_GROUPS.includes(g.famille) ? { ...s, famille: g.famille, categorie: null, facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.familleInconnue', { famille: g.famille }));
     case 'categorie': {
-      const c = categoryByKey(g.categorie);
+      const c = categoryByKey(g.categorie, ...paireDuCompendium(s));
       return c ? { ...s, famille: c.group, categorie: c.key, facettes: {}, montree: null } : refusee(s, tr('ecran.compendium.refus.categorieInconnue', { categorie: g.categorie }));
     }
     case 'recherche':
       return { ...s, recherche: g.terme };
     case 'facette': {
-      const c = s.categorie === null ? undefined : categoryByKey(s.categorie);
+      const c = s.categorie === null ? undefined : categoryByKey(s.categorie, ...paireDuCompendium(s));
       if (!c?.facets?.some((f) => f.key === g.cle)) return refusee(s, tr('ecran.compendium.refus.facetteInconnue', { cle: g.cle }));
       const cochees = s.facettes[g.cle] ?? [];
       return { ...s, facettes: { ...s.facettes, [g.cle]: cochees.includes(g.valeur) ? cochees.filter((v) => v !== g.valeur) : [...cochees, g.valeur] } };
     }
     case 'montrer':
       if (s.categorie === null) return refusee(s, tr('ecran.compendium.refus.sansCategorie'));
-      return codexLookupById(s.categorie, g.id) ? { ...s, montree: { id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) } } : refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: g.id, categorie: s.categorie }));
+      return codexLookupById(s.categorie, g.id, ...paireDuCompendium(s)) ? { ...s, montree: { id: g.id, ...(g.instance === undefined ? {} : { instance: g.instance }) } } : refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: g.id, categorie: s.categorie }));
     case 'suivre': {
-      const c = categoryByKey(g.categorie);
-      const item = c && codexLookupById(c.key, g.id);
+      const c = categoryByKey(g.categorie, ...paireDuCompendium(s));
+      const item = c && codexLookupById(c.key, g.id, ...paireDuCompendium(s));
       if (!c || !item) return refusee(s, tr('ecran.compendium.refus.entreeInconnue', { id: g.id, categorie: g.categorie }));
       const facettes = s.categorie === c.key ? s.facettes : {};
       const passe = filterItems([item], s.recherche, c.facets ?? [], facettes).length > 0;
@@ -285,9 +296,9 @@ function consulter(s: SessionDuCompendium, g: Extract<GesteDuCompendium, { geste
   }
 }
 
-/** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, ou une entrée neuve, valeur neuve du
- *  nœud du premier cas de ses entrées (`noeudsDesEntrees`, `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, ou
- *  d'une entrée montrée à modifier. */
+/** L'atelier ouvert sur la catégorie de `s` par le geste `g` : l'entrée montrée, BRUTE, de la bibliothèque de son
+ *  catalogue, ou une entrée neuve, valeur neuve du nœud du premier cas de ses entrées (`noeudsDesEntrees`,
+ *  `valeurNeuveDe`) ; refusé hors d'une catégorie éditable, ou d'une entrée montrée à modifier. */
 function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): SessionDuCompendium {
   if (s.atelier) return refusee(s, tr('ecran.compendium.refus.atelierOuvert'));
   const categorie = s.categorie;
@@ -297,10 +308,12 @@ function ouvrir(s: SessionDuCompendium, g: { geste: 'modifier' | 'creer' }): Ses
   const atelier = (entree: Entree, index: number, idDOrigine: string | null): SessionDuCompendium =>
     ({ ...s, atelier: { categorie, index, idDOrigine, entree: structuredClone(entree), enTete: [], enCours: null } });
   if (g.geste === 'creer') return ds ? atelier(valeurNeuveDe(noeudsDesEntrees(ds)[0]) as Entree, -1, null) : refusee(s, tr('ecran.compendium.refus.creerConfiguration'));
-  if (!ds) return atelier(datasetObject(editableObjectDataset(categorie)!.ds) as unknown as Entree, -1, null);
+  const bib = bibliothequeDe(s.catalogue);
+  if (!ds) return atelier(objetDeLaCategorie(categorie, bib) as Entree, -1, null);
+  const entrees = entreesDeLaCategorie(categorie, bib);
   const id = s.montree?.id;
-  const index = id === undefined ? -1 : entreesDuDataset(ds).findIndex((e) => e[CLE_D_IDENTITE] === id);
-  return index < 0 ? refusee(s, tr('ecran.compendium.refus.sansEntree')) : atelier(entreesDuDataset(ds)[index], index, id!);
+  const index = id === undefined ? -1 : entrees.findIndex((e) => e[CLE_D_IDENTITE] === id);
+  return index < 0 ? refusee(s, tr('ecran.compendium.refus.sansEntree')) : atelier(entrees[index], index, id!);
 }
 
 /** La session `s` où l'identité `actuel` devient `brut`, rogné, écrite par `ecrire` ; refusée vide, déjà prise (le refus
@@ -321,7 +334,7 @@ function renommee(s: SessionDuCompendium, brut: string, actuel: string | null, p
 function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chemin: readonly Segment[], brut: string): SessionDuCompendium {
   const liste = chemin.slice(0, -1);
   const rang = chemin[chemin.length - 1];
-  const { noeud } = formeDeLAtelier(a);
+  const { noeud } = formeDeLAtelier(a, s.catalogue);
   const elements = auChemin(a.entree, liste);
   const element = Array.isArray(elements) && typeof rang === 'number' ? elements[rang] : undefined;
   const noeudDeLaListe = element === undefined ? undefined : noeudsAuChemin(noeud, a.entree, liste).find((n) => identiteTenue(n, element).length);
@@ -331,7 +344,7 @@ function identifierLElement(s: SessionDuCompendium, a: AtelierDuCompendium, chem
   if (identiteFigee(noeudDeLaListe, element)) return refusee(s, tr('ecran.compendium.refus.idFige', { id: actuel }));
   const soeurs = elements as readonly Entree[];
   const pris = (id: string) => soeurs.some((e, i) => i !== rang && e[cle] === id) && tr('ecran.compendium.refus.idPrisDansLaListe', { id });
-  const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets, catalogueDuProcessus()).join(' ; ') || undefined;
+  const par = () => designationsDeLElement(a.categorie, a.index, liste, cle, actuel, s.paquets, s.catalogue).join(' ; ') || undefined;
   return renommee(s, brut, actuel, pris, par, (id) => {
     const entree = structuredClone(a.entree);
     (auChemin(entree, liste) as Entree[])[rang as number][cle] = id;
@@ -344,33 +357,34 @@ function travailler(s: SessionDuCompendium, a: AtelierDuCompendium, g: Extract<G
   if (a.enCours) return refusee(s, tr('ecran.compendium.refus.enCours'));
   const avec = (atelier: Partial<AtelierDuCompendium>): SessionDuCompendium => ({ ...s, atelier: { ...a, ...atelier } });
   const ds = editableDataset(a.categorie);
+  const bib = bibliothequeDe(s.catalogue);
   switch (g.geste) {
     case 'valeur':
     case 'monter':
     case 'resceller': {
-      const forme = formeDeLAtelier(a);
-      const choix = () => choixDeLAtelier(a, forme.noeud, s.source);
-      const ecrite = g.geste === 'valeur' ? ecritureAuFormulaire(forme, a.entree, g.chemin, g.valeur, choix(), s.source, catalogueDuProcessus())
-        : g.geste === 'monter' ? monteeAuFormulaire(forme, a.entree, g.chemin, choix(), s.source, catalogueDuProcessus())
+      const forme = formeDeLAtelier(a, s.catalogue);
+      const choix = () => choixDeLAtelier(a, forme.noeud, s.source, s.catalogue);
+      const ecrite = g.geste === 'valeur' ? ecritureAuFormulaire(forme, a.entree, g.chemin, g.valeur, choix(), s.source, s.catalogue)
+        : g.geste === 'monter' ? monteeAuFormulaire(forme, a.entree, g.chemin, choix(), s.source, s.catalogue)
         : rescellementAuFormulaire(forme, a.entree, g.chemin, s.source);
       return ecrite.ok ? avec({ entree: ecrite.valeur }) : refusee(s, { chemin: g.chemin, refus: ecrite.refus });
     }
     case 'identifier': {
       if (g.chemin !== undefined) return identifierLElement(s, a, g.chemin, g.id);
       if (!ds) return refusee(s, tr('ecran.compendium.refus.sansIdentite'));
-      const pris = (id: string) => entreesDuDataset(ds).some((e, i) => i !== a.index && e[CLE_D_IDENTITE] === id) && tr('ecran.compendium.refus.idPris', { id });
+      const pris = (id: string) => entreesDeLaCategorie(a.categorie, bib).some((e, i) => i !== a.index && e[CLE_D_IDENTITE] === id) && tr('ecran.compendium.refus.idPris', { id });
       return renommee(s, g.id, a.idDOrigine, pris, () => designee(s, a), (id) => avec({ entree: { ...a.entree, [CLE_D_IDENTITE]: id } }));
     }
     case 'enTete': {
-      const ancetre = ds && ancetreDuDe(ds);
-      if (!ds || ancetre === undefined) return refusee(s, tr('ecran.compendium.refus.sansDe'));
+      const ancetre = ancetreDeSonDe(a.categorie, bib);
+      if (ancetre === undefined) return refusee(s, tr('ecran.compendium.refus.sansDe'));
       const lu = deDeTirageSchema.safeParse(g.valeur);
       if (!lu.success) return refusee(s, lu.error.issues[0]!.message);
-      const imprime = champDEnTete(ds, ancetre, 'die') as DiceSpec;
+      const imprime = champDeLAncetre(a.categorie, ancetre, 'die', bib) as DiceSpec;
       return avec({ enTete: g.valeur.n === imprime.n && g.valeur.sides === imprime.sides ? [] : [{ ancetre, champ: 'die', valeur: g.valeur }] });
     }
     case 'enregistrer': {
-      const erreurs = ds ? validateEntry(a.categorie, a.entree, entreesDuDataset(ds), a.index) : [];
+      const erreurs = ds ? validateEntry(a.categorie, a.entree, a.index, s.catalogue) : [];
       return erreurs.length ? refusee(s, tr('ecran.compendium.refus.invalide', { erreurs: erreurs.join(' ; ') })) : avec({ enCours: 'enregistrer' });
     }
     case 'supprimer': {
@@ -425,7 +439,7 @@ function jouer(s: SessionDuCompendium, g: GesteDuCompendium): SessionDuCompendiu
 function avecSonChapitreDemande(s: SessionDuCompendium): SessionDuCompendium {
   const a = s.atelier;
   if (!a) return s;
-  const { noeud, champs } = formeDeLAtelier(a);
+  const { noeud, champs } = formeDeLAtelier(a, s.catalogue);
   const adresses = adressesDe(noeud, a.entree).filter(({ chemin }) => cheminOffert(champs, chemin)).map(({ adresse }) => adresse);
   const source = avecLeChapitreDemande(s.source, adresses);
   return source === s.source ? s : { ...s, source };

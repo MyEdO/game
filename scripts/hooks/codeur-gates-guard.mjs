@@ -31,10 +31,30 @@ import {
 } from '../guards/lib/commandeShell.mjs'
 import { ECRIT_LU } from '../gates/toutes.mjs'
 import { fileURLToPath } from 'node:url'
-import { resolve, isAbsolute } from 'node:path'
+import { join, resolve, isAbsolute } from 'node:path'
 import { canoniser } from '../docs/lib/chemin-mesure.mjs'
 import { contexteSonde, estSondeVitest } from '../guards/lib/sondeVitest.mjs'
 import { demandeDe } from '../gates/sur-demande-utilisateur.mjs'
+import { depotDe, worktreesDe } from '../guards/lib/gitPorte.mjs'
+
+/** Le lanceur du rejeu sur demande, relatif à la racine d'un arbre (#2436). */
+const LANCEUR_SUR_DEMANDE = 'scripts/gates/sur-demande-utilisateur.mjs'
+const JETON_SUR_DEMANDE = /(?:^|[\\/])scripts[\\/]gates[\\/]sur-demande-utilisateur\.mjs$/
+
+/**
+ * Les lanceurs du rejeu sur demande que la garde admet, canonisés : celui de chaque worktree non nu de `depot` (#5508),
+ * ou, si git ne les liste pas, le seul lanceur de ce module.
+ * @param {import('../guards/lib/gitPorte.mjs').Depot} depot
+ * @returns {Set<string>}
+ */
+export function lanceursAdmis(depot) {
+  const arbres = worktreesDe(depot)
+  if (!arbres) return new Set([canoniser(fileURLToPath(new URL(`../../${LANCEUR_SUR_DEMANDE}`, import.meta.url)))])
+  return new Set(arbres.filter((a) => !a.nu).map((a) => canoniser(join(a.chemin, LANCEUR_SUR_DEMANDE))))
+}
+
+/** Les lanceurs admis du dépôt de ce module (`lanceursAdmis`), jamais celui de `contexte.dir`. */
+const lanceursDuModule = () => lanceursAdmis(depotDe(fileURLToPath(new URL('../..', import.meta.url)), { enPanne: () => {} }))
 
 /**
  * `npm test` est la suite ENTIÈRE sous son nom npm canonique — une gate même si la liste ne la
@@ -211,12 +231,13 @@ const raisonDuVitestDirect = (geste) =>
 
 /**
  * Décision PURE du hook.
- * @param {{ sousAgent?: boolean, commande?: string, gates?: string[], options?: object, contexte?: object }} entree
+ * @param {{ sousAgent?: boolean, commande?: string, gates?: string[], options?: object, contexte?: object, sites?: Set<string> }} entree
  *   `gates` = les noms de scripts npm que la CI joue (défaut : lus dans `ECRIT_LU`) ; `sousAgent` = l'appel vient
- *   d'un sous-agent (`sousAgent` de `contratGarde.mjs`).
+ *   d'un sous-agent (`sousAgent` de `contratGarde.mjs`) ; `sites` = les lanceurs admis (`lanceursAdmis`, défaut : ceux
+ *   du dépôt de ce module, lus au seul appel qui en nomme un).
  * @returns {{ decision: 'deny', reason: string }|null} `null` = rien à dire.
  */
-export function evaluate({ sousAgent: deSousAgent = false, commande = '', gates = gatesDeLaCi(), options, contexte } = {}) {
+export function evaluate({ sousAgent: deSousAgent = false, commande = '', gates = gatesDeLaCi(), options, contexte, sites } = {}) {
   const deLaCi = new Set(gates)
   const brute = String(commande)
 
@@ -254,10 +275,9 @@ export function evaluate({ sousAgent: deSousAgent = false, commande = '', gates 
     } else if (script ? SCRIPT_RUNNER.test(script) && !argumentsDuScript(tokens).some((t) => DRAPEAUX_D_INFORMATION.includes(t))
       : appelleUnRunner(segment)) autreRunner = true
 
-    const site = fileURLToPath(new URL('../gates/sur-demande-utilisateur.mjs', import.meta.url))
-    if (basenameExecutable(tokens[0]) === 'node' && tokens[1] &&
+    if (basenameExecutable(tokens[0]) === 'node' && tokens[1] && JETON_SUR_DEMANDE.test(tokens[1]) &&
       (!repertoireChange || isAbsolute(tokens[1])) &&
-      canoniser(resolve(contexte?.dir ?? process.cwd(), tokens[1])) === canoniser(site)) {
+      (sites ?? lanceursDuModule()).has(canoniser(resolve(contexte?.dir ?? process.cwd(), tokens[1])))) {
       if (lus.some(j => j.substitutions?.length) || !demandeDe(tokens.slice(2))) {
         return { decision: 'deny', reason: raisonDuRefus(gesteNomme(ecrit, brute)) }
       }

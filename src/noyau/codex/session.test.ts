@@ -27,13 +27,16 @@ import { valeurNeuveDe } from '../valeursNeuves';
 import { apparencesChoisissablesDObjet, findTrappingById, objetsAApparenceChoisie } from '../../data/apparencesObjets';
 import { armesDEntite } from '../equipementDessine';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
+import { BIBLIOTHEQUE } from '../../data/_racines-vivantes.generated';
+import { composer, entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { OPTIONAL_RULES } from '../../engine/policy';
 
 /** La session `s` après chacun des gestes `gestes`, dans l'ordre. */
 const jouer = (s: SessionDuCompendium, ...gestes: GesteDuCompendium[]): SessionDuCompendium => gestes.reduce(compendium, s);
 
 /** Le Compendium ouvert sans `Source/` ni paquet, sur l'entrée `id` de la catégorie `categorie` si elle est donnée. */
-const ouvert = (categorie?: string, id?: string): SessionDuCompendium =>
-  ouvrirLeCompendium(null, [], categorie && id ? { categorie, id } : undefined);
+const ouvert = (categorie?: string, id?: string, cat: Catalogue = catalogueDuProcessus()): SessionDuCompendium =>
+  ouvrirLeCompendium(null, [], categorie && id ? { categorie, id } : undefined, cat);
 
 /** Le premier niveau de carrière, et le premier talent qu'il accorde, que la donnée désigne donc. */
 const NIVEAU = datasetArray('careerLevels')[0];
@@ -126,8 +129,7 @@ describe('atelier', () => {
     const demande = transactionDemandee(compendium(sansSource, { geste: 'enregistrer' }))!;
     expect(demande.sorte).toBe('enregistrer');
     if (demande.sorte === 'enregistrer') {
-      const issue = enregistrerEntree(demande.categorie, demande.entree, demande.index, demande.enTete);
-      if (issue.ok) issue.reprendre();
+      const issue = enregistrerEntree(demande.categorie, demande.entree, demande.index, demande.enTete, catalogueDuProcessus());
       expect(issue).toMatchObject({ ok: false, erreurs: expect.arrayContaining([expect.stringContaining('provenance manquante')]) });
     }
 
@@ -245,12 +247,24 @@ describe('le chapitre que l’atelier demande', () => {
   const { ch } = (adressee as unknown as { descRef: { ch: string } }).descRef;
 
   it('ouvrir une entrée dont une adresse a un chapitre le demande ; son issue se garde, sans redemande', () => {
-    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }), { geste: 'modifier' });
+    const s = jouer(ouvrirLeCompendium(MANIFESTE, [], { categorie: 'psychologies', id: adressee.id }, catalogueDuProcessus()), { geste: 'modifier' });
     expect(s.source.chapitreEnAttente).toEqual({ book: 'livre-de-base', ch });
     expect(compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch: '99', texte: '' }).source).toBe(s.source);
     const introuvable = compendium(s, { geste: 'chapitre', book: 'livre-de-base', ch, texte: null });
     expect([introuvable.source.chapitreEnAttente, introuvable.source.chapitres[cleDuChapitre('livre-de-base', ch)]]).toEqual([null, null]);
     expect(compendium(introuvable, { geste: 'valeur', chemin: ['label'], valeur: 'x' }).source.chapitreEnAttente).toBeNull();
     expect(jouer(ouvert('psychologies', adressee.id), { geste: 'modifier' }).source.chapitreEnAttente, 'sans Source servi, rien ne se demande').toBeNull();
+  });
+});
+
+describe('#5081 — l’atelier lit l’entrée BRUTE de la bibliothèque de son catalogue', () => {
+  it('sous une règle qui active une variante, l’atelier ouvre l’entrée sans son patch, ses variantes comprises', () => {
+    const regle = OPTIONAL_RULES.find((r) => r.kind === 'flag')!.id;
+    const [premier, ...autres] = BIBLIOTHEQUE['talents.json'] as Record<string, unknown>[];
+    const brut = { ...premier, variants: [{ when: { rule: regle }, label: 'Libellé de la variante active' }] };
+    const cat = composer({ ...BIBLIOTHEQUE, 'talents.json': [brut, ...autres] }, { regles: { [regle]: true } });
+    expect(entreeDe('talents', premier.id as string, cat)?.label).toBe('Libellé de la variante active');
+    const atelier = jouer(ouvert('talents', premier.id as string, cat), { geste: 'modifier' }).atelier!;
+    expect(atelier.entree).toEqual(brut);
   });
 });

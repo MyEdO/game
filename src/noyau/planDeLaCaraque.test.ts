@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { garanti } from '../lib/garanti';
 import { buildScene } from './mapSpec';
-import { PLAN_DE_LA_CARAQUE } from './planDeLaCaraque';
+import { planDeLaCaraque } from './planDeLaCaraque';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { reachedFloors, unreachableDescriptiveZones, zoneWalkableCells } from './mapQC';
 import {
   areteOcculteEntre,
@@ -28,11 +29,14 @@ import { findPropById, findVehicleById } from '../data';
 import { GRAMMAIRE_ASCII, MOTS_DES_PONTS, grilleDesPonts } from '../data/schemas/grammaire/carte-ascii';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 
-const scene = buildScene(PLAN_DE_LA_CARAQUE);
+const CAT = catalogueDuProcessus();
+const ponts = planDeLaCaraque(CAT).ponts;
+
+const scene = buildScene(ponts, CAT);
 const caraque = garanti(findVehicleById('caraque'), 'caraque', 'véhicule');
 const [cartes, hauteurs] = garanti(caraque.ponts, 'caraque', 'ponts');
-const legende = garanti(PLAN_DE_LA_CARAQUE.zoneLegend, 'caraque', 'pièces du plan');
-const calques = garanti(PLAN_DE_LA_CARAQUE.zoneMap, 'caraque', 'calque des pièces');
+const legende = garanti(ponts.zoneLegend, 'caraque', 'pièces du plan');
+const calques = garanti(ponts.zoneMap, 'caraque', 'calque des pièces');
 
 /** La première case marchable de la pièce `id`. */
 const caseDe = (id: string) => zoneWalkableCells(scene, garanti(scene.effectZones?.find((zo) => zo.id === id), id, 'pièce'))[0];
@@ -96,7 +100,7 @@ describe('ponts de la caraque (MDG 12 l.286), compilés par buildScene', () => {
   });
 
   it('une échelle se gravit sans Test (LDB 15 l.55)', () => {
-    for (const e of PLAN_DE_LA_CARAQUE.walls ?? []) {
+    for (const e of ponts.walls ?? []) {
       const z = e.z ?? 0;
       const vers = { x: e.x + (e.side === 'E' ? 1 : e.side === 'O' ? -1 : 0), y: e.y + (e.side === 'S' ? 1 : e.side === 'N' ? -1 : 0), z };
       expect(planClimb(scene, { x: e.x, y: e.y, z }, vers, false), `z${z} (${e.x},${e.y})`).toEqual({ kind: 'free' });

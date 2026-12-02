@@ -140,12 +140,12 @@ Military expeditions that thoughtlessly butcher every stranger and curious nativ
 #### **INTERPRETER ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|---|---|---|---|---|---|---|---|---|---|
-|  |  |  | h |  |  |  | h |  | h |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | h | ③ |    | ④   | h   | ②  | h   |
 
 #### **Career Path**
 
-#### **Translator — Brass 4**
+#### h **Translator — Brass 4**
 
 **Skills:** Bribery, Charm, Dodge, Gossip, Haggle, *Language (Any)*, Melee (Basic), Perception, Research, Secret Signs (Any)
 
@@ -153,7 +153,7 @@ Military expeditions that thoughtlessly butcher every stranger and curious nativ
 
 **Trappings:** Magnifying Glass, Phrase Book
 
-#### **Interpreter — Silver 1**
+#### ② **Interpreter — Silver 1**
 
 **Skills:** Charm Animal, Consume Alcohol, Cool, Evaluate, Language (Any), Navigation
 
@@ -161,7 +161,7 @@ Military expeditions that thoughtlessly butcher every stranger and curious nativ
 
 **Trappings:** Amulet, Clothing (In a Local Style), Deck of Cards
 
-#### **Polyglot — Silver 3**
+#### ③ **Polyglot — Silver 3**
 
 **Skills:** Art (Any), Intimidate, Language (Any), Outdoor Survival
 
@@ -169,7 +169,7 @@ Military expeditions that thoughtlessly butcher every stranger and curious nativ
 
 **Trappings**: Book (Cryptography)
 
-#### **Polymath — Silver 5**
+#### ④ **Polymath — Silver 5**
 
 **Skills:** Language (Any), Lore (Any)
 
@@ -224,12 +224,12 @@ Before the cleaving of continents, before the coming of Chaos, there were the Ol
 #### **ORACLE ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|---|---|---|---|---|---|---|---|---|---|
-|  |  |  |  | h | h |  |  | h |  |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | ④ | h | h  |     | ②   | h  | ③   |
 
 #### **Career Path**
 
-#### **Visionary — Brass 2**
+#### h **Visionary — Brass 2**
 
 **Skills:** Charm Animal, Dodge, *Intuition*, Navigation, Outdoor Survival, Perception, Ranged (Throwing), Ride (Any), Secret Signs (Lizardman), Track
 
@@ -237,7 +237,7 @@ Before the cleaving of continents, before the coming of Chaos, there were the Ol
 
 **Trappings:** Quarterstaff
 
-#### **Oracle — Brass 5**
+#### ② **Oracle — Brass 5**
 
 **Skills:** Animal Care, Animal Training, Cool, Evaluate, Intimidate, Melee (Polearm)
 
@@ -245,7 +245,7 @@ Before the cleaving of continents, before the coming of Chaos, there were the Ol
 
 **Trappings:** Divining Rod, Javelin, Mask of the Old Ones
 
-#### **Priest of the Old Ones — Silver 2**
+#### ③ **Priest of the Old Ones — Silver 2**
 
 **Skills:** Heal, Language (Magick), Leadership, Lore (Magic)
 
@@ -253,7 +253,7 @@ Before the cleaving of continents, before the coming of Chaos, there were the Ol
 
 **Trappings**: Collection of Feathers and Amulets
 
-#### **Polymath — Silver 5**
+#### ④ **Polymath — Silver 5**
 
 **Skills:** Channelling (*Azyr* or *Ghur*), Lore (Old Ones)
 
@@ -308,12 +308,12 @@ Survivalists are hardened veterans who have learned how to stay alive in the mos
 #### **SURVIVALIST ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|---|---|---|---|---|---|---|---|---|---|
-|  |  |  | h |  |  |  | h | h |  |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    | ③ | h | ② | ④  |     | h   | h  |     |
 
 #### **Career Path**
 
-#### **Subsister — Brass 1**
+#### h **Subsister — Brass 1**
 
 **Skills:** Cool, Dodge, Endurance, Heal, Intuition, Melee (Basic), *Outdoor Survival*, Perception, Stealth (Rural), Swim
 
@@ -321,7 +321,7 @@ Survivalists are hardened veterans who have learned how to stay alive in the mos
 
 **Trappings**: Hand Weapon
 
-#### **Survivalist — Brass 4**
+#### ② **Survivalist — Brass 4**
 
 **Skills:** Consume Alcohol, Intimidate, Lore (Local), Navigation, Ranged (Any), Set Trap
 
@@ -329,7 +329,7 @@ Survivalists are hardened veterans who have learned how to stay alive in the mos
 
 **Trappings:** Bedroll, Rope, Sling with Ammunition, Sturdy Boots, Waterskin
 
-#### **Wild Whisperer — Brass 5**
+#### ③ **Wild Whisperer — Brass 5**
 
 **Skills:** Athletics, Charm Animal, Secret Signs (Ranger), Track
 
@@ -337,7 +337,7 @@ Survivalists are hardened veterans who have learned how to stay alive in the mos
 
 **Trappings:** Animal Traps, Repertoire of Bird Calls
 
-#### **Wilderness Instructor — Silver 3**
+#### ④ **Wilderness Instructor — Silver 3**
 
 **Skills:** Animal Care, Leadership
 
@@ -394,12 +394,12 @@ For as long as civilisations have been carving out safe havens for themselves, t
 #### **TRAILBLAZER ADVANCE SCHEME**
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
-|---|---|---|---|---|---|---|---|---|---|
-|  |  |  |  | h | h |  | h |  |  |
+|----|----|---|---|---|----|-----|-----|----|-----|
+|    |    |   | ② | h | h  |     | h   | ③  | ④   |
 
 #### **Career Path**
 
-#### **Pioneer — Brass 3**
+#### h **Pioneer — Brass 3**
 
 **Skills:** Climb, Cool, Endurance, Melee (Basic), *Navigation,* Outdoor Survival, Perception, Row, Sail (Any), Swim
 
@@ -407,7 +407,7 @@ For as long as civilisations have been carving out safe havens for themselves, t
 
 **Trappings:** Cooking Pot, Machete, Sturdy Boots, Walking Stick, Waterskin
 
-#### **Trailblazer — Silver 1**
+#### ② **Trailblazer — Silver 1**
 
 **Skills:** Athletics, Gossip, Ranged (Blackpowder), Ride (Horse), Stealth (Rural), Trade (Cartographer)
 
@@ -415,7 +415,7 @@ For as long as civilisations have been carving out safe havens for themselves, t
 
 **Trappings:** Chalk, Map, Pistol with 10 Shots, Telescope
 
-#### **Pacesetter — Silver 2**
+#### ③ **Pacesetter — Silver 2**
 
 **Skills:** Bribery, Dodge, Drive, Research
 
@@ -423,7 +423,7 @@ For as long as civilisations have been carving out safe havens for themselves, t
 
 **Trappings:** Bedroll, Grappling Hook, Trade Tools (Navigator)
 
-#### **Expedition Leader — Gold 1**
+#### ④ **Expedition Leader — Gold 1**
 
 **Skills:** Evaluate, Leadership
 

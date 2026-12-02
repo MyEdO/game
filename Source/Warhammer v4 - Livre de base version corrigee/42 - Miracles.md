@@ -75,7 +75,7 @@ Vous implorez Manann de noyer vos ennemis. Les poumons de votre cible se remplis
 
 **Portée :** Vous **Cible :** Zone d'Effet **Durée :** Instantanée
 
-Vous faites appel à la puissance de Morr pour châtier tous les morts-vivants. Un feu noir se propage depuis votre corps en un cercle parfait dont le rayon en mètres est égal à vote Bonus de Sociabilité. Toutes les cibles potentielles ayant le Trait de créature Mort-vivant perdent 1d10 Points de Blessures, qui ignorent le Bonus d'Endurance et les PA. Tout mortvivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales. Pour chaque +2 DR, vous pouvez augmenter la zone d'effet de +(Bonus de Sociabilité) mètres.
+Vous faites appel à la puissance de Morr pour châtier tous les morts-vivants. Un feu noir se propage depuis votre corps en un cercle parfait dont le rayon en mètres est égal à vote Bonus de Sociabilité. Toutes les cibles potentielles ayant le Trait de créature Mort-vivant perdent 1d10 Points de Blessures, qui ignorent le Bonus d'Endurance et les PA. Tout mort-vivant détruit par ce Miracle ne peut jamais être relevé par Nécromancie dans des conditions normales. Pour chaque +2 DR, vous pouvez augmenter la zone d'effet de +(Bonus de Sociabilité) mètres.
 
 # **Condamné**
 

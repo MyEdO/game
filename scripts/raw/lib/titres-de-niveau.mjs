@@ -6,12 +6,19 @@
 // Règle utilisateur, verbatim (2026-09-20) : « Il est interdit de réécrire le texte. On peut réparer
 // le texte s'il est tronqué/mélangé car l'extraction n'est pas parfaite. »
 
+import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
+import { tablesDeSchema } from './schema-de-progression.mjs'
+
 /** Marque de titre de la forme canonique. */
 export const MARQUE = '####'
 
 const ANCRES = '((?:<span [^>]*>\\s*</span>)*)'
 const TITRE = '([^*]*?\\S\\s*[–—-]\\s*(?:Bronze|Argent|Or|Brass|Silver|Gold)\\s+\\d+)'
-const TETE = `^${ANCRES}(?:#{1,6}\\s+)?${ANCRES}(?:(h|<sup>h</sup>)\\s*)?${ANCRES}`
+/** Glyphes de niveau d'un titre (`src/data/schemas/source/glyphes-de-niveau.ts`), et le `<sup>h</sup>` d'une extraction. */
+const GLYPHE = `(${[...MARQUES_DE_NIVEAU_1, '<sup>h</sup>', ...Object.values(GLYPHES_DE_NIVEAU)].join('|')})`
+/** Le glyphe d'une tête lue, le `<sup>h</sup>` d'une extraction rendu `h`. PURE. */
+const glypheLu = (g) => (g === '<sup>h</sup>' ? 'h' : (g ?? null))
+const TETE = `^\\s*${ANCRES}(?:#{1,6}\\s+)?${ANCRES}(?:${GLYPHE}\\s*)?${ANCRES}`
 /** Titre seul : la ligne entière est le titre en gras, sous sa tête. */
 const SEUL = new RegExp(`${TETE}\\*\\*${TITRE}\\*\\*\\s*$`)
 /** Titre SOUDÉ : le gras ouvre sur le titre et se poursuit d'une suite (`**T Compétences :** …`). */
@@ -20,19 +27,35 @@ const SOUDE = new RegExp(`${TETE}\\*\\*${TITRE}\\s+([^*]+)\\*\\*(.*)$`)
 /**
  * Lecture d'une ligne qui porte un titre de niveau de carrière, ou `null`. PURE.
  * @param {string} ligne
- * @returns {{ ancres: string, glyphe: boolean, titre: string, suite: string | null } | null}
+ * @returns {{ ancres: string, glyphe: string | null, titre: string, suite: string | null } | null}
  */
 export function lireTitreDeNiveau(ligne) {
   const m = SEUL.exec(ligne) ?? SOUDE.exec(ligne)
   if (!m) return null
   const [, a1, a2, glyphe, a3, titre, suite, reste] = m
-  return { ancres: a1 + a2 + a3, glyphe: glyphe != null, titre, suite: suite == null ? null : `**${suite}**${reste}` }
+  return { ancres: a1 + a2 + a3, glyphe: glypheLu(glyphe), titre, suite: suite == null ? null : `**${suite}**${reste}` }
 }
 
-/** La forme canonique d'un titre lu : `#### <ancres>[h ]**<titre>**`, suivie, pour un titre soudé,
- *  d'une ligne vide et de sa suite. PURE. */
+/** Titre ATX dont la ligne est un gras seul, glyphe compris : forme d'un titre de niveau SANS statut
+ *  imprimé (familiers, VDM `13` l.574). */
+const EN_GRAS = new RegExp(`^${ANCRES}#{1,6}\\s+${ANCRES}(?:${GLYPHE}\\s*)?${ANCRES}\\*\\*([^*]*?\\S)\\*\\*\\s*$`)
+
+/**
+ * Lecture d'un titre ATX en gras seul, ou `null` — la forme de `lireTitreDeNiveau` sans le statut. Seul
+ * un relevé PDF en fait un titre de niveau (`scripts/raw/reparer-schemas-de-progression.mjs`). PURE.
+ * @param {string} ligne
+ */
+export function lireTitreEnGras(ligne) {
+  const m = EN_GRAS.exec(ligne)
+  if (!m) return null
+  const [, a1, a2, glyphe, a3, titre] = m
+  return { ancres: a1 + a2 + a3, glyphe: glypheLu(glyphe), titre, suite: null }
+}
+
+/** La forme canonique d'un titre lu : `#### <ancres>[<glyphe> ]**<titre>**` (glyphe `h`, `H`, `②`, `③`
+ *  ou `④`), suivie, pour un titre soudé, d'une ligne vide et de sa suite. PURE. */
 export function formeCanonique({ ancres, glyphe, titre, suite }) {
-  const tete = `${MARQUE} ${ancres}${glyphe ? 'h ' : ''}**${titre}**`
+  const tete = `${MARQUE} ${ancres}${glyphe ? `${glyphe} ` : ''}**${titre}**`
   return suite == null ? [tete] : [tete, '', suite]
 }
 
@@ -54,3 +77,30 @@ export function titresDeNiveau(texte) {
 
 /** Les SITES d'un texte : ses titres de niveau hors forme canonique. PURE. */
 export const sitesDeTitresDeNiveau = (texte) => titresDeNiveau(texte).filter((t) => t.site)
+
+/** Le niveau (1 à 4) que dit le glyphe d'un titre. */
+const NIVEAU_DU_GLYPHE = new Map([...MARQUES_DE_NIVEAU_1.map((g) => [g, 1]), ...Object.entries(GLYPHES_DE_NIVEAU).map(([n, g]) => [g, Number(n)])])
+
+/**
+ * Les ruptures du CYCLE des titres de niveau d'un texte (LDB 07 l.41), dans l'ordre du fichier : chaque
+ * titre porte le glyphe de son niveau ; une table de schéma de progression (`tablesDeSchema`)
+ * ramène l'attendu au niveau 1, sinon l'attendu est le successeur du titre précédent (4 → 1). La même
+ * règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
+ * @param {string} texte
+ * @returns {{ ligne: number, texte: string, motif: string }[]}
+ */
+export function rupturesDeCycle(texte) {
+  const out = []
+  const schemas = new Set(tablesDeSchema(texte).map((t) => t.debut))
+  let attendu = 1
+  texte.split('\n').forEach((l, i) => {
+    if (schemas.has(i)) attendu = 1
+    const lu = lireTitreDeNiveau(l)
+    if (!lu) return
+    const n = NIVEAU_DU_GLYPHE.get(lu.glyphe)
+    if (n == null) out.push({ ligne: i + 1, texte: l, motif: 'sans glyphe de niveau' })
+    else if (n !== attendu) out.push({ ligne: i + 1, texte: l, motif: `niveau ${n} où le cycle attend le niveau ${attendu}` })
+    attendu = ((n ?? attendu) % 4) + 1
+  })
+  return out
+}

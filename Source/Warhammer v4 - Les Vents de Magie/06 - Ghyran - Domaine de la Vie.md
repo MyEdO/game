@@ -62,7 +62,7 @@ Les Sorciers de Jade sont plus appréciés dans les villages de l'Empire que n'i
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     | h   | h  |     |
+| ④  |    |   |   | ② | h  |     | h   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -76,7 +76,7 @@ Magie mineure, Seconde vue
 
 **Possessions :** faucille en cuivre, grimoire, bâton
 
-#### **Druide – Argent 3**
+#### ② **Druide – Argent 3**
 
 **Compétences :** Charme, Langue (au choix), Langue (Bataille), Orientation, Ragot, Recherche
 
@@ -86,7 +86,7 @@ Magie mineure, Seconde vue
 
 **Possessions :** licence magique, robe fonctionnelle, faucille en argent
 
-#### **Maître Druide – Or 1**
+#### ③ **Maître Druide – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation,
 
@@ -96,7 +96,7 @@ Savoir (Plantes), Soin aux animaux
 
 **Possessions :** apprenti, faucille en or, objet magique, robe ordinaire
 
-#### **Seigneur Druide – Or 2**
+#### ④ **Seigneur Druide – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vigilance, Volonté de fer
 
@@ -154,7 +154,7 @@ Au plus fort, *Ghyran* souffle durant le printemps et l'été, alors que la vie 
 
 <span id="page-86-0" data-folio="83"></span># **Le Collège de Jade**
 
-Le Collège de Jade est un magnifique jardin clos bucolique au cœur d'Altdorf. Un mur haut et vert sépare la cité sale et grouillante du domaine paisible. Derrière celuici, on pardonnera aux visiteurs du collège de croire qu'ils se trouvent dans un cadre idyllique : des cours d'eau traversent le parc et alimentent des étangs à poissons surplombés par des arbres florissants, des fleurs éclosent chaque saison et des oiseaux ainsi que des abeilles volettent. Des pelouses entretenues entourent des pierres levées et des cerfs paissent dans les bois environnants. Les arbres regorgent de noix, de fruits locaux et exotiques, et des baies et des céréales poussent de manière sauvage. Les jardins recèlent également de quelques endroits broussailleux non entretenus dans lesquels les sorciers d'Ambre peuvent résider lorsqu'ils se rendent dans la capitale impériale.
+Le Collège de Jade est un magnifique jardin clos bucolique au cœur d'Altdorf. Un mur haut et vert sépare la cité sale et grouillante du domaine paisible. Derrière celui-ci, on pardonnera aux visiteurs du collège de croire qu'ils se trouvent dans un cadre idyllique : des cours d'eau traversent le parc et alimentent des étangs à poissons surplombés par des arbres florissants, des fleurs éclosent chaque saison et des oiseaux ainsi que des abeilles volettent. Des pelouses entretenues entourent des pierres levées et des cerfs paissent dans les bois environnants. Les arbres regorgent de noix, de fruits locaux et exotiques, et des baies et des céréales poussent de manière sauvage. Les jardins recèlent également de quelques endroits broussailleux non entretenus dans lesquels les sorciers d'Ambre peuvent résider lorsqu'ils se rendent dans la capitale impériale.
 
 L'ensemble des jardins a été conçu en motifs circulaires, un chemin herbeux en spirale les entoure à trois reprises avant de rejoindre le bâtiment du collège situé au centre de cette enceinte. Les visiteurs indésirables se retrouvent parfois à faire le tour du domaine plusieurs fois sans jamais en atteindre le cœur. Et lorsqu'ils rebroussent chemin, ils trouvent presque instantanément l'accès à la porte d'entrée.
 
@@ -245,7 +245,7 @@ Les Personnages devront alors se présenter à la place de Grunfeld au rendez-vo
 
 <span id="page-89-0" data-folio="86"></span>naturels dotés de qualités surnaturelles. Les plantes grimpantes, les sous-bois, les arbres et les rivières se plient tous à la volonté des druides.
 
-Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes, celles dépourvues des Traits Fabriqué, Démoniaque ou Mort-vivant, ciblées par des Sorts issus du Domaine de la Vie retirent tout État *Exténué* et *Hémorragique*, une fois les autres effets appliqués et à mesure que des flots de magie de la vie les traversent. En revanche, les créatures avec le Trait de créature Mortvivant subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale qui ignore leur Bonus d'Endurance et Points d'Armure.
+Recevez un bonus de +10 aux lancers pour Incanter ou Focaliser dans un environnement rural ou sauvage. Les créatures vivantes, celles dépourvues des Traits Fabriqué, Démoniaque ou Mort-vivant, ciblées par des Sorts issus du Domaine de la Vie retirent tout État *Exténué* et *Hémorragique*, une fois les autres effets appliqués et à mesure que des flots de magie de la vie les traversent. En revanche, les créatures avec le Trait de créature Mort-vivant subissent un nombre de Dégâts supplémentaires égal à votre Bonus de Force Mentale qui ignore leur Bonus d'Endurance et Points d'Armure.
 
 **Composants :** les Druides utilisent une large variété de composants naturels, qui comprennent des graines rares et des noix, des humeurs recueillies sur des créatures conscientes en bonne santé, de la sève d'arbres rares, du limon fertile, des eaux de source et une variété de composants vivants, y compris des plantes et des petits animaux.
 

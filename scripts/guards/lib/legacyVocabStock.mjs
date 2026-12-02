@@ -63,13 +63,6 @@ export const LEGACY_VOCAB_SITES = [
     date: "2026-09-26",
   },
   {
-    fichier: "src/data/career-progression-gap.test.ts",
-    motif: "désormais",
-    ancre: "Ticket #883 : la ligne de NIVEAU 1 est désormais lisible pour les 10 carrières via `pdfminer.six`",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
     fichier: "src/data/champs-declares-parite.test.ts",
     motif: "désormais",
     ancre: "(`t.id === 'arme'`, `t.id !== 'bestial'`, `builtinId === 'mains-nues'`…). Ils vivent désormais sur",
@@ -465,13 +458,6 @@ export const LEGACY_VOCAB_SITES = [
     fichier: "scripts/gen-sorts-doc.mts",
     motif: "désormais",
     ancre: "Migration #5 : les métadonnées de résolution (durée, ZdE, etc.) vivent désormais",
-    lot: "L7 désormais",
-    date: "2026-09-26",
-  },
-  {
-    fichier: "scripts/guards/lib/progressionSchemas.mjs",
-    motif: "désormais",
-    ancre: "rapprochement par folio aurait apparié des Carrières entre elles. Ces écarts sont désormais NULS et",
     lot: "L7 désormais",
     date: "2026-09-26",
   },

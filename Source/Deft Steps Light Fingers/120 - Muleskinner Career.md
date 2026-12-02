@@ -20,7 +20,7 @@ The land trade routes of the Empire could not function nearly so well, or even a
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  |     |     | h  |     |
+|    | h  |   | ④ | ③ | h  |     | ②   | h  |     |
 
 ## **Career Path**
 
@@ -34,13 +34,13 @@ Ranged (Entangling), Ride (Horse)
 
 **Trappings:** Gloves, Leather Hat, Travel Clothes, Whip
 
-#### **Muleskinner – Silver 2**
+#### ② **Muleskinner – Silver 2**
 
 **Skills:** Animal Training (Any), Dodge, Language (Any), Navigation, Outdoor Survival, Ranged (Bow) **Talents:** Coolheaded, Seasoned Traveller, Fearless (Any), Strider (Any)
 
 **Trappings:** Tent, Quality Hat
 
-#### **Caravan Guide – Silver 4**
+#### ③ **Caravan Guide – Silver 4**
 
 **Skills:** Cool, Intuition, Trade (Carpenter), Stealth (Rural)
 
@@ -48,7 +48,7 @@ Ranged (Entangling), Ride (Horse)
 
 **Trappings:** Map, Pack Animal, Quality Travel Clothes, Riding Horse and Tack
 
-#### **Caravan Master – Gold 1**
+#### ④ **Caravan Master – Gold 1**
 
 **Skills:** Haggle, Leadership
 

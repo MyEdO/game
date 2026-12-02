@@ -12,7 +12,7 @@ import { estFichierVitest, estKitDeTest } from './fichierVitest.mjs'
 import { enfantsDe } from '../../../src/data/schemas/grammaire/descente.ts'
 import { SCHEMA_DEFS } from '../../../src/data/schemas/_registry.generated.ts'
 import { DATASET_DE_L_ESPACE } from '../../../src/data/schemas/_cles-de-dataset.generated.ts'
-import { LIENS_SCHEMA_TYPES } from './fieldConsumerTargets.mjs'
+import { CIBLES_DE_GRAMMAIRE } from './fieldConsumerTargets.mjs'
 import { CLES_ENVELOPPE } from '../../../src/data/schemas/grammaire/document.ts'
 import { classeDeProduit } from '../../../src/data/schemas/grammaire/produits.ts'
 import { estDocumentARangees } from './documentARangees.mts'
@@ -433,7 +433,7 @@ export function mesurerChampsDeSchema(root, { definitions = SCHEMA_DEFS, program
       const decl = sf?.statements.find(n => (ts.isTypeAliasDeclaration(n) || ts.isInterfaceDeclaration(n)) && n.name.text === name)
       return decl && { type: checker.getTypeAtLocation(decl.name), node: decl }
     }
-    const shared = new Map(LIENS_SCHEMA_TYPES.filter(t => t.schema).map(t => [t.schema, typeNomme(t.home, t.type)]).filter(([,t]) => t))
+    const shared = new Map(CIBLES_DE_GRAMMAIRE.filter(t => t.schema).map(t => [t.schema, typeNomme(t.home, t.type)]).filter(([,t]) => t))
     // Le registre relie le fichier à son schéma. Seule une annotation explicite de sa sortie fournit
     // un contrat TypeScript ici, sans compter comme lecteur du document.
     const contrats = new Map()

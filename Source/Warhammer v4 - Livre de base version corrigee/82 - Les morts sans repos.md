@@ -14,7 +14,7 @@ Les Banshees sont les vestiges spectraux de sorcières autrefois puissantes dont
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 6 | 30 | –  | 30 | 30 | 20 | 30 | 30  | 25  | 40 | 20  | 13 |
 
-**Traits :** Arme +7, Éthéré, Hurlement fantomatique, Infravision, Instable, Mortvivant, Terreur 3
+**Traits :** Arme +7, Éthéré, Hurlement fantomatique, Infravision, Instable, Mort-vivant, Terreur 3
 
 **Facultatif :** Bestial, Insensible à la douleur, Rage, Territorial, Vol
 
@@ -61,7 +61,7 @@ Quand la terre restitue les morts, il n'y a pas que les humains qui se relèvent
 |---|----|----|----|----|----|----|-----|-----|----|-----|----|
 | 9 | 30 | –  | 35 | 35 | 30 | 30 | –   | –   | –  | –   | 24 |
 
-**Traits :** Arme +6, Armure 1, Fabriqué, Foulée, Infravision, Instable, Mortvivant, Peur 2, Pisteur, Taille (Grande)
+**Traits :** Arme +6, Armure 1, Fabriqué, Foulée, Infravision, Instable, Mort-vivant, Peur 2, Pisteur, Taille (Grande)
 
 **Facultatif :** Corruption (Mineure), Infecté, Insensible à la douleur, Perturbant, Territorial
 
@@ -96,7 +96,7 @@ Instable, Mort-vivant, Peur 2
 
 # IL EST VIVANT ! VIVANT !
 
-Les nécromanciens peuvent animer et commander les mortsvivants, mais ils sont, eux-mêmes, de simples mortels (quoique morbides et obsédés par l'idée de vaincre la mortalité). Utilisez les Attributs humains de la page 311 et ajoutez *Lanceur de Sorts (Mort)* pour créer un nécromancien.
+Les nécromanciens peuvent animer et commander les morts-vivants, mais ils sont, eux-mêmes, de simples mortels (quoique morbides et obsédés par l'idée de vaincre la mortalité). Utilisez les Attributs humains de la page 311 et ajoutez *Lanceur de Sorts (Mort)* pour créer un nécromancien.
 
 OPTION : DES OS
 
@@ -127,7 +127,7 @@ Comme les squelettes, les zombies sont des créatures mortes-vivantes réanimée
 |---|----|----|----|----|---|----|-----|-----|----|-----|----|
 | 4 | 15 | –  | 30 | 30 | 5 | 10 | 15  | –   | –  | –   | 12 |
 
-**Traits :** Arme +7, Fabriqué, Infravision, Insensible à la douleur, Instable, Mortvivant, Peur 2
+**Traits :** Arme +7, Fabriqué, Infravision, Insensible à la douleur, Instable, Mort-vivant, Peur 2
 
 **Facultatif :** Armure, Corruption (Mineure), Infecté, Maladie, Parasité,
 

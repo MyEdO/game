@@ -60,14 +60,24 @@ describe('le combat de « La salle et le réduit » posé pas à pas sur le plat
     expect(pion().querySelector('svg.figurine')).toBe(nouveauSvg);
   });
 
-  it('au dernier pas, tout le camp vaincu est hors de combat (mort, sorti ou Inconscient) et dessiné gisant', () => {
+  it('un pion sorti de la rencontre est dessiné sorti et debout, un pion tombé est dessiné gisant (MyEdO/game#5203)', () => {
+    const racine = document.createElement('div');
+    const pas = issue.pas[0];
+    const [sorti, tombe] = pionsDu(pas);
+    poserLePas(racine, { ...pas, plateau: pas.plateau.map((c) => (
+      c.id === sorti!.id ? { ...c, horsCombat: true, sorti: true } : c.id === tombe!.id ? { ...c, horsCombat: true, sorti: false } : c)) });
+    const dessin = (id: string) => racine.querySelector(`.pion[data-id="${CSS.escape(id)}"]`)!.classList;
+    expect([sorti!.id, tombe!.id].map((id) => [dessin(id).contains('sorti'), dessin(id).contains('gisant')])).toEqual([[true, false], [false, true]]);
+  });
+
+  it('au dernier pas, tout le camp vaincu est tombé (mort ou Inconscient) et dessiné gisant, ou sorti de la rencontre et dessiné sorti', () => {
     const dernier = issue.pas[issue.pas.length - 1];
     poserLePas(conteneur, dernier);
     const vaincus = dernier.plateau.filter((c) => (issue.issue === 'victoire' ? c.camp !== 'heros' : c.camp === 'heros'));
     expect(vaincus.length).toBeGreaterThan(0);
     for (const c of vaincus) {
-      expect(gisant(c)).toBe(true);
-      expect(conteneur.querySelector(`.pion[data-id="${c.id}"]`)!.classList.contains('gisant')).toBe(true);
+      const pion = conteneur.querySelector(`.pion[data-id="${c.id}"]`)!;
+      expect([gisant(c) !== c.sorti, pion.classList.contains('gisant'), pion.classList.contains('sorti')], c.id).toEqual([true, gisant(c), c.sorti]);
     }
   });
 });

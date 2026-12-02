@@ -10,6 +10,7 @@ import { hash32 } from '../lib/hash';
 import { tableTotale } from '../lib/tableTotale';
 import { etatInitialDuJeu, type EtatDeJeu } from './etat';
 import { reposerPaquetDeCampagne } from './monde/registreDesScenes';
+import { catalogueDu } from '../engine/catalogueDu';
 import { snapshotSave, packHouseRules, unpackHouseRules } from './persistance/save';
 import { FORMAT_SAVE } from './persistance/formats.generated';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
@@ -56,7 +57,7 @@ export interface InstantaneApplique {
  *  `LOCALES_AU_CLIENT`, et son écran « créateur » pendant la composition d'équipe de l'hôte (son brouillon
  *  survit aux diffusions). La cadence reçue décrit le pilotage décidé par l'hôte. La préférence du joueur conserve
  *  sa valeur. */
-export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu): InstantaneApplique {
+export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDeJeu & Partial<CatalogueDeLaPartie>): InstantaneApplique {
   const { game } = unpackHouseRules(data);
   const { cadenceHote, ...donnees } = game;
   const entrant = donnees as Partial<EtatDeJeu>;
@@ -65,7 +66,7 @@ export function appliquerLInstantane(data: Record<string, unknown>, mien: EtatDe
     ...etatInitialDuJeu(entrant.gameTime ?? mien.gameTime),
     ...entrant,
     cadenceHote: CADENCE_MODES.find((mode) => mode === cadenceHote) ?? CADENCE_DEFAULT,
-    ...reposerPaquetDeCampagne(entrant.campaignDoc),
+    ...reposerPaquetDeCampagne(entrant.campaignDoc, catalogueDu(mien)),
     ...locales,
     ...(mien.screen === 'creator' && entrant.screen === 'party' ? { screen: 'creator' as const } : null),
     net: {

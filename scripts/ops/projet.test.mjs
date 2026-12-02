@@ -9,10 +9,11 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { stripVTControlCharacters } from 'node:util'
-import { CHEMIN_DE_L_ARCHITECTURE, CHEMIN_DES_COUCHES, planDUnProjet, poserLeProjet } from './projet.mjs'
+import { CHEMIN_DE_L_ARCHITECTURE, CHEMIN_DES_COUCHES, planDUnProjet, poserLeProjet, regleDuProjet } from './projet.mjs'
 
 const DEPOT = fileURLToPath(new URL('../../', import.meta.url))
 const NOM = 'temoin-5233'
+const EPIQUE = '5580'
 
 /** Une copie de travail jetable : les deux sources que le geste réécrit, `src/` et `node_modules/` liés. */
 function copieDeTravail(t) {
@@ -28,15 +29,21 @@ function copieDeTravail(t) {
 
 test('le geste pose un projet sans ouverture, dont la recette passe par son point d’entrée et sa sauvegarde', async (t) => {
   const racine = copieDeTravail(t)
-  const ecrits = await poserLeProjet(racine, NOM)
-  assert.deepEqual(ecrits.sort(), [CHEMIN_DE_L_ARCHITECTURE, `projets/${NOM}/partie.ts`, `projets/${NOM}/suites/recette.test.ts`, CHEMIN_DES_COUCHES].sort())
+  const ecrits = await poserLeProjet(racine, NOM, EPIQUE)
+  assert.deepEqual(ecrits.sort(), [CHEMIN_DE_L_ARCHITECTURE, `projets/${NOM}/partie.ts`, `projets/${NOM}/suites/recette.test.ts`, `.claude/rules/${NOM}.md`, CHEMIN_DES_COUCHES].sort())
+  assert.equal(readFileSync(join(racine, `.claude/rules/${NOM}.md`), 'utf8'), regleDuProjet(NOM, EPIQUE))
+  assert.match(regleDuProjet(NOM, EPIQUE), new RegExp(`^---\npaths:\n  - "projets/${NOM}/\\*\\*"\n---\n[\\s\\S]*\\.claude/rules/projets\\.md[\\s\\S]*Épique #${EPIQUE} \\(label \`projet:${NOM}\`\\)`))
 
   const { COUCHES, estLigneDeProjet, ligneDeProjet } = await import(`${pathToFileURL(join(racine, CHEMIN_DES_COUCHES)).href}?pose`)
   assert.ok(estLigneDeProjet(COUCHES[NOM]))
   assert.deepEqual(COUCHES[NOM], ligneDeProjet(`projets/${NOM}`))
   assert.deepEqual(Object.keys(COUCHES[NOM].ouvertures), [])
   assert.match(readFileSync(join(racine, CHEMIN_DE_L_ARCHITECTURE), 'utf8'), new RegExp(`^\\| \`${NOM}\` \\(\`projets/${NOM}/\`\\) \\| projet : ${NOM} \\|`, 'm'))
-  await assert.rejects(poserLeProjet(racine, NOM), /existe déjà/)
+  await assert.rejects(poserLeProjet(racine, NOM, EPIQUE), /existe déjà/)
+  const regleSeule = 'temoin-regle'
+  mkdirSync(join(racine, '.claude/rules'), { recursive: true })
+  writeFileSync(join(racine, `.claude/rules/${regleSeule}.md`), '')
+  await assert.rejects(poserLeProjet(racine, regleSeule, EPIQUE), /\.claude\/rules\/temoin-regle\.md existe déjà/)
 
   writeFileSync(join(racine, 'vitest.config.mjs'), `import { defineConfig } from 'vitest/config';
 import { proseSource } from ${JSON.stringify(pathToFileURL(join(DEPOT, 'scripts/source/prose-source-plugin.mjs')).href)};
@@ -47,10 +54,11 @@ export default defineConfig({ plugins: [proseSource()], cacheDir: '.vite', test:
   assert.match(stripVTControlCharacters(vitest.stdout), /Tests\s+1 passed \(1\)/)
 })
 
-test('le geste refuse un nom hors kebab-case ou une zone déjà déclarée', () => {
+test('le geste refuse un nom hors kebab-case, une épique qui n’est pas un numéro ou une zone déjà déclarée', () => {
   const depot = { couches: readFileSync(join(DEPOT, CHEMIN_DES_COUCHES), 'utf8'), architecture: readFileSync(join(DEPOT, CHEMIN_DE_L_ARCHITECTURE), 'utf8'), zones: ['noyau'], present: false }
-  assert.throws(() => planDUnProjet('Mon Jeu', depot), /kebab-case/)
-  assert.throws(() => planDUnProjet('noyau', depot), /existe déjà dans COUCHES/)
+  assert.throws(() => planDUnProjet('Mon Jeu', EPIQUE, depot), /kebab-case/)
+  assert.throws(() => planDUnProjet('temoin', '#5580', depot), /numéro de ticket/)
+  assert.throws(() => planDUnProjet('noyau', EPIQUE, depot), /existe déjà dans COUCHES/)
 })
 
 test('la ligne s’insère après la dernière ligne de projet, quels que soient les commentaires et les chaînes de COUCHES', async () => {
@@ -60,7 +68,7 @@ test('la ligne s’insère après la dernière ligne de projet, quels que soient
   assert.ok(couches.includes(lignesDeJeuDeRole))
   for (const commentaire of [" // l'affichage (du jeu", " /* (voir l'affichage */", " // 'x\\'y"]) {
     const variante = couches.replace(lignesDeJeuDeRole, `affichages: ['godot'],${commentaire}\n`)
-    const plan = planDUnProjet('temoin', { couches: variante, architecture, zones: [], present: false })
+    const plan = planDUnProjet('temoin', EPIQUE, { couches: variante, architecture, zones: [], present: false })
     const { COUCHES, estLigneDeProjet } = await import(`data:text/javascript;base64,${Buffer.from(plan.couches).toString('base64')}`)
     assert.ok(estLigneDeProjet(COUCHES.temoin), commentaire)
   }

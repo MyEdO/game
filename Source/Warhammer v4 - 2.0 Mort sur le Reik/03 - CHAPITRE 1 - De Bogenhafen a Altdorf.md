@@ -193,7 +193,7 @@ Si les aventuriers décident de fouiller la maison, chacun peut réaliser un Tes
 
 #### **A. Petit salon**
 
-Cette pièce a été complètement détruite et des morceaux de verre jonchent le sol. Un Test de **Perception Très Difficile (-30)** révèle des traces de sang sur quelques éclats de verre, mais elles ne mènent nul part. Un Test de **Perception Intermédiaire (+0)** permet de trouver une note manuscrite (*Document 2*, cidessous).
+Cette pièce a été complètement détruite et des morceaux de verre jonchent le sol. Un Test de **Perception Très Difficile (-30)** révèle des traces de sang sur quelques éclats de verre, mais elles ne mènent nul part. Un Test de **Perception Intermédiaire (+0)** permet de trouver une note manuscrite (*Document 2*, ci-dessous).
 
  C'est notre dernier avertissement ! Livrez les marchandises à la Grange Rouge avant Le coucher du soleil ce soir !
 
@@ -395,7 +395,7 @@ Si les adeptes sont capturés ou tués, la seule information que les aventuriers
 
 Poursuivez la filature en remplaçant tous les adeptes tués jusqu'à ce que les aventuriers soient confrontés, à Kemperbad.
 
-À: Loorbeer et Kuhn Nos agents rappor tent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rappor ts réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche! L'Arch Lumen
+À : Loorbeer et Kuhn Nos agents rappor tent que la cible se dirige vers vous en compagnie du groupe évoqué lors de notre dernière réunion. Les premières tentatives de contact ont été peu fructueuses. Assurez-vous que nous ne perdions plus la trace de notre magot en établissant des rappor ts réguliers de la manière usuelle. N'oubliez pas que la paume pourpre a déjà été transmise. Le Temps des Changements est proche ! L'Arch Lumen
 
 ### **À la poursuite des ravisseurs**
 

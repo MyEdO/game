@@ -26,7 +26,7 @@ Une odeur d'œuf pourri indique la présence de grisou hautement inflammable, le
 
 Le risque d'explosion est de 5 % cumulés pour chaque mètre parcouru par un Personnage avec une flamme nue. Si une explosion se produit, le gaz s'enflamme en un éclair et une détonation retentit. Chaque Personnage subit alors 1d10 Points de Dégâts, modifiés par ses Points d'Armure et son Bonus d'Endurance, et doit réussir un Test de **Résistance Intermédiaire (+0)** ou gagner l'État *À Terre*. De plus, tous les Personnages subissent Bonus d'Endurance - DR États *Assourdi* et *Sonné* en plus d'1 État *En flammes*.
 
-Il est également possible qu'une telle explosion provoque l'effondrement de la galerie où se trouve le groupe (voir cidessous).
+Il est également possible qu'une telle explosion provoque l'effondrement de la galerie où se trouve le groupe (voir ci-dessous).
 
 Le gaz nuit aussi légèrement aux sens. Il n'affecte pas les Personnages immédiatement ; toutefois, au bout de 8 heures passées dans les mines, ils subiront une pénalité de -10 à tous les Tests basés sur l'Agilité. Les mineurs sont habitués au gaz et ne sont pas vraiment dérangés par ses effets pendant qu'ils travaillent. Les villageois n'avertiront pas le groupe à propos des effets en question, à moins que les Personnages ne leur demandent spécifiquement quels dangers ils peuvent rencontrer dans la mine. En général, la pénalité disparaît après que le Personnage affecté a passé deux heures à l'air libre. Toute technique pouvant être utilisée pour éliminer un État *Empoisonné* peut servir à aider quelqu'un à se remettre des effets du gaz.
 

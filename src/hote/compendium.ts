@@ -3,7 +3,9 @@
  * (`SessionDuCompendium`, `src/noyau/codex/session.ts`) : ses familles, ses catégories, sa recherche et ses facettes, la
  * liste de ses entrées, la fiche de l'entrée montrée, entière (`CodexItem`), chaque référence un bouton qui la suit, et
  * l'atelier de son entrée, le formulaire tiré du schéma (`src/hote/formulaire.ts`). Chaque bouton joue `{ compendium }`,
- * un geste du Compendium ; un formulaire joue `{ type, args }` (`gesteDuCompendium` le relit).
+ * un geste du Compendium ; un formulaire joue `{ type, args }` (`gesteDuCompendium` le relit). La transaction que la
+ * session demande se joue sur sa bibliothèque candidate (`jouerLaTransaction`) ; l'hôte la confirme après l'écriture
+ * disque (`confirmerLaTransaction`), qui remplace sa bibliothèque.
  */
 import {
   advancementLabel,
@@ -18,9 +20,10 @@ import {
   entreesListees,
   facettesOffertes,
   formulaireDeLAtelier,
-  isEditableCategory,
+  paireDuCompendium,
   renvoisDeLEntree,
   tokenizeLinks,
+  transactionDemandee,
   type CodexItem,
   type CodexRow,
   type GesteDuCompendium,
@@ -28,6 +31,9 @@ import {
   type Segment,
   type SessionDuCompendium,
 } from '../noyau/index';
+import { isEditableCategory } from '../data/schemas/catalogue/atelier';
+import { enregistrerEntree, supprimerEntree, type Enregistrement } from '../data/atelierDuCodex';
+import { remplacerLaBibliotheque } from './catalogue';
 import { t } from '../i18n';
 import { jsonCanonique } from '../lib/jsonCanonique.mjs';
 import { estObjet } from '../lib/objet.mjs';
@@ -93,11 +99,11 @@ const suivre = (id: string, ref: { category: string; id: string; label: string; 
 
 const puce = (id: string, libelle: string, valeur: string | null, detail: string | null = null): Puce => ({ type: 'puce', id, ton: 'neutre', libelle, valeur, detail, jeu: null });
 
-/** Les éléments de la rangée `r` de la fiche, d'id `id` : une prose, une ligne ; un couple clé/valeur, une puce, un bouton
+/** Les éléments de la rangée `r` de la fiche de `s`, d'id `id` : une prose, une ligne ; un couple clé/valeur, une puce, un bouton
  *  qui suit son libellé lié ; une référence, un bouton qui la suit ; une pastille, une puce ; un choix d'avancement, sa
  *  ligne (`advancementLabel`) puis chaque option qui désigne une entrée en bouton ; un sous-titre, un bloc replié (son
  *  texte en détail), une note, une ligne ; une couleur, une puce de son code. */
-function elementsDeLaRangee(id: string, r: CodexRow): (Ligne | Puce | Bouton)[] {
+function elementsDeLaRangee(s: SessionDuCompendium, id: string, r: CodexRow): (Ligne | Puce | Bouton)[] {
   switch (r.t) {
     case 'text': return [ligne(id, r.text)];
     case 'kv': return r.kref ? [suivre(id, r.kref, `${r.k} : ${r.v}`)] : [puce(id, r.k, r.v)];
@@ -111,7 +117,7 @@ function elementsDeLaRangee(id: string, r: CodexRow): (Ligne | Puce | Bouton)[] 
         else if (typeof a.id === 'string') ids.push(a.id);
       };
       parcourir(r.advancement);
-      const libelle = (cible: string) => categoryByKey(r.category)?.items.find((i) => i.id === cible)?.label ?? cible;
+      const libelle = (cible: string) => categoryByKey(r.category, ...paireDuCompendium(s))?.items.find((i) => i.id === cible)?.label ?? cible;
       return [ligne(id, advancementLabel(r.category, r.advancement)), ...ids.map((cible, i) => suivre(`${id}/${i}`, { category: r.category, id: cible, label: libelle(cible) }))];
     }
     case 'sub': return [ligne(id, r.label, 'neutre')];
@@ -130,13 +136,13 @@ function ficheDe(s: SessionDuCompendium, categorie: string, item: CodexItem, ins
   const tete = entite('tete', instance ?? item.label, [
     ...(item.sub ? [ligne('sub', item.sub)] : []),
     ...(item.meta ?? []).map((f, i) => (f.kref ? suivre(`meta/${i}`, f.kref, `${f.label} : ${f.value}`) : puce(`meta/${i}`, f.label, f.value))),
-    ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(`trait/${i}`, r))] : []),
+    ...(item.statblock ? [...item.statblock.profile.map((f, i) => puce(`profil/${i}`, f.label, f.value)), ...item.statblock.traits.flatMap((r, i) => elementsDeLaRangee(s, `trait/${i}`, r))] : []),
     ...(item.maison ? [ligne('maison', t('ecran.compendium.maison', { raison: item.maison }))] : []),
     ...(item.source ? [ligne('source', t('ecran.compendium.source', { livre: item.source.book, page: item.source.page }))] : []),
   ]);
   const onglets = item.tabs ?? (item.sections ?? []).map((section) => ({ title: section.title, sections: [section] }));
-  const sections = onglets.flatMap((o, io) => o.sections.map((sec, is) => entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(`${io}/${is}/${ir}`, r)))));
-  const jetons = item.desc ? tokenizeLinks(item.desc, categorie, item.id) : [];
+  const sections = onglets.flatMap((o, io) => o.sections.map((sec, is) => entite(`section/${io}/${is}`, [o.title, sec.title].filter((x, i, l) => x && l.indexOf(x) === i).join(' › '), sec.rows.flatMap((r, ir) => elementsDeLaRangee(s, `${io}/${is}/${ir}`, r)))));
+  const jetons = item.desc ? tokenizeLinks(item.desc, categorie, item.id, ...paireDuCompendium(s)) : [];
   const liens = jetons.flatMap((j) => (typeof j === 'string' ? [] : [j]));
   const prose = item.desc ? [entite('prose', t('ecran.compendium.description'), [
     ligne('texte', jetons.map((j) => (typeof j === 'string' ? j : j.text)).join('')),
@@ -179,9 +185,9 @@ function atelierDuCompendium(s: SessionDuCompendium): (Ligne | Bouton | Choix | 
   const f = formulaireDeLAtelier(s)!;
   const elements: ElementDuFormulaire[] = elementsDuFormulaireTire(ecrivainDe(a.categorie), f.champs, f.donnee, f.retire, f.retraits);
   const id = typeof a.entree.id === 'string' ? a.entree.id : '';
-  const de = deDeLAtelier(a);
+  const de = deDeLAtelier(a, s.catalogue);
   return [
-    ligne('titre', t('ecran.compendium.atelier', { categorie: categoryByKey(a.categorie)!.label })),
+    ligne('titre', t('ecran.compendium.atelier', { categorie: categoryByKey(a.categorie, ...paireDuCompendium(s))!.label })),
     ...elements,
     ...(atelierIdentifiable(a) ? [formulaireDeTexte('identifier', t('ecran.compendium.identifiant'), 'identifier', 'id', id)] : []),
     ...(de === undefined ? [] : [formulaireDuDe(de)]),
@@ -207,7 +213,7 @@ export function zonesDuCompendium(s: SessionDuCompendium): ZonesDuCompendium {
       formulaireDeTexte('recherche', t('ecran.compendium.rechercher'), 'recherche', 'terme', s.recherche),
       ...facettesOffertes(s).map(({ facet, values }) => choix(`facette/${facet.key}`, facet.label, values.map((v) => bouton(v.value, `${v.value} (${v.count})`, jeu({ geste: 'facette', cle: facet.key, valeur: v.value }), (s.facettes[facet.key] ?? []).includes(v.value))), 'liste')),
     ],
-    'compendium.liste': s.categorie === null ? [] : [choix('entrees', categoryByKey(s.categorie)!.label, entreesListees(s).map((i) => bouton(i.id, i.label, jeu({ geste: 'montrer', id: i.id }), s.montree?.id === i.id)), 'liste')],
+    'compendium.liste': s.categorie === null ? [] : [choix('entrees', categoryByKey(s.categorie, ...paireDuCompendium(s))!.label, entreesListees(s).map((i) => bouton(i.id, i.label, jeu({ geste: 'montrer', id: i.id }), s.montree?.id === i.id)), 'liste')],
     'compendium.fiche': montree && s.categorie !== null ? ficheDe(s, s.categorie, montree, s.montree?.instance) : [],
     'compendium.atelier': atelierDuCompendium(s),
     'compendium.etat': refus === null ? [] : [ligne('refus', refusDuCompendiumDit(refus), 'alerte')],
@@ -251,4 +257,20 @@ export function boutonDuCompendium(z: ZonesDuCompendium, geste: unknown): Bouton
   const boutons = Object.values(z).flat().flatMap((e: Ligne | Bouton | Choix | Formulaire | Entite) => (e.type === 'bouton' ? [e] : e.type === 'choix' || e.type === 'liste' ? e.valeurs : e.type === 'entite' ? e.elements.filter((x): x is Bouton => x.type === 'bouton') : []));
   const jouant = boutons.filter((b) => jsonCanonique(b.jeu) === cle);
   return jouant.find((b) => !b.refus) ?? jouant[0];
+}
+
+/** La transaction que la session `s` demande (`transactionDemandee`), jouée sur la bibliothèque de son catalogue :
+ *  l'enregistrement de son brouillon, ou la suppression de son entrée, que l'hôte écrit au dépôt. */
+export function jouerLaTransaction(s: SessionDuCompendium): Enregistrement {
+  const transaction = transactionDemandee(s)!;
+  return transaction.sorte === 'enregistrer'
+    ? enregistrerEntree(transaction.categorie, transaction.entree, transaction.index, transaction.enTete, s.catalogue)
+    : supprimerEntree(transaction.categorie, transaction.index, s.paquets, s.catalogue);
+}
+
+/** Confirme la transaction réussie `issue` après son écriture disque : l'écriture posée à la base vivante
+ *  (`poserALaBaseVivante`, fossile 10), puis la bibliothèque de l'hôte remplacée par sa candidate. */
+export function confirmerLaTransaction(issue: Extract<Enregistrement, { ok: true }>): void {
+  issue.poserALaBaseVivante();
+  remplacerLaBibliotheque(issue.bibliotheque);
 }
