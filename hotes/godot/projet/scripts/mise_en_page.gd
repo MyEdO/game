@@ -1028,13 +1028,22 @@ static func point_du_plan(taille: Vector2, x: float, y: float) -> Vector2:
 	return Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) + Vector2(x, y) * (taille - Vector2(MARGE_DU_PLAN, MARGE_DU_PLAN) * 2.0)
 
 
-## Le rectangle du symbole d'un point du plan de `taille` pixels posé en `centre` : large de la fraction `symbole` de la
+## Le côté du symbole d'un point d'un plan large de `largeur_du_plan` pixels : large de la fraction `symbole` de la
 ## largeur du cadre du plan (sans sa marge), jamais moins que `SYMBOLE_LISIBLE`, haut à la proportion du cadre de son
-## dessin, de `largeur_du_cadre` sur `hauteur_du_cadre` unités, centré sur le point.
-static func rect_du_symbole(taille: Vector2, centre: Vector2, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> Rect2:
-	var largeur := maxf(SYMBOLE_LISIBLE, symbole * (taille.x - MARGE_DU_PLAN * 2.0))
-	var cote := Vector2(largeur, largeur * hauteur_du_cadre / largeur_du_cadre)
-	return Rect2(centre - cote / 2.0, cote)
+## dessin, de `largeur_du_cadre` sur `hauteur_du_cadre` unités.
+static func cote_du_symbole(largeur_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> Vector2:
+	var largeur := maxf(SYMBOLE_LISIBLE, symbole * (largeur_du_plan - MARGE_DU_PLAN * 2.0))
+	return Vector2(largeur, largeur * hauteur_du_cadre / largeur_du_cadre)
+
+
+## La demi-hauteur du symbole (`cote_du_symbole`) : ce que le composant posé sous le point laisse au-dessus de lui.
+static func rayon_du_symbole(largeur_du_plan: float, symbole: float, largeur_du_cadre: float, hauteur_du_cadre: float) -> float:
+	return cote_du_symbole(largeur_du_plan, symbole, largeur_du_cadre, hauteur_du_cadre).y / 2.0
+
+
+## Le coin du rectangle de `largeur` sur `hauteur` pixels centré en `centre`.
+static func coin_du_centre(centre: Vector2, largeur: float, hauteur: float) -> Vector2:
+	return centre - Vector2(largeur, hauteur) / 2.0
 
 
 ## Le point du cadre d'un plan de `largeur` sur `hauteur` pixels sous son point `ou`, l'inverse de `point_du_plan`, en

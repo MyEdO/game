@@ -3,7 +3,7 @@
 ## du thème qui porte ce nom), à l'épaisseur du thème (`epaisseur` de `Plan`) et au rayon de son ton (`rayon` de la
 ## variation du ton quand elle en porte un, sinon celui de `Plan`) ; un point qui nomme un `symbole` se trace par ce
 ## dessin de la famille `motif` (`Dessin.trace`), centré sur sa position et large de la fraction `symbole` du plan, bornée par le bas
-## (`MiseEnPage.rect_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
+## (`MiseEnPage.cote_du_symbole`), au lieu de son rond. Sous chaque point, sous son symbole s'il en a un, son composant
 ## (`point`), que la zone imbriquée du plan dessine, posé par `MiseEnPage.sous_le_point` ; celui d'un point en `bandeau`
 ## (une capitale) se nomme sur le ruban du thème de portée `art/bandeau_du_lieu.tres`, posé sur son `Nom` (ou sur lui,
 ## quand il est lui-même le nom). `points`, `traits`, `symbole` et `unites` se posent par une `Liaison`.
@@ -58,7 +58,7 @@ func _notification(quoi: int) -> void:
 				(composant if composant is Label else composant.find_child("Nom", true, false) as Control).theme = BANDEAU
 			var taille := composant.get_combined_minimum_size()
 			var centre := MiseEnPage.point_du_plan(size, float(p.x), float(p.y))
-			var rayon := _rect_du_symbole(centre).size.y / 2.0 if p.has("symbole") else float(_rayon(p.ton))
+			var rayon := MiseEnPage.rayon_du_symbole(size.x, symbole, _famille().largeur, _famille().hauteur) if p.has("symbole") else float(_rayon(p.ton))
 			fit_child_in_rect(composant, Rect2(MiseEnPage.sous_le_point(centre, rayon, taille.x, taille.y, size.x, size.y), taille))
 
 
@@ -70,17 +70,17 @@ func _draw() -> void:
 		draw_line(places[t.de], places[t.vers], _couleur(t.ton), get_theme_constant(&"epaisseur", &"Plan"), true)
 	for p in points:
 		if p.has("symbole"):
-			var rect := _rect_du_symbole(places[p.id])
-			var famille := Dessin.famille_du_catalogue(FAMILLE_DES_SYMBOLES)
-			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(rect.size.x, rect.size.y, famille.largeur, famille.hauteur)), rect, false)
+			var famille := _famille()
+			var cote := MiseEnPage.cote_du_symbole(size.x, symbole, famille.largeur, famille.hauteur)
+			var rect := Rect2(MiseEnPage.coin_du_centre(places[p.id], cote.x, cote.y), cote)
+			draw_texture_rect(Dessin.trace(FAMILLE_DES_SYMBOLES, [p.symbole], MiseEnPage.echelle_de_dessin(cote.x, cote.y, famille.largeur, famille.hauteur)), rect, false)
 		else:
 			draw_circle(places[p.id], _rayon(p.ton), _couleur(p.ton), true, -1.0, true)
 
 
-## Le rectangle du symbole d'un point posé en `centre` (`MiseEnPage.rect_du_symbole`).
-func _rect_du_symbole(centre: Vector2) -> Rect2:
-	var famille := Dessin.famille_du_catalogue(FAMILLE_DES_SYMBOLES)
-	return MiseEnPage.rect_du_symbole(size, centre, symbole, famille.largeur, famille.hauteur)
+## La famille des dessins des symboles, au catalogue (`Dessin.famille_du_catalogue`).
+func _famille() -> Dictionary:
+	return Dessin.famille_du_catalogue(FAMILLE_DES_SYMBOLES)
 
 
 ## La couleur du ton `ton` : celle du texte de sa variation du thème.
