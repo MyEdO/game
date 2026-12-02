@@ -35,6 +35,14 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 | **LRCC** | T4 — Compagnon | `Warhammer v4 - 4.0 Le Rat Cornu Compagnon/` | Skavens (histoire, clans, arsenal, magie, bestiaire), carrière Brise-fer, Croc Jaune, Montagnes du Milieu, aventures |
 | **ACE** | Aldorf, la Couronne de l'Empire | `Warhammer v4 - Aldorf la Couronne de l'Empire/` | Objets magiques, gangs, règles de cadre |
 | **AU1** | Aventures à Ubersreik | `Warhammer v4 - Aventures a Ubersreik/` | Contenu de cadre (peu de règles de combat) |
+| **AU2** | Aventures à Ubersreik II | `Warhammer v4 - Aventures a Ubersreik II/` | Scénario (aventures à Ubersreik), duché de Roche noire |
+| **ISS** | Les Indispensables Sorts de Sullasara | `Warhammer v4 - Les indispensables sorts de Sullasara/` | Sorts des huit Domaines, cartes de sorts |
+| **BDR** | Bâtiments du Reikland | `Warhammer v4 - Batiments du Reikland/` | Cadre : bâtiments types (commerces, habitations, auberges, municipaux, religieux), accroches d'aventure |
+| **MDR** | Monuments du Reikland | `Warhammer v4 - Monuments du Reikland/` | Cadre : monuments notables, leurs secrets, accroches d'aventure |
+| **NDS** | Nuit de Sang | `Warhammer v4 - Nuit de Sang/` | Scénario |
+| **CQF** | Ce qui frappe (*Aventures dans le Vieux Monde*) | `Warhammer v4 - Ce qui frappe/` | Scénario |
+| **CSTF** | Ce sont tes funérailles | `Warhammer v4 - Ce sont tes funerailles/` | Scénario, PNJ statblockés |
+| **EDSH** | L'Enfer déferle sur Hallt (*Aventures dans le Vieux Monde*) | `Warhammer v4 - L'enfer deferle sur Hallt/` | Scénario |
 | **NADJ** | Nuits agitées & dures journées (*Rough Nights & Hard Days*) | `Warhammer v4 - Nuits agitees & dures journees/` | Créatures, jeux de taverne, règles spéciales |
 | **MDG** | La Mer des Griffes (*Sea of Claws*) | `WH - V4 - La Mer de Griffe/` | Cadre côtier + règles navales : navires & artillerie, navigation/combat naval, carrières Côtier, cultes Manann/Stromfels, magie des mers, bestiaire marin |
 | **VDM** | Les Vents de Magie (*Winds of Magic*) | `Warhammer v4 - Les Vents de Magie/` | Magie des 8 Collèges : règles d'incantation révisées + rituels, sorts par domaine, carrières de sorcier, artefacts magiques, créatures magiques (élémentaires/familiers), sites & lignes de force |
@@ -50,5 +58,6 @@ donc une ref de l'Atlas pointe le **même** endroit que le code.
 ## EXCLU des règles
 
 **Boîte d'Initiation WFRP 4e** (`Boite d'Initiation WFRP 4e Edition VF/`, `WH4_FR_BI_Livre_Aventure/`,
-`WH4_FR_BI_Livre_Ubersreik/`) — **Starter Set à ruleset simplifié divergent** du LDB.
+`WH4_FR_BI_Livre_Ubersreik/`, `Warhammer v4 - Boite d'Initiation Personnages/` — fiche « À lire en premier » et
+six personnages prétirés, abrév. **BI**) — **Starter Set à ruleset simplifié divergent** du LDB.
 **JAMAIS** une source de règles ni de stats.

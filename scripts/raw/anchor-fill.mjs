@@ -18,18 +18,23 @@
 //   5. Têtes de page (`sequencesDeTete`) : trois ordres de la page — l'ordre des COLONNES ; le
 //      même, où les lignes posées au-dessus de la 1re ligne de texte courant remontent en tête, par
 //      y ; l'ordre des RANGÉES (lignes dont l'emprise verticale se chevauche, de gauche à droite),
-//      qui est celui d'une table. Dans chaque ordre, la fenêtre de tête puis les mêmes fenêtres
-//      décalées d'une ligne (`SLIDE_MAX`).
+//      qui est celui d'une table ; chacun, s'il change, privé des lignes muettes (nombre nu, titre
+//      courant espacé) qui précèdent son texte courant. Dans chaque ordre, la fenêtre de tête puis
+//      les mêmes fenêtres décalées d'une ligne (`SLIDE_MAX`).
 //   6. ALIGNEMENT SÉQUENTIEL (`localiserPage`) : les pages d'un fichier se consomment dans l'ordre.
-//      La page précédente ancrée dans le fichier et la fin de son texte appariée (`finDePage`), la
-//      tête est la 1re ligne de contenu qui suit, si elle s'ouvre sur l'une des 1res lignes de la
-//      page (`ouvreSurLaPage`) et avant l'ancre du folio supérieur.
+//      La dernière page À TEXTE qui précède, pages sans texte intermédiaires sautées, ancrée dans le
+//      fichier et la fin de son texte appariée (`finDePage`), la tête est la 1re ligne de contenu
+//      qui suit, si elle s'ouvre sur l'une des 1res lignes de la page (`ouvreSurLaPage`) et avant
+//      l'ancre du folio supérieur.
 //   7. Repli (`localiserTete`) : dans chaque ordre, la 1re fenêtre à match UNIQUE dans le fichier
 //      (clé `cle` de `sonde-titres.mjs` ; `headAnchor` de `reanchor.mjs` sur `buildTightIndex`, puis
 //      `compactAnchor` sur `buildCompactIndex`, index SANS espace des lettres éclatées), tombant
 //      entre les ancres des folios voisins (`folioBounds`) ; trouvée au décalage s>0, elle REMONTE
 //      sur les lignes `.md` dont tous les mots sont parmi les s lignes sautées (`remonter`). La tête
-//      est la PLUS PETITE des lignes trouvées. Aucune : SKIP + raison, jamais de pose au jugé.
+//      est la PLUS PETITE des lignes trouvées par une fenêtre ENTIÈRE, sinon la plus petite des lignes
+//      trouvées par un préfixe raccourci. Aucune, et tout le texte de la page tient sous
+//      `MIN_QUOTE_LEN` (étiquettes d'un plan) : la ligne qu'ouvre la suite COMPLÈTE de ses lignes,
+//      UNIQUE entre ces ancres (`lignesDeLaPageCourte`). Sinon : SKIP + raison, jamais de pose au jugé.
 //   8. Cas qui ne passent pas par l'alignement :
 //      - ancre NUE Marker `<span id="page-K-0"></span>` : COMPLÉTÉE de son `data-folio`, en place ;
 //      - 1re page de la plage du chapitre : ancre en tête de la 1re ligne de contenu (un chapitre qui
@@ -51,7 +56,7 @@ import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
 import { livreDuSigle, pdfDuSigle, premiereLigneDeContenu, readText } from './_lib.mjs'
 import { estSeparateur, numeroDuFichier, plageDeLigne1, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
-import { offsetToLine, headAnchor } from './reanchor.mjs'
+import { MIN_QUOTE_LEN, offsetToLine, headAnchor } from './reanchor.mjs'
 import { cle } from './sonde-titres.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -199,14 +204,29 @@ export function boundsLabel(b) {
 const HAS_LOWER_RE = /[a-zàâäéèêëïîôöùûüÿœæç]{3,}/
 // Filigrane d'acheteur d'un PDF vendu, imprimé sur chaque page (`<nom> - <e-mail>`) : pas du livre.
 const FILIGRANE_RE = /^[^@]+ - [^\s@]+@[^\s@]+\.[^\s@]+$/
-/** La ligne porte-t-elle un mot réel du livre (le filigrane n'en porte pas) ? PURE. */
-export const porteUnMot = (texte) => HAS_LOWER_RE.test(texte) && !FILIGRANE_RE.test(texte.trim())
+// Tampon du vendeur : #5520.
+const TAMPON_RE = /^(?:Prix de vente\s?: \d+,\d{2}\s?€|Powered by TCPDF \(www\.tcpdf\.org\))$/
+/** La ligne est-elle un filigrane ou un tampon, imprimés hors du livre ? PURE. */
+const horsLivre = (t) => FILIGRANE_RE.test(t) || TAMPON_RE.test(t)
+/** La ligne porte-t-elle un mot réel du livre (filigrane et tampon n'en portent pas) ? PURE. */
+export const porteUnMot = (texte) => HAS_LOWER_RE.test(texte) && !horsLivre(texte.trim())
 const FOLIO_NU_RE = /^\d{1,4}$/
 const PIED_DE_PAGE = 60
-/** Mobilier de page d'une ligne pdfminer : vide, filigrane, folio de pied. PURE. */
+/** Mobilier de page d'une ligne pdfminer : vide, filigrane, tampon, folio de pied. PURE. */
 const estMobilier = (l) => {
   const t = l.texte.trim()
-  return !t || FILIGRANE_RE.test(t) || (l.y0 < PIED_DE_PAGE && FOLIO_NU_RE.test(t))
+  return !t || horsLivre(t) || (l.y0 < PIED_DE_PAGE && FOLIO_NU_RE.test(t))
+}
+// Titre courant aux lettres espacées (`WA R H A M M E R   FA N TA S Y`) : des capitales par une ou deux.
+const LETTRES_ESPACEES_RE = /^\p{Lu}{1,2}(?:\s+\p{Lu}{1,2}){3,}$/u
+/** Ligne MUETTE en tête de page : un nombre nu (numéro posé sur un plan) ou un titre courant espacé.
+ *  Hors de `estMobilier`, qui filtre TOUS les ordres : un nombre nu est aussi la cellule d'une table
+ *  imprimée au `.md`, et des capitales éclatées le titre que `compactAnchor` retrouve. PURE. */
+const estTeteMuette = (texte) => FOLIO_NU_RE.test(texte) || LETTRES_ESPACEES_RE.test(texte)
+/** L'ordre privé des lignes muettes qui précèdent sa 1re ligne de texte courant (`porteUnMot`). PURE. */
+const sansTeteMuette = (seq) => {
+  const i0 = seq.findIndex(porteUnMot)
+  return i0 < 0 ? seq : [...seq.slice(0, i0).filter((t) => !estTeteMuette(t)), ...seq.slice(i0)]
 }
 // Points de conduite d'une table des matières (`Swimming ........ 157`), absents du `.md`.
 const POINTILLES_RE = /\s*\.{4,}\s*/g
@@ -223,7 +243,9 @@ const parHauteur = (a, b) => b.y0 - a.y0 || a.x0 - b.x0
  * courant remontées en tête par y (titre d'une colonne voisine au-dessus du corps, tableau coiffé) —
  * absent s'il ne change rien. (3) L'ordre des RANGÉES : lignes triées par haut
  * décroissant, une rangée réunit les lignes dont l'emprise verticale chevauche celle de sa 1re
- * ligne, lues de gauche à droite — l'ordre d'une table. PURE.
+ * ligne, lues de gauche à droite — l'ordre d'une table. Puis, pour chacun que cela change, le même
+ * privé des lignes MUETTES qui précèdent son texte courant (`sansTeteMuette`) : la légende d'une page
+ * de plan derrière les numéros posés sur le dessin. PURE.
  * @param {{ texte: string, x0: number, y0: number, spans?: { taille: number }[] }[]} lignesDeLaPage
  * @returns {string[][]}
  */
@@ -242,7 +264,9 @@ export function sequencesDeTete(lignesDeLaPage) {
   }
   const parRangee = rangees.flatMap((r) => [...r.lignes].sort((a, b) => a.x0 - b.x0))
   const ordres = remontees.some((l, i) => l !== ls[i]) ? [ls, remontees, parRangee] : [ls, parRangee]
-  return ordres.map((seq) => seq.map((l) => l.texte.trim()))
+  const textes = ordres.map((seq) => seq.map((l) => l.texte.trim()))
+  const allegees = textes.map(sansTeteMuette).filter((seq, i) => seq.length !== textes[i].length)
+  return [...textes, ...allegees]
 }
 
 /** Fenêtres de tête d'un ordre : `{ slide, head, sautees }`, la tête en clé `cle`. PURE. */
@@ -313,14 +337,14 @@ function ouvreSurLaPage(line, sequences, index) {
 
 /**
  * Ligne `.md` (1-based) où s'ouvre la page `folio` : ALIGNEMENT SÉQUENTIEL — les pages d'un fichier
- * se consomment dans l'ordre. La page précédente ancrée dans le fichier, sa fin (`finDePage`)
- * appariée : la 1re ligne de contenu qui la suit, si son texte est sur la page (`ouvreSurLaPage`)
- * et avant l'ancre du folio supérieur. Sinon, la PLUS PETITE ligne trouvée parmi les ordres de tête
- * (`localiserTete`). `{ line, slide }`, ou `{ reason }`. PURE.
+ * se consomment dans l'ordre. La page précédente À TEXTE `precedente` (`{ folio, page }`, les pages
+ * sans texte intermédiaires sautées), ancrée dans le fichier, sa fin (`finDePage`) appariée : la 1re
+ * ligne de contenu qui la suit, si son texte est sur la page (`ouvreSurLaPage`) et avant l'ancre du
+ * folio supérieur. Sinon, le repli `localiserTete`. `{ line, slide }`, ou `{ reason }`. PURE.
  */
-export function localiserPage(lines, sequences, known, folio, pagePrecedente, index) {
+export function localiserPage(lines, sequences, known, folio, precedente, index) {
   const bornes = folioBounds(known, folio)
-  const fin = known.has(folio - 1) && pagePrecedente ? finDePage(lines, pagePrecedente, known.get(folio - 1), index) : null
+  const fin = known.has(precedente.folio) && precedente.page ? finDePage(lines, precedente.page, known.get(precedente.folio), index) : null
   if (fin != null) {
     let i = fin
     while (i < lines.length && !cleDeLigne(lines[i])) i++
@@ -329,10 +353,30 @@ export function localiserPage(lines, sequences, known, folio, pagePrecedente, in
   return localiserTete(lines, sequences, bornes, index)
 }
 
+/** Page dont TOUT le texte tient sous `MIN_QUOTE_LEN` (les étiquettes d'un plan) : les lignes `.md`
+ *  (1-based), dans les bornes, qu'ouvre la suite COMPLÈTE de ses lignes sous l'un de ses ordres,
+ *  clé `cle`, mots entiers. Une page plus longue, ou sans texte, n'en a aucune. PURE. */
+function lignesDeLaPageCourte(sequences, bounds, ix) {
+  const suites = new Set(sequences.map((seq) => cle(seq.join(' ').replace(POINTILLES_RE, ' '))))
+  if ([...suites].some((s) => !s || s.length >= MIN_QUOTE_LEN)) return []
+  const out = new Set()
+  for (const suite of suites) {
+    for (let at = ix.joined.indexOf(suite); at >= 0; at = ix.joined.indexOf(suite, at + 1)) {
+      const line = offsetToLine(at, ix.lineStartOffset)
+      const debut = ix.lineStartOffset[line - 1] + (ix.joined[ix.lineStartOffset[line - 1]] === ' ' ? 1 : 0)
+      const apres = ix.joined[at + suite.length]
+      if (at === debut && (apres === undefined || apres === ' ') && line >= bounds.lo && line <= bounds.hi) out.add(line)
+    }
+  }
+  return [...out]
+}
+
 /**
  * Ligne `.md` (1-based) où s'ouvre une page, sans page précédente appariée : dans chaque ordre, la
  * 1re fenêtre de tête à match UNIQUE dans le fichier tombant dans les bornes ; la plus petite des
- * lignes trouvées. `{ line, slide }`, ou `{ reason }`. PURE.
+ * lignes trouvées par une fenêtre ENTIÈRE (`complet`), sinon la plus petite des lignes trouvées par
+ * un préfixe raccourci ; aucune, la ligne unique d'une page courte (`lignesDeLaPageCourte`).
+ * `{ line, slide, complet }`, ou `{ reason }`. PURE.
  */
 export function localiserTete(lines, sequences, bounds, index = { tight: buildTightIndex(lines), compact: buildCompactIndex(lines) }) {
   const echecs = { ambiguous: 0, outOfBounds: null }
@@ -344,13 +388,18 @@ export function localiserTete(lines, sequences, bounds, index = { tight: buildTi
         if (hit.occ.length !== 1) continue
         const found = offsetToLine(hit.occ[0], ix.lineStartOffset)
         if (found < bounds.lo || found > bounds.hi) { echecs.outOfBounds = echecs.outOfBounds ?? found; continue }
-        return { line: f.slide > 0 ? remonter(lines, found, f.sautees, bounds.lo) : found, slide: f.slide }
+        const complet = hit.anchor.replace(/ /g, '') === f.head.replace(/ /g, '')
+        return { line: f.slide > 0 ? remonter(lines, found, f.sautees, bounds.lo) : found, slide: f.slide, complet }
       }
     }
     return null
   }
   const trouvees = sequences.map(premier).filter(Boolean)
-  if (trouvees.length) return trouvees.reduce((a, b) => (b.line < a.line ? b : a))
+  const retenues = trouvees.some((r) => r.complet) ? trouvees.filter((r) => r.complet) : trouvees
+  if (retenues.length) return retenues.reduce((a, b) => (b.line < a.line ? b : a))
+  const courtes = lignesDeLaPageCourte(sequences, bounds, index.tight)
+  if (courtes.length === 1) return { line: courtes[0], slide: 0, complet: true }
+  if (courtes.length > 1) return { reason: `ambigu (${courtes.length} candidats)` }
   if (echecs.outOfBounds != null) return { reason: `hors bornes (l.${echecs.outOfBounds} hors ${boundsLabel(bounds)})` }
   if (echecs.ambiguous) return { reason: `ambigu (${echecs.ambiguous} candidats)` }
   return { reason: 'aucune occurrence' }
@@ -421,7 +470,9 @@ export function planChapter(file, text, offset, pageOf) {
       poser(folio, premiere + 1, 0)
       continue
     }
-    const r = localiserPage(lines, sequences, known, folio, pageOf(folio - 1 + offset), index)
+    let precedente = folio - 1
+    while (sansTexte.includes(precedente)) precedente--
+    const r = localiserPage(lines, sequences, known, folio, { folio: precedente, page: pageOf(precedente + offset) }, index)
     if (r.reason && !sequences[0].some(porteUnMot)) { sansTexte.push(folio); continue }
     if (r.reason) { plan.skipped.push({ folio, reason: r.reason }); continue }
     poser(folio, r.line, r.slide)

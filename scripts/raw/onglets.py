@@ -1,5 +1,6 @@
 # SONDE des ONGLETS DE CHAPITRE (#1739) : lit au PDF, par le lecteur géométrique
-# `scripts/raw/lib/pdf_geometrie.py`, le chiffre romain d'onglet de chaque page d'un livre, et en tire
+# `scripts/raw/lib/pdf_geometrie.py`, le chiffre d'onglet de chaque page d'un livre (motif
+# `scripts/raw/onglets-motif.json`, lu aussi par `decoupes.test.mjs`), et en tire
 # la donnée `onglets` de sa liste de découpe (`scripts/raw/decoupes/<id>.json`) :
 # `[{ "chiffre": "V", "pages": [a, b] }]`, une entrée par SUITE de pages qui portent le même chiffre,
 # `pages` = pages PDF 1-based de la première à la dernière page qui l'impriment. Le GABARIT lu est
@@ -23,8 +24,8 @@ from pdf_geometrie import lire_pages, pdfs_de, spans  # noqa: E402
 
 DECOUPES = os.path.join(ICI, "decoupes")
 
-# Même motif que `scripts/raw/decoupes.test.mjs` (garde JS de la donnée) : deux langages, une définition.
-ROMAIN = re.compile(r"^(?=[IVXLC])C{0,3}(XC|XL|L?X{0,3})(IX|IV|V?I{0,3})$")
+with open(os.path.join(ICI, "onglets-motif.json"), encoding="utf-8") as f:
+    ROMAIN = re.compile(json.load(f)["chiffre"])
 
 
 def lire_onglets(pdf_path, gabarit):

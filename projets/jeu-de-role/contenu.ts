@@ -18,6 +18,7 @@ export const contenu: ContenuDUnJeu = {
   formatDuContenu: null,
   successionDuPatron: null,
   tientUneReserve: false,
+  richesseDeDepartDeCompagnie: null,
   tailleDuGroupe: 4,
   campagnes,
   scenarios: [arene, presetsEdo, documentsEdo, ecuriesClayonnage, diligence, diligenceSallePleine],

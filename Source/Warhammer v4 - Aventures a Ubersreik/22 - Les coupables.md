@@ -94,9 +94,7 @@ Lisez ce qui suit aux joueurs :
 « *J'espère que vous savez dans quoi vous vous êtes embarqués. Cette jeune femme a causé beaucoup de troubles récemment. Elle a des relations, et elle fait tout ce qu'elle peut pour inciter à l'émeute contre les forces de l'Empereur. Au fait, je m'appelle Andreas. Je me demandais qui vous étiez ? Je ne vous ai jamais vus auparavant par ici.* »
 
 
-<span id="page-110-0"></span>
-
-#### ANDREAS - INVESTIGATEUR DE VERENA, À LA RETRAITE **M CC CT F E I Ag Dex Int FM Soc B** 4 45 35 40 40 45 40 40 55 45 45 16
+#### <span id="page-110-0"></span>ANDREAS - INVESTIGATEUR DE VERENA, À LA RETRAITE **M CC CT F E I Ag Dex Int FM Soc B** 4 45 35 40 40 45 40 40 55 45 45 16
 
 **Compétences :** Corps à corps (Base) 55, Discrétion 45, Intuition 54, Perception 55, Pistage 48, Ragot 54, Recherche 55
 

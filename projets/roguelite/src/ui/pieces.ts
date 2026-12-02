@@ -27,6 +27,7 @@ import {
   type Money,
 } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
+import { mesureDesBlessures, sequellesDe } from '../../../../hotes/pions/bande';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { apercuDe, cadre, caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
 import { carte, rang } from '../../../../hotes/kit/figures';
@@ -75,8 +76,6 @@ export function portraitDeHeros(h: Porteur, taille: 'petit' | 'moyen' | 'grand' 
 }
 /** Une mesure du kit (`ligne`, variante `mesure`) : son libellé, sa valeur « x / y » et, collée dessous, sa jauge. */
 const mesure = (libelle: string, valeur: string, dessous: string) => ligne({ libelle, valeur, variante: 'mesure', format: 'nombre', dessous });
-/** Les Blessures `pv` sur `max`, et leur jauge. */
-export const mesureDesBlessures = (pv: number, max: number) => mesure('Blessures', `${pv} / ${max}`, jauge(pv / Math.max(1, max), { taille: 'forte' }));
 export const ligneDeVie = (c: Combatant) => mesureDesBlessures(Math.max(0, c.wounds.current), c.wounds.max);
 /** Ce qui fait porter un État au héros, tel que le noyau le dit (`causesDEtat`) ; son silence est dit. */
 export const causeDEtat = (c: Combatant, e: Combatant['conditions'][number]): string => causesDEtat(c, e).join(' ') || 'Cause non précisée.';
@@ -150,16 +149,11 @@ export function encombrementDe(c: Combatant) {
   return mesure('Encombrement', `${e.porte} / ${e.capacite}`, `${jauge(Math.min(1, e.porte / Math.max(1, e.capacite)), { teinte: trop ? 'cire' : 'or', taille: 'forte' })}${trop ? glose(e.immobile ? 'Immobilisé' : `Mouvement −${e.mouvement}, Agilité −${Math.abs(e.agilite)}`, 'avertissement') : ''}`);
 }
 
-/** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue ; le texte du livre au survol. */
+/** Les séquelles en étiquettes : une par nature (×N si plusieurs) et son issue (`sequellesDe`) ; le texte du livre au survol. */
 export function etiquettesDeSequelles(c: Combatant) {
-  const groupes = new Map<string, { n: number; jours?: number; chirurgie: boolean; desc?: string }>();
-  for (const q of sequelles(c)) {
-    const g = groupes.get(q.label);
-    if (g) { g.n++; if (q.jours != null) g.jours = Math.max(g.jours ?? 0, q.jours); } else groupes.set(q.label, { n: 1, jours: q.jours, chirurgie: q.chirurgie, desc: q.desc });
-  }
-  const issue = (g: { jours?: number; chirurgie: boolean }) => (g.jours != null ? `repos ${g.jours} j` : g.chirurgie ? 'chirurgie' : 'permanente');
-  return groupes.size ? `<div class="etiquettes-sequelles" aria-label="Séquelles">${[...groupes].map(([label, g]) =>
-    `<span class="etiquette sequelle${g.jours == null && !g.chirurgie ? ' permanente' : ''}"${apercuDe({ nom: label, nature: `Séquelle · ${issue(g)}`, texte: g.desc })}>${esc(label)}${g.n > 1 ? ` ×${g.n}` : ''} · ${issue(g)}</span>`).join('')}</div>` : '';
+  const groupes = sequellesDe(c);
+  return groupes.length ? `<div class="etiquettes-sequelles" aria-label="Séquelles">${groupes.map((g) =>
+    `<span class="etiquette sequelle${g.permanente ? ' permanente' : ''}"${apercuDe({ nom: g.label, nature: `Séquelle · ${g.issue}`, texte: g.desc })}>${esc(g.label)}${g.n > 1 ? ` ×${g.n}` : ''} · ${g.issue}</span>`).join('')}</div>` : '';
 }
 
 /** La Corruption face à son seuil, les mutations et les maladies en étiquettes, à la manière des séquelles : la maladie

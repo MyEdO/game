@@ -286,9 +286,7 @@ Thulgrim est le contremaître du chantier et le nain responsable de la supervisi
 **Note :** Les nains ne poursuivent normalement pas la carrière de Charlatan, cependant, Thulgrim le fait pour des raisons qu'il juge nécessaires. Il est parfaitement conscient du déshonneur que cela place sur son nom et sa réputation et est prêt à en assumer les pleines conséquences.
 
 
-<span id="page-16-0"></span>
-
-#### THULGRIM **M CC CT F E I Ag Dex Int FM Soc B** 3 53 38 49 48 57 26 53 37 52 35 17
+#### <span id="page-16-0"></span>THULGRIM **M CC CT F E I Ag Dex Int FM Soc B** 3 53 38 49 48 57 26 53 37 52 35 17
 
 **Compétences :** Athlétisme 39, Commandement 52,
 
@@ -544,9 +542,7 @@ Les trois hommes sont des habitants de la région de Grausee. Ils ont été enga
 Hans a un visage rude et est clairement accoutumé à la violence. Son nez est cassé et des balafres fraîches lacèrent son sourcil et sa joue gauche ainsi que son front. Il bégaie fortement et ponctue son discours de jurons et de blasphèmes. Les Personnages ont déjà pu apercevoir Hans s'ils ont été vigilants dans les scènes précédentes. C'était l'homme qui discutait avec Johanna lorsqu'ils sont arrivés au camp après le naufrage (voir page 12). Gurdt est plus petit et plus fin que ses comparses. C'est un suiveur-né qui n'a que peu d'opinions propres. Il se réfère à Hans pour toute chose. Frederick est obèse et sue constamment, mais a tout de même une carrure imposante adaptée à la violence.
 
 
-<span id="page-24-0"></span>
-
-#### HANS STRAHNIG, GURDT ET FREDERICK HYNCKEL
+#### <span id="page-24-0"></span>HANS STRAHNIG, GURDT ET FREDERICK HYNCKEL
 
 | M | CC | CT | F  | E  | I  | Ag | Dex | Int | FM | Soc | B |
 |---|----|----|----|----|----|----|-----|-----|----|-----|---|
