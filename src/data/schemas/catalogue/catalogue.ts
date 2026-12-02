@@ -6,17 +6,20 @@ import type { Catalogue, CollectionDuDataset } from '../_catalogue.generated';
 import { DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
 import type { ValeurDeRegle } from '../_ids.generated';
 import { suivreLeChemin } from '../grammaire/cle-d-espace';
-import { entreeEffective, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
+import { entreeEffective, remplacerLesChamps, type LectureDeRegle, type VarianteReglee } from '../../../engine/variantes';
 import type { RegleOptionnelleId, RuleValue } from '../../../engine/policy';
 import { memoParIdentiteEtDeps } from '../../../lib/memoParIdentite';
 import { estObjet } from '../../../lib/objet.mjs';
 import { t } from '../../../i18n';
+import type { ModificationsJugees } from './composition';
 
 export type { Catalogue };
 
-/** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque. */
+/** Ce que retient une partie : les règles optionnelles qu'elle a choisies, sur tous les livres de la bibliothèque, et les
+ *  modifications de ses entrées, jugées par `composerLaComposition` (`./composition`). */
 export interface Composition {
   readonly regles: Readonly<Record<string, RuleValue>>;
+  readonly modifications?: ModificationsJugees;
 }
 
 /** Une clé de dataset dont la collection est une liste d'entrées à `id`. */
@@ -29,6 +32,9 @@ const AUCUNE: readonly never[] = Object.freeze([]);
 
 /** Le dataset de chaque collection-LISTE, par sa clé : son fichier et le chemin de sa collection dans sa racine. */
 const DATASET_DE_LA_CLE = new Map(Object.values(DATASET_DE_L_ESPACE).map((d) => [d.cle, d] as const));
+
+/** Le fichier du dataset-liste `cle`. */
+export const fichierDuDataset = (cle: CleDeListe): string => DATASET_DE_LA_CLE.get(cle)!.fichier;
 
 /** La collection du dataset `K` dans `cat`, au bout de son chemin (`suivreLeChemin`) ; un document absent se lit comme
  *  une collection vide. */
@@ -66,7 +72,7 @@ export function bibliothequeDe(cat: Catalogue): Readonly<Record<string, unknown>
 
 const origineParEntreeEffective = new WeakMap<object, object>();
 
-/** La fiche de base de l'entrée lue sous `cat`, avant application de sa variante. */
+/** La fiche de base de l'entrée lue sous `cat`, avant application de sa variante, sa modification appliquée. */
 export function entreeBruteDe<K extends CleDeListe>(cle: K, id: string | null | undefined, cat: Catalogue): EntreeDuDataset<K> | undefined {
   const effective = entreeDe(cle, id, cat);
   if (effective === undefined) return undefined;
@@ -112,25 +118,44 @@ const aDesVariantes = (e: unknown): e is { readonly variants: readonly VarianteR
 const enCatalogue = (documents: Readonly<Record<string, unknown>>, composition: Composition): Catalogue =>
   ({ ...documents, composition }) as Catalogue;
 
+type Champs = Readonly<Record<string, unknown>>;
+
+/** Les modifications de `modifications`, par fichier puis par id d'entrée. */
+const modificationsParFichier = (modifications: ModificationsJugees | undefined): ReadonlyMap<string, ReadonlyMap<string, Champs>> =>
+  new Map(Object.entries(modifications ?? {}).map(([cle, parId]) => [
+    fichierDuDataset(cle as CleDeListe),
+    new Map(Object.entries(parId as Readonly<Record<string, Champs>>)),
+  ]));
+
 /**
  * Le CATALOGUE de `composition` sur `bibliotheque` (fichier → racine) : une valeur neuve, dont l'identité tient lieu de
  * version. Chaque entrée à variantes d'une liste de racine y est EFFECTIVE (`entreeEffective`) sous les règles de la
- * composition ; aucune entrée n'est retirée.
+ * composition, puis chaque entrée modifiée reçoit sa modification (`remplacerLesChamps`) et perd ses `variants` ; aucune
+ * entrée n'est retirée.
  */
 export function composer(bibliotheque: Readonly<Record<string, unknown>>, composition: Composition): Catalogue {
   const brut = enCatalogue(bibliotheque, composition);
   const lire: LectureDeRegle = (id) => regle(id, brut);
-  function projeter(entree: unknown): unknown {
-    if (!aDesVariantes(entree)) return entree;
-    const effective = entreeEffective(entree, lire);
-    if (effective !== entree) origineParEntreeEffective.set(effective, entree);
+  const modificationsDu = modificationsParFichier(composition.modifications);
+  function projeter(entree: unknown, modifications: ReadonlyMap<string, Champs> | undefined): unknown {
+    const effective = aDesVariantes(entree) ? entreeEffective(entree, lire) : entree;
+    const patch = estObjet(entree) ? modifications?.get(entree.id as string) : undefined;
+    if (patch) {
+      const { variants: _variants, ...modifiee } = remplacerLesChamps(effective as Champs, patch);
+      if (aDesVariantes(entree)) origineParEntreeEffective.set(modifiee, remplacerLesChamps(entree as Champs, patch));
+      return modifiee;
+    }
+    if (effective !== entree) origineParEntreeEffective.set(effective as object, entree as object);
     return effective;
   }
   const effectifs = Object.fromEntries(
-    Object.entries(bibliotheque).map(([fichier, racine]) => [
-      fichier,
-      Array.isArray(racine) && racine.some(aDesVariantes) ? racine.map(projeter) : racine,
-    ]),
+    Object.entries(bibliotheque).map(([fichier, racine]) => {
+      const modifications = modificationsDu.get(fichier);
+      return [
+        fichier,
+        Array.isArray(racine) && (modifications || racine.some(aDesVariantes)) ? racine.map((e) => projeter(e, modifications)) : racine,
+      ];
+    }),
   );
   const cat = enCatalogue(effectifs, composition);
   bibliotheques.set(cat, bibliotheque);

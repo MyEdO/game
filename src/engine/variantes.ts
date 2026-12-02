@@ -36,5 +36,9 @@ export function entreeEffective<T extends AVariantes>(entry: T | undefined, lire
   const v = varianteActive(entry.variants, lire);
   if (!v) return entry;
   const { when: _when, ...patch } = v;
-  return { ...entry, ...patch };
+  return remplacerLesChamps(entry, patch);
 }
+
+/** `base` dont chaque champ DÉCLARÉ de `patch` remplace celui de base EN ENTIER, au premier niveau ; un champ absent de
+ *  `patch` est hérité. La fusion unique d'une variante active et d'une modification de composition (#5232). */
+export const remplacerLesChamps = <T extends object>(base: T, patch: Partial<T>): T => ({ ...base, ...patch });

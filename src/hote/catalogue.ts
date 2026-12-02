@@ -6,7 +6,8 @@
  */
 import { BIBLIOTHEQUE } from '../data/_racines-vivantes.generated';
 import { versionDeLaBibliotheque } from '../data/versionDataset';
-import { composer, type Catalogue, type Composition } from '../data/schemas/catalogue/catalogue';
+import type { Catalogue, Composition } from '../data/schemas/catalogue/catalogue';
+import { composerLaComposition, texteDuRefus, type CompositionAJuger, type Modifications } from '../data/schemas/catalogue/composition';
 import { memoByDeps } from '../lib/memoParIdentite';
 
 /** La bibliothèque de l'hôte du processus : `BIBLIOTHEQUE` au départ. */
@@ -25,7 +26,14 @@ const retenu = memoByDeps<Catalogue>();
 /** L'empreinte d'un jeu de règles, indépendante de l'ordre de ses ids. */
 const empreinte = (regles: Composition['regles']): string => JSON.stringify(Object.entries(regles).sort(([a], [b]) => (a < b ? -1 : 1)));
 
-/** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition`, mémoïsé par la bibliothèque,
- *  la version de la base vivante (#5068) et l'empreinte de ses règles. */
-export const composerLeJeu = (composition: Composition): Catalogue =>
-  retenu([bibliotheque, versionDeLaBibliotheque(), empreinte(composition.regles)], () => composer(bibliotheque, composition));
+const AUCUNE_MODIFICATION: Modifications = Object.freeze({});
+
+/** Le catalogue de la bibliothèque de l'hôte (`bibliothequeDeLHote`) sous `composition` (`composerLaComposition`), mémoïsé
+ *  par la bibliothèque, la version de la base vivante (#5068), l'identité de ses modifications et l'empreinte de ses
+ *  règles. Une composition refusée LÈVE en nommant ses refus. */
+export const composerLeJeu = (composition: CompositionAJuger): Catalogue =>
+  retenu([bibliotheque, versionDeLaBibliotheque(), composition.modifications ?? AUCUNE_MODIFICATION, empreinte(composition.regles)], () => {
+    const composee = composerLaComposition(bibliotheque, composition);
+    if (!composee.ok) throw new Error(`Composition refusée :\n${composee.refus.map(texteDuRefus).join('\n')}`);
+    return composee.catalogue;
+  });

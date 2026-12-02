@@ -452,7 +452,10 @@ async function rendu(): Promise<{ textes: Map<string, string>; table: Map<string
     ` *  dont un pas \`[clé]\` lit un élément de la liste qu'il traverse (#5069). */\n` +
     `export interface CollectionDuDataset {\n` +
     [...datasetsDeLEspace].sort(([, a], [, b]) => parUnitesDeCode(a.cle, b.cle)).map(([, { cle, fichier, chemin }]) => `  readonly ${litteralJs(cle)}: ${typeDuChemin(`Catalogue[${litteralJs(fichier)}]`, chemin)};\n`).join('') +
-    `}\n`;
+    `}\n\n` +
+    `/** Clé de dataset-LISTE dont la collection est la racine de son document (chemin vide). */\n` +
+    `export type CleDeRacine =\n` +
+    [...new Set(datasetsDeLEspace.filter(([, { chemin }]) => !chemin.length).map(([, { cle }]) => cle))].sort(parUnitesDeCode).map((cle) => `  | ${litteralJs(cle)}\n`).join('').replace(/\n$/, ';\n');
   const atelier = `${JSON.stringify(Object.fromEntries(fichiersDeLAtelier), null, 2)}\n`;
   return { textes: new Map([[SORTIE, body], [SORTIE_TYPES_DES_IDS, typesDesIds], [SORTIE_CLES, cles], [SORTIE_RACINES, modRacines], [SORTIE_CATALOGUE, catalogue], [SORTIE_ATELIER, atelier]]), table, clesDeDataset, racines, documents };
 }
