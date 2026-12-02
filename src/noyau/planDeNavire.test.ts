@@ -36,7 +36,11 @@ import { ficheDEntite } from './monde/sceneNpc';
 import { placeCombatant } from './monde/spawn';
 import { casesTenues, combatantAtTile } from './monde/combatGeometry';
 import { footprintN } from './monde/footprint';
-import { registerScene, resetSceneRegistry } from './monde/registreDesScenes';
+import { registerScene, resetSceneRegistry, sceneDuRegistre } from './monde/registreDesScenes';
+import { ouvrirLeBanc } from './banc.testkit';
+import { instantaneDeLaCoop, appliquerLInstantane } from './coop';
+import { lireSave, chargerLaSave } from './persistance/save';
+import { sauverLeBanc } from './persistance/save.testkit';
 import { walkNeighbors } from './monde/path';
 import { garanti } from '../lib/garanti';
 import { datasetArray, setDataset } from '../data/overrides';
@@ -151,6 +155,64 @@ describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
     expect(validateScene([fautive])).toContainEqual(expect.objectContaining({
       level: 'error', scope: 'entity', refId: 'navire-0', message: expect.stringContaining('ponts du navire hors de la carte'),
     }));
+  });
+
+  it('la scène d’entrée et le reste du projet sont inscrits sous le catalogue du propriétaire', () => {
+    const banc = ouvrirLeBanc({ catalogue: CAT });
+    ouvrirLeBanc({ catalogue: CAT });
+    const bassin = authored('E');
+    const source = { ...bassin, entities: bassin.entities.map((e) => ({ ...e, upgrades: [{ id: 'nid-de-pie' }] })) };
+    const autre = { ...source, id: 'autre-bassin' };
+    const catB = catalogueAvecLaHuneMontee();
+    for (const [cat, hauteur] of [[CAT, 23.9], [catB, 24.025], [CAT, 23.9]] as const) {
+      banc.recomposer(cat);
+      expect(catalogueDuProcessus()).toBe(CAT);
+      banc.getState().chargerLeProjet({ scenes: [source, autre], entryId: source.id, projet: null });
+      const arrivee = garanti(banc.getState().scene, source.id, 'scène d’entrée');
+      const inscrite = garanti(sceneDuRegistre(autre.id), autre.id, 'seconde scène au registre');
+      expect(heightAt(arrivee, 11, 4, 2)).toBe(hauteur);
+      expect(heightAt(inscrite, 11, 4, 2)).toBe(hauteur);
+    }
+  });
+
+  it('le paquet repris d’une save ou reçu en coop réinscrit ses ponts sous le catalogue local', () => {
+    const hote = ouvrirLeBanc({ catalogue: CAT });
+    const bassin = authored('E');
+    const source = { ...bassin, entities: bassin.entities.map((e) => ({ ...e, upgrades: [{ id: 'nid-de-pie' }] })) };
+    const autre = { ...source, id: 'autre-bassin' };
+    hote.getState().chargerLeProjet({ scenes: [source, autre], entryId: source.id, projet: null });
+    const hauteurAuRegistre = () => heightAt(garanti(sceneDuRegistre(autre.id), autre.id, 'scène réinscrite'), 11, 4, 2);
+    expect(hauteurAuRegistre()).toBe(23.9);
+    const catB = catalogueAvecLaHuneMontee();
+    const save = lireSave(sauverLeBanc(hote), null, catB);
+    if (typeof save === 'string') throw new Error(save);
+    resetSceneRegistry();
+    const { etat } = chargerLaSave(save, catB);
+    const invite = ouvrirLeBanc({ etat, catalogue: catB });
+    expect(hauteurAuRegistre()).toBe(24.025);
+
+    const instantane = JSON.parse(JSON.stringify(instantaneDeLaCoop(hote.getState()))) as Record<string, unknown>;
+    ouvrirLeBanc({ catalogue: CAT });
+    expect(catalogueDuProcessus()).toBe(CAT);
+    resetSceneRegistry();
+    appliquerLInstantane(instantane, invite.getState());
+    expect(hauteurAuRegistre()).toBe(24.025);
+  });
+
+  it('la validation du départ sur un pont lit les navires offerts par son catalogue', () => {
+    const bassin = authored('E');
+    const catSansPonts = catalogueDeTest({
+      ...bibliothequeDe(CAT), regles: CAT.regles,
+      'vehicles.json': CAT['vehicles.json'].map((fiche) => fiche.id === 'caraque' ? { ...fiche, ponts: undefined } : fiche),
+    });
+    const posee = poserLesNavires(bassin, CAT);
+    const cellule = [...provenanceDesNavires(posee, CAT).cases.keys()].map((cle) => cle.split(',').map(Number))
+      .find(([x, y, z]) => z === 2 && isWalkable(posee, x, y, z));
+    const [x, y, z] = garanti(cellule, bassin.id, 'case marchable du pont supérieur');
+    const scene: Scene = { ...bassin, entities: [...bassin.entities, { id: 'depart-sur-pont', kind: 'heroStart', pos: { x, y }, z }] };
+    const codes = [CAT, catSansPonts, CAT].map((cat) => validateScene([scene], undefined, undefined, cat)
+      .some((avis) => avis.refId === 'depart-sur-pont' && avis.message.includes("la case n'est pas marchable")));
+    expect(codes).toEqual([false, true, false]);
   });
 
   it('une scène entre en jeu ses ponts posés (`registerScene`)', () => {
