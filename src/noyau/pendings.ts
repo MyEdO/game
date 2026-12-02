@@ -1777,7 +1777,7 @@ export interface CascadeStepMeta {
   /** Le Flow dont l'étape `valeurLieeDe` tire un dé de valeur liée (`combatEffects.lierLesValeursDuFlow`), NON lié,
    *  rejoué lié à la chute du dernier dé de sa grappe. Forme de clôture : déjà sérialisable, rejouée par
    *  `jouerLesClotures`. MDG 15 l.245 */
-  flowALier?: [Extract<Cloture, { verbe: 'reprendreFlow' }>];
+  flowALier?: [Extract<Cloture, { verbe: 'reprendreFlow' }> & { label: string }];
   /** L'op `attaquesSubies` dont l'étape `nombreDAttaquesSubies` tire le dé `nombre` (`combatFlow.ouvrirLeNombreDAttaquesSubies`),
    *  relue par son applier pour ouvrir la série. */
   attaquesSubies?: [Extract<GameOp, { op: 'attaquesSubies' }>];

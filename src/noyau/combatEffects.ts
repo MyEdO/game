@@ -768,7 +768,7 @@ export function ouvrirLeDeDuMonde(set: SetFn, o: GameOp, ctx: Pick<ContexteDuMon
 }
 
 /** Le Flow à reprendre que lie une étape `valeurLieeDe`. */
-type FlowALier = Extract<Cloture, { verbe: 'reprendreFlow' }>;
+type FlowALier = NonNullable<CascadeStepMeta['flowALier']>[0];
 
 /**
  * LIE les valeurs d'un Flow (`lierLesTirages`) sur les dés que la porte a posés (#5488) : chaque terme `{dice}` d'une
@@ -782,7 +782,7 @@ function lierLesValeursDuFlow(get: Get, set: SetFn, flow: Flow, reprise: FlowALi
     const cle = cleDeDe(rang, nom);
     const pose = des?.get(cle);
     if (pose !== undefined) return pose;
-    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label ?? t('eff.titreDeFlux') }) };
+    manque ??= { cle, spec, libelle: t('eff.valeurLiee.de', { label: reprise.label }) };
     return 0;
   })));
   if (!manque) return lie;
