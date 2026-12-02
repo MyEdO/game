@@ -15,7 +15,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { ENTREES_DU_BANC, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
 import { nouvellesEntrees, ouvrirAuGroupe } from '../hote/partie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -74,10 +74,16 @@ describe('le catalogue de la partie', () => {
 
   it('recrute puis charge les registres du bord sous l’effectif du catalogue reçu (MDG 12 l.85 ; MDG 14 l.293-302)', () => {
     const banc = ouvrirLeBanc();
-    const profil = entreeDe('vehicles', 'cogue', banc.getState().catalogue)!;
+    const { catalogue: base } = banc.getState();
+    const profil = entreeDe('vehicles', 'cogue', base)!;
     const coque = profil.ship!;
+    const roles = collectionDuCatalogue('crewRoles', base)
+      .filter((role) => ['mousse', 'navigateur', 'timonier'].includes(role.id));
+    const profils = roles.map((role) => entreeDe('creatures', role.profil.id, base)!);
     const catalogueDuNavire = (crew: number) => catalogueDeTest({
       'vehicles.json': [{ ...profil, ship: { ...coque, crew } }],
+      'crew-roles.json': roles,
+      'creatures.json': profils,
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);

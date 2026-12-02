@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { vehicles } from '../data';
 import { setDataset } from '../data/overrides';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { BOARD_EVENTS, type SeaEventDef } from '../engine/seaVoyage';
+import { seaEvents } from '../data';
+import type { SeaEventDef } from '../engine/seaVoyage';
 import type { VehicleData } from '../engine/types';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { ouvrirLeBanc } from './banc.testkit';
@@ -63,7 +64,7 @@ describe('Usure du voyage (MDG 15 l.200)', () => {
 
   beforeEach(() => {
     naviresAvant = [...vehicles];
-    evenementsAvant = [...BOARD_EVENTS];
+    evenementsAvant = [...seaEvents.boardEvents.entries];
     setDataset('vehicles', [...naviresAvant, NAVIRE]);
     setDataset('seaBoardEvents', [USURE]);
   });
