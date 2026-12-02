@@ -256,8 +256,18 @@ describe('Doctrines — élagage d’une doctrine inconnue au chargement', () =>
     const { porteurs, retraits } = elaguerLePersiste({ porteurs: [inconnue, connue] });
     expect(porteurs.map((p) => p.aiDoctrine)).toEqual([undefined, NEUTRE.id]);
     expect('aiDoctrine' in porteurs[0]).toBe(false);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], doctrines: ['doctrine-hors-catalogue'] });
-    expect(nommerLesRetraits(retraits)).toBe(t('elagage.doctrines', { ids: 'doctrine-hors-catalogue' }));
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: [], entrees: { doctrines: ['doctrine-hors-catalogue'] } });
+    expect(nommerLesRetraits(retraits)).toBe(t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }));
+  });
+
+  it('une doctrine et un plan de carrière inconnus sont nommés chacun sous son catalogue', () => {
+    const porteur = mk('porteur', 'heros', { x: 0, y: 0 }, { aiDoctrine: 'doctrine-hors-catalogue' as never, planDeCarriere: 'plan-hors-catalogue' as never });
+    const { retraits } = elaguerLePersiste({ porteurs: [porteur] });
+    expect(retraits.entrees).toEqual({ doctrines: ['doctrine-hors-catalogue'], plansDeCarriere: ['plan-hors-catalogue'] });
+    expect(nommerLesRetraits(retraits)).toBe([
+      t('elagage.entrees', { catalogues: 'plans de carrière', ids: 'plan-hors-catalogue' }),
+      t('elagage.entrees', { catalogues: 'doctrines de combat', ids: 'doctrine-hors-catalogue' }),
+    ].join(' ; '));
   });
 });
 
