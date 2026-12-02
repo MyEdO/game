@@ -595,7 +595,7 @@ describe('l’éditeur de carte par le pont, la carte du monde (#3606 M5)', () =
     const carte = presser(boutonDe(e, 'document/carte'));
     const ids = (x: Edition) => x.vue.zones['editeur.inspecteur'].map((el) => el.id);
     expect([boutonDe(carte, 'document/carte').presse, boutonDe(carte, 'annuler').refus !== null]).toEqual([true, true]);
-    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/background', 'valeur/params/ajouter', 'valeur/activeAxes/ajouter', 'valeur/regions/ajouter']);
+    expect(ids(carte).filter((id) => /^valeur\/[^/]+(\/ajouter)?$/.test(id))).toEqual(['valeur/label', 'valeur/params/ajouter', 'valeur/activeAxes/ajouter', 'valeur/regions/ajouter']);
     const scene = presser(boutonDe(carte, 'document/scene'));
     expect([boutonDe(scene, 'document/scene').presse, ids(scene)]).toEqual([true, ids(e)]);
   });

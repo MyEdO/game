@@ -60,7 +60,7 @@ function dansLesBornes(pos: Pos): Pos {
   return { x: borne(pos.x, BORNES_DE_CARTE.x), y: borne(pos.y, BORNES_DE_CARTE.y) };
 }
 
-export type PatchDeCarte = Partial<Pick<WorldMap, 'label' | 'background' | 'params'>>;
+export type PatchDeCarte = Partial<Pick<WorldMap, 'label' | 'params'>>;
 export type PatchDeLieu = Partial<Omit<MapPlace, 'id'>>;
 export type PatchDeRoute = Partial<Omit<MapRouteTrace, 'id' | 'a' | 'b'>> | Acces;
 

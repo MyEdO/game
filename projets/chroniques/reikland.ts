@@ -89,6 +89,9 @@ const POSITIONS: Readonly<Record<string, { x: number; y: number }>> = {
   'tertre-de-krell': { x: 48.7, y: 66.0 },
 };
 
+/** Le symbole des lieux qui surchargent celui de leur Taille. MyEdO/game#5628 */
+const MOTIFS: Readonly<Record<string, NonNullable<WorldMap['places'][number]['motif']>>> = { altdorf: 'lieu/capitale' };
+
 /** La Taille de chaque lieu que l'index géographique du Reikland porte. MSRC 13 l.183-270 */
 const TAILLES: Readonly<Record<string, number>> = {
   altdorf: 4,
@@ -220,6 +223,7 @@ export function reikland(cat: Catalogue): { carte: WorldMap; scenes: Scene[] } {
     label: garanti(codex.find((l) => l.id === id), id, 'lieu du Codex').label,
     pos,
     ...(TAILLES[id] !== undefined && { taille: TAILLES[id] }),
+    ...(MOTIFS[id] !== undefined && { motif: MOTIFS[id] }),
     scene: { id: sceneDuLieu(id) },
   }));
   return {

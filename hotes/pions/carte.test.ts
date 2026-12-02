@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { idDeLieuSchema } from '../../src/noyau';
+import { LARGEUR_DU_SYMBOLE, idDeLieuSchema } from '../../src/noyau';
 import { dessinerLaCarte, type MondeAMontrer } from './carte';
 
 /** Trois lieux en chaîne, le bourg tenu par une faction où se tient une compagnie. */
@@ -12,6 +12,7 @@ const MONDE: MondeAMontrer = {
       { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
       { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
     ],
+    symbole: LARGEUR_DU_SYMBOLE,
   },
   lieux: [{
     lieu: idDeLieuSchema.parse('bourg'),

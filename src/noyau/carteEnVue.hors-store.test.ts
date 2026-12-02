@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { carteEnVue, mondeEnVue, trajetsDepuis } from './carteEnVue';
+import { carteEnVue, mondeEnVue, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type WorldMap } from './worldMap';
@@ -135,5 +135,16 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la t
       { lieu: BOURG, tenue: { tenant: { genre: 'faction', id: GUILDE, nom: 'La guilde' }, presentes: [{ id: GUILDE, nom: 'La guilde' }, { id: LIGUE, nom: 'La ligue' }] }, compagnies: [] },
       { lieu: COL, tenue: { tenant: { genre: 'compagnie', id: 'bande', nom: null }, presentes: [] }, compagnies: [{ id: 'bande', nom: 'La bande' }] },
     ]);
+  });
+});
+
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 13 l.44-50)', () => {
+  it('chaque Taille, d’un lieu ou de son port, donne son symbole', () => {
+    expect([1, 2, 3, 4].map((taille) => motifDuLieu({ taille }))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
+    expect(motifDuLieu({ port: { taille: 2, richesse: 1, production: [] } })).toBe('lieu/village');
+  });
+
+  it('le symbole du lieu l’emporte sur celui de sa Taille ; sans l’un ni l’autre, aucun', () => {
+    expect([motifDuLieu({ motif: 'lieu/capitale', taille: 4 }), motifDuLieu({ motif: 'eau/marais' }), motifDuLieu({})]).toEqual(['lieu/capitale', 'eau/marais', undefined]);
   });
 });

@@ -35,7 +35,7 @@ import {
   FORMULAIRES,
 } from '../sceneEditLecture';
 import { provenanceDesNavires } from '../planDeNavire';
-import { CADRE, type WorldMap } from '../worldMap';
+import { CADRE, LARGEUR_DU_SYMBOLE, UNITES_DU_PLAN_DE_CARTE, type WorldMap } from '../worldMap';
 import { deplacerPoi, majLieu } from '../worldMapEdit';
 import { lieuNeuf, poiNeuf, routeLiee } from '../sceneEdit';
 
@@ -282,14 +282,11 @@ export interface EffetSurLaCarte {
 export const OUTILS_DE_LA_CARTE = ['selection', 'lieu', 'chemin'] as const;
 export type OutilDeLaCarte = (typeof OUTILS_DE_LA_CARTE)[number];
 
-/** Le rayon, en unités du cadre de la carte (`CADRE`), sous lequel un point touche un lieu (l'anneau de sélection de son
- *  médaillon), et la demi-largeur du trait où il touche une route. */
-const RAYON_DU_LIEU = 2.1;
+/** Le rayon, en unités du cadre de la carte (`CADRE`), sous lequel un point touche un lieu : la demi-largeur de son
+ *  symbole (`LARGEUR_DU_SYMBOLE`, fraction de la largeur du plan, que vaut `CADRE.w`) ; et la demi-largeur du trait où il
+ *  touche une route. */
+const RAYON_DU_LIEU = (LARGEUR_DU_SYMBOLE * CADRE.w) / 2;
 const DEMI_TRAIT_DE_ROUTE = 1.5;
-
-/** Les unités de la position d'un lieu (`MapPlace.pos`, en % du cadre) que vaut le côté du cadre de l'élément `Plan`
- *  (0..1 sur chaque axe) : le point `(u, v)` de ce cadre est la position `(u, v) × UNITES_DU_PLAN_DE_CARTE`. */
-export const UNITES_DU_PLAN_DE_CARTE = 100;
 
 /** La sélection du lieu ou de la route `id`, du type que déclare son porteur (`FORMULAIRES`, `sel`). */
 const selDuLieu = (id: string): Sel => ({ type: FORMULAIRES.lieu.sel!, id });

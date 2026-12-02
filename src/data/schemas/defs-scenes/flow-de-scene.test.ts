@@ -20,7 +20,7 @@ const projets: unknown[] = [structuredClone(paquetDeTest)];
 const croissance = structuredClone(projets) as (typeof paquetDeTest)[];
 const [paquet] = croissance;
 const [scene] = paquet.scenes;
-(paquet.worldMap.places as unknown[]).push({ id: 'lieu-croissance-2337', label: 'Lieu de contrôle', pos: { x: 20, y: 20 }, scene: { id: scene.id }, icon: 'scenario/hameau' });
+(paquet.worldMap.places as unknown[]).push({ id: 'lieu-croissance-2337', label: 'Lieu de contrôle', pos: { x: 20, y: 20 }, scene: { id: scene.id }, motif: 'lieu/hameau' });
 (scene.triggers as unknown[]).push({ id: 'declencheur-croissance-2337', rect: { x: 0, y: 0, w: 1, h: 1 }, once: true, flow: { kind: 'effet', effet: { type: 'setFlag', flag: 'croissance-2337' } } });
 
 describe.each([

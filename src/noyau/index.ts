@@ -374,7 +374,7 @@ export {
   type PatchDeScene,
   type SessionDEdition,
 } from './edition/session';
-export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, UNITES_DU_PLAN_DE_CARTE, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
+export { OUTILS_DE_LA_CARTE, OUTILS_DU_PLAN_DU_LIEU, type OutilDeLaCarte, type OutilDuPlanDuLieu } from './edition/pointeur';
 export { offresAuChoix, offresDeLaScene, offresDeLEtablissement, orienterRoute, typesDEtablissement, type ChangementDOffre } from './worldMapEdit';
 export { refusDeForme } from './narratifEdit';
 export { FORMES_D_ETAT, type FormeDEtatKind } from '../data/schemas/defs-scenes/formes-d-etat';
@@ -518,6 +518,7 @@ export { VERBE_DE_VALIDATION } from './validationDeFenetre';
 export { VERBE_DE_SORTIE } from './sortieDeFenetre';
 export {
   carteEnVue,
+  lieuDuPlan,
   mondeEnVue,
   tenueDuLieu,
   trajetsDepuis,
@@ -639,7 +640,18 @@ export {
   type EntreeListee,
   type SavedProject,
 } from './persistance/bibliotheque';
-export { ProjetRefuse, documentDeProjet, lieuDuGroupe, nomDuPoi, placeServices, type ProjectDoc, type ReposDAuberge, type WorldMap } from './worldMap';
+export {
+  LARGEUR_DU_SYMBOLE,
+  ProjetRefuse,
+  UNITES_DU_PLAN_DE_CARTE,
+  documentDeProjet,
+  lieuDuGroupe,
+  nomDuPoi,
+  placeServices,
+  type ProjectDoc,
+  type ReposDAuberge,
+  type WorldMap,
+} from './worldMap';
 export { cleDuNoeud, idDeLieuSchema, idDEtablissementSchema, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';

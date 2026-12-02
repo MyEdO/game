@@ -682,7 +682,7 @@ const worldMap = {
   label: 'La Mer des Griffes — Salzenmund ⇄ Erengrad',
   places: [
     {
-      id: 'salzenmund', label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, icon: 'scenario/port',
+      id: 'salzenmund', label: 'Salzenmund', pos: { x: 25, y: 60 }, scene: { id: 'ls-quai-salzenmund' }, motif: 'lieu/port',
       backdrop: { id: 'port' }, // #371
       port: { ref: 'salzenmund' }, // #217 — Taille/Richesse/Production/Surplus/Demande RAW coulent du catalogue
       // `temple` : `naval-ports.json#salzenmund.desc` (MDG 15 l.452) — Frère Aldo (NPC de la scène) l'incarne (bénédiction du départ, #360).
@@ -701,7 +701,7 @@ const worldMap = {
       ],
     },
     {
-      id: 'erengrad', label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, icon: 'scenario/port',
+      id: 'erengrad', label: 'Erengrad', pos: { x: 78, y: 20 }, scene: { id: 'ls-quai-erengrad' }, motif: 'lieu/port',
       backdrop: { id: 'port' },
       port: { ref: 'erengrad' }, // #217
       // `guilde` : la guilde marchande d'Erengrad (dlg-rumeur-olg, prime sur Olg Blóðsalt) ; `chantier` :

@@ -252,10 +252,10 @@ const worldMap = {
   id: 'carte-barge-du-sel',
   label: 'La Barge du Sel',
   places: [
-    { id: 'quai-du-sel', label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, icon: 'scenario/port' },
+    { id: 'quai-du-sel', label: 'Le quai de départ', pos: { x: 20, y: 60 }, scene: { id: 'barge-du-sel-quai' }, motif: 'lieu/port' },
     // GATING NARRATIF, les DEUX axes : tant que le cap n'est pas donné, l'îlot n'existe pas sur la
     // carte (nœud) et sa route n'est pas praticable (arête, avec sa raison JOUEUR).
-    { id: 'ilot-du-sel', label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, icon: 'scenario/port', when: flagWhen(FLAG_CAP) },
+    { id: 'ilot-du-sel', label: 'L’îlot du sel', pos: { x: 60, y: 40 }, scene: { id: 'barge-du-sel-ilot' }, motif: 'lieu/port', when: flagWhen(FLAG_CAP) },
   ],
   routes: [
     {

@@ -13,3 +13,9 @@ export const CADRE_DES_MOTIFS = { largeur: 100, hauteur: 100 };
 export const DESSINS_DES_MOTIFS: Record<string, string> = Object.fromEntries(
   FAMILLES_DE_MOTIFS.flat().flatMap((m) => m.variantes.map((svg, i) => [`${m.id}/${i + 1}`, svg])),
 );
+
+/** Le libellé de chaque motif du registre, par id : les valeurs du nœud `idDeMotifSchema` (`schemas/grammaire/valeurs.ts`). */
+export const LIBELLES_DES_MOTIFS = Object.fromEntries(FAMILLES_DE_MOTIFS.flat().map((m) => [m.id, m.label])) as Readonly<Record<IdDeMotif, string>>;
+
+/** Le nombre de variantes de chaque motif du registre, par id (`MotifDeCarte.variantes`). */
+export const VARIANTES_PAR_MOTIF = Object.fromEntries(FAMILLES_DE_MOTIFS.flat().map((m) => [m.id, m.variantes.length])) as Readonly<Record<IdDeMotif, number>>;

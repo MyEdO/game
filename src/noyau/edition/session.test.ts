@@ -1850,10 +1850,10 @@ describe('la carte du monde, document ouvert du menu Fichier, ses lieux et ses r
     expect([retour.document, retour.sel, retour.historique, porteurDeLaSel(retour.sel, retour.document, idDeLaSceneEditee(retour))]).toEqual(['scene', null, s.historique, { sorte: 'scene', id: 'bourg' }]);
   });
 
-  it('la carte écrit son libellé, son fond et ses réglages, sur un cran ; sa liste de lieux ne s’écrit pas par elle', () => {
+  it('la carte écrit son libellé et ses réglages, sur un cran ; sa liste de lieux ne s’écrit pas par elle', () => {
     const s = jouer(ouvert(RELIEE), { geste: 'document', document: 'carte' });
-    const ecrite = jouer(s, valeur('carte', 'carte', ['label'], 'Le Reikland'), valeur('carte', 'carte', ['background'], 'cartes/reikland.png'), valeur('carte', 'carte', ['params'], {}), valeur('carte', 'carte', ['params', 'hoursPerDay'], 8));
-    expect([carte(ecrite).label, carte(ecrite).background, carte(ecrite).params, ecrite.historique.passe.length]).toEqual(['Le Reikland', 'cartes/reikland.png', { hoursPerDay: 8 }, s.historique.passe.length + 4]);
+    const ecrite = jouer(s, valeur('carte', 'carte', ['label'], 'Le Reikland'), valeur('carte', 'carte', ['params'], {}), valeur('carte', 'carte', ['params', 'hoursPerDay'], 8));
+    expect([carte(ecrite).label, carte(ecrite).params, ecrite.historique.passe.length]).toEqual(['Le Reikland', { hoursPerDay: 8 }, s.historique.passe.length + 3]);
     expect(refusDeLaValeur(s, valeur('carte', 'carte', ['places'], []))).toBe('nonOffert');
   });
 

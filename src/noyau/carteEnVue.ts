@@ -11,7 +11,20 @@ import type { Jeu } from './etat';
 import type { Id } from '../data/schemas/grammaire/ref';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { GesteDuNoyau } from './actionsDuNoyau';
-import { CADRE, lieuDuGroupe, otherEnd, placeById, positionsDeRendu, routesCliquables, visiblePlaces, type MapPlace, type WorldMap } from './worldMap';
+import {
+  LARGEUR_DU_SYMBOLE,
+  UNITES_DU_PLAN_DE_CARTE,
+  lieuDuGroupe,
+  otherEnd,
+  placeById,
+  routesCliquables,
+  tailleDuLieu,
+  visiblePlaces,
+  type MapPlace,
+  type WorldMap,
+} from './worldMap';
+import { VARIANTES_PAR_MOTIF, type IdDeMotif } from '../data/schemas/motifs';
+import { hash32 } from '../lib/hash';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import { condCtx } from './bourseFlow';
 import { partyFullyMounted } from '../engine/mountTravel';
@@ -41,15 +54,38 @@ export interface ModeDuTrajet { mode: ModeEnVue; geste: GesteDuNoyau; refus: str
 export interface TrajetEnVue { route: string; destination: IdDeLieu; vers: string; distance: Distance; modes: ModeDuTrajet[] }
 
 /** Un lieu sur le plan : son nom, sa position dans le cadre de la carte (0..1 sur chaque axe), s'il est celui où se
- *  tient le groupe, et chaque trajet qui y mène depuis lui. */
-export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; trajets: TrajetEnVue[] }
+ *  tient le groupe, et chaque trajet qui y mène depuis lui ; son symbole (`symbole`, clé `<motif>/<n>` de
+ *  `DESSINS_DES_MOTIFS`, absent : le lieu reste un point) et son nom dans un bandeau (`bandeau`, une capitale). */
+export interface LieuDuPlan { id: string; nom: string; x: number; y: number; ici: boolean; trajets: TrajetEnVue[]; symbole?: string; bandeau?: true }
 
 /** Une route sur le plan, de l'un de ses lieux à l'autre ; `depuisIci` : un trajet ouvert depuis le lieu du groupe. */
 export interface RouteDuPlan { route: string; de: string; vers: string; depuisIci: boolean }
 
-/** Le plan de la carte : chaque lieu qui existe (`visiblePlaces`) à sa position de rendu (`positionsDeRendu`), et
- *  chaque route qui en relie deux. */
-export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[] }
+/** Le plan de la carte : chaque lieu (`lieuDuPlan`), chaque route qui en relie deux, et la largeur d'un symbole en
+ *  fraction de la largeur du plan (`LARGEUR_DU_SYMBOLE`). */
+export interface PlanDeLaCarte { lieux: LieuDuPlan[]; routes: RouteDuPlan[]; symbole: number }
+
+/** Le symbole de chaque Taille de lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50. */
+const MOTIF_DE_LA_TAILLE: Readonly<Record<number, IdDeMotif>> = { 1: 'lieu/hameau', 2: 'lieu/village', 3: 'lieu/ville', 4: 'lieu/grande-ville' };
+
+/** Le symbole du lieu `p` : le sien (`MapPlace.motif`), sinon celui de sa Taille (`tailleDuLieu`) ; `undefined` sans
+ *  l'un ni l'autre. PUR. */
+export function motifDuLieu(p: Pick<MapPlace, 'motif' | 'port' | 'taille'>): IdDeMotif | undefined {
+  const taille = tailleDuLieu(p);
+  return p.motif ?? (taille === undefined ? undefined : MOTIF_DE_LA_TAILLE[taille]);
+}
+
+/** Le lieu `p` sur le plan, à sa position exacte dans le cadre (`MapPlace.pos` ÷ `UNITES_DU_PLAN_DE_CARTE`), `ici` ou
+ *  non, sous ses `trajets` ; son symbole (`motifDuLieu`) à la variante que son id tire (`hash32`), et le bandeau d'une
+ *  capitale. PUR. */
+export function lieuDuPlan(p: MapPlace, ici: boolean, trajets: TrajetEnVue[]): LieuDuPlan {
+  const motif = motifDuLieu(p);
+  return {
+    id: p.id, nom: p.label, x: p.pos.x / UNITES_DU_PLAN_DE_CARTE, y: p.pos.y / UNITES_DU_PLAN_DE_CARTE, ici, trajets,
+    ...(motif && { symbole: `${motif}/${1 + (hash32(p.id) % VARIANTES_PAR_MOTIF[motif])}` }),
+    ...(motif === 'lieu/capitale' && { bandeau: true }),
+  };
+}
 
 /** Le tenant d'un lieu en vue : sa sorte, son id et, d'une faction, son libellé au catalogue de la partie. */
 export interface TenantEnVue { genre: 'faction' | 'compagnie' | 'pnj' | 'heros'; id: string; nom: string | null }
@@ -100,15 +136,12 @@ export function trajetsDepuis(s: Jeu, map: WorldMap, ici: MapPlace): TrajetEnVue
 export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets: TrajetEnVue[]): PlanDeLaCarte {
   const ctx = condCtx(() => s);
   const lieux = visiblePlaces(map, ctx);
-  const positions = positionsDeRendu(map, lieux);
   const existe = new Set(lieux.map((p) => p.id));
   const ouvertes = new Set(ici ? routesCliquables(map, ici.id, ctx).filter((e) => e.ouverte).map((e) => e.route.id) : []);
   return {
-    lieux: lieux.map((p) => {
-      const pos = garanti(positions.get(p.id), p.id, 'position du lieu');
-      return { id: p.id, nom: p.label, x: pos.x / CADRE.w, y: pos.y / CADRE.h, ici: p.id === ici?.id, trajets: trajets.filter((tr) => tr.destination === p.id) };
-    }),
+    lieux: lieux.map((p) => lieuDuPlan(p, p.id === ici?.id, trajets.filter((tr) => tr.destination === p.id))),
     routes: map.routes.filter((r) => existe.has(r.a.id) && existe.has(r.b.id)).map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: ouvertes.has(r.id) })),
+    symbole: LARGEUR_DU_SYMBOLE,
   };
 }
 

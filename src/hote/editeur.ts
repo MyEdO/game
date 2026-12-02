@@ -162,6 +162,8 @@ import {
   OUTILS_DE_LA_CARTE,
   OUTILS_DU_PLAN_DU_LIEU,
   UNITES_DU_PLAN_DE_CARTE,
+  LARGEUR_DU_SYMBOLE,
+  lieuDuPlan,
   orienterRoute,
   refusDeForme,
   FORMES_D_ETAT,
@@ -2234,23 +2236,23 @@ const LIBELLES_DES_OUTILS_DE_LA_CARTE: { readonly [O in OutilDeLaCarte | OutilDu
 /** Le brouillon de la route tirée sur le plan de la carte : l'id de son bout et de son trait. */
 const BROUILLON_DE_ROUTE = 'brouillon/route';
 
-/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu à sa position exacte dans le
- *  cadre (`UNITES_DU_PLAN_DE_CARTE`), le sélectionné « ici », chaque route, la sélectionnée « depuis ici », et la route
+/** Le plan de la carte du monde ouverte de la session `s` (`PlanDeLaCarte`) : chaque lieu (`lieuDuPlan`), le
+ *  sélectionné « ici », chaque route, la sélectionnée « depuis ici », et la route
  *  tirée en cours, de son lieu de départ à son bout. */
-function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
+export function planDeLEdition(s: SessionDEdition): PlanDeLaCarte {
   const carte = projetEdite(s).worldMap!;
   const route = s.geste?.sorte === 'liaison' ? s.geste : null;
-  const auCadre = (pos: { x: number; y: number }) => ({ x: pos.x / UNITES_DU_PLAN_DE_CARTE, y: pos.y / UNITES_DU_PLAN_DE_CARTE });
   const choisi = (type: 'place' | 'route', id: string) => s.sel?.type === type && s.sel.id === id;
   return {
     lieux: [
-      ...carte.places.map((p) => ({ id: p.id, nom: p.label, ...auCadre(p.pos), ici: choisi('place', p.id), trajets: [] })),
-      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', ...auCadre(route.bout), ici: false, trajets: [] }] : []),
+      ...carte.places.map((p) => lieuDuPlan(p, choisi('place', p.id), [])),
+      ...(route ? [{ id: BROUILLON_DE_ROUTE, nom: '', x: route.bout.x / UNITES_DU_PLAN_DE_CARTE, y: route.bout.y / UNITES_DU_PLAN_DE_CARTE, ici: false, trajets: [] }] : []),
     ],
     routes: [
       ...carte.routes.map((r) => ({ route: r.id, de: r.a.id, vers: r.b.id, depuisIci: choisi('route', r.id) })),
       ...(route ? [{ route: BROUILLON_DE_ROUTE, de: route.depuis, vers: BROUILLON_DE_ROUTE, depuisIci: true }] : []),
     ],
+    symbole: LARGEUR_DU_SYMBOLE,
   };
 }
 

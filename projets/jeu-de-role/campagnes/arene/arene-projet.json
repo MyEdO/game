@@ -27202,7 +27202,6 @@
      "id": "arene-hub"
     },
     "entry": "route",
-    "icon": "scenario/village",
     "taille": 3
    },
    {
@@ -27215,7 +27214,7 @@
     "scene": {
      "id": "arene-exp-foret"
     },
-    "icon": "scenario/hameau"
+    "motif": "vegetation/feuillu"
    },
    {
     "id": "marais",
@@ -27227,7 +27226,7 @@
     "scene": {
      "id": "arene-exp-marais"
     },
-    "icon": "scenario/piege"
+    "motif": "eau/marais"
    },
    {
     "id": "village",
@@ -27239,7 +27238,7 @@
     "scene": {
      "id": "arene-exp-village"
     },
-    "icon": "journal/mort"
+    "motif": "lieu/ruine"
    }
   ],
   "routes": [
