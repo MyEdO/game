@@ -65,7 +65,7 @@ describe('#5474 — `deplacerCompagnie`', () => {
     const { scene, enSceneDepuis } = g();
     jouer(deplacer({ lieu: { id: HAMEAU } }));
     expect(positionDuGroupe(g())).toEqual({ lieu: HAMEAU });
-    expect(compagnieParId(g(), candidats)?.position).toBeNull();
+    expect(compagnieParId(g(), candidats)?.position).toEqual({ lieu: BOURG });
     expect(g().lieuOuvert).toBe(false);
     expect(g().scene).toBe(scene);
     expect(g().enSceneDepuis).toBe(enSceneDepuis);
