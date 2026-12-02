@@ -653,6 +653,34 @@ describe('#4006 — le pilote immédiat à contexte parque au rang ce que son ap
       expect(denouements, 'la séquence de l’incantation se dénoue ; celui de la journée revient à l’appelant').toEqual(['Incantation']);
       laParqueeReprend(['p1', 'j1', 'j2', 'suite-fin']);
     });
+
+    it('l’hôte AU CURSEUR de sa séquence : le Test que l’applier ouvre la rejoint derrière l’hôte, elle puis la journée dénouées une fois chacune, puis la séquence parquée d’avant', () => {
+      flowOuvert = testDeForce;
+      const meneur = get().party[0];
+      startCascade(get, set, { title: 'Parquée', purpose: 'affichage', steps: [
+        displayStep({ id: 'p1', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Jouée') })!,
+        displayStep({ id: 'p2', kind: KIND_INERTE, actorId: meneur.id, label: fixtureText('Reste') })!,
+      ] });
+      get().jetValider('cascade');
+      runFlow(get, set, { kind: 'test', test: { characteristic: 'force' }, reussite: posee('hote'), echec: posee('hote') });
+      expect(slotEtPile(), 'prémisse : l’hôte au curseur de sa séquence, la séquence d’avant parquée à son curseur').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1]] });
+      get().jetLancer('test');
+      let retour: ReturnType<typeof openSequence>;
+      let finDeSuite: ReturnType<typeof slotEtPile> | undefined;
+      sortirDeLHote(banc.getState, set, { pendingTest: null }, () => {
+        retour = piloter(KIND_OUVRE_FLOW);
+        finDeSuite = slotEtPile();
+        joues.push('suite-fin');
+      });
+      expect(retour!, 'rien n’est rendu').toBeUndefined();
+      expect(finDeSuite, 'en fin de suite, l’hôte encore au curseur, la journée parquée au-dessus de la séquence d’avant').toEqual({ slot: ['Force', 0], pile: [['Parquée', 1], ['Journée', 1]] });
+      expect(slotEtPile(), 'le Test ouvert rejoint la séquence de l’hôte, au curseur derrière lui').toEqual({ slot: ['Force', 1], pile: [['Parquée', 1], ['Journée', 1]] });
+      expect(denouements, 'aucun dénouement avant la clôture du Test ouvert').toEqual([]);
+      expect(joues, 'ordre des étapes jouées').toEqual(['p1', 'j1', 'suite-fin']);
+      jouerLeTestDeForce();
+      expect(denouements, 'la séquence de l’hôte, puis la journée, dénouées une fois chacune').toEqual(['Force', 'Journée']);
+      laParqueeReprend(['p1', 'j1', 'suite-fin', 'j2']);
+    });
   });
 });
 

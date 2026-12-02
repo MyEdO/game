@@ -3434,9 +3434,6 @@ export function cloturesDuCombat(get: Get, set: Set) {
           conjureForm: pc.conjureForm,
           opposedOutcome: pc.opposedOutcome,
         });
-        // Lanceur ENNEMI (modale témoin) : le tour de l'IA était suspendu → reprise, que `combatAdvanceBlocked` tient tant
-        // qu'une séquence est ouverte ; son dénouement la reprend alors (`dispatchCascadeDone`).
-        if (aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
       });
     },
     contreSort: () => {

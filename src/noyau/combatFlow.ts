@@ -5878,14 +5878,10 @@ export function lancerLIncantation(get: Get, set: SetFn): void {
 export function renoncerALIncantation(get: Get, set: SetFn): void {
   const pc = get().pendingCast;
   if (!pc) return;
-  const caster = actorIn(get(), pc.casterId);
   // Le jet lancé refuse le geste avant ce point (`FLOWS.incantation.refusDAnnuler`). Aucune fenêtre de Contre-sort
   // n'est encore ouverte (elle naît AU jet) : on la purge tout de même, l'incantation qu'elle oppose disparaît ici.
   // TERMINAL : ferme data + cascade-hôte par la sortie d'hôte (#4006).
-  sortirDeLHote(get, set, { pendingCast: null, pendingCounterspell: null }, () => {
-    // Modale d'un lanceur ENNEMI fermée sans appliquer : reprendre le tour suspendu (anti soft-lock).
-    if (caster && aiDriven(get(), caster) && get().battle) resumeEnemyTurn(get, set);
-  });
+  sortirDeLHote(get, set, { pendingCast: null, pendingCounterspell: null }, () => {});
 }
 
 /** « Laisser passer » le Contre-sort (verbe `annuler` du flux `contreSort`, `FLOWS.contreSort.onCancel`). */
