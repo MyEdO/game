@@ -1,8 +1,8 @@
 /** La page d'observation du projet chroniques : une partie ouverte à la graine 1, sa carte du monde (`dessinerLaCarte`),
- *  sa date impériale, et le temps qu'on laisse passer d'une heure, d'un jour ou d'une semaine (`laisserPasserLeTemps`). */
+ *  sa date impériale, et le temps qu'on laisse passer d'une heure, d'un jour ou d'une semaine (`laisserPasser`). */
 import { dessinerLaCarte } from '../../hotes/pions/carte';
 import { cadre, esc, plaque } from '../../hotes/kit/kit';
-import { jourImperial, ouvrir, projeterLaPartie } from './partie';
+import { jourImperial, laisserPasser, ouvrir, projeterLaPartie } from './partie';
 
 /** Chaque pas du temps qu'offre la page, par son libellé, en minutes. */
 const PAS_DU_TEMPS: readonly (readonly [string, number])[] = [['Une heure', 60], ['Un jour', 24 * 60], ['Une semaine', 7 * 24 * 60]];
@@ -24,7 +24,7 @@ function demarrer(): void {
   racine.addEventListener('click', (e) => {
     const bouton = (e.target as Element).closest<HTMLElement>('[data-minutes]');
     if (!bouton) return;
-    o.partie.envoyer({ type: 'laisserPasserLeTemps', args: [Number(bouton.dataset.minutes)] });
+    laisserPasser(o, Number(bouton.dataset.minutes));
     dessiner();
   });
   dessiner();

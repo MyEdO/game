@@ -2,8 +2,9 @@
  *  ouverte sur la carte du Reikland (`reikland`), et sa projection ; la façade du noyau de sa page (`construire.mjs`). */
 import { entreesDuJeu, ouvrirAuGroupe, rouvrirLaSauvegarde, type JeuOuvert, type PartieAuGroupe } from '../../src/hote/partie';
 import { composerLeJeu } from '../../src/hote/catalogue';
+import { intentionDuGeste } from '../../src/hote/geste';
 import { PROJECTION_SANS_BORNE, projeter, type Projection } from '../../src/hote/projection';
-import { emptyNarratif, snapshotSave, type SaveGame } from '../../src/noyau';
+import { emptyNarratif, gesteDeLaisserPasserLeTemps, snapshotSave, type ResultatDeLAppel, type SaveGame } from '../../src/noyau';
 import { reikland } from './reikland';
 
 export { jourImperial } from '../../src/noyau';
@@ -31,3 +32,10 @@ export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde
 
 /** La projection de la partie `o`, sans borne. */
 export const projeterLaPartie = (o: PartieAuGroupe): Projection => projeter(o.partie.etat(), 0, 0, PROJECTION_SANS_BORNE);
+
+/** Laisse passer `minutes` minutes dans la partie `o`, par l'offre du noyau (`gesteDeLaisserPasserLeTemps`). */
+export function laisserPasser(o: PartieAuGroupe, minutes: number): ResultatDeLAppel {
+  const etat = o.partie.etat();
+  const { geste } = gesteDeLaisserPasserLeTemps(etat, minutes);
+  return o.partie.envoyer(intentionDuGeste(etat, { type: geste.verbe, args: [...geste.args] }));
+}
