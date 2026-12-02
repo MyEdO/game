@@ -50,6 +50,8 @@ const PLANS_DE_NAVIRE: readonly { id: string; compiler: (cat: Catalogue) => Plan
   { id: 'barge-fluviale', compiler: (cat) => ({ ponts: planDeLaBarge(cat), ameliorations: {} }) },
 ];
 
+const planDe = (ref: string, cat: Catalogue) => entreeDeLaCollection(PLANS_DE_NAVIRE, ref, cat);
+
 /** Les types de navire qui se posent par leurs ponts, chacun l'id de son véhicule et son nom. */
 export function typesDeNavire(cat: Catalogue): readonly { id: string; label: string }[] {
   return PLANS_DE_NAVIRE.flatMap(({ id }) => {
@@ -64,7 +66,7 @@ export const CAPS_DES_PONTS: readonly Dir4[] = DIR4_ORDER;
 /** Les ponts du type `ref` avec ce qu'y ajoutent les Améliorations `upgrades` ; une Amélioration qui ne change
  *  rien à bord (Bélier, Lissage…) n'y ajoute rien. */
 export function pontsDuNavire(ref: string, upgrades: readonly NavalTraitRef[], cat: Catalogue = catalogueDuProcessus()): MapSpec {
-  const plan = garanti(entreeDeLaCollection(PLANS_DE_NAVIRE, ref, cat), ref, 'plan de navire').compiler(cat);
+  const plan = garanti(planDe(ref, cat), ref, 'plan de navire').compiler(cat);
   return upgrades.reduce<MapSpec>((ponts, { id }) => {
     garanti(entreeDe('navalTraits', id, cat), id, 'Amélioration de navire');
     const apport = plan.ameliorations[id];
@@ -111,7 +113,7 @@ interface PoseDeNavire extends NonNullable<ReturnType<typeof rectangleDesPonts>>
 /** La pose effective d'un navire à ponts, contenue dans la carte. */
 function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEntity, cat: Catalogue): PoseDeNavire | null {
   const ref = ent.kind === 'personnage' ? ent.vehicule?.id : undefined;
-  if (ref === undefined || !COMPILATEURS_DE_PONTS.has(ref)) return null;
+  if (ref === undefined || !planDe(ref, cat)) return null;
   const rectangle = rectangleDesPontsPoses(scene, ent, cat);
   return rectangle && { ...rectangle, id: ent.id, ref, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
 }
@@ -263,7 +265,7 @@ export function poserLesNavires(scene: Scene, cat: Catalogue = catalogueDuProces
 export function poserUnNavire(scene: Scene, autres: IdsDesAutresScenes, ref: string, p: Pt, z: number, cap: Dir4, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   if (!aLEchelleDesPonts(scene)) return null;
   const fiche = entreeDe('vehicles', ref, cat);
-  if (!fiche?.ponts || !COMPILATEURS_DE_PONTS.has(ref)) return null;
+  if (!fiche?.ponts) return null;
   const id = idDEntiteNeuf('navire', scene, autres);
   const { label } = fiche;
   const entite: SceneEntity = { id, kind: 'personnage', vehicule: { id: ref }, pos: { x: p.x, y: p.y }, facing: cap, label };
