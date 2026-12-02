@@ -263,13 +263,15 @@ const OPENS_ON_FOLIO = /^\s*<span[^>]*data-folio(?:-vide)?=/;
 const TERMINAL = /[.!?»”:;]$/;
 const TRAILING_DECOR = /[*_`~\s]+$/;
 const OPENS_EMPHASIS = /^\s*\*/;
-const TABLE_LINE = /^\s*\|/;
 const BULLET = /^\s*(?:[-*•]|\d+[.)])\s/;
 /** Clé de ligne de table trop positionnelle pour adresser (fourchette d100, numéro nu). */
 const RANGE_KEY = /^\d+\s*[-–—]?\s*\d*$/;
 
 /** Retire les balises `<span>` (le contenu textuel est conservé). */
 export const stripSpans = (s: string): string => s.replace(SPAN_TAG, '');
+
+/** Ligne de table Markdown, balises `<span>` retirées : une rangée ouverte par une ancre de page en est une. */
+export const estLigneDeTable = (ligne: string): boolean => stripSpans(ligne).trim().startsWith('|');
 
 /** Ancres de page VIDES (`ancreVide`) marquées `data-folio-vide` : elles coupent encore un paragraphe
  *  (`OPENS_ON_FOLIO`), mais ne portent aucun folio (`FOLIO_ATTR`) — ni roulant, ni dans `folios`. */
@@ -536,8 +538,8 @@ export function sumOf(md: string): string {
 /** Deux blocs coupés par un saut de folio sont-ils recollables ? */
 function recollable(prev: string, next: string): boolean {
   if (TERMINAL.test(prev.replace(TRAILING_DECOR, ''))) return false;
-  if (TABLE_LINE.test(prev.split('\n').pop() ?? '')) return false;
-  if (TABLE_LINE.test(next) || OPENS_EMPHASIS.test(next) || BULLET.test(next)) return false;
+  if (estLigneDeTable(prev.split('\n').pop() ?? '')) return false;
+  if (estLigneDeTable(next) || OPENS_EMPHASIS.test(next) || BULLET.test(next)) return false;
   return true;
 }
 
@@ -647,7 +649,7 @@ export const cellulesDe = (l: string): string[] =>
 /** Ligne DÉLIMITEUSE de table GFM : `|` initial, chaque cellule faite d'au moins un tiret, bordé ou
  *  non de `:` (`| --- | :-: |`, `|-|-|`). Une cellule vide la refuse (`|--||`). */
 export function estSeparateur(ligne: string): boolean {
-  return /^\s*\|/.test(ligne) && cellulesDe(ligne).every((c) => /^:?-+:?$/.test(c));
+  return estLigneDeTable(ligne) && cellulesDe(ligne).every((c) => /^:?-+:?$/.test(c));
 }
 
 /** Texte d'une rangée-BANNIÈRE — ≥ 2 cellules dont exactement UNE est non vide —, ou `null`. */
@@ -703,7 +705,7 @@ export interface TableParse {
  * « tout titre absorbé du corpus a au moins 3 lettres (bandeaux de statbloc CAT, FOX, OWL : ADE3 67) » (`decoupe.test.ts`).
  */
 export function parseTable(md: string): TableParse | null {
-  const lignes = md.split('\n').filter((l) => TABLE_LINE.test(l));
+  const lignes = md.split('\n').filter(estLigneDeTable);
   if (lignes.length < 2) return null;
   const corps = (from: number) => ({
     headers: cellulesDe(lignes[from]),
@@ -802,7 +804,7 @@ export const ouDeLAdresse = (ref: DescRef): string => `${ref.book} ch.${ref.ch} 
  * (16 livres de `BOOKS`) ne porte AUCUN `<br>` hors ligne de table, mesuré le 2026-09-14.
  */
 const mdAffichable = (md: string): string =>
-  md.split('\n').map((l) => (TABLE_LINE.test(l) ? sansBr(l) : l)).join('\n');
+  md.split('\n').map((l) => (estLigneDeTable(l) ? sansBr(l) : l)).join('\n');
 
 /** Unités d'un fragment : celles que son rendu assemble, et ses folios. */
 export interface UnitesResolues { unites: Unite[]; folios: number[] }
@@ -824,7 +826,7 @@ export function unitesDuBloc(section: Section, rang: number): readonly Unite[] {
   if (memo) return memo;
   const pos = { sec: section.slug, secOcc: section.occ, rang };
   const { lue, morceaux } = decoupeDuParagraphe(b.md);
-  const banniere = lue?.titre == null ? -1 : morceaux.findIndex((l) => TABLE_LINE.test(l));
+  const banniere = lue?.titre == null ? -1 : morceaux.findIndex(estLigneDeTable);
   const legende = !lue && LEGENDE.test(b.md) && tablesOf(section).some((t) => t.legende === b);
   const unites = Object.freeze((lue
     ? morceaux.map((l, ligne) => unite(mdAffichable(l), ligne ? '\n' : '', { ...pos, ligne }, 'ligne', ligne === banniere))
