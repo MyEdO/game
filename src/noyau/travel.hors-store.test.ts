@@ -32,10 +32,6 @@ import { lameLedCapKmh } from '../engine/mountTravel';
 import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
-/** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
-const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
-  .map((e) => noteEvent(() => ({ travelPlan: null }) as never, () => {}, { source: { table: `rencontres-${c}`, id: e.id }, title: e.label, text: e.desc })));
-
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
@@ -620,7 +616,9 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
 
   it('Rencontre : un échec d’Activité déclenche une Rencontre EDOC, au journal par la ligne de l’événement du jour (nom et texte verbatim)', () => {
     setRule('voyage-etapes', true);
-    // Héros nul en Survie au poste Approvisionnement → échec quasi certain → Rencontre (dangereuse/fortuite).
+    // EDOC 08 l.201-233
+    const lignesDeRencontre = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c, banc.getState().catalogue)
+      .map((e) => noteEvent(() => ({ ...banc.getState(), travelPlan: null }), banc.setState, { source: { table: `rencontres-${c}`, id: e.id }, title: e.label, text: e.desc })));
     let met = false;
     for (let seed = 1; seed <= 20 && !met; seed++) {
       seedBattleRng(seed);
@@ -628,7 +626,7 @@ describe('Voyage par Étapes (EDOC 8, règle optionnelle)', () => {
       setup(map({ km: 12, perilDie: 0 }), [h]);
       banc.getState().partirEnVoyage('r1', 'pied');
       drainCascade(); // cascade travelDay (échec de poste → Rencontre tirée après l'agrégation) → drainer
-      if (banc.getState().journal.some((l) => LIGNES_DE_RENCONTRE.includes(texteDe(l)))) met = true;
+      if (banc.getState().journal.some((l) => lignesDeRencontre.includes(texteDe(l)))) met = true;
     }
     expect(met).toBe(true);
   });

@@ -6,6 +6,8 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
 import { distanceDeRoute, type Distance } from '../engine/travel';
 import { fenetreDuJeu } from './combatAuto';
 import { modeEnVue, type ModeEnVue } from './carteEnVue';
@@ -25,7 +27,7 @@ export interface RecitEnVue {
 }
 
 /** Le récit du trajet que le groupe vient de faire, quand il tient la main (`fenetreDuJeu`) ; `null` sinon. PUR. */
-export function recitEnVue(s: Jeu): RecitEnVue | null {
+export function recitEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalogueDu(s)): RecitEnVue | null {
   const r = s.travelRecap;
   if (!r || fenetreDuJeu(s)?.cle !== 'recitDeVoyage') return null;
   const nom = (id: IdDeLieu) => nomDuLieu(s.worldMap, id);
@@ -37,6 +39,6 @@ export function recitEnVue(s: Jeu): RecitEnVue | null {
     distance: distanceDeRoute(r.km, false),
     reste: arrive ? null : distanceDeRoute(Math.max(0, r.km - r.kmDone), false),
     dureeMin: r.dureeMin ?? null,
-    journees: r.days.map(journeeEnVue),
+    journees: r.days.map((d) => journeeEnVue(d, cat)),
   };
 }

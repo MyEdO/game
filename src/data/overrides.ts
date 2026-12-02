@@ -120,7 +120,7 @@ import {
 import { TRAUMA_FICHES } from '../engine/trauma';
 import type { DiceSpec } from '../engine/dice';
 import { versDisque } from './schemas/grammaire/prose';
-import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS, encounterTable } from '../engine/travelTables';
+import { MOUNT_INCIDENTS, VEHICLE_PROBLEMS } from '../engine/travelTables';
 import { OBSESSIONS } from './obsessions';
 import { STRUCTURE_CRITICALS } from './structureCriticals';
 import { DATASET_FICHIER_DERIVE, DATASET_SUITE_DERIVE, DATASETS_EDITABLES_DERIVE } from './schemas/exposition-derivee';
@@ -183,13 +183,8 @@ const aaCriticalsBras = critiqueEntries('criticals-aa-bras');
 const aaCriticalsCorps = critiqueEntries('criticals-aa-corps');
 const aaCriticalsJambe = critiqueEntries('criticals-aa-jambe');
 
-/** 3 catégories de Rencontres de voyage (EDOC 8, `rencontres-edoc.json`) — `encounterTable` retourne
- *  la table LIVE (accès de propriété sur le JSON importé par `engine/travelTables.ts`, jamais une copie). */
-const rencontresPositives = encounterTable('positives');
-const rencontresFortuites = encounterTable('fortuites');
-const rencontresDangereuses = encounterTable('dangereuses');
-
 type CleDeCollectionDeVoyage =
+  | 'rencontresPositives' | 'rencontresFortuites' | 'rencontresDangereuses'
   | 'cargoes' | 'montures' | 'riverPerils' | 'crewMoraleFactors' | 'crewMoraleBands'
   | 'seaManannFactors' | 'seaBoardEvents' | 'seaPortEvents' | 'seaFastVoyage';
 
@@ -198,6 +193,9 @@ function collectionVivanteDeVoyage<K extends CleDeCollectionDeVoyage>(cle: K): C
   return suivreLeChemin(RACINES_VIVANTES[fichier], chemin) as CollectionDuDataset[K];
 }
 
+const rencontresPositives = collectionVivanteDeVoyage('rencontresPositives');
+const rencontresFortuites = collectionVivanteDeVoyage('rencontresFortuites');
+const rencontresDangereuses = collectionVivanteDeVoyage('rencontresDangereuses');
 const MOUNT_PROFILES = collectionVivanteDeVoyage('montures');
 const CARGO_ENTRIES = collectionVivanteDeVoyage('cargoes');
 const RIVER_PERILS = collectionVivanteDeVoyage('riverPerils');

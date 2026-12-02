@@ -7,6 +7,9 @@
  */
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { Jeu } from './etat';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { placeById } from './worldMap';
 import { planDepuis, type PlanDeLaCarte } from './carteEnVue';
 import { activeDayWeather } from './combatFlow';
@@ -32,8 +35,8 @@ type VoieDuVoyage = NonNullable<NonNullable<ReturnType<typeof vehicleTravel>>['m
 export type EvenementEnVue = RecapEvent & { de: DeDeTable };
 
 /** L'événement raconté `e` et le dé de la table d'où il sort. PUR. */
-export function evenementEnVue(e: RecapEvent): EvenementEnVue {
-  return { ...e, de: tableSpec({ tableId: e.source.table }) };
+function evenementEnVue(e: RecapEvent, cat: Catalogue): EvenementEnVue {
+  return { ...e, de: tableSpec({ tableId: e.source.table }, cat) };
 }
 
 /** Une journée close en route : `depuis` et `jusqua`, ses bornes exactes dans l'unité du trajet ; `heures`, sa durée de
@@ -48,11 +51,11 @@ export interface JourneeEnVue {
 }
 
 /** La journée close `d` en vue. PUR. */
-export function journeeEnVue(d: TravelRecapDay): JourneeEnVue {
+export function journeeEnVue(d: TravelRecapDay, cat: Catalogue): JourneeEnVue {
   return {
     depuis: d.kmFrom, jusqua: d.kmTo, heures: d.hours,
     meteo: d.weather ? { id: d.weather.id, nom: weatherCondition(d.weather.id).label } : null,
-    lignes: d.lines, evenements: (d.events ?? []).map(evenementEnVue), entrees: d.entries ?? [],
+    lignes: d.lines, evenements: (d.events ?? []).map((e) => evenementEnVue(e, cat)), entrees: d.entries ?? [],
     mer: d.sea ?? null,
     fleuve: d.river ?? null,
   };
@@ -71,7 +74,7 @@ export interface VoyageEnVue {
 }
 
 /** Le trajet du groupe ; `null` : aucun, ou interrompu (un combat, une scène). PUR. */
-export function voyageEnVue(s: Jeu): VoyageEnVue | null {
+export function voyageEnVue(s: Jeu & Partial<CatalogueDeLaPartie>, cat = catalogueDu(s)): VoyageEnVue | null {
   const plan = s.travelPlan;
   if (!plan || plan.interrupted || !s.worldMap) return null;
   const map = s.worldMap;
@@ -85,8 +88,8 @@ export function voyageEnVue(s: Jeu): VoyageEnVue | null {
     voie: plan.sea ? 'maritime' : plan.river ? 'fluvial' : milieu ?? 'terrestre',
     unite: distanceDeRoute(plan.km, !!plan.sea).unite, km: plan.km, fait: plan.kmDone,
     meteo: meteo ? { id: meteo, nom: weatherCondition(meteo).label } : null,
-    evenements: (plan.evenements ?? []).map(evenementEnVue),
-    journees: (plan.log ?? []).map(journeeEnVue),
+    evenements: (plan.evenements ?? []).map((e) => evenementEnVue(e, cat)),
+    journees: (plan.log ?? []).map((d) => journeeEnVue(d, cat)),
     cadence: traverseeCommandee(s) ? 'commande' : 'jourParJour',
     cadences: cadenceAUnEffet(s) ? CADENCES_AU_CHOIX.map((cadence) => ({ cadence, geste: { verbe: 'fixerLaCadence', args: [cadence] } })) : [],
   };
