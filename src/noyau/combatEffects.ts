@@ -142,7 +142,7 @@ import {
   totalDesBourses,
   porteursDeLaCotisation,
 } from './bourseFlow';
-import { estOpDuMonde, exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, type ContexteDuMonde } from './opsDuMonde';
+import { estOpDuMonde, exigeUnReferent, jouerLesOpsDuMonde, refusDOpDuMonde, seJoueSurLesHerosVises, type ContexteDuMonde } from './opsDuMonde';
 import { groupePosable, setDoorOpen, setDoorRevealed, setDoorTentee } from './monde/scene';
 import { triggersEnJeu, type TriggerEnJeu } from './monde/decouvertePorteSecrete';
 import { computeStateVisible } from './visionState';
@@ -1241,6 +1241,19 @@ function messageOpDuNavireHorsNavire(e: { on?: EffectOp['on']; ops: readonly Gam
     : undefined;
 }
 
+/** Les cibles de scène que lit `ContexteDuMonde.heros` sans les rabattre sur le groupe (le testeur y est cuit en héros). */
+const CIBLES_DES_HEROS_VISES: readonly string[] = ['groupe', 'heros', 'testeur'] satisfies CibleDEffetDeScene[];
+
+/** Le refus d'une op du monde jouée sur les héros visés (`seJoueSurLesHerosVises`) posée sur une autre cible : elle se
+ *  jouerait sur tout le groupe. */
+function messageOpDesHerosHorsDesHeros(e: { on?: EffectOp['on']; ops: readonly GameOp[] }): string | undefined {
+  const ops = e.ops.filter(seJoueSurLesHerosVises).map((o) => o.op);
+  const on = genreDeCible(e.on) ?? 'groupe';
+  return ops.length && !CIBLES_DES_HEROS_VISES.includes(on)
+    ? t('eff.opDesHerosHorsDesHeros', { on, ops: ops.join(', ') })
+    : undefined;
+}
+
 /** Les cibles de scène qui désignent au plus UN héros : l'op `attaquesSubies` n'en vise pas d'autre. */
 const CIBLES_UNIQUES: readonly string[] = ['heros', 'membreAuHasard'] satisfies CibleDEffetDeScene[];
 
@@ -1270,7 +1283,7 @@ function operationImmediatePourUnMembre(o: GameOp): boolean {
 export function messageOpHorsDeSaCible(e: Omit<EffectOp, 'type' | 'ops'> & { ops: readonly GameOp[] }): string | undefined {
   if (e.portee === 'compagnie' && (e.pendantJours !== undefined || e.untilTime !== undefined || !e.ops.every(operationImmediatePourUnMembre)
     || (e.on !== undefined && e.on !== 'groupe' && e.on !== 'heros'))) return t('eff.porteeCompagnieImmediate');
-  return messageOpDuNavireHorsNavire(e) ?? messageAttaquesSubiesMalPosee(e);
+  return messageOpDuNavireHorsNavire(e) ?? messageOpDesHerosHorsDesHeros(e) ?? messageAttaquesSubiesMalPosee(e);
 }
 
 function statutDuTest(spec: FlowTest) {
@@ -1786,12 +1799,13 @@ function ciblesDesOperations(s: Jeu, on: 'groupe' | 'heros', e: EffectOp): Comba
 }
 
 /** Le refus des ops de scène `e` : le refus déclaré d'une de ses ops du monde (`refusDOpDuMonde`) ; puis, quand aucune
- *  ne trouve sa cible : ni op du monde jouée sans référent (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`),
- *  ni navire visé (`navireVise`), ni titulaire du rôle (`marinsDuRole`), ni groupe ou héros visé (`effectTargets`). PUR. */
+ *  ne trouve sa cible : ni op du monde hors des héros visés (`seJoueSurLesHerosVises`) jouée sans référent
+ *  (`exigeUnReferent`) ou avec le sien (`resoudreLesOpsDuMonde`), ni navire visé (`navireVise`), ni titulaire du rôle
+ *  (`marinsDuRole`), ni groupe ou héros visé (`effectTargets`). PUR. */
 function refusDesOps(s: Jeu, e: EffectOp): string | null {
   const refus = e.ops.map((o) => refusDOpDuMonde(s, o)).find((r) => r !== null);
   if (refus !== undefined) return refus;
-  if (e.ops.some((o) => estOpDuMonde(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
+  if (e.ops.some((o) => estOpDuMonde(o) && !seJoueSurLesHerosVises(o) && (!exigeUnReferent(o) || referentDeScene(s, porteeDeLOpDuMonde(o))))) return null;
   const on = e.on ?? 'groupe';
   if (on === 'navire') return navireVise(s) ? null : t('eff.navireAbsent');
   if (typeof on === 'object' && 'role' in on) return marinsDuRole(effectTargets(s, 'groupe'), on.role.id).length ? null : t('eff.roleSansTitulaire', { role: refLabel('crewRoles', on.role) });

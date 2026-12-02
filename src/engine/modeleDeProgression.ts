@@ -146,8 +146,3 @@ export function pxDuBareme(hero: Pick<Combatant, 'progression'>, t: TermeDeBarem
   if (r === undefined) return 0;
   return typeof r === 'number' ? r : garanti(t.valeur, t.bareme, 'valeur choisie dans la fourchette du poste');
 }
-
-/** SEUL crédit de PX d'un héros : toute récompense en PX passe ici. */
-export function crediterLesPx(hero: Combatant, px: number): void {
-  hero.xp = (hero.xp ?? 0) + px;
-}

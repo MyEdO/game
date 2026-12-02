@@ -62,9 +62,8 @@ const DEV_ONLY = new Set([
  * LIMITES RÉSIDUELLES, nommées (le garde MESURE ce qu'il sait voir, il ne certifie pas le zéro) :
  *   - phrase FR sans accent, sans guillemets ET sans mot-outil : `reprend connaissance.`,
  *     `Vente : …`, la forme `{sujet} — {quoi} !` (`{label} — MALADRESSE ({roll}) !`, `interludeFlow`)
- *     restent hors du compte. MESURÉ sur trois d'entre eux (`isFrench` rendu `false` pour les trois) :
- *     `combatEffects.ts:1517` « incante … (rituel garanti). », `consumableFlow.ts:128` « utilise : … »,
- *     `partyFlow.ts:615` « +{xp} PX (Ambition accomplie). ». Conséquence à dire : le compte de
+ *     restent hors du compte. MESURÉ sur deux d'entre eux (`isFrench` rendu `false` pour les deux) :
+ *     `combatEffects.ts:1517` « incante … (rituel garanti). », `consumableFlow.ts:128` « utilise : … ». Conséquence à dire : le compte de
  *     `consumableFlow.ts` est 0, ce qui ne veut pas dire « aucun texte FR », seulement « aucun que ce
  *     prédicat sache voir » ;
  *   - littéral d'UN SEUL mot FR (`Carreaux`, `Aucun`, `Standard`) : indiscernable d'un id/clé ASCII —

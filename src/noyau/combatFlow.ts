@@ -791,6 +791,7 @@ import { coupFerme, zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { recapDe } from './recapLine';
+import { herosPlaces } from './compagnies';
 
 /** L'État du défenseur accorde-t-il un Avantage à l'assaillant en mêlée ? Lu en DONNÉES
  *  (`incomingMeleeAdvantage` → `passive` `incomingAdvantage`, kind `etat`). Sonné : « +1 Avantage avant
@@ -8294,8 +8295,8 @@ export function finishVictory(get: Get, set: SetFn): void {
   set({ battle: { ...get().battle!, over: 'victoire', log: [...get().battle!.log, ev('information', ligneDeTexte(tr('cf.victoire')))] } });
   bus.emit(EVT.BATTLE_OVER, { victory: true }); // gong audio + hooks futurs
   // Capture des récompenses pour l'écran de victoire : on mesure ce que onVictory octroie (PX de chaque héros/or/butin)
-  // par diff avant/après, + la liste des vaincus (groupée par nom). L'écran (VictoryScreen) lit `pendingVictory`.
-  const xpBefore = Object.fromEntries(get().party.map((h) => [h.id, h.xp ?? 0]));
+  // par diff avant/après sur les héros placés (`herosPlaces`), + la liste des vaincus (groupée par nom). L'écran (VictoryScreen) lit `pendingVictory`.
+  const xpBefore = Object.fromEntries(herosPlaces(get()).map((h) => [h.id, h.xp ?? 0]));
   const brassBefore = toBrass(partyMoneyTotal(get));
   // #9 : on sépare les effets onVictory. Récompenses/flags/journal s'appliquent MAINTENANT (pour peupler
   // l'écran) ; ceux qui CHANGENT le contexte (téléport/dialogue/combat) sont DIFFÉRÉS au clic « Continuer »
@@ -10450,7 +10451,7 @@ export const TABLES = {
       set({
         pendingVictory: {
           ...c.ecran,
-          xp: Object.fromEntries(get().party.flatMap((h) => {
+          xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {
             const avant = c.xpAvant[h.id];
             const gain = avant === undefined ? 0 : (h.xp ?? 0) - avant;
             return gain > 0 ? [[h.id, gain]] : [];

@@ -317,17 +317,25 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     }
     return false;
   };
+  /** La fonction déclarée qui contient la ligne `i`. */
+  const fonctionDe = (lignes: readonly string[], i: number): string | undefined => {
+    for (let j = i; j >= 0; j--) {
+      const nom = /^(?:export )?(?:async )?function (\w+)/.exec(lignes[j])?.[1];
+      if (nom) return nom;
+    }
+    return undefined;
+  };
   const sansCommentaire = (l: string) => l.replace(/\s*\/\/.*$/, '').trim();
 
   /** Classement TOTAL des écritures de `xp` (forme `.xp =`, `.xp -=`, `.xp +=` ou clé `xp: `) de `src` et `projets`.
    *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure du moteur, que seul un
-   *  flux passé à `depenserPx` importe (test suivant) ; `gain` : le seul crédit, `crediterLesPx`. Clé : `fichier | ligne sans commentaire`. */
+   *  flux passé à `depenserPx` importe (test suivant) ; `gain` : le seul crédit, dans le corps de `crediterLesPx` du noyau. Clé : `fichier | ligne sans commentaire`. */
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
     'src/data/schemas/defs/spells.ts | xp: z.number(),': 'type',
     'src/noyau/monde/advancement.ts | xp: number;': 'type',
     'src/noyau/pendings.ts | xp: Readonly<Record<string, number>>;': 'type',
     'src/engine/persistence.ts | xp: PERSISTE, charAdvances: PERSISTE, careerLevel: PERSISTE, careerSlotChoices: PERSISTE,': 'type',
-    'src/noyau/combatFlow.ts | xp: Object.fromEntries(get().party.flatMap((h) => {': 'lecture',
+    'src/noyau/combatFlow.ts | xp: Object.fromEntries(herosPlaces(get()).flatMap((h) => {': 'lecture',
     'src/engine/character.ts | xp: opts.xpBonus ?? 0,': 'creation',
     'src/engine/character.ts | xp: number;': 'type',
     'src/engine/character.ts | xp: r.xp,': 'creation',
@@ -341,9 +349,9 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/scenes/test-scenarios/voyage.ts | aldric.xp = 300;': 'fixture',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - cost;': 'moteur',
     'src/engine/advancement.ts | hero.xp = (hero.xp ?? 0) - v.cost;': 'moteur',
-    'src/engine/modeleDeProgression.ts | hero.xp = (hero.xp ?? 0) + px;': 'gain',
     'src/noyau/monde/planDuNiveau.ts | const credite: Combatant = { ...porte, xp: xp + cout };': 'lecture',
     'src/noyau/monde/planDuNiveau.ts | export const budgetDeDevis = (c: Combatant): Combatant => ({ ...c, xp: Number.MAX_SAFE_INTEGER });': 'lecture',
+    'src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));': 'gain',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - cost;': 'depense',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',
@@ -363,15 +371,15 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
 
   it('toute écriture de PX de src et projets est classée, et chaque dépense vit dans un appel depenserPx', () => {
     const ecriture = /\.xp\s*[-+]?=(?!=)|\bxp:\s/;
-    const sites: Array<{ cle: string; site: string; couture: boolean }> = [];
+    const sites: Array<{ cle: string; site: string; couture: boolean; fonction?: string }> = [];
     for (const { fichier, sourceFile, checker } of analyserCorpus(readCorpus(['src', 'projets'], { porte: porteDeTousLesProjets }).filter(({ text }) => ecriture.test(text)))) {
       const lignes = fichier.text.split('\n');
       const code = sansDeclarationsDeMetadonnees(fichier, sourceFile ?? undefined, checker).split('\n');
-      sites.push(...lignes.flatMap((l, i) => (ecriture.test(code[i]) ? [{ cle: `${fichier.rel} | ${sansCommentaire(l)}`, site: `${fichier.rel}:${i + 1}`, couture: dansLaCouture(lignes, i) }] : [])));
+      sites.push(...lignes.flatMap((l, i) => (ecriture.test(code[i]) ? [{ cle: `${fichier.rel} | ${sansCommentaire(l)}`, site: `${fichier.rel}:${i + 1}`, couture: dansLaCouture(lignes, i), fonction: fonctionDe(lignes, i) }] : [])));
     }
     expect(sites.filter((x) => !(x.cle in ECRITURES_XP)).map((x) => `${x.site} — ${x.cle}`)).toEqual([]);
     expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'depense' && !x.couture).map((x) => x.site)).toEqual([]);
-    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => x.cle), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/engine/modeleDeProgression.ts | hero.xp = (hero.xp ?? 0) + px;']);
+    expect(sites.filter((x) => ECRITURES_XP[x.cle] === 'gain').map((x) => `${x.cle} @ ${x.fonction}`), 'un seul crédit de PX : `crediterLesPx`').toEqual(['src/noyau/partyFlow.ts | set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n }))); @ crediterLesPx']);
     expect(Object.keys(ECRITURES_XP).filter((cle) => !sites.some((x) => x.cle === cle))).toEqual([]);
   });
 
