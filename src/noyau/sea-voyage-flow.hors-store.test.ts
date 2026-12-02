@@ -576,10 +576,9 @@ describe('Test d’équipage par CASCADE — seuil de succès injecté par le fl
 describe('Carte marine (MDG 15) — Orientation & Planque (#147)', () => {
   beforeEach(freshState);
 
-  afterEach(() => resetRule('mer-carte-orientation-dr'));
 
   it.each([0, 2, 3])('Carte portée par le Navigateur : le réglage %i donne exactement ces DR au total (MDG 15 l.290)', (bonus) => {
-    setRule('mer-carte-orientation-dr', bonus);
+    banc.recomposer(catalogueDuBanc({ 'mer-carte-orientation-dr': bonus }));
     function orienter(avecCarte: boolean) {
       freshState();
       const [navigateur, ...autres] = get().party;
@@ -1137,7 +1136,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
    *  donnés, étape du signal insérée. */
   function progressionDuJour(km: number, signal: SignalDuPort, dr: number) {
     freshLighthouseState(km, signal);
-    setRule('mer-voguer-de-nuit', false);
+    banc.recomposer(catalogueDuBanc({ 'mer-voguer-de-nuit': false }));
     set({ vessel: { ...get().vessel!, meteosImposees: [{ label: 'Légère brise', jusqua: get().gameTime + 30 * MINUTES_PER_DAY, meteo: { visibilite: { id: 'degage' }, vent: { id: 'legere-brise' } } }] } });
     get().partirEnVoyage('r1', 'mer', { cadence: 'jourParJour' });
     const etape: CascadeStep = { id: 'equipage-progression', kind: 'equipage-progression', label: fixtureText('equipage-progression'), result: { roll: 0, target: 0, sl: dr, success: dr >= 1 } };
@@ -1148,7 +1147,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
 
   it('la Progression, les voiles affalées et leur Critique lisent le catalogue du voyage', () => {
     freshLighthouseState(1000);
-    setRule('mer-voguer-de-nuit', false);
+    banc.recomposer(catalogueDuBanc({ 'mer-voguer-de-nuit': false }));
     const origine = get().catalogue;
     const meteo = origine['sea-weather.json'];
     const source = { book: 'livre-vent-de-test', page: 1 };
@@ -1217,7 +1216,6 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     expect(cibles[2]).toBe(cibles[0]);
   });
 
-  afterEach(() => resetRule('mer-voguer-de-nuit'));
 
   // MDG 15 l.57-78 ; MDG 13 l.339-346, l.351 — #4419 : M 5 sans voguer de nuit à −3 DR = 31,5 milles, arrondis à 32.
   it.each([
@@ -1244,7 +1242,7 @@ describe('Signal du port d’arrivée — phare (MDG 13 l.337) et clocher (MDG 1
     applierDe('equipage-phare')!(get, set, etape('equipage-phare', 1), undefined, { steps: [], index: 0 });
     const lighthouseDR = get().travelPlan!.sea!.lighthouseDR;
     const sortie = applierDe('equipage-orientation')!(get, set, etape('equipage-orientation', 0), undefined, { steps: [], index: 0 });
-    return { lighthouseDR, savoir: savoirOceansBonus(navigateur), orientation: lignesDeLApplier(sortie).join(' ') };
+    return { lighthouseDR, savoir: savoirOceansBonus(navigateur, get().catalogue), orientation: lignesDeLApplier(sortie).join(' ') };
   }
 
   it('clocher repéré : Orientation à +2 DR forfaitaires, quel que soit Savoir (Océans) (MDG 13 l.351)', () => {
@@ -1550,10 +1548,21 @@ describe('Embuscade maritime AUTHORÉE à ancrage déterministe — #212', () =>
     const hostile = { ...vehiculeDuLivreDeTest('hostile-du-reperage'), ship };
     const repli = { ...vehiculeDuLivreDeTest('allie-du-reperage'), ship };
     const designee = vehiculeDuLivreDeTest('cogue');
+    const origine = get().catalogue;
     const catA = catalogueDeTest({
       'books.json': [{ id: 'livre-du-navire-de-test', type: 'books', label: 'Livre du repérage', abbr: 'VIG', language: 'VF', folder: null }],
       'vehicles.json': [hostile, repli, { ...designee, ship }],
-      'sea-weather.json': get().catalogue['sea-weather.json'],
+      'skills.json': origine['skills.json'],
+      'crew-roles.json': origine['crew-roles.json'],
+      'crew-test-types.json': origine['crew-test-types.json'],
+      'crew-morale.json': origine['crew-morale.json'],
+      'sea-weather.json': origine['sea-weather.json'],
+      'sea-navigation.json': origine['sea-navigation.json'],
+      'reglesOptionnelles.json': origine['reglesOptionnelles.json']
+        .filter(({ id }) => [
+          'mer-voguer-de-nuit', 'mer-survitesse-tests-par-jour', 'mer-salissures-difficulte',
+          'mer-carte-orientation-dr', 'mer-reparation-temporaire-difficulte', 'mer-reparation-temporaire-reparation-difficulte',
+        ].some((requise) => requise === id)),
     });
     const catB = catalogueDeTest({ ...catA, 'vehicles.json': [hostile, repli, designee] });
     const scene = avecRencontres({ ...emptyScene('ls-abordage', 17, 10), metresPerTile: 1 }, [{
@@ -2168,7 +2177,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
   it('scorbut : une traversée de 40 jours aux biscuits teste chaque porteur au 30e jour, une fois, avant l’accostage (MDG 14 l.230 ; MDG 15 l.25 ; #4454)', () => {
     const debut = get().gameTime;
-    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }));
+    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     set({ worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], km: milles }] }, vessel: { ...get().vessel!, ...benign, provisions: cale({ [BISCUITS]: (15 + get().party.length) * 40 }) } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
     expect(get().travelPlan!.sea!.fast!.days).toBe(40);
@@ -2188,7 +2197,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
   it('scorbut : des comptes décalés font arrêter la traversée au multiple de 30 de chaque porteur, jusqu’au jour de l’accostage (MDG 14 l.230 ; #4454)', () => {
     const debut = get().gameTime;
-    const milles = 65 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }));
+    const milles = 65 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     const [premier, ...autres] = get().party;
     set({
       party: [{ ...premier, regimeDeBord: { joursSansVivreFrais: 25, joursDeSoupe: 0 } }, ...autres],
@@ -2214,7 +2223,7 @@ describe('Traversée RAPIDE — un seul Test de Rude épreuve (MDG 15 l.21-37, C
 
   it('scorbut : sans cale suivie, les héros mangent leurs biscuits portés et la traversée s’arrête à leur 30e jour (MDG 14 l.230 ; #4454 ; #4453)', () => {
     const debut = get().gameTime;
-    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }));
+    const milles = 40 * millesDeCroisiere(mDeCroisiere({ vehicleId: get().vessel!.vehicleId }), get().catalogue);
     const biscuits = () => Array.from({ length: 40 }, () => itemFromTrappingById(BISCUITS, idsDeTest)!);
     set({ party: get().party.map((h) => ({ ...h, items: biscuits() })), worldMap: { ...seaMap, routes: [{ ...seaMap.routes[0], km: milles }] }, vessel: { ...get().vessel!, ...benign } });
     get().partirEnVoyage('r1', 'mer', { fast: true });
@@ -3780,7 +3789,6 @@ describe('Précipitations sur le pont — Tests d’équipage du jour de mer (MD
 
 describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-142)', () => {
   beforeEach(freshState);
-  afterEach(() => resetRule('mer-survitesse-tests-par-jour'));
 
   // Cogue : sail.m = 5 (M de conception). Légère brise + vent arrière/latéral = pctSail 0 (aucun mod de
   // vent) → `eff.m` dépend UNIQUEMENT du modificateur `m` du navire (deterministe, aucun bruit de la météo tirée).
@@ -3812,7 +3820,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     planWithSea(5); // baseM_local 5+5=10, vent neutre (pctSail 0) → eff.m 10 = M+5
     const out = apply('equipage-progression', 2, true);
     expect(get().travelPlan!.sea!.effMToday).toBe(10);
-    const row = overspeedRow(5, 10)!;
+    const row = overspeedRow(5, 10, get().catalogue)!;
     expect(row).toMatchObject({ difficulty: 'accessible', per: 'heure', damage: 1 }); // M+5
     const st = out?.insert?.find((s) => s.kind === 'mer-survitesse');
     expect(st).toBeTruthy();
@@ -3825,7 +3833,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     planWithSea(5);
     const st = apply('equipage-progression', 2, true)?.insert?.find((s) => s.kind === 'mer-survitesse');
     const hullE = effectiveChar(get().travelPlan!.vehicle!, 'endurance');
-    expect(st!.target).toBe(hullE + DIFFICULTY_MODIFIERS[overspeedRow(5, 10)!.difficulty]);
+    expect(st!.target).toBe(hullE + DIFFICULTY_MODIFIERS[overspeedRow(5, 10, get().catalogue)!.difficulty]);
     expect(st!.base).toBe(hullE);
     expect(st!.worldOwner).toBe(true);
   });
@@ -3861,7 +3869,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
 
   it('données éditées (`sea-navigation.json` via `overspeedRow`) : le Test de survitesse suit le tableau — bande extrême « M+9 ou plus » → damage 8', () => {
     planWithSea(20); // baseM_local 5+20=25, vent neutre → eff.m 25 = M+20 (plafonné par la table à « M+9 ou plus »)
-    const row = overspeedRow(5, 25)!;
+    const row = overspeedRow(5, 25, get().catalogue)!;
     expect(row.damage).toBe(8); // « M+9 ou plus » — le calcul de la ligne suit la DONNÉE, jamais une valeur en dur
     const out = apply('equipage-progression', 2, true);
     const st = out?.insert?.find((s) => s.kind === 'mer-survitesse');
@@ -3869,7 +3877,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
   });
 
   it('règle éditable `mer-survitesse-tests-par-jour` (#443, cadence infra-journalière mappée sur le jour) : N=2 → deux Tests de survitesse insérés', () => {
-    setRule('mer-survitesse-tests-par-jour', 2);
+    banc.recomposer(catalogueDuBanc({ 'mer-survitesse-tests-par-jour': 2 }));
     planWithSea(5);
     const out = apply('equipage-progression', 2, true);
     expect(out?.insert?.filter((s) => s.kind === 'mer-survitesse').length).toBe(2);
@@ -3890,7 +3898,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const [st] = buildOverspeedSteps(get);
     expect(st).toBeTruthy();
     expect(resolveStake(st!.stake!).text).toContain('Survitesse M+5'); // référent M = oars.m 6 — le surplus se LIT sur la note d'enjeu
-    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(6, 11)!.damage);
+    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(6, 11, get().catalogue)!.damage);
   });
 
   it('navire MIXTE, modeToday=voile → bande de survitesse calculée sur sail.m (Langskip : sail.m 4, oars.m 6)', () => {
@@ -3898,7 +3906,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const [st] = buildOverspeedSteps(get);
     expect(st).toBeTruthy();
     expect(resolveStake(st!.stake!).text).toContain('Survitesse M+7'); // référent M = sail.m 4
-    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 11)!.damage);
+    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 11, get().catalogue)!.damage);
   });
 
   it('navire à VAPEUR (Cogue + propulsion à vapeur), sans `modeToday` → référent M 4, pas la voile (MDG 12 l.311)', () => {
@@ -3909,7 +3917,7 @@ describe('Survitesse — « Ça va lâcher, capitaine ! » (#443, MDG 13 l.121-1
     const [st] = buildOverspeedSteps(get);
     expect(st).toBeTruthy();
     expect(resolveStake(st!.stake!).text).toContain('Survitesse M+6');
-    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 10)!.damage);
+    expect(st!.meta?.overspeedDamage).toBe(overspeedRow(4, 10, get().catalogue)!.damage);
   });
 });
 
@@ -4467,7 +4475,6 @@ describe('journée commandée parquée sur une décision : le jour clos garde le
 
 describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la porte des jets (#1105, MDG 13 l.148)', () => {
   beforeEach(freshState);
-  afterEach(() => resetRule('mer-salissures-difficulte'));
 
   function jourDeMer(jour = 8) {
     set({ gameTime: (jour + 3) * MINUTES_PER_DAY + 8 * 60 });
@@ -4507,7 +4514,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
   });
 
   it('règle maison `mer-salissures-difficulte` (LDB 12 l.137) : la Difficulté éditée entre dans la cible', () => {
-    setRule('mer-salissures-difficulte', 'complexe');
+    banc.recomposer(catalogueDuBanc({ 'mer-salissures-difficulte': 'complexe' }));
     jourDeMer();
     const st = jusquAuxSalissures(5);
     expect(st!.difficulty).toBe('complexe');
@@ -4567,7 +4574,7 @@ describe('Salissures — Test de Résistance hebdomadaire du vaisseau par la por
     jourDeMer();
     jusquAuxSalissures(96);
     expect(get().vessel!.fouling).toEqual({ level: 1, lastTestDay: 11 });
-    expect(lignesDeMer()).toContain(t('sv.fouling', { level: 1, desc: foulingEffects(1).desc }));
+    expect(lignesDeMer()).toContain(t('sv.fouling', { level: 1, desc: foulingEffects(1, get().catalogue).desc }));
     expect(entreeSalissures()).toBeUndefined();
   });
 

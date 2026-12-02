@@ -924,10 +924,10 @@ const ATTENDU = {
   // `jeu-de-role:recette` le lot natif de `godot:recette` réduit à ses jeux.
   'jeu-de-role:construire': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/avis.mjs', 'hotes/godot/construire.mjs', 'hotes/godot/listage.mjs', 'hotes/godot/planches.mjs', 'hotes/godot/stockage.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs', 'scripts/test/verrou.mjs'],
   'jeu-de-role:recette': ['scripts/guards/lib/protectionWorktree.mjs', 'hotes/godot/avis.mjs', 'hotes/godot/construire.mjs', 'hotes/godot/listage.mjs', 'hotes/godot/lot-de-recettes.mjs', 'hotes/godot/planches.mjs', 'hotes/godot/stockage.mjs', 'scripts/guards/lib/ecritureJsonAtomique.mjs', 'scripts/guards/lib/renommageResilient.mjs', 'scripts/test/verrou.mjs'],
-  // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire.mjs` écrit la page et ses feuilles sous `dist/roguelite/`
+  // #4929, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page et ses feuilles sous `dist/roguelite/`
   // (`ecritFerme`), que git ignore ; `lot.mjs` écrit la partie fixe et les captures sous `dist/roguelite-recette/`, que
   // git ignore et qu'aucune gate ne lit.
-  'roguelite:construire': ['projets/roguelite/construire.mjs'],
+  'roguelite:construire': ['scripts/web/construire-une-page.mjs'],
   'roguelite:recette': ['projets/roguelite/recette/lot.mjs'],
   // #3145, ECRIT_LU (`scripts/gates/toutes.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.

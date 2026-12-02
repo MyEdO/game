@@ -346,6 +346,9 @@ scripts/migrations/         Migrations de donnée REJOUABLES (une par lot, daté
 scripts/mods/               Garde `mods:check` (`verifier.mjs`) : validation stricte, types posés par le
                             moteur, `tsc` et bancs de chaque mod, sur une copie sous os.tmpdir() ;
                             racine d'un mod (`racines.mjs`) ; banc du mur des mods (`murDeMod.test.mjs`)
+scripts/web/                Construction de la page web d'un projet (`construire-une-page.mjs`, #5582) : façade
+                            du noyau, entrée de la page, feuille recollée, kit commun et page de recette,
+                            lue par l'exception `outillage` de la ligne de `COUCHES` du projet
 scripts/hooks/               Répartiteur des hooks d'appel d'outil (`repartiteur.mjs`, `repartition.mjs`) : gardes de
                             `registre.mjs` par événement. `regles-projection-guard.mjs` projette les
                             `.claude/rules/*.md` à `paths:` sur les lectures lean-ctx et `ctx_patch` (#2683),

@@ -147,7 +147,7 @@ describe('shipCritEntryCodexCategory — la catégorie de chaque table est celle
     expect(Object.keys(declarees)).toHaveLength(5);
     for (const loc of LOCALISATIONS) {
       const attendue = Object.keys(declarees).find((c) => declarees[c] === suiteAvecPas('tables', { champ: loc }));
-      expect(shipCritEntryCodexCategory(jeu.id, loc), `${jeu.id}/${loc}`).toBe(attendue);
+      expect(shipCritEntryCodexCategory(jeu, loc), `${jeu.id}/${loc}`).toBe(attendue);
     }
   });
 });

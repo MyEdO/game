@@ -50,8 +50,12 @@ import { toBrass, fromBrass, formatMoney, PA_PER_CO, canAfford, toMoney, priceTo
 import { payFromGroup, distributeCredit, totalDesBourses } from './bourseFlow';
 import { remiseMaximaleDeMarchandage } from './merchantFlow';
 import { refuserGeste } from './refusVisible';
-import { findVehicleById, findCrewRoleById, findTrappingById, crewRoles, combatStakeRef, refLabel, type CrewRoleData } from '../data';
-import { VIVRES_DE_CALE } from '../engine/seaNavigation';
+import { findVehicleById, findCrewRoleById, crewRoles, combatStakeRef, type CrewRoleData } from '../data';
+import { navigationMaritime } from '../engine/seaNavigation';
+import { catalogueDu } from '../engine/catalogueDu';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { ajouterDeLEau, ajouterDesRations } from './navireOps';
 import { applyVesselCrewLoss, inscrireLesRecrues } from './shipCrew';
 import { t } from '../i18n';
@@ -80,7 +84,7 @@ import type { Id } from '../data/schemas/grammaire/ref';
 import type { IdDeCargaison, IdDePorteurDeCargaison } from './designations';
 import { CAMPAIGN_VESSEL_CARRIER_ID } from './carriers';
 
-import type { FabriqueDuNoyau } from './machinerieDuNoyau';
+import type { CatalogueDeLaPartie, FabriqueDuNoyau } from './machinerieDuNoyau';
 import type { SortiesDeFenetre } from './sortieDeFenetre';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -636,10 +640,10 @@ export function renvoyerLEquipage(get: Get, set: Set, roleId: string, count = 1)
 /** Les vivres de la cale qui s'achètent à quai, au prix de l'unité (ration-jour) : ceux que le catalogue fait tenir
  *  en mer (`isRations`) au prix du catalogue, les autres au prix de l'escale s'il est posé (`vessel.rationsDEscale`).
  *  MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
-export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1): { id: Id<'trapping'>; prix: Money }[] {
-  const vivres = VIVRES_DE_CALE.vivres.flatMap((id) => {
-    const objet = garanti(findTrappingById(id), id, 'vivre de la cale');
-    if (!vivrePerissable(id)) return [{ id, prix: priceToMoney(objet.price ?? null) }];
+export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1, cat: Catalogue = catalogueDuProcessus()): { id: Id<'trapping'>; prix: Money }[] {
+  const vivres = navigationMaritime(cat).longsVoyages.vivresDeCale.flatMap(({ id }) => {
+    const objet = garanti(entreeDe('trappings', id, cat), id, 'vivre de la cale');
+    if (!vivrePerissable(id, cat)) return [{ id, prix: priceToMoney(objet.price ?? null) }];
     return vessel.rationsDEscale !== undefined ? [{ id, prix: fromBrass(vessel.rationsDEscale) }] : [];
   });
   return facteurAliments === 1 ? vivres
@@ -647,15 +651,17 @@ export function vivresAchetables(vessel: CampaignVessel, facteurAliments = 1): {
 }
 
 /** Devis d'AVITAILLEMENT de la cale à quai : `quantites` rations-jour par vivre (`vivresAchetables`) et `tonneaux`
- *  tonneaux d'eau douce (`VIVRES_DE_CALE.tonneau`) au prix du catalogue ; `refus` est `null` quand l'achat passe.
+ *  tonneaux d'eau douce au prix du catalogue ; `refus` est `null` quand l'achat passe.
  *  SOURCE UNIQUE d'`avitaillerLeNavire` et de l'écran d'escale. PUR.
  *  LDB 22 l.64 ; CRB 046 l.89 ; MDG 14 l.238, l.248-252 ; MDG 15 l.262 */
 export interface DevisDAvitaillement { vivres: { id: Id<'trapping'>; prix: Money }[]; tonneau: Money; total: Money; refus: string | null }
 
-export function devisDAvitaillement(s: Jeu, quantites: QuantitesDeVivres, tonneaux: number): DevisDAvitaillement {
+export function devisDAvitaillement(s: Jeu & Partial<CatalogueDeLaPartie>, quantites: QuantitesDeVivres, tonneaux: number): DevisDAvitaillement {
   const { vessel } = s;
-  const tonneau = priceToMoney(garanti(findTrappingById(VIVRES_DE_CALE.tonneau), VIVRES_DE_CALE.tonneau, 'objet de cale').price ?? null);
-  const vivres = vessel ? vivresAchetables(vessel, facteurDuPrixDesAliments(s)) : [];
+  const cat = catalogueDu(s);
+  const { id } = navigationMaritime(cat).longsVoyages.tonneauDeCale;
+  const tonneau = priceToMoney(garanti(entreeDe('trappings', id, cat), id, 'objet de cale').price ?? null);
+  const vivres = vessel ? vivresAchetables(vessel, facteurDuPrixDesAliments(s), cat) : [];
   const demandes = (Object.entries(quantites) as [Id<'trapping'>, number][]).map(([id, n]) => {
     const prix = vivres.find((v) => v.id === id)?.prix;
     return { id, n, brass: prix && toBrass(prix) };
@@ -666,7 +672,7 @@ export function devisDAvitaillement(s: Jeu, quantites: QuantitesDeVivres, tonnea
   const refusAliments = demandes.some(({ n, brass }) => n > 0 && (brass ?? 0) > 0) ? refusDuPrixDesAliments(s) : null;
   const refus = refusDeGesteAQuai(s) ?? (!vessel ? t('port.sansNavire')
     : [tonneaux, ...demandes.map(({ n }) => n)].some((n) => !Number.isInteger(n) || n < 0) || rations + tonneaux === 0 ? t('port.avitaillementVide')
-    : horsVente !== undefined ? t('port.vivreHorsVente', { vivre: refLabel('trappings', { id: horsVente }) })
+    : horsVente !== undefined ? t('port.vivreHorsVente', { vivre: refLabel('trappings', { id: horsVente }, undefined, cat) })
     : rations > 0 && vessel.provisions == null ? t('port.vivresSansSuivi')
     : tonneaux > 0 && vessel.waterLitres == null ? t('port.eauSansSuivi')
     : refusAliments ?? (!canAfford(totalDesBourses(s.party), total) ? t('port.avitaillementTropCher', { cost: formatMoney(total) }) : null));

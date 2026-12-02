@@ -328,12 +328,13 @@ export function partyBest(
 export function bestForTests<T extends TestDesigne>(
   party: Combatant[],
   tests: readonly T[],
-  sense?: PairedSense,
+  sense: PairedSense | undefined = undefined,
+  cat: Catalogue = catalogueDuProcessus(),
 ): { actor: Combatant; value: number; test: T } | null {
   // Le meilleur ACTEUR par Test, puis argmax sur les Tests (first-max via `maxBy`). Un Test ne
   // concourt que si le groupe fournit un porteur (`partyBest` null ⇒ groupe vide ⇒ résultat null).
   const perTest = tests.flatMap((test) => {
-    const best = partyBest(party, test, undefined, sense);
+    const best = partyBest(party, test, undefined, sense, cat);
     return best ? [{ test, best }] : [];
   });
   const r = maxBy(perTest, (x) => x.best.value);
