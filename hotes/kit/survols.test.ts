@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { apercuDe } from './kit';
 import { gloserAvec, installerLesSurvols } from './survols';
 
@@ -38,6 +38,21 @@ describe('les survols du kit', () => {
     expect(apercu.querySelector(':scope > .sous-titre')?.textContent).toBe('Arme');
     expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts +4');
     expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
+  });
+
+  it('près d’un bord, la bulle reste dans l’écran et sa pointe montre le porteur sans quitter la bulle', () => {
+    const rect = (left: number, top: number, width: number, height: number) => DOMRect.fromRect({ x: left, y: top, width, height });
+    const hote = document.createElement('div');
+    hote.innerHTML = '<span data-bulle="Fermer ce panneau">x</span>';
+    document.body.append(hote);
+    const porteur = hote.firstElementChild as HTMLElement;
+    const espions = [vi.spyOn(porteur, 'getBoundingClientRect').mockReturnValue(rect(window.innerWidth - 22, 200, 20, 20)), vi.spyOn(bulle, 'getBoundingClientRect').mockReturnValue(rect(0, 0, 200, 24))];
+    porteur.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    const gauche = parseFloat(bulle.style.left);
+    const pointe = parseFloat(bulle.style.getPropertyValue('--pointe'));
+    espions.forEach((e) => e.mockRestore());
+    expect(gauche + 200).toBeLessThanOrEqual(window.innerWidth);
+    expect(pointe).toBe(Math.min(100 - 10, window.innerWidth - 12 - (gauche + 100)));
   });
 
   it('se cachent hors de tout porteur', () => {

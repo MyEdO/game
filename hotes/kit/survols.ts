@@ -1,9 +1,9 @@
 /**
- * Les survols du kit, posés par délégation sur tout le document : la bulle (`raison`, `.bulle-refus` sur parchemin)
+ * Les survols du kit, posés par délégation sur tout le document : la bulle (`.bulle-refus` sur parchemin)
  * pour un mot (`data-bulle`), l'aperçu (`apercu`) pour une chose qu'on possède ou qu'on achète (`data-apercu`, posé par
  * `apercuDe` de `./kit`) : son nom, sa nature, son texte et, au pied, ce qui la refuse. La bulle se pose au-dessus de
  * ce qu'elle qualifie, dessous s'il manque la place ; l'aperçu à sa droite, à gauche s'il manque la place ; tous deux
- * restent dans l'écran.
+ * restent dans l'écran, et leur pointe, dans leur bord, montre ce qu'ils qualifient.
  */
 import type { Apercu } from './kit';
 
@@ -52,7 +52,8 @@ function poserLaBulle(bulle: HTMLElement, porteur: HTMLElement, texte: string) {
   bulle.classList.toggle('dessous', dessous);
   bulle.style.left = `${x}px`;
   bulle.style.top = `${dessous ? r.bottom + 11 : r.top - q.height - 11}px`;
-  bulle.style.setProperty('--pointe', `${r.left + r.width / 2 - (x + q.width / 2)}px`);
+  const course = Math.max(0, q.width / 2 - 10);
+  bulle.style.setProperty('--pointe', `${Math.max(-course, Math.min(course, r.left + r.width / 2 - (x + q.width / 2)))}px`);
 }
 
 function poserLApercu({ apercu, texte }: Survols, porteur: HTMLElement, a: Apercu) {

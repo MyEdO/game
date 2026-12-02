@@ -1,0 +1,23 @@
+/**
+ * Les listes du kit (#5220) : la puce, la ligne de liste, le séparateur et le filet. Chaînes HTML que dessine `kit.css`.
+ */
+import { apercuDe, picto, type Apercu } from './kit';
+
+/** La puce d'une ligne, de la teinte de son texte : le losange, ou la coche de la ligne choisie, son dessin
+ *  (`interface/fait`) passé. */
+export const puce = (coche = '') =>
+  (coche ? `<i class="coche" data-primitive="puce">${picto(coche, 15)}</i>` : '<i class="losange" data-primitive="puce"></i>');
+
+/** La ligne d'une liste, 28 de haut : sa `marque` devant le nom (une `puce`, un pictogramme, un portrait, un sceau) ; sa
+ *  `precision`, sous le nom, la porte à 44 ; `fin` au bout (chiffres, étiquette, plaques) ; `choisie` : bordure de laiton ;
+ *  `refusee` : pâlie ; `apercu` : son détail au survol. */
+export interface LigneDeListe { marque?: string; nom: string; precision?: string; fin?: string; choisie?: boolean; refusee?: boolean; apercu?: Apercu }
+export const ligneDeListe = ({ marque = '', nom, precision = '', fin = '', choisie = false, refusee = false, apercu }: LigneDeListe) =>
+  `<div class="ligne-de-liste${precision ? ' a-precision' : ''}${choisie ? ' choisie' : ''}${refusee ? ' refusee' : ''}"${apercu ? apercuDe(apercu) : ''} data-primitive="ligneDeListe">${marque}<span class="n">${precision ? `<span>${nom}</span><small class="precision">${precision}</small>` : nom}</span>${fin}</div>`;
+
+/** Entre deux textes d'une même ligne : le point médian entre deux espaces, où la ligne peut se couper. */
+export const separateur = () => '<span class="separateur median" data-primitive="separateur"> · </span>';
+
+/** Le filet : `fondu` s'éteint vers les bords, `losange` au milieu, `or` sur un fond sombre. */
+export const filet = ({ fondu = false, losange = false, or = false } = {}) =>
+  `<div class="filet${fondu ? ' fondu' : ''}${or ? ' or' : ''}" data-primitive="filet">${losange ? puce() : ''}</div>`;
