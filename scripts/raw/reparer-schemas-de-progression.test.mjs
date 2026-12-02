@@ -191,7 +191,7 @@ test('fidélité : un mot ajouté, un mot retiré, une ligne hors site changée 
 })
 
 test('relevé sans sortie (PDF introuvable) : échec nommé du livre et de ce que le relevé dit, jamais une exception de parse', () => {
-  const stderr = "pdf-de : _lib: PDF du livre « livre-sans-pdf » introuvable — chemin tenté : Source/Livre.pdf"
+  const stderr = "pdf-de : _lib: PDF du livre « livre-sans-pdf » introuvable"
   assert.throws(() => lireReleve('livre-sans-pdf', { status: 1, stdout: '', stderr }), {
     message: `relevé livre-sans-pdf : exit 1, aucun relevé rendu — ${stderr}`,
   })
