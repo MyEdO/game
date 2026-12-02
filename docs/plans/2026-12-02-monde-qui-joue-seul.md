@@ -66,8 +66,8 @@ page), intégrés en v3 sans troisième ronde.
   passe par l'écran du lieu (`refusDeJouerLaCompagnie`, `src/noyau/lieuFlow.ts:130`). Le voyage (`travelFlow`) ne
   mène que le groupe.
 - **M2. Une rencontre entre deux compagnies quelconques au même lieu**, aucune n'étant celle du groupe : le camp
-  « groupe » d'une rencontre est toujours `compagnieDuGroupe`. C'est le reste du lot L3 du lieu (#5474, #5212 :
-  « rencontre entre compagnies au même lieu »).
+  « groupe » d'une rencontre est toujours `compagnieDuGroupe`. Le lot L3e du lieu (#5474) livre la rencontre de la
+  compagnie du groupe contre une autre au même `position.lieu` (`refusDeLancerLeCombat`) ; M2 va à N2 (#5221).
 - **M3. Le tour de campagne** : faire avancer le monde d'un tour, chaque compagnie de l'IA donnant son ordre, résolus
   ensemble dans un ordre déterministe pour la graine, une collision lançant M2 (#5221, libre, déclaré bloqué par
   #5212).
@@ -91,15 +91,12 @@ page), intégrés en v3 sans troisième ronde.
   Les couleurs d'une faction naissent avec la région (L8 du lieu, #5490) : avant, le tenant se dessine par son nom.
 - **La construction d'une page web de projet** est codée en dur pour le roguelite (`projets/roguelite/construire.mjs`,
   `dist/roguelite`, sa façade) : un deuxième projet web en ferait une copie.
-- **Qui tient quoi.** M1 et M2 sont le lot L3e de #5474 (DoD : « pose trois compagnies sur […] cinq lieux, les
-  déplace, lance une rencontre entre deux compagnies » ; commentaire du 2026-12-02 05:06 : L3e « tranche à son plan un
-  writer noyau généralisé ») ; M5 est son lot L3g (`changerDeFaction`, commentaire du 2026-12-02 08:58). Les deux sont
-  tenus par le fil du lieu. M2 exige aussi les camps portés par le combattant (#5210 : le camp « groupe » vient de
-  `party` et de `kind`) et une scène de rencontre au lieu (`refusDeLancerLeCombat`, `src/noyau/combatEffects.ts:1852`).
-  #5210 se déclare bloqué par #5205 (la V1 de malepierre). Deux réserves : L3e peut choisir de déplacer une compagnie
-  en la jouant (L3f) plutôt que par un écrivain généralisé (commentaire du 2026-12-02 05:06) ; et l'écrivain de L3g,
-  `changerDeFaction`, ne vise que la compagnie du groupe. Si L3e ne pose pas l'écrivain de toute compagnie, ou L3g la
-  faction de toute compagnie, N2 les porte.
+- **Qui tient quoi.** Le fil du lieu (#5474) livre, au lot L3e, la rencontre de la compagnie du groupe contre une
+  autre compagnie au même `position.lieu`, et, au lot L3g, la faction de la compagnie du groupe (`changerDeFaction`,
+  M5 pour la seule compagnie du groupe). L3e déplace une compagnie en la jouant (L3f), puis par `deplacerCompagnie` :
+  aucun écrivain de la position de toute compagnie ne naît. M1, M2 et la faction de toute compagnie vont à N2 (#5221,
+  réponse du 2026-12-02 11:15). M2 exige aussi les camps portés par le combattant (#5210 : le camp « groupe » vient de
+  `party` et de `kind`) et une scène de rencontre au lieu ; #5210 se déclare bloqué par #5205 (la V1 de malepierre).
 
 ### 2.3 L'outillage des projets
 
@@ -165,9 +162,9 @@ page), intégrés en v3 sans troisième ronde.
 | P0 #5581 | Outillage commun des projets : `.claude/rules/projets.md` (`paths: projets/**` : contrat commun, composition du catalogue, épique et arbitrages, commande de suite) ; `roguelite.md` et `jeu-de-role.md` réduites à leur propre, leurs fiches et leurs lignes `Porteur :` suivies ; `roguelite:tests` et `jeu-de-role:tests` retirés (H7) ; `ops:projet -- <nom> --epique <N>` pose aussi `.claude/rules/<nom>.md` (ses `paths`, son épique, son label) ; malepierre reçoit la sienne ; `AGENTS.md` route « créer un projet, travailler dans un projet » ; puis `projets/chroniques/` naît par le geste, avec son épique | — | `scripts/ops/projet.test.mjs` prouve la règle posée ; chaque consigne propre des deux règles réduites se retrouve dans la règle commune ou la sienne (relevé au ticket) ; `scripts/guards/memoire-forme.mjs`, 4 Ko par règle, globs par `git ls-files` ; `npm test -- projets/malepierre` et `projets/chroniques` verts ; `docs:check`, typecheck complet, lint |
 | C1 #5582 | La construction d'une page web de projet, commune : extraite de `projets/roguelite/construire.mjs` vers `scripts/web/`, paramétrée par l'entrée, la façade et la sortie du projet, lue par chaque projet par l'exception `outillage` de sa ligne de `COUCHES` (comme `recette/commun.mjs`) ; le roguelite migré | — (courrier au fil roguelite) | `npm run roguelite:construire` et `roguelite:recette` verts, images identiques à la référence |
 | N0 #5583 | Noyau : la vue du monde sans groupe (M7), par `tenueDuLieuEnVue` et `planDepuis` généralisés à un lieu en paramètre, sans lecteur parallèle ; prérequis partagé avec #3534 | — (courrier au fil du lieu) | suite du noyau : la vue d'une partie dont le groupe n'est à aucun lieu rend lieux, routes, tenants et compagnies posées |
-| P1 #5584 | Le monde posé : la carte du Reikland, contenu du projet (H2), ouverte par l'état partiel de `ouvrirAuGroupe` ; la carte dessinée par `pions` (`carte.ts`) sur la vue N0 ; la page d'observation (carte, calendrier, tenants) construite par C1, avec son script `chroniques:construire` joué en CI ; le temps passe par `laisserPasserLeTemps`. Les compagnies y entrent quand L3e sait les poser à des lieux différents | P0, C1, N0 | suite du projet (ouvrir, laisser passer le temps, sauver, recharger) ; test DOM de `carte.ts` ; construction de la page en CI |
-| L3e, L3g | Lots du lieu (#5474), tenus par son fil : écrivain de la position de toute compagnie (M1), rencontre entre deux compagnies au même lieu (M2), faction d'une compagnie (M5) | fil du lieu ; M2 après #5210 | DoD de #5474 |
-| N2 | Noyau : le tour de campagne (#5221) dans sa forme entière, avec les contraintes D1 et D2 de #5325 ; il consomme les écrivains de L3e et L3g sans en écrire ; une partie sans siège (M6) ; la scène de rencontre d'un lieu | L3e, L3g, #5210 ; design jugé | DoD de #5221 ; une suite joue trois tours à zéro siège et trois compagnies de l'IA |
+| P1 #5584 | Le monde posé : la carte du Reikland, contenu du projet (H2), ouverte par l'état partiel de `ouvrirAuGroupe` ; la carte dessinée par `pions` (`carte.ts`) sur la vue N0 ; la page d'observation (carte, calendrier, tenants) construite par C1, avec son script `chroniques:construire` joué en CI ; le temps passe par `laisserPasserLeTemps`. Les compagnies y entrent quand N2 sait poser toute compagnie à un lieu (M1) | P0, C1, N0, N2 | suite du projet (ouvrir, laisser passer le temps, sauver, recharger) ; test DOM de `carte.ts` ; construction de la page en CI |
+| L3e, L3g | Lots du lieu (#5474), tenus par son fil : rencontre de la compagnie du groupe contre une autre au même `position.lieu` (L3e), faction de la compagnie du groupe (L3g, M5) | fil du lieu | DoD de #5474 |
+| N2 | Noyau : le tour de campagne (#5221) dans sa forme entière, avec les contraintes D1 et D2 de #5325 ; l'écrivain de la position de toute compagnie (M1) et de sa faction ; la rencontre entre deux compagnies dont aucune n'est celle du groupe (M2, après #5210) ; une partie sans siège (M6) ; la scène de rencontre d'un lieu | L3e, L3g, #5210 ; design jugé | DoD de #5221 ; une suite joue trois tours à zéro siège et trois compagnies de l'IA |
 | N3 | Noyau : les ordres de l'IA hors combat (#5214), par courrier au fil roguelite qui le tient | N2 | une compagnie de l'IA choisit et joue son ordre par les verbes du joueur |
 | P2 #5585 | Le monde qui joue : compagnies de départ, factions, profils d'IA et durée d'un tour du projet ; la chronique du noyau (M8, #4574) rendue par `pions` ; le rejeu d'un combat | N2, N3, M8 (#4574, #3534 L3) | recette : dix tours à la graine 1, identiques au rechargement ; un combat rejoué |
 | P3 et suite | Les lieux qui se développent (L4 du lieu, #5479), l'économie (marchés, gages), la région et ses maisons nobles, couleurs comprises (L8, #5490), l'Empire | lots du lieu | à leur ouverture |
@@ -190,7 +187,7 @@ P0, C1 et N0 partent maintenant ; ils ne touchent aucun ticket tenu. Ce plan éc
   elle y passe au deuxième lecteur, par #3534 L0.
 - **Une chronique tenue par le projet** : un relevé des faits du monde est de la machinerie (verbatim 15), M8.
 - **Poser toutes les compagnies au même lieu pour livrer P1 plus tôt** : un monde qui ne ressemble pas au monde, et un
-  état de départ à refaire quand L3e livre l'écrivain.
+  état de départ à refaire quand N2 livre l'écrivain.
 - **Un script `<nom>:tests` par projet** : H7.
 - **Un skill « créer un projet »** : le geste est outillé, la règle à `paths:` se charge d'elle-même ; un skill de plus
   serait un document que personne n'attend.
