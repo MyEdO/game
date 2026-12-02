@@ -127,7 +127,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('lance la scène depuis le calendrier de chacune des deux parties', () => {
-    const bibliotheque = composerLeJeu({});
+    const bibliotheque = composerLeJeu({ regles: {} });
     const mois = bibliotheque['calendarMonths.json'];
     const parties = [15, 23].map((days) => {
       const catalogue = catalogueDeTest({ ...bibliothequeDe(bibliotheque), 'calendarMonths.json': [mois[0], { ...mois[1], days }] });
@@ -152,7 +152,7 @@ describe('le catalogue de la partie', () => {
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: !regle.default }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: !regle.default } }) });
     try {
       expect(rule(regle.id)).toBe(!regle.default);
       expect(catalogueDuProcessus()).toBe(a.etat().catalogue);
@@ -172,12 +172,12 @@ describe('le catalogue de la partie', () => {
 
   it('les mémos clés sur les règles se recalculent sous la partie branchée (`trappingsEnVente`)', () => {
     const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
-    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ 'armure-regles-rapides': true }) });
+    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { 'armure-regles-rapides': true } }) });
     try {
       expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
-      sous.recomposer(composerLeJeu({}));
+      sous.recomposer(composerLeJeu({ regles: {} }));
       expect(findTrappingEnVente(bande.id), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
-      sous.recomposer(composerLeJeu({ 'armure-regles-rapides': true }));
+      sous.recomposer(composerLeJeu({ regles: { 'armure-regles-rapides': true } }));
       const sans = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
       try {
         expect(findTrappingEnVente(bande.id), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
@@ -238,13 +238,13 @@ describe('le catalogue de la partie', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: valeur }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: valeur } }) });
     const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
     try {
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
     } finally {
       a.fermer();
       b.fermer();

@@ -41,7 +41,7 @@ function ouvrir(avecPorteur: boolean, bourseDuMeneur = 0): Partie {
   const possessions: Possession[] = avecPorteur
     ? [{ uid: 'convoi', ownerId: party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }]
     : [];
-  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
     party, possessions, worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,
@@ -103,7 +103,7 @@ describe('#3059 — achat de cargaison : un seul refus pour l’écran et le ges
  *  qui mène donc le Marchandage du groupe (`partyAssisted`). `mode` : siège local ou invité. */
 function halleFixee(mode: 'local' | 'invite', cargo: CargoLot[] = [], produits = carte.places[0].market!.produits): Partie {
   const heros = { ...tousLesHerosDeScenario(idsDeTest)[0], talents: [] };
-  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
   return creerPartie({
     ...etatInitialDuJeu(),
     party: [heros], worldMap: carte, ...avecLaPosition(etatInitialDuJeu(), { lieu: lieuDeTest('A') }), gameTime: 8 * 60,

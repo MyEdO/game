@@ -39,7 +39,7 @@ const heros = (id: string, tier: StatusTier, standing: number, over: Partial<Com
 
 /** Un banc à la règle `regles`, le groupe `party` au jour 0 de la semaine 0, aucun jour encore entretenu. */
 function banc(party: Combatant[], regles: JeuDeRegles = REGLE): Banc {
-  const b = ouvrirLeBanc({ catalogue: composerLeJeu(regles) });
+  const b = ouvrirLeBanc({ catalogue: composerLeJeu({ regles }) });
   b.setState({ party, battle: null, mode: 'exploration', gameTime: 0, lastUpkeepDay: -1, lastNightDay: 0, pendingCascade: null, suspendedCascades: [], travelPlan: null });
   return b;
 }

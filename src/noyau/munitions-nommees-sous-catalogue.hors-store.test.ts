@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { idDe } from '../data/schemas/grammaire/ref';
 import { refusDeLEntite } from '../data/schemas/defs-scenes/scene';
@@ -21,7 +21,7 @@ const munition = (id: string): NonNullable<LivreDeTest['trappings.json']>[number
 });
 
 const catalogueDesMunitions = catalogueDeTest({
-  ...catalogueDuGroupe,
+  ...livreDe(catalogueDuGroupe),
   'trappings.json': [munition(idDuBoulet), munition(idDeLaMitraille)],
 });
 const [boulet, mitraille] = jugerSousCatalogue(catalogueDesMunitions, () => {
@@ -31,7 +31,7 @@ const [boulet, mitraille] = jugerSousCatalogue(catalogueDesMunitions, () => {
 
 function catalogueDeLaPiece(projectile: typeof boulet) {
   return catalogueDeTest({
-    ...catalogueDesMunitions,
+    ...livreDe(catalogueDesMunitions),
     'vehicles.json': [navireDuLivreDeTest()],
     'siege-engines.json': [{
       id: piece, type: 'siege-engines', label: 'Pièce de siège', categorie: 'distance',

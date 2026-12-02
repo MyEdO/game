@@ -38,7 +38,7 @@ function voleur(progression?: '5e'): Combatant {
 }
 
 function banc5e(h: Combatant = voleur('5e'), regles: Readonly<Record<string, RuleValue>> = {}): { banc: Banc; lu: () => Combatant } {
-  const banc = ouvrirLeBanc({ catalogue: composerLeJeu(regles), etat: { party: [h] } });
+  const banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles }), etat: { party: [h] } });
   return { banc, lu: () => banc.getState().party[0] };
 }
 

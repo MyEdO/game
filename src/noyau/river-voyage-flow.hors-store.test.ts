@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -162,7 +162,7 @@ it('le devis et la journée lisent le même profil fluvial dans le catalogue de 
   ouvrirLeBanc({ catalogue: origine });
   const trajet = garanti(get().worldMap, 'r-reik', 'carte du voyage').routes[0];
   const catalogueDeLaBarge = (vitesse: number, blessures: number) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'vehicles.json': origine['vehicles.json'].map((fiche) => fiche.id === 'barge-fluviale' ? {
       ...fiche,
       hull: { ...fiche.hull!, char: { ...fiche.hull!.char, B: blessures } },
@@ -196,7 +196,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
     const ordre = version === 'A' ? ['calme', 'leger', 'modere', 'fort', 'tres-fort'] : ['calme', 'modere', 'leger', 'fort', 'tres-fort'];
     const directions = version === 'A' ? ['arriere', 'cote', 'contraire'] : ['contraire', 'cote', 'arriere'];
     return catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent fluvial de test', abbr: 'TEST', language: 'VF', folder: null }],
       'river-navigation.json': {
         ...doc, source,
@@ -267,7 +267,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
   const doc = origine['river-navigation.json'];
   const source = { book: 'livre-des-effets-fluviaux', page: 1 };
   const catalogueDesEffets = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Effets fluviaux de test', abbr: 'TEST', language: 'VF', folder: null }],
     'river-navigation.json': {
       ...doc, source,
@@ -617,7 +617,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
   const perils = origine['river-perils.json'];
   const debris = perils.perils.find((peril) => peril.id === 'debris')!;
   const catalogueDuPeril = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'river-perils.json': {
       ...perils,
       perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',

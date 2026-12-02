@@ -120,7 +120,7 @@ describe('Allure démoniaque de Tzeentch — EDOC 13 l.245, l.276', () => {
     h.skills = [{ id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 5 }];
     const banc = ouvrirLeBanc({
       desFixes: true,
-      catalogue: composerLeJeu({ 'magie-vdm-incantation': false }),
+      catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': false } }),
       etat: { party: [h] },
     });
     const jeu = banc.getState;

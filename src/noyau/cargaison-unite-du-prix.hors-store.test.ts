@@ -30,7 +30,7 @@ import { marcheEnVue } from './marcheEnVue';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
-const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+const entrees: EntreesDeLaPartie = { graine: 3, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
 function partie(carte: WorldMap, etat: Partial<EtatDeJeu>, desFixes = false): Partie {
   return creerPartie({

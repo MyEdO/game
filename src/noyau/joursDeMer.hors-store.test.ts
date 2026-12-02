@@ -36,7 +36,7 @@ interface Navire { vehicleId: string; upgrades?: NavalTraitRef[]; cargo?: CargoL
 /** Appareille en traversée rapide par le geste `partirEnVoyage` et rend les jours que le noyau a posés
  *  (`undefined` : aucun départ). */
 function joursDeLaTraverseeRapide(navire: Navire, regles: Readonly<Record<string, RuleValue>> = {}): number | undefined {
-  const entrees: EntreesDeLaPartie = { graine: 7, catalogue: composerLeJeu(regles), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+  const entrees: EntreesDeLaPartie = { graine: 7, catalogue: composerLeJeu({ regles }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
   const partie = creerPartie({
     ...etatInitialDuJeu(),
     party: tousLesHerosDeScenario(idsDeTest).slice(0, 3),

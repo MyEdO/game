@@ -89,7 +89,7 @@ describe.each([
   });
 });
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 describe('la fenêtre d’attaque dit la perte du jezaïl tiré seul — ZI 13 l.193', () => {
   it('le héros seul vise au jezaïl : la note nomme Pointue et Précise', () => {

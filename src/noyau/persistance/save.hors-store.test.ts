@@ -53,7 +53,7 @@ const ENTREES = { graine: 3, cadence: 'manuel' as const, desFixes: true, persist
 
 describe('snapshotSave — l’état du JEU, jamais l’interface d’un hôte', () => {
   it('ses clés sont celles de l’état initial du jeu, hors ce que le jeu déclare et `campaignNarratif` ; aucune clé de l’hôte n’entre', () => {
-    const save = snapshotSave({ ...etatDUnHote(), catalogue: composerLeJeu({ 'regle-x': true }) }, '2026-10-27T00:00:00.000Z');
+    const save = snapshotSave({ ...etatDUnHote(), catalogue: composerLeJeu({ regles: { 'regle-x': true } }) }, '2026-10-27T00:00:00.000Z');
     const jeu = Object.keys(etatInitialDuJeu());
     const cles = Object.keys(save.data);
     expect(cles.filter((k) => !jeu.includes(k)), 'une clé de la save hors `EtatDeJeu`').toEqual([]);
@@ -253,7 +253,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   it('ouvre une partie sur l’état chargé, écran campagne, session réseau neuve, règles maison posées', () => {
     const r = OPTIONAL_RULES.find((x) => x.kind === 'flag')!;
     const avant = { ...etatInitialDuJeu(), flags: { 'quete-x': true }, gameTime: 12345, net: { ...initialNet(), mode: 'hote' as const, roomCode: 'ABCDEF' } };
-    const ouverte = creerPartie(avant, { ...ENTREES, catalogue: composerLeJeu({ [r.id]: !r.default }) });
+    const ouverte = creerPartie(avant, { ...ENTREES, catalogue: composerLeJeu({ regles: { [r.id]: !r.default } }) });
     const save = JSON.parse(JSON.stringify(snapshotSave(ouverte.etat(), 'x'))) as SaveGame;
     ouverte.fermer();
     expect(save.rules[r.id], 'la save porte les règles de la partie').toBe(!r.default);
@@ -261,7 +261,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     expect(retraits).toBeNull();
     expect([etat.screen, etat.flags, etat.gameTime]).toEqual(['campaign', { 'quete-x': true }, 12345]);
     expect(etat.net, 'la session est celle de l’hôte qui charge').toEqual(initialNet());
-    const partie = creerPartie(etat, { ...ENTREES, catalogue: composerLeJeu(regles) });
+    const partie = creerPartie(etat, { ...ENTREES, catalogue: composerLeJeu({ regles }) });
     try {
       expect(partie.etat().flags).toEqual({ 'quete-x': true });
       expect(rule(r.id)).toBe(!r.default);
@@ -271,7 +271,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
   });
 
   it('la partie rechargée reprend la suite de ses tirages : la même qu’une partie jouée d’un trait (#5304)', () => {
-    const entrees = { ...ENTREES, catalogue: composerLeJeu({}) };
+    const entrees = { ...ENTREES, catalogue: composerLeJeu({ regles: {} }) };
     const tirerUnDe = (partie: ReturnType<typeof creerPartie>): number => {
       partie.etat();
       return battleRng().int(1, 100);
@@ -291,7 +291,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const lue = lireSave(texte, null);
     if (typeof lue === 'string') throw new Error(`save refusée : ${lue}`);
     const { etat, regles, graine } = chargerLaSave(lue);
-    const reprise = creerPartie(etat, { ...entrees, graine, catalogue: composerLeJeu(regles) });
+    const reprise = creerPartie(etat, { ...entrees, graine, catalogue: composerLeJeu({ regles }) });
     try {
       expect([...avant, ...tirer(reprise, 12)]).toEqual(attendue);
     } finally {

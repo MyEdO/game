@@ -42,7 +42,7 @@ const PAYEUR = 'payeur-du-panier';
 
 function entreesDuMarche(graine = 7): EntreesDeLaPartie {
   return {
-    graine, catalogue: composerLeJeu({ 'marche-mode': 'sans-disponibilite' }),
+    graine, catalogue: composerLeJeu({ regles: { 'marche-mode': 'sans-disponibilite' } }),
     cadence: 'manuel', desFixes: true, persisterLeHeros: () => {},
   };
 }

@@ -41,7 +41,7 @@ const intentionDuSiege1 = (action: string, args: unknown[]) => JSON.stringify({ 
 
 /** Un instantané de l'hôte au temps `gameTime`, tel que la socket de l'invité le reçoit (`z` : compressé). */
 const instantaneRecu = (gameTime: number, champ: 'data' | 'z' = 'data') => {
-  const texte = serializeMessage({ kind: 'snapshot', data: JSON.parse(JSON.stringify(instantaneDeLaCoop({ ...etatInitialDuJeu(), catalogue: composerLeJeu({}), gameTime }))) });
+  const texte = serializeMessage({ kind: 'snapshot', data: JSON.parse(JSON.stringify(instantaneDeLaCoop({ ...etatInitialDuJeu(), catalogue: composerLeJeu({ regles: {} }), gameTime }))) });
   return JSON.stringify(champ === 'z' ? { z: `z:${texte}` } : { data: texte });
 };
 
@@ -255,7 +255,7 @@ describe('salon — l’invité', () => {
 
   it('premier instantané de l’hôte : appliqué, `net` invité au siège donné, l’action de l’allowlist part en intention', async () => {
     const ws = await inviteAssis();
-    const hote = { ...etatInitialDuJeu(), catalogue: composerLeJeu({}), gameTime: 4242, net: { ...initialNet(), mode: 'hote' as const, roomCode: 'ABC234' } };
+    const hote = { ...etatInitialDuJeu(), catalogue: composerLeJeu({ regles: {} }), gameTime: 4242, net: { ...initialNet(), mode: 'hote' as const, roomCode: 'ABC234' } };
     ws.receive(JSON.stringify({ data: serializeMessage({ kind: 'hello', protocol: PROTOCOL_VERSION, build: buildDeLaCoop(), label: 'Hôte' }) }));
     ws.receive(JSON.stringify({ data: serializeMessage({ kind: 'snapshot', data: JSON.parse(JSON.stringify(instantaneDeLaCoop(hote))) }) }));
     await vi.advanceTimersByTimeAsync(0);

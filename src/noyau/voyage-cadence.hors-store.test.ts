@@ -8,7 +8,7 @@ import { buildSeaPlan, runSeaDay } from './seaVoyageFlow';
 import { buildRiverPlan, runRiverDays } from './riverVoyageFlow';
 import { seedBattleRng } from './battleRng';
 import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { refLabel } from '../data/schemas/catalogue/libelles';
 import { KINDS_SOUS_ORDRES, DEFAULT_VOYAGE_ORDERS, noterAuProcesVerbal, type VoyageCadence } from './voyageCadence';
 import { creditBourse } from './bourseFlow';
@@ -148,12 +148,12 @@ describe('traversée COMMANDÉE (mer) — routine auto-résolue, PV du jour, auc
     const plan = buildSeaPlan(get, 'r1', lieuDeTest('A'), lieuDeTest('B'), seaMap.routes[0])!;
     const catalogue = get().catalogue;
     const catalogues = [false, true, false].map((variante) => catalogueDeTest({
-      ...catalogue,
+      ...livreDe(catalogue),
       'skills.json': collectionDuCatalogue('skills', catalogue).map((fiche) => fiche.id === 'voile'
         ? { ...fiche, label: variante ? 'Voile B' : 'Voile A' } : fiche),
       'crew-roles.json': collectionDuCatalogue('crewRoles', catalogue).map((fiche) => fiche.id === 'timonier'
         ? { ...fiche, label: variante ? 'Timonier B' : 'Timonier A' } : fiche),
-      regles: { ...catalogue.regles, 'equipage-zero-dr-succes': variante },
+      regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': variante },
     }));
     const result = { roll: 40, target: 40, sl: 0, success: true };
     const step: CascadeStep = {

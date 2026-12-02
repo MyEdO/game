@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { jugerSousCatalogue } from '../../data/schemas/catalogue/references';
 import { idDe } from '../../data/schemas/grammaire/ref';
 import { siegeEmplacementEntity, type SiegeEmplacementOpts } from './siegeEmplacement';
@@ -15,7 +15,7 @@ const GROUPE = jugerSousCatalogue(catalogueDuGroupe, () => idDe('weaponGroup').p
 
 function catalogueAvecPiece(label: string) {
   return catalogueDeTest({
-    ...catalogueDuGroupe,
+    ...livreDe(catalogueDuGroupe),
     'siege-engines.json': [{
       id: PIECE,
       type: 'siege-engines',

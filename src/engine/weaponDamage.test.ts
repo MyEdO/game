@@ -1,7 +1,7 @@
 import { idsDeTest } from './idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import {
   effectiveWeaponDamage,
   effectiveRange,
@@ -259,14 +259,14 @@ it('effectiveWeapon lit le profil improvisé et les Atouts optionnels dans le ca
   } as const;
   const impro = trapping('arme-improvisee')!;
   const a = catalogueDeTest({
-    ...cat,
+    ...livreDe(cat),
     'trappings.json': [
       impro,
       { ...profil, qualities: [{ id: 'precise' }, { id: 'defensive' }, { id: 'empaleuse' }], qualitesAuChoix: ['precise', 'defensive'] },
     ],
   });
   const b = catalogueDeTest({
-    ...cat,
+    ...livreDe(cat),
     'trappings.json': [
       { ...impro, damage: { plusBF: true, flat: 7 }, qualities: [{ id: 'assommante' }], reach: 'Longue' },
       { ...profil, qualities: [{ id: 'precise' }, { id: 'defensive' }, { id: 'empaleuse' }], qualitesAuChoix: ['defensive', 'empaleuse'] },

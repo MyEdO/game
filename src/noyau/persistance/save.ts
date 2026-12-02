@@ -89,7 +89,7 @@ export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: str
     sceneLabel: etat.scene?.label ?? etat.scene?.id ?? 'Sans scène',
     gameTime: etat.gameTime,
     data: copie,
-    rules: { ...etat.catalogue.regles },
+    rules: { ...etat.catalogue.composition.regles },
     tirage: battleRng().graine(),
   };
 }

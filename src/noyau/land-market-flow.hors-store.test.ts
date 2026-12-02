@@ -94,7 +94,7 @@ it('le devis et la projection lisent le véhicule du catalogue de la halle', () 
       id: vehicleId, type: 'vehicles', label: 'Chariot de la suite', chargement: 64,
       source: { book: 'ennemi-dans-l-ombre-compagnon', page: 58 },
     }],
-  }, { regles: sansVehicule.regles });
+  }, sansVehicule.composition);
   const ambiant = ouvrirLeBanc({ catalogue: sansVehicule });
   const h = combattantDeTest();
   set({

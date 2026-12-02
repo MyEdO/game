@@ -255,7 +255,7 @@ describe('projection du temps, du voyage et de la carte', () => {
     for (const de of [a, b, a]) {
       const dansLaPlage = (rangee: typeof rencontre) => ({ ...rangee, min: de.n, max: de.n * de.sides });
       banc.recomposer(catalogueDeTest({
-        ...bibliothequeDe(cat), regles: cat.regles,
+        ...bibliothequeDe(cat), regles: cat.composition.regles,
         'rencontres-edoc.json': { ...document, die: de, tables: {
           positives: [dansLaPlage(rencontre)],
           fortuites: [dansLaPlage(document.tables.fortuites[0])],
