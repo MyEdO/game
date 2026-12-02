@@ -3378,7 +3378,7 @@ export const TABLES = {
         if (triggered) {
           // Tirage POST-POSE de la table de panne : l'étape `equipage-progression` est déjà posée, ce dé en est la
           // conséquence — au dé de sa table, même position RNG qu'inline (MDG 12 l.313).
-          const b = rollSteamBreakdown(rng);
+          const b = rollSteamBreakdown(rng, get().catalogue);
           j.push(ligneDeTexte(t('sv.steamBreakdown', { label: b.label })), ligneDeTexte(b.desc));
           applySteamBreakdown(get, set, b, rng); // « Fuite de vapeur » → `pendingSteamSave` (sauvegarde d'Initiative) suspend AVANT le reste du jour
         }

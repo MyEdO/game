@@ -967,8 +967,6 @@ export const seaEvents = datasetDe<typeof seaEventsDef>(seaEventsJson);
 /** Le tableau PANNE DE VAPEUR (MDG 12 l.313-352), lu par `engine/shipBuild.ts`. */
 export type SteamBreakdownEntry = RangeeDe<typeof steamBreakdownDef>;
 export const STEAM_BREAKDOWNS: SteamBreakdownEntry[] = rangeesDe<typeof steamBreakdownDef>(steamBreakdownJson);
-/** Le dé du tableau PANNE DE VAPEUR, lu à l'appel. */
-export const steamBreakdownDie = (): DeDeTable => deDeTirageDe<typeof steamBreakdownDef>(steamBreakdownJson);
 
 /** MSRC 07 */
 export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigationJson);
