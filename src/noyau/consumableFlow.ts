@@ -57,6 +57,7 @@ function runSceneConsumableFlow(get: Get, set: SetFn, hero: Combatant, flow: Flo
       if (node.effet.type !== 'ops') return undefined;
       const lines = applyLeafOps(get, set, hero, node.effet, { idNeuf: get().forgerUnId,
         rng: battleRng(),
+        auteurId: null,
         // PROVENANCE du produit bu : un poison qui enduit la lame (`augmentWeapon`) garde SON
         // identité sur les effets fondus dans l'arme (`stampSource`, engine/ops) — sans elle, le
         // Test qu'il exige nommerait l'ÉPÉE au lieu du poison (#1262 V2 L6d).

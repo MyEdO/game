@@ -79,7 +79,7 @@ describe('coutures donnée → état (#2097)', () => {
       for (const v of des) {
         const c = structuredClone(base);
         try {
-          applyOps(c, [op], { idNeuf: idsDeTest, rng: v ? deConstant(v) : makeRNG(7), source: SOURCE, defaultDurationRounds: 3 });
+          applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: v ? deConstant(v) : makeRNG(7), source: SOURCE, defaultDurationRounds: 3 });
         } catch (e) {
           if (ecritDansLaDonnee(e)) fautes.set(`${op.op}${v ? ` (dé ${v})` : ''} : ${JSON.stringify(op).slice(0, 80)}`, [(e as Error).message]);
           continue;
@@ -137,7 +137,7 @@ describe('coutures donnée → état (#2097)', () => {
     const gelees = (scene as unknown as { effectZones: { onCross: GameOp[] }[] }).effectZones[0].onCross;
     expect(Object.isFrozen(gelees)).toBe(true);
     const c = enJeu(herosDeScenario(idsDeTest, 'soldat'));
-    for (const op of gelees) applyOps(c, [op], { idNeuf: idsDeTest, rng: desDuTest, source: SOURCE, defaultDurationRounds: 3 });
+    for (const op of gelees) applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, source: SOURCE, defaultDurationRounds: 3 });
     expect(c.items!.some((i) => i.label === 'Lame de zone')).toBe(true);
     expect(partagesDe(c, [scene])).toEqual([]);
   });
@@ -192,7 +192,7 @@ describe('coutures donnée → état (#2097)', () => {
         } else if (typeof x.op === 'string') {
           const c = enJeu(structuredClone(heros));
           try {
-            applyOps(c, [o as GameOp], { idNeuf: idsDeTest, rng: makeRNG(7), source: SOURCE, defaultDurationRounds: 3 });
+            applyOps(c, [o as GameOp], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7), source: SOURCE, defaultDurationRounds: 3 });
           } catch (e) {
             if (ecritDansLaDonnee(e)) fautes.push(`${lot.nom} / ${chemin} (${x.op}) : ${(e as Error).message}`);
             continue;

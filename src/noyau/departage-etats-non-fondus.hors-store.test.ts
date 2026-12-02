@@ -10,7 +10,7 @@ import { creditBourse } from './bourseFlow';
 import type { PortProfile } from '../engine/seaVoyage';
 import { acheterALaHalle } from './landMarketFlow';
 import { testValue, skillBaseValue } from '../engine/skills';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserEtatAAuteur } from '../engine/conditions';
 import type { Possession } from '../engine/possession';
 import type { Combatant, SkillInstance } from '../engine/types';
 import { texteDe } from '../engine/journal.testkit';
@@ -42,7 +42,7 @@ function setSkill(c: Combatant, skillId: string, advances: number): void {
 function marchandeurEmpoisonne(c: Combatant): Combatant {
   setSkill(c, 'marchandage', 0);
   setSkill(c, 'marchandage', NUE - skillBaseValue(c, { skill: { id: 'marchandage' } }));
-  addCondition(c, COND.empoisonne);
+  poserEtatAAuteur(c, COND.empoisonne, 1, null);
   return c;
 }
 

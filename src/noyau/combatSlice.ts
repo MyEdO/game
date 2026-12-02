@@ -151,7 +151,7 @@ import { compagnonsDuHeros, heroCombatMount } from '../engine/mountTravel';
 import { freeTilesNear } from './summonFlow';
 import { accepteUnCavalier } from '../engine/traits/dispatch';
 import { ev, evLines, journaliser } from './combatLog';
-import { constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
+import { auteurDeLaCause, constaterDeces, sauverParLeDestin, type FateSaveSource } from '../engine/fortune';
 import { reprendreLOperationApresLeDestin } from './medicFlow';
 import { courseArmee, intentionDuClic, intentionDuProprietaire } from './localIntent';
 import { refuserGeste, refuserGesteDuSiege } from './refusVisible';
@@ -192,6 +192,7 @@ import {
   consumeMalepierre,
   malepierreItemOf,
   niSansFocalisation,
+  entreeDeFocalisation,
 } from '../engine/magic';
 import { domainSeaFocusCritMiscastMajeure } from '../engine/domainAttributes';
 import { type OvercastAxis, overcastSourceOf, extraTargetCapacity, overcastDurationParts } from '../engine/overcast';
@@ -210,7 +211,6 @@ import { consignerLaDose, refusDeConsommer, refusHorsDuJeu, runConsumable } from
 import { effectiveMovement } from '../engine/encumbrance';
 import {
   isOutOfAction,
-  addCondition,
   removeCondition,
   canTakeAction,
   peutEntrerEnFrenesie,
@@ -226,6 +226,10 @@ import {
   soinDeDetermination,
   poseDeterminationCanceller,
   isActionLocked,
+  sortirDeLaRencontre,
+  poserInconscient,
+  poserEtatAAuteur,
+  sourceDeLEtat,
 } from '../engine/conditions';
 import {
   modesDOuverture,
@@ -2257,10 +2261,9 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       if (!hero) return;
       if (get().battle) {
         hero.fate = (hero.fate ?? 0) - 1;
-        hero.outOfRencontre = true; // survit mais éjecté de la rencontre (vivant)
-        hero.exitReason = 'destin'; // #237 : lu « hors-combat » (endState)
+        sortirDeLaRencontre(hero, 'destin', auteurDeLaCause(p.cause)); // #237 : lu « hors-combat » (endState)
       } else if (!sauverParLeDestin(hero)) return; // LDB 17 l.31 ; LDB 18 l.34
-      if (!hero.conditions.some((c) => c.id === COND.inconscient)) addCondition(hero, COND.inconscient);
+      if (!hero.conditions.some((c) => c.id === COND.inconscient)) poserInconscient(hero, auteurDeLaCause(p.cause));
       const anim = acquireAnimositeOnFate(get, set, hero, p.source === 'hit' ? p.cause.assaillantId : undefined); // ADE II 09 l.15
       journaliser(get, set, [ligneDeTexte(t('cs.fateFlee', { name: nomDe(hero) }))], 'information', { actorId: hero.id });
       if (anim) journaliser(get, set, [ligneDeTexte(anim)], 'peur', { actorId: hero.id });
@@ -2273,7 +2276,7 @@ export function choixDuCombat(get: Get, set: Set): Pick<CorpsDesChoix, 'destin' 
       const hero = porteurParId(get(), p.heroId);
       set({ pendingFateSave: null });
       if (hero) {
-        constaterDeces(hero, p.cause);
+        constaterDeces(hero, p.cause, auteurDeLaCause(p.cause));
         journaliser(get, set, [ligneDeTexte(t('cs.succumb', { name: nomDe(hero) }))], 'mort', { actorId: hero.id });
       }
       if (get().battle) reprendreApresLeDestin(get, set, p.source);
@@ -3158,13 +3161,13 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!a) return;
       // Filets barbelés (Zoo Impérial p.29) : Dégâts ignorant l'armure à CHAQUE tentative, réussie ou ratée.
       const struggleLines = sr.struggleDamage != null
-        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a })
+        ? applyOps(a, [{ op: 'wounds', amount: sr.struggleDamage, ignoreTB: false }], { idNeuf: get().forgerUnId, rng: battleRng(), caster: a, auteurId: sourceDeLEtat(a, sr.state) })
         : [];
       const removed = recoveredStacks(sr.netSL, stacks(a, sr.state), sr.success); // 1 + DR, borné
       const sortie: Applique = [];
       if (removed > 0) removeCondition(a, sr.state, removed, sortie);
       // Filets (Zoo Impérial p.29) : un échec de libération AGGRAVE l'Empêtré (≠ Immobilisante générique).
-      if (!sr.success && sr.entangleOnFail) addCondition(a, sr.state, 1);
+      if (!sr.success && sr.entangleOnFail) poserEtatAAuteur(a, sr.state, 1, sourceDeLEtat(a, sr.state));
       // ISSUE dérivée par le goulot (`FLOWS.recuperation.apply`, canal COMBAT) : le pending est FOURNI (fermé
       // juste avant), les Dégâts de débattement restent la conséquence propre du site.
       const recoverIssue = FLOWS.recuperation.apply(get, { p: sr });
@@ -3529,7 +3532,7 @@ export function cloturesDuCombat(get: Get, set: Set) {
       // (`TrappingData.consumable`) — MÊME chemin d'exécution qu'un consommable bu (`runConsumable`),
       // jamais un second chemin ad hoc.
       if (malepierreItem) runConsumable(get, set, caster, malepierreItem);
-      const logLines: EntreeDuJournal[] = [res.log];
+      const logLines: EntreeDuJournal[] = [entreeDeFocalisation(caster, spell, res, !!pf.forcee)];
       // Composant d'incantation (LDB 46 l.107-113) : la Focalisation est une incantation en cours —
       // un composant adapté au Sort est consumé (si un contrecoup survient) et dégrade l'Imparfaite.
       const compUsed = (res.isCritical || res.isFumble) && useSpellComponent(caster, pf.spellId, logLines);

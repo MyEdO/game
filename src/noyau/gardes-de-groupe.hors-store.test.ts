@@ -24,7 +24,7 @@ import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { toBrass } from '../engine/money';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
-import { addCondition, hasCondition } from '../engine/conditions';
+import { addCondition, hasCondition, poserEtatAAuteur } from '../engine/conditions';
 import { ouvrirDialogue, reponsesDuNoeud } from './dialogue';
 import type { Dialogue } from './monde/scene';
 import type { Combatant } from '../engine/types';
@@ -139,13 +139,13 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
 
   it('Hémorragique : à stabiliser', () => {
     const a = blesse();
-    addCondition(a, 'hemorragique', 1);
+    poserEtatAAuteur(a, 'hemorragique', 1, null);
     expect(refusDeRecuperation(a)).toBe('instable');
   });
 
   it('Empoisonné : bloque le soin à 0 Blessure, pas au-dessus', () => {
     const a = blesse();
-    addCondition(a, 'empoisonne', 1);
+    poserEtatAAuteur(a, 'empoisonne', 1, null);
     expect(refusDeRecuperation(a)).toBeNull();
     a.wounds = { ...a.wounds, current: 0 };
     expect(refusDeRecuperation(a)).toBe('empoisonne');
@@ -154,7 +154,7 @@ describe('récupération de nuit — `refusDeRecuperation` (LDB 18 l.338, LDB 16
   it('Empoisonné à 0 Blessure : la nuit ne soigne aucune Blessure, mais l’Exténué se dissipe', () => {
     const a = blesse();
     a.wounds = { ...a.wounds, current: 0 };
-    addCondition(a, 'empoisonne', 1);
+    poserEtatAAuteur(a, 'empoisonne', 1, null);
     addCondition(a, 'extenue', 1);
     applyRecoveryDay(a, { sl: 3, success: true }, []);
     expect(a.wounds.current).toBe(0);

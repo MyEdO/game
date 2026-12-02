@@ -32,7 +32,7 @@ export function appliquerIssueActivite(
   roll: { roll: number; target: number; sl: number; success: boolean } | EchecSansJet | null,
 ): { result: TravelActivityResult; applique: Applique } {
   const r = applyTravelActivityResult({ ...spec, actorId: hero.id }, def, roll);
-  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, label: def.label, rng: battleRng(), now: get().gameTime, source: { kind: 'activite', id: def.id } };
+  const opsCtx: OpsCtx = { idNeuf: get().forgerUnId, auteurId: null, label: def.label, rng: battleRng(), now: get().gameTime, source: { kind: 'activite', id: def.id } };
   const applique: Applique = [];
   if (roll == null && spec.refus != null) applique.push(ligneDeTexte(spec.refus));
   else if (roll == null) applique.push(ligneDeTexte(t('out.activityDone', { name: nomDe(hero), activity: def.label })));

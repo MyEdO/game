@@ -367,7 +367,7 @@ describe('Maladresse ignorée pendant la prochaine aventure (CRB 047 l.21)', () 
   it('la première Maladresse est ignorée et l’effet consommé ; la suivante va au Tableau des Oups !', () => {
     const arme = ({ uid: 'pistolet', label: 'Pistolet', type: 'distance', subType: 'poudre-noire', damage: { plusBF: false, flat: 8 }, range: 20, qualities: [] }) as unknown as Weapon;
     const hero = mk('heros', 'calme', { pos: { x: 0, y: 0 }, weapons: [arme] });
-    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: true }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
+    applyOps(hero, [{ op: 'maladresseIgnoree', pourLaProchaineAventure: true }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Semaine calme' });
     const cible = mk('ennemi', 'cible', { pos: { x: 3, y: 0 } });
     setBattle([hero, cible], [hero]);
     const rate = (): void => {

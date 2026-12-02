@@ -10,7 +10,6 @@ import { deMin } from '../engine/dice.testkit';
 import { findTrappingById, findCreatureById, findSpellById } from '../data';
 import type { CastResult } from '../engine/magic';
 import { effectiveRange, effectiveWeaponDamage } from '../engine/weaponDamage';
-import { ligneDeTexte } from '../engine/journal';
 import { t as tr } from '../i18n';
 import { seedBattleRng } from './battleRng';
 import { dansLaZoneJouable, emptyScene, isWalkable, type Scene } from './monde/scene';
@@ -181,7 +180,7 @@ const mage = (): Combatant => {
   recomputeLoadout(h);
   return h;
 };
-const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: 5, isCritical: false, isFumble: false, log: ligneDeTexte('') };
+const incantee: CastResult = { cast: true, roll: 10, target: 60, sl: 5, isCritical: false, isFumble: false };
 function incanterLaFlamme(a: Combatant, e: Combatant): Weapon {
   applyCast(banc.getState, banc.setState, a, [e], findSpellById(FLAMME)!, incantee, false);
   return banc.getState().battle!.combatants.find((c) => c.id === a.id)!.weapons[0];

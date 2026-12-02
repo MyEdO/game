@@ -132,7 +132,7 @@ import {
 } from '../engine/seaNavigation';
 import { expireOnRespite, exposureTarget, exposureCoatMods, exposureFirstFailChars, isWeatherWarded } from '../engine/exposure';
 import { pursuitOutcome } from '../engine/pursuit';
-import { addCondition, removeCondition } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur, removeCondition } from '../engine/conditions';
 import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
@@ -520,7 +520,7 @@ export function voyageShip(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): { vess
   hull.label = nomDuNavire(vessel, cat); // #230 — le rendu reste keyé par creatureId
   synchroniserAvariesDuNavire(hull, vessel);
   const voiesDEau = indiceDesVoiesDEau(vessel.criticals, cat);
-  if (voiesDEau) addCondition(hull, VOIE_D_EAU, voiesDEau, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
+  if (voiesDEau) poserEtatAAuteur(hull, VOIE_D_EAU, voiesDEau, null, {}, undefined, cat);
   hull.upgrades = vessel.upgrades ? [...vessel.upgrades] : undefined;
   hull.saboteurDR = vessel.saboteurDR;
   hull.cargoEnc = cargoTotalEnc(vessel.cargo ?? []); // #243 — surcharge (cargoOverload) sur la manœuvre de trajet
@@ -2286,7 +2286,7 @@ export function applySteamBreakdown(get: Get, set: Set, b: SteamBreakdownEntry, 
   if (b.compartmentDamage != null && eng) {
     const boiler = buildWeapon({ label: t('sv.boilerBlast'), damage: { plusBF: false, flat: 0 }, qualities: [{ id: 'perforante' }], uid: 'chaudiere' }); // Dégâts passés directement (weaponHit) → la spec ne sert qu'aux qualités
 
-    const lines = applyOps(eng, [{ op: 'wounds', amount: b.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, weapon: boiler, location: 'corps', catalogue: get().catalogue });
+    const lines = applyOps(eng, [{ op: 'wounds', amount: b.compartmentDamage, weaponHit: true }], { idNeuf: get().forgerUnId, rng, auteurId: null, weapon: boiler, location: 'corps', catalogue: get().catalogue });
     set({ party: [...get().party] });
     tell(get, set, [ligneDeTexte(t('sv.blastWave', { name: nomDe(eng), dmg: b.compartmentDamage })), ...lines]);
   }
@@ -2341,7 +2341,7 @@ export function resolveSteamSave(get: Get, set: Set, p: PendingSteamSave): void 
   const eng = get().party.find((h) => h.id === p.actorId);
   // Le jet est DÉJÀ affiché par la rangée de sa fenêtre (`p.roll`/`p.target`) — pas de re-print (#295 Lot 5).
   if (eng && !p.success) {
-    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue });
+    const lines = applyOps(eng, p.scaldOps, { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, now: get().gameTime, catalogue: get().catalogue });
     set({ party: [...get().party] });
     tell(get, set, [ligneDeTexte(t('sv.scalded', { name: nomDe(eng) })), ...lines]);
   } else if (eng) {
@@ -2581,7 +2581,7 @@ export function applyVesselCritical(
   const coque = coqueVisee ?? coqueEnVoyage ?? voyageShip(get)?.hull;
   if (!coque) return;
   coque.critEntriesSuffered = vessel.criticals;
-  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, { equipageEpargne }, get().catalogue);
+  const outcome = appliquerCritiqueDeNavire(coque, party, crit, rng, forgerUnId, null, { equipageEpargne }, get().catalogue);
   const prochain = { ...vessel, criticals: coque.critEntriesSuffered };
   set({
     vessel: prochain,
@@ -2593,7 +2593,7 @@ export function applyVesselCritical(
   if (!coup?.testFlow) return;
   const victimes = coup.victims.flatMap((id) => party.find((c) => c.id === id) ?? []);
   pushStep(set, (index) => bandeTriggeredTest(
-    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.id}-${index}`, { idNeuf: forgerUnId, rng, label: crit.label, hull: coque },
+    get, set, victimes, coup.testFlow!, `mer-equipage-touche-${crit.id}-${index}`, { idNeuf: forgerUnId, rng, auteurId: null, label: crit.label, hull: coque },
   ), revealPurpose('travelDay', false));
   // Voie INLINE (personne à bord sans siège) : ses lignes partent dans la file différée — la mer n'a
   // pas de `battle.log`, on les déverse dans le journal du voyage (source unique `drainPendingLog`).

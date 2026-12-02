@@ -159,6 +159,7 @@ function formuleEnMots(f: Formula, regles: string[] | null, cat: Catalogue): str
   if ('engagedAdvantageGap' in f) return t('codex.f.engagedAdvantageGap');
   if ('woundsDealt' in f) return t('codex.f.woundsDealt');
   if ('blessuresMax' in f) return t('codex.f.blessuresMax');
+  if ('misHorsDeCombat' in f) return f.victime === undefined ? t('codex.f.misHorsDeCombat') : t('codex.f.misHorsDeCombat.victime', { victime: f.victime });
   if ('tailleDuNavire' in f) return t('codex.f.tailleDuNavire');
   if ('valeurCargaison' in f) return t('codex.f.valeurCargaison');
   if ('sl' in f) return t('codex.f.sl');

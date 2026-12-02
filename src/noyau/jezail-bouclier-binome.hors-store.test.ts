@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { itemFromTrappingById, laisserTomber, recomputeLoadout } from '../engine/items';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { defaultParryWeapon, finishMelee, rangedDefenseModes } from '../engine/combat';
 import { protectriceAP } from '../engine/qualities/dispatch';
 import { evaluateTest } from '../engine/tests';
@@ -82,7 +82,7 @@ describe.each([
     const loin = porteur('loin', kind, { x: 7, y: 5 }, [BOUCLIER]);
     const ordinaire = porteur('ordinaire', kind, { x: 6, y: 5 }, ['bouclier']);
     const inconscient = porteur('inconscient', kind, { x: 4, y: 5 }, [BOUCLIER]);
-    addCondition(inconscient, COND.inconscient);
+    poserEtatAAuteur(inconscient, COND.inconscient, 1, null);
     const ennemi = porteur('ennemi', adverse(kind), { x: 5, y: 6 }, [BOUCLIER]);
     const tous = [T, loin, ordinaire, inconscient, ennemi];
     expect(tous.map((c) => bouclierDuBinome(null, tous, c))).toEqual(tous.map(() => undefined));

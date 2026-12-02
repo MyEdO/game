@@ -1,5 +1,4 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ligneDeTexte } from '../engine/journal';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { openCombatEndCascade } from './combatFlow';
 import { applyEffects } from './combatEffects';
@@ -179,7 +178,7 @@ describe('Résistance (Magie) — opposition à un Sort (« résister aux sorts 
     banc.setState({
       pendingCast: {
         casterId: foe.id, targetId: a.id, spellId: 'fauche-demon', missile: false,
-        result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false, log: ligneDeTexte('x') },
+        result: { cast: true, roll: 30, target: 70, sl: 6, isCritical: false, isFumble: false },
       } as never,
       pendingCastOpposition: { participants: [{ id: a.id, interactive: true, result: null }], test: { characteristic: 'force-mentale' }, menace: 'magie' } as never,
     });

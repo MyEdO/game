@@ -62,7 +62,7 @@ export function applyVehicleProblem(vehicle: Combatant, roll: number, rng: RNG, 
 ): VehicleProblemResult {
   const entry = rollVehicleProblem(roll, cat);
   const lines: EntreeDuJournal[] = [ligneDeTexte(t('tf.ennuiDeVehicule', { label: entry.label }))];
-  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf, catalogue: cat }));
+  if (entry.vehicleWounds) lines.push(...applyOps(vehicle, [{ op: 'wounds', amount: entry.vehicleWounds, ignoreTB: false, ignoreAP: true, min: 1 }], { rng, idNeuf, auteurId: null, catalogue: cat }));
   return { entry, lines };
 }
 

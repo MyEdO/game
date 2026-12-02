@@ -35,6 +35,7 @@ import { file as fichierMutations } from '../../data/schemas/defs/mutations';
 import { file as fichierManoeuvres } from '../../data/schemas/defs/maneuvers';
 import { file as fichierOups } from '../../data/schemas/defs/oups';
 import { file as fichierMateriaux } from '../../data/schemas/defs/materials';
+import { file as fichierDoctrines } from '../../data/schemas/defs/doctrines';
 import { file as fichierTerrains } from '../../data/schemas/defs/terrains';
 import { file as fichierReglesOptionnelles } from '../../data/schemas/defs/reglesOptionnelles';
 import { file as fichierCargaisons } from '../../data/schemas/defs/cargoes';
@@ -43,6 +44,7 @@ import { file as fichierBatiments, buildingAnchorSchema } from '../../data/schem
 import { file as fichierSemencesDeScene } from '../../data/schemas/defs/semences-de-scene';
 import { reliefDefaultsSchema } from '../../data/schemas/defs-scenes/scene';
 import type { EnveloppeDocument } from '../../data/schemas/grammaire/document';
+import type { ZodRecord } from 'zod';
 import { libelleDeValeur } from '../../data/schemas/grammaire/meta';
 import { attitudeSchema } from '../../data/schemas/grammaire/faction';
 import { shipSizeSchema } from '../../data/schemas/grammaire/valeurs';
@@ -1758,6 +1760,21 @@ const CODEX_SPECS = {
       ),
       sections: sections(...reverseSections('maneuvers', m.id, bibliotheque, cat)),
     }, cat)),
+  },
+  doctrines: {
+    label: 'codex.fiche.doctrines', group: 'effets',
+    // Les poids d'une doctrine, nommés par leur nœud ; puis son seuil de repli. #5599
+    build: (bibliotheque, cat) => {
+      const grandeur = (noeudDuChamp(fichierDoctrines, 'poids') as ZodRecord).keyType;
+      const meta = metaPourFichier(fichierDoctrines);
+      return collectionDuCatalogue('doctrines', cat).map((d) => depuisEnveloppe(d, {
+        meta: facts(
+          ...Object.entries(d.poids).map(([cle, v]) => fact(libelleDeValeur(grandeur, cle), v)),
+          fact(libelleDuChamp('retreatBelow', { meta }, cat), d.retreatBelow === undefined ? undefined : `${Math.round(d.retreatBelow * 100)} %`),
+        ),
+        sections: sections(...reverseSections('doctrines', d.id, bibliotheque, cat)),
+      }, cat));
+    },
   },
   psychologie: {
     label: 'codex.fiche.psychologie', group: 'effets',

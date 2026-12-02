@@ -1,5 +1,6 @@
 import { fortuneMax } from './talentEffects';
 import type { CauseDuDeces, Combatant } from './types';
+import { basculerHorsDeCombat } from './conditions';
 
 /**
  * Relance d'un Test par un Point de Chance — LDB 17 l.23 ; unicité de la relance — LDB 12 l.40.
@@ -41,12 +42,15 @@ export function fateSaveOptions(source: FateSaveSource): readonly FateSaveOption
   return source === 'hit' ? ['survivre', 'eviter'] : ['survivre'];
 }
 
-/** CRB 021 l.203 */
-export function constaterDeces(c: Combatant, cause: CauseDuDeces): void {
+/** CRB 021 l.203 ; `auteur` : celui qui met `c` hors de combat (`basculerHorsDeCombat`), #5347. */
+export function constaterDeces(c: Combatant, cause: CauseDuDeces, auteur: string | null): void {
   if (c.dead) return;
-  c.dead = true;
+  basculerHorsDeCombat(c, auteur, () => { c.dead = true; });
   c.deces = cause;
 }
+
+/** L'auteur que la cause d'une mort nomme : l'assaillant d'un coup. #5347 */
+export const auteurDeLaCause = (cause: CauseDuDeces): string | null => (cause.genre === 'coup' ? cause.assaillantId ?? null : null);
 
 /** LDB 17 l.29-37 */
 export function sauverParLeDestin(c: Combatant): boolean {
@@ -58,8 +62,8 @@ export function sauverParLeDestin(c: Combatant): boolean {
 }
 
 /** LDB 17 l.29-37 */
-export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces): boolean {
+export function fateSaveOrDie(c: Combatant, cause: CauseDuDeces, auteur: string | null): boolean {
   if (sauverParLeDestin(c)) return true;
-  constaterDeces(c, cause);
+  constaterDeces(c, cause, auteur);
   return false;
 }

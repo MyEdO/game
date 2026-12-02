@@ -6,7 +6,7 @@ import { startCascade } from '../cascade';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { seedBattleRng } from '../battleRng';
-import { addCondition, stacks, hasCondition, endOfRound, COND } from '../../engine/conditions';
+import { addCondition, stacks, hasCondition, endOfRound, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { fireConditionEffects } from '../triggeredEffects';
 import { setRule } from '../../engine/policy';
 import { testScene } from '../../scenes/test-fixture';
@@ -85,8 +85,8 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('Empoisonné : héros → étape poisonResist (influençable, non lancée) ; ennemi JAMAIS une étape (silence)', () => {
     seedBattleRng(3);
     const { H, E } = setup();
-    addCondition(H, COND.empoisonne, 2);
-    addCondition(E, COND.empoisonne, 2);
+    poserEtatAAuteur(H, COND.empoisonne, 2, null);
+    poserEtatAAuteur(E, COND.empoisonne, 2, null);
 
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
@@ -107,7 +107,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
     seedBattleRng(5); // graine où le Test (cible 85) réussit (roll 9)
     const { H } = setup();
     H.characteristics.endurance = 90; // Endurance élevée → Test de Résistance réussi
-    addCondition(H, COND.empoisonne, 1);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null);
 
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade!;
@@ -150,7 +150,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
 
   it('Empoisonné data-driven : fireConditionEffects applique les DÉGÂTS puis résout le Test de Résistance INLINE (hors-combat, RAW l.66-72)', () => {
     const { H } = setup();
-    addCondition(H, COND.empoisonne, 2);
+    poserEtatAAuteur(H, COND.empoisonne, 2, null);
     const hpBefore = H.wounds.current;
     endOfRound(H, makeRNG(1), idsDeTest);                             // endOfRound ne touche pas le poison (ni dégâts ni Test)
     expect(H.wounds.current).toBe(hpBefore);              // endOfRound seul : rien
@@ -165,7 +165,7 @@ describe('Upkeep de fin de Round — héros en cascade, ennemis en silence', () 
   it('cadence AUTO : un héros empoisonné N’ouvre PAS d’étape de cascade (auto-résolu comme un monstre — `surfaceOf` exige la cadence manuelle)', () => {
     setCadence('auto');
     const { H } = setup();
-    addCondition(H, COND.empoisonne, 1);
+    poserEtatAAuteur(H, COND.empoisonne, 1, null);
     openRoundEndCascade(banc.getState, banc.setState);
     const c = banc.getState().pendingCascade;
     // En rapide/auto le héros est joué/auto-résolu → son Test ne passe PAS par la cascade (résolu inline).

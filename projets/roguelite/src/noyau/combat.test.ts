@@ -6,6 +6,7 @@ import { poserLeDataset } from '../../../../src/data/datasetDeTest.testkit';
 import { blessuresDeBase, combattantDeTest, profilDeTest } from '../../../../src/engine/combattantDeTest.testkit';
 import type { Combatant } from '../../../../src/engine/types';
 import { groupeAuSeuilDeCorruption, poserLHorreurDeTest, HORREUR_DE_TEST } from '../../../../src/noyau/herosDeRencontre.testkit';
+import { doctrineDeTest } from '../../../../src/noyau/monde/doctrinesDeTest.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -57,8 +58,11 @@ describe('le placement du groupe et la consigne de chaque héros (#4959)', () =>
     expect(ennemis.every((c) => c.pos![1] < y(g[0].id))).toBe(true);
   });
 
-  it('la cadence automatique pilote un héros par la doctrine forcée de son combattant (`aiDoctrine`), comme un ennemi : très entamé, `racaille` le replie au lieu de charger', () => {
-    const premierPas = (aiDoctrine?: 'racaille') => {
+  const REPLI = doctrineDeTest('repli', {}, 1 / 3);
+  poserLeDataset('doctrines', (livre) => [...livre, REPLI]);
+
+  it('la cadence automatique pilote un héros par la doctrine posée sur son combattant (`aiDoctrine`), comme un ennemi : très entamé, une doctrine à seuil de repli le replie au lieu de charger', () => {
+    const premierPas = (aiDoctrine?: typeof REPLI.id) => {
       const h = recrue(31, 'soldat', 'Hans');
       const c = { ...h, wounds: { ...h.wounds, current: 2 }, ...(aiDoctrine ? { aiDoctrine } : {}) };
       const issue = combattreEnAuto([c], ['gobelin'], 4);
@@ -69,7 +73,7 @@ describe('le placement du groupe et la consigne de chaque héros (#4959)', () =>
       return distance(apres) - distance(depart);
     };
     expect(premierPas()).toBeLessThan(0);
-    expect(premierPas('racaille')).toBeGreaterThan(0);
+    expect(premierPas(REPLI.id)).toBeGreaterThan(0);
   });
 });
 

@@ -19,7 +19,7 @@ import type { Combatant, EffectSource } from './types';
 import { texteDe } from './journal.testkit';
 
 const SOURCE: EffectSource = { kind: 'activite', id: 'convalescence' };
-const ctx = (): OpsCtx => ({ idNeuf: idsDeTest, rng: makeRNG(1), source: SOURCE });
+const ctx = (): OpsCtx => ({ auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), source: SOURCE });
 
 /** Une forme de test : son `transform` et son `endTransform`. */
 const PRENDRE_LA_FORME: GameOp = { op: 'transform', tag: 'forme-de-test', ops: [{ op: 'charMod', characteristic: 'force', mod: 10 }] };
@@ -98,7 +98,7 @@ describe('opSansObjet ≡ applyOps ne change rien', () => {
     const o: GameOp = { op: 'reduceDiseaseDays', days: 0, daysPerSL: { every: 1, amount: 1 }, disease: { id: 'blessure-purulente' } };
     const avant = JSON.stringify(c);
     expect(opSansObjet(c, o, { sl }) != null).toBe(sansObjet);
-    applyOps(c, [o], { idNeuf: idsDeTest, rng: makeRNG(1), sl });
+    applyOps(c, [o], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl });
     expect(JSON.stringify(c) !== avant).toBe(!sansObjet);
     expect(opSansObjet(FICHES.vierge(), o, { avantLeJet: true }), 'sans la maladie, rien à juger : sans objet').not.toBeNull();
     expect(opSansObjet({ ...FICHES.vierge(), diseases: [{ ...maladie(5 * MINUTES_PER_DAY), id: 'blessure-purulente' }] }, o, { avantLeJet: true }), 'avant le Test, le DR peut raccourcir').toBeNull();

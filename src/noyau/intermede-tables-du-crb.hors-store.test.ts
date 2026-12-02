@@ -229,7 +229,7 @@ describe('rangée à Test et à choix — la conséquence portée par le héros 
     const licence = licenceDe(r)!;
     const avecLicence = (): Combatant => {
       const h = heros('A', '5e');
-      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
+      applyOps(h, [{ op: 'giveTrapping', objet: { id: licence.objet.id } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Licence' });
       return h;
     };
     const faveurs = (d100: number) => {

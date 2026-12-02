@@ -1448,14 +1448,10 @@ export interface Combatant {
   /** Groupes DÉCLARÉS (espèce, entrée du bestiaire, statbloc, saisie d'éditeur, `groupsFor`) ; les Groupes
    *  effectifs se lisent par `groupesDe` (`engine/groups.ts`), jamais ici. LDB 21. */
   groups?: string[];
-  /** DOCTRINE TACTIQUE forcée en DONNÉE (id de `DOCTRINES` dans `noyau/monde/ai.ts` : `meute`/`soldats`/
-   *  `tirailleurs`/`artillerie`/`horde`/`racaille`/`embuscade`/`standard`). Si présent et valide, l'IA
-   *  l'utilise TELLE QUELLE (la sélection automatique par signaux est court-circuitée) — c'est le levier
-   *  « forcer une doctrine » du Codex/éditeur. Absent ⇒ doctrine déduite des traits/Intelligence/groups/
-   *  sorts/État Surpris du camp adverse (cf. `pickDoctrine`, ce dernier signal sélectionne `embuscade`
-   *  quand l'ennemi ouvre le combat depuis une embuscade réussie). Ne touche QUE les poids du cœur
-   *  discrétionnaire de l'IA : aucune garde RAW (fuite Bestial, Frénésie, Brisé…) n'en dépend. */
-  aiDoctrine?: string;
+  /** La doctrine tactique posée sur le combattant (`doctrines.json`) : l'IA la prend telle quelle (`pickDoctrine`,
+   *  `noyau/monde/ai.ts`). Absente, l'IA la déduit de la fiche. Elle ne touche que les poids du cœur discrétionnaire
+   *  de l'IA : aucune garde forcée (fuite Bestial, Frénésie, Brisé…) n'en dépend. */
+  aiDoctrine?: Id<'doctrine'>;
   psychTraits?: import('./psychology').PsychTrait[];
   /** Les Terreurs subies depuis la dernière Phobie du noir (ADE II 09 l.9-11, règle facultative
    *  `psycho-acquisition-optionnelle`), lues par `ciblesDePhobieDuNoir` ; vidées quand la Phobie est acquise.
@@ -1713,6 +1709,14 @@ export interface Combatant {
   /** Le déclencheur `onSlain` a déjà été émis pour ce combattant (mise hors de combat) — garde-fou
    *  d'unicité : `onSlain` peut être atteint par plusieurs chemins de mort, on ne le tire qu'UNE fois. */
   slainNotified?: boolean;
+  /** Le déclencheur `onDeath` a déjà été émis pour ce combattant (passage à `dead`) : garde d'unicité, comme
+   *  `slainNotified`. #5347 */
+  mortNotifiee?: boolean;
+  /** L'auteur de la dernière mise hors de combat (`isOutOfAction`), écrit par la primitive de bascule
+   *  (`basculerHorsDeCombat`) ; `null` quand le chemin n'en a pas. #5347 */
+  misHorsDeCombatPar?: string | null;
+  /** Les ids des adversaires que ce combattant a mis hors de combat dans la rencontre (`onKill`). #5347 */
+  misHorsDeCombat?: string[];
   /** PNJ important : utilise le système complet de critiques au lieu de la Mort Subite. */
   important?: boolean;
   /** « Meurs un autre jour » (Destin) : éjecté de la rencontre — vivant mais hors de combat. */

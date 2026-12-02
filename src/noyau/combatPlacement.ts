@@ -201,6 +201,6 @@ export function applyZoneCrossings(get: Get, set: SetFn, mover: Combatant, path:
       echec: z.onCross?.length ? { kind: 'effet', effet: { type: 'ops', ops: z.onCross, on: 'target' } } : EMPTY_FLOW,
     };
     // L'ENTITÉ qui a posé la zone voyage avec le Test : la fenêtre dit ce qui barre le passage (#1262 V2 L6d).
-    testerLaTraverseeDeZone(get, set, mover, caster, flow, z.label, z.source);
+    testerLaTraverseeDeZone(get, set, mover, caster, z.casterId ?? null, flow, z.label, z.source);
   }
 }

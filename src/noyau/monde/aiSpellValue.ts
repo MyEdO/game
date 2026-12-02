@@ -189,7 +189,7 @@ function bestAttackEV(c: Combatant, foe: Combatant | null): number {
  *  après une manœuvre sur soi gratuite. */
 export function cloneSousLesOps(c: Combatant, ops: readonly GameOp[]): Combatant {
   const clone = structuredClone(c);
-  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, rng: makeRNG(GRAINE_DU_CLONE) });
+  applyOps(clone, [...ops], { idNeuf: fabriqueLocale('simulation'), caster: c, auteurId: c.id, rng: makeRNG(GRAINE_DU_CLONE) });
   return clone;
 }
 

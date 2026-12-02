@@ -1,0 +1,165 @@
+/**
+ * L'issue d'une incantation et d'une Focalisation au journal (#4574) : une entrée `incantation` ou `focalisation` que
+ * l'application du jet dérive de son résultat, une seule source. Puissance totale : LDB 46 l.31, VDM 02 l.55 ;
+ * Focalisation : LDB 46 l.128-132 ; Résilience : LDB 17 l.68.
+ */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { idsDeTest } from '../engine/idsDeTest.testkit';
+import { capterLesEntrees, ouvrirLeBanc } from './banc.testkit';
+import { applyCast } from './combatFlow';
+import { fenetreDIncantation } from './fenetreDIncantation';
+import { applyFullPower, type CastResult, type CritChoice, type FocusResult } from '../engine/magic';
+import type { EntreeDuJournal } from '../engine/journal';
+import { spells, findSpellById } from '../data/index';
+import type { EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import type { EntreeVivante } from '../data/schemas/datasets';
+import { setDataset } from '../data/overrides';
+import { herosDeScenario } from '../scenes/test-scenarios/_heros';
+import type { Combatant } from '../engine/types';
+
+type SpellData = EntreeDuDataset<'spells'>;
+
+const SORT: EntreeVivante<SpellData> = {
+  id: 'epreuve-ni-6', label: 'Épreuve', type: 'spells', ecole: 'Magie des Arcanes', family: 'arcane', subType: null, cn: 6,
+  range: { kind: 'self' }, target: { kind: 'self' }, duration: { kind: 'rounds', value: { charOf: 'force-mentale' } }, desc: '',
+  source: { book: 'livre-de-base', page: 238 },
+  effects: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'ap', amount: 1 }] } },
+};
+const SORT_NI_0: EntreeVivante<SpellData> = { ...SORT, id: 'epreuve-ni-0', cn: 0 };
+const original = [...spells];
+beforeAll(() => { setDataset('spells', [...original, SORT, SORT_NI_0]); });
+afterAll(() => { setDataset('spells', original); });
+
+/** Un lanceur de Langue (Magick) et de Focalisation, Résilience en réserve. */
+function lanceur(): Combatant {
+  const h = herosDeScenario(idsDeTest, 'sorcier');
+  h.id = 'L'; h.label = 'Lanceur';
+  h.skills = [
+    ...h.skills.filter((s) => s.id !== 'langue' && s.id !== 'focalisation'),
+    { id: 'langue', spec: 'magick', characteristic: 'intelligence', advances: 30 },
+    { id: 'focalisation', characteristic: 'force-mentale', advances: 30 },
+  ] as typeof h.skills;
+  h.spells = [SORT.id];
+  return h;
+}
+
+/** Les entrées de magie que l'application de `res` écrit au journal, hors combat. */
+function incanter(res: CastResult, critChoice?: CritChoice): EntreeDuJournal[] {
+  const banc = ouvrirLeBanc();
+  const L = lanceur();
+  banc.setState({ battle: null, party: [L] });
+  const entrees = capterLesEntrees(banc);
+  applyCast(banc.getState, banc.setState, L, [L], findSpellById(SORT.id)!, res, false, critChoice);
+  return entrees.filter((e) => e.sorte === 'incantation');
+}
+
+const critiqueSousLeNi: CastResult = { cast: false, roll: 22, target: 60, sl: 3, isCritical: true, isFumble: false, niRequired: 6 };
+
+describe('l’incantation au journal : une issue dérivée de son résultat (#4574)', () => {
+  it('le résultat dit l’issue : échec, sous le NI, lancé (LDB 46 l.22-24)', () => {
+    expect(incanter({ cast: false, roll: 87, target: 60, sl: -2, isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
+    expect(incanter({ ...critiqueSousLeNi, isCritical: false })).toEqual([expect.objectContaining({ issue: { id: 'sousLeNi', dr: 3, ni: 6 } })]);
+    expect(incanter({ cast: true, roll: 21, target: 60, sl: 7, isCritical: false, isFumble: false, niRequired: 6 })).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
+  });
+
+  it('la Puissance totale qui lance un Sort sous son NI se dit Puissance totale, une seule source (LDB 46 l.31)', () => {
+    expect(applyFullPower(critiqueSousLeNi).cast, 'la Puissance totale change le résultat').toBe(true);
+    expect(incanter(critiqueSousLeNi, 'puissance')).toEqual([
+      { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'puissanceTotale' } },
+    ]);
+  });
+
+  it('la Puissance totale qui ne change rien laisse au Sort son DR', () => {
+    const lance: CastResult = { ...critiqueSousLeNi, cast: true, sl: 7 };
+    expect(applyFullPower(lance)).toBe(lance);
+    expect(incanter(lance, 'puissance')).toEqual([expect.objectContaining({ issue: { id: 'lance', dr: 7 } })]);
+  });
+});
+
+describe('la fenêtre d’incantation projette la même issue du jet (LDB 46 l.22-32)', () => {
+  const issue = (res: CastResult) => {
+    const banc = ouvrirLeBanc();
+    const L = lanceur();
+    banc.setState({ battle: null, party: [L], pendingCast: { casterId: L.id, targetId: L.id, spellId: SORT.id, missile: false, result: res } });
+    return fenetreDIncantation(banc.getState())?.issue;
+  };
+
+  it('refus, échec, Maladresse, réussite sous le NI, Sort lancé', () => {
+    expect(issue({ cast: false, roll: 0, target: 0, sl: 0, isCritical: false, isFumble: false })).toEqual({ id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } });
+    expect(issue({ cast: false, roll: 87, target: 60, sl: -2, isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'echec' });
+    expect(issue({ cast: false, roll: 88, target: 60, sl: -2, isCritical: false, isFumble: true, niRequired: 6 })).toEqual({ id: 'maladresse' });
+    expect(issue({ ...critiqueSousLeNi, isCritical: false })).toEqual({ id: 'tropFaible', dr: 3, ni: 6 });
+    expect(issue({ cast: true, roll: 21, target: 60, sl: 7, isCritical: false, isFumble: false, niRequired: 6 })).toEqual({ id: 'lance' });
+  });
+});
+
+describe('le refus d’incanter sans la Compétence (LDB 09 l.17 ; LDB 17 l.24)', () => {
+  for (const sort of [SORT, SORT_NI_0]) {
+    it(`NI ${sort.cn} : la Chance n’a pas de Test à améliorer, rien ne s’applique, le journal dit le refus`, () => {
+      const banc = ouvrirLeBanc();
+      const L = lanceur();
+      L.skills = L.skills.filter((s) => s.id !== 'langue');
+      L.spells = [sort.id];
+      L.fortune = 3;
+      banc.setState({ battle: null, party: [L] });
+      const entrees = capterLesEntrees(banc);
+      banc.getState().incanterLeSort(L.id, sort.id, L.id);
+      banc.getState().jetLancer('incantation');
+      banc.getState().jetAjouterUnDR('incantation');
+      expect(banc.getState().party[0].fortune, 'la Chance n’est pas dépensée').toBe(3);
+      banc.getState().jetValider('incantation');
+      expect(banc.getState().pendingCast, 'aucun effet d’Incantation Critique demandé').toBeNull();
+      expect(entrees.filter((e) => e.sorte === 'fait'), 'aucun effet appliqué').toEqual([]);
+      expect(entrees.filter((e) => e.sorte === 'incantation')).toEqual([
+        { sorte: 'incantation', lanceur: 'Lanceur', sort: { id: sort.id }, issue: { id: 'nonMaitrisee', competence: { skill: { id: 'langue', spec: 'magick' } } } },
+      ]);
+    });
+  }
+});
+
+describe('la Focalisation au journal : une issue dérivée de son résultat (#4574)', () => {
+  /** L'entrée de Focalisation qu'un Round joué par ses verbes écrit au journal, `jouer` entre l'ouverture et la clôture. */
+  function focaliser(jouer: (s: ReturnType<ReturnType<typeof ouvrirLeBanc>['getState']>) => void): EntreeDuJournal[] {
+    const banc = ouvrirLeBanc();
+    const L = lanceur();
+    L.resilience = 2;
+    L.fortune = 2;
+    banc.setState({ battle: null, party: [L] });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().focaliserLeSort(L.id, SORT.id);
+    jouer(banc.getState());
+    banc.getState().jetValider('focalisation');
+    return entrees.filter((e) => e.sorte === 'focalisation');
+  }
+
+  /** Le Round dont le jet naturel `naturel` est remplacé par le dé posé `de` (« Dés fixés ») : son entrée au journal et
+   *  la Focalisation acquise. */
+  function deposer(naturel: FocusResult, de: number): { entrees: EntreeDuJournal[]; acquis: number | undefined } {
+    const banc = ouvrirLeBanc({ desFixes: true });
+    const L = lanceur();
+    banc.setState({ battle: null, party: [L] });
+    const entrees = capterLesEntrees(banc);
+    banc.getState().focaliserLeSort(L.id, SORT.id);
+    banc.setState({ pendingFocus: { ...banc.getState().pendingFocus!, result: naturel } });
+    banc.getState().jetImposerLeResultat('focalisation', de);
+    banc.getState().jetValider('focalisation');
+    return { entrees: entrees.filter((e) => e.sorte === 'focalisation'), acquis: banc.getState().party[0]?.focus?.dr };
+  }
+
+  it('le dé posé décide seul de la réussite : un échec naturel devient une réussite, et l’inverse', () => {
+    const rate: FocusResult = { dr: 0, success: false, isCritical: false, isFumble: false, roll: 87, target: 60, sl: -2 };
+    const reussi: FocusResult = { dr: 3, success: true, isCritical: false, isFumble: false, roll: 21, target: 60, sl: 3 };
+    const versReussite = deposer(rate, 4);
+    expect(versReussite.entrees).toEqual([expect.objectContaining({ issue: expect.objectContaining({ id: 'reussie' }) })]);
+    expect(versReussite.acquis, 'le progrès cumule le DR du dé posé').toBeGreaterThan(0);
+    const versEchec = deposer(reussi, 97);
+    expect(versEchec.entrees).toEqual([expect.objectContaining({ issue: { id: 'echec' } })]);
+    expect(versEchec.acquis ?? 0, 'un échec n’ajoute aucun DR').toBe(0);
+  });
+
+  it('la réussite forcée par Résilience se dit forcée (LDB 17 l.68)', () => {
+    expect(focaliser((s) => s.jetForcerLaReussite('focalisation'))).toEqual([
+      { sorte: 'focalisation', lanceur: 'Lanceur', sort: { id: SORT.id }, issue: { id: 'forcee' } },
+    ]);
+  });
+});

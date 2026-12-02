@@ -4,9 +4,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { schema } from './locations';
-import locationsJson from '../../locations.json';
+import type locationsDoc from '../../locations.json';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
+
+/** Le document tel qu'il est écrit : l'import JSON est hydraté au chargement des données (`descRef`). */
+const locationsJson: typeof locationsDoc = JSON.parse(readFileSync(join(process.cwd(), 'src/data/locations.json'), 'utf8'));
 
 /** Le document réel, son premier lieu portant `parent` à `valeur`. */
 const avecParent = (valeur: unknown): unknown[] => {

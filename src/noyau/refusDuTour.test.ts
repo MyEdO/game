@@ -1,10 +1,10 @@
 /**
  * Les refus élémentaires du tour lus en DONNÉE (`gating.movement`, `etats.json`) : `crawl` (À Terre, LDB 16 l.35) est
  * la même moitié de Mouvement que `half` (Sonné, LDB 16 l.125), et ferme en plus la Course et la Charge ; `none`
- * (Empêtré) ôte tout Mouvement. Chaque État se pose par la couture du jeu (`addCondition`).
+ * (Empêtré) ôte tout Mouvement. Chaque État se pose par la couture du jeu (`poserEtatAAuteur`).
  */
 import { describe, it, expect } from 'vitest';
-import { addCondition, conditionGating } from '../engine/conditions';
+import { conditionGating, poserEtatAAuteur } from '../engine/conditions';
 import { effectiveMovement } from '../engine/encumbrance';
 import { refusDeCharge, refusDeCourse, refusRampe } from './refusDuTour';
 import { t } from '../i18n';
@@ -20,7 +20,7 @@ function porteur(movement: number, etats: string[]): { c: Combatant; battle: Bat
     weapons: [], armour: { tete: 0, brasG: 0, brasD: 0, corps: 0, jambeG: 0, jambeD: 0 },
     skills: [], talents: [], fortune: 0, resilience: 0, pos: { x: 1, y: 1 },
   }) as unknown as Combatant;
-  for (const e of etats) addCondition(c, e);
+  for (const e of etats) poserEtatAAuteur(c, e, 1, null);
   const battle = { combatants: [c], order: ['h1'], turn: 0, round: 1, acted: false, movementUsed: 0, reachable: new Map(), log: [] } as unknown as BattleState;
   return { c, battle };
 }

@@ -6,7 +6,7 @@ import type { Combatant, ConditionInstance } from './types';
 import { findConditionById } from '../data';
 import { synchroniserArmesDuProfil } from './creatureEquip';
 import { recomputeLoadout } from './items';
-import { isConditionLocked, purgerEtats, sansReactionAuxEtats } from './conditions';
+import { isConditionLocked, isOutOfAction, purgerEtats, sansReactionAuxEtats } from './conditions';
 import type { Applique } from './faits';
 
 /** Cet État suit-il le porteur hors du combat ? Drapeau DÉCLARÉ sur l'entrée d'`etats.json`
@@ -39,6 +39,7 @@ const DERIVE = 'dérivé des `items`, re-dérivé à l’entrée (`recomputeLoad
 const RELATION = 'relation à un autre combattant de la rencontre';
 const CAMP = 'camp tenu dans la rencontre, posé par l’appelant après l’entrée, comme la position (#5252)';
 const REGLE = 'règle de jeu bornée à la rencontre';
+const SUIT_LA_BASCULE = 'garde d’unicité d’une bascule (`notifySlain`), qui suit le combattant hors de la rencontre et se recalcule à l’entrée (`entreeEnRencontre`)';
 
 /** Table TOTALE des champs de `Combatant` (#2312) : un champ ajouté au type sans classement ne compile pas. */
 export const REPORT_DE_COMBATTANT = {
@@ -96,7 +97,10 @@ export const REPORT_DE_COMBATTANT = {
   dosesDeRencontre: { sort: true, entree: [] }, // LDB 72 l.24, l.30
   prieresDeRencontre: { sort: true, entree: {} }, // LDB 41 l.17
   marquesDeDose: PERSISTE, // LDB 72 l.22, l.28
-  dead: PERSISTE, deces: PERSISTE, slainNotified: rencontre('garde d’unicité de l’émission `onSlain` dans la rencontre'), important: PERSISTE,
+  dead: PERSISTE, deces: PERSISTE, slainNotified: { sort: true, raison: SUIT_LA_BASCULE }, important: PERSISTE,
+  mortNotifiee: { sort: true, raison: SUIT_LA_BASCULE },
+  misHorsDeCombatPar: rencontre('auteur de la mise hors de combat, lu par le balayage de la rencontre'),
+  misHorsDeCombat: { sort: true, entree: [] }, // #5347
   outOfRencontre: rencontre(REGLE), // LDB 17 l.31
   exitReason: rencontre(REGLE), // LDB 17 l.31
   summon: rencontre('invocation liée à la rencontre (`summonFlow`)'),
@@ -166,13 +170,17 @@ export function ficheSousLaGardee(h: Combatant, c: Readonly<Combatant>): Combata
 }
 
 /** Couture d'ENTRÉE (`lancerLeCombat`) : le combattant né du héros du groupe, selon `REPORT_DE_COMBATTANT`, ses États
- *  de rencontre purgés (`purgerEtats`), leurs sorties émises dans `a`, sans réaction de combat. Copie défensive ; la
- *  position reste à poser par l'appelant. */
+ *  de rencontre purgés (`purgerEtats`), leurs sorties émises dans `a`, sans réaction de combat, et marqué déjà notifié
+ *  s'il entre hors de combat ou mort (`slainNotified`, `mortNotifiee`). Copie défensive ; la position reste à poser par
+ *  l'appelant. */
 export function entreeEnRencontre(h: Combatant, a: Applique): Combatant {
   const c = structuredClone(h);
   const champs = c as unknown as Record<string, unknown>;
   for (const [cle, r] of CHAMPS) if (r.sort !== 'etats-persistants' && r.entree !== undefined) champs[cle] = structuredClone(r.entree);
   sansReactionAuxEtats(() => purgerEtats(c, etatsDeRencontre(c), a));
+  // #5347 : une mise hors de combat d'avant la rencontre n'en est pas une de la rencontre.
+  if (isOutOfAction(c)) c.slainNotified = true; else delete c.slainNotified;
+  if (c.dead) c.mortNotifiee = true; else delete c.mortNotifiee;
   return c;
 }
 

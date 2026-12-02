@@ -7,6 +7,8 @@ import {
   bleedDeathRoll,
   tickDeath,
   inDeathCondition,
+  sourceDeLEtat,
+  COND,
 } from '../engine/conditions';
 import { fateSaveOrDie } from '../engine/fortune';
 import { t } from '../i18n';
@@ -78,7 +80,7 @@ function traiterLAgonie(c: Combatant): EntreeDuJournal[] {
   const { died, log } = bleedDeathRoll(c, battleRng());
   const lignes = died ? log : [...log, ...tickDeath(c)];
   if (!died && !inDeathCondition(c)) return lignes;
-  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }) ? 'upkeep.fateSaved' : 'upkeep.succumb';
+  const nom = fateSaveOrDie(c, { genre: died ? 'hemorragie' : 'agonie' }, died ? sourceDeLEtat(c, COND.hemorragique) : null) ? 'upkeep.fateSaved' : 'upkeep.succumb';
   return [...lignes, ligneDeTexte(t(nom, { name: nomDe(c) }))];
 }
 

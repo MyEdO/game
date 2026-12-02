@@ -7,7 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { idsDeTest } from './idsDeTest.testkit';
 import type { Combatant, Weapon } from './types';
 import { applyOps, type OpsCtx, type GameOp } from './ops';
-import { addCondition, syncDerivedConditions, COND } from './conditions';
+import { addCondition, syncDerivedConditions, COND, poserEtatAAuteur } from './conditions';
 import { type Applique, type FaitApplique, faitsDe } from './faits';
 import { poserLeNommeur } from './nom';
 import { fixtureText } from '../i18n/fixtureText';
@@ -25,7 +25,7 @@ function heros(p: Partial<Combatant> = {}): Combatant {
     ...p,
   }) as Combatant;
 }
-const ctx = (x: Partial<OpsCtx> = {}): OpsCtx => ({ idNeuf: idsDeTest, rng: desDuTest, now: 0, ...x });
+const ctx = (x: Partial<OpsCtx> = {}): OpsCtx => ({ idNeuf: idsDeTest, rng: desDuTest, auteurId: null, now: 0, ...x });
 const EPEE = { label: 'Épée', type: 'melee', damage: { flat: 4, plusBF: true }, qualities: [], reach: 'Moyenne' } as unknown as Weapon;
 const appliquer = (ops: GameOp[], c = heros(), x: Partial<OpsCtx> = {}): Applique => applyOps(c, ops, ctx(x));
 const sur = { cible: 'h', camp: 'groupe' } as const;
@@ -54,7 +54,7 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'blessures', ...sur, valeur: 3, vol: true }] },
   { nom: 'soin qui lève un verrou', jouer: () => {
     const c = heros();
-    addCondition(c, COND.hemorragique, 1, undefined, undefined, undefined, undefined, { unlockBy: 'medicalAid' });
+    poserEtatAAuteur(c, COND.hemorragique, 1, null, { ...{ unlockBy: 'medicalAid' } });
     return appliquer([{ op: 'heal', amount: 1 }], c);
   }, faits: [{ genre: 'blessures', ...sur, valeur: 1 }, { genre: 'etat', ...sur, id: COND.hemorragique, valeur: -1, verrouLeve: true }, { genre: 'etat', ...sur, id: COND.extenue, valeur: 1 }] },
   { nom: 'gain d’Avantage', jouer: () => appliquer([{ op: 'gainAdvantage', amount: 2 }]),
@@ -81,7 +81,7 @@ const CORPUS: Cas[] = [
     faits: [{ genre: 'etat', ...sur, id: COND.sonne, valeur: 1 }, { genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
   { nom: 'État non cumulable déjà porté', jouer: () => { const c = heros(); addCondition(c, COND.aTerre); return appliquer([{ op: 'condition', id: { id: COND.aTerre } }], c); },
     faits: [] },
-  { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); addCondition(c, COND.inconscient); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
+  { nom: 'État non cumulable déjà porté, en Rounds', jouer: () => { const c = heros(); poserEtatAAuteur(c, COND.inconscient, 1, null); return appliquer([{ op: 'condition', id: { id: COND.inconscient }, durationRounds: 2 }], c); },
     faits: [] },
   { nom: 'Avantage dépensé à la perte du tour', jouer: () => appliquer([{ op: 'spendAdvantage' }], heros({ advantage: 3 })),
     faits: [{ genre: 'avantage', ...sur, valeur: -3, total: 0 }] },
