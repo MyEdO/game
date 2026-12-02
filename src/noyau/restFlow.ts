@@ -1124,13 +1124,13 @@ export const TABLES = {
     faim: bandeDeNuit((get, _set, _band, row, hero) => {
       const r = applyFaimTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', get().catalogue)), battleRng());
       const consequences: Applique = [];
-      loseWounds(hero, r.damage, consequences); // LDB 18 l.342
+      loseWounds(hero, r.damage, null, consequences); // LDB 18 l.342
       return { applique: [...r.log, ...consequences] };
     }),
     soif: bandeDeNuit((get, _set, _band, row, hero) => {
       const r = applySoifTest(hero, row.result!.success, bonus(effectiveChar(hero, 'endurance', get().catalogue)), battleRng());
       const consequences: Applique = [];
-      loseWounds(hero, r.damage, consequences); // LDB 18 l.340
+      loseWounds(hero, r.damage, null, consequences); // LDB 18 l.340
       return { applique: [...r.log, ...consequences] };
     }),
     dessoulage: bandeDeNuit((get, _set, band, row, hero) => {
@@ -1170,7 +1170,7 @@ export const TABLES = {
       // octroyé, État durable) porte son ancrage de règle, donc sa fiche à l'écran.
       const source = { kind: 'maladie' as const, id: String(row.meta?.diseaseName ?? '') };
       const { forgerUnId, catalogue } = get();
-      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), sl: row.result!.sl, source, catalogue }) };
+      return { applique: applyOps(hero, opsEchec, { idNeuf: forgerUnId, rng: battleRng(), auteurId: null, sl: row.result!.sl, source, catalogue }) };
     }),
     'maladie-gangrene': bandeDeNuit((_get, _set, _band, row, hero) => {
       return { applique: applyDiseaseGangrene(hero, String(row.meta?.diseaseName ?? ''), row.result!.success, Number(row.meta?.be ?? 0)) };

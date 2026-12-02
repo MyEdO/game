@@ -28,7 +28,7 @@ import { ligneDeTexte, type EntreeDuJournal } from './journal';
 import { CHAR_LABELS, DIFFICULTE_PAR_DEFAUT, type Combatant, type CharKey, type Difficulty, type ItemInstance } from './types';
 import type { RNG } from './dice';
 import { rollTest, type JetDeTest } from './tests';
-import { addCondition, hasCondition, loseWounds } from './conditions';
+import { addCondition, hasCondition, loseWounds, poserInconscient } from './conditions';
 import type { Applique } from './faits';
 import { applyActiveEffect } from './ops';
 import { hasCapability, itemCapability } from './capabilities';
@@ -185,11 +185,11 @@ export function applyExposureFailure(c: Combatant, failures: number, rng: RNG, k
   }
   const dmg = Math.max(1, rng.int(1, 10));
   const consequences: Applique = [];
-  loseWounds(c, dmg, consequences);
+  loseWounds(c, dmg, null, consequences);
   log.push(ligneDeTexte(t('exp.wounds', { name: nomDe(c), what: kind === 'froid' ? t('exp.fromCold') : t('exp.fromHeat'), dmg })), ...consequences);
   if (kind === 'froid' && c.wounds.current <= 0) {
     const deja = hasCondition(c, 'inconscient');
-    addCondition(c, 'inconscient');
+    poserInconscient(c, null);
     if (!deja) log.push(ligneDeTexte(t('exp.sinksFrozen', { name: nomDe(c) })));
   }
   return { log, wounds: dmg };

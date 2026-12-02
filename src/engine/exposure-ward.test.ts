@@ -29,7 +29,7 @@ describe('weatherWard — immunité à l’Exposition météo', () => {
 
   it('avec weatherWard : aucun Test, aucun échec, aucune Blessure', () => {
     const c = dummy({});
-    applyOps(c, [{ op: 'weatherWard' }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
+    applyOps(c, [{ op: 'weatherWard' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Peau de loup d’hiver', defaultDurationRounds: 9999 });
     const r = exposureNight(c, 4, 15, makeRNG(3));
     expect(r.rolls).toHaveLength(0);
     expect(r.failures).toBe(0);

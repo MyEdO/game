@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { autoCleave, buildAiInput, doAttack, etatDeTourNeuf, mobileDuTour, resumeCleaveChain } from './combatFlow';
 import { createHero } from '../engine/character';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { engage, isEngaged } from '../engine/engagement';
 import { testScene } from '../scenes/test-fixture';
 import type { AttackResult } from '../engine/combat';
@@ -45,7 +45,7 @@ describe('Engagement lu contre le combat (LDB 13 l.169-171, #5029)', () => {
     engage(h, ennemi);
     aSonTour(h);
     expect(mobileDuTour(get(), get().battle!)).toMatchObject({ refus: 'engage' });
-    addCondition(reluDans(get, ennemi), 'inconscient');
+    poserEtatAAuteur(reluDans(get, ennemi), 'inconscient', 1, null);
     expect(reluDans(get, h).engagedWith).toEqual([ennemi.id]);
     expect(mobileDuTour(get(), get().battle!)).not.toHaveProperty('refus');
   });

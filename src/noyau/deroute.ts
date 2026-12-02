@@ -5,7 +5,7 @@
  * debout sort de la rencontre (`exitReason: 'fuite'`), et `checkBattleOver` en tire l'issue. Règles optionnelles `deroute-seuil-premier-test`, `deroute-difficulte`,
  * `deroute-seuil-fuite`. MSRC 14 l.163-165 ; AU1 10 l.387 ; LDB 13 l.19 ; LDB 75 l.7
  */
-import { isOutOfAction } from '../engine/conditions';
+import { isOutOfAction, sortirDeLaRencontre } from '../engine/conditions';
 import { isVehicle } from '../engine/coque';
 import { entreeDeFait, faitDeFuite } from '../engine/faits';
 import type { EntreeDuJournal } from '../engine/journal';
@@ -51,8 +51,7 @@ function chefDe(s: Jeu, camp: Camp, aptes: Combatant[]): Combatant | undefined {
  *  LDB 13 l.19 ; LDB 85 l.179 */
 function fuir(membres: Combatant[]): EntreeDuJournal[] {
   return membres.filter((c) => !isOutOfAction(c) && !isPsychImmune(c)).map((c) => {
-    c.outOfRencontre = true;
-    c.exitReason = 'fuite';
+    sortirDeLaRencontre(c, 'fuite', null);
     return entreeDeFait(c, faitDeFuite(c));
   });
 }

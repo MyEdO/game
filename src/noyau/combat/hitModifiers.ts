@@ -349,7 +349,7 @@ export const TABLES = {
           encaisse: { porteur: priest, pb: taken },
           ecrire: () => {
             const consequences: Applique = [];
-            loseWounds(priest, taken, consequences);
+            loseWounds(priest, taken, attacker.id, consequences);
             return consequences;
           },
         };

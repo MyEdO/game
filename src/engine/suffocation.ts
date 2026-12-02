@@ -34,7 +34,7 @@
  */
 import type { Combatant } from './types';
 import { hasActiveFlag } from './activeFlags';
-import { addCondition, faitsDesPoses, loseWounds } from './conditions';
+import { faitsDesPoses, loseWounds, poserInconscient } from './conditions';
 import { type Applique, entreeDeFait } from './faits';
 import { bonus, effectiveChar } from './characteristics';
 import { rule } from './policy';
@@ -83,7 +83,7 @@ export function prepareBreathHold(c: Combatant): void {
 
 /** L'Inconscient de la suffocation, émis avec sa ligne dans `a` : LDB 18 l.346. */
 function perdreConnaissance(c: Combatant, a: Applique): void {
-  for (const f of faitsDesPoses(c, ['inconscient'], () => addCondition(c, 'inconscient'))) a.push(entreeDeFait(c, f));
+  for (const f of faitsDesPoses(c, ['inconscient'], () => poserInconscient(c, null))) a.push(entreeDeFait(c, f));
 }
 
 /** Tick de fin de Round d'un combattant qui suffoque. Mute `c`, retourne le journal. */
@@ -112,7 +112,7 @@ export function suffocationTick(c: Combatant): EntreeDuJournal[] {
   const be = bonus(effectiveChar(c, 'endurance'));
   const consequences: Applique = [];
   if (c.wounds.current > 0) {
-    loseWounds(c, 1, consequences);
+    loseWounds(c, 1, null, consequences);
     lines.push(ligneDeTexte(t('suff.lose', { name: nomDe(c) })));
     if (c.wounds.current <= 0) {
       perdreConnaissance(c, consequences);

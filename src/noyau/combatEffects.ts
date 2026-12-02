@@ -2284,7 +2284,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       if (horsCible) throw new Error(horsCible);
       // Refusée AVANT tout `set` (aucune op de la feuille, aucun dé posé) : la série s'ouvre hors bataille, une à la fois.
       if (feuilleAuthoree.ops.some(estOpDAttaquesSubies) && rencontreEngagee(env.get())) throw new Error(t('eff.attaquesSubiesSerieEngagee'));
-      const base = { rng: battleRng(), sl: env.sl };
+      const base = { rng: battleRng(), sl: env.sl, auteurId: null };
       const e = resoudreLesOpsDuMonde(env, feuilleAuthoree, base.rng);
       if (!e) return;
       if (on === 'navire') { appliquerAuNavire(env.get, env.set, e, { idNeuf: env.get().forgerUnId, ...base, label: e.label ?? env.label }).forEach((l) => env.get().ecrireAuJournal(l)); return; }
@@ -2343,7 +2343,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       const resolveTrapping = objetDuNarratif(etat.campaignNarratif, etat.catalogue);
       // La géométrie se lit sur le pool ci-dessus ; les Effets s'appliquent à l'acteur en jeu par id (`actorIn`, #4860).
       const consequences = targets.flatMap((c) => applyOps(actorIn(env.get(), c.id) ?? c, e.ops, {
-        idNeuf: etat.forgerUnId, rng: battleRng(), catalogue: etat.catalogue, resolveTrapping,
+        idNeuf: etat.forgerUnId, rng: battleRng(), auteurId: null, catalogue: etat.catalogue, resolveTrapping,
       }));
       env.set(touchActors(env.get()));
       env.get().ecrireAuJournal(consequences);
@@ -2440,7 +2440,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, consequences);
+        loseWounds(c, damage, null, consequences);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2465,7 +2465,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
           damage += r.damage;
         }
         const consequences: Applique = [];
-        loseWounds(c, damage, consequences);
+        loseWounds(c, damage, null, consequences);
         lines.push(...consequences);
       }
       if (heroes.length) { env.set(touchActors(env.get())); lines.forEach((l) => env.get().ecrireAuJournal(l)); }
@@ -2612,7 +2612,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
       });
       if (!cible) return;
       const apres = { ...cible };
-      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng() });
+      const lines = applyOps(apres, [{ op: 'sinMod', amount }], { idNeuf: env.get().forgerUnId, rng: battleRng(), auteurId: null });
       env.mutateHero(cible.id, (h) => ({ ...h, sinPoints: apres.sinPoints }));
       for (const l of lines) env.get().ecrireAuJournal(l);
     },
@@ -3099,7 +3099,7 @@ export const TABLES = {
       if (!ops || (!step.de?.result && !step.table?.result)) return;
       // Cible introuvable = conséquence PERDUE : elle se DIT, comme la coque disparue (`ctxRepris`).
       if (!hero) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
-      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
+      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       const des = desDeLaGrappe(step, sctx);
       const reste = demandesDeDes(ops, hero, ctx).filter((d) => !des.has(d.cle));
@@ -3143,7 +3143,7 @@ export const TABLES = {
       const choix = step.options?.find(({ key }) => key === step.chosen);
       if (op?.op !== 'grantTrait' || !choix) return;
       if (!cible || cible.dead) return { applique: [ligneDeTexte(t('cascade.cibleDisparue', { label: step.label ?? '' }))] };
-      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: {} });
+      const ctx = ctxRepris(get, set, step.meta?.opsDeCtx ?? { gele: { auteurId: null } });
       if (!ctx) return { applique: [ligneDeTexte(t('cascade.coqueDisparue', { label: step.label ?? '' }))] };
       return appliquerLesOpsReprises(get, set, cible, [resoudreLeChoixDuTrait(op, choix.key)], ctx);
     },

@@ -243,7 +243,7 @@ describe('castTestDRMods — gates par composante (#948)', () => {
     applyOps(augure, [
       { op: 'skillDRBonus', skill: { id: 'langue', spec: 'magick' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
       { op: 'skillDRBonus', skill: { id: 'focalisation' }, domaine: { id: 'cieux' }, bonus: 1, pourLaProchaineAventure: true },
-    ], { idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
+    ], { auteurId: null, idNeuf: idsDeTest, rng: deFixe(1), label: 'Augures' });
     for (const kind of ['incantation', 'focalisation'] as const) {
       expect(castTestDRMods(augure, kind, { spell: SORT('cieux') }) - castTestDRMods(NU(), kind, { spell: SORT('cieux') }), `${kind} d’un sort des Cieux`).toBe(1);
       expect(castTestDRMods(augure, kind, { spell: SORT('feu') }) - castTestDRMods(NU(), kind, { spell: SORT('feu') }), `${kind} d’un sort d’un autre Domaine`).toBe(0);

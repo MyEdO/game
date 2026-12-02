@@ -166,7 +166,7 @@ describe('Statut EFFECTIF — le Standing temporaire de Réputation compte penda
     const cond = { kind: 'status' as const, atLeast: { tier: 'argent' as const, standing: 2 } };
     const ctx = () => conditionCtx({ flags: {}, gameTime: 0, party: [h] });
     expect(evalCondition(cond, ctx()), 'témoin : Argent 1 de carrière').toBe(false);
-    applyOps(h, [{ op: 'statusMod', amount: 1 }], { idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation' });
+    applyOps(h, [{ op: 'statusMod', amount: 1 }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Réputation' });
     expect(evalCondition(cond, ctx())).toBe(true);
   });
 });

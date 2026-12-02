@@ -4,7 +4,7 @@ import { ouvrirLeBanc, type Banc } from '../banc.testkit';
 import { advanceTurn } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
-import { addCondition, COND } from '../../engine/conditions';
+import { addCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
 import { testScene } from '../../scenes/test-fixture';
 import { donneeDe, faitDEtat } from '../../engine/journal.testkit';
 
@@ -29,7 +29,7 @@ describe('GOLDEN — séquence de franchissement de Round (advanceTurn)', () => 
     banc.abandonner();
     const b = banc.getState().battle!;
     const enemy = b.combatants.find((c) => c.kind === 'ennemi')!;
-    addCondition(enemy, COND.empoisonne); // exerce endOfRound (dégâts périodiques + RNG)
+    poserEtatAAuteur(enemy, COND.empoisonne, 1, null); // exerce endOfRound (dégâts périodiques + RNG)
     const beforeLen = banc.getState().battle!.log.length;
     seedBattleRng(424242); // RNG du franchissement fixé, indépendant du setup
     banc.setState({ battle: { ...banc.getState().battle!, turn: banc.getState().battle!.order.length - 1 } });

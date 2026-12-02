@@ -16,7 +16,7 @@ import { draineEtLit } from './cascade.testkit';
 import { ev } from './combatLog';
 import { creatureToCombatant } from './monde/spawn';
 import { createHero } from '../engine/character';
-import { addCondition, hasCondition, COND } from '../engine/conditions';
+import { hasCondition, COND, poserEtatAAuteur } from '../engine/conditions';
 import { findCreatureById, findSpellById } from '../data';
 import { testScene } from '../scenes/test-fixture';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -108,7 +108,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunitesDe('caledair-la-faux-de-feu');
-    addCondition(E, 'en-flammes', 2);
+    poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBe(avant);
@@ -118,7 +118,7 @@ describe('Immunité (Type) — Dégâts typés ignorés (LDB 85 l.174)', () => {
     banc.getState().ensemencerLeTirage(2);
     const { E } = setup();
     E.traits = immunitesDe('basilic');
-    addCondition(E, 'en-flammes', 2);
+    poserEtatAAuteur(E, 'en-flammes', 2, null);
     const avant = E.wounds.current;
     finDeRound();
     expect(vivant(E.id).wounds.current).toBeLessThan(avant);

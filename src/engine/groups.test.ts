@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest';
 import { groupesDe, groupesPercus, groupsFor, groupMatch, hiddenGroupsOf, poserLeLecteurDeFaction, racesDe, selonLOrdreDesGroupes } from './groups';
 import { targetedTrigger, targetCausedSourcesFor, targetCausedTrigger, sourceCombattant, idDeSource } from './psychology';
 import type { Combatant } from './types';
-import { addCondition, removeCondition } from './conditions';
+import { removeCondition, poserEtatAAuteur } from './conditions';
 import { combattantDeTest } from './combattantDeTest.testkit';
 import {
   creatures,
@@ -340,7 +340,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
 
   it('un État porté accorde ses Groupes ; retiré, plus rien', () => {
     const c = combattantDeTest();
-    addCondition(c, etat!.id);
+    poserEtatAAuteur(c, etat!.id, 1, null);
     expect(groupesDe(c)).toEqual(etat!.grantGroups);
     removeCondition(c, etat!.id, 99, []);
     expect(groupesDe(c)).toEqual([]);
@@ -356,7 +356,7 @@ describe('Groupes d’un fait de fiche, lus par `groupesDe` (EDOC 12 l.170-197 ;
     const source = combattantDeTest({ id: 'source' });
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual([]);
     expect(targetedTrigger(vise, [sourceCombattant(source)])).toBeNull();
-    addCondition(source, etat!.id);
+    poserEtatAAuteur(source, etat!.id, 1, null);
     const lieu = { genre: 'etiquette', id: 'scene', label: 'Scène', groups: [groupe] } as const;
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).toEqual(targetCausedSourcesFor(effraye, lieu));
     expect(targetCausedSourcesFor(effraye, sourceCombattant(source))).not.toEqual([]);

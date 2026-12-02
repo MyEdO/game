@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { fireConditionEffects } from './triggeredEffects';
-import { addCondition, hasCondition, stacks, COND } from '../engine/conditions';
+import { addCondition, hasCondition, stacks, COND, poserEtatAAuteur } from '../engine/conditions';
 import { slugId } from '../data/schemas/slug';
 import type { Characteristics, Combatant } from '../engine/types';
 import { deFixe, desDuTest } from '../engine/dice.testkit';
@@ -16,14 +16,14 @@ describe('Empoisonné — dégâts par-round en DONNÉES (effects: onRoundEnd �
   const get = ((c: Combatant) => () => ({ battle: { combatants: [c] } })) as never;
 
   it('1 pion → 1 PB perdu, en IGNORANT BE+PA (le défaut de wounds)', () => {
-    const c = mk(); addCondition(c, COND.empoisonne);
+    const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null);
     const before = c.wounds.current;
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
     expect(before - c.wounds.current).toBe(1); // BE=4 et PA=5 IGNORÉS (sinon 0)
   });
 
   it('3 pions → 3 PB perdus ({stacks:self} = nombre de pions)', () => {
-    const c = mk(); addCondition(c, COND.empoisonne); addCondition(c, COND.empoisonne); addCondition(c, COND.empoisonne);
+    const c = mk(); poserEtatAAuteur(c, COND.empoisonne, 1, null); poserEtatAAuteur(c, COND.empoisonne, 1, null); poserEtatAAuteur(c, COND.empoisonne, 1, null);
     const before = c.wounds.current;
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
     expect(before - c.wounds.current).toBe(3);
@@ -42,7 +42,7 @@ describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → 
   const fixedD10 = deFixe; // int(1,10) moqué → d10 = v
 
   it('1 pion : 1d10 − BE − PAmin (BE=4, PAmin=0) ; d10=8 → 8−4 = 4 PB', () => {
-    const c = mk(); c.armour = { corps: 0 } as never; addCondition(c, COND.enFlammes);
+    const c = mk(); c.armour = { corps: 0 } as never; poserEtatAAuteur(c, COND.enFlammes, 1, null);
     const before = c.wounds.current;
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(8) });
     expect(before - c.wounds.current).toBe(4); // 8 + (1−1) − 4 − 0 = 4
@@ -50,7 +50,7 @@ describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → 
 
   it('3 pions : +1 par État en plus AVANT réduction ; d10=4, BE=7, PAmin=0 → (4+2)−7 = −1 → plancher 1', () => {
     const c = mk({ endurance: 70 }); c.armour = { corps: 0 } as never;
-    addCondition(c, COND.enFlammes); addCondition(c, COND.enFlammes); addCondition(c, COND.enFlammes);
+    poserEtatAAuteur(c, COND.enFlammes, 1, null); poserEtatAAuteur(c, COND.enFlammes, 1, null); poserEtatAAuteur(c, COND.enFlammes, 1, null);
     const before = c.wounds.current;
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(4) });
     expect(before - c.wounds.current).toBe(1); // max(1, (4+3−1) − 7 − 0) = max(1,−1) = 1
@@ -59,7 +59,7 @@ describe('En Flammes — dégâts par-round en DONNÉES (effects onRoundEnd → 
   it('PAmin = la Localisation la MOINS protégée (pas le Corps) ; corps=5 mais tête=1 → PA=1', () => {
     const c = mk({ endurance: 0 }); // BE=0
     c.armour = { ...emptyArmour(3), tete: 1, corps: 5 };
-    addCondition(c, COND.enFlammes);
+    poserEtatAAuteur(c, COND.enFlammes, 1, null);
     const before = c.wounds.current;
     fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: fixedD10(8) });
     expect(before - c.wounds.current).toBe(7); // 8 − 0 − min(1,5)=1 = 7
@@ -71,7 +71,7 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
   const fire = (c: Combatant) => fireConditionEffects((get as (c: Combatant) => unknown)(c) as never, c, 'onRoundEnd', { rng: desDuTest });
 
   it('2 pions, sans Endurci → 2 PB perdus, en IGNORANT BE+PA', () => {
-    const c = mk(); addCondition(c, COND.hemorragique); addCondition(c, COND.hemorragique);
+    const c = mk(); poserEtatAAuteur(c, COND.hemorragique, 1, null); poserEtatAAuteur(c, COND.hemorragique, 1, null);
     const before = c.wounds.current;
     fire(c);
     expect(before - c.wounds.current).toBe(2);
@@ -79,7 +79,7 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
 
   it('Endurci ×1 (stacksReducedBy bleedIgnore) : 2 pions − 1 ignoré → 1 PB perdu', () => {
     const c = mk(); c.talents = [{ talentId: slugId('Endurci'), times: 1 }] as never;
-    addCondition(c, COND.hemorragique); addCondition(c, COND.hemorragique);
+    poserEtatAAuteur(c, COND.hemorragique, 1, null); poserEtatAAuteur(c, COND.hemorragique, 1, null);
     const before = c.wounds.current;
     fire(c);
     expect(before - c.wounds.current).toBe(1); // max(0, 2 − 1) = 1
@@ -87,7 +87,7 @@ describe('Hémorragique — dégâts par-round en DONNÉES (effects onRoundEnd �
 
   it('Endurci ×2 ≥ pions → aucun dégât (le saignement est entièrement ignoré, plancher 0)', () => {
     const c = mk(); c.talents = [{ talentId: slugId('Endurci'), times: 2 }] as never;
-    addCondition(c, COND.hemorragique);
+    poserEtatAAuteur(c, COND.hemorragique, 1, null);
     const before = c.wounds.current;
     fire(c);
     expect(c.wounds.current).toBe(before); // max(0, 1 − 2) = 0
