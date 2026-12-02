@@ -348,6 +348,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',
     'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
+    'projets/roguelite/balayage.ts | e.heros(id)!.c.xp = 1e6;': 'fixture',
     'projets/roguelite/recette/debords.mjs | membres(e)[LANCEUR].xp = 3000;': 'fixture',
     'projets/roguelite/recette/parcours.mjs | membres(e)[0].xp = 0;': 'fixture',
     'projets/roguelite/recette/partie-fixe.ts | for (const h of membresDeLaCompagnieDuGroupe(save.data)) h.xp = 400;': 'fixture',

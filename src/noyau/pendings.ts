@@ -457,7 +457,7 @@ export interface PendingAttack {
    *  NUES seulement (cf. `SuiteDeCoup.grapple`). */
   grapple?: boolean;
   /** La défense SURFACÉE du défenseur a déjà été jouée (fenêtre `pendingDefense` refermée, `jetValider('defense')`
-   *  rend la main à `jetValider('attaque')` avec le résultat OPPOSÉ) : l'interposition ne se repose pas. */
+   *  résout le coup avec le résultat OPPOSÉ, `combatSlice.resoudreLeCoup`) : l'interposition ne se repose pas. */
   defended?: boolean;
   /** Attaque-Action en mode « des deux armes » (main directrice) : chaîne une 2ᵉ frappe si elle touche (LDB 10 l.767-773). */
   dualMode?: boolean;
@@ -468,7 +468,8 @@ export interface PendingAttack {
    *  manœuvre appliqués à la confirmation (cf. jetValider('attaque')). Plafond par tour : `plafondParTour`. */
   freeKind?: AttackKind;
   /** Réaction de Porte-Bouclier déclarée par le défenseur SURFACÉ (`AA 13 l.84`) : la fenêtre de défense
-   *  la rend ici avec le résultat opposé, et `jetValider('attaque')` la verse dans la `SuiteDeCoup`. */
+   *  la rend ici avec le résultat opposé, et la résolution du coup (`combatSlice.resoudreLeCoup`) la verse dans la
+   *  `SuiteDeCoup`. */
   reaction?: ReactionDeBouclier;
   /** Riposte refusée par le défenseur SURFACÉ (LDB 10 l.1037), rendue comme `reaction`. */
   riposte?: boolean;
@@ -1092,9 +1093,9 @@ export interface SuiteDeCoup {
  * CE QUI SUIT LA FERMETURE D'UNE FENÊTRE DE DÉFENSE (#1858) — union par SITE DE REPRISE, patron
  * `SuiteDeCoup`/#1508 : posée par celui qui OUVRE la fenêtre, dans le littéral même du pending, lue par
  * le SEUL `jetValider('defense')`. Deux reprises, donc deux variantes :
- *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est rendue à `jetValider('attaque')` avec le
- *    résultat OPPOSÉ — le chemin d'application de l'attaque (balayage, gratuites onHit, Maladresse, tir
- *    immobile…) reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;
+ *  - `pilotee` : l'attaque FIGÉE d'un siège humain (MJ ou héros) est résolue avec le résultat OPPOSÉ par le
+ *    chemin d'application de l'attaque (`combatSlice.resoudreLeCoup` : balayage, gratuites onHit, Maladresse, tir
+ *    immobile…), qui reste UNIQUE ; le forçage de l'attaquant (LDB 17 l.68) voyage sur cette attaque ;
  *  - `machine` : le coup est appliqué ICI, et sa `SuiteDeCoup` est celle que le producteur aurait passée
  *    à `applyAttackResult` sur son chemin instantané — coup nu `{}`, maillon de balayage, ou gratuite.
  * JSON-sérialisable : elle voyage dans le snapshot coop avec le reste du pending.

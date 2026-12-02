@@ -57,7 +57,7 @@ describe('les règles maison d’un stockage', () => {
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: !FLAG.default, [REGLE_INCONNUE]: true }));
     expect(reglesDuStockage(s)).toEqual({ [FLAG.id]: !FLAG.default });
     expect(persiste(s)).toEqual({ [FLAG.id]: !FLAG.default });
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], doctrines: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {} });
     expect(prendreLeTemoinDesReglesMaison(s), 'le témoin se consomme une fois').toBeNull();
   });
 
@@ -66,7 +66,7 @@ describe('les règles maison d’un stockage', () => {
     s.setItem(CLE, JSON.stringify({ [REGLE_INCONNUE]: true }));
     reglesDuStockage(s);
     reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], doctrines: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE], etats: [], groupes: [], entrees: {} });
   });
 
   it('deux lectures qui élaguent des règles différentes avant la prise : le témoin les CUMULE', () => {
@@ -75,7 +75,7 @@ describe('les règles maison d’un stockage', () => {
     reglesDuStockage(s);
     s.setItem(CLE, JSON.stringify({ [FLAG.id]: 'oui' }));
     reglesDuStockage(s);
-    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [], doctrines: [] });
+    expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [REGLE_INCONNUE, FLAG.id], etats: [], groupes: [], entrees: {} });
   });
 
   it('un magasin conforme, `param` à sa borne `max` compris : tout est rendu, sans témoin (#2404)', () => {
@@ -96,7 +96,7 @@ describe('les règles maison d’un stockage', () => {
       s.setItem(CLE, JSON.stringify(magasin));
       expect(valeurs(reglesDuStockage(s)), JSON.stringify(magasin)).toEqual(attendu);
       expect(Object.keys(persiste(s) as object), JSON.stringify(magasin)).not.toContain(retiree);
-      expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [retiree], etats: [], groupes: [], doctrines: [] });
+      expect(prendreLeTemoinDesReglesMaison(s)).toEqual({ regles: [retiree], etats: [], groupes: [], entrees: {} });
     }
   });
 

@@ -14,7 +14,6 @@ import { refusDOuvrirLaCarte } from './travelFlow';
 import { aretesUtilisables, casesADenivele } from './aretes';
 import { aretesOffertes, GESTES_DEPLACANTS, gesteDeDenivele, gesteDeLArete, gestesDeplacantsOuverts } from './gesteDArete';
 import { cheminMarchable, marcheOuverte } from './marcheDuGroupe';
-import { triggersEnJeu } from './monde/decouvertePorteSecrete';
 import { offresDExploration } from './interactionsDExploration';
 import { estDebout, meneurDuMonde } from './monde/combatants';
 import { cheminsDuGroupe, exploreMovePlan, optionsDeCheminDuGroupe } from './monde/exploreNav';
@@ -80,7 +79,7 @@ export function gestesDExploration(s: Jeu): GesteDExploration[] {
   for (const a of marcheOuverte(s) ? atterrissagesDeSaut(scene, partyPos, optionsDeCheminDuGroupe(s.party)) : []) {
     out.push({ libelle: t('exploration.saut', { x: a.x, y: a.y }), gestes: [{ verbe: 'cliquerLaCase', args: [a] }] });
   }
-  for (const trig of triggersEnJeu(scene, () => visible)) {
+  for (const trig of scene.triggers) {
     if (s.flags[`__trigger_${trig.id}`]) continue;
     const sortie = flowEffects(trig.flow).find(estTransition);
     if (!sortie) continue;

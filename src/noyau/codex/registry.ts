@@ -158,6 +158,7 @@ import {
 import { formatManeuverMeasure } from './maneuverMeasure';
 import { metaPourFichier, chargeDiscriminee, noeudDuChamp } from '../../data/schemas/validate';
 import { libelleDuChamp } from './editFields';
+import { pasDuPlan } from '../monde/planDuNiveau';
 // Ordre des arrêts d'une rampe de terrain : SOURCE UNIQUE partagée avec les émetteurs SVG — la fiche
 // Codex lit la rampe dans l'ordre où le rendu la peint, jamais dans l'ordre des clés du Record.
 import { terrainStopsOrdonnes } from '../monde/terrain';
@@ -1901,6 +1902,25 @@ const CODEX_SPECS = {
       },
       ...reverseSections('factions', f.id, bibliotheque, cat),
     ) }, cat)),
+  },
+  plansDeCarriere: {
+    label: 'codex.fiche.plansDeCarriere', group: 'competences',
+    // Une section par niveau, les pas dans l'ordre du plan (`pasDuPlan`), chacun à sa fiche ; le badge dit sa cible. #5600
+    build: (_bibliotheque, cat) => collectionDuCatalogue('plansDeCarriere', cat).map((p) => {
+      const rangees = new Map<number, CodexRow[]>();
+      for (const { niveau, achat, cible } of pasDuPlan(p)) {
+        const rangee = achat.genre === 'talent'
+          ? { ...idRefRow('talents', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.rangVise', { rang: cible }) }
+          : achat.genre === 'competence'
+            ? { ...idRefRow('skills', achat.ref.id, achat.ref.spec, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) }
+            : { ...idRefRow('characteristics', achat.id, undefined, undefined, cat), badge: tr('codex.plan.augmentationsVisees', { avances: cible }) };
+        rangees.set(niveau, [...(rangees.get(niveau) ?? []), rangee as CodexRow]);
+      }
+      return depuisEnveloppe(p, {
+        meta: facts(fact(tr('codex.fiche.carriere'), entreeDe('careers', p.carriere.id, cat)?.label)),
+        sections: sections(...[...rangees].map(([niveau, rows]) => ({ title: tr('codex.plan.niveau', { niveau: String(niveau) }), rows }))),
+      }, cat);
+    }),
   },
   books: {
     label: 'codex.fiche.livres', group: 'monde',
