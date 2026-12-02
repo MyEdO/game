@@ -6,21 +6,23 @@ import {
   canalDAchat,
   competencesMontrees,
   nouvellePartie,
+  objetDuHameau,
   offresDeCarriere,
   prixDuPas,
   recrue,
+  refusDeLObjet,
   selectionDuRoguelite,
   PROFILS,
   type CibleDuPas,
   type PartieDuRoguelite,
   type Heros,
 } from './index';
-import { planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite, suivreLePlan, type EtapeDuPlan } from '../noyau';
+import { equipementManquant, planDuNiveau, porterAuNiveau, progression, poserLesReglesDuRoguelite, suivreLePlan, type EtapeDuPlan } from '../noyau';
 import { memeSpecialisation, planDe, refCouvre } from '../../../../src/noyau';
 import { createHero } from '../../../../src/engine/character';
 import { buildAdvancementView, HORS_COMBAT, casesDuNiveau, type Combatant } from '../../../../src/noyau';
 import { alchimiste4eAvecMetiers, heros4e, jouerLesAchatsAuNoyau, recrue5e, verifierLePrixDuPlan } from './recrue5e.testkit';
-import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
+import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
@@ -48,13 +50,13 @@ function soldat4e(xp: number): { e: PartieDuRoguelite; h: Heros } {
 }
 
 /** Le plan conseillé du héros sous la sélection du roguelite, lu au noyau. */
-const planDuHeros = (h: Heros) => planDuNiveau(h.c, selectionDuRoguelite(h));
+const planDuHeros = (e: PartieDuRoguelite, h: Heros) => planDuNiveau(h.c, selectionDuRoguelite(e, h));
 const totalDe = (etapes: readonly EtapeDuPlan[]) => etapes.reduce((s, x) => s + x.cout, 0);
 /** Le coût des achats d'un suivi jusqu'à son premier passage de niveau compris (`suivreLePlan` recommence au niveau
  *  atteint). */
 const coutDuPremierNiveau = (achats: readonly EtapeDuPlan[]) => totalDe(achats.slice(0, achats.findIndex((a) => a.genre === 'niveau') + 1));
 /** Le plan du héros suivi par l'exécuteur du noyau, sur le canal d'achat du roguelite. */
-const suivre = (e: PartieDuRoguelite, h: Heros) => suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(h));
+const suivre = (e: PartieDuRoguelite, h: Heros) => suivreLePlan(canalDAchat(e, h.c.id), h.c.id, selectionDuRoguelite(e, h));
 
 const CC: CibleDuPas = { genre: 'carac', id: 'capacite-de-combat' };
 const augsCC = (h: Heros) => h.c.charAdvances?.['capacite-de-combat'] ?? 0;
@@ -100,7 +102,7 @@ describe('progression : plan conseillé', () => {
     h.c.talents = [{ talentId: 'oreille-absolue', times: 1 }];
     h.c.skills.push({ id: 'divertissement', spec: 'chant', characteristic: 'sociabilite', advances: 5 });
     const affichee = progression(h.c);
-    const plan = planDuHeros(h);
+    const plan = planDuHeros(e, h);
     expect(affichee.competences).toContainEqual(expect.objectContaining({ ref: { id: 'divertissement', spec: 'chant' }, points: 5 }));
     expect(affichee.talentDuNiveauAcquis).toBe(false);
     expect(plan[0]?.genre).toBe('talent');
@@ -150,12 +152,12 @@ describe('progression : plan conseillé', () => {
     c.skills.push(...musiciens.map((r) => ({ ...r.skill, characteristic: r.characteristic, advances: 5 })));
     expect(progression(c).competencesDeCompletionValidees).toBe(7);
 
-    const plan = planDuHeros(h);
+    const plan = planDuHeros(e, h);
     expect(plan).toHaveLength(5 - cc);
     const joue = jouerLesAchatsAuNoyau(c, [...plan, { genre: 'niveau', fois: 1 }]);
     expect(joue.refus).toBeTruthy();
     const r = suivre(e, h);
-    expect(r).toEqual({ achats: plan, cout: totalDe(plan), refus: joue.refus });
+    expect({ ...r, achats: r.achats.filter((a) => a.genre !== 'objet') }).toEqual({ achats: plan, cout: totalDe(plan), refus: joue.refus });
     const membre = e.heros(h.c.id)!.c;
     expect(membre.careerLevel).toBe(1);
     expect(membre.skills.filter((s) => s.id === 'musicien').map((s) => s.advances)).toEqual([5, 5]);
@@ -164,12 +166,12 @@ describe('progression : plan conseillé', () => {
 
   it('chaque étape de Caractéristique ou de Compétence est un pas, qui finit sur un multiple de cinq', () => {
     for (const p of PROFILS) {
-      const { h } = recrueDe(p.id, 1, 0);
+      const { e, h } = recrueDe(p.id, 1, 0);
       const augs = new Map<string, number>([
         ...progression(h.c).caracs.map((k) => [k.id, k.points] as [string, number]),
         ...progression(h.c).competences.map((k) => [`${k.ref.id}:${k.ref.spec ?? ''}`, k.points] as [string, number]),
       ]);
-      for (const x of planDuHeros(h)) {
+      for (const x of planDuHeros(e, h)) {
         if (x.genre !== 'carac' && x.genre !== 'competence') continue;
         const cle = x.genre === 'carac' ? x.id : `${x.ref.id}:${x.ref.spec ?? ''}`;
         const fin = augs.get(cle)! + x.points;
@@ -182,7 +184,7 @@ describe('progression : plan conseillé', () => {
 
   it('suivi en un clic avec assez de PX, il passe un Soldat de niveau 1 au niveau 2 au prix annoncé', () => {
     const { e, h } = soldat(1, 5000);
-    const plan = planDuHeros(h);
+    const plan = planDuHeros(e, h);
     expect(plan[plan.length - 1]).toMatchObject({ genre: 'niveau' });
     expect(totalDe(plan)).toBeLessThanOrEqual(5000);
     const r = suivre(e, h);
@@ -194,7 +196,7 @@ describe('progression : plan conseillé', () => {
 
   it('avec peu de PX, le plan s’achète dans l’ordre jusqu’à épuisement', () => {
     const { e, h } = soldat(1, 0);
-    const plan = planDuHeros(h);
+    const plan = planDuHeros(e, h);
     const premiere = plan[0];
     h.c.xp = premiere.cout + 1;
     const joue = jouerLesAchatsAuNoyau(h.c, plan);
@@ -210,11 +212,11 @@ describe('progression : plan conseillé', () => {
   });
 
   it('le plan préfère une Compétence utile à Musicien et Pari quand les deux complètent l’exigence', () => {
-    const { h } = soldat(2, 0);
+    const { e, h } = soldat(2, 0);
     const offertes = offresDeCarriere(h).competences;
     expect(offertes.find((k) => k.ref.id === 'musicien')?.utile).toBe(false);
     expect(offertes.find((k) => k.ref.id === 'survie-en-exterieur')?.utile).toBe(true);
-    const etapes = planDuHeros(h).flatMap((x) => (x.genre === 'competence' ? [x.ref] : []));
+    const etapes = planDuHeros(e, h).flatMap((x) => (x.genre === 'competence' ? [x.ref] : []));
     const competences = etapes.map((r) => r.id);
     expect(etapes.filter((r) => !offertes.find((k) => k.ref.id === r.id && k.ref.spec === r.spec)?.utile)).toEqual([]);
     expect(competences).not.toContain('musicien');
@@ -223,14 +225,52 @@ describe('progression : plan conseillé', () => {
 });
 
 describe('progression : plan de carrière', () => {
-  it('le suivi du plan, rejoué tant qu’il passe un niveau, porte le héros relu au niveau que la salle d’armes enseigne', () => {
+  it('le suivi du plan porte le héros relu au niveau que la salle d’armes enseigne', () => {
     const e = nouvellePartie(7000);
     poserLaBourse(e, 1e6); poserLesTrophees(e, 99);
     ameliorer(e, 'relais'); ameliorer(e, 'salle'); ameliorer(e, 'salle');
     const { id } = recrue(e, PROFILS[0]).c;
     e.heros(id)!.c.xp = 1e6;
-    while (suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
     expect(e.heros(id)!.c.careerLevel).toBe(3);
+  });
+
+  it('le suivi achète aux échoppes l’objet traduit du plan qui manque à la recrue et le lui fait porter ; l’objet que la forge ne vend pas encore est sauté, puis acheté quand son palier l’ouvre ; un deuxième suivi ne rachète rien', () => {
+    const e = nouvellePartie(7);
+    poserLaBourse(e, 10_000); poserLesTrophees(e, 10);
+    expect(ameliorer(e, 'salle')).toBeNull();
+    const { id } = recrue(e, PROFILS.find((p) => p.id === 'soldat')!).c;
+    e.heros(id)!.c.xp = 5000;
+    const membre = () => e.heros(id)!;
+    const objetsPris = () => suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, membre())).achats.flatMap((a) => (a.genre === 'objet' ? [a.ref.id] : []));
+    const porte = (ref: string) => {
+      const objet = objetDuHameau(ref)!;
+      const tenus = new Set((membre().c.loadouts ?? []).flatMap((l) => [l.main, l.secondaire]));
+      return (membre().c.items ?? []).some((i) => i.trappingId === objet.id && (objet.genre === 'munition' || objet.genre === 'remede' || i.equipped || tenus.has(i.uid)));
+    };
+    const sautes = () => equipementManquant(membre().c).map(({ ref }) => ({ ref: ref.id, refus: refusDeLObjet(e, membre(), ref.id) }));
+
+    const or = couronnes(e.roster);
+    const pris = objetsPris();
+    expect(membre().c.careerLevel).toBe(2);
+    expect(pris.length).toBeGreaterThan(0);
+    for (const ref of pris) expect(porte(ref), ref).toBe(true);
+    expect(couronnes(e.roster)).toBeLessThan(or);
+    const avant = sautes();
+    expect(avant.length).toBeGreaterThan(0);
+    for (const x of avant) expect(x.refus, x.ref).toBeTruthy();
+    expect(objetsPris()).toEqual([]);
+
+    expect(ameliorer(e, 'forge')).toBeNull();
+    expect(ameliorer(e, 'forge')).toBeNull();
+    const plusTard = objetsPris();
+    expect(plusTard.length).toBeGreaterThan(0);
+    for (const ref of plusTard) {
+      expect(avant.map((x) => x.ref), ref).toContain(ref);
+      expect(porte(ref), ref).toBe(true);
+    }
+    for (const x of sautes()) expect(x.refus, x.ref).toBeTruthy();
+    expect(objetsPris()).toEqual([]);
   });
 
   it('un Talent que le plan de la carrière nomme au niveau de la recrue, offert, retenu et pas encore pris, est pris par son plan et par le suivi', () => {
@@ -238,12 +278,12 @@ describe('progression : plan de carrière', () => {
     for (const p of PROFILS) {
       const { e, h } = recrueDe(p.id, p.niveau, 100_000);
       const niveau = String(h.c.careerLevel ?? 1) as '1';
-      const retenu = selectionDuRoguelite(h);
+      const retenu = selectionDuRoguelite(e, h);
       const nommes = (planDe(h.c)?.talents[niveau] ?? []).flatMap((t) => progression(h.c).talents
         .filter((o) => refCouvre(t, o.ref) && retenu({ genre: 'talent', ref: o.ref }) && !h.c.talents.some((x) => x.talentId === o.ref.id))
         .slice(0, 1).map((o) => o.ref));
       for (const ref of nommes) {
-        expect(planDuHeros(h), `${p.id} ${ref.id}`).toContainEqual(expect.objectContaining({ genre: 'talent', ref }));
+        expect(planDuHeros(e, h), `${p.id} ${ref.id}`).toContainEqual(expect.objectContaining({ genre: 'talent', ref }));
         suivre(e, h);
         expect(e.heros(h.c.id)!.c.talents.some((x) => x.talentId === ref.id && memeSpecialisation(x.spec, ref.spec)), `${p.id} ${ref.id}`).toBe(true);
         pris.push(`${p.id}:${ref.id}`);
@@ -256,13 +296,13 @@ describe('progression : plan de carrière', () => {
 describe('progression : Compétences montrées', () => {
   it('seules les utiles, plus celles « pour le niveau » que le plan conseillé prend', () => {
     for (const p of PROFILS) {
-      const { h } = recrueDe(p.id, 1, 0);
-      const plan = planDuHeros(h).flatMap((x) => (x.genre === 'competence' ? [`${x.ref.id}:${x.ref.spec ?? ''}`] : []));
-      for (const k of competencesMontrees(h)) {
+      const { e, h } = recrueDe(p.id, 1, 0);
+      const plan = planDuHeros(e, h).flatMap((x) => (x.genre === 'competence' ? [`${x.ref.id}:${x.ref.spec ?? ''}`] : []));
+      for (const k of competencesMontrees(e, h)) {
         expect(k.utile !== k.pourLeNiveau, `${p.id} ${k.label}`).toBe(true);
         if (k.pourLeNiveau) expect(plan, `${p.id} ${k.label}`).toContain(`${k.ref.id}:${k.ref.spec ?? ''}`);
       }
-      const montrees = competencesMontrees(h).map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`);
+      const montrees = competencesMontrees(e, h).map((k) => `${k.ref.id}:${k.ref.spec ?? ''}`);
       expect(offresDeCarriere(h).competences.filter((k) => k.utile).every((k) => montrees.includes(`${k.ref.id}:${k.ref.spec ?? ''}`))).toBe(true);
     }
   });
@@ -282,7 +322,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
     const { e, h } = recrue5e(100_000);
     h.c.talents = [];
     expect(progression(h.c).complet).toBe(false);
-    const plan = planDuHeros(h);
+    const plan = planDuHeros(e, h);
     const premiere = plan[0];
     if (premiere?.genre !== 'talent') throw new Error('Le premier achat doit être un Talent.');
     const joue = verifierLePrixDuPlan(h.c, plan);
@@ -297,7 +337,7 @@ describe('progression 5e : le même code, au barème du héros', () => {
 
   it.each([300, 200])('suivi à %i PX par retour, le plan valide le niveau au prix du plan payé en une fois (#5014)', (apport) => {
     const { e, h } = recrue5e(0);
-    const enUneFois = totalDe(planDuHeros(h));
+    const enUneFois = totalDe(planDuHeros(e, h));
     let paye = 0;
     const membre = () => e.heros(h.c.id)!.c;
     for (let retour = 0; retour < 20 && membre().careerLevel === 1; retour++) {

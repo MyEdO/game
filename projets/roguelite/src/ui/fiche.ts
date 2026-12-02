@@ -111,8 +111,8 @@ function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres): string {
 
 /** Le plan conseillé en un clic (`planDuNiveau` sous `J.selectionDuRoguelite`) : son total, et en aperçu ses étapes ;
  *  fermé avec sa raison quand les PX ne paient pas sa première étape. */
-function planConseille(h: J.Heros): string {
-  const etapes = planDuNiveau(h.c, J.selectionDuRoguelite(h));
+function planConseille(e: J.PartieDuRoguelite, h: J.Heros): string {
+  const etapes = planDuNiveau(h.c, J.selectionDuRoguelite(e, h));
   const total = etapes.reduce((s, x) => s + x.cout, 0);
   if (!etapes.length) return '';
   const xp = h.c.xp ?? 0;
@@ -144,7 +144,7 @@ const apercuDeCompetence = (k: Offres['competences'][number]): Apercu => {
 
 /** Les Compétences que la salle d'armes montre (`J.competencesMontrees`), une ligne chacune : la marque de ses
  *  Augmentations, la valeur de son Test et, à la progression (`achats`), le geste de son pas. */
-const competences = (h: J.Heros, o: Offres, achats: boolean) => J.competencesMontrees(h).map((k) =>
+const competences = (e: J.PartieDuRoguelite, h: J.Heros, o: Offres, achats: boolean) => J.competencesMontrees(e, h).map((k) =>
   `<div class="achat${tient(k.points, o.exigence) ? ' faite' : ''}">${k.carac ? `<span class="etiquette rectangle">${esc(k.carac)}</span>` : ''}<span class="n"${apercuDe(apercuDeCompetence(k))}>${esc(k.label)}</span>${k.pourLeNiveau ? '<span class="etiquette pour-le-niveau">pour le niveau</span>' : ''}${marqueDesPoints(k.points, o.exigence)}<span class="val chiffres" data-bulle="Valeur de son Test">${k.valeur}</span>${achats ? pasAAcheter(h, { genre: 'competence', ref: k.ref }, k.label) : ''}</div>`).join('');
 
 /** Le geste d'un Talent du niveau (« Apprendre · prix »), et en aperçu ce qu'il change en combat (`lignesDeLEffet`) quand
@@ -191,10 +191,10 @@ function sortsAApprendre(h: J.Heros): string {
  *  sa voie. La salle d'armes et l'onglet Progression de la fiche le posent tel quel. */
 export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
   const o = J.offresDeCarriere(h);
-  return `<div class="progression"><div class="porteur">${herosEnTete(h)}${bourseDePX(h, o)}${niveauSuivant(e, h, o)}${planConseille(h)}</div>
+  return `<div class="progression"><div class="porteur">${herosEnTete(h)}${bourseDePX(h, o)}${niveauSuivant(e, h, o)}${planConseille(e, h)}</div>
     <div class="colonne"><div class="rub">Caractéristiques</div><div class="caracs">${caracteristiques(h, o, false, true)}</div>
       <div class="rub">Talents ${glose('ceux qui agissent en combat')}</div>${talentsDuNiveau(h, o)}</div>
-    <div class="colonne"><div class="rub">Compétences ${glose('celles qui servent ici')}</div><div class="deux-colonnes">${competences(h, o, true)}</div>${sortsAApprendre(h)}</div></div>`;
+    <div class="colonne"><div class="rub">Compétences ${glose('celles qui servent ici')}</div><div class="deux-colonnes">${competences(e, h, o, true)}</div>${sortsAApprendre(h)}</div></div>`;
 }
 
 /** L'onglet des sorts : ceux qu'il connaît, et la voie que la salle d'armes enseigne. */
@@ -240,7 +240,7 @@ function entreDeuxSalles(e: J.PartieDuRoguelite, h: J.Heros) {
 function panneauGauche(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, enRoute: boolean, progresse: boolean) {
   if (enRoute) return entreDeuxSalles(e, h);
   if (!progresse) return glose(e.expedition ? 'Ce héros attend au hameau.' : 'Relevez la salle d’armes pour augmenter les Compétences.');
-  return `<div class="defile">${competences(h, o, false)}</div>`;
+  return `<div class="defile">${competences(e, h, o, false)}</div>`;
 }
 
 /** Les Talents qu'il porte, seuls ceux qui agissent en combat ; hors du hameau ou salle fermée, où les apprendre. */

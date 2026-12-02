@@ -7,16 +7,12 @@
 // (Blessures infligées, État gagné par la cible, soutien d'un membre du groupe), par voie et niveau puis par sort.
 // Mode `paliers` : chaque rencontre de chaque destination contre le groupe complet attendu à son palier (`attendu`) :
 // un front, un tireur, un soigneur et un lanceur des carrières que le relais du palier ouvre, portés par le plan
-// conseillé au niveau attendu, équipés à la forge du palier (`equiper`), leur voie apprise (`apprendreLaVoie`).
+// conseillé au niveau attendu, son équipement acheté aux échoppes du palier, leur voie apprise (`apprendreLaVoie`).
 // Usage : npx tsx projets/roguelite/balayage.ts <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts paliers <graines> [destination]
 //         npx tsx projets/roguelite/balayage.ts sorts <graines> [essai,essai…]
 import {
   DESTINATIONS,
-  acheterUneArmure,
-  allure,
-  ARMURES_DE_LA_FORGE,
-  armuresEnVente,
   canalDAchat,
   selectionDuRoguelite,
   type Destination,
@@ -44,16 +40,6 @@ export function apprendreLaVoie(e: PartieDuRoguelite, h: Heros): void {
   for (const id of sortsProposes(e.heros(h.c.id)!)) acheter(e, h.c.id, { genre: 'sort', id });
 }
 
-/** Le héros `h` revêt l'armure la plus lourde que la forge lui vend et qu'il accepte (`acheterUneArmure` refuse celle
- *  qui ôte des DR à ses Tests d'Incantation), sans jamais descendre sous celle qu'il porte (`allure`). */
-export function equiper(e: PartieDuRoguelite, h: Heros): void {
-  const portee = allure(h).armure?.poids;
-  for (const id of [...ARMURES_DE_LA_FORGE].reverse()) {
-    if (id === portee) return;
-    if (armuresEnVente(e, h).some((a) => a.id === id) && !acheterUneArmure(e, h.c.id, id)) return;
-  }
-}
-
 /** Ce qu'un groupe complet a atteint quand il part vers la destination de palier `palier` : le niveau de carrière que
  *  la Salle d'armes du même palier enseigne (`niveauMaximal`), et le même palier de la forge (MyEdO/game#4963). */
 export const attendu = (palier: number): { niveau: number; forge: number } => ({ niveau: palier + 1, forge: palier });
@@ -71,9 +57,8 @@ function groupeAttendu(d: Destination, i: number): Combatant[] {
     const offertes = PROFILS.filter((p) => p.role === role && p.relais <= e.batiments.relais);
     const { id } = recrue(e, offertes[i % offertes.length]).c;
     e.heros(id)!.c.xp = 1e6;
-    while (suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
+    suivreLePlan(canalDAchat(e, id), id, selectionDuRoguelite(e, e.heros(id)!));
     apprendreLaVoie(e, e.heros(id)!);
-    equiper(e, e.heros(id)!);
     return e.heros(id)!.c;
   });
 }

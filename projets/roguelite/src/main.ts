@@ -164,7 +164,7 @@ function demarrer(): void {
       case 'plan': return agir(() => {
         const h = etat.roster.find((x) => x.c.id === id);
         if (!h) return 'Héros introuvable.';
-        const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(h));
+        const r = suivreLePlan(J.canalDAchat(etat, id), id, J.selectionDuRoguelite(etat, h));
         const pris = r.achats.map((x) => (x.genre === 'carac' || x.genre === 'competence' ? `${x.label} +${x.points}` : x.label));
         return [pris.length ? `Pris : ${pris.join(', ')} (${r.cout} PX).` : '', r.refus ?? ''].filter(Boolean).join(' ');
       });

@@ -1,7 +1,7 @@
 // Équilibrage : joue des expéditions entières sous node, sans interface, avec une stratégie simple : recruter jusqu'à
 // quatre héros en état de partir (l'engagement est gratuit), soigner, bâtir
-// dans `ORDRE_DES_BATIMENTS` sans entamer `RESERVE`, équiper (`equiper`), suivre le plan conseillé de carrière à chaque
-// retour, apprendre sa voie (`apprendreLaVoie`), partir avec les plus avancés vers la destination la plus lointaine dont
+// dans `ORDRE_DES_BATIMENTS` sans entamer `RESERVE`, suivre le plan conseillé de carrière à chaque retour, son
+// équipement compris, apprendre sa voie (`apprendreLaVoie`), partir avec les plus avancés vers la destination la plus lointaine dont
 // chacun a le niveau attendu (`attendu`), la première tant que le groupe n'est pas complet, avec des potions ; entre les
 // salles, soigner chaque blessé par la Guérison du premier soigneur (`soignerLeGroupe`), prier et boire ; rentrer sous
 // 2 héros valides ou après `rentrerApres` salles. L'état passe par JSON entre deux expéditions, comme une sauvegarde
@@ -16,7 +16,7 @@ import { tableTotale } from '../../src/lib/tableTotale';
 import * as J from './src/jeu';
 import { couronnes } from './src/jeu/bourse.testkit';
 import { poserLesReglesDuRoguelite, sauvegarderLaPartieDuRoguelite, suivreLePlan } from './src/noyau';
-import { apprendreLaVoie, attendu, equiper } from './balayage';
+import { apprendreLaVoie, attendu } from './balayage';
 
 /** L'ordre où la stratégie bâtit, et l'or qu'elle garde pour les soins. */
 const ORDRE_DES_BATIMENTS = ['salle', 'temple', 'forge', 'relais', 'cartographe'] as const;
@@ -85,14 +85,11 @@ function equilibrer(graine0: number, expeditions: number, parties: number, rentr
       voir(e);
       payer('equipement', () => {
         for (const { c: { id } } of e.roster) {
-          equiper(e, e.heros(id)!);
+          suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e, e.heros(id)!));
           if (!J.provisionsPortees(e, e.heros(id)!).length && J.provisionsEnVente(e).some((a) => a.id === 'potion-de-guerison')) J.acheterUneProvision(e, id, 'potion-de-guerison');
         }
       });
-      for (const { c: { id } } of e.roster) {
-        while (suivreLePlan(J.canalDAchat(e, id), id, J.selectionDuRoguelite(e.heros(id)!)).achats.some((a) => a.genre === 'niveau'));
-        apprendreLaVoie(e, e.heros(id)!);
-      }
+      for (const { c: { id } } of e.roster) apprendreLaVoie(e, e.heros(id)!);
       const prets = e.roster.filter((h) => J.disponible(h) && partant(h));
       const groupe = (prets.length ? prets : e.roster.filter((h) => J.disponible(h) && h.c.wounds.current * 2 >= h.c.wounds.max)).sort((a, b) => (b.c.careerLevel ?? 1) - (a.c.careerLevel ?? 1)).slice(0, J.TAILLE_DU_GROUPE);
       const niveau = groupe.length < J.TAILLE_DU_GROUPE ? 1 : Math.min(...groupe.map((h) => h.c.careerLevel ?? 1));

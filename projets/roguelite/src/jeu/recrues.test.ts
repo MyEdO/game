@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import {
   acheter,
   acheterUneArmure,
+  allure,
   ameliorer,
   candidatsAuPalier,
   dieuDe,
@@ -18,7 +19,7 @@ import {
   type PartieDuRoguelite,
   type Heros,
 } from './index';
-import { porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
+import { equipementManquant, porterAuNiveau, poserLesReglesDuRoguelite, progression } from '../noyau';
 import { couronnes, poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
@@ -76,24 +77,25 @@ describe('recrues du relais', () => {
     expect(tir?.munitions?.nombre).toBeGreaterThan(0);
   });
 
-  it('le profil du Répurgateur lui remet une seule arme à feu ou de poing tirée', () => {
+  it('le Répurgateur reçoit l’équipement de son plan à son niveau, sans doublon, et tient une arme de tir munie', () => {
     const e = nouvellePartie(6);
     const profil = profilDe('repurgateur');
     for (let i = 0; i < 6; i++) {
       const h = recrue(e, profil);
-      const tirs = (h.c.items ?? []).filter((x) => x.trappingId === 'pistolet' || x.trappingId === 'arbalete-de-poing');
-      expect(tirs).toHaveLength(1);
-      expect(panoplie(h).tir?.id).toBe(tirs[0].trappingId);
+      expect(equipementManquant(h.c)).toEqual([]);
+      for (const id of ['pistolet', 'balle-et-poudre']) expect((h.c.items ?? []).filter((x) => x.trappingId === id), id).toHaveLength(1);
+      expect(panoplie(h).tir?.munitions?.nombre).toBeGreaterThan(0);
       expect(h.c.items?.find((i) => i.trappingId === 'chapeau' && i.spec === 'en cuir')?.equipped).toBe(true);
     }
   });
 
-  it('le même Répurgateur atteint le niveau 2 sans arme de tir si son profil ne la prévoit pas', () => {
+  it('sans ses possessions de carrière, le Répurgateur tient en main l’arme de tir de son plan, munie', () => {
     const e = nouvellePartie(6);
     const h = recrue(e, { ...profilDe('repurgateur'), possessionsDeCarriere: undefined });
     expect(h.c.careerLevel).toBe(2);
-    expect(h.c.items?.some((i) => i.trappingId === 'pistolet' || i.trappingId === 'arbalete-de-poing')).toBe(false);
-    expect(panoplie(h).tir).toBeUndefined();
+    expect(equipementManquant(h.c)).toEqual([]);
+    expect(panoplie(h).tir?.id).toBe('pistolet');
+    expect(panoplie(h).tir?.munitions?.nombre).toBeGreaterThan(0);
   });
 
   it('le Tueur tient sa hache de carrière ; Maniement de deux armes acquis, sa meilleure autre arme à une main va en main secondaire', () => {
@@ -168,12 +170,12 @@ describe('forge : l’armure qui gêne l’Incantation', () => {
     return { e, h };
   }
 
-  it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne, le Chamane la légère', () => {
+  it('l’armure se refuse sur ce que le héros porterait : l’Alchimiste porte la moyenne de son plan, le Chamane la légère', () => {
     const alchimiste = mage('alchimiste');
-    expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-moyenne')).toBeNull();
+    expect(allure(alchimiste.h).armure?.poids).toBe('armure-moyenne');
     expect(acheterUneArmure(alchimiste.e, alchimiste.h.c.id, 'armure-legere')).toMatch(/^Armure légère : −1 DR/);
     const chamane = mage('chamane');
-    expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-legere')).toBeNull();
+    expect(allure(chamane.h).armure?.poids).toBe('armure-legere');
     const or = couronnes(chamane.e.roster);
     expect(acheterUneArmure(chamane.e, chamane.h.c.id, 'armure-moyenne')).toMatch(/^Armure moyenne : −2 DR/);
     expect(couronnes(chamane.e.roster)).toBe(or);

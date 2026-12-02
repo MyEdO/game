@@ -495,6 +495,7 @@ export { buildAdvancementView, type TalentDesigne } from './monde/advancement';
 export {
   budgetDeDevis,
   butDuPas,
+  equipementManquant,
   exigenceDuNiveau,
   HORS_COMBAT,
   niveauSuivant,

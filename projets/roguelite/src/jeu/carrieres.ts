@@ -21,15 +21,16 @@ import {
 import { estUtile, TALENTS_HORS_DU_COMBAT, voieDe } from './valeurs';
 import { PartieDuRoguelite, Heros } from './etat';
 import { auNoyau, heros } from './outils';
-import { panoplie, prendreSesArmes } from './boutiques';
+import { acheterUnObjet, panoplie, prendreSesArmes, refusDeLObjet } from './boutiques';
 
 /** Le plus haut niveau de carrière que la salle d'armes ouvre (0 : fermée). */
 export const niveauMaximal = (e: PartieDuRoguelite): number => (e.batiments.salle ? e.batiments.salle + 1 : 0);
 
 
-/** Ce que le roguelite fait jouer (`SelectionDuJeu`) : les Compétences utiles (`estUtile`), le Talent de la voie du
- *  héros à sa spécialisation, sinon les Talents de combat hors `TALENTS_HORS_DU_COMBAT`, toutes les Caractéristiques. */
-export function selectionDuRoguelite(h: Heros): SelectionDuJeu {
+/** Les achats de progression que la salle d'armes fait jouer au héros : les Compétences utiles (`estUtile`), le Talent
+ *  de sa voie à sa spécialisation, sinon les Talents de combat hors `TALENTS_HORS_DU_COMBAT`, toutes les
+ *  Caractéristiques. */
+function retenuALaSalle(h: Heros): (achat: Exclude<Parameters<SelectionDuJeu>[0], { genre: 'objet' }>) => boolean {
   const voie = voieDe(h.c.career, h.c);
   return (achat) => {
     if (achat.genre === 'carac') return true;
@@ -39,11 +40,18 @@ export function selectionDuRoguelite(h: Heros): SelectionDuJeu {
   };
 }
 
+/** Ce que le roguelite fait jouer au héros `h` (`SelectionDuJeu`) : ce que la salle d'armes retient (`retenuALaSalle`),
+ *  et l'objet que le hameau lui remet, traduit, à son palier (`refusDeLObjet`), relu au héros de la partie. */
+export function selectionDuRoguelite(e: PartieDuRoguelite, h: Heros): SelectionDuJeu {
+  const retenu = retenuALaSalle(h);
+  return (achat) => (achat.genre === 'objet' ? !refusDeLObjet(e, e.heros(h.c.id)!, achat.ref.id) : retenu(achat));
+}
+
 /** Les offres de carrière avec leurs usages dans le roguelite : les Talents que sa sélection retient, celui de la voie
  *  sous le nom de la voie. */
 export function offresDeCarriere(h: Heros): Omit<Progression, 'competences'> & { competences: (OffreDeCompetence & { utile: boolean })[] } {
   const p = progression(h.c);
-  const retenu = selectionDuRoguelite(h);
+  const retenu = retenuALaSalle(h);
   const voie = voieDe(h.c.career, h.c);
   return {
     ...p,
@@ -139,15 +147,16 @@ export function effetDeLAvancement(h: Heros, a: Avancement) {
 
 /** Les Compétences que la Salle d'armes montre : les utiles de la carrière, puis les autres que le plan conseillé
  *  prend pour compléter le niveau (`pourLeNiveau`). */
-export function competencesMontrees(h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
-  const plan = planDuNiveau(h.c, selectionDuRoguelite(h));
+export function competencesMontrees(e: PartieDuRoguelite, h: Heros): (ReturnType<typeof offresDeCarriere>['competences'][number] & { pourLeNiveau: boolean })[] {
+  const plan = planDuNiveau(h.c, selectionDuRoguelite(e, h));
   const prise = (ref: { id: string; spec?: string }) => plan.some((x) => x.genre === 'competence' && x.ref.id === ref.id && memeSpecialisation(x.ref.spec, ref.spec));
   return offresDeCarriere(h).competences.filter((k) => k.utile || prise(k.ref)).map((k) => ({ ...k, pourLeNiveau: !k.utile }));
 }
 
-/** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie et
- *  l'achat du roguelite (`acheter`), qui garde ses refus propres. */
+/** Le canal d'achat du héros `heroId` que suit l'exécuteur du plan du noyau (`suivreLePlan`) : l'état de la partie, et
+ *  l'achat du roguelite, qui garde ses refus propres : l'objet aux échoppes du hameau (`acheterUnObjet`), le reste à la
+ *  salle d'armes (`acheter`). */
 export const canalDAchat = (e: PartieDuRoguelite, heroId: string): CanalDAchat => ({
   etat: () => e.etat,
-  acheter: (a) => (a.genre === 'objet' ? 'La salle d’armes ne vend pas d’objet.' : acheter(e, heroId, a)),
+  acheter: (a) => (a.genre === 'objet' ? acheterUnObjet(e, heroId, a.ref.id) : acheter(e, heroId, a)),
 });
