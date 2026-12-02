@@ -66,4 +66,5 @@ export const EXEMPTIONS_MOBILIER = [
   { fichier: "Source/Lustria/07 - Olde Weirde's Incunabulum.md", ancre: /Looking around I could see the entire plan/, jetons: 1, raison: PRONOM, date: '2026-11-30' },
   { fichier: "Source/Lustria/07 - Olde Weirde's Incunabulum.md", ancre: /One building was still under construction\. I could/, jetons: 1, raison: PRONOM, date: '2026-11-30' },
   { fichier: "Source/Lustria/07 - Olde Weirde's Incunabulum.md", ancre: /The room was lit by means of shafts/, jetons: 1, raison: PRONOM, date: '2026-11-30' },
+  { fichier: "Source/Warhammer v4 - Aventures a Ubersreik II/25 - Mener l'enquete.md", ancre: /^Numéro XII, Volume IV/, jetons: 1, raison: 'numéro de volume « Volume IV » de l’en-tête du Trakt imprimé (PDF 56), mot du livre', date: '2026-12-01' },
 ]

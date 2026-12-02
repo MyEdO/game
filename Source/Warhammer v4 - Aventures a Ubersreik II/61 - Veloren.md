@@ -1,0 +1,12 @@
+*Pages PDF 105*
+
+## <span id="page-104-0" data-folio="104"></span>**VELOREN**
+
+Le hameau de Veloren se trouve juste à l'extérieur des murs du château de Neufaljung. Autrefois, c'était un petit village tranquille, peuplé principalement de fermiers et de petits négociants au service du château. L'auberge du Bateau Blanc était le cœur de la communauté.
+
+Quand les Jungfreud sont retournés à Roche Noire, ils ont amené des centaines de réfugiés avec eux. Ils ont installé leurs tentes et leurs cabanes, transformant Veloren en une petite île de bâtiments permanents entourée d'une mer d'humains en colère. Depuis, les tentes sont devenues les habitations des ouvriers bâtissant les défenses du Duc, des soldats qui ne peuvent être logés dans les baraquements, et d'une horde de colporteurs, d'opportunistes et de suiveurs de camps qui se sont retrouvés dans ces bâtiments « temporaires ».
+
+### LA CROISADE À DEUX SOUS
+
+- La dirigeante officieuse de Veloren est Brecht « la râleuse », une agitatrice redoutable qui tenait autrefois un étal de poissons à Ubersreik. Elle s'est très bien sortie de ce bouleversement mais s'inquiète du fait que les autres s'habituent à cette nouvelle situation. C'est pourquoi elle attise une nouvelle haine envers Altdorf et espère mener une croisade populaire à Ubersreik afin que les villageois puissent récupérer leurs maisons, et ce, que le Duc les soutienne ou non. Ils courent droit au massacre, à moins que les Personnages décident d'intervenir.
+- Deux monolithes sculptés se dressent de chaque côté du pont de pierre qui enjambe la Ruhig. Ils datent de l'époque des Trois Empereurs et représentent des armées opposées se faisant face de part et d'autre de la rivière. Rien n'indique qui est représenté sur chaque monument : un côté est plus sauvage et barbu, tandis que l'autre est discipliné avec des rangs de lanciers bien ordonnés. Un matin, un initié ulricain de passage est retrouvé gisant au pied du deuxième monument, transpercé d'une lance dans la poitrine avec une précision minutieuse. Contre le monument de la « horde sauvage » se trouvent les restes d'un prêtre sigmarite étranger. Son corps semble avoir été déchiqueté par des loups. Il n'y a pas grand-chose à ajouter, jusqu'à ce qu'un fermier découvre une tombe dérangée remplie des ossements de soldats morts depuis des siècles. Se pourrait-il que les morts eux-mêmes soient revenus à la vie pour poursuivre la bataille qui les a vus périr ?

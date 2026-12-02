@@ -71,9 +71,7 @@ Reste également la question du jabberslythe. Il a battu en retraite pour se rep
 *Hémorragique* et 1 État *Sonné*), d'un Nez cassé (2 États *Hémorragique*) et de Côtes cassées (−10 aux Tests basés sur l'**Agilité**). À mesure que le temps s'écoulera, le jabberslythe récupérera graduellement de ses blessures.
 
 
-<span id="page-35-0"></span>
-
-|                     | CHRONOLOGIE                                                                                                                                                              |                                                   |  |  |  |
+<span id="page-35-0"></span>|                     | CHRONOLOGIE                                                                                                                                                              |                                                   |  |  |  |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------|--|--|--|
 | Temps de jeu écoulé | Évènements se produisant dans le village                                                                                                                                 | Blessures du jabberslythe                         |  |  |  |
 | 15 min              |                                                                                                                                                                          | 18                                                |  |  |  |
@@ -108,9 +106,7 @@ La plupart des bâtiments de Gotheim sont de pauvres chaumières paysannes compo
 Un grand alambic en cuivre se dresse à côté de l'une des chaumières intactes, au nord du village. C'est la résidence d'Emil Brauer, le brasseur local. Il a survécu à l'attaque, et peut être trouvé dans la forge.
 
 
-<span id="page-36-0"></span>
-
-# **L'auberge de la Reine rouge**
+# <span id="page-36-0"></span>**L'auberge de la Reine rouge**
 
 La Reine rouge est une grande auberge à deux étages, adjacente à une écurie. Il s'agit d'un impressionnant bâtiment à colombages, décoré de frises comiques représentant des bêtes fabuleuses en état d'ébriété. L'enseigne de l'auberge arbore une illustration fantaisiste de l'impératrice Béatrice tenant le marteau et le sceptre, symboles du pouvoir impérial.
 
