@@ -347,7 +347,7 @@ export async function commandeSession(argv, { stdout = process.stdout, stdin = p
   if (options.json || options.action !== 'lister') stdout.write(`${JSON.stringify(resultat, null, 2)}\n`)
   else {
     for (const a of resultat.anomalies) stdout.write(`ANOMALIE : ${a.fichier} — ${a.raison}\n`)
-    for (const c of resultat.cartes) stdout.write(`${c.sessionId} · #${c.ticket ?? '—'} · ${c.nom ?? '—'} · ${c.etatMesure} · âge ${Math.round(c.ageMs / 1000)}s · ${c.worktree ?? '—'}\n`)
+    for (const c of resultat.cartes) stdout.write(`${c.sessionId} · #${c.ticket ?? '—'} · ${c.nom ?? '—'} · ${c.etatMesure}${c.limite ? ` (depuis ${c.limite.depuis}, reprise ${c.limite.repriseA ?? c.limite.texte}${c.limite.relanceProgrammee ? ', relance programmée' : ''})` : ''} · âge ${Math.round(c.ageMs / 1000)}s · ${c.worktree ?? '—'}\n`)
     for (const p of resultat.nonInscrits) stdout.write(`${p.pid} · ${p.nom} · NON INSCRIT · arrêt refusé\n`)
   }
   return code

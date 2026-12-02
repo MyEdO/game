@@ -33,7 +33,7 @@ const PERCEPTION = { id: 'perception' } as const;
 
 /** Joue `geste` sur une partie du groupe `party` lancée dans `scene`, à la cadence `cadence`, puis la ferme. */
 function avecUnePartie(party: Combatant[], cadence: Cadence, geste: (partie: Partie) => void, lancement: Partial<Parameters<Partie['lancer']>[0]> = {}): void {
-  const partie = creerPartie(etatInitialDuJeu(), { graine: 11, catalogue: composerLeJeu({}), cadence, desFixes: false, persisterLeHeros: () => {} });
+  const partie = creerPartie(etatInitialDuJeu(), { graine: 11, catalogue: composerLeJeu({ regles: {} }), cadence, desFixes: false, persisterLeHeros: () => {} });
   try {
     testsJetes(partie, partie.lancer({ party, scene: testScene(), projet: null, ...lancement }));
     geste(partie);
@@ -156,7 +156,7 @@ describe('porte du lancement : un projet d’une forme que la porte du projet re
   it.each(Object.entries(FAUTIVES))('%s : refusé à `lancer` en ProjetRefuse de cause « schema », à son entité, avant toute écriture', (id, fautive) => {
     const scene = testScene();
     scene.entities = [...scene.entities, { id, kind: 'prop', decor: { id: 'autel' }, pos: { x: 8, y: 7 }, usable: { actions: [fautive] } } as never];
-    const partie = creerPartie(etatInitialDuJeu(), { graine: 11, catalogue: composerLeJeu({}), cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
+    const partie = creerPartie(etatInitialDuJeu(), { graine: 11, catalogue: composerLeJeu({ regles: {} }), cadence: 'auto', desFixes: false, persisterLeHeros: () => {} });
     try {
       expect(() => partie.lancer({ party: groupe(), scene, projet: null })).toThrow(ProjetRefuse);
       let refus: ProjetRefuse | undefined;

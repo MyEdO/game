@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { catalogueDu } from '../engine/catalogueDu';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -19,7 +19,10 @@ import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { composeRollLabel } from './rollSeam';
 import { t } from '../i18n';
-import { byId, findVehicleById, refLabel, resolveStake, voyageStakeRef, STAKES, regles } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { interpolerLEnjeu, texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { creditBourse, totalDesBourses } from './bourseFlow';
 import { fromBrass, toBrass } from '../engine/money';
 import { devisDeTrajet, refusDeDepart } from './travelFlow';
@@ -51,8 +54,6 @@ import { texteDe, jetDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 
-const VOYAGE_STAKES = STAKES.filter((e) => e.cascade === 'voyage');
-
 /**
  * VOYAGE FLUVIAL (MSRC 7) — la descente du Reik en barge JOUÉE jour par jour. Depuis la Phase B, TOUS
  * les jets du JOUR (Agilité, Navigation, Louvoyage, sauvegardes de vent, évitement des périls)
@@ -64,6 +65,14 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
+const enjeuxDeVoyage = () => get().catalogue['stakes.json'].filter((e) => e.cascade === 'voyage');
+
+function enjeuDe(etape: CascadeStep['stake']) {
+  if (!etape || !('key' in etape)) throw new Error('Enjeu attendu dans le catalogue');
+  const contenu = garanti(texteDeLEnjeu(etape.key, get().catalogue), etape.key.kind, 'enjeu');
+  return { text: interpolerLEnjeu(etape, contenu.texte), foyer: contenu.foyer };
+}
+
 
 function skill(c: Combatant, skillId: string, advances: number, spec?: string): void {
   const ex = c.skills.find((s) => s.id === skillId && (s.spec ?? null) === (spec ?? null));
@@ -162,7 +171,7 @@ it('le devis et la journée lisent le même profil fluvial dans le catalogue de 
   ouvrirLeBanc({ catalogue: origine });
   const trajet = garanti(get().worldMap, 'r-reik', 'carte du voyage').routes[0];
   const catalogueDeLaBarge = (vitesse: number, blessures: number) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'vehicles.json': origine['vehicles.json'].map((fiche) => fiche.id === 'barge-fluviale' ? {
       ...fiche,
       hull: { ...fiche.hull!, char: { ...fiche.hull!.char, B: blessures } },
@@ -196,7 +205,7 @@ it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le ca
     const ordre = version === 'A' ? ['calme', 'leger', 'modere', 'fort', 'tres-fort'] : ['calme', 'modere', 'leger', 'fort', 'tres-fort'];
     const directions = version === 'A' ? ['arriere', 'cote', 'contraire'] : ['contraire', 'cote', 'arriere'];
     return catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent fluvial de test', abbr: 'TEST', language: 'VF', folder: null }],
       'river-navigation.json': {
         ...doc, source,
@@ -267,7 +276,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
   const doc = origine['river-navigation.json'];
   const source = { book: 'livre-des-effets-fluviaux', page: 1 };
   const catalogueDesEffets = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Effets fluviaux de test', abbr: 'TEST', language: 'VF', folder: null }],
     'river-navigation.json': {
       ...doc, source,
@@ -323,7 +332,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(nav.difficulty).toBe(difficulte);
     expect(malus(nav).map((m) => [m.ref, m.value])).toEqual(second ? [[RULE_REF['navigation-derive'], -30]] : []);
     expect(get().travelPlan?.river?.day).toMatchObject({ baseKm: 40, pourcentageDuVent: second ? 0 : 25, forceDrift: second });
-    expect(nav.stake).toEqual(voyageStakeRef('fleuve-navigation', { driftKm: second ? 16 : 10, driftPct: second ? 40 : 25 }));
+    expect(nav.stake).toEqual(stakeRef('voyage', 'fleuve-navigation', { values: { driftKm: second ? 16 : 10, driftPct: second ? 40 : 25 } }, cat));
 
     const vent = vi.spyOn(battleRng(), 'int').mockImplementation(deFixe(8).int);
     try {
@@ -345,7 +354,7 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(tack.difficulty).toBe(louvoyage);
     expect(tack.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[louvoyage]);
     expect(tack.meta?.savoir).toBe(savoir);
-    expect(tack.stake).toEqual(voyageStakeRef('fleuve-louvoyage', { pourcentageDuVent: second ? 30 : 10 }));
+    expect(tack.stake).toEqual(stakeRef('voyage', 'fleuve-louvoyage', { values: { pourcentageDuVent: second ? 30 : 10 } }, cat));
     const navigation = etapeDeCote('fleuveNavigation');
     expect(navigation.actorId).toBe(nav.actorId);
     expect(navigation.meta?.savoir).toBe(savoir);
@@ -355,9 +364,9 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(get().travelPlan?.river?.day?.forceDrift).toBe(!second);
 
     const obstacles = jour('leger', 'arriere', true);
-    expect(obstacles('fleuveReparationDeCommande').stake).toEqual(voyageStakeRef('fleuve-reparation-greement', {
+    expect(obstacles('fleuveReparationDeCommande').stake).toEqual(stakeRef('voyage', 'fleuve-reparation-greement', { values: {
       malusDeDerive: derive, malusHorsDeControle: horsDeControle,
-    }));
+    } }, cat));
     const verif = obstacles('fleuveTestDePeril');
     expect(verif.meta).toMatchObject({ navDerive: true, navHorsDeControle: true });
     const evitement = garanti(appliquer(verif)?.insert?.find((s) => s.kind === 'fleuvePerilNavigation'), verif.id, 'évitement');
@@ -372,15 +381,15 @@ it('applique au même équipage les effets, les malus et le redressement du cata
     expect(greement.difficulty).toBe(voile);
     expect(greement.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[voile]);
     expect(greement.meta?.savoir).toBe(savoir);
-    expect(greement.stake).toEqual(voyageStakeRef('fleuve-preserver-greement', { malusHorsDeControle: horsDeControle }));
+    expect(greement.stake).toEqual(stakeRef('voyage', 'fleuve-preserver-greement', { values: { malusHorsDeControle: horsDeControle } }, cat));
     const chavirage = jour('tres-fort', 'cote')('fleuveChavirage');
     expect(chavirage.difficulty).toBe(voile);
     expect(chavirage.target).toBe(pilote.value + DIFFICULTY_MODIFIERS[voile]);
     expect(chavirage.meta?.savoir).toBe(savoir);
-    expect(chavirage.stake).toEqual(voyageStakeRef('fleuve-chavirage', { rounds: 2 }));
+    expect(chavirage.stake).toEqual(stakeRef('voyage', 'fleuve-chavirage', { values: { rounds: 2 } }, cat));
     const premier = garanti(appliquer(chavirage, -6)?.insert?.find((s) => s.kind === 'fleuveRedressement'), chavirage.id, 'premier round');
     expect(premier.difficulty).toBe(redressement);
-    expect(premier.stake).toEqual(voyageStakeRef('fleuve-redressement', { nextPenalty: cumul, rounds: 2 }));
+    expect(premier.stake).toEqual(stakeRef('voyage', 'fleuve-redressement', { values: { nextPenalty: cumul, rounds: 2 } }, cat));
     expect(malus(premier)).toEqual([]);
     expect(premier.meta?.savoir).toBe(savoir);
     const cible = pilote.value + DIFFICULTY_MODIFIERS[redressement];
@@ -509,7 +518,7 @@ describe('cascade du JOUR fluvial — tous les jets sont influençables (purpose
     ['barque-fluviale', { id: 'ramer' }, 24],
   ] as const)('le navire de campagne %s ouvre le Test de Navigation avec un seul pilote', (vehicleId, competence, baseKm) => {
     const pilote = get().party[0];
-    const effectifNominal = findVehicleById(vehicleId)!.ship!.crew;
+    const effectifNominal = entreeDe('vehicles', vehicleId, get().catalogue)!.ship!.crew;
     set({
       party: [pilote],
       vessel: { uid: 'navire-1', vehicleId, crewLost: effectifNominal, morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
@@ -617,7 +626,7 @@ it('l’évitement et les Dégâts d’échouage suivent le catalogue de la mêm
   const perils = origine['river-perils.json'];
   const debris = perils.perils.find((peril) => peril.id === 'debris')!;
   const catalogueDuPeril = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'river-perils.json': {
       ...perils,
       perils: [{ ...debris, label: variante ? 'Arbres charriés' : 'Débris flottants',
@@ -993,13 +1002,13 @@ describe('péril fluvial — la ligne du Test d’évitement nomme la Compétenc
     const check = built.steps.find((s) => s.kind === 'fleuveTestDePeril')!;
     expect(check, 'le pas de vérification du péril existe').toBeTruthy();
     // Barge gréée → compétence Voile (Chaland), `ship.sail.spec` ; le libellé vient du CATALOGUE, jamais d'un littéral.
-    expect(check.meta?.navLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }));
+    expect(check.meta?.navLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue));
 
     seedBattleRng(2);
     const out = applierDe('fleuveTestDePeril')!(get, set, check, undefined, { steps: [check], index: 0 });
     const nav = out?.insert?.find((s) => s.kind === 'fleuvePerilNavigation');
     expect(nav, 'le Test d’évitement est inséré (barreur présent, péril à 100 %)').toBeTruthy();
-    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }));
+    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue));
     expect(nav!.rollLabel).not.toBe(''); // la ligne ne peut plus s'afficher sans nom de Compétence
   });
 
@@ -1016,7 +1025,7 @@ describe('péril fluvial — la ligne du Test d’évitement nomme la Compétenc
     const out = applierDe('fleuveTestDePeril')!(get, set, legacy, undefined, { steps: [legacy], index: 0 });
     const nav = out?.insert?.find((s) => s.kind === 'fleuvePerilNavigation');
     expect(nav, 'le Test d’évitement s’insère aussi sur le chemin legacy').toBeTruthy();
-    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' })); // dérivé du bateau EN COURS
+    expect(nav!.rollLabel).toBe(refLabel('skills', { id: 'voile', spec: 'chaland' }, undefined, get().catalogue)); // dérivé du bateau EN COURS
     expect(nav!.rollLabel).not.toBe('');
   });
 });
@@ -1203,9 +1212,9 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
       expect(s.stake, `étape ${s.kind} sans enjeu`).toBeTruthy();
       // Le gabarit de la donnée est la SOURCE : aucun trou non rempli ne sort à l'écran (le résolveur
       // UNIQUE jette sur un trou sans valeur — on vérifie ici le texte RENDU).
-      expect(resolveStake(s.stake!).text).not.toMatch(/\{[a-zA-Z]+\}/);
+      expect(enjeuDe(s.stake!).text).not.toMatch(/\{[a-zA-Z]+\}/);
       const cle = s.stake && 'key' in s.stake ? s.stake.key : undefined;
-      expect(cle?.dataset === 'voyage' && VOYAGE_STAKES.some((e) => e.id === cle.kind), `étape ${s.kind} : enjeu hors du catalogue du voyage`).toBe(true);
+      expect(cle?.dataset === 'voyage' && enjeuxDeVoyage().some((e) => e.id === cle.kind), `étape ${s.kind} : enjeu hors du catalogue du voyage`).toBe(true);
     }
   });
 
@@ -1218,7 +1227,7 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const tack = built.steps.find((s) => s.kind === 'fleuveVirementDeBord');
     expect(tack, 'le louvoyage est bien au programme du jour').toBeTruthy();
-    expect(resolveStake(tack!.stake!).text).toMatch(/^Réussi : \+\d+ % de vitesse ; échec : \+0 %\.$/);
+    expect(enjeuDe(tack!.stake!).text).toMatch(/^Réussi : \+\d+ % de vitesse ; échec : \+0 %\.$/);
   });
 
   it('les valeurs CALCULÉES entrent dans le gabarit (dérive en km, % de vent)', () => {
@@ -1227,15 +1236,14 @@ describe('enjeu des étapes de voyage — data-driven, valeurs calculées (#1117
     set({ travelPlan: { ...plan, river: { ...plan.river!, windForce: 'leger', windDir: 'arriere' } } });
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const nav = built.steps.find((s) => s.kind === 'fleuveNavigation')!;
-    expect(resolveStake(nav.stake!).text).toMatch(/dérive \d+ km en aval \(25 % de la vitesse\)/); // km calculé, % de la donnée
+    expect(enjeuDe(nav.stake!).text).toMatch(/dérive \d+ km en aval \(25 % de la vitesse\)/); // km calculé, % de la donnée
   });
 
   it('le gabarit qui manque une valeur JETTE (la donnée et le flux ne divergent pas en silence)', () => {
-    expect(() => resolveStake(voyageStakeRef('fleuve-navigation'))).toThrow(/driftKm/);
+    expect(() => enjeuDe(stakeRef('voyage', 'fleuve-navigation', undefined, get().catalogue))).toThrow(/driftKm/);
     // FAIL-CLOSED à l'autre bout : demander l'enjeu d'un `kind` SANS gabarit JETTE — une étape muette
     // en silence est exactement ce que #1117 supprime.
-    // @ts-expect-error — `kind-inexistant` n'est l'id d'aucun enjeu de voyage
-    expect(() => voyageStakeRef('kind-inexistant')).toThrow(/aucune entrée d'enjeu/);
+    expect(() => stakeRef('voyage', 'kind-inexistant', undefined, get().catalogue)).toThrow(/aucune entrée d'enjeu/);
   });
 });
 
@@ -1252,15 +1260,15 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
     const built = buildRiverDayCascade(get, set, get().worldMap!.routes[0]);
     const jets = built.steps.filter((s) => s.target != null);
     for (const s of jets) {
-      const rule = resolveStake(s.stake!).rule;
+      const rule = enjeuDe(s.stake).foyer;
       expect(rule, `étape ${s.kind} sans renvoi de règle`).toBeTruthy();
-      expect(rule!.category).toBe('regles');
+      expect(rule!.type).toBe('regle');
     }
   });
 
   it('aucune fiche de navigation ORPHELINE (chacune est référencée par ≥1 gabarit)', () => {
-    const referencees = new Set(VOYAGE_STAKES.flatMap((e) => (e.rule?.type === 'regle' ? [e.rule.id] : [])));
-    const navigation = regles.filter((r) => r.id.startsWith('navigation-'));
+    const referencees = new Set(enjeuxDeVoyage().flatMap((e) => (e.rule?.type === 'regle' ? [e.rule.id] : [])));
+    const navigation = get().catalogue['regles.json'].filter((r) => r.id.startsWith('navigation-'));
     expect(navigation.length).toBeGreaterThan(0);
     for (const f of navigation) expect(referencees.has(f.id), `fiche orpheline : ${f.id}`).toBe(true);
   });
@@ -1268,9 +1276,9 @@ describe('renvoi Codex au niveau ÉTAPE (#1117)', () => {
   it('les fiches créées portent leur SOURCE (livre + folio + ligne)', () => {
     // Périmètre : les fiches derrière les enjeux FLUVIAUX (`fleuve-*`) — le catalogue d'enjeux sert aussi
     // la mer, dont les fiches viennent d'un autre livre.
-    const ids = new Set(VOYAGE_STAKES.filter((s) => s.id.startsWith('fleuve-')).flatMap((s) => (s.rule?.type === 'regle' ? [s.rule.id] : [])));
+    const ids = new Set(enjeuxDeVoyage().filter((s) => s.id.startsWith('fleuve-')).flatMap((s) => (s.rule?.type === 'regle' ? [s.rule.id] : [])));
     expect(ids.size, 'des étapes fluviales portent bien une fiche').toBeGreaterThan(0);
-    for (const f of regles.filter((r) => ids.has(r.id))) {
+    for (const f of get().catalogue['regles.json'].filter((r) => ids.has(r.id))) {
       expect(f.source.book).toBe('mort-sur-le-reik-compagnon');
       expect(f.source.page).toBeGreaterThan(0);
       expect(f.source.note).toMatch(/^MSRC 7 l\.\d+(?:-\d+)?$/);
@@ -1364,7 +1372,7 @@ describe('#1111 — le libellé de l’étape de Navigation est celui de `compos
     const coque = get().travelPlan!.vehicle!;
     const competence = propulsionDuNavire(coque.creatureId, coque.upgrades, 'fluvial')!.competence;
     expect(nav.label).toBe(composeRollLabel(undefined, t('step.navigation'), { skill: competence }));
-    expect(nav.label).toBe(`Navigation (${refLabel('skills', { id: competence.id, spec: competence.spec })})`);
+    expect(nav.label).toBe(`Navigation (${refLabel('skills', { id: competence.id, spec: competence.spec }, undefined, get().catalogue)})`);
   });
 });
 
@@ -1395,7 +1403,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
     const h = charpentier();
     expect(testValue(h, { skill: { id: 'metier', spec: 'charpentier' } }), 'par id : Dextérité 30 + 30 avances').toBe(60);
     // Le cas FAUTIF, gardé comme contre-preuve : la demande par libellé rend la carac NUE (silencieusement).
-    const libelle = byId('skill', 'metier')?.specs?.find((s) => s.id === 'charpentier')?.label;
+    const libelle = entreeDe('skills', 'metier', get().catalogue)?.specs?.find((s) => s.id === 'charpentier')?.label;
     expect(testValue(h, { skill: { id: 'metier', spec: libelle } }), 'par libellé : la compétence est réputée absente').toBe(30);
   });
 
@@ -1407,7 +1415,7 @@ describe('#1341 — la spec d’un Test se demande par ID (la donnée en stocke 
   });
 
   it('la spec demandée par le flux fluvial EXISTE dans `skills.json` (id, pas libellé)', () => {
-    const specs = byId('skill', 'metier')?.specs ?? [];
+    const specs = entreeDe('skills', 'metier', get().catalogue)?.specs ?? [];
     for (const id of ['construction-de-bateaux', 'charpentier']) {
       expect(specs.some((s) => s.id === id), `spec « ${id} » absente de skills.json`).toBe(true);
     }

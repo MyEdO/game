@@ -10,16 +10,50 @@ import {
   panoplie,
   recrue,
   sortsProposes,
+  ACTIONS_A_JET,
+  ARMES_DE_LA_FORGE,
+  ARMURES_DE_LA_FORGE,
+  DESTINATIONS,
+  ESPECES_RECRUTEES,
+  GROUPE_DES_REMEDES,
+  MIRACLE_DE_L_HOSPICE,
+  PRIERE_DE_SOIN,
   PROFILS,
+  REMEDES_DE_L_HOSPICE,
   SORTS_DES_VOIES,
   SORTS_MINEURS,
+  VIVRES_DU_DEPART,
 } from './index';
-import { sortsDeLaVoie, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite } from '../noyau';
+import { sortsDeLaVoie, nomDeSort, porterAuNiveau, poserLesReglesDuRoguelite, JEU_DU_ROGUELITE } from '../noyau';
+import { entreeDe, type Catalogue } from '../../../../src/noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
 const profilDe = (id: string) => PROFILS.find((p) => p.id === id)!;
+
+/** Chaque offre de `valeurs.ts`, nommée, avec le dataset de ses ids. MyEdO/game#5232 */
+const OFFRES: readonly (readonly [nom: string, cle: Parameters<typeof entreeDe>[0], ids: readonly string[]])[] = [
+  ['PROFILS', 'careers', PROFILS.map((p) => p.id)],
+  ['SORTS_MINEURS', 'spells', SORTS_MINEURS],
+  ['SORTS_DES_VOIES', 'spells', Object.values(SORTS_DES_VOIES).flatMap((niveaux) => Object.values(niveaux).flat())],
+  ['ARMES_DE_LA_FORGE', 'trappings', Object.values(ARMES_DE_LA_FORGE).flat()],
+  ['ARMURES_DE_LA_FORGE', 'trappings', ARMURES_DE_LA_FORGE],
+  ['REMEDES_DE_L_HOSPICE', 'trappings', REMEDES_DE_L_HOSPICE],
+  ['VIVRES_DU_DEPART', 'trappings', VIVRES_DU_DEPART],
+  ['DESTINATIONS', 'creatures', DESTINATIONS.flatMap((d) => [...d.meutes.flat(), ...d.elites.flat(), ...d.boss])],
+  ['ACTIONS_A_JET (adversaires)', 'creatures', Object.values(ACTIONS_A_JET).flatMap((a) => a.consequence?.type === 'combat' ? a.consequence.adversaires : [])],
+  ['ACTIONS_A_JET (Compétences)', 'skills', Object.values(ACTIONS_A_JET).flatMap((a) => a.epreuves.map((e) => e.flux.test.skill?.id ?? '')).filter(Boolean)],
+  ['ESPECES_RECRUTEES', 'species', ESPECES_RECRUTEES],
+  ['PRIERE_DE_SOIN', 'spells', [PRIERE_DE_SOIN]],
+  ['MIRACLE_DE_L_HOSPICE', 'spells', [MIRACLE_DE_L_HOSPICE]],
+  ['GROUPE_DES_REMEDES', 'weaponGroups', [GROUPE_DES_REMEDES]],
+];
+
+/** Les ids d'offre que `cat` ne résout pas, chacun nommé par son offre et son dataset. */
+const offresAbsentes = (cat: Catalogue): string[] =>
+  OFFRES.flatMap(([nom, cle, ids]) => ids.filter((id) => !entreeDe(cle, id, cat)).map((id) => `${nom} : ${id} (${cle})`));
 
 describe('le catalogue', () => {
   it('CATALOGUE.md est la génération de valeurs.ts (npx tsx projets/roguelite/catalogue.ts)', () => {
@@ -36,6 +70,10 @@ describe('le catalogue', () => {
       expect(sorts.filter((id) => !sortsDeLaVoie(v.talent, v.spec).includes(id)), v.spec).toEqual([]);
     }
     for (const id of SORTS_MINEURS) expect(nomDeSort(id)).not.toBe(id);
+  });
+
+  it('chaque offre de valeurs.ts résout sous la composition du roguelite', () => {
+    expect(offresAbsentes(composerLeJeu(JEU_DU_ROGUELITE.composition))).toEqual([]);
   });
 });
 

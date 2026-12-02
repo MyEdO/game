@@ -36,7 +36,7 @@ function auBourg(progression: '4e' | '5e', services: PlaceService[]): Partie {
     worldMap: { id: 'carte', label: 'Carte', routes: [], places: [
       { id: LIEU, label: 'Bourg', pos: { x: 0, y: 0 }, taille: 4, scene: { id: 'place' }, services },
     ] },
-  }, { graine: 7, catalogue: composerLeJeu({}), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
+  }, { graine: 7, catalogue: composerLeJeu({ regles: {} }), cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} });
 }
 
 function rendre(partie: Partie) {

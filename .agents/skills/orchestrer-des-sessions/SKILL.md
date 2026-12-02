@@ -65,6 +65,9 @@ ne sert qu'à la session qui en pilote plusieurs.
 3. **Veille.** Utilise les transitions du client cloud ou `attendre <id> --timeout-ms <n> --suivre`
    avec `ops:session` (`n` ≤ 3600000). Après une transition `inactif` ou une expiration, vérifie
    si le lot a rendu et reprends la veille depuis le dernier curseur si le travail continue.
+   L'état `coupee-par-la-limite` (`attendre`, `lister`, `etat`, champ `limite`) dit qu'une session
+   Claude attend la levée de sa limite d'usage : elle reprend seule si `relanceProgrammee`, sinon
+   à la main après `repriseA` ; ne la relance pas et reprends la veille après cette heure.
 4. **Retour.** Lis le rapport et libère la session. Avec `ops:session`, utilise `fermer <id>` et
    passe `{"jeton":"…"}` sur stdin. Démarre le lot suivant dans une session neuve. Utilise le nom
    ou l'UUID avec le lanceur pour identifier une session. `archiver` range les cartes sans session vivante.

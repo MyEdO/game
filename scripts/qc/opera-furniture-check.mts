@@ -11,7 +11,7 @@ import { propFootTiles } from '../../src/noyau/monde/footprint';
 import { terrainWalkable } from '../../src/noyau/monde/terrain';
 import { composerLeJeu } from '../../src/hote/catalogue';
 
-const scene = buildOperaFloorplan(composerLeJeu({}));
+const scene = buildOperaFloorplan(composerLeJeu({ regles: {} }));
 const W = scene.dimensions.w, H = scene.dimensions.h;
 const seatSet = new Set(parterreSeatCells().map((c) => `${c.x},${c.y}`));
 const bad: string[] = [];

@@ -343,7 +343,8 @@ jobs:
 
   # `roguelite:construire` puis `roguelite:recette` (#4929) : le roguelite construit sous `dist/roguelite/`, et son lot de
   # recettes (`projets/roguelite/recette/lot.mjs`) dans le Chromium épinglé (scripts/recette/navigateur.mjs), la page
-  # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`.
+  # servie par interception, sans serveur ; ni Godot ni modèles, donc sans `caches-3d`. `chroniques:construire` (#5584) :
+  # la page d'observation du projet chroniques sous `dist/chroniques/`, par la même construction commune.
   roguelite-recette:
     runs-on: ubuntu-latest
     if: ${{ github.event_name == 'merge_group' }}
@@ -357,6 +358,9 @@ jobs:
       - name: Roguelite — construction
         if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npm run roguelite:construire
+      - name: Chroniques — construction
+        if: ${{ !contains(steps.prologue.outputs.sautees, ' chroniques:construire ') && !cancelled() && steps.prologue.outcome == 'success' }}
+        run: npm run chroniques:construire
       - if: ${{ !contains(steps.prologue.outputs.sautees, ' roguelite:recette ') && !cancelled() && steps.prologue.outcome == 'success' }}
         run: npx playwright install chromium
       - name: Roguelite — recettes

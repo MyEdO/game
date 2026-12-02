@@ -31,14 +31,15 @@ import { encumbrancePenalties } from './encumbrance';
 import { slowestMovement } from './movement';
 import { Money, fromBrass } from './money';
 import { bargainPct, NEGOTIATOR_PCT, type BargainOutcome } from './bargain';
-import { rule } from './policy';
 import { findTierEntry } from './tables';
 import {
   type Allure, ALLURE_KMH_PER_M, mountedSpeedKmh, partyMounts, mountProfileById, lameLedCapKmh,
 } from './mountTravel';
 import { VehicleData } from './types';
-import { memoParVersion } from '../data/versionDataset';
-import { findVehicleById, refLabel, vehicles } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { refLabel } from '../data/schemas/catalogue/libelles';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema, type travelModeSchema } from '../data/schemas/grammaire/route';
 import type { z } from 'zod';
@@ -46,25 +47,28 @@ import { t } from '../i18n';
 import type { EntreeDuJournal } from './journal';
 
 /** Transports payants RAW (LDB 51 l.180-189) = véhicules dotés d'une facette `travel` (passage payant). */
-export const travelVehicles = memoParVersion('vehicles', (): VehicleData[] => vehicles.filter((v) => v.travel));
+const transportsPayants = memoParIdentite((cat: Catalogue): VehicleData[] =>
+  collectionDuCatalogue('vehicles', cat).filter((v) => v.travel));
+export const travelVehicles = (cat: Catalogue = catalogueDuProcessus()): VehicleData[] => transportsPayants(cat);
 
 /** Mode d'une route (`travelModeSchema`). */
 export type TravelMode = z.output<typeof travelModeSchema>;
 
 /** Facette `travel` (passage payant) d'un mode ≠ `'pied'` — source UNIQUE des classes/Déplacement.
  *  Renvoie `undefined` si le mode n'est pas un véhicule à passage payant. */
-export function vehicleTravel(mode: string): NonNullable<VehicleData['travel']> | undefined {
-  return mode === 'pied' ? undefined : findVehicleById(mode)?.travel;
+export function vehicleTravel(mode: string, cat: Catalogue = catalogueDuProcessus()): NonNullable<VehicleData['travel']> | undefined {
+  return mode === 'pied' ? undefined : entreeDe('vehicles', mode, cat)?.travel;
 }
 
 /** Libellé d'affichage par mode de voyage — les modes réservés et les véhicules
  *  (éditable au Codex : la table se refait à la première lecture qui suit une édition). */
-export const travelModeLabels = memoParVersion('vehicles', (): Record<string, string> => {
+const libellesDesModesDeVoyage = memoParIdentite((cat: Catalogue): Record<string, string> => {
   const reserves = optionsDuNoeud(modesDeVoyageReservesSchema);
   const idsReserves = new Set(reserves.map(([id]) => id));
-  const catalogue = vehicles.filter(({ id }) => !idsReserves.has(id));
+  const catalogue = collectionDuCatalogue('vehicles', cat).filter(({ id }) => !idsReserves.has(id));
   return Object.fromEntries([...reserves, ...catalogue.map(({ id, label }) => [id, label])]);
 });
+export const travelModeLabels = (cat: Catalogue = catalogueDuProcessus()): Record<string, string> => libellesDesModesDeVoyage(cat);
 
 /** Une distance exacte et son unité. */
 export interface Distance { valeur: number; unite: 'km' | 'milles' }
@@ -82,11 +86,11 @@ export function libelleDeDistance(d: Distance): string {
 
 /** `IconId` du pictogramme d'un mode de voyage (registre `src/data/schemas/icons/`, famille `voyage/*`) :
  *  donnée `vehicle.icon` ; `'pied'`/`'monture'`/`'mer'` → id fixe, défaut véhicule → `voyage/diligence`. */
-export function travelModeIcon(mode: TravelMode): IconId {
+export function travelModeIcon(mode: TravelMode, cat: Catalogue = catalogueDuProcessus()): IconId {
   if (mode === 'pied') return 'voyage/a-pied';
   if (mode === 'monture') return 'voyage/en-selle';
   if (mode === 'mer') return 'voyage/ancre';
-  return findVehicleById(mode)?.icon ?? 'voyage/diligence';
+  return entreeDe('vehicles', mode, cat)?.icon ?? 'voyage/diligence';
 }
 
 /** Défauts paramétrables (surchargés par la carte du monde / la route dans l'éditeur). */
@@ -109,21 +113,24 @@ export function partyWalkSpeed(party: Combatant[]): number {
  *  `allure` (règle `voyage-allures`, EDOC 07 l.140) : en selle, M de la plus lente × 1,5/2,5/3 ; en
  *  attelage forcé au galop, M de l'attelage × 3 ; à pied, une bête Boiteuse MENÉE plafonne le groupe
  *  à la moitié de sa vitesse de marche (EDOC 07 l.157). */
-export function travelSpeed(party: Combatant[], possessions: Possession[], mode: TravelMode, movementOverride?: number, allure?: Allure): number {
+export function travelSpeed(
+  party: Combatant[], possessions: Possession[], mode: TravelMode, movementOverride: number | undefined = undefined,
+  allure: Allure | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
+): number {
   // Traversée MARITIME : la vitesse est en MILLES/JOUR (vents, Tests d'équipage — MDG 13/15),
   // résolue par `seaVoyageFlow`, pas en km/h terrestre. 0 = « pas de km/h » (l'UI affiche l'estimation navale).
   if (mode === 'mer') return 0;
   if (mode === 'pied') {
     const walk = movementOverride ?? partyWalkSpeed(party);
-    const cap = rule('voyage-allures') ? lameLedCapKmh(party, possessions) : null;
+    const cap = regle('voyage-allures', cat) ? lameLedCapKmh(party, possessions, cat) : null;
     return cap == null ? walk : Math.min(walk, cap);
   }
-  if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions), allure ?? 'pas');
-  const t = vehicleTravel(mode);
+  if (mode === 'monture') return movementOverride ?? mountedSpeedKmh(partyMounts(party, possessions, cat), allure ?? 'pas', cat);
+  const t = vehicleTravel(mode, cat);
   if (!t) return movementOverride ?? 0; // véhicule sans facette `travel` (barque de descente jouée, MSRC 7) : pas de km/h
   if (allure === 'galop' && t.draft) {
     // Allure forcée d'un attelage (EDOC 07 l.229) : vitesse au pas de course = M de l'attelage × 3 (l.140).
-    const p = mountProfileById(t.draft.montureId);
+    const p = mountProfileById(t.draft.montureId, cat);
     if (p) return p.m * ALLURE_KMH_PER_M.galop;
   }
   return movementOverride ?? t.movement;
@@ -169,8 +176,8 @@ export interface TarifDePassage {
 
 /** Le billet IMPLICITE d'une route sans billet d'auteur : la classe RAW × km (LDB 51 l.178). `null`
  *  si `mode` n'a pas de facette `travel` (ex. `'mer'` = navire de campagne). */
-export function billetImplicite(km: number, mode: Exclude<TravelMode, 'pied'>): TarifDePassage | null {
-  const travel = vehicleTravel(mode);
+export function billetImplicite(km: number, mode: Exclude<TravelMode, 'pied'>, cat: Catalogue = catalogueDuProcessus()): TarifDePassage | null {
+  const travel = vehicleTravel(mode, cat);
   if (!travel) return null;
   return { prix: Object.fromEntries(travel.classes.map((c) => [c.id, c.brassPerKm * km])) };
 }
@@ -222,30 +229,30 @@ export interface ForcedMarchResult {
 const RESISTANCE_DE_MARCHE = { skill: { id: 'resistance' }, characteristic: 'endurance' } as const;
 
 /** Cible du Test de marche forcée (Résistance +0, LDB 51 l.195) — base de l'étape de cascade. */
-export function forcedMarchTarget(c: Combatant): number {
-  return testValue(c, RESISTANCE_DE_MARCHE);
+export function forcedMarchTarget(c: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return testValue(c, RESISTANCE_DE_MARCHE, undefined, cat);
 }
 
 /** Applique le RÉSULTAT d'un Test de marche forcée (séparé du jet pour différer/influencer en
  *  cascade) : échec → +1 Exténué (+1 si Surchargé, p.293). Mute `c` ; renvoie le journal + gagnés.
  *  Partagé par `forcedMarchTest` (eager) et l'applicateur de cascade « marche-forcee ». */
-export function applyForcedMarch(c: Combatant, success: boolean): { line: string; gained: number } {
+export function applyForcedMarch(c: Combatant, success: boolean, cat: Catalogue = catalogueDuProcessus()): { line: string; gained: number } {
   if (success) return { line: t('trv.forcedMarchOk', { name: nomDe(c) }), gained: 0 };
   const overloaded = encumbrancePenalties(c).tier > 0;
   const n = overloaded ? 2 : 1;
-  addCondition(c, 'extenue', n);
+  addCondition(c, 'extenue', n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   return { line: t('trv.forcedMarchFail', { name: nomDe(c), n, over: overloaded ? t('trv.fragOverloaded') : '' }), gained: n };
 }
 
 /** Marche forcée (LDB 51 l.195) : voyager plus de `hoursPerDay` heures ce jour → Test de Résistance,
  *  échec = +1 Exténué (+1 de plus si Surchargé/Encombré, p.293). Mute `c` ; null = mort. */
-export function forcedMarchTest(c: Combatant, rng: RNG): ForcedMarchResult | null {
+export function forcedMarchTest(c: Combatant, rng: RNG, cat: Catalogue = catalogueDuProcessus()): ForcedMarchResult | null {
   if (c.dead) return null;
-  const base = forcedMarchTarget(c);
+  const base = forcedMarchTarget(c, cat);
   const sujet = { teste: { skill: RESISTANCE_DE_MARCHE.skill }, difficulte: 'intermediaire' } as const;
   const tr = rollTest({ porteur: c.id, teste: sujet.teste }, base, sujet.difficulte, rng);
-  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill), base, tr, sujet.difficulte);
-  const r = applyForcedMarch(c, tr.success);
+  const d = testDetail(refLabel('skills', RESISTANCE_DE_MARCHE.skill, undefined, cat), base, tr, sujet.difficulte);
+  const r = applyForcedMarch(c, tr.success, cat);
   // Test résolu SANS fenêtre (jour de marche) : le journal est sa seule surface.
   const entree: EntreeDuJournal = {
     sorte: 'jet', camp: { nom: nomDe(c), sujet, roll: tr.roll, cible: tr.target, dr: tr.sl }, reussi: tr.success,
@@ -256,10 +263,10 @@ export function forcedMarchTest(c: Combatant, rng: RNG): ForcedMarchResult | nul
 
 /** Fatigue d'Encombrement d'une journée de voyage à pied (LDB 61 l.35-48 — `travelFatigue` enfin
  *  appliqué) : États Exténué selon le palier de surcharge. Mute `c`, renvoie le journal. */
-export function applyTravelFatigue(c: Combatant): string[] {
+export function applyTravelFatigue(c: Combatant, cat: Catalogue = catalogueDuProcessus()): string[] {
   if (c.dead) return [];
   const n = encumbrancePenalties(c).travelFatigue;
   if (n <= 0) return [];
-  addCondition(c, 'extenue', n);
+  addCondition(c, 'extenue', n, undefined, undefined, undefined, undefined, undefined, undefined, undefined, cat);
   return [t('trv.fatigue', { name: nomDe(c), n })];
 }

@@ -282,7 +282,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
     (s.pendingCascade?.participants ?? []).filter((x) => x.kind === 'maladieDeFinDeCombat' || x.kind === 'corruptionDeFinDeCombat');
 
   it('Critique encaissé pendant la série, maladies « full » : l’Infection mineure s’ouvre à la fermeture et frappe le héros rendu au groupe : LDB 20 l.90', () => {
-    const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ 'maladie-mode': 'full' }));
+    const { banc, H } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
     const [etape, ...autres] = etapesDeFinDeRencontre(banc.getState());
     expect(autres).toEqual([]);
     expect(etape).toMatchObject({ kind: 'maladieDeFinDeCombat', meta: { entry: 'infection', disease: 'infection-mineure' } });
@@ -295,7 +295,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('Critique encaissé pendant la série, maladies « off » : aucune étape de fin de rencontre : LDB 20 l.90', () => {
-    const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ 'maladie-mode': 'off' }));
+    const { banc } = serieFermeeApresUnCritique(1, 50, composerLeJeu({ regles: { 'maladie-mode': 'off' } }));
     expect(etapesDeFinDeRencontre(banc.getState())).toEqual([]);
     expect(banc.getState().party[0].diseases ?? []).toEqual([]);
   });
@@ -446,7 +446,7 @@ describe('série d’attaques subies hors bataille (#3892)', () => {
   });
 
   it('série sans Critique : aucune étape de fin de rencontre', () => {
-    const { banc } = serieOuverte([20, 23], 1, undefined, composerLeJeu({ 'maladie-mode': 'full' }));
+    const { banc } = serieOuverte([20, 23], 1, undefined, composerLeJeu({ regles: { 'maladie-mode': 'full' } }));
     expect(defendre(banc, 5).hit).toBe(false);
     const s = banc.getState();
     expect(s.serieSubie).toBeNull();
@@ -856,7 +856,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
 
   // Navigateur : profil « Officier » sans Armure, MDG 14 l.342-353 ; LDB 63 l.30.
   it('`combat-mort-subite` désactivée, Critique mortel : l’effectif perd un membre, son rôle au registre aussi (LDB 18 l.34)', () => {
-    const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ 'combat-mort-subite': 'off' }) });
+    const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'navigateur', count: 15 }] }, [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }) });
     const cascade = garanti(banc.getState().pendingCascade, 'pendingCascade', 'séquence du Critique');
     expect(cascade.participants[cascade.cursor]).toMatchObject({ kind: 'deviation', actorId: membre().id, table: { result: { roll: 100 } } });
     expect(cascade.participants[cascade.cursor].options).toBeUndefined();
@@ -871,7 +871,7 @@ describe('série d’attaques subies sur un membre de l’équipage tiré au has
   it('un recueilli sans solde tiré meurt : l’effectif perd un membre, son rôle aux recueillis aussi (LDB 18 l.34 ; MDG 15 l.258)', () => {
     // d100 21 : l'indice 49 des 240 (1 héros et 15 présents, 15 postes), le troisième poste, le navigateur recueilli.
     const { banc, membre } = serieSurLeMembre({ crew: [{ roleId: 'timonier', count: 2 }], recueillisSansSolde: [{ roleId: 'navigateur', count: 1 }] },
-      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ 'combat-mort-subite': 'off' }), tirage: 21 });
+      [11, 99, 100, 100, 100], 3, op, { catalogue: composerLeJeu({ regles: { 'combat-mort-subite': 'off' } }), tirage: 21 });
     expect(membre()).toMatchObject({ label: 'Navigateur' });
     expect(draineCascade(banc.getState)).toEqual(['deviation']);
     expect(membre().dead).toBe(true);

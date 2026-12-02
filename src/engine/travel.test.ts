@@ -6,8 +6,7 @@ import {
   partyWalkSpeed, travelSpeed, travelPlanCalc, transportCost, billetImplicite, classeLaMoinsChere, prixParPassager, forcedMarchTest, applyTravelFatigue,
   vehicleTravel, travelModeLabels, TRAVEL_DEFAULTS, distanceDeRoute, libelleDeDistance,
 } from './travel';
-import { findVehicleById, vehicles } from '../data';
-import { setDataset } from '../data/overrides';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { optionsDuNoeud } from '../data/schemas/grammaire/meta';
 import { modesDeVoyageReservesSchema } from '../data/schemas/grammaire/route';
 import { toBrass } from './money';
@@ -29,20 +28,34 @@ function hero(opts: { id?: string; movement?: number; enc?: number; endurance?: 
   });
 }
 
+const vehiculeDeTest = (id: string, label: string, mouvement: number, tarif: number) => ({
+  id, type: 'vehicles' as const, label, source: { book: 'livre-de-base', page: 261 },
+  travel: { movement: mouvement, classes: [{ id: 'ordinaire', label: 'Ordinaire', brassPerKm: tarif }] },
+});
+
+it('le véhicule, sa vitesse et son billet proviennent du même catalogue reçu', () => {
+  const catalogueDeLaDiligence = (label: string, mouvement: number, tarif: number) => catalogueDeTest({
+    'vehicles.json': [vehiculeDeTest('diligence', label, mouvement, tarif)],
+  });
+  const a = catalogueDeLaDiligence('Diligence A', 6, 8);
+  const b = catalogueDeLaDiligence('Diligence B', 4, 3);
+  for (const [cat, label, mouvement, tarif] of [[a, 'Diligence A', 6, 8], [b, 'Diligence B', 4, 3], [a, 'Diligence A', 6, 8]] as const) {
+    expect(travelModeLabels(cat).diligence).toBe(label);
+    expect(travelSpeed([], [], 'diligence', undefined, undefined, cat)).toBe(mouvement);
+    expect(Object.values(billetImplicite(5, 'diligence', cat)!.prix)).toEqual(
+      vehicleTravel('diligence', cat)!.classes.map(() => tarif * 5),
+    );
+  }
+});
+
 describe('libellés des modes de voyage', () => {
-  it('place les modes réservés en tête et lit les libellés du catalogue vivant', () => {
-    const catalogue = [...vehicles];
-    const modele = findVehicleById('barque-fluviale')!;
-    const barque = { ...modele, id: '__proto__', label: 'Barque de passage' };
-    const collision = { ...modele, id: 'pied', label: 'Autre libellé' };
-    setDataset('vehicles', [...catalogue, barque, collision]);
-    try {
-      const entrees = Object.entries(travelModeLabels());
-      expect(entrees.slice(0, 3)).toEqual(optionsDuNoeud(modesDeVoyageReservesSchema));
-      expect(entrees).toContainEqual([barque.id, barque.label]);
-    } finally {
-      setDataset('vehicles', catalogue);
-    }
+  it('place les modes réservés en tête et lit les libellés du catalogue reçu', () => {
+    const barque = vehiculeDeTest('__proto__', 'Barque de passage', 5, 3);
+    const collision = vehiculeDeTest('pied', 'Autre libellé', 4, 0);
+    const cat = catalogueDeTest({ 'vehicles.json': [barque, collision] });
+    const entrees = Object.entries(travelModeLabels(cat));
+    expect(entrees.slice(0, 3)).toEqual(optionsDuNoeud(modesDeVoyageReservesSchema));
+    expect(entrees).toContainEqual([barque.id, barque.label]);
   });
 });
 

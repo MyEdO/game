@@ -644,4 +644,4 @@ export { refusDeConsommer } from './consumableFlow';
 export { brouillonTenu, estOperation, refusDeLActeALInfirmerie, refusDuPatient } from './acteDeSoin';
 export type { Id } from '../data/schemas/grammaire/ref';
 export { catalogueDu } from '../engine/catalogueDu';
-export type { Catalogue } from '../data/schemas/catalogue/catalogue';
+export { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';

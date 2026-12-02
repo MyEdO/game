@@ -8,7 +8,9 @@
  * de nuit / l'arrivée. La marche forcée reste une étape de la cascade de NUIT (inchangée).
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { combatStakeRef, refLabel, resolveStake, testSkillLabel, voyageStakeRef, weather } from '../data';
+import { combatStakeRef, stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
+import { texteDeLEnjeu } from '../data/schemas/catalogue/enjeux';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
 import { itemFromTrappingById } from '../engine/items';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -24,13 +26,12 @@ import { garanti } from '../lib/garanti';
 import { catalogueDu } from '../engine/catalogueDu';
 import { aucunDe, desEnSuite } from '../engine/dice.testkit';
 import { encounterDie, encounterTable, type TravelTableEntry } from '../engine/travelTables';
-import { PERIPETIES } from '../data/peripeties';
 import { emptyScene, Scene } from './monde/scene';
 import { avecRencontres } from './monde/encounterAuthoring';
 import { documentDeProjet, parseProject, type MapRouteTrace, type RoutePeril, type WorldMap } from './worldMap';
 import { emptyNarratif } from './monde/campaignNarratif';
 import { campaignStart, dayIndex } from '../engine/clock';
-import { setRule, resetRule } from '../engine/policy';
+import { reglerLaPartie, retablirLaPartie } from './reglesDeLaPartie.testkit';
 import { applierQuiOuvre } from './noyau.testkit';
 import { runFlow } from './combatEffects';
 import { setCadence } from '../engine/cadence';
@@ -66,7 +67,7 @@ import type { EntreeDuJournal } from '../engine/journal';
 import { faitsDe } from '../engine/faits';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { bibliothequeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 
 let banc: Banc;
@@ -142,7 +143,7 @@ function passerLaMeteo(): void {
 // (b) INFLUENCE : les jets du JOUR terrestre sont des étapes influençables d'une cascade travelDay.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('cascade du JOUR terrestre — les jets d’Étape sont influençables (purpose travelDay)', () => {
-  beforeEach(() => setRule('voyage-etapes', true));
+  beforeEach(() => reglerLaPartie('voyage-etapes', true));
 
   it('la Météo d’Étape déclare la table de SA SAISON, SANS modificateur (#1426)', () => {
     seedBattleRng(1);
@@ -180,7 +181,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
     // rendrait les MÊMES chiffres — c'est ce qui la rendait indétectable. On mesure donc la
     // construction sur une saison RÉORDONNÉE (ce que le Codex permet) : la rangée trouvée doit rester
     // celle que la fourchette authorée désigne.
-    for (const saison of weather) {
+    for (const saison of get().catalogue['weather.json'].seasons) {
       const desordre = [...saison.entries].reverse();
       const rows = stageWeatherRows(desordre);
       for (let jet = 1; jet <= 100; jet++) {
@@ -226,7 +227,7 @@ describe('cascade du JOUR terrestre — les jets d’Étape sont influençables 
 describe('GOLDEN — issues figées à graine égale', () => {
 
   it('Approvisionnement seed 1 : fourrage réussi (DR 7), 1 ration reçue', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -243,7 +244,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Approvisionnement seed 5 : échec 78/70 → Exténué, 0 ration', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(5);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -258,7 +259,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Exposition seed 2 : transi → escalade de froid (3 effets exposition-froid, rang 1)', () => {
-    setRule('voyage-etapes', true); setRule('voyage-attraper-froid', true);
+    reglerLaPartie('voyage-etapes', true); reglerLaPartie('voyage-attraper-froid', true);
     seedBattleRng(2);
     const h = hero({ travelRole: { activityId: 'recuperer' } });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -310,7 +311,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 7 : Succès Impressionnant → « fullRecovery », soigne toutes les Blessures (routé par applyHealWounds, #473)', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(7);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 60 } as any], wounds: blessuresDeBase(12, 5) });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -322,7 +323,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 7 : « fullRecovery » avec munition logée → soin plafonné (LDB 62 l.250)', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(7);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 60 } as any], wounds: blessuresDeBase(12, 5), conditions: [{ id: 'munition-logee', value: 1 }] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -333,7 +334,7 @@ describe('GOLDEN — issues figées à graine égale', () => {
   });
 
   it('Rencontre seed 2 : échec d’Approvisionnement → Rencontre dangereuse (texte verbatim)', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(2);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [], skills: [{ id: 'survie-en-exterieur', advances: 0 } as any] });
     setup(map({ km: 12, perilDie: 0 }), [h]);
@@ -355,7 +356,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
     const fond = ambiant.getState().catalogue;
     const autre = { min: die.n, max: die.n * die.sides, id: 'passage', label: 'Passage', desc: 'La route continue.' };
     return catalogueDeTest({
-      ...bibliothequeDe(fond), regles: fond.regles,
+      ...bibliothequeDe(fond), regles: fond.composition.regles,
       'books.json': [...fond['books.json'], { id: source.book, type: 'books', label: 'Rencontres au moulin', abbr: 'TEST', language: 'VF', folder: null }],
       'rencontres-edoc.json': { id: 'rencontres-de-test', type: 'rencontres-edoc', label: 'Rencontres', source, die,
         tables: { positives, fortuites: [autre], dangereuses: [{ ...autre, id: 'detour' }] } },
@@ -365,7 +366,7 @@ describe('Rencontre du bilan sous le catalogue du trajet', () => {
   function sansDocument() {
     const fond = { ...bibliothequeDe(ambiant.getState().catalogue) };
     delete fond['rencontres-edoc.json'];
-    return catalogueDeTest({ ...fond, regles: ambiant.getState().catalogue.regles });
+    return catalogueDeTest({ ...fond, regles: ambiant.getState().catalogue.composition.regles });
   }
 
   function verifierLeRepli() {
@@ -515,7 +516,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
   /** Ouvre le jour de la Rencontre de la graine 2 (échec d'Approvisionnement → « Territoire hostile ») et avance pas à
    *  pas jusqu'à ce que l'étape de Rencontre soit appliquée, la journée encore ouverte. */
   function jourDeRencontre(wm: WorldMap): void {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(2);
     setup(wm, [hero({ travelRole: { activityId: 'approvisionnement' }, items: [ration('r1'), ration('r2')], skills: [{ id: 'survie-en-exterieur', advances: 0 } as any] })]);
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
@@ -574,7 +575,7 @@ describe('#4005 — la Rencontre tirée est l’événement du jour, rangé à l
 describe('enchaînement JOUR → halte de nuit → reprise → arrivée', () => {
 
   it('trajet long (30 km) avec Étapes : le jour ouvre la cascade, sa clôture pose la halte de nuit', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     const h = hero({ travelRole: { activityId: 'approvisionnement' }, items: [ration('r1'), ration('r2')], skills: [{ id: 'survie-en-exterieur', advances: 40 } as any] });
     setup(map({ km: 30, perilDie: 0 }), [h]);
@@ -640,7 +641,7 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
   }
 
   it('conducteur JOUEUR (humanControlled) → la cascade travelDay s’ouvre sur une étape rythmeForceATerre influençable', () => {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -656,7 +657,7 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
   });
 
   it('conducteur SANS pilote humain (aiControlled) → repli inline (aucune étape rythmeForceATerre), même formule', () => {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', aiControlled: true, skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -672,7 +673,7 @@ describe('#270 — allure forcée (attelage) : gate contrôleur', () => {
   });
 
   it('aucun conducteur ne peut tenter la Conduite d’attelage (Inconscient) → la journée suit la cadence de base (LDB 16 l.113)', () => {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', aiControlled: true, conditions: [{ id: 'inconscient', value: 1 }] as never, skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
     banc.setState({ party: [h], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -700,7 +701,8 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
     const step = steps[0];
     expect(step.kind).toBe('resistanceALaMeteo');
     expect(step.participants?.length).toBe(2); // un jet INDÉPENDANT par héros
-    expect(resolveStake(step.stake!).text).toContain('Résistance Accessible (+20)'); // enjeu verbatim (l.86)
+    const enjeu = step.stake!;
+    expect('key' in enjeu && texteDeLEnjeu(enjeu.key, get().catalogue)?.texte).toContain('Résistance Accessible (+20)'); // enjeu verbatim (l.86)
     const p0 = step.participants![0];
     expect(p0.target).toBe(Math.min(99, p0.base + 20)); // Accessible +20 baké dans la cible
     // #1072 : la Difficulté est une donnée de LIGNE (rendue en texte + valeur par `RollLine`), jamais
@@ -732,7 +734,7 @@ describe('#341 — Résistance de traversée Neige/Blizzard (pas BATCH au démar
 
 describe('#341 — breakdown de mods sur les rangées BATCH d’activité (source unique avec le mono)', () => {
   it('Pluie diluvienne : Plein air porte la ligne « Météo » ; carto (Métier=Dex) la ligne « Tests physiques »', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
@@ -743,7 +745,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
     const batch = steps.find((s) => s.kind === 'etapePosteEnBande')!;
     const outPart = batch.participants!.find((p) => p.id === 'hOut')!;
     const cartoPart = batch.participants!.find((p) => p.id === 'hCarto')!;
-    expect(cartoPart.label).toBe(refLabel('skills', { id: 'metier', spec: 'cartographe' }));
+    expect(cartoPart.label).toBe(refLabel('skills', { id: 'metier', spec: 'cartographe' }, undefined, get().catalogue));
     expect(outPart.mods?.filter((m) => m.ref?.category === 'weatherConditions').map((m) => m.value)).toEqual([-20]); // Plein air -20 (l.106)
     expect(lignesDe(cartoPart.mods, { category: 'weatherConditions', id: 'pluie-diluvienne' }).map((m) => m.value)).toEqual([-10]); // EDOC 8 l.82, carac Dex
   });
@@ -751,7 +753,7 @@ describe('#341 — breakdown de mods sur les rangées BATCH d’activité (sourc
   /** #1153 L2bis (sonde du juge B3) : la rangée batch monte sa ligne par le MONTEUR — un `mods` posé
    *  APRÈS l'étalement l'écrasait, et l'écart météo repartait en chip « autres ». */
   it('la rangée d’Étape n’a AUCUNE part anonyme : base nue, chips météo, cible et écrêtage du monteur', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     const hOut = hero({ id: 'hOut', travelRole: { activityId: 'plein-air' }, skills: [{ id: 'survie-en-exterieur', advances: 20 } as never] });
     const hCarto = hero({ id: 'hCarto', travelRole: { activityId: 'etablir-cartes' }, skills: [{ id: 'metier', spec: 'cartographe', advances: 20 } as never] });
     set({ party: [hOut, hCarto], travelPlan: {
@@ -779,7 +781,7 @@ describe('Péripétie terrestre — base NUE + Soutien NOMMÉ, cible invariante 
   /** Le d10 de la table des péripéties (`perilATerreTable`, LDB 51 l.210-221) POSÉ sur la rangée de la
    *  péripétie `peripetieKind` : son applier insère l'étape-jet de kind `kind`. */
   const perilInsert = (peripetieKind: string, kind: string) => {
-    const p = PERIPETIES.find((x) => x.kind === peripetieKind)!;
+    const p = get().catalogue['peripeties.json'].entries.find((x) => x.kind === peripetieKind)!;
     const step = { id: 'p', kind: 'perilATerreTable', table: { tableId: 'route-peripetie-table', result: { id: p.id, roll: p.roll, lines: [] } }, meta: { destLabel: 'B' } } as never;
     const out = applierDe('perilATerreTable')!(get, set, step, undefined, { steps: [step], index: 0 });
     return (out?.insert ?? []).find((s) => s.kind === kind);
@@ -828,7 +830,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
   }
 
   function ouvreJournee(): void {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const { lead, aide } = attelage();
     banc.setState({ party: [lead, aide], gameTime: campaignStart(), travelPlan: null, pendingRest: null, pendingCascade: null, travelRecap: null, journal: [] });
@@ -962,7 +964,7 @@ describe('#1153 — allure forcée : km suivant et reprise de contrôle, une seu
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la journée pilotée (#4006)', () => {
   /** Cadence déférée : aucun siège ne tient les dés du jour, le pilote joue l'applier du péril lui-même. */
-  beforeEach(() => { setCadence('rapide'); setRule('priere-petites', true); });
+  beforeEach(() => { setCadence('rapide'); reglerLaPartie('priere-petites', true); });
   afterEach(() => setCadence('manuel'));
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const NOEUDS: { noeud: string; etape: string; reward: FlowDeScene }[] = [
@@ -1015,8 +1017,8 @@ describe('péril d’auteur dont l’effet ouvre un nœud de scène sous la jour
 // DERNIÈRE étape ouvre passe avant son dénouement (`cascade.ts › sequenceDuPiloteAContexteHorsCombat`).
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('péril d’auteur, dernière étape du jour tenu au slot, dont l’effet ouvre un nœud (#4075)', () => {
-  beforeEach(() => setRule('priere-petites', true));
-  afterEach(() => setRule('priere-petites', false));
+  beforeEach(() => reglerLaPartie('priere-petites', true));
+  afterEach(() => reglerLaPartie('priere-petites', false));
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const priere = (reward: FlowDeScene) => [{ type: 'petitePriere', heroId: 'h', reward }];
   const PERILS: { noeud: string; effects: unknown[] }[] = [
@@ -1111,7 +1113,8 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
   };
 
   it('A.1 : sous le Test de scène, le départ commandé attend la carte de maladie avant son dénouement', () => {
-    setRule('voyage-etapes', false);
+    const { catalogue } = get();
+    banc.recomposer(catalogueDeTest({ ...livreDe(catalogue), regles: { ...catalogue.composition.regles, 'voyage-etapes': false } }));
     seedBattleRng(1);
     setup(map({ km: 30, perils: [{ label: 'Péril', chancePct: 100, effects: [maladie] }] }), [hero({ items: [ration('r1')] })]);
 
@@ -1175,8 +1178,8 @@ describe('péril d’auteur qui émet une révélation, seule étape du jour ten
 // jour (`jouerLaJournee`), ouvre un nœud de scène : il passe avant le dénouement du jour, halte ou arrivée.
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe('Rencontre d’Étape dont l’applier ouvre un nœud sous la journée pilotée (#4006)', () => {
-  beforeEach(() => { setCadence('rapide'); setRule('voyage-etapes', true); });
-  afterEach(() => { setCadence('manuel'); resetRule('voyage-etapes'); });
+  beforeEach(() => { setCadence('rapide'); reglerLaPartie('voyage-etapes', true); });
+  afterEach(() => { setCadence('manuel'); retablirLaPartie('voyage-etapes'); });
   const drapeau = (flag: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag } });
   const OUVREURS: { ouvreur: string; etape: string; flow: FlowDeScene }[] = [
     { ouvreur: 'test', etape: 'jetDeTestDeScene', flow: { kind: 'test', test: { characteristic: 'force' }, reussite: drapeau('branche'), echec: drapeau('branche') } },
@@ -1276,7 +1279,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   };
 
   it('sous ordres, quatre postes tenus : du départ à la halte sans arrêt, chaque Test au journal', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
@@ -1287,7 +1290,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   it('jour par jour (défaut du départ), la même journée s’arrête sur la bande des postes', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     get().partirEnVoyage('r1', 'pied');
@@ -1323,7 +1326,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   it('fixerLaCadence en route : jour par jour → commandée, le jour suivant se joue sans arrêt', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
     get().partirEnVoyage('r1', 'pied', { cadence: 'jourParJour' });
     expect(get().pendingCascade?.purpose, 'jour 1 : la journée ouvre ses fenêtres').toBe('travelDay');
@@ -1339,7 +1342,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   it('fixerLaCadence en route : commandée → jour par jour, le jour suivant s’arrête', () => {
     seedBattleRng(1);
     setup(map({ km: 60, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any] })]);
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     banc.setState({ party: get().party.map((h) => ({ ...h, travelRole: { activityId: 'approvisionnement' } })) });
     get().partirEnVoyage('r1', 'pied', { cadence: 'commande' });
     expect(get().pendingCascade, 'jour 1 : aucune fenêtre').toBeNull();
@@ -1351,7 +1354,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   it('sous ordres, l’allure forcée d’un conducteur joueur se joue d’office, chaque km au journal', () => {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     const h = hero({ id: 'h', skills: [{ id: 'conduite-d-attelage', advances: 40 } as any] });
     setup({ ...map({ km: 20, perilDie: 0 }), routes: [{ ...map().routes[0], km: 20, modes: ['diligence', 'pied'], perilDie: 0 }] }, [h]);
@@ -1371,8 +1374,8 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
     { moyen: 'attelage conduit au galop', mode: 'diligence', opts: { allure: 'galop' }, montures: false },
   ] as const)('$moyen : sous ordres, aucune fenêtre ; sans cadence déclarée, jour par jour, la journée ouvre la sienne', ({ mode, opts, montures }) => {
     for (const cadence of ['commande', undefined] as const) {
-      setRule('voyage-etapes', true);
-      setRule('voyage-allures', true);
+      reglerLaPartie('voyage-etapes', true);
+      reglerLaPartie('voyage-allures', true);
       seedBattleRng(1);
       setup(map({ km: 30, modes: ['pied', 'diligence'] }), [
         hero({ id: 'h1', label: 'Hilda', travelRole: { activityId: 'approvisionnement' }, items: [ration('a'), ration('b')], skills: [{ id: 'survie-en-exterieur', advances: 20 } as any, { id: 'conduite-d-attelage', advances: 40 } as any, { id: 'equitation', advances: 20 } as any] }),
@@ -1392,7 +1395,7 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
   });
 
   it('hors mode local, un jour de terre aux ordres commandés reste jour par jour', () => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     seedBattleRng(1);
     setup(map({ km: 30, perilDie: 0 }), quatrePostes());
     banc.setState({ net: { ...get().net, mode: 'hote' } });
@@ -1407,11 +1410,11 @@ describe('#3935 — la route de terre se joue sous les ordres du trajet', () => 
       const b = hero({ id: 'b', label: 'Bert', skills: [{ id: 'survie-en-exterieur', characteristic: 'intelligence', advances: 5 } as any] });
       banc.setState({ party: [a, b], pendingCascade: null, journal: [] });
       const bande = bandStep({ id: 'stage-postes', kind: 'etapePosteEnBande', label: t('step.stagePostes') }, [a, b].map((h) => ({
-        id: h.id, teste: { skill: { id: 'survie-en-exterieur' } }, label: testSkillLabel({ skill: { id: 'survie-en-exterieur' } }), interactive: true, result: null, difficulty: 'intermediaire' as const,
+        id: h.id, teste: { skill: { id: 'survie-en-exterieur' } }, label: testSkillLabel({ skill: { id: 'survie-en-exterieur' } }, get().catalogue), interactive: true, result: null, difficulty: 'intermediaire' as const,
         ...rollStep({ actor: h, test: { skill: { id: 'survie-en-exterieur' } }, difficulty: 'intermediaire' }),
       })))!;
       const peril = monoStep({ id: 'peril-survie', kind: 'perilATerreSurvie', actor: a, label: t('step.perilATerreSurvie'), difficulty: 'accessible',
-        stake: voyageStakeRef('route-peripetie-survie'), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
+        stake: stakeRef('voyage', 'route-peripetie-survie', undefined, get().catalogue), ligne: { test: { skill: { id: 'survie-en-exterieur' } } } })!;
       jouerLaJournee(get, set, [bande, peril], { title: 'Jour', purpose: 'travelDay' }, commandee);
       const pc = get().pendingCascade;
       if (!commandee) {
@@ -1447,22 +1450,22 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
       case 'etape-meteo': return 31;
       case 'etapePosteEnBande': return aguets;
       case 'perilATerre': return seuil;
-      case 'perilATerreTable': return PERIPETIES.find((p) => p.kind === 'attaque')!.roll;
+      case 'perilATerreTable': return get().catalogue['peripeties.json'].entries.find((p) => p.kind === 'attaque')!.roll;
       case 'perilATerrePerception': return peripetie;
       case 'perilDeScene': return 1;
       default: return undefined;
     }
   };
-  const enjeuSurprise = combatStakeRef('embuscade-reperer');
+  const enjeuSurprise = () => combatStakeRef('embuscade-reperer', undefined, get().catalogue);
   const surpriseEnCours = () => get().pendingCascade?.participants.map((s) => s.stake) ?? [];
 
   beforeEach(() => {
-    setRule('voyage-etapes', true);
+    reglerLaPartie('voyage-etapes', true);
     setCadence('manuel');
     setDesFixes(true);
   });
   afterEach(() => {
-    resetRule('voyage-etapes');
+    retablirLaPartie('voyage-etapes');
     resetDesFixes();
   });
 
@@ -1479,8 +1482,8 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     expect(get().battle).toBeNull();
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
-    if (surprise) expect(surpriseEnCours()).toContainEqual(enjeuSurprise);
-    else expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise);
+    if (surprise) expect(surpriseEnCours()).toContainEqual(enjeuSurprise());
+    else expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise());
   });
 
   it('l’embuscade configurée après minuit reste couverte si l’Étape n’a pas changé', () => {
@@ -1503,7 +1506,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     get().fenetreFermer('recitDeVoyage');
     expect(get().scene?.id).toBe('lieu-b-scene');
     expect(get().battle).not.toBeNull();
-    expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise);
+    expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise());
   });
 
   it('la garde du groupe laisse jouer l’embuscade tendue aux ennemis', () => {
@@ -1529,7 +1532,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     expect(get().travelRecap?.then?.kind).toBe('ambush');
     get().fenetreFermer('recitDeVoyage');
     expect(get().battle).not.toBeNull();
-    expect(surpriseEnCours()).toContainEqual(enjeuSurprise);
+    expect(surpriseEnCours()).toContainEqual(enjeuSurprise());
   });
 
   it('une transition sans combat ne transmet pas la protection au combat libre dans la scène atteinte', () => {
@@ -1541,7 +1544,7 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     expect(get().battle).toBeNull();
     get().lancerLeCombat('enc-test');
     expect(get().battle).not.toBeNull();
-    expect(surpriseEnCours()).toContainEqual(enjeuSurprise);
+    expect(surpriseEnCours()).toContainEqual(enjeuSurprise());
   });
 
   it('l’entrée de combat d’une Rencontre jouée dans l’Étape lit aussi la porte', () => {
@@ -1550,15 +1553,15 @@ describe('Rester aux aguets, de l’Étape au combat (#4154)', () => {
     const etapes = draineEtapes(get, 40, poser(1));
     expect(rencontre.n).toBe(1);
     expect(get().battle).not.toBeNull();
-    expect(etapes.map((e) => e.stake)).not.toContainEqual(enjeuSurprise);
-    expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise);
+    expect(etapes.map((e) => e.stake)).not.toContainEqual(enjeuSurprise());
+    expect(surpriseEnCours()).not.toContainEqual(enjeuSurprise());
   });
 });
 
 describe('#4804 — la route passe à pied en tête de la journée où un héros n’est plus en selle', () => {
   /** Trajet de `km` en selle (63 km le premier jour) ; le héros descend à la halte du premier soir, puis dort. */
   function descendreALaHalte(km: number): void {
-    setRule('voyage-allures', true);
+    reglerLaPartie('voyage-allures', true);
     seedBattleRng(1);
     setup(map({ km, perilDie: 0 }), [hero({ items: [ration('r1'), ration('r2'), ration('r3')] })]);
     banc.setState({ possessions: [{ uid: 'm1', ownerId: 'h', nature: 'bete', ref: { id: 'cheval-de-monte' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession] });

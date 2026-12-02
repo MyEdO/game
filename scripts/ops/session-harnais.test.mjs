@@ -41,7 +41,7 @@ function banc({ demarrage = json(definitions), enregistrer = () => {} } = {}) {
   }
   const ops = charger('ops', {})
   const codex = charger('codex', { 'claude-code': sdk, './ops': ops })
-  const register = charger('register', { './codex': codex, './suivi': { suivi() {} }, './vigie': { vigie() {} } }).register
+  const register = charger('register', { './codex': codex, './suivi': { suivi() {} }, './vigie': { vigie() {} }, './limite': { limite() {} } }).register
   register((event, matcher, fn) => { inscriptions.push({ event, matcher, fn }) })
   const $ = {
     plugin: { root: '/depot/.claude/skills/harnais' },

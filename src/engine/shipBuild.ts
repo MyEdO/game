@@ -185,11 +185,11 @@ export function buildShip(spec: ShipBuildSpec, cat: Catalogue = catalogueDuProce
 type CoqueAEquiper = { id: string; ship: Pick<NonNullable<VehicleData['ship']>, 'lengthM' | 'fluvialLengthM'> };
 
 /** MDG 12 l.195-364 ; MSRC 12 l.54-135 */
-function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | undefined): number {
+function bandValue(bands: InstallBand[], lengthM: number, vehicleId: string | undefined, cat: Catalogue): number {
   const bande = bands.find((b) => b.vehicules?.some((id) => id === vehicleId))
     ?? bands.find((b) => b.maxLengthM != null && lengthM <= b.maxLengthM)
     ?? bands[bands.length - 1];
-  return dureeEnJours(bande?.value ?? 0);
+  return dureeEnJours(bande?.value ?? 0, cat);
 }
 
 /** Coût (CO), poids (Enc) ou durée de pose (jours) : bande du type ou de la longueur, × multiplicateur
@@ -200,14 +200,14 @@ export function installAmount(
   part: InstallBareme,
   coque: CoqueAEquiper | number,
   units = 1,
-  milieu?: MilieuDeNavigation,
+  milieu: MilieuDeNavigation | undefined = undefined, cat: Catalogue = catalogueDuProcessus(),
 ): number | null {
   if (part === 'modele') return null;
   const { id, ship } = typeof coque === 'number'
     ? { id: undefined, ship: { lengthM: coque, fluvialLengthM: undefined } }
     : coque;
   const lengthM = (milieu === 'fluvial' ? ship.fluvialLengthM : undefined) ?? ship.lengthM;
-  const base = bandValue(part.bands, lengthM, id);
+  const base = bandValue(part.bands, lengthM, id, cat);
   if (part.per === '5m') return base * Math.max(1, Math.ceil(lengthM / 5));
   if (part.per === '10m') return base * Math.max(1, Math.ceil(lengthM / 10)); // MSRC 12 « pour 10 mètres » (Coque de course l.23)
   if (part.per === 'unite') return base * Math.max(1, units);
@@ -215,10 +215,10 @@ export function installAmount(
 }
 
 /** Coût et poids de pose d'une Amélioration navale. MDG 12 l.195-364 ; MSRC 12 l.21-25, l.54-135. PUR. */
-export function installCost(install: NavalInstall, coque: CoqueAEquiper | number, units = 1): { gold: number | null; enc: number | null } {
+export function installCost(install: NavalInstall, coque: CoqueAEquiper | number, units = 1, cat: Catalogue = catalogueDuProcessus()): { gold: number | null; enc: number | null } {
   return {
-    gold: installAmount(install.installation, coque, units, install.milieu),
-    enc: install.weightEnc ? installAmount(install.weightEnc, coque, units, install.milieu) : 0,
+    gold: installAmount(install.installation, coque, units, install.milieu, cat),
+    enc: install.weightEnc ? installAmount(install.weightEnc, coque, units, install.milieu, cat) : 0,
   };
 }
 

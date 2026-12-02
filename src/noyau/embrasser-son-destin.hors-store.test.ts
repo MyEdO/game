@@ -43,7 +43,7 @@ function ouvrirLeCombat() {
     acted: false, log: [], over: null,
   };
   const banc = ouvrirLeBanc({
-    cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ 'magie-vdm-incantation': false, 'combat-aa-avantage-groupe': false }),
+    cadence: 'manuel', desFixes: true, catalogue: composerLeJeu({ regles: { 'magie-vdm-incantation': false, 'combat-aa-avantage-groupe': false } }),
   });
   banc.setState({ mode: 'battle', scene, battle, party: [lanceur, allie], net: { ...banc.getState().net, gmSeat: 0 } });
   return { banc, lanceur, rate, reussit, loin, enBas, allie, neutre };

@@ -88,7 +88,7 @@ export const BENCHED = 'repos';
 function trainedForRole(c: Combatant, roleId: string, navigation: RefDesignee, cat: Catalogue): boolean {
   const role = entreeDe('crewRoles', roleId, cat);
   return !!role && competencesDuRole(role, navigation).some((s) =>
-    (c.skills ?? []).some((k) => refCouvre(s, k)) && peutTenter(c, { skill: s }));
+    (c.skills ?? []).some((k) => refCouvre(s, k)) && peutTenter(c, { skill: s }, cat));
 }
 
 /**
@@ -120,7 +120,7 @@ export function shipDefaultRoles(crew: Combatant[], testTypeId: string, navigati
   // Le reste → rôle par défaut (MDG 14 l.15) s'il en a la formation.
   if (parDefaut && testType.roles.some((r) => r === parDefaut)) for (const id of free) {
     const c = apte.find((x) => x.id === id)!;
-    if (peutTenter(c) && trainedForRole(c, parDefaut, navigation, cat)) out.set(id, parDefaut);
+    if (peutTenter(c, undefined, cat) && trainedForRole(c, parDefaut, navigation, cat)) out.set(id, parDefaut);
   }
   return out;
 }
@@ -145,7 +145,7 @@ export function equipageImplique(party: readonly Combatant[], manieurs: readonly
 export function navigationDuNavire(get: Get, ship: Combatant): RefDesignee {
   const { travelPlan, catalogue } = get();
   const milieu = milieuDeLaCoque(ship, travelPlan, catalogue);
-  return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered), ship.creatureId, 'propulsion du navire').competence;
+  return garanti(propulsionAvarieeDuNavire(ship.creatureId, ship.upgrades, milieu, ship.critEntriesSuffered, undefined, catalogue), ship.creatureId, 'propulsion du navire').competence;
 }
 
 export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], testTypeId: string, navigation: RefDesignee, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
@@ -171,7 +171,7 @@ export function shipCrewAssignments(ship: Combatant, combatants: Combatant[], te
  * rôle qu'AUCUN PJ n'occupe (l.41). PARTAGÉ par la manœuvre ET la bordée (`testTypeId`). `partyIds` = les PJ.
  * `sense` (Test à sens dominant, ex. Vigie visuelle, #149) écarte la pénalité sensorielle hors-sujet du RANKING
  * du marin représentant — parité avec la valeur de Test (#158). PUR. */
-export function crewTestContributors(ship: Combatant, combatants: Combatant[], testTypeId: string, partyIds: Set<string>, navigation: RefDesignee, sense?: PairedSense, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
+export function crewTestContributors(ship: Combatant, combatants: Combatant[], testTypeId: string, partyIds: Set<string>, navigation: RefDesignee, sense: PairedSense | undefined = undefined, cat: Catalogue = catalogueDuProcessus()): CrewAssignment[] {
   const roleVal = (a: CrewAssignment) => {
     const role = entreeDe('crewRoles', a.roleId, cat);
     return role ? crewRoleValue(a.crew, role, navigation, sense, cat).value ?? -Infinity : 0;
@@ -353,10 +353,10 @@ export const quartChante = (ship: Combatant, gameTime: number): boolean => ship.
 
 /** Le CHANTEUR du navire (`exposedCrew`, `knownShanties`, `singingShanty`), lu par le gate `chanteur-disponible`
  *  et `chanterLaChanson`. MDG 09 l.32-38. */
-export function chanteurDuNavire(ship: Combatant, battle: BattleState): Combatant | undefined {
+export function chanteurDuNavire(ship: Combatant, battle: BattleState, cat: Catalogue = catalogueDuProcessus()): Combatant | undefined {
   const crew = exposedCrew((ship.crewIds ?? []).map((id) => inBattleId(battle, id)).filter((c): c is Combatant => !!c));
-  return crew.filter((c) => knownShanties(c).length > 0 && !c.singingShanty)
-    .sort((a, b) => knownShanties(b).length - knownShanties(a).length)[0];
+  return crew.filter((c) => knownShanties(c, cat).length > 0 && !c.singingShanty)
+    .sort((a, b) => knownShanties(b, cat).length - knownShanties(a, cat).length)[0];
 }
 
 /** Préfixe d'identité des effets de chanson (retrait ciblé à l'interruption — MDG 09 l.38). */
@@ -373,8 +373,8 @@ const SHANTY_LABEL = (label: string): string => t('crew.shantyLabel', { label })
 export const TEST_DE_CHANSON = { skill: { id: 'divertissement', spec: 'chant' } } as const;
 
 /** Valeur du Test de Chanson de marin — MDG 09 l.34-36. */
-export function valeurDeChanson(singer: Combatant): number {
-  return testValue(singer, TEST_DE_CHANSON);
+export function valeurDeChanson(singer: Combatant, cat: Catalogue = catalogueDuProcessus()): number {
+  return testValue(singer, TEST_DE_CHANSON, undefined, cat);
 }
 
 /** Durée en minutes de l'effet d'une Chanson de marin au DR `sl` — MDG 09 l.38. */
@@ -414,7 +414,7 @@ export function endShanty(get: Get, singer: Combatant): EntreeDuJournal[] {
   delete singer.singingShanty;
   const combatants = get().battle?.combatants ?? get().party;
   const porte: Applique = []; // États PORTÉS par la chanson (#1695) : ils partent avec elle, et ça se dit
-  for (const c of combatants) removeActiveEffects(c, (e) => e.effectId === song.shantyId, porte);
+  for (const c of combatants) removeActiveEffects(c, (e) => e.effectId === song.shantyId, porte, get().catalogue);
   return [ligneDeTexte(t('crew.shantyEnd', { name: nomDe(singer) })), ...porte];
 }
 
@@ -722,7 +722,7 @@ export function chansonsDuChanteur(s: Jeu & Partial<CatalogueDeLaPartie>): strin
   const chanteur = p && !p.result && s.battle ? inBattleId(s.battle, p.singerId) : undefined;
   if (!chanteur) return [];
   const cat = catalogueDu(s);
-  return knownShanties(chanteur).filter((id) => entreeDe('seaShanties', id, cat));
+  return knownShanties(chanteur, cat).filter((id) => entreeDe('seaShanties', id, cat));
 }
 
 /** Le rôle tenu par défaut par un membre de l'équipage sans autre poste. MDG 14 l.15 */

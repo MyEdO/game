@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import {
+  regle,
+  type Catalogue,
+  bibliothequeDe,
+} from '../data/schemas/catalogue/catalogue';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -36,9 +40,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-function composerLesRegles(regles: Catalogue['regles']): void {
+function composerLesRegles(regles: Catalogue['composition']['regles']): void {
   const catalogue = get().catalogue;
-  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, ...regles } }));
+  banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, ...regles } }));
 }
 
 const etapeJouee = (kind: GenreDeCascade, extra: Partial<Pick<CascadeStep, 'actorId' | 'result' | 'chosen' | 'meta'>> = {}): CascadeStep =>
@@ -300,7 +304,7 @@ describe('fleuve — réparation temporaire d’une coque percée (MSRC 7 l.115-
     const plan = structuredClone(get().travelPlan!);
     const doc = origine['river-navigation.json'];
     const catalogueDeLaReparation = (variante: boolean) => catalogueDeTest({
-      ...origine,
+      ...livreDe(origine),
       'river-navigation.json': {
         ...doc,
         temporaryRepair: {
@@ -401,7 +405,7 @@ it('la cale sèche applique le tarif, les Blessures et les heures du catalogue d
   const origine = get().catalogue;
   const doc = origine['river-navigation.json'];
   const catalogueDeLaCale = (variante: boolean) => catalogueDeTest({
-    ...origine,
+    ...livreDe(origine),
     'river-navigation.json': {
       ...doc,
       permanentRepairGoldPerDamage: variante ? 3 : 1,

@@ -15,7 +15,6 @@ import {
   findTraitById,
   findDamageTypeById,
   findConditionById,
-  findCreatureById,
   type SpecsSource,
   type TraitCapabilities,
   type TraitData,
@@ -166,12 +165,12 @@ export function traitCharMods(traits: TraitsDesignes | undefined): Partial<Recor
 /** La créature a-t-elle la CAPACITÉ booléenne `cap` (drapeau de `TraitData.capabilities`, lu PAR ID) ?
  *  SOURCE UNIQUE des helpers de capacité (bestial/stupide/rage/…). Le seuil/type éventuel (Démoniaque 8+,
  *  Immunité (Poison)) vient de l'INDICE/arg de l'INSTANCE, lu par les helpers dédiés (wardSaves, etc.). */
-export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities): boolean {
+export function traitCapability(traits: TraitsDesignes | undefined, cap: keyof TraitCapabilities, cat: Catalogue = catalogueDuProcessus()): boolean {
   const list = traits ?? [];
   // Suppression GÉNÉRIQUE (Dressé (Dompté) « ignore son Trait Bestial », LDB 85 l.106) : un trait porté
   // peut annuler la capacité d'un AUTRE trait du même porteur — aucun code par-nom de discipline.
-  if (list.some((t) => findTraitById(t.id)?.suppressesCapabilities?.includes(cap))) return false;
-  return list.some((t) => !!findTraitById(t.id)?.capabilities?.[cap]);
+  if (list.some((t) => entreeDe('traits', t.id, cat)?.suppressesCapabilities?.includes(cap))) return false;
+  return list.some((t) => !!entreeDe('traits', t.id, cat)?.capabilities?.[cap]);
 }
 
 /** Mutation / Corruption mentale (LDB 85 l.92/245) : une entrée par INSTANCE à attacher au spawn. L'indice
@@ -322,9 +321,10 @@ export function isSkittishMount(traits: TraitList | undefined): boolean {
 export function accepteUnCavalier(
   monture: { readonly traits?: TraitsDesignes; readonly size?: SizeCategory; readonly creatureId?: string },
   cavalier: Pick<Combatant, 'size' | 'skills'>,
+  cat: Catalogue = catalogueDuProcessus(),
 ): boolean {
-  const exigee = findCreatureById(monture.creatureId)?.competenceDuCavalier;
-  return traitCapability(monture.traits, 'monture')
+  const exigee = entreeDe('creatures', monture.creatureId, cat)?.competenceDuCavalier;
+  return traitCapability(monture.traits, 'monture', cat)
     && sizeGap(cavalier.size, monture.size) <= 0
     && (!exigee || actorHasSkill(cavalier, exigee));
 }

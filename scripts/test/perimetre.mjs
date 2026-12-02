@@ -559,7 +559,6 @@ export async function principal(args, racine, { env = process.env, verrou, signa
     ...configuration.attente,
     annoncer: (tenant) => console.error('[verrou] ' + tenantEnUneLigne(tenant)),
   }
-  if (options.liste && attente) attente.plafondMs = Math.min(attente.echeanceMs, attente.plafondMs ?? Infinity)
   const prise = await prendreVerrouAsync({
     ...configuration, env, signal, cwd: racine, commande: 'test:perimetre', attente,
   }).catch((erreur) => {

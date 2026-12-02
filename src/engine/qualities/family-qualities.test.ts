@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
-import { catalogueDeTest } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../../data/schemas/catalogue/catalogueDeTest.testkit';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { idDe } from '../../data/schemas/grammaire/ref';
 import { isThrownWeapon } from '../weaponGroup';
@@ -57,11 +57,11 @@ describe('resolveQualities — qualités de famille', () => {
       maniement: 'jet', source,
     } as const;
     const a = catalogueDeTest({
-      ...avecQualite,
+      ...livreDe(avecQualite),
       'weaponGroups.json': [{ ...groupe, qualities: [{ id: idLu.data, value: 1 }], lancee: true }],
     });
     const b = catalogueDeTest({
-      ...a,
+      ...livreDe(a),
       'qualities.json': [definition],
       'weaponGroups.json': [{ ...groupe, qualities: [{ id: idLu.data, value: 2 }] }],
     });

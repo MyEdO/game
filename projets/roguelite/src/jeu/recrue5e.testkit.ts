@@ -5,7 +5,8 @@
  */
 import { expect } from 'vitest';
 import { ameliorer, nouvellePartie, recrue, PROFILS, type PartieDuRoguelite, type Heros } from './index';
-import { offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
+import { JEU_DU_ROGUELITE, libelleDEspece, offreDAchat, progression, type CibleDuPas, type EtapeDuPlan } from '../noyau';
+import { composerLeJeu } from '../../../../src/hote/catalogue';
 import { byId, fabriqueLocale, type Combatant, type Intention } from '../../../../src/noyau';
 import { ouvrirLeBancDesAchats } from '../../recette/noyau.testkit';
 import { poserLaBourse, poserLesTrophees } from './bourse.testkit';
@@ -36,7 +37,7 @@ type CreerHeros4e = (options: ReturnType<typeof optionsDuHeros4e>) => Combatant;
  *  mineurs d'identité, sans Augmentation de création, `xp` PX à dépenser. */
 export function heros4e(carriere: string, graine: number, xp: number, createHero: CreerHeros4e): Heros {
   const c = createHero(optionsDuHeros4e(carriere, graine));
-  return { c: { ...c, xp }, expeditions: 0, victoires: 0 };
+  return { c: { ...c, xp }, espece: libelleDEspece(c, composerLeJeu(JEU_DU_ROGUELITE.composition)), expeditions: 0, victoires: 0 };
 }
 
 /** VDM 05 l.84. */

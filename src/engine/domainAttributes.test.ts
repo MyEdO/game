@@ -22,7 +22,7 @@ import {
 } from './domainAttributes';
 import { resolveFocus, resolveCasting, castLandProbability } from './magic';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { LIVRE_D_INCANTATION } from './catalogueIncantation.testkit';
 import { evaluateMissile } from './magic';
 import { hasCondition, stacks } from './conditions';
@@ -182,8 +182,8 @@ describe('Métal / Cieux / Ombres — mitigation des Projectiles (LDB 48 l.399/1
     const groupe = {
       id: 'groupe-armure-prive', type: 'weaponGroups', label: 'Groupe privé', kind: 'armour', couche: 1, source: sourceArmure,
     } as const;
-    const a = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
-    const b = catalogueDeTest({ ...CATALOGUE, 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
+    const a = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'metal' }] });
+    const b = catalogueDeTest({ ...livreDe(CATALOGUE), 'weaponGroups.json': [{ ...groupe, material: 'leather' }] });
     const porteur = combattantDeTest({
       items: [{
         uid: 'piece-de-test', label: 'Pièce de test', kind: 'armor', subType: groupe.id, pa: 3, locs: ['corps'],

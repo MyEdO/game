@@ -186,9 +186,10 @@ test:perimetre` avant commit et relire le diff. Pour un écran Godot, suivre `.c
     l'artefact ; `projets/jeu-de-role/suites/generateurs-byte-stables.test.ts`.
   - Dataset `src/data/*.json` : canonicaliser par `serializeDataset`.
   - Comportement changé : `git grep` les tests qui affirment l'ancien, hors de la liste du brief.
-- **Aucun créneau, file ni feu vert pour les gestes lourds** (fusion, `ops:chantier`, publication,
-  `test:perimetre`) : chaque session les lance quand son travail l'exige (#2683). Une mesure
-  faussée par la charge se rejoue, la charge se note au ticket.
+- **Aucun créneau ni feu vert entre sessions pour les gestes lourds** (fusion, `ops:chantier`,
+  publication, `test:perimetre`) : chaque session les lance quand son travail l'exige ; le verrou
+  machine les sérialise seul, en file FIFO (#2683, #5573). Une mesure faussée par la charge se
+  rejoue, la charge se note au ticket.
 - ⚠ **Les portes machine sont un PLANCHER** : « portes vertes » ne se dit jamais « vérifié ». **Tout lot
   qui ajoute une donnée ou une mécanique NOMME sa PORTE** (le geste joueur qui l'atteint) dans son DoD, et
   la recette la traverse (garde `src/data/tables.test.ts`).

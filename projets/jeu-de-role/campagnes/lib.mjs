@@ -26,7 +26,7 @@ import { estObjet } from '../../../src/lib/objet.mjs';
 // catalogue). Les pickers de l'éditeur/Compendium aident à trouver l'id à la saisie.
 
 /** Le catalogue de l'outil, hors de toute partie : la bibliothèque vivante sans règle maison (`composerLeJeu`). */
-const CATALOGUE = () => composerLeJeu({});
+const CATALOGUE = () => composerLeJeu({ regles: {} });
 
 /** Corps d'entité, chacun dans son catalogue : `creature` (bestiaire), `vehicule` (coque, `vehicles.json`, MDG 13),
  *  posés en `enemies[]` terse comme en `entities`. Valide → passe ; inconnu → throw (chercher au Compendium). */

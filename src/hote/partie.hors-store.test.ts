@@ -2,8 +2,12 @@
  * CE QU'UN HÔTE FAIT D'UNE PARTIE (#2928) : un jeton programmé
  * se numérote dans l'ordre d'arrivée et se reprend une fois par son numéro ; un scénario se nomme par son id du catalogue.
  */
-import { describe, it, expect } from 'vitest';
-import { ErreurDeGeste, tenueDesJetons } from './partie';
+import { afterEach, describe, it, expect } from 'vitest';
+import { ErreurDeGeste, nouvellesEntrees, ouvrirAuGroupe, rouvrirLaSauvegarde, tenueDesJetons, type JeuOuvert } from './partie';
+import { GROUPE_A_MODIFIER, poserLeGroupeAModifier, remettreLaBibliotheque, renommerLeGroupe } from './catalogue.testkit';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { JEU_DE_TEST } from '../noyau/banc.testkit';
+import { exporterLaSauvegarde, lireSave, snapshotSave } from '../noyau/index';
 import { nouvelEntete, ouvrirLaPartie, scenarioDeTest } from './partieDeTest';
 import { OPTIONAL_RULES } from '../engine/policy';
 import { PREFERENCES } from '../noyau/preferences';
@@ -97,5 +101,22 @@ describe('l’ouverture d’une partie', () => {
     } finally {
       partie.fermer();
     }
+  });
+});
+
+describe('l’ouverture d’une partie sous la composition de son jeu (#5232)', () => {
+  afterEach(remettreLaBibliotheque);
+
+  it('la partie ouverte lit l’entrée que son jeu modifie, et la garde sauvée puis rouverte', () => {
+    poserLeGroupeAModifier();
+    const jeu: JeuOuvert = { ...JEU_DE_TEST, composition: { regles: {}, modifications: renommerLeGroupe('Groupe renommé') } };
+    const { partie } = ouvrirAuGroupe(nouvellesEntrees({ graine: 1 }), jeu, () => {});
+    expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, partie.etat().catalogue)?.label).toBe('Groupe renommé');
+    const lue = lireSave(exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-01-01T00:00:00.000Z')), null);
+    partie.fermer();
+    if (typeof lue === 'string') throw new Error(`sauvegarde refusée : ${lue}`);
+    const rouverte = rouvrirLaSauvegarde(lue, jeu, () => {}).partie;
+    expect(entreeDe('weaponGroups', GROUPE_A_MODIFIER, rouverte.etat().catalogue)?.label).toBe('Groupe renommé');
+    rouverte.fermer();
   });
 });

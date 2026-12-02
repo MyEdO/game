@@ -5,7 +5,7 @@ import {
   type Sejour,
 } from '../noyau';
 import type { SaveGame } from '../noyau';
-import { CHAMBRE_DU_RELAIS, candidatsAuPalier, ESPECES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
+import { CHAMBRE_DU_RELAIS, candidatsAuPalier, ESPECES_RECRUTEES, estUtile, MUNITIONS, OR_INITIAL, PROFILS, SEMAINE_DE_REPOS, type Profil } from './valeurs';
 import { choisir, enCouronnes, mouvoirLaBourse, noter, prendreUneGraine, tirer } from './outils';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents, SCENES_DE_SEJOUR } from './sejours';
@@ -53,7 +53,7 @@ function compagnieDeDepart(e: PartieDuRoguelite): Profil[] {
 
 function identiteDeLaRecrue(e: PartieDuRoguelite, p: Profil) {
   const rng = tirer(e);
-  const espece = tirerUneEspece(rng, p.id, Object.keys(ESPECES));
+  const espece = tirerUneEspece(rng, p.id, ESPECES_RECRUTEES);
   const identite = p.dieux ? { ...p.identite, talent: { ...p.identite.talent, spec: choisir(rng, p.dieux) } } : p.identite;
   return { espece, identite };
 }
