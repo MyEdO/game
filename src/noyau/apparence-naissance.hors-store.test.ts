@@ -10,7 +10,6 @@ import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const porteur = (id: string, espece = 'nains', carriere = 'soldat') => {
   const h = herosDeNaissance(espece, carriere);
@@ -28,6 +27,7 @@ const donner = (heroId: string, apparence?: { id: string }) =>
 
 beforeEach(() => {
   poserVariantesDeNaissance(varianteDeNaissance(), varianteDeNaissance({ id: 'naissance-humaine', especes: ['humains-reiklander'] }));
+  banc = ouvrirLeBanc();
 });
 afterEach(() => {
   restaurerApparencesDeNaissance();
