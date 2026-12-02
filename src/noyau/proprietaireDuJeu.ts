@@ -100,7 +100,7 @@ export function ouvrirLeProprietaire(
     const publication = preparerLaPublication({ ...prev, ...patch });
     etat = publication.etat;
     ouvrirLesInstructionsDeDestinee(etat, poserAvantPublication, publication.dossiers);
-    if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.regles);
+    if (etat.catalogue !== prev.catalogue && jeuBranche() === branchement) signalerLesRegles(etat.catalogue.composition.regles);
     for (const fn of abonnes) fn(etat, prev);
     const transition = transitionDuJeu(prev, etat);
     if (transition) ecrire(transition);
@@ -112,7 +112,7 @@ export function ouvrirLeProprietaire(
   /** Branche au moteur le lecteur du catalogue de la partie et en signale les règles. */
   const brancherSonCatalogue = (): void => {
     brancherLeCatalogue(() => etat.catalogue);
-    signalerLesRegles(etat.catalogue.regles);
+    signalerLesRegles(etat.catalogue.composition.regles);
   };
   // L'équipement se projette sous les règles des entrées (`armuresRapides`).
   brancherSonCatalogue();

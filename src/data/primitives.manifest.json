@@ -173,10 +173,10 @@
   {
     "id": "herosPlaces",
     "type": "primitives.manifest",
-    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId",
+    "label": "herosPlaces/placeDuHeros/compagnieParId/effectifDeLaCompagnie/membresDeLaCompagnieDuGroupe/herosHorsScene/membreParId/factionDuMembre/avecLaCompagnie",
     "fichier": "src/noyau/compagnies.ts",
-    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne",
-    "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve (#5251, #5252)",
+    "concept": "héros à sa place unique, le groupe engagé ou la réserve d'une compagnie ; effectif d'une compagnie ; héros qu'un verbe hors scène désigne ; faction dont un combattant est membre, celle de la compagnie de sa place pour un héros placé, lue par `groupesDe` par le lecteur de faction que pose `brancherLeJeu` ; écriture d'une compagnie par id",
+    "perimetre": "toute lecture d'un héros hors de la file de combat, d'une compagnie ou de sa réserve ; toute lecture de l'appartenance à une faction ; toute écriture d'une compagnie par id (#5251, #5252, #5474)",
     "verrou": "compagnies.hors-store.test.ts"
   },
   {

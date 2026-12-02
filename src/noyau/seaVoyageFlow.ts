@@ -81,6 +81,8 @@ import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/
 import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { refLabel as refLabelDuCatalogue } from '../data/schemas/catalogue/libelles';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDu } from '../engine/catalogueDu';
+import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { buildScene } from './mapSpec';
 import type { AuthoredEnemy } from './monde/encounterAuthoring';
@@ -146,7 +148,7 @@ import { effectiveChar, blessuresPosees } from '../engine/characteristics';
 import { findSeaHazard, findWhirlpool, strandingOccurs, strandingPenaltyLine, debrisEntangleFor } from '../engine/seaPerils';
 import {
   evenementsDeBord, deDesEvenementsDeBord, deDesEvenementsDePort, deDuVoyageRapide, rollPortEvent, rollDaysToNextEvent, manannBase, seaBoardEventById,
-  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage, FAST_VOYAGE_PALIERS,
+  spoilCargoByEnc, spoilCargoByPct, cargoTotalEnc, removeCargo, cargoOverload, resolveFastVoyage,
   meteosActives, modificateursAuCarenage, modificateursApresUnEvenement, evitementDuPeril, sommeDesModificateurs,
   type SeaEventDef, type ManannMood, type PortProfile, type CargoLot,
 } from '../engine/seaVoyage';
@@ -251,7 +253,7 @@ import { ligneDeContraction } from './contraction';
 import { type BuiltCascadeStep } from './stepBrand';
 import { startCascade, jouerLaJournee, pushStep, runCascadeImmediate, type CascadeApplier, type TableStepDef } from './cascade';
 import { checkPartyWiped } from './partyWipe';
-import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { exposureWaveBand } from './nightBands';
 import { dataLabel } from '../data/schemas/dataLabel';
 // Tuile de PONT d'une scène de bord : défaut de compilation (`defauts-de-compilation.json`), éditable
@@ -427,8 +429,8 @@ export function touchParty(get: Get, set: Set): void {
 }
 
 /** Humeur de Manann du navire de campagne (défaut : registre neuf). */
-export function vesselManann(vessel: CampaignVessel | null): ManannMood {
-  return vessel?.manann ?? manannBase();
+export function vesselManann(vessel: CampaignVessel | null, cat: Catalogue): ManannMood {
+  return vessel?.manann ?? manannBase(cat);
 }
 
 /** Facteur de Moral de disette (MDG 14 l.171). */
@@ -663,10 +665,10 @@ export type RefusDAppareiller = { motif: 'immobile' } | { motif: 'cale'; ratioPc
 
 /** Refus d'appareiller du navire (`null` : en état). Source unique du départ en mer (`buildSeaPlan`)
  *  et de l'écran de la carte du monde (#3059). PUR. */
-export function refusDAppareiller(navire: NavireDeMer & { cargo?: CargoLot[] }): RefusDAppareiller | null {
+export function refusDAppareiller(navire: NavireDeMer & { cargo?: CargoLot[] }, cat: Catalogue = catalogueDuProcessus()): RefusDAppareiller | null {
   if (mDeCroisiere(navire) <= 0) return { motif: 'immobile' };
-  const contenance = garanti(findVehicleById(navire.vehicleId ?? '')?.ship, navire.vehicleId, 'profil naval').capacity;
-  const cale = cargoOverload(cargoTotalEnc(navire.cargo ?? []), contenance);
+  const contenance = garanti(entreeDe('vehicles', navire.vehicleId, cat)?.ship, navire.vehicleId, 'profil naval').capacity;
+  const cale = cargoOverload(cargoTotalEnc(navire.cargo ?? []), contenance, cat);
   return cale.canSail ? null : { motif: 'cale', ratioPct: cale.ratioPct };
 }
 
@@ -685,10 +687,10 @@ export function blessuresDeCoqueARestaurer(vessel: CampaignVessel): { max: numbe
 
 /** Refus d'un départ en mer (`null` : le navire de campagne appareille) — les cas où `buildSeaPlan` rend
  *  `null`. Lu par `refusDeDepart` (`travelFlow`) et par l'estimation de la carte du monde (#3059). */
-export function refusDuDepartEnMer(get: Get<Jeu>): string | null {
+export function refusDuDepartEnMer(get: Get<Jeu & Partial<CatalogueDeLaPartie>>): string | null {
   const ship = voyageShip(get);
   if (!ship) return t('tf.sansNavire');
-  const refus = refusDAppareiller(ship.vessel);
+  const refus = refusDAppareiller(ship.vessel, catalogueDu(get()));
   return refus ? raisonDuRefusDAppareiller(refus) : null;
 }
 
@@ -710,7 +712,7 @@ function effectiveSeaM(get: Get): { m: number | null; sail: boolean; mode: Propu
   // Voile/Ramer du jour a été RÉUSSI ('reussite' — posé par la boucle à l'étape Progression).
   const pace = sea.paceToday === 'reussite' ? sea.forcePace ?? 0 : 0;
   // Surcharge de la cale (MDG 12 l.72-74) : −1/−2/−3 M par palier d'Encombrement supplémentaire.
-  const overloadM = cargoOverload(cargoTotalEnc(vessel?.cargo ?? []), vd?.capacity ?? 0).mMod;
+  const overloadM = cargoOverload(cargoTotalEnc(vessel?.cargo ?? []), vd?.capacity ?? 0, get().catalogue).mMod;
   // Empêtré dans des Débris marins (MDG 13 l.487-489, #444) : pénalité de M tant que non dégagé.
   const entangleM = sea.entangled?.mMod ?? 0;
   // Modificateurs d'événement posés sur le navire (op `navireMod`) : MDG 15 l.184-185, l.187-188, l.228
@@ -1396,7 +1398,7 @@ export function buildSeaPlan(
   opts: { pace?: number; cadence?: VoyageCadence } = {},
 ): TravelPlan | null {
   const ship = voyageShip(get);
-  if (!ship || refusDAppareiller(ship.vessel)) return null;
+  if (!ship || refusDAppareiller(ship.vessel, get().catalogue)) return null;
   const heading = route.seaHeading;
   if (!heading) throw new Error(`buildSeaPlan: route mer sans seaHeading — cap requis, jamais de défaut silencieux (#416, pit #408)`);
   const rng = battleRng();
@@ -1481,8 +1483,9 @@ export function startFastVoyage(
 function computeFastPalier(get: Get, set: Set, crewDR: number): void {
   const fast = get().travelPlan?.sea?.fast;
   if (!fast) return;
-  const mood = vesselManann(get().vessel);
-  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng());
+  const { vessel, catalogue } = get();
+  const mood = vesselManann(vessel, catalogue);
+  const { roll, manannTens, result, palier } = resolveFastVoyage(crewDR, mood.score, fast.weeks, battleRng(), catalogue);
   patchSea(get, set, { fast: { ...fast, palierId: palier.id, roll, result, crewDR, manannTens, pendingFinalize: true } });
 }
 
@@ -1503,12 +1506,13 @@ function finalizeFastVoyage(get: Get, set: Set): void {
     openAuthoredSeaAmbush(get, set, route, false); // reprise post-combat → ce finalize s'exécute à nouveau (ambushFired le saute)
     return;
   }
-  const palier = FAST_VOYAGE_PALIERS.find((p) => p.id === fast.palierId);
+  const { catalogue } = get();
+  const palier = entreeDe('seaFastVoyage', fast.palierId, catalogue);
   if (palier) {
     const crewDR = fast.crewDR ?? 0;
     const manannTens = fast.manannTens ?? 0;
     tell(get, set, [
-      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide()), roll: String(fast.roll), weeks: fast.weeks, crewDR: `${crewDR >= 0 ? '+' : ''}${crewDR}`, manann: `${manannTens >= 0 ? '+' : ''}${manannTens}`, result: String(fast.result), palier: palier.label })),
+      ligneDeTexte(t('sv.fastResult', { die: formatDice(deDuVoyageRapide(catalogue)), roll: String(fast.roll), weeks: fast.weeks, crewDR: `${crewDR >= 0 ? '+' : ''}${crewDR}`, manann: `${manannTens >= 0 ? '+' : ''}${manannTens}`, result: String(fast.result), palier: palier.label })),
       ligneDeTexte(palier.desc),
     ]);
     if (palier.consequence) jouerFlowEntier(runFlow(get, set, palier.consequence, palier.label));
@@ -1701,13 +1705,13 @@ function buildSeaBoardEventStep(get: Get): BuiltCascadeStep | undefined {
   if (!sea) return undefined;
   const etape = { id: SEA_BOARD_EVENT_STEP_ID, kind: SEA_BOARD_EVENT_KIND, worldOwner: true, icon: 'voyage/vague', label: t('step.seaBoardEvent') } as const;
   if (sea.forcedEventId) return displayStep(etape);
-  const { vessel, travelPlan } = get();
+  const { vessel, travelPlan, catalogue } = get();
   if (garanti(vessel?.daysToEvent, travelPlan?.routeId, 'délai du prochain événement de bord') > 0) return undefined;
-  const mood = vesselManann(vessel);
+  const mood = vesselManann(vessel, catalogue);
   return tableStep({
     ...etape,
     table: { tableId: SEA_BOARD_EVENT_TABLE, ...(mood.score ? { mod: mood.score } : {}) },
-    stake: voyageStakeRef(SEA_BOARD_EVENT_KIND),
+    stake: stakeRef('voyage', SEA_BOARD_EVENT_KIND, undefined, catalogue),
   });
 }
 
@@ -1715,14 +1719,19 @@ const SEA_BOARD_EVENT_KIND = 'mer-evenement-de-bord';
 const SEA_BOARD_EVENT_STEP_ID = 'mer-evenement-de-bord';
 export const SEA_BOARD_EVENT_TABLE = 'evenements-de-bord';
 
-// Table DÉRIVÉE du catalogue (`sea-events.json` : chaque entrée porte déjà `min`/`max`/`id`) — aucune
-// plage réécrite à la main ; FAMILLE (`famillesTirables`) mémoïsée sur `seaBoardEvents`.
-const tableDesEvenementsDeBord = memoParVersion('seaBoardEvents', () => new Map<string, TableStepDef>([[SEA_BOARD_EVENT_TABLE, {
-  label: t('step.seaBoardEvent'),
-  die: deDesEvenementsDeBord(),
-  rows: evenementsDeBord().map((e) => ({ id: e.id, min: e.min, max: e.max })),
-  lines: (die) => [t('sv.boardEventLine', { label: findTableEntry(evenementsDeBord(), die).label })],
-}]]));
+/** MDG 15 l.89/132-234 */
+const tableDesEvenementsDeBord = memoParIdentite((cat: Catalogue) => {
+  const tables = new Map<string, TableStepDef>();
+  if (!cat['sea-events.json']) return tables;
+  const table = evenementsDeBord(cat);
+  tables.set(SEA_BOARD_EVENT_TABLE, {
+    label: t('step.seaBoardEvent'),
+    die: deDesEvenementsDeBord(cat),
+    rows: table.map((e) => ({ id: e.id, min: e.min, max: e.max })),
+    lines: (die) => [t('sv.boardEventLine', { label: findTableEntry(table, die).label })],
+  });
+  return tables;
+});
 
 /** Séquence maritime parquée derrière une interruption, reprise par la pile des cascades. */
 const sequenceDeMerParquee = (s: Jeu): boolean => s.suspendedCascades
@@ -2111,7 +2120,7 @@ export function continueSeaDayAfterExhaustion(get: Get, set: Set, doneSteps?: Ca
   const chrome: SeaRecapChrome = {
     meteo: sea.weather, windFrom: sea.windFrom, heading: sea.heading,
     hullDelta: hull.wounds.current - sea.hullAtDayStart,
-    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel).score,
+    morale: shipMoraleScore(get, hull), manann: vesselManann(get().vessel, get().catalogue).score,
     waterLitres: get().vessel?.waterLitres,
     daysLeft: joursDeMer(plan.km - kmDone, mDeCroisiere(navireDeLaCoque(hull)), get().catalogue),
   };
@@ -3115,10 +3124,10 @@ export function openPortAt(get: Get, set: Set, to: MapPlace): void {
  *  Passager clandestin, Rumeurs commerciales, Offre de mission, Bonne pêche, Saturation de produits…) ne
  *  mentionnent pas la relâche à terre — vérifié entrée par entrée (MDG 15 l.243-263) — donc non gatées. */
 export function resolvePortArrival(get: Get, set: Set, port: PortProfile | undefined, rng: RNG, shoreLeave = true): void {
-  const vessel = get().vessel;
-  const mood = vesselManann(vessel);
-  const { roll, hours, event } = rollPortEvent(mood.score, rng);
-  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort()), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
+  const { vessel, catalogue } = get();
+  const mood = vesselManann(vessel, catalogue);
+  const { roll, hours, event } = rollPortEvent(mood.score, rng, catalogue);
+  log(get, set, [ligneDeTexte(t('sv.portEvent', { die: formatDice(deDesEvenementsDePort(catalogue)), roll, label: event.label, hours })), ligneDeTexte(event.desc)]);
   if (event.relache && !shoreLeave) { log(get, set, [ligneDeTexte(t('sv.relacheRefusee', { label: event.label }))]); return; }
   // MDG 15 l.249
   if (event.taillePortMax !== undefined && (port?.taille ?? Infinity) > event.taillePortMax) { log(get, set, [ligneDeTexte(t('sv.portTropGrand', { label: event.label, taille: event.taillePortMax }))]); return; }
@@ -3254,7 +3263,7 @@ export const TABLES = {
       const tiree = step.table?.result;
       const id = tiree?.id ?? get().travelPlan?.sea?.forcedEventId;
       if (!id) return {};
-      const event = seaBoardEventById(id);
+      const event = seaBoardEventById(id, get().catalogue);
       // Avant la conséquence, qui peut ouvrir une autre séquence. Une péripétie de route peut avoir
       // remplacé le navire du jour par un navire neuf, dont le décompte commencera le jour suivant.
       const vessel = get().vessel;

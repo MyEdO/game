@@ -28,7 +28,7 @@ const casesDu = (e: SceneEntity) => propFootTiles(idDuCorps(e), e.pos, e.facing,
 describe('ponts de la barge fluviale, compilés par buildScene (#3772)', () => {
   it('le calage sous la cargaison suit le pont de la barge dans le catalogue', () => {
     const catB = catalogueDeTest({
-      ...bibliothequeDe(CAT), regles: CAT.regles,
+      ...bibliothequeDe(CAT), regles: CAT.composition.regles,
       'vehicles.json': CAT['vehicles.json'].map((fiche) => {
         if (fiche.id !== 'barge-fluviale') return fiche;
         const [plans, hauteurs] = garanti(fiche.ponts, fiche.id, 'ponts de la barge');

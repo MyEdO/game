@@ -33,11 +33,12 @@ import { currentSeason } from '../engine/travelStages';
 import { embarquerDesVivres, isRation, LITRES_PAR_TONNEAU, rationsDeCale, rationsDuVivre, retirerDuVivre } from '../engine/provisions';
 import { idDe, type Id } from '../data/schemas/grammaire/ref';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 
 import { rollShipCritical } from '../engine/shipCritical';
 import { resoudreFlowTest } from '../engine/decisionDuTest';
-import { dataLabel, findCrewRoleById, findCrewTestTypeById, refLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import type { Flow } from '../data/schemas/defs-scenes/effets';
 import { applyShipMoraleDelta, applyVesselCrewLoss, shipboardSouls } from './shipCrew';
 import { REGISTRES_DU_BORD, type CampaignVessel, type Jeu, type RegistreDuBord } from './etat';
@@ -118,18 +119,19 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
       return applyShipMoraleDelta(get, set, coque, tirerSigne(o.delta, ctx.rng));
     case 'manann': {
       const vessel = garanti(get().vessel, o.op, 'navire de campagne de la coque visée');
-      const mood = vesselManann(vessel);
+      const { catalogue } = get();
+      const mood = vesselManann(vessel, catalogue);
       if ('facteur' in o && o.facteur !== undefined) {
         const facteur = o.facteur.id;
         const deja = mood.applied.includes(facteur);
-        const { mood: next, delta, label } = applyManannFactor(mood, facteur, ctx.rng);
+        const { mood: next, delta, label } = applyManannFactor(mood, facteur, ctx.rng, catalogue);
         if (deja) return [ligneDeTexte(t('eff.manannDejaApplique', { factor: label ?? facteur }))];
         set({ vessel: { ...vessel, manann: next } });
         return [ligneDeTexte(t('eff.facteurDeManann', { delta: `${delta >= 0 ? '+' : ''}${delta}`, factor: label ?? facteur }))];
       }
       const delta = tirerSigne(o.delta, ctx.rng);
       set({ vessel: { ...vessel, manann: addManann(mood, delta) } });
-      return [ligneDeTexte(t('sv.manannMood', { delta: `${delta >= 0 ? '+' : ''}${delta}`, score: vesselManann(get().vessel).score }))];
+      return [ligneDeTexte(t('sv.manannMood', { delta: `${delta >= 0 ? '+' : ''}${delta}`, score: vesselManann(get().vessel, catalogue).score }))];
     }
     case 'shipCritical': {
       const n = Math.max(0, Math.round(resolveFormula(o.count, ref, ctx.rng)));
@@ -188,9 +190,10 @@ function appliquerOpDuNavire(get: Get, set: Set, coque: Combatant, o: OpDuNavire
         return [ligneDeTexte(t('eff.cargaisonPerdueEnc', { enc: removed }))];
       }
       const enc = Math.max(0, Math.round(resolveFormula(o.enc, ref, ctx.rng)));
-      const season = currentSeason(get().gameTime);
-      const cargo = rollRandomCargo(season, ctx.rng);
-      set({ vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, ctx.rng) }] } });
+      const { catalogue, gameTime } = get();
+      const season = currentSeason(gameTime);
+      const cargo = rollRandomCargo(season, ctx.rng, catalogue);
+      set({ vessel: { ...vessel, cargo: [...(vessel.cargo ?? []), { uid: get().forgerUnId('it'), cargoId: cargo.id, enc, basePriceGold: cargoBasePrice(cargo, season, ctx.rng, catalogue) }] } });
       return [ligneDeTexte(t('eff.cargaison', { enc, cargo: cargo.label }))];
     }
     case 'provisions':
@@ -249,7 +252,7 @@ function changerLEquipage(get: Get, set: Set, delta: number, roleId: string | un
   });
   if (delta > 0 && variation === 0) return [ligneDeTexte(t('eff.equipageComplet'))];
   if (variation >= 0 || roleId === undefined) return lignes;
-  return [...lignes, ligneDeTexte(t('eff.equipageRole', { n: -variation, role: dataLabel(garanti(findCrewRoleById(roleId), roleId, 'rôle d’équipage').label), sansSolde: sansSolde ? t('eff.equipageSansSolde') : '' }))];
+  return [...lignes, ligneDeTexte(t('eff.equipageRole', { n: -variation, role: dataLabel(garanti(entreeDe('crewRoles', roleId, get().catalogue), roleId, 'rôle d’équipage').label), sansSolde: sansSolde ? t('eff.equipageSansSolde') : '' }))];
 }
 
 const idDeRoleABord = idDe('crewRole');
@@ -360,7 +363,7 @@ function ajouterDesVivres(get: Get, set: Set, jours: number, vivre: Id<'trapping
   const rations = jours * equipage;
   const provisions = embarquerDesVivres(vessel.provisions, vivre, rations, get().gameTime);
   set({ vessel: { ...vessel, provisions } });
-  return [ligneDeTexte(t('eff.provisionsJours', { n: jours, equipage, rations, vivre: refLabel('trappings', { id: vivre }), total: rationsDeCale(provisions) }))];
+  return [ligneDeTexte(t('eff.provisionsJours', { n: jours, equipage, rations, vivre: refLabel('trappings', { id: vivre }, undefined, get().catalogue), total: rationsDeCale(provisions) }))];
 }
 
 /** Ajoute `n` rations (jours-homme) de `vivre` à la cale. MDG 15 l.194 ; MDG 14 l.238, l.245-252 */
@@ -369,7 +372,7 @@ export function ajouterDesRations(get: Get, set: Set, n: number, vivre: Id<'trap
   if (vessel.provisions == null) return [ligneDeTexte(t('eff.provisionsSansSuivi'))];
   const provisions = embarquerDesVivres(vessel.provisions, vivre, n, get().gameTime);
   set({ vessel: { ...vessel, provisions } });
-  return [ligneDeTexte(t('eff.provisionsRations', { n, vivre: refLabel('trappings', { id: vivre }), total: rationsDeCale(provisions) }))];
+  return [ligneDeTexte(t('eff.provisionsRations', { n, vivre: refLabel('trappings', { id: vivre }, undefined, get().catalogue), total: rationsDeCale(provisions) }))];
 }
 
 /** Embarque `n` tonneaux d'eau douce. MDG 15 l.194 ; MDG 14 l.242 */
@@ -396,7 +399,7 @@ export function ouvrirLeTestDEquipage(get: Get, set: Set, node: Extract<Flow, { 
   const st = etapeDEquipage(get, type, 'testDEquipage', garanti(stake, label, 'enjeu du Test d’équipage'), { difficulty });
   if (!st) return false;
   // MDG 13 l.651
-  const reparation = findCrewTestTypeById(type)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
+  const reparation = entreeDe('crewTestTypes', type, get().catalogue)?.steering ? reparationTemporaireDuNavire(get, get().travelPlan?.vehicle, st.id) : undefined;
   startCascade(get, set, {
     title: label, icon: 'voyage/ancre', purpose: 'test',
     steps: [{ ...st, meta: { ...st.meta, differeLaSuite: true, onSuccess: node.reussite, onFail: node.echec, flowLabel: label, ...(sl !== undefined ? { flowSl: sl } : {}) } }, ...(reparation ? [reparation] : [])],

@@ -16,7 +16,7 @@ import { composerLeJeu } from '../../hote/catalogue';
 const CAT = catalogueDuBanc();
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu(scenario.rules ?? {}) }); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: composerLeJeu({ regles: scenario.rules ?? {} }) }); });
 const scenarioConstruit = scenario.construire(idsDeTest, CAT);
 
 /**

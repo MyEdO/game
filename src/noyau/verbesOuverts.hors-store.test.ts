@@ -46,7 +46,7 @@ import { TESTE_DE_TEST } from './cascade.testkit';
 import { composerLeJeu } from '../hote/catalogue';
 import { TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
-const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
+const ENTREES: EntreesDeLaPartie = { graine: 7, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: true, persisterLeHeros: () => {} };
 
 function leDuel() {
   const ouverture = creerPartie(etatInitialDuJeu(), ENTREES);

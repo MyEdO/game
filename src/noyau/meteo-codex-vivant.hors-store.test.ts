@@ -59,7 +59,7 @@ describe('météo éditée au Compendium — la transaction d’une saison et la
     if (!issue.ok) throw new Error(issue.erreurs.join('\n'));
     expect(table(saison).rows, 'rien ne bouge avant la confirmation').toEqual(stageWeatherRows(saison.entries));
     confirmerLaTransaction(issue);
-    banc.recomposer(composerLeJeu(banc.getState().catalogue.regles));
+    banc.recomposer(composerLeJeu(banc.getState().catalogue.composition));
     expect(table(saison).rows).toEqual(stageWeatherRows(editee.entries));
     expect(table(saison).rows[i].max).toBe(saison.entries[i].max! - 1);
   });

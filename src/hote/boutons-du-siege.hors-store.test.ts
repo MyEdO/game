@@ -127,7 +127,7 @@ describe('#5298 — un service du lieu, décision de groupe : refusé au siège 
 });
 
 describe('#5298 — l’échoppe (#3059) : « Ajouter au panier » au siège du monde', () => {
-  const ENTREES: EntreesDeLaPartie = { graine: 4, get catalogue() { return composerLeJeu({}); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
+  const ENTREES: EntreesDeLaPartie = { graine: 4, get catalogue() { return composerLeJeu({ regles: {} }); }, cadence: 'manuel', desFixes: false, persisterLeHeros: () => {} };
 
   /** L'échoppe d'un armurier ouverte pour deux héros (sièges 0 et 1), vue sous le réseau `net`. */
   function echoppe(net: Partial<NetState>): Jeu {

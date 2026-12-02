@@ -829,7 +829,8 @@ const enFile = (partie: Partie, verser: (resultat: ResultatDeLAppel) => Resultat
   relever: () => verser(partie.relever()),
   recevoir: (instantane) => {
     const { rules = {} } = unpackHouseRules(instantane);
-    if (!memesRegles(rules, partie.etat().catalogue.regles)) partie.recomposer(composerLeJeu(rules));
+    const { composition } = partie.etat().catalogue;
+    if (!memesRegles(rules, composition.regles)) partie.recomposer(composerLeJeu({ ...composition, regles: rules }));
     const { neuve, autreScene, ...resultat } = partie.recevoir(instantane);
     return { ...verser(resultat), neuve, autreScene };
   },
@@ -1015,19 +1016,19 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
    *  disque ; elle survit à la réouverture du Compendium. */
   let enAttente: Extract<ReturnType<typeof jouerLaTransaction>, { ok: true }> | null = null;
   /** Le catalogue que le pont sert : celui de la partie qu'il tient, sinon celui de l'hôte sous ses règles. */
-  const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu(regles);
+  const catalogueDuPont = (): Catalogue => (ouverte ?? jonction)?.partie.etat().catalogue ?? composerLeJeu({ regles });
   /** Remet le catalogue de l'hôte sous ses règles aux sessions de l'éditeur et du Compendium. */
   const remettreLesSessions = (): void => {
-    const cat = composerLeJeu(regles);
+    const cat = composerLeJeu({ regles });
     if (codex) codex = { ...codex, catalogue: cat };
     if (edition) edition = { ...edition, session: { ...edition.session, catalogue: cat } };
   };
-  /** Remet le catalogue de l'hôte aux sessions (`remettreLesSessions`) et le recompose dans la partie tenue, sous ses
-   *  règles, après qu'une écriture du Compendium a remplacé la bibliothèque de l'hôte. */
+  /** Remet le catalogue de l'hôte aux sessions (`remettreLesSessions`) et le recompose dans la partie tenue, sous sa
+   *  composition, après qu'une écriture du Compendium a remplacé la bibliothèque de l'hôte. */
   const remettre = (): void => {
     remettreLesSessions();
     const tenue = (ouverte ?? jonction)?.partie;
-    tenue?.recomposer(composerLeJeu(tenue.etat().catalogue.regles));
+    tenue?.recomposer(composerLeJeu(tenue.etat().catalogue.composition));
   };
   /** Ce qui construit le lancement de la dernière scène mise à l'essai par l'éditeur, que `demarrer { essai }` ouvre. */
   let essai: Parameters<typeof ouvrirLeLancement>[2] | null = null;
@@ -2171,7 +2172,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         const gardes = e.calques === undefined ? undefined : calquesGardes(e.calques as string);
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const servis = { gardes, manifeste, entreesDeFiche: entreesServies };
-        const catalogue = composerLeJeu(regles);
+        const catalogue = composerLeJeu({ regles });
         session = e.projet === undefined ? ouvrirLEdition(paquetDuJeu(campagne!), { ...servis, duDepot: false }, catalogue) : ouvrirLEdition(projetServi(campagne!.id, e.projet, catalogue), { ...servis, duDepot: true }, catalogue);
       } else {
         valider(edition !== null, 'editer : aucune carte ouverte, editer { ouvrir } d’abord');
@@ -2266,7 +2267,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
         valider(cible === undefined || (typeof cible.categorie === 'string' && typeof cible.id === 'string' && (cible.instance === undefined || typeof cible.instance === 'string')), 'compendium : categorie et id, l’entrée où il s’ouvre, instance son libellé montré');
         const manifeste = e.manifeste === undefined ? null : manifesteServi(e.manifeste);
         const paquets = campagnes.map((c) => ({ fichier: c.fichier, projet: paquetDisqueDuJeu(c) }));
-        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu(regles));
+        codex = ouvrirLeCompendium(manifeste, paquets, cible && { categorie: cible.categorie as string, id: cible.id as string, ...(cible.instance === undefined ? {} : { instance: cible.instance as string }) }, composerLeJeu({ regles }));
         valider(!cible || codex.refus === null, `compendium : ${codex.refus}`);
       } else {
         valider(codex !== null, 'compendium : aucun Compendium ouvert, compendium { ouvrir } d’abord');

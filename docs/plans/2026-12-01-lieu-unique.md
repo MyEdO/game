@@ -161,8 +161,9 @@ objet de tenue ne les enveloppe.
   les personnages de la scène.
 - Un héros n'est jamais écrit par l'auteur : une op le désigne par un état de campagne de forme `heros`
   (`{ heros: { etat } }`, le sélecteur de héros par état) **[C14]**.
-- `presences` porte les factions **déclarées** présentes. Les factions des compagnies posées au lieu s'y ajoutent
-  **par lecture**, sans recopie : une seule lecture, `factionsPresentes(ref)`.
+- `presences` porte les factions **déclarées** présentes. Les factions des compagnies posées au nœud s'y ajoutent
+  **par lecture**, sans recopie : une seule lecture, `factionsPresentes(ref)`. Une compagnie compte au nœud exact de sa
+  position, comme une présence déclarée : posée à un établissement, elle n'est pas présente à son lieu.
 - Le Dirigeant de MSRC 13 l.185 et de MDG 15 l.479, et le Ruler de Lustria 86 l.56, sont le tenant du lieu.
 - **Le bâtiment possédé est un établissement tenu [B2].** La variante `Possession 'immeuble'`, sans écrivain,
   disparaît en L2 ; posséder une auberge, c'est tenir l'établissement. Une mention de carrière `immeuble` reste une
@@ -229,8 +230,10 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
   être membre. Les associés d'ADE3 06 l.22 peuvent n'être qu'une partie de la compagnie, et un personnage ne gère
   qu'une Entreprise (même ligne) : L6 étend le tenant à plusieurs héros et pose ce refus, avec ses cas **[N11]**.
 - **Membres** : un PNJ par `SceneEntity.faction` puis `Combatant.faction` ; une compagnie par `Compagnie.faction`,
-  dont ses membres héritent par lecture ; un héros hors compagnie par `Combatant.faction`. Une seule faction par
-  membre : le héros patron d'un gang en est le chef, pas un membre ; le criminel enregistré auprès d'un Petit Roi
+  dont ses membres (le groupe engagé et la réserve de la compagnie du groupe, la réserve d'une autre) héritent par
+  lecture, `factionDuMembre` (`src/noyau/compagnies.ts`), que `groupesDe` lit par le lecteur de faction posé au
+  branchement. Tout héros placé est d'une compagnie : sa `Combatant.faction` ne compte pas (lecture révisable, L6 peut
+  la rouvrir). Une seule faction par membre : le héros patron d'un gang en est le chef, pas un membre ; le criminel enregistré auprès d'un Petit Roi
   (MCLB 06 l.80) lui doit un quota, ce qui est une Faveur ou une dette, pas une appartenance.
 - **Appartenance** : un membre porte les Groupes de sa faction (`grantGroups`, comme une carrière ou une classe), par la
   lecture unique `groupesDe` (`src/engine/groups.ts`), qui lit l'entrée de sa faction au catalogue de la partie
@@ -287,6 +290,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | op `presenceDeFaction { lieu, faction, presente }` | ajoute ou retire une faction déclarée |
 | op `poserAttitude { faction, relation: { faction, attitude } }` | pose ce que la faction pense d'une autre |
 | op `deplacerCompagnie { vers: RefDeLieu \| null }` | la compagnie du groupe entre dans un lieu, en sort |
+| op `changerDeFaction { faction \| null }` | pose ou retire la faction de la compagnie du groupe |
 | `developper { cible, sens: 1 \| -1 }` | monte (sur prérequis) ou descend d'un niveau, sans payer |
 | `batir { lieu, sorte }` | crée un établissement d'une sorte au niveau 1 (Lustria 88 l.41 : « Your colony gains one of the Colony Structures » ; une Entreprise bâtie, ADE3 06 l.20) **[N8]** |
 | `fonder { sorte, chef }` | crée une faction d'une sorte d'organisation au niveau 1 (DSLF 058 l.5 ; ADE3 06 l.20) **[N8]** |
@@ -300,7 +304,7 @@ qui complète les données pour étendre les conditions devrait fonctionner ? »
 | `position { lieu }` | la compagnie du groupe au lieu (un lieu seul couvre ses établissements ; un établissement compare le nœud) |
 | `attitude { faction, relation: { faction, attitude } }` | une relation entre factions ; la Condition `relation` existante reste le camp d'un acteur |
 
-Les quatre premières sont des ops du monde (`src/noyau/opsDuMonde.ts`), déclarées dans `DECLARATIONS_D_OPS` et
+Les cinq premières sont des ops du monde (`src/noyau/opsDuMonde.ts`), déclarées dans `DECLARATIONS_D_OPS` et
 portées par l'Effet `ops` d'un Flow ; elles se jouent sans référent. Chaque op du monde déclare son refus pur
 (`refusDOpDuMonde`), que le refus de l'Effet `ops` consulte avant tout référent ; les Effets suivants gardent le leur
 (`refusDOuverture`, #5148).

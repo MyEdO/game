@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, type LivreDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { tableTotale } from '../lib/tableTotale';
 import { makeRNG } from './dice';
 import { deFixe } from './dice.testkit';
@@ -162,7 +162,7 @@ describe('disponibilite — Troc (LDB 59 l.64-76)', () => {
 
 it('retrouve les seuils, le stock de cité, la colonne et le troc propres à chaque catalogue', () => {
   const autreCatalogue = catalogueDeTest({
-    ...catalogue,
+    ...livreDe(catalogue),
     'disponibilite.json': {
       ...marche,
       dispoPct: marche.dispoPct.map((ligne) => ligne.availability === 'limitee'
@@ -200,7 +200,7 @@ it('retrouve les seuils, le stock de cité, la colonne et le troc propres à cha
 });
 
 it('applique le stock de cité par défaut si la quantité du catalogue est non numérique', () => {
-  const catalogueBooleen = catalogueDeTest({ ...catalogue, regles: { 'marche-cite-stock': true } });
+  const catalogueBooleen = catalogueDeTest({ ...livreDe(catalogue), regles: { 'marche-cite-stock': true } });
   const articles: CatalogItem[] = [{ id: 'epee', label: 'Épée', availability: 'commune' }];
   expect(fullStock(articles, 'cite', deFixe(1), [], catalogueBooleen)[0].qty).toBe(198);
 });

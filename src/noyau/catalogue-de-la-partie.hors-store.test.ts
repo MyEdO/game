@@ -15,7 +15,7 @@ import { composerLeJeu } from '../hote/catalogue';
 import { ENTREES_DU_BANC, JEU_DE_TEST, ouvrirLeBanc } from './banc.testkit';
 import { nouvellesEntrees, ouvrirAuGroupe } from '../hote/partie';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { bibliothequeDe, entreeDe } from '../data/schemas/catalogue/catalogue';
+import { bibliothequeDe, collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { datasetArray, resetData, setDataset } from '../data/overrides';
 import { idDeFixture } from '../data/idDeFixture.testkit';
@@ -74,10 +74,16 @@ describe('le catalogue de la partie', () => {
 
   it('recrute puis charge les registres du bord sous l’effectif du catalogue reçu (MDG 12 l.85 ; MDG 14 l.293-302)', () => {
     const banc = ouvrirLeBanc();
-    const profil = entreeDe('vehicles', 'cogue', banc.getState().catalogue)!;
+    const { catalogue: base } = banc.getState();
+    const profil = entreeDe('vehicles', 'cogue', base)!;
     const coque = profil.ship!;
+    const roles = collectionDuCatalogue('crewRoles', base)
+      .filter((role) => ['mousse', 'navigateur', 'timonier'].includes(role.id));
+    const profils = roles.map((role) => entreeDe('creatures', role.profil.id, base)!);
     const catalogueDuNavire = (crew: number) => catalogueDeTest({
       'vehicles.json': [{ ...profil, ship: { ...coque, crew } }],
+      'crew-roles.json': roles,
+      'creatures.json': profils,
     });
     const a = catalogueDuNavire(coque.crew + 2);
     const b = catalogueDuNavire(coque.crew + 1);
@@ -121,7 +127,7 @@ describe('le catalogue de la partie', () => {
   });
 
   it('lance la scène depuis le calendrier de chacune des deux parties', () => {
-    const bibliotheque = composerLeJeu({});
+    const bibliotheque = composerLeJeu({ regles: {} });
     const mois = bibliotheque['calendarMonths.json'];
     const parties = [15, 23].map((days) => {
       const catalogue = catalogueDeTest({ ...bibliothequeDe(bibliotheque), 'calendarMonths.json': [mois[0], { ...mois[1], days }] });
@@ -146,7 +152,7 @@ describe('le catalogue de la partie', () => {
   it('les règles du moteur et le catalogue du processus suivent la partie branchée, jamais une partie suspendue', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = { ...REGLE_DE_FIXTURE, id: REGLE_DE_FIXTURE.id as RegleOptionnelleId };
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: !regle.default }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: !regle.default } }) });
     try {
       expect(rule(regle.id)).toBe(!regle.default);
       expect(catalogueDuProcessus()).toBe(a.etat().catalogue);
@@ -166,12 +172,12 @@ describe('le catalogue de la partie', () => {
 
   it('les mémos clés sur les règles se recalculent sous la partie branchée (`trappingsEnVente`)', () => {
     const bande = trappingsInstanciables().find((t) => t.remplace && t.gatedByRule?.id === 'armure-regles-rapides')!;
-    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ 'armure-regles-rapides': true }) });
+    const sous = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { 'armure-regles-rapides': true } }) });
     try {
       expect(findTrappingEnVente(bande.id)?.id).toBe(bande.id);
-      sous.recomposer(composerLeJeu({}));
+      sous.recomposer(composerLeJeu({ regles: {} }));
       expect(findTrappingEnVente(bande.id), 'le mémo sert les règles d’avant `recomposer`').toBeUndefined();
-      sous.recomposer(composerLeJeu({ 'armure-regles-rapides': true }));
+      sous.recomposer(composerLeJeu({ regles: { 'armure-regles-rapides': true } }));
       const sans = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
       try {
         expect(findTrappingEnVente(bande.id), 'le mémo sert les règles de la partie suspendue').toBeUndefined();
@@ -232,13 +238,13 @@ describe('le catalogue de la partie', () => {
     setDataset('reglesOptionnelles', [...datasetArray('reglesOptionnelles'), REGLE_DE_FIXTURE]);
     const regle = REGLE_DE_FIXTURE;
     const valeur = !regle.default;
-    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ [regle.id]: valeur }) });
+    const a = creerPartie(etatInitialDuJeu(), { ...ENTREES_DU_BANC, catalogue: composerLeJeu({ regles: { [regle.id]: valeur } }) });
     const b = creerPartie(etatInitialDuJeu(), ENTREES_DU_BANC);
     try {
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
-      expect(b.etat().catalogue.regles[regle.id]).toBeUndefined();
-      expect(a.etat().catalogue.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
+      expect(b.etat().catalogue.composition.regles[regle.id]).toBeUndefined();
+      expect(a.etat().catalogue.composition.regles[regle.id]).toBe(valeur);
     } finally {
       a.fermer();
       b.fermer();

@@ -17,7 +17,7 @@ import type { ShipCritKey } from '../data/shipCriticals';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { jeuDesCritiquesFluviales } from '../data/schemas/catalogue/shipCriticals';
 import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 const source = { book: 'livre-fluvial-de-test', page: 1 };
 const de = { n: 1, sides: 10 };
@@ -73,7 +73,7 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
   it('force et direction se tirent au `die` VIVANT de leur table (l.25, l.27 ; #1667)', () => {
     const doc = catVent['river-navigation.json'];
     const cat = catalogueDeTest({
-      ...catVent,
+      ...livreDe(catVent),
       'river-navigation.json': {
         ...doc, windForces: { ...doc.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...doc.windDirections, die: { n: 1, sides: 3 } },
       },

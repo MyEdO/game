@@ -5212,6 +5212,8 @@ export const fr = {
   'codex.op.presenceDeFaction': '{faction} s’installe à {lieu}',
   'codex.op.absenceDeFaction': '{faction} quitte {lieu}',
   'codex.op.poserAttitude': 'l’attitude de {faction} envers {envers} devient : {attitude}',
+  'codex.op.changerDeFaction': 'la compagnie du groupe rejoint {faction}',
+  'codex.op.changerDeFaction.sansFaction': 'la compagnie du groupe quitte sa faction',
   'codex.op.deplacerCompagnie': 'la compagnie du groupe se rend à {lieu}',
   'codex.op.deplacerCompagnie.horsDesLieux': 'la compagnie du groupe quitte son lieu',
   'codex.op.tirageDeDivinite': 'un dieu tiré parmi {dieux} ; ses dévots : {ops}',

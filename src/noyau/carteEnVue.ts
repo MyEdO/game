@@ -114,7 +114,7 @@ export function planDepuis(s: Jeu, map: WorldMap, ici: MapPlace | null, trajets:
 
 /** La tenue du lieu `lieu`, lue par `tenantDe` et `factionsPresentes` et le catalogue de la partie (`catalogueDu`). PUR.
  *  #5473 */
-export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): TenueEnVue {
+export function tenueDuLieu(s: Pick<Jeu, 'worldMap' | 'tenants' | 'compagnies'> & Partial<CatalogueDeLaPartie>, lieu: IdDeLieu): TenueEnVue {
   const nomDeLaFaction = (id: Id<'faction'>): string | null => entreeDe('factions', id, catalogueDu(s))?.label ?? null;
   const tenant = tenantDe(s, { lieu });
   const enVue = (): TenantEnVue | null => {
