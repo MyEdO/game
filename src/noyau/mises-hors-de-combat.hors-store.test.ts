@@ -8,7 +8,6 @@ import * as donnees from '../data';
 import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { applyAttackResult, applyCast, checkBattleOver } from './combatFlow';
 import { evaluateMissile } from '../engine/magic';
-import { ligneDeTexte } from '../engine/journal';
 import { battleRng, seedBattleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
 import { draineCascade } from './cascade.testkit';
@@ -132,7 +131,7 @@ describe('#5347 — un chemin à auteur connu : `onSlain`, `onKill` et le fait',
     E.important = true;
     E.wounds.current = 1;
     imposerLesD100(50, 99, 99, 99, 99);
-    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false, log: ligneDeTexte('') });
+    const mres = evaluateMissile(H, E, PROJECTILE, { cast: true, roll: 44, target: 60, sl: 4, isCritical: false, isFumble: false });
     applyCast(g, banc.setState, H, [E], PROJECTILE, mres, true, undefined, undefined);
     expectHorsDeCombatPar(E, H);
   });

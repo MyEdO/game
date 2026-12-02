@@ -4,8 +4,8 @@
  * Le jet saisi est marqué PARTOUT — rangée ET journal (transparence du dé fixé, #939 ; décision
  * d'affichage). La rangée le porte via `RollRow.fixedMark` ; le journal, lui, n'a qu'UN seul puits (`ecrireAuJournal` du
  * store, `journaliser` pour le `battle.log`) : c'est donc là que l'entrée reçoit `deFixe`, et nulle part ailleurs ;
- * l'hôte en rédige la mention (`redigerLEntree`). Chaque flux compose sa ligne
- * autrement (`res.log` du moteur, `describeX`, `logLines` d'applicateur) — marquer chez eux serait
+ * l'hôte en rédige la mention (`redigerLEntree`). Chaque flux bâtit ses entrées
+ * autrement (entrée dérivée du résultat du moteur, `describeX`, `logLines` d'applicateur) — marquer chez eux serait
  * trente copies, et la trentième manquerait.
  *
  * FENÊTRE : un pending reste ouvert pendant que son « Appliquer » compose ses lignes. Tant qu'un slot

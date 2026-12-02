@@ -740,11 +740,10 @@ export interface PendingWard {
   rerolled?: boolean;
 }
 /** Focalisation en attente (LDB — Test étendu) : Lancer (resolveFocus) → Chance → Appliquer (cumule le DR). */
-export interface PendingFocus {
+export interface PendingFocus extends PendingBase {
   casterId: string;
   spellId: string;
   result: FocusResult | null;
-  rerolled?: boolean;
 }
 /** Dissipation permanente en attente (LDB 46 l.158-160 : Test étendu de Langue (Magick) → NI). Un Round =
  *  un jet (Lancer → Chance → Appliquer) ; le DR cumule sur `caster.dispel` jusqu'au NI. Le Soutien « même
