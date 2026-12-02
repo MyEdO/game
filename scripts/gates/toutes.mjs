@@ -765,7 +765,10 @@ export const ECRIT_LU = {
         '`infidelite`) sur un livre forgé en mémoire ; `reparer-titres-de-niveau.test.mjs` IMPORTE la réparation des ' +
         'titres de niveau de carrière (#5341), dont l’unique `writeFileSync` vit dans `main()`, derrière sa porte ' +
         '`import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-titres-de-niveau.mjs) — le banc n’appelle que ' +
-        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire',
+        'ses fonctions PURES (`reparer`, `infidelite`) sur des textes en mémoire ; `reparer-typographie.test.mjs` ' +
+        'IMPORTE la réparation typographique (#5526), dont les `writeFileSync` vivent dans `main()`, derrière sa porte ' +
+        '`import.meta.main` ET `--apply` (`main` de scripts/raw/reparer-typographie.mjs) — le banc n’appelle que ses ' +
+        'fonctions PURES et `refusDe` sur une racine JETABLE d’os.tmpdir()',
       'scripts/raw/*-stock.json':
         'même porte, même module : le recalage des stocks nominatifs (`recalerStock`) rend un TEXTE, ' +
         'que le seul `main()` écrit derrière `import.meta.main` (`main` de scripts/raw/recouper-source.mjs)',
