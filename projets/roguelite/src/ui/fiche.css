@@ -33,7 +33,6 @@
 .achat{position:relative;display:flex;align-items:center;gap:8px;height:34px;padding:0 2px;border-bottom:1px solid var(--filet-encre);min-width:0}
 .achat>.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:"Fell";font-size:14.5px;color:var(--encre);white-space:nowrap}
 .achat svg{flex:none}
-.droite .jauge { margin: 4px 0 2px; }
 .droite .rub { margin-top: 9px; }
 .droite .rub:first-child { margin-top: 0; }
 .pied-equipement { margin-top: auto; padding-top: 10px; }
@@ -58,11 +57,6 @@
 .progression .colonne { display: flex; flex-direction: column; gap: 3px; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .progression .colonne .rub { margin-top: 4px; white-space: normal; }
 .progression .colonne .rub:first-child { margin-top: 0; }
-.progression .talent { margin-top: 0; padding: 0 8px; gap: 8px; }
-.progression .talent .medaillon { width: 26px; height: 26px; }
-.progression .talent .medaillon svg { width: 14px; height: 14px; }
-.progression .talent .t i { display: none; }
-.progression .talent .nom-propre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .progression .deux-colonnes { columns: 2; column-gap: 18px; }
 .progression .deux-colonnes > * { break-inside: avoid; }
 .progression .achat .val { display: none; }

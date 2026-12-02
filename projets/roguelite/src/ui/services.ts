@@ -2,7 +2,7 @@
  * Les services du hameau : un bâtiment s'ouvre en grand sur le village, au-dessus du socle, comme dans Darkest
  * Dungeon. En tête, sur une ligne, le bâtiment (son palier, ce qu'il deviendra, le geste qui le bâtit) et la bourse ;
  * puis sa page, qui remplit le cadre de grandes cartes (une recrue, un soin, une arme, une route) dont chacune porte
- * son geste, prix compris (`achat`) ; la croix rend le village. Le socle dit ce qu'un clic fait : servir ce héros
+ * son geste, prix compris (`achat`) ; la croix du kit rend le village. Le socle dit ce qu'un clic fait : servir ce héros
  * (relais, forge, hospice, salle d'armes), l'emmener (départ), ou ouvrir sa fiche (ailleurs).
  */
 import * as J from '../jeu';
@@ -10,7 +10,9 @@ import {
   deElide, encombrement, formatMoney, fromBrass, maniement, nomDeCreature, protection, refusDuMontant, talentsAcquis, texteDuTalent, toBrass,
   type IconId, type Maniement, type Money,
 } from '../noyau';
-import { apercuDe, esc, glose, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
+import { apercuDe, croix, esc, glose, medaillon, picto, plaque } from '../../../../hotes/kit/kit';
+import { cartouche } from '../../../../hotes/kit/figures';
+import { rangDePas } from '../../../../hotes/kit/marques';
 import { CADRES_DE_L_HOTE, type Socle } from './ecran';
 import { progressionDuHeros } from './fiche';
 import {
@@ -27,13 +29,11 @@ export type Service = J.IdBatiment | 'depart' | 'chronique';
 
 export const PICTO_DU_BATIMENT: Record<J.IdBatiment, IconId> = { relais: 'repos/chope', temple: 'journal/soin', salle: 'objet/arme', forge: 'navigation/atelier', cartographe: 'expedition/cartographie' };
 const SERVENT_UN_HEROS: ReadonlySet<Service> = new Set(['relais', 'forge', 'temple', 'salle']);
-const niveaux = (n: number, max: number) => `<span class="niveaux" aria-label="palier ${n + 1} sur ${max}">${Array.from({ length: max }, (_, i) => `<i class="${i <= n ? 'plein' : ''}"></i>`).join('')}</span>`;
+/** Les paliers d'un bâtiment en rang de pas : `n`, l'indice du palier, sur `max`. */
+const niveaux = (n: number, max: number) => rangDePas({ pleins: n + 1, total: max, taille: 'petit' });
 const pluriel = (n: number, mot: string) => `${n} ${mot}${n > 1 ? 's' : ''}`;
 /** Le maître d'une route et sa suite, chaque créature dite une fois avec son nombre. */
 const maitres = (d: J.Destination) => [...new Set(d.boss)].map((id) => { const n = d.boss.filter((x) => x === id).length; return `${n > 1 ? `${n} × ` : ''}${nomDeCreature(id)}`; }).join(', ');
-
-/** Le cartouche du lieu : son pictogramme, son nom, ce qu'il est. */
-export const cartouche = (id: IconId, nom: string, sous: string) => `<div class="cartouche">${medaillon(icone(id), 'grand')}<div><div class="titre gothique">${esc(nom)}</div><div class="sous-titre">${esc(sous)}</div></div></div>`;
 
 /** Ce qui manque pour bâtir le palier suivant d'un bâtiment (or, trophées), ou rien. */
 function manqueAuPalier(e: J.PartieDuRoguelite, b: J.Batiment): string | null {
@@ -91,16 +91,16 @@ function batir(e: J.PartieDuRoguelite, b: J.Batiment, taille: 'petite' | 'moyenn
 function teteDuBatiment(e: J.PartieDuRoguelite, b: J.Batiment) {
   const n = e.batiments[b.id];
   const paliers = apercuDesPaliers(e, b);
-  return `<div class="enseigne-service"${paliers}>${medaillon(icone(PICTO_DU_BATIMENT[b.id]), 'moyen', J.enRuine(e.batiments, b.id))}<div><div class="nom-propre petit gothique">Palier ${n + 1} sur ${b.paliers.length}</div>${niveaux(n, b.paliers.length)}</div></div>
+  return `<div class="enseigne-service"${paliers}>${cartouche({ icone: icone(PICTO_DU_BATIMENT[b.id]), nom: `Palier ${n + 1} sur ${b.paliers.length}`, sous: niveaux(n, b.paliers.length), ferme: J.enRuine(e.batiments, b.id) })}</div>
     <div class="paliers"><p class="effet-actuel"${paliers}>${esc(J.phraseDuPalier(b.paliers[n]))}</p></div>
     ${b.paliers[n + 1] ? batir(e, b) : '<span class="etiquette rectangle or">Achevé</span>'}`;
 }
 
 /** La vignette d'une carte : son pictogramme en grand, sur un fond sombre. */
-const vignette = (id: IconId, ferme = false) => `<div class="vignette-carte">${medaillon(icone(id), 'grand', ferme)}</div>`;
+const vignette = (id: IconId, ferme = false) => `<div class="vignette-carte">${medaillon(icone(id), { taille: 'grand', ferme })}</div>`;
 
 /** Ce qu'une page dit quand elle n'a rien à montrer : un pictogramme, un mot, une précision. */
-const placard = (id: IconId, titre: string, sous = '') => `<div class="placard">${medaillon(icone(id), 'grand', true)}<div class="nom-propre grand gothique">${esc(titre)}</div>${sous ? glose(esc(sous)) : ''}</div>`;
+const placard = (id: IconId, titre: string, sous = '') => `<div class="placard">${medaillon(icone(id), { taille: 'grand', ferme: true })}<div class="nom-propre grand gothique">${esc(titre)}</div>${sous ? glose(esc(sous)) : ''}</div>`;
 
 // ─── Les pages des services ─────────────────────────────────────────────────────────────────────────────────
 
@@ -333,12 +333,12 @@ export function panneauDeService(ctx: Contexte, service: Service): PanneauDeServ
     ? { heros: e.roster, geste: 'choisir', choisi: (h) => ctx.choix.has(h.c.id), refus: J.refusDeDepart, consigne: `Choisir le groupe · ${ctx.choix.size} / ${J.TAILLE_DU_GROUPE}` }
     : pourQui ? { heros: e.roster, refus: (h) => (h.sejour && service !== 'temple' ? J.sejourDit(h) : null), geste: 'client', choisi: (h) => h.c.id === pourQui.c.id, progresse, consigne: 'Choisir le héros à servir' } : { heros: e.roster, geste: 'heros', choisi: () => false, progresse };
   const tete = b ? teteDuBatiment(e, b)
-    : destination ? `<div class="enseigne-service">${medaillon(icone('scenario/voyage'), 'moyen')}<div><div class="nom-propre petit gothique">${destination.salles} salles</div><div class="sous-titre">maître : ${esc(maitres(destination))}</div></div></div>
+    : destination ? `<div class="enseigne-service">${cartouche({ icone: icone('scenario/voyage'), nom: `${destination.salles} salles`, sous: `maître : ${esc(maitres(destination))}` })}</div>
       <div class="paliers"><p class="effet">${esc(destination.recit)}</p></div>${plaque('Autre route', 'data-a="batiment" data-id="cartographe"', { icone: icone('expedition/cartographie') })}`
-    : `<div class="enseigne-service">${medaillon(icone('navigation/compendium'), 'moyen')}<div><div class="nom-propre petit gothique">Jour ${e.jour}</div><div class="sous-titre">ce que la compagnie a vécu</div></div></div><div class="paliers"></div>`;
+    : `<div class="enseigne-service">${cartouche({ icone: icone('navigation/compendium'), nom: `Jour ${e.jour}`, sous: 'ce que la compagnie a vécu' })}</div><div class="paliers"></div>`;
   return {
     cadre: cadreA(CADRES_DE_L_HOTE.batiment, `<div class="tete-service">${tete}<div class="ressources bourse-service"><span class="etiquette compte or">${formatMoney(J.bourseDe(e.roster))}</span><span class="etiquette compte or">${pluriel(e.trophees, 'trophée')}</span></div>
-      <button type="button" class="croix-panneau" data-a="fermer-panneau" aria-label="Fermer" data-bulle="Fermer">×</button></div>
+      ${croix(icone('interface/fermer'), 'data-a="fermer-panneau"', 'petit')}</div>
       ${destination || e.expedition ? '' : railDesBatiments(e, service)}<div class="corps-service ${page.classe}">${page.corps}</div>${page.pied ? `<div class="pied-service">${page.pied}</div>` : ''}`, { ruban: esc(b ? b.nom : destination ? destination.nom : 'Chronique'), classe: 'page-service', etire: true }),
     socle,
   };

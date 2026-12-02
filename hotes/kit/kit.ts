@@ -16,9 +16,9 @@ export const picto = (trace: string, taille = 22): string =>
 /** Ce que montre un portrait : un `heros` ou une `esquisse` en laiton, un `ennemi` ou un `pnj` en fer, une place `libre`. */
 export type Camp = 'heros' | 'ennemi' | 'pnj' | 'esquisse' | 'libre';
 
-/** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet ; d'une place libre, son pictogramme) ; `choisi` :
- *  le halo de qui agit ; `classe` : un état du projet (`hors`). */
-export const portrait = (buste: string, camp: Camp, taille: 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre' | 'affiche' = 'moyen', classe = '', choisi = false): string =>
+/** Le cadre de portrait du kit autour d'un buste (un `<svg>` complet ; d'une place libre, son pictogramme), à sa `taille` ;
+ *  `choisi` : le halo de qui agit ; `classe` : un état du projet (`hors`). */
+export const portrait = (buste: string, camp: Camp, { taille = 'moyen', classe = '', choisi = false }: { taille?: 'menu' | 'petit' | 'moyen' | 'grand' | 'maitre' | 'affiche'; classe?: string; choisi?: boolean } = {}): string =>
   `<div class="portrait ${camp === 'libre' ? 'fer vide' : `${camp === 'heros' || camp === 'esquisse' ? 'laiton' : 'fer'} ${camp}`} ${taille}${choisi ? ' choisi' : ''} ${classe}" data-primitive="portrait"><div>${buste}</div></div>`;
 
 /** Les textures de bois et de parchemin, posées en variables CSS (`--tex-bois`, `--tex-parchemin`). */
@@ -44,9 +44,9 @@ export const cadre = (contenu: string, { ruban: titre = '', fond = '', classe = 
 export const plaque = (libelle: string, attrs: string, { armee = false, fermee = false, survol = false, icone = '', numero = '', prix = '', taille = 'moyenne' as 'petite' | 'moyenne' | 'appel' | 'geste', titre = '' } = {}): string =>
   `<button type="button" class="plaque ${fermee ? 'fer fermee' : 'laiton'} ${taille}${armee ? ' armee' : ''}${survol ? ' survol' : ''}" ${attrs}${fermee ? ' disabled' : ''}${titre ? ` data-bulle="${titre}"` : ''} data-primitive="plaque"><div>${numero ? `<b class="numero">${numero}</b>` : ''}${icone ? picto(icone, 19) : ''}${libelle ? `<span>${libelle}</span>` : ''}${prix ? `<span class="prix chiffres${libelle ? '' : ' seul'}">${prix}</span>` : ''}</div></button>`;
 
-/** Le médaillon du kit : un rond à pictogramme (`picto`) ; `ferme` : ce qu'il désigne est fermé ; `inerte` : un titre,
- *  qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
-export const medaillon = (trace: string, taille: 'grand' | 'moyen' | 'petit' = 'moyen', ferme = false, { inerte = false, vise = false } = {}): string =>
+/** Le médaillon du kit : un rond à pictogramme (`picto`), à sa `taille` ; `ferme` : ce qu'il désigne est fermé ;
+ *  `inerte` : un titre, qui ne se presse pas ; `vise` : ce qu'il désigne est visé. */
+export const medaillon = (trace: string, { taille = 'moyen', ferme = false, inerte = false, vise = false }: { taille?: 'grand' | 'moyen' | 'petit'; ferme?: boolean; inerte?: boolean; vise?: boolean } = {}): string =>
   `<div class="medaillon ${ferme || inerte ? 'fer' : 'laiton'} ${taille}${ferme ? ' ferme' : ''}${inerte ? ' inerte' : ''}${vise ? ' vise' : ''}" data-primitive="medaillon"><div>${picto(trace, { grand: 27, moyen: 20, petit: 15 }[taille])}</div></div>`;
 
 /** La part `n` gardée entre vide (0) et pleine (1). */

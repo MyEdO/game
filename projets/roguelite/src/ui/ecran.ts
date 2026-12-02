@@ -7,8 +7,8 @@ import { stockageWeb } from '../../../../src/hote/stockageWeb';
 import * as J from '../jeu';
 import type { Visee } from '../noyau';
 import { vignetteDeSalle, type Vignette } from '../vignettes';
-import { esc, fondDeCarton, type FondDeCarton } from '../../../../hotes/kit/kit';
-import { cadreA, carteDeHeros, place } from './pieces';
+import { croix, esc, fondDeCarton, type FondDeCarton } from '../../../../hotes/kit/kit';
+import { cadreA, carteDeHeros, icone } from './pieces';
 
 type Rect = [number, number, number, number];
 
@@ -60,7 +60,7 @@ export function ecran(o: { nom: string; classe?: 'lieu'; cadres: string; socle: 
   return `<div class="ecran-plein ${o.classe ?? ''}"${lieu ? '' : ` role="dialog" aria-label="${esc(o.nom)}"`}><div class="scene-fixe">
     ${o.cadres}
     ${cadreA(CADRES.socle, cartes ? `<div class="rang-heros${o.socle.heros.length > 4 ? ' serre' : ''}" style="--n:${Math.min(6, Math.max(4, o.socle.heros.length))}">${cartes}</div>` : `<p class="glose courante vide">${esc(o.vide ?? '')}</p>`, { fond: '', classe: `socle-compagnie${o.socle.consigne ? ' a-choisir' : ''}`, ruban: o.socle.consigne ? esc(o.socle.consigne) : '' })}
-    ${o.classe ? '' : `<button type="button" class="croix-ecran" ${place(CADRES.fermer)} data-a="fermer-panneau" aria-label="Fermer">×</button>`}
+    ${o.classe ? '' : croix(icone('interface/fermer'), 'data-a="fermer-panneau"')}
   </div></div>`;
 }
 

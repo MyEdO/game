@@ -1,12 +1,9 @@
 /* Les services (`services.ts`) : un panneau sur le village, le bâtiment en tête sur une ligne, sa page en grandes
-   cartes qui remplissent le cadre, son pied ; le cartouche des lieux. */
-.cartouche-lieu-fixe > .fond { display: flex; align-items: center; padding: 10px 16px; }
-.cartouche-lieu-fixe .titre, .cartouche-lieu-fixe .sous-titre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cartouche-lieu-fixe .cartouche > div { min-width: 0; }
+   cartes qui remplissent le cadre, son pied. */
 .place-cadre > .page-service > .fond { padding: 26px 18px 12px; gap: 10px; overflow: hidden; }
 
 .tete-service { flex: none; display: flex; align-items: center; gap: 18px; min-height: 46px; padding-bottom: 10px; border-bottom: 1px solid var(--filet-encre); }
-.enseigne-service { flex: none; display: flex; align-items: center; gap: 10px; }
+.enseigne-service { flex: none; }
 .tete-service .paliers { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .tete-service .effet { margin: 0; font-size: 14.5px; line-height: 19px; color: var(--encre-2); font-style: italic; }
 .tete-service .effet.suivant { font-style: normal; color: var(--encre); }
@@ -14,8 +11,8 @@
 .tete-service > .plaque { min-width: 190px; }
 .bourse-service { flex: none; display: flex; gap: 6px; }
 .bourse-service .etiquette.compte { height: 26px; padding: 0 12px; border-radius: 13px; font-size: 14px; }
-.croix-panneau { flex: none; width: 32px; height: 32px; border: 0; border-radius: 50%; cursor: pointer; font-size: 21px; line-height: 1; color: var(--encre); background: rgba(60,40,20,.12); }
-.croix-panneau:hover { background: rgba(60,40,20,.25); }
+/* la croix du kit, à la fin de la tête */
+.tete-service .croix { position: static; }
 
 .corps-service { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; container-type: size; }
 .pied-service { flex: none; display: flex; justify-content: center; padding-top: 10px; border-top: 1px solid var(--filet-encre); }
@@ -99,7 +96,7 @@
 
 /* la chapelle */
 .soin .sous-titre { font-size: 13.5px; line-height: 17px; }
-.chapelle .porteur .heros-en-tete { flex-direction: column; align-items: stretch; }
+.chapelle .porteur .rang { flex-direction: column; align-items: stretch; }
 .etal:has(> .remedes) { grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.7fr); }
 .remedes { align-items: stretch; text-align: left; }
 .provisions { display: grid; gap: 3px; }
@@ -150,8 +147,7 @@
   .carte-service .effet { font-size: 14.5px; line-height: 19px; }
   .recrue .portrait { min-height: 72px; }
   .porteur { gap: 3px; }
-  .porteur .heros-en-tete .portrait { width: 56px; height: 70px; }
-  .porteur .heros-en-tete .qui { gap: 2px; }
+  .porteur .rang .portrait { width: 56px; height: 70px; }
   .emplacement { padding: 1px 8px; }
   .emplacement .boite-objet, .emplacement.choisi .boite-objet { width: 40px; height: 40px; }
   .emplacement .nom-objet { font-size: 16px; line-height: 19px; }

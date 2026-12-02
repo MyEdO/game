@@ -1,8 +1,8 @@
 /**
  * La fiche du héros, au gabarit commun (`./ecran`) et à la disposition de la fiche des maquettes : l'identité, la
  * bande des Caractéristiques, les Compétences (ou, en route, ce qui se fait entre deux salles), Talents, Sorts et
- * Équipement en onglets. Talents, sorts, provisions et prières sont des entrées (`entree`), armes et armures des cases
- * (`caseObjet`), toutes avec leur aperçu. Ce qui s'achète en PX est un bloc unique (`progressionDuHeros`), que la
+ * Équipement en onglets. Talents, sorts, provisions et prières sont des lignes de liste (`ligneDeListe`), armes et
+ * armures des cases (`caseObjet`), toutes avec leur aperçu. Ce qui s'achète en PX est un bloc unique (`progressionDuHeros`), que la
  * salle d'armes (`./services`) et l'onglet Progression de la fiche posent tels quels.
  */
 import * as J from '../jeu';
@@ -23,10 +23,11 @@ import {
   type Exigence,
   type IconId,
 } from '../noyau';
-import { apercuDe, caseObjet, esc, glose, onglets, picto, plaque, type Apercu } from '../../../../hotes/kit/kit';
+import { apercuDe, caseObjet, esc, glose, medaillon, onglets, picto, plaque, portrait, type Apercu } from '../../../../hotes/kit/kit';
+import { ligneDeListe, puce } from '../../../../hotes/kit/listes';
 import { CADRES, CADRES_DE_L_HOTE, ecran } from './ecran';
 import {
-  achat, apercuDePiece, apercuDeProvision, cadreA, carriereDe, casesDuSac, encombrementDe, entree, essentielDe, etats, herosEnTete, portraitDeHeros,
+  achat, apercuDePiece, apercuDeProvision, busteDuHeros, cadreA, carriereDe, casesDuSac, encombrementDe, essentielDe, etats, herosEnTete, portraitDeHeros,
   etiquettesDeSequelles, etiquettesDeSouillure, icone, iconeDArme, iconeDeProvision, ligneDeVie, sejourDe,
 } from './pieces';
 
@@ -156,14 +157,19 @@ function achatDuTalent(h: J.Heros, t: Offres['talents'][number], i: number): str
   });
 }
 
+/** La puce d'une ligne : la coche de l'acquis, le losange du reste. */
+const acquis = (fait: boolean) => puce(fait ? icone('interface/fait') : '');
+/** Combien de fois un Talent est pris, au-delà d'une. */
+const fois = (n: number) => (n > 1 ? `<em class="chiffres">×${n}</em>` : '');
+
 /** Les Talents du niveau qui agissent en combat : acquis, ou à apprendre. */
-const talentsDuNiveau = (h: J.Heros, o: Offres) => o.talents.map((t, i) => entree({
-  icone: t.possede ? 'interface/etoile' : 'navigation/compendium', nom: t.label, etat: t.possede ? `Acquis${t.possede > 1 ? ` ×${t.possede}` : ''}` : 'À apprendre', acquis: t.possede > 0,
+const talentsDuNiveau = (h: J.Heros, o: Offres) => o.talents.map((t, i) => ligneDeListe({
+  marque: acquis(t.possede > 0), nom: esc(t.label), fin: `${fois(t.possede)}${t.auMaxi ? '' : achatDuTalent(h, t, i)}`,
   apercu: { nom: t.label, nature: 'Talent', texte: texteDuTalent(t.ref.id) },
-  ...(t.auMaxi ? {} : { action: achatDuTalent(h, t, i) }),
 })).join('');
 
-const sort = (id: string, etat: string, action?: string) => { const f = ficheDuSort(id); return entree({ icone: 'action/incanter', nom: f.label, etat, acquis: !action, apercu: { nom: f.label, nature: f.nature, texte: f.texte }, action }); };
+/** Un sort : connu, coché, sa nature dessous ; à apprendre, son geste (`achat`). */
+const sort = (id: string, achete = '') => { const f = ficheDuSort(id); return ligneDeListe({ marque: acquis(!achete), nom: esc(f.label), precision: achete ? '' : esc(f.nature), fin: achete, apercu: { nom: f.label, nature: f.nature, texte: f.texte } }); };
 
 /** Les sorts que la voie du héros lui ouvre, à apprendre : chacun avec son prix ; avant le Talent de la voie, ce
  *  qui les ouvrira. */
@@ -173,7 +179,7 @@ function sortsAApprendre(h: J.Heros): string {
   const appris = h.c.talents.some((t) => t.talentId === voie.talent);
   const liste = !appris ? glose(`Au niveau 2, le Talent ${esc(voie.nom)} ouvre ces sorts.`) : J.sortsProposes(h).map((id) => {
     const prix = prixDuSort(h.c, id)!;
-    return sort(id, 'À apprendre', achat({ verbe: 'Apprendre', prix, avoir: h.c.xp ?? 0, attrs: `data-a="sort" data-id="${h.c.id}" data-k="${id}"`, taille: 'petite' }));
+    return sort(id, achat({ verbe: 'Apprendre', prix, avoir: h.c.xp ?? 0, attrs: `data-a="sort" data-id="${h.c.id}" data-k="${id}"`, taille: 'petite' }));
   }).join('') || glose(voie.sorts.every((s) => (h.c.spells ?? []).includes(s.id)) ? 'Tout est appris.' : 'Rien d’autre à ce niveau de carrière.');
   return `<div class="rub">${esc(voie.nom)}</div><div class="deux-colonnes">${liste}</div>`;
 }
@@ -192,7 +198,7 @@ export function progressionDuHeros(e: J.PartieDuRoguelite, h: J.Heros): string {
 /** L'onglet des sorts : ceux qu'il connaît, et la voie que la salle d'armes enseigne. */
 function ongletSorts(h: J.Heros): string {
   const voie = J.voieDe(h.c.career, h.c);
-  const connus = `<div class="rub">Connus ${glose('lancés seuls en combat')}</div>${(h.c.spells ?? []).map((id) => sort(id, ficheDuSort(id).nature || 'Connu')).join('') || glose('aucun')}`;
+  const connus = `<div class="rub">Connus ${glose('lancés seuls en combat')}</div>${(h.c.spells ?? []).map((id) => sort(id)).join('') || glose('aucun')}`;
   return `${connus}${voie ? `<div class="rub">${esc(voie.nom)}</div>${glose(`Au hameau, la salle d’armes enseigne ${esc(voie.nom)}.`)}` : ''}`;
 }
 
@@ -213,17 +219,17 @@ function identite(ctx: Contexte, h: J.Heros, progresse: boolean) {
 
 /** En route : les provisions du héros et sa prière, en entrées. */
 function entreDeuxSalles(e: J.PartieDuRoguelite, h: J.Heros) {
-  const provisions = J.provisionsPortees(e, h).map((q) => entree({
-    icone: iconeDeProvision(q.id), nom: q.label, etat: `×${q.nombre}`, ferme: !!q.refus, apercu: apercuDeProvision(q.id),
-    action: plaque('Utiliser', `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') }),
+  const provisions = J.provisionsPortees(e, h).map((q) => ligneDeListe({
+    marque: medaillon(icone(iconeDeProvision(q.id)), { taille: 'petit', ferme: !!q.refus }), nom: esc(q.label), refusee: !!q.refus, apercu: apercuDeProvision(q.id),
+    fin: `<em class="chiffres">×${q.nombre}</em>${plaque('Utiliser', `data-a="utiliser" data-id="${h.c.id}" data-k="${q.uid}"`, { taille: 'petite', fermee: !!q.refus, armee: !q.refus, titre: esc(q.refus ?? '') })}`,
   })).join('');
   const priere = (h.c.spells ?? []).includes('benediction-de-guerison') ? (() => {
     const f = ficheDuSort('benediction-de-guerison');
     const blesses = J.herosDuGroupe(e).filter((x) => x.c.wounds.current < x.c.wounds.max);
     const refus = !J.peutPrier(e, h) ? 'Déjà priée pendant cette expédition.' : blesses.length ? '' : 'Personne n’est blessé.';
-    return `<div class="rub">${esc(f.label)} ${glose('une fois par expédition')}</div>${refus ? glose(refus) : blesses.map((x) => entree({
-      icone: 'journal/soin', nom: x.c.label, etat: `${Math.max(0, x.c.wounds.current)} / ${x.c.wounds.max} Blessures`, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
-      action: plaque('Prier', `data-a="prier" data-id="${h.c.id}" data-k="${x.c.id}"`, { taille: 'petite', armee: true }),
+    return `<div class="rub">${esc(f.label)} ${glose('une fois par expédition')}</div>${refus ? glose(refus) : blesses.map((x) => ligneDeListe({
+      marque: portrait(busteDuHeros(x), 'heros', { taille: 'menu' }), nom: esc(x.c.label), precision: `${Math.max(0, x.c.wounds.current)} / ${x.c.wounds.max} Blessures`, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
+      fin: plaque('Prier', `data-a="prier" data-id="${h.c.id}" data-k="${x.c.id}"`, { taille: 'petite', armee: true }),
     })).join('')}`;
   })() : '';
   return `<div class="rub">Provisions ${glose('utilisables entre deux salles')}</div>${provisions || glose('Aucune provision : le relais en vend au départ.')}${priere}`;
@@ -237,10 +243,10 @@ function panneauGauche(e: J.PartieDuRoguelite, h: J.Heros, o: Offres, enRoute: b
 
 /** Les Talents qu'il porte, seuls ceux qui agissent en combat ; hors du hameau ou salle fermée, où les apprendre. */
 function ongletTalents(e: J.PartieDuRoguelite, h: J.Heros, progresse: boolean) {
-  const acquis = talentsAcquis(h.c);
-  const autres = acquis.filter((t) => !t.combat).length;
-  return `<div class="rub">Acquis ${glose('ceux qui agissent en combat')}</div>${acquis.filter((t) => t.combat).map((t) => entree({
-    icone: 'interface/etoile', nom: t.label, etat: t.fois > 1 ? `Acquis ×${t.fois}` : 'Acquis', acquis: true, apercu: { nom: t.label, nature: 'Talent', texte: texteDuTalent(t.id) },
+  const portes = talentsAcquis(h.c);
+  const autres = portes.filter((t) => !t.combat).length;
+  return `<div class="rub">Acquis ${glose('ceux qui agissent en combat')}</div>${portes.filter((t) => t.combat).map((t) => ligneDeListe({
+    marque: acquis(true), nom: esc(t.label), fin: fois(t.fois), apercu: { nom: t.label, nature: 'Talent', texte: texteDuTalent(t.id) },
   })).join('')}${autres ? glose(`Et ${autres} autre${autres > 1 ? 's' : ''}, sans effet en combat.`) : ''}
     ${progresse ? '' : glose(e.expedition ? 'Les Talents s’achètent au hameau.' : 'Relevez la salle d’armes pour en apprendre d’autres.')}`;
 }

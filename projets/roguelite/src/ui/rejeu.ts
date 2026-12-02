@@ -6,11 +6,12 @@
 import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import type { CombattantProjete } from '../../../../src/hote/projection';
-import { cadre, esc, jauge, medaillon, picto, plaque, portrait } from '../../../../hotes/kit/kit';
+import { cadre, esc, picto, plaque, portrait } from '../../../../hotes/kit/kit';
+import { cartouche, rang } from '../../../../hotes/kit/figures';
 import { gisant, pionsDu as pionsDuPas, poserLePas as poserLesPions } from '../../../../hotes/pions/rejeu';
 import { ECHELLE_DES_FIGURINES, type Habillage, type Plateau } from '../../../../hotes/pions/plateau';
 import { gloserDans } from './bulles';
-import { icone } from './pieces';
+import { icone, mesureDesBlessures } from './pieces';
 import { habillageDe } from './habillage';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
@@ -70,7 +71,7 @@ export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => vo
   scene.hidden = false;
   scene.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
-      ${cadre(`<div class="cartouche">${medaillon(icone('action/attaquer'), 'grand')}<div><div class="titre gothique">Combat</div><div class="sous-titre" id="round">Round 1</div></div></div>`, { balise: 'div', classe: 'cartouche-combat' })}
+      ${cartouche({ icone: icone('action/attaquer'), nom: 'Combat', sous: '<span id="round">Round 1</span>', taille: 'titre' })}
       <ol class="ordre" aria-label="Ordre du round"></ol>
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
     </header>
@@ -205,11 +206,11 @@ function poserLePas(p: Pas, anime = true) {
   $('#tour').className = `tour ${actif?.camp ?? ''}`;
   const parId = new Map(pions.map((q) => [q.id, q]));
   $('#combat .ordre').innerHTML = p.ordre.map((id) => parId.get(id)).filter((q): q is PionDuPlateau => !!q).map((q) => {
-    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(q, q.camp), q.camp, 'petit')}</li>`;
+    return `<li class="${q.id === p.actif ? 'actif' : ''}${q.hors ? ' hors' : ''}" data-bulle="${esc(q.label)}">${portrait(buste(q, q.camp), q.camp, { taille: 'petit' })}</li>`;
   }).join('');
-  $('#combat .rang-heros').innerHTML = pions.filter((q) => q.camp === 'heros').map((q) => {
-    return `<div class="carte-heros${q.hors ? ' hors' : ''}${q.id === p.actif ? ' choisi' : ''}">${portrait(buste(q, q.camp), 'heros', 'moyen')}<span class="qui"><span class="nom-propre petit gothique">${esc(q.label)}</span><span class="vie"><span>Blessures</span><span class="chiffres">${q.pv} / ${q.max}</span></span>${jauge(q.pv / Math.max(1, q.max), { taille: 'forte' })}</span></div>`;
-  }).join('');
+  $('#combat .rang-heros').innerHTML = pions.filter((q) => q.camp === 'heros').map((q) => rang({
+    portrait: portrait(buste(q, q.camp), 'heros', { taille: 'moyen', choisi: q.id === p.actif }), nom: esc(q.label), gothique: 'petit', corps: mesureDesBlessures(q.pv, q.max), classe: q.hors ? 'hors' : '',
+  })).join('');
   const j = $('#combat .journal');
   for (const l of p.journal.flatMap((e) => redigerLEntree(e) ?? [])) {
     const li = document.createElement('li');

@@ -1,4 +1,4 @@
-/* Le socle de la page du roguelite (boutons, polices) et ses pièces propres : niveaux, vie, cartouche. */
+/* Le socle de la page du roguelite : boutons, polices, écran. */
 html, body { height: 100%; background: #0d0b1e; color: var(--creme); color-scheme: dark; overflow: hidden; }
 body { font: 16px/1.5 "Spectral", Georgia, serif; }
 button { font: inherit; color: inherit; }
@@ -7,13 +7,4 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--or-eclat); 
 p { margin: 0; }
 #jeu, .ecran { position: fixed; inset: 0; }
 :root { --bandeau: 132px; --gouttiere-g: max(16px, env(safe-area-inset-left, 0px)); --gouttiere-d: max(16px, env(safe-area-inset-right, 0px)); }
-.niveaux { display: inline-flex; gap: 5px; margin-top: 4px; }
-.niveaux i { width: 9px; height: 9px; transform: rotate(45deg); box-shadow: inset 0 0 0 1px var(--trait-encre); }
-.niveaux i.plein { background: linear-gradient(135deg, var(--or-eclat), var(--laiton)); box-shadow: 0 0 0 1px var(--laiton-ombre); }
-.vie { display: flex; justify-content: space-between; align-items: baseline; font-size: 12px; font-family: "Fell SC", serif; letter-spacing: .6px; color: var(--creme-2); }
-.vie .chiffres { font-family: "Chiffres", sans-serif; letter-spacing: 0; color: var(--ivoire); }
-.parchemin .vie { color: var(--encre-2); }
-.parchemin .vie .chiffres { color: var(--encre); }
-.cartouche { display: flex; align-items: center; gap: 12px; }
-.cartouche .titre { font-size: 30px; line-height: 1.05; margin: 0; white-space: normal; }
 #chargement { padding: 60px 16px; text-align: center; font-style: italic; color: var(--creme-2); }

@@ -22,10 +22,10 @@ import { CAPTURES, erreurs, geste, lancer, page, surLaPartieFixe, membres, reser
   const rect = () => p.$eval('.socle-compagnie', (e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round).join(','); });
   const rects = { hameau: await rect() };
   await geste(p, 'batiment', 'forge'); rects.forge = await rect();
-  const cartes = await p.$$eval('.socle-compagnie .carte-heros', (c) => c.length);
+  const cartes = await p.$$eval('.socle-compagnie .carte', (c) => c.length);
   const defile = await p.$eval('.socle-compagnie .rang-heros', (e) => e.scrollWidth > e.clientWidth && getComputedStyle(e).overflowX !== 'hidden');
-  await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte-heros'); rects.fiche = await rect();
-  await p.click('.croix-ecran'); await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); rects.expedition = await rect();
+  await geste(p, 'fermer-panneau'); await p.click('.socle-compagnie .carte'); rects.fiche = await rect();
+  await p.click('.scene-fixe > .croix button'); await geste(p, 'ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); rects.expedition = await rect();
   await p.screenshot({ path: `${CAPTURES}/socle-expedition.png` });
   const memes = new Set(Object.values(rects)).size === 1;
   console.log('rectangles du socle :', JSON.stringify(rects), memes ? '· identiques' : '· DIFFÉRENTS');
