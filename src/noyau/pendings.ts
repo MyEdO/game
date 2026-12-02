@@ -1758,6 +1758,8 @@ export interface CascadeStepMeta {
   differeLaSuite?: boolean;
   /** CRB 021 l.203 */
   defuntId?: string;
+  /** La bande, par son camp, dont l'étape de déroute teste le chef. MSRC 14 l.163-165 */
+  bande?: import('../engine/relations').Camp;
   /** Le lieu de la carte que vise l'étape : le rivage d'un naufrage (MDG 13 l.674), le Lieu d'une rumeur commerciale
    *  (MSRC 13 l.180). */
   lieu?: IdDeLieu;

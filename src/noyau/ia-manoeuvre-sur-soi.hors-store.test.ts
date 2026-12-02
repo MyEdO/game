@@ -4,7 +4,7 @@
  * Fixtures déclarées au seam des datasets : une forme `forme-de-test` octroyée par le trait `trait-de-forme-de-test`.
  */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { buildAiInput } from './combatFlow';
 import { chooseEnemyAction } from './monde/ai';
@@ -33,7 +33,7 @@ poserLeDataset('maneuvers', (livre) => [...livre, MANOEUVRE]);
 poserLeDataset('traits', (livre) => [...livre, TRAIT]);
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 const g = () => banc.getState();
 const enForme = (c: Combatant) => (c.activeEffects ?? []).some((e) => e.effectId === FORME);
 

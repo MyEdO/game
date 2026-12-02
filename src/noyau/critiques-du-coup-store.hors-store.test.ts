@@ -1,7 +1,7 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { degatsSubis } from '../engine/repair';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { battleRng, seedBattleRng } from './battleRng';
 import { applyAttackResult, applyCast, applyCoupCritiqueSec, instantaneAvantLeCoup, resolveAttack } from './combatFlow';
 import type { CritChoice } from '../engine/magic';
@@ -30,7 +30,7 @@ import { texteRedige } from '../hote/journal.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /** Le compte des Blessures critiques d'un coup, joué par le noyau : LDB 18 l.17, l.44, l.53 ; AA 07 l.36. */
 

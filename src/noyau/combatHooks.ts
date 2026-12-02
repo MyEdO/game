@@ -35,6 +35,8 @@ export interface CombatHookCtx {
   /** Combattant concerné (acteur du tour, défenseur d'une attaque, lanceur d'un sort…) selon la phase. */
   self?: Combatant;
   target?: Combatant;
+  /** Les cibles d'un sort résolu (`onCastResolved`). */
+  targets?: readonly Combatant[];
   weapon?: Weapon;
   res?: AttackResult;
   /** Journalise une entrée (option : attribuée à un combattant). */

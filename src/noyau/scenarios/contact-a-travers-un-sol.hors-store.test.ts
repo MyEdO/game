@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { MELEE, ouvrirLeDuel } from '../combatDeTest.testkit';
 import { testScenarios } from '../../scenes/test-scenarios';
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
@@ -23,7 +23,7 @@ import type { Combatant } from '../../engine/types';
  * Scènes réelles chargées par le jeu (`lancerLaScene`, ponts des navires posés), combattants posés par `placeCombatant`.
  */
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 const duel = (scenarioId: string, encId: string, tiers?: 'heros' | 'ennemi') =>
   ouvrirLeDuel(banc, testScenarios.find((s) => s.id === scenarioId)!.construire(idsDeTest, banc.getState().catalogue), encId, tiers);

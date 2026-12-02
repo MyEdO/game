@@ -1910,6 +1910,23 @@
     }
   },
   {
+    "id": "combat-deroute",
+    "type": "stakes",
+    "label": "Déroute",
+    "cascade": "combat",
+    "template": "Échec : la bande prend la fuite et perd le combat.",
+    "form": "descripteur",
+    "rule": {
+      "id": "commandement",
+      "type": "skill"
+    },
+    "source": {
+      "book": "mort-sur-le-reik-compagnon",
+      "page": 83,
+      "note": "MSRC 14 l.163-165"
+    }
+  },
+  {
     "id": "combat-aa-hemorragie",
     "type": "stakes",
     "label": "Perte de sang",

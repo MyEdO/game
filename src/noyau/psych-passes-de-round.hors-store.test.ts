@@ -1,6 +1,6 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { draineCascade } from './cascade.testkit';
 import { openRoundStartPsych, openRoundEndCascade } from './combatFlow';
 import { createHero } from '../engine/character';
@@ -36,7 +36,7 @@ const CAT = catalogueDuBanc();
  * de fin, qui concerne le Round `n`.
  */
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 const g = () => banc.getState();
 const lu = (id: string) => actorIn(g(), id)!;

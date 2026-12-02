@@ -1,6 +1,6 @@
 import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from '../banc.testkit';
 import { runEnemyAI } from '../combatFlow';
 import { createHero } from '../../engine/character';
 import { seedBattleRng, battleRng } from '../battleRng';
@@ -10,7 +10,7 @@ import { poserLeDataset } from '../../data/datasetDeTest.testkit';
 import { texteDe } from '../../engine/journal.testkit';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 
 /**
  * GOLDEN du CYCLE DE TOUR ENNEMI : fige la portion synchrone du tour de `runEnemyAI` de deux ennemis, et la position du

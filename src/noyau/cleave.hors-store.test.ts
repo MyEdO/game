@@ -1,7 +1,7 @@
 import { findTrappingById } from '../data';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, afterEach, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE, type Banc } from './banc.testkit';
 import { attackWeaponOf, cleaveTargets, doAttack, autoCleave } from './combatFlow';
 import { occupiesTile, footprintN } from './monde/footprint';
 import { createHero } from '../engine/character';
@@ -21,7 +21,7 @@ import { currentTargetingMode } from './targetingModes';
 import { spawnEnemy } from './monde/spawn';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) }); });
 afterEach(() => {
   resetRule('combat-frappe-mortelle');
   resetDesFixes();

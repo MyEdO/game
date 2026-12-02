@@ -923,6 +923,56 @@
     "hint": "Part du barème que reçoit un membre engagé à gages : chaque semaine, 24 fois son Statut. Par défaut : 100 %."
   },
   {
+    "id": "deroute-seuil-premier-test",
+    "type": "reglesOptionnelles",
+    "label": "Déroute : pertes du premier Test (%)",
+    "ref": "MSRC 14 l.163-165, LDB 75 l.7",
+    "maison": "Décision du 29 novembre 2026 (#5222) : « Donc a partir de 1/4 de perdu, on fait un test a + » « 40 ? ». MSRC 14 l.163-165 fait tester le chef à chaque perte ; LDB 75 l.7 laisse au MJ quand des mercenaires fuient une rencontre.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 25,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part des membres présents au début du combat, tués ou réduits à 0 Blessure, à partir de laquelle le chef d’une bande teste son Commandement. Il le refait à chaque nouvelle perte et chaque fois qu’un sort vise la bande ; un échec la fait fuir. Par défaut : un quart."
+  },
+  {
+    "id": "deroute-difficulte",
+    "type": "reglesOptionnelles",
+    "label": "Déroute : Difficulté du Test de Commandement",
+    "ref": "MSRC 14 l.163-165, LDB 75 l.7",
+    "maison": "Décision du 29 novembre 2026 (#5222) : « On est d'accord que rater un test de commandement a +0 c'est super facile ? », puis « on fait un test a + » « 40 ? ». MSRC 14 l.163 demande un Test Accessible (+20), l.165 Intermédiaire (+0).",
+    "group": "Combat",
+    "kind": "mode",
+    "default": "facile",
+    "options": [
+      "tresFacile",
+      "facile",
+      "accessible",
+      "intermediaire",
+      "complexe",
+      "difficile",
+      "tresDifficile",
+      "presqueImpossible",
+      "impossible"
+    ],
+    "hint": "Difficulté du Test de Commandement du chef d’une bande qui subit des pertes. Par défaut : Facile (+40)."
+  },
+  {
+    "id": "deroute-seuil-fuite",
+    "type": "reglesOptionnelles",
+    "label": "Déroute : pertes de la fuite sans Test (%)",
+    "ref": "MSRC 14 l.165, AU1 10 l.387, LDB 75 l.7",
+    "maison": "Décision du 29 novembre 2026 (#5222) : « Celle des scénarios, Test simple ». MSRC 14 l.165 fait fuir les pirates si plus de la moitié sont tués ; AU1 10 l.387, la bande dont la moitié est tuée ou hors de combat.",
+    "group": "Combat",
+    "kind": "param",
+    "default": 50,
+    "min": 0,
+    "max": 100,
+    "step": 5,
+    "hint": "Part des membres présents au début du combat, tués ou hors de combat, au-delà de laquelle une bande fuit sans Test. Par défaut : plus de la moitié."
+  },
+  {
     "id": "jeux-de-taverne",
     "type": "reglesOptionnelles",
     "label": "Jeux de taverne",

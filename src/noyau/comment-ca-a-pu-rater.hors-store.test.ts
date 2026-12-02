@@ -5,7 +5,7 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { frapper, horsBataille } from './coupHorsBataille.testkit';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, SANS_DEROUTE } from './banc.testkit';
 import { avanceEtapeCascade, poseSurDeNonTombe } from './cascade.testkit';
 import { heroDuDuel, heroFaceAUnEnnemi, INCANTATION_CRITIQUE, MELEE, ouvrirLeDuel, SORT_A_DEGATS } from './combatDeTest.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
@@ -31,7 +31,7 @@ const etatDuPorteur = (c: Combatant) => ({
 /** En bataille, le héros à 1 Blessure frappé d'un double qui le dépasse : deux Blessures critiques (LDB 18 l.53),
  *  Mâchoire fracturée (Tête 51-55) puis Décapitation (100), la mort suspendue au Destin. */
 function coupADeuxCritiques(poser: (h: Combatant, e: Combatant) => void = () => {}) {
-  const banc = ouvrirLeBanc();
+  const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E } = heroFaceAUnEnnemi(banc, testScene());
   H.wounds.current = 1;
   poser(H, E);
@@ -99,7 +99,7 @@ describe('« Comment ça a pu rater ? » rend au porteur son état d’avant le 
 
 describe('« Comment ça a pu rater ? » en bataille : les liens du héros rétablis des deux côtés (LDB 13 l.169-171), son Avantage d’avant le coup', () => {
   it('mort-auto (LDB 16 l.113) : Engagé H↔E des deux côtés', () => {
-    const banc = ouvrirLeBanc();
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E } = heroFaceAUnEnnemi(banc, testScene());
     setRule('combat-cible-inconsciente', 'mort-auto');
     H.wounds.current = 0;
@@ -154,7 +154,7 @@ function subirJusquAuDestin(banc: ReturnType<typeof ouvrirLeBanc>): number {
 describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : subi d’office ou suspendu à l’étape Dévier/Subir (LDB 17 l.32)', () => {
   for (const [cas, armer, etapesSelf] of [['nu, Critique subi d’office', () => {}, 0], ['blindé, Critique suspendu à l’étape Dévier/Subir', blinde, 1]] as const) {
     it(`${cas} : l’Avantage d’avant le coup rendu`, () => {
-      const banc = ouvrirLeBanc();
+      const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
       const { H, E } = heroFaceAUnEnnemi(banc, testScene());
       H.advantage = 3;
       armer(H);
@@ -169,7 +169,7 @@ describe('« Comment ça a pu rater ? » ne dépend pas du chemin du Critique : 
 
 /** Deux héros blindés, H et T, face au lanceur E (Diction instinctive : aucune Imparfaite, LDB 46 l.32). */
 function deuxHerosBlindes() {
-  const banc = ouvrirLeBanc();
+  const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
   const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel(), createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'T', seed: 2 })] }, 'enc-mutants', 'heros');
   E.talents = [...E.talents, { talentId: 'diction-instinctive', times: 1 }];
   for (const c of [H, T!]) blinde(c);
@@ -211,7 +211,7 @@ describe('« Comment ça a pu rater ? » sur le Critique d’un Sort à Dégâts
 
 describe('« Comment ça a pu rater ? » : un lien vers un combattant tombé dans l’échange n’est pas rétabli (LDB 13 l.169-171)', () => {
   it('Engagé à E et à T, T hors de combat avant `eviter` : seul E↔H revient, aucun lien unilatéral', () => {
-    const banc = ouvrirLeBanc();
+    const banc = ouvrirLeBanc({ catalogue: catalogueDuBanc(SANS_DEROUTE) });
     const { H, E, T } = ouvrirLeDuel(banc, { scene: testScene(), party: [heroDuDuel()] }, 'enc-mutants', 'ennemi');
     setEngaged(H, E);
     setEngaged(H, T!);
