@@ -1,54 +1,75 @@
 /**
  * Les quêtes de la partie, successives, en étapes qui mènent le joueur aux écrans : d'abord le tutoriel d'une partie
  * neuve (le hameau, puis la première expédition), puis une quête par route, l'ouvrir au Cartographe et en vaincre le
- * maître, jusqu'à la dernière, abattre l'Autel du Chaos. Chaque étape se solde par l'état de la partie ou par l'écran
- * ouvert. Quêtes, étapes, ordre et textes : valeurs d'adaptation, MyEdO/game#5129.
+ * maître, jusqu'à la dernière, abattre l'Autel du Chaos. Quêtes, étapes, ordre et textes : valeurs d'adaptation,
+ * MyEdO/game#5129.
+ *
+ * Les étapes sont les objectifs du noyau (`setObjective`, #5213) : posées en pile à la partie neuve, l'étape en cours au
+ * sommet. Une étape à `quand` se solde par le noyau quand ses drapeaux de fait sont posés ; une étape à paliers se solde
+ * par le paiement de l'amélioration qui les atteint (`ameliorer`).
  */
+import { drapeauDuBoss, type ConditionCondCtx, type FlowDeScene, type Prix } from '../noyau';
 import type { PartieDuRoguelite } from './etat';
 import { DESTINATIONS, type IdBatiment } from './valeurs';
-import { noter } from './outils';
+import { auComptoir, noter } from './outils';
 
-/** Un écran que le tutoriel demande d'ouvrir (un bâtiment, le départ préparé au Cartographe), l'achat de vivres au
- *  départ, ou le retour d'une expédition. */
-export type EcranVu = IdBatiment | 'depart' | 'vivres' | 'retour';
+/** L'écran qu'une étape mène : un bâtiment, ou le départ préparé au Cartographe. */
+export type EcranDeQuete = IdBatiment | 'depart';
+
+/** Le palier `palier` du bâtiment `batiment`, atteint par une amélioration. */
+export interface Palier { batiment: IdBatiment; palier: number }
 
 /** `quete` : le nom de la quête dont l'étape fait partie ; `mene` : l'écran que le geste de l'étape ouvre, sans lui
- *  l'étape se joue sur l'écran où l'on est. */
-export interface Etape { id: string; quete: string; titre: string; consigne: string; mene?: IdBatiment | 'depart'; soldee: (e: PartieDuRoguelite) => boolean }
+ *  l'étape se joue sur l'écran où l'on est ; `quand` : les drapeaux de fait qui la soldent ; `seSoldeAuPalier` : les
+ *  paliers dont l'un, atteint, la solde. */
+export interface Etape {
+  id: string; quete: string; titre: string; consigne: string; mene?: EcranDeQuete; quand?: ConditionCondCtx;
+  seSoldeAuPalier?: readonly Palier[];
+}
+
+/** Les drapeaux de fait d'histoire que les gestes posent (`constater`). */
+export const FAIT = {
+  vivres: 'vu-vivres',
+  expeditionPartie: 'expedition-partie',
+  salleFranchie: 'salle-franchie',
+  expeditionRentree: 'expedition-rentree',
+} as const;
+/** Le drapeau de l'écran `ecran` ouvert. */
+export const faitDeLEcran = (ecran: EcranDeQuete): string => `vu-${ecran}`;
+
+const fait = (expr: string): ConditionCondCtx => ({ kind: 'flag', expr });
+const lUnDe = (...drapeaux: string[]): ConditionCondCtx => ({ kind: 'any', of: drapeaux.map(fait) });
 
 /** Le nom de la quête de la route `d`, la `i`-ième : la dernière abat l'Autel. */
 const quete = (d: (typeof DESTINATIONS)[number], i: number): string => (i === DESTINATIONS.length - 1 ? `Abattre l’${d.nom}` : d.nom);
-
-const vu = (e: PartieDuRoguelite, ecran: EcranVu): boolean => !!e.tutoriel?.vus.includes(ecran);
-const dejaParti = (e: PartieDuRoguelite): boolean => !!e.expedition || vu(e, 'retour');
 
 /** La première quête d'une partie neuve, le tutoriel. */
 const RELEVER_GRISEFOSSE = 'Relever Grisefosse';
 export const TUTORIEL: readonly Etape[] = ([
   { id: 'auberge', titre: 'Le hameau en ruine', mene: 'relais',
     consigne: 'Seuls l’Auberge, la Forge et le Cartographe tiennent debout. L’auberge engage et loge vos héros.',
-    soldee: (e) => vu(e, 'relais') },
+    quand: fait(faitDeLEcran('relais')) },
   { id: 'forge', titre: 'S’équiper', mene: 'forge',
     consigne: 'La Forge vend armes et armures : comparez-les à ce que porte chaque héros.',
-    soldee: (e) => vu(e, 'forge') },
+    quand: fait(faitDeLEcran('forge')) },
   { id: 'route', titre: 'Choisir une route', mene: 'cartographe',
     consigne: 'Le Cartographe connaît la lisière du Reikwald : préparez-y le départ.',
-    soldee: (e) => vu(e, 'depart') || dejaParti(e) },
+    quand: lUnDe(faitDeLEcran('depart'), FAIT.expeditionPartie) },
   { id: 'vivres', titre: 'Emporter des vivres', mene: 'depart',
     consigne: 'Sans vivres, un héros ne guérit plus et la faim l’affaiblit : achetez-lui des rations, une par jour de route.',
-    soldee: (e) => vu(e, 'vivres') || dejaParti(e) },
+    quand: lUnDe(FAIT.vivres, FAIT.expeditionPartie) },
   { id: 'partir', titre: 'Partir', mene: 'depart',
     consigne: 'Choisissez quatre héros par rôle : front, tireur, soigneur, lanceur. Puis partez.',
-    soldee: dejaParti },
+    quand: fait(FAIT.expeditionPartie) },
   { id: 'salle', titre: 'Franchir une salle',
     consigne: 'Avancez. Dans une salle à choix, le héros que vous désignez tente l’action et en subit l’échec.',
-    soldee: (e) => !!e.expedition?.salles.some((s) => s.faite) || vu(e, 'retour') },
+    quand: lUnDe(FAIT.salleFranchie, FAIT.expeditionRentree) },
   { id: 'rentrer', titre: 'Rentrer à temps',
     consigne: 'Rentrez avant que le groupe ne tombe : l’or, les trophées et les PX reviennent avec lui.',
-    soldee: (e) => vu(e, 'retour') },
+    quand: fait(FAIT.expeditionRentree) },
   { id: 'batir', titre: 'Relever une ruine', mene: 'temple',
     consigne: 'L’or rapporté relève les ruines : l’Hospice soigne, la Salle d’armes fait progresser.',
-    soldee: (e) => e.batiments.temple > 0 || e.batiments.salle > 0 },
+    seSoldeAuPalier: [{ batiment: 'temple', palier: 1 }, { batiment: 'salle', palier: 1 }] },
 ] satisfies Omit<Etape, 'quete'>[]).map((q) => ({ ...q, quete: RELEVER_GRISEFOSSE }));
 
 /** Les quêtes des routes, une par route jusqu'à l'Autel, qui porte la dernière : la route fermée s'ouvre au
@@ -56,29 +77,61 @@ export const TUTORIEL: readonly Etape[] = ([
 export const ROUTES: readonly Etape[] = DESTINATIONS.flatMap((d, i): Etape[] => [
   ...(d.palier ? [{ id: `ouvrir-${d.id}`, quete: quete(d, i), titre: 'Ouvrir la route', mene: 'cartographe' as const,
     consigne: 'Le Cartographe ouvre la route suivante contre de l’or et des trophées rapportés.',
-    soldee: (e: PartieDuRoguelite) => e.batiments.cartographe >= d.palier }] : []),
+    seSoldeAuPalier: [{ batiment: 'cartographe' as const, palier: d.palier }] }] : []),
   { id: `maitre-${d.id}`, quete: quete(d, i), titre: 'Vaincre son maître', mene: 'depart',
     consigne: d.recit,
-    soldee: (e) => e.bossVaincus.includes(d.id) },
+    quand: fait(drapeauDuBoss(d.id)) },
 ]);
 
-/** L'étape en cours : la première que la partie n'a pas soldée, le tutoriel d'abord s'il court ; `null` une fois
- *  l'Autel abattu. Sa quête est la quête en cours. */
-export const etapeEnCours = (e: PartieDuRoguelite): Etape | null => (e.tutoriel ? [...TUTORIEL, ...ROUTES] : ROUTES).find((q) => !q.soldee(e)) ?? null;
+const ETAPES: readonly Etape[] = [...TUTORIEL, ...ROUTES];
 
-/** Note l'écran ouvert ou le retour vécu ; le tutoriel soldé s'efface. */
-export function voir(e: PartieDuRoguelite, ecran: EcranVu): void {
-  if (!e.tutoriel) return;
-  if (!e.tutoriel.vus.includes(ecran)) e.modifierContenu((c) => { c.tutoriel!.vus.push(ecran); });
-  solderLeTutoriel(e);
+/** L'étape en cours : l'objectif au sommet de la pile du noyau ; `null` une fois l'Autel abattu. Sa quête est la quête
+ *  en cours. */
+export function etapeCourante(e: PartieDuRoguelite): Etape | null {
+  const sommet = e.etat.objectives[e.etat.objectives.length - 1];
+  return sommet ? ETAPES.find((q) => q.id === sommet.id)! : null;
 }
 
-/** Efface le tutoriel dont toutes les étapes sont soldées, et le dit à la chronique. */
-export function solderLeTutoriel(e: PartieDuRoguelite): void {
-  if (!e.tutoriel || !TUTORIEL.every((q) => q.soldee(e))) return;
-  e.modifierContenu((c) => { c.tutoriel = null; });
-  noter(e, 'La compagnie connaît le métier : à elle de relever Grisefosse.');
+/** Le tutoriel court tant qu'une de ses étapes reste dans la pile. */
+export const tutorielEnCours = (e: PartieDuRoguelite): boolean => e.etat.objectives.some((o) => TUTORIEL.some((q) => q.id === o.id));
+
+/** Pose les quêtes d'une partie neuve, la première étape au sommet de la pile. */
+export function poserLesQuetes(e: PartieDuRoguelite): void {
+  const flow: FlowDeScene = { kind: 'sequence', etapes: [...ETAPES].reverse().map((q) => ({
+    kind: 'effet', effet: { type: 'setObjective', id: q.id, desc: q.titre, ...(q.quand ? { quand: q.quand } : {}) },
+  })) };
+  const { refus } = auComptoir(e, flow);
+  if (refus) throw new Error(refus);
 }
 
-/** Passe le tutoriel, depuis les réglages. */
-export function passerLeTutoriel(e: PartieDuRoguelite): void { e.modifierContenu((c) => { c.tutoriel = null; }); }
+/** Les étapes encore dans la pile que le palier `palier` du bâtiment `batiment` solde. */
+export function etapesQueSoldeLePalier(e: PartieDuRoguelite, batiment: IdBatiment, palier: number): Etape[] {
+  return ETAPES.filter((q) => q.seSoldeAuPalier?.some((p) => p.batiment === batiment && p.palier <= palier)
+    && e.etat.objectives.some((o) => o.id === q.id));
+}
+
+/** Joue au comptoir le Flow d'un geste qui solde des étapes ; le tutoriel qu'il achève se dit à la chronique. */
+export function jouerLeFait(e: PartieDuRoguelite, flow: FlowDeScene, label?: string, prix?: Prix): string | null {
+  const courait = tutorielEnCours(e);
+  const { refus } = auComptoir(e, flow, label, prix);
+  if (refus) return refus;
+  if (courait && !tutorielEnCours(e)) noter(e, 'La compagnie connaît le métier : à elle de relever Grisefosse.');
+  return null;
+}
+
+/** Le Flow qui pose le drapeau de fait `drapeau`. */
+export const flowDuFait = (drapeau: string): FlowDeScene => ({ kind: 'effet', effet: { type: 'setFlag', flag: drapeau, value: true } });
+
+/** Pose le drapeau de fait `drapeau`, s'il ne l'est pas ; rend le refus de son Flow. */
+export const constater = (e: PartieDuRoguelite, drapeau: string): string | null => (e.etat.flags[drapeau] ? null : jouerLeFait(e, flowDuFait(drapeau)));
+
+/** Le Flow qui solde les étapes `etapes`. */
+export const flowDuSolde = (etapes: readonly Etape[]): FlowDeScene => ({
+  kind: 'sequence', etapes: etapes.map((q) => ({ kind: 'effet', effet: { type: 'clearObjective', id: q.id } })),
+});
+
+/** Passe le tutoriel, depuis les réglages : ses étapes encore dans la pile la quittent. */
+export function passerLeTutoriel(e: PartieDuRoguelite): void {
+  const { refus } = auComptoir(e, flowDuSolde(TUTORIEL.filter((q) => e.etat.objectives.some((o) => o.id === q.id))));
+  if (refus) throw new Error(refus);
+}

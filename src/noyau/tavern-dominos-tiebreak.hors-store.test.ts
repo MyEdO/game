@@ -9,12 +9,11 @@ import { nomDe } from '../engine/nom';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
 import { findTavernGameById, TAVERN_FAST_RULE } from '../engine/tavernGame';
-import { TAVERN_GAMES } from '../data';
-import { setRule } from '../engine/policy';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { resolveSequenceTie, closeSequenceRound, sequenceVolleyRounds } from './sequenceCore';
 import { type EtatDeFamille, type MancheClose } from './sequenceContract';
 import { TAVERN_SEQUENCE, TAVERN_ROUND_KIND, HABITUE } from './tavernFlow';
@@ -123,8 +122,8 @@ describe('Les dominos — NADJ 16 l.105', () => {
   });
 
   it('SANS clause (régime rapide, NADJ 16 l.11), le départage général s’applique : la valeur la plus haute (LDB 12 l.160)', () => {
-    setRule(TAVERN_FAST_RULE, true);
-    expect(findTavernGameById('dominos')?.tieBreak, 'le régime rapide ne joue pas la clause').toBeUndefined();
+    banc.recomposer(catalogueDuBanc({ [TAVERN_FAST_RULE]: true }));
+    expect(findTavernGameById('dominos', get().catalogue)?.tieBreak, 'le régime rapide ne joue pas la clause').toBeUndefined();
     expect(issue(undefined, { roll: 22, nue: 30, sl: 2 }, { roll: 27, nue: 60, sl: 2 })).toBe('adversaire');
   });
 
@@ -140,7 +139,7 @@ describe('Les dominos — NADJ 16 l.105', () => {
     const a = heros();
     const camps = 2;
     const phasesParTourCombine = 2;
-    for (const jeu of TAVERN_GAMES.filter((g) => g.mode === 'oppose')) {
+    for (const jeu of collectionDuCatalogue('tavernGames', get().catalogue).filter((g) => g.mode === 'oppose')) {
       const borneCombinee = (jeu.combined?.tours ?? 0) * phasesParTourCombine * (1 + camps);
       banc.setState({ party: [a], sequence: null, pendingCascade: null, tavernGames: null });
       get().jouerALaTaverne(a.id, { gameId: jeu.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, ...(jeu.team ? { allyProfil: 'elfe-haut-et-sylvain' } : {}) });

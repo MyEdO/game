@@ -5,12 +5,11 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { applyEffects } from './combatEffects';
 import { applierDe } from './cascade';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findVehicleById } from '../data';
-import { setRule } from '../engine/policy';
 import { effectiveChar } from '../engine/characteristics';
 import type { WorldMap } from './worldMap';
 import type { GameOp } from '../engine/ops';
@@ -410,14 +409,14 @@ describe('Effet openPort (#93 — MÊME chemin que l’accostage en mer)', () =>
 
 describe('Effet openTavernGames (NADJ 16)', () => {
   it('option active → ouvre la modale (state tavernGames posé)', () => {
-    setRule('jeux-de-taverne', true);
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'openTavernGames' }]);
     expect(banc.getState().tavernGames).not.toBeNull();
   });
 
   it('option éteinte → sans effet (comme interlude désactivé)', () => {
-    setRule('jeux-de-taverne', false);
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false }));
     banc.setState({ party: tousLesHerosDeScenario(idsDeTest).slice(0, 2), tavernGames: null });
     applyEffects(banc.getState, banc.setState, [{ type: 'openTavernGames' }]);
     expect(banc.getState().tavernGames).toBeNull();

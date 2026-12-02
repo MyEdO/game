@@ -3,10 +3,13 @@
  *
  * Rien n'est écrit au fil du jeu : le récap se déduit d'une BORNE (`chapitreDepuis`, posée à
  * l'acquittement de l'ouverture) et des objectifs SOLDÉS (poussés par l'Effet `clearObjective` au
- * lieu d'être perdus). L'armement passe par la couture UNIQUE de fin d'application d'effets.
+ * lieu d'être perdus). L'armement passe par la couture UNIQUE de fin de verbe (`relireLesConditionsDEtat`).
  */
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach, onTestFinished } from 'vitest';
+import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { creerPartie, type Partie } from './partie';
+import type { EtatDeJeu } from './etat';
+import type { Effect } from '../data/schemas/defs-scenes/effets';
 import { applyEffects } from './combatEffects';
 import { deriveChapterRecap, snapshotChapitre } from './chapitreRecap';
 import { snapshotSave } from './persistance/save';
@@ -99,29 +102,52 @@ describe('deriveChapterRecap — le récap est une DIFFÉRENCE, pas un journal (
   });
 });
 
-describe('armement du récap — la CLÔTURE est une Condition relue après chaque lot d’effets (#717)', () => {
-  it('faux → vrai arme le récap UNE fois ; un paquet SANS clôture ne l’arme jamais', () => {
-    banc.setState({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'autre-chose', value: true }]);
-    expect(get().pendingChapterRecap).toBeNull();
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'chapitre-clos', value: true }]);
-    const arme = get().pendingChapterRecap;
-    expect(arme?.titre).toBe('Chapitre 1 — accompli');
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'encore', value: true }]);
-    expect(get().pendingChapterRecap).toBe(arme); // idempotent : pas de re-dérivation
+/** La partie ouverte sur l'état du banc, fermée à la fin du test : c'est à la fin de ses verbes que la clôture se relit
+ *  (`relireLesConditionsDEtat`). */
+function ouvrirLaPartie(etat: Partial<EtatDeJeu>): Partie {
+  banc.setState(etat);
+  const partie = creerPartie(banc.getState(), ENTREES_DU_BANC);
+  onTestFinished(() => partie.fermer());
+  return partie;
+}
 
-    banc.setState({ pendingChapterRecap: null, campaignNarratif: { ...narratifClos, cloture: undefined } });
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'peu-importe', value: true }]);
-    expect(get().pendingChapterRecap).toBeNull();
+/** Joue `effets` en un verbe de la partie, qui doit s'appliquer. */
+function jouer(partie: Partie, ...effets: Effect[]): void {
+  const resultat = partie.jouerLeFlowDeScene({ flow: { kind: 'sequence', etapes: effets.map((effet) => ({ kind: 'effet', effet })) } });
+  expect(resultat.refus).toBeUndefined();
+}
+const poser = (flag: string): Effect => ({ type: 'setFlag', flag, value: true });
+
+describe('armement du récap — la CLÔTURE est une Condition relue à la fin de chaque verbe (#717)', () => {
+  it('faux → vrai arme le récap UNE fois ; un paquet SANS clôture ne l’arme jamais', () => {
+    const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
+    jouer(partie, poser('autre-chose'));
+    expect(partie.etat().pendingChapterRecap).toBeNull();
+    jouer(partie, poser('chapitre-clos'));
+    const arme = partie.etat().pendingChapterRecap;
+    expect(arme?.titre).toBe('Chapitre 1 — accompli');
+    partie.relever();
+    expect(partie.etat().pendingChapterRecap).toBe(arme); // idempotent : pas de re-dérivation
+
+    const sansCloture = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: { ...narratifClos, cloture: undefined } });
+    jouer(sansCloture, poser('chapitre-clos'));
+    expect(sansCloture.etat().pendingChapterRecap).toBeNull();
+  });
+
+  it('un fait écrit hors de tout verbe se relit à la fin du verbe suivant', () => {
+    const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos, flags: { 'chapitre-clos': true } });
+    expect(partie.etat().pendingChapterRecap).toBeNull();
+    partie.relever();
+    expect(partie.etat().pendingChapterRecap?.titre).toBe('Chapitre 1 — accompli');
   });
 
   it('le récap n’ouvre pas par-dessus l’ouverture non acquittée', () => {
-    banc.setState({
-      party: [hero('h1', 10)], campaignNarratif: narratifClos,
+    const partie = ouvrirLaPartie({
+      party: [hero('h1', 10)], campaignNarratif: narratifClos, flags: { 'chapitre-clos': true },
       pendingOuverture: { titre: 'T', pitch: 'P' },
     });
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'chapitre-clos', value: true }]);
-    expect(get().pendingChapterRecap).toBeNull();
+    partie.relever();
+    expect(partie.etat().pendingChapterRecap).toBeNull();
   });
 });
 
@@ -155,37 +181,36 @@ describe('cycle de vie de la borne (#717)', () => {
 });
 
 describe('la clôture se CONSOMME : « Terminer la séance » ferme le chapitre pour de bon (#717)', () => {
-  it('après la validation du récap, aucun lot d’effets ultérieur ne ré-arme le récap', () => {
-    banc.setState({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
-    applyEffects(get, set, [{ type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' }]);
-    applyEffects(get, set, [{ type: 'clearObjective', id: 'obj-1' }]);
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'chapitre-clos', value: true }]);
-    expect(get().pendingChapterRecap?.chronique).toEqual([
+  it('après la validation du récap, aucun verbe ultérieur ne ré-arme le récap', () => {
+    const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
+    jouer(partie, { type: 'setObjective', id: 'obj-1', desc: 'Atteindre Altdorf' });
+    jouer(partie, { type: 'clearObjective', id: 'obj-1' }, poser('chapitre-clos'));
+    expect(partie.etat().pendingChapterRecap?.chronique).toEqual([
       { entree: ligneDeTexte('Atteindre Altdorf', { ton: 'reussite', icone: 'outil-de-carte/depart' }), paquet: true },
     ]);
-    expect(get().finDeSeance, 'le récap ouvre sa fin de séance, aucune case cochée').toEqual({ heros: {}, groupe: {} });
+    expect(partie.etat().finDeSeance, 'le récap ouvre sa fin de séance, aucune case cochée').toEqual({ heros: {}, groupe: {} });
 
-    banc.getState().fenetreValider('finDeChapitre');
-    expect(get().finDeSeance).toBeNull();
-    expect(get().clotureConsommee).toBe(true);
+    partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(partie.etat().finDeSeance).toBeNull();
+    expect(partie.etat().clotureConsommee).toBe(true);
 
     // La Condition de clôture est TOUJOURS vraie (un drapeau ne se retire pas) : c'est le fait de
-    // clôture qui tient, lot après lot — sinon le récap se rouvrirait VIDE, indéfiniment.
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'autre-chose', value: true }]);
-    expect(get().pendingChapterRecap).toBeNull();
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'chapitre-clos', value: true }]);
-    expect(get().pendingChapterRecap).toBeNull();
-    expect(get().flags['chapitre-clos']).toBe(true);
+    // clôture qui tient, verbe après verbe — sinon le récap se rouvrirait VIDE, indéfiniment.
+    jouer(partie, poser('autre-chose'));
+    expect(partie.etat().pendingChapterRecap).toBeNull();
+    jouer(partie, poser('chapitre-clos'));
+    expect(partie.etat().pendingChapterRecap).toBeNull();
+    expect(partie.etat().flags['chapitre-clos']).toBe(true);
   });
 
   it('une partie NEUVE rouvre la clôture (le fait meurt avec l’état, il ne se traîne pas)', () => {
-    banc.setState({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
-    applyEffects(get, set, [{ type: 'setFlag', flag: 'chapitre-clos', value: true }]);
-    banc.getState().fenetreValider('finDeChapitre');
-    expect(get().clotureConsommee).toBe(true);
+    const partie = ouvrirLaPartie({ party: [hero('h1', 10)], campaignNarratif: narratifClos });
+    jouer(partie, poser('chapitre-clos'));
+    partie.envoyer({ type: 'fenetreValider', args: ['finDeChapitre'] });
+    expect(partie.etat().clotureConsommee).toBe(true);
 
-    banc.getState().lancerLaScene(testScene());
-    expect(get().clotureConsommee).toBe(false);
+    partie.etat().lancerLaScene(testScene());
+    expect(partie.etat().clotureConsommee).toBe(false);
   });
 });
 

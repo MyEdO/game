@@ -279,4 +279,10 @@ export const icons: IconFamily = [
       `<path ${KF} d="M12.9 8.1 C12 6.7 10.2 6.2 8.7 6.9 C7.2 7.5 6.4 9.1 6.7 10.7 C7 12.3 8.4 13.5 10 13.6 C11.2 13.7 12.3 13.1 13 12.2"/>` +
       `<path ${KF} d="M12.9 8.1 L10.4 7.9 M12.9 8.1 L12.6 5.7"/>`,
   },
+  {
+    id: 'interface/etoile',
+    label: 'Étoile',
+    // Étoile pleine à cinq branches.
+    svg: `<path ${F} d="M12 2.6 L14.5 8.6 L21 9.2 L16 13.4 L17.6 19.8 L12 16.3 L6.3 19.9 L8 13.4 L3 9.1 L9.6 8.7 Z"/>`,
+  },
 ];

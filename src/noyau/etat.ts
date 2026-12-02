@@ -6,6 +6,7 @@ import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
 import type { Cadence } from '../engine/cadence';
 import type { Formula } from '../engine/ops';
+import type { ConditionCondCtx } from '../data/schemas/grammaire/campagne';
 import type { RaceKey, Sexe } from '../data/schemas/grammaire/valeurs';
 import type { BattleActionMode } from '../data/schemas/defs/actions';
 import type { ShipMoraleState } from '../engine/crewMorale';
@@ -296,6 +297,8 @@ export interface Objective {
   /** Échéance absolue `gameTime` — affichée en compte à rebours par le bandeau ; posée par
    *  `setObjective` avec une `ScheduleSpec` (#668). */
   deadline?: number;
+  /** Soldé dès que vraie (`solderLesObjectifsAtteints`, #5213). */
+  quand?: ConditionCondCtx;
 }
 
 /** DOCUMENT SOURCE de la partie en cours (#766) — snapshot AUTO-SUFFISANT du paquet de campagne chargé
@@ -585,12 +588,12 @@ export interface EtatDeJeu {
    *  EDO 02 l.114) : la ligne d'identité qu'on lit (`identitesResolues`). Traversent les scènes ; vidés en nouvelle partie. */
   identitesFigees: Record<string, { espece: RaceKey; sexe: Sexe }>;
   /** PILE d'objectifs courants (« je fais quoi maintenant ? »), keyés par id STABLE — posés/mis à jour/
-   *  retirés par les Effets `setObjective`/`clearObjective`. Le HUD affiche le plus récent (dernier de
+   *  retirés par les Effets `setObjective`/`clearObjective` ou par leur `quand` (#5213). Le HUD affiche le plus récent (dernier de
    *  la pile). PERSISTE entre transitions de scène (hors `stateFields`, comme `flags`) — un objectif
    *  traverse les scènes ; vidé en nouvelle partie (`lancerLaScene`). #238. */
   objectives: Objective[];
-  /** Objectifs SOLDÉS de la partie (#717) — MÊME objet `Objective`, DÉPLACÉ ici par l'Effet
-   *  `clearObjective` au lieu d'être perdu : c'est la seule archive dont le récap de chapitre
+  /** Objectifs SOLDÉS de la partie (#717) — MÊME objet `Objective`, DÉPLACÉ ici par son solde
+   *  (`clearObjective`, `quand`) au lieu d'être perdu : c'est la seule archive dont le récap de chapitre
    *  dérive. CAMPAGNE-scopé comme `objectives` ; vidé en nouvelle partie (`lancerLaScene`). */
   objectifsSoldes: Objective[];
   /** Borne d'ouverture du chapitre courant (#717) — posée à l'acquittement de l'ouverture
@@ -598,7 +601,7 @@ export interface EtatDeJeu {
   chapitreDepuis: ChapitreDepuis | null;
   /** La clôture authorée du paquet courant a été CONSOMMÉE (#717) — posé par `fenetreValider('finDeChapitre')`, lu par
    *  `armChapterRecapIfDue`. La clôture est une Condition, et une Condition vraie le RESTE (un drapeau
-   *  ne se retire pas) : sans ce fait, le lot d'effets suivant ré-armerait un récap vide, à l'infini.
+   *  ne se retire pas) : sans ce fait, le verbe suivant ré-armerait un récap vide, à l'infini.
    *  Un seul booléen suffit : un paquet porte UNE `narratif.cloture`, et le fait meurt avec la partie
    *  (`lancerLaScene` remet l'état à l'init, `chargerLeProjet` y repasse pour tout paquet chargé). */
   clotureConsommee: boolean;

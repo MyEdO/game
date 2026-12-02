@@ -1,0 +1,54 @@
+// @vitest-environment jsdom
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { apercuDe } from './kit';
+import { gloserAvec, installerLesSurvols } from './survols';
+
+/** Le texte d'un aperçu, rendu en un paragraphe marqué. */
+const texte = (t: string) => { const p = document.createElement('p'); p.className = 'rendu'; p.textContent = t; return [p]; };
+
+/** La bulle et l'aperçu que ce fichier pose, les derniers de la page (`isolate: false` la partage entre fichiers). */
+let bulle: HTMLElement;
+let apercu: HTMLElement;
+beforeAll(() => {
+  installerLesSurvols(texte);
+  const derniere = (classe: string) => [...document.querySelectorAll<HTMLElement>(classe)].pop()!;
+  bulle = derniere('.bulle-du-jeu');
+  apercu = derniere('.apercu-du-jeu');
+});
+afterAll(() => { bulle.remove(); apercu.remove(); });
+
+/** Le fragment `html` posé dans la page, puis son premier élément survolé. */
+const survoler = (html: string) => {
+  const hote = document.createElement('div');
+  hote.innerHTML = html;
+  document.body.append(hote);
+  hote.firstElementChild!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+};
+
+describe('les survols du kit', () => {
+  it('posent la bulle d’un `[data-bulle]` survolé, son texte dedans', () => {
+    survoler('<span data-bulle="Bonus de Force">BF</span>');
+    expect([bulle.hidden, bulle.textContent, apercu.hidden]).toEqual([false, 'Bonus de Force', true]);
+  });
+
+  it('posent l’aperçu d’un `[data-apercu]` survolé : son nom, sa nature, son texte rendu, et la bulle du porteur au pied', () => {
+    survoler(`<button data-bulle="Trop cher"${apercuDe({ nom: 'Épée', nature: 'Arme', texte: 'Dégâts +4' })}>Acheter</button>`);
+    expect([apercu.hidden, bulle.hidden]).toEqual([false, true]);
+    expect(apercu.querySelector('.tete .nom-propre')?.textContent).toBe('Épée');
+    expect(apercu.querySelector(':scope > .sous-titre')?.textContent).toBe('Arme');
+    expect(apercu.querySelector('.corps-apercu > p.rendu')?.textContent).toBe('Dégâts +4');
+    expect(apercu.querySelector('.pied')?.textContent).toBe('Trop cher');
+  });
+
+  it('se cachent hors de tout porteur', () => {
+    survoler('<span>rien</span>');
+    expect([bulle.hidden, apercu.hidden]).toEqual([true, true]);
+  });
+
+  it('le glossaire pose une bulle sur chaque abréviation des textes, hors des boutons', () => {
+    const racine = document.createElement('div');
+    racine.innerHTML = '<p>BF et Enc. ; ABF</p><button>BF</button>';
+    gloserAvec({ BF: 'Bonus de Force', 'Enc.': 'Encombrement' })(racine);
+    expect([...racine.querySelectorAll<HTMLElement>('abbr')].map((a) => [a.textContent, a.dataset.bulle])).toEqual([['BF', 'Bonus de Force'], ['Enc.', 'Encombrement']]);
+  });
+});

@@ -118,16 +118,16 @@ export type PossessionInput = Distribute<Possession>;
 /** Capacité de PORT (Contenu bête / chargement véhicule / Contenance navire, EDOC 07/LDB 70/MDG 12) —
  *  `undefined` = source de capacité INEXISTANTE (statbloc custom sans profil de monture, serviteur qui
  *  ne porte que son propre sac). PUR. */
-export function possessionCapacity(p: Possession): number | undefined {
+export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuProcessus()): number | undefined {
   switch (p.nature) {
     case 'bete':
-      return 'id' in p.ref ? mountProfileForCreature(p.ref.id)?.encPortee : undefined;
+      return 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat)?.encPortee : undefined;
     case 'serviteur':
       return undefined; // porte son sac (ItemInstance) comme un héros — pas de bât dédié (LDB 75)
     case 'vehicule':
-      return findVehicleById(p.vehicleId)?.chargement;
+      return entreeDe('vehicles', p.vehicleId, cat)?.chargement;
     case 'navire':
-      return findVehicleById(p.vehicleId)?.ship?.capacity;
+      return entreeDe('vehicles', p.vehicleId, cat)?.ship?.capacity;
     case 'engin':
       return undefined;
   }
@@ -168,17 +168,17 @@ export function ecrireLesBlessuresDeLaBete(p: Possession & { nature: 'bete' }, c
 
 /** Libellé affiché : `label` d'instance (« Marguerite ») sinon le libellé du catalogue de sa nature
  *  (doctrine id/label, AGENTS.md règle stricte). PUR. */
-export function possessionLabel(p: Possession): string {
+export function possessionLabel(p: Possession, cat: Catalogue = catalogueDuProcessus()): string {
   if (p.label) return p.label;
   switch (p.nature) {
     case 'bete':
     case 'serviteur':
-      return 'id' in p.ref ? (findCreatureById(p.ref.id)?.label ?? p.ref.id) : p.ref.custom.label;
+      return 'id' in p.ref ? (entreeDe('creatures', p.ref.id, cat)?.label ?? p.ref.id) : p.ref.custom.label;
     case 'vehicule':
     case 'navire':
-      return findVehicleById(p.vehicleId)?.label ?? p.vehicleId;
+      return entreeDe('vehicles', p.vehicleId, cat)?.label ?? p.vehicleId;
     case 'engin':
-      return findSiegeEngineById(p.trappingId)?.label ?? p.trappingId;
+      return entreeDe('siegeEngines', p.trappingId, cat)?.label ?? p.trappingId;
   }
 }
 

@@ -1,0 +1,45 @@
+import { expect, it } from 'vitest';
+import { validateScene } from './validateScene';
+import { emptyScene } from './monde/scene';
+import { emptyNarratif } from './monde/campaignNarratif';
+import { HEAL_SKILL } from '../engine/healing';
+import { idDeFixture } from '../data/idDeFixture.testkit';
+import { catalogueDeTest, type LivreDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+
+it('la fiche du même veilleur dépend du catalogue reçu', () => {
+  const id = idDeFixture('creature', 'veilleuse-du-livre-de-test');
+  const creature: NonNullable<LivreDeTest['creatures.json']>[number] = {
+    id, type: 'creatures', label: 'Veilleuse', title: null, folder: null,
+    char: { B: 10, intelligence: 40 }, appearance: { species: 'humain' },
+    traits: [], optionals: [], skills: [{ id: idDeFixture('skill', HEAL_SKILL), value: 55 }],
+    talents: [], trappings: [], spells: [], source: { book: 'livre-du-catalogue-de-test', page: 1 },
+  };
+  const skills: LivreDeTest['skills.json'] = [{
+    id: HEAL_SKILL, type: 'skills', label: 'Guérison', characteristic: 'intelligence', acces: 'avancee',
+    source: creature.source,
+  }];
+  const avecGuerison = catalogueDeTest({ 'creatures.json': [creature], 'skills.json': skills });
+  const sansGuerison = catalogueDeTest({ 'creatures.json': [{ ...creature, label: 'Sentinelle', skills: [] }], 'skills.json': skills });
+  const presetId = 'veilleuse-de-scene';
+  const narratif = { ...emptyNarratif(), presetsPnj: [{ id: presetId, base: { id } }] };
+  const s = emptyScene('scene-test', 8, 8);
+  s.entities.push(
+    { id: 'start', kind: 'heroStart', pos: { x: 1, y: 1 } },
+    { id: 'hors-carte', kind: 'personnage', pos: { x: 8, y: 3 }, presetId },
+    { id: 'soeur', kind: 'personnage', label: 'Veilleuse', pos: { x: 2, y: 2 }, presetId, veilleLesMalades: true },
+  );
+
+  const diagnostics = [avecGuerison, sansGuerison, avecGuerison].map((cat) => validateScene([s], undefined, narratif, cat));
+  const fautes = diagnostics.map((avis) => avis
+    .filter((w) => w.level === 'error' && w.scope === 'entity' && w.refId === 'soeur')
+    .map((w) => w.message));
+  expect(fautes).toEqual([[], ['Veilleuse veille les malades sans la Compétence Guérison sur sa fiche.'], []]);
+  const avertissements = diagnostics.map((avis) => avis
+    .filter((w) => w.level === 'warn' && w.scope === 'entity' && w.refId === 'hors-carte')
+    .map((w) => w.message));
+  expect(avertissements).toEqual([
+    ['Veilleuse hors carte (8,3)'],
+    ['Sentinelle hors carte (8,3)'],
+    ['Veilleuse hors carte (8,3)'],
+  ]);
+});

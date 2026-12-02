@@ -10,7 +10,8 @@ import { BATIMENTS, IdBatiment, phraseDuPalier, qualiteDeLaChambre } from './val
 import { PartieDuRoguelite, Heros, renouvelerLesCandidats } from './etat';
 import { armerLaRecrue } from './boutiques';
 import { installerLesResidents } from './sejours';
-import { auComptoir, enCouronnes, heros, noter } from './outils';
+import { enCouronnes, heros, noter } from './outils';
+import { etapesQueSoldeLePalier, flowDuSolde, jouerLeFait } from './quete';
 
 /** Les bâtiments qui servent dès le premier jour ; les autres sont en ruine tant qu'on ne les a pas relevés. */
 const SERVENT_DES_LE_DEBUT: ReadonlySet<IdBatiment> = new Set(['relais', 'forge', 'cartographe']);
@@ -31,8 +32,10 @@ export function ameliorer(e: PartieDuRoguelite, id: IdBatiment): string | null {
     const resultat = e.renouvelerLeReposDuLieu(ID_DE_L_AUBERGE, repos);
     if (resultat.refus) return resultat.refus;
   }
-  const paye = auComptoir(e, p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW, undefined, prixALaCompagnie(toBrass(prix)));
-  if (paye.refus) return paye.refus;
+  const paiement = p.trophees ? paiementEnTrophees(p.trophees, TROPHEE) : EMPTY_FLOW;
+  const aSolder = flowDuSolde(etapesQueSoldeLePalier(e, id, e.batiments[id] + 1));
+  const refusDuPaiement = jouerLeFait(e, { kind: 'sequence', etapes: [paiement, aSolder] }, undefined, prixALaCompagnie(toBrass(prix)));
+  if (refusDuPaiement) return refusDuPaiement;
   e.modifierContenu((contenu) => { contenu.batiments[id]++; });
   noter(e, `${BATIMENTS.find((b) => b.id === id)!.nom} : ${phraseDuPalier(p)}.`);
   if (id === 'relais') renouvelerLesCandidats(e);

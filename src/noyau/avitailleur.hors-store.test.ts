@@ -5,27 +5,27 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { makeRNG } from '../engine/dice';
 import { rollStock, type CatalogItem } from '../engine/disponibilite';
-import { trappings, findMerchantArchetypeById } from '../data';
+import { collectionDuCatalogue, entreeDe } from '../data/schemas/catalogue/catalogue';
 import { garanti } from '../lib/garanti';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene } from './monde/scene';
-import { setRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+const ficheDeLAvitailleur = () => entreeDe('merchants', 'avitailleur', banc.getState().catalogue);
 
 describe('#220 — archétype avitailleur (registre)', () => {
   it('est chargé au registre avec son étiquette et sa catégorie', () => {
-    expect(findMerchantArchetypeById('avitailleur')).toMatchObject({ label: 'Avitailleur', resaleRate: 0.5, bargainSkill: 40 });
-    expect(findMerchantArchetypeById('avitailleur')?.category.subTypes).toEqual(
+    expect(ficheDeLAvitailleur()).toMatchObject({ label: 'Avitailleur', resaleRate: 0.5, bargainSkill: 40 });
+    expect(ficheDeLAvitailleur()?.category.subTypes).toEqual(
       expect.arrayContaining(['nourriture-boisson-et-hebergement', 'possessions-diverses', 'munition-de-siege']),
     );
   });
 
   it('le curated est exhaustif : eau douce + pièces de navire + munitions navales + rations de mer', () => {
-    expect(findMerchantArchetypeById('avitailleur')?.curated).toEqual(
+    expect(ficheDeLAvitailleur()?.curated).toEqual(
       expect.arrayContaining([
         'tonneau-d-eau-douce',
         'pieces-detachees-de-navire',
@@ -39,13 +39,14 @@ describe('#220 — archétype avitailleur (registre)', () => {
   });
 
   it('le stock tiré (rollStock, RNG seedé) garantit l\'eau douce et les pièces détachées de navire', () => {
-    const arch = garanti(findMerchantArchetypeById('avitailleur'), 'avitailleur', 'archétype de marchand');
-    const cat: CatalogItem[] = trappings
+    const catalogue = banc.getState().catalogue;
+    const arch = garanti(ficheDeLAvitailleur(), 'avitailleur', 'archétype de marchand');
+    const articles: CatalogItem[] = collectionDuCatalogue('trappings', catalogue)
       .filter((t) => !arch.category.categories && t.subType !== null && arch.category.subTypes!.some((id) => id === t.subType?.id))
       .map((t) => ({ id: t.id, label: t.label, availability: (t.availability as CatalogItem['availability']) ?? null }));
     // seeds multiples : le curated doit ressortir quelle que soit l'issue du Test de Disponibilité du reste du stock
     for (const seed of [1, 2, 3, 42]) {
-      const { stock } = rollStock(cat, 'ville', makeRNG(seed), arch.curated);
+      const { stock } = rollStock(articles, 'ville', makeRNG(seed), arch.curated, 0, catalogue);
       const ids = stock.map((l) => l.id);
       expect(ids).toContain('tonneau-d-eau-douce');
       expect(ids).toContain('pieces-detachees-de-navire');
@@ -73,16 +74,16 @@ describe('curated garanti QUEL QUE SOIT le mode de marché (chemin réel `ouvrir
 
   for (const mode of ['simplifie', 'sans-disponibilite'] as const) {
     it(`mode « ${mode} » : la mitraille (Exotique, curatée par l’avitailleur) reste en stock`, () => {
-      expect(findMerchantArchetypeById('avitailleur')?.curated).toContain('mitraille-et-poudre');
-      expect(trappings.find((t) => t.id === 'mitraille-et-poudre')!.availability).toBe('exotique');
+      expect(ficheDeLAvitailleur()?.curated).toContain('mitraille-et-poudre');
+      expect(entreeDe('trappings', 'mitraille-et-poudre', banc.getState().catalogue)?.availability).toBe('exotique');
       banc.setState({ party: [hero()], scene: sceneWithAvitailleur(mode) });
       banc.getState().ouvrirLeMarchand('pnj');
       expect(banc.getState().merchant!.stock.map((l) => l.id)).toContain('mitraille-et-poudre');
     });
   }
 
-  it('la règle GLOBALE « simplifie » (sans override d’entité) garantit le curated de même', () => {
-    setRule('marche-mode', 'simplifie');
+  it('la règle « simplifie » du catalogue garantit le stock réservé sans réglage du marchand', () => {
+    banc.recomposer(catalogueDuBanc({ 'marche-mode': 'simplifie' }));
     banc.setState({ party: [hero()], scene: sceneWithAvitailleur() });
     banc.getState().ouvrirLeMarchand('pnj');
     expect(banc.getState().merchant!.stock.map((l) => l.id)).toContain('mitraille-et-poudre');

@@ -32,7 +32,10 @@ import { testValue } from './skills';
 import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type TravelTableEntry } from './travelTables';
 import { t, type MsgKey } from '../i18n';
 import { refLabel, dataLabel, testSkillLabel } from '../data';
-import { indexParId, memoParVersion } from '../data/versionDataset';
+import { indexParId } from '../data/versionDataset';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import monturesJson from '../data/montures.json';
 import type * as monturesDef from '../data/schemas/defs/montures';
 import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
@@ -52,15 +55,15 @@ export type MountProfile = EntreeDe<typeof monturesDef>;
 
 export const MOUNT_PROFILES = datasetDe<typeof monturesDef>(monturesJson);
 const montureParId = indexParId('montures', MOUNT_PROFILES);
-const montureParCreature = memoParVersion('montures', () =>
-  new Map<string, MountProfile>(MOUNT_PROFILES.flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
+const montureParCreature = memoParIdentite((cat: Catalogue) =>
+  new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
 export function mountProfileById(id: string): MountProfile | undefined {
   return montureParId(id);
 }
-export function mountProfileForCreature(creatureId: string): MountProfile | undefined {
-  return montureParCreature().get(creatureId);
+export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
+  return montureParCreature(cat).get(creatureId);
 }
 /** Bonus d'Endurance d'un profil (dizaines de E). */
 export const mountBE = (p: MountProfile): number => Math.floor(p.e / 10);

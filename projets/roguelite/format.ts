@@ -1,7 +1,6 @@
 /** Le contenu propre au roguelite que porte sa SaveGame. MyEdO/game#5251 */
 import type { Money } from '../../src/noyau';
 import type { IdBatiment, Rang, TypeDeSalle } from './src/jeu/valeurs';
-import type { EcranVu } from './src/jeu/quete';
 
 /** MyEdO/game#5206 */
 export type Salle = { type: TypeDeSalle; ennemis: string[]; faite: boolean; ouverte?: true };
@@ -38,8 +37,6 @@ export type ContenuDuProjet = {
   batiments: Record<IdBatiment, number>;
   /** MyEdO/game#5206 */
   expedition: Expedition | null;
-  /** MyEdO/game#5213 */
-  tutoriel: { vus: EcranVu[] } | null;
   /** MyEdO/game#5206 */
   journal: string[];
   heros: Record<string, SuiviDuHeros>;

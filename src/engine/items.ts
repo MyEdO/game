@@ -1094,7 +1094,7 @@ export function laisserTomber(c: Combatant, weapon: Weapon, idNeuf: FabriqueDId,
   const apparence = apparencesObjetsDe(c.appearanceOverride, c.creatureId, cat)[weapon.trappingId!]?.id;
   if (apparence !== undefined) choisirApparenceDObjet(catalogue, apparence, trappingDuCatalogue(cat), cat);
   Object.assign(catalogue, trait.etatDArme);
-  const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait));
+  const efface = removeActiveEffects(c, (effet) => !!effet.grantedTrait && sameInstance(effet.grantedTrait, trait), undefined, cat);
   if (!efface.length) removeGrantedTrait(c, trait);
   return catalogue;
 }

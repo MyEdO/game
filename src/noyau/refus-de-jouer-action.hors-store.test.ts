@@ -6,7 +6,7 @@
  * Scènes FABRIQUÉES (doctrine : jamais une scène de campagne utilisée comme fixture).
  */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type ActionAuthoree, type SceneEntity } from './monde/scene';
 
 type Flow = ActionAuthoree['flow'];
@@ -31,7 +31,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
-afterEach(() => { resetRule('jeux-de-taverne'); resetRule('interlude-actif'); resetRule('priere-petites'); resetRule('psycho-acquisition-optionnelle'); });
+afterEach(() => { resetRule('interlude-actif'); resetRule('priere-petites'); resetRule('psycho-acquisition-optionnelle'); });
 
 const SOEUR = 'soeur';
 /** La sœur soignante : Guérison sur sa fiche, et le Talent Chirurgie s'il est demandé. */
@@ -142,7 +142,7 @@ describe('le refus d’ouverture de chaque effet à fenêtre, lu par l’offre e
     ['openWorldMap', { type: 'openWorldMap' }, () => ({ worldMap: null }), () => t('carte.refus.sansCarte')],
     ['startCombat', { type: 'startCombat', encounter: { id: 'embuscade' } }, () => ({}), () => t('combat.refus.rencontreInconnue', { id: 'embuscade' })],
     ['openPort', { type: 'openPort', lieu: { id: lieuDeTest('altdorf') } }, () => ({ worldMap: null }), () => t('eff.portInconnu', { lieu: 'altdorf' })],
-    ['openTavernGames', { type: 'openTavernGames' }, () => { setRule('jeux-de-taverne', false); return {}; }, () => t('tavern.optionEteinte')],
+    ['openTavernGames', { type: 'openTavernGames' }, () => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': false })); return {}; }, () => t('tavern.optionEteinte')],
     ['extendedTest', { type: 'extendedTest', skill: { id: 'crochetage' }, difficulty: 'intermediaire', label: 'Crocheter', drCible: 5, flag: 'ouvert' }, () => ({}), () => refusPersonneNePeutTenter({ skill: { id: 'crochetage' } })],
     ['forceDoor', { type: 'forceDoor', label: 'Porte', doorBE: 3, doorB: 10, flag: 'enfoncee' }, () => ({ party: [mort()] }), () => t('eff.porteSansHeros')],
     ['openMerchant', { type: 'openMerchant', entityId: { id: SOEUR } }, () => ({}), () => t('mf.marchandAbsent', { id: SOEUR })],

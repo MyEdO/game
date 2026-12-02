@@ -5,7 +5,8 @@
  */
 import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
 import { campagnes } from '../campagnes';
@@ -75,12 +76,18 @@ describe('chapitre « La Barge du Sel » — de l’ouverture à la clôture, su
     expect(get().flags[ACCOSTE]).toBeFalsy();
     expect(get().pendingChapterRecap).toBeNull();
 
-    poserLeGroupe(banc.getState, banc.setState, { x: 3, y: 2 });
-    expect(get().flags[ACCOSTE]).toBe(true);
+    // Le pas est un verbe de la partie : la clôture se relit à sa fin (`relireLesConditionsDEtat`).
+    const partie = creerPartie(get(), ENTREES_DU_BANC);
+    try {
+      partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 3, y: 2 }] });
+      expect(partie.etat().flags[ACCOSTE]).toBe(true);
 
-    const recap = get().pendingChapterRecap!;
-    expect(recap.titre).toBe(barge.narratif.cloture!.titre);
-    expect(recap.chronique.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
-    expect(recap.lieux).toEqual(['Le quai de départ', 'L’îlot du sel']); // les deux lieux, l'îlot révélé
+      const recap = partie.etat().pendingChapterRecap!;
+      expect(recap.titre).toBe(barge.narratif.cloture!.titre);
+      expect(recap.chronique.length).toBeGreaterThanOrEqual(1); // l'objectif du convoyage, soldé à l'accostage
+      expect(recap.lieux).toEqual(['Le quai de départ', 'L’îlot du sel']); // les deux lieux, l'îlot révélé
+    } finally {
+      partie.fermer();
+    }
   });
 });

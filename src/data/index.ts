@@ -35,7 +35,7 @@ import { cibleCodex, traitProjectingManeuver as traitProjectingManeuverSousCatal
 import * as porteursSousCatalogue from './schemas/catalogue/porteurs';
 import type { SkillRef, TalentRef } from './schemas/catalogue/refFormatLivre';
 import type { BrancheDeDotation } from './schemas/catalogue/objets';
-import type { QualityRef, Somme, TrappingRef } from './schemas/grammaire/reference';
+import type { Somme, TrappingRef } from './schemas/grammaire/reference';
 import type { IdsParEspace } from './schemas/_ids.generated';
 import {
   charKeySchema,
@@ -228,7 +228,6 @@ import crewRolesJson from './crew-roles.json';
 import crewTestTypesJson from './crew-test-types.json';
 import shipStationsJson from './ship-stations.json';
 import weaponGroupsJson from './weaponGroups.json';
-import merchantFamiliesJson from './merchantFamilies.json';
 import qualitySubtypesJson from './qualitySubtypes.json';
 import qualityTypesJson from './qualityTypes.json';
 import groupsJson from './groups.json';
@@ -292,7 +291,6 @@ import activitiesStakeJson from './activities.json';
 import actionsJson from './actions.json';
 import type * as classesDef from './schemas/defs/classes';
 import type * as skillsDef from './schemas/defs/skills';
-import type * as merchantFamiliesDef from './schemas/defs/merchantFamilies';
 import type * as raceAppearanceDef from './schemas/defs/raceAppearance';
 import type * as actionsDef from './schemas/defs/actions';
 import axesJson from './axes.json';
@@ -654,10 +652,6 @@ export type GroupeDArme = Extract<WeaponGroupData, { kind: 'weapon' }>;
  *  `id` STABLE (jamais traduit) ; `label` = rendu FR localisable. Registre SSOT (`groups.json`),
  *  référencé par les cibles de Traits psy et les filtres `onlyGroups`/`exceptGroups`/zones. */
 export type GroupData = EntreeDe<typeof groupsDef>;
-/** Famille du stock marchand dans l'ordre d'affichage. La règle `match` classe les articles par unité,
- *  bouclier ou catégorie, puis les range dans la famille dont le `match` est vide. */
-type MerchantFamilyData = EntreeDe<typeof merchantFamiliesDef>;
-export const merchantFamilies: MerchantFamilyData[] = datasetDe<typeof merchantFamiliesDef>(merchantFamiliesJson);
 
 export type { CreatureData } from './schemas/creatures.types';
 /** État (LDB 16), son id fermé sur l'union générée (`Id<'etat'>`). */
@@ -985,19 +979,13 @@ export const riverNavigation = datasetDe<typeof riverNavigationDef>(riverNavigat
  *  `engine/landCargo.ts` et `engine/cargo.ts`. */
 export type SeaCargoData = DatasetDe<typeof seaCargoDef>;
 export const seaCargo = datasetDe<typeof seaCargoDef>(seaCargoJson);
-export type LandCargoData = DatasetDe<typeof landCargoDef>;
 export const landCargo = datasetDe<typeof landCargoDef>(landCargoJson);
 
 /** Vocabulaire des SERVICES de lieu (#343, `lieux-services.json`) — catalogue EXTENSIBLE désigné par
  *  `ref('serviceDeLieu')` (`MapPlace.services[].kind`, et `PlacePoi.service` hors des établissements du lieu) et résolu par `placeServices`
  *  (`src/noyau/worldMap.ts`). `port`/`marche` y donnent le libellé, l'icône et le fond par défaut du port et du
  *  marché d'un lieu, qui gardent leur propre schéma riche — id STABLE → libellé/icône d'affichage du hub de lieu. */
-export type LieuServiceData = EntreeDe<typeof lieuxServicesDef>;
 export const lieuxServices = datasetDe<typeof lieuxServicesDef>(lieuxServicesJson);
-const lieuServiceById = new Map<string, LieuServiceData>(lieuxServices.map((s) => [s.id, s]));
-export function findLieuServiceById(id: string): LieuServiceData | undefined {
-  return lieuServiceById.get(id);
-}
 /** Chanson de marins (MDG 09 l.218-248), payload du Talent Chanson de marin ; ses ops jouées par `chanterLaChanson`
  *  (`noyau/combatSlice`). */
 export type SeaShantyData = EntreeDe<typeof seaShantiesDef>;
@@ -1643,7 +1631,7 @@ export function chaosSpellsOf(god: string): string[] {
  *  (`qualityChoice`, sa classe de qualité, LDB 60 l.7 ; LDB 60 l.11) — résolu par `resolveTrappingChoices` en `qualities`
  *  (#657 Lot 1, moteur fondation — matérialisé par `buildInventory`, `src/engine/items.ts`). Annotation de
  *  `trappingRefSchema` (`schemas/grammaire/reference.ts`). */
-export type { CountSpec, QualityRef, Somme, TrappingRef };
+export type { CountSpec, Somme, TrappingRef };
 export { estDotationDObjet, estMention, mentionsParNature } from './schemas/catalogue/objets';
 export type { BrancheDeDotation } from './schemas/catalogue/objets';
 /** ENTRÉE d'une catégorie Codex par `id`, lue sur la collection vivante de son dataset — au bout de son

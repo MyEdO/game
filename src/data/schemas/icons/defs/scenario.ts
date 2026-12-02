@@ -155,4 +155,31 @@ export const icons: IconFamily = [
       `<path ${K} d="M5.2 13.9 C5.6 17.4 8.2 19.5 12 19.7 C15.8 19.5 18.4 17.4 18.8 13.9"/>` +
       `<path ${K} d="M5.2 13.9 L3.8 15.9 M5.2 13.9 L7.2 15.2 M18.8 13.9 L20.2 15.9 M18.8 13.9 L16.8 15.2"/>`,
   },
+  {
+    id: 'scenario/maitre',
+    label: 'Maître',
+    // Couronne pleine à trois pointes, sur son bandeau.
+    svg:
+      `<path ${F} d="M4.4 16.7 L3.2 7.9 C4.9 9.3 6.6 10.6 8.3 11.8 C9.5 9.5 10.7 7.2 12 4.9 C13.3 7.2 14.5 9.5 15.7 11.8 C17.4 10.6 19.1 9.3 20.8 7.9 L19.6 16.7 Z"/>` +
+      `<path ${K} d="M4.8 19.4 C9.6 19.1 14.4 19.1 19.2 19.4"/>`,
+  },
+  {
+    id: 'scenario/tresor',
+    label: 'Trésor',
+    // Coffre fermé à couvercle bombé, serrure en réserve.
+    svg:
+      `<path ${F} d="M4.3 10.1 C4.3 7.1 6.3 5 8.6 5 H15.4 C17.7 5 19.7 7.1 19.7 10.1 Z"/>` +
+      `<path ${F} d="M4.3 11.8 H10.2 V15.3 H13.8 V11.8 H19.7 C19.8 14.3 19.8 16.9 19.7 19.4 H4.3 C4.2 16.9 4.2 14.3 4.3 11.8 Z"/>`,
+  },
+  {
+    id: 'scenario/puits',
+    label: 'Puits',
+    // Margelle pleine, deux montants, treuil à manivelle, seau pendu à sa corde.
+    svg:
+      `<path ${F} d="M4.3 14.8 C9.4 14.5 14.6 14.5 19.7 14.8 L19.7 16.6 L18.6 16.6 C18.8 17.9 18.8 19.3 18.6 20.6 C14.2 20.9 9.8 20.9 5.4 20.6 C5.2 19.3 5.2 17.9 5.4 16.6 L4.3 16.6 Z"/>` +
+      `<path ${K} d="M6.1 14 V5.2 M17.9 14 V5.2"/>` +
+      `<path ${K} d="M4.4 5 C9.6 4.8 14.8 4.8 20.4 5 V7.9"/>` +
+      `<path ${KF} d="M12 5.2 V9.2"/>` +
+      `<path ${F} d="M10.2 9 H13.8 L13.3 12.3 H10.7 Z"/>`,
+  },
 ];

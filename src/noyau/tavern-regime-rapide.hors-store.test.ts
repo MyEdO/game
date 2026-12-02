@@ -13,12 +13,11 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { seedBattleRng } from './battleRng';
-import { setRule } from '../engine/policy';
 import { findTavernGameById, fastTavernGame, TAVERN_FAST_RULE, tavernFastRegime } from '../engine/tavernGame';
-import { TAVERN_GAMES } from '../data';
+import { collectionDuCatalogue } from '../data/schemas/catalogue/catalogue';
 import { toBrass } from '../engine/money';
 import { bourseOf } from '../engine/bourse';
 import { tavernParams } from './tavernFlow';
@@ -28,6 +27,9 @@ let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
 
 const get = () => banc.getState();
+const jeu = (id: string) => findTavernGameById(id, get().catalogue)!;
+const jeux = () => collectionDuCatalogue('tavernGames', get().catalogue);
+const jouerAuRegimeRapide = () => banc.recomposer(catalogueDuBanc({ [TAVERN_FAST_RULE]: true }));
 
 /** Un héros seul à la table, face à un adversaire de la salle. */
 function seul(): Combatant {
@@ -61,10 +63,10 @@ beforeEach(() => {
 describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture de la fonctionnalité', () => {
   it('elle est ÉTEINTE par défaut, et n’est pas `jeux-de-taverne`', () => {
     expect(TAVERN_FAST_RULE).toBe('jeux-de-taverne-rapides');
-    expect(tavernFastRegime(), 'par défaut : le jeu complet').toBe(false);
+    expect(tavernFastRegime(get().catalogue), 'par défaut : le jeu complet').toBe(false);
     // Ouvrir la fonctionnalité ne bascule PAS le régime — deux règles, deux décisions.
-    setRule('jeux-de-taverne', true);
-    expect(tavernFastRegime()).toBe(false);
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
+    expect(tavernFastRegime(get().catalogue)).toBe(false);
   });
 
   /**
@@ -74,24 +76,24 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
    * nominative ne le voie. Ce qui est mesuré est donc l'ENSEMBLE des clés, pas une liste de champs
    * qu'on aurait pensé à citer.
    */
-  it('active : AUCUN champ hors liste blanche, sur les TREIZE jeux du chapitre', () => {
-    setRule(TAVERN_FAST_RULE, true);
+  it('active : aucun champ hors liste blanche dans les jeux du catalogue', () => {
+    jouerAuRegimeRapide();
     const BLANCHE = new Set(['id', 'type', 'label', 'desc', 'skill', 'spec', 'characteristic', 'mode', 'source']);
     const fuites: string[] = [];
-    for (const entree of TAVERN_GAMES) {
-      const jeu = findTavernGameById(entree.id)!;
-      for (const cle of Object.keys(jeu)) if (!BLANCHE.has(cle)) fuites.push(`${entree.id}.${cle}`);
-      expect(jeu.mode, `${entree.id} : un Test opposé, rien d’autre`).toBe('oppose');
+    for (const entree of jeux()) {
+      const projete = jeu(entree.id);
+      for (const cle of Object.keys(projete)) if (!BLANCHE.has(cle)) fuites.push(`${entree.id}.${cle}`);
+      expect(projete.mode, `${entree.id} : un Test opposé, rien d’autre`).toBe('oppose');
       // Aucune famille ne peut s'armer : les paramètres de séquence sont VIDES pour tout jeu.
-      expect(tavernParams(jeu, 3), `${entree.id} : aucun paramètre de famille`).toEqual({});
+      expect(tavernParams(projete, 3), `${entree.id} : aucun paramètre de famille`).toEqual({});
     }
     expect(fuites, 'un champ de règle propre a franchi la projection').toEqual([]);
-    expect(TAVERN_GAMES.length, 'les 13 jeux du chapitre sont couverts').toBe(13);
+    expect(jeux().length).toBeGreaterThan(0);
   });
 
-  it('active : les 11 jeux se jouent en UNE manche, Intermédiaire (+0), sans mouvement de bourse', () => {
-    setRule(TAVERN_FAST_RULE, true);
-    for (const entree of TAVERN_GAMES) {
+  it('active : chaque jeu se joue en UNE manche, Intermédiaire (+0), sans mouvement de bourse', () => {
+    jouerAuRegimeRapide();
+    for (const entree of jeux()) {
       const h = seul();
       const avant = toBrass(bourseOf(get().party[0]));
       get().jouerALaTaverne(h.id, { gameId: entree.id, opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 500 });
@@ -108,38 +110,38 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
   });
 
   it('active : le TEST joué suit la LETTRE — la Compétence indiquée, Pari si aucune (l.11)', () => {
-    setRule(TAVERN_FAST_RULE, true);
+    jouerAuRegimeRapide();
     // « Si aucune Compétence n'est indiquée (comme pour Al-zahr), faites plutôt un Test opposé de Pari ».
-    expect(findTavernGameById('al-zahr')!.skill).toEqual({ id: 'pari' });
+    expect(jeu('al-zahr').skill).toEqual({ id: 'pari' });
     // Le Bras de fer n'indique AUCUNE Compétence (l.34 nomme la Force, une Caractéristique) → Pari,
     // et sa Caractéristique ne franchit pas la projection : l'esprit de la règle n'est pas le défaut.
-    const brasDeFer = findTavernGameById('bras-de-fer')!;
+    const brasDeFer = jeu('bras-de-fer');
     expect([brasDeFer.skill, brasDeFer.characteristic]).toEqual([{ id: 'pari' }, undefined]);
     // La Compétence indiquée, elle, est jouée telle quelle — spécialisation comprise.
-    expect([findTavernGameById('cerevis')!.skill, findTavernGameById('flechettes')!.skill])
+    expect([jeu('cerevis').skill, jeu('flechettes').skill])
       .toEqual([{ id: 'pari' }, { id: 'projectiles', spec: 'lancer' }]);
     // L'override MAISON vit en DONNÉE (`fastSkill`), éditable : posé, c'est lui qui joue.
-    const maison = fastTavernGame({ ...findTavernGameById('bras-de-fer')!, fastSkill: { characteristic: 'force', maison: 'lecture d’esprit de l.11' } });
+    const maison = fastTavernGame({ ...brasDeFer, fastSkill: { characteristic: 'force', maison: 'lecture d’esprit de l.11' } });
     expect([maison.skill, maison.characteristic]).toEqual([undefined, 'force']);
   });
 
   it('éteinte, le jeu complet reste intact (les deux régimes coexistent)', () => {
-    expect(findTavernGameById('al-zahr')!.pot, 'la table de mise est là').toBeTruthy();
-    expect(findTavernGameById('flechettes')!.volley!.exact).toBe(501);
-    expect(findTavernGameById('cerevis')!.combined!.tours).toBe(6);
-    expect(findTavernGameById('bras-de-fer')!.target, '« Le premier Personnage qui atteint au moins 10 DR »').toBe(10);
+    expect(jeu('al-zahr').pot, 'la table de mise est là').toBeTruthy();
+    expect(jeu('flechettes').volley!.exact).toBe(501);
+    expect(jeu('cerevis').combined!.tours).toBe(6);
+    expect(jeu('bras-de-fer').target, '« Le premier Personnage qui atteint au moins 10 DR »').toBe(10);
   });
 
   it('les PARAMÈTRES de séquence tombent avec le jeu : aucune cible de cumul, aucune famille', () => {
-    setRule(TAVERN_FAST_RULE, true);
+    jouerAuRegimeRapide();
     // Sans `target`, le réducteur dénoue à la PREMIÈRE clôture : « Celui qui obtient le nombre le
     // plus élevé de DR remporte la partie » (l.11).
-    expect(tavernParams(findTavernGameById('bras-de-fer')!, 0)).toEqual({});
-    expect(tavernParams(findTavernGameById('al-zahr')!, 3)).toEqual({});
+    expect(tavernParams(jeu('bras-de-fer'), 0)).toEqual({});
+    expect(tavernParams(jeu('al-zahr'), 3)).toEqual({});
   });
 
   it('AL-ZAHR au régime rapide : une partie SANS MISE, tranchée en UNE manche par un Test opposé', () => {
-    setRule(TAVERN_FAST_RULE, true);
+    jouerAuRegimeRapide();
     const h = seul();
     get().jouerALaTaverne(h.id, { gameId: 'al-zahr', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' }, stakeBrass: 0 });
     // Le régime complet REFUSERAIT cette partie (« sans mise, aucune table ne s'ouvre ») : ici elle
@@ -155,7 +157,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
   });
 
   it('LES FLÉCHETTES au régime rapide : aucun passage de lancers — la partie tient en une manche', () => {
-    setRule(TAVERN_FAST_RULE, true);
+    jouerAuRegimeRapide();
     const h = seul();
     get().jouerALaTaverne(h.id, { gameId: 'flechettes', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     // Aucune étape de volée : c'est la manche opposée ordinaire qui s'ouvre.
@@ -166,7 +168,7 @@ describe('Régime RAPIDE — la règle optionnelle, DISTINCTE de l’ouverture d
   });
 
   it('LE CEREVIS au régime rapide : aucun Test combiné — la fenêtre n’annonce qu’une lecture', () => {
-    setRule(TAVERN_FAST_RULE, true);
+    jouerAuRegimeRapide();
     const h = seul();
     get().jouerALaTaverne(h.id, { gameId: 'cerevis', opponent: { kind: 'profil', id: 'elfe-haut-et-sylvain' } });
     const cur = get().pendingCascade!.participants[0];

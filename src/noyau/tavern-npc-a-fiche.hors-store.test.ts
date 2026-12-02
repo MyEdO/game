@@ -17,8 +17,8 @@
  * hors combat. Aucun test ici ne le simule.
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { describe, it, expect, beforeEach, afterAll } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { findTavernGameById } from '../engine/tavernGame';
 import { jouerALaTaverne, tavernGameValue, tavernNpcOffers } from './tavernFlow';
@@ -27,7 +27,6 @@ import { activeSequence, sequenceBoardOf } from './sequenceCore';
 import { applierDe } from './cascade';
 import type { CascadeStep } from './pendings';
 import { applyEffects } from './combatEffects';
-import { setRule, resetRule } from '../engine/policy';
 import { emptyScene } from './monde/scene';
 import { t } from '../i18n';
 import { fixtureText } from '../i18n/fixtureText';
@@ -282,8 +281,7 @@ describe('#1279 S4-b — l’adversaire de scène GARDE sa rangée dans la manch
  * jamais un id de PNJ nommé au code.
  */
 describe('#1279 — la table s’ouvre sur l’offre du PROPOSEUR', () => {
-  beforeEach(() => { setRule('jeux-de-taverne', true); });
-  afterAll(() => { resetRule('jeux-de-taverne'); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true })); });
 
   it('l’Effet de dialogue du proposeur PASSE son id : la modale s’ouvre pré-sélectionnée sur lui', () => {
     poseScene([pnjDeScene('pnj-plantule', 'Plantule', 55, { id: 'dominos', stakeBrass: 12 })]);

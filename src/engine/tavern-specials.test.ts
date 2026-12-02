@@ -1,24 +1,26 @@
-/**
- * Les SPÉCIAUX d'un jeu de taverne (NADJ 16 l.82) et la clause d'égalité déclarée (NADJ 16 l.105),
- * au MOTEUR : `specialsApplicables`, `difficulteDuJoueur`, `resolveTavernRound`, `fastTavernGame`.
- */
-import { idsDeTest } from './idsDeTest.testkit';
+/** NADJ 16 l.82, l.105 */
 import { describe, expect, it } from 'vitest';
-import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { combattantDeTest } from './combattantDeTest.testkit';
 import {
-  difficulteDuJoueur, fastTavernGame, findTavernGameById, resolveTavernRound, specialsApplicables, type TavernSpecial,
+  difficulteDuJoueur, fastTavernGame, resolveTavernRound, specialsApplicables, type TavernSpecial,
 } from './tavernGame';
-import type { Combatant } from './types';
 import type { TestResult } from './tests';
 
-const SOURCE = { book: 'nuits-agitees-et-dures-journees', page: 93 };
-const cran = (crans: number): TavernSpecial => ({ effet: 'cran', hasTalent: 'tireur-d-elite', steps: crans, source: SOURCE });
+const sourceNadj = { book: 'nuits-agitees-et-dures-journees', page: 93 } as const;
+const cran = (crans: number): TavernSpecial => ({ effet: 'cran', hasTalent: 'tireur-d-elite', steps: crans, source: sourceNadj });
+const catalogue = catalogueDeTest({
+  'tavernGames.json': [
+    { id: 'arene', type: 'tavernGames', label: 'Arène', mode: 'oppose', specials: [cran(1)], source: sourceNadj },
+    { id: 'dominos', type: 'tavernGames', label: 'Dominos', mode: 'oppose', tieBreak: 'units-lowest', source: sourceNadj },
+  ],
+});
+const arene = entreeDe('tavernGames', 'arene', catalogue)!;
+const dominos = entreeDe('tavernGames', 'dominos', catalogue)!;
 
-/** Un héros, avec ou sans Tireur d'élite. */
-function heros(tireur: boolean): Combatant {
-  const h = tousLesHerosDeScenario(idsDeTest)[0] as Combatant;
-  const autres = (h.talents ?? []).filter((t) => t.talentId !== 'tireur-d-elite');
-  return { ...h, talents: tireur ? [...autres, { talentId: 'tireur-d-elite', times: 1 }] : autres };
+function heros(tireur: boolean) {
+  return combattantDeTest({ talents: tireur ? [{ talentId: 'tireur-d-elite', times: 1 }] : [] });
 }
 
 describe('difficulteDuJoueur — NADJ 16 l.82', () => {
@@ -29,7 +31,7 @@ describe('difficulteDuJoueur — NADJ 16 l.82', () => {
     expect(difficulteDuJoueur('accessible', [])).toBe('accessible');
   });
   it('les Spéciaux s’appliquent dans leur ordre de déclaration', () => {
-    const impose: TavernSpecial = { effet: 'difficulte', hasTalent: 'tireur-d-elite', difficulty: 'difficile', source: SOURCE };
+    const impose: TavernSpecial = { effet: 'difficulte', hasTalent: 'tireur-d-elite', difficulty: 'difficile', source: sourceNadj };
     expect(difficulteDuJoueur('accessible', [impose])).toBe('difficile');
     expect(difficulteDuJoueur('accessible', [impose, cran(1)])).toBe('complexe');
     expect(difficulteDuJoueur('accessible', [cran(1), impose])).toBe('difficile');
@@ -37,20 +39,34 @@ describe('difficulteDuJoueur — NADJ 16 l.82', () => {
 });
 
 describe('specialsApplicables — « si vous avez le Talent » (NADJ 16 l.82)', () => {
-  const arene = findTavernGameById('arene')!;
   it('le porteur du Talent reçoit le Spécial de l’Arène', () => {
-    expect(specialsApplicables(arene, heros(true))).toEqual(arene.specials);
+    expect(specialsApplicables(arene, heros(true), catalogue)).toEqual(arene.specials);
     expect(arene.specials?.length).toBe(1);
   });
   it('sans le Talent, ou sans fiche, aucun', () => {
-    expect(specialsApplicables(arene, heros(false))).toEqual([]);
-    expect(specialsApplicables(arene, undefined)).toEqual([]);
+    expect(specialsApplicables(arene, heros(false), catalogue)).toEqual([]);
+    expect(specialsApplicables(arene, undefined, catalogue)).toEqual([]);
+  });
+  it('résout le Talent conféré par un Trait dans le catalogue reçu', () => {
+    const id = 'trait-prive-de-taverne';
+    const catalogueAvecTrait = catalogueDeTest({
+      ...catalogue,
+      'traits.json': [{
+        id, type: 'traits', label: 'Trait de la fixture',
+        passive: [{ op: 'grantTalent', talent: { id: 'tireur-d-elite' } }],
+        source: sourceNadj,
+      }],
+    });
+    const porteur = combattantDeTest({ traits: [{ id }] });
+
+    expect(specialsApplicables(arene, porteur, catalogueAvecTrait)).toEqual(arene.specials);
+    expect(specialsApplicables(arene, porteur, catalogue)).toEqual([]);
+    expect(specialsApplicables(arene, porteur, catalogueAvecTrait)).toEqual(arene.specials);
   });
 });
 
 describe('fastTavernGame — le régime RAPIDE (NADJ 16 l.11) ne joue aucun Spécial', () => {
   it('la projection n’emporte pas `specials`', () => {
-    const arene = findTavernGameById('arene')!;
     expect(arene.specials?.length).toBe(1);
     expect(fastTavernGame(arene)).not.toHaveProperty('specials');
   });
@@ -59,12 +75,12 @@ describe('fastTavernGame — le régime RAPIDE (NADJ 16 l.11) ne joue aucun Spé
 describe('resolveTavernRound — la clause d’égalité DÉCLARÉE remplace le départage général', () => {
   const jet = (base: number, sl: number): TestResult => ({ roll: 30, target: base + 20, base, sl, success: true, isDouble: false });
   it('Dominos (`tieBreak` déclaré) : à DR égal, la valeur ne départage pas', () => {
-    expect(resolveTavernRound(findTavernGameById('dominos')!, jet(30, 2), jet(60, 2)).winner).toBe('egalite');
+    expect(resolveTavernRound(dominos, jet(30, 2), jet(60, 2)).winner).toBe('egalite');
   });
   it('sans clause (régime rapide), la valeur la plus haute l’emporte (LDB 12 l.160)', () => {
-    expect(resolveTavernRound(fastTavernGame(findTavernGameById('dominos')!), jet(30, 2), jet(60, 2)).winner).toBe('adversaire');
+    expect(resolveTavernRound(fastTavernGame(dominos), jet(30, 2), jet(60, 2)).winner).toBe('adversaire');
   });
   it('avec clause, le DR décide toujours d’abord', () => {
-    expect(resolveTavernRound(findTavernGameById('dominos')!, jet(30, 3), jet(60, 2)).winner).toBe('joueur');
+    expect(resolveTavernRound(dominos, jet(30, 3), jet(60, 2)).winner).toBe('joueur');
   });
 });

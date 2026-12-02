@@ -151,13 +151,13 @@ export type CascadeApplier = (
  *  pour une étape-JET, une fois son jet posé (`step.result`). Ses faits sont prévus à la lecture (`faitsAnnonces`).
  *  Déclarer une annonce engage le `kind` à appliquer le MÊME calcul, sans tirer de dé : la fenêtre annonce ce que
  *  « Continuer » applique. */
-export type AnnonceDEtape = (s: Jeu, step: CascadeStep) => Applique;
+export type AnnonceDEtape = (s: Jeu, step: CascadeStep, cat: Catalogue) => Applique;
 
 /** Les faits que l'annonce d'une étape prévoit (`AnnonceDEtape`) : une étape d'affichage, ou une étape dont le jet est
  *  posé ; aucun pour une autre étape. */
-export function faitsAnnonces(s: Jeu, step: CascadeStep): FaitApplique[] {
+export function faitsAnnonces(s: Jeu, step: CascadeStep, cat: Catalogue = catalogueDuProcessus()): FaitApplique[] {
   const lisible = stepInteraction(step) === 'affichage' || estJete(step.result);
-  return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step) ?? []) : [];
+  return lisible ? faitsDe(tablesPosees().annonces[step.kind]?.(s, step, cat) ?? []) : [];
 }
 
 /** La conséquence d'un `kind`, lue aux tables posées (`TablesDuJeu.appliers`). L'affichage de
@@ -1748,7 +1748,9 @@ function franchirLesHotesOrphelins(get: Get, p: PendingCascade): PendingCascade 
 function annoncerALArrivee(get: Get, p: PendingCascade): PendingCascade {
   const st = p.participants[p.cursor];
   const annonce = st && !st.outcome?.length && stepInteraction(st) === 'affichage' ? tablesPosees().annonces[st.kind] : undefined;
-  const outcome = annonce ? recapDe(annonce(get(), st)) : [];
+  if (!annonce) return p;
+  const etat = get();
+  const outcome = recapDe(annonce(etat, st, etat.catalogue));
   if (!outcome.length) return p;
   return { ...p, participants: p.participants.map((x, k) => (k === p.cursor ? { ...x, outcome } : x)) };
 }

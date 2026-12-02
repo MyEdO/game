@@ -46,6 +46,7 @@ import {
   interludeEnVue,
   marcheEnVue,
   siteEnVue,
+  catalogueDu,
   conversationEnVue,
   toDate,
   dayPhase,
@@ -56,6 +57,7 @@ import {
   type AreteDessinee,
   type Scene,
   type CarteEnVue,
+  type Catalogue,
   type DayPhaseId,
   type ImperialDate,
   type VoyageEnVue,
@@ -454,6 +456,8 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
     [...cases].map(([cle, cout]) => ({ zone, case: tileFromKey(cle), cout })).sort((a, b) => a.cout - b.cout || a.case.y - b.case.y || a.case.x - b.case.x));
 }
 
+export type EtatPourLaProjection = Jeu & { readonly catalogue?: Catalogue };
+
 /**
  * @contrat Vue
  * `projection.jets` porte les rangées de la fenêtre dans l'ordre de lecture. Chaque rangée donne son identifiant,
@@ -463,7 +467,7 @@ export function casesAtteignables(etat: Jeu, monTour = etatDeLaBarre(etat).forme
  * reste cachée après révélation de son dé. La présentation filtre les données à partir du calendrier du noyau.
  */
 /** La projection de l'état après `pas` gestes, sur un journal de `journal` lignes, chaque liste à ses `bornes`. */
-export function projeter(etat: Jeu, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
+export function projeter(etat: EtatPourLaProjection, pas: number, journal: number, bornes: BornesDeLaProjection): Projection {
   const b = etat.battle;
   const actif = actifEnVue(etat);
   const ordre = ordreEnVue(etat);
@@ -481,6 +485,7 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
     ...fenetre,
     gestes: fenetre.gestes.filter((g) => !incantationMasquee || g.flux !== 'incantation'),
   };
+  const cat = catalogueDu(etat);
   return {
     pas,
     ecran: etat.screen,
@@ -490,8 +495,8 @@ export function projeter(etat: Jeu, pas: number, journal: number, bornes: Bornes
     carte: carteEnVue(etat),
     recit: recitEnVue(etat),
     repos: reposEnVue(etat),
-    marchand: marchandEnVue(etat),
-    marche: marcheEnVue(etat),
+    marchand: marchandEnVue(etat, cat),
+    marche: marcheEnVue(etat, cat),
     site: siteEnVue(etat),
     interlude: interludeEnVue(etat),
     conversation: conversationEnVue(etat),
