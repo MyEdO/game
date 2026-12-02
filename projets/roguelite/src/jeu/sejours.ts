@@ -1,17 +1,20 @@
 import {
-  ID_DE_L_AUBERGE, ID_DE_L_HOSPICE, NOM_DE_VERBE, redigerLEntree, refusDeMettreEnReserve, reserveDuGroupe, sceneDeLAuberge,
-  sceneDeLHospice, soeurDeShallya,
+  cleDuNoeud, LOGEMENT_DE_L_HOSPICE, LOGEMENT_DU_RELAIS, NOM_DE_VERBE, redigerLEntree, refusDeMettreEnReserve, reserveDuGroupe,
+  sceneDeLAuberge, sceneDeLHospice, soeurDeShallya, type RefDeLieu,
 } from '../noyau';
 import type { PartieDuRoguelite } from './etat';
-import { CHAMBRE_DU_RELAIS, SOEUR_DE_L_HOSPICE } from './valeurs';
+import { SOEUR_DE_L_HOSPICE } from './valeurs';
 
-export const SCENES_DE_SEJOUR = [sceneDeLAuberge(CHAMBRE_DU_RELAIS[0]), sceneDeLHospice(soeurDeShallya(SOEUR_DE_L_HOSPICE))];
+export const SCENES_DE_SEJOUR = [sceneDeLAuberge(), sceneDeLHospice(soeurDeShallya(SOEUR_DE_L_HOSPICE))];
 
-function installerAuLieu(e: PartieDuRoguelite, id: string, sceneId: string): string | null {
-  const lieu = () => reserveDuGroupe(e.etat).find((membre) => membre.heros.id === id)?.lieu;
-  if (lieu()?.scene.id === sceneId) return null;
-  const resultat = e.envoyer({ type: NOM_DE_VERBE.installerLeMembre, args: [id, sceneId] });
-  if (lieu()?.scene.id === sceneId) return null;
+function installerAuLieu(e: PartieDuRoguelite, id: string, logement: RefDeLieu): string | null {
+  const loge = () => {
+    const lieu = reserveDuGroupe(e.etat).find((membre) => membre.heros.id === id)?.lieu;
+    return !!lieu && cleDuNoeud(lieu.ref) === cleDuNoeud(logement);
+  };
+  if (loge()) return null;
+  const resultat = e.envoyer({ type: NOM_DE_VERBE.installerLeMembre, args: [id, logement] });
+  if (loge()) return null;
   const derniereLigne = resultat.journal[resultat.journal.length - 1];
   const motif = derniereLigne && redigerLEntree(derniereLigne.de === 'journal' ? derniereLigne.entree : derniereLigne.evenement.entree);
   return resultat.refus ?? motif ?? `${e.heros(id)?.c.label ?? id} n’a pas pu rejoindre son lieu de séjour.`;
@@ -30,12 +33,12 @@ export function installerLesResidents(e: PartieDuRoguelite): string | null {
   }
   for (const { heros } of reserveDuGroupe(e.etat)) {
     if (heros.dead) continue;
-    const sceneId = e.heros(heros.id)?.sejour ? ID_DE_L_HOSPICE : ID_DE_L_AUBERGE;
-    const refus = installerAuLieu(e, heros.id, sceneId);
+    const logement = e.heros(heros.id)?.sejour ? LOGEMENT_DE_L_HOSPICE : LOGEMENT_DU_RELAIS;
+    const refus = installerAuLieu(e, heros.id, logement);
     if (refus) return refus;
   }
   return null;
 }
 
 /** Installe le membre `id` à l'hospice : son séjour y court depuis son arrivée. LDB 09 l.265 ; MyEdO/game#5122 */
-export const installerALHospice = (e: PartieDuRoguelite, id: string): string | null => installerAuLieu(e, id, ID_DE_L_HOSPICE);
+export const installerALHospice = (e: PartieDuRoguelite, id: string): string | null => installerAuLieu(e, id, LOGEMENT_DE_L_HOSPICE);

@@ -889,6 +889,16 @@ describe('validateScene — l’offre de repos d’un lieu à hébergement a un 
     expect(erreurs(base(), doublon)).toEqual(['lieux « Lieu » › services « L’asile » › repos › offres « commune » : « commune » dupliqué : « id » identifie l’élément dans sa liste, il y est unique.']);
   });
 
+  it('la qualité du repos de la scène d’un hébergement (`PlaceService.scene`) est refusée, à cette scène (MyEdO/game#5474)', () => {
+    const chambre: Scene = { ...emptyScene('scene-test', 5, 5), id: 'B', label: 'Chambre', rest: { quality: 'grande' } };
+    const w = validateScene([base(), chambre], carte([{ ...asile[0], scene: { id: 'B' } }])).filter((x) => x.level === 'error');
+    expect(w.map((x) => [x.scope, x.sceneId, x.message])).toEqual([['scene', 'B', 'Scène « Chambre » → le lieu « Lieu » déclare l’hébergement « L’asile » : la qualité du repos se règle sur l’établissement, retire-la de la scène']]);
+  });
+
+  it('la scène d’un établissement absente du projet est refusée, au lieu (MyEdO/game#5474)', () => {
+    expect(erreurs(base(), [{ ...asile[0], scene: { id: 'Z' } }])).toEqual(['Lieu « Lieu » → l’établissement « L’asile » → scène inexistante « Z »']);
+  });
+
   it('témoin : sans hébergement au lieu, la scène porte sa qualité et son auberge', () => {
     const zones: Scene['restZones'] = [{ rect: { x: 0, y: 0, w: 1, h: 1 }, places: { auberge: true }, quality: 'pietre' }];
     expect(erreurs({ ...base(), rest: { auberge: true, quality: 'grande' }, restZones: zones }, [{ id: etablissementDeTest('temple'), kind: { id: 'temple' } }])).toEqual([]);

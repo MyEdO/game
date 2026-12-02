@@ -29,7 +29,7 @@ import type {
   worldMapParamsSchema,
 } from '../data/schemas/defs-scenes/worldmap';
 import type { champsDAcces, refusDAccesSchema } from '../data/schemas/grammaire/acces';
-import type { offreDAubergeSchema } from '../data/schemas/grammaire/hebergement';
+import type { offreDAubergeSchema, reposDAubergeSchema } from '../data/schemas/grammaire/hebergement';
 import type { QualiteDeRepos } from '../data/schemas/grammaire/valeurs';
 import type { routeBilletSchema } from '../data/schemas/grammaire/route';
 import { garanti } from '../lib/garanti';
@@ -140,6 +140,9 @@ export type PlaceService = Omit<z.output<typeof placeServiceSchema>, 'when' | 'r
 
 /** Une offre d'auberge d'un établissement (`offreDAubergeSchema`). */
 export type OffreDAuberge = z.output<typeof offreDAubergeSchema>;
+
+/** La qualité et les offres d'auberge d'un établissement d'hébergement (`reposDAubergeSchema`). */
+export type ReposDAuberge = z.output<typeof reposDAubergeSchema>;
 
 /** L'établissement `s` est-il d'hébergement (`hebergement` de son type au catalogue `lieux-services.json`) ? */
 export function estUnHebergement(s: PlaceService, cat: Catalogue = catalogueDuProcessus()): boolean {
@@ -289,10 +292,19 @@ export function placeOfScene(map: WorldMap | null | undefined, sceneId: string |
 }
 
 /** Le lieu où se tient la scène `sceneId` : celui dont elle est la scène (`placeOfScene`), sinon celui dont un point
- *  d'intérêt y mène (`PlacePoi.sceneId`). */
+ *  d'intérêt (`PlacePoi.sceneId`) ou un établissement (`PlaceService.scene`) y mène. */
 export function lieuDeLaScene(map: WorldMap | null | undefined, sceneId: string | undefined): MapPlace | undefined {
   if (!map || !sceneId) return undefined;
-  return placeOfScene(map, sceneId) ?? map.places.find((p) => p.poi?.some((poi) => poi.sceneId?.id === sceneId));
+  return placeOfScene(map, sceneId) ?? map.places.find((p) => p.poi?.some((poi) => poi.sceneId?.id === sceneId)
+    || p.services?.some((sv) => sv.scene?.id === sceneId));
+}
+
+/** La carte `carte` où le nœud `ref` (le lieu, ou l'un de ses établissements) devient `ecrire(le sien)`. */
+export function carteAvecLeNoeud(carte: WorldMap, ref: RefDeLieu, ecrire: <N extends MapPlace | PlaceService>(noeud: N) => N): WorldMap {
+  const lieu = (p: MapPlace): MapPlace => (ref.etablissement === undefined
+    ? ecrire(p)
+    : { ...p, services: (p.services ?? []).map((sv) => (sv.id === ref.etablissement ? ecrire(sv) : sv)) });
+  return { ...carte, places: carte.places.map((p) => (p.id === ref.lieu ? lieu(p) : p)) };
 }
 
 export function placeById(map: WorldMap, id: IdDeLieu): MapPlace | undefined {
@@ -420,6 +432,8 @@ interface ServiceResolu {
   enterLabel?: string;
   /** L'accès réservé de l'établissement déclaré (`PlaceService`), référencé ; absent : toujours ouvert. */
   acces?: Acces;
+  /** La scène de l'établissement déclaré (`PlaceService.scene`). */
+  scene?: PlaceService['scene'];
 }
 
 /** Une offre d'auberge de la nuit : celle d'un établissement, ou celle de son type au catalogue (`offresDuType`). */
@@ -514,6 +528,7 @@ export function placeServices(place: MapPlace, scene?: Scene, cat: Catalogue = c
       opensScreen: def?.opensScreen,
       enterLabel: def?.enterLabel,
       acces: s,
+      ...(s.scene ? { scene: s.scene } : {}),
     };
     out.push(def?.hebergement
       ? { ...service, category: 'auberge', rest: { places: { auberge: true }, quality: s.rest?.quality ?? 'normale', offres: s.rest?.offres ?? def.offres ?? [] } }

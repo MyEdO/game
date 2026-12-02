@@ -94,21 +94,24 @@ export const SERVICES_DU_LIEU: PorteeLocale<IdDEtablissement> = { collection: 's
 
 /** `PlaceService` — établissement d'un lieu (`id` stable, unique dans le lieu ; `kind` = id de `lieux-services.json`),
  *  hors port/marché qui portent leur schéma riche. `rest` = qualité et offres d'auberge d'un établissement
- *  d'hébergement ; `offres` absent : les offres du livre ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 */
+ *  d'hébergement ; `offres` absent : les offres du livre ; `scene` : la scène de l'établissement, l'unique lien
+ *  établissement → scène ; `when`/`refus` : son accès réservé (`champsDAcces`). #4277 ; MyEdO/game#5474 */
 export const placeServiceSchema = nommerChamps(z.strictObject({
   id: idDEtablissementSchema,
   kind: ref('serviceDeLieu'),
   label: z.string().optional(),
   rest: reposDAubergeSchema.optional(),
+  scene: ref(SCENES_DU_PROJET).optional(),
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
   ...champsDAcces,
-}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
+}).superRefine((service, ctx) => refuserLAccesMuet(service, ctx, 'un établissement')), { id: { label: "identifiant" , texte: { regime: "technique"} }, kind: { label: "type" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, rest: { label: "repos" }, scene: { label: "scène" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} }, ...META_DE_L_ACCES });
 
 const libelleDuPoiSchema = z.string();
 
 /** `PlacePoi` (#345) — marqueur de PLAN, cible EXCLUSIVE `sceneId`, nommée par son `label`, OU `service` (un service
- *  RÉSOLU du lieu : établissement déclaré, ou port/marché automatique du catalogue), nommé par ce service. #4277 */
+ *  RÉSOLU du lieu : établissement déclaré, ou port/marché automatique du catalogue), nommé par ce service ; un point qui
+ *  vise un établissement à `scene` mène à cette scène (`entreesDuLieu`). #4277 ; MyEdO/game#5474 */
 export const placePoiSchema = nommerChamps(z
   .strictObject({
     id: z.string(),

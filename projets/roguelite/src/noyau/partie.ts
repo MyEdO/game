@@ -25,6 +25,7 @@ import {
   type EntreeEnScene,
   type SaveGame,
   type Scene,
+  type WorldMap,
   snapshotSave,
   type RegleOptionnelleId,
   type RuleValue,
@@ -90,12 +91,13 @@ export const JEU_DU_ROGUELITE = {
 const PILOTAGE = { cadence: 'auto', desFixes: false } as const;
 const sansPersistance = (): void => {};
 
-/** La partie neuve ou rouverte, avec son catalogue et ses dés. */
-export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[] } | { save: SaveGame }): PartieAuGroupe {
+/** La partie neuve, sur les scènes `scenesDeSejour` et la carte `carte`, ou rouverte, sa carte revenue de la save, avec
+ *  son catalogue et ses dés. */
+export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejour: Scene[]; carte: WorldMap } | { save: SaveGame }): PartieAuGroupe {
   if ('save' in entree) return rouvrirLaSauvegarde(entree.save, JEU_DU_ROGUELITE, sansPersistance, 0, PILOTAGE);
-  const { graine, scenesDeSejour } = entree;
+  const { graine, scenesDeSejour, carte } = entree;
   const campaignDoc = { scenes: scenesDeSejour, startSceneId: scenesDeSejour[0].id, narratif: emptyNarratif(), projet: null };
-  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc });
+  return ouvrirAuGroupe(nouvellesEntrees({ graine, regles: REGLES_DU_ROGUELITE, ...PILOTAGE }), JEU_DU_ROGUELITE, sansPersistance, 0, { campaignDoc, worldMap: carte });
 }
 
 /** L'instantané de la partie et des règles de son catalogue ouvert. */

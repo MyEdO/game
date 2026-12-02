@@ -18,7 +18,8 @@ import { setRule } from '../engine/policy';
 import type { Combatant, ItemInstance } from '../engine/types';
 import type { Possession } from '../engine/possession';
 import { draineCascade } from './cascade.testkit';
-import { devisDeTrajet } from './travelFlow';
+import { devisDeTrajet, refusDOuvrirLaCarte } from './travelFlow';
+import { t } from '../i18n';
 import { trajetsDepuis } from './carteEnVue';
 import { blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { encounterTable } from '../engine/travelTables';
@@ -26,7 +27,7 @@ import { noteEvent } from './evenementDuJour';
 import { recitEnVue } from './recitEnVue';
 import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
-import { positionDuGroupe } from './compagnies';
+import { avecLaPosition, positionDuGroupe } from './compagnies';
 
 /** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
 const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
@@ -309,6 +310,14 @@ describe('nourriture en voyage (LDB 18 l.337-343)', () => {
     banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(true);
     banc.getState().fenetreFermer('carteDuMonde');
+    expect(banc.getState().worldMapOpen).toBe(false);
+  });
+
+  it('ouvrirLaCarte refuse et ne propose pas la carte quand le groupe ne se tient à aucun lieu ni en route (MyEdO/game#5474)', () => {
+    setup(map());
+    banc.setState(avecLaPosition(banc.getState(), null));
+    expect(refusDOuvrirLaCarte(banc.getState())).toBe(t('carte.refus.horsDesLieux'));
+    banc.getState().ouvrirLaCarte();
     expect(banc.getState().worldMapOpen).toBe(false);
   });
 });

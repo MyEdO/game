@@ -1,13 +1,13 @@
 /** Les membres, le temps, les bourses et les drapeaux sont lus dans la partie du noyau. MyEdO/game#5251 */
 import {
-  campaignStart, dawnMinute, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
+  campaignStart, cleDuNoeud, dawnMinute, dayIndex, effectifDeLaCompagnie, membresDeLaCompagnieDuGroupe, placeDuHeros, reserveDuGroupe, unitesDuTrapping,
   type Combatant, type Intention, type ResultatDeLAppel,
 } from '../../../../src/noyau';
 import type { PartieAuGroupe } from '../../../../src/hote/partie';
 import { NOM_DE_VERBE } from '../../../../src/hote/verbes.generated';
 import type { ContenuDuProjet, SuiviDuHeros } from '../../format';
 import type { LieuDeSejour } from '../jeu/valeurs';
-import { ID_DE_L_HOSPICE } from './hameau';
+import { LOGEMENT_DE_L_HOSPICE } from './hameau';
 import { piloterLaPartie } from './partie';
 
 /** Le séjour d'un membre à l'hospice : les nuits qu'il lui reste à y passer, sur `total`. MyEdO/game#5122 */
@@ -76,8 +76,8 @@ export class PartieDuRoguelite {
     return this.relever(this.session.partie.envoyer(intention));
   }
 
-  renouvelerLeReposDuLieu(...args: Parameters<PartieAuGroupe['partie']['renouvelerLeReposDuLieu']>): ResultatDeLAppel {
-    return this.relever(this.session.partie.renouvelerLeReposDuLieu(...args));
+  poserLeReposDeLEtablissement(...args: Parameters<PartieAuGroupe['partie']['poserLeReposDeLEtablissement']>): ResultatDeLAppel {
+    return this.relever(this.session.partie.poserLeReposDeLEtablissement(...args));
   }
 
   installerLeReserviste(...args: Parameters<PartieAuGroupe['partie']['installerLeReserviste']>): ResultatDeLAppel {
@@ -108,11 +108,11 @@ export class PartieDuRoguelite {
     return { c, ...suiviNeuf(), ...this.contenu.heros[c.id], ...(sejour ? { sejour } : {}) };
   }
 
-  /** Le séjour du membre, lu de son lieu dans la réserve : installé à l'hospice, les nuits qui lui restent depuis son
+  /** Le séjour du membre, lu de son logement dans la réserve : logé à l'hospice, les nuits qui lui restent depuis son
    *  arrivée, tant qu'il en reste. */
   private sejourDe(id: string): Sejour | undefined {
     const lieu = reserveDuGroupe(this.etat).find((m) => m.heros.id === id)?.lieu;
-    if (lieu?.scene.id !== ID_DE_L_HOSPICE) return undefined;
+    if (!lieu || cleDuNoeud(lieu.ref) !== cleDuNoeud(LOGEMENT_DE_L_HOSPICE)) return undefined;
     const aube = dawnMinute();
     const reste = this.nuitsALHospice - (dayIndex(this.etat.gameTime - aube) - dayIndex(lieu.depuis - aube));
     return reste > 0 ? { ou: 'temple', reste, total: this.nuitsALHospice } : undefined;

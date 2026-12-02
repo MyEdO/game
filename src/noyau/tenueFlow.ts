@@ -6,7 +6,7 @@
  */
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
-import type { MapPlace, WorldMap } from './worldMap';
+import { carteAvecLeNoeud, type WorldMap } from './worldMap';
 import type { OpDeLaTenue } from '../engine/ops';
 import { cleDuNoeud, refDeLieuDe, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import type { Tenant } from '../data/schemas/grammaire/faction';
@@ -29,12 +29,8 @@ function avecLesPresences<P extends { presences?: Id<'faction'>[] }>(p: P, ecrir
 }
 
 /** La carte `carte` où les présences du nœud `ref` deviennent `ecrire(les siennes)`. */
-function carteRepeuplee(carte: WorldMap, ref: RefDeLieu, ecrire: (presences: Presences) => Id<'faction'>[]): WorldMap {
-  const lieu = (p: MapPlace): MapPlace => (ref.etablissement === undefined
-    ? avecLesPresences(p, ecrire)
-    : { ...p, services: (p.services ?? []).map((sv) => (sv.id === ref.etablissement ? avecLesPresences(sv, ecrire) : sv)) });
-  return { ...carte, places: carte.places.map((p) => (p.id === ref.lieu ? lieu(p) : p)) };
-}
+const carteRepeuplee = (carte: WorldMap, ref: RefDeLieu, ecrire: (presences: Presences) => Id<'faction'>[]): WorldMap =>
+  carteAvecLeNoeud(carte, ref, (noeud) => avecLesPresences(noeud, ecrire));
 
 /** Le refus d'une op qui désigne le nœud `ref` : la carte de l'état ne le porte pas. */
 const refusDuNoeud = (s: Pick<Jeu, 'worldMap'>, ref: RefDeLieu): string | null =>

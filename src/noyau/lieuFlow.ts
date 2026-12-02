@@ -12,6 +12,7 @@ import type { SortiesDeFenetre } from './sortieDeFenetre';
 import { avecLaPosition } from './compagnies';
 import {
   lieuDuGroupe,
+  nomDuPoi,
   placeServices,
   type EtatDuLieuDuGroupe,
   refusDAcces,
@@ -78,12 +79,17 @@ export function hebergementsDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLa
   return servicesDuLieu(s).filter((svc): svc is ServiceDHebergement => svc.category === 'auberge');
 }
 
-/** Un point d'intérêt du plan du lieu qui mène à une scène. */
-export type EntreeDuLieu = Extract<PlacePoi, { sceneId: { id: string } }>;
+/** Un point d'intérêt du plan du lieu qui mène à une scène, nommé. */
+export interface EntreeDuLieu { id: string; label: string; sceneId: NonNullable<PlacePoi['sceneId']> }
 
-/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène (`PlacePoi.sceneId`). */
-export function entreesDuLieu(s: EtatDuLieuDuGroupe): EntreeDuLieu[] {
-  return (lieuDuGroupe(s)?.poi ?? []).filter((p): p is EntreeDuLieu => !!p.sceneId);
+/** Les points d'intérêt du plan du lieu où se tient le groupe qui mènent à une scène : la leur (`PlacePoi.sceneId`), ou
+ *  celle de l'établissement qu'ils visent (`PlaceService.scene`), nommés par `nomDuPoi`. */
+export function entreesDuLieu(s: EtatDuLieuDuGroupe & Partial<CatalogueDeLaPartie>): EntreeDuLieu[] {
+  const services = servicesDuLieu(s);
+  return (lieuDuGroupe(s)?.poi ?? []).flatMap((poi): EntreeDuLieu[] => {
+    const sceneId = poi.sceneId ?? services.find((svc) => svc.id === poi.service.id)?.scene;
+    return sceneId ? [{ id: poi.id, label: nomDuPoi(poi, services), sceneId }] : [];
+  });
 }
 
 /** Refus d'entrer au point d'intérêt `poi` du lieu : la raison, ou `null`. Hors de l'écran du lieu, ou vers une scène
