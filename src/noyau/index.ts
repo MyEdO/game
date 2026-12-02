@@ -29,11 +29,12 @@ export {
   placeDuHeros,
   reserveDuGroupe,
   reserveDuHeros,
+  type AdversaireDuCombat,
 } from './compagnies';
 export type { JeuDuNoyau } from './machinerieDuNoyau';
 export type { Get } from './flowTypes';
 export type { Jeton } from './plateforme';
-export { horlogeVirtuelle, type Programme } from './horlogeVirtuelle';
+export { horlogeVirtuelle, PLAFOND_DE_REPRISES, type Programme } from './horlogeVirtuelle';
 export { argsAvecIntentionLocale, porteesDuTour } from './localIntent';
 export { previewAttack, activeCombatant, ordreDuRoundSuivant } from './combatFlow';
 export {

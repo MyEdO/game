@@ -32,16 +32,16 @@ const ids = (n: number, prefixe: string) => Array.from({ length: n }, (_, i) => 
 /** La lisière en plein jour : les rencontres `bataille` et `souillee`, dont l'adversaire s'ancre au point d'entrée
  *  `adverse`, la seconde avec un mutant corrompu, et la rencontre `gobelins`, sans adversaire. */
 function lisiere(): Scene {
-  const s = buildScene({
+  const adversaire = { id: 'adverse' };
+  return buildScene({
     id: 'lisiere', label: 'Lisière', size: [24, 16], terrain: 'herbe', heroStart: [3, 2], ambientLight: 'jour',
     entryPoints: { adverse: [20, 2] },
     encounters: [
-      { id: 'bataille' },
+      { id: 'bataille', adversaire },
       { id: 'gobelins', enemies: [{ creature: { id: 'jeune-gobelin' }, pos: { x: 22, y: 14 } }] },
-      { id: 'souillee', enemies: [{ statblock: { type: 'statblock', char: {}, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
+      { id: 'souillee', adversaire, enemies: [{ statblock: { type: 'statblock', char: {}, label: 'Mutant', traits: [{ id: 'corruption', arg: 'mineure' }] }, pos: { x: 22, y: 14 } }] },
     ],
   });
-  return { ...s, encounters: s.encounters.map((e) => (e.id === 'gobelins' ? e : { ...e, adversaire: { id: 'adverse' } })) };
 }
 
 /** La partie lancée au départ : la Bande, douze héros au groupe, et les Candidats, douze héros en réserve. */

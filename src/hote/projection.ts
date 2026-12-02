@@ -99,6 +99,9 @@ export interface CombattantProjete {
   /** Ses États (`conditions`), chacun avec sa valeur. */
   etats: { id: string; valeur: number }[];
   horsCombat: boolean;
+  /** Sorti vivant de la rencontre (`outOfRencontre`, quelle qu'en soit la raison, `exitReason`) : hors du combat sans y
+   *  être tombé. */
+  sorti: boolean;
   /** Ce qu'il porte (`porteeDuCombattant`) ; `null` : son espèce n'a aucune race de rendu. */
   portee: PorteeDeComposition | null;
   /** La forme de son corps (`formeDuCombattant`) ; `null` : son espèce n'a aucun plan de bestiaire, ou y est omise. */
@@ -313,6 +316,7 @@ function combattant(etat: Jeu, c: Combatant, actif: Combatant | undefined): Comb
     engage: !!actif && c.id !== actif.id && isEngagedWith(actif, c),
     etats: c.conditions.map((e) => ({ id: e.id, valeur: e.value })),
     horsCombat: horsCombat(c),
+    sorti: !!c.outOfRencontre && !c.dead,
     ...apparenceDuCombattant(c),
     vehicule: vehiculeDuCombattant(c, capEnCombat(etat, c.id)),
     empreinte: footprintN(c),

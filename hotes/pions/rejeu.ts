@@ -1,7 +1,7 @@
 /**
  * LE REJEU D'UN COMBAT (#5200, #5220), depuis les relevés de l'hôte (`IssueDuCombat`, `src/hote/combat.ts`) : chaque pas
- * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est hors
- * du combat ou Inconscient, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
+ * posé sur le plateau des pions (`poserLePas`), chaque pion à sa case avec son apparence projetée, gisant s'il est tombé
+ * hors du combat ou Inconscient, estompé s'il est sorti de la rencontre, le plateau redessiné quand le terrain du pas change d'objet (`Pas.terrain`) ; et l'écran qui
  * le joue au kit commun (`ouvrirLeRejeu`) : les coups (fente ou trait, touche, parade, esquive, Critique, sort), l'ordre
  * du round, la vitesse, le journal, les annonces et l'issue. Le combat est déjà joué : ce module ne fait que le montrer ;
  * le projet lui donne ses mots, son habillage et sa suite (`RejeuDuProjet`).
@@ -22,8 +22,8 @@ const sourcesDesFigurines = new WeakMap<HTMLElement, string>();
 /** Les pions d'un pas : chaque combattant posé, sauf la monture que son cavalier chevauche encore. */
 export const pionsDu = (p: Pas): CombattantProjete[] => p.plateau.filter((c) => c.pos && !p.plateau.some((r) => r.id === c.cavalier && !r.horsCombat));
 
-/** Le pion gît-il : hors du combat, ou Inconscient ? */
-export const gisant = (c: CombattantProjete): boolean => c.horsCombat || c.etats.some((e) => e.id === 'inconscient');
+/** Le pion gît-il : tombé hors du combat (pas sorti de la rencontre), ou Inconscient ? */
+export const gisant = (c: CombattantProjete): boolean => (c.horsCombat && !c.sorti) || c.etats.some((e) => e.id === 'inconscient');
 
 function poserLaFigurine(el: HTMLElement, c: CombattantProjete): void {
   const dessin = figurine(c, c.camp === 'heros' ? 'heros' : 'ennemi');
@@ -67,6 +67,7 @@ export function poserLePas(conteneur: HTMLElement, pas: Pas, habillage?: Habilla
     el.style.zIndex = String(place.rang);
     el.style.setProperty('--s', String(place.echelle));
     el.classList.toggle('gisant', gisant(c));
+    el.classList.toggle('sorti', c.sorti);
   }
   return plateau;
 }
