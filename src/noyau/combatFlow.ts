@@ -2709,7 +2709,9 @@ export function applyStructureCriticalToTarget(
   if (!outcome.entry.trivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 07 l.79
   if (outcome.destroyed) target.effondree = true; // AA 10 l.127
   const auteur = ctx.attackerId ?? null;
-  applyOps(target, outcome.ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: auteur, catalogue });
+  applyOps(target, [{ op: 'wounds' as const, amount: outcome.wounds }].filter((op) => op.amount > 0), {
+    idNeuf: forgerUnId, rng: battleRng(), auteurId: auteur, catalogue,
+  });
   log.push(...outcome.log.map((l) => ligneDeTexte(l)));
   if (outcome.note) log.push(ligneDeTexte(outcome.note, { rattache: true })); // effets verbatim sur les personnes (débris/Tests), non simulés
   if (target.kind === 'heros' || ctx.attackerKind === 'heros') {

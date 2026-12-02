@@ -6,33 +6,33 @@ import { catalogueDuBanc } from '../noyau/banc.testkit';
 const cat = catalogueDuBanc();
 
 describe('lireCritiqueDeStructure (AA 10 l.112-127)', () => {
-  it("Effondrement (96+) : destruction, AUCUNE op `wounds` (la chute à 0 = la BRÈCHE)", () => {
+  it('Effondrement (96+) : destruction sans Blessures supplémentaires', () => {
     const r = lireCritiqueDeStructure(98, cat);
     expect(r.id).toBe('effondrement');
     expect(r.destroyed).toBe(true);
-    expect(r.ops).toEqual([]); // pas de Blessures chiffrées : Effondrement = destruction directe
+    expect(r.wounds).toBe(0);
     expect(r.log.join(' ')).toContain('Effondrement');
   });
 
-  it("ligne à Blessures (Secouée, 36-50) : op `wounds` du montant exact, non détruite", () => {
+  it('Secouée (36-50) : une Blessure supplémentaire, sans destruction', () => {
     const r = lireCritiqueDeStructure(40, cat);
     expect(r.id).toBe('secouee');
     expect(r.destroyed).toBe(false);
-    expect(r.ops).toEqual([{ op: 'wounds', amount: 1 }]); // Secouée = 1 Blessure supplémentaire
+    expect(r.wounds).toBe(1);
   });
 
-  it("Blessure Triviale (Ébréchée, 01-35) : 0 Blessure → aucune op", () => {
+  it('Blessure Triviale (Ébréchée, 01-35) : aucune Blessure supplémentaire', () => {
     const r = lireCritiqueDeStructure(10, cat);
     expect(r.id).toBe('ebrechee');
     expect(r.entry.trivial).toBe(true);
     expect(r.destroyed).toBe(false);
-    expect(r.ops).toEqual([]); // « T » : ne retire aucune Blessure
+    expect(r.wounds).toBe(0);
   });
 
-  it("Effondrement partiel (81-90) : op `wounds` de 3", () => {
+  it('Effondrement partiel (81-90) : trois Blessures supplémentaires', () => {
     const r = lireCritiqueDeStructure(85, cat);
     expect(r.id).toBe('effondrement-partiel');
-    expect(r.ops).toEqual([{ op: 'wounds', amount: 3 }]);
+    expect(r.wounds).toBe(3);
   });
 
   it("CONTRAT de la donnée : chaque entrée porte une `note` NON VIDE (effets verbatim sur les personnes)", () => {

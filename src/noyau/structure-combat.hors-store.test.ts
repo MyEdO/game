@@ -289,7 +289,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     expect(step.table!.result).toMatchObject({ id: issue.id, roll: 30, die: 40 });
     expect(step.table!.result!.lines[0]).toContain(issue.label);
     expect(step.stake).toMatchObject({ key: { entryCategory: 'structureCriticals', entryId: issue.id } });
-    expect(lireCritiqueDeStructure(40, avant).ops).toEqual([{ op: 'wounds', amount: 1 }]);
+    expect(lireCritiqueDeStructure(40, avant).wounds).toBe(1);
   });
 
   it("un double retirant ≥25 % des Blessures restantes déclenche un Critique dans le chemin combat", () => {
