@@ -223,9 +223,10 @@ export function vitesseDeDescente(route: MapRoute, mode: TravelMode, coque: Comb
 }
 
 export function buildRiverPlan(get: Get, routeId: string, fromPlaceId: IdDeLieu, toPlaceId: IdDeLieu, route: MapRoute, mode: TravelMode, opts: { cadence?: VoyageCadence } = {}): TravelPlan | null {
-  const coque = coqueDeDescente(get(), route, mode);
+  const etat = get();
+  const coque = coqueDeDescente(etat, route, mode);
   if (!coque) return null;
-  const wind = rollRiverWind(battleRng());
+  const wind = rollRiverWind(battleRng(), etat.catalogue);
   const orders: VoyageOrders = { cadence: opts.cadence ?? DEFAULT_VOYAGE_ORDERS.cadence };
   return {
     routeId, fromPlaceId, toPlaceId, mode, hoursPerDay: 24, km: route.km, kmDone: 0, interrupted: false,
@@ -348,10 +349,9 @@ export function buildRiverDayCascade(get: Get, set: Set, route: MapRoute): { ste
   const logs: EntreeDuJournal[] = [];
 
   const eff = riverWindEffect(river.windForce, river.windDir);
-  // MSRC 7 l.21
+  // MSRC 07 l.21-33
   logs.push(ligneDeTexte(t('fleuve.ventDuJour', {
-    // La FORCE passe par la DONNÉE (`riverForceLabel`) : la capitaliser depuis l'id rendait « Modere ».
-    force: riverForceLabel(river.windForce),
+    force: riverForceLabel(river.windForce, get().catalogue),
     dir: t(river.windDir === 'arriere' ? 'fleuve.ventArriere' : river.windDir === 'cote' ? 'fleuve.ventDeCote' : 'fleuve.ventContraire'),
   })));
 
@@ -850,8 +850,8 @@ function finishRiverDay(get: Get, set: Set, jour: TravelRecapDay): void {
     return;
   }
 
-  // Vent de demain : 4 tirages (aube/midi/crépuscule/minuit, l.21).
-  const nextForce = tickRiverWindDay(river.windForce, battleRng());
+  // MSRC 07 l.21
+  const nextForce = tickRiverWindDay(river.windForce, battleRng(), get().catalogue);
   const kmDone = jour.kmTo;
   const arrived = plan.km - kmDone < 1e-9;
   // Horloge : à l'ARRIVÉE, la journée entière passe (+24 h) — l'entretien du jour est rattrapé par le

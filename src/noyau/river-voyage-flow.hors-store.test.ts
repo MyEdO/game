@@ -1,10 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { fixtureText } from '../i18n/fixtureText';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { shipboardSouls } from './shipCrew';
-import { buildRiverPlan, coqueDeDescente, buildRiverDayCascade, runRiverDays, hasBatelier, applyEchouage } from './riverVoyageFlow';
+import { buildRiverPlan, coqueDeDescente, buildRiverDayCascade, runRiverDays, continueRiverDayAfterCascade, hasBatelier, applyEchouage } from './riverVoyageFlow';
 import { applierDe } from './cascade';
 import { inexplique, soutienDe, avanceEtapeCascade, cascadeDeTest, draineCascade, TESTE_DE_TEST } from './cascade.testkit';
 import { composeRollLabel } from './rollSeam';
@@ -16,7 +17,7 @@ import { devisDeTrajet, refusDeDepart } from './travelFlow';
 import { applyEffects } from './combatEffects';
 import { estLeNavireDeCampagne } from './monde/coqueDeCampagne';
 import { lotDeCargaison } from './carriers';
-import { seedBattleRng } from './battleRng';
+import { battleRng, seedBattleRng } from './battleRng';
 import { createHero, skillCharacteristicById } from '../engine/character';
 import { RULE_REF } from '../engine/ruleRefs';
 import { lignesDe } from '../engine/modLine.testkit';
@@ -33,7 +34,7 @@ import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { jeuBranche } from './branchement';
 import { contractDisease } from '../engine/disease';
-import { deFixe } from '../engine/dice.testkit';
+import { aucunDe, deFixe, desEnSuite } from '../engine/dice.testkit';
 import { garanti } from '../lib/garanti';
 import type { Possession } from '../engine/possession';
 import type { MapRoute, MapRouteTrace, WorldMap } from './worldMap';
@@ -117,7 +118,13 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
     expect(hasBatelier(noSailors, { id: 'voile', spec: 'chaland' })).toBe(false);
     expect(hasBatelier(crew(), { id: 'voile', spec: 'chaland' })).toBe(true);
     set({ party: noSailors });
-    expect(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')).toBeNull();
+    const des = vi.spyOn(battleRng(), 'int').mockImplementation(aucunDe.int);
+    try {
+      expect(buildRiverPlan(get, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale')).toBeNull();
+      expect(des).not.toHaveBeenCalled();
+    } finally {
+      des.mockRestore();
+    }
   });
 
   // MSRC 07 l.74, l.90
@@ -137,6 +144,83 @@ describe('buildRiverPlan — la descente exige un batelier et une embarcation', 
       set({ vessel: null });
     }
   });
+});
+
+it('le vent annoncé, inscrit au jour clos et tiré pour le lendemain suit le catalogue de la descente', () => {
+  launch(false, 500);
+  const origine = get().catalogue;
+  const depart = get().gameTime;
+  const doc = origine['river-navigation.json'];
+  const source = { book: 'livre-de-vent-fluvial', page: 1 };
+  const catalogueDuVent = (version: 'A' | 'B') => {
+    const ordre = version === 'A' ? ['calme', 'leger', 'modere', 'fort', 'tres-fort'] : ['calme', 'modere', 'leger', 'fort', 'tres-fort'];
+    const directions = version === 'A' ? ['arriere', 'cote', 'contraire'] : ['contraire', 'cote', 'arriere'];
+    return catalogueDeTest({
+      ...origine,
+      'books.json': [...origine['books.json'], { id: source.book, type: 'books', label: 'Vent fluvial de test', abbr: 'TEST', language: 'VF', folder: null }],
+      'river-navigation.json': {
+        ...doc, source,
+        windTickThreshold: version === 'A' ? 1 : 2, windTicksPerDay: version === 'A' ? 1 : 2,
+        windForces: { ...doc.windForces, entries: ordre.map((id, i) => {
+          const force = doc.windForces.entries.find((r) => r.id === id)!;
+          const label = ['leger', 'modere', 'fort'].includes(id) ? `${force.label} ${version}` : force.label;
+          return { ...force, label, min: 2 * i + 1, max: 2 * i + 2, source };
+        }) },
+        windDirections: { ...doc.windDirections, entries: doc.windDirections.entries.map((bande, i) => {
+          const direction = doc.windDirections.entries.find((r) => r.id === directions[i])!;
+          return { ...direction, min: bande.min, max: bande.max, source };
+        }) },
+      },
+    });
+  };
+  const a = catalogueDuVent('A');
+  const b = catalogueDuVent('B');
+  for (const cat of [a, b, a]) {
+    banc.abandonner();
+    set({ travelPlan: null, pendingRest: null, pendingCascade: null, gameTime: depart, journal: [] });
+    const getDuVoyage = () => ({ ...get(), catalogue: cat });
+    expect(get().catalogue).toBe(origine);
+    const second = cat === b;
+    const vent = { force: second ? 'leger' : 'modere', direction: second ? 'contraire' : 'arriere' };
+    const des = vi.spyOn(battleRng(), 'int');
+    try {
+      des.mockImplementation(desEnSuite([5, 1]).int);
+      const plan = buildRiverPlan(getDuVoyage, 'r-reik', lieuDeTest('A'), lieuDeTest('B'), get().worldMap!.routes[0], 'barge-fluviale', { cadence: 'jourParJour' })!;
+      expect(plan.river).toMatchObject({ windForce: vent.force, windDir: vent.direction, daysAfloat: 0 });
+      expect(des.mock.calls).toEqual([[1, 10], [1, 10]]);
+      set({ travelPlan: plan });
+      des.mockClear().mockImplementation(aucunDe.int);
+      runRiverDays(getDuVoyage, set);
+      const annonce = t('fleuve.ventDuJour', { force: second ? 'Léger B' : 'Modéré A', dir: t(second ? 'fleuve.ventContraire' : 'fleuve.ventArriere') });
+      expect(get().journal.map((e) => texteDe(e))).toEqual([annonce]);
+      const cascade = get().pendingCascade!;
+      expect(cascade.purpose).toBe('travelDay');
+      expect(cascade.participants).toHaveLength(1);
+      const nav = cascade.participants[cascade.cursor];
+      expect(nav.kind).toBe('fleuveNavigation');
+      expect(nav.result ?? null).toBeNull();
+      expect(des).not.toHaveBeenCalled();
+
+      des.mockImplementation(desEnSuite([12]).int);
+      get().jetLancer('cascade', nav.id);
+      expect(get().pendingCascade!.participants[cascade.cursor].result?.roll).toBe(12);
+      const done = cascadeNs.advanceCascade(getDuVoyage, set);
+      expect(done?.purpose).toBe('travelDay');
+      expect(des.mock.calls).toEqual([[1, 100]]);
+
+      const faces = second ? [1, 2, 6] : [1, 2];
+      des.mockClear().mockImplementation(desEnSuite(faces).int);
+      continueRiverDayAfterCascade(getDuVoyage, set, done!);
+      expect(des.mock.calls).toEqual(faces.map(() => [1, 10]));
+      const jours = get().travelPlan!.log!;
+      expect(jours).toHaveLength(1);
+      expect(jours[jours.length - 1].river?.vent).toEqual(vent);
+      expect(get().travelPlan!.river).toMatchObject({ daysAfloat: 1, windForce: second ? 'modere' : 'fort', windDir: vent.direction });
+      expect(get().pendingRest?.travelHalt).toBe(true);
+    } finally {
+      des.mockRestore();
+    }
+  }
 });
 
 describe('devis et départ fluviaux', () => {

@@ -1,30 +1,4 @@
-/**
- * NAVIGATION FLUVIALE — couche PURE de **Mort sur le Reik — Compagnon, ch.5** (« Navigation fluviale »,
- * cité `MSRC 7 l.<ligne>`), données verbatim dans `src/data/river-navigation.json` + `river-perils.json`.
- * Pendant fluvial de `seaNavigation.ts` (mer, MDG). Les deux couches sont DISTINCTES parce que les tables
- * RAW le sont : la mer (MDG) a 6 forces de vent + rose des vents + Salissures + Orientation ; le fleuve
- * (MSRC 7) a une table de vent PROPRE (5 forces, direction RELATIVE arrière/côté/contraire — l.21-41),
- * un Test de Navigation SIMPLE (Voile OU Ramer, un par étape — l.11-15) et ses propres Critiques de bateau
- * (l.72-94). Ce qui est réellement COMMUN (boucle jour/jour, halte de nuit, entretien quotidien, coque
- * persistée) est réutilisé côté flux (`riverVoyageFlow` réutilise `ouvrirLeRepos`/`runDailyUpkeep`/
- * `persistHullWounds` de la machinerie de voyage), pas ré-implémenté.
- *
- * RAW modélisé (MSRC 7) :
- *  - **Test de Navigation** = Voile OU Ramer selon l'embarcation, regroupés sous « Navigation » (l.11) ;
- *    UN par étape de voyage (l.15, renvoi aux règles de voyage EDOC). Barreur (voile) / meilleur rameur
- *    (barque) (l.13). **Savoir (Voies fluviales)** → +1 DR (fleuves/rivières/canaux uniquement, l.13).
- *  - **Ramer** = Compétence de base (tous peuvent) ; **Voile** non (l.17). Test d'**Agilité Intermédiaire
- *    (+0)** au début de chaque jour : échec → vitesse −20 % ce jour ; Échec spectaculaire (−6 DR) → ÷2 (l.17).
- *  - **Table des vents** (l.21-33) : Force 1d10 (Calme/Léger/Modéré/Fort/Très fort), Direction 1d10
- *    (arrière 1-3 / côté 4-7 / contraire 8-10). d10 à l'aube/midi/crépuscule/minuit : sur un 1, la force
- *    change d'un cran (bornes : Calme→Léger, Très fort→Fort). Effets % + Dérive/Louvoyer/Chavirage (l.37-41).
- *  - **Chavirage** (note 4, l.40) : Très fort de côté → retirer la voile (Navigation Accessible +20) sinon
- *    le bateau se renverse ; 1 Test de Navigation Accessible (+20)/Round pour redresser, chaque échec
- *    −5 cumulatif ; non redressé → coule en **BE tours** (Bonus d'Endurance).
- *  - **Critiques de bateau** (l.72-94) + **s'échouer** (12 Dégâts, l.99) + **« Y a un trou »** (coule en
- *    E minutes, −10 Nav/tour, −1 % vitesse/tour, l.101-105).
- *  - **Dangers** (l.119-166) : Débris, Barrage, Rochers, Eaux peu profondes — cf. `river-perils.json`.
- */
+/** MSRC 07 l.11-17/21-41/72-105/119-166 */
 import { riverNavigation, type RiverNavigationData } from '../data';
 import riverPerilsJson from '../data/river-perils.json';
 import { datasetDe } from '../data/schemas/datasets';
@@ -33,7 +7,9 @@ import type { RiverWindDirId } from '../data/schemas/defs/river-navigation';
 import { RIVER_CRIT_SET, type ShipCritKey } from '../data/shipCriticals';
 import { deDeLaTableTiree, findTableEntry } from './tables';
 import { basculesDeForce } from './forceDuVent';
-import { memoParVersion } from '../data/versionDataset';
+import { memoParIdentite } from '../lib/memoParIdentite';
+import { garanti } from '../lib/garanti';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { d10, d100, rollDice, tirer, type RNG } from './dice';
 import { bonus } from './characteristics';
 import type { Combatant, Difficulty } from './types';
@@ -50,7 +26,10 @@ interface CritDef { driftUntilRepair?: boolean; hole?: boolean }
 
 const DATA: RiverNavigationData = riverNavigation;
 
-export const riverForces = memoParVersion('riverNavigation', (): string[] => DATA.windForces.entries.map((f) => f.id));
+const navigationFluviale = (cat: Catalogue) => garanti(cat['river-navigation.json'], 'river-navigation.json', 'document river-navigation.json');
+
+/** MSRC 07 l.21-33 */
+export const riverForces = memoParIdentite((cat: Catalogue): string[] => navigationFluviale(cat).windForces.entries.map((f) => f.id));
 export const navBaseDifficulty = (): Difficulty => DATA.navBaseDifficulty;
 export const tackDifficulty = (): Difficulty => DATA.tackDifficulty;
 export const CAPSIZE = DATA.capsize;
@@ -59,33 +38,36 @@ export const TEMPORARY_REPAIR = DATA.temporaryRepair;
 export const driftPctOfSpeed = (): number => DATA.driftPctOfSpeed;
 export const driftNavPenalty = (): number => DATA.driftNavPenalty;
 
-export const riverForceLabel = (id: string): string => DATA.windForces.entries.find((f) => f.id === id)?.label ?? id;
+/** MSRC 07 l.21-33 */
+export const riverForceLabel = (id: string, cat: Catalogue): string => navigationFluviale(cat).windForces.entries.find((f) => f.id === id)?.label ?? id;
 
 // ── Vent (l.21-41) ───────────────────────────────────────────────────────────────────────────────
 
-/** Tire la force et la direction du vent en début de voyage (l.21), chacune au dé de sa table (l.25, l.27). PUR. */
-export function rollRiverWind(rng: RNG): { force: string; dir: RiverWindDirId } {
-  const { windForces, windDirections } = DATA;
+/** MSRC 07 l.21-33 */
+export function rollRiverWind(rng: RNG, cat: Catalogue): { force: string; dir: RiverWindDirId } {
+  const { windForces, windDirections } = navigationFluviale(cat);
   return {
     force: findTableEntry(windForces.entries, rollDice(deDeLaTableTiree(windForces), rng)).id,
     dir: findTableEntry(windDirections.entries, rollDice(deDeLaTableTiree(windDirections), rng)).id,
   };
 }
 
-/** UNE mise à jour de la force du vent (l.21). PUR. */
-export function tickRiverWind(current: string, rng: RNG): string {
-  return basculesDeForce(riverForces(), current, DATA.windTickThreshold, 1, () => d10(rng));
+/** MSRC 07 l.21 */
+export function tickRiverWind(current: string, rng: RNG, cat: Catalogue): string {
+  return basculesDeForce(riverForces(cat), current, navigationFluviale(cat).windTickThreshold, 1, () => d10(rng));
 }
 
-/** Nombre de crans de force appliqués sur une JOURNÉE (4 tirages, l.21). PUR. */
-export function tickRiverWindDay(current: string, rng: RNG): string {
-  return basculesDeForce(riverForces(), current, DATA.windTickThreshold, DATA.windTicksPerDay, () => d10(rng));
+/** MSRC 07 l.21 */
+export function tickRiverWindDay(current: string, rng: RNG, cat: Catalogue): string {
+  const { windTickThreshold, windTicksPerDay } = navigationFluviale(cat);
+  return basculesDeForce(riverForces(cat), current, windTickThreshold, windTicksPerDay, () => d10(rng));
 }
 
-/** Effet du vent pour une force × direction relative (Tableau des vents, l.29-33). PUR. */
+/** MSRC 07 l.29-41 */
 export function riverWindEffect(force: string, dir: RiverWindDirId): RiverWindEffect {
-  const rangee = DATA.windForces.entries.find((f) => f.id === force);
-  if (!rangee) throw new Error(`river-navigation.json : force de vent « ${force} » absente de windForces (ids : ${riverForces().join(', ')}).`);
+  const forces = DATA.windForces.entries;
+  const rangee = forces.find((f) => f.id === force);
+  if (!rangee) throw new Error(`river-navigation.json : force de vent « ${force} » absente de windForces (ids : ${forces.map((f) => f.id).join(', ')}).`);
   return rangee.effet[dir];
 }
 

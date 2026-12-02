@@ -1,5 +1,5 @@
 import { idsDeTest } from './idsDeTest.testkit';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import type { RNG } from './dice';
 import { createHero } from './character';
 import { makeRNG } from './dice';
@@ -7,39 +7,61 @@ import { RULE_REF } from './ruleRefs';
 import { t } from '../i18n';
 import { strandingPenalty } from './seaPerils';
 import {
-  rollRiverWind, tickRiverWind, riverWindEffect, savoirVoiesFluvialesBonus,
+  rollRiverWind, riverForces, riverForceLabel, tickRiverWind, tickRiverWindDay, riverWindEffect, savoirVoiesFluvialesBonus,
   riverControlKept, riverDayKm, riverDriftKm, navPenaltyMods,
   capsizeRightDifficulty, capsizeRightCumulative, capsizeSinkTurns, holeSinkMinutes,
   riverCritical, resolveRiverImpact, rollBarrage, echouageDamage, findRiverPeril, RIVER_PERILS,
 } from './riverNavigation';
 import { rollShipCritical } from './shipCritical';
 import { RIVER_CRIT_SET } from '../data/shipCriticals';
-import { deMax, deMin } from './dice.testkit';
-import { datasetObject, setObjectDataset } from '../data/overrides';
+import { aucunDe, deMax, deMin, desEnSuite } from './dice.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
-/**
- * NAVIGATION FLUVIALE — couche PURE de MSRC 7 (« Navigation fluviale »). Tables VERBATIM du chapitre,
- * jets déterministes (RNG injecté). Chaque assertion cite la ligne source.
- */
+const source = { book: 'livre-fluvial-de-test', page: 1 };
+const de = { n: 1, sides: 10 };
+const tirage = { dice: de };
+const effet = { arriere: {}, cote: {}, contraire: {} };
+const catVent = catalogueDeTest({
+  'books.json': [{ id: source.book, type: 'books', label: 'Navigation de test', abbr: 'TEST', language: 'VF', folder: null }],
+  'river-navigation.json': {
+    type: 'river-navigation', id: 'fleuve-de-test', label: 'Navigation de test', source,
+    windForces: { die: de, entries: ['calme', 'leger', 'modere', 'fort', 'tres-fort'].map((id, i) => ({
+      id, label: id, min: 2 * i + 1, max: 2 * i + 2, effet, source,
+    })) },
+    windDirections: { die: de, entries: [
+      { id: 'arriere', label: 'Arrière', min: 1, max: 3, source },
+      { id: 'cote', label: 'Côté', min: 4, max: 7, source },
+      { id: 'contraire', label: 'Contraire', min: 8, max: 10, source },
+    ] },
+    windTickThreshold: 1, windTicksPerDay: 4,
+    driftPctOfSpeed: 0, driftNavPenalty: 0, navBaseDifficulty: 'intermediaire', tackDifficulty: 'accessible',
+    savoirVoiesFluvialesDR: 1, capsize: { removeSailDifficulty: 'accessible', rightDifficulty: 'accessible', rightCumulativePenalty: 0, source },
+    horsDeControle: { navPenalty: 0, source }, echouage: { hullDamage: 0, source },
+    permanentRepairCarpenterPenalty: 0, permanentRepairGoldPerDamage: 1, permanentRepairWounds: tirage, permanentRepairHours: tirage,
+    temporaryRepair: { woundsPerRepair: tirage, enduranceDifficulty: 'accessible', failDamage: tirage, source, maison: 'Durée du témoin' },
+  },
+});
 
-/** RNG constant : renvoie toujours la borne haute (d100 → 100, d10 → 10) ou basse (→ 1). */
 const hi: RNG = deMax;
 const lo: RNG = deMin;
 
 describe('Table des vents (MSRC 7 l.21-33)', () => {
   it('force + direction tirées sur 1d10 chacun (bandes VERBATIM)', () => {
-    expect(rollRiverWind(lo)).toEqual({ force: 'calme', dir: 'arriere' }); // d10=1 → Calme / Vent arrière
-    expect(rollRiverWind(hi)).toEqual({ force: 'tres-fort', dir: 'contraire' }); // d10=10 → Très fort / contraire
+    expect(rollRiverWind(lo, catVent)).toEqual({ force: 'calme', dir: 'arriere' });
+    expect(rollRiverWind(hi, catVent)).toEqual({ force: 'tres-fort', dir: 'contraire' });
   });
 
   it('force et direction se tirent au `die` VIVANT de leur table (l.25, l.27 ; #1667)', () => {
-    const imprime = structuredClone(datasetObject('riverNavigation'));
-    try {
-      setObjectDataset('riverNavigation', { ...imprime, windForces: { ...imprime.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...imprime.windDirections, die: { n: 1, sides: 3 } } });
-      expect(rollRiverWind(hi), 'd2 → Calme, d3 → Vent arrière').toEqual({ force: 'calme', dir: 'arriere' });
-    } finally {
-      setObjectDataset('riverNavigation', imprime);
-    }
+    const doc = catVent['river-navigation.json'];
+    const cat = catalogueDeTest({
+      ...catVent,
+      'river-navigation.json': {
+        ...doc, windForces: { ...doc.windForces, die: { n: 1, sides: 2 } }, windDirections: { ...doc.windDirections, die: { n: 1, sides: 3 } },
+      },
+    });
+    const int = vi.fn(deMax.int);
+    expect(rollRiverWind({ int }, cat)).toEqual({ force: 'calme', dir: 'arriere' });
+    expect(int.mock.calls).toEqual([[1, 2], [1, 3]]);
   });
 
   it('effet du vent (%) — colonnes VERBATIM du Tableau des vents (l.29-33)', () => {
@@ -53,12 +75,28 @@ describe('Table des vents (MSRC 7 l.21-33)', () => {
   });
 
   it('la force change d\'un cran sur un 1 (bornes : Calme→Léger, Très fort→Fort)', () => {
-    // hi : d10=10 ≠ 1 → aucun changement.
-    expect(tickRiverWind('modere', hi)).toBe('modere');
-    // lo : d10=1 (== seuil), puis d10=1 ≤ 5 → forcir ; Calme ne peut que devenir Léger.
-    expect(tickRiverWind('calme', lo)).toBe('leger');
-    // Très fort borné : lo forcirait, mais Très fort ne peut que devenir Fort (l.21).
-    expect(tickRiverWind('tres-fort', lo)).toBe('fort');
+    expect(tickRiverWind('modere', hi, catVent)).toBe('modere');
+    expect(tickRiverWind('calme', lo, catVent)).toBe('leger');
+    expect(tickRiverWind('tres-fort', lo, catVent)).toBe('fort');
+  });
+
+  it('un seul moment puis quatre moments consomment les dés de leur durée', () => {
+    const un = vi.fn(desEnSuite([1, 6]).int);
+    expect(tickRiverWind('modere', { int: un }, catVent)).toBe('leger');
+    expect(un).toHaveBeenCalledTimes(2);
+    const jour = vi.fn(desEnSuite([5, 1, 2, 4, 8]).int);
+    expect(tickRiverWindDay('modere', { int: jour }, catVent)).toBe('fort');
+    expect(jour).toHaveBeenCalledTimes(5);
+  });
+
+  it('nomme le document absent avant le tirage et rend un id inconnu sous le document présent', () => {
+    const vide = catalogueDeTest({});
+    expect(() => rollRiverWind(aucunDe, vide)).toThrow('document river-navigation.json');
+    expect(() => riverForces(vide)).toThrow('document river-navigation.json');
+    expect(() => riverForceLabel('inconnu', vide)).toThrow('document river-navigation.json');
+    expect(() => tickRiverWind('modere', aucunDe, vide)).toThrow('document river-navigation.json');
+    expect(() => tickRiverWindDay('modere', aucunDe, vide)).toThrow('document river-navigation.json');
+    expect(riverForceLabel('inconnu', catVent)).toBe('inconnu');
   });
 });
 
