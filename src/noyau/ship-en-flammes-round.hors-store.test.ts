@@ -2,7 +2,7 @@ import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { createHero } from '../engine/character';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { vehicleCombatant } from '../engine/vehicle';
 import { findVehicleById } from '../data';
 import { seedBattleRng } from './battleRng';
@@ -44,7 +44,7 @@ describe('En flammes (navire) — N États, N Blessures par Round, par le chemin
     banc.getState().lancerLeCombat('enc-mutants');
     const b = banc.getState().battle!;
     const ship = vehicleCombatant(findVehicleById('diligence')!, 'navire')!;
-    addCondition(ship, 'en-flammes-navire', 2);
+    poserEtatAAuteur(ship, 'en-flammes-navire', 2, null);
     const others = b.order.filter((id) => b.combatants.some((c) => c.id === id && !c.dead));
     const order = ['navire', ...others];
     banc.setState({ battle: { ...b, combatants: [...b.combatants, ship], order, baseOrder: order, turn: 0 } });

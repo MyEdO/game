@@ -36,7 +36,7 @@ const catalogue = catalogueDeTest({
   }],
   'etats.json': [{ type: 'etats', id: extenue, label: 'Exténué', marqueCouleur: '#8a8aa0', source: { ...source, page: 169 } }],
 });
-const contexte = { idNeuf: idsDeTest, rng: desDuTest, catalogue };
+const contexte = { idNeuf: idsDeTest, rng: desDuTest, auteurId: null, catalogue };
 
 /**
  * Jalon 2.6 — Ops maladies/soins : Amère catharsis (cureDisease + échelle DR), Bénédiction de

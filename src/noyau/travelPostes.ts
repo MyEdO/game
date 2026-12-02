@@ -455,7 +455,7 @@ export const TABLES = {
         const res = part.result;
         if (!hero || !res || res.success) { part.outcome = []; continue; }
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
-        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), catalogue: get().catalogue });
+        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue });
         for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
       }
       set({ party: [...get().party] });

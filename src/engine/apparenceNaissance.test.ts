@@ -147,7 +147,7 @@ describe('apparence décidée à la naissance', () => {
     poserVariantesDeNaissance(varianteDeNaissance());
     const hero = herosDeNaissance();
     hero.items = [];
-    applyOps(hero, [{ op: 'giveTrapping', objet: { id: 'arme-simple' } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(hero, [{ op: 'giveTrapping', objet: { id: 'arme-simple' } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     const objet = hero.items[0];
     expect(objet.apparence).toBe('naissance-naine');
     hero.species = 'humains-reiklander';

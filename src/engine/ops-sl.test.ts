@@ -40,7 +40,7 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
 
   it('wounds 1d10 + DR (Comète à Deux Queues, LDB 42)', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, perSL: { every: 1, amount: 1 } }], { idNeuf: idsDeTest,
+    applyOps(c, [{ op: 'wounds', amount: { dice: { n: 1, sides: 10 } }, perSL: { every: 1, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest,
       rng: deFixe(4), sl: 3, // d10 = 4 (jet figé int→4? cf. rollDice) + DR 3
     });
     expect(c.wounds.current).toBeLessThan(20);
@@ -49,21 +49,21 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
 
   it('condition « +1 Empêtré par +2 DR » (Enchevêtrement, LDB 47)', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 5 });
+    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 5 });
     expect(stacks(c, 'empetre')).toBe(3); // 1 (base) + ⌊5/2⌋ = 2
   });
 
   it('corruption « perd 1 (+1 par +2 DR) » (Innocence immaculée, LDB 42) — plancher 0', () => {
     const c = dummy({ corruption: 4 });
-    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
+    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
     expect(c.corruption).toBe(1); // 4 − (1 + 2)
-    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 8 });
+    applyOps(c, [{ op: 'corruption', amount: -1, perSL: { every: 2, amount: -1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 8 });
     expect(c.corruption).toBe(0); // jamais sous 0
   });
 
   it('condition « +DR État En flammes » (Purification, LDB 48) — base 0, plancher 1 de l’op', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' }, value: 0, valuePerSL: { every: 1, amount: 1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
+    applyOps(c, [{ op: 'condition', id: { id: 'en-flammes' }, value: 0, valuePerSL: { every: 1, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 4 });
     expect(stacks(c, 'en-flammes')).toBe(4);
   });
 
@@ -77,16 +77,16 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
 
   it('condition « 1 Sonné par niveau d’échec » (Hallucinogène, MdRC ch.13 l.167) — value:0 + valuePerSL.onFailure', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
+    applyOps(c, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
     expect(stacks(c, 'sonne')).toBe(2);
     const c1 = dummy();
-    applyOps(c1, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { idNeuf: idsDeTest, rng: desDuTest, sl: -1 });
+    applyOps(c1, [{ op: 'condition', id: { id: 'sonne' }, value: 0, valuePerSL: { every: 1, amount: 1, onFailure: true } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -1 });
     expect(stacks(c1, 'sonne')).toBe(1);
   });
 
   it('consommateurs valuePerSL/perSL existants à DR ≥ 0 restent inchangés (non-régression)', () => {
     const c = dummy();
-    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { idNeuf: idsDeTest, rng: desDuTest, sl: 5 });
+    applyOps(c, [{ op: 'condition', id: { id: 'empetre' }, valuePerSL: { every: 2, amount: 1 } }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 5 });
     expect(stacks(c, 'empetre')).toBe(3);
   });
 
@@ -97,10 +97,10 @@ describe('PerSL — échelle « par +N DR » (OpsCtx.sl)', () => {
     const fail = flow!.echec as Extract<Flow, { kind: 'effet' }>;
     expect(fail.effet.type).toBe('ops');
     const c2 = dummy();
-    applyOps(c2, (fail.effet as { ops: Parameters<typeof applyOps>[1] }).ops, { idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
+    applyOps(c2, (fail.effet as { ops: Parameters<typeof applyOps>[1] }).ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -2 });
     expect(stacks(c2, 'sonne')).toBe(2);
     const c1 = dummy();
-    applyOps(c1, (fail.effet as { ops: Parameters<typeof applyOps>[1] }).ops, { idNeuf: idsDeTest, rng: desDuTest, sl: -1 });
+    applyOps(c1, (fail.effet as { ops: Parameters<typeof applyOps>[1] }).ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: -1 });
     expect(stacks(c1, 'sonne')).toBe(1);
     // réussite = branche `reussite` vide (aucun op) → aucune mutation.
     const success = flow!.reussite as Extract<Flow, { kind: 'sequence' }>;
@@ -116,8 +116,8 @@ describe('onlyGroups — ops gatées par Groupe de la cible (Feu de l’âme, LD
       { op: 'wounds', amount: 3 },
       { op: 'condition', id: { id: 'en-flammes' }, onlyGroups: ['mort-vivant', 'demon'] },
     ];
-    applyOps(zombie, ops, { idNeuf: idsDeTest, rng: desDuTest, sl: 0 });
-    applyOps(villageois, ops, { idNeuf: idsDeTest, rng: desDuTest, sl: 0 });
+    applyOps(zombie, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 0 });
+    applyOps(villageois, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl: 0 });
     expect(zombie.wounds.current).toBe(17);
     expect(villageois.wounds.current).toBe(17);
     expect(stacks(zombie, 'en-flammes')).toBe(1);
@@ -149,7 +149,7 @@ describe('Destin crépitant — l’échec à la Résistance pose un État Sonn�
 
   it.each([-1, -4, 3])('DR de Résistance %i dans le contexte de la branche : il ne multiplie pas l’État posé', (sl) => {
     const c = dummy();
-    applyOps(c, opsDeLEchec(), { idNeuf: idsDeTest, rng: desDuTest, sl });
+    applyOps(c, opsDeLEchec(), { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, sl });
     expect(stacks(c, 'sonne')).toBe(1);
   });
 });

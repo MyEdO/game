@@ -116,7 +116,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
       lignesDesInconscients.push(ligneDeTexte(t('wreck.unconscious', { name: nomDe(h) })));
       inconscients.push(h.id);
       const noye = { ...h };
-      constaterDeces(noye, { genre: 'noyade' });
+      constaterDeces(noye, { genre: 'noyade' }, null);
       return noye;
     }
     swimmerIds.push(h.id);
@@ -166,7 +166,7 @@ export function beginShipwreck(get: Get, set: Set, opts: { aboardIds?: string[] 
         contexte: { id: 'naufrage' },
       });
       nages.push({ id: h.id, roll: tr.roll, target: tr.target, sl: tr.sl, success: tr.success });
-      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' });
+      if (tr.success) { h.outOfRencontre = false; h.exitReason = undefined; } else constaterDeces(h, { genre: 'noyade' }, null);
     }
     set({ party: [...get().party] });
     emitShipwreckLines(get, [...lines, ...finishShipwreck(get, set, naufrage, nages, diff)]);
@@ -247,7 +247,7 @@ export const TABLES = {
         name: nomDe(hero), test: swimTestLabel(diff, cat),
         issue: success ? t('wreck.issueSwims') : t('wreck.issueDrowns'),
       });
-      if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' });
+      if (success) { hero.outOfRencontre = false; hero.exitReason = undefined; } else constaterDeces(hero, { genre: 'noyade' }, null);
       set({ party: [...get().party] });
       if (ctx.index !== ctx.steps.length - 1) return { applique: [ligneDeTexte(line)] };
       const m = step.meta ?? {};

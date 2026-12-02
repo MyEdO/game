@@ -105,7 +105,7 @@ function makeArmy(name: string, startMight: number): MassBattleArmy {
 function armyWithMightDelta(a: MassBattleArmy, delta: number, idNeuf: FabriqueDId): MassBattleArmy {
   if (delta === 0) return a;
   const combatant = cloneArmyCombatant(a.combatant);
-  applyOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, rng: battleRng() });
+  applyOps(combatant, [delta > 0 ? { op: 'heal', amount: delta } : { op: 'wounds', amount: -delta }], { idNeuf, rng: battleRng(), auteurId: null });
   return { ...a, combatant };
 }
 
@@ -867,7 +867,7 @@ export function confirmBattleActivity(get: Get, set: Set, pa: PendingActivity): 
       if (heal > 0) {
         // HÉROS (pas la coque) : `applyOps` direct sur un clone, comme `armyWithMightDelta` ci-dessus.
         const healed = { ...hero, wounds: { ...hero.wounds } };
-        applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng() });
+        applyOps(healed, [{ op: 'heal', amount: heal }], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null });
         set((s) => ecrireActeur(s, hero.id, (h) => ({ ...h, wounds: { ...healed.wounds } })));
         lines.push(ligneDeTexte(t('mbf.rallyHeal', { name: nomDe(hero), heal, dr: pa.sl, be })));
       } else {

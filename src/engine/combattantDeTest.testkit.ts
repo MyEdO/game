@@ -68,6 +68,6 @@ export function blesseDeTest(restantes: number, over: SurchargeDeCombattant = {}
 /** Le combattant `c` tombé à 0 Point de Blessure, ses États posés par `applyZeroWounds`. LDB 18 l.15 */
 export function tombeDeTest(c: Combatant): Combatant {
   c.wounds.current = 0;
-  applyZeroWounds(c, []);
+  applyZeroWounds(c, null, []);
   return c;
 }

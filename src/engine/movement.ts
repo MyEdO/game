@@ -202,6 +202,6 @@ export function applyFall(c: Combatant, metres: number, d10Chute: number, a: App
   const m = Math.max(0, metres);
   const be = Math.floor(effectiveChar(c, 'endurance') / 10);
   const lost = Math.max(0, 3 * m + d10Chute - be);
-  loseWounds(c, lost, a);
+  loseWounds(c, lost, null, a);
   if (lost > be) for (const f of faitsDesPoses(c, ['a-terre'], () => addCondition(c, 'a-terre'))) a.push(entreeDeFait(c, f));
 }

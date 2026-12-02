@@ -31,12 +31,12 @@ function appliquerLesRangees(o: OpTable, ctx: Omit<OpsCtx, 'idNeuf'>) {
 
 describe('tirerLaTable — mêmes rangées qu’applyOps sur la table', () => {
   const cas: [string, OpTable, Omit<OpsCtx, 'idNeuf' | 'rng'>][] = [
-    ['table en ligne', enLigne(), {}],
-    ['table référencée', parLaTable, { defaultDurationRounds: 5 }],
-    ['`addNegativeSL` sur le `sl` du contexte', enLigne({ addNegativeSL: true }), { sl: -3 }],
-    ['`mod`', enLigne({ mod: 2 }), {}],
-    ['`extraRollsPerStep` aux pas alloués', enLigne({ extraRollsPerStep: 1 }), { overcastDurationSteps: 2, defaultDurationRounds: 3 }],
-    ['`extraRollsPerStep` aux pas choisis', enLigne({ extraRollsPerStep: 1 }), { overcastDurationSteps: 3, chosenTableRolls: 1, defaultDurationRounds: 3 }],
+    ['table en ligne', enLigne(), { auteurId: null,}],
+    ['table référencée', parLaTable, { auteurId: null, defaultDurationRounds: 5 }],
+    ['`addNegativeSL` sur le `sl` du contexte', enLigne({ addNegativeSL: true }), { auteurId: null, sl: -3 }],
+    ['`mod`', enLigne({ mod: 2 }), { auteurId: null,}],
+    ['`extraRollsPerStep` aux pas alloués', enLigne({ extraRollsPerStep: 1 }), { auteurId: null, overcastDurationSteps: 2, defaultDurationRounds: 3 }],
+    ['`extraRollsPerStep` aux pas choisis', enLigne({ extraRollsPerStep: 1 }), { auteurId: null, overcastDurationSteps: 3, chosenTableRolls: 1, defaultDurationRounds: 3 }],
   ];
   for (const [nom, o, ctx] of cas) {
     it(nom, () => {
@@ -83,7 +83,7 @@ describe('exposerALaMaladie — fusion d’une exposition', () => {
     const c = combattantDeTest({ diseaseExposure: [{ disease: 'fievre-du-rongeur', difficultyShift: -1 }] });
     const op = { op: 'exposeDisease', disease: { id: 'fievre-du-rongeur' }, difficultyShift: -2, incubation: 'instant' } as const;
     const attendu = exposerALaMaladie(c.diseaseExposure, op);
-    applyOps(c, [op], { idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(c, [op], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(c.diseaseExposure).toEqual(attendu);
   });
 });

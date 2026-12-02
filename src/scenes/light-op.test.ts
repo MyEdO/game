@@ -104,7 +104,7 @@ describe('sort « lumiere » — parité d\'émission', () => {
   it('appliquer les ops du sort pousse un ActiveEffect.light (temporisé)', () => {
     const c = target();
     const ops = spellEffectOps(entreeDe('spells', 'lumiere', CAT)!.effects);
-    applyOps(c, ops, { idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
+    applyOps(c, ops, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Lumière' });
     const eff = (c.activeEffects ?? []).find((e) => e.light);
     expect(eff, 'un ActiveEffect.light doit être posé').toBeTruthy();
     expect(eff!.light!.radiusM).toBe(20);

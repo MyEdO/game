@@ -43,7 +43,7 @@ function pretre(): Combatant {
  *  au prêtre, les dés de durée étant `desDeDuree`. */
 function subirLaColere(p: Combatant, de: number, desDeDuree: number[]) {
   const m = rollMiscast('colere', aucunDe, PECHE, undefined, de, catalogueDuProcessus());
-  const lignes = applyOps(p, m.ops, { idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) });
+  const lignes = applyOps(p, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite(desDeDuree), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) });
   return { m, lignes };
 }
 

@@ -58,7 +58,7 @@ describe('le repos sur une scène générée récupère, ou dit pourquoi', () =>
 
   it('le dormeur qui saigne sans soins : les Rounds de la nuit le font coaguler ou mourir (LDB 16 l.105)', () => {
     const saigne = heros('a', { wounds: blessuresDeBase(14, 0), conditions: [{ id: 'hemorragique', value: 2 }] });
-    poserInconscientDeSaignement(saigne);
+    poserInconscientDeSaignement(saigne, null);
     surLArene([saigne, heros('b')], { maison: true });
     dormir();
     const a = g().party[0];

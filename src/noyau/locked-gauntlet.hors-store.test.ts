@@ -67,7 +67,7 @@ function piegeALame(H: Combatant, E: Combatant, uid: string): void {
 
 /** Un Critique qui fait lâcher l'objet tenu au bras touché. */
 const critiqueQuiDesarme = (c: Combatant, main: Main): void => {
-  applyOps(c, [{ op: 'disarm' }], { idNeuf: idsDeTest, rng: desDuTest, location: main === 'main' ? 'brasD' : 'brasG' });
+  applyOps(c, [{ op: 'disarm' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, location: main === 'main' ? 'brasD' : 'brasG' });
 };
 
 describe('Gantelet verrouillé : la fiche le porte', () => {
@@ -275,7 +275,7 @@ describe('La retenue dure tant que dure la circonstance du lâcher, un Round au 
     expect(tient(H(), arme)).toBe(true);
     for (let i = 0; i < 5; i++) tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(-20);
-    applyOps(H(), [{ op: 'aideMedicale' }], { idNeuf: idsDeTest, rng: desDuTest });
+    applyOps(H(), [{ op: 'aideMedicale' }], { auteurId: null, idNeuf: idsDeTest, rng: desDuTest });
     tickDurations(H());
     expect(malusCC(H(), 'main')).toBe(0);
   });

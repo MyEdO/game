@@ -171,7 +171,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const sujet = decor();
     const rangee = rangeeSonneSurLaCible();
     const avant = lesAutres(sujet.id);
-    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
+    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
     expect(get().pendingTest!.actorId, 'la modale s’ouvre chez le sujet').toBe('h3');
     acquitter({ success: false, sl: -3 });
     expect(etatsDe('h3')).toContain('sonne');
@@ -184,7 +184,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const sujet = decor();
     const rangee = rangeeSonneSurLaCible();
     const avant = lesAutres(sujet.id);
-    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
+    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
     allerRetourJSON(); // aucune closure ne survit : tout ce que la reprise lit est SÉRIALISÉ
     acquitter({ success: false, sl: -3 });
     expect(etatsDe('h3')).toContain('sonne');
@@ -199,7 +199,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     decor();
     set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, conditions: [{ id: 'sonne', value: 3 }] } : c)) as never });
     const sujet = heros('h3');
-    routeTriggeredTest(get, set, sujet, sujet, node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Résistance au Sonné' });
+    routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Résistance au Sonné' });
     acquitter({ success: true, sl: 0 });
     expect(heros('h3').conditions!.find((c) => c.id === 'sonne')!.value).toBe(2);
     expect(etatsDe('h3')).not.toContain('extenue');
@@ -207,7 +207,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     decor();
     set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, conditions: [{ id: 'sonne', value: 3 }] } : c)) as never });
     const avant = lesAutres('h3');
-    routeTriggeredTest(get, set, heros('h3'), heros('h3'), node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Résistance au Sonné' });
+    routeTriggeredTest(get, set, heros('h3'), heros('h3'), node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Résistance au Sonné' });
     acquitter({ success: true, sl: 2 });
     expect(etatsDe('h3'), 'DR 2 : les 3 Sonné partent et Exténué se pose').toEqual(['extenue']);
     expect(lesAutres('h3')).toBe(avant);
@@ -218,7 +218,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     decor();
     set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, conditions: [{ id: 'sonne', value: 2 }] } : c)) as never });
     const avant = lesAutres('h3');
-    routeTriggeredTest(get, set, heros('h3'), heros('h3'), node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Mâchoires d’acier' });
+    routeTriggeredTest(get, set, heros('h3'), heros('h3'), node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Mâchoires d’acier' });
     acquitter({ success: true, sl: 0 });
     expect(heros('h3').conditions!.find((c) => c.id === 'sonne')!.value, 'le porteur = le sujet').toBe(1);
     expect(lesAutres('h3')).toBe(avant);
@@ -227,7 +227,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
   it('T4b — sujet h3, LANCEUR h4 : la feuille `on:caster` atteint le lanceur, pas le sujet', () => {
     const node = noeudDeSortACaster();
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, heros('h4'), node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Sort déclenché' });
+    routeTriggeredTest(get, set, sujet, heros('h4'), node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort déclenché' });
     allerRetourJSON();
     acquitter({ success: false, sl: -1 });
     expect(porteurDeLExposition(), 'la conséquence `on:caster` atteint le LANCEUR').toBe('h4');
@@ -238,7 +238,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     // perd pas parce que le porteur a quitté l'état.
     const node = noeudDeSortACaster();
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, heros('h4'), node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Sort déclenché' });
+    routeTriggeredTest(get, set, sujet, heros('h4'), node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort déclenché' });
     set({ party: get().party.filter((c) => c.id !== 'h4') as never }); // le lanceur a quitté le groupe
     acquitter({ success: false, sl: -1 });
     expect(porteurDeLExposition(), 'lanceur introuvable → le SUJET porte la conséquence').toBe('h3');
@@ -251,7 +251,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
       .find((n) => noeudsTest(n.echec).length > 0 || noeudsTest(n.reussite).length > 0)!;
     expect(node, 'aucun nœud de sort à Test imbriqué — le scan a glissé').toBeTruthy();
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, heros('h4'), node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à second jet', source: sourceDuSort(node) });
+    routeTriggeredTest(get, set, sujet, heros('h4'), node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à second jet', source: sourceDuSort(node) });
     allerRetourJSON();
     acquitter({ success: false, sl: -1 });
     const pc = get().pendingCascade;
@@ -270,7 +270,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     expect(node, 'aucun nœud de sort à `choice` en branche — le scan a glissé').toBeTruthy();
     const brancheChoice = node.echec?.kind === 'choix';
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, sujet, node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à choix' });
+    routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Sort à choix' });
     acquitter({ success: !brancheChoice, sl: brancheChoice ? -1 : 1 });
     const pc = get().pendingCascade;
     expect(pc, 'le `choice` de branche doit ouvrir sa cascade').toBeTruthy();
@@ -280,7 +280,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
   it('T8 — sujet MORT entre l’ouverture et la reprise : la branche n’est PAS jouée, et la perte se DIT', () => {
     const sujet = decor();
     const rangee = rangeeSonneSurLaCible();
-    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
+    routeTriggeredTest(get, set, sujet, sujet, rangee.test, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: rangee.label });
     set({ party: get().party.map((c) => (c.id === 'h3' ? { ...c, dead: true } : c)) as never });
     const avant = JSON.stringify(get().party);
     acquitter({ success: false, sl: -3 });
@@ -297,7 +297,7 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
       echec: { kind: 'effet', effet: { type: 'ops', on: 'target', ops: [{ op: 'corruptionExposure', easeSteps: 1 }] } },
     } as unknown as NoeudTest;
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, sujet, node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Source nommée' });
+    routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Source nommée' });
     allerRetourJSON();
     acquitter({ success: false, sl: -1 });
     const poses = (heros('h3').activeEffects ?? []).filter((e) => e.corruptionEase);
@@ -311,8 +311,8 @@ describe('#1874 C0 — un Test SUBI hors combat : la conséquence tombe sur SON 
     const node = SHIP_CRITICAL_TABLES.greement.map((r) => r.crewHit?.test).find((t) => t !== undefined && JSON.stringify(t).includes('"fall"'));
     if (node === undefined) throw new Error('aucun nœud de Critique de coque à branche `fall` — le scan a glissé');
     const sujet = decor();
-    routeTriggeredTest(get, set, sujet, sujet, node, { idNeuf: idsDeTest, rng: desDuTest, label: 'Critique de coque' });
-    expect(get().pendingTest!.subi, 'aucun `hull` n’entre dans le marqueur').toEqual({ label: 'Critique de coque' });
+    routeTriggeredTest(get, set, sujet, sujet, node, { auteurId: null, idNeuf: idsDeTest, rng: desDuTest, label: 'Critique de coque' });
+    expect(get().pendingTest!.subi, 'aucun `hull` n’entre dans le marqueur').toEqual({ label: 'Critique de coque', auteurId: null });
     expect(() => acquitter({ success: false, sl: -2 })).toThrow(/fall/);
   });
 

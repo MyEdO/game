@@ -25,6 +25,7 @@ import type { CloturesDuJet } from './rollFlowSpecs';
 import { zoneCovers } from './monde/zones';
 import { bonus, effectiveChar } from '../engine/characteristics';
 import { recomputeLoadout } from '../engine/items';
+import { basculerHorsDeCombat } from '../engine/conditions';
 import {
   corruptionThresholdExceeded,
   corruptionGain,
@@ -334,7 +335,7 @@ function finishMutation(
   // BFM → l'âme appartient aux Dieux Sombres. Hors-jeu définitif (traité comme mort).
   if (mutationLimitExceeded(hero, cat)) {
     hero.damned = true;
-    hero.dead = true;
+    basculerHorsDeCombat(hero, null, () => { hero.dead = true; });
     lines.push(ligneDeTexte(t('cor.damned', { name: nomDe(hero) })));
   }
   if (tenuParUnHumain(get(), hero.id))

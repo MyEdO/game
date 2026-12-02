@@ -217,7 +217,7 @@ export interface PendingTest {
    *  franchissent pas la modale : leur porte est `bandeTriggeredTest`, qui les tient au site. Une
    *  branche qui les exige (op `fall` d'un Critique de coque) lève à la reprise plutôt que de tirer
    *  une hauteur sur une coque absente. */
-  subi?: { casterId?: string; label?: string; source?: EffectSource };
+  subi?: { casterId?: string; label?: string; source?: EffectSource; auteurId?: string | null };
   /** Branches du Test : des FLOWS (le nœud `test` du Flow ; `Effect.test` y est normalisé). */
   onSuccess?: Flow;
   onFailure?: Flow;

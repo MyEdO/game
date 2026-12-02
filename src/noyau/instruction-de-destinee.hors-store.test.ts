@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findEffectTableById } from '../data/effectTables';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
-import { addCondition, COND } from '../engine/conditions';
+import { COND, poserEtatAAuteur } from '../engine/conditions';
 import { fortuneMax } from '../engine/talentEffects';
 import { bourseOf, withBourseMoney } from '../engine/bourse';
 import { createHero } from '../engine/character';
@@ -58,7 +58,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
     const allie = combattantDeTest({
       id: 'a', kind: 'heros', progression: '5e', fortune: 0, fortuneDeBase: 2, resistanceUsed: ['maladie'],
     });
-    addCondition(allie, COND.inconscient);
+    poserEtatAAuteur(allie, COND.inconscient, 1, null);
     const temoin = combattantDeTest({ id: 't', kind: 'pnj', progression: '5e', fortune: 0, fortuneDeBase: 3 });
     const banc = ouvrirLeBanc({ etat: {
       party: [victime, allie, temoin],
@@ -144,7 +144,7 @@ describe('Instruction de la Destinée (CRB 021 l.203)', () => {
         v: { eventRoll: 1, left: 0, granted: 0, revenueBrass: 0 },
         [allie.id]: {
           eventRoll: 1, left: 0, granted: 0, revenueBrass: 145,
-          closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: {} }],
+          closeOps: [{ ops: [{ op: 'statusMod', amount: 1 }], ctx: { auteurId: null } }],
         },
       } },
       scheduledEffects: [{

@@ -32,7 +32,7 @@ import { batailleEnVue } from './batailleEnVue';
 import { cloturesDInterlude, type PendingActivity } from './interludeFlow';
 import { setRule, resetRule } from '../engine/policy';
 import type { Combatant } from '../engine/types';
-import { addCondition } from '../engine/conditions';
+import { poserEtatAAuteur } from '../engine/conditions';
 import { blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { pratiquer } from './interlude.testkit';
 import { buildScene } from './mapSpec';
@@ -241,7 +241,7 @@ describe('Activités de bataille pré-combat (l.79-106)', () => {
 describe('Meneur qui ne peut pas tenter (LDB 09 l.30, ADE II 8 l.65, l.116) : refus NOMMÉ, jamais un remplaçant', () => {
   const lastLine = () => banc.getState().journal.map((e) => texteDe(e)).slice(-1)[0];
   /** Met un héros hors d'action par la couture des États (LDB 16 l.113). */
-  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); addCondition(c, 'inconscient'); return c; };
+  const ko = (h: Combatant): Combatant => { const c = structuredClone(h); poserEtatAAuteur(c, 'inconscient', 1, null); return c; };
 
   it('Planification (soutenable) : le meneur sans Savoir (Guerre) est refusé, budget intact', () => {
     start(); // soldat + chasseur, aucun n'a d'Augmentation en Savoir (Guerre)

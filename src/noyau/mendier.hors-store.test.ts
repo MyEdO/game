@@ -94,7 +94,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     expect(bourseOf(h)).toEqual({ gold: 0, silver: 0, brass: 0 });
-    const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { idNeuf: idsDeTest, rng: makeRNG(1), label: 'Mendier' });
+    const lignes = applyOps(h, [{ op: 'money', montant: { brass: 37 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), label: 'Mendier' });
     expect(bourseBrass(h)).toBe(37);
     expect(h.items!.some((i) => i.trappingId === 'bourse')).toBe(true);
     expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: 37 })]);
@@ -103,8 +103,8 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
   it('débit BORNÉ à 0 : la bourse tombe à zéro ET le fait dit ce qui a RÉELLEMENT été perdu', () => {
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
-    applyOps(h, [{ op: 'money', montant: { brass: 10 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
-    const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
+    applyOps(h, [{ op: 'money', montant: { brass: 10 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
+    const lignes = applyOps(h, [{ op: 'money', montant: { brass: -50 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
     expect(bourseBrass(h)).toBe(0);
     // Le solde ne descend pas sous 0 : le fait porte les 10 sous réellement retirés, pas les 50 demandés.
     expect(faitsDe(lignes)).toEqual([expect.objectContaining({ genre: 'argent', cible: h.id, valeur: -10 })]);
@@ -114,7 +114,7 @@ describe('op `money` — la bourse PERSONNELLE de la cible (bourse = trapping, L
     const h = heros(45);
     h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
     reglerLaPartie('mendier-heures-par-jour', 4);
-    applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { idNeuf: idsDeTest, rng: makeRNG(1), sl: 3 });
+    applyOps(h, [{ op: 'money', montant: { brass: GAIN } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1), sl: 3 });
     expect(bourseBrass(h)).toBe(48);
     retablirLaPartie('mendier-heures-par-jour');
   });
@@ -205,10 +205,10 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     reglerLaPartie('mendier-amende-sous', 12);
     for (const r of table.entries) {
       const h = heros(45);
-      applyOps(h, [{ op: 'money', montant: { brass: 100 } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
+      applyOps(h, [{ op: 'money', montant: { brass: 100 } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       const pvAvant = h.wounds.current;
       const bourseAvant = bourseBrass(h);
-      applyOps(h, r.ops, { idNeuf: idsDeTest, rng: makeRNG(7) });
+      applyOps(h, r.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
       const marque =
         h.wounds.current !== pvAvant || (h.conditions ?? []).length > 0 || bourseBrass(h) !== bourseAvant;
       expect(marque, r.label).toBe(r.ops.length > 0);
@@ -233,23 +233,23 @@ describe('Échec Stupéfiant (LDB 09 l.97 : « des ennuis ») — la bande RENVO
     const bourseNue = (soc: number, sous: number): Combatant => {
       const h = heros(soc);
       h.items = (h.items ?? []).filter((i) => i.trappingId !== 'bourse');
-      if (sous) applyOps(h, [{ op: 'money', montant: { brass: sous } }], { idNeuf: idsDeTest, rng: makeRNG(1) });
+      if (sous) applyOps(h, [{ op: 'money', montant: { brass: sous } }], { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(1) });
       return h;
     };
     const riche = bourseNue(45, 100);
-    applyOps(riche, gardes.ops, { idNeuf: idsDeTest, rng: makeRNG(7) });
+    applyOps(riche, gardes.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
     expect(bourseBrass(riche), '100 − 30 d’amende').toBe(70);
     expect(gardes.ops.map((o) => o.op), 'la branche AMENDE exclut l’État de l’autre branche').toEqual(['money']);
     expect(riche.conditions ?? []).toEqual([]);
 
     const pauvre = bourseNue(45, 5);
-    applyOps(pauvre, gardes.ops, { idNeuf: idsDeTest, rng: makeRNG(7) });
+    applyOps(pauvre, gardes.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
     expect(bourseBrass(pauvre), 'on ne doit jamais d’argent').toBe(0);
 
     // La valeur vient de la RÈGLE, pas d'une constante : la changer change l'amende.
     reglerLaPartie('mendier-amende-sous', 7);
     const autre = bourseNue(45, 100);
-    applyOps(autre, gardes.ops, { idNeuf: idsDeTest, rng: makeRNG(7) });
+    applyOps(autre, gardes.ops, { auteurId: null, idNeuf: idsDeTest, rng: makeRNG(7) });
     expect(bourseBrass(autre)).toBe(93);
     retablirLaPartie('mendier-amende-sous');
   });

@@ -6,7 +6,7 @@ import { scenario } from '../../scenes/test-scenarios/22-dome';
 import { advanceTurn, resolveRoundBoundary } from '../combatFlow';
 import { startCascade } from '../cascade';
 import { revealToStep } from '../revealStep';
-import { addCondition, hasCondition, COND } from '../../engine/conditions';
+import { hasCondition, COND, poserEtatAAuteur } from '../../engine/conditions';
 import type { Combatant } from '../../engine/types';
 import { texteDe } from '../../engine/journal.testkit';
 
@@ -32,7 +32,7 @@ describe('Ouverture du Round après une révélation d’entretien (#2916)', () 
     banc.getState().fenetreValider('debutDuRound');
     const b = banc.getState().battle!;
     const sorciere = b.combatants.find((c) => c.id === 'sorciere')!;
-    addCondition(sorciere, COND.hemorragique, 1); // ligne d'entretien de fin de Round → révélation héros
+    poserEtatAAuteur(sorciere, COND.hemorragique, 1, null); // ligne d'entretien de fin de Round → révélation héros
     const tireur = b.combatants.find((c) => c.label === 'Tireur gobelin')!;
     tireur.talents = [...(tireur.talents ?? []), { talentId: 'tir-rapide', times: 1 }]; // LDB 11 l.97-103
     for (const c of b.combatants) { c.loseNextAction = false; c.loseNextMovement = false; } // le Tir rapide du Round 1 a été payé à son tour

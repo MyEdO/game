@@ -128,7 +128,7 @@ describe('Colère des dieux — 76-80 « Vous avez péché contre moi » (LDB 40
     banc.setState(patch);
     const m = rollMiscast('colere', desEnSuite([de]), 2, undefined, 56, catalogueDuProcessus()); // 56 + 2 × 10 = 76
     expect(m.rowId).toBe('colere-vous-avez-peche-contre-moi');
-    applyOps(H, m.ops, { idNeuf: idsDeTest, rng: desEnSuite([de]), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) });
+    applyOps(H, m.ops, { auteurId: null, idNeuf: idsDeTest, rng: desEnSuite([de]), label: m.label, now: MAINTENANT, source: miscastRowSource(miscastTableId('colere'), m.rowId) });
     return { H, E };
   }
   const gate = (H: Combatant, id: string, spellId?: string) =>

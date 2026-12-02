@@ -95,7 +95,7 @@ describe('lireSave — format courant', () => {
     const arme = garanti(ours.weapons.find(estUneVraieArme), oursId, 'arme de Trait');
     expect(ours.items ?? []).toEqual([]);
 
-    applyOps(porteur, [{ op: 'grantTrait', trait: { id: 'armure', value: 2, matiere: 'peau' }, durationRounds: 1 }], {
+    applyOps(porteur, [{ op: 'grantTrait', trait: { id: 'armure', value: 2, matiere: 'peau' }, durationRounds: 1 }], { auteurId: null,
       idNeuf: idsDeTest, rng: makeRNG(1), source: { kind: 'trait', id: 'metamorphose' },
     });
     expect(damageArmour(porteur, 'corps')).toMatchObject({ genre: 'objet', valeur: -1, issue: 'usee' });

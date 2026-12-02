@@ -34,6 +34,7 @@ import {
   raisonRefusDetermination,
   fenetreDetermination,
   poseDeterminationCanceller,
+  poserEtatAAuteur,
 } from '../engine/conditions';
 import { passiveMods } from '../engine/trauma';
 import { purgeClockEffects } from './upkeep';
@@ -241,7 +242,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
   it('le point est DÉBITÉ et la conscience revient', () => {
     const h = malade();
     h.wounds.current = 0;
-    addCondition(h, 'inconscient'); // KO à 0 PB — le pion est partagé avec la Fièvre
+    poserEtatAAuteur(h, 'inconscient', 1, null); // KO à 0 PB — le pion est partagé avec la Fièvre
     expect(stacks(h, 'inconscient'), 'les deux causes ont empilé deux pions').toBe(1);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
@@ -253,7 +254,7 @@ describe('KO à 0 PB + Fièvre (Grave) : un seul pion, et la dépense réveille 
   it('la fièvre le rendort à l’échéance de la fenêtre (la cause tient toujours)', () => {
     const h = malade();
     h.wounds.current = 0;
-    addCondition(h, 'inconscient');
+    poserEtatAAuteur(h, 'inconscient', 1, null);
     banc.setState({ mode: 'battle', battle: mkBattle(h), party: [h], gameTime: 10_000 } as never);
     banc.getState().depenserLaDetermination(h.id, 'retirerUnEtat', 'inconscient');
     banc.setState({ gameTime: 10_000 + (rule('maladie-conscience-determination-minutes') as number) } as never);
