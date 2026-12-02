@@ -10,7 +10,7 @@
 // O, l'ensemble des chiffres d'onglet d'un fichier, se tire de la DONNÉE `onglets` de sa liste de
 // découpe (`scripts/raw/decoupes/<id>.json`), jamais d'une devinette.
 import characteristics from '../../../src/data/characteristics.json' with { type: 'json' }
-import { cellulesDe, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
 import { nomsDeLaListe } from '../_lib.mjs'
 import { EXEMPTIONS_MOBILIER } from '../../guards/lib/mobilierExemptions.mjs'
 import { positionsDesAncres } from '../../guards/lib/stock.mjs'
@@ -125,9 +125,6 @@ export const exemptionsFausses = (sites, exemptions = EXEMPTIONS_MOBILIER) =>
   exemptions
     .map((e) => ({ exemption: e, couverts: sites.filter((s) => s.exemption === e).length }))
     .filter(({ exemption, couverts }) => couverts !== exemption.jetons)
-
-/** La ligne est-elle une ligne de TABLE ? PURE. */
-export const estLigneDeTable = (ligne) => ligne.trim().startsWith('|')
 
 /**
  * La ligne, le jeton `[debut, debut + jeton.length)` retiré — PUR. Seules les espaces se

@@ -58,10 +58,10 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 – Amiral Klaus von Nesselzelt de la Marine impériale
 
-| SCHÉMA DE PROGRESSION DE L'ASTROMANCIEN |    |   |   |   |    |     |     |    |     |  |
-|--------------------------------------------|----|---|---|---|----|-----|-----|----|-----|--|
-| CC                                         | CT | F | E | I | Ag | Dex | Int | FM | Soc |  |
-| h                                          |    |   |   |   |    |     | h   | h  |     |  |
+| SCHÉMA DE PROGRESSION DE L'ASTROMANCIEN |    |   |   |   |    |     |     |    |     |
+|-----------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                      | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                       |    |   |   | ③ | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -73,13 +73,13 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 **Possessions :** grimoire, bâton, guide de l'observateur des étoiles
 
-#### **Astromancien – Argent 4**
+#### ② **Astromancien – Argent 4**
 
 **Compétences :** Calme, Intimidation, Langue (Bataille), Ragot, Recherche, Savoir (Astronomie) **Talents :** Détection d'artefact, Magie des Arcanes (Cieux), Sens de l'orientation, Sixième sens
 
 **Possessions :** télescope cérémoniel, licence magique, robe fonctionnelle, sextant
 
-#### **Grand Astromancien – Or 1**
+#### ③ **Grand Astromancien – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Orientation, Savoir (Prophétie)
 
@@ -87,7 +87,7 @@ Chaque magister porte un bâton, généralement surmonté d'un télescope orneme
 
 **Possessions :** apprenti, sphère armillaire ou planétaire de valeur, cheval de guerre léger, objet magique, robe ordinaire
 
-#### **Seigneur Céleste – Or 2**
+#### ④ **Seigneur Céleste – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vision nocturne, Volonté de fer
 

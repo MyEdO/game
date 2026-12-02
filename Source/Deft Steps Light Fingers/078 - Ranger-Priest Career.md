@@ -20,7 +20,7 @@ The Ranger-Priests of Taal are men and women who eschew civilisation to devote t
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     | h  |     |
+|    |    |   | h | ③ | h  |     | ④   | h  | ②   |
 
 ## **Career Path**
 
@@ -32,17 +32,19 @@ Perception, *Pray*, Ranged (Bow)
 
 **Talents:** Bless (Taal), Holy Visions, Orientation, Rover **Trappings:** Bow and 10 arrows, Cloak, Religious Symbol (Taal), Sturdy Boots
 
- **Ranger-Priest– Brass 5 Skills:** Heal, Intimidate, Melee (Basic), Navigation, Stealth (Rural), Track
+#### ② **Ranger-Priest– Brass 5**
+
+**Skills:** Heal, Intimidate, Melee (Basic), Navigation, Stealth (Rural), Track
 
 **Talents:** Etiquette (Taal), Invoke (Taal), Strider (Any) **Trappings:** Backpack, Bedroll, Book (Taal), Hand
 
 Weapon
 
-#### **High Priest— Silver 4**
+#### ③ **High Priest— Silver 4**
 
 **Skills:** Animal Training (Any), Language (Any) **Talents:** Hardy, Pure Soul, Resistance (Any), Sure Shot **Trappings:** Initiate Follower, Religious Relic
 
-#### **Vice-Heirarch – Gold 1**
+#### ④ **Vice-Heirarch – Gold 1**
 
 **Skills:** Language (Any), Stealth (Urban)
 

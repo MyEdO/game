@@ -62,7 +62,7 @@ function idsDePremierNiveau(): Porteur[] {
 const FLIPPES_V_FLIP_CONFIG = [
   'ambiance', 'arcane-phenomena', 'crew-morale', 'crew-test-types', 'details',
   'disponibilite', 'donnees.manifest', 'grapple', 'land-cargo', 'localisation', 'mass-battle',
-  'progression-schemas.derived', 'river-navigation', 'river-perils', 'sea-cargo', 'sea-events',
+  'river-navigation', 'river-perils', 'sea-cargo', 'sea-events',
   'sea-navigation', 'sea-perils', 'sea-weather', 'ship-construction', 'sizes', 'water-exposure',
   'weather',
   // #1467 L1b V-FLIP-TABLE (2026-08-28) — 13 racines-objet UNIQUES : l'instrument de mesure les classe

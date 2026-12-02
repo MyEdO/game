@@ -232,7 +232,7 @@ En général, les Frères Loups mènent une vie solitaire, mais ils se rassemble
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ③ | ④  |     |     | ②  |     |
 
 ### **Évolution de Carrière**
 
@@ -246,7 +246,7 @@ Résistance, Savoir (Ulric), *Survie en extérieur*
 
 **Possessions :** arme simple, haillons
 
-#### **Frère Loup – Bronze 0**
+#### ② **Frère Loup – Bronze 0**
 
 **Compétences :** Athlétisme, Discrétion (Rurale), Esquive,
 
@@ -258,7 +258,7 @@ Savoir (Bêtes), Savoir (Herbes)
 
 **Possessions :** arme simple, haillons
 
-#### **Compagnon Loup – Bronze 0**
+#### ③ **Compagnon Loup – Bronze 0**
 
 **Compétences :** Orientation, Perception, Pistage
 
@@ -266,7 +266,7 @@ Savoir (Bêtes), Savoir (Herbes)
 
 l'orientation, Voyageur aguerri **Possessions :** arme simple, haillons
 
-#### **Grand Loup – Bronze 0**
+#### ④ **Grand Loup – Bronze 0**
 
 **Compétences :** Natation, Soin aux animaux
 

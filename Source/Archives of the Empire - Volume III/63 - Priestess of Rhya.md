@@ -20,11 +20,11 @@ Priestesses of Rhya live amongst the common folk. They wander between farms, vil
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   |    |     |     | h  | h   |
+|    |    |   | h | ④ |    | ③   | ②   | h  | h   |
 
 ## **Career Path**
 
-#### **Initiate — Brass 2**
+#### h **Initiate — Brass 2**
 
 **Skills:** Animal Care, Charm Animal, Endurance, Gossip, Intuition, Lore (Local), Lore (Theology), Outdoor Survival, Perception, *Pray*
 
@@ -32,7 +32,7 @@ Priestesses of Rhya live amongst the common folk. They wander between farms, vil
 
 **Trappings:** Practical Tunic and Robes, Symbol of Rhya (wheatsheaf or spiral)
 
-#### **Priestess — Silver 1**
+#### ② **Priestess — Silver 1**
 
 **Skills:** Charm, Cool, Entertain (Singing), Heal, Intimidate, Lore (Herbs),
 
@@ -40,7 +40,7 @@ Priestesses of Rhya live amongst the common folk. They wander between farms, vil
 
 **Trappings:** Carved Staff, Healing Poultice, Trade Tools (Herbalist)
 
-#### **High Priestess — Silver 3**
+#### ③ **High Priestess — Silver 3**
 
 **Skills:** Entertain (Storytelling), Leadership, Lore (Spirits), Stealth (Rural)
 
@@ -48,7 +48,7 @@ Priestesses of Rhya live amongst the common folk. They wander between farms, vil
 
 **Trappings:** Entourage of Priestesses and/or Initiates, Quality Robes, Sacred Site
 
-#### **Green Watcher — Silver 5**
+#### ④ **Green Watcher — Silver 5**
 
 **Skills:** Lore (Medicine), Navigation
 

@@ -57,7 +57,12 @@
 // `node scripts/raw/reparer-titres-de-niveau.mjs <id>`. Le prédicat est celui de la réparation
 // (`lib/titres-de-niveau.mjs`), importé, jamais redit. Un livre qui porte des titres de niveau et dont le
 // `niveauDeSection` (`_lib.mjs#niveauDeSectionDe`) est 4 ou plus rougit aussi : un titre de niveau
-// n'ouvre jamais une section.
+// n'ouvre jamais une section. Chaque titre porte le glyphe de son niveau (`h`/`H`, `②`, `③`, `④`) et
+// les niveaux d'un fichier suivent le cycle 1→2→3→4 (#5362, `rupturesDeCycle`) : une table de schéma de
+// progression ramène l'attendu au niveau 1, sinon l'attendu est le successeur — le geste est
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un cycle TRONQUÉ en fin de carrière (titre
+// perdu ou illisible avant le schéma suivant) échappe à cette garde : seul le témoin PDF le voit,
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id> --check`, local (aucun PDF suivi, aucune gate).
 //
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
@@ -75,6 +80,7 @@ import { BOOKS, readText } from './_lib.mjs'
 import { cleDeSite, ecartDuVolet, phraseDeNaissance, remedeDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
 import {
+  estLigneDeTable,
   estSeparateur,
   graphieDeChapitre,
   graphieDuFichier,
@@ -99,7 +105,7 @@ import {
 } from './_lib.mjs'
 import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
-import { MARQUE, titresDeNiveau } from './lib/titres-de-niveau.mjs'
+import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
@@ -168,7 +174,7 @@ export function formeDeLigne1(ligne) {
  *  titre imprimé ? Ces noms polluent l'index et rendent la réf de chapitre illisible. */
 export const estNomDeSignet = (titre) => titre.startsWith('_') || /^sans titre$/i.test(titre.trim())
 
-/** La ligne DÉBARRASSÉE de ses ancres de page (une table ouverte par une ancre reste une table). */
+/** La ligne DÉBARRASSÉE de ses ancres de page. */
 const sansAncres = (ligne) => ligne.replace(ANCRE_PAGE, '')
 
 /**
@@ -187,7 +193,7 @@ export function comptesDeTables(texte) {
     bloc = []
   }
   for (const l of lignes) {
-    if (sansAncres(l).trim().startsWith('|')) bloc.push(sansAncres(l))
+    if (estLigneDeTable(l)) bloc.push(sansAncres(l))
     else clore()
   }
   clore()
@@ -469,16 +475,21 @@ export function titresSoudesAll(dossiers = dossiersFR(), aTitres = livresATitres
 /**
  * Les ROUGES de la famille `titre-de-niveau` d'UN dossier — PUR : chaque titre de niveau de carrière
  * hors forme canonique, à sa ligne, puis, si le dossier en porte et que le `niveauDeSection` de son
- * livre est la profondeur de la marque canonique ou plus, le dossier lui-même. `{ fichier, ref }`.
+ * livre est la profondeur de la marque canonique ou plus, le dossier lui-même ; chaque rupture du
+ * CYCLE de glyphes d'un fichier (`rupturesDeCycle`, #5362). `{ fichier, ref }`.
  * @param {string} dir @param {{ nom: string, texte: string }[]} fichiers @param {number} niveauDeSection
  * @returns {import('../guards/lib/stock.mjs').Site[]}
  */
 export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection) {
   let porte = false
   const out = fichiers.flatMap(({ nom, texte }) => {
+    const fichier = `${dir}/${nom}`
     const titres = titresDeNiveau(texte)
     porte ||= titres.length > 0
-    return titres.filter((t) => t.site).map((t) => ({ fichier: `${dir}/${nom}`, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` }))
+    return [
+      ...titres.filter((t) => t.site).map((t) => ({ fichier, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` })),
+      ...rupturesDeCycle(texte).map((r) => ({ fichier, ref: `l.${r.ligne} ${r.motif} : ${r.texte.trim().slice(0, 60)}` })),
+    ]
   })
   if (porte && niveauDeSection >= MARQUE.length) out.push({ fichier: dir, ref: `niveauDeSection ${niveauDeSection} : un titre de niveau de carrière ${MARQUE} y ouvrirait une section` })
   return out
@@ -614,7 +625,7 @@ function main() {
   // TITRES DE NIVEAU : rouge nommé, jamais stocké — son geste est `node scripts/raw/reparer-titres-de-niveau.mjs <id>`.
   const niveaux = titresDeNiveauAll(dossiers)
   if (niveaux.length) {
-    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id>) :`)
+    console.log(`TITRES DE NIVEAU DE CARRIÈRE — ${niveaux.length} site(s) (geste : node scripts/raw/reparer-titres-de-niveau.mjs <id> pour la forme, node scripts/raw/reparer-schemas-de-progression.mjs <id> pour le glyphe) :`)
     for (const t of niveaux) console.log(`  ${t.fichier} — ${t.ref}`)
   }
 

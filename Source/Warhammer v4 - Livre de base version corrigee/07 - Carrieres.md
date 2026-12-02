@@ -10,7 +10,7 @@ Votre Carrière correspond à votre travail lorsque vous n'êtes pas en expédit
 
 # **CLASSES**
 
-**CC CT F E I Ag Dex Int FM Soc** h h h On trouve un résumé de chaque Classe dans le **Chapitre 2 : Personnage** à la page 30. Les Classes permettent de classer les Carrières en groupes facilement reconnaissables. Elles ont également un impact sur le développement du Personnage, fournissent un équipement de départ lors de la création de Personnage (voir page 37), influencent la façon dont vous pouvez changer de Carrière (voir **Changer de Carrière** à la page 48). Certaines Classes ont accès à différentes Activités – que vous pouvez entreprendre entre deux aventures : pour plus de détail à ce sujet, voir **Chapitre 6 : Entre deux Aventures**.
+On trouve un résumé de chaque Classe dans le **Chapitre 2 : Personnage** à la page 30. Les Classes permettent de classer les Carrières en groupes facilement reconnaissables. Elles ont également un impact sur le développement du Personnage, fournissent un équipement de départ lors de la création de Personnage (voir page 37), influencent la façon dont vous pouvez changer de Carrière (voir **Changer de Carrière** à la page 48). Certaines Classes ont accès à différentes Activités – que vous pouvez entreprendre entre deux aventures : pour plus de détail à ce sujet, voir **Chapitre 6 : Entre deux Aventures**.
 
 ### CLASSES
 
@@ -38,9 +38,9 @@ La Carrière de votre Personnage va influer sur son gain en expérience. Chaque 
 
 # **Augmentation de Caractéristique**
 
-Chaque Carrière possède son propre *Schéma de Progression* qui régit ses Augmentations de Caractéristique. Le Schéma de Progression indique les 10 Caractéristiques de votre Personnage, 3 marquées d'une h, 1 marquée de sur un fond cuivré, 1 marquée avec un sur un fond argenté et la dernière d'un sur un fond or.
+Chaque Carrière possède son propre *Schéma de Progression* qui régit ses Augmentations de Caractéristique. Le Schéma de Progression indique les 10 Caractéristiques de votre Personnage, 3 marquées d'une h, 1 marquée de ② sur un fond cuivré, 1 marquée avec un ③ sur un fond argenté et la dernière d'un ④ sur un fond or.
 
-Les Caractéristiques marquées d'une h sont celles que vous pouvez Augmenter au premier Niveau de Carrière. Lorsque vous atteignez le deuxième niveau d'une Carrière, vous pouvez, en plus, augmenter la Caractéristique marquée de . Lorsque vous atteignez le troisième niveau, la Caractéristique marquée d'un devient elle aussi disponible. Enfin, lorsque vous atteignez le quatrième et dernier niveau d'une Carrière, la Caractéristique marquée d'un peut être augmentée.
+Les Caractéristiques marquées d'une h sont celles que vous pouvez Augmenter au premier Niveau de Carrière. Lorsque vous atteignez le deuxième niveau d'une Carrière, vous pouvez, en plus, augmenter la Caractéristique marquée de ②. Lorsque vous atteignez le troisième niveau, la Caractéristique marquée d'un ③ devient elle aussi disponible. Enfin, lorsque vous atteignez le quatrième et dernier niveau d'une Carrière, la Caractéristique marquée d'un ④ peut être augmentée.
 
 **Le coût en PX d'une Augmentation de Caractéristique est indiqué dans le tableau de** *Coût des Augmentations de Caractéristique et Compétence***, et dépend du nombre d'Augmentations de Caractéristique déjà achetées pour cette dernière.**
 

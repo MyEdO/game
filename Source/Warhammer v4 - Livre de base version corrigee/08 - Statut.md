@@ -164,7 +164,7 @@ Le brouillard et les émeutes sont légendaires à Altdorf. Peutêtre est-ce dû
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   |    |     | h   |    | h   |
+| ③  | h  |   |   | ④ | ②  |     | h   |    | h   |
 
 # **Évolution de Carrière**
 
@@ -174,7 +174,7 @@ Le brouillard et les émeutes sont légendaires à Altdorf. Peutêtre est-ce dû
 
 **Talents :** Baratiner, Faire la manche, Lire/Écrire, Sociable **Possessions :** nécessaire d'écriture, marteau et clous, pile de prospectus
 
-#### **Agitateur – Bronze 2**
+#### ② **Agitateur – Bronze 2**
 
 **Compétences :** Calme, Commandement, Divertissement
 
@@ -186,7 +186,7 @@ Orateur
 
 **Possessions :** veste en cuir
 
-#### **Fauteur de Troubles – Bronze 3**
+#### ③ **Fauteur de Troubles – Bronze 3**
 
 **Compétences :** Athlétisme, Corps à corps (Bagarre),
 
@@ -194,7 +194,7 @@ Intimidation, Perception **Talents :** Combat déloyal, Fuite !, Menteur, Pas de
 
 **Possessions :** arme simple, Pamphlétaire
 
-#### **Démagogue – Bronze 5**
+#### ④ **Démagogue – Bronze 5**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Héraldique) **Talents :** Affable, Grand orateur, Intrigant, Savoir-vivre (au choix) **Possessions :** 3 Pamphlétaires, mécène, presse à imprimer, chapeau impressionnant
 
@@ -225,7 +225,7 @@ Les guildes de nains n'acceptent pas les humains en général, et les nains ont 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   |    | h   |     |    |     |
+|    |    | h | h |   |    | h   | ④   | ③  | ②   |
 
 # **Évolution de Carrière**
 
@@ -237,7 +237,7 @@ Les guildes de nains n'acceptent pas les humains en général, et les nains ont 
 
 fort **Possessions :** craie, pourpoint en cuir, 1d10 chiffons
 
-#### **Artisan – Argent 1**
+#### ② **Artisan – Argent 1**
 
 **Compétences :** Charme, Langue (guilde), Marchandage,
 
@@ -245,7 +245,7 @@ Perception, Savoir (Région), Ragot **Talents :** Costaud, Doigts de fée, Négo
 
 **Possessions :** licence de guilde, outils de profession
 
-#### **Maître artisan – Argent 3**
+#### ③ **Maître artisan – Argent 3**
 
 **Compétences :** Commandement, Intuition, Recherche, Signes secrets (guilde)
 
@@ -253,7 +253,7 @@ Perception, Savoir (Région), Ragot **Talents :** Costaud, Doigts de fée, Négo
 
 **Possessions :** apprenti, atelier
 
-#### **Maître de guilde – Or 1**
+#### ④ **Maître de guilde – Or 1**
 
 **Compétences :** Intimidation, Subornation
 
@@ -278,7 +278,7 @@ Les Bourgeois font partie d'une classe croissante de citoyens disposant à la fo
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     | h   |    | h   |
+|    |    |   |   | ② | h  | ③   | h   | ④  | h   |
 
 # **Évolution de Carrière**
 
@@ -292,7 +292,7 @@ Les Bourgeois font partie d'une classe croissante de citoyens disposant à la fo
 
 **Possessions :** bonnes chaussures, hébergement
 
-#### **Bourgeois – Argent 2**
+#### ② **Bourgeois – Argent 2**
 
 **Compétences :** Corps à corps (Bagarre), Évaluation, Musicien
 
@@ -302,11 +302,11 @@ Sociable
 
 **Possessions :** maison de ville, serviteur, plume et encre
 
-#### **Conseiller municipal – Argent 5**
+#### ③ **Conseiller municipal – Argent 5**
 
 **Compétences :** Calme, Perception, Recherche, Savoir (Loi) **Talents :** Coopératif, Lire/Écrire, Orateur, Suborneur **Possessions :** diligence et cocher, maison de ville
 
-#### **Bourgmestre – Or 1**
+#### ④ **Bourgmestre – Or 1**
 
 **Compétences :** Intimidation, Savoir (Politique)
 
@@ -337,7 +337,7 @@ Les Enquêteurs sont quelquefois embauchés afin de résoudre des mystères qu'i
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h | h  |     | h   |    |     |
+|    |    |   |   | h | h  | ③   | h   | ④  | ②   |
 
 # **Évolution de Carrière**
 
@@ -353,7 +353,7 @@ Vivacité
 
 encre
 
-#### **Enquêteur – Argent 2**
+#### ② **Enquêteur – Argent 2**
 
 **Compétences :** Corps à corps (Bagarre), Crochetage, Escamotage, Esquive, Résistance à l'alcool, Savoir (Loi) **Talents :** Discret, Persévérant, Perspicace, Savoir-
 
@@ -363,7 +363,7 @@ vivre (au choix)
 
 crochetage, veste en cuir
 
-#### **Maître Enquêteur – Argent 3**
+#### ③ **Maître Enquêteur – Argent 3**
 
 **Compétences :** Commandement, Évaluation, Savoir
 
@@ -373,7 +373,7 @@ crochetage, veste en cuir
 
 **Possessions :** assistant, bureau
 
-#### **Détective – Argent 5**
+#### ④ **Détective – Argent 5**
 
 **Compétences :** Intimidation, Savoir (au choix)
 
@@ -406,7 +406,7 @@ Les Marchands partagent une certaine affinité avec les aventuriers, et bien sou
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     |     | h  | h   |
+| ④  |    |   |   | ③ | h  |     | ②   | h  | h   |
 
 # **Évolution de Carrière**
 
@@ -418,13 +418,13 @@ Les Marchands partagent une certaine affinité avec les aventuriers, et bien sou
 
 **Possessions :** boulier, mule et charrette, bâche de toile, 3d10 pistoles d'argent
 
-#### **Marchand – Argent 5**
+#### ② **Marchand – Argent 5**
 
 **Compétences :** Évaluation, Intuition, Langue (au choix), Langue (Guilde), Perception, Savoir (Région).
 
 **Talents :** Escroquer, Perspicace, Savoir-vivre (guilde), Suborneur **Possessions :** bateau de transport fluvial *ou* 2 chariots, licence de guilde, 20 CO
 
-#### **Maître Marchand – Or 1**
+#### ③ **Maître Marchand – Or 1**
 
 **Compétences :** Calme, Langage (Classique), Orientation,
 
@@ -436,7 +436,7 @@ Vivacité
 
 **Possessions :** hôtel particulier avec des serviteurs, entrepôt, 100 CO
 
-#### **Prince Marchand – Or 3**
+#### ④ **Prince Marchand – Or 3**
 
 **Compétences :** Intimidation, Savoir (au choix) **Talents :** Chanceux, Intrigant, Nanti, Volonté de fer
 
@@ -455,7 +455,7 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     |    | h   |
+| ③  |    |   | h | ④ | h  |     |     | ②  | h   |
 
 # **Évolution de Carrière**
 
@@ -465,7 +465,7 @@ Les Mendiants, pour la plupart orphelins, échouent dans les rues après avoir e
 
 **Possessions :** couverture de mauvaise qualité, tasse
 
-#### **Mendiant – Bronze 2**
+#### ② **Mendiant – Bronze 2**
 
 **Compétences :** Divertissement (Interprétation), Divertissement (au choix), Escamotage, Marchandage,
 
@@ -477,13 +477,13 @@ vivre (Criminels)
 
 **Possessions :** béquille, bol
 
-#### **Maître Mendiant – Bronze 4**
+#### ③ **Maître Mendiant – Bronze 4**
 
 **Compétences :** Commandement, Emprise sur les animaux**,**  Savoir (Région), Signes secrets (Vagabond)
 
 **Talents :** Baratiner, Combat déloyal, Dur à cuire, Pas de côté **Possessions :** nécessaire de déguisement, planque, disciple indigent
 
-#### **Roi des Mendiants – Argent 2**
+#### ④ **Roi des Mendiants – Argent 2**
 
 **Compétences :** Intimidation, Subornation
 
@@ -522,7 +522,7 @@ Tous les Miliciens ne sont pas malhonnêtes, mais ceux qui ont une certaine éth
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   |    |     |     |    | h   |
+| h  |    | h |   | ③ |    |     | ④   | ②  | h   |
 
 # **Évolution de Carrière**
 
@@ -534,13 +534,13 @@ Tous les Miliciens ne sont pas malhonnêtes, mais ceux qui ont une certaine éth
 
 **Possessions :** arme simple, veste en cuir, uniforme
 
-#### **Milicien – Argent 1**
+#### ② **Milicien – Argent 1**
 
 **Compétences :** Charme, Calme, Intimidation, Intuition,
 
 Ragot, Savoir (Région) **Talents :** Criminel, Effraction, Sprinter, Vision nocturne **Possessions :** lanterne et perche, huile de lampe, insigne en cuivre
 
-#### **Sergent de la Milice – Argent 3**
+#### ③ **Sergent de la Milice – Argent 3**
 
 **Compétences :** Commandement, Divertissement (Narration),
 
@@ -548,7 +548,7 @@ Marchandage, Savoir (Loi) **Talents :** Désarmer, Flairer les ennuis, Sans peur
 
 **Possessions :** plastron, heaume, symbole de grade
 
-#### **Capitaine de la Milice – Or 1**
+#### ④ **Capitaine de la Milice – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Politique)
 
@@ -577,7 +577,7 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  | h  |   |   |   |    |     |     | h  |     |
+| h  | h  | ④ | ② | ③ |    |     |     | h  |     |
 
 # **Évolution de Carrière**
 
@@ -589,7 +589,7 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 **Possessions :** fronde et munitions, sac, petit chien féroce
 
-#### **Ratier – Argent 1**
+#### ② **Ratier – Argent 1**
 
 **Compétences :** Marchandage, Perception, Piégeage, Ragot, Savoir (Poison), Soin aux animaux,
 
@@ -597,13 +597,13 @@ Si vous voulez jouer un Personnage qui sait ce que sont ces « trop gros » ou �
 
 **Possessions :** piège à animaux, perche pour attraper les rats morts
 
-#### **Égoutier – Argent 2**
+#### ③ **Égoutier – Argent 2**
 
 **Compétences :** Calme, Escalade, Esquive, Projectiles (Arbalète de poing)
 
 **Talents :** Bonnes jambes, Cœur vaillant, Dur à cuire, Rat d'égout **Possessions :** lanterne darvish, arme simple, veste en cuir
 
-#### **Exterminateur – Argent 3**
+#### ④ **Exterminateur – Argent 3**
 
 **Compétences :** Commandement, Pistage **Talents :** Menaçant, Obstiné, Robuste, Sans peur
 
@@ -634,7 +634,7 @@ Attirer les mécènes appropriés n'est pas toujours chose facile, et c'est la r
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h |    | h   |     |    |     |
+|    |    | h |   | h |    | h   | ④   | ③  | ②   |
 
 # **Évolution de Carrière**
 
@@ -644,13 +644,13 @@ Attirer les mécènes appropriés n'est pas toujours chose facile, et c'est la r
 
 **Talents :** Artiste, Infatigable, Persévérant, Vivacité **Possessions :** brosse *ou* ciseau *ou* plume d'oie
 
-#### **Artiste – Argent 3**
+#### ② **Artiste – Argent 3**
 
 **Compétences :** Escalade, Intuition, Langue (Classique), Marchandage, Métier (Matériel artistique), Pari
 
 **Talents :** Criminel, Doigts de fée, Noctambule, Sociable **Possessions :** besace contenant des outils de la profession (Artiste)
 
-#### **Artiste de renom – Argent 5**
+#### ③ **Artiste de renom – Argent 5**
 
 **Compétences :** Charme, Commandement, Savoir (Art), Savoir (Héraldique)
 
@@ -658,7 +658,7 @@ Attirer les mécènes appropriés n'est pas toujours chose facile, et c'est la r
 
 **Possessions :** apprenti, atelier (Artiste), mécène
 
-#### **Maestro – Or 2**
+#### ④ **Maestro – Or 2**
 
 **Compétences :** Chevaucher (Cheval), Recherche **Talents :** Ambidextre, Caïd, Lire/Écrire, Magnum Opus **Possessions :** 3 étudiants, bibliothèque (Art), grand atelier (Artiste)
 
@@ -683,7 +683,7 @@ Si quelque chose d'anormal ou de dangereux se produit sur le domaine de leur emp
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+|    |    |   | h | h | h  |     | ③   | ④  | ②   |
 
 # **Évolution de Carrière**
 
@@ -697,7 +697,7 @@ Sociable
 
 **Possessions :** nécessaire d'écriture
 
-#### **Conseiller – Argent 4**
+#### ② **Conseiller – Argent 4**
 
 **Compétences :** Calme, Charme, Évaluation, Intuition, Pari,
 
@@ -707,7 +707,7 @@ Savoir (Région)
 
 **Possessions :** livrée
 
-#### **Consultant – Or 1**
+#### ③ **Consultant – Or 1**
 
 **Compétences :** Commandement, Divertissement (Narration),
 
@@ -717,7 +717,7 @@ Langue (au choix), Savoir (au choix)
 
 **Possessions :** vêtements de qualité, assistant
 
-#### **Chancelier – Or 3**
+#### ④ **Chancelier – Or 3**
 
 **Compétences :** Chevaucher (Cheval), Savoir (Héraldique) **Talents :** Affable, Caïd, Escroquer, Présence imposante **Possessions :** cheval de selle avec selle et harnais, costume luxueux et d'excellente qualité, suite de Conseillers et d'Assistants
 
@@ -744,7 +744,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   | h | h  |     |     |    |     |
+| h  | ②  | ③ |   | h | h  |     |     | ④  |     |
 
 # **Évolution de Carrière**
 
@@ -754,7 +754,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 **Talents :** Battement, Distraire, Feinte, Pas de côté **Possessions :** arme de base ou rapière, besace contenant des vêtements et 1d10 bandages
 
-#### **Duelliste – Argent 5**
+#### ② **Duelliste – Argent 5**
 
 **Compétences :** Calme, Charme, Corps à corps (Parade), Métier (Armurier), Pari, Projectiles (Poudre noire)
 
@@ -762,7 +762,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 **Possessions :** main gauche *ou* brise-épée, pistolet avec poudre et munitions
 
-#### **Maître duelliste – Or 1**
+#### ③ **Maître duelliste – Or 1**
 
 **Compétences :** Commandement, Corps à corps (Base), Intimidation, Représentation (Acrobatie)
 
@@ -770,7 +770,7 @@ Les Duellistes, qu'ils soient expérimentés ou novices, parcourent l'Empire à 
 
 **Possessions :** arme simple, fidèle main gauche, 2 épées d'entraînement en bois, rapière de qualité
 
-#### **Champion de Justice – Or 3**
+#### ④ **Champion de Justice – Or 3**
 
 **Compétences :** Corps à corps (au choix), Savoir (Loi) **Talents :** Frappe blessante, Frappe réactive, Maîtrise du
 
@@ -803,7 +803,7 @@ Les Émissaires voyagent énormément, croisent le chemin de très nombreuses pe
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     |    | h   |
+|    |    |   | h | ③ | h  |     | ②   | ④  | h   |
 
 # **Évolution de Carrière**
 
@@ -815,7 +815,7 @@ Les Émissaires voyagent énormément, croisent le chemin de très nombreuses pe
 
 **Possessions :** veste en cuir, livrée, étui à parchemin
 
-#### **Émissaire – Argent 4**
+#### ② **Émissaire – Argent 4**
 
 **Compétences :** Art (Écriture), Calme, Marchandage, Ragot,
 
@@ -825,13 +825,13 @@ Savoir (Politique), Subornation
 
 **Possessions :** plume et encre, 10 feuilles de parchemin
 
-#### **Diplomate – Or 2**
+#### ③ **Diplomate – Or 2**
 
 **Compétences :** Commandement, Intimidation, Langue (au choix), Orientation
 
 **Talents :** Intrigant, Négociateur, Noctambule, Sociable **Possessions :** assistant, carte,vêtements de qualité
 
-#### **Ambassadeur – Or 5**
+#### ④ **Ambassadeur – Or 5**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Noblesse, Perspicace, Présence imposante, Suborneur
 
@@ -854,7 +854,7 @@ On trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisa
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  |     |     | h  | h   |
+| ②  |    |   |   | ③ | h  |     | ④   | h  | h   |
 
 # **Évolution de Carrière**
 
@@ -864,7 +864,7 @@ On trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisa
 
 **Possessions :** bâtonnet de fusain, besace contenant 2 tenues vestimentaires différentes et une cape à capuchon
 
-#### **Espion – Argent 3**
+#### ② **Espion – Argent 3**
 
 **Compétences :** Corps à corps (Base), Divertissement (Interprétation), Escalade, Escamotage, Intuition, Signes Secrets (au choix)
 
@@ -872,13 +872,13 @@ On trouve, un peu partout dans le Vieux Monde, des Espions au service d'organisa
 
 **Possessions :** arme simple, informateur, nécessaire de déguisement, réseau d'informateurs, télescope
 
-#### **Agent secret – Or 1**
+#### ③ **Agent secret – Or 1**
 
 **Compétences :** Commandement, Dressage (Pigeon), Langue (au choix), Soin aux animaux
 
 **Talents :** Attirant, Imitation, Maître en déguisement, Menteur **Possessions :** livre (Cryptographie), réseau d'espions et d'informateurs, pigeons voyageurs, plume et encre
 
-#### **Maître Espion – Or 4**
+#### ④ **Maître Espion – Or 4**
 
 **Compétences :** Recherche, Savoir (au choix) **Talents :** Affable, Intrigant, Suborneur, Tour des souvenirs
 
@@ -901,7 +901,7 @@ Les Intendants ne quittent leur domaine que s'ils y sont obligés par devoir. Ce
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   |    |     |     | h  |     |
+| ②  |    | h | h |   |    |     | ④   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -913,7 +913,7 @@ Les Intendants ne quittent leur domaine que s'ils y sont obligés par devoir. Ce
 
 **Possessions :** clefs, lanterne, huile de lampe, livrée
 
-#### **Intendant – Argent 3**
+#### ② **Intendant – Argent 3**
 
 **Compétences :** Chevaucher (Cheval), Corps à corps (Base), Natation, Projectiles (Arc), Survie en extérieur, Soin aux animaux **Talents :** Affinité avec les animaux, Bon marcheur (au choix),
 
@@ -921,11 +921,11 @@ Nomade, Savoir-vivre (Serviteurs)
 
 **Possessions :** arme simple *ou* arc avec 10 flèches, cheval de selle avec selle et harnais, veste en cuir
 
-#### **Sénéchal – Or 1**
+#### ③ **Sénéchal – Or 1**
 
 **Compétences :** Charme, Commandement, Ragot, Subornation **Talents :** Coopératif, Escroquer, Lire/Écrire, Numismate **Possessions :** plastron, bâton cérémoniel de fonction, équipe d'Intendants et de Gardiens
 
-#### **Gouverneur – Or 3**
+#### ④ **Gouverneur – Or 3**
 
 **Compétences :** Évaluation, Langue (au choix)
 
@@ -954,7 +954,7 @@ Le MJ doit bien réfléchir avant de permettre à l'un de ses Joueurs de choisir
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   | h |    | h   |     |    |     |
+| h  |    |   |   | h |    | h   | ③   | ④  | ②   |
 
 # **Évolution de Carrière**
 
@@ -964,19 +964,19 @@ Le MJ doit bien réfléchir avant de permettre à l'un de ses Joueurs de choisir
 
 **Talents :** Chanceux, Lire/Écrire, Noblesse, Savoir-vivre (Nobles) **Possessions :** costume de cour, fleuret *ou* miroir à main, bijoux valant 3d10 CO, serviteur personnel
 
-#### **Noble – Or 3**
+#### ② **Noble – Or 3**
 
 **Compétences :** Charme, Chevaucher (Cheval), Corps à corps (Parade), Langue (Classique), Ragot, Savoir (Région) **Talents :** Affable, Attirant, Noctambule, Suborneur
 
 **Possessions :** 4 employés de maison, costume de cour, luxueux costume de cour, cheval de selle avec selle et harnais *ou* diligence, main gauche *ou* cape de qualité, bijoux valant 50 CO
 
-#### **Magnat – Or 5**
+#### ③ **Magnat – Or 5**
 
 **Compétences :** Intuition, Langue (au choix), Perception, Savoir (Politique)
 
 **Talents :** Imperturbable, Intrigant, Négociateur, Orateur **Possessions :** 2 ensembles de luxueux costumes de cour, 200 CO, fief, bijoux valant 200 CO, chevalière
 
-#### **Noble Seigneur – Or 7**
+#### ④ **Noble Seigneur – Or 7**
 
 **Compétences :** Pistage, Savoir (au choix)
 
@@ -1009,7 +1009,7 @@ Un Serviteur peut être réquisitionné pour accompagner son employeur lorsque c
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+|    |    | h | h | ② | h  |     | ③   |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -1021,7 +1021,7 @@ Un Serviteur peut être réquisitionné pour accompagner son employeur lorsque c
 
 **Possessions :** brosse pour le sol
 
-#### **Serviteur – Argent 3**
+#### ② **Serviteur – Argent 3**
 
 **Compétences :** Évaluation, Marchandage, Pari, Ragot,
 
@@ -1031,7 +1031,7 @@ Résistance à l'alcool, Soin aux animaux
 
 (Serviteurs) **Possessions :** livrée
 
-#### **Valet – Argent 5**
+#### ③ **Valet – Argent 5**
 
 **Compétences :** Calme, Charme, Intimidation, Savoir
 
@@ -1039,7 +1039,7 @@ Résistance à l'alcool, Soin aux animaux
 
 **Talents :** Affable, Coopératif, Escroquer, Résistance (Poison) **Possessions :** boîte à amadou, huile de lampe, lampe tempête, livrée de qualité
 
-#### **Régisseur – Or 1**
+#### ④ **Régisseur – Or 1**
 
 **Compétences :** Commandement, Corps à corps (Base) **Talents :** Lire/Écrire, Numismate, Perspicace, Savoir-vivre (au choix)
 
@@ -1064,7 +1064,7 @@ Un Cavalier en service dans l'Armée impériale ne va pas tout laisser tomber su
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   | h  |     |     |    |     |
+| h  | ②  | h |   | ③ | h  |     |     |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -1076,7 +1076,7 @@ foudroyants, Vigilance
 
 **Possessions :** veste en cuir, cheval de selle avec selle et harnais
 
-#### **Cavalier – Argent 4**
+#### ② **Cavalier – Argent 4**
 
 **Compétences :** Calme, Charme, Corps à corps (Cavalerie), Projectiles (Poudre noire), Ragot, Résistance à l'alcool **Talents :** Acrobaties équestres, Artilleur, Savoir-vivre
 
@@ -1084,7 +1084,7 @@ foudroyants, Vigilance
 
 **Possessions :** plastron, heaume, cheval de guerre léger avec selle et harnais, pistolet avec dix munitions, bouclier
 
-#### **Sergent de Cavalerie légère – Or 1**
+#### ③ **Sergent de Cavalerie légère – Or 1**
 
 **Compétences :** Commandement, Intimidation, Intuition, Savoir (Guerre)
 
@@ -1092,7 +1092,7 @@ foudroyants, Vigilance
 
 **Possessions :** écharpe (Symbole de fonction)
 
-#### **Officier de Cavalerie légère – Or 2**
+#### ④ **Officier de Cavalerie légère – Or 2**
 
 **Compétences :** Pari, Savoir (Héraldique)
 
@@ -1117,7 +1117,7 @@ Les Chevaliers peuvent être envoyés à l'aventure pour remplir une mission au 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h | h  |     |     |    |     |
+| ②  |    | h |   | h | h  |     |     | ③  | ④   |
 
 # **Évolution de Carrière**
 
@@ -1129,7 +1129,7 @@ Les Chevaliers peuvent être envoyés à l'aventure pour remplir une mission au 
 
 **Possessions :** veste en cuir, chemise de mailles, cheval de selle avec selle et harnais, bouclier, outils de la profession (Maréchal-ferrant)
 
-#### **Chevalier – Argent 5**
+#### ② **Chevalier – Argent 5**
 
 **Compétences :** Calme, Corps à corps (au choix), Esquive,
 
@@ -1139,7 +1139,7 @@ Voyageur aguerri
 
 **Possessions :** destrier avec selle et harnais, arme de Corps à corps (au choix), lance, armure de plates et heaume
 
-#### **Chevalier commandeur – Or 2**
+#### ③ **Chevalier commandeur – Or 2**
 
 **Compétences :** Charme, Commandement, Résistance à l'alcool, Savoir (Guerre)
 
@@ -1147,7 +1147,7 @@ Voyageur aguerri
 
 Seigneur de guerre **Possessions :** caparaçon, petite unité de Chevaliers
 
-#### **Chevalier du Cercle Intérieur – Or 4**
+#### ④ **Chevalier du Cercle Intérieur – Or 4**
 
 **Compétences :** Savoir (au choix), Signes secrets (Ordre chevaleresque)
 
@@ -1172,7 +1172,7 @@ Les Gardes peuvent intégrer l'aventure lorsque leur fonction est compromise. To
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   | h  |     |     |    |     |
+| h  |    | ③ | h | ② | h  |     | ④   |    |     |
 
 # **Évolution de Carrière**
 
@@ -1184,7 +1184,7 @@ Résistance à l'alcool **Talents :** Frappe assommante, Maîtrise des dés, Per
 
 Savoir-vivre (Serviteurs) **Possessions :** targe, veste en cuir, lampe tempête avec huile
 
-#### **Garde – Argent 2**
+#### ② **Garde – Argent 2**
 
 **Compétences :** Athlétisme, Calme, Corps à corps (Arme d'hast), Esquive, Intimidation, Projectiles (Arc)
 
@@ -1194,7 +1194,7 @@ Renversement
 
 **Possessions :** arc avec dix flèches, cotte de mailles, bouclier, lance
 
-#### **Garde d'honneur – Argent 3**
+#### ③ **Garde d'honneur – Argent 3**
 
 **Compétences :** Corps à corps (Deux mains), Guérison,
 
@@ -1204,7 +1204,7 @@ Langue (Bataille), Savoir (Savoir-vivre)
 
 **Possessions :** arme à deux mains *ou* hallebarde, heaume, uniforme
 
-#### **Garde officier – Argent 5**
+#### ④ **Garde officier – Argent 5**
 
 **Compétences :** Commandement, Savoir (Guerre)
 
@@ -1233,7 +1233,7 @@ Beaucoup de Gladiateurs arrivent dans ce métier parce qu'ils ont du talent ou s
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ② | ③  |     |     |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -1247,7 +1247,7 @@ Résistance
 
 **Possessions :** bandages, coup-de-poing en bronze, veste en cuir
 
-#### **Gladiateur – Argent 2**
+#### ② **Gladiateur – Argent 2**
 
 **Compétences :** Corps à corps (Base), Corps à corps (Fléau *ou* Deux mains), Intuition, Marchandage, Perception, Projectiles (Entraves)
 
@@ -1255,13 +1255,13 @@ Résistance
 
 **Possessions :** fléau *ou* arme à deux mains, arme simple, filet *ou* fouet, bouclier *ou* targe
 
-#### **Champion de fosse – Argent 5**
+#### ③ **Champion de fosse – Argent 5**
 
 **Compétences :** Ragot, Représentation (Combat), Résistance à l'alcool, Savoir (Anatomie)
 
 **Talents :** Désarmer, Maîtrise du combat, Menaçant, Robuste **Possessions :** heaume, plastron
 
-#### **Légende de la fosse – Or 2**
+#### ④ **Légende de la fosse – Or 2**
 
 **Compétences :** Charme, Projectiles (au choix)
 
@@ -1286,7 +1286,7 @@ Bien que beaucoup de Prêtres Guerriers restent dans l'armée, certains servent 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  |    | ② | h | ③ |    |     |     | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -1296,7 +1296,7 @@ Bien que beaucoup de Prêtres Guerriers restent dans l'armée, certains servent 
 
 **Possessions :** arme (Corps à corps au choix), livre (Religion), pourpoint en cuir, symbole religieux, toges
 
-#### **Prêtre Guerrier – Argent 2**
+#### ② **Prêtre Guerrier – Argent 2**
 
 **Compétences :** Charme, Corps à corps (au choix),
 
@@ -1308,13 +1308,13 @@ Projectiles (au choix)
 
 **Possessions :** arme (au choix), plastron
 
-#### **Prêtre sergent – Argent 3**
+#### ③ **Prêtre sergent – Argent 3**
 
 **Compétences :** Chevaucher (Cheval), Intuition, Perception, Soin aux animaux
 
 **Talents :** Âme pure, Cœur vaillant, Vigilance, Visions sacrées **Possessions :** cheval de guerre léger avec selle et harnais
 
-#### **Prêtre capitaine – Argent 4**
+#### ④ **Prêtre capitaine – Argent 4**
 
 **Compétences :** Résistance à l'alcool, Savoir (Guerre)
 
@@ -1345,7 +1345,7 @@ Les Soldats ont peu de temps libre, mais ont toujours des opportunités d'aventu
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  | ②  |   | h | ③ |    |     |     | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -1357,7 +1357,7 @@ Les Soldats ont peu de temps libre, mais ont toujours des opportunités d'aventu
 
 **Possessions :** dague, plastron en cuir, uniforme
 
-#### **Soldat – Argent 3**
+#### ② **Soldat – Argent 3**
 
 **Compétences :** Corps à corps (au choix), Pari, Projectiles (au choix), Ragot, Résistance à l'alcool, Survie en extérieur **Talents :** Coude-à-coude, Porte-Bouclier, Rechargement
 
@@ -1365,7 +1365,7 @@ rapide, Savoir-vivre (Soldats)
 
 **Possessions :** arme (au choix), heaume, plastron
 
-#### **Sergent – Argent 5**
+#### ③ **Sergent – Argent 5**
 
 **Compétences :** Commandement, Guérison, Intuition, Perception
 
@@ -1373,7 +1373,7 @@ rapide, Savoir-vivre (Soldats)
 
 **Possessions :** unité de recrues (Compagnie), symbole de grade
 
-#### **Officier – Or 1**
+#### ④ **Officier – Or 1**
 
 **Compétences :** Orientation, Savoir (Guerre)
 
@@ -1398,7 +1398,7 @@ Les Spadassins vivent grâce à leur intelligence et leurs muscles et ne sont g�
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   | h  |     |     |    |     |
+| h  | ③  |   | h | ② | h  |     |     |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -1412,7 +1412,7 @@ Marchandage, Ragot, Résistance
 
 **Possessions :** coup-de-poing en bronze, capuchon ou masque, veste en cuir
 
-#### **Spadassin – Argent 1**
+#### ② **Spadassin – Argent 1**
 
 **Compétences :** Charme, Chevaucher (Cheval), Corps à corps (Base), Intuition, Perception, Subornation
 
@@ -1420,7 +1420,7 @@ Marchandage, Ragot, Résistance
 
 **Possessions :** arme simple, chemise de mailles, cheval de selle avec selle et harnais, bouclier
 
-#### **Tueur à gages – Argent 4**
+#### ③ **Tueur à gages – Argent 4**
 
 **Compétences :** Calme, Escalade, Orientation, Projectiles (Lancer)
 
@@ -1428,7 +1428,7 @@ Marchandage, Ragot, Résistance
 
 **Possessions :** cape, couteaux de lancer, lacet étrangleur, Poison
 
-#### **Assassin – Or 1**
+#### ④ **Assassin – Or 1**
 
 **Compétences :** Divertissement (Interprétation), Projectiles (Arbalète)
 
@@ -1461,7 +1461,7 @@ Jouer un Tueur est une expérience unique, car votre Personnage veut mourir. Acc
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   |   |    |     |     | h  |     |
+| h  |    | h | ② | ④ | ③  |     |     | h  |     |
 
 # **Évolution de Carrière**
 
@@ -1473,7 +1473,7 @@ Jouer un Tueur est une expérience unique, car votre Personnage veut mourir. Acc
 
 (Tout), Tueur **Possessions :** flasque d'alcool, hache, honte, tatouages
 
-#### **Tueur de Géants – Bronze 2**
+#### ② **Tueur de Géants – Bronze 2**
 
 **Compétences :** Corps à corps (Deux mains), Évaluation, Intimidation, Langue (Bataille), Savoir
 
@@ -1483,7 +1483,7 @@ Renversement
 
 **Possessions :** bijou, grande hache, tête de troll
 
-#### **Tueur de Dragons – Bronze 2**
+#### ③ **Tueur de Dragons – Bronze 2**
 
 **Compétences :** Divertissement (Narration), Perception, Projectiles (Lancer), Savoir (Dragons)
 
@@ -1491,7 +1491,7 @@ Renversement
 
 **Possessions :** tête de géant, haches de lancer
 
-#### **Tueur de Démons – Bronze 2**
+#### ④ **Tueur de Démons – Bronze 2**
 
 **Compétences :** Intuition, Savoir (Chaos)
 
@@ -1520,7 +1520,7 @@ Les Chasseurs de primes, en fonction du criminel qu'ils recherchent, doivent que
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   | h  |     |     |    |     |
+| h  | ②  | ③ | h |   | h  |     | ④   |    |     |
 
 # **Évolution de Carrière**
 
@@ -1530,7 +1530,7 @@ Les Chasseurs de primes, en fonction du criminel qu'ils recherchent, doivent que
 
 **Possessions :** arme simple, veste en cuir, corde
 
-#### **Chasseur de primes – Argent 3**
+#### ② **Chasseur de primes – Argent 3**
 
 **Compétences :** Athlétisme, Intimidation, Pistage, Projectiles
 
@@ -1544,7 +1544,7 @@ Voyageur aguerri
 
 mandat d'arrêt, menottes
 
-#### **Maître Chasseur de primes – Argent 5**
+#### ③ **Maître Chasseur de primes – Argent 5**
 
 **Compétences :** Chevaucher (Cheval), Escalade, Natation,
 
@@ -1552,7 +1552,7 @@ Soin aux animaux **Talents :** Frappe précise, Maniement de deux armes, Sprinte
 
 Tir précis **Possessions** : chemise de mailles, cheval de selle et selle
 
-#### **Chasseur de primes vétéran – Or 1**
+#### ④ **Chasseur de primes vétéran – Or 1**
 
 **Compétences :** Conduite d'attelage, Savoir (Loi)
 
@@ -1579,7 +1579,7 @@ Les bons Cochers sont très recherchés pour des demandes inhabituelles, dangere
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   | h |   |    |     |     | h  |     |
+| ③  | h  |   | h | ④ | ②  |     |     | h  |     |
 
 # **Évolution de Carrière**
 
@@ -1593,7 +1593,7 @@ Persévérant, Voyageur aguerri
 
 **Possessions :** manteau et gants chauds, fouet
 
-#### **Cocher – Argent 2**
+#### ② **Cocher – Argent 2**
 
 **Compétences :** Intuition, Orientation, Projectiles (Poudre noire), Ragot, Résistance à l'alcool, Savoir (Région)
 
@@ -1601,7 +1601,7 @@ Persévérant, Voyageur aguerri
 
 #### veste en cuir, chapeau
 
-#### **Maître cocher – Argent 3**
+#### ③ **Maître cocher – Argent 3**
 
 **Compétences :** Dressage (Cheval), Intimidation, Langue (au choix), Savoir (Itinéraires)
 
@@ -1609,7 +1609,7 @@ Persévérant, Voyageur aguerri
 
 **Possessions :** cape de qualité, chemise de mailles, pistolet
 
-#### **Maître des routes – Argent 5**
+#### ④ **Maître des routes – Argent 5**
 
 **Compétences :** Charme, Commandement
 
@@ -1636,7 +1636,7 @@ Un Colporteur doté d'un tant soit peu d'ambition sera forcément intéressé pa
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   |    | h   |     | h  |     |
+|    |    |   | h | ③ |    | h   | ④   | h  | ②   |
 
 # **Évolution de Carrière**
 
@@ -1652,7 +1652,7 @@ Résistance, Survie en extérieur
 
 valeur de 2d10 sous de cuivre, tente
 
-#### **Colporteur – Bronze 4**
+#### ② **Colporteur – Bronze 4**
 
 **Compétences :** Chevaucher (Cheval), Emprise sur les animaux, Évaluation, Métier (Bricoleur), Résistance à l'alcool,
 
@@ -1660,13 +1660,13 @@ Soin aux animaux **Talents :** Infatigable, Négociateur, Sens de l'orientation,
 
 **Possessions :** mule et fontes de selle, biens pour une valeur de 2d10 pistoles d'argent, ensemble d'ustensiles de cuisine, outils de profession (Bricoleur)
 
-#### **Maître colporteur – Argent 1**
+#### ③ **Maître colporteur – Argent 1**
 
 **Compétences :** Conduite d'attelage, Intimidation, Langue (au choix), Perception
 
 **Talents :** Costaud, Numismate, Prévoyant, Très résistant **Possessions :** charrette, biens pour une valeur de 2d10 CO au moins
 
-#### **Négociant itinérant – Argent 3**
+#### ④ **Négociant itinérant – Argent 3**
 
 **Compétences :** Savoir (Géographie), Savoir (Région) **Talents :** Affable, Menteur, Obstiné, Persévérant **Possessions :** cheval de trait avec charrette, biens pour une
 
@@ -1699,7 +1699,7 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h | ③ |    |     |     | ②  | ④   |
 
 # **Évolution de Carrière**
 
@@ -1711,7 +1711,7 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 **Possessions :** fléau, robes en lambeaux
 
-#### **Flagellant – Bronze 0**
+#### ② **Flagellant – Bronze 0**
 
 **Compétences :** Art (Icones), Athlétisme, Calme, Langue (Classique), Projectiles (Fronde), Savoir
 
@@ -1719,7 +1719,7 @@ Il n'est pas compliqué pour un Flagellant de se retrouver embarqué dans une av
 
 **Possessions :** fronde, pancarte, symbole religieux
 
-#### **Pénitent – Bronze 0**
+#### ③ **Pénitent – Bronze 0**
 
 **Compétences :** Charme, Langue (au choix), Perception,
 
@@ -1727,7 +1727,7 @@ Savoir (Théologie) **Talents :** Assaut féroce, Menaçant, Pansement de fortun
 
 Voyageur aguerri **Possessions :** relique
 
-#### **Prophète du destin – Bronze 0**
+#### ④ **Prophète du destin – Bronze 0**
 
 **Compétences :** Commandement, Divertissement (Discours) **Talents :** Effrayant, Ferveur ardente, Contrôle de la Frénésie, Sans peur (Hérétiques)
 
@@ -1756,7 +1756,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+| ②  |    |   | h | h | h  |     |     | ③  | ④   |
 
 # **Évolution de Carrière**
 
@@ -1768,7 +1768,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 **Possessions :** étui à parchemin
 
-#### **Messager – Argent 1**
+#### ② **Messager – Argent 1**
 
 **Compétences :** Calme, Charme, Chevaucher (Cheval), Corps
 
@@ -1778,7 +1778,7 @@ Les messages peuvent renfermer toutes sortes d'informations, et certains peuvent
 
 Voyageur aguerri **Possessions :** arme simple, veste en cuir, cheval de selle avec selle et harnais
 
-#### **Estafette – Argent 3**
+#### ③ **Estafette – Argent 3**
 
 **Compétences :** Emprise sur les animaux, Résistance à
 
@@ -1790,7 +1790,7 @@ Persévérant
 
 **Possessions :** sac à dos, fontes de selle, bouclier
 
-#### **Messager vétéran – Argent 5**
+#### ④ **Messager vétéran – Argent 5**
 
 **Compétences :** Commandement, Intimidation
 
@@ -1823,7 +1823,7 @@ Les Patrouilleurs routiers n'ont aucune difficulté à trouver de quoi partir à
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   | h | h |    |     |     |    |     |
+| ②  | h  |   | h | h |    |     | ④   |    | ③   |
 
 # **Évolution de Carrière**
 
@@ -1835,7 +1835,7 @@ Les Patrouilleurs routiers n'ont aucune difficulté à trouver de quoi partir à
 
 **Possessions :** arbalète et 10 carreaux, veste en cuir
 
-#### **Patrouilleur routier – Argent 2**
+#### ② **Patrouilleur routier – Argent 2**
 
 **Compétences :** Chevaucher (Cheval), Intimidation, Intuition, Résistance, Soin aux animaux, Survie en extérieur **Talents :** Cavalier émérite, Claquer le fouet, Criminel,
 
@@ -1845,7 +1845,7 @@ Voyageur aguerri
 
 # avec selle et harnais, corde
 
-#### **Sergent Patrouilleur – Argent 4**
+#### ③ **Sergent Patrouilleur – Argent 4**
 
 **Compétences :** Athlétisme, Charme, Commandement,
 
@@ -1853,7 +1853,7 @@ Projectiles (Poudre noire) **Talents :** Flairer les ennuis, Haine (au choix), S
 
 (Soldats), Sans peur (Hors-la-loi) **Possessions :** escadrille de Patrouilleurs routiers, pistolet avec 10 munitions, bouclier, symbole de grade
 
-#### **Capitaine Patrouilleur – Or 1**
+#### ④ **Capitaine Patrouilleur – Or 1**
 
 **Compétences :** Orientation, Savoir (Empire)
 
@@ -1884,7 +1884,7 @@ L'existence d'un Répurgateur est une aventure permanente au cours de laquelle i
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  | ②  |   | h |   |    |     | ④   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -1894,7 +1894,7 @@ L'existence d'un Répurgateur est une aventure permanente au cours de laquelle i
 
 **Talents :** Déterminé, Imperturbable, Lire/Écrire, Menaçant **Possessions** : arme simple, instruments de torture
 
-#### **Répurgateur – Argent 3**
+#### ② **Répurgateur – Argent 3**
 
 **Compétences :** Calme, Chevaucher (Cheval), Corps à corps (Base), Projectiles (au choix), Ragot, Savoir (Sorcières) **Talents :** Discret, Maniement de deux armes, Tireur de
 
@@ -1902,7 +1902,7 @@ précision, Voyageur aguerri
 
 **Possessions :** arbalète de poing *ou* pistolet, chapeau en cuir, veste en cuir, cheval de selle avec selle et harnais, corde, épée plaquée argent
 
-#### **Inquisiteur – Argent 5**
+#### ③ **Inquisiteur – Argent 5**
 
 **Compétences :** Commandement, Résistance, Savoir (Loi), Savoir (Région)
 
@@ -1910,7 +1910,7 @@ précision, Voyageur aguerri
 
 **Possessions** : vêtements de qualité, Interrogateurs subordonnés
 
-#### **Répurgateur vétéran – Or 1**
+#### ④ **Répurgateur vétéran – Or 1**
 
 **Compétences :** Savoir (Chaos), Savoir (Politique)
 
@@ -1919,7 +1919,7 @@ précision, Voyageur aguerri
 **Possessions :** costume luxueux de qualité supérieure, répurgateurs subordonnés.
 
 
-# **SALTIMBANQUE**
+# <span id="page-85-0" data-folio="84"></span>**SALTIMBANQUE**
 
 Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
@@ -1933,9 +1933,9 @@ Les Saltimbanques les plus répandus sont les amuseurs de foules, comme les bouf
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     |    | h   |
+| ②  | ③  |   | ④ |   | h  | h   |     |    | h   |
 
-<span id="page-85-0" data-folio="84"></span># **Évolution de Carrière**
+# **Évolution de Carrière**
 
 #### h **Musicien de rues – Bronze 3**
 
@@ -1947,7 +1947,7 @@ Ragot, Représentation (au choix)
 
 **Possessions :** bol, instrument
 
-#### **Saltimbanque – Bronze 5**
+#### ② **Saltimbanque – Bronze 5**
 
 **Compétences :** Chevaucher (au choix), Corps à corps (Base), Divertissement (au choix), Musicien (au choix), Projectiles (Lancer), Représentation (au choix)
 
@@ -1955,7 +1955,7 @@ Ragot, Représentation (au choix)
 
 **Possessions :** armes de lancer, costume, instrument, choix de textes (que vous ne savez pas encore lire)
 
-#### **Troubadour – Argent 3**
+#### ③ **Troubadour – Argent 3**
 
 **Compétences :** Art (Écriture), Dressage (au choix), Langue (au choix), Soin aux animaux
 
@@ -1963,7 +1963,7 @@ Ragot, Représentation (au choix)
 
 **Possessions :** animal dressé, nécessaire d'écriture
 
-#### **Chef de troupe – Or 1**
+#### ④ **Chef de troupe – Or 1**
 
 **Compétences :** Commandement, Conduite d'attelage **Talents :** Négociateur, Savoir-vivre (au choix), Vivacité, Voyageur aguerri
 
@@ -2004,7 +2004,7 @@ Les Apothicaires se spécialisent dans la préparation de traitements médicamen
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   |    | h   | h   |    |     |
+|    |    |   | h | ③ |    | h   | h   | ④  | ②   |
 
 # **Évolution de Carrière**
 
@@ -2022,7 +2022,7 @@ Les Apothicaires se spécialisent dans la préparation de traitements médicamen
 
 en cuir, pilon et mortier.
 
-#### **Apothicaire – Argent 1**
+#### ② **Apothicaire – Argent 1**
 
 **Compétences :** Charme, Langue (guilde), Marchandage,
 
@@ -2034,7 +2034,7 @@ Pharmacologie
 
 **Possessions :** licence de guilde, outils de la profession
 
-#### **Maître Apothicaire – Argent 3**
+#### ③ **Maître Apothicaire – Argent 3**
 
 **Compétences :** Commandement, Intuition, Recherche, Signes secrets (guilde)
 
@@ -2042,7 +2042,7 @@ Pharmacologie
 
 Travailleur qualifié (Apothicaire) **Possessions :** apprenti, atelier, livre (Apothicaire)
 
-#### **Apothicaire de Renom – Or 1**
+#### ④ **Apothicaire de Renom – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Intimidation
 
@@ -2073,7 +2073,7 @@ Les Érudits les plus pauvres qui ne peuvent, ou ne veulent pas enseigner auront
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   |    |     | h   | h  |     |
+|    |    |   | h | ② |    | ④   | h   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -2085,7 +2085,7 @@ Recherche, *Savoir (au choix)* **Talents :** Doué en calcul, Lire/Écrire, Noct
 
 nécessaire d'écriture
 
-#### **Érudit – Argent 2**
+#### ② **Érudit – Argent 2**
 
 **Compétences :** Art (Écriture), Intuition, Langue (au choix),
 
@@ -2095,7 +2095,7 @@ Studieux
 
 **Possessions :** accès à une bibliothèque, diplôme
 
-#### **Chercheur – Argent 5**
+#### ③ **Chercheur – Argent 5**
 
 **Compétences :** Divertissement (Conférence), Intimidation,
 
@@ -2105,7 +2105,7 @@ Langue (au choix), Savoir (au choix)
 
 **Possessions :** mortier, robes
 
-#### **Professeur – Or 1**
+#### ④ **Professeur – Or 1**
 
 **Compétences :** Divertissement (Rhétorique), Savoir (au choix) **Talents :** Grand orateur, Magnum Opus, Savant (au choix),
 
@@ -2114,7 +2114,7 @@ Vivacité
 **Possessions :** étude
 
 
-*Vous créez des machines et des constructions aussi étranges qu'utiles et souvent carrément mortelles.*
+<span id="page-88-0" data-folio="87"></span>*Vous créez des machines et des constructions aussi étranges qu'utiles et souvent carrément mortelles.*
 
 Les Ingénieurs sont capables de concevoir et de fabriquer des appareils ou des structures mécaniques comme des ponts, des canaux ou même des fortifications. La plupart d'entre eux ont suivi une formation, les nains à la très rigide guilde des Ingénieurs nains, les humains dans des établissements avant-gardistes tels que l'École impériale d'Ingénieurs d'Altdorf, et ce, même si l'on déniche également certains autodidactes de talent. Les Ingénieurs humains attachent une grande importance à l'innovation et aux découvertes alors que les nains préfèrent se reposer sur des conceptions qui ont fait leurs preuves depuis des générations. Les Ingénieurs des compagnies minières sont très bien payés ; ceux de l'Armée qui entretiennent les machines de guerre de l'Empire et officient en tant que soldats du génie et constructeurs de ponts, beaucoup moins. Les Maîtres Ingénieurs doivent souvent gérer des équipes entières sur des projets de constructions ambitieux. Les Ingénieurs agréés sont les plus respectés de l'Empire, mandatés pour concevoir, tester et exécuter des Commandes impériales, telles que les Roues à aubes à vapeur, qui ont révolutionné la vitesse de transport sur les canaux du Vorbergland.
 
@@ -2122,9 +2122,9 @@ Les Ingénieurs sont capables de concevoir et de fabriquer des appareils ou des 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   |    | h   | h   |    |     |
+|    | h  |   | ③ | ② |    | h   | h   | ④  |     |
 
-<span id="page-88-0" data-folio="87"></span># **Évolution de Carrière**
+# **Évolution de Carrière**
 
 #### h **Étudiant Ingénieur – Bronze 4**
 
@@ -2132,7 +2132,7 @@ Les Ingénieurs sont capables de concevoir et de fabriquer des appareils ou des 
 
 **Talents :** Artiste, Artilleur, Lire/Écrire, Bricoleur **Possessions :** livre (Ingénieur), marteau et clous
 
-#### **Ingénieur – Argent 2**
+#### ② **Ingénieur – Argent 2**
 
 **Compétences :** Conduite d'attelage, Esquive, Langue (guilde),
 
@@ -2144,7 +2144,7 @@ Sens de l'orientation, Tireur de précision
 
 **Possessions :** licence de guilde, outils de la profession (Ingénieur)
 
-#### **Maître Ingénieur – Argent 4**
+#### ③ **Maître Ingénieur – Argent 4**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Langue (khazalid), Signes secrets (guilde)
 
@@ -2152,7 +2152,7 @@ Sens de l'orientation, Tireur de précision
 
 **Possessions :** atelier
 
-#### **Ingénieur Agréé – Or 2**
+#### ④ **Ingénieur Agréé – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix)
 
@@ -2193,7 +2193,7 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   | h   |    |     |
+|    |    |   | ④ | h |    | h   | h   | ③  | ②   |
 
 # **Évolution de Carrière**
 
@@ -2205,7 +2205,7 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 
 **Possessions :** livre (Loi), loupe
 
-#### **Juriste – Argent 3**
+#### ② **Juriste – Argent 3**
 
 **Compétences :** Charme, Intuition, Langue (guilde), Ragot, Signes secrets (guilde), Subornation
 
@@ -2213,7 +2213,7 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 
 **Possessions :** robe de juriste, licence de guilde, nécessaire d'écriture
 
-#### **Maître du Barreau – Or 1**
+#### ③ **Maître du Barreau – Or 1**
 
 **Compétences :** Art (Écriture), Divertissement (Discours), Intimidation, Savoir (au choix)
 
@@ -2221,7 +2221,7 @@ Les Juristes excellent à sortir les autres du pétrin lorsque les aventuriers e
 
 **Possessions :** assistant (Étudiant ou Serviteur), Bureau
 
-#### **Juge – Or 2**
+#### ④ **Juge – Or 2**
 
 **Compétences :** Calme, Savoir (au choix)
 
@@ -2254,7 +2254,7 @@ Il est de notoriété publique que les honoraires de la guilde des Médecins son
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   | h  |     |
+|    |    |   |   | ③ | ④  | h   | h   | h  | ②   |
 
 # **Évolution de Carrière**
 
@@ -2268,7 +2268,7 @@ fortune, Studieux,
 
 **Possessions :** bandages, décoction de guérison
 
-#### **Médecin – Argent 3**
+#### ② **Médecin – Argent 3**
 
 **Compétences :** Charme, Langue (guilde), Marchandage, Métier (Barbier), Savoir (Anatomie), Savoir (Remèdes) **Talents :** Chirurgie, Criminel, Imperturbable, Savoir-vivre
 
@@ -2276,7 +2276,7 @@ fortune, Studieux,
 
 profession (Médecin)
 
-#### **Docteur en médecine – Argent 5**
+#### ③ **Docteur en médecine – Argent 5**
 
 **Compétences :** Commandement, Intimidation, Recherche, Résistance à l'alcool
 
@@ -2284,7 +2284,7 @@ profession (Médecin)
 
 Savoir-vivre (Érudits) **Possessions :** apprenti, atelier (Remèdes)
 
-#### **Médecin de la cour – Or 1**
+#### ④ **Médecin de la cour – Or 1**
 
 **Compétences :** Représentation (Danse), Savoir (Noble) **Talents :** Doigts de fée, Obstiné, Savant (Médecine), Savoirvivre (Nobles)
 
@@ -2311,7 +2311,7 @@ Lorsqu'un ordre religieux découvre de terribles secrets ou une partie d'une pro
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   |    | h   |
+|    |    |   | ④ | ③ |    | h   | h   | ②  | h   |
 
 # **Évolution de Carrière**
 
@@ -2323,7 +2323,7 @@ Lorsqu'un ordre religieux découvre de terribles secrets ou une partie d'une pro
 
 **Possessions :** robes, symbole religieux,
 
-#### **Nonne – Bronze 4**
+#### ② **Nonne – Bronze 4**
 
 **Compétences :** Charme, Corps à corps (au choix), Métier (Brasseur), Métier (Herboriste), Métier (Vigneron), Recherche **Talents :** Invocation (au choix), Pansement de fortune,
 
@@ -2333,7 +2333,7 @@ Savoir-vivre (Fidèles), Visions sacrées,
 
 (au choix)
 
-#### **Abbesse – Argent 2**
+#### ③ **Abbesse – Argent 2**
 
 **Compétences :** Commandement, Perception, Savoir
 
@@ -2345,7 +2345,7 @@ Savant (Théologie)
 
 **Possessions :** abbaye, bibliothèque (Théologie)
 
-#### **Prieure Générale – Argent 5**
+#### ④ **Prieure Générale – Argent 5**
 
 **Compétences :** Langue (au choix), Savoir (au choix)
 
@@ -2380,7 +2380,7 @@ Certains Prêtres, qui doivent normalement rester en service dans des temples, c
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     | h  |     |
+|    |    |   | h | ④ | h  |     | ③   | h  | ②   |
 
 # **Évolution de Carrière**
 
@@ -2392,7 +2392,7 @@ Certains Prêtres, qui doivent normalement rester en service dans des temples, c
 
 **Possessions :** symbole religieux, robes
 
-#### **Prêtre – Argent 1**
+#### ② **Prêtre – Argent 1**
 
 **Compétences :** Charme, Corps à corps (Base),
 
@@ -2402,7 +2402,7 @@ Divertissement (Narration), Guérison, Intimidation, Ragot.
 
 **Possessions :** livre (Religion), robes de cérémonie
 
-#### **Grand Prêtre – Or 1**
+#### ③ **Grand Prêtre – Or 1**
 
 **Compétences :** Art (Écriture), Commandement, Divertissement (Discours), Savoir (Héraldique)
 
@@ -2410,7 +2410,7 @@ Divertissement (Narration), Guérison, Intimidation, Ragot.
 
 **Possessions :** robe de bonne qualité, relique religieuse, prêtres subordonnés, temple
 
-#### **Lecteur – Or 2**
+#### ④ **Lecteur – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (Politique)
 
@@ -2441,7 +2441,7 @@ Les Sorciers font d'excellents Personnages, car ils ajoutent de la puissance de 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   |   |    |     | h   | h  |     |
+| h  |    |   |   | ③ | ②  |     | h   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -2449,7 +2449,7 @@ Les Sorciers font d'excellents Personnages, car ils ajoutent de la puissance de 
 
 **Compétences :** Corps à corps (Base), Corps à corps (Arme d'hast), Esquive, Focalisation (Couleur au choix), Intuition, *Langue (Magick)*, Perception, Savoir (Magie) **Talents :** Harmonisation aethyrique, Lire/ Écrire, Magie mineure, Seconde vue **Possessions :** grimoire, bâton de combat
 
-#### **Sorcier – Argent 3**
+#### ② **Sorcier – Argent 3**
 
 **Compétences :** Calme, Charme, Intimidation, Langue
 
@@ -2459,7 +2459,7 @@ d'artefact, Mains agiles, Sixième sens
 
 **Possessions :** licence magique
 
-#### **Maître Sorcier – Or 1**
+#### ③ **Maître Sorcier – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Évaluation, Savoir (Guerre), Soin aux animaux
 
@@ -2469,7 +2469,7 @@ Menaçant, Perception de la magie
 
 **Possessions :** apprenti, cheval de guerre léger, objet magique
 
-#### **Seigneur sorcier – Or 2**
+#### ④ **Seigneur sorcier – Or 2**
 
 **Compétences :** Langue (au choix), Savoir (au choix) **Talents :** Effrayant, Mage de guerre, Vigilance, Volonté de fer **Possessions :** apprenti, atelier (Magie), bibliothèque (Magie)
 
@@ -2494,7 +2494,7 @@ Un Batelier n'aura pas besoin d'aller au-devant de l'aventure, car c'est elle qu
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+|    |    | h | h | ② | h  | ③   | ④   |    |     |
 
 # **Évolution de Carrière**
 
@@ -2508,7 +2508,7 @@ Pêcheur
 
 **Possessions :** arme simple (Gaffe), perche, veste en cuir
 
-#### **Batelier – Argent 2**
+#### ② **Batelier – Argent 2**
 
 **Compétences :** Athlétisme, Divertissement (Narration), Intuition, Marchandage, Perception, Savoir (Voies fluviales)
 
@@ -2518,7 +2518,7 @@ Voyageur aguerri
 
 **Possessions :** corde, barque
 
-#### **Chef de bord – Argent 3**
+#### ③ **Chef de bord – Argent 3**
 
 **Compétences :** Divertissement (Chant), Escalade, Guérison, Métier (Construction de bateaux)
 
@@ -2530,7 +2530,7 @@ Négociateur
 
 (Charpentier)
 
-#### **Capitaine – Argent 5**
+#### ④ **Capitaine – Argent 5**
 
 **Compétences :** Commandement, Orientation
 
@@ -2557,7 +2557,7 @@ Bien souvent, les Contrebandiers se retrouvent embarqués dans des aventures mê
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     | h  |     |
+|    |    |   |   | ② | h  | h   | ③   | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -2571,13 +2571,13 @@ Pêcheur
 
 **Possessions :** grand sac, masque ou écharpe, boîte à amadou, lampe tempête et huile
 
-#### **Contrebandier – Bronze 3**
+#### ② **Contrebandier – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Marchandage, Perception, Ragot, Savoir (Région), Signes secrets (Contrebandier)
 
 **Talents :** Marinier, Négociateur, Savoir-vivre (Criminels), Très fort **Possessions :** deux barils, arme simple, veste en cuir, barque
 
-#### **Maître contrebandier – Bronze 5**
+#### ③ **Maître contrebandier – Bronze 5**
 
 **Compétences :** Évaluation, Intimidation, Intuition, Savoir (Voies fluviales)
 
@@ -2585,7 +2585,7 @@ Pêcheur
 
 **Possessions :** coureur de rivières, bateau de transport fluvial rapide
 
-#### **Roi des contrebandiers – Argent 2**
+#### ④ **Roi des contrebandiers – Argent 2**
 
 **Compétences :** Commandement, Langue (au choix) **Talents :** Bon marcheur (Littoral), Caïd, Perspicace, Pied marin **Possessions :** nécessaire de déguisement, flottille de bateaux
 
@@ -2614,7 +2614,7 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h | h |    |     |     |    |     |
+| h  |    | ② | h | h |    |     | ④   | ③  |     |
 
 # **Évolution de Carrière**
 
@@ -2624,7 +2624,7 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 **Possessions :** arme simple (Gaffe), gants en cuir
 
-#### **Débardeur – Argent 1**
+#### ② **Débardeur – Argent 1**
 
 **Compétences :** Discrétion (Urbaine), Divertissement (Narration), Intimidation, Pari, Perception, Subornation **Talents :** Criminel, Bonnes jambes, Persévérant, Savoir-vivre
 
@@ -2632,7 +2632,7 @@ Malgré la monotonie et la répétition qui régissent la vie sur les quais, cer
 
 tabac, casquette de porteur
 
-#### **Contremaître – Argent 3**
+#### ③ **Contremaître – Argent 3**
 
 **Compétences :** Calme, Commandement, Évaluation, Intuition
 
@@ -2640,7 +2640,7 @@ tabac, casquette de porteur
 
 **Possessions :** gang de Débardeurs, sifflet
 
-#### **Maître des docks – Argent 5**
+#### ④ **Maître des docks – Argent 5**
 
 **Compétences :** Charme, Savoir (Taxes)
 
@@ -2665,7 +2665,7 @@ Une Femme du fleuve se sent chez elle lorsqu'elle se trouve à proximité d'une 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  | h   |     |    |     |
+| ②  |    |   | h | ③ | h  | h   |     |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -2679,7 +2679,7 @@ Pêcheur, Sociable
 
 **Possessions :** seau, canne à pêche et appâts, jambières en cuir
 
-#### **Femme du fleuve – Bronze 3**
+#### ② **Femme du fleuve – Bronze 3**
 
 **Compétences :** Pari, Piégeage, Projectiles (Entraves),
 
@@ -2691,7 +2691,7 @@ bateaux), Marinier, Nomade
 
 **Possessions :** piège à anguilles, pourpoint en cuir, filet, lance
 
-#### **Sage des rives – Bronze 5**
+#### ③ **Sage des rives – Bronze 5**
 
 **Compétences :** Charme, Corps à corps (Arme d'hast),
 
@@ -2703,7 +2703,7 @@ Très fort
 
 **Possessions :** barque, lampe tempête et huile
 
-#### **Ancienne du fleuve – Argent 2**
+#### ④ **Ancienne du fleuve – Argent 2**
 
 **Compétences :** Divertissement (Narration),
 
@@ -2732,7 +2732,7 @@ Une fois Marienburg franchie, c'est le monde entier qui attend le Marin : la dan
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     |    | h   |
+| ②  |    |   |   | ③ | h  | h   | ④   |    | h   |
 
 # **Évolution de Carrière**
 
@@ -2746,7 +2746,7 @@ endurant, Pêcheur
 
 **Possessions :** seau, brosse, serpillère
 
-#### **Marin – Argent 3**
+#### ② **Marin – Argent 3**
 
 **Compétences :** Athlétisme, Corps à corps (Base), Divertissement (Chant), Esquive, Langue (au choix),
 
@@ -2758,7 +2758,7 @@ Voyageur aguerri
 
 **Possessions :** arme simple (Gaffe), veste en cuir
 
-#### **Maître d'équipage – Argent 5**
+#### ③ **Maître d'équipage – Argent 5**
 
 **Compétences :** Calme, Commandement, Métier
 
@@ -2768,7 +2768,7 @@ Voyageur aguerri
 
 **Possessions :** outils de la profession (Charpentier)
 
-#### **Capitaine de Navire – Or 2**
+#### ④ **Capitaine de Navire – Or 2**
 
 **Compétences :** Charme, Orientation
 
@@ -2799,7 +2799,7 @@ La préparation et l'exécution d'un naufrage est une aventure en elle-même : �
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  | ③  | h |   | h |    |     |     | ②  | ④   |
 
 # **Évolution de Carrière**
 
@@ -2809,7 +2809,7 @@ La préparation et l'exécution d'un naufrage est une aventure en elle-même : �
 
 **Talents :** Criminel, Effraction, Infatigable, Pêcheur **Possessions :** pied-de-biche, grand sac, gants en cuir
 
-#### **Naufrageur – Bronze 3**
+#### ② **Naufrageur – Bronze 3**
 
 **Compétences :** Calme, Intuition, Orientation,
 
@@ -2819,7 +2819,7 @@ Perception, Piégeage, Subornation
 
 tempête et huile
 
-#### **Pirate des rivières – Bronze 5**
+#### ③ **Pirate des rivières – Bronze 5**
 
 **Compétences :** Discrétion (Rurale), Intimidation, Projectiles (Arbalète), Ragot
 
@@ -2827,7 +2827,7 @@ tempête et huile
 
 (Criminels) **Possessions :** arbalète et dix carreaux, corde avec grappin, bateau de transport fluvial
 
-#### **Capitaine naufrageur – Argent 2**
+#### ④ **Capitaine naufrageur – Argent 2**
 
 **Compétences :** Commandement, Savoir (Voies fluviales) **Talents :** Assaut féroce, Combattant au contact, Guerrier né, Pilote
 
@@ -2850,7 +2850,7 @@ Les Nautoniers, experts dans leur domaine, sont souvent embauchés par de riches
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h | h |    |     |     |    |     |
+| h  |    |   | h | h |    |     | ③   | ②  | ④   |
 
 # **Évolution de Carrière**
 
@@ -2862,7 +2862,7 @@ Les Nautoniers, experts dans leur domaine, sont souvent embauchés par de riches
 
 **Possessions :** arme simple (Gaffe), lampe tempête et huile
 
-#### **Nautonier – Argent 1**
+#### ② **Nautonier – Argent 1**
 
 **Compétences :** Calme, Charme, Corps à corps (Base), Divertissement (Narration), Langue (au choix), Orientation **Talents :** Flairer les ennuis, Guide fluvial, Négociateur,
 
@@ -2870,7 +2870,7 @@ Savoir-vivre (guilde)
 
 **Possessions :** pourpoint en cuir, corde, barque
 
-#### **Pilote – Argent 3**
+#### ③ **Pilote – Argent 3**
 
 **Compétences :** Intimidation, Marchandage, Savoir (Région),
 
@@ -2878,7 +2878,7 @@ Savoir (Épaves) **Talents :** Pied marin, Pilote, Sens aiguisé (Vue), Très fo
 
 **Possessions :** perche, lampe tempête et huile
 
-#### **Maître nocher – Argent 5**
+#### ④ **Maître nocher – Argent 5**
 
 **Compétences :** Commandement, Voile
 
@@ -2901,7 +2901,7 @@ Un Patrouilleur fluvial consciencieux, qui fouille les bâtiments et qui pousse 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  | h |   |   |    |     |     |    | h   |
+| ②  | h  | h |   | ③ |    |     | ④   |    | h   |
 
 # **Évolution de Carrière**
 
@@ -2915,7 +2915,7 @@ Natation, Perception, Ramer, Résistance, Voile
 
 uniforme
 
-#### **Patrouilleur fluvial – Argent 2**
+#### ② **Patrouilleur fluvial – Argent 2**
 
 **Compétences :** Charme, Intimidation, Projectiles (Poudre noire), Ragot, Savoir (Voies fluviales),
 
@@ -2925,13 +2925,13 @@ Subornation **Talents :** Artilleur, Criminel, Pêcheur, Voyageur aguerri
 
 bouclier
 
-#### **Abordeur – Argent 4**
+#### ③ **Abordeur – Argent 4**
 
 **Compétences :** Calme, Commandement, Escalade, Intuition **Talents :** Haine (au choix), Pied marin, Pilote, Sans peur (Naufrageurs)
 
 **Possessions :** chemise de mailles, grappin, heaume
 
-#### **Maître abordeur – Or 1**
+#### ④ **Maître abordeur – Or 1**
 
 **Compétences :** Orientation, Savoir (Loi)
 
@@ -2964,7 +2964,7 @@ Pour éviter d'éveiller les soupçons, les Charlatans restent rarement longtemp
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   |     |    | h   |
+|    |    |   |   | h | ③  | h   | ④   | ②  | h   |
 
 # **Évolution de Carrière**
 
@@ -2978,7 +2978,7 @@ Tricheur
 
 **Possessions :** sac à dos, deux ensembles de vêtements, paquet de cartes, dés
 
-#### **Charlatan – Bronze 5**
+#### ② **Charlatan – Bronze 5**
 
 **Compétences :** Calme, Divertissement (Interprétation),
 
@@ -2986,7 +2986,7 @@ Esquive, Évaluation, Intuition, Perception
 
 **Talents :** Baratiner, Criminel, Identité secrète, Mains agiles **Possessions :** un document falsifié, deux ensembles de vêtements de qualité, un assortiment de poudres colorées et de l'eau, un assortiment de breloques et colifichets
 
-#### **Arnaqueur – Argent 2**
+#### ③ **Arnaqueur – Argent 2**
 
 **Compétences :** Crochetage, Langue (Voleur), Savoir
 
@@ -2994,7 +2994,7 @@ Esquive, Évaluation, Intuition, Perception
 
 **Possessions :** nécessaire de déguisement, outils de crochetage, plusieurs documents falsifiés
 
-#### **Escroc – Argent 4**
+#### ④ **Escroc – Argent 4**
 
 **Compétences :** Recherche, Savoir (Généalogie)
 
@@ -3025,7 +3025,7 @@ Les Entremetteurs vivant dans les zones urbaines voyagent parfois pour fuir la p
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     |    | h   |
+|    |    |   |   | ② | h  | h   | ④   | ③  | h   |
 
 # **Évolution de Carrière**
 
@@ -3041,7 +3041,7 @@ Subornation
 
 **Possessions :** flasque d'alcool
 
-#### **Entremetteur – Bronze 3**
+#### ② **Entremetteur – Bronze 3**
 
 **Compétences :** Corps à corps (Base), Esquive, Intuition, Perception, Résistance, Savoir (Région)
 
@@ -3051,7 +3051,7 @@ Résistance (Maladie)
 
 **Possessions :** dose de mystracine, vêtements de qualité
 
-#### **Souteneur – Argent 1**
+#### ③ **Souteneur – Argent 1**
 
 **Compétences :** Calme, Évaluation, Langue (au choix),
 
@@ -3059,7 +3059,7 @@ Savoir (Loi) **Talents :** Affable, Escroquer, Négociateur, Savoir-vivre
 
 (au choix) **Possessions :** un réseau de prostituées
 
-#### **Meneur – Argent 3**
+#### ④ **Meneur – Argent 3**
 
 **Compétences :** Commandement, Savoir (Héraldique) **Talents :** Caïd, Numismate, Perspicace, Suborneur
 
@@ -3090,7 +3090,7 @@ Les bandes de Hors-la-loi ne sont pas toutes constituées de monstres sauvages, 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  | ②  | h | h | ③ |    |     |     |    | ④   |
 
 # **Évolution de Carrière**
 
@@ -3102,7 +3102,7 @@ Les bandes de Hors-la-loi ne sont pas toutes constituées de monstres sauvages, 
 
 **Possessions :** sac de couchage, arme simple, veste en cuir, boîte à amadou
 
-#### **Hors-la-loi – Bronze 2**
+#### ② **Hors-la-loi – Bronze 2**
 
 **Compétences :** Discrétion (Rurale), Esquive, Guérison,
 
@@ -3112,7 +3112,7 @@ précision, Trappeur
 
 **Possessions :** arc avec 10 flèches, bouclier, tente
 
-#### **Chef de bande– Bronze 4**
+#### ③ **Chef de bande– Bronze 4**
 
 **Compétences :** Chevaucher (Cheval), Commandement, Intuition, Ragot
 
@@ -3120,7 +3120,7 @@ précision, Trappeur
 
 **Possessions :** heaume, cheval de selle avec selle et harnais, cotte de mailles, bande de Hors-la-loi
 
-#### **Roi des bandits – Argent 2**
+#### ④ **Roi des bandits – Argent 2**
 
 **Compétences :** Charme, Savoir (Empire)
 
@@ -3153,7 +3153,7 @@ Les Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h |   | h |    |     |     | h  |     |
+| ②  |    | h |   | h |    | ③   | ④   | h  |     |
 
 # **Évolution de Carrière**
 
@@ -3165,7 +3165,7 @@ Les Pilleurs de tombes embrassent facilement une vie d'aventure, en particulier 
 
 bâche en toile
 
-#### **Pilleur de tombes – Bronze 3**
+#### ② **Pilleur de tombes – Bronze 3**
 
 **Compétences :** Conduite d'attelage, Corps à corps (Base), Évaluation, Marchandage, Savoir (Remèdes), Subornation **Talents :** Effraction, Résistance (Maladie), Très fort, Vision
 
@@ -3173,13 +3173,13 @@ nocturne
 
 **Possessions :** sac à dos, arme simple, pelle, lampe tempête et huile
 
-#### **Pilleur de tombeaux – Argent 1**
+#### ③ **Pilleur de tombeaux – Argent 1**
 
 **Compétences :** Crochetage, Piégeage, Recherche, Savoir (Histoire)
 
 **Talents :** Coup puissant, Lire/Écrire, Persévérant, Rat d'égout **Possessions :** arme simple (Pioche), cheval et charrette, veste en cuir, corde, outils de la profession (Voleur)
 
-#### **Chasseur de trésors – Argent 5**
+#### ④ **Chasseur de trésors – Argent 5**
 
 **Compétences :** Métier (Ingénieur), Orientation
 
@@ -3212,7 +3212,7 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h | h |   |    |     |     |    |     |
+| h  |    | h | h |   |    |     | ④   | ③  | ②   |
 
 # **Évolution de Carrière**
 
@@ -3224,7 +3224,7 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 **Possessions :** coup-de-poing en bronze, veste en cuir
 
-#### **Rançonneur – Bronze 5**
+#### ② **Rançonneur – Bronze 5**
 
 **Compétences :** Charme, Corps à corps (Base), Évaluation, Langue (estalien *ou* tiléen), Ragot, Subornation
 
@@ -3232,7 +3232,7 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 **Possessions :** arme simple, chapeau, chemise de mailles
 
-#### **Chef de gang – Argent 3**
+#### ③ **Chef de gang – Argent 3**
 
 **Compétences :** Commandement, Intuition, Perception, Projectiles (Arbalète)
 
@@ -3240,7 +3240,7 @@ Les Coupe-jarret et les Rançonneurs sont toujours prêts à recourir aux menace
 
 **Possessions :** arbalète de poing avec dix carreaux, gang de Coupe-jarret et de Rançonneurs, antre
 
-#### **Baron du crime – Argent 5**
+#### ④ **Baron du crime – Argent 5**
 
 **Compétences :** Savoir (Loi), Savoir (Politique) **Talents :** Caïd, Effrayant, Nanti, Présence imposante
 
@@ -3265,7 +3265,7 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h | h  |     |     |    | h   |
+|    |    |   |   | h | h  | ②   | ③   | ④  | h   |
 
 # **Évolution de Carrière**
 
@@ -3273,7 +3273,7 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 **Compétences :** Charme, Corps à corps (Base), Esquive, *Évaluation*, Marchandage, Pari, Ragot, Résistance à l'alcool **Talents :** Chat de gouttière, Négociateur, Sociable, Tricheur **Possessions :** arme simple, marchandises volées d'une valeur de 3d10 pistoles d'argent
 
-#### **Receleur – Argent 2**
+#### ② **Receleur – Argent 2**
 
 **Compétences :** Calme, Intimidation, Intuition, Métier (Graveur), Perception, Signes secrets (Voleur)
 
@@ -3281,7 +3281,7 @@ La recherche d'acheteurs et de vendeurs, ou le besoin d'échapper à une terribl
 
 **Possessions :** monocle, outils de la profession (Graveur), nécessaire d'écriture
 
-#### **Maître receleur – Argent 3**
+#### ③ **Maître receleur – Argent 3**
 
 **Compétences :** Divertissement (Narration), Savoir (Art),
 
@@ -3293,7 +3293,7 @@ assommante
 
 **Possessions :** échoppe de prêteur sur gages
 
-#### **Professionnel du marché noir – Argent 4**
+#### ④ **Professionnel du marché noir – Argent 4**
 
 **Compétences :** Recherche, Savoir (Héraldique)
 
@@ -3318,7 +3318,7 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h |   |    |     |     | h  |     |
+| h  |    |   | h | ② |    |     | ④   | h  | ③   |
 
 # **Évolution de Carrière**
 
@@ -3326,13 +3326,13 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 **Compétences :** Calme, Discrétion (Rurale), Escamotage, Focalisation, Intimidation, *Langue (Magick)*, Ragot, Résistance **Talents :** Criminel, Diction instinctive, Menaçant, Magie mineure **Possessions :** bougies, craie, poupée, épingles
 
-#### **Sorcier dissident – Bronze 2**
+#### ② **Sorcier dissident – Bronze 2**
 
 **Compétences :** Corps à corps (Arme d'hast), Emprise sur les animaux, Esquive, Intuition, Métier (Herboriste), Perception **Talents :** Attirant, Magie des Arcanes (Sorcellerie), Seconde vue, Sorcier !
 
 **Possessions :** bâton de combat, sac, assortiment d'herbes, outils de la profession (Herboriste)
 
-#### **Devin – Bronze 3**
+#### ③ **Devin – Bronze 3**
 
 **Compétences :** Charme, Marchandage, Savoir (Magie noire), Subornation
 
@@ -3340,7 +3340,7 @@ Les Sorciers dissidents mènent des existences dangereuses. Bien que certains se
 
 **Possessions :** sac à dos, cape avec de nombreuses poches, porte-bonheur
 
-#### **Démoniste – Bronze 5**
+#### ④ **Démoniste – Bronze 5**
 
 **Compétences :** Savoir (Démonologie), Savoir (Magie) **Talents :** Chanceux, Harmonisation aethyrique, Obstiné, Très
 
@@ -3367,7 +3367,7 @@ Les Voleurs ayant des démêlés avec la justice sont obligés de se cacher ou d
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h | h  |     |     | h  |     |
+|    |    | ③ |   | h | h  | ②   |     | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -3381,7 +3381,7 @@ Fuite !
 
 **Possessions :** pied-de-biche, veste en cuir, sac
 
-#### **Voleur – Bronze 3**
+#### ② **Voleur – Bronze 3**
 
 **Compétences :** Crochetage, Escamotage, Évaluation, Ragot,
 
@@ -3389,7 +3389,7 @@ Savoir (Région), Signes secrets (Voleur) **Talents :** Discret, Effraction, Mai
 
 (Criminels) **Possessions :** outils de la profession (Voleur), corde
 
-#### **Maître voleur – Bronze 5**
+#### ③ **Maître voleur – Bronze 5**
 
 **Compétences :** Intimidation, Pari, Projectiles (Arbalète),
 
@@ -3397,7 +3397,7 @@ Subornation **Talents :** Doigts de fée, Pas de côté, Trappeur, Vision
 
 nocturne **Possessions :** arbalète de poing avec dix carreaux
 
-#### **Cambrioleur – Argent 3**
+#### ④ **Cambrioleur – Argent 3**
 
 **Compétences :** Charme, Piégeage
 
@@ -3426,7 +3426,7 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   | h |    |     |     | h  |     |
+| h  |    |   |   | h | ③  |     | ④   | h  | ②   |
 
 # **Évolution de Carrière**
 
@@ -3436,7 +3436,7 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 **Possessions :** arme simple, caissette
 
-#### **Bailli – Argent 5**
+#### ② **Bailli – Argent 5**
 
 **Compétences :** Charme, Évaluation, Intuition, Commandement, Savoir (Région), Subornation
 
@@ -3444,7 +3444,7 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 **Possessions :** veste en cuir, trois Percepteurs
 
-#### **Préfet – Or 1**
+#### ③ **Préfet – Or 1**
 
 **Compétences :** Chevaucher (Cheval), Orientation, Savoir
 
@@ -3452,7 +3452,7 @@ La grande majorité des Baillis disposent d'une certaine liberté, ce qui leur p
 
 **Talents :** Caïd, Flairer les ennuis, Lire/Écrire, Menaçant **Possessions :** cheval avec selle et harnais, plastron, Bailli
 
-#### **Magistrat – Or 3**
+#### ④ **Magistrat – Or 3**
 
 **Compétences :** Langue (Classique), Savoir (Loi)
 
@@ -3491,7 +3491,7 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   |    | h   |     |    |     |
+|    | ②  | h | h | ③ |    | h   | ④   |    |     |
 
 # **Évolution de Carrière**
 
@@ -3503,7 +3503,7 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 **Possessions :** assortiment de différents pièges à animaux, arme simple, bottes, cape épaisse, fronde et dix pierres
 
-#### **Chasseur – Bronze 4**
+#### ② **Chasseur – Bronze 4**
 
 **Compétences :** Calme, Corps à corps (Base), Discrétion (Rurale), Intuition, Projectiles (Arc), Signes secrets (Chasseurs)
 
@@ -3511,7 +3511,7 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 # **Possessions :** arc et dix flèches
 
-#### **Pisteur – Argent 1**
+#### ③ **Pisteur – Argent 1**
 
 **Compétences :** Chevaucher (Cheval), Natation, Orientation, Pistage
 
@@ -3519,7 +3519,7 @@ L'amputation de deux doigts est l'une des peines les plus répandues appliquée 
 
 **Possessions :** sac à dos, sac de couchage, tente
 
-#### **Maître de la Chasse – Argent 3**
+#### ④ **Maître de la Chasse – Argent 3**
 
 **Compétences :** Dressage (au choix), Soin aux animaux, **Talents :** Robuste, Sans peur (Monstres), Tir sûr, Tireur embusqué
 
@@ -3540,7 +3540,7 @@ Les Éclaireurs constituent une aide inestimable pour un groupe d'aventuriers, s
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+|    | ②  |   | h | h | h  | ④   | ③   |    |     |
 
 # **Évolution de Carrière**
 
@@ -3552,13 +3552,13 @@ Les Éclaireurs constituent une aide inestimable pour un groupe d'aventuriers, s
 
 **Possessions :** arme simple, veste en cuir, bottes robustes et cape, corde
 
-#### **Éclaireur – Bronze 5**
+#### ② **Éclaireur – Bronze 5**
 
 **Compétences :** Athlétisme, Chevaucher (Cheval), Discrétion (Rurale), Orientation, Pistage, Projectiles (Arc) **Talents :** Flairer les ennuis, Vigilance, Vision nocturne,
 
 Voyageur aguerri **Possessions :** arc et dix flèches, chemise de mailles
 
-#### **Guide – Argent 1**
+#### ③ **Guide – Argent 1**
 
 **Compétences :** Marchandage, Natation, Signes secrets (Chasseur), Soin aux animaux
 
@@ -3566,7 +3566,7 @@ Voyageur aguerri **Possessions :** arc et dix flèches, chemise de mailles
 
 **Possessions :** carte, cheval de selle avec selle et harnais, fontes de selle avec des vivres pour deux semaines, tente
 
-#### **Explorateur – Argent 5**
+#### ④ **Explorateur – Argent 5**
 
 **Compétences :** Langue (au choix), Métier (Cartographe) **Talents :** Dur à cuire, Linguistique, Persévérant, Savant (Région) **Possessions :** sélection de cartes, outils de la profession (Cartographe)
 
@@ -3585,7 +3585,7 @@ Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h | h  |     |     |    |     |
+|    |    |   | h | h | h  | ②   | ④   |    | ③   |
 
 # **Évolution de Carrière**
 
@@ -3597,7 +3597,7 @@ Les Herboristes trouvent très facilement une place dans un groupe d'aventuriers
 
 (Goût), Sens de l'orientation **Possessions :** bottes, cape, besace contenant un assortiment d'herbes
 
-#### **Herboriste – Bronze 4**
+#### ② **Herboriste – Bronze 4**
 
 **Compétences :** Calme, Guérison, Marchandage, Résistance à
 
@@ -3605,7 +3605,7 @@ l'alcool, Ragot, Savoir (Région)
 
 **Talents :** Costaud, Doigts de fée, Négociateur, Vivacité **Possessions :** arme simple (Faucille), cataplasme de soin, outils de la profession (Herboriste)
 
-#### **Maître Herboriste – Argent 1**
+#### ③ **Maître Herboriste – Argent 1**
 
 **Compétences :** Commandement, Intuition, Métier (Poisons), Savoir (Remèdes)
 
@@ -3613,7 +3613,7 @@ l'alcool, Ragot, Savoir (Région)
 
 **Possessions :** atelier (Herboriste), cueilleur, trois cataplasmes de soin, décoction de guérison
 
-#### **Herbaliste de renom – Argent 3**
+#### ④ **Herbaliste de renom – Argent 3**
 
 **Compétences :** Conduite d'attelage, Orientation
 
@@ -3638,7 +3638,7 @@ Aux yeux des nains, le travail à la mine n'est pas réservé aux roturiers. Au 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   |    |     |     | h  |     |
+| ②  |    | h | h | ③ |    |     |     | h  | ④   |
 
 # **Évolution de Carrière**
 
@@ -3650,11 +3650,11 @@ Aux yeux des nains, le travail à la mine n'est pas réservé aux roturiers. Au 
 
 **Possessions :** bâtonnet de fusain, carte grossière, batée, pelle
 
-#### **Mineur – Bronze 4**
+#### ② **Mineur – Bronze 4**
 
 **Compétences :** Corps à corps (Base), Escalade, Évaluation, Métier (Explosifs), Résistance à l'alcool, Signes secrets (Mineur) **Talents :** Coup puissant, Infatigable, Très fort, Vision nocturne **Possessions :** arme simple (Pioche), huile de lampe, lampe Dravish, veste en cuir
 
-#### **Maître mineur – Bronze 5**
+#### ③ **Maître mineur – Bronze 5**
 
 **Compétences :** Discrétion (Souterrain), Métier (Ingénieur), Ragot, Savoir (Géologie)
 
@@ -3662,7 +3662,7 @@ Aux yeux des nains, le travail à la mine n'est pas réservé aux roturiers. Au 
 
 **Possessions :** arme à deux mains (pioche à deux mains), heaume, outils de la profession (Ingénieur)
 
-#### **Contremaître de la mine – Argent 4**
+#### ④ **Contremaître de la mine – Argent 4**
 
 **Compétences :** Charme, Commandement **Talents :** Ergoteur, Escroquer, Lire/Écrire, Obstiné **Possessions :** équipe de mineurs, nécessaire d'écriture
 
@@ -3685,7 +3685,7 @@ Il se peut que les Mystiques se retrouvent à emprunter les chemins de l'aventur
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   | h |    | h   |     |    | h   |
+|    |    |   |   | h | ③  | h   | ④   | ②  | h   |
 
 # **Évolution de Carrière**
 
@@ -3697,7 +3697,7 @@ Ragot
 
 **Talents :** Affable, Attirant, Chanceux, Seconde vue **Possessions :** bijoux de pacotille, paquet de cartes ou dés
 
-#### **Mystique – Bronze 2**
+#### ② **Mystique – Bronze 2**
 
 **Compétences :** Calme, Divertissement (Prophétie), Évaluation, Intimidation, Savoir (Astrologie), Subornation **Talents :** Détection d'artefact, Prévoyant, Sixième sens,
 
@@ -3705,7 +3705,7 @@ Visions sacrées
 
 **Possessions :** assortiment d'amulettes
 
-#### **Sage – Bronze 3**
+#### ③ **Sage – Bronze 3**
 
 **Compétences :** Art (Écriture), Emprise sur les animaux,
 
@@ -3715,7 +3715,7 @@ Divertissement (Narration), Langue (au choix) **Talents :** Flairer les ennuis, 
 
 **Possessions :** outils de la profession (Écriture)
 
-#### **Prophète – Bronze 4**
+#### ④ **Prophète – Bronze 4**
 
 **Compétences :** Focalisation (*Azyr*), Savoir
 
@@ -3744,7 +3744,7 @@ Ces Sorciers sont connus sous bien des noms au travers de l'Empire, ce qui ne le
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | h |    | h   |     |    |     |
+|    |    |   | h | h |    | h   | ②   | ④  | ③   |
 
 # **Évolution de Carrière**
 
@@ -3756,7 +3756,7 @@ Ces Sorciers sont connus sous bien des noms au travers de l'Empire, ce qui ne le
 
 **Possessions :** 1d10 porte-bonheurs, bâton de combat, sac à dos
 
-#### **Sorcier de village – Bronze 2**
+#### ② **Sorcier de village – Bronze 2**
 
 **Compétences :** Calme, Guérison, Ragot, Métier (Colifichets), Métier (Herboriste), Savoir (Région)
 
@@ -3766,7 +3766,7 @@ Magie des Arcanes (Magie naturelle), Sixième sens **Possessions :** cataplasme 
 
 Outils de la profession (Herboriste)
 
-#### **Maître sorcier de village – Bronze 3**
+#### ③ **Maître sorcier de village – Bronze 3**
 
 **Compétences :** Marchandage, Savoir (Esprits), Savoir (Généalogie), Savoir (Magie)
 
@@ -3774,7 +3774,7 @@ Outils de la profession (Herboriste)
 
 **Possessions :** apprenti, cabane isolée
 
-#### **Sage de village – Bronze 5**
+#### ④ **Sage de village – Bronze 5**
 
 **Compétences :** Intimidation, Prière
 
@@ -3805,7 +3805,7 @@ Le calme bucolique d'un village protégé est bien souvent, pour les plus jeunes
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    | h | h |   | h  |     |     |    |     |
+| ②  |    | h | h |   | h  |     | ④   |    | ③   |
 
 # **Évolution de Carrière**
 
@@ -3817,7 +3817,7 @@ Le calme bucolique d'un village protégé est bien souvent, pour les plus jeunes
 
 **Possessions :** aucun
 
-#### **Villageois – Bronze 3**
+#### ② **Villageois – Bronze 3**
 
 **Compétences :** Conduite d'attelage, Corps à corps (Base), Divertissement (Narration), Esquive, Marchandage, Métier
 
@@ -3827,7 +3827,7 @@ Persévérant, Très fort
 
 **Possessions :** arme simple (Hache), outils de la profession (identique au Métier), pourpoint en cuir
 
-#### **Échevin – Bronze 4**
+#### ③ **Échevin – Bronze 4**
 
 **Compétences :** Charme, Commandement, Intimidation, Subornation
 
@@ -3835,7 +3835,7 @@ Persévérant, Très fort
 
 **Possessions :** mule et charrette, maison de village et atelier
 
-#### **Doyen – Argent 2**
+#### ④ **Doyen – Argent 2**
 
 **Compétences :** Intuition, Savoir (Histoire)
 

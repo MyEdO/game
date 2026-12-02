@@ -35,6 +35,7 @@ import { estNomDExtraction } from '../../src/data/schemas/source/decoupe.ts'
 import { SEPARATEUR_DE_REMEDE, ecartDuVolet, sitesEnEntrees, cleDeSite, phraseDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
 import { parseChapitre, tablesOf, normText, estCleDePlage, plageDeLigne1, lignesDesignees } from '../../src/data/schemas/source/decoupe.ts'
+import { defautDeSchema, estSchemaDeProgression } from './lib/schema-de-progression.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
 export const STOCK_PATH = join(dirname(fileURLToPath(import.meta.url)), 'source-tables-stock.json')
@@ -49,6 +50,7 @@ export const FAMILLES = [
   'table-avalee-par-titre',
   'colonne-vide',
   'rangee-vide',
+  'schema-de-progression',
 ]
 
 /** Nombre d'ATOMES (suites de non-espaces) d'une ligne de titre à partir duquel elle porte une
@@ -151,6 +153,7 @@ export function sitesDuChapitre(texte, fichier) {
       // départage, la clé ne porte aucune position.
       for (const _ of colonnesVides(table)) out.push({ famille: 'colonne-vide', fichier, ref })
       for (let i = 0; i < rangeesVides(table); i++) out.push({ famille: 'rangee-vide', fichier, ref })
+      if (estSchemaDeProgression(table) && defautDeSchema(table) != null) out.push({ famille: 'schema-de-progression', fichier, ref })
     }
     // Clés de ligne PARTAGÉES : une clé présente dans DEUX tables de la même section rend
     // `ligne-ambigue` à la résolution (`celluleBrute` cherche dans toute la section), sauf si l'adresse
@@ -331,7 +334,13 @@ const QUOI = (comptes) =>
   'noms, une rangée de labels seule), et celle dont l\'extraction a mis jusqu\'aux valeurs dans le ' +
   'run gras. À l\'inverse, tout ce qui a la FORME d\'une série de valeurs entre ici, y compris des ' +
   'légendes numérotées qui n\'ont jamais été une table : elles se tranchent au PDF par la `preuve` ' +
-  'de leur entrée, comme tout site, jamais par une liste de titres dans la garde.'
+  'de leur entrée, comme tout site, jamais par une liste de titres dans la garde. ' +
+  'COUVERTURE DITE de `schema-de-progression` (#5362) : elle nomme la table de schéma de progression ' +
+  '(dix en-têtes, `scripts/raw/lib/schema-de-progression.mjs`) hors de sa forme canonique — ' +
+  '`defautDeSchema` : dix colonnes, une rangée, trois marqueurs du Niveau 1, un `②`, un `③`, un `④`. ' +
+  'Geste : `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un schéma qui n’est plus une ' +
+  'table (soudé à la prose) reste invisible ici : `--check` le voit, sa bande imprimée n’ayant aucune ' +
+  'table à son folio.'
 
 /** La RÉGÉNÉRATION du stock (`RegenerationDeStock`, `stockDeSites.mjs`), sur des sites (par défaut, la
  *  mesure de tous les livres). Son `quoi` ne lit que les comptes À LA NAISSANCE (par défaut, ceux du

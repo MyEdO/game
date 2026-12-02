@@ -1,12 +1,22 @@
 // Tests de l'aligneur `anchor-fill` (node --test) : index compact, têtes de page pdfminer, bornage à
-// deux côtés, ancre nue complétée, page sans texte, 1re page d'un chapitre, et la PORTE des têtes de
-// page RÉELLES étiquetées au PDF (#1739). Lancé par `npm run test:raw`.
+// deux côtés, ancre nue complétée, ancre mal posée replacée (`--replacer`), page sans texte, 1re page
+// d'un chapitre, et la PORTE des têtes de page RÉELLES étiquetées au PDF (#1739). Lancé par
+// `npm run test:raw`.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import {
-  applyEdits, buildCompactIndex, compactAnchor, existingFolioLines, folioBounds, nakedAnchorLines,
-  planChapter, porteUnMot, remonter, sequencesDeTete,
+  applyEdits,
+  buildCompactIndex,
+  compactAnchor,
+  existingFolioLines,
+  folioBounds,
+  nakedAnchorLines,
+  planChapter,
+  porteUnMot,
+  remonter,
+  sequencesDeTete,
+  planReplace,
 } from './anchor-fill.mjs'
 import { lignes } from './lib/colonnes.mjs'
 import { pageCrb } from './lib/fixtures/page-crb.mjs'
@@ -331,4 +341,32 @@ test(`porte des têtes de page : ${FIXTURE.cas.length} pages réelles, chacune �
     if (ligne !== c.vraie) ecarts.push(`${c.livre} ${c.fichier} K${c.K} : l.${ligne} au lieu de l.${c.vraie}`)
   }
   assert.deepEqual(ecarts, [])
+})
+
+// ---------- --replacer : ancre mal posée, retirée puis replacée (#5362) ----------
+
+const MAL_POSEE = [
+  '*Pages PDF 2-4*',
+  '<span id="page-1-0" data-folio="1"></span>tete du folio un, prose assez longue pour ancrer',
+  '<span id="page-2-0" data-folio="2"></span>suite du folio un, encore de la prose bien fournie ici',
+  'tete du folio deux, prose assez longue pour ancrer sans ambiguite',
+  '<span id="page-3-0" data-folio="3"></span>tete du folio trois, prose assez longue pour ancrer',
+].join('\n')
+
+test('planReplace : l’ancre d’un folio à replacer quitte sa ligne fausse et se repose sur la tête de sa page', () => {
+  const pages = { 2: page('tete du folio deux, prose assez longue pour ancrer sans ambiguite') }
+  const { plan, texte } = planReplace('01 - X.md', MAL_POSEE, 0, (K) => pages[K], new Set([2]))
+  assert.deepEqual(plan.replacees, [2])
+  assert.deepEqual(plan.placed.map((p) => [p.folio, p.line]), [[2, 4]])
+  assert.deepEqual(texte.split('\n').slice(2, 4), [
+    'suite du folio un, encore de la prose bien fournie ici',
+    '<span id="page-2-0" data-folio="2"></span>tete du folio deux, prose assez longue pour ancrer sans ambiguite',
+  ])
+})
+
+test('planReplace : une ancre à replacer dont la tête n’est pas retrouvée laisse le fichier tel quel, raison nommée', () => {
+  const pages = { 2: page('une tete de page absente du fichier, assez longue pour etre cherchee') }
+  const { plan, texte } = planReplace('01 - X.md', MAL_POSEE, 0, (K) => pages[K], new Set([2]))
+  assert.equal(texte, null)
+  assert.ok(plan.skipped.some((s) => s.folio === 2 && s.reason === 'ancre à replacer sans tête retrouvée : fichier laissé tel quel'))
 })

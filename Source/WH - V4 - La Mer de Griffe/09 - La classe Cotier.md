@@ -74,7 +74,7 @@ L'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membr
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    | h  |   |   |   | h  |     | h   |    |     |
+|    | h  |   | ③ | ② | h  |     | h   | ④  |     |
 
 # **Évolution de Carrière**
 
@@ -86,7 +86,7 @@ L'Artilleur de navire fait partie de l'équipage, et comme tous ses autres membr
 
 Rechargement rapide **Possessions :** hamac, seau
 
-#### **Artilleur de navire – Argent 3**
+#### ② **Artilleur de navire – Argent 3**
 
 **Compétences :** Calme, Corps à corps (Base), Pari, Ragot,
 
@@ -98,7 +98,7 @@ précision, Tireur embusqué
 
 **Possessions :** chapeau, coffre de marin, outils
 
-#### **Capitaine d'artillerie – Argent 5**
+#### ③ **Capitaine d'artillerie – Argent 5**
 
 **Compétences :** Commandement, Maître artisan (Fabriquant de canons), Orientation, Savoir (Artillerie)
 
@@ -108,7 +108,7 @@ Sens de l'orientation, Vigilance
 
 **Possessions :** équipe de servants, longue-vue
 
-#### **Maître artilleur – Or 1**
+#### ④ **Maître artilleur – Or 1**
 
 **Compétences :** Charme, Savoir (Océans) **Talents :** Cœur vaillant, Exaltant, Tir précis,
 
@@ -160,7 +160,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   |    | h   | h   |    | h   |
+|    |    |   |   | ④ | ②  | h   | h   | ③  | h   |
 
 # **Évolution de Carrière**
 
@@ -172,7 +172,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 **Possessions :** chapeau de pluie, instrument de musique
 
-#### **Chansonnier – Argent 3**
+#### ② **Chansonnier – Argent 3**
 
 **Compétences :** Athlétisme, Corps à corps (Base), Escalade, Pari, Représentation (Au choix), Résistance
 
@@ -180,7 +180,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 **Possession :** manteau en peau de phoque
 
-#### **Capitaine chansonnier – Argent 5**
+#### ③ **Capitaine chansonnier – Argent 5**
 
 **Compétences :** Calme, Commandement, Langue (Au choix), Perception
 
@@ -188,7 +188,7 @@ N'importe quel marin digne de ce nom fait mieux son travail au son d'un Chansonn
 
 **Possessions :** instrument de qualité
 
-#### **Maître chansonnier – Or 1**
+#### ④ **Maître chansonnier – Or 1**
 
 **Compétences :** Orientation, Savoir (Océans)
 
@@ -270,7 +270,7 @@ Mais après avoir acquis les rudiments de l'art de prendre le vent et de s'orien
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   |   |   | h  | h   |     |    | h   |
+| ②  |    |   |   | ③ | h  | h   | ④   |    | h   |
 
 # **Évolution de Carrière**
 
@@ -288,7 +288,7 @@ Nageur endurant, Pêcheur
 
 **Possessions :** brosse à reluire, seau, serpillière
 
-#### **Marin – Argent 3**
+#### ② **Marin – Argent 3**
 
 **Compétences :** Athlétisme, Corps à corps (Base), Divertissement (Chant), Esquive, Langue (Au choix), Résistance
 
@@ -298,7 +298,7 @@ féline, Voyageur aguerri
 
 **Possessions :** gaffe, justaucorps de cuir
 
-#### **Quartier-maître – Argent 5**
+#### ③ **Quartier-maître – Argent 5**
 
 **Compétences :** Calme, Commandement,
 
@@ -306,7 +306,7 @@ Métier (Charpentier), Perception **Talents :** Coup puissant, Loup de mer,
 
 Persévérant, Très fort **Possessions :** outils professionnels (Charpentier)
 
-#### **Bosco – Or 2**
+#### ④ **Bosco – Or 2**
 
 **Compétences :** Charme, Orientation **Talents :** Orateur, Perspicace, Pilote, Sens
 
@@ -356,7 +356,7 @@ Des bandes de Naufrageurs sévissent autour des côtes de toutes les nations du 
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    | h |   | h |    |     |     |    |     |
+| h  | ③  | h |   | h |    |     |     | ②  | ④   |
 
 # **Évolution de Carrière**
 
@@ -376,7 +376,7 @@ Infatigable, Pêcheur
 
 **Possessions :** pied-de-biche, grand sac, gants en cuir
 
-#### **Naufrageur – Bronze 3**
+#### ② **Naufrageur – Bronze 3**
 
 **Compétences :** Calme, Intuition, Orientation, Perception,
 
@@ -388,7 +388,7 @@ Trappeur
 
 **Possessions :** gaffe, lampe tempête et huile, veste de cuir
 
-#### **Pirate – Bronze 5**
+#### ③ **Pirate – Bronze 5**
 
 **Compétences :** Discrétion (Rurale), Intimidation,
 
@@ -402,7 +402,7 @@ vivre (Criminels)
 
 corde avec grappin
 
-#### **Capitaine pirate – Argent 2**
+#### ④ **Capitaine pirate – Argent 2**
 
 **Compétences :** Commandement, Savoir (Océans)
 
@@ -471,7 +471,7 @@ Les Nautoniers sont connus pour travailler sur les fleuves de l'Empire, mais év
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   | h | h |    |     |     |    |     |
+| h  |    |   | h | h |    |     | ③   | ②  | ④   |
 
 # **Évolution de Carrière**
 
@@ -483,7 +483,7 @@ Vision nocturne
 
 **Possessions :** gaffe, lampe tempête et huile
 
-#### **Nautonier – Argent 1**
+#### ② **Nautonier – Argent 1**
 
 **Compétences :** Athlétisme, Calme, Charme,
 
@@ -495,7 +495,7 @@ Savoir-vivre (Guilde)
 
 **Possessions :** barque, corde, justaucorps de cuir
 
-#### **Pilote – Argent 3**
+#### ③ **Pilote – Argent 3**
 
 **Compétences :** Intimidation, Marchandage, Savoir
 
@@ -505,7 +505,7 @@ Savoir-vivre (Guilde)
 
 **Possessions :** perche
 
-#### **Maître pilote – Argent 5**
+#### ④ **Maître pilote – Argent 5**
 
 **Compétences :** Commandement, Voile (Au choix) **Talents :** Nageur endurant, Persévérant, Sixième sens,
 
@@ -567,7 +567,7 @@ Les Officiers de navire, surtout les capitaines, sont l'autorité suprême à bo
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-| h  |    |   |   |   |    |     | h   |    | h   |
+| h  | ②  |   | ③ |   |    |     | h   | ④  | h   |
 
 # **Évolution de Carrière**
 
@@ -581,7 +581,7 @@ Sens de l'orientation
 
 **Possessions :** arme simple, uniforme
 
-#### **Officier – Argent 5**
+#### ② **Officier – Argent 5**
 
 **Compétences :** Calme, Intimidation, Orientation, Projectiles (Poudre noire), Résistance, Savoir
 
@@ -595,7 +595,7 @@ Loup de mer, Pilote
 
 bonne qualité
 
-#### **Capitaine – Or 2**
+#### ③ **Capitaine – Or 2**
 
 **Compétences :** Art (Cartographie), Charme,
 
@@ -609,7 +609,7 @@ Voyageur aguerri
 
 journal du capitaine
 
-#### **Amiral – Or 5**
+#### ④ **Amiral – Or 5**
 
 **Compétences :** Langue (Au choix), Savoir (Au choix)
 
@@ -667,7 +667,7 @@ Les prêtres de Manann travaillent et prêchent à bord des navires aussi souven
 
 | CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
 |----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h |   | h  |     |     | h  |     |
+|    |    |   | h | ③ | h  |     | ④   | h  | ②   |
 
 # **Évolution de Carrière**
 
@@ -681,7 +681,7 @@ Visions sacrées
 
 **Possessions :** coutelas, symbole de Manann, toge de prêtre bleue, verte ou turquoise
 
-#### **Prêtre marin – Argent 1**
+#### ② **Prêtre marin – Argent 1**
 
 **Compétences :** Corps à corps (Arme d'hast), Divertissement (Chant), Intimidation, Intuition, Orientation, Pari
 
@@ -691,7 +691,7 @@ Orateur
 
 **Possessions :** livre sacré de Manann, trident (considéré comme une lance)
 
-#### **Prêtre capitaine – Or 1**
+#### ③ **Prêtre capitaine – Or 1**
 
 **Compétences :** Charme, Commandement, Projectiles
 
@@ -703,7 +703,7 @@ Nageur endurant, Pilote
 
 **Possessions :** bateau de cérémonie, prêtres subalternes, temple, toge de bonne qualité
 
-#### **Seigneur des vagues – Or 2**
+#### ④ **Seigneur des vagues – Or 2**
 
 **Compétences :** Langue (Au choix), Savoir (Politique) **Talents :** Âme pure, Chanson de marin, Exaltant, Voyageur aguerri
 
@@ -747,10 +747,10 @@ Halfling, humain
 
 Les Ratisseurs de plages subsistent sur le littoral grâce à leur astuce, car ils trouvent la majeure partie de ce dont ils ont besoin pour survivre par la providence de Manann. Des épaves et des débris très divers sont rejetés par les vagues sur les rivages de la Mer des Griffes et les Ratisseurs de plages en profitent autant que possible. Presque tous les objets qui peuvent être vendus peuvent aussi se trouver à bord d'un navire sur la Mer des Griffes, et donc, pourvu qu'ils flottent pendant un certain temps, pourraient finir échoués sur le sable d'un littoral. Ces cargaisons naufragées peuvent souvent rapporter un bon prix auprès d'un marchand local ou être troquées en échange d'autres objets utiles.
 
-|    | SCHÉMA DE PROGRESSION DU RATISSEUR DE PLAGES |   |   |   |    |     |     |    |     |
-|----|----------------------------------------------|---|---|---|----|-----|-----|----|-----|
-| CC | CT                                           | F | E | I | Ag | Dex | Int | FM | Soc |
-| h  |                                              |   |   | h |    |     | h   |    |     |
+| SCHÉMA DE PROGRESSION DU RATISSEUR DE PLAGES |    |   |   |   |    |     |     |    |     |
+|----------------------------------------------|----|---|---|---|----|-----|-----|----|-----|
+| CC                                           | CT | F | E | I | Ag | Dex | Int | FM | Soc |
+| h                                            |    |   | ④ | h | ②  |     | h   | ③  |     |
 
 # **Évolution de Carrière**
 
@@ -762,11 +762,11 @@ Les Ratisseurs de plages subsistent sur le littoral grâce à leur astuce, car i
 
 Pêcheur, Sens de l'orientation **Possessions :** filet de pêche, sac à cordons
 
-#### **Ratisseur de plages – Bronze 3**
+#### ② **Ratisseur de plages – Bronze 3**
 
 **Compétences :** Natation, Piégeage, Projectiles (Fronde), Résistance, Résistance à l'alcool, Savoir (Au choix) **Talents :** Brouet, Fuite !, Imperturbable, Nomade **Possessions :** bottes trouvées, chapeau de pluie, justaucorps de cuir
 
-#### **Dériveur – Bronze 5**
+#### ③ **Dériveur – Bronze 5**
 
 **Compétences :** Charme, Évaluation, Pari, Voile
 
@@ -774,7 +774,7 @@ Pêcheur, Sens de l'orientation **Possessions :** filet de pêche, sac à cordon
 
 (Côtes et marées) **Possessions :** bateau, cabane, lampe tempête et huile
 
-#### **Maître des plages – Argent 2**
+#### ④ **Maître des plages – Argent 2**
 
 **Compétences :** Commandement, Métier (Constructeur de navires)
 
