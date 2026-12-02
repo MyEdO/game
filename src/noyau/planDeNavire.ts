@@ -14,7 +14,7 @@
  */
 import type { NavalTraitRef } from '../engine/types';
 import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
@@ -45,14 +45,14 @@ interface PlanDeNavire {
   ameliorations: Readonly<Record<string, ApportAuxPonts>>;
 }
 
-const COMPILATEURS_DE_PONTS = new Map<string, (cat: Catalogue) => PlanDeNavire>([
-  ['caraque', planDeLaCaraque],
-  ['barge-fluviale', (cat) => ({ ponts: planDeLaBarge(cat), ameliorations: {} })],
-]);
+const PLANS_DE_NAVIRE: readonly { id: string; compiler: (cat: Catalogue) => PlanDeNavire }[] = [
+  { id: 'caraque', compiler: planDeLaCaraque },
+  { id: 'barge-fluviale', compiler: (cat) => ({ ponts: planDeLaBarge(cat), ameliorations: {} }) },
+];
 
 /** Les types de navire qui se posent par leurs ponts, chacun l'id de son véhicule et son nom. */
 export function typesDeNavire(cat: Catalogue): readonly { id: string; label: string }[] {
-  return [...COMPILATEURS_DE_PONTS.keys()].flatMap((id) => {
+  return PLANS_DE_NAVIRE.flatMap(({ id }) => {
     const fiche = entreeDe('vehicles', id, cat);
     return fiche?.ponts ? [{ id, label: fiche.label }] : [];
   });
@@ -64,7 +64,7 @@ export const CAPS_DES_PONTS: readonly Dir4[] = DIR4_ORDER;
 /** Les ponts du type `ref` avec ce qu'y ajoutent les Améliorations `upgrades` ; une Amélioration qui ne change
  *  rien à bord (Bélier, Lissage…) n'y ajoute rien. */
 export function pontsDuNavire(ref: string, upgrades: readonly NavalTraitRef[], cat: Catalogue = catalogueDuProcessus()): MapSpec {
-  const plan = garanti(COMPILATEURS_DE_PONTS.get(ref), ref, 'plan de navire')(cat);
+  const plan = garanti(entreeDeLaCollection(PLANS_DE_NAVIRE, ref, cat), ref, 'plan de navire').compiler(cat);
   return upgrades.reduce<MapSpec>((ponts, { id }) => {
     garanti(entreeDe('navalTraits', id, cat), id, 'Amélioration de navire');
     const apport = plan.ameliorations[id];
