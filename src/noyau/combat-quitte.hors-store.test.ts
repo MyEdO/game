@@ -14,7 +14,7 @@ import { applyEffects } from './combatEffects';
 import { registerScene } from './monde/registreDesScenes';
 import { emptyScene } from './monde/scene';
 import { inBattleId } from './monde/combatants';
-import { addCondition, COND } from '../engine/conditions';
+import { addCondition, poserEtatAAuteur, COND } from '../engine/conditions';
 import { isPersistentCondition } from '../engine/persistence';
 import { corruptionThreshold } from '../engine/corruption';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
@@ -89,7 +89,7 @@ describe('le combat quitté se clôt sans issue (#5612)', () => {
     inBattleId(b, E.id)!.traits = [...(inBattleId(b, E.id)!.traits ?? []), { id: 'corruption', arg: 'mineure' }];
     h.corruption = corruptionThreshold(h);
     // Hors d'action : son Test d'Exposition est résolu d'office (`routeBandByPilot`), raté ; le seuil reste à son joueur.
-    addCondition(h, COND.inconscient);
+    poserEtatAAuteur(h, COND.inconscient, 1, null);
     imposerLesD100(99, 99, 99, 99, 99, 99);
     quitter(banc);
     expect([g().scene!.id, g().party[0].corruption], 'prémisse : Points reportés au-delà du seuil').toEqual(['repli', corruptionThreshold(h) + 1]);
