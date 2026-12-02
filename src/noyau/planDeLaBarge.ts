@@ -5,20 +5,16 @@
  * la cargaison (`SOLS`).
  */
 import type { MapSpec, ReliefSpec } from './mapSpec';
+import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import type { SceneEntity } from './monde/scene';
 import type { Dir4 } from '../geometry/dir8';
 import type { Calage } from '../data/schemas/props.types';
 import { garanti } from '../lib/garanti';
 import { pontsDeLaFiche } from './pontsDeLaFiche';
 
-const { hauteurs: HAUTEURS, plan: PONTS_DE_LA_BARGE } = pontsDeLaFiche('barge-fluviale');
-
 /** Le glyphe du pont principal dans la source. */
 const PONT = 'p';
-
-/** Le sol du pont principal aux deux bords du pont avant, sous la cargaison : hors des cases du plan, le bordé n'y
- *  laissant pas un occupant debout, il porte la cargaison et le fanal de bâbord (`SceneEntity` au pied de sa case). */
-const SOLS: ReliefSpec[] = [0, 2].map((y): ReliefSpec => ({ rect: [1, y, 2, y], height: garanti(HAUTEURS[PONT], PONT, 'hauteur du pont'), z: 1 }));
 
 /** Le décor de la barge, valeur d'adaptation relevée sur la planche du Bérébéli (profil, plan « Main Deck ») : le décor
  *  (`decor`, id de `props.json`), la case du coin nord-ouest de son emprise, son pont, son cap et son calage dans le jeu libre
@@ -45,4 +41,9 @@ const DECORS: SceneEntity[] = DECOR.map(([ref, x, y, z, facing, calage], i): Sce
 }));
 
 /** La barge fluviale en `MapSpec`. */
-export const PLAN_DE_LA_BARGE: MapSpec = { ...PONTS_DE_LA_BARGE, relief: SOLS, entities: DECORS };
+export const planDeLaBarge = memoParIdentite((cat: Catalogue): MapSpec => {
+  const { hauteurs, plan } = pontsDeLaFiche('barge-fluviale', cat);
+  const hauteurDuPont = garanti(hauteurs[PONT], PONT, 'hauteur du pont');
+  const sols: ReliefSpec[] = [0, 2].map((y) => ({ rect: [1, y, 2, y], height: hauteurDuPont, z: 1 }));
+  return { ...plan, relief: sols, entities: DECORS };
+});

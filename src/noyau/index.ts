@@ -257,7 +257,7 @@ export {
   coquesDeLaScene,
   seMontreParLeMonde,
   stationsDuNavire,
-  TYPES_DE_NAVIRE,
+  typesDeNavire,
   type CoqueDeLaScene,
   type StationDeNavire,
 } from './planDeNavire';

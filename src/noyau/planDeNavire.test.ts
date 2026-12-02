@@ -4,7 +4,8 @@ import * as mapSpec from './mapSpec';
 import { buildScene } from './mapSpec';
 import { bumperDataset } from '../data/versionDataset';
 import {
-  PLANS_DE_NAVIRE,
+  pontsDuNavire,
+  typesDeNavire,
   coquesDeLaScene,
   estPoseParSesPonts,
   poserLesNavires,
@@ -13,7 +14,7 @@ import {
   seMontreParLeMonde,
   stationsDuNavire,
 } from './planDeNavire';
-import { PLAN_DE_LA_CARAQUE } from './planDeLaCaraque';
+import { planDeLaCaraque } from './planDeLaCaraque';
 import { bassinDeLaCaraque } from './planDeNavire.testkit';
 import { heightAt, isWalkable, sceneMetresPerTile, tileAt, wallBetween, type Scene } from './monde/scene';
 import { ancreDuDecor, propFootTiles } from './monde/footprint';
@@ -22,6 +23,8 @@ import { facesDuDecor } from './monde/volume/propVolumes';
 import { walkReachableFrom } from './monde/path';
 import { vehicles } from '../data';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { estAbsent, terrainAbsent } from './monde/terrain';
 import { edgeKey } from './monde/facades';
 import { aretesDeLaCouche, aretesDeLaScene, masqueDuRegard, plateauDeLaScene } from './monde/aretes';
@@ -41,7 +44,9 @@ import { validateScene } from './validateScene';
 import type { Dir4 } from '../geometry/dir8';
 import { capsOfferts } from './sceneEditLecture';
 
-const plan = buildScene(PLAN_DE_LA_CARAQUE);
+const CAT = catalogueDuProcessus();
+const pontsDeCaraque = planDeLaCaraque(CAT).ponts;
+const plan = buildScene(pontsDeCaraque, CAT);
 
 /** Un bassin sans ses ponts : la caraque `c1` depuis (10, 2), au cap `facing`, à l'échelle `metresPerTile`. */
 const authored = (facing: 'N' | 'NE' | 'E' | 'O', metresPerTile?: number) => buildScene({
@@ -49,7 +54,26 @@ const authored = (facing: 'N' | 'NE' | 'E' | 'O', metresPerTile?: number) => bui
   entities: [{ id: 'c1', kind: 'personnage', vehicule: { id: 'caraque' }, pos: { x: 10, y: 2 }, facing }],
 });
 
+const catalogueAvecLaHuneMontee = () => catalogueDeTest({
+  ...bibliothequeDe(CAT), regles: CAT.regles,
+  'vehicles.json': CAT['vehicles.json'].map((fiche) => {
+    if (fiche.id !== 'caraque') return fiche;
+    const [cartes, hauteurs] = garanti(fiche.ponts, fiche.id, 'ponts de la caraque');
+    return { ...fiche, ponts: [cartes, { ...hauteurs, n: hauteurs.n + 0.125 }] };
+  }),
+});
+
 describe('les ponts se dérivent de l’entité du navire (#3686)', () => {
+  it('la même scène reçoit le grand mât et son décor sous le catalogue qui compile la caraque', () => {
+    const bassin = authored('E');
+    const source = { ...bassin, entities: bassin.entities.map((e) => ({ ...e, upgrades: [{ id: 'nid-de-pie' }] })) };
+    const catB = catalogueAvecLaHuneMontee();
+    const poses = [CAT, catB, CAT].map((cat) => poserLesNavires(source, cat));
+    expect(poses.map((pose) => heightAt(pose, 11, 4, 2))).toEqual([23.9, 24.025, 23.9]);
+    expect(poses[1].entities.filter((e) => e.kind === 'prop')).toEqual(poses[0].entities.filter((e) => e.kind === 'prop'));
+    expect(typesDeNavire(catB).map(({ id }) => id)).toEqual(['caraque', 'barge-fluviale']);
+  });
+
   it('à l’échelle de son plan, la caraque garde son entité et ses ponts s’en dérivent ; les dériver de nouveau rend la même scène', () => {
     const s = poserLesNavires(authored('O'));
     expect(s.entities.filter((e) => e.kind === 'personnage')).toEqual(authored('O').entities.filter((e) => e.kind === 'personnage'));
@@ -154,7 +178,7 @@ describe('ce qu’un hôte dessine d’une scène qui porte un navire', () => {
   });
 
   it('la mer borde le navire sur l’emprise de ses ponts, à la hauteur 0, à la place du sol de la scène', () => {
-    expect(flottaison.size).toBe(PLAN_DE_LA_CARAQUE.size[0] * PLAN_DE_LA_CARAQUE.size[1]);
+    expect(flottaison.size).toBe(pontsDeCaraque.size[0] * pontsDeCaraque.size[1]);
     expect(new Set(flottaison.values())).toEqual(new Set(['c1']));
     const mer = trianglesDuVolume(volumeDuMonde(s)).filter((t) => t.surface.flottaison !== undefined);
     expect(new Set(mer.map(({ surface }) => `${surface.matiere} ${surface.flottaison}`))).toEqual(new Set(['terrain--eau c1']));
@@ -412,10 +436,10 @@ describe('chaque navire à ponts se parcourt d’un bout à l’autre (#3772)', 
 
   it('chaque véhicule dont la fiche porte des ponts a son plan', () => {
     expect(navires.length).toBeGreaterThan(1);
-    expect(navires.filter((id) => !PLANS_DE_NAVIRE.some((p) => p.ponts.id === id))).toEqual([]);
+    expect(navires.filter((id) => !typesDeNavire(CAT).some((p) => p.id === id))).toEqual([]);
   });
 
-  it.each(PLANS_DE_NAVIRE.map((p) => p.ponts))('$id : aucun décor ne monte au-dessus du sol du pont qui le couvre (#4040)', (ponts) => {
+  it.each(typesDeNavire(CAT).map(({ id }) => pontsDuNavire(id, [], CAT)))('$id : aucun décor ne monte au-dessus du sol du pont qui le couvre (#4040)', (ponts) => {
     const scene = buildScene(ponts);
     const mpt = sceneMetresPerTile(scene);
     const fautifs = scene.entities.flatMap((e) => {
