@@ -118,12 +118,12 @@ déclare les seules zones du dépôt.
 | `scenes` | contenu de campagne | `noyau`, `data`, `schemas`, `engine`, feuilles |
 | `hote` | module commun aux hôtes du noyau, et leurs services d'hôte : entropie, stockage web | la porte du noyau, `scenes`, feuilles |
 | `texte` (`hotes/texte/`), `godot` (`hotes/godot/`) | affichages : hôte texte (MCP), hôte Godot | les droits de `hote`, et `hote` |
-| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, et les écrans de gestion d'une bande, au kit commun | `hote`, le kit (`kit`) et les feuilles |
+| `pions` (`hotes/pions/`) | affichage : la carte tactique d'une page web, ses cases, arêtes et décors connus, les pions d'un combat rejoué et son écran, les écrans de gestion d'une bande, et la carte du monde, au kit commun | `hote`, le kit (`kit`) et les feuilles |
 | `kit` (`hotes/kit/`) | affichage : le kit d'interface web commun, ses jetons, ses primitives et ses polices, lu par `pions` et les projets web | rien |
 | `roguelite` (`projets/roguelite/`) | projet : le roguelite | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` et les ouvertures déclarées dans `COUCHES` |
 | `jeu-de-role` (`projets/jeu-de-role/`) | projet : le jeu de rôle | les droits d'un projet, l'affichage `godot` et les ouvertures déclarées dans `COUCHES` |
 | `malepierre` (`projets/malepierre/`) | projet : malepierre | les droits d'un projet (`DROITS_D_UN_PROJET`) |
-| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`) |
+| `chroniques` (`projets/chroniques/`) | projet : chroniques | les droits d'un projet (`DROITS_D_UN_PROJET`), les affichages `pions` et `kit` |
 | racine de `src/` | tests transverses et leur préparation | toutes les zones, hors des projets |
 
 - **Un projet est fermé** (#4903 H3) : aucune autre zone ne l'importe, ni en exécution ni en type, ni par

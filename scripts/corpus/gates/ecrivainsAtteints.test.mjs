@@ -937,6 +937,9 @@ const ATTENDU = {
   // git ignore et qu'aucune gate ne lit.
   'roguelite:construire': ['scripts/web/construire-une-page.mjs'],
   'roguelite:recette': ['projets/roguelite/recette/lot.mjs'],
+  // #5584, ECRIT_LU (`scripts/gates/toutes.mjs`) : `construire-une-page.mjs` (#5582) écrit la page d'observation et ses
+  // feuilles sous `dist/chroniques/` (`ecritFerme`), que git ignore et qu'aucune gate ne lit.
+  'chroniques:construire': ['scripts/web/construire-une-page.mjs'],
   // #3145, ECRIT_LU (`scripts/gates/toutes.mjs`) : `environnement.mjs` écrit le venv et son témoin sous
   // `~/.cache/wfrp-personnage-3d/`, hors de l'arbre.
   'personnage-3d:tests': ['scripts/personnage-3d/environnement.mjs'],

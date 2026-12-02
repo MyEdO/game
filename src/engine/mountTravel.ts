@@ -31,14 +31,11 @@ import { rollTest, testDetail, type JetDeTest } from './tests';
 import { testValue } from './skills';
 import { rollMountIncident, mountIncidentEffects, mountIncidentDie, type TravelTableEntry } from './travelTables';
 import { t, type MsgKey } from '../i18n';
-import { refLabel, dataLabel, testSkillLabel } from '../data';
-import { indexParId } from '../data/versionDataset';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
-import { collectionDuCatalogue, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, type Catalogue, type EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
-import monturesJson from '../data/montures.json';
-import type * as monturesDef from '../data/schemas/defs/montures';
-import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
 import { nomDe } from './nom';
 
 export type Allure = 'pas' | 'trot' | 'galop';
@@ -51,16 +48,14 @@ export const ALLURE_KMH_PER_M: Record<Allure, number> = { pas: 1.5, trot: 2.5, g
 
 /** Une ligne de la table EDOC (M + Endurance + « trotte ou pas ») liée aux créatures possédables (Possession
  *  `nature: 'bete'`, SOCLE POSSESSIONS #617/#618). */
-export type MountProfile = EntreeDe<typeof monturesDef>;
+export type MountProfile = EntreeDuDataset<'montures'>;
 
-export const MOUNT_PROFILES = datasetDe<typeof monturesDef>(monturesJson);
-const montureParId = indexParId('montures', MOUNT_PROFILES);
 const montureParCreature = memoParIdentite((cat: Catalogue) =>
   new Map<string, MountProfile>(collectionDuCatalogue('montures', cat).flatMap((p) => p.creatureIds.map((c) => [c, p] as const))),
 );
 
-export function mountProfileById(id: string): MountProfile | undefined {
-  return montureParId(id);
+export function mountProfileById(id: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
+  return entreeDe('montures', id, cat);
 }
 export function mountProfileForCreature(creatureId: string, cat: Catalogue = catalogueDuProcessus()): MountProfile | undefined {
   return montureParCreature(cat).get(creatureId);
@@ -80,25 +75,25 @@ export interface PartyMount {
 
 /** Bêtes possédées par `h` que leur profil laisse le porter (`accepteUnCavalier`), où qu'elles soient et quel que
  *  soit leur état, dans l'ordre du registre (`possessions` = tout le registre du store, filtré par `ownerId`). */
-export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
+export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): (Possession & { nature: 'bete' })[] {
   return possessions.filter((p): p is Possession & { nature: 'bete' } =>
-    p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p), h));
+    p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p, cat), h, cat));
 }
 
 /** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`) et montables (`possessionRideable`). */
-function betesEnSelle(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
-  return betesQuiPeuventLePorter(h, possessions).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p));
+function betesEnSelle(h: Combatant, possessions: Possession[], cat: Catalogue): (Possession & { nature: 'bete' })[] {
+  return betesQuiPeuventLePorter(h, possessions, cat).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p, cat));
 }
 
 /** Bêtes en selle de `h` (`betesEnSelle`) qu'il n'a pas laissées sans cavalier (`sansCavalier`, #4804). */
-function betesQuiLePortent(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
-  return betesEnSelle(h, possessions).filter((p) => !p.sansCavalier);
+function betesQuiLePortent(h: Combatant, possessions: Possession[], cat: Catalogue): (Possession & { nature: 'bete' })[] {
+  return betesEnSelle(h, possessions, cat).filter((p) => !p.sansCavalier);
 }
 
 /** Monture UTILISABLE d'un héros : première bête qui le porte (`betesQuiLePortent`) au profil EDOC. */
-export function heroMount(h: Combatant, possessions: Possession[]): PartyMount | undefined {
-  for (const p of betesQuiLePortent(h, possessions)) {
-    const profile = 'id' in p.ref ? mountProfileForCreature(p.ref.id) : undefined;
+export function heroMount(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): PartyMount | undefined {
+  for (const p of betesQuiLePortent(h, possessions, cat)) {
+    const profile = 'id' in p.ref ? mountProfileForCreature(p.ref.id, cat) : undefined;
     if (profile) return { hero: h, possession: p, profile };
   }
   return undefined;
@@ -106,16 +101,16 @@ export function heroMount(h: Combatant, possessions: Possession[]): PartyMount |
 
 /** Monture de COMBAT d'un héros (LDB 14) : première bête qui le porte (`betesQuiLePortent`), sans profil EDOC
  *  requis (le `cheval` LDB n'en a pas). */
-export function heroCombatMount(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' }) | undefined {
-  return betesQuiLePortent(h, possessions)[0];
+export function heroCombatMount(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): (Possession & { nature: 'bete' }) | undefined {
+  return betesQuiLePortent(h, possessions, cat)[0];
 }
 
 /** Les bêtes-compagnons de `h` : ses bêtes avec lui (`avec-son-proprietaire`) et non détruites, hors sa monture de combat
  *  (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
  *  LDB 75 l.11 ; LDB 13 l.14 ; #4804 */
-export function compagnonsDuHeros(h: Combatant, possessions: Possession[]): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
-  const monture = heroCombatMount(h, possessions);
-  const enSelle = new Set(betesEnSelle(h, possessions).map((p) => p.uid));
+export function compagnonsDuHeros(h: Combatant, possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
+  const monture = heroCombatMount(h, possessions, cat);
+  const enSelle = new Set(betesEnSelle(h, possessions, cat).map((p) => p.uid));
   return possessions
     .filter((p): p is Possession & { nature: 'bete' } =>
       p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed && p.uid !== monture?.uid)
@@ -123,17 +118,17 @@ export function compagnonsDuHeros(h: Combatant, possessions: Possession[]): { be
 }
 
 /** Les montures des héros VIVANTS du groupe (un héros = au plus une monture). */
-export function partyMounts(party: Combatant[], possessions: Possession[]): PartyMount[] {
+export function partyMounts(party: Combatant[], possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): PartyMount[] {
   return party
     .filter((h) => !h.dead && !h.outOfRencontre)
-    .map((h) => heroMount(h, possessions))
+    .map((h) => heroMount(h, possessions, cat))
     .filter((m): m is PartyMount => !!m);
 }
 
 /** Le groupe peut-il voyager en selle ? (chaque héros vivant a une monture utilisable). */
-export function partyFullyMounted(party: Combatant[], possessions: Possession[]): boolean {
+export function partyFullyMounted(party: Combatant[], possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): boolean {
   const alive = party.filter((h) => !h.dead && !h.outOfRencontre);
-  return alive.length > 0 && alive.every((h) => !!heroMount(h, possessions));
+  return alive.length > 0 && alive.every((h) => !!heroMount(h, possessions, cat));
 }
 
 /** Allures praticables PAR LE GROUPE : le trot exige que TOUTES les bêtes trottent (l.121-130). */
@@ -144,17 +139,17 @@ export function availableAllures(mounts: PartyMount[]): Allure[] {
 
 /** Allure EFFECTIVE d'une bête : Perte d'un fer → « au pas jusqu'à ce que le fer ait été remplacé »
  *  (l.166) ; une bête qui ne trotte pas (l.121-130) reste au pas quand le groupe trotte. */
-function effectiveAllure(m: PartyMount, allure: Allure): Allure {
-  const forced = mountIncidentEffects(m.possession.mountInjury)?.forcedAllure; // allure imposée par la séquelle
+function effectiveAllure(m: PartyMount, allure: Allure, cat: Catalogue): Allure {
+  const forced = mountIncidentEffects(m.possession.mountInjury, cat)?.forcedAllure; // allure imposée par la séquelle
   if (forced) return forced;
   if (allure === 'trot' && !m.profile.trot) return 'pas';
   return allure;
 }
 
 /** Vitesse du groupe en selle (km/h) : la plus LENTE des montures à l'allure choisie (EDOC 07 l.140). */
-export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure): number {
+export function mountedSpeedKmh(mounts: PartyMount[], allure: Allure, cat: Catalogue = catalogueDuProcessus()): number {
   if (!mounts.length) return 0;
-  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure)]));
+  return Math.min(...mounts.map((m) => m.profile.m * ALLURE_KMH_PER_M[effectiveAllure(m, allure, cat)]));
 }
 
 /** Endurance d'une allure, en heures (EDOC 07 l.142-144) : pas 12 h ; trot BE h ; galop ½ BE h. */
@@ -165,13 +160,13 @@ export function allureEnduranceHours(p: MountProfile, allure: Allure): number {
 
 /** Bête Boiteuse MENÉE à pied (l.157) : plafond de km/h d'un groupe dont un héros vivant mène une bête boiteuse avec lui
  *  (`avec-son-proprietaire`). `null` si aucune. */
-export function lameLedCapKmh(party: Combatant[], possessions: Possession[]): number | null {
+export function lameLedCapKmh(party: Combatant[], possessions: Possession[], cat: Catalogue = catalogueDuProcessus()): number | null {
   let cap: number | null = null;
   const heroIds = new Set(party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id));
   for (const p of possessions) {
     if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || p.mountInjury !== 'boiteux') continue;
     if (!('id' in p.ref)) continue;
-    const profile = mountProfileForCreature(p.ref.id);
+    const profile = mountProfileForCreature(p.ref.id, cat);
     if (!profile) continue;
     const kmh = (profile.m * ALLURE_KMH_PER_M.pas) / 2;
     cap = cap == null ? kmh : Math.min(cap, kmh);
@@ -198,18 +193,18 @@ export interface MountIncidentResolved {
  * la Possession : l'appelant pose `injury` et applique la chute). Le -20 d'une Sangle cassée antérieure
  * s'applique aux Tests de Chevaucher suivants (l.174) — lu sur `possession.mountInjury`.
  */
-export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount, rng: RNG): MountIncidentResolved {
-  const mountLabel = possessionLabel(mount.possession);
+export function resolveMountIncident(entry: TravelTableEntry, mount: PartyMount, rng: RNG, cat: Catalogue = catalogueDuProcessus()): MountIncidentResolved {
+  const mountLabel = possessionLabel(mount.possession, cat);
   const out: MountIncidentResolved = { entry, lines: [t('mt.incident', { mount: mountLabel, label: entry.label })] };
   const eff = entry.mount;
   if (!eff) return out; // incident sans suite déclarée : la ligne d'incident, rien de plus
   if (eff.riderTest) {
     // Test du cavalier, sous peine de chute (l.166 / l.171). Une séquelle DÉJÀ portée grève ce Test (l.174).
-    const carried = mountIncidentEffects(mount.possession.mountInjury)?.ridingPenalty ?? 0;
+    const carried = mountIncidentEffects(mount.possession.mountInjury, cat)?.ridingPenalty ?? 0;
     const { skill, characteristic, difficulty = DIFFICULTE_PAR_DEFAUT } = eff.riderTest.test;
-    const base = Math.max(0, testValue(mount.hero, { skill, characteristic }) + carried);
+    const base = Math.max(0, testValue(mount.hero, { skill, characteristic }, undefined, cat) + carried);
     const tst = rollTest({ porteur: mount.hero.id, teste: { skill } }, base, difficulty, rng);
-    out.riderTest = testDetail(testSkillLabel({ skill, characteristic }) ?? 'Test', base, tst, difficulty);
+    out.riderTest = testDetail(testSkillLabel({ skill, characteristic }, cat) ?? 'Test', base, tst, difficulty);
     if (!tst.success) {
       out.riderFallM = eff.riderTest.fallM;
       out.lines.push(t('mt.riderFalls', { name: nomDe(mount.hero), metres: `${eff.riderTest.fallM}` }));
@@ -264,12 +259,12 @@ const RESISTANCE_DE_LA_BETE: JetDeTest = { porteur: null, teste: { skill: RESIST
  * effondrement (Sonné + À Terre) puis Test de Résistance SANS modificateur ; échec = morte.
  * PUR : rend l'issue structurée, l'appelant applique (injuries, chute du cavalier, retrait de la bête).
  */
-export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: Allure, rng: RNG, priorHours = 0): MountDayOutcome[] {
+export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: Allure, rng: RNG, priorHours = 0, cat: Catalogue = catalogueDuProcessus()): MountDayOutcome[] {
   const out: MountDayOutcome[] = [];
   for (const mount of mounts) {
     const p = mount.profile;
     const be = mountBE(p);
-    const endurance = allureEnduranceHours(p, effectiveAllure(mount, allure));
+    const endurance = allureEnduranceHours(p, effectiveAllure(mount, allure, cat));
     // Endurance comptée sur le JOUR calendaire (#340) : `priorHours` = heures DÉJÀ chevauchées aujourd'hui
     // (trajets enchaînés). Seules les heures NEUVES au-delà de l'endurance sont testées — les heures déjà
     // parcourues avant ce trajet ne re-fatiguent pas la bête (elles l'ont fait à leur propre trajet).
@@ -280,10 +275,10 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
       o.extenue += 1; // « il gagne un État Exténué » (l.146)
       const base = Math.max(0, p.e - 10 * o.extenue); // -10 par État Exténué (LDB 16)
       const tst = rollTest(RESISTANCE_DE_LA_BETE, base, 'intermediaire', rng);
-      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), base, tst, 'intermediaire'));
+      o.tests.push(testDetail(t('mt.testOf', { skill: refLabel('skills', RESISTANCE, undefined, cat), mount: possessionLabel(mount.possession, cat) }), base, tst, 'intermediaire'));
       if (!tst.success) {
         o.extenue += 1; // « l'animal prend un nouvel État Exténué » (l.146)
-        const inc = resolveMountIncident(rollMountIncident(rollDice(mountIncidentDie(), rng)), mount, rng);
+        const inc = resolveMountIncident(rollMountIncident(rollDice(mountIncidentDie(cat), rng), cat), mount, rng, cat);
         o.incidents.push(inc);
         o.lines.push(...inc.lines);
         // Bête qui ne peut plus être montée : la journée de selle s'arrête là pour elle.
@@ -292,15 +287,15 @@ export function resolveMountedDay(mounts: PartyMount[], hours: number, allure: A
       if (o.extenue > be) {
         o.collapsed = true; // Sonné + À Terre (l.146)
         const t2 = rollTest(RESISTANCE_DE_LA_BETE, p.e, 'intermediaire', rng); // « sans aucun modificateur »
-        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE), mount: possessionLabel(mount.possession) }), p.e, t2, 'intermediaire'));
+        o.tests.push(testDetail(t('mt.testCollapseOf', { skill: refLabel('skills', RESISTANCE, undefined, cat), mount: possessionLabel(mount.possession, cat) }), p.e, t2, 'intermediaire'));
         o.dead = !t2.success;
         o.lines.push(o.dead
-          ? t('mt.collapseDead', { mount: possessionLabel(mount.possession) })
-          : t('mt.collapse', { mount: possessionLabel(mount.possession) }));
+          ? t('mt.collapseDead', { mount: possessionLabel(mount.possession, cat) })
+          : t('mt.collapse', { mount: possessionLabel(mount.possession, cat) }));
         break;
       }
     }
-    if (o.extenue > 0 && !o.collapsed) o.lines.push(t('mt.wearyDay', { mount: possessionLabel(mount.possession), n: o.extenue }));
+    if (o.extenue > 0 && !o.collapsed) o.lines.push(t('mt.wearyDay', { mount: possessionLabel(mount.possession, cat), n: o.extenue }));
     out.push(o);
   }
   return out;

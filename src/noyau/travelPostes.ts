@@ -21,7 +21,8 @@ import {
   type ActivityDef, type TravelActivityResult,
 } from '../engine/activities';
 import type { RefDesignee } from '../data/schemas/grammaire/ref';
-import { refLabel, testSkillLabel, weatherStakeRef, voyageStakeRef } from '../data';
+import { refLabel, testSkillLabel } from '../data/schemas/catalogue/libelles';
+import { stakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { stageEncounterCategory } from '../engine/travelEncounter';
 import { encounterTable, rollEncounter, encounterDie, type EncounterCategory } from '../engine/travelTables';
 import { applyOps, type GameOp } from '../engine/ops';
@@ -37,7 +38,6 @@ import { recapDe } from './recapLine';
 import { ligneDeTexte, type EntreeDuJournal, type RecapTone } from '../engine/journal';
 import { noteEvent } from './evenementDuJour';
 import { t, type MsgKey } from '../i18n';
-import { rule } from '../engine/policy';
 import {
   stageCount, forageYield, stageExposureDifficulty, weatherResistanceTest,
   isColdSeason, weatherCondition, type Weather, type Season,
@@ -59,10 +59,10 @@ import type { CascadeStepMeta, BatchParticipant } from './pendings';
 import type { Get, Set } from './flowTypes';
 import type { Jeu } from './etat';
 import { type TableStepDef, denouerLaRangee } from './cascade';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { memoParIdentite } from '../lib/memoParIdentite';
 import { garanti } from '../lib/garanti';
-import { dataLabel } from '../data';
+import { dataLabel } from '../data/schemas/dataLabel';
 import {
   stepDetail,
 } from './rollSeam';
@@ -118,9 +118,9 @@ function weatherModOf(def: ActivityDef, weather: Weather): number {
  *  (`weatherMod`, l.106/56) + « Tests physiques » de la pluie diluvienne (l.82). La DIFFICULTÉ n'y est
  *  PAS (#1072) : elle voyage en donnée de LIGNE (`RollParticipant.difficulty`), rendue en texte + valeur
  *  par `RollLine`. `undefined` si aucun mod (rien à détailler). */
-function stageActivityMods(weather: Weather, wMod: number, pMod: number): ModLine[] | undefined {
+function stageActivityMods(weather: Weather, wMod: number, pMod: number, cat: Catalogue): ModLine[] | undefined {
   const mods: ModLine[] = [
-    ...(wMod !== 0 ? [{ label: t('tp.modWeather', { weather: weatherCondition(weather).label }), value: wMod, famille: 'circonstance' as const, ref: weatherRef(weather) }] : []),
+    ...(wMod !== 0 ? [{ label: t('tp.modWeather', { weather: weatherCondition(weather, cat).label }), value: wMod, famille: 'circonstance' as const, ref: weatherRef(weather) }] : []),
     ...(pMod !== 0 ? [{ label: t('tp.modPhysical'), value: pMod, famille: 'circonstance' as const, ref: weatherRef(weather) }] : []),
   ];
   return mods.length ? mods : undefined;
@@ -137,22 +137,21 @@ function stageActivityMods(weather: Weather, wMod: number, pMod: number): ModLin
  *  nombre d'Étapes) : à pied = Mouvement effectif le plus lent (`partyWalkSpeed`) ; en selle = M le
  *  plus faible des montures possédées ; en véhicule = Déplacement du véhicule. `undefined` si non
  *  déterminable (ex. mode `monture` sans aucune bête) — `stageCount` n'applique alors aucun modificateur. */
-function groupMinMovement(party: Combatant[], possessions: Possession[], mode: TravelMode): number | undefined {
+function groupMinMovement(party: Combatant[], possessions: Possession[], mode: TravelMode, cat: Catalogue): number | undefined {
   if (mode === 'monture') {
-    const mounts = partyMounts(party, possessions);
+    const mounts = partyMounts(party, possessions, cat);
     return mounts.length ? Math.min(...mounts.map((m) => m.profile.m)) : undefined;
   }
-  if (mode !== 'pied') return vehicleTravel(mode)?.movement;
+  if (mode !== 'pied') return vehicleTravel(mode, cat)?.movement;
   const speed = partyWalkSpeed(party);
   return speed > 0 ? speed : undefined;
 }
 
 export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Season): BuiltCascadeStep[] {
-  const plan = get().travelPlan;
-  const party = get().party;
+  const { travelPlan: plan, party, possessions, catalogue: cat } = get();
   if (!plan?.postes || Object.keys(plan.postes).length === 0) return [];
 
-  const stages = stageCount(plan.km, undefined, groupMinMovement(party, get().possessions, plan.mode));
+  const stages = stageCount(plan.km, undefined, groupMinMovement(party, possessions, plan.mode, cat), cat);
   const livingIds = party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id);
   const stage: StageContext = { weather, season, livingIds, results: [] };
   set({ travelPlan: { ...plan, stage } });
@@ -165,7 +164,7 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
   for (const hero of party) {
     const posting = plan.postes[hero.id];
     if (!posting) continue;
-    const def = activityById(posting.activityId);
+    const def = activityById(posting.activityId, cat);
     if (!def) continue;
     const spec = travelActivitySpec(hero, def, { skillMod: weatherModOf(def, weather), stages, freeSkill: posting.freeSkill });
     if (!spec) continue; // poste non tenu (`postingTenu`, EDOC 8 l.172)
@@ -192,20 +191,20 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
       // héros (`effectiveSkillCharKey`) — le −10 s'ajoute au mod météo (recalcul de la cible, dont les
       // bornes viennent de `getTestPolicy` via `clampTarget`, jamais d'un plafond écrit ici).
       const wMod = weatherModOf(def, weather);
-      const char = effectiveSkillCharKey(hero, spec.test);
-      const pMod = weatherTestMods(weather, char).reduce((s, l) => s + l.value, 0); // CANAL UNIQUE (#341)
-      const mods = [...spec.mods, ...(stageActivityMods(weather, wMod, pMod) ?? [])];
+      const char = effectiveSkillCharKey(hero, spec.test, undefined, cat);
+      const pMod = weatherTestMods(weather, char, cat).reduce((s, l) => s + l.value, 0); // CANAL UNIQUE (#341)
+      const mods = [...spec.mods, ...(stageActivityMods(weather, wMod, pMod, cat) ?? [])];
       const difficulty = spec.difficulty;
       batchParts.push({
         id: hero.id,
-        label: testSkillLabel(spec.test),
+        label: testSkillLabel(spec.test, cat),
         teste: structuredClone(spec.test), // #2097
         interactive: true,
         difficulty,
         result: null,
         // Les mods de MÉTÉO (`wMod`/`pMod`) s'ajoutent à la CIBLE, ils ne sont pas dans la valeur. Poste
         // qu'il ne peut pas tenter (`spec.refus`) : la ligne naît `ECHEC_SANS_JET` (LDB 09 l.30 ; #2588 Q1).
-        ...rollStep({ actor: hero, test: spec.test, valeur: spec.value, difficulty, surLaCible: mods, refus: spec.refus }),
+        ...rollStep({ actor: hero, test: spec.test, valeur: spec.value, difficulty, surLaCible: mods, refus: spec.refus }, cat),
         ...(spec.drTarget != null ? { extendedDrDone: Math.min(plan.extendedProgress ?? 0, spec.drTarget), extendedDrTarget: spec.drTarget, extendedDrPartage: true } : {}),
       });
     }
@@ -218,7 +217,7 @@ export function buildStageSteps(get: Get, set: Set, weather: Weather, season: Se
   // Bilan de l'ÉTAPE : aucun personnage n'en est le concerné (c'est la journée du groupe qui se solde) —
   // étape de MONDE, routée au siège MJ (`worldOwner`), jamais une fenêtre sans propriétaire déclaré.
   steps.push(displayStep({ id: 'stage-agg', kind: 'etapeBilan', icon: 'interface/bilan', label: t('step.stageAgg'), worldOwner: true,
-    meta: { weatherLabel: dataLabel(weatherCondition(weather).label), stages } }));
+    meta: { weatherLabel: dataLabel(weatherCondition(weather, cat).label), stages } }));
   return steps;
 }
 
@@ -246,30 +245,31 @@ const SUJET_RESISTANCE = { skill: { id: 'resistance' }, characteristic: 'enduran
  *  plusieurs voyageurs → fenêtre de GROUPE, un seul → SON `actorId`. Renvoie `[]` si la météo du jour
  *  n'impose aucun Test de traversée. */
 export function buildWeatherResistanceSteps(get: Get, weather: Weather): BuiltCascadeStep[] {
-  const rt = weatherResistanceTest(weather);
+  const { catalogue: cat, party } = get();
+  const rt = weatherResistanceTest(weather, cat);
   if (!rt) return [];
   const parts: BatchParticipant[] = [];
-  for (const hero of get().party) {
+  for (const hero of party) {
     if (hero.dead || hero.outOfRencontre) continue;
     parts.push({
-      id: hero.id, label: refLabel('skills', SUJET_RESISTANCE.skill), teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, interactive: true, // #2097
+      id: hero.id, label: refLabel('skills', SUJET_RESISTANCE.skill, undefined, cat), teste: { skill: structuredClone(SUJET_RESISTANCE.skill) }, interactive: true, // #2097
       difficulty: rt.difficulty,
-      ...rollStep({ actor: hero, test: SUJET_RESISTANCE, difficulty: rt.difficulty }),
+      ...rollStep({ actor: hero, test: SUJET_RESISTANCE, difficulty: rt.difficulty }, cat),
       result: null,
     });
   }
-  const stake = rt.enjeu ? weatherStakeRef(weather) : undefined; // ENJEU = la RÉFÉRENCE de la condition (#1117), résolue au rendu
+  const stake = rt.enjeu ? stakeRef('meteo', weather, undefined, cat) : undefined; // ENJEU = la RÉFÉRENCE de la condition (#1117), résolue au rendu
   const out: BuiltCascadeStep[] = [];
   pousseSi(out, bandStep({ id: 'weather-resistance', kind: 'resistanceALaMeteo', icon: 'repos/froid',
-    label: stepDetail(t('step.traversee'), dataLabel(weatherCondition(weather).label)), ...(stake ? { stake } : {}) }, parts));
+    label: stepDetail(t('step.traversee'), dataLabel(weatherCondition(weather, cat).label)), ...(stake ? { stake } : {}) }, parts));
   return out;
 }
 
 /** Jets d'EXPOSITION de fin d'Étape (l.73) à insérer : un par héros vivant devant un Test de Résistance
  *  (météo × équipement via `stageExposureDifficulty`). Protection magique = pas de jet (issue directe). */
-function buildExposureSteps(state: { party: Combatant[] }, stage: StageContext): BuiltCascadeStep[] {
-  if (!rule('voyage-attraper-froid')) return [];
-  const party = state.party;
+function buildExposureSteps(state: { party: Combatant[]; catalogue: Catalogue }, stage: StageContext): BuiltCascadeStep[] {
+  const { party, catalogue: cat } = state;
+  if (!regle('voyage-attraper-froid', cat)) return [];
   const tent = partyHasTent(party);
   const out: BuiltCascadeStep[] = [];
   for (const id of stage.livingIds) {
@@ -279,12 +279,12 @@ function buildExposureSteps(state: { party: Combatant[] }, stage: StageContext):
     if (!diff) continue; // bien équipé sous pluie/neige normale, ou beau temps → aucun Test
     const st = monoStep({
       id: `expo-${id}`, kind: 'etapeExposition', actor: h, icon: 'repos/froid', label: t('step.exposition'),
-      rollLabel: refLabel('skills', { id: 'resistance' }), difficulty: diff as Difficulty,
+      rollLabel: refLabel('skills', { id: 'resistance' }, undefined, cat), difficulty: diff as Difficulty,
       // MÊME Test d'Exposition que la nuit de repos : EDOC 08 l.90 renvoie à LDB p181, donc MÊME entrée.
-      stake: voyageStakeRef('voyage-exposition', { chars: exposureFirstFailChars('froid') }),
+      stake: stakeRef('voyage', 'voyage-exposition', { values: { chars: exposureFirstFailChars('froid') } }, cat),
       ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' } },
-      meta: { weatherLabel: dataLabel(weatherCondition(stage.weather).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
-    });
+      meta: { weatherLabel: dataLabel(weatherCondition(stage.weather, cat).label), warded: isWeatherWarded(h), coldSeason: isColdSeason(stage.season) },
+    }, cat);
     pousseSi(out, st);
   }
   return out;
@@ -295,16 +295,16 @@ function buildExposureSteps(state: { party: Combatant[] }, stage: StageContext):
  *  en incubation à la fin de l'Étape ; héros DÉJÀ enrhumé → ré-exposition, prolongation portée par la
  *  DONNÉE (`reExposition`). Hors saison froide, seule la ré-exposition est ouverte (`contraction: false`).
  *  Mute `hero.diseases`, renvoie son journal. */
-function coldExposureChill(hero: Combatant, coldSeason: boolean): string[] {
+function coldExposureChill(hero: Combatant, coldSeason: boolean, cat: Catalogue): string[] {
   return contractDiseaseOnce(hero, 'rhume-commun', battleRng(), {
     incubation: 'raw', message: 'tp.coldSeasonChill', contraction: coldSeason,
-  });
+  }, cat);
 }
 
 export function creerActionsDesPostesDeVoyage(get: Get, set: Set) {
   return {
     affecterAuRoleDeMarche: (heroId, role) => {
-      if (role && !postingTenu(role)) { refuserGesteDuSiege(get, set, t('tp.refusPosteNonTenu', { label: activityById(role.activityId)?.label ?? role.activityId })); return; }
+      if (role && !postingTenu(role)) { refuserGesteDuSiege(get, set, t('tp.refusPosteNonTenu', { label: activityById(role.activityId, get().catalogue)?.label ?? role.activityId })); return; }
       set((s) => ecrireActeur(s, heroId, (h) => ({ ...h, travelRole: role ?? undefined })));
     },
   } satisfies FabriqueDuNoyau;
@@ -355,13 +355,13 @@ function lignesDuBilan(s: Jeu, b: NonNullable<ReturnType<typeof bilanDeLEtape>>)
   ];
 }
 
-function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[]): number {
-  return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence')));
+function soinDuCamp(campeur: Combatant, patient: Combatant, soignes: readonly string[], cat: Catalogue): number {
+  return cappedHealAmount(patient, 1 + (soignes.includes(patient.id) ? 0 : bonusDe(campeur, 'intelligence', undefined, cat)));
 }
 
 /** EDOC 08 l.180 · LDB 09 l.260 · #4158 */
 function choixDuCamp(
-  s: Jeu,
+  s: Jeu & { catalogue: Catalogue },
   camps: readonly Pick<TravelActivityResult, 'actorId' | 'sl'>[],
   index = 0,
   restant?: number,
@@ -375,10 +375,10 @@ function choixDuCamp(
   const options = [];
   for (const patient of s.party) {
     if (patient.dead || patient.outOfRencontre) continue;
-    if (pionsRetirables(patient, 'extenue') > 0) {
+    if (pionsRetirables(patient, 'extenue', false, s.catalogue) > 0) {
       options.push({ key: `extenue:${patient.id}`, label: t('tp.campRemoveFatigue', { name: nomDe(patient) }) });
     }
-    const pb = soinDuCamp(campeur, patient, soignes);
+    const pb = soinDuCamp(campeur, patient, soignes, s.catalogue);
     if (pb > 0) options.push({ key: `guerison:${patient.id}`, label: t('tp.campHeal', { name: nomDe(patient), n: pb }) });
   }
   options.push({ key: 'renoncer', label: t('tp.campPass') });
@@ -421,7 +421,7 @@ export const TABLES = {
     /** Poste SANS Test (Récupérer) : pas d'affichage — l'issue s'applique d'office (le journal annonce
      *  seule l'exécution ; aucune rangée de jet). */
     etapePoste: (get, set, step, hero) => {
-      const def = activityById(String(step.meta?.activityId ?? ''));
+      const def = activityById(String(step.meta?.activityId ?? ''), get().catalogue);
       if (!def || !hero) return;
       const cons = applyPoste(get, set, hero, def, freeSkillFromMeta(step.meta), step.result ?? null);
       set({ party: [...get().party] });
@@ -437,7 +437,7 @@ export const TABLES = {
       for (const part of step.participants) {
         const posting = plan.postes[part.id];
         const hero = get().party.find((h) => h.id === part.id);
-        const def = posting ? activityById(posting.activityId) : undefined;
+        const def = posting ? activityById(posting.activityId, get().catalogue) : undefined;
         if (!hero || !def || !posting) { part.outcome = []; continue; }
         const applique = applyPoste(get, set, hero, def, posting.freeSkill, part.result ?? null);
         // Conséquence SUR SA rangée (le portrait attribue), puis au journal : une ligne par héros, pas d'agrégat.
@@ -455,7 +455,7 @@ export const TABLES = {
         const res = part.result;
         if (!hero || !res || res.success) { part.outcome = []; continue; }
         const op: GameOp = { op: 'condition', id: { id: 'extenue' }, value: 1 }; // EDOC 8 l.86/127
-        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null });
+        const applique = applyOps(hero, [op], { idNeuf: get().forgerUnId, rng: battleRng(), auteurId: null, catalogue: get().catalogue });
         for (const l of denouerLaRangee(part, applique)) get().ecrireAuJournal(l.entree);
       }
       set({ party: [...get().party] });
@@ -469,8 +469,8 @@ export const TABLES = {
       const party = get().party;
       for (const heroId of bilan.rations) {
         const h = party.find((x) => x.id === heroId)!;
-        const ration = itemFromGive({ trappingId: 'ration' }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(h));
-        recevoirLObjet(h, ration);
+        const ration = itemFromGive({ trappingId: 'ration' }, get().forgerUnId, undefined, undefined, contexteDeNaissanceDObjet(h, get().catalogue), get().catalogue);
+        recevoirLObjet(h, ration, get().catalogue);
       }
       // ACHEVÉ : progression FIGÉE à la cible, `buildStageSteps` n'ouvre plus de jet (F1).
       if (bilan.carte) set({ travelPlan: { ...get().travelPlan!, extendedProgress: bilan.carte.done ? bilan.carte.cible : bilan.carte.total } });
@@ -480,7 +480,7 @@ export const TABLES = {
       const rencontre = bilan.rencontre && tablesDeRencontres(get().catalogue).has(tableDeRencontre(bilan.rencontre)) ? tableStep({
         id: 'etape-rencontre', kind: 'etapeRencontre', worldOwner: true, icon: 'interface/attention', label: t(ENCOUNTER_KEY[bilan.rencontre]),
         table: { tableId: tableDeRencontre(bilan.rencontre) },
-        stake: voyageStakeRef('etape-rencontre'),
+        stake: stakeRef('voyage', 'etape-rencontre', undefined, get().catalogue),
       }) : undefined;
       const insert: BuiltCascadeStep[] = [];
       pousseSi(insert, choixDuCamp(get(), bilan.camps));
@@ -506,10 +506,10 @@ export const TABLES = {
       let lignes: EntreeDuJournal[];
       if (usage === 'extenue') {
         const sortie: Applique = [ligneDeTexte(t('tp.campCare', { name: nomDe(patient), n: 1 }))];
-        removeCondition(patient, 'extenue', 1, sortie);
+        removeCondition(patient, 'extenue', 1, sortie, get().catalogue);
         lignes = sortie;
       } else {
-        lignes = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes));
+        lignes = applyHealWounds(patient, soinDuCamp(campeur, patient, soignes, get().catalogue), undefined, get().catalogue);
       }
       set({ party: [...get().party] });
       const patientsSoignes = usage === 'guerison' && !soignes.includes(patientId) ? [...soignes, patientId] : soignes;
@@ -529,10 +529,10 @@ export const TABLES = {
       if (entree.stageOutcome === 'fullRecovery') {
         for (const h of get().party.filter((x) => !x.dead)) {
           // SOURCE UNIQUE `applyHealWounds` — plafond munition logée (LDB 62 l.250) même chemin que Guérison/repos.
-          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] });
+          if (h.wounds.current < h.wounds.max) applyHealWounds(h, h.wounds.max - h.wounds.current, { wake: false, log: () => [] }, get().catalogue);
           const ex = stacks(h, 'extenue');
           const sortie: Applique = [];
-          if (ex > 0) removeCondition(h, 'extenue', ex, sortie);
+          if (ex > 0) removeCondition(h, 'extenue', ex, sortie, get().catalogue);
           j.push(...sortie);
         }
         set({ party: [...get().party] });
@@ -544,7 +544,7 @@ export const TABLES = {
      *  CONTRACTÉ en saison froide ou PROLONGÉ (`coldExposureChill`). Protection magique = ignorée d'office.
      *  Le RANG d'échec se déduit des effets de froid DÉJÀ PERSISTÉS (activeEffects `exposition-froid`,
      *  seule mémoire du cumul inter-Étapes) par `exposureFailureRank`. */
-    etapeExposition: (_get, _set, step, hero) => {
+    etapeExposition: (get, _set, step, hero) => {
       if (!hero || !step.result) return;
       const weatherLabel = String(step.meta?.weatherLabel ?? '');
       if (step.meta?.warded) return { applique: [ligneDeTexte(t('eff.meteoConjuree', { name: nomDe(hero), what: t('eff.protectionDuFroid') }))] };
@@ -554,7 +554,7 @@ export const TABLES = {
       const j: EntreeDuJournal[] = [ligneDeTexte(t('tp.exposureLine', { name: nomDe(hero), weather: weatherLabel }))];
       const prior = (hero.activeEffects ?? []).filter((e) => e.effectId === 'exposition-froid').length;
       j.push(...applyExposureFailure(hero, exposureFailureRank(prior), battleRng()).log);
-      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason).map((l) => ligneDeTexte(l)));
+      j.push(...coldExposureChill(hero, !!step.meta?.coldSeason, get().catalogue).map((l) => ligneDeTexte(l)));
       return { applique: j };
     },
   } satisfies PartDeTable<'appliers', typeof GENRES_D_ETAPE>,

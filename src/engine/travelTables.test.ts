@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
   MOUNT_INCIDENTS, VEHICLE_PROBLEMS, encounterTable,
   rollMountIncident, rollVehicleProblem, rollEncounter,
-  encounterDie, type TravelTableEntry,
+  encounterDie, vehicleProblemDie, type TravelTableEntry,
 } from './travelTables';
 
 /** Une table d100 bien formée couvre 1..100 de façon CONTIGUË (pas de trou ni de chevauchement). */
@@ -41,6 +41,26 @@ describe('tables de voyage EDOC (data-driven, JSON)', () => {
     expect(rollVehicleProblem(80).occupantOps).toEqual([{ op: 'wounds', amount: 1, ignoreTB: true, ignoreAP: true }]);
     expect(rollVehicleProblem(96).occupantOps).toEqual([{ op: 'wounds', amount: { dice: { n: 2, sides: 10 } }, ignoreTB: false, ignoreAP: false, min: 1 }]);
     expect(rollVehicleProblem(1).occupantOps).toBeUndefined();
+  });
+
+  it('le dé et la conséquence d’un problème suivent le catalogue de la partie', () => {
+    const catalogueDuProbleme = (faces: number, blessures: number) => catalogueDeTest({
+      'problemes-vehicule.json': {
+        id: 'problemes-vehicule', type: 'problemes-vehicule', label: 'Problèmes de véhicule du témoin',
+        die: { n: 1, sides: faces },
+        source: { book: 'ennemi-dans-l-ombre-compagnon', page: 28 },
+        entries: [{
+          id: 'accident', label: 'Accident du témoin', desc: 'La roue du témoin se brise.',
+          min: 1, max: faces, vehicleWounds: { dice: { n: blessures, sides: 10 } },
+        }],
+      },
+    });
+    const a = catalogueDuProbleme(10, 1);
+    const b = catalogueDuProbleme(20, 2);
+    for (const [cat, faces, blessures] of [[a, 10, 1], [b, 20, 2], [a, 10, 1]] as const) {
+      expect(vehicleProblemDie(cat)).toEqual({ n: 1, sides: faces });
+      expect(rollVehicleProblem(faces, cat).vehicleWounds).toEqual({ dice: { n: blessures, sides: 10 } });
+    }
   });
 
   it('les lecteurs requis nomment le document de Rencontres absent', () => {

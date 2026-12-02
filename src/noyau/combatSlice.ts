@@ -296,7 +296,7 @@ import { continueSeaActivitiesAfterCascade } from './seaActivities';
 import { drDuCritiqueDeNavire, synchroniserLesEtatsNavals } from '../engine/shipCritical';
 import { resolveCrewTestByRoles, crewTestSuccess, capToSuccesMinime, crewRoleValue } from '../engine/crewMorale';
 import { knownShanties } from '../engine/combatFeatures/dispatch';
-import { findSeaShantyById, conditionLabel } from '../data';
+import { conditionLabel } from '../data';
 import { acquerirLeTrait } from './cibleAcquise';
 import { findStructureById, combatStakeRef } from '../data';
 import { entreeDe } from '../data/schemas/catalogue/catalogue';
@@ -1317,15 +1317,15 @@ export function createCombatSlice(get: Get, set: Set) {
     //    (`crewOps`/`captainOps`) couvre l'équipage 3 min + DR. Tâche PARALLÈLE du tour du navire (comme
     //    Recharger : le chant occupe le CHANTEUR, pas l'Action du navire) ; une chanson par QUART (l.40). ──
     chanterLaChanson: (shipId: string) => {
-      const battle = get().battle;
+      const { battle, catalogue } = get();
       if (!battle || battle.over) return;
       const ship = inBattleId(battle, shipId);
       if (!ship || quartChante(ship, get().gameTime)) return;
-      const singer = chanteurDuNavire(ship, battle);
+      const singer = chanteurDuNavire(ship, battle, catalogue);
       if (!singer) return;
-      const known = knownShanties(singer);
+      const known = knownShanties(singer, catalogue);
       set({
-        pendingShanty: { shipId: ship.id, singerId: singer.id, shantyId: known.length === 1 ? findSeaShantyById(known[0])?.id ?? null : null, result: null },
+        pendingShanty: { shipId: ship.id, singerId: singer.id, shantyId: known.length === 1 ? entreeDe('seaShanties', known[0], catalogue)?.id ?? null : null, result: null },
         battle: { ...battle, action: null, preview: null },
       });
     },
@@ -3032,8 +3032,8 @@ export function cloturesDuCombat(get: Get, set: Set) {
       if (!battle || !p) return;
       const ship = inBattleId(battle, p.shipId);
       if (!ship) return;
-      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR); // Σ DR (essentiel ×2) + Moral + Manque de bras + sabotage
-      const result = deriveManeuverFromCrew(ship, total, milieuDeLaCoque(ship, get().travelPlan)); // virage si le Test d'équipage est réussi (MDG 14 l.13)
+      const total = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, get().catalogue); // Σ DR (essentiel ×2) + Moral + Manque de bras + sabotage
+      const result = deriveManeuverFromCrew(ship, total, milieuDeLaCoque(ship, get().travelPlan, get().catalogue), get().catalogue); // virage si le Test d'équipage est réussi (MDG 14 l.13)
       set({ pendingShipManeuver: null });
       applyShipManeuver(get, set, p.shipId, result, p.turnSteps); // vire (si succès) + avance ; logue ; Test de la réparation temporaire
       const bM = get().battle!;
@@ -3046,9 +3046,9 @@ export function cloturesDuCombat(get: Get, set: Set) {
       const ship = inBattleId(battle, p.shipId);
       const target = inBattleId(battle, p.targetId);
       if (!ship || !target) { set({ pendingShipBattery: null }); return; }
-      const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR); // DR PARTAGÉ (Σ, essentiel ×2, + Moral, + Manque de bras, + sabotage)
+      const dr = maneuverCrewTotal(p.participants, p.essentialRoleId, p.moraleScore, p.undercrew, p.extraDR, get().catalogue); // DR PARTAGÉ (Σ, essentiel ×2, + Moral, + Manque de bras, + sabotage)
       set({ pendingShipBattery: null });
-      const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr)); // corps de bordée PARTAGÉ — cf. tirerLaBordee
+      const suspendu = applyBatteryVolley(get, set, ship, target, p.side, dr, crewTestSuccess(dr, get().catalogue)); // corps de bordée PARTAGÉ — cf. tirerLaBordee
       const bB = get().battle!;
       set({ battle: { ...bB, action: null, preview: null, crewActed: withCrewActed(bB.crewActed, p.shipId, p.participants.map((x) => x.id)) } }); // Artilleurs engagés ce Round
       if (!suspendu) checkBattleOver(get, set);

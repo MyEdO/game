@@ -34,8 +34,8 @@ export function seasonOfMonth(monthIndex: number | null): Season {
 }
 
 /** EDOC 08 l.52-59 */
-export function currentSeason(gameTime: number): Season {
-  return seasonOfMonth(toDate(gameTime).mois?.index ?? null);
+export function currentSeason(gameTime: number, cat: Catalogue = catalogueDuProcessus()): Season {
+  return seasonOfMonth(toDate(gameTime, cat).mois?.index ?? null);
 }
 
 /** EDOC 08 l.50-59 */

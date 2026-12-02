@@ -356,7 +356,7 @@ export const findActionById = (id: string): ActionDef | undefined => ACTIONS.fin
  *  pour ses trous. Un document n'en écrit que la clé (`catalogStakeSchema`, `grammaire/mecanique.ts`). Seule
  *  forme ouverte au MOTEUR — un littéral de texte au call-site n'y compile pas (arbitrage Z5 appliqué à la zone
  *  d'enjeu), les producteurs passent par la porte fail-closed `stakeRef`, sous ses signatures typées par famille
- *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`, `weatherStakeRef`). */
+ *  (`combatStakeRef`, `flowStakeRef`, `nightStakeRef`, `voyageStakeRef`, `activityStakeRef`). */
 export type { CatalogStake } from './schemas/catalogue/enjeuDeCascade';
 
 /** ENJEU AUTHORÉ par un DOCUMENT DE CONTENU (Flow d'une scène/campagne), la sortie d'`authoredStakeSchema` —
@@ -533,12 +533,6 @@ export function hasActivityStake(activityId: string): boolean {
  *  Codex de l'Activité elle-même. */
 export function activityStakeRef(activityId: string): CatalogStake {
   return stakeRef('activite', activityId);
-}
-
-/** Enjeu de MÉTÉO (Test de Résistance de traversée, `stakeRef`) : l'appelant n'appelle QUE si la
- *  condition déclare un Test (`weatherResistanceTest`). */
-export function weatherStakeRef(weatherId: string): CatalogStake {
-  return stakeRef('meteo', weatherId);
 }
 
 /** Enjeu d'une MODALE MONO (#1117 L1b, `stakeRef`) : le TYPE ferme l'id (`FlowStakeId`, généré) en

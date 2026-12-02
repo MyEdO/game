@@ -1,14 +1,14 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { ligneDeTexte } from '../engine/journal';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { beginShipwreck } from './shipwreck';
 import { runSeaDay, buildSeaPlan } from './seaVoyageFlow';
 import { checkBattleOver } from './combatFlow';
 import { vehicleCombatant } from '../engine/vehicle';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
-import { findVehicleById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { seedBattleRng } from './battleRng';
 import { setRule, resetRule } from '../engine/policy';
 import { poserEtatAAuteur } from '../engine/conditions';
@@ -25,7 +25,7 @@ import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { avecLaPosition } from './compagnies';
 
 let banc: Banc;
-beforeEach(() => { banc = ouvrirLeBanc(); });
+beforeEach(() => { banc = ouvrirLeBanc({ catalogue: catalogueDuBanc() }); });
 
 /**
  * NAUFRAGE (#244, cascade #269) — séquence de survie unique branchée aux deux sites de coulée (avarie de
@@ -376,7 +376,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
   beforeEach(freshState);
 
   const coqueDeCampagne = (heroes: Combatant[], coulee: boolean): Combatant => {
-    const hull = vehicleCombatant(findVehicleById('cogue')!)!;
+    const hull = vehicleCombatant(entreeDe('vehicles', 'cogue', get().catalogue)!)!;
     lierLaCoqueDeCampagne(hull, get().vessel!);
     hull.id = 'hull-campagne'; hull.kind = 'ennemi';
     hull.crewIds = heroes.map((h) => h.id);
@@ -403,7 +403,7 @@ describe('détection en combat — coque de campagne coulée → naufrage (pas d
     setRule('mer-naufrage-natation', 'intermediaire');
     const heroes = get().party.slice(0, 2).map((h) => swim(h, 200)); // bons nageurs → rescapés
     const hull = coqueDeCampagne(heroes, true);
-    const hostile = vehicleCombatant(findVehicleById('cogue')!, 'hull-hostile')!;
+    const hostile = vehicleCombatant(entreeDe('vehicles', 'cogue', get().catalogue)!, 'hull-hostile')!;
     const battle = {
       combatants: [hostile, hull, ...heroes], order: [], turn: 0, round: 1, action: null, selectedSpellId: null,
       reachable: new Map(), movementUsed: 0, movedPreAction: false, acted: false, log: [], over: null,

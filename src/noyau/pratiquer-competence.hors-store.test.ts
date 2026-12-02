@@ -9,7 +9,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { emptyScene, type Scene } from './monde/scene';
 import type { WorldMap } from './worldMap';
-import { setRule } from '../engine/policy';
+import { reglerLaPartie } from './reglesDeLaPartie.testkit';
 import { activityById, competencesAPratiquer, postingTenu, refusCandidatActivite, stageAssignmentFromRoles, type ActivityDef } from '../engine/activities';
 import { refusNePeutTenter } from '../engine/skills';
 import { refLabel, skills, specPoolOf } from '../data';
@@ -144,7 +144,7 @@ describe('Pratiquer une Compétence : la liste `freeSkill` éditée au Compendiu
 });
 
 describe('Pratiquer une Compétence : du rôle épinglé à la rangée de l’Étape', () => {
-  beforeEach(() => { setRule('voyage-etapes', true); });
+  beforeEach(() => { reglerLaPartie('voyage-etapes', true); });
 
   it('Compétence choisie : la rangée de la bande la teste, elle', () => {
     const rangee = rangeeAuDepart({ activityId: 'pratiquer-competence', freeSkill: { id: 'escalade' } })!;

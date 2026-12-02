@@ -1,10 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import { JET_DE_TEST } from './tests.testkit';
 import {
-  buildShip, shipSizeOfLength, installCost, rollPortRepair,
+  buildShip, shipSizeOfLength, rollPortRepair,
   propulsionDuNavire, rollSteamBreakdown, steamBreakdownFor, steamBreakdownTriggered,
 } from './shipBuild';
-import { findNavalTrait } from '../data';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { navalMoveMod, navalTraitsDe } from './navalTraits';
 import type { RNG } from './dice';
@@ -125,7 +124,7 @@ describe('propulsionDuNavire — gabarits fluvial et maritime', () => {
   });
 });
 
-describe('installCost — pose d’une Amélioration par PALIER DE LONGUEUR (MDG 12 l.195-364, #277)', () => {
+describe('Table de correspondance des longueurs et Tailles (MDG 12 l.108-129)', () => {
   it('Taille dérivée de la longueur (l.120-129) — SOURCE UNIQUE, les DEUX bornes de chaque bande', () => {
     // Le tableau CARACTÉRISTIQUES DE BATEAU STANDARD, colonne « Taille » (l.123-129) : sept bandes,
     // bornes INCLUSIVES, la dernière ouverte (« 81+ »). La table est lue en donnée par
@@ -160,35 +159,6 @@ describe('installCost — pose d’une Amélioration par PALIER DE LONGUEUR (MDG
     // AU-DESSUS de 81 m il n'y a plus de trou : la bande finale est OUVERTE (« 81+ », l.129) — une
     // longueur fractionnaire y tombe, et c'est la seule qui passe.
     expect(shipSizeOfLength(130.5)).toBe('monstrueuse');
-  });
-
-  it('Ancre : 10 CO / 50 Enc jusqu’à 35 m (borne « moyenne »), 20 CO / 75 Enc au-delà (l.207-209)', () => {
-    const ancre = findNavalTrait('ancre')!.install!;
-    expect(installCost(ancre, 25)).toEqual({ gold: 10, enc: 50 });
-    expect(installCost(ancre, 60)).toEqual({ gold: 20, enc: 75 });
-  });
-
-  it('#277 — transcription MDG à l’IDENTIQUE : palier de longueur ⟺ ancienne bande de Taille (aucune valeur ne change)', () => {
-    // Bélier (MDG 12 l.221) : la bande [min:petite, max:moyenne] devient maxLengthM:35 (borne « moyenne »).
-    const belier = findNavalTrait('belier')!.install!;
-    expect(installCost(belier, 20)).toEqual({ gold: 30, enc: 60 }); // 20 m = Petite (avant) = ≤35 m (après)
-    expect(installCost(belier, 35)).toEqual({ gold: 30, enc: 60 }); // 35 m = Moyenne (avant) = ≤35 m (après)
-    expect(installCost(belier, 36)).toEqual({ gold: 60, enc: 120 }); // 36 m = Grande (avant) = palier suivant (après)
-  });
-
-  it('Blindage (fer) : « par tranche de 5 mètres de Taille » (l.225) — caraque 35 m = 7 tranches × 330 CO', () => {
-    const fer = findNavalTrait('blindage-fer')!.install!;
-    expect(installCost(fer, 35)).toEqual({ gold: 2310, enc: 1120 }); // 7 × 330 / 7 × 160
-  });
-
-  it('Cabine de luxe : « par cabine » (l.240) — 2 cabines = 310 CO / 80 Enc', () => {
-    const cab = findNavalTrait('cabine-de-luxe')!.install!;
-    expect(installCost(cab, 35, 2)).toEqual({ gold: 310, enc: 80 });
-  });
-
-  it('Embarcation de bord : coût « du modèle » → null (résolu par l’appelant, l.268)', () => {
-    const emb = findNavalTrait('embarcation-de-bord')!.install!;
-    expect(installCost(emb, 35).gold).toBeNull();
   });
 });
 

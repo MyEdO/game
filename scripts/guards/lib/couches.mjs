@@ -138,7 +138,10 @@ export const COUCHES = Object.freeze({
     outillage: { 'projets/jeu-de-role/suites/projetsLivres.testkit.ts': ['scripts/guards/lib/projetsLivres.mjs'] },
   }),
   malepierre: ligneDeProjet('projets/malepierre'),
-  chroniques: ligneDeProjet('projets/chroniques'),
+  chroniques: ligneDeProjet('projets/chroniques', {
+    affichages: ['pions', 'kit'],
+    outillage: { 'projets/chroniques/construire.mjs': ['scripts/web/construire-une-page.mjs'] },
+  }),
   scenes: {
     importe: ['noyau', 'data', 'schemas', 'engine', ...FEUILLES],
     survit: true,

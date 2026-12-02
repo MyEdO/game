@@ -20,6 +20,7 @@ import { findVehicleById, findCreatureById, findSiegeEngineById, tailleDuProfil 
 import { SIZE_SHIPBOARD_ENC, type SizeCategory } from './size';
 import type { TraitsDesignes } from './statEntry';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { tailleDuProfil as tailleSousCatalogue } from '../data/schemas/catalogue/porteurs';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 export type PossessionLocation =
@@ -137,10 +138,10 @@ export function possessionCapacity(p: Possession, cat: Catalogue = catalogueDuPr
  *  bloquante (`preventsMount` — « Boiteux » : « ni monté, ni porter ou tirer de charge »,
  *  EDOC 07 l.159 ; « Patte brisée » : « demeure immobile », l.161). Seule la nature `bete` est montable
  *  (véhicule/navire se conduisent, ne se chevauchent pas). PUR. */
-export function possessionRideable(p: Possession): boolean {
+export function possessionRideable(p: Possession, cat: Catalogue = catalogueDuProcessus()): boolean {
   if (p.nature !== 'bete') return false;
   if (p.destroyed) return false;
-  return !mountIncidentEffects(p.mountInjury)?.preventsMount;
+  return !mountIncidentEffects(p.mountInjury, cat)?.preventsMount;
 }
 
 /** Profil d'une bête-possession tel que le spawn le projette (`creatureToCombatant`, `statblockToCombatant`) : traits
@@ -149,7 +150,7 @@ export function profilDeLaBete(p: Possession & { nature: 'bete' }, catalogue: Ca
   const profil = 'id' in p.ref ? entreeDe('creatures', p.ref.id, catalogue) : p.ref.custom;
   return {
     traits: [...(profil?.traits ?? []), ...(p.learnedTraits ?? []).map((id) => ({ id }))],
-    size: tailleDuProfil(profil ?? {}),
+    size: tailleSousCatalogue(profil ?? {}, catalogue),
     creatureId: 'id' in p.ref ? p.ref.id : undefined,
   };
 }
