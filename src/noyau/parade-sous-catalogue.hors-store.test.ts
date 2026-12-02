@@ -12,6 +12,8 @@ import { testScene } from '../scenes/test-fixture';
 import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { seedBattleRng } from './battleRng';
 import { MELEE } from './combatDeTest.testkit';
+import { jetsEnVue } from './jetsEnVue';
+import { poserLObservateurDesJets } from '../engine/tests';
 import { openAttackCascade } from './combatFlow';
 import { initialNet, type BattleState } from './etat';
 import { fenetreDeDefense } from './fenetreDeDefense';
@@ -21,9 +23,9 @@ const regle = refDeRegle('main-secondaire');
 const ligneDeMainSecondaire = (lignes: ModLine[]) =>
   lignes.find((ligne) => ligne.ref?.category === regle.category && ligne.ref.id === regle.id)?.value;
 
-const competences: SkillInstance[] = ['base', 'parade'].map((spec) => ({
-  id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances: 12,
-}));
+const cac = (spec: string, advances: number): SkillInstance => ({ id: 'corps-a-corps', spec, characteristic: 'capacite-de-combat', advances });
+/** Base 12 / Parade 12 : en main secondaire, Parade l'emporte par la pénalité qu'elle évite (12 + 20 > 12). */
+const competences: SkillInstance[] = [cac('base', 12), cac('parade', 12)];
 
 function profil(id: string, cat: Catalogue): Weapon {
   const gabarit = gabaritDObjet(id, undefined, undefined, cat);
@@ -57,7 +59,7 @@ function avecLeRepli<T>(repli: Catalogue, jouer: () => T, lireLeCatalogueActuel?
   }
 }
 
-function ouvrirLaDefense(banc: Banc, arme: Weapon): void {
+function ouvrirLaDefense(banc: Banc, arme: Weapon, skills = competences): void {
   seedBattleRng(7);
   const ennemi = combattantDeTest({
     id: 'e', kind: 'ennemi', porteurDeFiche: FICHE_DE_TEST, pos: { x: 1, y: 0 },
@@ -69,7 +71,7 @@ function ouvrirLaDefense(banc: Banc, arme: Weapon): void {
   ];
   const heros = combattantDeTest({
     id: 'h', kind: 'heros', pos: { x: 0, y: 0 }, engagedWith: [], weapons: armes,
-    characteristics: { 'capacite-de-combat': 45 }, skills: competences,
+    characteristics: { 'capacite-de-combat': 45 }, skills,
   });
   const battle: BattleState = {
     combatants: [ennemi, heros], order: [ennemi.id, heros.id], baseOrder: [ennemi.id, heros.id],
@@ -155,16 +157,14 @@ describe('Parade sous le catalogue de sa partie', () => {
     expect(deNouveauExemptee).toBe(exemptee);
   });
 
-  it('évite de lire la rangée sous un catalogue partiel pour la main principale, sans arme ou si la Parade est exempte', () => {
+  it('évite de lire la rangée sous un catalogue partiel pour la main principale ou sans arme', () => {
     const { A, arme } = cataloguesDeParade();
     const cat = catalogueDeTest({ ...bibliothequeDe(A), 'regles.json': [] });
     const porteur = combattantDeTest({ skills: competences });
     avecLeRepli(cat, () => {
-      const secondaire = { ...arme, hand: 'secondaire' } as const;
       expect(entreeDe('regles', 'main-secondaire', cat)).toBeUndefined();
       expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], { ...arme, hand: 'main' }, cat))).toBeUndefined();
       expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], undefined, cat))).toBeUndefined();
-      expect(ligneDeMainSecondaire(defenseModifiers(porteur, 'parade', [], secondaire, cat))).toBeUndefined();
     });
   });
 
@@ -221,5 +221,35 @@ describe('Parade sous le catalogue de sa partie', () => {
       expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(2), 'parade', [], secondaire, B))).toBeUndefined();
       expect(ligneDeMainSecondaire(defenseModifiers(ambidextre(1), 'parade', [], secondaire, repli))).toBe(-20);
     });
+  });
+
+  it.each([
+    ['Base 15 / Parade 5 : Parade par la pénalité évitée', [cac('base', 15), cac('parade', 5)], 'parade', 50, undefined],
+    ['Base 30 / Parade 5 : Base et sa pénalité', [cac('base', 30), cac('parade', 5)], 'base', 75, -20],
+  ] as const)('annonce, jette et pénalise la même Spé en main secondaire — %s', (_cas, skills, spe, valeur, malus) => {
+    const { A, arme } = cataloguesDeParade();
+    const banc = ouvrirLeBanc({ catalogue: A });
+    ouvrirLaDefense(banc, arme, [...skills]);
+    const g = banc.getState;
+    g().jetRegler('defense', 'armeDeParade', 'secondaire');
+    const annonce = jetsEnVue(g()).find((v) => v.flux === 'defense')?.lignes.find((l) => l.genre === 'test' && l.id === 'defenseur');
+    expect(annonce && 'reference' in annonce ? annonce.reference : undefined).toEqual({ genre: 'competence', id: 'corps-a-corps', spec: spe });
+    const avant = fenetreDeDefense(g())!.jet!;
+    expect(ligneDeMainSecondaire([...avant.mods, ...(avant.difficultyParts ?? [])]), 'ligne avant le dé').toBe(malus);
+
+    const jetes: unknown[] = [];
+    const precedent = poserLObservateurDesJets((jet, r, o) => {
+      if (jet.porteur === 'h') jetes.push(jet.teste);
+      precedent?.(jet, r, o);
+    });
+    try {
+      g().jetLancer('defense');
+    } finally {
+      poserLObservateurDesJets(precedent);
+    }
+    expect(jetes).toEqual([{ skill: { id: 'corps-a-corps', spec: spe } }]);
+    const resultat = g().pendingDefense!.result!.defenderDetail!;
+    expect(resultat.base, 'valeur nue').toBe(valeur);
+    expect(ligneDeMainSecondaire([...(resultat.mods ?? []), ...(resultat.difficultyParts ?? [])]), 'ligne après le dé').toBe(malus);
   });
 });

@@ -280,8 +280,8 @@ export {
   coupApplique,
   weaponGroupSkillMode,
   weaponSkillId,
-  armeDefensiveAUneMain,
 } from '../engine/combat';
+export { armeDefensiveAUneMain } from '../engine/weaponGroup';
 export { validTargets } from './targeting';
 export { endTurnArmed } from './endTurnGuard';
 export { quiTientLaMain, withActingSeat } from './netOwnership';

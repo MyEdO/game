@@ -759,8 +759,9 @@ export function weaponHands(it: { hands?: 1 | 2; subType?: string }, ctx?: Conte
   return 1;
 }
 
-/** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`). */
-type ArmePortee = Pick<ItemInstance, 'trappingId' | 'hands' | 'subType' | 'manieAussi' | 'weaponGroup'>;
+/** Arme portée par `c` : ses mains (`hands`), ses Groupes (`manieAussi`, `weaponGroup`, `subType`), ses Atouts et
+ *  Défauts (`qualities`). */
+type ArmePortee = Pick<ItemInstance, 'trappingId' | 'hands' | 'subType' | 'manieAussi' | 'weaponGroup' | 'qualities'>;
 
 /** Contexte de maniement de l'arme `it` tenue par `c` : son fait monté (`c.mountId`) et le maniement
  *  retenu ; `uneSeuleMain` : une seule main peut la tenir (l'autre occupée ou perdue). */
