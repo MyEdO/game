@@ -735,7 +735,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Hallt se trouve au fond d'une cuvette aux pieds des Montagnes Grises, où se rencontrent deux affluents de la rivière Schilder. Essentiellement agricole, la ville produit du houblon, du maïs et des citrouilles, et est localement connue pour la laine produite par ses troupeaux de moutons. De nombreuses fermes de la région approvisionnent Hallt de leurs produits avant de les acheminer vers la plus grande ville d'Eilhart. Hallt est également le dernier arrêt avant que les voyageurs ne s'aventurent dans les montagnes. Ses auberges sont accueillantes et sont réputées pour offrir de bons repas composés principalement de citrouilles, et de chaudes couvertures en laine, moyennant un certain prix. Hallt est située au croisement de deux affluents, le flux d'eau régulier permet de faire tourner les moulins à grains nécessaires à la bière bien houblonnée qui fait la réputation de Hallt. C'est donc une ville prospère, bien qu'isolée.\n\nLa préfète Elva Fellgiebel supervise la ville. Son défunt mari, Karsten, a occupé pendant vingt-six ans ce poste, qui est revenu à sa jeune épouse à sa mort. Les habitants de la ville l'appellent souvent « Madame » quand ils la croisent, en partie pour plaisanter, mais aussi par respect. Elva vit de ses propriétés et de sa brasserie. Elle loue plusieurs parcelles de bonnes terres aux fermiers locaux. Elle possède aussi la plus grande brasserie de la ville, qui lui rapporte des revenus considérables.\n\nLorsqu'on s'engage dans la vallée verdoyante en direction de Hallt, un grand et vénérable moulin à vent domine le paysage. La vallée comme la ville sont parsemées de vieilles pierres dressées, inébranlables monuments témoins de la foi qui imprégnait ces terres avant l'ascension de Sigmar. Ces pierres anciennes sont gravées de runes prouvant que Hallt était autrefois un lieu important pour les tribus ayant précédé l'Empire, bien que certaines d'entre elles aient été endommagées, soit par le temps, soit par les habitants, qui les ont extraites pour s'en servir comme matériaux de construction.",
+    "descRef": {
+      "book": "l-enfer-deferle-sur-hallt",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "hallt",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "a7d0ff84fa3846d7"
+        }
+      ]
+    },
     "source": {
       "book": "l-enfer-deferle-sur-hallt",
       "page": 4
@@ -806,7 +819,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "La ville de Bruckthin est l'une des dernières étapes avant Altdorf. Les Haches croisées est une auberge très ancienne à proximité de la porte ouest de la ville. L'origine du nom est incertaine, mais il pourrait y avoir un lien avec une ancienne alliance entre les nains et les adeptes d'Ulric. Le signe de l'auberge représente certainement Blitzbeil posé sur une hache runique naine.",
+    "descRef": {
+      "book": "aventures-a-ubersreik-1",
+      "ch": "22",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "partie-4-reunion-avec-andreas",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "529cdd8b355c82ae"
+        }
+      ]
+    },
     "source": {
       "book": "aventures-a-ubersreik-1",
       "page": 125
@@ -936,7 +962,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Le château Grauenberg est le siège de la Maison Saponatheim, une lignée ancienne et légendaire qui prétend faire remonter ses racines au temps de Sigmar. La vénérable bâtisse est située au cœur du Reikland, et a souvent servi de bastion défensif presque impénétrable en temps de guerre. Il se dresse sur un rocher, au-dessus de la rivière Bögen, à quelque soixantecinq kilomètres, en aval de l'influente ville commerçante de Bögenhafen.",
+    "descRef": {
+      "book": "nuits-agitees-et-dures-journees",
+      "ch": "10",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "le-lieu",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "a2d7a17517e7d542"
+        }
+      ]
+    },
     "source": {
       "book": "nuits-agitees-et-dures-journees",
       "page": 54
@@ -951,7 +990,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Alors que les aventuriers remontent le Reik depuis Altdorf, ils passeront devant l'immense forteresse du château Reikguard. C'est à cet endroit que la rivière Teufel rejoint le Reik. De nouvelles embarcations provenant de Grünburg, Auerswald et Übersreik viennent grossir le trafic fluvial en direction de la capitale.",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "04",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chateau-reikguard",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "4aa9fa961cdabd59"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik",
       "page": 27
@@ -966,7 +1018,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Perché sur une falaise de 60 mètres de haut, le château Wittgenstein surplombe le Reik. Il comprend une basse et une haute lice, séparées par une tour de garde.",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "09",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "chapitre-7-chateau-wittgenstein",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "9f20366fa93ccc94"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik",
       "page": 84
@@ -1208,7 +1273,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Grissenwald (*carte 7*) est un petit hameau situé au confluent de la Grissen et du Reik. C'est l'une des escales préférées des marins et on y trouve un grand nombre de tavernes sur les quais.",
+    "descRef": {
+      "book": "mort-sur-le-reik",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "grissenwald",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "14797790083bfa97"
+        }
+      ]
+    },
     "source": {
       "book": "mort-sur-le-reik",
       "page": 39
@@ -1223,7 +1301,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Le Grand Hospice fut fondé en 2243 sur la base d'un don de terres et d'argent d'Eberhardt le Juste, alors Empereur d'Altdorf. Lui-même prêtre aspirant de Shallya, Eberhardt s'était vu confier la gouvernance de la Maison Holzkrug à la mort soudaine de son père, alors que le comportement de son frère aîné devenait de plus en plus inquiétant.\n\nPendant son règne en tant qu'empereur, Eberhardt consacra beaucoup de temps et d'argent (le sien, en grande partie) à l'amélioration de la santé publique dans les villes du Reikland. Il espérait que l'étude des maladies mentales permettrait de leur trouver un remède, mais aucun progrès significatif n'a encore été réalisé à ce jour. Cela est principalement dû au fait que les sœurs refusent d'autoriser toute expérimentation violente sur les patients et insistent pour que le bien-être de ces derniers l'emporte sur toute autre priorité.\n\nAprès la Grande Guerre contre le Chaos, le Grand Hospice de Frederheim fut abreuvé de fonds impériaux pour l'aider à traiter ceux qui avaient été marqués d'esprit et de corps par ces terribles combats. Il continue de percevoir un soutien financier de la couronne, mais celui-ci a considérablement diminué au fil des ans. Depuis un siècle, l'hospice dépend essentiellement des dons (les sœurs ne veulent pas que l'on parle de frais d'internement) que lui font les familles des patients les plus fortunés. Aucun souffrant ne s'en est encore jamais vu refuser l'entrée.",
+    "descRef": {
+      "book": "archives-de-l-empire-2",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "l-hospice",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9047980ba524bcb6"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-2",
       "page": 69
@@ -1340,7 +1431,20 @@
     },
     "prefix": null,
     "suffix": null,
-    "desc": "Les anciennes tribus Belthani qui vivaient sur les pentes est des Montagnes Grises ont toujours considéré le Frugelhorn comme un lieu spirituel, un nexus où s'entrecroisent les forces de la nature. Pendant longtemps, les flancs de la montagne près du glacier et du lac étaient un lieu de prédilection pour ériger les tumulus des chefs et des prêtres de ce peuple.\n\nKrell, un champion du Chaos qui sévissait près d'un millénaire et demi avant la naissance de Sigmar, fut tué par un héros nain, Grimbul Heaume-de-fer, et enterré par ses serviteurs dans un tumulus parmi les dépouilles des Belthani. Il fut ensuite ressuscité par Nagash pour combattre dans son armée contre l'empereur Sigmar. La Bataille du Fleuve Reik mit un terme (temporaire) au règne de terreur de Nagash, mais Sigmar ne parvint à piéger et vaincre Krell que lors de la Bataille du Lac du Glacier. La dépouille mort-vivante de Krell fut placée dans une tombe restaurée, protégée par la magie et scellée par des prêtres de Morr et Verena.\n\nLes nains de Karak Azgaraz n'ont actuellement pas conscience de la présence de cette créature et de la vraie nature du Tertre de Krell.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "05",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "tertre-de-krell",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 2,
+          "sum": "9782964e80bbde75"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 70
@@ -1353,7 +1457,20 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "Nuln est située sur un triangle de terre où les cours d'eau de l'Aver et du Haut Reik se rejoignent pour former le Reik, ce qui en fait un centre de commerce naturel vers le sud de l'Empire. Dernier port en eau profonde sur le Reik, des navires venus d'aussi loin que l'Estalie s'amarrent ici, et les familles de marchands de Marienburg comptent des entrepôts et des agents à Nuln. Bordée au nord-est par le Stirland, à l'est par l'Averland, au sud par le Sudenland et au nord-ouest par le Reikland, Nuln est restée indépendante, suffisamment riche pour financer toutes les troupes armées dont elle avait besoin, souvent des Chiens de Guerre tiléens. À l'extérieur de la cité, le territoire de Nuln s'étend à environ 40 milles au nord, à l'est et au sud, et 60 milles à l'ouest, à l'intérieur des Montagnes Grises. Si les fermes et villages de la région fournissent de la nourriture à Nuln, la majeure partie de sa subsistance est importée le long des cours d'eau.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "geographie",
+          "secOcc": 3,
+          "b0": 1,
+          "b1": 1,
+          "sum": "7c89794b6212b534"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 11
@@ -1366,7 +1483,20 @@
     "parent": null,
     "prefix": null,
     "suffix": null,
-    "desc": "Carroburg, la capitale du Middenland, est édifiée sur des pentes abruptes qui s'élèvent depuis la rive nord-ouest du Reik. Autrefois cité royale, elle consiste désormais en un labyrinthe de rues et d'escaliers entortillés, la hauteur à laquelle on réside par rapport au fleuve et effluent de la cité constituant un indicateur du statut social. Un dragon impressionnant est gravé dans la falaise, rappelant l'époque où Carroburg était la capitale de la Drakwald. Elle abrite également la meilleure école de l'Empire pour l'art oratoire, autre relique de son ancien statut de cité royale.",
+    "descRef": {
+      "book": "archives-de-l-empire-1",
+      "ch": "01",
+      "parts": [
+        {
+          "kind": "blocs",
+          "sec": "carroburg",
+          "secOcc": 1,
+          "b0": 0,
+          "b1": 0,
+          "sum": "e5c08b7b31d37508"
+        }
+      ]
+    },
     "source": {
       "book": "archives-de-l-empire-1",
       "page": 10
