@@ -19,7 +19,7 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { RNG, rollDice } from './dice';
-import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
+import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
 import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
 import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
@@ -29,7 +29,7 @@ import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind } from './types';
 import { poserEnjeu, type Flow } from './flowCore';
-import type { RangeeDe } from '../data/schemas/rangees';
+import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
 import type * as miscastDef from '../data/schemas/defs/miscast';
 import { garanti } from '../lib/garanti';
 import { memoParIdentite } from '../lib/memoParIdentite';
@@ -121,8 +121,7 @@ export function miscastTableId(severity: MiscastSeverity, cat: Catalogue): strin
 
 /** Le dé de tirage d'une table déclarée — le `die` VIVANT de son document. */
 export function miscastDie(tableId: string, cat: Catalogue): DeDeTable {
-  const table = miscastTables(cat).find((candidate) => candidate.id === tableId);
-  return deDeLaTableTiree(garanti(table, tableId, 'table d’incantation imparfaite'));
+  return deDeTirageDe<typeof miscastDef>(cat['miscast.json'] ?? [], tableId);
 }
 
 /** ENTITÉ SOURCE des effets posés par une rangée tirée (`OpsCtx.source` → `ActiveEffect.source`) : la
