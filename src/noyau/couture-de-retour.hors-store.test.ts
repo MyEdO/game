@@ -6,7 +6,7 @@ import { createHero } from '../engine/character';
 import { engage } from './creation/engagement.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
-import { flowFromEffects } from './monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import { applyEffects } from './combatEffects';
 import { finalizeBattle } from './combatFlow';
 import { inBattleId } from './monde/combatants';
@@ -25,6 +25,7 @@ import { t } from '../i18n';
 import type { Combatant } from '../engine/types';
 import { readFileSync } from 'node:fs';
 import { readCorpus } from '../../scripts/guards/lib/sourceCorpus.mjs';
+import { porteDeTousLesProjets } from '../../scripts/guards/lib/porteDesProjets.mjs';
 import { analyserCorpus, ast, typescript, type FichierSource } from '../../scripts/guards/lib/dialecte.mjs';
 import type * as TS from 'typescript/unstable/ast';
 import { sansDeclarationsDeMetadonnees } from '../../scripts/guards/lib/canonUnique.mjs';
@@ -83,7 +84,7 @@ describe('coutures du héros en combat (#2312)', () => {
       { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
       { type: 'mealParty' },
       { type: 'restoreFortune' },
-      { type: 'giveMoney', montant: { gold: 1 } },
+      effetDArgentDuGroupe({ gold: 1 }),
     ];
     for (const e of effets) {
       jouer(e);
@@ -318,7 +319,7 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
   };
   const sansCommentaire = (l: string) => l.replace(/\s*\/\/.*$/, '').trim();
 
-  /** Classement TOTAL des écritures de `xp` (forme `.xp =`, `.xp -=`, `.xp +=` ou clé `xp: `) de `src`.
+  /** Classement TOTAL des écritures de `xp` (forme `.xp =`, `.xp -=`, `.xp +=` ou clé `xp: `) de `src` et `projets`.
    *  `depense` : doit vivre dans un appel `depenserPx` ; `moteur` : la dépense pure du moteur, que seul un
    *  flux passé à `depenserPx` importe (test suivant) ; `gain` : le seul crédit, `crediterLesPx`. Clé : `fichier | ligne sans commentaire`. */
   const ECRITURES_XP: Record<string, 'depense' | 'moteur' | 'gain' | 'creation' | 'fixture' | 'type' | 'lecture'> = {
@@ -346,6 +347,11 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - cost;': 'depense',
     'src/noyau/partyFlow.ts | clone.xp = (clone.xp ?? 0) - tier.px;': 'depense',
     'src/noyau/interludeFlow.ts | depenserPx(get, set, h.id, (lu) => ({ ...lu, xp: Math.max(0, (lu.xp ?? 0) - (pa.xpCost ?? 0)) }));': 'depense',
+    'projets/roguelite/balayage.ts | h.c.xp = 1e6;': 'fixture',
+    'projets/roguelite/recette/debords.mjs | membres(e)[LANCEUR].xp = 3000;': 'fixture',
+    'projets/roguelite/recette/parcours.mjs | membres(e)[0].xp = 0;': 'fixture',
+    'projets/roguelite/recette/partie-fixe.ts | for (const h of membresDeLaCompagnieDuGroupe(save.data)) h.xp = 400;': 'fixture',
+    'projets/roguelite/recette/partie.mjs | for (const h of membres(e)) h.xp = 630;': 'fixture',
   };
 
   it('les clés PX de métadonnées ne cachent aucune écriture exécutée', () => {
@@ -355,10 +361,10 @@ describe('dépenses de PX refusées en combat (LDB 05 l.907)', () => {
     expect([...code.matchAll(/\.xp\s*[-+]?=(?!=)|\bxp:\s/g)].map((m) => m[0])).toEqual(['.xp -=', 'xp: ']);
   });
 
-  it('toute écriture de PX de src est classée, et chaque dépense vit dans un appel depenserPx', () => {
+  it('toute écriture de PX de src et projets est classée, et chaque dépense vit dans un appel depenserPx', () => {
     const ecriture = /\.xp\s*[-+]?=(?!=)|\bxp:\s/;
     const sites: Array<{ cle: string; site: string; couture: boolean }> = [];
-    for (const { fichier, sourceFile, checker } of analyserCorpus(readCorpus(['src']).filter(({ text }) => ecriture.test(text)))) {
+    for (const { fichier, sourceFile, checker } of analyserCorpus(readCorpus(['src', 'projets'], { porte: porteDeTousLesProjets }).filter(({ text }) => ecriture.test(text)))) {
       const lignes = fichier.text.split('\n');
       const code = sansDeclarationsDeMetadonnees(fichier, sourceFile ?? undefined, checker).split('\n');
       sites.push(...lignes.flatMap((l, i) => (ecriture.test(code[i]) ? [{ cle: `${fichier.rel} | ${sansCommentaire(l)}`, site: `${fichier.rel}:${i + 1}`, couture: dansLaCouture(lignes, i) }] : [])));
@@ -450,7 +456,7 @@ describe('la composition du groupe ne change pas en combat (#2312)', () => {
 });
 
 describe('markActed relit l’état vivant (ramasserLObjet, #2312)', () => {
-  for (const eff of [{ type: 'giveTrapping', objet: { id: 'tromblon' } }, { type: 'giveMoney', montant: { gold: 1 } }]) {
+  for (const eff of [{ type: 'giveTrapping', objet: { id: 'tromblon' } }, effetDArgentDuGroupe({ gold: 1 })]) {
     it(`${eff.type} : l’approche en attente est scellée sur l’objet vivant`, () => {
       const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'soldat', label: 'A', seed: 3 });
       hero.items = hero.items ?? [];

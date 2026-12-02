@@ -1072,10 +1072,17 @@
        {
         "kind": "effet",
         "effet": {
-         "type": "giveMoney",
-         "montant": {
-          "gold": 10
-         }
+         "type": "ops",
+         "on": "groupe",
+         "ops": [
+          {
+           "op": "money",
+           "montant": {
+            "brass": 2400
+           },
+           "groupe": true
+          }
+         ]
         }
        },
        {

@@ -14,6 +14,7 @@ import {
   flagWhen,
   testNode,
 } from '../lib.mjs';
+import { effetDArgentDuGroupe } from '../../../../src/noyau/index.ts';
 
 // ── Zone 8 — La Fosse (30×20, roche) : gouffres, harde du Chaos, gladiateur ALLIÉ ───────────
 
@@ -66,7 +67,7 @@ export function makeZone8() {
       P(3, 16, 'cage', {
         label: 'Cage brisée',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 16 } },
+          effetDArgentDuGroupe({ silver: 16 }),
           { type: 'journal', desc: 'La cage du gladiateur — sa solde y était cachée : 16 pa, qu’il vous abandonne.' },
         ]),
       }),
@@ -87,7 +88,7 @@ export function makeZone8() {
         ],
         onVictory: zoneVictory(8, {
           money: { gold: 3 },
-          xp: 240,
+          px: 240,
           journal: 'La Fosse : le Minotaure est tombé ! Le gladiateur vous salue et disparaît par le tunnel des bêtes.',
         }),
       },
@@ -147,14 +148,14 @@ export function makeZone9() {
         label: 'Marmite du troll',
         ...fouille([
           { type: 'giveTrapping', objet: { id: 'potion-de-vitalite' } },
-          { type: 'giveMoney', montant: { silver: 14 } },
+          effetDArgentDuGroupe({ silver: 14 }),
           { type: 'journal', desc: 'Au fond du brouet : une fiole scellée (potion de vitalité !) et 14 pa qui n’ont pas fondu.' },
         ]),
       }),
       P(26, 5, 'coffre', {
         label: 'Magot de la caverne',
         ...fouille([
-          { type: 'giveMoney', montant: { gold: 4 } },
+          effetDArgentDuGroupe({ gold: 4 }),
           { type: 'giveTrapping', objet: { id: 'grande-hache' } },
           { type: 'journal', desc: 'Le magot : 4 co et une grande hache au fil intact. L’Ogre ne comptera plus rien.' },
         ]),
@@ -176,7 +177,7 @@ export function makeZone9() {
         ],
         onVictory: zoneVictory(9, {
           money: { gold: 3, silver: 10 },
-          xp: 260,
+          px: 260,
           journal: 'La Caverne : le Troll est resté à terre (cette fois pour de bon). L’alcôve du fond vous tend les bras…',
         }),
       },
@@ -214,7 +215,7 @@ export function makeZone10() {
               { skill: { id: 'crochetage' }, difficulty: 'accessible', label: 'Crocheter la cage du garde-manger', stake: { authored: 'Ouvrir la cage du colporteur : sa liberté, sa bourse de 40 pistoles et 50 XP ; raté, le crochet ripe et il reste dedans.' } },
               [
                 { type: 'setFlag', flag: 'prisonnier_libre' },
-                { type: 'giveMoney', montant: { silver: 40 } },
+                effetDArgentDuGroupe({ silver: 40 }),
                 { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 50 }] },
                 { type: 'journal', desc: 'Le colporteur halfling s’extrait de la cage, vous fourre sa bourse (40 pa) dans les mains et détale vers la surface.' },
                 { type: 'endDialogue' },
@@ -318,7 +319,7 @@ export function makeZone10() {
         ],
         onVictory: zoneVictory(10, {
           money: { gold: 4 },
-          xp: 280,
+          px: 280,
           journal: 'Le Nid de Vermine : enfumé ! Les terriers resteront silencieux… un temps.',
         }),
       },
@@ -418,7 +419,7 @@ export function makeZone11() {
         ],
         onVictory: zoneVictory(11, {
           money: { gold: 5 },
-          xp: 300,
+          px: 300,
           journal: 'Le Cercle Maudit : le chant s’est tu. L’idole n’est plus qu’une pierre — fouillez le coffre du célébrant.',
         }),
       },
@@ -514,7 +515,7 @@ export function makeZone12() {
         ],
         onVictory: zoneVictory(12, {
           money: { gold: 6 },
-          xp: 320,
+          px: 320,
           journal: 'Le Sépulcre : le seigneur est recouché, ses gens dispersés. Son épée, elle, ne dort pas — fouillez le sarcophage.',
           extra: [{ type: 'inflictNightmares' }],
         }),
@@ -588,7 +589,7 @@ export function makeZone13() {
         ...fouille(testNode(
           { skill: { id: 'discretion' }, difficulty: 'difficile', label: 'Chiper l’or sous l’œil clos du dragon', stake: { authored: 'Prendre l’or sans un tintement : 8 couronnes ; un seul bruit et le dragon se réveille — combat.' } },
           [
-            { type: 'giveMoney', montant: { gold: 8 } },
+            effetDArgentDuGroupe({ gold: 8 }),
             { type: 'journal', desc: 'Huit couronnes glissées sans un tintement. Le dragon ronfle toujours.' },
           ],
           [
@@ -600,7 +601,7 @@ export function makeZone13() {
       P(36, 22, 'coffre', {
         label: 'Coffre du trésor',
         ...fouille([
-          { type: 'giveMoney', montant: { gold: 6 } },
+          effetDArgentDuGroupe({ gold: 6 }),
           { type: 'giveTrapping', objet: { id: 'arc-elfique' } },
           { type: 'journal', desc: 'Dans le coffre d’un pillard digéré : 6 co et un arc elfique que le feu n’a jamais mordu.' },
         ]),
@@ -620,7 +621,7 @@ export function makeZone13() {
         ],
         onVictory: zoneVictory(13, {
           money: { gold: 10 },
-          xp: 450,
+          px: 450,
           journal: 'LE DRAGON EST TOMBÉ. L’arène entière retient son souffle — puis HURLE. Allez réclamer votre titre au Maître !',
         }),
       },

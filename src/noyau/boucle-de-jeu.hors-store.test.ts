@@ -9,7 +9,7 @@ import { resetFields } from './stateFields';
 import { acheterAuPanier } from './marchand.testkit';
 import type { BattleState } from './etat';
 import { avanceEtapeCascade, draineCascade, cascadeDeTest, TESTE_DE_TEST } from './cascade.testkit';
-import { flowFromEffects, testFlow } from './monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects, testFlow } from './monde/flow';
 import { flowEffects, EMPTY_FLOW } from '../engine/flowCore';
 import { buildAdvancementView } from './monde/advancement';
 import { createHero } from '../engine/character';
@@ -37,7 +37,7 @@ import { FLOWS } from './rollFlowSpecs';
 import { TIME_COST } from '../engine/timeCost';
 import { toBrass, type Money } from '../engine/money';
 import { partyMoneyTotal, creditBourse } from './bourseFlow';
-import { ensureBourse, bourseInstanceOf, withBourseMoney } from '../engine/bourse';
+import { ensureBourse, bourseInstanceOf, bourseOf, withBourseMoney } from '../engine/bourse';
 import { findTrappingById, talentConcrete } from '../data';
 import { baseWithTalents } from '../engine/talentEffects';
 import { entityPickables, MAIN_RENDUE, applyEffects, applyEffectsLoot, runFlow } from './combatEffects';
@@ -48,6 +48,7 @@ import { makeRNG } from '../engine/dice';
 import { applyOps } from '../engine/ops';
 import type { TestDesigne } from '../engine/skills';
 import { objetDuNarratif } from './monde/resolveursDuNarratif';
+import { faitsDe } from '../engine/faits';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase, blessuresSurLeProfil } from '../engine/combattantDeTest.testkit';
 import { blessuresPosees } from '../engine/characteristics';
@@ -1535,7 +1536,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
           id: 'fouiller',
           unique: true,
           flow: flowFromEffects([
-            { type: 'giveMoney', montant: { gold: 2 } },
+            effetDArgentDuGroupe({ gold: 2 }),
             { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 10 }] },
           ]),
         }],
@@ -1558,6 +1559,23 @@ describe('Fouille / butin par objet cherchable (store)', () => {
     expect(st.party[0].xp).toBe(10);
   });
 
+  it('l’argent d’une fouille passe par l’op `money` au groupe : par tête dans les bourses, un fait d’argent par héros au journal (#5223)', () => {
+    const scene = emptyScene('scene-test', 6, 6);
+    scene.id = 'fouille-argent';
+    scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
+    scene.entities.push({ id: 'bourse', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Bourse oubliée',
+      usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 3 })]) }] } });
+    banc.setState({ party: [looter(), combattantDeTest({ id: 'b', label: 'B', kind: 'heros', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
+    banc.getState().lancerLaScene(scene);
+    banc.setState({ partyPos: { x: 0, y: 0 }, journal: [] });
+
+    banc.getState().interagirAvecLEntite('bourse');
+    const st = banc.getState();
+    expect(st.party.map((h) => toBrass(bourseOf(h)))).toEqual([360, 360]);
+    expect(faitsDe(st.journal).flatMap((f) => (f.genre === 'argent' ? [{ cible: f.cible, valeur: f.valeur }] : [])))
+      .toEqual([{ cible: 'a', valeur: 360 }, { cible: 'b', valeur: 360 }]);
+  });
+
   it('PERTE scriptée : l’enveloppe `montant` transporte le NÉGATIF jusqu’à `drainGroup` — glouton PLAFONNÉ, aucun clamp de l’enveloppe', () => {
     const paye = ensureBourse(combattantDeTest({ id: 'a', label: 'A', xp: 0, wounds: blessuresDeBase(12), conditions: [] }), idsDeTest);
     bourseInstanceOf(paye)!.money = { gold: 1, silver: 0, brass: 0 };
@@ -1565,12 +1583,12 @@ describe('Fouille / butin par objet cherchable (store)', () => {
 
     // Sacrifice d'auteur PLUS GRAND que la bourse (patron « Le Loup et la Saumure », gold: -20) :
     // la perte n'est ni ignorée (tout-ou-rien) ni bornée à zéro par l'enveloppe — elle vide la bourse.
-    applyEffects(banc.getState, banc.setState, [{ type: 'giveMoney', montant: { gold: -3 } }]);
+    applyEffects(banc.getState, banc.setState, [effetDArgentDuGroupe({ gold: -3 })]);
     expect(partyMoneyTotal(banc.getState)).toEqual({ gold: 0, silver: 0, brass: 0 });
 
     // Et une perte COUVERTE ne prend que son dû : le signe traverse l'enveloppe à l'unité près.
     bourseInstanceOf(banc.getState().party[0])!.money = { gold: 2, silver: 0, brass: 0 };
-    applyEffects(banc.getState, banc.setState, [{ type: 'giveMoney', montant: { silver: -5 } }]);
+    applyEffects(banc.getState, banc.setState, [effetDArgentDuGroupe({ silver: -5 })]);
     expect(partyMoneyTotal(banc.getState)).toEqual({ gold: 1, silver: 15, brass: 0 });
   });
 
@@ -1653,7 +1671,7 @@ describe('Fouille / butin par objet cherchable (store)', () => {
       pos: { x: 0, y: 0 },
       z: 0,
       label: 'Cadavre au rez',
-      usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([{ type: 'giveMoney', montant: { gold: 5 } }]) }] },
+      usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 5 })]) }] },
     });
     banc.setState({ party: [looter()] });
     banc.getState().lancerLaScene(scene);
@@ -1690,7 +1708,7 @@ describe('jouerAction — l’exécuteur unique des gestes authorés', () => {
   }
 
   const or = () => partyMoneyTotal(banc.getState).gold;
-  const don = (gold: number) => flowFromEffects([{ type: 'giveMoney', montant: { gold } }]);
+  const don = (gold: number) => flowFromEffects([effetDArgentDuGroupe({ gold })]);
 
   it('joue le Flow de l’action NOMMÉE — et elle seule, parmi celles que le décor offre', () => {
     poser([{ id: 'fouiller', flow: don(2) }, { id: 'ouvrir', flow: don(5) }]);
@@ -1791,7 +1809,7 @@ describe('Déplacement-puis-fouille (move-to-interact, P5)', () => {
     const scene = emptyScene('scene-test', 8, 8);
     scene.id = 'mti-scene';
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-    scene.entities.push({ id: 'cadavre', kind: 'prop', pos: { x: 5, y: 0 }, label: 'Cadavre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([{ type: 'giveMoney', montant: { gold: 3 } }]) }] } });
+    scene.entities.push({ id: 'cadavre', kind: 'prop', pos: { x: 5, y: 0 }, label: 'Cadavre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 3 })]) }] } });
     banc.setState({ party: [looter()] });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos: { x: 0, y: 0 } });
@@ -1859,7 +1877,7 @@ describe('Fenêtre de loot (pendingLoot) — capture, attribution, révélation'
       id: 'coffre', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Coffre de la garnison',
       usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([
         { type: 'journal', desc: 'Sous une fausse planche, la solde du mois.' },
-        { type: 'giveMoney', montant: { silver: 18 } },
+        effetDArgentDuGroupe({ silver: 18 }),
         { type: 'giveTrapping', custom: 'Épée', qualities: ['de-plaies-atroces'], identified: false },
       ]) }] },
     });
@@ -2315,6 +2333,19 @@ describe('Ramasser un objet au sol en combat (un à la fois, `ramassage` de `act
     expect(feuilles.some((e) => e.type === 'giveTrapping' && e.objet?.id === 'tromblon')).toBe(true);
     expect(feuilles.some((e) => e.type === 'giveTrapping' && e.objet?.id === 'dague')).toBe(true);
     expect(entityPickables(corps, st.flags, objetDuNarratif(st.campaignNarratif), st.objetsAuSol).map((p) => p.key)).toEqual(['fouiller:eff:1']);
+  });
+
+  it('la feuille d’argent (op `money` au groupe) se ramasse sous « Argent » : la bourse du groupe la reçoit (#5223)', () => {
+    setup();
+    const fouille = flowFromEffects([{ type: 'journal', desc: 'Quelques pièces.' }, effetDArgentDuGroupe({ silver: 7 })]);
+    banc.setState((st) => ({ scene: { ...st.scene!, entities: st.scene!.entities.map((e) => (e.id === 'corps'
+      ? { ...e, usable: { actions: [{ id: 'fouiller', unique: true, flow: fouille }] } } : e)) } }));
+    const st0 = banc.getState();
+    const corps = st0.scene!.entities.find((e) => e.id === 'corps')!;
+    expect(entityPickables(corps, st0.flags, objetDuNarratif(st0.campaignNarratif), st0.objetsAuSol)).toEqual([{ key: 'fouiller:eff:1', label: 'Argent' }]);
+    const avant = toBrass(partyMoneyTotal(banc.getState));
+    banc.getState().ramasserLObjet('corps', 'fouiller:eff:1');
+    expect(toBrass(partyMoneyTotal(banc.getState)) - avant).toBe(7 * 12);
   });
 
   it('un objet posé au sol (`objetsAuSol`) se ramasse d’une Action : il revient intact, son décor disparaît', () => {
@@ -3155,7 +3186,7 @@ describe('« Tout est horodaté » — branchements TIME_COST (Phase T1)', () =>
     const scene = emptyScene('scene-test', 6, 6);
     scene.id = 'fouille-temps';
     scene.entities.push({ id: 'hs', kind: 'heroStart', pos: { x: 0, y: 0 } });
-    scene.entities.push({ id: 'cadavre', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Cadavre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([{ type: 'giveMoney', montant: { gold: 1 } }]) }] } });
+    scene.entities.push({ id: 'cadavre', kind: 'prop', pos: { x: 1, y: 0 }, label: 'Cadavre', usable: { actions: [{ id: 'fouiller', unique: true, flow: flowFromEffects([effetDArgentDuGroupe({ gold: 1 })]) }] } });
     banc.setState({ party: [combattantDeTest({ id: 'a', label: 'A', xp: 0, wounds: blessuresDeBase(12), conditions: [] })] });
     banc.getState().lancerLaScene(scene);
     banc.setState({ partyPos: { x: 0, y: 0 }, gameTime: campaignStart() });

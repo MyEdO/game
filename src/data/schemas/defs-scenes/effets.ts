@@ -189,14 +189,6 @@ export const givePossessionSchema = nommerChamps(z.strictObject({
   heroId: z.string().optional(),
 }), { type: { label: "type"  }, nature: { label: "nature"  }, ref: { label: "référence" }, heroId: { label: "héros" , texte: { regime: "technique"} } });
 
-/** Donne (ou RETIRE, montant négatif) de l'argent au groupe. La charge porte son NOM comme toute
- *  autre action du vocabulaire (`px.amount`, `givePossession.ref`) : `montant` est une somme
- *  `Money` PARTIELLE — un coût authoré n'écrit que les dénominations qu'il chiffre. */
-export const giveMoneySchema = nommerChamps(z.strictObject({
-  type: z.literal('giveMoney'),
-  montant: moneyPartialSchema,
-}), { type: { label: "type"  }, montant: { label: "montant" } });
-
 /** La rencontre d'un `startCombat` : jamais une rencontre à `adversaire`, que seule l'entrée en scène lance, en nommant sa
  *  compagnie. #5252 */
 const rencontreDeStartCombat = controlerSousPortee(ref(RENCONTRES_DE_LA_SCENE), RENCONTRES_DE_LA_SCENE, (valeur, entree) => {
@@ -623,7 +615,6 @@ export type Effect =
   | z.infer<typeof clearObjectiveSchema>
   | z.infer<typeof giveTrappingSchema>
   | z.infer<typeof givePossessionSchema>
-  | z.infer<typeof giveMoneySchema>
   | z.infer<typeof startCombatSchema>
   | z.infer<typeof startMassBattleSchema>
   | z.infer<typeof transitionSchema>
@@ -690,7 +681,6 @@ export const effectSchema: z.ZodType<Effect> = z.lazy(() =>
     clearObjectiveSchema,
     giveTrappingSchema,
     givePossessionSchema,
-    giveMoneySchema,
     startCombatSchema,
     startMassBattleSchema,
     transitionSchema,
@@ -783,7 +773,6 @@ nommerEffet(moveEntitySchema, "Déplacer une entité");
 nommerEffet(playSfxSchema, "Son ponctuel");
 nommerEffet(giveTrappingSchema, "Donner un objet");
 nommerEffet(givePossessionSchema, "Donner une possession");
-nommerEffet(giveMoneySchema, "Donner ou retirer de l’argent");
 nommerEffet(learnSpellSchema, "Apprendre un sort");
 nommerEffet(petitePriereSchema, "Petites Prières");
 nommerEffet(sessionEndSchema, "Fin de séance");

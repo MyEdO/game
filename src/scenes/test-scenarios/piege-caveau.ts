@@ -2,7 +2,7 @@ import { tousLesHerosDeScenario } from './_heros';
 import { buildScene } from '../../noyau/mapSpec';
 import { emptyNarratif } from '../../noyau/monde/campaignNarratif';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
-import { flowFromEffects, testFlow } from '../../noyau/monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects, testFlow } from '../../noyau/monde/flow';
 import { type Condition } from '../../engine/flowCore';
 import type { TestScenario } from './_shared';
 import type { Scene } from '../../noyau/monde/scene';
@@ -90,7 +90,7 @@ function construireScene(cat: Catalogue): Scene {
       { id: 'herse-grille', kind: 'prop', decor: { id: 'grille' }, pos: { x: 10, y: 5 }, label: 'Herse du trésor' },
       { id: 'tresor', kind: 'prop', decor: { id: 'coffre' }, pos: { x: 12, y: 5 }, label: 'Coffre du trésor',
         usable: { actions: [{ id: 'fouiller', consume: true, flow: flowFromEffects([
-          { type: 'giveMoney', montant: { gold: 5 } },
+          effetDArgentDuGroupe({ gold: 5 }),
           { type: 'giveTrapping', objet: { id: 'arme-simple' }, qualities: ['precise'], identified: false },
           { type: 'journal', desc: 'Le coffre regorge d’or et d’une lame finement ouvragée.' },
         ]) }] } },

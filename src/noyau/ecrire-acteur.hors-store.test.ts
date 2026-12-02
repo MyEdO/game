@@ -14,6 +14,7 @@ import { resetRule, setRule } from '../engine/policy';
 import type { Effect } from '../data/schemas/defs-scenes/effets';
 import type { Combatant } from '../engine/types';
 import { draineEtapes } from './cascade.testkit';
+import { effetDArgentDuGroupe } from './monde/flow';
 import { PSY } from '../engine/psychology';
 import { ciblePsy } from '../engine/psych/ciblage';
 
@@ -57,7 +58,7 @@ const HANDLERS: { nom: string; effet: (id: string) => Effect; ecrit: (c: Combata
   { nom: 'inflictTrauma', effet: (id) => ({ type: 'inflictTrauma', kind: 'fracture', severity: 'mineur', location: 'brasD', heroId: id }), ecrit: (c) => [c.criticalWounds, (c.traumas ?? []).length] },
   { nom: 'inflictNightmares', effet: (id) => ({ type: 'inflictNightmares', heroId: id }), ecrit: (c) => c.nightmares === true },
   { nom: 'giveSin', effet: (id) => ({ type: 'giveSin', amount: 2, heroId: id }), ecrit: (c) => c.sinPoints },
-  { nom: 'giveMoney', effet: () => ({ type: 'giveMoney', montant: { gold: 3 } }), ecrit: (c) => bourseOf(c).gold },
+  { nom: 'money au groupe', effet: () => effetDArgentDuGroupe({ gold: 3 }), ecrit: (c) => bourseOf(c).gold },
 ];
 
 describe('ecrireActeur — chaque handler migré écrit là où le jeu lit (#2312)', () => {

@@ -4,7 +4,7 @@ import type { CustomStatblock } from '../../engine/statblock';
 import type { MapSpec } from '../../noyau/mapSpec';
 import { buildScene } from '../../noyau/mapSpec';
 import type { TestScenario } from './_shared';
-import { flowFromEffects, testFlow } from '../../noyau/monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects, testFlow } from '../../noyau/monde/flow';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
 // Profil des deux étudiants saboteurs : de jeunes civils paniqués, vifs mais fragiles (pas de combattants).
@@ -199,7 +199,7 @@ function construireScene(cat: Catalogue): Scene {
                 id: 'incliner-accepter',
                 label: 'S’incliner et accepter.',
                 flow: flowFromEffects([
-                  { type: 'giveMoney', montant: { gold: 5 } },
+                  effetDArgentDuGroupe({ gold: 5 }),
                   { type: 'setFlag', flag: 'faveurComtesse' },
                   { type: 'endDialogue' },
                 ]),

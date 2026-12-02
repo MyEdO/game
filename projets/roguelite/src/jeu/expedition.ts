@@ -44,6 +44,7 @@ import {
   type Combatant,
   type Money,
   TAILLE_DU_GROUPE,
+  argentAuGroupe,
 } from '../noyau';
 
 import {
@@ -413,7 +414,7 @@ export function avancer(e: PartieDuRoguelite): RecitDeSalle | null {
   const rng = tirer(e);
   const { facteur, ecart } = BUTIN_DES_SALLES;
   const or = Math.round((d.or * facteur[salle.type as keyof typeof facteur] * rng.int(ecart.min, ecart.max)) / 100);
-  const etapes: FlowDeScene[] = or ? [{ kind: 'effet', effet: { type: 'giveMoney', montant: enCouronnes(or) } }] : [];
+  const etapes: FlowDeScene[] = or ? [argentAuGroupe(toBrass(enCouronnes(or)))] : [];
   const victoireDuBoss = salle.type === 'boss';
   const trophees = victoireDuBoss ? TROPHEES.boss + (e.bossVaincus.includes(d.id) ? 0 : TROPHEES.premiereVictoire)
     : salle.type === 'elite' && rng.int(1, 100) <= TROPHEES.elite ? 1 : 0;

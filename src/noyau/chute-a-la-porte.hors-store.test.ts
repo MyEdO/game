@@ -24,6 +24,7 @@ import { SEA_PERIL_INTERRUPT } from './seaVoyageFlow';
 import type { MapRoute } from './worldMap';
 import type { PendingCascade, Suite } from './pendings';
 import { emptyScene, type Dialogue } from './monde/scene';
+import { effetDArgentDuGroupe } from './monde/flow';
 import type { Effect, Flow } from '../data/schemas/defs-scenes/effets';
 import { cleActionJouee } from './monde/usable';
 import { ouvrirDialogue } from './dialogue';
@@ -757,7 +758,7 @@ describe('(x) CLÔTURE DU VERBE : ce que le site allait faire APRÈS son Flow at
     banc.setState({ battle: null, pendingCascade: null, suspendedCascades: [], journal: [], pendingLoot: null, party: [marinBlesse('h1')] });
     jouerFlowEntier(applyEffectsLoot(banc.getState, banc.setState, [
       { type: 'fall', target: 'groupe', metres: 4 } as unknown as Effect,
-      { type: 'giveMoney', montant: { gold: 1 } } as unknown as Effect,
+      effetDArgentDuGroupe({ gold: 1 }),
       { type: 'giveTrapping', custom: 'Talisman-sonde' } as Effect,
     ], 'Fouille'));
     poseLeDe(8);

@@ -9,7 +9,7 @@
  * Les deux sondes marchent la DONNÉE des 2 racines authorées du commun (`src/data`, `src/scenes`), jamais le
  * code : ce qu'elles mesurent est la forme réellement écrite par les auteurs.
  *  A. le concept `monnaie` ne s'écrit qu'en dénominations de `Money` — `{gold?, silver?, brass?}` —
- *     et TOUJOURS dans un objet qui ne porte QU'ELLES : une action nomme sa charge (`giveMoney.montant`,
+ *     et TOUJOURS dans un objet qui ne porte QU'ELLES : une action nomme sa charge (`price`,
  *     `px.amount`, `givePossession.ref`), elle ne l'étale pas parmi ses propres clés.
  *  B. le nom RÉSERVÉ `price` : recensement par CLASSE réelle et par SIGNATURE d'objet — un nom de concept est réservé
  *     à son type (#1463 S2). `price` porte trois classes de plus que la monnaie — `null` et `'ND'` sont
@@ -44,7 +44,7 @@ describe('monnaie — forme UNIQUE dans la donnée authorée (#1463)', () => {
     expect(montants, 'montants en donnée').toBeGreaterThan(0);
 
     // AUCUN objet-ACTION n'étale de dénomination parmi ses propres clés : toute charge porte un NOM
-    // (`giveMoney.montant`, `px.amount`, `givePossession.ref`), et l'enveloppe se mesure ci-dessus
+    // (`price`, `px.amount`, `givePossession.ref`), et l'enveloppe se mesure ci-dessus
     // comme un montant à part entière.
     expect(etales, 'objets-action qui étalent une monnaie à plat').toEqual({});
   });

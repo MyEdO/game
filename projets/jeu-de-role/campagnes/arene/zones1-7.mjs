@@ -14,6 +14,7 @@ import {
   testNode,
   remetLeDocument,
 } from '../lib.mjs';
+import { effetDArgentDuGroupe } from '../../../../src/noyau/index.ts';
 
 /** Document du paquet (`narratif.documents`, #679) lu sur la stèle des Ruines. */
 export const DOC_STELE_DES_RUINES = {
@@ -85,7 +86,7 @@ export function makeZone1() {
           { creature: { id: 'gobelin' }, pos: { x: 19, y: 12 }, randomChars: true },
           { creature: { id: 'rat-geant' }, pos: { x: 12, y: 12 } },
         ],
-        onVictory: zoneVictory(1, { money: { silver: 8 }, xp: 100, journal: 'La Cour : vaincue ! Retournez voir le maître d’arène.' }),
+        onVictory: zoneVictory(1, { money: { silver: 8 }, px: 100, journal: 'La Cour : vaincue ! Retournez voir le maître d’arène.' }),
       },
     ],
   });
@@ -147,7 +148,7 @@ export function makeZone2() {
       P(25, 3, 'coffre', {
         label: 'Coffre de la garnison',
         ...fouille([
-          { type: 'giveMoney', montant: { gold: 3 } },
+          effetDArgentDuGroupe({ gold: 3 }),
           { type: 'giveTrapping', objet: { id: 'bouclier' } },
           { type: 'journal', desc: 'Le coffre de la garnison : 3 co et un bouclier frappé du Comte Palatin.' },
         ]),
@@ -170,7 +171,7 @@ export function makeZone2() {
           { creature: { id: 'gobelin' }, pos: { x: 15, y: 14 } },
           { creature: { id: 'orc' }, pos: { x: 12, y: 5 } },
         ],
-        onVictory: zoneVictory(2, { money: { silver: 12 }, xp: 120, journal: 'Les Ruines : nettoyées ! (La salle au trésor, au nord-est, n’a pas dit son dernier mot.)' }),
+        onVictory: zoneVictory(2, { money: { silver: 12 }, px: 120, journal: 'Les Ruines : nettoyées ! (La salle au trésor, au nord-est, n’a pas dit son dernier mot.)' }),
       },
       {
         // Le gardien du trésor : on le SURPREND dans sa salle (embuscade des héros).
@@ -235,7 +236,7 @@ export function makeZone3() {
       P(16, 12, 'cadavre', {
         label: 'Égoutier noyé',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 12 } },
+          effetDArgentDuGroupe({ silver: 12 }),
           { type: 'journal', desc: 'L’égoutier n’avait plus besoin de sa paie : 12 pa.' },
         ]),
       }),
@@ -269,7 +270,7 @@ export function makeZone3() {
           { creature: { id: 'snotling' }, pos: { x: 15, y: 3 } },
           { creature: { id: 'snotling' }, pos: { x: 18, y: 6 } },
         ],
-        onVictory: zoneVictory(3, { money: { silver: 16 }, xp: 140, journal: 'Les Égouts : purgés ! Remontez respirer au Bourg.' }),
+        onVictory: zoneVictory(3, { money: { silver: 16 }, px: 140, journal: 'Les Égouts : purgés ! Remontez respirer au Bourg.' }),
       },
     ],
   });
@@ -331,7 +332,7 @@ export function makeZone4() {
         ...fouille(testNode(
           { skill: { id: 'resistance' }, difficulty: 'intermediaire', label: 'Fouiller les morts du charnier', stake: { authored: 'Fouiller sans se blesser : 18 pistoles dans la bourse du fossoyeur, sinon une Blessure Purulente.' } },
           [
-            { type: 'giveMoney', montant: { silver: 18 } },
+            effetDArgentDuGroupe({ silver: 18 }),
             { type: 'journal', desc: 'Le fossoyeur serrait encore sa bourse : 18 pa, et rien d’attrapé.' },
           ],
           [
@@ -375,7 +376,7 @@ export function makeZone4() {
         ],
         onVictory: zoneVictory(4, {
           money: { gold: 1 },
-          xp: 160,
+          px: 160,
           journal: 'Le Charnier : recouché ! Mais certaines images ne s’oublient pas…',
           extra: [{ type: 'inflictNightmares' }],
         }),
@@ -453,7 +454,7 @@ export function makeZone5() {
           // 5 : piquier à pied derrière la barrière.
           { creature: { id: 'gobelin' }, pos: { x: 18, y: 6 } },
         ],
-        onVictory: zoneVictory(5, { money: { gold: 1, silver: 10 }, xp: 180, journal: 'Les Lices : remportées sous la pluie ! Le Bourg parle déjà de votre charge.' }),
+        onVictory: zoneVictory(5, { money: { gold: 1, silver: 10 }, px: 180, journal: 'Les Lices : remportées sous la pluie ! Le Bourg parle déjà de votre charge.' }),
       },
     ],
   });
@@ -529,7 +530,7 @@ export function makeZone6() {
       P(26, 18, 'barque', {
         label: 'Barque embourbée',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 10 } },
+          effetDArgentDuGroupe({ silver: 10 }),
           { type: 'journal', desc: 'Sous le banc de nage : une bourse oubliée (10 pa).' },
         ]),
       }),
@@ -548,7 +549,7 @@ export function makeZone6() {
           { creature: { id: 'loup-funeste' }, pos: { x: 25, y: 5 } },
           { creature: { id: 'fimir' }, pos: { x: 18, y: 12 } },
         ],
-        onVictory: zoneVictory(6, { money: { gold: 2 }, xp: 200, journal: 'Le Marais : la harde est brisée — et son Fimir avec. Le brouillard se lève enfin.' }),
+        onVictory: zoneVictory(6, { money: { gold: 2 }, px: 200, journal: 'Le Marais : la harde est brisée — et son Fimir avec. Le brouillard se lève enfin.' }),
       },
     ],
   });
@@ -614,7 +615,7 @@ export function makeZone7() {
       P(21, 13, 'cocon', {
         label: 'Cocon lourd',
         ...fouille([
-          { type: 'giveMoney', montant: { silver: 24 } },
+          effetDArgentDuGroupe({ silver: 24 }),
           { type: 'journal', desc: 'Le cocon rend une bourse poisseuse : 24 pa.' },
         ]),
       }),
@@ -653,7 +654,7 @@ export function makeZone7() {
           { creature: { id: 'basilic' }, pos: { x: 22, y: 18 } },
           { creature: { id: 'vouivre' }, pos: { x: 24, y: 5 } }, // empreinte 3×3 : (24,4) chevaucherait les « Chapeaux moirés » (26,4), bloquants
         ],
-        onVictory: zoneVictory(7, { money: { gold: 2, silver: 10 }, xp: 220, journal: 'Le Nid : brûlé ! La vouivre ne sifflera plus sous l’arène.' }),
+        onVictory: zoneVictory(7, { money: { gold: 2, silver: 10 }, px: 220, journal: 'Le Nid : brûlé ! La vouivre ne sifflera plus sous l’arène.' }),
       },
     ],
   });

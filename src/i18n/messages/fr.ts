@@ -1845,7 +1845,6 @@ export const fr = {
   'eff.groupe': 'Le groupe',
   'eff.recuperation': '{name} récupère : {item}.',
   'eff.recuperationSansHeros': 'Personne ne récupère {item} : aucun héros dans le groupe.',
-  'eff.bourse': 'Bourse : {sign}{parts}.',
   'eff.paiementEnObjets': 'Le groupe paie {n}× {item}.',
   'eff.paiementEnObjetsRefuse': 'Il faut {n}× {item} ; le groupe n’en porte que {stock}.',
   'eff.commission': '{label} : un colis à livrer à {port} contre {montant}.',
@@ -1853,9 +1852,6 @@ export const fr = {
   'eff.constructeurDEscale': '{label} : jusqu’à l’appareillage, la réparation au port se teste à Métier (Constructeur de navires) {competence}, et chaque réparation ou Amélioration prend {duree} jour(s).',
   'eff.rationsDEscale': '{label} : jusqu’à l’appareillage, la ration-jour de vivres frais s’achète au port à {prix}.',
   'eff.commissionLivree': '{label} : le colis est livré à {port}, la bourse du groupe reçoit {montant}.',
-  'eff.piece.or': '{n} CO',
-  'eff.piece.argent': '{n} pa',
-  'eff.piece.cuivre': '{n} sc',
   'eff.objectifPose': 'Objectif : {text}',
   'eff.objectifAccompli': 'Objectif accompli : {text}',
   // ── Carnet d'enquête (#670, mécanique maison) ──

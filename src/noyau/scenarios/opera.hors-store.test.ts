@@ -204,7 +204,7 @@ describe('Opéra — Théâtre : intrigue n°1 (la bombe de la loge royale)', ()
     const grateful = dlg.nodes.find((n) => n.id === 'n0')!.choices.find((c) => c.when?.kind === 'flag' && c.when.expr === 'bombeDesamorcee');
     expect(grateful?.next).toEqual({ id: 'merci' });
     const merci = dlg.nodes.find((n) => n.id === 'merci')!;
-    expect(merci.choices[0].flow && flowEffects(merci.choices[0].flow).some((e) => e.type === 'giveMoney')).toBe(true);
+    expect(merci.choices[0].flow && flowEffects(merci.choices[0].flow).some((e) => e.type === 'ops' && e.ops.some((op) => op.op === 'money' && op.groupe))).toBe(true);
   });
 
   it('chaque intrigue résolue récompense les PX canoniques (50 / 15 / 10)', () => {

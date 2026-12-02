@@ -129,7 +129,7 @@ describe('chemins nommés par leur schéma', () => {
   });
   it('dérive chaque nom d’effet de son titre court propriétaire', () => {
     const noeuds = ouverts([effectSchema], {}).filter(noeud => defDe(noeud)?.type === 'object');
-    expect(noeuds.length).toBeGreaterThanOrEqual(58);
+    expect(noeuds.length).toBeGreaterThanOrEqual(57);
     for (const noeud of noeuds) {
       const meta = nomDeNoeud(noeud)!;
       expect(meta.label).toBeTruthy();

@@ -2,7 +2,7 @@ import type { FabriqueDId } from '../../engine/fabriqueDId';
 import { herosDeScenario } from './_heros';
 import type { Combatant } from '../../engine/types';
 import { buildScene } from '../../noyau/mapSpec';
-import { flowFromEffects } from '../../noyau/monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import type { Dialogue, Scene } from '../../noyau/monde/scene';
 import type { TestScenario } from './_shared';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
@@ -196,7 +196,7 @@ function construireScene(cat: Catalogue): Scene {
           { type: 'setFlag', flag: 'embuscade_nettoyee' },
           { type: 'journal', desc: 'La bande de Knud Cratinx gît à son tour. La route, enfin, se tait.' },
           { type: 'ops', on: 'groupe', ops: [{ op: 'px', amount: 100 }] },
-          { type: 'giveMoney', montant: { silver: 15 } },
+          effetDArgentDuGroupe({ silver: 15 }),
           { type: 'giveTrapping', objet: { id: 'arbalete' }, identified: true },
         ]),
       },
