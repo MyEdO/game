@@ -126,7 +126,7 @@ describe('supprimerLaPanoplie — le verdict (`refusDeSupprimerSet`) est celui d
 });
 
 describe('transmettreLObjet et rangerLObjet — le verdict (`refusDInventaire`, co-localisation) est celui des gestes', () => {
-  const mule = (ownerId: string, location: Possession['location'] = { kind: 'avec-le-groupe' }): Possession =>
+  const mule = (ownerId: string, location: Possession['location'] = { kind: 'avec-son-proprietaire' }): Possession =>
     ({ uid: 'pos-1', ownerId, nature: 'bete', ref: { id: 'mule' }, location, items: [] }) as Possession;
 
   it('en combat, le héros ne donne pas son armure portée à sa mule (le verrou d’`equiperLObjet` ne se contourne pas)', () => {
@@ -214,7 +214,7 @@ describe('gestes d’objet et de fiche en combat — un verdict par famille, cel
 describe('deplacerLaCargaison — co-localisation des porteurs de cargaison (`carriersColocated`)', () => {
   it('hors carte, la cale du navire et la mule, tous deux avec le groupe, échangent leur vrac', () => {
     const h = heroDuDuel();
-    const mule = { uid: 'pos-mule', ownerId: h.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-le-groupe' }, items: [], cargo: [] } as unknown as Possession;
+    const mule = { uid: 'pos-mule', ownerId: h.id, nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [], cargo: [] } as unknown as Possession;
     const vessel = { vehicleId: 'barge-fluviale', cargo: [{ uid: 'lot-1', cargoId: 'vin-eau-de-vie', enc: 10, basePriceGold: 1 }] } as unknown as EtatDeJeu['vessel'];
     avecPartie({ ...etatInitialDuJeu(), party: [h], possessions: [mule], vessel, worldMap: null }, (partie) => {
       partie.envoyer({ type: 'deplacerLaCargaison', args: ['lot-1', 'pos-mule', 2] });
@@ -326,7 +326,7 @@ describe('buildAdvancementView — chaque achat porte le refus que son geste ren
 });
 
 describe('gestes de possession — le verdict (`refusGestePossession`) est celui des cinq gestes', () => {
-  const mule: Possession = { uid: 'pos-1', ownerId: 'h1', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-le-groupe' }, items: [] } as Possession;
+  const mule: Possession = { uid: 'pos-1', ownerId: 'h1', nature: 'bete', ref: { id: 'mule' }, location: { kind: 'avec-son-proprietaire' }, items: [] } as Possession;
   const navire = (location: Possession['location']): Possession => ({
     uid: 'pos-2', ownerId: 'h1', nature: 'navire', vehicleId: 'barge-fluviale', location, items: [],
     naval: { morale: { score: 0, lastMoraleWeek: 0, factors: [] } },
@@ -339,7 +339,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
       const attendu = refusGestePossession(partie.etat(), mule.uid, { kind: 'embarquer', hostUid: 'pos-2' });
       expect(attendu).toBe(t('pos.ailleurs', { chose: possessionLabel(partie.etat().possessions[1]) }));
       const appel = partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
-      expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location, 'la mule a embarqué sur un navire absent').toEqual({ kind: 'avec-son-proprietaire' });
       expect(lignesDuJournal(appel)).toEqual([attendu]);
       expect(ciblesDEmbarquement(partie.etat(), mule.uid)).toEqual({ cibles: [], refus: t('pos.aucunNavire') });
     });
@@ -348,7 +348,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
   it('laisser sans lieu courant (hors campagne) : refusé, la mule ne part nulle part', () => {
     avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule] }, (partie) => {
       const appel = partie.envoyer({ type: 'remiserLaPossession', args: [mule.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
       expect(lignesDuJournal(appel)).toEqual([t('pos.aucunLieu')]);
     });
   });
@@ -364,7 +364,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'recupererLaPossession', args: [aAltdorf.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
     });
   });
 
@@ -380,7 +380,7 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
     });
     avecPartie(etat('altdorf'), (partie) => {
       partie.envoyer({ type: 'debarquer', args: [aBord.uid] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
     });
   });
 
@@ -407,15 +407,15 @@ describe('gestes de possession — le verdict (`refusGestePossession`) est celui
 
   it('une possession dont le propriétaire n’est pas du groupe ne se déplace pas', () => {
     const orpheline = { ...mule, ownerId: 'parti' } as Possession;
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [orpheline, navire({ kind: 'avec-le-groupe' })] }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [orpheline, navire({ kind: 'avec-son-proprietaire' })] }, (partie) => {
       partie.envoyer({ type: 'embarquer', args: [orpheline.uid, 'pos-2'] });
-      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-le-groupe' });
+      expect(partie.etat().possessions[0].location).toEqual({ kind: 'avec-son-proprietaire' });
       expect(refusGestePossession(partie.etat(), orpheline.uid, { kind: 'abandonner' })).toBe(t('pos.horsDuGroupe'));
     });
   });
 
   it('témoin : sur un navire du groupe, la mule embarque', () => {
-    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'avec-le-groupe' })] }, (partie) => {
+    avecPartie({ ...etatInitialDuJeu(), party: [heros()], possessions: [mule, navire({ kind: 'avec-son-proprietaire' })] }, (partie) => {
       expect(ciblesDEmbarquement(partie.etat(), mule.uid).cibles.map((p) => p.uid)).toEqual(['pos-2']);
       partie.envoyer({ type: 'embarquer', args: [mule.uid, 'pos-2'] });
       expect(partie.etat().possessions[0].location).toEqual({ kind: 'embarquee', hostUid: 'pos-2' });

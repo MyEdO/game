@@ -254,7 +254,7 @@ function marcheAvecLot(): void {
   skill(h, 'marchandage', 60);
   get().fixerLeGroupe([h]);
   get().chargerLeProjet({ scenes: [marche('marche-b', 'Altdorf')], entryId: 'marche-b', worldMap: carte(), projet: null });
-  const convoi: Possession = { uid: CARRIER_ID, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] };
+  const convoi: Possession = { uid: CARRIER_ID, ownerId: h.id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] };
   set({
     landMarket: { placeId: lieuDeTest('B'), label: 'Altdorf', market: profile(), offers: [] },
     tradeRumours: [], journal: [], pendingCascade: null, possessions: [convoi],

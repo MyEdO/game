@@ -361,7 +361,7 @@ describe('#30 Écran Port — commerce maritime (MDG 15 l.309-399)', () => {
 
   it('l’achat de cargaison au port : seule la cale du navire se négocie, un autre porteur est refusé en le disant', () => {
     seedBattleRng(2);
-    set({ possessions: [{ uid: 'pos-mule', ownerId: get().party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-le-groupe' }, items: [] }] });
+    set({ possessions: [{ uid: 'pos-mule', ownerId: get().party[0].id, nature: 'vehicule', vehicleId: 'diligence', location: { kind: 'avec-son-proprietaire' }, items: [] }] });
     get().ouvrirLePort();
     const offer = get().port!.offers[0];
     const before = partyMoneyTotal(get).gold;

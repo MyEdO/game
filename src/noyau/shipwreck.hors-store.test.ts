@@ -340,11 +340,11 @@ describe('voyage — une coque à 0 Blessure navigue (MDG 13 l.656, l.674)', () 
 describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier item DoD)', () => {
   beforeEach(freshState);
 
-  it('navire coulé (vehicleId=cogue) → possessions EMBARQUÉES dessus toutes destroyed ; avec-le-groupe intacte', () => {
+  it('navire coulé (vehicleId=cogue) → possessions EMBARQUÉES dessus toutes destroyed ; avec-son-proprietaire intacte', () => {
     setRule('mer-naufrage-natation', 'intermediaire');
     set({ party: [swim(get().party[0], 200)] } as never);
     const navire: Possession = {
-      uid: 'pos-navire', nature: 'navire', ownerId: get().party[0].id, location: { kind: 'avec-le-groupe' },
+      uid: 'pos-navire', nature: 'navire', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
       items: [], vehicleId: 'cogue', naval: { morale: { score: 75, lastMoraleWeek: 0, factors: [] } },
     };
     const embarquee1: Possession = {
@@ -356,7 +356,7 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
       items: [], vehicleId: 'charrette',
     };
     const surLaTerreFerme: Possession = {
-      uid: 'pos-3', nature: 'bete', ownerId: get().party[0].id, location: { kind: 'avec-le-groupe' },
+      uid: 'pos-3', nature: 'bete', ownerId: get().party[0].id, location: { kind: 'avec-son-proprietaire' },
       items: [], ref: { id: 'mule' },
     };
     set({ possessions: [navire, embarquee1, embarquee2, surLaTerreFerme] });
@@ -368,7 +368,7 @@ describe('beginShipwreck — cascade Possession (#618 SOCLE POSSESSIONS, dernier
     expect(byUid('pos-navire')?.destroyed).toBe(true);
     expect(byUid('pos-1')?.destroyed).toBe(true);
     expect(byUid('pos-2')?.destroyed).toBe(true);
-    expect(byUid('pos-3')?.destroyed).toBeFalsy(); // avec-le-groupe, PAS embarquée sur le navire coulé → intacte
+    expect(byUid('pos-3')?.destroyed).toBeFalsy(); // avec-son-proprietaire, PAS embarquée sur le navire coulé → intacte
   });
 });
 

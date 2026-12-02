@@ -85,9 +85,9 @@ export function betesQuiPeuventLePorter(h: Combatant, possessions: Possession[])
     p.ownerId === h.id && p.nature === 'bete' && accepteUnCavalier(profilDeLaBete(p), h));
 }
 
-/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), `avec-le-groupe` et montables (`possessionRideable`). */
+/** Bêtes qui peuvent porter `h` (`betesQuiPeuventLePorter`), avec lui (`avec-son-proprietaire`) et montables (`possessionRideable`). */
 function betesEnSelle(h: Combatant, possessions: Possession[]): (Possession & { nature: 'bete' })[] {
-  return betesQuiPeuventLePorter(h, possessions).filter((p) => p.location.kind === 'avec-le-groupe' && possessionRideable(p));
+  return betesQuiPeuventLePorter(h, possessions).filter((p) => p.location.kind === 'avec-son-proprietaire' && possessionRideable(p));
 }
 
 /** Bêtes en selle de `h` (`betesEnSelle`) qu'il n'a pas laissées sans cavalier (`sansCavalier`, #4804). */
@@ -110,7 +110,7 @@ export function heroCombatMount(h: Combatant, possessions: Possession[]): (Posse
   return betesQuiLePortent(h, possessions)[0];
 }
 
-/** Les bêtes-compagnons de `h` : ses bêtes `avec-le-groupe` et non détruites, hors sa monture de combat
+/** Les bêtes-compagnons de `h` : ses bêtes avec lui (`avec-son-proprietaire`) et non détruites, hors sa monture de combat
  *  (`heroCombatMount`), dans l'ordre du registre ; `montable` quand elle pourrait le porter (`betesEnSelle`).
  *  LDB 75 l.11 ; LDB 13 l.14 ; #4804 */
 export function compagnonsDuHeros(h: Combatant, possessions: Possession[]): { bete: Possession & { nature: 'bete' }; montable: boolean }[] {
@@ -118,7 +118,7 @@ export function compagnonsDuHeros(h: Combatant, possessions: Possession[]): { be
   const enSelle = new Set(betesEnSelle(h, possessions).map((p) => p.uid));
   return possessions
     .filter((p): p is Possession & { nature: 'bete' } =>
-      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-le-groupe' && !p.destroyed && p.uid !== monture?.uid)
+      p.ownerId === h.id && p.nature === 'bete' && p.location.kind === 'avec-son-proprietaire' && !p.destroyed && p.uid !== monture?.uid)
     .map((bete) => ({ bete, montable: enSelle.has(bete.uid) }));
 }
 
@@ -163,13 +163,13 @@ export function allureEnduranceHours(p: MountProfile, allure: Allure): number {
   return allure === 'trot' ? mountBE(p) : mountBE(p) / 2;
 }
 
-/** Bête Boiteuse MENÉE à pied : « pas plus vite que la moitié de sa vitesse de marche » (l.157) —
- *  plafond de km/h pour un groupe qui continue à pied avec elle. `null` si aucune bête boiteuse. */
+/** Bête Boiteuse MENÉE à pied (l.157) : plafond de km/h d'un groupe dont un héros vivant mène une bête boiteuse avec lui
+ *  (`avec-son-proprietaire`). `null` si aucune. */
 export function lameLedCapKmh(party: Combatant[], possessions: Possession[]): number | null {
   let cap: number | null = null;
   const heroIds = new Set(party.filter((h) => !h.dead && !h.outOfRencontre).map((h) => h.id));
   for (const p of possessions) {
-    if (p.nature !== 'bete' || !heroIds.has(p.ownerId) || p.mountInjury !== 'boiteux') continue;
+    if (p.nature !== 'bete' || p.location.kind !== 'avec-son-proprietaire' || !heroIds.has(p.ownerId) || p.mountInjury !== 'boiteux') continue;
     if (!('id' in p.ref)) continue;
     const profile = mountProfileForCreature(p.ref.id);
     if (!profile) continue;

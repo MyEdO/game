@@ -37,7 +37,7 @@ function cartHero() {
 
 /** Un porteur véhicule (charrette EDOC, `chargement` 25) — Possession `nature: 'vehicule'`, chargé de `lots`. */
 function cartPossession(ownerId: string, lots: CargoLot[]): Possession {
-  return { uid: 'cart-1', ownerId, nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-le-groupe' }, items: [], cargo: lots };
+  return { uid: 'cart-1', ownerId, nature: 'vehicule', vehicleId: 'charrette', location: { kind: 'avec-son-proprietaire' }, items: [], cargo: lots };
 }
 
 describe('Risque cargaison — tronc PUR (#327 lot D)', () => {

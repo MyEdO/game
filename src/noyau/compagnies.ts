@@ -4,6 +4,7 @@
  * (`compagnieDuGroupe`). Un héros n'a qu'une place : `party` ou une réserve (`placeDuHeros`).
  */
 import type { Combatant } from '../engine/types';
+import type { Possession } from '../engine/possession';
 import type { Compagnie, Jeu, MembreDeLaReserve } from './etat';
 import type { IdDeCompagnie, IdDeHerosPlace } from './designations';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -99,6 +100,13 @@ export const hommesDeMainDe = (s: Pick<Jeu, 'party' | 'compagnies'>, patron: str
 /** La compagnie d'une place : celle de la réserve, celle du groupe pour un engagé. */
 export const compagnieDeLaPlace = (s: Pick<Jeu, 'compagnieDuGroupe'>, place: PlaceDuHeros): IdDeCompagnie =>
   (place.ou === 'reserve' ? place.compagnie : s.compagnieDuGroupe);
+
+/** La compagnie avec laquelle voyage la possession `p` qui suit son propriétaire (`avec-son-proprietaire`) : celle de la
+ *  place de son propriétaire (`placeDuHeros`), `undefined` s'il n'en a pas. MyEdO/game#5474 */
+export function compagnieDeLaPossession(s: Pick<Jeu, 'party' | 'compagnies' | 'compagnieDuGroupe'>, p: Possession): IdDeCompagnie | undefined {
+  const place = placeDuHeros(s, p.ownerId);
+  return place && compagnieDeLaPlace(s, place);
+}
 
 /** Le héros `id` d'un verbe hors scène : sa copie en jeu (`actorIn`), sinon sa place (`placeDuHeros`). */
 export const membreParId = (s: Jeu, id: string): Combatant | undefined => actorIn(s, id) ?? placeDuHeros(s, id)?.heros;
