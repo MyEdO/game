@@ -1,7 +1,9 @@
 /** La carte du monde de la partie chroniques : la page des pions (`Projection.monde`) et l'élément `carte/plan` que le
- *  pont Godot reçoit (`planDeLaCarte`) tiennent la même composition, chaque lieu à sa position. MyEdO/game#5628 */
+ *  pont Godot reçoit (`planDeLaCarte`) tiennent la même composition, chaque lieu à sa position ; ses noms posés sans
+ *  chevauchement à chaque niveau de zoom. MyEdO/game#5628, MyEdO/game#5651 */
 import { afterAll, describe, expect, it } from 'vitest';
 import { planDeLaCarte } from '../../../src/hote/ecran';
+import { fautesDuPlan } from '../../../src/noyau/carteEnVue.testkit';
 import { ouvrir, projeterLaPartie } from '../partie';
 
 const o = ouvrir(1);
@@ -15,5 +17,11 @@ describe('la carte du monde de chroniques, de la page au pont', () => {
     expect(plan.points.map(({ id, x, y, symbole, bandeau }) => ({ id, x, y, symbole, bandeau })))
       .toEqual(monde.lieux.map(({ id, x, y, symbole, bandeau }) => ({ id, x, y, symbole, bandeau })));
     expect(plan.points.find((pt) => pt.id === 'altdorf')).toMatchObject({ symbole: 'lieu/capitale/1', bandeau: true });
+  });
+
+  it('à chaque niveau de zoom, aucun nom ne coupe un autre nom ni un symbole, tout reste dans le cadre et l’emprise ; au plus fort, chaque lieu est nommé', () => {
+    const monde = projeterLaPartie(o).monde!;
+    expect(fautesDuPlan(monde)).toEqual([]);
+    expect(monde.niveaux.map((_, n) => monde.lieux.filter((l) => l.apparition !== null && l.apparition <= n).length)).toEqual([27, 61, 67]);
   });
 });

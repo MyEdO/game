@@ -15,7 +15,7 @@ import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDe
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
 import { lancerLeScenario } from './lancementDeScenario';
 import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
-import { CADRE_DES_MOTIFS } from '../data/schemas/motifs';
+import { fautesDuPlan } from './carteEnVue.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -153,70 +153,55 @@ describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Ta
   });
 });
 
-describe('le nom de chaque lieu posé sans chevauchement, et le plan cadré sur ses lieux (#5642), sur la carte du Reik marchand', () => {
-  /** La chasse d'un caractère et la hauteur d'une ligne mesurées sur la police rendue (IM Fell, `hotes/kit/kit.css`), en
-   *  corps : le Fell, le Fell SC en capitales. */
-  const FELL = 0.585;
-  const FELL_SC = 0.82;
-  type Boite = { x: number; y: number; l: number; h: number };
-  const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
-  const contient = (a: Boite, b: Boite) => a.x <= b.x && a.y <= b.y && b.x + b.l <= a.x + a.l && b.y + b.h <= a.y + a.h;
-
+describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoom, et le plan cadré sur ses lieux (#5642, #5651), sur la carte du Reik marchand et sur une carte serrée', () => {
   /** Le plan du monde, le scénario lancé par la séquence du menu, le groupe à son quai de départ. */
   function plan() {
     const banc = ouvrirLeBanc();
     lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(fluvial, idsDeTest, banc.getState().catalogue));
     return mondeEnVue(banc.getState())!;
   }
+  /** Les ids des lieux nommés au niveau d'indice `n` du plan `p`. */
+  const nommesAuNiveau = (p: ReturnType<typeof plan>, n: number) => p.lieux.filter((l) => l.apparition !== null && l.apparition <= n).map((l) => l.id);
 
-  /** Chaque symbole et chaque texte montré du plan `p`, en unités de son cadre : la boîte du texte à la chasse mesurée,
-   *  son halo compris, ancrée comme l'hôte l'ancre. */
-  function boites(p: ReturnType<typeof plan>) {
-    const { w, h } = p.cadre;
-    const cote = p.symbole * w;
-    const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
-    const symboles = p.lieux.map((l): Boite => ({ x: l.x * w - cote / 2, y: l.y * h - haut / 2, l: cote, h: haut }));
-    const textes = p.lieux.flatMap((l): { id: string; b: Boite }[] => {
-      const e = l.etiquette;
-      if (!e) return [];
-      const corpsDuNom = (l.bandeau ? p.corpsDuBandeau : p.corps) * w;
-      const corps = p.corps * w;
-      const larg = Math.max(l.nom.length * (l.bandeau ? FELL_SC : FELL) * corpsDuNom, ...l.lignes.map((g) => g.nom.length * (g.genre === 'tenant' ? FELL_SC : FELL) * corps));
-      const halo = (p.halo * corpsDuNom) / 2;
-      const gauche = { debut: e.x * w, milieu: e.x * w - larg / 2, fin: e.x * w - larg }[e.ancre];
-      return [{ id: l.id, b: { x: gauche - halo, y: e.y * h - halo, l: larg + 2 * halo, h: (corpsDuNom + l.lignes.length * corps) * p.interligne + 2 * halo } }];
-    });
-    return { symboles, textes };
-  }
-
-  it('aucun nom montré ne coupe un autre nom ni le symbole d’un autre lieu, et tous restent dans le cadre', () => {
+  it('à chaque niveau, aucun nom ne coupe un autre nom ni le symbole d’un autre lieu, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
     const p = plan();
-    const { symboles, textes } = boites(p);
     expect(p.lieux.length, 'la carte entière du Reik').toBeGreaterThan(20);
-    expect(textes.length).toBeGreaterThan(0);
-    const cadre = { x: 0, y: 0, l: p.cadre.w, h: p.cadre.h };
-    const fautes = textes.flatMap(({ id, b }, i) => [
-      ...(contient(cadre, b) ? [] : [`${id} hors du cadre`]),
-      ...textes.slice(i + 1).filter((o) => coupe(o.b, b)).map((o) => `${id} coupe le nom de ${o.id}`),
-      ...p.lieux.filter((l, j) => l.id !== id && coupe(symboles[j], b)).map((l) => `${id} coupe le symbole de ${l.id}`),
-    ]);
-    expect(fautes).toEqual([]);
+    expect(p.niveaux).toEqual([1, 2, 4]);
+    expect(fautesDuPlan(p)).toEqual([]);
   });
 
-  it('le lieu du groupe et les bouts des routes ouvertes depuis lui gardent leur nom', () => {
+  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux du placement à un seul niveau (#5642) et Hahnbrandt, dont la boîte touche celle d’Ubersreik sans la couper', () => {
+    const p = plan();
+    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([26, 27, 27]);
+    expect(nommesAuNiveau(p, 0).sort()).toEqual([
+      'p-altdorf', 'p-ardlich', 'p-auerswald', 'p-autler', 'p-bogenhafen', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-dunkelburg',
+      'p-eilhart', 'p-finsterbad', 'p-grunburg', 'p-hahnbrandt', 'p-herzhald', 'p-hornlach', 'p-hugeldal', 'p-jungbach', 'p-kemperbad', 'p-koch', 'p-messingen',
+      'p-rottefach', 'p-silberwurt', 'p-ubersreik', 'p-walfen', 'p-weissbruck', 'p-worlitz',
+    ]);
+  });
+
+  it('le lieu du groupe et les bouts des routes ouvertes depuis lui sont nommés dès le premier niveau', () => {
     const p = plan();
     const ici = p.lieux.find((l) => l.ici)!;
     const bouts = p.routes.filter((r) => r.depuisIci).map((r) => (r.de === ici.id ? r.vers : r.de));
     expect(bouts.length).toBeGreaterThan(0);
-    expect(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.etiquette !== null]))
-      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, true]));
+    expect(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.apparition]))
+      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, 0]));
   });
 
-  it('l’emprise, aux proportions du cadre, contient chaque symbole et chaque nom montré', () => {
+  it('un nom posé à un niveau tient à chaque niveau plus fort : il n’y coupe aucun nom apparu à ce niveau, sur une carte serrée', () => {
+    const lieu = (n: number, label: string, x: number, y: number, taille: number) => ({ id: lieuDeTest(`l${n}`), label, pos: { x, y }, scene: { id: `s${n}` }, taille });
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: [
+      lieu(0, 'Fiel', 47, 54, 4), lieu(1, 'Fiel', 47, 46, 1), lieu(2, 'Dunes', 45, 51, 3), lieu(3, 'Bourg', 53, 47, 3), lieu(4, 'Castelmont', 47, 50, 4),
+    ] } });
+    const p = mondeEnVue(banc.getState())!;
+    expect(p.lieux.map((l) => l.apparition), 'Castelmont, de Taille 4, nommé au deuxième niveau seulement ; les autres dès le premier').toEqual([0, 0, 0, 0, 1]);
+    expect(fautesDuPlan(p)).toEqual([]);
+  });
+
+  it('l’emprise garde les proportions du cadre', () => {
     const p = plan();
-    const { symboles, textes } = boites(p);
-    const e = { x: p.emprise.x * p.cadre.w, y: p.emprise.y * p.cadre.h, l: p.emprise.largeur * p.cadre.w, h: p.emprise.hauteur * p.cadre.h };
-    expect(e.l / e.h).toBeCloseTo(p.cadre.w / p.cadre.h);
-    expect([...symboles, ...textes.map((t) => t.b)].filter((b) => !contient(e, b))).toEqual([]);
+    expect((p.emprise.largeur * p.cadre.w) / (p.emprise.hauteur * p.cadre.h)).toBeCloseTo(p.cadre.w / p.cadre.h);
   });
 });
