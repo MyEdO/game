@@ -313,7 +313,7 @@ export { cotesDeMarchesDeLaCouche, cotesDeMarchesDeLaScene, type CoteDeMarches }
 export { piecesDeToitDeLaScene, type PieceDeToitPosee } from './monde/piecesDeToit';
 export type { Dialogue, DialogueChoice, DialogueNode, Scene, SceneEntity } from './monde/scene';
 export { emptyNarratif } from './monde/campaignNarratif';
-export { flowFromEffects } from './monde/flow';
+export { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 export type { RectDeCases } from '../data/schemas/grammaire/valeurs';
 export { planDeLaCouche, type OeilDuPlan } from './monde/sceneToAscii';
 export {

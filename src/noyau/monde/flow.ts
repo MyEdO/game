@@ -5,8 +5,9 @@
  */
 import type { Effect, FlowDeScene, TestDeScene } from '../../data/schemas/defs-scenes/effets';
 import { flowFromEffects as coreFlowFromEffects, testFlow as coreTestFlow } from '../../engine/flowCore';
+import { toBrass, toMoney, type Money } from '../../engine/money';
 
-/** Builder FIXÉ sur le document : les littéraux d'effets de SCÈNE (giveXp/journal/startDialogue…) sont
+/** Builder FIXÉ sur le document : les littéraux d'effets de SCÈNE (ops/journal/startDialogue…) sont
  *  vérifiés CONTEXTUELLEMENT contre l'union `Effect` (et non élargis en `{type:string;…}`). */
 export function flowFromEffects(effects: Effect[] | undefined): FlowDeScene {
   return coreFlowFromEffects(effects);
@@ -18,3 +19,7 @@ export function flowFromEffects(effects: Effect[] | undefined): FlowDeScene {
 export function testFlow(test: TestDeScene, success: FlowDeScene, fail: FlowDeScene): FlowDeScene {
   return coreTestFlow(test, success, fail);
 }
+
+/** La feuille qui donne (ou retire, montant négatif) `montant` à la bourse du groupe : l'op `money` à `groupe`. */
+export const effetDArgentDuGroupe = (montant: Partial<Money>): Effect =>
+  ({ type: 'ops', on: 'groupe', ops: [{ op: 'money', montant: { brass: toBrass(toMoney(montant)) }, groupe: true }] });

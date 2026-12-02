@@ -8,7 +8,7 @@ import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { capDuGroupe, poserCapDuGroupe } from './monde/combatants';
 import { emptyScene, type Scene } from './monde/scene';
 import { seatPoseOf, seatSlotsOf, type SeatOccupant } from './monde/seating';
-import { flowFromEffects } from './monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects } from './monde/flow';
 import type { Combatant } from '../engine/types';
 import { poserLeGroupe } from './marcheDuGroupe';
 import { combattantDeTest, blessuresDeBase } from '../engine/combattantDeTest.testkit';
@@ -120,7 +120,7 @@ describe('interagirAvecLEntite sur un meuble à places — bascule s’asseoir /
  * que le halo annonce n'est inatteignable.
  */
 describe('meuble à places ET fouillable — les deux affordances restent atteignables', () => {
-  const FOUILLE = { actions: [{ id: 'fouiller', flow: flowFromEffects([{ type: 'giveMoney', montant: { gold: 2 } }]), unique: true }] };
+  const FOUILLE = { actions: [{ id: 'fouiller', flow: flowFromEffects([effetDArgentDuGroupe({ gold: 2 })]), unique: true }] };
 
   function posrFouillable(pos: { x: number; y: number }, seatAssignments?: Scene['seatAssignments']) {
     banc.setState({ party: [hero()], scene: null, mode: 'exploration', journal: [], battle: null, dialogue: null, flags: {} });

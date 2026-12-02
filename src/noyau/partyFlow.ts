@@ -77,6 +77,7 @@ import {
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
 import { heroSessionXp, regainDetermination } from '../engine/session';
+import { crediterLesPx } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
@@ -453,7 +454,7 @@ export function accorderLesPx(get: Get, set: Set, heroId: string, amount: number
   set((s) => ecrireActeur(s, heroId, (h) => {
     name = nomDe(h);
     const clone: Combatant = structuredClone(h);
-    clone.xp = (clone.xp ?? 0) + amount;
+    crediterLesPx(clone, amount);
     return clone;
   }));
   if (name) get().ecrireAuJournal(ligneDeTexte(`${name} : ${amount >= 0 ? '+' : ''}${amount} PX.`));
@@ -871,7 +872,7 @@ export function terminerLaSeance(get: Get, set: Set): void {
     if (!xp && !f.motivation) return h;
     const clone: Combatant = structuredClone(h);
     const siennes: EntreeDuJournal[] = [];
-    if (xp) { clone.xp = (clone.xp ?? 0) + xp; siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }
+    if (xp) { crediterLesPx(clone, xp); siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }
     if (f.motivation) {
       const before = determinationDe(clone);
       poserLaDetermination(clone, regainDetermination(clone, 1));

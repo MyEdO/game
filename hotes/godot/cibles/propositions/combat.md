@@ -150,7 +150,7 @@ localisations) ; critique « Coup percutant » verbatim de `src/data/criticals.j
 
 ## fin-victoire (F1)
 - Le cartouche « Victoire » remonte ; le bandeau du bas, ruban « Butin », rend ce que porte `PendingVictory`
-  (`src/noyau/pendings.ts:84-99`) : « Expérience » et « Argent » (`ecran.victoire.*`), les vaincus groupés, le butin
+  (`src/noyau/pendings.ts:84-99`) : « Expérience » de chaque héros et « Argent » (`ecran.victoire.*`), les vaincus groupés, le butin
   ligne par ligne.
 - Verbes : un portrait d'une ligne, `fenetreChoisir('victoire', 'ligne', …)` (« Attribuer », la ligne quitte la liste ;
   non attribuée, elle va au premier héros à la fermeture, `src/noyau/issueDeCombat.ts:47`) ; « Dépecer »,

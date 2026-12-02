@@ -6,7 +6,7 @@
 >
 > Rédigé pour #4898 ; chaque citation est recopiée de `Source/` et vérifiée par script contre le texte.
 
-Cette fiche couvre la **dépense de PX** en 5e : coût des Augmentations de Caractéristique et de Compétence, Talents, Augmentations hors carrière, cases de carrière, passage de niveau, changement de carrière, perte et reprise d'un niveau, et les deux Endeavours qui ouvrent ce qui est hors carrière (*Training*, *Unusual Learning*). La structure d'une carrière (niveaux, *Advance Scheme*, listes) vit dans [`carrieres.md`](carrieres.md).
+Cette fiche couvre le **gain** et la **dépense de PX** en 5e : barème de récompense de séance, coût des Augmentations de Caractéristique et de Compétence, Talents, Augmentations hors carrière, cases de carrière, passage de niveau, changement de carrière, perte et reprise d'un niveau, et les deux Endeavours qui ouvrent ce qui est hors carrière (*Training*, *Unusual Learning*). La structure d'une carrière (niveaux, *Advance Scheme*, listes) vit dans [`carrieres.md`](carrieres.md).
 
 ## Sommaire
 
@@ -20,6 +20,7 @@ Cette fiche couvre la **dépense de PX** en 5e : coût des Augmentations de Cara
 - [Perte d'un niveau et reprise](#perte-dun-niveau-et-reprise)
 - [Change Career — changer de carrière](#change-career--changer-de-carrière)
 - [Training et Unusual Learning — l'hors-carrière payé à un tuteur](#training-et-unusual-learning--lhors-carrière-payé-à-un-tuteur)
+- [Awarding XP — barème de récompense](#awarding-xp--barème-de-récompense)
 - [Hommes de main (Henchmen)](#hommes-de-main-henchmen)
 - [Hirelings — paie](#hirelings--paie)
 
@@ -132,6 +133,26 @@ La carrière de cet exemple, *Soldier*, imprime son *Advance Scheme* (`CRB 018 l
 > « This Endeavour allows you to learn the first level of a Talent outside your Career. It cannot be used to gain additional levels in a Talent you already possess. » — `CRB 048 l.224`
 
 > « Once you have found a tutor, training costs 4d10 silver shillings. » — `CRB 048 l.226`
+
+## Awarding XP — barème de récompense
+
+Le livre recommande environ 100 PX par séance à chaque joueur, selon ce que le groupe accomplit (`CRB 076 l.127`) : 50 PX pour survivre à la séance, 10 à 25 PX pour un PNJ important sauvé, une information importante trouvée, un antagoniste notable vaincu ou un objectif mineur atteint (`CRB 076 l.129-133`). Les jalons ajoutent 25 à 100 PX pour l'objectif principal de l'aventure et 100 à 200 PX pour une série d'aventures liées achevée (`CRB 076 l.137-138`). Le bonus individuel d'interprétation n'est pas chiffré (`CRB 076 l.140`).
+
+> « We recommend awarding around 100 XP per session to each player, based on the group's achievements. » — `CRB 076 l.127`
+
+> « Surviving the session: 50 XP » — `CRB 076 l.129`
+
+> « Achieving the adventure's main objective: 25–100 XP » — `CRB 076 l.137`
+
+> « Completing a series of linked adventures: 100–200 XP » — `CRB 076 l.138`
+
+**Lecture retenue** : le scénario déclenche la récompense et choisit sa valeur dans la fourchette, arbitrage de Clément du 2026-11-29 (#5295, #5223). Le barème est la donnée du modèle de progression 5e ; un poste 4e lu pour un héros 5e vaut 0. En 4e : [`../4e/avancement.md`](../4e/avancement.md#gain-de-px--attribution-par-le-mj).
+
+**Sources RAW** : `CRB 076 l.127-138`.
+
+**Implémente :** [État calculé](../implemente.generated.md#5eavancementawarding-xp-bareme-de-recompense)
+
+---
 
 ## Hommes de main (Henchmen)
 

@@ -1,5 +1,5 @@
 import type { FabriqueDId } from '../../engine/fabriqueDId';
-import { flowFromEffects } from '../../noyau/monde/flow';
+import { effetDArgentDuGroupe, flowFromEffects } from '../../noyau/monde/flow';
 import { createHero } from '../../engine/character';
 import { makeRNG } from '../../engine/dice';
 import { contractDisease } from '../../engine/disease';
@@ -133,7 +133,7 @@ const construireCite = (cat: Catalogue): Scene => buildScene({
       rect: { x: 5, y: 3, w: 3, h: 3 },
       once: true,
       flow: flowFromEffects([
-        { type: 'giveMoney', montant: { gold: 30 } },
+        effetDArgentDuGroupe({ gold: 30 }),
         { type: 'journal', desc: 'Au bout de la route, vous touchez votre dû — 30 couronnes pour cet entre-deux. Le reste s’évaporera.' },
         { type: 'interlude', weeks: 3 },
       ]),
