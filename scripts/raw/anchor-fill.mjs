@@ -213,7 +213,7 @@ export const porteUnMot = (texte) => HAS_LOWER_RE.test(texte) && !horsLivre(text
 const FOLIO_NU_RE = /^\d{1,4}$/
 const PIED_DE_PAGE = 60
 /** Mobilier de page d'une ligne pdfminer : vide, filigrane, tampon, folio de pied. PURE. */
-const estMobilier = (l) => {
+export const estMobilier = (l) => {
   const t = l.texte.trim()
   return !t || horsLivre(t) || (l.y0 < PIED_DE_PAGE && FOLIO_NU_RE.test(t))
 }

@@ -13,7 +13,7 @@ import characteristics from '../../../src/data/characteristics.json' with { type
 import { cellulesDe, estSeparateur, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
 import { nomsDeLaListe } from '../_lib.mjs'
 import { EXEMPTIONS_MOBILIER } from '../../guards/lib/mobilierExemptions.mjs'
-import { positionsDesAncres } from '../../guards/lib/stock.mjs'
+import { exempter } from '../../guards/lib/exemptionsAuSite.mjs'
 
 /** La fenêtre de pages d'un fichier `{ page, pageFin }` d'où O se tire (#1739). */
 export const fenetreDe = (e) => [e.page, e.pageFin + 1]
@@ -83,27 +83,6 @@ export const sitesDuFichier = (texte, entree, onglets) =>
   sitesDeMobilier(texte, { O: chiffresDes(onglets, fenetreDe(entree)), folios: [entree.page - 1, entree.pageFin + 1] })
 
 /**
- * Pose les exemptions sur les sites d'UN fichier — PUR. Une exemption couvre, sur sa ligne, ses
- * `jetons` premiers sites dans l'ordre de la ligne, et PAS UN DE PLUS : un chiffre d'onglet ajouté à
- * une ligne exemptée reste un site.
- */
-export function exempter(sites, fichier, texte, exemptions) {
-  const entrees = exemptions.filter((e) => e.fichier === fichier)
-  if (!entrees.length) return sites.map((s) => ({ ...s, exemption: null }))
-  const contenu = texte.split('\n').map(stripSpans).join('\n')
-  const ancres = positionsDesAncres(fichier, contenu, entrees.map((e) => e.ancre))
-  const parAncre = new Map(entrees.map((e) => [e.ancre, e]))
-  const vus = new Map()
-  return sites.map((s) => {
-    const exemption = parAncre.get(ancres.get(s.ligne))
-    if (!exemption) return { ...s, exemption: null }
-    const n = (vus.get(s.ligne) ?? 0) + 1
-    vus.set(s.ligne, n)
-    return { ...s, exemption: n <= exemption.jetons ? exemption : null }
-  })
-}
-
-/**
  * Sites de mobilier d'un DOSSIER de livre, fichier par fichier dans l'ordre de sa liste de découpe,
  * chacun avec son `fichier` POSIX, son `nnn` (préfixe du nom) et son exemption éventuelle — PUR :
  * `texteDe(nom)` rend le texte d'un fichier. `[]` pour un livre sans onglet (`onglets` null).
@@ -119,12 +98,6 @@ export function mobilierDuDossier(dir, texteDe, liste, onglets, { exemptions = E
     return exempter(sites, fichier, texte, exemptions)
   })
 }
-
-/** Les exemptions qui ne couvrent pas EXACTEMENT leurs `jetons` sites : `{ exemption, couverts }`. PURE. */
-export const exemptionsFausses = (sites, exemptions = EXEMPTIONS_MOBILIER) =>
-  exemptions
-    .map((e) => ({ exemption: e, couverts: sites.filter((s) => s.exemption === e).length }))
-    .filter(({ exemption, couverts }) => couverts !== exemption.jetons)
 
 /** La ligne est-elle une ligne de TABLE ? PURE. */
 export const estLigneDeTable = (ligne) => ligne.trim().startsWith('|')
