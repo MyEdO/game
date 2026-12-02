@@ -2,7 +2,7 @@
 
 ### **Comment commencer l'aventure**
 
-*Massacre à Spittlefeld* est spécialement conçu pour être une aventure simple à mettre en place et facile à adapter. Mais peutêtre voudrez-vous plus d'options pour la relier directement au cadre de votre campagne en cours. Les suggestions suivantes peuvent vous aider.
+*Massacre à Spittlefeld* est spécialement conçu pour être une aventure simple à mettre en place et facile à adapter. Mais peut-être voudrez-vous plus d'options pour la relier directement au cadre de votre campagne en cours. Les suggestions suivantes peuvent vous aider.
 
 - 0 Les Personnages sont embauchés par dame Emmanuelle Nacht pour trouver quelqu'un à l'intérieur de l'immeuble et le protéger, soit une vieille amie comme Annika Passerine, soit une alliée utile comme le doktor Alexandra Giliani. Une autre possibilité, qui serait que Nacht sache que Maria Melone se trouve dans le sous-sol, est évoquée page 95.
 - 0 Le doktor Grat, de la Guilde des médecins d'Ubersreik et appartenant également secrètement à la Confrérie tinéenne (**Guide d'Ubersreik**, page 60), est fascinée par l'étrange maladie émanant de l'immeuble et engage les Personnages pour enquêter. Alternativement, elle pourrait demander aux Personnages de louer une chambre là-bas, sous prétexte d'une réunion clandestine, la nuit avant qu'elle soit au courant de la mise en quarantaine (c'est elle qui donne l'ordre de la mise en quarantaine) afin qu'elle puisse observer les résultats.

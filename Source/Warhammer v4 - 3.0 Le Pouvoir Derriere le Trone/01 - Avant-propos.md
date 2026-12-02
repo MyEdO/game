@@ -16,7 +16,7 @@ Mais, bien que *Le Pouvoir derrière le Trône* ne démérite pas de sa réputat
 
 Les Joueurs avaient aussi remarqué que l'intrigue de la Main Pourpre s'arrêtait brusquement à la fin du *Pouvoir derrière le Trône*, et que la piste de Gotthard von Wittgenstein dans *Mort sur le Reik* ne menait en fait nulle part. La version « Director's Cut » corrige ces problèmes.
 
-Dans la première édition de *L'Ennemi Intérieur*, *Le Pouvoir derrière le Trône* était suivi d'*Il y a quelque chose de pourri à Kislev*. Cette aventure n'avait pas été conçue comme faisant partie de la campagne, mais avait été adaptée pour y être insérée. La version « Director's Cut » rétablit le scénario qui devait normalement faire suite au *Pouvoir derrière le Trône* : *Le Rat Cornu*. Ce livre met donc en place les éléments nécessaires au déroulement de cette aventure, et fournit quelques informations au sujet du soidisant « complot skaven » qui hante l'Empire.
+Dans la première édition de *L'Ennemi Intérieur*, *Le Pouvoir derrière le Trône* était suivi d'*Il y a quelque chose de pourri à Kislev*. Cette aventure n'avait pas été conçue comme faisant partie de la campagne, mais avait été adaptée pour y être insérée. La version « Director's Cut » rétablit le scénario qui devait normalement faire suite au *Pouvoir derrière le Trône* : *Le Rat Cornu*. Ce livre met donc en place les éléments nécessaires au déroulement de cette aventure, et fournit quelques informations au sujet du soi-disant « complot skaven » qui hante l'Empire.
 
 *- Graeme Davis, 2020*
 

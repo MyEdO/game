@@ -18,7 +18,7 @@ Sur un Test d'Hypnotisme réussi, le sujet entre en transe. Un sujet volontaire 
 
 ### **Questions**
 
-L'hypnotiseur peut poser des questions à son sujet, et celuici devra y répondre honnêtement. L'hypnotiseur doit faire un nouveau Test d'**Hypnotisme** par question après la première. À chaque nouvelle question, il subit un malus cumulatif de –5 au Test.
+L'hypnotiseur peut poser des questions à son sujet, et celui-ci devra y répondre honnêtement. L'hypnotiseur doit faire un nouveau Test d'**Hypnotisme** par question après la première. À chaque nouvelle question, il subit un malus cumulatif de –5 au Test.
 
 Si le Test réussit, le sujet doit répondre à la question. Sur un Échec Minime, le sujet ne répond pas à la question, mais il reste en transe. Sur un Échec plus important, la séance d'hypnose s'arrête. Le sujet se réveille, subit un État *Sonné* sur un Échec Impressionnant, et deux sur un Échec Stupéfiant.
 

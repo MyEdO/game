@@ -10,7 +10,7 @@ Hors de la campagne de **L'Ennemi Intérieur***, L'Affaire du joyau cach*é peut
 
 Durant leur voyage, les Personnages entendent les rumeurs d'une recrudescence de l'insécurité croissante sur les routes de l'Empire (voir **L'Ennemi dans l'Ombre**, page 15). Bientôt, ils aperçoivent des affiches clouées aux arbres dans et près des villages, annonçant de grosses récompenses pour la capture d'une bande de brigands. Ces affiches les dirigent vers l'auberge Les Lances croisées, où les Personnages avaient déjà prévu de s'arrêter pour la nuit.
 
-À l'auberge, ils rencontrent Lauengram, l'agent du comte von Drakensberg, et le Comte lui-même. On leur propose de ramener l'infâme bandit, « La Flèche noire », mort ou vif. Mais cela implique de se rendre au Château des Flèches noires (le groupe a pris le nom de leur chef ). Les brigands pourraient être prévenus, puisque Lauengram est aussi leur agent, et qu'il chevauchera pour les avertir de l'approche des Personnages. Bombes, ponts douteux et hors-la-loi ne sont que quelquesuns des périls que les Personnages devront affronter !
+À l'auberge, ils rencontrent Lauengram, l'agent du comte von Drakensberg, et le Comte lui-même. On leur propose de ramener l'infâme bandit, « La Flèche noire », mort ou vif. Mais cela implique de se rendre au Château des Flèches noires (le groupe a pris le nom de leur chef ). Les brigands pourraient être prévenus, puisque Lauengram est aussi leur agent, et qu'il chevauchera pour les avertir de l'approche des Personnages. Bombes, ponts douteux et hors-la-loi ne sont que quelques-uns des périls que les Personnages devront affronter !
 
 ## **HÉROS RECHERCHÉS**
 
@@ -102,7 +102,7 @@ WOLFGANG KELLERMAN - CHEF DE BANDE HUMAIN (BRONZE 4)
 
 **Compétences :** Athlétisme 42, Calme 46, Corps à corps (Bagarre) 61, Projectiles (Explosifs) 63, Projectiles (Poudre noire) 58, Résistance 64, Résistance à l'alcool 69
 
-**Traits :** À distance (Tromblon) (20) +8, Arme (Coupde-poing) +6, Armure ( Justaucorps en cuir) 1, Préjugés (Étrangers), Préjugés (personnes qui posent des questions)
+**Traits :** À distance (Tromblon) (20) +8, Arme (Coup-de-poing) +6, Armure ( Justaucorps en cuir) 1, Préjugés (Étrangers), Préjugés (personnes qui posent des questions)
 
 **Talents :** Combat déloyal, Menaçant, Vigilance **Possessions :** coup-de-poing, justaucorps en cuir, pochette de ceinture avec 17 pistoles d'argent, tromblon (derrière le bar)
 
@@ -360,7 +360,7 @@ Une caractéristique intéressante de la pièce est le puits caché par un ridea
 
 #### **La Flèche noire**
 
-Annalisa est athlétique, de taille moyenne, et assez attirante, avec de longs cheveux noirs et des yeux bleus intelligents. Elle est loin d'être stupide, comme on pourrait s'y attendre de quelqu'un en mesure de conserver sa position de chef d'un gang de hors-la-loi. Elle peut être jouée de plusieurs façons : peutêtre un ennemi de plus, un chef hors-la-loi pur et simple, ou bien du type « Robin des Bois », aimant rire, redresser les torts et comploter un peu. Elle pourrait même tomber amoureuse de l'un des PJ, avec ou sans tentative de la part du Personnage.
+Annalisa est athlétique, de taille moyenne, et assez attirante, avec de longs cheveux noirs et des yeux bleus intelligents. Elle est loin d'être stupide, comme on pourrait s'y attendre de quelqu'un en mesure de conserver sa position de chef d'un gang de hors-la-loi. Elle peut être jouée de plusieurs façons : peut-être un ennemi de plus, un chef hors-la-loi pur et simple, ou bien du type « Robin des Bois », aimant rire, redresser les torts et comploter un peu. Elle pourrait même tomber amoureuse de l'un des PJ, avec ou sans tentative de la part du Personnage.
 
 #### **10. Les patrouilles des remparts**
 

@@ -52,10 +52,10 @@ Le simple fait de mentionner des règles irrite les puristes, qui se souviennent
 
 - 0 *Le jeu se joue entre 2 équipes de 11 joueurs ; 2 joueurs supplémentaires peuvent remplacer des joueurs qui quittent le terrain.*
 - 0 *Le terrain mesure 60 mètres de long sur 25 mètres de large. Des buts de 3,5 mètres de large sur 2 mètres de haut sont placés à chaque extrémité.*
-- 0 *Avant le début de la partie, au début de chaque mitemps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.*
+- 0 *Avant le début de la partie, au début de chaque mi-temps et après qu'un but est marqué, les équipes doivent occuper leur propre moitié de terrain.*
 - 0 *La balle est placée au centre du terrain au début de la partie, et le match commence au coup de sifflet.*
 - 0 *Les balles réglementaires sont fabriquées en cuir et rembourrées de plumes. Leur circonférence ne doit pas dépasser 60 cm et elles ne doivent pas peser plus d'un demi-kilo.*
-- 0 *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mitemps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.*
+- 0 *Les matches durent deux mi-temps de 30 minutes chacune, avec une interruption de 15 minutes à la mi-temps. En cas d'égalité à la fin du temps réglementaire, deux prolongations de 10 minutes chacune sont jouées.*
 - 0 *Les armes sont interdites et les joueurs ne sont autorisés à porter comme armure métallique qu'une coiffe de mailles.*
 - 0 *Aucun sort et aucune bénédiction ne peuvent être utilisés pour affecter le déroulement du jeu.*
 - 0 *Une zone appelée le box, qui mesure 3,5 mètres de large et 1,2 mètre de profondeur, est tracée directement devant le but. Cette zone ne peut être occupée que par un seul joueur défensif à la fois (généralement appelé le Gardien).*

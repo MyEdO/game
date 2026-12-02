@@ -69,6 +69,19 @@
 // de rendre le trait d'union au `.md`, puis `npm run raw:reanchor`. Le prédicat est dans
 // `scripts/guards/lib/imperatifSoude.mjs`.
 //
+// MOT COMPOSÉ (famille `compose-soude`, #5526) : sur tous les `.md` de tout dossier dont le livre est au
+// registre, hors VO, avec un `pdf`, une graphie d'un mot composé qui n'est pas la majoritaire UNIQUE de
+// son DOSSIER (`luimême` contre `lui-même`) est un ROUGE NOMMÉ, sans stock — le geste est
+// `node scripts/raw/reparer-typographie.mjs <id> --apply`, puis `npm run raw:reanchor -- --apply`. Le
+// prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime s'exempte AU SITE
+// (`EXEMPTIONS_COMPOSE`, `scripts/guards/lib/typographieExemptions.mjs`) pour ses `jetons` sites
+// exactement : au-delà, le site est rouge ; en deçà, l'exemption l'est.
+//
+// ESPACE DE PONCTUATION (famille `espace-ponctuation`, #5536) : sur les mêmes dossiers, une espace
+// perdue avant `? ! ; : »`, après `«`, ou après `:` et `;` est un ROUGE NOMMÉ, sans stock — même
+// geste. Le prédicat est dans `scripts/guards/lib/typographie.mjs` ; une forme que le PDF imprime collée
+// s'exempte AU SITE (`EXEMPTIONS_ESPACE`, même fichier, même régime).
+//
 // Re-run    : node scripts/raw/check-source-format.mjs
 // Régénérer : npx tsx scripts/guards/lib/regenStock.mts scripts/raw/check-source-format.mjs [--lot <#N …>] — le
 // lot est REQUIS dès qu'une entrée NEUVE naît (politique `SOUS_LOT`, scripts/guards/lib/stockDeSites.mjs)
@@ -103,11 +116,14 @@ import {
   sansFolioDe,
   premiereLigneDeContenu,
 } from './_lib.mjs'
-import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
+import { mobilierDuDossier } from './lib/mobilier.mjs'
+import { exempter, exemptionsFausses } from '../guards/lib/exemptionsAuSite.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
 import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { sitesComposeSoude, sitesEspacePonctuation, variantesDe } from '../guards/lib/typographie.mjs'
+import { EXEMPTIONS_COMPOSE, EXEMPTIONS_ESPACE } from '../guards/lib/typographieExemptions.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 
@@ -455,6 +471,46 @@ export function imperatifsSoudesAll(dossiers = dossiersFR(), lire = lireDossier)
   }))
 }
 
+/** Les dossiers que les familles typographiques jugent : ceux dont le livre est au registre, hors VO,
+ *  et déclare un `pdf` — la preuve d'une exemption se lit au PDF. */
+export const dossiersTypographiques = (dossiers, registre = REGISTRE_LIVRES) =>
+  dossiers.filter((d) => {
+    const livre = livreDuDossier(d, registre)
+    return livre != null && livre.language !== 'VO' && Boolean(livre.pdf)
+  })
+
+/**
+ * MOT COMPOSÉ de tous les dossiers typographiques (`dossiersTypographiques`) : la majorité se lit au
+ * DOSSIER, les sites fichier par fichier, puis `rougesAuSite` sur `exemptions`.
+ * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
+ * @param {object[]} [exemptions] @param {object[]} [registre]
+ */
+export function composesSoudesAll(dossiers = dossiersFR(), lire = lireDossier, exemptions = EXEMPTIONS_COMPOSE, registre = REGISTRE_LIVRES) {
+  const sites = dossiersTypographiques(dossiers, registre).flatMap((d) => {
+    const fichiers = lire(d)
+    const variantes = variantesDe(fichiers.map((f) => f.texte))
+    return fichiers.flatMap(({ nom, texte }) => {
+      const fichier = `${cheminDe(d)}/${nom}`
+      const ici = sitesComposeSoude(texte, variantes).map((s) => ({ ...s, fichier, classe: s.majoritaire ? `pour « ${s.majoritaire} »` : 'sans majoritaire' }))
+      return exempter(ici, fichier, texte, exemptions)
+    })
+  })
+  return rougesAuSite(sites, exemptions)
+}
+
+/**
+ * ESPACE DE PONCTUATION de tous les dossiers typographiques, puis `rougesAuSite` sur `exemptions`.
+ * @param {string[]} [dossiers] @param {(d: string) => { nom: string, texte: string }[]} [lire]
+ * @param {object[]} [exemptions] @param {object[]} [registre]
+ */
+export function espacesPonctuationAll(dossiers = dossiersFR(), lire = lireDossier, exemptions = EXEMPTIONS_ESPACE, registre = REGISTRE_LIVRES) {
+  const sites = dossiersTypographiques(dossiers, registre).flatMap((d) => lire(d).flatMap(({ nom, texte }) => {
+    const fichier = `${cheminDe(d)}/${nom}`
+    return exempter(sitesEspacePonctuation(texte).map((s) => ({ ...s, fichier, classe: `c.${s.colonne}` })), fichier, texte, exemptions)
+  }))
+  return rougesAuSite(sites, exemptions)
+}
+
 /** Les ROUGES de la famille `titre-soude` d'UN dossier de livre, fichier par fichier dans l'ordre de sa
  *  liste de découpe — PUR : `texteDe(nom)` rend le texte d'un fichier. `{ fichier, ref }`.
  * @returns {import('../guards/lib/stock.mjs').Site[]}
@@ -636,6 +692,17 @@ function main() {
     for (const t of imperatifs) console.log(`  ${t.fichier} — ${t.ref}`)
   }
 
+  // MOT COMPOSÉ et ESPACE DE PONCTUATION : rouges nommés, jamais stockés — leur geste est la réparation typographique.
+  const typographie = [
+    ['MOT COMPOSÉ', 'graphie(s) hors majoritaire', composesSoudesAll(dossiers)],
+    ['ESPACE DE PONCTUATION', 'espace(s) perdue(s)', espacesPonctuationAll(dossiers)],
+  ]
+  for (const [titre, quoi, rouges] of typographie) {
+    if (!rouges.length) continue
+    console.log(`${titre} — ${rouges.length} ${quoi} (geste : node scripts/raw/reparer-typographie.mjs <id> --apply, puis npm run raw:reanchor -- --apply) :`)
+    for (const t of rouges) console.log(`  ${t.fichier} — ${t.ref}`)
+  }
+
   const { neuves, perimees } = ecartDuStock(sites, stock)
   if (neuves.length) {
     console.log('RÉGRESSION — écart(s) hors du stock :')
@@ -645,8 +712,8 @@ function main() {
     console.log('Entrée(s) SOLDÉE(s) (livre ré-extrait) :')
     for (const s of perimees) console.log(`  ${s}`)
   }
-  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length) {
-    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu.')
+  if (!neuves.length && !perimees.length && !grain.length && !mobilier.length && !soudes.length && !niveaux.length && !imperatifs.length && typographie.every(([, , rouges]) => !rouges.length)) {
+    console.log('OK — cliquet aligné, aucune régression, aucun écart au grain, aucun mobilier de page, aucun titre soudé, aucun titre de niveau hors forme, aucun trait d’union verbe-pronom perdu, aucune graphie de mot composé hors majoritaire, aucune espace de ponctuation perdue.')
     return
   }
   process.exitCode = 1

@@ -2,7 +2,7 @@
 
 ## CHAPITRE 5 : VOYAGER
 
-<span id="page-31-0" data-folio="31"></span>L'immensité de l'Empire, et du monde qui l'entoure, les voyages constituent une partie prépondérante de la vie des Personnages. L'une des principales différences entre eux et les citoyens ordinaires de l'Empire est qu'ils n'ont pas de racines les obligeant à demeurer au même endroit. Cette liberté s'accompagne de terribles problèmes : les routes de l'Empire, bien qu'étant les artères principales du commerce, sont infestées de bandits ; les forêts sont sombres, pleines de cris d'hommesbêtes et de gobelins ; les montagnes au loin grouillent d'orques et bien pire encore...
+<span id="page-31-0" data-folio="31"></span>L'immensité de l'Empire, et du monde qui l'entoure, les voyages constituent une partie prépondérante de la vie des Personnages. L'une des principales différences entre eux et les citoyens ordinaires de l'Empire est qu'ils n'ont pas de racines les obligeant à demeurer au même endroit. Cette liberté s'accompagne de terribles problèmes : les routes de l'Empire, bien qu'étant les artères principales du commerce, sont infestées de bandits ; les forêts sont sombres, pleines de cris d'hommes-bêtes et de gobelins ; les montagnes au loin grouillent d'orques et bien pire encore...
 
 Les voyages comblent souvent les temps morts entre les aventures, et peuvent constituer une occasion de s'engager dans d'autres Activités similaires à celles du chapitre *Entre deux aventures* de la page 192 du **Livre de Règles WFJDR**. Parfois, le voyage constitue l'aventure elle-même. Quel que soit le moment où il se produit, ce chapitre fournit des outils pour faire d'un voyage une histoire intéressante.
 
@@ -10,7 +10,7 @@ Pour commencer, les Personnages doivent déterminer leur parcours ou leur direct
 
 ### **DESTINATIONS ET DIRECTIONS**
 
-Avant de partir en voyage, les Personnages doivent déterminer où ils vont ou, du moins, quelle direction ils vont suivre. Si les Personnages ont une carte des lieux, ils devraient avoir une idée raisonnable de leur destination et du temps que cela prendra, bien que les cartes de l'Empire soient notoirement imprécises. Sans carte, ils doivent se fier aux indications des autres, peutêtre en faisant des Tests de Ragots chaque fois qu'ils s'arrêtent dans une auberge, et aux panneaux de signalisation, encore plus arbitraires, qui parsèment le paysage.
+Avant de partir en voyage, les Personnages doivent déterminer où ils vont ou, du moins, quelle direction ils vont suivre. Si les Personnages ont une carte des lieux, ils devraient avoir une idée raisonnable de leur destination et du temps que cela prendra, bien que les cartes de l'Empire soient notoirement imprécises. Sans carte, ils doivent se fier aux indications des autres, peut-être en faisant des Tests de Ragots chaque fois qu'ils s'arrêtent dans une auberge, et aux panneaux de signalisation, encore plus arbitraires, qui parsèment le paysage.
 
 - Déterminer le nombre d'Étapes
 - Le MJ fait un jet de dés pour la Météo

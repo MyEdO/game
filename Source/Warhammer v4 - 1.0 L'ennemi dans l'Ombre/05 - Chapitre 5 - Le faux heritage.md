@@ -100,7 +100,7 @@ Toutes ces idées, ainsi que d'autres, peuvent être utilisées par un MJ audaci
 
 #### **Gideon au rapport**
 
-À ce stade, les Personnages n'ont aucune idée de comment ni pourquoi le chasseur de primes est mort, mais ils auront peutêtre l'occasion de le découvrir plus tard au cours de l'aventure. Gideon, le démon de Tzeentch qui travaille avec Johannes Teugen (voir page 112), a appris qu'un chasseur de primes était arrivé à Bögenhafen et qu'il posait des questions sur les adeptes du Maître du Changement. Il est arrivé à la conclusion que le nouvel arrivant pouvant être une menace pour son plan. Il l'a donc suivi jusqu'au bâtiment sur Garten Weg, et a repris sa forme de démon afin de le mettre en pièces avant qu'il puisse causer des dommages à l'*Ordo Septenarius*.
+À ce stade, les Personnages n'ont aucune idée de comment ni pourquoi le chasseur de primes est mort, mais ils auront peut-être l'occasion de le découvrir plus tard au cours de l'aventure. Gideon, le démon de Tzeentch qui travaille avec Johannes Teugen (voir page 112), a appris qu'un chasseur de primes était arrivé à Bögenhafen et qu'il posait des questions sur les adeptes du Maître du Changement. Il est arrivé à la conclusion que le nouvel arrivant pouvant être une menace pour son plan. Il l'a donc suivi jusqu'au bâtiment sur Garten Weg, et a repris sa forme de démon afin de le mettre en pièces avant qu'il puisse causer des dommages à l'*Ordo Septenarius*.
 
 Gideon n'a aucune idée de qui sont les Personnages, ni de ce que leur voulait le chasseur de primes, et à ce moment de l'aventure, il s'en moque. Le fait qu'il ait sauvé par inadvertance les personnes qui s'avèreront représenter la véritable menace pour son plan n'est que de l'ironie dramatique.
 

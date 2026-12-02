@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import {
   sitesDuDossier, scanDossier, scanAll, dossiersFR, formeDeLigne1, estNomDeSignet,
   comptesDeTables, balisesResiduelles, liensDIndex, regenerations,
-  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, lireDossier,
+  ecartsAuGrain, mobilierAll, rougesAuSite, titresSoudesAll, titresSoudesDuDossier, titresDeNiveauAll, titresDeNiveauDuDossier, imperatifsSoudesAll, composesSoudesAll, espacesPonctuationAll, lireDossier,
   FAMILLES, STOCK_PATH, PREFIXES_FR, SOURCE_FORMAT, ecartDuStock, sansFolioDuDossier,
 } from './check-source-format.mjs'
 import {
@@ -24,6 +24,7 @@ import { BOOKS, decoupeDe, gabaritTitreDe, livreExtraitDe, livresATitres, livres
 import { chiffresDes, fenetreDe, mobilierDuDossier } from './lib/mobilier.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
+import { nomPdf } from '../guards/lib/pdfHorsCouture.mjs'
 import { cleDeSite, naissanceDu, remedeDeNaissance, sitesEnEntrees } from '../guards/lib/stock.mjs'
 import { estSeparateur, ligne1DePlage, titreDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 
@@ -705,4 +706,44 @@ test('imperatif-soude : les mots du livre et le trait d’union présent ne sont
   const texte = 'Rendez-vous chez le prêtre, assez vite. Allons-y ! Cela, celui-ci, un receleur. Le nez le trahit. Rappelez-vous.'
   assert.deepEqual(sitesImperatifSoude(texte), [])
   assert.deepEqual(sitesImperatifSoude('a\nSuivezmoi, allonsy.').map((s) => [s.ligne, s.classe, s.jeton]), [[2, 'soude', 'Suivezmoi'], [2, 'soude', 'allonsy']])
+})
+
+// --- TYPOGRAPHIE (#5526 #5536) : les familles `compose-soude` et `espace-ponctuation`, rouges nommés sans stock ---
+
+const FICHIER_TYPO = `${DIR}/01 - X.md`
+const TEXTE_TYPO = 'Il le fit luimême, «Lors» de\nlui-même et lui-même.'
+const lireTypo = () => [{ nom: '01 - X.md', texte: TEXTE_TYPO }]
+/** Un registre d'un livre au dossier `DIR`, ses champs surchargés par `champs`. */
+const registreTypo = (champs = {}) => [{ id: 'livre', abbr: 'LIV', dir: DIR, language: 'VF', pdf: nomPdf('Livre'), ...champs }]
+const exemptionTypo = (ancre, jetons) => ({ fichier: FICHIER_TYPO, ancre, jetons, raison: 'PDF p.3 : imprimé tel quel', date: '2026-12-02' })
+
+test('typographie : un livre au registre, VF, à `pdf`, rougit chaque site nommé à sa ligne', () => {
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [], registreTypo()), [
+    { fichier: FICHIER_TYPO, ref: 'l.1 pour « lui-même » « luimême » : Il le fit luimême, «Lors» de' },
+  ])
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [], registreTypo()).map((r) => r.ref), [
+    'l.1 c.19 « «L » : Il le fit luimême, «Lors» de',
+    'l.1 c.24 « s» » : Il le fit luimême, «Lors» de',
+  ])
+})
+
+test('typographie : un dossier VO, sans `pdf` ou hors registre n’est pas jugé', () => {
+  for (const all of [composesSoudesAll, espacesPonctuationAll]) {
+    assert.deepEqual(all([DIR], lireTypo, [], registreTypo({ language: 'VO' })), [])
+    assert.deepEqual(all([DIR], lireTypo, [], registreTypo({ pdf: undefined })), [])
+    assert.deepEqual(all([DIR], lireTypo, [], []), [])
+  }
+})
+
+test('typographie : une exemption JUSTE couvre ses `jetons` sites de la ligne, une exemption FAUSSE rougit', () => {
+  const juste = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [juste], registreTypo()), [])
+  const fausse = exemptionTypo(/^Il le fit/, 2)
+  assert.deepEqual(composesSoudesAll([DIR], lireTypo, [fausse], registreTypo()), [
+    { fichier: FICHIER_TYPO, ref: `exemption qui couvre 1 site(s) pour 2 déclaré(s) : ${fausse.ancre}` },
+  ])
+  const unSurDeux = exemptionTypo(/^Il le fit/, 1)
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [unSurDeux], registreTypo()).map((r) => r.ref), ['l.1 c.24 « s» » : Il le fit luimême, «Lors» de'])
+  const morte = exemptionTypo(/^Aucune ligne/, 1)
+  assert.deepEqual(espacesPonctuationAll([DIR], lireTypo, [morte], registreTypo()).map((r) => r.ref).at(-1), `exemption qui couvre 0 site(s) pour 1 déclaré(s) : ${morte.ancre}`)
 })

@@ -85,7 +85,7 @@ Cela paraît être le mariage idéal. Bien que le baron Karl Heinz soit lié à 
 
 Si vous jouez la campagne, les Personnages seront dans la suite de la gravin Maria Ulrike : les personnages de Statut Or seront logés dans les suites réservées à sa famille (*Emplacement 19*), et d'autres dans les logements des serviteurs réservés pour la fête (*Emplacement 12*).
 
-Si *Le Mariage de Nastassia* est joué comme une aventure indépendante et que les PJ arrivent à l'invitation d'un autre noble convié à la fête, ils sont logés dans les chambres qui lui sont réservées. S'ils sont invités par les Saponatheim euxmêmes, les personnages de Statut Or seront installés dans une ou deux des plus petites chambres d'invités (*Emplacements 15 et 17*) tandis que les autres seront envoyés dans les quartiers des domestiques.
+Si *Le Mariage de Nastassia* est joué comme une aventure indépendante et que les PJ arrivent à l'invitation d'un autre noble convié à la fête, ils sont logés dans les chambres qui lui sont réservées. S'ils sont invités par les Saponatheim eux-mêmes, les personnages de Statut Or seront installés dans une ou deux des plus petites chambres d'invités (*Emplacements 15 et 17*) tandis que les autres seront envoyés dans les quartiers des domestiques.
 
 ### **Résumé des intrigues**
 
@@ -365,7 +365,7 @@ Utilisez les statistiques de la page 17 pour les membres de la suite de la Gravi
 
 ### <span id="page-66-0" data-folio="65"></span>**L'agent des Dammenblatz**
 
-Utilisez les caractéristiques des agents des Dammenblatz figurant page 49, à moins que Dominique soit toujours en vie. Dans ce cas, mieux vaut l'utiliser (voir page 18). Cette foisci, avec sa perruque brune et bouclée et un accent reiklander appuyé, elle est déterminée à mettre un point final à cette lamentable affaire.
+Utilisez les caractéristiques des agents des Dammenblatz figurant page 49, à moins que Dominique soit toujours en vie. Dans ce cas, mieux vaut l'utiliser (voir page 18). Cette fois-ci, avec sa perruque brune et bouclée et un accent reiklander appuyé, elle est déterminée à mettre un point final à cette lamentable affaire.
 
 ### **Les jeunes amoureux**
 

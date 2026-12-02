@@ -16,7 +16,7 @@ Bien qu'il soit respecté et jouisse d'une position relativement confortable au 
 
 **Compétences :** Calme 58, Charme 63, Corps à corps (Base) 46, Divertissement (Narration) 63, Esquive 61, Évaluation 38, Intimidation 48, Intuition 65, Marchandage 63, Pari 50, Perception 65, Ragot 58, Résistance à l'alcool 47, Savoir (Middenheim) 48, Subornation 63
 
-**Talents :** Affable, Chanceux, Criminel, Destinée (*Écoute ce son sifflant, mais ne t'attarde pas*), Escroquer, Négociateur, Noctambule, Résistance (Maladie), Savoirvivre (Criminels, Guilde), Sociable, Vivacité
+**Talents :** Affable, Chanceux, Criminel, Destinée (*Écoute ce son sifflant, mais ne t'attarde pas*), Escroquer, Négociateur, Noctambule, Résistance (Maladie), Savoir-vivre (Criminels, Guilde), Sociable, Vivacité
 
 **Traits :** Arme (Dague) +5
 
@@ -106,7 +106,7 @@ La collecte d'informations est le fonds de commerce de Rothbert, c'est pourquoi 
 
 **Luigi Pavarotti, Médecin de la cour :** le médecin est très vite devenu célèbre peu après son arrivée en ville. Sa largesse, en particulier, a attiré bon nombre de parasites. Ils ne se sont jamais rencontrés, mais Rothbert sait exactement où trouver Pavarotti chaque soir de la semaine.
 
-**Les Seigneurs des Lois :** il ne s'intéresse pas vraiment à eux : ce sont des pisse-vinaigre, et Rothbert pense qu'il n'y a pas grandchose à apprendre sur eux. Il connaît Hultz Fleischer et sait qu'il a récemment décroché un emploi décent au service d'une femme fort rusée (qui n'est autre que Klaglich) ; cependant, il n'est pas au courant de l'implication de Wasmeier dans tout ceci.
+**Les Seigneurs des Lois :** il ne s'intéresse pas vraiment à eux : ce sont des pisse-vinaigre, et Rothbert pense qu'il n'y a pas grand-chose à apprendre sur eux. Il connaît Hultz Fleischer et sait qu'il a récemment décroché un emploi décent au service d'une femme fort rusée (qui n'est autre que Klaglich) ; cependant, il n'est pas au courant de l'implication de Wasmeier dans tout ceci.
 
 # **Évènements du Carnaval**
 

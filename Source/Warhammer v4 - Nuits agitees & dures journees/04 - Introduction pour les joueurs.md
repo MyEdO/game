@@ -1,6 +1,6 @@
 *Pages PDF 11-14*
 
-<span id="page-10-0" data-folio="9"></span>*Enfin, il vous adresse la parole. «Bienvenue! Veuillez m'excuser de vous avoir fait attendre. Nous accueillons une invitée de marque ce soir, la gravin Maria Ulrike von Liebwitz d'Ambosstein, rien de moins! Je n'en reviens pas. Bon, maintenant, voulez-vous une chambre ? Oh, mais qu'est-ce que je raconte, bien-sûr que vous en voulez une! Ah, je vous demande encore pardon, je reviens dans un instant». Vous patientez encore quelques minutes tandis qu'il dirige une file de serviteurs vers la chambre de la Gravin. «Je suis sincèrement désolé», dit-il en revenant vers vous. «C'est la folie ce soir».* 
+<span id="page-10-0" data-folio="9"></span>*Enfin, il vous adresse la parole. « Bienvenue ! Veuillez m'excuser de vous avoir fait attendre. Nous accueillons une invitée de marque ce soir, la gravin Maria Ulrike von Liebwitz d'Ambosstein, rien de moins ! Je n'en reviens pas. Bon, maintenant, voulez-vous une chambre ? Oh, mais qu'est-ce que je raconte, bien-sûr que vous en voulez une ! Ah, je vous demande encore pardon, je reviens dans un instant ». Vous patientez encore quelques minutes tandis qu'il dirige une file de serviteurs vers la chambre de la Gravin. « Je suis sincèrement désolé », dit-il en revenant vers vous. « C'est la folie ce soir ».* 
 
 ### **Les autres invités**
 
@@ -8,13 +8,13 @@ Comme vous pouvez le voir sur la carte, plusieurs chambres sont occupées par de
 
 L'auberge des Trois Plumes possède dix chambres simples et dix chambres doubles. Les chambres numérotées 1 à 7 sur le plan sont occupées par la Gravin et sa suite. La chambre 5 est laissée libre conformément à sa volonté. Le couloir entier est bouclé et des gardes sont postés aux endroits marqués d'un « x » sur le plan (voir page 11). Cependant, ils sont assez laxistes et descendent fréquemment à l'étage du dessous pour boire ou grignoter.
 
-Si les Personnages réservent une chambre double, ils se verront attribuer la chambre 8. S'ils préfèrent une ou plusieurs chambres simples, on les logera dans l'autre aile (qui comprend les chambres 11 à 20). Puisqu'ils sont arrivés relativement tôt dans la soirée, ils peuvent demander à dormir dans l'une des chambres marquées comme étant prises par un groupe si celuici n'est toujours pas là. Cela n'est pas un problème. Déplacez simplement le groupe de PNJ affecté à ladite chambre à une autre vide, et notez le changement pour éviter toute confusion durant la partie.
+Si les Personnages réservent une chambre double, ils se verront attribuer la chambre 8. S'ils préfèrent une ou plusieurs chambres simples, on les logera dans l'autre aile (qui comprend les chambres 11 à 20). Puisqu'ils sont arrivés relativement tôt dans la soirée, ils peuvent demander à dormir dans l'une des chambres marquées comme étant prises par un groupe si celui-ci n'est toujours pas là. Cela n'est pas un problème. Déplacez simplement le groupe de PNJ affecté à ladite chambre à une autre vide, et notez le changement pour éviter toute confusion durant la partie.
 
 ### **Résumé des intrigues**
 
 ### **Intrigue n° 1 – Une question d'importance**
 
-Une partie de l'auberge est réservée par la gravin Maria Ulrike von Liebwitz d'Ambosstein, la nièce de la comtesse Emmanuelle de Nuln. Sa suite est composée d'une demidouzaine de gardes, d'un juriste, d'un champion de justice, et de plusieurs serviteurs. Elle est en route vers Kemperbad pour prendre part à un procès. Elle est en effet accusée d'avoir eu un comportement immoral et de complicité dans la mort d'un invité à l'une des fêtes légendaires de sa tante. La Gravin a l'intention d'exercer son droit à un duel judiciaire. Cependant, un agent travaillant pour le compte de son accusateur, le baron Eberhardt von Dammenblatz de Wissenberg, est là pour neutraliser son champion, Bruno Franke.
+Une partie de l'auberge est réservée par la gravin Maria Ulrike von Liebwitz d'Ambosstein, la nièce de la comtesse Emmanuelle de Nuln. Sa suite est composée d'une demi-douzaine de gardes, d'un juriste, d'un champion de justice, et de plusieurs serviteurs. Elle est en route vers Kemperbad pour prendre part à un procès. Elle est en effet accusée d'avoir eu un comportement immoral et de complicité dans la mort d'un invité à l'une des fêtes légendaires de sa tante. La Gravin a l'intention d'exercer son droit à un duel judiciaire. Cependant, un agent travaillant pour le compte de son accusateur, le baron Eberhardt von Dammenblatz de Wissenberg, est là pour neutraliser son champion, Bruno Franke.
 
 ### **Intrigue n° 2 – Dispositions compromettantes**
 
@@ -43,7 +43,7 @@ Pour compliquer les choses, leur cargaison est en réalité un humain : Josef Au
 
 
 
-<span id="page-12-0" data-folio="11"></span>Ursula Kopfgeld, une chasseuse de primes, est à la poursuite des contrebandiers. Elle était à deux doigts de mettre la main sur Aufwiegler lorsqu'il «mourut»
+<span id="page-12-0" data-folio="11"></span>Ursula Kopfgeld, une chasseuse de primes, est à la poursuite des contrebandiers. Elle était à deux doigts de mettre la main sur Aufwiegler lorsqu'il « mourut »
 
 et est convaincue qu'il se passe quelque chose de bizarre. Elle a suivi les trafiquants jusqu'à l'auberge et attend le moment opportun pour agir.
 
@@ -65,7 +65,7 @@ Les aventuriers peuvent discuter avec les gardes et les serviteurs présents dan
 
 Un Test de **Savoir (Empire) Accessible (+20)** réussi (les Personnages Courtisans peuvent tenter de passer ce Test sans la Compétence en utilisant leur **Int** telle quelle) indiquera que les Personnages ont déjà entendu parler des légendaires soirées organisées par la comtesse Emmanuelle. Celles-ci atteignent leur apogée durant la Semaine de la Poudre Noire, un festival qui a lieu durant l'hiver, à Nuln. Sur un succès Impressionnant (+4), les aventuriers auront déjà eu vent de l'incident : le baron Otto von Dammenblatz, un petit noble du duché de Dunkelberg, a été retrouvé mort, la tête plongée dans un bol de punch. Son fils, le baron Eberhardt von Dammenblatz, a accusé la Gravin d'être responsable de la mort de son père par empoisonnement ou sorcellerie. Tous les membres de la suite de la Gravin pensent que le défunt Baron a bu jusqu'à en perdre conscience, s'est évanoui la tête dans le bol de punch et s'est noyé.
 
-Une halfling du nom de Mercinelline «Plantule» Pavéderonce se trouve également dans la salle du bar. Elle est assise à la table *b* et discute avec la Gravin en triturant un paquet de cartes. Lorsque les Personnages entrent dans l'auberge, la Gravin serre la main de la halfling et remonte dans sa chambre, accompagnée de ses gardes.
+Une halfling du nom de Mercinelline « Plantule » Pavéderonce se trouve également dans la salle du bar. Elle est assise à la table *b* et discute avec la Gravin en triturant un paquet de cartes. Lorsque les Personnages entrent dans l'auberge, la Gravin serre la main de la halfling et remonte dans sa chambre, accompagnée de ses gardes.
 
 
 
@@ -93,7 +93,7 @@ Un petit bateau arrive, transportant un homme et une femme bien habillés ainsi 
 
 #### **21h35**
 
-Trois voyageurs arrivent en carriole, vêtus de robes noires de Morr ornementées (*Intrigue n° 5*). Ils demandent une chambre double pour eux-mêmes et leur charge : ils transportent un corps en vue de son inhumation et ils demandent à le garder dans leur chambre. Le barman n'est pas sûr et appelle le propriétaire. Des pièces changent discrètement de main et les Morriens se voient attribuer la chambre 9, bien loin de la suite de la Gravin. Les « initiés » amènent à l'intérieur un cercueil et vont directement dans leur chambre sous les regards choqués des clients de l'auberge. Le «prêtre » dit au propriétaire de ne pas s'inquiéter d'éventuels bruits dans la nuit : ils sont obligés de prier le corps de minuit jusqu'à l'aube.
+Trois voyageurs arrivent en carriole, vêtus de robes noires de Morr ornementées (*Intrigue n° 5*). Ils demandent une chambre double pour eux-mêmes et leur charge : ils transportent un corps en vue de son inhumation et ils demandent à le garder dans leur chambre. Le barman n'est pas sûr et appelle le propriétaire. Des pièces changent discrètement de main et les Morriens se voient attribuer la chambre 9, bien loin de la suite de la Gravin. Les « initiés » amènent à l'intérieur un cercueil et vont directement dans leur chambre sous les regards choqués des clients de l'auberge. Le « prêtre » dit au propriétaire de ne pas s'inquiéter d'éventuels bruits dans la nuit : ils sont obligés de prier le corps de minuit jusqu'à l'aube.
 
 #### **21h50**
 

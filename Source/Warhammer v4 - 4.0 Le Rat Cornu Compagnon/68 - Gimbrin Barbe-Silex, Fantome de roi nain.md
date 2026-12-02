@@ -20,7 +20,7 @@ D'un bleu-vert pâle et translucide, Gimbrin ressemble malgré tout à un nain c
 
 **Talents :** Charge berserk, Combattant en espace clos, Ergoteur, Exaltant, Frénésie, Sans peur (Tout)
 
-**Traits :** Arme (Grande hache) +9, Éthéré, Haine (Peauxvertes, skavens), Infravision, Instable (en dehors de Karak Skygg), Mort-vivant, Peur 2, Préjugé (Elfes), Territorial (Karak Skygg)
+**Traits :** Arme (Grande hache) +9, Éthéré, Haine (Peaux-vertes, skavens), Infravision, Instable (en dehors de Karak Skygg), Mort-vivant, Peur 2, Préjugé (Elfes), Territorial (Karak Skygg)
 
 **Possessions :** couronne et grande hache (éthérées), outrage fait aux nains
 

@@ -89,7 +89,7 @@ Si les Personnages ne retrouvent pas le professeur, Agnise est attirée par ses 
 
 # **Rapport**
 
-Il n'y a pas grand-chose d'autre à découvrir dans la bibliothèque. Une fois que les Personnages ont lu la note et compris que leur ancien ennemi juré est maintenant en ville, la scène a rempli son objectif. Il se peut qu'ils souhaitent se débarrasser euxmêmes du corps du professeur. Dans ce cas, n'hésitez pas à décrire avec autant de détails que possible l'horrible tâche qui consiste à sortir la créature de l'armoire sans se faire mordre.
+Il n'y a pas grand-chose d'autre à découvrir dans la bibliothèque. Une fois que les Personnages ont lu la note et compris que leur ancien ennemi juré est maintenant en ville, la scène a rempli son objectif. Il se peut qu'ils souhaitent se débarrasser eux-mêmes du corps du professeur. Dans ce cas, n'hésitez pas à décrire avec autant de détails que possible l'horrible tâche qui consiste à sortir la créature de l'armoire sans se faire mordre.
 
 Si un Personnage se demande à voix haute comment la créature a pu se frayer un chemin parmi les gardes, avec la voix d'un jeune homme, de surcroît, vous pouvez permettre à un autre Personnage d'effectuer un Test de **Savoir (Magie) Accessible (+20)** pour se rappeler que le sort *Murmures* (**WFJDR** p. 241) permet de projeter sa voix à la perfection. C'est exactement de cette manière que le Seigneur des tombes a procédé, en regardant sa marionnette s'approcher des gardes, tapi dans l'ombre.
 

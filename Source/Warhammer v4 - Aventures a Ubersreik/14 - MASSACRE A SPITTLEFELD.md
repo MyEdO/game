@@ -47,7 +47,7 @@ La maladie qui afflige Spittlefeld est l'Infection du sang, une septicémie caus
 
 *Massacre à Spittlefeld* est spécialement conçu pour s'adapter à toute campagne en cours, ou pour être joué comme un scénario indépendant. Les accroches suivantes peuvent être utilisées pour amener les Personnages vers l'aventure.
 
-- 0 Les Personnages sont récemment arrivés à Ubersreik et ont besoin d'un endroit bon marché où dormir. Gino (voir page 82) gère un refuge peu onéreux, mais très sale, au rez-dechaussée du bâtiment. Cela ne coûte que 5 sous de cuivre par nuit, mais c'est dans un quartier mal famé.
+- 0 Les Personnages sont récemment arrivés à Ubersreik et ont besoin d'un endroit bon marché où dormir. Gino (voir page 82) gère un refuge peu onéreux, mais très sale, au rez-de-chaussée du bâtiment. Cela ne coûte que 5 sous de cuivre par nuit, mais c'est dans un quartier mal famé.
 - 0 Les Personnages se sont saoulés la veille et se retrouvent à Spittlefeld par erreur alors qu'ils rentraient chez eux. Gino prend pitié d'eux et les héberge pour la nuit dans son refuge, pour la modique somme de 5 sous par nuit, il insistera pour être payé.
 - 0 La nuit précédente, une substance a été versée dans les boissons des Personnages. Ils ont été kidnappés par Srulem et Sreluc (voir page 88) pour une demande de rançon, mais depuis les choses ont mal tourné. Maintenant, les deux frères ont de plus gros problèmes à résoudre, et ils ont complètement oublié les Personnages.
 
@@ -84,7 +84,7 @@ Une enquête rapide révèle l'évidence : les membres du Guet de la ville conda
 
 #### **Que se passe-t-il ?**
 
-Les Personnages ne comprennent probablement pas plus comment ils sont arrivés à Spittlefeld, que ce qui se passe avec cette épidémie. Si aucun des Personnages ne questionne Gino, celuici les approchera. L' ogre tentera de leur expliquer avec quelques phrases simples, beuglées, ce qui s'est passé tandis que ses locataires se chamaillent, et que le Guet se gausse à l'extérieur. Gino aime appeler toute personne plus maigre que lui « *demi-portion* », et 
+Les Personnages ne comprennent probablement pas plus comment ils sont arrivés à Spittlefeld, que ce qui se passe avec cette épidémie. Si aucun des Personnages ne questionne Gino, celui-ci les approchera. L' ogre tentera de leur expliquer avec quelques phrases simples, beuglées, ce qui s'est passé tandis que ses locataires se chamaillent, et que le Guet se gausse à l'extérieur. Gino aime appeler toute personne plus maigre que lui « *demi-portion* », et 
 
 
 tout le monde est plus maigre que Gino. Il explique comment les Personnages sont arrivés à Spittlefeld (voir page 81 pour quelques exemples probables), bien qu'il donne peu de détails, parfois contradictoires, car l'ogre est simple d'esprit. Utilisez l'exemple suivant pour son discours :
@@ -230,7 +230,7 @@ Sreluc et Srulem vivent dans un appartement au 4ème étage de l'immeuble, d'où
 
 L'appartement dispose de trois pièces : une chambre que les deux frères partagent, un salon où ils prennent leurs repas avec une table et des chaises branlantes, et une salle aux trésors où ils cachent tous leurs larcins. Actuellement dans la salle aux trésors, il y a un sac de monnaie, 10d10 sous de cuivre et 5d10 pistoles d'argent – ainsi que 12 paires et demi de bottes, 2 caisses de grog, et une boîte de médicaments et de cataplasmes d'une apothicairerie, le tout volé bien sûr.
 
-Plus tôt dans la journée, les Personnages se souviendront peutêtre avoir entendu Srulem hurler à la porte de l'appartement. Mais il est maintenant introuvable. Si les Personnages frappent à la porte, ils seront confrontés à Sreluc et à son tromblon chargé, il accuse d'abord les Personnages d'être des agents des nains d'Ubersreik. Un Test de **Charme Très Facile (+60)** calmera un peu Sreluc, ce Test devient **Intermédiaire (+0)** s'il y a un nain dans le groupe. Une fois « calme », Sreluc se remet en rogne, déclarant que « *Si ce n'est pas vous qui avez kidnappé mon frère, alors qui l'a fait ? Srulem a beau avoir l'air débrouillard, il est mon petit frère, et tout mal qui lui sera fait, vous le payerez au triple !* »
+Plus tôt dans la journée, les Personnages se souviendront peut-être avoir entendu Srulem hurler à la porte de l'appartement. Mais il est maintenant introuvable. Si les Personnages frappent à la porte, ils seront confrontés à Sreluc et à son tromblon chargé, il accuse d'abord les Personnages d'être des agents des nains d'Ubersreik. Un Test de **Charme Très Facile (+60)** calmera un peu Sreluc, ce Test devient **Intermédiaire (+0)** s'il y a un nain dans le groupe. Une fois « calme », Sreluc se remet en rogne, déclarant que « *Si ce n'est pas vous qui avez kidnappé mon frère, alors qui l'a fait ? Srulem a beau avoir l'air débrouillard, il est mon petit frère, et tout mal qui lui sera fait, vous le payerez au triple !* »
 
 
 <span id="page-89-0"></span>Sreluc ne sera pas disposé à écouter ou à aider les Personnages tant que son frère n'a pas été retrouvé. Il va tempêter, et tout défoncer sur son passage jusqu'à ce que Srulem soit localisé. Cependant, il fera le serment de remettre le médicament si les Personnages l'aident à trouver Srulem, qui, heureusement, n'est pas loin. Quelques minutes de fouille dans les pièces du 4e étage suffiront pour le découvrir inconscient au sol. Srulem, affalé dans la poussière avec des ecchymoses autour du cou, semble s'être battu. Un Test de **Guérison Facile (+40)** révèle que les ecchymoses sont presque identiques aux symptômes de l'épidémie, mais les autres manifestations ne sont pas présentes. Il n'a pas de fièvre et peut être réveillé sans trop d'effort. Srulem semble faible et étourdi, mais pas malade.
@@ -281,7 +281,7 @@ Les Personnages peuvent se sentir mal à l'aise à l'idée de combattre seuls un
 - 0 Malheureusement, Gino est beaucoup trop grand pour passer dans l'escalier et ce serait encore pire pour lui dans l'étroit sous-sol.
 - 0 Annika Passerine refuse de laisser seuls ses enfants, surtout si les Personnages sont assez stupides pour lui dire qu'il y a un vampire en liberté.
 - 0 Sreluc Yeux-Blancs refuse également de quitter son frère. Srulem, par contre, est déterminé à venir avec les Personnages, mais ne peut même pas tenir debout sans que deux personnes l'aident.
-- 0 Eluharath Crêtedevague ne prendra même pas la peine de répondre à leurs appels à l'aide : se protéger luimême, et c'est tout.
+- 0 Eluharath Crêtedevague ne prendra même pas la peine de répondre à leurs appels à l'aide : se protéger lui-même, et c'est tout.
 - 0 Les autres locataires s'agglutinent tous nerveusement au sommet des escaliers si on leur dit ce qui se passe au sous-sol. Aucun d'eux n'est assez courageux pour partir à la recherche d'un vampire.
 
 

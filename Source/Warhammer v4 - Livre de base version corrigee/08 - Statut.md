@@ -158,7 +158,7 @@ Les Agitateurs religieux parviennent à gagner leur vie en étant prêcheurs de 
 
 Les Agitateurs se déplacent en permanence, à la recherche de foules importantes ou fuyant les autorités. Ils deviennent parfois chefs de groupes hétéroclites, composés de sans-abri et de révoltés, les exhortant – tout en les persuadant– d'aller se battre pour une grande cause.
 
-Le brouillard et les émeutes sont légendaires à Altdorf. Peutêtre est-ce dû au fait qu'il s'agit de la Capitale impériale, ou peut-être à cause du Collège Gris qui y attire les rafales du traître *Ulgu*, le Vent gris de la Magie. Quelle que soit la raison, lorsque les brumes provenant des plaines d'Altdorf envahissent les rues, le peuple se soulève. Malheur aux gardes qui essaieraient de l'empêcher de se faire entendre.
+Le brouillard et les émeutes sont légendaires à Altdorf. Peut-être est-ce dû au fait qu'il s'agit de la Capitale impériale, ou peut-être à cause du Collège Gris qui y attire les rafales du traître *Ulgu*, le Vent gris de la Magie. Quelle que soit la raison, lorsque les brumes provenant des plaines d'Altdorf envahissent les rues, le peuple se soulève. Malheur aux gardes qui essaieraient de l'empêcher de se faire entendre.
 
 #### **Schéma de Progression de l'Agitateur**
 
@@ -264,7 +264,7 @@ Perception, Savoir (Région), Ragot **Talents :** Costaud, Doigts de fée, Négo
 
 <span id="page-56-0" data-folio="55"></span>*Ambitieux et socialement mobile, vous êtes le ciment qui unit la société urbaine.*
 
-Les Bourgeois satisfont les florissants centres de commerce et la demande de travailleurs. Ils remplissent divers rôles pour les artisans privés ou les conseils municipaux : banquiers, employés, camelots, aubergistes, vendeurs de journaux, valets d'écurie, tenanciers d'échoppe, garde-barrières, nettoyeurs, et bien d'autres. Leurs taux de rémunération varient : certains peuvent marchander pour une commission supplémentaire, tandis que les employés civils comme les lampistes et les gardebarrières reçoivent des salaires fixes. Ils ont peu d'opportunités de promotion, mais ceux qui ont de la détermination, du bon sens et de la chance peuvent éventuellement être propriétaires ou tenir leur propre affaire.
+Les Bourgeois satisfont les florissants centres de commerce et la demande de travailleurs. Ils remplissent divers rôles pour les artisans privés ou les conseils municipaux : banquiers, employés, camelots, aubergistes, vendeurs de journaux, valets d'écurie, tenanciers d'échoppe, garde-barrières, nettoyeurs, et bien d'autres. Leurs taux de rémunération varient : certains peuvent marchander pour une commission supplémentaire, tandis que les employés civils comme les lampistes et les garde-barrières reçoivent des salaires fixes. Ils ont peu d'opportunités de promotion, mais ceux qui ont de la détermination, du bon sens et de la chance peuvent éventuellement être propriétaires ou tenir leur propre affaire.
 
 Les Bourgeois les plus prospères rejoignent souvent les conseils municipaux qui supervisent les affaires civiles, les Bourgmestres – les plus importants dirigeants municipaux – jouissant souvent du même statut social que les Princes Marchands et les Maîtres de guilde.
 
@@ -396,7 +396,7 @@ Les Négociants peuvent rejoindre une guilde en suivant l'enseignement de Maîtr
 
 – Leo van Haagen, Prince Marchand de Marienburg
 
-*« Comment je suis devenue millionnaire ? Eh bien, quand je n'étais encore qu'une petite fille à qui il ne restait plus qu'un seul sou, je suis allée voir un fermier du coin et je lui ai acheté une pomme. Ensuite, je suis allée au marché et j'ai revendu la pomme pour deux sous. Le jour d'après, j'ai acheté deux pommes au fermier, puis je suis retournée au marché où j'ai revendu ces deux pommes pour quatre sous. Et ainsi de suite, chaque jour, j'allais à la ferme où j'achetais des pommes avant de me rendre au marché pour les revendre et faire des bénéfices. Et à l'âge de 25 ans, mon grandpère est mort, me léguant un million de couronnes. »*
+*« Comment je suis devenue millionnaire ? Eh bien, quand je n'étais encore qu'une petite fille à qui il ne restait plus qu'un seul sou, je suis allée voir un fermier du coin et je lui ai acheté une pomme. Ensuite, je suis allée au marché et j'ai revendu la pomme pour deux sous. Le jour d'après, j'ai acheté deux pommes au fermier, puis je suis retournée au marché où j'ai revendu ces deux pommes pour quatre sous. Et ainsi de suite, chaque jour, j'allais à la ferme où j'achetais des pommes avant de me rendre au marché pour les revendre et faire des bénéfices. Et à l'âge de 25 ans, mon grand-père est mort, me léguant un million de couronnes. »*
 
 – Johanna Sainzburg, Magnat des fruits frais
 
@@ -1508,7 +1508,7 @@ Elfe sylvain, Halfling, Haut Elfe, Humain, Nain
 
 *Déterminé et impitoyable, vous poursuivez votre proie sans relâche : pour la justice ou pour l'argent.*
 
-Les Chasseurs de primes poursuivent les fugitifs, ou les hors-laloi, pour de l'argent. La plupart sont nommés en toute légalité par les cours de provinces et reçoivent des mandats qui leur confèrent le droit de capturer, voire quelquefois de tuer, leur cible. Alors que, certains sont motivés par la justice de Verena, la plupart sont quand même plus attirés par les récompenses et trouvent d'ailleurs que le « mort » de « mort ou vif » permet de s'enrichir encore plus vite. La plupart des Chasseurs de primes débutent en tant que Chasseur de voleurs, qui sont embauchés par les victimes de rapines afin de retrouver leurs biens dérobés. Au fil du temps, ceux qui ont acquis une bonne réputation arrivent parfois à trouver du travail régulier auprès de marchands, nobles, guildes ou autres cultes, ou montent encore une compagnie de Chasseurs de primes et travaillent en équipe dans le but de récupérer le maximum de récompenses.
+Les Chasseurs de primes poursuivent les fugitifs, ou les hors-la-loi, pour de l'argent. La plupart sont nommés en toute légalité par les cours de provinces et reçoivent des mandats qui leur confèrent le droit de capturer, voire quelquefois de tuer, leur cible. Alors que, certains sont motivés par la justice de Verena, la plupart sont quand même plus attirés par les récompenses et trouvent d'ailleurs que le « mort » de « mort ou vif » permet de s'enrichir encore plus vite. La plupart des Chasseurs de primes débutent en tant que Chasseur de voleurs, qui sont embauchés par les victimes de rapines afin de retrouver leurs biens dérobés. Au fil du temps, ceux qui ont acquis une bonne réputation arrivent parfois à trouver du travail régulier auprès de marchands, nobles, guildes ou autres cultes, ou montent encore une compagnie de Chasseurs de primes et travaillent en équipe dans le but de récupérer le maximum de récompenses.
 
 *« Il est amusant de constater à quel point un sourire charmeur suffit à ce que les gars se passent eux-mêmes les menottes. Si ça ne fonctionne pas, ça marche avec les couteaux »*
 
@@ -1605,7 +1605,7 @@ Persévérant, Voyageur aguerri
 
 **Compétences :** Dressage (Cheval), Intimidation, Langue (au choix), Savoir (Itinéraires)
 
-**Talents :** Flairer les ennuis, Négociateur, Sans peur (Hors-laloi), Tir précis
+**Talents :** Flairer les ennuis, Négociateur, Sans peur (Hors-la-loi), Tir précis
 
 **Possessions :** cape de qualité, chemise de mailles, pistolet
 
@@ -2286,7 +2286,7 @@ Savoir-vivre (Érudits) **Possessions :** apprenti, atelier (Remèdes)
 
 #### ④ **Médecin de la cour – Or 1**
 
-**Compétences :** Représentation (Danse), Savoir (Noble) **Talents :** Doigts de fée, Obstiné, Savant (Médecine), Savoirvivre (Nobles)
+**Compétences :** Représentation (Danse), Savoir (Noble) **Talents :** Doigts de fée, Obstiné, Savant (Médecine), Savoir-vivre (Nobles)
 
 **Possessions :** tenue d'apparat, lettre d'engagement
 
@@ -2398,7 +2398,7 @@ Certains Prêtres, qui doivent normalement rester en service dans des temples, c
 
 Divertissement (Narration), Guérison, Intimidation, Ragot.
 
-**Talents :** Baratiner, Invocation (au choix), Studieux, Savoirvivre (Fidèles)
+**Talents :** Baratiner, Invocation (au choix), Studieux, Savoir-vivre (Fidèles)
 
 **Possessions :** livre (Religion), robes de cérémonie
 

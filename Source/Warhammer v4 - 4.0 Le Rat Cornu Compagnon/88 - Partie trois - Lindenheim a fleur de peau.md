@@ -48,7 +48,7 @@ Une fois encore, les habitants expliquent qu'il s'agit d'un entretien de routine
 
 Lindenheim est une communauté très organisée et paisible. Les villageois apprécient ce fonctionnement et sont prêts à tout pour s'assurer que tout reste ainsi, pour le bien commun.
 
-Le « bien commun » est une sorte d'obsession à Lindenheim : plus les Personnages parlent aux villageois, plus ils entendent cette expression. Les habitants n'ont pas l'intention d'admettre que quelque chose d'aussi déplaisant qu'une attaque de mortsvivants s'est produit ici, que ce soit la nuit dernière ou à tout autre moment de l'histoire du village. Les Personnages qui ne tiennent pas compte des conseils de plus en plus insistants des villageois, qui leur indiquent de s'occuper de leurs affaires, pourraient bien le regretter. S'ils restent discrets, ils n'auront aucun problème à Lindenheim, mais s'ils semblent vouloir colporter des rumeurs susceptibles de porter atteinte au village, ils risquent de se faire quelques ennemis.
+Le « bien commun » est une sorte d'obsession à Lindenheim : plus les Personnages parlent aux villageois, plus ils entendent cette expression. Les habitants n'ont pas l'intention d'admettre que quelque chose d'aussi déplaisant qu'une attaque de morts-vivants s'est produit ici, que ce soit la nuit dernière ou à tout autre moment de l'histoire du village. Les Personnages qui ne tiennent pas compte des conseils de plus en plus insistants des villageois, qui leur indiquent de s'occuper de leurs affaires, pourraient bien le regretter. S'ils restent discrets, ils n'auront aucun problème à Lindenheim, mais s'ils semblent vouloir colporter des rumeurs susceptibles de porter atteinte au village, ils risquent de se faire quelques ennemis.
 
 # **Le bien commun**
 

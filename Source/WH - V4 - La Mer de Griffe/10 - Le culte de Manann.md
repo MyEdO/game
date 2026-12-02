@@ -10,7 +10,7 @@ Le culte de Manann est répandu dans les régions côtières et au sein des comm
 
 Il n'existe pas de hiérarchie officielle au sein du culte, même si la matriarche de la mer est symboliquement considérée comme la prêtresse suprême par beaucoup de suivants. Contrairement à la plupart des cultes du Vieux Monde, celui de Manann n'a ni autorité centrale ni dogme, seulement un noyau de croyances communes à tous ses prêtres et ses adorateurs. Le respect mutuel et les alliances sont plus importants pour le culte que les relations officielles entre les temples. Les gens demandent aux prêtres d'intercéder auprès de Manann en leur faveur quand ils veulent qu'un trajet en mer se déroule sans encombre, que des proches reviennent sains et saufs de l'océan, que la mer leur apporte nourriture et commerce et que le dieu leur accorde sa protection contre les menaces marines.
 
-Les pratiques du culte sont très diversifiées et, comme les océans, Manann a de nombreuses facettes. Les souscultes prolifèrent et vénèrent Manann sous beaucoup de formes différentes. Manalt est le Seigneur de la Manne de la Mer, qui apporte la prospérité à ses dévots et pousse le poisson dans leurs filets. L'aspect de Manas est le dieu des marées, respecté par les pilotes et les timoniers qui implorent la divinité de guider leur navire.
+Les pratiques du culte sont très diversifiées et, comme les océans, Manann a de nombreuses facettes. Les sous-cultes prolifèrent et vénèrent Manann sous beaucoup de formes différentes. Manalt est le Seigneur de la Manne de la Mer, qui apporte la prospérité à ses dévots et pousse le poisson dans leurs filets. L'aspect de Manas est le dieu des marées, respecté par les pilotes et les timoniers qui implorent la divinité de guider leur navire.
 
 Certains murmurent même que les dieux plus maléfiques comme Stromfels et Mermedus sont les aspects les plus malveillants de Manann.
 
@@ -191,7 +191,7 @@ Les novices ne sont pas nécessairement nobles ou particulièrement religieux. B
 
 #### **Ordre de Triton**
 
-Les moines et les nonnes de Manann servent l'Ordre de Triton. Le dieu marin n'apprécie pas les vies trop tranquilles, c'est pourquoi même une existence de contemplation monastique doit inclure du temps passé en mer. L'ordre a des navires-monastères qui voguent continuellement sur les océans avec un équipage de moines ou de nonnes s'efforçant de se rapprocher de Manann. La plupart des monastères ou des couvents sur terre sont réservés aux personnes d'un seul et même sexe, mais les naviresmonastères peuvent être mixtes.
+Les moines et les nonnes de Manann servent l'Ordre de Triton. Le dieu marin n'apprécie pas les vies trop tranquilles, c'est pourquoi même une existence de contemplation monastique doit inclure du temps passé en mer. L'ordre a des navires-monastères qui voguent continuellement sur les océans avec un équipage de moines ou de nonnes s'efforçant de se rapprocher de Manann. La plupart des monastères ou des couvents sur terre sont réservés aux personnes d'un seul et même sexe, mais les navires-monastères peuvent être mixtes.
 
 #### **Fils de Manann**
 

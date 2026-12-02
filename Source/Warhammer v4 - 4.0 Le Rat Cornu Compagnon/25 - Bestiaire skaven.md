@@ -2,7 +2,7 @@
 
 # <span id="page-53-0" data-folio="50"></span>**BESTIAIRE SKAVEN**
 
-En plus des terribles formes de magie, armes et autres artefacts qu'ils peuvent déployer contre leurs ennemis, les skavens disposent également de toute une ménagerie de créatures terrifiantes. Certaines d'entre elles sont naturelles (ou du moins, elles ne sont pas plus contre nature que les skavens euxmêmes) tandis que d'autres résultent des terribles créations du clan Moulder : des mélanges de chair, de malepierre et de métal qui tournent en ridicule tous les dieux, à l'exception du Rat Cornu.
+En plus des terribles formes de magie, armes et autres artefacts qu'ils peuvent déployer contre leurs ennemis, les skavens disposent également de toute une ménagerie de créatures terrifiantes. Certaines d'entre elles sont naturelles (ou du moins, elles ne sont pas plus contre nature que les skavens eux-mêmes) tandis que d'autres résultent des terribles créations du clan Moulder : des mélanges de chair, de malepierre et de métal qui tournent en ridicule tous les dieux, à l'exception du Rat Cornu.
 
 # **Rat géant vérolé**
 

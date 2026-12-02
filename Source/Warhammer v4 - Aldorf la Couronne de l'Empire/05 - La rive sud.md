@@ -222,7 +222,7 @@ Elle apprécie la compagnie des aventuriers, en particulier ceux qui ont visité
 
 # **MAUERBLUMCHEN**
 
-Mauerblumchen est l'un des quartiers les plus aisés de la ville. Les domaines murés appartenant aux nobles sont séparés par des rues larges et propres. Nombre des officiers militaires à la tête des régiments de la ville et de l'Empire sont cantonnés dans les familles nobles de Mauerblumchen. La criminalité de rue est rare, car le quartier est patrouillé par des soldats professionnels au lieu des simples gardes de la ville. L'imposant templeforteresse d'Ulric n'est techniquement pas affilié à l'armée, mais sa présence rappelle aux visiteurs de saluer leurs supérieurs en toutes circonstances.
+Mauerblumchen est l'un des quartiers les plus aisés de la ville. Les domaines murés appartenant aux nobles sont séparés par des rues larges et propres. Nombre des officiers militaires à la tête des régiments de la ville et de l'Empire sont cantonnés dans les familles nobles de Mauerblumchen. La criminalité de rue est rare, car le quartier est patrouillé par des soldats professionnels au lieu des simples gardes de la ville. L'imposant temple-forteresse d'Ulric n'est techniquement pas affilié à l'armée, mais sa présence rappelle aux visiteurs de saluer leurs supérieurs en toutes circonstances.
 
 La vie nocturne à Mauerblumchen est principalement axée sur les réceptions privées. Les roturiers qui peuvent s'offrir des billets pour le théâtre se retrouvent souvent sans nulle part où aller boire un verre après le spectacle, les quelques auberges locales étant soit privatisées, soit remplies de soldats. Les jardins qui bordent le théâtre sont dépourvus de bancs afin de décourager les vagabonds de traîner le pavé. Les nobles qui se promènent dans les jardins parlent souvent haut et fort avec un accent bretonnien afin de bien se faire entendre des visiteurs de classe inférieure.
 
@@ -664,7 +664,7 @@ En dessous du Cercle intérieur se trouvent les précepteurs, commandant les ét
 
 Au début de leur carrière, les frères chevaliers doivent accomplir leur devoir au sein du Palais Impérial. Lorsqu'ils combattent aux côtés de l'Empereur, les chevaliers font partie de la garde impériale. Karl Franz a récemment recruté un petit groupe de gardes impériaux, tous mesurant plus d'un mètre quatre-vingts, qu'il appelle les « Heaumes supérieurs ». Les autres membres de la Reiksguard redoutent le fait qu'il veuille créer une alternative au Cercle intérieur. Les Empereurs précédents craignaient le pouvoir de la Reiksguard, alors peut-être Karl Franz ressent-il la même chose.
 
-Officiellement, la Reiksguard est audessus de la politique, mais aucune organisation aussi puissante ne peut éviter d'être entraînée dans certains complots. À Altdorf, tout le monde considère la Reiksguard comme fidèle à l'Empire de Sigmar, mais les nobles de Middenheim et de Nuln considèrent cet ordre comme une force permettant de centraliser le pouvoir du Reikland.
+Officiellement, la Reiksguard est au-dessus de la politique, mais aucune organisation aussi puissante ne peut éviter d'être entraînée dans certains complots. À Altdorf, tout le monde considère la Reiksguard comme fidèle à l'Empire de Sigmar, mais les nobles de Middenheim et de Nuln considèrent cet ordre comme une force permettant de centraliser le pouvoir du Reikland.
 
 ### **La Bannière secrète**
 
@@ -797,7 +797,7 @@ La marine impériale se sert de cet énorme phare en pierre pour guider les navi
 # LA TÊTE DANS LE MARAIS
 
 - 0 Au nord et au sud de la ville se trouvent des zones humides nauséabondes appelées « Plaines d'Altdorf ». Parfois, des trolls des rivières et des pieuvres des tourbières se cachent parmi les roseaux pour tendre une embuscade aux voyageurs qui se promènent sur la chaussée. Les patrouilleurs fluviaux inspectent ces zones dans des barques à fond plat, mais ils manquent parfois d'effectifs pour traquer leur proie. Les aventuriers peuvent réclamer une prime en leur remettant la tête de grands prédateurs aquatiques. Cependant, les groupes qui reviennent fatigués et blessés après un combat difficile sont souvent attaqués par des opportunistes qui tentent de les dépouiller afin de réclamer la prime à leur place.
-- 0 Nombreux sont les patrouilleurs fluviaux qui acceptent des potsde-vin de la part de gangs comme les Poissons et les Havrebas en échange de leur silence sur les activités de contrebande. Le marshall du fleuve Reik Marham von Sieblich est consciente de la corruption qui règne au sein de ses troupes, c'est pourquoi elle offre une récompense aux Personnages prêts à se faire passer pour des contrebandiers offrant des pots-de-vin aux patrouilleurs fluviaux.
+- 0 Nombreux sont les patrouilleurs fluviaux qui acceptent des pots-de-vin de la part de gangs comme les Poissons et les Havrebas en échange de leur silence sur les activités de contrebande. Le marshall du fleuve Reik Marham von Sieblich est consciente de la corruption qui règne au sein de ses troupes, c'est pourquoi elle offre une récompense aux Personnages prêts à se faire passer pour des contrebandiers offrant des pots-de-vin aux patrouilleurs fluviaux.
 
 
 <span id="page-84-0" data-folio="82"></span>### **Marshall du fleuve Reik Sigfreda Marham von Sieblich**
@@ -837,7 +837,7 @@ Douze amiraux relèvent du seigneur des mers Adalmann von Hopfberg, un vétéran
 
 Manann est vénéré à Altdorf comme le dieu des mers et des rivières. Son temple est un énorme bâtiment en pierre grise avec deux beffrois. La moitié inférieure du temple est recouverte d'algues sèches jetées par les marins de retour de longs voyages. À l'intérieur, de lourdes chaînes d'ancrage noires ornent l'entrée de la nef, entourant la statue de Manann qui trône en son centre. La nef est fraîche, humide et faiblement éclairée par des lanternes de bateaux.
 
-Les prêtres de Manann sont des capitaines, des navigateurs et des pêcheurs qui vont et viennent régulièrement. De nombreux prêtres vivent comme aumôniers navals à bord des navires de guerre qui mouillent près des quais. Les moines de Manann visitent le temple moins fréquemment. Certains ascètes insistent sur le fait que Manann serait plutôt « Grandpère Reik » (ou Rijkstrum), du moins localement. Cette croyance, qui n'est pas tout à fait hérétique, agace fortement les Manannistes à l'esprit traditionnel. Nombre de ces ascètes vivent à environ 800 m en aval du fleuve, dans un templemonastère taillé à même une île rocheuse appelée Gottes Jut.
+Les prêtres de Manann sont des capitaines, des navigateurs et des pêcheurs qui vont et viennent régulièrement. De nombreux prêtres vivent comme aumôniers navals à bord des navires de guerre qui mouillent près des quais. Les moines de Manann visitent le temple moins fréquemment. Certains ascètes insistent sur le fait que Manann serait plutôt « Grand-père Reik » (ou Rijkstrum), du moins localement. Cette croyance, qui n'est pas tout à fait hérétique, agace fortement les Manannistes à l'esprit traditionnel. Nombre de ces ascètes vivent à environ 800 m en aval du fleuve, dans un templemonastère taillé à même une île rocheuse appelée Gottes Jut.
 
 À l'arrière du temple se trouve le tribunal du capitaine de port. Les crimes commis sur le fleuve échappent souvent à la juridiction des barons ou des provinces, c'est donc à un prêtre de Manann de juger les responsables. Les naufrageurs et les pirates qui sont traduits en justice par les patrouilleurs fluviaux fondent parfois en larmes lorsqu'ils passent sous le regard de Manann. Le tribunal du capitaine de port sert également de médiateur dans les litiges relatifs aux taxes et aux frais du commerce fluvial.
 
@@ -1238,7 +1238,7 @@ C'est également à cet endroit que le Grand Théogoniste reçoit au nom du cult
 
 # TENUE CORRECTE EXIGÉE
 
-- 0 Le Grand Théogoniste va bientôt dispenser son enseignement à des centaines de fidèles qui l'attendent avec impatience. Malheureusement, il a laissé ses notes au palais. Un prêtre demande aux Personnages d'aller les chercher rapidement. Parviendrontils à entrer dans la résidence, à trouver les notes et à revenir sans se laisser distraire par tous les objets potentiellement intéressants ?
+- 0 Le Grand Théogoniste va bientôt dispenser son enseignement à des centaines de fidèles qui l'attendent avec impatience. Malheureusement, il a laissé ses notes au palais. Un prêtre demande aux Personnages d'aller les chercher rapidement. Parviendront-ils à entrer dans la résidence, à trouver les notes et à revenir sans se laisser distraire par tous les objets potentiellement intéressants ?
 - 0 Selon la hiérarchie très stricte du culte, même l'habilleur personnel du Grand Théogoniste occupe une position d'influence et de pouvoir. Un prétendant à cette fonction engage les Personnages pour qu'ils sabotent la garde-robe du Grand Théogoniste dans le but de faire renvoyer l'habilleur actuel. En réalité, il s'agit d'un plan du culte du Brasier vengeur.
 
 
@@ -1720,7 +1720,7 @@ Le Cloître des Sœurs de Sigmar d'Altdorf abrite un ordre malheureux de fervent
 
 <span id="page-117-0" data-folio="115"></span>### **Chambre de réunion des Principaux domaines**
 
-Le pouvoir de l'Empereur peut sembler absolu, mais certaines institutions œuvrent pour l'équilibre des forces afin de soidisant garantir que toute manœuvre politique extrémiste puisse être contrée avant de faire des ravages dans l'Empire. Les Principaux domaines sont une de ces institutions, formées à l'époque de Boris l'Incompétent.
+Le pouvoir de l'Empereur peut sembler absolu, mais certaines institutions œuvrent pour l'équilibre des forces afin de soi-disant garantir que toute manœuvre politique extrémiste puisse être contrée avant de faire des ravages dans l'Empire. Les Principaux domaines sont une de ces institutions, formées à l'époque de Boris l'Incompétent.
 
 Lorsque l'Empereur corrompu a décrété que son cheval de course préféré allait devenir duc, même les Électeurs les plus flagorneurs ont convenu que des mesures devaient être prises. Ils ont alors établi un corps diplomatique dans la capitale chargé de les avertir des futurs abus de l'Empereur. Cet organisme s'est par la suite fait connaître sous le nom de « Principaux domaines ». Aujourd'hui, l'organisation est censée être ouverte à toute personne de naissance noble, à condition qu'elle soit en mesure d'évaluer l'Empereur régnant, de manière critique, mais discrète. Seulement, les Principaux domaines se sont récemment égarés. Les diplomates gaspillent leur énergie à comploter dans leur coin au lieu de contrebalancer le pouvoir de Karl Franz.
 
@@ -1749,7 +1749,7 @@ Cette atmosphère de recueillement n'est troublée par aucune grande rue passant
 
 Le haut mur de pierre qui entoure le cimetière nord s'effrite, maintenu seulement par du mortier moisi et du lierre. Les sépultures sont envahies par la végétation et des pierres tombales brisées s'effondrent les unes sur les autres. De nombreuses tombes présentent de grandes fissures à travers lesquelles on peut voir des cercueils cassés et même des os. Certains des mausolées les plus grandioses ont été pillés pour récupérer des trésors ou les corps eux-mêmes.
 
-Lorsque la liche Arkhan a attaqué la ville lors du Quatrième Siège d'Altdorf, elle s'est servi de la magie noire pour ressusciter les morts dans le cimetière nord. Après son départ, les mortsvivants se sont effondrés et les ouvriers les ont réenterrés à la hâte, sans trop se soucier de l'emplacement.
+Lorsque la liche Arkhan a attaqué la ville lors du Quatrième Siège d'Altdorf, elle s'est servi de la magie noire pour ressusciter les morts dans le cimetière nord. Après son départ, les morts-vivants se sont effondrés et les ouvriers les ont réenterrés à la hâte, sans trop se soucier de l'emplacement.
 
 Le cimetière ne s'en est jamais remis. La haute gardienne du cimetière nord est mère Ursula von Bohfels, mais elle est trop occupée à faire de la politique à Luccini pour perdre son temps avec un cimetière qui dispose d'aussi peu de visibilité. Issue d'une longue lignée de prêtres morriens de haut rang, elle considère qu'entretenir sa position est plus important que ce genre de responsabilités.
 
@@ -1887,7 +1887,7 @@ En sortant, les observateurs éclairés peuvent acheter des bouteilles de riesli
 
 # **Orphelinat Tussen-Hochen**
 
-De l'extérieur, l'Orphelinat donne une impression sinistre. Ce grand bâtiment à colombages de chêne crasseux présente une arche imposante qui surplombe la porte d'entrée. Celleci est gravée des armoiries des Tussen-Hochen, composées de ramures et de haches, et de la devise « *Chers petits, c'est ici que vous trouverez du réconfort, car Shallya protège même les plus miséreux* ». L'intérieur est encore pire, avec des escaliers sombres, peu de fenêtres et un atelier bordé de bancs où des orphelins travaillent sans relâche pour coudre des vêtements bon marché et fabriquer des breloques de pacotille vendues sur Echt Strasse.
+De l'extérieur, l'Orphelinat donne une impression sinistre. Ce grand bâtiment à colombages de chêne crasseux présente une arche imposante qui surplombe la porte d'entrée. Celle-ci est gravée des armoiries des Tussen-Hochen, composées de ramures et de haches, et de la devise « *Chers petits, c'est ici que vous trouverez du réconfort, car Shallya protège même les plus miséreux* ». L'intérieur est encore pire, avec des escaliers sombres, peu de fenêtres et un atelier bordé de bancs où des orphelins travaillent sans relâche pour coudre des vêtements bon marché et fabriquer des breloques de pacotille vendues sur Echt Strasse.
 
 Le culte de Shallya a fondé cet orphelinat en 2454 CI grâce à une donation du baron Tussen-Hochen du Hochland, qui se désolait de voir autant d'orphelins mendier dans les rues chaque fois qu'il visitait Altdorf. Le fonds étant épuisé depuis plusieurs années, l'orphelinat est devenu une maison de travail. En apparence, le frère Harald Hummel gère l'endroit de façon rentable, en économisant sur la nourriture et en augmentant sans cesse la charge de travail.
 
@@ -1962,7 +1962,7 @@ Le socle en pierre de la tour est surplombé de plusieurs niveaux de colombages 
 ### UN PERCHOIR RUDIMENTAIRE
 
 - 0 Une étrange créature volante a été aperçue de nuit autour de la Schmutzplatz et certains animaux, et même un jeune enfant, ont disparu. Un témoin a déclaré avoir vu la créature voler jusqu'au sommet de la tour horloge avant de disparaître à travers l'une des façades endommagées. Quelqu'un doit grimper là-haut pour en avoir le cœur net.
-- 0 Les habitants de la Schmutzplatz décident qu'il est temps de remettre l'horloge en marche. Ils ont simplement besoin qu'un groupe aille dégager le passage pour l'horloger. Après tout, n'importe quelle créature pourrait s'être installée làhaut. Malheureusement, le poids des Personnages risque de faire s'effondrer toute la structure s'ils ne font pas attention. Si la tour s'écroule, les habitants ne manqueront pas d'accuser les Personnages.
+- 0 Les habitants de la Schmutzplatz décident qu'il est temps de remettre l'horloge en marche. Ils ont simplement besoin qu'un groupe aille dégager le passage pour l'horloger. Après tout, n'importe quelle créature pourrait s'être installée là-haut. Malheureusement, le poids des Personnages risque de faire s'effondrer toute la structure s'ils ne font pas attention. Si la tour s'écroule, les habitants ne manqueront pas d'accuser les Personnages.
 
 # **Ruisseau de Morr**
 

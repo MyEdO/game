@@ -18,7 +18,7 @@ Si vous comptez faire jouer **Le Pouvoir derrière le Trône**, il pourrait êtr
 
 Vous pouvez laisser les Personnages se familiariser avec certains des PNJ les plus sociables, comme Dieter Schmeidehammer et sa fiancée la dame à la cour Kirsten Jung, son amie Petra Liebkosen, Rallane Lafarel et Luigi Pavarotti. Faire connaissance superficiellement avec ces PNJ, et se faire une idée du développement de la scène politique de la ville pourrait aider à motiver les Personnages à s'impliquer dans les événements du **Pouvoir derrière le Trône**.
 
-**Note :** ces PNJ ne vont pratiquement jamais dans les quartiers les plus défavorisés de la ville. Les lieux comme le Bateauthéâtre, l'Oie des Moissons et la Lune Rouge sont de bons endroits pour que des aventuriers présentables fréquentent les riches et célèbres.
+**Note :** ces PNJ ne vont pratiquement jamais dans les quartiers les plus défavorisés de la ville. Les lieux comme le Bateau-théâtre, l'Oie des Moissons et la Lune Rouge sont de bons endroits pour que des aventuriers présentables fréquentent les riches et célèbres.
 
 Nous conseillons aux MJ de se familiariser avec **Le Pouvoir derrière le Trône** et les dernières parties de la campagne de **L'Ennemi Intérieur** avant de laisser leurs Personnages s'enliser dans la scène sociale de Middenheim.
 

@@ -91,7 +91,7 @@ Tous les deux ou trois siècles, une tempête magique de grande ampleur déferle
 
 # **Règles d'Incantation**
 
-Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau cidessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.
+Pendant une Tempête de Magie, les Tests d'Incantation sont améliorés avec +2 DR (qui s'ajoutent à d'autres bonus). Lors de chaque Round, lancez un dé dans le tableau ci-dessous pour déterminer le Flux magique. Les Sorts du Domaine indiqué bénéficient automatiquement d'une Incantation Critique (page 20), sous réserve que le Test d'Incantation soit réussi. Les sorciers qui contrôlent un appui arcanique peuvent essayer un Test de **Focalisation Difficile (−20)** afin de choisir un Flux magique pour l'ensemble de la région.
 
 | 1d10 | Flux magique                      |  |  |  |
 |------|-----------------------------------|--|--|--|
@@ -428,7 +428,7 @@ Les apprentis sont souvent envoyés à la Loge pendant de courtes périodes afin
 
 # **L'Attache**
 
-À l'abri des regards, une petite caverne se trouve audessus de la Loge. À l'intérieur, d'anciens dessins rupestres représentant des bêtes et des magisters sont dessinés en rouge sur les parois. Une légère odeur de forêt s'en dégage. Le vent de *Ghur* est ici plus fort, et la Confrérie de la Loge puise dans sa puissance pour accomplir son devoir le plus sacré : l'Attache.
+À l'abri des regards, une petite caverne se trouve au-dessus de la Loge. À l'intérieur, d'anciens dessins rupestres représentant des bêtes et des magisters sont dessinés en rouge sur les parois. Une légère odeur de forêt s'en dégage. Le vent de *Ghur* est ici plus fort, et la Confrérie de la Loge puise dans sa puissance pour accomplir son devoir le plus sacré : l'Attache.
 
 Les officiants sont amenés tôt le matin dans cette chambre. Là, les chamanes de la Loge canalisent *Ghur* en eux, transformant leur apparence en celles d'animaux : généralement des ours, des loups et des sangliers. La transformation est parfois partielle, mais souvent totale. La créature est ensuite relâchée en forêt pour qu'elle l'arpente et y vive. Une fois que *Ghur* s'est évaporé de leur corps, ils reprennent leur apparence originelle et retournent à la Loge, à présent davantage liés au Vent d'Ambre. Un petit nombre ne revient pas, transformé à jamais ou tué par des chasseurs.
 

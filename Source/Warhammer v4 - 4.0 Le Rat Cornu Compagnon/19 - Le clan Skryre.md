@@ -56,7 +56,7 @@ Les Fauss'kompani ont une réputation de guerriers exceptionnels qu'ils ne méri
 
 **Talents :** Fuite !
 
-**Traits :** À distance (Fusée funeste +12 (50), Lancemaleflamme +12 (30), Mousquet à malepierre +9 (40)), Arme (Arme simple) +7, Armure 4, Infecté, Vision nocturne
+**Traits :** À distance (Fusée funeste +12 (50), Lance-maleflamme +12 (30), Mousquet à malepierre +9 (40)), Arme (Arme simple) +7, Armure 4, Infecté, Vision nocturne
 
 **Possessions :** armure de cuir, arme simple, bouclier, arme à distance\*, 50 % de chance d'avoir un masque à gaz en état de fonctionnement
 
