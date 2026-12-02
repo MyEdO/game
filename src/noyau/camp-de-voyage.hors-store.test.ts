@@ -5,12 +5,8 @@ import { addCondition, stacks, syncDerivedConditions } from '../engine/condition
 import { contractDiseaseOnce } from '../engine/disease';
 import { deFixe } from '../engine/dice.testkit';
 import { resetDesFixes, setDesFixes } from '../engine/fixedDie';
-import { resetRule, setRule } from '../engine/policy';
-import { zonesDeLEcran } from '../hote/ecran';
-import { fenetreADessiner } from '../hote/gestes';
-import { projeter } from '../hote/projection';
-import { SANS_ROSTER } from '../hote/roster';
-import { ouvrirLeBanc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc } from './banc.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import type { Jeu } from './etat';
 import { emptyNarratif } from './monde/campaignNarratif';
@@ -18,6 +14,7 @@ import { emptyScene } from './monde/scene';
 import { documentDeProjet, parseProject, type WorldMap } from './worldMap';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
+import { gesteDuReglage, reglageDuChoix } from './reglages';
 
 const depart = emptyScene('depart-camp', 10, 10);
 const arrivee = emptyScene('arrivee-camp', 10, 10);
@@ -34,9 +31,8 @@ const carte: WorldMap = {
 function preparerVoyage(options: {
   fatigue: boolean; blessures: boolean; competence: 'survie-en-exterieur' | 'guerison'; secondCamp?: boolean; malaise?: boolean;
 }) {
-  const banc = ouvrirLeBanc({ etat: { gameTime: campaignStart() } });
-  setRule('voyage-etapes', true);
-  onTestFinished(() => resetRule('voyage-etapes'));
+  const catalogue = catalogueDeTest({ ...livreDe(catalogueDuBanc()), regles: { 'voyage-etapes': true } });
+  const banc = ouvrirLeBanc({ catalogue, etat: { gameTime: campaignStart(catalogue) } });
   const { getState: get } = banc;
   const campeur = combattantDeTest({
     id: 'campeur', label: 'Campeur', kind: 'heros',
@@ -48,8 +44,8 @@ function preparerVoyage(options: {
   });
   if (options.fatigue) addCondition(marcheur, 'extenue', 1);
   if (options.malaise) {
-    contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5));
-    syncDerivedConditions(marcheur);
+    contractDiseaseOnce(marcheur, 'rhume-commun', deFixe(5), undefined, catalogue);
+    syncDerivedConditions(marcheur, catalogue);
   }
   const profilDuBlesse = { id: 'blesse', label: 'Blessé', kind: 'heros' } as const;
   const blesse = options.blessures ? blesseDeTest(3, profilDuBlesse) : combattantDeTest(profilDuBlesse);
@@ -64,9 +60,9 @@ function preparerVoyage(options: {
 }
 
 function optionDeCamp(etat: Jeu) {
-  const p = projeter(etat, 0, 0, { autres: 0, offres: 0, cibles: 0, gestes: 0, entites: 0 });
-  return zonesDeLEcran(etat, p, fenetreADessiner(etat), null, SANS_ROSTER, [])['fenetre.reglages']
-    .find((g) => g.id === 'jetRegler@cascade#choix');
+  const cascade = etat.pendingCascade;
+  const etape = cascade?.participants[cascade.cursor];
+  return etape?.kind === 'etapePosteCamp' ? reglageDuChoix(gesteDuReglage('cascade', 'choix'))(etape) : undefined;
 }
 
 describe('Monter un camp sur la route (EDOC 08 l.180, LDB 09 l.260)', () => {

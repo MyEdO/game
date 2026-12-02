@@ -147,9 +147,9 @@ const BASELINE: string[] = [
   'noyau/combatEffects.ts | e.ops | { idNeuf: etat.forgerUnId, rng: battleRng(), catalogue: etat.catalogue, resolveTrapping, }', // ops d'un Souffle de zone (effet de scène)
   'noyau/combatFlow.ts | ops | contexte', // ops d'une Blessure critique en combat (`appliquerLesOpsDuCritique` : application et prévision)
   'noyau/combatFlow.ts | outcome.ops | { idNeuf, rng: battleRng() }', // ops de l'issue d'une manœuvre
-  'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime }', // brûlure de vapeur (scaldOps) d'une pièce de machine
-  'noyau/travelFlow.ts | r.entry.occupantOps | { idNeuf: get().forgerUnId, rng: battleRng() }', // ops subies par l'occupant d'une rencontre de voyage
-  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng() }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
+  'noyau/seaVoyageFlow.ts | p.scaldOps | { idNeuf: get().forgerUnId, rng: battleRng(), now: get().gameTime, catalogue: get().catalogue }', // brûlure de vapeur (scaldOps) d'une pièce de machine
+  'noyau/travelFlow.ts | r.entry.occupantOps | { idNeuf: get().forgerUnId, rng: battleRng(), catalogue: get().catalogue }', // ops subies par l'occupant d'une rencontre de voyage
+  'noyau/travelPostes.ts | [op] | { idNeuf: get().forgerUnId, rng: battleRng(), catalogue: get().catalogue }', // Exténué du Test de résistance de traversée (État : ancré par son condId)
   // #1279 S1 — EFFETS PAR MANCHE d'une séquence : les ops viennent de la DONNÉE de l'entrée qui joue
   // (`SequenceParams.rounds`), pas du socle, qui ne peut donc pas les ancrer lui-même. Aujourd'hui
   // seule la taverne en déclare (NADJ 16 l.34, LDB 14 l.219) : aucune ne pose d'`ActiveEffect`, et
