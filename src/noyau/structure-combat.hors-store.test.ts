@@ -24,8 +24,9 @@ import type { TestResult } from '../engine/tests';
 import { stepInteraction } from './cascade';
 import { draineCascade } from './cascade.testkit';
 import { findTableEntry } from '../engine/tables';
-import { tableDesCritiquesDeStructure } from '../engine/structureCritical';
-import { rollStructureCritical } from '../engine/structureCritical';
+import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
+import { lireCritiqueDeStructure } from '../engine/structureCritical';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { createHero } from '../engine/character';
 import { makeRNG } from '../engine/dice';
 import { itemFromTrappingById, recomputeLoadout } from '../engine/items';
@@ -42,6 +43,12 @@ import { texteDe, TOUCHE_DE_TEST } from '../engine/journal.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
+
+function regimeDesBlessures(mode: 'ldb' | 'aa'): void {
+  setRule('combat-aa-blessures', mode);
+  const livre = livreDe(banc.getState().catalogue);
+  banc.recomposer(catalogueDeTest({ ...livre, regles: { ...livre.regles, 'combat-aa-blessures': mode } }));
+}
 
 /**
  * Structures destructibles JOUABLES en combat (AA 10 l.94-127) : enrôlement depuis les arêtes de mur,
@@ -182,7 +189,7 @@ describe('Structures de siège — à 0 Blessure, la Structure reste debout (AA 
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`'${mode}' : usesSuddenDeath est faux pour une Structure et un navire ; vrai pour un PNJ non important`, () => {
-      setRule('combat-aa-blessures', mode);
+      regimeDesBlessures(mode);
       const { S, b } = start('porte');
       const nav = spawnEnemy({ vehicule: 'cogue' }, 'nav', { x: 9, y: 5 });
       expect(usesSuddenDeath(S!)).toBe(false);
@@ -223,7 +230,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
     const { S, H } = start('mur-en-pierre');
     const log: EntreeDuJournal[] = [];
     const before = S!.wounds.current;
-    expect(applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 98 }).destroyed).toBe(true);
+    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, log, { forcedRoll: 98 }).destroyed).toBe(true);
     expect(S!.wounds.current).toBe(before);
     expect(S!.criticalWounds).toBe(1);
     collapseStructure(banc.getState, banc.setState, S!);
@@ -234,7 +241,7 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
   it("ligne à Blessures (forcedRoll 40, Secouée = 1) → 1 Blessure retirée, comptée au cumul, Structure gardée", () => {
     const { S, H } = start('mur-en-pierre');
     const before = S!.wounds.current;
-    expect(applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 }).destroyed).toBe(false);
+    expect(applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 }).destroyed).toBe(false);
     expect(S!.wounds.current).toBe(before - 1);
     expect(S!.criticalWounds).toBe(1);
   });
@@ -242,21 +249,47 @@ describe('Structures de siège — Critique de Structure (AA 10 l.112-127)', () 
   it("Blessure Triviale (forcedRoll 10, Ébréchée) → 0 Blessure retirée, hors du cumul (AA 07 l.79)", () => {
     const { S, H } = start('mur-en-pierre');
     const before = S!.wounds.current;
-    applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 10 });
+    applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 10 });
     expect(S!.wounds.current).toBe(before);
     expect(S!.criticalWounds ?? 0).toBe(0);
   });
 
   it("le Critique empile une ÉTAPE À TABLE : le tirage est DÉCLARÉ (table + dé + ligne stable), la séquence l'affiche", () => {
     const { S, H } = start('mur-en-pierre');
-    applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 });
+    applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { forcedRoll: 40 });
     const steps = banc.getState().pendingCascade!.participants;
     const step = steps[steps.length - 1];
     expect(stepInteraction(step)).toBe('affichage'); // dé déjà tiré (le coup est résolu) → l'étape MONTRE
     expect(step.table!.tableId).toBe(STRUCTURE_CRIT_TABLE);
-    expect(step.table!.result).toMatchObject({ roll: 40, die: 40, id: findTableEntry(tableDesCritiquesDeStructure(), 40).id });
+    expect(step.table!.result).toMatchObject({ roll: 40, die: 40, id: findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), 40).id });
     // La ligne affichée est celle du MOTEUR (source unique du formatage), pas une reformulation.
-    expect(step.table!.result!.lines[0]).toBe(rollStructureCritical(makeRNG(1), 40).log[0]);
+    expect(step.table!.result!.lines[0]).toBe(lireCritiqueDeStructure(40, banc.getState().catalogue).log[0]);
+  });
+
+  it('le catalogue de la partie règle la sévérité, la rangée appliquée et l’enjeu affiché', () => {
+    const { S, H } = start('mur-en-pierre');
+    const avant = banc.getState().catalogue;
+    const doc = avant['structure-criticals.json']!;
+    const livre = livreDe(avant);
+    banc.recomposer(catalogueDeTest({
+      ...livre,
+      regles: { ...livre.regles, 'combat-aa-blessures': 'aa' },
+      'structure-criticals.json': {
+        ...doc,
+        entries: doc.entries.map((row) => row.id === 'secouee'
+          ? { ...row, label: 'Impact du catalogue témoin', wounds: 4 }
+          : row),
+      },
+    }));
+    const before = S!.wounds.current;
+    const issue = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, { attackerId: H.id, attackerKind: 'heros' }, [], { overkill: 1, forcedRoll: 30 });
+    const step = banc.getState().pendingCascade!.participants.find((s) => s.table?.tableId === STRUCTURE_CRIT_TABLE)!;
+    expect(issue).toMatchObject({ id: 'secouee', label: 'Impact du catalogue témoin', roll: 40 });
+    expect(S!.wounds.current).toBe(before - 4);
+    expect(step.table!.result).toMatchObject({ id: issue.id, roll: 30, die: 40 });
+    expect(step.table!.result!.lines[0]).toContain(issue.label);
+    expect(step.stake).toMatchObject({ key: { entryCategory: 'structureCriticals', entryId: issue.id } });
+    expect(lireCritiqueDeStructure(40, avant).ops).toEqual([{ op: 'wounds', amount: 1 }]);
   });
 
   it("un double retirant ≥25 % des Blessures restantes déclenche un Critique dans le chemin combat", () => {
@@ -279,7 +312,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
     const { S, H } = start('porte');
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20));
     const s = live(S!.id)!;
-    for (let i = 0; i < critiques; i++) applyStructureCriticalToTarget(idsDeTest, banc.setState, s, {}, [], { forcedRoll: 40 });
+    for (let i = 0; i < critiques; i++) applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 40 });
     banc.setState({ pendingCascade: null });
     for (let r = 0; r < rounds; r++) {
       tickDeath(s);
@@ -291,7 +324,7 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`mode '${mode}' : à 0 depuis 4 Rounds avec 4 Critiques (BE 2), la Structure reste en jeu, jamais Inconsciente`, () => {
-      setRule('combat-aa-blessures', mode);
+      regimeDesBlessures(mode);
       const s = porteAZero(4, 4);
       expect(s.wounds.current).toBe(0);
       expect(s.criticalWounds).toBe(4);
@@ -302,9 +335,9 @@ describe('Structures de siège — à 0, seul le 96+ effondre (AA 10 l.114, l.12
     });
 
     it(`mode '${mode}' : contrôle, un Critique au dé 96 l'effondre (retrait et brèche)`, () => {
-      setRule('combat-aa-blessures', mode);
+      regimeDesBlessures(mode);
       const s = porteAZero(4, 4);
-      expect(applyStructureCriticalToTarget(idsDeTest, banc.setState, s, {}, [], { forcedRoll: 96 }).destroyed).toBe(true);
+      expect(applyStructureCriticalToTarget(banc.getState, banc.setState, s, {}, [], { forcedRoll: 96 }).destroyed).toBe(true);
       checkBattleOver(banc.getState, banc.setState);
       expect(live(s.id), 'retirée du combat').toBeUndefined();
       expect(structureIsDown(banc.getState().scene!, seg)).toBe(true);
@@ -322,36 +355,36 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   };
 
   it("'aa', chemin de la mêlée : Structure à 2, un double qui retire 6, l'appelant transmet le dépassement (+40)", () => {
-    setRule('combat-aa-blessures', 'aa');
+    regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 2;
     applyAttackResult(banc.getState, banc.setState, H, S!, hache, hitRes(hache, S!, 20, { critical: true, attackerRoll: 22, woundsLost: 6 }));
     const table = derniereEtape();
     expect(table.mod).toBe(40);
     expect(table.result!.die).toBe(table.result!.roll + 40);
-    expect(table.result!.id).toBe(findTableEntry(tableDesCritiquesDeStructure(), table.result!.die).id);
+    expect(table.result!.id).toBe(findTableEntry(tableDesCritiquesDeStructure(banc.getState().catalogue), table.result!.die).id);
   });
 
   it("'aa' : Structure à 2, un coup qui en retire 6, dé naturel 60 → dé effectif 100, Effondrement", () => {
-    setRule('combat-aa-blessures', 'aa');
+    regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 0;
-    const outcome = applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: Math.max(0, 6 - 2), forcedRoll: 60 });
+    const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: Math.max(0, 6 - 2), forcedRoll: 60 });
     expect(derniereEtape().result).toMatchObject({ roll: 60, die: 100 });
     expect(outcome.destroyed).toBe(true);
   });
 
   it("'aa' : Structure déjà à 0, un coup de 3, dé naturel 70 → dé effectif 100, Effondrement", () => {
-    setRule('combat-aa-blessures', 'aa');
+    regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 0;
-    const outcome = applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: 3, forcedRoll: 70 });
+    const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 3, forcedRoll: 70 });
     expect(derniereEtape().result).toMatchObject({ roll: 70, die: 100 });
     expect(outcome.destroyed).toBe(true);
   });
 
   it("'aa', filet d'applyCriticalToTarget : son dépassement atteint la déclaration", () => {
-    setRule('combat-aa-blessures', 'aa');
+    regimeDesBlessures('aa');
     const { S, H } = start('porte');
     S!.wounds.current = 0;
     applyCriticalToTarget(S!, 'corps', 3, [], banc.setState, { get: banc.getState, ctx: heros(H) });
@@ -359,24 +392,24 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
   });
 
   it("'ldb' : Structure de BE 2 à 0, un coup d'1 Blessure → −20 (dé 40 → 20 ; dé 10 → 01 ; dé 100 → 80), le 96+ hors d'atteinte (LDB 18 l.17 ; #1595 c.6222318751)", () => {
-    setRule('combat-aa-blessures', 'ldb');
+    regimeDesBlessures('ldb');
     const { S, H } = start('porte');
     S!.wounds.current = 0;
-    applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 40 });
+    applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 40 });
     expect(derniereEtape().result).toMatchObject({ roll: 40, die: 20, id: 'ebrechee' });
-    applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 10 });
+    applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 10 });
     expect(derniereEtape().result).toMatchObject({ roll: 10, die: 1, id: 'ebrechee' });
-    const outcome = applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 100 });
+    const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 1, forcedRoll: 100 });
     expect(derniereEtape().result).toMatchObject({ roll: 100, die: 80, id: 'pluie-d-echardes' });
     expect(outcome.destroyed).toBe(false);
   });
 
   for (const overkill of [2, 3]) {
     it(`'ldb' : Structure de BE 2 à 0, un coup de ${overkill} Blessures → aucun −20, dé 98 → Effondrement (LDB 18 l.17 ; AA 10 l.127)`, () => {
-      setRule('combat-aa-blessures', 'ldb');
+      regimeDesBlessures('ldb');
       const { S, H } = start('porte');
       S!.wounds.current = 0;
-      const outcome = applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill, forcedRoll: 98 });
+      const outcome = applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill, forcedRoll: 98 });
       expect(derniereEtape().result).toMatchObject({ roll: 98, die: 98, id: 'effondrement' });
       expect(outcome.destroyed).toBe(true);
     });
@@ -384,9 +417,9 @@ describe('Structures de siège — le jet du Critique prend le modificateur du m
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`mode '${mode}', contrôle : sans dépassement, le modificateur vaut 0 (dé 40 → Secouée)`, () => {
-      setRule('combat-aa-blessures', mode);
+      regimeDesBlessures(mode);
       const { S, H } = start('porte');
-      applyStructureCriticalToTarget(idsDeTest, banc.setState, S!, heros(H), [], { overkill: 0, forcedRoll: 40 });
+      applyStructureCriticalToTarget(banc.getState, banc.setState, S!, heros(H), [], { overkill: 0, forcedRoll: 40 });
       expect(derniereEtape().result).toMatchObject({ roll: 40, die: 40, id: 'secouee' });
     });
   }
@@ -431,7 +464,7 @@ describe('Structures de siège — Projectile magique (AA 10 l.114 ; LDB 18 l.17
 
   for (const mode of ['ldb', 'aa'] as const) {
     it(`'${mode}' : un Projectile qui dépasse les Blessures d'une Structure au-dessus de 0, sans double → aucun Critique ; à 0 → Critique`, () => {
-      setRule('combat-aa-blessures', mode);
+      regimeDesBlessures(mode);
       const { S, H } = start('porte');
       expect(S!.wounds.current).toBeGreaterThan(0);
       lancer(H, S!, S!.wounds.current + 5);

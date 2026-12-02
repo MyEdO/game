@@ -344,8 +344,8 @@ import { applyHullCritical, exposedCrew, optsDeCritiqueDeCoque, synchroniserLesE
 import { endShanty, membreDuBord, metaDuPoste, monterLesVagues, posteDeLEtape, resolveShipUnits, withCrewActed, type PosteDuBord } from './shipCrew';
 import { beginShipwreck } from './shipwreck';
 import { isInanimate, isStructure, structureAimCell, ramVsNonDoor } from '../engine/structures';
-import { rollStructureCritical, structureCollapseLog, tableDesCritiquesDeStructure, type StructureCriticalResolved } from '../engine/structureCritical';
-import { structureCriticalsDie } from '../data/structureCriticals';
+import { lireCritiqueDeStructure, structureCollapseLog, type StructureCriticalResolved } from '../engine/structureCritical';
+import { structureCriticalsDie, tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import {
   actorIn,
   auContactDeLaSerie,
@@ -483,8 +483,7 @@ import {
   type DemandeDeCasse,
 } from '../engine/oups';
 import { lireSalveMisfire, TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
-import { artilleryMisfireDie } from '../data/artilleryMisfire';
-import { ARTILLERY_MISFIRE } from '../data/artilleryMisfire';
+import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
 import { avecSequelles, traumaById, dechirureFractureFicheId, consolidateAmputations, maxFingersLostForWeapon, reinjuryBleed } from '../engine/trauma';
 import {
   effectiveWeaponDamage,
@@ -502,7 +501,7 @@ import { findSpell, findSpellById } from '../data/index';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
-import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { collectionDuCatalogue, entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
 import { memoParIdentite } from '../lib/memoParIdentite';
 
@@ -788,7 +787,7 @@ import { appliquerAtoutOptionnel } from '../engine/atoutsOptionnels';
 import { ligneDeContraction } from './contraction';
 import { revealToStep } from './revealStep';
 import type { BuiltCascadeStep } from './stepBrand';
-import { dataLabel, psychologyLabel, structureCriticalsLabel } from '../data';
+import { dataLabel, psychologyLabel } from '../data';
 import { zoneEnPose, type ZoneEnPose } from './targetingHolder';
 import type { FragmentDeTables, PartDeTable } from './tablesPosees';
 import { ligneDeTexte, type EntreeDuJournal } from '../engine/journal';
@@ -2523,7 +2522,7 @@ export function applyCriticalToTarget(
   // Aiguillage par porteur : `porteurDeCritique` (AA 10 l.114 ; MDG 13 l.656 ; EDOC 07 l.334).
   const porteur = porteurDeCritique(target);
   if (porteur === 'structure') {
-    applyStructureCriticalToTarget(get().forgerUnId, set, target, { attackerId: ctx?.attackerId, attackerKind: ctx?.attackerKind, weapon: ctx?.weapon }, log, { overkill });
+    applyStructureCriticalToTarget(get, set, target, { attackerId: ctx?.attackerId, attackerKind: ctx?.attackerKind, weapon: ctx?.weapon }, log, { overkill });
     return 'subie'; // AA 10 l.127
   }
   if (porteur === 'vehicule-routier') {
@@ -2686,23 +2685,12 @@ export function applyHullCriticalToTarget(
   return 'subie';
 }
 
-/** Table d'étape du Critique de Structure (AA 10 l.116-127) — la DONNÉE `structure-criticals.json` porte les
- *  fourchettes et les ids ; le TIRAGE passe par le résolveur unique `rollTableStep`, le FORMATAGE des
- *  lignes reste au moteur (`rollStructureCritical`, appelé avec le dé déjà tiré : aucun dé consommé). */
+/** AA 10 l.116-127 */
 export const STRUCTURE_CRIT_TABLE = 'structure-criticals';
 
-/**
- * Critique de Structure (AA 10 l.112-127) — calqué sur `applyHullCriticalToTarget`. Le dé passe par
- * l'étape à TABLE (`rollTableStep`, #942 L2 — site UNIQUE du tirage, `forcedRoll` = l'injection) ; le
- * moteur (`rollStructureCritical`) reste la source du LOOKUP mécanique sur CE dé : Blessures
- * supplémentaires (langue `GameOp`, ignore BE/PA) et, sur un Effondrement (96+), `destroyed` : la cible est
- * marquée `effondree`, et `checkBattleOver` matérialise la BRÈCHE par `collapseStructure`, Blessures restantes
- * conservées (AA 10 l.127).
- * Empile l'étape « Critique de Structure » (déclaration de table + charge riche) si un héros est
- * concerné. PUR vis-à-vis de la grille (aucun retrait ici).
- */
+/** AA 10 l.112-127 ; #942 */
 export function applyStructureCriticalToTarget(
-  idNeuf: FabriqueDId,
+  get: Get,
   set: SetFn,
   target: Combatant,
   ctx: { attackerId?: string; attackerKind?: Combatant['kind']; weapon?: string },
@@ -2710,23 +2698,18 @@ export function applyStructureCriticalToTarget(
   opts: Pick<OptionsCritique, 'overkill' | 'forcedRoll'> = {},
 ): StructureCriticalResolved {
   const { overkill = 0, forcedRoll } = opts;
-  // CONTRAINTE des deux `forcedRoll` de cette fonction — ils ne portent PAS le même dé :
-  //  - celui de la DÉCLARATION (`table.forcedRoll`, = `opts.forcedRoll`) est le dé NATUREL,
-  //    car `rollTableStep` lui applique encore `mod` avant son lookup ;
-  //  - celui passé au MOTEUR est le dé EFFECTIF (`rolled.die`) : `rollStructureCritical` refait SON
-  //    lookup et n'a aucun concept de `mod` — lui donner le naturel décalerait la ligne mécanique de
-  //    celle affichée par l'étape.
+  const { catalogue, forgerUnId } = get();
   // AA 10 l.114 ; AA 07 l.36 ; LDB 18 l.17.
   const table: CascadeTableDecl = {
     tableId: STRUCTURE_CRIT_TABLE, forcedRoll,
-    mod: REGIMES_DE_CRITIQUE[jeuDeCritique()].severite(target, overkill), clamp: true,
+    mod: REGIMES_DE_CRITIQUE[regle('combat-aa-blessures', catalogue)].severite(target, overkill), clamp: true,
   };
-  const rolled = rollTableStep(table, battleRng());
-  const outcome = rollStructureCritical(battleRng(), rolled.die);
+  const rolled = rollTableStep(table, battleRng(), { get });
+  const outcome = lireCritiqueDeStructure(rolled.die, catalogue);
   if (!outcome.entry.trivial) target.criticalWounds = (target.criticalWounds ?? 0) + 1; // AA 07 l.79
   if (outcome.destroyed) target.effondree = true; // AA 10 l.127
   const auteur = ctx.attackerId ?? null;
-  applyOps(target, outcome.ops, { idNeuf, rng: battleRng(), auteurId: auteur }); // Blessures supplémentaires (GameOp `wounds`, ignore BE+PA)
+  applyOps(target, outcome.ops, { idNeuf: forgerUnId, rng: battleRng(), auteurId: auteur, catalogue });
   log.push(...outcome.log.map((l) => ligneDeTexte(l)));
   if (outcome.note) log.push(ligneDeTexte(outcome.note, { rattache: true })); // effets verbatim sur les personnes (débris/Tests), non simulés
   if (target.kind === 'heros' || ctx.attackerKind === 'heros') {
@@ -2743,8 +2726,8 @@ export function applyStructureCriticalToTarget(
       id: `cons-critique-de-structure-${target.id}-${target.criticalWounds ?? 0}-${rolled.roll}`,
       kind: 'critique', actorId: target.id, icon: 'journal/critique', label: dataLabel(entry.title),
       table, result: rolled, reveal: entry, outcome: recapDe(lignesDeLaTable),
-      stake: combatStakeRef('structure-critique'),
-    });
+      stake: enjeuDeCombatSousCatalogue('structure-critique', undefined, catalogue),
+    }, catalogue);
   }
   return outcome;
 }
@@ -4044,9 +4027,9 @@ function ouvrirLeRound(get: Get, set: SetFn): void {
 
 /** Ce que l'usure DIT au journal d'elle-même : la sauvegarde imperdable, qu'aucun dé n'a écrite
  *  (`LDB 60 l.30`) — par l'écriture unique des lignes de Solide (`engine/oups.ligneDeSolide`). */
-function ditLUsure(weapon: Weapon, f: FaitDObjet): EntreeDuJournal[] {
-  const indice = solideSaveThreshold(weapon);
-  return f.issue === 'imperdable' && indice != null ? [ligneDeTexte(ligneDeSolide(weapon.label, { indice, source: SOURCE_SOLIDE }))] : [];
+function ditLUsure(weapon: Weapon, f: FaitDObjet, cat: Catalogue): EntreeDuJournal[] {
+  const indice = solideSaveThreshold(weapon, cat);
+  return f.issue === 'imperdable' && indice != null ? [ligneDeTexte(ligneDeSolide(weapon.label, { indice, source: SOURCE_SOLIDE }, undefined, cat))] : [];
 }
 
 /** Use/détruit l'arme sur l'ItemInstance SOURCE (héros → persiste, `recomputeLoadout` re-dérive),
@@ -4056,19 +4039,19 @@ function ditLUsure(weapon: Weapon, f: FaitDObjet): EntreeDuJournal[] {
  *  `deSolide` = le 1d10 de la Sauvegarde Solide, TOMBÉ À LA PORTE (#1508 T3b-4) : cette écriture ne
  *  jette plus rien, elle DÉCIDE avec le dé reçu (LDB 60 l.30-32). Une arme Solide dont la destruction
  *  est demandée SANS dé est une grappe mal servie : le refus est nommé, jamais une casse en silence. */
-function wearActiveWeapon(c: Combatant, weapon: Weapon, destroy: boolean, deSolide?: number): FaitDObjet {
-  return faitDObjet(c, { arme: weaponIdentity(weapon) }, usure(c, weapon, destroy, deSolide));
+function wearActiveWeapon(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number | undefined, cat: Catalogue): FaitDObjet {
+  return faitDObjet(c, { arme: weaponIdentity(weapon) }, usure(c, weapon, destroy, deSolide, cat));
 }
 
-function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide?: number): IssueDObjet {
-  if (!destroy) return endommagerLArmeTenue(c, weapon);
+function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide: number | undefined, cat: Catalogue): IssueDObjet {
+  if (!destroy) return endommagerLArmeTenue(c, weapon, cat);
   const it = objetSourceDeLArme(c, weapon);
-  if (isUnbreakable(it ?? weapon)) return 'intacte'; // Incassable : ni dégât ni destruction (LDB 62 l.262)
+  if (isUnbreakable(it ?? weapon, cat)) return 'intacte'; // LDB 62 l.262
   // DÉJÀ brisée : la cassure a eu lieu, il n'y a plus de « cassure instantanée » contre quoi sauver
   // (LDB 60 l.30) — c'est pourquoi la grappe n'a pas demandé de dé (`engine/oups.desDOups`).
   if (it?.destroyed) return 'brisee';
   // Sauvegarde Solide(N) contre une cassure instantanée : 1d10 ≥ seuil → l'arme résiste (LDB 60 l.30-32).
-  const thr = solideSaveThreshold(weapon);
+  const thr = solideSaveThreshold(weapon, cat);
   if (thr != null) {
     // Seuil imperdable : la porte n'a ouvert aucun dé (`engine/oups.desDOups`) parce qu'aucun n'aurait
     // décidé — l'arme est sauvée sans dé (LDB 60 l.30).
@@ -4081,8 +4064,8 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide?: number
   }
   if (it) {
     it.destroyed = true;
-    rederiverLArmeTenue(c, weapon);
-  } else lacherLArme(c, weapon);
+    rederiverLArmeTenue(c, weapon, cat);
+  } else lacherLArme(c, weapon, cat);
   return 'brisee';
 }
 
@@ -4096,7 +4079,7 @@ function usure(c: Combatant, weapon: Weapon, destroy: boolean, deSolide?: number
  * AUCUNE gate de possession : l'étape est poussée pour TOUT porteur, et c'est le socle qui décide de
  * la fenêtre (`cascade.tirageSansSiege` — un porteur qu'aucun siège ne tient voit son dé roulé d'office).
  */
-function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse, casse: PendingCasseDArme): void {
+function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse, casse: PendingCasseDArme, cat: Catalogue): void {
   const id = `casse-${porteur.id}-${demande.cle}`;
   const commun = { kind: 'casseDArme' as const, label: demande.libelle, actorId: porteur.id, casse };
   if (!demande.spec) {
@@ -4105,7 +4088,7 @@ function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse
     pushStep(set, (index) => tableStep({
       ...commun, id: `${id}-${index}`, icon: 'objet/arme',
       table: { tableId: demande.lecture.tableId },
-      stake: combatStakeRef('artillerie-salve-incident'),
+      stake: enjeuDeCombatSousCatalogue('artillerie-salve-incident', undefined, cat),
     }), revealPurpose('sequence', false));
     return;
   }
@@ -4121,19 +4104,19 @@ function ouvrirDeDeCasse(set: SetFn, porteur: Combatant, demande: DemandeDeCasse
 /** Ce que l'Oups `r` fait de l'arme : la casse que décide sa Sauvegarde Solide (`des`), puis le Dégât d'arme de son
  *  résultat. Partagé par l'application (`applyOups`) et la prévision (`faitsPrevusDeLOups`). LDB 14 l.21-30, l.34 ;
  *  LDB 60 l.30-32, l.50. */
-function usureDeLOups(c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<string, number>): { casse?: FaitDObjet; faits: FaitDObjet[] } {
-  const casse = casseSurMaladresse(weapon, r) ? wearActiveWeapon(c, weapon, true, des.get(CLE_SOLIDE)) : undefined;
-  const usure = r.kind === 'weaponDamageActLast' ? wearActiveWeapon(c, weapon, false) : undefined;
+function usureDeLOups(c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<string, number>, cat: Catalogue): { casse?: FaitDObjet; faits: FaitDObjet[] } {
+  const casse = casseSurMaladresse(weapon, r, cat) ? wearActiveWeapon(c, weapon, true, des.get(CLE_SOLIDE), cat) : undefined;
+  const usure = r.kind === 'weaponDamageActLast' ? wearActiveWeapon(c, weapon, false, undefined, cat) : undefined;
   return { ...(casse ? { casse } : {}), faits: [casse, usure].filter((f): f is FaitDObjet => !!f) };
 }
 
 /** LA PRÉVISION de la Maladresse tirée (#4574) : les faits d'objet que son application posera (`usureDeLOups`), sur une
  *  copie du porteur et de l'arme ; aucun tant qu'un dé de sa grappe reste à jeter (`desDOups`). */
-export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon: Weapon, r: OupsResolved): FaitDObjet[] {
+export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon: Weapon, r: OupsResolved, cat: Catalogue): FaitDObjet[] {
   const c = porteurId ? porteurParId(s, porteurId) : undefined;
-  if (!c || desDOups(c, weapon, r).length) return [];
+  if (!c || desDOups(c, weapon, r, cat).length) return [];
   const copie = structuredClone({ c, weapon });
-  return usureDeLOups(copie.c, copie.weapon, r, new Map()).faits;
+  return usureDeLOups(copie.c, copie.weapon, r, new Map(), cat).faits;
 }
 
 /**
@@ -4147,22 +4130,22 @@ export function faitsPrevusDeLOups(s: Jeu, porteurId: string | undefined, weapon
  * emportée par la charge pour être jouée à la reprise (le site appelant l'a rendue suspendue).
  */
 export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r: OupsResolved, des: Map<string, number> = new Map(), coup?: QueueDuCoup): typeof MAIN_RENDUE | { faits: FaitDObjet[] } {
-  const reste = desDOups(c, weapon, r).filter((d) => !des.has(d.cle));
+  const { catalogue, battle } = get();
+  const reste = desDOups(c, weapon, r, catalogue).filter((d) => !des.has(d.cle));
   if (reste.length) {
-    ouvrirDeDeCasse(set, c, reste[0], { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, r, ...(coup ? { coup } : {}) } });
+    ouvrirDeDeCasse(set, c, reste[0], { des: [...des], reprise: { mode: 'oups', actorId: c.id, weapon, r, ...(coup ? { coup } : {}) } }, catalogue);
     return MAIN_RENDUE;
   }
-  const battle = get().battle;
   const log: EntreeDuJournal[] = [ligneDeTexte(tr('cf.oups', { name: nomDe(c), effet: r.label }))];
   // UNE Sauvegarde Solide par Maladresse (`engine/oups.desDOups`, #1764) : l'issue se DÉCIDE une fois,
   // et chaque cause de cassure la LIT — Bâclé (LDB 60 l.50), Incident de tir (LDB 14 l.34), Salve.
-  const { casse: faitDeCasse, faits } = usureDeLOups(c, weapon, r, des);
-  if (faitDeCasse) log.push(...ditLUsure(weapon, faitDeCasse));
+  const { casse: faitDeCasse, faits } = usureDeLOups(c, weapon, r, des, catalogue);
+  if (faitDeCasse) log.push(...ditLUsure(weapon, faitDeCasse, catalogue));
   const casse = faitDeCasse?.issue;
   // L'arme BRISÉE disparaît des mains du porteur : le journal le dit UNE fois, par la PREMIÈRE cause
   // (Bâclé ici, sinon la ligne de l'Incident), sans quoi elle s'évapore en silence.
-  if (casse === 'brisee' && hasQuality(weapon, 'bacle')) log.push(ligneDeTexte(tr('store.toolBroken', { tool: weapon.label, name: nomDe(c) })));
-  const force = forceDuPorteur(c);
+  if (casse === 'brisee' && hasQuality(weapon, 'bacle', catalogue)) log.push(ligneDeTexte(tr('store.toolBroken', { tool: weapon.label, name: nomDe(c) })));
+  const force = forceDuPorteur(c, catalogue);
   const units = r.roll % 10;
   switch (r.kind) {
     case 'selfWound': {
@@ -4195,7 +4178,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       if (allies.length) {
         const ally = allies[battleRng().int(0, allies.length - 1)];
         const loc = hitLocationByShape(reverseRoll(r.roll), ally.bodyShape);
-        const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force) + units, 0, 1, c.size); // plancher 1 (l.165)
+        const lost = woundsFromHit(weapon, ally, loc, effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size); // plancher 1 (l.165)
         const consequences: Applique = [];
         loseWounds(ally, lost, c.id, consequences);
         log.push(ligneDeTexte(tr('cf.maladresseToucheUnAllie', { name: nomDe(ally), loc: locationLabel(loc, ally.bodyShape), lost }), { rattache: true }), ...consequences);
@@ -4206,20 +4189,20 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       break;
     }
     case 'misfire': {
-      const lost = woundsFromHit(weapon, c, 'brasD', effectiveWeaponDamage(weapon, force) + units, 0, 1, c.size); // plancher 1
+      const lost = woundsFromHit(weapon, c, 'brasD', effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size); // plancher 1
       const consequences: Applique = [];
       loseWounds(c, lost, c.id, consequences);
-      log.push(ligneDeTexte(tr(casse === 'brisee' && !hasQuality(weapon, 'bacle') ? 'cf.maladresseRateLeTirDetruite' : 'cf.maladresseRateLeTir', { lost }), { rattache: true }), ...consequences);
+      log.push(ligneDeTexte(tr(casse === 'brisee' && !hasQuality(weapon, 'bacle', catalogue) ? 'cf.maladresseRateLeTirDetruite' : 'cf.maladresseRateLeTir', { lost }), { rattache: true }), ...consequences);
       // Arme d'équipe (MDG 12 l.464) : « Si une arme dotée du Défaut Arme d'équipe subit un Incident de
       // tir, tous les membres de son équipage sont affectés. » → CHAQUE servant APTE du poste (hors le
       // tireur, déjà frappé ci-dessus) subit le même coup (Dégâts au Bras principal, mitigés à SA fiche).
-      if (hasQuality(weapon, 'arme-d-equipe') && c.mannedPoste) {
+      if (hasQuality(weapon, 'arme-d-equipe', catalogue) && c.mannedPoste) {
         const servants = exposedCrew((c.mannedPoste.crewIds ?? [])
           .filter((id) => id !== c.id)
           .map((id) => porteurParId(get(), id))
           .filter((x): x is Combatant => !!x));
         for (const s of servants) {
-          const sLost = woundsFromHit(weapon, s, 'brasD', effectiveWeaponDamage(weapon, force) + units, 0, 1, c.size);
+          const sLost = woundsFromHit(weapon, s, 'brasD', effectiveWeaponDamage(weapon, force, catalogue) + units, 0, 1, c.size);
           const deLEquipage: Applique = [];
           loseWounds(s, sLost, c.id, deLEquipage);
           log.push(ligneDeTexte(tr('cf.maladresseRateLeTirEquipage', { name: nomDe(s), lost: sLost }), { rattache: true }), ...deLEquipage);
@@ -4230,13 +4213,13 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
       // l'arme subit un Incident de tir à n'importe quel moment du processus, déterminez-en les effets
       // puis faites un jet dans le tableau suivant. ») — DISTINCT de l'Incident de tir GÉNÉRIQUE d'Arme
       // d'équipe (MDG 12 l.464) déjà résolu ci-dessus.
-      if (hasQuality(weapon, 'salve')) {
-        const salve = lireSalveMisfire(des.get('salve-table')!, loadRegister(c, weapon).chambered ?? 0);
+      if (hasQuality(weapon, 'salve', catalogue)) {
+        const salve = lireSalveMisfire(des.get('salve-table')!, loadRegister(c, weapon).chambered ?? 0, catalogue);
         log.push(ligneDeTexte(tr('cf.salveDArtillerieIncident', { entry: salve.label }), { rattache: true }));
         // « La pièce d'artillerie est détruite » (AA 10 l.274-276) : la Sauvegarde Solide de la Maladresse
         // qui a tenu la couvre (#1508, 2026-09-26 ; #1764, 2026-09-27).
         if (salve.destroyed && (casse === 'sauvee' || casse === 'imperdable')) log.push(ligneDeTexte(tr('cf.salveDArtillerieCouverte', { weapon: weapon.label }), { rattache: true }));
-        const salveCrew = [c, ...(hasQuality(weapon, 'arme-d-equipe') && c.mannedPoste
+        const salveCrew = [c, ...(hasQuality(weapon, 'arme-d-equipe', catalogue) && c.mannedPoste
           ? exposedCrew((c.mannedPoste.crewIds ?? [])
               .filter((id) => id !== c.id)
               .map((id) => porteurParId(get(), id))
@@ -4245,7 +4228,7 @@ export function applyOups(get: Get, set: SetFn, c: Combatant, weapon: Weapon, r:
         for (let i = 0; i < salve.hits; i++) {
           for (const s of salveCrew) {
             const loc: HitLocation = salve.entry.location === 'brasPrincipal' ? 'brasD' : hitLocationByShape(reverseRoll(battleRng().int(1, 100)), s.bodyShape);
-            const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force) + battleRng().int(0, 9), 0, 1, c.size);
+            const sLost = woundsFromHit(weapon, s, loc, effectiveWeaponDamage(weapon, force, catalogue) + battleRng().int(0, 9), 0, 1, c.size);
             const deLaSalve: Applique = [];
             loseWounds(s, sLost, c.id, deLaSalve);
             log.push(ligneDeTexte(tr('cf.salveDArtillerieTouche', { name: nomDe(s), lost: sLost, loc: locationLabel(loc, s.bodyShape) }), { rattache: true }), ...deLaSalve);
@@ -4276,13 +4259,14 @@ function armeDeLaCasse(get: Get, casse: PendingCasseDArme): Weapon | undefined {
  *  elle qui dit quelle demande CETTE étape sert (la première non servie, comme à l'ouverture). */
 function demandesDeLaCasse(get: Get, casse: PendingCasseDArme): DemandeDeCasse[] {
   const reprise = casse.reprise;
+  const { catalogue } = get();
   if (reprise.mode === 'piegeALame') {
     const porteur = porteurParId(get(), reprise.bt.attackerId);
     const lame = porteur?.weapons.find((w) => w.uid === reprise.bt.weaponUid);
-    return porteur && lame ? desDeBrisDeLame(porteur, lame) : [];
+    return porteur && lame ? desDeBrisDeLame(porteur, lame, catalogue) : [];
   }
   const c = porteurParId(get(), reprise.actorId);
-  return c ? desDOups(c, reprise.weapon, reprise.r) : [];
+  return c ? desDOups(c, reprise.weapon, reprise.r, catalogue) : [];
 }
 
 /**
@@ -8387,7 +8371,9 @@ export function cloreLeCombatQuitte(get: Get, set: SetFn): boolean {
  * l'autre », acquittée par « Continuer/Terminer ») plutôt qu'une ligne noyée. `defenderSL` = le DR PROPRE du
  * jet résolu (la marge nette se recompose avec `bt`). */
 export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: BladeTrapFreeze, defenderSL: number, des: Map<string, number> = new Map()): SignalDeSuite {
-  const attacker = porteurParId(get(), bt.attackerId);
+  const etat = get();
+  const { catalogue, forgerUnId } = etat;
+  const attacker = porteurParId(etat, bt.attackerId);
   if (!attacker || isOutOfAction(attacker)) return undefined;
   const drop = attacker.weapons.find((w) => w.uid === bt.weaponUid);
   if (!drop) return undefined;
@@ -8399,16 +8385,16 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     // Succès Stupéfiant : la lame est BRISÉE, à moins qu'elle ne possède l'Atout Incassable (l.280).
     // Sa Sauvegarde Solide (LDB 60 l.30) est un dé COMME UN AUTRE : il part à la porte AVANT toute
     // mutation, et la reprise ré-entre ici avec lui. Le DÉSARMEMENT, lui, ne dépend pas de ce dé.
-    const reste = desDeBrisDeLame(attacker, drop).filter((d) => !des.has(d.cle));
+    const reste = desDeBrisDeLame(attacker, drop, catalogue).filter((d) => !des.has(d.cle));
     if (reste.length) {
-      ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } });
+      ouvrirDeDeCasse(set, attacker, reste[0], { des: [...des], reprise: { mode: 'piegeALame', defenderId: defender.id, bt, defenderSL } }, catalogue);
       return MAIN_RENDUE;
     }
     // L'ISSUE fait foi, jamais l'état de `drop` : sur un porteur à `ItemInstance`, la casse est portée
     // par l'item et `recomputeLoadout` reconstruit `attacker.weapons` — le `Weapon` tenu ici est alors
     // une lecture PÉRIMÉE, qui dirait « résiste » d'une lame brisée.
-    usee = wearActiveWeapon(attacker, drop, true, des.get('piege-a-lame-solide'));
-    usure.push(...ditLUsure(drop, usee));
+    usee = wearActiveWeapon(attacker, drop, true, des.get('piege-a-lame-solide'), catalogue);
+    usure.push(...ditLUsure(drop, usee, catalogue));
     line = usee.issue === 'brisee'
       ? tr('cf.lameBrisee', { name: nomDe(attacker), weapon: drop.label })
       : tr('cf.lameResiste', { weapon: drop.label, name: nomDe(attacker) });
@@ -8416,7 +8402,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     line = tr('cf.armeLachee', { name: nomDe(attacker), weapon: drop.label });
   }
   const brisee = usee?.issue === 'brisee';
-  const retenue = brisee ? undefined : ganteletRetient(attacker, drop);
+  const retenue = brisee ? undefined : ganteletRetient(attacker, drop, catalogue);
   if (retenue) {
     pushDisplay(set, { id: idDansLaSequence(get, `cons-issue-du-piege-a-lame-${defender.id}`, 'combat'), kind: 'issueDuPiegeALame', actorId: defender.id, icon: 'action/se-defendre', label: tr('cf.libelleDuPiegeALame'), outcome: recapDe([...usure, ligneDeTexte(tr('op.ganteletRetient', { name: nomDe(attacker), item: drop.label, mod: retenue.testMod }))]),
       ...(usee ? { faits: [usee] } : {}) });
@@ -8425,7 +8411,7 @@ export function applyBladeTrap(get: Get, set: SetFn, defender: Combatant, bt: Bl
     checkBattleOver(get, set);
     return undefined;
   }
-  const tombe = laisserTomber(attacker, drop, get().forgerUnId);
+  const tombe = laisserTomber(attacker, drop, forgerUnId, catalogue);
   if (tombe) crochetDuSol(get, set).onLacher(attacker, tombe);
   // Étape d'AFFICHAGE empilée (comme un Coup Critique) : visible « l'un sous l'autre », acquittée par le
   // joueur. `actorId` = le défenseur piégeur (propriétaire de la modale en coop). Applier muet (préserve `outcome`).
@@ -10127,9 +10113,6 @@ export const GENRES_D_ETAPE = [
 ] as const;
 /** Les genres d'étape à pli que ce module déclare (table `plis`). */
 export const PLIS = ['deviation'] as const satisfies readonly (typeof GENRES_D_ETAPE)[number][];
-/** Les tables tirables que ce module déclare (table `tablesTirables`). */
-export const TABLES_TIRABLES = [TABLE_SALVE_MISFIRE] as const;
-
 /** Les genres d'étape que ce module produit SANS applier : l'hôte ou le jet les traite (`GenreHote`). */
 export const GENRES_HOTES = ['jetDAttaque', 'jetDeDefense', 'jetDeMaladresse', 'desengagement', 'incantation'] as const;
 
@@ -10402,18 +10385,7 @@ export const TABLES = {
       return { ...step, deviation: dev, ...(step.options ? { reveal } : {}) };
     },
   } satisfies PartDeTable<'plis', typeof PLIS>,
-  tablesTirables: {
-    /** La TABLE des Incidents de Tir d'Artillerie par Salve dans les tables tirables (AA 10 l.270-277) :
-     *  MÊME donnée que le résolveur du moteur (`ARTILLERY_MISFIRE`), lue une fois par la fenêtre (la ligne
-     *  tirée) et une fois par l'application (`lireSalveMisfire`) — aucune transcription. */
-    [TABLE_SALVE_MISFIRE]: {
-      label: tr('step.salveMisfire'),
-      get die() { return artilleryMisfireDie(); },
-      rows: ARTILLERY_MISFIRE,
-      lines: (roll) => [findTableEntry(ARTILLERY_MISFIRE, roll).label],
-      entryCategory: 'artilleryMisfire',
-    },
-  } satisfies PartDeTable<'tablesTirables', typeof TABLES_TIRABLES>,
+  tablesTirables: {},
   famillesTirables: [
     memoParVersion(['criticalsTete', 'criticalsBras', 'criticalsCorps', 'criticalsJambe'], () => new Map<string, TableStepDef>(
       (Object.keys(CRIT_TABLE_IDS) as CritTableKey[]).map((key) => {
@@ -10427,13 +10399,33 @@ export const TABLES = {
         }];
       }),
     )),
-    memoParVersion('structureCriticals', () => new Map<string, TableStepDef>([[STRUCTURE_CRIT_TABLE, {
-      label: structureCriticalsLabel(),
-      die: structureCriticalsDie(),
-      rows: tableDesCritiquesDeStructure(),
-      lines: (die) => { const o = rollStructureCritical(battleRng(), die); return o.note ? [...o.log, o.note] : [...o.log]; },
-      entryCategory: 'structureCriticals',
-    }]])),
+    memoParIdentite((cat: Catalogue) => {
+      const tables = new Map<string, TableStepDef>();
+      const structure = cat['structure-criticals.json'];
+      if (structure) {
+        tables.set(STRUCTURE_CRIT_TABLE, {
+          label: dataLabel(structure.label),
+          die: structureCriticalsDie(cat),
+          rows: tableDesCritiquesDeStructure(cat),
+          lines: (die) => {
+            const { log, note } = lireCritiqueDeStructure(die, cat);
+            return note ? [...log, note] : log;
+          },
+          entryCategory: 'structureCriticals',
+        });
+      }
+      if (cat['artillery-misfire.json']) {
+        const rows = collectionDuCatalogue('artilleryMisfire', cat);
+        tables.set(TABLE_SALVE_MISFIRE, {
+          label: tr('step.salveMisfire'),
+          get die() { return artilleryMisfireDie(cat); },
+          rows,
+          lines: (die) => [findTableEntry(rows, die).label],
+          entryCategory: 'artilleryMisfire',
+        });
+      }
+      return tables;
+    }),
     memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
       miscastTables(cat).map((table) => {
         const entryCategory = categorieDesLignesDeLaTable(table.id);

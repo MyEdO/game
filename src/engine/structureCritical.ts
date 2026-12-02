@@ -1,27 +1,12 @@
-/**
- * Résolveur de Blessures critiques sur une STRUCTURE de siège (Aux Armes p.120-121) — CODE GÉNÉRIQUE lisant
- * la DONNÉE verbatim (`structure-criticals.json` via `data/structureCriticals`). Module FRÈRE de `shipCritical.ts`
- * (navire) et `critical.ts` (personnage) : il tire le d100 sur la table des Structures et rend une issue
- * STRUCTURÉE et PURE (ne mute rien — l'appelant applique). RAW : « Les Blessures Critiques ont un impact sur
- * une Structure de la même manière que les Blessures Critiques affectent un Personnage » (AA 10 l.114).
- *
- * Réutilisation stricte (pas de mécanique parallèle) :
- *  - les Blessures SUPPLÉMENTAIRES perdues par la Structure sont rendues en **`GameOp`** (`wounds`, mode par
- *    défaut → ignore BE/PA, comme un Critique de personnage), appliquées par `applyOps` ;
- *  - `findTableEntry` pour le lookup d100 (même brique que `critical.ts`/`shipCritical.ts`).
- * Les effets sur les PERSONNES présentes sur/sous la Structure (débris = Bonus d'Endurance, Tests
- * d'Athlétisme, perte de couvert) sont RENDUS verbatim en `note` (la boucle de combat connaît occupants/couvert).
- */
-import { rollDice, type RNG } from './dice';
-import { findTableEntry, tableOuverte } from './tables';
-import { memoParVersion } from '../data/versionDataset';
+import { findTableEntry } from './tables';
 import type { GameOp } from './ops';
-import { STRUCTURE_CRITICALS, structureCriticalsDie, type StructureCritEntry } from '../data/structureCriticals';
+import type { Catalogue, EntreeDuDataset } from '../data/schemas/catalogue/catalogue';
+import { tableDesCritiquesDeStructure } from '../data/schemas/catalogue/structureCriticals';
 import { t } from '../i18n';
 import type { PlayerText } from '../i18n/playerText';
 
 export interface StructureCriticalResolved {
-  entry: StructureCritEntry;
+  entry: EntreeDuDataset<'structureCriticals'>;
   /** id STABLE du Critique (slug) — pour toute logique/réf ; `label` reste l'affichage. */
   id: string;
   label: string;
@@ -37,16 +22,10 @@ export interface StructureCriticalResolved {
   log: string[];
 }
 
-/** La table telle que `findTableEntry` la lit : « 96 ou plus » (AA 10 l.127) ouvert par `tableOuverte`. */
-export const tableDesCritiquesDeStructure = memoParVersion('structureCriticals', () => tableOuverte(STRUCTURE_CRITICALS));
-
-/** AA 10 l.112-127 */
-export function rollStructureCritical(rng: RNG, forcedRoll?: number): StructureCriticalResolved {
-  const roll = forcedRoll ?? rollDice(structureCriticalsDie(), rng);
-  const entry = findTableEntry(tableDesCritiquesDeStructure(), roll);
+/** AA 10 l.116-127 */
+export function lireCritiqueDeStructure(roll: number, cat: Catalogue): StructureCriticalResolved {
+  const entry = findTableEntry(tableDesCritiquesDeStructure(cat), roll);
   const extra = entry.wounds ?? 0;
-  // Blessures supplémentaires → op `wounds` en MODE PAR DÉFAUT (ignore BE+PA) : c'est une perte de PB issue de
-  // la table de Critiques, pas un coup d'arme. Rien pour une Triviale (0) ni un Effondrement (destruction directe).
   const ops: GameOp[] = !entry.destroyed && extra > 0 ? [{ op: 'wounds', amount: extra }] : [];
   const log = [
     t('structCrit.line', {

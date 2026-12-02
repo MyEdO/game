@@ -8,6 +8,9 @@ import type { Combatant, Weapon } from '../engine/types';
 import { hydratePoste, recomputeLoadout } from '../engine/items';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { texteDe } from '../engine/journal.testkit';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { tableStepDef } from './cascade';
+import { TABLE_SALVE_MISFIRE } from '../engine/artilleryMisfire';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -54,6 +57,40 @@ const setup = (chef: Combatant, aide?: Combatant) => {
 };
 
 describe('Incident de Tir d’Artillerie par Salve (AA 10 l.270-277) — branchement `applyOups`', () => {
+  it('la porte, la ligne affichée et la reprise utilisent la table du catalogue de la partie', () => {
+    const chef = mkHero('chef');
+    const { get, set } = setup(chef);
+    const avant = get().catalogue;
+    const doc = avant['artillery-misfire.json']!;
+    banc.recomposer(catalogueDeTest({
+      ...livreDe(avant),
+      'artillery-misfire.json': {
+        ...doc,
+        die: { n: 1, sides: 6 },
+        entries: [
+          { ...doc.entries[0], max: 5 },
+          {
+            ...doc.entries[doc.entries.length - 1],
+            min: 6, max: 6,
+            label: 'Tir perdu du catalogue témoin',
+            note: 'Le projectile s’égare près du rempart témoin.',
+          },
+        ],
+      },
+    }));
+    const arme = { ...salveGun, chambered: 5 };
+    expect(applyOups(get, set, chef, arme, { roll: 44, kind: 'misfire', label: 'Incident de Tir !' })).toBe(MAIN_RENDUE);
+    expect(tableStepDef(TABLE_SALVE_MISFIRE, get().catalogue)?.die).toEqual({ n: 1, sides: 6 });
+    expect(tableStepDef(TABLE_SALVE_MISFIRE, avant)?.die).toEqual({ n: 1, sides: 10 });
+    const step = etapeCourante()!;
+    get().jetImposerLeResultat('cascadeTirage', 6, step.id);
+    expect(etapeCourante()?.table?.result).toMatchObject({ id: 'tir-perdu', lines: ['Tir perdu du catalogue témoin'] });
+    get().jetValider('cascade');
+    const log = get().battle!.log.map((l) => texteDe(l.entree)).join(' | ');
+    expect(log).toContain('Tir perdu du catalogue témoin');
+    expect(log).toContain('Le projectile s’égare près du rempart témoin.');
+  });
+
   it("arme à Atout Salve : le tireur encaisse ET journalise l'Incident par Salve en plus du misfire générique", () => {
     const chef = mkHero('chef');
     const { get, set } = setup(chef);

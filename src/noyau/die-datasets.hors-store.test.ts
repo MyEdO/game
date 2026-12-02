@@ -1,27 +1,22 @@
 import { describe, expect, it, vi } from 'vitest';
-import artilleryMisfireJson from '../data/artillery-misfire.json';
-import { artilleryMisfireDie } from '../data/artilleryMisfire';
+import { artilleryMisfireDie } from '../data/schemas/catalogue/artilleryMisfire';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { deDeTirageDe } from '../data/schemas/rangees';
 import { RIVER_CRIT_SET } from '../data/shipCriticals';
 import { sousLeDe } from '../data/deDeLaTable.testkit';
 import { rollShipCritical } from '../engine/shipCritical';
-import { rollStructureCritical } from '../engine/structureCritical';
+import { catalogueDuBanc } from './banc.testkit';
+
+const base = catalogueDuBanc();
+const salve = base['artillery-misfire.json']!;
 
 describe('dés authorés des tables — câblage aux lecteurs', () => {
   it('la Salve refuse un dé multiple à sa porte', () => {
-    sousLeDe('artilleryMisfire', { n: 2, sides: 10 }, () => {
-      expect(() => artilleryMisfireDie()).toThrow('exige un dé unique : 2d10');
-    });
+    const cat = catalogueDeTest({ 'artillery-misfire.json': { ...salve, die: { n: 2, sides: 10 } } });
+    expect(() => artilleryMisfireDie(cat)).toThrow('exige un dé unique : 2d10');
   });
   it('la Salve expose le dé authoré à sa porte', () => {
-    expect(artilleryMisfireDie()).toEqual(deDeTirageDe(artilleryMisfireJson));
-  });
-  it('le critique de structure tire le dé authoré', () => {
-    sousLeDe('structureCriticals', { n: 1, sides: 6 }, () => {
-      const int = vi.fn(() => 3);
-      rollStructureCritical({ int });
-      expect(int).toHaveBeenCalledExactlyOnceWith(1, 6);
-    });
+    expect(artilleryMisfireDie(base)).toEqual(deDeTirageDe(salve));
   });
   it('le critique de navire tire le dé authoré', () => {
     sousLeDe('shipCriticalsAvirons', { n: 1, sides: 6 }, () => {
