@@ -3607,7 +3607,7 @@
     "scene": {
      "id": "ls-quai-salzenmund"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "backdrop": {
      "id": "port"
     },
@@ -3690,7 +3690,7 @@
     "scene": {
      "id": "ls-quai-erengrad"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "backdrop": {
      "id": "port"
     },

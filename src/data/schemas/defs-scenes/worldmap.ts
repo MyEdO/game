@@ -13,7 +13,7 @@ import { proseNommee } from '../grammaire/prose';
 import { champsDAcces, META_DE_L_ACCES, refuserLAccesMuet } from '../grammaire/acces';
 import { effectSchema, refuserLeTesteurHorsDuTest, waterExposureModeSchema } from './effets';
 import { conditionCondCtxSchema } from '../grammaire/campagne';
-import { enumNomme, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
+import { enumNomme, idDeMotifSchema, idDIconeSchema, pointDuPlanSchema } from '../grammaire/valeurs';
 import { reposDAubergeSchema } from '../grammaire/hebergement';
 import { tenantDeFactionSchema } from '../grammaire/faction';
 import { LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE, routeBilletSchema, provenancesDeRouteSchema, travelModeSchema } from '../grammaire/route';
@@ -33,8 +33,8 @@ export const windDirectionSchema = enumNomme({ nord: 'Nord', sud: 'Sud', est: 'E
 /** Libellé de chaque indice de Taille d'un lieu. MSRC 13 l.44-50 */
 export const LIBELLES_DE_TAILLE: Readonly<Record<number, string>> = { 1: 'Hameau', 2: 'Village', 3: 'Ville', 4: 'Grande ville' };
 
-/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses deux porteurs, le port
- *  (`portProfileSchema`) et le lieu sans port (`mapPlaceSchema`). Le MDG n'imprime AUCUNE échelle : son Index des ports
+/** Indice de Taille d'un lieu (`LIBELLES_DE_TAILLE`), MSRC 13 l.44-50 : un nœud pour ses trois porteurs, le port
+ *  (`portProfileSchema`), le lieu sans port (`mapPlaceSchema`) et le lieu du Codex (`defs/locations.ts`). Le MDG n'imprime AUCUNE échelle : son Index des ports
  *  emploie celle-ci — mesuré 2026-09-01, 39/39 ports de `naval-ports.json` dans 1..4 ; `MDG 15 l.249`. */
 export const tailleDuLieuSchema = z.number().int().min(1).max(4);
 
@@ -150,8 +150,8 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   pos: pointDuPlanSchema,
   scene: ref(SCENES_DU_PROJET),
   entry: z.string().optional(),
-  /** Icône du médaillon (id du registre `src/data/schemas/icons`), défaut `navigation/point-d-entree`. */
-  icon: idDIconeSchema.optional(),
+  /** Symbole du lieu (id du registre `src/data/schemas/motifs`), surcharge celui de sa Taille (`motifDuLieu`). */
+  motif: idDeMotifSchema.optional(),
   /** Taille d'un lieu SANS port ; absente : le lieu n'est pas une agglomération. */
   taille: tailleDuLieuSchema.optional(),
   /** Richesse d'un lieu SANS port (`richesseDuLieuSchema`), MSRC 13 l.52-60 et l.150-156. */
@@ -171,7 +171,7 @@ export const mapPlaceSchema = ouvrirPortees(proseNommee(nommerChamps(z.strictObj
   couvre: couvreSchema.optional(),
   tenant: tenantDeFactionSchema.optional(),
   presences: refs('faction').optional(),
-}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, icon: { label: "icône" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
+}), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, pos: { label: "position" }, scene: { label: "scène" , texte: { regime: "technique"} }, entry: { label: "entrée" , texte: { regime: "technique"} }, motif: { label: "symbole" , texte: { regime: "technique"} }, taille: { label: "taille" }, richesse: { label: "richesse" }, port: { label: "port" }, amarrage: { label: "amarrage" }, constructeurDeBateaux: { label: "compétence du constructeur de bateaux" }, materiauxCaleSeche: { label: "matériaux pour le groupe" }, market: { label: "marché" }, services: { label: "services" }, poi: { label: "points d’intérêt" }, backdrop: { label: "fond" }, when: { label: "condition" }, couvre: { label: "entrées couvertes" , texte: { regime: "technique"} }, tenant: { label: "tenant" }, presences: { label: "factions présentes" , texte: { regime: "technique"} } }), 'worldMap.places[].prose').superRefine((lieu, ctx) => {
   if (lieu.taille !== undefined && lieu.port !== undefined)
     ctx.addIssue({ code: 'custom', path: ['taille'], message: 'un lieu à port tient sa taille de son port : « taille » ne s’y pose pas.' });
   if (lieu.market !== undefined && lieu.taille === undefined && lieu.port === undefined)
@@ -329,8 +329,6 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
     id: z.string(),
     label: z.string(),
     params: worldMapParamsSchema.optional(),
-    /** Image de fond : présente ⇒ les lieux sont rendus à leurs `pos` EXACTS (aucun déchevauchement). */
-    background: z.string().optional(),
     places: listeCle(mapPlaceSchema, 'id'),
     routes: listeCle(mapRouteSchema, 'id'),
   })
@@ -361,4 +359,4 @@ export const worldMapSchema = nommerChamps(ouvrirPortees(z
         else lieuDuPoi.set(poi.id, lieu.id);
       });
     });
-  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, background: { label: "arrière-plan" , texte: { regime: "technique"} }, places: { label: "lieux" }, routes: { label: "routes" } });
+  }), [LIEUX_DE_LA_CARTE, ROUTES_DE_LA_CARTE]), { id: { label: "identifiant" , texte: { regime: "technique"} }, label: { label: "libellé" , texte: { regime: "designation"} }, params: { label: "paramètres" }, places: { label: "lieux" }, routes: { label: "routes" } });

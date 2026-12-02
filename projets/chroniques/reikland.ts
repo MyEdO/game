@@ -89,22 +89,24 @@ const POSITIONS: Readonly<Record<string, { x: number; y: number }>> = {
   'tertre-de-krell': { x: 48.7, y: 66.0 },
 };
 
-/** La Taille de chaque lieu que l'index géographique du Reikland porte. MSRC 13 l.183-270 */
-const TAILLES: Readonly<Record<string, number>> = {
-  altdorf: 4,
-  auerswald: 3,
-  blutroch: 2,
-  bogenhafen: 3,
-  'chateau-grauenberg': 2,
-  'chateau-reikguard': 3,
-  diesdorf: 2,
-  dunkelberg: 3,
-  eilhart: 3,
-  grunburg: 3,
-  kemperbad: 3,
-  ubersreik: 3,
-  walfen: 2,
-  weissbruck: 2,
+/** Le symbole des lieux dont la nature n'est pas une Taille, relevée sur la carte de garde de la 5e (MyEdO/game#5620)
+ *  ou au livre. MyEdO/game#5628 */
+const MOTIFS: Readonly<Record<string, NonNullable<WorldMap['places'][number]['motif']>>> = {
+  altdorf: 'lieu/capitale', // carte de garde de la 5e, MyEdO/game#5620 : « ville à cartouche (grand écu impérial) »
+  'cercle-de-pierres-noires': 'lieu/cercle', // carte de garde de la 5e, MyEdO/game#5620 : « cercle de pierres »
+  'chateau-drachenfels': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « château »
+  'chateau-grauenberg': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « château » ; MSRC 13 l.258
+  'chateau-reikguard': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « château » ; MSRC 13 l.207
+  'chateau-wittgenstein': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « château » ; MSR 09 l.8
+  drachenberg: 'relief/montagne', // LDB 52 l.65
+  'fort-du-sang': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « forteresse »
+  'grand-hospice': 'lieu/monastere', // carte de garde de la 5e, MyEdO/game#5620 : « hospice »
+  helspire: 'lieu/tour', // carte de garde de la 5e, MyEdO/game#5620 : « tour »
+  'manoir-steirlich': 'lieu/chateau', // carte de garde de la 5e, MyEdO/game#5620 : « manoir »
+  'monastere-de-la-parole-sacree': 'lieu/monastere', // carte de garde de la 5e, MyEdO/game#5620 : « monastère »
+  'pierres-chantantes': 'lieu/cercle', // carte de garde de la 5e, MyEdO/game#5620 : « pierres levées »
+  'tertre-de-krell': 'lieu/tombe', // carte de garde de la 5e, MyEdO/game#5620 : « tertre »
+  'tour-noire': 'lieu/tour', // carte de garde de la 5e, MyEdO/game#5620 : « tour »
 };
 
 /** Chaque lien de la carte, de sa nature, d'un lieu à l'autre, et ses km ; le passage par un carrefour ou par un lieu
@@ -212,16 +214,20 @@ const LIENS: readonly (readonly [keyof typeof NATURES, string, string, number])[
 /** La scène de rencontre du lieu `lieu`. */
 const sceneDuLieu = (lieu: string): string => `rencontre-${lieu}`;
 
-/** La carte du Reikland et la scène de rencontre de chacun de ses lieux, nommés au Codex des lieux de `cat`. */
+/** La carte du Reikland et la scène de rencontre de chacun de ses lieux, nommés au Codex des lieux de `cat` qui porte leur Taille. */
 export function reikland(cat: Catalogue): { carte: WorldMap; scenes: Scene[] } {
   const codex = cat['locations.json'] ?? [];
-  const lieux = Object.entries(POSITIONS).map(([id, pos]) => ({
-    id: idDeLieuSchema.parse(id),
-    label: garanti(codex.find((l) => l.id === id), id, 'lieu du Codex').label,
-    pos,
-    ...(TAILLES[id] !== undefined && { taille: TAILLES[id] }),
-    scene: { id: sceneDuLieu(id) },
-  }));
+  const lieux = Object.entries(POSITIONS).map(([id, pos]) => {
+    const entree = garanti(codex.find((l) => l.id === id), id, 'lieu du Codex');
+    return {
+      id: idDeLieuSchema.parse(id),
+      label: entree.label,
+      pos,
+      ...(entree.taille !== undefined && { taille: entree.taille }),
+      ...(MOTIFS[id] !== undefined && { motif: MOTIFS[id] }),
+      scene: { id: sceneDuLieu(id) },
+    };
+  });
   return {
     carte: {
       id: 'reikland',

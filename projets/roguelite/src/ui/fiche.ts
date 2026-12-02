@@ -13,6 +13,7 @@ import {
   libelleDeCarac,
   nomDeCarriere,
   PAS,
+  planDuNiveau,
   prixDuSort,
   protection,
   talentsAcquis,
@@ -108,10 +109,11 @@ function niveauSuivant(e: J.PartieDuRoguelite, h: J.Heros, o: Offres): string {
     ${achat({ verbe: `Passer ${suivant.titre}`, prix: suivant.cout, avoir: h.c.xp ?? 0, attrs: `data-a="niveau" data-id="${h.c.id}"`, refus })}`;
 }
 
-/** Le plan conseillé en un clic (`J.planVersLeNiveau`) : son total, et en aperçu ses étapes ; fermé avec sa raison
- *  quand les PX ne paient pas sa première étape. */
+/** Le plan conseillé en un clic (`planDuNiveau` sous `J.selectionDuRoguelite`) : son total, et en aperçu ses étapes ;
+ *  fermé avec sa raison quand les PX ne paient pas sa première étape. */
 function planConseille(h: J.Heros): string {
-  const { etapes, total } = J.planVersLeNiveau(h);
+  const etapes = planDuNiveau(h.c, J.selectionDuRoguelite(h));
+  const total = etapes.reduce((s, x) => s + x.cout, 0);
   if (!etapes.length) return '';
   const xp = h.c.xp ?? 0;
   const ligne = (x: EtapeDuPlan) => `${x.genre === 'carac' ? libelleDeCarac(x.id).abr : x.label}${x.genre === 'carac' || x.genre === 'competence' ? ` +${x.points}` : ''} · ${x.cout} PX`;

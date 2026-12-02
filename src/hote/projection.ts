@@ -58,7 +58,7 @@ import {
   type AreteDessinee,
   type Scene,
   type CarteEnVue,
-  type MondeEnVue,
+  type PlanMisEnPage,
   type Catalogue,
   type DayPhaseId,
   type ImperialDate,
@@ -216,8 +216,8 @@ export interface Projection {
   voyage: VoyageEnVue | null;
   /** La carte du monde qui tient la main (`carteEnVue`), `null` sans elle. */
   carte: CarteEnVue | null;
-  /** Le monde de la carte de la partie, hors de toute fenêtre (`mondeEnVue`), `null` sans carte. */
-  monde: MondeEnVue | null;
+  /** Le plan mis en page de la carte de la partie, hors de toute fenêtre (`mondeEnVue`), `null` sans carte. */
+  monde: PlanMisEnPage | null;
   /** Le récit du trajet qui tient la main (`recitEnVue`), `null` sans lui. */
   recit: RecitEnVue | null;
   /** La nuit à régler (`reposEnVue`), `null` hors du repos. */

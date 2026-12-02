@@ -88,9 +88,10 @@
 .ecran-de-la-bande .bande { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .ecran-de-la-bande .sequelles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .carte-du-monde { display: block; width: 100%; height: auto; }
-.carte-du-monde .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; }
-.carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; }
+.carte-du-monde .route { stroke: var(--laiton); stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.carte-du-monde .lieu circle { fill: var(--rouille); stroke: var(--or-eclat); stroke-width: 2; vector-effect: non-scaling-stroke; }
 .carte-du-monde .lieu.ici circle { fill: var(--or-eclat); }
-.carte-du-monde .lieu text { font-family: "Fell", serif; font-size: 14px; text-anchor: middle; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); stroke-width: 3px; }
+.carte-du-monde .lieu text { font-family: "Fell", serif; dominant-baseline: text-before-edge; fill: var(--ivoire); paint-order: stroke; stroke: var(--lit); }
 .carte-du-monde .lieu .tenant { font-family: "Fell SC", serif; fill: var(--or-eclat); }
 .carte-du-monde .lieu .compagnie { font-style: italic; fill: var(--creme-2); }
+.carte-du-monde .lieu.capitale .nom { font-family: "Fell SC", serif; text-transform: uppercase; fill: var(--carte-encre); stroke: var(--carte-parchemin); }

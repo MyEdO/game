@@ -355,9 +355,9 @@ export function flowRestant(entId: string, action: { id: string; flow: Flow }, f
  *  vient d'ENTRER. Seul appelant : la pose du groupe en exploration (`poserLeGroupe`) — ni le combat, ni l'entrée de scène
  *  (`quitterLaScene`/`lancerLaScene`) sans premier pas ne jouent un déclencheur. */
 export function checkTriggers(get: Get, set: SetFn) {
-  const { scene, partyPos, flags } = get();
+  const { scene, partyPos, flags, catalogue } = get();
   if (!scene) return;
-  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get())).filter((trig) => !flags[`__trigger_${trig.id}`]
+  const dansLaZone = triggersEnJeu(scene, () => computeStateVisible(get()), catalogue).filter((trig) => !flags[`__trigger_${trig.id}`]
     && inRect(partyPos, trig.rect) && (trig.rect.z ?? 0) === (partyPos.z ?? 0));
   for (let i = 0; i < dansLaZone.length; i++) {
     const trig = dansLaZone[i];
@@ -601,9 +601,9 @@ export type SignalDeSuite = typeof MAIN_RENDUE | undefined;
  * conséquence se dit, et il n'y a aucune suite à confier.
  *
  * Exceptions nommées, toutes deux une avance du CURSEUR de la cascade après l'appel :
- * - `advanceCombatJet` (`jetValider('attaque')`). Seul l'hôte au curseur retient le curseur (`cascade.stepReady`) ;
- *   un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la cascade, et le curseur avance
- *   DESSUS (`combatFlow.ts` `advanceCombatJet`).
+ * - la suite d'une sortie d'hôte (`cascade.sortirDeLHote`, `jetValider('attaque')` et `jetValider('defense')`,
+ *   #5636) : un coup suspendu sur une ÉTAPE (sauvegarde, Déviation) l'a poussée dans la fenêtre d'insertion de
+ *   l'hôte, et le curseur avance DESSUS.
  * - la validation qui clôt l'étape COURANTE (`jetValider('maladresse')`, la Maladresse) : l'après-coup qui tient
  *   la main a poussé ses étapes DERRIÈRE elle, et le curseur avance dessus.
  *

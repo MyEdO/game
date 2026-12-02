@@ -121,7 +121,6 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
     // Ruban fluvial schématique : x croît amont→aval, y ondule (sans chevauchement des médaillons).
     pos: { x: Math.round(6 + (i / (RIVER_ORDER.length - 1)) * 88), y: Math.round(34 + 20 * Math.sin(i * 0.8)) },
     scene: { id: `quai-${e.id}` },
-    icon: 'scenario/port',
     taille: e.taille,
     richesse: e.r!,
     market: reikMarket(e),
@@ -132,6 +131,7 @@ function construireReik(cat: Catalogue): { scenes: Scene[]; carte: WorldMap } {
   places.find((p) => p.id === placeIdOf(START_ID))!.amarrage = 'simple';
   const altdorf = places.find((p) => p.id === placeIdOf(SELL_ID))!;
   altdorf.amarrage = 'cale-seche';
+  altdorf.motif = 'lieu/capitale';
   altdorf.constructeurDeBateaux = 65;
   altdorf.materiauxCaleSeche = true;
 

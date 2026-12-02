@@ -2,6 +2,7 @@
 ## son id, ou ceux qu'il nomme en liste, ou celui
 ## que la scène nomme elle-même (`nomme`, le dé d'un jet), tracés l'un sur l'autre dans l'ordre (les couches d'un paysage),
 ## lu au catalogue des dessins (`CATALOGUE`, déposé à la construction, `hotes/godot/asset/dessins.ts`), tracé aux
+## teintes de sa famille quand elle en porte (`teintes` : la couleur de chaque jeton `var(--<jeton>)`, #5626), puis aux
 ## couleurs du thème (`Dessin` : `encre` pour `currentColor`, puis la couleur du nom de chaque jeton `var(--<jeton>)`,
 ## ses tirets en soulignés) et posé en texture sur l'image qui le porte, son parent, à la finesse de sa taille
 ## (`MiseEnPage.echelle_de_dessin`), ou en icône du bouton qui le porte, à la taille de son icône (`icon_max_width`). Un dessin tracé à une taille ne se retrace pas. Le catalogue et les tracés servent
@@ -49,21 +50,25 @@ static func trace(type: String, couches: Array, echelle: float) -> ImageTexture:
 	return _traces[cle]
 
 
-## La famille `type` du catalogue des dessins (`icone`, `fond`, `paysage`, `cadre`), lu une fois.
+## La famille `type` du catalogue des dessins (`icone`, `fond`, `paysage`, `cadre`, `motif`), lu une fois.
 static func famille_du_catalogue(type: String) -> Dictionary:
 	if _catalogue.is_empty():
 		_catalogue = JSON.parse_string(FileAccess.get_file_as_string(CATALOGUE))
 	return _catalogue[type]
 
 
-## Le `dessin` d'une `famille` du catalogue tracé à `echelle`, aux couleurs `Dessin` du thème du projet, seul à les porter.
+## Le `dessin` d'une `famille` du catalogue tracé à `echelle`, aux `teintes` de la famille quand elle en porte, puis aux
+## couleurs `Dessin` du thème du projet.
 static func tracer(famille: Dictionary, dessin: String, echelle: float) -> ImageTexture:
+	var teintes: Dictionary = famille.get("teintes", {})
+	for jeton in teintes:
+		dessin = dessin.replace("var(--%s)" % jeton, teintes[jeton])
 	var theme := ThemeDB.get_project_theme()
 	dessin = dessin.replace("currentColor", "#" + theme.get_color(&"encre", TYPE).to_html(false))
 	for jeton in theme.get_color_list(TYPE):
 		dessin = dessin.replace("var(--%s)" % jeton.replace("_", "-"), "#" + theme.get_color(jeton, TYPE).to_html(false))
 	if dessin.contains("var(--"):
-		push_error("dessin : un jeton sans couleur au thème (%s) dans %s" % [TYPE, dessin.substr(dessin.find("var(--"), 24)])
+		push_error("dessin : un jeton sans teinte de sa famille ni couleur au thème (%s) dans %s" % [TYPE, dessin.substr(dessin.find("var(--"), 24)])
 	var image := Image.new()
 	image.load_svg_from_string('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d">%s</svg>' % [famille.largeur, famille.hauteur, dessin], echelle)
 	return ImageTexture.create_from_image(image)

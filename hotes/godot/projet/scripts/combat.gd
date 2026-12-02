@@ -48,8 +48,9 @@ extends Node
 ## autre intention à `jouer`), chaque `Saisie` lit la valeur d'un formulaire, et une zone imbriquée y montre le champ
 ## que sa `source` nomme. L'icône (`icone`) et le fond (`fond`) ne portent que l'id de leur dessin : `Dessin`
 ## (`projet/scripts/dessin.gd`) le lit au catalogue que la construction dépose une fois dans le projet
-## (`art/dessins.json`, `hotes/godot/asset/dessins.ts`) et le trace aux couleurs du thème. Le plan (`plan`) est le seul
-## composant qui se dessine : son contrôle `Plan` (`projet/scripts/plan.gd`) trace chaque trait d'un point à l'autre et
+## (`art/dessins.json`, `hotes/godot/asset/dessins.ts`) et le trace aux teintes de sa famille quand elle en porte, puis
+## aux couleurs du thème. Le plan (`plan`) est le seul composant qui se dessine : son contrôle `Plan`
+## (`projet/scripts/plan.gd`) trace chaque trait d'un point à l'autre et
 ## chaque point à sa place dans le contrôle, chacun à la couleur de son ton, et pose sous chaque point son composant
 ## (`point` : son nom, puis ses éléments). Le `detail` d'une puce ou d'une ligne se pose sur sa `Bulle`
 ## (`projet/scripts/bulle.gd`), qui couvre le composant et montre au survol la bulle du thème repliée au mot. Les héros

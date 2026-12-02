@@ -1,46 +1,132 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { idDeLieuSchema } from '../../src/noyau';
-import { dessinerLaCarte, type MondeAMontrer } from './carte';
+import { LARGEUR_DU_SYMBOLE } from '../../src/noyau';
+import { bornerLaVue, dessinerLaCarte, viewBoxDeLaVue, type MondeAMontrer, type MotifsDuProjet, type VueDeLaCarte } from './carte';
 
-/** Trois lieux en chaîne, le bourg tenu par une faction où se tient une compagnie. */
-const lieu = (id: string, nom: string, x: number, y: number) => ({ id, nom, x, y, ici: false, trajets: [] });
+type Lieu = MondeAMontrer['lieux'][number];
+/** Un lieu du plan mis en page, sans symbole, bandeau, nom posé ni ligne sauf `marque`. */
+const lieu = (id: string, nom: string, x: number, y: number, marque: Partial<Lieu> = {}): Lieu => ({ id, nom, x, y, ici: false, trajets: [], etiquette: null, apparition: null, lignes: [], ...marque });
+/** Cinq lieux sur trois niveaux de zoom : le bourg nommé à droite dès le premier, son tenant et une compagnie sous lui ; le
+ *  gué jamais nommé ; la tour sous son symbole, nommée dessous au deuxième ; le fort sous le même symbole, nommé
+ *  au-dessus au troisième ; la cité sous son symbole et son bandeau, nommée à gauche dès le premier. */
 const MONDE: MondeAMontrer = {
-  plan: {
-    lieux: [lieu('bourg', 'Le Bourg', 0.2, 0.3), lieu('gue', 'Le Gué', 0.5, 0.5), lieu('tour', 'La Tour', 0.8, 0.2)],
-    routes: [
-      { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
-      { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
-    ],
-  },
-  lieux: [{
-    lieu: idDeLieuSchema.parse('bourg'),
-    tenue: { tenant: { genre: 'faction', id: 'guilde', nom: 'La Guilde du Sel' }, presentes: [] },
-    compagnies: [{ id: 'lanciers', nom: 'Les Lanciers Gris' }],
-  }],
+  lieux: [
+    lieu('bourg', 'Le Bourg', 0.2, 0.3, {
+      etiquette: { dx: 0.03, dy: -0.02, ancre: 'debut' }, apparition: 0,
+      lignes: [{ genre: 'tenant', nom: 'La Guilde du Sel' }, { genre: 'compagnie', nom: 'Les Lanciers Gris' }],
+    }),
+    lieu('gue', 'Le Gué', 0.5, 0.5),
+    lieu('tour', 'La Tour', 0.8, 0.2, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: 0.05, ancre: 'milieu' }, apparition: 1 }),
+    lieu('fort', 'Le Fort', 0.7, 0.6, { symbole: 'fixture/tour/1', etiquette: { dx: 0, dy: -0.08, ancre: 'milieu' }, apparition: 2 }),
+    lieu('cite', 'La Cité', 0.4, 0.8, { symbole: 'fixture/cite/1', bandeau: true, etiquette: { dx: -0.03, dy: -0.02, ancre: 'fin' }, apparition: 0 }),
+  ],
+  routes: [
+    { route: 'bourg-gue', de: 'bourg', vers: 'gue', depuisIci: false },
+    { route: 'gue-tour', de: 'gue', vers: 'tour', depuisIci: false },
+  ],
+  symbole: LARGEUR_DU_SYMBOLE,
+  cadre: { w: 100, h: 64 },
+  niveaux: [1, 2, 4],
+  corps: 0.014,
+  corpsDuBandeau: 0.018,
+  interligne: 1.3,
+  halo: 0.2,
+  emprise: { x: 0.1, y: 0.05, largeur: 0.8, hauteur: 0.8 },
 };
 
-const racine = document.createElement('div');
-racine.innerHTML = dessinerLaCarte(MONDE);
-const lieuDe = (id: string) => racine.querySelector<SVGGElement>(`.lieu[data-lieu="${id}"]`)!;
+/** Des dessins de fixture, dans un cadre de 50 sur 40. */
+const MOTIFS: MotifsDuProjet = {
+  largeur: 50, hauteur: 40,
+  dessins: { 'fixture/tour/1': '<path class="dessin-tour" d="M0 0L50 40Z"/>', 'fixture/cite/1': '<rect class="dessin-cite" width="50" height="40"/>' },
+};
 
-describe('la carte du monde des pions (#5584)', () => {
-  it('dessine un nœud par lieu du plan, qui porte son nom', () => {
-    expect([...racine.querySelectorAll<SVGGElement>('.lieu')].map((g) => [g.dataset.lieu, g.querySelector('.nom')!.textContent]))
-      .toEqual([['bourg', 'Le Bourg'], ['gue', 'Le Gué'], ['tour', 'La Tour']]);
+/** La carte dessinée à la vue `vue`, dans un conteneur du document. */
+function carteA(vue: VueDeLaCarte) {
+  const racine = document.createElement('div');
+  racine.innerHTML = dessinerLaCarte(MONDE, MOTIFS, vue);
+  return racine;
+}
+const VUE_D_ENSEMBLE: VueDeLaCarte = { niveau: 0, centre: { x: 0.5, y: 0.5 } };
+const lieuDe = (racine: Element, id: string) => racine.querySelector<SVGGElement>(`.lieu[data-lieu="${id}"]`)!;
+const attributs = (el: Element, noms: string[]) => noms.map((a) => el.getAttribute(a));
+/** Les nombres `valeurs`, au calcul flottant près. */
+const proches = (valeurs: number[]) => valeurs.map((v) => expect.closeTo(v, 9));
+/** Les attributs `noms` de `el`, en nombres. */
+const nombres = (el: Element, noms: string[]) => noms.map((a) => Number(el.getAttribute(a)));
+/** Les quatre nombres d'une `viewBox`. */
+const boite = (viewBox: string) => viewBox.split(' ').map(Number);
+const nommes = (racine: Element) => [...racine.querySelectorAll<SVGGElement>('.lieu')].filter((g) => g.querySelector('text')).map((g) => g.dataset.lieu);
+
+describe('la vue de la carte (`bornerLaVue`, `viewBoxDeLaVue`) : une fenêtre de l’emprise, réduite du zoom du niveau (#5651)', () => {
+  it('au premier niveau, la fenêtre est l’emprise, quel que soit le centre demandé', () => {
+    expect(boite(viewBoxDeLaVue(MONDE, { niveau: 0, centre: { x: 0.9, y: 0.1 } }))).toEqual(proches([10, 3.2, 80, 51.2]));
+  });
+
+  it('à un niveau plus fort, la fenêtre se centre sur le centre demandé, réduite du zoom', () => {
+    expect(boite(viewBoxDeLaVue(MONDE, { niveau: 1, centre: { x: 0.45, y: 0.5 } }))).toEqual(proches([45 - 20, 32 - 12.8, 40, 25.6]));
+  });
+
+  it('la fenêtre reste dans l’emprise, le niveau parmi ceux du plan', () => {
+    expect(bornerLaVue(MONDE, { niveau: 1, centre: { x: 0, y: 1 } })).toEqual({ niveau: 1, centre: { x: expect.closeTo(0.3, 9), y: expect.closeTo(0.65, 9) } });
+    expect(bornerLaVue(MONDE, { niveau: 7, centre: { x: 0.5, y: 0.5 } }).niveau).toBe(2);
+  });
+});
+
+describe('la carte du monde des pions (#5584, #5642, #5651)', () => {
+  it('cadre son dessin sur la fenêtre de la vue et dit son niveau', () => {
+    const svg = carteA({ niveau: 2, centre: { x: 0.5, y: 0.5 } }).querySelector('svg.carte-du-monde')!;
+    expect([boite(svg.getAttribute('viewBox')!), svg.getAttribute('data-niveau')]).toEqual([proches([50 - 10, 32 - 6.4, 20, 12.8]), '2']);
+  });
+
+  it('dessine un nœud par lieu du plan, lisible au survol', () => {
+    const racine = carteA(VUE_D_ENSEMBLE);
+    expect([...racine.querySelectorAll<SVGGElement>('.lieu')].map((g) => g.dataset.lieu)).toEqual(['bourg', 'gue', 'tour', 'fort', 'cite']);
+    expect(lieuDe(racine, 'gue').querySelector('title')!.textContent).toBe('Le Gué');
+  });
+
+  it('nomme un lieu à partir de son niveau d’apparition seulement', () => {
+    expect([0, 1, 2].map((niveau) => nommes(carteA({ ...VUE_D_ENSEMBLE, niveau })))).toEqual([['bourg', 'cite'], ['bourg', 'tour', 'cite'], ['bourg', 'tour', 'fort', 'cite']]);
+  });
+
+  it('pose chaque nom au décalage et à l’ancre que le plan donne, décalage et corps divisés par le zoom du niveau', () => {
+    const racine = carteA({ niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    const texte = (id: string) => lieuDe(racine, id).querySelector('text')!;
+    expect([...nombres(texte('bourg'), ['x', 'y']), ...attributs(texte('bourg'), ['text-anchor']), texte('bourg').querySelector('.nom')!.textContent])
+      .toEqual([...proches([20 + 3 / 2, 19.2 - 1.28 / 2]), 'start', 'Le Bourg']);
+    expect([...nombres(texte('tour'), ['x', 'y']), texte('tour').getAttribute('text-anchor')]).toEqual([...proches([80, 12.8 + 3.2 / 2]), 'middle']);
+    expect([...nombres(texte('cite'), ['x']), texte('cite').getAttribute('text-anchor')]).toEqual([...proches([40 - 3 / 2]), 'end']);
+    expect([texte('bourg'), texte('cite')].map((t) => parseFloat(t.querySelector<SVGElement>('.nom')!.style.fontSize))).toEqual(proches([1.4 / 2, 1.8 / 2]));
+  });
+
+  it('écrit sous le nom les lignes du plan, chacune à son genre, à l’interligne du plan au corps du niveau', () => {
+    const lignes = (niveau: number) => [...lieuDe(carteA({ ...VUE_D_ENSEMBLE, niveau }), 'bourg').querySelectorAll('.tenant, .compagnie')]
+      .map((l) => [l.getAttribute('class'), l.textContent, Number(l.getAttribute('dy'))]);
+    expect(lignes(0)).toEqual([['tenant', 'La Guilde du Sel', expect.closeTo(1.4 * 1.3, 9)], ['compagnie', 'Les Lanciers Gris', expect.closeTo(1.4 * 1.3, 9)]]);
+    expect(lignes(2).map(([, , dy]) => dy)).toEqual(proches([(1.4 / 4) * 1.3, (1.4 / 4) * 1.3]));
+  });
+
+  it('pose chaque dessin une fois, et chaque lieu à symbole le cite centré sur sa position, large du symbole au niveau ; un lieu sans symbole garde son cercle', () => {
+    const racine = carteA({ niveau: 1, centre: { x: 0.5, y: 0.5 } });
+    expect([...racine.querySelectorAll('defs > symbol')].map((s) => [s.getAttribute('viewBox'), s.firstElementChild!.getAttribute('class')]))
+      .toEqual([['0 0 50 40', 'dessin-tour'], ['0 0 50 40', 'dessin-cite']]);
+    const cote = (LARGEUR_DU_SYMBOLE * 100) / 2;
+    const haut = (cote * 40) / 50;
+    const cite = (id: string) => racine.querySelector(lieuDe(racine, id).querySelector('use.symbole')!.getAttribute('href')!)!;
+    expect(nombres(lieuDe(racine, 'tour').querySelector('use.symbole')!, ['x', 'y', 'width', 'height'])).toEqual(proches([80 - cote / 2, 12.8 - haut / 2, cote, haut]));
+    expect([cite('tour').querySelector('path.dessin-tour'), cite('fort'), cite('cite').querySelector('rect.dessin-cite')]).toEqual([expect.anything(), cite('tour'), expect.anything()]);
+    expect([lieuDe(racine, 'gue').querySelector('use'), nombres(lieuDe(racine, 'gue').querySelector('circle')!, ['cx', 'r'])]).toEqual([null, proches([50, cote / 4])]);
+  });
+
+  it('marque le lieu à bandeau d’une capitale, et lui seul', () => {
+    expect([...carteA(VUE_D_ENSEMBLE).querySelectorAll<SVGGElement>('.lieu.capitale')].map((g) => g.dataset.lieu)).toEqual(['cite']);
   });
 
   it('dessine un segment par route, d’un lieu à l’autre', () => {
+    const racine = carteA(VUE_D_ENSEMBLE);
     const segments = [...racine.querySelectorAll<SVGLineElement>('line.route')];
     expect(segments.map((l) => l.dataset.route)).toEqual(['bourg-gue', 'gue-tour']);
-    const cercle = (id: string) => lieuDe(id).querySelector('circle')!;
-    expect([segments[0].getAttribute('x1'), segments[0].getAttribute('y1')]).toEqual([cercle('bourg').getAttribute('cx'), cercle('bourg').getAttribute('cy')]);
-    expect([segments[0].getAttribute('x2'), segments[0].getAttribute('y2')]).toEqual([cercle('gue').getAttribute('cx'), cercle('gue').getAttribute('cy')]);
-  });
-
-  it('nomme sous un lieu occupé son tenant et ses compagnies, et rien sous un lieu libre', () => {
-    expect(lieuDe('bourg').querySelector('.tenant')!.textContent).toBe('La Guilde du Sel');
-    expect([...lieuDe('bourg').querySelectorAll('.compagnie')].map((c) => c.textContent)).toEqual(['Les Lanciers Gris']);
-    expect(lieuDe('gue').querySelectorAll('.tenant, .compagnie')).toHaveLength(0);
+    const cercle = (id: string) => lieuDe(racine, id).querySelector('circle')!;
+    expect(attributs(segments[0], ['x1', 'y1'])).toEqual(attributs(cercle('bourg'), ['cx', 'cy']));
+    expect(attributs(segments[0], ['x2', 'y2'])).toEqual(attributs(cercle('gue'), ['cx', 'cy']));
   });
 });

@@ -243,21 +243,11 @@ export type MemoDesApproches = Map<string, ((k: string) => number | undefined) |
 // `src/noyau/monde/aiSpellValue.ts`). Les valeurs sont de la latitude d'IA, pas des règles.
 // ════════════════════════════════════════════════════════════════════════════════════════════════
 
-/** La doctrine d'id `id` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `doctrinesPorteesInconnues`). */
+/** La doctrine d'id `id` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `elaguerLePersiste`). */
 function doctrineDe(id: Id<'doctrine'>): DoctrineData {
   const d = findDoctrineById(id);
   if (!d) throw new Error(`Doctrine « ${id} » absente du catalogue des doctrines.`);
   return d;
-}
-
-/** Les ids de doctrine hors du catalogue que portent des combattants PERSISTÉS (sauvegarde, roster, export de héros),
- *  lus tels qu'ils arrivent du stockage : `[]` = le document se charge. */
-export function doctrinesPorteesInconnues(porteurs: unknown): string[] {
-  if (!Array.isArray(porteurs)) return [];
-  return porteurs.flatMap((c: { aiDoctrine?: unknown } | null) => {
-    const d = c?.aiDoctrine;
-    return d !== undefined && !(typeof d === 'string' && findDoctrineById(d)) ? [typeof d === 'string' && d ? d : JSON.stringify(d)] : [];
-  });
 }
 
 /**

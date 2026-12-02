@@ -1299,7 +1299,7 @@
     "scene": {
      "id": "barge-du-sel-quai"
     },
-    "icon": "scenario/port"
+    "motif": "lieu/port"
    },
    {
     "id": "ilot-du-sel",
@@ -1311,7 +1311,7 @@
     "scene": {
      "id": "barge-du-sel-ilot"
     },
-    "icon": "scenario/port",
+    "motif": "lieu/port",
     "when": {
      "kind": "flag",
      "expr": "sel-cap-donne"

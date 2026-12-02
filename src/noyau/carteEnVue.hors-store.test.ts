@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { catalogueDuBanc, ouvrirLeBanc, refusAuSiegeDuMonde } from './banc.testkit';
-import { carteEnVue, mondeEnVue, trajetsDepuis } from './carteEnVue';
+import { carteEnVue, mondeEnVue, motifDuLieu, trajetsDepuis } from './carteEnVue';
 import { boutonsDuVerbe } from '../hote/ecran.testkit';
 import { initialNet } from './etat';
 import { placeById, type WorldMap } from './worldMap';
@@ -13,6 +13,9 @@ import { avecLaPosition } from './compagnies';
 import { quitterLeLieu } from './lieuFlow';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { lancerLeScenario } from './lancementDeScenario';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import { fautesDuPlan } from './carteEnVue.testkit';
 
 const CAT = catalogueDuBanc();
 
@@ -97,7 +100,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   });
 });
 
-describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la tenue de chaque lieu et les compagnies qui s’y tiennent', () => {
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, et sous chaque nom son tenant nommé et les compagnies qui s’y tiennent', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
   const FERME = lieuDeTest('ferme');
@@ -125,15 +128,80 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la t
   }
 
   it('le plan de chaque lieu et de chaque route, vu de nulle part', () => {
-    const plan = monde()?.plan;
+    const plan = monde();
     expect(plan?.lieux.map((l) => [l.id, l.ici, l.trajets])).toEqual([[BOURG, false, []], [COL, false, []], [FERME, false, []]]);
     expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
   });
 
-  it('exactement les lieux tenus ou occupés : le bourg à sa faction et ses présentes, le col à la bande qui s’y tient', () => {
-    expect(monde()?.lieux).toEqual([
-      { lieu: BOURG, tenue: { tenant: { genre: 'faction', id: GUILDE, nom: 'La guilde' }, presentes: [{ id: GUILDE, nom: 'La guilde' }, { id: LIGUE, nom: 'La ligue' }] }, compagnies: [] },
-      { lieu: COL, tenue: { tenant: { genre: 'compagnie', id: 'bande', nom: null }, presentes: [] }, compagnies: [{ id: 'bande', nom: 'La bande' }] },
+  it('sous chaque nom : le bourg à sa faction nommée, le col à la bande qui s’y tient, la ferme à rien', () => {
+    expect(monde()?.lieux.map((l) => [l.id, l.lignes])).toEqual([
+      [BOURG, [{ genre: 'tenant', nom: 'La guilde' }]],
+      [COL, [{ genre: 'compagnie', nom: 'La bande' }]],
+      [FERME, []],
     ]);
+  });
+});
+
+describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Taille (MSRC 13 l.44-50)', () => {
+  it('chaque Taille, d’un lieu ou de son port, donne son symbole', () => {
+    expect([1, 2, 3, 4].map((taille) => motifDuLieu({ taille }))).toEqual(['lieu/hameau', 'lieu/village', 'lieu/ville', 'lieu/grande-ville']);
+    expect(motifDuLieu({ port: { taille: 2, richesse: 1, production: [] } })).toBe('lieu/village');
+  });
+
+  it('le symbole du lieu l’emporte sur celui de sa Taille ; sans l’un ni l’autre, aucun', () => {
+    expect([motifDuLieu({ motif: 'lieu/capitale', taille: 4 }), motifDuLieu({ motif: 'eau/marais' }), motifDuLieu({})]).toEqual(['lieu/capitale', 'eau/marais', undefined]);
+  });
+});
+
+describe('le nom de chaque lieu posé sans chevauchement à chaque niveau de zoom, et le plan cadré sur ses lieux (#5642, #5651), sur la carte du Reik marchand et sur une carte serrée', () => {
+  /** Le plan du monde, le scénario lancé par la séquence du menu, le groupe à son quai de départ. */
+  function plan() {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(fluvial, idsDeTest, banc.getState().catalogue));
+    return mondeEnVue(banc.getState())!;
+  }
+  /** Les ids des lieux nommés au niveau d'indice `n` du plan `p`. */
+  const nommesAuNiveau = (p: ReturnType<typeof plan>, n: number) => p.lieux.filter((l) => l.apparition !== null && l.apparition <= n).map((l) => l.id);
+
+  it('à chaque niveau, aucun nom ne coupe un autre nom ni le symbole d’un autre lieu, tout reste dans le cadre et dans l’emprise ; au niveau le plus fort, chaque lieu est nommé', () => {
+    const p = plan();
+    expect(p.lieux.length, 'la carte entière du Reik').toBeGreaterThan(20);
+    expect(p.niveaux).toEqual([1, 2, 4]);
+    expect(fautesDuPlan(p)).toEqual([]);
+  });
+
+  it('chaque niveau nomme au moins les lieux du précédent ; le premier, ceux du placement à un seul niveau (#5642) et Hahnbrandt, dont la boîte touche celle d’Ubersreik sans la couper', () => {
+    const p = plan();
+    expect(p.niveaux.map((_, n) => nommesAuNiveau(p, n).length)).toEqual([26, 27, 27]);
+    expect(nommesAuNiveau(p, 0).sort()).toEqual([
+      'p-altdorf', 'p-ardlich', 'p-auerswald', 'p-autler', 'p-bogenhafen', 'p-brandenburg', 'p-buchedorf', 'p-diesdorf', 'p-dunkelburg',
+      'p-eilhart', 'p-finsterbad', 'p-grunburg', 'p-hahnbrandt', 'p-herzhald', 'p-hornlach', 'p-hugeldal', 'p-jungbach', 'p-kemperbad', 'p-koch', 'p-messingen',
+      'p-rottefach', 'p-silberwurt', 'p-ubersreik', 'p-walfen', 'p-weissbruck', 'p-worlitz',
+    ]);
+  });
+
+  it('le lieu du groupe et les bouts des routes ouvertes depuis lui sont nommés dès le premier niveau', () => {
+    const p = plan();
+    const ici = p.lieux.find((l) => l.ici)!;
+    const bouts = p.routes.filter((r) => r.depuisIci).map((r) => (r.de === ici.id ? r.vers : r.de));
+    expect(bouts.length).toBeGreaterThan(0);
+    expect(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.apparition]))
+      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, 0]));
+  });
+
+  it('un nom posé à un niveau tient à chaque niveau plus fort : il n’y coupe aucun nom apparu à ce niveau, sur une carte serrée', () => {
+    const lieu = (n: number, label: string, x: number, y: number, taille: number) => ({ id: lieuDeTest(`l${n}`), label, pos: { x, y }, scene: { id: `s${n}` }, taille });
+    const banc = ouvrirLeBanc();
+    banc.setState({ worldMap: { id: 'serree', label: 'Serrée', routes: [], places: [
+      lieu(0, 'Fiel', 47, 54, 4), lieu(1, 'Fiel', 47, 46, 1), lieu(2, 'Dunes', 45, 51, 3), lieu(3, 'Bourg', 53, 47, 3), lieu(4, 'Castelmont', 47, 50, 4),
+    ] } });
+    const p = mondeEnVue(banc.getState())!;
+    expect(p.lieux.map((l) => l.apparition), 'Castelmont, de Taille 4, nommé au deuxième niveau seulement ; les autres dès le premier').toEqual([0, 0, 0, 0, 1]);
+    expect(fautesDuPlan(p)).toEqual([]);
+  });
+
+  it('l’emprise garde les proportions du cadre', () => {
+    const p = plan();
+    expect((p.emprise.largeur * p.cadre.w) / (p.emprise.hauteur * p.cadre.h)).toBeCloseTo(p.cadre.w / p.cadre.h);
   });
 });
