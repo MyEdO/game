@@ -2,7 +2,7 @@ import { idsDeTest } from '../../engine/idsDeTest.testkit';
 import { describe, it, expect } from 'vitest';
 import { CODEX, combatantSections } from './registry';
 import { HEROS_DE_SCENARIO, herosDeScenario, type RoleDeScenario } from '../../scenes/test-scenarios/_heros';
-import { MISCAST_TABLES } from '../../engine/miscast';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 
 /**
  * Garde-fou anti-régression de la classe de bug « [object Object] » au Codex.
@@ -80,7 +80,7 @@ describe('Codex — la mitigation affichée est celle de la DONNÉE', () => {
       { champ: 'ignoreTB', phrase: 'le Bonus d’Endurance' },
     ] as const;
     const porteurs = new Map(MITIGATIONS.map((m) => [m.champ, new Set<string>()]));
-    for (const doc of MISCAST_TABLES) {
+    for (const doc of catalogueDuProcessus()['miscast.json']) {
       for (const e of doc.entries) {
         for (const o of e.ops ?? []) {
           if (o.op !== 'wounds') continue;

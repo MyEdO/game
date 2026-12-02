@@ -197,8 +197,9 @@ describe('#1692 — une édition au seam est SERVIE aux lecteurs', () => {
     setDataset('imparfaiteMineure', rangees.map((r) => (r.id === premiere.id ? { ...r, label: 'Contrecoup révisé QC' } : r)));
     banc.recomposerSurLaBase();
 
-    expect(miscastRowAt('miscast-mineure', de).label).toBe('Contrecoup révisé QC');
-    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, catalogueDuProcessus()).label).toBe('Contrecoup révisé QC');
+    const cat = banc.getState().catalogue;
+    expect(miscastRowAt('miscast-mineure', de, cat).label).toBe('Contrecoup révisé QC');
+    expect(rollMiscast('mineure', makeRNG(1), 0, undefined, de, cat).label).toBe('Contrecoup révisé QC');
   });
 
   it('un véhicule de voyage ÉDITÉ ou NEUF : `travelVehicles` et les libellés de mode le servent', () => {

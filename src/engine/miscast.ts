@@ -19,26 +19,20 @@
  * chargement + résolution. Ajouter/régler une entrée = éditer le JSON, jamais ce fichier.
  */
 import { RNG, rollDice } from './dice';
-import { findTableEntry, tableOuverte, type DeDeTable } from './tables';
-import { rule } from './policy';
-import { categorieDeLaNiche, findDomainById, combatStakeRef } from '../data';
+import { deDeLaTableTiree, findTableEntry, tableOuverte, type DeDeTable } from './tables';
+import { entreeDe, regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { categorieDeLaNiche } from '../data/schemas/catalogue/libelles';
+import { combatStakeRef } from '../data/schemas/catalogue/enjeuDeCascade';
 import { suiteDesEntrees } from '../data/schemas/grammaire/cle-d-espace';
 import type { GameOp } from './ops';
 import { gameOpSchema } from '../data/schemas/grammaire/mecanique';
 import { parserSousCatalogue } from '../data/schemas/catalogue/references';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { CATEGORY_BY_SOURCE_KIND, type EffectSource, type EffectSourceKind } from './types';
-// Type-only (effacé à la compilation, comme `domainAttributes`/`ops` importent déjà `TriggeredEffect`) :
-// le nœud de Test imbriqué d'une entrée de table EST un nœud de Flow `test` — la STRUCTURE de logique
-// partagée du jeu (noyau engine `flowCore`, feuille EffectOp), exécutée cadence-aware par `runCombatFlow`.
-// AUCUNE dépendance runtime au store : les tables restent du moteur pur (`rollMiscast` testable seul).
-import { poserEnjeu, type Flow, type FlowTest } from './flowCore';
-import miscastJson from '../data/miscast.json';
-import { deDeTirageDe, type RangeeDe } from '../data/schemas/rangees';
-import { datasetDe, type EntreeDe } from '../data/schemas/datasets';
+import { poserEnjeu, type Flow } from './flowCore';
+import type { RangeeDe } from '../data/schemas/rangees';
 import type * as miscastDef from '../data/schemas/defs/miscast';
-import { DATASET_DE_LA_CATEGORIE, type CleDeDataset } from '../data/schemas/_cles-de-dataset.generated';
-import { memoParVersion } from '../data/versionDataset';
+import { garanti } from '../lib/garanti';
+import { memoParIdentite } from '../lib/memoParIdentite';
 import { ligneDeTexte, type EntreeLigne } from './journal';
 
 export type MiscastSeverity = 'mineure' | 'majeure' | 'colere';
@@ -78,19 +72,10 @@ export interface MiscastResult {
   tableRolls: number;
 }
 
-/** Spécification d'un Test imbriqué d'une entrée de table (« Résistance Accessible (+20) ou Sonné » ;
- *  « échec à −4 DR ou moins → Inconscient EN PLUS »). Transformée en nœud de Flow `test` par `mkTest`. */
-interface NestedTest {
-  test: FlowTest;
-  /** Ops appliqués au lanceur sur un ÉCHEC du Test (« ou Sonné »). */
-  onFail: GameOp[];
-  /** Palier d'échec aggravé (Purifier la chair `LDB 40 l.75`) — appliqué EN PLUS d'`onFail` via une
-   *  Condition Flow `slThreshold ≤ dr`. */
-  onFailHard?: { dr: number; ops: GameOp[] };
-}
-
 /** Une rangée de table telle que la donnée la porte. */
 type JsonRow = RangeeDe<typeof miscastDef>;
+type Row = JsonRow & { min: number; max: number };
+type NestedTest = NonNullable<JsonRow['test']>;
 
 /** Une op de rangée telle que la donnée la porte, ses formules au dialecte du Péché (`opsAuPecheSchema`). */
 type OpAuPeche = NonNullable<JsonRow['ops']>[number];
@@ -117,105 +102,27 @@ function lierLesOps(ops: readonly OpAuPeche[], sin: number, cat: Catalogue): Gam
   });
 }
 
-// ---------------------------------------------------------------------------
-// Type `Row` runtime (après dépliage du JSON)
-// ---------------------------------------------------------------------------
-
-interface Row {
-  /** id STABLE de l'entrée (`JsonRow.id`) — l'autorité de LIGNE, jamais le libellé. */
-  id: string;
-  min: number;
-  max: number;
-  label: string;
-  /** Ops IMMÉDIATS auto-applicables, closés sur les Points de Péché (sinon : entrée narrative, MJ). */
-  ops?: (sin: number, cat: Catalogue) => GameOp[];
-  /** Ops IMMÉDIATS aux cibles de l'incantation, closés sur les Points de Péché. */
-  targetOps?: (sin: number, cat: Catalogue) => GameOp[];
-  /** Clé de table déclarée par le Domaine du lanceur (`JsonRow.domainTable`). */
-  domainTable?: JsonRow['domainTable'];
-  /** Test imbriqué de l'entrée (« … ou Sonné »), résolu cadence-aware. */
-  test?: NestedTest;
-  /** Relance : sur le Tableau Majeur (cascade) ou deux fois sur le Mineur (multiplication). */
-  reroll?: 'majeure' | 'mineure-x2';
-}
-
-/** Bâtit un `Row` runtime à partir d'un `JsonRow`. */
-function buildRow(jr: JsonRow & { min: number; max: number }): Row {
-  const row: Row = { id: jr.id, min: jr.min, max: jr.max, label: jr.label };
-  if (jr.reroll) row.reroll = jr.reroll;
-  if (jr.domainTable) row.domainTable = jr.domainTable;
-  if (jr.ops && jr.ops.length > 0) {
-    const ops = jr.ops;
-    row.ops = (sin: number, cat: Catalogue) => lierLesOps(ops, sin, cat);
-  }
-  if (jr.targetOps && jr.targetOps.length > 0) {
-    const targetOps = jr.targetOps;
-    row.targetOps = (sin: number, cat: Catalogue) => lierLesOps(targetOps, sin, cat);
-  }
-  if (jr.test) row.test = jr.test;
-  return row;
-}
-
-// ---------------------------------------------------------------------------
-// Tables bâties depuis le JSON au chargement du module
-// ---------------------------------------------------------------------------
-
-/** UN DOCUMENT de `miscast.json` : une table tirable, son identité STABLE, son libellé JOUEUR, sa
- *  provenance et ses rangées. Identité et charge sont le MÊME objet : aucun pointeur ne les relie plus
- *  (#1467 L1b). La catégorie Codex de ses LIGNES se lit par `categorieDeLaNiche` (`src/data`). */
-type MiscastTableDef = EntreeDe<typeof miscastDef>;
-
-/** Une ligne de table d'Imparfaite/Colère telle que la DONNÉE la porte : fourchette + id STABLE +
- *  libellé. Forme de `TableStepRow` (noyau/cascade) — les rangées entrent aux tables tirables PAR
- *  RÉFÉRENCE, sans duplication de fourchettes ni de libellés. */
-export interface MiscastTableRow {
-  id: string;
-  min: number;
-  max: number | null;
-  label: string;
-}
-
-/** Les tables tirables TELLES QUE LA DONNÉE les déclare (les documents de `miscast.json`) : id
- *  d'étape, rangées portées, libellé JOUEUR — sans marque de livre (`src/book-ref-guard.test.ts`) : le jeu de
- *  tables en vigueur est une RÈGLE, pas une information d'écran.
- *  Une table de plus est un DOCUMENT de plus dans le fichier, aucune ligne de code. */
-export const MISCAST_TABLES: MiscastTableDef[] = datasetDe<typeof miscastDef>(miscastJson);
-
-const TABLE_IDS_LDB: Record<MiscastSeverity, string> = { mineure: 'miscast-mineure', majeure: 'miscast-majeure', colere: 'miscast-colere' };
-const TABLE_IDS_VDM: Record<MiscastSeverity, string> = { mineure: 'miscast-mineure-vdm', majeure: 'miscast-majeure-vdm', colere: 'miscast-colere' };
-
-/** Fichier des tables de miscast, lié par le type au `file` de son def (#3923). */
 const FICHIER_DES_MISCAST: typeof miscastDef.file = 'miscast.json';
+export const miscastTables = (cat: Catalogue) => cat[FICHIER_DES_MISCAST] ?? [];
+
+const TABLE_IDS_LDB = { mineure: 'miscast-mineure', majeure: 'miscast-majeure' } as const;
+const TABLE_IDS_VDM = { mineure: 'miscast-mineure-vdm', majeure: 'miscast-majeure-vdm' } as const;
 
 /** Catégorie Codex des LIGNES d'une table déclarée : celle de la niche `[id].entries` de son document
  *  (`categorieDeLaNiche`, dérivée de l'exposition) ; `undefined` pour une table que le Codex n'expose pas. */
 export const categorieDesLignesDeLaTable = (tableId: string): string | undefined =>
   categorieDeLaNiche(FICHIER_DES_MISCAST, suiteDesEntrees(tableId));
 
-/** Les datasets du seam qui portent les rangées des documents du fichier des miscast (#1667), dérivés
- *  de `DATASET_DE_LA_CATEGORIE` : le témoin de TOUT lecteur mémoïsé de ces tables. */
-export const MISCAST_DATASETS: readonly CleDeDataset[] = Object.values(DATASET_DE_LA_CATEGORIE)
-  .filter((d) => d.fichier === FICHIER_DES_MISCAST)
-  .map((d) => d.cle);
-
-/** Rangées RUNTIME par table (ops closées sur les Points de Péché) — MÉMOÏSÉES sur
- *  les datasets de rangées du seam (#1692) : un dépliage figé à l'import faisait jouer à `rollMiscast`
- *  la rangée d'AVANT une édition au Codex pendant que `miscastRowAt` servait déjà la nouvelle — deux
- *  vérités sur le même tirage. */
-const runtimeRows = memoParVersion(MISCAST_DATASETS, (): Record<string, Row[]> =>
-  Object.fromEntries(MISCAST_TABLES.map((t) => [t.id, tableOuverte(t.entries).map(buildRow)])),
-);
-
-/** Id de la table d'une sévérité sous le jeu de tables EN VIGUEUR — `VDM 02 l.218-263` sous la règle
- *  optionnelle `magie-vdm-incantation`, sinon LDB 46. La Colère des dieux (Prières, LDB 40) n'est pas
- *  révisée par VDM : la même table dans les deux jeux. */
-export function miscastTableId(severity: MiscastSeverity): string {
-  return (rule('magie-vdm-incantation') === true ? TABLE_IDS_VDM : TABLE_IDS_LDB)[severity];
+/** LDB 46 l.34-80 · LDB 40 l.52-89 · VDM 02 l.218-263 */
+export function miscastTableId(severity: MiscastSeverity, cat: Catalogue): string {
+  if (severity === 'colere') return 'miscast-colere';
+  return (regle('magie-vdm-incantation', cat) ? TABLE_IDS_VDM : TABLE_IDS_LDB)[severity];
 }
 
 /** Le dé de tirage d'une table déclarée — le `die` VIVANT de son document. */
-export function miscastDie(tableId: string): DeDeTable {
-  return deDeTirageDe<typeof miscastDef>(miscastJson, tableId);
+export function miscastDie(tableId: string, cat: Catalogue): DeDeTable {
+  const table = miscastTables(cat).find((candidate) => candidate.id === tableId);
+  return deDeLaTableTiree(garanti(table, tableId, 'table d’incantation imparfaite'));
 }
 
 /** ENTITÉ SOURCE des effets posés par une rangée tirée (`OpsCtx.source` → `ActiveEffect.source`) : la
@@ -235,27 +142,16 @@ function estSourceKind(categorie: string): categorie is EffectSourceKind {
 
 /** Ligne atteinte par un dé EFFECTIF sur une table déclarée (lookup partagé `findTableEntry`) —
  *  SOURCE UNIQUE du texte rendu par l'étape à table. */
-export function miscastRowAt(tableId: string, die: number): MiscastTableRow & { max: number } {
-  return findTableEntry(miscastTableRows(tableId), die);
+export function miscastRowAt(tableId: string, die: number, cat: Catalogue): Row {
+  return findTableEntry(miscastTableRows(tableId, cat), die);
 }
 
-const rangeesLues = memoParVersion(MISCAST_DATASETS, (): Record<string, (MiscastTableRow & { max: number })[]> =>
-  Object.fromEntries(MISCAST_TABLES.map((t) => [t.id, tableOuverte(t.entries)])));
+const rangeesLues = memoParIdentite((cat: Catalogue) =>
+  new Map(miscastTables(cat).map((table) => [table.id, tableOuverte(table.entries)])));
 
-/** Les rangées d'une table déclarée telles que `findTableEntry` les lit : « 151+ » (LDB 40 l.89)
- *  ouvert par `tableOuverte`. Mémoïsées sur les datasets de rangées du seam, comme `runtimeRows`. */
-export function miscastTableRows(tableId: string): (MiscastTableRow & { max: number })[] {
-  const rows = rangeesLues()[tableId];
-  if (!rows) throw new Error(`miscastTableRows : table « ${tableId} » inconnue (cf. MISCAST_TABLES).`);
-  return rows;
-}
-
-/** Jeu de tables d'Incantations Imparfaites en vigueur (dérivé des mêmes ids que les tables tirables).
- *  POINT DE LECTURE UNIQUE du delta LDB/VDM. */
-function miscastTables(): Record<MiscastSeverity, Row[]> {
-  const ids = rule('magie-vdm-incantation') === true ? TABLE_IDS_VDM : TABLE_IDS_LDB;
-  const rows = runtimeRows();
-  return { mineure: rows[ids.mineure], majeure: rows[ids.majeure], colere: rows[ids.colere] };
+/** LDB 40 l.89 */
+export function miscastTableRows(tableId: string, cat: Catalogue): Row[] {
+  return garanti(rangeesLues(cat).get(tableId), tableId, 'table d’incantation imparfaite');
 }
 
 // ---------------------------------------------------------------------------
@@ -266,18 +162,13 @@ function miscastTables(): Record<MiscastSeverity, Row[]> {
  *  le combattant qui subit la maladresse — c'est lui la « cible » du sous-Flow joué par `applyMiscast`). */
 const doOps = (ops: GameOp[]): Flow => ({ kind: 'effet', effet: { type: 'ops', on: 'target', ops } });
 
-/** Catégorie Codex de la LIGNE tirée sur la table d'une sévérité sous le jeu EN VIGUEUR — porte (b) de
- *  `entryCategoryOf` (`src/data`) : celle de sa table (`categorieDesLignesDeLaTable`). */
-const categorieDesLignes = (severity: MiscastSeverity): string | undefined =>
-  categorieDesLignesDeLaTable(miscastTableId(severity));
-
 /** Construit le nœud de Flow `test` d'une entrée (« Test de X Difficulté ou onFail » ; palier
  *  `onFailHard` via Condition Flow `slThreshold ≤ dr` dans la branche d'échec — comme Lot 4b). La
  *  branche `reussite` est vide (le Test réussi = aucun effet). L'ENJEU (#1117) descend à la LIGNE qui
  *  exige ce Test : sa fiche est le foyer, et l'issue se lit aux chips d'ops de la branche d'échec —
  *  l'entrée de catalogue ne porte donc aucun gabarit. Forme DÉJÀ EMPLOYÉE par d'autres entrées de
  *  `stakes.json` (incantation-imparfaite-ligne-test, embuscade-reperer, embuscade-vigilance). */
-function mkTest(t: NestedTest, rowId: string, severity: MiscastSeverity): Flow {
+function mkTest(t: NestedTest, rowId: string, tableId: string, cat: Catalogue): Flow {
   const fail: Flow = t.onFailHard
     ? {
         kind: 'sequence',
@@ -289,7 +180,7 @@ function mkTest(t: NestedTest, rowId: string, severity: MiscastSeverity): Flow {
     : doOps(t.onFail);
   return {
     kind: 'test',
-    test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: categorieDesLignes(severity) })),
+    test: poserEnjeu(t.test, combatStakeRef('incantation-imparfaite-ligne-test', { entryId: rowId, entryCategory: categorieDesLignesDeLaTable(tableId) }, cat)),
     reussite: { kind: 'sequence', etapes: [] },
     echec: fail,
   };
@@ -316,34 +207,25 @@ function label(sev: MiscastSeverity): string {
   return sev === 'colere' ? 'Colère des dieux' : sev === 'majeure' ? 'Incantation Imparfaite Majeure' : 'Incantation Imparfaite Mineure';
 }
 
-function pick(table: Row[], roll: number): Row {
-  return findTableEntry(table, roll);
-}
-
 /**
  * Table que le DOMAINE du lanceur déclare sous la clé de rôle de la rangée (`domains.json` →
  * `tables`). `undefined` : la rangée n'en demande aucune. `null` : la rangée en demande une que la
  * tradition du lanceur ne déclare pas → relance sur le Tableau Majeur (`VDM 02 l.238`). Aucune
  * table n'est nommée ici.
  */
-function domainRowTable(row: Row, domainId?: string) {
+function domainRowTable(row: Row, domainId: string | undefined, cat: Catalogue) {
   if (!row.domainTable) return undefined;
-  return findDomainById(domainId)?.tables?.[row.domainTable] ?? null;
+  return entreeDe('domains', domainId, cat)?.tables?.[row.domainTable] ?? null;
 }
 
 /** Ops d'une rangée : ses ops IMMÉDIATS, puis — quand le Domaine du lanceur déclare la table de la
  *  clé de la rangée — un `rollTable` sur cette table. */
-function rowOps(row: Row, sin: number, domainId: string | undefined, cat: Catalogue): GameOp[] {
-  const ops = row.ops ? row.ops(sin, cat) : [];
-  const tableId = domainRowTable(row, domainId);
+function rowOps(row: Row, sin: number, tableId: ReturnType<typeof domainRowTable>, cat: Catalogue): GameOp[] {
+  const ops = lierLesOps(row.ops ?? [], sin, cat);
   return tableId ? [...ops, { op: 'rollTable', table: { id: tableId } }] : ops;
 }
 
 /** Ops d'une rangée destinés aux cibles de l'incantation. */
-function rowTargetOps(row: Row, sin: number, cat: Catalogue): GameOp[] {
-  return row.targetOps ? row.targetOps(sin, cat) : [];
-}
-
 /**
  * Effectue un jet sur la table d'Incantation Imparfaite / Colère des dieux et
  * renvoie les ops mécaniques + un journal fidèle. `sinPoints` ajoute +10 par
@@ -354,16 +236,20 @@ function rowTargetOps(row: Row, sin: number, cat: Catalogue): GameOp[] {
  * lui est appliqué comme à un dé tiré. Il ARRÊTE le tirage avant toute RELANCE (`reroll` posé, `ops`
  * vide) — l'appelant insère alors l'étape suivante, chaque niveau pilotable.
  */
-export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints: number, domainId: string | undefined, forcedRoll: number | undefined, cat: Catalogue): MiscastResult {
-  const tables = miscastTables();
-  const table = tables[severity];
-  const base = forcedRoll ?? rollDice(miscastDie(miscastTableId(severity)), rng);
+export function rollMiscast(
+  severity: MiscastSeverity, rng: RNG, sinPoints: number, domainId: string | undefined,
+  forcedRoll: number | { tableId: string; roll: number } | undefined, cat: Catalogue,
+): MiscastResult {
+  const { tableId, roll: dePose } = typeof forcedRoll === 'object'
+    ? forcedRoll : { tableId: miscastTableId(severity, cat), roll: forcedRoll };
+  const base = dePose ?? rollDice(miscastDie(tableId, cat), rng);
   const roll = severity === 'colere' ? base + sinPoints * 10 : base;
-  const row = pick(table, roll);
+  const row = miscastRowAt(tableId, roll, cat);
+  const tableDuDomaine = domainRowTable(row, domainId, cat);
 
   // Cascade : 96-00 Mineure → relance sur la table Majeure. Même relance quand la rangée réclame une
   // table que la tradition du lanceur ne déclare pas (`VDM 02 l.238`).
-  if (row.reroll === 'majeure' || domainRowTable(row, domainId) === null) {
+  if (row.reroll === 'majeure' || tableDuDomaine === null) {
     if (forcedRoll != null) return { severity, rolls: [roll], label: row.label, ops: [], targetOps: [], reroll: 'majeure', rowId: row.id, tableRolls: 1, log: ligneDeTexte(`${label(severity)} (${roll}) : ${row.label}`) };
     const sub = rollMiscast('majeure', rng, 0, domainId, undefined, cat);
     return {
@@ -387,16 +273,18 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints: numb
     const rolls: number[] = [roll];
     const labels: string[] = [];
     let tableRolls = 1;
+    const tableMineure = miscastTableId('mineure', cat);
+    const deMineure = miscastDie(tableMineure, cat);
     for (let i = 0; i < 2; i++) {
-      const deMineure = miscastDie(miscastTableId('mineure'));
       let r = rollDice(deMineure, rng);
       tableRolls++;
       // « en relançant tous les résultats entre 91-00 » (LDB 46 l.54) : une relance EST un jet sur le
       // Tableau — elle compte au même titre (LDB 49 l.5, Corruption de Sorcellerie par jet).
       while (r > 90) { r = rollDice(deMineure, rng); tableRolls++; }
-      const sub = pick(tables.mineure, r);
+      const sub = miscastRowAt(tableMineure, r, cat);
       rolls.push(r);
-      if (domainRowTable(sub, domainId) === null) {
+      const tableDuDomaine = domainRowTable(sub, domainId, cat);
+      if (tableDuDomaine === null) {
         const maj = rollMiscast('majeure', rng, 0, domainId, undefined, cat);
         rolls.push(...maj.rolls);
         tableRolls += maj.tableRolls;
@@ -407,9 +295,9 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints: numb
         continue;
       }
       labels.push(`${sub.label} (${r})`);
-      ops.push(...rowOps(sub, 0, domainId, cat));
-      targetOps.push(...rowTargetOps(sub, 0, cat));
-      if (sub.test) tests.push(mkTest(sub.test, sub.id, 'mineure'));
+      ops.push(...rowOps(sub, 0, tableDuDomaine, cat));
+      targetOps.push(...lierLesOps(sub.targetOps ?? [], 0, cat));
+      if (sub.test) tests.push(mkTest(sub.test, sub.id, tableMineure, cat));
     }
     return {
       severity,
@@ -425,9 +313,9 @@ export function rollMiscast(severity: MiscastSeverity, rng: RNG, sinPoints: numb
     };
   }
 
-  const ops = rowOps(row, sinPoints, domainId, cat);
-  const targetOps = rowTargetOps(row, sinPoints, cat);
-  const testFlow = row.test ? mkTest(row.test, row.id, severity) : undefined;
+  const ops = rowOps(row, sinPoints, tableDuDomaine, cat);
+  const targetOps = lierLesOps(row.targetOps ?? [], sinPoints, cat);
+  const testFlow = row.test ? mkTest(row.test, row.id, tableId, cat) : undefined;
   const applied = ops.length || targetOps.length || testFlow ? ` [appliqué]` : ` [arbitrage MJ]`;
   return {
     severity,

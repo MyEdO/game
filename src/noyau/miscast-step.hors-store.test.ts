@@ -1,4 +1,5 @@
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
@@ -10,7 +11,7 @@ import { stepInteraction, tableStepDef } from './cascade';
 import { avanceEtapeCascade, draineCascade } from './cascade.testkit';
 import { canFixDie } from './netOwnership';
 import {
-  rollMiscast, miscastTableId, miscastRowAt, miscastTableRows, MISCAST_TABLES, type MiscastSeverity,
+  rollMiscast, miscastTableId, miscastRowAt, miscastTableRows, miscastTables, type MiscastSeverity,
 } from '../engine/miscast';
 import { hasBookMarker } from '../data/bookMarker';
 import { hasCondition } from '../engine/conditions';
@@ -18,7 +19,7 @@ import { bonus, effectiveChar } from '../engine/characteristics';
 import { blessuresDeBase } from '../engine/combattantDeTest.testkit';
 import { corruptionThresholdExceeded } from '../engine/corruption';
 import { setDesFixes, resetDesFixes, desFixes } from '../engine/fixedDie';
-import { setRule } from '../engine/policy';
+import { brancherLeCatalogue } from '../engine/policy';
 import type { Combatant } from '../engine/types';
 import type { CascadeStep } from './pendings';
 import { desEnSuite } from '../engine/dice.testkit';
@@ -91,37 +92,71 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
   });
 
   it('registre : une entrée par table RÉELLE de miscast.json, lignes lues de la DONNÉE (`miscastTableRows`)', () => {
-    for (const { id, label, entries: rows } of MISCAST_TABLES) {
-      const def = tableStepDef(id)!;
+    const cat = banc.getState().catalogue;
+    for (const { id, label, entries: rows } of miscastTables(cat)) {
+      const def = tableStepDef(id, cat)!;
       expect(def, `table « ${id} » non enregistrée`).toBeDefined();
-      expect(def.rows).toBe(miscastTableRows(id));
+      expect(def.rows).toBe(miscastTableRows(id, cat));
       expect(def.rows.map((r) => r.id)).toEqual(rows.map((r) => r.id));
       expect(def.die).toEqual({ n: 1, sides: 100 });
       expect(def.label).toBe(label);
       // Surface JOUEUR : aucun libellé ne porte de référence de livre (`src/book-ref-guard.test.ts`).
       expect(hasBookMarker(def.label), `provenance dans « ${def.label} »`).toBe(false);
       const row = def.rows[0];
-      expect(def.lines(row.min)[0]).toBe(miscastRowAt(id, row.min).label);
+      expect(def.lines(row.min)[0]).toBe(miscastRowAt(id, row.min, cat).label);
     }
   });
 
   it('Colère des dieux « 151+ » (LDB 40 l.89) : la dernière bande est OUVERTE en donnée et au tirage', () => {
-    const colere = MISCAST_TABLES.find((t) => t.id === 'miscast-colere')!;
+    const cat = banc.getState().catalogue;
+    const colere = miscastTables(cat).find((t) => t.id === 'miscast-colere')!;
     expect(colere.entries[colere.entries.length - 1].max).toBeNull();
-    for (const de of [151, 260, 1000]) expect(miscastRowAt('miscast-colere', de).id).toBe('colere-appele-a-rendre-des-comptes');
-    expect(miscastRowAt('miscast-colere', 150).id).toBe('colere-je-te-chasse');
-    const etape = tableStepDef('miscast-colere')!;
+    for (const de of [151, 260, 1000]) expect(miscastRowAt('miscast-colere', de, cat).id).toBe('colere-appele-a-rendre-des-comptes');
+    expect(miscastRowAt('miscast-colere', 150, cat).id).toBe('colere-je-te-chasse');
+    const etape = tableStepDef('miscast-colere', cat)!;
     expect(etape.rows[etape.rows.length - 1].max).toBe(Number.POSITIVE_INFINITY);
     expect(etape.lines(1000)[0]).toBe('Appelé à rendre des comptes');
   });
 
   it('la table déclarée SUIT le jeu de tables en vigueur (LDB, ou VDM sous la règle optionnelle)', () => {
-    expect(miscastTableId('mineure')).toBe('miscast-mineure');
-    expect(miscastTableId('colere')).toBe('miscast-colere');
-    setRule('magie-vdm-incantation', true);
-    expect(miscastTableId('mineure')).toBe('miscast-mineure-vdm');
-    expect(miscastTableId('majeure')).toBe('miscast-majeure-vdm');
-    expect(miscastTableId('colere'), 'la Colère des dieux n’est pas révisée par VDM').toBe('miscast-colere');
+    const ldb = banc.getState().catalogue;
+    const vdm = catalogueDeTest({ ...livreDe(ldb), regles: { ...ldb.composition.regles, 'magie-vdm-incantation': true } });
+    expect(miscastTableId('mineure', ldb)).toBe('miscast-mineure');
+    expect(miscastTableId('colere', ldb)).toBe('miscast-colere');
+    expect(miscastTableId('mineure', vdm)).toBe('miscast-mineure-vdm');
+    expect(miscastTableId('majeure', vdm)).toBe('miscast-majeure-vdm');
+    expect(miscastTableId('colere', vdm), 'la Colère des dieux n’est pas révisée par VDM').toBe('miscast-colere');
+  });
+
+  it('le dé affiché et son application lisent la table déclarée dans le catalogue de la partie', () => {
+    setDesFixes(true);
+    const lanceur = mageSolo();
+    const repli = banc.getState().catalogue;
+    const livre = livreDe(repli);
+    const tableId = 'miscast-mineure-vdm';
+    const rowId = 'mineure-vdm-catalogue-du-groupe';
+    const label = 'Contrecoup du catalogue du groupe';
+    const tables = miscastTables(repli).map((table) => table.id === tableId ? {
+      ...table,
+      die: { n: 2, sides: 50 },
+      entries: table.entries.map((row, i) => i === 0 ? { ...row, id: rowId, label } : row),
+    } : table);
+    banc.recomposer(catalogueDeTest({ ...livre, 'miscast.json': tables, regles: { ...livre.regles, 'magie-vdm-incantation': true } }));
+    brancherLeCatalogue(() => repli);
+    try {
+      applyMiscast(banc.getState, banc.setState, lanceur, 'mineure');
+      expect(stepAt(0).table?.tableId).toBe(tableId);
+      expect(tableStepDef(tableId, banc.getState().catalogue)?.die).toEqual({ n: 2, sides: 50 });
+
+      banc.recomposer(catalogueDeTest({ ...livre, 'miscast.json': tables, regles: { ...livre.regles, 'magie-vdm-incantation': false } }));
+      poser(stepAt(0).id, 2);
+      expect(stepAt(0).table?.result).toMatchObject({ id: rowId, lines: [label] });
+      suivant();
+      expect(banc.getState().journal.map(texteDe).join('\n')).toContain(label);
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+      resetDesFixes();
+    }
   });
 
   it('`rollMiscast` : le dé INJECTÉ résout la ligne et s’ARRÊTE avant la relance (aucun dé consommé)', () => {
@@ -161,7 +196,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
         const { des, lignes } = joueEnRetenant();
         expect(des[0], `${sev}/${seed} : le dé de tête du flux a été décalé`).toBe(ref.rolls[0]);
         expect(lignes[0], `${sev}/${seed} : la ligne du dé de tête n’est pas celle du moteur`)
-          .toBe(miscastRowAt(miscastTableId(sev), des[0]).id);
+          .toBe(miscastRowAt(miscastTableId(sev, banc.getState().catalogue), des[0], banc.getState().catalogue).id);
         // Une ligne de tête qui PRESCRIT une relance a bien reçu une étape de plus — et une ligne
         // terminale n'en a pas reçu : les relances se pilotent, elles ne se jouent pas d'office.
         const prescrit = !!rollMiscast(sev, makeRNG(1), 0, undefined, des[0], catalogueDuProcessus()).reroll;
@@ -277,7 +312,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     poser(st.id, 95);
     expect(stepAt(0).table!.result).toMatchObject({ roll: 95, die: 105, id: 'colere-chatiment' });
     expect(stepAt(0).table!.mod, 'le mod RÉELLEMENT appliqué reste lisible sur l’étape').toBe(10);
-    expect(miscastRowAt('miscast-colere', 95).id, 'sans le mod, 95 tombe ailleurs').toBe('colere-redoutez-ma-colere');
+    expect(miscastRowAt('miscast-colere', 95, banc.getState().catalogue).id, 'sans le mod, 95 tombe ailleurs').toBe('colere-redoutez-ma-colere');
     suivant();
     // « Après le lancer et avoir appliqué le résultat, réduisez vos Points de Péché de 1 » (LDB 40 l.46).
     expect(hero.sinPoints).toBe(0);
@@ -496,7 +531,7 @@ describe('Imparfaite/Colère — le tirage en étape à table (#942 L6)', () => 
     const tire = st.table!.result;
     expect(tire, 'une table sans siège est restée non tirée').toBeTruthy();
     expect(tire!.id, 'le dé tiré d’office ne désigne pas la ligne du Tableau')
-      .toBe(miscastRowAt('miscast-majeure', tire!.die).id);
+      .toBe(miscastRowAt('miscast-majeure', tire!.die, banc.getState().catalogue).id);
     expect(draineCascade(banc.getState)).toContain('tableDIncantationImparfaite');
     expect(banc.getState().pendingCascade, 'la séquence résolue d’office ne se ferme pas').toBeNull();
   });

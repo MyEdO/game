@@ -306,7 +306,7 @@ import { canCastFromGrimoire, GRIMOIRE_NI_MODS } from '../engine/grimoire';
 import { sortsDisponibles } from '../engine/sortsDuPnj';
 import { effectiveCastingNumber } from '../engine/castingNumber';
 import {
-  rollMiscast, componentDowngrade, miscastTableId, miscastRowAt, miscastTableRows, miscastRowSource, miscastDie, categorieDesLignesDeLaTable, MISCAST_TABLES, MISCAST_DATASETS,
+  rollMiscast, componentDowngrade, miscastTableId, miscastTableRows, miscastRowSource, miscastDie, categorieDesLignesDeLaTable, miscastTables,
   type MiscastSeverity, type MiscastResult,
 } from '../engine/miscast';
 import {
@@ -503,6 +503,8 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { catalogueDu } from '../engine/catalogueDu';
 import type { CatalogueDeLaPartie } from './machinerieDuNoyau';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { combatStakeRef as enjeuDeCombatSousCatalogue } from '../data/schemas/catalogue/enjeuDeCascade';
+import { memoParIdentite } from '../lib/memoParIdentite';
 
 /** Résout sous son id stable un sort du flux de combat. */
 const resolveSpell = (id: string) => findSpellById(id);
@@ -5557,9 +5559,9 @@ function faimALIncantation(get: Get, caster: Combatant, spell: NonNullable<Retur
  *  un afficherait une ligne que le contrecoup n'appliquerait pas. Le dé de la déclaration est le dé
  *  NATUREL, ce que `rollMiscast` attend en `forcedRoll`. La table de la Colère monte jusqu'à « 151+ »
  *  (LDB 40 l.89) : aucun plafond à borner, et son plancher est 01 (`clamp` inutile, `mod` positif). */
-export function miscastTableDecl(ctx: PendingMiscastStep): CascadeTableDecl {
+export function miscastTableDecl(ctx: PendingMiscastStep, cat: Catalogue): CascadeTableDecl {
   return {
-    tableId: miscastTableId(ctx.severity),
+    tableId: miscastTableId(ctx.severity, cat),
     ...(ctx.severity === 'colere' ? { modPerActor: { counter: 'sinPoints' as const, factor: 10 } } : {}),
   };
 }
@@ -5568,17 +5570,17 @@ export function miscastTableDecl(ctx: PendingMiscastStep): CascadeTableDecl {
  *  lui donne : une relance pousse une étape de plus dans la MÊME séquence, chacune avec son id. La
  *  déclaration se rend NUE (jamais mintée ici) — l'append la passe à `pushTable`, la relance de
  *  l'applier à `tableStep` : deux fenêtres différentes, un seul mint chacune. */
-function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string): TableSpec {
+function miscastTableSpec(caster: Combatant, ctx: PendingMiscastStep, id: string, cat: Catalogue): TableSpec {
   const colere = ctx.severity === 'colere';
   return {
     id,
     kind: 'tableDIncantationImparfaite', actorId: caster.id,
     icon: colere ? 'magie/puissance' : 'feu/explosif',
     label: colere ? tr('step.colereDesDieux') : tr(ctx.severity === 'majeure' ? 'step.incantationImparfaiteMajeure' : 'step.incantationImparfaiteMineure'),
-    table: miscastTableDecl(ctx),
+    table: miscastTableDecl(ctx, cat),
     // Deux tirages de nature DIFFÉRENTE partagent ce `kind` d'étape : le contrecoup magique (LDB 46)
     // et la sanction divine (LDB 40, +10 par Point de Péché) ne mettent pas la même chose en jeu.
-    stake: combatStakeRef(colere ? 'colere-des-dieux' : 'incantation-imparfaite-table'),
+    stake: enjeuDeCombatSousCatalogue(colere ? 'colere-des-dieux' : 'incantation-imparfaite-table', undefined, cat),
     incantationImparfaite: ctx,
   };
 }
@@ -5629,7 +5631,7 @@ export function applyMiscast(get: Get, set: SetFn, caster: Combatant, severity: 
   // le Test imbriqué qui la suit (`testDeclenche` → `pushCombatStep`) : le sous-arbre d'un contrecoup
   // tient dans UNE séquence. Hors combat, une séquence d'un autre `purpose` en vol est donc PARQUÉE
   // puis reprise — doctrine du slot, jamais un écrasement.
-  pushTable(set, (index) => miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`));
+  pushTable(set, (index) => miscastTableSpec(caster, ctx, `miscast-table-${caster.id}-${index}`, get().catalogue));
   return emitMiscastTriggered(get, set, caster); // l'Imparfaite EST déclenchée, seule sa ligne reste à tirer
 }
 
@@ -5655,7 +5657,7 @@ function sorceryCorruption(get: Get, set: SetFn, caster: Combatant, ctx: Pending
  *  immédiats, Corruption de Sorcellerie, étape de révélation, Test imbriqué. Le déclencheur
  *  `onMiscast` n'est PAS ici : il vaut par ÉVÉNEMENT d'Imparfaite, donc au site d'`applyMiscast`
  *  (`emitMiscastTriggered`) — une Multiplication d'infortune dénoue DEUX fois. */
-function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, m: MiscastResult): { applique: Applique; affichee: boolean } {
+function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMiscastStep, tableId: string, m: MiscastResult, cat: Catalogue): { applique: Applique; affichee: boolean } {
   const { severity } = ctx;
   const lines: EntreeDuJournal[] = [m.log];
   // La révélation porte les faits, et les autres entrées.
@@ -5684,7 +5686,8 @@ function finishMiscast(get: Get, set: SetFn, caster: Combatant, ctx: PendingMisc
     // ANCRAGE DE RÈGLE des effets posés par le contrecoup : la RANGÉE tirée (`m.rowId`, l'autorité de
     // ligne) dans la catégorie que sa table déclare — sans lui, la pastille d'un effet durable
     // (« Purifier la chair », `LDB 40 l.75`) s'afficherait nue, sans fiche ni popover.
-    source: miscastRowSource(miscastTableId(severity), m.rowId),
+    source: miscastRowSource(tableId, m.rowId),
+    catalogue: cat,
     ...crochetsDeCorruption(get, set), ...campAdvantageHooks(get), ...crochetDuSol(get, set),
   };
   absorber(applyOps(caster, m.ops, opsCtx));
@@ -10262,9 +10265,11 @@ export const TABLES = {
      */
     tableDIncantationImparfaite: (get, set, step, caster) => {
       const ctx = step.incantationImparfaite;
-      const rolled = step.table?.result;
-      if (!ctx || !rolled || !caster) return;
-      const m = rollMiscast(ctx.severity, battleRng(), liveSinPoints(caster, ctx.severity), ctx.domainId, rolled.roll, get().catalogue);
+      const table = step.table;
+      const rolled = table?.result;
+      if (!ctx || !table || !rolled || !caster) return;
+      const catalogue = get().catalogue;
+      const m = rollMiscast(ctx.severity, battleRng(), liveSinPoints(caster, ctx.severity), ctx.domainId, { tableId: table.tableId, roll: rolled.roll }, catalogue);
       // GARDE DE LIGNE : le moteur doit retomber sur la ligne AFFICHÉE par le résolveur d'étape. Les deux
       // lisent le même compteur vivant ; s'il bougeait entre le dé et la validation, on appliquerait une
       // autre ligne que celle montrée — ça s'arrête ici, ça ne se subit pas en silence.
@@ -10277,7 +10282,7 @@ export const TABLES = {
         const corruption = sorceryCorruption(get, set, caster, ctx, m.tableRolls);
         // Les lancers d'une relance ne portent PAS le +10 de Péché (la Colère ne relance jamais).
         const relance = (over: Partial<PendingMiscastStep>, suffixe: string) =>
-          tableStep(miscastTableSpec(caster, { ...ctx, ...over }, `${step.id}-${suffixe}`));
+          tableStep(miscastTableSpec(caster, { ...ctx, ...over }, `${step.id}-${suffixe}`, catalogue));
         // Un mint qui REFUSE n'insère rien (politique de la porte : DEV throw, PROD dégradé) — le canal
         // `insert` ne porte donc que les étapes réellement montées.
         const sortie = (insert: readonly (BuiltCascadeStep | undefined)[]) =>
@@ -10286,7 +10291,7 @@ export const TABLES = {
         if (m.reroll === 'mineure-x2') return sortie([relance({ rerollHigh: true }, 'x2-0'), relance({ rerollHigh: true }, 'x2-1')]);
         return sortie([relance({ severity: 'majeure', rerollHigh: false }, 'majeure')]);
       }
-      const fin = finishMiscast(get, set, caster, ctx, m);
+      const fin = finishMiscast(get, set, caster, ctx, table.tableId, m, catalogue);
       // Le dénouement est au journal (`finishMiscast`) ; l'étape de révélation le montre quand elle est poussée.
       return fin.affichee ? undefined : { applique: fin.applique, dejaDites: true };
     },
@@ -10429,19 +10434,15 @@ export const TABLES = {
       lines: (die) => { const o = rollStructureCritical(battleRng(), die); return o.note ? [...o.log, o.note] : [...o.log]; },
       entryCategory: 'structureCriticals',
     }]])),
-    // Une entrée par table RÉELLE de `miscast.json` (Mineure/Majeure LDB, leurs révisions VDM, Colère
-    // des dieux) : fourchettes et ids STABLES lus par `miscastTableRows` (« 151+ », LDB 40 l.89, ouvert par
-    // `tableOuverte`), famille mémoïsée sur les datasets du seam, et la ligne d'affichage est le libellé de l'entrée atteinte par le dé EFFECTIF.
-    // La catégorie Codex où vivent les LIGNES est celle de la table (`categorieDesLignesDeLaTable`, dérivée
-    // de l'exposition, #1117) : sans catégorie, l'enjeu reste au foyer du `kind` (repli déclaré).
-    memoParVersion(MISCAST_DATASETS, () => new Map<string, TableStepDef>(
-      MISCAST_TABLES.map((table) => {
+    memoParIdentite((cat: Catalogue) => new Map<string, TableStepDef>(
+      miscastTables(cat).map((table) => {
         const entryCategory = categorieDesLignesDeLaTable(table.id);
+        const rows = miscastTableRows(table.id, cat);
         return [table.id, {
           label: table.label,
-          die: miscastDie(table.id),
-          rows: miscastTableRows(table.id),
-          lines: (die) => [miscastRowAt(table.id, die).label],
+          die: miscastDie(table.id, cat),
+          rows,
+          lines: (die) => [findTableEntry(rows, die).label],
           ...(entryCategory ? { entryCategory } : {}),
         }];
       }),
