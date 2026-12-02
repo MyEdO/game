@@ -1323,12 +1323,6 @@ describe('Avancement par PX (store) — câblage moteur', () => {
   const set1 = (h: Combatant) => banc.setState({ party: [h] });
   const h0 = () => banc.getState().party[0];
 
-  it('accorderLesPx : ajoute des PX au héros', () => {
-    set1(mkHero({ xp: 0 }));
-    banc.getState().accorderLesPx('h', 150);
-    expect(h0().xp).toBe(150);
-  });
-
   it('acheterLaCaracteristique in-carrière (CT) : +1 valeur, +1 augmentation, coût 25', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().acheterLaCaracteristique('h', 'capacite-de-tir');

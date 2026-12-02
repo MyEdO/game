@@ -4,7 +4,7 @@
  * zone, ses textes déjà traduits et son ton ; un hôte range chaque type dans un composant à lui et n'écrit aucun
  * libellé. Les gestes sont des éléments aussi : chacun porte l'intention qu'il joue (`Jeu`), prête à envoyer.
  */
-import type { CreatorDraft, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, PageDeCreation } from '../noyau/index';
+import type { CreatorDraft, GesteDEdition, GesteDuCompendium, GesteDuBrouillon, IdDeCouche, LieuDuPlan, PageDeCreation } from '../noyau/index';
 import type { ArgumentDuGeste, GesteDeLaFenetre } from './gestes';
 import type { AnySlot, SaveSlot } from './sauvegardes';
 import { coupeAuMot } from '../lib/coupeAuMot.mjs';
@@ -210,9 +210,9 @@ export interface Curseur {
 }
 
 /** Un point du plan : son nom, sa position dans le cadre du plan (0..1 sur chaque axe), son ton, et les éléments
- *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et son nom dans un
- *  bandeau (`bandeau`), ceux de son `LieuDuPlan`. */
-export interface PointDuPlan { type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: true }
+ *  qui se posent sous lui ; son symbole (`symbole`, clé de `DESSINS_DES_MOTIFS`, absent : un cercle) et le rang du
+ *  cartouche de son nom (`bandeau`, `'ville'` ou `'capitale'`, absent : un nom sans cartouche), ceux de son `LieuDuPlan`. */
+export interface PointDuPlan { type: 'point'; id: string; nom: string; x: number; y: number; ton: Ton; elements: Element[]; symbole?: string; bandeau?: LieuDuPlan['bandeau'] }
 
 /** Un trait du plan, d'un point à l'autre (leurs ids), à son ton. */
 export interface TraitDuPlan { id: string; de: string; vers: string; ton: Ton }

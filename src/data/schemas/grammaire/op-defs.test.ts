@@ -14,13 +14,13 @@ import type { Combatant } from '../../../engine/types';
 import { desDuTest } from '../../../engine/dice.testkit';
 import { conditionIds } from '../../index';
 import { validateDataset } from '../validate';
-import { MISCAST_TABLES } from '../../../engine/miscast';
+import type { Catalogue } from '../catalogue/catalogue';
 import { blessuresSurLeProfil, blessuresDeBase } from '../../../engine/combattantDeTest.testkit';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 import { parserSousCatalogue, jugerSousCatalogue } from '../catalogue/references';
 
 /** Première op `condition` d'un document `miscast.json` — FAIL-FAST : sans elle, la sonde ne mesure rien. */
-const premiereCondition = (doc: typeof MISCAST_TABLES) => {
+const premiereCondition = (doc: Catalogue['miscast.json']) => {
   const op = doc.flatMap((table) => table.entries).flatMap((e) => e.ops ?? []).find((o) => o.op === 'condition');
   if (op === undefined) throw new Error('aucune op `condition` dans miscast.json : la sonde ne mesure rien.');
   return op;
@@ -126,18 +126,20 @@ describe('OP_DEFS — payload strict par op, refus au site', () => {
   });
 
   it('ops de miscast : un État hors du registre est refusé au chargement, par la référence d’État de l’op `condition` (#1473)', () => {
-    expect(validateDataset('miscast.json', MISCAST_TABLES, catalogueDuProcessus())).toBeNull();
+    const cat = catalogueDuProcessus();
+    expect(validateDataset('miscast.json', cat['miscast.json'], cat)).toBeNull();
     for (const op of ['condition', 'removeCondition']) {
-      const doc = structuredClone(MISCAST_TABLES);
+      const doc = structuredClone(cat['miscast.json']);
       Object.assign(premiereCondition(doc), { op, id: { id: 'etat-fantome' } });
-      expect(validateDataset('miscast.json', doc, catalogueDuProcessus()), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
+      expect(validateDataset('miscast.json', doc, cat), op).toContain('« etat-fantome » est absent du catalogue des états (etats.json).');
     }
   });
 
   it('ops de miscast : une op `condition` sans État est refusée au chargement, par son payload canonique', () => {
-    const doc = structuredClone(MISCAST_TABLES);
+    const cat = catalogueDuProcessus();
+    const doc = structuredClone(cat['miscast.json']);
     Reflect.deleteProperty(premiereCondition(doc), 'id');
-    expect(validateDataset('miscast.json', doc, catalogueDuProcessus())).toMatch(/GameOp « condition » .*id/s);
+    expect(validateDataset('miscast.json', doc, cat)).toMatch(/GameOp « condition » .*id/s);
   });
 
   it('une op inconnue est nommée au discriminant', () => {

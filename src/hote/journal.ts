@@ -392,7 +392,7 @@ function texteDuFait(f: FaitApplique, name: string, source?: string): string | n
     case 'gages': return f.depart ? t('gages.depart', { name }) : t('gages.payes', { name, cost: formatMoney(fromBrass(f.valeur)) });
     case 'fuite': return t('deroute.fuite', { name });
     case 'acquisition': return t('op.objetDonne', { name, count: f.valeur > 1 ? `${f.valeur}× ` : '', item: libelleDeLObjetRecu(f.objet), src: nomDeSource({ label: source }) });
-    case 'px': return t('op.px', { name, n: f.valeur });
+    case 'px': return t('op.px', { name, n: f.valeur, src: nomDeSource({ label: source }) });
     case 'planDInvention': {
       const label = refLabel('trappings', { id: f.ouvrage });
       return f.valeur === 1 ? t('if.inventionPlanOk', { name, label, dr: f.bonus }) : t('if.inventionPlanKo', { name, label });

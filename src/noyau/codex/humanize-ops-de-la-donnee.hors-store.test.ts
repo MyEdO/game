@@ -47,7 +47,7 @@ function opsDe(noeud: unknown, out: GameOp[] = []): GameOp[] {
  *  rangée, le lanceur à 3 Points de Péché. */
 function opsDesContrecoups(): GameOp[] {
   return (['mineure', 'majeure', 'colere'] as MiscastSeverity[]).flatMap((gravite) =>
-    miscastTableRows(miscastTableId(gravite)).flatMap((rangee) => {
+    miscastTableRows(miscastTableId(gravite, catalogueDuProcessus()), catalogueDuProcessus()).flatMap((rangee) => {
       const tire = rollMiscast(gravite, makeRNG(1), gravite === 'colere' ? 0 : 3, undefined, rangee.min, CAT);
       return opsDe([tire.ops, tire.targetOps]);
     }));

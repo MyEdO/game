@@ -136,8 +136,6 @@ export interface MachinerieDuNoyau {
   // ── Héros et possessions ──
   /** Accorde une Faveur (Activité à contrepartie / événement du Tableau / Effet `grantFavor`). */
   accorderLaFaveur: (heroId: IdDeHeros, level: import('../engine/favor').FavorLevel, owedTo: string, desc: string, sens: import('../engine/favor').SensDeFaveur) => void;
-  /** Octroie des PX à un héros (LDB 07). */
-  accorderLesPx: (heroId: IdDeHeros, amount: number) => void;
   /** Dénoue le vol terrestre GRADUÉ (#327) : applique la perte d'Enc du convoi selon l'issue
    *  (`applyLandCargoRaid`, params maison) et éteint `cargoRaid`. No-op hors vol en cours. */
   denouerLeVol: (outcome: import('../engine/cargo').CargoRaidOutcome) => void;

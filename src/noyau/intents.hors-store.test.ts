@@ -71,7 +71,7 @@ describe('allowlist coop', () => {
   it('aucune action de persistance ni d’administration de la partie dans l’allowlist', () => {
     for (const forbidden of ['saveGame', 'loadGame', 'importGame',
       'deplacerLeGroupe', 'ouvrirLInterlude', 'chargerLeProjet',
-      'lancerLaScene', 'fixerLeGroupe', 'accorderLesPx', 'ensemencerLeTirage',
+      'lancerLaScene', 'fixerLeGroupe', 'ensemencerLeTirage',
       'affecterLEmplacementAuSiege', 'affecterLeHerosAuSiege', 'affecterLeSiegeMJ', 'affecterLeParticipantAuSiege']) {
       expect(GUEST_INTENTS.has(forbidden), forbidden).toBe(false);
     }

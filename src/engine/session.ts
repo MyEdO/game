@@ -4,7 +4,7 @@
  *    Ambitions de GROUPE accomplies rapportent la même chose à CHAQUE Joueur (l.837/841).
  *  - La Détermination est récupérée en agissant selon sa Motivation (l.81) : la Motivation cesse ainsi
  *    d'être une donnée morte.
- * PUR (aucun effet de bord) : la couche state applique ces valeurs (`crediterLesPx` / resolve) + restaure la Chance.
+ * PUR (aucun effet de bord) : la couche state applique ces valeurs (`crediterLesPx` du noyau / resolve) + restaure la Chance.
  */
 import { Combatant } from './types';
 import { determinationDe, resolveMax } from './talentEffects';

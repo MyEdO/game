@@ -77,7 +77,6 @@ import {
   reporterLaHausseDesMaxima,
 } from '../engine/talentEffects';
 import { heroSessionXp, regainDetermination } from '../engine/session';
-import { crediterLesPx } from '../engine/modeleDeProgression';
 import { skillCharacteristicById } from '../engine/character';
 import { nextProsthesisTier, grantProsthesisTier } from '../engine/trauma';
 import { blessuresReconciliees, bonus, effectiveChar } from '../engine/characteristics';
@@ -109,7 +108,7 @@ import {
   totalDesBourses,
 } from './bourseFlow';
 import { gagesHebdo, semaineCourante } from '../engine/gages';
-import { entreeDeFait, faitDArgent, faitDeGages } from '../engine/faits';
+import { entreeDeFait, faitDArgent, faitDeGages, faitDePx } from '../engine/faits';
 import { ensureBourse, bourseOf, withBourseMoney } from '../engine/bourse';
 import type { FabriqueDId } from '../engine/fabriqueDId';
 import type { PorteeDeCotisation } from '../data/schemas/grammaire/mecanique';
@@ -449,15 +448,28 @@ export function poserLApparence(get: Get, set: Set, uid: string, apparence: stri
   });
 }
 
-export function accorderLesPx(get: Get, set: Set, heroId: string, amount: number): void {
-  let name = '';
-  set((s) => ecrireActeur(s, heroId, (h) => {
-    name = nomDe(h);
-    const clone: Combatant = structuredClone(h);
-    crediterLesPx(clone, amount);
-    return clone;
-  }));
-  if (name) get().ecrireAuJournal(ligneDeTexte(`${name} : ${amount >= 0 ? '+' : ''}${amount} PX.`));
+/** SEUL crédit de PX : chaque héros `ids` vivant et sans patron reçoit `montant` lu sur lui (arrondi), et chacun de ses
+ *  Hommes de main vivants la moitié arrondie à l'inférieur de chaque gain ; un fait `px` par héros crédité, sous
+ *  `source`. LDB 75 l.11 ; CRB 101 l.17 */
+export function crediterLesPx(get: Get, set: Set, ids: readonly string[], montant: (patron: Combatant) => number, source?: string): EntreeDuJournal[] {
+  const s = get();
+  const gains = new Map<string, { heros: Combatant; n: number }>();
+  for (const id of ids) {
+    const patron = membreParId(s, id);
+    if (!patron || patron.dead || patron.patron !== undefined) continue;
+    const n = Math.round(montant(patron));
+    if (n === 0) continue;
+    gains.set(patron.id, { heros: patron, n });
+    const part = n > 0 ? Math.floor(n / 2) : 0;
+    if (part === 0) continue;
+    for (const lie of hommesDeMainDe(s, patron.id)) {
+      const homme = membreParId(s, lie.id);
+      if (homme && !homme.dead) gains.set(homme.id, { heros: homme, n: part });
+    }
+  }
+  if (!gains.size) return [];
+  set((etat) => ecrireActeur(etat, [...gains.keys()], (c) => ({ ...c, xp: (c.xp ?? 0) + gains.get(c.id)!.n })));
+  return [...gains.values()].map(({ heros, n }) => entreeDeFait(heros, faitDePx(heros, n), source));
 }
 
 /** SEULE couture de dépense de PX : le refus (`refusDepensePx`) tombe ici, sinon `depense` s'écrit par
@@ -865,23 +877,17 @@ export function ouvrirLaFinDeSeance(set: Set): void {
 export function terminerLaSeance(get: Get, set: Set): void {
   const { heros, groupe } = garanti(get().finDeSeance, 'finDeSeance', 'fin de séance ouverte');
   const group = { short: groupe.ambitionCourte, long: groupe.ambitionLongue };
-  const lines = new Map<string, EntreeDuJournal[]>();
-  set((s) => ecrireActeur(s, herosDeLaSeance(s).map((h) => h.id), (h) => {
-    const f = heros[h.id] ?? {};
-    const xp = heroSessionXp({ short: f.ambitionPersonnelleCourte, long: f.ambitionPersonnelleLongue }, group);
-    if (!xp && !f.motivation) return h;
+  const ids = herosDeLaSeance(get()).map((h) => h.id);
+  const lignes = crediterLesPx(get, set, ids, (h) => heroSessionXp({ short: heros[h.id]?.ambitionPersonnelleCourte, long: heros[h.id]?.ambitionPersonnelleLongue }, group), t('pf.ambitionAccomplie'));
+  const motivations = new Map<string, EntreeDuJournal>();
+  set((s) => ecrireActeur(s, ids.filter((id) => heros[id]?.motivation), (h) => {
     const clone: Combatant = structuredClone(h);
-    const siennes: EntreeDuJournal[] = [];
-    if (xp) { crediterLesPx(clone, xp); siennes.push(ligneDeTexte(t('pf.ambitionXp', { name: nomDe(clone), xp }))); }
-    if (f.motivation) {
-      const before = determinationDe(clone);
-      poserLaDetermination(clone, regainDetermination(clone, 1));
-      if (determinationDe(clone) > before) siennes.push(ligneDeTexte(t('pf.motivationResolve', { name: nomDe(clone) })));
-    }
-    lines.set(h.id, siennes);
+    const before = determinationDe(clone);
+    poserLaDetermination(clone, regainDetermination(clone, 1));
+    if (determinationDe(clone) > before) motivations.set(h.id, ligneDeTexte(t('pf.motivationResolve', { name: nomDe(clone) })));
     return clone;
   }));
-  for (const l of [...lines.values()].flat()) get().ecrireAuJournal(l);
+  for (const l of [...lignes, ...motivations.values()]) get().ecrireAuJournal(l);
   set({ finDeSeance: null });
   get().restaurerLaFortune(); // Chance restaurée pour la prochaine séance (LDB 17 l.41)
 }
@@ -1476,7 +1482,6 @@ export function creerActionsDuGroupe(get: Get, set: Set) {
     transmettreLObjet: (uid, destinataireId) => transmettreLObjet(get, set, uid, destinataireId),
     poserLObjet: (uid) => poserLObjet(get, set, uid),
     poserLApparence: (uid, apparence) => poserLApparence(get, set, uid, apparence),
-    accorderLesPx: (heroId, amount) => accorderLesPx(get, set, heroId, amount),
     acheterLaCaracteristique: (heroId, char) => acheterLaCaracteristique(get, set, heroId, char),
     acheterLaCompetence: (heroId, skill) => acheterLaCompetence(get, set, heroId, skill),
     acheterLeTalent: (heroId, talent) => acheterLeTalent(get, set, heroId, talent),

@@ -283,18 +283,15 @@ const objets = trappingsInstanciables(cat);`;
     expect(indexFiges('src/hote/copie.tsx', apostropheJsx, parBinding), 'angle mort couvert : l’en-tête de ce fichier ne dit plus vrai').toEqual([]);
   });
 
-  it('CONTRÔLE POSITIF : l’IMPORT JSON DIRECT et son ALIAS NU sont du vocabulaire — mesuré sur un fichier RÉEL', () => {
-    // Le module PROPRIÉTAIRE d'un dataset ne nomme jamais le seam : il importe SON document et l'aliase.
-    // Le document porte une clé de dataset, l'alias hérite — sans quoi trois staleness (`vehicles`,
-    // `traumas`, `books`) restaient invisibles alors que le seam splice ces tableaux-là.
-    const reel = readFileSync(join(RACINE, 'src/engine/miscast.ts'), 'utf8');
-    const noms = nomsVivantsDuFichier('src/engine/miscast.ts', reel, parBinding);
+  it('CONTRÔLE POSITIF : l’IMPORT JSON DIRECT et son ALIAS NU sont du vocabulaire', () => {
+    const chemin = 'src/engine/lecture-de-table.ts';
+    const facade = `import miscastJson from '../data/miscast.json';\nexport const tables = datasetDe<typeof def>(miscastJson);`;
+    const noms = nomsVivantsDuFichier(chemin, facade, parBinding);
     expect(noms.get('miscastJson')).toBe('miscast.json');
-    expect(noms.get('MISCAST_TABLES'), 'l’alias par la porte hérite du dataset').toBe('miscast.json');
-    // Le fichier RÉEL est propre ; la même vue réinjectée dans une COPIE est vue.
-    expect(indexFiges('src/engine/miscast.ts', reel, parBinding)).toEqual([]);
-    const injecte = `${reel}\nconst MINEURES = MISCAST_TABLES.filter((t) => t.id === 'miscast-mineure');\n`;
-    expect(indexFiges('src/engine/copie.ts', injecte, parBinding)).toHaveLength(1);
+    expect(noms.get('tables'), 'l’alias par la porte hérite du dataset').toBe('miscast.json');
+    expect(indexFiges(chemin, facade, parBinding)).toEqual([]);
+    const injecte = `${facade}\nconst MINEURES = tables.filter((t) => t.id === 'miscast-mineure');\n`;
+    expect(indexFiges(chemin, injecte, parBinding)).toHaveLength(1);
     const alias = `import vehiclesJson from '../data/vehicles.json';\nconst LISTE = vehiclesJson as VehicleData[];\nconst PAR_ID = new Map(LISTE.map((v) => [v.id, v]));\n`;
     expect(indexFiges('src/engine/copie.ts', alias, parBinding)).toHaveLength(1);
     // CLÉ ≠ NOM DE FICHIER : `miscast.json` porte `imparfaiteMineure`/`imparfaiteMajeure`/`colereDesDieux`.

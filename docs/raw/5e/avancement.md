@@ -156,7 +156,7 @@ Le livre recommande environ 100 PX par séance à chaque joueur, selon ce que le
 
 ## Hommes de main (Henchmen)
 
-Le texte reprend celui du cœur 4e ([`../4e/avancement.md`](../4e/avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur)). Un Homme de main est un membre permanent du groupe, à fiche complète, lié à un joueur. Il gagne la moitié des PX de ce joueur, arrondie à l'inférieur, et c'est le joueur qui les dépense pour lui (`CRB 101 l.17`). La lecture retenue pour le jeu est la même qu'en 4e : seul revenu, arrondi par gain, cérémonie pour les bêtes (#4907).
+Le texte reprend celui du cœur 4e ([`../4e/avancement.md`](../4e/avancement.md#hommes-de-main--la-moitié-des-px-de-leur-joueur)). Un Homme de main est un membre permanent du groupe, à fiche complète, lié à un joueur. Il gagne la moitié des PX de ce joueur, arrondie à l'inférieur, et c'est le joueur qui les dépense pour lui (`CRB 101 l.17`). La lecture retenue pour le jeu est la même qu'en 4e : seul revenu, arrondi par gain, bête-compagnon sans PX (#4907).
 
 > « The Henchman earns half the XP of that player, rounding down, which the player may spend on the Henchman's behalf. » — `CRB 101 l.17`
 
