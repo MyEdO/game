@@ -2073,7 +2073,7 @@ export function continueSeaDayAfterExposure(get: Get, set: Set, doneSteps?: Casc
   const patients = sea.modeToday ? equipageImplique(get().party, sea.manieursToday ?? [], seaRig(get().travelPlan!.vehicle!, sea.modeToday, catalogue).competence, catalogue) : [];
   const bande = buildBand(get, {
     id: 'mer-epuisement', kind: 'mer-epuisement', label: t('sv.exhaustion'),
-    stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: dataLabel(entreeDe('etats', 'extenue', catalogue)?.label, 'extenue') } }, catalogue),
+    stake: stakeRef('voyage', 'mer-epuisement', { values: { condition: refLabelDuCatalogue('etats', { id: 'extenue' }, undefined, catalogue) } }, catalogue),
     difficulty: exhaustionDifficulty(sea.paceToday != null, catalogue),
     porteurs: patients.map((h) => ({ actor: h, ligne: { test: { skill: { id: 'resistance' }, characteristic: 'endurance' }, pont: activeSeaPrecipitation(get) } })), // MDG 13 l.111, l.185, l.200
   });
