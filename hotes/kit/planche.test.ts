@@ -1,0 +1,22 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest';
+import { planche } from './planche';
+
+/** Les modules du kit et leurs exports : tout module de `hotes/kit/` hors tests et hors la planche. */
+const modules = import.meta.glob<Record<string, unknown>>(['./*.ts', '!./*.test.ts', '!./planche.ts'], { eager: true });
+/** Les exports du kit qui ne rendent aucune pièce : l'échappement, l'attribut d'aperçu, les textures et les survols. */
+const OUTILS = new Set(['esc', 'apercuDe', 'poserLesTextures', 'installerLesSurvols', 'gloserAvec']);
+const primitives = Object.values(modules).flatMap((m) => Object.entries(m).filter(([n, v]) => typeof v === 'function' && !OUTILS.has(n)).map(([n]) => n));
+
+describe('la planche du kit', () => {
+  const page = document.createElement('div');
+  page.innerHTML = planche();
+
+  it.each(primitives)('montre la primitive %s', (n) => {
+    expect(page.querySelector(`[data-primitive="${n}"]`)).not.toBeNull();
+  });
+
+  it('nomme chaque primitive d’un nom que nulle autre ne porte', () => {
+    expect(new Set(primitives).size).toBe(primitives.length);
+  });
+});
