@@ -68,7 +68,7 @@ describe('Partie.entrer — le groupe entre dans une scène construite, le monde
     try {
       partie.entrer({ scene: arene('salle-1') });
       cat = partie.etat().catalogue;
-      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z', partie.etat().catalogue.regles));
+      texte = exporterLaSauvegarde(snapshotSave(partie.etat(), '2026-11-29T00:00:00.000Z'));
     } finally {
       partie.fermer();
     }

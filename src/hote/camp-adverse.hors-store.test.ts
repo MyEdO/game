@@ -88,7 +88,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
         expect(ids(TAILLE, prefixe).some((id) => JSON.stringify(fin[id]) !== JSON.stringify(avant[id])), `aucun relevé ne change chez « ${prefixe} »`).toBe(true);
       attendus = { ...avant, ...fin };
       expect(releves(herosPlaces(apres)), 'un relevé de combat ne revient pas à la place du héros').toEqual(attendus);
-      texte = exporterLaSauvegarde(snapshotSave(apres, '2026-11-29T00:00:00.000Z', apres.catalogue.regles));
+      texte = exporterLaSauvegarde(snapshotSave(apres, '2026-11-29T00:00:00.000Z'));
     } finally {
       partie.fermer();
     }
@@ -107,7 +107,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     const o = composee();
     let save: SaveGame;
     try {
-      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', o.partie.etat().catalogue.regles);
+      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z');
     } finally {
       o.partie.fermer();
     }
@@ -165,7 +165,7 @@ describe('#5252 — une compagnie de héros tient le camp adverse', () => {
     const o = composee();
     let save: SaveGame;
     try {
-      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z', o.partie.etat().catalogue.regles);
+      save = snapshotSave(o.partie.etat(), '2026-11-29T00:00:00.000Z');
     } finally {
       o.partie.fermer();
     }

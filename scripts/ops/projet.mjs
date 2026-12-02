@@ -30,7 +30,7 @@ const sansPersistance = (): void => {};
 export const ouvrir = (graine: number): PartieAuGroupe => ouvrirAuGroupe(entreesDuJeu(graine, REGLES), JEU, sansPersistance);
 
 /** La sauvegarde de la partie \`o\`, datée de \`date\`. */
-export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date, REGLES);
+export const sauver = (o: PartieAuGroupe, date: string): SaveGame => snapshotSave(o.partie.etat(), date);
 
 /** La partie de la sauvegarde \`save\`, rouverte aux dés que la sauvegarde a gardés. */
 export const recharger = (save: SaveGame): PartieAuGroupe => rouvrirLaSauvegarde(save, JEU, sansPersistance);

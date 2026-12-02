@@ -103,7 +103,7 @@ export function ouvrirLaPartieDuRoguelite(entree: { graine: number; scenesDeSejo
 /** L'instantané de la partie et des règles de son catalogue ouvert. */
 export function sauvegarderLaPartieDuRoguelite(o: PartieAuGroupe, date: string): SaveGame {
   const s = o.partie.etat();
-  return snapshotSave(s, date, s.catalogue.regles);
+  return snapshotSave(s, date);
 }
 
 /** Entre dans une scène de la même partie et joue ses automates jusqu'à ce qu'ils rendent la main. */

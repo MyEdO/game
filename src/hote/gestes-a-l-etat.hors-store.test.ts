@@ -18,6 +18,7 @@ import {
   type Designation,
   type EntreesDeLaPartie,
   type Jeu,
+  type JeuDuNoyau,
   type Partie,
 } from '../noyau/index';
 import { auContact, heroDuDuel } from '../noyau/combatDeTest.testkit';
@@ -39,7 +40,7 @@ import { composerLeJeu } from './catalogue';
 const CATALOGUE = catalogueDeLaPartie([]);
 
 /** L'état de la partie `dome` (graine 7) à son lancement, la pause de début de Round ouverte. */
-function auDebutDuRound<T>(faire: (etat: Jeu) => T): T {
+function auDebutDuRound<T>(faire: (etat: JeuDuNoyau) => T): T {
   const { partie } = ouvrirLaPartie(CATALOGUE, contenuDuCommun, nouvelEntete(CATALOGUE, 'dome', { graine: 7 }), () => {});
   try {
     return faire(partie.etat());

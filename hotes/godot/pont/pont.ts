@@ -1205,7 +1205,7 @@ export function creerPont(stockage: Stockage | null, reseau: ReseauDuPont | null
 
   /** La partie `o` écrite à l'emplacement `slot` du stockage, datée de l'heure réelle, les règles maison de son catalogue
    *  comprises ; si sa relecture la confirme. */
-  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString(), o.partie.etat().catalogue.regles));
+  const sauver = (o: Tenue, slot: AnySlot): boolean => ecrireLaSauvegarde(stockage, contenu, slot, snapshotSave(o.partie.etat(), new Date().toISOString()));
 
   /** Le point de reprise de `o` gardé à l'emplacement automatique, quand le noyau le dit à garder
    *  (`pointDeRepriseAGarder`). */

@@ -3,6 +3,7 @@
  * sauvegarde et les règles maison de son catalogue, sans ce qui est local au client) et son application à l'état d'un
  * invité (identité réseau de l'invité gardée, paquet de campagne reposé).
  */
+import { sousLeBanc } from './persistance/save.testkit';
 import { afterEach, describe, expect, it } from 'vitest';
 import { appliquerLInstantane, buildDeLaCoop, instantaneDeLaCoop } from './coop';
 import { etatInitialDuJeu, initialNet, snapshotSave, type EtatDeJeu } from './index';
@@ -89,7 +90,7 @@ describe('application de l’instantané chez l’invité', () => {
     const { etat } = appliquerLInstantane(data, inviteAuSiege2());
     expect(etat.cadenceHote).toBe('auto');
     expect(cadence()).toBe('rapide');
-    expect(snapshotSave(etat, 'x').data).not.toHaveProperty('cadenceHote');
+    expect(snapshotSave(sousLeBanc(etat), 'x').data).not.toHaveProperty('cadenceHote');
     expect(appliquerLInstantane({ ...data, cadenceHote: 'inconnue' }, etat).etat.cadenceHote).toBe('manuel');
   });
 

@@ -11,6 +11,7 @@
  * Sauvegarde : champ OPTIONNEL, absent = 0 = le nord implicite. Ce qui se teste ici, c'est que la valeur
  * authorée SURVIT au round-trip et qu'une scène qui ne le porte pas se sauve et se relit.
  */
+import { sousLeBanc } from '../persistance/save.testkit';
 import { describe, expect, it } from 'vitest';
 import { emptyScene, type Scene } from './scene';
 import { setNorthDeg } from '../sceneEdit';
@@ -48,7 +49,7 @@ describe('Sauvegarde — le nord authoré voyage, son absence ne casse rien', ()
 
   it('round-trip export → import : `northDeg` survit à l’octet près', () => {
     const scene = setNorthDeg(emptyScene('scene-test', 5, 5), 90);
-    const save = snapshotSave(etat(scene), '2512-01-01T00:00:00Z');
+    const save = snapshotSave(sousLeBanc(etat(scene)), '2512-01-01T00:00:00Z');
     const relu = lireSave(exporterLaSauvegarde(save), null);
     if (typeof relu === 'string') throw new Error(`save refusée : ${relu}`);
     expect(relu.version).toBe(FORMAT_SAVE);
@@ -57,7 +58,7 @@ describe('Sauvegarde — le nord authoré voyage, son absence ne casse rien', ()
 
   it('une scène SANS le champ se sauve et se relit, nord implicite', () => {
     const scene = emptyScene('scene-test', 5, 5);
-    const save = snapshotSave(etat(scene), '2512-01-01T00:00:00Z');
+    const save = snapshotSave(sousLeBanc(etat(scene)), '2512-01-01T00:00:00Z');
     const relu = lireSave(exporterLaSauvegarde(save), null);
     if (typeof relu === 'string') throw new Error(`save refusée : ${relu}`);
     expect((relu.data.scene as Scene).northDeg).toBeUndefined();

@@ -4,7 +4,7 @@
  * élagage, son chargement en état de jeu et le refus de l'écrire. La procédure sur les emplacements d'un stockage : `hote/sauvegardes.ts`.
  *
  * Snapshot ZÉRO-MAINTENANCE : toute clé de `etatInitialDuJeu()` entre dans la save, hors `HORS_SAVE` ; aucune liste
- * de champs tenue à la main. Les règles maison (`engine/policy`, hors état) voyagent à part dans `rules`, l'état du
+ * de champs tenue à la main. Les règles du catalogue de la partie (hors état) voyagent à part dans `rules`, l'état du
  * tirage de la partie (`battleRng`, hors état) dans `tirage` (#5304).
  *
  * FORMAT (#2404, `.claude/memory/user-arbitrage-saves-reset-pas-migration.md`, #3041) : l'écriture prend
@@ -16,6 +16,7 @@ import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
 import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
+import type { CatalogueDeLaPartie } from '../machinerieDuNoyau';
 import { bornerLesRegistresDuBord } from '../shipCrew';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
@@ -71,8 +72,8 @@ const HORS_SAVE = {
 export type DonneesDeSave = Omit<EtatDeJeu, keyof typeof HORS_SAVE>;
 
 /** L'instantané de `etat`, l'état de la partie branchée : ses clés de jeu (`etatInitialDuJeu`) hors `HORS_SAVE`, en copie
- *  JSON, et l'état de son tirage (`battleRng`). */
-export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<Record<string, RuleValue>> = {}): SaveGame {
+ *  JSON, les règles de son catalogue (`CatalogueDeLaPartie`, #5232) et l'état de son tirage (`battleRng`). */
+export function snapshotSave(etat: EtatDeJeu & CatalogueDeLaPartie, savedAt: string): SaveGame {
   const data: Record<string, unknown> = {};
   for (const k of Object.keys(etatInitialDuJeu(etat.gameTime)) as (keyof EtatDeJeu)[]) {
     if (k in HORS_SAVE) continue;
@@ -88,7 +89,7 @@ export function snapshotSave(etat: EtatDeJeu, savedAt: string, rules: Readonly<R
     sceneLabel: etat.scene?.label ?? etat.scene?.id ?? 'Sans scène',
     gameTime: etat.gameTime,
     data: copie,
-    rules: { ...rules },
+    rules: { ...etat.catalogue.regles },
     tirage: battleRng().graine(),
   };
 }
