@@ -9,6 +9,7 @@ import { collectionDuCatalogue, entreeDe, type Catalogue } from '../data/schemas
 import { groupeDeLArme } from '../data/schemas/catalogue/objets';
 import type { ManiementAlternatif } from '../data/schemas/trappings.types';
 import { memoParIdentite } from '../lib/memoParIdentite';
+import { tableTotale } from '../lib/tableTotale';
 import { maxBy } from './pick';
 import { hasQuality, type QualityCarrier } from './qualities/dispatch';
 
@@ -74,7 +75,7 @@ export function maniementRetenu(
   const sonGroupe = groupeDeLArme(weapon);
   const famille = entreeDe('weaponGroups', sonGroupe, cat);
   const derives = armeDefensiveAUneMain(weapon, cat)
-    ? Object.fromEntries(groupesDesDefensives(cat).filter((g) => g !== sonGroupe).map((g): [string, ManiementAlternatif] => [g, {}]))
+    ? tableTotale(groupesDesDefensives(cat).filter((g) => g !== sonGroupe), (): ManiementAlternatif => ({}))
     : undefined;
   const declares: Readonly<Record<string, ManiementAlternatif>> = { ...derives, ...(famille?.kind === 'weapon' ? famille.manieAussi : undefined), ...weapon.manieAussi };
   const ouverts = Object.entries(declares)
