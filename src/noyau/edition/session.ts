@@ -287,7 +287,7 @@ export function casesDuDefaut(s: SessionDEdition): { x: number; y: number; z: nu
  *  l'outil de sélection (`selDuPorteur`), à sa couche s'il est posé sur le plan de la scène (`selPos`, `selZ`). */
 function versLAvertissement(s: SessionDEdition, scene: Scene, w: Warning): SessionDEdition {
   const vers = (z: number | undefined, sel: Sel, outil: OutilDeLEditeur, defaut: string | null = null): SessionDEdition => ({
-    ...s, z: z !== undefined && coucheVue(scene, z) ? z : s.z, sel, outil, defaut, geste: null, volee: [], brouillon: null,
+    ...s, z: z !== undefined && coucheVue(scene, z, s.catalogue) ? z : s.z, sel, outil, defaut, geste: null, volee: [], brouillon: null,
   });
   if (w.plan) {
     const at = w.plan.at;
@@ -663,7 +663,7 @@ export const sceneEditee = (s: SessionDEdition): Scene => sceneDuCran(s.historiq
 /** La vue de la scène éditée de la session `s` : ses navires posés par leurs ponts (`poserLesNavires`), comme en jeu.
  *  L'hôte la montre, le pointeur y vise les ponts, ses couches sont celles qu'on édite ; les écritures vont à la scène
  *  éditée, qui ne porte de chaque navire que son entité. */
-export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s));
+export const vueDeLaScene = (s: SessionDEdition): Scene => poserLesNavires(sceneEditee(s), s.catalogue);
 
 /** Les ids d'entité des autres scènes du projet, la vue sur laquelle on marche et la flottaison des coques éditées. */
 function contexteDesCopies(s: SessionDEdition) {
@@ -672,7 +672,7 @@ function contexteDesCopies(s: SessionDEdition) {
 }
 
 /** La couche `z` est-elle l'une de la vue de `scene` (`poserLesNavires`) ? */
-const coucheVue = (scene: Scene, z: number): boolean => poserLesNavires(scene).layers.some((l) => l.z === z);
+const coucheVue = (scene: Scene, z: number, cat: Catalogue): boolean => poserLesNavires(scene, cat).layers.some((l) => l.z === z);
 
 /** La session `s` où le lieu sélectionné de la carte du monde reçoit le patch `patch(lieu)` (`majLieu`), telle quelle sans
  *  lieu sélectionné ou quand `patch` refuse (`undefined`). */
@@ -911,7 +911,7 @@ const pointeurDeLaScene = (): PointeurDuDocument => ({
     }
     const pointee = { ...point.case, z: s.z };
     if (s.outil.mode === 'navire') {
-      const pose = poserUnNavire(scene, idsDesAutresScenes(scenesEnProjet(s)), s.outil.ref, point.case, s.z, s.outil.cap);
+      const pose = poserUnNavire(scene, idsDesAutresScenes(scenesEnProjet(s)), s.outil.ref, point.case, s.z, s.outil.cap, s.catalogue);
       return pose ? { ...ecrire(s, pose.scene, { type: 'entity', id: pose.id }), pointee } : { ...s, pointee };
     }
     if (enExclusion(s)) return { ...s, geste: { sorte: 'rectangle', depart: point.case, rect: rectFrom(point.case, point.case) }, pointee };
@@ -1104,7 +1104,7 @@ function revenir(s: SessionDEdition, sens: 'annuler' | 'retablir'): SessionDEdit
   const calques = d ? calquesDecales(s, d.sceneId, sens === 'annuler' ? { x: -d.x, y: -d.y } : d) : s.calques;
   const revenue = avecSonDocument({ ...s, historique });
   if (revenue.document !== s.document || historique.present.sceneId !== sceneId) return { ...remiseAZero(s), historique, calques, document: revenue.document };
-  const z = coucheVue(sceneDuCran(historique.present), s.z) ? s.z : 0;
+  const z = coucheVue(sceneDuCran(historique.present), s.z, s.catalogue) ? s.z : 0;
   const plan = planDuLieuOuvert(s) && planDuLieuOuvert({ ...s, historique });
   return { ...s, historique, calques, z, sel: plan ? s.sel : null, geste: null, brouillon: null };
 }
@@ -1199,7 +1199,7 @@ function editerLaCouche(s: SessionDEdition, g: GesteDEdition): SessionDEdition {
     case 'rectangle':
       return { ...s, rectangle: g.actif };
     case 'couche':
-      return coucheVue(scene, g.z) ? { ...s, z: g.z, sel: null, geste: null, volee: [], brouillon: null } : s;
+      return coucheVue(scene, g.z, s.catalogue) ? { ...s, z: g.z, sel: null, geste: null, volee: [], brouillon: null } : s;
     case 'ajouterCouche': {
       const z = etageSuivant(vueDeLaScene(s));
       return { ...ecrire(s, addLayer(scene, z)), z };

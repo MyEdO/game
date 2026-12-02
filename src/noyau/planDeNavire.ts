@@ -1,6 +1,6 @@
 /**
  * Les ponts d'un navire posés dans une scène (#3686) : le navire est l'entité `personnage` dont le `vehicule` est un
- * véhicule à plan des ponts (`PLANS_DE_NAVIRE`), le combattant qu'il est en mer. Dans une scène à l'échelle de son
+ * véhicule à plan des ponts (`typesDeNavire`), le combattant qu'il est en mer. Dans une scène à l'échelle de son
  * plan (`sceneMetresPerTile`), les ponts de son TYPE et ce qu'y ajoutent ses Améliorations (`pontsDuNavire`),
  * compilés par `buildScene`, se recopient centrés sur son empreinte de combattant (`footprintN`, coin nord-ouest à sa
  * `pos`), à son cap (`facing`, cardinal) et à son étage (`z`). Un pont devient l'étage `z + rang`, à ses hauteurs ;
@@ -13,9 +13,8 @@
  * case que ce modèle rogne s'y tient au centre de son emprise libre (`stationsDuNavire`, #3767).
  */
 import type { NavalTraitRef } from '../engine/types';
-import { findNavalTrait } from '../data';
 import { aLEchelleDesPonts, rectangleDesPonts, rectangleDesPontsPoses } from '../data/schemas/catalogue/poseDesPonts';
-import type { Catalogue } from '../data/schemas/catalogue/catalogue';
+import { entreeDe, entreeDeLaCollection, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { idDEntiteNeuf, type IdsDesAutresScenes } from './monde/idsDEntites';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
@@ -30,11 +29,11 @@ import { coteDeLEmpreinte, estCoqueTerrestrePosee, propFootTiles } from './monde
 import { estAbsent } from './monde/terrain';
 import { vehiculeDuCombattant, type VehiculeDuCombattant } from './apparence/combattant';
 import { ficheDEntite } from './monde/sceneNpc';
-import { memoByRef } from './monde/sceneMemo';
+import { memoByRef, memoByRefDeps } from './monde/sceneMemo';
 import { addEntity, addLayer, paintHeight, paintTiles, patchWall, setEdgeWall } from './sceneEdit';
 import { buildScene, type MapSpec } from './mapSpec';
-import { AMELIORATIONS_DE_LA_CARAQUE, PLAN_DE_LA_CARAQUE } from './planDeLaCaraque';
-import { PLAN_DE_LA_BARGE } from './planDeLaBarge';
+import { planDeLaCaraque } from './planDeLaCaraque';
+import { planDeLaBarge } from './planDeLaBarge';
 
 /** Ce qu'une Amélioration ajoute aux ponts d'un type de navire. */
 export type ApportAuxPonts = Pick<MapSpec, 'terrainRects' | 'relief' | 'elevate' | 'walls' | 'entities'>;
@@ -46,27 +45,30 @@ interface PlanDeNavire {
   ameliorations: Readonly<Record<string, ApportAuxPonts>>;
 }
 
-/** Les plans des types de navire qui en ont. */
-export const PLANS_DE_NAVIRE: readonly PlanDeNavire[] = [
-  { ponts: PLAN_DE_LA_CARAQUE, ameliorations: AMELIORATIONS_DE_LA_CARAQUE },
-  { ponts: PLAN_DE_LA_BARGE, ameliorations: {} },
+const PLANS_DE_NAVIRE: readonly { id: string; compiler: (cat: Catalogue) => PlanDeNavire }[] = [
+  { id: 'caraque', compiler: planDeLaCaraque },
+  { id: 'barge-fluviale', compiler: (cat) => ({ ponts: planDeLaBarge(cat), ameliorations: {} }) },
 ];
 
-/** Le plan des ponts du type de navire `ref`, `undefined` s'il n'en a pas. */
-const planDe = (ref: string | undefined): PlanDeNavire | undefined => PLANS_DE_NAVIRE.find((p) => p.ponts.id === ref);
+const planDe = (ref: string, cat: Catalogue) => entreeDeLaCollection(PLANS_DE_NAVIRE, ref, cat);
 
 /** Les types de navire qui se posent par leurs ponts, chacun l'id de son véhicule et son nom. */
-export const TYPES_DE_NAVIRE: readonly { id: string; label: string }[] = PLANS_DE_NAVIRE.map(({ ponts }) => ({ id: ponts.id, label: ponts.label }));
+export function typesDeNavire(cat: Catalogue): readonly { id: string; label: string }[] {
+  return PLANS_DE_NAVIRE.flatMap(({ id }) => {
+    const fiche = entreeDe('vehicles', id, cat);
+    return fiche?.ponts ? [{ id, label: fiche.label }] : [];
+  });
+}
 
 /** Les caps où un navire se pose par ses ponts : les cardinaux (`poseDe`). */
 export const CAPS_DES_PONTS: readonly Dir4[] = DIR4_ORDER;
 
 /** Les ponts du type `ref` avec ce qu'y ajoutent les Améliorations `upgrades` ; une Amélioration qui ne change
  *  rien à bord (Bélier, Lissage…) n'y ajoute rien. */
-export function pontsDuNavire(ref: string, upgrades: readonly NavalTraitRef[]): MapSpec {
-  const plan = garanti(planDe(ref), ref, 'plan de navire');
+export function pontsDuNavire(ref: string, upgrades: readonly NavalTraitRef[], cat: Catalogue = catalogueDuProcessus()): MapSpec {
+  const plan = garanti(planDe(ref, cat), ref, 'plan de navire').compiler(cat);
   return upgrades.reduce<MapSpec>((ponts, { id }) => {
-    garanti(findNavalTrait(id), id, 'Amélioration de navire');
+    garanti(entreeDe('navalTraits', id, cat), id, 'Amélioration de navire');
     const apport = plan.ameliorations[id];
     if (!apport) return ponts;
     return {
@@ -109,21 +111,23 @@ interface PoseDeNavire extends NonNullable<ReturnType<typeof rectangleDesPonts>>
 }
 
 /** La pose effective d'un navire à ponts, contenue dans la carte. */
-function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEntity): PoseDeNavire | null {
+function poseDe(scene: Pick<Scene, 'metresPerTile' | 'dimensions'>, ent: SceneEntity, cat: Catalogue): PoseDeNavire | null {
   const ref = ent.kind === 'personnage' ? ent.vehicule?.id : undefined;
-  if (ref === undefined) return null;
-  const rectangle = rectangleDesPontsPoses(scene, ent, catalogueDuProcessus());
+  if (ref === undefined || !planDe(ref, cat)) return null;
+  const rectangle = rectangleDesPontsPoses(scene, ent, cat);
   return rectangle && { ...rectangle, id: ent.id, ref, upgrades: ent.upgrades ?? [], z: ent.z ?? 0 };
 }
 
 type SceneDesNavires = Pick<Scene, 'entities' | 'metresPerTile' | 'dimensions'>;
-const posesDe = (scene: SceneDesNavires): PoseDeNavire[] => scene.entities.flatMap((e) => poseDe(scene, e) ?? []);
+const posesDe = (scene: SceneDesNavires, cat: Catalogue): PoseDeNavire[] => scene.entities.flatMap((e) => poseDe(scene, e, cat) ?? []);
 
-const posesParId = memoByRef((scene: SceneDesNavires) => new Map(posesDe(scene).map((pose) => [pose.id, pose])));
+const memoriserLesPoses = memoByRefDeps<SceneDesNavires, ReadonlyMap<string, PoseDeNavire>>();
+const posesParId = (scene: SceneDesNavires, cat: Catalogue) =>
+  memoriserLesPoses(scene, [cat], () => new Map(posesDe(scene, cat).map((pose) => [pose.id, pose])));
 
 /** Le cap du navire dont les ponts constituent le plateau de la scène. */
 const capDuNavirePose = (scene: SceneDesNavires | null | undefined, id: string): Dir4 | undefined =>
-  scene ? posesParId(scene).get(id)?.cap : undefined;
+  scene ? posesParId(scene, catalogueDuProcessus()).get(id)?.cap : undefined;
 
 /** Le combattant `id` est-il un navire dont `scene` pose les ponts ? Ses ponts portent alors son corps. */
 export const estPoseParSesPonts = (scene: SceneDesNavires | null | undefined, id: string): boolean =>
@@ -172,7 +176,7 @@ function champsDeLArete(w: WallSeg): Partial<WallSeg> {
 /** Ce que les ponts `navire` posés selon `pose` occupent dans la scène hôte : chaque case d'un sol, à son étage, avec son
  *  terrain et sa hauteur ; chaque sol hors des cases (une hauteur du plan sans terrain, qui porte un décor), à son étage,
  *  avec sa hauteur ; et chaque arête canonique, à son étage, avec l'arête des ponts qu'elle recopie. */
-function emprise(navire: Scene, pose: PoseDeNavire): { cases: (Pt & { z: number; terrain: Terrain; hauteur: number })[]; sols: (Pt & { z: number; hauteur: number })[]; aretes: { arete: WallSeg; place: { x: number; y: number; side: 'N' | 'E'; z: number } }[] } {
+function emprise(navire: Scene, pose: PoseDeNavire, cat: Catalogue): { cases: (Pt & { z: number; terrain: Terrain; hauteur: number })[]; sols: (Pt & { z: number; hauteur: number })[]; aretes: { arete: WallSeg; place: { x: number; y: number; side: 'N' | 'E'; z: number } }[] } {
   const z0 = pose.z;
   const vers = versLaScene(navire, pose);
   const { w, h } = navire.dimensions;
@@ -182,7 +186,7 @@ function emprise(navire: Scene, pose: PoseDeNavire): { cases: (Pt & { z: number;
     return estAbsent(terrain) ? [] : [{ ...vers(x, y), z: z0 + z, terrain, hauteur: heightAt(navire, x, y, z) }];
   });
   const sols = places.flatMap(({ x, y, z }) =>
-    estAbsent(tileAt(navire, x, y, z)) && heightAt(navire, x, y, z) !== 0 ? [{ ...vers(x, y), z: z0 + z, hauteur: heightAt(navire, x, y, z) }] : []);
+    estAbsent(tileAt(navire, x, y, z), cat) && heightAt(navire, x, y, z) !== 0 ? [{ ...vers(x, y), z: z0 + z, hauteur: heightAt(navire, x, y, z) }] : []);
   const aretes = (navire.walls ?? []).flatMap((arete) => {
     if (arete.side !== 'N' && arete.side !== 'E') return [];
     const [a, b] = casesDeLArete(arete).map((c) => vers(c.x, c.y));
@@ -194,16 +198,20 @@ function emprise(navire: Scene, pose: PoseDeNavire): { cases: (Pt & { z: number;
 /** Les poses des navires de `scene` (`posesDe`), chacune avec ses ponts compilés (`buildScene`) du type et des
  *  Améliorations de sa pose. Retenues par `scene` et la version des datasets qu'elles lisent (`memoByRef`) :
  *  tout lecteur des ponts d'une scène les lit ici. */
-const naviresPoses = memoByRef((scene: SceneDesNavires): readonly { pose: PoseDeNavire; navire: Scene }[] =>
-  [...posesParId(scene).values()].map((pose) => ({ pose, navire: buildScene(pontsDuNavire(pose.ref, pose.upgrades)) })));
+const memoriserLesNaviresPoses = memoByRefDeps<SceneDesNavires, readonly { pose: PoseDeNavire; navire: Scene }[]>();
+const naviresPoses = (scene: SceneDesNavires, cat: Catalogue) =>
+  memoriserLesNaviresPoses(scene, [cat], () => [...posesParId(scene, cat).values()].map((pose) => ({
+    pose,
+    navire: buildScene(pontsDuNavire(pose.ref, pose.upgrades, cat), cat),
+  })));
 
 /** `hote` avec les ponts de `navire` (la scène compilée de `pontsDuNavire`) posés selon `pose` ; une pièce ou un décor
  *  déjà posé sous le même id est remplacé : poser deux fois la même pose rend la même scène. */
-function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire): Scene {
+function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire, cat: Catalogue): Scene {
   const z0 = pose.z;
   const vers = versLaScene(navire, pose);
-  const { cases, sols, aretes } = emprise(navire, pose);
-  let s = navire.layers.reduce((acc, couche) => addLayer(acc, z0 + couche.z), hote);
+  const { cases, sols, aretes } = emprise(navire, pose, cat);
+  let s = navire.layers.reduce((acc, couche) => addLayer(acc, z0 + couche.z, cat), hote);
   for (const c of cases) s = paintHeight(paintTiles(s, c, c.terrain, 1, c.z), c, c.hauteur, 1, c.z);
   for (const c of sols) s = paintHeight(s, c, c.hauteur, 1, c.z);
   for (const { arete, place } of aretes)
@@ -247,16 +255,21 @@ function poserLeNavire(hote: Scene, navire: Scene, pose: PoseDeNavire): Scene {
 /** `scene` avec les ponts de chacun de ses navires posés (`poserLeNavire`) : la dérivation qu'une scène subit à son
  *  chargement en jeu, et la vue que l'éditeur en montre ; la dériver de nouveau rend la même scène. Retenue par
  *  `scene` et la version des datasets (`memoByRef`). */
-export const poserLesNavires = memoByRef((scene: Scene): Scene =>
-  naviresPoses(scene).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose), scene));
+const memoriserLaScenePosee = memoByRefDeps<Scene, Scene>();
+export function poserLesNavires(scene: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return memoriserLaScenePosee(scene, [cat], () =>
+    naviresPoses(scene, cat).reduce((s, { pose, navire }) => poserLeNavire(s, navire, pose, cat), scene));
+}
 
 /** Pose à la case demandée le navire et son cap, si toute sa flottaison tient dans la carte. */
-export function poserUnNavire(scene: Scene, autres: IdsDesAutresScenes, ref: string, p: Pt, z: number, cap: Dir4): { scene: Scene; id: string } | null {
+export function poserUnNavire(scene: Scene, autres: IdsDesAutresScenes, ref: string, p: Pt, z: number, cap: Dir4, cat: Catalogue = catalogueDuProcessus()): { scene: Scene; id: string } | null {
   if (!aLEchelleDesPonts(scene)) return null;
+  const fiche = entreeDe('vehicles', ref, cat);
+  if (!fiche?.ponts) return null;
   const id = idDEntiteNeuf('navire', scene, autres);
-  const { label } = garanti(planDe(ref), ref, 'plan de navire').ponts;
+  const { label } = fiche;
   const entite: SceneEntity = { id, kind: 'personnage', vehicule: { id: ref }, pos: { x: p.x, y: p.y }, facing: cap, label };
-  return poseDe(scene, entite) ? { scene: addEntity(scene, entite, z), id } : null;
+  return poseDe(scene, entite, cat) ? { scene: addEntity(scene, entite, z), id } : null;
 }
 
 function casesDeFlottaison({ x, y, w, h, cap }: NonNullable<ReturnType<typeof rectangleDesPonts>>, z: number): Pt[] {
@@ -279,12 +292,12 @@ export function flottaisonDuNavire(scene: Pick<Scene, 'metresPerTile'>, entite: 
  *  (`edgeKey`), qu'un hôte garde pour la marche et le pointage, le navire se montrant par son modèle 3D
  *  (`coquesDeLaScene`) ; et sa flottaison : les cases (clés `x,y,z`) du rectangle de ses ponts à l'étage de son pont le
  *  plus bas, la mer qui borde sa coque, sa flottaison étant à la hauteur 0 de la scène. */
-export function provenanceDesNavires(scene: SceneDesNavires): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string> } {
+export function provenanceDesNavires(scene: SceneDesNavires, cat: Catalogue = catalogueDuProcessus()): { cases: ReadonlyMap<string, string>; aretes: ReadonlyMap<string, string>; flottaison: ReadonlyMap<string, string> } {
   const cases = new Map<string, string>();
   const aretes = new Map<string, string>();
   const flottaison = new Map<string, string>();
-  for (const { pose, navire } of naviresPoses(scene)) {
-    const e = emprise(navire, pose);
+  for (const { pose, navire } of naviresPoses(scene, cat)) {
+    const e = emprise(navire, pose, cat);
     for (const c of e.cases) cases.set(`${c.x},${c.y},${c.z}`, pose.id);
     for (const { place } of e.aretes) aretes.set(edgeKey(place), pose.id);
     for (const c of casesDeFlottaison(pose, pose.z)) flottaison.set(`${c.x},${c.y},${c.z}`, pose.id);
@@ -318,7 +331,7 @@ const vehiculeDeLaCoque = (coque: SceneEntity, cap: Dir8 | undefined): VehiculeD
 /** Les coques de `scene` qu'un hôte montre par le monde : ses navires posés par leurs ponts, puis ses coques
  *  terrestres. PUR. */
 export function coquesDeLaScene(scene: Scene): CoqueDeLaScene[] {
-  const navires = naviresPoses(scene).map(({ pose, navire }) => ({
+  const navires = naviresPoses(scene, catalogueDuProcessus()).map(({ pose, navire }) => ({
     id: pose.id,
     vehicule: vehiculeDeLaCoque(garanti(scene.entities.find((e) => e.id === pose.id), pose.id, 'entité de navire'), pose.cap),
     centre: versLaScene(navire, pose)((navire.dimensions.w - 1) / 2, (navire.dimensions.h - 1) / 2),
@@ -346,7 +359,7 @@ export interface StationDeNavire {
 /** Les stations des cases des ponts du navire `id` de `scene` que son modèle rogne (`emprises`) : le centre de l'emprise
  *  de chacune, posé avec ses ponts. PUR. */
 export function stationsDuNavire(scene: Scene, id: string, emprises: EmprisesDesCases): StationDeNavire[] {
-  const { pose, navire } = garanti(naviresPoses(scene).find((n) => n.pose.id === id), id, 'pose de navire');
+  const { pose, navire } = garanti(naviresPoses(scene, catalogueDuProcessus()).find((n) => n.pose.id === id), id, 'pose de navire');
   const vers = versLaScene(navire, pose);
   return Object.entries(emprises).map(([cle, [x0, y0, x1, y1]]) => {
     const [x, y, z] = cle.split(',').map(Number);

@@ -502,9 +502,9 @@ export function resizeGrid(scene: Scene, w: number, h: number, decalage: { x: nu
 
 /** Ajoute une couche à la cote `z` (grille « vide » = transparente, à construire), triée par z. No-op si
  *  une couche `z` existe déjà. Source unique de l'ajout de couche (éditeur multi-niveaux). */
-export function addLayer(scene: Scene, z: number): Scene {
+export function addLayer(scene: Scene, z: number, cat?: Catalogue): Scene {
   if (scene.layers.some((l) => l.z === z)) return scene;
-  const tiles = new Array(scene.dimensions.w * scene.dimensions.h).fill(terrainAbsent()) as Terrain[];
+  const tiles = new Array(scene.dimensions.w * scene.dimensions.h).fill(terrainAbsent(cat)) as Terrain[];
   return { ...scene, layers: [...scene.layers, { z, tiles }].sort((a, b) => a.z - b.z) };
 }
 

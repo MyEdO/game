@@ -162,7 +162,7 @@ export function ouvrirLeProprietaire(
   setCadence(entrees.cadence);
   setDesFixes(entrees.desFixes);
   poser();
-  reposerPaquetDeCampagne(etatInitial.campaignDoc);
+  reposerPaquetDeCampagne(etatInitial.campaignDoc, etat.catalogue);
 
   return {
     get,

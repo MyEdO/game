@@ -5,13 +5,15 @@
  */
 import type { Scene } from './scene';
 import { poserLesNavires } from '../planDeNavire';
+import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { NarratifBlock } from '../../data/schemas/defs-scenes/narratif';
 
 const sceneRegistry: Record<string, Scene> = {};
 
 /** Enregistre la scène `s`, les ponts de ses navires posés, et la rend telle qu'elle entre en jeu. */
-export function registerScene(s: Scene): Scene {
-  return (sceneRegistry[s.id] = poserLesNavires(s));
+export function registerScene(s: Scene, cat: Catalogue = catalogueDuProcessus()): Scene {
+  return (sceneRegistry[s.id] = poserLesNavires(s, cat));
 }
 
 /** Document AUTHORED de la scène `id`, ses navires posés, `undefined` si aucun paquet ne l'a enregistrée. */
@@ -59,7 +61,7 @@ export function narratifDuPaquet(doc: PaquetSnapshotte): { campaignNarratif?: Na
  *  module ne connaît sinon que la scène courante → transitions/portes vers les AUTRES scènes du
  *  paquet échoueraient en silence) et rend sa couche narrative (`narratifDuPaquet`). Lue par l'ouverture d'une partie
  *  sur un état gardé (`ouvrirLeProprietaire`) et par l'instantané coop appliqué chez l'invité (`coop.appliquerLInstantane`). */
-export function reposerPaquetDeCampagne(doc: PaquetSnapshotte): { campaignNarratif?: NarratifBlock } {
-  for (const s of doc?.scenes ?? []) registerScene(s);
+export function reposerPaquetDeCampagne(doc: PaquetSnapshotte, cat: Catalogue = catalogueDuProcessus()): { campaignNarratif?: NarratifBlock } {
+  for (const s of doc?.scenes ?? []) registerScene(s, cat);
   return narratifDuPaquet(doc);
 }
