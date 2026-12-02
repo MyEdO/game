@@ -26,7 +26,7 @@ describe('le lieu du plan (`lieuDuPlan`) : la partie et l’éditeur le composen
   function plans() {
     const banc = ouvrirLeBanc();
     banc.setState({ worldMap: CARTE });
-    const jeu = mondeEnVue(banc.getState())!.plan;
+    const jeu = mondeEnVue(banc.getState())!;
     const session = editer(ouvrirLEdition({ scenes: [emptyScene('village')], narratif: emptyNarratif(), worldMap: CARTE } as Parameters<typeof ouvrirLEdition>[0], { duDepot: false }), { geste: 'document', document: 'carte' });
     return { jeu, edition: planDeLEdition(session) };
   }

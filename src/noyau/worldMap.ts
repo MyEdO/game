@@ -627,6 +627,9 @@ export const CADRE = { w: 100, h: 64 } as const;
  *  (0..1 sur chaque axe) : le point `(u, v)` de ce cadre est la position `(u, v) × UNITES_DU_PLAN_DE_CARTE`. */
 export const UNITES_DU_PLAN_DE_CARTE = 100;
 
+/** Le point `p` en unités de la position d'un lieu, porté au cadre de la carte (`CADRE`), où les distances se mesurent. */
+export const auCadre = (p: { x: number; y: number }): { x: number; y: number } => ({ x: (p.x * CADRE.w) / UNITES_DU_PLAN_DE_CARTE, y: (p.y * CADRE.h) / UNITES_DU_PLAN_DE_CARTE });
+
 /** La largeur du symbole d'un lieu (`PlanDeLaCarte.symbole`), en fraction de la largeur du plan. */
 export const LARGEUR_DU_SYMBOLE = 0.042;
 

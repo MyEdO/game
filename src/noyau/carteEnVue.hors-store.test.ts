@@ -13,6 +13,9 @@ import { avecLaPosition } from './compagnies';
 import { quitterLeLieu } from './lieuFlow';
 import { bibliothequeAvecLesFactions, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
 import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import { lancerLeScenario } from './lancementDeScenario';
+import { lancementDuScenario } from '../scenes/test-scenarios/_shared';
+import { CADRE_DES_MOTIFS } from '../data/schemas/motifs';
 
 const CAT = catalogueDuBanc();
 
@@ -97,7 +100,7 @@ describe('la reprise d’un voyage interrompu, à l’écran : refusée au sièg
   });
 });
 
-describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la tenue de chaque lieu et les compagnies qui s’y tiennent', () => {
+describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, et sous chaque nom son tenant nommé et les compagnies qui s’y tiennent', () => {
   const BOURG = lieuDeTest('bourg');
   const COL = lieuDeTest('col');
   const FERME = lieuDeTest('ferme');
@@ -125,15 +128,16 @@ describe('le monde de la carte, le groupe à aucun lieu (#5583) : son plan, la t
   }
 
   it('le plan de chaque lieu et de chaque route, vu de nulle part', () => {
-    const plan = monde()?.plan;
+    const plan = monde();
     expect(plan?.lieux.map((l) => [l.id, l.ici, l.trajets])).toEqual([[BOURG, false, []], [COL, false, []], [FERME, false, []]]);
     expect(plan?.routes).toEqual([{ route: 'r-col', de: BOURG, vers: COL, depuisIci: false }]);
   });
 
-  it('exactement les lieux tenus ou occupés : le bourg à sa faction et ses présentes, le col à la bande qui s’y tient', () => {
-    expect(monde()?.lieux).toEqual([
-      { lieu: BOURG, tenue: { tenant: { genre: 'faction', id: GUILDE, nom: 'La guilde' }, presentes: [{ id: GUILDE, nom: 'La guilde' }, { id: LIGUE, nom: 'La ligue' }] }, compagnies: [] },
-      { lieu: COL, tenue: { tenant: { genre: 'compagnie', id: 'bande', nom: null }, presentes: [] }, compagnies: [{ id: 'bande', nom: 'La bande' }] },
+  it('sous chaque nom : le bourg à sa faction nommée, le col à la bande qui s’y tient, la ferme à rien', () => {
+    expect(monde()?.lieux.map((l) => [l.id, l.lignes])).toEqual([
+      [BOURG, [{ genre: 'tenant', nom: 'La guilde' }]],
+      [COL, [{ genre: 'compagnie', nom: 'La bande' }]],
+      [FERME, []],
     ]);
   });
 });
@@ -146,5 +150,73 @@ describe('le symbole d’un lieu (`motifDuLieu`) : le sien, sinon celui de sa Ta
 
   it('le symbole du lieu l’emporte sur celui de sa Taille ; sans l’un ni l’autre, aucun', () => {
     expect([motifDuLieu({ motif: 'lieu/capitale', taille: 4 }), motifDuLieu({ motif: 'eau/marais' }), motifDuLieu({})]).toEqual(['lieu/capitale', 'eau/marais', undefined]);
+  });
+});
+
+describe('le nom de chaque lieu posé sans chevauchement, et le plan cadré sur ses lieux (#5642), sur la carte du Reik marchand', () => {
+  /** La chasse d'un caractère et la hauteur d'une ligne mesurées sur la police rendue (IM Fell, `hotes/kit/kit.css`), en
+   *  corps : le Fell, le Fell SC en capitales. */
+  const FELL = 0.585;
+  const FELL_SC = 0.82;
+  type Boite = { x: number; y: number; l: number; h: number };
+  const coupe = (a: Boite, b: Boite) => a.x < b.x + b.l && b.x < a.x + a.l && a.y < b.y + b.h && b.y < a.y + a.h;
+  const contient = (a: Boite, b: Boite) => a.x <= b.x && a.y <= b.y && b.x + b.l <= a.x + a.l && b.y + b.h <= a.y + a.h;
+
+  /** Le plan du monde, le scénario lancé par la séquence du menu, le groupe à son quai de départ. */
+  function plan() {
+    const banc = ouvrirLeBanc();
+    lancerLeScenario(banc.getState, banc.setState, lancementDuScenario(fluvial, idsDeTest, banc.getState().catalogue));
+    return mondeEnVue(banc.getState())!;
+  }
+
+  /** Chaque symbole et chaque texte montré du plan `p`, en unités de son cadre : la boîte du texte à la chasse mesurée,
+   *  son halo compris, ancrée comme l'hôte l'ancre. */
+  function boites(p: ReturnType<typeof plan>) {
+    const { w, h } = p.cadre;
+    const cote = p.symbole * w;
+    const haut = (cote * CADRE_DES_MOTIFS.hauteur) / CADRE_DES_MOTIFS.largeur;
+    const symboles = p.lieux.map((l): Boite => ({ x: l.x * w - cote / 2, y: l.y * h - haut / 2, l: cote, h: haut }));
+    const textes = p.lieux.flatMap((l): { id: string; b: Boite }[] => {
+      const e = l.etiquette;
+      if (!e) return [];
+      const corpsDuNom = (l.bandeau ? p.corpsDuBandeau : p.corps) * w;
+      const corps = p.corps * w;
+      const larg = Math.max(l.nom.length * (l.bandeau ? FELL_SC : FELL) * corpsDuNom, ...l.lignes.map((g) => g.nom.length * (g.genre === 'tenant' ? FELL_SC : FELL) * corps));
+      const halo = (p.halo * corpsDuNom) / 2;
+      const gauche = { debut: e.x * w, milieu: e.x * w - larg / 2, fin: e.x * w - larg }[e.ancre];
+      return [{ id: l.id, b: { x: gauche - halo, y: e.y * h - halo, l: larg + 2 * halo, h: (corpsDuNom + l.lignes.length * corps) * p.interligne + 2 * halo } }];
+    });
+    return { symboles, textes };
+  }
+
+  it('aucun nom montré ne coupe un autre nom ni le symbole d’un autre lieu, et tous restent dans le cadre', () => {
+    const p = plan();
+    const { symboles, textes } = boites(p);
+    expect(p.lieux.length, 'la carte entière du Reik').toBeGreaterThan(20);
+    expect(textes.length).toBeGreaterThan(0);
+    const cadre = { x: 0, y: 0, l: p.cadre.w, h: p.cadre.h };
+    const fautes = textes.flatMap(({ id, b }, i) => [
+      ...(contient(cadre, b) ? [] : [`${id} hors du cadre`]),
+      ...textes.slice(i + 1).filter((o) => coupe(o.b, b)).map((o) => `${id} coupe le nom de ${o.id}`),
+      ...p.lieux.filter((l, j) => l.id !== id && coupe(symboles[j], b)).map((l) => `${id} coupe le symbole de ${l.id}`),
+    ]);
+    expect(fautes).toEqual([]);
+  });
+
+  it('le lieu du groupe et les bouts des routes ouvertes depuis lui gardent leur nom', () => {
+    const p = plan();
+    const ici = p.lieux.find((l) => l.ici)!;
+    const bouts = p.routes.filter((r) => r.depuisIci).map((r) => (r.de === ici.id ? r.vers : r.de));
+    expect(bouts.length).toBeGreaterThan(0);
+    expect(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, l.etiquette !== null]))
+      .toEqual(p.lieux.filter((l) => [ici.id, ...bouts].includes(l.id)).map((l) => [l.id, true]));
+  });
+
+  it('l’emprise, aux proportions du cadre, contient chaque symbole et chaque nom montré', () => {
+    const p = plan();
+    const { symboles, textes } = boites(p);
+    const e = { x: p.emprise.x * p.cadre.w, y: p.emprise.y * p.cadre.h, l: p.emprise.largeur * p.cadre.w, h: p.emprise.hauteur * p.cadre.h };
+    expect(e.l / e.h).toBeCloseTo(p.cadre.w / p.cadre.h);
+    expect([...symboles, ...textes.map((t) => t.b)].filter((b) => !contient(e, b))).toEqual([]);
   });
 });
