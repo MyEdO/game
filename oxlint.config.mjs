@@ -7,12 +7,15 @@ import { collectLabelEntityResolvers } from './scripts/guards/lib/labelLogic.mjs
 import { RACINES_DES_ZONES, SURFACES_DU_NOYAU, ZONES_SANS_REEXPORTATION, dossierDe } from './scripts/guards/lib/couches.mjs';
 import { DOSSIERS_DE_CODE_DE_MOD } from './scripts/guards/lib/horsDesZones.mjs';
 import { litteralPourGlob } from './scripts/guards/lib/lister.mjs';
+import { marquesDOrigine } from './scripts/guards/lib/marques.mjs';
 import { SKILLS, racinesDeMods } from './scripts/mods/racines.mjs';
 
 const RACINE = fileURLToPath(new URL('.', import.meta.url));
 
-const MARQUES = '/^(Built(CascadeStep|RollRow)|PlayerText|AdresseDeCreation|CiblePsy|MaximumDesBlessures|DeDeTable|IdDeLieu|IdDEtablissement)$/';
-const MSG_FORGE = 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : forger un `Built*`/`PlayerText`/`AdresseDeCreation`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable`/`IdDeLieu`/`IdDEtablissement` par cast rend la marque décorative. Passer par un constructeur de la porte (rollSeam), par `revealToStep`, par un minteur de texte (`t`, `refLabel`, `composeRollLabel`, `nomDe`), par une fabrique d’adresse (`adresseDeCreation`, `adresseLue`), par la fabrique de Cible (`ciblePsy`), par celles des Blessures (`blessuresPosees`, `blessuresReconciliees`), par le constructeur du dé de table (`deDeLaTableTiree`), ou par le parse des feuilles de lieu (`idDeLieuSchema`, `idDEtablissementSchema`, #5473).';
+const NOMS_DES_MARQUES = marquesDOrigine();
+const MARQUES = `/^(${NOMS_DES_MARQUES.join('|')})$/`;
+const LISTE_DES_MARQUES = NOMS_DES_MARQUES.map((nom) => `\`${nom}\``).join('/');
+const MSG_FORGE = `Marque d’origine (#1262/#5509) : forger une marque (${LISTE_DES_MARQUES}) par cast la rend décorative. Passer par le minteur de la marque, nommé au JSDoc de son type.`;
 
 const VERROU_MARQUES = [{
   selector: `TSAsExpression TSTypeReference > Identifier[name=${MARQUES}]`,
@@ -29,7 +32,7 @@ const VERROU_MARQUES = [{
     `TSTypeAliasDeclaration > TSUnionType > TSArrayType > TSTypeReference > Identifier[name=${MARQUES}]`,
     `TSTypeAliasDeclaration > TSUnionType > TSTypeOperator > TSArrayType > TSTypeReference > Identifier[name=${MARQUES}]`,
   ].join(', '),
-  message: 'Marque d’origine (#1262/#1318/#3045/#1463/#1667) : aliaser un `Built*`/`PlayerText`/`CiblePsy`/`MaximumDesBlessures`/`DeDeTable`/`IdDeLieu`/`IdDEtablissement` rouvre la route de forge par cast (le verrou filtre par NOM). Nommer la marque au site, ou passer par un minteur.',
+  message: `Marque d’origine (#1262/#5509) : aliaser une marque (${LISTE_DES_MARQUES}) rouvre la route de forge par cast (le verrou filtre par NOM). Nommer la marque au site, ou passer par le minteur de la marque, nommé au JSDoc de son type.`,
 }, {
 
   selector: [

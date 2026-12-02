@@ -7,7 +7,7 @@ import { buildInventory } from '../engine/items';
 import type { ItemInstance } from '../engine/types';
 import { heroDeFiche, type FicheDeHeros } from '../engine/heroDeFiche';
 import type { FabriqueDId } from '../engine/fabriqueDId';
-import { PREFIXE_DU_PRETIRE, type IdDeHerosDuRoster } from '../lib/idDeHerosDuRoster';
+import { idDuPretire } from '../lib/idDeHerosDuRoster';
 import type { CountSpec, PregenDef } from './index';
 import type { EntreeVivante } from './schemas/datasets';
 import { pregens } from './index';
@@ -17,9 +17,6 @@ const estTiree = (t: PregenDef['trappings'][number]): t is Extract<PregenDef['tr
 
 /** La quantité fixe imprimée d'une possession : `count.fixed`, 1 sans `count`. */
 const quantite = (count: CountSpec | undefined): number => (count && 'fixed' in count ? count.fixed : 1);
-
-/** L'id STABLE du héros du prétiré `id`. */
-export const idDuPretire = (id: string): IdDeHerosDuRoster => `${PREFIXE_DU_PRETIRE}${id}` as IdDeHerosDuRoster;
 
 /** La fiche de héros du prétiré `d` : ses possessions à compte fixe ou texte, sans dé (`possessionsTireesDuPretire` porte les autres). */
 export function ficheDuPretire(d: EntreeVivante<PregenDef>): FicheDeHeros {

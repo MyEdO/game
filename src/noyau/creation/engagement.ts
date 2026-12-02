@@ -4,7 +4,7 @@
  * l'engagement d'un brouillon écrit au roster. La procédure sur le roster d'un hôte : `engagerLeHeros` (`hote/roster.ts`).
  */
 import type { FabriqueDId, FabriqueDuRoster } from '../../engine/fabriqueDId';
-import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
+import { idDuPretire, type IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 import type { Combatant } from '../../engine/types';
 import type { Money } from '../../engine/money';
 import type { PorteurDeStatut } from '../../engine/social';
@@ -18,7 +18,7 @@ import { applyEquip, designationDeCompetence, refusDEntree, refusDeComposerLeHer
 import { buildHero, draftLevel, draftWealth, stepIds, validateStep, type CreatorDraft } from './brouillon';
 import { porterAuNiveau } from '../monde/planDuNiveau';
 import { careerLabelFor, findSpeciesById, pregens } from '../../data';
-import { idDuPretire, possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
+import { possessionsTireesDuPretire, pretire, richesseDuPretire } from '../../data/pregens';
 import type { RNG } from '../../engine/dice';
 import { carriereActuelle } from '../../engine/pnjDeCarriere';
 import { armuresRapides, isWearable, recomputeLoadout, type DotationResolue } from '../../engine/items';

@@ -7,7 +7,6 @@ import type { Combatant } from '../../engine/types';
 import type { FabriqueDId } from '../../engine/fabriqueDId';
 import type { FicheDeHeros } from '../../engine/heroDeFiche';
 import { heroDeFiche } from '../../engine/heroDeFiche';
-import type { IdDeHerosDuRoster } from '../../lib/idDeHerosDuRoster';
 
 export const HEROS_DE_SCENARIO = {
   soldat: {
@@ -153,7 +152,7 @@ export type RoleDeScenario = keyof typeof HEROS_DE_SCENARIO;
 const ORDRE = ['soldat', 'tueur', 'sorcier', 'pretre', 'chasseur', 'apothicaire', 'voleur', 'repurgateur'] as const satisfies readonly RoleDeScenario[];
 
 /** L'id STABLE du héros de scénario `role`. */
-export const idDuHerosDeScenario = (role: RoleDeScenario): IdDeHerosDuRoster => HEROS_DE_SCENARIO[role].id as IdDeHerosDuRoster;
+export const idDuHerosDeScenario = (role: RoleDeScenario): string => HEROS_DE_SCENARIO[role].id;
 
 /** Le héros de scénario `role`, copie fraîche. */
 export const herosDeScenario = (idNeuf: FabriqueDId, role: RoleDeScenario): Combatant => heroDeFiche(HEROS_DE_SCENARIO[role], idNeuf);

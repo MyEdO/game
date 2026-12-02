@@ -18,7 +18,7 @@ import type { EntreesDeLaPartie } from './partie';
 import { creerActionsDuNoyau } from './fabriquesDuNoyau';
 import { brancherLeJeu, debrancherLeJeu, jeuBranche, suspendreLeJeuBranche, type Branchement } from './branchement';
 import { tablesDuJeu } from './tablesDuJeu';
-import { poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
+import { jetonNeuf, poserLaPlateforme, retirerLaPlateforme, type Jeton, type Plateforme } from './plateforme';
 import { transitionDuJeu } from './transitionDuJeu';
 import { stabiliserLesPlaiesDuPatient } from './acteDeSoin';
 import { nouveauxDossiersDeDestinee, ouvrirLesInstructionsDeDestinee } from './instructionDeDestinee';
@@ -120,7 +120,7 @@ export function ouvrirLeProprietaire(
 
   const plateforme: Plateforme = {
     programmer: (suite, delai, apresDeplacement) => {
-      const jeton = Object.freeze({}) as Jeton;
+      const jeton = jetonNeuf();
       enVol.set(jeton, suite);
       surProgramme(jeton, delai, apresDeplacement);
       return jeton;
