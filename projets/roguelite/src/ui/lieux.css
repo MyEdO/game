@@ -56,3 +56,4 @@
 @media (max-width: 900px) {
   .recit-lieu { display: none; }
 }
+@media (prefers-reduced-motion: reduce) { .pastille-batir, .enseigne.quete { animation: none !important; } }

@@ -1,7 +1,7 @@
 // Construit l'hôte roguelite pour le navigateur, sous `dist/roguelite/` à la racine du dépôt (ignoré par git, hors de
 // toute zone) : `noyau.js` (la façade du noyau, `src/noyau/`, et tout ce qu'elle tire du dépôt), `jeu.js` (l'interface
-// et la boucle de jeu), qui importe la façade par `./noyau.js`, la page, sa feuille `jeu.css` (celle du plateau des pions
-// et celle du kit dans une page, `hotes/kit/page.css`, comprises) et le kit commun (`hotes/kit` : `kit.css` et ses
+// et la boucle de jeu), qui importe la façade par `./noyau.js`, la page, sa feuille `jeu.css` (celle du kit dans une page,
+// `hotes/kit/page.css`, et celle des pions comprises) et le kit commun (`hotes/kit` : `kit.css` et ses
 // polices, sous `polices/`).
 // Usage : npm run roguelite:construire
 import { build } from 'vite';
@@ -46,9 +46,9 @@ async function construire() {
       return vise?.id === facade ? { id: './noyau.js', external: true } : null;
     } }],
   });
-  // La feuille du jeu : celle du plateau des pions (`hotes/pions`), celle du kit dans une page (`hotes/kit/page.css`),
-  // puis celle de chaque module de l'interface, à côté de lui, recollées dans l'ordre de la cascade.
-  const FEUILLES = ['../../hotes/pions/pions.css', '../../hotes/kit/page.css', ...['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)];
+  // La feuille du jeu : celle du kit dans une page (`hotes/kit/page.css`), celle des pions (`hotes/pions`, le plateau, le
+  // rejeu et la bande), puis celle de chaque module de l'interface, à côté de lui, recollées dans l'ordre de la cascade.
+  const FEUILLES = ['../../hotes/kit/page.css', '../../hotes/pions/pions.css', ...['base', 'ecran', 'pieces', 'fiche', 'services', 'lieux', 'rejeu'].map((f) => `src/ui/${f}.css`)];
   writeFileSync(join(SORTIE, 'jeu.css'), FEUILLES.map((f) => readFileSync(join(ici, f), 'utf8')).join('\n'));
   copyFileSync(join(ici, 'index.html'), join(SORTIE, 'index.html'));
   // Le kit commun, que la page lit à côté d'elle : sa feuille et ses polices, que la feuille appelle par `polices/`.

@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { annonceDuCoupSurUnAllie } from './rejeu';
+import { annonceDuCoupSurUnAllie } from '../../../../hotes/pions/rejeu';
 import { combattreEnAuto, poserLesReglesDuRoguelite, redigerLEntree, type Coup, type IssueDuCombat } from '../noyau';
 import { groupeDeTrois as groupe } from '../jeu/groupe.testkit';
 import { t } from '../../../../src/i18n';
