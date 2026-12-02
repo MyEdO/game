@@ -373,7 +373,7 @@ const V8C2: Site[] = [
   },
   {
     // L'apostrophe de « à l'étape » est DROITE au site (U+0027) : le catalogue la reprend telle quelle.
-    site: 'travelFlow.ts — soin de monture à l’étape (propriétaire optionnel + issue en 2ᵉ clé)',
+    site: 'travelFlow.ts — soin de monture à l’étape (fragment du cavalier + issue en 2ᵉ clé)',
     avant: `${BETE}${` (${HEROS3})`} est ${'soignée'} à l'étape.`,
     apres: t('tf.montureSoignee', { mount: BETE, owner: t('tf.fragmentDeCavalier', { name: HEROS3 }), soin: t('tf.montureGuerie') }),
   },

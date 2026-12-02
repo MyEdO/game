@@ -28,6 +28,8 @@ import { texteDe } from '../engine/journal.testkit';
 import { lieuDeTest } from '../engine/lieuDeTest.testkit';
 import { positionDuGroupe } from './compagnies';
 import { lameLedCapKmh } from '../engine/mountTravel';
+import { catalogueAvec } from '../data/catalogueAvec.testkit';
+import { BETE_DE_FIXTURE, LIVRE_DE_LA_BETE } from './betesDeFixture.testkit';
 
 /** La ligne de journal de chaque Rencontre tirable, telle que l'écrit son seul écrivain `noteEvent` (sans trajet : rien n'est noté). */
 const LIGNES_DE_RENCONTRE = (['fortuites', 'dangereuses'] as const).flatMap((c) => encounterTable(c)
@@ -774,13 +776,14 @@ describe('Montures & attelages (EDOC 7, règle optionnelle voyage-allures)', () 
   });
 
   it('une bête laissée au lieu ne bride plus la marche (EDOC 07 l.157) et n’est pas soignée à l’arrivée du groupe (MyEdO/game#5474)', () => {
+    banc.recomposer(catalogueAvec(LIVRE_DE_LA_BETE));
     setRule('voyage-allures', true);
     const h = hero();
     setup(map(), [h], [
-      mountPossession('m1', h.id, 'cheval-de-monte', 'perte-d-un-fer'),
-      mountPossession('m2', h.id, 'poney', 'boiteux'),
+      mountPossession('m1', h.id, BETE_DE_FIXTURE, 'perte-d-un-fer'),
+      mountPossession('m2', h.id, BETE_DE_FIXTURE, 'boiteux'),
     ]);
-    expect(lameLedCapKmh(banc.getState().party, banc.getState().possessions)).not.toBeNull();
+    expect(lameLedCapKmh(banc.getState().party, banc.getState().possessions)).toBe(3);
     banc.getState().remiserLaPossession('m2');
     expect(lameLedCapKmh(banc.getState().party, banc.getState().possessions)).toBeNull();
     banc.getState().partirEnVoyage('r1', 'pied');
