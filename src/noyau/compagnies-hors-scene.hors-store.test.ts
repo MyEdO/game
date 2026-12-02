@@ -273,7 +273,7 @@ describe('les verbes hors scène d’un membre en réserve', () => {
 
   it('il dépense ses PX en une Augmentation de Caractéristique de sa carrière', () => {
     const { banc, enReserve } = unMembreEnReserve();
-    banc.getState().accorderLesPx('r', 1000);
+    banc.setState((s) => ecrireActeur(s, 'r', (h) => ({ ...h, xp: 1000 })));
     const char = availableChars(levelsForCareer(enReserve().career ?? ''), enReserve().careerLevel ?? 1)[0];
     const avant = enReserve();
     banc.getState().acheterLaCaracteristique('r', char);

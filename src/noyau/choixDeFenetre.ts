@@ -116,9 +116,9 @@ const ouverte = (valeur: ValeurDuReglage['valeur'], libelle: string, refus: stri
 /** Oui, puis non, tant que `ouvert` (sur le héros `pid` d'un choix de rangée) ; chacune fermée par la raison de `refus`. */
 const ouiNon = (
   ouvert: (s: Jeu, pid: IdDeHeros | undefined) => boolean,
-  refus: (s: Jeu, v: boolean, cat: Catalogue) => string | null = () => null,
+  refus: (s: Jeu, v: boolean, cat: Catalogue, pid: IdDeHeros | undefined) => string | null = () => null,
 ) => (s: Jeu, pid: IdDeHeros | undefined, cat: Catalogue): ValeurDuReglage[] =>
-  (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat))) : []);
+  (ouvert(s, pid) ? [true, false].map((v) => ouverte(v, garanti(libelleDuLitteral(v), String(v), 'libellé du booléen'), refus(s, v, cat, pid))) : []);
 
 /** Le héros `pid` de la semaine en mer : un héros du groupe qui tient encore une Activité (MDG 15 l.268). */
 const herosDeLaSemaine = (s: Jeu, pid: IdDeHeros) => (s.pendingSeaActivities && !activitesDuNavireEnResolution(s.pendingSeaActivities)
@@ -132,12 +132,17 @@ const activiteChoisie = (s: Jeu, pid: IdDeHeros, cat: Catalogue) => {
 
 /** La fin de séance ouverte, sur le héros `pid` d'une case de héros (hors de toute rangée : tout héros). */
 const seanceOuverte = (s: Jeu, pid: IdDeHeros | undefined): boolean => !!s.finDeSeance && (pid === undefined || herosDeLaSeance(s).some((h) => h.id === pid));
-/** Une case de la fin de séance, fermée sans siège MJ (#5295). */
-const caseDeLaSeance = ouiNon(seanceOuverte, (s) => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null));
+/** La raison de fermer une case de la fin de séance : sans siège MJ (#5295). */
+const refusDeLaSeance = (s: Jeu): string | null => (s.net.gmSeat === undefined ? t('finDeSeance.refus.sansMJ') : null);
+/** Une case de la fin de séance, fermée sans siège MJ. */
+const caseDeLaSeance = ouiNon(seanceOuverte, refusDeLaSeance);
+/** Une case d'Ambition personnelle, fermée aussi sur un Homme de main. LDB 75 l.11 */
+const caseDAmbitionPersonnelle = ouiNon(seanceOuverte, (s, _v, _cat, pid) => refusDeLaSeance(s)
+  ?? (pid !== undefined && s.party.find((h) => h.id === pid)?.patron !== undefined ? t('finDeSeance.refus.hommeDeMain') : null));
 /** La case `axe` du groupe de la fin de séance. */
 const caseDuGroupe = (axe: AxeDuGroupe) => reglage('finDeSeance', axe, caseDeLaSeance, (s) => s.finDeSeance?.groupe[axe] ?? false);
-/** La case `axe` du héros `pid` de la fin de séance. */
-const caseDuHeros = (axe: AxeDuHerosDeLaSeance) => reglage('finDeSeance', axe, caseDeLaSeance, (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
+/** La case `axe` du héros `pid` de la fin de séance, ses valeurs ouvertes par `cases`. */
+const caseDuHeros = (axe: AxeDuHerosDeLaSeance, cases = caseDeLaSeance) => reglage('finDeSeance', axe, cases, (s, pid) => (pid === undefined ? null : s.finDeSeance?.heros[pid]?.[axe] ?? false));
 
 /** L'article `id` du stock du marchand, nommé par son catalogue. */
 const article = (id: string, cat: Catalogue): ValeurDuReglage => ouverte(id, garanti(catalogEntryOf(id, cat), id, 'article du marchand').label);
@@ -511,8 +516,8 @@ export const OUVERTS_DU_CHOIX = {
   finDeSeance: {
     ambitionCourte: caseDuGroupe('ambitionCourte'),
     ambitionLongue: caseDuGroupe('ambitionLongue'),
-    ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte'),
-    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue'),
+    ambitionPersonnelleCourte: caseDuHeros('ambitionPersonnelleCourte', caseDAmbitionPersonnelle),
+    ambitionPersonnelleLongue: caseDuHeros('ambitionPersonnelleLongue', caseDAmbitionPersonnelle),
     motivation: caseDuHeros('motivation'),
   },
 } as const satisfies OuvertsDuChoix;

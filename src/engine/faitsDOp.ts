@@ -26,6 +26,10 @@ export const estOpDIntermede = (o: GameOp): o is OpDIntermede => (OPS_D_INTERMED
  *  (Effet `ops`, `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDeLaBourseDuGroupe = (o: GameOp): o is Extract<GameOp, { op: 'money' }> => o.op === 'money' && o.groupe !== undefined;
 
+/** L'op des PX : jouée une fois sur les héros que vise la feuille de scène qui la porte, leurs Hommes de main compris
+ *  (`noyau/opsDuMonde.ts`), inerte dans `applyOps`. LDB 75 l.11 ; CRB 101 l.17 */
+export const estOpDePx = (o: GameOp): o is Extract<GameOp, { op: 'px' }> => o.op === 'px';
+
 /** Op du PAIEMENT EN OBJETS du groupe : résolue une fois par la feuille de scène qui la porte (Effet `ops`,
  *  `noyau/combatEffects.ts`), inerte dans `applyOps`. */
 export const estOpDuPaiementEnObjets = (o: GameOp): o is Extract<GameOp, { op: 'payerEnObjets' }> => o.op === 'payerEnObjets';

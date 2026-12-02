@@ -7,7 +7,7 @@
 import { CAREER_SKILLS_ADVANCED, careerCompletionAdvances } from '../../engine/advancement';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
 import { refKey } from '../../engine/careerSlots';
-import { crediterLesPx, modeleDe } from '../../engine/modeleDeProgression';
+import { modeleDe } from '../../engine/modeleDeProgression';
 import type { CharKey, Combatant } from '../../engine/types';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import type { PlanDeCarriere } from '../../data/index';
@@ -356,8 +356,7 @@ export function porterAuNiveau(c: Combatant, niveau: number): Combatant {
  *  (`planDuNiveau`), chacune entière (`simulerAchatsDeProgression`), jusqu'à la première dont le coût dépasse ses PX
  *  restants, ou jusqu'au plan vide ou sans niveau suivant. Lève si le noyau refuse une étape payée. MyEdO/game#5600 */
 export function porterParLeBudget(c: Combatant, px: number): Combatant {
-  let porte: Combatant = { ...c };
-  crediterLesPx(porte, px);
+  let porte: Combatant = { ...c, xp: (c.xp ?? 0) + px };
   for (;;) {
     const plan = planDuNiveau(porte);
     for (const etape of plan) {
