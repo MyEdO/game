@@ -7,7 +7,7 @@ import { garanti } from '../../../lib/garanti';
 import { estObjet } from '../../../lib/objet.mjs';
 import { dataLabel } from '../dataLabel';
 import { DATASET_DE_LA_CATEGORIE, DATASET_DE_L_ESPACE } from '../_cles-de-dataset.generated';
-import { libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
+import { cleNichee, libelleDeLElement, lireCleDEspace, suivreLeChemin } from '../grammaire/cle-d-espace';
 import type { Avancement } from '../grammaire/avancement';
 import type { RefASpecialisation } from '../grammaire/ref';
 import type { ClasseDeQualite, DotationDePossession, Somme } from '../grammaire/reference';
@@ -250,3 +250,13 @@ export function trappingRefLabel(ref: BrancheDeDotation, cat: Catalogue): Player
 }
 /** La formule joueur d'une somme (« 3d10 pistoles d'argent », « 20 couronnes d'or »). */
 const libelleDeLaSomme = (s: Somme): string => formuleDeMonnaie('fixed' in s.count ? { n: 0, sides: 0, plus: s.count.fixed } : s.count.roll, s.monnaie);
+
+/** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
+ *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
+ *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
+export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
+  const espace = cleNichee(fichier, suite);
+  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
+  const { cle } = DATASET_DE_L_ESPACE[espace];
+  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
+}

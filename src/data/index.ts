@@ -18,7 +18,6 @@ import {
   type TypeEntite,
 } from './schemas/grammaire/ref';
 import {
-  cleNichee,
   lireCleDEspace,
   retenuParFiltre,
   suivreLeChemin,
@@ -122,7 +121,7 @@ import {
   categorieDeLEntreeDeLEnjeu,
   estCategorieNommeeAPool,
   texteDeLEnjeu,
-  TROU_D_ENJEU,
+  interpolerLEnjeu,
   type CategorieNommeeAPool,
   type StakeDataset,
   type StakeKey,
@@ -609,11 +608,7 @@ export function resolveStake(ref: StakeRef): ResolvedStake {
   if (!entry) {
     throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : aucune entrée d'enjeu — une surface qui LANCE dit ce qu'elle met en jeu`);
   }
-  const text = entry.text?.replace(TROU_D_ENJEU, (_m, name: string) => {
-    const v = ref.values?.[name];
-    if (v == null) throw new Error(`resolveStake('${ref.key.dataset}/${ref.key.kind}') : valeur manquante pour « ${name} »`);
-    return String(v);
-  });
+  const text = interpolerLEnjeu(ref, entry.text);
   return { ...(text ? { text } : {}), ...(entry.rule ? { rule: entry.rule } : {}) };
 }
 
@@ -1299,19 +1294,6 @@ export function psychologyLabel(id: string): PlayerText {
  *  après une édition au Codex. Consommée par le scan du journal (`engine/conditions.conditionIdInText`)
  *  qui itère des ids et n'obtient le libellé que pour le chercher dans un texte FRANÇAIS. */
 export const conditionIds = memoParVersion('etats', () => etats.map((e) => e.id));
-const idsDesEtatsParLivre = memoParVersion('etats', () => {
-  const parLivre = new Map<string, Set<string>>();
-  for (const etat of etats) {
-    const livre = etat.source?.book;
-    if (!livre) continue;
-    const ids = parLivre.get(livre) ?? new Set<string>();
-    ids.add(etat.id);
-    parLivre.set(livre, ids);
-  }
-  return parLivre;
-});
-/** Identifiants des États dont la fiche cite ce livre, actualisés après une édition du catalogue. */
-export const idsDesEtatsDuLivre = (livre: string): ReadonlySet<string> | undefined => idsDesEtatsParLivre().get(livre);
 const especeParId = indexParId('species', species);
 /** Résout une Espèce par son `id` STABLE (slug du libellé) — réf runtime/données (Combatant.species,
  *  pregens, draft). Le libellé ne sert qu'à l'affichage. */
@@ -1624,15 +1606,7 @@ export function entreeDeCategorie(category: string, id: string): { id: string; l
   const entrees = suivreLeChemin(RACINES_VIVANTES[d.fichier], d.chemin) as readonly { id: string; label: string }[] | undefined;
   return entrees && indexParId(d.cle, entrees)(id);
 }
-/** CATÉGORIE CODEX de la collection nichée au bout de `suite` dans `fichier` (`[id].entries`, `tables.coque`) :
- *  celle dont le dataset porte l'espace `fichier#suite` (`DATASET_DE_L_ESPACE` → `DATASET_DE_LA_CATEGORIE`),
- *  tables générées depuis le `niche.categories` du def ; `undefined` pour une collection que le Codex n'expose pas. */
-export function categorieDeLaNiche(fichier: string, suite: string): string | undefined {
-  const espace = cleNichee(fichier, suite);
-  if (!Object.prototype.hasOwnProperty.call(DATASET_DE_L_ESPACE, espace)) return undefined;
-  const { cle } = DATASET_DE_L_ESPACE[espace];
-  return Object.keys(DATASET_DE_LA_CATEGORIE).find((c) => DATASET_DE_LA_CATEGORIE[c].cle === cle);
-}
+export { categorieDeLaNiche } from './schemas/catalogue/libelles';
 /** Résout une entrée de dataset par (catégorie, `id`) — rendu/lookup des refs structurées. Une catégorie
  *  sans `case` se lit par la porte générique `entreeDeCategorie`. */
 export function findById(category: string, id: string): { label: string } | undefined {
