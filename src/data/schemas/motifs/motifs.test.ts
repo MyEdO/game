@@ -2,7 +2,8 @@
  * Le registre des motifs de carte (`src/data/schemas/motifs/defs`, #5627) : des symboles en variantes figées que l'hôte
  * trace aux teintes du thème, les jetons `--carte-*` de `hotes/kit/kit.css` (#5626).
  */
-import { describe, expect, it, vi } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { describe, expect, it } from 'vitest';
 import { DESSINS_DES_MOTIFS } from '.';
 import { FAMILLES_DE_MOTIFS } from './_registry.generated';
 
@@ -37,9 +38,11 @@ describe('le registre des motifs de carte', () => {
     expect(new Set(motifs.map((m) => m.id)).size).toBe(motifs.length);
   });
 
-  it('les variantes sont figées : un second chargement du registre les redonne à l’identique', async () => {
-    vi.resetModules();
-    const { DESSINS_DES_MOTIFS: relus } = await import('.');
-    expect(relus).toEqual(DESSINS_DES_MOTIFS);
-  });
+  it('les variantes sont figées : un second processus, `Math.random` empoisonné, charge le registre et le redonne à l’identique', () => {
+    const registre = new URL('./index.ts', import.meta.url).href;
+    const code = `Math.random = () => { throw new Error('Math.random'); }; const { DESSINS_DES_MOTIFS } = await import(${JSON.stringify(registre)}); console.log(JSON.stringify(DESSINS_DES_MOTIFS));`;
+    const r = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    expect(r.status, r.stderr).toBe(0);
+    expect(JSON.parse(r.stdout)).toEqual(DESSINS_DES_MOTIFS);
+  }, 60_000);
 });
