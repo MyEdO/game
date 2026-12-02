@@ -6,11 +6,11 @@
 export type {
   Combatant,
   CharKey,
-  DoctrineId,
   ConditionCondCtx,
   FlowDeScene,
   HealMode,
   IconId,
+  Id,
   InitialisationDuRecrute,
   ItemInstance,
   RNG,

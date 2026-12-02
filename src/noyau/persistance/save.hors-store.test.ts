@@ -312,7 +312,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, regles, retraits } = chargerLaSave(save);
     expect(regles).toEqual({});
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [] });
+    expect(retraits).toEqual({ regles: ['regle-hors-registre'], etats: ['etat-hors-registre'], groupes: [], doctrines: [] });
   });
 
   it('retire ENTIER le Trait psychologique dont la Cible est hors de `groups.json`, la nomme, garde le reste (LDB 21 l.17-21)', () => {
@@ -324,7 +324,7 @@ describe('chargerLaSave — l’état de jeu à ouvrir, ses règles, ses retrait
     const { etat, retraits } = chargerLaSave(save);
     expect(etat.party[0].psychTraits).toEqual([animosite, { type: 'trauma' }]);
     expect(etat.party[0].conditions.map((c) => c.id)).toEqual([connu]);
-    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'] });
+    expect(retraits).toEqual({ regles: [], etats: [], groupes: ['groupe-hors-registre'], doctrines: [] });
     const intacte = snapshotSave(sousLeBanc(etatInitialDuJeu()), 'x');
     intacte.data = { ...intacte.data, party: [{ ...heros('h', connu), psychTraits: [animosite] }] as unknown as SaveGame['data']['party'] };
     expect(chargerLaSave(intacte).retraits, 'une Cible connue ne retire rien').toBeNull();

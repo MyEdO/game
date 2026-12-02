@@ -1475,6 +1475,7 @@ export const fr = {
   'elagage.regles': 'règles optionnelles {ids}',
   'elagage.etats': 'États {ids}',
   'elagage.groupes': 'Traits psychologiques envers {ids}',
+  'elagage.doctrines': 'doctrines de combat {ids}',
   'etats.inconnu': 'État inconnu : « {id} »',
   // Sauvegarde retirée du stockage, par CAUSE (`ObsoleteCause`, `noyau/persistance/save.ts`), sous le nom de son emplacement.
   'saveload.error.autreFormat': '{emplacement} : sauvegarde d’un autre format, retirée.',
@@ -5784,6 +5785,7 @@ export const fr = {
   'codex.fiche.rangeesTirees': 'Rangées tirées',
   'codex.fiche.tirageEffet': 'Tirage ({die} → effet)',
   'codex.fiche.manoeuvres': 'Manœuvres',
+  'codex.fiche.doctrines': 'Doctrines de combat',
   'codex.fiche.activation': 'Activation',
   'codex.fiche.coutAv': 'Coût Av',
   'codex.fiche.immunite': 'Immunité',

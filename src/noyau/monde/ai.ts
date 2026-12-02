@@ -55,7 +55,9 @@ import { spellEffectOps } from '../../engine/flowCore';
 /** Aversion au TIR AMI d'une ZdE : blesser/incapaciter un allié pèse FOIS-CECI un gain ennemi équivalent
  *  (>1 → l'IA ne nuke jamais son camp pour un gain marginal). Ressenti, latitude IA. */
 const FRIENDLY_FIRE_AVERSION = 2;
-import { findTrappingById, type SpellData } from '../../data';
+import { findDoctrineById, findTrappingById, type DoctrineData, type SpellData } from '../../data';
+import type { DoctrineDeLaSelection } from '../../data/schemas/defs/doctrines';
+import type { Id } from '../../data/schemas/grammaire/ref';
 import { hasCondition, canTakeAction, isActionLocked, restrictingConditions, COND } from '../../engine/conditions';
 import { effectiveMovement } from '../../engine/encumbrance';
 import { isEngaged, meleeReachTiles, reachTiles } from '../../engine/engagement';
@@ -229,142 +231,55 @@ export interface EnemyTurnInput {
 export type MemoDesApproches = Map<string, ((k: string) => number | undefined) | null>;
 
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-// POIDS DES HEURISTIQUES (Lot 3) — centralisés et commentés pour régler le RESSENTI sans toucher au
-// code. Chaque poids module une grandeur dérivée du moteur (Blessures espérées, États, géométrie) ;
-// l'utilité finale d'un candidat est une SOMME pondérée (`scoreCandidate`). Plus le score est HAUT,
-// meilleur le candidat (argmax = max). Les grandeurs de base sont en « Blessures espérées » (l'unité
-// commune : ce qu'on retire de PB) ; les bonus de position/contrôle sont calibrés sur cette échelle.
+// DOCTRINES TACTIQUES — leurs poids vivent en DONNÉE (`doctrines.json`, def `src/data/schemas/defs/doctrines.ts`).
+// L'utilité d'un candidat est une SOMME pondérée de grandeurs dérivées du moteur (Blessures espérées, États,
+// géométrie) ; plus le score est HAUT, meilleur le candidat (argmax). L'unité commune est la Blessure espérée ;
+// les primes de position et de contrôle sont calibrées sur cette échelle. Une doctrine porte le jeu de poids
+// COMPLET et, au besoin, un seuil de repli (`retreatBelow`). Elle est SÉLECTIONNÉE par des signaux de la fiche
+// (`pickDoctrine`), jamais par un nom de créature. Elle ne module QUE le scoring discrétionnaire : les gardes
+// forcées (fuite Bestial, Frénésie, Brisé, Territorial, En flammes/Empêtré, filtre Animosité/Haine) restent EN
+// AMONT. Le feu concentré passe par le bonus de toucher `outnumberMod` (LDB 14), injecté dans l'espérance de
+// dégâts ; la valeur d'un sort vient de l'évaluateur op-driven (`spellActionValue`/`opValue`,
+// `src/noyau/monde/aiSpellValue.ts`). Les valeurs sont de la latitude d'IA, pas des règles.
 // ════════════════════════════════════════════════════════════════════════════════════════════════
-const W = {
-  /** Espérance de Blessures qu'on inflige À la cible ce tour (cœur offensif). Unité native → ×1. */
-  damageDealt: 1,
-  /** Menace de la cible (dégâts qu'ELLE peut nous infliger × atteignabilité × fragilité). On vise en
-   *  priorité ce qui nous menace le plus tout en étant éliminable : pèse autant que nos propres dégâts. */
-  threat: 1,
-  /** Achever une cible (dégâts attendus ≥ PB restants) : prime forte — un mort ne riposte plus. */
-  killSecure: 12,
-  /** S'acharner sur une cible NEUTRALISÉE (à terre/inconsciente/0 PB) : malus FORT (anti-acharnement,
-   *  Lot 1) — on ne la frappe qu'en dernier recours (aucune menace debout). */
-  overkill: 100,
-  /** Frapper au FLANC/DOS (hors champ de vision avant de la cible, LDB 14 l.62) : gratuit → bonus modéré. */
-  flankRear: 4,
-  /** Gain de COUVERT pour soi en se déplaçant (par cran de couvert gagné : imparfaite/moyenne/totale). */
-  coverGain: 3,
-  /** Respect de la portée PRÉFÉRÉE : un tireur/lanceur qui reste à distance de tir+LdV plutôt que d'entrer
-   *  en mêlée ; un mêlée qui se met au contact. Bonus quand la case d'arrivée respecte la préférence. */
-  preferredRange: 5,
-  /** Pénalité de DISTANCE résiduelle à la cible après un `move` (par case) : à utilité égale, on choisit
-   *  la case qui réduit le plus la distance (départage des approches, calibré faible). */
-  approachDist: 0.2,
-  // — Lot 4 (contexte d'escouade) ————————————————————————————————————————————————————————————————
-  /** ÉVITEMENT du DANGER (danger-map) : pénalité par Blessure espérée que les héros nous infligeraient
-   *  DEPUIS la case d'arrivée (Σ sur les héros, via `expectedDamage` réciproque). Calibré < 1 (l'unité
-   *  est déjà en « Blessures espérées ») pour rester un DÉPARTAGE de cases d'approche, jamais un veto qui
-   *  immobiliserait l'ennemi (l'utilité d'attaque, ×1..12, doit pouvoir l'emporter et faire avancer). */
-  dangerAvoid: 0.5,
-  /** COHÉSION : malus si la case d'arrivée ISOLE fortement l'ennemi de son escouade (aucun allié à
-   *  portée de soutien). SOBRE et faible — un simple départage à utilité d'attaque égale, pour préférer
-   *  rester en formation plutôt que de partir seul (n'inverse jamais un choix offensif/danger marqué). */
-  cohesion: 1.5,
-  // NB : le FEU CONCENTRÉ n'a PAS de poids ad hoc — il passe par le bonus de toucher `outnumberMod` (RAW,
-  // LDB 14), injecté dans l'espérance de dégâts (mêlée). C'est un EFFET ÉMERGENT, pas une constante inventée.
-  // La VALEUR d'un sort (dégâts/contrôle/soin/buff/invocation) vient de l'évaluateur op-driven
-  // (`spellActionValue`/`opValue`, src/noyau/monde/aiSpellValue.ts) — plus de poids par-catégorie ici.
-} as const;
 
-/** Jeu de poids EFFECTIF utilisé par le scoring. `W` (ci-dessus) est le DÉFAUT neutre ; une doctrine en
- *  est un override PARTIEL (cf. `DOCTRINES`). Toutes les clés sont muables ici (≠ `W` figé). */
-type Weights = { -readonly [K in keyof typeof W]: number };
-
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-// LOT 5 — DOCTRINES TACTIQUES data-driven. « Un loup ≠ une bande de brigands ≠ une compagnie d'élite ».
-// Une DOCTRINE = (a) un OVERRIDE PARTIEL des poids `W` du cœur discrétionnaire + (b) 1-2 micro-réglages
-// de macro-comportement (`macro`). Elle est SÉLECTIONNÉE par des signaux DATA (traits/Intelligence/groups/
-// sorts — `pickDoctrine`), JAMAIS par un nom de créature en dur. CONTRAINTE RAW ABSOLUE : une doctrine ne
-// module QUE les poids du scoring discrétionnaire — elle ne touche JAMAIS une garde forcée (fuite Bestial
-// <50 %, Frénésie, Brisé, Territorial, En flammes/Empêtré, filtre Animosité/Haine), qui restent EN AMONT,
-// inchangées. Le surnombre reste `outnumberMod` (aucun nouveau modificateur de combat). Les valeurs sont
-// du RESSENTI (latitude IA permise), pas des règles canon.
-// ════════════════════════════════════════════════════════════════════════════════════════════════
-export type DoctrineId = 'standard' | 'meute' | 'racaille' | 'soldats' | 'tirailleurs' | 'artillerie' | 'horde' | 'embuscade';
-
-/** Macro-réglages LÉGERS d'une doctrine (au-delà des poids), appliqués DANS le cœur discrétionnaire sans
- *  jamais contredire une garde RAW. */
-interface DoctrineMacro {
-  /** REPLI « doctrine » (LATITUDE de moteur, aucune règle ne la porte) : un NON-Bestial très entamé (PB/PBmax < seuil) qui n'est PAS
-   *  Engagé se replie comme un Bestial (réutilise `mouvementDeFuite`, aucun nouveau mécanisme). N'a d'effet QUE pour
-   *  un combattant SANS garde de fuite RAW (un Bestial est déjà géré en amont, intouché). Absent ⇒ pas de repli. */
-  retreatBelow?: number;
+/** La doctrine d'id `id` ; un id hors du catalogue LÈVE (l'élagage du chargement les a retirés, `doctrinesPorteesInconnues`). */
+function doctrineDe(id: Id<'doctrine'>): DoctrineData {
+  const d = findDoctrineById(id);
+  if (!d) throw new Error(`Doctrine « ${id} » absente du catalogue des doctrines.`);
+  return d;
 }
 
-/** Une doctrine = override partiel des poids + macro optionnel. */
-type Doctrine = Partial<Weights> & { macro?: DoctrineMacro };
+/** Les ids de doctrine hors du catalogue que portent des combattants PERSISTÉS (sauvegarde, roster, export de héros),
+ *  lus tels qu'ils arrivent du stockage : `[]` = le document se charge. */
+export function doctrinesPorteesInconnues(porteurs: unknown): string[] {
+  if (!Array.isArray(porteurs)) return [];
+  return porteurs.flatMap((c: { aiDoctrine?: unknown } | null) => {
+    const d = c?.aiDoctrine;
+    return d !== undefined && !(typeof d === 'string' && findDoctrineById(d)) ? [typeof d === 'string' && d ? d : JSON.stringify(d)] : [];
+  });
+}
 
 /**
- * Les 7 doctrines (presets confirmés). Chaque entrée n'écrit QUE les poids qu'elle DÉVIE de `W` ; tout le
- * reste hérite du défaut neutre. `standard` est volontairement VIDE (= `W` à l'identique) → garantit que le
- * golden et les fixtures génériques (classées `standard`) gardent EXACTEMENT le comportement des Lots 1-4.
- */
-const DOCTRINES: Record<DoctrineId, Doctrine> = {
-  // DÉFAUT NEUTRE — aucun delta : les poids effectifs == `W`. Obligatoire pour la parité golden.
-  standard: {},
-  // MEUTE / prédateur (Bestial, Int basse, ni sorts ni tir) : se rue sur la proie ISOLÉE/blessée et la prend
-  // à revers. ↑threat (la fragilité/atteignabilité dans `targetThreat` pèse plus → cible l'entamé) ; ↑flankRear
-  // (encerclement). La FUITE <50 % PB est DÉJÀ la garde Bestial RAW (LDB 85) en amont — PAS réimplémentée ici.
-  meute: { threat: 1.8, flankRear: 8 },
-  // RACAILLE / opportuniste (humain, Int moyenne, aucun signal militaire) : tape le plus faible/sans défense
-  // et se préserve. ↑threat (priorise la cible fragile/achevable, comme la meute mais sans le flanc de prédateur)
-  // ↑killSecure (achève dès que possible) ↑dangerAvoid (esquive les cases dangereuses). MACRO : repli « doctrine »
-  // léger sous 1/3 PB (LATITUDE — un non-Bestial n'a pas de fuite RAW, donc ce repli ne contredit aucune garde).
-  racaille: { threat: 1.5, killSecure: 16, dangerAvoid: 0.9, macro: { retreatBelow: 1 / 3 } },
-  // SOLDATS / tenir la ligne (groups militaire OU CC élevée, ni Bestial ni Stupide) : FEU CONCENTRÉ (le
-  // surnombre `outnumberMod` est déjà dans l'espérance de dégâts en mêlée → on RENFORCE le poids de dégâts
-  // pour que la cible encadrée par les alliés l'emporte plus nettement), tient le COUVERT (↑coverGain),
-  // préfère le contact (↑preferredRange : tenir la ligne au corps-à-corps), cohésion plus marquée (formation).
-  soldats: { damageDealt: 1.4, coverGain: 6, preferredRange: 8, cohesion: 3 },
-  // TIRAILLEURS / kiting (arme à distance + Agilité haute, pas de préférence mêlée) : garde la DISTANCE,
-  // recule devant l'approche, vise les casters. ↑preferredRange (rester à portée de tir+LdV est très valorisé),
-  // ↑dangerAvoid (kiting : fuir les cases au contact), ↑threat (un caster dangereux monte en menace → ciblé).
-  tirailleurs: { preferredRange: 12, dangerAvoid: 1.2, threat: 1.6 },
-  // ARTILLERIE / lanceurs (possède des sorts, Int/FM hautes) : reste LOIN, à couvert, et arrose les paquets.
-  // ↑dangerAvoid + ↑preferredRange (se tient hors de portée), ↑coverGain (se planque). La VALEUR des sorts
-  // (ZdE/débuff/invocation) vient de l'évaluateur op-driven, plus d'un poids par-catégorie ici.
-  artillerie: { dangerAvoid: 1.2, preferredRange: 10, coverGain: 6 },
-  // HORDE / Insensible-Stupide (mort-vivant Fabriqué, Stupide) : AVANCE DROIT, sans auto-préservation ni
-  // cohésion (aucune pensée de groupe). dangerAvoid=0 et cohesion=0 → elle ne contourne pas le danger et ne
-  // se soucie pas de rester groupée ; le surnombre brut reste émergent via `outnumberMod`. Pas de repli (un
-  // Insensible/Sans Peur ne fuit pas — et n'étant pas Bestial, aucune garde de fuite ne s'applique).
-  horde: { dangerAvoid: 0, cohesion: 0 },
-  // EMBUSCADE : « attaque-surprise sur l'isolé, pas de repli ». SÉLECTIONNÉE AUTO par `pickDoctrine` sur le
-  // signal RÉEL de charge d'embuscade (État Surpris du camp adverse, LDB 16 l.131-139 — cf. `pickDoctrine`
-  // ci-dessous), ou par l'override `aiDoctrine` (donnée) en secours/forçage manuel. DISTINCTE de la meute
-  // (≠ identité nominale, cf. relecture L5) : l'embusqué a l'INITIATIVE et frappe pour TUER la cible isolée
-  // d'entrée, prise à revers depuis sa cachette. ↑↑flankRear (frappe de dos depuis l'embuscade, plus marqué
-  // que la meute) ; ↑↑killSecure (le coup d'ouverture cherche l'élimination — pas un harcèlement de meute) ;
-  // ↑threat (priorise l'isolé fragile). Et SURTOUT : AUCUN `macro.retreatBelow` (l'embusqué a choisi son
-  // moment, il ne recule pas — contraste avec la racaille).
-  embuscade: { threat: 1.8, flankRear: 12, killSecure: 18 },
-};
-
-/**
- * Choisit la DOCTRINE d'un ennemi à partir de signaux ROBUSTES & data-driven (PURE, déterministe — aucun
- * dé, aucun store). Priorité : (1) OVERRIDE `enemy.aiDoctrine` (donnée Codex/éditeur) s'il est VALIDE →
- * renvoyé tel quel ; (2) SIGNAL D'EMBUSCADE (État Surpris du camp adverse, cf. ci-dessous) ; (3) sinon
- * classification par traits/Intelligence/groups/équipement. DÉFAUT NEUTRE `standard` dès qu'aucun signal
- * n'est franc (garantit l'inchangé des tests/golden). AUCUN nom de créature/carrière en dur : on lit des
- * capacités (`isBestial`…), une Caractéristique (`Int`), des `groups` et un État (`Surpris`).
+ * Choisit la DOCTRINE d'un ennemi à partir de signaux de sa fiche (PURE, déterministe — aucun dé, aucun store).
+ * Priorité : (1) la doctrine POSÉE sur le combattant (`enemy.aiDoctrine`, la consigne qu'un hôte donne à un
+ * héros) ; (2) le SIGNAL D'EMBUSCADE (État Surpris du camp adverse, cf. ci-dessous) ; (3) la classification par
+ * traits/Intelligence/groups/équipement. DÉFAUT NEUTRE `standard` dès qu'aucun signal n'est franc. AUCUN nom de
+ * créature/carrière en dur : on lit des capacités (`isBestial`…), une Caractéristique (`Int`), des `groups` et un
+ * État (`Surpris`).
  *
  * @param enemy l'ennemi qui agit (traits/characteristics/groups/spells/weapons/conditions).
  * @param squad ses alliés (réservé à de futurs signaux d'escouade — non requis par les règles actuelles).
  * @param heroes les héros de la rencontre (non filtrés par perception — `chooseEnemyAction` passe
- *  `input.heroes`) : sert UNIQUEMENT au signal d'embuscade ci-dessous. ABSENT ⇒ aucun signal (comportement
- *  historique des appels directs à `pickDoctrine` sans 3ᵉ argument, ex. la majorité d'`ai-doctrine.test.ts`).
+ *  `input.heroes`) : sert UNIQUEMENT au signal d'embuscade ci-dessous. ABSENT ⇒ aucun signal.
  */
-export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes: Combatant[] = []): DoctrineId {
-  // (1) OVERRIDE EN DONNÉE prioritaire : si l'auteur a figé une doctrine valide, on la respecte TELLE QUELLE.
-  const forced = enemy.aiDoctrine;
-  if (forced && forced in DOCTRINES) return forced as DoctrineId;
+export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes: Combatant[] = []): Id<'doctrine'> {
+  // (1) La doctrine posée sur le combattant prime.
+  return enemy.aiDoctrine ?? classerLaDoctrine(enemy, heroes);
+}
 
+/** La doctrine que les signaux de `enemy` classent, face à `heroes` : une doctrine de la sélection du moteur. */
+function classerLaDoctrine(enemy: Combatant, heroes: Combatant[]): DoctrineDeLaSelection {
   // (2) SIGNAL RÉEL DE CHARGE D'EMBUSCADE (#127) : `applySurprise` (LDB 13 l.52-81) pose l'État Surpris
   // (LDB 16 l.131-139) SEULEMENT sur le camp PRIS en embuscade, JAMAIS sur l'embusqueur, et l'État est
   // retiré en fin de Round (etats.json `surpris.effects[0]` onRoundEnd) — le signal est donc borné au(x)
@@ -398,10 +313,6 @@ export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes:
   //    vraies carrières (`careers.json`) — PAS la classe `guerriers` entière (trop large : Cavalier,
   //    Gladiateur, Archer, Tueur… n'en font pas partie). `criminel` est auto-dérivé de la CLASSE
   //    `roublards` (Hors-la-loi, Voleur, Receleur, Pilleur de tombes…) → couvre toute la racaille criminelle.
-  // RETIRÉ comme ENTRÉES MORTES (aucune dérivation correspondante, cf. relecture) : `Militaire` et
-  // `Mercenaire` (pas de carrière/catégorie de ce nom) côté militaire ; `Bandit` côté racaille (« Bandit »
-  // est un NIVEAU de la carrière Hors-la-loi, pas un libellé de carrière poussé en Groupe — déjà couvert
-  // par `Criminel`). Le levier fin reste l'override `aiDoctrine` (et les `extras` manuels de l'éditeur).
   const MILITARY = ['soldat', 'garde', 'chevalier'];
   const RABBLE = ['criminel', 'cultiste', 'peau-verte', 'skaven'];
   const isMilitary = inGroup(MILITARY);
@@ -422,20 +333,8 @@ export function pickDoctrine(enemy: Combatant, _squad: Combatant[] = [], heroes:
   if (isMilitary && !bestial) return 'soldats';
   // RACAILLE : humanoïde d'un groupe racaille/criminel (sans signal militaire/magique) → opportuniste, tape le faible.
   if (isRabble && !bestial) return 'racaille';
-  // DÉFAUT NEUTRE : aucun signal franc (fixtures génériques, caractéristiques absentes…) → comportement Lots 1-4.
+  // DÉFAUT NEUTRE : aucun signal franc (fixtures génériques, caractéristiques absentes…).
   return 'standard';
-}
-
-/** Poids EFFECTIFS d'une doctrine : `W` (défaut neutre) + override partiel. Le `macro` n'est PAS un poids
- *  (lu séparément). Une clé absente de l'override garde sa valeur `W`. PUR. */
-function doctrineWeights(id: DoctrineId): Weights {
-  const d = DOCTRINES[id];
-  const w: Weights = { ...W };
-  for (const k of Object.keys(W) as (keyof typeof W)[]) {
-    const v = d[k];
-    if (typeof v === 'number') w[k] = v;
-  }
-  return w;
 }
 
 /**
@@ -899,21 +798,19 @@ export function chooseEnemyAction(input: EnemyTurnInput): EnemyAction {
       && enemy.wounds.current < enemy.wounds.max / 2 && !isEngaged(enemy, input.combatants ?? input.heroes)) return forced(fleeMove());
 
   // === DOCTRINE TACTIQUE (Lot 5) ===========================================================
-  // La doctrine (déduite des signaux DATA ou forcée par `enemy.aiDoctrine`) module les POIDS du cœur
-  // discrétionnaire ci-dessous (`Weff` = `W` + override partiel). Elle est choisie APRÈS toutes les gardes
+  // La doctrine (déduite des signaux de la fiche ou posée par `enemy.aiDoctrine`) donne les POIDS du cœur
+  // discrétionnaire ci-dessous (`Weff`). Elle est choisie APRÈS toutes les gardes
   // forcées (fin de combat, En flammes, Brisé, Bestial, anti-immobilisme) — qu'elle ne touche JAMAIS — et
-  // AVANT le scoring. Un éventuel REPLI « doctrine » (`macro.retreatBelow`, latitude de moteur, aucune règle ne la porte) ne s'applique
+  // AVANT le scoring. Un éventuel REPLI « doctrine » (`retreatBelow`, latitude de moteur, aucune règle ne la porte) ne s'applique
   // qu'à un combattant SANS garde de fuite RAW (Bestial déjà géré en amont) et non Engagé.
-  const doctrine = pickDoctrine(enemy, squad, input.heroes);
-  const Weff = doctrineWeights(doctrine);
-  const macro = DOCTRINES[doctrine].macro;
+  const { poids: Weff, retreatBelow } = doctrineDe(pickDoctrine(enemy, squad, input.heroes));
   // GARDE Empêtré (LDB 16 l.64/66) : un Empêtré a un Mouvement NUL → `mouvementDeFuite` ne trouverait aucune
   // case d'évasion et renverrait `end` (tour gâché). On NE déclenche donc PAS le repli « doctrine » pour
   // un Empêtré : le cœur discrétionnaire ne produira aucun candidat (Mouvement 0) et le fallback final
   // l'enverra sur `recover empetre` (se libérer) — le bon comportement, plutôt que passer son tour.
-  if (macro?.retreatBelow != null && !isBestial(enemy.traits) && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
+  if (retreatBelow != null && !isBestial(enemy.traits) && !isFrenzied(enemy) && !isEngaged(enemy, input.combatants ?? input.heroes)
       && !hasCondition(enemy, 'empetre') && !bouclierDuBinome(input.scene, [enemy, ...squad], enemy) // ZI 13 l.193
-      && enemy.wounds.current < enemy.wounds.max * macro.retreatBelow) {
+      && enemy.wounds.current < enemy.wounds.max * retreatBelow) {
     return forced(fleeMove());
   }
 
