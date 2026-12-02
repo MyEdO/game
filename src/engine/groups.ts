@@ -12,6 +12,7 @@ import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
 import type { TraitInstance } from './statEntry';
 import type { ActiveEffect, ConditionInstance } from './types';
+import type { Id } from '../data/schemas/grammaire/ref';
 import { maladieDeclaree, type Disease } from './disease';
 import { effectiveTalents } from './talentEffects';
 import {
@@ -58,10 +59,11 @@ export function groupsFor(
  *  la VUE de ses Talents (`talentId` + `spec`) et ses effets actifs (porte `effectiveTalents`), ses États,
  *  ses maladies, ses mutations et sa monture. */
 export interface PorteurDeGroupes {
+  id?: string;
   groups?: readonly string[];
   traits?: readonly Pick<TraitInstance, 'id' | 'arg' | 'hidden'>[];
   career?: string;
-  faction?: string;
+  faction?: Id<'faction'>;
   talents?: readonly { talentId: string; spec?: string }[];
   conditions?: readonly Pick<ConditionInstance, 'id'>[];
   diseases?: readonly Pick<Disease, 'phase'>[];
@@ -69,6 +71,22 @@ export interface PorteurDeGroupes {
   mountId?: string;
   activeEffects?: readonly ActiveEffect[];
 }
+
+/** La faction dont un porteur est membre, que le noyau lit sur l'état de la partie. */
+type LecteurDeFaction = (c: PorteurDeGroupes) => Id<'faction'> | undefined;
+
+let lecteurDeFaction: LecteurDeFaction | undefined;
+
+/** Pose le lecteur de faction (`brancherLeJeu`) et REND le précédent, au patron de `poserLeNommeur` (`engine/nom.ts`).
+ *  Absent ⇒ la faction du porteur (`PorteurDeGroupes.faction`). Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+export function poserLeLecteurDeFaction(fn: LecteurDeFaction | undefined): LecteurDeFaction | undefined {
+  const precedent = lecteurDeFaction;
+  lecteurDeFaction = fn;
+  return precedent;
+}
+
+/** La faction dont `c` est membre : la réponse du lecteur posé, sinon la sienne. */
+const factionDe = (c: PorteurDeGroupes): Id<'faction'> | undefined => (lecteurDeFaction ? lecteurDeFaction(c) : c.faction);
 
 /** Groupes de l'entrée que nomme la `valeur` (`spec` d'un Talent, `arg` d'un Trait) dans le registre de sa
  *  définition (`SPEC_SOURCES[specsSource].entree`), si la définition porte `grantSpecGroups`. */
@@ -84,8 +102,8 @@ function groupesDuTrait(t: Pick<TraitInstance, 'id' | 'arg'>): string[] {
 }
 
 /** Groupes EFFECTIFS d'un porteur, lus en direct : Groupes DÉCLARÉS (`Combatant.groups`) ∪ Traits portés
- *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ faction (`grantGroups` de son entrée au catalogue de la
- *  partie) ∪ Talents (`TalentData.grantGroups`, et ceux de leur
+ *  (`groupesDuTrait`) ∪ carrière et classe (`grantGroups`) ∪ faction dont il est membre (`factionDe`, `grantGroups` de
+ *  son entrée au catalogue de la partie) ∪ Talents (`TalentData.grantGroups`, et ceux de leur
  *  `spec`) ∪ États portés (`EtatData.grantGroups`) ∪ Maladie pour le porteur d'une maladie déclarée ∪ Mutants
  *  pour le porteur d'au moins une mutation ∪ Cavalerie pour le combattant monté. Dédupliqué par id EXACT,
  *  ordre stable. */
@@ -101,7 +119,7 @@ export function groupesDe(c: PorteurDeGroupes): string[] {
     pushAll(career?.grantGroups);
     pushAll(findClassById(career?.class.id)?.grantGroups);
   }
-  pushAll(entreeDe('factions', c.faction, catalogueDuProcessus())?.grantGroups);
+  pushAll(entreeDe('factions', factionDe(c), catalogueDuProcessus())?.grantGroups);
   for (const t of effectiveTalents(c)) {
     const def = findTalentById(t.talentId);
     pushAll(def?.grantGroups);

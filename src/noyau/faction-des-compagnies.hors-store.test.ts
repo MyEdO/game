@@ -1,0 +1,184 @@
+/**
+ * #5474 — la faction d'une compagnie (`Compagnie.faction`), posée par l'op du monde `changerDeFaction` jouée depuis un Flow
+ * de scène (`runFlow`) : ses membres, groupe engagé et réserve, en portent les Groupes (`groupesDe`, par le lecteur de
+ * faction que pose le branchement, `factionDuMembre`), un PNJ garde la sienne ; la compagnie posée à un nœud y rend sa
+ * faction présente (`factionsPresentes`, lue par la Condition `presente` et la tenue du lieu en vue) ; la save la garde, et
+ * refuse une faction que le catalogue de la partie ne porte pas. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2, § 3.4
+ *
+ * Carte FABRIQUÉE, factions de fixture posées par le seam du catalogue (`factionsDeTest.testkit.ts`) ; la seconde compagnie
+ * est créée par la partie (`deuxCompagnies`), jouée par `jouerLaCompagnie`.
+ */
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ouvrirLeBanc, surUnBancHorsTest, type Banc } from './banc.testkit';
+import { refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { engage } from './creation/engagement.testkit';
+import { deuxCompagnies } from './compagnies.testkit';
+import { avecLaPosition, compagnieParId, factionDuMembre, placeDuHeros } from './compagnies';
+import { jouerLaCompagnie } from './partyFlow';
+import { tenueDuLieuEnVue } from './lieuEnVue';
+import { lireSave } from './persistance/save';
+import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
+import { catalogueDu } from '../engine/catalogueDu';
+import { combattantDeTest } from '../engine/combattantDeTest.testkit';
+import { lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { bibliothequeAvecLaConfrerie, CONFRERIE, factionDeTest, GROUPE_DE_LA_CONFRERIE, GUILDE, LIGUE } from '../engine/factionsDeTest.testkit';
+import { groupesDe } from '../engine/groups';
+import { brancherLeCatalogue } from '../engine/policy';
+import { cleDuNoeud } from '../data/schemas/grammaire/lieu';
+import type { Id } from '../data/schemas/grammaire/ref';
+import type { GameOp } from '../engine/ops';
+import type { Condition } from '../data/schemas/grammaire/mecanique';
+import type { WorldMap } from './worldMap';
+import type { IdDeCompagnie } from './designations';
+import { t } from '../i18n';
+
+const BOURG = lieuDeTest('bourg');
+const INCONNUE = factionDeTest('inconnue');
+
+const carte = (): WorldMap => ({
+  id: 'carte', label: 'Carte', routes: [],
+  places: [{ id: BOURG, label: 'Bourg', pos: { x: 0, y: 0 }, scene: { id: 'place' }, taille: 3, presences: [GUILDE] }],
+});
+
+let banc: Banc;
+let bande: IdDeCompagnie;
+let candidats: IdDeCompagnie;
+const g = () => banc.getState();
+const changerDeFaction = (faction: Id<'faction'> | null): GameOp => ({ op: 'changerDeFaction', faction: faction === null ? null : { id: faction } });
+
+/** Joue `ops` par un Effet `ops` d'un Flow de scène. */
+const jouer = (...ops: GameOp[]) => runFlow(g, banc.setState, { kind: 'effet', effet: { type: 'ops', ops } });
+
+/** Le refus de l'Effet `ops` qui porte `ops`. */
+const refusDe = (...ops: GameOp[]) => refusDOuvrirLeFlow(g(), { kind: 'effet', effet: { type: 'ops', ops } });
+
+/** Le héros placé `id`. */
+const heros = (id: string) => placeDuHeros(g(), id)!.heros;
+
+/** Le groupe d'un jeu à réserve, au bourg : `b1` engagé, `b2` en réserve de la compagnie du groupe, `c1` en réserve des
+ *  candidats. */
+function ouvrir(): void {
+  banc = ouvrirLeBanc({ catalogue: bibliothequeAvecLaConfrerie(), etat: { tailleDuGroupe: 1, tientUneReserve: true } });
+  banc.setState({ worldMap: carte(), ...avecLaPosition(g(), { lieu: BOURG }) });
+  ({ bande, candidats } = deuxCompagnies(g));
+  g().recruterLeHeros(engage('b1'));
+  g().recruterLeHeros(engage('b2'));
+  g().recruterLeHeros(engage('c1'), candidats);
+}
+
+describe('#5474 — `changerDeFaction`', () => {
+  beforeEach(ouvrir);
+
+  it('pose la faction de la compagnie du groupe seule, et `null` la retire', () => {
+    const autre = compagnieParId(g(), candidats);
+    jouer(changerDeFaction(CONFRERIE));
+    expect(compagnieParId(g(), bande)?.faction).toBe(CONFRERIE);
+    expect(compagnieParId(g(), candidats)).toEqual(autre);
+    jouer(changerDeFaction(null));
+    expect(Object.keys(compagnieParId(g(), bande)!)).not.toContain('faction');
+    expect(compagnieParId(g(), candidats)).toEqual(autre);
+  });
+
+  it('refuse une faction inconnue du catalogue de la partie ; `null` se joue toujours', () => {
+    expect(refusDe(changerDeFaction(INCONNUE))).toBe(t('op.tenue.factionInconnue', { faction: INCONNUE }));
+    expect(refusDe(changerDeFaction(LIGUE))).toBeNull();
+    expect(refusDe(changerDeFaction(null))).toBeNull();
+  });
+});
+
+describe('#5474 — un membre d’une compagnie porte les Groupes de sa faction', () => {
+  beforeEach(ouvrir);
+
+  it('le groupe engagé et la réserve de la compagnie du groupe, membres par elle ; la réserve d’une autre, par la sienne', () => {
+    jouer(changerDeFaction(CONFRERIE));
+    expect(groupesDe(heros('b1'))).toContain(GROUPE_DE_LA_CONFRERIE);
+    expect(groupesDe(heros('b2'))).toContain(GROUPE_DE_LA_CONFRERIE);
+    expect(groupesDe(heros('c1'))).not.toContain(GROUPE_DE_LA_CONFRERIE);
+    jouerLaCompagnie(g, banc.setState, candidats);
+    jouer(changerDeFaction(LIGUE));
+    expect([factionDuMembre(g(), heros('b1')), factionDuMembre(g(), heros('b2')), factionDuMembre(g(), heros('c1'))]).toEqual([CONFRERIE, CONFRERIE, LIGUE]);
+    expect(groupesDe(heros('b1'))).toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+
+  it('un héros placé est membre par sa compagnie seule, sa propre faction ignorée ; un PNJ, par la sienne', () => {
+    jouer(changerDeFaction(CONFRERIE));
+    const ligueur = { ...heros('b1'), faction: LIGUE };
+    expect(factionDuMembre(g(), ligueur)).toBe(CONFRERIE);
+    expect(groupesDe(ligueur)).toContain(GROUPE_DE_LA_CONFRERIE);
+    jouer(changerDeFaction(null));
+    expect(factionDuMembre(g(), ligueur)).toBeUndefined();
+    expect(factionDuMembre(g(), combattantDeTest({ id: 'pnj', faction: LIGUE }))).toBe(LIGUE);
+  });
+});
+
+describe('#5474 — la faction d’une compagnie posée est présente à son nœud', () => {
+  beforeEach(ouvrir);
+
+  /** Joue `si condition alors drapeau` et rend le drapeau. */
+  const vraie = (condition: Condition): boolean => {
+    banc.setState({ flags: {} });
+    runFlow(g, banc.setState, { kind: 'si', condition, alors: { kind: 'effet', effet: { type: 'setFlag', flag: 'vu' } } });
+    return !!g().flags.vu;
+  };
+  const confrerieAuBourg: Condition = { kind: 'presente', lieu: { lieu: { id: BOURG } }, faction: { id: CONFRERIE } };
+
+  it('`presente` d’un Flow joué (`conditionCtxDe`) : vraie après `changerDeFaction`, fausse la compagnie sortie des lieux', () => {
+    expect(vraie(confrerieAuBourg)).toBe(false);
+    jouer(changerDeFaction(CONFRERIE));
+    expect(vraie(confrerieAuBourg)).toBe(true);
+    jouer({ op: 'deplacerCompagnie', vers: null });
+    expect(vraie(confrerieAuBourg)).toBe(false);
+  });
+
+  it('la tenue du lieu en vue nomme les présences déclarées, puis la faction de la compagnie posée', () => {
+    jouer(changerDeFaction(CONFRERIE));
+    expect(tenueDuLieuEnVue(g())?.presentes).toEqual([{ id: GUILDE, nom: 'La guilde' }, { id: CONFRERIE, nom: 'La confrérie' }]);
+  });
+});
+
+describe('#5474 — la save garde la faction d’une compagnie', () => {
+  beforeEach(ouvrir);
+
+  /** Le texte de la save du banc, son `data` passé par `forger`. */
+  const forgee = (forger: (data: Record<string, unknown> & { compagnies: { faction?: string }[] }) => void): string => {
+    const save = JSON.parse(sauverLeBanc(banc)) as { data: Record<string, unknown> & { compagnies: { faction?: string }[] } };
+    forger(save.data);
+    return JSON.stringify(save);
+  };
+  const lue = (texte: string) => lireSave(texte, null, catalogueDu(g()));
+
+  it('sauvée puis rechargée, la compagnie garde sa faction et ses membres ses Groupes, sous le catalogue de la fixture recomposé', () => {
+    jouer(changerDeFaction(CONFRERIE));
+    const texte = sauverLeBanc(banc);
+    jouer(changerDeFaction(null));
+    chargerSurLeBanc(banc, texte);
+    expect(compagnieParId(g(), bande)?.faction).toBe(CONFRERIE);
+    banc.recomposer(bibliothequeAvecLaConfrerie());
+    expect(groupesDe(heros('b2'))).toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+
+  it('refuse une save dont une compagnie, un tenant posé ou une attitude posée désigne une faction inconnue', () => {
+    const tenant = (faction: string) => ({ [cleDuNoeud({ lieu: BOURG })]: { faction: { id: faction } } });
+    expect(typeof lue(forgee((d) => { d.compagnies[0].faction = LIGUE; d.tenants = tenant(LIGUE); d.attitudes = { [GUILDE]: { [LIGUE]: 'allie' } }; }))).toBe('object');
+    expect(lue(forgee((d) => { d.compagnies[0].faction = INCONNUE; }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { d.tenants = tenant(INCONNUE); }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { d.attitudes = { [INCONNUE]: { [GUILDE]: 'allie' } }; }))).toBe('sceneInvalide');
+    expect(lue(forgee((d) => { d.attitudes = { [GUILDE]: { [INCONNUE]: 'allie' } }; }))).toBe('sceneInvalide');
+  });
+});
+
+describe('#5474 — débranché, le jeu ne dit plus de quelle faction un porteur est membre', () => {
+  afterEach(() => brancherLeCatalogue(null));
+
+  it('le porteur qui a l’id d’un héros de la partie fermée lit sa propre faction', () => {
+    surUnBancHorsTest((b) => {
+      b.recomposer(bibliothequeAvecLaConfrerie());
+      b.getState().recruterLeHeros(engage('b1'));
+      runFlow(b.getState, b.setState, { kind: 'effet', effet: { type: 'ops', ops: [changerDeFaction(LIGUE)] } });
+      expect(factionDuMembre(b.getState(), b.getState().party[0])).toBe(LIGUE);
+    });
+    const cat = bibliothequeAvecLaConfrerie();
+    brancherLeCatalogue(() => cat);
+    expect(groupesDe(combattantDeTest({ id: 'b1', faction: CONFRERIE }))).toContain(GROUPE_DE_LA_CONFRERIE);
+  });
+});

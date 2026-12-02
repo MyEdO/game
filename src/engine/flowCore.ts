@@ -210,7 +210,7 @@ export interface ConditionCtx {
   /** ÉTATS DE CAMPAGNE posés (`GameState.etats` : id d'état → id de héros ou de valeur) — lus par la
    *  Condition `etat` et le sélecteur `{etat}`. Absent → aucun état n'est défini. */
   etats?: Record<string, string>;
-  /** La vue du monde (carte, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
+  /** La vue du monde (carte, compagnies, tenants et attitudes de l'état, catalogue de la partie, compagnie du groupe et sa position), lue
    *  par les Conditions `tenant`, `presente`, `attitude` et `position`. Absente → elles sont fausses. #5473 ; #5474 */
   monde?: MondeEnLecture;
   /** Acteurs du Flow lus par la Condition `compare` (`conditions` = stacks par nom d'État, 0 si absent).

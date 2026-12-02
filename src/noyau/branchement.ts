@@ -1,7 +1,7 @@
 /**
  * LE BRANCHEMENT DU JEU (#2889, D7, #4862) — ce qui ferme sur le propriétaire de l'état branché (la partie, le
- * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), l'observateur des jets (#4848),
- * la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
+ * banc) : le hook `onGainCondition` du moteur, le nommeur du texte du moteur (#4017), le lecteur de faction des Groupes
+ * (#5474), l'observateur des jets (#4848), la clôture de cascade et les tables du jeu. Un seul propriétaire branché par contexte JS : une seconde pose sans
  * retrait LÈVE. D'autres propriétaires peuvent être ouverts, suspendus : `suspendreLeJeuBranche` débranche celui qui
  * l'est, après qu'il a gardé ce qu'il pose (`Branchement.suspendre`).
  *
@@ -11,6 +11,7 @@
 import type { Get, Set } from './flowTypes';
 import { setConditionGainedHook } from '../engine/conditions';
 import { poserLeNommeur } from '../engine/nom';
+import { poserLeLecteurDeFaction } from '../engine/groups';
 import { poserLObservateurDesJets, poserLeModulateurDesJets, type JetDeTest } from '../engine/tests';
 import { avantageDuTest } from '../engine/reverseToken';
 import type { ReverseQuery } from '../engine/types';
@@ -18,6 +19,7 @@ import { ecrireActeur, porteurParId } from './monde/combatants';
 import { bus, EVT } from './bus';
 import { chargeDuJet } from './jetsEnVue';
 import { nomEnVue } from './visionDuGroupe';
+import { factionDuMembre } from './compagnies';
 import { setClotureDeCascade } from './cascade';
 import { dispatchCascadeDone } from './combatSlice';
 import { handleConditionGained } from './combat/triggeredTest';
@@ -40,6 +42,7 @@ export function brancherLeJeu(b: Branchement, tables: TablesDuJeu): void {
   poserLesTables(tables);
   setConditionGainedHook((c, name) => handleConditionGained(get, set, c, name));
   poserLeNommeur((id) => nomEnVue(get(), id));
+  poserLeLecteurDeFaction((c) => factionDuMembre(get(), c));
   poserLObservateurDesJets((jet, r, origine) => bus.emit(EVT.TEST_JETE, chargeDuJet(jet, r, origine)));
   poserLeModulateurDesJets((jet, roll, cible) => modulerLeJet(get, set, jet, roll, cible));
   setClotureDeCascade((done) => dispatchCascadeDone(get, set, done));
@@ -68,6 +71,7 @@ export function debrancherLeJeu(): void {
   retirerLesTables();
   setConditionGainedHook(undefined);
   poserLeNommeur(undefined);
+  poserLeLecteurDeFaction(undefined);
   poserLObservateurDesJets(undefined);
   poserLeModulateurDesJets(undefined);
   setClotureDeCascade(undefined);

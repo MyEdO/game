@@ -24,7 +24,7 @@ const CARTE: CarteTenue = {
   }],
 };
 
-const MONDE: MondeEnLecture = { worldMap: CARTE, tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null };
+const MONDE: MondeEnLecture = { worldMap: CARTE, compagnies: [], tenants: { [cleDuNoeud({ lieu: BOURG, etablissement: AUBERGE })]: { heros: { id: 'hero-1' } } }, attitudes: {}, cat: catalogueDesFactions(), compagnieDuGroupe: 'compagnie-1', positionDuGroupe: null };
 
 describe('`factionsPresentes` — les présences déclarées du nœud désigné, lui seul', () => {
   it('le lieu rend ses présences, l’établissement les siennes', () => {
@@ -34,7 +34,32 @@ describe('`factionsPresentes` — les présences déclarées du nœud désigné,
 
   it('un nœud absent de la carte, ou sans carte, n’a aucune présence', () => {
     expect(factionsPresentes(MONDE, { lieu: lieuDeTest('ailleurs') })).toEqual([]);
-    expect(factionsPresentes({ worldMap: null }, { lieu: BOURG })).toEqual([]);
+    expect(factionsPresentes({ worldMap: null, compagnies: [] }, { lieu: BOURG })).toEqual([]);
+  });
+});
+
+describe('`factionsPresentes` — les factions des compagnies posées au nœud exact s’ajoutent aux présences déclarées (#5474)', () => {
+  const avec = (...compagnies: MondeEnLecture['compagnies']) => ({ ...MONDE, compagnies });
+
+  it('les présences déclarées, puis les factions des compagnies posées, dans leur ordre', () => {
+    expect(factionsPresentes(avec({ position: { lieu: BOURG }, faction: CONFRERIE }, { position: { lieu: BOURG }, faction: LIGUE }), { lieu: BOURG }))
+      .toEqual([GUILDE, CONFRERIE, LIGUE]);
+  });
+
+  it('une compagnie à un établissement y est présente, pas à son lieu ; une compagnie au lieu, pas à ses établissements', () => {
+    const aLAuberge = avec({ position: { lieu: BOURG, etablissement: AUBERGE }, faction: CONFRERIE });
+    expect(factionsPresentes(aLAuberge, { lieu: BOURG, etablissement: AUBERGE })).toEqual([LIGUE, CONFRERIE]);
+    expect(factionsPresentes(aLAuberge, { lieu: BOURG })).toEqual([GUILDE]);
+    expect(factionsPresentes(avec({ position: { lieu: BOURG }, faction: CONFRERIE }), { lieu: BOURG, etablissement: AUBERGE })).toEqual([LIGUE]);
+  });
+
+  it('une compagnie hors carte ou sans faction ne compte pas', () => {
+    expect(factionsPresentes(avec({ position: null, faction: CONFRERIE }, { position: { lieu: BOURG } }), { lieu: BOURG })).toEqual([GUILDE]);
+  });
+
+  it('une faction déclarée et posée, ou posée par deux compagnies, compte une fois', () => {
+    expect(factionsPresentes(avec({ position: { lieu: BOURG }, faction: GUILDE }, { position: { lieu: BOURG }, faction: CONFRERIE }, { position: { lieu: BOURG }, faction: CONFRERIE }), { lieu: BOURG }))
+      .toEqual([GUILDE, CONFRERIE]);
   });
 });
 
