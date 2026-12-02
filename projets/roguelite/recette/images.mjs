@@ -38,7 +38,7 @@ for (const id of ['relais', 'temple', 'salle', 'forge', 'cartographe']) { await 
 await geste('chronique'); await image('chronique'); await geste('fermer-panneau');
 await geste('batiment', 'cartographe'); await p.click('[data-a="preparer"]'); await image('depart');
 await geste('fermer-panneau');
-const premier = await p.$eval('.socle-compagnie .carte-heros', (e) => e.dataset.id);
+const premier = await p.$eval('.socle-compagnie .carte', (e) => e.dataset.id);
 await geste('heros', premier);
 for (const o of ['talents', 'sorts', 'equipement']) { const t = await p.$(`[data-a="onglet"][data-k="${o}"]`); if (t) { await t.click(); await image(`fiche-${o}`); } }
 await geste('fermer-panneau'); await geste('ouvrir-depart'); await p.click('[data-a="preparer"]'); await p.click('[data-a="partir"]'); await image('expedition');

@@ -97,9 +97,9 @@ describe('chaque geste fermé dit sa raison une fois, au survol', () => {
     const fermes = new Set<string>();
     for (const [, html] of ecrans) {
       hote.innerHTML = html;
-      for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) fermes.add(el.classList[0]);
+      for (const el of hote.querySelectorAll<HTMLElement>(':disabled')) fermes.add(el.dataset.primitive ?? el.classList[0]);
     }
-    expect([...fermes].sort()).toEqual(['boite-objet', 'carte-heros', 'lien', 'piece-epreuve', 'plaque']);
+    expect([...fermes].sort()).toEqual(['boite-objet', 'carte', 'lien', 'piece-epreuve', 'plaque']);
   });
 
   it.each(ecrans)('%s', (_, html) => {

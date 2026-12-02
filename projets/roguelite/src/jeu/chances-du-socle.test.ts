@@ -8,9 +8,9 @@ import { devant, recit } from './salles.testkit';
 
 beforeAll(() => poserLesReglesDuRoguelite());
 
-/** La carte du héros `id` au socle de l'écran `html`. */
+/** La carte du héros `id` au socle de l'écran `html` : la carte de choix du kit (`carte`). */
 const carte = (html: string, id: string): string => {
-  const m = new RegExp(`<button type="button" class="carte-heros[^"]*" data-a="tenter" data-id="${id}"[\\s\\S]*?</button>`).exec(html);
+  const m = new RegExp(`<button type="button" class="[^"]*\\bcarte\\b[^"]*" data-a="tenter" data-id="${id}"[\\s\\S]*?</button>`).exec(html);
   if (!m) throw new Error(`carte de ${id} absente du socle`);
   return m[0];
 };

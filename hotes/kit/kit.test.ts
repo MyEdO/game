@@ -108,12 +108,12 @@ describe('les primitives du kit', () => {
   });
 
   it('le médaillon d’un titre est inerte et de fer ; visé, il le dit', () => {
-    expect(poser(medaillon('<path/>', 'grand', false, { inerte: true, vise: true })).querySelector('.medaillon')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['fer', 'inerte', 'vise']));
+    expect(poser(medaillon('<path/>', { taille: 'grand', inerte: true, vise: true })).querySelector('.medaillon')!.className.split(/\s+/)).toEqual(expect.arrayContaining(['fer', 'inerte', 'vise']));
   });
 
   it('le portrait d’une place libre est de fer, vide ; choisi, il porte son halo', () => {
-    expect(poser(portrait('<svg></svg>', 'libre', 'grand')).querySelector('.portrait.fer.vide')).not.toBeNull();
-    expect(poser(portrait('<svg></svg>', 'heros', 'grand', '', true)).querySelector('.portrait.laiton.heros.choisi')).not.toBeNull();
+    expect(poser(portrait('<svg></svg>', 'libre', { taille: 'grand' })).querySelector('.portrait.fer.vide')).not.toBeNull();
+    expect(poser(portrait('<svg></svg>', 'heros', { taille: 'grand', choisi: true })).querySelector('.portrait.laiton.heros.choisi')).not.toBeNull();
   });
 
   it('la bourse commune pose la part de chacun et le total', () => {

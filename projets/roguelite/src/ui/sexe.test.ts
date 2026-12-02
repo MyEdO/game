@@ -17,7 +17,7 @@ function soldate(): { h: J.Heros } {
 describe('le libellé de carrière et le portrait suivent le sexe du héros', () => {
   it('une héroïne Soldat se lit « Soldate » sur sa carte', () => {
     const { h } = soldate();
-    expect(carteDeHeros(h, false)).toMatch(/<span class="sous-titre">(<svg.*?<\/svg>)?Soldate<\/span>/s);
+    expect(carteDeHeros(h, false)).toMatch(/<div class="c">(<svg.*?<\/svg>)?Soldate<\/div>/s);
   });
 
   it('son niveau suivant se lit « Soldate » à sa progression', () => {
