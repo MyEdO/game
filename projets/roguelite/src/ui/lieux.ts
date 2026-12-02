@@ -17,16 +17,17 @@ import {
   refusDuMontant,
   saitSoigner,
   type Epreuve,
+  type IconId,
 } from '../noyau';
 import { figurine } from '../../../../hotes/pions/figures';
 import { apparenceDuCombattant } from '../../../../src/hote/projection';
 import { dessinerLePlateau, ECHELLE_DES_FIGURINES, placeDuPion } from '../../../../hotes/pions/plateau';
 import { ANCRES, HAUTEUR, LARGEUR, sceneDuHameau } from '../hameau';
-import { jauge, medaillon, picto, plaque, portrait, rondMuet } from '../../../../hotes/kit/kit';
+import { caseObjet, esc, glose, jauge, medaillon, picto, plaque, portrait, rondMuet } from '../../../../hotes/kit/kit';
 import type { Vignette } from '../vignettes';
 import { CADRES, CADRES_DE_L_HOTE, carton, ecran, TAILLES, tailleChoisie, type Socle, type Taille } from './ecran';
 import { habillageDe } from './habillage';
-import { busteDuHeros, cadreA, caseObjet, casesDuSac, esc, glose, herosEnLigne, place } from './pieces';
+import { busteDuHeros, cadreA, casesDuSac, herosEnLigne, icone, place } from './pieces';
 import { cartouche, PICTO_DU_BATIMENT, type PanneauDeService } from './services';
 
 /** Les cases du fond de l'expédition. */
@@ -75,24 +76,24 @@ function enseigne(e: J.PartieDuRoguelite, b: J.Batiment) {
   const suivant = b.paliers[e.batiments[b.id] + 1];
   const peutBatir = !!suivant && !refusDuMontant(e.etat, J.enCouronnes(suivant.cout), 'compagnie') && e.trophees >= suivant.trophees;
   const ruine = J.enRuine(e.batiments, b.id);
-  const etape = batimentDeQuete(e) === b.id ? J.etapeEnCours(e)! : null;
+  const etape = batimentDeQuete(e) === b.id ? J.etapeCourante(e)! : null;
   return `<button type="button" class="enseigne${ruine ? ' ruine' : ''}${etape ? ' quete' : ''}"${etape ? ` data-bulle="${esc(etape.titre)}"` : ''} style="left:${(100 * x) / LARGEUR}%;top:${(100 * y) / HAUTEUR}%" data-a="batiment" data-id="${b.id}">
-    ${medaillon(PICTO_DU_BATIMENT[b.id], 'petit', ruine)}<span><span class="nom gothique">${esc(b.nom)}</span><span class="sous">${ruine ? 'en ruine' : b.role}</span></span>${peutBatir ? '<i class="pastille-batir" data-bulle="Vous pouvez bâtir"></i>' : ''}${b.id === 'temple' && !ruine && e.roster.some(J.aSoigner) ? '<i class="pastille-soins" data-bulle="Des blessés à soigner"></i>' : ''}</button>`;
+    ${medaillon(icone(PICTO_DU_BATIMENT[b.id]), 'petit', ruine)}<span><span class="nom gothique">${esc(b.nom)}</span><span class="sous">${ruine ? 'en ruine' : b.role}</span></span>${peutBatir ? '<i class="pastille-batir" data-bulle="Vous pouvez bâtir"></i>' : ''}${b.id === 'temple' && !ruine && e.roster.some(J.aSoigner) ? '<i class="pastille-soins" data-bulle="Des blessés à soigner"></i>' : ''}</button>`;
 }
 
 /** Le bâtiment où mène l'étape en cours de la quête : le départ se prépare au Cartographe. */
 const batimentDeQuete = (e: J.PartieDuRoguelite): J.IdBatiment | undefined => {
-  const mene = J.etapeEnCours(e)?.mene;
+  const mene = J.etapeCourante(e)?.mene;
   return mene === 'depart' ? 'cartographe' : mene;
 };
 
-/** La quête en cours, au cadre de la note : son nom au ruban, puis son étape en cours (`J.etapeEnCours`), son titre,
+/** La quête en cours, au cadre de la note : son nom au ruban, puis son étape en cours (`J.etapeCourante`), son titre,
  *  sa consigne et, au hameau, le geste qui ouvre son écran ; l'Autel tombé, plus rien n'attend. */
 function noteDeQuete(e: J.PartieDuRoguelite): string {
-  const q = J.etapeEnCours(e);
+  const q = J.etapeCourante(e);
   if (!q) return '';
   const geste = e.expedition ? '' : q.mene === 'depart' ? 'data-a="ouvrir-depart"' : q.mene ? `data-a="batiment" data-id="${q.mene}"` : '';
-  const etape = `<div class="tete-quete"><span class="nom-propre moyen gothique">${esc(q.titre)}</span>${geste ? plaque('Y aller', geste, { icone: 'route', taille: 'petite' }) : ''}</div><p class="consigne">${esc(q.consigne)}</p>`;
+  const etape = `<div class="tete-quete"><span class="nom-propre moyen gothique">${esc(q.titre)}</span>${geste ? plaque('Y aller', geste, { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}</div><p class="consigne">${esc(q.consigne)}</p>`;
   return q ? cadreA(CADRES.note, etape, { ruban: esc(q.quete), classe: 'note-quete' }) : '';
 }
 
@@ -104,20 +105,20 @@ function maitres(e: J.PartieDuRoguelite): string {
 
 /** L'action du coin : partir, ou, quand personne n'est en état de partir, attendre une semaine. */
 const actionDuHameau = (e: J.PartieDuRoguelite) => `<div class="action-de-coin" ${place(CADRES['action-de-coin'])}>${J.compagnieEpuisee(e)
-  ? plaque('Attendre une semaine', 'data-a="attendre"', { icone: 'lune', armee: true, titre: 'Personne n’est en état de partir : seuls ceux logés à l’auberge ou à l’hospice se reposent.' })
-  : plaque('Partir', 'data-a="ouvrir-depart"', { icone: 'route', armee: true, taille: 'appel' })}</div>`;
+  ? plaque('Attendre une semaine', 'data-a="attendre"', { icone: icone('interface/attendre'), armee: true, titre: 'Personne n’est en état de partir : seuls ceux logés à l’auberge ou à l’hospice se reposent.' })
+  : plaque('Partir', 'data-a="ouvrir-depart"', { icone: icone('scenario/voyage'), armee: true, taille: 'appel' })}</div>`;
 
 /** Le hameau : son panorama et ses enseignes, et par-dessus sa scène (cartouche, dernier récit, départ, coins,
  *  socle). Un bâtiment ouvert s'y pose en grand au-dessus du socle ; une fiche le couvre ; un carton n'y laisse que
  *  le cartouche et le socle. */
 export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: PanneauDeService | null, carte: string): string {
-  const titre = cadreA(CADRES.cartouche, cartouche('ville', 'Grisefosse', `Hameau du Reikland · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
+  const titre = cadreA(CADRES.cartouche, cartouche('scenario/hameau', 'Grisefosse', `Hameau du Reikland · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
   const socleDuHameau = { heros: e.roster, geste: 'heros', choisi: () => false, progresse: (h: J.Heros) => J.peutProgresser(e, h) };
   const scene = (!carte && fiche) || ecran({
     nom: 'Grisefosse', classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       <div class="recit-lieu" ${place(CADRES_DE_L_HOTE['carnet-du-hameau'])}>${ressources(formatMoney(J.bourseDe(e.roster)), `${e.trophees} trophée${e.trophees > 1 ? 's' : ''}`)}${maitres(e)}<p>${esc(e.journal[0]?.replace(/^Jour \d+ — /, '') ?? '')}</p></div>
-      <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rondMuet('livre', 'Chronique', 'data-a="chronique"')}${rondMuet('systeme', 'Réglages', 'data-a="reglages"')}</div>
+      <div class="coins haut" ${place(CADRES_DE_L_HOTE['coins-du-hameau'])}>${rondMuet(icone('navigation/compendium'), 'Chronique', 'data-a="chronique"')}${rondMuet(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
       ${noteDeQuete(e)}
       ${actionDuHameau(e)}`,
     socle: !carte && service ? service.socle : socleDuHameau,
@@ -133,8 +134,9 @@ export function ecranDuHameau(e: J.PartieDuRoguelite, fiche: string, service: Pa
 export const NOM_DE_SALLE: Record<J.TypeDeSalle, string> = {
   combat: 'Embuscade', elite: 'Élite', camp: 'Camp', tresor: 'Cache', rencontre: 'Rencontre', autel: 'Autel', puits: 'Puits', blesse: 'Blessé', boss: 'Maître',
 };
-export const PICTO_DE_SALLE: Record<J.TypeDeSalle, string> = {
-  combat: 'duel', elite: 'bouclier', camp: 'tente', tresor: 'coffre', rencontre: 'balance', autel: 'crane', puits: 'pot', blesse: 'soin', boss: 'couronne',
+export const PICTO_DE_SALLE: Record<J.TypeDeSalle, IconId> = {
+  combat: 'action/attaquer', elite: 'action/se-defendre', camp: 'repos/campement', tresor: 'scenario/tresor', rencontre: 'interface/balance', autel: 'journal/mort',
+  puits: 'scenario/puits', blesse: 'journal/soin', boss: 'scenario/maitre',
 };
 /** La gravure d'une salle : la rencontre et le blessé se tiennent au bord du chemin, l'autel et le puits gardent un
  *  butin. */
@@ -151,19 +153,19 @@ function sacsDuGroupe(e: J.PartieDuRoguelite, groupe: J.Heros[], choix: ChoixDeS
   const f = ficheDuSort('benediction-de-guerison');
   return `<div class="sacs">${groupe.map((h) => {
     const priere = (h.c.spells ?? []).includes('benediction-de-guerison') ? caseObjet({
-      icone: 'soin', nom: f.label, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
+      icone: icone('journal/soin'), nom: f.label, apercu: { nom: f.label, nature: f.nature, texte: f.texte },
       ...(plusBlesse ? { attrs: `data-a="prier" data-id="${h.c.id}" data-k="${plusBlesse.c.id}"` } : {}),
       refus: !J.peutPrier(e, h) ? 'Déjà priée pendant cette expédition, ou le Béni est hors de combat.' : !plusBlesse || plusBlesse.c.wounds.current >= plusBlesse.c.wounds.max ? 'Personne n’est blessé.' : null,
     }) : '';
     const visee = J.viseeDuSoigneur(e, h);
     const guerison = saitSoigner(h.c) ? caseObjet({
-      icone: 'soin', nom: J.SOIN_EN_ROUTE.libelle,
+      icone: icone('journal/soin'), nom: J.SOIN_EN_ROUTE.libelle,
       apercu: { nom: J.SOIN_EN_ROUTE.libelle, nature: 'Test de Guérison', texte: visee ? `${visee.chances} % au mieux` : '' },
       attrs: `data-a="soigneur" data-id="${h.c.id}"${choix?.action === 'soigner' && choix.soigneur === h.c.id ? ' aria-pressed="true"' : ''}`,
       refus: J.refusDuSoigneur(e, h),
     }) : '';
     const relever = J.aTerre(h) ? caseObjet({
-      icone: 'etoile', nom: 'Se relever', apercu: { nom: 'Se relever', nature: 'Détermination −1', texte: '' },
+      icone: icone('action/se-relever'), nom: 'Se relever', apercu: { nom: 'Se relever', nature: 'Détermination −1', texte: '' },
       attrs: `data-a="relever" data-id="${h.c.id}"`, refus: J.refusDeSeRelever(h),
     }) : '';
     return `<div class="sac-heros">${herosEnLigne(h)}<div class="cases-sac">${casesDuSac(e, h, true) + priere + guerison + relever || glose('sac vide')}</div></div>`;
@@ -185,9 +187,10 @@ function risqueDeLEchec(ep: Epreuve): string | undefined {
   return risques.length ? `Raté : ${risques.join(', ')}` : undefined;
 }
 
-const PICTO_D_ACTION: Record<J.ActionDeSalle, string> = {
-  fouiller: 'oeil', desarmer: 'systeme', parlementer: 'balance', intimider: 'duel', purifier: 'croix', piller: 'pieces', descendre: 'route',
-  sonder: 'oeil', panser: 'soin', questionner: 'balance', passer: 'route', reposer: 'lune',
+const PICTO_D_ACTION: Record<J.ActionDeSalle, IconId> = {
+  fouiller: 'interface/oeil', desarmer: 'scenario/piege', parlementer: 'interface/balance', intimider: 'drapeau/peur', purifier: 'foi/priere',
+  piller: 'ressource/bourse', descendre: 'scenario/voyage', sonder: 'interface/oeil', panser: 'journal/soin', questionner: 'interface/balance',
+  passer: 'scenario/voyage', reposer: 'navigation/repos',
 };
 
 /** Ce qui attend son héros au socle : l'action à jet de la salle ouverte, ou le blessé du soin de Guérison d'un
@@ -196,7 +199,7 @@ export type ChoixDeSalle = { action: J.ActionDeSalle } | { action: 'soigner'; so
 
 /** Une action de la salle ouverte, en pièce : son Test (rubrique, Difficulté), ce que rapporte sa réussite et ce que
  *  coûte son échec ; `savent` : combien du groupe peuvent la tenter, absent pour une action sans héros. */
-interface Offre { id: J.ActionDeSalle; libelle: string; rub: string; difficulte?: string; gain?: string; picto?: string; risque?: string; savent?: number }
+interface Offre { id: J.ActionDeSalle; libelle: string; rub: string; difficulte?: string; gain?: string; icone?: IconId; risque?: string; savent?: number }
 
 /** La salle à choix ouverte : son titre, son annonce et ses offres. */
 function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: string; offres: Offre[] } {
@@ -211,7 +214,7 @@ function offresDeLaSalle(e: J.PartieDuRoguelite): { titre: string; annonce: stri
     const parties = a.epreuves.map((ep) => partiesDuTest(ep.flux));
     const c = a.consequence;
     const risque = c?.type === 'combat' ? 'Raté : un combat' : c?.type === 'bourse' ? `Raté −${formatMoney(J.enCouronnes(Math.round(c.part * d.or)))} au plus` : risqueDeLEchec(a.epreuves[0]);
-    return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, picto: 'pieces', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
+    return { id, libelle: a.libelle, rub: `Test ${deElide(parties.map((p) => p.competence).join(' ou '))}`, difficulte: parties[0].difficulte, gain: s.gain.libelle, icone: 'ressource/bourse', risque, savent: groupe.filter((h) => !J.refusDAction(h, id)).length };
   };
   return { titre: s.titre, annonce: s.annonce, offres: [
     ...(Object.keys(s.actions) as J.IdActionAJet[]).map(offre),
@@ -229,8 +232,8 @@ function salleAChoixEnCarton(e: J.PartieDuRoguelite, choix: ChoixDeSalle | null)
   const { titre, annonce, offres } = offresDeLaSalle(e);
   const quiPeut = (savent: number) => (savent === groupe.length ? 'Tous savent le tenter' : savent ? `${savent} sur ${groupe.length} sait le tenter`.replace(/^([2-9].*) sait/, '$1 savent') : 'Personne ne sait le tenter');
   const piece = (o: Offre) => pieceDEpreuve(`action${o.savent === undefined ? ' passer' : ''}${choix?.action === o.id ? ' choisi' : ''}`, '', esc(o.rub),
-    `<span class="titre-action"><span class="nom-propre moyen gothique">${picto(PICTO_D_ACTION[o.id], 18, 1.8)}${esc(o.libelle)}</span>${o.difficulte ? `<span class="difficulte">· ${esc(o.difficulte)}</span>` : ''}</span>
-    <span class="enjeu">${o.gain ? `<span${o.picto ? ' class="gain"' : ''}>${o.picto ? picto(o.picto, 15, 1.8) : ''}${esc(o.gain)}</span>` : ''}${o.risque ? `<span class="risque">${esc(o.risque)}</span>` : ''}</span>`,
+    `<span class="titre-action"><span class="nom-propre moyen gothique">${picto(icone(PICTO_D_ACTION[o.id]), 18)}${esc(o.libelle)}</span>${o.difficulte ? `<span class="difficulte">· ${esc(o.difficulte)}</span>` : ''}</span>
+    <span class="enjeu">${o.gain ? `<span${o.icone ? ' class="gain"' : ''}>${o.icone ? picto(icone(o.icone), 15) : ''}${esc(o.gain)}</span>` : ''}${o.risque ? `<span class="risque">${esc(o.risque)}</span>` : ''}</span>`,
     `data-a="action" data-k="${o.id}"${o.savent === undefined ? '' : ` data-bulle="${quiPeut(o.savent)}"`}${o.savent === 0 ? ' disabled' : ''}`);
   return carton({
     ruban: NOM_DE_SALLE[type], vignette: VIGNETTE_DE_SALLE[type], titre, surTitre: `${J.destinationCourante(e)!.nom} · salle ${x.index + 1} sur ${x.salles.length}`,
@@ -268,17 +271,17 @@ export function ecranDeLExpedition(e: J.PartieDuRoguelite, fiche: string, servic
     : salle.type === 'camp' ? J.CAMP.annonce : J.EPREUVES[salle.type as J.SalleAJet].annonce;
   const appel = salle.type === 'boss' ? 'Affronter le maître' : salle.ennemis.length ? 'Engager le combat' : salle.type === 'camp' ? 'Camper' : 'Approcher';
 
-  const titre = cadreA(CADRES.cartouche, cartouche('route', d.nom, `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
+  const titre = cadreA(CADRES.cartouche, cartouche('scenario/voyage', d.nom, `Salle ${x.index + 1} sur ${x.salles.length} · jour ${e.jour}`), { fond: '', classe: 'cartouche-lieu-fixe' });
   const scene = (!recit && fiche) || ecran({
     nom: d.nom, classe: 'lieu',
     cadres: carte ? titre + carte : service ? service.cadre : `${titre}
       ${cadreA(CADRES['colonne-gauche'], sacsDuGroupe(e, groupe, choix), { ruban: 'Sacs', classe: 'colonne-sacs' })}
       ${cadreA(CADRES['colonne-droite'], `${ressources(formatMoney(J.gainDeLExpedition(e)), `${J.tropheesDeLExpedition(e)} trophée${J.tropheesDeLExpedition(e) > 1 ? 's' : ''}`, `${x.px} PX chacun`)}<div class="nom-propre grand gothique">${NOM_DE_SALLE[salle.type]}</div><p class="glose consigne">${esc(annonce)}</p>
         ${valides && valides < groupe.length ? glose(`${groupe.length - valides} héros hors de combat ne se battront pas tant qu’ils n’auront pas récupéré.`, 'avertissement') : ''}
-        <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: PICTO_DE_SALLE[salle.type], armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: 'route' })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: 'livre' }) : ''}</div>`, { classe: 'carte-salle' })}
+        <div class="gestes colonne pied-salle">${plaque(appel, 'data-a="avancer"', { icone: icone(PICTO_DE_SALLE[salle.type]), armee: !!valides, fermee: !valides, taille: 'appel', titre: valides ? '' : 'Tout le groupe est hors de combat.' })}${plaque('Rentrer au hameau', 'data-a="rentrer"', { icone: icone('scenario/voyage') })}${relire ? plaque('Relire la dernière salle', 'data-a="relire"', { icone: icone('navigation/compendium') }) : ''}</div>`, { classe: 'carte-salle' })}
       ${noteDeQuete(e)}
-      <div class="coins" ${place(CADRES.coins)}>${rondMuet('livre', 'Chronique', 'data-a="chronique"')}${rondMuet('systeme', 'Réglages', 'data-a="reglages"')}</div>
-      <ol class="frise-route" ${place(CADRES.frise)}>${x.salles.map((s, i) => `<li class="${s.faite ? 'faite' : ''}${i === x.index ? ' ici' : ''}" data-bulle="${NOM_DE_SALLE[s.type]}">${medaillon(PICTO_DE_SALLE[s.type], 'petit', s.faite)}</li>`).join('')}</ol>`,
+      <div class="coins" ${place(CADRES.coins)}>${rondMuet(icone('navigation/compendium'), 'Chronique', 'data-a="chronique"')}${rondMuet(icone('interface/reglages'), 'Réglages', 'data-a="reglages"')}</div>
+      <ol class="frise-route" ${place(CADRES.frise)}>${x.salles.map((s, i) => `<li class="${s.faite ? 'faite' : ''}${i === x.index ? ' ici' : ''}" data-bulle="${NOM_DE_SALLE[s.type]}">${medaillon(icone(PICTO_DE_SALLE[s.type]), 'petit', s.faite)}</li>`).join('')}</ol>`,
     socle,
     vide: 'Personne.',
   });
@@ -303,7 +306,7 @@ function epreuveEnPieces(x: J.EpreuveDuRecit, heros: readonly J.Heros[]): string
     ].join('');
     pieces += pieceDEpreuve('touche', h ? portrait(busteDuHeros(h), 'heros', 'moyen') : '', b ? 'Touché·e' : 'Marqué·e', `<span class="nom-propre moyen gothique">${esc(v.nom)}</span>${marques}`);
   }
-  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto('pieces', 26, 1.7)}<b class="chiffres">${x.or > 0 ? '+' : '−'}${formatMoney(J.enCouronnes(Math.abs(x.or)))}</b></span>`);
+  if (x.or) pieces += pieceDEpreuve('bourse', '', esc(x.or > 0 ? x.bourse : 'Perdu'), `<span class="somme">${picto(icone('ressource/bourse'), 26)}<b class="chiffres">${x.or > 0 ? '+' : '−'}${formatMoney(J.enCouronnes(Math.abs(x.or)))}</b></span>`);
   return `<div class="recit epreuve"><div class="pieces-epreuve">${pieces}</div><p>${esc(x.dit)}</p></div>`;
 }
 
@@ -314,8 +317,8 @@ export function recitEnCarton(r: J.RecitDeSalle, o: { ruban: string; vignette: V
   return carton({
     ruban: o.ruban, vignette: o.vignette, titre: r.titre, surTitre: o.surTitre,
     texte: r.epreuve ? epreuveEnPieces(r.epreuve, heros) : `<div class="recit ${r.fin ?? ''}">${r.lignes.map((l) => `<p>${esc(l)}</p>`).join('')}</div>`,
-    gestes: r.combatAVenir ? plaque('Combattre', 'data-a="avancer"', { icone: PICTO_DE_SALLE.combat, armee: true })
-      : `${r.combat ? plaque('Revoir le combat', 'data-a="revoir"', { icone: 'oeil' }) : ''}${plaque('Continuer', 'data-a="fermer"', { armee: true })}`,
+    gestes: r.combatAVenir ? plaque('Combattre', 'data-a="avancer"', { icone: icone(PICTO_DE_SALLE.combat), armee: true })
+      : `${r.combat ? plaque('Revoir le combat', 'data-a="revoir"', { icone: icone('interface/oeil') }) : ''}${plaque('Continuer', 'data-a="fermer"', { armee: true })}`,
   });
 }
 
@@ -326,7 +329,7 @@ export function reglagesEnCarton(e: J.PartieDuRoguelite): string {
   return carton({
     ruban: 'Réglages', vignette: 'reglages', titre: 'Réglages', surTitre: 'Grisefosse',
     texte: `<div class="rub">Taille de l’interface</div><div class="gestes">${(Object.keys(TAILLES) as Taille[]).map((t) => plaque(noms[t], `data-a="taille" data-k="${t}"`, { armee: t === actuelle, taille: 'petite' })).join('')}</div>
-      <div class="rub">La partie</div><div class="gestes">${e.tutoriel ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: 'route', taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: 'sablier', taille: 'petite' })}</div>`,
+      <div class="rub">La partie</div><div class="gestes">${J.tutorielEnCours(e) ? plaque('Passer le tutoriel', 'data-a="passer-tutoriel"', { icone: icone('scenario/voyage'), taille: 'petite' }) : ''}${plaque('Recommencer…', 'data-a="reset"', { icone: icone('navigation/nouvelle-partie'), taille: 'petite' })}</div>`,
     gestes: plaque('Fermer', 'data-a="fermer"', { armee: true }),
   });
 }

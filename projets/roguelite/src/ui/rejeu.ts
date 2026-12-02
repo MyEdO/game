@@ -6,12 +6,12 @@
 import { libelleDEtat, nomDeSort, redigerLEntree, type Coup, type IssueDuCombat, type Pas } from '../noyau';
 import { buste } from '../../../../hotes/pions/figures';
 import type { CombattantProjete } from '../../../../src/hote/projection';
-import { cadre, jauge, medaillon, picto, plaque, portrait } from '../../../../hotes/kit/kit';
+import { cadre, esc, jauge, medaillon, picto, plaque, portrait } from '../../../../hotes/kit/kit';
 import { gisant, pionsDu as pionsDuPas, poserLePas as poserLesPions } from '../../../../hotes/pions/rejeu';
 import { ECHELLE_DES_FIGURINES, type Habillage, type Plateau } from '../../../../hotes/pions/plateau';
 import { gloserDans } from './bulles';
+import { icone } from './pieces';
 import { habillageDe } from './habillage';
-import { esc } from './pieces';
 
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T;
 
@@ -70,14 +70,14 @@ export function ouvrirLeRejeu(issue: IssueDuCombat, suite: string, fin: () => vo
   scene.hidden = false;
   scene.innerHTML = `<div class="combat-ecran">
     <header class="combat-tete">
-      ${cadre(`<div class="cartouche">${medaillon('epee', 'grand')}<div><div class="titre gothique">Combat</div><div class="sous-titre" id="round">Round 1</div></div></div>`, { balise: 'div', classe: 'cartouche-combat' })}
+      ${cadre(`<div class="cartouche">${medaillon(icone('action/attaquer'), 'grand')}<div><div class="titre gothique">Combat</div><div class="sous-titre" id="round">Round 1</div></div></div>`, { balise: 'div', classe: 'cartouche-combat' })}
       <ol class="ordre" aria-label="Ordre du round"></ol>
       <div class="vitesse" role="group" aria-label="Vitesse">${[1, 2, 4].map((v) => `<button type="button" class="plaque petite laiton${v === 1 ? ' armee' : ''}" data-v="${v}"><div>×${v}</div></button>`).join('')}<button type="button" class="plaque petite laiton" data-v="0"><div>Passer</div></button></div>
     </header>
     <div class="tour" id="tour" aria-live="polite"></div>
     <div class="champ"><div class="plateau-cadre"><div class="plateau"></div></div></div>
     <div class="combat-pied">
-      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto('livre', 16, 1.7)}</button><ol class="journal"></ol>`, { fond: 'parchemin', balise: 'div', classe: 'panneau-journal' })}
+      ${cadre(`<button type="button" class="agrandir-journal" data-j aria-pressed="false" data-bulle="Agrandir ou réduire le journal">${picto(icone('navigation/compendium'), 16)}</button><ol class="journal"></ol>`, { fond: 'parchemin', balise: 'div', classe: 'panneau-journal' })}
       <div class="rang-heros vivant"></div>
     </div>
     <div class="issue-place" id="combat-fin-place"></div>

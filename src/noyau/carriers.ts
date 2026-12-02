@@ -13,10 +13,12 @@
 import { positionDuGroupe } from './compagnies';
 import type { Combatant } from '../engine/types';
 import type { Possession, PossessionLocation } from '../engine/possession';
-import { possessionLabel } from '../engine/possession';
+import { possessionCapacity, possessionLabel } from '../engine/possession';
 import { maxEncumbrance, totalEncumbrance } from '../engine/items';
-import { mountProfileForCreature } from '../engine/mountTravel';
-import { findVehicleById, libelleOuAbsence, dataLabel } from '../data';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import { libelleOuAbsence } from '../data/schemas/catalogue/libelles';
+import { dataLabel } from '../data/schemas/dataLabel';
 import type { PlayerText } from '../i18n/playerText';
 import {
   type CargoCarrier,
@@ -46,73 +48,65 @@ const AVEC_LE_GROUPE: PossessionLocation = { kind: 'avec-le-groupe' };
 
 const heroInParty = (h: Combatant): boolean => !h.dead && !h.outOfRencontre;
 
-/** Capacité de bât d'une Possession terrestre (véhicule `chargement` EDOC, ou bête `encPortee`) —
- *  undefined si elle n'est pas un porteur. */
-function possessionCarrierCapacity(p: Possession): number | undefined {
-  if (p.destroyed) return undefined;
-  if (p.nature === 'vehicule') return findVehicleById(p.vehicleId)?.chargement;
-  if (p.nature === 'bete') return 'id' in p.ref ? mountProfileForCreature(p.ref.id)?.encPortee : undefined;
-  return undefined;
-}
-
 /** Construit le porteur `CargoCarrier` d'une Possession de bât/véhicule (capacité déjà résolue). */
-function possessionCarrier(p: Possession, capacity: number): CargoCarrier {
-  return { id: p.uid, label: possessionLabel(p), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [], location: p.location };
+function possessionCarrier(p: Possession, capacity: number, cat: Catalogue): CargoCarrier {
+  return { id: p.uid, label: possessionLabel(p, cat), hull: 'jambes', capacity, discreteEnc: 0, cargo: p.cargo ?? [], location: p.location };
 }
 
 /** Possessions terrestres AVEC-LE-GROUPE d'un propriétaire du groupe, filtrées par nature. */
 function partyLandPossessions(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): Possession[] {
   const ownerIds = new Set(s.party.filter(heroInParty).map((h) => h.id));
-  return s.possessions.filter((p) => !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-le-groupe');
+  return s.possessions.filter((p) =>
+    (p.nature === 'vehicule' || p.nature === 'bete') && !p.destroyed && ownerIds.has(p.ownerId) && p.location.kind === 'avec-le-groupe');
 }
 
 /** Porteurs de bât/chargement possédés par le groupe, SÉPARÉS véhicules/bêtes (pour la priorité d'achat). */
-function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
+function landCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue): { vehicles: CargoCarrier[]; beasts: CargoCarrier[] } {
   const vehicles: CargoCarrier[] = [];
   const beasts: CargoCarrier[] = [];
   for (const p of partyLandPossessions(s)) {
-    const cap = possessionCarrierCapacity(p);
+    const cap = possessionCapacity(p, cat);
     if (cap == null) continue;
-    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(p, cap));
+    (p.nature === 'vehicule' ? vehicles : beasts).push(possessionCarrier(p, cap, cat));
   }
   return { vehicles, beasts };
 }
 
 /** Le nom du navire de campagne : celui de l'instance (#230), sinon celui de sa fiche de véhicule — SOURCE UNIQUE (#1906). */
-export function nomDuNavire(vessel: { label?: string; vehicleId: string }): PlayerText {
-  return vessel.label != null ? dataLabel(vessel.label) : libelleOuAbsence(findVehicleById(vessel.vehicleId), 'navire', vessel.vehicleId);
+export function nomDuNavire(vessel: { label?: string; vehicleId: string }, cat: Catalogue = catalogueDuProcessus()): PlayerText {
+  return vessel.label != null ? dataLabel(vessel.label) : libelleOuAbsence(entreeDe('vehicles', vessel.vehicleId, cat), 'navire', vessel.vehicleId);
 }
 
 /** Porteur « navire de campagne » : la cale (`vessel.cargo`) EST la source unique (verrou 1). */
-function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>): CargoCarrier | undefined {
+function vesselCarrier(s: Pick<CarrierStateSlice, 'vessel' | 'compagnies' | 'compagnieDuGroupe'>, cat: Catalogue): CargoCarrier | undefined {
   const { vessel } = s;
-  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel))) return undefined;
-  const capacity = findVehicleById(vessel.vehicleId)?.ship?.capacity ?? 0;
-  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: AVEC_LE_GROUPE };
+  if (!vessel || (vessel.escale !== undefined && vessel.escale !== positionDuGroupe(s)?.lieu && estBateauFluvial(vessel, cat))) return undefined;
+  const capacity = entreeDe('vehicles', vessel.vehicleId, cat)?.ship?.capacity ?? 0;
+  return { id: CAMPAIGN_VESSEL_CARRIER_ID, label: nomDuNavire(vessel, cat), hull: 'coque', capacity, discreteEnc: 0, cargo: vessel.cargo ?? [], location: AVEC_LE_GROUPE };
 }
 
 /** TOUS les porteurs de charge réels du groupe (héros → bêtes/véhicules → navire). Chaque carrier LIT sa
  *  source unique (aucune copie persistée). */
-export function partyCarriers(s: CarrierStateSlice): CargoCarrier[] {
+export function partyCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
   const out: CargoCarrier[] = [];
   for (const h of s.party) {
     if (!heroInParty(h)) continue;
     // Le héros lui-même : contenu = objets DISCRETS (transfert d'objet = giveTrapping, hors canal vrac).
-    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h), cargo: [], location: AVEC_LE_GROUPE });
+    out.push({ id: h.id, label: nomDe(h), hull: 'jambes', capacity: maxEncumbrance(h), discreteEnc: totalEncumbrance(h, cat), cargo: [], location: AVEC_LE_GROUPE });
   }
-  const { vehicles, beasts } = landCarriers(s);
+  const { vehicles, beasts } = landCarriers(s, cat);
   out.push(...vehicles, ...beasts);
-  const v = vesselCarrier(s);
+  const v = vesselCarrier(s, cat);
   if (v) out.push(v);
   return out;
 }
 
 /** Porteurs qui HÉBERGENT du vrac (`CargoLot`) : bêtes de bât, véhicules terrestres, navire — hors héros
  *  (canal discret). Cible du commerce de cargaison et du transfert. */
-export function bulkCarriers(s: CarrierStateSlice): CargoCarrier[] {
-  const { vehicles, beasts } = landCarriers(s);
+export function bulkCarriers(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
+  const { vehicles, beasts } = landCarriers(s, cat);
   const out = [...vehicles, ...beasts];
-  const v = vesselCarrier(s);
+  const v = vesselCarrier(s, cat);
   if (v) out.push(v);
   return out;
 }
@@ -123,10 +117,10 @@ const mostFree = (list: CargoCarrier[]): CargoCarrier | undefined =>
 /** Porteur DE DÉFAUT d'un achat de cargaison (verrou 4 / décision 7) : navire de campagne s'il est accessible,
  *  sinon le véhicule terrestre le plus libre, sinon la bête de bât la plus libre. `undefined` = le groupe
  *  n'a AUCUN porteur → le commerce de cargaison refuse (Contenance = plafond réel). */
-export function primaryCargoCarrier(s: CarrierStateSlice): CargoCarrier | undefined {
-  const v = vesselCarrier(s);
+export function primaryCargoCarrier(s: CarrierStateSlice, cat: Catalogue = catalogueDuProcessus()): CargoCarrier | undefined {
+  const v = vesselCarrier(s, cat);
   if (v) return v;
-  const { vehicles, beasts } = landCarriers(s);
+  const { vehicles, beasts } = landCarriers(s, cat);
   return mostFree(vehicles) ?? mostFree(beasts);
 }
 
@@ -139,8 +133,8 @@ export function bulkCargoRefs(s: CarrierStateSlice): CargoRef[] {
 }
 
 /** Le lot de vrac `uid` et le porteur qui le tient, `undefined` hors des porteurs du groupe. */
-export function lotDeCargaison(s: CarrierStateSlice, uid: string): { porteur: CargoCarrier; lot: CargoLot } | undefined {
-  for (const porteur of bulkCarriers(s)) {
+export function lotDeCargaison(s: CarrierStateSlice, uid: string, cat: Catalogue = catalogueDuProcessus()): { porteur: CargoCarrier; lot: CargoLot } | undefined {
+  for (const porteur of bulkCarriers(s, cat)) {
     const lot = porteur.cargo.find((l) => l.uid === uid);
     if (lot) return { porteur, lot };
   }
@@ -194,8 +188,8 @@ export function carrierById(s: CarrierStateSlice, id: string): CargoCarrier | un
 }
 
 /** Porteurs de VRAC TERRESTRES du convoi (bêtes/véhicules — hors navire) : cible du vol terrestre. */
-export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>): CargoCarrier[] {
-  const { vehicles, beasts } = landCarriers(s);
+export function landBulkCarriers(s: Pick<CarrierStateSlice, 'party' | 'possessions'>, cat: Catalogue = catalogueDuProcessus()): CargoCarrier[] {
+  const { vehicles, beasts } = landCarriers(s, cat);
   return [...vehicles, ...beasts];
 }
 

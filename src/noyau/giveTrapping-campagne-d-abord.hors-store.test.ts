@@ -4,6 +4,12 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { emptyNarratif } from './monde/campaignNarratif';
 import type { NarratifBlock } from '../data/schemas/defs-scenes/narratif';
+import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
+import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { idDe } from '../data/schemas/grammaire/ref';
 import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
 import { testScene } from '../scenes/test-fixture';
 import { emptyScene } from './monde/scene';
@@ -19,10 +25,11 @@ import { applyZoneCrossings } from './combatPlacement';
 import { loadoutCreate, loadoutSetSlot, recomputeLoadout } from '../engine/items';
 import { desDuTest } from '../engine/dice.testkit';
 import type { GameOp } from '../engine/ops';
+import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import type { Combatant } from '../engine/types';
 import type { Scene } from './monde/scene';
 import { blessuresSurLeProfil, blessuresDeBase } from '../engine/combattantDeTest.testkit';
-import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
+import { capterLesEntrees, catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { donneeDe } from '../engine/journal.testkit';
 
 const CAT = catalogueDuBanc();
@@ -96,6 +103,105 @@ describe('#4257 — références d’objet de campagne jouées par les GameOps',
   const jouer = (ops: GameOp[]) => applyEffects(banc.getState, banc.setState, [{ type: 'ops', on: 'heros', heroId: 'a', ops }]);
   const objetRecu = () => banc.getState().party[0].items?.find((it) => it.trappingId === LAME_CAMPAGNE);
   const attendreLame = () => expect(objetRecu()).toMatchObject({ label: 'Lame maudite', kind: 'melee' });
+
+  type DonPrive = Extract<GameOp, { op: 'giveTrapping' }>;
+  const { a, b, attendu, objet, variante, racine, racineEtrangere, refus } =
+    cataloguesDApparenceDObjetDeTest((apparences, trappings) => catalogueDeTest({
+      'apparences.json': apparences,
+      'trappings.json': trappings,
+      'reglesOptionnelles.json': catalogueDuBanc()['reglesOptionnelles.json'],
+    }));
+  const objetPriveRecu = () => banc.getState().party[0].items?.find((it) => it.trappingId === objet);
+
+  function verifierLesCatalogues(catalogue: typeof a) {
+    expect(banc.getState().catalogue).toBe(catalogue);
+    expect(catalogueDuProcessus()).toBe(CAT);
+    expect(catalogue).not.toBe(CAT);
+  }
+
+  it.each([
+    {
+      entree: 'une feuille immédiate',
+      donner: (op: DonPrive) => jouer([op]),
+    },
+    {
+      entree: 'un souffle de scène',
+      donner: (op: DonPrive) => applyEffects(banc.getState, banc.setState, [{
+        type: 'zoneBlast', center: banc.getState().partyPos, radius: 1, ops: [op],
+      }]),
+    },
+    {
+      entree: 'la reprise après un dé',
+      donner: (op: DonPrive) => {
+        jouer([
+          { op: 'zone', shape: 'disc', radiusMeters: 1, durationRounds: { dice: { n: 1, sides: 10 } } },
+          op,
+        ]);
+        expect(objetPriveRecu()).toBeUndefined();
+        verifierLesCatalogues(a);
+        const etape = banc.getState().pendingCascade!.participants[0];
+        expect(etape.kind).toBe('operationsDe');
+        banc.getState().jetImposerLeResultat('cascadeTirage', 4, etape.id);
+        banc.getState().jetValider('cascade');
+      },
+    },
+  ])('donne l’objet et son apparence du catalogue de la partie par $entree', ({ donner }) => {
+    loadCampaign(emptyNarratif());
+    banc.recomposer(a);
+    const op = jugerSousCatalogue<DonPrive>(a, () => ({
+      op: 'giveTrapping',
+      objet: { id: idDe('trapping').parse(objet) },
+      apparence: { id: idDe('apparence').parse(variante) },
+    }));
+
+    const ambiant = ouvrirLeBanc({ catalogue: CAT });
+    expect(ambiant.getState().catalogue).toBe(CAT);
+    verifierLesCatalogues(a);
+    donner(op);
+    verifierLesCatalogues(a);
+
+    expect(objetPriveRecu()).toMatchObject(attendu);
+  });
+
+  it('le don direct conserve le porteur au refus de la racine et normalise le prix des deux dons admis', () => {
+    loadCampaign(emptyNarratif());
+    const journal = capterLesEntrees(banc);
+    ouvrirLeBanc({ catalogue: CAT });
+    const effet = jugerSousCatalogue(a, () => giveTrappingSchema.parse({
+      type: 'giveTrapping', heroId: 'a', objet: { id: objet }, apparence: { id: variante }, price: { silver: 3 },
+    }));
+    const donner = () => applyEffects(banc.getState, banc.setState, [effet]);
+    const porteur = () => banc.getState().party[0];
+    const objetsRecus = () => porteur().items?.filter((it) => it.trappingId === objet) ?? [];
+    const objetAttendu = { ...attendu, price: { gold: 0, silver: 3, brass: 0 } };
+
+    banc.recomposer(a);
+    verifierLesCatalogues(a);
+    expect(entreeDe('apparences', variante, a)?.forme?.id).toBe(racine);
+    donner();
+    const premiers = objetsRecus();
+    expect(premiers).toMatchObject([objetAttendu]);
+    const premierUid = premiers[0].uid;
+    const apresLeDon = structuredClone(porteur());
+    const nombreDEntrees = journal.length;
+    expect(nombreDEntrees).toBeGreaterThan(0);
+
+    banc.recomposer(b);
+    verifierLesCatalogues(b);
+    expect(racineEtrangere).not.toBe(racine);
+    expect(entreeDe('apparences', variante, b)?.forme?.id).toBe(racineEtrangere);
+    expect(() => donner()).toThrow(refus);
+    expect(porteur()).toEqual(apresLeDon);
+    expect(journal).toHaveLength(nombreDEntrees);
+
+    banc.recomposer(a);
+    verifierLesCatalogues(a);
+    donner();
+    const instances = objetsRecus();
+    expect(instances).toMatchObject([objetAttendu, objetAttendu]);
+    expect(instances[0].uid).toBe(premierUid);
+    expect(instances[1].uid).not.toBe(instances[0].uid);
+  });
 
   it('la forme locale de grantWeapon devient la silhouette de l’arme active', () => {
     loadCampaign();

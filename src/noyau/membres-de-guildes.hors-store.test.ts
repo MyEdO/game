@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { findMerchantArchetypeById } from '../data';
+import { entreeDe } from '../data/schemas/catalogue/catalogue';
 import { giveTrappingSchema } from '../data/schemas/defs-scenes/effets';
 import { withBourseMoney } from '../engine/bourse';
 import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { estDisponibiliteTestee } from '../engine/disponibilite';
 import { idsDeTest } from '../engine/idsDeTest.testkit';
-import { setRule } from '../engine/policy';
 import { zonesDeLEcran } from '../hote/ecran';
 import type { Bouton } from '../hote/elements';
 import { fenetreADessiner } from '../hote/gestes';
@@ -13,7 +12,7 @@ import { projeter } from '../hote/projection';
 import { SANS_ROSTER } from '../hote/roster';
 import { battleRng } from './battleRng';
 import { imposerLesD100 } from './battleRng.testkit';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { fenetreDuJeu } from './combatAuto';
 import { applyEffects } from './combatEffects';
 import { initialNet } from './etat';
@@ -22,7 +21,6 @@ import { catalogEntryOf } from './merchantFlow';
 import { emptyScene } from './monde/scene';
 import { intentAllowedFor } from './netOwnership';
 import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
-import { catalogueDuProcessus } from '../data/catalogueDuProcessus';
 
 const MEDECIN = 'medecin-du-bourg';
 const LICENCE = 'licence-guilde-des-medecins';
@@ -59,9 +57,9 @@ function monterMarche({ licence = LICENCE, actif = true, coop = false, gmSeat, s
     ownership: { hote: 0, [PORTEUR]: 1 }, slots: [0, 1, 2, 0], gmSeat,
   } : initialNet();
   banc.setState({ party: [hote, porteur], scene, gameTime: JOUR, net });
-  setRule('marche-membres-de-guildes', actif);
+  banc.recomposer(catalogueDuBanc({ 'marche-membres-de-guildes': actif }));
   if (licence !== null) {
-    applyEffects(g, banc.setState, [jugerSousCatalogue(catalogueDuProcessus(), () => giveTrappingSchema.parse({
+    applyEffects(g, banc.setState, [jugerSousCatalogue(g().catalogue, () => giveTrappingSchema.parse({
       type: 'giveTrapping', objet: { id: licence }, heroId: PORTEUR,
     }))]);
     expect(g().party.find((h) => h.id === PORTEUR)?.items?.map((i) => i.trappingId)).toContain(licence);
@@ -98,7 +96,8 @@ function articleDeLEtal(g: Lire, id: string): Bouton | undefined {
 }
 
 function echecRare(g: Lire, seuil = 25) {
-  const echec = g().merchantStocks[MEDECIN].echecs?.find((e) => e.availability === 'rare' && catalogEntryOf(e.id)?.price);
+  const s = g();
+  const echec = s.merchantStocks[MEDECIN].echecs?.find((e) => e.availability === 'rare' && catalogEntryOf(e.id, s.catalogue)?.price);
   expect(echec, 'un article Rare du catalogue réel a raté sa Disponibilité').toBeDefined();
   expect(echec!.roll).toBeGreaterThan(echec!.target);
   expect(echec!.target, 'seuil Rare du lieu avec +10 % du Marchand (LDB 59 l.50)').toBe(seuil);
@@ -139,9 +138,10 @@ describe('Membres de Guildes — achat et Disponibilité (LDB 68 l.46-48)', () =
 
   it('la réussite initiale d’un Test de Disponibilité donne le panier ordinaire', () => {
     const g = monterMarche();
-    const curated = findMerchantArchetypeById('medecin')?.curated ?? [];
-    const ligne = g().merchant?.stock.find(({ id, qty }) =>
-      qty > 0 && estDisponibiliteTestee(catalogEntryOf(id)?.availability) && !curated.some((cur) => cur === id));
+    const s = g();
+    const curated = entreeDe('merchants', 'medecin', s.catalogue)?.curated ?? [];
+    const ligne = s.merchant?.stock.find(({ id, qty }) =>
+      qty > 0 && estDisponibiliteTestee(catalogEntryOf(id, s.catalogue)?.availability) && !curated.some((cur) => cur === id));
     expect(ligne).toBeDefined();
     tenter(g, ligne!.id);
     expect(g().pendingCascade).toBeNull();

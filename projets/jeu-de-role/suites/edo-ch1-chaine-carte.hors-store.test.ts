@@ -5,7 +5,8 @@
  */
 import { idsDeTest, type ConditionCtx } from '../../../src/noyau/moteur.testkit';
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { ENTREES_DU_BANC, ouvrirLeBanc, type Banc } from '../../../src/noyau/banc.testkit';
+import { creerPartie } from '../../../src/noyau/partie';
 import { tousLesHerosDeScenario } from '../../../src/scenes/test-scenarios/_heros';
 import { routesEtat, routesFrom, visiblePlaces } from '../../../src/noyau/worldMap';
 import { reachableCells } from '../../../src/noyau/mapQC';
@@ -156,11 +157,18 @@ describe(`ch.1 — la clôture se lit sur \`${CLOS}\`, posé à l'entrée d'Altd
     expect(get().flags[CLOS]).toBeFalsy();
     expect(get().pendingChapterRecap).toBeNull();
 
-    poserLeGroupe(banc.getState, banc.setState, { x: 7, y: 9 });
-    expect(get().flags[CLOS]).toBe(true);
-    expect(get().pendingChapterRecap?.titre).toBe(paquet.narratif!.cloture!.titre);
-    expect(get().pendingChapterRecap?.chronique.map((c) => (c.entree.sorte === 'ligne' ? c.entree.texte : null)))
-      .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.']);
+    // Le pas est un verbe de la partie : la clôture se relit à sa fin (`relireLesConditionsDEtat`).
+    const partie = creerPartie(get(), ENTREES_DU_BANC);
+    try {
+      partie.envoyer({ type: 'cliquerLaCase', args: [{ x: 7, y: 9 }] });
+      const s = partie.etat();
+      expect(s.flags[CLOS]).toBe(true);
+      expect(s.pendingChapterRecap?.titre).toBe(paquet.narratif!.cloture!.titre);
+      expect(s.pendingChapterRecap?.chronique.map((c) => (c.entree.sorte === 'ligne' ? c.entree.texte : null)))
+        .toEqual(['Trouver une place à bord d’une diligence pour Altdorf.', 'Examiner les lieux de l’embuscade.', 'Se rendre à Altdorf.']);
+    } finally {
+      partie.fermer();
+    }
   });
 });
 

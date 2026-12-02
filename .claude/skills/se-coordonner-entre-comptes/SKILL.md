@@ -40,6 +40,9 @@ ouvert sans ces champs est libre, sauf PR ouverte sur une branche `chantier/<N>�
   ton courrier au fil dessaisi cite la décision, datée, et dit ce qu'elle lui laisse (une PR à finir).
 - **Avant chaque push et à chaque reprise**, relis `Tenu par`. S'il ne te nomme plus : tu ne pousses plus que ce
   que le courrier du repreneur te laisse, et tu fermes ta PR s'il ne te la laisse pas.
+- **Un ticket libre bloque le tien** : prends-le sans demander à l'utilisateur et mène-le à la fusion, puis reprends
+  le tien ; une chaîne de blocages se remonte jusqu'au premier ticket libre (fiche
+  `user-arbitrage-ticket-libre-bloquant-se-prend`).
 - **Tu quittes un lot** dont le ticket reste ouvert : vide les deux champs et dis au ticket où est le travail, ce
   qui est prouvé et ce qui reste, dans l'ordre. Une PR fusionnée ne rend rien ; un ticket fermé est rendu.
 

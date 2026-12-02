@@ -6,7 +6,7 @@
  */
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { ouvrirLeBanc, type Banc } from './banc.testkit';
+import { catalogueDuBanc, ouvrirLeBanc, type Banc } from './banc.testkit';
 import { imposerLesD100 } from './battleRng.testkit';
 import { avanceEtapeCascade } from './cascade.testkit';
 import { seedBattleRng, battleRng } from './battleRng';
@@ -15,10 +15,16 @@ import { finalizeBattle } from './combatFlow';
 import { touchActors } from './combatOrParty';
 import { inBattleId } from './monde/combatants';
 import { ficheDuPnjDeScene } from './monde/sceneNpc';
+import { emptyNarratif } from './monde/campaignNarratif';
 import { garderLesFichesDesPnj } from './combatPlacement';
 import { enTeteDuPorteur } from './ficheDuPorteur';
 import { groupeDeScenario, tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
 import { testScene } from '../scenes/test-fixture';
+import { objetDeCampagne } from '../scenes/fixtures/objetDeCampagne.testkit';
+import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { jugerSousCatalogue } from '../data/schemas/catalogue/references';
+import { idDe } from '../data/schemas/grammaire/ref';
+import { cataloguesDApparenceDObjetDeTest } from '../engine/items-apparences-sous-catalogue.testkit';
 import { poserLeDataset } from '../data/datasetDeTest.testkit';
 import { COLERE, PRIERE, SOEUR, blesse, poserLaPrierePnj, sansPriere } from './pnjPriant.testkit';
 import { refusDeJouer } from './tavernFlow';
@@ -29,7 +35,6 @@ import { hasCondition, COND } from '../engine/conditions';
 import { bonus } from '../engine/characteristics';
 import { alcoholFailures } from '../engine/drunkenness';
 import { raisonDeModeDeSoin, resolveWoundsHeal } from '../engine/healing';
-import { setRule, resetRule } from '../engine/policy';
 import { MINUTES_PER_DAY } from '../engine/clock';
 import { chargerLaSave, exporterLaSauvegarde, lireSave, snapshotSave } from './persistance/save';
 import { initialNet } from './etat';
@@ -88,6 +93,72 @@ function monte(): void {
 }
 
 const soeur = (): Combatant => ficheDuPnjDeScene(s(), 'soeur')!;
+
+it('lit l’objet privé du PNJ sous le catalogue fourni à chaque lecture', () => {
+  const id = 'objet-prive-du-pnj';
+  const socle = catalogueDuBanc();
+  const cataloguePour = (label: string) => catalogueDeTest({
+    ...socle,
+    'trappings.json': [...socle['trappings.json'], objetDeCampagne({ id, label, categorie: 'trapping', subType: { id: 'vetements-et-accessoires' } }, socle)],
+  });
+  const a = cataloguePour('Sceau privé du catalogue A');
+  const b = cataloguePour('Sceau privé du catalogue B');
+  const scene = sceneDeLaSoeur();
+  const etat = {
+    ...s(),
+    campaignNarratif: emptyNarratif(),
+    scene: {
+      ...scene,
+      entities: scene.entities.map((e) => e.id === SOEUR.id ? { ...e, inventaire: { [id]: true as const } } : e),
+    },
+  };
+  const registre = structuredClone(etat.fichesDesPnj);
+  const libelle = (catalogue: ReturnType<typeof cataloguePour>) =>
+    ficheDuPnjDeScene({ ...etat, catalogue }, 'soeur')?.items?.find((item) => item.trappingId === id)?.label;
+
+  expect([libelle(a), libelle(b), libelle(a)]).toEqual([
+    'Sceau privé du catalogue A',
+    'Sceau privé du catalogue B',
+    'Sceau privé du catalogue A',
+  ]);
+  expect(etat.fichesDesPnj).toEqual(registre);
+});
+
+
+it('admet l’apparence privée de l’objet du PNJ sous le catalogue fourni', () => {
+  const { a, b, attendu, objet, variante } =
+    cataloguesDApparenceDObjetDeTest((apparences, trappings) => catalogueDeTest({
+      'apparences.json': apparences,
+      'trappings.json': trappings,
+    }));
+  const idDApparence = jugerSousCatalogue(a, () => idDe('apparence').parse(variante));
+  const scene = sceneDeLaSoeur();
+  const etat = {
+    ...s(),
+    campaignNarratif: emptyNarratif(),
+    scene: {
+      ...scene,
+      entities: scene.entities.map((e) => e.id === SOEUR.id
+        ? {
+            ...e,
+            inventaire: { [objet]: true as const },
+            appearance: { ...e.appearance, apparencesObjets: { [objet]: { id: idDApparence } } },
+          }
+        : e),
+    },
+  };
+  const lireObjet = (catalogue: typeof a) =>
+    ficheDuPnjDeScene({ ...etat, catalogue }, SOEUR.id)?.items?.find((item) => item.trappingId === objet);
+  const registre = structuredClone(etat.fichesDesPnj);
+
+  expect(lireObjet(a)).toMatchObject(attendu);
+  const objetSousB = lireObjet(b);
+  expect(objetSousB).toMatchObject({ trappingId: objet });
+  expect(objetSousB?.apparence).not.toBe(variante);
+  expect(lireObjet(a)).toMatchObject(attendu);
+  expect(etat.fichesDesPnj).toEqual(registre);
+});
+
 const priere = () => ({ type: 'castSpell', casterId: 'soeur', sort: { id: PRIERE.id }, targetId: s().party[0].id }) as const;
 const prier = (): void => { applyEffects(banc.getState, banc.setState, [priere()]); };
 const journal = (): string => s().journal.map((l) => texteDe(l)).join('\n');
@@ -155,14 +226,12 @@ describe('la prêtresse que sa Colère laisse Inconsciente', () => {
   });
 
   it('Inconsciente, elle ne prie pas, ne soigne pas et ne s’attable pas (LDB 09 l.30)', () => {
-    setRule('jeux-de-taverne', true);
-    try {
-      chatiee();
-      expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toBe(refusNePeutTenter(soeur(), { action: PRIERE.label }));
-      const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soeur' } };
-      expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toBe(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
-      expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } })).toBe(refusNePeutTenter(soeur(), { action: LUTTE.label }));
-    } finally { resetRule('jeux-de-taverne'); }
+    banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true }));
+    chatiee();
+    expect(EFFECT_HANDLERS.castSpell.refusDOuverture!(priere(), s())).toBe(refusNePeutTenter(soeur(), { action: PRIERE.label }));
+    const soin: Extract<Effect, { type: 'medicalAid' }> = { type: 'medicalAid', acts: [{ act: 'blessures', montant: { brass: 60 } }], entityId: { id: 'soeur' } };
+    expect(EFFECT_HANDLERS.medicalAid.refusDOuverture!(soin, s())).toBe(refusNePeutTenter(soeur(), { skill: { id: HEAL_SKILL } }));
+    expect(refusDeJouer(s(), s().party[0].id, { gameId: LUTTE.id, opponent: { kind: 'pnj', id: 'soeur' } }, s().catalogue)).toBe(refusNePeutTenter(soeur(), { action: LUTTE.label }));
   });
 });
 
@@ -215,8 +284,7 @@ describe('le PNJ qui sort d’un combat garde sa fiche', () => {
 });
 
 describe('l’adversaire de taverne garde sa fiche', () => {
-  beforeEach(() => { setRule('jeux-de-taverne', true); });
-  afterEach(() => { resetRule('jeux-de-taverne'); });
+  beforeEach(() => { banc.recomposer(catalogueDuBanc({ 'jeux-de-taverne': true })); });
 
   it('Lutte : l’Exténué de l’attrition touche la sœur et lui reste (NADJ 16 l.34)', () => {
     const [a] = tousLesHerosDeScenario(idsDeTest) as Combatant[];

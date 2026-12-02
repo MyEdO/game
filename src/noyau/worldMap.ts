@@ -319,10 +319,10 @@ export function richesseDuLieu(place: Pick<MapPlace, 'port' | 'richesse'>): numb
 /** La colonne de Disponibilité d'un marchand, LDB 59 l.25-34 : la `surcharge` de son entité, sinon la colonne de la Taille
  *  du `lieu` où il se tient (`colonneDeLaTaille`) ; `undefined` hors de tout lieu de taille connue, la faute d'auteur que
  *  refuse `validateScene`. SEULE résolution, du hub comme de la scène. */
-export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefined, lieu: Pick<MapPlace, 'port' | 'taille'> | undefined): Settlement | undefined {
+export function colonneDeDisponibiliteDuMarchand(surcharge: Settlement | undefined, lieu: Pick<MapPlace, 'port' | 'taille'> | undefined, cat: Catalogue = catalogueDuProcessus()): Settlement | undefined {
   if (surcharge) return surcharge;
   const taille = lieu && tailleDuLieu(lieu);
-  return taille === undefined ? undefined : colonneDeLaTaille(taille);
+  return taille === undefined ? undefined : colonneDeLaTaille(taille, cat);
 }
 
 /** Le profil de marché que le moteur reçoit du lieu `place` : son marché d'auteur à la Taille et à la Richesse du lieu
@@ -378,8 +378,8 @@ export function caleSecheDuLieu(lieu: MapPlace | undefined): CaleSecheFluviale |
 }
 
 /** MSRC 7 l.172-178 */
-export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>): boolean {
-  return milieuDeLaCoque({ creatureId: vessel.vehicleId }) === 'fluvial';
+export function estBateauFluvial(vessel: Pick<CampaignVessel, 'vehicleId'>, cat: Catalogue = catalogueDuProcessus()): boolean {
+  return milieuDeLaCoque({ creatureId: vessel.vehicleId }, undefined, cat) === 'fluvial';
 }
 
 /** Le quai du navire de campagne posé au lieu du groupe. MDG 15 l.319 ; MSRC 7 l.109-111 */

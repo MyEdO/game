@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { beforeAll, describe, expect, it } from 'vitest';
-import { installerLesSurvols } from './bulles';
-import { achat, apercuDe } from './pieces';
+import { apercuDe } from '../../../../hotes/kit/kit';
+import { installerLesSurvols } from '../../../../hotes/kit/survols';
+import { texteDuLivre } from './bulles';
+import { achat } from './pieces';
 import { texteDuTalent } from '../noyau';
 
-beforeAll(installerLesSurvols);
+beforeAll(() => installerLesSurvols(texteDuLivre));
 
 const survoler = (html: string) => {
   const hote = document.createElement('div');
