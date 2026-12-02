@@ -1397,8 +1397,8 @@ function patchAppraiseTarget(get: Get, set: Set, pa: { itemUid?: string; gear?: 
   }));
 }
 
-/** L'objet `item` porte-t-il une aura que la Détection d'artefact sent : non identifié, ou magie déjà connue. LDB 10
- *  l.336 */
+/** L'objet `item` porte-t-il une aura que la Détection d'artefact sent : non identifié, ou magie déjà connue.
+ *  LDB 10 l.336 */
 export const porteUneAura = (item: Pick<ItemInstance, 'identified' | 'magicKnown'>): boolean => item.identified === false || !!item.magicKnown;
 
 /** Acquitte l'Évaluation (révèle `identified` + estimation, LDB 59 l.41) ou la Détection d'artefact
