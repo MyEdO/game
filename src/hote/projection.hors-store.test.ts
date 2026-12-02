@@ -60,6 +60,24 @@ describe('projection d’un objet de campagne', () => {
   });
 });
 
+describe('projection d’un combattant hors du combat (MyEdO/game#5203)', () => {
+  it('sorti vivant de la rencontre, il est projeté hors du combat et sorti ; mort, hors du combat sans être sorti', () => {
+    const banc = ouvrirLeBanc({ etat: { party: [createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 })] } });
+    try {
+      banc.getState().lancerLaScene(testScene());
+      banc.getState().lancerLeCombat('enc-mutants');
+      const [fuyard, mort] = banc.getState().battle!.combatants.filter((c) => c.kind === 'ennemi');
+      banc.setState((s) => ({ battle: { ...s.battle!, combatants: s.battle!.combatants.map((c) => (
+        c.id === fuyard!.id ? { ...c, outOfRencontre: true, exitReason: 'fuite' as const } : c.id === mort!.id ? { ...c, dead: true } : c)) } }));
+      const vue = projeter(banc.getState(), 0, 0, { autres: 100, offres: 100, cibles: 100, gestes: 100, entites: 100 });
+      const pion = (id: string) => vue.combat!.voisins.liste.find((c) => c.id === id);
+      expect([pion(fuyard!.id), pion(mort!.id)]).toMatchObject([{ horsCombat: true, sorti: true }, { horsCombat: true, sorti: false }]);
+    } finally {
+      banc.abandonner();
+    }
+  });
+});
+
 describe('projection d’une bête-compagnon (#4804)', () => {
   it('publie le pion du chien du Ratier dans la liste des combattants, dans le camp du groupe, sur sa case', () => {
     const hero = createHero({ idNeuf: idsDeTest, speciesId: 'humains-reiklander', careerId: 'ratier', label: 'R', seed: 1 });
