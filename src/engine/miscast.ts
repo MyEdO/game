@@ -147,7 +147,7 @@ export function miscastRowAt(tableId: string, die: number, cat: Catalogue): Row 
 }
 
 const rangeesLues = memoParIdentite((cat: Catalogue) =>
-  new Map(miscastTables(cat).map((table) => [table.id, tableOuverte(table.entries)])));
+  new Map<string, Row[]>(miscastTables(cat).map((table) => [table.id, tableOuverte(table.entries)])));
 
 /** LDB 40 l.89 */
 export function miscastTableRows(tableId: string, cat: Catalogue): Row[] {
