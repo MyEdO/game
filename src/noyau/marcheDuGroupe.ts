@@ -172,7 +172,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
       if (rel !== 'avant') set((st) => ({ facing: poserCapDuGroupe(st.facing, cur) }));
     },
     sauter: (chemin, indice) => {
-      const { scene, mode, partyPos, party } = get();
+      const { scene, mode, partyPos, party, catalogue } = get();
       const cur = chemin[indice];
       if (!scene || mode !== 'exploration' || !cur) return false;
       // Le saut part de la case du groupe, vers un atterrissage que le pathfinder offrirait (LDB 15 l.76).
@@ -192,7 +192,7 @@ export function creerActionsDeMarche(get: Get, set: Set) {
         if (Math.sign(a.x - b.x) === jdx && Math.sign(a.y - b.y) === jdy && Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1) runUp++;
         else break;
       }
-      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party), runUp);
+      const plan = planJump(scene, partyPos, cur, mouvementDuGroupe(party), runUp, catalogue);
       if (plan.kind === 'none') {
         refuserGeste(get, set, t('saut.aucuneSurface'));
         return false;

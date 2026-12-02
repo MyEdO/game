@@ -9,6 +9,8 @@ import { combattantDeTest } from '../engine/combattantDeTest.testkit';
 import { t } from '../i18n';
 import type { Terrain } from '../data/schemas/defs-scenes/scene';
 import { texteDe } from '../engine/journal.testkit';
+import { brancherLeCatalogue } from '../engine/policy';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 
 let banc: Banc;
 beforeEach(() => { banc = ouvrirLeBanc(); });
@@ -39,11 +41,23 @@ describe('sauter — LDB 15 l.76', () => {
     expect(banc.getState().partyPos).toMatchObject(arrivee);
   });
 
-  it('au-delà de la portée libre : le groupe atterrit, et le Test d’Athlétisme se joue (le pas suivant attend)', () => {
+  it('au-delà de la portée libre : le groupe atterrit et ouvre le Test du catalogue de la partie', () => {
     auBord(6);
+    const repli = banc.getState().catalogue;
+    const label = 'Saut du scénario';
+    const regles = repli['regles.json'].map((fiche) => fiche.id === 'saut'
+      ? { ...fiche, tests: fiche.tests?.map((test) => test.id === 'sans-elan' ? { ...test, label } : test) }
+      : fiche);
+    banc.recomposer(catalogueDeTest({ ...livreDe(repli), 'regles.json': regles }));
     const arrivee = { x: 3, y: 1, z: 1 };
-    expect(banc.getState().sauter([depart, arrivee], 1)).toBe(false);
-    expect(banc.getState().partyPos).toMatchObject({ x: 3, y: 1 });
+    brancherLeCatalogue(() => repli);
+    try {
+      expect(banc.getState().sauter([depart, arrivee], 1)).toBe(false);
+      expect(banc.getState().partyPos).toMatchObject({ x: 3, y: 1 });
+      expect(banc.getState().pendingTest).toMatchObject({ label, sujet: { skill: { id: 'athletisme' } } });
+    } finally {
+      brancherLeCatalogue(() => banc.getState().catalogue);
+    }
   });
 
   it('un saut qui ne part pas de la case du groupe se refuse, et le dit', () => {
