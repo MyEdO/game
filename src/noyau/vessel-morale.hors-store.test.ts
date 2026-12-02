@@ -18,6 +18,7 @@ import { contractDisease, contagiousDiseases, applyContraction } from '../engine
 import { deFixe } from '../engine/dice.testkit';
 import { findMoraleFactor } from '../engine/crewMorale';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
 import { texteDe } from '../engine/journal.testkit';
 
@@ -26,7 +27,7 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 
 function desactiverLeMoralDeLaContagion(): void {
   const { catalogue } = banc.getState();
-  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, 'mer-moral-maladie-contagieuse-a-bord': false } }));
+  banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, 'mer-moral-maladie-contagieuse-a-bord': false } }));
 }
 
 /**

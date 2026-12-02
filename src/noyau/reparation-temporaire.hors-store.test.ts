@@ -1,7 +1,11 @@
 import { idsDeTest } from '../engine/idsDeTest.testkit';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { regle, type Catalogue } from '../data/schemas/catalogue/catalogue';
+import {
+  regle,
+  type Catalogue,
+  bibliothequeDe,
+} from '../data/schemas/catalogue/catalogue';
 import { lierLaCoqueDeCampagne } from './monde/coqueDeCampagne';
 import { ouvrirLeBanc, type Banc } from './banc.testkit';
 import { tousLesHerosDeScenario } from '../scenes/test-scenarios/_heros';
@@ -36,9 +40,9 @@ beforeEach(() => { banc = ouvrirLeBanc(); });
 const get = () => banc.getState();
 const set: Banc['setState'] = (e) => banc.setState(e);
 
-function composerLesRegles(regles: Catalogue['regles']): void {
+function composerLesRegles(regles: Catalogue['composition']['regles']): void {
   const catalogue = get().catalogue;
-  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, ...regles } }));
+  banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, ...regles } }));
 }
 
 const etapeJouee = (kind: GenreDeCascade, extra: Partial<Pick<CascadeStep, 'actorId' | 'result' | 'chosen' | 'meta'>> = {}): CascadeStep =>

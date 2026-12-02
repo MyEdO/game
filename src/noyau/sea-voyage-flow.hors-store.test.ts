@@ -113,7 +113,7 @@ const get = () => banc.getState();
 
 function permettreLeSuccesDEquipageAZero(): void {
   const { catalogue } = get();
-  banc.recomposer(catalogueDeTest({ ...catalogue, regles: { ...catalogue.regles, 'equipage-zero-dr-succes': true } }));
+  banc.recomposer(catalogueDeTest({ ...bibliothequeDe(catalogue), regles: { ...catalogue.composition.regles, 'equipage-zero-dr-succes': true } }));
 }
 const set: Banc['setState'] = (e) => banc.setState(e);
 

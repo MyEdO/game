@@ -12,6 +12,7 @@ import { startCascade } from './cascade';
 import { seedBattleRng } from './battleRng';
 import { rule } from '../engine/policy';
 import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
+import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
 import type { CascadeStep } from './pendings';
 import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
@@ -88,7 +89,7 @@ describe('Vol terrestre GRADUÉ par l’issue (#327 A5.1) — applyLandCargoRaid
 
   it('défaite : retire vol-terrestre-defaite-pct (défaut 75 %) — et respecte la surcharge éditable', () => {
     const a = get().catalogue;
-    const b = catalogueDeTest({ ...a, regles: { ...a.regles, 'vol-terrestre-defaite-pct': 50 } });
+    const b = catalogueDeTest({ ...bibliothequeDe(a), regles: { ...a.composition.regles, 'vol-terrestre-defaite-pct': 50 } });
     const etat = slice([lot('vin-eau-de-vie', 40)]);
     const pertes = [a, b, a].map((cat) => applyLandCargoRaid(etat, 'defaite', cat).losses.reduce((n, l) => n + l.removed, 0));
     expect(pertes).toEqual([30, 20, 30]);
