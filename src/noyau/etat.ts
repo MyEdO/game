@@ -1,6 +1,7 @@
 import type { DocumentRemis } from './campagne';
 import type { IdDeLieu } from '../lib/idDeLieu';
 import type { RefDeLieu } from '../data/schemas/grammaire/lieu';
+import type { Id } from '../data/schemas/grammaire/ref';
 import type { PlayerText } from '../i18n/playerText';
 import type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
 import type { CauseDuDeces, Combatant, ItemInstance } from '../engine/types';
@@ -504,13 +505,16 @@ export interface MembreDeLaReserve {
   sejoursPasses?: SejourDeLaReserve[];
 }
 
-/** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, et le lieu de la carte où elle se tient
- *  (`null` en route ou hors carte). MyEdO/game#5251 ; MyEdO/game#5474 */
+/** Une compagnie : son nom, sa réserve, ses membres hors du groupe engagé, le lieu de la carte où elle se tient
+ *  (`null` en route ou hors carte) et la faction dont ses membres sont membres. MyEdO/game#5251 ; MyEdO/game#5474 */
 export interface Compagnie {
   id: IdDeCompagnie;
   label: string;
   reserve: MembreDeLaReserve[];
   position: RefDeLieu | null;
+  /** Absente : aucune faction. Posée par l'op `changerDeFaction` (`noyau/tenueFlow.ts`) ; lue par `factionDuMembre`
+   *  (`noyau/compagnies.ts`) et `factionsPresentes`. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.4 */
+  faction?: Id<'faction'>;
   /** La compagnie a-t-elle reçu sa richesse de départ (`EtatDeJeu.richesseDeDepartDeCompagnie`). MyEdO/game#5202 */
   richesseVersee?: true;
 }

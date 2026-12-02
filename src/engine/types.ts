@@ -1391,8 +1391,9 @@ export interface Combatant {
   gages?: { payeeJusqua: number; dangereuse?: true };
   species?: string;
   career?: string;
-  /** La faction dont il est membre (`factions.json`), posée au spawn depuis son entité de scène
-   *  (`SceneEntity.faction`) ; ses `grantGroups` sont lus en direct par `groupesDe`. */
+  /** La faction dont un PNJ est membre (`factions.json`), posée au spawn depuis son entité de scène
+   *  (`SceneEntity.faction`) ; un héros placé est membre par sa compagnie (`factionDuMembre`, `noyau/compagnies.ts`).
+   *  Ses `grantGroups` sont lus en direct par `groupesDe`. */
   faction?: Id<'faction'>;
   /** Carrières JAMAIS PERDUES (LDB « Carrières » — un changement de Carrière n'efface pas les
    *  précédentes) : ids CUMULÉS de toute Carrière un jour PORTÉE (courante comprise), sans doublon —

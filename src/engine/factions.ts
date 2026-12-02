@@ -26,10 +26,15 @@ export type TenantsPoses = Readonly<Partial<Record<string, Tenant | null>>>;
 /** Les attitudes que les ops `poserAttitude` ont posées en partie : par faction, puis par faction envers qui. */
 export type AttitudesPosees = Readonly<Partial<Record<Id<'faction'>, Readonly<Partial<Record<Id<'faction'>, Attitude>>>>>>;
 
-/** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les tenants et les attitudes posés, le
- *  catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
+/** Ce qu'une lecture des factions présentes lit d'une compagnie : sa position (`null` en route ou hors carte) et sa
+ *  faction. */
+interface CompagniePosee { readonly position: RefDeLieu | null; readonly faction?: Id<'faction'> }
+
+/** La vue du monde que lisent les Conditions de campagne : la carte de l'état, les compagnies, les tenants et les
+ *  attitudes posés, le catalogue de la partie, la compagnie du groupe et sa position (`null` en route ou hors carte). */
 export interface MondeEnLecture {
   readonly worldMap: CarteTenue | null;
+  readonly compagnies: readonly CompagniePosee[];
   readonly tenants: TenantsPoses;
   readonly attitudes: AttitudesPosees;
   readonly cat: Catalogue;
@@ -43,9 +48,12 @@ export function noeudDe(carte: CarteTenue | null, ref: RefDeLieu): NoeudTenu | u
   return ref.etablissement === undefined ? lieu : lieu?.services?.find((s) => s.id === ref.etablissement);
 }
 
-/** Les factions présentes au nœud `ref` : celles qu'il déclare (`presences`), le nœud seul. */
-export function factionsPresentes(etat: { readonly worldMap: CarteTenue | null }, ref: RefDeLieu): readonly Id<'faction'>[] {
-  return noeudDe(etat.worldMap, ref)?.presences ?? [];
+/** Les factions présentes au nœud `ref`, le nœud seul : celles qu'il déclare (`presences`), puis celles des compagnies
+ *  posées à ce nœud (`Compagnie.faction`), chacune une fois. Plan `docs/plans/2026-12-01-lieu-unique.md` § 3.2 */
+export function factionsPresentes(etat: Pick<MondeEnLecture, 'worldMap' | 'compagnies'>, ref: RefDeLieu): readonly Id<'faction'>[] {
+  const cle = cleDuNoeud(ref);
+  const posees = etat.compagnies.flatMap((c) => (c.faction !== undefined && c.position && cleDuNoeud(c.position) === cle ? [c.faction] : []));
+  return [...new Set([...(noeudDe(etat.worldMap, ref)?.presences ?? []), ...posees])];
 }
 
 /** Le tenant du nœud `ref` : celui que l'état a posé (`tenants`), sinon le tenant d'auteur du nœud dans la carte de

@@ -272,7 +272,7 @@ describe('disease — cycle de vie (LDB 20, sourcé)', () => {
     const c = sick({ diseases: [dz] });
 
     // La donnée du symptôme (passive grantPsychTrait) est CÂBLÉE : Haine dont la Cible est l'id de Groupe
-    // `vivant` (Middenheim 131 « toutes les choses vivantes » ; groupMatch, engine/groups.ts:156) + Frénésie.
+    // `vivant` (Middenheim 131 « toutes les choses vivantes » ; groupMatch, engine/groups.ts:171) + Frénésie.
     // (diseasePsychTraits = le collecteur ; effectivePsychTraits = stockés ∪ dérivés.)
     expect(diseasePsychTraits(c, stock)).toEqual([
       { type: 'haine', cible: ciblePsy.groupe('vivant') },

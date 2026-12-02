@@ -132,6 +132,7 @@ import type { ValidationsDeFenetre } from './validationDeFenetre';
 import type { CorpsDesChoix } from './choixDesFenetres';
 import type { IdDeCompagnie, IdDeHeros } from './designations';
 import {
+  avecLaCompagnie,
   compagnieDeLaPlace,
   compagnieParId,
   effectifDeLaCompagnie,
@@ -1087,7 +1088,7 @@ export function recruterLeHeros(get: Get, set: Set, heros: HerosEngage, compagni
   const richesse = richesseDeLaCompagnie(s, compagnieDeLEntree(s, entree));
   if (richesse) {
     creditBourse(get, set, recrute.id, richesse.montant);
-    set((etat) => ({ compagnies: etat.compagnies.map((c) => (c.id === richesse.compagnie ? { ...c, richesseVersee: true as const } : c)) }));
+    set((etat) => ({ compagnies: avecLaCompagnie(etat.compagnies, richesse.compagnie, (c) => ({ ...c, richesseVersee: true as const })) }));
     get().ecrireAuJournal(entreeDeFait(recrute, faitDArgent(recrute, toBrass(richesse.montant))));
   }
   if (avance) {
@@ -1225,7 +1226,7 @@ export function laisserPartirLeHeros(get: Get, set: Set, heroId: string): void {
 
 /** Les compagnies de `compagnies`, la réserve de `id` passée par `changer`. */
 const avecLaReserve = (compagnies: readonly Compagnie[], id: IdDeCompagnie, changer: (reserve: MembreDeLaReserve[]) => MembreDeLaReserve[]): Compagnie[] =>
-  compagnies.map((c) => (c.id === id ? { ...c, reserve: changer(c.reserve) } : c));
+  avecLaCompagnie(compagnies, id, (c) => ({ ...c, reserve: changer(c.reserve) }));
 
 /** Crée une compagnie `label` hors du groupe, réserve vide, au lieu où se tient le groupe (`positionDuGroupe`) ; refusé
  *  par `refusEnRoute`. MyEdO/game#5251 ; MyEdO/game#5474 */

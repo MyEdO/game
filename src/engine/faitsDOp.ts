@@ -36,9 +36,9 @@ export const estOpDuMarche = (o: GameOp): o is Extract<GameOp, { op: 'marcheDuPo
 /** L'op du DIEU TIRÉ : un dé du MONDE (`demandesDeDesDuMonde`), puis ses ops sur les dévots ; inerte dans `applyOps`.
  *  CRB 046 l.9 */
 export const estOpDeTirageDeDivinite = (o: GameOp): o is Extract<GameOp, { op: 'tirageDeDivinite' }> => o.op === 'tirageDeDivinite';
-/** Les ops de la TENUE : jouées sur la carte et les attitudes de l'état (`noyau/tenueFlow.ts`), inertes dans `applyOps`.
- *  MSRC 13 l.185 ; #5473 */
-const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude'] as const satisfies readonly GameOp['op'][];
+/** Les ops de la TENUE : jouées sur la carte, les attitudes et la faction de la compagnie du groupe de l'état
+ *  (`noyau/tenueFlow.ts`), inertes dans `applyOps`. MSRC 13 l.185 ; #5473 ; #5474 */
+const OPS_DE_LA_TENUE = ['changerDeTenant', 'presenceDeFaction', 'poserAttitude', 'changerDeFaction'] as const satisfies readonly GameOp['op'][];
 export type OpDeLaTenue = Extract<GameOp, { op: (typeof OPS_DE_LA_TENUE)[number] }>;
 export const estOpDeLaTenue = (o: GameOp): o is OpDeLaTenue => (OPS_DE_LA_TENUE as readonly string[]).includes(o.op);
 /** L'op du DÉPLACEMENT : jouée sur la position de la compagnie du groupe (`noyau/lieuFlow.ts`), inerte dans `applyOps`.

@@ -30,7 +30,7 @@ import { reposDAubergeSchema } from '../../data/schemas/grammaire/hebergement';
 import { refDeLieuEtatSchema, type RefDeLieu } from '../../data/schemas/grammaire/lieu';
 import { noeudDe } from '../../engine/factions';
 import { regionsDuPaquetSchema } from '../../data/schemas/defs-scenes/projet';
-import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
+import { entreeDe, type Catalogue } from '../../data/schemas/catalogue/catalogue';
 import { catalogueDuProcessus } from '../../data/catalogueDuProcessus';
 import { parserSousCatalogue } from '../../data/schemas/catalogue/references';
 import { EVT } from '../bus';
@@ -248,8 +248,9 @@ const lieuxDuMembreSchema = z.object({
 /** Une scène de `data` (la courante, celles du paquet de campagne) est-elle refusée par la porte des scènes
  *  (`parseSceneDeProjet`), le repos d'un établissement de la carte de l'état par la porte du repos
  *  (`reposDAubergeSchema`), les séjours d'un membre de réserve par la leur (`lieuxDuMembreSchema`), un logement ou la
- *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), ou une entité qu'une instance
- *  de scène réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
+ *  position d'une compagnie qui ne désigne aucun nœud de la carte de l'état (`noeudDe`), une faction d'une compagnie, d'un
+ *  tenant posé ou d'une attitude posée que le catalogue ne porte pas (`factions`), ou une entité qu'une instance de scène
+ *  réinjecte (`SceneMutation.entitesChangees`) par la porte des entités (`sceneEntitySchema`) ? */
 function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const paquet = data.campaignDoc;
   const scenes = [...(data.scene ? [data.scene] : []), ...(paquet?.scenes ?? [])];
@@ -257,6 +258,12 @@ function scenesRefusees(data: DonneesDeSave, cat: Catalogue): boolean {
   const repos = (data.worldMap?.places ?? []).flatMap((p) => (p.services ?? []).flatMap((sv) => (sv.rest === undefined ? [] : [sv.rest])));
   if (!repos.every((rest) => parserSousCatalogue(reposDAubergeSchema, rest, cat).success)) return true;
   const resolu = (ref: RefDeLieu) => noeudDe(data.worldMap, ref) !== undefined;
+  const factions = [
+    ...(data.compagnies ?? []).flatMap((c) => (c.faction === undefined ? [] : [c.faction])),
+    ...Object.values(data.tenants ?? {}).flatMap((tenant) => (tenant && 'faction' in tenant ? [tenant.faction.id] : [])),
+    ...Object.entries(data.attitudes ?? {}).flatMap(([de, envers]) => [de, ...Object.keys(envers ?? {})]),
+  ];
+  if (!factions.every((id) => entreeDe('factions', id, cat))) return true;
   for (const compagnie of data.compagnies ?? []) {
     if (compagnie.position && !resolu(compagnie.position)) return true;
     for (const membre of compagnie.reserve) {
