@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { schema as schemaCritiques } from './criticals';
 import { schema as schemaMiscast } from './miscast';
 import { CRITIQUE_DOCS } from '../../criticals';
-import { MISCAST_TABLES } from '../../../engine/miscast';
 import { parserSousCatalogue } from '../catalogue/references';
 import { catalogueDuProcessus } from '../../catalogueDuProcessus';
 const messages = (r: { success: boolean; error?: { issues: { message: string }[] } }): string =>
@@ -14,7 +13,8 @@ const messages = (r: { success: boolean; error?: { issues: { message: string }[]
 
 describe('identité des documents de niche (#1667 B3a)', () => {
   it('les documents réels parsent', () => {
-    expect(messages(parserSousCatalogue(schemaMiscast, MISCAST_TABLES, catalogueDuProcessus()))).toBe('');
+    const cat = catalogueDuProcessus();
+    expect(messages(parserSousCatalogue(schemaMiscast, cat['miscast.json'], cat))).toBe('');
     expect(messages(parserSousCatalogue(schemaCritiques, CRITIQUE_DOCS, catalogueDuProcessus()))).toBe('');
   });
 
