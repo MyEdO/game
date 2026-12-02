@@ -10,13 +10,11 @@ import { applyLandCargoRaid } from './carriers';
 import { spoilVesselCargoOnLeak } from './seaVoyageFlow';
 import { startCascade } from './cascade';
 import { seedBattleRng } from './battleRng';
-import { rule } from '../engine/policy';
-import { catalogueDeTest } from '../data/schemas/catalogue/catalogueDeTest.testkit';
-import { bibliothequeDe } from '../data/schemas/catalogue/catalogue';
+import { catalogueDeTest, livreDe } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import type { CascadeStep } from './pendings';
 import type { Possession } from '../engine/possession';
 import { vehicleCombatant } from '../engine/vehicle';
-import { findCreatureById, findVehicleById } from '../data';
+import { entreeDe, regle } from '../data/schemas/catalogue/catalogue';
 import { COMPETENCE_DU_MODE } from '../engine/propulsion';
 import { voileSansProfil } from '../engine/seaNavigation';
 import { texteDe } from '../engine/journal.testkit';
@@ -30,7 +28,7 @@ const set: Banc['setState'] = (e) => banc.setState(e);
 const lot = (cargoId: string, enc: number): CargoLot => ({ uid: `lot-${cargoId}`, cargoId, enc, basePriceGold: 2 });
 
 /** Coque du voyage de mer en cours (`travelPlan.vehicle`, posée par `buildSeaPlan`). */
-const coque = (vehicleId: string) => vehicleCombatant(findVehicleById(vehicleId)!)!;
+const coque = (vehicleId: string) => vehicleCombatant(entreeDe('vehicles', vehicleId, get().catalogue)!)!;
 
 /** Un héros du groupe (propriétaire du porteur véhicule ci-dessous, SOCLE POSSESSIONS #617/#618). */
 function cartHero() {
@@ -89,7 +87,7 @@ describe('Vol terrestre GRADUÉ par l’issue (#327 A5.1) — applyLandCargoRaid
 
   it('défaite : retire vol-terrestre-defaite-pct (défaut 75 %) — et respecte la surcharge éditable', () => {
     const a = get().catalogue;
-    const b = catalogueDeTest({ ...bibliothequeDe(a), regles: { ...a.composition.regles, 'vol-terrestre-defaite-pct': 50 } });
+    const b = catalogueDeTest({ ...livreDe(a), regles: { ...a.composition.regles, 'vol-terrestre-defaite-pct': 50 } });
     const etat = slice([lot('vin-eau-de-vie', 40)]);
     const pertes = [a, b, a].map((cat) => applyLandCargoRaid(etat, 'defaite', cat).losses.reduce((n, l) => n + l.removed, 0));
     expect(pertes).toEqual([30, 20, 30]);
@@ -158,7 +156,7 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   });
 
   it('soumission : pillage pirate-pillage-pct (100 %) de la cale puis insère le choix du tribut ; livrer retire un marin', () => {
-    expect(Number(rule('pirate-pillage-pct'))).toBe(100);
+    expect(Number(regle('pirate-pillage-pct', get().catalogue))).toBe(100);
     startCascade(get, set, { title: 'Cogue pirate', purpose: 'test', steps: [hailStep()] });
     get().jetRegler('cascade', 'choix', 'soumettre', 'merPiratesSommation');
     get().jetValider('cascade');
@@ -211,9 +209,9 @@ describe('Cogue pirate — se soumettre : pillage + tribut (#327 A5.3)', () => {
   });
 
   it('fuir → le poursuivant navigue à la meilleure Voile de son chef et de son équipage, à défaut à la Voile maison (MDG 13 l.376)', () => {
-    const voileDe = (id: string) => findCreatureById(id)?.skills?.find((s) => s.id === COMPETENCE_DU_MODE.voile)?.value;
+    const voileDe = (id: string) => entreeDe('creatures', id, get().catalogue)?.skills?.find((s) => s.id === COMPETENCE_DU_MODE.voile)?.value;
     expect(voileDe('humain')).toBeUndefined();
-    const cas: [string | undefined, number | undefined][] = [['jaego-roth', voileDe('jaego-roth')], [undefined, voileSansProfil()]];
+    const cas: [string | undefined, number | undefined][] = [['jaego-roth', voileDe('jaego-roth')], [undefined, voileSansProfil(get().catalogue)]];
     for (const [chefRef, attendu] of cas) {
       expect(attendu).toBeDefined();
       set({ travelPlan: { interrupted: true, sea: { lines: [], weather: { visibilite: 'degage' }, boarding: { shipRef: 'cogue', crewRef: 'humain', ...(chefRef ? { chefRef } : {}), nombre: 25, label: 'La Dent de Manann' } } } as never } as never);
