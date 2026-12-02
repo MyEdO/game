@@ -3117,6 +3117,7 @@ export const fr = {
   // place. Les libellés de PALETTE de l'éditeur (`group`/`label`/`message` du registre) restent hors
   // catalogue — surface d'atelier, pas de jeu. ──
   'eff.titreDeFlux': 'Effet',
+  'eff.valeurLiee.de': '{label} — valeur tirée',
   'eff.titreDeDecouverte': 'Découverte',
   'eff.titreDEvenement': 'Événement',
   'eff.porteSecreteTest': 'Examiner les lieux',

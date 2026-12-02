@@ -14,15 +14,9 @@
  */
 import type { RuleValue } from '../../engine/policy';
 import { weeklyCrewWageBrass } from '../../engine/crewMorale';
-import { reecrireLesOps, walkFlow } from '../../engine/flowCore';
-import { PORT_EVENTS } from '../../engine/seaVoyage';
 import { CATEGORY_BY_SOURCE_KIND } from '../../engine/types';
-import type { StakeRef } from '../../data';
-import type { Flow } from '../../data/schemas/defs-scenes/effets';
-import { etatInitialDuJeu, initialNet, type CampaignVessel, type EtatDeJeu } from '../etat';
-import type { PendingCascade } from '../pendings';
+import { etatInitialDuJeu, initialNet, type EtatDeJeu } from '../etat';
 import { bornerLesRegistresDuBord } from '../shipCrew';
-import { opsDeRetourDEquipage } from '../navireOps';
 import { pruneSeatAssignments } from '../monde/seating';
 import { rencontreEngagee } from '../monde/combatants';
 import { narratifDuPaquet } from '../monde/registreDesScenes';
@@ -348,14 +342,12 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ? { ...data.scene, seatAssignments: pruneSeatAssignments(data.scene, (data.party ?? []).length) }
     : data.scene;
   const vessel = data.vessel ? bornerLesRegistresDuBord(data.vessel, cat) : null;
-  const reprise = data.vessel && vessel && vessel !== data.vessel ? reprendreUnRetourDEquipageAncien(data, data.vessel, vessel, cat) : {};
   const conseil = vessel && vessel !== data.vessel && data.pendingCouncil?.phase === 'choix'
     ? { ...data.pendingCouncil, wageBrass: weeklyCrewWageBrass(vessel.crew) }
     : data.pendingCouncil ?? null;
   const etat: EtatDeJeu = {
     ...etatInitialDuJeu(save.gameTime),
     ...data,
-    ...reprise,
     ...(scene ? { scene } : {}),
     vessel,
     pendingCouncil: conseil,
@@ -364,42 +356,6 @@ export function chargerLaSave(lue: SaveGame, cat: Catalogue = catalogueDuProcess
     ...narratifDuPaquet(data.campaignDoc),
   };
   return { etat, regles: save.rules, graine: save.tirage, retraits: rienDElague(retraits) ? null : retraits };
-}
-
-function enjeuDeRetourDEquipage(enjeu: StakeRef | undefined): boolean {
-  const cle = enjeu && 'key' in enjeu ? enjeu.key : undefined;
-  return cle?.dataset === 'voyage' && cle.entryCategory === 'seaPortEvents'
-    && PORT_EVENTS.some((evenement) => evenement.id === cle.entryId && !!evenement.liaisonEquipage);
-}
-
-function contientUnEnjeuDeRetourDEquipage(flow: Flow | undefined): boolean {
-  let trouve = false;
-  if (flow) walkFlow(flow, (n) => { if (n.kind === 'test' && enjeuDeRetourDEquipage(n.test.stake)) trouve = true; });
-  return trouve;
-}
-
-/** MDG 15 l.245 */
-function reprendreUnRetourDEquipageAncien(data: DonneesDeSave, avant: CampaignVessel, apres: CampaignVessel, cat: Catalogue): Partial<DonneesDeSave> {
-  const lier = (flow: Flow | undefined): Flow | undefined => flow && reecrireLesOps(flow, (o) =>
-    o.op === 'equipage' && typeof o.delta === 'number' && o.delta > 0 && o.role === undefined
-      ? opsDeRetourDEquipage(avant, apres, o.delta, cat) : o);
-  const reprendre = (cascade: PendingCascade): PendingCascade => ({
-    ...cascade,
-    participants: cascade.participants.map((etape) => {
-      const meta = etape.meta;
-      if (!meta || etape.kind !== 'choixDeFlux'
-        || !(contientUnEnjeuDeRetourDEquipage(meta.choiceYes) || contientUnEnjeuDeRetourDEquipage(meta.choiceNo))) return etape;
-      return { ...etape, meta: { ...meta, choiceYes: lier(meta.choiceYes), choiceNo: lier(meta.choiceNo) } };
-    }),
-  });
-  const cascade = data.pendingCascade;
-  const test = data.pendingTest;
-  const courant = cascade?.participants[cascade.cursor];
-  return {
-    pendingCascade: cascade ? reprendre(cascade) : null,
-    ...(data.suspendedCascades?.length ? { suspendedCascades: data.suspendedCascades.map(reprendre) } : {}),
-    ...(test && enjeuDeRetourDEquipage(courant?.stake) ? { pendingTest: { ...test, onSuccess: lier(test.onSuccess) } } : {}),
-  };
 }
 
 /** Si l'événement `e` d'un appel pose un point de reprise, que l'hôte garde à son emplacement automatique : l'arrivée
