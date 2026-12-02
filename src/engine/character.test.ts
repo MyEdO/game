@@ -514,7 +514,7 @@ describe('createHero — les Possessions du premier Échelon, argent, valeur et 
   });
 });
 
-describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé par achats (LDB 07 l.128, l.141)', () => {
+describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé par achats (LDB 07 l.124, l.137)', () => {
   const recrue = (careerLevel: number) => createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed: 11, careerLevel });
   const levels = levelsForCareer('chasseur');
   const acheve = (h: Combatant, n: number) => isCareerLevelComplete(h, n, { skillSlots: skillSlots(levels, n), talentSlots: talentSlots(levels, n), careerChars: availableChars(levels, n), designations: designationsFor(h, 'chasseur') });
@@ -536,7 +536,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     expect(validateCareerChange(h, 'chasseur', 4, ctx(acheve(h, 3))).ok).toBe(false);
   });
 
-  it('les Valeurs suivent les Augmentations : chaque Augmentation achetée ajoute +1 (LDB 07 l.51)', () => {
+  it('les Valeurs suivent les Augmentations : chaque Augmentation achetée ajoute +1 (LDB 07 l.47)', () => {
     const n1 = recrue(1);
     const n2 = recrue(2);
     for (const k of availableChars(levels, 1)) expect(n2.characteristics[k] - n1.characteristics[k]).toBe((n2.charAdvances?.[k] ?? 0) - (n1.charAdvances?.[k] ?? 0));
@@ -556,7 +556,7 @@ describe('createHero — recrue de Niveau N : chaque Niveau en dessous achevé p
     expect(() => recrue(NaN)).toThrow(/Niveau NaN/);
   });
 
-  it('LDB 05 l.535 ; LDB 07 l.128 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
+  it('LDB 05 l.535 ; LDB 07 l.124 : sans choix, le Talent de chaque Niveau est tiré au dé de la création', () => {
     const graines = Array.from({ length: 40 }, (_, i) => i);
     const duNiveau = (seed: number, n: number) => {
       const h = createHero({ idNeuf: idsDeTest, speciesId: REIK, careerId: 'chasseur', label: 'Recrue', seed, careerLevel: 3, talentsRolled: false });

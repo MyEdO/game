@@ -1,6 +1,9 @@
 // RELEVÉ des marqueurs du schéma de progression (#5362) : `releve-schemas-de-progression.py` joué sur
-// LDB pages PDF 48-55 (l'exemple du folio 46, la prose du folio 47, l'Agitateur du folio 53), Lustria
-// folio 198 (aplat repeint, folio en CaslonAntique) et ADE III folios 14 et 46 (fonds de rangée teints
+// LDB pages PDF 48-55 (le schéma du folio 46, peint sous l'illustration pleine page, n'est pas imprimé ;
+// la prose du folio 47, `h` compris, l'Agitateur du folio 53), CRB folio 43 (titre au numéro d'appel),
+// Lustria folio 198 (aplat argent peint sous un aplat
+// cuivre, folio en CaslonAntique), ADE II folios 35-37 (illustration détourée), Aux Armes folio 10 (aplats
+// rendus plus sombres que leur teinte de dessin) et ADE III folios 14 et 46 (fonds de rangée teints
 // comme l'argent, en-tête `Agi`). Le PDF n'est pas suivi : sans lui (CI), le test se saute en le disant.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -21,7 +24,7 @@ const pdfAbsent = (id = 'livre-de-base') => {
 
 const vide = { CC: null, CT: null, F: null, E: null, I: null, Ag: null, Dex: null, Int: null, FM: null, Soc: null }
 
-test('LDB pages PDF 48-55 : bandes, titres de niveau et prose, sans échec', (t) => {
+test('LDB pages PDF 48-55 : la bande du folio 46, recouverte, n’est pas relevée ; bandes, titres de niveau et prose, sans échec', (t) => {
   const absent = pdfAbsent()
   if (absent) {
     t.skip(`PDF absent : ${absent}`)
@@ -33,7 +36,6 @@ test('LDB pages PDF 48-55 : bandes, titres de niveau et prose, sans échec', (t)
     {
       livre: 'livre-de-base',
       bandes: [
-        { page: 48, folio: 46, titre: 'CARRIÈRES', colonnes: { ...vide, E: 'h', I: 3, Dex: 'h', Int: 'h', FM: 4, Soc: 2 } },
         { page: 55, folio: 53, titre: 'AGITATEUR', colonnes: { ...vide, CC: 3, CT: 'h', I: 4, Ag: 2, Int: 'h', Soc: 'h' } },
       ],
       titresDeNiveau: [
@@ -43,12 +45,14 @@ test('LDB pages PDF 48-55 : bandes, titres de niveau et prose, sans échec', (t)
         { page: 55, folio: 53, texte: 'Démagogue – Bronze 5', niveau: 4, glyphe: null },
       ],
       prose: [
-        { page: 49, folio: 47, niveau: 2, avant: 'de', apres: 'sur' },
-        { page: 49, folio: 47, niveau: 3, avant: 'un', apres: 'sur' },
-        { page: 49, folio: 47, niveau: 4, avant: 'd’un', apres: 'sur' },
-        { page: 49, folio: 47, niveau: 2, avant: 'de', apres: '.' },
-        { page: 49, folio: 47, niveau: 3, avant: 'd’un', apres: 'devient' },
-        { page: 49, folio: 47, niveau: 4, avant: 'd’un', apres: 'peut' },
+        { page: 49, folio: 47, niveau: 1, glyphe: 'h', avant: 'd’une', apres: ',' },
+        { page: 49, folio: 47, niveau: 2, glyphe: null, avant: 'de', apres: 'sur' },
+        { page: 49, folio: 47, niveau: 3, glyphe: null, avant: 'un', apres: 'sur' },
+        { page: 49, folio: 47, niveau: 4, glyphe: null, avant: 'd’un', apres: 'sur' },
+        { page: 49, folio: 47, niveau: 1, glyphe: 'h', avant: 'd’une', apres: 'sont' },
+        { page: 49, folio: 47, niveau: 2, glyphe: null, avant: 'de', apres: '.' },
+        { page: 49, folio: 47, niveau: 3, glyphe: null, avant: 'd’un', apres: 'devient' },
+        { page: 49, folio: 47, niveau: 4, glyphe: null, avant: 'd’un', apres: 'peut' },
       ],
       echecs: [],
     },
@@ -73,6 +77,32 @@ test('Lustria folio 198 : l’aplat d’argent repeint par le cuivre est caché,
   assert.deepEqual(r.titresDeNiveau.map((x) => [x.texte, x.niveau, x.glyphe]), [
     ['Subsister — Brass 1', 1, 'h'], ['Survivalist — Brass 4', 2, null], ['Wild Whisperer — Brass 5', 3, null], ['Wilderness Instructor — Silver 3', 4, null],
   ])
+  assert.deepEqual(r.echecs, [])
+})
+
+test('CRB folio 43 : le `h` qui suit le numéro d’appel `1` ouvre un titre, arrêté avant le `6` d’une autre police ; les `h` de prose sont relevés', (t) => {
+  const r = releve(t, 'core-rulebook-5e', '43-43')
+  if (!r) return
+  assert.deepEqual(r.titresDeNiveau, [{ page: 43, folio: 43, texte: 'Recruit — Brass 5', niveau: 1, glyphe: 'h' }])
+  assert.deepEqual(r.prose.filter((p) => p.niveau === 1).map((p) => [p.glyphe, p.avant, p.apres]), [['h', 'with', ','], ['h', 'marked', 'are']])
+  assert.deepEqual(r.echecs, [])
+})
+
+test('ADE II folios 35-37 : une illustration peinte après les bandes mais détourée ne les recouvre pas', (t) => {
+  const r = releve(t, 'archives-de-l-empire-2', '37-39')
+  if (!r) return
+  assert.deepEqual(r.bandes, [
+    { page: 37, folio: 35, titre: 'MANGEUR D’HOMMES', colonnes: { ...vide, CC: 'h', CT: 2, F: 'h', E: 'h', FM: 3, Soc: 4 } },
+    { page: 38, folio: 36, titre: 'GARDIEN DE TROUPEAUX DE RHINOX', colonnes: { ...vide, CC: 3, CT: 'h', F: 'h', E: 'h', Ag: 4, Soc: 2 } },
+    { page: 39, folio: 37, titre: 'BOUCHER OGRE', colonnes: { ...vide, CC: 'h', E: 'h', I: 4, Dex: 2, FM: 'h', Soc: 3 } },
+  ])
+  assert.deepEqual(r.echecs, [])
+})
+
+test('Aux Armes folio 10 : un aplat rendu plus sombre que sa teinte de dessin reste imprimé', (t) => {
+  const r = releve(t, 'aux-armes', '13-13')
+  if (!r) return
+  assert.deepEqual(r.bandes, [{ page: 13, folio: 10, titre: 'ARCHER', colonnes: { ...vide, CT: 'h', F: 2, E: 3, I: 'h', Ag: 'h', Int: 4 } }])
   assert.deepEqual(r.echecs, [])
 })
 

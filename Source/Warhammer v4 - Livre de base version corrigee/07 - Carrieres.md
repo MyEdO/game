@@ -10,10 +10,6 @@ Votre Carrière correspond à votre travail lorsque vous n'êtes pas en expédit
 
 # **CLASSES**
 
-| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |
-|----|----|---|---|---|----|-----|-----|----|-----|
-|    |    |   | h | ③ |    | h   | h   | ④  | ②   |
-
 On trouve un résumé de chaque Classe dans le **Chapitre 2 : Personnage** à la page 30. Les Classes permettent de classer les Carrières en groupes facilement reconnaissables. Elles ont également un impact sur le développement du Personnage, fournissent un équipement de départ lors de la création de Personnage (voir page 37), influencent la façon dont vous pouvez changer de Carrière (voir **Changer de Carrière** à la page 48). Certaines Classes ont accès à différentes Activités – que vous pouvez entreprendre entre deux aventures : pour plus de détail à ce sujet, voir **Chapitre 6 : Entre deux Aventures**.
 
 ### CLASSES

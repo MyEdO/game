@@ -45,7 +45,7 @@ import { decoupeDe, livreExtraitDe, nomsDeLaListe, readText } from './_lib.mjs'
 import { grasOuvert, recoller } from './lib/titres-soudes.mjs'
 import { motsDe, ecartDeMots } from './reparer-mobilier.mjs'
 import { cle, enTete, sondeDuLivre } from './sonde-titres.mjs'
-import { cellulesDe, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { cellulesDe, estLigneDeTable, estSeparateur, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
 import { formeCanonique, lireTitreDeNiveau } from './lib/titres-de-niveau.mjs'
 
@@ -57,7 +57,6 @@ const titreDeNiveauDuGlyphe = (site) => {
 }
 
 const FORMES = new Set(['S', 'F', 'M', 'B', 'glyphe-fuite', "S'", 'O', 'doublon', 'L', 'legende-absente'])
-const LIGNE_DE_TABLE = /^\s*\|/
 
 /** L'en-tête d'une table rendu à `largeur` colonnes (`''` : en-tête VIDE), complété de cellules vides,
  *  et son séparateur recalé sur ses cellules. PURE. */
@@ -145,7 +144,7 @@ export function reparerLivre(textes, sites) {
       const ls = lignes.get(nnn)
       if (ls?.[i] !== site.titreMd) { refus.push(`${site.site} L « ${site.titre} » : la ligne n'est plus « ${site.titreMd} »`); continue }
       let fin = i
-      while (fin + 1 < ls.length && LIGNE_DE_TABLE.test(stripSpans(ls[fin + 1]))) fin += 1
+      while (fin + 1 < ls.length && estLigneDeTable(ls[fin + 1])) fin += 1
       const largeur = Math.max(...ls.slice(i, fin + 1).map((l) => cellulesDe(stripSpans(l)).length))
       let r = i + 1
       while (r <= fin && estSeparateur(stripSpans(ls[r]))) r += 1

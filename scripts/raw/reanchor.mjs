@@ -48,7 +48,7 @@ import {
 } from './_lib.mjs'
 import { RACINES_CITANTES, fichiersCitants } from './lib/fichiersCitants.mjs'
 import { pagesDeLAtlasRendues } from './build-catalogs.mjs'
-import { graphieDuFichier } from '../../src/data/schemas/source/decoupe.ts'
+import { estLigneDeTable, graphieDuFichier } from '../../src/data/schemas/source/decoupe.ts'
 import { sansBr } from '../../src/data/schemas/source/normalize.ts'
 import { ecartDuVolet } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, lireEntreesDeSite } from '../guards/lib/stockDeSites.mjs'
@@ -368,7 +368,7 @@ function candidatsDeLEcart(hote, ecart) {
 // même ligne — ou, sur une ligne de table, dans la même CELLULE — hérite de son `<ABRÉV> NN`. PUR.
 export function continuations(ligne) {
   const re = new RegExp(`\\b(?:(${ABBR_ALT}) (\\d+) )?l\\.(\\d+)(${SUFFIXE_DE_LIGNE})`, 'g')
-  const table = /^\s*\|/.test(ligne)
+  const table = estLigneDeTable(ligne)
   const out = []
   let hote = null, m
   while ((m = re.exec(ligne))) {

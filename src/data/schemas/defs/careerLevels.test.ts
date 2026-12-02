@@ -43,7 +43,7 @@ describe('careerLevels — `status` est un Statut en ids (`statutSchema`)', () =
 
 const reel = () => structuredClone(careerLevelsJson);
 
-describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma de Progression 3/1/1/1 (LDB 07 l.30 ; LDB 07 l.45-47)', () => {
+describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma de Progression 3/1/1/1 (LDB 07 l.26 ; LDB 07 l.41-43)', () => {
   it('la donnée réelle passe', () => {
     expect(validateDataset('careerLevels.json', reel(), catalogueDuProcessus())).toBeNull();
   });
@@ -77,7 +77,7 @@ describe('careerLevels — identité `<career>-<level>`, quatre Niveaux, Schéma
   });
 });
 
-describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.86 ; CRB 018 l.65)', () => {
+describe('careerLevels — `gain` : une Compétence du Niveau 1 (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('un `gain` hors du Niveau 1 est refusé, nommé', () => {
     const doc = reel();
     const i = doc.findIndex((n) => n.level === 2);
@@ -143,7 +143,7 @@ function nomme(imprimee: string, r: RefASpecialisation): boolean {
   return r.choix !== undefined || parenthese === undefined;
 }
 
-describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que le Source marque (LDB 07 l.86 ; CRB 018 l.65)', () => {
+describe('careerLevels — le `gain` de chaque Niveau 1 est la Compétence que le Source marque (LDB 07 l.82 ; CRB 018 l.65)', () => {
   it('chaque Niveau 1 cite sa ligne, et son `gain` est l’unique entrée en emphase de sa ligne des Compétences', () => {
     const niveaux = (careerLevelsJson as unknown as NiveauCite[]).filter((n) => n.level === 1);
     const ecarts = niveaux.flatMap((n) => {

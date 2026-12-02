@@ -6,14 +6,15 @@
 // Règle utilisateur, verbatim (2026-09-20) : « Il est interdit de réécrire le texte. On peut réparer
 // le texte s'il est tronqué/mélangé car l'extraction n'est pas parfaite. »
 
-/** Marque de titre de la forme canonique. */
-import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from './schema-de-progression.mjs'
+import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
+import { tablesDeSchema } from './schema-de-progression.mjs'
 
+/** Marque de titre de la forme canonique. */
 export const MARQUE = '####'
 
 const ANCRES = '((?:<span [^>]*>\\s*</span>)*)'
 const TITRE = '([^*]*?\\S\\s*[–—-]\\s*(?:Bronze|Argent|Or|Brass|Silver|Gold)\\s+\\d+)'
-/** Glyphes de niveau d'un titre (`schema-de-progression.mjs`), et le `<sup>h</sup>` d'une extraction. */
+/** Glyphes de niveau d'un titre (`src/data/schemas/source/glyphes-de-niveau.ts`), et le `<sup>h</sup>` d'une extraction. */
 const GLYPHE = `(${[...MARQUES_DE_NIVEAU_1, '<sup>h</sup>', ...Object.values(GLYPHES_DE_NIVEAU)].join('|')})`
 /** Le glyphe d'une tête lue, le `<sup>h</sup>` d'une extraction rendu `h`. PURE. */
 const glypheLu = (g) => (g === '<sup>h</sup>' ? 'h' : (g ?? null))
@@ -81,18 +82,21 @@ export const sitesDeTitresDeNiveau = (texte) => titresDeNiveau(texte).filter((t)
 const NIVEAU_DU_GLYPHE = new Map([...MARQUES_DE_NIVEAU_1.map((g) => [g, 1]), ...Object.entries(GLYPHES_DE_NIVEAU).map(([n, g]) => [g, Number(n)])])
 
 /**
- * Les ruptures du CYCLE des titres de niveau d'un texte (LDB 07 l.41) : chaque titre porte le glyphe de
- * son niveau, et les niveaux se suivent 1, 2, 3, 4, 1… dans l'ordre du fichier. `exempte(ligne)` écarte
- * un titre que le livre imprime sans icône (CRB `018` l.53). PURE.
- * @param {string} texte @param {(ligne: string) => boolean} [exempte]
+ * Les ruptures du CYCLE des titres de niveau d'un texte (LDB 07 l.41), dans l'ordre du fichier : chaque
+ * titre porte le glyphe de son niveau ; une table de schéma de progression (`tablesDeSchema`)
+ * ramène l'attendu au niveau 1, sinon l'attendu est le successeur du titre précédent (4 → 1). La même
+ * règle juge le relevé PDF (`scripts/raw/releve-schemas-de-progression.py`). PURE.
+ * @param {string} texte
  * @returns {{ ligne: number, texte: string, motif: string }[]}
  */
-export function rupturesDeCycle(texte, exempte = () => false) {
+export function rupturesDeCycle(texte) {
   const out = []
+  const schemas = new Set(tablesDeSchema(texte).map((t) => t.debut))
   let attendu = 1
   texte.split('\n').forEach((l, i) => {
+    if (schemas.has(i)) attendu = 1
     const lu = lireTitreDeNiveau(l)
-    if (!lu || exempte(l)) return
+    if (!lu) return
     const n = NIVEAU_DU_GLYPHE.get(lu.glyphe)
     if (n == null) out.push({ ligne: i + 1, texte: l, motif: 'sans glyphe de niveau' })
     else if (n !== attendu) out.push({ ligne: i + 1, texte: l, motif: `niveau ${n} où le cycle attend le niveau ${attendu}` })

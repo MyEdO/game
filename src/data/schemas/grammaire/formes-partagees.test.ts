@@ -360,7 +360,7 @@ describe('corruptionExposure.nature — bornée aux clés de `influences-corrupt
 
 /**
  * `plageOuverteSchema` (`grammaire/valeurs.ts`, #1463 L-gram-1) — la fourchette dont la DERNIÈRE
- * bande n'a pas de plafond (`max: null` ; LDB 07 l.53, bande « 71 et + » l.74), ou la PREMIÈRE pas de
+ * bande n'a pas de plafond (`max: null` ; LDB 07 l.49, bande « 71 et + » l.70), ou la PREMIÈRE pas de
  * plancher (`min: null` ; MDG 14 l.199, « 50 ou moins »). Même angle mort
  * qu'au-dessus : le scanner ne résout pas un spread, le gate est donc POSITIF et passe par la porte
  * réelle (`validateDataset`).

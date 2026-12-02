@@ -58,9 +58,11 @@
 // (`lib/titres-de-niveau.mjs`), importé, jamais redit. Un livre qui porte des titres de niveau et dont le
 // `niveauDeSection` (`_lib.mjs#niveauDeSectionDe`) est 4 ou plus rougit aussi : un titre de niveau
 // n'ouvre jamais une section. Chaque titre porte le glyphe de son niveau (`h`/`H`, `②`, `③`, `④`) et
-// les niveaux d'un fichier suivent le cycle 1→2→3→4 (#5362, `rupturesDeCycle`) ; un titre que le livre
-// imprime sans icône s'exempte par `scripts/guards/lib/titresDeNiveauExemptions.mjs` — son geste, lui, est
-// `node scripts/raw/reparer-schemas-de-progression.mjs <id>`.
+// les niveaux d'un fichier suivent le cycle 1→2→3→4 (#5362, `rupturesDeCycle`) : une table de schéma de
+// progression ramène l'attendu au niveau 1, sinon l'attendu est le successeur — le geste est
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un cycle TRONQUÉ en fin de carrière (titre
+// perdu ou illisible avant le schéma suivant) échappe à cette garde : seul le témoin PDF le voit,
+// `node scripts/raw/reparer-schemas-de-progression.mjs <id> --check`, local (aucun PDF suivi, aucune gate).
 //
 // TRAIT D'UNION VERBE-PRONOM (famille `imperatif-soude`, #1595) : sur tous les `.md` de tout dossier FR,
 // un pronom soudé à son verbe ou détaché d'une espace est un ROUGE NOMMÉ, sans stock — le geste est
@@ -78,6 +80,7 @@ import { BOOKS, readText } from './_lib.mjs'
 import { cleDeSite, ecartDuVolet, phraseDeNaissance, remedeDeNaissance } from '../guards/lib/stock.mjs'
 import { SOUS_LOT, comptesParFamille, lireEntreesDeSite, naissanceEnPlace } from '../guards/lib/stockDeSites.mjs'
 import {
+  estLigneDeTable,
   estSeparateur,
   graphieDeChapitre,
   graphieDuFichier,
@@ -104,7 +107,6 @@ import { exemptionsFausses, mobilierDuDossier } from './lib/mobilier.mjs'
 import { sitesDeTitresSoudes } from './lib/titres-soudes.mjs'
 import { MARQUE, rupturesDeCycle, titresDeNiveau } from './lib/titres-de-niveau.mjs'
 import { EXEMPTIONS_MOBILIER } from '../guards/lib/mobilierExemptions.mjs'
-import { EXEMPTIONS_TITRES_DE_NIVEAU } from '../guards/lib/titresDeNiveauExemptions.mjs'
 import { sitesImperatifSoude } from '../guards/lib/imperatifSoude.mjs'
 import { PORTEURS } from '../guards/lib/porteursDesComptes.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
@@ -172,7 +174,7 @@ export function formeDeLigne1(ligne) {
  *  titre imprimé ? Ces noms polluent l'index et rendent la réf de chapitre illisible. */
 export const estNomDeSignet = (titre) => titre.startsWith('_') || /^sans titre$/i.test(titre.trim())
 
-/** La ligne DÉBARRASSÉE de ses ancres de page (une table ouverte par une ancre reste une table). */
+/** La ligne DÉBARRASSÉE de ses ancres de page. */
 const sansAncres = (ligne) => ligne.replace(ANCRE_PAGE, '')
 
 /**
@@ -191,7 +193,7 @@ export function comptesDeTables(texte) {
     bloc = []
   }
   for (const l of lignes) {
-    if (sansAncres(l).trim().startsWith('|')) bloc.push(sansAncres(l))
+    if (estLigneDeTable(l)) bloc.push(sansAncres(l))
     else clore()
   }
   clore()
@@ -474,26 +476,21 @@ export function titresSoudesAll(dossiers = dossiersFR(), aTitres = livresATitres
  * Les ROUGES de la famille `titre-de-niveau` d'UN dossier — PUR : chaque titre de niveau de carrière
  * hors forme canonique, à sa ligne, puis, si le dossier en porte et que le `niveauDeSection` de son
  * livre est la profondeur de la marque canonique ou plus, le dossier lui-même ; chaque rupture du
- * CYCLE de glyphes d'un fichier (`rupturesDeCycle`, #5362) hors `exemptions`, et chaque exemption du
- * dossier qui ne couvre pas exactement un titre. `{ fichier, ref }`.
+ * CYCLE de glyphes d'un fichier (`rupturesDeCycle`, #5362). `{ fichier, ref }`.
  * @param {string} dir @param {{ nom: string, texte: string }[]} fichiers @param {number} niveauDeSection
- * @param {{ fichier: string, ancre: RegExp }[]} [exemptions]
  * @returns {import('../guards/lib/stock.mjs').Site[]}
  */
-export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection, exemptions = EXEMPTIONS_TITRES_DE_NIVEAU) {
+export function titresDeNiveauDuDossier(dir, fichiers, niveauDeSection) {
   let porte = false
-  const couverts = new Map(exemptions.map((e) => [e, 0]))
   const out = fichiers.flatMap(({ nom, texte }) => {
     const fichier = `${dir}/${nom}`
     const titres = titresDeNiveau(texte)
     porte ||= titres.length > 0
-    const exempte = (l) => exemptions.some((e) => e.fichier === fichier && e.ancre.test(l) && couverts.set(e, couverts.get(e) + 1))
     return [
       ...titres.filter((t) => t.site).map((t) => ({ fichier, ref: `l.${t.ligne} hors forme : ${t.texte.trim().slice(0, 60)}` })),
-      ...rupturesDeCycle(texte, exempte).map((r) => ({ fichier, ref: `l.${r.ligne} ${r.motif} : ${r.texte.trim().slice(0, 60)}` })),
+      ...rupturesDeCycle(texte).map((r) => ({ fichier, ref: `l.${r.ligne} ${r.motif} : ${r.texte.trim().slice(0, 60)}` })),
     ]
   })
-  for (const [e, n] of couverts) if (e.fichier.startsWith(`${dir}/`) && n !== 1) out.push({ fichier: e.fichier, ref: `exemption qui couvre ${n} titre(s) pour 1 : ${e.ancre}` })
   if (porte && niveauDeSection >= MARQUE.length) out.push({ fichier: dir, ref: `niveauDeSection ${niveauDeSection} : un titre de niveau de carrière ${MARQUE} y ouvrirait une section` })
   return out
 }

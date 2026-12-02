@@ -102,7 +102,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(v.changeCost).toBe(200);
   });
 
-  it('cible de progression : le Niveau suivant exige la complétion (LDB 07 l.141)', () => {
+  it('cible de progression : le Niveau suivant exige la complétion (LDB 07 l.137)', () => {
     const v = buildAdvancementView(HORS_COMBAT, hero());
     const next = v.targets.find((t) => t.level === 2);
     expect(next).toBeTruthy();
@@ -120,7 +120,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(v.talents.length).toBeGreaterThan(0);
   });
 
-  it('changeCostFor : +100 PX vers une carrière d\'une autre Classe (LDB 07 l.148)', () => {
+  it('changeCostFor : +100 PX vers une carrière d\'une autre Classe (LDB 07 l.144)', () => {
     const v = buildAdvancementView(HORS_COMBAT, hero());
     // Agitateur = Citadins ; Artisan = Citadins (même Classe) ; Soldat = Guerriers.
     expect(v.changeCostFor('artisan')).toBe(v.changeCost);
@@ -161,7 +161,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
     expect(ambassadeur.skills.filter((r) => r.skill.id === 'savoir').every((r) => r.skill.spec)).toBe(true);
   });
 
-  it('la complétion compte les emplacements validés de la carrière, y compris le choix désigné. LDB 07 l.128', () => {
+  it('la complétion compte les emplacements validés de la carrière, y compris le choix désigné. LDB 07 l.124', () => {
     const etat = HORS_COMBAT;
     const soldat = hero({
       career: 'soldat',
@@ -184,7 +184,7 @@ describe('buildAdvancementView — coûts & in-carrière depuis careerLevels.jso
 // Issue #10 : les entités POSSÉDÉES (talents/compétences) sont appariées contre les emplacements
 // de carrière par id (+spec), plus par libellé round-trippé. Ces cas verrouillent le chemin de
 // match-possédé (faiblement couvert auparavant). Les libellés D'AFFICHAGE restent inchangés.
-describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.548 ; LDB 07 l.109)', () => {
+describe('buildAdvancementView — Maxi et coût d\'un emplacement « (Au choix) » (LDB 10 l.17-18, l.548 ; LDB 07 l.105)', () => {
   // Patrouilleur routier Niveau 3 : « Haine (Au choix) » ; FM 30 → Maxi 3.
   const haineAuChoix = (times: number) =>
     buildAdvancementView(HORS_COMBAT, hero({ career: 'patrouilleur-routier', careerLevel: 3, talents: [{ talentId: 'haine', spec: 'peau-verte', times }] }))

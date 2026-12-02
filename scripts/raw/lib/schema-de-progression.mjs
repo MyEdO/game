@@ -1,14 +1,19 @@
-// SCHÉMA DE PROGRESSION d'une Carrière (LDB 07 l.45, CRB `018 - Class and Careers.md` l.41) : la table
+// SCHÉMA DE PROGRESSION d'une Carrière (LDB 07 l.41, CRB `018 - Class and Careers.md` l.41) : la table
 // imprimée de ses dix Caractéristiques, chacune marquée du niveau de Carrière qui l'ouvre. SEULE
 // définition de sa FORME au `Source/` (#5362) ; ses consommateurs partagent celle-ci — la réparation
 // `scripts/raw/reparer-schemas-de-progression.mjs` l'écrit, la famille `schema-de-progression` de
-// `scripts/raw/check-source-tables.mjs` la juge. Module PUR, chargé tel quel par Node nu. Code du
+// `scripts/raw/check-source-tables.mjs` la juge, le cycle des titres de niveau
+// (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`) s'y remet au niveau 1 ; `tablesDeSchema` est
+// le SEUL parcours des schémas d'un texte. Module PUR, chargé tel quel par Node nu. Code du
 // détecteur : `scripts/guards/lib/corpusDesComptes.mts:124`.
 //
 // FORME CANONIQUE : la rangée des dix en-têtes, son séparateur, puis la rangée des marqueurs ; une
 // bannière imprimée dans la table (titre en bandeau, VDM `03` l.158, AA `04` l.181) la précède avec son
 // propre séparateur, et `parseTable` l'absorbe en `titre`. Marqueurs : `h` ou `H` tels qu'imprimés au
 // Niveau 1, `②`, `③`, `④` aux Niveaux 2, 3 et 4, cellule vide ailleurs.
+
+import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../../src/data/schemas/source/glyphes-de-niveau.ts'
+import { estLigneDeTable, parseTable, stripSpans } from '../../../src/data/schemas/source/decoupe.ts'
 
 /** @typedef {import('../../../src/data/schemas/source/decoupe.ts').TableParse} TableParse */
 
@@ -19,12 +24,6 @@ export const EN_TETES_DE_SCHEMA = /** @type {const} */ ([
   ['WS', 'BS', 'S', 'T', 'I', 'Ag', 'Dex', 'Int', 'WP', 'Fel'],
   ['WS', 'BS', 'S', 'T', 'I', 'Agi', 'Dex', 'Int', 'WP', 'Fel'],
 ])
-
-/** Glyphe imprimé du Niveau 1 (police `crossbatstfb`), tel que le livre le compose. */
-export const MARQUES_DE_NIVEAU_1 = /** @type {const} */ (['h', 'H'])
-
-/** Glyphe des Niveaux 2, 3 et 4 : l'icône vectorielle imprimée n'a aucun caractère, ce chiffre cerclé la dit. */
-export const GLYPHES_DE_NIVEAU = /** @type {const} */ ({ 2: '②', 3: '③', 4: '④' })
 
 /** Un marqueur tel que le relevé PDF le rend : glyphe du Niveau 1, niveau 2 à 4, ou rien.
  * @typedef {(typeof MARQUES_DE_NIVEAU_1)[number] | 2 | 3 | 4 | null} Marque
@@ -64,8 +63,9 @@ export function lireEnTetes(cellules) {
 /**
  * Une table est-elle un schéma de progression, en forme ou cassé : ses en-têtes, ou l'une de ses rangées
  * (en-tête imprimé sous les marqueurs, VDM `03` l.60), portent les dix en-têtes ; une autre rangée ne
- * porte que des marqueurs ; aucune cellule ne porte de chiffre — le profil d'un PNJ ou d'un prétiré,
- * aux mêmes en-têtes, porte des valeurs. PURE.
+ * porte que des marqueurs, ou rien quand l'extraction les a tous perdus (AA `06` l.428 à `5170b8afbb^`) ;
+ * aucune cellule ne porte de chiffre — le profil d'un PNJ ou d'un prétiré, aux mêmes en-têtes, porte des
+ * valeurs. PURE.
  * @param {TableParse} table
  * @returns {boolean}
  */
@@ -73,9 +73,30 @@ export function estSchemaDeProgression(table) {
   const rangees = [table.headers, ...table.rows]
   return (
     rangees.some((r) => lireEnTetes(r) != null) &&
-    rangees.some((r) => r.some((c) => c.trim() !== '') && r.every((c) => niveauDeCellule(c) !== undefined)) &&
+    rangees.some((r) => r.every((c) => niveauDeCellule(c) !== undefined)) &&
     !rangees.some((r) => r.some((c) => /[0-9]/.test(c)))
   )
+}
+
+/**
+ * Les tables de SCHÉMA d'un texte, en forme ou cassées (`estSchemaDeProgression`), dans l'ordre du
+ * fichier : index 0-based de leur première (`debut`) et dernière (`fin`) ligne de table contiguë, et la
+ * table parsée sans ses ancres. PURE.
+ * @param {string} texte
+ * @returns {{ debut: number, fin: number, table: TableParse }[]}
+ */
+export function tablesDeSchema(texte) {
+  const lignes = texte.split('\n')
+  const out = []
+  for (let i = 0; i < lignes.length; i += 1) {
+    if (!estLigneDeTable(lignes[i])) continue
+    let fin = i
+    while (fin + 1 < lignes.length && estLigneDeTable(lignes[fin + 1])) fin += 1
+    const table = parseTable(lignes.slice(i, fin + 1).map(stripSpans).join('\n'))
+    if (table && estSchemaDeProgression(table)) out.push({ debut: i, fin, table })
+    i = fin
+  }
+  return out
 }
 
 /**

@@ -1082,7 +1082,7 @@
     "id": "progression-saut-de-niveau",
     "type": "reglesOptionnelles",
     "label": "Sauts de Niveau de Carrière",
-    "ref": "LDB 07 l.144/152",
+    "ref": "LDB 07 l.140/148",
     "source": {
       "book": "livre-de-base",
       "page": 49
@@ -1090,13 +1090,13 @@
     "group": "Avancement",
     "kind": "flag",
     "default": false,
-    "hint": "Activez cette option pour sauter un ou plusieurs Niveaux vers un Niveau supérieur de la même Carrière. Si vous avez achevé votre Niveau actuel, l’option vous permet aussi d’entrer au même Niveau dans une autre Carrière de la même Classe. Par défaut, vous pouvez monter d’un seul Niveau après avoir achevé le Niveau actuel, redescendre ou entrer au premier Niveau d’une autre Carrière (LDB 07 l.141-152)."
+    "hint": "Activez cette option pour sauter un ou plusieurs Niveaux vers un Niveau supérieur de la même Carrière. Si vous avez achevé votre Niveau actuel, l’option vous permet aussi d’entrer au même Niveau dans une autre Carrière de la même Classe. Par défaut, vous pouvez monter d’un seul Niveau après avoir achevé le Niveau actuel, redescendre ou entrer au premier Niveau d’une autre Carrière (LDB 07 l.137-148)."
   },
   {
     "id": "progression-mentor",
     "type": "reglesOptionnelles",
     "label": "Mentor requis hors carrière",
-    "ref": "LDB 07 l.93",
+    "ref": "LDB 07 l.89",
     "source": {
       "book": "livre-de-base",
       "page": 48
@@ -1104,7 +1104,7 @@
     "group": "Avancement",
     "kind": "flag",
     "default": false,
-    "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.93). Le prix reste doublé. L’option est désactivée par défaut."
+    "hint": "Lorsque cette option est activée, un mentor doit être disponible pour acheter une Augmentation de Caractéristique ou de Compétence hors Carrière (LDB 07 l.89). Le prix reste doublé. L’option est désactivée par défaut."
   },
   {
     "id": "vents-tourbillonnants",

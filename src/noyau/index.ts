@@ -100,7 +100,7 @@ export type { Prix } from '../data/schemas/grammaire/mecanique';
 export { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/ref';
 export type { FlowDeScene } from '../data/schemas/defs-scenes/effets';
 export type { SujetDuJet } from '../data/schemas/grammaire/mecanique';
-export { parseTable } from '../data/schemas/source/decoupe';
+export { estLigneDeTable, parseTable } from '../data/schemas/source/decoupe';
 export { arena, buildScene } from './mapSpec';
 export { avecRencontres, type AuthoredEnemy } from './monde/encounterAuthoring';
 export {

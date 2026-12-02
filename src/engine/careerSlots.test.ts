@@ -64,7 +64,7 @@ const C1: (EmplacementsDuNiveau & Pick<CareerLevelData, 'characteristics'>)[] = 
   },
 ];
 
-describe('disponibilité par niveaux (LDB 07 l.47/80/107)', () => {
+describe('disponibilité par niveaux (LDB 07 l.43/76/103)', () => {
   it('skillSlots : cumul des niveaux ≤ courant ; talentSlots : niveau courant seul', () => {
     expect(skillSlots(C1, 1).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)']);
     expect(skillSlots(C1, 2).map((s) => s.entry)).toEqual(['Charme', 'Savoir (Au choix)', 'Ragot', 'Savoir (Au choix)']);
@@ -424,7 +424,7 @@ describe('`slotCovers` et `wildcardSpecs` lisent le catalogue passé (#5256)', (
   });
 });
 
-describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.86 ; CRB 018 l.65)', () => {
+describe('`competenceDeGain` : l’emplacement que désigne le `gain` du Niveau 1 de la carrière (LDB 07 l.82 ; CRB 018 l.65)', () => {
   const career = { id: idDeFixture('career', 'cs-carriere-de-gain') };
   const competence = (id: string) => ({ id: idDeFixture('skill', id) });
   const niveau = (level: number, skills: CareerLevelData['skills'], gain?: CareerLevelData['gain']): CareerLevelData => ({ ...careerLevels[0], career, level, skills, gain });

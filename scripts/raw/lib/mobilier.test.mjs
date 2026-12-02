@@ -92,6 +92,7 @@ test('sansJeton : une espace entre deux textes, rien en bord de ligne ; la cellu
   assert.equal(sansJeton('# V **EXAMPLE OUTCOMES**', 2, 'V'), '# **EXAMPLE OUTCOMES**')
   assert.equal(sansJeton('carry sceptres to XI indicate', 18, 'XI'), 'carry sceptres to indicate')
   assert.equal(sansJeton('| TITRE | V |', 10, 'V'), '| TITRE |   |')
+  assert.equal(sansJeton('<span id="page-160-0"></span>| TITRE | V |', 39, 'V'), '<span id="page-160-0"></span>| TITRE |   |')
   assert.equal(sansJeton('<span id="page-38-0"></span>II You may', 28, 'II'), '<span id="page-38-0"></span>You may')
   assert.throws(() => sansJeton('abc', 0, 'V'), /absent/)
 })

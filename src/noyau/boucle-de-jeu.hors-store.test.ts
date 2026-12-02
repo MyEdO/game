@@ -1385,17 +1385,17 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().xp).toBe(900);
   });
 
-  it('acheterLeTalent hors-carrière : refusé (LDB 07 l.97)', () => {
+  it('acheterLeTalent hors-carrière : refusé (LDB 07 l.93)', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().acheterLeTalent('h', { id: 'castagneur' }); // hors Niveau Agitateur
     expect(h0().talents.find((t) => t.talentId === 'castagneur')).toBeUndefined();
     expect(h0().xp).toBe(1000);
   });
 
-  it('changerDeCarriere : 200 (non complété) + 100 (autre Classe, LDB 07 l.148) ; niveau 1 imposé', () => {
+  it('changerDeCarriere : 200 (non complété) + 100 (autre Classe, LDB 07 l.144) ; niveau 1 imposé', () => {
     // Agitateur (Citadins) → Érudit (Lettrés) : 200 + 100 PX.
     set1(mkHero({ xp: 350 }));
-    banc.getState().changerDeCarriere('h', 'erudit', 2); // niveau ≠ 1 → refusé (LDB 07 l.148)
+    banc.getState().changerDeCarriere('h', 'erudit', 2); // niveau ≠ 1 → refusé (LDB 07 l.144)
     expect(h0().career).toBe('agitateur');
     banc.getState().changerDeCarriere('h', 'erudit', 1);
     expect(h0().career).toBe('erudit');
@@ -1410,7 +1410,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().xp).toBe(50);
   });
 
-  it('changerDeCarriere : monter au niveau suivant refusé tant que le niveau n\'est pas complété (LDB 07 l.141)', () => {
+  it('changerDeCarriere : monter au niveau suivant refusé tant que le niveau n\'est pas complété (LDB 07 l.137)', () => {
     set1(mkHero({ xp: 1000 }));
     banc.getState().changerDeCarriere('h', 'agitateur', 2);
     expect(h0().careerLevel).toBe(1); // refusé
@@ -1484,7 +1484,7 @@ describe('Avancement par PX (store) — câblage moteur', () => {
     expect(h0().xp).toBe(1000); // gratuit
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'criminels' });
     expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Criminels)')!.times).toBe(2);
-    expect(h0().xp).toBe(800); // 2ᵉ acquisition = 200 PX (LDB 07 l.109)
+    expect(h0().xp).toBe(800); // 2ᵉ acquisition = 200 PX (LDB 07 l.105)
     // Le slot étant désigné, une AUTRE spec est hors carrière → refusée (l.97).
     banc.getState().acheterLeTalent('h', { id: 'savoir-vivre', spec: 'nobles' });
     expect(h0().talents.find((t) => talentConcrete(t) === 'Savoir-vivre (Nobles)')).toBeUndefined();

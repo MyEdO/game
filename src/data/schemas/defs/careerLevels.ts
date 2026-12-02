@@ -9,7 +9,7 @@ import { raffinementDeCatalogue, ref, refOuSpec, type RefASpecialisation } from 
 export const file = 'careerLevels.json';
 export const famille = 'entite';
 
-/** LDB 07 l.45-47. */
+/** LDB 07 l.41-43. */
 const MARQUES_PAR_NIVEAU: Readonly<Record<number, number>> = { 1: 3, 2: 1, 3: 1, 4: 1 };
 
 const verifierLesNiveaux = raffinementDeCatalogue((lire) => {
@@ -40,7 +40,7 @@ const doc = document(
     career: ref('career'),
     level: z.number(),
     skills: z.array(avancement('skill')),
-    /** Compétence de gain, l'une des `skills` du Niveau 1. LDB 07 l.86 ; CRB 018 l.65 */
+    /** Compétence de gain, l'une des `skills` du Niveau 1. LDB 07 l.82 ; CRB 018 l.65 */
     gain: refOuSpec('skill', undefined, 'specOuChoixFacultatifs').optional(),
     talents: z.array(avancement('talent')),
     trappings: z.array(trappingRefSchema),
@@ -78,7 +78,7 @@ const doc = document(
     codex: { keys: ['careerLevels'] },
     edit: { dataset: 'careerLevels' },
   },
-  // LDB 07 l.30 ; LDB 07 l.45-47 ; LDB 07 l.86.
+  // LDB 07 l.26 ; LDB 07 l.41-43 ; LDB 07 l.82.
   {
     affinerEntree: (entree) =>
       entree.superRefine((v, ctx) => {

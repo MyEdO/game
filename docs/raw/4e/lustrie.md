@@ -262,20 +262,20 @@ Le renvoi *Up in Arms* page 56 vise [Personnages tiléens](creation.md#personnag
 
 Espèces : `Dwarf, Halfling, High Elf, Human, Wood Elf` (Lustria 82 l.126).
 
-Schéma de progression (VO). Le Source ne porte que les marqueurs `h` du Niveau 1 (Lustria 82 l.142-144) ; les marqueurs des Niveaux 2 à 4 sont des dessins vectoriels au PDF, absents de l'extraction, relevés au PDF p.194 par la forme des icônes de titre de niveau. Marqueurs : h = N1, ◆ cuivré = N2, ◆ argenté = N3, ◆ or = N4.
+Schéma de progression (VO), glyphes du `Source/` (Lustria 82 l.142-144) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4 (légende : `docs/raw/4e/carrieres.md`).
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |---|---|---|---|---|---|---|---|---|---|
-|  |  |  | h | ◆ argenté |  | ◆ or | h | ◆ cuivré | h |
+|  |  |  | h | ③ |  | ④ | h | ② | h |
 
 Parcours de Carrière recopié verbatim (VO) :
 
 | Niveau | Skills | Talents | Trappings | Réf |
 |---|---|---|---|---|
-| Translator — Brass 4 | Bribery, Charm, Dodge, Gossip, Haggle, *Language (Any)*, Melee (Basic), Perception, Research, Secret Signs (Any) | Linguistics, Lip Reading, Read/Write, Speedreader | Magnifying Glass, Phrase Book | Lustria 82 l.148-154 |
-| Interpreter — Silver 1 | Charm Animal, Consume Alcohol, Cool, Evaluate, Language (Any), Navigation | Briber, Dealmaker, Etiquette (Any), Supportive | Amulet, Clothing (In a Local Style), Deck of Cards | Lustria 82 l.156-162 |
-| Polyglot — Silver 3 | Art (Any), Intimidate, Language (Any), Outdoor Survival | Acute Sense (Hearing), Blather, Bookish, Mimic | Book (Cryptography) | Lustria 82 l.164-170 |
-| Polymath — Silver 5 | Language (Any), Lore (Any) | Impassioned Zeal, Numismatics, Perfect Pitch, Tower of Memories | Impressive personal library | Lustria 82 l.172-178 |
+| h Translator — Brass 4 | Bribery, Charm, Dodge, Gossip, Haggle, *Language (Any)*, Melee (Basic), Perception, Research, Secret Signs (Any) | Linguistics, Lip Reading, Read/Write, Speedreader | Magnifying Glass, Phrase Book | Lustria 82 l.148-154 |
+| ② Interpreter — Silver 1 | Charm Animal, Consume Alcohol, Cool, Evaluate, Language (Any), Navigation | Briber, Dealmaker, Etiquette (Any), Supportive | Amulet, Clothing (In a Local Style), Deck of Cards | Lustria 82 l.156-162 |
+| ③ Polyglot — Silver 3 | Art (Any), Intimidate, Language (Any), Outdoor Survival | Acute Sense (Hearing), Blather, Bookish, Mimic | Book (Cryptography) | Lustria 82 l.164-170 |
+| ④ Polymath — Silver 5 | Language (Any), Lore (Any) | Impassioned Zeal, Numismatics, Perfect Pitch, Tower of Memories | Impressive personal library | Lustria 82 l.172-178 |
 
 **Génération** (Lustria 82 l.200-206) :
 
@@ -301,20 +301,20 @@ Défaut au Source : `We mean you know harm` (Lustria 82 l.194).
 
 Espèces : `High Elf, Human, Wood Elf` (Lustria 82 l.210).
 
-Schéma de progression (VO). Le Source ne porte que les marqueurs `h` du Niveau 1 (Lustria 82 l.226-228) ; les marqueurs des Niveaux 2 à 4 sont des dessins vectoriels au PDF, absents de l'extraction, relevés au PDF p.196 par la forme des icônes de titre de niveau. Marqueurs : h = N1, ◆ cuivré = N2, ◆ argenté = N3, ◆ or = N4.
+Schéma de progression (VO), glyphes du `Source/` (Lustria 82 l.226-228) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4 (légende : `docs/raw/4e/carrieres.md`).
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |---|---|---|---|---|---|---|---|---|---|
-|  |  |  | ◆ or | h | h |  | ◆ cuivré | h | ◆ argenté |
+|  |  |  | ④ | h | h |  | ② | h | ③ |
 
 Parcours de Carrière recopié verbatim (VO) :
 
 | Niveau | Skills | Talents | Trappings | Réf |
 |---|---|---|---|---|
-| Visionary — Brass 2 | Charm Animal, Dodge, *Intuition*, Navigation, Outdoor Survival, Perception, Ranged (Throwing), Ride (Any), Secret Signs (Lizardman), Track | Coolheaded, Detect Artefact, Second Sight, Sixth Sense | Quarterstaff | Lustria 82 l.232-238 |
-| Oracle — Brass 5 | Animal Care, Animal Training, Cool, Evaluate, Intimidate, Melee (Polearm) | Magical Sense, Orientation, Roughrider, Sure Shot | Divining Rod, Javelin, Mask of the Old Ones | Lustria 82 l.240-246 |
-| Priest of the Old Ones — Silver 2 | Heal, Language (Magick), Leadership, Lore (Magic) | Arcane Magic (Beasts or Heavens), Petty Magic, Luck, Read/Write | Collection of Feathers and Amulets | Lustria 82 l.248-254 |
-| Polymath — Silver 5 | Channelling (*Azyr* or *Ghur*), Lore (Old Ones) | Aethyric Attunement, Instinctive Diction, Pure Soul, War Wizard | Recovered Magical Item | Lustria 82 l.256-262 |
+| h Visionary — Brass 2 | Charm Animal, Dodge, *Intuition*, Navigation, Outdoor Survival, Perception, Ranged (Throwing), Ride (Any), Secret Signs (Lizardman), Track | Coolheaded, Detect Artefact, Second Sight, Sixth Sense | Quarterstaff | Lustria 82 l.232-238 |
+| ② Oracle — Brass 5 | Animal Care, Animal Training, Cool, Evaluate, Intimidate, Melee (Polearm) | Magical Sense, Orientation, Roughrider, Sure Shot | Divining Rod, Javelin, Mask of the Old Ones | Lustria 82 l.240-246 |
+| ③ Priest of the Old Ones — Silver 2 | Heal, Language (Magick), Leadership, Lore (Magic) | Arcane Magic (Beasts or Heavens), Petty Magic, Luck, Read/Write | Collection of Feathers and Amulets | Lustria 82 l.248-254 |
+| ④ Polymath — Silver 5 | Channelling (*Azyr* or *Ghur*), Lore (Old Ones) | Aethyric Attunement, Instinctive Diction, Pure Soul, War Wizard | Recovered Magical Item | Lustria 82 l.256-262 |
 
 **Génération** (Lustria 82 l.282-288) :
 
@@ -340,20 +340,20 @@ Défaut au Source : le niveau 4 s'intitule `Polymath — Silver 5` (Lustria 82 l
 
 Espèces : `Dwarf, Halfling, High Elf, Human, Wood Elf` (Lustria 82 l.292).
 
-Schéma de progression (VO). Le Source ne porte que les marqueurs `h` du Niveau 1 (Lustria 82 l.310-312) ; les marqueurs des Niveaux 2 à 4 sont des dessins vectoriels au PDF, absents de l'extraction, relevés au PDF p.198 par la forme des icônes de titre de niveau. Marqueurs : h = N1, ◆ cuivré = N2, ◆ argenté = N3, ◆ or = N4.
+Schéma de progression (VO), glyphes du `Source/` (Lustria 82 l.310-312) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4 (légende : `docs/raw/4e/carrieres.md`).
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |---|---|---|---|---|---|---|---|---|---|
-|  |  | ◆ argenté | h | ◆ cuivré | ◆ or |  | h | h |  |
+|  |  | ③ | h | ② | ④ |  | h | h |  |
 
 Parcours de Carrière recopié verbatim (VO) :
 
 | Niveau | Skills | Talents | Trappings | Réf |
 |---|---|---|---|---|
-| Subsister — Brass 1 | Cool, Dodge, Endurance, Heal, Intuition, Melee (Basic), *Outdoor Survival*, Perception, Stealth (Rural), Swim | Hardy, Sixth Sense, Stone Soup, Tenacious | Hand Weapon | Lustria 82 l.316-322 |
-| Survivalist — Brass 4 | Consume Alcohol, Intimidate, Lore (Local), Navigation, Ranged (Any), Set Trap | Field Dressing, Implacable, Iron Jaw, Resistance (Any) | Bedroll, Rope, Sling with Ammunition, Sturdy Boots, Waterskin | Lustria 82 l.324-330 |
-| Wild Whisperer — Brass 5 | Athletics, Charm Animal, Secret Signs (Ranger), Track | Hunter's Eye, Menacing, Orientation, Trapper | Animal Traps, Repertoire of Bird Calls | Lustria 82 l.332-338 |
-| Wilderness Instructor — Silver 3 | Animal Care, Leadership | Acute Sense (Hearing), Careful Strike, Iron Will, Well-prepared | Antitoxin Kit, Bandage, Extra Day of Rations, Map | Lustria 82 l.340-346 |
+| h Subsister — Brass 1 | Cool, Dodge, Endurance, Heal, Intuition, Melee (Basic), *Outdoor Survival*, Perception, Stealth (Rural), Swim | Hardy, Sixth Sense, Stone Soup, Tenacious | Hand Weapon | Lustria 82 l.316-322 |
+| ② Survivalist — Brass 4 | Consume Alcohol, Intimidate, Lore (Local), Navigation, Ranged (Any), Set Trap | Field Dressing, Implacable, Iron Jaw, Resistance (Any) | Bedroll, Rope, Sling with Ammunition, Sturdy Boots, Waterskin | Lustria 82 l.324-330 |
+| ③ Wild Whisperer — Brass 5 | Athletics, Charm Animal, Secret Signs (Ranger), Track | Hunter's Eye, Menacing, Orientation, Trapper | Animal Traps, Repertoire of Bird Calls | Lustria 82 l.332-338 |
+| ④ Wilderness Instructor — Silver 3 | Animal Care, Leadership | Acute Sense (Hearing), Careful Strike, Iron Will, Well-prepared | Antitoxin Kit, Bandage, Extra Day of Rations, Map | Lustria 82 l.340-346 |
 
 **Génération** (Lustria 82 l.356-362) :
 
@@ -379,20 +379,20 @@ Défaut au Source : « If a Player generates a Survivalist » (Lustria 82 l.360)
 
 Espèces : `Dwarf, Halfling, High Elf, Human, Wood Elf` (Lustria 82 l.388).
 
-Schéma de progression (VO). Le Source ne porte que les marqueurs `h` du Niveau 1 (Lustria 82 l.396-398) ; les marqueurs des Niveaux 2 à 4 sont des dessins vectoriels au PDF, absents de l'extraction, relevés au PDF p.200 par la forme des icônes de titre de niveau. Marqueurs : h = N1, ◆ cuivré = N2, ◆ argenté = N3, ◆ or = N4.
+Schéma de progression (VO), glyphes du `Source/` (Lustria 82 l.396-398) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4 (légende : `docs/raw/4e/carrieres.md`).
 
 | WS | BS | S | T | I | Ag | Dex | Int | WP | Fel |
 |---|---|---|---|---|---|---|---|---|---|
-|  |  |  | ◆ cuivré | h | h |  | h | ◆ argenté | ◆ or |
+|  |  |  | ② | h | h |  | h | ③ | ④ |
 
 Parcours de Carrière recopié verbatim (VO) :
 
 | Niveau | Skills | Talents | Trappings | Réf |
 |---|---|---|---|---|
-| Pioneer — Brass 3 | Climb, Cool, Endurance, Melee (Basic), *Navigation,* Outdoor Survival, Perception, Row, Sail (Any), Swim | Fleet Footed, Orientation, Strider (Any), Tenacious | Cooking Pot, Machete, Sturdy Boots, Walking Stick, Waterskin | Lustria 82 l.402-408 |
-| Trailblazer — Silver 1 | Athletics, Gossip, Ranged (Blackpowder), Ride (Horse), Stealth (Rural), Trade (Cartographer) | Acute Sense (Sight), Jump Up, Rover, Scale Sheer Surface | Chalk, Map, Pistol with 10 Shots, Telescope | Lustria 82 l.410-416 |
-| Pacesetter — Silver 2 | Bribery, Dodge, Drive, Research | Flee!, Hardy, Seasoned Traveller, Sprinter | Bedroll, Grappling Hook, Trade Tools (Navigator) | Lustria 82 l.418-424 |
-| Expedition Leader — Gold 1 | Evaluate, Leadership | Dealmaker, Etiquette (Soldiers), Inspiring, Read/Write | Company of Explorers, Riding Horse with Saddle and Tack, Tent, Walking Cane | Lustria 82 l.426-432 |
+| h Pioneer — Brass 3 | Climb, Cool, Endurance, Melee (Basic), *Navigation,* Outdoor Survival, Perception, Row, Sail (Any), Swim | Fleet Footed, Orientation, Strider (Any), Tenacious | Cooking Pot, Machete, Sturdy Boots, Walking Stick, Waterskin | Lustria 82 l.402-408 |
+| ② Trailblazer — Silver 1 | Athletics, Gossip, Ranged (Blackpowder), Ride (Horse), Stealth (Rural), Trade (Cartographer) | Acute Sense (Sight), Jump Up, Rover, Scale Sheer Surface | Chalk, Map, Pistol with 10 Shots, Telescope | Lustria 82 l.410-416 |
+| ③ Pacesetter — Silver 2 | Bribery, Dodge, Drive, Research | Flee!, Hardy, Seasoned Traveller, Sprinter | Bedroll, Grappling Hook, Trade Tools (Navigator) | Lustria 82 l.418-424 |
+| ④ Expedition Leader — Gold 1 | Evaluate, Leadership | Dealmaker, Etiquette (Soldiers), Inspiring, Read/Write | Company of Explorers, Riding Horse with Saddle and Tack, Tent, Walking Cane | Lustria 82 l.426-432 |
 
 **Génération** (Lustria 82 l.450-456) :
 

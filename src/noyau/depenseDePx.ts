@@ -16,13 +16,13 @@ import { nomDe } from '../engine/nom';
 
 
 /** La règle optionnelle de progression `id` vaut-elle pour `hero` : active, et applicable à son modèle
- *  (`ModeleDeProgression.reglesOptionnelles`) ? LDB 07 l.93, l.144 */
+ *  (`ModeleDeProgression.reglesOptionnelles`) ? LDB 07 l.89, l.140 */
 export function regleDeProgression(hero: Combatant, id: 'progression-mentor' | 'progression-saut-de-niveau'): boolean {
   return rule(id) === true && modeleDe(hero).reglesOptionnelles;
 }
 
 /** Une Augmentation hors carrière de `hero` exige-t-elle un mentor absent (règle `progression-mentor`, flag de partie
- *  `mentor`) ? Lu par `refusDAugmentation`. LDB 07 l.93 */
+ *  `mentor`) ? Lu par `refusDAugmentation`. LDB 07 l.89 */
 function mentorRequis(s: Pick<Jeu, 'flags'>, hero: Combatant, inCareer: boolean): boolean {
   return mentorBlocks(inCareer, regleDeProgression(hero, 'progression-mentor'), !!s.flags['mentor']);
 }
@@ -54,7 +54,7 @@ export function refusDePx(hero: Combatant, cost: number): string | null {
 /** Refus de la prochaine Augmentation de `cible` (`what` : son libellé) : combat (`refusDepensePx`), mentor absent
  *  (`mentorRequis`), Compétence avancée fermée hors carrière, chiffrage (`coutDeLAugmentation`, remise `remise`
  *  comprise), puis PX — ou `null`. Verdict UNIQUE d'`acheterLaCaracteristique`, d'`acheterLaCompetence` et de la vue
- *  d'avancement. LDB 07 l.93 ; CRB 018 l.69 */
+ *  d'avancement. LDB 07 l.89 ; CRB 018 l.69 */
 export function refusDAugmentation(
   s: Pick<Jeu, 'battle' | 'flags'>, hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, what: string, remise = 0,
 ): string | null {
@@ -96,7 +96,7 @@ function especeFermee(hero: Combatant, careerId: string): boolean {
 }
 
 /** Contexte d'un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : niveau courant validé (fourni par
- *  l'appelant), même Classe, niveau cible existant, Saut de Niveau (`regleDeProgression`). LDB 07 l.141-152 */
+ *  l'appelant), même Classe, niveau cible existant, Saut de Niveau (`regleDeProgression`). LDB 07 l.137-148 */
 export function contexteDeChangement(hero: Combatant, newCareer: string, newLevel: number, completed: boolean): CareerChangeContext {
   return {
     completed,

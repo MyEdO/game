@@ -109,7 +109,7 @@ describe('Change Career et Advance Career : des Endeavours, à l’intermède se
     expect([lui(banc).career, lui(banc).xp, restantes(banc)]).toEqual(['soldat-5e', 1000, accordees(banc)]);
   });
 
-  it('héros 4e hors intermède : le changement de carrière reste un geste de fiche (LDB 07 l.141)', () => {
+  it('héros 4e hors intermède : le changement de carrière reste un geste de fiche (LDB 07 l.137)', () => {
     const banc = bancDe(heros('soldat'));
     const cible = careers.find((c) => c.id !== 'soldat' && !c.id.endsWith('-5e') && c.class?.id === 'guerriers' && c.races?.includes('humain'))!.id;
     banc.actions.changerDeCarriere(lui(banc).id, cible, 1);

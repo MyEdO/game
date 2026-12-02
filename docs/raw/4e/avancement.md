@@ -26,11 +26,11 @@ Ce fichier couvre tout ce qui concerne **l'acquisition et la dépense de Points 
 ## Vue d'ensemble
 
 > « La Carrière de votre Personnage va influer sur son gain en expérience. Chaque Carrière propose trois formes d'Augmentation : *Augmentation de Caractéristique, Augmentation de Compétence* et *Augmentation de Talent* – chacune d'entre elles étant acquise avec des Points d'Expérience (PX). Vous pouvez également utiliser des PX pour Changer de Carrière. Votre Niveau de Carrière détermine quels sont les Caractéristiques, Compétences et Talents disponibles pour vous. »
-> — LDB 07 l.41
+> — LDB 07 l.37
 
 Les trois formes d'Augmentation partagent le même principe : chaque Augmentation ajoute +1 et coûte un nombre de PX qui dépend du nombre d'Augmentations déjà achetées pour cet élément précis. Les coûts de Caractéristique et de Compétence sont dans le même tableau (à des colonnes différentes) ; les Talents suivent une formule linéaire séparée.
 
-**Sources RAW** : `LDB 07 l.41`
+**Sources RAW** : `LDB 07 l.37`
 
 ---
 
@@ -76,7 +76,7 @@ Un Homme de main est un membre permanent du groupe (Mercenaire, compagnon, ami, 
 
 ## Coût des Augmentations — table verbatim
 
-Table copiée verbatim depuis `LDB 07 l.55-74` (colonne « Augmentations » = nombre d'Augmentations **déjà achetées** pour cet élément avant d'acheter la prochaine) :
+Table copiée verbatim depuis `LDB 07 l.51-70` (colonne « Augmentations » = nombre d'Augmentations **déjà achetées** pour cet élément avant d'acheter la prochaine) :
 
 | Augmentations déjà achetées | Coût Caractéristiques (PX) | Coût Compétences (PX) |
 |---|---|---|
@@ -97,23 +97,23 @@ Table copiée verbatim depuis `LDB 07 l.55-74` (colonne « Augmentations » = no
 | 71 et + | 520 | 440 |
 
 > « Les Augmentations coûtent 25 PX chacune, et ce sera le cas pour chaque Point acquis, tant que votre nombre précédent d'Augmentation est compris entre 0 et 5. »
-> — LDB 07 l.51
+> — LDB 07 l.47
 
-**Sources RAW** : `LDB 07 l.55-74`
+**Sources RAW** : `LDB 07 l.51-70`
 
-**Aucun plafond maximum** : le LDB précise explicitement qu'aucune limite au nombre d'Augmentations n'est imposée, « même si les niveaux les plus élevés se révèlent extrêmement onéreux » (`LDB 07 l.53`).
+**Aucun plafond maximum** : le LDB précise explicitement qu'aucune limite au nombre d'Augmentations n'est imposée, « même si les niveaux les plus élevés se révèlent extrêmement onéreux » (`LDB 07 l.49`).
 
 ---
 
 ## Augmentation de Caractéristique
 
 > « Le coût en PX d'une Augmentation de Caractéristique est indiqué dans le tableau de Coût des Augmentations de Caractéristique et Compétence, et dépend du nombre d'Augmentations de Caractéristique déjà achetées pour cette dernière. »
-> — LDB 07 l.49
+> — LDB 07 l.45
 
 > « Chaque Augmentation de Caractéristique ajoute +1 à la Caractéristique associée. »
-> — LDB 07 l.51
+> — LDB 07 l.47
 
-**Disponibilité** par Niveau de Carrière (schéma de progression, `LDB 07 l.45-47`) :
+**Disponibilité** par Niveau de Carrière (schéma de progression, `LDB 07 l.41-43`) :
 
 - **Niveau 1** : les 3 Caractéristiques marquées `h` (icône de base).
 - **Niveau 2** : + la Caractéristique marquée d'un symbole cuivré.
@@ -122,9 +122,9 @@ Table copiée verbatim depuis `LDB 07 l.55-74` (colonne « Augmentations » = no
 
 Les Caractéristiques des niveaux inférieurs restent disponibles aux niveaux supérieurs (cumul ascendant). Les Caractéristiques non disponibles peuvent être achetées hors carrière au double du coût.
 
-> **Note** : le Tir (CT) et le Combat (CC) sont historiquement appelés « Capacités » mais sont bien des Caractéristiques et s'augmentent au même coût. (`LDB 07 l.76`)
+> **Note** : le Tir (CT) et le Combat (CC) sont historiquement appelés « Capacités » mais sont bien des Caractéristiques et s'augmentent au même coût. (`LDB 07 l.72`)
 
-**Sources RAW** : `LDB 07 l.45-76`
+**Sources RAW** : `LDB 07 l.41-72`
 
 **Voir aussi** : [`carrieres.md`](carrieres.md) pour la structure du Schéma de Progression par Carrière.
 
@@ -135,16 +135,16 @@ Les Caractéristiques des niveaux inférieurs restent disponibles aux niveaux su
 ## Augmentation de Compétence
 
 > « Le coût en PX d'une Augmentation de Compétence est indiqué dans le tableau de Coût des Augmentations de Caractéristiques et Compétences, et dépend du nombre d'Augmentations de Compétence que vous avez déjà achetées pour lui attribuer. »
-> — LDB 07 l.82
+> — LDB 07 l.78
 
 > « Chaque Augmentation de Compétence ajoute +1 à votre niveau de Compétences. Ainsi, si vous avez acheté 9 Augmentations en Discrétion et que votre Discrétion était de 31, votre Discrétion atteint donc 40. Les 5 premières Augmentations vous coûtent 10 PX chacune, et les 4 suivantes 15 PX. »
-> — LDB 07 l.84
+> — LDB 07 l.80
 
-**Disponibilité** : les Compétences de tous les Niveaux de Carrière **jusqu'au courant inclus** sont accessibles. Un personnage au Niveau 3 peut augmenter les Compétences des Niveaux 1, 2 et 3 (`LDB 07 l.80`). Chaque Spécialisation est une Compétence distincte (LDB 09 l.44).
+**Disponibilité** : les Compétences de tous les Niveaux de Carrière **jusqu'au courant inclus** sont accessibles. Un personnage au Niveau 3 peut augmenter les Compétences des Niveaux 1, 2 et 3 (`LDB 07 l.76`). Chaque Spécialisation est une Compétence distincte (LDB 09 l.44).
 
-> **Note** : une des Compétences du 1er Niveau de Carrière est écrite en italique — c'est la Compétence de Carrière « que vous utiliserez pour Gagner de l'argent » (`LDB 07 l.86`).
+> **Note** : une des Compétences du 1er Niveau de Carrière est écrite en italique — c'est la Compétence de Carrière « que vous utiliserez pour Gagner de l'argent » (`LDB 07 l.82`).
 
-**Sources RAW** : `LDB 07 l.79-88`
+**Sources RAW** : `LDB 07 l.75-84`
 
 **Voir aussi** : [`competences.md`](competences.md) pour la définition des Compétences et la règle des Spécialisations.
 
@@ -155,20 +155,20 @@ Les Caractéristiques des niveaux inférieurs restent disponibles aux niveaux su
 ## Augmentations hors carrière (coût doublé)
 
 > « Si le MJ est d'accord, cela ne pose aucun problème, mais, dans ce cas, le coût en est doublé. De plus, le MJ peut exiger que vous trouviez un mentor qui puisse vous enseigner cette formation inhabituelle. »
-> — LDB 07 l.93
+> — LDB 07 l.89
 
 > « Les Augmentations de Caractéristique et de Compétence hors Carrière coûtent le double de PX indiqués dans le Tableau de Coût des Augmentations de Caractéristique et Compétence. »
-> — LDB 07 l.95
+> — LDB 07 l.91
 
 > « Normalement, il n'est pas possible d'acheter des Talents hors Carrière avec des PX, même si les Activités Entraînement et Apprentissage particulier du Chapitre 6 offrent la possibilité d'en acheter comme s'il s'agissait d'Augmentations de Carrière et permettent également d'apprendre des Talents hors Carrière. »
-> — LDB 07 l.97
+> — LDB 07 l.93
 
 Résumé :
 - **Caractéristiques hors carrière** : coût × 2 (avec accord du MJ, éventuellement mentor requis).
 - **Compétences hors carrière** : coût × 2 (avec accord du MJ, éventuellement mentor requis).
 - **Talents hors carrière** : **impossibles** avec des PX en jeu normal. Les Activités **Entraînement** et **Apprentissage particulier** (ch. 6) constituent l'exception.
 
-**Sources RAW** : `LDB 07 l.92-97`
+**Sources RAW** : `LDB 07 l.88-93`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementaugmentations-hors-carriere-cout-double)
 
@@ -177,10 +177,10 @@ Résumé :
 ## Augmentation de Talent
 
 > « Les Augmentations de Talent coûtent 100 PX + 100 PX par Augmentation déjà achetée pour ce Talent. »
-> — LDB 07 l.109
+> — LDB 07 l.105
 
 > « La première fois que vous achetez un nouveau Talent (pour 100 PX), cela vous donne accès aux règles spéciales de ce Talent. Si vous achetez un Talent à plusieurs reprises (il vous en coûtera 200 PX la deuxième fois et 300 PX la troisième fois), vous aurez accès aux capacités supplémentaires indiquées dans la description du Talent. »
-> — LDB 07 l.111
+> — LDB 07 l.107
 
 Formule : **coût de la N+1ᵉ acquisition = 100 × (N + 1)** où N = nombre d'acquisitions déjà faites.
 
@@ -191,14 +191,14 @@ Formule : **coût de la N+1ᵉ acquisition = 100 × (N + 1)** où N = nombre d'a
 | 3ᵉ | 300 PX |
 | Nᵉ | N × 100 PX |
 
-**Disponibilité** : les Talents ne sont disponibles **qu'au Niveau de Carrière où ils sont listés** (`LDB 07 l.107`). Un personnage Niveau 3 ne peut acheter que les Talents du Niveau 3 (pas des niveaux inférieurs déjà franchis).
+**Disponibilité** : les Talents ne sont disponibles **qu'au Niveau de Carrière où ils sont listés** (`LDB 07 l.103`). Un personnage Niveau 3 ne peut acheter que les Talents du Niveau 3 (pas des niveaux inférieurs déjà franchis).
 
 > « Les Talents ne sont disponibles que lorsque vous avez atteint le niveau de Carrière où ils sont indiqués. Ainsi, si vous êtes un Apothicaire de Renom, vous ne pouvez acheter que les Talents indiqués sous Apothicaire de Renom et pas ceux indiqués sous Apprenti Apothicaire, Apothicaire ou Maître Apothicaire. »
-> — LDB 07 l.107
+> — LDB 07 l.103
 
-> **Note** : certains Talents ne peuvent pas être achetés plusieurs fois — voir la description de chaque Talent. (`LDB 07 l.113`)
+> **Note** : certains Talents ne peuvent pas être achetés plusieurs fois — voir la description de chaque Talent. (`LDB 07 l.109`)
 
-**Sources RAW** : `LDB 07 l.104-113`
+**Sources RAW** : `LDB 07 l.100-109`
 
 **Voir aussi** : [`talents.md`](talents.md) pour la liste des Talents et les restrictions de multi-achat.
 
@@ -209,15 +209,15 @@ Formule : **coût de la N+1ᵉ acquisition = 100 × (N + 1)** où N = nombre d'a
 ## Compléter un Niveau de Carrière
 
 > « Compléter une Carrière signifie que vous maîtrisez votre vocation actuelle et que vous êtes prêt à en embrasser une nouvelle. »
-> — LDB 07 l.126
+> — LDB 07 l.122
 
-Pour compléter un Niveau de Carrière, il faut (`LDB 07 l.128`) :
+Pour compléter un Niveau de Carrière, il faut (`LDB 07 l.124`) :
 
 1. Avoir le nombre d'Augmentations requis **dans toutes les Caractéristiques de Carrière** disponibles à ce Niveau.
 2. Avoir le même nombre d'Augmentations dans **au moins 8 des Compétences** disponibles (cumulées jusqu'au Niveau courant).
 3. Posséder **au moins 1 Talent** du Niveau courant.
 
-**Table des Augmentations requises** (verbatim `LDB 07 l.130-135`) :
+**Table des Augmentations requises** (verbatim `LDB 07 l.126-131`) :
 
 | Niveau | Augmentations requises (par Caractéristique et Compétence) |
 |---|---|
@@ -226,9 +226,9 @@ Pour compléter un Niveau de Carrière, il faut (`LDB 07 l.128`) :
 | 3 | 15 |
 | 4 | 20 |
 
-> **Note** : achever un Niveau n'oblige pas à changer de Carrière. On peut rester au Niveau 1 indéfiniment si on le souhaite. (`LDB 07 l.137`)
+> **Note** : achever un Niveau n'oblige pas à changer de Carrière. On peut rester au Niveau 1 indéfiniment si on le souhaite. (`LDB 07 l.133`)
 
-**Sources RAW** : `LDB 07 l.125-137`
+**Sources RAW** : `LDB 07 l.121-133`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementcompleter-un-niveau-de-carriere)
 
@@ -237,20 +237,20 @@ Pour compléter un Niveau de Carrière, il faut (`LDB 07 l.128`) :
 ## Changer de Niveau au sein de la même Carrière
 
 > « Si vous avez achevé votre Niveau de Carrière actuel, vous pouvez passer au Niveau de Carrière suivant, ou à n'importe quel Niveau de Carrière inférieur pour 100 PX. Donc, si vous avez achevé Chasseur (Chasseur Niveau 2), vous pouvez passer à Pisteur (Chasseur Niveau 3) ou à Traqueur (Chasseur Niveau 1) pour 100 PX, mais pas à Maître de la Chasse (Chasseur Niveau 4). »
-> — LDB 07 l.141
+> — LDB 07 l.137
 
 Règles précises :
 
 - **Niveau suivant** : possible uniquement si le Niveau actuel est **complété** ; coût 100 PX.
 - **Niveau inférieur** : toujours possible pour 100 PX (sans condition de complétion).
-- **Saut de Niveau** (sauter un Niveau) : normalement **interdit** sauf avec l'accord du MJ, justifié par des événements narratifs (`LDB 07 l.144`).
+- **Saut de Niveau** (sauter un Niveau) : normalement **interdit** sauf avec l'accord du MJ, justifié par des événements narratifs (`LDB 07 l.140`).
 
 > « Avec l'accord du MJ, vous pouvez également sauter des Niveaux de Carrière, fait normalement expliqué par des événements dans le jeu. »
-> — LDB 07 l.144
+> — LDB 07 l.140
 
-Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 200 PX sinon (`LDB 07 l.144`).
+Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 200 PX sinon (`LDB 07 l.140`).
 
-**Sources RAW** : `LDB 07 l.140-143`, `LDB 07 l.144`
+**Sources RAW** : `LDB 07 l.136-139`, `LDB 07 l.140`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementchanger-de-niveau-au-sein-de-la-meme-carriere)
 
@@ -259,12 +259,12 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 ## Changer pour une Nouvelle Carrière
 
 > « Si vous avez achevé votre Niveau de Carrière actuel, vous pouvez faire vos débuts au premier Niveau d'une autre Carrière de votre Classe pour 100 PX, ou pour 200 PX si vous n'avez pas achevé votre Niveau de Carrière actuel. Si vous voulez commencer le premier Niveau d'une Carrière d'une Classe différente, il vous en coûtera 100 PX supplémentaires. »
-> — LDB 07 l.148
+> — LDB 07 l.144
 
 > « votre MJ pourra vous demander de justifier tout changement de Carrière par des événements qui se produiront en cours de jeu »
-> — LDB 07 l.150
+> — LDB 07 l.146
 
-**Cas particulier — même Niveau dans une autre Carrière** : si le Niveau actuel est achevé et avec l'accord du MJ, il est possible de rejoindre le même Niveau de Carrière d'une autre Carrière de la même Classe pour 100 PX (`LDB 07 l.152`). Restrictions : certaines Carrières exigent les bases préalables (ex. Sorcier) ; les Talents des Niveaux non parcourus ne sont pas disponibles.
+**Cas particulier — même Niveau dans une autre Carrière** : si le Niveau actuel est achevé et avec l'accord du MJ, il est possible de rejoindre le même Niveau de Carrière d'une autre Carrière de la même Classe pour 100 PX (`LDB 07 l.148`). Restrictions : certaines Carrières exigent les bases préalables (ex. Sorcier) ; les Talents des Niveaux non parcourus ne sont pas disponibles.
 
 **Activité « Changement de Carrière »** : entre deux aventures, le changement peut aussi s'effectuer via l'Activité Changement de Carrière (`LDB 23 l.104`).
 
@@ -274,7 +274,7 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 - Même Classe : coût de base (100 ou 200 PX selon complétion).
 - Classe différente : +100 PX.
 
-**Sources RAW** : `LDB 07 l.148-152`
+**Sources RAW** : `LDB 07 l.144-148`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementchanger-pour-une-nouvelle-carriere)
 
@@ -282,7 +282,7 @@ Coût d'un saut accordé par le MJ : 100 PX si le Niveau courant est achevé, 20
 
 ## Table de synthèse des coûts de Carrière
 
-Verbatim depuis `LDB 07 l.156-163` (tableau « Coût des Changements de Carrière et de Talent ») :
+Verbatim depuis `LDB 07 l.152-159` (tableau « Coût des Changements de Carrière et de Talent ») :
 
 | Progression | Coût en PX |
 |---|---|
@@ -291,7 +291,7 @@ Verbatim depuis `LDB 07 l.156-163` (tableau « Coût des Changements de Carrièr
 | Quitter une Carrière inachevée | 200 PX |
 | Embrasser une nouvelle Classe | +100 PX |
 
-**Sources RAW** : `LDB 07 l.156-163`
+**Sources RAW** : `LDB 07 l.152-159`
 
 **Implémente :** [État calculé](../implemente.generated.md#4eavancementtable-de-synthese-des-couts-de-carriere)
 
@@ -348,22 +348,22 @@ Module principal : `src/engine/advancement.ts`
 
 | Fonction | Règle couverte | Ref code |
 |---|---|---|
-| `ADVANCE_COST_TABLE` | Table des coûts verbatim | `LDB 07 l.55-74` |
-| `advanceCost(n, kind, inCareer, discount)` | Coût de la N+1ᵉ Augmentation ; ×2 hors carrière | `LDB 07 l.49/80/95` |
-| `buyCharAdvance(hero, char, inCareer)` | Achat d'une Augmentation de Caractéristique | `LDB 07 l.49-76` |
-| `buySkillAdvance(hero, ref, inCareer, discount)` | Achat d'une Augmentation de Compétence (par spec distincte) | `LDB 07 l.82-88`, `LDB 09 l.44` |
-| `talentCost(timesAlready)` | Coût d'une Augmentation de Talent | `LDB 07 l.109` |
-| `buyTalent(hero, talentName)` | Achat d'une Augmentation de Talent | `LDB 07 l.104-113` |
-| `careerCompletionAdvances(level)` | Augmentations requises pour compléter (5 × niveau) | `LDB 07 l.130-135` |
-| `isCareerLevelComplete(hero, level, opts)` | Conditions de complétion d'un Niveau | `LDB 07 l.128` |
-| `careerChangeCost(completed)` | Coût de base d'un changement de Carrière | `LDB 07 l.122` |
-| `validateCareerChange(hero, newCareer, newLevel, ctx)` | Règles de cible + surcoût Classe différente | `LDB 07 l.141`, `LDB 07 l.156-163` |
-| `changeCareer(hero, newCareer, newLevel, ctx)` | Application du changement (mute le héros) | `LDB 07 l.141`, `LDB 07 l.144` |
+| `ADVANCE_COST_TABLE` | Table des coûts verbatim | `LDB 07 l.51-70` |
+| `advanceCost(n, kind, inCareer, discount)` | Coût de la N+1ᵉ Augmentation ; ×2 hors carrière | `LDB 07 l.45/78/91` |
+| `buyCharAdvance(hero, char, inCareer)` | Achat d'une Augmentation de Caractéristique | `LDB 07 l.45-72` |
+| `buySkillAdvance(hero, ref, inCareer, discount)` | Achat d'une Augmentation de Compétence (par spec distincte) | `LDB 07 l.78-84`, `LDB 09 l.44` |
+| `talentCost(timesAlready)` | Coût d'une Augmentation de Talent | `LDB 07 l.105` |
+| `buyTalent(hero, talentName)` | Achat d'une Augmentation de Talent | `LDB 07 l.100-109` |
+| `careerCompletionAdvances(level)` | Augmentations requises pour compléter (5 × niveau) | `LDB 07 l.126-131` |
+| `isCareerLevelComplete(hero, level, opts)` | Conditions de complétion d'un Niveau | `LDB 07 l.124` |
+| `careerChangeCost(completed)` | Coût de base d'un changement de Carrière | `LDB 07 l.118` |
+| `validateCareerChange(hero, newCareer, newLevel, ctx)` | Règles de cible + surcoût Classe différente | `LDB 07 l.137`, `LDB 07 l.152-159` |
+| `changeCareer(hero, newCareer, newLevel, ctx)` | Application du changement (mute le héros) | `LDB 07 l.137`, `LDB 07 l.140` |
 
 **Refs code dans le fichier** (lignes exactes du source) :
 - `LDB 09 l.42` (Spécialisation = Compétence distincte) — commentaire l.70
-- `LDB 07 l.122` (coût de base : 100 PX si complété, 200 sinon) — commentaire l.159, l.184
-- `LDB 07 l.141` (Niveau suivant ou inférieur au sein de la même Carrière) — commentaire l.182, l.184
-- `LDB 07 l.144` (saut de Niveau accordé par le MJ) — commentaire l.175, l.185, l.206
-- `LDB 07 l.148` (1er Niveau d'une autre Carrière ; +100 PX si la Classe diffère) — commentaire l.167, l.182
-- `LDB 07 l.152` (même Niveau d'une autre Carrière de la Classe, accord du MJ) — commentaire l.175, l.187, l.211
+- `LDB 07 l.118` (coût de base : 100 PX si complété, 200 sinon) — commentaire l.159, l.184
+- `LDB 07 l.137` (Niveau suivant ou inférieur au sein de la même Carrière) — commentaire l.178, l.180
+- `LDB 07 l.140` (saut de Niveau accordé par le MJ) — commentaire l.171, l.181, l.202
+- `LDB 07 l.144` (1er Niveau d'une autre Carrière ; +100 PX si la Classe diffère) — commentaire l.167, l.182
+- `LDB 07 l.148` (même Niveau d'une autre Carrière de la Classe, accord du MJ) — commentaire l.171, l.183, l.207

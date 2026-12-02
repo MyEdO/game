@@ -1,6 +1,6 @@
 /**
  * Avancement par Points d'Expérience (PX), chiffré par le modèle de progression du héros (`modeleDe`).
- * LDB 07 l.39-113 ; CRB 045 ; CRB 048 l.45, l.72
+ * LDB 07 l.35-109 ; CRB 045 ; CRB 048 l.45, l.72
  */
 import { Combatant, CharKey } from './types';
 import {
@@ -23,14 +23,14 @@ import { memeSpecialisation, type RefDesignee } from '../data/schemas/grammaire/
 import { cleDeProgression, modeleDe, type CleDeProgression } from './modeleDeProgression';
 import { casesDuNiveau, cocherUnAchat } from './casesDeCarriere';
 
-/** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.45-47,
+/** La Caractéristique `char` est-elle de la carrière (`careerChars`, cumul des niveaux ≤ courant) ? LDB 07 l.41-43,
  *  l.91 ; CRB 018 l.43 */
 export function inCareerChar(careerChars: CharKey[], char: CharKey): boolean {
   return careerChars.includes(char);
 }
 
 /** « vos huit Compétences de départ » (LDB 05 l.535) ; « seules huit doivent être améliorées » d'un
- *  Niveau à dix Compétences (AA 02 l.134 ; VDM 03 l.37). LDB 07 l.128 */
+ *  Niveau à dix Compétences (AA 02 l.134 ; VDM 03 l.37). LDB 07 l.124 */
 export const CAREER_SKILLS_ADVANCED = 8;
 
 const BANDES_DE_COUT = datasetDe<typeof advancementCostsDef>(advancementCostsJson);
@@ -53,7 +53,7 @@ function pointsDe(hero: Combatant, cible: CibleDAugmentation): number {
   return hero.skills.find((s) => s.id === id && memeSpecialisation(s.spec, spec))?.advances ?? 0;
 }
 
-/** Nombre d'Augmentations déjà achetées pour `cible` : ses points divisés par le pas du modèle. LDB 07 l.49, l.82 ;
+/** Nombre d'Augmentations déjà achetées pour `cible` : ses points divisés par le pas du modèle. LDB 07 l.45, l.78 ;
  *  CRB 045 l.15, l.25 */
 export function augmentationsAchetees(hero: Combatant, cible: CibleDAugmentation): number {
   return Math.floor(pointsDe(hero, cible) / modeleDe(hero).pas);
@@ -64,7 +64,7 @@ export type Chiffrage = { ok: true; cout: number } | { ok: false; raison: string
 
 /** SEUL chiffrage public de la PROCHAINE Augmentation de `cible` pour `hero`, sur la table de son modèle. Hors carrière,
  *  le coût est multiplié par le coefficient du modèle ; `discount` : remise de Talent en carrière (LDB 10). Au-delà
- *  d'une table fermée, l'Augmentation est refusée. LDB 07 l.55-74, l.95 ; CRB 045 l.33-52 ; CRB 018 l.69 */
+ *  d'une table fermée, l'Augmentation est refusée. LDB 07 l.51-70, l.91 ; CRB 045 l.33-52 ; CRB 018 l.69 */
 export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer = true, discount = 0): Chiffrage {
   const m = modeleDe(hero);
   const deja = augmentationsAchetees(hero, cible);
@@ -76,7 +76,7 @@ export function coutDeLAugmentation(hero: Combatant, cible: CibleDAugmentation, 
   return { ok: true, cout: inCareer ? Math.max(1, base - discount) : base * m.horsCarriere.coefficient };
 }
 
-/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.109,
+/** Coût en PX de la prochaine prise du Talent (`talentId`, `spec`) par `hero` (`talentAcquisitions`). LDB 07 l.105,
  *  l.156 ; CRB 045 l.60 */
 export function coutDuTalent(hero: Combatant, talentId: string, spec?: string): number {
   const { base, parPrise } = modeleDe(hero).coutDuTalent;
@@ -85,7 +85,7 @@ export function coutDuTalent(hero: Combatant, talentId: string, spec?: string): 
 
 const PORTEE_DES_TALENTS = { niveau: talentSlots, cumul: talentSlotsUpTo } as const;
 
-/** Les emplacements de Talents de carrière que `hero` peut acheter au niveau `level` de `levels`. LDB 07 l.107 ;
+/** Les emplacements de Talents de carrière que `hero` peut acheter au niveau `level` de `levels`. LDB 07 l.103 ;
  *  CRB 045 l.58 */
 export function talentSlotsAchetables(hero: Combatant, levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
   return PORTEE_DES_TALENTS[modeleDe(hero).porteeDesTalents](levels, level);
@@ -98,7 +98,7 @@ export interface AdvanceResult {
 }
 
 /** Paie et applique UNE Augmentation de `cible` si elle est chiffrée et les PX suffisent : `pas` points ajoutés à la
- *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.51, l.84 ; CRB 045 l.15, l.27, l.54 */
+ *  valeur et au compteur, case cochée en carrière. Mute le héros. LDB 07 l.47, l.80 ; CRB 045 l.15, l.27, l.54 */
 function acheterLAugmentation(hero: Combatant, cible: CibleDAugmentation, inCareer: boolean, discount: number, ajouter: (pas: number) => void): AdvanceResult {
   const c = coutDeLAugmentation(hero, cible, inCareer, discount);
   if (!c.ok) return { ok: false, cost: 0, reason: c.raison };
@@ -128,7 +128,7 @@ export function buySkillAdvance(hero: Combatant, ref: RefDesignee, inCareer = tr
 }
 
 /** Achète UNE prise du Talent (`talentId`, `spec`), identité stable résolue par l'appelant, si les PX suffisent ; le
- *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.97, l.109 ; LDB 10 l.18 */
+ *  hors-carrière est jugé par l'appelant, le Maxi par `acquerirTalent`. LDB 07 l.93, l.105 ; LDB 10 l.18 */
 export function buyTalent(hero: Combatant, talentId: string, spec?: string): AdvanceResult {
   const cost = coutDuTalent(hero, talentId, spec);
   if ((hero.xp ?? 0) < cost) return { ok: false, cost, reason: t('adv.notEnoughXp') };
@@ -137,9 +137,9 @@ export function buyTalent(hero: Combatant, talentId: string, spec?: string): Adv
   return { ok: true, cost };
 }
 
-// ── Changer de Carrière (LDB 07 l.115-144) ──
+// ── Changer de Carrière (LDB 07 l.111-140) ──
 
-/** Nombre d'Augmentations requis pour COMPLÉTER le Niveau de Carrière `level`. LDB 07 l.130-135 */
+/** Nombre d'Augmentations requis pour COMPLÉTER le Niveau de Carrière `level`. LDB 07 l.126-131 */
 export function careerCompletionAdvances(level: number): number {
   return 5 * level;
 }
@@ -158,7 +158,7 @@ export function slotRef(slot: CareerSlot, designations: Record<string, string>):
 }
 
 /** Le Niveau de Carrière `level` est-il complété : Caractéristiques de carrière disponibles, `CAREER_SKILLS_ADVANCED`
- *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.128 */
+ *  Compétences disponibles (un emplacement « (Au choix) » par sa spec désignée) et un Talent du Niveau. LDB 07 l.124 */
 export function isCareerLevelComplete(
   hero: Combatant,
   level: number,
@@ -182,7 +182,7 @@ export function isCareerLevelComplete(
   return tientUnTalentDuNiveau(hero, opts.talentSlots, opts.designations);
 }
 
-/** LDB 07 l.128 */
+/** LDB 07 l.124 */
 export function competencesDeCompletionValidees(
   hero: Pick<Combatant, 'skills'>, level: number, opts: Pick<ContexteDeCompletion, 'skillSlots' | 'designations'>,
 ): number {
@@ -191,7 +191,7 @@ export function competencesDeCompletionValidees(
     s.advances >= req && tientLEmplacement(slot, opts.designations, s.id, s.spec))).length;
 }
 
-/** `hero` tient-il le Talent d'un des emplacements `talentSlots` (`slotRef`) ? LDB 07 l.128 */
+/** `hero` tient-il le Talent d'un des emplacements `talentSlots` (`slotRef`) ? LDB 07 l.124 */
 export function tientUnTalentDuNiveau(hero: Pick<Combatant, 'talents'>, talentSlots: CareerSlot[], designations: Record<string, string>): boolean {
   return talentSlots.some((slot) => hero.talents.some((t) => t.times > 0 && tientLEmplacement(slot, designations, t.talentId, t.spec)));
 }
@@ -208,7 +208,7 @@ function tientLEmplacement(slot: CareerSlot, designations: Record<string, string
 export type ContexteDeCompletion = Parameters<typeof isCareerLevelComplete>[2];
 
 /** Le niveau `level` de la carrière courante de `hero` est-il validé pour passer au suivant, selon le critère de son
- *  modèle (`PassageDeNiveau`) ? LDB 07 l.128 ; CRB 048 l.45 */
+ *  modèle (`PassageDeNiveau`) ? LDB 07 l.124 ; CRB 048 l.45 */
 export function niveauValide(hero: Combatant, level: number, opts: ContexteDeCompletion): boolean {
   const passage = modeleDe(hero).passage;
   switch (passage.type) {
@@ -218,7 +218,7 @@ export function niveauValide(hero: Combatant, level: number, opts: ContexteDeCom
 }
 
 /** Coût en PX d'un changement de Carrière de `hero`, niveau courant validé ou non (`completed`), vers une carrière de
- *  la même Classe ou non. LDB 07 l.122, l.148 ; CRB 048 l.72 */
+ *  la même Classe ou non. LDB 07 l.118, l.144 ; CRB 048 l.72 */
 export function coutDuChangement(hero: Combatant, completed: boolean, sameClass = true): number {
   const c = modeleDe(hero).changement;
   return (completed ? c.complete : c.incomplet) + (sameClass ? 0 : c.autreClasse);
@@ -227,11 +227,11 @@ export function coutDuChangement(hero: Combatant, completed: boolean, sameClass 
 export interface CareerChangeContext {
   /** Le Niveau de Carrière COURANT est-il validé (`niveauValide`) ? */
   completed: boolean;
-  /** La Carrière cible est-elle de la MÊME Classe que l'actuelle (LDB 07 l.148 : sinon +100 PX) ? */
+  /** La Carrière cible est-elle de la MÊME Classe que l'actuelle (LDB 07 l.144 : sinon +100 PX) ? */
   sameClass: boolean;
   /** Le Niveau cible existe-t-il dans les données de la Carrière cible ? */
   targetLevelExists: boolean;
-  /** Règle optionnelle `progression-saut-de-niveau` applicable au héros (`regleDeProgression`). LDB 07 l.144, l.152 */
+  /** Règle optionnelle `progression-saut-de-niveau` applicable au héros (`regleDeProgression`). LDB 07 l.140, l.148 */
   gmJump?: boolean;
   /** La donnée de la Carrière cible ne l'ouvre pas à l'Espèce du héros (`races`) : valeur maison de l'accord du MJ.
    *  CRB 048 l.72 */
@@ -240,7 +240,7 @@ export interface CareerChangeContext {
 
 /** Valide et chiffre un changement de Carrière de `hero` vers (`newCareer`, `newLevel`) : même Carrière, Niveau
  *  suivant validé (coût du passage), Niveau inférieur si le modèle l'ouvre, saut sur règle optionnelle ; autre
- *  Carrière, 1er Niveau, ou le même Niveau de la Classe sur règle optionnelle. LDB 07 l.122, l.139-152 ; CRB 048 l.45,
+ *  Carrière, 1er Niveau, ou le même Niveau de la Classe sur règle optionnelle. LDB 07 l.118, l.135-148 ; CRB 048 l.45,
  *  l.72 */
 export function validateCareerChange(
   hero: Combatant,
@@ -268,7 +268,7 @@ export function validateCareerChange(
   return { ok: false, cost: base, reason: t('adv.newCareerFirstLevel') };
 }
 
-/** Une Augmentation hors carrière est-elle bloquée faute de mentor, la règle `progression-mentor` active ? LDB 07 l.93 */
+/** Une Augmentation hors carrière est-elle bloquée faute de mentor, la règle `progression-mentor` active ? LDB 07 l.89 */
 export function mentorBlocks(inCareer: boolean, policyOn: boolean, hasMentor: boolean): boolean {
   return !inCareer && policyOn && !hasMentor;
 }

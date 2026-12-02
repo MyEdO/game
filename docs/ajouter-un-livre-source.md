@@ -152,14 +152,13 @@ après `#### `, en tête du texte qu'elle ouvre. Un prédicat, deux réparations
   chaque titre le glyphe que le PDF imprime devant lui.
 - **La garde** : la famille `titre-de-niveau` de `raw:check-source-format`, sur tout dossier suivi :
   un titre hors forme, et un titre dont le glyphe manque ou rompt le cycle `h` → `②` → `③` → `④` de
-  son fichier. Un titre que le livre imprime SANS icône s'exempte au site dans
-  `scripts/guards/lib/titresDeNiveauExemptions.mjs` (`{ fichier, ancre, raison, date }`, l'ancre tenant
-  au texte du titre) ; une exemption qui ne couvre pas exactement un titre est rouge. Un livre qui porte
+  son fichier : une table de schéma de progression ramène l'attendu au niveau 1, sinon l'attendu est le
+  successeur du titre précédent (`rupturesDeCycle`, la même règle au relevé PDF). Un livre qui porte
   des titres de niveau rougit aussi si son `niveauDeSection` (`src/data/books.json`) vaut 4 ou plus :
   un titre de niveau n'ouvre jamais une section.
 
 **Le SCHÉMA DE PROGRESSION d'une carrière, et son régime (#5362).** La table imprimée des dix
-Caractéristiques (LDB 07 l.45) a une forme canonique au `.md` : la rangée des dix en-têtes tels
+Caractéristiques (LDB 07 l.41) a une forme canonique au `.md` : la rangée des dix en-têtes tels
 qu'imprimés, son séparateur, la rangée des marqueurs (`h`/`H` au Niveau 1, `②`, `③`, `④`, vide
 ailleurs) ; une bannière imprimée dans la table la précède avec son propre séparateur
 (`scripts/raw/lib/schema-de-progression.mjs`, seule définition).
@@ -171,9 +170,10 @@ ailleurs) ; une bannière imprimée dans la table la précède avec son propre s
   Elle apparie chaque bande à sa table du `.md` folio par folio (le titre imprimé en second témoin), la
   réécrit à la forme canonique, pose le glyphe de chaque titre de niveau et chaque icône de la prose à
   son mot. Elle REFUSE d'écrire tout le livre au moindre échec du relevé, au moindre appariement
-  incertain, ou si un fichier change d'autres mots que glyphes et balises. Un schéma soudé dans la
-  prose se déplie (LDB 07 l.13) : seul cas qui AJOUTE des lignes, annoncé par la sortie, puis le
-  recalage du § 7, étapes 2 à 4. `--check` rend 1 tant que le `.md` ne dit pas ce que le PDF imprime.
+  incertain, si un titre du `.md` porte un glyphe de niveau sans titre relevé, ou si un fichier change
+  d'autres mots que glyphes et balises. `--check` rend 1 tant que le `.md` ne dit pas ce que le PDF
+  imprime ; seul il voit un cycle tronqué en fin de carrière (titre perdu ou illisible), que la règle de
+  cycle ne voit pas.
 - **La garde** : la famille `schema-de-progression` de `raw:check-source-tables` (§ 7, « Défaut de
   table »).
 
@@ -264,6 +264,12 @@ seulement si `onglets` l'est, et bien formé ; `sansFolio` absent ou `true`).
 Compagnon du Pouvoir derrière le Trône, #3884), constat LU AU PDF — jamais un folio inventé. La
 famille `sans-folio` de `raw:check-source-format` ne juge alors aucun de ses chapitres ; un livre sans
 cette clé est jugé chapitre par chapitre. Lue par l'unique `_lib.mjs#sansFolioDe`.
+
+**La POLICE DU FOLIO IMPRIMÉ** — clé `policeFolio`, FACULTATIVE au niveau du LIVRE, à côté de `book` :
+un fragment, en minuscules, du nom de la police dans laquelle le livre compose son folio de pied de
+page, MESURÉ au PDF (le nom de police du folio le CONTIENT) ; ABSENTE quand le livre compose son folio
+dans la police par défaut `scripts/raw/lib/pdf_geometrie.py#POLICE_FOLIO`. Lue par l'unique
+`police_folio_de` de `scripts/raw/releve-schemas-de-progression.py`, qui lit le folio SUR la page.
 
 **Les ONGLETS DE CHAPITRE** — clé `onglets`, REQUISE au niveau du LIVRE, à côté de `book` :
 `[{ chiffre, pages: [a, b] }]`, le chiffre romain imprimé en onglet et l'ÉTENDUE de pages PDF, de la

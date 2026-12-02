@@ -645,18 +645,33 @@ test('titre-de-niveau : un titre SOUDÉ à son étiquette rougit ; une ligne de 
 const CYCLE_LDB = ['#### h **Pamphlétaire – Bronze 1**', '#### ② **Agitateur – Bronze 2**', '#### ③ **Fauteur de Troubles – Bronze 3**', '#### ④ **Démagogue – Bronze 5**']
 
 test('titre-de-niveau : le cycle h → ② → ③ → ④ d’un fichier ne rougit pas ; un glyphe manquant ou hors cycle rougit à sa ligne', () => {
-  const dossier = (lignes) => titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: lignes.join('\n') }], 3, [])
+  const dossier = (lignes) => titresDeNiveauDuDossier(DIR, [{ nom: '01 - X.md', texte: lignes.join('\n') }], 3)
   assert.deepEqual(dossier([...CYCLE_LDB, ...CYCLE_LDB]), [])
   assert.deepEqual(dossier([CYCLE_LDB[0], '#### **Agitateur – Bronze 2**', CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 sans glyphe de niveau : #### **Agitateur – Bronze 2**' }])
   assert.deepEqual(dossier([CYCLE_LDB[0], CYCLE_LDB[2], CYCLE_LDB[3]]), [{ fichier: `${DIR}/01 - X.md`, ref: 'l.2 niveau 3 où le cycle attend le niveau 2 : #### ③ **Fauteur de Troubles – Bronze 3**' }])
 })
 
-test('titre-de-niveau : l’exemption de CRB `018` l.53 écarte son titre du cycle, et rougit si elle ne couvre pas exactement un titre', () => {
-  const CRB = 'Source/Warhammer Fantasy Roleplay 5e Core Rulebook'
-  const recrue = '#### **Recruit — Brass 5**'
-  const lu = (texte) => titresDeNiveauDuDossier(CRB, [{ nom: '018 - Class and Careers.md', texte }], 3)
-  assert.deepEqual(lu([recrue, '#### h **Agitator — Brass 1**'].join('\n')), [])
-  assert.deepEqual(lu('#### h **Agitator — Brass 1**'), [{ fichier: `${CRB}/018 - Class and Careers.md`, ref: 'exemption qui couvre 0 titre(s) pour 1 : /^#### \\*\\*Recruit — Brass 5\\*\\*$/' }])
+test('titre-de-niveau : sur le dossier réel du LDB, un ④ réécrit en `h`, ou un `②` qui suit le schéma, rougit à sa ligne', () => {
+  /** Les rouges du dossier du LDB quand la première ligne de `08 - Statut.md` qui ouvre sur `tete` la
+   *  remplace par `par`, et le numéro de cette ligne. */
+  const muter = (tete, par) => {
+    let ligne = 0
+    const lire = (d) => lireDossier(d).map((f) => (f.nom !== LDB_STATUT ? f : {
+      ...f,
+      texte: f.texte.split('\n').map((l, j) => {
+        if (ligne || !l.startsWith(tete)) return l
+        ligne = j + 1
+        return par + l.slice(tete.length)
+      }).join('\n'),
+    }))
+    const rouges = titresDeNiveauAll([LDB_DIR], lire).map((r) => `${r.fichier} ${r.ref.split(' : ')[0]}`)
+    return { rouges, ligne }
+  }
+  const statut = `${LDB_DIR}/${LDB_STATUT}`
+  const a = muter('#### ④ ', '#### h ')
+  assert.deepEqual(a.rouges, [`${statut} l.${a.ligne} niveau 1 où le cycle attend le niveau 4`])
+  const b = muter('#### h ', '#### ② ')
+  assert.equal(b.rouges[0], `${statut} l.${b.ligne} niveau 2 où le cycle attend le niveau 1`)
 })
 
 test('titre-de-niveau : un livre qui porte des titres de niveau rougit si son niveauDeSection est 4 ou plus', () => {

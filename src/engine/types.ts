@@ -1748,7 +1748,7 @@ export interface Combatant {
   xp?: number;
   /** POINTS d'Augmentation de Caractéristique déjà ajoutés à la valeur, par caractéristique (≠ valeur courante) ; le
    *  nombre d'Augmentations achetées s'en dérive par le pas du modèle (`modeleDe`), qui chiffre la prochaine.
-   *  LDB 07 l.49 ; CRB 045 l.15 */
+   *  LDB 07 l.45 ; CRB 045 l.15 */
   charAdvances?: Partial<Record<CharKey, number>>;
   /** Modèle de progression (`MODELES_DE_PROGRESSION`, `engine/modeleDeProgression.ts`) ; absent = `'4e'`. */
   progression?: '5e';

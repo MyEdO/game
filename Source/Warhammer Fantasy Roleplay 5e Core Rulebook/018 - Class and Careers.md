@@ -50,7 +50,7 @@ The three marked h are Characteristics you can Advance in the Career's first lev
 
 ## **Career Path**
 
-#### **Recruit — Brass 5**
+#### h **Recruit — Brass 5**
 
 **Skills:** Athletics, Climb, Cool, Dodge, Endurance, Gamble, Language (Battle), ***Melee (Any One)***, Melee (Basic), Ranged (Any One)
 

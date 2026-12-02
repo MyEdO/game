@@ -734,7 +734,7 @@ export function refusDeConfirmerLActivite(s: EtatDeComposition, pa: Confirmation
 
 /** Les voies du Test de gain du héros : la Compétence de gain de sa carrière (`competenceDeGain`) que désigne son
  *  emplacement, chaque option d'un « A ou B », et, pour un joker non désigné, chaque Spécialisation que le héros en porte
- *  (sinon la Compétence nue). Une carrière sans Compétence de gain n'en a aucune. LDB 07 l.86 ; LDB 08 l.110 ;
+ *  (sinon la Compétence nue). Une carrière sans Compétence de gain n'en a aucune. LDB 07 l.82 ; LDB 08 l.110 ;
  *  CRB 048 l.143 */
 export function voiesDeGain(h: Combatant): TestDesigne[] {
   const slot = competenceDeGain(h);

@@ -229,7 +229,7 @@ describe('enregistrerEntree — invariants de collection entre datasets (#4047)'
     expect(randomSpeciesTable()).toEqual(table);
   });
 
-  it('refuse une Carrière créée sans aucun Niveau (LDB 07 l.30)', () => {
+  it('refuse une Carrière créée sans aucun Niveau (LDB 07 l.26)', () => {
     const carrieres = datasetArray('careers');
     const existantes = carrieres.slice();
     const id = 'carriere-sans-niveau';

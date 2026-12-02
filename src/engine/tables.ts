@@ -23,7 +23,7 @@ export function findTierEntry<T extends { seuil: number }>(table: readonly T[], 
 
 /**
  * Bande d'une table dont une borne EXTRÊME n'est pas imprimée — `null` (JSON n'a pas d'Infinity) :
- * `max: null` pour la DERNIÈRE bande (« 71 et + », LDB 07 l.74 ; « 4 ou plus », MDG 15 l.383 ;
+ * `max: null` pour la DERNIÈRE bande (« 71 et + », LDB 07 l.70 ; « 4 ou plus », MDG 15 l.383 ;
  * « 81+ », MDG 12 l.129 ; « 96 ou plus », AA 10 l.127 ; « 101 ou plus », MDG 14 l.188), `min: null`
  * pour la PREMIÈRE (« 50 ou moins », MDG 14 l.199 ; « –5 ou moins », MDG 13 l.75).
  */

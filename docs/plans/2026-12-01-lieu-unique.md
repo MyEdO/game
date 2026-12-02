@@ -643,7 +643,7 @@ qui les traitera.
 `:667`, formules par modèle de progression `src/engine/modeleDeProgression.ts:79-94`), la réputation
 (`coutDeReputation`) et les tarifs fixes deviennent des `prix` en formule. Le vocabulaire des formules s'étend de ce
 que ces cas lisent (dés, Statut, coût du niveau suivant), mesuré au lot qui les migre. Le drapeau `mentor`
-(LDB 07 l.93) n'est pas un prix : il reste une règle de progression.
+(LDB 07 l.89) n'est pas un prix : il reste une règle de progression.
 
 ### 7.5 La migration des Activités, champ par champ [N4]
 

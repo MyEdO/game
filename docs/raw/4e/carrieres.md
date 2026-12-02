@@ -61,19 +61,19 @@ Les 8 Classes du LDB (avec renvois source) :
 | **Roublards** | p. 101 |
 | **Ruraux** | p. 109 |
 
-Les Classes ont plusieurs rôles (LDB 07 l.17) :
+Les Classes ont plusieurs rôles (LDB 07 l.13) :
 - Regrouper les Carrières similaires.
 - Influencer le changement de Carrière (même classe = 100 PX vs classe différente = +100 PX de surcoût).
 - Certaines Classes donnent accès à des Activités spécifiques entre deux aventures.
 
-**Sources RAW** : `LDB 07 l.9-21`
+**Sources RAW** : `LDB 07 l.9-17`
 
 ---
 
 ## Structure d'une Carrière
 
 > « Chaque Carrière possède quatre Niveaux, chacun étant meilleur que le précédent. »
-> — LDB 07 l.30
+> — LDB 07 l.26
 
 Chaque Carrière est structurée ainsi (LDB 08 l.130-142) :
 
@@ -81,14 +81,14 @@ Chaque Carrière est structurée ainsi (LDB 08 l.130-142) :
 - **Restriction** : Races qui embrassent généralement la Carrière.
 - **Résumé** : une phrase de présentation.
 - **Description** : 1-2 paragraphes.
-- **Schéma de Progression** : les 10 Caractéristiques avec marqueurs par niveau, glyphes du `Source/` (LDB 07 l.45) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4. Le titre de chaque niveau de l’Évolution de Carrière porte le même glyphe.
+- **Schéma de Progression** : les 10 Caractéristiques avec marqueurs par niveau, glyphes du `Source/` (LDB 07 l.41) : `h` = Niveau 1, `②` sur fond cuivré = N2, `③` sur fond argenté = N3, `④` sur fond or = N4. Le titre de chaque niveau de l’Évolution de Carrière porte le même glyphe.
 - **Évolution de Carrière** : pour chacun des 4 niveaux — Nom de niveau, Statut, Compétences, Talents, Possessions.
 
 ### Les 4 niveaux
 
-Un Personnage démarre **toujours au Niveau 1** de la Carrière choisie (LDB 07 l.39).
+Un Personnage démarre **toujours au Niveau 1** de la Carrière choisie (LDB 07 l.35).
 
-**Schéma de Progression** (LDB 07 l.45-48) :
+**Schéma de Progression** (LDB 07 l.41-44) :
 
 - Niveau 1 : les 3 Caractéristiques marquées `h`.
 - Niveau 2 : + la Caractéristique marquée `②` (fond cuivré).
@@ -103,39 +103,39 @@ Quand une entrée de Compétence ou Talent porte « (Au choix) », le joueur cho
 
 **Jokers restreints** : « (Fléau ou À deux mains) » = uniquement les specs listées.
 
-**Sources RAW** : `LDB 07 l.30-167` + `LDB 09 l.34-45` (compétences groupées) + `LDB 10 l.15-20` (talents à spécialisations).  
-**Refs code** : `src/engine/careerSlots.ts l.1-21` (commentaires RAW sur l'accumulation des compétences par niveaux ≤ courant et les talents du niveau courant uniquement) ; `l.153-156` (`skillSlots` cumul LDB 07 l.80) ; `l.162-166` (`talentSlots` niveau courant uniquement LDB 07 l.107).
+**Sources RAW** : `LDB 07 l.26-163` + `LDB 09 l.34-45` (compétences groupées) + `LDB 10 l.15-20` (talents à spécialisations).  
+**Refs code** : `src/engine/careerSlots.ts l.1-21` (commentaires RAW sur l'accumulation des compétences par niveaux ≤ courant et les talents du niveau courant uniquement) ; `l.153-156` (`skillSlots` cumul LDB 07 l.76) ; `l.158-162` (`talentSlots` niveau courant uniquement LDB 07 l.103).
 
 ---
 
 ## Avancement au sein d'une Carrière
 
 > « Chaque Carrière propose trois formes d'Augmentation : Augmentation de Caractéristique, Augmentation de Compétence et Augmentation de Talent. »
-> — LDB 07 l.41
+> — LDB 07 l.37
 
 ### Compétences disponibles
 
-- Le joueur peut Augmenter les Compétences de son niveau **et de tous les niveaux précédents** (LDB 07 l.80).
-- La Compétence en italique au Niveau 1 est celle « que vous utiliserez pour Gagner de l'argent » (LDB 07 l.86).
+- Le joueur peut Augmenter les Compétences de son niveau **et de tous les niveaux précédents** (LDB 07 l.76).
+- La Compétence en italique au Niveau 1 est celle « que vous utiliserez pour Gagner de l'argent » (LDB 07 l.82).
 
 ### Talents disponibles
 
-- Les Talents ne sont disponibles **qu'au niveau de Carrière où ils sont indiqués** — pas ceux des niveaux précédents (LDB 07 l.107).
-- Coût : 100 PX + 100 PX par fois où le Talent a déjà été pris (LDB 07 l.109).
+- Les Talents ne sont disponibles **qu'au niveau de Carrière où ils sont indiqués** — pas ceux des niveaux précédents (LDB 07 l.103).
+- Coût : 100 PX + 100 PX par fois où le Talent a déjà été pris (LDB 07 l.105).
 - Certains Talents ne peuvent pas être pris plusieurs fois (voir description du Talent).
 
 ### Augmentations hors Carrière
 
-- Coût doublé pour Caractéristiques et Compétences hors Carrière (LDB 07 l.94-95).
-- Les Talents hors Carrière ne peuvent normalement pas être achetés avec des PX (sauf Activités Entraînement / Apprentissage particulier, LDB 07 l.97).
+- Coût doublé pour Caractéristiques et Compétences hors Carrière (LDB 07 l.90-91).
+- Les Talents hors Carrière ne peuvent normalement pas être achetés avec des PX (sauf Activités Entraînement / Apprentissage particulier, LDB 07 l.93).
 
-**Sources RAW** : `LDB 07 l.41-113`
+**Sources RAW** : `LDB 07 l.37-109`
 
 ---
 
 ## Compléter un Niveau de Carrière
 
-Pour **compléter** un Niveau de Carrière et débloquer le changement à 100 PX (LDB 07 l.125-137) :
+Pour **compléter** un Niveau de Carrière et débloquer le changement à 100 PX (LDB 07 l.121-133) :
 
 - Avoir acquis le nombre d'Augmentations ci-dessous dans toutes les Caractéristiques disponibles et **huit** des Compétences disponibles à ce niveau.
 - Posséder **au moins un Talent** de ce niveau.
@@ -149,7 +149,7 @@ Pour **compléter** un Niveau de Carrière et débloquer le changement à 100 PX
 
 > Remarque : achever un niveau n'oblige pas à en changer. On peut rester indéfiniment au Niveau 1.
 
-**Sources RAW** : `LDB 07 l.125-137`
+**Sources RAW** : `LDB 07 l.121-133`
 
 ---
 
@@ -164,11 +164,11 @@ Pour **compléter** un Niveau de Carrière et débloquer le changement à 100 PX
 | Commencer le Niveau 1 d'une autre Carrière **Classe différente** | 200 PX | 300 PX |
 | Accéder au **même Niveau** d'une autre Carrière même Classe (accord MJ requis) | 100 PX | — |
 
-Source : LDB 07 l.140-141 (changement de niveau), l.9-20 (changement de Carrière).
+Source : LDB 07 l.136-137 (changement de niveau), l.9-16 (changement de Carrière).
 
-> Remarque : il est possible de **sauter des niveaux** avec accord du MJ (justifié par les événements de jeu). Coût = 100 PX si achevé, 200 PX sinon (LDB 07 l.144).
+> Remarque : il est possible de **sauter des niveaux** avec accord du MJ (justifié par les événements de jeu). Coût = 100 PX si achevé, 200 PX sinon (LDB 07 l.140).
 
-**Sources RAW** : `LDB 07 l.116-143` + `LDB 08 l.1-30`
+**Sources RAW** : `LDB 07 l.112-139` + `LDB 08 l.1-30`
 
 ---
 

@@ -6,20 +6,27 @@
 #     `crossbatstfb` l'imprime, niveau 2/3/4, ou `null`) ;
 #   - `titresDeNiveau` : chaque ligne de titre précédée d'une icône de niveau (2/3/4), ou d'un `h` (1),
 #     avec `glyphe` = le `h`/`H` imprimé au Niveau 1 (`null` aux autres) ;
-#   - `prose` : chaque icône de niveau hors aplat, hors titre et hors bande, avec les mots imprimés
-#     juste avant et juste après elle, sur toute page qui porte une bande ou une icône classée ;
-#   - `echecs` : toute lecture refusée, nommée (page, folio, y, motif, candidats) — jamais un saut.
+#   - `prose` : chaque icône de niveau et chaque `h`/`H` hors aplat, hors titre et hors bande, avec les
+#     mots imprimés juste avant et juste après, sur toute page qui porte une bande ou une icône classée,
+#     et `glyphe` comme aux titres ;
+#   - `echecs` : toute lecture refusée, nommée (page, folio, y, motif, candidats) — jamais un saut ;
+#     dont tout titre de niveau hors du CYCLE : une bande ramène l'attendu au niveau 1, sinon l'attendu
+#     est le successeur du titre précédent (`scripts/raw/lib/titres-de-niveau.mjs#rupturesDeCycle`,
+#     la même règle au `.md`).
 #
 # Technique de lecture (mesurée, pas devinée) :
-#   - le folio IMPRIMÉ se lit SUR la page (`printed_folio` ; `POLICE_FOLIO_DU_LIVRE` quand le livre le
-#     compose dans une autre police) : jamais un offset folio<->page PDF, qui n'est pas constant ;
+#   - le folio IMPRIMÉ se lit SUR la page (`printed_folio`, dans la police que la liste de découpe du livre
+#     déclare, `policeFolio`, sinon `POLICE_FOLIO`) : jamais un offset folio<->page PDF, qui n'est pas constant ;
 #   - le titre de Carrière est la ligne en `CaslonAntique` >= 17 pt la plus proche au-dessus de la bande ;
 #   - niveau 1 = glyphe de la police `crossbatstfb` ; niveaux 2/3/4 = `LTRect` PLEINS classés par leur
 #     fond (`SWATCHES`) et, second témoin, par la forme vectorielle pleine qu'ils contiennent (`FORMES`) ;
 #     hors aplat (titres, prose), la forme seule classe ;
-#   - les 10 colonnes sont AUTO-CALIBRÉES sur la ligne d'en-tête trouvée au-dessus de chaque bande.
+#   - les 10 colonnes sont AUTO-CALIBRÉES sur la ligne d'en-tête trouvée au-dessus de chaque bande ;
+#   - un aplat est imprimé si le RENDU COMPOSITÉ de la page (MuPDF) montre sa teinte sur son cadre
+#     (`pdf_geometrie.rendu_composite`) : ce qu'un objet peint après lui recouvre ne l'est pas, quel que soit cet objet ;
+#     une bande dont aucun aplat n'est imprimé n'imprime ni ses icônes ni ses `h` (`muets`).
 #
-# OUTILLAGE MESURÉ : pdfminer.six 20251107.
+# OUTILLAGE MESURÉ : pdfminer.six 20251107, PyMuPDF 1.27.2.
 #
 # Usage :
 #   python scripts/raw/releve-schemas-de-progression.py <id>... [--pages <a-b>] [--sortie <fichier.json>]
@@ -32,7 +39,7 @@ import sys
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ICI, "lib"))
-from pdf_geometrie import POLICE_FOLIO, lire_pages, pdfs_de, police_de, printed_folio  # noqa: E402
+from pdf_geometrie import POLICE_FOLIO, lire_pages, pdfs_de, police_de, printed_folio, rendu_composite  # noqa: E402
 
 # Ordre des colonnes du schéma imprimé == ordre de `CHAR_KEYS` (`src/engine/types.ts:41`).
 COLS = ["CC", "CT", "F", "E", "I", "Ag", "Dex", "Int", "FM", "Soc"]
@@ -40,8 +47,17 @@ COLS = ["CC", "CT", "F", "E", "I", "Ag", "Dex", "Int", "FM", "Soc"]
 # En-têtes imprimés de la ligne des 10 colonnes, en CAPITALES et sans blanc, dans l'ordre de `COLS`.
 EN_TETES = ("CCCTFEIAGDEXINTFMSOC", "WSBSSTIAGDEXINTWPFEL", "WSBSSTIAGIDEXINTWPFEL")
 
-# Police du folio imprimé, par livre, quand ce n'est pas celle de `printed_folio`.
-POLICE_FOLIO_DU_LIVRE = {"core-rulebook-5e": "caslonantique", "lustria": "caslonantique", "deft-steps-light-fingers": "minionpro"}
+DECOUPES = os.path.join(ICI, "decoupes")
+
+
+def police_folio_de(book_id):
+    """Police du folio imprimé d'un livre : `policeFolio` de sa liste de découpe, sinon `POLICE_FOLIO`."""
+    chemin = os.path.join(DECOUPES, f"{book_id}.json")
+    if not os.path.exists(chemin):
+        return POLICE_FOLIO
+    with io.open(chemin, "r", encoding="utf-8") as f:
+        return json.load(f).get("policeFolio", POLICE_FOLIO)
+
 
 # Nuanciers MESURÉS des marques de niveau, par livre — un `LTRect` est une marque s'il tombe à moins
 # de `SWATCH_MAX` d'un de ces échantillons. Deux familles cohabitent : les livres qui impriment les
@@ -61,8 +77,6 @@ SWATCHES = [
     (4, (0.964, 0.84, 0.216), "or (CRB folio 45)"),
 ]
 SWATCH_MAX = 0.06
-# Part d'aire repeinte qui cache un aplat (`visibles`) : mesurée à 0,935 (Lustria folio 198).
-MASQUE_MIN = 0.9
 
 # Icônes de niveau MESURÉES (LDB folio 53, Aux Armes folio 11) : `LTCurve` pleine et noire, signée par
 # son nombre de points et sa taille (pt). Le niveau 3 porte en plus trois petits rectangles (< 3 pt),
@@ -77,7 +91,8 @@ FORME_ECART = 0.6
 FORME_MIN, FORME_MAX = 6, 12
 NOIR_MAX = 0.05
 
-# Écart horizontal (pt) qui clôt la ligne de titre à droite de son icône.
+# Écart horizontal (pt) qui clôt la ligne de titre à droite de son icône ; un changement de police la clôt
+# aussi (CRB folio 43 : le numéro d'appel `6` à 7,2 pt de « Brass 5 »).
 TITRE_FIN = 20
 # Gouttière entre colonnes : largeur minimale (pt) et demi-hauteur (pt) de la fenêtre où elle se mesure.
 GOUTTIERE_MIN = 3
@@ -213,20 +228,6 @@ def page_titles(chars):
     return [(y, s) for y, s, _ in out]
 
 
-def recouvrement(dessous, dessus):
-    """Part de l'aire de `dessous` que `dessus` recouvre (0 à 1)."""
-    l = max(0.0, min(dessous.x1, dessus.x1) - max(dessous.x0, dessus.x0))
-    h = max(0.0, min(dessous.y1, dessus.y1) - max(dessous.y0, dessus.y0))
-    return l * h / (dessous.width * dessous.height)
-
-
-def visibles(aplats):
-    """Les aplats que la page MONTRE, dans leur ordre de dessin : un aplat repeint par un aplat dessiné après
-    lui sur au moins `MASQUE_MIN` de son aire est caché (Lustria folio 198, colonne I : argent sous cuivre,
-    seul le liseré de 0,5 pt en dépasse, et la forme imprimée dedans est celle du cuivre)."""
-    return [a for i, a in enumerate(aplats) if not any(recouvrement(a, b) >= MASQUE_MIN for b in aplats[i + 1 :])]
-
-
 def cluster_bands(rects):
     """Regroupe les aplats en BANDES par y (tolérance 2 pt — l'arrondi seul coupait 389,49/389,51).
 
@@ -335,11 +336,13 @@ def situer(page, o):
 
 
 def titre_de_ligne(droite):
-    """Le texte de titre à droite de son icône, jusqu'au premier écart de `TITRE_FIN` pt."""
+    """Le texte de titre à droite de son icône, jusqu'au premier écart de `TITRE_FIN` pt ou au premier
+    changement de NOM de police (aucun titre relevé n'en porte deux ; la taille change dans un titre en
+    petites capitales)."""
     cs = [c for c in droite if c.get_text().strip()]
     garde = cs[:1]
     for a, b in zip(cs, cs[1:]):
-        if b.x0 - a.x1 > TITRE_FIN:
+        if b.x0 - a.x1 > TITRE_FIN or police_de(b) != police_de(cs[0]):
             break
         garde.append(b)
     debut = droite.index(garde[0]) if garde else 0
@@ -347,10 +350,9 @@ def titre_de_ligne(droite):
     return " ".join(texte(droite[debut:fin]).split())
 
 
-def est_titre(gauche, droite):
-    """Une marque ouvre un titre : rien n'est imprimé avant elle sur sa ligne et le texte qui la suit est gras."""
-    if any(c.get_text().strip() for c in gauche):
-        return False
+def est_titre(droite):
+    """Une marque ouvre un titre : le texte qui la suit est gras. Ce qui la précède sur sa ligne n'en
+    décide pas (CRB folio 43 : le numéro d'appel `1` à sa gauche)."""
     premier = next((c for c in droite if c.get_text().strip()), None)
     return premier is not None and "Bold" in police_de(premier)
 
@@ -366,8 +368,20 @@ def mots_autour(col, idx, gauche, droite):
     return (avant[-1] if avant else None, apres[0] if apres else None)
 
 
+def muets(bandes_cachees, formes, glyphs):
+    """Les `id` des icônes et des `h` d'une bande dont aucun aplat n'est imprimé : peints avec elle, sous ce qui
+    la recouvre (LDB folio 46)."""
+    out = set()
+    for y, rs in bandes_cachees:
+        out.update(id(f) for f in formes if any(contient(r, f) for r in rs))
+        out.update(id(g) for g in glyphs if abs(g.y0 - y) < 14)
+    return out
+
+
 def read_book(book_id, pdf_path, pages):
     bandes, titres, prose, echecs = [], [], [], []
+    police_folio = police_folio_de(book_id)
+    imprimes = rendu_composite(pdf_path)
     for page in lire_pages(pdf_path, pages):
         chars = page.chars
         aplats = [
@@ -375,21 +389,27 @@ def read_book(book_id, pdf_path, pages):
             for o in page.rects
             if o.fill and 15 < o.width < 40 and 6 < o.height < 30 and mark_level(o.non_stroking_color)
         ]
-        bands = cluster_bands(visibles(aplats))
+        vus, caches, sans_dessin = imprimes(page.numero, aplats) if aplats else ([], [], [])
+        bands = cluster_bands(vus)
         formes = [o for o in page.courbes if est_forme(o)]
         glyphs = [o for o in chars if "crossbat" in (o.fontname or "").lower() and o.get_text().strip()]
+        tus = muets(cluster_bands(caches), formes, glyphs)
+        formes = [f for f in formes if id(f) not in tus]
+        glyphs = [g for g in glyphs if id(g) not in tus]
         # Page de marqueurs = page qui porte une bande ou une icône classée. Ailleurs, une forme pleine et
         # noire de la même taille est un ornement (pages de crédits et de sommaire : LDB folio 5, CRB
         # folios 5 et 376, Aux Armes et VDM folio 2), pas une marque.
-        if not bands and not any(forme_level(f) for f in formes):
+        if not bands and not sans_dessin and not any(forme_level(f) for f in formes):
             continue
-        folio = printed_folio(chars, POLICE_FOLIO_DU_LIVRE.get(book_id, POLICE_FOLIO))
+        folio = printed_folio(chars, police_folio)
 
         def echec(y, motif, candidats):
             echecs.append({"page": page.numero, "folio": folio, "y": round(y, 1), "motif": motif, "candidats": candidats})
 
         if folio is None:
             echec(0, "folio imprimé illisible (pied de page)", [])
+        for a in sans_dessin:
+            echec(a.y0, "aplat sans rectangle au rendu", [f"x={a.x0:.1f}", teinte(a.non_stroking_color)])
         titles = page_titles(chars)
         lues = set()
         for y, rs in bands:
@@ -457,42 +477,33 @@ def read_book(book_id, pdf_path, pages):
             col, idx, gauche, droite = situer(page, o)
             # Ordre de lecture : page, colonne, ligne, abscisse (CRB folio 191 : deux icônes sur une ligne).
             cle = (page.numero, colonne(page, o)[0], -(col[idx][1] if idx is not None else o.y1), o.x0)
-            if idx is not None and est_titre(gauche, droite):
+            if idx is not None and est_titre(droite):
                 if niveau is None:
                     echec(o.y0, "forme non classée devant un titre", [signature(o), titre_de_ligne(droite)])
                     continue
                 titres.append((cle, {"page": page.numero, "folio": folio, "texte": titre_de_ligne(droite), "niveau": niveau, "glyphe": o.get_text() if est_glyphe else None}))
-            elif est_glyphe:
-                continue
             elif niveau is None:
                 echec(o.y0, "forme non classée", [signature(o), f"x={o.x0:.1f}"])
             elif idx is None:
-                echec(o.y0, "forme hors de toute ligne de texte", [signature(o), f"x={o.x0:.1f}"])
+                echec(o.y0, "marque hors de toute ligne de texte", [o.get_text() if est_glyphe else signature(o), f"x={o.x0:.1f}"])
             else:
                 avant, apres = mots_autour(col, idx, gauche, droite)
-                prose.append((cle, {"page": page.numero, "folio": folio, "niveau": niveau, "avant": avant, "apres": apres}))
+                prose.append((cle, {"page": page.numero, "folio": folio, "niveau": niveau, "glyphe": o.get_text() if est_glyphe else None, "avant": avant, "apres": apres}))
 
-    titres.sort(key=lambda t: t[0])
     attendu = 1
-    for (pdfpage, _, moins_y, _), t in titres:
+    for (pdfpage, _, moins_y, _), t in sorted([(c, None) for c, _ in bandes] + titres, key=lambda x: x[0]):
+        if t is None:
+            attendu = 1
+            continue
         if t["niveau"] != attendu:
             echecs.append({
                 "page": pdfpage,
                 "folio": t["folio"],
                 "y": round(-moins_y, 1),
-                "motif": f"titre de niveau {attendu} sans icône (titre de niveau {t['niveau']} lu à sa place)",
+                "motif": f"titre de niveau {t['niveau']} où le cycle attend le niveau {attendu}",
                 "candidats": [t["texte"]],
             })
         attendu = t["niveau"] % 4 + 1
-    if attendu != 1 and titres:
-        (pdfpage, _, moins_y, _), t = titres[-1]
-        echecs.append({
-            "page": pdfpage,
-            "folio": t["folio"],
-            "y": round(-moins_y, 1),
-            "motif": f"titre de niveau {attendu} sans icône (dernière Carrière du livre)",
-            "candidats": [t["texte"]],
-        })
 
     def trie(entrees):
         return [e for _, e in sorted(entrees, key=lambda t: t[0])]

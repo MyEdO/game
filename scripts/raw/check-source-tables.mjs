@@ -339,7 +339,8 @@ const QUOI = (comptes) =>
   '(dix en-têtes, `scripts/raw/lib/schema-de-progression.mjs`) hors de sa forme canonique — ' +
   '`defautDeSchema` : dix colonnes, une rangée, trois marqueurs du Niveau 1, un `②`, un `③`, un `④`. ' +
   'Geste : `node scripts/raw/reparer-schemas-de-progression.mjs <id>`. Un schéma qui n’est plus une ' +
-  'table (soudé à la prose, LDB `07` l.13 avant réparation) reste invisible ici : `--check` le voit.'
+  'table (soudé à la prose) reste invisible ici : `--check` le voit, sa bande imprimée n’ayant aucune ' +
+  'table à son folio.'
 
 /** La RÉGÉNÉRATION du stock (`RegenerationDeStock`, `stockDeSites.mjs`), sur des sites (par défaut, la
  *  mesure de tous les livres). Son `quoi` ne lit que les comptes À LA NAISSANCE (par défaut, ceux du

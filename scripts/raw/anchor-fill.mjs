@@ -529,6 +529,18 @@ export function applyEdits(text, edits) {
 export const retirerAncres = (text, folios) =>
   folios.size ? text.replace(/<span id="page-\d+-0" data-folio="(-?\d+)"><\/span>/g, (s, f) => (folios.has(Number(f)) ? '' : s)) : text
 
+/** Le plan d'un chapitre lu `lu`, ses ancres des folios `replacer` retirées puis replacées par
+ *  l'alignement comme des folios manquants, et le texte à écrire : `null` si l'une d'elles n'est pas
+ *  reposée (le fichier reste tel quel). PURE. */
+export function planReplace(file, lu, offset, pageAt, replacer) {
+  const text = retirerAncres(lu, replacer)
+  const plan = planChapter(file, text, offset, pageAt)
+  plan.replacees = [...existingFolios(lu)].filter((f) => replacer.has(f))
+  const perdue = plan.replacees.find((f) => !plan.placed.some((p) => p.folio === f))
+  if (perdue != null) plan.skipped.push({ folio: perdue, reason: 'ancre à replacer sans tête retrouvée : fichier laissé tel quel' })
+  return { plan, texte: perdue == null ? applyEdits(text, plan.edits) : null }
+}
+
 // ---------- pilote un livre ----------
 // `offset` : amorce d'un livre VIERGE (aucune ancre → `resolveBookOffset` n'a rien à dériver) ;
 // l'appelant fournit alors l'offset qu'il a LU au pied/en-tête des pages du PDF
@@ -552,13 +564,9 @@ export function runBook(abbr, { chapter = null, apply = false, dir: dirOverride,
   const chapters = []
   for (const file of files) {
     const lu = readText(join(dir, file))
-    const text = retirerAncres(lu, replacer)
-    const plan = planChapter(file, text, off.offset, (K) => pages.get(K))
-    plan.replacees = [...existingFolios(lu)].filter((f) => replacer.has(f))
-    const perdue = plan.replacees.find((f) => !plan.placed.some((p) => p.folio === f))
-    if (perdue != null) plan.skipped.push({ folio: perdue, reason: 'ancre à replacer sans tête retrouvée : fichier laissé tel quel' })
+    const { plan, texte } = planReplace(file, lu, off.offset, (K) => pages.get(K), replacer)
     chapters.push(plan)
-    if (apply && perdue == null && (plan.edits.size || text !== lu)) writeFileSync(join(dir, file), applyEdits(text, plan.edits))
+    if (apply && texte != null && texte !== lu) writeFileSync(join(dir, file), texte)
   }
   return { abbr, ok: true, offset: off.offset, dir, pdfPath, chapters }
 }

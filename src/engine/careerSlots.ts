@@ -1,7 +1,7 @@
 /**
  * Emplacements de carrière & spécialisations.
  *
- *  - Disponibilité : Compétences LDB 07 l.80 ; Talents LDB 07 l.107.
+ *  - Disponibilité : Compétences LDB 07 l.76 ; Talents LDB 07 l.103.
  *  - Compétences groupées : LDB 09 l.34-44.
  *  - Talents, utilisation et Maxi : LDB 10 l.17-18 ; `grantsArcaneDomain` : LDB 46 l.177.
  *
@@ -144,18 +144,18 @@ function resumeDesOptions(options: SlotOption[]): string {
   return options.map((o) => `${refKey(o.optionId ?? '', o.spec)}${o.wildcard ? '*' : ''}`).join('+');
 }
 
-/** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.80). */
+/** Slots de COMPÉTENCES disponibles au niveau `level` : cumul des niveaux ≤ courant (LDB 07 l.76). */
 export function skillSlots(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
   return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'skill'));
 }
 
-/** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.86 ; CRB 018 l.65 */
+/** L'emplacement de la Compétence de gain du héros : celui que désigne le `gain` du Niveau 1 de sa carrière. LDB 07 l.82 ; CRB 018 l.65 */
 export function competenceDeGain(hero: Pick<Combatant, 'career'>): CareerSlot | undefined {
   const niveau = hero.career ? firstLevel(hero.career) : undefined;
   return niveau?.gain ? slotsOfLevel(niveau, 'skill')[rangDeLEmplacement(niveau.skills, niveau.gain)] : undefined;
 }
 
-/** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.107). */
+/** Slots de TALENTS achetables : niveau courant UNIQUEMENT (LDB 07 l.103). */
 export function talentSlots(levels: readonly EmplacementsDuNiveau[], level: number): CareerSlot[] {
   const cur = levels.find((l) => l.level === level);
   return cur ? slotsOfLevel(cur, 'talent') : [];
@@ -166,7 +166,7 @@ export function talentSlotsUpTo(levels: readonly EmplacementsDuNiveau[], level: 
   return levels.filter((l) => l.level <= level).flatMap((l) => slotsOfLevel(l, 'talent'));
 }
 
-/** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.47). */
+/** Caractéristiques de carrière disponibles : cumul des niveaux ≤ courant (LDB 07 l.43). */
 export function availableChars(levels: readonly Pick<CareerLevelData, 'level' | 'characteristics'>[], level: number): CharKey[] {
   return levels.filter((l) => l.level <= level).flatMap((l) => l.characteristics);
 }
@@ -192,7 +192,7 @@ export function candidatsDuSlot(slot: CareerSlot): string[] {
 
 /** Un Talent tiré sur `rng` parmi les emplacements `slots` d'un Niveau et les Talents `ajoutes` aux carrières : une
  *  liste (un emplacement, ou les ajouts) qui en offre un dont le Maxi n'est pas atteint pour `porteur`
- *  (`talentMaxReached`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.128 ; EDO 11 l.19 */
+ *  (`talentMaxReached`), puis l'un de ceux-là. LDB 05 l.535 ; LDB 07 l.124 ; EDO 11 l.19 */
 export function talentTire(porteur: PorteurDeTalents, slots: CareerSlot[], ajoutes: readonly RefDesignee[], rng: RNG): RefDesignee | undefined {
   const offerts = [...slots.map((s) => candidatsDuSlot(s).map(parseRefKey)), [...ajoutes]].map((l) => l.filter((r) => !talentMaxReached(porteur, r.id, r.spec))).filter((l) => l.length);
   return tirerUn(tirerUn(offerts, rng) ?? [], rng);

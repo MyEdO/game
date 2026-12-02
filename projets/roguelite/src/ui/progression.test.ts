@@ -132,7 +132,7 @@ describe('un seul écran de progression', () => {
 });
 
 describe('le panneau d’exigences suit le modèle de progression du héros', () => {
-  it('4e : Caractéristiques de carrière, huit Compétences et un Talent, à 5 × niveau points (LDB 07 l.128-135)', () => {
+  it('4e : Caractéristiques de carrière, huit Compétences et un Talent, à 5 × niveau points (LDB 07 l.124-131)', () => {
     const { e, h } = salle4e('soldat', 1, 900);
     const html = progressionDuHeros(e, h);
     const n = J.offresDeCarriere(h).caracs.length;

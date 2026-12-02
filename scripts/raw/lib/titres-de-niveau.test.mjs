@@ -1,9 +1,9 @@
 // Banc du prédicat des TITRES DE NIVEAU DE CARRIÈRE (`lib/titres-de-niveau.mjs`, #5341) : chaque forme
 // relevée au corpus a sa forme canonique, la forme canonique n'est pas un site, et une ligne de table
-// de profil, une prose ou un statut de statbloc ne sont pas des titres.
+// de profil, une prose ou un statut de statbloc ne sont pas des titres ; et de leur CYCLE (#5362).
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { formeCanonique, lireTitreDeNiveau, sitesDeTitresDeNiveau, titresDeNiveau } from './titres-de-niveau.mjs'
+import { formeCanonique, lireTitreDeNiveau, rupturesDeCycle, sitesDeTitresDeNiveau, titresDeNiveau } from './titres-de-niveau.mjs'
 
 const canon = (ligne) => formeCanonique(lireTitreDeNiveau(ligne))
 
@@ -53,4 +53,28 @@ test('ni ligne de table de profil, ni statut de statbloc, ni prose ne sont des t
     '**Statut :** Argent 3',
     '**Compétences :** Athlétisme – Or 2 plus loin',
   ]) assert.equal(lireTitreDeNiveau(ligne), null, ligne)
+})
+
+// CYCLE (#5362) : une table de schéma de progression ramène l'attendu au niveau 1, sinon l'attendu est le
+// successeur du titre précédent. Titres réels du Pamphlétaire (LDB `08 - Statut.md`).
+const SCHEMA = ['| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |', '|----|----|---|---|---|----|-----|-----|----|-----|', '| ③  | h  |   |   | ④ | ②  |     | h   |    | h   |']
+const PROFIL = ['| CC | CT | F | E | I | Ag | Dex | Int | FM | Soc |', '|----|----|---|---|---|----|-----|-----|----|-----|', '| 35 | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 30 | 30 |']
+const [N1, N2, N3, N4] = ['#### h **Pamphlétaire – Bronze 1**', '#### ② **Agitateur – Bronze 2**', '#### ③ **Fauteur de Troubles – Bronze 3**', '#### ④ **Démagogue – Bronze 5**']
+const ruptures = (...lignes) => rupturesDeCycle(lignes.flat().join('\n')).map((r) => `l.${r.ligne} ${r.motif}`)
+
+test('cycle : chaque schéma ouvre un cycle, ancres comprises ; un cycle tronqué avant un schéma ne rougit pas', () => {
+  assert.deepEqual(ruptures(SCHEMA, N1, N2, N3, N4, SCHEMA, N1, N2, N3, N4), [])
+  assert.deepEqual(ruptures(SCHEMA, N1, SCHEMA, N1, N2), [])
+  assert.deepEqual(ruptures([`<span id="page-55-0" data-folio="53"></span>${SCHEMA[0]}`, ...SCHEMA.slice(1)], N1, N2, N3, N4, N1), [])
+})
+
+test('cycle : sans schéma, l’attendu est le successeur — un ④ réécrit en `h` rougit, une table de profil n’ouvre rien', () => {
+  assert.deepEqual(ruptures(SCHEMA, N1, N2, N3, N1), ['l.7 niveau 1 où le cycle attend le niveau 4'])
+  assert.deepEqual(ruptures(SCHEMA, N1, N2, PROFIL, N1), ['l.9 niveau 1 où le cycle attend le niveau 3'])
+})
+
+test('cycle : un niveau 2 juste après un schéma, ou en tête de fichier, rougit ; un titre sans glyphe aussi', () => {
+  assert.deepEqual(ruptures(SCHEMA, N2), ['l.4 niveau 2 où le cycle attend le niveau 1'])
+  assert.deepEqual(ruptures(N2), ['l.1 niveau 2 où le cycle attend le niveau 1'])
+  assert.deepEqual(ruptures(SCHEMA, '#### **Pamphlétaire – Bronze 1**', N2), ['l.4 sans glyphe de niveau'])
 })

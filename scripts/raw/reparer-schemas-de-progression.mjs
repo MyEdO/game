@@ -7,14 +7,15 @@
 //    puis ordre de lecture ; le titre de Carrière, second témoin, est rendu s'il manque dans les lignes
 //    qui précèdent la table) ; la table se réécrit à la forme canonique du parseur
 //    (`scripts/raw/lib/schema-de-progression.mjs#lignesDeSchema`), le `h` hors table d'une
-//    extraction (AA `06` l.430) rejoint sa cellule ;
+//    extraction (AA `06` l.430 à `5170b8afbb^`) rejoint sa cellule ;
 //  — TITRES DE NIVEAU : chaque titre relevé reçoit le glyphe de son niveau, à la forme canonique de
-//    `lib/titres-de-niveau.mjs` ; un titre du `.md` que le PDF n'imprime précédé d'aucune icône (exemple
-//    CRB `018` l.53) est laissé et nommé ;
-//  — PROSE : le glyphe se pose entre les mots imprimés juste avant et juste après l'icône.
+//    `lib/titres-de-niveau.mjs` ;
+//  — PROSE : le glyphe (`h`/`H` imprimé, ou celui du niveau de l'icône) se pose entre les mots imprimés
+//    juste avant et juste après lui.
 // Règle utilisateur, verbatim (2026-09-20) : « Il est interdit de réécrire le texte. On peut réparer
 // le texte s'il est tronqué/mélangé car l'extraction n'est pas parfaite. »
-// REFUS D'ÉCRIRE : un appariement manquant ou ambigu, un échec du relevé, une table qui ne tient pas
+// REFUS D'ÉCRIRE : un appariement manquant ou ambigu, un titre du `.md` qui porte un glyphe de niveau
+// sans titre relevé, un échec du relevé, une table qui ne tient pas
 // dans ses lignes, un site de prose introuvable ; et, par fichier, un MULTI-ENSEMBLE DE MOTS qui
 // change hors des glyphes de niveau, une ligne hors site changée, un nombre de lignes changé.
 //
@@ -29,11 +30,12 @@ import { lireDossier } from './check-source-format.mjs'
 import { formeCanonique, lireTitreDeNiveau, lireTitreEnGras } from './lib/titres-de-niveau.mjs'
 import { ecartDeMots, motsDe } from './reparer-mobilier.mjs'
 import { exigerRacineAtlas } from './lib/entree-atlas.mjs'
-import { parseTable, stripSpans } from '../../src/data/schemas/source/decoupe.ts'
+import { stripSpans } from '../../src/data/schemas/source/decoupe.ts'
 import { foliosRoulants } from '../../src/data/schemas/source/ancre-vide.ts'
 import {
-  EN_TETES_DE_SCHEMA, GLYPHES_DE_NIVEAU, estSchemaDeProgression, lireEnTetes, glypheDe, lignesDeSchema,
+  lireEnTetes, glypheDe, lignesDeSchema, tablesDeSchema,
 } from './lib/schema-de-progression.mjs'
+import { GLYPHES_DE_NIVEAU, MARQUES_DE_NIVEAU_1 } from '../../src/data/schemas/source/glyphes-de-niveau.ts'
 
 const RELEVE = fileURLToPath(new URL('./releve-schemas-de-progression.py', import.meta.url))
 const PYTHON = process.platform === 'win32' ? 'python' : 'python3'
@@ -44,26 +46,25 @@ const COLS = ['CC', 'CT', 'F', 'E', 'I', 'Ag', 'Dex', 'Int', 'FM', 'Soc']
 const FENETRE_DE_TITRE = 40
 
 const SPANS = /<span[^>]*>\s*<\/span>/g
-const LIGNE_DE_TABLE = (l) => stripSpans(l).trim().startsWith('|')
 const H_HORS_TABLE = /^(?:[hH]\s*){1,3}$/
-const GLYPHES = new Set(['h', 'H', ...Object.values(GLYPHES_DE_NIVEAU)])
-/** SCHÉMA EN PROSE : les dix en-têtes en gras, les marqueurs rescapés, puis le paragraphe voisin, soudés
- *  sur une ligne (LDB `07` l.13, l'exemple du folio 46). Seul site qui AJOUTE des lignes. */
-const EN_PROSE = new RegExp(`^((?:<span[^>]*>\\s*</span>)*)\\*\\*(${EN_TETES_DE_SCHEMA.map((e) => e.join(' ')).join('|')})\\*\\*\\s*((?:[${[...GLYPHES].join('')}]\\s+)*)(.*\\S)\\s*$`)
+const GLYPHES = new Set([...MARQUES_DE_NIVEAU_1, ...Object.values(GLYPHES_DE_NIVEAU)])
 
 /** Clé de comparaison d'un texte : lettres et chiffres, sans accent ni casse. PURE. */
 export const cleDe = (s) => String(s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]/g, '')
 
 /** Le relevé d'un livre : `{ bandes, titresDeNiveau, prose, echecs }`. LÈVE si le relevé ne s'exécute pas. */
-export function lancerReleve(id) {
-  const r = spawnSync(PYTHON, ['-B', RELEVE, id], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
-  if (r.status !== 0 && r.status !== 1) throw new Error(`relevé ${id} : exit ${r.status}\n${r.stderr}`)
-  const [livre] = JSON.parse(r.stdout)
-  return livre
+export const lancerReleve = (id) => lireReleve(id, spawnSync(PYTHON, ['-B', RELEVE, id], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }))
+
+/** Le relevé que rend une exécution du relevé : exit 0, ou 1 (échecs nommés), avec le JSON sur la sortie
+ *  standard. LÈVE sinon, en nommant le livre et ce que le relevé a dit — un PDF introuvable (`pdf-de.mjs`
+ *  nomme le chemin tenté) sort en exit 1 sans JSON. PURE. */
+export function lireReleve(id, { status, stdout, stderr }) {
+  if ((status === 0 || status === 1) && stdout?.trim()) return JSON.parse(stdout)[0]
+  throw new Error(`relevé ${id} : exit ${status}, aucun relevé rendu — ${String(stderr ?? '').trim()}`)
 }
 
 /**
- * Les SCHÉMAS d'un texte, en forme ou cassés (`estSchemaDeProgression`), dans l'ordre du fichier, avec le
+ * Les SCHÉMAS d'un texte, en forme ou cassés (`tablesDeSchema`), dans l'ordre du fichier, avec le
  * folio roulant de leur première ligne (`depart` : celui qui court à la fin du fichier précédent). PURE.
  * Un DÉBORD d'en-tête (`lireEnTetes`) porte la ligne de prose qu'il prolonge (`ligneDeProseInachevee`).
  * @returns {{ debut: number, fin: number, horsTable: number | null, ancres: string, banniere?: string, enTetes: readonly string[], debord?: string, prose?: number | null, folio: number | null, avant: string[] }[]}
@@ -71,41 +72,24 @@ export function lancerReleve(id) {
 export function schemasDuTexte(texte, depart = null) {
   const lignes = texte.split('\n')
   const folios = foliosRoulants(lignes)
-  const out = []
-  for (let i = 0; i < lignes.length; i += 1) {
-    const enProse = EN_PROSE.exec(lignes[i])
-    if (enProse) {
-      const [, ancres, tete, , reste] = enProse
-      const enTetes = EN_TETES_DE_SCHEMA.find((e) => e.join(' ') === tete)
-      out.push({ debut: i, fin: i, horsTable: null, ancres, enTetes, reste, folio: folios[i] ?? depart, avant: lignes.slice(Math.max(0, i - FENETRE_DE_TITRE), i) })
-      continue
+  return tablesDeSchema(texte).map(({ debut: i, fin, table }) => {
+    const { enTetes, debord } = [table.headers, ...table.rows].map(lireEnTetes).find(Boolean)
+    let suivante = fin + 1
+    while (suivante < lignes.length && stripSpans(lignes[suivante]).trim() === '' && suivante <= fin + 2) suivante += 1
+    const horsTable = suivante < lignes.length && H_HORS_TABLE.test(stripSpans(lignes[suivante]).trim()) ? suivante : null
+    const ancres = lignes.slice(i, fin + 1).map((l) => (l.match(SPANS) ?? []).join('')).join('')
+    return {
+      debut: i,
+      fin,
+      horsTable,
+      ancres,
+      ...(table.titre == null ? {} : { banniere: table.titre }),
+      enTetes,
+      ...(debord.length ? { debord: debord.join(' '), prose: ligneDeProseInachevee(lignes, i, fin, folios) } : {}),
+      folio: folios[i] ?? depart,
+      avant: lignes.slice(Math.max(0, i - FENETRE_DE_TITRE), i),
     }
-    if (!LIGNE_DE_TABLE(lignes[i])) continue
-    let fin = i
-    while (fin + 1 < lignes.length && LIGNE_DE_TABLE(lignes[fin + 1])) fin += 1
-    const bloc = lignes.slice(i, fin + 1)
-    const table = parseTable(bloc.map(stripSpans).join('\n'))
-    if (table && estSchemaDeProgression(table)) {
-      const { enTetes, debord } = [table.headers, ...table.rows].map(lireEnTetes).find(Boolean)
-      let suivante = fin + 1
-      while (suivante < lignes.length && stripSpans(lignes[suivante]).trim() === '' && suivante <= fin + 2) suivante += 1
-      const horsTable = suivante < lignes.length && H_HORS_TABLE.test(stripSpans(lignes[suivante]).trim()) ? suivante : null
-      const ancres = bloc.map((l) => (l.match(SPANS) ?? []).join('')).join('')
-      out.push({
-        debut: i,
-        fin,
-        horsTable,
-        ancres,
-        ...(table.titre == null ? {} : { banniere: table.titre }),
-        enTetes,
-        ...(debord.length ? { debord: debord.join(' '), prose: ligneDeProseInachevee(lignes, i, fin, folios) } : {}),
-        folio: folios[i] ?? depart,
-        avant: lignes.slice(Math.max(0, i - FENETRE_DE_TITRE), i),
-      })
-    }
-    i = fin
-  }
-  return out
+  })
 }
 
 /** Ponctuation qui CLÔT une phrase : une ligne qui s'y achève n'attend aucun débord. */
@@ -167,7 +151,7 @@ export function apparierBandes(bandes, schemas) {
 
 /**
  * Appariement des TITRES DE NIVEAU relevés à ceux du `.md`, dans l'ordre du livre, le texte du titre pour
- * témoin : un titre du `.md` sans titre relevé au même texte est SAUTÉ (sans icône imprimée). PURE.
+ * témoin : un titre du `.md` sans titre relevé au même texte est SAUTÉ. PURE.
  * @param {{ texte: string, niveau: number }[]} releves
  * @param {{ fichier: string, ligne: number, titre: string }[]} titres
  */
@@ -203,8 +187,8 @@ export function poserProse(entrees, fichiers, lignesParFichier, foliosParFichier
   const refus = []
   let curseur = { f: 0, l: 0, c: 0 }
   for (const e of entrees) {
-    const glyphe = GLYPHES_DE_NIVEAU[e.niveau]
-    const re = new RegExp(`(?<![\\p{L}\\p{N}])${motif(e.avant)}(\\s*)(?:([②③④])\\s*)?(?=${motif(e.apres)})`, 'gu')
+    const glyphe = e.niveau === 1 ? e.glyphe : glypheDe(e.niveau)
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(${motif(e.avant)})\\s*(?:(${[...GLYPHES].join('|')})\\s*)?(?=${motif(e.apres)})`, 'gu')
     let trouve = null
     for (let f = curseur.f; f < fichiers.length && !trouve; f += 1) {
       const lignes = lignesParFichier[f]
@@ -225,8 +209,7 @@ export function poserProse(entrees, fichiers, lignesParFichier, foliosParFichier
       continue
     }
     const fin = m.index + m[0].length
-    const avant = m[0].slice(0, m[0].length - m[0].slice(m[0].search(/\s*(?:[②③④]\s*)?$/u)).length)
-    const pose = `${avant} ${glyphe}${/^[\p{L}\p{N}]/u.test(e.apres) ? ' ' : ''}`
+    const pose = `${m[1]} ${glyphe}${/^[\p{L}\p{N}]/u.test(e.apres) ? ' ' : ''}`
     if (pose !== m[0]) {
       lignesParFichier[f][l] = remplacer(lignesParFichier[f][l], m.index, fin, pose)
       sites.push({ fichier: fichiers[f], ligne: l + 1 })
@@ -244,8 +227,8 @@ const BALISE = /<[^>]+>/g
 const motsHorsGlyphes = (texte) => new Map([...motsDe(texte.replace(BALISE, ' '))].filter(([m]) => !GLYPHES.has(m)))
 
 /** Le verdict de fidélité d'un fichier réparé : `null`, ou ce qui cloche. PURE. `apres` = ses lignes
- *  d'avant réécrites, une ligne de schéma en prose dépliée en plusieurs (`\n`) comptant pour une.
- *  Mots : multi-ensemble égal aux glyphes près. Lignes : même nombre, hors sites l'après est l'avant. */
+ *  d'avant réécrites. Mots : multi-ensemble égal aux glyphes près. Lignes : même nombre, hors sites
+ *  l'après est l'avant. */
 export function infidelite(avant, apres, lignesDeSites) {
   const { retires, ajoutes } = ecartDeMots(motsHorsGlyphes(avant), motsHorsGlyphes(apres.join('\n')))
   const dit = (m) => [...m].map(([k, n]) => `${k}×${n}`).join(' ')
@@ -276,9 +259,8 @@ export function reparerLivre(fichiers, releve) {
     foliosParFichier.push(folios.map((x) => (courant = x ?? courant)))
     for (const schema of schemasDuTexte(texte, depart)) schemas.push({ fichier: nom, f, schema })
     lignesParFichier[f].forEach((l, i) => {
-      const deNiveau = lireTitreDeNiveau(l)
-      const lu = deNiveau ?? lireTitreEnGras(l)
-      if (lu) titres.push({ fichier: nom, f, ligne: i + 1, titre: lu.titre, lu, deNiveau: deNiveau != null })
+      const lu = lireTitreDeNiveau(l) ?? lireTitreEnGras(l)
+      if (lu) titres.push({ fichier: nom, f, ligne: i + 1, titre: lu.titre, lu })
     })
     depart = folioFinal(texte, depart)
   })
@@ -290,11 +272,6 @@ export function reparerLivre(fichiers, releve) {
     if (!temoin) notes.push(`témoin de titre muet : « ${bande.titre} » absent des ${FENETRE_DE_TITRE} lignes au-dessus de ${fichier}:${schema.debut + 1} (folio ${bande.folio})`)
     const marques = COLS.map((c) => bande.colonnes[c])
     const neuves = lignesDeSchema({ banniere: schema.banniere, enTetes: schema.enTetes, marques })
-    if (schema.reste != null) {
-      lignesParFichier[f][schema.debut] = [schema.ancres + neuves[0], ...neuves.slice(1), '', schema.reste].join('\n')
-      sitesParFichier[f].add(schema.debut + 1)
-      continue
-    }
     const place = schema.fin - schema.debut + 1
     if (neuves.length > place) {
       refus.push(`${fichier}:${schema.debut + 1} : la forme canonique prend ${neuves.length} lignes, la table en a ${place}`)
@@ -325,7 +302,7 @@ export function reparerLivre(fichiers, releve) {
 
   const appariement = apparierTitres(releve.titresDeNiveau, titres)
   refus.push(...appariement.refus)
-  for (const t of appariement.sautes.filter((s) => s.deNiveau)) notes.push(`titre sans icône imprimée, laissé tel quel : ${t.fichier}:${t.ligne} ${t.titre}`)
+  for (const t of appariement.sautes.filter((s) => s.lu.glyphe != null)) refus.push(`${t.fichier}:${t.ligne} : titre « ${t.titre} » au glyphe ${t.lu.glyphe} sans titre relevé`)
   for (const { releve: r, titre: t } of appariement.paires) {
     const glyphe = r.niveau === 1 ? r.glyphe : glypheDe(r.niveau)
     const [ligne, ...suite] = formeCanonique({ ...t.lu, glyphe })
@@ -348,7 +325,7 @@ export function reparerLivre(fichiers, releve) {
     if (texte === avant) return
     const faute = infidelite(avant, lignesParFichier[f], sitesParFichier[f])
     if (faute) refus.push(`${nom} : ${faute}`)
-    else ecrits.push({ nom, texte, sites: [...sitesParFichier[f]].sort((a, b) => a - b), ajoutees: texte.split('\n').length - lignesParFichier[f].length })
+    else ecrits.push({ nom, texte, sites: [...sitesParFichier[f]].sort((a, b) => a - b) })
   })
   const comptes = { bandes: releve.bandes.length, tables: schemas.length, titres: appariement.paires.length, prose: prose.sites.length }
   return { ecrits, refus, notes, comptes }
@@ -362,9 +339,11 @@ function main() {
   const dir = String(livre.dir).split('\\').join('/').replace(/\/$/, '')
   const apply = args.includes('--apply')
   const check = args.includes('--check')
-  const { ecrits, refus, notes, comptes } = reparerLivre(lireDossier(dir), lancerReleve(id))
+  let releve
+  try { releve = lancerReleve(id) } catch (e) { console.error(`ÉCHEC ${e.message}`); process.exitCode = 2; return }
+  const { ecrits, refus, notes, comptes } = reparerLivre(lireDossier(dir), releve)
   for (const n of notes) console.log(`NOTE ${n}`)
-  for (const e of ecrits) console.log(`${dir}/${e.nom} : ${e.sites.length} ligne(s) — l.${e.sites.join(', l.')}${e.ajoutees ? ` — ${e.ajoutees} ligne(s) AJOUTÉE(S) : les références décalent, chaîne de docs/ajouter-un-livre-source.md §7 avant le commit` : ''}`)
+  for (const e of ecrits) console.log(`${dir}/${e.nom} : ${e.sites.length} ligne(s) — l.${e.sites.join(', l.')}`)
   for (const r of refus) console.log(`REFUS ${r}`)
   const bilan = `${id} : ${comptes.bandes} bande(s) relevée(s), ${comptes.tables} table(s) de schéma au .md, ${comptes.titres} titre(s) de niveau apparié(s), ${ecrits.length} fichier(s) à écrire`
   if (refus.length) { console.log(`${bilan} — rien n'est écrit : ${refus.length} refus.`); process.exitCode = 1; return }
