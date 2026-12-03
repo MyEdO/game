@@ -37,7 +37,7 @@ export function cocherUnAchat(hero: Combatant): void {
 /** La dotation `ref` couvre-t-elle l'objet ou la possession d'id de catalogue `id` : son id, l'armure d'une pièce qui
  *  remplace la sienne (`bandeDe`, #4208), une branche d'un « 1 parmi » ou d'un lot, ou une arme choisissable du joker
  *  (`armesChoisissables`, son Groupe s'il en nomme un) ? */
-function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string): boolean {
+export function couvre(ref: TrappingRef | BrancheDeDotation | ObjetDeCatalogue | DotationDePossession, id: string): boolean {
   if ('pick' in ref) return ref.of.some((b) => couvre(b, id));
   if ('lot' in ref) return ref.lot.some((b) => couvre(b, id));
   if ('wildcard' in ref) return armesChoisissables().some((a) => a.id === id && (ref.groupe === undefined || a.groupe === ref.groupe.id));

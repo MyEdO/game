@@ -155,7 +155,6 @@ export interface Profil {
   devise: string;
   /** Niveaux dont le profil reprend les objets de carrière à l'engagement. */
   possessionsDeCarriere?: readonly number[];
-  dotation?: readonly string[];
   voie?: Voie;
   dieux?: readonly string[];
 }
@@ -173,7 +172,7 @@ const college = (id: string, relais: number, domaine: string, devise: string): P
 const MAGIE_MINEURE: Identite = { talent: { id: 'magie-mineure' }, sortsMineurs: SORTS_MINEURS };
 
 export const PROFILS: readonly Profil[] = [
-  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, dotation: ['bouclier'], devise: 'Tient la ligne. Guerrier né.' },
+  { id: 'soldat', relais: 0, niveau: 1, role: 'front', identite: { talent: { id: 'guerrier-ne' }, designations: [cac(2, 'armes-d-hast'), tir(2, 'arc')] }, devise: 'Tient la ligne. Guerrier né.' },
   { id: 'chasseur', relais: 0, niveau: 1, role: 'tireur', identite: { talent: { id: 'dur-a-cuire' } }, devise: 'Tire de loin, encaisse de près. Dur à cuire.' },
   { id: 'ratier', relais: 0, niveau: 1, role: 'eclaireur', identite: { talent: { id: 'coup-puissant' }, designations: [{ niveau: 1, id: 'discretion', spec: 'souterrains' }] }, devise: 'Fouille les caves, frappe fort. Coup puissant.' },
   { id: 'nonne', relais: 0, niveau: 1, role: 'soigneur', identite: { talent: { id: 'beni', spec: 'shallya' }, designations: [cac(2, 'base')] }, devise: 'Soigne et protège. Bénie de Shallya.',
@@ -190,7 +189,7 @@ export const PROFILS: readonly Profil[] = [
   { id: 'duelliste', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'battement' }, designations: [cac(1, 'escrime'), cac(4, 'deux-mains')] }, devise: 'Bat le fer adverse. Battement.' },
   { id: 'chasseur-de-primes', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'frappe-assommante' } }, devise: 'Vivant, de préférence. Frappe assommante.' },
   // careerLevels.json l.11637
-  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, dotation: ['pistolet'], devise: 'La poudre et la mécanique. Artilleur.' },
+  { id: 'ingenieur', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'tireur', identite: { talent: { id: 'artilleur' } }, devise: 'La poudre et la mécanique. Artilleur.' },
   { id: 'pretre-guerrier', relais: 2, niveau: 2, possessionsDeCarriere: [2], role: 'front', identite: { talent: { id: 'beni' }, designations: [cac(1, 'base'), cac(2, 'deux-mains'), tir(2, 'arbalete')] }, devise: 'L’arme et la foi. Béni.', dieux: ['sigmar', 'ulric', 'myrmidia'] },
   college('alchimiste', 2, 'metal', 'Le Collège Doré. Magie mineure.'),
   college('spirite', 2, 'mort', 'Le Collège d’Améthyste. Magie mineure.'),

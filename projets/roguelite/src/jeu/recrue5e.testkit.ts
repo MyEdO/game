@@ -93,7 +93,7 @@ export function jouerLesAchatsAuNoyau(c: Combatant, etapes: readonly SerieDAchat
 }
 
 /** Vérifie le prix de chaque étape annoncé par le plan. */
-export function verifierLePrixDuPlan(c: Combatant, etapes: readonly EtapeDuPlan[]) {
+export function verifierLePrixDuPlan(c: Combatant, etapes: readonly Exclude<EtapeDuPlan, { genre: 'objet' }>[]) {
   const total = etapes.reduce((s, x) => s + x.cout, 0);
   const joue = jouerLesAchatsAuNoyau({ ...c, xp: total }, etapes);
   expect(joue.refus).toBeNull();

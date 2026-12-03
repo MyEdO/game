@@ -2,20 +2,31 @@
  * Le plan de carrière d'un archétype guide le plan conseillé d'un niveau (MyEdO/game#5600) : ses pas avant le
  * remplissage, son rang en départage, et ce que ses entrées et son exécuteur en font.
  */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { ouvrirLeBanc } from '../banc.testkit';
 import { buildHero, newDraft, withCareer, withSpecies } from '../creation/brouillon';
 import { fillDraftDefaults } from '../creation/defauts';
 import { buildAdvancementView } from './advancement';
-import { offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan } from './planDuNiveau';
+import {
+  equipementDuPlan, equipementManquant, offreDAchat, planDe, planDuNiveau, porterAuNiveau, porterParLeBudget, rangDansLePlan, suivreLePlan,
+  type AchatAuNoyau, type AchatDObjet, type SelectionDuJeu,
+} from './planDuNiveau';
+import { herosDeLEngagement } from '../creation/engagement';
+import { remettreEtPorter } from '../remiseDObjets';
+import { bourseOf } from '../../engine/bourse';
+import { makeRNG } from '../../engine/dice';
 import { casesDuNiveau } from '../../engine/casesDeCarriere';
+import { idsDeTest } from '../../engine/idsDeTest.testkit';
+import { chargeLArme, itemFromTrappingById, libelleMunitionRequise } from '../../engine/items';
+import { fromBrass, toBrass, type Money } from '../../engine/money';
+import { prixDAchat } from '../merchantFlow';
 import { fabriqueLocale } from '../../engine/fabriqueDId';
 import { modeleDe, type CleDeProgression } from '../../engine/modeleDeProgression';
-import { brancherLeCatalogue } from '../../engine/policy';
+import { brancherLeCatalogue, resetRule, setRule } from '../../engine/policy';
 import type { Combatant } from '../../engine/types';
 import { refKey } from '../../engine/careerSlots';
 import { catalogueAvec } from '../../data/catalogueAvec.testkit';
-import { careersForSpecies, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
+import { careersForSpecies, findTrappingById, plansDeCarriere, species, type PlanDeCarriere } from '../../data/index';
 import { refCouvre } from '../../data/schemas/grammaire/ref';
 import type { Catalogue } from '../../data/schemas/catalogue/catalogue';
 
@@ -26,6 +37,7 @@ const planDeTest = (carriere: string): PlanDeCarriere => ({
   talents: { 1: [{ id: 'trappeur' }], 2: [{ id: 'tir-precis' }], 3: [{ id: 'tir-mortel' }], 4: [{ id: 'tir-rapide' }] },
   competences: { 1: [{ id: 'perception' }, { id: 'escalade' }], 2: [{ id: 'calme' }, { id: 'perception' }], 3: [{ id: 'natation' }] },
   caracteristiques: { 1: ['endurance', 'agilite'], 2: ['capacite-de-tir'], 3: ['initiative'] },
+  equipement: {},
 } as PlanDeCarriere);
 
 const CAT: Catalogue = catalogueAvec({ 'plans-de-carriere.json': [planDeTest('chasseur'), planDeTest('chasseur-5e')] });
@@ -38,6 +50,10 @@ const chasseur = (procedure: CleDeProgression): Combatant => buildHero(
 
 const aLeTalent = (c: Combatant, id: string) => c.talents.some((t) => t.talentId === id);
 
+/** La fabrique des ids des objets remis hors partie. */
+const IDS = fabriqueLocale('p');
+const SANS_ARGENT: Money = { gold: 0, silver: 0, brass: 0 };
+
 describe('plan de carrière hors partie', () => {
   beforeEach(() => brancherLeCatalogue(() => CAT));
   afterEach(() => brancherLeCatalogue(null));
@@ -47,12 +63,12 @@ describe('plan de carrière hors partie', () => {
     expect(planDe(c)?.id).toBe(c.career);
     expect(aLeTalent(c, 'trappeur')).toBe(false);
     expect(planDuNiveau(c)).toContainEqual(expect.objectContaining({ genre: 'talent', ref: expect.objectContaining({ id: 'trappeur' }) }));
-    expect(aLeTalent(porterAuNiveau(c, 2), 'trappeur')).toBe(true);
+    expect(aLeTalent(porterAuNiveau(c, 2, IDS), 'trappeur')).toBe(true);
   });
 
   it.each(['4e', '5e'] as const)('en %s, porterAuNiveau 3 suit le plan : niveau atteint, PX exacts, cases au seuil, pas du plan sur des multiples de 5', (procedure) => {
     const c = chasseur(procedure);
-    const porte = porterAuNiveau(c, 3);
+    const porte = porterAuNiveau(c, 3, IDS);
     expect(porte.careerLevel).toBe(3);
     expect(porte.xp).toBe(c.xp);
     expect(['trappeur', 'tir-precis'].filter((id) => aLeTalent(porte, id))).toEqual(['trappeur', 'tir-precis']);
@@ -77,14 +93,14 @@ describe('plan de carrière hors partie', () => {
   });
 
   it('en 5e, au niveau 4, sans seuil à remplir, porterParLeBudget prend le Talent que le plan nomme au niveau 4 (CRB 045 l.58)', () => {
-    const c = porterAuNiveau(chasseur('5e'), 4);
+    const c = porterAuNiveau(chasseur('5e'), 4, IDS);
     expect(aLeTalent(c, 'tir-rapide')).toBe(false);
-    expect(aLeTalent(porterParLeBudget(c, 5000), 'tir-rapide')).toBe(true);
+    expect(aLeTalent(porterParLeBudget(c, { px: 5000, argent: SANS_ARGENT }, IDS), 'tir-rapide')).toBe(true);
   });
 
   it.each(['4e', '5e'] as const)('en %s, porterParLeBudget garde un reliquat inférieur au coût de l’étape suivante du plan', (procedure) => {
     const c = chasseur(procedure);
-    const porte = porterParLeBudget(c, 1500);
+    const porte = porterParLeBudget(c, { px: 1500, argent: SANS_ARGENT }, IDS);
     const reliquat = porte.xp ?? 0;
     expect(reliquat).toBeGreaterThanOrEqual(0);
     const suivante = planDuNiveau(porte)[0];
@@ -129,14 +145,14 @@ describe('suivreLePlan', () => {
     const r = suivreLePlan({
       etat: banc.getState,
       acheter: (a) => {
-        if (a.genre === 'niveau') return 'Niveau refusé.';
+        if (a.genre === 'niveau' || a.genre === 'objet') return `${a.genre} refusé.`;
         const offre = offreDAchat(banc.getState(), c.id, a);
         if (!offre || offre.refus) return offre?.refus ?? 'Non offert.';
         (banc.getState()[offre.geste.verbe] as (...args: unknown[]) => void)(...offre.geste.args);
         return null;
       },
     }, c.id);
-    expect(r.refus).toBe('Niveau refusé.');
+    expect(r.refus).toBe('niveau refusé.');
     expect(r.achats).toEqual(plan.slice(0, -1));
     const membre = banc.getState().party.find((h) => h.id === c.id)!;
     expect(membre.careerLevel).toBe(1);
@@ -164,7 +180,7 @@ describe('plans de carrière livrés', () => {
       const ecarts: string[] = [];
       for (let n = 1; n <= 4; n++) {
         const pris = planDuNiveau(h).flatMap((e) => (e.genre === 'talent' ? [e.ref] : []));
-        const apres = n < 4 ? porterAuNiveau(h, n + 1) : porterParLeBudget(h, 20000);
+        const apres = n < 4 ? porterAuNiveau(h, n + 1, IDS) : porterParLeBudget(h, { px: 20000, argent: SANS_ARGENT }, IDS);
         for (const vise of plan.talents[String(n) as keyof PlanDeCarriere['talents']] ?? []) {
           const nom = `niveau ${n}, ${refKey(vise.id, vise.spec)}`;
           if (!possede(h, vise) && !pris.some((r) => refCouvre(vise, r))) ecarts.push(`${nom} absent du plan du niveau`);
@@ -175,4 +191,206 @@ describe('plans de carrière livrés', () => {
       expect(ecarts).toEqual([]);
     },
   );
+
+  it.each(plansDeCarriere.map((plan) => [plan.id, plan] as const))(
+    '%s : chaque objet de l’équipement est au catalogue et a un prix ; une arme de tir a sa munition au même niveau ou avant',
+    (_id, plan) => {
+      const ecarts: string[] = [];
+      for (const { niveau, ref } of equipementDuPlan(plan)) {
+        const fiche = findTrappingById(ref.id);
+        const prix = prixDAchat(ref.id);
+        if (!fiche || !prix || toBrass(prix) === 0) ecarts.push(`niveau ${niveau}, ${ref.id} sans fiche ou sans prix`);
+        const arme = itemFromTrappingById(ref.id, idsDeTest);
+        if (fiche?.categorie !== 'distance' || !arme || libelleMunitionRequise(findTrappingById, arme) === undefined) continue;
+        const chargee = equipementDuPlan(plan, niveau).some((o) => {
+          const munition = itemFromTrappingById(o.ref.id, idsDeTest);
+          return munition?.kind === 'ammo' && chargeLArme(findTrappingById, munition, arme);
+        });
+        if (!chargee) ecarts.push(`niveau ${niveau}, ${ref.id} sans munition au plan`);
+      }
+      expect(ecarts).toEqual([]);
+    },
+  );
+});
+
+describe('équipement du plan (MyEdO/game#5601)', () => {
+  /** Branche le catalogue de test où le plan du chasseur vise l'équipement `equipement`, et le rend. */
+  const brancher = (equipement: PlanDeCarriere['equipement']): Catalogue => {
+    const cat = catalogueAvec({ 'plans-de-carriere.json': [{ ...planDeTest('chasseur'), equipement }] });
+    brancherLeCatalogue(() => cat);
+    return cat;
+  };
+  afterEach(() => brancherLeCatalogue(null));
+
+  const objets = (c: Combatant, id: string) => (c.items ?? []).filter((i) => i.trappingId === id);
+  const ids = (refs: readonly { ref: { id: string } }[]) => refs.map((o) => o.ref.id);
+  const trappings = (c: Combatant) => (c.items ?? []).map((i) => i.trappingId).sort();
+
+  it('porterAuNiveau 2 donne l’arme du niveau 2 et porte la seule armure attendue ; un second appel ne donne rien', () => {
+    brancher({ 1: [{ id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }, { id: 'hallebarde' }] });
+    const c = chasseur('4e');
+    expect(ids(equipementManquant({ ...c, careerLevel: 2 }))).toEqual(['plastron', 'hallebarde']);
+    expect(ids(equipementManquant(c))).toEqual(['plastron-de-cuir']);
+    const porte = porterAuNiveau(c, 2, IDS);
+    expect(trappings(porte)).toEqual([...trappings(c), 'hallebarde', 'plastron'].sort());
+    expect(objets(porte, 'plastron').map((i) => i.equipped)).toEqual([true]);
+    expect(equipementManquant(porte)).toEqual([]);
+    expect(porterAuNiveau(porte, 2, IDS).items).toEqual(porte.items);
+  });
+
+  const prix = (id: string) => toBrass(prixDAchat(id)!);
+
+  it('porterParLeBudget achète dans l’ordre du plan et garde le reliquat en Bourse ; il s’arrête au premier objet trop cher', () => {
+    brancher({ 1: [{ id: 'plastron-de-cuir' }, { id: 'hallebarde' }, { id: 'lance' }], 2: [{ id: 'arc' }] });
+    const c = chasseur('4e');
+    const tout = prix('plastron-de-cuir') + prix('hallebarde') + prix('lance');
+
+    const riche = porterParLeBudget(c, { px: 0, argent: fromBrass(tout + prix('arc') + 5) }, IDS);
+    expect(riche.careerLevel).toBe(1);
+    expect(['plastron-de-cuir', 'hallebarde', 'lance', 'arc'].map((id) => objets(riche, id).length)).toEqual([1, 1, 1, 0]);
+    expect(toBrass(bourseOf(riche))).toBe(toBrass(bourseOf(c)) + prix('arc') + 5);
+
+    const monte = porterParLeBudget(c, { px: 5000, argent: fromBrass(tout + prix('arc') + 5) }, IDS);
+    expect(monte.careerLevel).toBeGreaterThanOrEqual(2);
+    expect(['plastron-de-cuir', 'hallebarde', 'lance', 'arc'].map((id) => objets(monte, id).length)).toEqual([1, 1, 1, 1]);
+    expect(toBrass(bourseOf(monte))).toBe(toBrass(bourseOf(c)) + 5);
+
+    const argent = prix('plastron-de-cuir') + prix('lance');
+    expect(argent - prix('plastron-de-cuir')).toBeLessThan(prix('hallebarde'));
+    const pauvre = porterParLeBudget(c, { px: 0, argent: fromBrass(argent) }, IDS);
+    expect(['plastron-de-cuir', 'hallebarde', 'lance'].map((id) => objets(pauvre, id).length)).toEqual([1, 0, 0]);
+    expect(toBrass(bourseOf(pauvre))).toBe(toBrass(bourseOf(c)) + prix('lance'));
+  });
+
+  it('porterParLeBudget relit ce qui manque après chaque objet payé : l’objet que couvre l’achat précédent n’est pas payé (LDB 63 l.95-103)', () => {
+    setRule('armure-regles-rapides', true);
+    onTestFinished(() => resetRule('armure-regles-rapides'));
+    brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
+    const c = chasseur('4e');
+    const porte = porterParLeBudget(c, { px: 0, argent: fromBrass(prix('plastron') + prix('heaume')) }, IDS);
+    expect(objets(porte, 'armure-lourde')).toHaveLength(1);
+    expect(objets(porte, 'heaume')).toEqual([]);
+    expect(toBrass(bourseOf(porte)) - toBrass(bourseOf(c))).toBe(720);
+  });
+
+  /** Un canal de test : un objet remis par `remettreEtPorter` tel que le traduit `remis` (ou refusé par
+   *  `refusDObjet`), le niveau refusé, le reste acheté par le geste de son offre ; `appels` : les achats demandés, dans
+   *  l'ordre. */
+  const canalDeTest = (banc: ReturnType<typeof ouvrirLeBanc>, heroId: string, refusDObjet: string | null = null, remis = (ref: AchatDObjet['ref']): AchatDObjet['ref'] => ref) => {
+    const appels: AchatAuNoyau[] = [];
+    const canal = {
+      etat: banc.getState,
+      acheter: (a: AchatAuNoyau) => {
+        appels.push(a);
+        if (a.genre === 'niveau') return 'niveau refusé.';
+        if (a.genre === 'objet') {
+          if (refusDObjet) return refusDObjet;
+          const h = banc.getState().party.find((x) => x.id === heroId)!;
+          banc.setState({ party: [remettreEtPorter(h, [{ ref: remis(a.ref) }], banc.getState().forgerUnId)] });
+          return null;
+        }
+        const offre = offreDAchat(banc.getState(), heroId, a);
+        if (!offre || offre.refus) return offre?.refus ?? 'Non offert.';
+        (banc.getState()[offre.geste.verbe] as (...args: unknown[]) => void)(...offre.geste.args);
+        return null;
+      },
+    };
+    return { canal, appels };
+  };
+
+  it('suivreLePlan achète l’objet manquant avant les PX, saute l’objet hors sélection, s’arrête au refus du canal et ne rachète rien au deuxième appel', () => {
+    const cat = brancher({ 1: [{ id: 'plastron-de-cuir' }, { id: 'hallebarde' }], 2: [{ id: 'lance' }] });
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const c = { ...chasseur('4e'), xp: 5000 };
+    banc.setState({ party: [c] });
+    const selection = (a: Parameters<SelectionDuJeu>[0]) => a.genre !== 'objet' || a.ref.id !== 'hallebarde';
+    const { canal, appels } = canalDeTest(banc, c.id);
+    const r = suivreLePlan(canal, c.id, selection);
+    expect(appels[0]).toEqual({ genre: 'objet', ref: { id: 'plastron-de-cuir' } });
+    expect(appels.filter((a) => a.genre === 'objet')).toHaveLength(1);
+    expect(r.achats[0]).toMatchObject({ genre: 'objet', ref: { id: 'plastron-de-cuir' }, cout: 0 });
+    expect(r.achats.length).toBeGreaterThan(1);
+    expect(r.refus).toBe('niveau refusé.');
+    const lu = () => banc.getState().party.find((h) => h.id === c.id)!;
+    expect(objets(lu(), 'plastron-de-cuir')).toHaveLength(1);
+
+    appels.length = 0;
+    const encore = suivreLePlan(canal, c.id, selection);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([]);
+    expect(encore.achats.filter((a) => a.genre === 'objet')).toEqual([]);
+    expect(objets(lu(), 'plastron-de-cuir')).toHaveLength(1);
+    expect(objets(lu(), 'lance')).toEqual([]);
+
+    banc.setState({ party: [{ ...lu(), careerLevel: 2 }] });
+    appels.length = 0;
+    suivreLePlan(canal, c.id, selection);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([{ genre: 'objet', ref: { id: 'lance' } }]);
+    expect(objets(lu(), 'lance')).toHaveLength(1);
+  });
+
+  it('suivreLePlan relit ce qui manque après chaque achat : l’objet que couvre l’achat précédent n’est plus demandé (LDB 63 l.95-103)', () => {
+    setRule('armure-regles-rapides', true);
+    onTestFinished(() => resetRule('armure-regles-rapides'));
+    const cat = brancher({ 1: [{ id: 'plastron' }, { id: 'heaume' }] });
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const c = { ...chasseur('4e'), xp: 0 };
+    banc.setState({ party: [c] });
+    const { canal, appels } = canalDeTest(banc, c.id, null, (ref) => (ref.id === 'plastron' ? { id: 'armure-lourde' } : ref));
+    const r = suivreLePlan(canal, c.id);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([{ genre: 'objet', ref: { id: 'plastron' } }]);
+    expect(r.achats.filter((a) => a.genre === 'objet').map((a) => a.genre === 'objet' && a.ref.id)).toEqual(['plastron']);
+    expect(objets(banc.getState().party[0], 'heaume')).toEqual([]);
+  });
+
+  it('une armure d’une pièce couvre l’objet du plan dont la bande, ou l’armure d’une pièce elle-même, a des PA au plus égaux aux siens (LDB 63 l.95-103)', () => {
+    setRule('armure-regles-rapides', true);
+    onTestFinished(() => resetRule('armure-regles-rapides'));
+    brancher({ 1: [{ id: 'veste-de-cuir' }, { id: 'plastron' }, { id: 'armure-moyenne' }] });
+    const portant = (armure: 'armure-legere' | 'armure-lourde') => remettreEtPorter(chasseur('4e'), [{ ref: { id: armure } }], IDS);
+    expect(ids(equipementManquant(portant('armure-lourde')))).toEqual([]);
+    expect(ids(equipementManquant(portant('armure-legere')))).toEqual(['plastron', 'armure-moyenne']);
+  });
+
+  it('suivreLePlan, au refus d’un objet par le canal, ne demande plus d’objet mais poursuit les PX, et rend le refus de l’objet', () => {
+    const cat = brancher({ 1: [{ id: 'plastron-de-cuir' }, { id: 'hallebarde' }] });
+    const banc = ouvrirLeBanc({ catalogue: cat });
+    const c = { ...chasseur('4e'), xp: 5000 };
+    banc.setState({ party: [c] });
+    const { canal, appels } = canalDeTest(banc, c.id, 'Bourse vide.');
+    const r = suivreLePlan(canal, c.id);
+    expect(appels.filter((a) => a.genre === 'objet')).toEqual([{ genre: 'objet', ref: { id: 'plastron-de-cuir' } }]);
+    expect(r.refusDObjet).toBe('Bourse vide.');
+    expect(r.refus).toBe('niveau refusé.');
+    expect(r.achats.length).toBeGreaterThan(0);
+    expect(r.achats.every((a) => a.genre !== 'objet')).toBe(true);
+    expect(banc.getState().party[0].xp).toBe(5000 - r.cout);
+    expect(r.cout).toBeGreaterThan(0);
+  });
+
+  const brouillonDuChasseur = () => fillDraftDefaults(withCareer(withSpecies({ ...newDraft(4242), procedure: '4e' }, 'humains-reiklander'), 'chasseur'), 'presentation');
+
+  it('engagée au niveau 1, une recrue ne reçoit que les objets de sa création, aucun de son plan (LDB 05 l.572 ; CRB 018 l.77)', () => {
+    brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron' }] });
+    const hero = herosDeLEngagement({ brouillon: brouillonDuChasseur() }, fabriqueLocale('e'), makeRNG(1));
+    expect(trappings(hero)).toEqual(trappings(buildHero(brouillonDuChasseur(), fabriqueLocale('b'))));
+    expect(ids(equipementManquant(hero))).toEqual(['hallebarde', 'plastron']);
+  });
+
+  it('engagée au niveau 2, une recrue dont la dotation d’initialisation est aussi au plan reçoit l’équipement que le plan attend au niveau 2, sans l’objet en double', () => {
+    brancher({ 1: [{ id: 'hallebarde' }, { id: 'plastron-de-cuir' }], 2: [{ id: 'plastron' }] });
+    const hero = herosDeLEngagement({ brouillon: brouillonDuChasseur(), niveau: 2, initialisation: { designations: [], dotations: [{ ref: { id: 'hallebarde' } }] } }, fabriqueLocale('e'), makeRNG(1));
+    expect(hero.careerLevel).toBe(2);
+    expect(trappings(hero)).toEqual([...trappings(buildHero(brouillonDuChasseur(), fabriqueLocale('b'))), 'hallebarde', 'plastron'].sort());
+  });
+
+  it('en 5e, l’objet du plan qui couvre une dotation du niveau suivant coche sa case au niveau où il est remis (CRB 018 l.25 ; CRB 048 l.45)', () => {
+    brancher({ 2: [{ id: 'tente' }] });
+    const c = chasseur('5e');
+    const porte = porterAuNiveau(c, 2, IDS);
+    expect(porte.careerLevel).toBe(2);
+    expect(porte.xp).toBe(c.xp);
+    expect(porte.casesDeCarriere?.[porte.career ?? '']?.[2]?.dotations).toHaveLength(1);
+    const passage = modeleDe(porte).passage;
+    expect(passage.type === 'cases' && casesDuNiveau(porte, porte.career ?? '', 1) === passage.seuils[0]).toBe(true);
+  });
 });
