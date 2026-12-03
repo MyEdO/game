@@ -49,6 +49,7 @@ import {
   isWalkable,
   isMerScene,
   solPraticable,
+  sansLesEntites,
 } from './monde/scene';
 import { aretesA } from './monde/wallIndex';
 import { estUneCoqueNavale } from './monde/coqueDeCampagne';
@@ -822,17 +823,9 @@ export function resizeSel(scene: Scene, sel: Sel, to: Pt): Scene {
   return scene;
 }
 
-/** Supprime l'élément sélectionné. Scene inchangée si rien/introuvable. Supprimer une entité retire
- *  aussi ses rattachements de rencontre (membre + toute monture qui la chevauchait). */
+/** Supprime l'élément sélectionné. Scene inchangée si rien/introuvable. */
 export function deleteSel(scene: Scene, sel: Sel): Scene {
-  if (sel?.type === 'entity') {
-    const encounters = scene.encounters.map((e) => {
-      const members = (e.members ?? []).filter((m) => m.entityId.id !== sel.id);
-      if (members.length === (e.members ?? []).length) return e;
-      return { ...e, members: members.map((m) => (m.ridesEntityId?.id === sel.id ? { ...m, ridesEntityId: undefined } : m)) };
-    });
-    return { ...removeEntity({ ...scene, encounters }, sel.id) };
-  }
+  if (sel?.type === 'entity') return removeEntity(scene, sel.id);
   if (sel?.type === 'trigger') return { ...scene, triggers: scene.triggers.filter((t) => t.id !== sel.id) };
   // #841 FU-C : les CONTENEURS (corps/étage) étaient inatteignables (audit #835 les avait
   // signalés « feuilles seules ») — le corps entier disparaît avec ses étages/parties/façades/masses ;
@@ -2183,9 +2176,9 @@ export function addEntity(scene: Scene, ent: SceneEntity, z = 0): Scene {
   return normaliserLaPose({ ...scene, entities: [...scene.entities, champ(ent, 'z', coucheEcrite(z))] });
 }
 
-/** Suppression d'AUTHORING d'une entité — traverse le seam. */
+/** Suppression d'AUTHORING d'une entité et de sa place dans les rencontres (`sansLesEntites`) — traverse le seam. */
 export function removeEntity(scene: Scene, id: string): Scene {
-  return normaliserLaPose({ ...scene, entities: scene.entities.filter((e) => e.id !== id) });
+  return normaliserLaPose(sansLesEntites(scene, new Set([id])));
 }
 
 /** Déplacement d'AUTHORING d'une entité : pose la case demandée, lève le corps de sa place s'il quitte
