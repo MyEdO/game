@@ -82,7 +82,7 @@ import { bus, EVT } from './bus';
 import { compagnieAuMonde, compagnieTenante, reserveDuGroupe, reserveSoumiseALEntretien } from './compagnies';
 import { lieuALaBorne, sceneDuLogement, sejourEnAttente, serviceDuLieu } from './lieuDeLaReserve';
 import { contagionsDesOffres } from './restFlow';
-import { ecrireActeur } from './monde/combatants';
+import { ecrireActeur, estReservisteHorsGroupe } from './monde/combatants';
 import type { ContagionSpec } from './contagion';
 import type { Logement } from './etat';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
@@ -319,7 +319,8 @@ function maladiesEtConvalescence(
  *  compagnie au monde (`compagnieAuMonde`) dort où elle se tient (MyEdO/game#5585). Les Tests vont à `onDeferTest`, les
  *  Contractions des offres prises à `onContagion`.
  *  RENVOIE les lignes du bilan : chaque appelant les AFFICHE (révélation témoin / bilan de nuit /
- *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). */
+ *  recap de voyage) — le journal seul ne suffit pas (personne ne le lit). Celles d'un réserviste hors du groupe
+ *  (`estReservisteHorsGroupe`) ne vont qu'au journal, comme ses Tests se jouent d'office (`jetSurfaced`). */
 export function runDailyUpkeep(
   get: Get, set: Set, opts: { fedDaily?: boolean; onDeferTest: (t: DeferredUpkeepTest) => void; onContagion: (c: ContagionSpec) => void },
 ): LigneDEntretien[] {
@@ -516,5 +517,7 @@ export function runDailyUpkeep(
   }
   get().ecrireAuJournal(lines.map(({ entree }) => entree));
   if (lines.length) bus.emit(EVT.SCENE_DIRTY);
-  return [...purged, ...lines]; // les dissipations du jour font partie du bilan affiché
+  const s = get();
+  // les dissipations du jour font partie du bilan affiché ; MyEdO/game#5585
+  return [...purged, ...lines].filter(({ actorId }) => actorId === undefined || !estReservisteHorsGroupe(s, actorId));
 }

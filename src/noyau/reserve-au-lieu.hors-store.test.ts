@@ -28,7 +28,8 @@ import { hasCondition } from '../engine/conditions';
 import type { Catalogue } from '../data/schemas/catalogue/catalogue';
 import { chargerLaSave, lireSave, snapshotSave } from './persistance/save';
 import { chargerSurLeBanc, sauverLeBanc } from './persistance/save.testkit';
-import { serviceDuLieu } from './lieuDeLaReserve';
+import { installerLeReserviste, serviceDuLieu } from './lieuDeLaReserve';
+import { surfaceTientLaMain } from './modalArbiter';
 import { creerPartie } from './partie';
 import type { Jeu } from './etat';
 import { DESIGNATIONS } from './designations';
@@ -41,6 +42,7 @@ import { catalogueAvec } from '../data/catalogueAvec.testkit';
 import { idDeFixtureSousCatalogue } from '../data/schemas/catalogue/catalogueDeTest.testkit';
 import { cleDuNoeud, type RefDeLieu } from '../data/schemas/grammaire/lieu';
 import { etablissementDeTest, lieuDeTest } from '../engine/lieuDeTest.testkit';
+import { refLabel } from '../data/schemas/catalogue/libelles';
 import { t } from '../i18n';
 
 const SOURCE = { book: 'livre-de-base', page: 302 };
@@ -731,5 +733,18 @@ describe('le temps passe sur les compagnies au monde (plan 2026-12-03-tour-de-ca
     banc.getState().installerLeMembre('au-village', a('village'));
     banc.getState().avancerLeTemps(MINUTES_PER_DAY);
     expect([recuperationsDe(banc, 'blesse'), recuperationsDe(banc, 'au-village')]).toEqual([1, 0]);
+  });
+
+  it.each([
+    ['sans logement', undefined],
+    ['logé à la chambre', a('chambre')],
+  ] as const)('le membre %s d’une compagnie de l’IA posée déclare les symptômes de sa maladie : la ligne va au journal, aucune fenêtre ne tient la main (MyEdO/game#5585)', (_cas, logement) => {
+    const banc = bancAuLieu([], []);
+    compagnieDeLIA(banc, [hero('malade', { diseases: [contractDisease('infection-mineure', deFixe(1), { incubation: 1, duration: 6 })!] })]);
+    if (logement) expect(installerLeReserviste(banc.getState, banc.setState, 'malade', logement, 'toutes')).toBeNull();
+    banc.getState().avancerLeTemps(MINUTES_PER_DAY);
+    expect(herosDe(banc, 'malade').diseases![0].phase, 'les symptômes se sont déclarés').toBe('active');
+    expect(banc.getState().journal.map(texteDe)).toContain(t('dz.symptomsOnset', { name: 'malade', disease: refLabel('maladies', { id: 'infection-mineure' }, undefined, CATALOGUE) }));
+    expect(surfaceTientLaMain(banc.getState())).toBe(false);
   });
 });
