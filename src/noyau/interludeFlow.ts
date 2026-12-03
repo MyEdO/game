@@ -273,7 +273,6 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
   purgeAdventureEffects(get, set);
   const blesses = membresDeLaCompagnieDuGroupe(get()).filter((h) => !h.dead && modeleDe(h).intermede.soinComplet && h.wounds.current < h.wounds.max);
   for (const h of blesses) lines.push(...applyHealWounds(h, h.wounds.max - h.wounds.current)); // CRB 044 l.19 ; CRB 101 l.17
-  set({ compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   // Passer commande (LDB 23 l.182) : « L'objet sera achevé après votre prochaine aventure » —
   // les commandes du cycle précédent sont livrées à l'ouverture de CET interlude.
   for (const o of get().pendingOrders ?? []) {
@@ -295,7 +294,7 @@ export function ouvrirLInterlude(get: Get, set: Set, weeks = 1): void {
     perHero[h.id] = { left, granted: left, revenueBrass: 0, ...(elfDuty && { elfDuty }) };
   }
   const regional = regionalDe(party);
-  set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude' });
+  set({ interlude: { weeks: w, phase: 'tirage', perHero, ...(regional ? { regional } : {}) }, bank: get().bank ?? [], pendingOrders: [], screen: 'interlude', compagnies: ecrireActeur(get(), blesses.map((h) => h.id), (h) => h).compagnies });
   for (const l of lines) get().ecrireAuJournal(l);
   // Le dé d'Événement de CHAQUE héros est une étape à TABLE, poussée NON RÉSOLUE (#1426) : aucun
   // effet ne lui est appliqué avant que SON dé ne tombe, et il tombe au RANG de l'étape (jamais à
