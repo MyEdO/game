@@ -239,11 +239,11 @@ export type CoutDeLaValeur = { px: number } | { prix: Money };
 interface CibleACout<T> extends CibleDeLaComposition<T> { cout: (x: T) => CoutDeLaValeur }
 const aCout = <T>(c: CibleACout<T>): CibleACout<T> => c;
 /** LDB 23 l.66-72 */
-const TALENT = aCout({ lue: (r) => r === 'learnTalent', liste: (h: Combatant, _def, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const TALENT = aCout({ lue: (r) => r === 'learnTalent', liste: (h: Combatant, _activite, _s, _c, cat) => learnableTalents(h, cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.132-136 */
-const ENTRAINEMENT = aCout({ lue: (r) => r === 'entrainement', liste: (h: Combatant, _def, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
+const ENTRAINEMENT = aCout({ lue: (r) => r === 'entrainement', liste: (h: Combatant, _activite, _s, _c, cat) => entrainementOptions(h, cat), valeur: cleDEntrainement, libelle: (o) => o.label, cout: (o) => ({ px: o.xpCost }) });
 /** LDB 23 l.74-78 */
-const OUVRAGE = aCout({ lue: aEngager, liste: (_h, _def, _s, _c, cat) => craftCatalog(cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
+const OUVRAGE = aCout({ lue: aEngager, liste: (_h, _activite, _s, _c, cat) => craftCatalog(cat), valeur: (o) => o.id, libelle: (o) => o.label, cout: (o) => ({ prix: fromBrass(o.materialsBrass) }) });
 /** Les inventions que planifie l'Activité, par la Trapping qu'elles produisent. CRB 048 l.163 */
 const INVENTION: CibleDeLaComposition<string> = {
   lue: aPlanifier, liste: (_h, def) => Object.keys(def.recettes ?? {}), valeur: (id) => id,
