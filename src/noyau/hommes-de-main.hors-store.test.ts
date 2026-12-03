@@ -3,6 +3,7 @@
  * sa compagnie et de son siège, dont le siège le tient ensuite, réattribution comprise ; le lien se refuse hors de ces
  * cas, tombe quand le patron quitte sa place, survit au remplacement sous le même id, et revient de la sauvegarde.
  * L'Homme de main reçoit la moitié arrondie à l'inférieur de chaque gain de PX de son patron, et aucun gain direct.
+ * Après le report d'une victoire, un Effet de scène vise le groupe engagé, jamais la réserve (#5649).
  */
 import { describe, expect, it } from 'vitest';
 import { ouvrirLeBanc, capterLeJournal, capterLesEntrees, type Banc } from './banc.testkit';
@@ -16,7 +17,10 @@ import { intentAllowedFor, seatSlotsRemaining, siegesRequis } from './netOwnersh
 import { chargerLaSave, lireSave, snapshotSave, type SaveGame } from './persistance/save';
 import { initialNet } from './etat';
 import { t } from '../i18n';
-import { applyEffects, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { applyEffects, effectTargets, messageOpHorsDeSaCible, refusDOuvrirLeFlow, runFlow } from './combatEffects';
+import { corruptionTarget } from './corruptionFlow';
+import { refusHorsDuJeu } from './consumableFlow';
+import { refusPersonneNePeutTenter } from '../engine/skills';
 import { checkBattleOver } from './combatFlow';
 import { membreParId } from './compagnies';
 import { reglageDuChoixDeFenetre } from './choixDeFenetre';
@@ -288,7 +292,7 @@ describe('la moitié des PX du patron (lot C)', () => {
     const banc = enReserve();
     enCombat(banc, [pxA(30)]);
     checkBattleOver(banc.getState, banc.setState);
-    expect(banc.getState().pendingVictory?.xp).toMatchObject({ a: 30, b: 15, c: 30 });
+    expect(banc.getState().pendingVictory?.xp).toEqual({ a: 30, b: 15, c: 30 });
   });
 
   it('fin de séance : Ambitions au patron, la moitié à l’Homme de main, ses cases d’Ambition fermées, sa Motivation ouverte', () => {
@@ -344,5 +348,41 @@ describe('la moitié des PX du patron (lot C)', () => {
       for (const on of [undefined, 'groupe', 'heros', 'testeur'] as const) expect(messageOpHorsDeSaCible({ on, ops: o }), String(on)).toBeUndefined();
     }
     expect(refusDOuvrirLeFlow(banc.getState(), { kind: 'effet', effet: pxA(25, { on: 'heros', heroId: 'absent' }) } as never)).toBe(t('eff.aucuneCible'));
+  });
+});
+
+/** Le banc de `table()` après la victoire d'un combat réel, `onVictory` appliqué : le report est fait. */
+function apresLaVictoire(onVictory?: Effect[]): Banc {
+  const banc = table();
+  enCombat(banc, onVictory);
+  checkBattleOver(banc.getState, banc.setState);
+  expect(banc.getState().battle?.over).toBe('victoire');
+  return banc;
+}
+
+describe('#5649 — après le report, un Effet de scène vise le groupe engagé, jamais la réserve', () => {
+  it('les PX de victoire vont aux héros du groupe : le héros en réserve ne gagne rien, l’écran ne le compte pas', () => {
+    const banc = table();
+    expect(placeDuHeros(banc.getState(), 'r')?.ou).toBe('reserve');
+    expect(gains(banc, () => { enCombat(banc, [pxA(30)]); checkBattleOver(banc.getState, banc.setState); })).toEqual({ a: 30, b: 30, c: 30, r: 0 });
+    expect(banc.getState().pendingVictory?.xp).toEqual({ a: 30, b: 30, c: 30 });
+  });
+
+  it('le groupe et les candidats au Test de scène se lisent au groupe engagé ; le héros en réserve n’y utilise aucun objet', () => {
+    const banc = apresLaVictoire();
+    expect(effectTargets(banc.getState(), 'groupe').map((h) => h.id)).toEqual(['a', 'b', 'c']);
+    runFlow(banc.getState, banc.setState, testFlow({ skill: { id: 'charme' } }, EMPTY_FLOW, EMPTY_FLOW), 'Test');
+    const candidats = banc.getState().pendingTest?.candidates?.map((c) => c.id);
+    expect(candidats).toEqual(['a', 'b', 'c']);
+    expect(refusHorsDuJeu(banc.getState(), membreParId(banc.getState(), 'r')!)).toBe(t('pf.objetHorsDesHeros'));
+  });
+
+  it('le groupe engagé hors de combat, aucun héros de la réserve ne le remplace : ni cible, ni corrompu, désigné ou non, ni meneur', () => {
+    const banc = apresLaVictoire();
+    banc.setState((s) => ({ party: s.party.map((h) => ({ ...h, dead: true })) }));
+    const s = banc.getState();
+    expect([effectTargets(s, 'groupe'), effectTargets(s, 'heros'), corruptionTarget(s), corruptionTarget(s, 'r')]).toEqual([[], [], undefined, undefined]);
+    const etendu = { type: 'extendedTest', skill: { id: 'charme' }, difficulty: 'intermediaire', label: 'Convaincre', drCible: 5, flag: '' } as Effect;
+    expect(refusDOuvrirLeFlow(s, { kind: 'effet', effet: etendu } as never)).toBe(refusPersonneNePeutTenter({ skill: { id: 'charme' } }));
   });
 });

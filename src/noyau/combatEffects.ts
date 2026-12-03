@@ -194,7 +194,7 @@ import { waterExposureDe, sourceExposureMod, autoExposureMods, drawWaterDisease,
 import { loseWounds, inDeathCondition } from '../engine/conditions';
 import { touchActors } from './combatOrParty';
 import {
-  acteursEnJeu,
+  acteursEnScene,
   actorIn,
   apresLeReport,
   coqueParId,
@@ -1048,10 +1048,10 @@ export function cloturer(get: Get, set: SetFn, applique: SignalDeSuite, suite: S
 }
 
 /** Cibles d'un EffectOp de scène (`ops` on=party/hero) : les héros vivants concernés,
- *  dans le bon ensemble (`acteursEnJeu`). `hero` = celui désigné par
+ *  dans le bon ensemble (`acteursEnScene`). `hero` = celui désigné par
  *  `heroId` (défaut : 1er vivant) ; `party` = tous les héros vivants. SOURCE UNIQUE (pas de dup). */
 export function effectTargets(s: Jeu, target: 'groupe' | 'heros', heroId?: string): Combatant[] {
-  const pool = acteursEnJeu(s);
+  const pool = acteursEnScene(s);
   if (target === 'heros') {
     const id = heroId || pool.find((c) => c.kind === 'heros' && !c.dead)?.id;
     return pool.filter((c) => c.id === id);
@@ -1326,9 +1326,9 @@ function preparerLeTestDeScene(
   const cause = decision.allegePar;
   const easedBy = cause ? ('skill' in cause ? refLabel('skills', cause.skill) : refLabel('talents', { id: cause.talent })) : undefined;
   const pont = activeSeaPrecipitation(() => s); // MDG 13 l.185
-  // Pool des acteurs (`acteursEnJeu`) ; l'adjacence se lit sur la file (`adjacentAuMeneur`). Même patron que
+  // Pool des acteurs (`acteursEnScene`) ; l'adjacence se lit sur la file (`adjacentAuMeneur`). Même patron que
   // `effectTargets` ci-dessus.
-  const pool = acteursEnJeu(s);
+  const pool = acteursEnScene(s);
   // Deux populations DISTINCTES (elles l'étaient sous un seul filtre, ce qui annulait le Soutien dès
   // qu'un acteur était imposé) : `living` = qui peut SOUTENIR (LDB 12 l.187-200 — le meneur imposé ou
   // non, les autres membres capables de SON camp l'assistent) ; `runners` = qui peut LANCER (restreint par
@@ -1910,7 +1910,7 @@ const refusDuMissileHorsCombat = (s: Pick<Jeu, 'battle'>, spell: SpellData): str
 /** Le meneur du Test étendu `e`, soutenu par les autres héros capables, et sa Difficulté, ou la raison qu'il ne se joue
  *  pas : personne ne peut le tenter, ou sa `gate` le ferme (`resoudreFlowTest`). LDB 12 l.187-200 ; PUR. */
 function meneurDuTestEtendu(s: Jeu, e: Extract<Effect, { type: 'extendedTest' }>): { best: NonNullable<ReturnType<typeof partyAssisted>>; difficulty: Difficulty } | { refus: string } {
-  const pool = acteursEnJeu(s).filter((c) => c.kind === 'heros');
+  const pool = acteursEnScene(s).filter((c) => c.kind === 'heros');
   const leader = partyBest(pool, e)?.actor;
   const best = leader ? partyAssisted(pool, e, undefined, adjacentAuMeneur(s, leader)) : null;
   if (!best) return { refus: refusPersonneNePeutTenter(e.skill ? { skill: e.skill } : { characteristic: garanti(e.characteristic, e.type, 'Caractéristique du Test étendu') }) };
@@ -2904,7 +2904,7 @@ export const EFFECT_HANDLERS: EffectHandlerMap = {
     apply: (e, env) => {
       // Test ÉTENDU (LDB 12 l.187-200) : le meilleur du groupe enchaîne les Rounds, SOUTENU par les autres
       // membres capables (+10 chacun, plafond Bonus de Carac — `partyAssisted`). Pool et adjacence (l.196) :
-      // ceux d'`openSkillTest` (`acteursEnJeu`, `adjacentAuMeneur`).
+      // ceux d'`openSkillTest` (`acteursEnScene`, `adjacentAuMeneur`).
       const meneur = meneurDuTestEtendu(env.get(), e);
       if ('refus' in meneur) return;
       const { best, difficulty } = meneur;
