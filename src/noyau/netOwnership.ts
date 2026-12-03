@@ -711,6 +711,7 @@ export const ROUTES: ReadonlyMap<string, Route> = buildRoutes(
       'designerLeCreneau', 'changerDeCarriere', 'ecrireLHistorique', 'rompreLaFaveur', 'creerLaPanoplie',
       'supprimerLaPanoplie', 'garnirLaPanoplie', 'prendreLaPanoplie', 'renommerLaPossession', 'remiserLaPossession',
       'recupererLaPossession', 'debarquer', 'monterLaBete', 'quitterLaSelle', 'cederLaPossession', 'embarquer',
+      'suivreLePlanDuHeros',
     ] as const).map((a) => [a, PAR_ARG0] as const),
     ...([
       'equiperLObjet', 'rangerLObjet', 'poserLApparence', 'designerLeComposant', 'entrainerLaProthese', 'transmettreLObjet',

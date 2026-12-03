@@ -32,7 +32,7 @@ describe('le pilote IA joue le verbe du joueur hors combat (MyEdO/game#5214)', (
     expect(refus).toBe(t('pf.destinee.personnage'));
     expect(banc.getState(), 'rien ne bouge, journal compris').toBe(avant);
     banc.actions.ecrireLHistorique('b1', { destinee: 'Venger son frère' });
-    expect(texteDe(banc.getState().journal.at(-1)!), 'le joueur lit le même refus au journal').toBe(refus);
+    expect(texteDe(banc.getState().journal.slice(-1)[0]), 'le joueur lit le même refus au journal').toBe(refus);
   });
 
   it('le verbe admis joue son effet', () => {

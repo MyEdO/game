@@ -54,6 +54,7 @@ import {
   type ModeDEvaluation,
   type ModeDeMarche,
 } from './merchantFlow';
+import { creerActionsDuPlan } from './delegationDuPlan';
 import { creerActionsDeTaverne, sortiesDeLaTaverne, type TavernOpponent } from './tavernFlow';
 import { creerActionsDesDes } from './battleRng';
 import { choixDuButin, creerActionsDIssueDeCombat, sortiesDIssueDeCombat } from './issueDeCombat';
@@ -153,7 +154,7 @@ type ActionDuLexique = 'acheter' | 'actionner' | 'affecter' | 'aider' | 'annuler
   | 'mener' | 'mettre' | 'monter' | 'ouvrir' | 'partir' | 'pivoter' | 'poser' | 'pousser'
   | 'prendre' | 'quitter' | 'ramasser' | 'ranger' | 'recharger' | 'recruter' | 'recueillir' | 'recuperer'
   | 'relever' | 'remettre' | 'remiser' | 'remplacer' | 'renommer' | 'renvoyer' | 'reparer' | 'reprendre'
-  | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'supprimer' | 'tenter' | 'terminer'
+  | 'restaurer' | 'retirer' | 'rompre' | 'servir' | 'solder' | 'suivre' | 'supprimer' | 'tenter' | 'terminer'
   | 'transmettre' | 'utiliser';
 /** Les actions des verbes de fenêtre, `fenetre<Action>` (`VerbeDeChoix`, `fenetreValider`, `fenetreFermer`). */
 type ActionDeFenetre = 'choisir' | 'valider' | 'fermer';
@@ -476,6 +477,7 @@ export function creerActionsDuNoyau(get: Get<JeuDuNoyau>, set: SetDesClesReserve
     ...creerActionsDeFranchissement(get, set),
     ...creerActionsDInteraction(get, set),
     ...creerActionsDuMarchand(get, set),
+    ...creerActionsDuPlan(get, set),
     ...creerActionsDeTaverne(get, set),
     ...creerActionsDesDes(get, set),
     ...creerActionsDIssueDeCombat(get, set),
