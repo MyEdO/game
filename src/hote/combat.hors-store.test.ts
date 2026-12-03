@@ -131,3 +131,35 @@ describe('MyEdO/game#5786 — deux camps d’entités personnage sans héros, ch
     expect(issue.groupe).toEqual([]);
   });
 });
+
+describe('MyEdO/game#5794 — l’issue rend l’état de chaque combattant de la bataille, hors de la vue du groupe', () => {
+  const source = { book: 'livre-de-base' as const, page: 1 };
+  const ESPECE = idDeFixtureSousCatalogue('species', 'espece-de-la-fixture-compte-rendu', undefined, catalogueDeTest({}));
+  const CLE_DE_RACE = raceKeySchema.options[0];
+  const ARME = 'trait-d-arme-de-la-fixture-compte-rendu';
+  const CREATURE = 'creature-de-la-fixture-compte-rendu';
+  const CHAR = { 'capacite-de-combat': 55, 'capacite-de-tir': 30, force: 45, endurance: 40, initiative: 40, agilite: 35, dexterite: 30, intelligence: 25, 'force-mentale': 25, sociabilite: 25 };
+  poserLeDataset('traits', (livre) => [...livre,
+    { id: ARME, type: 'traits', label: 'Arme de la fixture', desc: '', source, indice: { label: 'Indice' }, specsSource: 'weaponsMelee', attaque: true, bfInclus: true }]);
+  poserLeDataset('species', (livre) => [...livre, {
+    id: ESPECE, type: 'species', label: 'Espèce de la fixture', family: 'Fixture', refChar: CLE_DE_RACE, refCareer: CLE_DE_RACE, movement: 4,
+    fate: { fate: 0, resilience: 0, extra: 0 }, baseChar: CHAR, skills: [], talents: [], source, grantGroups: [],
+  }]);
+  poserLeDataset('creatures', (livre) => [...livre, {
+    id: CREATURE, type: 'creatures', label: 'Créature de la fixture', source, title: null, folder: null,
+    char: { M: 4, ...CHAR, B: 20 }, traits: [{ id: ARME, value: 9 }], optionals: [], skills: [], talents: [], trappings: [], spells: [], appearance: { species: ESPECE },
+  }]);
+  /** Un allié faible, en statbloc d'auteur, du camp du groupe : il voit pour lui. */
+  const ALLIE: Adversaire = {
+    statblock: { type: 'statblock', label: 'Allié de la fixture', char: { M: 4, ...CHAR, 'capacite-de-combat': 20, endurance: 20, B: 6 }, traits: [{ id: ARME, value: 4 }] },
+    side: 'allie',
+  };
+
+  it('le camp allié vaincu : chaque combattant des deux camps rendu, les ennemis debout avec leurs Blessures, qu’aucun pas final ne montre', () => {
+    const issue = combattre(2, [], [{ creature: { id: CREATURE } }, { creature: { id: CREATURE } }, ALLIE]);
+    expect(issue.issue).toBe('defaite');
+    const etat = (kind: Combatant['kind']) => issue.combattants.filter((c) => c.kind === kind).map((c) => [c.wounds.current, c.wounds.max, !!c.dead || !!c.outOfRencontre]);
+    expect([etat('ennemi'), etat('heros')], 'l’état des deux camps à la fin de la bataille').toEqual([[[19, 20, false], [20, 20, false]], [[0, 6, false]]]);
+    expect(issue.pas[issue.pas.length - 1].plateau.filter((c) => c.camp === 'ennemi'), 'le dernier pas montre un ennemi : le compte rendu ne prouve rien').toEqual([]);
+  });
+});
