@@ -4,7 +4,7 @@
  *  MyEdO/game#5705 */
 import { describe, expect, it } from 'vitest';
 import { composerLeJeu } from '../../../src/hote/catalogue';
-import { emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur } from '../../../src/noyau';
+import { cheminLisible, emptyNarratif, fautesDeLEntite, ficheDuCombattant, ficheEditee, type FicheDuPorteur } from '../../../src/noyau';
 import { personnageDuProfil, profilsDuBestiaire } from '../atelier';
 import { demarrer } from '../page';
 
@@ -66,7 +66,7 @@ describe('la page de l’atelier des PNJ', () => {
     const fautes = fautesDeLEntite(personnageDuProfil(id), cat);
     expect(fautes.length).toBeGreaterThan(0);
     const fiche = pageSur(id).querySelector('.fiche')!;
-    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map((x) => `${x.lieu.map((s) => s.nom).join(' › ')} : ${x.message}`));
+    expect([...fiche.querySelectorAll('.fautes li')].map((li) => li.textContent)).toEqual(fautes.map((x) => `${cheminLisible(x.lieu)} : ${x.message}`));
     expect(fiche.querySelector('[data-section]')).toBeNull();
   });
 });

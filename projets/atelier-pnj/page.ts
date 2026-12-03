@@ -4,7 +4,7 @@ import { cadre, esc } from '../../hotes/kit/kit';
 import { ligneDeListe, puce } from '../../hotes/kit/listes';
 import { etiquette, nom, rubrique, sousTitre } from '../../hotes/kit/textes';
 import { t, type MsgKey } from '../../src/i18n';
-import { ficheDuPersonnage, personnageDuProfil, profilsDuBestiaire, weaponStatParts, type CodexItem, type Faute, type FicheDuPorteur } from './atelier';
+import { cheminLisible, ficheDuPersonnage, personnageDuProfil, profilsDuBestiaire, weaponStatParts, type CodexItem, type Faute, type FicheDuPorteur } from './atelier';
 
 /** Une entrée d'une section de la fiche : son nom, sa valeur en chiffres, sa précision sous le nom. */
 interface Entree { nom: string; valeur?: string | number; precision?: string }
@@ -52,7 +52,7 @@ function fiche(f: FicheDuPorteur): string {
 
 /** Les fautes d'un personnage refusé, chacune à son lieu. */
 const fautes = (liste: readonly Faute[]): string =>
-  `<ul class="fautes">${liste.map((x) => `<li>${esc(`${x.lieu.map((s) => s.nom).join(' › ')} : ${x.message}`)}</li>`).join('')}</ul>`;
+  `<ul class="fautes">${liste.map((x) => `<li>${esc(`${cheminLisible(x.lieu)} : ${x.message}`)}</li>`).join('')}</ul>`;
 
 /** Montre sous `racine` le choix d'un profil du bestiaire, groupé comme au Compendium, et la fiche du personnage du
  *  profil choisi, redessinée à chaque choix. */

@@ -14,7 +14,7 @@ import {
   type SceneEntity,
 } from '../../src/noyau';
 
-export { weaponStatParts, type CodexItem, type Faute, type FicheDuPorteur } from '../../src/noyau';
+export { cheminLisible, weaponStatParts, type CodexItem, type Faute, type FicheDuPorteur } from '../../src/noyau';
 
 /** Le catalogue de l'atelier. */
 const CATALOGUE = composerLeJeu({ regles: {} });
